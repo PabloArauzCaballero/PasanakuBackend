@@ -21,6 +21,7 @@ class _DestinoDePestanas extends StatelessWidget {
     final etiqueta = destino.novedades > 0
         ? '${destino.texto}, ${destino.novedades} sin leer'
         : destino.texto;
+    final color = seleccionado ? tokens.brandTexto : tokens.text2;
     return Semantics(
       container: true,
       button: true,
@@ -36,27 +37,21 @@ class _DestinoDePestanas extends StatelessWidget {
               child: InkWell(
                 onTap: alTocar,
                 excludeFromSemantics: true,
+                customBorder: const StadiumBorder(),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    AnimatedContainer(
-                      duration: duracion(context, Movimiento.cambioDeEstado),
-                      curve: Movimiento.llega,
-                      decoration: BoxDecoration(
-                        color: seleccionado
-                            ? tokens.brandBg
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(Radios.pill),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Espacio.s4,
-                          vertical: Espacio.s1,
-                        ),
+                    // El casillero del ícono: de alto fijo, para que la píldora que se
+                    // desliza detrás (en la barra) quede siempre justo detrás.
+                    const SizedBox(height: Espacio.s2),
+                    SizedBox(
+                      height: _altoDePildora,
+                      child: Center(
                         child: Badge(
                           isLabelVisible: destino.novedades > 0,
                           label: Text('${destino.novedades}'),
                           backgroundColor: tokens.err,
+                          // El ícono que se enciende entra con fundido y un rebote corto
+                          // (Movimiento.tildeDeValidez); con movimiento reducido, sin rebote.
                           child: AnimatedSwitcher(
                             duration: duracionIcono,
                             transitionBuilder: (child, animacion) =>
@@ -99,40 +94,95 @@ class _DestinoDePestanas extends StatelessWidget {
                                     ? 'activo-${destino.iconoActivo.codePoint}'
                                     : 'inactivo-${destino.icono.codePoint}',
                               ),
-                              color: seleccionado
-                                  ? tokens.brandTexto
-                                  : tokens.text2,
+                              size: Espacio.s5 + Espacio.s1 / 2,
+                              color: color,
                             ),
                           ),
                         ),
                       ),
                     ),
                     const SizedBox(height: Espacio.s1),
-                    AnimatedDefaultTextStyle(
-                      duration: duracion(context, Movimiento.cambioDeEstado),
-                      curve: Movimiento.llega,
-                      style:
-                          (Theme.of(context).textTheme.labelSmall ??
-                                  const TextStyle())
-                              .copyWith(
-                                color: seleccionado
-                                    ? tokens.brandTexto
-                                    : tokens.text2,
-                                fontWeight: seleccionado
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                                letterSpacing: 0.1,
-                              ),
+                    // «Movimientos» entra entero aunque la columna sea angosta: se achica
+                    // antes de cortarse en «Movimien…».
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
                       child: Text(
                         destino.texto,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        // Sin el tracking de `etiqueta` (pensado para mayúsculas): con él
+                        // «Movimientos» se achicaba y las demás no, y quedaban de tamaños
+                        // distintos en la misma barra.
+                        style: Tipo.pestana.copyWith(
+                          color: color,
+                          fontWeight: seleccionado
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// El círculo verde del medio, levantado sobre la cápsula: se lee como «lo que más hacés».
+class _BotonCentral extends StatelessWidget {
+  const _BotonCentral({required this.accion, required this.tokens});
+
+  final AccionCentral accion;
+  final Tokens tokens;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      button: true,
+      label: accion.etiqueta,
+      onTap: accion.alTocar,
+      child: ExcludeSemantics(
+        child: Tooltip(
+          message: accion.etiqueta,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Transform.translate(
+                offset: const Offset(0, -Espacio.s3),
+                child: HundidoAlTocar(
+                  key: const ValueKey('accion-central'),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: tokens.verdeSolido,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: tokens.bg, width: Espacio.s1),
+                      boxShadow: Elevacion.destacada(tokens),
+                    ),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      shape: const CircleBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: accion.alTocar,
+                        excludeFromSemantics: true,
+                        child: SizedBox.square(
+                          dimension: Tactil.minimo + Espacio.s2,
+                          child: Icon(
+                            accion.icono,
+                            size: Espacio.s6,
+                            color: tokens.sobreVerdeSolido,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
