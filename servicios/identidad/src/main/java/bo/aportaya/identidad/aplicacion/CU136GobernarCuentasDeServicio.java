@@ -251,7 +251,10 @@ public class CU136GobernarCuentasDeServicio {
     }
 
     private void exigirStepUp(ContextoSesion ctx, String evidencia) {
-        if (evidencia == null || !evidencias.consumir(ctx.usuarioId(), evidencia)) {
+        // El consumo escribe en una tabla con RLS: el contexto de la sesion se fija ANTES (sin el, 42501).
+        boolean consumida =
+                evidencia != null && datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidencia));
+        if (!consumida) {
             throw new ErrorDeNegocio(
                     STEP_UP_REQUERIDO, "Confirma esta accion con tu segundo factor y volve a intentarlo.");
         }
