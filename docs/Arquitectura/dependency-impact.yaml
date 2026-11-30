@@ -24,6 +24,12 @@ categories:
     - servicios/*/src/main/resources/openapi/**
     - clientes/**
     - postman/**
+    # El catalogo de operaciones se genera de los OpenAPI (paso de CI «Catálogo de operaciones…»): si cambia el generador o
+    # un archivo generado, el job de contratos tiene que correr.
+    - scripts/generar_catalogo_operaciones.py
+    - servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+    - apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+    - apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
   frontend-web:
     - apps/web/**
     - landing/**
