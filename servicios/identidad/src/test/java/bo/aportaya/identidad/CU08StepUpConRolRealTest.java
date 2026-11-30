@@ -35,7 +35,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p><b>Doble declarado</b> (regla 65): solo la validacion de la FIRMA del JWT. La evidencia es el {@code jti} en
  * texto; el consumo va a la tabla real con {@link EvidenciaStepUpConsumidaRepositorio}.
  */
-class ReglasDeGobiernoConRolRealTest {
+class CU08StepUpConRolRealTest {
 
     private static DSLContext dsl;
     private static TransactionTemplate transaccion;
@@ -61,7 +61,7 @@ class ReglasDeGobiernoConRolRealTest {
     }
 
     @Test
-    @DisplayName("GU-B · con el rol real del servicio y RLS, exigir step-up consume la evidencia sin 42501")
+    @DisplayName("rls: con el rol real del servicio, exigir step-up consume la evidencia sin 42501")
     void consumeConElRolReal() {
         UUID operador = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
         UUID jti = UUID.randomUUID();
@@ -73,7 +73,7 @@ class ReglasDeGobiernoConRolRealTest {
     }
 
     @Test
-    @DisplayName("GU-B · con el rol real, la misma evidencia en un segundo acto se rechaza con AP-CU08-09")
+    @DisplayName("rls: con el rol real del servicio, la misma evidencia en un segundo acto se rechaza con AP-CU08-09")
     void segundoUsoConElRolReal() {
         UUID operador = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
         UUID jti = UUID.randomUUID();

@@ -12,10 +12,10 @@
 
 ## A medias
 ### H1.M2–M3 — Prueba con el rol real y arreglo
-- Qué anda: `ReglasDeGobierno.exigirStepUp` consume dentro de `Datos.conContexto` y lleva `@Transactional(propagation = MANDATORY)` (todos sus llamadores ya son transaccionales: `GobiernoDeAccesos.asignar/revocar`, `CU08DarDeBaja.ejecutar`, `GestionarUsuariosInternos.crear/actualizar/desbloquear`, `RecuperacionesDeAcceso.aprobar`). Prueba nueva `ReglasDeGobiernoConRolRealTest` (`SET LOCAL ROLE svc_identidad`, consumo real, doble uso → AP-CU08-09). Formato con palantir local; verificadores Python en 0.
+- Qué anda: `ReglasDeGobierno.exigirStepUp` consume dentro de `Datos.conContexto` y lleva `@Transactional(propagation = MANDATORY)` (todos sus llamadores ya son transaccionales: `GobiernoDeAccesos.asignar/revocar`, `CU08DarDeBaja.ejecutar`, `GestionarUsuariosInternos.crear/actualizar/desbloquear`, `RecuperacionesDeAcceso.aprobar`). Prueba nueva `CU08StepUpConRolRealTest` (`SET LOCAL ROLE svc_identidad`, consumo real, doble uso → AP-CU08-09). Formato con palantir local; verificadores Python en 0.
 - Qué no anda: nada observado; no se ejecutó Java localmente.
 - Qué falta exactamente: CI verde de la PR (`integrationTest` de identidad).
-- Dónde quedó: `servicios/identidad/.../aplicacion/ReglasDeGobierno.java`, `.../test/.../ReglasDeGobiernoConRolRealTest.java`, constructores en `BaseDeGobiernoCU08` y `BaseDeCuentaDeOperador`.
+- Dónde quedó: `servicios/identidad/.../aplicacion/ReglasDeGobierno.java`, `.../test/.../CU08StepUpConRolRealTest.java`, constructores en `BaseDeGobiernoCU08` y `BaseDeCuentaDeOperador`.
 
 ## Pendiente
 Ninguna.
