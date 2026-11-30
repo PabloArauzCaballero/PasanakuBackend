@@ -282,6 +282,20 @@ jobs:
           python3 scripts/generar_postman.py
           git diff --exit-code -- postman/
 
+      # El catálogo de operaciones (lo que sirve `auditoria` y muestra el backoffice) sale de los OpenAPI. Sin este paso
+      # nadie lo regeneraba: llegó a 49 operaciones de atraso (11 000 líneas de diferencia).
+      - name: Catálogo de operaciones generado desde OpenAPI sin divergencia
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 scripts/generar_catalogo_operaciones.py > /dev/null
+          if ! git diff --exit-code --stat -- \
+              servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json \
+              apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json \
+              apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json; then
+            echo "::error title=Catálogo de operaciones desfasado::Los catálogos comprometidos no coinciden con los OpenAPI. Regenerá con 'python3 scripts/generar_catalogo_operaciones.py' (necesita PyYAML) y commiteá catalogo-operaciones.json, operaciones.json y flujos.json."
+            exit 1
+          fi
+
       - name: Publicar clientes generados para los jobs frontend
         uses: actions/upload-artifact@v4
         with:
