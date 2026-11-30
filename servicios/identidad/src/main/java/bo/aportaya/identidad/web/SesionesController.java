@@ -126,6 +126,7 @@ public class SesionesController implements SesionesApi {
 
     @Override
     @bo.aportaya.plataforma.web.seguridad.Permiso("PARTICIPANTE")
+    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo("BACKOFFICE")
     public ResponseEntity<bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp> abrirDesafioDeStepUp(
             java.util.UUID idempotencyKey, bo.aportaya.identidad.web.generado.modelo.EntradaDesafioDeStepUp cuerpo) {
         Traza.marcarCasoDeUso("CU-04", cuerpo.getProposito().getValue());
@@ -139,6 +140,7 @@ public class SesionesController implements SesionesApi {
 
     @Override
     @bo.aportaya.plataforma.web.seguridad.Permiso("PARTICIPANTE")
+    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo("BACKOFFICE")
     public ResponseEntity<bo.aportaya.identidad.web.generado.modelo.SalidaEvidenciaDeStepUp> verificarDesafioDeStepUp(
             java.util.UUID desafioId, bo.aportaya.identidad.web.generado.modelo.EntradaVerificacionDeStepUp cuerpo) {
         Traza.marcarCasoDeUso("CU-04", desafioId.toString());
