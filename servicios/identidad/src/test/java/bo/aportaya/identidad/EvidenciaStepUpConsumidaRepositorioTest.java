@@ -82,4 +82,46 @@ class EvidenciaStepUpConsumidaRepositorioTest {
         assertThat(dsl.fetchValue("SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti))
                 .isEqualTo(1);
     }
+
+    @Test
+    @DisplayName(
+            "GU-F4 · con el rol real del servicio, consumir SIN contexto de sesion lo rechaza la politica de fila (42501)")
+    void sinContextoLaPoliticaDeFilaRechaza() {
+        UUID actor = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
+        OffsetDateTime ahora = OffsetDateTime.now();
+
+        String sqlState = "";
+        try {
+            transaccion.execute(e -> {
+                dsl.execute("SET LOCAL ROLE svc_identidad");
+                return new EvidenciaStepUpConsumidaRepositorio(dsl)
+                        .consumir(UUID.randomUUID(), actor, "ADMIN", ahora, ahora.plusMinutes(5));
+            });
+        } catch (RuntimeException rechazo) {
+            Throwable raiz = rechazo;
+            while (raiz.getCause() != null && !(raiz instanceof java.sql.SQLException)) {
+                raiz = raiz.getCause();
+            }
+            sqlState = String.valueOf(((java.sql.SQLException) raiz).getSQLState());
+        }
+
+        assertThat(sqlState).isEqualTo("42501");
+    }
+
+    @Test
+    @DisplayName("GU-F4 · con el rol real del servicio y el contexto del operador fijado ANTES, consumir funciona")
+    void conContextoDelOperadorConsume() {
+        UUID actor = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
+        UUID jti = UUID.randomUUID();
+        OffsetDateTime ahora = OffsetDateTime.now();
+
+        Boolean consumida = transaccion.execute(e -> {
+            dsl.execute("SET LOCAL ROLE svc_identidad");
+            dsl.execute("SELECT set_config('app.rol', 'BACKOFFICE', true)");
+            return new EvidenciaStepUpConsumidaRepositorio(dsl)
+                    .consumir(jti, actor, "ADMIN", ahora, ahora.plusMinutes(5));
+        });
+
+        assertThat(consumida).isTrue();
+    }
 }

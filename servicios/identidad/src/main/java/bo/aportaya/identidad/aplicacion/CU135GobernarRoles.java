@@ -61,7 +61,7 @@ public class CU135GobernarRoles {
         this.accesos = accesos;
         this.evidencias = evidencias;
         this.eventos = new EventosDeRoles(outbox, reloj);
-        this.reglas = new ReglasDeGobiernoDeRoles(roles, accesos, evidencias);
+        this.reglas = new ReglasDeGobiernoDeRoles(roles, accesos, evidencias, datos);
         this.cambios = new CambiosDeRoles(roles);
         this.reloj = reloj;
     }
