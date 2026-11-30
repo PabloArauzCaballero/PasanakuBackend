@@ -1,0 +1,5 @@
+# PostgreSQL 16 local, sql/aplicar.sql de origin/dev 8fb94490. Datos sinteticos.
+## 1) rol real svc_identidad, SIN contexto (como hoy ReglasDeGobierno.exigirStepUp)
+ERROR:  42501: new row violates row-level security policy for table "evidencia_step_up_consumida"
+## 2) rol real svc_identidad, CON el contexto de Datos.conContexto (app.usuario_id, app.rol, app.traza)
+INSERT 0 1
