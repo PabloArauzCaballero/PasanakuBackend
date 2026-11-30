@@ -39,7 +39,9 @@ Ver `evidencia/e2e-real-resultado.txt` (`1 passed`). BD descartable local, datos
 Aparecieron dos defectos reales (M3, M4) que el simulado nunca habría mostrado; se corrigieron con el cambio mínimo.
 
 ## Riesgos residuales
-Abrir `PermisoAlternativo("BACKOFFICE")` abre el step-up a todo operador: es su propia sesión y su propio TOTP, pero **confirmar con Pablo**.
+`PermisoAlternativo("BACKOFFICE")` abre el step-up a todo operador: su propia sesión y su propio TOTP (confirmado por Pablo).
 
 ## Decisiones y ambigüedades
-Step-up para operadores: supuesto sí; confirmar con Pablo y el dueño del lote B.
+- **Confirmado por Pablo (2026-11-30):** aceptar `BACKOFFICE` en el step-up con `@PermisoAlternativo`; el segundo factor sigue obligatorio.
+- Mismo patrón (`exigirStepUp` antes de `conContexto`) en `RecuperacionesDeAcceso.aprobar` (lote B): no se toca aquí; se abre trabajo aparte.
+- CI de #555: el test `sinContextoLaPoliticaDeFilaRechaza` falló por TEST_BUG (la excepción real es `PSQLException`, no `DataAccessException`); corregido recorriendo la cadena de causas.
