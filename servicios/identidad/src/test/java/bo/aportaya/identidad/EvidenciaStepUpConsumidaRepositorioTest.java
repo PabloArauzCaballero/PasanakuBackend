@@ -98,7 +98,11 @@ class EvidenciaStepUpConsumidaRepositorioTest {
                         .consumir(UUID.randomUUID(), actor, "ADMIN", ahora, ahora.plusMinutes(5));
             });
         } catch (RuntimeException rechazo) {
-            sqlState = String.valueOf(((org.jooq.exception.DataAccessException) rechazo.getCause()).sqlState());
+            Throwable raiz = rechazo;
+            while (raiz.getCause() != null && !(raiz instanceof java.sql.SQLException)) {
+                raiz = raiz.getCause();
+            }
+            sqlState = String.valueOf(((java.sql.SQLException) raiz).getSQLState());
         }
 
         assertThat(sqlState).isEqualTo("42501");
