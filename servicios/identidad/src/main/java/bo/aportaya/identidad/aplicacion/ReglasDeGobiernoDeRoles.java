@@ -8,6 +8,7 @@ import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.RolesPersonalizadosRepositorio;
 import bo.aportaya.identidad.infraestructura.RolesPersonalizadosRepositorio.FilaDeRol;
 import bo.aportaya.identidad.infraestructura.RolesPersonalizadosRepositorio.FilaDeSolicitud;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
@@ -23,9 +24,14 @@ final class ReglasDeGobiernoDeRoles {
     private final RolesPersonalizadosRepositorio roles;
     private final AccesosRepositorio accesos;
     private final EvidenciaDeStepUp evidencias;
+    private final Datos datos;
 
     ReglasDeGobiernoDeRoles(
-            RolesPersonalizadosRepositorio roles, AccesosRepositorio accesos, EvidenciaDeStepUp evidencias) {
+            RolesPersonalizadosRepositorio roles,
+            AccesosRepositorio accesos,
+            EvidenciaDeStepUp evidencias,
+            Datos datos) {
+        this.datos = datos;
         this.roles = roles;
         this.accesos = accesos;
         this.evidencias = evidencias;
@@ -107,7 +113,11 @@ final class ReglasDeGobiernoDeRoles {
     }
 
     void exigirStepUp(ContextoSesion ctx, String evidencia) {
-        if (evidencia == null || !evidencias.consumir(ctx.usuarioId(), evidencia)) {
+        // El consumo escribe en una tabla con RLS: el contexto de la sesion se fija ANTES, no despues (con un rol de
+        // aplicacion real, sin contexto la politica rechaza el INSERT con 42501).
+        boolean consumida =
+                evidencia != null && datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidencia));
+        if (!consumida) {
             throw new ErrorDeNegocio(
                     STEP_UP_REQUERIDO, "Confirma esta accion con tu segundo factor y volve a intentarlo.");
         }

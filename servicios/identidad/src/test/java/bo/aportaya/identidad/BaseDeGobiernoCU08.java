@@ -79,7 +79,7 @@ abstract class BaseDeGobiernoCU08 {
         GobiernoDeAccesosRepositorio repositorio = new GobiernoDeAccesosRepositorio();
         Outbox outbox = new Outbox("identidad");
         Reloj reloj = Reloj.delSistema();
-        ReglasDeGobierno reglas = new ReglasDeGobierno(DOBLE_DE_STEP_UP);
+        ReglasDeGobierno reglas = new ReglasDeGobierno(DOBLE_DE_STEP_UP, datos);
 
         gobierno = new GobiernoDeAccesos(
                 datos,

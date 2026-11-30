@@ -90,7 +90,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
                 solicitudes,
                 emisor,
                 bitacora,
-                new ReglasDeGobierno((actor, evidencia) -> true),
+                new ReglasDeGobierno((actor, evidencia) -> true, datos),
                 Reloj.delSistema(),
                 Duration.ofHours(24),
                 Duration.ofDays(7),

@@ -3,6 +3,7 @@ package bo.aportaya.identidad.aplicacion;
 import bo.aportaya.identidad.dominio.ContinuidadDeAdministracion;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -13,6 +14,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Las tres reglas que valen para TODO acto de gobierno de accesos (GU-11, decision P-7): step-up de quien
@@ -26,14 +29,22 @@ import org.springframework.stereotype.Component;
 public class ReglasDeGobierno {
 
     private final EvidenciaDeStepUp evidencias;
+    private final Datos datos;
 
-    public ReglasDeGobierno(EvidenciaDeStepUp evidencias) {
+    public ReglasDeGobierno(EvidenciaDeStepUp evidencias, Datos datos) {
         this.evidencias = evidencias;
+        this.datos = datos;
     }
 
     /** AP-CU08-09: sin evidencia step-up valida de quien actua, el acto no ocurre. */
+    @Transactional(propagation = Propagation.MANDATORY)
     public void exigirStepUp(ContextoSesion ctx, String evidencia) {
-        if (!evidencias.consumir(ctx.usuarioId(), evidencia)) {
+        // El consumo escribe en identidad.evidencia_step_up_consumida, que tiene RLS forzada: con el rol real del
+        // servicio y sin el contexto de la sesion fijado ANTES, la politica rechaza el INSERT (42501). Las pruebas
+        // como superusuario no lo veian (hallado por el lote F, #555; reproduccion en
+        // docs/trabajo/2026-11-30-gu-b-stepup-rls/evidencia/reproduccion-rls.txt).
+        boolean consumida = datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidencia));
+        if (!consumida) {
             throw new ErrorDeNegocio(
                     CodigoError.de(8, 9), "Confirma esta accion con tu segundo factor y volve a intentarlo.");
         }
