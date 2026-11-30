@@ -21,5 +21,5 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.M1 | Reproducir el 42501 con el rol real sin contexto | 42501 sin contexto, OK con contexto | `psql` PG16 local → `evidencia/reproduccion-rls.txt` | HECHO |
-| H1.M2 | Prueba de integración `CU08StepUpConRolRealTest` (rol real, consumo real, doble uso) | falla sin el arreglo | CI `integrationTest` | A MEDIAS |
-| H1.M3 | `ReglasDeGobierno` consume dentro de `Datos.conContexto` | prueba en verde | CI `integrationTest` + spotless | A MEDIAS |
+| H1.M2 | Prueba de integración `CU08StepUpConRolRealTest` (rol real, consumo real, doble uso) | falla sin el arreglo | CI `integrationTest` | HECHO (CI 8468dd43; el rojo se demostró por SQL, ver REPORTE) |
+| H1.M3 | `ReglasDeGobierno` consume dentro de `Datos.conContexto` | prueba en verde | CI `integrationTest` + spotless | HECHO (CI 8468dd43) |
