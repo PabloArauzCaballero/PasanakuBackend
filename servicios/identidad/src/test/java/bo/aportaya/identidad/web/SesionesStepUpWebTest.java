@@ -112,4 +112,32 @@ class SesionesStepUpWebTest {
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cu04StepUp);
     }
+
+    @Test
+    @DisplayName("GU-F4 · 201: un operador del backoffice abre el desafio de step-up de ADMIN con su propia sesion")
+    void elOperadorAbreElDesafio() throws Exception {
+        var desafio = UUID.fromString("cccccccc-0000-4000-8000-000000000011");
+        when(cu04StepUp.abrir(any(), any()))
+                .thenReturn(new CU04StepUp.Desafio(desafio, Instant.parse("2026-04-01T12:05:00Z")));
+
+        mvc.perform(post("/sesiones/desafios")
+                        .with(bo.aportaya.plataforma.pruebas.web.Sesiones.como("BACKOFFICE"))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"proposito\":\"ADMIN\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.desafioId").value(desafio.toString()));
+    }
+
+    @Test
+    @DisplayName("GU-F4 · 403: un rol que no es participante ni backoffice no abre desafios")
+    void otroRolNoAbreElDesafio() throws Exception {
+        mvc.perform(post("/sesiones/desafios")
+                        .with(bo.aportaya.plataforma.pruebas.web.Sesiones.como("ANUNCIANTE"))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"proposito\":\"ADMIN\"}"))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(cu04StepUp);
+    }
 }

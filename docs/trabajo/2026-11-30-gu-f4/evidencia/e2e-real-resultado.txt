@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e-real/roles-y-cuentas.real.ts:83:5 › roles y cuentas de servicio contra identidad real (1.9m)
+
+  1 passed (2.3m)
+exit=0
