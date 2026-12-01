@@ -14,7 +14,7 @@
 ## H1 — Informe UX del portal admin
 **CA:** Dado el portal en `dev`, cuando EJEC-4 lee el informe, entonces cada pantalla del alcance tiene veredicto y cada hallazgo tiene ID, severidad, captura, regla y corrección.
 **DoD:** `ls evidencia/*.png | wc -l` ≥ 60 · salida del e2e de accesibilidad pegada · INFORME-UX.md y REPORTE.md en disco · push a la rama.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Entorno y evidencia
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -30,8 +30,8 @@
 |---|---|---|---|---|
 | H1.S2.M1 | Mirar capturas y leer plantillas; redactar INFORME-UX.md | cada hallazgo con ID/severidad/captura/regla/corrección | `grep -c '^### UX-P-' INFORME-UX.md` > 0 | HECHO |
 | H1.S2.M2 | REPORTE.md con avance primero | primera línea `> **AVANCE:` | `head -1 REPORTE.md` | HECHO |
-| H1.S2.M3 | Commit + push a `claude/mvp-revux2-portal` | rama remota con el commit | `git ls-remote origin claude/mvp-revux2-portal` | TODO |
-| H1.S2.M4 | Resumen ≤25 líneas a la orquestadora | send_message entregado | resultado del tool | TODO |
+| H1.S2.M3 | Commit + push a `claude/mvp-revux2-portal` | rama remota con el commit | `git ls-remote origin claude/mvp-revux2-portal` | HECHO |
+| H1.S2.M4 | Resumen ≤25 líneas a la orquestadora | send_message entregado | resultado del tool | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
