@@ -87,6 +87,13 @@ COLUMNAS_AGREGADAS = {
     # 2026-11-21 · F3.L2.M01: quien abrio la incidencia, PERSONA o SISTEMA. NULL solo en las
     # filas de antes (todas de persona); R-DES-06 exige autor salvo que la abra el sistema.
     ("incidencia_entrega", "origen"),
+    # 2026-12-01 · B-02 (EJEC1): la clave de idempotencia de las tablas de dinero que no la tenian
+    # (regla 91.1.4). NULL solo en las filas de antes y en las semillas de dev/volumen; los escritores
+    # actuales la escriben (CU-33, IngresoAlFondo, CU-29) y R-TAR-18, R-GAR-14/15 y R-DES-07 la hacen unica.
+    ("devolucion_comision", "clave_idempotencia"),
+    ("movimiento_fondo", "clave_idempotencia"),
+    ("abono_recuperacion", "clave_idempotencia"),
+    ("deduccion_entrega", "clave_idempotencia"),
 }
 COMENTARIO_AGREGADA = {}
 

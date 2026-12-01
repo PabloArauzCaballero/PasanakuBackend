@@ -71,7 +71,7 @@ class CU33RechazosTest extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId()),
+                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(rechazaLaBase("UPDATE tarifas.devengo_comision SET estado = 'DEVUELTO' WHERE id = '%s'"
@@ -100,7 +100,7 @@ class CU33RechazosTest extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId()),
+                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(contar(
@@ -135,7 +135,7 @@ class CU33RechazosTest extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.of(reclamo),
-                        soporte.usuarioId()),
+                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(contar(
@@ -162,7 +162,7 @@ class CU33RechazosTest extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        supervisor),
+                        supervisor, "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(contar(
@@ -190,7 +190,7 @@ class CU33RechazosTest extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId()),
+                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(salida.notaCreditoId()).isNotNull();
@@ -215,7 +215,7 @@ class CU33RechazosTest extends BaseDeTarifas {
                                 bob("18.01"),
                                 "ABONO_BILLETERA",
                                 Optional.empty(),
-                                soporte.usuarioId()),
+                                soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                         soporte)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("excede lo cobrado");

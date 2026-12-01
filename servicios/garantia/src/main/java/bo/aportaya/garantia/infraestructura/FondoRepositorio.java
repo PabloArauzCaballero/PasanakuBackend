@@ -47,7 +47,7 @@ public class FondoRepositorio {
      * resultante en cada uno es lo que permite reconstruir el fondo en cualquier fecha
      * pasada sin recalcular todo desde el principio.
      */
-    public UUID registrarMovimiento(
+    public Optional<UUID> registrarMovimiento(
             DSLContext dsl,
             UUID fondoId,
             String tipo,
@@ -59,8 +59,12 @@ public class FondoRepositorio {
             UUID registradoPor,
             OffsetDateTime ahora) {
 
+        // B-02 · R-GAR-14 (regla 91.1.4): la clave sale del HECHO que mueve el fondo, no del id del evento que lo
+        // trajo. El mismo recargo publicado dos veces con ids distintos es un solo movimiento. Si la clave ya esta,
+        // ON CONFLICT DO NOTHING captura uq_movimiento_fondo_clave sin abortar la transaccion y se devuelve vacio.
         UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("garantia", "movimiento_fondo")))
+        var clave = DSL.field("clave_idempotencia", String.class);
+        return dsl.insertInto(DSL.table(DSL.name("garantia", "movimiento_fondo")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("fondo_id", UUID.class), fondoId)
                 .set(DSL.field("tipo", String.class), tipo)
@@ -71,8 +75,18 @@ public class FondoRepositorio {
                 .set(DSL.field("descripcion", String.class), descripcion)
                 .set(DSL.field("fecha", OffsetDateTime.class), ahora)
                 .set(DSL.field("registrado_por", UUID.class), registradoPor)
-                .execute();
-        return id;
+                .set(clave, claveDeMovimiento(tipo, referenciaTipo, referenciaId))
+                // El predicado repite el del indice parcial: sin el, PostgreSQL no lo elige como arbitro.
+                .onConflict(DSL.field("fondo_id", UUID.class), clave)
+                .where(clave.isNotNull())
+                .doNothing()
+                .returningResult(DSL.field("id", UUID.class))
+                .fetchOptional(r -> r.value1());
+    }
+
+    /** La clave de idempotencia de un movimiento: el hecho que lo dispara (tipo + referencia). */
+    public static String claveDeMovimiento(String tipo, String referenciaTipo, UUID referenciaId) {
+        return tipo + "|" + referenciaTipo + "|" + referenciaId;
     }
 
     /** El recargo por mora anotado por una transaccion de billetera, si lo hay (tableros, H1.S2.M4). */

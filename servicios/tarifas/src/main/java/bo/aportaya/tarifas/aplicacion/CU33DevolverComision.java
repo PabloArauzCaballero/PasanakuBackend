@@ -67,6 +67,15 @@ public class CU33DevolverComision {
             var devengo = devengos.ver(dsl, entrada.devengoId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(33, 2), "Ese devengo no existe."));
 
+            // B-02 · R-TAR-18 (regla 91.1.4): la misma clave sobre el mismo devengo es la misma devolucion. El
+            // candado serializa dos reintentos simultaneos; el indice unico es el respaldo si algo lo saltea.
+            devoluciones.bloquearClave(dsl, devengo.id(), entrada.claveIdempotencia());
+            var previa = devoluciones.porClave(
+                    dsl, devengo.id(), entrada.claveIdempotencia(), devengo.montoTotal().moneda());
+            if (previa.isPresent()) {
+                return repetida(dsl, devengo.id(), previa.get(), entrada);
+            }
+
             // AP-CU33-02: si nunca se cobro, no hay nada que devolver. Devolver sobre un
             // devengo no cobrado seria regalar plata que nunca entro.
             Dinero cobrado =
@@ -101,7 +110,7 @@ public class CU33DevolverComision {
                         "La factura sigue offline sin enviar: primero se envia y despues se emite la nota.");
             }
 
-            UUID devolucionId = devoluciones.registrar(
+            var escrita = devoluciones.registrar(
                     dsl,
                     devengo.id(),
                     entrada.autorizadaPor(),
@@ -110,7 +119,17 @@ public class CU33DevolverComision {
                     entrada.monto(),
                     entrada.forma(),
                     entrada.reclamoId().orElse(null),
+                    entrada.claveIdempotencia(),
                     ahora);
+            if (escrita.isEmpty()) {
+                // uq_devolucion_comision_clave capturado: otra transaccion escribio la misma clave entre la busqueda
+                // y el INSERT. No se emite nada: se responde con la que quedo.
+                var ganadora = devoluciones.porClave(
+                                dsl, devengo.id(), entrada.claveIdempotencia(), devengo.montoTotal().moneda())
+                        .orElseThrow();
+                return repetida(dsl, devengo.id(), ganadora, entrada);
+            }
+            UUID devolucionId = escrita.get();
 
             UUID notaId = null;
             String cuf = null;
@@ -161,6 +180,30 @@ public class CU33DevolverComision {
         });
     }
 
+    /**
+     * El reintento devuelve la devolucion original con su nota y lo que queda disponible HOY, sin devolver ni emitir
+     * nada otra vez. Si la clave se usa para otra cosa (otro monto, otra persona), no es un reintento: es un error del
+     * cliente, y no se crea otra devolucion.
+     */
+    private SalidaDevolucion repetida(
+            org.jooq.DSLContext dsl, UUID devengoId, DevolucionRepositorio.Devolucion previa, EntradaDevolucion entrada) {
+        if (!previa.monto().equals(entrada.monto()) || !previa.autorizadaPor().equals(entrada.autorizadaPor())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(33, 1), "La clave de idempotencia ya identifica otra devolucion de este devengo.");
+        }
+        Dinero cobrado = devengos.cobradoDe(dsl, devengoId, previa.monto().moneda());
+        Dinero disponibleAntes = cobrado.menos(devoluciones.devueltoAntesDe(dsl, devengoId, previa));
+        Dinero disponibleHoy = cobrado.menos(devoluciones.devueltoDe(dsl, devengoId, previa.monto().moneda()));
+        var nota = devoluciones.notaDe(dsl, previa.id());
+        return new SalidaDevolucion(
+                previa.id(),
+                nota.map(DevolucionRepositorio.Nota::id).orElse(null),
+                nota.map(DevolucionRepositorio.Nota::cuf).orElse(null),
+                !disponibleAntes.esMayorQue(previa.monto()),
+                disponibleHoy);
+    }
+
+    /** {@code claveIdempotencia}: la {@code Idempotency-Key} de la peticion (B-02, R-TAR-18). */
     public record EntradaDevolucion(
             UUID devengoId,
             String motivo,
@@ -168,7 +211,8 @@ public class CU33DevolverComision {
             Dinero monto,
             String forma,
             Optional<UUID> reclamoId,
-            UUID autorizadaPor) {}
+            UUID autorizadaPor,
+            String claveIdempotencia) {}
 
     public record SalidaDevolucion(
             UUID devolucionId, UUID notaCreditoId, String cuf, boolean devolucionTotal, Dinero disponibleRestante) {}

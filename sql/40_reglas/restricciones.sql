@@ -1095,6 +1095,14 @@ CREATE TRIGGER tg_version_parametro_inmutable
 CREATE UNIQUE INDEX IF NOT EXISTS uq_parametro_congelado_grupo
   ON parametro_congelado_grupo (grupo_id, parametro_id, COALESCE(nivel_codigo, ''));
 
+-- R-TAR-18 · una devolución por devengo y clave (CU-33 la recibe de la Idempotency-Key).
+-- Parcial porque las filas de antes (y las semillas de dev/volumen) no tienen clave; todo escritor
+-- nuevo la escribe. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado
+-- (regla 91.2.4). B-02 · EJEC1 2026-12-01.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_comision_clave
+  ON devolucion_comision (devengo_id, clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
+
 
 -- ---------------------------------------------------------------------
 -- R-UIF — Prevención de LGI/FT y reportes
@@ -2875,6 +2883,24 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_contingencia_vivo
   ON plan_contingencia (grupo_id, disparador)
   WHERE estado IN ('PROPUESTO', 'APROBADO');
 
+-- R-GAR-14 · un movimiento por fondo y clave. La clave se deriva del hecho disparador (tipo, referencia),
+-- no del id del evento: el mismo hecho publicado dos veces con ids distintos sigue siendo uno.
+-- Parcial porque las filas de antes (y las semillas de dev/volumen) no tienen clave; todo escritor
+-- nuevo la escribe. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado
+-- (regla 91.2.4). B-02 · EJEC1 2026-12-01.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_movimiento_fondo_clave
+  ON movimiento_fondo (fondo_id, clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
+
+-- R-GAR-15 · un abono por deuda y clave. Hoy ningún caso de uso escribe abono_recuperacion: el índice
+-- deja el lugar para la clave del escritor futuro.
+-- Parcial porque las filas de antes (y las semillas de dev/volumen) no tienen clave; todo escritor
+-- nuevo la escribe. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado
+-- (regla 91.2.4). B-02 · EJEC1 2026-12-01.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_abono_recuperacion_clave
+  ON abono_recuperacion (deuda_id, clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
+
 
 -- ---------------------------------------------------------------------
 -- R-DES — Desembolsos y entregas
@@ -2974,6 +3000,15 @@ ALTER TABLE incidencia_entrega
   ADD CONSTRAINT ck_incidencia_entrega_autor CHECK (
         (COALESCE(origen, 'PERSONA') = 'SISTEMA' AND reportada_por IS NULL)
      OR (COALESCE(origen, 'PERSONA') = 'PERSONA' AND reportada_por IS NOT NULL));
+
+-- R-DES-07 · una deducción por entrega y clave. Hoy ningún caso de uso escribe deduccion_entrega
+-- (ambigüedad A6: la entrega sale sin deducciones sobre el principal).
+-- Parcial porque las filas de antes (y las semillas de dev/volumen) no tienen clave; todo escritor
+-- nuevo la escribe. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado
+-- (regla 91.2.4). B-02 · EJEC1 2026-12-01.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_deduccion_entrega_clave
+  ON deduccion_entrega (entrega_id, clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
 
 
 -- ---------------------------------------------------------------------
