@@ -1,0 +1,238 @@
+[
+ {
+  "suf": "1440-claro",
+  "nombre": "tablero",
+  "url": "/tablero",
+  "h1": "Tablero",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/billetera/retiros?limite=1",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "503 GET /api/v1/reclamos?limite=1",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "503 GET /api/v1/cumplimiento/alertas?limite=1",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "503 GET /api/v1/cumplimiento/casos?limite=1",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "503 GET /api/v1/desembolsos?limite=1",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "tablero-financiero",
+  "url": "/tablero/financiero",
+  "h1": "Tablero financiero",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/indicadores?periodo=2026-11&dimension=GLOBAL&periodosDeSerie=12",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "verificaciones",
+  "url": "/cumplimiento/verificaciones",
+  "h1": "Verificación de identidad",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/identidad/verificaciones",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "postulaciones",
+  "url": "/postulaciones-organizador",
+  "h1": "Postulaciones a organizador",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/organizadores/postulaciones/bandeja?limite=50",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "admisiones",
+  "url": "/admisiones",
+  "h1": "Solicitudes de ingreso a grupos",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/grupos/solicitudes",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "grupos",
+  "url": "/grupos",
+  "h1": "Grupos",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/grupos/backoffice",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "custodia",
+  "url": "/operacion/custodia",
+  "h1": "Conciliación de custodia",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/custodia/conciliaciones?limite=10",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "cierres",
+  "url": "/operacion/cierres-diarios",
+  "h1": "Cierres diarios",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/contabilidad/cierres-diarios?limite=10",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "desembolsos",
+  "url": "/operacion/desembolsos",
+  "h1": "Desembolsos",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/desembolsos?limite=10",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "retiros",
+  "url": "/operacion/retiros",
+  "h1": "Retiros en revisión",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/billetera/retiros?limite=10",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "tablero",
+  "url": "/tablero",
+  "h1": "Tablero",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/billetera/retiros?limite=1",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "503 GET /api/v1/reclamos?limite=1",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "503 GET /api/v1/cumplimiento/alertas?limite=1",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "503 GET /api/v1/cumplimiento/casos?limite=1",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "503 GET /api/v1/desembolsos?limite=1",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "tablero-financiero",
+  "url": "/tablero/financiero",
+  "h1": "Tablero financiero",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/indicadores?periodo=2026-11&dimension=GLOBAL&periodosDeSerie=12",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "verificaciones",
+  "url": "/cumplimiento/verificaciones",
+  "h1": "Verificación de identidad",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/identidad/verificaciones",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "postulaciones",
+  "url": "/postulaciones-organizador",
+  "h1": "Postulaciones a organizador",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/organizadores/postulaciones/bandeja?limite=50",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "admisiones",
+  "url": "/admisiones",
+  "h1": "Solicitudes de ingreso a grupos",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/grupos/solicitudes",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "grupos",
+  "url": "/grupos",
+  "h1": "Grupos",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/grupos/backoffice",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "custodia",
+  "url": "/operacion/custodia",
+  "h1": "Conciliación de custodia",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/custodia/conciliaciones?limite=10",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "cierres",
+  "url": "/operacion/cierres-diarios",
+  "h1": "Cierres diarios",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/contabilidad/cierres-diarios?limite=10",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "desembolsos",
+  "url": "/operacion/desembolsos",
+  "h1": "Desembolsos",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/desembolsos?limite=10",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "retiros",
+  "url": "/operacion/retiros",
+  "h1": "Retiros en revisión",
+  "detalle": null,
+  "errores": [
+   "503 GET /api/v1/billetera/retiros?limite=10",
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+ }
+]

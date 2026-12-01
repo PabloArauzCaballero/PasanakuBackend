@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/accesibilidad.e2e.ts:15:7 › accesibilidad automática (axe-core) › tablero — sin violaciones "serias" ni "críticas" (689ms)
+
+  1 passed (33.6s)

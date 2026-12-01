@@ -1,0 +1,476 @@
+[
+ {
+  "suf": "390-claro",
+  "nombre": "tablero",
+  "url": "/tablero",
+  "h1": "Tablero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-claro",
+  "nombre": "tablero-financiero",
+  "url": "/tablero/financiero",
+  "h1": "Tablero financiero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-claro",
+  "nombre": "verificaciones",
+  "url": "/cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f",
+  "h1": "Verificación de identidad",
+  "detalle": "/cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f",
+  "errores": []
+ },
+ {
+  "suf": "390-claro",
+  "nombre": "postulaciones",
+  "url": "/postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4",
+  "h1": "Postulaciones a organizador",
+  "detalle": "/postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4",
+  "errores": []
+ },
+ {
+  "suf": "390-claro",
+  "nombre": "admisiones",
+  "url": "/admisiones/29a18603-3f51-4f25-86f0-692668f37528",
+  "h1": "Solicitudes de ingreso a grupos",
+  "detalle": "/admisiones/29a18603-3f51-4f25-86f0-692668f37528",
+  "errores": []
+ },
+ {
+  "suf": "390-claro",
+  "nombre": "grupos",
+  "url": "/grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf",
+  "h1": "Grupos",
+  "detalle": "/grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf",
+  "errores": []
+ },
+ {
+  "suf": "390-claro",
+  "nombre": "custodia",
+  "url": "/operacion/custodia",
+  "h1": "Conciliación de custodia",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-claro",
+  "nombre": "cierres",
+  "url": "/operacion/cierres-diarios",
+  "h1": "Cierres diarios",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-claro",
+  "nombre": "desembolsos",
+  "url": "/operacion/desembolsos",
+  "h1": "Desembolsos",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-claro",
+  "nombre": "retiros",
+  "url": "/operacion/retiros",
+  "h1": "Retiros en revisión",
+  "errores": []
+ },
+ {
+  "suf": "768-claro",
+  "nombre": "tablero",
+  "url": "/tablero",
+  "h1": "Tablero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "768-claro",
+  "nombre": "tablero-financiero",
+  "url": "/tablero/financiero",
+  "h1": "Tablero financiero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "768-claro",
+  "nombre": "verificaciones",
+  "url": "/cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f",
+  "h1": "Verificación de identidad",
+  "detalle": "/cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f",
+  "errores": []
+ },
+ {
+  "suf": "768-claro",
+  "nombre": "postulaciones",
+  "url": "/postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4",
+  "h1": "Postulaciones a organizador",
+  "detalle": "/postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4",
+  "errores": []
+ },
+ {
+  "suf": "768-claro",
+  "nombre": "admisiones",
+  "url": "/admisiones/29a18603-3f51-4f25-86f0-692668f37528",
+  "h1": "Solicitudes de ingreso a grupos",
+  "detalle": "/admisiones/29a18603-3f51-4f25-86f0-692668f37528",
+  "errores": []
+ },
+ {
+  "suf": "768-claro",
+  "nombre": "grupos",
+  "url": "/grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf",
+  "h1": "Grupos",
+  "detalle": "/grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf",
+  "errores": []
+ },
+ {
+  "suf": "768-claro",
+  "nombre": "custodia",
+  "url": "/operacion/custodia",
+  "h1": "Conciliación de custodia",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "768-claro",
+  "nombre": "cierres",
+  "url": "/operacion/cierres-diarios",
+  "h1": "Cierres diarios",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "768-claro",
+  "nombre": "desembolsos",
+  "url": "/operacion/desembolsos",
+  "h1": "Desembolsos",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "768-claro",
+  "nombre": "retiros",
+  "url": "/operacion/retiros",
+  "h1": "Retiros en revisión",
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "tablero",
+  "url": "/tablero",
+  "h1": "Tablero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "tablero-financiero",
+  "url": "/tablero/financiero",
+  "h1": "Tablero financiero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "verificaciones",
+  "url": "/cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f",
+  "h1": "Verificación de identidad",
+  "detalle": "/cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f",
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "postulaciones",
+  "url": "/postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4",
+  "h1": "Postulaciones a organizador",
+  "detalle": "/postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4",
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "admisiones",
+  "url": "/admisiones/29a18603-3f51-4f25-86f0-692668f37528",
+  "h1": "Solicitudes de ingreso a grupos",
+  "detalle": "/admisiones/29a18603-3f51-4f25-86f0-692668f37528",
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "grupos",
+  "url": "/grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf",
+  "h1": "Grupos",
+  "detalle": "/grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf",
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "custodia",
+  "url": "/operacion/custodia",
+  "h1": "Conciliación de custodia",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "cierres",
+  "url": "/operacion/cierres-diarios",
+  "h1": "Cierres diarios",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "desembolsos",
+  "url": "/operacion/desembolsos",
+  "h1": "Desembolsos",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "retiros",
+  "url": "/operacion/retiros",
+  "h1": "Retiros en revisión",
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "tablero",
+  "url": "/tablero",
+  "h1": "Tablero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "tablero-financiero",
+  "url": "/tablero/financiero",
+  "h1": "Tablero financiero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "verificaciones",
+  "url": "/cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f",
+  "h1": "Verificación de identidad",
+  "detalle": "/cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f",
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "postulaciones",
+  "url": "/postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4",
+  "h1": "Postulaciones a organizador",
+  "detalle": "/postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4",
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "admisiones",
+  "url": "/admisiones/29a18603-3f51-4f25-86f0-692668f37528",
+  "h1": "Solicitudes de ingreso a grupos",
+  "detalle": "/admisiones/29a18603-3f51-4f25-86f0-692668f37528",
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "grupos",
+  "url": "/grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf",
+  "h1": "Grupos",
+  "detalle": "/grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf",
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "custodia",
+  "url": "/operacion/custodia",
+  "h1": "Conciliación de custodia",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "cierres",
+  "url": "/operacion/cierres-diarios",
+  "h1": "Cierres diarios",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "desembolsos",
+  "url": "/operacion/desembolsos",
+  "h1": "Desembolsos",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "retiros",
+  "url": "/operacion/retiros",
+  "h1": "Retiros en revisión",
+  "errores": []
+ },
+ {
+  "suf": "768-oscuro",
+  "nombre": "tablero",
+  "url": "/tablero",
+  "h1": "Tablero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "768-oscuro",
+  "nombre": "tablero-financiero",
+  "url": "/tablero/financiero",
+  "h1": "Tablero financiero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "768-oscuro",
+  "nombre": "verificaciones",
+  "url": "/cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f",
+  "h1": "Verificación de identidad",
+  "detalle": "/cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f",
+  "errores": []
+ },
+ {
+  "suf": "768-oscuro",
+  "nombre": "postulaciones",
+  "url": "/postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4",
+  "h1": "Postulaciones a organizador",
+  "detalle": "/postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4",
+  "errores": []
+ },
+ {
+  "suf": "768-oscuro",
+  "nombre": "admisiones",
+  "url": "/admisiones/29a18603-3f51-4f25-86f0-692668f37528",
+  "h1": "Solicitudes de ingreso a grupos",
+  "detalle": "/admisiones/29a18603-3f51-4f25-86f0-692668f37528",
+  "errores": []
+ },
+ {
+  "suf": "768-oscuro",
+  "nombre": "grupos",
+  "url": "/grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf",
+  "h1": "Grupos",
+  "detalle": "/grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf",
+  "errores": []
+ },
+ {
+  "suf": "768-oscuro",
+  "nombre": "custodia",
+  "url": "/operacion/custodia",
+  "h1": "Conciliación de custodia",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "768-oscuro",
+  "nombre": "cierres",
+  "url": "/operacion/cierres-diarios",
+  "h1": "Cierres diarios",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "768-oscuro",
+  "nombre": "desembolsos",
+  "url": "/operacion/desembolsos",
+  "h1": "Desembolsos",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "768-oscuro",
+  "nombre": "retiros",
+  "url": "/operacion/retiros",
+  "h1": "Retiros en revisión",
+  "errores": []
+ },
+ {
+  "suf": "1440-oscuro",
+  "nombre": "tablero",
+  "url": "/tablero",
+  "h1": "Tablero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-oscuro",
+  "nombre": "tablero-financiero",
+  "url": "/tablero/financiero",
+  "h1": "Tablero financiero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-oscuro",
+  "nombre": "verificaciones",
+  "url": "/cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f",
+  "h1": "Verificación de identidad",
+  "detalle": "/cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f",
+  "errores": []
+ },
+ {
+  "suf": "1440-oscuro",
+  "nombre": "postulaciones",
+  "url": "/postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4",
+  "h1": "Postulaciones a organizador",
+  "detalle": "/postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4",
+  "errores": []
+ },
+ {
+  "suf": "1440-oscuro",
+  "nombre": "admisiones",
+  "url": "/admisiones/29a18603-3f51-4f25-86f0-692668f37528",
+  "h1": "Solicitudes de ingreso a grupos",
+  "detalle": "/admisiones/29a18603-3f51-4f25-86f0-692668f37528",
+  "errores": []
+ },
+ {
+  "suf": "1440-oscuro",
+  "nombre": "grupos",
+  "url": "/grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf",
+  "h1": "Grupos",
+  "detalle": "/grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf",
+  "errores": []
+ },
+ {
+  "suf": "1440-oscuro",
+  "nombre": "custodia",
+  "url": "/operacion/custodia",
+  "h1": "Conciliación de custodia",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-oscuro",
+  "nombre": "cierres",
+  "url": "/operacion/cierres-diarios",
+  "h1": "Cierres diarios",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-oscuro",
+  "nombre": "desembolsos",
+  "url": "/operacion/desembolsos",
+  "h1": "Desembolsos",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-oscuro",
+  "nombre": "retiros",
+  "url": "/operacion/retiros",
+  "h1": "Retiros en revisión",
+  "errores": []
+ }
+]
