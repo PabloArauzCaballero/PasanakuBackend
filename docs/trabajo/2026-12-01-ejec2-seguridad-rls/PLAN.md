@@ -1,0 +1,97 @@
+# Plan — EJEC2: step-up con contexto RLS, barrido con el rol real, retiro del PUT deprecado, aviso de acceso y AP-CU08-12
+
+- Fecha: 2026-12-01 · Repos afectados: PasanakuBackend (rama `claude/mvp-ejec2-seguridad-rls`, desde `dev` da44e755)
+- Predecesores: `docs/trabajo/2026-11-30-gu-b-stepup-rls` (#556), `docs/trabajo/2026-11-30-gu-f4` (#555, H3.M4), `docs/trabajo/2026-11-24-gu-b` (Pendiente)
+- Sesión ejecutora orquestada por `session_01979NUjuGtxGjtpR6w8PLXu`. No se abre PR ni se mergea.
+- Resultado observable: con el rol real `svc_identidad` (no superusuario), los actos con step-up de identidad
+  (aprobar recuperación, revelar dato / decidir / resolver / liberar de CU-134) persisten en vez de responder 500/42501;
+  existe un modo de prueba que corre identidad con ese rol y su resultado queda listado; notificaciones consume el aviso
+  de acceso del operador una sola vez; CU-08 documenta AP-CU08-12.
+- Kill-test: una prueba de integración que hace `SET LOCAL ROLE svc_identidad` y llama `RecuperacionesDeAcceso.aprobar`
+  o `CU134ConsultarParticipante.revelar`; si sale 42501, no está hecho.
+
+## Alcance
+- IN: `servicios/identidad` (código y pruebas), `servicios/notificaciones`, sus OpenAPI y clientes generados,
+  `docs/CasosDeUso/CU-08 …`, esta carpeta.
+- OUT: `servicios/aportes|garantia|nucleo-financiero|tarifas|entregas`, `apps/`, `servicios/auditoria`, `plataforma/`,
+  `sql/` salvo que B-06 lo exija (ver ambigüedad A3). Lo roto fuera de alcance se anota, no se arregla.
+- Ambigüedades registradas:
+  - A1 — B-03 pide "mismo patrón que #555/#556". Tras #556, `ReglasDeGobierno.exigirStepUp` ya fija el contexto por
+    dentro, y `aprobar` lo llama: el defecto podría estar ya cerrado de forma transitiva. Supuesto: se demuestra con el
+    rol real (antes = versión de `ReglasDeGobierno` previa a #556; después = `dev`) y se deja la prueba de regresión.
+    Confirmar con: orquestadora.
+  - A2 — B-05: ningún cliente llama el PUT, pero retirarlo del OpenAPI obliga a regenerar catálogos que viven en
+    `apps/backoffice/.../operaciones.json`, `flujos.json` y `servicios/auditoria/.../catalogo-operaciones.json` (gate de
+    CI "Catálogo de operaciones generado desde OpenAPI sin divergencia", `.github/workflows/ci.yml:286-296`). Esos
+    archivos están fuera del alcance de esta sesión por orden de la orquestadora ("Si B-05 exige tocar apps/, no lo
+    hagas: registralo"). Supuesto: se registra y se deja el parche listo en `evidencia/`, sin aplicarlo. Confirmar con:
+    orquestadora.
+  - A3 — B-06: si el catálogo `evento_notificable` / plantillas vive en `sql/`, tocarlo sale del alcance literal.
+    Se decide tras el descubrimiento (H4.M1) y se deja constancia.
+
+## H1 — B-03 · aprobar una recuperación con el rol real persiste
+**CA:** Dado un pedido de recuperación PENDIENTE y un aprobador distinto con evidencia step-up válida, cuando aprueba
+con el rol `svc_identidad`, entonces la solicitud queda APROBADA y la evidencia consumida, sin 42501.
+**DoD:** prueba de integración con `SET LOCAL ROLE svc_identidad` en verde (salida pegada) + rojo demostrado con la
+versión anterior del control.
+**Estado:** HECHO — A1 resuelta: el arreglo de #556 ya cubría `aprobar` de forma transitiva; faltaba la prueba con el
+rol real (la base de CU-09 usaba un doble de step-up que nunca escribía la tabla). No hubo cambio de producción.
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.M1 | Prueba `CU09RecuperacionConRolRealTest`: aprobar (y segundo uso rechazado) con `svc_identidad` | Verde en `dev` | `./gradlew :servicios:identidad:integrationTest --tests '*CU09RecuperacionConRolRealTest'` → tests=3 failures=0 | HECHO — `evidencia/h1-b03-rol-real.txt` |
+| H1.M2 | Rojo "antes": la misma prueba con `ReglasDeGobierno` de d76f06c0 (sin contexto) | Falla con 42501 | mismo comando con el archivo viejo restaurado temporalmente → 42501 en la salida | HECHO — 3/3 en rojo con RLS de `evidencia_step_up_consumida`, revertido (`evidencia/h1-b03-rol-real.txt`) |
+
+## H2 — B-04 · barrido de caminos con RLS ejercitados con el rol de la aplicación
+**CA:** Dado el modo de prueba `-Daportaya.pruebas.rol=svc_identidad`, cuando se corre la suite de integración de
+identidad, entonces cada transacción del caso de uso corre con el rol real y la lista de caminos que fallan por RLS queda
+documentada; los de identidad, corregidos.
+**DoD:** suite en modo barrido corrida antes y después (salidas pegadas); pruebas de regresión con rol real de cada
+camino corregido; inventario de los demás servicios en `evidencia/`.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.M1 | Modo barrido opt-in: gestor de transacciones de prueba que hace `SET LOCAL ROLE <rol>` al abrir cada transacción si `aportaya.pruebas.rol` está definido; las bases de identidad lo usan | Sin la propiedad, la suite queda igual que la línea base | `./gradlew :servicios:identidad:integrationTest` → mismo conteo que la línea base | HECHO — 59 clases / 310 tests / 0 fallos antes y después (`evidencia/h2m1-modo-barrido-apagado.txt`) |
+| H2.M2 | Correr la suite en modo barrido y clasificar cada fallo (PRODUCT_BUG por RLS / TEST_BUG por lectura de aserción o semilla dentro de la transacción) | Lista completa en `evidencia/barrido-identidad.md` | `./gradlew :servicios:identidad:integrationTest -Paportaya.pruebas.rol=svc_identidad` → salida y tabla | TODO |
+| H2.M3 | Corregir CU-134 `revelar` (consume la evidencia antes de `conContexto`) | Con rol real persiste la lectura revelada | prueba con rol real en verde | TODO |
+| H2.M4 | Corregir `EfectosDeMedida.exigirSegundoFactor` (CU-134 decidir/resolver/liberar) | Con rol real la decisión persiste | prueba con rol real en verde | TODO |
+| H2.M5 | `FactorTotpRepositorio.iniciar:60` hace `DELETE` sobre `identidad.factor_mfa` y `svc_identidad` solo tiene SELECT/INSERT/UPDATE: iniciar el TOTP (CU-04 y la invitación del operador) falla siempre con el rol real. Se reusa la fila pendiente con `UPDATE` (pisa el secreto viejo, que es lo que garantizaba el borrado) | Con el rol real, `CU04TotpTest` pasa | barrido de `CU04TotpTest` con `-Paportaya.pruebas.rol=svc_identidad` → 0 fallos | TODO |
+| H2.M7 | `ConsumirInvitacion.java:49-61`: con el rol real, el token de otra persona queda oculto por RLS y el intento `CANAL_NO_COINCIDE` no deja rastro (CU-69). La búsqueda del token se hace como sistema y la decisión sigue en el caso de uso | Con el rol real, `CU69AuditoriaDeIntentosTest` pasa | barrido de `CU69AuditoriaDeIntentosTest` → 0 fallos | TODO |
+| H2.M8 | Semillas de prueba que escribían con el `dsl` crudo dentro de la transacción (tapaban caminos de producción en modo barrido): `FixturaDeIdentidad`, `BaseDeGobiernoCU08`, `CU08CompletarFechaTest`, `CU08BajaYVencimientoTest`, `BaseDeCuentaDeOperador.correoDe` | El barrido solo deja fallos de restricciones de base (SQL crudo a propósito) | barrido completo → tabla en `evidencia/barrido-identidad.md` | TODO |
+| H2.M6 | Inventario de los demás servicios (tablas con RLS, sitios que consumen/escriben fuera de `conContexto`), sin tocarlos | `evidencia/barrido-otros-servicios.md` con consultas y salidas | consulta a `pg_class`/`pg_policy` + grep pegados | TODO |
+
+## H3 — B-05 · `PUT /usuarios-internos/{id}/roles`
+**CA:** Dado el endpoint deprecado, cuando se verifica quién lo llama en todo el repo, entonces queda registrado; si nadie
+lo llama, se retira sin romper el gate de catálogos, o se registra por qué no.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.M1 | Verificar llamadores en apps/backoffice, apps/web, apps/movil, clientes, postman, packages | Lista con evidencia | `grep -rn` pegado en `evidencia/b05-llamadores.txt` | TODO |
+| H3.M2 | Retiro del contrato y del código | Ver A2 | — | TODO |
+
+## H4 — B-06 · aviso de acceso de operador en notificaciones
+**CA:** Dado un evento `identidad.aviso_de_acceso_solicitado`, cuando notificaciones lo consume, entonces crea una
+notificación `ACCESO_DE_OPERADOR_CAMBIADO` para el afectado; el mismo `message_id` dos veces crea una sola.
+**Estado:** TODO (microtareas a detallar tras el descubrimiento H4.M1)
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H4.M1 | Descubrir el patrón de consumidor, catálogo de eventos notificables y plantillas | Hechos con ruta:línea en este plan | lectura | TODO |
+
+## H5 — B-07 · AP-CU08-12 en CU-08
+**CA:** CU-08 tiene el flujo alternativo y el escenario gherkin de `FILTRO_DE_LISTADO_INVALIDO`; la bóveda sigue en TODO OK.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H5.M1 | Fila de flujo alternativo + escenario gherkin de AP-CU08-12 | Presentes y coherentes con `ListarUsuariosInternos.java:49-53` | `grep -n "AP-CU08-12"` en el CU → 3+ apariciones | TODO |
+| H5.M2 | Bóveda verificada | `TODO OK` | `python3 scripts/verificar_boveda.py` | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Docker Hub limita descargas (429) | Sin Testcontainers | Imagen `postgres:16` desde `mirror.gcr.io` re-etiquetada; Ryuk desactivado |
+| jOOQ necesita base viva en 5433 | Sin compilación | Contenedor `pg-jooq` con `sql/aplicar.sql` (igual que la CI) |
+| Modo barrido da falsos positivos (aserciones que leen dentro de la transacción) | Ruido | Clasificación caso por caso con la excepción literal |
