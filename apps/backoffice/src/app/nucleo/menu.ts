@@ -70,6 +70,7 @@ export const MENU: readonly Grupo[] = [
         prefijos: ['/operacion', '/admisiones', '/postulaciones-organizador', '/grupos'],
         pantallas: [
           { ruta: '/operacion/retiros', texto: 'Retiros en revisión', icono: 'retiro', requiere: [OPERACION, p('RETIRO_APROBAR')] },
+          { ruta: '/operacion/entregas', texto: 'Mesa de entrega', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR')] },
           { ruta: '/operacion/desembolsos', texto: 'Desembolsos', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'AUDITORIA_LEER')] },
           { ruta: '/operacion/reversos', texto: 'Reversos', icono: 'deshacer', requiere: [OPERACION, p('AUDITORIA_LEER')] },
           { ruta: '/operacion/reclamos', texto: 'Reclamos', icono: 'mensaje', requiere: [OPERACION, p('RECLAMO_VER')] },

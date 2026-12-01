@@ -1,0 +1,88 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
+import { Boton } from '@aportaya/ui/boton/boton'
+import { Campo } from '@aportaya/ui/campo/campo'
+import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
+import { senalDeRed } from '../../../nucleo/senal-de-red'
+import { Sesion } from '../../../nucleo/sesion'
+import { crearMesaDeEntrega, ES_UUID, type SalidaAutorizacion } from './dominio/cu22-cu28-mesa-de-entrega'
+import { EnvioDeMesa } from './dominio/envio-de-mesa'
+import { textosEntregas } from './textos'
+
+/**
+ * Paso 2 · `autorizarEntrega` (CU-22, permiso ENTREGA_AUTORIZAR). Sin cuerpo y sin clave de idempotencia (el contrato
+ * no la declara): repetirla devuelve 422 AP-CU22-03, que la pantalla traduce a «ya no admite el cambio».
+ * El permiso se muestra, no se usa para ocultar: el 403 real lo decide el servidor.
+ */
+@Component({
+  selector: 'ap-paso-autorizacion',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Alerta, Boton, Campo, DialogoDeConfirmacion],
+  template: `
+    <h2 class="titulo">{{ t.titulo }}</h2>
+    <p class="ayuda">{{ t.ayuda }}</p>
+    @if (!puede()) { <ap-alerta tono="info">{{ t.sinPermiso }}</ap-alerta> }
+    @if (sinRed()) { <ap-alerta tono="aviso">{{ c.sinConexion }}</ap-alerta> }
+    @if (envio.estado() === 'sinConfirmar') { <ap-alerta tono="aviso" [titulo]="c.sinConfirmar">{{ c.sinConfirmarAyuda }}</ap-alerta> }
+    @if (envio.aviso(); as aviso) { <ap-alerta tono="error">{{ aviso }}</ap-alerta> }
+
+    @if (envio.resultado(); as r) {
+      <ap-alerta tono="ok">{{ t.hecha }}</ap-alerta>
+      <dl class="datos">
+        <dt>{{ c2.entrega }}</dt><dd><code class="id">{{ r.entregaId }}</code></dd>
+        <dt>{{ t.autorizadaPor }}</dt><dd><code class="id">{{ r.autorizadaPor }}</code> @if (r.autorizadaPor === sujeto()) { ({{ t.vos }}) }</dd>
+      </dl>
+      <div class="acciones"><ap-boton variante="primario" icono="flechaDerecha" (pulsado)="autorizada.emit(r)">{{ t.seguir }}</ap-boton></div>
+    } @else {
+      <form (submit)="$event.preventDefault(); revisar()" novalidate>
+        <ap-campo [etiqueta]="t.entrega" [ayuda]="c.uuidAyuda" [error]="errorEntrega()" [deshabilitado]="envio.bloqueado()" [valor]="entrega()" (valorChange)="escribir($event)" autocompletar="off" />
+        <div class="acciones">
+          <ap-boton variante="primario" tipo="submit" icono="enviar" [cargando]="envio.bloqueado()" [deshabilitado]="envio.bloqueado()">
+            {{ envio.estado() === 'sinConfirmar' ? c.reintentar : envio.bloqueado() ? t.enviando : t.enviar }}
+          </ap-boton>
+        </div>
+      </form>
+    }
+    <ap-dialogo-de-confirmacion [titulo]="t.confirmarTitulo" [descripcion]="t.confirmarTexto" [textoDeConfirmar]="t.confirmar" [textoDeCancelar]="c.cancelar" [cargando]="envio.bloqueado()" [abierto]="envio.dialogoAbierto()" (abiertoChange)="$event || envio.cancelar()" (confirmar)="autorizar()" />
+  `,
+  styleUrl: './paso.css',
+})
+export class PasoAutorizacion {
+  protected readonly t = textosEntregas.autorizacion
+  protected readonly c = textosEntregas.comun
+  protected readonly c2 = textosEntregas.fondeo
+  /** La entrega que dejó el paso anterior o el enlace (`?entrega=`); se puede escribir otra. */
+  readonly entregaInicial = input<string | null>(null)
+  readonly autorizada = output<SalidaAutorizacion>()
+  private readonly mesa = crearMesaDeEntrega()
+  private readonly sesion = inject(Sesion)
+  protected readonly envio = new EnvioDeMesa<SalidaAutorizacion>()
+  protected readonly sinRed = senalDeRed()
+  protected readonly puede = computed(() => this.sesion.puede('ENTREGA_AUTORIZAR'))
+  protected readonly sujeto = this.sesion.sujeto
+  protected readonly entrega = signal('')
+  private readonly errorLocal = signal('')
+  protected readonly errorEntrega = computed(() => this.errorLocal() || this.envio.erroresDelServidor()['entregaId'] || '')
+
+  constructor() {
+    effect(() => {
+      const inicial = this.entregaInicial()
+      if (inicial) this.entrega.set(inicial)
+    })
+  }
+
+  protected escribir(valor: string): void {
+    this.entrega.set(valor)
+    this.envio.olvidarError('entregaId')
+  }
+
+  protected revisar(): void {
+    this.errorLocal.set(ES_UUID.test(this.entrega().trim()) ? '' : this.c.uuidError)
+    if (!this.errorLocal()) this.envio.pedirConfirmacion()
+  }
+
+  protected autorizar(): void {
+    const id = this.entrega().trim().toLowerCase()
+    this.envio.enviar(() => this.mesa.autorizar(id))
+  }
+}
