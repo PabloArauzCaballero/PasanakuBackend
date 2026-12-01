@@ -29,10 +29,9 @@
 ### H1.S2 — Conciliación documental (orquestadora)
 | ID | Paso | Superficie | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|---|---|
-| H1.S2.M1 | Documentos | Docs | D-01 reportes «esperando CI» ya mergeados | estado real con PR y run | `plan_status.py --json` sin esos ítems | TODO |
-| H1.S2.M2 | Documentos | Docs | D-02 planes malformados | 0 malformados de 2026-11-2x | `plan_status.py --json` | TODO |
-| H1.S2.M3 | Documentos | Docs | D-03/D-04 PENDIENTES.md y TRASPASO en esta rama | archivos al día | `git diff` | TODO |
-
+| H1.S2.M1 | Documentos | Docs | D-01 reportes «esperando CI» ya mergeados | estado real con PR y run | `plan_status.py --json` sin esos ítems | HECHO |
+| H1.S2.M2 | Documentos | Docs | D-02 planes malformados | 0 malformados de 2026-11-2x | `plan_status.py --json` | A MEDIAS |
+| H1.S2.M3 | Documentos | Docs | D-03/D-04 PENDIENTES.md y TRASPASO en esta rama | archivos al día | `git diff` | HECHO |
 ## H2 — Ciclo central demostrable en móvil y portal admin
 **CA:** Dado el stack local con semillas, cuando una persona recorre el ciclo en la app y el portal, entonces cada paso persiste en la base y se ve en capturas (3 anchos, claro/oscuro).
 **DoD:** revisora PASS de EJEC-3 (móvil) y EJEC-4 (portal) + capturas miradas.
