@@ -70,8 +70,8 @@ lo llama, se retira sin romper el gate de catálogos, o se registra por qué no.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.M1 | Verificar llamadores en apps/backoffice, apps/web, apps/movil, clientes, postman, packages | Lista con evidencia | `grep -rn` pegado en `evidencia/b05-llamadores.txt` | TODO |
-| H3.M2 | Retiro del contrato y del código | Ver A2 | — | TODO |
+| H3.M1 | Verificar llamadores en apps/backoffice, apps/web, apps/movil, clientes, postman, packages | Lista con evidencia | `grep -rn` pegado en `evidencia/b05-llamadores.txt` | HECHO — ningún cliente lo llama; solo artefactos generados del OpenAPI |
+| H3.M2 | Retiro del contrato y del código | Ver A2 | — | DESCARTADO en esta sesión — decidido por la orquestadora ("si B-05 exige tocar apps/, registralo"): el retiro exige regenerar catálogos en `apps/backoffice` y `servicios/auditoria` (gate CI). Lo destraba: una sesión con alcance sobre esos catálogos, o la orquestadora tras integrar las ramas que hoy tocan `apps/` |
 
 ## H4 — B-06 · aviso de acceso de operador en notificaciones
 **CA:** Dado un evento `identidad.aviso_de_acceso_solicitado`, cuando notificaciones lo consume, entonces crea una
@@ -88,8 +88,9 @@ notificación `ACCESO_DE_OPERADOR_CAMBIADO` para el afectado; el mismo `message_
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H5.M1 | Fila de flujo alternativo + escenario gherkin de AP-CU08-12 | Presentes y coherentes con `ListarUsuariosInternos.java:49-53` | `grep -n "AP-CU08-12"` en el CU → 3+ apariciones | TODO |
-| H5.M2 | Bóveda verificada | `TODO OK` | `python3 scripts/verificar_boveda.py` | TODO |
+| H5.M1 | Fila de flujo alternativo + escenario gherkin de AP-CU08-12 | Presentes y coherentes con `ListarUsuariosInternos.java:49-53` | `grep -n "AP-CU08-12"` en el CU → 3+ apariciones | HECHO — 4 apariciones (`evidencia/b07-ap-cu08-12.txt`) |
+| H5.M2 | Bóveda verificada | `TODO OK` | `python3 scripts/verificar_boveda.py` | HECHO — TODO OK |
+| H5.M3 | Gate `verificar_criterios.py` (ci.yml:162): cada escenario con su prueba del mismo nombre → `CU08ListadoDelPersonalTest` (rechazo sin base; paginación con `svc_identidad`) | Sin divergencias | `python3 scripts/verificar_criterios.py` + `--tests '*CU08ListadoDelPersonalTest'` | HECHO — 2/2 verde, "Sin divergencias" |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
