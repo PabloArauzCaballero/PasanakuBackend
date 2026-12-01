@@ -1,0 +1,76 @@
+# Inventario y catálogo de brechas — cierre del traspaso y MVP (móvil + portal admin)
+
+- Fecha: 2026-12-01 · Orquestadora: sesión `session_01979NUjuGtxGjtpR6w8PLXu` · Base: `origin/dev` @ `da44e755c`
+- Fuentes: `plan_status.py --json` (todos los PLAN.md), sección «A medias»/«Pendiente» de cada REPORTE.md 2026-11-21 → 2026-12-01,
+  `docs/trabajo/2026-11-24-gobierno-de-usuarios/TRASPASO.md`, `PENDIENTES.md`, PRs abiertos, mapa del ciclo central (agente de descubrimiento).
+- Severidad: **S1** rompe dinero/seguridad o el ciclo central · **S2** el MVP no se puede demostrar · **S3** deuda/documental.
+- Dueño: `EJEC` = sesión ejecutora · `PABLO` = decisión o acceso que solo tiene Pablo (`DECISION_REQUIRED` / infraestructura).
+
+## Catálogo
+
+### C1 — Dinero e integridad (regla 91) · backend
+| ID | Brecha | Origen | Sev | Dueño |
+|---|---|---|---|---|
+| B-01 | Reembolso negativo: la base lo rechaza (`ck_reembolso_monto`) pero la API no lo valida ni mapea `23514` → 422 | f1-integridad-mayor H1.S4.M2 | S1 | EJEC |
+| B-02 | `clave_idempotencia` falta en `aportes.reembolso`, `garantia.movimiento_fondo`, `garantia.abono_recuperacion`, `nucleo_financiero.retencion_saldo`, `tarifas.devengo`/`devolucion_comision`, `entregas.deduccion_entrega`; la violación de unicidad no se devuelve como respuesta idempotente | f1-integridad-mayor H1.S5.M2 | S1 | EJEC |
+
+### C2 — Seguridad / RLS · backend
+| ID | Brecha | Origen | Sev | Dueño |
+|---|---|---|---|---|
+| B-03 | `RecuperacionesDeAcceso.aprobar` consume la evidencia de step-up antes de fijar el contexto de sesión (mismo defecto que #555/#556) | gu-f4 H3.M4, gu-f5 | S1 | EJEC |
+| B-04 | Las pruebas de integración corren como superusuario: otros caminos con RLS pueden repetir el defecto; falta barrido con el rol real `svc_*` | TRASPASO 2026-12-01 | S1 | EJEC |
+| B-05 | `PUT /usuarios-internos/{id}/roles` deprecado sin step-up sigue expuesto | gu-b Pendiente | S2 | EJEC (si ningún cliente lo usa) |
+| B-06 | Consumidor de `identidad.aviso_de_acceso_solicitado` en `notificaciones` (evento `ACCESO_DE_OPERADOR_CAMBIADO` + plantilla) | gu-b Pendiente | S3 | EJEC |
+| B-07 | Flujo alternativo y gherkin de `AP-CU08-12` (FILTRO_DE_LISTADO_INVALIDO) en CU-08 | gu-b Pendiente | S3 | EJEC |
+
+### C3 — Ciclo central del MVP (móvil + portal admin) — ver sección «Mapa del ciclo»
+| ID | Brecha | Origen | Sev | Dueño |
+|---|---|---|---|---|
+| M-01 | **Entrega del pozo sin interfaz**: la app no tiene «Cobrar mi turno» ni llama a `/entregas` ni a `/cuentas-bancarias` (CU-18/CU-22); `integration_test/entrega_test.dart` busca textos que no existen | mapa del ciclo | S1 | EJEC-3 |
+| M-02 | **Portal admin sin acción de entrega**: no hay pantalla para liquidar/autorizar/ejecutar entrega ni emitir desembolso (`/operacion/desembolsos` es solo lectura) | mapa del ciclo | S1 | EJEC-4 |
+| M-03 | No hay recorrido de punta a punta del ciclo completo contra backend real (el recorrido Postman cubre 8 pasos sin aporte ni entrega; `e2eTest` solo outbox) | mapa del ciclo | S2 | EJEC-5 (cuando se libere un lugar) |
+| M-04 | Pantalla «esperando la primera cuota» y botón de sorteo bloqueado (H3.S2.M1 de `2026-10-30-arenas-e-inicio-75`) | mapa del ciclo | S2 | EJEC-3 |
+| M-05 | Cuentas ya activas sin rol `PARTICIPANTE` → 403 `AP-SEG-01` en billetera; sin backfill | PROGRESO.md | S2 | EJEC-2 (anotar) / PABLO (datos de TEST) |
+| M-06 | El aporte por QR es síncrono y el simulador no cubre el aporte; verificar que la semilla dev deja QR_INTEROP activo (#549) | mapa del ciclo | S2 | EJEC-3 (verificar en stack local) |
+| M-07 | Repo `PasanakuFrontend` desfasado respecto del monorepo canónico `PasanakuBackend` (sin `docs/trabajo/2026-11-*`) | mapa del ciclo | S3 | PABLO (decidir sincronización del espejo) |
+
+### C4 — Móvil
+| ID | Brecha | Origen | Sev | Dueño |
+|---|---|---|---|---|
+| F-01 | Matriz de capturas de grupos/detalle (3 anchos × 2 temas × datos/cargando/error) | gu-h H1.S4.M1, PENDIENTES H8.S4.M4/H10.S3.M1 | S2 | EJEC |
+| F-02 | Verificar que `assembleRelease` sin secretos falla con el mensaje y `--debug` no cambia | gu-h H1.S1.M1 | S2 | EJEC (requiere Android SDK) |
+| F-03 | Recorridos AVD de sesión (H10.S2.M2–M6) contra backend | PENDIENTES | S2 | EJEC (web/AVD) |
+
+### C5 — Portal admin (backoffice)
+| ID | Brecha | Origen | Sev | Dueño |
+|---|---|---|---|---|
+| A-01 | Invitación de operador: errores por campo, paso del QR TOTP y estado de carga sin capturar | gu-c H6.S1.M2 | S2 | EJEC |
+
+### C6 — Conciliación documental (reportes desactualizados)
+| ID | Brecha | Origen | Sev | Dueño |
+|---|---|---|---|---|
+| D-01 | Reportes con «A medias esperando CI» cuyos PR ya se mergearon con CI verde: contrato-caso-y-parametros H1.S2.M2, nombre-operador H1.S1.M3, gu-c (4/23), gu-f (0/13 en plan, 11/13 en reporte), gu-g H2.S1.M3, gu-f4 H3.M4/H3.M8, qr-interop H1.M5, regenerar-catalogo H1.M3, ci-catalogo H1.M4 | plan_status + REPORTEs | S3 | EJEC |
+| D-02 | 12 PLAN.md malformados (IDs `H1.M1` o sin microtareas) que `plan_status.py` no cuenta | plan_status | S3 | EJEC |
+| D-03 | `PENDIENTES.md` desactualizado (2026-10-14) | PENDIENTES.md | S3 | EJEC |
+| D-04 | `TRASPASO.md` del 26-11 al 01-12 solo en la rama `claude/modest-newton-4ckcid` | git | S3 | EJEC |
+
+### C7 — Solo Pablo (no se ejecuta: se deja registrado con su contrato simulado cuando aplica)
+| ID | Pendiente | Tipo |
+|---|---|---|
+| P-01 | Informe del agente del VPS; correr `despliegue/ensayos/proveedor_qr_test.sh` en TEST (segunda corrida `cambios: 0`) | acceso a TEST |
+| P-02 | TOTP del operador, dispositivo real, keystore de Android | credenciales/hardware |
+| P-03 | Dependabot #552, #553, #554, #560 (backend) y #60–#63 (frontend) | decisión |
+| P-04 | Proveedor de pasarela real (P-15); cadena `orden_cobro → intento_pago` en CU21 | DECISION_REQUIRED |
+| P-05 | Fecha real de operadores dados de alta con `1990-01-01` (A8); bitácora de la corrección | DECISION_REQUIRED |
+| P-06 | `GET /sesion/validez/{id}` además del fallo cerrado; gateway consume revocación (ADR-030 §3/§5) | DECISION_REQUIRED |
+| P-07 | Promoción #561 dev → test (CI verde, esperando merge) | decisión |
+| P-08 | Pruebas con rostros reales (H6.S2.M3), goldens canónicos en macOS (H10.S1.M6/M7) | personas/hardware |
+
+## Mapa del ciclo (resumen del descubrimiento, peldaño DISCOVERED)
+1. Alta/KYC: `identidad` CU-01/02/04; app `/registro*`, `/ingreso`; portal `/cumplimiento/verificaciones` (aprobación manual → rol PARTICIPANTE).
+2. Grupo: `organizador` CU-90/91 + `grupos` CU-20 `POST /grupos`; lo crea el organizador en la app (`/pasanaku/grupos/nuevo`); portal `/postulaciones-organizador`.
+3. Unirse: `grupos` CU-68/69; app `/pasanaku/unirse-a-un-grupo`, `/g/:codigo`; portal `/admisiones`.
+4. Inicio y sorteo: `POST /grupos/{id}/inicio` (≥75 % cupos), CU-60 compromiso+revelación; app `/pasanaku/grupos/:id/sorteo`; portal `/grupos` (lectura).
+5. Aporte QR: `aportes` CU-21 `POST /aportes/obligaciones/{id}/pagos` (Idempotency-Key, síncrono), webhook CU-100 solo concilia; mayor en `nucleo-financiero` CU-24 por Kafka; app `/pasanaku/obligaciones/:id/aportar`; portal `/operacion/custodia`, `/operacion/cierres-diarios`.
+6. Entrega: `entregas` CU-22 `POST /entregas/pozo-completo` → autorización → ejecución → `POST /desembolsos` (CU-28); cuenta bancaria CU-18. **Sin interfaz** (M-01, M-02).
+- Stack local: `docker compose -f despliegue/compose/base.yml --profile base up -d --wait`, `scripts/generar_compose.py`, `despliegue/ensayos/arranque_completo.sh`; semillas `scripts/generar_semillas.py` + `sql/aplicar.sql`; grupo `GRP-DEMO-01`; app con `--dart-define=API=http://localhost/api/v1`; portal `yarn workspace @aportaya/backoffice start:stack`.
