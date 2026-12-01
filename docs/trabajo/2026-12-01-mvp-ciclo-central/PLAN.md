@@ -61,3 +61,10 @@
 | Sin Android SDK en la nube | no hay APK/AVD | Flutter web en Chromium para capturas; integration_test por web; F-02/F-03 quedan PABLO |
 | Maven Central 429 | Gradle no compila | reintento con caché; si persiste, BLOCKED con evidencia |
 | Ejecutoras pisan archivos | conflictos | lotes disjuntos declarados en cada prompt |
+
+## Microtareas EN CURSO delegadas
+Las microtareas en `EN CURSO` de este plan no están bloqueadas: las ejecutan sesiones vivas
+(EJEC-1 `session_01979NUknhYb5N8EeLok992X`, EJEC-2 `session_01979NUib6yYizAVbaKuADHk`,
+EJEC-3 `session_01979NUkMjsJgC3R8m57uuDi`, EJEC-4 `session_01979NUkNAuNdXb9UfCn6bH5`), que avisan a esta orquestadora al terminar.
+Cada prompt de ejecutora les ordena aplicar la regla 65 si les falta un colaborador. La orquestadora no afirma que
+ninguna simulación haya ocurrido: lo comprueba la sesión revisora de cada rama.
