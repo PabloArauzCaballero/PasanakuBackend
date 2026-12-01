@@ -1,0 +1,235 @@
+{
+ "axe": {
+  "light /tablero": [],
+  "light /tablero/financiero": [],
+  "light /cumplimiento/verificaciones": [],
+  "light /cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f": [],
+  "light /postulaciones-organizador": [],
+  "light /postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4": [],
+  "light /admisiones": [],
+  "light /admisiones/29a18603-3f51-4f25-86f0-692668f37528": [],
+  "light /grupos": [],
+  "light /grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf": [],
+  "light /operacion/custodia": [],
+  "light /operacion/cierres-diarios": [],
+  "light /operacion/desembolsos": [],
+  "light /operacion/retiros": [],
+  "dark /tablero": [],
+  "dark /tablero/financiero": [],
+  "dark /cumplimiento/verificaciones": [],
+  "dark /cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f": [],
+  "dark /postulaciones-organizador": [],
+  "dark /postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4": [],
+  "dark /admisiones": [],
+  "dark /admisiones/29a18603-3f51-4f25-86f0-692668f37528": [],
+  "dark /grupos": [],
+  "dark /grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf": [],
+  "dark /operacion/custodia": [],
+  "dark /operacion/cierres-diarios": [],
+  "dark /operacion/desembolsos": [],
+  "dark /operacion/retiros": [],
+  "light /ingreso": [],
+  "light retiro-detalle": []
+ },
+ "desborde": {
+  "390 /tablero": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": []
+  },
+  "390 /tablero/financiero": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": []
+  },
+  "390 /cumplimiento/verificaciones": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 284x21",
+    "nombreCompleto 133x19"
+   ]
+  },
+  "390 /cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": []
+  },
+  "390 /postulaciones-organizador": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "Ver expediente c0e3e83e-37b2-4 56x19"
+   ]
+  },
+  "390 /postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 1x1",
+    "INPUT 1x1"
+   ]
+  },
+  "390 /admisiones": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 284x21",
+    "Abrir solicitud 29a18603-3f51- 56x19"
+   ]
+  },
+  "390 /admisiones/29a18603-3f51-4f25-86f0-692668f37528": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": []
+  },
+  "390 /grupos": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 284x21",
+    "Ver grupo codigo 38x19"
+   ]
+  },
+  "390 /grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": []
+  },
+  "390 /operacion/custodia": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 284x21"
+   ]
+  },
+  "390 /operacion/cierres-diarios": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 284x21"
+   ]
+  },
+  "390 /operacion/desembolsos": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 284x21"
+   ]
+  },
+  "390 /operacion/retiros": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 284x21"
+   ]
+  },
+  "768 /tablero": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": []
+  },
+  "768 /tablero/financiero": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": []
+  },
+  "768 /cumplimiento/verificaciones": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 155x21",
+    "nombreCompleto 133x19"
+   ]
+  },
+  "768 /cumplimiento/verificaciones/f7746587-4b07-4171-8438-c6b0a427c56f": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": []
+  },
+  "768 /postulaciones-organizador": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "Ver expediente c0e3e83e-37b2-4 56x15"
+   ]
+  },
+  "768 /postulaciones-organizador/c0e3e83e-37b2-46b6-88ae-0178f895fef4": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 1x1",
+    "INPUT 1x1"
+   ]
+  },
+  "768 /admisiones": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 378x21",
+    "Abrir solicitud 29a18603-3f51- 56x15"
+   ]
+  },
+  "768 /admisiones/29a18603-3f51-4f25-86f0-692668f37528": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": []
+  },
+  "768 /grupos": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 378x21",
+    "Ver grupo codigo 38x15"
+   ]
+  },
+  "768 /grupos/f6e72c60-43e1-4f90-84af-9fc103ac85bf": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": []
+  },
+  "768 /operacion/custodia": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 238x21"
+   ]
+  },
+  "768 /operacion/cierres-diarios": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 378x21"
+   ]
+  },
+  "768 /operacion/desembolsos": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 238x21"
+   ]
+  },
+  "768 /operacion/retiros": {
+   "pagina": "ok",
+   "contenedores": [],
+   "objetivosChicos": [
+    "INPUT 238x21"
+   ]
+  }
+ },
+ "extra": {
+  "loginErrorFoco": "<button _ngcontent-ng-c1035675947=\"\" type=\"submit\"><!--container--><ap-icono _ngcontent-ng-c1035675947=\"\" tamano=\"s4\" _nghost-ng-c1730136025=\"\" aria-hidden=\"tru",
+  "sidebar": [
+   "ASIDE:auto:1356/900",
+   "DIV:visible:1486/1486",
+   "AP-SHELL-FINANCIERO:visible:0/0",
+   "APP-ROOT:visible:0/0",
+   "BODY:visible:1486/1486"
+  ],
+  "retiroUrl": "http://127.0.0.1:4300/operacion/retiros/20f11c1c-59a2-4590-8953-398c7a9341ac",
+  "postFoco": "<button _ngcontent-ng-c1035675947=\"\" type=\"submit\"><!--container--><!--container--><span _ngcontent-ng-c1035675947=\"\" class=\"texto\">Registrar decisión</span></b",
+  "postDialogo": null,
+  "postModal": 0,
+  "custodiaModal": null
+ }
+}

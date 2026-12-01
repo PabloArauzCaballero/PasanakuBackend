@@ -1,0 +1,162 @@
+[
+ {
+  "suf": "1440-claro",
+  "nombre": "tablero",
+  "url": "/tablero",
+  "h1": "Tablero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "tablero-financiero",
+  "url": "/tablero/financiero",
+  "h1": "Tablero financiero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "verificaciones",
+  "url": "/cumplimiento/verificaciones",
+  "h1": "Verificación de identidad",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "postulaciones",
+  "url": "/postulaciones-organizador",
+  "h1": "Postulaciones a organizador",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "admisiones",
+  "url": "/admisiones",
+  "h1": "Solicitudes de ingreso a grupos",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "grupos",
+  "url": "/grupos",
+  "h1": "Grupos",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "custodia",
+  "url": "/operacion/custodia",
+  "h1": "Conciliación de custodia",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "cierres",
+  "url": "/operacion/cierres-diarios",
+  "h1": "Cierres diarios",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "desembolsos",
+  "url": "/operacion/desembolsos",
+  "h1": "Desembolsos",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "1440-claro",
+  "nombre": "retiros",
+  "url": "/operacion/retiros",
+  "h1": "Retiros en revisión",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "tablero",
+  "url": "/tablero",
+  "h1": "Tablero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "tablero-financiero",
+  "url": "/tablero/financiero",
+  "h1": "Tablero financiero",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "verificaciones",
+  "url": "/cumplimiento/verificaciones",
+  "h1": "Verificación de identidad",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "postulaciones",
+  "url": "/postulaciones-organizador",
+  "h1": "Postulaciones a organizador",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "admisiones",
+  "url": "/admisiones",
+  "h1": "Solicitudes de ingreso a grupos",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "grupos",
+  "url": "/grupos",
+  "h1": "Grupos",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "custodia",
+  "url": "/operacion/custodia",
+  "h1": "Conciliación de custodia",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "cierres",
+  "url": "/operacion/cierres-diarios",
+  "h1": "Cierres diarios",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "desembolsos",
+  "url": "/operacion/desembolsos",
+  "h1": "Desembolsos",
+  "detalle": null,
+  "errores": []
+ },
+ {
+  "suf": "390-oscuro",
+  "nombre": "retiros",
+  "url": "/operacion/retiros",
+  "h1": "Retiros en revisión",
+  "detalle": null,
+  "errores": []
+ }
+]
