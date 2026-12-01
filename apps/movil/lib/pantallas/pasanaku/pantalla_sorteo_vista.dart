@@ -85,7 +85,14 @@ extension _VistaDelSorteo on _PantallaSorteoState {
           Alerta(titulo: error, tono: Tono.error),
           const SizedBox(height: Espacio.s3),
         ],
-        if (puedeGirar && orden.isEmpty)
+        if (_sinPrimeraCuota != null && orden.isEmpty && !_sorteando)
+          EsperandoPrimeraCuota(
+            detalle: d,
+            cuposPendientes: _sinPrimeraCuota!,
+            revisando: _sorteando,
+            alRevisar: () => _girar(d),
+          )
+        else if (puedeGirar && orden.isEmpty)
           Boton(
             key: const ValueKey('girar-ruleta'),
             texto: _sorteando

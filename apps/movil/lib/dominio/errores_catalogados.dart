@@ -48,3 +48,32 @@ const Map<String, String> pagoDeCuotaConSaldo = {
   'AP-CU21-07':
       'No pudimos confirmar la cuota con el grupo. Esperá un momento y probá de nuevo.',
 };
+
+/// CU-18 · cuenta bancaria destino (entregas.yaml). Cada texto dice qué corregir; el
+/// formulario de «Cobrar mi turno» lo pega al campo que corresponde.
+const Map<String, String> cuentaDestino = {
+  'AP-CU18-01':
+      'La cuenta tiene que estar a tu nombre. Revisá el titular y el documento.',
+  'AP-CU18-03':
+      'Ese número no parece de una cuenta. Revisalo: suele tener 10 dígitos o más.',
+  'AP-CU18-04': 'No encontramos esa cuenta en el banco. Revisá el número.',
+  'AP-CU18-05': 'La moneda no coincide con la de la cuenta. Elegí la correcta.',
+  'AP-CU18-06':
+      'Ya registraste el máximo de cuentas. Usá una de las que tenés o pedí ayuda a soporte.',
+};
+
+/// CU-60 · sortear (R-GRP-20). Ningún texto menciona montos de otros integrantes.
+const Map<String, String> sorteoConPrimeraCuota = {
+  'AP-CU60-11':
+      'Todavía no se puede sortear: faltan primeras cuotas por acreditarse. '
+      'El sorteo se hace con la plata ya cobrada.',
+  'AP-CU60-12':
+      'No pudimos confirmar las primeras cuotas del grupo. Probá de nuevo en unos minutos.',
+};
+
+/// Los catálogos por caso de uso que `errores.dart` suma a su mapa principal.
+const Map<String, String> catalogadosPorCaso = {
+  ...pagoDeCuotaConSaldo,
+  ...cuentaDestino,
+  ...sorteoConPrimeraCuota,
+};

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../dominio/cliente.dart';
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart';
+import 'primera_cuota_del_sorteo.dart';
 
 /// El grupo visto por dentro (2026-10-20): resumen, una fila por cupo con nombre,
 /// estado y turno, si me toca firmar y si puedo sortear. Lo decide el servidor; la app
@@ -72,7 +73,7 @@ final sortearTurnosProvider =
           claves.cerrar(formulario);
           return r.data!.cuposEnOrden;
         } catch (e) {
-          throw errorDeDominio(e);
+          throw errorDelSorteo(e);
         }
       };
     });

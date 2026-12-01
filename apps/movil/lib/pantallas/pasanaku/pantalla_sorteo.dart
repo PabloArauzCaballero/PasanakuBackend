@@ -21,6 +21,8 @@ import 'orden_de_cobro.dart';
 import 'orquesta_del_sorteo.dart';
 import 'ruleta_del_sorteo.dart';
 import 'textos_detalle_del_grupo.dart';
+import 'dominio/primera_cuota_del_sorteo.dart';
+import 'esperando_primera_cuota.dart';
 
 part 'pantalla_sorteo_orden.dart';
 part 'pantalla_sorteo_vista.dart';
@@ -45,6 +47,9 @@ class _PantallaSorteoState extends ConsumerState<PantallaSorteo>
   bool _ceremonia = false;
   int? _enJuego;
   String? _error;
+
+  /// M-04: los cupos sin la cuota 1 que nombró el servidor (AP-CU60-11).
+  List<int>? _sinPrimeraCuota;
   final List<String> _revelados = [];
 
   /// Quienes todavía no salieron: los únicos gajos de la ruleta durante la ceremonia.
@@ -67,6 +72,7 @@ class _PantallaSorteoState extends ConsumerState<PantallaSorteo>
       _sorteando = true;
       _ceremonia = !quieto;
       _error = null;
+      _sinPrimeraCuota = null;
       _revelados.clear();
     });
     try {
@@ -123,6 +129,8 @@ class _PantallaSorteoState extends ConsumerState<PantallaSorteo>
         await _orquesta.celebrar();
       }
       ref.invalidate(detalleDelGrupoProvider(widget.grupoId));
+    } on PrimeraCuotaPendiente catch (e) {
+      if (mounted) setState(() => _sinPrimeraCuota = e.cupos);
     } on Object catch (e) {
       if (mounted) {
         setState(

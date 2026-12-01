@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'aviso_de_refirma.dart';
+import 'cobro/acceso_al_cobro.dart';
 import 'dominio/detalle_del_grupo.dart';
 import 'inicio_del_grupo.dart';
 import 'integrantes_del_grupo.dart';
@@ -151,6 +152,7 @@ class VistaDelGrupo extends StatelessWidget {
           ),
           const SizedBox(height: Espacio.s3),
         ],
+        if (AccesoAlCobro.aplica(d)) AccesoAlCobro(detalle: d),
         Text(
           TextosDetalleDelGrupo.integrantes,
           style: Tipo.titulo3.copyWith(color: t.text),
