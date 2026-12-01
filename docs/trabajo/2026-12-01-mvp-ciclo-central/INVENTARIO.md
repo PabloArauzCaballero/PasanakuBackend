@@ -19,6 +19,7 @@
 |---|---|---|---|---|
 | B-03 | `RecuperacionesDeAcceso.aprobar` consume la evidencia de step-up antes de fijar el contexto de sesión (mismo defecto que #555/#556) | gu-f4 H3.M4, gu-f5 | S1 | EJEC |
 | B-04 | Las pruebas de integración corren como superusuario: otros caminos con RLS pueden repetir el defecto; falta barrido con el rol real `svc_*` | TRASPASO 2026-12-01 | S1 | EJEC |
+| B-04b | Mismo barrido de RLS con rol real en `grupos`, `organizador`, `cumplimiento`, `transparencia` (servicios del ciclo que nadie más toca) | ampliación 2026-12-01 | S1 | EJEC-6 |
 | B-05 | `PUT /usuarios-internos/{id}/roles` deprecado sin step-up sigue expuesto | gu-b Pendiente | S2 | EJEC (si ningún cliente lo usa) |
 | B-06 | Consumidor de `identidad.aviso_de_acceso_solicitado` en `notificaciones` (evento `ACCESO_DE_OPERADOR_CAMBIADO` + plantilla) | gu-b Pendiente | S3 | EJEC |
 | B-07 | Flujo alternativo y gherkin de `AP-CU08-12` (FILTRO_DE_LISTADO_INVALIDO) en CU-08 | gu-b Pendiente | S3 | EJEC |
@@ -28,7 +29,7 @@
 |---|---|---|---|---|
 | M-01 | **Entrega del pozo sin interfaz**: la app no tiene «Cobrar mi turno» ni llama a `/entregas` ni a `/cuentas-bancarias` (CU-18/CU-22); `integration_test/entrega_test.dart` busca textos que no existen | mapa del ciclo | S1 | EJEC-3 |
 | M-02 | **Portal admin sin acción de entrega**: no hay pantalla para liquidar/autorizar/ejecutar entrega ni emitir desembolso (`/operacion/desembolsos` es solo lectura) | mapa del ciclo | S1 | EJEC-4 |
-| M-03 | No hay recorrido de punta a punta del ciclo completo contra backend real (el recorrido Postman cubre 8 pasos sin aporte ni entrega; `e2eTest` solo outbox) | mapa del ciclo | S2 | EJEC-5 (cuando se libere un lugar) |
+| M-03 | No hay recorrido de punta a punta del ciclo completo contra backend real (el recorrido Postman cubre 8 pasos sin aporte ni entrega; `e2eTest` solo outbox) | mapa del ciclo | S2 | EJEC-5 |
 | M-04 | Pantalla «esperando la primera cuota» y botón de sorteo bloqueado (H3.S2.M1 de `2026-10-30-arenas-e-inicio-75`) | mapa del ciclo | S2 | EJEC-3 |
 | M-05 | Cuentas ya activas sin rol `PARTICIPANTE` → 403 `AP-SEG-01` en billetera; sin backfill | PROGRESO.md | S2 | EJEC-2 (anotar) / PABLO (datos de TEST) |
 | M-06 | El aporte por QR es síncrono y el simulador no cubre el aporte; verificar que la semilla dev deja QR_INTEROP activo (#549) | mapa del ciclo | S2 | EJEC-3 (verificar en stack local) |

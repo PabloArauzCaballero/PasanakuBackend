@@ -3,7 +3,7 @@
 - Fecha: 2026-12-01 · Repos afectados: PasanakuBackend (monorepo canónico; PasanakuFrontend es espejo) · Predecesor: traspaso `docs/trabajo/2026-11-24-gobierno-de-usuarios/TRASPASO.md` (sesión del 01-12)
 - Resultado observable: una persona recorre en la app móvil y en el portal admin el ciclo central (alta → grupo → unirse → sorteo → aporte por QR simulado → acreditación en el mayor → entrega), con capturas por paso; y cada brecha del traspaso queda HECHO, o PABLO con su contrato simulado.
 - Kill-test: falta un paso del ciclo sin captura o sin salida de backend real; o queda una brecha EJEC del `INVENTARIO.md` sin estado final.
-- Modo: la orquestadora (esta sesión) cataloga, lanza sesiones ejecutoras (≤4 a la vez, archivos disjuntos), luego una sesión revisora ultra estricta por cada ejecutora, y consolida. Avance visible en la página «Pasanaku MVP — avance».
+- Modo: la orquestadora (esta sesión) cataloga, lanza sesiones ejecutoras (≤8 a la vez desde el 2026-12-01 a pedido del usuario, ver CLAUDE.md; archivos disjuntos), luego una sesión revisora ultra estricta por cada ejecutora, y consolida. Avance visible en la página «Pasanaku MVP — avance».
 
 ## Alcance
 - IN: catálogo C1–C6 de `INVENTARIO.md`; ciclo central en `apps/movil` y `apps/backoffice` con backend real local.
@@ -52,7 +52,10 @@
 | H2.S1.M10 | 6 Entrega | Portal admin | M-02 autorizar → ejecutar → desembolso (no existía) | entrega ejecutada y desembolso emitido | revisora PASS EJEC-4 | EN CURSO |
 | H2.S1.M11 | Calidad | Móvil | F-01 matriz de capturas grupos/detalle | 3 anchos × 2 temas × 3 estados | revisora PASS EJEC-3 | EN CURSO |
 | H2.S1.M13 | 4 Sorteo | Móvil | M-04 «esperando la primera cuota» y sorteo bloqueado | pantalla presente y probada | revisora PASS EJEC-3 | EN CURSO |
-| H2.S1.M14 | Calidad | Backend | M-03 recorrido punta a punta del ciclo completo por API | script pasa contra stack local | revisora PASS EJEC-5 | TODO |
+| H2.S1.M14 | Calidad | Backend | M-03 recorrido punta a punta del ciclo completo por API | script pasa contra stack local | revisora PASS EJEC-5 | EN CURSO |
+| H2.S1.M15 | Calidad | Backend | B-04b RLS con rol real en grupos, organizador, cumplimiento, transparencia | caminos del ciclo OK con `svc_*` | revisora PASS EJEC-6 | EN CURSO |
+| H2.S1.M16 | Calidad | Móvil | Revisión UX anticipada de la app (REV-UX-1) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M17 | Calidad | Portal admin | Revisión UX anticipada del portal (REV-UX-2) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-4 | EN CURSO |
 | H2.S1.M12 | Calidad | Portal admin | A-01 invitación: errores por campo, QR TOTP, carga | capturas miradas | revisora PASS EJEC-4 | EN CURSO |
 
 ## Riesgos y bloqueos previstos
@@ -65,6 +68,7 @@
 ## Microtareas EN CURSO delegadas
 Las microtareas en `EN CURSO` de este plan no están bloqueadas: las ejecutan sesiones vivas
 (EJEC-1 `session_01979NUknhYb5N8EeLok992X`, EJEC-2 `session_01979NUib6yYizAVbaKuADHk`,
-EJEC-3 `session_01979NUkMjsJgC3R8m57uuDi`, EJEC-4 `session_01979NUkNAuNdXb9UfCn6bH5`), que avisan a esta orquestadora al terminar.
+EJEC-3 `session_01979NUkMjsJgC3R8m57uuDi`, EJEC-4 `session_01979NUkNAuNdXb9UfCn6bH5`, EJEC-5 `session_01979NUmaemQK4XWzPw3G86o`,
+EJEC-6 `session_01979NUoGhL4FsRY1RZLgRD5`, REV-UX-1 `session_01979NUkagUZcDkY1AnVWYG2`, REV-UX-2 `session_01979NUkNu4TpV8LJkjZzcyf`), que avisan a esta orquestadora al terminar.
 Cada prompt de ejecutora les ordena aplicar la regla 65 si les falta un colaborador. La orquestadora no afirma que
 ninguna simulación haya ocurrido: lo comprueba la sesión revisora de cada rama.
