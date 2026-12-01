@@ -181,7 +181,31 @@
    "paso": "Calidad",
    "superficie": "Backend",
    "microtarea": "M-03 recorrido punta a punta del ciclo completo por API",
-   "estado": "TODO",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M15",
+   "paso": "Calidad",
+   "superficie": "Backend",
+   "microtarea": "B-04b RLS con rol real en grupos, organizador, cumplimiento, transparencia",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M16",
+   "paso": "Calidad",
+   "superficie": "Móvil",
+   "microtarea": "Revisión UX anticipada de la app (REV-UX-1) y hallazgos aplicados",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M17",
+   "paso": "Calidad",
+   "superficie": "Portal admin",
+   "microtarea": "Revisión UX anticipada del portal (REV-UX-2) y hallazgos aplicados",
+   "estado": "EN CURSO",
    "hecho": 0
   },
   {
@@ -196,7 +220,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-01 23:30 UTC"
+   "value": "2026-12-01 23:42 UTC"
   },
   {
    "label": "Origen",
