@@ -20,7 +20,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -44,7 +43,7 @@ class BorradorOnboardingGuardadoRepositorioTest {
         var pg = BaseDePrueba.contenedor();
         var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
+        tx = new TransactionTemplate(TransaccionesDePrueba.gestor(ds));
         proteccion = new ProteccionDeVerificacionCorreo("pimienta-de-prueba");
         repositorio = new BorradorOnboardingRepositorio(new Datos(dsl), proteccion);
         dsl.execute(
