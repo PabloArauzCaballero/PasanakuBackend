@@ -64,7 +64,7 @@ contrato (400 `AP-VAL-01` o 422 `AP-CU19-02`), no se inserta fila en `aportes.re
 entonces existe un solo efecto (una fila, saldo movido una vez) y el segundo intento devuelve el mismo `id`.
 **DoD:** esquema regenerado sin diff residual, aplicado en Postgres real, deriva en verde, tests de idempotencia
 ejecutados dos veces con salida pegada.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H2.S1 — Lo ya resuelto en `dev`: demostrar con ejecución
 | ID | Microtarea | CA | DoD | Estado |
@@ -96,7 +96,7 @@ ejecutados dos veces con salida pegada.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H2.S5.M1 | Verificación de deriva modelo ↔ base para los esquemas en alcance (tabla/columna ausente, nulabilidad) | 0 divergencias | `python3 evidencia/verificar_deriva.py` → `DERIVA: 0` | HECHO · `evidencia/H2.S5.M1-deriva.txt` |
-| H2.S5.M2 | Suites de los servicios tocados (aportes, tarifas, garantía, nucleo-financiero, entregas) de a una | verdes o fallos clasificados con evidencia | `./gradlew :servicios:<svc>:test` por servicio | EN CURSO · corre la regresión en serie (aportes → tarifas → garantia → nucleo-financiero → entregas) |
+| H2.S5.M2 | Suites de los servicios tocados (aportes, tarifas, garantía, nucleo-financiero, entregas) de a una | verdes o fallos clasificados con evidencia | `./gradlew :servicios:<svc>:test` por servicio | HECHO · `evidencia/H2.S5.M2-regresion.txt` |
 
 ### H2.S6 — Gates de la bóveda (trabajo descubierto a mitad de camino, regla 20.6.6)
 Al correr los gates de CI que leen el modelo, `verificar_boveda.py` y `verificar_criterios.py` quedaron en rojo **por
@@ -108,14 +108,14 @@ pruebas de rechazo en `servicios/garantia` y `servicios/entregas` (ya en alcance
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H2.S6.M1 | Citar R-TAR-18 (CU-33), R-GAR-14/15 (CU-29), R-DES-07 (CU-22) y registrar los criterios gherkin de B-01 (CU-19) y R-TAR-18 (CU-33) | la bóveda cita las 4 y cada prueba nueva tiene su criterio | `python3 -I scripts/verificar_boveda.py` sin la falla de citas | HECHO · `evidencia/H2.S6-gates-boveda.txt` |
-| H2.S6.M2 | Pruebas de rechazo en base: R-GAR-14 y R-GAR-15 (`CU29RechazosTest`), R-DES-07 (entregas, CU-22) | duplicado de clave → violación de `uq_*_clave` | `integrationTest --tests '*CU29RechazosTest*'` y la de entregas → PASS | TODO |
+| H2.S6.M2 | Pruebas de rechazo en base: R-GAR-14 y R-GAR-15 (`CU29RechazosTest`), R-DES-07 (entregas, CU-22) | duplicado de clave → violación de `uq_*_clave` | `integrationTest --tests '*CU29RechazosTest*'` y la de entregas → PASS | HECHO · `evidencia/H2.S5.M2-regresion.txt` |
 | H2.S6.M3 | Cifras de restricciones en `planes/` (194 → 198) | sin cifras desfasadas | `verificar_boveda.py` y `verificar_criterios.py` exit 0 | HECHO · `evidencia/H2.S6-gates-boveda.txt` |
 
 ## H3 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | `REPORTE.md` con avance en la primera línea y evidencia 91.6 / 97.7 | archivo con las tres secciones | `python3 .claude/hooks/plan_status.py` | TODO |
-| H3.S1.M2 | Commit + push a la rama y aviso a la orquestadora | push OK | `git push -u origin claude/mvp-ejec1-dinero-idempotencia` exit 0 | TODO |
+| H3.S1.M1 | `REPORTE.md` con avance en la primera línea y evidencia 91.6 / 97.7 | archivo con las tres secciones | `python3 .claude/hooks/plan_status.py` | HECHO · `REPORTE.md + `plan_status.py`` |
+| H3.S1.M2 | Commit + push a la rama y aviso a la orquestadora | push OK | `git push -u origin claude/mvp-ejec1-dinero-idempotencia` exit 0 | HECHO · `evidencia/H3.S1.M2-push-intermedio.txt (push de 7d7fea4c) y push final` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
