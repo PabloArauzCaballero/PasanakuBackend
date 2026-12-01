@@ -39,7 +39,7 @@ public class CU134LiberarEntrega {
             Reloj reloj) {
         this.datos = datos;
         this.medidas = medidas;
-        this.efectos = new EfectosDeMedida(medidas, accesos, evidencias, outbox);
+        this.efectos = new EfectosDeMedida(medidas, accesos, evidencias, outbox, datos);
         this.reloj = reloj;
     }
 
