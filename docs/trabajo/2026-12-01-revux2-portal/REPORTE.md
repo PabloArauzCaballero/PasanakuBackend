@@ -1,4 +1,4 @@
-> **AVANCE: 7 / 9 — 77,8 %.**
+> **AVANCE: 9 / 9 — 100,0 %.**
 
 # Reporte — REVUX-2: revisión UX/UI del portal admin (ciclo central)
 
@@ -16,15 +16,14 @@
 | H1.S1.M5 | axe WCAG A/AA por pantalla con sesión, ambos temas; desborde y objetivos táctiles a 390/768; flujos de decisión | `node interacciones.js evidencia` | PASS → `evidencia/axe-y-chequeos.json` (0 violaciones) |
 | H1.S2.M1 | INFORME-UX.md con 34 hallazgos (ID, severidad, pantalla, captura, regla, corrección) | `grep -c '^### UX-P-' INFORME-UX.md` | PASS (34) |
 | H1.S2.M2 | Este reporte | `head -1 REPORTE.md` | PASS |
+| H1.S2.M3 | Commit + push | `git push -u origin claude/mvp-revux2-portal` | PASS (`* [new branch] claude/mvp-revux2-portal`, commit d45cdc05) |
+| H1.S2.M4 | Resumen ≤25 líneas a la orquestadora | `send_message session_01979NUjuGtxGjtpR6w8PLXu` | PASS (`{"status":"delivered"}`) |
 
 ## A medias
 ninguna
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S2.M3 | TODO | commit + push a `claude/mvp-revux2-portal` (siguiente paso de esta misma sesión) |
-| H1.S2.M4 | TODO | send_message a la orquestadora tras el push |
+ninguna
 
 ## Evidencia
 ```text
