@@ -52,7 +52,7 @@ test('editar, retirar, cuatro ojos con dos operadores y revocar, contra identida
   await edicion.getByRole('button', { name: 'Guardar rol' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
   await buscarRol(page, bajo)
-  await expect(page.getByRole('cell', { name: 'Rol bajo F5 editado' })).toBeVisible()
+  await expect(page.getByRole('cell', { name: 'Rol bajo F5 editado', exact: true })).toBeVisible()
   await page.getByRole('button', { name: /Ver permisos/ }).click()
   await page.getByRole('button', { name: 'Retirar rol' }).click()
   await stepUp(page, a, 'Retiro sintético F5')
