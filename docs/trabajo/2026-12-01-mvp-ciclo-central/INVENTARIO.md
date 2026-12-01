@@ -49,8 +49,8 @@
 ### C6 — Conciliación documental (reportes desactualizados)
 | ID | Brecha | Origen | Sev | Dueño |
 |---|---|---|---|---|
-| D-01 | Reportes con «A medias esperando CI» cuyos PR ya se mergearon con CI verde: contrato-caso-y-parametros H1.S2.M2, nombre-operador H1.S1.M3, gu-c (4/23), gu-f (0/13 en plan, 11/13 en reporte), gu-g H2.S1.M3, gu-f4 H3.M4/H3.M8, qr-interop H1.M5, regenerar-catalogo H1.M3, ci-catalogo H1.M4 | plan_status + REPORTEs | S3 | EJEC |
-| D-02 | 12 PLAN.md malformados (IDs `H1.M1` o sin microtareas) que `plan_status.py` no cuenta | plan_status | S3 | EJEC |
+| D-01 | **Conciliado** (ver `evidencia/plan-status-conciliacion.txt`). Reportes con «A medias esperando CI» cuyos PR ya se mergearon con CI verde: contrato-caso-y-parametros H1.S2.M2, nombre-operador H1.S1.M3, gu-c (4/23), gu-f (0/13 en plan, 11/13 en reporte), gu-g H2.S1.M3, gu-f4 H3.M4/H3.M8, qr-interop H1.M5, regenerar-catalogo H1.M3, ci-catalogo H1.M4 | plan_status + REPORTEs | S3 | EJEC |
+| D-02 | 12 PLAN.md malformados (IDs `H1.M1` o sin microtareas) que `plan_status.py` no cuenta. **Conciliado:** 7 renombrados + 1 duplicado (gu-a). **Quedan 7 sin tabla de microtareas** (`2026-11-21-plan-correcciones`, `tanda2-l1`, `tanda2-l2`, `tanda2-l3l5`, `tanda2-l4l6`, `2026-11-25-revocacion-kafka`, `2026-11-26-gu-f2`): reescribirlos inventaría microtareas a posteriori; se dejan como deuda declarada | plan_status | S3 | orquestadora |
 | D-03 | `PENDIENTES.md` desactualizado (2026-10-14) | PENDIENTES.md | S3 | EJEC |
 | D-04 | `TRASPASO.md` del 26-11 al 01-12 solo en la rama `claude/modest-newton-4ckcid` | git | S3 | EJEC |
 

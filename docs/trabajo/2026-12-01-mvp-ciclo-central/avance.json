@@ -61,15 +61,15 @@
    "paso": "Documentos",
    "superficie": "Docs",
    "microtarea": "D-01 reportes «esperando CI» ya mergeados",
-   "estado": "TODO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H1.S2.M2",
    "paso": "Documentos",
    "superficie": "Docs",
    "microtarea": "D-02 planes malformados",
-   "estado": "TODO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -77,8 +77,8 @@
    "paso": "Documentos",
    "superficie": "Docs",
    "microtarea": "D-03/D-04 PENDIENTES.md y TRASPASO en esta rama",
-   "estado": "TODO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H2.S1.M1",
@@ -196,7 +196,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-01 23:25 UTC"
+   "value": "2026-12-01 23:29 UTC"
   },
   {
    "label": "Origen",
