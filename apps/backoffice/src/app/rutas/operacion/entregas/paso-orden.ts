@@ -1,0 +1,132 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core'
+import { RouterLink } from '@angular/router'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
+import { Boton } from '@aportaya/ui/boton/boton'
+import { Campo } from '@aportaya/ui/campo/campo'
+import { Casilla } from '@aportaya/ui/casilla/casilla'
+import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
+import { senalDeRed } from '../../../nucleo/senal-de-red'
+import { Sesion } from '../../../nucleo/sesion'
+import { crearMesaDeEntrega, ES_UUID, GLOSA_MAXIMA, type EntradaOrdenDesembolso, type SalidaOrdenDesembolso } from './dominio/cu22-cu28-mesa-de-entrega'
+import { EnvioDeMesa } from './dominio/envio-de-mesa'
+import { textosEntregas } from './textos'
+
+const IDS = ['entregaId', 'proveedorId', 'cuentaDestinoId'] as const
+type Id = (typeof IDS)[number]
+
+/**
+ * Paso 3 · `emitirOrdenDesembolso` (CU-28, permiso ENTREGA_EJECUTAR). Separación de funciones: si en esta misma sesión
+ * la persona autorizó la entrega, la pantalla no le deja emitir (quien autoriza no paga). Es comodidad de la interfaz:
+ * el servidor no compara hoy al emisor con el autorizador (riesgo R1 del plan, registrado para `entregas`).
+ */
+@Component({
+  selector: 'ap-paso-orden',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Alerta, Boton, Campo, Casilla, DialogoDeConfirmacion, RouterLink],
+  template: `
+    <h2 class="titulo">{{ t.titulo }}</h2>
+    <p class="ayuda">{{ t.ayuda }}</p>
+    @if (!puede()) { <ap-alerta tono="info">{{ t.sinPermiso }}</ap-alerta> }
+    @if (autorizoEstaSesion()) { <ap-alerta tono="aviso">{{ t.segregacion }}</ap-alerta> }
+    @if (sinRed()) { <ap-alerta tono="aviso">{{ c.sinConexion }}</ap-alerta> }
+    @if (envio.estado() === 'sinConfirmar') { <ap-alerta tono="aviso" [titulo]="c.sinConfirmar">{{ c.sinConfirmarAyuda }}</ap-alerta> }
+    @if (envio.aviso(); as aviso) { <ap-alerta tono="error">{{ aviso }}</ap-alerta> }
+
+    @if (envio.resultado(); as r) {
+      <ap-alerta tono="ok">{{ r.esNueva ? t.nueva : t.repetida }} {{ cierre }}</ap-alerta>
+      <dl class="datos">
+        <dt>{{ t.ordenId }}</dt><dd><code class="id">{{ r.ordenId }}</code></dd>
+        <dt>{{ t.estado }}</dt><dd>{{ r.estado }}</dd>
+        <dt>{{ t.intentos }}</dt><dd>{{ r.intentos }}</dd>
+      </dl>
+      <div class="acciones"><a class="enlace" routerLink="/operacion/desembolsos">{{ irADesembolsos }}</a></div>
+    } @else {
+      <form (submit)="$event.preventDefault(); revisar()" novalidate>
+        <div class="rejilla">
+          @for (id of IDS; track id) {
+            <ap-campo [etiqueta]="t.campos[id]" [ayuda]="c.uuidAyuda" [error]="errorDe(id)" [deshabilitado]="envio.bloqueado()" [valor]="valores[id]()" (valorChange)="escribir(id, $event)" autocompletar="off" />
+          }
+        </div>
+        <ap-campo [etiqueta]="t.glosa" [ayuda]="t.glosaAyuda" [error]="errorDe('glosa')" [deshabilitado]="envio.bloqueado()" [(valor)]="glosa" />
+        <div>
+          <ap-casilla [deshabilitada]="envio.bloqueado()" [marcada]="retenido()" (marcadaChange)="marcar($event)">{{ t.retenido }}</ap-casilla>
+          <p class="nota">{{ t.retenidoAyuda }}</p>
+          @if (errorDe('saldoRetenido'); as e) { <p class="error-campo" role="alert">{{ e }}</p> }
+        </div>
+        <div class="acciones">
+          <ap-boton variante="primario" tipo="submit" icono="enviar" [cargando]="envio.bloqueado()" [deshabilitado]="envio.bloqueado() || autorizoEstaSesion()">
+            {{ envio.estado() === 'sinConfirmar' ? c.reintentar : envio.bloqueado() ? t.enviando : t.enviar }}
+          </ap-boton>
+        </div>
+      </form>
+    }
+    <ap-dialogo-de-confirmacion [titulo]="t.confirmarTitulo" [descripcion]="t.confirmarTexto" [textoDeConfirmar]="t.confirmar" [textoDeCancelar]="c.cancelar" [cargando]="envio.bloqueado()" [abierto]="envio.dialogoAbierto()" (abiertoChange)="$event || envio.cancelar()" (confirmar)="emitir()" />
+  `,
+  styleUrl: './paso.css',
+  styles: `.enlace { color: var(--brand-texto); font-weight: 600; }`,
+})
+export class PasoOrden {
+  protected readonly t = textosEntregas.orden
+  protected readonly c = textosEntregas.comun
+  protected readonly cierre = textosEntregas.cierreAutomatico
+  protected readonly irADesembolsos = textosEntregas.irADesembolsos
+  protected readonly IDS = IDS
+  readonly entregaInicial = input<string | null>(null)
+  /** Quién autorizó, si fue en esta sesión de la mesa (`autorizadaPor` del paso 2). */
+  readonly autorizadaPor = input<string | null>(null)
+  private readonly mesa = crearMesaDeEntrega()
+  private readonly sesion = inject(Sesion)
+  protected readonly envio = new EnvioDeMesa<SalidaOrdenDesembolso>()
+  protected readonly sinRed = senalDeRed()
+  protected readonly puede = computed(() => this.sesion.puede('ENTREGA_EJECUTAR'))
+  protected readonly autorizoEstaSesion = computed(() => !!this.autorizadaPor() && this.autorizadaPor() === this.sesion.sujeto())
+  protected readonly valores = Object.fromEntries(IDS.map((id) => [id, signal('')])) as Record<Id, ReturnType<typeof signal<string>>>
+  protected readonly glosa = signal('')
+  protected readonly retenido = signal(false)
+  private readonly erroresLocales = signal<Readonly<Record<string, string>>>({})
+
+  constructor() {
+    effect(() => {
+      const inicial = this.entregaInicial()
+      if (inicial) this.valores.entregaId.set(inicial)
+    })
+  }
+
+  protected errorDe(campo: string): string {
+    return this.erroresLocales()[campo] || this.envio.erroresDelServidor()[campo] || ''
+  }
+
+  protected escribir(id: Id, valor: string): void {
+    this.valores[id].set(valor)
+    this.envio.olvidarError(id)
+  }
+
+  protected marcar(valor: boolean): void {
+    this.retenido.set(valor)
+    this.envio.olvidarError('saldoRetenido')
+  }
+
+  protected revisar(): void {
+    if (this.autorizoEstaSesion()) return
+    const errores: Record<string, string> = {}
+    for (const id of IDS) if (!ES_UUID.test(this.valores[id]().trim())) errores[id] = this.c.uuidError
+    const glosa = this.glosa().trim()
+    if (!glosa) errores['glosa'] = this.t.glosaRequerida
+    else if (glosa.length > GLOSA_MAXIMA) errores['glosa'] = this.t.glosaLarga
+    if (!this.retenido()) errores['saldoRetenido'] = this.t.retenidoRequerido
+    this.erroresLocales.set(errores)
+    if (!Object.keys(errores).length) this.envio.pedirConfirmacion()
+  }
+
+  protected emitir(): void {
+    const v = (id: Id) => this.valores[id]().trim().toLowerCase()
+    const entrada: EntradaOrdenDesembolso = {
+      entregaId: v('entregaId'),
+      proveedorId: v('proveedorId'),
+      cuentaDestinoId: v('cuentaDestinoId'),
+      glosa: this.glosa().trim(),
+      saldoRetenido: this.retenido(),
+    }
+    this.envio.enviar(() => this.mesa.emitir(entrada))
+  }
+}

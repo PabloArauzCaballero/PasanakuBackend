@@ -93,6 +93,15 @@ export const rutasOperacion: Routes = [
     title: 'Desembolsos · AportaYa',
     canMatch: [requiereAlguno('ENTREGA_EJECUTAR', 'AUDITORIA_LEER')],
   },
+  {
+    // CU-22 + CU-28 · mesa de entrega: fondear (ENTREGA_EJECUTAR) → autorizar (ENTREGA_AUTORIZAR) → emitir la orden
+    // (ENTREGA_EJECUTAR). Monta con cualquiera de los dos: quien autoriza no ejecuta y cada paso dice qué permiso pide;
+    // el 403 real lo decide `entregas`.
+    path: 'entregas',
+    loadComponent: () => import('./entregas/mesa-de-entrega').then((m) => m.MesaDeEntrega),
+    title: 'Mesa de entrega · AportaYa',
+    canMatch: [requiereAlguno('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR')],
+  },
   // `estado/` es de F6 (ficha F6, estructura congelada): la ficha se lo asigna al shell
   // aunque viva dentro del dominio `operacion` que B1 posee. Es la única entrada de esta
   // lista que F6 agrega; el resto de `operacion.routes.ts` lo llena B1.
