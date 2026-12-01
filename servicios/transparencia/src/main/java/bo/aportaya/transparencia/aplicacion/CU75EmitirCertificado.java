@@ -109,8 +109,7 @@ public class CU75EmitirCertificado {
         var disponibles = datos.conContexto(
                         ctx,
                         dsl -> Datos.comoSistema(
-                                dsl,
-                                () -> snapshots.disponiblesDelTitular(dsl, entrada.snapshotId(), ctx.usuarioId())))
+                                dsl, () -> snapshots.disponiblesDelTitular(dsl, entrada.snapshotId(), ctx.usuarioId())))
                 .orElseThrow(() ->
                         new ErrorDeNegocio(CodigoError.de(75, 1), "No hay una foto de reputacion de la cual emitir."));
         var contenido = CertificadoVerificable.contenido(disponibles, entrada.incluir());

@@ -44,9 +44,19 @@ public class DeclaracionPepRepositorio {
      * fila tiene que desaparecer, y un INSERT por encima la dejaria viva.
      */
     public void reemplazarBeneficiarios(DSLContext dsl, UUID usuarioId, List<BeneficiarioFinal> beneficiarios) {
-        dsl.deleteFrom(DSL.table(DSL.name("cumplimiento", "beneficiario_final")))
-                .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
-                .execute();
+        // EJEC-6 (B-04b): el rol del servicio (svc_cumplimiento) NO tiene DELETE sobre beneficiario_final, y PostgreSQL
+        // rechaza el DELETE por permiso aunque no haya ninguna fila que borrar. Sin beneficiarios previos (la primera
+        // declaracion) no hay nada que reemplazar: no se emite. Reemplazar una foto anterior sigue necesitando el
+        // GRANT,
+        // registrado en docs/trabajo/2026-12-01-ejec6-rls-otros-servicios.
+        boolean habia = dsl.fetchExists(dsl.selectOne()
+                .from(DSL.table(DSL.name("cumplimiento", "beneficiario_final")))
+                .where(DSL.field("usuario_id", UUID.class).eq(usuarioId)));
+        if (habia) {
+            dsl.deleteFrom(DSL.table(DSL.name("cumplimiento", "beneficiario_final")))
+                    .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
+                    .execute();
+        }
 
         for (BeneficiarioFinal beneficiario : beneficiarios) {
             dsl.insertInto(DSL.table(DSL.name("cumplimiento", "beneficiario_final")))

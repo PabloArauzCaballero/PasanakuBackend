@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -101,65 +102,81 @@ public class CU03DeclararPep {
         Resultado resultado = ClasificacionPep.clasificar(declaracion, entrada.beneficiariosFinales());
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
-        return datos.conContexto(ctx, dsl -> {
-            UUID declaracionId = declaraciones.declarar(
-                    dsl,
-                    entrada.usuarioId(),
-                    entrada.esPep(),
-                    entrada.tipoPep(),
-                    entrada.cargo(),
-                    entrada.institucion(),
-                    ahora);
-            declaraciones.reemplazarBeneficiarios(dsl, entrada.usuarioId(), entrada.beneficiariosFinales());
+        // EJEC-6 (B-04b): `declaracion_pep`, `beneficiario_final`, `calificacion_riesgo_cliente` y `debida_diligencia`
+        // solo
+        // las escribe un privilegiado o el sistema (politica de fila: lo que cumplimiento sabe de una persona no es
+        // dato
+        // que la persona edite). Bajo la sesion PARTICIPANTE del propio titular el INSERT violaba la politica (42501) y
+        // nadie podia declararse con el rol real del servicio; las pruebas como dueno de la base no lo veian. La
+        // declaracion PROPIA se registra con el rol de sistema (quien actuo sigue constando en app.usuario_id); la de
+        // otra persona sigue corriendo con el contexto de la sesion, y la politica decide como hasta ahora.
+        boolean propia = entrada.usuarioId().equals(ctx.usuarioId());
+        return datos.conContexto(
+                ctx,
+                dsl -> propia
+                        ? Datos.comoSistema(dsl, () -> registrar(dsl, entrada, resultado, ahora, ctx))
+                        : registrar(dsl, entrada, resultado, ahora, ctx));
+    }
 
-            // R-UIF-11: cerrar antes de abrir. El EXCLUDE sobre tstzrange no tolera
-            // dos vigentes ni por un instante dentro de la misma transaccion.
-            calificaciones.cerrarVigente(dsl, entrada.usuarioId(), ahora);
-            calificaciones.calificar(
-                    dsl,
-                    entrada.usuarioId(),
-                    resultado.nivel().name(),
-                    resultado.exigeDiligenciaReforzada() ? DILIGENCIA_REFORZADA : "SIMPLIFICADA",
-                    resultado.exigeDiligenciaReforzada() ? mesesRevisionRiesgoAlto : mesesRevisionRiesgoAlto * 2,
-                    BigDecimal.ZERO,
-                    Optional.empty(),
-                    "Declaracion PEP",
-                    ahora);
+    private SalidaDeclaracion registrar(
+            DSLContext dsl, EntradaDeclaracion entrada, Resultado resultado, OffsetDateTime ahora, ContextoSesion ctx) {
+        UUID declaracionId = declaraciones.declarar(
+                dsl,
+                entrada.usuarioId(),
+                entrada.esPep(),
+                entrada.tipoPep(),
+                entrada.cargo(),
+                entrada.institucion(),
+                ahora);
+        declaraciones.reemplazarBeneficiarios(dsl, entrada.usuarioId(), entrada.beneficiariosFinales());
 
-            if (resultado.exigeDiligenciaReforzada()) {
-                // El trigger tg_ddd_pep exige REFORZADA cuando hay PEP vigente: se
-                // eleva la existente, o se abre una si la persona no tenia ninguna.
-                if (diligencias.vigenteDe(dsl, entrada.usuarioId()).isPresent()) {
-                    diligencias.elevarTipo(dsl, entrada.usuarioId(), DILIGENCIA_REFORZADA);
-                } else {
-                    diligencias.abrir(
-                            dsl,
-                            entrada.usuarioId(),
-                            DILIGENCIA_REFORZADA,
-                            "EN_PROCESO",
-                            SIN_DOCUMENTOS,
-                            SIN_DOCUMENTOS,
-                            ahora);
-                }
+        // R-UIF-11: cerrar antes de abrir. El EXCLUDE sobre tstzrange no tolera
+        // dos vigentes ni por un instante dentro de la misma transaccion.
+        calificaciones.cerrarVigente(dsl, entrada.usuarioId(), ahora);
+        calificaciones.calificar(
+                dsl,
+                entrada.usuarioId(),
+                resultado.nivel().name(),
+                resultado.exigeDiligenciaReforzada() ? DILIGENCIA_REFORZADA : "SIMPLIFICADA",
+                resultado.exigeDiligenciaReforzada() ? mesesRevisionRiesgoAlto : mesesRevisionRiesgoAlto * 2,
+                BigDecimal.ZERO,
+                Optional.empty(),
+                "Declaracion PEP",
+                ahora);
+
+        if (resultado.exigeDiligenciaReforzada()) {
+            // El trigger tg_ddd_pep exige REFORZADA cuando hay PEP vigente: se
+            // eleva la existente, o se abre una si la persona no tenia ninguna.
+            if (diligencias.vigenteDe(dsl, entrada.usuarioId()).isPresent()) {
+                diligencias.elevarTipo(dsl, entrada.usuarioId(), DILIGENCIA_REFORZADA);
+            } else {
+                diligencias.abrir(
+                        dsl,
+                        entrada.usuarioId(),
+                        DILIGENCIA_REFORZADA,
+                        "EN_PROCESO",
+                        SIN_DOCUMENTOS,
+                        SIN_DOCUMENTOS,
+                        ahora);
             }
+        }
 
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "cumplimiento.pep_declarado",
-                            "declaracion_pep",
-                            declaracionId,
-                            Map.of(
-                                    "usuarioId", entrada.usuarioId().toString(),
-                                    "esPep", Boolean.toString(entrada.esPep()),
-                                    "nivelRiesgo", resultado.nivel().name()),
-                            UUID.fromString(ctx.traza().id())));
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "cumplimiento.pep_declarado",
+                        "declaracion_pep",
+                        declaracionId,
+                        Map.of(
+                                "usuarioId", entrada.usuarioId().toString(),
+                                "esPep", Boolean.toString(entrada.esPep()),
+                                "nivelRiesgo", resultado.nivel().name()),
+                        UUID.fromString(ctx.traza().id())));
 
-            return new SalidaDeclaracion(
-                    declaracionId,
-                    resultado.exigeDiligenciaReforzada(),
-                    resultado.nivel().name());
-        });
+        return new SalidaDeclaracion(
+                declaracionId,
+                resultado.exigeDiligenciaReforzada(),
+                resultado.nivel().name());
     }
 
     /**
