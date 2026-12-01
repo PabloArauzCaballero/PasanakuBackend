@@ -167,7 +167,14 @@ paths:
           description: >-
             El pago no existe o no es de quien pide (F1.L1.M07, BOLA): la misma respuesta para los dos casos,
             sin cuerpo, para no confirmar que el pago de otro existe
+        '400':
+          description: >-
+            B-01 · el cuerpo no cumple el contrato, p. ej. `monto.monto` negativo ("-50.00") o con otro formato:
+            `AP-VAL-01` con el error en el campo `monto.monto` (sobre de validacion de plataforma, no `Error`:
+            su `codigo` no es de un CU). No se solicita nada.
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU19-01 PAGO_NO_REEMBOLSABLE · AP-CU19-02 MONTO_INVALIDO: monto 0.00 (B-01), moneda distinta a la del
+        # pago, monto que excede lo disponible, o la misma Idempotency-Key con otro monto o persona.
 
   /pagos/reembolsos/{reembolsoId}/aprobacion:
     post:
@@ -735,6 +742,8 @@ components:
       additionalProperties: false
       required: [monto, motivo]
       properties:
+        # B-01 · mayor que cero: `Importe` corta el negativo (400) y CU-19 corta el 0.00 (422 AP-CU19-02) antes
+        # de la base (ck_reembolso_monto: monto > 0).
         monto:  { $ref: '#/components/schemas/Importe' }
         motivo:
           type: string
