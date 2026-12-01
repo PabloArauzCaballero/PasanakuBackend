@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import 'cobro/pantalla_cobrar_mi_turno.dart';
 import 'pantalla_aportar.dart';
 import 'pantalla_crear_grupo.dart';
 import 'pantalla_enlace_del_grupo.dart';
@@ -80,6 +81,15 @@ final List<RouteBase> rutasPasanaku = [
     name: 'pasanaku.sorteo',
     builder: (context, state) =>
         PantallaSorteo(grupoId: state.pathParameters['grupoId']!),
+  ),
+  // M-01 (EJEC-3): dónde cobro y cuánto me llega, línea por línea.
+  GoRoute(
+    path: '/pasanaku/grupos/:grupoId/cobrar',
+    name: 'pasanaku.cobrar',
+    builder: (context, state) => PantallaCobrarMiTurno(
+      grupoId: state.pathParameters['grupoId']!,
+      nombre: state.uri.queryParameters['nombre'],
+    ),
   ),
   GoRoute(
     path: '/pasanaku/grupos/:grupoId',

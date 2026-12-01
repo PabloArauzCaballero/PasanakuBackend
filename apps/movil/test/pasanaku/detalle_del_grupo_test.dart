@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
@@ -492,6 +493,141 @@ void main() {
         expect(math.min(centro, 2 * math.pi - centro), lessThan(1e-9));
         expect(angulo, greaterThan(1.3));
       }
+    });
+  });
+
+  // M-04 (EJEC-3): el sorteo espera la primera cuota de cada cupo (R-GRP-20, AP-CU60-11).
+  group('esperando la primera cuota', () {
+    Map<String, dynamic> conformado() => _detalle(
+      estado: 'CONFORMADO',
+      puedeSortear: true,
+      ocupados: 3,
+      integrantes: [
+        _integrante(1, 'Rosa Quispe', 'FIRMADO', organiza: true, yo: true),
+        _integrante(2, 'Juan Mamani', 'FIRMADO'),
+        _integrante(3, 'Ana Choque', 'FIRMADO'),
+      ],
+    );
+
+    void rechazo(DioAdapter a, String codigo, Object? detalle) => a
+      ..onGet('/grupos/$_grupo/detalle', (s) => s.reply(200, conformado()))
+      ..onPost(
+        '/grupos/$_grupo/sorteo',
+        (s) => s.reply(422, {
+          'codigo': codigo,
+          'mensaje': 'x',
+          'trazaId': 't-m04',
+          'detalle': ?detalle,
+        }),
+      );
+
+    testWidgets(
+      'correcto: AP-CU60-11 dice cuántos faltan y quiénes, y apaga el sorteo con motivo',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        rechazo(adaptador, 'AP-CU60-11', {
+          'cuposPendientes': [3, 2],
+        });
+        await _montar(
+          tester,
+          const PantallaSorteo(grupoId: _grupo),
+          dio,
+          quieto: true,
+        );
+        await tester.tap(find.text('Girar la ruleta'));
+        await asentar(tester);
+        expect(
+          find.text('Esperando la primera cuota: faltan 2 de 3'),
+          findsOneWidget,
+        );
+        expect(find.text('Cupo 2 · Juan Mamani'), findsOneWidget);
+        expect(find.text('Cupo 3 · Ana Choque'), findsOneWidget);
+        expect(find.text('Cupo 1 · Rosa Quispe'), findsNothing);
+        // Sin montos de otros: ningún importe en la pantalla.
+        expect(find.textContaining('Bs'), findsNothing);
+        final girar = tester.widget<Boton>(
+          find.byKey(const ValueKey('girar-ruleta')),
+        );
+        expect(girar.onPressed, isNull);
+        expect(girar.motivoDeBloqueo, 'Faltan primeras cuotas por acreditarse');
+        expect(find.text('Volver a revisar'), findsOneWidget);
+      },
+    );
+
+    testWidgets('límite: falta un solo cupo y lo dice en singular', (
+      tester,
+    ) async {
+      final (:dio, :adaptador) = dioSimulado();
+      rechazo(adaptador, 'AP-CU60-11', {
+        'cuposPendientes': [2],
+      });
+      await _montar(
+        tester,
+        const PantallaSorteo(grupoId: _grupo),
+        dio,
+        quieto: true,
+      );
+      await tester.tap(find.text('Girar la ruleta'));
+      await asentar(tester);
+      expect(
+        find.text('Esperando la primera cuota: falta 1 de 3'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'inválido: AP-CU60-12 (aportes no contestó) se explica sin inventar cupos',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        rechazo(adaptador, 'AP-CU60-12', null);
+        await _montar(
+          tester,
+          const PantallaSorteo(grupoId: _grupo),
+          dio,
+          quieto: true,
+        );
+        await tester.tap(find.text('Girar la ruleta'));
+        await asentar(tester);
+        expect(find.textContaining('Esperando la primera cuota'), findsNothing);
+        expect(
+          find.textContaining('No pudimos confirmar las primeras cuotas'),
+          findsOneWidget,
+        );
+      },
+    );
+  });
+
+  // M-01 (EJEC-3): la puerta a «Cobrar mi turno» desde el grupo.
+  group('acceso a cobrar mi turno', () {
+    testWidgets('aparece para el integrante de un grupo conformado', (
+      tester,
+    ) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(
+        '/grupos/$_grupo/detalle',
+        (s) => s.reply(200, _detalle(estado: 'CONFORMADO', ocupados: 3)),
+      );
+      final visitadas = await _montar(
+        tester,
+        const SeccionDelGrupo(grupoId: _grupo),
+        dio,
+      );
+      await tester.ensureVisible(find.text('Cobrar mi turno'));
+      await tester.tap(find.text('Cobrar mi turno'));
+      await tester.pumpAndSettle();
+      expect(visitadas, ['/pasanaku/grupos/$_grupo/cobrar']);
+    });
+
+    testWidgets('no aparece mientras el grupo está en inscripción', (
+      tester,
+    ) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(
+        '/grupos/$_grupo/detalle',
+        (s) => s.reply(200, _detalle()),
+      );
+      await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+      expect(find.text('Cobrar mi turno'), findsNothing);
     });
   });
 }

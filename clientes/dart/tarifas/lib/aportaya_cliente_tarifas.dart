@@ -13,6 +13,7 @@ export 'package:aportaya_cliente_tarifas/src/api/default_api.dart';
 
 export 'package:aportaya_cliente_tarifas/src/model/aceptar_cotizacion200_response.dart';
 export 'package:aportaya_cliente_tarifas/src/model/cambio_de_tarifario.dart';
+export 'package:aportaya_cliente_tarifas/src/model/costo_de_proveedor.dart';
 export 'package:aportaya_cliente_tarifas/src/model/dinero.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_cobro.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_cotizacion.dart';
@@ -22,10 +23,13 @@ export 'package:aportaya_cliente_tarifas/src/model/entrada_factura.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_liquidacion.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_publicacion.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_segmento.dart';
+export 'package:aportaya_cliente_tarifas/src/model/entrada_version_parametro.dart';
 export 'package:aportaya_cliente_tarifas/src/model/error.dart';
 export 'package:aportaya_cliente_tarifas/src/model/linea_desglose.dart';
 export 'package:aportaya_cliente_tarifas/src/model/pagina_de_tarifarios.dart';
+export 'package:aportaya_cliente_tarifas/src/model/parametro_financiero.dart';
 export 'package:aportaya_cliente_tarifas/src/model/poner_tarifario_vigente200_response.dart';
+export 'package:aportaya_cliente_tarifas/src/model/procedencia.dart';
 export 'package:aportaya_cliente_tarifas/src/model/resolver_precio_request.dart';
 export 'package:aportaya_cliente_tarifas/src/model/salida_cobro.dart';
 export 'package:aportaya_cliente_tarifas/src/model/salida_cotizacion.dart';
@@ -39,4 +43,5 @@ export 'package:aportaya_cliente_tarifas/src/model/salida_segmento_aplicado.dart
 export 'package:aportaya_cliente_tarifas/src/model/simulacion_de_tarifario.dart';
 export 'package:aportaya_cliente_tarifas/src/model/tarifario_en_lista.dart';
 export 'package:aportaya_cliente_tarifas/src/model/tarifario_vigente.dart';
+export 'package:aportaya_cliente_tarifas/src/model/version_de_parametro.dart';
 
