@@ -87,6 +87,7 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
 | — | Baja del empleado | Se revocan **todas** sus asignaciones en un acto (motivo `BAJA: …`), se cierran sus sesiones, la cuenta queda en `BAJA_LABORAL` —estado propio de la baja del personal interno, distinto de la baja voluntaria del participante (decisión de Pablo 2026-11-24)— y se conserva el histórico completo. Repetirla responde `yaEstabaDeBaja=true` |
 | — | Suspensión del operador | Suspender revoca **todas** sus asignaciones vivas (motivo `SUSPENSION: …`) y cierra sus sesiones. **Reactivar devuelve la cuenta sin roles**: se vuelven a otorgar uno por uno, con su justificación. Así ningún rol queda vivo esperando una reactivación sin revisión (GU-14; decidido por Pablo el 2026-11-24: se reasignan a cuatro ojos) |
 | 6a | Una asignación vencida todavía sin revocar al reasignar el mismo rol | Se la cierra como vencida (`revocada_en = vigente_hasta`) y se escribe la nueva |
+| — | El listado del personal interno (`GET /usuarios-internos`, GU-17) llega con el cursor a medias: `antesDe` sin `antesDeId`, o `antesDeId` sin `antesDe` | Rechazo `FILTRO_DE_LISTADO_INVALIDO` (`AP-CU08-12`, HTTP 422) **antes de consultar la base**: una sola mitad del cursor no identifica la última fila vista, y tomarla por la siguiente repetiría o saltearía operadores sin aviso. El cursor va completo (las dos mitades de la última fila de la página anterior) o no va (primera página) |
 | — | Acceso de emergencia fuera de horario | Se otorga con `vigente_hasta` de horas y queda marcado para revisión obligatoria del oficial de cumplimiento |
 
 ## Postcondiciones
@@ -379,6 +380,15 @@ Dado un acceso que vence en tres días y un operador sin TOTP
 Cuando se pide el informe de accesos
 Entonces el primero aparece por vencer
 Y el segundo aparece sin TOTP
+
+Dado un administrador de accesos que pide el listado del personal interno
+Cuando manda antesDe sin antesDeId, o antesDeId sin antesDe
+Entonces se rechaza con AP-CU08-12 FILTRO_DE_LISTADO_INVALIDO
+Y no se consulta la base
+
+Dado un administrador de accesos que pide la segunda página del personal interno
+Cuando manda antesDe y antesDeId de la última fila de la primera página
+Entonces recibe las filas siguientes sin repetir ninguna
 
 Dado un operador con dos roles por el reemplazo deprecado
 Cuando se reemplazan conservando uno
