@@ -1,0 +1,64 @@
+# Plan — Cierre del traspaso y MVP del ciclo central (móvil + portal admin), orquestado por sesiones
+
+- Fecha: 2026-12-01 · Repos afectados: PasanakuBackend (monorepo canónico; PasanakuFrontend es espejo) · Predecesor: traspaso `docs/trabajo/2026-11-24-gobierno-de-usuarios/TRASPASO.md` (sesión del 01-12)
+- Resultado observable: una persona recorre en la app móvil y en el portal admin el ciclo central (alta → grupo → unirse → sorteo → aporte por QR simulado → acreditación en el mayor → entrega), con capturas por paso; y cada brecha del traspaso queda HECHO, o PABLO con su contrato simulado.
+- Kill-test: falta un paso del ciclo sin captura o sin salida de backend real; o queda una brecha EJEC del `INVENTARIO.md` sin estado final.
+- Modo: la orquestadora (esta sesión) cataloga, lanza sesiones ejecutoras (≤4 a la vez, archivos disjuntos), luego una sesión revisora ultra estricta por cada ejecutora, y consolida. Avance visible en la página «Pasanaku MVP — avance».
+
+## Alcance
+- IN: catálogo C1–C6 de `INVENTARIO.md`; ciclo central en `apps/movil` y `apps/backoffice` con backend real local.
+- OUT: C7 (solo Pablo): acceso a TEST/VPS, credenciales, hardware, Dependabot, merges y promociones. Merge a `dev`/`test` solo con confirmación explícita.
+- Ambigüedades: «MVP listo» = el ciclo central demostrable de punta a punta contra el doble de pasarela (no hay proveedor real, P-15). Confirmar con Pablo/Justin.
+
+## H1 — Brechas del traspaso cerradas
+**CA:** Dado el inventario, cuando terminan ejecutoras y revisoras, entonces cada brecha EJEC está HECHO con evidencia, o A MEDIAS con las cuatro respuestas.
+**DoD:** veredicto PASS de la sesión revisora por rama + `plan_status.py` de cada trabajo hijo.
+**Estado:** EN CURSO
+
+### H1.S1 — Backend (EJEC-1 dinero, EJEC-2 seguridad)
+| ID | Paso | Superficie | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|---|---|
+| H1.S1.M1 | Dinero | Backend | B-01 reembolso negativo → error de contrato | API responde 4xx de contrato | revisora PASS sobre `claude/mvp-ejec1-dinero-idempotencia` | EN CURSO |
+| H1.S1.M2 | Dinero | Backend | B-02 `clave_idempotencia` en tablas de dinero | segundo intento no duplica | revisora PASS (prueba doble ejecución pegada) | EN CURSO |
+| H1.S1.M3 | Seguridad | Backend | B-03 step-up antes de contexto en recuperación | aprobar persiste con `svc_identidad` | revisora PASS sobre `claude/mvp-ejec2-seguridad-rls` | EN CURSO |
+| H1.S1.M4 | Seguridad | Backend | B-04 barrido RLS con rol real | lista de caminos con resultado | revisora PASS | EN CURSO |
+| H1.S1.M5 | Seguridad | Backend | B-05 endpoint de roles deprecado | retirado o registrado | revisora PASS | EN CURSO |
+| H1.S1.M6 | Seguridad | Backend | B-06 consumidor de aviso de acceso | evento procesado una vez | revisora PASS | EN CURSO |
+| H1.S1.M7 | Seguridad | Backend | B-07 flujo AP-CU08-12 en CU-08 | `verificar_boveda.py` TODO OK | revisora PASS | EN CURSO |
+
+### H1.S2 — Conciliación documental (orquestadora)
+| ID | Paso | Superficie | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|---|---|
+| H1.S2.M1 | Documentos | Docs | D-01 reportes «esperando CI» ya mergeados | estado real con PR y run | `plan_status.py --json` sin esos ítems | TODO |
+| H1.S2.M2 | Documentos | Docs | D-02 planes malformados | 0 malformados de 2026-11-2x | `plan_status.py --json` | TODO |
+| H1.S2.M3 | Documentos | Docs | D-03/D-04 PENDIENTES.md y TRASPASO en esta rama | archivos al día | `git diff` | TODO |
+
+## H2 — Ciclo central demostrable en móvil y portal admin
+**CA:** Dado el stack local con semillas, cuando una persona recorre el ciclo en la app y el portal, entonces cada paso persiste en la base y se ve en capturas (3 anchos, claro/oscuro).
+**DoD:** revisora PASS de EJEC-3 (móvil) y EJEC-4 (portal) + capturas miradas.
+**Estado:** EN CURSO
+
+### H2.S1 — Pasos del ciclo (se detallan con el mapa del ciclo)
+| ID | Paso | Superficie | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|---|---|
+| H2.S1.M1 | 1 Alta y KYC | Móvil | alta y KYC del participante contra backend real | cuenta creada, KYC en revisión | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M2 | 1 Alta y KYC | Portal admin | aprobación de KYC en el portal | participante aprobado | revisora PASS EJEC-4 | EN CURSO |
+| H2.S1.M3 | 2 Grupo | Móvil | crear o encontrar el grupo | grupo visible | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M4 | 2 Grupo | Portal admin | gestión del grupo en el portal | grupo visible y gestionable | revisora PASS EJEC-4 | EN CURSO |
+| H2.S1.M5 | 3 Unirse | Móvil | unirse y ocupar cupo | cupo ocupado | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M6 | 4 Sorteo | Móvil | ver el orden del sorteo | turnos visibles | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M7 | 5 Aporte QR | Móvil | pagar la cuota con QR simulado | aporte acreditado | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M8 | 5 Aporte QR | Portal admin | conciliación/estado del aporte en el portal | aporte visible y cuadrado | revisora PASS EJEC-4 | EN CURSO |
+| H2.S1.M9 | 6 Entrega | Móvil | M-01 «Cobrar mi turno»: cuenta destino + entrega línea por línea (no existía) | entrega visible con líneas | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M10 | 6 Entrega | Portal admin | M-02 autorizar → ejecutar → desembolso (no existía) | entrega ejecutada y desembolso emitido | revisora PASS EJEC-4 | EN CURSO |
+| H2.S1.M11 | Calidad | Móvil | F-01 matriz de capturas grupos/detalle | 3 anchos × 2 temas × 3 estados | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M13 | 4 Sorteo | Móvil | M-04 «esperando la primera cuota» y sorteo bloqueado | pantalla presente y probada | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M14 | Calidad | Backend | M-03 recorrido punta a punta del ciclo completo por API | script pasa contra stack local | revisora PASS EJEC-5 | TODO |
+| H2.S1.M12 | Calidad | Portal admin | A-01 invitación: errores por campo, QR TOTP, carga | capturas miradas | revisora PASS EJEC-4 | EN CURSO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Sin Android SDK en la nube | no hay APK/AVD | Flutter web en Chromium para capturas; integration_test por web; F-02/F-03 quedan PABLO |
+| Maven Central 429 | Gradle no compila | reintento con caché; si persiste, BLOCKED con evidencia |
+| Ejecutoras pisan archivos | conflictos | lotes disjuntos declarados en cada prompt |
