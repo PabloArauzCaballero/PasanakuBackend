@@ -3,13 +3,13 @@ package bo.aportaya.transparencia;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.transparencia.aplicacion.CU70RegistrarEventoReputacion.EntradaEvento;
-import bo.aportaya.transparencia.aplicacion.CU75EmitirCertificado.EntradaCertificado;
-import bo.aportaya.transparencia.aplicacion.CU61VerificarSorteo.PaqueteDeSorteo;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.SorteoVerificable;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.transparencia.aplicacion.CU61VerificarSorteo.PaqueteDeSorteo;
+import bo.aportaya.transparencia.aplicacion.CU70RegistrarEventoReputacion.EntradaEvento;
+import bo.aportaya.transparencia.aplicacion.CU75EmitirCertificado.EntradaCertificado;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -40,7 +40,8 @@ class CUTransparenciaRolRealTest extends BaseDeTransparencia {
 
     /** El operador de soporte: su token trae rol BACKOFFICE (identidad, SesionesController.ROL_DE_OPERADOR). */
     private static ContextoSesion soporte() {
-        return ContextoSesion.de(UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     @Test
@@ -104,8 +105,8 @@ class CUTransparenciaRolRealTest extends BaseDeTransparencia {
 
         var emitido = comoServicio(() -> certificadoCU.emitir(
                 new EntradaCertificado(usuario, snapshot, Set.of("puntaje", "antiguedad"), 90), contextoDe(usuario)));
-        var verificado = comoServicio(() -> certificadoCU.verificarPublico(
-                emitido.codigoVerificacion(), emitido.contenido(), contextoDeSistema()));
+        var verificado = comoServicio(() ->
+                certificadoCU.verificarPublico(emitido.codigoVerificacion(), emitido.contenido(), contextoDeSistema()));
 
         assertThat(emitido.contenido()).containsOnlyKeys("puntaje", "antiguedad");
         assertThat(verificado.valido()).isTrue();
@@ -113,7 +114,8 @@ class CUTransparenciaRolRealTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("EJEC-6 · con svc_transparencia, nadie emite un certificado sobre la foto de OTRA persona (AP-CU75-01)")
+    @DisplayName(
+            "EJEC-6 · con svc_transparencia, nadie emite un certificado sobre la foto de OTRA persona (AP-CU75-01)")
     void fotoAjenaConElRolReal() {
         UUID titular = fixtura.usuario();
         UUID atacante = fixtura.usuario();
@@ -124,11 +126,11 @@ class CUTransparenciaRolRealTest extends BaseDeTransparencia {
         assertThatThrownBy(() -> comoServicio(() -> certificadoCU.emitir(
                         new EntradaCertificado(atacante, fotoDelTitular, Set.of("puntaje"), 90), contextoDe(atacante))))
                 .isInstanceOf(ErrorDeNegocio.class)
-                .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU75-01"));
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU75-01"));
         assertThat(contar(
                         "SELECT count(*)::int FROM transparencia.certificado_reputacion WHERE snapshot_id = ?",
                         fotoDelTitular))
                 .isZero();
     }
 }
-

@@ -23,7 +23,8 @@ import org.junit.jupiter.api.Test;
 class CU68CicloRolRealTest extends BaseDeCU68 {
 
     private static ContextoSesion participante(UUID usuario) {
-        return ContextoSesion.de(usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
     private static <T> T comoServicio(Supplier<T> casoDeUso) {
@@ -103,8 +104,8 @@ class CU68CicloRolRealTest extends BaseDeCU68 {
                 .isEqualTo(1);
 
         var decidir = new CU68AceptarIngreso(new Datos(dsl), new Outbox("grupos"));
-        var decision = comoServicio(() -> decidir.decidir(
-                postulacion.solicitudId(), true, null, new BigDecimal("700"), participante(g[1])));
+        var decision = comoServicio(() ->
+                decidir.decidir(postulacion.solicitudId(), true, null, new BigDecimal("700"), participante(g[1])));
 
         assertThat(decision.estado()).isEqualTo("APROBADA");
         assertThat(decision.participanteId()).isNotNull();
@@ -118,7 +119,8 @@ class CU68CicloRolRealTest extends BaseDeCU68 {
     }
 
     @Test
-    @DisplayName("EJEC-6 · con svc_grupos, la misma persona no puede postular dos veces al mismo grupo (lee su solicitud)")
+    @DisplayName(
+            "EJEC-6 · con svc_grupos, la misma persona no puede postular dos veces al mismo grupo (lee su solicitud)")
     void segundaPostulacionSeRechazaConElRolReal() {
         criterioVigente();
         UUID[] g = grupoConOrganizadorYCupoLibre();

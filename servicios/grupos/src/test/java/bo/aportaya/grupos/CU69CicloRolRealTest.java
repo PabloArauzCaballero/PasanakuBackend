@@ -78,7 +78,8 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
     }
 
     private static ContextoSesion participante(UUID usuario) {
-        return ContextoSesion.de(usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
     /** El caso de uso, en la transaccion de la prueba, con el rol con el que corre el servicio desplegado. */
@@ -90,7 +91,8 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
     }
 
     @Test
-    @DisplayName("EJEC-6 · control: con svc_grupos y SIN contexto de sesion, la politica de fila oculta los participantes")
+    @DisplayName(
+            "EJEC-6 · control: con svc_grupos y SIN contexto de sesion, la politica de fila oculta los participantes")
     void sinContextoLaPoliticaOcultaLasFilas() {
         String consulta = "SELECT count(*)::int FROM grupos.participante WHERE grupo_id = ?";
         // Si esto diera 3, el rol no estaria aplicando RLS y el resto de la clase no probaria nada.
@@ -120,8 +122,8 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
         }
 
         var compromiso = comoServicio(() -> sortear.comprometer(grupo, List.of(), Optional.empty(), contexto()));
-        var revelacion = comoServicio(() -> sortear.revelar(
-                compromiso.sorteoId(), null, null, List.of(), null, Optional.empty(), contexto()));
+        var revelacion = comoServicio(() ->
+                sortear.revelar(compromiso.sorteoId(), null, null, List.of(), null, Optional.empty(), contexto()));
 
         assertThat(revelacion.cuposEnOrden()).hasSize(3);
         assertThat(revelacion.verificado()).isTrue();

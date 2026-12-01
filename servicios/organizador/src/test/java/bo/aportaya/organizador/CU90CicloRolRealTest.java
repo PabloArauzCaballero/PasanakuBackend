@@ -86,6 +86,7 @@ class CU90CicloRolRealTest extends BaseDeResolucion {
 
         assertThat(firmado).isTrue();
         assertThat(comoServicio(() -> basica.estado(ctx)).habilitado()).isTrue();
-        assertThat(comoServicio(() -> contratoCU.puedeCrearGrupos(r.organizadorId(), ctx))).isTrue();
+        assertThat(comoServicio(() -> contratoCU.puedeCrearGrupos(r.organizadorId(), ctx)))
+                .isTrue();
     }
 }
