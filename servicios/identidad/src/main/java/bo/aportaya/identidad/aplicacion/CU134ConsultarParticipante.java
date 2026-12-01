@@ -137,7 +137,9 @@ public class CU134ConsultarParticipante {
             UUID usuarioId, String campo, String justificacion, String evidenciaMfa, String ip, ContextoSesion ctx) {
         exigirJustificacion(justificacion);
         noSobreSiMismo(ctx, usuarioId);
-        if (!evidencias.consumir(ctx.usuarioId(), evidenciaMfa)) {
+        // B-04: el consumo escribe en identidad.evidencia_step_up_consumida (RLS forzada): el contexto de la sesion se
+        // fija ANTES, o el rol real del servicio recibe 42501 (mismo defecto que #556; CU134StepUpConRolRealTest).
+        if (!datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidenciaMfa))) {
             throw new ErrorDeNegocio(
                     CodigoError.de(134, 3),
                     "Confirma con tu segundo factor antes de ver un dato completo de otra persona (R-SEG-12).");

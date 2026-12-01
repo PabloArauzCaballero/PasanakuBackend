@@ -63,8 +63,8 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
     @DisplayName(
             "rls: con el rol real, aprobar consume la evidencia del aprobador y deja la solicitud APROBADA (sin 42501)")
     void apruebaConElRolReal() {
-        UUID solicitud = abrirSolicitud(operadorConClaveInutilizable("+59176300001"));
-        UUID aprobador = operadorConClaveInutilizable("+59176300002");
+        UUID solicitud = abrirSolicitud(operadorConClaveInutilizable("+59176199901"));
+        UUID aprobador = operadorConClaveInutilizable("+59176199902");
         UUID jti = UUID.randomUUID();
 
         aprobarComoServicio(solicitud, jti, comoOperador(aprobador));
@@ -76,9 +76,9 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
     @Test
     @DisplayName("rls: con el rol real, la misma evidencia en una segunda aprobacion se rechaza con AP-CU08-09")
     void laEvidenciaNoSeReusa() {
-        UUID primera = abrirSolicitud(operadorConClaveInutilizable("+59176300003"));
-        UUID segunda = abrirSolicitud(operadorConClaveInutilizable("+59176300004"));
-        UUID aprobador = operadorConClaveInutilizable("+59176300005");
+        UUID primera = abrirSolicitud(operadorConClaveInutilizable("+59176199903"));
+        UUID segunda = abrirSolicitud(operadorConClaveInutilizable("+59176199904"));
+        UUID aprobador = operadorConClaveInutilizable("+59176199905");
         UUID jti = UUID.randomUUID();
         aprobarComoServicio(primera, jti, comoOperador(aprobador));
 
@@ -92,7 +92,7 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
     @Test
     @DisplayName("rls: con el rol real, quien pidio no aprueba lo suyo (AP-CU09-09) y su evidencia no queda gastada")
     void laAutoaprobacionNoGastaLaEvidencia() {
-        UUID titular = operadorConClaveInutilizable("+59176300006");
+        UUID titular = operadorConClaveInutilizable("+59176199906");
         UUID solicitud = abrirSolicitud(titular);
         UUID jti = UUID.randomUUID();
 

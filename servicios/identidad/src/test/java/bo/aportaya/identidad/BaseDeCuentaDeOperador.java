@@ -226,7 +226,8 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
     }
 
     protected String correoDe(UUID operador) {
-        return dsl.fetchOne("SELECT correo FROM identidad.usuario WHERE id = ?", operador)
+        return TransaccionesDePrueba.comoDueno(dsl)
+                .fetchOne("SELECT correo FROM identidad.usuario WHERE id = ?", operador)
                 .get(0, String.class);
     }
 
