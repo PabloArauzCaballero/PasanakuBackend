@@ -65,7 +65,9 @@ public class CuentasBancariasController implements CuentasBancariasApi {
         var salida = verificacionPorOperador.decidir(
                 cuentaId,
                 new CU18VerificarPorOperador.Entrada(
-                        cuerpo.getDecision() == null ? null : cuerpo.getDecision().getValue(),
+                        cuerpo.getDecision() == null
+                                ? null
+                                : cuerpo.getDecision().getValue(),
                         cuerpo.getMotivo(),
                         cuerpo.getEvidenciaMfa()),
                 idempotencyKey.toString(),
@@ -76,7 +78,8 @@ public class CuentasBancariasController implements CuentasBancariasApi {
         respuesta.setEstado(SalidaVerificacionOperador.EstadoEnum.fromValue(salida.estado()));
         respuesta.setDisponibleDesde(salida.disponibleDesde());
         respuesta.setEsNueva(salida.esNueva());
-        return ResponseEntity.status(salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK).body(respuesta);
+        return ResponseEntity.status(salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(respuesta);
     }
 
     @Override

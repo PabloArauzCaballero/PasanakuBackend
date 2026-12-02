@@ -53,8 +53,9 @@ class CU28AnulacionTimeoutTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dada una orden enviada al proveedor · Cuando el proveedor contesta TIMEOUT · Entonces el intento queda"
-            + " TIMEOUT y no FALLIDO, porque no se sabe si pagó")
+    @DisplayName(
+            "Dada una orden enviada al proveedor · Cuando el proveedor contesta TIMEOUT · Entonces el intento queda"
+                    + " TIMEOUT y no FALLIDO, porque no se sabe si pagó")
     void timeoutSeGrabaTimeout() throws IOException {
         Caso c = caso(true, true);
         SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "timeout-ok"), tesoreria));

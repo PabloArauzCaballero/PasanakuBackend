@@ -62,8 +62,14 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
         UUID titular = fixtura.usuario();
         var salida = comoServicio(() -> cuentaCU.registrar(
                 new EntradaRegistro(
-                        "AHORRO", "Banco", "4055566677", "Titular Sintetico", "6100200", "Titular Sintetico",
-                        "6100200", "BOB"),
+                        "AHORRO",
+                        "Banco",
+                        "4055566677",
+                        "Titular Sintetico",
+                        "6100200",
+                        "Titular Sintetico",
+                        "6100200",
+                        "BOB"),
                 contextoDe(titular)));
         return new Cuenta(salida.cuentaId(), titular);
     }
@@ -78,12 +84,14 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
 
     CU18VerificarPorOperador.Salida decidir(
             UUID cuenta, String decision, String evidencia, String clave, ContextoSesion quien) {
-        return comoServicio(() -> verificacionCU.decidir(cuenta, new Entrada(decision, MOTIVO, evidencia), clave, quien));
+        return comoServicio(
+                () -> verificacionCU.decidir(cuenta, new Entrada(decision, MOTIVO, evidencia), clave, quien));
     }
 
     void falla(Runnable acto, String codigo) {
-        assertThatThrownBy(acto::run)
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor()).isEqualTo(codigo));
+        assertThatThrownBy(acto::run).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
+                        e.codigo().valor())
+                .isEqualTo(codigo));
     }
 
     String estado(UUID cuenta) {
@@ -105,8 +113,7 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     int eventos(UUID cuenta, String tipo) {
-        return contar(
-                "SELECT count(*) FROM entregas.evento_dominio WHERE tipo = ? AND agregado_id = ?", tipo, cuenta);
+        return contar("SELECT count(*) FROM entregas.evento_dominio WHERE tipo = ? AND agregado_id = ?", tipo, cuenta);
     }
 
     void nadaCambio(UUID cuenta) {
@@ -116,9 +123,10 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("Dada una cuenta destino PENDIENTE · Cuando un operador de backoffice que no es su titular la verifica con"
-            + " su segundo factor · Entonces la cuenta queda VERIFICADA con la referencia de esa decisión y no cobra hasta"
-            + " que pase el enfriamiento · Y la decisión queda en la bitácora y se anuncia sin datos de la cuenta")
+    @DisplayName(
+            "Dada una cuenta destino PENDIENTE · Cuando un operador de backoffice que no es su titular la verifica con"
+                    + " su segundo factor · Entonces la cuenta queda VERIFICADA con la referencia de esa decisión y no cobra hasta"
+                    + " que pase el enfriamiento · Y la decisión queda en la bitácora y se anuncia sin datos de la cuenta")
     void operadorVerifica() {
         Cuenta c = pendiente();
         ContextoSesion op = operador();
@@ -137,9 +145,11 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
         OffsetDateTime verificadaEn = fila.get(2, OffsetDateTime.class);
         OffsetDateTime bloqueada = fila.get(3, OffsetDateTime.class);
         // 91.3.3: verificada NO cobra todavia; el fin del enfriamiento se guarda (decision + 24 h).
-        assertThat(ChronoUnit.SECONDS.between(verificadaEn, bloqueada)).isEqualTo(Duration.ofHours(24).toSeconds());
+        assertThat(ChronoUnit.SECONDS.between(verificadaEn, bloqueada))
+                .isEqualTo(Duration.ofHours(24).toSeconds());
         assertThat(salida.disponibleDesde()).isEqualTo(bloqueada);
-        assertThat(comoServicio(() -> cuentaCU.disponibilidad(c.cuentaId(), contextoDe(c.titularId()))).disponible())
+        assertThat(comoServicio(() -> cuentaCU.disponibilidad(c.cuentaId(), contextoDe(c.titularId())))
+                        .disponible())
                 .isFalse();
         assertThat(contar(
                         """
@@ -173,8 +183,9 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("Dada una cuenta destino PENDIENTE · Cuando un operador de backoffice que no es su titular la rechaza con"
-            + " su segundo factor · Entonces la cuenta queda RECHAZADA sin enfriamiento y la decisión queda en la bitácora")
+    @DisplayName(
+            "Dada una cuenta destino PENDIENTE · Cuando un operador de backoffice que no es su titular la rechaza con"
+                    + " su segundo factor · Entonces la cuenta queda RECHAZADA sin enfriamiento y la decisión queda en la bitácora")
     void operadorRechaza() {
         Cuenta c = pendiente();
         ContextoSesion op = operador();
@@ -190,7 +201,8 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("reintento · P-25 · LIMITE · el reintento con la misma clave devuelve la misma decision sin escribir ni gastar")
+    @DisplayName(
+            "reintento · P-25 · LIMITE · el reintento con la misma clave devuelve la misma decision sin escribir ni gastar")
     void reintentoMismaClave() {
         Cuenta c = pendiente();
         ContextoSesion op = operador();
@@ -222,7 +234,8 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("rechaza · P-25 · LIMITE · una cuenta ya decidida no se vuelve a decidir (AP-CU18-12), ni por otro operador")
+    @DisplayName(
+            "rechaza · P-25 · LIMITE · una cuenta ya decidida no se vuelve a decidir (AP-CU18-12), ni por otro operador")
     void yaDecidida() {
         Cuenta c = pendiente();
         ContextoSesion op = operador();
@@ -237,13 +250,19 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("rechaza · P-25 · LIMITE · la evidencia ya usada para verificar la cuenta A no sirve otra vez (mismo jti)")
+    @DisplayName(
+            "rechaza · P-25 · LIMITE · la evidencia ya usada para verificar la cuenta A no sirve otra vez (mismo jti)")
     void jtiReusado() {
         Cuenta a = pendiente();
         Cuenta b = pendiente();
         ContextoSesion op = operador();
         UUID jti = UUID.randomUUID();
-        decidir(a.cuentaId(), "VERIFICADA", emisor.conJti(op.usuarioId(), jti, verificar(a.cuentaId())), "ja-" + jti, op);
+        decidir(
+                a.cuentaId(),
+                "VERIFICADA",
+                emisor.conJti(op.usuarioId(), jti, verificar(a.cuentaId())),
+                "ja-" + jti,
+                op);
 
         falla(
                 () -> decidir(
@@ -257,7 +276,8 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("rechaza · P-25 · INVALIDO · un participante, aun con evidencia ADMIN valida, recibe 403 AP-CU18-11 sin efecto")
+    @DisplayName(
+            "rechaza · P-25 · INVALIDO · un participante, aun con evidencia ADMIN valida, recibe 403 AP-CU18-11 sin efecto")
     void participanteNoVerifica() {
         Cuenta c = pendiente();
         ContextoSesion participante = contextoDe(fixtura.usuario());
@@ -274,11 +294,12 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("rechaza · P-25 · INVALIDO · el titular, aunque sea operador, no verifica su propia cuenta (AP-CU18-10)")
+    @DisplayName(
+            "rechaza · P-25 · INVALIDO · el titular, aunque sea operador, no verifica su propia cuenta (AP-CU18-10)")
     void titularNoSeVerifica() {
         Cuenta c = pendiente();
-        ContextoSesion titularOperador =
-                ContextoSesion.de(c.titularId(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        ContextoSesion titularOperador = ContextoSesion.de(
+                c.titularId(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
 
         falla(
                 () -> decidir(
@@ -292,7 +313,8 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("rechaza · P-25 · INVALIDO · R-DES-08 en la base: el INSERT directo del titular como verificador se rechaza")
+    @DisplayName(
+            "rechaza · P-25 · INVALIDO · R-DES-08 en la base: el INSERT directo del titular como verificador se rechaza")
     void laBaseRechazaAlTitular() {
         Cuenta c = pendiente();
 
@@ -309,7 +331,8 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("rechaza · P-25 · INVALIDO · sin evidencia AP-CU18-08; de otra cuenta, otro acto, con monto o vencida AP-CU18-09")
+    @DisplayName(
+            "rechaza · P-25 · INVALIDO · sin evidencia AP-CU18-08; de otra cuenta, otro acto, con monto o vencida AP-CU18-09")
     void evidenciaInvalida() {
         Cuenta c = pendiente();
         Cuenta otra = pendiente();
@@ -338,13 +361,16 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
                         "e3-" + id,
                         op),
                 "AP-CU18-09");
-        falla(() -> decidir(id, "VERIFICADA", emisor.vencida(op.usuarioId(), verificar(id)), "e4-" + id, op), "AP-CU18-09");
+        falla(
+                () -> decidir(id, "VERIFICADA", emisor.vencida(op.usuarioId(), verificar(id)), "e4-" + id, op),
+                "AP-CU18-09");
         falla(() -> decidir(id, "VERIFICADA", emisor.deOtro(verificar(id)), "e5-" + id, op), "AP-CU18-09");
         nadaCambio(id);
     }
 
     @Test
-    @DisplayName("rechaza · P-25 · INVALIDO · cuenta inexistente AP-CU18-04; decision o motivo fuera del contrato AP-CU18-13")
+    @DisplayName(
+            "rechaza · P-25 · INVALIDO · cuenta inexistente AP-CU18-04; decision o motivo fuera del contrato AP-CU18-13")
     void entradaInvalida() {
         Cuenta c = pendiente();
         ContextoSesion op = operador();
@@ -352,7 +378,9 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
 
         assertThatThrownBy(() -> decidir(inexistente, "VERIFICADA", evidencia(op, inexistente), "n-" + inexistente, op))
                 .isInstanceOf(CU18VerificarPorOperador.CuentaNoEncontrada.class);
-        falla(() -> decidir(c.cuentaId(), "APROBADA", evidencia(op, c.cuentaId()), "d-" + c.cuentaId(), op), "AP-CU18-13");
+        falla(
+                () -> decidir(c.cuentaId(), "APROBADA", evidencia(op, c.cuentaId()), "d-" + c.cuentaId(), op),
+                "AP-CU18-13");
         falla(
                 () -> comoServicio(() -> verificacionCU.decidir(
                         c.cuentaId(),

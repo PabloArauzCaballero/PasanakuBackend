@@ -47,6 +47,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.entregas.aplicacion.CU28AnularOrden cu28AnularOrden;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador cu18VerificarPorOperador;
+
+    @MockitoBean
     private TitularDeLaBilletera titularDeLaBilletera;
 
     @MockitoBean
