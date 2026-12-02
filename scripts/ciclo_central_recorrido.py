@@ -949,18 +949,23 @@ def paso7_periodo2(prep: dict) -> None:
     if est2 != "ABIERTO":
         B.veredicto("P7·periodo 2", "FAIL", f"el trabajo programado no abrio el periodo 2 en 150 s (estado {est2})", f"periodo2={est2}")
         raise Detener()
-    evento = uno(f"SELECT estado FROM grupos.evento_dominio WHERE agregado_id = '{per2}' AND tipo = 'grupos.periodo_abierto'")
+    # El aviso sale por outbox: se espera POR CONDICION a que el relevo lo publique (es el primero del periodo).
+    evento = esperar(f"SELECT estado FROM grupos.evento_dominio WHERE agregado_id = '{per2}' AND tipo = 'grupos.periodo_abierto' "
+                     f"ORDER BY ocurrido_en LIMIT 1", lambda v: v == "PUBLICADO", 30)
     cuantas = esperar(f"SELECT count(*) FROM aportes.obligacion_aporte WHERE periodo_id = '{per2}'",
                       lambda v: v is not None and int(v) >= len(CTX["miembros"]), 90)
     consumido = uno("SELECT count(*) FROM aportes.evento_consumido WHERE consumidor = 'aportes.periodo-abierto' AND id_evento = "
-                    f"(SELECT id FROM grupos.evento_dominio WHERE agregado_id = '{per2}' AND tipo = 'grupos.periodo_abierto')")
+                    f"(SELECT id FROM grupos.evento_dominio WHERE agregado_id = '{per2}' AND tipo = 'grupos.periodo_abierto' "
+                    f"ORDER BY ocurrido_en LIMIT 1)")
     B.linea(f"  grupos.periodo_abierto del periodo 2: {evento}; cuotas creadas por el consumidor: {cuantas}; marca de consumido: {consumido}")
     # DUPLICADO REAL (regla 98.8.3): el relevo vuelve a publicar la MISMA fila del outbox (mismo event_id) por Kafka; aportes
     # tiene que reconocerla y no crear nada. Se espera a que el relevo la marque publicada otra vez.
     sql(f"""UPDATE grupos.evento_dominio SET estado = 'PENDIENTE', publicado_en = NULL, proximo_intento_en = now()
-             WHERE agregado_id = '{per2}' AND tipo = 'grupos.periodo_abierto'""")
+             WHERE id = (SELECT id FROM grupos.evento_dominio WHERE agregado_id = '{per2}' AND tipo = 'grupos.periodo_abierto'
+                          ORDER BY ocurrido_en LIMIT 1)""")
     republicado = esperar(f"""SELECT estado FROM grupos.evento_dominio
-                               WHERE agregado_id = '{per2}' AND tipo = 'grupos.periodo_abierto' AND publicado_en IS NOT NULL""",
+                               WHERE agregado_id = '{per2}' AND tipo = 'grupos.periodo_abierto' AND publicado_en IS NOT NULL
+                               ORDER BY ocurrido_en LIMIT 1""",
                           lambda v: v == "PUBLICADO", 60)
     dup_log = esperar_log("aportaya-aportes", f"periodo {per2}) -> DUPLICADO", 60)
     cuantas_dup = uno(f"SELECT count(*) FROM aportes.obligacion_aporte WHERE periodo_id = '{per2}'")

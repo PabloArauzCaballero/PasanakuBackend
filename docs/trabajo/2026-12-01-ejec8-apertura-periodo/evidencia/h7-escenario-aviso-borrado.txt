@@ -1,26 +1,26 @@
-[03:53:12] grupo ca015e46-28cd-4b40-9026-2444706b50b0 · periodo 3 ae6d2dde-891f-4ac7-b1d9-7ed7f73cf15c · cuotas antes: 0
-[03:53:12] 1. se quita a svc_aportes el INSERT sobre aportes.evento_consumido (el listener va a fallar)
-[03:53:12] 2. doble del reloj: el calendario entero se corre para que el periodo 3 empiece hoy (America/La_Paz)
-[03:54:01]    periodo 3 ABIERTO por el trabajo de grupos; aviso PUBLICADO
-[03:54:15] 3. el listener agoto el backoff: attempts=4} exhausted for aportaya.grupos.periodo_abierto-0@11
-[03:54:15]    cuotas del periodo 3: 0
-[03:54:15] 4. se BORRA el aviso del broker (kafka-delete-records hasta el final de cada particion)
+[04:29:30] grupo d68033be-1c4f-458b-b402-e80c3db9c12d · periodo 3 40dfe33d-c5bf-4fe5-ad66-5330af33ed53 · cuotas antes: 0
+[04:29:30] 1. se quita a svc_aportes el INSERT sobre aportes.evento_consumido (el listener va a fallar)
+[04:29:30] 2. doble del reloj: el calendario entero se corre para que el periodo 3 empiece hoy (America/La_Paz)
+[04:30:00]    periodo 3 ABIERTO por el trabajo de grupos; aviso PUBLICADO
+[04:30:16] 3. el listener agoto el backoff: attempts=4} exhausted for aportaya.grupos.periodo_abierto-0@12
+[04:30:16]    cuotas del periodo 3: 0
+[04:30:16] 4. se BORRA el aviso del broker (kafka-delete-records hasta el final de cada particion)
 Records delete operation completed:
-partition: aportaya.grupos.periodo_abierto-0	low_watermark: 12
-[03:54:24]    avisos que el broker todavia entrega desde el principio: 0
-[03:54:25]    inicio y fin del topico: aportaya.grupos.periodo_abierto:0:12  / aportaya.grupos.periodo_abierto:0:12 
-[03:54:25] 5. se restaura el permiso; cuotas: 0 (nadie va a reintentar y el aviso ya no existe en el broker)
-[03:54:25] 6. se espera a la reconciliacion de cuotas de grupos (segundo 45 de cada minuto en el ensayo; margen 1 minuto)
-[03:55:48]    cuotas del periodo 3: 3
-2026-12-02 03:52:45.062 [scheduling-23] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=2c7b048b-cf46-494d-a3c3-5d840e721776 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 8 revisados, 1 sin cuotas, 1 re-avisados, 0 sin respuesta de aportes
-2026-12-02 03:53:45.070 [scheduling-25] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=6b26669d-a402-477e-9e9a-0d875ba316dc cu= usr=] - R8-18 · reconciliacion de cuotas OK: 7 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
-2026-12-02 03:54:45.067 [scheduling-27] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=e7f85631-8768-45d2-b30a-64f8392befc0 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 8 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
-[03:55:48] 7. una vuelta mas no tiene que re-avisar nada
-2026-12-02 03:55:45.179 [scheduling-29] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=ac8883ce-f387-478e-85f4-27b7d0b44294 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 9 revisados, 1 sin cuotas, 1 re-avisados, 0 sin respuesta de aportes
-[03:55:56] RESULTADO periodo 3: cuotas=3 cupos_distintos=3 generaciones=1 avisos_periodo_abierto=2
+partition: aportaya.grupos.periodo_abierto-0	low_watermark: 13
+[04:30:25]    avisos que el broker todavia entrega desde el principio: 0
+[04:30:26]    inicio y fin del topico: aportaya.grupos.periodo_abierto:0:13  / aportaya.grupos.periodo_abierto:0:13 
+[04:30:26] 5. se restaura el permiso; cuotas: 0 (nadie va a reintentar y el aviso ya no existe en el broker)
+[04:30:26] 6. se espera a la reconciliacion de cuotas de grupos (segundo 45 de cada minuto en el ensayo; margen 1 minuto)
+[04:31:46]    cuotas del periodo 3: 3
+2026-12-02 04:28:45.056 [scheduling-21] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=fbf34794-92b5-4db1-8a24-3962cf2c957d cu= usr=] - R8-18 · reconciliacion de cuotas OK: 8 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
+2026-12-02 04:29:45.068 [scheduling-23] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=1aed9d55-ab38-4fcb-8a99-eb61feb71947 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 9 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
+2026-12-02 04:30:45.069 [scheduling-25] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=ac39a45a-906c-4c17-923f-4e2e7a19914b cu= usr=] - R8-18 · reconciliacion de cuotas OK: 9 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
+[04:31:46] 7. una vuelta mas no tiene que re-avisar nada
+2026-12-02 04:31:45.069 [scheduling-27] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=61574fb9-78ef-4088-b44f-9fe602a031d1 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 10 revisados, 1 sin cuotas, 1 re-avisados, 0 sin respuesta de aporte
+[04:31:55] RESULTADO periodo 3: cuotas=3 cupos_distintos=3 generaciones=1 avisos_periodo_abierto=2
 
-### Vuelta siguiente (07): no re-avisa
-2026-12-02 03:55:45.170 [scheduling-29] WARN  b.a.g.a.ReconciliacionDeCuotas [app=grupos traza=ac8883ce-f387-478e-85f4-27b7d0b44294 cu= usr=] - R8-18 · periodo ae6d2dde-891f-4ac7-b1d9-7ed7f73cf15c ABIERTO sin cuotas en aportes: re-aviso publicado
-2026-12-02 03:55:45.179 [scheduling-29] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=ac8883ce-f387-478e-85f4-27b7d0b44294 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 9 revisados, 1 sin cuotas, 1 re-avisados, 0 sin respuesta de aportes
-2026-12-02 03:56:45.062 [scheduling-31] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=058fef73-05a1-444f-911c-cfe8a36e8f91 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 8 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
-[03:57:04] final periodo 3: cuotas=3 generaciones=1 avisos=2
+### Vuelta siguiente: no re-avisa
+2026-12-02 04:31:45.030 [scheduling-27] WARN  b.a.g.a.ReconciliacionDeCuotas [app=grupos traza=61574fb9-78ef-4088-b44f-9fe602a031d1 cu= usr=] - R8-18 · periodo 40dfe33d-c5bf-4fe5-ad66-5330af33ed53 ABIERTO sin cuotas en aportes: re-aviso pu
+2026-12-02 04:31:45.069 [scheduling-27] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=61574fb9-78ef-4088-b44f-9fe602a031d1 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 10 revisados, 1 sin cuotas, 1 re-avisados, 0 sin
+2026-12-02 04:32:45.228 [scheduling-29] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=8ef03f26-50fd-402f-bce5-b6b271541891 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 9 revisados, 0 sin cuotas, 0 re-avisados, 0 sin 
+final periodo 3: cuotas=3 generaciones=1

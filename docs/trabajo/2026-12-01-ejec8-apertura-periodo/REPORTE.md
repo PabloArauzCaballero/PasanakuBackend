@@ -1,4 +1,4 @@
-> **AVANCE: 31 / 31 — 100 %.** (P4b·verificación pública sigue en FAIL por B2, ajeno a este trabajo; P6·acreditación BLOCKED por diseño).
+> **AVANCE: 40 / 41 — 97,6 %.** (1 DESCARTADO: H7.S1.M2, el permiso sobre `recaudo` que contradecía F1.L1.M07. Recorrido integrado: «coincide con lo esperado»; fallos conocidos ajenos: B2, B5 y P6·acreditación).
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
@@ -58,7 +58,98 @@
   apagable con `aportaya.grupos.trabajos.habilitados=false`. El lock ahorra trabajo; la exclusión la da el `UPDATE`.
 - Sin cambios de esquema (no hacen falta), sin cambios en `aportes`, ni en `apps/**`.
 
+## H7 — Tercera pasada de REV-8 (`a5decaa0`) e integración
+
+**Merge de `origin/claude/nice-mayer-29szbv`** (tip `32c7ef76`, contiene `a41c792e6`): add/add en los dos guiones, resuelto sobre
+la versión integrada de EJEC-5 (REV-5). En P5 queda el camino integrado (cuota 1 por `grupo_iniciado`, sin endpoint) más la
+verificación de apertura del periodo 1. P7·periodo 2 es el de EJEC8, en lugar del que esperaba B1 en FAIL. De `ESPERADOS`
+sale la entrada de B1, y se conservan los overrides de cron del ensayo.
+**`TEST_BUG` del guion integrado** (no causado por EJEC8): con B-47 (`8bfcde17`) el contra-asiento comparte el `origen_id` de
+la transacción reversada. Por eso «el asiento original sigue» contaba 2. Ahora cuenta el asiento «Aporte cobrado» (sigue en 1)
+y Reversa pasa. Se quita de `ESPERADOS` la entrada de B7, ya corregido en la integración. Evidencia:
+[recorrido-h7-antes-del-arreglo-del-guion-consola.txt](./evidencia/recorrido-h7-antes-del-arreglo-del-guion-consola.txt).
+
+**R8-18 — reconciliación contra la fuente de verdad.** Sin releer Kafka:
+- **Quién la hace:** `grupos` (dueño del estado del periodo y con identidad de servicio), con `ReconciliacionDeCuotas` +
+  `PeriodosPorReconciliar` + el trabajo `ReconciliacionDeCuotasDePeriodos` (cada hora, ShedLock).
+- **Cómo recorre:** por lotes (keyset por id) sus periodos `ABIERTO` de grupos en curso, salteando los que tienen un aviso de
+  menos de `margen` (15 min).
+- **A quién pregunta:** a `aportes`, por el endpoint nuevo y mínimo `GET /aportes/periodos/{id}/cuotas` → `{periodoId,
+  generadas}`, solo `SERVICIO_GRUPOS` (decisión de la orquestadora, 04:05; `aportes.yaml` 1.2.0).
+- **Qué hace con la respuesta:** al periodo que no tiene cuotas le vuelve a publicar `grupos.periodo_abierto`, y el
+  consumidor idempotente genera.
+- **Visibilidad:** gauge `aportaya.grupos.reconciliacion_cuotas.periodos_abiertos_sin_cuotas` (la señal para alertar; el repo
+  no tiene reglas de alerta: queda la métrica y un WARN por periodo), `reavisados`, `sin_respuesta`, último éxito y MDC.
+- **Desvío:** primero usé `recaudo` con `SERVICIO_GRUPOS` como alternativo. `IdentidadDeServicioWebTest` (F1.L1.M07, BOLA)
+  lo prohíbe. No lo debilité: revertí y pedí la decisión.
+
+**R8-19:** «`aportes` no contestó» no es «sin cuotas». Se cuenta aparte y deja la vuelta en ERROR, sin mover el último éxito.
+
+**Preexistentes de la integración en `aportes`, corregidos con autorización y sin cambiar comportamiento:**
+- **`AportesController`:** tenía 302 líneas; ahora tiene 257 y las rutas B-39 pasan a `RutasDeObligacionesDelParticipante`, con
+  el mismo patrón que `RutasDelCobroDeAportes`.
+- **`CU21ObligacionesDelParticipanteTest`:** tenía 340 líneas y quedó partido por responsabilidad. El armado va a
+  `BaseDeObligacionesDelParticipante`; la consulta de una obligación queda con 5 casos y el listado pasa a
+  `CU21ObligacionesAbiertasDelParticipanteTest` con 6. Son los mismos 11 nombres.
+- **Spotless:** aplicado en los 7 archivos que la integración traía sin formato.
+
+**Pruebas:**
+- Rojo del hueco ([h7-rojo-hueco.txt](./evidencia/h7-rojo-hueco.txt)): con `reavisar` mutado para no publicar,
+  `CU21ReconciliacionDeCuotasTest` da 2/4 FAIL («expected: 2 but was: 1»). Con el código, verde 4/4.
+- Dirigidos ([h7-dirigidos-endpoint.txt](./evidencia/h7-dirigidos-endpoint.txt)):
+
+  | Prueba | Resultado | Qué cubre |
+  |---|---|---|
+  | `CuotasDelPeriodoWebTest` | 7/7 | grupos 200, cinco roles/servicios 403, 401, 400 |
+  | `IdentidadDeServicioWebTest` | intacto, verde | sigue el 403 en `recaudo` |
+  | `CU21CuotasDelPeriodoConsultaTest` | 1/1 | conteo con `svc_aportes` |
+  | `CuotasDelPeriodoPorHttpTest` | 4/4 | cliente contra un `aportes` simulado |
+  | `CU21ReconciliacionDeCuotasTest` | 4/4 | hueco, margen, `aportes` caído y lotes, con `svc_grupos` |
+  | `ReconciliacionDeCuotasDePeriodosTest` | 3/3 | OK con hueco, sin respuesta = ERROR, falla = ERROR |
+
+**Runtime** (stack desde cero con el código final; evidencia en
+[h7-escenario-aviso-borrado.txt](./evidencia/h7-escenario-aviso-borrado.txt)):
+```text
+04:30:16 listener: attempts=4} exhausted for aportaya.grupos.periodo_abierto-0@12 · cuotas del periodo 3: 0
+04:30:25 kafka-delete-records -> low_watermark: 13 · avisos que el broker todavia entrega desde el principio: 0
+04:31:45 WARN R8-18 · periodo 40dfe33d-… ABIERTO sin cuotas en aportes: re-aviso publicado
+04:31:45 OK: 10 revisados, 1 sin cuotas, 1 re-avisados, 0 sin respuesta de aportes  -> cuotas del periodo 3: 3
+04:32:45 OK: 9 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta  · final: cuotas=3 generaciones=1
+R8-19 (h7-r8-19-aportes-caido.txt): aportes apagado -> 04:33:45 WARN «reconciliacion de cuotas en ERROR … sin respuesta»;
+levantado -> 04:34:45 OK, 0 sin respuesta
+```
+
+**Gates:**
+- **CI:** `ci_pasos.sh` → «FALLOS: ninguno» ([ci-pasos-salida-h7.txt](./evidencia/ci-pasos-salida-h7.txt)). El primer intento
+  falló por dos defectos míos, que corregí: un comentario entre `@Permiso` y el método rompía el generador de Postman, y el
+  nombre de una constante de prueba se leía como credencial
+  ([ci-pasos-salida-h7-intento1.txt](./evidencia/ci-pasos-salida-h7-intento1.txt)).
+- **Regresión con `--rerun-tasks`:** 0 fallidos; barrido y spotless de `aportes` en verde
+  ([regresion-h7.txt](./evidencia/regresion-h7.txt)):
+
+  | Módulo | test | integrationTest | webTest | testBarrido |
+  |---|---|---|---|---|
+  | `grupos` | 132 | 361 | 184 | 2 |
+  | `aportes` | 90 | 195 | 120 | 4 |
+
+- **Recorrido integrado:** salida 0 en dos corridas, «coincide con lo esperado», tablas idénticas
+  ([recorrido-h7-final.txt](./evidencia/recorrido-h7-final.txt), [diff-tablas-h7-final.txt](./evidencia/diff-tablas-h7-final.txt)).
+  La primera tanda dio P7 FAIL por un `TEST_BUG` de mi paso: leía el estado del aviso antes de que el relevo lo publicara. Ahora
+  espera por condición ([recorrido-h7-final-p7-carrera-del-guion-consola.txt](./evidencia/recorrido-h7-final-p7-carrera-del-guion-consola.txt)).
+
+**No cubierto en H7:**
+- La regla de alerta sobre el gauge: el repo no tiene configuración de alertas.
+- Dos réplicas de `grupos` reconciliando a la vez. La exclusión la dan el lock de fila en `reavisar` y el consumidor
+  idempotente; ShedLock solo ahorra trabajo.
+- El cron horario por omisión: en el ensayo corre cada minuto con margen de 1 min.
+- Un periodo cuyo grupo pasa a `SUSPENDIDO` con cuotas faltantes: no se revisa, por diseño (A2/R8-04, decisión de Pablo).
+- Regresión de los otros 13 servicios.
+
 ## H6 — Segunda vuelta de REV-8 (2026-12-02, `6b7da476`: FAIL por R8-13)
+
+> **RETIRADO en H7 (R8-18):** la relectura de Kafka de esta sección se reemplazó por la reconciliación contra la fuente de
+> verdad. Las clases `ReconciliacionDePeriodosAbiertos` y `RelecturaDePeriodosAbiertosKafka` y sus 3 pruebas se borraron con el
+> mecanismo que probaban (regla 80.5.5: justificado y registrado acá y en el PLAN). Lo de abajo queda como historia.
 
 **R8-13 (Alta) — causa reproducida y red de seguridad agregada.** El manejador de errores de la plataforma
 (`ConfiguracionMensajeria.java:61-64`, de otro dueño: la cola muerta la hace EJEC-12) confirma el offset tras ~16 s de fallos,
