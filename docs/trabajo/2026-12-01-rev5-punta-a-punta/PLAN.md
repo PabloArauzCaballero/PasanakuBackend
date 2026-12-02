@@ -16,3 +16,4 @@
 | H1.S1.M3 | Repro B1 por API (pago con periodo PROGRAMADO) | respuesta literal | curl/py en `evidencia/` | HECHO |
 | H1.S1.M4 | Ítems 2–9 por lectura + runtime | veredicto por ítem | INFORME.md | HECHO |
 | H1.S1.M5 | Informe + reporte + push + aviso | push ok | `git ls-remote` | HECHO |
+| H2.S1.M1 | 2.ª vuelta (b67755c1): stack en clon limpio, recorrido ×2, inyección de fallo, X-Request-Id inválido | veredicto por R5-NN | `evidencia/v2/` + sección en INFORME | HECHO |
