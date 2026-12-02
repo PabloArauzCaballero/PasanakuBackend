@@ -68,3 +68,13 @@
 | H4.M4 | Regresión --rerun-tasks | `S4-regresion.txt` | HECHO |
 | H4.M5 | ci_pasos.sh | `S4-ci-pasos.txt` | HECHO |
 | H4.M6 | INFORME + push + aviso | `git push` | HECHO |
+
+## H5 — Quinta pasada EJEC-7b (`e950b783..16450ae1`) · **Estado:** HECHO
+| ID | Microtarea | DoD | Estado |
+|---|---|---|---|
+| H5.M1 | Revisión estática con 2 subagentes de solo lectura (lotes disjuntos) | informes recibidos; Altas re-verificadas | HECHO |
+| H5.M2 | Esquema ×2 + deriva | `S5-esquema.txt` | HECHO |
+| H5.M3 | Rojo→verde de las 2 sumas | `S5-rojo-verde-sumas.txt` | HECHO |
+| H5.M4 | Regresión de 6 servicios --rerun-tasks | `S5-regresion.txt` | HECHO |
+| H5.M5 | ci_pasos | `S5-ci-pasos.txt` | HECHO |
+| H5.M6 | INFORME + push + aviso | `git push` | HECHO |

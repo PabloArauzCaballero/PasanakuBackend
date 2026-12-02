@@ -1,0 +1,29 @@
+# EJEC-7b · esquema: base descartable rev7e
+$ aplicar.sql @e950b783 (base integrada)
+exit=0
+$ filas SINTÉTICAS previas: 1 organizador con límite (lo crea la semilla? se cuenta)
+filas previas: organizador=0 liquidacion=0 entorno_prueba=0 reclamo=0 reporte=0
+$ aplicar.sql @16450ae1 (1ª)
+exit=0
+$ aplicar.sql @16450ae1 (2ª, idempotencia)
+exit=0
+                tabla                 | column_name | data_type | len | is_nullable 
+--------------------------------------+-------------+-----------+-----+-------------
+ cumplimiento.entorno_prueba_regulado | moneda      | character |   3 | YES
+ cumplimiento.reclamo_cliente         | moneda      | character |   3 | YES
+ cumplimiento.reporte_regulatorio     | moneda      | character |   3 | YES
+ organizador.organizador              | moneda      | character |   3 | YES
+ tarifas.liquidacion_ingresos         | moneda      | character |   3 | YES
+(5 rows)
+
+               conrelid               |              conname              | convalidated 
+--------------------------------------+-----------------------------------+--------------
+ cumplimiento.entorno_prueba_regulado | ck_entorno_prueba_regulado_moneda | t
+ tarifas.liquidacion_ingresos         | ck_liquidacion_ingresos_moneda    | t
+ organizador.organizador              | ck_organizador_moneda             | t
+ cumplimiento.reclamo_cliente         | ck_reclamo_cliente_moneda         | t
+ cumplimiento.reporte_regulatorio     | ck_reporte_regulatorio_moneda     | t
+(5 rows)
+
+$ deriva modelo→DDL: generar_ddl.py + generar_semillas.py y git diff sql/
+diff exit=0
