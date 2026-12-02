@@ -162,7 +162,7 @@ fondeo es una escritura), Gherkin en la bóveda, rastro de lectura, y `ci_pasos.
 datos de la persona ni importes; el beneficiario lee SOLO su propia entrega; repetir el fondeo no reescribe cifras y el
 refondeo es un POST explícito que se rechaza después de autorizar.
 **DoD:** pruebas con rol real rojo→verde, matriz negativa, contrato 2.4.0, clientes regenerados, `ci_pasos.sh` sin fallos.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS (H6.S4.M3 BLOQUEADO por decisión)
 
 Hechos: `CuentasBancariasController.java:51` hace `Traza.marcarCasoDeUso("CU-18", cuerpo.getEntidadFinanciera())`
 (`usr=` del MDC); `CU22LiquidarEntrega` loguea `neto=` y `CU28EmitirDesembolso` `monto=`. `RegistroDelFondeo.registrar`
@@ -181,8 +181,12 @@ la saga usa el refondeo explícito. B-34 → `turnoNumero` no existe en la répl
 | H6.S1.M2 | Quitar entidad del MDC e importes de las bitácoras | pasa | ídem | HECHO (`evidencia/h6-b33.txt`) |
 | H6.S2.M1 | Prueba R4-17: repetir `fondear` no reescribe; refondeo explícito completa; tras autorizar → AP-CU22-17 | roja antes | `integrationTest --tests '*CU22RefondeoTest*'` | HECHO (`evidencia/h6-r417.txt`) |
 | H6.S2.M2 | Separar fondear (sin reescritura) de refondear (POST) y la saga usa refondear | pasa; CU-133 en verde | ídem + suite | HECHO (`evidencia/h6-r417.txt`) |
-| H6.S3.M1 | Prueba B-34 (rol real + doble de grupos por HTTP): solo la propia; ajeno/no integrante → 403; grupos caído → 503 | roja antes (404) | `integrationTest` + `webTest` | TODO |
-| H6.S3.M2 | `GET /entregas/mi-cobro` con lectura auditada (afectado = quien consulta) | pasa | ídem | TODO |
-| H6.S4.M1 | Contrato 2.4.0 + clientes Angular/Dart + Postman + catálogo | segunda corrida igual | generadores ×2 | TODO |
-| H6.S4.M2 | Gherkin de las pruebas de negocio nuevas en `docs/CasosDeUso` (CU-22, CU-28, CU-11) | `verificar_criterios` y `verificar_boveda` OK | scripts | TODO |
-| H6.S5.M1 | `ci_pasos.sh` con el árbol commiteado | «FALLOS: ninguno» | `bash .../ci_pasos.sh` | TODO |
+| H6.S3.M1 | Prueba B-34 (rol real + doble de grupos por HTTP): solo la propia; ajeno/no integrante → 403; grupos caído → 503 | roja antes (ruta ausente en 2.3.0; RLS del rastro) | `integrationTest` + `webTest` | HECHO (`evidencia/h6-b34.txt`) |
+| H6.S3.M2 | `GET /entregas/mi-cobro` con lectura auditada (afectado = quien consulta) | pasa | ídem | HECHO (`evidencia/h6-b34.txt`) |
+| H6.S4.M1 | Contrato 2.4.0 + clientes Angular/Dart + Postman + catálogo | segunda corrida igual | generadores ×2 | HECHO (`evidencia/h6-b34-artefactos.txt`) |
+| H6.S4.M2 | Gherkin de las pruebas de negocio nuevas en `docs/CasosDeUso` (CU-22, CU-28, CU-11) | `verificar_criterios` y `verificar_boveda` OK | scripts | HECHO (`evidencia/h6-ci-pasos.txt`, pasos 6 y 6d) |
+| H6.S5.M1 | `ci_pasos.sh` con el árbol commiteado | «FALLOS: ninguno» | `bash .../ci_pasos.sh` | HECHO (`evidencia/h6-ci-pasos.txt`) |
+| H6.S3.M3 | Política `pol_registro_acceso_datos_propio` (solo INSERT con consultor = afectado = sesión) por la fuente única: sin ella el rastro de la lectura propia viola RLS (hallado por la prueba con rol real) | rastro propio pasa; rastro de otro y SELECT rechazados | `generar_ddl.py` ×2 + `integrationTest --tests '*CU22MiCobroTest*'` | HECHO (`evidencia/h6-b34.txt`) |
+| H6.S4.M3 | Rastro de lectura de `GET /entregas` y `/entregas/{id}` del OPERADOR con el usuario afectado (90.2.7) | fila en `registro_acceso_datos` por lectura | prueba con rol real | BLOQUEADO — `DECISION_REQUIRED`: `usuario_afectado_id` es NOT NULL y `entregas` solo conoce `participante_id`; `grupos` no publica participante→usuario (ni en `turnos_asignados` ni por API). Destraba: decisión de Pablo/dueño de grupos entre (a) agregar `titularUsuarioId` al pacto `grupos-entregas-turnos-asignados` o (b) permitir afectado nulo en el registro compartido. No se simuló: la falta no es de un colaborador sino de qué dato es legítimo copiar entre servicios |
+| H6.S5.M2 | Lo que `ci_pasos.sh` encontró: catálogo de datos desactualizado (tablas del lote 1) y `*_STEP_UP_EXIGIDO_DESDE` sin valor en Compose | pasos 6i y 6h en verde | `ci_pasos.sh` | HECHO (`evidencia/h6-ci-pasos.txt`) |
+| H6.S5.M3 | Regresión `--rerun-tasks` de entregas y nucleo-financiero (check, test, webTest, integrationTest, testBarrido) | 0 fallos | `./gradlew ... --rerun-tasks` | HECHO (`evidencia/h6-regresion.txt`) |
