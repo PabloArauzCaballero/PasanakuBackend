@@ -21,6 +21,13 @@ spring:
         prepareThreshold: 0         # PgBouncer en modo transaccion
   kafka:
     bootstrap-servers: ${KAFKA_URL}
+    consumer:
+      # R12-14 (REV-12): un grupo de consumo nuevo (primer encendido de los avisos, o offsets vencidos) lee desde el
+      # principio. Con el `latest` de Kafka se perdia lo publicado mientras el consumidor estuvo apagado y la ventana
+      # de arranque: el `aporte_aplicado` llegaba sin la marca de su cobro y terminaba en la cola muerta. Releer no
+      # duplica: cada evento se registra en `evento_consumido`. El corte por antiguedad del cobro (no avisar cobros
+      # viejos tras un apagado largo) es decision del dueño de CU-80 (DECISION_REQUIRED, D-13).
+      auto-offset-reset: earliest
 
 aportaya:
   esquema: notificaciones

@@ -18,6 +18,7 @@ import org.apache.kafka.clients.producer.ProducerRecord;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -27,6 +28,9 @@ import org.springframework.test.context.DynamicPropertySource;
  * produccion {@code svc_notificaciones}, con el catalogo real sembrado.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+// R12-14: cada clase cierra su contexto al terminar. Si quedara vivo (cache de contextos), sus oyentes seguirian
+// consumiendo los eventos de la clase siguiente y una prueba de «encender sin offsets» pasaria por el oyente de otra.
+@DirtiesContext
 abstract class BaseDeAvisosPorKafka {
 
     @DynamicPropertySource
@@ -39,7 +43,8 @@ abstract class BaseDeAvisosPorKafka {
         registro.add("spring.datasource.hikari.connection-init-sql", () -> "SET ROLE svc_notificaciones");
         registro.add(
                 "spring.kafka.bootstrap-servers", () -> BaseDePrueba.kafka().getBootstrapServers());
-        registro.add("spring.kafka.consumer.auto-offset-reset", () -> "earliest");
+        // R12-14: `auto-offset-reset` NO se fuerza: vale el de application.yml (antes se forzaba `earliest` y tapaba el
+        // `latest` de produccion, que pierde lo publicado mientras el consumidor estuvo apagado).
         // R12-09: el consumidor de avisos esta apagado por omision; estas pruebas lo encienden a proposito.
         registro.add("aportaya.notificaciones.avisos-del-ciclo.habilitado", () -> "true");
         // Reintentos cortos para que el caso «falla por permiso» llegue a la cola muerta rapido; la forma es la de
