@@ -127,7 +127,7 @@ class MiCobro {
   });
   final String grupoId;
 
-  /// Nulo mientras no hubo sorteo: todavía no hay turno que cobrar.
+  /// Nulo mientras el grupo no tiene orden de cobro: todavía no hay turno que cobrar.
   final int? turnoNumero;
   final CuentaDestino? cuenta;
   final MiEntrega? entrega;

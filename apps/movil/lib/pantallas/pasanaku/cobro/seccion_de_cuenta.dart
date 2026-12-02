@@ -66,7 +66,7 @@ class _SeccionDeCuentaState extends ConsumerState<SeccionDeCuenta> {
         children: [
           Alerta(
             titulo: c == null
-                ? TextosDelCobro.tuCuenta
+                ? TextosDelCobro.sinCuentaTitulo
                 : TextosDelCobro.rechazada,
             detalle: c == null
                 ? TextosDelCobro.sinCuenta

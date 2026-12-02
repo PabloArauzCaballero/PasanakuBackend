@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/chip_estado.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'dominio/mi_cobro.dart';
 import 'dominio/proveedores_del_cobro.dart';
+import 'dominio/puerto_del_cobro.dart';
 import 'seccion_de_cuenta.dart';
 import 'tarjeta_de_entrega.dart';
 import 'textos_del_cobro.dart';
@@ -38,13 +40,18 @@ class PantallaCobrarMiTurno extends ConsumerWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(Espacio.s4),
               children: [
-                EstadoDePantalla<MiCobro>(
-                  valor: cobro,
-                  etiquetaDeCarga: TextosDelCobro.cargando,
-                  mensajeVacio: TextosDelCobro.sinTurno,
-                  reintentar: () => ref.invalidate(miCobroProvider(grupoId)),
-                  exito: (c) => VistaDelCobro(cobro: c, nombre: nombre),
-                ),
+                // Sin la lectura en el servidor, la cuenta igual se puede registrar:
+                // esas escrituras SÍ existen (CU-18).
+                if (cobro.error is LecturaDelCobroNoDisponible)
+                  const SinLecturaDelCobro()
+                else
+                  EstadoDePantalla<MiCobro>(
+                    valor: cobro,
+                    etiquetaDeCarga: TextosDelCobro.cargando,
+                    mensajeVacio: TextosDelCobro.sinTurno,
+                    reintentar: () => ref.invalidate(miCobroProvider(grupoId)),
+                    exito: (c) => VistaDelCobro(cobro: c, nombre: nombre),
+                  ),
               ],
             ),
           ),
@@ -104,6 +111,33 @@ class VistaDelCobro extends StatelessWidget {
                 : TextosDelCobro.sinEntrega(turno),
             style: Tipo.cuerpo.copyWith(color: t.text2),
           ),
+      ],
+    );
+  }
+}
+
+/// La lectura `GET /entregas/mi-cobro` todavía no existe: se dice eso (sin inventar un
+/// turno ni una entrega) y se deja registrar la cuenta, que sí tiene contrato.
+class SinLecturaDelCobro extends StatelessWidget {
+  const SinLecturaDelCobro({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Tokens.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Alerta(
+          titulo: const LecturaDelCobroNoDisponible().mensaje,
+          tono: Tono.info,
+        ),
+        const SizedBox(height: Espacio.s5),
+        Text(
+          TextosDelCobro.tuCuenta,
+          style: Tipo.titulo3.copyWith(color: t.text),
+        ),
+        const SizedBox(height: Espacio.s3),
+        const SeccionDeCuenta(),
       ],
     );
   }
