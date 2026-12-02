@@ -1780,10 +1780,17 @@ ALTER TABLE grupos.calificacion_turno ENABLE ROW LEVEL SECURITY;
 ALTER TABLE grupos.calificacion_turno FORCE ROW LEVEL SECURITY;
 CREATE POLICY pol_calificacion_turno_titular ON grupos.calificacion_turno
   FOR ALL TO rol_aplicacion
-  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()
+  USING (fn_seg_es_sistema() OR COALESCE(current_setting('app.rol', true), '') = 'AUDITOR'
          OR EXISTS (SELECT 1 FROM grupos.participante p
                      WHERE p.id = calificacion_turno.participante_id AND p.usuario_id = fn_seg_usuario_actual()))
-  WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+  WITH CHECK (fn_seg_es_sistema());
+
+-- La foto es evidencia del orden de cobro (debido proceso, regla 91.4): la auditoría la lee, solo lectura, también
+-- con su propio rol de base. Backoffice y cumplimiento NO (no la necesitan para operar). Como toda lectura del
+-- auditor sobre datos personales, se registra en registro_acceso_datos con justificación (R-SEG-02).
+CREATE POLICY pol_calificacion_turno_auditor ON grupos.calificacion_turno
+  FOR SELECT TO rol_auditor
+  USING (true);
 
 -- Las tablas de cumplimiento que NO llevan usuario_id quedan igualmente fuera
 -- del alcance de la aplicación: sólo cumplimiento y auditoría las leen.

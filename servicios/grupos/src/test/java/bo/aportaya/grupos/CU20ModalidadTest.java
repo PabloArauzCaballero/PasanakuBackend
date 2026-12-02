@@ -11,7 +11,8 @@ import org.junit.jupiter.api.Test;
 class CU20ModalidadTest extends BaseDeCU20 {
 
     @Test
-    @DisplayName("rechaza el sorteo como modalidad: todo grupo nuevo nace POR_REPUTACION (ADR-059)")
+    @DisplayName("Dado un organizador que crea un grupo · Cuando el grupo se guarda · "
+            + "Entonces su orden de cobro queda por calificacion (modalidad POR_REPUTACION) y no por sorteo")
     void naceConOrdenPorCalificacion() {
         SalidaCreacion salida = crear(UUID.randomUUID());
 

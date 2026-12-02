@@ -99,4 +99,80 @@ class CU137AutorizacionYFotoTest extends BaseDeCU137 {
         assertThat(detalle.ordenDeCobro().miCalificacion().turno()).isEqualTo(2);
         assertThat(detalle.ordenDeCobro().miCalificacion().puntaje()).isEqualByComparingTo("650.00");
     }
+
+    private int fotosVisibles(UUID grupo, String rolDeBase, ContextoSesion ctx) {
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE " + rolDeBase);
+            String consulta = "SELECT count(*)::int FROM grupos.calificacion_turno WHERE grupo_id = ?";
+            return ctx == null
+                    ? dsl.fetchOne(consulta, grupo).get(0, Integer.class)
+                    : new Datos(dsl)
+                            .conContexto(ctx, s -> s.fetchOne(consulta, grupo).get(0, Integer.class));
+        });
+    }
+
+    @Test
+    @DisplayName(
+            "rls · la auditoria lee todas las fotos (rol de base y sesion AUDITOR); backoffice y cumplimiento ninguna")
+    void rlsAuditoriaSiBackofficeNo() {
+        UUID grupo = grupoAbierto(4, del1Al(4), Set.of());
+        listoParaIniciar(grupo);
+        iniciarConRolReal(grupo, UUID.randomUUID());
+        UUID alguien = fixtura.usuario();
+        java.util.function.Function<String, ContextoSesion> como = rol ->
+                ContextoSesion.de(alguien, rol, new Traza(UUID.randomUUID().toString()));
+
+        assertThat(fotosVisibles(grupo, "rol_auditor", null)).isEqualTo(4);
+        assertThat(fotosVisibles(grupo, "svc_grupos", como.apply("AUDITOR"))).isEqualTo(4);
+        assertThat(fotosVisibles(grupo, "svc_grupos", como.apply("BACKOFFICE"))).isZero();
+        assertThat(fotosVisibles(grupo, "svc_grupos", como.apply("CUMPLIMIENTO")))
+                .isZero();
+        assertThatThrownBy(() -> transaccion.execute(t -> {
+                    dsl.execute("SET LOCAL ROLE rol_auditor");
+                    return dsl.execute("DELETE FROM grupos.calificacion_turno WHERE grupo_id = ?", grupo);
+                }))
+                .hasMessageContaining("calificacion_turno");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza que asignadoEn dependa de la foto: un integrante sin foto (cupo recibido despues) lo ve igual")
+    void rechazaAsignadoEnNuloParaNoTitular() {
+        UUID grupo = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(grupo);
+        iniciarConRolReal(grupo, UUID.randomUUID());
+        // Alguien que recibio el cupo 4 despues del inicio: integrante ACTIVO sin foto propia.
+        UUID nuevo = fixtura.usuario();
+        UUID participanteNuevo = UUID.randomUUID();
+        dsl.execute(
+                """
+                INSERT INTO grupos.participante
+                  (id, grupo_id, usuario_id, estado, es_organizador, fecha_ingreso,
+                   reputacion_al_ingresar, aportes_realizados, aportes_en_mora)
+                VALUES (?, ?, ?, 'ACTIVO', false, now(), 0, 0, 0)
+                """,
+                participanteNuevo,
+                grupo,
+                nuevo);
+        dsl.execute(
+                "UPDATE grupos.cupo SET participante_id = ? WHERE grupo_id = ? AND numero = 4",
+                participanteNuevo,
+                grupo);
+        var consulta = new ConsultarDetalleDelGrupo(new Datos(dsl));
+
+        var delNuevo = transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return consulta.consultar(grupo, participante(nuevo));
+        });
+        var deUnTitular = transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return consulta.consultar(grupo, participante(u.get(1)));
+        });
+
+        assertThat(delNuevo.ordenDeCobro().criterio()).isEqualTo("CALIFICACION");
+        assertThat(delNuevo.ordenDeCobro().miCalificacion()).isNull();
+        assertThat(delNuevo.ordenDeCobro().asignadoEn())
+                .isNotNull()
+                .isEqualTo(deUnTitular.ordenDeCobro().asignadoEn());
+    }
 }

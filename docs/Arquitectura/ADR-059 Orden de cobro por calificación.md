@@ -122,7 +122,7 @@ y **se reescribe** en cada recálculo (`ReputacionRepositorio.borrarPuntaje`). `
   (`docs/entidades/02_grupos_turnos.puml`, `docs/Restricciones.md`).
 - **Intencional (REV-11 R11-09):** alguien con historial y puntaje 0.00 cobra antes que quien no tiene historial: es
   el literal de «sin historial al final» y queda a confirmar por Pablo sabiendo ese efecto.
-- **La foto tiene política de fila** (FORCE): solo su titular la lee; el detalle la lee con el contexto de la sesión.
+- **La foto tiene política de fila** (FORCE): la lee su titular y la auditoría (sesión AUDITOR o rol de base `rol_auditor`, solo lectura, con registro R-SEG-02); backoffice y cumplimiento no. El detalle la lee con el contexto de la sesión; `asignadoEn` sale del historial del grupo, así todos los integrantes lo ven igual.
 - **R-GRP-20 (cuota 1 antes del sorteo) deja de condicionar el orden**: el orden se fija al iniciar, antes de que se
   cobre la cuota 1 y antes de que todos acepten la versión del reglamento que publica el inicio. Que no se entregue
   un pozo sin plata sigue en `entregas`.

@@ -690,7 +690,7 @@ al momento de votar: un expulsado no vota su propia expulsión.
 
 **Por qué debe existir.** El puntaje vive en `transparencia` y se reescribe en cada recálculo: sin una copia congelada, el número que decidió el orden se perdería y el orden dejaría de poder explicarse o defenderse en una disputa.
 
-**A nivel de sistema.** Append-only (R-GRP-21). Una fila por cupo (`uq_calificacion_turno_grupo_cupo`) y un orden único por grupo (`uq_calificacion_turno_grupo_orden`). Sin historial ⇒ `puntaje` nulo (no cero); con historial ⇒ `puntaje`, `modelo_version` y `calculado_en` obligatorios. `factores` es un arreglo JSON de `{codigo, contribucion}` con la contribución como cadena de dos decimales. `fecha_ingreso` es la que desempató. Se escribe una sola vez (`CU137AsignarOrdenPorCalificacion`).
+**A nivel de sistema.** Append-only y con política de fila (R-GRP-21): la leen su titular y la auditoría. Una fila por cupo (`uq_calificacion_turno_grupo_cupo`) y un orden único por grupo (`uq_calificacion_turno_grupo_orden`). Sin historial ⇒ `puntaje` nulo (no cero); con historial ⇒ `puntaje`, `modelo_version` y `calculado_en` obligatorios. `factores` es un arreglo JSON de `{codigo, contribucion}` con la contribución como cadena de dos decimales. `fecha_ingreso` es la que desempató. Se escribe una sola vez (`CU137AsignarOrdenPorCalificacion`).
 
 *Fuente: CU-137; ADR-059; `docs/Restricciones.md` R-GRP-21.*
 

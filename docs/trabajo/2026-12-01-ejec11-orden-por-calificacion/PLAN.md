@@ -156,6 +156,9 @@ R11-01 y R11-05 NO se tocan (decisiones que la orquestadora consulta con el usua
 | H7.S1.M3 | R11-03 RLS FORCE en `calificacion_turno` desde `Restricciones.md`; el detalle lee la foto con la sesión | un integrante solo ve su fila con rol real | `CU137AutorizacionYFotoTest` + `pg_class`/`pg_policies` | HECHO |
 | H7.S1.M4 | R11-04 `grupos.yaml` 2.0.0 incompatible, con convivencia declarada | versión y texto corregidos en contrato, ADR y REPORTE | `ci_pasos.sh` (Postman y catálogo regenerados) | HECHO |
 | H7.S1.M5 | R11-06/07/08: factor > 2 decimales → sin dato; dos cupos → primer turno; semilla de `SERVICIO_GRUPOS` | sin 500; texto del rol veraz | `CalificacionesPorHttpTest` 7/7, `CU137AutorizacionYFotoTest`, `generar_semillas.py` | HECHO |
+| H7.S1.M6 | R11-14 `asignadoEn` del historial del grupo, no de la foto | un integrante sin foto lo ve igual que un titular | `CU137AutorizacionYFotoTest` | HECHO (`evidencia/h6-regresion.txt`) |
+| H7.S1.M7 | R11-15 la auditoría lee la foto (rol de base `rol_auditor` y sesión AUDITOR), solo lectura; backoffice y cumplimiento no | 4/4/0/0 filas y DELETE rechazado | `CU137AutorizacionYFotoTest` (`rls · …`) + `pg_policies` | HECHO |
+| H7.S1.M8 | R11-11 nombre honesto del test de CU-20 (escenario gherkin nuevo en CU-20) y R11-12 javadoc de A6 | `verificar_criterios` rc 0 | `python3 scripts/verificar_criterios.py` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
