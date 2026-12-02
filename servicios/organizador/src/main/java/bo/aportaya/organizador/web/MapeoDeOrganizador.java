@@ -57,6 +57,8 @@ final class MapeoDeOrganizador {
                 cuerpo.getIncidenciasAbiertas(),
                 cuerpo.getCoberturasConsumidas(),
                 cuerpo.getLimiteDeGruposDelNivel(),
-                new BigDecimal(cuerpo.getLimiteDeMontoDelNivel()));
+                new BigDecimal(cuerpo.getLimiteDeMontoDelNivel()),
+                // Opcional (contrato 1.1.0): si contradice la moneda guardada del organizador, 400 AP-VAL-01.
+                cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue());
     }
 }

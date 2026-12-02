@@ -169,6 +169,8 @@ public class OrganizadorRepositorio {
             BigDecimal limiteMonto,
             OffsetDateTime postulacion) {
 
+        // `moneda` queda NULL: el limite inicial es un parametro sin moneda con procedencia (regla 97.5.4,
+        // DECISION_REQUIRED). La declara la primera evaluacion que trae el limite con su moneda (CU-92).
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("organizador", "organizador")))
                 .set(DSL.field("id", UUID.class), id)
@@ -206,13 +208,27 @@ public class OrganizadorRepositorio {
                 == 1;
     }
 
+    /**
+     * Mueve el nivel con sus limites. {@code moneda} es la del limite de monto (regla 91.1.2): si llega, se guarda
+     * junto al limite; null deja la moneda guardada como esta (contrato 1.0.0, la moneda es opcional).
+     */
     public boolean cambiarNivel(
-            DSLContext dsl, UUID id, String nivelNuevo, int limiteGrupos, BigDecimal limiteMonto, int versionLeida) {
-        return dsl.update(DSL.table(DSL.name("organizador", "organizador")))
-                        .set(DSL.field("nivel", String.class), nivelNuevo)
-                        .set(DSL.field("limite_grupos_simultaneos", Short.class), (short) limiteGrupos)
-                        .set(DSL.field("limite_monto_administrado", BigDecimal.class), limiteMonto)
-                        .set(DSL.field("version", Integer.class), versionLeida + 1)
+            DSLContext dsl,
+            UUID id,
+            String nivelNuevo,
+            int limiteGrupos,
+            BigDecimal limiteMonto,
+            String moneda,
+            int versionLeida) {
+        var actualizacion = dsl.update(DSL.table(DSL.name("organizador", "organizador")))
+                .set(DSL.field("nivel", String.class), nivelNuevo)
+                .set(DSL.field("limite_grupos_simultaneos", Short.class), (short) limiteGrupos)
+                .set(DSL.field("limite_monto_administrado", BigDecimal.class), limiteMonto)
+                .set(DSL.field("version", Integer.class), versionLeida + 1);
+        if (moneda != null) {
+            actualizacion = actualizacion.set(DSL.field("moneda", String.class), moneda);
+        }
+        return actualizacion
                         .where(DSL.field("id", UUID.class)
                                 .eq(id)
                                 .and(DSL.field("version", Integer.class).eq(versionLeida)))
@@ -241,6 +257,7 @@ public class OrganizadorRepositorio {
                 DSL.field("nivel", String.class),
                 DSL.field("limite_grupos_simultaneos", Short.class),
                 DSL.field("limite_monto_administrado", BigDecimal.class),
+                DSL.field("moneda", String.class),
                 DSL.field("grupos_activos", Short.class),
                 DSL.field("monto_administrado_actual", BigDecimal.class),
                 DSL.field("version", Integer.class));
@@ -262,6 +279,7 @@ public class OrganizadorRepositorio {
                 f.get("nivel", String.class),
                 f.get("limite_grupos_simultaneos", Short.class),
                 f.get("limite_monto_administrado", BigDecimal.class),
+                f.get("moneda", String.class),
                 f.get("grupos_activos", Short.class),
                 f.get("monto_administrado_actual", BigDecimal.class),
                 f.get("version", Integer.class));
@@ -276,6 +294,7 @@ public class OrganizadorRepositorio {
             String nivel,
             int limiteGrupos,
             BigDecimal limiteMonto,
+            String moneda,
             int gruposActivos,
             BigDecimal montoAdministrado,
             int version) {}

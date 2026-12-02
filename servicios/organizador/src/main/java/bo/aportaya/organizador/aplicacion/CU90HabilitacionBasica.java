@@ -131,6 +131,8 @@ public class CU90HabilitacionBasica {
                     }
                     organizadorId = existente.get().id();
                 } else {
+                    // La ficha nace con `moneda` NULL: en que moneda se expresa el limite inicial es una decision
+                    // de negocio sin tomar (DECISION_REQUIRED, regla 97.5.4). No se supone BOB.
                     organizadorId = organizadores.crear(
                             dsl,
                             usuarioId,

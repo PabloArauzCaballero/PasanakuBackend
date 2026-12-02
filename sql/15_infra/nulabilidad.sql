@@ -775,6 +775,7 @@ ALTER TABLE organizador.ejecucion_tarea ALTER COLUMN finalizada_en DROP NOT NULL
 ALTER TABLE organizador.ejecucion_tarea ALTER COLUMN mensaje_error DROP NOT NULL;
 ALTER TABLE organizador.organizador ALTER COLUMN fecha_habilitacion DROP NOT NULL;
 ALTER TABLE organizador.organizador ALTER COLUMN fecha_suspension DROP NOT NULL;
+ALTER TABLE organizador.organizador ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE organizador.sancion_organizador ALTER COLUMN evaluacion_id DROP NOT NULL;
 ALTER TABLE organizador.sancion_organizador ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE organizador.solicitud_organizador ALTER COLUMN fecha_resolucion DROP NOT NULL;
