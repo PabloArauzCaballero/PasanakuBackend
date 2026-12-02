@@ -54,11 +54,11 @@ Todas las ramas quedaron empujadas sin force; cada una tiene su REPORTE.md/INFOR
 - Qué falta exactamente: veredicto REV-10 de 5d022fee; B6 de REV-13 (atar la anulación a la orden, no a la entrega); integrar junto con EJEC-13; P-25 (quién verifica cuentas) para que alguien pueda cobrar; P-18/P-28 fechas y variables de corte.
 - Dónde quedó: rama propia, compila, regresión entregas/núcleo 0 fallos según la ejecutora.
 
-### EJEC-13 — step-up v2 en identidad · `claude/mvp-ejec13-stepup-v2`
-- Qué anda: REV-13 2.ª pasada PASS @0acace0b (0 B/A/M); rastro de emisión verificado de punta a punta.
-- Qué no anda: B7 si falta `IDENTIDAD_STEP_UP_V1_HASTA` arranca con 2026-12-15 por omisión (regla 90.3.4); B5 la bitácora registra la emisión como ACTUALIZACION; B6 (contrato de EJEC-10).
-- Qué falta exactamente: B5 y B7; integrar con EJEC-10.
-- Dónde quedó: rama propia, regresión identidad 0 fallos.
+### EJEC-13 — step-up v2 en identidad · `claude/mvp-ejec13-stepup-v2` — INTEGRADA (integración 13, 2026-12-02)
+- Qué anda: REV-13 3.ª pasada PASS sobre `7d01687a7` (0 A, 0 M, 3 Bj; informe `1f12319c9` en `claude/mvp-rev13-stepup-v2`): B5 y B7 cerrados y reproducidos. Integrada en `claude/nice-mayer-29szbv` con `merge --no-ff`; réplica de CI «FALLOS: ninguno» y esquema ×2 exit=0/exit=0 en base nueva, 463 tablas (`evidencia/integracion-13-*.txt`).
+- Qué no anda: B6 queda DESCARTADO en EJEC-13 (es contrato de EJEC-10: atar la anulación a la orden); los 3 Bajos de REV-13 (B8 runbook/TEST.md, B9 ensayo D3) sin cerrar.
+- Qué falta exactamente: integrar EJEC-10 (espera veredicto REV-10) para que el camino del dinero use step-up v2; B-59 (portal migra a step-up v2).
+- Dónde quedó: integrada en `claude/nice-mayer-29szbv`; compila y pasa la réplica de CI.
 
 ### EJEC-12 — notificaciones del ciclo y plataforma Kafka (B-42, B-53) · `claude/mvp-ejec12-notificaciones`
 - Qué anda: los 13 hallazgos de REV-12 1.ª pasada cerrados y reproducidos con broker real sin auto-create (DLT, tope de reproceso, traza canónica, tipos de cobro).
@@ -101,12 +101,16 @@ Todas las ramas quedaron empujadas sin force; cada una tiene su REPORTE.md/INFOR
 ```text
 $ bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh   (integración 12, tras EJEC-8)
 FALLOS: ninguno
-$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (×2, Postgres 16 local)
+$ bash .../ci_pasos.sh   (integración 13, tras EJEC-13 7d01687a7)
+FALLOS: ninguno · ci_pasos exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (×2, base nueva integ13, integración 13)
+exit=0 / exit=0 · tablas 463
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (×2, Postgres 16 local, integración 12)
 exit=0 / exit=0 · tablas 463
 $ python3 avance_json.py PLAN.md > avance.json
 21 / 36 — 58,3 %
 ```
-Índice completo: `evidencia/integracion-{2..12}-*.txt`, `evidencia/plan-status-conciliacion.txt`.
+Índice completo: `evidencia/integracion-{2..13}-*.txt`, `evidencia/plan-status-conciliacion.txt`.
 
 ## No cubierto
 - Nada fusionado a `dev`: la CI real de GitHub sobre el conjunto no corrió (solo la réplica local `ci_pasos.sh`).
