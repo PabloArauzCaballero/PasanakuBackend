@@ -451,7 +451,7 @@ paths:
         '400':
           description: limite fuera de 1..60, o cursor incompleto (despuesDe sin despuesDeId o al reves)
         '404':
-          description: La participacion no es de quien pregunta; sin cuerpo, para no confirmar que existe
+          description: La participacion no es demostradamente de quien pregunta (ajena, inexistente o sin obligaciones de las que grupos pueda dar fe, REV1-R3-02); sin cuerpo, para no confirmar que existe
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         # AP-CU21-07 NO_VERIFICABLE
 
