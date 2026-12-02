@@ -4,11 +4,13 @@ import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
 import bo.aportaya.entregas.aplicacion.CU22EntregarPozoCompleto;
 import bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso;
+import bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp;
 import bo.aportaya.entregas.aplicacion.RegistroDelFondeo;
 import bo.aportaya.entregas.infraestructura.CesionRepositorio;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
+import bo.aportaya.entregas.infraestructura.EvidenciaStepUpRepositorio;
 import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -61,6 +63,7 @@ abstract class BaseDeEntregas {
     protected static DoblesDelPozo.Aportes aportesDoble;
     protected static CU22EntregarPozoCompleto pozoCU;
     protected static CU28EmitirDesembolso desembolsoCU;
+    protected static ExigenciaDeStepUp stepUpEnConvivencia;
 
     @BeforeAll
     static void armar() {
@@ -89,7 +92,13 @@ abstract class BaseDeEntregas {
                 VERSION_LLAVE,
                 MAXIMO_DE_CUENTAS,
                 ENFRIAMIENTO);
-        entregaCU = new CU22LiquidarEntrega(datos, entregas, outbox, Reloj.delSistema());
+        // Las pruebas heredadas no prueban el step-up: corren en convivencia (sin evidencia pasa con aviso) y con un
+        // validador que rechaza toda evidencia. Las de B-20 arman la suya con la convivencia vencida (CU22StepUpTest).
+        stepUpEnConvivencia = new ExigenciaDeStepUp(
+                (actor, evidencia) -> java.util.Optional.empty(),
+                new EvidenciaStepUpRepositorio(),
+                "9999-12-31T00:00:00Z");
+        entregaCU = new CU22LiquidarEntrega(datos, entregas, outbox, Reloj.delSistema(), stepUpEnConvivencia);
         // En produccion Spring abre la transaccion en @Transactional; aca se arma a mano, asi que el
         // doble la abre alrededor de la escritura LOCAL y nada mas: las preguntas a otros servicios
         // siguen quedando FUERA de ella, como en el servicio real.
@@ -118,6 +127,8 @@ abstract class BaseDeEntregas {
                 new DesembolsoRepositorio(),
                 entregas,
                 cuentas,
+                new FondeoRepositorio(),
+                stepUpEnConvivencia,
                 outbox,
                 Reloj.delSistema(),
                 INTENTOS_MAXIMOS,

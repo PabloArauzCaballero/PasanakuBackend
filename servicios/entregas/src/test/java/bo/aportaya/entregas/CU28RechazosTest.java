@@ -59,13 +59,13 @@ class CU28RechazosTest extends BaseDeEntregas {
             }
         }
         UUID entregaId = entregaFondeada(escenario, "TRANSFERENCIA_BANCARIA", ctx);
-        transaccion.execute(t -> entregaCU.autorizar(entregaId, contextoDe(fixtura.usuario())));
+        transaccion.execute(t -> entregaCU.autorizar(entregaId, null, contextoDe(fixtura.usuario())));
         return new Caso(usuario, entregaId, cuenta.cuentaId(), fixtura.proveedor(), ctx);
     }
 
     private SalidaOrden emitir(Caso c, String clave) {
         return transaccion.execute(t -> desembolsoCU.emitir(
-                new EntradaOrden(c.entregaId(), c.proveedorId(), c.cuentaId(), "Turno 1", clave, true, false),
+                new EntradaOrden(c.entregaId(), c.proveedorId(), c.cuentaId(), "Turno 1", clave, false, null),
                 c.ctx()));
     }
 

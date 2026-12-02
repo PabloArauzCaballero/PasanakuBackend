@@ -91,12 +91,12 @@ public class RegistroDelFondeo {
             }
             if (previo.isPresent()) {
                 var p = previo.get();
-                if (!fondeos.completar(dsl, p, cifras, corte, ahora)) {
+                if (!fondeos.completar(dsl, p, cifras, corte, ahora, autorDe(ctx))) {
                     throw new ErrorDeNegocio(
                             CodigoError.de(22, 9), "Otro pedido movio el fondeo de ese turno primero: reintenta.");
                 }
                 if (cifras.completo()) {
-                    destrabar(dsl, p.entregaId(), ahora);
+                    destrabar(dsl, p.entregaId(), ahora, ctx);
                     anunciarFondeo(dsl, p.entregaId(), e.turnoId(), cifras, ctx);
                 }
                 return new Salida(
@@ -119,9 +119,18 @@ public class RegistroDelFondeo {
                     e.metodoDesembolso(),
                     e.fechaProgramada());
             if (!cifras.completo()) {
-                entregas.cambiarEstado(dsl, entregaId, List.of("PROGRAMADA"), "BLOQUEADA_POR_FONDO_INCOMPLETO", 0);
+                entregas.cambiarEstado(
+                        dsl,
+                        entregaId,
+                        "PROGRAMADA",
+                        List.of("PROGRAMADA"),
+                        "BLOQUEADA_POR_FONDO_INCOMPLETO",
+                        0,
+                        "Falta de caja: faltan " + cifras.pendiente() + " para el pozo; la deuda se conserva",
+                        autorDe(ctx),
+                        ahora);
             }
-            UUID fondeoId = fondeos.crear(dsl, entregaId, e.turnoId(), cifras, e.clave(), corte, ahora);
+            UUID fondeoId = fondeos.crear(dsl, entregaId, e.turnoId(), cifras, e.clave(), corte, ahora, autorDe(ctx));
             if (cifras.completo()) {
                 anunciarFondeo(dsl, entregaId, e.turnoId(), cifras, ctx);
             } else {
@@ -131,15 +140,28 @@ public class RegistroDelFondeo {
         });
     }
 
-    private void destrabar(DSLContext dsl, UUID entregaId, OffsetDateTime ahora) {
+    private void destrabar(DSLContext dsl, UUID entregaId, OffsetDateTime ahora, ContextoSesion ctx) {
         var entrega = entregas.bloquear(dsl, entregaId).orElseThrow();
         if (!entregas.cambiarEstado(
-                dsl, entregaId, List.of("BLOQUEADA_POR_FONDO_INCOMPLETO"), "PROGRAMADA", entrega.version())) {
+                dsl,
+                entregaId,
+                entrega.estado(),
+                List.of("BLOQUEADA_POR_FONDO_INCOMPLETO"),
+                "PROGRAMADA",
+                entrega.version(),
+                "El pozo se completo: el faltante quedo cubierto",
+                autorDe(ctx),
+                ahora)) {
             throw new ErrorDeNegocio(CodigoError.de(22, 9), "La entrega ya no estaba bloqueada por el fondeo.");
         }
         fondeos.incidenciaAbierta(dsl, entregaId)
                 .ifPresent(id ->
                         fondeos.resolverIncidencia(dsl, id, "El pozo se completo: el faltante quedo cubierto.", ahora));
+    }
+
+    /** Quien actua, para el historial y el fondeo; el sistema (entrega automatica) no es una persona. */
+    static UUID autorDe(ContextoSesion ctx) {
+        return ContextoSesion.ROL_SISTEMA.equals(ctx.rol()) ? null : ctx.usuarioId();
     }
 
     private void abrirIncidencia(

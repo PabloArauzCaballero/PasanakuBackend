@@ -50,7 +50,7 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
                 WHERE id = ?""",
                 cuenta.cuentaId());
         ContextoSesion supervisor = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> entregaCU.autorizar(fondeo.entregaId(), supervisor));
+        transaccion.execute(t -> entregaCU.autorizar(fondeo.entregaId(), null, supervisor));
         var orden = transaccion.execute(t -> desembolsoCU.emitir(
                 new EntradaOrden(
                         fondeo.entregaId(),
@@ -58,8 +58,8 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
                         cuenta.cuentaId(),
                         "Entrega del pozo completo",
                         "des-" + c.e().turnoId(),
-                        true,
-                        false),
+                        false,
+                        null),
                 c.ctx()));
         transaccion.execute(t -> desembolsoCU.anotarRespuesta(
                 new EntradaRespuesta(

@@ -152,6 +152,13 @@ class FixturaDeEntregas {
     }
 
     void limpiar() {
+        // historial_estado_entrega y evidencia_step_up_entrega son append-only (R-AUD-01): el DELETE de limpieza
+        // pasa solo con los triggers apagados dentro de esta unica sentencia, igual que FixturaDeAportes.
+        dsl.execute(
+                """
+                DO $$ BEGIN SET LOCAL session_replication_role = replica;
+                  DELETE FROM entregas.evidencia_step_up_entrega; DELETE FROM entregas.historial_estado_entrega;
+                END $$""");
         // El nombre de la tabla va como IDENTIFICADOR de jOOQ, no concatenado.
         for (String[] tabla : new String[][] {
             {"entregas", "intento_desembolso"},
@@ -160,7 +167,6 @@ class FixturaDeEntregas {
             {"entregas", "incidencia_entrega"},
             {"entregas", "validacion_pre_entrega"},
             {"entregas", "deduccion_entrega"},
-            {"entregas", "historial_estado_entrega"},
             {"entregas", "cesion_derecho"},
             {"entregas", "oferta_turno"},
             {"entregas", "puja_subasta"},

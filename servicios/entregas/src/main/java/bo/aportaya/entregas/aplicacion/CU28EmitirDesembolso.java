@@ -5,6 +5,7 @@ import bo.aportaya.entregas.dominio.ReintentoDeDesembolso;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
+import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -42,6 +43,8 @@ public class CU28EmitirDesembolso {
     private final DesembolsoRepositorio desembolsos;
     private final EntregaRepositorio entregas;
     private final CuentaDestinoRepositorio cuentas;
+    private final FondeoRepositorio fondeos;
+    private final ExigenciaDeStepUp stepUp;
     private final Outbox outbox;
     private final Reloj reloj;
     private final int intentosMaximos;
@@ -52,6 +55,8 @@ public class CU28EmitirDesembolso {
             DesembolsoRepositorio desembolsos,
             EntregaRepositorio entregas,
             CuentaDestinoRepositorio cuentas,
+            FondeoRepositorio fondeos,
+            ExigenciaDeStepUp stepUp,
             Outbox outbox,
             Reloj reloj,
             @Value("${aportaya.desembolso.intentos-maximos}") int intentosMaximos,
@@ -60,6 +65,8 @@ public class CU28EmitirDesembolso {
         this.desembolsos = desembolsos;
         this.entregas = entregas;
         this.cuentas = cuentas;
+        this.fondeos = fondeos;
+        this.stepUp = stepUp;
         this.outbox = outbox;
         this.reloj = reloj;
         this.intentosMaximos = intentosMaximos;
@@ -71,7 +78,9 @@ public class CU28EmitirDesembolso {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
-            // Invariante 7 · R-DES-01: la clave se valida ANTES de escribir.
+            // Invariante 7 · R-DES-01: la clave se valida ANTES de escribir. El reintento con la misma clave devuelve
+            // la
+            // orden que ya existe sin pedir otra firma: la evidencia step-up ya se gasto en el primer intento.
             var repetida = desembolsos.porClave(dsl, entrada.entregaId(), entrada.claveIdempotencia());
             if (repetida.isPresent()) {
                 var previa = repetida.get();
@@ -80,7 +89,8 @@ public class CU28EmitirDesembolso {
                 return new SalidaOrden(previa.id(), previa.estado(), previa.claveIdempotencia(), 0, false);
             }
 
-            var entrega = entregas.ver(dsl, entrada.entregaId())
+            // Con candado: dos emisiones de la misma entrega se ponen en fila (la segunda ve la orden viva).
+            var entrega = entregas.bloquear(dsl, entrada.entregaId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(28, 1), "Esa entrega no existe."));
             // AP-CU28-01: no se desembolsa una entrega sin autorizar. La autorizacion
             // es la firma de que alguien reviso que corresponde pagarle a esa persona.
@@ -88,6 +98,19 @@ public class CU28EmitirDesembolso {
                 throw new ErrorDeNegocio(
                         CodigoError.de(28, 1), "La entrega esta " + entrega.estado() + ": todavia no se desembolsa.");
             }
+            // AP-CU22-04 · R-SEG-04 (R1, EJEC10): quien autorizo no emite. La pantalla no es barrera (regla 95.6.1):
+            // se decide aca, y la base lo respalda con ck_entrega_segregacion al anotar ejecutada_por.
+            if (ctx.usuarioId().equals(entrega.autorizadaPor())) {
+                throw segregacionIncumplida();
+            }
+
+            stepUp.exigir(
+                    dsl,
+                    ctx,
+                    entrada.entregaId(),
+                    entrada.evidenciaMfa(),
+                    ExigenciaDeStepUp.Acto.EMITIR_DESEMBOLSO,
+                    ahora);
 
             var cuenta = cuentas.ver(dsl, entrada.cuentaDestinoId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(28, 2), "Esa cuenta de destino no existe."));
@@ -112,21 +135,39 @@ public class CU28EmitirDesembolso {
                         "La entrega queda retenida: hay una medida vigente sobre la cuenta del beneficiario,"
                                 + " o no se pudo confirmar que no la haya.");
             }
-            // AP-CU28-04: sin el saldo retenido, desembolsar seria pagar con plata que
-            // todavia puede gastarse en otra cosa.
-            if (!entrada.saldoRetenido()) {
+            // AP-CU28-04 (R2, EJEC10): sin el saldo retenido, desembolsar seria pagar con plata que todavia puede
+            // gastarse en otra cosa. Lo decide el SERVIDOR desde su fuente (el fondeo del pozo de ESTA entrega,
+            // afirmado por aportes), nunca un booleano del pedido (regla 90.1.7, 91.1.5).
+            if (!saldoRetenido(dsl, entrega)) {
                 throw new ErrorDeNegocio(
-                        CodigoError.de(28, 4), "El saldo de la entrega no esta retenido: no se ordena el pago.");
+                        CodigoError.de(28, 4),
+                        "El saldo de la entrega no esta retenido: su pozo no esta fondeado y completo, no se ordena el"
+                                + " pago.");
+            }
+            // AP-CU28-09 · R-DES-01: una orden VIVA por entrega. El indice unico es la barrera; esto da el codigo y el
+            // mensaje del contrato antes de chocar contra el.
+            var viva = desembolsos.vivaDe(dsl, entrada.entregaId());
+            if (viva.isPresent()) {
+                throw new OrdenVivaExistente(viva.get().id());
+            }
+            if (!entregas.marcarEjecutor(dsl, entrega.id(), ctx.usuarioId(), entrega.version())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(28, 1), "La entrega cambio mientras se emitia la orden: volve a intentarlo.");
             }
 
-            UUID ordenId = desembolsos.emitir(
-                    dsl,
-                    entrada.entregaId(),
-                    entrada.proveedorId(),
-                    entrada.cuentaDestinoId(),
-                    entrega.neto(),
-                    entrada.glosa(),
-                    entrada.claveIdempotencia());
+            UUID ordenId;
+            try {
+                ordenId = desembolsos.emitir(
+                        dsl,
+                        entrada.entregaId(),
+                        entrada.proveedorId(),
+                        entrada.cuentaDestinoId(),
+                        entrega.neto(),
+                        entrada.glosa(),
+                        entrada.claveIdempotencia());
+            } catch (org.jooq.exception.DataAccessException rechazo) {
+                throw traducir(rechazo);
+            }
 
             UUID intentoId = desembolsos.registrarIntento(dsl, ordenId, 1, ahora, null, "PENDIENTE", null, null, null);
             desembolsos.cambiarEstado(dsl, ordenId, List.of("CREADA"), "ENVIADA_A_PROVEEDOR");
@@ -151,6 +192,43 @@ public class CU28EmitirDesembolso {
                     entrega.neto());
             return new SalidaOrden(ordenId, "ENVIADA_A_PROVEEDOR", entrada.claveIdempotencia(), 1, true);
         });
+    }
+
+    /**
+     * El pozo de ESTA entrega esta cobrado y reservado para ella: su fondeo esta FONDEADO, sin pendiente, en la moneda
+     * de la entrega y cubre su neto (confirmado + fondo mutual + empresa). Una entrega sin fondeo (liquidada por el
+     * camino retirado en F1.L2.M09) no tiene nada que lo afirme. La retencion en el mayor de nucleo-financiero no tiene
+     * consulta publicada: queda registrada como pendiente de contrato (A1 del plan de EJEC10).
+     */
+    private boolean saldoRetenido(org.jooq.DSLContext dsl, EntregaRepositorio.Entrega entrega) {
+        return fondeos.deLaEntrega(dsl, entrega.id())
+                .filter(f -> "FONDEADO".equals(f.estado()))
+                .map(FondeoRepositorio.Fondeo::cifras)
+                .filter(c -> c.pendiente().esCero())
+                .filter(c -> c.pozo().moneda() == entrega.neto().moneda())
+                .map(c -> !c.confirmado()
+                        .mas(c.cubiertoMutual())
+                        .mas(c.cubiertoEmpresa())
+                        .esMenorQue(entrega.neto()))
+                .orElse(false);
+    }
+
+    private static ErrorDeNegocio segregacionIncumplida() {
+        return new ErrorDeNegocio(
+                CodigoError.de(22, 4),
+                "Quien autorizo la entrega no emite su orden de desembolso: la tiene que emitir otra persona.");
+    }
+
+    /** Lo que rechaza la base, con el codigo del contrato; lo demas sigue su camino (409 o 500 del manejador comun). */
+    private static RuntimeException traducir(org.jooq.exception.DataAccessException rechazo) {
+        String mensaje = String.valueOf(rechazo.getMessage());
+        if (mensaje.contains("uq_orden_desembolso_entrega_viva")) {
+            return new OrdenVivaExistente(null);
+        }
+        if (mensaje.contains("ck_entrega_segregacion")) {
+            return segregacionIncumplida();
+        }
+        return rechazo;
     }
 
     /**
@@ -186,9 +264,13 @@ public class CU28EmitirDesembolso {
                 entregas.cambiarEstado(
                         dsl,
                         entrega.id(),
+                        entrega.estado(),
                         List.of("AUTORIZADA", "EN_PROCESO_DESEMBOLSO"),
                         "ENTREGADA",
-                        entrega.version());
+                        entrega.version(),
+                        "El proveedor acredito el desembolso: referencia " + entrada.referenciaProveedor(),
+                        RegistroDelFondeo.autorDe(ctx),
+                        ahora);
 
                 outbox.emitir(
                         dsl,
@@ -267,14 +349,18 @@ public class CU28EmitirDesembolso {
         });
     }
 
+    /**
+     * Sin {@code saldoRetenido} desde EJEC10 (R2): lo calcula el servidor. {@code evidenciaMfa} es el JWT de step-up
+     * de quien emite (B-20), opcional en la convivencia declarada por {@link ExigenciaDeStepUp}.
+     */
     public record EntradaOrden(
             UUID entregaId,
             UUID proveedorId,
             UUID cuentaDestinoId,
             String glosa,
             String claveIdempotencia,
-            boolean saldoRetenido,
-            boolean retenidaPorMedida) {}
+            boolean retenidaPorMedida,
+            String evidenciaMfa) {}
 
     /** El titular de la cuenta de destino, para preguntar por su medida fuera de la transaccion de emitir. */
     @Transactional(readOnly = true)

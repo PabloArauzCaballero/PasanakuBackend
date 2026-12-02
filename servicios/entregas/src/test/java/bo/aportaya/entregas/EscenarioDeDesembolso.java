@@ -63,12 +63,12 @@ abstract class EscenarioDeDesembolso extends BaseDeEntregas {
 
         UUID entregaId = entregaFondeada(escenario, "TRANSFERENCIA_BANCARIA", ctx);
         ContextoSesion supervisor = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> entregaCU.autorizar(entregaId, supervisor));
+        transaccion.execute(t -> entregaCU.autorizar(entregaId, null, supervisor));
 
         return new Caso(usuario, entregaId, cuenta.cuentaId(), fixtura.proveedor(), ctx);
     }
 
     protected EntradaOrden orden(Caso c, String clave) {
-        return new EntradaOrden(c.entregaId(), c.proveedorId(), c.cuentaId(), "Entrega de turno 1", clave, true, false);
+        return new EntradaOrden(c.entregaId(), c.proveedorId(), c.cuentaId(), "Entrega de turno 1", clave, false, null);
     }
 }

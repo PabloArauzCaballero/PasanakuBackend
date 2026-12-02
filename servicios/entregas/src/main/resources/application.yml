@@ -90,6 +90,13 @@ aportaya:
   desembolso:
     intentos-maximos: 3
     espera-entre-intentos: PT15M
+  # B-20 (EJEC10): autorizar una entrega y emitir su orden exigen la evidencia step-up de quien firma. CONVIVENCIA
+  # DECLARADA en el contrato 2.3.0: hasta esta fecha un pedido SIN evidencia pasa con aviso en la bitacora (el portal
+  # todavia no la manda); una evidencia presente se valida siempre. Fecha a confirmar por Pablo (DECISION_REQUIRED, A3
+  # del plan). Una fecha invalida no arranca (regla 90.3.4).
+  step-up:
+    operadores:
+      exigido-desde: ${ENTREGAS_STEP_UP_EXIGIDO_DESDE:2026-12-15T00:00:00Z}
 
 management:
   endpoint:
