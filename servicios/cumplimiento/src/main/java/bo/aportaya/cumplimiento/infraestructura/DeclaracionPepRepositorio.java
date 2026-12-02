@@ -48,10 +48,20 @@ public class DeclaracionPepRepositorio {
     public void reemplazarBeneficiarios(DSLContext dsl, UUID usuarioId, List<BeneficiarioFinal> beneficiarios) {
         // Dos declaraciones simultaneas de la misma persona dejarian dos fotos vigentes (REV-6 R6-07): una a la vez.
         dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "beneficiario_final:" + usuarioId);
-        // La hora de la base, la misma que puso `registrado_en`: ck_beneficiario_final_sustitucion exige
-        // sustituido_en >= registrado_en, y un reloj de aplicacion atrasado lo violaria.
+        // ck_beneficiario_final_sustitucion exige sustituido_en >= registrado_en. Ni el reloj de la aplicacion ni now()
+        // (= INICIO de esta transaccion) sirven: si otra re-declaracion empezo despues, tomo el candado antes y dejo
+        // sus
+        // filas con un registrado_en posterior a nuestro now(), sustituirlas con now() viola el CHECK (500 y
+        // declaracion
+        // perdida, REV-6 R6-13). clock_timestamp() es la hora real DESPUES del candado, y GREATEST cubre un reloj de
+        // base
+        // que no avance.
         dsl.update(DSL.table(DSL.name("cumplimiento", "beneficiario_final")))
-                .set(DSL.field("sustituido_en", OffsetDateTime.class), DSL.currentOffsetDateTime())
+                .set(
+                        DSL.field("sustituido_en", OffsetDateTime.class),
+                        DSL.greatest(
+                                DSL.field("clock_timestamp()", OffsetDateTime.class),
+                                DSL.field("registrado_en", OffsetDateTime.class)))
                 .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
                 .and(DSL.field("sustituido_en").isNull())
                 .execute();
