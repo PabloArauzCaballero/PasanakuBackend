@@ -9,4 +9,7 @@ for m in re.finditer(r'<testcase name="([^"]+)"[^>]*?(/>|>(.*?)</testcase>)', x,
     veredicto = "FAILED" if f else ("SKIPPED" if "<skipped" in cuerpo else "PASSED")
     print(f"  {veredicto:7} {html.unescape(m.group(1))}")
     if f:
-        print("          " + html.unescape(f.group(2)).splitlines()[0][:260])
+        msg = html.unescape(f.group(2))
+        err = re.search(r"ERROR: [^\n]*", msg)
+        lineas = [l.strip() for l in msg.splitlines() if l.strip()]
+        print("          " + (err.group(0) if err else " / ".join(lineas[:4]))[:300])
