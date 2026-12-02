@@ -273,10 +273,10 @@ Pedido: con una evidencia ADMIN v2 obtenida por un PARTICIPANTE, entregas frenab
 `SesionesController.ROL_DE_OPERADOR`), cuando intenta autorizar una entrega o emitir su orden, aunque traiga evidencia
 válida, entonces recibe 403 con código de contrato (AP-CU22-22 / AP-CU28-14), sin tocar la base ni gastar la evidencia.
 **DoD:** prueba con rol real roja antes (500/DataAccess) y verde después; prueba web 403; suites y `ci_pasos.sh`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H9.S1.M1 | Prueba: un PARTICIPANTE con evidencia ADMIN v2 válida autoriza / emite → 403 AP-CU22-22 / AP-CU28-14, nada cambia | roja antes | `integrationTest --tests '*CU22ActorOperadorTest*'` | HECHO (`evidencia/h9-actor-operador.txt`: antes DataAccessException de RLS) |
 | H9.S1.M2 | Chequeo del rol del actor en el servicio antes de la base + 403 en el advice + contrato | verde; suites | `integrationTest` + `webTest` | HECHO (135/135 y 91/91; 32 pruebas heredadas que firmaban como participante, corregidas) |
-| H9.S1.M3 | `ci_pasos.sh` + regresión `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno» | comandos | TODO |
+| H9.S1.M3 | `ci_pasos.sh` + regresión `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno» | comandos | HECHO (`evidencia/h9-ci-regresion.txt`) |

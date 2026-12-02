@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 57 / 58 — 98,3 %.** (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK.) **Atención:** el camino del dinero sigue CERRADO a propósito hasta que grupos publique `titularUsuarioId`, identidad emita la evidencia step-up v2 y Pablo decida el verificador de titularidad (P-25); las cuentas autodeclaradas de antes ya no cobran (R10-14). Corte del step-up: configuración, fecha de Pablo (P-18).
+> **AVANCE: 60 / 61 — 98,4 %.** (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK.) **Atención:** el camino del dinero sigue CERRADO a propósito hasta que grupos publique `titularUsuarioId`, identidad emita la evidencia step-up v2 y Pablo decida el verificador de titularidad (P-25); las cuentas autodeclaradas de antes ya no cobran (R10-14). Corte del step-up: configuración, fecha de Pablo (P-18).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - Peldaño de evidencia (regla 30), por área:
@@ -58,6 +58,7 @@
 | H8.S2.M1 | **R10-16**: el corte del step-up es configuración validada al arrancar (vacía, sin zona o ilegible → no arranca; INFO con la fecha efectiva), sin tope en el código; runbook `docs/operacion/step-up-corte.md` | `test --tests '*TopeDeConvivenciaTest*'` (×2) | PASS 2/2 y 2/2 |
 | H8.S2.M2 | **R10-16**: `GET /desembolsos/estado-de-las-firmas` da al portal el corte, si sigue la convivencia, la evidencia exigida, cuántas entregas vivas esperan a su titular y si hay verificador de cuentas (hoy no) | `webTest --tests '*EstadoDeLasFirmasWebTest*'` + `integrationTest` | PASS |
 | H8.S3.M1 | **R10-17**: `fn_ent_usuario_beneficiario` vive en `entregas` (se retira de `aportes`); entregas no lee ni ejecuta nada del esquema de otro servicio | grep + suites | PASS (`h8-r1017.txt`) |
+| H9.S1.M1–M3 | **REV-13 M1**: autorizar y emitir exigen una sesión de OPERADOR (rol `BACKOFFICE`) y lo comprueban en el servicio ANTES de la base: un participante con permiso o con evidencia ADMIN v2 válida recibe **403 AP-CU22-22 / AP-CU28-14** (antes, 500 por la política de fila) y nada se gasta | `integrationTest --tests '*CU22ActorOperadorTest*'` + `webTest` | rojo antes (DataAccessException), PASS después; regresión entregas 135/61/91/2 (`h9-actor-operador.txt`, `h9-ci-regresion.txt`) |
 
 ## A medias
 
@@ -247,6 +248,11 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
   de demostración VERIFICADA: sin ella la semilla de dev chocaba con el CHECK nuevo. Fuera del alcance de archivos declarado.
 - H8: el estado de las firmas se publica en `/desembolsos/...` y no en `/entregas/...`: el generador agrupa por primer
   segmento y `EntregasController` está al borde de las 300 líneas.
+
+- H9: 32 pruebas heredadas autorizaban o emitían con una sesión PARTICIPANTE (TEST_BUG: un camino imposible en
+  producción); ahora firman operadores (`BaseDeEntregas.deOperador`), Riesgos y Tesorería personas distintas.
+- H9: el mismo chequeo NO se agregó en nucleo-financiero (aprobar retiro): no estaba en el pedido; su política de fila
+  también lo frena, con el mismo riesgo de 500. Registrado para EJEC-13 / núcleo.
 
 ## Riesgos residuales y deuda
 - **Convivencia**: hasta la fecha de corte, una autorización/emisión/aprobación sin evidencia pasa (con aviso en bitácora).
