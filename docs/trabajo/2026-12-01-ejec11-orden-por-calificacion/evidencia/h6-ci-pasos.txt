@@ -1,4 +1,4 @@
-$ bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh   (arbol commiteado f7403c68)
+$ bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh   (arbol commiteado 8da4cf87)
 === 5 · generar_ddl.py deja diff vacio
 $ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/
 Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
@@ -48,7 +48,7 @@ exit=0
 
 === 6i · verificar_narrativas + catalogo de datos al dia
 $ python3 -I scripts/verificar_narrativas.py && python3 -I scripts/test_catalogo_de_datos.py && python3 -I scripts/catalogo_de_datos.py --escribir && git diff --exit-code -- docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
-Ran 13 tests in 0.126s
+Ran 13 tests in 0.128s
 
 OK
 414 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
