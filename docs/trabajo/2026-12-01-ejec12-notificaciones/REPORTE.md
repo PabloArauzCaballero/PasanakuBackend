@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 31 / 36 — 86,1 %.** (5 microtareas `BLOQUEADO (DECISION_REQUIRED)`: 4 avisos del ciclo cuyos eventos no traen al destinatario, y la regla de alerta sobre la cola muerta. QA en verde: ningún rojo abierto. Tercera vuelta: correcciones de REV-12, H7.)
+> **AVANCE: 32 / 44 — 72,7 %.** (Cuarta vuelta H8 — REV-12 2.ª pasada — DETENIDA a pedido de la orquestadora: la sesión corría en la Mac de Pablo y se relanza en la nube. Hecho en H8: solo R12-17 (el rojo de regresión). TODO: R12-14, R12-15, R12-16, avisos contra el contrato de B-58, regresión y réplica de CI. Siguen 5 `BLOQUEADO (DECISION_REQUIRED)`.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -59,8 +59,39 @@
 | H1.S3.M1 | Stack local real (15 servicios + gateway + NGINX + Kafka): un aporte acreditado produce exactamente UNA fila en `cola_envio` (3 pagos → 3 envíos IN_APP `PENDIENTE`, partición TRANSACCIONAL); la traza `53754107-…` aparece en aportes, nucleo-financiero y notificaciones; re-publicar el `aporte_aplicado` (mismo `event_id` y re-emitido) no suma; con notificaciones apagado el evento espera en Kafka y al volver se procesa una vez; 0 líneas con `%n` literal en 5 contenedores | `bash despliegue/ensayos/ciclo_central_stack.sh` + `python3 scripts/ciclo_central_recorrido.py` (de la rama ejec5) + consultas SQL + `kafka-console-producer` | PASS → `evidencia/H1-S3-stack-local.txt`, `evidencia/H1-S3-recorrido-ejec5-recorrido-20261202-023628.txt` |
 | H5.S1.M1 | Pasos de CI de EJEC-7 | `bash …/ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | **FALLOS: ninguno** en la 2.ª, 3.ª (tras H6) y 4.ª corrida (tras H7) (1.ª: 2 rojos por mis pruebas, corregidos) → `evidencia/H5-M1-ci-pasos.txt` |
 | H5.S1.M3 | Push a `claude/mvp-ejec12-notificaciones` y aviso a la orquestadora | `git log origin/claude/mvp-ejec12-notificaciones -1` | PASS |
+| H8.S1.M1 | R12-17: `ColaMuertaSinAutoCreateKafkaTest` ya no cae por el tope de 5 s del corredor en el `@BeforeAll` (arranque del broker con su propio tope de 180 s; aserciones intactas) | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks` | rojo 2/2 antes → verde en frío (`tests=1 failures=0`) → `evidencia/H8-S1-M1-r1217-beforeall.txt` |
 
 ## A medias
+
+### H8 — REV-12 2.ª pasada y avisos con el rótulo de B-58 (detenido 2026-12-02)
+- **Qué anda:** H8.S1.M1 / R12-17 — `ColaMuertaSinAutoCreateKafkaTest` reproducido rojo 2/2 (`arrancar() timed out
+  after 5 seconds`, en frío y en tibio); causa demostrada: el corredor `test` fija `timeout.default=5s` sin extender
+  `beforeall` y el `@Timeout(240s)` de clase no cubre ciclo de vida. Fix: `@Timeout(180s)` en el `@BeforeAll`, sin
+  tocar el tope del corredor ni las aserciones. Verde en frío (imagen quitada): `tests=1 failures=0`, BUILD SUCCESSFUL
+  in 47s → `evidencia/H8-S1-M1-r1217-beforeall.txt`. Peldaño: TESTED (una corrida verde; la tibia posterior se
+  interrumpió por la parada).
+- **Qué no anda / no se hizo:** R12-14 (notificaciones sin `auto-offset-reset`: al encender se pierden avisos),
+  R12-15 (el respaldo PUSH>CORREO se decide al encolar), R12-16 (tópicos espurios en `listar_topicos.py`), avisos
+  contra el pacto v2 de B-58, regresión y CI de la rama.
+- **Qué falta exactamente:** (1) H8.S2.M1 R12-16: limitar `listar_topicos.py` a `EventoDominio("…")`/pactos +
+  `scripts/test_listar_topicos.py`. (2) H8.S3.M1 R12-14: `spring.kafka.consumer.auto-offset-reset: earliest` en
+  `servicios/notificaciones/src/main/resources/application.yml` y quitar el `earliest` forzado de
+  `BaseDeAvisosPorKafka.java:42` para probar con el valor del archivo; el corte por antigüedad del cobro queda como
+  decisión del dueño de CU-80 (no inventar N). (3) H8.S4: el contrato YA existe en
+  `origin/claude/mvp-ejec8-apertura-periodo` (634e18ac0, pacto `aportes-nucleo-financiero-aporte-cobrado.json` v2:
+  `grupoNombre` texto y `periodoNumero` entero ≥ 1, opcionales; `AvisoDeAporteCobrado.java`), NO está en esta rama
+  (no se mergea): subir `contratos/pactos/aportes-notificaciones-aporte-cobrado.json` a v2 con esos campos, leerlos en
+  `ConsumidorDeAvisosDelCicloKafka.leerCobro`, pasarlos a `VariablesDelAviso.aporteAcreditado`, y decidir el
+  encendido (`aportaya.notificaciones.avisos-del-ciclo.habilitado`) — se probará contra el doble del pacto (regla 65)
+  hasta que EJEC-8 llegue a dev. (4) H8.S5 R12-15: diseño previsto — CU-80 deja el respaldo en `CREADA` mientras el
+  externo elegido está en curso; CU-83 (`marcar` ENVIADO / `aColaMuerta`) suprime el respaldo o confirma el siguiente
+  de `cadena_respaldo`; cambia lo que espera `CU80CanalesTest#respetaLaCadenaDeRespaldo`. (5) Regresión
+  `--rerun-tasks` y `ci_pasos.sh`.
+- **Dónde quedó:** rama `claude/mvp-ejec12-notificaciones`, commit WIP. Único cambio de código: el `@Timeout` en
+  `plataforma/comun-mensajeria/src/test/java/bo/aportaya/plataforma/mensajeria/ColaMuertaSinAutoCreateKafkaTest.java`
+  (compila: la clase corrió verde). Entorno: el daemon de Docker de la Mac estaba colgado (backend del 25-nov sin VM);
+  se mató y se reinició Docker Desktop para reproducir. Se bajaron los contenedores de Testcontainers y no queda
+  Gradle corriendo.
 
 ### H1 — Avisos del ciclo central (hito)
 - **Qué anda:** `APORTE_ACREDITADO` de punta a punta (cobrado → preparado; aplicado por el mayor → un envío en `cola_envio`; no aplicado → cancelado), idempotente, con el rol real, en el stack local real (ver Completado H1.S1–H1.S3).

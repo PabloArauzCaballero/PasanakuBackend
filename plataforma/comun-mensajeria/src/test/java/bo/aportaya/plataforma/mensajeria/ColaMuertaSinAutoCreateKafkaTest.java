@@ -59,7 +59,15 @@ class ColaMuertaSinAutoCreateKafkaTest {
         return SIN_DLT;
     }
 
+    /**
+     * R12-17 (REV-12): el {@code @Timeout} de la clase NO cubre los metodos de ciclo de vida, y el corredor {@code test}
+     * fija {@code junit.jupiter.execution.timeout.default=5s} sin extender {@code beforeall} (solo lo hacen los
+     * corredores de integracion, 600 s). Levantar un broker propio tarda mas de 5 s: sin este tope la clase quedaba
+     * roja en {@code initializationError} antes de probar nada. Es el presupuesto del ARRANQUE, no el de las pruebas,
+     * que siguen con sus 240 s de clase.
+     */
     @BeforeAll
+    @Timeout(value = 180, unit = TimeUnit.SECONDS)
     static void arrancar() throws Exception {
         broker = new KafkaContainer("apache/kafka:3.8.1").withEnv("KAFKA_AUTO_CREATE_TOPICS_ENABLE", "false");
         broker.start();

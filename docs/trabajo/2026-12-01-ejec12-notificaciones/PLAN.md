@@ -194,6 +194,45 @@ sola vez.
 | H7.S2.M5 | R12-07: la excepción pasa por `%maskPii`; documento de identidad enmascarado; JSON del appender ESTRUCTURADO válido | correo/token/cuenta/CI de la excepción enmascarados; el JSON parsea | `PatronDeLogTest` | HECHO (`H7-S2-M5-r1207-logs.txt`) |
 | H7.S2.M6 | R12-11: REPORTE con peldaños según la evidencia; R12-10 registrado | revisión | REPORTE | HECHO (`REPORTE.md`) |
 
+## H8 — REV-12 2.ª pasada (`origin/claude/mvp-rev12-notificaciones` @ 333c072d9) y avisos con el rótulo de B-58 (EJEC-12 retomado el 2026-12-02)
+**CA:** R12-14..17 corregidos o registrados con su decisión; el aviso del cobro usa `grupoNombre`/`periodoNumero` del
+pacto v2 de aportes (B-58, rama `origin/claude/mvp-ejec8-apertura-periodo`); la regresión de notificaciones y la
+réplica de CI quedan sin rojos.
+**DoD:** pruebas dirigidas verdes (salida pegada); regresión `--rerun-tasks` de plataforma mensajería + notificaciones;
+`ci_pasos.sh` «FALLOS: ninguno». **Estado:** A MEDIAS — detenido el 2026-12-02 por orden de la orquestadora (la sesión corría en la Mac de Pablo y se relanza en la nube). Solo H8.S1.M1 HECHO; el resto TODO.
+
+### H8.S1 — R12-17: el rojo de regresión (TEST_BUG)
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | `ColaMuertaSinAutoCreateKafkaTest`: el arranque del broker (`@BeforeAll`) con su propio tope, sin tocar el tope de 5 s del corredor ni las aserciones | la clase pasa en frío (imagen sin caché) y en tibio; las 3 aserciones intactas | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks` rojo antes / verde después | HECHO (`evidencia/H8-S1-M1-r1217-beforeall.txt`; corrida en frío verde, la tibia posterior se interrumpió por la parada) |
+
+### H8.S2 — R12-16 (Baja): tópicos espurios en `listar_topicos.py`
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H8.S2.M1 | `listar_topicos.py` no saca tópicos de nombres de consumidor ni de marcas (`notificaciones.aporte_cobrado`, `…pago_cobrado_visto`) | `python3 scripts/listar_topicos.py \| grep '^aportaya.notificaciones.'` no lista esos cuatro; los tópicos reales y sus DLT siguen | `python3 -I scripts/test_listar_topicos.py` verde + grep | TODO |
+
+### H8.S3 — R12-14 (Media): encender el consumidor no pierde avisos
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H8.S3.M1 | `auto-offset-reset: earliest` en `application.yml` de notificaciones y prueba Kafka SIN forzarlo (el valor efectivo es el del archivo) | con el grupo sin offsets, un cobro+aplicado publicado ANTES de encender produce su aviso | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Avisos*Kafka*"` verde | TODO |
+
+### H8.S4 — Avisos del ciclo contra el contrato de B-58
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H8.S4.M1 | Pacto `aportes-notificaciones-aporte-cobrado.json` v2 (`grupoNombre`, `periodoNumero` opcionales, como el v2 de aportes→núcleo) y el borde los lee; mal formados se rechazan | el ejemplo v2 se consume con rótulo; v1 sin rótulo sigue leyéndose; `periodoNumero` 0/negativo/no entero → rechazo | `./gradlew :servicios:notificaciones:test --tests "*ConsumidorDeAvisosDelCicloKafkaTest*"` | TODO |
+| H8.S4.M2 | `VariablesDelAviso` usa el rótulo; sin rótulo NO se avisa «(sin dato)» (se registra `SIN_AVISO_SIN_ROTULO`) y el consumidor se enciende por omisión | con rótulo: el cuerpo renderizado lleva el nombre y el periodo; sin rótulo: 0 avisos y el aplicado no reintenta | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80AvisosDelCiclo*"` | TODO |
+
+### H8.S5 — R12-15 (Media): el respaldo se decide al entregar, no al encolar
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H8.S5.M1 | CU-80 deja el canal de respaldo en espera (`CREADA`) mientras el externo elegido está en curso; CU-83: si el externo se envía, el respaldo queda `SUPRIMIDA` «Respaldo no necesario»; si termina en cola muerta, se confirma el siguiente de la cadena | PUSH a cola muerta ⇒ CORREO entra a `cola_envio`; PUSH enviado ⇒ CORREO `SUPRIMIDA` y 0 envíos | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Canales*"` | TODO |
+
+### H8.S6 — Cierre
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H8.S6.M1 | Regresión `--rerun-tasks` de `comun-mensajeria` + `notificaciones` (todos sus corredores) | 0 fallos | salida pegada | TODO |
+| H8.S6.M2 | Réplica de CI (`ci_pasos.sh`) | «FALLOS: ninguno» | salida pegada | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
