@@ -1,0 +1,382 @@
+
+=== 5 · generar_ddl.py deja diff vacio
+$ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/
+sql/40_reglas/restricciones.sql: 20 bloques SQL, 195 restricciones · sql/50_verificacion/verificaciones.sql: 1 bloque(s) de control
+minimos  → sql/60_semillas: 25 archivos, 1120 filas
+dev      → sql/61_dev: 19 archivos, 635 filas
+volumen  → sql/62_volumen: 12 archivos, 5964 filas
+         → despliegue/ensayos/sembrar_test.sh: bloque SQL-GENERADO al dia (67 lineas)
+         → despliegue/ensayos/sandbox_licencia_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/politica_invitacion_test.sh: bloque SQL-GENERADO al dia (46 lineas)
+         → despliegue/ensayos/proveedor_qr_test.sh: bloque SQL-GENERADO al dia (5 lineas)
+total: 7719 filas de semilla · validadas contra el modelo
+Generado: /home/user/ejec11/sql/60_semillas/24-metadata-comentarios.sql (4411 líneas, 363 tablas, 3959 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/ejec11/scripts/metadata_enriquecida.json
+sql/ generado: 363 tablas · 727 claves foráneas · 832 índices · 578 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+
+=== 6 · verificar_boveda.py
+$ python3 scripts/verificar_boveda.py
+
+=== CASOS DE USO ===
+  OK    · 116 casos de uso encontrados
+  OK    · todos con las 13 secciones de la plantilla 
+  OK    · todos con tabla de errores 
+  OK    · códigos de error correlativos 
+  OK    · cada código con su fila y su CU 
+  OK    · ≥3 escenarios Gherkin por caso 
+  OK    · ≥4 flujos alternativos por caso 
+  OK    · "Ver también" recíproco 
+
+=== COBERTURA DEL MODELO ===
+  OK    · 341 entidades en el modelo
+  OK    · toda entidad tiene al menos un caso de uso 
+
+=== RESTRICCIONES ===
+  OK    · 195 restricciones definidas
+  OK    · toda restricción citada existe 
+  OK    · toda restricción está citada por un caso 
+
+=== ÍNDICES ===
+  OK    · índice de casos completo (sobran [], faltan [])
+  OK    · total_casos: 116 en el frontmatter
+  OK    · índice de skills completo (291 skills)
+  OK    · frontmatter de cada skill coincide con su carpeta
+
+=== ARQUITECTURA ===
+  OK    · 57 decisiones registradas
+  OK    · toda decisión está en el índice 
+  OK    · toda decisión tiene las 6 secciones obligatorias 
+  OK    · toda decisión declara estado válido 
+  OK    · sin números de ADR repetidos 
+
+=== ESQUEMAS POR SERVICIO ===
+  OK    · 363 tablas con esquema asignado (modelo: 363)
+  OK    · todo esquema es uno de los declarados 
+  OK    · el libro contable entero en nucleo_financiero 
+  OK    · movimiento_billetera con el libro: partida doble en una transaccion
+  OK    · bitacoras en el esquema comun 
+  OK    · el outbox salio de comun (ADR-027)
+  OK    · outbox por esquema en 15_infra 
+  OK    · estado_saga en los esquemas orquestadores 
+  OK    · el esquema de cada tabla coincide con su modulo 
+  OK    · 365 claves foraneas cruzan esquemas y las verifica el motor
+  OK    · 15 roles de servicio creados
+  OK    · cada rol con permiso sobre su esquema 
+  OK    · ningun servicio LEE el rastro ajeno 
+
+=== ENLACES ===
+  OK    · ningún wikilink roto en la bóveda 
+  OK    · ningún wikilink roto en las skills 
+
+=== CIFRAS CITADAS ===
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 116 casos de uso · 363 tablas · 341 entidades · 195 restricciones · 57 ADR
+
+TODO OK
+exit=0
+
+=== 6b · verificar_seguridad.py
+$ python3 scripts/verificar_seguridad.py
+=== 1 · EL ESTÁNDAR ES COHERENTE ===
+  OK    · el estándar tiene sus nueve secciones
+  OK    · los 51 controles declaran cómo se verifican
+  OK    · las 12 restricciones citadas existen en el catálogo
+  OK    · las 9 brechas declaradas están numeradas sin huecos
+  OK    · la cifra de restricciones del estándar está al día (195)
+
+=== 2 · ACCESO ADMINISTRATIVO ===
+  OK    · ADR-038 registrado
+  OK    · ADR-038 vigente
+  OK    · R-SEG-10 está en la bóveda y llegó al SQL generado
+  OK    · R-SEG-11 está en la bóveda y llegó al SQL generado
+  OK    · R-SEG-12 está en la bóveda y llegó al SQL generado
+  OK    · los disparadores de operador no dependen de una función que el search_path puede no ver
+  OK    · los 79 permisos sembrados respetan R-SEG-12
+  OK    · el permiso SEGURIDAD_ACCESO_RESTABLECER está sembrado
+  OK    · el permiso SEGURIDAD_FACTOR_REINSCRIBIR está sembrado
+  OK    · los 4 operadores de dev tienen TOTP y pueden entrar
+
+=== 3 · PATRONES PROHIBIDOS ===
+  OK    · 3774 archivos de código sin patrones prohibidos
+
+=== 3b · RUTAS ABIERTAS, ENUMERADAS ===
+  OK    · el permiso de acceso abierto vive en un solo archivo
+  OK    · las 5 rutas abiertas son las declaradas y ninguna mas
+
+=== 4 · SECRETOS ===
+  OK    · ningún secreto versionado
+  OK    · ningún archivo .env en el árbol de trabajo
+  OK    · .gitignore excluye los archivos de entorno
+
+=== 5 · EL CICLO ESTÁ CABLEADO ===
+  OK    · la skill seguridad-aplicacion existe
+  OK    · la skill está en el índice de skills
+  OK    · el contrato de implementación exige este gate
+  OK    · el contrato de implementación remite al estándar de seguridad
+  OK    · el CI ejecuta el gate de seguridad
+
+=== 6 · CATÁLOGO COHERENTE CON LA ESPECIFICACIÓN ===
+  OK    · los 68 códigos que los CU exigen existen en el catálogo
+  AVISO · S-9 · 5 propósitos de token sin canal activo (INICIO_SESION_SIN_CONTRASENA, VERIFICACION_TELEFONO, CAMBIO_CORREO, REFRESCO_SESION, FIRMA_CONTRATO): un flujo trabado invita a encender SMS
+
+=== 7 · SQL CON ENTRADA DINÁMICA (SQL-SEGURO) ===
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:56 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:57 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/ReversoRepositorio.java:73 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/DestinoRepositorio.java:48 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/DestinoRepositorio.java:62 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/inversiones/src/main/java/bo/aportaya/inversiones/infraestructura/Sql.java:20 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  (1140 archivos revisados; 0 bloquean, 6 son aviso)
+
+TODO OK · 7 aviso(s)
+exit=0
+
+=== 6c · verificar_carriles.py
+$ python3 scripts/verificar_carriles.py
+=== COBERTURA DE SKILLS ===
+  OK    · las 291 skills están asignadas a algún carril
+  OK    · ninguna skill nombrada que no exista
+
+=== FICHAS Y MATRIZ ===
+  OK    · los 41 carriles tienen skills declaradas
+
+=== ALINEACIÓN planes/17 ↔ planes/18 ===
+  OK    · ningún carril con puesto contradictorio entre los dos planes
+
+=== BALANCE DE CARGA ===
+  peso por tramo (● de la escala de tamaño) — el número que importa:
+  tramo    P1   P2   P3   P4   P5   max/min  ocupados
+     T0      3    0    0    0    0   1.0x     1/5
+     T1      6    0    0    0    0   1.0x     1/5
+     T2      3    1    0    2    2   3.0x     4/5
+     TF      2    0    6    6    2   3.0x     4/5
+     T3      4    4    4    2    3   2.0x     5/5
+     T4      3    2    3    1    3   3.0x     5/5
+  !! T5      4    1    3    3    3   4.0x     5/5
+     T6      5    4    5    5    2   2.5x     5/5
+  !! T7      5    0    8    5    2   4.0x     4/5
+     T8      3    4    0    5    0   1.7x     3/5
+     T9      0    0    2    2    0   1.0x     2/5
+     T10     0    0    0    2    0   1.0x     1/5
+
+  concurrencia por puesto y tramo:
+    OK    · ningún puesto con dos carriles a la vez sin declararlo en serie
+
+  acumulado del proyecto: 116 unidades · media 23.2 por puesto
+  !! P1:  33 unidades   +42%
+  !! P2:  12 unidades   -48%
+     P3:  26 unidades   +12%
+     P4:  28 unidades   +21%
+     P5:  17 unidades   -27%
+
+  AVISO · tramos con un puesto cargando 4x o más que otro: T5 4x, T7 4x. Se corrige moviendo una deuda declarada, no partiendo un carril (planes/19 §11)
+  NOTA  · acumulado fuera de ±35%: P1 +42%, P2 -48% — es estructural, no reasignable (planes/19 §11)
+
+=== SERVICIOS Y SUS DUEÑOS ===
+  OK    · los 15 servicios tienen descriptor, nivel y carril dueño
+
+AVISO · tramos con un puesto cargando 4x o más que otro: T5 4x, T7 4x. Se corrige moviendo una deuda declarada, no partiendo un carril (planes/19 §11)
+AVISO · servicio sin ficha de carril: inversiones — M18 Inversion no tiene ficha en planes/18 ni en planes/21; dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)
+TODO OK (con avisos)
+exit=0
+
+=== 6g · verificar_maqueta.py
+$ python3 scripts/verificar_maqueta.py
+=== 1 · PANTALLAS DE LA MAQUETA EN planes/22 ===
+  OK    · toda ruta de la maqueta tiene su fila en planes/22 
+=== 2 · PIEZAS ===
+  OK    · toda pieza de planes/20 §2 está en planes/22 §6 
+  OK    · toda pieza de planes/22 §6 está en el alcance F1.9 de planes/11 
+=== 3 · MUNDOS ===
+  OK    · cada pieza de planes/22 §6 tiene al menos un mundo 
+        32 piezas · 30 Flutter · 24 Angular
+=== 4 · SIN RESTOS DEL STACK ANTERIOR ===
+  OK    · ningún plan de frontend nombra el stack anterior fuera de la transición 
+
+TODO OK
+exit=0
+
+=== 6d · verificar_criterios.py
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 109
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+exit=0
+
+=== 6i · narrativas + catalogo de datos
+$ python3 -I scripts/verificar_narrativas.py && python3 -I scripts/test_catalogo_de_datos.py && python3 -I scripts/catalogo_de_datos.py --escribir && git diff --exit-code -- docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+  OK    · tablas con ficha: 413/413
+  OK    · columnas con explicación de negocio: 3995/4368 (piso 3734)
+
+Sin fallas.
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.126s
+
+OK
+413 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+exit=0
+
+=== 6f · verificar_pruebas_web.py
+$ python3 scripts/verificar_pruebas_web.py
+controladores: 44 · con matriz propia: 44 · en deuda: 0
+operaciones con el estado HTTP fuera de su contrato: 25
+servicios con sabana de seguridad: 15
+La capa web esta cubierta segun ADR-043.
+exit=0
+
+=== 6j · validar_flujos.py
+$ python3 scripts/validar_flujos.py
+  OK    · aporte-mora-cobertura.yaml: 7 pasos, 2 validos, 1 limite, 2 invalidos
+  OK    · entrega-del-turno.yaml: 5 pasos, 1 validos, 2 limite, 5 invalidos
+  OK    · recarga-y-retiro.yaml: 6 pasos, 3 validos, 5 limite, 6 invalidos
+  AVISO · recarga-y-retiro.yaml: paso `instruir-pago` SIN CABLEAR — H8-01 · Ningún trabajo, endpoint ni consumidor llama a RetirosConProveedor.despachar ni a CU11RetirarSaldo.instruirPago en producción; el evento nucleo_financiero.retiro_autorizado se publica y nadie lo consume. Una orden AUTORIZADA queda retenida sin instruirse. Decisión tomada (P-09, ADR-055 E9): instrucción automática con controles; falta el código (F3.S5.M2).
+
+Sin fallas.
+exit=0
+
+=== 6e · generar_k8s.py
+$ python3 scripts/generar_k8s.py
+qa    → despliegue/k8s/generado/qa: 15 servicios · 30 procesos en reposo · 82 en el pico
+prod  → despliegue/k8s/generado/prod: 15 servicios · 43 procesos en reposo · 82 en el pico
+conexiones en el pico: 700 de 1000 que acepta PgBouncer
+total: 36 archivos generados · reglas de ADR-037 verificadas
+exit=0
+
+=== 6h · limites Compose
+$ python3 scripts/generar_compose.py --coolify && python3 scripts/auditoria/verificar_limites_compose.py && git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/
+compose desplegado (Coolify): 15 servicios -> docker-compose.coolify.yml
+  front backoffice -> despliegue/coolify/backoffice.yml
+  front web -> despliegue/coolify/web.yml
+  front movil -> despliegue/coolify/movil.yml
+Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
+exit=0
+
+=== contratos · Postman
+$ python3 scripts/generar_postman.py && git diff --exit-code -- postman/
+postman/coleccion/  15 colecciones · 391 operaciones
+postman/humo/       15 colecciones · 1173–1564 pruebas
+postman/entornos/   4 entornos
+postman/recorrido   7 pasos encadenados, de punta a punta
+
+AVISO · operaciones sin @Permiso hallado en el codigo:
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite
+exit=0
+
+=== contratos · Catalogo de operaciones
+$ python3 scripts/generar_catalogo_operaciones.py > /dev/null && git diff --exit-code --stat -- servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+exit=0
+
+=== inventario_endpoints --check
+$ python3 scripts/inventario_endpoints.py --check
+endpoints relevados: 391 · hallazgos: 0
+El inventario esta alineado: todo lo implementado tiene contrato y viceversa.
+exit=0
+
+=== verificar_contratos_limites
+$ python3 scripts/verificar_contratos_limites.py
+servicios revisados con contrato OpenAPI · hallazgos totales: 94
+
+94 hallazgos en servicios sin dueño de este gate todavia (no bloquean):
+  - auditoria · openapi/*.yaml#/components/schemas/EntradaFichaDeGobierno/version: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - auditoria · openapi/*.yaml#/components/schemas/EntradaRevisionDeColumna/version: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaAceptacion/version: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaAceptacion/consentimientos: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaDiligencia/documentos: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaEnvioReporte/reintentos: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaIncidente/usuariosAfectados: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaPep/beneficiariosFinales: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaPruebaDeContinuidad/rtoObtenido: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaPruebaDeContinuidad/rpoObtenido: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaRiesgoOperativo/descripcion: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - entregas · openapi/*.yaml#/components/schemas/EntradaLiquidacion/deducciones: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - entregas · openapi/*.yaml#/components/schemas/EntradaRespuestaDesembolso/referenciaProveedor: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - entregas · openapi/*.yaml#/components/schemas/EntradaRespuestaDesembolso/codigoError: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - erp · openapi/*.yaml#/components/schemas/EntradaCuentaPorCobrar/origenTipo: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - erp · openapi/*.yaml#/components/schemas/EntradaPresupuesto/partidas: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - erp · openapi/*.yaml#/components/schemas/EntradaTercero/email: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - garantia · openapi/*.yaml#/components/schemas/EntradaCobertura/diasMora: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - garantia · openapi/*.yaml#/components/schemas/EntradaDeclaracion/diasMora: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - garantia · openapi/*.yaml#/components/schemas/EntradaDeclaracion/urlDeLaEvidencia: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - garantia · openapi/*.yaml#/components/schemas/EntradaDescargo/argumento: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - garantia · openapi/*.yaml#/components/schemas/EntradaDescargo/evidenciasJson: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - garantia · openapi/*.yaml#/components/schemas/EntradaDevolucionFondo/deudasVivas: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - garantia · openapi/*.yaml#/components/schemas/EntradaDisolucion/posiciones: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - garantia · openapi/*.yaml#/components/schemas/EntradaReservaRespaldo/ciclo: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - garantia · openapi/*.yaml#/components/schemas/EntradaRestriccion/duracionDias: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - grupos · openapi/*.yaml#/components/schemas/EntradaDecisionIngreso/revisionEsperada: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - identidad · openapi/*.yaml#/components/schemas/BorradorOnboarding/montoMensualEstimado: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - identidad · openapi/*.yaml#/components/schemas/EntradaAsignarRolesUsuarioInterno/roles: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - identidad · openapi/*.yaml#/components/schemas/EntradaRegistro/aceptaContratos: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - notificaciones · openapi/*.yaml#/components/schemas/EntradaAvisoInterno: sin `additionalProperties: false` (mass assignment)
+  - notificaciones · openapi/*.yaml#/components/schemas/EntradaAvisoInterno/rolDestinatario: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - notificaciones · openapi/*.yaml#/components/schemas/EntradaAvisoInterno/titulo: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - notificaciones · openapi/*.yaml#/components/schemas/EntradaAvisoInterno/mensaje: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - notificaciones · openapi/*.yaml#/components/schemas/EntradaAvisoInterno/enlace: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - notificaciones · openapi/*.yaml#/components/schemas/EntradaNotificacion/evento: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - notificaciones · openapi/*.yaml#/components/schemas/EntradaRespuesta/firma: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - notificaciones · openapi/*.yaml#/components/schemas/EntradaRespuesta/contenido: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - nucleo-financiero · openapi/*.yaml#/components/schemas/EntradaBloqueo/documentoUrl: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaApelacion/argumento: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaApelacion/evidenciasJson: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaContrato/obligaciones: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaContrato/causalesRescision: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaEjecucion/registrosAfectados: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaEjecucion/detalleJson: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaEjecucion/mensajeError: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaEvaluacion/metricas: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaEvaluacion/incidenciasAbiertas: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaEvaluacion/coberturasConsumidas: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaEvaluacion/limiteDeGruposDelNivel: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaResolucion/argumento: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaResolucion/evidenciasJson: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaResolucionDeHabilitacion/revisionEsperada: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaRevisionDeHabilitacion/revisionEsperada: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - organizador · openapi/*.yaml#/components/schemas/EntradaSancion/duracionDias: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - publicidad · openapi/*.yaml#/components/schemas/EntradaCampana/conjuntos: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - tarifas · openapi/*.yaml#/components/schemas/EntradaCotizacion/segmentoCodigo: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - tarifas · openapi/*.yaml#/components/schemas/EntradaFactura/urlPdf: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - tarifas · openapi/*.yaml#/components/schemas/EntradaLiquidacion/diasSinCerrar: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - tarifas · openapi/*.yaml#/components/schemas/EntradaLiquidacion/excepcionesAbiertas: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - tarifas · openapi/*.yaml#/components/schemas/EntradaPublicacion/urlPublicacion: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - tarifas · openapi/*.yaml#/components/schemas/EntradaPublicacion/usuariosImpactados: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/EntradaCertificado/incluir: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/EntradaEvaluacionInsignias/codigosAEvaluar: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/EntradaEvaluacionRiesgo/metricas: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/EntradaEvaluacionRiesgo/observaciones: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/EntradaEvaluacionRiesgo/puntajeDeRiesgo: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/EntradaRecalculo/mediciones: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/EntradaRecalculo/medicionesAnteriores: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/EntradaResena/diasDeVentana: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/EntradaResena/resenasPreviasDelAutor: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/EntradaSellado/hechos: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/EntradaSellado/excepcionesDeConciliacionAbiertas: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/HechosDelUsuario/ciclosCompletados: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/HechosDelUsuario/ciclosCompletadosSinCobertura: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/HechosDelUsuario/aportesPuntualesConsecutivos: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/HechosDelUsuario/diasCorridosSinMora: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/HechosDelUsuario/regularizacionesCumplidasEnPlazo: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/HechosDelUsuario/gruposCerradosComoOrganizador: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/HechosDelUsuario/sancionesFirmesComoOrganizador: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/HechosDelUsuario/entregasFueraDePlazoComoOrganizador: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/HechosDelUsuario/desempenoComoOrganizador: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/HechosDelUsuario/invitadosQueCompletaronUnCiclo: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/HechosDelUsuario/mesesDeAntiguedad: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/Indicadores/puntualidad: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/Indicadores/incumplimiento: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/Indicadores/gruposCompletados: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/Indicadores/gruposAbandonados: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/Indicadores/incumplimientosAbiertos: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/Indicadores/antiguedadMeses: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/Medicion/valorCrudo: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/Medicion/valorNormalizado: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/valor: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/umbral: sin limite (`maxLength`/`maximum`/`maxItems`)
+Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+exit=0
+
+PASOS 15 · FALLOS: ninguno
