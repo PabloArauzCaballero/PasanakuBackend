@@ -34,7 +34,7 @@
 iguales.
 **DoD:** compilación + tests web + integración contra Postgres real en verde; regresión `nucleo-financiero`; deriva
 de esquema verificada; clientes regenerados; verificador de contratos del repo. Salidas en `evidencia/`.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS — falta solo H1.S2.M4 (fuera de alcance)
 
 ### H1.S1 — Contrato y backend
 **CA:** El contrato declara `moneda` en `ReversoEnLista` (requerida) y `CierreDiarioEnLista` (requerida, nullable) y el
@@ -54,12 +54,12 @@ backend la devuelve desde la base.
 ### H1.S2 — Clientes y verificación
 **CA:** Los clientes generados exponen `moneda`; regresión del servicio en verde.
 **DoD:** `generarClientes` exit 0; regresión completa del servicio contra Postgres real.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS — todo HECHO salvo H1.S2.M4 (catálogo de operaciones, DECISION_REQUIRED de la orquestadora)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Regenerar clientes Angular y Dart de nucleo-financiero | Los modelos `cierre_diario_en_lista`/`reverso_en_lista` tienen `moneda` | `./gradlew :servicios:nucleo-financiero:generarClientes` + grep | HECHO (`evidencia/H1.S2.M1-clientes.txt`) |
-| H1.S2.M2 | Regresión del servicio (test + webTest + integrationTest) | Todo en verde | `./gradlew :servicios:nucleo-financiero:test webTest integrationTest` | EN CURSO — test y webTest terminados; falta el resultado de integrationTest completo |
+| H1.S2.M2 | Regresión del servicio (test + webTest + integrationTest) | Todo en verde | `./gradlew :servicios:nucleo-financiero:test webTest integrationTest` | HECHO (`evidencia/H1.S2.M2-regresion-servicio.txt`: 109+113+516 PASS, 0 fallos) |
 | H1.S2.M3 | Verificadores del repo (contratos, deriva de esquema) | exit 0 o hallazgos ajenos declarados | `python3 scripts/verificar_contratos_limites.py`, verificación de deriva | HECHO (`evidencia/H1.S2.M3-verificadores.txt`, `H1.S2.M3-postman.txt`) |
 | H1.S2.M4 | Catálogo de operaciones regenerado (paso de CI) | `generar_catalogo_operaciones.py` sin divergencia | `git diff --exit-code` de los 2 catálogos | BLOQUEADO — DECISION_REQUIRED de la orquestadora: los archivos que cambia están en `apps/backoffice/**` y `servicios/auditoria/**`, fuera del alcance de EJEC-7 (no es un colaborador caído, es una frontera de propiedad; se revirtieron, `evidencia/H1.S2.M3-catalogo-operaciones.txt`) |
 
