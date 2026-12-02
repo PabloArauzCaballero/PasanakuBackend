@@ -148,7 +148,7 @@ variable, levanta con esa fecha. Dado un `identidad.usuario_interno_step_up_emit
 entonces `comun.bitacora_evento.accion` es una acción del catálogo cerrado `TipoAccion` que dice autenticación, no
 `ACTUALIZACION`.
 **DoD:** dirigidos verdes · regresión de identidad y de auditoría `--rerun-tasks` · `ci_pasos.sh` FALLOS: ninguno.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS
 - Alcance: `servicios/identidad`, `servicios/auditoria` (la rama ya lo toca; B5 vive en su consumidor),
   `scripts/generar_compose.py` + compose generado (sin esto la variable nunca llega al contenedor: el regex
   `[A-Z_]+` no lee nombres con dígitos — `V1`), runbook y `despliegue/TEST.md`. **OUT:** `servicios/entregas`
@@ -164,7 +164,7 @@ entonces `comun.bitacora_evento.accion` es una acción del catálogo cerrado `Ti
 | H6.S1.M1 | B7 · `application.yml` sin valor por omisión; las 4 pruebas de arranque declaran la variable; prueba nueva: sin la variable el contexto NO levanta | sin variable → falla nombrando `IDENTIDAD_STEP_UP_V1_HASTA` | `gradlew :servicios:identidad:test --tests "*V1Hasta*"` y `integrationTest --tests "Arranque*"` verdes | HECHO |
 | H6.S1.M2 | B7 · despliegue: `generar_compose.py` lee nombres con dígitos; valor local de desarrollo y `${IDENTIDAD_STEP_UP_V1_HASTA}` en el desplegado; compose regenerado; Javadoc, runbook y TEST.md dicen «falta = no arranca» | compose de identidad declara la variable | `python3 scripts/generar_compose.py --coolify && grep V1_HASTA docker-compose.coolify.yml` | HECHO |
 | H6.S2.M1 | B5 · `accionDe("identidad.usuario_interno_step_up_emitido")` → `INICIO_SESION`; las demás clasificaciones no cambian | prueba dirigida | `gradlew :servicios:auditoria:test --tests "*ConsumidorDeCambiosDeAcceso*"` verde | HECHO |
-| H6.S3.M1 | Regresión identidad + auditoría + `ci_pasos.sh` | 0 fallos | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest :servicios:auditoria:check --rerun-tasks --continue` · `ci_pasos.sh` | TODO |
+| H6.S3.M1 | Regresión identidad + auditoría + `ci_pasos.sh` | 0 fallos | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest :servicios:auditoria:check --rerun-tasks --continue` · `ci_pasos.sh` | A MEDIAS (parada 2026-12-02: regresión y CI sin correr; dirigidos verdes) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
