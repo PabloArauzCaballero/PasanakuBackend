@@ -1826,6 +1826,95 @@
     }
   },
   {
+    "id": "src-consultarCuotasDelPeriodo",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/aportes/periodos/{periodoId}/cuotas",
+    "operationId": "consultarCuotasDelPeriodo",
+    "modulo": "src",
+    "cu": "CU-21",
+    "proposito": "Cuantas cuotas tiene generadas un periodo (CU-21)",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa la reconciliacion de cuotas de `grupos` (B-15, R8-18) para detectar un periodo ABIERTO cuyas cuotas nunca nacieron (aviso de apertura perdido o expirado del broker) y volver a avisarlo. Exige la identidad de servicio `SERVICIO_GRUPOS`; una persona recibe 403. Respuesta minima: solo el id del periodo y cuantas obligaciones APORTE_PERIODICO vigentes (no anuladas) tiene; cero si no tiene ninguna. CU-21.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarCuotasDelPeriodo",
+      "campos": [
+        {
+          "nombre": "periodoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro periodoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CuotasDelPeriodo",
+      "campos": [
+        {
+          "nombre": "periodoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoId de la operación"
+        },
+        {
+          "nombre": "generadas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Obligaciones APORTE_PERIODICO vigentes (no anuladas) del periodo; cero si no tiene ninguna"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "periodoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "generadas": 0
+    },
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo, la cobertura y la recuperación",
+      "paso": "Paso operativo `consultarCuotasDelPeriodo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-21-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-consultarRecaudoDelPeriodo",
     "servicio": "src",
     "metodo": "GET",
@@ -15643,7 +15732,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Resolver el descargo",
-    "explicacionNegocio": "Quien resuelve no puede ser el imputado. Aceptarlo cierra el expediente como SUBSANADO y NO habilita la cobertura del fondo.",
+    "explicacionNegocio": "Quien resuelve no puede ser el imputado. Aceptarlo cierra el expediente como SUBSANADO y NO habilita la cobertura del fondo.\nLo resuelve CUMPLIMIENTO desde el backoffice (P-12, 1.3.1): exige el permiso `INCUMPLIMIENTO_RESOLVER`. El organizador del grupo no resuelve descargos (antes pedia `GRUPO_ADMINISTRAR`). Solo se resuelve un descargo presentado, y una sola vez; la resolucion queda en el historial del expediente con quien la tomo.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -25667,6 +25756,41 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: RETIRO, CAMBIO_CUENTA, ADMIN",
           "descripcion": "Campo proposito de la operación"
+        },
+        {
+          "nombre": "audiencia",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad",
+          "descripcion": "El servicio que ejecuta el acto (aud de la evidencia). aportaya-identidad para los actos de gobierno de identidad (R10-15)."
+        },
+        {
+          "nombre": "acto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, ANULAR_DESEMBOLSO, APROBAR_RETIRO",
+          "descripcion": "AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO y ANULAR_DESEMBOLSO (recurso = la entrega, monto = el de la orden) van con aportaya-entregas; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
+        },
+        {
+          "nombre": "recurso",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La entrega o la orden de retiro sobre la que se actua."
+        },
+        {
+          "nombre": "monto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^\\d{1,12}\\.\\d{2}$; Máx: 15",
+          "descripcion": "Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega o monto del retiro)."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: BOB, USD",
+          "descripcion": "ISO-4217."
         }
       ]
     },
@@ -25690,7 +25814,12 @@
       ]
     },
     "payloadEjemplo": {
-      "proposito": "RETIRO"
+      "proposito": "RETIRO",
+      "audiencia": "aportaya-entregas",
+      "acto": "AUTORIZAR_ENTREGA",
+      "recurso": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "monto": "Ejemplo de texto",
+      "moneda": "BOB"
     },
     "payloadRespuesta": {
       "desafioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",

@@ -1,0 +1,23 @@
+$ ./gradlew :servicios:garantia:webTest --tests '*ResolucionDeDescargoWebTest' --tests '*IncumplimientosControllerWebTest'
+exit=0
+BUILD SUCCESSFUL in 22s
+<testsuite name="bo.aportaya.garantia.web.ResolucionDeDescargoWebTest" tests="6" skipped="0" failures="0" errors="0"
+  PASS "P-12 · cumplimiento (INCUMPLIMIENTO_RESOLVER) resuelve y la decision llega entera al caso de uso"
+  PASS "rechaza P-12 · 403: un rol que el catalogo no tiene, sin permisos, no resuelve"
+  PASS "rechaza P-12 · 401: sin token no se resuelve nada"
+  PASS "rechaza P-12 · 403: el organizador (GRUPO_ADMINISTRAR) ya no resuelve descargos"
+  PASS "rechaza P-12 · 403: un operador de backoffice sin INCUMPLIMIENTO_RESOLVER no resuelve"
+  PASS "rechaza P-12 · 403: el participante imputado no resuelve su propio descargo"
+<testsuite name="El debido proceso: declarar, descargar, resolver" tests="8" skipped="0" failures="0" errors="0"
+  PASS "CU-25 · el DESCARGO es del participante: el organizador no lo escribe por él"
+  PASS "CU-25 · RESOLVER el descargo no es del que lo presentó"
+  PASS "F1.L2.M04 · 400: un monto involucrado negativo no llega al caso de uso"
+  PASS "CU-25 · el participante presenta su descargo y queda registrado"
+  PASS "CU-25 · declarar dos veces el mismo expediente responde 200, no abre otro"
+  PASS "CU-25 · 400: un descargo sin argumento no es un descargo"
+  PASS "CU-25 · la resolución dice cómo quedaron el descargo Y el expediente"
+  PASS "CU-25 · la declaración dice HASTA CUÁNDO se puede descargar"
+<testsuite name="H13.S1.M6 · un reclamo en curso no es una deuda ejecutable ni una restriccion firme" tests="3" skipped="0" failures="0" errors="0"
+  PASS "F2.L2.M04 · ejecutar el aval responde 410 AP-CU26-08 sin preguntar a cumplimiento"
+  PASS "rechaza: el 401 y el 403 siguen siendo de la guardia: sin sesion no se pregunta a cumplimiento"
+  PASS "rechaza: restringir con un reclamo que frena responde 422 AP-CU27-07 y NO llega al caso de uso"

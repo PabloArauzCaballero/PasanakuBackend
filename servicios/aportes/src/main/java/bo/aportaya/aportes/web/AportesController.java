@@ -7,6 +7,7 @@ import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDelPeriodo;
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDiario;
 import bo.aportaya.aportes.aplicacion.GenerarObligacionesDelPeriodo;
 import bo.aportaya.aportes.web.generado.modelo.CalendarioDeObligaciones;
+import bo.aportaya.aportes.web.generado.modelo.CuotasDelPeriodo;
 import bo.aportaya.aportes.web.generado.modelo.DiaSalteadoDelCalendario;
 import bo.aportaya.aportes.web.generado.modelo.EstadoDelParticipante;
 import bo.aportaya.aportes.web.generado.modelo.LineaDelCalendario;
@@ -34,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
  * {@code INSERT} abierta para el segundo intento.
  */
 @RestController
-public class AportesController extends RutasDelCobroDeAportes {
+public class AportesController extends RutasDeObligacionesDelParticipante {
 
     private final ConsultarEstadoDelParticipante estados;
     private final ConsultarRecaudoDelPeriodo recaudos;
@@ -42,9 +43,10 @@ public class AportesController extends RutasDelCobroDeAportes {
     private final SesionDeLaPeticion sesion;
     private final ConsultarRecaudoDiario recaudosDiarios;
     private final ConsultarPrimeraCuota primeraCuota;
-    private final org.springframework.beans.factory.ObjectProvider<
-                    bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante>
-            obligacionesDelParticipante;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<bo.aportaya.aportes.aplicacion.ConsultarCuotasDelPeriodo>
+            cuotasDelPeriodo;
 
     public AportesController(
             CU21CobrarAporte cu21,
@@ -60,8 +62,7 @@ public class AportesController extends RutasDelCobroDeAportes {
             org.springframework.beans.factory.ObjectProvider<
                             bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante>
                     obligacionesDelParticipante) {
-        super(cu21, sesion, grupos, conSaldo);
-        this.obligacionesDelParticipante = obligacionesDelParticipante;
+        super(cu21, sesion, grupos, conSaldo, obligacionesDelParticipante);
         this.recaudosDiarios = recaudosDiarios;
         this.primeraCuota = primeraCuota;
         this.estados = estados;
@@ -99,61 +100,6 @@ public class AportesController extends RutasDelCobroDeAportes {
     }
 
     /**
-     * B-39 · una obligacion propia con lo que falta pagar exacto. La de otra persona, o una inexistente, es 404 sin
-     * cuerpo (F1.L1.M07): no se confirma que exista.
-     */
-    @Override
-    @Permiso("BILLETERA_VER")
-    public ResponseEntity<bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante> consultarMiObligacion(
-            UUID obligacionId) {
-        Traza.marcarCasoDeUso("CU-21", obligacionId.toString());
-        return obligacionesDelParticipante.getObject().una(obligacionId, sesion.actual())
-                .map(o -> ResponseEntity.ok(aObligacion(o)))
-                .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    /** B-39 · las abiertas de una participacion propia, paginadas por (vencimiento, id). Ajena: 404. */
-    @Override
-    @Permiso("BILLETERA_VER")
-    public ResponseEntity<bo.aportaya.aportes.web.generado.modelo.PaginaDeObligaciones> listarMisObligacionesAbiertas(
-            UUID participanteId, Integer limite, java.time.LocalDate despuesDe, UUID despuesDeId) {
-        Traza.marcarCasoDeUso("CU-21", participanteId.toString());
-        // El cursor va de a dos o no va: con uno solo la pagina siguiente seria ambigua.
-        if ((despuesDe == null) != (despuesDeId == null)) {
-            return ResponseEntity.badRequest().build();
-        }
-        return obligacionesDelParticipante.getObject()
-                .abiertas(
-                        participanteId,
-                        limite == null ? 20 : limite,
-                        java.util.Optional.ofNullable(despuesDe),
-                        java.util.Optional.ofNullable(despuesDeId),
-                        sesion.actual())
-                .map(p -> {
-                    var pagina = new bo.aportaya.aportes.web.generado.modelo.PaginaDeObligaciones();
-                    pagina.setItems(p.items().stream().map(AportesController::aObligacion).toList());
-                    p.proximoDespuesDe().ifPresent(pagina::setProximoDespuesDe);
-                    p.proximoDespuesDeId().ifPresent(pagina::setProximoDespuesDeId);
-                    return ResponseEntity.ok(pagina);
-                })
-                .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    private static bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante aObligacion(
-            bo.aportaya.aportes.dominio.ObligacionAPagar o) {
-        var salida = new bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante();
-        salida.setObligacionId(o.id());
-        salida.setGrupoId(o.grupoId());
-        salida.setPeriodoId(o.periodoId());
-        salida.setTipo(bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante.TipoEnum.fromValue(o.tipo()));
-        salida.setPendiente(MapeoDeAportes.dinero(o.pendiente()));
-        salida.setEstado(
-                bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante.EstadoEnum.fromValue(o.estado()));
-        salida.setVence(o.vence());
-        return salida;
-    }
-
-    /**
      * F1.L1.M07 (BOLA, regla 98.6): cuantos morosos tiene un grupo lo pregunta {@code grupos} con su identidad de
      * servicio para decidir un ingreso, no una persona: con {@code BILLETERA_VER} cualquiera contaba los morosos de un
      * grupo ajeno. No hay pantalla que lo pida.
@@ -186,6 +132,15 @@ public class AportesController extends RutasDelCobroDeAportes {
         respuesta.setCuposPagados(estado.cuposPagados());
         respuesta.setCuposPendientes(estado.cuposPendientes());
         return ResponseEntity.ok(respuesta);
+    }
+
+    /** B-15 / R8-18: cuantas cuotas tiene un periodo; lo pregunta la reconciliacion de {@code grupos} con su identidad. */
+    @Override
+    @Permiso("SERVICIO_GRUPOS")
+    public ResponseEntity<CuotasDelPeriodo> consultarCuotasDelPeriodo(UUID periodoId) {
+        Traza.marcarCasoDeUso("CU-21", periodoId.toString());
+        int generadas = cuotasDelPeriodo.getObject().generadas(periodoId, sesion.actual());
+        return ResponseEntity.ok(new CuotasDelPeriodo().periodoId(periodoId).generadas(generadas));
     }
 
     /**

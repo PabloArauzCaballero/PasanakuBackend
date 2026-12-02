@@ -1,0 +1,11 @@
+Postgres 16 local (pg_ctlcluster 16 main), base nueva integ13. Integración 13 (+EJEC-13 7d01687a7) @ 5272ebecc
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (1.ª, base vacía)
+exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (2.ª)
+exit=0
+NOTICE en la 2.ª (skipping por idempotencia): 1521
+psql:sql/00_base/00_extensiones.sql:4: NOTICE:  extension "pgcrypto" already exists, skipping
+psql:sql/00_base/00_extensiones.sql:5: NOTICE:  extension "btree_gist" already exists, skipping
+psql:sql/00_base/02_esquemas.sql:8: NOTICE:  schema "aportes" already exists, skipping
+$ tablas
+463

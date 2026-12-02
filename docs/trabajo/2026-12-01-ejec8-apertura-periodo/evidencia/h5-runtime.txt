@@ -1,0 +1,24 @@
+### R8-02 en el contenedor real: renglones del trabajo (traza en el MDC, conteo por vuelta; solo ids)
+2026-12-02 02:03:00.107 [scheduling-3] INFO  b.a.g.t.AperturaDePeriodosDiaria [app=grupos traza=824f6e8b-9ea7-4469-9c47-25168c4af797 cu= usr=] - B-15 · vuelta de apertura de periodos OK: 0 abierto(s)
+2026-12-02 02:04:00.075 [scheduling-4] INFO  b.a.g.t.AperturaDePeriodosDiaria [app=grupos traza=7dffebd0-3ac8-4dbe-b82f-8f153527c9b0 cu= usr=] - B-15 · periodo 7ba9ee95-459a-47c7-b6fa-918a9d44871f ABIERTO
+2026-12-02 02:04:00.076 [scheduling-4] INFO  b.a.g.t.AperturaDePeriodosDiaria [app=grupos traza=7dffebd0-3ac8-4dbe-b82f-8f153527c9b0 cu= usr=] - B-15 · vuelta de apertura de periodos OK: 1 abierto(s)
+2026-12-02 02:05:00.047 [scheduling-5] INFO  b.a.g.t.AperturaDePeriodosDiaria [app=grupos traza=9b684035-fe7f-4810-b929-9bdc38d2604f cu= usr=] - B-15 · periodo babafbca-a154-4272-968e-f04a247836e7 ABIERTO
+2026-12-02 02:05:00.047 [scheduling-5] INFO  b.a.g.t.AperturaDePeriodosDiaria [app=grupos traza=9b684035-fe7f-4810-b929-9bdc38d2604f cu= usr=] - B-15 · vuelta de apertura de periodos OK: 1 abierto(s)
+vueltas OK registradas: 3
+renglones del trabajo con traza=sin-traza: 0
+### R8-11: calendario corrido entero por el doble del reloj (corrida 3)
+  DOBLE del reloj: calendario corrido entero, periodo 2 (PROGRAMADO) empieza hoy: [['1', '2026-11-24'], ['2', '2026-12-01'], ['3', '2026-12-08']]; se espera al trabajo real
+### Asientos de P7 (corrida 3)
+  mayor · asientos generados por P7 (cuota 2) (numero, origen, glosa, Σdebe, Σhaber):
+    41 | PAGO | Aporte cobrado, pago 8c8e4537-9831-4d7c-9f30-356b1363a389 | 100.00 | 100.00 | CUADRA
+    42 | PAGO | Aporte cobrado, pago d5cde278-2add-4e01-878a-45331f99acf0 | 100.00 | 100.00 | CUADRA
+    43 | PAGO | Aporte cobrado, pago 67b7e99a-5b2b-4eaf-9601-7eb8b00682b0 | 100.00 | 100.00 | CUADRA
+      asiento 41: 2.1.01 Dinero electrónico por pagar — usuarios  debe     100.00 haber       0.00 BOB
+      asiento 41: 2.1.02 Dinero electrónico por pagar — grupos    debe       0.00 haber     100.00 BOB
+      asiento 42: 2.1.01 Dinero electrónico por pagar — usuarios  debe     100.00 haber       0.00 BOB
+      asiento 42: 2.1.02 Dinero electrónico por pagar — grupos    debe       0.00 haber     100.00 BOB
+      asiento 43: 2.1.01 Dinero electrónico por pagar — usuarios  debe     100.00 haber       0.00 BOB
+### ERROR por servicio (sin el exportador OTLP)
+grupos: 0
+aportes: 0
+nucleo-financiero: 0

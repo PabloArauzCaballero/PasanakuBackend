@@ -95,8 +95,7 @@ public class CU19ReembolsarPago {
         // a ck_reembolso_monto como un 422 generico de base. Un reembolso de cero no devuelve nada: es un error del
         // pedido y se dice con el codigo del caso de uso, antes de abrir la transaccion.
         if (entrada.monto().esCero() || entrada.monto().esNegativo()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(19, 2), "El monto a reembolsar tiene que ser mayor que cero.");
+            throw new ErrorDeNegocio(CodigoError.de(19, 2), "El monto a reembolsar tiene que ser mayor que cero.");
         }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
