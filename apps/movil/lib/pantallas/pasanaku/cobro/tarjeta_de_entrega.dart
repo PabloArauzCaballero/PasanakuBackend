@@ -54,8 +54,9 @@ class TarjetaDeEntrega extends StatelessWidget {
               if (fecha != null) ...[
                 const SizedBox(height: Espacio.s2),
                 Text(
+                  // Fecha de calendario sin hora: `formatear` la correría un día (zona).
                   TextosDelCobro.programadaPara(
-                    Fecha.formatear(fecha, conHora: false),
+                    Fecha.formatearDia(DateTime.parse(fecha)),
                   ),
                   style: Tipo.cuerpoChico.copyWith(color: t.text2),
                 ),

@@ -59,8 +59,9 @@ void main() {
       expect(find.text('Costo de la transferencia a tu banco'), findsOneWidget);
       expect(find.textContaining('5.495,00'), findsOneWidget);
       expect(find.textContaining('-Bs'), findsNWidgets(2));
-      // El paso actual de la línea de tiempo.
+      // El paso actual de la línea de tiempo y la fecha de calendario sin corrimiento.
       expect(find.text('Autorizada'), findsWidgets);
+      expect(find.text('Programada para el 5 dic 2026'), findsOneWidget);
     });
 
     testWidgets(
@@ -92,7 +93,7 @@ void main() {
       await _montar(tester, CobroSimulado(EscenarioDelCobro.sinTurno));
       expect(find.text('Todavía no hay turnos'), findsOneWidget);
       expect(
-        find.textContaining('cuando el grupo haga el sorteo'),
+        find.textContaining('cuando el grupo tenga su orden de cobro'),
         findsWidgets,
       );
       expect(find.text('Guardar cuenta'), findsOneWidget);
@@ -146,6 +147,33 @@ void main() {
       },
     );
   });
+
+  testWidgets(
+    'límite real: sin la lectura (404) se avisa y se puede registrar la cuenta igual',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(
+        rutaPropuestaDeMiCobro,
+        (s) => s.reply(404, {'codigo': 'AP-VAL-05', 'trazaId': 't'}),
+        queryParameters: {'grupoId': _grupo},
+      );
+      await tester.pumpWidget(
+        conApp(const PantallaCobrarMiTurno(grupoId: _grupo), dio: dio),
+      );
+      await asentar(tester);
+      expect(
+        find.textContaining('Todavía no podemos mostrarte el detalle'),
+        findsOneWidget,
+      );
+      expect(find.text('Guardar cuenta'), findsOneWidget);
+      // Ningún turno ni entrega inventados.
+      expect(find.textContaining('Tu turno es'), findsNothing);
+      expect(find.text('Pozo de tu turno'), findsNothing);
+    },
+  );
 
   group('adaptador real (rutas de entregas.yaml)', () {
     test(

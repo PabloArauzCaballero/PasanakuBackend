@@ -10,13 +10,14 @@ abstract final class TextosDelCobro {
 
   static const sinTurnoTitulo = 'Todavía no hay turnos';
   static const sinTurno =
-      'Tu turno aparece cuando el grupo haga el sorteo. '
+      'Tu turno aparece cuando el grupo tenga su orden de cobro. '
       'Mientras tanto, dejá lista la cuenta donde vas a cobrar.';
 
   static String tuTurno(int n) => 'Tu turno es el $n';
 
   // Cuenta destino.
   static const tuCuenta = 'Dónde vas a cobrar';
+  static const sinCuentaTitulo = 'Todavía no tenés una cuenta para cobrar';
   static const sinCuenta =
       'Registrá una cuenta a tu nombre. Te depositamos ahí el pozo de tu turno.';
   static const pendiente = 'Falta confirmar que la cuenta es tuya';
@@ -64,7 +65,6 @@ abstract final class TextosDelCobro {
   static const pozo = 'Pozo de tu turno';
   static const descuentos = 'Descuentos';
   static const sinDescuentos = 'Sin descuentos: te llega el pozo entero.';
-  static const teLlega = 'Te llega';
   static String programadaPara(String fecha) => 'Programada para el $fecha';
 
   static const pasos = ['Programada', 'Autorizada', 'Depositando', 'Entregada'];
@@ -83,7 +83,7 @@ abstract final class TextosDelCobro {
     DesvioDeEntrega.enRevision =>
       'Estamos revisando un dato antes de depositarte. No tenés que hacer nada; te avisamos.',
     DesvioDeEntrega.rechazada =>
-      'Si fue un error, escribinos desde Ayuda y lo revisamos.',
+      'Si no fue tu intención, escribinos desde Ayuda y lo revisamos.',
     DesvioDeEntrega.anulada || DesvioDeEntrega.reversada =>
       'Si tenés dudas, escribinos desde Ayuda con la referencia de tu entrega.',
   };
