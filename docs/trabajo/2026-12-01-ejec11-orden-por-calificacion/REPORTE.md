@@ -1,4 +1,4 @@
-> **AVANCE: 33 / 37 — 89,2 %.** Retomado el 2026-12-02 por la decisión P-19 de Pablo y B-56 (H8, 5 microtareas nuevas). Peldaño del trabajo: **TESTED** en lo cerrado; H8 en curso (ver «A medias»).
+> **AVANCE: 34 / 37 — 91,9 %.** Retomado en la nube el 2026-12-02 (P-19 y B-56, H8). H8.S1.M2 HECHO (el inicio sortea y publica; 5/5 nuevas + CU137/CU69 en verde). Faltan M3, B-56 y la regresión. Peldaño: **TESTED** en lo cerrado.
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
@@ -39,6 +39,13 @@
 | H7 (REV-11) | R11-00 `CU20Test` partido; R11-02 sin consulta a transparencia para quien no organiza; R11-03 RLS FORCE en la foto (`pol_calificacion_turno_titular`) y detalle leído con la sesión; R11-04 `grupos.yaml` 2.0.0 incompatible con convivencia declarada; R11-06 factor > 2 decimales = sin dato; R11-07 dos cupos → primer turno; R11-08 semilla del rol | regresión `--rerun-tasks` + `ci_pasos.sh` | BUILD SUCCESSFUL (grupos 130+181+363+2+3, transparencia 27+55+150+2+4) · FALLOS: ninguno · `evidencia/h6-regresion.txt`, `evidencia/h6-ci-pasos.txt` |
 
 | H7.S1.M6-M8 (REV-11, 3.ª pasada) | R11-14 `asignadoEn` sale del historial del grupo (igual para todos); R11-15 política `pol_calificacion_turno_auditor` (SELECT a `rol_auditor`) y sesión AUDITOR leen la foto, backoffice/cumplimiento no (lectura del auditor sujeta a R-SEG-02); R11-11 escenario gherkin en CU-20 para `CU20ModalidadTest`; R11-12 javadoc | regresión `--rerun-tasks` + `ci_pasos.sh` | BUILD SUCCESSFUL (grupos 130+181+365+2+3, transparencia 27+55+150+2+4) · FALLOS: ninguno |
+
+## Completado en la sesión de nube (H8)
+
+| ID | Qué se logró (observable) | Comando | Resultado |
+|---|---|---|---|
+| H8.S1.M1 | Átomo: entre quienes no tienen historial manda la posición en el sorteo verificable | `./gradlew :servicios:grupos:test --tests '*OrdenPorCalificacionTest*'` | 9/9 + 5/5 · `evidencia/h8-m1-atomo.txt` |
+| H8.S1.M2 | El inicio sortea con `SorteoVerificable`, deja `sorteo_turnos` REVELADO + `snapshot_sorteo`, y ordena con esa permutación; reproducible desde lo publicado; semilla cambiada/vacía o snapshot alterado no verifican; el organizador va donde lo pone el sorteo | `./gradlew --no-daemon :servicios:grupos:integrationTest --tests '*CU137*' --tests '*CU69*'` | BUILD SUCCESSFUL · CU137* 24/24 (`CU137DesempateSorteadoTest` 5/5) · CU69* 92/92 · `evidencia/h8-m2-integracion.txt` |
 
 ## A medias
 ### H8 — P-19 (sorteo verificable entre quienes no tienen historial) y B-56 (`titularUsuarioId`)
