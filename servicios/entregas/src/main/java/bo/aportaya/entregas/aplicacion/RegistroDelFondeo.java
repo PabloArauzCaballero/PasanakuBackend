@@ -83,7 +83,7 @@ public class RegistroDelFondeo {
      */
     @Transactional
     public Salida registrar(Entrada e, FondeoDelPozo.Resultado cifras, OffsetDateTime corte, ContextoSesion ctx) {
-        return escribir(e, cifras, corte, ctx, false, false);
+        return escribir(e, cifras, corte, ctx, false, false, null);
     }
 
     /**
@@ -97,7 +97,18 @@ public class RegistroDelFondeo {
     @Transactional
     public Salida refondear(
             Entrada e, FondeoDelPozo.Resultado cifras, OffsetDateTime corte, ContextoSesion ctx, boolean explicito) {
-        return escribir(e, cifras, corte, ctx, true, explicito);
+        return escribir(e, cifras, corte, ctx, true, explicito, null);
+    }
+
+    /**
+     * El refondeo que pide una persona, con su {@code Idempotency-Key} (R10-05): el pedido se registra en
+     * {@code pedido_refondeo} en esta misma transaccion; con una clave ya usada para ESA entrega se devuelve el fondeo
+     * como esta, sin medir, escribir ni anunciar otra vez; para otra entrega, AP-CU22-21.
+     */
+    @Transactional
+    public Salida refondear(
+            Entrada e, FondeoDelPozo.Resultado cifras, OffsetDateTime corte, ContextoSesion ctx, String clave) {
+        return escribir(e, cifras, corte, ctx, true, true, clave);
     }
 
     /** Lo que el refondeo de una entrega existente necesita para volver a preguntarle a aportes. Solo lectura. */
@@ -117,13 +128,27 @@ public class RegistroDelFondeo {
             OffsetDateTime corte,
             ContextoSesion ctx,
             boolean completarSiFalta,
-            boolean explicito) {
+            boolean explicito,
+            String clave) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
             fondeos.serializarTurno(dsl, e.turnoId());
             var previo = fondeos.delTurno(dsl, e.turnoId());
 
+            if (previo.isPresent() && clave != null) {
+                var p = previo.get();
+                var yaPedido = fondeos.pedidoDeRefondeoPrevio(dsl, clave, p.entregaId(), ctx.usuarioId(), ahora);
+                if (yaPedido.isPresent()) {
+                    if (!yaPedido.get().equals(p.entregaId())) {
+                        throw new ErrorDeNegocio(
+                                CodigoError.de(22, 21),
+                                "Esa Idempotency-Key ya se uso para refondear otra entrega: cada pedido lleva la suya.");
+                    }
+                    // R10-05: el reintento del MISMO pedido. Nada se mide, escribe ni anuncia otra vez.
+                    return new Salida(p.entregaId(), p.id(), p.estado(), p.cifras(), false);
+                }
+            }
             if (previo.isPresent() && completarSiFalta) {
                 var estado = entregas.ver(dsl, previo.get().entregaId())
                         .orElseThrow()

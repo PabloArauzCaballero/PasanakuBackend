@@ -161,7 +161,8 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
         assertThat(repetida.estadoDelFondeo())
                 .as("repetir el pedido no completa nada (R4-17)")
                 .isEqualTo("CON_PENDIENTE");
-        var completada = pozoCU.refondear(bloqueada.entregaId(), c.ctx());
+        var completada =
+                pozoCU.refondear(bloqueada.entregaId(), UUID.randomUUID().toString(), c.ctx());
 
         assertThat(completada.entregaId()).isEqualTo(bloqueada.entregaId());
         assertThat(completada.fondeoId()).isEqualTo(bloqueada.fondeoId());

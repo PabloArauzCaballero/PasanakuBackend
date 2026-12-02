@@ -162,10 +162,11 @@ $q$);
 -- 51 → 52 al sellar parametro_congelado_grupo, la copia de los parámetros
 -- financieros de cada grupo, R-TAR-17, F3.S8.M2a; 52 → 53 al sellar
 -- evidencia_step_up_consumida, el jti del step-up de gobierno de accesos, GU-11;
--- 55 → 57 al sellar historial_estado_entrega y evidencia_step_up_entrega, EJEC10 B-12/B-20).
-SELECT CASE WHEN count(*) = 57
-            THEN 'OK    · R-AUD-01 las 57 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 57 tablas selladas' END
+-- 55 → 57 al sellar historial_estado_entrega y evidencia_step_up_entrega, EJEC10 B-12/B-20;
+-- 57 → 58 al sellar pedido_refondeo, la clave de idempotencia del refondeo, EJEC10 R10-05).
+SELECT CASE WHEN count(*) = 58
+            THEN 'OK    · R-AUD-01 las 58 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 58 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'

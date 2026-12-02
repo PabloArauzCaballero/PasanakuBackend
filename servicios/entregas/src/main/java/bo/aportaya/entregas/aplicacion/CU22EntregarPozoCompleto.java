@@ -68,11 +68,13 @@ public class CU22EntregarPozoCompleto {
      * {@code POST /entregas/{entregaId}/refondeo} (R4-17): una persona pide volver a medir el pozo de una entrega que
      * ya existe. Sobre una entrega autorizada o mas alla, AP-CU22-17. La pregunta a aportes va fuera de la transaccion.
      */
-    public RegistroDelFondeo.Salida refondear(UUID entregaId, ContextoSesion ctx) {
+    /** {@code clave}: la Idempotency-Key del pedido (R10-05), obligatoria. */
+    public RegistroDelFondeo.Salida refondear(UUID entregaId, String clave, ContextoSesion ctx) {
         var existente = registro.entradaDe(entregaId, ctx)
                 .orElseThrow(() -> new ConsultarEntregas.EntregaNoEncontrada(entregaId));
         var recaudo = recaudo(existente);
-        return registro.refondear(registroDe(existente), FondeoDelPozo.calcular(recaudo), recaudo.corteEn(), ctx, true);
+        return registro.refondear(
+                registroDe(existente), FondeoDelPozo.calcular(recaudo), recaudo.corteEn(), ctx, clave);
     }
 
     private static RegistroDelFondeo.Entrada registroDe(Entrada e) {

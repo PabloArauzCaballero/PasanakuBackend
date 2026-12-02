@@ -247,7 +247,8 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
                 Dinero.de("6000.00", Moneda.BOB),
                 Dinero.de("6000.00", Moneda.BOB),
                 Dinero.de("0.00", Moneda.BOB)));
-        comoServicio(() -> pozoCU.refondear(entregaId, fondeador)); // R4-17: el refondeo explicito la destraba
+        comoServicio(() -> pozoCU.refondear(
+                entregaId, UUID.randomUUID().toString(), fondeador)); // R4-17: el refondeo explicito la destraba
         ContextoSesion autorizador = operador(fixtura.usuario());
         comoServicio(() -> entregaCU.autorizar(entregaId, null, autorizador));
 

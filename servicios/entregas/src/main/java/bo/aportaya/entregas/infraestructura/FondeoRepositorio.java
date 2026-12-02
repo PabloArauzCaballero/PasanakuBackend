@@ -206,4 +206,27 @@ public class FondeoRepositorio {
                 .where(DSL.field("id", UUID.class).eq(incidenciaId))
                 .execute();
     }
+
+    /**
+     * R10-05 · registra el pedido de refondeo con su clave. Vacio si el pedido es NUEVO; si la clave ya existia, la
+     * entrega de ese pedido anterior. La barrera es el indice unico, no un SELECT previo (regla 91.2.4).
+     */
+    public Optional<UUID> pedidoDeRefondeoPrevio(
+            DSLContext dsl, String clave, UUID entregaId, UUID pedidoPor, OffsetDateTime ahora) {
+        int nuevo = dsl.execute(
+                """
+                INSERT INTO entregas.pedido_refondeo (clave_idempotencia, entrega_id, pedido_por, pedido_en)
+                VALUES (?, ?, ?, CAST(? AS timestamptz))
+                ON CONFLICT (clave_idempotencia) DO NOTHING""",
+                clave,
+                entregaId,
+                pedidoPor,
+                ahora);
+        if (nuevo == 1) {
+            return Optional.empty();
+        }
+        return Optional.of(
+                dsl.fetchOne("SELECT entrega_id FROM entregas.pedido_refondeo WHERE clave_idempotencia = ?", clave)
+                        .get(0, UUID.class));
+    }
 }

@@ -219,6 +219,7 @@ class FixturaDeEntregas {
                 """
                 DO $$ BEGIN SET LOCAL session_replication_role = replica;
                   DELETE FROM entregas.evidencia_step_up_entrega; DELETE FROM entregas.historial_estado_entrega;
+                  DELETE FROM entregas.pedido_refondeo;
                 END $$""");
         // El nombre de la tabla va como IDENTIFICADOR de jOOQ, no concatenado.
         for (String[] tabla : new String[][] {

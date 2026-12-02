@@ -322,6 +322,8 @@ APPEND_ONLY = {
     "evidencia_step_up_consumida",
     # EJEC10 (B-20): el jti de la evidencia step-up de autorizar una entrega o emitir su orden de desembolso.
     "evidencia_step_up_entrega",
+    # EJEC10 (R10-05): cada pedido de refondeo con su Idempotency-Key; un reintento no vuelve a escribir.
+    "pedido_refondeo",
     # EJEC10 (B-12, B3): cada transicion de una entrega es un hecho; se corrige con otra fila, nunca con UPDATE.
     "historial_estado_entrega",
     "registro_operacion_relevante", "evento_riesgo_operativo",
