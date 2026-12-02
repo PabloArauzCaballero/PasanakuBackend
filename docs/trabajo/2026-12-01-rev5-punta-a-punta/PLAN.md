@@ -17,3 +17,4 @@
 | H1.S1.M4 | Ítems 2–9 por lectura + runtime | veredicto por ítem | INFORME.md | HECHO |
 | H1.S1.M5 | Informe + reporte + push + aviso | push ok | `git ls-remote` | HECHO |
 | H2.S1.M1 | 2.ª vuelta (b67755c1): stack en clon limpio, recorrido ×2, inyección de fallo, X-Request-Id inválido | veredicto por R5-NN | `evidencia/v2/` + sección en INFORME | HECHO |
+| H3.S1.M1 | 3.ª vuelta (25559c9e): clon limpio desde --bajar, recorrido ×2, dos mutaciones, .env ausentes, X-Request-Id, ci_pasos | veredicto por R5-NN | `evidencia/v3/` + sección en INFORME | HECHO |

@@ -1,0 +1,491 @@
+# Recorrido ciclo central · 20261202-022954 · http://127.0.0.1/api/v1 (NGINX -> gateway -> servicios)
+## preparacion
+  clave_dev.py rc=0: Dispositivo d8b73d6f… marcado como de confianza.
+  operadores sinteticos listos: OPCICLOCUM, OPCICLOADM, OPCICLORIE, OPCICLOTES, OPCICLORI2
+
+## P1 · alta + KYC aprobado por backoffice
+  sesion OFICIAL_CUMPLIMIENTO POST /sesiones X-Request-Id=7d800b7a-de37-4097-9fc1-40fa8d928f85
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "e5fdada0-95b0-4366-a1d6-7436cd4fada5", "expiraEn": "2026-12-02T10:29:57.422029Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  CU-01 pedir OTP (futura organizadora) POST /usuarios/verificaciones/correo X-Request-Id=06257831-3083-4ee9-a7d6-1b1b00bdde16 Idempotency-Key=1b6d24c9-71d9-4190-ac96-35061e57ba6f
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "a4b1ad04-1439-406f-895c-c5f5951d2d28", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2026-12-02T02:39:57.567269Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  INVALIDO OTP equivocado (doble del buzon) POST /usuarios/verificaciones/correo/a4b1ad04-1439-406f-895c-c5f5951d2d28/confirmacion X-Request-Id=7c4369a6-b9a4-4ce2-9425-4fc04becdd44
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 422 {"codigo": "AP-CU01-09", "mensaje": "El codigo no es correcto.", "detalle": {}, "trazaId": "7c4369a6-b9a4-4ce2-9425-4fc04becdd44"}
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/a4b1ad04-1439-406f-895c-c5f5951d2d28/confirmacion X-Request-Id=5e2fb089-0adb-420b-adb1-22e8312b7032
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  LIMITE OTP ya consumido (doble del buzon) POST /usuarios/verificaciones/correo/a4b1ad04-1439-406f-895c-c5f5951d2d28/confirmacion X-Request-Id=46761db4-f537-4aaf-9458-6ef0e938ae6d
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (futura organizadora) POST /usuarios X-Request-Id=61ae2286-f4f1-4b28-a756-c7262436d7e8 Idempotency-Key=1b7d24e6-2298-4c4c-9f07-e709983683f1
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-01"}, "aceptaContratos": ["0f938c79-3d6d-4afb-8d56-bd5984a2f782"]}
+    -> 202 {"usuarioId": "ee6bbc54-e26d-4a6f-9f45-990e29d50b96", "estado": "PENDIENTE_VERIFICACION", "cuentaBilleteraId": null, "nivelDiligencia": null, "limites": [], "tokenDeAlta": "<enmascarado>", "tokenDeAltaVenceEn": "<enmascarado>"}
+  estado KYC GET /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/verificacion X-Request-Id=70e61547-fa17-45b3-9493-788431764d67
+    -> 200 {"verificacionId": "6f2c7cff-fbae-4e8e-8e21-03640a942699", "estado": "EN_REVISION", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "fotos": []}
+  INVALIDO aprobar sin fotos POST /identidad/verificaciones/6f2c7cff-fbae-4e8e-8e21-03640a942699/decision X-Request-Id=77f00d04-8967-4250-9c7f-beeb80fb7786 Idempotency-Key=850f7a8c-34b7-442c-a50e-fb37e1b2bf51
+    pedido: {"decision": "APROBAR"}
+    -> 422 {"codigo": "AP-CU01-09", "mensaje": "Faltan fotos: no se aprueba un expediente que no se puede mirar entero.", "detalle": {}, "trazaId": "77f00d04-8967-4250-9c7f-beeb80fb7786"}
+  INVALIDO almacen S3 fuera de la red (caida del dependido) POST /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/documentos X-Request-Id=dc09f2c9-38d4-4af6-9720-979ae005b12d Idempotency-Key=c8464e80-5bd0-4eff-9404-a59bb486e971
+    pedido: "<multipart>"
+    -> 422 {"codigo": "AP-DOM-01", "mensaje": "No pudimos guardar el archivo. Probá de nuevo.", "trazaId": "dc09f2c9-38d4-4af6-9720-979ae005b12d"}
+  almacen S3 de vuelta (bucket responde 200 en 172.18.0.6:9000)
+  recuperacion tras volver el almacen POST /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/documentos X-Request-Id=352f741f-ade9-46dd-8a90-fac33de858fa Idempotency-Key=e8be8b7f-dec4-4094-909b-d1f6161729b8
+    pedido: "<multipart>"
+    -> 422 {"codigo": "AP-DOM-01", "mensaje": "No pudimos guardar el archivo. Probá de nuevo.", "trazaId": "352f741f-ade9-46dd-8a90-fac33de858fa"}
+  recuperacion tras volver el almacen POST /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/documentos X-Request-Id=562e93c3-ed68-4839-807b-7acfb90809f3 Idempotency-Key=37f7e499-da41-4816-a0d7-c569f5d511cf
+    pedido: "<multipart>"
+    -> 422 {"codigo": "AP-DOM-01", "mensaje": "No pudimos guardar el archivo. Probá de nuevo.", "trazaId": "562e93c3-ed68-4839-807b-7acfb90809f3"}
+  recuperacion tras volver el almacen POST /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/documentos X-Request-Id=58ce0a51-142a-41d2-9e87-ad5af2402e8d Idempotency-Key=ce213fe1-01ef-45a0-996d-ffead354b8fd
+    pedido: "<multipart>"
+    -> 422 {"codigo": "AP-DOM-01", "mensaje": "No pudimos guardar el archivo. Probá de nuevo.", "trazaId": "58ce0a51-142a-41d2-9e87-ad5af2402e8d"}
+  recuperacion tras volver el almacen POST /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/documentos X-Request-Id=a722ba86-ddf2-4608-9ac9-4090d74fd8a5 Idempotency-Key=7206fcf2-1e1d-4e97-8742-bed033cb2667
+    pedido: "<multipart>"
+    -> 422 {"codigo": "AP-DOM-01", "mensaje": "No pudimos guardar el archivo. Probá de nuevo.", "trazaId": "a722ba86-ddf2-4608-9ac9-4090d74fd8a5"}
+  recuperacion tras volver el almacen POST /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/documentos X-Request-Id=3f2c7140-d829-4aed-a5a3-34190191b5c6 Idempotency-Key=9d0710a9-52a6-474b-b5e4-4fb96b0d936b
+    pedido: "<multipart>"
+    -> 422 {"codigo": "AP-DOM-01", "mensaje": "No pudimos guardar el archivo. Probá de nuevo.", "trazaId": "3f2c7140-d829-4aed-a5a3-34190191b5c6"}
+  recuperacion tras volver el almacen POST /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/documentos X-Request-Id=8fe0147e-4f07-413c-8af3-a09216e43eb2 Idempotency-Key=49a0ffb1-71bc-4624-9052-b9466e0e72ad
+    pedido: "<multipart>"
+    -> 201 {"cara": "ANVERSO", "claveObjeto": "s3://identidad/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/anverso-7d22d6c9-c847-472c-9c9d-aba91d7161b9.png", "hashArchivo": "cf71c2e1b47a510c1687faf1311a6e3cac0f289867b10ca595753448bb2c72fb", "tipoMime": "image/png", "bytes": 8822}
+  identidad vuelve a guardar fotos 10.1 s despues de volver el almacen
+  foto ANVERSO POST /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/documentos X-Request-Id=7cdc8615-fa23-4442-9bf3-92bff7fb2c06 Idempotency-Key=be831cb9-41a4-4a7d-b784-64601517b4d8
+    pedido: "<multipart>"
+    -> 201 {"cara": "ANVERSO", "claveObjeto": "s3://identidad/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/anverso-66801306-c9b0-4226-a533-7224043f20b3.png", "hashArchivo": "cf71c2e1b47a510c1687faf1311a6e3cac0f289867b10ca595753448bb2c72fb", "tipoMime": "image/png", "bytes": 8822}
+  foto REVERSO POST /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/documentos X-Request-Id=db6ff021-04bc-4638-a580-197c57e289d0 Idempotency-Key=5f0228a5-0123-4109-8321-fb8991800062
+    pedido: "<multipart>"
+    -> 201 {"cara": "REVERSO", "claveObjeto": "s3://identidad/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/reverso-5b687751-6cce-4558-b5f9-f4a512f1b303.png", "hashArchivo": "d45bdf47e81902df8259b0da125fd0a307f89f620167a6b06ad9fe37e9614655", "tipoMime": "image/png", "bytes": 8822}
+  foto SELFIE POST /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/documentos X-Request-Id=36292e5a-0b48-4e0c-a47e-550daf629c5a Idempotency-Key=a4b1baf0-9e1b-4703-b26f-34e29b082c38
+    pedido: "<multipart>"
+    -> 201 {"cara": "SELFIE", "claveObjeto": "s3://identidad/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/selfie-6a381193-77bb-4b8a-8e53-ebdda2981ef2.png", "hashArchivo": "0d5c9b4d4ad430ca38385a74b8d119da264e2b8da5f1a93333eaaec6b44dfdb3", "tipoMime": "image/png", "bytes": 8822}
+  foto PERFIL_IZQUIERDO POST /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/documentos X-Request-Id=9e36599c-56f0-4c5f-be54-25e1ba646d24 Idempotency-Key=571febe3-6356-40ab-ab03-3980f11cfad4
+    pedido: "<multipart>"
+    -> 201 {"cara": "PERFIL_IZQUIERDO", "claveObjeto": "s3://identidad/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/perfil-izquierdo-2dc722d3-9863-4997-854a-2971bf4d9636.png", "hashArchivo": "e7fefe3bc6070a5303659ceb950fa7dbf5d8bcbc49864eabbc14751a2c089d63", "tipoMime": "image/png", "bytes": 7848}
+  foto PERFIL_DERECHO POST /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/documentos X-Request-Id=95c22b5e-9de5-4bae-b988-8d50ff61669e Idempotency-Key=6eeb82b6-ff88-4083-9a0c-02d5d6b333ce
+    pedido: "<multipart>"
+    -> 201 {"cara": "PERFIL_DERECHO", "claveObjeto": "s3://identidad/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/perfil-derecho-eb4d7ca2-8d49-4407-b363-3c040c63550c.png", "hashArchivo": "100cec8fc716f6ee7981eb33a6772502b5d4496ec95cae06d6f44c58ade83b45", "tipoMime": "image/png", "bytes": 8822}
+  sesion participante sembrada POST /sesiones X-Request-Id=0fd6b1b5-d9cd-4520-8414-8820e9a9f550
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "66191a20-b738-4433-8f25-55ccab529757", "expiraEn": "2026-12-02T10:30:09.534518Z", "requiereFactorAdicional": false, "dispositivoConfiable": true, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  INVALIDO decide una participante POST /identidad/verificaciones/6f2c7cff-fbae-4e8e-8e21-03640a942699/decision X-Request-Id=10c33e9e-43f7-4bc7-8ce0-66732a8d2630 Idempotency-Key=f4644add-3a57-462a-b6ce-892b51955604
+    pedido: {"decision": "APROBAR"}
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "10c33e9e-43f7-4bc7-8ce0-66732a8d2630"}
+  CU-02 aprobar POST /identidad/verificaciones/6f2c7cff-fbae-4e8e-8e21-03640a942699/decision X-Request-Id=ba60faef-262f-4f5b-b160-b9519ecfd12a Idempotency-Key=be07cf39-85da-4c0b-97b6-3912cac6f6b8
+    pedido: {"decision": "APROBAR"}
+    -> 200 {"verificacionId": "6f2c7cff-fbae-4e8e-8e21-03640a942699", "usuarioId": "ee6bbc54-e26d-4a6f-9f45-990e29d50b96", "nombreCompleto": "<enmascarado>", "telefono": "<enmascarado>", "correo": "<enmascarado>", "documento": "<enmascarado>", "estado": "APROBADA", "iniciadaEn": "2026-12-02T02:29:58.865432Z", "resueltaEn": "2026-12-02T02:30:09.693035Z", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "documentoVigente": true, "fotos": ["ANVERSO", "REVERSO", "SELFIE", "PERFIL_IZQUIERDO", "PERFIL_DERECHO"]}
+  base: verificacion_kyc(estado, revisada_por)=[['APROBADA', 't']] usuario(nivel_kyc/estado)=BASICO/ACTIVO
+==> P1: PASS — [real; buzon y S3 contra doble] alta ee6bbc54… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver
+
+## P2 · organizador habilitado + POST /grupos (CU-20)
+  sesion de la persona nueva POST /sesiones X-Request-Id=1b249c53-0514-4876-b2a9-6565bcf2b68b
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "885bfde7-9ac0-497c-a4d8-35192d55e0a3", "expiraEn": "2026-12-02T10:30:09.930277Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  CU-90 ver contrato Aprendiz GET /organizadores/yo/habilitacion-basica X-Request-Id=3641c0c0-f4a8-4147-b9aa-51170d2eff09
+    -> 200 {"version": "APR-PROV-TEST-2610", "titulo": "Contrato de organizador (nivel Aprendiz) — PROVISIONAL DE PRUEBA, no válido para producción", "obligaciones": "1. Administrás el grupo según su reglamento y lo que aceptó cada participante.\n2. No recibís ni guardás dinero del grupo: los aportes y las entregas los mueve AportaYa.\n3. No cobrás comisión ni ningún cargo a los participantes.\n4. Tratás con reserva los datos de los participantes y no los usás para otra cosa.\n5. Como organizador Aprendiz podés tener hasta 2 grupos activos y administrar hasta Bs 30000.0.\n6. Tu desempeño se evalúa periódicamente y puede subir o bajar tu nivel.", "causalesRescision": "AportaYa puede rescindir este contrato si incumplís el reglamento del grupo, pedís dinero por fuera de AportaYa, cobrás comisiones o usás indebidamente datos de los participantes. Vos podés rescindirlo cuando quieras; los grupos que ya
+  CU-90 aceptar contrato POST /organizadores/yo/habilitacion-basica X-Request-Id=c1a758c7-f73e-4428-a6d9-f5eecf549ae1 Idempotency-Key=f90ed92e-7476-4971-a34d-55b488337f88
+    pedido: {"aceptaContrato": true, "version": "APR-PROV-TEST-2610"}
+    -> 200 {"organizadorId": "808bcce9-76fd-415b-a936-c3ea30965bef", "contratoId": "86e90560-8dce-40ad-934d-0e452e1ac787", "contenidoHash": "<enmascarado>", "nivel": "APRENDIZ", "esNueva": true}
+  CU-90 activar rol POST /usuarios/ee6bbc54-e26d-4a6f-9f45-990e29d50b96/roles/organizador X-Request-Id=c7c56224-8d6a-4677-aabd-44ebbc127bd9
+    pedido: {"contratoId": "86e90560-8dce-40ad-934d-0e452e1ac787", "contenidoHash": "<enmascarado>"}
+    -> 200 {"activo": true, "esNuevo": true}
+  sesion con el rol nuevo POST /sesiones X-Request-Id=800b6d14-6996-4f47-bf78-0471f91bbae3
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "0a56aabd-ba58-4f96-8864-1af05773644d", "expiraEn": "2026-12-02T10:30:10.179156Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  INVALIDO cupos=2 (minimo 3) POST /grupos X-Request-Id=7b553876-b876-453f-9c2a-e1db36d6e0d9 Idempotency-Key=9569b68f-9639-49b9-ab86-8b95278f124a
+    pedido: {"nombre": "<enmascarado>", "montoAporte": {"monto": "100.00", "moneda": "BOB"}, "periodicidad": "SEMANAL", "cupos": 2, "diaCobro": 5, "modalidadTurnos": "SORTEO_ALEATORIO", "fechaDeInicio": "2026-12-09", "organizadorId": "808bcce9-76fd-415b-a936-c3ea30965bef"}
+    -> 400 {"codigo": "AP-VAL-01", "mensaje": "Revisa los datos del formulario.", "detalle": {"cupos": "must be greater than or equal to 3"}, "trazaId": "7b553876-b876-453f-9c2a-e1db36d6e0d9"}
+  CU-20 crear grupo POST /grupos X-Request-Id=b2c97a12-aeb6-4f98-99df-a0c688284bf3 Idempotency-Key=e44e3ecb-96e8-4d83-b4aa-19f5c43ce34c
+    pedido: {"nombre": "<enmascarado>", "montoAporte": {"monto": "100.00", "moneda": "BOB"}, "periodicidad": "SEMANAL", "cupos": 4, "diaCobro": 5, "modalidadTurnos": "SORTEO_ALEATORIO", "fechaDeInicio": "2026-12-09", "organizadorId": "808bcce9-76fd-415b-a936-c3ea30965bef"}
+    -> 202 {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "fondoPorPeriodo": "400.00"}
+  detalle del grupo GET /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/detalle X-Request-Id=3c9a3f52-3c09-4dd6-9878-42122623e453
+    -> 200 {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "nombre": "<enmascarado>", "estado": "ABIERTO_A_INSCRIPCION", "montoAporte": "100.00", "moneda": "BOB", "periodicidad": "SEMANAL", "cuposTotales": 4, "cuposOcupados": 1, "soyOrganizador": true, "debeFirmar": true, "puedeSortear": false, "reglamentoPendienteDeAceptar": false, "etapaMinima": "INICIAL", "minimoParaIniciar": 3, "puedoIniciar": false, "reglamento": {"texto": "Reglamento de Ciclo central 084f.\nAporte: BOB 100.00 por periodo, semanal, dia 5.\nParticipantes: 4. Cada uno cobra una vez.\nFondo de cada periodo: BOB 400.00.\n", "hash": "1de81261eed5edd3a9af477a06d496ebf4561ad4f6c3ee0b259ee48697d9b2a1", "version": 1}, "sorteo": null, "integrantes": [{"numero": 1, "cupoId": "88141cf2-54a8-45de-beb7-b974a31dd992", "usuarioId": "ee6bbc54-e26d-4a6f-9f45-990e29d50b96", "nombre": "<enmascarado>", "estado": "PENDIENTE_FIRMA", "esOrganizad
+  base: grupo.estado=ABIERTO_A_INSCRIPCION
+==> P2: PASS — [real; la persona viene de P1] organizador habilitado (rol True), grupo a55a65fc… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400
+
+## P3 · participantes se unen hasta >= 75 %
+  detalle (organizador) GET /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/detalle X-Request-Id=72f56c29-bb52-45ce-8324-fa87760a3c71
+    -> 200 {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "nombre": "<enmascarado>", "estado": "ABIERTO_A_INSCRIPCION", "montoAporte": "100.00", "moneda": "BOB", "periodicidad": "SEMANAL", "cuposTotales": 4, "cuposOcupados": 1, "soyOrganizador": true, "debeFirmar": true, "puedeSortear": false, "reglamentoPendienteDeAceptar": false, "etapaMinima": "INICIAL", "minimoParaIniciar": 3, "puedoIniciar": false, "reglamento": {"texto": "Reglamento de Ciclo central 084f.\nAporte: BOB 100.00 por periodo, semanal, dia 5.\nParticipantes: 4. Cada uno cobra una vez.\nFondo de cada periodo: BOB 400.00.\n", "hash": "1de81261eed5edd3a9af477a06d496ebf4561ad4f6c3ee0b259ee48697d9b2a1", "version": 1}, "sorteo": null, "integrantes": [{"numero": 1, "cupoId": "88141cf2-54a8-45de-beb7-b974a31dd992", "usuarioId": "ee6bbc54-e26d-4a6f-9f45-990e29d50b96", "nombre": "<enmascarado>", "estado": "PENDIENTE_FIRMA", "esOrganizad
+  CU-69 firma del organizador POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/reglamento/firma X-Request-Id=bfc9dbe3-78ae-4504-b465-d4373982a9f2
+    pedido: {"hashReglamento": "1de81261eed5edd3a9af477a06d496ebf4561ad4f6c3ee0b259ee48697d9b2a1", "aceptaReglamento": true}
+    -> 200 {"participanteId": "afa1415d-4911-48dd-a2dd-6217573774fb", "estadoDelGrupo": "ABIERTO_A_INSCRIPCION", "grupoConformado": false}
+  CU-68 enlace del grupo POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/enlace-del-grupo X-Request-Id=1199d53f-1d71-44fd-bb6c-0e358cb851c3
+    -> 201 {"enlaceId": "c4517925-9eee-42da-b737-0daa4a37de0a", "codigo": "<enmascarado>", "expiraEn": "2026-12-09T02:30:13.218577Z"}
+  CU-01 pedir OTP (participante 1) POST /usuarios/verificaciones/correo X-Request-Id=8539b750-8577-4f5e-868b-297ed420df00 Idempotency-Key=6019a796-4a04-4836-890a-12fd516f37cf
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "63d94b01-08e5-4323-b9b0-f6e4b57ece31", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2026-12-02T02:40:13.231386Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/63d94b01-08e5-4323-b9b0-f6e4b57ece31/confirmacion X-Request-Id=0f57c3a8-8852-48f4-baaf-058a75bd68d5
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (participante 1) POST /usuarios X-Request-Id=0c8041d3-1220-4bb9-8ca3-988520ceaafe Idempotency-Key=bd1a924e-54d8-4ee8-af4a-e59975731cd4
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-01"}, "aceptaContratos": ["cd8c9430-8772-49b4-b3f9-e259074a773d"]}
+    -> 202 {"usuarioId": "14cc6775-f5dd-4b33-8a54-7a507efc49b3", "estado": "PENDIENTE_VERIFICACION", "cuentaBilleteraId": null, "nivelDiligencia": null, "limites": [], "tokenDeAlta": "<enmascarado>", "tokenDeAltaVenceEn": "<enmascarado>"}
+  estado KYC GET /usuarios/14cc6775-f5dd-4b33-8a54-7a507efc49b3/verificacion X-Request-Id=24b842e0-7063-4e94-83c2-73f3a246b89b
+    -> 200 {"verificacionId": "15ca74c2-dddf-4bda-afa2-5cad2d0e7797", "estado": "EN_REVISION", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "fotos": []}
+  foto ANVERSO POST /usuarios/14cc6775-f5dd-4b33-8a54-7a507efc49b3/documentos X-Request-Id=20fd40e1-f663-4248-bcfa-2b1f0afbc52e Idempotency-Key=3b953812-3152-4d37-9950-2e2635c77088
+    pedido: "<multipart>"
+    -> 201 {"cara": "ANVERSO", "claveObjeto": "s3://identidad/14cc6775-f5dd-4b33-8a54-7a507efc49b3/anverso-5edc89c1-96aa-4dc1-9d87-20bd7d237a4b.png", "hashArchivo": "cf71c2e1b47a510c1687faf1311a6e3cac0f289867b10ca595753448bb2c72fb", "tipoMime": "image/png", "bytes": 8822}
+  foto REVERSO POST /usuarios/14cc6775-f5dd-4b33-8a54-7a507efc49b3/documentos X-Request-Id=d86b1a89-8db7-42a6-a045-7515719c106b Idempotency-Key=d1fdab2b-db1d-4d6d-a02d-4413bffeebeb
+    pedido: "<multipart>"
+    -> 201 {"cara": "REVERSO", "claveObjeto": "s3://identidad/14cc6775-f5dd-4b33-8a54-7a507efc49b3/reverso-fa1300e3-5a67-443e-832c-a386a898d5cb.png", "hashArchivo": "d45bdf47e81902df8259b0da125fd0a307f89f620167a6b06ad9fe37e9614655", "tipoMime": "image/png", "bytes": 8822}
+  foto SELFIE POST /usuarios/14cc6775-f5dd-4b33-8a54-7a507efc49b3/documentos X-Request-Id=e3d8532b-934e-42bb-b7f7-6c6249cb3e08 Idempotency-Key=dbf40330-8432-4e56-939f-716983f9e80e
+    pedido: "<multipart>"
+    -> 201 {"cara": "SELFIE", "claveObjeto": "s3://identidad/14cc6775-f5dd-4b33-8a54-7a507efc49b3/selfie-72d4ba63-218b-4eb5-8692-7a5c5897a6ea.png", "hashArchivo": "0d5c9b4d4ad430ca38385a74b8d119da264e2b8da5f1a93333eaaec6b44dfdb3", "tipoMime": "image/png", "bytes": 8822}
+  foto PERFIL_IZQUIERDO POST /usuarios/14cc6775-f5dd-4b33-8a54-7a507efc49b3/documentos X-Request-Id=0cae1e2a-7b68-49c4-8431-697edf7e3cdb Idempotency-Key=272b1384-bfee-4350-b9bb-70eaa017ea40
+    pedido: "<multipart>"
+    -> 201 {"cara": "PERFIL_IZQUIERDO", "claveObjeto": "s3://identidad/14cc6775-f5dd-4b33-8a54-7a507efc49b3/perfil-izquierdo-44b0c20c-f33a-47c2-ba6a-303929913014.png", "hashArchivo": "e7fefe3bc6070a5303659ceb950fa7dbf5d8bcbc49864eabbc14751a2c089d63", "tipoMime": "image/png", "bytes": 7848}
+  foto PERFIL_DERECHO POST /usuarios/14cc6775-f5dd-4b33-8a54-7a507efc49b3/documentos X-Request-Id=519a61c0-24e4-46d2-b5f5-32ebaa1421d3 Idempotency-Key=596cce8d-a44e-46e2-ab19-b2417c7c66b6
+    pedido: "<multipart>"
+    -> 201 {"cara": "PERFIL_DERECHO", "claveObjeto": "s3://identidad/14cc6775-f5dd-4b33-8a54-7a507efc49b3/perfil-derecho-6f0e9f62-5d56-4290-9c9a-11b0c1b9909d.png", "hashArchivo": "100cec8fc716f6ee7981eb33a6772502b5d4496ec95cae06d6f44c58ade83b45", "tipoMime": "image/png", "bytes": 8822}
+  CU-02 aprobar POST /identidad/verificaciones/15ca74c2-dddf-4bda-afa2-5cad2d0e7797/decision X-Request-Id=1364662b-5902-4339-af66-ec4697b5e983 Idempotency-Key=4b35b7c3-9b35-485b-8d74-fc73a5014188
+    pedido: {"decision": "APROBAR"}
+    -> 200 {"verificacionId": "15ca74c2-dddf-4bda-afa2-5cad2d0e7797", "usuarioId": "14cc6775-f5dd-4b33-8a54-7a507efc49b3", "nombreCompleto": "<enmascarado>", "telefono": "<enmascarado>", "correo": "<enmascarado>", "documento": "<enmascarado>", "estado": "APROBADA", "iniciadaEn": "2026-12-02T02:30:14.113899Z", "resueltaEn": "2026-12-02T02:30:14.402795Z", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "documentoVigente": true, "fotos": ["ANVERSO", "REVERSO", "SELFIE", "PERFIL_IZQUIERDO", "PERFIL_DERECHO"]}
+  sesion participante 1 POST /sesiones X-Request-Id=7b90a31c-5068-4ca9-9146-850af0115174
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "1651ec71-f7d0-474c-b59f-f35719fbd0e0", "expiraEn": "2026-12-02T10:30:14.420558Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  CU-68 ver grupo del enlace POST /grupos/enlace-del-grupo/consultar X-Request-Id=db9df836-8ffe-4c00-9ff4-cdbb1120d6c2
+    pedido: {"codigo": "<enmascarado>"}
+    -> 200 {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "nombre": "<enmascarado>", "montoAporte": "100.00", "moneda": "BOB", "periodicidad": "SEMANAL", "cuposLibres": 3, "expiraEn": "2026-12-09T02:30:13.218577Z"}
+  CU-68 solicitar ingreso POST /grupos/enlace-del-grupo/solicitudes X-Request-Id=a6cf8221-5bd6-492a-9408-02c499b707ac
+    pedido: {"codigo": "<enmascarado>", "mensaje": "Quiero participar"}
+    -> 201 {"solicitudId": "af522727-7d78-4abc-9649-c96af6696be2", "grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "estado": "PENDIENTE"}
+  CU-68 aceptar POST /grupos/solicitudes/af522727-7d78-4abc-9649-c96af6696be2/decision X-Request-Id=255f1233-5171-47ed-a798-f9575496ce55 Idempotency-Key=4bea55c8-6614-4bee-a825-9f710d5faffa
+    pedido: {"decision": "ACEPTAR"}
+    -> 200 {"solicitudId": "af522727-7d78-4abc-9649-c96af6696be2", "estado": "APROBADA", "participanteId": "bf2ecc53-792f-4cff-98a2-c277a677a3b4", "cupoId": "1c3e4c83-07aa-479a-b9f6-09e04fd80b0d"}
+  detalle (participante) GET /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/detalle X-Request-Id=5f73d08f-8893-4992-894d-90683848e778
+    -> 200 {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "nombre": "<enmascarado>", "estado": "ABIERTO_A_INSCRIPCION", "montoAporte": "100.00", "moneda": "BOB", "periodicidad": "SEMANAL", "cuposTotales": 4, "cuposOcupados": 2, "soyOrganizador": false, "debeFirmar": true, "puedeSortear": false, "reglamentoPendienteDeAceptar": false, "etapaMinima": "INICIAL", "minimoParaIniciar": 3, "puedoIniciar": false, "reglamento": {"texto": "Reglamento de Ciclo central 084f.\nAporte: BOB 100.00 por periodo, semanal, dia 5.\nParticipantes: 4. Cada uno cobra una vez.\nFondo de cada periodo: BOB 400.00.\n", "hash": "1de81261eed5edd3a9af477a06d496ebf4561ad4f6c3ee0b259ee48697d9b2a1", "version": 1}, "sorteo": null, "integrantes": [{"numero": 1, "cupoId": "88141cf2-54a8-45de-beb7-b974a31dd992", "usuarioId": "ee6bbc54-e26d-4a6f-9f45-990e29d50b96", "nombre": "<enmascarado>", "estado": "FIRMADO", "esOrganizador": tr
+  CU-69 firma POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/reglamento/firma X-Request-Id=63d7c8be-3fa2-427c-b1f9-06c540dfd297
+    pedido: {"hashReglamento": "1de81261eed5edd3a9af477a06d496ebf4561ad4f6c3ee0b259ee48697d9b2a1", "aceptaReglamento": true}
+    -> 200 {"participanteId": "bf2ecc53-792f-4cff-98a2-c277a677a3b4", "estadoDelGrupo": "ABIERTO_A_INSCRIPCION", "grupoConformado": false}
+  INVALIDO iniciar con 50 % POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/inicio X-Request-Id=23e0c88b-d4d0-430d-b4c0-9999acdbf1d4 Idempotency-Key=55f993c6-6d8f-49e4-b23c-7d0a660c73b0
+    -> 422 {"codigo": "AP-CU69-16", "mensaje": "Todavia no se llego al minimo de cupos ocupados para iniciar.", "detalle": {"ocupados": 2, "cuposTotales": 4, "minimoRequerido": 3}, "trazaId": "23e0c88b-d4d0-430d-b4c0-9999acdbf1d4"}
+  CU-01 pedir OTP (participante 2) POST /usuarios/verificaciones/correo X-Request-Id=4e64787d-351d-4c44-956e-7eefc0f95fce Idempotency-Key=2291906f-e245-4a73-82a2-0a870d0fe20e
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "b89111ff-a1b9-40c5-bde4-5c99ab4e547a", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2026-12-02T02:40:14.826088Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/b89111ff-a1b9-40c5-bde4-5c99ab4e547a/confirmacion X-Request-Id=5b2db1df-692b-48cc-ae22-cf4216984563
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (participante 2) POST /usuarios X-Request-Id=9a70f80a-2120-492b-a6bc-9e7718659844 Idempotency-Key=b27820d0-8e58-4e6f-8e1a-98f9cfc731d6
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-01"}, "aceptaContratos": ["07f0f33f-c023-4387-8e6f-8344c40d778e"]}
+    -> 202 {"usuarioId": "fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c", "estado": "PENDIENTE_VERIFICACION", "cuentaBilleteraId": null, "nivelDiligencia": null, "limites": [], "tokenDeAlta": "<enmascarado>", "tokenDeAltaVenceEn": "<enmascarado>"}
+  estado KYC GET /usuarios/fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c/verificacion X-Request-Id=dfc9f2af-1250-4435-8b58-32507330f2be
+    -> 200 {"verificacionId": "aa0ae170-dc97-4ff3-b25f-8d5cf9037df4", "estado": "EN_REVISION", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "fotos": []}
+  foto ANVERSO POST /usuarios/fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c/documentos X-Request-Id=d7c65ea3-fa24-44c4-9230-23b54b3d5682 Idempotency-Key=74d24463-253a-466e-a815-7932b991fbcb
+    pedido: "<multipart>"
+    -> 201 {"cara": "ANVERSO", "claveObjeto": "s3://identidad/fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c/anverso-c89580e1-c1a8-41eb-ad93-78a371278118.png", "hashArchivo": "cf71c2e1b47a510c1687faf1311a6e3cac0f289867b10ca595753448bb2c72fb", "tipoMime": "image/png", "bytes": 8822}
+  foto REVERSO POST /usuarios/fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c/documentos X-Request-Id=38fff450-79b5-45fc-85cf-5547ebf7b9ff Idempotency-Key=0157e704-cd91-4049-85a9-fcd4804d458b
+    pedido: "<multipart>"
+    -> 201 {"cara": "REVERSO", "claveObjeto": "s3://identidad/fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c/reverso-044fe8b3-53f3-4c5a-9944-af53d5629f1b.png", "hashArchivo": "d45bdf47e81902df8259b0da125fd0a307f89f620167a6b06ad9fe37e9614655", "tipoMime": "image/png", "bytes": 8822}
+  foto SELFIE POST /usuarios/fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c/documentos X-Request-Id=ab678250-4c92-4c47-be6d-724434a27bd0 Idempotency-Key=117bfbf0-b965-4961-85c5-b715b5b4b498
+    pedido: "<multipart>"
+    -> 201 {"cara": "SELFIE", "claveObjeto": "s3://identidad/fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c/selfie-5888b15e-24ba-4dd8-a6fc-2f07ae45b2b4.png", "hashArchivo": "0d5c9b4d4ad430ca38385a74b8d119da264e2b8da5f1a93333eaaec6b44dfdb3", "tipoMime": "image/png", "bytes": 8822}
+  (429 del limitador en POST /usuarios/fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c/documentos: espero 1 s y repito, intento 1)
+  foto PERFIL_IZQUIERDO POST /usuarios/fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c/documentos X-Request-Id=7d60d160-5297-4e68-8545-69ab4a9deada Idempotency-Key=e7a3a58c-b5d0-439d-b467-f8bd62b5daf0
+    pedido: "<multipart>"
+    -> 201 {"cara": "PERFIL_IZQUIERDO", "claveObjeto": "s3://identidad/fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c/perfil-izquierdo-296737c5-4da6-420e-9637-c6fbfa1b23a9.png", "hashArchivo": "e7fefe3bc6070a5303659ceb950fa7dbf5d8bcbc49864eabbc14751a2c089d63", "tipoMime": "image/png", "bytes": 7848}
+  foto PERFIL_DERECHO POST /usuarios/fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c/documentos X-Request-Id=4c386384-c726-4926-827c-2191945cdb83 Idempotency-Key=860de40c-b0a8-4707-abca-cacb40823c18
+    pedido: "<multipart>"
+    -> 201 {"cara": "PERFIL_DERECHO", "claveObjeto": "s3://identidad/fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c/perfil-derecho-ddd767b2-45b9-4b70-a7fb-2649c463a7fe.png", "hashArchivo": "100cec8fc716f6ee7981eb33a6772502b5d4496ec95cae06d6f44c58ade83b45", "tipoMime": "image/png", "bytes": 8822}
+  CU-02 aprobar POST /identidad/verificaciones/aa0ae170-dc97-4ff3-b25f-8d5cf9037df4/decision X-Request-Id=7a628fb0-fdcc-4527-90ab-457af172af56 Idempotency-Key=fe9d0c25-7930-48c0-91f7-b3fe9c39d09c
+    pedido: {"decision": "APROBAR"}
+    -> 200 {"verificacionId": "aa0ae170-dc97-4ff3-b25f-8d5cf9037df4", "usuarioId": "fb9d3d6c-a4b3-4b2f-93d0-b1df9b6e2b7c", "nombreCompleto": "<enmascarado>", "telefono": "<enmascarado>", "correo": "<enmascarado>", "documento": "<enmascarado>", "estado": "APROBADA", "iniciadaEn": "2026-12-02T02:30:15.519037Z", "resueltaEn": "2026-12-02T02:30:16.884306Z", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "documentoVigente": true, "fotos": ["ANVERSO", "REVERSO", "SELFIE", "PERFIL_IZQUIERDO", "PERFIL_DERECHO"]}
+  sesion participante 2 POST /sesiones X-Request-Id=cb0d6a0f-1770-4364-bde9-fa7d3c7412d6
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "73c52c89-3d38-449f-8e87-f79b98da9972", "expiraEn": "2026-12-02T10:30:16.902134Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  CU-68 ver grupo del enlace POST /grupos/enlace-del-grupo/consultar X-Request-Id=a09642e0-4305-4708-a72e-933399ec4fc5
+    pedido: {"codigo": "<enmascarado>"}
+    -> 200 {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "nombre": "<enmascarado>", "montoAporte": "100.00", "moneda": "BOB", "periodicidad": "SEMANAL", "cuposLibres": 2, "expiraEn": "2026-12-09T02:30:13.218577Z"}
+  CU-68 solicitar ingreso POST /grupos/enlace-del-grupo/solicitudes X-Request-Id=76aab4ea-645c-4ee0-8c1a-866d9635e302
+    pedido: {"codigo": "<enmascarado>", "mensaje": "Quiero participar"}
+    -> 201 {"solicitudId": "d47a9c2b-5757-4246-932a-a1b1e330fce8", "grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "estado": "PENDIENTE"}
+  CU-68 aceptar POST /grupos/solicitudes/d47a9c2b-5757-4246-932a-a1b1e330fce8/decision X-Request-Id=b52624ad-0a48-4b7c-b95e-6ed7ae40b9bf Idempotency-Key=a5c0454b-d8fe-42e7-b389-0880cebc6e40
+    pedido: {"decision": "ACEPTAR"}
+    -> 200 {"solicitudId": "d47a9c2b-5757-4246-932a-a1b1e330fce8", "estado": "APROBADA", "participanteId": "3c6fcb43-eb2d-4491-a0a2-95edf46e5051", "cupoId": "67d9996d-d4d5-4975-b8b0-1923e77c169d"}
+  detalle (participante) GET /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/detalle X-Request-Id=c9db010b-3d3e-4a30-a115-ef85a08d64fe
+    -> 200 {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "nombre": "<enmascarado>", "estado": "ABIERTO_A_INSCRIPCION", "montoAporte": "100.00", "moneda": "BOB", "periodicidad": "SEMANAL", "cuposTotales": 4, "cuposOcupados": 3, "soyOrganizador": false, "debeFirmar": true, "puedeSortear": false, "reglamentoPendienteDeAceptar": false, "etapaMinima": "INICIAL", "minimoParaIniciar": 3, "puedoIniciar": false, "reglamento": {"texto": "Reglamento de Ciclo central 084f.\nAporte: BOB 100.00 por periodo, semanal, dia 5.\nParticipantes: 4. Cada uno cobra una vez.\nFondo de cada periodo: BOB 400.00.\n", "hash": "1de81261eed5edd3a9af477a06d496ebf4561ad4f6c3ee0b259ee48697d9b2a1", "version": 1}, "sorteo": null, "integrantes": [{"numero": 1, "cupoId": "88141cf2-54a8-45de-beb7-b974a31dd992", "usuarioId": "ee6bbc54-e26d-4a6f-9f45-990e29d50b96", "nombre": "<enmascarado>", "estado": "FIRMADO", "esOrganizador": tr
+  CU-69 firma POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/reglamento/firma X-Request-Id=3bbfc9bd-9c23-4091-b89b-9511dc804827
+    pedido: {"hashReglamento": "1de81261eed5edd3a9af477a06d496ebf4561ad4f6c3ee0b259ee48697d9b2a1", "aceptaReglamento": true}
+    -> 200 {"participanteId": "3c6fcb43-eb2d-4491-a0a2-95edf46e5051", "estadoDelGrupo": "ABIERTO_A_INSCRIPCION", "grupoConformado": false}
+  base: cupos ocupados/total = 3/4
+==> P3: PASS — [real; altas con buzon y S3 contra doble] cupos ocupados 3/4 (>= 75 %); invalido iniciar con menos -> 422 AP-CU69-16
+
+## P4a · inicio del grupo
+  CU-69 iniciar POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/inicio X-Request-Id=d9064844-e129-4c06-a83d-3a48869fad3b Idempotency-Key=c92687b6-2182-4c6c-8e21-945207f37a60
+    -> 200 {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "estado": "CONFORMADO", "cuposTotales": 3, "numPeriodos": 3}
+  detalle tras iniciar GET /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/detalle X-Request-Id=215c16df-d40f-46ba-849c-bd8e2e54eb75
+    -> 200 {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "nombre": "<enmascarado>", "estado": "CONFORMADO", "montoAporte": "100.00", "moneda": "BOB", "periodicidad": "SEMANAL", "cuposTotales": 3, "cuposOcupados": 3, "soyOrganizador": true, "debeFirmar": false, "puedeSortear": false, "reglamentoPendienteDeAceptar": true, "etapaMinima": "INICIAL", "minimoParaIniciar": 3, "puedoIniciar": false, "reglamento": {"texto": "Reglamento de Ciclo central 084f.\nAporte: BOB 100.00 por periodo, semanal, dia 5.\nParticipantes: 3. Cada uno cobra una vez.\nFondo de cada periodo: BOB 300.00.\n", "hash": "1d28302cbac69b6269c0996529a39951ea62041d0258f32d583cf9f77dd783de", "version": 2}, "sorteo": null, "integrantes": [{"numero": 1, "cupoId": "88141cf2-54a8-45de-beb7-b974a31dd992", "usuarioId": "ee6bbc54-e26d-4a6f-9f45-990e29d50b96", "nombre": "<enmascarado>", "estado": "FIRMADO", "esOrganizador": true, "soyYo":
+  CU-69 acepta la version N+1 POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/reglamento/firma X-Request-Id=aa6602ac-f24b-4706-bdba-a6060a4cff8f
+    pedido: {"hashReglamento": "1d28302cbac69b6269c0996529a39951ea62041d0258f32d583cf9f77dd783de", "aceptaReglamento": true}
+    -> 200 {"participanteId": "afa1415d-4911-48dd-a2dd-6217573774fb", "estadoDelGrupo": "CONFORMADO", "grupoConformado": false}
+  detalle tras iniciar GET /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/detalle X-Request-Id=3a382a9e-9404-47c5-a18d-fa13b692d82c
+    -> 200 {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "nombre": "<enmascarado>", "estado": "CONFORMADO", "montoAporte": "100.00", "moneda": "BOB", "periodicidad": "SEMANAL", "cuposTotales": 3, "cuposOcupados": 3, "soyOrganizador": false, "debeFirmar": false, "puedeSortear": false, "reglamentoPendienteDeAceptar": true, "etapaMinima": "INICIAL", "minimoParaIniciar": 3, "puedoIniciar": false, "reglamento": {"texto": "Reglamento de Ciclo central 084f.\nAporte: BOB 100.00 por periodo, semanal, dia 5.\nParticipantes: 3. Cada uno cobra una vez.\nFondo de cada periodo: BOB 300.00.\n", "hash": "1d28302cbac69b6269c0996529a39951ea62041d0258f32d583cf9f77dd783de", "version": 2}, "sorteo": null, "integrantes": [{"numero": 1, "cupoId": "88141cf2-54a8-45de-beb7-b974a31dd992", "usuarioId": "ee6bbc54-e26d-4a6f-9f45-990e29d50b96", "nombre": "<enmascarado>", "estado": "FIRMADO", "esOrganizador": true, "soyYo"
+  CU-69 acepta la version N+1 POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/reglamento/firma X-Request-Id=39a20554-86bb-4ab8-a5bc-52fd0e91b25d
+    pedido: {"hashReglamento": "1d28302cbac69b6269c0996529a39951ea62041d0258f32d583cf9f77dd783de", "aceptaReglamento": true}
+    -> 200 {"participanteId": "bf2ecc53-792f-4cff-98a2-c277a677a3b4", "estadoDelGrupo": "CONFORMADO", "grupoConformado": false}
+  detalle tras iniciar GET /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/detalle X-Request-Id=0d7952b7-1129-490b-a157-c12e9cda993f
+    -> 200 {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "nombre": "<enmascarado>", "estado": "CONFORMADO", "montoAporte": "100.00", "moneda": "BOB", "periodicidad": "SEMANAL", "cuposTotales": 3, "cuposOcupados": 3, "soyOrganizador": false, "debeFirmar": false, "puedeSortear": false, "reglamentoPendienteDeAceptar": true, "etapaMinima": "INICIAL", "minimoParaIniciar": 3, "puedoIniciar": false, "reglamento": {"texto": "Reglamento de Ciclo central 084f.\nAporte: BOB 100.00 por periodo, semanal, dia 5.\nParticipantes: 3. Cada uno cobra una vez.\nFondo de cada periodo: BOB 300.00.\n", "hash": "1d28302cbac69b6269c0996529a39951ea62041d0258f32d583cf9f77dd783de", "version": 2}, "sorteo": null, "integrantes": [{"numero": 1, "cupoId": "88141cf2-54a8-45de-beb7-b974a31dd992", "usuarioId": "ee6bbc54-e26d-4a6f-9f45-990e29d50b96", "nombre": "<enmascarado>", "estado": "FIRMADO", "esOrganizador": true, "soyYo"
+  CU-69 acepta la version N+1 POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/reglamento/firma X-Request-Id=8d332b6d-ca8f-4ecd-b54e-7aceea33a01f
+    pedido: {"hashReglamento": "1d28302cbac69b6269c0996529a39951ea62041d0258f32d583cf9f77dd783de", "aceptaReglamento": true}
+    -> 200 {"participanteId": "3c6fcb43-eb2d-4491-a0a2-95edf46e5051", "estadoDelGrupo": "CONFORMADO", "grupoConformado": false}
+  base: periodos=[('1', 'PROGRAMADO'), ('2', 'PROGRAMADO'), ('3', 'PROGRAMADO')]
+  INVALIDO sorteo antes de la primera cuota POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/sorteo X-Request-Id=4b5b7dc7-ac92-4536-86ce-e43ae2e950a8 Idempotency-Key=2f7e1e89-3e14-494c-bd57-a92ca3c24a5a
+    pedido: {"entropias": ["antes-de-la-primera-cuota"]}
+    -> 422 {"codigo": "AP-CU60-11", "mensaje": "Falta que algunos cupos paguen su primera cuota antes del sorteo.", "detalle": {"cuposPendientes": [1, 2, 3]}, "trazaId": "4b5b7dc7-ac92-4536-86ce-e43ae2e950a8"}
+==> P4a: PASS — CONFORMADO con 3 cupos y 3 periodos; sorteo antes de la primera cuota -> 422 AP-CU60-11
+
+## P5 · aportes del periodo 1 (CU-21) + duplicado + mayor
+  sesion ADMIN_PLATAFORMA POST /sesiones X-Request-Id=090b27a9-575e-4f0e-9dab-9358af61d047
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "d43ff832-f0cd-426e-aa28-f88d426d9dfe", "expiraEn": "2026-12-02T10:30:17.728164Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  la cuota 1 aparece en aportes 1.2 s despues del inicio (consumo de grupo_iniciado)
+  base (solo lectura): periodo 1 = PROGRAMADO; obligaciones de la cuota 1 ya creadas por grupo_iniciado = 3; (GET /aportes/grupos/{id}/primera-cuota es solo para SERVICIO_GRUPOS: se lee la base)
+  billetera de organizadora GET /billetera/cuentas/propia?moneda=BOB X-Request-Id=10889273-a0ed-41c5-9fa9-537e9d43d452
+    -> 200 {"cuentaId": "a900a5cc-3819-4774-aa5c-a778238dc53d", "moneda": "BOB", "estado": "ACTIVA"}
+  cotizar recarga POST /billetera/cotizaciones X-Request-Id=04812514-d11f-4b96-9a8a-78126d03cc6f Idempotency-Key=08245f7d-c37e-4be5-8256-e5b18ce134b9
+    pedido: {"operacion": "RECARGA", "cuentaBilleteraId": "a900a5cc-3819-4774-aa5c-a778238dc53d", "monto": {"monto": "150.00", "moneda": "BOB"}}
+    -> 200 {"cotizacionId": null, "base": {"monto": "150.00", "moneda": "BOB"}, "comision": {"monto": "0.00", "moneda": "BOB"}, "impuesto": {"monto": "0.00", "moneda": "BOB"}, "costoTotal": {"monto": "0.00", "moneda": "BOB"}, "neto": {"monto": "150.00", "moneda": "BOB"}, "validaHasta": null, "gratuita": true}
+  CU-11 recarga POST /billetera/recargas X-Request-Id=77385a0a-0539-4745-ad91-bd2eb2a528e4 Idempotency-Key=08245f7d-c37e-4be5-8256-e5b18ce134b9
+    pedido: {"cuentaBilleteraId": "a900a5cc-3819-4774-aa5c-a778238dc53d", "monto": {"monto": "150.00", "moneda": "BOB"}, "medio": "QR"}
+    -> 201 {"ordenRecargaId": "bb4561a2-fdcd-40ab-adfe-da37ad6996b9", "estado": "PENDIENTE", "expiraEn": "2026-12-02T03:00:19.581039Z", "acreditara": {"monto": "150.00", "moneda": "BOB"}, "cobroQr": {"contenido": "<enmascarado>", "origen": "PRUEBA"}}
+  pagar QR de prueba (doble) POST /recargas-de-prueba/bb4561a2-fdcd-40ab-adfe-da37ad6996b9/pago X-Request-Id=ede5d35c-3b5d-4c0c-a205-5065b8d303a4 Idempotency-Key=6e1c4ebc-7f9d-4964-ba08-e094c1765642
+    -> 200 {"ordenRecargaId": "bb4561a2-fdcd-40ab-adfe-da37ad6996b9", "transaccionId": "ae15f5c9-0578-4a1d-b641-e4c29594e4ac", "saldoDespues": {"monto": "150.00", "moneda": "BOB"}}
+  INVALIDO canal QR_INTEROPERABLE en /pagos (lo fija el servidor) POST /aportes/obligaciones/a590ebeb-d2e0-4cb2-9081-f5a4d90c7cbc/pagos X-Request-Id=6c34ae71-a898-4e35-b333-c30b53f6057b Idempotency-Key=7c158f93-166a-4af8-9682-0a472fc25baf
+    pedido: {"monto": {"monto": "100.00", "moneda": "BOB"}, "canal": "QR_INTEROPERABLE", "referenciaProveedor": "ciclo-qr"}
+    -> 422 {"codigo": "AP-CU21-10", "mensaje": "El canal, el recargo y el proveedor los fija el servidor: solo se paga con el saldo.", "detalle": {}, "trazaId": "6c34ae71-a898-4e35-b333-c30b53f6057b"}
+  INVALIDO sin Idempotency-Key POST /aportes/obligaciones/a590ebeb-d2e0-4cb2-9081-f5a4d90c7cbc/pagos X-Request-Id=ed4984ae-d286-4715-b8a4-6154f3062560
+    pedido: {"monto": {"monto": "100.00", "moneda": "BOB"}, "canal": "BILLETERA_MOVIL", "referenciaProveedor": "ciclo"}
+    -> 400 {"codigo": "AP-VAL-02", "mensaje": "Revisa el formato de los datos enviados.", "trazaId": "ed4984ae-d286-4715-b8a4-6154f3062560"}
+  CU-21 aporte de organizadora POST /aportes/obligaciones/a590ebeb-d2e0-4cb2-9081-f5a4d90c7cbc/pagos X-Request-Id=e4a0bcb5-8cb3-4c8c-82ce-6219be90f1e2 Idempotency-Key=c2c75cf0-a49b-4df3-9908-067602d64a91
+    pedido: {"monto": {"monto": "100.00", "moneda": "BOB"}, "canal": "BILLETERA_MOVIL", "referenciaProveedor": "ciclo-c2c75cf0"}
+    -> 201 {"pagoId": "c8d5a787-6ef6-4476-8b22-b72aac3af404", "obligacionId": "a590ebeb-d2e0-4cb2-9081-f5a4d90c7cbc", "estadoObligacion": "PAGADO", "pendiente": {"monto": "0.00", "moneda": "BOB"}, "esNuevo": true}
+  DUPLICADO misma clave POST /aportes/obligaciones/a590ebeb-d2e0-4cb2-9081-f5a4d90c7cbc/pagos X-Request-Id=7f6a8a8d-39e6-4d54-8ee4-263ac6f4a36b Idempotency-Key=c2c75cf0-a49b-4df3-9908-067602d64a91
+    pedido: {"monto": {"monto": "100.00", "moneda": "BOB"}, "canal": "BILLETERA_MOVIL", "referenciaProveedor": "ciclo-c2c75cf0"}
+    -> 200 {"pagoId": "c8d5a787-6ef6-4476-8b22-b72aac3af404", "obligacionId": "a590ebeb-d2e0-4cb2-9081-f5a4d90c7cbc", "estadoObligacion": "PAGADO", "pendiente": {"monto": "0.00", "moneda": "BOB"}, "esNuevo": false}
+  billetera de participante 1 GET /billetera/cuentas/propia?moneda=BOB X-Request-Id=55fc69f4-c2a2-42bf-b228-41fa270cd5bd
+    -> 200 {"cuentaId": "c2cf67f8-6ae2-448e-9c4c-6d933887c0fa", "moneda": "BOB", "estado": "ACTIVA"}
+  cotizar recarga POST /billetera/cotizaciones X-Request-Id=277e750c-efea-4d56-a37d-e7a5ebefe382 Idempotency-Key=7bc19977-530b-45b1-addf-291b448259bb
+    pedido: {"operacion": "RECARGA", "cuentaBilleteraId": "c2cf67f8-6ae2-448e-9c4c-6d933887c0fa", "monto": {"monto": "150.00", "moneda": "BOB"}}
+    -> 200 {"cotizacionId": null, "base": {"monto": "150.00", "moneda": "BOB"}, "comision": {"monto": "0.00", "moneda": "BOB"}, "impuesto": {"monto": "0.00", "moneda": "BOB"}, "costoTotal": {"monto": "0.00", "moneda": "BOB"}, "neto": {"monto": "150.00", "moneda": "BOB"}, "validaHasta": null, "gratuita": true}
+  CU-11 recarga POST /billetera/recargas X-Request-Id=605c75f0-6adc-4ae8-b515-eff05a127883 Idempotency-Key=7bc19977-530b-45b1-addf-291b448259bb
+    pedido: {"cuentaBilleteraId": "c2cf67f8-6ae2-448e-9c4c-6d933887c0fa", "monto": {"monto": "150.00", "moneda": "BOB"}, "medio": "QR"}
+    -> 201 {"ordenRecargaId": "bbb6d935-ca4e-426b-a121-60b1bfa02f1b", "estado": "PENDIENTE", "expiraEn": "2026-12-02T03:00:19.892126Z", "acreditara": {"monto": "150.00", "moneda": "BOB"}, "cobroQr": {"contenido": "<enmascarado>", "origen": "PRUEBA"}}
+  pagar QR de prueba (doble) POST /recargas-de-prueba/bbb6d935-ca4e-426b-a121-60b1bfa02f1b/pago X-Request-Id=c41f1ca6-8bed-4967-82a2-811aac29bea0 Idempotency-Key=7af5cee3-08f1-4e42-b1c7-109c65266814
+    -> 200 {"ordenRecargaId": "bbb6d935-ca4e-426b-a121-60b1bfa02f1b", "transaccionId": "61fcf15c-7543-4e4e-91a4-e7a7bf7c3745", "saldoDespues": {"monto": "150.00", "moneda": "BOB"}}
+  CU-21 aporte de participante 1 POST /aportes/obligaciones/03e87b8c-8dd2-4310-8928-07f01387a93a/pagos X-Request-Id=e7d4e73e-1d8a-4c13-a6d3-dcf9b3b9ec69 Idempotency-Key=cd83fd98-39fc-42fe-8ed4-242cf6db41d0
+    pedido: {"monto": {"monto": "100.00", "moneda": "BOB"}, "canal": "BILLETERA_MOVIL", "referenciaProveedor": "ciclo-cd83fd98"}
+    -> 201 {"pagoId": "604454c1-eb39-4d0c-967e-71350ea755dd", "obligacionId": "03e87b8c-8dd2-4310-8928-07f01387a93a", "estadoObligacion": "PAGADO", "pendiente": {"monto": "0.00", "moneda": "BOB"}, "esNuevo": true}
+  billetera de participante 2 GET /billetera/cuentas/propia?moneda=BOB X-Request-Id=d4ef249d-fd3c-4c29-a2d0-b428ede25184
+    -> 200 {"cuentaId": "044d376a-52ea-4e5d-9626-75ec30811a93", "moneda": "BOB", "estado": "ACTIVA"}
+  cotizar recarga POST /billetera/cotizaciones X-Request-Id=f507e609-7c25-4eaf-b22c-d0927151380f Idempotency-Key=d5cc1b5d-b9cc-45ec-b838-d0328f88e861
+    pedido: {"operacion": "RECARGA", "cuentaBilleteraId": "044d376a-52ea-4e5d-9626-75ec30811a93", "monto": {"monto": "150.00", "moneda": "BOB"}}
+    -> 200 {"cotizacionId": null, "base": {"monto": "150.00", "moneda": "BOB"}, "comision": {"monto": "0.00", "moneda": "BOB"}, "impuesto": {"monto": "0.00", "moneda": "BOB"}, "costoTotal": {"monto": "0.00", "moneda": "BOB"}, "neto": {"monto": "150.00", "moneda": "BOB"}, "validaHasta": null, "gratuita": true}
+  CU-11 recarga POST /billetera/recargas X-Request-Id=91d54c58-24da-450d-9d00-940cb3e6a3f9 Idempotency-Key=d5cc1b5d-b9cc-45ec-b838-d0328f88e861
+    pedido: {"cuentaBilleteraId": "044d376a-52ea-4e5d-9626-75ec30811a93", "monto": {"monto": "150.00", "moneda": "BOB"}, "medio": "QR"}
+    -> 201 {"ordenRecargaId": "3a81e02d-9c4a-452d-92e2-2a474f822d0d", "estado": "PENDIENTE", "expiraEn": "2026-12-02T03:00:20.169719Z", "acreditara": {"monto": "150.00", "moneda": "BOB"}, "cobroQr": {"contenido": "<enmascarado>", "origen": "PRUEBA"}}
+  pagar QR de prueba (doble) POST /recargas-de-prueba/3a81e02d-9c4a-452d-92e2-2a474f822d0d/pago X-Request-Id=a0a5201b-ed2c-4f46-9866-02510f4a73d6 Idempotency-Key=5888707d-24d7-44df-b33a-e6285c0a50f3
+    -> 200 {"ordenRecargaId": "3a81e02d-9c4a-452d-92e2-2a474f822d0d", "transaccionId": "90e576c4-c61b-40dd-9a7f-a1161dc1c38c", "saldoDespues": {"monto": "150.00", "moneda": "BOB"}}
+  CU-21 aporte de participante 2 POST /aportes/obligaciones/35f6799a-49c6-4287-9390-62bd75896024/pagos X-Request-Id=14cbe1dc-3a9c-4c38-bae8-3d649e761fdc Idempotency-Key=f04f4657-b19e-4cb6-9dd7-5ae584cc4d6e
+    pedido: {"monto": {"monto": "100.00", "moneda": "BOB"}, "canal": "BILLETERA_MOVIL", "referenciaProveedor": "ciclo-f04f4657"}
+    -> 201 {"pagoId": "dba101fe-09e2-4137-bd50-a93011c6c422", "obligacionId": "35f6799a-49c6-4287-9390-62bd75896024", "estadoObligacion": "PAGADO", "pendiente": {"monto": "0.00", "moneda": "BOB"}, "esNuevo": true}
+  aviso QR_INTEROP (doble de la pasarela) POST /qr/simulador/avisos-de-pago X-Request-Id=ad72ac89-16a1-4005-aedd-e7ebc5060cc7
+    pedido: {"referenciaProveedor": "SIM-D2604F22CB2440E6"}
+    -> 200 {"estado": "PROCESADO", "webhookId": "0693d619-ed16-4e0e-8e60-d3337add2ee0", "pagoId": "c8d5a787-6ef6-4476-8b22-b72aac3af404", "motivo": null}
+  aviso QR_INTEROP (doble de la pasarela) POST /qr/simulador/avisos-de-pago X-Request-Id=54eb342f-6500-4443-b7b1-f9e3edf86e3b
+    pedido: {"referenciaProveedor": "SIM-FBBFD7A31754274E"}
+    -> 200 {"estado": "PROCESADO", "webhookId": "b114c997-9a40-460d-92e9-8c2048bcd646", "pagoId": "604454c1-eb39-4d0c-967e-71350ea755dd", "motivo": null}
+  aviso QR_INTEROP (doble de la pasarela) POST /qr/simulador/avisos-de-pago X-Request-Id=db6b0d61-abab-4b33-8e28-ab0725f6832e
+    pedido: {"referenciaProveedor": "SIM-95F17680A5D63BC8"}
+    -> 200 {"estado": "PROCESADO", "webhookId": "ce09a563-a29c-4992-b613-dbf1682e9eeb", "pagoId": "dba101fe-09e2-4137-bd50-a93011c6c422", "motivo": null}
+  DUPLICADO del aviso POST /qr/simulador/avisos-de-pago X-Request-Id=17355b8b-5655-47c2-86a6-187f9f70f5f4
+    pedido: {"referenciaProveedor": "SIM-D2604F22CB2440E6"}
+    -> 200 {"estado": "DUPLICADO", "webhookId": "0693d619-ed16-4e0e-8e60-d3337add2ee0", "pagoId": "c8d5a787-6ef6-4476-8b22-b72aac3af404", "motivo": null}
+  INVALIDO aviso de una orden desconocida POST /qr/simulador/avisos-de-pago X-Request-Id=b0f6478e-2027-4acd-8b22-5a4092962df0
+    pedido: {"referenciaProveedor": "SIM-NO-EXISTE"}
+    -> 422 {"codigo": "AP-CU100-11", "mensaje": "La pasarela simulada no emitio esa orden.", "detalle": {}, "trazaId": "b0f6478e-2027-4acd-8b22-5a4092962df0"}
+  base: obligaciones (estado, pendiente) = [('PAGADO', '0.00'), ('PAGADO', '0.00'), ('PAGADO', '0.00')]
+  mayor · asientos generados por P5 (numero, origen, glosa, Σdebe, Σhaber):
+    35 | PAGO | Aporte cobrado, pago c8d5a787-6ef6-4476-8b22-b72aac3af404 | 100.00 | 100.00 | CUADRA
+    36 | PAGO | Aporte cobrado, pago 604454c1-eb39-4d0c-967e-71350ea755dd | 100.00 | 100.00 | CUADRA
+    37 | PAGO | Aporte cobrado, pago dba101fe-09e2-4137-bd50-a93011c6c422 | 100.00 | 100.00 | CUADRA
+      asiento 35: 2.1.01 Dinero electrónico por pagar — usuarios  debe     100.00 haber       0.00 BOB
+      asiento 35: 2.1.02 Dinero electrónico por pagar — grupos    debe       0.00 haber     100.00 BOB
+      asiento 36: 2.1.01 Dinero electrónico por pagar — usuarios  debe     100.00 haber       0.00 BOB
+      asiento 36: 2.1.02 Dinero electrónico por pagar — grupos    debe       0.00 haber     100.00 BOB
+      asiento 37: 2.1.01 Dinero electrónico por pagar — usuarios  debe     100.00 haber       0.00 BOB
+      asiento 37: 2.1.02 Dinero electrónico por pagar — grupos    debe       0.00 haber     100.00 BOB
+    total del tramo: Σdebe=300.00 Σhaber=300.00
+  duplicado: 1er pagoId=c8d5a787-6ef6-4476-8b22-b72aac3af404 2do pagoId=c8d5a787-6ef6-4476-8b22-b72aac3af404 esNuevo=False · filas aportes.pago de esa obligacion=1
+==> P5: PASS — [real, sin dobles salvo las pasarelas de dev del producto] periodo 1 PROGRAMADO; cuota 1 creada por grupo_iniciado, 3/3 obligaciones PAGADO en base; 3/3 aportes PAGADO; duplicado mismo pagoId esNuevo=False filas=1; 3 asientos, cuadran=True; invalidos: canal QR 422 AP-CU21-10, sin clave 400; avisos QR_INTEROP=['PROCESADO', 'PROCESADO', 'PROCESADO', 'DUPLICADO', 422]
+
+## P4b · sorteo (compromiso y revelacion)
+  INVALIDO revelar un sorteo inexistente POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/sorteo/revelacion X-Request-Id=94ae99a5-aba3-40f4-aabf-071d34dafe95 Idempotency-Key=dd9d5d52-b803-4cfa-a703-1c2e1cd5295c
+    pedido: {"sorteoId": "f4af8794-5412-45ac-aed4-3d239a14f8e0"}
+    -> 422 {"codigo": "AP-CU60-02", "mensaje": "Ese sorteo no existe.", "detalle": {}, "trazaId": "94ae99a5-aba3-40f4-aabf-071d34dafe95"}
+  CU-60 compromiso POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/sorteo X-Request-Id=7dbe0e70-f6b6-47ee-b90f-17f45201d9f6 Idempotency-Key=e9df1133-b499-4ea2-840b-3e3a14e02670
+    pedido: {"entropias": ["ciclo-central-c4c01e7e"]}
+    -> 201 {"sorteoId": "558e95f4-a3ce-427e-a99e-239c8eb23e51", "hashSemilla": "6957265a67fd5487c5976ce2e5072f542322d55cc1cf8f642a7620667ef32f08", "algoritmo": "FISHER_YATES_SHA256"}
+  CU-60 revelacion POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/sorteo/revelacion X-Request-Id=a6eaaf81-1212-49e9-8267-d860ea89aee3 Idempotency-Key=12fc98a1-a5eb-4aaf-b5a5-165c05833c29
+    pedido: {"sorteoId": "558e95f4-a3ce-427e-a99e-239c8eb23e51"}
+    -> 200 {"sorteoId": "558e95f4-a3ce-427e-a99e-239c8eb23e51", "verificado": true, "semilla": "81dd15ba-82ab-48be-b852-8af02b80af71353f820f-1d9a-45e1-846a-46a56972a49c", "cuposEnOrden": ["67d9996d-d4d5-4975-b8b0-1923e77c169d", "1c3e4c83-07aa-479a-b9f6-09e04fd80b0d", "88141cf2-54a8-45de-beb7-b974a31dd992"]}
+  revelar OTRA vez (devuelve el original) POST /grupos/a55a65fc-432a-49a0-ac0e-20e42bc16216/sorteo/revelacion X-Request-Id=a1277bb7-cba3-4d4d-bc8c-e5b246b033e2 Idempotency-Key=9b9e21ac-e56e-49cc-8927-e8e1d4e1b538
+    pedido: {"sorteoId": "558e95f4-a3ce-427e-a99e-239c8eb23e51"}
+    -> 200 {"sorteoId": "558e95f4-a3ce-427e-a99e-239c8eb23e51", "verificado": true, "semilla": "81dd15ba-82ab-48be-b852-8af02b80af71353f820f-1d9a-45e1-846a-46a56972a49c", "cuposEnOrden": ["67d9996d-d4d5-4975-b8b0-1923e77c169d", "1c3e4c83-07aa-479a-b9f6-09e04fd80b0d", "88141cf2-54a8-45de-beb7-b974a31dd992"]}
+  [REV5 inyeccion] transparencia APAGADA antes de la verificacion publica
+  verificacion publica (sin sesion) GET /publico/sorteos/558e95f4-a3ce-427e-a99e-239c8eb23e51/verificacion X-Request-Id=a71c5dd6-cfd9-4b0e-a93b-f91f08c4462c
+    -> 500 {"timestamp": "2026-12-02T02:30:33.116+00:00", "path": "/api/v1/publico/sorteos/558e95f4-a3ce-427e-a99e-239c8eb23e51/verificacion", "status": 500, "error": "Internal Server Error", "requestId": "c6a10428-552"}
+  base: turnos=3 · grupo.estado=CONFORMADO
+  paquete del sorteo (lo que transparencia pide a grupos) GET /grupos/sorteos/558e95f4-a3ce-427e-a99e-239c8eb23e51/paquete X-Request-Id=8c1b8d2d-c3eb-483e-934d-ce9924b195a1
+    -> 422 {"codigo": "AP-DOM-01", "mensaje": "conContexto exige una transaccion abierta: SET LOCAL fuera de una transaccion no fija nada", "trazaId": "8c1b8d2d-c3eb-483e-934d-ce9924b195a1"}
+    firma: GET /publico/sorteos/{id}/verificacion 500 verifica=None metodo=None ordenCoincide=None; GET /grupos/sorteos/{id}/paquete 422 AP-DOM-01
+==> P4b·verificacion publica: FAIL — PRODUCT_BUG B2: GET /publico/sorteos/{id}/verificacion -> 500 verifica=None metodo=None; GET /grupos/sorteos/{id}/paquete -> 422 AP-DOM-01 «conContexto exige una transaccion abierta: SET LOCAL fuera de una transaccion no» (trazaId=8c1b8d2d-c3eb-483e-934d-ce9924b195a1)
+==> P4b: PASS — compromiso 201, revelacion verificada, 3 turnos, segunda revelacion identica; invalidos: sorteo inexistente 422 AP-CU60-02, antes de la 1a cuota 422 AP-CU60-11
+
+## P6 · entrega del turno 1 + desembolso
+  beneficiario del turno 1: participante 3c6fcb43… (usuario fb9d3d6c…)
+  INVALIDO cuenta a nombre de OTRA persona (R-SEG-02) POST /cuentas-bancarias X-Request-Id=c32fa446-dc58-4707-bd8d-7b86bff5d31b
+    pedido: {"tipoCuenta": "AHORRO", "entidadFinanciera": "BANCO SINTETICO", "numeroCuenta": "<enmascarado>", "titularNombre": "<enmascarado>", "titularDocumento": "<enmascarado>", "moneda": "BOB"}
+    -> 422 {"codigo": "AP-CU18-01", "mensaje": "El titular de la cuenta no coincide con quien la registra.", "detalle": {}, "trazaId": "c32fa446-dc58-4707-bd8d-7b86bff5d31b"}
+  CU-18 registrar cuenta de destino POST /cuentas-bancarias X-Request-Id=575d74b3-abef-4791-acf6-b8d376f0ad14
+    pedido: {"tipoCuenta": "AHORRO", "entidadFinanciera": "BANCO SINTETICO", "numeroCuenta": "<enmascarado>", "titularNombre": "<enmascarado>", "titularDocumento": "<enmascarado>", "moneda": "BOB"}
+    -> 201 {"cuentaId": "bba500db-f3da-4a04-b2d5-005aa5b2194e", "numeroEnmascarado": "<enmascarado>", "estado": "PENDIENTE", "esNueva": true}
+  CU-18 verificar titularidad POST /cuentas-bancarias/bba500db-f3da-4a04-b2d5-005aa5b2194e/verificacion X-Request-Id=721b3f5c-c9d3-4959-a4db-09c3d5262d34
+    pedido: {"metodo": "MICRODEPOSITO"}
+    -> 200 {"cuentaId": "bba500db-f3da-4a04-b2d5-005aa5b2194e", "estado": "VERIFICADA", "disponibleDesde": "2026-12-03T02:30:33.545592Z", "esNueva": true}
+  cuenta principal POST /cuentas-bancarias/bba500db-f3da-4a04-b2d5-005aa5b2194e/principal X-Request-Id=c8faa8e4-7839-4fa9-977b-f46ded738925
+    -> 200 {"designada": true}
+  disponibilidad (enfriamiento) GET /cuentas-bancarias/bba500db-f3da-4a04-b2d5-005aa5b2194e/disponibilidad X-Request-Id=5732beb5-e31a-49f1-bed1-a6d02f2850d7
+    -> 200 {"disponible": false, "restanteSegundos": 86399, "motivo": "Faltan 23 horas para que la cuenta quede disponible"}
+  sesion TESORERIA POST /sesiones X-Request-Id=9975d858-e82c-4f81-9489-3e73ecf949b9
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "d981d950-1828-41df-add6-12f597ce2ebb", "expiraEn": "2026-12-02T10:30:33.576053Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  sesion RESPONSABLE_RIESGOS POST /sesiones X-Request-Id=970eac4e-e9b8-4232-ab82-447b491c66af
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "ab3ec50a-d88c-4a96-8457-20f5c13cc44c", "expiraEn": "2026-12-02T10:30:33.712746Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  INVALIDO fondea el propio beneficiario POST /entregas/pozo-completo X-Request-Id=6b7e78f4-d85d-4539-a17f-b3f985c04536 Idempotency-Key=0b9b3561-e816-46ce-b92d-8bfc594779fb
+    pedido: {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "periodoId": "a80da1e8-0644-4a68-a75b-e38bd2886822", "turnoId": "40298d33-296e-4f9f-9db5-dc8e9dd24afd", "cupoId": "67d9996d-d4d5-4975-b8b0-1923e77c169d", "beneficiarioId": "3c6fcb43-eb2d-4491-a0a2-95edf46e5051", "metodoDesembolso": "TRANSFERENCIA_BANCARIA", "fechaProgramada": "2026-12-16"}
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "6b7e78f4-d85d-4539-a17f-b3f985c04536"}
+  CU-22 fondear pozo completo POST /entregas/pozo-completo X-Request-Id=16e09917-d3b3-4dc1-be0a-55f4763d1017 Idempotency-Key=ee04e53f-96fd-4459-b199-66b09830f25d
+    pedido: {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "periodoId": "a80da1e8-0644-4a68-a75b-e38bd2886822", "turnoId": "40298d33-296e-4f9f-9db5-dc8e9dd24afd", "cupoId": "67d9996d-d4d5-4975-b8b0-1923e77c169d", "beneficiarioId": "3c6fcb43-eb2d-4491-a0a2-95edf46e5051", "metodoDesembolso": "TRANSFERENCIA_BANCARIA", "fechaProgramada": "2026-12-16"}
+    -> 201 {"entregaId": "74aaf108-e759-4ec4-b90a-95dfe713e6a7", "fondeoId": "14d07699-dc34-4570-a8a7-27a90fc2a693", "estado": "FONDEADO", "pozo": {"monto": "300.00", "moneda": "BOB"}, "confirmado": {"monto": "300.00", "moneda": "BOB"}, "cubiertoMutual": {"monto": "0.00", "moneda": "BOB"}, "cubiertoEmpresa": {"monto": "0.00", "moneda": "BOB"}, "pendiente": {"monto": "0.00", "moneda": "BOB"}, "esNuevo": true}
+  REINTENTO misma clave (no crea otra) POST /entregas/pozo-completo X-Request-Id=8569c811-73bc-4e41-9480-8e1b91150171 Idempotency-Key=ee04e53f-96fd-4459-b199-66b09830f25d
+    pedido: {"grupoId": "a55a65fc-432a-49a0-ac0e-20e42bc16216", "periodoId": "a80da1e8-0644-4a68-a75b-e38bd2886822", "turnoId": "40298d33-296e-4f9f-9db5-dc8e9dd24afd", "cupoId": "67d9996d-d4d5-4975-b8b0-1923e77c169d", "beneficiarioId": "3c6fcb43-eb2d-4491-a0a2-95edf46e5051", "metodoDesembolso": "TRANSFERENCIA_BANCARIA", "fechaProgramada": "2026-12-16"}
+    -> 200 {"entregaId": "74aaf108-e759-4ec4-b90a-95dfe713e6a7", "fondeoId": "14d07699-dc34-4570-a8a7-27a90fc2a693", "estado": "FONDEADO", "pozo": {"monto": "300.00", "moneda": "BOB"}, "confirmado": {"monto": "300.00", "moneda": "BOB"}, "cubiertoMutual": {"monto": "0.00", "moneda": "BOB"}, "cubiertoEmpresa": {"monto": "0.00", "moneda": "BOB"}, "pendiente": {"monto": "0.00", "moneda": "BOB"}, "esNuevo": false}
+  INVALIDO autoriza TESORERIA (no ENTREGA_AUTORIZAR) POST /entregas/74aaf108-e759-4ec4-b90a-95dfe713e6a7/autorizacion X-Request-Id=3df73b9a-e435-43b9-920a-719b939f0e1e
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "3df73b9a-e435-43b9-920a-719b939f0e1e"}
+  CU-22 autorizar (RESPONSABLE_RIESGOS) POST /entregas/74aaf108-e759-4ec4-b90a-95dfe713e6a7/autorizacion X-Request-Id=dcfa0ee8-b4c1-4f01-a7de-91189aa186fb
+    -> 200 {"entregaId": "74aaf108-e759-4ec4-b90a-95dfe713e6a7", "estado": "AUTORIZADA", "autorizadaPor": "a10a1f6c-f406-48a4-9229-1fd1c085a166"}
+  CU-22 ejecucion (RETIRADA en 2.2.0: el contrato dice 410) POST /entregas/74aaf108-e759-4ec4-b90a-95dfe713e6a7/ejecucion X-Request-Id=4298994a-c2b0-4751-aec8-052917c50adb
+    pedido: {"montoEntregado": {"monto": "300.00", "moneda": "BOB"}}
+    -> 410 {"codigo": "AP-CU22-11", "mensaje": "La entrega ya no se cierra a mano: queda entregada al acreditarse el desembolso.", "trazaId": "4298994a-c2b0-4751-aec8-052917c50adb"}
+  proveedores de pago GET /pagos/proveedores X-Request-Id=ef14d3f1-dc39-42fc-b40b-00e8d124d62b
+    -> 200 [{"id": "49214265-b69f-48e5-ab17-2bc90354bb53", "codigo": "QR_INTEROP", "nombre": "<enmascarado>", "tipo": "PASARELA", "activo": true, "soportaWebhook": true, "prioridad": 1}, {"id": "612cdc61-ba8b-429a-b89b-136bb7dcab8c", "codigo": "ACH_INTERBANCARIA", "nombre": "<enmascarado>", "tipo": "BANCO", "activo": false, "soportaWebhook": false, "prioridad": 2}, {"id": "e0af308e-3325-4877-8688-05ee95b37475", "codigo": "BILLETERA_TERCERO", "nombre": "<enmascarado>", "tipo": "BILLETERA", "activo": false, "soportaWebhook": true, "prioridad": 3}, {"id": "1f82315b-f817-446f-96bb-bcf5667aaa47", "codigo": "TARJETA_ADQUIRENCIA", "nombre": "<enmascarado>", "tipo": "PASARELA", "activo": false, "soportaWebhook": true, "prioridad": 5}, {"id": "973df93f-4fd0-486e-9100-07cdda5d0586", "codigo": "BANCO_CUSTODIO", "nombre": "<enmascarado>", "tipo": "BANCO", "activo": false, "soportaWebhook": false, "prioridad": 
+  INVALIDO desembolso con la cuenta en enfriamiento POST /desembolsos X-Request-Id=40c3205b-33db-4d29-a9f3-7779364d1153 Idempotency-Key=6ac423d3-ef66-4b0a-9ba1-cbddde7de53f
+    pedido: {"entregaId": "74aaf108-e759-4ec4-b90a-95dfe713e6a7", "proveedorId": "612cdc61-ba8b-429a-b89b-136bb7dcab8c", "cuentaDestinoId": "<enmascarado>", "glosa": "Entrega turno 1 (ciclo central)", "saldoRetenido": true}
+    -> 422 {"codigo": "AP-CU28-02", "mensaje": "Esa cuenta esta en su ventana de enfriamiento hasta 2026-12-03T02:30:33.545592Z.", "detalle": {}, "trazaId": "40c3205b-33db-4d29-a9f3-7779364d1153"}
+  DOBLE de tiempo: fin del enfriamiento de la cuenta adelantado (bloqueada_hasta = now() - 1 min)
+  INVALIDO saldoRetenido=false POST /desembolsos X-Request-Id=23283083-b3ba-410a-b7de-28e489ce2bbb Idempotency-Key=0ba5c0cb-14af-4f91-9c52-3509235fda1e
+    pedido: {"entregaId": "74aaf108-e759-4ec4-b90a-95dfe713e6a7", "proveedorId": "612cdc61-ba8b-429a-b89b-136bb7dcab8c", "cuentaDestinoId": "<enmascarado>", "glosa": "Entrega turno 1 (ciclo central)", "saldoRetenido": false}
+    -> 422 {"codigo": "AP-CU28-04", "mensaje": "El saldo de la entrega no esta retenido: no se ordena el pago.", "detalle": {}, "trazaId": "23283083-b3ba-410a-b7de-28e489ce2bbb"}
+  CU-28 emitir orden de desembolso POST /desembolsos X-Request-Id=08b8fa84-9b3d-425c-a6b7-b8ebf9e88987 Idempotency-Key=a43faeab-b4bc-44ae-abb4-db4e14704b55
+    pedido: {"entregaId": "74aaf108-e759-4ec4-b90a-95dfe713e6a7", "proveedorId": "612cdc61-ba8b-429a-b89b-136bb7dcab8c", "cuentaDestinoId": "<enmascarado>", "glosa": "Entrega turno 1 (ciclo central)", "saldoRetenido": true}
+    -> 201 {"ordenId": "6771bac2-8e71-419d-9262-19bda8d4f101", "estado": "ENVIADA_A_PROVEEDOR", "claveIdempotencia": "a43faeab-b4bc-44ae-abb4-db4e14704b55", "intentos": 1, "esNueva": true}
+  DUPLICADO misma clave POST /desembolsos X-Request-Id=16c0dd70-cd8f-45c6-b6cc-690589a4dc99 Idempotency-Key=a43faeab-b4bc-44ae-abb4-db4e14704b55
+    pedido: {"entregaId": "74aaf108-e759-4ec4-b90a-95dfe713e6a7", "proveedorId": "612cdc61-ba8b-429a-b89b-136bb7dcab8c", "cuentaDestinoId": "<enmascarado>", "glosa": "Entrega turno 1 (ciclo central)", "saldoRetenido": true}
+    -> 200 {"ordenId": "6771bac2-8e71-419d-9262-19bda8d4f101", "estado": "ENVIADA_A_PROVEEDOR", "claveIdempotencia": "a43faeab-b4bc-44ae-abb4-db4e14704b55", "intentos": 0, "esNueva": false}
+  INVALIDO segunda orden VIVA para la misma entrega POST /desembolsos X-Request-Id=9de33608-3a30-4aa6-bce2-c17a9ad2c448 Idempotency-Key=00667acd-334b-4ddf-9d8a-ad462345cf7d
+    pedido: {"entregaId": "74aaf108-e759-4ec4-b90a-95dfe713e6a7", "proveedorId": "612cdc61-ba8b-429a-b89b-136bb7dcab8c", "cuentaDestinoId": "<enmascarado>", "glosa": "Entrega turno 1 (ciclo central)", "saldoRetenido": true}
+    -> 409 {"codigo": "R-DES-01", "mensaje": "Una orden de desembolso viva por entrega, con clave de idempotencia Ãºnica.", "trazaId": "9de33608-3a30-4aa6-bce2-c17a9ad2c448"}
+  respuesta manual del proveedor (RETIRADA: el contrato dice 410) POST /desembolsos/6771bac2-8e71-419d-9262-19bda8d4f101/respuesta X-Request-Id=2941072e-0844-46ad-bc7e-7ac2124cc487
+    pedido: {"iniciado": "2026-12-02T02:30:34.130802+00:00", "exitoso": true}
+    -> 410 {"codigo": "AP-CU28-08", "mensaje": "La respuesta del proveedor ya no se anota a mano: la confirma el proveedor con su aviso firmado.", "trazaId": "2941072e-0844-46ad-bc7e-7ac2124cc487"}
+  base: entrega.estado=[['AUTORIZADA']] · ordenes de desembolso de la entrega=1
+  mayor · asientos generados por P6 (numero, origen, glosa, Σdebe, Σhaber):
+    total del tramo: Σdebe=0 Σhaber=0
+==> P6·cuenta: PASS — registro 201, verificacion 200 VERIFICADA, disponible=False (enfriamiento); invalido cuenta ajena -> 422 AP-CU18-01
+==> P6: PASS — fondeo 201 FONDEADO pozo=300.00 confirmado=300.00, reintento mismo entregaId esNuevo=False; autorizacion 200 (tesoreria 403, beneficiario fondea 403); ejecucion 410 AP-CU22-11; desembolso 201 ENVIADA_A_PROVEEDOR , duplicado mismo ordenId esNueva=False, segunda orden 409 R-DES-01, enfriamiento 422 AP-CU28-02, saldoRetenido=false 422 AP-CU28-04 [CONTRA DOBLE de tiempo del enfriamiento]
+    firma: orden=ENVIADA_A_PROVEEDOR entrega=AUTORIZADA; POST /desembolsos/{id}/respuesta 410 AP-CU28-08
+==> P6·acreditacion: BLOCKED — la orden queda ENVIADA_A_PROVEEDOR y la entrega AUTORIZADA: la unica via a ACREDITADA (y al asiento ENTREGA del mayor) es el webhook firmado del proveedor de desembolsos (F3.L2.M02), que no existe; la respuesta manual esta retirada -> 410 AP-CU28-08. Proveedor ACH_INTERBANCARIA activo=False y la orden igual quedo ENVIADA_A_PROVEEDOR (observacion)
+
+## Cuadre del mayor
+  consulta: SELECT count(*) FROM (SELECT a.id FROM nucleo_financiero.asiento_contable a JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id GROUP BY a.id HAVING sum(m.debe) <> sum(m.haber)) x
+    -> asientos descuadrados en todo el mayor = 0
+  consulta: SELECT coalesce(sum(m.haber) - sum(m.debe), 0) FROM nucleo_financiero.asiento_contable a JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id WHERE a.origen_tipo = 'PAGO' AND a.grupo_id = 'a55a65fc-432a-49a0-ac0e-20e42bc16216' AND c.codigo = '2.1.02'
+    -> cobrado segun el MAYOR (2.1.02, asientos PAGO del grupo; solo se pago el periodo 1) = 300.00
+    esperado por contrato = montoAporte 100.00 x cupos 3 = 300.00
+    pozo que afirmo entregas (lo calcula aportes desde obligacion_aporte, no desde el mayor) = 300.00
+==> Cuadre: PASS — descuadrados=0; mayor 300.00 == contrato 300.00 == pozo de entregas 300.00
+
+## P7 · obligaciones del periodo 2 (sin dobles)
+  CU-21 generar obligaciones del periodo 2 POST /aportes/periodos/f798e809-e2fb-4e4c-a947-5c450453506a/obligaciones X-Request-Id=c4054a30-61de-4485-9798-71d9c4f12a12 Idempotency-Key=7bf250ca-f76d-4f83-bf4e-b63ca6ce8d7d
+    -> 422 {"codigo": "AP-CU21-04", "mensaje": "Solo un periodo ABIERTO genera obligaciones: este esta PROGRAMADO.", "detalle": {}, "trazaId": "c4054a30-61de-4485-9798-71d9c4f12a12"}
+    firma: POST /aportes/periodos/{id}/obligaciones 422 AP-CU21-04 periodo2=PROGRAMADO
+==> P7·periodo 2: FAIL — PRODUCT_BUG B1: periodo 2 queda PROGRAMADO y ningun servicio lo abre; generar -> 422 AP-CU21-04 (trazaId=c4054a30-61de-4485-9798-71d9c4f12a12)
+
+## Traza del pago (X-Request-Id del cliente de punta a punta)
+  X-Request-Id del pago = e4a0bcb5-8cb3-4c8c-82ce-6219be90f1e2 · pagoId = c8d5a787-6ef6-4476-8b22-b72aac3af404
+  (1) aportes: rechazo del mismo endpoint con X-Request-Id=6c34ae71-a898-4e35-b333-c30b53f6057b devolvio trazaId=6c34ae71-a898-4e35-b333-c30b53f6057b; lineas de log con la traza del pago = 2 (informativo: no determinista por B6)
+  (2) kafka aportaya.aportes.aporte_cobrado de ese pago: trace_id = e4a0bcb5-8cb3-4c8c-82ce-6219be90f1e2
+  (3) nucleo-financiero, consumo de ese pago: traza = sin-traza
+    firma: aportes=si kafka=si nucleo=sin-traza
+==> Traza: FAIL — aportes=si kafka=si nucleo=sin-traza; B5: el evento trae trace_id pero el consumidor de nucleo-financiero registra sin-traza
+
+## X-Request-Id invalido desde el cliente
+  alta publica con X-Request-Id=rev5-no-es-uuid POST /usuarios/verificaciones/correo X-Request-Id=rev5-no-es-uuid Idempotency-Key=bbe8bf2e-6916-4639-add9-978c2bce1e4b
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "7802a057-522d-4152-9553-81e5a517e501", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2026-12-02T02:40:56.477385Z"}
+  cuerpo invalido con X-Request-Id=rev5-no-es-uuid (para leer el trazaId) POST /usuarios/verificaciones/correo X-Request-Id=rev5-no-es-uuid Idempotency-Key=dfe60549-3a6b-4c33-8391-d36c0adce95e
+    pedido: {"correo": "<enmascarado>"}
+    -> 400 {"codigo": "AP-VAL-01", "mensaje": "Revisa los datos del formulario.", "detalle": {"correo": "<enmascarado>"}, "trazaId": "a6154061-f496-0aac-5254-f19456687a96"}
+  cuerpo invalido con X-Request-Id de 32 hex (valido) POST /usuarios/verificaciones/correo X-Request-Id=62385923e4f651aafed12f651b79b1fb Idempotency-Key=ffa76224-a45e-4418-ab0f-6f71062bc677
+    pedido: {"correo": "<enmascarado>"}
+    -> 400 {"codigo": "AP-VAL-01", "mensaje": "Revisa los datos del formulario.", "detalle": {"correo": "<enmascarado>"}, "trazaId": "62385923-e4f6-51aa-fed1-2f651b79b1fb"}
+    firma: invalido: 202, rechazo 400 trazaId_reflejado=False; 32hex: rechazo 400
+==> Traza·id invalido: PASS — X-Request-Id=rev5-no-es-uuid: alta 202 (sin 500), rechazo 400 con trazaId propio de NGINX; 32 hex aceptado (400 trazaId=el enviado (normalizado))
+
+## Reversa de un aporte (cuatro ojos)
+  sesion RESPONSABLE_RIESGOS 1 POST /sesiones X-Request-Id=9ff821db-8f25-4d4f-88d2-3ed25db47ca8
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "1676b7d8-b424-4e8b-9839-ef73530239e3", "expiraEn": "2026-12-02T10:31:00.244728Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  sesion RESPONSABLE_RIESGOS 2 POST /sesiones X-Request-Id=f588151f-daa5-44eb-9f99-ff2d52624882
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "21c8d4e4-fdff-429b-8d26-a64b90dfec5f", "expiraEn": "2026-12-02T10:31:00.39492Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  solicitar reverso POST /billetera/reversos X-Request-Id=ce2d9864-c91f-43b5-92ae-74c83f47f4d7 Idempotency-Key=2079d9d5-5df6-44e5-a983-f88be6ee0b04
+    pedido: {"transaccionOriginalId": "fce5c20d-b64e-4e10-b523-ba378b1494ee", "tipo": "ERROR_OPERATIVO", "motivo": "Prueba de reversa del recorrido de punta a punta (datos sinteticos)"}
+    -> 201 {"solicitudId": "537ceb30-0725-40ee-8019-3ed8f632ce5b", "estado": "SOLICITADA"}
+  INVALIDO autoriza la misma persona POST /billetera/reversos/537ceb30-0725-40ee-8019-3ed8f632ce5b/autorizacion X-Request-Id=06e7a018-3ce4-415f-a27d-36a0d74c9acf
+    -> 422 {"codigo": "AP-CU14-02", "mensaje": "La segunda firma tiene que ser de otra persona.", "detalle": {}, "trazaId": "06e7a018-3ce4-415f-a27d-36a0d74c9acf"}
+  autoriza OTRA persona POST /billetera/reversos/537ceb30-0725-40ee-8019-3ed8f632ce5b/autorizacion X-Request-Id=f2e642c6-1de4-474d-a717-2a7253f7cca7
+    -> 201 {"reversoId": "c7c6fa9a-aceb-4080-9502-01a076ad0b37", "transaccionReversoId": "67f3dc40-9f43-4073-adee-74c9f08c0937", "generaObligacionDeRestitucion": false}
+  LIMITE autorizar otra vez POST /billetera/reversos/537ceb30-0725-40ee-8019-3ed8f632ce5b/autorizacion X-Request-Id=6a24f017-8f75-4102-9b84-3fb1e4026ed9
+    -> 422 {"codigo": "AP-CU14-05", "mensaje": "Esa solicitud de reverso ya fue resuelta.", "detalle": {}, "trazaId": "6a24f017-8f75-4102-9b84-3fb1e4026ed9"}
+  reverso EJECUTADO; transaccion espejo en la billetera = 1
+  mayor · asientos generados por la reversa (numero, origen, glosa, Σdebe, Σhaber):
+    total del tramo: Σdebe=0 Σhaber=0
+    firma: solicitar 201; misma persona 422 AP-CU14-02; otra persona 201; otra vez 422 AP-CU14-05; reverso=EJECUTADO; espejo en billetera=1; contra-asientos en el mayor=0
+==> Reversa: FAIL — solicitar 201; misma persona 422 AP-CU14-02; otra persona 201; otra vez 422 AP-CU14-05; reverso=EJECUTADO; espejo en billetera=1; contra-asientos en el mayor=0; el asiento original sigue (1); B7: reverso EJECUTADO en la billetera SIN contra-asiento en el mayor
+
+## tabla paso -> veredicto
+| P1 | PASS | [real; buzon y S3 contra doble] alta ee6bbc54… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver |
+| P2 | PASS | [real; la persona viene de P1] organizador habilitado (rol True), grupo a55a65fc… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400 |
+| P3 | PASS | [real; altas con buzon y S3 contra doble] cupos ocupados 3/4 (>= 75 %); invalido iniciar con menos -> 422 AP-CU69-16 |
+| P4a | PASS | CONFORMADO con 3 cupos y 3 periodos; sorteo antes de la primera cuota -> 422 AP-CU60-11 |
+| P5 | PASS | [real, sin dobles salvo las pasarelas de dev del producto] periodo 1 PROGRAMADO; cuota 1 creada por grupo_iniciado, 3/3 obligaciones PAGADO en base; 3/3 aportes PAGADO; duplicado mismo pagoId esNuevo=False filas=1; 3 asientos, cuadran=True; invalidos: canal QR 422 AP-CU21-10, sin clave 400; avisos QR_INTEROP=['PROCESADO', 'PROCESADO', 'PROCESADO', 'DUPLICADO', 422] |
+| P4b·verificacion publica | FAIL | PRODUCT_BUG B2: GET /publico/sorteos/{id}/verificacion -> 500 verifica=None metodo=None; GET /grupos/sorteos/{id}/paquete -> 422 AP-DOM-01 «conContexto exige una transaccion abierta: SET LOCAL fuera de una transaccion no» (trazaId=8c1b8d2d-c3eb-483e-934d-ce9924b195a1) |
+| P4b | PASS | compromiso 201, revelacion verificada, 3 turnos, segunda revelacion identica; invalidos: sorteo inexistente 422 AP-CU60-02, antes de la 1a cuota 422 AP-CU60-11 |
+| P6·cuenta | PASS | registro 201, verificacion 200 VERIFICADA, disponible=False (enfriamiento); invalido cuenta ajena -> 422 AP-CU18-01 |
+| P6 | PASS | fondeo 201 FONDEADO pozo=300.00 confirmado=300.00, reintento mismo entregaId esNuevo=False; autorizacion 200 (tesoreria 403, beneficiario fondea 403); ejecucion 410 AP-CU22-11; desembolso 201 ENVIADA_A_PROVEEDOR , duplicado mismo ordenId esNueva=False, segunda orden 409 R-DES-01, enfriamiento 422 AP-CU28-02, saldoRetenido=false 422 AP-CU28-04 [CONTRA DOBLE de tiempo del enfriamiento] |
+| P6·acreditacion | BLOCKED | la orden queda ENVIADA_A_PROVEEDOR y la entrega AUTORIZADA: la unica via a ACREDITADA (y al asiento ENTREGA del mayor) es el webhook firmado del proveedor de desembolsos (F3.L2.M02), que no existe; la respuesta manual esta retirada -> 410 AP-CU28-08. Proveedor ACH_INTERBANCARIA activo=False y la orden igual quedo ENVIADA_A_PROVEEDOR (observacion) |
+| Cuadre | PASS | descuadrados=0; mayor 300.00 == contrato 300.00 == pozo de entregas 300.00 |
+| P7·periodo 2 | FAIL | PRODUCT_BUG B1: periodo 2 queda PROGRAMADO y ningun servicio lo abre; generar -> 422 AP-CU21-04 (trazaId=c4054a30-61de-4485-9798-71d9c4f12a12) |
+| Traza | FAIL | aportes=si kafka=si nucleo=sin-traza; B5: el evento trae trace_id pero el consumidor de nucleo-financiero registra sin-traza |
+| Traza·id invalido | PASS | X-Request-Id=rev5-no-es-uuid: alta 202 (sin 500), rechazo 400 con trazaId propio de NGINX; 32 hex aceptado (400 trazaId=el enviado (normalizado)) |
+| Reversa | FAIL | solicitar 201; misma persona 422 AP-CU14-02; otra persona 201; otra vez 422 AP-CU14-05; reverso=EJECUTADO; espejo en billetera=1; contra-asientos en el mayor=0; el asiento original sigue (1); B7: reverso EJECUTADO en la billetera SIN contra-asiento en el mayor |
+
+evidencia: /home/user/PasanakuBackend/docs/trabajo/2026-12-01-rev5-punta-a-punta/evidencia/v3/mutar/recorrido-20261202-022954.txt
+DESVIO: P4b·verificacion publica dio FAIL pero con OTRA firma: «GET /publico/sorteos/{id}/verificacion 500 verifica=None metodo=None ordenCoincide=None; GET /grupos/sorteos/{id}/paquete 422 AP-DOM-01» (esperada «GET /publico/sorteos/{id}/verificacion 200 verifica=False metodo=NO_DISPONIBLE ordenCoincide=False; GET /grupos/sorteos/{id}/paquete 422 AP-DOM-01»)
+RESULTADO: DISTINTO de lo esperado
+RC_MAIN= 1
+RC=1

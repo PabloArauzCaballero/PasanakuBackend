@@ -1,4 +1,4 @@
-> **AVANCE: 6 / 6 — 100,0 %.** 2.ª vuelta (`b67755c1`): **FAIL — cambios requeridos**. 9 resueltos y 2 parciales de la 1.ª; nuevos abiertos: 0 Bloqueante · 2 Alta · 4 Media (R5-12…R5-16, con R5-03 y R5-05 parciales).
+> **AVANCE: 7 / 7 — 100,0 %.** 3.ª vuelta (`25559c9e`): **PASS con observaciones** — R5-12…R5-16 resueltos; abiertos 0 Bloqueante · 0 Alta · 1 Media (R5-17, B7 sub-descrito) · 2 Baja (R5-18, R5-19).
 
 # Reporte — REV5 · revisión de `claude/mvp-ejec5-punta-a-punta` (`028bf0e2`)
 
@@ -15,6 +15,8 @@
 | H1.S1.M5 | Publicación | `git push` + `send_message` a la orquestadora | ver chat |
 | H2.S1.M1 | 2.ª vuelta | clon limpio de `b67755c1` + `ciclo_central_stack.sh` + recorrido ×2 + inyección de fallo + `X-Request-Id` inválido | stack RC=0 16/16; recorrido RC=0 ×2; con transparencia caída RC=0 (R5-13); `X-Request-Id` no UUID → 500 (R5-12) — `evidencia/v2/`, `evidencia/v2-stack*.txt` |
 
+| H3.S1.M1 | 3.ª vuelta | clon limpio de `25559c9e` + stack + recorrido ×2 + `--mutar transparencia` + inyección propia + NGINX mutado + `.env` ausentes + `ci_pasos.sh` | stack RC=0 16/16; recorrido RC=0 ×2; mutaciones RC=1 ×3; sin `.env` RC=9; ci FALLOS: ninguno — `evidencia/v3/` |
+
 ## A medias
 ninguna
 
@@ -28,6 +30,7 @@ Ver [INFORME.md](./INFORME.md) y `evidencia/`. `huellaDispositivo` enmascarada a
 O2/O3/O4 no re-ejercitados; caída del dependido y duplicado Kafka no ejercitados (se señala que faltan); B3 solo en código.
 
 ## Desvíos del plan
+- 3.ª vuelta: un intento de mutación de NGINX no se aplicó (sed -i y bind mount); se declara y se repitió bien.
 - 2.ª vuelta: un primer arranque se hizo con el volumen de Postgres de la 1.ª vuelta todavía vivo (el `--bajar` previo falló con dockerd caído). Se descartó como prueba de R5-02 y se repitió con 0 volúmenes; solo se usa para R5-14.
 - Inyección de fallo con un envoltorio en el scratchpad que reemplaza `http()` del recorrido; el guion de EJEC5 no se modificó.
 - Generé `despliegue/compose/servicios.yml` a mano (gitignored, no se commitea) para poder seguir tras el RC=5.
