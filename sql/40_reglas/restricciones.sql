@@ -3009,8 +3009,15 @@ BEGIN
   IF TG_OP = 'INSERT' OR NEW.estado IN ('CREADA', 'ENVIADA_A_PROVEEDOR', 'EN_PROCESO', 'ACREDITADA') THEN
     v_motivo := entregas.fn_des_cuenta_no_apta(NEW.cuenta_destino_id, NEW.entrega_id);
     IF v_motivo IS NOT NULL THEN
-      RAISE EXCEPTION 'R-DES-02: la cuenta destino % no esta apta para la entrega % (%)',
-                      NEW.cuenta_destino_id, NEW.entrega_id, v_motivo;
+      -- El motivo dicho en palabras, igual que antes de R10-18, y su codigo al final para quien lo filtre.
+      RAISE EXCEPTION 'R-DES-02: la cuenta destino % %, entrega % (%)',
+                      NEW.cuenta_destino_id,
+                      CASE v_motivo
+                        WHEN 'NO_VERIFICADA' THEN 'no está verificada'
+                        WHEN 'SIN_REFERENCIA_DEL_VERIFICADOR' THEN 'no tiene referencia del verificador'
+                        WHEN 'EN_ENFRIAMIENTO' THEN 'está en enfriamiento'
+                        ELSE 'no es del beneficiario' END,
+                      NEW.entrega_id, v_motivo;
     END IF;
   END IF;
   RETURN NEW;
