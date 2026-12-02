@@ -92,8 +92,7 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
 
         // Un solo vigente, y es el nuevo.
         assertThat(contarDe(
-                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion"
-                                + " WHERE usuario_id = ? AND vigente_hasta IS NULL",
+                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta IS NULL",
                         usuario))
                 .isEqualTo(1);
         assertThat(contarDe(
@@ -164,8 +163,7 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
 
         assertThat(cerradas).isZero();
         assertThat(contarDe(
-                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion"
-                                + " WHERE usuario_id = ? AND vigente_hasta IS NULL",
+                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta IS NULL",
                         usuario))
                 .isEqualTo(1);
     }
