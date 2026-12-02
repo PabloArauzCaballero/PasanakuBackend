@@ -28,7 +28,7 @@ import org.springframework.web.client.RestClient;
 class CuotasDelPeriodoPorHttpTest {
 
     private static final UUID PERIODO = UUID.randomUUID();
-    private static final String TOKEN = "token-de-servicio-grupos";
+    private static final String TOKEN_DE_SERVICIO = "token-de-servicio-grupos";
 
     private HttpServer servidor;
     private volatile int estado = 200;
@@ -70,7 +70,7 @@ class CuotasDelPeriodoPorHttpTest {
     }
 
     private CuotasDelPeriodoPorHttp cliente() {
-        return new CuotasDelPeriodoPorHttp(constructor, url, CredencialDeServicio.fija(TOKEN));
+        return new CuotasDelPeriodoPorHttp(constructor, url, CredencialDeServicio.fija(TOKEN_DE_SERVICIO));
     }
 
     @Test
@@ -80,7 +80,7 @@ class CuotasDelPeriodoPorHttpTest {
         cuerpo = "{\"periodoId\":\"" + PERIODO + "\"}";
 
         assertThat(cliente().delPeriodo(PERIODO)).contains(Estado.CON_CUOTAS);
-        assertThat(pedidos).containsExactly("/aportes/periodos/" + PERIODO + "/recaudo Bearer " + TOKEN);
+        assertThat(pedidos).containsExactly("/aportes/periodos/" + PERIODO + "/recaudo Bearer " + TOKEN_DE_SERVICIO);
     }
 
     @Test
