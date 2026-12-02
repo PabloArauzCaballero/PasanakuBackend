@@ -70,8 +70,8 @@ class CU18VerificacionIdempotenciaTest extends BaseDeVerificacionPorOperador {
     }
 
     @Test
-    @DisplayName("Limite · dos operadores con claves distintas sobre una PENDIENTE a la vez: una decision, el otro 409"
-            + " AP-CU18-12")
+    @DisplayName("concurrencia · P-25 · LIMITE · dos operadores con claves distintas sobre una PENDIENTE a la"
+            + " vez: una decision, el otro 409 AP-CU18-12")
     void dosOperadoresConcurrentes() throws Exception {
         Cuenta c = pendiente();
         ContextoSesion op1 = operador();

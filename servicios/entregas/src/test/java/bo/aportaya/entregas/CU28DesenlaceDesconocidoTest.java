@@ -43,8 +43,9 @@ class CU28DesenlaceDesconocidoTest extends EscenarioDeDesembolso {
     String resultadoDelIntento(UUID ordenId) {
         return dslFixtura
                 .fetchValue(
-                        "SELECT resultado FROM entregas.intento_desembolso"
-                                + " WHERE orden_desembolso_id = ? AND numero_intento = 1",
+                        """
+                        SELECT resultado FROM entregas.intento_desembolso
+                        WHERE orden_desembolso_id = ? AND numero_intento = 1""",
                         ordenId)
                 .toString();
     }
@@ -54,8 +55,9 @@ class CU28DesenlaceDesconocidoTest extends EscenarioDeDesembolso {
         Caso c = caso(true, true);
         SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "r28-" + UUID.randomUUID()), tesoreria));
         dslFixtura.execute(
-                "UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'PENDIENTE', verificada_en = NULL"
-                        + " WHERE id = ?",
+                """
+                UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'PENDIENTE', verificada_en = NULL
+                WHERE id = ?""",
                 c.cuentaId());
         transaccion.execute(t -> desembolsoCU.anotarRespuesta(
                 new EntradaRespuesta(o.ordenId(), arranco(), false, null, codigo, "respuesta del banco"), tesoreria));
@@ -72,8 +74,9 @@ class CU28DesenlaceDesconocidoTest extends EscenarioDeDesembolso {
     record Resultado(String intento, String anulacion, String estadoFinal, int preguntasAlProveedor) {}
 
     @Test
-    @DisplayName("Dada una orden RETENIDA cuyo proveedor contesto exitoso=false SIN codigo · Cuando se anula con el"
-            + " proveedor en «no se» · Entonces el intento es TIMEOUT y queda ANULACION_PENDIENTE (no CANCELADA)")
+    @DisplayName("Dada una orden RETENIDA cuyo proveedor contestó un fallo sin código · Cuando se anula sin que"
+            + " el proveedor sepa si pagó · Entonces el intento queda TIMEOUT y la orden ANULACION_PENDIENTE,"
+            + " nunca CANCELADA")
     void sinCodigoEsDesenlaceDesconocido() throws IOException {
         var r = unCaso(null, true);
         assertThat(r.intento()).isEqualTo("TIMEOUT");
@@ -83,8 +86,9 @@ class CU28DesenlaceDesconocidoTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dado un codigo que no esta en la lista de «no ejecutada» (SIN_RESPUESTA) · Cuando se anula · Entonces"
-            + " TIMEOUT y ANULACION_PENDIENTE")
+    @DisplayName("Dada una orden RETENIDA cuyo proveedor contestó un código que no es de no ejecutada · Cuando"
+            + " se anula sin que el proveedor sepa si pagó · Entonces el intento queda TIMEOUT y la orden"
+            + " ANULACION_PENDIENTE")
     void codigoNoListadoEsDesenlaceDesconocido() throws IOException {
         var r = unCaso("SIN_RESPUESTA", true);
         assertThat(r.intento()).isEqualTo("TIMEOUT");
@@ -93,8 +97,8 @@ class CU28DesenlaceDesconocidoTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Limite: un codigo de «no ejecutada» escrito distinto (minusculas, espacios) no cuenta como tal ·"
-            + " Entonces TIMEOUT: ante la duda, no se anula sin el proveedor")
+    @DisplayName("rechaza · R10-28 · LIMITE · un codigo de no ejecutada escrito distinto (minusculas, espacios)"
+            + " no cuenta como tal: TIMEOUT y ANULACION_PENDIENTE, no se anula sin el proveedor")
     void codigoEscritoDistintoNoSeNormaliza() throws IOException {
         var r = unCaso(" cuenta_cerrada ", true);
         assertThat(r.intento()).isEqualTo("TIMEOUT");
@@ -102,8 +106,8 @@ class CU28DesenlaceDesconocidoTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dado CUENTA_CERRADA (no ejecutada, definitiva) · Cuando el proveedor la contesta · Entonces el"
-            + " intento es FALLIDO y la orden RECHAZADA")
+    @DisplayName("Dada una orden enviada al proveedor · Cuando el proveedor contesta CUENTA_CERRADA · Entonces"
+            + " el intento queda FALLIDO y la orden RECHAZADA")
     void noEjecutadaDefinitivaSigueFallido() throws IOException {
         var r = unCaso("CUENTA_CERRADA", false);
         assertThat(r.intento()).isEqualTo("FALLIDO");
@@ -111,8 +115,8 @@ class CU28DesenlaceDesconocidoTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dado CUENTA_INACTIVA (no ejecutada, reintentable) · Cuando se anula la RETENIDA · Entonces FALLIDO y"
-            + " CANCELADA sin preguntarle al proveedor")
+    @DisplayName("Dada una orden RETENIDA cuyo proveedor contestó CUENTA_INACTIVA · Cuando se anula · Entonces"
+            + " el intento queda FALLIDO y la orden CANCELADA sin preguntarle al proveedor")
     void noEjecutadaReintentableSeCancela() throws IOException {
         var r = unCaso("CUENTA_INACTIVA", true);
         assertThat(r.intento()).isEqualTo("FALLIDO");

@@ -30,9 +30,9 @@ class CU18RevisionPorSegundoOperadorTest extends BaseDeVerificacionPorOperador {
     }
 
     @Test
-    @DisplayName(
-            "Dada una cuenta RECHAZADA por el operador A · Cuando el titular la vuelve a registrar · Entonces es la"
-                    + " MISMA cuenta, queda EN_REVISION, el pedido queda en la bitacora y se anuncia sin datos de la cuenta")
+    @DisplayName("Dada una cuenta RECHAZADA por un operador · Cuando su titular la vuelve a registrar · Entonces"
+            + " es la misma cuenta y queda EN_REVISION · Y el pedido queda en la bitácora y se anuncia sin"
+            + " datos de la cuenta")
     void reRegistrarPideRevision() {
         Rechazada r = rechazadaConRevisionPedida();
         UUID id = r.cuenta().cuentaId();
@@ -64,8 +64,9 @@ class CU18RevisionPorSegundoOperadorTest extends BaseDeVerificacionPorOperador {
     }
 
     @Test
-    @DisplayName("Dada una cuenta EN_REVISION que rechazo A · Cuando el operador B la verifica con su segundo factor ·"
-            + " Entonces queda VERIFICADA con enfriamiento, hay DOS decisiones y la de A sigue intacta (append-only)")
+    @DisplayName("Dada una cuenta EN_REVISION que rechazó un operador · Cuando otro operador la verifica con su"
+            + " segundo factor · Entonces la cuenta queda VERIFICADA con enfriamiento · Y la decisión"
+            + " anterior sigue intacta en otra fila")
     void segundoOperadorVerifica() {
         Rechazada r = rechazadaConRevisionPedida();
         UUID id = r.cuenta().cuentaId();

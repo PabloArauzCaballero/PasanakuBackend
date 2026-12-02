@@ -259,6 +259,22 @@ Entonces el intento queda TIMEOUT y no FALLIDO, porque no se sabe si pagó
 Dada una orden enviada al proveedor
 Cuando el proveedor contesta un error que no deja dudas
 Entonces el intento queda FALLIDO
+
+Dada una orden RETENIDA cuyo proveedor contestó un fallo sin código
+Cuando se anula sin que el proveedor sepa si pagó
+Entonces el intento queda TIMEOUT y la orden ANULACION_PENDIENTE, nunca CANCELADA
+
+Dada una orden RETENIDA cuyo proveedor contestó un código que no es de no ejecutada
+Cuando se anula sin que el proveedor sepa si pagó
+Entonces el intento queda TIMEOUT y la orden ANULACION_PENDIENTE
+
+Dada una orden enviada al proveedor
+Cuando el proveedor contesta CUENTA_CERRADA
+Entonces el intento queda FALLIDO y la orden RECHAZADA
+
+Dada una orden RETENIDA cuyo proveedor contestó CUENTA_INACTIVA
+Cuando se anula
+Entonces el intento queda FALLIDO y la orden CANCELADA sin preguntarle al proveedor
 ```
 
 ## Ver también
