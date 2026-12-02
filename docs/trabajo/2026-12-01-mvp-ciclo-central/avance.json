@@ -5,22 +5,30 @@
    "paso": "Dinero",
    "superficie": "Backend",
    "microtarea": "B-01 reembolso negativo → error de contrato",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H1.S1.M2",
    "paso": "Dinero",
    "superficie": "Backend",
    "microtarea": "B-02 `clave_idempotencia` en tablas de dinero",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H1.S1.M8",
    "paso": "Dinero",
    "superficie": "Backend",
    "microtarea": "B-09 / R1-01 serializar la devolución de comisión (CU-33)",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H1.S1.M9",
+   "paso": "Dinero",
+   "superficie": "Backend",
+   "microtarea": "B-23 devolución de comisión sin nota de crédito con rol de riesgos",
    "estado": "EN CURSO",
    "hecho": 0
   },
@@ -284,7 +292,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 00:56 UTC"
+   "value": "2026-12-02 01:00 UTC"
   },
   {
    "label": "Origen",
