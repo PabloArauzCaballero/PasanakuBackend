@@ -209,3 +209,107 @@ salida literal completa en `evidencia/H3-ci-pasos.txt`.
 - `moneda` del cierre declarada **requerida y nullable** (la clave siempre viaja; el valor puede ser null) para que la UI
   distinga «no registrada» de «no enviada».
 - AP-CU51-07 (recaudo en dos monedas) se mantiene: `cierre_diario` guarda UNA moneda por día.
+
+---
+
+# H4 — B-47 (S1, dinero): el reverso no dejaba contra-asiento en el mayor
+
+- Origen: orquestadora (2026-12-02), hallado por EJEC-5 (`claude/mvp-ejec5-punta-a-punta` @ 25559c9e, fallo B7).
+- Commits: `8bfcde17` (fix + pruebas) y siguientes (evidencia de cierre).
+- **Aclaración de estado:** la orquestadora indicó que esta rama ya está integrada, pero `origin/dev` sigue en `da44e755`
+  y no contiene ningún commit de EJEC-7. B-47 va como commits nuevos sobre la misma rama.
+
+## Causa raíz (demostrada)
+
+`CU14ReversarTransaccion.ejecutar` escribía el espejo en billetera con `libro.registrar(...)` (sin vínculo a asiento) y
+**nunca llamaba a CU-24**, aunque la especificación de CU-14 (paso 3: «se genera el asiento_contable de reversa con
+`asiento_reversa_id`») lo exigía. Además, nada en la base impedía dos contra-asientos del mismo original.
+
+## Corrección
+
+1. `ReversoRepositorio.original` lee `transaccion_billetera.asiento_contable_id`.
+2. `CU14ReversarTransaccion.ejecutar`: si la original tiene asiento, escribe PRIMERO el contra-asiento con
+   `CU24RegistrarAsiento.reversar` (inverso exacto, `REVERSADO`, `asiento_reversa_id` = original), y el espejo nace
+   apuntándolo (`libro.registrarVinculada(..., new Vinculos(empty, contraAsiento), ...)`). Es el mismo orden que
+   `ConsumoDeAportes`. Todo ocurre en la **misma transacción de base** (`autorizar` es `@Transactional` + `conContexto`): o
+   se escriben los dos o ninguno. Si la original no tiene asiento, el comportamiento es idéntico al anterior
+   (`registrar` = `registrarVinculada` con `Vinculos.ninguno()`): no se inventa un asiento.
+3. **R-AUD-15** (base): `CREATE UNIQUE INDEX IF NOT EXISTS uq_asiento_contable_reversa_unica ON asiento_contable
+   (asiento_reversa_id) WHERE asiento_reversa_id IS NOT NULL`, declarado en `docs/Restricciones.md` y generado por
+   `generar_ddl.py`. `erroresCatalogo` lo mapea: `uq_asiento_contable_reversa_unica=R-AUD-15`.
+4. La glosa del contra-asiento es `Reversa: CU-14 <tipo>, solicitud <id>`. No copia el motivo, que es texto libre del
+   operador (regla 90.2.1).
+
+## Pruebas (`CU14ContraAsientoTest`, rol real `SET LOCAL ROLE svc_nucleo_financiero`, `app.rol = BACKOFFICE`)
+
+| Caso | Antes del fix | Después |
+|---|---|---|
+| Reversa simple de un aporte con asiento: contra-asiento inverso exacto, espejo enlazado, cuadre | FAIL «Expected size: 1 but was: 0» | PASS |
+| Reversa duplicada: misma clave → misma solicitud; autorizar otra vez → `AP-CU14-05`; otra solicitud → `AP-CU14-01`; 1 contra-asiento | FAIL (0) | PASS |
+| Doble autorización concurrente (2 hilos): uno `OK`, otro `AP-CU14-05`; 1 contra-asiento | FAIL (0) | PASS |
+| `rechaza por R-AUD-15`: un INSERT directo de otro inverso del mismo original lo rechaza la base | FAIL (la base lo aceptaba) | PASS |
+| Original sin asiento (transferencia P2P): espejo sin asiento, 0 asientos nuevos | PASS | PASS |
+| Reversa **parcial** | SKIP: el contrato no la admite (`EntradaReverso` = `transaccionOriginalId, tipo, motivo`, sin monto, `additionalProperties: false`) | — |
+
+Clasificaciones (regla 80.4), con evidencia en `evidencia/H4-*`:
+- **TEST_BUG (mío):** la primera corrida usaba `app.rol = PARTICIPANTE`. La política `pol_movimiento_billetera_titular`
+  solo deja ver movimientos ajenos a `BACKOFFICE`, `CUMPLIMIENTO` o `AUDITOR`, y R-BIL-01 fallaba al commit
+  («sin movimientos»). `REVERSO_AUTORIZAR` es un permiso de operador (token `BACKOFFICE`, como `CU14ReversosTest`).
+  Corregido al contexto real.
+- **TEST_BUG (preexistente):** `CUConsumoDeAportesTest.reversaDelAporte` llamaba a mano a CU-24 y después a CU-14 para
+  «compensar» el aporte: codificaba el defecto. Con el fix, la llamada manual es un segundo inverso y R-AUD-15 la
+  rechaza. Se sacó el paso manual **sin quitar ninguna aserción** y se agregó una (el espejo apunta al contra-asiento).
+
+Mutantes (`evidencia/H4-mutantes.txt`): M1, que escribe el contra-asiento pero no enlaza el espejo, muere con 2 FAIL. M2, que no escribe el contra-asiento, es el código previo al fix: muere con 4 FAIL.
+
+## Regla 91.6 (dinero)
+
+1. **Asientos generados** (`evidencia/H4-dinero-91-6.txt`, corrida real, ids sintéticos):
+   ```text
+   ASIENTO …4160 | CONFIRMADO | reversa_de=-       | debe=500.00 | haber=500.00 | lineas=[SG|0.00|500.00|BOB, SU|500.00|0.00|BOB]
+   ASIENTO …e319 | REVERSADO  | reversa_de=…4160   | debe=500.00 | haber=500.00 | lineas=[SG|500.00|0.00|BOB, SU|0.00|500.00|BOB]
+   ```
+2. **Idempotencia:** reintento con la misma clave → misma solicitud; segunda autorización → `AP-CU14-05`; dos
+   autorizaciones concurrentes → una sola ejecución. En los tres casos hay 1 contra-asiento y 1 transacción `REVERSO`. La
+   base lo sostiene con R-AUD-15.
+3. **Cuadre** mayor contra billetera (consulta `CU14ContraAsientoTest.CUADRE`, pegada en la prueba): sobre el par
+   original + espejo, `billetera_movida=1000.00, mayor_debe=1000.00, mayor_haber=1000.00,
+   billeteras_sin_volver_a_cero=0, cuentas_del_mayor_sin_volver_a_cero=0`.
+4. **Caso de reversa:** el contra-asiento intercambia debe y haber cuenta por cuenta, con la misma moneda (R-AUD-12);
+   el original queda intacto (`CONFIRMADO`, 2 líneas).
+5. **Redondeo:** no aplica. El inverso copia los importes exactos de cada línea (`DECIMAL`), sin división ni conversión.
+
+## Datos existentes (H4.S1.M5) — DECISION_REQUIRED de Pablo
+
+- En semillas: **0**. Ninguna semilla (`60_semillas`, `61_dev`, `seeders/`) crea reversos. En una base sembrada como en la
+  CI, la consulta de detección da 0 (`evidencia/H4-S1-M5-datos-existentes.txt`).
+- En datos reales (servidor TEST, stack de EJEC-5): **no verificado**, porque no hay acceso desde esta sesión. El recorrido
+  de EJEC-5 dejó al menos un reverso EJECUTADO sin contra-asiento en su stack descartable.
+- **No se corrigió nada a mano.** Plan propuesto, que decide Pablo:
+  1. Detectar con la consulta de solo lectura:
+     ```sql
+     SELECT r.id, r.transaccion_original_id, o.asiento_contable_id
+       FROM nucleo_financiero.reverso_transaccion r
+       JOIN nucleo_financiero.transaccion_billetera o ON o.id = r.transaccion_original_id
+      WHERE r.estado = 'EJECUTADO' AND o.asiento_contable_id IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable c
+                         WHERE c.asiento_reversa_id = o.asiento_contable_id);
+     ```
+  2. Por cada fila, escribir el contra-asiento retroactivo con CU-24 `reversar` desde un trabajo idempotente (por
+     `reverso_transaccion.id`, con fecha contable del día del reverso o del período abierto, según decida contabilidad).
+     El espejo ya escrito queda sin `asiento_contable_id`, porque el libro es append-only: el vínculo lo lleva
+     `asiento_reversa_id`.
+  3. Antes de aplicar R-AUD-15 sobre una base con datos, verificar que no haya duplicados:
+     `SELECT asiento_reversa_id, count(*) FROM nucleo_financiero.asiento_contable WHERE asiento_reversa_id IS NOT NULL
+     GROUP BY 1 HAVING count(*) > 1;` debe dar 0, o el `CREATE UNIQUE INDEX` falla y corta `aplicar.sql`.
+
+## Riesgos residuales (B-47)
+
+- `CREATE UNIQUE INDEX` (sin `CONCURRENTLY`, como el precedente `uq_reembolso_clave`) toma un bloqueo de escritura
+  breve sobre `asiento_contable` al aplicarse. Es aceptable por su tamaño actual; regla 97.3.3.
+- Si otro camino (p. ej. `ConsumoDeAsientos` con un evento `*_reversada`) intentara reversar un asiento que CU-14 ya
+  reversó, `originalSinReversar` no lo encuentra y el evento queda en reintento (`AP-CU24-06`). Hoy no existe ese cruce:
+  las transacciones con asiento enlazado vienen de `ConsumoDeAportes`, no de eventos. Queda registrado.
+- Reversar una transacción `REVERSO`, que también tiene contra-asiento: no está ejercitado.
+- La restitución (AP-CU14-03) no escribe espejo ni contra-asiento: billetera y mayor quedan sin cambios y la deuda va
+  por el evento `restitucion_requerida`. No hay prueba de restitución sobre una original **con** asiento.
