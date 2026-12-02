@@ -1,6 +1,6 @@
 # Reporte — REV10 · revisión de `claude/mvp-ejec10-entregas-stepup` (66a6bcc7)
 
-> **AVANCE: 27 / 27 — 100 %.** 4.ª pasada (93fccb49): **FAIL** — R10-21 Alta (anular con evidencia real → 500 por `ck_evidencia_step_up_entrega_acto`), R10-22 Media (identidad v2 sin `ANULAR_DESEMBOLSO`), R10-23 Media latente. Ver [INFORME.md](./INFORME.md).
+> **AVANCE: 27 / 28 — 96,4 %.** 5.ª pasada (5d022fee) A MEDIAS por parada: veredicto parcial **FAIL** — R10-21/22 cerrados; R10-23 sigue abierto (TIMEOUT grabado FALLIDO); R10-25 Baja. Ver [INFORME.md](./INFORME.md).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-rev10-entregas` (solo docs, desde 66a6bcc7)
 - Peldaño de evidencia de la revisión: `TESTED` (suites reproducidas + pruebas de reproducción propias con rol real);
@@ -53,7 +53,11 @@
 | H4.S1.M1 | 4.ª pasada 93fccb49: carreras ×15, anulación con evidencia real, aserciones H10, regresión ×2, ci | gradle + reproducciones temporales | FAIL del producto (R10-21/22/23) · `evidencia/r14-…`, `r16-…` |
 
 ## A medias
-Ninguna.
+### H5.S1.M1 — 5.ª pasada sobre 5d022fee (detenida por pedido del usuario)
+- Qué anda: anulación con evidencia de la identidad real, ataques de pendiente/pago tardío/idempotencia, regresión ×2, ci (salidas en `evidencia/r18`, `r20`).
+- Qué no anda: R10-23 sigue abierto (hallazgo del producto).
+- Qué falta exactamente: comparar las aserciones de las pruebas cambiadas, revisar el ejemplo retirado de `aportes` y el mensaje final a la orquestadora con el veredicto definitivo.
+- Dónde quedó: rama `claude/mvp-rev10-entregas`, solo docs.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |

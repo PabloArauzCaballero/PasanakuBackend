@@ -1,5 +1,7 @@
 # INFORME — REV10 · revisión de `claude/mvp-ejec10-entregas-stepup` contra `origin/dev` (da44e755)
 
+> **5.ª PASADA (head `5d022fee`) · WIP (parada ordenada) · veredicto parcial: FAIL.** R10-21 y R10-22 CERRADOS (anulación con evidencia de la identidad REAL de EJEC-13 aceptada; otra entrega/acto/monto → AP-CU28-20). **R10-23 SIGUE ABIERTO (Media latente)**: un intento con respuesta TIMEOUT se graba `FALLIDO`, así que la orden se anula sin confirmación del proveedor. Nuevo R10-25 Baja. Ver «5.ª pasada».
+>
 > **4.ª PASADA (head `93fccb49`) · VEREDICTO: FAIL.** **R10-21 ALTA**: anular con evidencia v2 real da 500 (`ck_evidencia_step_up_entrega_acto` no admite `ANULAR_DESEMBOLSO`); desde el corte, la única salida de una orden RETENIDA queda rota. **R10-22 MEDIA**: identidad v2 (ejec13 @4a36dd74) no conoce `ANULAR_DESEMBOLSO`. **R10-23 MEDIA latente**: anular sin confirmación del proveedor abre una ventana de doble pago. R10-18 cerrado en lo demás (RETENIDA, trigger en UPDATE, carreras OK); H10 y R10-20 PASS. Ver «4.ª pasada».
 >
 > **ADENDA (head `fb433aa1`): PASS** — control de actor operador (AP-CU22-22 / AP-CU28-14) rojo→verde; las 32 pruebas cambiadas no pierden ni debilitan aserciones. Abiertos sin cambio: R10-18 Media, R10-10 Baja.
@@ -413,3 +415,40 @@ R10-18 sigue abierto.
 - R10-20 en un arranque real sin la variable: no se corrió (solo lectura + tests del trabajo).
 - R10-23 en runtime: no hay proveedor ni webhook; el hallazgo sale de lectura más las carreras.
 - La integración entregas ↔ identidad v2 en runtime: BLOCKED (EJEC-13 no está integrado en esta rama).
+
+
+---
+
+# 5.ª pasada — head `5d022fee` (WIP: se detuvo por pedido del usuario, 2026-12-02)
+
+| Comprobación | Veredicto | Evidencia |
+|---|---|---|
+| R10-21: anular con evidencia v2 real | **PASS**: el CHECK de acto se amplió por la fuente (`modelo.py`/.puml → `generar_ddl`); la anulación con evidencia real llega a `CANCELADA` | `evidencia/r18-anulacion-identidad-real.txt` |
+| R10-22: evidencia emitida por la identidad **real** de EJEC-13 (@0acace0b) | **PASS**: el `EmisorDeAcceso` y `AtaduraDeEvidencia` reales emiten `aud=aportaya-entregas, acto=ANULAR_DESEMBOLSO, recurso, monto, moneda` y entregas la acepta. La de otra entrega, otro acto (EMITIR) u otro monto → AP-CU28-20. No se ejercitó el desafío TOTP de `CU04StepUp`: se llamó al emisor real con una clave RSA generada | ídem |
+| R10-23: una orden que llegó al proveedor solo se anula con cancelación CONFIRMADA | **FAIL → sigue abierto** | ídem |
+| Pago tardío después de CANCELADA | PASS: la orden sigue CANCELADA, se abre una incidencia y la entrega no se da por entregada | ídem |
+| ANULACION_PENDIENTE: salida y alerta | PARCIAL → R10-25: la incidencia de retención queda abierta (alerta). Solo **el mismo** operador puede reintentar; otro recibe AP-CU28-15 | ídem |
+| Llamada al proveedor fuera de la tx y reintento idempotente | PASS: `pedir` (tx) → `proveedor.cancelar` (sin tx) → `resolver` (tx); clave `anulacion-<orden>` idéntica en los 3 reintentos. Un pago informado durante la pendiente impide confirmar (AP-CU28-16, vuelve a RETENIDA) | ídem |
+| Deriva del esquema | PASS: `generar_ddl.py` + `git diff --exit-code -- sql/` en `ci_pasos.sh` | `r20` |
+| Regresión `--rerun-tasks` | PASS · entregas 153/62/96/2 · núcleo 528/112/119/4 · 0 fallos | `r20` |
+| `ci_pasos.sh` | PASS · «FALLOS: ninguno» | `r20` |
+
+## R10-23 · MEDIA (latente) · SIGUE ABIERTO · un TIMEOUT del proveedor se graba FALLIDO y la orden se anula sin confirmación
+- `RetencionDeOrdenRepositorio.llegoAlProveedor` y el trigger R-DES-07 miran `resultado IN ('PENDIENTE','TIMEOUT')`, pero
+  **ningún código escribe `TIMEOUT`**: `RetencionEnVuelo.cerrarIntento` y `CU28EmitirDesembolso.anotarRespuesta` graban todo
+  no-éxito como `FALLIDO` (con `codigo_error='TIMEOUT'`).
+- Reproducción: orden emitida, respuesta `exitoso=false, codigoError=TIMEOUT` (desenlace desconocido) → RETENIDA. Con el
+  proveedor en «no sabe», la anulación pasa directo a `CANCELADA` sin llamarlo (`claves al proveedor=[]`) y libera la entrega.
+  Es justo el caso de doble pago que R10-23 debía cerrar.
+- Corrección: grabar `TIMEOUT` (o tratar `codigo_error='TIMEOUT'` como llegado) y cubrirlo en el trigger y en la prueba.
+
+## R10-25 · BAJA · ANULACION_PENDIENTE solo la puede retomar quien la pidió
+- `CU28AnularOrden.pedir`: con `mia=false`, otro operador recibe AP-CU28-15. Si quien la pidió no está, nadie la mueve. Lo
+  único que queda es la incidencia de retención abierta, sin reasignación ni job que reintente. Con el adaptador de producción
+  (siempre «no se sabe») toda anulación de orden en vuelo queda así.
+
+## No verificado (por la parada)
+- La comparación de aserciones de las pruebas cambiadas (`CU28AnulacionTest` 11 líneas, `AnulacionDeOrdenWebTest`).
+- Que el ejemplo retirado de `aportes` no tenga consumidores.
+- La segunda vía de emitir con una ANULACION_PENDIENTE viva: mi prueba firmó mal la evidencia (AP-CU28-11, error mío); la base
+  lo impide por `uq_orden_desembolso_viva_por_entrega`, que no excluye ANULACION_PENDIENTE (verificado por lectura).

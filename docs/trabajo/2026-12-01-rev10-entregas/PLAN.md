@@ -83,3 +83,8 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Carreras, anulación con evidencia real, aserciones H10, R10-20, 91.6, regresión ×2, ci | veredicto con salida literal | `integrationTest --tests '*CURev10[cd]*'` + gradle ×2 + ci_pasos | HECHO |
+
+## H5 — 5.ª pasada sobre `5d022fee` (detenida por pedido del usuario)
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Identidad real, ataques a la anulación, regresión, ci | veredicto con salida literal | ver INFORME §5.ª pasada | A MEDIAS (falta comparar aserciones de las pruebas cambiadas y el ejemplo retirado de `aportes`) |
