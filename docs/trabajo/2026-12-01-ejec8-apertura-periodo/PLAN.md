@@ -129,7 +129,7 @@ dos veces; y en el recorrido real el periodo 2 se paga sin llamar a `POST /aport
 | H5.S1.M5 | R8-02 + R8-12: MDC `trazaId`, contadores de vueltas/aperturas/fallos y gauge de último éxito, log por vuelta sin PII; test del disparador (éxito y `catch`) | métricas y MDC observables en el test | `test --tests '*AperturaDePeriodosDiariaTest*'` | HECHO (`AperturaDePeriodosDiariaTest` 3/3) |
 | H5.S1.M6 | Bajas: R8-05 cron horario, R8-06 `reloj.hoy()` en el inicio, R8-07 `reloj.hoy()` en la apertura, R8-08 UUID de proceso propio, R8-11 doble del reloj que corre todo el calendario | compila y la regresión sigue verde | regresión de M8 | HECHO (en el código; la regresión de M8 lo cubre) |
 | H5.S1.M7 | Recorrido real: P7 paga la cuota 2 sin el endpoint manual | P7 PASS sin `POST …/obligaciones` del periodo 2 | `python3 scripts/ciclo_central_recorrido.py` ×2 | HECHO (`evidencia/recorrido-h5-{1,2,3}.txt`, `diff-tablas-h5.txt`, `h5-runtime.txt`, `h5-carrera-y-consumidores.txt`) |
-| H5.S1.M8 | Regresión + CI | `grupos` y `aportes` en verde con `--rerun-tasks`; `ci_pasos.sh` → «FALLOS: ninguno» | salidas pegadas | TODO |
+| H5.S1.M8 | Regresión + CI | `grupos` y `aportes` en verde con `--rerun-tasks`; `ci_pasos.sh` → «FALLOS: ninguno» | salidas pegadas | HECHO (`evidencia/regresion-h5.txt`, `evidencia/ci-pasos-salida.txt` «FALLOS: ninguno») |
 | H5.S1.M9 | Reporte, push y aviso | REPORTE actualizado, rama publicada | `git ls-remote` | TODO |
 
 Registrados sin cambio: R8-04 (DECISION_REQUIRED, Pablo; la orquestadora lo registra), R8-09 (plataforma, otro dueño),
