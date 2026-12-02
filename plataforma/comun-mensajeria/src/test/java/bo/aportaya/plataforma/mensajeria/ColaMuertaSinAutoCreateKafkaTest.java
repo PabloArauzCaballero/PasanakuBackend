@@ -185,7 +185,7 @@ class ColaMuertaSinAutoCreateKafkaTest {
                     assertThat(ColaMuertaKafkaTestLector.leer(broker.getBootstrapServers(), CON_DLT))
                             .containsExactly("malo-1");
 
-                    // Sin DLT: la particion queda detenida, pero se VE: el contador de fallos de publicacion sube.
+                    // Sin DLT: su oyente queda detenido, pero se VE: el contador de fallos de publicacion sube.
                     esperarHasta("dos fallos de publicacion en la DLT de " + SIN_DLT, () -> {
                         var c = metricas.find(AvisoDeColaMuerta.METRICA_FALLO)
                                 .tag("topico", SIN_DLT)

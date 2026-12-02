@@ -21,7 +21,9 @@ import org.springframework.kafka.core.KafkaAdmin;
  * R12-01 (REV-12) · cada topico que escucha el servicio tiene su {@code <topico>.DLT}.
  *
  * <p>El broker de TEST y el del ensayo corren con {@code auto.create.topics.enable=false}: si la DLT no existe, mandar
- * ahi un mensaje fallido falla, el registro se vuelve a buscar y la particion queda detenida. Las DLT las crea
+ * ahi un mensaje fallido falla y el registro se vuelve a buscar: se detiene el OYENTE entero (R12-20, REV-12): el
+ * manejador re-busca todas las particiones del lote, asi que un oyente que escucha varios topicos (o un patron) deja de
+ * avanzar en TODOS, no solo en el de la DLT que falta. Las DLT las crea
  * {@code despliegue/host/crear-topicos.sh} desde {@code scripts/listar_topicos.py}; esto es la red de seguridad: al
  * arrancar, una linea ERROR por cada DLT que falta y el indicador {@code aportaya.kafka.cola_muerta.faltante} (cuantas
  * faltan; 0 es lo sano), para que se vea ANTES del primer fallo y no despues.
@@ -79,8 +81,8 @@ public class VerificadorDeColasMuertas {
             faltantes.set(faltan.size());
             if (!faltan.isEmpty()) {
                 BITACORA.error(
-                        "faltan {} cola(s) muerta(s) en el broker: {}. Un mensaje que falle en esos topicos DETIENE su"
-                                + " particion. Crearlas con despliegue/host/crear-topicos.sh",
+                        "faltan {} cola(s) muerta(s) en el broker: {}. Un mensaje que falle en esos topicos DETIENE al"
+                                + " oyente entero (todos sus topicos). Crearlas con despliegue/host/crear-topicos.sh",
                         faltan.size(),
                         faltan);
             }

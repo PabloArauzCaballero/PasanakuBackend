@@ -37,12 +37,12 @@ final class AvisoDeColaMuerta implements ConsumerRecordRecoverer {
         try {
             publicar.accept(registro, error);
         } catch (RuntimeException noSePudo) {
-            // R12-01 (REV-12): si la DLT no existe (broker con auto.create=false) publicar falla, el contenedor vuelve
-            // a
-            // buscar el registro y la particion queda DETENIDA. No se pierde el mensaje, pero la traba no puede ser
-            // silenciosa: ERROR + contador propio, y se relanza para que el registro no se descarte.
+            // R12-01 (REV-12): si la DLT no existe (broker con auto.create=false) publicar falla y el contenedor vuelve
+            // a buscar el registro. R12-20: se re-buscan TODAS las particiones del lote, asi que queda DETENIDO el
+            // oyente entero (todos sus topicos), no solo esta particion. No se pierde el mensaje, pero la traba no
+            // puede ser silenciosa: ERROR + contador propio, y se relanza para que el registro no se descarte.
             BITACORA.error(
-                    "cola muerta: NO se pudo publicar en {}{} (particion {} offset {} detenidos hasta que exista):"
+                    "cola muerta: NO se pudo publicar en {}{} (particion {} offset {}; el oyente queda detenido hasta que exista):"
                             + " causa={}",
                     registro.topic(),
                     ConfiguracionMensajeria.SUFIJO_COLA_MUERTA,
@@ -73,7 +73,7 @@ final class AvisoDeColaMuerta implements ConsumerRecordRecoverer {
                     .description(
                             METRICA.equals(metrica)
                                     ? "Mensajes de Kafka que agotaron sus reintentos y quedaron en <topico>.DLT"
-                                    : "Intentos fallidos de publicar en <topico>.DLT: la particion queda detenida")
+                                    : "Intentos fallidos de publicar en <topico>.DLT: el oyente queda detenido")
                     .tag("topico", topico)
                     .register(metricas)
                     .increment();
