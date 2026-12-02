@@ -188,11 +188,40 @@ public class EmisorDeAcceso {
      */
     public Emitido emitirEvidencia(
             UUID usuarioId, String proposito, UUID desafioId, String amr, Duration vigencia, String audiencia) {
+        return emitirEvidencia(usuarioId, proposito, desafioId, amr, vigencia, audiencia, null);
+    }
+
+    /**
+     * Step-up v2 (contrato §v2, R10-03): con {@code atadura}, la evidencia lleva la audiencia del servicio que ejecuta
+     * el acto (no {@code audiencia}) y los claims {@code acto}, {@code recurso}, {@code monto} (cadena decimal exacta)
+     * y {@code moneda}. Sin atadura es exactamente la evidencia v1 (convivencia).
+     */
+    public Emitido emitirEvidencia(
+            UUID usuarioId,
+            String proposito,
+            UUID desafioId,
+            String amr,
+            Duration vigencia,
+            String audiencia,
+            bo.aportaya.identidad.dominio.AtaduraDeEvidencia atadura) {
         Instant ahora = Instant.now();
         Instant vence = ahora.plus(vigencia);
-        var reclamos = new JWTClaimsSet.Builder()
+        var constructor = new JWTClaimsSet.Builder();
+        if (atadura != null) {
+            constructor.claim("acto", atadura.acto());
+            // R10-15: un acto de gobierno de alta no tiene recurso, y ninguno de gobierno lleva monto.
+            if (atadura.recurso() != null) {
+                constructor.claim("recurso", atadura.recurso().toString());
+            }
+            if (atadura.monto() != null) {
+                constructor
+                        .claim("monto", atadura.montoFirmado())
+                        .claim("moneda", atadura.moneda().name());
+            }
+        }
+        var reclamos = constructor
                 .issuer("aportaya-identidad")
-                .audience(audiencia)
+                .audience(atadura != null ? atadura.audiencia() : audiencia)
                 .subject(usuarioId.toString())
                 .jwtID(UUID.randomUUID().toString())
                 .issueTime(Date.from(ahora))

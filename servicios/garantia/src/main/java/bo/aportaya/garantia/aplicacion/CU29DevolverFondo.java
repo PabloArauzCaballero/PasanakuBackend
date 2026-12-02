@@ -131,7 +131,8 @@ public class CU29DevolverFondo {
                             "DEVOLUCION_A_PARTICIPANTES|DEVOLUCION|" + fondo.id(),
                             ahora)
                     .isEmpty()) {
-                // R1-08: el codigo AP-CU29-01 tambien significa "reintenta"; el motivo estable dice que esto es definitivo.
+                // R1-08: el codigo AP-CU29-01 tambien significa "reintenta"; el motivo estable dice que esto es
+                // definitivo.
                 throw new ErrorDeNegocio(
                         CodigoError.de(29, 1),
                         "El fondo ya se devolvio: no se reparte dos veces.",

@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
  * RLS forzada), no como el superusuario de las demas pruebas. El step-up del aprobador escribe en
  * {@code identidad.evidencia_step_up_consumida}: si ese INSERT corre sin el contexto de la sesion fijado, la politica de
  * fila lo rechaza con 42501 y el backoffice ve un 500 (el defecto de #555/#556). La base comun de CU-09 usa un doble
- * {@code (actor, evidencia) -> true} que nunca escribe esa tabla, por eso no lo veia.
+ * {@code (actor, evidencia, acto, recurso) -> true} que nunca escribe esa tabla, por eso no lo veia.
  *
  * <p><b>Doble declarado</b> (regla 65): solo la validacion de la FIRMA del JWT de step-up. La evidencia es el
  * {@code jti} en texto y el consumo va a la tabla real con {@link EvidenciaStepUpConsumidaRepositorio}.
@@ -39,7 +39,7 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
     void armarConConsumoReal() {
         Datos datos = new Datos(dsl);
         var consumidas = new EvidenciaStepUpConsumidaRepositorio(dsl);
-        EvidenciaDeStepUp firmaDoble = (actor, evidencia) -> consumidas.consumir(
+        EvidenciaDeStepUp firmaDoble = (actor, evidencia, acto, recurso) -> consumidas.consumir(
                 UUID.fromString(evidencia),
                 actor,
                 "ADMIN",

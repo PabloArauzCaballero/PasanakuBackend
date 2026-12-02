@@ -51,7 +51,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 abstract class BaseDeGobiernoCU08 {
 
     protected static final String EVIDENCIA = "evidencia-step-up-valida-de-prueba";
-    protected static final EvidenciaDeStepUp DOBLE_DE_STEP_UP = (actor, evidencia) -> EVIDENCIA.equals(evidencia);
+    protected static final EvidenciaDeStepUp DOBLE_DE_STEP_UP =
+            (actor, evidencia, acto, recurso) -> EVIDENCIA.equals(evidencia);
 
     protected static DSLContext dsl;
     protected static TransactionTemplate transaccion;

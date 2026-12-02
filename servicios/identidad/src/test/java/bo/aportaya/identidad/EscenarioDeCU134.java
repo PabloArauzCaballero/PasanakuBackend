@@ -53,7 +53,7 @@ abstract class EscenarioDeCU134 {
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         fixtura = new FixturaDeIdentidad(dsl);
         Datos datos = new Datos(dsl);
-        EvidenciaDeStepUp stepUp = (actor, evidencia) -> EVIDENCIA.equals(evidencia);
+        EvidenciaDeStepUp stepUp = (actor, evidencia, acto, recurso) -> EVIDENCIA.equals(evidencia);
         var repo = new MedidasDeCuentaRepositorio();
         consulta =
                 new CU134ConsultarParticipante(datos, new ParticipantesRepositorio(), repo, stepUp, Reloj.delSistema());
