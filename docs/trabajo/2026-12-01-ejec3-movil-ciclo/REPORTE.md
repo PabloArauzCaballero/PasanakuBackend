@@ -1,9 +1,21 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 51 / 65 — 78,5 %.** Vuelta 5 (relevo b, nube, 2026-12-02), Flutter 3.44.8 / Dart 3.12.2 (= CI): `flutter analyze` **No issues found**; los gates de la CI están verdes para la app (`test:front` +1068, `test:a11y` +6) y para `diseno_flutter` (+174 / +16 / +20). **La suite `flutter test` completa sigue ROJA**: quedan 101 fallos de goldens/capturas que **ya estaban antes de la vuelta 4** (comprobado sobre `d7795280`) y no se tocaron (H9.S3.M1, TODO). Lo que rompió la vuelta 4 quedó corregido: 1 test, el formato de 7 archivos y 21 goldens regenerados y mirados. Vueltas 1–4 abajo.
+> **AVANCE: 55 / 74 — 74,3 %.** Vuelta 6 (relevo c, nube, 2026-12-02), Flutter 3.44.8: **`flutter test` sigue ROJO (101 fallos al abrir la vuelta)**. Clasificados contra la base real `origin/claude/nice-mayer-29szbv` @ bde5d0fe7: **69 ya fallan en la base** (todos `test/capturas`, fuera de la CI) y **32 los introdujo esta rama** (todos `test/goldens` = job `App — goldens` de la CI, que con esto estaría rojo). La vuelta 5 los había dado a todos por anteriores comparando contra `d7795280`; eso era incorrecto. Corrección en curso (H10). Vueltas 1–5 abajo.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
+
+## Vuelta 6 — relevo c, nube (2026-12-02): los 101 fallos de `flutter test`
+
+Peldaño del área «goldens de la app»: `DISCOVERED` (clasificados con dos corridas completas; corrección en curso).
+
+### Clasificación (regla 80.4) — [evidencia/r6/clasificacion-101.md](evidencia/r6/clasificacion-101.md)
+| Grupo | Tests | Dónde | Clase | Causa |
+|---|---|---|---|---|
+| Base | 69 | `test/capturas/**` | ya fallan en bde5d0fe7 | ver H10.S2.M4 |
+| C1 | 24 | `h10_grupos_mi_estado_visual` 20 + `h8_grupos_mi_estado_oscuro` 4 | TEST_BUG + cambio intencional | `PantallaMiEstado` suma «Aportar» (UX-M-01) e «Invitar» secundario (R3-14); el golden no aísla `obligacionesAbiertasProvider` y el adaptador real falla en el test: «No pudimos leer tu cuota» hasta en el fixture «cargando» |
+| C2 | 7 (6 PNG) | `h10_tour_visual` 6 + `h8_tour_oscuro` 1 | cambio intencional | lámina 3: «El turno se sortea…» → «Tu turno sale de tu calificación…» (e19d67a38, sorteo retirado por decisión de negocio) |
+| C3 | 1 | `h10_texto_200` (`ingreso-360-200-desplazado`) | PRODUCT_BUG | UX-M-06 (57d97b5f8) cambió `hintText` por `hint: Text(...)` sin `maxLines`/elipsis: el ejemplo «Mínimo 8 caracteres» se parte en 2 líneas y el campo crece |
 
 ## Estado por paso del ciclo
 
