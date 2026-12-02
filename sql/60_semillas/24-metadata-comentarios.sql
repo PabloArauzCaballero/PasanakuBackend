@@ -1220,6 +1220,7 @@ COMMENT ON COLUMN nucleo_financiero.cierre_diario.fecha IS '[NEGOCIO] Fecha cale
 COMMENT ON COLUMN nucleo_financiero.cierre_diario.total_recaudado IS '[NEGOCIO] Importe monetario correspondiente a recaudado en `cierre_diario`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.cierre_diario.total_conciliado IS '[NEGOCIO] Importe monetario correspondiente a conciliado en `cierre_diario`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.cierre_diario.total_excepciones IS '[NEGOCIO] Importe monetario correspondiente a excepciones en `cierre_diario`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.cierre_diario.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN nucleo_financiero.cierre_diario.cantidad_pagos IS '[NEGOCIO] Atributo que representa cantidad pagos en el modelo de `cierre_diario`. [SISTEMA] integer, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.cierre_diario.cuadrado IS '[NEGOCIO] Atributo que representa cuadrado en el modelo de `cierre_diario`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.cierre_diario.cerrado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
