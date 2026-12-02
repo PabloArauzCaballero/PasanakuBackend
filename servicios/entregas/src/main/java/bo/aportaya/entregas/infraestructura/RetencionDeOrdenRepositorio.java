@@ -19,6 +19,9 @@ public class RetencionDeOrdenRepositorio {
 
     private static final String TIPO = "CUENTA_DESTINO_NO_VERIFICADA";
 
+    /** R10-33 · la orden se quedo sin intentos con desenlace desconocido: tipo del catalogo existente de incidencias. */
+    public static final String TIPO_DESENLACE = "DESEMBOLSO_RECHAZADO";
+
     private static <T> Optional<T> valor(DSLContext dsl, Class<T> tipo, String sql, Object... parametros) {
         var fila = dsl.fetchOne(sql, parametros);
         return fila == null ? Optional.empty() : Optional.ofNullable(fila.get(0, tipo));
@@ -145,11 +148,23 @@ public class RetencionDeOrdenRepositorio {
             String descripcion,
             int slaHoras,
             OffsetDateTime ahora) {
+        return abrirIncidencia(dsl, entregaId, ordenId, TIPO, severidad, descripcion, slaHoras, ahora);
+    }
+
+    public UUID abrirIncidencia(
+            DSLContext dsl,
+            UUID entregaId,
+            UUID ordenId,
+            String tipo,
+            String severidad,
+            String descripcion,
+            int slaHoras,
+            OffsetDateTime ahora) {
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("entregas", "incidencia_entrega")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("entrega_id", UUID.class), entregaId)
-                .set(DSL.field("tipo", String.class), TIPO)
+                .set(DSL.field("tipo", String.class), tipo)
                 .set(DSL.field("severidad", String.class), severidad)
                 .set(DSL.field("descripcion", String.class), descripcion)
                 .set(DSL.field("origen", String.class), "SISTEMA")
@@ -171,6 +186,18 @@ public class RetencionDeOrdenRepositorio {
                 .where(DSL.field("entrega_id", UUID.class).eq(entregaId))
                 .and(DSL.field("tipo", String.class).eq(TIPO))
                 .and(DSL.field("estado", String.class).in("ABIERTA", "EN_GESTION", "ESCALADA"))
+                .execute();
+    }
+
+    /** R10-33 · al anular la orden, su incidencia de desenlace desconocido queda resuelta (solo la de ESA orden). */
+    public int resolverIncidenciaDeDesenlace(DSLContext dsl, UUID ordenId, String resolucion, OffsetDateTime ahora) {
+        return dsl.update(DSL.table(DSL.name("entregas", "incidencia_entrega")))
+                .set(DSL.field("estado", String.class), "RESUELTA")
+                .set(DSL.field("resolucion", String.class), resolucion)
+                .set(DSL.field("resuelta_en", OffsetDateTime.class), ahora)
+                .where(DSL.field("tipo", String.class).eq(TIPO_DESENLACE))
+                .and(DSL.field("estado", String.class).in("ABIERTA", "EN_GESTION", "ESCALADA"))
+                .and(DSL.condition("evidencias @> ?::jsonb", JSONB.valueOf("[{\"ordenId\":\"" + ordenId + "\"}]")))
                 .execute();
     }
 }

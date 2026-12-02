@@ -90,13 +90,15 @@ class CU28DesconocidoAgotadoTest extends EscenarioDeDesembolso {
 
         // Liberar pasa por R10-23: llego al proveedor, asi que sin su confirmacion queda ANULACION_PENDIENTE.
         proveedor.noSabe();
-        assertThat(anulacionCU.anular(o.ordenId(), "Conciliacion: desenlace desconocido", null, deOperador())
+        assertThat(anulacionCU
+                        .anular(o.ordenId(), "Conciliacion: desenlace desconocido", null, deOperador())
                         .estado())
                 .isEqualTo("ANULACION_PENDIENTE");
         assertThat(segundaOrden(c, "r33-agota-3")).isEqualTo("FRENADA");
         // Con la cancelacion confirmada, CANCELADA: recien ahi la entrega vuelve a admitir otra orden.
         proveedor.confirma("CANC-R33-1");
-        assertThat(anulacionCU.anular(o.ordenId(), "Conciliacion: desenlace desconocido", null, deOperador())
+        assertThat(anulacionCU
+                        .anular(o.ordenId(), "Conciliacion: desenlace desconocido", null, deOperador())
                         .estado())
                 .isEqualTo("CANCELADA");
         assertThat(incidenciasAbiertas(c.entregaId())).isZero();
@@ -141,7 +143,8 @@ class CU28DesconocidoAgotadoTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("rechaza · R10-33 · en la base: con un intento TIMEOUT la orden no pasa a RECHAZADA (rol svc_entregas)")
+    @DisplayName(
+            "rechaza · R10-33 · en la base: con un intento TIMEOUT la orden no pasa a RECHAZADA (rol svc_entregas)")
     void laBaseNoDejaRechazarConTimeout() {
         Caso c = caso(true, true);
         SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "r33-base"), tesoreria));
