@@ -14,7 +14,7 @@
 | B-01 | Reembolso negativo: la base lo rechaza (`ck_reembolso_monto`) pero la API no lo valida ni mapea `23514` → 422 | f1-integridad-mayor H1.S4.M2 | S1 | EJEC |
 | B-02 | `clave_idempotencia` falta en `aportes.reembolso`, `garantia.movimiento_fondo`, `garantia.abono_recuperacion`, `nucleo_financiero.retencion_saldo`, `tarifas.devengo`/`devolucion_comision`, `entregas.deduccion_entrega`; la violación de unicidad no se devuelve como respuesta idempotente | f1-integridad-mayor H1.S5.M2 | S1 | EJEC |
 
-| B-09 | **Devolución de comisión sin serializar (CU-33)**: con 8 pedidos concurrentes de Bs 18 sobre un cobro de Bs 18 se devolvieron Bs 108. Preexistente en `dev`. Hallado por REV-1 (R1-01) | REV-1 | S1 | EJEC-1 (devuelta a la ejecutora) |
+| B-09 | **Devolución de comisión sin serializar (CU-33)**: con 8 pedidos concurrentes de Bs 18 sobre un cobro de Bs 18 se devolvieron hasta Bs 144. Preexistente en `dev`. Hallado por REV-1 (R1-01). **Corregido en `ea2be2aa`** (advisory lock en caso de uso y trigger): 1 fila / Bs 18,00; pendiente 2.ª vuelta de REV-1 | REV-1 | S1 | EJEC-1 |
 
 | B-10 | **15 importes más sin moneda** (+5 a confirmar) en contratos de otros servicios: aportes 1, cumplimiento 5, garantía 1, grupos 1, organizador 2, tarifas 5; inversiones +5 por confirmar. Tabla archivo:línea en la rama de EJEC-7, `evidencia/H2-barrido-clasificado.md` | EJEC-7 (barrido) | S1 (regla 91.1.2) | EJEC (próximo lugar libre, por servicio sin pisar a otras sesiones) |
 | B-11 | Catálogo de operaciones desfasado tras el contrato 1.6.0 de nucleo-financiero (`apps/backoffice/.../operaciones.json`, `servicios/auditoria/.../catalogo-operaciones.json`): el paso de CI «catálogo sin divergencia» queda en rojo hasta regenerarlos | EJEC-7 | S2 | EJEC-7 (devuelta por REV-7: R7-01..R7-06, con permiso para regenerar los catálogos derivados) |
@@ -22,6 +22,8 @@
 | P-09 | Backfill de la moneda de los cierres diarios anteriores (hoy null) | decisión | Pablo |
 
 | B-12 | **Defectos de `entregas` hallados por EJEC-4 contra el backend real:** R1 CU-28 no impide que quien autorizó emita la orden (separación de funciones, S1); R2 `saldoRetenido` lo afirma el cliente (S1, regla 90.1.7); B1 periodo sin obligaciones (AP-CU21-05) sale como AP-CU22-06 «aportes no respondió»; B2 `POST /desembolsos` responde 409 `R-DES-01` fuera del contrato y del patrón AP-CU; B3 `historial_estado_entrega` queda vacío. Contexto: `ejecucion`/`respuesta` retiradas (410), no hay `GET /entregas` | EJEC-4 | S1 | EJEC (próximo lugar libre; `servicios/entregas`) |
+
+| B-14 | **`FOR UPDATE` sobre tablas append-only falla con el rol real**: `CU31DevengarComision:161` (`devengos.bloquear`) daría 42501 en producción; los tests no lo ven por correr como superusuario. Hallado por EJEC-1 (EJ1-N1) al corregir B-09, donde se usó `pg_advisory_xact_lock` por la misma razón | EJEC-1 | S1 | EJEC-1 (en su rama, con barrido de los 5 servicios) |
 
 ### C2 — Seguridad / RLS · backend
 | ID | Brecha | Origen | Sev | Dueño |
