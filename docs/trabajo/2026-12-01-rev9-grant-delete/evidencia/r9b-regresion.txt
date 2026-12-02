@@ -1,0 +1,23 @@
+$ for s in notificaciones identidad transparencia cumplimiento: ./gradlew --continue --rerun-tasks :servicios:$s:test :servicios:$s:integrationTest   (worktree 86e6e903, en serie)
+notificaciones EXIT=0
+identidad EXIT=0
+transparencia EXIT=0
+cumplimiento EXIT=0
+FIN
+notificaciones  test             tests=27 fallos=0 saltados=0
+notificaciones  integrationTest  tests=84 fallos=0 saltados=0
+identidad       test             tests=155 fallos=0 saltados=0
+identidad       integrationTest  tests=312 fallos=0 saltados=0
+transparencia   test             tests=27 fallos=0 saltados=0
+transparencia   integrationTest  tests=154 fallos=0 saltados=0
+cumplimiento    test             tests=16 fallos=0 saltados=0
+cumplimiento    integrationTest  tests=336 fallos=0 saltados=0
+TOTAL tests=1111 fallos=0 saltados=0
+  CU83VenenoRolRealTest: tests=3 fallos=0
+  CU71RecalcularRolRealTest: tests=3 fallos=0
+  CU71SnapshotTitularRolRealTest: tests=4 fallos=0
+  CU83DespachoDeLaColaTest: tests=1 fallos=0
+  CU83RolRealTest: tests=4 fallos=0
+
+Nota: la misma orden en UNA invocación conjunta (4 módulos, org.gradle.parallel=true) falló en :servicios:transparencia:compileJava
+(cannot find symbol ...web.generado.modelo.*; log en r9b-regresion-conjunta-compile-fail.log). Aislado: ./gradlew --rerun-tasks :servicios:transparencia:compileJava -> EXIT=0.

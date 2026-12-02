@@ -1,0 +1,1058 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45765 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+catalogo de errores: 298 restricciones -> 159 reglas · errores-restricciones.properties
+mensajes de regla: 190 · errores-reglas.properties
+  AVISO: 4 reglas con restriccion y sin fila en la boveda: R-BIL-21, R-BIL-22, R-SEG-17, R-UIF-13
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/rev9-wt/servicios/transparencia/build/generated/openapi
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/rev9-wt/servicios/notificaciones/build/generated/openapi
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:14: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.AlertaDeRiesgo;
+                                                    ^
+  symbol:   class AlertaDeRiesgo
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:15: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.DesbloqueoDeEtapa;
+                                                    ^
+  symbol:   class DesbloqueoDeEtapa
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:16: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaCertificado;
+                                                    ^
+  symbol:   class EntradaCertificado
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:17: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaEvaluacionInsignias;
+                                                    ^
+  symbol:   class EntradaEvaluacionInsignias
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:18: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaEvaluacionRiesgo;
+                                                    ^
+  symbol:   class EntradaEvaluacionRiesgo
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:19: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaEventoReputacion;
+                                                    ^
+  symbol:   class EntradaEventoReputacion
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:20: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaRecalculo;
+                                                    ^
+  symbol:   class EntradaRecalculo
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:21: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaResena;
+                                                    ^
+  symbol:   class EntradaResena
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:22: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaSellado;
+                                                    ^
+  symbol:   class EntradaSellado
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:23: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EtapaDePersona;
+                                                    ^
+  symbol:   class EtapaDePersona
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:24: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EtapaDelCatalogo;
+                                                    ^
+  symbol:   class EtapaDelCatalogo
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:25: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EtapaDelPuntaje;
+                                                    ^
+  symbol:   class EtapaDelPuntaje
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:26: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EtapaParaServicio;
+                                                    ^
+  symbol:   class EtapaParaServicio
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:27: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EtapaSiguiente;
+                                                    ^
+  symbol:   class EtapaSiguiente
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:28: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.SalidaEventoReputacion;
+                                                    ^
+  symbol:   class SalidaEventoReputacion
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:29: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.SalidaInsignia;
+                                                    ^
+  symbol:   class SalidaInsignia
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:30: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.SalidaResena;
+                                                    ^
+  symbol:   class SalidaResena
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:42: error: cannot find symbol
+    static CU70RegistrarEventoReputacion.EntradaEvento evento(EntradaEventoReputacion cuerpo) {
+                                                              ^
+  symbol:   class EntradaEventoReputacion
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:55: error: cannot find symbol
+    static SalidaEventoReputacion evento(CU70RegistrarEventoReputacion.SalidaEvento salida) {
+           ^
+  symbol:   class SalidaEventoReputacion
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:64: error: cannot find symbol
+    static CU71RecalcularPuntaje.EntradaPuntaje recalculo(EntradaRecalculo cuerpo) {
+                                                          ^
+  symbol:   class EntradaRecalculo
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:80: error: cannot find symbol
+    static CU72SellarBloque.EntradaBloque sellado(EntradaSellado cuerpo) {
+                                                  ^
+  symbol:   class EntradaSellado
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:96: error: cannot find symbol
+    static CU75EmitirCertificado.EntradaCertificado certificado(EntradaCertificado cuerpo) {
+                                                                ^
+  symbol:   class EntradaCertificado
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:105: error: cannot find symbol
+    static CU76PublicarResena.EntradaResena resena(EntradaResena cuerpo) {
+                                                   ^
+  symbol:   class EntradaResena
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:120: error: cannot find symbol
+    static SalidaResena resena(CU76PublicarResena.SalidaResena salida) {
+           ^
+  symbol:   class SalidaResena
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:138: error: cannot find symbol
+    static CU74EvaluarInsignias.EntradaEvaluacion evaluacion(EntradaEvaluacionInsignias cuerpo) {
+                                                             ^
+  symbol:   class EntradaEvaluacionInsignias
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:162: error: cannot find symbol
+    static SalidaInsignia insignia(CU74EvaluarInsignias.Otorgamiento o) {
+           ^
+  symbol:   class SalidaInsignia
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:173: error: cannot find symbol
+    static CU97EvaluarRiesgo.EntradaRiesgo riesgo(EntradaEvaluacionRiesgo cuerpo) {
+                                                  ^
+  symbol:   class EntradaEvaluacionRiesgo
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:188: error: cannot find symbol
+    static AlertaDeRiesgo alerta(CU97EvaluarRiesgo.Alerta a) {
+           ^
+  symbol:   class AlertaDeRiesgo
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:203: error: cannot find symbol
+    static EtapaDelCatalogo etapa(EtapasDeReputacion.Etapa a) {
+           ^
+  symbol:   class EtapaDelCatalogo
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:222: error: cannot find symbol
+    static EtapaDelPuntaje etapaDelPuntaje(EtapasDeReputacion.Ubicacion u) {
+           ^
+  symbol:   class EtapaDelPuntaje
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:245: error: cannot find symbol
+    static EtapaDePersona etapaDePersona(ConsultarEtapasDePersonas.EtapaDePersona e) {
+           ^
+  symbol:   class EtapaDePersona
+  location: class MapeoDeReputacion
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDeEtapas.java:10: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EtapaDePersona;
+                                                    ^
+  symbol:   class EtapaDePersona
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDeEtapas.java:11: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EtapaDelCatalogo;
+                                                    ^
+  symbol:   class EtapaDelCatalogo
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDeEtapas.java:12: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.PuntajeDelUsuario;
+                                                    ^
+  symbol:   class PuntajeDelUsuario
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDePerfilEnGrupo.java:8: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.ReputacionApi;
+                                             ^
+  symbol:   class ReputacionApi
+  location: package bo.aportaya.transparencia.web.generado
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDePerfilEnGrupo.java:9: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.InsigniaVigente;
+                                                    ^
+  symbol:   class InsigniaVigente
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDePerfilEnGrupo.java:19: error: cannot find symbol
+abstract class RutasDePerfilEnGrupo implements ReputacionApi {
+                                               ^
+  symbol: class ReputacionApi
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDeEtapas.java:55: error: cannot find symbol
+    public ResponseEntity<PuntajeDelUsuario> consultarPuntaje(UUID usuarioId) {
+                          ^
+  symbol:   class PuntajeDelUsuario
+  location: class RutasDeEtapas
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDeEtapas.java:97: error: cannot find symbol
+    public ResponseEntity<List<EtapaDelCatalogo>> listarEtapas() {
+                               ^
+  symbol:   class EtapaDelCatalogo
+  location: class RutasDeEtapas
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDeEtapas.java:112: error: cannot find symbol
+    public ResponseEntity<List<EtapaDePersona>> consultarEtapasDePersonas(List<UUID> usuarioId) {
+                               ^
+  symbol:   class EtapaDePersona
+  location: class RutasDeEtapas
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDePerfilEnGrupo.java:39: error: cannot find symbol
+    public ResponseEntity<bo.aportaya.transparencia.web.generado.modelo.PerfilDeReputacionEnGrupo>
+                                                                       ^
+  symbol:   class PerfilDeReputacionEnGrupo
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDePerfilEnGrupo.java:45: error: cannot find symbol
+    static bo.aportaya.transparencia.web.generado.modelo.PerfilDeReputacionEnGrupo aSalida(
+                                                        ^
+  symbol:   class PerfilDeReputacionEnGrupo
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/VerificarController.java:7: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.VerificarApi;
+                                             ^
+  symbol:   class VerificarApi
+  location: package bo.aportaya.transparencia.web.generado
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/VerificarController.java:8: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.SalidaVerificacionCertificado;
+                                                    ^
+  symbol:   class SalidaVerificacionCertificado
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/VerificarController.java:22: error: cannot find symbol
+public class VerificarController implements VerificarApi {
+                                            ^
+  symbol: class VerificarApi
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/VerificarController.java:35: error: cannot find symbol
+    public ResponseEntity<SalidaVerificacionCertificado> verificarCertificado(String codigo) {
+                          ^
+  symbol:   class SalidaVerificacionCertificado
+  location: class VerificarController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:16: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaCertificado;
+                                                    ^
+  symbol:   class EntradaCertificado
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:17: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaCierreAlerta;
+                                                    ^
+  symbol:   class EntradaCierreAlerta
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:18: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaCompensacion;
+                                                    ^
+  symbol:   class EntradaCompensacion
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:19: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaEvaluacionRiesgo;
+                                                    ^
+  symbol:   class EntradaEvaluacionRiesgo
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:20: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaEventoReputacion;
+                                                    ^
+  symbol:   class EntradaEventoReputacion
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:21: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaModeracion;
+                                                    ^
+  symbol:   class EntradaModeracion
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:22: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaRecalculo;
+                                                    ^
+  symbol:   class EntradaRecalculo
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:23: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaResena;
+                                                    ^
+  symbol:   class EntradaResena
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:24: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaRevocacionCertificado;
+                                                    ^
+  symbol:   class EntradaRevocacionCertificado
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:25: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaRevocacionInsignia;
+                                                    ^
+  symbol:   class EntradaRevocacionInsignia
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:26: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaSellado;
+                                                    ^
+  symbol:   class EntradaSellado
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:27: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.EntradaSnapshot;
+                                                    ^
+  symbol:   class EntradaSnapshot
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:28: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.SalidaCertificado;
+                                                    ^
+  symbol:   class SalidaCertificado
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:29: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.SalidaEvaluacionRiesgo;
+                                                    ^
+  symbol:   class SalidaEvaluacionRiesgo
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:30: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.SalidaEventoReputacion;
+                                                    ^
+  symbol:   class SalidaEventoReputacion
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:31: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.SalidaInsignia;
+                                                    ^
+  symbol:   class SalidaInsignia
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:32: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.SalidaPuntaje;
+                                                    ^
+  symbol:   class SalidaPuntaje
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:33: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.SalidaResena;
+                                                    ^
+  symbol:   class SalidaResena
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:34: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.SalidaSellado;
+                                                    ^
+  symbol:   class SalidaSellado
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:35: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.SalidaSnapshot;
+                                                    ^
+  symbol:   class SalidaSnapshot
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:87: error: cannot find symbol
+            UUID idempotencyKey, EntradaEventoReputacion cuerpo) {
+                                 ^
+  symbol:   class EntradaEventoReputacion
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:86: error: cannot find symbol
+    public ResponseEntity<SalidaEventoReputacion> registrarEventoReputacion(
+                          ^
+  symbol:   class SalidaEventoReputacion
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:97: error: cannot find symbol
+    public ResponseEntity<SalidaEventoReputacion> compensarEventoReputacion(UUID eventoId, EntradaCompensacion cuerpo) {
+                                                                                           ^
+  symbol:   class EntradaCompensacion
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:97: error: cannot find symbol
+    public ResponseEntity<SalidaEventoReputacion> compensarEventoReputacion(UUID eventoId, EntradaCompensacion cuerpo) {
+                          ^
+  symbol:   class SalidaEventoReputacion
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:106: error: cannot find symbol
+    public ResponseEntity<SalidaPuntaje> recalcularPuntaje(UUID idempotencyKey, EntradaRecalculo cuerpo) {
+                                                                                ^
+  symbol:   class EntradaRecalculo
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:106: error: cannot find symbol
+    public ResponseEntity<SalidaPuntaje> recalcularPuntaje(UUID idempotencyKey, EntradaRecalculo cuerpo) {
+                          ^
+  symbol:   class SalidaPuntaje
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:128: error: cannot find symbol
+    public ResponseEntity<SalidaSnapshot> tomarSnapshotReputacion(EntradaSnapshot cuerpo) {
+                                                                  ^
+  symbol:   class EntradaSnapshot
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:128: error: cannot find symbol
+    public ResponseEntity<SalidaSnapshot> tomarSnapshotReputacion(EntradaSnapshot cuerpo) {
+                          ^
+  symbol:   class SalidaSnapshot
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:140: error: cannot find symbol
+    public ResponseEntity<SalidaSellado> sellarBloque(UUID idempotencyKey, EntradaSellado cuerpo) {
+                                                                           ^
+  symbol:   class EntradaSellado
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:140: error: cannot find symbol
+    public ResponseEntity<SalidaSellado> sellarBloque(UUID idempotencyKey, EntradaSellado cuerpo) {
+                          ^
+  symbol:   class SalidaSellado
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:158: error: cannot find symbol
+            UUID idempotencyKey, bo.aportaya.transparencia.web.generado.modelo.EntradaEvaluacionInsignias cuerpo) {
+                                                                              ^
+  symbol:   class EntradaEvaluacionInsignias
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:157: error: cannot find symbol
+    public ResponseEntity<java.util.List<SalidaInsignia>> evaluarInsignias(
+                                         ^
+  symbol:   class SalidaInsignia
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:168: error: cannot find symbol
+    public ResponseEntity<SalidaInsignia> revocarInsignia(UUID otorgadaId, EntradaRevocacionInsignia cuerpo) {
+                                                                           ^
+  symbol:   class EntradaRevocacionInsignia
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:168: error: cannot find symbol
+    public ResponseEntity<SalidaInsignia> revocarInsignia(UUID otorgadaId, EntradaRevocacionInsignia cuerpo) {
+                          ^
+  symbol:   class SalidaInsignia
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:178: error: cannot find symbol
+    public ResponseEntity<SalidaCertificado> emitirCertificado(UUID idempotencyKey, EntradaCertificado cuerpo) {
+                                                                                    ^
+  symbol:   class EntradaCertificado
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:178: error: cannot find symbol
+    public ResponseEntity<SalidaCertificado> emitirCertificado(UUID idempotencyKey, EntradaCertificado cuerpo) {
+                          ^
+  symbol:   class SalidaCertificado
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:196: error: cannot find symbol
+    public ResponseEntity<Void> revocarCertificado(String codigo, EntradaRevocacionCertificado cuerpo) {
+                                                                  ^
+  symbol:   class EntradaRevocacionCertificado
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:205: error: cannot find symbol
+    public ResponseEntity<SalidaResena> publicarResena(UUID idempotencyKey, EntradaResena cuerpo) {
+                                                                            ^
+  symbol:   class EntradaResena
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:205: error: cannot find symbol
+    public ResponseEntity<SalidaResena> publicarResena(UUID idempotencyKey, EntradaResena cuerpo) {
+                          ^
+  symbol:   class SalidaResena
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:214: error: cannot find symbol
+    public ResponseEntity<SalidaResena> moderarResena(UUID resenaId, EntradaModeracion cuerpo) {
+                                                                     ^
+  symbol:   class EntradaModeracion
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:214: error: cannot find symbol
+    public ResponseEntity<SalidaResena> moderarResena(UUID resenaId, EntradaModeracion cuerpo) {
+                          ^
+  symbol:   class SalidaResena
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:226: error: cannot find symbol
+    public ResponseEntity<SalidaEvaluacionRiesgo> evaluarRiesgo(UUID idempotencyKey, EntradaEvaluacionRiesgo cuerpo) {
+                                                                                     ^
+  symbol:   class EntradaEvaluacionRiesgo
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:226: error: cannot find symbol
+    public ResponseEntity<SalidaEvaluacionRiesgo> evaluarRiesgo(UUID idempotencyKey, EntradaEvaluacionRiesgo cuerpo) {
+                          ^
+  symbol:   class SalidaEvaluacionRiesgo
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:244: error: cannot find symbol
+    public ResponseEntity<Void> cerrarAlertaRiesgo(UUID alertaId, EntradaCierreAlerta cuerpo) {
+                                                                  ^
+  symbol:   class EntradaCierreAlerta
+  location: class ReputacionController
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:5: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.Componente;
+                                                    ^
+  symbol:   class Componente
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:6: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.Medicion;
+                                                    ^
+  symbol:   class Medicion
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:7: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.MetricaDeRiesgo;
+                                                    ^
+  symbol:   class MetricaDeRiesgo
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:22: error: cannot find symbol
+    static List<PuntajeDeReputacion.Medicion> mediciones(List<Medicion> crudas) {
+                                                              ^
+  symbol:   class Medicion
+  location: class MapeoDeTransparencia
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:33: error: cannot find symbol
+    static Componente componente(PuntajeDeReputacion.Componente c) {
+           ^
+  symbol:   class Componente
+  location: class MapeoDeTransparencia
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:43: error: cannot find symbol
+    static List<SenalDeRiesgo.Metrica> metricas(List<MetricaDeRiesgo> crudas) {
+                                                     ^
+  symbol:   class MetricaDeRiesgo
+  location: class MapeoDeTransparencia
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:56: error: cannot find symbol
+    static MetricaDeRiesgo metrica(SenalDeRiesgo.Metrica m) {
+           ^
+  symbol:   class MetricaDeRiesgo
+  location: class MapeoDeTransparencia
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/PublicoController.java:10: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.PublicoApi;
+                                             ^
+  symbol:   class PublicoApi
+  location: package bo.aportaya.transparencia.web.generado
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/PublicoController.java:11: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.BloquePublicado;
+                                                    ^
+  symbol:   class BloquePublicado
+  location: package bo.aportaya.transparencia.web.generado.modelo
+/home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/PublicoController.java:12: error: cannot find symbol
+import bo.aportaya.transparencia.web.generado.modelo.SalidaVerificacionCadena;
+                                                    ^
+  symbol:   class SalidaVerificacionCadena
+  location: package bo.aportaya.transparencia.web.generado.modelo
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/rev9-wt/servicios/identidad/build/generated/openapi
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/rev9-wt/servicios/cumplimiento/build/generated/openapi
+100 errors
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45765 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45765 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45765 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45765 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45765 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-02 01:57:05.268 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=notificaciones traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete%n2026-12-02 01:57:05.271 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=notificaciones traza=sin-traza cu= usr=] - [Consumer clientId=notificaciones-revocaciones-5bfe2a25-5bf6-4317-9046-60ec46c15b1e, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.%n2026-12-02 01:57:05.272 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=notificaciones traza=sin-traza cu= usr=] - [Consumer clientId=notificaciones-revocaciones-5bfe2a25-5bf6-4317-9046-60ec46c15b1e, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected%n2026-12-02 01:57:05.272 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=notificaciones traza=sin-traza cu= usr=] - Graceful shutdown complete%n2026-12-02 01:57:05.280 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=notificaciones traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown initiated...%n2026-12-02 01:57:05.286 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=notificaciones traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown completed.%nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45765 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-02 01:57:49.339 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=cumplimiento traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete%n2026-12-02 01:57:49.343 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=cumplimiento traza=sin-traza cu= usr=] - Graceful shutdown complete%n2026-12-02 01:57:49.447 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=cumplimiento traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown initiated...%n2026-12-02 01:57:49.454 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=cumplimiento traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown completed.%n2026-12-02 01:57:51.734 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete%n2026-12-02 01:57:51.741 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Graceful shutdown complete%n2026-12-02 01:57:51.820 [vigia-de-revocaciones] WARN  b.a.i.i.VigiaDeRevocaciones [app=identidad traza=sin-traza cu= usr=] - vigia de revocaciones: InterruptException — se reintenta%n2026-12-02 01:57:51.835 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown initiated...%n2026-12-02 01:57:51.838 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown completed.%n2026-12-02 01:57:51.855 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete%n2026-12-02 01:57:51.855 [vigia-de-revocaciones] WARN  b.a.i.i.VigiaDeRevocaciones [app=identidad traza=sin-traza cu= usr=] - vigia de revocaciones: InterruptException — se reintenta%n2026-12-02 01:57:51.857 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Graceful shutdown complete%n2026-12-02 01:57:51.863 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-2 - Shutdown initiated...%n2026-12-02 01:57:51.867 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-2 - Shutdown completed.%n2026-12-02 01:57:51.883 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete%n2026-12-02 01:57:51.885 [vigia-de-revocaciones] WARN  b.a.i.i.VigiaDeRevocaciones [app=identidad traza=sin-traza cu= usr=] - vigia de revocaciones: InterruptException — se reintenta%n2026-12-02 01:57:51.886 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Graceful shutdown complete%n2026-12-02 01:57:51.892 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-3 - Shutdown initiated...%n2026-12-02 01:57:51.901 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-3 - Shutdown completed.%n2026-12-02 01:57:51.906 [vigia-de-revocaciones] WARN  b.a.i.i.VigiaDeRevocaciones [app=identidad traza=sin-traza cu= usr=] - vigia de revocaciones: InterruptException — se reintenta%n2026-12-02 01:57:51.912 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-4 - Shutdown initiated...%n2026-12-02 01:57:51.918 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-4 - Shutdown completed.%n
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':servicios:transparencia:compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:14: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.AlertaDeRiesgo;
+                                                      ^
+    symbol:   class AlertaDeRiesgo
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:15: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.DesbloqueoDeEtapa;
+                                                      ^
+    symbol:   class DesbloqueoDeEtapa
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:16: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaCertificado;
+                                                      ^
+    symbol:   class EntradaCertificado
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:17: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaEvaluacionInsignias;
+                                                      ^
+    symbol:   class EntradaEvaluacionInsignias
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:18: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaEvaluacionRiesgo;
+                                                      ^
+    symbol:   class EntradaEvaluacionRiesgo
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:19: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaEventoReputacion;
+                                                      ^
+    symbol:   class EntradaEventoReputacion
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:20: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaRecalculo;
+                                                      ^
+    symbol:   class EntradaRecalculo
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:21: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaResena;
+                                                      ^
+    symbol:   class EntradaResena
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:22: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaSellado;
+                                                      ^
+    symbol:   class EntradaSellado
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:23: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EtapaDePersona;
+                                                      ^
+    symbol:   class EtapaDePersona
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:24: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EtapaDelCatalogo;
+                                                      ^
+    symbol:   class EtapaDelCatalogo
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:25: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EtapaDelPuntaje;
+                                                      ^
+    symbol:   class EtapaDelPuntaje
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:26: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EtapaParaServicio;
+                                                      ^
+    symbol:   class EtapaParaServicio
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:27: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EtapaSiguiente;
+                                                      ^
+    symbol:   class EtapaSiguiente
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:28: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.SalidaEventoReputacion;
+                                                      ^
+    symbol:   class SalidaEventoReputacion
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:29: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.SalidaInsignia;
+                                                      ^
+    symbol:   class SalidaInsignia
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:30: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.SalidaResena;
+                                                      ^
+    symbol:   class SalidaResena
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:42: error: cannot find symbol
+      static CU70RegistrarEventoReputacion.EntradaEvento evento(EntradaEventoReputacion cuerpo) {
+                                                                ^
+    symbol:   class EntradaEventoReputacion
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:55: error: cannot find symbol
+      static SalidaEventoReputacion evento(CU70RegistrarEventoReputacion.SalidaEvento salida) {
+             ^
+    symbol:   class SalidaEventoReputacion
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:64: error: cannot find symbol
+      static CU71RecalcularPuntaje.EntradaPuntaje recalculo(EntradaRecalculo cuerpo) {
+                                                            ^
+    symbol:   class EntradaRecalculo
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:80: error: cannot find symbol
+      static CU72SellarBloque.EntradaBloque sellado(EntradaSellado cuerpo) {
+                                                    ^
+    symbol:   class EntradaSellado
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:96: error: cannot find symbol
+      static CU75EmitirCertificado.EntradaCertificado certificado(EntradaCertificado cuerpo) {
+                                                                  ^
+    symbol:   class EntradaCertificado
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:105: error: cannot find symbol
+      static CU76PublicarResena.EntradaResena resena(EntradaResena cuerpo) {
+                                                     ^
+    symbol:   class EntradaResena
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:120: error: cannot find symbol
+      static SalidaResena resena(CU76PublicarResena.SalidaResena salida) {
+             ^
+    symbol:   class SalidaResena
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:138: error: cannot find symbol
+      static CU74EvaluarInsignias.EntradaEvaluacion evaluacion(EntradaEvaluacionInsignias cuerpo) {
+                                                               ^
+    symbol:   class EntradaEvaluacionInsignias
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:162: error: cannot find symbol
+      static SalidaInsignia insignia(CU74EvaluarInsignias.Otorgamiento o) {
+             ^
+    symbol:   class SalidaInsignia
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:173: error: cannot find symbol
+      static CU97EvaluarRiesgo.EntradaRiesgo riesgo(EntradaEvaluacionRiesgo cuerpo) {
+                                                    ^
+    symbol:   class EntradaEvaluacionRiesgo
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:188: error: cannot find symbol
+      static AlertaDeRiesgo alerta(CU97EvaluarRiesgo.Alerta a) {
+             ^
+    symbol:   class AlertaDeRiesgo
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:203: error: cannot find symbol
+      static EtapaDelCatalogo etapa(EtapasDeReputacion.Etapa a) {
+             ^
+    symbol:   class EtapaDelCatalogo
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:222: error: cannot find symbol
+      static EtapaDelPuntaje etapaDelPuntaje(EtapasDeReputacion.Ubicacion u) {
+             ^
+    symbol:   class EtapaDelPuntaje
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeReputacion.java:245: error: cannot find symbol
+      static EtapaDePersona etapaDePersona(ConsultarEtapasDePersonas.EtapaDePersona e) {
+             ^
+    symbol:   class EtapaDePersona
+    location: class MapeoDeReputacion
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDeEtapas.java:10: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EtapaDePersona;
+                                                      ^
+    symbol:   class EtapaDePersona
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDeEtapas.java:11: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EtapaDelCatalogo;
+                                                      ^
+    symbol:   class EtapaDelCatalogo
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDeEtapas.java:12: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.PuntajeDelUsuario;
+                                                      ^
+    symbol:   class PuntajeDelUsuario
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDePerfilEnGrupo.java:8: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.ReputacionApi;
+                                               ^
+    symbol:   class ReputacionApi
+    location: package bo.aportaya.transparencia.web.generado
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDePerfilEnGrupo.java:9: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.InsigniaVigente;
+                                                      ^
+    symbol:   class InsigniaVigente
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDeEtapas.java:55: error: cannot find symbol
+      public ResponseEntity<PuntajeDelUsuario> consultarPuntaje(UUID usuarioId) {
+                            ^
+    symbol:   class PuntajeDelUsuario
+    location: class RutasDeEtapas
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDeEtapas.java:97: error: cannot find symbol
+      public ResponseEntity<List<EtapaDelCatalogo>> listarEtapas() {
+                                 ^
+    symbol:   class EtapaDelCatalogo
+    location: class RutasDeEtapas
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDeEtapas.java:112: error: cannot find symbol
+      public ResponseEntity<List<EtapaDePersona>> consultarEtapasDePersonas(List<UUID> usuarioId) {
+                                 ^
+    symbol:   class EtapaDePersona
+    location: class RutasDeEtapas
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDePerfilEnGrupo.java:39: error: cannot find symbol
+      public ResponseEntity<bo.aportaya.transparencia.web.generado.modelo.PerfilDeReputacionEnGrupo>
+                                                                         ^
+    symbol:   class PerfilDeReputacionEnGrupo
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDePerfilEnGrupo.java:45: error: cannot find symbol
+      static bo.aportaya.transparencia.web.generado.modelo.PerfilDeReputacionEnGrupo aSalida(
+                                                          ^
+    symbol:   class PerfilDeReputacionEnGrupo
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/VerificarController.java:7: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.VerificarApi;
+                                               ^
+    symbol:   class VerificarApi
+    location: package bo.aportaya.transparencia.web.generado
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/VerificarController.java:8: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.SalidaVerificacionCertificado;
+                                                      ^
+    symbol:   class SalidaVerificacionCertificado
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/VerificarController.java:35: error: cannot find symbol
+      public ResponseEntity<SalidaVerificacionCertificado> verificarCertificado(String codigo) {
+                            ^
+    symbol:   class SalidaVerificacionCertificado
+    location: class VerificarController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:16: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaCertificado;
+                                                      ^
+    symbol:   class EntradaCertificado
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:17: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaCierreAlerta;
+                                                      ^
+    symbol:   class EntradaCierreAlerta
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:18: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaCompensacion;
+                                                      ^
+    symbol:   class EntradaCompensacion
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:19: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaEvaluacionRiesgo;
+                                                      ^
+    symbol:   class EntradaEvaluacionRiesgo
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:20: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaEventoReputacion;
+                                                      ^
+    symbol:   class EntradaEventoReputacion
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:21: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaModeracion;
+                                                      ^
+    symbol:   class EntradaModeracion
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:22: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaRecalculo;
+                                                      ^
+    symbol:   class EntradaRecalculo
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:23: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaResena;
+                                                      ^
+    symbol:   class EntradaResena
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:24: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaRevocacionCertificado;
+                                                      ^
+    symbol:   class EntradaRevocacionCertificado
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:25: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaRevocacionInsignia;
+                                                      ^
+    symbol:   class EntradaRevocacionInsignia
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:26: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaSellado;
+                                                      ^
+    symbol:   class EntradaSellado
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:27: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.EntradaSnapshot;
+                                                      ^
+    symbol:   class EntradaSnapshot
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:28: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.SalidaCertificado;
+                                                      ^
+    symbol:   class SalidaCertificado
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:29: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.SalidaEvaluacionRiesgo;
+                                                      ^
+    symbol:   class SalidaEvaluacionRiesgo
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:30: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.SalidaEventoReputacion;
+                                                      ^
+    symbol:   class SalidaEventoReputacion
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:31: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.SalidaInsignia;
+                                                      ^
+    symbol:   class SalidaInsignia
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:32: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.SalidaPuntaje;
+                                                      ^
+    symbol:   class SalidaPuntaje
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:33: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.SalidaResena;
+                                                      ^
+    symbol:   class SalidaResena
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:34: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.SalidaSellado;
+                                                      ^
+    symbol:   class SalidaSellado
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:35: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.SalidaSnapshot;
+                                                      ^
+    symbol:   class SalidaSnapshot
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:87: error: cannot find symbol
+              UUID idempotencyKey, EntradaEventoReputacion cuerpo) {
+                                   ^
+    symbol:   class EntradaEventoReputacion
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:86: error: cannot find symbol
+      public ResponseEntity<SalidaEventoReputacion> registrarEventoReputacion(
+                            ^
+    symbol:   class SalidaEventoReputacion
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:97: error: cannot find symbol
+      public ResponseEntity<SalidaEventoReputacion> compensarEventoReputacion(UUID eventoId, EntradaCompensacion cuerpo) {
+                                                                                             ^
+    symbol:   class EntradaCompensacion
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:97: error: cannot find symbol
+      public ResponseEntity<SalidaEventoReputacion> compensarEventoReputacion(UUID eventoId, EntradaCompensacion cuerpo) {
+                            ^
+    symbol:   class SalidaEventoReputacion
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:106: error: cannot find symbol
+      public ResponseEntity<SalidaPuntaje> recalcularPuntaje(UUID idempotencyKey, EntradaRecalculo cuerpo) {
+                                                                                  ^
+    symbol:   class EntradaRecalculo
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:106: error: cannot find symbol
+      public ResponseEntity<SalidaPuntaje> recalcularPuntaje(UUID idempotencyKey, EntradaRecalculo cuerpo) {
+                            ^
+    symbol:   class SalidaPuntaje
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:128: error: cannot find symbol
+      public ResponseEntity<SalidaSnapshot> tomarSnapshotReputacion(EntradaSnapshot cuerpo) {
+                                                                    ^
+    symbol:   class EntradaSnapshot
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:128: error: cannot find symbol
+      public ResponseEntity<SalidaSnapshot> tomarSnapshotReputacion(EntradaSnapshot cuerpo) {
+                            ^
+    symbol:   class SalidaSnapshot
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:140: error: cannot find symbol
+      public ResponseEntity<SalidaSellado> sellarBloque(UUID idempotencyKey, EntradaSellado cuerpo) {
+                                                                             ^
+    symbol:   class EntradaSellado
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:140: error: cannot find symbol
+      public ResponseEntity<SalidaSellado> sellarBloque(UUID idempotencyKey, EntradaSellado cuerpo) {
+                            ^
+    symbol:   class SalidaSellado
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:158: error: cannot find symbol
+              UUID idempotencyKey, bo.aportaya.transparencia.web.generado.modelo.EntradaEvaluacionInsignias cuerpo) {
+                                                                                ^
+    symbol:   class EntradaEvaluacionInsignias
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:157: error: cannot find symbol
+      public ResponseEntity<java.util.List<SalidaInsignia>> evaluarInsignias(
+                                           ^
+    symbol:   class SalidaInsignia
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:168: error: cannot find symbol
+      public ResponseEntity<SalidaInsignia> revocarInsignia(UUID otorgadaId, EntradaRevocacionInsignia cuerpo) {
+                                                                             ^
+    symbol:   class EntradaRevocacionInsignia
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:168: error: cannot find symbol
+      public ResponseEntity<SalidaInsignia> revocarInsignia(UUID otorgadaId, EntradaRevocacionInsignia cuerpo) {
+                            ^
+    symbol:   class SalidaInsignia
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:178: error: cannot find symbol
+      public ResponseEntity<SalidaCertificado> emitirCertificado(UUID idempotencyKey, EntradaCertificado cuerpo) {
+                                                                                      ^
+    symbol:   class EntradaCertificado
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:178: error: cannot find symbol
+      public ResponseEntity<SalidaCertificado> emitirCertificado(UUID idempotencyKey, EntradaCertificado cuerpo) {
+                            ^
+    symbol:   class SalidaCertificado
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:196: error: cannot find symbol
+      public ResponseEntity<Void> revocarCertificado(String codigo, EntradaRevocacionCertificado cuerpo) {
+                                                                    ^
+    symbol:   class EntradaRevocacionCertificado
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:205: error: cannot find symbol
+      public ResponseEntity<SalidaResena> publicarResena(UUID idempotencyKey, EntradaResena cuerpo) {
+                                                                              ^
+    symbol:   class EntradaResena
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:205: error: cannot find symbol
+      public ResponseEntity<SalidaResena> publicarResena(UUID idempotencyKey, EntradaResena cuerpo) {
+                            ^
+    symbol:   class SalidaResena
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:214: error: cannot find symbol
+      public ResponseEntity<SalidaResena> moderarResena(UUID resenaId, EntradaModeracion cuerpo) {
+                                                                       ^
+    symbol:   class EntradaModeracion
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:214: error: cannot find symbol
+      public ResponseEntity<SalidaResena> moderarResena(UUID resenaId, EntradaModeracion cuerpo) {
+                            ^
+    symbol:   class SalidaResena
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:226: error: cannot find symbol
+      public ResponseEntity<SalidaEvaluacionRiesgo> evaluarRiesgo(UUID idempotencyKey, EntradaEvaluacionRiesgo cuerpo) {
+                                                                                       ^
+    symbol:   class EntradaEvaluacionRiesgo
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:226: error: cannot find symbol
+      public ResponseEntity<SalidaEvaluacionRiesgo> evaluarRiesgo(UUID idempotencyKey, EntradaEvaluacionRiesgo cuerpo) {
+                            ^
+    symbol:   class SalidaEvaluacionRiesgo
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/ReputacionController.java:244: error: cannot find symbol
+      public ResponseEntity<Void> cerrarAlertaRiesgo(UUID alertaId, EntradaCierreAlerta cuerpo) {
+                                                                    ^
+    symbol:   class EntradaCierreAlerta
+    location: class ReputacionController
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:5: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.Componente;
+                                                      ^
+    symbol:   class Componente
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:6: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.Medicion;
+                                                      ^
+    symbol:   class Medicion
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:7: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.MetricaDeRiesgo;
+                                                      ^
+    symbol:   class MetricaDeRiesgo
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:22: error: cannot find symbol
+      static List<PuntajeDeReputacion.Medicion> mediciones(List<Medicion> crudas) {
+                                                                ^
+    symbol:   class Medicion
+    location: class MapeoDeTransparencia
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:33: error: cannot find symbol
+      static Componente componente(PuntajeDeReputacion.Componente c) {
+             ^
+    symbol:   class Componente
+    location: class MapeoDeTransparencia
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:43: error: cannot find symbol
+      static List<SenalDeRiesgo.Metrica> metricas(List<MetricaDeRiesgo> crudas) {
+                                                       ^
+    symbol:   class MetricaDeRiesgo
+    location: class MapeoDeTransparencia
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/MapeoDeTransparencia.java:56: error: cannot find symbol
+      static MetricaDeRiesgo metrica(SenalDeRiesgo.Metrica m) {
+             ^
+    symbol:   class MetricaDeRiesgo
+    location: class MapeoDeTransparencia
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/PublicoController.java:10: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.PublicoApi;
+                                               ^
+    symbol:   class PublicoApi
+    location: package bo.aportaya.transparencia.web.generado
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/PublicoController.java:11: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.BloquePublicado;
+                                                      ^
+    symbol:   class BloquePublicado
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/PublicoController.java:12: error: cannot find symbol
+  import bo.aportaya.transparencia.web.generado.modelo.SalidaVerificacionCadena;
+                                                      ^
+    symbol:   class SalidaVerificacionCadena
+    location: package bo.aportaya.transparencia.web.generado.modelo
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/RutasDePerfilEnGrupo.java:19: error: cannot find symbol
+  abstract class RutasDePerfilEnGrupo implements ReputacionApi {
+                                                 ^
+    symbol: class ReputacionApi
+  /home/user/rev9-wt/servicios/transparencia/src/main/java/bo/aportaya/transparencia/web/VerificarController.java:22: error: cannot find symbol
+  public class VerificarController implements VerificarApi {
+                                              ^
+    symbol: class VerificarApi
+  100 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 2m 13s
+EXIT=1

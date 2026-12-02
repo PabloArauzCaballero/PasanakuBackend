@@ -1,0 +1,45 @@
+## base EXISTENTE r9_exist (con sql de 711afde2: GRANT DELETE puntaje + uq total)
+86e6e903 aplicar corrida 1 EXIT=0 (0 ERROR)
+86e6e903 aplicar corrida 2 EXIT=0 (0 ERROR)
+svc_notificaciones notificaciones.cola_envio DEL=true UPD=true
+svc_identidad identidad.rol_permiso DEL=true UPD=true
+svc_transparencia transparencia.puntaje_reputacion DEL=false UPD=true
+svc_transparencia transparencia.componente_score DEL=false UPD=true
+svc_transparencia transparencia.snapshot_reputacion DEL=false UPD=false
+svc_cumplimiento cumplimiento.beneficiario_final DEL=false UPD=true
+svc_cumplimiento cumplimiento.declaracion_pep DEL=false UPD=true
+svc_identidad identidad.factor_mfa DEL=false UPD=true
+GRANT DELETE svc_*: identidad.borrador_onboarding, identidad.rol_permiso, notificaciones.cola_envio
+indices puntaje: ix_puntaje_reputacion_usuario_id, uq_puntaje_reputacion_vigente (parcial)
+trigger append-only snapshot: 1
+## base EXISTENTE r9_dev (con sql de origin/dev)
+86e6e903 aplicar corrida 1 EXIT=0 (0 ERROR)
+86e6e903 aplicar corrida 2 EXIT=0 (0 ERROR)
+svc_notificaciones notificaciones.cola_envio DEL=true UPD=true
+svc_identidad identidad.rol_permiso DEL=true UPD=true
+svc_transparencia transparencia.puntaje_reputacion DEL=false UPD=true
+svc_transparencia transparencia.componente_score DEL=false UPD=true
+svc_transparencia transparencia.snapshot_reputacion DEL=false UPD=false
+svc_cumplimiento cumplimiento.beneficiario_final DEL=false UPD=true
+svc_cumplimiento cumplimiento.declaracion_pep DEL=false UPD=true
+svc_identidad identidad.factor_mfa DEL=false UPD=true
+GRANT DELETE svc_*: identidad.borrador_onboarding, identidad.rol_permiso, notificaciones.cola_envio
+indices puntaje: ix_puntaje_reputacion_usuario_id, uq_puntaje_reputacion_vigente (parcial)
+trigger append-only snapshot: 1
+## base NUEVA
+NOTICE:  database "r9b_n2" does not exist, skipping
+86e6e903 aplicar corrida 1 EXIT=0 (0 ERROR)
+86e6e903 aplicar corrida 2 EXIT=0 (0 ERROR)
+svc_notificaciones notificaciones.cola_envio DEL=true UPD=true
+svc_identidad identidad.rol_permiso DEL=true UPD=true
+svc_transparencia transparencia.puntaje_reputacion DEL=false UPD=true
+svc_transparencia transparencia.componente_score DEL=false UPD=true
+svc_transparencia transparencia.snapshot_reputacion DEL=false UPD=false
+svc_cumplimiento cumplimiento.beneficiario_final DEL=false UPD=true
+svc_cumplimiento cumplimiento.declaracion_pep DEL=false UPD=true
+svc_identidad identidad.factor_mfa DEL=false UPD=true
+GRANT DELETE svc_*: identidad.borrador_onboarding, identidad.rol_permiso, notificaciones.cola_envio
+indices puntaje: ix_puntaje_reputacion_usuario_id, uq_puntaje_reputacion_vigente (parcial)
+trigger append-only snapshot: 1
+## deriva: generar_ddl + git status
+EXIT=0 cambios=0
