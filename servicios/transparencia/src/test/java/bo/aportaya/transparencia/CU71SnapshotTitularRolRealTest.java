@@ -49,7 +49,7 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
 
     @Test
     @DisplayName(
-            "Dada una foto del puntaje de un participante · Cuando él la lee con el rol real · Entonces la ve, con"
+            "rls: Dada una foto del puntaje de un participante · Cuando él la lee con el rol real · Entonces la ve, con"
                     + " puntaje y factores")
     void elTitularVeSuFoto() {
         UUID titular = fixtura.usuario();
@@ -64,7 +64,7 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
 
     @Test
     @DisplayName(
-            "Dada la foto de un participante · Cuando otro participante la busca con el rol real · Entonces no ve"
+            "rls: Dada la foto de un participante · Cuando otro participante la busca con el rol real · Entonces no ve"
                     + " ninguna fila")
     void otroUsuarioNoLaVe() {
         UUID titular = fixtura.usuario();
@@ -78,7 +78,7 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("El titular no puede fabricarse una foto: la escritura sigue siendo del sistema y de soporte")
+    @DisplayName("rls: El titular no puede fabricarse una foto: la escritura sigue siendo del sistema y de soporte")
     void elTitularNoEscribeSuFoto() {
         UUID titular = fixtura.usuario();
 
@@ -95,7 +95,7 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
 
     @Test
     @DisplayName(
-            "R9-04 · Dada una foto congelada · Cuando el sistema o soporte intentan retocarla con el rol real ·"
+            "rls: R9-04 · Dada una foto congelada · Cuando el sistema o soporte intentan retocarla con el rol real ·"
                     + " Entonces la base lo rechaza y la foto queda igual (append-only)")
     void nadieRetocaUnaFotoCongelada() {
         UUID titular = fixtura.usuario();

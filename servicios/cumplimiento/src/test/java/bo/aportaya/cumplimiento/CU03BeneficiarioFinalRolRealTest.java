@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Test;
  * B-08 · {@code cumplimiento.beneficiario_final} NO se puede borrar con el rol de produccion.
  *
  * <p>Es una declaracion de debida diligencia: R-AUD-08 (Ley 393) prohibe depurarla antes de su fecha de
- * conservacion. Por eso {@code svc_cumplimiento} no recibe DELETE sobre ella (BORRABLES en
- * {@code scripts/generar_ddl.py} la rechaza a proposito), y {@code DeclaracionPepRepositorio.reemplazarBeneficiarios}
+ * conservacion. Por eso {@code svc_cumplimiento} no recibe DELETE sobre ella (esta en NO_BORRABLES de
+ * {@code scripts/generar_ddl.py}: el guardia impide darsela y el DELETE se revoca explicito), y {@code DeclaracionPepRepositorio.reemplazarBeneficiarios}
  * —que hoy borra y reinserta— queda registrado para rediseño con vigencia. Esta prueba fija la proteccion: si
  * alguien concede el borrado sin rediseñar, se pone roja.
  */
 class CU03BeneficiarioFinalRolRealTest extends BaseDeCumplimiento {
 
     @Test
-    @DisplayName("El rol real del servicio no tiene DELETE sobre beneficiario_final (R-AUD-08)")
+    @DisplayName("rls: El rol real del servicio no tiene DELETE sobre beneficiario_final (R-AUD-08)")
     void elRolRealNoTienePermisoDeBorrado() {
         assertThat(dslFixtura.fetchValue(
                         "SELECT has_table_privilege('svc_cumplimiento', 'cumplimiento.beneficiario_final', 'DELETE')"))
@@ -28,7 +28,7 @@ class CU03BeneficiarioFinalRolRealTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "Dado un beneficiario final declarado · Cuando el rol real del servicio intenta borrarlo · Entonces la base"
+            "rls: Dado un beneficiario final declarado · Cuando el rol real del servicio intenta borrarlo · Entonces la base"
                     + " lo rechaza y la fila sigue")
     void laBaseRechazaElBorradoYLaDeclaracionSigue() {
         ContextoSesion ctx = contexto();
