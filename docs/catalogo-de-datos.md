@@ -9825,7 +9825,7 @@ Que las tres vías cuelguen del mismo devengo es lo que permite cambiar la forma
 
 **Casos de uso que la nombran.** CU-11 Retirar saldo (`solicitarRetiro`) · CU-31 Devengar y cobrar la comisión (`devengarComision`, `anotarCobroDeComision`)
 
-**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.obligacion_aporte`, `devengo_comision`, `entregas.deduccion_entrega`, `nucleo_financiero.transaccion_billetera`. Reglas nombradas: `uq_cargo_deduccion`.
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.obligacion_aporte`, `devengo_comision`, `entregas.deduccion_entrega`, `nucleo_financiero.transaccion_billetera`. Reglas nombradas: `uq_cargo_deduccion`, `uq_cargo_comision_cobrado`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

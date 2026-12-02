@@ -964,6 +964,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-16 | Una versión aprobada es inmutable: se corrige con una versión nueva | Reproducibilidad | F3.S8.M2 Registro de parámetros |
 | R-TAR-17 | Un grupo congela una sola versión por parámetro y nivel | ADR-056 §6: rige solo para grupos nuevos | F3.S8.M6 Congelamiento por grupo |
 | R-TAR-18 | Una devolución de comisión por devengo y clave de idempotencia: reintentar la devolución no devuelve dos veces | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-33 Devolver comisión y emitir nota de crédito]] |
+| R-TAR-19 | Un devengo tiene a lo sumo un cargo cobrado: la misma comisión no se cobra dos veces | Integridad del dinero (regla 91.2) | [[CU-31 Devengar y cobrar la comisión]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango
@@ -1174,6 +1175,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_comision_clave
 -- NUEVA; NOT VALID deja sin validar las anteriores a la columna (regla 97.3.5: expandir, migrar, contraer).
 ALTER TABLE devolucion_comision
   ADD CONSTRAINT ck_devolucion_comision_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
+
+-- R-TAR-19 · un solo cargo COBRADO por devengo (EJ1-N1). CU-31 lo cuida con un candado consultivo por devengo, pero
+-- el candado vive en la aplicación; la invariante tiene que vivir acá (regla 91.2): un script o un servicio que se
+-- saltee el caso de uso no puede cobrar dos veces la misma comisión.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cargo_comision_cobrado
+  ON cargo_comision (devengo_id)
+  WHERE estado = 'COBRADO';
 ```
 
 ---

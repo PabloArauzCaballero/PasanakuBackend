@@ -80932,7 +80932,8 @@
    },
    "notaDeSistema": "UNIQUE (deduccion_entrega_id). Tras tres intentos fallidos, el devengo pasa a [[cuenta_por_cobrar_comision]] y entra al circuito de cobranza de M8 en lugar de reintentar indefinidamente.",
    "reglas": [
-    "uq_cargo_deduccion"
+    "uq_cargo_deduccion",
+    "uq_cargo_comision_cobrado"
    ],
    "columnas": [
     {
@@ -81109,7 +81110,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.obligacion_aporte, devengo_comision, entregas.deduccion_entrega, nucleo_financiero.transaccion_billetera. Reglas nombradas: uq_cargo_deduccion.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.obligacion_aporte, devengo_comision, entregas.deduccion_entrega, nucleo_financiero.transaccion_billetera. Reglas nombradas: uq_cargo_deduccion, uq_cargo_comision_cobrado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
