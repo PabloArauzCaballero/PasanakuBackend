@@ -32,8 +32,10 @@ import org.springframework.stereotype.Component;
  * monto. Asi la evidencia de un retiro, de una entrega o de otro acto de gobierno no sirve aca. <b>Convivencia</b>: una
  * evidencia v1 (sin {@code acto}, con la audiencia legada) se acepta solo antes de {@code
  * aportaya.step-up.gobierno.v1-hasta}; despues, sin atadura no hay acto de gobierno. La fecha es CONFIGURACION (la
- * decide Pablo, P-18; runbook {@code docs/operacion/step-up-gobierno-identidad.md}), obligatoria y validada al arrancar;
- * no hay fecha embebida en el codigo (mismo criterio que entregas, R10-16).
+ * decide Pablo, P-18; runbook {@code docs/operacion/step-up-gobierno-identidad.md}), obligatoria y validada al arrancar:
+ * {@code application.yml} no le da valor por omision, asi que sin {@code IDENTIDAD_STEP_UP_V1_HASTA} el contexto no
+ * levanta (REV-13 B7), y vacia o sin zona la rechaza este constructor. No hay fecha embebida en el codigo (mismo
+ * criterio que entregas, R10-16).
  *
  * <p>El {@code jti} se consume en {@code identidad.evidencia_step_up_consumida} con {@code UNIQUE (jti)} (decision
  * de Pablo 2026-11-24): un solo uso entre replicas y reinicios, no en memoria. El consumo va en la transaccion del

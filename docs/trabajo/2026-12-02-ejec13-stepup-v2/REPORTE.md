@@ -1,6 +1,6 @@
 # Reporte — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
 
-> **AVANCE: 30 / 30 — 100 %.**
+> **AVANCE: 30 / 34 — 88,2 %.** (H6, bajos B5/B7 de REV-13, retomado 2026-12-02: código escrito, sin verificar todavía)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec13-stepup-v2` (sin PR)
 - Contrato implementado: `docs/auditoria-produccion/contratos/step-up-jwt.md §v2`, tal como está en
@@ -66,7 +66,16 @@
 
 ## A medias
 
-Ninguna.
+### H6 — REV-13 B5 y B7 (retomado 2026-12-02)
+- Qué anda: nada verificado todavía (peldaño `WRITTEN`).
+- Qué no anda: sin ejecutar las pruebas dirigidas (Docker Desktop no levantaba al empezar; hay otros builds de Gradle
+  de sesiones paralelas y la regla 70 permite uno a la vez).
+- Qué falta exactamente: correr `ArranqueSinV1HastaTest`, los `Arranque*` y `CU01VerificacionCorreoTest`
+  (integrationTest), `ConsumidorDeCambiosDeAccesoTest` (auditoría), la regresión y `ci_pasos.sh`.
+- Dónde quedó: rama `claude/mvp-ejec13-stepup-v2`; archivos: `servicios/identidad/src/main/resources/application.yml`,
+  `EvidenciaDeStepUpJwt.java` (Javadoc), 4 pruebas de arranque + `ArranqueSinV1HastaTest.java` nueva,
+  `ConsumidorDeCambiosDeAccesoKafka.java` + su prueba, `scripts/generar_compose.py`, `docker-compose.coolify.yml`
+  (regenerado), runbook y `despliegue/TEST.md`. Sin compilar todavía.
 
 ## Pendiente
 

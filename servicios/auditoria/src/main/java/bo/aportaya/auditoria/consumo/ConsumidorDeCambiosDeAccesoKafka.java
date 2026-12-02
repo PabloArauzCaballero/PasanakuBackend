@@ -130,9 +130,17 @@ public class ConsumidorDeCambiosDeAccesoKafka {
     /**
      * La accion del catalogo {@code ck_bitacora_evento_accion}. Un hecho que no se reconoce cae en ACTUALIZACION: se
      * registra igual; perderlo seria peor que clasificarlo de forma generica.
+     *
+     * <p>REV-13 B5: la emision de una evidencia step-up ({@code usuario_interno_step_up_emitido}) no modifica al
+     * operador: es una re-autenticacion con segundo factor. Va como {@code INICIO_SESION}, la accion de autenticacion
+     * del catalogo cerrado {@code TipoAccion} ({@code docs/entidades/09_auditoria_reportes.puml}); el detalle (acto,
+     * audiencia, contrato) sigue en {@code valor_nuevo.carga}.
      */
     static String accionDe(String tipo) {
         String hecho = tipo.substring(tipo.lastIndexOf('.') + 1);
+        if (hecho.endsWith("_step_up_emitido")) {
+            return "INICIO_SESION";
+        }
         if (hecho.contains("rol") || hecho.contains("asign") || hecho.contains("revoc") || hecho.contains("permiso")) {
             return "CAMBIO_PERMISOS";
         }

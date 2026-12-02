@@ -51,6 +51,8 @@ class CU01VerificacionCorreoTest {
         // Llave SINTETICA de prueba para el secreto TOTP (F1.S3.M2): sin ella el contexto no arranca.
         registro.add("MFA_LLAVES", () -> "1:llave-sintetica-de-prueba-de-32-caracteres-o-mas");
         registro.add("MFA_LLAVE_VIGENTE", () -> "1");
+        // REV-13 B7: obligatoria y sin valor por omision. Fecha SINTETICA de prueba (la real la decide Pablo, P-18).
+        registro.add("IDENTIDAD_STEP_UP_V1_HASTA", () -> "2026-12-15T00:00:00Z");
         registro.add("ARCHIVOS_URL", () -> "http://archivos-de-prueba:9000");
         registro.add("ARCHIVOS_USUARIO", () -> "prueba");
         registro.add("ARCHIVOS_CLAVE", () -> "prueba");
