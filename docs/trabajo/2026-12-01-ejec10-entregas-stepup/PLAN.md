@@ -392,10 +392,10 @@ rechazo sin efecto; una cuenta ya decidida → 409.
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H14.S1.M1 | Prueba roja R10-23: TIMEOUT grabado FALLIDO y anulación directa a CANCELADA | roja antes | `integrationTest --tests '*CU28AnulacionTimeoutTest*'` | HECHO (`evidencia/h14-rojo.txt`: expected TIMEOUT but was FALLIDO ×2) |
-| H14.S1.M2 | TIMEOUT/GATEWAY_TIMEOUT → `resultado=TIMEOUT` en `anotarRespuesta` y `RetencionEnVuelo` | verde | ídem + `*CU28AnulacionProveedorTest*` | A MEDIAS (código escrito, sin corrida verde: parada) |
-| H14.S1.M3 | R10-25: otro operador (no emisor) retoma una ANULACION_PENDIENTE con su evidencia | verde (roja antes) | ídem | A MEDIAS (código escrito, sin corrida verde: parada) |
+| H14.S1.M2 | TIMEOUT/GATEWAY_TIMEOUT → `resultado=TIMEOUT` en `anotarRespuesta` y `RetencionEnVuelo` | verde | ídem + `*CU28AnulacionProveedorTest*` | HECHO (nube: `evidencia/h14-verde-nube.txt`, 19/19; fixtura de `CU28AnulacionTest` corregida, TEST_BUG) |
+| H14.S1.M3 | R10-25: otro operador (no emisor) retoma una ANULACION_PENDIENTE con su evidencia | verde (roja antes) | ídem | HECHO (nube: `evidencia/h14-verde-nube.txt`, `otroOperadorRetomaLaPendiente` verde) |
 | H14.S2.M1 | B6: prueba roja «evidencia de la orden A anula la orden B» (quedó en `CU28AnulacionStepUpTest`) | roja antes | `integrationTest --tests '*CU28AnulacionStepUpTest*'` | HECHO (`evidencia/h14-rojo.txt`: la evidencia vieja atada a la entrega anula, «Expecting code to raise a throwable») |
-| H14.S2.M2 | B6: `recurso` de ANULAR_DESEMBOLSO = id de la orden (atadura separada del consumo por entrega) + contrato `step-up-jwt.md` | verde + suites de anulación verdes | `*CU28Anulacion*` | A MEDIAS (código escrito, sin corrida verde: parada) |
+| H14.S2.M2 | B6: `recurso` de ANULAR_DESEMBOLSO = id de la orden (atadura separada del consumo por entrega) + contrato `step-up-jwt.md` | verde + suites de anulación verdes | `*CU28Anulacion*` | A MEDIAS (código verde en la nube, `h14-verde-nube.txt`; falta `step-up-jwt.md` y contrato 2.8.0) |
 | H14.S3.M1 | P-25 esquema: `entregas.verificacion_cuenta_destino` append-only (jti y clave únicos) + trigger «el verificador no es el titular» por la fuente única | `generar_ddl.py` ×2 sin diff | `python3 scripts/generar_ddl.py && git diff --exit-code -- sql/` | TODO |
 | H14.S3.M2 | P-25 step-up sin monto: acto VERIFICAR_CUENTA_DESTINO (atadura sin monto ni moneda) | unitaria verde | `test --tests '*EvidenciaDeStepUpJwt*'` | TODO |
 | H14.S3.M3 | P-25 caso de uso `CU18VerificarPorOperador` (operador, titular≠operador, idempotencia, step-up, enfriamiento, bitácora, evento) | 3 niveles + authz negativa verdes | `integrationTest --tests '*CU18VerificacionPorOperadorTest*'` | TODO |

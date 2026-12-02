@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 81 / 91 — 89,0 %.** (H14 retomado y DETENIDO otra vez por la coordinadora el 2026-12-02: la sesión corría en la Mac de Pablo, no en la nube; se relanza en la nube. H14: 2 HECHO (pruebas rojas), 3 A MEDIAS con código escrito sin corrida verde, 6 TODO; H4.S1.M2 sigue A MEDIAS.) **El código de `servicios/entregas` de este commit NO tiene corrida verde: los tests nuevos/cambiados solo se corrieron en ROJO contra el código anterior.**
+> **AVANCE: 83 / 91 — 91,2 %.** (EJEC-10 en la NUBE, 2026-12-02: H14.S1 R10-23 TIMEOUT y R10-25 VERDES (19/19 `*CU28Anulacion*`, rol real, Postgres real); B6 con código verde, falta su contrato; P-25 (verificador de cuentas por operador) en curso. H4.S1.M2 sigue A MEDIAS.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
@@ -30,7 +30,18 @@
 
 Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas esperadas, código de f7ebd531 con los tests nuevos).
 
-### A medias (código escrito, compila no verificado, sin corrida verde)
+### Retoma en la NUBE (2026-12-02, EJEC-10)
+- Entorno: `dockerd` levantado en el contenedor; imágenes desde `mirror.gcr.io` (Docker Hub dio `429 Too Many Requests`),
+  re-etiquetadas `postgres:16`, `redis:7.4.2-alpine`, `testcontainers/ryuk:0.11.0`. Postgres para jOOQ en 127.0.0.1:5433
+  con `sql/aplicar.sql` rc=0. Worktree `../ejec10` (el checkout principal tenía `gradlew.bat` con CRLF que impedía cambiar de rama).
+- `./gradlew :servicios:entregas:integrationTest --tests '*CU28Anulacion*'`: 1.ª corrida 19 tests / 2 fallas — **TEST_BUG**:
+  `CU28AnulacionTest.retenida()` fabricaba la RETENIDA con `TIMEOUT` como «fallo conocido» (dependía del defecto R10-23,
+  igual que `CU28AnulacionStepUpTest` antes). Se cambió la fixtura a `CUENTA_INACTIVA` sin tocar aserciones. 2.ª corrida
+  **19/19 PASS** (Proveedor 6, StepUp 3, Anulacion 7, Timeout 3) → `evidencia/h14-verde-nube.txt`.
+- Resultado: H14.S1.M2 (R10-23 TIMEOUT) y H14.S1.M3 (R10-25) → **HECHO** (peldaño TESTED). H14.S2.M2 (B6): código verde,
+  falta `step-up-jwt.md` y el contrato 2.8.0.
+
+### A medias — estado de la parada local (ANTERIOR a la retoma en la nube; ver arriba)
 - **H14.S1.M2 — R10-23 TIMEOUT.** Qué anda: la prueba `CU28AnulacionTimeoutTest` (3 niveles) está escrita y fue ROJA
   contra el código anterior (`expected TIMEOUT but was FALLIDO` ×2). Qué se cambió: `ReintentoDeDesembolso.DESENLACE_DESCONOCIDO`
   = {TIMEOUT, GATEWAY_TIMEOUT} y `resultadoDelFallo`; `CU28EmitirDesembolso.anotarRespuesta` (dos INSERT/UPDATE) y
