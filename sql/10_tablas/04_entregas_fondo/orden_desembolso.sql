@@ -18,13 +18,14 @@ CREATE TABLE IF NOT EXISTS entregas.orden_desembolso (
   anulada_por                        UUID,
   anulada_en                         TIMESTAMPTZ,
   motivo_anulacion                   VARCHAR(300),
+  cancelacion_proveedor_ref          VARCHAR(80),
   CONSTRAINT pk_orden_desembolso PRIMARY KEY (id),
-  CONSTRAINT ck_orden_desembolso_estado CHECK (estado IN ('ACREDITADA', 'CANCELADA', 'CREADA', 'DEVUELTA_POR_BANCO', 'ENVIADA_A_PROVEEDOR', 'EN_PROCESO', 'RECHAZADA', 'RETENIDA'))
+  CONSTRAINT ck_orden_desembolso_estado CHECK (estado IN ('ACREDITADA', 'ANULACION_PENDIENTE', 'CANCELADA', 'CREADA', 'DEVUELTA_POR_BANCO', 'ENVIADA_A_PROVEEDOR', 'EN_PROCESO', 'RECHAZADA', 'RETENIDA'))
 );
 
 -- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
 ALTER TABLE entregas.orden_desembolso DROP CONSTRAINT IF EXISTS ck_orden_desembolso_estado;
-ALTER TABLE entregas.orden_desembolso ADD CONSTRAINT ck_orden_desembolso_estado CHECK (estado IN ('ACREDITADA', 'CANCELADA', 'CREADA', 'DEVUELTA_POR_BANCO', 'ENVIADA_A_PROVEEDOR', 'EN_PROCESO', 'RECHAZADA', 'RETENIDA'));
+ALTER TABLE entregas.orden_desembolso ADD CONSTRAINT ck_orden_desembolso_estado CHECK (estado IN ('ACREDITADA', 'ANULACION_PENDIENTE', 'CANCELADA', 'CREADA', 'DEVUELTA_POR_BANCO', 'ENVIADA_A_PROVEEDOR', 'EN_PROCESO', 'RECHAZADA', 'RETENIDA'));
 
 COMMENT ON TABLE entregas.orden_desembolso IS 'Módulo 04 — Entregas de Fondo. La instrucción concreta al proveedor de pagos para transferir el neto a la cuenta del beneficiario.';
 COMMENT ON COLUMN entregas.orden_desembolso.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';

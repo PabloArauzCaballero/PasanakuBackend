@@ -2921,12 +2921,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_viva_por_entrega
   ON orden_desembolso (entrega_id)
   WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA'));
 
--- R10-18 · quien anulo, cuando y por que van con la anulacion, y solo con ella.
+-- R10-18 · quien anulo, cuando y por que van con la anulacion (pedida o hecha, R10-23), y solo con ella.
 ALTER TABLE orden_desembolso DROP CONSTRAINT IF EXISTS ck_orden_desembolso_anulada;
 ALTER TABLE orden_desembolso
   ADD CONSTRAINT ck_orden_desembolso_anulada CHECK (
-        (estado = 'CANCELADA' AND anulada_por IS NOT NULL AND anulada_en IS NOT NULL AND motivo_anulacion IS NOT NULL)
-     OR (estado <> 'CANCELADA' AND anulada_por IS NULL AND anulada_en IS NULL AND motivo_anulacion IS NULL));
+        (estado IN ('CANCELADA', 'ANULACION_PENDIENTE')
+         AND anulada_por IS NOT NULL AND anulada_en IS NOT NULL AND motivo_anulacion IS NOT NULL)
+     OR (estado NOT IN ('CANCELADA', 'ANULACION_PENDIENTE')
+         AND anulada_por IS NULL AND anulada_en IS NULL AND motivo_anulacion IS NULL));
 
 ALTER TABLE intento_desembolso DROP CONSTRAINT IF EXISTS uq_intento_desembolso_numero;
 ALTER TABLE intento_desembolso DROP CONSTRAINT IF EXISTS ck_intento_desembolso_fallo;
@@ -2989,20 +2991,31 @@ BEGIN
 END $$ LANGUAGE plpgsql STABLE SET search_path = entregas;
 
 -- R-DES-02 en la base: al crear la orden y en cada paso hacia la plata (enviar, reintentar, acreditar). Y R-SEG-04
--- en la anulacion (R10-18): solo se anula una orden RETENIDA, y no la anula quien la emitio.
+-- en la anulacion (R10-18): solo se anula una orden RETENIDA, y no la anula quien la emitio. R10-23: una orden que
+-- llego al proveedor (intento PENDIENTE o TIMEOUT) no pasa a CANCELADA sin la referencia de la cancelacion que el
+-- proveedor confirmo, ni con un pago informado: nunca dos pagos.
 CREATE OR REPLACE FUNCTION fn_des_validar_cuenta_destino() RETURNS trigger AS $$
 DECLARE v_motivo TEXT; v_ejecutor UUID;
 BEGIN
   IF TG_OP = 'UPDATE' AND NEW.estado IS NOT DISTINCT FROM OLD.estado THEN
     RETURN NEW;
   END IF;
-  IF TG_OP = 'UPDATE' AND NEW.estado = 'CANCELADA' THEN
-    IF OLD.estado <> 'RETENIDA' THEN
+  IF TG_OP = 'UPDATE' AND NEW.estado IN ('CANCELADA', 'ANULACION_PENDIENTE') THEN
+    IF NOT (OLD.estado = 'RETENIDA'
+            OR (OLD.estado = 'ANULACION_PENDIENTE' AND NEW.estado = 'CANCELADA')) THEN
       RAISE EXCEPTION 'R-DES-07: solo se anula una orden RETENIDA (esta en %)', OLD.estado;
     END IF;
     SELECT ejecutada_por INTO v_ejecutor FROM entrega_fondo WHERE id = NEW.entrega_id;
     IF NEW.anulada_por IS NOT DISTINCT FROM v_ejecutor THEN
       RAISE EXCEPTION 'R-SEG-04: quien emitio la orden % no la anula', NEW.id;
+    END IF;
+    IF NEW.estado = 'CANCELADA' AND NEW.referencia_proveedor IS NOT NULL THEN
+      RAISE EXCEPTION 'R-DES-07: el proveedor informo el pago de la orden %: no se anula', NEW.id;
+    END IF;
+    IF NEW.estado = 'CANCELADA' AND NEW.cancelacion_proveedor_ref IS NULL
+       AND EXISTS (SELECT 1 FROM intento_desembolso i
+                    WHERE i.orden_desembolso_id = NEW.id AND i.resultado IN ('PENDIENTE', 'TIMEOUT')) THEN
+      RAISE EXCEPTION 'R-DES-07: la orden % llego al proveedor: se anula solo con su cancelacion confirmada', NEW.id;
     END IF;
     RETURN NEW;
   END IF;

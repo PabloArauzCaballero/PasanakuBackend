@@ -228,7 +228,9 @@ sistema. Sigue contando como viva (no deja emitir otra). Un operador distinto de
 la emitió, con segundo factor, la **anula** (`CANCELADA`, con `anulada_por`,
 `anulada_en` y `motivo_anulacion`) y la entrega vuelve a admitir una orden; una
 `RETENIDA` con pago informado por el proveedor no se anula (habilitaría un segundo
-pago). La corrección R10-14 deja `RETENIDA`, con rastro, las órdenes vivas hacia las
+pago). Si la orden llegó al proveedor (intento abierto), solo una cancelación que el
+proveedor **confirma** (`cancelacion_proveedor_ref`) la deja `CANCELADA`; mientras tanto
+queda `ANULACION_PENDIENTE`, viva (R10-23). La corrección R10-14 deja `RETENIDA`, con rastro, las órdenes vivas hacia las
 cuentas que degrada. No hay contra-asiento: el asiento de un desembolso solo viaja al
 acreditarse.
 

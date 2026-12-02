@@ -101,6 +101,9 @@ COLUMNAS_AGREGADAS = {
     ("orden_desembolso", "anulada_por"),
     ("orden_desembolso", "anulada_en"),
     ("orden_desembolso", "motivo_anulacion"),
+    # 2026-12-02 · EJEC10 (R10-23): la referencia con que el proveedor CONFIRMO la cancelacion de una orden que le habia
+    # llegado. Sin ella la base no deja pasar a CANCELADA una orden con intento abierto (nunca dos pagos).
+    ("orden_desembolso", "cancelacion_proveedor_ref"),
 }
 COMENTARIO_AGREGADA = {}
 

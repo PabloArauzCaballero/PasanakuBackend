@@ -334,3 +334,31 @@ Decisiones H11 (registradas, a confirmar con Pablo):
   anularla habilitaría un segundo pago. Queda la incidencia CRITICA para recuperar (DECISION_REQUIRED, P-14/P-25).
 - La anulación no le avisa al proveedor (no hay integración, P-14): una respuesta tardía de pago sobre una CANCELADA no
   acredita y abre incidencia CRITICA.
+
+## H13 — REV-10 4.ª pasada (FAIL @93fccb49): R10-21 y R10-23 · 2026-12-02
+**CA (R10-21):** Dada una orden RETENIDA y vencida la convivencia, cuando otro operador la anula con una evidencia v2 REAL
+(firmada por el JWKS, acto ANULAR_DESEMBOLSO, atada a la entrega y al monto), entonces la orden se anula y el `jti` queda
+consumido con ese acto (antes: 500 por `ck_evidencia_step_up_entrega_acto`); sin evidencia AP-CU28-19, reusada o de otro
+acto AP-CU28-20.
+**CA (R10-23):** Dada una orden RETENIDA que llegó al proveedor (intento PENDIENTE o TIMEOUT), cuando se anula, entonces
+se le pide la cancelación al proveedor FUERA de la transacción: si confirma → CANCELADA con su referencia y la entrega
+admite otra orden; si no contesta o no se sabe → ANULACION_PENDIENTE (viva: la entrega NO admite otra orden); si la
+rechaza → vuelve a RETENIDA con incidencia CRITICA (409 AP-CU28-21). Una RETENIDA sin intento abierto (el proveedor ya
+contestó un fallo) se anula directo. La base no deja pasar a CANCELADA una orden con intento abierto sin la referencia
+de cancelación. Un pago tardío nunca deja dos pagos.
+**DoD:** pruebas con rol real rojas antes y verdes después; contrato 2.7.0 + artefactos; `ci_pasos.sh`; regresión
+entregas y núcleo `--rerun-tasks`.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H13.S1.M1 | Prueba roja R10-21: anular con evidencia v2 real (3 niveles) | roja antes (500) | `integrationTest --tests '*CU28AnulacionStepUpTest*'` | HECHO (`evidencia/h13-rojo.txt`: violates check constraint ck_evidencia_step_up_entrega_acto) |
+| H13.S1.M2 | CHECK del acto ampliado por la fuente (`.puml` + `CK_AMPLIADOS`); revisar los demás almacenes de evidencia | verde | ídem + `generar_ddl.py` | HECHO (2/2; núcleo guarda su evidencia en `evidencia_mfa_consumida`, sin CHECK de acto: no tiene el hueco) |
+| H13.S2.M1 | Pruebas rojas R10-23: proveedor confirma / no contesta / rechaza, pago tardío, barrera de la base | rojas antes | `integrationTest --tests '*CU28AnulacionProveedorTest*'` | HECHO (rojo reproducido en un worktree de 93fccb49: CANCELADA con intento abierto y segunda orden emitida) |
+| H13.S2.M2 | Puerto `CancelacionDeDesembolso` (adaptador de producción: DESCONOCIDA, P-14) + estado ANULACION_PENDIENTE + `cancelacion_proveedor_ref` + trigger R-DES-07 | verde | ídem | HECHO (5/5; Anulación 7/7, OrdenEnVuelo 4/4, web 96) |
+| H13.S2.M3 | Contrato 2.7.0 (202 ANULACION_PENDIENTE, 409 AP-CU28-21) + artefactos + bóveda CU-28 | `ci_pasos.sh` sin fallas | `ci_pasos.sh` | TODO |
+| H13.S3.M1 | Regresión `--rerun-tasks` entregas + núcleo, reporte, push y aviso | 0 fallos | comandos | TODO |
+
+Decisiones H13 (a confirmar): el contrato real de cancelación con el proveedor no existe (P-14): el adaptador de
+producción contesta «no se sabe» siempre (falla cerrado: nada se libera sin confirmación); se prueba contra un doble en
+los tres niveles (regla 65). «Llegó al proveedor» = tiene un intento PENDIENTE o TIMEOUT.

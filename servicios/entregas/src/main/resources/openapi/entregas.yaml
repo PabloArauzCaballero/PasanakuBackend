@@ -84,7 +84,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 2.6.0
+  version: 2.7.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -171,6 +171,11 @@ info:
     `anularOrdenDesembolso` (`POST /desembolsos/{ordenId}/anulacion`): un operador distinto de quien emitio, con
     segundo factor (acto `ANULAR_DESEMBOLSO`), anula una RETENIDA sin pago informado; la orden pasa a `CANCELADA` y la
     entrega vuelve a admitir una orden. Una CANCELADA deja de contar como orden viva.
+    (10) 2.7.0 · REV-10 4.ª pasada (R10-23): una RETENIDA que llego al proveedor (intento PENDIENTE o TIMEOUT) ya no se
+    anula de nuestro lado solamente: se le pide la cancelacion al proveedor. Confirma → CANCELADA (200); no contesta o
+    no se sabe → estado NUEVO `ANULACION_PENDIENTE` (202; sigue viva, la entrega NO admite otra orden; repetir la
+    anulacion vuelve a preguntar); rechaza → sigue RETENIDA (409 AP-CU28-21). Nunca dos pagos. R10-21: el acto
+    `ANULAR_DESEMBOLSO` consume su evidencia (antes, 500).
 
 servers:
   - url: /api/v1
@@ -640,9 +645,12 @@ paths:
         entrega y al monto de la orden; opcional durante la convivencia de
         `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien
         en la base). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla
-        habilitaria un segundo pago; se resuelve por la incidencia. Idempotente por estado: repetir la anulacion de
-        la misma persona devuelve la orden anulada (200, esNueva=false). No genera asiento: el de un desembolso
-        solo viaja al acreditarse.
+        habilitaria un segundo pago; se resuelve por la incidencia. 2.7.0 (R10-23): si la orden LLEGO al proveedor
+        (intento PENDIENTE o TIMEOUT) se le pide la cancelacion; sin su confirmacion la orden queda
+        ANULACION_PENDIENTE (202) y la entrega no admite otra orden, y si la rechaza sigue RETENIDA (409
+        AP-CU28-21). Idempotente: repetir la anulacion de la misma persona devuelve la orden anulada (200,
+        esNueva=false) o vuelve a preguntarle al proveedor si sigue pendiente. No genera asiento: el de un
+        desembolso solo viaja al acreditarse.
       parameters:
         - name: ordenId
           in: path
@@ -659,6 +667,13 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaAnulacionDesembolso' }
+        '202':
+          description: >-
+            ANULACION_PENDIENTE: la orden llego al proveedor y todavia no confirmo la cancelacion. Sigue viva (la
+            entrega no admite otra orden); repetir el pedido vuelve a preguntar.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAnulacionDesembolso' }
         '404':
           description: AP-CU28-05 la orden no existe
           content:
@@ -667,7 +682,8 @@ paths:
         '409':
           description: >-
             AP-CU28-15 la orden no esta RETENIDA (o la anulo otra persona) · AP-CU28-16 el proveedor informo que la
-            pago: no se anula
+            pago: no se anula · AP-CU28-21 el proveedor no cancelo la orden (puede haberla pagado): sigue RETENIDA con
+            una incidencia CRITICA
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1589,7 +1605,7 @@ components:
         estado:
           type: string
           enum: [CREADA, ENVIADA_A_PROVEEDOR, EN_PROCESO, ACREDITADA, RECHAZADA,
-                 DEVUELTA_POR_BANCO, CANCELADA, RETENIDA]
+                 DEVUELTA_POR_BANCO, CANCELADA, RETENIDA, ANULACION_PENDIENTE]
         claveIdempotencia: { type: string }
         intentos:          { type: integer, minimum: 0 }
         esNueva:           { type: boolean }
@@ -1630,7 +1646,7 @@ components:
       properties:
         ordenId: { type: string, format: uuid }
         entregaId: { type: string, format: uuid }
-        estado: { type: string, enum: [CANCELADA] }
+        estado: { type: string, enum: [CANCELADA, ANULACION_PENDIENTE] }
         esNueva: { type: boolean }
     SalidaIntentoDesembolso:
       type: object
@@ -1667,7 +1683,7 @@ components:
         estado:
           type: string
           enum: [CREADA, ENVIADA_A_PROVEEDOR, EN_PROCESO, ACREDITADA, RECHAZADA, DEVUELTA_POR_BANCO, CANCELADA,
-                 RETENIDA]
+                 RETENIDA, ANULACION_PENDIENTE]
         intentos: { type: integer }
         ultimoResultado: { type: string, enum: [EXITOSO, FALLIDO, PENDIENTE, TIMEOUT] }
         ultimoCodigoError: { type: string }
