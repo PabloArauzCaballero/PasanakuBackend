@@ -1,0 +1,20 @@
+# Segunda vuelta · head 8476fa73 · svc_cumplimiento · pruebas temporales (fuente en ataques-fuente/CURev6SegundaTest.java.txt)
+$ ./gradlew -q --continue :servicios:cumplimiento:integrationTest --tests "*CURev6SegundaTest" --tests "*CUCumplimientoRolRealTest"
+exit=0
+name="bo.aportaya.cumplimiento.CUCumplimientoRolRealTest" tests="6" skipped="0" failures="0" errors="0" name="vm" 
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona declara ser PEP nacional (CU-03) y su diligencia sube a REFORZADA"
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona declara que no es PEP (CU-03) y queda su calificacion"
+   <testcase name="REV-6 R6-01 · con svc_cumplimiento, declararse PEP SI sube una calificacion BAJO a ALTO / REFORZADA"
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona acepta el contrato de adhesion vigente (CU-05)"
+   <testcase name="REV-6 ATQ-8 · con svc_cumplimiento, declararse 'no PEP' NO baja la calificacion ALTO de un analista"
+   <testcase name="EJEC-6 · con svc_cumplimiento, A declara lo suyo pero NO puede declarar POR otra persona"
+name="bo.aportaya.cumplimiento.CURev6SegundaTest" tests="4" skipped="0" failures="0" errors="0" name="vm" 
+   <testcase name="ATQ-9 · secuencia PEP -&gt; no PEP -&gt; no PEP: la calificacion y la diligencia nunca bajan"
+   <testcase name="ATQ-10 · beneficiario PEP como unica fuente de ALTO; luego re-declarar sin el beneficiario"
+   <testcase name="ATQ-12 · persona con diligencia AMPLIADA COMPLETA (un revisor) declara PEP con svc_cumplimiento"
+   <testcase name="ATQ-11 · subir a ALTO reprograma la proxima revision del analista (vencia en dias)"
+## stdout
+  <system-out><![CDATA[REV6R2 ATQ-9 tras PEP=ALTO/REFORZADA/rev=6/proxima=2027-06-02/analista=false | tras 2x noPep=ALTO/REFORZADA/rev=6/proxima=2027-06-02/analista=false | diligencias=REFORZADA:EN_PROCESO
+REV6R2 ATQ-10 tras benef PEP=ALTO/REFORZADA/rev=6/proxima=2027-06-02/analista=false | re-declarar sin benef -> DataAccessException SQL [delete from "cumplimiento"."beneficiario_final" where usuario_id = cast(? as uuid)]; ERROR: permission denied for table beneficiario_final | vigente=ALTO/REFORZADA/rev=6/proxima=2027-06-02/analista=false
+REV6R2 ATQ-12 declarar PEP -> DataAccessException SQL [update "cumplimiento"."debida_diligencia" set tipo = ? where usuario_id = cast(? as uuid)]; ERROR: R-UIF-10: falta segunda revisión independiente | diligencias=AMPLIADA:COMPLETA:segunda=false
+REV6R2 ATQ-11 antes=MEDIO/AMPLIADA/rev=6/proxima=2026-12-10/analista=true | despues=ALTO/REFORZADA/rev=6/proxima=2027-06-02/analista=false

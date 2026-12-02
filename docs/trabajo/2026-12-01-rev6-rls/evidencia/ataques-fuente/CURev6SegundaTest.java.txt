@@ -1,0 +1,101 @@
+package bo.aportaya.cumplimiento;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep.EntradaDeclaracion;
+import bo.aportaya.cumplimiento.dominio.ClasificacionPep.BeneficiarioFinal;
+import bo.aportaya.cumplimiento.infraestructura.CalificacionRiesgoRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.DiligenciaRepositorio;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** REV-6 segunda vuelta · TEMPORAL, no se commitea. Datos sinteticos. */
+class CURev6SegundaTest extends BaseDeCumplimiento {
+
+    private static <T> T comoServicio(Supplier<T> c) {
+        return transaccion.execute(e -> {
+            dsl.execute("SET LOCAL ROLE svc_cumplimiento");
+            return c.get();
+        });
+    }
+
+    private static EntradaDeclaracion pep(UUID u, List<BeneficiarioFinal> b) {
+        return new EntradaDeclaracion(u, true, Optional.of("NACIONAL"), Optional.of("Director"), Optional.of("Ministerio"), b);
+    }
+
+    private String vigente(UUID p) {
+        return dslFixtura.fetchOne("SELECT nivel||'/'||nivel_dd_requerido||'/rev='||periodicidad_revision_meses||'/proxima='||proxima_revision||'/analista='||(calificado_por IS NOT NULL) FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NULL", p).get(0, String.class);
+    }
+
+    private void imprimir(String s) { System.out.println("REV6R2 " + s); }
+
+    @Test
+    @DisplayName("ATQ-9 · secuencia PEP -> no PEP -> no PEP: la calificacion y la diligencia nunca bajan")
+    void secuencia() {
+        ContextoSesion p = contexto();
+        comoServicio(() -> pepCU.ejecutar(pep(p.usuarioId(), List.of()), p));
+        String tras1 = vigente(p.usuarioId());
+        comoServicio(() -> pepCU.ejecutar(EntradaDeclaracion.noPep(p.usuarioId()), p));
+        comoServicio(() -> pepCU.ejecutar(EntradaDeclaracion.noPep(p.usuarioId()), p));
+        String tras3 = vigente(p.usuarioId());
+        String dd = dslFixtura.fetchOne("SELECT string_agg(tipo||':'||estado, ',') FROM cumplimiento.debida_diligencia WHERE usuario_id = ?", p.usuarioId()).get(0, String.class);
+        imprimir("ATQ-9 tras PEP=" + tras1 + " | tras 2x noPep=" + tras3 + " | diligencias=" + dd);
+        assertThat(tras3).startsWith("ALTO/REFORZADA/");
+        assertThat(dd).isEqualTo("REFORZADA:EN_PROCESO");
+    }
+
+    @Test
+    @DisplayName("ATQ-10 · beneficiario PEP como unica fuente de ALTO; luego re-declarar sin el beneficiario")
+    void beneficiario() {
+        ContextoSesion p = contexto();
+        var conPep = new EntradaDeclaracion(p.usuarioId(), false, Optional.empty(), Optional.empty(), Optional.empty(),
+                List.of(new BeneficiarioFinal("Sintetica", "0000003", true, Optional.of(bo.aportaya.cumplimiento.dominio.ClasificacionPep.TipoPep.NACIONAL))));
+        comoServicio(() -> pepCU.ejecutar(conPep, p));
+        String tras1 = vigente(p.usuarioId());
+        Throwable t = null;
+        try {
+            comoServicio(() -> pepCU.ejecutar(EntradaDeclaracion.noPep(p.usuarioId()), p));
+        } catch (RuntimeException e) {
+            t = e;
+        }
+        imprimir("ATQ-10 tras benef PEP=" + tras1 + " | re-declarar sin benef -> " + (t == null ? "OK" : t.getClass().getSimpleName() + " " + String.valueOf(t.getMessage()).lines().filter(l -> l.contains("ERROR")).findFirst().orElse("")) + " | vigente=" + vigente(p.usuarioId()));
+        assertThat(vigente(p.usuarioId())).startsWith("ALTO/");
+    }
+
+    @Test
+    @DisplayName("ATQ-11 · subir a ALTO reprograma la proxima revision del analista (vencia en dias)")
+    void reprograma() {
+        ContextoSesion p = contexto();
+        new CalificacionRiesgoRepositorio().calificar(dslFixtura, p.usuarioId(), "MEDIO", "AMPLIADA", 6, BigDecimal.ZERO,
+                Optional.of(fixtura.usuario()), "analista sintetico", OffsetDateTime.now(ZoneOffset.UTC).minusDays(175));
+        String antes = vigente(p.usuarioId());
+        comoServicio(() -> pepCU.ejecutar(pep(p.usuarioId(), List.of()), p));
+        imprimir("ATQ-11 antes=" + antes + " | despues=" + vigente(p.usuarioId()));
+    }
+
+    @Test
+    @DisplayName("ATQ-12 · persona con diligencia AMPLIADA COMPLETA (un revisor) declara PEP con svc_cumplimiento")
+    void diligenciaCompleta() {
+        ContextoSesion p = contexto();
+        var rep = new DiligenciaRepositorio();
+        UUID d = rep.abrir(dslFixtura, p.usuarioId(), "AMPLIADA", "EN_PROCESO", "[]", "[]", OffsetDateTime.now(ZoneOffset.UTC).minusDays(30));
+        rep.completar(dslFixtura, d, fixtura.usuario(), Optional.empty(), OffsetDateTime.now(ZoneOffset.UTC).minusDays(29));
+        Throwable t = null;
+        try {
+            comoServicio(() -> pepCU.ejecutar(pep(p.usuarioId(), List.of()), p));
+        } catch (RuntimeException e) {
+            t = e;
+        }
+        String dd = dslFixtura.fetchOne("SELECT string_agg(tipo||':'||estado||':segunda='||(segunda_revision_por IS NOT NULL), ',') FROM cumplimiento.debida_diligencia WHERE usuario_id = ?", p.usuarioId()).get(0, String.class);
+        imprimir("ATQ-12 declarar PEP -> " + (t == null ? "OK" : t.getClass().getSimpleName() + " " + String.valueOf(t.getMessage()).lines().filter(l -> l.contains("ERROR")).findFirst().orElse(t.getMessage())) + " | diligencias=" + dd);
+    }
+}

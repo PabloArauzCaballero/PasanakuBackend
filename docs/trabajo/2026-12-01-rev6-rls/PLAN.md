@@ -24,3 +24,15 @@
 | H1.M7 | Propuesta de base | análisis con riesgos | lectura + chequeo | HECHO |
 | H1.M8 | Palabras del reporte vs evidencia | discrepancias listadas | — | HECHO |
 | H1.M9 | INFORME + push + aviso | push OK | `git push` | HECHO (ver REPORTE) |
+
+## H2 — Segunda vuelta (8476fa73), pedida por la orquestadora
+**CA:** Dado 8476fa73, cuando se re-verifican R6-01..07, se buscan caminos nuevos para bajar la calificación y se corre la regresión, entonces cada hallazgo tiene estado con evidencia.
+**DoD:** sección «Segunda vuelta» en INFORME.md; evidencias 10–14; push.
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.M1 | R6-01 + ATQ-9..12 | caminos para bajar ejercitados | `--tests *CURev6SegundaTest` | HECHO |
+| H2.M2 | Negativas rojas sin arreglo / M1 | rojo observado | 2 corridas gradle | HECHO |
+| H2.M3 | Política nativa R6-02 simulada | titular lee solo lo suyo | psql revertido | HECHO |
+| H2.M4 | Regresión 4 módulos | 0 fallos | gradle | HECHO |

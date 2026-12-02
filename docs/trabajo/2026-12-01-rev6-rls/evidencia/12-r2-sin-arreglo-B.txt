@@ -1,0 +1,28 @@
+# Segunda vuelta · tests de 8476fa73 contra: CU03 + DeclaracionPepRepositorio de origin/dev, y SnapshotRepositorio con mutación M1 (sin "AND usuario_id = ?")
+-                 WHERE id = ? AND usuario_id = ?
++                 WHERE id = ?
+-                        snapshotId,
+-                        usuarioId));
++                        snapshotId));
+$ ./gradlew -q --continue :servicios:transparencia:integrationTest --tests "*CUTransparenciaRolRealTest" :servicios:cumplimiento:integrationTest --tests "*CUCumplimientoRolRealTest"
+exit=1
+name="bo.aportaya.transparencia.CUTransparenciaRolRealTest" tests="5" skipped="0" failures="2" errors="0" name="vm" 
+   <testcase name="EJEC-6 · con svc_transparencia, A emite sobre SU foto pero no sobre la de OTRA persona (AP-CU75-01)"
+   <failure message="java.lang.AssertionError: &#10;Expecting code to raise a throwable.
+   <testcase name="EJEC-6 · con svc_transparencia, la verificacion publica del sorteo coincide y deja su fila"
+   <testcase name="EJEC-6 · con svc_transparencia, la persona emite su certificado y un tercero lo verifica"
+   <testcase name="EJEC-6 · con svc_transparencia, soporte registra los eventos de reputacion de una persona"
+   <testcase name="REV-6 R6-02 · con svc_transparencia, el repositorio devuelve la foto de la SESION y nunca la de otra persona"
+   <failure message="java.lang.AssertionError: &#10;Expecting an empty Optional but was containing value: {&quot;antiguedad&quot;=&quot;18 meses&quot;, &quot;gruposCompletados&quot;=&quot;3&quot;, &qu
+name="bo.aportaya.cumplimiento.CUCumplimientoRolRealTest" tests="6" skipped="0" failures="5" errors="0" name="vm" 
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona declara ser PEP nacional (CU-03) y su diligencia sube a REFORZADA"
+   <failure message="org.jooq.exception.DataAccessException: SQL [insert into &quot;cumplimiento&quot;.&quot;declaracion_pep&quot; (id, usuario_id, es_pep, tipo_pep, cargo, institucion, declarada_en) 
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona declara que no es PEP (CU-03) y queda su calificacion"
+   <failure message="org.jooq.exception.DataAccessException: SQL [insert into &quot;cumplimiento&quot;.&quot;declaracion_pep&quot; (id, usuario_id, es_pep, tipo_pep, cargo, institucion, declarada_en) 
+   <testcase name="REV-6 R6-01 · con svc_cumplimiento, declararse PEP SI sube una calificacion BAJO a ALTO / REFORZADA"
+   <failure message="org.jooq.exception.DataAccessException: SQL [insert into &quot;cumplimiento&quot;.&quot;declaracion_pep&quot; (id, usuario_id, es_pep, tipo_pep, cargo, institucion, declarada_en) 
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona acepta el contrato de adhesion vigente (CU-05)"
+   <testcase name="REV-6 ATQ-8 · con svc_cumplimiento, declararse 'no PEP' NO baja la calificacion ALTO de un analista"
+   <failure message="org.jooq.exception.DataAccessException: SQL [insert into &quot;cumplimiento&quot;.&quot;declaracion_pep&quot; (id, usuario_id, es_pep, tipo_pep, cargo, institucion, declarada_en) 
+   <testcase name="EJEC-6 · con svc_cumplimiento, A declara lo suyo pero NO puede declarar POR otra persona"
+   <failure message="org.jooq.exception.DataAccessException: SQL [insert into &quot;cumplimiento&quot;.&quot;declaracion_pep&quot; (id, usuario_id, es_pep, tipo_pep, cargo, institucion, declarada_en) 

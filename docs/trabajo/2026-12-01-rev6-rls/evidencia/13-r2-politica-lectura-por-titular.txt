@@ -1,0 +1,65 @@
+# Segunda vuelta · R6-02: simulación de la política nativa (snapshot_reputacion en lectura_por_titular) en transacción revertida. Datos sintéticos.
+$ docker exec aportaya-postgres psql -U pasanaku -d pasanaku -f /tmp/g3.sql
+--- script ---
+\set ON_ERROR_STOP on
+BEGIN;
+INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, estado, nivel_kyc, idioma, zona_horaria, fecha_registro)
+SELECT u, 'REV6S'||i, 'Sintetico', 'Rev6', '+5917100000'||i, 'ACTIVO', 'BASICO', 'es', 'America/La_Paz', now()
+FROM (VALUES ('aaaaaaaa-0000-0000-0000-00000000000a'::uuid,1),('bbbbbbbb-0000-0000-0000-00000000000b'::uuid,2)) v(u,i);
+\echo '### Política actual de snapshot_reputacion'
+SELECT policyname, qual, with_check FROM pg_policies WHERE tablename='snapshot_reputacion';
+\echo '### Simulación: lo que generaría fn_seg_aplicar_rls con snapshot_reputacion en lectura_por_titular (USING titular OR priv OR sistema; WITH CHECK priv OR sistema)'
+DROP POLICY pol_snapshot_reputacion_titular ON transparencia.snapshot_reputacion;
+CREATE POLICY pol_snapshot_reputacion_titular ON transparencia.snapshot_reputacion FOR ALL TO rol_aplicacion
+  USING (usuario_id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
+  WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+
+INSERT INTO transparencia.snapshot_reputacion (id, usuario_id, puntaje, nivel_confianza, fotografia_factores, motivo, tomado_en) VALUES
+ ('a0000000-0000-0000-0000-0000000000a1','aaaaaaaa-0000-0000-0000-00000000000a',410,'CONFIABLE','{}','PERIODICO',now()),
+ ('b0000000-0000-0000-0000-0000000000b1','bbbbbbbb-0000-0000-0000-00000000000b',780,'MUY_CONFIABLE','{}','PERIODICO',now());
+SAVEPOINT s0;
+SET LOCAL ROLE svc_transparencia;
+SELECT set_config('app.usuario_id','aaaaaaaa-0000-0000-0000-00000000000a',true), set_config('app.rol','PARTICIPANTE',true);
+\echo '### R1) titular A, PARTICIPANTE: su foto / la de B / todas (consulta SIN filtro de titular)'
+SELECT (SELECT count(*) FROM transparencia.snapshot_reputacion WHERE id='a0000000-0000-0000-0000-0000000000a1') AS propia,
+       (SELECT count(*) FROM transparencia.snapshot_reputacion WHERE id='b0000000-0000-0000-0000-0000000000b1') AS ajena,
+       (SELECT count(*) FROM transparencia.snapshot_reputacion) AS visibles;
+\echo '### R2) titular A intenta escribir (UPDATE de su puntaje)'
+\set ON_ERROR_STOP off
+UPDATE transparencia.snapshot_reputacion SET puntaje = 999 WHERE id='a0000000-0000-0000-0000-0000000000a1';
+\echo '### R3) titular A intenta INSERT de una foto propia'
+ROLLBACK TO s0;
+SET LOCAL ROLE svc_transparencia;
+SELECT set_config('app.usuario_id','aaaaaaaa-0000-0000-0000-00000000000a',true), set_config('app.rol','PARTICIPANTE',true);
+INSERT INTO transparencia.snapshot_reputacion (usuario_id, puntaje, nivel_confianza, fotografia_factores, motivo, tomado_en) VALUES ('aaaaaaaa-0000-0000-0000-00000000000a',999,'MUY_CONFIABLE','{}','PERIODICO',now());
+ROLLBACK;
+--- salida (desde la simulación) ---
+### Simulación: lo que generaría fn_seg_aplicar_rls con snapshot_reputacion en lectura_por_titular (USING titular OR priv OR sistema; WITH CHECK priv OR sistema)
+DROP POLICY
+CREATE POLICY
+INSERT 0 2
+SAVEPOINT
+SET
+              set_config              |  set_config  
+--------------------------------------+--------------
+ aaaaaaaa-0000-0000-0000-00000000000a | PARTICIPANTE
+(1 row)
+
+### R1) titular A, PARTICIPANTE: su foto / la de B / todas (consulta SIN filtro de titular)
+ propia | ajena | visibles 
+--------+-------+----------
+      1 |     0 |        1
+(1 row)
+
+### R2) titular A intenta escribir (UPDATE de su puntaje)
+psql:/tmp/g3.sql:26: ERROR:  new row violates row-level security policy for table "snapshot_reputacion"
+### R3) titular A intenta INSERT de una foto propia
+ROLLBACK
+SET
+              set_config              |  set_config  
+--------------------------------------+--------------
+ aaaaaaaa-0000-0000-0000-00000000000a | PARTICIPANTE
+(1 row)
+
+psql:/tmp/g3.sql:31: ERROR:  new row violates row-level security policy for table "snapshot_reputacion"
+ROLLBACK

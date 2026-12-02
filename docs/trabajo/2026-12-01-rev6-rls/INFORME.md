@@ -1,6 +1,8 @@
 # Informe REV-6 — revisión de EJEC-6 (RLS con el rol real: grupos, organizador, cumplimiento, transparencia)
 
-> **VEREDICTO GLOBAL: CAMBIOS REQUERIDOS.** Bloqueante 0 · **Alta 1** · Media 1 · Baja 5. Ítems: 6 PASS · 2 FAIL (1 y 8).
+> **SEGUNDA VUELTA (8476fa73): APROBADO CON OBSERVACIONES.** Abiertos: Media 2 nuevas (R6-08, R6-09 preexistente) · Baja 3 (R6-02 parcial, R6-04, R6-07). Alta 0. Ver §Segunda vuelta al final.
+>
+> Primera vuelta (842a7b16): CAMBIOS REQUERIDOS — Bloqueante 0 · Alta 1 · Media 1 · Baja 5. Ítems: 6 PASS · 2 FAIL (1 y 8).
 
 - Fecha: 2026-12-02 · Rama revisada: `claude/mvp-ejec6-rls-otros-servicios` @ `842a7b16` vs `origin/dev` · Rama del informe: `claude/mvp-rev6-rls`
 - Método: **todo reproducido** en esta sesión, sin tomar nada del REPORTE de EJEC-6. PostgreSQL 16 local (`sql/aplicar.sql` de la
@@ -180,3 +182,60 @@ Riesgos y faltantes en R6-06.
 - Caminos de operador (BACKOFFICE/CUMPLIMIENTO) con el rol real, salvo los de las pruebas de EJEC-6.
 - CU-71 y la re-declaración de CU-03 siguen BLOQUEADO (GRANT DELETE en el esquema): confirmé el fallo, no la corrección.
 - Concurrencia de R6-07: razonada, no ejercitada.
+
+---
+
+## Segunda vuelta — `8476fa73` (código en `1b985bda`), 2026-12-02
+
+Alcance: solo lo cambiado desde `842a7b16` y los hallazgos R6-01..07. Diff: 7 archivos de `servicios/` (CU03DeclararPep,
+SnapshotRepositorio, CU75EmitirCertificado y 4 pruebas) + docs; 0 archivos en `plataforma/` y `sql/`. Todo reproducido con
+PostgreSQL 16 real y `SET LOCAL ROLE svc_*`; pruebas temporales retiradas (fuente en `ataques-fuente/CURev6SegundaTest.java.txt`).
+
+### Estado de cada hallazgo
+
+| Hallazgo | Veredicto | Evidencia |
+|---|---|---|
+| R6-01 (Alta) | **RESUELTO.** Recalificación monotónica: nivel y `nivel_dd_requerido` = máximo(vigente, declarado); si no sube, la vigente del analista queda intacta; la diligencia no baja (CONTINUA > REFORZADA respetado). Enums `NivelRiesgo`/`NivelDeDiligencia` coinciden con los CHECK de la base y su orden es el correcto. ATQ-8 permanente: **rojo con el CU03 de 842a7b16** (`but was: "BAJO/SIMPLIFICADA/-"`), verde ahora. Caminos nuevos para bajar: ninguno encontrado (ATQ-9 secuencia PEP→noPep→noPep: sigue `ALTO/REFORZADA`; ATQ-10 beneficiario PEP y re-declarar sin él: 500 por el GRANT ya bloqueado, la calificación sigue ALTO). Queda la confirmación de negocio (Pablo). | `10`, `11` |
+| R6-02 (Media) | **PARCIAL → baja a BAJA.** `disponiblesDelTitular` recibe la `ContextoSesion`; la prueba de repositorio con rol real mata M1 (`Expecting an empty Optional but was containing value`). La justificación del BLOQUEO es correcta en el fondo (la política actual no deja leer al titular y cambiarla toca `sql/`, fuera del alcance dado a EJEC-6), pero **apunta al lugar equivocado**: `sql/40_reglas/restricciones.sql` dice «GENERADO desde docs/Restricciones.md por scripts/extraer_sql.py — No edite este archivo a mano». El cambio va en `docs/Restricciones.md` + regenerar (regla 97.1). Simulé la política nativa en transacción revertida: titular ve propia 1 / ajena 0 / visibles 1 aun sin filtro, y UPDATE e INSERT propios se rechazan por RLS → el arreglo de fondo funciona. | `12`, `13` |
+| R6-03 / ítem 3 | **RESUELTO.** Las negativas ahora fallan sin el arreglo: con CU03/repositorio de `dev`, `A declara lo suyo pero NO … POR otra persona` FAIL (42501 en su primera parte); sin el `comoSistema` de SnapshotRepositorio, `A emite sobre SU foto…` FAIL; y siguen matando M1. | `11`, `12` |
+| R6-04 (Baja) | ABIERTO, BLOQUEADO (DECISION_REQUIRED: código de error de titularidad en el contrato). Aceptable. | REPORTE EJEC-6 |
+| R6-05 (Baja) | **RESUELTO.** Sin «CORREGIDO»; push con salida; referencia a `CU08StepUpConRolRealTest` corregida. | REPORTE/propuesta de 8476fa73 |
+| R6-06 (Baja) | **RESUELTO.** `CU69CicloRolRealTest` afirma `svc_grupos/super=false/bypassrls=false`; la propuesta suma `transaccion` privado, prueba de exceso por `comoSistema` y declara el faltante `SERVICIO_*`. | regresión `14` |
+| R6-07 (Baja) | ABIERTO, BLOQUEADO (GRANT DELETE; validado con filas en `07`). | `10` (ATQ-10) |
+
+### Hallazgos nuevos
+
+#### R6-08 · MEDIA · Subir la calificación reprograma la próxima revisión del analista más lejos
+- **Dónde:** `servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU03DeclararPep.java:178-193`
+  (`Math.min` sobre la **periodicidad**, pero `CalificacionRiesgoRepositorio.calificar` fija `proxima_revision =
+  ahora + meses`). El comentario de `:178` afirma «subir el riesgo no puede alejar la proxima revision», y el código la aleja.
+- **Reproducción (ATQ-11, `10`):** `antes=MEDIO/AMPLIADA/rev=6/proxima=2026-12-10/analista=true | despues=ALTO/REFORZADA/rev=6/proxima=2027-06-02/analista=false`.
+  Una revisión que vencía en 8 días pasa a 6 meses por una autodeclaración.
+- **Corrección sugerida:** `proxima_revision = min(vigente.proxima_revision, ahora + meses)` (que `calificar` acepte la
+  fecha, o conservar la de la vigente), y una prueba con rol real como ATQ-11 que afirme la fecha.
+
+#### R6-09 · MEDIA (preexistente, ahora alcanzable con el rol real) · Quien tiene una diligencia COMPLETA de un revisor no puede declararse PEP
+- **Dónde:** `CU03DeclararPep.java:204` → `DiligenciaRepositorio.elevarTipo:65-69`, que hace `UPDATE … SET tipo = 'REFORZADA'
+  WHERE usuario_id = ?` sobre **todas** las diligencias de la persona (sin filtrar la vigente ni el estado). El trigger
+  `tg_ddd_pep` (R-UIF-10) rechaza una REFORZADA COMPLETA sin segunda revisión. La misma llamada existe en `dev`
+  (`CU03DeclararPep.java:133`): no la introdujo EJEC-6, pero antes CU-03 no corría con el rol real.
+- **Reproducción (ATQ-12, `10`):** `declarar PEP -> DataAccessException … update "cumplimiento"."debida_diligencia" set tipo = ? …
+  ERROR: R-UIF-10: falta segunda revisión independiente | diligencias=AMPLIADA:COMPLETA:segunda=false`. Responde 500 y
+  **la declaración PEP no queda registrada**, que es lo peor para cumplimiento. Con dos revisores, en cambio, la etiqueta pasaría a
+  REFORZADA sin la revisión reforzada (no ejercitado).
+- **Corrección sugerida:** si la diligencia vigente está COMPLETA y es menor que REFORZADA, abrir una REFORZADA `EN_PROCESO`
+  nueva en vez de cambiar la etiqueta; y que `elevarTipo` filtre la fila vigente. Prueba con rol real como ATQ-12.
+
+### Regresión (servicios/ = 8476fa73)
+
+```text
+$ ./gradlew --continue :servicios:{grupos,organizador,cumplimiento,transparencia}:{spotlessCheck,test,integrationTest}
+BUILD SUCCESSFUL in 2m 30s   exit=0
+grupos 125/0 · 342/0 · organizador 15/0 · 120/0 · cumplimiento 16/0 · 340/0 · transparencia 27/0 · 152/0
+```
+
+### No cubierto (segunda vuelta)
+- R6-09 con diligencia de dos revisores (cambio de etiqueta sin revisión reforzada): razonado, no ejercitado.
+- Concurrencia entre `vigenteDe` y `cerrarVigente` en la recalificación (lectura y luego escritura sin bloqueo; el EXCLUDE
+  impide dos vigentes, pero no se ejercitó la carrera con CU-02).
+- Nada por HTTP desplegado.
