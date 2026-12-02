@@ -21,7 +21,7 @@ import org.springframework.http.ResponseEntity;
  * Lo que este servicio le contesta a los demas para que ellos tampoco tengan que leer su esquema: no son casos de uso.
  * Salio de {@link GruposController} (limite de 300 lineas) sin cambiar ninguna ruta.
  */
-abstract class RutasAOtrosServicios extends RutasDeSubastaDelCupo {
+abstract class RutasAOtrosServicios extends RutasDelGrupo {
 
     /** El proceso que atiende lo publico: fijo, para poder leerlo en la bitacora. */
     private static final UUID PROCESO_PUBLICO = UUID.fromString("00000000-0000-0000-0000-0000000000f1");

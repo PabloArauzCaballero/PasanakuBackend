@@ -2,10 +2,8 @@ package bo.aportaya.grupos.web;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -175,25 +173,5 @@ class GruposOrdenDeCobroWebTest extends BaseDeDetalleYFirmaWeb {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.ordenDeCobro").doesNotExist());
         mvc.perform(get("/grupos/{g}/detalle", GRUPO)).andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    @DisplayName("CU-60 · 410 AP-CU60-13: comprometer y revelar el sorteo se retiraron y no hacen nada")
-    void sorteoRetirado() throws Exception {
-        mvc.perform(post("/grupos/{g}/sorteo", GRUPO)
-                        .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
-                        .header("Idempotency-Key", UUID.randomUUID().toString())
-                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                        .content("{}"))
-                .andExpect(status().isGone())
-                .andExpect(jsonPath("$.codigo").value("AP-CU60-13"));
-        mvc.perform(post("/grupos/{g}/sorteo/revelacion", GRUPO)
-                        .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
-                        .header("Idempotency-Key", UUID.randomUUID().toString())
-                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                        .content("{\"sorteoId\":\"" + UUID.randomUUID() + "\"}"))
-                .andExpect(status().isGone())
-                .andExpect(jsonPath("$.codigo").value("AP-CU60-13"));
-        verifyNoInteractions(detalle, afuera);
     }
 }
