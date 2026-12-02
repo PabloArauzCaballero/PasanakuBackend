@@ -229,6 +229,11 @@ ALTER TABLE entregas.verificacion_cuenta_destino
   ADD CONSTRAINT fk_verificacion_cuenta_destino_cuenta_destino_id
   FOREIGN KEY (cuenta_destino_id) REFERENCES entregas.cuenta_bancaria_beneficiario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE entregas.verificacion_cuenta_destino DROP CONSTRAINT IF EXISTS fk_verificacion_cuenta_destino_revisa_a_id;
+ALTER TABLE entregas.verificacion_cuenta_destino
+  ADD CONSTRAINT fk_verificacion_cuenta_destino_revisa_a_id
+  FOREIGN KEY (revisa_a_id) REFERENCES entregas.verificacion_cuenta_destino (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE entregas.verificacion_cuenta_destino DROP CONSTRAINT IF EXISTS fk_verificacion_cuenta_destino_verificada_por;
 ALTER TABLE entregas.verificacion_cuenta_destino
   ADD CONSTRAINT fk_verificacion_cuenta_destino_verificada_por

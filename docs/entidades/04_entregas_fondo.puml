@@ -191,7 +191,7 @@ package "Desembolso" {
     - titularDocumento: String
     - moneda: String
     - esPrincipal: Boolean
-    - estadoVerificacion: String <<PENDIENTE | VERIFICADA | RECHAZADA>>
+    - estadoVerificacion: String <<PENDIENTE | VERIFICADA | RECHAZADA | EN_REVISION>>
     - metodoVerificacion: String <<MICRODEPOSITO | NOMBRE_COINCIDE | MANUAL>>
     - verificadaEn: DateTime
     - bloqueadaHasta: DateTime <<enfriamiento tras cambio>>
@@ -732,8 +732,9 @@ entity "puja_subasta" as puja {
 entity "verificacion_cuenta_destino" as verifcta {
   * id : UUID <<PK>>
   --
-  # cuenta_destino_id : UUID <<FK, UQ>>
+  # cuenta_destino_id : UUID <<FK, IDX>>
   # verificada_por : UUID <<FK, IDX>>
+  # revisa_a_id : UUID <<FK, UQ, NULL, P-25b la decision RECHAZADA que esta revision vuelve a decidir>>
   decision : VARCHAR(10) <<CK: VERIFICADA|RECHAZADA>>
   motivo : VARCHAR(300)
   jti : UUID <<UQ, la evidencia step-up de la verificacion se usa una sola vez>>
@@ -752,7 +753,8 @@ entrega }o--o| ctabco : "abona en"
 regla ||--o{ valid : "instancia"
 ordendes ||--|{ intdes : "intenta"
 ctabco ||--o{ ordendes : "recibe"
-ctabco ||--o| verifcta : "se verifica con"
+ctabco ||--o{ verifcta : "se verifica con"
+verifcta |o--o| verifcta : "revisa (P-25b)"
 
 entrega ||--o| fondeo : "se fondea con"
 ofturno ||--o| cesion : "se liquida en"

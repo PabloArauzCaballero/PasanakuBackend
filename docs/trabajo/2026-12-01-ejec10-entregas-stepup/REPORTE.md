@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 92 / 101 — 91,1 %.** (EJEC-10 relevo d, NUBE, 2026-12-02: H15 = REV-10 6.ª pasada abierto, 10 microtareas; H15.S1 R10-28 HECHO (rojo→verde, `*CU28*`+`*CU133*` 96/0). En curso: R10-27 P-25b. Sigue A MEDIAS H4.S1.M2 (`dart analyze`, sin SDK). La evidencia step-up de P-25 la firma un doble declarado de identidad: R10-26 es de EJEC-13.)
+> **AVANCE: 93 / 101 — 92,1 %.** (EJEC-10 relevo d, NUBE, 2026-12-02: H15 = REV-10 6.ª pasada abierto, 10 microtareas; H15.S1 R10-28 HECHO (rojo→verde, `*CU28*`+`*CU133*` 96/0); H15.S2.M1 esquema P-25b HECHO (×2 sin deriva, humo 165/0). En curso: R10-27 caso de uso. Sigue A MEDIAS H4.S1.M2 (`dart analyze`, sin SDK). La evidencia step-up de P-25 la firma un doble declarado de identidad: R10-26 es de EJEC-13.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:

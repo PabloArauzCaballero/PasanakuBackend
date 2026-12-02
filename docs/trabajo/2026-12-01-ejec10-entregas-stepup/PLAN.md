@@ -455,7 +455,7 @@ audiencia `aportaya-entregas`, recurso = id de la cuenta, SIN monto ni moneda; c
 |---|---|---|---|---|
 | H15.S1.M1 | R10-28 prueba roja (`CU28DesenlaceDesconocidoTest`: null, SIN_RESPUESTA → TIMEOUT/ANULACION_PENDIENTE; CUENTA_CERRADA y CUENTA_INACTIVA → FALLIDO) | roja antes | `integrationTest --tests '*CU28DesenlaceDesconocidoTest*'` | HECHO (`evidencia/h15-r28-rojo.txt`: 5 tests, 3 failed, expected TIMEOUT but was FALLIDO) |
 | H15.S1.M2 | R10-28 invertir: `NO_EJECUTADA` = DEFINITIVOS ∪ {CUENTA_INACTIVA}; el resto TIMEOUT | verde + `*CU28*` verdes | ídem + `--tests '*CU28*'` | HECHO (`evidencia/h15-r28-verde.txt`: `*CU28*`+`*CU133*` 96 tests, 0 fallas) |
-| H15.S2.M1 | Esquema P-25b: `revisa_a_id` (FK self, UQ, NULL), `EN_REVISION`, índice parcial, R-DES-08 ampliado | `generar_ddl.py` ×2 sin diff + `aplicar.sql` rc=0 | `python3 scripts/generar_ddl.py && git diff --exit-code -- sql/` | TODO |
+| H15.S2.M1 | Esquema P-25b: `revisa_a_id` (FK self, UQ, NULL), `EN_REVISION`, índice parcial, R-DES-08 ampliado | `generar_ddl.py` ×2 sin diff + `aplicar.sql` rc=0 | `python3 scripts/generar_ddl.py && git diff --exit-code -- sql/` | HECHO (`evidencia/h15-p25b-esquema.txt`: ×2 idéntico, aplicar ×2 rc=0 sobre base existente, humo 165/0, verificar_boveda TODO OK) |
 | H15.S2.M2 | Re-registro de una RECHAZADA → EN_REVISION + bitácora + evento | prueba verde | `integrationTest --tests '*CU18RevisionTest*'` | TODO |
 | H15.S2.M3 | Revisión por segundo operador en `CU18VerificarPorOperador` (AP-CU18-15) | 3 niveles verdes | ídem | TODO |
 | H15.S3.M1 | R10-29: releer la clave después del `FOR UPDATE` | prueba concurrente verde | `--tests '*CU18RevisionTest*'` | TODO |

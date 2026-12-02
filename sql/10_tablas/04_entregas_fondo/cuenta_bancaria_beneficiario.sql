@@ -22,8 +22,12 @@ CREATE TABLE IF NOT EXISTS entregas.cuenta_bancaria_beneficiario (
   bloqueada_hasta                    TIMESTAMPTZ,
   CONSTRAINT pk_cuenta_bancaria_beneficiario PRIMARY KEY (id),
   CONSTRAINT ck_cuenta_bancaria_beneficiario_tipo_cuenta CHECK (tipo_cuenta IN ('AHORRO', 'BILLETERA', 'CORRIENTE')),
-  CONSTRAINT ck_cuenta_bancaria_beneficiario_estado_verificacion CHECK (estado_verificacion IN ('PENDIENTE', 'RECHAZADA', 'VERIFICADA'))
+  CONSTRAINT ck_cuenta_bancaria_beneficiario_estado_verificacion CHECK (estado_verificacion IN ('EN_REVISION', 'PENDIENTE', 'RECHAZADA', 'VERIFICADA'))
 );
+
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE entregas.cuenta_bancaria_beneficiario DROP CONSTRAINT IF EXISTS ck_cuenta_bancaria_beneficiario_estado_verificacion;
+ALTER TABLE entregas.cuenta_bancaria_beneficiario ADD CONSTRAINT ck_cuenta_bancaria_beneficiario_estado_verificacion CHECK (estado_verificacion IN ('EN_REVISION', 'PENDIENTE', 'RECHAZADA', 'VERIFICADA'));
 
 COMMENT ON TABLE entregas.cuenta_bancaria_beneficiario IS 'Módulo 04 — Entregas de Fondo. La cuenta bancaria o billetera donde el usuario quiere recibir su plata, verificada.';
 COMMENT ON COLUMN entregas.cuenta_bancaria_beneficiario.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';

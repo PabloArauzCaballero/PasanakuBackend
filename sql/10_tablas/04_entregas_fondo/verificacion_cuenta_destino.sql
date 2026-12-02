@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS entregas.verificacion_cuenta_destino (
   id                                 UUID DEFAULT gen_random_uuid() NOT NULL,
   cuenta_destino_id                  UUID NOT NULL,
   verificada_por                     UUID NOT NULL,
+  revisa_a_id                        UUID,
   decision                           VARCHAR(10) NOT NULL,
   motivo                             VARCHAR(300) NOT NULL,
   jti                                UUID NOT NULL,
@@ -18,7 +19,7 @@ CREATE TABLE IF NOT EXISTS entregas.verificacion_cuenta_destino (
 
 COMMENT ON TABLE entregas.verificacion_cuenta_destino IS 'Módulo 04 — Entregas de Fondo. [append-only] La decisión de un operador de backoffice sobre la titularidad de una cuenta destino (VERIFICADA o RECHAZADA), con su motivo, la evidencia step-up que la confirmó y la Idempotency-Key del pedido.';
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
-COMMENT ON COLUMN entregas.verificacion_cuenta_destino.cuenta_destino_id IS 'FK, UQ';
+COMMENT ON COLUMN entregas.verificacion_cuenta_destino.cuenta_destino_id IS 'FK, IDX';
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.verificada_por IS 'FK, IDX';
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.decision IS 'CK: VERIFICADA|RECHAZADA';
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.jti IS 'UQ, la evidencia step-up de la verificacion se usa una sola vez';

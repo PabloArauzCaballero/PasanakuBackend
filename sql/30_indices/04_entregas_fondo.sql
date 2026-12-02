@@ -154,11 +154,14 @@ CREATE INDEX IF NOT EXISTS ix_puja_subasta_estado
 CREATE UNIQUE INDEX IF NOT EXISTS uq_puja_subasta_clave_idempotencia
   ON entregas.puja_subasta (clave_idempotencia);
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_cuenta_destino_id
+CREATE INDEX IF NOT EXISTS ix_verificacion_cuenta_destino_cuenta_destino_id
   ON entregas.verificacion_cuenta_destino (cuenta_destino_id);
 
 CREATE INDEX IF NOT EXISTS ix_verificacion_cuenta_destino_verificada_por
   ON entregas.verificacion_cuenta_destino (verificada_por);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_revisa_a_id
+  ON entregas.verificacion_cuenta_destino (revisa_a_id);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_jti
   ON entregas.verificacion_cuenta_destino (jti);
