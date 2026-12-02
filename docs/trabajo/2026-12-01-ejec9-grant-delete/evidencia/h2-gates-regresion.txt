@@ -1,0 +1,12 @@
+# H2 — gates y regresión final (árbol en 280a8233)
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:{transparencia,notificaciones,identidad,cumplimiento}:{test,integrationTest}
+gradle EXIT=0
+BUILD SUCCESSFUL in 2m 55s
+transparencia   test             tests=27 skipped=0 failures=0 errors=0
+transparencia   integrationTest  tests=154 skipped=0 failures=0 errors=0
+notificaciones  test             tests=27 skipped=0 failures=0 errors=0
+notificaciones  integrationTest  tests=84 skipped=0 failures=0 errors=0
+identidad       test             tests=155 skipped=0 failures=0 errors=0
+identidad       integrationTest  tests=312 skipped=0 failures=0 errors=0
+cumplimiento    test             tests=16 skipped=0 failures=0 errors=0
+cumplimiento    integrationTest  tests=336 skipped=0 failures=0 errors=0
