@@ -26,8 +26,13 @@
     archivos están fuera del alcance de esta sesión por orden de la orquestadora ("Si B-05 exige tocar apps/, no lo
     hagas: registralo"). Supuesto: se registra y se deja el parche listo en `evidencia/`, sin aplicarlo. Confirmar con:
     orquestadora.
-  - A3 — B-06: si el catálogo `evento_notificable` / plantillas vive en `sql/`, tocarlo sale del alcance literal.
-    Se decide tras el descubrimiento (H4.M1) y se deja constancia.
+  - A3 — B-06: el catálogo vive en `seeders/minimos/15-eventos-y-plantillas.json` y su SQL generado en `sql/60_semillas/`,
+    fuera del alcance literal. Supuesto: es el catálogo propio de `notificaciones` y B-06 lo pide explícitamente (evento +
+    plantilla); se toca solo ese par de archivos (JSON + SQL regenerado). Confirmar con: orquestadora.
+  - A4 — El texto de la plantilla es redacción provisional escrita en esta sesión (no aprobada por producto). Se siembra
+    `APROBADA` como las demás de CORREO para que CU-80 la use. Confirmar con: Pablo / producto.
+  - A5 — Trazabilidad: el gate exige escenarios en el CU del servicio de la prueba; el aviso se documenta en CU-80
+    (notificaciones), no solo en CU-08. Confirmar con: orquestadora.
 
 ## H1 — B-03 · aprobar una recuperación con el rol real persiste
 **CA:** Dado un pedido de recuperación PENDIENTE y un aprobador distinto con evidencia step-up válida, cuando aprueba
@@ -80,7 +85,21 @@ notificación `ACCESO_DE_OPERADOR_CAMBIADO` para el afectado; el mismo `message_
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H4.M1 | Descubrir el patrón de consumidor, catálogo de eventos notificables y plantillas | Hechos con ruta:línea en este plan | lectura | TODO |
+| H4.M1 | Descubrir el patrón de consumidor, catálogo de eventos notificables y plantillas | Hechos con ruta:línea en este plan | lectura | HECHO — ver "Hechos de H4" abajo |
+| H4.M2 | Semilla: evento `ACCESO_DE_OPERADOR_CAMBIADO` (SEGURIDAD, obligatorio) + plantilla CORREO + versión `es-BO`, en `seeders/minimos/15-eventos-y-plantillas.json`, SQL regenerado | `generar_semillas.py` regenera solo esas filas; aplicar la semilla dos veces no duplica | `python3 scripts/generar_semillas.py` + `git diff --stat sql/` + psql dos veces con conteo | HECHO — base nueva, dos corridas 38/123/123 (`evidencia/h4m2-semilla.txt`) |
+| H4.M3 | `CU80DespacharNotificacion:38` busca idioma `es` y todas las versiones sembradas son `es-BO` (122/122): con la semilla real CU-80 nunca encuentra plantilla. Idioma `es-BO` (y la fixtura de prueba) | Con la semilla real, CU-80 encuentra la plantilla | prueba de H4.M5 con la semilla real | HECHO — antes 2/4 en rojo con AP-CU80-01, después 4/4 (`evidencia/h4-b06-aviso-de-acceso.txt`) |
+| H4.M4 | `AvisoDeAccesoDeOperador` (aplicacion): valida el sobre v1, deduplica por `event_id` con `Consumidos`, resuelve el evento por tipo y despacha por CU-80 a cada destinatario con clave `event_id:destinatario`; borde Kafka `ConsumidorDeAvisosDeAccesoKafka` (tema `aportaya.identidad.aviso_de_acceso_solicitado`) | Compila; arquitectura en verde | `./gradlew :servicios:notificaciones:test --tests '*ArquitecturaTest'` | HECHO — 5/5 |
+| H4.M5 | Pruebas con el rol real `svc_notificaciones` y la semilla real: correcto (notificación + bandeja), límite (mismo `event_id` dos veces → una sola; destinatario sin correo verificado → SUPRIMIDA), inválido (sobre de otra versión, canal distinto, sin destinatarios, sin `event_id` → rechazo sin consumir) | Verde | `./gradlew :servicios:notificaciones:integrationTest --tests '*CU80AvisoDeAccesoTest'` + unitaria del borde | HECHO — 4/4 + 3/3; regresión de notificaciones 80+30+47 sin fallos |
+| H4.M6 | CU-80: flujo alternativo y escenarios del aviso de acceso (trazabilidad que exige `verificar_criterios.py`) | Sin divergencias | `python3 scripts/verificar_criterios.py`, `verificar_boveda.py` | HECHO — sin divergencias / TODO OK |
+
+**Hechos de H4** (descubrimiento, solo lectura): el productor publica `identidad.aviso_de_acceso_solicitado` con carga
+`{version:"1", eventoNotificable:"ACCESO_DE_OPERADOR_CAMBIADO", eventoOrigen, accion, afectadoId, canal:"CORREO",
+destinatarios:[uuid…]}` (`servicios/identidad/.../BitacoraDeAccesos.java:68-82`, `BitacoraDeCuenta.java:99-113`); el sobre
+lleva `event_id`, `type`, `correlation_id`, clave = agregado (`plataforma/.../EnvelopeDeEvento.java`). `notificaciones` no
+tenía ningún consumidor Kafka; patrón: `servicios/auditoria/.../consumo/ConsumidorDeCambiosDeAccesoKafka.java` +
+`RegistroDeCambiosDeAcceso.java:44-55` (`Consumidos` en `<esquema>.evento_consumido`). El catálogo es dato
+(`seeders/minimos/15-eventos-y-plantillas.json` → `sql/60_semillas/15-…sql`, generado). Notificaciones resuelve el correo
+desde `canal_vinculado` (`NotificacionRepositorio.canalVerificado`); la carga no trae datos de contacto.
 
 ## H5 — B-07 · AP-CU08-12 en CU-08
 **CA:** CU-08 tiene el flujo alternativo y el escenario gherkin de `FILTRO_DE_LISTADO_INVALIDO`; la bóveda sigue en TODO OK.
