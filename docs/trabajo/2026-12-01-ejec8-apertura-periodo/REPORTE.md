@@ -1,4 +1,4 @@
-> **AVANCE: 45 / 53 — 84,9 %.** H9 (P-22: la cuota vuelve a PENDIENTE/EN_MORA al reversar su aporte) **A MEDIAS, detenido a pedido de la coordinadora (la sesión corría en la Mac de Pablo, no en la nube)**: código y pruebas escritos, SIN compilar en verde ni correr; H8 sigue A MEDIAS. (1 DESCARTADO: H7.S1.M2.)
+> **AVANCE: 47 / 54 — 87,0 %.** H9 (P-22) retomado en la nube 2026-12-02: dirigidos de la reversa CU-14 en verde (15 integración + 3 consumidor); en curso H9.S1.M3 (precondición en el UPDATE de la cuota); regresión, `ci_pasos.sh` y recorrido pendientes. H8.S2.M1/H8.S4.M1 siguen A MEDIAS. (1 DESCARTADO: H7.S1.M2.)
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
@@ -64,7 +64,16 @@
 Detenido el 2026-12-02 por la coordinadora: la sesión corría en la Mac de Pablo y se relanza en la nube.
 
 ### Completado (H9)
-ninguna (ningún DoD de H9 se ejecutó en verde).
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H9.S1.M1 | Reversa CU-14 de un aporte: pago `ACREDITADO→REVERSADO`, cuota `PAGADO→PENDIENTE` (o `EN_MORA` vencida), una sola vez | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` | PASS 8/8 + 7/7 — `evidencia/h9-dirigidos-nube-1.txt` (nube, Postgres 16 por Testcontainers) |
+| H9.S1.M2 | Borde Kafka lee el ejemplo del pacto y rechaza el sobre incompleto | `./gradlew :servicios:aportes:test --tests '*ConsumidorDeTransaccionesReversadas*'` | PASS 3/3 — mismo archivo |
+
+Salida literal de los casos testigo (system-out de `CU14ReversaDeAporteTest`):
+```text
+P-22 REVERSA | pago=ab18b9a0-… ACREDITADO -> REVERSADO | cuota PAGADO -> PENDIENTE | monto_pagado 500.00 -> 0.00
+P-22 IDEMPOTENCIA | mismo evento x2 -> REVERTIDO, DUPLICADO | monto_pagado=0.00 | filas REVERSADO del pago=1
+```
 
 ### A medias (H9)
 #### H9.S1.M1 — `CU14RevertirAporte` (aportes)
