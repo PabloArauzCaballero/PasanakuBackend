@@ -211,3 +211,72 @@ Con la firma completa (estado, `codigo`, sub-resultados), el mecanismo sirve y e
 - No reprobé B2/B3/B4 más allá de lo que muestran las corridas (B2 y B4 siguen apareciendo igual).
 - No repetí mensajes Kafka ni apagué un servicio de dinero (EJEC5 tampoco los declara hechos).
 - Las otras 7 rutas de identidad con `UUID.fromString(traza)` (R5-12) no se ejercitaron una por una: se identificaron por código.
+
+---
+
+# Tercera vuelta — `claude/mvp-ejec5-punta-a-punta` @ `25559c9e` (desde `b67755c1`)
+
+> **VEREDICTO 3.ª VUELTA: PASS con observaciones.** R5-12…R5-16 **resueltos** y reproducidos en contenedor limpio; R5-03 y R5-05
+> quedan cerrados en la rama (lo que sigue abierto es producto: B5 y B7, declarados con firma). Abiertos en la rama:
+> 0 Bloqueante · 0 Alta · 1 Media · 2 Baja (R5-17…R5-19). El ciclo **de producto** sigue roto donde el REPORTE dice
+> (B1, B2, B5, B7, acreditación): esta aprobación es del arnés y de la honestidad del reporte, no del producto.
+
+## Entorno
+Clon de `25559c9e`; dockerd reiniciado. `--bajar` + `docker volume prune -af` + `git clean -xfd` → `volumenes=0 imagenes_aportaya=0
+contenedores=0 servicios.yml=0`. El volumen `aportaya-datos-pg` de la 2.ª vuelta **sí** existía y se borró antes de empezar. Caché de
+`~/.gradle` y de las imágenes de terceros, presentes.
+
+## Reproducción (salida literal recortada)
+[v3/stack.txt](./evidencia/v3/stack.txt):
+```text
+compose perfil `todo`: 15 servicios -> despliegue/compose/servicios.yml
+[ciclo 02:22:19] semillas: filas antes de la vuelta 2 = 1846 · despues = 1846
+[cuentas] creadas: 4 · completadas: 0
+[ciclo 02:23:59] servicios healthy: 16/16
+[ciclo 02:24:00] nginx /nginx-vivo -> 200
+real	4m0.194s
+RC=0
+```
+Recorrido ×2 ([corrida-1](./evidencia/v3/corrida-1.stdout), [corrida-2](./evidencia/v3/corrida-2.stdout)): **RC=0** las dos, tabla igual a la del REPORTE:
+```text
+| Cuadre | PASS | descuadrados=0; mayor 300.00 == contrato 300.00 == pozo de entregas 300.00 |
+| P7·periodo 2 | FAIL | PRODUCT_BUG B1: … 422 AP-CU21-04 …
+| Traza | FAIL | aportes=si kafka=si nucleo=sin-traza; B5 …
+| Traza·id invalido | PASS | X-Request-Id=rev5-no-es-uuid: alta 202 (sin 500), rechazo 400 con trazaId propio de NGINX; …
+| Reversa | FAIL | solicitar 201; misma persona 422 AP-CU14-02; otra persona 201; otra vez 422 AP-CU14-05; reverso=EJECUTADO; espejo en billetera=1; contra-asientos en el mayor=0; …
+RESULTADO: coincide con lo esperado (…)
+RC=0
+```
+`ci_pasos.sh` ([v3/ci_pasos.txt](./evidencia/v3/ci_pasos.txt)): 16 pasos `exit=0`, `FALLOS: ninguno`, `RC=0`; el árbol del clon queda sin cambios.
+
+## Estado de los hallazgos
+
+| ID | Estado | Evidencia |
+|---|---|---|
+| R5-12 | **Resuelto** | [v3/x-request-id.txt](./evidencia/v3/x-request-id.txt): `rev5-no-es-uuid` → **202**; su rechazo → 400 con `trazaId` de NGINX (no el enviado). `aaaa…aaaa x` (UUID con basura) → 202 y `trazaId` propio. 32 hex y UUID → se conservan |
+| R5-13 | **Resuelto** | La mutación del guion (`--mutar transparencia`) da **RC=1**, y mi inyección externa también ([corrida-inyeccion-rev5](./evidencia/v3/corrida-inyeccion-rev5.stdout)): `DESVIO: P4b·verificacion publica dio FAIL pero con OTRA firma: «… 500 verifica=None …»` · `RC=1`. Segunda mutación propia, NGINX vuelve a pisar el id ([corrida-mutar-nginx-pisa-id](./evidencia/v3/corrida-mutar-nginx-pisa-id.stdout)): `DESVIO: Traza dio FAIL pero con OTRA firma: «aportes=no kafka=no nucleo=sin-traza»` · `RC=1` |
+| R5-14 | **Resuelto** | [v3/stack-sin-env.txt](./evidencia/v3/stack-sin-env.txt): 4 `ERROR: … la clave no se puede recuperar` → `ERROR: el aprovisionamiento de cuentas de servicio fallo (rc=0)` · `RC=9`, antes de `arrancando` |
+| R5-15 | **Resuelto** | `esperado = str((Decimal(…) * int(…)).quantize(Decimal("0.01")))` |
+| R5-16 | **Resuelto** | (1) se prueba con el `trazaId` del rechazo (determinista); mis 2 corridas: `aportes=si` las dos. El `%n` del log queda como B6 de plataforma |
+| R5-03 | Cerrado en la rama | id del cliente → aportes (`trazaId` del rechazo) → `trace_id` de Kafka; `nucleo=sin-traza` es B5 (producto), fijado con firma |
+| R5-05 | Cerrado en la rama | El cuadre lee solo el mayor por `asiento_contable.grupo_id` (sin glosa ni aportes); lo recomputé: `fcd535bd-…\|300.00`. Reversa ejercitada a cuatro ojos (misma persona **422 AP-CU14-02**) |
+
+## Hallazgos abiertos (3.ª vuelta)
+
+| ID | Sev. | Hallazgo | Archivo:línea | Reproducción | Corrección |
+|---|---|---|---|---|---|
+| R5-17 | **Media** | **B7 está sub-descrito.** El REPORTE dice "reverso sin contra-asiento en el mayor". Lo observado es una **divergencia de tres fuentes**: la billetera devuelve el aporte (tx espejo), el mayor sigue diciendo que el grupo cobró 300.00 y aportes deja las obligaciones `PAGADO`. Un reverso de aporte hoy le devuelve la plata a la persona sin que su cuota deje de figurar pagada (91.1.5, 91.3) | REPORTE de EJEC5 l. 1, 43, 75; `CU14ReversarTransaccion.java` (emite outbox, no escribe asiento) | `reverso_transaccion`: `EJECUTADO\|0\|1\|1` ×6 (estado, asientos del reverso, asientos del original, tx espejo); obligaciones de esos pagos: `PAGADO\|6` | Describir B7 como divergencia billetera / mayor / aportes, con las tres consultas; que el dueño decida si un aporte se reversa por CU-14 o por CU-19 (reembolso de aportes) |
+| R5-18 | Baja | `Traza·id invalido` da PASS aunque el id de 32 hex **no** se conserve: su condición solo mira `c.estado == 400`. Con NGINX mutado devolvió `trazaId=e0ce37fe-…` (no el enviado) y siguió en PASS. Lo atrapa el paso Traza, así que no hay enmascaramiento, pero el paso afirma más de lo que comprueba | `scripts/ciclo_central_recorrido.py` `traza_invalida` | [corrida-mutar-nginx-pisa-id](./evidencia/v3/corrida-mutar-nginx-pisa-id.stdout) | Exigir `c.get('trazaId').replace('-','') == hexa` |
+| R5-19 | Baja | Defensa en profundidad: `Traza.normalizar` sigue aceptando cualquier valor y 8 rutas de identidad hacen `UUID.fromString(traza)`. Hoy solo NGINX publica puertos (`aportaya-nginx 0.0.0.0:80`), así que no es explotable desde afuera. Cualquier entrada nueva que no pase por ese `map` reabre R5-12 | `plataforma/comun-web/.../Traza.java:43-55` | `docker ps` puertos | Validar formato en `Traza.normalizar` (regenerar si no es UUID/32 hex) |
+
+Observaciones (producto, no cuentan para la rama): el aprovisionador `aprovisionar_cuentas_servicio_test.sh` sale `rc=0` con líneas
+`ERROR` (ahora lo atrapa el envoltorio); con `transparencia` caída, la verificación pública responde 500 con el cuerpo por defecto de Spring.
+
+## Error mío, declarado
+El primer intento de la mutación de NGINX ([corrida-mutar-nginx-NO-APLICADA](./evidencia/v3/corrida-mutar-nginx-NO-APLICADA.stdout))
+**no se aplicó**: `sed -i` reemplaza el inodo y el bind mount de un solo archivo sigue viendo el viejo. Su RC=0 no prueba nada. Lo
+repetí escribiendo sobre el mismo inodo, con `grep -c "MUTACION REV5"` = 1 dentro del contenedor y `trazaId` distinto al enviado, y
+revertí (dentro del contenedor: 0; `git status` del clon: limpio).
+
+## No cubierto (3.ª vuelta)
+Caída de un servicio de dinero, mensaje Kafka duplicado, pruebas de contrato (EJEC5 los declara no ejercitados). B2/B3/B4 sin cambios.
