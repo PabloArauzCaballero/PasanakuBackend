@@ -123,3 +123,27 @@ pruebas de rechazo en `servicios/garantia` y `servicios/entregas` (ya en alcance
 | Docker Hub 429 | Testcontainers no arranca | imagen desde `mirror.gcr.io` re-etiquetada como `postgres:16` |
 | Cambiar el modelo altera el catálogo de datos (`servicios/auditoria/.../catalogo-datos.json`) | CI 6i en rojo | regenerar con `catalogo_de_datos.py --escribir` y declararlo como desvío (archivo generado fuera del alcance listado) |
 | Columna NULL no obliga al escritor futuro | duplicado posible si alguien escribe sin clave | UNIQUE parcial + todo escritor actual la escribe; se declara riesgo residual |
+
+## H4 — Ronda de correcciones de la revisión REV-1 (`claude/mvp-rev1-dinero` @ 1a16c2f4, `INFORME.md`)
+**CA:** Dado que la revisión encontró R1-01 (Alta) y R1-02..04 (Media), cuando se reenvía la rama, entonces cada
+hallazgo está corregido con su prueba (que falla antes y pasa después cuando aplica) o registrado con su ID.
+**DoD:** tests dirigidos contra Postgres real, regresión de los servicios tocados en verde, gates de bóveda en verde.
+**Estado:** HECHO
+
+Hallazgo del descubrimiento de esta ronda (2026-12-02, base 5433, rol real): `SET LOCAL ROLE svc_tarifas; SELECT … FROM
+tarifas.devengo_comision … FOR UPDATE` → **`ERROR: permission denied for table devengo_comision`** (UPDATE revocado por
+append-only, `03_permisos.sql:138`; producción conecta como `svc_tarifas`, `application.yml:11`). Por eso la corrección
+sugerida (`FOR UPDATE` del devengo) **no sirve con el rol real**: se usa un candado consultivo por devengo, tomado por la
+app y por el trigger con la MISMA clave. El mismo defecto afecta a `CU31DevengarComision:161` (`devengos.bloquear`):
+fuera del pedido, se registra como hallazgo nuevo (EJ1-N1), no se corrige.
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | R1-01 · test de carrera: 8 hilos, claves distintas, Bs 18 c/u sobre cobro Bs 18, por la app y por INSERT directo | FALLA con el código actual (devuelto > cobrado) | `integrationTest --tests '*CU33TopeConcurrenteTest*'` → FAIL pegado | HECHO · `evidencia/H4.S1-r101-carrera.txt` |
+| H4.S1.M2 | R1-01 · `fn_tar_validar_devolucion` toma `pg_advisory_xact_lock` por devengo (fuente: `Restricciones.md`) y CU-33 toma el mismo candado antes de calcular el tope | el mismo test pasa: 1 fila, devuelto = cobrado | ídem → PASS; `psql` como `svc_tarifas` toma el candado sin error | HECHO · `evidencia/H4.S1-r101-carrera.txt` |
+| H4.S2.M1 | R1-02 · `CHECK (clave_idempotencia IS NOT NULL) NOT VALID` en las 4 tablas; semillas y fixturas que insertan en ellas pasan clave estable; CU-33 rechaza clave nula | INSERT nuevo sin clave → 23514; semillas dev aplican ×2 | `psql` aplicar + sembrar dev ×2 exit 0; SQL de rechazo; tests | HECHO · `evidencia/H4.S2-r102-check-y-semillas.txt` |
+| H4.S3.M1 | R1-03 · `registrarMovimiento` recibe la clave explícita del llamador (no la deriva), `requireNonNull`, contrato "vacío = el hecho ya estaba" en el Javadoc | clave nula → excepción, nunca una fila perdida en silencio | `integrationTest --tests '*CUIngresoAlFondoTest*' --tests '*FondoRepositorioClaveTest*'` → PASS | HECHO · `evidencia/H4.S2-S5-tests-dirigidos.txt` |
+| H4.S4.M1 | R1-04 · web test de `0.00` → 422 `AP-CU19-02` y REPORTE corregido (cuadre en serie / concurrencia ya probada) | 422 observado por MockMvc | `webTest --tests '*PagosControllerWebTest*'` → PASS | HECHO · `evidencia/H4.S2-S5-tests-dirigidos.txt` |
+| H4.S5.M1 | Bajas: R1-05 (comparar todo el pedido en el reintento de CU-33), R1-08 (`detalle.motivo` estable en CU-29); R1-06/07/09 registradas | reintento con otro motivo/forma/detalle/reclamo → AP-CU33-01 | `--tests '*CU33IdempotenciaTest*' --tests '*CU29*'` → PASS | HECHO · `evidencia/H4.S2-S5-tests-dirigidos.txt (R1-06/07/09 registradas en REPORTE)` |
+| H4.S6.M1 | Regresión en serie (tarifas, garantía, aportes, entregas) + gates de bóveda + deriva | verde | comandos de H2.S5/H2.S6 | HECHO · `evidencia/H4.S6-regresion.txt + evidencia/H4.S6-gates-y-deriva.txt` |
+| H4.S6.M2 | REPORTE actualizado, push y aviso a la orquestadora | push OK | `git push` exit 0 | HECHO · `REPORTE.md + push (SHA en el aviso a la orquestadora)` |

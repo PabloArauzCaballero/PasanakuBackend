@@ -223,9 +223,9 @@ class CU33RechazosTest extends BaseDeTarifas {
                         """
                         INSERT INTO tarifas.devolucion_comision
                             (id, devengo_id, autorizada_por, motivo, detalle, monto_devuelto, forma,
-                             estado, solicitada_en, ejecutada_en)
+                             estado, solicitada_en, ejecutada_en, clave_idempotencia)
                         VALUES (gen_random_uuid(), '%s', '%s', 'ERROR_DE_TARIFA', 'saltando la app',
-                                18.01, 'ABONO_BILLETERA', 'EJECUTADA', now(), now())
+                                18.01, 'ABONO_BILLETERA', 'EJECUTADA', now(), now(), 'rechazo-' || gen_random_uuid())
                         """
                                 .formatted(c.devengoId(), c.usuario())))
                 .contains("R-TAR-11");

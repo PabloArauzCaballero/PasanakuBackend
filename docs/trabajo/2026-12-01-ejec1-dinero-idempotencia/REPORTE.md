@@ -1,6 +1,6 @@
 # Reporte — EJEC1: reembolso con monto no positivo (B-01) y `clave_idempotencia` en tablas de dinero (B-02)
 
-> **AVANCE: 20 / 20 — 100,0 %.**
+> **AVANCE: 28 / 28 — 100,0 %.** (20 de la primera entrega + 8 de la ronda de correcciones REV-1)
 
 - Fecha: 2026-12-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec1-dinero-idempotencia` (base `dev` @ `da44e755`)
 - Peldaño de evidencia alcanzado: `TESTED` en backend (tests dirigidos + regresión de los 5 servicios contra PostgreSQL real, gates de bóveda y deriva en verde). No `VERIFIED`: no se ejercitó el camino HTTP de punta a punta con el servicio levantado ni Kafka real, ni la caída del dependido (regla 98.8.4); ver No cubierto
@@ -13,7 +13,7 @@
 | Ítem | Estado real en `dev` | Qué se hizo |
 |---|---|---|
 | B-01 `-50.00` | Ya resuelto (F1.L1.M01): 400 `AP-VAL-01` | Re-ejecutado en verde; documentado el 400 en `aportes.yaml` |
-| B-01 `0.00` | **Hueco**: pasaba el patrón y moría en `ck_reembolso_monto` como 422 genérico `AP-BD-03` | CU-19 lo rechaza con 422 `AP-CU19-02` antes de la base |
+| B-01 `0.00` | **Hueco**: pasaba el patrón y moría en `ck_reembolso_monto` como 422 genérico `AP-BD-03` | CU-19 lo rechaza con `AP-CU19-02` antes de la base (probado contra Postgres real); el mapeo a HTTP 422 se observó con MockMvc y el caso de uso mockeado (R1-04), no con el servicio levantado |
 | `aportes.reembolso` | Ya resuelto (F1.L1.M09): columna, `uq_reembolso_clave`, CU-19 | Re-ejecutado en verde (serie y 8 hilos) |
 | `tarifas.devengo_comision` | Ya resuelto: `NOT NULL` + `uq_devengo_idem` + CU-31 | Re-ejecutado en verde |
 | `nucleo_financiero.retencion_saldo` | Sin columna, pero sus 3 escritores son idempotentes aguas arriba | Demostrado con tests, **sin** agregar columna |
@@ -21,6 +21,37 @@
 | `garantia.movimiento_fondo` | **Faltaba**; dedupe solo por `eventoId`: el mismo recargo con otro `eventoId` acreditaba dos veces (rojo reproducido) | Columna + `uq_movimiento_fondo_clave` + clave derivada del hecho + captura |
 | `garantia.abono_recuperacion` | Faltaba; **sin escritor** en el código | Columna + `uq_abono_recuperacion_clave` (guarda de esquema) |
 | `entregas.deduccion_entrega` | Faltaba; **sin escritor** en el código (A6) | Columna + `uq_deduccion_entrega_clave` (guarda de esquema) |
+
+## Ronda de correcciones REV-1 (2026-12-02)
+
+La revisora REV-1 (`claude/mvp-rev1-dinero` @ 1a16c2f4, `docs/trabajo/2026-12-01-rev1-dinero/INFORME.md`) aprobó con
+observaciones. Estado de cada hallazgo:
+
+| ID | Sev. | Qué se hizo | Evidencia |
+|---|---|---|---|
+| R1-01 | Alta (preexistente) | Reproducido ANTES del arreglo, peor que en la revisión: **8 pedidos de Bs 18 con claves distintas sobre un cobro de Bs 18 → 8 filas, Bs 144** por el caso de uso, y **4 filas, Bs 72** con INSERT directo a la base. Arreglo: candado consultivo de transacción por devengo (`pg_advisory_xact_lock`) en `fn_tar_validar_devolucion` (fuente `docs/Restricciones.md` → `extraer_sql.py`) y la MISMA clave en CU-33 antes de calcular el tope. **No se usó `FOR UPDATE`**: con el rol real `svc_tarifas` da `42501 permission denied for table devengo_comision` (UPDATE revocado por append-only). Después: 1 fila y Bs 18.00 en los dos caminos; con `svc_tarifas` el candado se toma y el trigger corre hasta su `R-TAR-11` | `evidencia/H4.S1-r101-carrera.txt` (`CU33TopeConcurrenteTest`, rojo → verde, y `psql` con `SET ROLE svc_tarifas`) |
+| R1-02 | Media | `CHECK (clave_idempotencia IS NOT NULL) NOT VALID` en las 4 tablas (fuente `Restricciones.md`); semillas `seeders/dev/07` y `09` con clave estable y volumen regenerado; 4 fixturas/tests con INSERT directo ahora pasan clave; `EntradaDevolucion` de CU-33 rechaza clave nula o en blanco. Fila nueva sin clave → 23514 en las 4 tablas (con `svc_garantia` en `movimiento_fondo`); semillas mínimos, dev y volumen aplicadas ×2 con exit 0 → 91 + 13 filas, 0 sin clave, 0 duplicadas; `VALIDATE CONSTRAINT` pasaría | `evidencia/H4.S2-r102-check-y-semillas.txt`, `evidencia/H4.S2-S5-tests-dirigidos.txt` |
+| R1-03 | Media | `registrarMovimiento` ya no deriva la clave: la recibe del llamador (`IngresoAlFondo.claveDelRecargo/claveDelReverso`, CU-29), la exige (null/blanco → `IllegalArgumentException` sin escribir) y documenta el contrato «vacío = el hecho ya estaba». `FondoRepositorioTest`: sin clave no escribe; misma clave → vacío y 1 fila; misma referencia con claves distintas (dos periodos) → 2 filas | `evidencia/H4.S2-S5-tests-dirigidos.txt` |
+| R1-04 | Media | Web test nuevo: `0.00` → **422 `AP-CU19-02`** (MockMvc, caso de uso mockeado). Afirmaciones del reporte bajadas al peldaño real (tabla de arriba y "Cuadre" de 91.6). El cuadre bajo concurrencia ahora sí está probado (R1-01) | ídem |
+| R1-05 | Baja | El reintento de CU-33 compara monto, `autorizadaPor`, motivo, detalle, forma y reclamo: cualquier diferencia → `AP-CU33-01` | `CU33IdempotenciaTest.rechazaLaClaveConOtroCampo` |
+| R1-06 | Baja (preexistente) | Registrado, no corregido: `autorizadaPor` sale del cuerpo y no de la sesión (`ComisionesController:175`). Cambia el contrato de CU-33; fuera de esta ronda | — |
+| R1-07 | Baja | Declarado abajo (Reversibilidad y despliegue) | — |
+| R1-08 | Baja | CU-29 "fondo ya devuelto" agrega `detalle.motivo = FONDO_YA_DEVUELTO` para distinguirlo del `AP-CU29-01` reintentable. `AP-CU19-02` sobrecargado: registrado, no corregido (exige códigos nuevos en bóveda y contrato) | regresión de garantía |
+| R1-09 | Baja (preexistente) | Registrado, no corregido: 201 en el código, 200 en el contrato | — |
+| **EJ1-N1** | **Alta (preexistente, NUEVO)** | `CU31DevengarComision:161` usa `devengos.bloquear` (`SELECT … FOR UPDATE` sobre `devengo_comision`), que con el rol real `svc_tarifas` da `permission denied`. Los tests no lo ven porque conectan como el dueño de la base. Probable fallo en producción del cobro de comisión. **No corregido** (fuera del pedido); el arreglo es el mismo patrón de candado consultivo | `evidencia/H4.S1-r101-carrera.txt` (paso 1 del `psql`) |
+
+### Reversibilidad y despliegue (R1-07)
+- Orden: **esquema antes que código**. El código nuevo escribe `clave_idempotencia` y falla contra una base sin la
+  columna; el código viejo sigue funcionando con el esquema nuevo para todo salvo el `CHECK`, que rechaza sus INSERT
+  sin clave en las 4 tablas (en la práctica, `movimiento_fondo` y `devolucion_comision`, las únicas con escritor): el
+  `CHECK` debe entrar en el mismo despliegue que el código, no antes.
+- Vuelta atrás: `ALTER TABLE … DROP CONSTRAINT ck_<tabla>_clave; DROP INDEX uq_<tabla>_clave; ALTER TABLE … DROP
+  COLUMN clave_idempotencia;` por tabla, y restaurar `fn_tar_validar_devolucion` sin el `PERFORM pg_advisory_xact_lock`.
+  Sin pérdida de datos de negocio (la clave no la lee nadie fuera de la idempotencia).
+- Bloqueos: `aplicar.sql` crea los índices dentro de su `BEGIN` sin `CONCURRENTLY` (patrón del repo) y el `ADD
+  CONSTRAINT … NOT VALID` toma `ACCESS EXCLUSIVE` breve, sin recorrer la tabla. En `movimiento_fondo` (con tráfico) el
+  índice debería crearse con `CREATE INDEX CONCURRENTLY` fuera de la transacción en producción; no se cambió el
+  mecanismo de aplicación (regla 97.3.3, registrado como deuda).
 
 ## Completado
 
@@ -46,6 +77,14 @@
 | H2.S6.M2 | Rechazo en base: `rechaza por R-GAR-14` (flujo real CU-29 + duplicado), `R-GAR-15`, `R-DES-07` | dentro de la regresión | PASS · ídem |
 | H3.S1.M1 | Este reporte, avance calculado | `python3 .claude/hooks/plan_status.py` | `Avance: 20/20 microtareas HECHO (100.0%) · REPORTE.md: completo` |
 | H3.S1.M2 | Commit y push a `claude/mvp-ejec1-dinero-idempotencia` | `git push -u origin claude/mvp-ejec1-dinero-idempotencia` | push de `7d7fea4c` OK (`evidencia/H3.S1.M2-push-intermedio.txt`); el commit final se sube igual |
+| H4.S1.M1 | R1-01 reproducido: 8 × Bs 18 con claves distintas → Bs 144 (caso de uso) y Bs 72 (INSERT directo) | `integrationTest --tests '*CU33TopeConcurrenteTest*'` | FAIL 2/2 pegado · `evidencia/H4.S1-r101-carrera.txt` |
+| H4.S1.M2 | R1-01 corregido: 1 fila, Bs 18.00 en ambos caminos; candado tomado con `svc_tarifas` | ídem + `psql` con `SET ROLE svc_tarifas` | PASS 21/21 (CU-33) · ídem |
+| H4.S2.M1 | R1-02: fila nueva sin clave → 23514 en las 4 tablas; semillas ×2 exit 0, 0 filas sin clave | `psql -f sql/aplicar.sql`, `sembrar*.sql` ×2, `sinclave.sql` | `evidencia/H4.S2-r102-check-y-semillas.txt` |
+| H4.S3.M1 | R1-03: contrato explícito de `registrarMovimiento` | `--tests '*FondoRepositorioTest*'` | PASS 3/3 · `evidencia/H4.S2-S5-tests-dirigidos.txt` |
+| H4.S4.M1 | R1-04: `0.00` → 422 `AP-CU19-02` por MockMvc; reporte corregido | `webTest --tests '*PagosControllerWebTest*'` | PASS 13/13 · ídem |
+| H4.S5.M1 | R1-05 y R1-08 aplicadas; R1-06/07/09 registradas | `--tests '*CU33IdempotenciaTest*' --tests '*CU29*'` | PASS · ídem |
+| H4.S6.M1 | Regresión en serie tras la ronda + gates + deriva | por servicio `test webTest integrationTest`; `verificar_*`; `verificar_deriva.py` | PASS 1673/1673; gates exit 0; `DERIVA: 0` en dev migrada y en base limpia con semillas · `evidencia/H4.S6-regresion.txt`, `evidencia/H4.S6-gates-y-deriva.txt` |
+| H4.S6.M2 | Reporte, push y aviso | `git push -u origin claude/mvp-ejec1-dinero-idempotencia` | ver el SHA en el aviso |
 
 ## A medias
 
@@ -69,7 +108,9 @@ Ninguna. (Lo no ejercitado de punta a punta está en **No cubierto**, no se decl
    segunda fila con `23505` en las 4 tablas (`H2.S2.M3`).
 3. **Cuadre**: fondo de Bs 200 + recargo de Bs 25 reentregado → `saldo_disponible = 225.00` y un único
    `movimiento_fondo` con `saldo_resultante = 225.00` (`CUIngresoAlFondoTest.mismoHechoOtroEvento`). Devolución de
-   comisión: dos parciales de Bs 9 sobre un cobro de Bs 18 entran justas y ni un centavo más (`CU33Test.cuadre`).
+   comisión: **en serie**, dos parciales de Bs 9 sobre un cobro de Bs 18 entran justas (`CU33Test.cuadre`); **en
+   concurrencia**, 8 pedidos de Bs 18 con claves distintas dejan 1 fila y Bs 18.00 devueltos, por el caso de uso y por
+   INSERT directo (`CU33TopeConcurrenteTest`, rojo Bs 144 / Bs 72 antes del arreglo de R1-01).
 4. **Reversa**: el reverso de un recargo genera un `AJUSTE_CONTABLE` que lo resta una sola vez aunque el evento llegue
    con otro id (`CUIngresoAlFondoTest.mismoReversoOtroEvento`: saldo vuelve a 200.00, 1 ajuste).
 5. **Redondeo**: no aplica. Ningún cambio divide ni multiplica importes: el monto se copia de la petición o del evento
@@ -94,6 +135,9 @@ Ninguna. (Lo no ejercitado de punta a punta está en **No cubierto**, no se decl
   cubierto).
 
 ## No cubierto
+- **R1-01 por HTTP con varios servicios levantados**: la carrera se probó en el caso de uso y en la base, no con
+  peticiones HTTP concurrentes al servicio desplegado. Tampoco se verificó cuántos asientos genera `nucleo-financiero`
+  ante devoluciones concurrentes (ya no debería recibir más de una por tope).
 
 - **Integración HTTP de punta a punta** de CU-33 con `Idempotency-Key` real (servicio levantado): el controlador se
   probó con el caso de uso mockeado (`ComisionesControllerWebTest`) y el caso de uso contra Postgres real, por separado.
@@ -124,11 +168,25 @@ Ninguna. (Lo no ejercitado de punta a punta está en **No cubierto**, no se decl
 5. **Kill-test de garantía**: se corrió el test nuevo contra el `src/main` de `dev` (stash) para demostrar que el
    defecto era real antes de declararlo corregido.
 
+6. **Ronda REV-1**: se tocaron semillas (`seeders/dev/07`, `seeders/dev/09` y el volumen regenerado `seeders/volumen/*`
+   → `sql/61_dev`, `sql/62_volumen`), fuera del alcance de archivos original, porque R1-02 lo exige. El volumen se
+   regeneró fijando el `date.today()` de Faker en 2026-10-16 (fecha de la semilla `20261016`) para no correr las fechas
+   de nacimiento sintéticas; el script no se modificó (envoltorio en el scratchpad). La regeneración trae además un
+   bloque `politica_cobertura` que `seeders/dev/04` ya tenía y el volumen no (desfase preexistente, sale de su fuente).
+
 ## Riesgos residuales y deuda
 
-- **Columna NULL**: un escritor futuro que no pase la clave no queda protegido por el UNIQUE parcial. Hoy todos los
-  escritores existentes la escriben. Pasar a `NOT NULL` exige migrar/etiquetar las filas de semillas (`61_dev`,
-  `62_volumen`): trabajo aparte.
+- **Columna NULL + `CHECK NOT VALID`** (R1-02): toda fila nueva exige clave; las filas anteriores a la columna (bases
+  ya desplegadas) siguen sin validar. Contraer = `VALIDATE CONSTRAINT` y después `SET NOT NULL`, cuando se hayan
+  etiquetado las filas viejas: trabajo aparte.
+- **EJ1-N1 (Alta, preexistente)**: el `FOR UPDATE` de CU-31 sobre `devengo_comision` no tiene privilegio con
+  `svc_tarifas`. Ver la tabla de la ronda REV-1.
+- **El candado de R1-01 es por devengo**: serializa todas las devoluciones de un mismo devengo (volumen bajo: son
+  correcciones de soporte). La clave de texto vive en dos lugares (`DevolucionRepositorio.bloquearDevengo` y
+  `fn_tar_validar_devolucion`); si difieren, la base sigue serializando entre sí los INSERT, pero la app dejaría de
+  ver el tope serializado antes de emitir la nota.
+- **Tests con superusuario**: las pruebas de integración conectan como el dueño de la base; los permisos del rol real
+  se verificaron a mano con `psql` (`SET ROLE`), no en la suite.
 - **`retencion_saldo` sin `moneda`** (regla 91.1.2): la moneda se toma de la cuenta (`RetencionRepositorio.ver`).
   Fuera de alcance; anotado.
 - **`CU13RetenerSaldo.retener(entrada, ctx)` sin clave** sigue siendo público; hoy solo lo usan tests (el único camino

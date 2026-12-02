@@ -190,6 +190,47 @@ class CU33IdempotenciaTest extends BaseDeTarifas {
     }
 
     @Test
+    @DisplayName("rechaza la misma clave con otro motivo, forma, detalle o reclamo (AP-CU33-01, R1-05): no es el mismo"
+            + " pedido")
+    void rechazaLaClaveConOtroCampo() {
+        UUID devengo = devengoCobrado();
+        ContextoSesion soporte = contextoDe(fixtura.usuario());
+        String clave = "devol-campos-" + corto();
+        var original = entrada(devengo, "10.00", soporte.usuarioId(), clave);
+        devolver(original, soporte);
+
+        var variantes = List.of(
+                new EntradaDevolucion(devengo, "ERROR_DE_TARIFA", original.detalle(), original.monto(),
+                        original.forma(), original.reclamoId(), original.autorizadaPor(), clave),
+                new EntradaDevolucion(devengo, original.motivo(), original.detalle(), original.monto(),
+                        "NOTA_CREDITO", original.reclamoId(), original.autorizadaPor(), clave),
+                new EntradaDevolucion(devengo, original.motivo(), "Otro detalle", original.monto(),
+                        original.forma(), original.reclamoId(), original.autorizadaPor(), clave),
+                new EntradaDevolucion(devengo, original.motivo(), original.detalle(), original.monto(),
+                        original.forma(), Optional.of(UUID.randomUUID()), original.autorizadaPor(), clave));
+        for (var otra : variantes) {
+            assertThatThrownBy(() -> devolver(otra, soporte))
+                    .isInstanceOf(ErrorDeNegocio.class)
+                    .hasMessageContaining("ya identifica otra devolucion");
+        }
+        assertThat(filas(devengo)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rechaza una devolucion sin clave de idempotencia antes de abrir nada (R1-02)")
+    void rechazaSinClave() {
+        UUID devengo = devengoCobrado();
+        ContextoSesion soporte = contextoDe(fixtura.usuario());
+
+        assertThatThrownBy(() -> entrada(devengo, "10.00", soporte.usuarioId(), null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("exige su clave");
+        assertThatThrownBy(() -> entrada(devengo, "10.00", soporte.usuarioId(), " "))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(filas(devengo)).isZero();
+    }
+
+    @Test
     @DisplayName("reintento: la misma clave sobre OTRO devengo no es un reintento, es otra devolucion (R-TAR-18)")
     void mismaClaveEnOtroDevengo() {
         UUID uno = devengoCobrado();
