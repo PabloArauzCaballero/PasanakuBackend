@@ -217,6 +217,34 @@ devuelve el traspaso original y no emite otra vez.
 | H9.S3.M1 | P-17.3: la última firma no conforma; solo `/inicio` fija el orden y arranca (ya hecho en H4.S1.M7, se re-verifica con el modelo único) | con todas las firmas el grupo sigue `ABIERTO_A_INSCRIPCION` y sin turnos; `/inicio` lo pasa a `CONFORMADO` con turnos `REPUTACION` | `./gradlew :servicios:grupos:integrationTest --tests '*CU69FirmaYSorteo*' --tests '*CU69AceptacionDelReglamento*'` | HECHO (`evidencia/h9-s3-m1-p17-3.txt`: 5/5 · 3/3 · 3/3, dentro de la regresión completa) |
 | H9.S4.M1 | Regresión de `grupos` y réplica de la CI | 0 fallidos · FALLOS: ninguno | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check` + `bash ci_pasos.sh` | HECHO (relevo c, `evidencia/h9-s4-m1-cierre-relevo-c.txt`: `generar_catalogo_operaciones.py` reescribe solo `operaciones.json` del backoffice — 6 operaciones de grupos quitadas y 3 con campos quitados, ninguna nueva; `ci_pasos.sh` PASOS 15 · FALLOS: ninguno; regresión `--rerun-tasks` BUILD SUCCESSFUL 133+177+329+2, 0 fallidos) |
 
+## H10 — Correcciones del informe REV-11 (FAIL: 2 Alta, 3 Media) y R7-31 (relevo d, sesión de nube 2026-12-02)
+**CA:** Dado el informe `origin/claude/mvp-rev11-orden-por-calificacion:docs/trabajo/2026-12-02-rev11-grupos/INFORME.md`
+y R7-31 de REV-7, cuando se corre el CI (backend y front) y las pruebas dirigidas, entonces: el simulado y la app ya no
+usan las operaciones/campos quitados (R11H9-01); de dos traspasos simultáneos del mismo cupo gana uno y el otro recibe un
+error del contrato (R11H9-02); la cesión de derecho republica el turno (R11H9-03); los seeds DEV no muestran grupos
+sorteados como si fueran por calificación (R11H9-04); no se puede proponer ni votar `PERMUTA`/`REPETIR_SORTEO`
+(R11H9-05); y `grupos` acepta `montoQueLaLevanta: null` de garantía 1.5.0 y falla cerrado con AP-CU68-01 sin NPE (R7-31).
+**DoD:** pruebas dirigidas por hallazgo + regresión `grupos` `--rerun-tasks` + `ci_pasos.sh` 15/15 + `yarn test:front`
+(o su equivalente si corepack no llega) + esquema ×2 sin deriva + `flutter analyze` y tests afectados de `apps/movil`.
+**Estado:** EN CURSO
+
+Alcance (LOTE del encargo): `servicios/grupos`, su contrato, `sql/` y seeds de grupos, `packages/simulado`, y en
+`apps/movil` SOLO los usos de las operaciones/campos quitados (`cu60_sortear_turnos.dart`, `cu62_solicitar_permuta.dart`,
+`pantalla_crear_grupo.dart`, `seccion_del_grupo.dart`, `pantalla_sorteo_vista.dart` y sus tests/rutas/l10n directos;
+autorizado por Pablo). OUT: el resto de `apps/movil` (EJEC-3 trabaja ahí), servicios ajenos, ramas dev/test/main.
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H10.S1.M1 | R11H9-02: CU-64 bloquea el cupo (`FOR UPDATE`) y revalida el titular; el `UPDATE` del cupo lleva `participante_id = saliente` (0 filas → rechazo) | dos traspasos con dos acuerdos distintos en paralelo: 1 TRASPASADO, el otro AP-CU64-06; 1 fila en `traspaso_cupo`; 1 republicación v2 | `./gradlew :servicios:grupos:integrationTest --tests '*CU64TraspasoConcurrente*' --tests '*CU64*'` | TODO |
+| H10.S1.M2 | R11H9-03: la cesión de derecho republica el turno del cupo (P-17.2) y el REPORTE la describe bien | tras `/inicio`, cesión → `turnos_asignados` v2 con el comprador; antes de `/inicio` no emite; duplicado no emite | `./gradlew :servicios:grupos:integrationTest --tests '*CesionDeDerecho*'` | TODO |
+| H10.S1.M3 | R11H9-05: fuera `PERMUTA` y `REPETIR_SORTEO` del contrato de acuerdos, de `TipoDeAcuerdo`, del `.puml`/DDL de `acuerdo` | proponer `PERMUTA` → 400 (no declarado en el enum); los tipos vigentes siguen | `./gradlew :servicios:grupos:test :servicios:grupos:webTest` + esquema ×2 | TODO |
+| H10.S1.M4 | R7-31: el consumidor de garantía en `grupos` acepta `montoQueLaLevanta: null` (contrato 1.5.0) y falla cerrado con AP-CU68-01, sin NPE | payload 1.5.0 con monto → restringido con monto; con `null` → restringido sin monto; sin restricción → libre | `./gradlew :servicios:grupos:test --tests '*HechosPorHttp*'` + prueba de contrato consumidor | TODO |
+| H10.S2.M1 | R11H9-04: seeds DEV coherentes con el orden por calificación (por el generador/seeder, sin DELETE manual) | 0 grupos con turnos `REPUTACION` y sorteo viejo sin foto; reglamentos sin «sorteo»; seeds ×2 idénticos | `sembrar_dev` ×2 + consultas de verificación | TODO |
+| H10.S3.M1 | R11H9-01a: `packages/simulado` sin los 6 ejemplos quitados; detalle y firma regenerados; `generar-ejemplos.mjs` borra lo que sobra | 396→390 ejemplos y 0 fallos | `vitest run pruebas/ejemplos-contra-esquema.spec.ts` + `yarn test:front` | TODO |
+| H10.S3.M2 | R11H9-01b: `apps/movil` sin pantallas/entradas de sorteo, permuta y modalidad (solo los archivos autorizados) | cliente regenerado compila con la app | `yarn workspace @aportaya/movil build` + `flutter analyze` + tests afectados | TODO |
+| H10.S4.M1 | Bajas/nits: R11H9-07 (textos del contrato, `alcanzaParaPujar`, `COMPROMETIDO`), R11H9-06 (aviso de recrear bases DEV), R11H9-08 y R11H9-N1 (REPORTE) | textos y REPORTE veraces | `ci_pasos.sh` (catálogo/Postman sin deriva) | TODO |
+| H10.S5.M1 | Regresión de `grupos`, `ci_pasos.sh`, `yarn test:front`, esquema ×2 sin deriva | 0 fallidos · FALLOS: ninguno | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check` + `bash ci_pasos.sh` | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
