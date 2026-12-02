@@ -44,6 +44,9 @@ class LecturaDeEntregasWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarMiCobro consultarMiCobro;
+
+    @MockitoBean
     private ConsultarEntregas consultas;
 
     @MockitoBean

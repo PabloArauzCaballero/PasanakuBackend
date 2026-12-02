@@ -37,6 +37,9 @@ class RefondeoWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarMiCobro consultarMiCobro;
+
+    @MockitoBean
     private CU22EntregarPozoCompleto pozo;
 
     @MockitoBean

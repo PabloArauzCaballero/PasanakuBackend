@@ -29,6 +29,7 @@
 #   AP-CU22-16  ENTREGA_NO_ENCONTRADA · la entrega no existe (404, 2.3.0)
 #   AP-CU22-17  FONDEO_CERRADO        · refondeo de una entrega ya autorizada o mas alla: el monto firmado no cambia (2.4.0)
 #   AP-CU22-18  PERTENENCIA_NO_CONFIRMADA · grupos no confirmo la participacion de quien consulta su cobro (503, 2.4.0)
+#   AP-CU22-19  NO_ES_INTEGRANTE      · quien consulta su cobro no integra ese grupo (403, 2.4.0)
 #
 # CU-28 · Emitir la orden de desembolso y ejecutar el intento
 #   AP-CU28-01  ENTREGA_NO_AUTORIZADA · la entrega no esta autorizada
@@ -76,7 +77,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 2.3.0
+  version: 2.4.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -122,6 +123,16 @@ info:
     fija al retirarlo de los clientes. (4) La segunda orden viva responde 409 AP-CU28-09 con el esquema `Error` (B2).
     (5) Un periodo sin obligaciones responde AP-CU22-12 y no AP-CU22-06 (B1). (6) Lecturas nuevas: `GET /entregas`
     (bandeja paginada) y `GET /entregas/{entregaId}`.
+
+
+    2.4.0 (2026-12-02) · EJEC10 segundo lote, cambio COMPATIBLE (solo se agrega). (1) B-34: `consultarMiCobro`
+    (`GET /entregas/mi-cobro?grupoId=`), la lectura del BENEFICIARIO, tomada de la propuesta de EJEC-3
+    (`claude/mvp-ejec3-movil-ciclo`, `evidencia/contrato-propuesto-mi-cobro.yaml`). Diferencias con la propuesta:
+    `turnoNumero` sale siempre nulo y se agrega `turnoId`, porque la copia de turnos de entregas no guarda el numero
+    (lo publica grupos); `cuentaDestino.estado` agrega el valor que la base ya tiene; un 503 AP-CU22-18 cuando grupos
+    no confirma la pertenencia (falla cerrado) y el 403 lleva el esquema `Error` con AP-CU22-19. (2) R4-17:
+    `refondearPozo` (`POST /entregas/{entregaId}/refondeo`) y `fondearPozo` deja de reescribir un fondeo existente.
+    (3) B-33: ningun dato de la persona ni importe en el MDC ni en la bitacora (sin efecto en el contrato).
 
 servers:
   - url: /api/v1
@@ -298,6 +309,41 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaLiquidacion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /entregas/mi-cobro:
+    get:
+      operationId: consultarMiCobro             # CU-22 + CU-18, vista del beneficiario (2.4.0, B-34)
+      summary: Mi turno, mi cuenta destino y mi entrega en un grupo
+      description: >-
+        Solo lo de QUIEN CONSULTA: el beneficiario sale del token, nunca de un parametro; la
+        participacion en el grupo la confirma `grupos` (`GET /grupos/participaciones`, con el token
+        de quien consulta). Sin datos de otros integrantes. Respuesta minima (90.1.8): la cuenta
+        solo enmascarada, sin titular ni documento. Importes como cadena decimal con su moneda.
+        «No tengo entrega todavia» es 200 con `entrega` nula, no 404. La lectura queda en
+        `comun.registro_acceso_datos` (90.2.7). Exige BILLETERA_OPERAR.
+      parameters:
+        - { name: grupoId, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El cobro (puede no tener cuenta ni entrega todavia)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MiCobro' }
+        '403':
+          description: AP-CU22-19 NO_ES_INTEGRANTE (o sin BILLETERA_OPERAR)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU22-18 PERTENENCIA_NO_CONFIRMADA · grupos no respondio; no se muestra nada (falla cerrado)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /entregas/{entregaId}:
     get:
@@ -1324,6 +1370,43 @@ components:
         pendiente:       { $ref: '#/components/schemas/Dinero' }
         fondeadaPor:     { type: string, format: uuid, description: ausente si lo fondeo el sistema }
         fondeadaEn:      { type: string, format: date-time }
+    MiCobro:
+      type: object
+      additionalProperties: false
+      required: [grupoId]
+      properties:
+        grupoId:     { type: string, format: uuid }
+        turnoId:     { type: [string, 'null'], format: uuid }
+        turnoNumero:
+          type: [integer, 'null']
+          minimum: 1
+          description: siempre nulo en 2.4.0 (la copia de turnos de entregas no guarda el numero; lo publica grupos)
+        cuentaDestino:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [cuentaId, numeroEnmascarado, estado]
+          properties:
+            cuentaId:          { type: string, format: uuid }
+            numeroEnmascarado: { type: string, maxLength: 30 }
+            entidadFinanciera: { type: [string, 'null'], maxLength: 60 }
+            estado:            { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA] }
+            disponibleDesde:   { type: [string, 'null'], format: date-time }
+        entrega:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [entregaId, estado, bruto, deducciones, totalDeducciones, neto, moneda]
+          properties:
+            entregaId:        { type: string, format: uuid }
+            estado:           { $ref: '#/components/schemas/EstadoDeEntrega' }
+            fechaProgramada:  { type: [string, 'null'], format: date }
+            fechaEntrega:     { type: [string, 'null'], format: date-time }
+            bruto:            { $ref: '#/components/schemas/Dinero' }
+            totalDeducciones: { $ref: '#/components/schemas/Dinero' }
+            neto:             { $ref: '#/components/schemas/Dinero' }
+            moneda:           { type: string, enum: [BOB, USD] }
+            deducciones:
+              type: array
+              items: { $ref: '#/components/schemas/LineaDeDeduccion' }
     OrdenVivaDeEntrega:
       type: object
       additionalProperties: false

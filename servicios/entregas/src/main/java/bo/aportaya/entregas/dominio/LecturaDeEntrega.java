@@ -59,4 +59,24 @@ public final class LecturaDeEntrega {
             LocalDate fechaProgramada,
             UUID autorizadaPor,
             boolean conOrdenViva) {}
+
+    /** B-34 · la entrega del beneficiario, vista por el mismo: importes, fechas y estado; nada de terceros. */
+    public record MiEntrega(
+            UUID id,
+            String estado,
+            UUID turnoId,
+            LocalDate fechaProgramada,
+            OffsetDateTime fechaEntrega,
+            BigDecimal bruto,
+            BigDecimal totalDeducciones,
+            BigDecimal neto,
+            String moneda) {}
+
+    /** B-34 · la cuenta destino del beneficiario, solo enmascarada. */
+    public record MiCuenta(
+            UUID id,
+            String numeroEnmascarado,
+            String entidadFinanciera,
+            String estado,
+            OffsetDateTime bloqueadaHasta) {}
 }

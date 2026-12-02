@@ -1,11 +1,15 @@
 package bo.aportaya.entregas.web;
 
 import bo.aportaya.entregas.aplicacion.ConsultarEntregas;
+import bo.aportaya.entregas.aplicacion.ConsultarMiCobro;
 import bo.aportaya.entregas.web.generado.modelo.Dinero;
 import bo.aportaya.entregas.web.generado.modelo.EntregaEnLista;
 import bo.aportaya.entregas.web.generado.modelo.EstadoDeEntrega;
 import bo.aportaya.entregas.web.generado.modelo.FondeoDeLaEntrega;
 import bo.aportaya.entregas.web.generado.modelo.LineaDeDeduccion;
+import bo.aportaya.entregas.web.generado.modelo.MiCobro;
+import bo.aportaya.entregas.web.generado.modelo.MiCobroCuentaDestino;
+import bo.aportaya.entregas.web.generado.modelo.MiCobroEntrega;
 import bo.aportaya.entregas.web.generado.modelo.OrdenVivaDeEntrega;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeEntregas;
 import bo.aportaya.entregas.web.generado.modelo.VistaDeEntrega;
@@ -112,6 +116,46 @@ final class MapeoDeEntregas {
                 .toList());
         salida.setProximoFecha(p.proximoFecha().orElse(null));
         salida.setProximoId(p.proximoId().orElse(null));
+        return salida;
+    }
+
+    /** B-34 · la vista del beneficiario: cuenta enmascarada y su entrega con las lineas; turnoNumero nulo (2.4.0). */
+    static MiCobro miCobro(ConsultarMiCobro.MiCobro c) {
+        var salida = new MiCobro();
+        salida.setGrupoId(c.grupoId());
+        c.cuenta().ifPresent(x -> {
+            var cuenta = new MiCobroCuentaDestino();
+            cuenta.setCuentaId(x.id());
+            cuenta.setNumeroEnmascarado(x.numeroEnmascarado());
+            cuenta.setEntidadFinanciera(x.entidadFinanciera());
+            cuenta.setEstado(MiCobroCuentaDestino.EstadoEnum.fromValue(x.estado()));
+            cuenta.setDisponibleDesde(x.bloqueadaHasta());
+            salida.setCuentaDestino(cuenta);
+        });
+        c.entrega().ifPresent(x -> {
+            salida.setTurnoId(x.turnoId());
+            var entrega = new MiCobroEntrega();
+            entrega.setEntregaId(x.id());
+            entrega.setEstado(EstadoDeEntrega.fromValue(x.estado()));
+            entrega.setFechaProgramada(x.fechaProgramada());
+            entrega.setFechaEntrega(x.fechaEntrega());
+            entrega.setBruto(dinero(x.bruto(), x.moneda()));
+            entrega.setTotalDeducciones(dinero(x.totalDeducciones(), x.moneda()));
+            entrega.setNeto(dinero(x.neto(), x.moneda()));
+            entrega.setMoneda(MiCobroEntrega.MonedaEnum.fromValue(x.moneda()));
+            entrega.setDeducciones(c.deducciones().stream()
+                    .map(d -> {
+                        var linea = new LineaDeDeduccion();
+                        linea.setTipo(d.tipo());
+                        linea.setDescripcion(d.descripcion());
+                        linea.setMonto(dinero(d.monto(), x.moneda()));
+                        linea.setEsObligatoria(d.esObligatoria());
+                        linea.setReferenciaOrigenId(d.referenciaOrigenId());
+                        return linea;
+                    })
+                    .toList());
+            salida.setEntrega(entrega);
+        });
         return salida;
     }
 }
