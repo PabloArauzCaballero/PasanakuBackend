@@ -44,12 +44,12 @@
 ### H1.S2 — Catálogo de roles y permisos
 **CA:** OFICIAL_CUMPLIMIENTO y ANALISTA_CUMPLIMIENTO tienen `INCUMPLIMIENTO_RESOLVER`; OPERATIONS_MANAGER y COLLECTIONS_MANAGER ya no; la segunda aplicación no cambia nada.
 **DoD:** generador + aplicación ×2 + consulta de verificación.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | JSON fuente: concesiones nuevas + bloque DELETE re-ejecutable; regenerar SQL con `scripts/generar_semillas.py` | el SQL generado contiene las concesiones y el DELETE; el generador no deja otras diferencias | `python3 scripts/generar_semillas.py && git diff --stat sql/` → solo `sql/60_semillas/10-roles-y-permisos.sql` | TODO |
-| H1.S2.M2 | Esquema + semillas aplicados dos veces en una base descartable; verificación de deriva y de la matriz | 1ª y 2ª aplicación sin error; consulta devuelve exactamente los dos roles de cumplimiento; la 2ª corrida inserta/borra 0 | `psql -f sql/aplicar.sql` ×2 + `SELECT r.codigo FROM rol_permiso …` (salida en `evidencia/`) | TODO |
+| H1.S2.M1 | JSON fuente: concesiones nuevas + bloque DELETE re-ejecutable; regenerar SQL con `scripts/generar_semillas.py` | el SQL generado contiene las concesiones y el DELETE; el generador no deja otras diferencias | `python3 scripts/generar_semillas.py && git diff --stat sql/` → solo `sql/60_semillas/10-roles-y-permisos.sql` | HECHO (`evidencia/H1-S2-M1-diff-sql.txt`) |
+| H1.S2.M2 | Esquema + semillas aplicados dos veces en una base descartable; verificación de deriva y de la matriz | 1ª y 2ª aplicación sin error; consulta devuelve exactamente los dos roles de cumplimiento; la 2ª corrida inserta/borra 0 | `psql -f sql/aplicar.sql` ×2 + `SELECT r.codigo FROM rol_permiso …` (salida en `evidencia/`) | HECHO (`evidencia/H1-S2-M2-*.txt`) |
 
 ### H1.S3 — Integración con RLS y rol real
 **CA:** con `svc_garantia` y la sesión que tiene un operador de cumplimiento (`app.rol=BACKOFFICE`), la resolución se guarda con rastro; con la sesión de un organizador (`app.rol=ORGANIZADOR`) el expediente no es visible y no se escribe nada; sin descargo no se resuelve.
