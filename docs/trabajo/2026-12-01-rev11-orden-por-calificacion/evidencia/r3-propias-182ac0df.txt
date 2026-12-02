@@ -1,0 +1,40 @@
+$ (worktree 182ac0df) ./gradlew :servicios:grupos:integrationTest --tests *CU999RevisionR11*   (pruebas propias, temporales)
+    R11|apagada|AP-CU137-01 en 392 ms; sin cambios=true
+    R11|lenta-5s|AP-CU137-01 en 3084 ms; sin cambios=true
+    R11|sano-authorization|Bearer token-de-servicio-sintetico
+    R11|vuelve|Iniciado[grupoId=5a917e62-1682-4b8d-be7a-539554ba680c, estado=CONFORMADO, cuposTotales=4, numPeriodos=4] == Iniciado[grupoId=5a917e62-1682-4b8d-be7a-539554ba680c, estado=CONFORMADO, cuposTotales=4, numPeriodos=4] llamadas=1 orden=[c346d56d-7c16-497c-b937-25a9633cfaf3:REPUTACION, 2abd50c6-ca4e-4e46-b1ad-5681c6d73b1a:REPUTACION, a8633b17-2718-4914-a3ff-945c79e52ee7:REPUTACION, d1ff74a3-edb1-4dad-a298-d1e1755aff90:REPUTACION]
+    R11|factor-3-decimales|java.lang.ArithmeticException: Rounding necessary
+    R11|factor-3-decimales-turnos|0
+    R11|sin-foto-ordenDeCobro|OrdenDeCobro[criterio=CALIFICACION, asignadoEn=null, miCalificacion=null]
+    R11|rls-integrante|1
+    R11|rls-organizador|1
+    R11|rls-ajeno|0
+    R11|rls-SOPORTE|0
+    R11|rls-AUDITORIA_LEER|0
+    R11|rls-ADMIN|0
+    R11|rls-SUPERADMIN|0
+    R11|rls-sistema|4
+    R11|rls-detalle-rol-real-u2|OrdenDeCobro[criterio=CALIFICACION, asignadoEn=2026-12-02T02:20:45.684328Z, miCalificacion=MiCalificacion[turno=2, tieneHistorial=true, puntaje=62.47, modeloVersion=v1, calculadoEn=2026-11-30T12:00Z, factores=[Factor[codigo=PUNTUALIDAD, contribucion=62.47]]]] integrantes=4
+    R11|tercera-factor-3-decimales-cliente-real|ErrorDeNegocio AP-CU137-01
+    R11|tercera-factor-3-decimales-turnos|0
+    R11|tercera-authz-preguntas|0
+    R11|tercera-authz-organizador-preguntas|1
+    R11|borde1|[a16289d3-604b-4b10-b63e-995d7a979c5c:REPUTACION, 2f70a8fd-6bd0-4e00-99a5-d712919ef572:REPUTACION, 42c13b14-fc26-4fe8-90e0-aa6a96e0cd9a:REPUTACION, cef912bb-4bef-462a-a303-a56088f66d24:REPUTACION]
+    R11|privacidad-eventos-del-grupo|2
+    R11|privacidad-eventos-con-puntaje|0
+    R11|privacidad-historial-con-puntaje|0
+    R11|privacidad-detalle-de-u1-ajenos-visibles|0 miCalificacion=MiCalificacion[turno=1, tieneHistorial=true, puntaje=87.31, modeloVersion=v1, calculadoEn=2026-11-30T12:00Z, factores=[Factor[codigo=PUNTUALIDAD, contribucion=87.31]]]
+    R11|privacidad-detalle-de-u2-ajenos-visibles|0 miCalificacion=MiCalificacion[turno=2, tieneHistorial=true, puntaje=62.47, modeloVersion=v1, calculadoEn=2026-11-30T12:00Z, factores=[Factor[codigo=PUNTUALIDAD, contribucion=62.47]]]
+    R11|privacidad-detalle-de-u3-ajenos-visibles|0 miCalificacion=MiCalificacion[turno=3, tieneHistorial=true, puntaje=55.19, modeloVersion=v1, calculadoEn=2026-11-30T12:00Z, factores=[Factor[codigo=PUNTUALIDAD, contribucion=55.19]]]
+    R11|privacidad-detalle-de-u4-ajenos-visibles|0 miCalificacion=MiCalificacion[turno=4, tieneHistorial=false, puntaje=null, modeloVersion=null, calculadoEn=null, factores=[]]
+    R11|borde4|[cef912bb-4bef-462a-a303-a56088f66d24:REPUTACION, 8ea23484-418d-4872-8a28-a7f586d1cffe:REPUTACION, 4ed818e7-d749-4c33-b185-4127e64cf219:REPUTACION, face9593-f9d0-45d7-b7ec-c55eab1d98eb:REPUTACION]
+    R11|borde1b|[cef912bb-4bef-462a-a303-a56088f66d24:REPUTACION, 04f5d977-d614-4efe-a111-7eb93200a9b7:REPUTACION, c2cef137-7290-44c8-b732-6cf02b313cc9:REPUTACION, 0912dfd7-7d50-4156-a651-5355ddbc5d1a:REPUTACION]
+    R11|borde3|[cef912bb-4bef-462a-a303-a56088f66d24:REPUTACION, ddfcccb6-176e-4cb2-bc33-359140616598:REPUTACION, 36ab1ba8-f884-446e-a6d1-caa54f50deb6:REPUTACION, f34fece8-65d2-4899-8e16-3827bd4e0cc1:REPUTACION]
+    R11|dos-cupos-orden|[cef912bb-4bef-462a-a303-a56088f66d24:REPUTACION, 1d69bec8-9f88-4222-8c41-a3318bfc53b6:REPUTACION, 9e3ea8ac-aa0b-495c-9ab8-f0e1e79b7cda:REPUTACION, 9e3ea8ac-aa0b-495c-9ab8-f0e1e79b7cda:REPUTACION]
+    R11|dos-cupos-detalle|OrdenDeCobro[criterio=CALIFICACION, asignadoEn=2026-12-02T02:20:48.543075Z, miCalificacion=MiCalificacion[turno=3, tieneHistorial=false, puntaje=null, modeloVersion=null, calculadoEn=null, factores=[]]]
+    R11|borde5|[e24b0d54-4769-4368-a3bf-589dc1e24d50:REPUTACION, f6d33530-86f9-410c-a828-b1bb6416c261:REPUTACION, cef912bb-4bef-462a-a303-a56088f66d24:REPUTACION, dc4175e6-6fe4-456b-b080-158eb359fbf2:REPUTACION]
+    R11|authz-integrante-no-organizador-preguntas|0
+    R11|authz-mas-ajeno-total-preguntas|0
+    R11|borde2|[e5c51d95-4a1b-42c5-a2b2-1ac40d5cdf88:REPUTACION, e8eeedc7-64a2-4605-82f2-a90da2a4dd31:REPUTACION, be5f18e4-cede-433d-a32a-b3b0f099e571:REPUTACION, cef912bb-4bef-462a-a303-a56088f66d24:REPUTACION]
+    R11|reintento|Iniciado[grupoId=0ea86dab-7ec8-4907-b9a5-632db87dac35, estado=CONFORMADO, cuposTotales=4, numPeriodos=4] / Iniciado[grupoId=0ea86dab-7ec8-4907-b9a5-632db87dac35, estado=CONFORMADO, cuposTotales=4, numPeriodos=4] / preguntas=1
+BUILD SUCCESSFUL in 36s

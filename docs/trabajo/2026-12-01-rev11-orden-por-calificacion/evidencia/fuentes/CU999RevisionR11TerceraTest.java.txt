@@ -1,0 +1,136 @@
+package bo.aportaya.grupos;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.grupos.aplicacion.CU137AsignarOrdenPorCalificacion;
+import bo.aportaya.grupos.aplicacion.CU69IniciarGrupo;
+import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
+import bo.aportaya.grupos.infraestructura.AdmisionRepositorio;
+import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
+import bo.aportaya.grupos.infraestructura.clientes.CalificacionesPorHttp;
+import bo.aportaya.grupos.infraestructura.clientes.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+import org.springframework.web.client.RestClient;
+
+/** REV11 tercera pasada · prueba de REVISION, temporal, no versionada. Datos sinteticos. */
+class CU999RevisionR11TerceraTest extends BaseDeCU137 {
+
+    private static void imprimir(String caso, Object valor) {
+        System.out.println("R11|" + caso + "|" + valor);
+    }
+
+    @Test
+    void clienteRealFactorConTresDecimalesEsSinDato() throws Exception {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(g);
+        HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        s.createContext("/", x -> {
+            String cuerpo = u.stream()
+                    .map(id -> "{\"usuarioId\":\"" + id + "\",\"tieneHistorial\":true,\"puntaje\":\"50.00\","
+                            + "\"modeloVersion\":\"v1\",\"calculadoEn\":\"2026-11-30T12:00:00Z\","
+                            + "\"factores\":[{\"codigo\":\"X\",\"contribucion\":\"1.234\"}]}")
+                    .collect(Collectors.joining(",", "[", "]"));
+            byte[] b = cuerpo.getBytes(StandardCharsets.UTF_8);
+            x.getResponseHeaders().add("Content-Type", "application/json");
+            x.sendResponseHeaders(200, b.length);
+            x.getResponseBody().write(b);
+            x.close();
+        });
+        s.start();
+        inicio = new CU69IniciarGrupo(new Datos(dsl), new AdmisionRepositorio(), new CalendarioDelGrupoRepositorio(),
+                Reloj.delSistema(), new Outbox("grupos"), 75, transaccion,
+                new CalificacionesPorHttp(RestClient.builder(), "http://127.0.0.1:" + s.getAddress().getPort(),
+                        ConfiguracionDeCircuito.porOmision(), CredencialDeServicio.fija("token-sintetico"), 60),
+                new CU137AsignarOrdenPorCalificacion(new Outbox("grupos")));
+        try {
+            iniciarConRolReal(g, UUID.randomUUID());
+            imprimir("tercera-factor-3-decimales-cliente-real", "sin error (INESPERADO)");
+        } catch (RuntimeException e) {
+            imprimir("tercera-factor-3-decimales-cliente-real", e.getClass().getSimpleName() + " "
+                    + (e instanceof bo.aportaya.plataforma.dominio.ErrorDeNegocio ? codigo(e) : e.getMessage()));
+        } finally {
+            s.stop(0);
+        }
+        imprimir("tercera-factor-3-decimales-turnos", contar("SELECT count(*) FROM grupos.turno WHERE grupo_id = ?", g));
+    }
+
+    private int filasVisiblesComo(ContextoSesion ctx, UUID g) {
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return new Datos(dsl).conContexto(ctx, d -> d.fetchOne(
+                            "SELECT count(*)::int FROM grupos.calificacion_turno WHERE grupo_id = ?", g)
+                    .get(0, Integer.class));
+        });
+    }
+
+    @Test
+    void rlsDeLaFotoPorRol() {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(g);
+        calificaciones.conPuntaje(u.get(0), "87.31").conPuntaje(u.get(1), "62.47");
+        iniciarConRolReal(g, UUID.randomUUID());
+        Traza t = new Traza(UUID.randomUUID().toString());
+        imprimir("rls-integrante", filasVisiblesComo(ContextoSesion.de(u.get(1), "PARTICIPANTE", t), g));
+        imprimir("rls-organizador", filasVisiblesComo(ContextoSesion.de(u.get(0), "ORGANIZADOR", t), g));
+        imprimir("rls-ajeno", filasVisiblesComo(ContextoSesion.de(fixtura.usuario(), "PARTICIPANTE", t), g));
+        for (String rol : List.of("SOPORTE", "AUDITORIA_LEER", "ADMIN", "SUPERADMIN")) {
+            try {
+                imprimir("rls-" + rol, filasVisiblesComo(ContextoSesion.de(fixtura.usuario(), rol, t), g));
+            } catch (RuntimeException e) {
+                imprimir("rls-" + rol, e.getClass().getSimpleName());
+            }
+        }
+        imprimir("rls-sistema", filasVisiblesComo(ContextoSesion.deSistema(u.get(0), t), g));
+        var d = transaccion.execute(x -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return new ConsultarDetalleDelGrupo(new Datos(dsl)).consultar(g, de(u.get(1)));
+        });
+        imprimir("rls-detalle-rol-real-u2", d.ordenDeCobro() + " integrantes=" + d.integrantes().size());
+        assertThat(d.ordenDeCobro().miCalificacion().puntaje()).isEqualByComparingTo("62.47");
+    }
+
+    @Test
+    void asignadoEnParaQuienNoEsTitularDeFoto() {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(g);
+        iniciarConRolReal(g, UUID.randomUUID());
+        // simula un traspaso: un participante nuevo, activo, sin foto (escritura de fixtura, no del producto)
+        UUID nuevo = fixtura.usuario();
+        dsl.execute("""
+                INSERT INTO grupos.participante (id, grupo_id, usuario_id, estado, es_organizador, fecha_ingreso,
+                  reputacion_al_ingresar, aportes_realizados, aportes_en_mora)
+                VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', false, now(), 0, 0, 0)""", g, nuevo);
+        var d = transaccion.execute(x -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return new ConsultarDetalleDelGrupo(new Datos(dsl)).consultar(g, de(nuevo));
+        });
+        imprimir("sin-foto-ordenDeCobro", d.ordenDeCobro());
+    }
+
+    @Test
+    void authzSinLlamadas() {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(g);
+        assertThatThrownBy(() -> iniciar(g, UUID.randomUUID(), u.get(2)))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU69-07"));
+        assertThatThrownBy(() -> iniciar(g, UUID.randomUUID(), fixtura.usuario()))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU69-07"));
+        imprimir("tercera-authz-preguntas", calificaciones.vecesPreguntado());
+        iniciarConRolReal(g, UUID.randomUUID());
+        imprimir("tercera-authz-organizador-preguntas", calificaciones.vecesPreguntado());
+    }
+}

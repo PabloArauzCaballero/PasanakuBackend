@@ -1,0 +1,27 @@
+$ grupos.yaml / transparencia.yaml versión en 182ac0df
+11:  version: 2.0.0
+19:    (AP-CU64-07) — y la ultima firma ya no conforma el grupo (grupoConformado siempre false). Periodo de convivencia:
+592:  /grupos/{grupoId}/retiros:
+595:      summary: Solicitar el retiro y ver la posición exacta antes de confirmar
+598:        retiro donde el monto aparece despues es un retiro que alguien va a discutir,
+686:        (entregas ya retiro su subasta). Responde 410 `AP-CU64-07` sin efecto. Lo que sigue describe el
+722:        (entregas ya retiro su subasta). Responde 410 `AP-CU64-07` sin efecto. Lo que sigue describe el
+753:        (entregas ya retiro su subasta). Responde 410 `AP-CU64-07` sin efecto. Lo que sigue describe el
+1037:        Lo que la app necesita para abrir sus pantallas (estado de aporte, retiro): el
+1556:            DEPRECADO (F1.L3.M04, retiro 2027-02-28). Se retira siempre quien llama, del grupo de la
+1845:            Siempre false desde 2.0.0 (ADR-059): el sorteo se retiro. El orden de cobro lo explica
+78:  version: 1.1.0
+$ asignadoEn en el contrato
+1919:        asignadoEn:
+1920-          type: [string, 'null']
+1921-          format: date-time
+1922-          description: Cuando se congelo la calificacion; nulo en un grupo sorteado
+1923-        miCalificacion:
+1924-          $ref: '#/components/schemas/MiCalificacion'
+1925-          description: >-
+$ semilla JSON del rol (seeders/minimos) en 182ac0df
+$ rol_auditor y la foto con RLS FORCE (base rev11 = 182ac0df)
+t|t
+f|t
+pol_calificacion_turno_titular|{rol_aplicacion}
+pol_participante_titular|{rol_aplicacion}
