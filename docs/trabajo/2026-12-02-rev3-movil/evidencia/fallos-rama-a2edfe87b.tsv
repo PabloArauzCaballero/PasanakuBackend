@@ -1,0 +1,69 @@
+test/capturas/continuar_alta_captura_test.dart	login · claro
+test/capturas/continuar_alta_captura_test.dart	login · oscuro
+test/capturas/continuar_alta_captura_test.dart	paso1-continuar · claro
+test/capturas/continuar_alta_captura_test.dart	paso1-continuar · oscuro
+test/capturas/h17_billetera_acciones_test.dart	acciones del saldo · 360 px · texto 1.0x · claro
+test/capturas/h17_billetera_acciones_test.dart	acciones del saldo · 360 px · texto 1.0x · oscuro
+test/capturas/h17_billetera_acciones_test.dart	acciones del saldo · 360 px · texto 1.3x · claro
+test/capturas/h17_billetera_acciones_test.dart	acciones del saldo · 360 px · texto 1.3x · oscuro
+test/capturas/h17_billetera_acciones_test.dart	acciones del saldo · 360 px · texto 2.0x · claro
+test/capturas/h17_billetera_acciones_test.dart	acciones del saldo · 360 px · texto 2.0x · oscuro
+test/capturas/h17_capturas_test.dart	billetera con saldo · escritorio-claro
+test/capturas/h17_capturas_test.dart	billetera con saldo · escritorio-oscuro
+test/capturas/h17_capturas_test.dart	billetera con saldo · movil-claro
+test/capturas/h17_capturas_test.dart	billetera con saldo · movil-oscuro
+test/capturas/h17_capturas_test.dart	billetera con saldo · tablet-claro
+test/capturas/h17_capturas_test.dart	billetera con saldo · tablet-oscuro
+test/capturas/h17_capturas_test.dart	billetera todavia no activa (AP-CU13-01) · escritorio-claro
+test/capturas/h17_capturas_test.dart	billetera todavia no activa (AP-CU13-01) · escritorio-oscuro
+test/capturas/h17_capturas_test.dart	billetera todavia no activa (AP-CU13-01) · movil-claro
+test/capturas/h17_capturas_test.dart	billetera todavia no activa (AP-CU13-01) · movil-oscuro
+test/capturas/h17_capturas_test.dart	billetera todavia no activa (AP-CU13-01) · tablet-claro
+test/capturas/h17_capturas_test.dart	billetera todavia no activa (AP-CU13-01) · tablet-oscuro
+test/capturas/h17_capturas_test.dart	segundo factor · inicial y rechazo · escritorio-claro
+test/capturas/h17_capturas_test.dart	segundo factor · inicial y rechazo · escritorio-oscuro
+test/capturas/h17_capturas_test.dart	segundo factor · inicial y rechazo · movil-claro
+test/capturas/h17_capturas_test.dart	segundo factor · inicial y rechazo · movil-oscuro
+test/capturas/h17_capturas_test.dart	segundo factor · inicial y rechazo · tablet-claro
+test/capturas/h17_capturas_test.dart	segundo factor · inicial y rechazo · tablet-oscuro
+test/capturas/h17_capturas_test.dart	selector de fecha en español (telefono en ingles) · escritorio-claro
+test/capturas/h17_capturas_test.dart	selector de fecha en español (telefono en ingles) · escritorio-oscuro
+test/capturas/h17_capturas_test.dart	selector de fecha en español (telefono en ingles) · movil-claro
+test/capturas/h17_capturas_test.dart	selector de fecha en español (telefono en ingles) · movil-oscuro
+test/capturas/h17_capturas_test.dart	selector de fecha en español (telefono en ingles) · tablet-claro
+test/capturas/h17_capturas_test.dart	selector de fecha en español (telefono en ingles) · tablet-oscuro
+test/capturas/movimiento/barra_de_pestanas_test.dart	píldora de la barra · claro
+test/capturas/movimiento/barra_de_pestanas_test.dart	píldora de la barra · claro · reducido
+test/capturas/movimiento/barra_de_pestanas_test.dart	píldora de la barra · oscuro
+test/capturas/movimiento/barra_de_pestanas_test.dart	píldora de la barra · oscuro · reducido
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · cargando · 360 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · cargando · 360 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · cargando · 412 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · cargando · 412 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · cargando · 600 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · cargando · 600 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · datos · 360 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · datos · 360 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · datos · 412 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · datos · 412 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · datos · 600 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · datos · 600 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · error · 360 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · error · 360 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · error · 412 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · error · 412 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · error · 600 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · error · 600 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · peorCaso · 360 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · peorCaso · 360 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · peorCaso · 412 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · peorCaso · 412 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · peorCaso · 600 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · peorCaso · 600 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · vacio · 360 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · vacio · 360 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · vacio · 412 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · vacio · 412 · oscuro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · vacio · 600 · claro
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · vacio · 600 · oscuro
+test/capturas/rediseno/inventario_test.dart	el inventario de capturas cubre todas las rutas registradas

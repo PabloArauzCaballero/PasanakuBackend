@@ -1,0 +1,34 @@
+== base f398b8eb7741a3067c48a7c78f47a99562da4308
+$ flutter analyze
+Analyzing movil...                                              
+No issues found! (ran in 7.3s)
+EXIT=0
+$ dart analyze --fatal-infos
+Analyzing movil...
+No issues found!
+EXIT=0
+$ dart format --output=none --set-exit-if-changed lib test
+📎
+Formatted 672 files (0 changed) in 0.99 seconds.
+EXIT=0
+$ python3 ../../scripts/verificar_frontend.py movil
+
+TODO OK
+EXIT=0
+$ flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion --timeout 60s
+02:05 +963: /home/user/wt-base/apps/movil/test/navegacion/exige_identidad_test.dart: inválido: rutas parecidas no se confunden /pasanaku/turnos/permutas
+02:05 +964: All tests passed!
+EXIT=0
+$ flutter test test/a11y --timeout 60s
+00:01 +5: /home/user/wt-base/apps/movil/test/a11y/reducir_movimiento_test.dart: pantallas y controles animados se asientan con reducir movimiento
+00:01 +6: All tests passed!
+EXIT=0
+$ flutter test test/goldens --timeout 60s
+00:39 +274: /home/user/wt-base/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: (tearDownAll)
+00:40 +274: All tests passed!
+EXIT=0
+$ flutter test test/goldens --timeout 60s
+00:05 +19: /home/user/wt-base/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Reputación · etapas · oscuro
+00:05 +20: All tests passed!
+EXIT=0
+FULL EXIT=1

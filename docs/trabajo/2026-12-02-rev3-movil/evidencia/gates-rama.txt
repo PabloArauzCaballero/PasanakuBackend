@@ -1,0 +1,34 @@
+== rama a2edfe87b7ec1fb72ec28ae44b1a1e6c351c65db
+$ flutter analyze
+Analyzing movil...                                              
+No issues found! (ran in 18.2s)
+EXIT=0
+$ dart analyze --fatal-infos
+Analyzing movil...
+No issues found!
+EXIT=0
+$ dart format --output=none --set-exit-if-changed lib test
+📎
+Formatted 711 files (0 changed) in 0.99 seconds.
+EXIT=0
+$ python3 ../../scripts/verificar_frontend.py movil
+
+TODO OK
+EXIT=0
+$ flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion --timeout 60s
+02:20 +1067: /home/user/wt-rama/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: con la cuenta ya habilitada no consulta nada
+02:20 +1068: All tests passed!
+EXIT=0
+$ flutter test test/a11y --timeout 60s
+00:01 +5: /home/user/wt-rama/apps/movil/test/a11y/reducir_movimiento_test.dart: pantallas y controles animados se asientan con reducir movimiento
+00:02 +6: All tests passed!
+EXIT=0
+$ flutter test test/goldens --timeout 60s
+00:43 +274: /home/user/wt-rama/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: (tearDownAll)
+00:43 +274: All tests passed!
+EXIT=0
+$ flutter test test/goldens --timeout 60s
+00:05 +19: /home/user/wt-rama/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Reputación · etapas · oscuro
+00:05 +20: All tests passed!
+EXIT=0
+FULL EXIT=1
