@@ -21,12 +21,11 @@
 | H1.S1.M1 | Dinero | Backend | B-01 reembolso negativo → error de contrato | API responde 4xx de contrato | revisora PASS sobre `claude/mvp-ejec1-dinero-idempotencia` | EN CURSO |
 | H1.S1.M2 | Dinero | Backend | B-02 `clave_idempotencia` en tablas de dinero | segundo intento no duplica | revisora PASS (prueba doble ejecución pegada) | EN CURSO |
 | H1.S1.M8 | Dinero | Backend | B-09 / R1-01 serializar la devolución de comisión (CU-33) | suma devuelta ≤ cobrado con 8+ hilos | revisora PASS (2.ª vuelta REV-1) | EN CURSO |
-| H1.S1.M3 | Seguridad | Backend | B-03 step-up antes de contexto en recuperación | aprobar persiste con `svc_identidad` | revisora PASS sobre `claude/mvp-ejec2-seguridad-rls` | EN CURSO |
-| H1.S1.M4 | Seguridad | Backend | B-04 barrido RLS con rol real | lista de caminos con resultado | revisora PASS | EN CURSO |
-| H1.S1.M5 | Seguridad | Backend | B-05 endpoint de roles deprecado | retirado o registrado | revisora PASS | EN CURSO |
-| H1.S1.M6 | Seguridad | Backend | B-06 consumidor de aviso de acceso | evento procesado una vez | revisora PASS | EN CURSO |
-| H1.S1.M7 | Seguridad | Backend | B-07 flujo AP-CU08-12 en CU-08 | `verificar_boveda.py` TODO OK | revisora PASS | EN CURSO |
-
+| H1.S1.M3 | Seguridad | Backend | B-03 step-up antes de contexto en recuperación | aprobar persiste con `svc_identidad` | revisora PASS sobre `claude/mvp-ejec2-seguridad-rls` | HECHO |
+| H1.S1.M4 | Seguridad | Backend | B-04 barrido RLS con rol real | lista de caminos con resultado | revisora PASS | HECHO |
+| H1.S1.M5 | Seguridad | Backend | B-05 endpoint de roles deprecado | retirado o registrado | revisora PASS | HECHO |
+| H1.S1.M6 | Seguridad | Backend | B-06 consumidor de aviso de acceso | evento procesado una vez | revisora PASS | HECHO |
+| H1.S1.M7 | Seguridad | Backend | B-07 flujo AP-CU08-12 en CU-08 | `verificar_boveda.py` TODO OK | revisora PASS | HECHO |
 ### H1.S2 — Conciliación documental (orquestadora)
 | ID | Paso | Superficie | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|---|---|
