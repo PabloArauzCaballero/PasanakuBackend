@@ -172,6 +172,18 @@ def uno(consulta: str) -> str | None:
     return filas[0][0] if filas else None
 
 
+def esperar_log(contenedor: str, texto: str, tope_s: float = 60.0) -> bool:
+    """Espera por CONDICION a que el log del contenedor contenga `texto` (solo ids: el log no lleva datos de personas)."""
+    fin = time.time() + tope_s
+    while time.time() < fin:
+        p = subprocess.run(["docker", "logs", contenedor], capture_output=True, text=True)
+        salida = p.stdout + p.stderr
+        if texto in salida:
+            return True
+        time.sleep(2)
+    return False
+
+
 def esperar(consulta: str, condicion=lambda v: v not in (None, "", "0"), tope_s: float = 60.0, cada: float = 1.0):
     """Espera por CONDICION (no por tiempo fijo): la consistencia eventual entre servicios va por Kafka."""
     fin = time.time() + tope_s
@@ -505,7 +517,9 @@ def paso5_aportes(prep: dict) -> None:
               and inv_per2.estado == 422 and inv_per2.get("codigo") == "AP-CU21-04")
         B.veredicto("P5·apertura", "PASS" if ok else "FAIL",
                     f"periodo 1 {est_per} tras el inicio, sin doble; generar -> {real.estado} creadas={real.get('creadas')} "
-                    f"(la cuota 1 ya la abrio el consumidor de grupo_iniciado) (X-Request-Id={real.traza}); invalido: periodo 2 "
+                    f"(la cuota 1 la crea el primero entre grupo_iniciado, periodo_abierto y este endpoint; la unicidad deja una: "
+                    f"obligaciones del periodo 1={uno(f'SELECT count(*) FROM aportes.obligacion_aporte WHERE periodo_id = {chr(39)}{per}{chr(39)}')}) "
+                    f"(X-Request-Id={real.traza}); invalido: periodo 2 "
                     f"{est_per2} -> {inv_per2.estado} {inv_per2.get('codigo')}")
     gen =http("POST", f"/aportes/periodos/{per}/obligaciones", token=tok_adm, idem=True, etiqueta="CU-21 generar obligaciones")
     gen2 = http("POST", f"/aportes/periodos/{per}/obligaciones", token=tok_adm, idem=True, etiqueta="generar OTRA vez (creadas=0)")
@@ -750,26 +764,52 @@ class Detener(Exception):
 
 
 def paso7_periodo2(prep: dict) -> None:
-    """P7 · EJEC8 (B-15): el periodo 2 lo abre el TRABAJO PROGRAMADO real de grupos (AperturaDePeriodosDiaria), aportes genera
-    sus obligaciones y los tres cupos pagan la cuota 2 con Idempotency-Key, con duplicado, invalido y mayor.
+    """P7 · EJEC8 (B-15, R8-01): el periodo 2 lo abre el TRABAJO PROGRAMADO real de grupos (AperturaDePeriodosDiaria), que
+    publica grupos.periodo_abierto; aportes lo consume y crea las cuotas SOLO (sin POST /aportes/periodos/{id}/obligaciones),
+    y los tres cupos pagan la cuota 2 con Idempotency-Key, con duplicado, invalido y mayor.
 
-    DOBLE DECLARADO (regla 65), solo del reloj: la fecha_inicio del periodo 2 se adelanta a hoy (America/La_Paz). El trabajo
-    corre con el cron que fija el guion del stack para el ensayo (cada minuto); la transicion la hace el servicio, no el guion."""
-    B.linea("\n## P7 · periodo 2: apertura por el trabajo programado real + aportes de la cuota 2")
+    DOBLE DECLARADO (regla 65), solo del reloj: el calendario ENTERO del grupo se corre hacia atras lo justo para que el
+    periodo 2 empiece hoy (America/La_Paz), sin romper el orden de las fechas (R8-11). El trabajo corre con el cron que fija
+    el guion del stack para el ensayo (cada minuto); la transicion y el evento los hace el servicio, no el guion."""
+    B.linea("\n## P7 · periodo 2: apertura por el trabajo programado real + cuotas por evento + aportes de la cuota 2")
     gid, per2, per3 = CTX["grupo"], CTX["periodos"][1], CTX["periodos"][2]
-    tok_adm = CTX["tok_adm"]
     antes = uno(f"SELECT estado FROM grupos.periodo WHERE id = '{per2}'")
-    sql(f"UPDATE grupos.periodo SET fecha_inicio = (now() AT TIME ZONE 'America/La_Paz')::date WHERE id = '{per2}' AND estado = 'PROGRAMADO'")
-    B.linea(f"  DOBLE del reloj: periodo 2 ({antes}) fecha_inicio -> hoy; se espera al trabajo programado real")
+    sql(f"""UPDATE grupos.periodo p SET fecha_inicio = p.fecha_inicio - d.dias, fecha_limite_pago = p.fecha_limite_pago - d.dias,
+                   fecha_fin_gracia = p.fecha_fin_gracia - d.dias, fecha_entrega_prevista = p.fecha_entrega_prevista - d.dias
+              FROM (SELECT fecha_inicio - (now() AT TIME ZONE 'America/La_Paz')::date AS dias
+                      FROM grupos.periodo WHERE id = '{per2}' AND estado = 'PROGRAMADO') d
+             WHERE p.grupo_id = '{gid}'""")
+    fechas = sql(f"SELECT numero, fecha_inicio FROM grupos.periodo WHERE grupo_id = '{gid}' ORDER BY numero")
+    B.linea(f"  DOBLE del reloj: calendario corrido entero, periodo 2 ({antes}) empieza hoy: {fechas}; se espera al trabajo real")
     est2 = esperar(f"SELECT estado FROM grupos.periodo WHERE id = '{per2}'", lambda v: v == "ABIERTO", 150)
     B.linea(f"  periodo 2 tras el trabajo: {est2}")
     if est2 != "ABIERTO":
         B.veredicto("P7", "FAIL", f"el trabajo programado no abrio el periodo 2 en 150 s (estado {est2})")
         raise Detener()
-    gen = http("POST", f"/aportes/periodos/{per2}/obligaciones", token=tok_adm, idem=True, etiqueta="CU-21 generar obligaciones periodo 2")
-    gen2 = http("POST", f"/aportes/periodos/{per2}/obligaciones", token=tok_adm, idem=True, etiqueta="LIMITE generar otra vez periodo 2")
+    evento = uno(f"SELECT estado FROM grupos.evento_dominio WHERE agregado_id = '{per2}' AND tipo = 'grupos.periodo_abierto'")
+    cuantas = esperar(f"SELECT count(*) FROM aportes.obligacion_aporte WHERE periodo_id = '{per2}'",
+                      lambda v: v is not None and int(v) >= len(CTX["miembros"]), 90)
+    consumido = uno("SELECT count(*) FROM aportes.evento_consumido WHERE consumidor = 'aportes.periodo-abierto' AND id_evento = "
+                    f"(SELECT id FROM grupos.evento_dominio WHERE agregado_id = '{per2}' AND tipo = 'grupos.periodo_abierto')")
+    B.linea(f"  grupos.periodo_abierto del periodo 2: {evento}; cuotas creadas por el consumidor: {cuantas}; marca de consumido: {consumido}")
+    # DUPLICADO REAL (regla 98.8.3): el relevo vuelve a publicar la MISMA fila del outbox (mismo event_id) por Kafka; aportes
+    # tiene que reconocerla y no crear nada. Se espera a que el relevo la marque publicada otra vez.
+    sql(f"""UPDATE grupos.evento_dominio SET estado = 'PENDIENTE', publicado_en = NULL, proximo_intento_en = now()
+             WHERE agregado_id = '{per2}' AND tipo = 'grupos.periodo_abierto'""")
+    republicado = esperar(f"""SELECT estado FROM grupos.evento_dominio
+                               WHERE agregado_id = '{per2}' AND tipo = 'grupos.periodo_abierto' AND publicado_en IS NOT NULL""",
+                          lambda v: v == "PUBLICADO", 60)
+    dup_log = esperar_log("aportaya-aportes", f"periodo {per2}) -> DUPLICADO", 60)
+    cuantas_dup = uno(f"SELECT count(*) FROM aportes.obligacion_aporte WHERE periodo_id = '{per2}'")
+    generaciones = uno(f"SELECT count(*) FROM aportes.evento_dominio WHERE agregado_id = '{per2}' AND tipo = 'aportes.obligaciones_generadas'")
+    B.linea(f"  re-entrega del mismo mensaje: relevo {republicado}; aportes lo vio DUPLICADO={dup_log}; cuotas={cuantas_dup}; "
+            f"aportes.obligaciones_generadas del periodo 2={generaciones}")
+    duplicado_real_ok = republicado == "PUBLICADO" and dup_log and cuantas_dup == cuantas and generaciones == "1"
+    tok_adm = CTX["tok_adm"]
     inv3 = http("POST", f"/aportes/periodos/{per3}/obligaciones", token=tok_adm, idem=True, etiqueta="INVALIDO periodo 3 (PROGRAMADO)")
-    obls = {o["titularParticipanteId"]: o for o in (gen.get("obligaciones") or [])}
+    filas_obl = sql(f"""SELECT o.id, o.participante_id FROM aportes.obligacion_aporte o
+                         WHERE o.periodo_id = '{per2}' AND o.tipo = 'APORTE_PERIODICO'""")
+    obls = {f[1]: {"obligacionId": f[0]} for f in filas_obl}
     part_por_usuario = dict(sql(f"SELECT usuario_id, id FROM grupos.participante WHERE grupo_id = '{gid}'"))
     marca = uno("SELECT coalesce(max(numero), 0) FROM nucleo_financiero.asiento_contable")
     pagos, dup = [], None
@@ -806,16 +846,17 @@ def paso7_periodo2(prep: dict) -> None:
     filas = uno(f"SELECT count(*) FROM aportes.pago WHERE obligacion_id = '{oid0}'") if oid0 else None
     est3 = uno(f"SELECT estado FROM grupos.periodo WHERE id = '{per3}'")
     pagados = sum(1 for *_, pg in pagos if pg.estado in (200, 201) and pg.get("estadoObligacion") == "PAGADO")
-    ok = (gen.estado == 200 and gen.get("creadas") == len(CTX["miembros"]) and gen2.estado == 200 and gen2.get("creadas") == 0
+    ok = (evento == "PUBLICADO" and duplicado_real_ok and cuantas is not None and int(cuantas) == len(CTX["miembros"]) and consumido == "1"
           and pagados == len(CTX["miembros"]) and pdup is not None and pdup.get("pagoId") == p0.get("pagoId")
           and pdup.get("esNuevo") is False and filas == "1" and asientos and all(f[3] == f[4] for f in asientos)
           and cobrado == objetivo and inv3.estado == 422 and inv3.get("codigo") == "AP-CU21-04" and est3 == "PROGRAMADO")
     B.veredicto("P7", "PASS" if ok else "FAIL",
-                f"periodo 2 ABIERTO por el trabajo programado real; generar -> {gen.estado} creadas={gen.get('creadas')}, otra vez creadas="
-                f"{gen2.get('creadas')}; {pagados}/{len(CTX['miembros'])} cuota 2 PAGADO; duplicado mismo pagoId esNuevo="
+                f"periodo 2 ABIERTO por el trabajo programado real; grupos.periodo_abierto {evento} -> aportes creo {cuantas} cuotas "
+                f"SIN el endpoint manual (marca de consumido={consumido}); mismo mensaje re-entregado por Kafka -> DUPLICADO, cuotas "
+                f"{cuantas_dup}, generaciones {generaciones}; {pagados}/{len(CTX['miembros'])} cuota 2 PAGADO; duplicado mismo pagoId esNuevo="
                 f"{pdup.get('esNuevo') if pdup else None} filas={filas}; {len(asientos)} asientos cuadran; cobrado 2.1.02 periodo 2="
                 f"{cobrado} == esperado {objetivo}; invalido periodo 3 {est3} -> {inv3.estado} {inv3.get('codigo')} "
-                f"[CONTRA DOBLE solo del reloj: fecha_inicio del periodo 2]")
+                f"[CONTRA DOBLE solo del reloj: calendario corrido entero]")
 
 
 PASOS = [("P1", paso1_alta_y_kyc), ("P2", paso2_organizador_y_grupo), ("P3", paso3_participantes), ("P4a", paso4_inicio),
