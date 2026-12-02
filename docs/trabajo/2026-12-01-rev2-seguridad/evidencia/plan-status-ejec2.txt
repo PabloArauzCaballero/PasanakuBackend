@@ -1,0 +1,10 @@
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-01-ejec2-seguridad-rls/PLAN.md
+
+docs/trabajo/2026-12-01-ejec2-seguridad-rls/PLAN.md
+  Avance: 25/27 microtareas HECHO  (92.6%)
+  Estados: HECHO=25  BLOQUEADO=1  DESCARTADO=1
+  Sin cerrar:
+    - H2.S1.M10: BLOQUEADO
+  REPORTE.md: completo
+
+TOTAL: 25/27 microtareas HECHO (92.6%)

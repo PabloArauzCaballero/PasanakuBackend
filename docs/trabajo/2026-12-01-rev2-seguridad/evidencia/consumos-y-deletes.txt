@@ -1,0 +1,20 @@
+$ grep -rn "\.consumir(" servicios/identidad/src/main/java
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/EvidenciaDeStepUpJwt.java:84:        return consumidas.consumir(
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ReglasDeGobiernoDeRoles.java:119:                evidencia != null && datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidencia));
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU134ConsultarParticipante.java:142:        if (!datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidenciaMfa))) {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU136GobernarCuentasDeServicio.java:256:                evidencia != null && datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidencia));
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/InvitacionesDeCuenta.java:225:            if (!tokens.consumir(dsl, vigente.tokenId(), ahora)) {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ReglasDeGobierno.java:46:        boolean consumida = datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidencia));
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/EfectosDeMedida.java:192:        if (!datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidenciaMfa))) {
+
+$ grep -rn "exigirSegundoFactor(" servicios/identidad/src/main/java
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU134LiberarEntrega.java:50:        efectos.exigirSegundoFactor(ctx, evidenciaMfa);
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU134GestionarMedida.java:181:        efectos.exigirSegundoFactor(ctx, evidenciaMfa);
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU134GestionarMedida.java:234:        efectos.exigirSegundoFactor(ctx, evidenciaMfa);
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/EfectosDeMedida.java:187:    void exigirSegundoFactor(ContextoSesion ctx, String evidenciaMfa) {
+
+$ grep -rn "deleteFrom\|DELETE FROM" servicios/identidad/src/main/java servicios/notificaciones/src/main/java
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RolesPersonalizadosRepositorio.java:143:        dsl.deleteFrom(ROL_PERMISO)
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java:79:        dsl.execute("DELETE FROM identidad.borrador_onboarding WHERE correo = ?", correo);
+servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/infraestructura/EnvioRepositorio.java:150:        dsl.deleteFrom(DSL.table(DSL.name("notificaciones", "cola_envio")))
+servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/infraestructura/EnvioRepositorio.java:168:        dsl.deleteFrom(DSL.table(DSL.name("notificaciones", "cola_envio")))

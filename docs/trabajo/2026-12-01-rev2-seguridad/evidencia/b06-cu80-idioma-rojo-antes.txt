@@ -1,0 +1,15 @@
+## ANTES: CU-80 con IDIOMA_POR_OMISION="es" (temporal)
+-    private static final String IDIOMA_POR_OMISION = "es-BO";
++    private static final String IDIOMA_POR_OMISION = "es";
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80AvisoDeAccesoTest"
+EXIT=1
+CU80AvisoDeAccesoTest > Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado · Cuando notificaciones lo consume · Entonces el destinatario tiene en su bandeja una notificación ACCESO_DE_OPERADOR_CAMBIADO con la acción legible FAILED
+CU80AvisoDeAccesoTest > Dado el mismo aviso de acceso entregado dos veces · Cuando notificaciones lo consume otra vez · Entonces no se crea una segunda notificación FAILED
+4 tests completed, 2 failed
+> Task :servicios:notificaciones:integrationTest FAILED
+## DESPUÉS (HEAD)
+EXIT=0
+CU80AvisoDeAccesoTest 4 fail 0 err 0
+CU80PlantillasTest 3 fail 0 err 0
+CU80RechazosTest 4 fail 0 err 0
+CU80Test 10 fail 0 err 0

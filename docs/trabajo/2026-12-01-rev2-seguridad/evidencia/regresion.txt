@@ -1,0 +1,14 @@
+$ ./gradlew :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:integrationTest --continue
+EXIT=0
+[test] clases=21 tests=155 failures=0 errors=0 skipped=0
+[webTest] clases=35 tests=227 failures=0 errors=0 skipped=0
+[integrationTest] clases=62 tests=318 failures=0 errors=0 skipped=0
+$ ./gradlew :servicios:notificaciones:test :servicios:notificaciones:webTest :servicios:notificaciones:integrationTest --continue
+EXIT=0
+[test] clases=4 tests=31 failures=0 errors=0 skipped=0
+[webTest] clases=9 tests=47 failures=0 errors=0 skipped=0
+[integrationTest] clases=13 tests=80 failures=0 errors=0 skipped=0
+$ ./gradlew :servicios:identidad:integrationTest -Paportaya.pruebas.rol=svc_identidad --continue
+EXIT=1
+[integrationTest] clases=62 tests=318 failures=48 errors=0 skipped=0
+FIN

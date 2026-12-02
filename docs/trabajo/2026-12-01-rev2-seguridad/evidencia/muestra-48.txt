@@ -1,0 +1,49 @@
+## CU01Test · Dado un usuario que ya tiene cuenta ACTIVA en BOB · Cuando intenta abrir otra cu
+  java.lang.AssertionError: 
+    at bo.aportaya.identidad.CU01Test.criterio3(CU01Test.java:65)
+## CU04CuentaNoHabilitadaTest · Dado un interno con un bloqueo_cuenta vigente · Cuando un operador lo desbloquea
+  bo.aportaya.plataforma.dominio.ErrorDeNegocio: Usuario interno no encontrado.
+    at bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio.lambda$resolverUsuarioId$1(UsuariosInternosRepositorio.java:218)
+    at bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio.resolverUsuarioId(UsuariosInternosRepositorio.java:218)
+    at bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio.desbloquear(UsuariosInternosRepositorio.java:195)
+## CU04Test · Dado un retiro que supera el umbral de MFA · Cuando el usuario no completa el de
+  java.lang.AssertionError: 
+    at bo.aportaya.identidad.CU04Test.criterio2(CU04Test.java:95)
+## CU08CodigosDeRolVigentesTest · Dado un usuario con un rol vigente · Cuando se piden los codigos de rol · Entonc
+  java.lang.AssertionError: 
+    at bo.aportaya.identidad.CU08CodigosDeRolVigentesTest.soloLosVigentes(CU08CodigosDeRolVigentesTest.java:39)
+## CU08RechazosTest · rechaza por R-AUD-01
+  java.lang.AssertionError: 
+    at bo.aportaya.identidad.CU08RechazosTest.rechazaRAUD01(CU08RechazosTest.java:25)
+## CU08Test · Dado un usuario sin factor TOTP · Cuando se le asigna un rol de ámbito GLOBAL · 
+  java.lang.AssertionError: 
+    at bo.aportaya.identidad.CU08Test.criterio5(CU08Test.java:100)
+## CU09CuentaDeOperadorTest · Dado un operador con una invitación de reinscripción del factor · Cuando la comp
+  java.lang.IllegalStateException: El operador 50836658-911f-48b9-b7f0-746af48241b1 no tiene un correo institucional registrado
+    at bo.aportaya.identidad.aplicacion.EmisorDeInvitaciones.lambda$emitirYEnviar$2(EmisorDeInvitaciones.java:65)
+    at bo.aportaya.identidad.aplicacion.EmisorDeInvitaciones.emitirYEnviar(EmisorDeInvitaciones.java:65)
+    at bo.aportaya.identidad.BaseDeCuentaDeOperador.lambda$emitir$1(BaseDeCuentaDeOperador.java:139)
+## CU09RecuperacionDeAccesoTest · Dado un operador que pidió recuperar su clave · Cuando él mismo intenta aprobar 
+  java.lang.AssertionError: 
+    at bo.aportaya.identidad.CU09RecuperacionDeAccesoTest.criterio10(CU09RecuperacionDeAccesoTest.java:38)
+## CU134ApelacionTest · rechaza que decida o resuelva la apelacion quien ya actuo, y una segunda apelaci
+  java.lang.AssertionError: 
+    at bo.aportaya.identidad.CU134ApelacionTest.rechazaSegregacionYApelacionDuplicada(CU134ApelacionTest.java:181)
+## CU134EntregaRetenidaTest · rechaza una liberacion sin quien ni fundamento, o antes de la firmeza (R-SEG-17)
+  java.lang.AssertionError: 
+    at bo.aportaya.identidad.CU134EntregaRetenidaTest.laBaseExigeLaLiberacionCompleta(CU134EntregaRetenidaTest.java:93)
+## EvidenciaStepUpConsumidaRepositorioTest · rechaza: la evidencia consumida no se borra ni se renueva (append-only)
+  org.jooq.exception.DataAccessException: SQL [insert into "identidad"."evidencia_step_up_consumida" ("jti", "usuario_id", "proposito", "consumida_en", "vence_en"
+    at bo.aportaya.identidad.infraestructura.EvidenciaStepUpConsumidaRepositorio.consumir(EvidenciaStepUpConsumidaRepositorio.java:39)
+    at bo.aportaya.identidad.EvidenciaStepUpConsumidaRepositorioTest.lambda$noSeRenueva$2(EvidenciaStepUpConsumidaRepositorioTest.java:66)
+    at bo.aportaya.identidad.EvidenciaStepUpConsumidaRepositorioTest.noSeRenueva(EvidenciaStepUpConsumidaRepositorioTest.java:65)
+## FechaDeExpiracionRepositorioTest · rechaza · un expediente ya decidido (APROBADA o RECHAZADA) no admite cambios
+  java.lang.AssertionError: 
+    at bo.aportaya.identidad.infraestructura.FechaDeExpiracionRepositorio.actualizarFechaExpiracion(FechaDeExpiracionRepositorio.java:31)
+    at bo.aportaya.identidad.FechaDeExpiracionRepositorioTest.lambda$actualizar$0(FechaDeExpiracionRepositorioTest.java:50)
+    at bo.aportaya.identidad.FechaDeExpiracionRepositorioTest.expedienteDecididoRechaza(FechaDeExpiracionRepositorioTest.java:82)
+## UsuariosInternosRepositorioTest · crear · el alta de un operador con un rol existente termina, empieza sin KYC y c
+  org.jooq.exception.DataAccessException: SQL [insert into "identidad"."usuario" ("id", "codigo_publico", "nombres", "apellidos", "correo", "telefono_e164", "fech
+    at bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio.crear(UsuariosInternosRepositorio.java:86)
+    at bo.aportaya.identidad.UsuariosInternosRepositorioTest.lambda$crearDejaAlOperadorConNivelKycNingunoYParametrosKdf$0(UsuariosInternosRepositorioTest.java:84)
+    at bo.aportaya.identidad.UsuariosInternosRepositorioTest.crearDejaAlOperadorConNivelKycNingunoYParametrosKdf(UsuariosInternosRepositorioTest.java:84)
