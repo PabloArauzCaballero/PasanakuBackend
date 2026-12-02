@@ -17,6 +17,14 @@
    "hecho": 0
   },
   {
+   "id": "H1.S1.M8",
+   "paso": "Dinero",
+   "superficie": "Backend",
+   "microtarea": "B-09 / R1-01 serializar la devolución de comisión (CU-33)",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
    "id": "H1.S1.M3",
    "paso": "Seguridad",
    "superficie": "Backend",
@@ -252,7 +260,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 00:09 UTC"
+   "value": "2026-12-02 00:13 UTC"
   },
   {
    "label": "Origen",
