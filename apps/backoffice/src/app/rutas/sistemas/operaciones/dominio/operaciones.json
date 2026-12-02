@@ -25733,22 +25733,22 @@
           "nombre": "acto",
           "tipo": "string",
           "requerido": false,
-          "validacion": "Valores: AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, ANULAR_DESEMBOLSO, APROBAR_RETIRO",
-          "descripcion": "AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO y ANULAR_DESEMBOLSO (recurso = la entrega, monto = el de la orden) van con aportaya-entregas; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
+          "validacion": "Valores: AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, ANULAR_DESEMBOLSO, VERIFICAR_CUENTA_DESTINO",
+          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda; VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni moneda (excepcion cerrada, R10-26); APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
         },
         {
           "nombre": "recurso",
           "tipo": "string (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La entrega o la orden de retiro sobre la que se actua."
+          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO) o el recurso del acto de gobierno."
         },
         {
           "nombre": "monto",
           "tipo": "string",
           "requerido": false,
           "validacion": "Patrón: ^\\d{1,12}\\.\\d{2}$; Máx: 15",
-          "descripcion": "Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega o monto del retiro)."
+          "descripcion": "Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega, monto de la orden o del retiro). Ausente en los actos de gobierno y en VERIFICAR_CUENTA_DESTINO."
         },
         {
           "nombre": "moneda",
