@@ -1,0 +1,29 @@
+# Plan — REV-7 · Revisión ultra estricta de EJEC-7 (importe con moneda, nucleo-financiero)
+
+- Fecha: 2026-12-02 · Repo: PasanakuBackend · Rama revisada: `claude/mvp-ejec7-importe-con-moneda` @ `2119b2aa` vs `origin/dev` @ `da44e755`
+- Rama de este informe: `claude/mvp-rev7-moneda` (solo docs) · Orquestadora: session_01979NUjuGtxGjtpR6w8PLXu
+- Resultado observable: la orquestadora recibe `INFORME.md` con veredicto PASS/FAIL/BLOCKED por ítem (1–10), salida literal reproducida y hallazgos R7-NN con severidad.
+- Kill-test: un veredicto PASS sin salida reproducida en esta sesión.
+
+## Alcance
+- IN: `docs/trabajo/2026-12-01-rev7-moneda/**` (PLAN, REPORTE, INFORME, evidencia).
+- OUT: cualquier código de producto (no se corrige nada; mutantes se aplican y revierten en el árbol, sin commit).
+
+## H1 — Informe de revisión
+**CA:** Dado el diff EJEC-7, cuando la orquestadora lee el INFORME, entonces cada ítem 1–10 tiene veredicto y salida literal.
+**DoD:** `test -s INFORME.md` + `git status` limpio fuera de docs/trabajo/2026-12-01-rev7-moneda + push.
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.M1 | (1) diff vs alcance y desvíos | lista de archivos clasificada | `git diff --stat origin/dev...2119b2aa` | HECHO |
+| H1.M2 | (2) regresión + dirigidos | salida reproducida | `./gradlew :servicios:nucleo-financiero:test webTest integrationTest` | HECHO |
+| H1.M3 | (3) compatibilidad contrato/generadores | análisis con modelos generados | grep modelos Dart/Angular + compilación Dart si posible | HECHO (Dart sin compilar: sin SDK, declarado) |
+| H1.M4 | (4) moneda del cierre con 2 monedas | camino de código + test | test AP-CU51-07 | HECHO |
+| H1.M5 | (5) JOIN reversos | DDL FK/PK revisado | grep DDL | HECHO |
+| H1.M6 | (6) mutante BOB | mutante reproducido | gradle dirigido con mutante | HECHO |
+| H1.M7 | (7) esquema: deriva, reversibilidad, nombres | aplicación real ×2 sobre base dev | psql + verificador deriva | HECHO |
+| H1.M8 | (8) catálogo de operaciones CI | paso reproducido | `python3 scripts/generar_catalogo_operaciones.py && git diff --stat` | HECHO |
+| H1.M9 | (9) barrido ≥5 de 15 | archivo:línea verificado | grep | HECHO |
+| H1.M10 | (10) palabras vs evidencia | tabla | lectura cruzada | HECHO |
+| H1.M11 | INFORME + REPORTE + push + mensaje | archivos y push | `git push` exit 0 | HECHO |

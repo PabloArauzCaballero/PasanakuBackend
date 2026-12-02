@@ -1,0 +1,13 @@
+$ python3 scripts/verificar_criterios.py  (rama EJEC-7 @2119b2aa)
+casos de uso implementados y verificados: 110
+pendientes de implementar (5): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero)
+
+1 FALLAS:
+  - CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «Dado un reverso de una transaccion en USD · Cuando Auditoría lista los reversos · Entonces el monto viaja con moneda USD, la de la transacción original del mayor»
+exit=1
+
+$ idem sobre origin/dev @da44e755 (worktree)
+casos de uso implementados y verificados: 110
+pendientes de implementar (5): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero)
+Sin divergencias entre la boveda y el codigo.
+exit=0

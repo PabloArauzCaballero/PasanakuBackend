@@ -1,0 +1,228 @@
+# INFORME — REV-7 · Revisión ultra estricta de EJEC-7 (importe con moneda en nucleo-financiero)
+
+> **VEREDICTO GLOBAL: FAIL — la rama NO es integrable tal como está.** El código de producto es correcto
+> (738/738 reproducido, 4/4 mutantes muertos, esquema idempotente, JOIN sano), pero **4 pasos de CI quedan en
+> rojo** y **3 de ellos no están declarados** en el REPORTE de EJEC-7, que además afirma «verificadores exit 0».
+> Hallazgos: **Bloqueante 0 · Alta 4 · Media 2 · Baja 3 · Info 2.**
+
+- Fecha: 2026-12-02 · Revisor: sesión REV-7 · Orquestadora: session_01979NUjuGtxGjtpR6w8PLXu
+- Revisado: `claude/mvp-ejec7-importe-con-moneda` @ `2119b2aa` contra `origin/dev` @ `da44e755` (merge-base = `da44e755`, 2 commits).
+- Método: todo se re-ejecutó en esta sesión; no se tomó nada del REPORTE como evidencia. Las salidas literales
+  están en `evidencia/` (índice al final). Toda línea de base se comparó contra un worktree de `origin/dev`.
+- Datos: solo sintéticos (usuario `SINT-REV7`, UUIDs `00000000-…`), en un cluster Postgres descartable local.
+
+## Veredicto por ítem
+
+| # | Ítem | Veredicto | Evidencia |
+|---|---|---|---|
+| 1 | Diff vs alcance y desvíos | **PASS** (con observación R7-09) | §1 |
+| 2 | Regresión y tests dirigidos | **PASS** — 109 + 113 + 516 = 738/738, 0 skip | `evidencia/R2-regresion.txt` |
+| 3 | Compatibilidad real del contrato | **PASS condicionado** (orden: backend antes que backoffice) · ver R7-04, R7-10 | §3 |
+| 4 | Moneda del cierre con recaudo en 2 monedas | **PASS** — AP-CU51-07 rechaza, no suma | §4 |
+| 5 | JOIN de reversos (duplica / pierde) | **PASS** | §5 |
+| 6 | Mutante BOB fijo | **PASS** — reproducido (2 rojos) + 3 mutantes propios muertos | `evidencia/R6-mutantes.txt` |
+| 7 | Esquema: deriva, reversibilidad, nombres | **FAIL parcial** — aplica e idempotente PASS; falta CHECK de dominio (R7-05); reversibilidad no declarada (R7-09) | `evidencia/R7-esquema.txt`, `R7-verificadores.txt` |
+| 8 | Paso CI «catálogo de operaciones» | **FAIL** — confirmado rojo (y hay 3 rojos más) | `evidencia/R8-catalogo-operaciones.txt` |
+| 9 | Muestra del barrido (≥5 de 15) | **PASS** — 7/7 confirmados | `evidencia/R9-muestra-barrido.txt` |
+| 10 | Palabras del reporte vs evidencia | **FAIL** — «verificadores exit 0» y peldaño `TESTED` sin los gates 6d, 6i y f2 (R7-06) | §10 |
+
+---
+
+## §1 · Diff vs alcance (`git diff --stat origin/dev...2119b2aa`: 41 archivos, +1127/−33)
+
+| Archivos | ¿En alcance del PLAN? | Juicio |
+|---|---|---|
+| `servicios/nucleo-financiero/**` (contrato, 6 clases main, 7 tests) | IN | OK |
+| `docs/entidades/03_aportes_pagos_qr.puml` (+1), `scripts/generar_ddl.py` (+4) | Desvío declarado | Correcto: es la fuente de verdad (97.1). Mismo mecanismo que F1.L1.M12. |
+| `sql/10_tablas/…/cierre_diario.sql`, `sql/15_infra/columnas_agregadas.sql`, `sql/15_infra/nulabilidad.sql`, `sql/60_semillas/24-metadata-comentarios.sql`, `scripts/metadata_enriquecida.json` | Desvío declarado (regenerado) | Verificado: `generar_ddl.py` sobre la rama deja diff vacío (`R7-verificadores.txt`). |
+| `postman/coleccion/nucleo-financiero.postman_collection.json` | Desvío declarado | Verificado: `generar_postman.py` deja diff vacío. |
+| `clientes/dart/nucleo-financiero/lib/aportaya_cliente_nucleofinanciero.dart` | Desvío declarado | Correcto: +3 exports que faltaban en `dev`. |
+| `docs/trabajo/2026-12-01-ejec7-importe-con-moneda/**` | IN | — |
+| **Faltan** (deberían estar y no están): `catalogo-operaciones.json` + `operaciones.json` (declarado), **`docs/catalogo-de-datos.md` + `catalogo-datos.json`** y **`packages/simulado/ejemplos/nucleo-financiero/{listarCierresDiarios,listarReversos}.json`** y el criterio gherkin de la bóveda para el test nuevo de CU-14 (no declarados) | — | Ver R7-01..R7-04 |
+
+## §2 · Regresión reproducida
+
+```text
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest --continue
+BUILD SUCCESSFUL in 3m 8s
+exit=0
+test tests= 109 failures= 0 errors= 0 skipped= 0
+webTest tests= 113 failures= 0 errors= 0 skipped= 0
+integrationTest tests= 516 failures= 0 errors= 0 skipped= 0
+```
+Dirigidos presentes y en verde dentro de esa corrida (nombres extraídos de los XML): reverso en USD (CU-14), cierre
+USD desde contabilidad, listado USD + sin recaudo, día sin pagos sin suponer moneda, AP-CU51-07 dos monedas, entrada
+inválida sin moneda, web `moneda` USD/BOB y `null` explícito con clave presente.
+Nota de entorno: la primera corrida falló en `generateJooq` (sin base en `127.0.0.1:5433`, clase `ENVIRONMENT`); se
+levantó un Postgres 16 local con el esquema de la rama y se re-corrió.
+
+## §3 · Compatibilidad real
+
+- **OpenAPI 3.1 bien expresado.** `CierreDiarioEnLista.moneda`: en `required` + `type: [string, 'null']` +
+  `enum: [BOB, USD, null]` → es JSON Schema 2020-12 correcto (el `null` tiene que estar en el `enum`, y está).
+  `ReversoEnLista.moneda`: requerido no nulo, `enum: [BOB, USD]`.
+- **Generadores (regenerados en esta sesión, `generarClientes` exit 0):**
+  - Angular: `moneda: CierreDiarioEnListaMonedaEnum | null;` y `moneda: ReversoEnListaMonedaEnum;` → correcto.
+  - Dart (`dart-dio` + json_serializable): `@JsonKey(name: r'moneda', required: true, includeIfNull: true)` sobre
+    `final CierreDiarioEnListaMonedaEnum? moneda;` → requerido-nullable correcto. `disallowUnrecognizedKeys: false`.
+  - Java servidor: `getMoneda()` lleva `@NotNull` pese a ser nullable (el generador `spring` no traduce el
+    `type: [.., 'null']`). Inocuo hoy porque las respuestas no se validan; ver R7-10.
+- **Consumidores existentes (servidor nuevo, cliente viejo):** compatible. Angular no valida en runtime; Dart ignora
+  claves desconocidas. **Apps viejas de `apps/movil`: sin impacto** — ningún archivo Dart de `apps/movil/lib` ni de
+  `packages/` usa `CierreDiarioEnLista`/`ReversoEnLista` (grep = 0). El único consumidor es `apps/backoffice`
+  (`rutas/operacion/cierres` y `rutas/operacion/reversos`).
+- **Cliente nuevo contra servidor viejo:** Dart lanzaría `MissingRequiredKeysException`; Angular recibiría
+  `undefined` tipado como `… | null`. Orden obligatorio: **nucleo-financiero 1.6.0 se despliega antes** que
+  cualquier front que use el cliente nuevo. Declarado por EJEC-7 en Riesgos; correcto.
+- **Lo que sí rompe:** los consumidores *de prueba* del contrato — los ejemplos comprometidos del simulado ya no
+  validan (R7-04).
+
+## §4 · Moneda del cierre con recaudo en dos monedas
+
+`CierreDiarioDesdeContabilidad.java:44-48`: si `resumen.porMoneda().size() > 1` lanza AP-CU51-07 **antes** de tocar
+la base; nunca se suman monedas distintas (91.1.2 cumplida). Test `rechaza con AP-CU51-07 un dia con recaudo en dos
+monedas: el cierre no las suma` en verde en la regresión. El único otro constructor de `EntradaCierre` en main es
+`CU51EjecutarCierreDiario.java:178`; la guarda del record (`:214-222`) impide importes ≠ 0 sin moneda (mutante M4
+lo confirma). Observación: el mensaje de error sigue diciendo «el cierre diario no modela moneda» (R7-08).
+Fuera del cambio: un día con recaudo en dos monedas no se puede cerrar nunca (comportamiento previo, no introducido).
+
+## §5 · JOIN de reversos (`TesoreriaRepositorio.java:168`)
+
+- **¿Duplica?** No: une por `t.id`, que es `pk_transaccion_billetera` (`sql/10_tablas/10_*/transaccion_billetera.sql:27`).
+- **¿Pierde reversos?** No: `reverso_transaccion.transaccion_original_id UUID NOT NULL` + `fk_reverso_transaccion_transaccion_original_id … ON DELETE RESTRICT`
+  (`sql/20_claves/10_billetera_custodia.sql:257-260`). Además `transaccion_billetera` no tiene RLS (comprobado en
+  base real: `relrowsecurity = f`, 0 políticas), así que el contexto de sesión no puede filtrar filas del JOIN.
+- Paginación: el cursor y el `ORDER BY` se calificaron con `r.` → orden determinista intacto.
+
+## §6 · Mutantes (`evidencia/R6-mutantes.txt`)
+
+| Mutante | Resultado |
+|---|---|
+| M1 (declarado) · `"BOB"` literal en reversos y en el cierre | **muerto** · 2 FAIL: CU-14 USD y CU-51 USD (idéntico a lo declarado) |
+| M2 (propio) · `CierreDiarioRepositorio` no persiste `moneda` | **muerto** · 4 FAIL |
+| M3 (propio) · el controller publica siempre `null` en cierres | **muerto** · 1 FAIL webTest |
+| M4 (propio) · sin la guarda importe≠0 ⇒ moneda en `EntradaCierre` | **muerto** · 1 FAIL |
+
+Tras cada mutante: `git checkout -- servicios` y 0 archivos sucios.
+
+## §7 · Esquema (`evidencia/R7-esquema.txt`)
+
+Camino de actualización real: esquema de `dev` → fila sintética previa en `cierre_diario` (con FK y triggers
+activos) → `aplicar.sql` de la rama (exit 0) → **la fila previa queda con `moneda` NULL** → 2ª aplicación (exit 0,
+sigue 1 fila). `generar_ddl.py` sobre la rama deja `sql/` sin diff (deriva modelo→DDL = 0). Columna `CHAR(3) NULL`.
+Fallas: **sin CHECK de dominio** (la base acepta `'XYZ'`, `'bob'` y un cierre nuevo de 9.00 con `moneda` NULL —
+reproducido) → R7-05; reversibilidad no declarada → R7-09. No se crean índices ni constraints nuevos (nada que nombrar).
+
+## §8 · CI (`evidencia/R8-*.txt`, `R6d-*.txt`, `R11-*.txt`), comparado con `origin/dev`
+
+| Paso de CI (`.github/workflows/ci.yml`) | `dev` | Rama EJEC-7 | ¿Declarado? |
+|---|---|---|---|
+| «Catálogo de operaciones generado desde OpenAPI sin divergencia» (l. 287) | exit 0 | **exit 1** (2 archivos, 4 líneas) | Sí |
+| 6d · `verificar_criterios.py` (l. 163) | exit 0 | **exit 1** | **No** |
+| 6i · catálogo de datos al día (l. 167) | diff vacío | **diff exit 1** (2 archivos, +12/−1) | **No** |
+| f2 · `test:front` → `simulado/pruebas/ejemplos-contra-esquema.spec.ts` | 8/8 PASS (arnés) | **4 FAIL** (arnés) | **No** |
+| 5 · `generar_ddl.py` sin diff · postman sin diff · `verificar_boveda/seguridad/carriles/pruebas_web`, `validar_flujos` | — | exit 0 | — |
+
+## §9 · Barrido (muestra 7 de 15)
+
+`aportes.yaml:799` `comisionFija` · `cumplimiento.yaml:1521-1524` `montoReclamado` (declarado A-7 en el propio
+contrato; la línea citada 1522 es la del `type`) · `garantia.yaml:769` · `grupos.yaml:1379` · `organizador.yaml:697` ·
+`tarifas.yaml:780` y `:781` — los 7 son importes `string` decimal sin `moneda` en ±12 líneas. Confirmado. El barrido
+re-corrido sobre nucleo-financiero da 1 resto (`ConciliacionEnLista.ratioCobertura`): es un ratio, no un importe;
+falso positivo correctamente excluido.
+
+## §10 · Palabras del reporte vs evidencia
+
+| Afirmación de EJEC-7 | Evidencia real | Juicio |
+|---|---|---|
+| «Regresión 738/738» | Reproducido | Correcta |
+| «mutante BOB → 2 rojos» | Reproducido | Correcta |
+| «esquema aplicado 2 veces» | Correcta, pero su evidencia muestra la 1ª corrida con `exit=3` y la verificación de «fila previa con NULL» **fallida**; borraron la fila y no la re-probaron | Sobre-afirmación menor (R7-07); reproducido aquí PASS |
+| «Verificadores del repo … PASS (exit 0)» | Corrieron 6 scripts; **omitieron 6d, 6i y la prueba de contrato del simulado**, los tres rojos | **Sobre-afirmación** (R7-06) |
+| Peldaño backend `TESTED` | Válido para el servicio; la rama como entregable está por debajo de `RUNS` en CI | Debe decir que la rama no pasa CI |
+| «el único rojo de CI es el catálogo de operaciones» (implícito en Pendiente) | Hay 4 | Falso por omisión |
+
+---
+
+## Hallazgos
+
+### R7-01 · Alta · CI «Catálogo de operaciones» en rojo (declarado)
+- Dónde: `servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json`, `apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json` (descripciones de `listarCierresDiarios` y `listarReversos`).
+- Reproducción: `python3 scripts/generar_catalogo_operaciones.py >/dev/null && git diff --exit-code --stat -- <3 catálogos>` → exit 1 en la rama, exit 0 en `dev`.
+- Corrección: decisión de la orquestadora (ya escalada como DECISION_REQUIRED). Recomendación: regenerar y commitear los 2 archivos en la misma rama — son derivados, no código de otro carril.
+
+### R7-02 · Alta · CI 6d `verificar_criterios.py` en rojo (NO declarado)
+- Dónde: `servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU14ReversosTest.java:88` — prueba nueva sin su bloque `gherkin` en la bóveda.
+- Reproducción: `python3 scripts/verificar_criterios.py` → `1 FALLAS: CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «Dado un reverso de una transaccion en USD …»` exit 1; en `dev` exit 0.
+- Corrección: agregar el criterio (mismo texto) al CU-14 de la bóveda, como ya se hizo para los criterios nuevos de CU-51.
+
+### R7-03 · Alta · CI 6i catálogo de datos desfasado (NO declarado)
+- Dónde: `docs/catalogo-de-datos.md` y `servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json` no traen `cierre_diario.moneda`.
+- Reproducción: `python3 -I scripts/catalogo_de_datos.py --escribir && git diff --exit-code -- <2 archivos>` → `2 files changed, 12 insertions(+), 1 deletion(-)` exit 1; en `dev` diff vacío.
+- Corrección: correr el generador y commitear ambos archivos (derivado de `sql/`, mismo trabajo de esquema).
+
+### R7-04 · Alta · Ejemplos del simulado fuera de contrato → prueba de contrato del front en rojo (NO declarado)
+- Dónde: `packages/simulado/ejemplos/nucleo-financiero/listarCierresDiarios.json` y `listarReversos.json` (escenarios `ok` y `adverso` sin `moneda`). El generador los **conserva** (`generar-ejemplos.mjs:4-7`), así que el build de CI no los arregla.
+- Reproducción: arnés que replica `ejemplos-contra-esquema.spec.ts` (ajv 2020, mismas opciones): rama → `fallos=4` (`data/items/0 must have required property 'moneda'` ×4); `dev` → `fallos=0`.
+- Impacto: `yarn test:front` rojo, y el mock que consumen Angular/Flutter sirve respuestas que violan el contrato 1.6.0 (las specs del backoffice `pantalla-de-cierres.spec.ts:11` y `listado-de-reversos.spec.ts:10` leen esos ejemplos).
+- Corrección: agregar `moneda` a esos 4 escenarios (`"BOB"`/`"USD"` y al menos uno `null` para cierres, que es el caso «moneda no registrada»).
+- No cubierto: no se ejecutó el `vitest` real (sin `node_modules`); se ejecutó un arnés equivalente.
+
+### R7-05 · Media · `cierre_diario.moneda` sin CHECK de dominio, y lecturas con `Moneda.valueOf` que convierten un valor inválido en 500
+- Dónde: falta en `sql/40_reglas/restricciones.sql` junto a R-BIL-29 (`:780-798`), donde el **mismo patrón F1.L1.M12 que EJEC-7 dice seguir** declara `ck_<tabla>_moneda CHECK (moneda IS NULL OR moneda IN ('BOB','USD'))` para las 5 columnas hermanas. Lectura: `ConsultarTesoreria.java:61` (cierres) y `:92` (reversos).
+- Reproducción: en base real con el esquema de la rama, `INSERT … moneda='XYZ'`, `'bob'` y un cierre nuevo de 9.00 con `moneda` NULL → `INSERT 0 3` (`R7-esquema.txt`). Con una sola fila así, `Moneda.valueOf("XYZ")` lanza `IllegalArgumentException` y **el listado entero** de cierres cae (no ejercitado end-to-end: deducido del código + base que lo acepta).
+- La justificación del REPORTE («Una CHECK fallaría con las filas viejas») es falsa para el CHECK de dominio: `moneda IS NULL OR …` admite las filas viejas, como prueba el precedente.
+- Regla: 91.2 (la invariante vive en la base) y 97.5 / coherencia con el patrón existente (00 §1.4).
+- Corrección: `ck_cierre_diario_moneda CHECK (moneda IS NULL OR moneda IN ('BOB','USD'))` en el bloque R-BIL-29; opcional, `ck_cierre_diario_importe_con_moneda CHECK (moneda IS NOT NULL OR (total_recaudado=0 AND total_conciliado=0 AND total_excepciones=0)) NOT VALID` para filas nuevas. (`transaccion_billetera.moneda` tampoco tiene CHECK de dominio: preexistente, pero ahora alimenta otro `valueOf`.)
+
+### R7-06 · Media · Sobre-afirmación de evidencia en el REPORTE de EJEC-7 (regla 30 / 40 §5)
+- Dónde: `docs/trabajo/2026-12-01-ejec7-importe-con-moneda/REPORTE.md` fila H1.S2.M3 («Verificadores del repo … PASS (exit 0)») y Pendiente (solo menciona el catálogo de operaciones).
+- Reproducción: §8 de este informe.
+- Corrección: declarar los 4 pasos de CI en rojo y bajar el estado a `A MEDIAS` hasta corregirlos.
+
+### R7-07 · Baja · La evidencia original de esquema no demuestra lo que el reporte afirma
+- Dónde: `…/ejec7…/evidencia/H1.S1.M2-esquema-aplicado.txt`: 1ª aplicación `exit=3`, `ERROR: column "moneda" does not exist`; luego borran la fila sintética y nunca re-prueban que una fila previa queda con NULL.
+- Reproducción: aquí se re-hizo con FK activas y PASS (`R7-esquema.txt`). Corrección: reemplazar la evidencia.
+
+### R7-08 · Baja · Mensaje de AP-CU51-07 obsoleto
+- Dónde: `CierreDiarioDesdeContabilidad.java:47` «… y el cierre diario no modela moneda.» — ahora sí la modela (guarda UNA).
+- Corrección: «…el cierre diario guarda una sola moneda por día.» (el javadoc y el YAML ya se actualizaron; el mensaje no).
+
+### R7-09 · Baja · Reversibilidad del cambio de esquema no declarada (97.3.1)
+- Dónde: `scripts/generar_ddl.py:84` / `sql/15_infra/columnas_agregadas.sql` (`ADD COLUMN IF NOT EXISTS`). Sin plan de vuelta escrito.
+- Corrección: declarar en el reporte la vuelta (`ALTER TABLE nucleo_financiero.cierre_diario DROP COLUMN moneda` + revertir la entrada; aditivo, sin pérdida previa) y su orden (antes revertir el código que la escribe).
+
+### R7-10 · Info · Modelo Java generado con `@NotNull` sobre un campo nullable; enum Dart cerrado
+- `…/build/generated/openapi/…/CierreDiarioEnLista.java` `getMoneda()` lleva `@NotNull`: si algún día se valida la respuesta, el `null` legítimo fallaría. En Dart, `$enumDecode` lanzará ante una moneda nueva (p. ej. si `Moneda` suma un valor): agregar un valor al `enum` será un cambio incompatible para clientes Dart. Solo registrar.
+
+### R7-11 · Info · Evidencia contradictoria en H1.S2.M1
+- `…/evidencia/H1.S2.M1-clientes.txt` muestra ` M …/aportaya_cliente_nucleofinanciero.dart` y debajo «(vacio = el barril no cambia…)». Ajustar el texto.
+
+## Cuenta por severidad
+
+| Bloqueante | Alta | Media | Baja | Info |
+|---|---|---|---|---|
+| 0 | 4 (R7-01..04) | 2 (R7-05, R7-06) | 3 (R7-07..09) | 2 (R7-10, R7-11) |
+
+Para integrar: corregir R7-01..R7-04 (todos son derivados o datos de prueba, ninguno toca lógica) y, recomendado
+antes del merge, R7-05.
+
+## Índice de evidencia (`evidencia/`)
+
+- `R2-regresion.txt` — regresión completa reproducida (+ `raw-regresion.log`).
+- `R6-mutantes.txt` — M1..M4.
+- `R7-esquema.txt` — actualización dev→rama con fila previa, idempotencia, ausencia de CHECK.
+- `R7-verificadores.txt` — `generar_ddl` y postman sin diff; verificadores (incluye `verificar_criterios` exit 1).
+- `R6d-verificar-criterios.txt` — 6d rama vs `dev`.
+- `R8-catalogo-operaciones.txt` — paso CI de operaciones.
+- `R8b-catalogo-datos.txt` — paso CI 6i.
+- `R11-ejemplos-simulado.txt` — ejemplos del simulado contra el esquema, rama vs `dev`.
+- `R9-muestra-barrido.txt` — 7 líneas del barrido.
+
+## No cubierto
+
+- `vitest` real del simulado y del backoffice (sin `node_modules`): se usó un arnés equivalente con ajv.
+- Compilación del cliente Dart (`dart`/`build_runner` no instalados): solo inspección del código generado.
+- Integración real con `aportes` (los tests usan el doble `AportesDoble`, igual que EJEC-7).
+- El 500 por `Moneda.valueOf` con un valor inválido no se ejercitó por HTTP (R7-05).
+- Despliegue en TEST y comportamiento de la UI del backoffice.

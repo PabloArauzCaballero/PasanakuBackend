@@ -1,0 +1,30 @@
+== servicios/aportes/src/main/resources/openapi/aportes.yaml:799
+        comisionFija:       { type: string, pattern: '^\d+\.\d{2}$' }
+== servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml:1522
+          type: [string, 'null']
+== servicios/garantia/src/main/resources/openapi/garantia.yaml:769
+        montoQueLaLevanta: { type: string, pattern: '^-?\d+\.\d{2}$' }
+== servicios/grupos/src/main/resources/openapi/grupos.yaml:1379
+        fondoPorPeriodo: { type: string, pattern: '^-?\d+\.\d{2}$' }
+== servicios/organizador/src/main/resources/openapi/organizador.yaml:697
+        limiteDeMonto:  { type: string, pattern: '^-?\d+\.\d{2}$' }
+== servicios/tarifas/src/main/resources/openapi/tarifas.yaml:780
+        totalCobrado:  { type: string, pattern: '^-?\d+\.\d{2}$' }
+== servicios/tarifas/src/main/resources/openapi/tarifas.yaml:781
+        ingresoNeto:   { type: string, pattern: '^-?\d+\.\d{2}$' }
+== contexto cumplimiento.yaml:1518-1526
+        categoria:     { type: string, enum: [COMISION, OPERACION_NO_RECONOCIDA, SALDO, SERVICIO, DATOS_PERSONALES, GRUPO] }
+        producto:      { type: string }
+        canalIngreso:  { type: string, enum: [APP, WEB, TELEFONO, PRESENCIAL, CORREO] }
+        montoReclamado:
+          type: [string, 'null']
+          pattern: '^\d+\.\d{2}$'
+          description: Cadena decimal. La moneda no esta modelada en reclamo_cliente (A-7).
+        estado:        { type: string, enum: [INGRESADO, EN_ANALISIS, RESPONDIDO, CERRADO, ELEVADO] }
+        fechaIngreso:  { type: string, format: date-time }
+== ¿moneda hermana en los esquemas muestreados? (grep moneda ±12 líneas)
+aportes/src/main/resources/openapi/aportes.yaml:799: 0 menciones de moneda
+garantia/src/main/resources/openapi/garantia.yaml:769: 0 menciones de moneda
+grupos/src/main/resources/openapi/grupos.yaml:1379: 0 menciones de moneda
+organizador/src/main/resources/openapi/organizador.yaml:697: 0 menciones de moneda
+tarifas/src/main/resources/openapi/tarifas.yaml:780: 0 menciones de moneda

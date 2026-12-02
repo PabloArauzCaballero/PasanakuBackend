@@ -1,0 +1,24 @@
+# Arnés mínimo que replica packages/simulado/pruebas/ejemplos-contra-esquema.spec.ts (ajv 2020, strict:false, allErrors, formats)
+$ node validar.mjs <rama EJEC-7 @2119b2aa>
+listarCierresDiarios/ok (200): FAIL · data/items/0 must have required property 'moneda'
+listarCierresDiarios/vacio (200): PASS
+listarCierresDiarios/adverso (200): FAIL · data/items/0 must have required property 'moneda'
+listarCierresDiarios/rechazo (422): PASS
+listarReversos/ok (200): FAIL · data/items/0 must have required property 'moneda'
+listarReversos/vacio (200): PASS
+listarReversos/adverso (200): FAIL · data/items/0 must have required property 'moneda'
+listarReversos/rechazo (422): PASS
+fallos=4
+exit=1
+
+$ node validar.mjs <origin/dev @da44e755>
+listarCierresDiarios/ok (200): PASS
+listarCierresDiarios/vacio (200): PASS
+listarCierresDiarios/adverso (200): PASS
+listarCierresDiarios/rechazo (422): PASS
+listarReversos/ok (200): PASS
+listarReversos/vacio (200): PASS
+listarReversos/adverso (200): PASS
+listarReversos/rechazo (422): PASS
+fallos=0
+exit=0

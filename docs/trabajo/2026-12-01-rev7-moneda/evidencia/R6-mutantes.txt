@@ -1,0 +1,40 @@
+=== M1 · BOB literal (reproduce el mutante declarado)
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+-                totales.map(RecaudoDelDia.PorMoneda::moneda),
++                totales.map(t -> bo.aportaya.plataforma.dominio.Moneda.BOB),
+-                        f.get("moneda", String.class).trim(),
++                        "BOB",
+-                        f.get("moneda", String.class).trim(),
++                        "BOB",
+gradle exit=1
+integrationTest tests= 31 failures= 2 errors= 0 skipped= 0
+   FAIL bo.aportaya.nucleofinanciero.CU14ReversosTest :: Dado un reverso de una transaccion en USD · Cuando Auditoría lista los reversos · Entonces el monto viaja con moneda USD, la de la transacción original del mayor
+   FAIL bo.aportaya.nucleofinanciero.CU51CierreDesdeContabilidadTest :: Dado un día cuyo recaudo informado por aportes es en USD · Cuando Contabilidad lo cierra · Entonces el cierre guarda USD, la moneda del dueño del dato, no un BOB supuesto
+archivos sucios tras revertir: 0
+=== M2 · CierreDiarioRepositorio no guarda moneda
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+-                .set(DSL.field("moneda", String.class), moneda.orElse(null))
++                .set(DSL.field("moneda", String.class), (String) null)
+gradle exit=1
+integrationTest tests= 27 failures= 4 errors= 0 skipped= 0
+   FAIL bo.aportaya.nucleofinanciero.CU51CierresTest :: Dados dos días cerrados · Cuando Contabilidad lista los cierres diarios · Entonces los recibe del más reciente al más antiguo con sus totales
+   FAIL bo.aportaya.nucleofinanciero.CU51CierresTest :: Dado un día cerrado con recaudo en USD y otro sin recaudo · Cuando Contabilidad lista los cierres · Entonces el primero trae moneda USD y el segundo moneda vacía, nunca BOB supuesto
+   FAIL bo.aportaya.nucleofinanciero.CU51CierreDesdeContabilidadTest :: Dado un día terminado con la custodia cuadrada y aportes que informa Bs 1.000 recaudados sin excepciones · Cuando Contabilidad lo cierra desde el backoffice · Entonces el cierre queda cuadrado con los totales de aportes, no con cifras del cliente
+   FAIL bo.aportaya.nucleofinanciero.CU51CierreDesdeContabilidadTest :: Dado un día cuyo recaudo informado por aportes es en USD · Cuando Contabilidad lo cierra · Entonces el cierre guarda USD, la moneda del dueño del dato, no un BOB supuesto
+archivos sucios tras revertir: 0
+=== M3 · controller publica moneda null en cierres
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+-                    r.setMoneda(c.moneda()
++                    r.setMoneda(java.util.Optional.<bo.aportaya.plataforma.dominio.Moneda>empty()
+gradle exit=1
+webTest tests= 18 failures= 1 errors= 0 skipped= 0
+   FAIL bo.aportaya.nucleofinanciero.web.CustodiaControllerWebTest :: 200: los cierres van con importes como cadena y su moneda al lado (EJEC-7), sin cursor en la ultima pagina
+archivos sucios tras revertir: 0
+=== M4 · sin guarda importe-sin-moneda en EntradaCierre
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+-            if (moneda.isEmpty()
++            if (false && moneda.isEmpty()
+gradle exit=1
+integrationTest tests= 4 failures= 1 errors= 0 skipped= 0
+   FAIL bo.aportaya.nucleofinanciero.CU51RechazosTest :: invalido EJEC-7: un cierre con importes y sin moneda no se puede ni construir (regla 91.1.2)
+archivos sucios tras revertir: 0

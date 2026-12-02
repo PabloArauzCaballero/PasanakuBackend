@@ -1,0 +1,6 @@
+$ PGPASSWORD=… BD_URL_ADMIN default (127.0.0.1:5433, esquema EJEC-7 aplicado) ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest --continue   (rama @2119b2aa; integración con Testcontainers postgres:16)
+BUILD SUCCESSFUL in 3m 8s
+exit=0
+test tests= 109 failures= 0 errors= 0 skipped= 0
+webTest tests= 113 failures= 0 errors= 0 skipped= 0
+integrationTest tests= 516 failures= 0 errors= 0 skipped= 0
