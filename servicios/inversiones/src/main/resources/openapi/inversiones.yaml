@@ -35,7 +35,7 @@
 openapi: 3.1.0
 info:
   title: inversiones
-  version: 1.1.1
+  version: 1.2.0
   description: >-
     Servicio inversiones. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -50,6 +50,13 @@ info:
     publicado EN la moneda de la posicion, y `moneda` sale de esa fila. Un precio en otra moneda no valora
     ni estima: `valoracion` se omite (CU-123) o responde AP-CU127-02 (CU-127), y una liquidacion cuyo valor
     del dia esta en otra moneda responde AP-CU125-02.
+
+
+    1.2.0 (2026-12-02) · EJEC-7b (regla 91.1.2): el reporte fiscal (CU-128) sumaba comprobantes de todas las
+    monedas del titular en un solo total etiquetado BOB. ADITIVO: `ReporteFiscal.totalesPorMoneda[]` (requerido)
+    trae un renglon por moneda. `totales` pasa a nullable y deprecated: null si el periodo tiene comprobantes en
+    mas de una moneda; los cuatro montos de `conciliacion` tambien son null en ese caso (los conteos y `cuadra`
+    siguen). Un periodo sin comprobantes informa ceros en BOB, como antes. El CSV trae una fila TOTAL por moneda.
 
 servers:
   - url: /api/v1
@@ -771,15 +778,27 @@ components:
         comision:          { $ref: '#/components/schemas/Dinero' }
         perdidaRealizada:  { $ref: '#/components/schemas/Dinero' }
         netoAcreditado:    { $ref: '#/components/schemas/Dinero' }
+    TotalesFiscalesPorMoneda:
+      type: object
+      additionalProperties: false
+      description: Totales y montos de conciliacion de UNA moneda; cada comprobante suma solo en el renglon de la suya.
+      required: [moneda, totales, debitadoSegunComprobantes, debitadoEnLibro, acreditadoSegunComprobantes, acreditadoEnLibro]
+      properties:
+        moneda:                      { type: string, enum: [BOB, USD] }
+        totales:                     { $ref: '#/components/schemas/TotalesFiscales' }
+        debitadoSegunComprobantes:   { $ref: '#/components/schemas/Dinero' }
+        debitadoEnLibro:             { $ref: '#/components/schemas/Dinero' }
+        acreditadoSegunComprobantes: { $ref: '#/components/schemas/Dinero' }
+        acreditadoEnLibro:           { $ref: '#/components/schemas/Dinero' }
     ConciliacionConElLibro:
       type: object
       additionalProperties: false
       required: [debitadoSegunComprobantes, debitadoEnLibro, acreditadoSegunComprobantes, acreditadoEnLibro, lineasPendientesEnLibro, lineasConDiferencia, distribucionesConDiscrepancia, cuadra]
       properties:
-        debitadoSegunComprobantes:    { $ref: '#/components/schemas/Dinero' }
-        debitadoEnLibro:              { $ref: '#/components/schemas/Dinero' }
-        acreditadoSegunComprobantes:  { $ref: '#/components/schemas/Dinero' }
-        acreditadoEnLibro:            { $ref: '#/components/schemas/Dinero' }
+        debitadoSegunComprobantes:    { oneOf: [{ $ref: '#/components/schemas/Dinero' }, { type: 'null' }], description: 'null si hay comprobantes en mas de una moneda (desde 1.2.0): ver totalesPorMoneda.' }
+        debitadoEnLibro:              { oneOf: [{ $ref: '#/components/schemas/Dinero' }, { type: 'null' }], description: 'null si hay comprobantes en mas de una moneda (desde 1.2.0): ver totalesPorMoneda.' }
+        acreditadoSegunComprobantes:  { oneOf: [{ $ref: '#/components/schemas/Dinero' }, { type: 'null' }], description: 'null si hay comprobantes en mas de una moneda (desde 1.2.0): ver totalesPorMoneda.' }
+        acreditadoEnLibro:            { oneOf: [{ $ref: '#/components/schemas/Dinero' }, { type: 'null' }], description: 'null si hay comprobantes en mas de una moneda (desde 1.2.0): ver totalesPorMoneda.' }
         lineasPendientesEnLibro:      { type: integer }
         lineasConDiferencia:          { type: integer }
         distribucionesConDiscrepancia: { type: integer }
@@ -787,14 +806,25 @@ components:
     ReporteFiscal:
       type: object
       additionalProperties: false
-      required: [desde, hasta, lineas, totales, conciliacion, origenDatos, aptoProduccion, notaFiscal]
+      required: [desde, hasta, lineas, totales, totalesPorMoneda, conciliacion, origenDatos, aptoProduccion, notaFiscal]
       properties:
         desde:         { type: string, format: date }
         hasta:         { type: string, format: date }
         lineas:
           type: array
           items: { $ref: '#/components/schemas/LineaFiscal' }
-        totales:       { $ref: '#/components/schemas/TotalesFiscales' }
+        totales:
+          deprecated: true
+          description: >-
+            Los totales del periodo, en la moneda de sus comprobantes. null si hay comprobantes en mas de una
+            moneda (desde 1.2.0): usar `totalesPorMoneda`, que nunca suma monedas distintas.
+          oneOf:
+            - { $ref: '#/components/schemas/TotalesFiscales' }
+            - { type: 'null' }
+        totalesPorMoneda:
+          type: array
+          description: Un renglon por moneda, ordenado por moneda; vacio si el periodo no tiene comprobantes (desde 1.2.0).
+          items: { $ref: '#/components/schemas/TotalesFiscalesPorMoneda' }
         conciliacion:  { $ref: '#/components/schemas/ConciliacionConElLibro' }
         origenDatos:   { type: string, enum: [SINTETICO, VERIFICADO] }
         aptoProduccion: { type: boolean }

@@ -36066,10 +36066,17 @@
         },
         {
           "nombre": "totales",
-          "tipo": "TotalesFiscales",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo totales de la operación"
+          "descripcion": "Los totales del periodo, en la moneda de sus comprobantes. null si hay comprobantes en mas de una moneda (desde 1.2.0): usar `totalesPorMoneda`, que nunca suma monedas distintas."
+        },
+        {
+          "nombre": "totalesPorMoneda",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Un renglon por moneda, ordenado por moneda; vacio si el periodo no tiene comprobantes (desde 1.2.0)."
         },
         {
           "nombre": "conciliacion",
@@ -36111,15 +36118,10 @@
       "lineas": [
         {}
       ],
-      "totales": {
-        "principalSuscrito": {},
-        "principalDevuelto": {},
-        "interes": {},
-        "impuesto": {},
-        "comision": {},
-        "perdidaRealizada": {},
-        "netoAcreditado": {}
-      },
+      "totales": "Ejemplo de texto",
+      "totalesPorMoneda": [
+        {}
+      ],
       "conciliacion": {
         "debitadoSegunComprobantes": {},
         "debitadoEnLibro": {},
