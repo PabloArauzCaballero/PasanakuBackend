@@ -86,7 +86,7 @@ deja de fallar y P5 pasa **sin** el doble de apertura, con el mayor cuadrado.
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | REPORTE.md con avance primero | report gate pasa | `python3 .claude/hooks/report_gate.py --self-test` | HECHO (report_gate self-test PASS) |
-| H4.S1.M2 | Push de la rama | rama en el remoto | `git ls-remote origin claude/mvp-ejec8-apertura-periodo` | TODO |
+| H4.S1.M2 | Push de la rama | rama en el remoto | `git ls-remote origin claude/mvp-ejec8-apertura-periodo` | HECHO (`git ls-remote` → 9e78bdaf refs/heads/claude/mvp-ejec8-apertura-periodo) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

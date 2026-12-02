@@ -1,4 +1,4 @@
-> **AVANCE: 14 / 15 — 93,3 %.** (falta solo H4.S1.M2, el push de la rama, que se verifica después de escribir este reporte).
+> **AVANCE: 15 / 15 — 100 %.** (P4b·verificación pública sigue en FAIL por B2, ajeno a este trabajo; P6·acreditación BLOCKED por diseño).
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
@@ -75,7 +75,8 @@
 | H3.S1.M2 | Recorrido real tras el arreglo | `python3 scripts/ciclo_central_recorrido.py` ×2 | P5·apertura PASS, P5 PASS sin doble; [diff-tablas-despues.txt](./evidencia/diff-tablas-despues.txt) TABLAS IDENTICAS |
 | H3.S1.M3 | Cuadre | consultas en [despues-base.txt](./evidencia/despues-base.txt) | 0 descuadrados; asientos 29-31 100.00/100.00 |
 | H3.S1.M4 | Aportes reales del periodo 2 | stack desde cero (`--bajar` + `--sin-build`) + recorrido ×2 | P7 PASS, [recorrido-final-1.txt](./evidencia/recorrido-final-1.txt), [recorrido-final-2.txt](./evidencia/recorrido-final-2.txt), [diff-tablas-final.txt](./evidencia/diff-tablas-final.txt) |
-| H4.S1.M1 | Este reporte | `python3 .claude/hooks/report_gate.py --self-test` | ver Evidencia |
+| H4.S1.M1 | Este reporte | `python3 .claude/hooks/report_gate.py --self-test` | PASS «14 PASS, 0 FAIL» |
+| H4.S1.M2 | Rama publicada | `git ls-remote origin claude/mvp-ejec8-apertura-periodo` | PASS «9e78bdaf… refs/heads/claude/mvp-ejec8-apertura-periodo» |
 
 ## A medias
 
@@ -85,7 +86,6 @@ ninguna
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H4.S1.M2 | TODO al escribir esto | push de la rama (se verifica con `git ls-remote` y se actualiza este reporte) |
 | Generación automática de las cuotas 2..N al abrirse el periodo | fuera de alcance (F2.L1.M04 del plan de correcciones) | evento `grupos.periodo_abierto` + consumidor en `aportes`; hoy la cuota la genera `POST /aportes/periodos/{id}/obligaciones` (operaciones, decisión O2-O2), que **ahora sí** responde 200 |
 | Transiciones `ABIERTO → EN_GRACIA → CERRADO/LIQUIDADO` | no implementadas (fuera de alcance) | dueño de `grupos` + producto |
 | B2, B3, B4 de EJEC5 | ajenos | sus dueños |
