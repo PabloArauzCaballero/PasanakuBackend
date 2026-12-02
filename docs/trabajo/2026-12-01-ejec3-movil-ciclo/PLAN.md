@@ -123,3 +123,16 @@ Hecho de contrato: no hay lectura de la obligación de una persona (`EstadoDelPa
 | H6.S1.M5 | UX-M-05(enlace)/M-12/M-13(registro): enlace vencido con estado propio; límite 0 explica causa | Textos verdaderos | tests de enlace y mis grupos | HECHO — M-05 enlace (AP-CU69-11 → «Este enlace ya no sirve» + «Escanear otro QR»), M-12, M-13 parcial (faltan campos en DetalleEnlaceDelGrupo); +54 regresión del alcance |
 | H6.S1.M6 | UX-M-06/M-16/M-14…: lo que vive en `packages/diseno_flutter` se registra (fuera de alcance) | Registrado con ID | REPORTE | HECHO — registrado en REPORTE §UX (M-06, M-08, M-14, M-16, M-17, M-18, M-24, M-26) |
 | H6.S1.M7 | Gates + capturas por paso + reporte + aviso | verde | gates.txt | HECHO — evidencia/gates-ux.txt (+1015), capturas +70 miradas |
+
+## H7 — Vuelta 3: REV-3 FAIL (informe `claude/mvp-rev3-movil` @ 46604ca6), contratos reales
+**CA:** La app consume los contratos reales (aportes 1.1.0 lecturas de obligación, entregas 2.4.0 `mi-cobro`, grupos 2.0.0 orden por calificación); nunca inventa importe/moneda ni afirma disponibilidad o ausencia de cuenta sin dato; la persona no se auto-verifica; no queda sorteo; Campo con nombre accesible y cabecera correcta al cambiar de tema.
+**DoD:** tests dirigidos por hallazgo + gates de la app + `ci_pasos.sh` «FALLOS: ninguno» + recorrido contra el stack real si levanta (si no, declarado contra doble del contrato real). **Estado:** EN CURSO
+Desvío registrado: el merge completo de ejec10 y ejec11 sobre ejec1 choca en archivos de backend ajenos (sql, scripts, planes); se trajeron SOLO `entregas.yaml` 2.4.0 y `grupos.yaml` 2.0.0 de esas ramas (ejec1 sí mergeada entera).
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Aporte contra contrato real (R3-01/02/12/13/14/15/16) | cliente generado, paginado, 404; sin defaults de importe | tests de aporte | TODO |
+| H7.S1.M2 | Cobro contra contrato real (R3-02/03/04/05/12/17/18/26) | 403/503/turnoNumero null; sin auto-verificación | `cobrar_mi_turno_test` | TODO |
+| H7.S1.M3 | Retiro del sorteo + Orden de cobro + Mi calificación + Iniciar + AP-CU137-01 (R3-06, R3-10, R3-21) | sin «sorteo» en lib | grep + tests de grupo | TODO |
+| H7.S1.M4 | Paquete de diseño: Campo accesible (R3-19/R3-11), cabecera en cambio de tema (R3-08), fecha (R3-20), reloj (R3-22) | nombre = etiqueta; color por build | tests del paquete | TODO |
+| H7.S1.M5 | Gates + `ci_pasos.sh` + stack real o doble declarado + REPORTE corregido (R3-07) + aviso | FALLOS: ninguno | salidas pegadas | TODO |
