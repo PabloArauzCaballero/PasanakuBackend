@@ -907,6 +907,12 @@ ALTER TABLE cierre_diario
 -- liquidaciones de antes y en un mes sin movimientos; CU-35 guarda la unica moneda del mes.
 ALTER TABLE liquidacion_ingresos
   ADD CONSTRAINT ck_liquidacion_ingresos_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+-- EJEC-7c (P-27 de Pablo, 2026-12-02) · un mes con dos monedas se liquida POR SEPARADO, una
+-- liquidacion por moneda y sin tipo de cambio. La unicidad pasa de (periodo) a (moneda, periodo)
+-- NULLS NOT DISTINCT, que el modelo genera desde <<UQ+moneda>> en 30_indices; aca se retira el
+-- unico viejo, que impedia la segunda moneda del mismo mes. Un mes vacio (moneda NULL) sigue
+-- siendo uno solo.
+DROP INDEX IF EXISTS tarifas.uq_liquidacion_ingresos_periodo;
 -- EJEC-7b (B-10, 2026-12-02) · cumplimiento, mismo patron. entorno_prueba_regulado.moneda:
 -- NULL hasta que cumplimiento la cargue con procedencia (dato regulatorio, DECISION_REQUIRED;
 -- no se siembra ni se supone BOB). reclamo_cliente.moneda: la que declara CU-52 junto al monto;
