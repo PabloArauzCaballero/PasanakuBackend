@@ -228,7 +228,7 @@
    "id": "H2.S1.M24",
    "paso": "5 Aporte QR",
    "superficie": "Backend",
-   "microtarea": "B-15 apertura de periodo (corte del ciclo real)",
+   "microtarea": "B-15 apertura de los periodos 2..N (el periodo 1 ya paga en real)",
    "estado": "EN CURSO",
    "hecho": 0
   },
@@ -292,7 +292,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 01:00 UTC"
+   "value": "2026-12-02 01:04 UTC"
   },
   {
    "label": "Origen",
