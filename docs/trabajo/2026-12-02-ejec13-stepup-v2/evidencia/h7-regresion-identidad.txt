@@ -1,0 +1,13 @@
+$ ./gradlew --no-daemon :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue
+1.ª corrida: BUILD FAILED — BarridoTest tamano-archivo: StepUpV2Test.java 350, StepUpV2ContratoConsumidoresTest.java 379 (límite 300).
+Clasificación: PRODUCT_BUG (de este cambio: los tests nuevos excedieron el límite de tamaño). Corrección: los casos R10-26 pasan a StepUpV2SinDineroTest (3) y contrato/StepUpV2ContratoVerificarCuentaTest (4), sin cambiar ninguna aserción.
+
+2.ª corrida: rc=0
+BUILD SUCCESSFUL in 2m 4s
+integrationTest tests=329 skipped=0 failures=0 errors=0
+test tests=195 skipped=0 failures=0 errors=0
+testBarrido tests=3 skipped=0 failures=0 errors=0
+webTest tests=237 skipped=0 failures=0 errors=0
+  > Task :servicios:identidad:jacocoTestCoverageVerification
+  > Task :servicios:identidad:spotlessCheck
+  > Task :servicios:identidad:testBarrido
