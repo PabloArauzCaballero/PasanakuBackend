@@ -35,7 +35,7 @@ inverso exacto, se adopta como antes.
 cuando el contrato lo expone, entonces trae `moneda` ISO-4217 de su fuente real, sin quitar ni renombrar nada. Inversiones:
 se decide con evidencia si sus 5 campos son importes.
 **DoD:** por servicio: compila, tests dirigidos y regresión del servicio con `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno».
-**Estado:** EN CURSO
+**Estado:** HECHO (aportes y grupos fuera de alcance; 3 DECISION_REQUIRED registradas)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -77,7 +77,7 @@ Reglas comunes, mismo patrón que nucleo-financiero 1.6.0:
 | H2.S4.M1 | cumplimiento · los 5 campos; columnas `entorno_prueba_regulado.moneda`, `reclamo_cliente.moneda` y `reporte_regulatorio.moneda` | dirigidas en verde | regresión de cumplimiento `--rerun-tasks` | HECHO (`evidencia/H2-S4-cumplimiento-regresion.txt`: test 16, webTest 99, integrationTest 366 en verde en la 2.ª corrida; la 1.ª dio 7 rojos en CU52BandejaTest por dependencia de orden PREEXISTENTE, `FixturaDeUif.limpiar` borra `acta_comite`, que es append-only; 5 mutantes muertos; verificadores exit 0) |
 | H2.S5.M1 | organizador · los 2 campos; columna `organizador.moneda` | dirigidas en verde | regresión de organizador `--rerun-tasks` | HECHO (`evidencia/H2-S5-organizador-regresion.txt`: test 15, webTest 51, integrationTest 124 en verde; 3 mutantes muertos; verificadores exit 0) |
 | H2.S3.M2 | Criterios gherkin faltantes de inversiones (CU-123/127) y garantia (CU-27): los lotes `86a16e94` y `587fecb9` se commitearon SIN correr el paso 6d (error de proceso mío) | `verificar_criterios.py` exit 0 | `python3 scripts/verificar_criterios.py` | HECHO («Sin divergencias») |
-| H2.S6.M1 | Derivados (DDL, catálogos, postman, clientes, barrido) + `ci_pasos.sh` «FALLOS: ninguno» + regresión de nucleo-financiero `--rerun-tasks` | todo en verde | `evidencia/H2-*` | TODO |
+| H2.S6.M1 | Derivados (DDL, catálogos, postman, clientes, barrido) + `ci_pasos.sh` «FALLOS: ninguno» + regresión de nucleo-financiero `--rerun-tasks` | todo en verde | `evidencia/H2-*` | HECHO (`evidencia/H2-S6-ci-pasos.txt` «FALLOS: ninguno» @457515c7; `H2-S6-regresion-nucleo-rerun.txt` 751/751; `H2-S6-ci-12-clientes.txt` exit 0) |
 
 **Ejecución:** un servicio a la vez (un solo build de Gradle a la vez, regla 70 + CLAUDE.md). Cada servicio lo
 implementa un subagente con contrato explícito y archivos disjuntos, de a uno; la sesión principal revisa el diff,
