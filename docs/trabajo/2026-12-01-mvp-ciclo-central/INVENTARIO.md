@@ -43,6 +43,8 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 
 | B-36 | **El imputado no puede ver su propio expediente de incumplimiento** (RLS de `registro_incumplimiento`: PARTICIPANTE=0) → `presentarDescargo` falla en producción: debido proceso roto (91.4) | EJEC-1 (EJ1-N2 ampliado) | S1 | EJEC-1 |
 | P-15 | `movimiento_fondo`: el CHECK de clave no se puede validar sobre filas viejas (R-AUD-01 impide el UPDATE): se recomienda dejarlo NOT VALID | decisión | Pablo |
+| B-39 | **`aportes` no expone la lectura de las obligaciones de una persona** (`GET /aportes/obligaciones/{id}`, obligaciones abiertas del participante): con UX-M-02 corregido (monto ya no sale de la URL), la app real no puede pagar (404 AP-VAL-05) | EJEC-3 | S1 | EJEC-1 (encolada tras B-36) |
+| B-40 | `DetalleEnlaceDelGrupo` sin cupos totales, inicio, día de cobro ni organizador (UX-M-13): la persona no tiene datos para decidir unirse | EJEC-3 | S2 | EJEC (grupos, con B-19) |
 | B-22 | ERP: `CobranzasRepositorio:63` y `ComprasRepositorio:181` hacen `FOR UPDATE` sin privilegio → 42501 con `svc_erp` (REV-1, 2.ª vuelta) | REV-1 | S2 | EJEC (ERP, próximo lugar) |
 | B-23 | **Corregido por EJEC-1 @ 8b7fe366 (notas=1 con RESPONSABLE_RIESGOS; sin factura → AP-CU33-03 sin escribir), pendiente 3.ª vuelta de REV-1.** **CU-33 devuelve la comisión SIN nota de crédito** si el rol no es BACKOFFICE/CUMPLIMIENTO/AUDITOR (la RLS oculta la factura y el CU sigue); el único rol con `REVERSO_AUTORIZAR` en semillas es RESPONSABLE_RIESGOS → notas=0 | REV-1 | S1 (fiscal) | EJEC-1 (devuelta) |
 
@@ -146,7 +148,7 @@ Informe: rama `claude/mvp-revux1-movil` @ 992289ff, `docs/trabajo/2026-12-01-rev
 | UX-M-02 | Aportar toma el monto de la URL (`?monto`, default 0,00) en vez de la obligación del backend | Bloq (S1, dinero) | EJEC-3 |
 | UX-M-03 | Crear grupo fija en silencio cupos, día de cobro e inicio | Bloq | EJEC-3 |
 | UX-M-05..13 | Errores 422 genéricos, campo sin nombre accesible, contraste de chips, modo oscuro, «al día» con deuda, CTAs, textos | Alta | EJEC-3 |
-| B-19 | `DetalleDelGrupo` no trae próximo vencimiento, fecha/monto de mi turno ni pozo (UX-M-04): ampliar el contrato de `grupos` | Alta | EJEC (backend `grupos`) |
+| B-19 | (cola: junto con B-40, sesión de `grupos` cuando EJEC-11 termine) `DetalleDelGrupo` no trae próximo vencimiento, fecha/monto de mi turno ni pozo (UX-M-04): ampliar el contrato de `grupos` | Alta | EJEC (backend `grupos`) |
 
 ### C4 — Móvil
 | ID | Brecha | Origen | Sev | Dueño |
