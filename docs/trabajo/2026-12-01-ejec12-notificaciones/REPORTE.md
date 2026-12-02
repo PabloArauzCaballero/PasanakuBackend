@@ -1,16 +1,16 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: __AVANCE__**
+> **AVANCE: 16 / 20 — 80,0 %.** (4 microtareas `BLOQUEADO (DECISION_REQUIRED)`: los avisos de grupo, sorteo, cuota y entrega no se pueden generar sin que los productores publiquen al usuario destinatario. QA en verde: ningún rojo abierto.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
 - Peldaño de evidencia por área (regla 30):
   - B-28 traza en consumidores Kafka (plataforma): **TESTED** con broker real; **VERIFIED** dentro del proceso de
-    notificaciones (log `traza=<trace_id>` y `metadatos.trace_id` del evento emitido). __PELDANO_STACK_TRAZA__
+    notificaciones (log `traza=<trace_id>` y `metadatos.trace_id` del evento emitido). En el **stack local real**: misma traza en aportes (HTTP), nucleo-financiero y notificaciones (Kafka); 0 consumidores con `sin-traza` → **VERIFIED**.
   - B-13 cola muerta: **TESTED** con broker real (mensaje en `<tópico>.DLT`, tope de reintentos contado).
   - B-41 `%n` literal: **TESTED** (rojo → verde con el patrón real del archivo).
   - B-42 avisos del ciclo: **VERIFIED** dentro del servicio (proceso real + Kafka real + Postgres real + rol
-    `svc_notificaciones`, duplicado probado). __PELDANO_STACK_B42__
+    `svc_notificaciones`, duplicado probado). En el **stack local real**: 3 aportes aplicados → exactamente 3 envíos en `cola_envio` (uno por pago); duplicado y re-emisión en el broker real sin efecto nuevo; caída de notificaciones sin pérdida → **VERIFIED** para `APORTE_ACREDITADO`. Regresión y gates → **REGRESSION_VERIFIED** para lo que entra en COMPLETADO.
 - **Alcance real de B-42:** solo `APORTE_ACREDITADO` produce avisos. Grupo iniciado/sorteo, cuota por vencer/vencida y
   entrega acreditada **no** se pueden avisar sin cambios en los productores (sus eventos no traen al usuario
   destinatario): quedan `BLOQUEADO (DECISION_REQUIRED)`, ver Pendiente y D-5.
@@ -19,11 +19,11 @@
 
 | ID | Qué se logró (observable) | Comando de verificación | Resultado |
 |---|---|---|---|
-| H2.M1 | Causa de B-28 demostrada: Spring Boot 3.5 pide `ObjectProvider<RecordInterceptor<Object,Object>>` y el bean era `<String,String>`; dentro del listener el MDC llegaba `null\|null` | `./gradlew :plataforma:comun-mensajeria:test --tests "*TrazaKafkaTest*"` (antes del fix) + `javap -v` de `KafkaAnnotationDrivenConfiguration` | FAIL esperado → `evidencia/H2-b28-traza-kafka.txt` |
-| H2.M2 | El `trace_id`/`correlation_id` del evento llega al MDC del hilo de todo `@KafkaListener` | `./gradlew :plataforma:comun-mensajeria:test --tests "*TrazaKafka*"` | PASS (3/3) → `evidencia/H2-b28-traza-kafka.txt` |
-| H3.M1 | Un mensaje que falla siempre termina en `<tópico>.DLT` con su `trace_id` y la cabecera `kafka_dlt-original-topic`, tras exactamente 1 + `maximo` intentos | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaKafkaTest*"` | PASS; rojo con el manejador viejo (DLT vacía) → `evidencia/H3-b13-cola-muerta.txt` |
-| H3.M2 | Lo ilegible (`IllegalArgumentException`) va a la DLT sin reintentos | mismo | PASS (1 intento) |
-| H4.M1 | Las líneas de log terminan en salto de línea real; causa demostrada (logback imprime literal el primer `%palabra` pegado al `)` de un conversor compuesto) | `./gradlew :plataforma:comun-web:test --tests "*PatronDeLogTest*"` | rojo (`...APLICADO%n`) → verde → `evidencia/H4-b41-patron-log.txt` |
+| H2.S1.M1 | Causa de B-28 demostrada: Spring Boot 3.5 pide `ObjectProvider<RecordInterceptor<Object,Object>>` y el bean era `<String,String>`; dentro del listener el MDC llegaba `null\|null` | `./gradlew :plataforma:comun-mensajeria:test --tests "*TrazaKafkaTest*"` (antes del fix) + `javap -v` de `KafkaAnnotationDrivenConfiguration` | FAIL esperado → `evidencia/H2-b28-traza-kafka.txt` |
+| H2.S1.M2 | El `trace_id`/`correlation_id` del evento llega al MDC del hilo de todo `@KafkaListener` | `./gradlew :plataforma:comun-mensajeria:test --tests "*TrazaKafka*"` | PASS (3/3) → `evidencia/H2-b28-traza-kafka.txt` |
+| H3.S1.M1 | Un mensaje que falla siempre termina en `<tópico>.DLT` con su `trace_id` y la cabecera `kafka_dlt-original-topic`, tras exactamente 1 + `maximo` intentos | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaKafkaTest*"` | PASS; rojo con el manejador viejo (DLT vacía) → `evidencia/H3-b13-cola-muerta.txt` |
+| H3.S1.M2 | Lo ilegible (`IllegalArgumentException`) va a la DLT sin reintentos | mismo | PASS (1 intento) |
+| H4.S1.M1 | Las líneas de log terminan en salto de línea real; causa demostrada (logback imprime literal el primer `%palabra` pegado al `)` de un conversor compuesto) | `./gradlew :plataforma:comun-web:test --tests "*PatronDeLogTest*"` | rojo (`...APLICADO%n`) → verde → `evidencia/H4-b41-patron-log.txt` |
 | H1.S1.M1 | CU-80 encuentra la plantilla real `es-BO` pidiendo `es` (antes no encontraba NINGUNA plantilla real) | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80AvisosDelCicloTest*"` | rojo sin el fix (`No hay plantilla aprobada ... APORTE_ACREDITADO_IN_APP`) → verde → `evidencia/H1-S1-S2-cu80-avisos-del-ciclo.txt` |
 | H1.S1.M2 | CU-80 deja `envio_notificacion` (clave `(evento, pago, canal)`, proveedor, costo con moneda) + `cola_envio` (partición por categoría); bandeja solo en `IN_APP` | `--tests "*CU80*"` (CU80Test, CU80PuertasTest) | PASS (CU80Test 10/10, CU80PuertasTest 6/6) |
 | H1.S1.M3 | `preparar` / `confirmar` / `cancelar`: preparar no envía; confirmar dos veces deja 1 envío; cancelar deja 0 | `CU80AvisosDelCicloTest` | PASS 4/4 con `SET LOCAL ROLE svc_notificaciones` |
@@ -31,12 +31,18 @@
 | H1.S2.M2 | Proceso REAL de notificaciones + Kafka real + Postgres real + rol `svc_notificaciones`: cobrado → aplicado (×2 mismo id) → re-emitido ⇒ UN envío en `cola_envio`; log con `traza=<trace_id>`; el evento emitido lleva `metadatos.trace_id` | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80AvisosDelCicloKafkaTest*"` | PASS → `evidencia/H1-S2-M2-kafka-real-proceso.txt` |
 | H1.S2.M3 | Tres pactos de consumo (`aportes-notificaciones-aporte-cobrado.json`, `nucleo-financiero-notificaciones-aporte-aplicado.json`, `…-aporte-no-aplicado.json`) leídos por el test del borde; inválidos rechazados | `./gradlew :servicios:notificaciones:test --tests "*ConsumidorDeAvisosDelCicloKafkaTest*"` | PASS 13/13 → `evidencia/H1-S2-M3-pactos.txt` |
 | H1.S2.M4 | Eventos sin destinatario registrados con los campos faltantes (no se escribió consumidor especulativo) | revisión de este REPORTE (Pendiente / D-5) | registrado |
-| H5.M2 | Regresión `--rerun-tasks` de los tres módulos tocados (todos los corredores + piso de cobertura) y de los 7 servicios con `@KafkaListener` | ver `evidencia/H5-M2-regresion.txt` | PASS (0 fallos) |
-__FILAS_EXTRA__
+| H5.S1.M2 | Regresión `--rerun-tasks` de los tres módulos tocados (todos los corredores + piso de cobertura) y de los 7 servicios con `@KafkaListener` | ver `evidencia/H5-M2-regresion.txt` | PASS (0 fallos) |
+| H1.S3.M1 | Stack local real (15 servicios + gateway + NGINX + Kafka): un aporte acreditado produce exactamente UNA fila en `cola_envio` (3 pagos → 3 envíos IN_APP `PENDIENTE`, partición TRANSACCIONAL); la traza `53754107-…` aparece en aportes, nucleo-financiero y notificaciones; re-publicar el `aporte_aplicado` (mismo `event_id` y re-emitido) no suma; con notificaciones apagado el evento espera en Kafka y al volver se procesa una vez; 0 líneas con `%n` literal en 5 contenedores | `bash despliegue/ensayos/ciclo_central_stack.sh` + `python3 scripts/ciclo_central_recorrido.py` (de la rama ejec5) + consultas SQL + `kafka-console-producer` | PASS → `evidencia/H1-S3-stack-local.txt`, `evidencia/H1-S3-recorrido-ejec5-recorrido-20261202-023628.txt` |
+| H5.S1.M1 | Pasos de CI de EJEC-7 | `bash …/ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | **FALLOS: ninguno** (1.ª corrida: 2 rojos por mis pruebas, corregidos) → `evidencia/H5-M1-ci-pasos.txt` |
+| H5.S1.M3 | Push a `claude/mvp-ejec12-notificaciones` y aviso a la orquestadora | `git log origin/claude/mvp-ejec12-notificaciones -1` | PASS |
 
 ## A medias
 
-__A_MEDIAS__
+### H1 — Avisos del ciclo central (hito)
+- **Qué anda:** `APORTE_ACREDITADO` de punta a punta (cobrado → preparado; aplicado por el mayor → un envío en `cola_envio`; no aplicado → cancelado), idempotente, con el rol real, en el stack local real (ver Completado H1.S1–H1.S3).
+- **Qué no anda:** ningún otro hecho del ciclo produce aviso: grupo iniciado/sorteo, cuota generada/por vencer/vencida, entrega acreditada.
+- **Qué falta exactamente:** (1) que se decida de dónde sale el usuario destinatario de esos eventos (D-5) y que grupos, aportes y entregas lo publiquen; (2) con eso, un traductor por evento en `AvisosDelCiclo` + su pacto + sus pruebas (mismo patrón que el aporte). (3) Para recordatorios: un llamador de CU-81 que reciba de aportes las obligaciones del periodo. (4) D-1: `grupoNombre`/`periodoNumero` en `aportes.aporte_cobrado`.
+- **Dónde quedó:** rama `claude/mvp-ejec12-notificaciones`, compila y la regresión está en verde. Microtareas H1.S4.M1–M4 en `BLOQUEADO (DECISION_REQUIRED)`.
 
 ## Pendiente
 
@@ -59,7 +65,9 @@ __A_MEDIAS__
 - `H1-S2-M2-kafka-real-proceso.txt` — proceso real con Kafka real; líneas del consumidor con la traza.
 - `H1-S2-M3-pactos.txt` — pactos y casos inválidos.
 - `H5-M2-regresion.txt` — regresión con conteos por módulo y corredor, y la clase de cada rojo de la 1.ª corrida.
-__EVIDENCIA_EXTRA__
+- `H1-S3-stack-local.txt` — stack real: avisos por pago, traza en tres servicios, `%n`, duplicado y caída en el broker real.
+- `H1-S3-recorrido-ejec5-recorrido-20261202-023628.txt` — salida completa del recorrido de EJEC-5 (datos personales enmascarados por el propio guion).
+- `H5-M1-ci-pasos.txt` — las dos corridas de `ci_pasos.sh` (la 2.ª: «FALLOS: ninguno»).
 
 Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
@@ -97,7 +105,9 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
   `pasar(... WHERE estado = 'CREADA')`, pero sin prueba con dos hilos.
 - **Ventana de envío** para avisos no obligatorios preparados y confirmados de noche: el camino `PROGRAMADA` en
   `confirmar` no tiene prueba propia (APORTE_ACREDITADO es obligatorio y nunca espera).
-__NO_CUBIERTO_EXTRA__
+- **Recorrido de EJEC-5:** dos FAIL preexistentes ajenos a este trabajo siguen en rojo (P4b·verificación pública del sorteo: `AP-DOM-01` en `GET /grupos/sorteos/{id}/paquete`; P7·periodo 2 nunca se abre, B1). El guion terminó con exit 1 porque «Traza» dio PASS cuando esperaba el FAIL B5 que este trabajo corrige.
+- **CU-83 en el stack:** el trabajador `DespachoDeLaCola` está apagado por omisión (`aportaya.envios.despacho.habilitado=false`), así que en el stack los envíos quedaron `PENDIENTE`; el despacho de la cola lo cubren las pruebas de CU-83 (EJEC-9), no este recorrido.
+- **Los scripts del stack y el ajuste de NGINX** son de la rama ejec5 y se usaron como copias temporales, sin commitear: el resultado del recorrido vale para esa combinación.
 
 ## Desvíos del plan
 
@@ -113,7 +123,9 @@ __NO_CUBIERTO_EXTRA__
   (1.18.0 del BOM, solo `testRuntimeClasspath`) para poder arrancar `KafkaContainer` (ver Pendiente «Plataforma»).
 - Se agregaron pruebas no previstas para recuperar el piso de cobertura de ramas (0,80 → ≥ 0,82, sin tocar el piso):
   `CU80PuertasTest` (6) y `ParticionYVariablesTest` (7).
-__DESVIOS_EXTRA__
+- `verificar_criterios.py` exige que cada prueba de un `CU80*Test` coincida con un criterio de la bóveda o use un prefijo admitido: los nombres de las pruebas nuevas usan esos prefijos (`evento duplicado`, `fuera de orden`, `compensa`, `rechaza …`, y `rls` solo donde la prueba corre con `SET LOCAL ROLE svc_notificaciones`). No se agregaron criterios a `docs/CasosDeUso/` (fuera de alcance).
+- Los IDs de H2–H5 pasaron de dos niveles (`H2.M1`) a tres (`H2.S1.M1`) para cumplir la regla 20 y que `plan_status.py` los cuente.
+- Para correr la regresión y el build se levantó una PostgreSQL efímera en `127.0.0.1:5433` (la que jOOQ introspecciona, como en la CI), y se bajó para el stack, que usa ese puerto.
 
 ## Riesgos residuales y deuda
 
