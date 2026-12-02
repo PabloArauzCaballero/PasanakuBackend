@@ -1,0 +1,83 @@
+# Plan — B-08: DELETE legítimo sin GRANT en los roles `svc_*`
+
+- Fecha: 2026-12-02 · Repos afectados: PasanakuBackend · Rama: `claude/mvp-ejec9-grant-delete` (base `dev` da44e755)
+- Predecesores: `claude/mvp-ejec2-seguridad-rls` (`evidencia/b04-delete-sin-grant.txt`),
+  `claude/mvp-ejec6-rls-otros-servicios` (`evidencia/grant-delete-faltante.txt`).
+- Resultado observable: con el rol real del servicio (`SET LOCAL ROLE svc_*`), los casos de uso que borran
+  filas de tablas **no** append-only dejan de morir con `42501`; los que borrarían un registro que la ley obliga a
+  conservar siguen rechazados por la base y quedan registrados para rediseño.
+- Kill-test: `BEGIN; SET LOCAL ROLE svc_notificaciones; DELETE FROM notificaciones.cola_envio WHERE false;` sigue
+  dando `permission denied` después de aplicar `sql/aplicar.sql` regenerado.
+
+## Alcance
+- IN: sección de permisos de `scripts/generar_ddl.py` (`escribir_permisos_finales` y una constante a su lado);
+  `sql/00_base/03_permisos.sql` regenerado; tests de integración NUEVOS con rol real en notificaciones, identidad,
+  transparencia y cumplimiento; este directorio.
+- OUT: lógica de producto de los servicios (otras sesiones tienen ramas abiertas), `apps/**`, columnas/tablas en
+  `generar_ddl.py`, `scripts/modelo.py`, `verificar_seguridad.py`.
+- Ambigüedades registradas:
+  1. `cumplimiento.beneficiario_final` (CU-03): ¿se puede borrar la declaración anterior? Supuesto: **NO** —
+     R-AUD-08 (`docs/Restricciones.md:81`, Ley 393, 10 años) prohíbe depurar antes de la fecha de conservación, y
+     la declaración de beneficiario final es documentación de debida diligencia. Rediseño con vigencia.
+     Confirmar con Pablo / oficial de cumplimiento (`DECISION_REQUIRED`).
+  2. `identidad.rol_permiso` (CU-135): ejec2 lo dejó `DECISION_REQUIRED` (DELETE o vigencia). Supuesto: es tabla
+     de enlace sin datos propios; el rastro del cambio vive en la solicitud a cuatro ojos y en la bitácora →
+     GRANT DELETE. Confirmar con Pablo.
+  3. `identidad.factor_mfa` (CU-04): el DELETE de `FactorTotpRepositorio.java:60` lo elimina ejec2 (H2.S1.M5,
+     UPDATE de la fila pendiente). Supuesto: mínimo privilegio, **sin** GRANT; queda roto en `dev` hasta el merge
+     de ejec2.
+
+## Criterio de decisión por tabla
+| Clase | Ejemplo | Decisión |
+|---|---|---|
+| Append-only (`modelo.APPEND_ONLY`) o auditoría (91.1.3) | asiento, bitácora | NUNCA DELETE; rediseño |
+| Documento con obligación de conservación (R-AUD-08) | declaraciones KYC | NUNCA DELETE; rediseño con vigencia |
+| Cola técnica | `cola_envio` | GRANT DELETE (el rastro queda en `envio_notificacion`/`cola_muerta`) |
+| Tabla de enlace sin datos propios | `rol_permiso` | GRANT DELETE |
+| Proyección recalculable desde un libro append-only | `puntaje_reputacion`, `componente_score` | GRANT DELETE |
+| Tabla de seguridad cuyo DELETE ya se elimina por código en otra rama | `factor_mfa` | sin GRANT |
+
+## H1 — Los `svc_*` pueden borrar lo que el código borra legítimamente, y nada más
+**CA:** Dado el esquema regenerado, cuando cada caso de uso inventariado corre con su rol real, entonces los de
+tablas borrables completan y los de tablas protegidas siguen rechazados con `42501`.
+**DoD:** inventario pegado · `generar_ddl.py` exit 0 · aplicar ×2 exit 0 · deriva 0 · tests dirigidos con rol
+real antes/después · `verificar_boveda.py` y `verificar_seguridad.py` exit 0.
+**Estado:** TODO
+
+### H1.S1 — Inventario
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Cruzar todo `DELETE`/`deleteFrom` de `servicios/**/src/main` y `plataforma/**` con `has_table_privilege` del `svc_*` dueño | Tabla con cada sitio, privilegio actual y decisión | `python3 evidencia/inventario.py` contra la base local → tabla pegada | HECHO — evidencia/h1s1m1-inventario-antes.txt (8 sitios, 6 tablas) |
+| H1.S1.M2 | Cruzar los `ON CONFLICT … DO UPDATE` con UPDATE por columna y APPEND_ONLY | Lista con 0 casos sin privilegio o 0 casos documentados | consulta `has_column_privilege` pegada | HECHO — evidencia/h1s1m2-on-conflict-do-update.txt (8 casos, 0 problemas) |
+
+### H1.S2 — Fuente única de permisos
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | `BORRABLES` en la sección de permisos de `generar_ddl.py` + GRANT DELETE emitido; el generador falla si una tabla borrable es append-only o no existe | `03_permisos.sql` contiene exactamente 4 `GRANT DELETE`; un borrable append-only aborta | `python3 scripts/generar_ddl.py; echo $?` → 0 · `git diff --stat sql` solo `03_permisos.sql` · prueba negativa del guardián | HECHO — evidencia/h1s2m1-generar.txt · h1s2m1-guardian.txt |
+| H1.S2.M2 | Aplicar ×2 sobre base existente y sobre base nueva; deriva 0 | Ambas aplicaciones exit 0; regenerar no cambia nada; privilegios esperados | `psql -f sql/aplicar.sql` ×2 · `generar_ddl.py && git status --porcelain sql` vacío · consulta de privilegios | HECHO — evidencia/h1s2m2-aplicar-x2.txt |
+
+### H1.S3 — Tests de integración con rol real (archivos nuevos)
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | notificaciones: CU-83 envía, saca de la cola y no reenvía (rol real) | 1 envío al proveedor en 2 lotes; cola vacía; `ENVIADO` | `gradlew :servicios:notificaciones:test --tests '*RolReal*'` rojo antes / verde después | HECHO — evidencia/h1s3m1-cu83-rol-real.txt (antes 3 rojos 42501, después 4/4) |
+| H1.S3.M2 | identidad: CU-135 quitar permisos a un rol (rol real) | el permiso quitado desaparece de `rol_permiso` | `gradlew :servicios:identidad:test --tests '*RolReal*'` rojo/verde | TODO |
+| H1.S3.M3 | transparencia: CU-71 recalcular el puntaje dos veces (rol real) | 1 puntaje vigente, componentes del último cálculo | `gradlew :servicios:transparencia:test --tests '*RolReal*'` rojo/verde | TODO |
+| H1.S3.M4 | cumplimiento: CU-03 re-declarar beneficiarios — la base SIGUE rechazando el borrado (protección R-AUD-08) | `42501` antes y después; la declaración previa sigue en la tabla | `gradlew :servicios:cumplimiento:test --tests '*RolReal*'` verde antes y después | TODO |
+
+### H1.S4 — cola_envio: orden envío/commit (96.3.4)
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S4.M1 | Demostrar si el envío ocurre antes del commit y qué pasa si el commit falla | Hallazgo con archivo:línea y reproducción | test/consulta pegada; registro en REPORTE (cambio de lógica fuera de alcance) | TODO |
+
+### H1.S5 — Gates
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S5.M1 | Verificadores del repo | exit 0 | `python3 scripts/verificar_boveda.py` · `python3 scripts/verificar_seguridad.py` | TODO |
+| H1.S5.M2 | Regresión de los 4 módulos tocados por tests | suites en verde (o fallos preexistentes clasificados contra `dev`) | `gradlew :servicios:<x>:test` uno por vez | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Docker Hub limita la descarga (429) para Testcontainers | sin tests de integración | reintento; imagen `postgres:16` ya descargada |
+| Otra rama cambia `generar_ddl.py` | conflicto de merge | tocar solo `escribir_permisos_finales` y una constante contigua |
+| GRANT DELETE abre borrado de filas ajenas | IDOR a nivel de base | RLS sigue mandando en `puntaje_reputacion`; tablas sin RLS se borran por id/rol del caso de uso (registrado) |
