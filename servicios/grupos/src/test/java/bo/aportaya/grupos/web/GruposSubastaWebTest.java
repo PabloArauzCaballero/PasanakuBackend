@@ -1,10 +1,6 @@
 package bo.aportaya.grupos.web;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -18,12 +14,9 @@ import bo.aportaya.grupos.aplicacion.CU65Retirarse;
 import bo.aportaya.grupos.aplicacion.CU68Postular;
 import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.Consultas;
-import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
-import java.math.BigDecimal;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,7 +25,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** CU-64 por subasta · las tres rutas que usa {@code entregas}: quien puede llamarlas y que contestan. */
+/**
+ * CU-64 por subasta · las tres rutas que usaba {@code entregas}: quien puede llamarlas y que contestan. RETIRADAS
+ * (ADR-059, 2026-12-02): el orden de cobro es inamovible; responden 410 {@code AP-CU64-07} sin efecto.
+ */
 @PruebaWeb(
         value = GruposController.class,
         properties = {
@@ -55,7 +51,6 @@ import org.springframework.test.web.servlet.MockMvc;
             AdmisionDelGrupo.class,
             CU69Invitar.class,
             RespuestasAOtrosServicios.class,
-            SorteoDelGrupo.class,
             IntegrantesDelGrupo.class,
             GruposDeBackoffice.class,
         })
@@ -107,18 +102,16 @@ class GruposSubastaWebTest {
     }
 
     @Test
-    @DisplayName("Con la identidad de servicio de entregas: 200 con el traspaso y el participante que entra")
-    void elServicioDeEntregasTraspasa() throws Exception {
-        when(porSubasta.traspasar(eq(GRUPO), eq(CUPO), any(), any(), eq(SALIENTE), any()))
-                .thenReturn(new CU64TraspasoPorSubasta.Traspaso(TRASPASO, ENTRANTE));
+    @DisplayName("Con la identidad de servicio de entregas: 410 AP-CU64-07, la subasta se retiro y nada se traspasa")
+    void elServicioDeEntregasRecibeRetirada() throws Exception {
         mvc.perform(post(TRASPASAR)
                         .with(Sesiones.como("SERVICIO_ENTREGAS", "SERVICIO_ENTREGAS"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.traspasoId").value(TRASPASO.toString()))
-                .andExpect(jsonPath("$.participanteEntranteId").value(ENTRANTE.toString()));
+                .andExpect(status().isGone())
+                .andExpect(jsonPath("$.codigo").value("AP-CU64-07"));
+        verifyNoInteractions(porSubasta);
     }
 
     @Test
@@ -134,99 +127,16 @@ class GruposSubastaWebTest {
     }
 
     @Test
-    @DisplayName("El titular ve si su cupo es subastable, con el aporte como cadena decimal y su moneda")
-    void elTitularVeLaSubastabilidad() throws Exception {
-        when(consultas.participanteDe(eq(GRUPO), any(), any())).thenReturn(Optional.of(SALIENTE));
-        when(afuera.estadoDePagos(SALIENTE))
-                .thenReturn(new HechosDeOtrosServicios.EstadoDePagos(
-                        true, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, "BOB"));
-        when(porSubasta.subastabilidad(eq(GRUPO), eq(CUPO), eq(Optional.of(SALIENTE)), eq(true), any()))
-                .thenReturn(new CU64TraspasoPorSubasta.Subastabilidad(
-                        GRUPO,
-                        CUPO,
-                        SALIENTE,
-                        Optional.empty(),
-                        new BigDecimal("500"),
-                        "BOB",
-                        "Pasanaku del barrio",
-                        "MENSUAL"));
+    @DisplayName("Subastabilidad y elegibilidad: 410 AP-CU64-07 sin preguntarle nada a nadie (ADR-059)")
+    void consultasRetiradas() throws Exception {
         mvc.perform(get("/grupos/" + GRUPO + "/cupos/" + CUPO + "/subastabilidad")
                         .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.subastable").value(true))
-                .andExpect(jsonPath("$.montoAporte.monto").value("500.00"))
-                .andExpect(jsonPath("$.montoAporte.moneda").value("BOB"))
-                .andExpect(jsonPath("$.nombreDelGrupo").value("Pasanaku del barrio"))
-                .andExpect(jsonPath("$.periodicidad").value("MENSUAL"));
-    }
-
-    @Test
-    @DisplayName("La elegibilidad dice el motivo cuando no alcanza el KYC del grupo")
-    void elegibilidadConMotivo() throws Exception {
-        when(consultas.politicaDelGrupo(eq(GRUPO), any()))
-                .thenReturn(Optional.of(new PoliticaDelGrupo("COMPLETO", 0, BigDecimal.ONE, 0)));
-        when(consultas.condicionesDeIngreso(eq(GRUPO), any()))
-                .thenReturn(EtapasDePrueba.grupo(GRUPO, EtapasDePrueba.BAJA, 5, "100.00"));
-        when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("520.00"));
-        when(afuera.restriccion(any())).thenReturn(new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
-        when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
-        when(porSubasta.elegibilidad(eq(GRUPO), eq(false), eq(false), anyBoolean(), any()))
-                .thenReturn(Optional.of(CU64TraspasoPorSubasta.NoElegible.KYC_INSUFICIENTE));
+                .andExpect(status().isGone())
+                .andExpect(jsonPath("$.codigo").value("AP-CU64-07"));
         mvc.perform(get("/grupos/" + GRUPO + "/elegibilidad-para-subasta")
                         .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.elegible").value(false))
-                .andExpect(jsonPath("$.motivo").value("KYC_INSUFICIENTE"));
-    }
-
-    @Test
-    @DisplayName("Pujar exige la etapa minima: quien no la alcanza no es elegible (antes de retener la plata)")
-    void pujarExigeLaEtapaMinima() throws Exception {
-        when(consultas.politicaDelGrupo(eq(GRUPO), any()))
-                .thenReturn(Optional.of(new PoliticaDelGrupo("BASICO", 0, BigDecimal.ONE, 0)));
-        when(consultas.condicionesDeIngreso(eq(GRUPO), any()))
-                .thenReturn(EtapasDePrueba.grupo(GRUPO, EtapasDePrueba.ALTA, 5, "100.00"));
-        when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("520.00"));
-        when(afuera.restriccion(any())).thenReturn(new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
-        when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
-        when(porSubasta.elegibilidad(eq(GRUPO), eq(false), eq(true), eq(false), any()))
-                .thenReturn(Optional.of(CU64TraspasoPorSubasta.NoElegible.REPUTACION_INSUFICIENTE));
-        mvc.perform(get("/grupos/" + GRUPO + "/elegibilidad-para-subasta")
-                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.elegible").value(false))
-                .andExpect(jsonPath("$.motivo").value("REPUTACION_INSUFICIENTE"));
-    }
-
-    @Test
-    @DisplayName("Pujar con la etapa minima alcanzada pasa el control de etapa")
-    void pujarConLaEtapaAlcanzada() throws Exception {
-        when(consultas.politicaDelGrupo(eq(GRUPO), any()))
-                .thenReturn(Optional.of(new PoliticaDelGrupo("BASICO", 0, BigDecimal.ONE, 0)));
-        when(consultas.condicionesDeIngreso(eq(GRUPO), any()))
-                .thenReturn(EtapasDePrueba.grupo(GRUPO, EtapasDePrueba.MEDIA, 5, "100.00"));
-        when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("600.00"));
-        when(afuera.restriccion(any())).thenReturn(new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
-        when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
-        when(porSubasta.elegibilidad(eq(GRUPO), eq(false), eq(true), eq(true), any()))
-                .thenReturn(Optional.empty());
-        mvc.perform(get("/grupos/" + GRUPO + "/elegibilidad-para-subasta")
-                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.elegible").value(true));
-    }
-
-    @Test
-    @DisplayName("Sin respuesta de transparencia no se declara elegible a nadie (falla cerrado)")
-    void pujarSinEtapaFallaCerrado() throws Exception {
-        when(consultas.politicaDelGrupo(eq(GRUPO), any()))
-                .thenReturn(Optional.of(new PoliticaDelGrupo("BASICO", 0, BigDecimal.ONE, 0)));
-        when(consultas.condicionesDeIngreso(eq(GRUPO), any()))
-                .thenReturn(EtapasDePrueba.grupo(GRUPO, EtapasDePrueba.MEDIA, 5, "100.00"));
-        when(afuera.etapaDe(any())).thenReturn(Optional.empty());
-        mvc.perform(get("/grupos/" + GRUPO + "/elegibilidad-para-subasta")
-                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
-                .andExpect(status().is4xxClientError());
-        org.mockito.Mockito.verifyNoInteractions(porSubasta);
+                .andExpect(status().isGone())
+                .andExpect(jsonPath("$.codigo").value("AP-CU64-07"));
+        verifyNoInteractions(porSubasta, consultas, afuera);
     }
 }

@@ -2406,6 +2406,22 @@ ALTER TABLE grupos.snapshot_sorteo
   ADD CONSTRAINT ck_snapshot_sorteo_roster CHECK (length(btrim(roster)) > 0),
   ADD CONSTRAINT fk_snapshot_sorteo_sorteo FOREIGN KEY (sorteo_id) REFERENCES grupos.sorteo_turnos(id);
 
+-- R-GRP-21 · la foto de la calificación con la que se asignó el orden de cobro (ADR-059)
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS ck_calificacion_turno_orden;
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS ck_calificacion_turno_historial;
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS ck_calificacion_turno_puntaje;
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS ck_calificacion_turno_factores;
+ALTER TABLE grupos.calificacion_turno
+  ADD CONSTRAINT ck_calificacion_turno_orden CHECK (orden_asignado >= 1),
+  ADD CONSTRAINT ck_calificacion_turno_historial CHECK (
+        (tiene_historial AND puntaje IS NOT NULL AND modelo_version IS NOT NULL AND calculado_en IS NOT NULL)
+     OR (NOT tiene_historial AND puntaje IS NULL)),
+  ADD CONSTRAINT ck_calificacion_turno_puntaje CHECK (puntaje IS NULL OR puntaje >= 0),
+  ADD CONSTRAINT ck_calificacion_turno_factores CHECK (jsonb_typeof(factores) = 'array');
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_calificacion_turno_grupo_cupo ON grupos.calificacion_turno (grupo_id, cupo_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_calificacion_turno_grupo_orden ON grupos.calificacion_turno (grupo_id, orden_asignado);
+
 -- R-GRP-16 · calendario de días no hábiles sin duplicados ni ámbitos incompletos
 ALTER TABLE dia_no_habil DROP CONSTRAINT IF EXISTS ck_dia_no_habil_ambito;
 ALTER TABLE dia_no_habil

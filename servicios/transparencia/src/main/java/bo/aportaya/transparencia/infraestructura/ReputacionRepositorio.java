@@ -4,6 +4,7 @@ import bo.aportaya.transparencia.dominio.IndicadoresDeReputacion;
 import bo.aportaya.transparencia.dominio.PuntajeDeReputacion;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -182,6 +183,19 @@ public class ReputacionRepositorio {
     }
 
     /**
+     * Los componentes de un puntaje (codigo del factor y su contribucion), ordenados por codigo para que dos lecturas
+     * del mismo puntaje salgan iguales. ADR-059: es lo que explica el puntaje con que se ordeno el cobro.
+     */
+    public List<Componente> componentesDe(DSLContext dsl, UUID puntajeId) {
+        return dsl.select(DSL.field("codigo_factor", String.class), DSL.field("contribucion", BigDecimal.class))
+                .from(DSL.table(DSL.name("transparencia", "componente_score")))
+                .where(DSL.field("puntaje_id", UUID.class).eq(puntajeId))
+                .orderBy(DSL.field("codigo_factor"))
+                .fetch(f ->
+                        new Componente(f.get("codigo_factor", String.class), f.get("contribucion", BigDecimal.class)));
+    }
+
+    /**
      * Borra el puntaje vigente y sus componentes. Un solo puntaje por usuario
      * (R-REP-02, y {@code uq_puntaje_reputacion_usuario_id} no admite ni un historico).
      *
@@ -276,4 +290,7 @@ public class ReputacionRepositorio {
             String modeloVersion,
             int eventosConsiderados,
             OffsetDateTime calculadoEn) {}
+
+    /** Un factor del puntaje y cuanto aporta. */
+    public record Componente(String codigo, BigDecimal contribucion) {}
 }

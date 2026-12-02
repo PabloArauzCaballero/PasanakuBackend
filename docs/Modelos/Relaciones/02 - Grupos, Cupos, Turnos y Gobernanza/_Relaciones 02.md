@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/02-grupos-cupos-turnos-y-gobernanza
 modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
-relaciones_fk: 52
+relaciones_fk: 55
 ---
 
 # 02 — Grupos, Cupos, Turnos y Gobernanza · relaciones
 
-Las **52 claves foráneas** que salen de las tablas de este módulo.
+Las **55 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -19,6 +19,9 @@ Las **52 claves foráneas** que salen de las tablas de este módulo.
 | [[aceptacion_reglamento.token_firma_id → token_verificacion]] | [[token_verificacion]] | ↗ 01 | sí |
 | [[acuerdo.grupo_id → grupo]] | [[grupo]] | — | no |
 | [[acuerdo.propuesto_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[calificacion_turno.cupo_id → cupo]] | [[cupo]] | — | no |
+| [[calificacion_turno.grupo_id → grupo]] | [[grupo]] | — | no |
+| [[calificacion_turno.participante_id → participante]] | [[participante]] | — | no |
 | [[configuracion_grupo.grupo_id → grupo]] | [[grupo]] | — | no |
 | [[configuracion_grupo.politica_mora_id → politica_mora]] | [[politica_mora]] | ↗ 03 | sí |
 | [[configuracion_grupo.politica_sancion_id → politica_sancion]] | [[politica_sancion]] | ↗ 08 | sí |

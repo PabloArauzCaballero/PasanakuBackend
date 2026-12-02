@@ -10,6 +10,11 @@ normas: [Transparencia, gobernanza del grupo]
 
 # CU-62 — Permutar turnos entre participantes
 
+> [!warning] **Retirado** ([[ADR-059 Orden de cobro por calificación|ADR-059]], 2026-12-02)
+> El orden de cobro es **inamovible** después de iniciar el grupo: sin permutas ni subastas. `POST /turnos/permutas`
+> responde **410 `AP-CU62-06`** sin efecto, para todos los grupos (también los sorteados antes). `CU62Permutar` y
+> `solicitud_permuta` quedan hasta la contracción. Lo que sigue describe el comportamiento histórico.
+
 > **Objetivo.** Que dos personas puedan intercambiar su lugar en el calendario
 > **con acuerdo explícito de ambas y a la vista del grupo**, sin que eso rompa la
 > aritmética de la bolsa ni permita comprar el primer turno por lo bajo.
@@ -82,6 +87,7 @@ export const ErroresCU62 = {
   CONTRAPARTE_EN_MORA:   'AP-CU62-03',
   REGLAMENTO_NO_PERMITE: 'AP-CU62-04',
   ACUERDO_SIN_QUORUM:    'AP-CU62-05',
+  PERMUTA_RETIRADA:      'AP-CU62-06',   // 410 · ADR-059: el orden es inamovible
 } as const
 ```
 
@@ -92,6 +98,7 @@ export const ErroresCU62 = {
 | `CONTRAPARTE_EN_MORA` | La contraparte tiene deuda vencida y aceptar adelantaría su cobro |
 | `REGLAMENTO_NO_PERMITE` | El reglamento del grupo prohíbe permutar, o lo prohíbe en esta etapa |
 | `ACUERDO_SIN_QUORUM` | El reglamento exigía votación y venció el plazo sin alcanzarla |
+| `PERMUTA_RETIRADA` | `AP-CU62-06` · **410.** La permuta se retiró del producto (ADR-059): el orden de cobro es inamovible, para todos los grupos |
 
 ## Descomposición atómica
 

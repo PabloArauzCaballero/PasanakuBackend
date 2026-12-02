@@ -5253,6 +5253,34 @@ En el pasanaku presencial esto se resuelve en reunión. Digitalmente, `Acuerdo` 
 | `fondo_por_periodo` | VARCHAR(60) | Atributo que representa fondo por periodo en el modelo de `alta_grupo`. | VARCHAR(60), obligatoria. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `calificacion_turno`
+
+**Qué es.** La foto de la calificación (puntaje interno de reputación) con la que se decidió el turno de cobro de cada cupo, congelada al iniciar el grupo.
+
+**Para qué sirve.** Desde el 2026-12-02 el orden de cobro ya no se sortea: cobra primero quien tiene mejor calificación, y quien no tiene historial va al final ([[ADR-059 Orden de cobro por calificación|ADR-059]]). Cada integrante tiene derecho a saber por qué le tocó su turno: esta foto le muestra **su** puntaje y los factores que lo explican, tal como estaban el día del inicio, aunque su puntaje cambie después. A nadie se le muestra la foto de otro.
+
+**Por qué existe.** El puntaje vive en `transparencia` y se reescribe en cada recálculo: sin una copia congelada, el número que decidió el orden se perdería y el orden dejaría de poder explicarse o defenderse en una disputa.
+
+**Casos de uso que la nombran.** CU-137 Asignar el orden de cobro por calificación
+
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cupo`, `grupo`, `participante`. Reglas nombradas: `ck_calificacion_turno_orden`, `ck_calificacion_turno_historial`, `ck_calificacion_turno_puntaje`, `ck_calificacion_turno_factores`, `uq_calificacion_turno_grupo_cupo`, `uq_calificacion_turno_grupo_orden`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, referencia a `grupo`, índice b-tree. | NINGUNA |
+| `cupo_id` | UUID | Referencia por clave foránea a la entidad `cupo`. | UUID, obligatoria, referencia a `cupo`. | NINGUNA |
+| `participante_id` | UUID | Referencia al miembro participante en el círculo de ahorro pasanaku. | UUID, obligatoria, referencia a `participante`. | NINGUNA |
+| `orden_asignado` | SMALLINT | Atributo que representa orden asignado en el modelo de `calificacion_turno`. | SMALLINT, obligatoria. | NINGUNA |
+| `tiene_historial` | BOOLEAN | Indicador booleano que señala si historial en `calificacion_turno`. | BOOLEAN, obligatoria. | NINGUNA |
+| `puntaje` | DECIMAL(6,2) | Atributo que representa puntaje en el modelo de `calificacion_turno`. | DECIMAL(6,2), opcional. | NINGUNA |
+| `modelo_version` | VARCHAR(20) | Atributo que representa modelo version en el modelo de `calificacion_turno`. | VARCHAR(20), opcional. | NINGUNA |
+| `calculado_en` | TIMESTAMPTZ | Marca temporal o fecha de calculado en `calificacion_turno`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `factores` | JSONB | Atributo que representa factores en el modelo de `calificacion_turno`. | JSONB, obligatoria. | NINGUNA |
+| `fecha_ingreso` | TIMESTAMPTZ | Marca temporal o fecha de ingreso en `calificacion_turno`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `congelado_en` | TIMESTAMPTZ | Marca temporal o fecha de congelado en `calificacion_turno`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `correlacion_id` | UUID | Identificador de referencia para el concepto de correlacion en `calificacion_turno`. | UUID, obligatoria. | NINGUNA |
+
 ### `configuracion_grupo`
 
 **Qué es.** Los parámetros operativos finos del grupo, separados de su definición económica.
@@ -5321,7 +5349,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `participante`. La referencian `aportes.obligacion_aporte`, `entregas.entrega_fondo`, `entregas.oferta_turno`, `entregas.subasta_cupo`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `traspaso_cupo`, `turno`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `participante`. La referencian `aportes.obligacion_aporte`, `calificacion_turno`, `entregas.entrega_fondo`, `entregas.oferta_turno`, `entregas.subasta_cupo`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `traspaso_cupo`, `turno`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5445,9 +5473,9 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Por qué existe.** Es la unidad de negocio. Sin ella no hay contexto para ninguna obligación, ningún turno ni ninguna entrega.
 
-**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
+**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-137 Asignar el orden de cobro por calificación
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador.organizador`. La referencian `acuerdo`, `aportes.obligacion_aporte`, `aportes.politica_mora`, `auditoria.alerta_cumplimiento`, `auditoria.ejecucion_reporte`, `catalogo.dia_no_habil`, `comun.bitacora_evento`, `configuracion_grupo`, `cupo`, `enlace_grupo`, `entregas.entrega_fondo`, `entregas.oferta_turno`, `entregas.subasta_cupo`, `garantia.alerta_temprana`, `garantia.aval_participante`, `garantia.cobertura_respaldo`, `garantia.deuda_participante`, `garantia.disolucion_anticipada`, `garantia.fondo_garantia`, `garantia.plan_contingencia`, `garantia.politica_cobertura`, `garantia.politica_sancion`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.reserva_respaldo`, `garantia.score_riesgo_incumplimiento`, `historial_estado_grupo`, `invitacion`, `notificaciones.programacion_recordatorio`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.cuenta_contable`, `nucleo_financiero.transaccion_billetera`, `nucleo_financiero.transferencia_p2p`, `organizador.tarea_automatizada`, `participante`, `periodo`, `propuesta_grupo`, `reglamento_grupo`, `solicitud_ingreso`, `sorteo_turnos`, `tarifas.asignacion_tarifario`, `tarifas.devengo_comision`, `tarifas.exencion_comision`, `tarifas.tarifa_congelada_grupo`, `transparencia.bloque_transparencia`, `transparencia.evento_reputacion`, `transparencia.metrica_grupo`, `transparencia.resena_participante`, `turno`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador.organizador`. La referencian `acuerdo`, `aportes.obligacion_aporte`, `aportes.politica_mora`, `auditoria.alerta_cumplimiento`, `auditoria.ejecucion_reporte`, `calificacion_turno`, `catalogo.dia_no_habil`, `comun.bitacora_evento`, `configuracion_grupo`, `cupo`, `enlace_grupo`, `entregas.entrega_fondo`, `entregas.oferta_turno`, `entregas.subasta_cupo`, `garantia.alerta_temprana`, `garantia.aval_participante`, `garantia.cobertura_respaldo`, `garantia.deuda_participante`, `garantia.disolucion_anticipada`, `garantia.fondo_garantia`, `garantia.plan_contingencia`, `garantia.politica_cobertura`, `garantia.politica_sancion`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.reserva_respaldo`, `garantia.score_riesgo_incumplimiento`, `historial_estado_grupo`, `invitacion`, `notificaciones.programacion_recordatorio`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.cuenta_contable`, `nucleo_financiero.transaccion_billetera`, `nucleo_financiero.transferencia_p2p`, `organizador.tarea_automatizada`, `participante`, `periodo`, `propuesta_grupo`, `reglamento_grupo`, `solicitud_ingreso`, `sorteo_turnos`, `tarifas.asignacion_tarifario`, `tarifas.devengo_comision`, `tarifas.exencion_comision`, `tarifas.tarifa_congelada_grupo`, `transparencia.bloque_transparencia`, `transparencia.evento_reputacion`, `transparencia.metrica_grupo`, `transparencia.resena_participante`, `turno`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5487,7 +5515,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Por qué existe.** El campo `estado` dice dónde está el grupo hoy; esta tabla dice cómo llegó ahí. Ante un reclamo colectivo, es lo primero que se mira.
 
-**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
+**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-137 Asignar el orden de cobro por calificación
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`.
 
@@ -5550,7 +5578,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`, `participante`. La referencian `aceptacion_reglamento`, `aportes.obligacion_aporte`, `aportes.plan_regularizacion`, `cupo`, `entregas.cesion_derecho`, `entregas.entrega_fondo`, `entregas.oferta_turno`, `entregas.subasta_cupo`, `garantia.aval_participante`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.devolucion_fondo`, `garantia.liquidacion_participante`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.sancion`, `nucleo_financiero.cuenta_contable`, `participante`, `solicitud_permuta`, `solicitud_retiro`, `tarifas.devengo_comision`, `transparencia.evento_reputacion`, `transparencia.resena_participante`, `traspaso_cupo`, `voto_participante`. Reglas nombradas: `uq_participante_vigente_grupo_usuario`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`, `participante`. La referencian `aceptacion_reglamento`, `aportes.obligacion_aporte`, `aportes.plan_regularizacion`, `calificacion_turno`, `cupo`, `entregas.cesion_derecho`, `entregas.entrega_fondo`, `entregas.oferta_turno`, `entregas.subasta_cupo`, `garantia.aval_participante`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.devolucion_fondo`, `garantia.liquidacion_participante`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.sancion`, `nucleo_financiero.cuenta_contable`, `participante`, `solicitud_permuta`, `solicitud_retiro`, `tarifas.devengo_comision`, `transparencia.evento_reputacion`, `transparencia.resena_participante`, `traspaso_cupo`, `voto_participante`. Reglas nombradas: `uq_participante_vigente_grupo_usuario`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5916,13 +5944,13 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Para qué sirve.** Es **el activo más disputado del pasanaku**. Cobrar primero vale más que cobrar último: quien cobra en el período 1 recibe un préstamo sin interés; quien cobra en el 12 hizo un ahorro forzado. Esa asimetría es la razón de que existan la subasta (`descuentoSubasta`), las permutas y las peleas por el orden.
 
-`criterioAsignacion` guarda **cómo** se asignó ese turno (sorteo, orden de ingreso, reputación, subasta, acuerdo). Es información que el participante tiene derecho a ver: no es lo mismo "me tocó el último por sorteo" que "me pusieron último".
+`criterioAsignacion` guarda **cómo** se asignó ese turno (sorteo, orden de ingreso, reputación, subasta, acuerdo). Desde el 2026-12-02 todo grupo nuevo usa `REPUTACION` ([[ADR-059 Orden de cobro por calificación|ADR-059]]): la calificación congelada al iniciar, con su foto en `calificacion_turno`; los grupos sorteados antes conservan `SORTEO`. Es información que el participante tiene derecho a ver: no es lo mismo "me tocó el último por sorteo" que "me pusieron último".
 
 `montoEstimadoCobro` es la expectativa; el monto real se calcula en la entrega (M4) descontando deducciones. Tenerlo acá permite mostrarle al participante desde el día uno cuánto va a recibir y cuándo.
 
 **Por qué existe.** Es el calendario de derechos de cobro. Sin él no hay plataforma: es literalmente el producto.
 
-**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-61 Verificar públicamente el sorteo (`consultarPaqueteDelSorteo`) · CU-62 Permutar turnos entre participantes (`solicitarPermuta`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`)
+**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-61 Verificar públicamente el sorteo (`consultarPaqueteDelSorteo`) · CU-62 Permutar turnos entre participantes (`solicitarPermuta`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-137 Asignar el orden de cobro por calificación
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cupo`, `grupo`, `periodo`, `turno`. La referencian `entregas.cesion_derecho`, `entregas.entrega_fondo`, `entregas.fondeo_entrega`, `entregas.oferta_turno`, `garantia.cobertura_respaldo`, `solicitud_permuta`, `turno`. Reglas nombradas: `uq_turno_periodo`, `uq_turno_orden`.
 

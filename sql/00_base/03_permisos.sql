@@ -123,6 +123,7 @@ REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_organizador;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON grupos.calificacion_turno FROM svc_grupos;
 REVOKE UPDATE, DELETE ON erp.cierre_periodo_contable FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.clic_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.cobro_cuenta_por_cobrar FROM svc_erp;

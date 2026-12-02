@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.grupos.aplicacion.CU69FirmarReglamento;
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
-import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -31,7 +30,7 @@ class CU69FirmaSinCupoTest extends BaseDeCU60 {
 
     @BeforeEach
     void preparar() {
-        firma = new CU69FirmarReglamento(new Datos(dsl), new CalendarioDelGrupoRepositorio(), Reloj.delSistema());
+        firma = new CU69FirmarReglamento(new Datos(dsl), Reloj.delSistema());
         detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
     }
 

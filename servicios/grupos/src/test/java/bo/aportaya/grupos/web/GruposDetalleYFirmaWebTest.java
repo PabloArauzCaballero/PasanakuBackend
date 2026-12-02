@@ -57,7 +57,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             AdmisionDelGrupo.class,
             CU69Invitar.class,
             RespuestasAOtrosServicios.class,
-            SorteoDelGrupo.class,
             CU69EnlaceDeGrupo.class,
             Consultas.class,
             GruposDeBackoffice.class,
@@ -175,7 +174,8 @@ class GruposDetalleYFirmaWebTest extends BaseDeDetalleYFirmaWeb {
                                 3, UUID.randomUUID(), null, null, "LIBRE", false, false, null)),
                 null,
                 2,
-                pendiente);
+                pendiente,
+                null);
     }
 
     @Test

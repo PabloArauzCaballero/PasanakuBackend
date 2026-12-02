@@ -69,15 +69,9 @@ public class ConsultarDetalleDelGrupo {
             boolean soyOrganizador = Boolean.TRUE.equals(yo.get("es_organizador", Boolean.class));
             String estado = g.get("estado", String.class);
             UUID vigente = reglamento == null ? null : reglamento.get("id", UUID.class);
-            // Reglamento al achicar (2026-10-30): iniciar publica una version nueva y nadie la tiene aceptada al nacer.
-            // El sorteo espera a que la acepten todos los que ocupan un cupo del ciclo.
-            boolean todosAceptaron =
-                    vigente == null || LecturasDelDetalle.sinAceptarLaVigente(dsl, grupoId, vigente) == 0;
-            boolean puedeSortear = soyOrganizador
-                    && "CONFORMADO".equals(estado)
-                    && "SORTEO_ALEATORIO".equals(g.get("modalidad_turnos", String.class))
-                    && sorteo == null
-                    && todosAceptaron;
+            // ADR-059: el sorteo se retiro (POST /sorteo responde 410), asi que nadie puede sortear. El campo queda en
+            // el contrato, deprecado, siempre en false; el orden de cobro lo explica ordenDeCobro.
+            boolean puedeSortear = false;
             // Tambien firma quien quedo ACTIVO sin cupo mientras el grupo recibe integrantes: firmar le da uno.
             boolean sinCupo = !LecturasDelDetalle.tieneCupo(dsl, yo.get("id", UUID.class));
             boolean debeFirmar = "ACEPTADO_PENDIENTE_FIRMA".equals(yo.get("estado", String.class))
@@ -116,7 +110,8 @@ public class ConsultarDetalleDelGrupo {
                     reglamento == null
                             ? null
                             : reglamento.get("version", Short.class).intValue(),
-                    pendienteDeAceptar);
+                    pendienteDeAceptar,
+                    OrdenDeCobro.de(dsl, grupoId, yo.get("id", UUID.class)));
         });
     }
 
@@ -193,7 +188,8 @@ public class ConsultarDetalleDelGrupo {
             List<Integrante> integrantes,
             Inicio inicio,
             Integer reglamentoVersion,
-            boolean reglamentoPendienteDeAceptar) {
+            boolean reglamentoPendienteDeAceptar,
+            OrdenDeCobro ordenDeCobro) {
 
         /** Sin la version del reglamento ni su aceptacion pendiente: la forma de la ronda 1 del 2026-10-30. */
         @SuppressWarnings("checkstyle:ParameterNumber")
@@ -234,7 +230,8 @@ public class ConsultarDetalleDelGrupo {
                     integrantes,
                     inicio,
                     null,
-                    false);
+                    false,
+                    null);
         }
 
         /** Sin los datos del inicio: la forma de antes del 2026-10-30. */

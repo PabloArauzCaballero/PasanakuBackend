@@ -98,7 +98,37 @@ class IntegrantesDelGrupo {
                     new SorteoDelDetalle(d.sorteoId(), SorteoDelDetalle.EstadoEnum.fromValue(d.sorteoEstado())));
         }
         if (d.inicio() != null) inicioYEtapa(salida, d);
+        if (d.ordenDeCobro() != null) salida.setOrdenDeCobro(ordenDeCobro(d.ordenDeCobro()));
         return salida;
+    }
+
+    /**
+     * CU-137 · ADR-059: el criterio del orden y la calificacion de QUIEN PREGUNTA (el caso de uso ya la filtro por su
+     * participante). Importes como cadena de dos decimales (NUMERIC(6,2) en la base: UNNECESSARY lo afirma).
+     */
+    static bo.aportaya.grupos.web.generado.modelo.OrdenDeCobro ordenDeCobro(
+            bo.aportaya.grupos.aplicacion.OrdenDeCobro o) {
+        var salida = new bo.aportaya.grupos.web.generado.modelo.OrdenDeCobro(
+                bo.aportaya.grupos.web.generado.modelo.OrdenDeCobro.CriterioEnum.fromValue(o.criterio()));
+        salida.setAsignadoEn(o.asignadoEn());
+        var mia = o.miCalificacion();
+        if (mia != null) {
+            var factores = mia.factores().stream()
+                    .map(f -> new bo.aportaya.grupos.web.generado.modelo.FactorDeMiCalificacion(
+                            f.codigo(), dosDecimales(f.contribucion())))
+                    .toList();
+            var mi = new bo.aportaya.grupos.web.generado.modelo.MiCalificacion(
+                    mia.turno(), mia.tieneHistorial(), factores);
+            mi.setPuntaje(mia.puntaje() == null ? null : dosDecimales(mia.puntaje()));
+            mi.setModeloVersion(mia.modeloVersion());
+            mi.setCalculadoEn(mia.calculadoEn());
+            salida.setMiCalificacion(mi);
+        }
+        return salida;
+    }
+
+    private static String dosDecimales(java.math.BigDecimal valor) {
+        return valor.setScale(2, java.math.RoundingMode.UNNECESSARY).toPlainString();
     }
 
     /**

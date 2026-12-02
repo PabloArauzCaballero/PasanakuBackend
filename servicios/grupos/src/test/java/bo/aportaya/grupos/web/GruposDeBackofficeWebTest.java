@@ -98,9 +98,6 @@ class GruposDeBackofficeWebTest {
     private RespuestasAOtrosServicios respuestas;
 
     @MockitoBean
-    private SorteoDelGrupo sorteo;
-
-    @MockitoBean
     private IntegrantesDelGrupo integrantesDelGrupo;
 
     private static ConsultarGruposDeBackoffice.Grupo grupo() {

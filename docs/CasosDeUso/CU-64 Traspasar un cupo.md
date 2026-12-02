@@ -10,6 +10,13 @@ normas: [UIF (alta del entrante), gobernanza del grupo]
 
 # CU-64 — Traspasar un cupo a otra persona
 
+> [!warning] **Subasta retirada** ([[ADR-059 Orden de cobro por calificación|ADR-059]], 2026-12-02)
+> Las tres rutas del traspaso **por subasta** (`subastabilidad`, `elegibilidad-para-subasta`,
+> `traspasos-por-subasta`) responden **410 `AP-CU64-07`** sin efecto: el orden de cobro es inamovible y `entregas`
+> ya había retirado su subasta. El **traspaso ordinario** de esta página no cambia. Queda abierta una decisión de
+> negocio (`DECISION_REQUIRED`, a confirmar con Pablo): el traspaso lleva el turno al entrante, así que alguien de
+> menor calificación puede quedar con un turno temprano.
+
 > **Objetivo.** Que alguien pueda salirse **sin romper el grupo**: el cupo conserva
 > su posición económica en el calendario y entra otra persona en su lugar, con las
 > mismas obligaciones y el mismo turno.
@@ -91,6 +98,7 @@ export const ErroresCU64 = {
   ENTRANTE_SIN_REPUTACION:'AP-CU64-04',
   ACUERDO_REQUERIDO:      'AP-CU64-05',
   NO_ES_TITULAR:          'AP-CU64-06',
+  SUBASTA_RETIRADA:       'AP-CU64-07',   // 410 · ADR-059: el orden es inamovible
 } as const
 ```
 
@@ -102,6 +110,7 @@ export const ErroresCU64 = {
 | `ENTRANTE_SIN_REPUTACION` | El entrante no alcanza la `reputacion_minima` fijada en el reglamento |
 | `ACUERDO_REQUERIDO` | El reglamento exige aprobación del grupo y no hay acuerdo aprobado |
 | `NO_ES_TITULAR` | Quien pide el traspaso no tiene el cupo |
+| `SUBASTA_RETIRADA` | `AP-CU64-07` · **410.** El traspaso por subasta se retiró (ADR-059): el orden de cobro es inamovible |
 
 ## Descomposición atómica
 

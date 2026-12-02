@@ -240,11 +240,11 @@ Entonces queda ACTIVO, su cupo OCUPADO y el detalle lo muestra FIRMADO
 
 Dado un grupo con todos sus cupos reservados
 Cuando firma el ultimo integrante
-Entonces el grupo queda CONFORMADO con un periodo por cupo y el organizador puede sortear
+Entonces el grupo sigue ABIERTO_A_INSCRIPCION sin periodos ni turnos y queda listo para que el organizador lo inicie
 
-Dado un grupo conformado por las firmas
-Cuando el organizador compromete y revela el sorteo
-Entonces cada integrante tiene un turno distinto en el detalle
+Dado un grupo con todas las firmas
+Cuando el organizador lo inicia
+Entonces cada integrante tiene un turno distinto en el detalle y el criterio es la calificacion
 
 Dado el organizador de un grupo viejo, pendiente de firma y sin cupo
 Cuando firma
@@ -439,7 +439,7 @@ Entonces recibe AP-CU69-05 y no queda ninguna aceptacion de la version 2
 
 Dado un grupo recien iniciado con 8 integrantes y la version 2 del reglamento vigente
 Cuando la aceptan 7 y despues el octavo
-Entonces con 7 el organizador todavia no puede sortear y con los 8 si
+Entonces con 7 el detalle todavia se la pide al octavo, con los 8 a nadie, y nadie puede sortear
 
 Dado un grupo recien iniciado donde todos tienen la version 1 y solo 7 de 8 aceptaron la version 2
 Cuando el organizador compromete el sorteo
@@ -473,4 +473,4 @@ Entonces el ingreso se rechaza
 
 ## Ver también
 
-[[CU-01 Registro y apertura de billetera]] · [[CU-26 Ejecutar el aval y subrogar la deuda]] · [[CU-68 Postular a un grupo y ser emparejado]] · [[CU-80 Despachar una notificación]]
+[[CU-01 Registro y apertura de billetera]] · [[CU-26 Ejecutar el aval y subrogar la deuda]] · [[CU-68 Postular a un grupo y ser emparejado]] · [[CU-80 Despachar una notificación]] · [[CU-137 Asignar el orden de cobro por calificación]]

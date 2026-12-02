@@ -63,7 +63,6 @@ public class GruposController extends RutasAOtrosServicios {
     private final String codigoTarifario;
     private final String servicioDeLicencia;
     private final java.math.BigDecimal afinidadNeutra;
-    private final SorteoDelGrupo sorteo;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     public GruposController(
@@ -82,7 +81,6 @@ public class GruposController extends RutasAOtrosServicios {
             @Value("${aportaya.grupo.servicio-de-licencia}") String servicioDeLicencia,
             @Value("${aportaya.grupo.afinidad-neutra}") java.math.BigDecimal afinidadNeutra,
             RespuestasAOtrosServicios respuestas,
-            SorteoDelGrupo sorteo,
             AdmisionDelGrupo admision,
             bo.aportaya.grupos.aplicacion.CanjearInvitacion canjes,
             bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo enlace) {
@@ -109,7 +107,6 @@ public class GruposController extends RutasAOtrosServicios {
         this.codigoTarifario = codigoTarifario;
         this.servicioDeLicencia = servicioDeLicencia;
         this.afinidadNeutra = afinidadNeutra;
-        this.sorteo = sorteo;
     }
 
     @Override
@@ -161,20 +158,23 @@ public class GruposController extends RutasAOtrosServicios {
         return ResponseEntity.ok(MapeoDeGrupos.vencimiento(salida));
     }
 
+    /** CU-60 retirado (ADR-059): 410 {@code AP-CU60-13} sin efecto ({@link OperacionesRetiradas}). */
     @Override
+    @Deprecated(since = "2026-12-02")
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<CompromisoDeSorteo> comprometerSorteo(
             UUID grupoId, UUID idempotencyKey, EntradaCompromiso cuerpo) {
         Traza.marcarCasoDeUso("CU-60", grupoId.toString());
-        return sorteo.comprometer(grupoId, cuerpo, sesion.actual());
+        throw OperacionesRetiradas.sorteo();
     }
 
     @Override
+    @Deprecated(since = "2026-12-02")
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<RevelacionDeSorteo> revelarSorteo(
             UUID grupoId, UUID idempotencyKey, EntradaRevelacion cuerpo) {
         Traza.marcarCasoDeUso("CU-60", grupoId.toString());
-        return sorteo.revelar(grupoId, cuerpo, sesion.actual());
+        throw OperacionesRetiradas.sorteo();
     }
 
     @Override

@@ -19185,9 +19185,9 @@
     "ruta": "/grupos/{grupoId}/inicio",
     "operationId": "iniciarGrupo",
     "modulo": "src",
-    "cu": null,
+    "cu": "CU-137",
     "proposito": "El organizador inicia el grupo con al menos el 75 % de los cupos ocupados",
-    "explicacionNegocio": "Transicion ABIERTO_A_INSCRIPCION → CONFORMADO pedida por quien organiza el grupo, con su renglon en el historial de estados. Se puede iniciar con ceil(0,75 × cuposTotales) cupos OCUPADO (reglamento firmado) o mas; antes responde 422 `AP-CU69-16` con el conteo. La precondicion va en la escritura: el UPDATE exige el estado ABIERTO_A_INSCRIPCION y el conteo, asi dos inicios a la vez no achican dos veces.\nAl iniciar, el grupo SE ACHICA: los cupos LIBRE dejan de existir para el ciclo y `cuposTotales` y `numPeriodos` pasan a ser los ocupados (nunca menos de 3). Desde ese momento no entra nadie mas por ningun camino (`AP-CU69-17`). Con cupos RESERVADO (alguien aceptado que todavia no firmo) no se inicia (`AP-CU69-19`): achicar le quitaria el lugar a quien ya fue aceptado.\nReglamento al achicar (decision del dueño 2026-10-30): en la misma transaccion se publica una version NUEVA del reglamento (`version` + 1 en `reglamento_grupo`, con su hash) con los numeros reales del grupo achicado. Nadie la tiene aceptada al nacer: cada integrante la acepta con `POST /grupos/{grupoId}/reglamento/firma` antes del sorteo, y el detalle le dice a cada uno si le falta (`reglamentoPendienteDeAceptar`).\nIdempotente por clave: repetir con la misma `Idempotency-Key` devuelve el resultado original; una clave nueva sobre un grupo ya iniciado responde `AP-CU69-17`.",
+    "explicacionNegocio": "Transicion ABIERTO_A_INSCRIPCION → CONFORMADO pedida por quien organiza el grupo, con su renglon en el historial de estados. Se puede iniciar con ceil(0,75 × cuposTotales) cupos OCUPADO (reglamento firmado) o mas; antes responde 422 `AP-CU69-16` con el conteo. La precondicion va en la escritura: el UPDATE exige el estado ABIERTO_A_INSCRIPCION y el conteo, asi dos inicios a la vez no achican dos veces.\nAl iniciar, el grupo SE ACHICA: los cupos LIBRE dejan de existir para el ciclo y `cuposTotales` y `numPeriodos` pasan a ser los ocupados (nunca menos de 3). Desde ese momento no entra nadie mas por ningun camino (`AP-CU69-17`). Con cupos RESERVADO (alguien aceptado que todavia no firmo) no se inicia (`AP-CU69-19`): achicar le quitaria el lugar a quien ya fue aceptado.\nReglamento al achicar (decision del dueño 2026-10-30): en la misma transaccion se publica una version NUEVA del reglamento (`version` + 1 en `reglamento_grupo`, con su hash) con los numeros reales del grupo achicado. Nadie la tiene aceptada al nacer: cada integrante la acepta con `POST /grupos/{grupoId}/reglamento/firma`, y el detalle le dice a cada uno si le falta (`reglamentoPendienteDeAceptar`).\nOrden de cobro por la calificacion (CU-137, ADR-059, 2026-12-02): en la MISMA transaccion se crean los turnos ordenados por el puntaje interno de reputacion de cada ocupante (mejor puntaje cobra primero; sin historial al final; empate por fecha de ingreso al grupo y despues por numero de cupo), con `criterio_asignacion = REPUTACION` y una foto inmutable de la calificacion usada. El organizador no tiene posicion especial. El sorteo ya no existe y el orden es inamovible. Las calificaciones se le piden a `transparencia` antes de abrir la transaccion (1 s de conexion, 3 s de lectura, circuit breaker); si no contesta, 422 `AP-CU137-01` y el grupo queda exactamente como estaba, para reintentar con la misma clave. Ninguna respuesta ni evento lleva puntajes.\nEs el UNICO paso a CONFORMADO: la ultima firma con todos los cupos ocupados ya no conforma el grupo; queda ABIERTO_A_INSCRIPCION con `puedoIniciar` y lo inicia quien organiza.\nIdempotente por clave: repetir con la misma `Idempotency-Key` devuelve el resultado original; una clave nueva sobre un grupo ya iniciado responde `AP-CU69-17`.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -19280,7 +19280,7 @@
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },
         {
-          "codigo": "AP-SISTEMA-01",
+          "codigo": "AP-CU-137-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."
@@ -19307,9 +19307,9 @@
     "ruta": "/grupos/{grupoId}/sorteo",
     "operationId": "comprometerSorteo",
     "modulo": "src",
-    "cu": null,
-    "proposito": "Publicar el compromiso del sorteo",
-    "explicacionNegocio": "Publica SOLO el hash de la semilla. Sin esa separacion, quien ejecuta el sorteo podria probar semillas hasta que salga el orden que le conviene: el compromiso es lo que convierte «confia en nosotros» en «verificalo vos».",
+    "cu": "CU-137",
+    "proposito": "Publicar el compromiso del sorteo (RETIRADA, 410)",
+    "explicacionNegocio": "RETIRADA en 1.1.0 (ADR-059, 2026-12-02): el orden de cobro ya no se sortea, lo fija la calificacion al iniciar el grupo (CU-137). Responde 410 `AP-CU60-13` sin efecto. Lo que sigue describe el comportamiento historico.\nPublica SOLO el hash de la semilla. Sin esa separacion, quien ejecuta el sorteo podria probar semillas hasta que salga el orden que le conviene: el compromiso es lo que convierte «confia en nosotros» en «verificalo vos».",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -19388,7 +19388,7 @@
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },
         {
-          "codigo": "AP-SISTEMA-01",
+          "codigo": "AP-CU-137-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."
@@ -19416,8 +19416,8 @@
     "operationId": "revelarSorteo",
     "modulo": "src",
     "cu": null,
-    "proposito": "Revelar la semilla y crear los turnos",
-    "explicacionNegocio": "Verifica que SHA256(semilla || entropias || snapshot) sea el hash publicado y recien entonces crea los turnos, todo en una transaccion: o hay turnos completos o no hay ninguno. Hay UN solo resultado vigente: revelar de nuevo devuelve el original y no sortea otra vez. Si el plantel o el calendario cambiaron desde el compromiso no se sortea sobre otra cosa (AP-CU60-06). Exige ser administrador del grupo de la ruta.",
+    "proposito": "Revelar la semilla y crear los turnos (RETIRADA, 410)",
+    "explicacionNegocio": "RETIRADA en 1.1.0 (ADR-059, 2026-12-02): responde 410 `AP-CU60-13` sin efecto. Los grupos sorteados antes conservan su orden. Lo que sigue describe el comportamiento historico.\nVerifica que SHA256(semilla || entropias || snapshot) sea el hash publicado y recien entonces crea los turnos, todo en una transaccion: o hay turnos completos o no hay ninguno. Hay UN solo resultado vigente: revelar de nuevo devuelve el original y no sortea otra vez. Si el plantel o el calendario cambiaron desde el compromiso no se sortea sobre otra cosa (AP-CU60-06). Exige ser administrador del grupo de la ruta.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -19891,8 +19891,8 @@
     "operationId": "solicitarPermuta",
     "modulo": "src",
     "cu": null,
-    "proposito": "Solicitar la permuta de dos turnos",
-    "explicacionNegocio": "Sin aceptacion de la contraparte no hay nada: la solicitud nace PENDIENTE. Si alguna parte tiene deuda no se permuta — adelantar el cobro de un moroso lo paga el grupo entero.",
+    "proposito": "Solicitar la permuta de dos turnos (RETIRADA, 410)",
+    "explicacionNegocio": "RETIRADA en 1.1.0 (ADR-059, 2026-12-02): el orden de cobro es inamovible despues de iniciar el grupo, sin permutas ni subastas. Responde 410 `AP-CU62-06` sin efecto, para todos los grupos. Lo que sigue describe el comportamiento historico.\nSin aceptacion de la contraparte no hay nada: la solicitud nace PENDIENTE. Si alguna parte tiene deuda no se permuta — adelantar el cobro de un moroso lo paga el grupo entero.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -20234,7 +20234,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Si quien llama puede poner su cupo en subasta, y lo que entregas necesita saber",
-    "explicacionNegocio": "Lo pregunta `entregas` ANTES de abrir una subasta, con el token de quien subasta. Solo contesta al titular del cupo (AP-CU64-06 a cualquier otro). `subastable` es falso con su `motivo` cuando el cupo no esta OCUPADO, su turno ya se cobro o el titular tiene deuda vencida: la deuda no viaja con el cupo (R-GRP-11).",
+    "explicacionNegocio": "RETIRADA en 1.1.0 (ADR-059, 2026-12-02): el orden de cobro es inamovible, sin subastas (entregas ya retiro su subasta). Responde 410 `AP-CU64-07` sin efecto. Lo que sigue describe el comportamiento historico.\nLo pregunta `entregas` ANTES de abrir una subasta, con el token de quien subasta. Solo contesta al titular del cupo (AP-CU64-06 a cualquier otro). `subastable` es falso con su `motivo` cuando el cupo no esta OCUPADO, su turno ya se cobro o el titular tiene deuda vencida: la deuda no viaja con el cupo (R-GRP-11).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -20385,7 +20385,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Si quien llama puede pujar por un cupo de ese grupo",
-    "explicacionNegocio": "Lo pregunta `entregas` antes de aceptar una puja, con el token de quien puja. Mira lo mismo que una postulacion (restriccion vigente, KYC minimo del grupo, reputacion minima si hay historial, maximo de grupos) y nada del grupo que no sea su politica.",
+    "explicacionNegocio": "RETIRADA en 1.1.0 (ADR-059, 2026-12-02): el orden de cobro es inamovible, sin subastas (entregas ya retiro su subasta). Responde 410 `AP-CU64-07` sin efecto. Lo que sigue describe el comportamiento historico.\nLo pregunta `entregas` antes de aceptar una puja, con el token de quien puja. Mira lo mismo que una postulacion (restriccion vigente, KYC minimo del grupo, reputacion minima si hay historial, maximo de grupos) y nada del grupo que no sea su politica.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -20477,7 +20477,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "El cupo pasa al ganador de una subasta cerrada",
-    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `entregas` (`SERVICIO_ENTREGAS`) al cerrar la subasta, ANTES de pagarle al saliente: lo compensable va primero (regla 98.3.5). En una sola transaccion da de alta al ganador como participante ACTIVO (si no lo era), le pasa el cupo y deja al saliente RETIRADO. Sin votacion (decision del dueno, 2026-10-30). El turno no se mueve y la deuda vencida se queda con el saliente. Idempotente: si el cupo ya es del ganador, devuelve ese mismo traspaso. Si el cupo ya no es del saliente, AP-CU64-01.",
+    "explicacionNegocio": "RETIRADA en 1.1.0 (ADR-059, 2026-12-02): el orden de cobro es inamovible, sin subastas (entregas ya retiro su subasta). Responde 410 `AP-CU64-07` sin efecto. Lo que sigue describe el comportamiento historico.\n[CONTRATO · SOLO SERVICIO] Lo pide `entregas` (`SERVICIO_ENTREGAS`) al cerrar la subasta, ANTES de pagarle al saliente: lo compensable va primero (regla 98.3.5). En una sola transaccion da de alta al ganador como participante ACTIVO (si no lo era), le pasa el cupo y deja al saliente RETIRADO. Sin votacion (decision del dueno, 2026-10-30). El turno no se mueve y la deuda vencida se queda con el saliente. Idempotente: si el cupo ya es del ganador, devuelve ese mismo traspaso. Si el cupo ya no es del saliente, AP-CU64-01.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -22021,7 +22021,7 @@
           "tipo": "boolean",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Quien consulta organiza el grupo, todos firmaron, todos aceptaron la version vigente del reglamento y todavia no hubo sorteo"
+          "descripcion": "Siempre false desde 1.1.0 (ADR-059): el sorteo se retiro. El orden de cobro lo explica `ordenDeCobro`."
         },
         {
           "nombre": "reglamentoPendienteDeAceptar",
@@ -22069,6 +22069,13 @@
           "descripcion": "Campo sorteo de la operación"
         },
         {
+          "nombre": "ordenDeCobro",
+          "tipo": "OrdenDeCobro",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "CU-137 · ADR-059. Todos los integrantes ven el orden (`integrantes[].turno`) y que el criterio fue la calificacion; cada uno ve SOLO su propia calificacion (`miCalificacion`). El puntaje de otra persona no viaja en ninguna respuesta (regla 90.2.8)."
+        },
+        {
           "nombre": "integrantes",
           "tipo": "array",
           "requerido": true,
@@ -22104,6 +22111,11 @@
       "sorteo": {
         "sorteoId": {},
         "estado": {}
+      },
+      "ordenDeCobro": {
+        "criterio": {},
+        "asignadoEn": {},
+        "miCalificacion": {}
       },
       "integrantes": [
         {}
@@ -22241,7 +22253,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Firmar el reglamento y ocupar el cupo reservado",
-    "explicacionNegocio": "Quien fue aceptado (o el organizador) firma el texto EXACTO del reglamento, identificado por su hash: queda ACTIVO y su cupo pasa de RESERVADO a OCUPADO. Con la ultima firma, si todos los cupos estan ocupados, el grupo pasa a CONFORMADO y se arma su calendario de periodos, que es lo que el sorteo necesita. Firmar otra vez no repite nada.\nVersion nueva (2026-10-30): la misma operacion acepta la version vigente cuando quien ya es integrante ACTIVO no la tiene aceptada (la que publica `iniciarGrupo` al achicar). Manda el hash de esa version (`DetalleDelGrupo.reglamento.hash`): se registra su aceptacion para esa version y el cupo no cambia. Un hash que no es el de la version vigente responde `AP-CU69-05`. Con la version vigente ya aceptada es un reintento: devuelve lo mismo, sin otra aceptacion. `AP-CU69-13` queda para quien no integra el grupo, o lo integra y no tiene nada que firmar ni aceptar.",
+    "explicacionNegocio": "Quien fue aceptado (o el organizador) firma el texto EXACTO del reglamento, identificado por su hash: queda ACTIVO y su cupo pasa de RESERVADO a OCUPADO. Firmar otra vez no repite nada.\nDesde 1.1.0 (ADR-059, 2026-12-02) la ultima firma YA NO conforma el grupo: con todos los cupos ocupados queda ABIERTO_A_INSCRIPCION y listo para iniciar (`puedoIniciar`); el unico paso a CONFORMADO es `iniciarGrupo`, que arma el calendario, abre la cuota 1 y fija el orden de cobro por la calificacion. `grupoConformado` viaja siempre en false.\nVersion nueva (2026-10-30): la misma operacion acepta la version vigente cuando quien ya es integrante ACTIVO no la tiene aceptada (la que publica `iniciarGrupo` al achicar). Manda el hash de esa version (`DetalleDelGrupo.reglamento.hash`): se registra su aceptacion para esa version y el cupo no cambia. Un hash que no es el de la version vigente responde `AP-CU69-05`. Con la version vigente ya aceptada es un reintento: devuelve lo mismo, sin otra aceptacion. `AP-CU69-13` queda para quien no integra el grupo, o lo integra y no tiene nada que firmar ni aceptar.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -22299,7 +22311,7 @@
           "tipo": "boolean",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo grupoConformado de la operación"
+          "descripcion": "Siempre false desde 1.1.0 (ADR-059): firmar no conforma el grupo, lo hace `iniciarGrupo`."
         }
       ]
     },
@@ -22657,9 +22669,9 @@
         {
           "nombre": "modalidadTurnos",
           "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: SORTEO_ALEATORIO, ORDEN_DE_INGRESO, ACUERDO_MANUAL",
-          "descripcion": "Campo modalidadTurnos de la operación"
+          "requerido": false,
+          "validacion": "Valores: SORTEO_ALEATORIO, ORDEN_DE_INGRESO, ACUERDO_MANUAL",
+          "descripcion": "Deprecado en 1.1.0 y ya no obligatorio (ADR-059): el servidor lo ignora. El orden de cobro de todo grupo nuevo se fija por la calificacion al iniciarlo (modalidad POR_REPUTACION); el cliente no lo elige. Se acepta mientras la app lo siga mandando."
         },
         {
           "nombre": "fechaDeInicio",
@@ -22924,7 +22936,7 @@
     "modulo": "src",
     "cu": "CU-61",
     "proposito": "El paquete publicado de un sorteo, para poder recomputarlo",
-    "explicacionNegocio": "La pregunta `transparencia` para CU-61. Trae lo que hace falta para rehacer el sorteo desde afuera: el hash comprometido, la semilla revelada, las entropias, el metodo y el orden publicado.\nAntes del revelado la semilla viaja nula, y ese es el punto: comprometer y revelar existen para que nadie —nosotros incluidos— pueda elegir el resultado despues de conocerlo.",
+    "explicacionNegocio": "Deprecada (ADR-059, 2026-12-02): solo sirve a los sorteos historicos, que conservan su orden; no hay sorteos nuevos.\nLa pregunta `transparencia` para CU-61. Trae lo que hace falta para rehacer el sorteo desde afuera: el hash comprometido, la semilla revelada, las entropias, el metodo y el orden publicado.\nAntes del revelado la semilla viaja nula, y ese es el punto: comprometer y revelar existen para que nadie —nosotros incluidos— pueda elegir el resultado despues de conocerlo.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -49616,9 +49628,9 @@
     "ruta": "/publico/sorteos/{sorteoId}/verificacion",
     "operationId": "verificarSorteo",
     "modulo": "src",
-    "cu": "CU-60",
+    "cu": "CU-137",
     "proposito": "Verificar publicamente el sorteo",
-    "explicacionNegocio": "Ruta PUBLICA, sin sesion. Recomputa el compromiso y el barajado con el mismo atomo que uso CU-60 para sortear: una sola implementacion para generar y para verificar. Antes del revelado no hay nada que verificar, y ese es el punto.",
+    "explicacionNegocio": "DEPRECADA (ADR-059, 2026-12-02): el orden de cobro ya no se sortea, se asigna por la calificacion al iniciar el grupo (CU-137). Sigue respondiendo SOLO para los sorteos historicos, que conservan su orden; no hay sorteos nuevos que verificar.\nRuta PUBLICA, sin sesion. Recomputa el compromiso y el barajado con el mismo atomo que uso CU-60 para sortear: una sola implementacion para generar y para verificar. Antes del revelado no hay nada que verificar, y ese es el punto.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -49722,7 +49734,7 @@
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },
         {
-          "codigo": "AP-CU-60-01",
+          "codigo": "AP-CU-137-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."
@@ -52204,6 +52216,88 @@
         },
         {
           "codigo": "AP-CU-68-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarCalificacionesParaOrden",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/reputacion/calificaciones/de-personas",
+    "operationId": "consultarCalificacionesParaOrden",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "El puntaje vigente y sus factores de varias personas, para ordenar el cobro (solo servicio grupos)",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `grupos` UNA vez, al iniciar un grupo, para fijar el orden de cobro por la calificacion interna (ADR-059, decision del usuario 2026-12-01/02): mejor puntaje cobra primero, sin historial al final. Exige la identidad de servicio `SERVICIO_GRUPOS`; una sesion de persona —aunque comparta el grupo— recibe 403, y el resto de los servicios tambien.\nEs la UNICA ruta que entrega el puntaje exacto de alguien que no es quien pregunta, y por eso es de servicio: `grupos` lo copia a su foto inmutable (`grupos.calificacion_turno`) y solo se lo muestra a su DUEÑO (`miCalificacion` del detalle del grupo). Nunca se expone el puntaje ajeno (regla 90.2.8).\nSin historial NO es cero: `tieneHistorial=false`, `puntaje`, `modeloVersion` y `calculadoEn` nulos y `factores` vacio. Cada `usuarioId` repetido se responde una vez, en el orden de la peticion; una persona sin cuenta en este servicio viaja igual que sin historial. Lectura pura: sin efecto.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarCalificacionesParaOrden",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro usuarioId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "usuarioId": "1"
+    },
+    "payloadRespuesta": [
+      {
+        "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "tieneHistorial": true,
+        "puntaje": "valor",
+        "modeloVersion": "valor",
+        "calculadoEn": "2026-10-20T14:30:00Z",
+        "factores": [
+          {}
+        ]
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarCalificacionesParaOrden`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."

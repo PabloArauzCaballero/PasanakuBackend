@@ -71,7 +71,9 @@ abstract class RutasAOtrosServicios extends RutasDeSubastaDelCupo {
         return respuestas.consultarActividad(usuarioId, sesion.actual());
     }
 
+    /** Deprecada (ADR-059): solo sirve a los sorteos historicos, que conservan su orden. */
     @Override
+    @Deprecated(since = "2026-12-02")
     @Publico("CU-61: el paquete del sorteo es publico por diseno; poder recomputarlo desde afuera es su sentido")
     public ResponseEntity<PaqueteDelSorteo> consultarPaqueteDelSorteo(UUID sorteoId) {
         Traza.marcarCasoDeUso("CU-61", sorteoId.toString());

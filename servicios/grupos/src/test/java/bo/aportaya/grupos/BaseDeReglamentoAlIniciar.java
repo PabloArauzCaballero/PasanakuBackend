@@ -2,7 +2,6 @@ package bo.aportaya.grupos;
 
 import bo.aportaya.grupos.aplicacion.CU69FirmarReglamento;
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
-import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.nio.charset.StandardCharsets;
@@ -27,7 +26,7 @@ abstract class BaseDeReglamentoAlIniciar extends BaseDeInicio {
 
     @BeforeEach
     void prepararFirmaYDetalle() {
-        firma = new CU69FirmarReglamento(new Datos(dsl), new CalendarioDelGrupoRepositorio(), Reloj.delSistema());
+        firma = new CU69FirmarReglamento(new Datos(dsl), Reloj.delSistema());
         detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
     }
 
