@@ -1,6 +1,6 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 33 / 54 — 61,1 %.** Vuelta 4 (nube, 2026-12-02): merge de nice-mayer HECHO (sin conflictos); 11 UX + P-19 + P-22 **escritos y empujados pero SIN CORRER** — Flutter no está en la nube y su instalación fue rechazada por el control de permisos, así que `flutter analyze`/`flutter test` NO se ejecutaron y todo lo de la vuelta 4 está en `WRITTEN` (15 microtareas: 1 HECHO, 14 A MEDIAS). Solo corrió `verificar_frontend.py movil` (TODO OK). Vueltas 1–3 abajo.
+> **AVANCE: 35 / 59 — 59,3 %.** Vuelta 5 (relevo b, nube, 2026-12-02): Flutter 3.44.8 / Dart 3.12.2 instalado (= CI) y `flutter pub get` OK. `flutter analyze` aún rojo por **generados ausentes** (tokens y clientes Dart, que la CI arma en f0d), no por la vuelta 4: generándolos. `flutter test` todavía sin correr. Vuelta 4 sigue en `WRITTEN`.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
