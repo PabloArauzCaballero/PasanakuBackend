@@ -194,3 +194,40 @@ memoria) sus periodos `ABIERTO` con la fecha cumplida en grupos en curso, y le p
 | H7.S1.M9 | (decisión de la orquestadora 04:05) Endpoint mínimo `GET /aportes/periodos/{id}/cuotas` solo `SERVICIO_GRUPOS` + BOLA + versión menor del contrato; catálogos regenerados con su generador (incluye el de `apps/backoffice`, autorizado) | 200 para grupos; 403 para cualquier otro; `IdentidadDeServicioWebTest` intacto | `:servicios:aportes:webTest` + `ci_pasos.sh` | HECHO (`evidencia/h7-dirigidos-endpoint.txt`: web 27, conteo con svc_aportes, cliente, reconciliación) |
 | H7.S1.M10 | Preexistente de la integración (autorizado): `AportesController` ≤ 300 líneas y `CU21ObligacionesDelParticipanteTest` partido por responsabilidad, sin cambiar comportamiento; spotless en los 7 archivos de `aportes` | `testBarrido` y `spotlessJavaCheck` de `aportes` en verde; mismas pruebas y mismos nombres | `:servicios:aportes:check` | HECHO (`AportesController` 257 líneas + `RutasDeObligacionesDelParticipante`; prueba partida 5+6 = 11 casos con los mismos nombres; barrido y spotless de `aportes` en verde) |
 | H7.S1.M8 | Reporte, push y aviso | rama publicada | `git ls-remote` | HECHO (`git ls-remote` → 9d674359) |
+
+## H8 — Cuarta pasada de REV-8 (R8-20, R8-21, R8-22) y B-58
+
+Pedido de la orquestadora (2026-12-02, tras integrar `98cced6a` en `claude/nice-mayer-29szbv` @ `f172dcdc`).
+Merge de la integración hecho al abrir (`f172dcdc`, sin conflictos).
+
+**CA:** Dado un periodo ABIERTO con menos cuotas que cupos ocupados, cuando corre la reconciliación, entonces `grupos` lo
+re-avisa y las cuotas faltantes nacen una sola vez; dado un periodo ya confirmado con todas sus cuotas, la vuelta siguiente
+NO vuelve a preguntar por él (salvo que cambie la cantidad de cupos ocupados). Dado un cobro de aporte, cuando `aportes`
+publica `aporte_cobrado`, entonces el evento trae `grupoNombre` y `periodoNumero` (campos sumados, compatibles). El guion
+exige que la reversa sea el espejo exacto del asiento original.
+**DoD:** dirigidos rojo→verde; `ci_pasos.sh` «FALLOS: ninguno»; regresión grupos/aportes `--rerun-tasks`; recorrido real;
+deriva del esquema en verde (columnas nuevas).
+**Estado:** EN CURSO
+
+**Decisiones de diseño (H8):**
+- R8-20: la respuesta de `aportes` se compara con los cupos `OCUPADO` con titular que `grupos` conoce (los mismos que viajan
+  en `periodo_abierto`); `generadas < esperados` → re-aviso (idempotente por la unicidad periodo + cupo, genera solo las que
+  faltan). La regla de negocio para un cupo que entra a mitad de periodo no está escrita: con esto ese cupo recibe la cuota
+  del periodo en curso en la vuelta siguiente — se registra como ambigüedad `DECISION_REQUIRED` (Pablo), no se adivina más.
+- R8-21: marca local durable en `grupos.periodo` (`cuotas_confirmadas SMALLINT NULL`, `cuotas_confirmadas_en TIMESTAMPTZ NULL`,
+  por `COLUMNAS_AGREGADAS` del generador). La vuelta solo pregunta por periodos sin marca o cuya marca difiere de los cupos
+  ocupados actuales; régimen estable = cero llamadas. La vuelta se mide (temporizador) y corta ordenadamente antes del
+  plazo, dejando el resto para la siguiente en vez de fallar.
+- B-58: `aportes` no guarda el nombre del grupo ni el número del periodo. Se suman (opcionales) a la respuesta de
+  `GET /grupos/obligaciones/admisibilidad` que `aportes` ya consulta antes de todo cobro, y viajan a `aporte_cobrado`.
+  D-5: el destinatario ya se publica como `usuarioId` (titular verificado, AP-CU21-06) — se declara, no se duplica.
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | Esquema: `cuotas_confirmadas` y `cuotas_confirmadas_en` en `grupos.periodo` (puml + generador) | columnas en `sql/` y en la base; deriva en verde | `python3 scripts/generar_ddl.py` + aplicar dos veces + deriva | HECHO (`evidencia/h8-esquema-x2.txt`: HEAD→nueva ×2 exit 0, deriva «ninguna» 26 tablas, jOOQ con las 2 columnas) |
+| H8.S1.M2 | R8-20: cliente devuelve `generadas`; reconciliación compara con cupos esperados y re-avisa la cobertura parcial | 1 cuota / 3 cupos → re-aviso → 3 | `:servicios:grupos:integrationTest --tests '*CU21ReconciliacionDeCuotasTest*'` (rojo→verde) | HECHO (`evidencia/h8-dirigidos-grupos.txt`: CU21Reconciliacion 7/7 con «1 cuota para tres cupos → re-aviso»; rojo = hallazgo del revisor `v4-r8-18-hueco-intento1-cobertura-parcial.txt`, la prueba nueva no se corrió contra el código viejo porque cambió el puerto) |
+| H8.S1.M3 | R8-21: marca de reconciliado, candidatos solo sin marca o con marca desactualizada, vuelta medida y acotada por plazo | 2.ª vuelta = 0 consultas; cupo nuevo → vuelve a preguntar | mismo test + `ReconciliacionDeCuotasDePeriodosTest` | HECHO (mismo archivo: «confirmado no se vuelve a preguntar» + «plazo agotado corta ordenado»; disparador 4/4 ×3 tras el arreglo del gauge NaN) |
+| H8.S2.M1 | R8-22: el guion espera la reversa por `origen_id = tx AND glosa LIKE 'Reversa:%'` y exige neto 0 por cuenta | chequeo falla con un asiento no espejo | recorrido real | TODO |
+| H8.S3.M1 | B-58 grupos: `AdmisibilidadDePago` suma `grupoNombre` y `periodoNumero` (opcionales, versión menor) solo al titular | titular los recibe; ajeno no | `:servicios:grupos:*Test --tests '*Admisibilidad*'` | HECHO (`evidencia/h8-dirigidos-grupos.txt`: `CU21RotuloDelPeriodoTest` 3/3 — titular, periodo ajeno y no titular; contrato grupos 1.1.0) |
+| H8.S3.M2 | B-58 aportes: `aporte_cobrado` suma `grupoNombre` y `periodoNumero`; pacto v2 compatible | evento con los dos campos; consumidor previo sigue leyendo | `CU21EventoDeAporteTest` + `ConsumidorDeAportesKafkaTest` (nucleo) | HECHO (`evidencia/h8-dirigidos-aportes.txt`: `CU21EventoDeAporteTest` 6/6 con rotulo y sin rotulo (v1), cliente 11/11, web 35/35; consumidor de núcleo 4/4 leyendo el ejemplo v2) |
+| H8.S4.M1 | CI + regresión + recorrido + reporte + push + aviso | «FALLOS: ninguno»; `--rerun-tasks` verde; recorrido rc=0 | salidas pegadas | TODO |

@@ -13,7 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * La mitad LOCAL de la reconciliacion de cuotas (R8-18): leer un lote de periodos ABIERTO y volver a avisar uno. Cada metodo
+ * La mitad LOCAL de la reconciliacion de cuotas (R8-18): leer un lote de periodos ABIERTO por confirmar, volver a avisar
+ * uno o dejarlo confirmado (R8-21). Cada metodo
  * es su propia transaccion corta: la pregunta a `aportes` va afuera (invariante 6), en {@link ReconciliacionDeCuotas}.
  */
 @Service
@@ -35,14 +36,27 @@ public class PeriodosPorReconciliar {
     }
 
     @Transactional(readOnly = true)
-    public List<UUID> lote(UUID desde, int tamano, long margenSegundos, Traza traza) {
+    public List<CalendarioDelGrupoRepositorio.PorReconciliar> lote(
+            UUID desde, int tamano, long margenSegundos, Traza traza) {
         return datos.conContexto(
                 ContextoSesion.deSistema(PROCESO, traza),
                 dsl -> calendario.abiertosParaReconciliar(dsl, desde, tamano, margenSegundos));
     }
 
     /**
-     * Vuelve a publicar {@code grupos.periodo_abierto} de un periodo que sigue ABIERTO y que `aportes` dice no tener cuotas.
+     * R8-21 · deja la marca de que `aportes` tiene las {@code esperados} cuotas de este periodo: la vuelta siguiente no
+     * vuelve a preguntar por el mientras no cambie su cantidad de cupos ocupados. {@code false} si ya no esta ABIERTO.
+     */
+    @Transactional
+    public boolean confirmar(UUID periodoId, int esperados, Traza traza) {
+        return datos.conContexto(
+                ContextoSesion.deSistema(PROCESO, traza),
+                dsl -> calendario.confirmarCuotas(
+                        dsl, periodoId, esperados, reloj.ahora().atOffset(ZoneOffset.UTC)));
+    }
+
+    /**
+     * Vuelve a publicar {@code grupos.periodo_abierto} de un periodo que sigue ABIERTO y al que `aportes` le cuenta menos cuotas que cupos ocupados (R8-20).
      * Mismo evento y mismo pacto que la apertura: el consumidor es idempotente (marca por id y unicidad periodo + cupo), asi
      * que un re-aviso de mas no crea nada. {@code false} si el periodo ya no esta ABIERTO.
      */
