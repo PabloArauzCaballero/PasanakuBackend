@@ -1,43 +1,46 @@
-# Reporte — REV-8 sexta pasada (EJEC-8 @ 8d185b3cb)
+# Reporte — REV-8 séptima pasada (EJEC-8 @ edf298c41)
 
-> **AVANCE: 12 / 12 — 100 %.** Veredicto de la revisión: **FAIL** (0 Alta · 1 Media R8-27 · 1 Baja R8-28; R8-23..R8-26 cerrados). Ver [INFORME.md](./INFORME.md).
+> **AVANCE: 18 / 18 — 100 %.** Veredicto de la revisión: **PASS** (0 Alta · 0 Media · 2 Baja: R8-28 parcial, R8-29 nuevo; R8-27 cerrado). Ver [INFORME.md](./INFORME.md).
 
-- Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) (H1 = quinta pasada, H2 = sexta) · Rama: `claude/mvp-rev8-apertura-periodo` (solo docs)
-- Peldaño: esquema ×2, regresión de aportes (443 verde), `ci_pasos.sh` y ataques corridos por mí contra Postgres 16 real
-  (TESTED sobre la rama revisada); R8-27 reproducido.
+- Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) (H1 = quinta pasada, H2 = sexta, H3 = séptima) · Rama: `claude/mvp-rev8-apertura-periodo` (solo docs)
+- Peldaño: esquema ×2, regresión de aportes (449 verde), `ci_pasos.sh` y ataques A1–A7 corridos por mí contra Postgres 16 real
+  (TESTED sobre la rama revisada, con dos transacciones reales en los ataques de concurrencia).
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.* | Quinta pasada (ver historial de git, commit `be715776c`) | — | FAIL, publicado |
-| H2.S1.M1 | Esquema aplicado dos veces | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | PASS, `evidencia/sexta-esquema-x2.txt` |
-| H2.S1.M2 | Regresión aportes 443/443 | `./gradlew --continue --rerun-tasks :servicios:aportes:integrationTest :servicios:aportes:check` | PASS, `evidencia/sexta-regresion-aportes.txt` |
-| H2.S1.M3 | Pasos de CI | `bash …/ci_pasos.sh` | PASS «FALLOS: ninguno», `evidencia/sexta-ci-pasos.txt` |
-| H2.S2.M1 | Ataques A1–A4 | `./gradlew :servicios:aportes:integrationTest --tests '*CURev8SextaPasadaTest'` | A1/A2/A4 PASS, A3 FAIL → R8-27, `evidencia/sexta-ataques.txt` |
-| H2.S2.M2 | Mayor, bitácora, logs, pacto B-58 | `git grep`, `psql`, `git diff` | PASS, `evidencia/sexta-mayor-y-logs.txt` |
-| H2.S3.M1 | INFORME publicado | `git push` sin force | PASS |
+| H1.* | Quinta pasada (commit `be715776c`) | — | FAIL, publicado |
+| H2.* | Sexta pasada (commit `a18c52377`) | — | FAIL (R8-27), publicado |
+| H3.S1.M1 | Esquema aplicado dos veces | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | PASS exit=0 ×2, 463 tablas, `evidencia/septima-esquema-x2.txt` |
+| H3.S1.M2 | Regresión aportes 449/449 | `./gradlew --continue --rerun-tasks :servicios:aportes:integrationTest :servicios:aportes:check` | PASS, `evidencia/septima-regresion-aportes.txt` |
+| H3.S1.M3 | Pasos de CI | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | PASS «FALLOS: ninguno», `evidencia/septima-ci-pasos.txt` |
+| H3.S2.M1 | Ataques A1–A7 | `./gradlew :servicios:aportes:integrationTest --tests '*CURev8SeptimaPasada*'` | 7/7 PASS (A3 incluido), `evidencia/septima-ataques.txt` |
+| H3.S2.M2 | Mayor, logs, privilegios, pacto B-58 | `git diff`/`git grep`/`psql` | PASS, `evidencia/septima-mayor-y-logs.txt` |
+| H3.S3.M1 | INFORME publicado | `git push` sin force | PASS |
 
 ## A medias
 ninguna
 
 ## Pendiente
-Ninguna de esta revisión. Para EJEC-8: R8-27 (Media) y R8-28 (Baja).
+Ninguna de esta revisión. Para EJEC-8 (no bloquean el PASS): R8-28 (Baja, parcial) y R8-29 (Baja); O-1 a decidir con Pablo.
 
 ## Evidencia
-`evidencia/sexta-esquema-x2.txt`, `sexta-regresion-aportes.txt` (incluye dirigidos), `sexta-ci-pasos.txt`, `sexta-ataques.txt`,
-`sexta-mayor-y-logs.txt`, `CURev8SextaPasadaTest.java.txt`. Los archivos sin prefijo son de la quinta pasada.
+`evidencia/septima-esquema-x2.txt`, `septima-regresion-aportes.txt` (incluye dirigidos), `septima-ci-pasos.txt`,
+`septima-ataques.txt` (incluye la corrida descartada DATA), `septima-mayor-y-logs.txt`, `CURev8SeptimaPasadaTest.java.txt`.
+Los `sexta-*` y los sin prefijo son de pasadas anteriores.
 
 ## No cubierto
-Stack de 16 servicios y listener Kafka real no re-corridos; contra-asiento de `nucleo` sin cambios y no re-ejercitado; GRANT
-de `svc_aportes` verificado en el esquema, no con el rol en runtime; `grupos` no re-corrido (fuera del rango).
+Stack de 16 servicios, listener Kafka real y endpoint HTTP de aprobación no ejercitados (ataques sobre los casos de uso);
+contra-asiento real de `nucleo` no generado en esta pasada (verificado por privilegios y triggers); servicio con su rol
+`svc_aportes` no ejercitado; regresión de `grupos` no re-corrida (el rango no la toca). Detalle en el INFORME.
 
 ## Desvíos del plan
-Dos corridas descartadas y clasificadas: ENVIRONMENT (`generateJooq` sin `BD_URL_ADMIN`) y DATA (base reusada en el ataque).
+ninguno
 
 ## Riesgos residuales
-R8-27: con un reembolso pendiente, una reversa de `nucleo` deja el pago vigente en `aportes` y el reembolso se puede aprobar
-igual (saldo de cuota falso y `reembolso_ejecutado` por plata ya devuelta).
+R8-29: el caso NO_REVERTIBLE por reembolso SOLICITADO no tiene salida dentro del sistema (cuota PAGADO con la plata ya
+devuelta, registrada en bitácora). O-1: reembolso ejecutado + reversa posterior de `nucleo` duplicaría la salida si alguien
+consume `aportes.reembolso_ejecutado` (hoy nadie).
 
 ## Decisiones y ambigüedades
-R8-27: cuál de los dos arreglos (reversa aplica si el reembolso solo está SOLICITADO, o `aprobar` consulta la no aplicada) —
-confirmar con Pablo. R8-25 (aviso/recargo tras la reversa) sigue DECISION_REQUIRED (Pablo).
+- R8-29 Baja (no sale plata de más). Si un SOLICITADO debe seguir bloqueando la reversa: DECISION_REQUIRED, confirmar con Pablo.

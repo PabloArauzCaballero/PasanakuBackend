@@ -1,0 +1,17 @@
+commit edf298c41c5a30ef6f7898060e45bf9357a19246
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (1.ª)
+exit=0
+ fn_seg_aplicar_rls 
+--------------------
+ 
+(1 row)
+
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (2.ª)
+exit=0
+ fn_seg_aplicar_rls 
+--------------------
+ 
+(1 row)
+
+$ tablas
+463

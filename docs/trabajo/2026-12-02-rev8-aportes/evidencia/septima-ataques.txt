@@ -1,0 +1,19 @@
+commit edf298c41 · CURev8SeptimaPasadaTest (fuente: CURev8SeptimaPasadaTest.java.txt), vivio solo en el worktree local y se borro
+
+## corrida descartada (DATA): base ya usada por la regresion
+$ ./gradlew :servicios:aportes:integrationTest --tests "*CURev8SeptimaPasada*" -x spotlessCheck
+7 tests completed, 7 failed — IntegrityConstraintViolationException: INSERT INTO identidad.usuario (fixtura determinista sobre base usada)
+→ DROP DATABASE + CREATE + sql/aplicar.sql (exit=0)
+
+## corrida valida
+BUILD SUCCESSFUL in 10s
+exit=0
+A1 s1=REVERTIDO s2=YA_REVERTIDO pagado=0.00 cuota=PENDIENTE pago=REVERSADO aporte_revertido=1 marcas=1 filasNoAplicadas=0
+A2 s1=REVERTIDO s2=DUPLICADO pagado=0.00 aporte_revertido=1
+A3 reversa=NO_REVERTIBLE filasNoAplicadas=1 pago=ACREDITADO
+A3 aprobacion=RECHAZADA: La plata de ese pago ya volvio a la billetera (reversa pendiente de revision): no se puede reembolsar. pagado=500.00 reembolso_ejecutado=0
+A4 fila=["{\"pagoId\": null, \"eventoId\": \"84b8c709-915b-4173-b761-5cdcd158f1a5\", \"resultado\": \"SIN_PAGO_QUE_COINCIDA\", \"obligacionId\": \"2cffed6b-ac63-4b92-bb3b-42972160ff87\", \"requiereRevision\": true}","Reversa CU-14 no aplicada en aportes: la cuota no cambio; la resuelve operaciones (R8-24)"] filas=1
+A5 reversa=NO_REVERTIBLE aprobacion=RECHAZADA: La plata de ese pago ya volvio a la billetera (reversa pendiente de revision): no se puede reembolsar. pagado=500.00 reembolso_ejecutado=0 marcaPago=1
+A6 aprobacion=EJECUTADO reversa=NO_REVERTIBLE pagado=400.00 reembolso_ejecutado=1 marcaPago=1 filasNoAplicadas=1
+A7 s1=NO_REVERTIBLE s2=DUPLICADO s3=NO_REVERTIBLE marcaPago=1 filasNoAplicadas=1 solicitudNueva=SOLICITADO aprobacionNueva=RECHAZADA: La plata de ese pago ya volvio a la billetera (reversa pendiente de revision): no se puede reembolsar. pagado=500.00
+testsuite name="bo.aportaya.aportes.CURev8SeptimaPasadaTest" tests="7" skipped="0" failures="0" errors="0"

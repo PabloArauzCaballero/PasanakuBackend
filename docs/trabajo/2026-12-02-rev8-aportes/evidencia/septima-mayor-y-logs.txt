@@ -1,0 +1,27 @@
+$ git diff 8d185b3cb edf298c41 --stat -- servicios/ plataforma/ sql/ | tail -1
+ 6 files changed, 259 insertions(+), 13 deletions(-)
+$ git diff 8d185b3cb edf298c41 -- servicios/ | grep -E "^\+" | grep -iE "UPDATE |DELETE FROM|log\.(info|warn|error|debug)|asiento_contable|movimiento_contable"
+(vacio)
+$ git grep -n "asiento_contable\|movimiento_contable" -- servicios/aportes
+servicios/aportes/README.md:23:| CU-51 | Ejecutar el cierre diario | **Vive en `nucleo-financiero`.** Escribe `cierre_diario` y lee `asiento_contable`, las dos de ese esquema; implementarlo aca seria escribir un esquema ajeno (invariante 11). El desvio esta declarado en [`planes/informes/carril-3A.md`](../../planes/informes/carril-3A.md) |
+servicios/aportes/src/test/java/bo/aportaya/aportes/CU19Test.java:74:            "Dado un reembolso aprobado sobre un pago que saldaba una obligación · Cuando se ejecuta · Entonces la obligacion_aporte vuelve a estado PENDIENTE por ese importe · Y existe un asiento_contable cuadrado que lo respalda")
+$ git diff 8d185b3cb edf298c41 --stat -- servicios/nucleo-financiero sql/
+(vacio si no hay lineas)
+$ privilegios de svc_nucleo_financiero y svc_aportes sobre el mayor
+svc_nucleo_financiero|asiento_contable|INSERT,SELECT
+svc_nucleo_financiero|movimiento_contable|INSERT,SELECT
+$ triggers del mayor
+nucleo_financiero.asiento_contable|tg_asiento_contable_append_only
+nucleo_financiero.asiento_contable|tg_asiento_cuadrado
+nucleo_financiero.asiento_contable|tg_asiento_periodo_abierto
+nucleo_financiero.asiento_contable|tg_asiento_una_moneda
+nucleo_financiero.movimiento_contable|tg_movimiento_contable_append_only
+nucleo_financiero.movimiento_contable|tg_movimiento_contable_asiento_abierto
+nucleo_financiero.movimiento_contable|tg_movimiento_contable_cuadra
+nucleo_financiero.movimiento_contable|tg_movimiento_contable_moneda
+nucleo_financiero.movimiento_contable|tg_movimiento_contable_sincroniza_saldo
+nucleo_financiero.movimiento_contable|tg_movimiento_cuenta_de_movimiento
+$ privilegios de svc_aportes sobre aportes.evento_consumido
+INSERT,SELECT
+$ git diff edf298c41 origin/claude/mvp-ejec12-notificaciones -- contratos/pactos/aportes-notificaciones-aporte-cobrado.json | wc -l
+0
