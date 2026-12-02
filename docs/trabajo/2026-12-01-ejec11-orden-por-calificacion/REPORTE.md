@@ -1,4 +1,4 @@
-> **AVANCE: 45 / 45 — 100 %.** H9 cerrado 8/8 (relevo c, sesión de nube 2026-12-02): con autorización de Pablo se regeneró el JSON generado `apps/backoffice/.../operaciones.json` con el script oficial; **`ci_pasos.sh` 15/15 «FALLOS: ninguno»** y regresión de `grupos` en verde (133+177+329+2, 0 fallidos). Peldaño del trabajo: **TESTED** (no se ejercitó el stack entre servicios levantado; ver «No cubierto»).
+> **AVANCE: 46 / 54 — 85,2 %.** H10 abierto (relevo d, sesión de nube 2026-12-02): correcciones del informe REV-11 (FAIL: 2 Alta, 3 Media) y R7-31; 1/9 microtareas de H10 HECHO. Peldaño del trabajo: **TESTED** en `grupos`; front y app **WRITTEN** hasta cerrar H10.S3.
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
@@ -62,6 +62,12 @@
 | H9.S2.M4 | Esquema desde la fuente única sin `solicitud_permuta`, `turno.descuento_subasta`, `turno.permutado_con_turno_id`, estado `PERMUTADO`, `configuracion_grupo.permite_permuta_turnos`; seeds DEV con orden por calificación | `generar_ddl.py` ×3 + `psql -f sql/aplicar.sql` ×2 + seeds ×2 + `evidencia/h9-deriva.py` | rc 0 ×2 · seeds idénticos (15 grupos, 78 turnos, 0 de sorteo) · humo 165/0 · **DERIVA: ninguna** · `evidencia/h9-s2-m4-esquema.txt` |
 | H9.S3.M1 | P-17.3: la última firma deja el grupo `ABIERTO_A_INSCRIPCION` sin turnos; solo `/inicio` conforma con criterio calificación | regresión completa | CU69FirmaYSorteoTest 5/5 · CU69AceptacionDelReglamentoTest 3/3 · CU69FirmaSinCupoTest 3/3 · `evidencia/h9-s3-m1-p17-3.txt` |
 | H9.S4.M1 (relevo c) | `operaciones.json` del backoffice regenerado con `python3 scripts/generar_catalogo_operaciones.py` (el comando del paso «Catálogo de operaciones» de `ci.yml`); el diff solo quita las 6 operaciones de grupos del sorteo/permuta/subasta (H9.S2.M1) y los campos `puedeSortear`, `grupoConformado`, `modalidadTurnos`, `permitePermutaDeTurnos`, `SORTEO_ALEATORIO` de 3 operaciones de grupos (H9.S2.M3); ninguna operación nueva. Ninguna pantalla del backoffice usa lo eliminado | `bash ci_pasos.sh` + `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check` | PASOS 15 · FALLOS: ninguno · BUILD SUCCESSFUL (test 133, webTest 177, integrationTest 329, barrido 2; 0 fallidos) · `evidencia/h9-s4-m1-cierre-relevo-c.txt` |
+
+## Completado en la sesión de nube, relevo d (H10 · correcciones REV-11 y R7-31)
+
+| ID | Hallazgo | Qué se logró (observable) | Comando | Resultado |
+|---|---|---|---|---|
+| H10.S1.M1 | R11H9-02 (Alta) | CU-64 bloquea el cupo (`TraspasoRepositorio.bloquearCupo`, `FOR UPDATE`) dentro de la escritura, revalida que siga siendo del saliente y el `UPDATE cupo` lleva `AND participante_id = saliente` (0 filas → rechazo). De dos traspasos simultáneos con dos acuerdos distintos gana uno y el otro recibe **AP-CU64-06** (o AP-CU64-01 sin titular que comprobar, CU-66); queda 1 fila en `traspaso_cupo`, 1 republicación y el acuerdo del perdedor sigue `APROBADO`. El mismo acuerdo en paralelo devuelve el traspaso original | `./gradlew :servicios:grupos:integrationTest --tests '*CU64*'` | 34/34 (`CU64TraspasoConcurrenteTest` 7/7, carrera ×5); sin el arreglo 6/7 fallan con `["TRASPASADO","TRASPASADO"]` · `evidencia/h10-s1-m1-traspaso-concurrente.txt` |
 
 ## A medias
 
