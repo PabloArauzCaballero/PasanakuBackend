@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 51 / 52 — 98,1 %.** (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK.) **Atención:** el camino del dinero quedó CERRADO a propósito hasta que grupos publique `titularUsuarioId`, identidad emita la evidencia step-up v2 y se decida quién verifica la titularidad de una cuenta (ver Pendiente).
+> **AVANCE: 57 / 58 — 98,3 %.** (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK.) **Atención:** el camino del dinero sigue CERRADO a propósito hasta que grupos publique `titularUsuarioId`, identidad emita la evidencia step-up v2 y Pablo decida el verificador de titularidad (P-25); las cuentas autodeclaradas de antes ya no cobran (R10-14). Corte del step-up: configuración, fecha de Pablo (P-18).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - Peldaño de evidencia (regla 30), por área:
@@ -11,6 +11,8 @@
   - Lote 3 (H7, correcciones de REV-10): **TESTED** — rojo→verde por hallazgo con rol real; dobles declarados: la
     réplica de turnos con `titularUsuarioId` (grupos), el emisor de la evidencia v2 (identidad) y el verificador de
     titularidad (fixtura). `ci_pasos.sh` «FALLOS: ninguno»; regresión `--rerun-tasks` en verde.
+  - Lote 4 (H8, REV-10 2.ª pasada): **TESTED** — corrección probada sobre una base con historia (esquema anterior +
+    fila heredada) y con rol real; regresión y `ci_pasos.sh` en verde.
   - Esquema: **TESTED** — `generar_ddl.py` ×2 idéntico, `aplicar.sql` sobre base existente y nueva, semillas ×2, humo 166/0.
   - **No** `VERIFIED`: no se levantó el stack con gateway ni el backoffice; la evidencia step-up la firma un **doble
     declarado** de `identidad` (JWKS real por HTTP, regla 65), no `identidad` real.
@@ -52,6 +54,10 @@
 | H7.S5.M3 | **R10-07**: núcleo valida la evidencia de operador con el JWKS real en TODO perfil (bean `EvidenciaDeOperadorJwt`, fuera del `SegundoFactor` por perfil) | `integrationTest --tests '*ArranqueTest*'` (perfil test) | PASS |
 | H7.S5.M4 | **R10-09**: entregas **2.5.0** y núcleo **1.7.0** declaran los cambios de semántica como INCOMPATIBLES con corte y aviso; contrato step-up v2 propuesto a identidad (`docs/auditoria-produccion/contratos/step-up-jwt.md`) | generadores ×2 + `ci_pasos.sh` | PASS (`h7-artefactos.txt`) |
 | H7.S5.M5 | Bajas: **R10-08** el camino de aprobación sin clave pasa por el step-up; **R10-11** `puedeDecidir=false` sin RETIRO_APROBAR; R10-10/12/13 registradas abajo | `*CU11ConsultarRetiroTest*` + `*RetiroPorIdWebTest*` | PASS (`h7-r1011.txt`) |
+| H8.S1.M1–M2 | **R10-14**: las cuentas VERIFICADA autodeclaradas de antes vuelven a PENDIENTE por una corrección GENERADA (`sql/15_infra/correccion_r1014_cuentas_autodeclaradas.sql`, patrón GU-17), con su fila en `comun.bitacora_evento` (motivo, fecha, antes/después); la base ya no acepta VERIFICADA sin `verificacion_ref` (`ck_cuenta_benef_verificada_ref`) y el trigger R-DES-02 la exige para pagar | guion sobre base vieja (ced6d9ea) + `integrationTest --tests '*CU28CuentaHeredadaTest*'` | ANTES 1 VERIFICADA autodeclarada → DESPUÉS PENDIENTE + 1 rastro; 2.ª corrida 0 filas; emitir a esa cuenta → AP-CU28-02 (`h8-r1014-base-con-historia.txt`) |
+| H8.S2.M1 | **R10-16**: el corte del step-up es configuración validada al arrancar (vacía, sin zona o ilegible → no arranca; INFO con la fecha efectiva), sin tope en el código; runbook `docs/operacion/step-up-corte.md` | `test --tests '*TopeDeConvivenciaTest*'` (×2) | PASS 2/2 y 2/2 |
+| H8.S2.M2 | **R10-16**: `GET /desembolsos/estado-de-las-firmas` da al portal el corte, si sigue la convivencia, la evidencia exigida, cuántas entregas vivas esperan a su titular y si hay verificador de cuentas (hoy no) | `webTest --tests '*EstadoDeLasFirmasWebTest*'` + `integrationTest` | PASS |
+| H8.S3.M1 | **R10-17**: `fn_ent_usuario_beneficiario` vive en `entregas` (se retira de `aportes`); entregas no lee ni ejecuta nada del esquema de otro servicio | grep + suites | PASS (`h8-r1017.txt`) |
 
 ## A medias
 
@@ -68,7 +74,10 @@
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Quién verifica la titularidad de una cuenta destino (R10-02 / F3.L2.M03: proveedor, micro-depósito o revisión por soporte con cuatro ojos, y con qué permiso) | DECISION_REQUIRED | Pablo / Seguridad. Hasta entonces NINGUNA cuenta queda VERIFICADA por API y no hay desembolso posible (falla cerrado) |
+| Quién verifica la titularidad de una cuenta destino (R10-02 / F3.L2.M03 / **P-25**: proveedor, micro-depósito o revisión por soporte con cuatro ojos, y con qué permiso) | DECISION_REQUIRED | Pablo / Seguridad. Hasta entonces NINGUNA cuenta queda VERIFICADA (las autodeclaradas de antes volvieron a PENDIENTE, R10-14) y no hay desembolso posible (falla cerrado) |
+| Fecha del corte del step-up (**P-18**) | DECISION_REQUIRED | Pablo; se cambia por variable sin release (`docs/operacion/step-up-corte.md`) |
+| Pantalla del portal con `GET /desembolsos/estado-de-las-firmas` y `evidenciaMfa` en sus firmas | TODO (otra sesión, `apps/**`) | la sesión del portal/backoffice |
+| R10-15 (identidad acepta aud de núcleo + ADMIN sin acto) | fuera de este trabajo | EJEC-13 |
 | `identidad` emite la evidencia step-up v2 (aud por servicio, `acto`, `recurso`, `monto`, `moneda`) | TODO (carril de identidad) | Sin ella, desde el 2026-12-15 no se puede autorizar, emitir ni aprobar con evidencia. Contrato propuesto en `step-up-jwt.md` §v2 |
 | `grupos` publica `turnos[].titularUsuarioId` (pacto `grupos-entregas-turnos-asignados` v2) | TODO (carril de grupos) | Sin él, toda emisión manual se rechaza (AP-CU28-13) y las lecturas del operador omiten la entrega (AP-CU22-20) |
 | Verificar `grupos` real para `GET /grupos/participaciones` (pacto `grupos-entregas-participaciones`) | TODO | stack con `grupos`; hoy se probó contra un servidor HTTP local que sirve los ejemplos del pacto y contra el OpenAPI real de `grupos` |
@@ -81,7 +90,8 @@
 Índice de `evidencia/` (lote 3: `h7-r1001-rojo.txt` · `h7-r1001-verde.txt` · `h7-r1002-rojo.txt` · `h7-r1002-verde.txt` ·
 `h7-r1003-rojo.txt` · `h7-r1003-r1004-entregas-verde.txt` · `h7-r1003-nucleo-rojo.txt` · `h7-nucleo-verde.txt` ·
 `h7-r1005.txt` · `h7-r1006.txt` · `h7-r1011.txt` · `h7-artefactos.txt` · `h7-esquema.txt` · `h7-dinero-91-6.txt` ·
-`h7-ci-pasos.txt` · `h7-regresion.txt`). Lotes 1 y 2: `h0-base-entregas.txt` · `h1-h2-esquema.txt` · `h1-rojo-antes.txt` · `h1-b1.txt` ·
+`h7-ci-pasos.txt` · `h7-regresion.txt`; lote 4: `h8-r1014-base-con-historia.txt` · `h8-r1017.txt` · `h8-artefactos.txt` ·
+`h8-ci-pasos.txt` · `h8-regresion.txt`). Lotes 1 y 2: `h0-base-entregas.txt` · `h1-h2-esquema.txt` · `h1-rojo-antes.txt` · `h1-b1.txt` ·
 `h1-h3-verde-despues.txt` · `h2-h3-nucleo.txt` · `h4-artefactos.txt` · `h6-b33.txt` · `h6-r417.txt` · `h6-b34.txt` ·
 `h6-b34-artefactos.txt` · `h6-ci-pasos.txt` · `h6-regresion.txt`.
 
@@ -132,6 +142,15 @@ $ bash ci_pasos.sh   (arbol commiteado) → todos los pasos exit=0 · FALLOS: ni
 $ regresion --rerun-tasks → entregas 130/61/87/2 · nucleo 527/111/118/4 · failures+errors=0 · BUILD SUCCESSFUL
 $ psql -f sql/aplicar.sql → base nueva rc=0 · base existente rc=0 · humo 165 controles OK, 0 FALLA, 58 tablas selladas
 $ python3 .claude/hooks/plan_status.py --path .../PLAN.md → 51/52 microtareas HECHO (98.1%)
+
+# --- Lote 4 (H8, REV-10 2.a pasada) ---
+$ guion: esquema VIEJO ced6d9ea + cuenta VERIFICADA autodeclarada -> aplicar.sql nuevo x2
+ANTES: VERIFICADA metodo=DECLARACION_TITULAR cuentas=1 · DESPUES: PENDIENTE ... cuentas=1 · rastro CAMBIO_ESTADO origen=MIGRACION
+0 cuentas VERIFICADA · UPDATE a VERIFICADA sin referencia -> ck_cuenta_benef_verificada_ref · 2.a corrida: 0 filas
+$ CU28CuentaHeredadaTest 2/2 (emitir a la cuenta heredada -> AP-CU28-02, 0 ordenes) · TopeDeConvivenciaTest 2/2 x2 · EstadoDeLasFirmasWebTest 2/2
+$ bash ci_pasos.sh (arbol commiteado) → FALLOS: ninguno
+$ regresion --rerun-tasks → entregas 133/61/89/2 · nucleo 527/111/118/4 · failures+errors=0
+$ python3 .claude/hooks/plan_status.py --path .../PLAN.md → 57/58 microtareas HECHO (98.3%)
 ```
 
 ### Dinero (regla 91.6) — lote 3: ver `evidencia/h7-dinero-91-6.txt` (desembolso al beneficiario, refondeo idempotente)
@@ -172,8 +191,12 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
   leyendo el ejemplo del pacto v2; el productor no existe todavía.
 - R10-03 contra `identidad` REAL y en runtime cruzado (tres servicios con un JWKS): BLOCKED; probado con el doble del
   emisor y la validación de producción de cada consumidor.
-- R10-04: la métrica `step_up_ausente_total` con alerta que sugirió REV-10 NO se hizo; queda el WARN en bitácora.
-- R10-10: `mi-cobro` sigue sin filtrar por `estado` de la participación (BAJA, sin exposición de datos ajenos).
+- R10-04/R10-16: la métrica `step_up_ausente_total` con alerta que sugirió REV-10 NO se hizo; queda el WARN en bitácora y
+  la fecha efectiva en el log de arranque y en `GET /desembolsos/estado-de-las-firmas`.
+- R10-14 en TEST/producción REAL: la corrección se probó sobre una base sintética con el esquema anterior; el conteo
+  antes/después en TEST lo corre quien despliega (`select count(*) ... where estado_verificacion='VERIFICADA' and verificacion_ref is null`).
+- R10-10 (BAJA, no barato): `mi-cobro` usa lo que `grupos` lista; quien está en un grupo finalizado recibe 403 porque grupos
+  solo lista participaciones vigentes. Arreglarlo es del contrato de `grupos` (listar también las cerradas), no de entregas.
 - R10-12 (INFO): fondear y autorizar puede hacerlo la misma persona; no se agregó control (R-SEG-04 no lo pide).
 - R10-13 (INFO): `%n` literal y `usr=` no-UUID en la bitácora: no son datos financieros, sin cambio.
 - `mi-cobro` contra `grupos` real: la pertenencia se probó con un doble declarado (lambda en la integración, servidor HTTP
@@ -219,6 +242,12 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
   `uq_usuario_codigo_publico`, TEST_BUG/DATA preexistente que apareció con más usuarios por corrida).
 - H7: R10-08 se resolvió haciendo pasar el camino sin clave por el step-up (no se borró: lo usan 10 pruebas).
 
+- H8: R10-16 REEMPLAZA el tope duro de R10-04 por configuración validada (pedido de la orquestadora, fecha de Pablo, P-18).
+- H8: `seeders/dev/12-retiro-y-controles.json` (y su SQL generado) suma una `verificacion_ref` SINTÉTICA a las dos cuentas
+  de demostración VERIFICADA: sin ella la semilla de dev chocaba con el CHECK nuevo. Fuera del alcance de archivos declarado.
+- H8: el estado de las firmas se publica en `/desembolsos/...` y no en `/entregas/...`: el generador agrupa por primer
+  segmento y `EntregasController` está al borde de las 300 líneas.
+
 ## Riesgos residuales y deuda
 - **Convivencia**: hasta la fecha de corte, una autorización/emisión/aprobación sin evidencia pasa (con aviso en bitácora).
   Es el estado actual del sistema, no una regresión; el corte es una variable.
@@ -243,6 +272,8 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
 - A6 · B-34 difiere de la propuesta de EJEC-3 (`contrato-propuesto-mi-cobro.yaml`): misma ruta y forma; `turnoNumero` siempre
   `null` + `turnoId` agregado (la réplica no tiene número); 403 `AP-CU22-19` en vez de 404 para quien no integra (el
   orquestador admitía 404/403; no integrar es una negativa de permiso, no un recurso ausente); 503 `AP-CU22-18` si `grupos` no responde.
+- A11 · R10-14: toda cuenta VERIFICADA sin `verificacion_ref` se considera autodeclarada (nunca existió verificador) ·
+  orquestadora / Pablo (P-25).
 - A8 · R10-01: «beneficiario» = comprador del título si hubo cesión, si no el titular del turno que publica grupos, y
   solo si ese titular ES el beneficiario de la entrega · Pablo / dueño de grupos.
 - A9 · R10-06: sin afectado resoluble la lectura del operador falla cerrada (detalle 503, bandeja omite y cuenta) en vez

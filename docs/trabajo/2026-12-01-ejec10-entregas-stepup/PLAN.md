@@ -247,7 +247,7 @@ PENDIENTE con rastro (motivo, fecha), ya no reciben desembolso y la base no acep
 verificador; el corte del step-up es configuración validada y documentada; entregas no ejecuta nada de otro esquema.
 **DoD:** prueba sobre base con historia (conteo antes/después), rol real, `ci_pasos.sh` «FALLOS: ninguno», regresión
 `--rerun-tasks`.
-**Estado:** EN CURSO
+**Estado:** HECHO (P-25 y P-18 siguen como decisiones de Pablo; ver REPORTE)
 
 Hechos: no hay migraciones versionadas; el patrón para corregir datos es el de GU-17 (`generar_ddl.py`
 → `sql/15_infra/correccion_gu17_fecha_ficticia.sql`, idempotente, incluido por `aplicar.sql`). El rastro de auditoría
@@ -264,4 +264,4 @@ la decide Pablo, P-18); (3) R10-10 se registra: arreglarlo exige que grupos list
 | H8.S2.M1 | R10-16: corte configurable validado al arrancar (sin tope duro) + runbook | arranque falla con fecha inválida | `test --tests '*TopeDeConvivenciaTest*'` (×2) | HECHO (2/2 en cada servicio; `docs/operacion/step-up-corte.md`) |
 | H8.S2.M2 | R10-16: estado honesto de las firmas para el portal (`GET /entregas/firmas/estado`) | 200 con corte, convivencia y omitidas | `webTest` + `integrationTest` | HECHO (`EstadoDeLasFirmasWebTest` 2/2, `CU22LecturaDeEntregasTest.estadoDeLasFirmas`; la pantalla del portal es de otra sesión) |
 | H8.S3.M1 | R10-17: la función del beneficiario vive en `entregas`; entregas no ejecuta nada de otro esquema | grep 0 + suites verdes | `grep` + suites | HECHO (`evidencia/h8-r1017.txt`; la función vive en `entregas` y se retira de `aportes`) |
-| H8.S4.M1 | `ci_pasos.sh` + regresión `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno», 0 fallos | comandos | TODO |
+| H8.S4.M1 | `ci_pasos.sh` + regresión `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno», 0 fallos | comandos | HECHO (`evidencia/h8-ci-pasos.txt`, `h8-regresion.txt`) |
