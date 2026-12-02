@@ -79,15 +79,19 @@ class CU04TotpConRolRealTest extends BaseDeCU04 {
 
     private int pendientesDe(UUID usuario) {
         return (Integer) dsl.fetchValue(
-                "SELECT count(*)::int FROM identidad.factor_mfa WHERE usuario_id = ? AND tipo = 'TOTP'"
-                        + " AND confirmado_en IS NULL",
+                """
+                SELECT count(*)::int FROM identidad.factor_mfa
+                WHERE usuario_id = ? AND tipo = 'TOTP' AND confirmado_en IS NULL
+                """,
                 usuario);
     }
 
     private int confirmadosDe(UUID usuario) {
         return (Integer) dsl.fetchValue(
-                "SELECT count(*)::int FROM identidad.factor_mfa WHERE usuario_id = ? AND tipo = 'TOTP'"
-                        + " AND confirmado_en IS NOT NULL AND activo",
+                """
+                SELECT count(*)::int FROM identidad.factor_mfa
+                WHERE usuario_id = ? AND tipo = 'TOTP' AND confirmado_en IS NOT NULL AND activo
+                """,
                 usuario);
     }
 
