@@ -1,0 +1,5 @@
+[
+ {"nombre":"cobrar-datos-fondo","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762/cobrar?nombre=Pasanaku%20de%20la%20oficina","esc":{"cobro":"datos"},"anchos":[360],"temas":["light"],"acc":"await p.setViewportSize({width:360,height:800}); await p.waitForTimeout(800); await p.mouse.move(180,400); for(let i=0;i<6;i++){await p.mouse.wheel(0,800); await p.waitForTimeout(400);} await p.waitForTimeout(1200);"},
+ {"nombre":"aportar-fondo-texto200","ruta":"/pasanaku/obligaciones/5f0c6a1e-1111-4a2b-9c3d-000000000001/aportar","esc":{"cuota":"datos"},"anchos":[390],"temas":["light"],"escala":"32px"},
+ {"nombre":"cobrar-texto200","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762/cobrar?nombre=Pasanaku%20de%20la%20oficina","esc":{"cobro":"datos"},"anchos":[390],"temas":["light"],"escala":"32px","acc":"await p.mouse.move(180,400); await p.mouse.wheel(0,1400); await p.waitForTimeout(1200);"}
+]

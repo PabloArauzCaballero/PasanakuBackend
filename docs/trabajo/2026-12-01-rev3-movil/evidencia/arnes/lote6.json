@@ -1,0 +1,5 @@
+[
+ {"nombre":"billetera-aportar-tap","ruta":"/billetera/inicio","esc":{"cuota":"datos"},"anchos":[390],"temas":["light"],"acc":"await p.getByRole('button',{name:'Aportar'}).last().click(); await p.waitForTimeout(3500); console.log('hash tras Aportar (cuota legible):', await p.evaluate(()=>location.hash));"},
+ {"nombre":"billetera-aportar-tap-real404","ruta":"/billetera/inicio","esc":{"cuota":"real404"},"anchos":[390],"temas":["light"],"acc":"await p.getByRole('button',{name:'Aportar'}).last().click(); await p.waitForTimeout(3500); console.log('hash tras Aportar (lectura 404):', await p.evaluate(()=>location.hash));"},
+ {"nombre":"crear-grupo-fecha","ruta":"/pasanaku/grupos/nuevo","esc":{},"anchos":[390],"temas":["light"],"acc":"await p.mouse.move(195,400); await p.mouse.wheel(0,700); await p.waitForTimeout(1200); await L.sem(p); const tr=await L.tree(p); console.log(tr.split(String.fromCharCode(10)).filter(x=>/calendario|empieza|Día|Diciembre|2026|9/i.test(x)).join(' | '));"}
+]

@@ -1,0 +1,8 @@
+[
+ {"nombre":"aportar-cuota","ruta":"/pasanaku/obligaciones/5f0c6a1e-1111-4a2b-9c3d-000000000001/aportar","esc":{"cuota":"datos"},"arbol":true},
+ {"nombre":"aportar-real404","ruta":"/pasanaku/obligaciones/5f0c6a1e-1111-4a2b-9c3d-000000000001/aportar","esc":{"cuota":"real404"}},
+ {"nombre":"aportar-error503","ruta":"/pasanaku/obligaciones/5f0c6a1e-1111-4a2b-9c3d-000000000001/aportar","esc":{"cuota":"error"},"anchos":[360,1280]},
+ {"nombre":"aportar-pagada","ruta":"/pasanaku/obligaciones/5f0c6a1e-1111-4a2b-9c3d-000000000001/aportar","esc":{"cuota":"pagada"},"anchos":[390]},
+ {"nombre":"aportar-sinpendiente","ruta":"/pasanaku/obligaciones/5f0c6a1e-1111-4a2b-9c3d-000000000001/aportar","esc":{"cuota":"sinPendiente"},"anchos":[390],"temas":["light"]},
+ {"nombre":"aportar-cargando","ruta":"/pasanaku/obligaciones/5f0c6a1e-1111-4a2b-9c3d-000000000001/aportar","esc":{"cuota":"datos","lento":60000},"anchos":[360,1280],"espera":1500}
+]
