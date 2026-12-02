@@ -1,0 +1,4 @@
+$ (worktree ec252289d, antes de H9) mismo comando
+ Test Files  1 passed (1)
+      Tests  396 passed (396)
+rc=0
