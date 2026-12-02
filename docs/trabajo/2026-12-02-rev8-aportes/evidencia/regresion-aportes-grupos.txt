@@ -1,0 +1,18 @@
+$ ./gradlew --continue --rerun-tasks :servicios:aportes:integrationTest :servicios:aportes:check   (commit 28b13bad9, base recien aplicada)
+BUILD SUCCESSFUL in 2m 22s
+exit=0
+aportes/build/test-results/integrationTest/ tests 213 skipped 0 failures 0 errors 0
+aportes/build/test-results/test/ tests 95 skipped 0 failures 0 errors 0
+aportes/build/test-results/testBarrido/ tests 4 skipped 0 failures 0 errors 0
+aportes/build/test-results/webTest/ tests 121 skipped 0 failures 0 errors 0
+
+## grupos (corrida previa con Docker, misma sesion; aportes de esa corrida descartado por DATA: base sucia)
+$ ./gradlew --continue --rerun-tasks :servicios:aportes:integrationTest :servicios:aportes:check :servicios:grupos:integrationTest :servicios:grupos:check   (commit 28b13bad9)
+grupos/build/test-results/integrationTest/ tests 368 skipped 0 failures 0 errors 0
+grupos/build/test-results/test/ tests 132 skipped 0 failures 0 errors 0
+grupos/build/test-results/testBarrido/ tests 2 skipped 0 failures 0 errors 0
+grupos/build/test-results/webTest/ tests 184 skipped 0 failures 0 errors 0
+
+## corridas descartadas (clasificadas)
+1) sin Docker: 212 int, 3 failed — ENVIRONMENT: 'Could not find a valid Docker environment' (AislamientoEsquemaTest, ArranqueTest x2)
+2) con Docker sobre base reusada: 213 int, 190 failed — DATA: IntegrityConstraintViolation INSERT identidad.usuario (restos de la corrida 1). Base recreada → corrida 3 verde.

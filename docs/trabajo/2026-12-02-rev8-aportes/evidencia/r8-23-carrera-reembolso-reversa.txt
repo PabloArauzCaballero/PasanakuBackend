@@ -1,0 +1,13 @@
+# Ataque R8-23 (commit 28b13bad, base recien aplicada; prueba de REV-8, no commiteada en EJEC-8)
+$ ./gradlew :servicios:aportes:integrationTest --tests "*CURev8Carrera*" -i
+## variante 1: un pago de Bs 500
+CURev8CarreraReembolsoReversaTest > REV8 · reembolso solicitado en carrera con la reversa: ambos pasan sobre el mismo pago STANDARD_OUT
+    REV8 reversa=REVERTIDO solicitud=SOLICITADO estadoPago=REVERSADO cuota=PENDIENTE pagado=0.00
+    REV8 reembolsos SOLICITADO sobre el pago REVERSADO=1
+    REV8 aprobacion=RECHAZADA: IntegrityConstraintViolationException SQL [update "aportes"."obligacion_aporte" set monto_pagado = (monto_pagado - ?), estado = ?, version = (version + ?) where id = cast(? as uuid)]; ERROR: new row for relation "obligacion_aporte" violates check constraint "ck_obligacion_aporte_monto_pagado" pagado=0.00
+## variante 2: dos pagos de Bs 250 sobre una cuota de Bs 500
+CURev8CarreraReembolsoReversaTest > REV8 · reembolso solicitado en carrera con la reversa: ambos pasan sobre el mismo pago STANDARD_OUT
+    REV8 reversa=REVERTIDO solicitud=SOLICITADO estadoPago=REVERSADO cuota=PAGADO_PARCIAL pagado=250.00
+    REV8 reembolsos SOLICITADO sobre el pago REVERSADO=1
+    REV8 aprobacion=EJECUTADO cuota=PAGADO_PARCIAL pagado=150.00
+BUILD SUCCESSFUL in 8s

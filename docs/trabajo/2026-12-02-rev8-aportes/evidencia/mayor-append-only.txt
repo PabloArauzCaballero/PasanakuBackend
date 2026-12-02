@@ -1,0 +1,25 @@
+# Mayor append-only en el esquema aplicado (commit 28b13bad)
+                   t                   |        grantee        |  string_agg   
+---------------------------------------+-----------------------+---------------
+ aportes.historial_estado_pago         | svc_aportes           | INSERT,SELECT
+ aportes.reembolso                     | svc_aportes           | INSERT,SELECT
+ nucleo_financiero.asiento_contable    | svc_nucleo_financiero | INSERT,SELECT
+ nucleo_financiero.movimiento_contable | svc_nucleo_financiero | INSERT,SELECT
+(4 rows)
+
+                tgrelid                |                 tgname                  
+---------------------------------------+-----------------------------------------
+ nucleo_financiero.asiento_contable    | tg_asiento_contable_append_only
+ nucleo_financiero.asiento_contable    | tg_asiento_cuadrado
+ nucleo_financiero.asiento_contable    | tg_asiento_periodo_abierto
+ nucleo_financiero.asiento_contable    | tg_asiento_una_moneda
+ nucleo_financiero.movimiento_contable | tg_movimiento_contable_append_only
+ nucleo_financiero.movimiento_contable | tg_movimiento_contable_asiento_abierto
+ nucleo_financiero.movimiento_contable | tg_movimiento_contable_cuadra
+ nucleo_financiero.movimiento_contable | tg_movimiento_contable_moneda
+ nucleo_financiero.movimiento_contable | tg_movimiento_contable_sincroniza_saldo
+ nucleo_financiero.movimiento_contable | tg_movimiento_cuenta_de_movimiento
+(10 rows)
+
+$ git grep -n "nucleo_financiero\.\(asiento\|movimiento\)" -- servicios/aportes/src/main
+exit=1 (1 = sin coincidencias)
