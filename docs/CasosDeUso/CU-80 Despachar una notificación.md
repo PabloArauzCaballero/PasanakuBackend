@@ -59,6 +59,7 @@ normas: [Consumidor financiero, protección de datos, deber de reserva]
 | 6a | El proveedor falla | Reintento con espera exponencial hasta el máximo; agotado, va a [[cola_muerta]] y se avisa al equipo |
 | 6b | El proveedor responde éxito y después reporta fallo | El estado se actualiza con el acuse: manda el último evento, no el primero |
 | 1a | El evento ya fue notificado | La clave de idempotencia lo corta antes de gastar un envío |
+| — | Identidad pide el aviso de un cambio de acceso de operador (`identidad.aviso_de_acceso_solicitado`, forma v1 de [[CU-08 Asignar y revocar roles de operador]]) | Se despacha `ACCESO_DE_OPERADOR_CAMBIADO` por CORREO a cada destinatario de la carga (el afectado y los oficiales de cumplimiento vigentes), con la plantilla `ACCESO_DE_OPERADOR_CAMBIADO_CORREO`. El `event_id` se registra en `evento_consumido` en la misma transacción: el mismo aviso entregado dos veces no crea una segunda notificación. Una carga que no es la v1 (otra versión, otro canal, sin destinatarios) o sin `event_id` se rechaza sin darla por consumida. Un destinatario sin correo verificado no recibe nada y queda el rastro `notificacion_suprimida` |
 | — | Mensaje regulatorio obligatorio (vencimiento de plazo, cambio de tarifario) | **Ignora la preferencia comercial** pero respeta la supresión legal; se marca `es_obligatorio` |
 
 ## Postcondiciones
@@ -165,6 +166,19 @@ Entonces el estado es SUPRIMIDA con su motivo y no hay envío
 Dado un evento fuera del horario permitido
 Cuando se procesa
 Entonces queda REPROGRAMADA para la primera hora hábil
+
+# Aviso de cambio de acceso de operador (CU-08 → CU-80)
+Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado
+Cuando notificaciones lo consume
+Entonces el destinatario tiene en su bandeja una notificación ACCESO_DE_OPERADOR_CAMBIADO con la acción legible
+
+Dado el mismo aviso de acceso entregado dos veces
+Cuando notificaciones lo consume otra vez
+Entonces no se crea una segunda notificación
+
+Dado un aviso de acceso para un destinatario sin correo verificado
+Cuando notificaciones lo consume
+Entonces no se crea la notificación y queda el rastro de que no salió
 
 # Plantillas para Auditoría (backoffice carril A)
 Dada una plantilla aprobada y otra en borrador, cada una con su versión

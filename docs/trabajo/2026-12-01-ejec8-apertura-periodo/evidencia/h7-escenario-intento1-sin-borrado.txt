@@ -1,0 +1,17 @@
+[03:50:49] grupo 5e61bd83-e867-42b8-ac13-1f4108e26177 · periodo 3 0a0baf96-eff2-4191-bacb-584e07a8725f · cuotas antes: 0
+[03:50:49] 1. se quita a svc_aportes el INSERT sobre aportes.evento_consumido (el listener va a fallar)
+[03:50:49] 2. doble del reloj: el calendario entero se corre para que el periodo 3 empiece hoy (America/La_Paz)
+[03:51:00]    periodo 3 ABIERTO por el trabajo de grupos; aviso 
+[03:51:17] 3. el listener agoto el backoff: attempts=4} exhausted for aportaya.grupos.periodo_abierto-0@9
+[03:51:17]    cuotas del periodo 3: 0
+[03:51:17] 4. se BORRA el aviso del broker (kafka-delete-records hasta el final de cada particion)
+[03:51:19]    inicio y fin del topico:  /  
+[03:51:19] 5. se restaura el permiso; cuotas: 0 (nadie va a reintentar y el aviso ya no existe en el broker)
+[03:51:19] 6. se espera a la reconciliacion de cuotas de grupos (segundo 45 de cada minuto en el ensayo; margen 1 minuto)
+[03:52:46]    cuotas del periodo 3: 3
+2026-12-02 03:49:45.070 [scheduling-17] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=36d5978e-e050-4518-a044-fb0b74eea06d cu= usr=] - R8-18 · reconciliacion de cuotas OK: 5 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
+2026-12-02 03:50:45.065 [scheduling-19] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=c26064ba-cb45-4b52-921a-dca2cc83f5a8 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 7 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
+2026-12-02 03:51:45.062 [scheduling-21] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=797e65c8-401c-42b1-a8e1-9afdef3c6b8d cu= usr=] - R8-18 · reconciliacion de cuotas OK: 7 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
+[03:52:46] 7. una vuelta mas no tiene que re-avisar nada
+2026-12-02 03:52:45.062 [scheduling-23] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=2c7b048b-cf46-494d-a3c3-5d840e721776 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 8 revisados, 1 sin cuotas, 1 re-avisados, 0 sin respuesta de aportes
+[03:52:57] RESULTADO periodo 3: cuotas=3 cupos_distintos=3 generaciones=1 avisos_periodo_abierto=0

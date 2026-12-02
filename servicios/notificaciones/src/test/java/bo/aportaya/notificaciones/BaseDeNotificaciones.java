@@ -149,6 +149,7 @@ abstract class BaseDeNotificaciones {
                 UMBRAL_DE_SALUD,
                 java.time.Duration.ofMinutes(60),
                 java.time.Duration.ofMinutes(2),
+                java.time.Duration.ofSeconds(2),
                 adaptador,
                 new DataSourceTransactionManager(fuente),
                 new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()));

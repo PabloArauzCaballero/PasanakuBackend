@@ -106,6 +106,7 @@ regresión de transparencia y notificaciones con `--rerun-tasks`.
 | H2.S1.M1 | Fuente: `usuario_id` de `puntaje_reputacion` pasa de `<<FK, UQ>>` a `<<FK, IDX>>` en el `.puml`; R-REP-02 suma el único parcial nombrado `uq_puntaje_reputacion_vigente … WHERE vigente_hasta IS NULL` y quita el único viejo; `puntaje_reputacion`/`componente_score` salen de BORRABLES | `03_permisos.sql` sin DELETE para ellas; índice parcial presente; el único viejo ausente, también en una base existente | `generar_ddl.py` exit 0 + aplicar ×2 (base existente y nueva) + `\d` del índice | HECHO — evidencia/h2s1m1-aplicar.txt (existente y nueva convergen; deriva 0) |
 | H2.S1.M2 | CU-71 cierra la vigencia del anterior con UPDATE e inserta el nuevo; las lecturas del «vigente» filtran `vigente_hasta IS NULL` | recalcular ×2 → 1 vigente + 1 histórico con sus componentes | `CU71RecalcularRolRealTest` (reescrito, R9-05) rojo con el código viejo y el sql nuevo / verde después | HECHO — evidencia/h2s1m2-cu71-historiza.txt (antes 2 rojos 42501, después 3/3) |
 | H2.S1.M3 | Tests existentes de CU-71 que contaban «todas las filas del usuario» pasan a contar el vigente; R-REP-02 se prueba contra el índice nuevo | suite de transparencia verde | `gradlew :servicios:transparencia:integrationTest --rerun-tasks` | HECHO — misma evidencia: transparencia test 27 + integrationTest 153, 0 fallos |
+| H2.S1.M4 | (pedido de la orquestadora 02:02, para EJEC-11) `ReputacionRepositorio.puntajeDe` devuelve solo el vigente, fijado por un test con dos recálculos | `puntajeDe` tras dos recálculos devuelve el id del segundo | `… --rerun --tests '*CU71RecalcularRolRealTest'` rojo sin el filtro / verde con él | HECHO — evidencia/h2-puntajede-vigente.txt (sin filtro: TooManyRowsException; con filtro 4/4) |
 
 ### H2.S2 — R9-02 / B-24 y B-25: despacho de CU-83 sin reenvío infinito
 | ID | Microtarea | CA | DoD | Estado |
@@ -121,3 +122,43 @@ regresión de transparencia y notificaciones con `--rerun-tasks`.
 | H2.S3.M2 | R9-04: `snapshot_reputacion` append-only (sin UPDATE/DELETE para nadie de la app) | sistema y BACKOFFICE con `svc_transparencia` no pueden actualizar una foto | test con rol real rojo antes / verde después | HECHO — evidencia/h2s3m2-snapshot-append-only.txt (antes UPDATE aceptado, después rechazado) |
 | H2.S3.M3 | R9-06: evaluar RLS de `rol_permiso` y `cola_envio` | decisión registrada con motivo | REPORTE | HECHO — REPORTE.md, Decisiones punto 5 (sin RLS: no hay datos de personas; acotado por WHERE por id y por el rol del caso de uso) |
 | H2.S3.M4 | Corregir las frases falsas del REPORTE (puntaje «recalculable», «el GRANT elimina el bucle») | REPORTE sin esas afirmaciones | grep | HECHO — grep sin coincidencias en afirmaciones de estado (la única es la fila que describe el comando) |
+
+---
+
+## H3 — Segunda vuelta de REV-9 (`claude/mvp-rev9-grant-delete` @ bb45b099): R9-07, R9-08, R9-09
+Pedido de la orquestadora del 2026-12-02 02:03.
+
+**CA:** Dado el código y el esquema corregidos, cuando (a) se intenta reescribir un puntaje cerrado o un componente con
+el rol real (sistema y soporte), la base lo rechaza; (b) un envío no puede ir a cola muerta, los demás envíos del lote y
+las demás particiones siguen y ningún envío sano gasta intentos sin salir; (c) el proveedor es lento y la reserva vence
+durante el lote, cada mensaje sale una sola vez.
+**DoD:** tests con rol real rojo antes / verde después · aplicar ×2 + deriva · `ci_pasos.sh` «FALLOS: ninguno» ·
+regresión con `--rerun-tasks`, módulo por módulo, en serie.
+**Estado:** HECHO — evidencia/h3-*.txt
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | R9-08 fuente: `componente_score` a `APPEND_ONLY`; disparador en R-REP-02 que rechaza UPDATE/DELETE de un puntaje cerrado y, en el vigente, todo cambio que no sea fijar `vigente_hasta` | `generar_ddl` exit 0; aplicar ×2; disparador presente | salida pegada | HECHO — evidencia/h3s1-historia-puntaje.txt (aplicar ×2 en dos bases, deriva 0) |
+| H3.S1.M2 | R9-08 tests: con `svc_transparencia` en contexto de sistema y de BACKOFFICE, reescribir el puntaje cerrado, el vigente o un `valor_crudo` se rechaza; cerrar la vigencia sigue funcionando; `CU71RechazosTest` ajustado (R-REP-03 por INSERT, HUECO H-3 cerrado) | rojo con el sql anterior / verde | `… --rerun --tests '*CU71*'` | HECHO — evidencia/h3s1-historia-puntaje.txt (antes 2 rojos, después 5/5 + 4/4) |
+| H3.S2.M1 | R9-07/R9-09 código: reclamo por envío justo antes de enviar (condicional a la reserva del lote: si otra réplica lo retomó, no se envía), cada envío aislado en su `try` (todas las ramas), cada partición aislada en `DespachoDeLaCola`, tiempo máximo del adaptador, validación al arrancar de reserva ≥ tiempo máximo y lock ≥ 4 × tanda × tiempo máximo | compila | `gradlew :servicios:notificaciones:compileJava` | HECHO — evidencia/h3s2-cu83-aislado-y-reserva.txt |
+| H3.S2.M2 | R9-07 test: envío que no entra a cola muerta + sano detrás + otra partición → el sano sale 1 vez y gasta 1 intento, la otra partición sale | rojo con el código anterior / verde | `… --rerun --tests '*CU83VenenoRolRealTest'` | HECHO — ídem (antes el sano 0 veces, después 1) |
+| H3.S2.M3 | R9-09 test: proveedor lento con reserva corta y dos despachos solapados → cada mensaje sale una vez; proveedor que excede el tiempo máximo → no aceptado y reprogramado | rojo con el código anterior / verde | ídem | HECHO — ídem (antes 2 envíos de un mensaje, después 1; estable ×3) |
+| H3.S3.M1 | Gates: `ci_pasos.sh`, regresión `--rerun-tasks` de transparencia y notificaciones en serie | FALLOS: ninguno · 0 fallos | salidas pegadas | HECHO — evidencia/h3-ci-pasos.txt (FALLOS: ninguno) · h3-gates-regresion.txt (27+156, 27+88, 0 fallos) |
+
+---
+
+## H4 — Observaciones Baja de REV-9 (3.ª pasada, APROBADO): R9-10, R9-11, R9-12
+Pedido de la orquestadora del 2026-12-02 02:31.
+
+**CA:** un envío que no logra entrar en cola muerta se ve en una métrica y en el log de error; el requisito de
+deduplicación por clave del proveedor real queda escrito en el puerto y registrado como dependencia; la interacción
+del disparador de historia con `ON UPDATE CASCADE` queda confirmada, documentada y fijada por test.
+**DoD:** tests dirigidos · `ci_pasos.sh` «FALLOS: ninguno» · regresión `--rerun-tasks` en serie.
+**Estado:** HECHO — evidencia/h4-*.txt
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | R9-10: `CU83DespacharLote.contarAtascados` (`cola_envio.intentos > envio_notificacion.max_intentos`, contexto de sistema) + gauge `aportaya.notificaciones.envios_atascados` y `LOG.error` en cada vuelta de `DespachoDeLaCola` | con el veneno de R9-07, tras 3 vueltas el gauge vale 1 | `… --rerun --tests '*CU83VenenoRolRealTest'` | HECHO — evidencia/h4-bajas.txt (gauge = 1 con el veneno de R9-07) |
+| H4.S1.M2 | R9-11: el puerto `AdaptadorMensajeria` documenta que `TIEMPO_AGOTADO` es «resultado desconocido» y que el adaptador real DEBE pasar la clave al proveedor y el proveedor deduplicar; dependencia registrada en el REPORTE | javadoc + REPORTE | grep | HECHO — evidencia/h4-bajas.txt (javadoc del puerto + REPORTE) |
+| H4.S1.M3 | R9-12: confirmar que ningún código cambia ids de `usuario`/`modelo_scoring`/`puntaje_reputacion`; documentarlo en R-REP-02; test: cambiar el id de un modelo con historia se rechaza por R-REP-02 | grep vacío; test verde | `… --rerun --tests '*CU71RechazosTest'` | HECHO — evidencia/h4-bajas.txt (grep vacío; CU71RechazosTest 5/5) |
+| H4.S2.M1 | Gates | FALLOS: ninguno · 0 fallos | salidas pegadas | HECHO — evidencia/h4-ci-pasos.txt (FALLOS: ninguno) · h4-gates-regresion.txt (27+157, 27+88) |

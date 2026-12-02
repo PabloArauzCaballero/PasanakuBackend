@@ -24,6 +24,8 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
     ['reversos', 'AUDITORIA_LEER'],
     ['desembolsos', 'AUDITORIA_LEER'],
     ['desembolsos', 'ENTREGA_EJECUTAR'],
+    ['entregas', 'ENTREGA_EJECUTAR'],
+    ['entregas', 'ENTREGA_AUTORIZAR'],
   ])('%s monta con %s', (path, permiso) => {
     expect(pasa(path, [permiso])).toBe(true)
   })
@@ -33,5 +35,9 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
     const guarda = (rutasOperacion.find((r) => r.path === 'desembolsos')!.canMatch as CanMatchFn[])[0]!
     expect(TestBed.runInInjectionContext(() => guarda({}, [], {} as never))).toBeInstanceOf(UrlTree)
     expect(pasa('custodia', ['RECLAMO_VER'])).toBe(false)
+  })
+
+  it('la mesa de entrega no monta solo con lectura de auditoría (no es una bandeja: escribe)', () => {
+    expect(pasa('entregas', ['AUDITORIA_LEER'])).toBe(false)
   })
 })

@@ -413,7 +413,8 @@
           "fecha": {
             "$sql": "now() - interval '43 days'"
           },
-          "registrado_por": null
+          "registrado_por": null,
+          "clave_idempotencia": "semilla-dev-07-movimiento_fondo-1"
         },
         {
           "fondo_id": {
@@ -431,7 +432,8 @@
           "fecha": {
             "$sql": "now() - interval '43 days'"
           },
-          "registrado_por": null
+          "registrado_por": null,
+          "clave_idempotencia": "semilla-dev-07-movimiento_fondo-2"
         },
         {
           "fondo_id": {
@@ -449,7 +451,8 @@
           "fecha": {
             "$sql": "now() - interval '43 days'"
           },
-          "registrado_por": null
+          "registrado_por": null,
+          "clave_idempotencia": "semilla-dev-07-movimiento_fondo-3"
         },
         {
           "fondo_id": {
@@ -467,7 +470,8 @@
           "fecha": {
             "$sql": "now() - interval '43 days'"
           },
-          "registrado_por": null
+          "registrado_por": null,
+          "clave_idempotencia": "semilla-dev-07-movimiento_fondo-4"
         },
         {
           "fondo_id": {
@@ -485,7 +489,8 @@
           "fecha": {
             "$sql": "now() - interval '43 days'"
           },
-          "registrado_por": null
+          "registrado_por": null,
+          "clave_idempotencia": "semilla-dev-07-movimiento_fondo-5"
         },
         {
           "fondo_id": {
@@ -503,7 +508,8 @@
           "fecha": {
             "$sql": "now() - interval '43 days'"
           },
-          "registrado_por": null
+          "registrado_por": null,
+          "clave_idempotencia": "semilla-dev-07-movimiento_fondo-6"
         }
       ]
     },
@@ -1441,7 +1447,8 @@
           "aplicada_en": {
             "$sql": "now() - interval '30 days'"
           },
-          "revertida_en": null
+          "revertida_en": null,
+          "clave_idempotencia": "semilla-dev-07-deduccion_entrega-1"
         }
       ]
     },

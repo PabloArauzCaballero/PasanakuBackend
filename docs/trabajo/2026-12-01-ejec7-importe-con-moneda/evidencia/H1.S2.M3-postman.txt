@@ -1,0 +1,5 @@
+$ python3 scripts/generar_postman.py && git diff --stat -- postman/   (paso de CI: postman sin divergencia)
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite
+ postman/coleccion/nucleo-financiero.postman_collection.json | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)

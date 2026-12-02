@@ -20,11 +20,10 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | Paso en el job `contratos` con mensaje accionable | falla con el comando de regeneración | ejecución local del bloque `run` | HECHO |
-| H1.M2 | Ampliar `contracts` (generador + 3 archivos generados) | el job dispara por esos cambios | `detectar_cambios.py --base/--head` sobre una rama de prueba | HECHO |
-| H1.M3 | Kill-test: OpenAPI alterado ⇒ falla; repo al día ⇒ pasa | salida pegada | `evidencia/kill-test.txt` | HECHO |
-| H1.M4 | Push, PR contra `dev`, CI verde, aviso a `@parent` | PR verde | checks del PR | A MEDIAS |
-
+| H1.S1.M1 | Paso en el job `contratos` con mensaje accionable | falla con el comando de regeneración | ejecución local del bloque `run` | HECHO |
+| H1.S1.M2 | Ampliar `contracts` (generador + 3 archivos generados) | el job dispara por esos cambios | `detectar_cambios.py --base/--head` sobre una rama de prueba | HECHO |
+| H1.S1.M3 | Kill-test: OpenAPI alterado ⇒ falla; repo al día ⇒ pasa | salida pegada | `evidencia/kill-test.txt` | HECHO |
+| H1.S1.M4 | Push, PR contra `dev`, CI verde, aviso a `@parent` | PR verde | checks del PR | HECHO |
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

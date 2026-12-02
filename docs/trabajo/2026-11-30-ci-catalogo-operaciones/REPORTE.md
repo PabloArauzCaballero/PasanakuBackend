@@ -1,4 +1,4 @@
-> **AVANCE: 3 / 4 — 75,0 %.**
+> **AVANCE: 4 / 4 — 100 %.**
 
 # Reporte — Paso de CI contra el desfase del catálogo de operaciones
 
@@ -37,3 +37,9 @@ Ninguno.
 
 ## Decisiones y ambigüedades
 - Decisión de Pablo (relay 2026-11-30): sí al paso. Se verifican los tres archivos que escribe el generador, incluido `flujos.json`.
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+Los IDs del PLAN.md pasaron de `H<n>.M<n>` a `H<n>.S1.M<n>` (y `H3.M8.<n>` a `H3.S8.M<n>`) para que `plan_status.py` los cuente (regla 20: tres capas). Mismo contenido, mismo orden.
+
+H1.M4 → HECHO: #557 mergeado 2026-11-30 con CI de `868410eb0` ([run 46492790694](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/46492790694)) verde.

@@ -26,6 +26,27 @@
   entrega acreditada **no** se pueden avisar sin cambios en los productores (sus eventos no traen al usuario
   destinatario): quedan `BLOQUEADO (DECISION_REQUIRED)`, ver Pendiente y D-5.
 
+## H10 — Fusión de `origin/claude/nice-mayer-29szbv` en esta rama (relevo e, nube 2026-12-02)
+
+Motivo: la integración 17 (INTEG-4) falló: `git merge --no-ff` de esta rama (`735fa3136`) sobre nice-mayer dio CONFLICT
+en 6 archivos de código. Se hizo al revés, como se pidió: `git merge --no-ff origin/claude/nice-mayer-29szbv` DENTRO de
+esta rama (sin rebase, sin force). Causa común: esta rama partía de `86e6e903e` + EJEC-9 `5dd55cacd` (R9-02), y
+nice-mayer trae después EJEC-9 R9-07/R9-09/R9-10 (`91442aadb`, `c10d8cde4`) y EJEC-2 B-06 (`fcb7e6168`).
+`docs/trabajo/2026-12-01-mvp-ciclo-central/*`: no tuvo conflicto; queda idéntico a nice-mayer (`git diff --stat
+origin/claude/nice-mayer-29szbv -- docs/trabajo/2026-12-01-mvp-ciclo-central` vacío).
+
+| Archivo en conflicto | Lado nice-mayer | Lado EJEC-12 | Resolución (ambos comportamientos) |
+|---|---|---|---|
+| `notificaciones/.../aplicacion/CU83DespacharLote.java` (4 bloques) | R9-07/R9-09/R9-10: marca del lote, `reclamar` por envío, `TOMADO_POR_OTRA_REPLICA`, `tiempo-maximo-del-proveedor` validado al arrancar, llamada al proveedor con tiempo máximo en hilos virtuales | R12-15 (`0c30f53ce`): `RespaldoAlResolver` (campo, parámetro del constructor, interfaz con `NINGUNO`) y las 3 llamadas `respaldo.fallido` (sin proveedor, `aColaMuerta`) / `respaldo.entregado` (ENVIADO), dentro de la transacción que marca. El resto de mi lado era solo formato (spotless `47ed93a9d`) | Base = versión nice-mayer completa; re-aplicados los 4 cambios semánticos de R12-15 en los mismos tres puntos (ahora dentro de `registrar(...)`/`marcar(...)` de R9-07). El constructor queda con `tiempoMaximoDelProveedor` Y `respaldo` |
+| `notificaciones/.../infraestructura/EnvioRepositorio.java` (1) | `reservarLote` solo pone la marca del lote; el intento se cuenta en `reclamar` (R9-07) | solo reformateo spotless del `reservar` viejo | Gana nice-mayer (mi lado no tenía semántica propia) |
+| `notificaciones/.../infraestructura/NotificacionRepositorio.java` (1) | B-06 agrega `eventoPorTipo(dsl, tipo)` | B-42/R12-06/R12-21 agregan `lista`, `pagoVisto`, `eventoPorTipo(dsl, tipo)` (misma firma, misma consulta: activo + tipo), `pendientesDe`, … | Se conserva mi bloque entero y un solo `eventoPorTipo` (duplicar la firma no compila); el consumidor B-06 de nice-mayer lo usa sin cambios |
+| `notificaciones/.../aplicacion/CU80DespacharNotificacion.java` (1) | B-06: `IDIOMA_POR_OMISION = "es-BO"` porque las semillas guardan `es-BO` | B-42: CU-80 ya no elige plantilla (lo hace `DespachoDeAviso` con `"es"`) y `PlantillaRepositorio` acepta `es` o `es-*`, la exacta gana | Se queda mi lado (la constante no tiene usos en CU-80 fusionado) + comentario que explica que `es-BO` sembrado se encuentra igual. Lo que B-06 corregía queda cubierto |
+| `notificaciones/src/main/resources/application.yml` (2) | R9-09: `tiempo-maximo-del-proveedor: PT2S`; `tanda: 30` (4 × 30 × 2 s = 240 s < PT5M; 30 × 2 s < PT2M) | B-42: `max-intentos: 5`; B-58/D-14: `notificaciones.avisos-del-ciclo.habilitado: true` (mi lado mantenía `tanda: 50` = base) | Las tres claves: `max-intentos: 5`, `tiempo-maximo-del-proveedor: PT2S`, **`tanda: 30`** (la restricción de R9-09: con 50 `DespachoDeLaCola` no arranca, lo fija `laConfiguracionQuePermiteElDobleEnvioNoArranca`) y el bloque `avisos-del-ciclo` encendido |
+| `notificaciones/src/test/.../CU83DespachoDeLaColaTest.java` (1) | R9-09: además afirma `lockAtMostFor = PT5M` | solo reformateo | Gana nice-mayer (aserción más fuerte, nada debilitado). Ajuste mínimo fuera del bloque: la sonda del constructor de R9-09 recibe además `RespaldoAlResolver.NINGUNO` (parámetro nuevo de R12-15); sin eso no compila. Sigue afirmando «debe superar» |
+
+Auto-fusionados sin conflicto y revisados: `BaseDeNotificaciones` y `CU83VenenoRolRealTest` ya pasan `tiempoMaximo` y
+`respaldo` al constructor.
+
 ## Completado
 
 | ID | Qué se logró (observable) | Comando de verificación | Resultado |

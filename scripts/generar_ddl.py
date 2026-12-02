@@ -78,6 +78,10 @@ COLUMNAS_AGREGADAS = {
     ("conciliacion", "moneda"),
     ("excepcion_conciliacion", "moneda"),
     ("extracto_bancario", "moneda"),
+    # 2026-12-01 · EJEC-7 (UX-P-02, cierra A-7 para cierres): la moneda del recaudo del dia
+    # (regla 91.1.2). NULL en los cierres de antes y en un dia sin recaudo; CU-51 la copia
+    # del recaudo que informa aportes en todo cierre nuevo. No se supone BOB.
+    ("cierre_diario", "moneda"),
     # 2026-11-21 · F1.L1.M09: la clave del alta de proveedor (CU-99). NULL solo en las
     # filas de antes; R-BIL-31 la hace unica.
     ("proveedor_pago", "clave_idempotencia"),
@@ -87,6 +91,16 @@ COLUMNAS_AGREGADAS = {
     # 2026-11-21 · F3.L2.M01: quien abrio la incidencia, PERSONA o SISTEMA. NULL solo en las
     # filas de antes (todas de persona); R-DES-06 exige autor salvo que la abra el sistema.
     ("incidencia_entrega", "origen"),
+    # 2026-12-02 · B-27 (EJEC-6): la estructura de control declarada no se borra (R-AUD-08, Ley 393, 10 anios):
+    # re-declarar marca las filas anteriores como sustituidas. NULL = vigente; las filas de antes nacen vigentes.
+    ("beneficiario_final", "sustituido_en"),
+    # 2026-12-01 · B-02 (EJEC1): la clave de idempotencia de las tablas de dinero que no la tenian
+    # (regla 91.1.4). NULL solo en las filas de antes y en las semillas de dev/volumen; los escritores
+    # actuales la escriben (CU-33, IngresoAlFondo, CU-29) y R-TAR-18, R-GAR-14/15 y R-DES-07 la hacen unica.
+    ("devolucion_comision", "clave_idempotencia"),
+    ("movimiento_fondo", "clave_idempotencia"),
+    ("abono_recuperacion", "clave_idempotencia"),
+    ("deduccion_entrega", "clave_idempotencia"),
 }
 COMENTARIO_AGREGADA = {}
 
@@ -922,7 +936,6 @@ NO_BORRABLES = {
     "declaracion_pep": "declaración de debida diligencia: R-AUD-08",
     "factor_mfa": "factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código)",
     "puntaje_reputacion": "R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro",
-    "componente_score": "desglose del puntaje: única copia de las mediciones del cálculo (CU-71)",
 }
 BORRABLES = {
     # tabla: (esquema, quién la borra, por qué no hay nada que conservar)
