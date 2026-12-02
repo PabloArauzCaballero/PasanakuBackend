@@ -48,6 +48,28 @@
 | M-06 | El aporte por QR es síncrono y el simulador no cubre el aporte; verificar que la semilla dev deja QR_INTEROP activo (#549) | mapa del ciclo | S2 | EJEC-3 (verificar en stack local) |
 | M-07 | Repo `PasanakuFrontend` desfasado respecto del monorepo canónico `PasanakuBackend` (sin `docs/trabajo/2026-11-*`) | mapa del ciclo | S3 | PABLO (decidir sincronización del espejo) |
 
+### C3a — Resultado del recorrido de punta a punta real (EJEC-5, `claude/mvp-ejec5-punta-a-punta` @ b39404f5)
+Stack real completo (NGINX→gateway→16 servicios→Postgres/Kafka), un comando: `bash despliegue/ensayos/ciclo_central_stack.sh` + `python3 scripts/ciclo_central_recorrido.py`.
+| Paso | Resultado |
+|---|---|
+| P1 alta + KYC | PASS real |
+| P2 organizador + crear grupo | PASS real |
+| P3 unirse ≥75 % | PASS real |
+| P4a inicio | PASS real |
+| **P5 apertura de periodo** | **FAIL real — corte del ciclo (B-15)** |
+| P5 aportes ×3, duplicado, asientos Σ300=Σ300 | PASS contra doble |
+| P4b sorteo / verificación pública | PASS / FAIL (B-16; el sorteo se elimina por R-01) |
+| P6 cuenta + pozo + 4 ojos + orden de desembolso | PASS contra doble de tiempo; acreditación BLOCKED por diseño (sin webhook del proveedor) |
+| Cuadre del mayor | PASS (0 descuadrados; mayor 300 = pozo 300) |
+
+| ID | Brecha | Origen | Sev | Dueño |
+|---|---|---|---|---|
+| B-15 | **Ningún periodo pasa a ABIERTO** → generar obligaciones 422 `AP-CU21-04`: nadie puede aportar en el ciclo real | EJEC-5 B1 | S1 | EJEC-8 |
+| B-16 | `GET /grupos/sorteos/{id}/paquete` → 422 `AP-DOM-01` con mensaje interno filtrado; CU-61 verifica=false | EJEC-5 B2 | S2 (el sorteo se reemplaza; el filtrado de mensaje interno sí importa) | con R-01 |
+| B-17 | Los TOTP sembrados de los operadores (incl. `+59171000091`) son marcadores: ningún operador sembrado puede iniciar sesión | EJEC-5 O2 | S2 | EJEC (semillas) |
+| B-18 | Mojibake en el mensaje de `R-DES-01` | EJEC-5 B4 | S3 | con B-12 |
+| A-02 | `/pagos` solo acepta BILLETERA_MOVIL (QR → AP-CU21-10); la orden QR la abre el cobro. ¿`/pagos` o `/pago-con-saldo` para la app? | EJEC-5 A4 | DECISION | Pablo |
+
 ### C3b — Regla de negocio nueva: orden de cobro por calificación (decidida por el usuario el 2026-12-01)
 Decisiones confirmadas por el usuario en esta sesión (2026-12-01, respuestas a preguntas cerradas):
 1. **Fuente:** puntaje **interno** de Pasanaku (reputación por historial de pagos en la plataforma: `modelo_scoring`, `puntaje_reputacion`). Sin buró externo.
