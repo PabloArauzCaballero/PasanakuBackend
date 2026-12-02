@@ -52,7 +52,35 @@ def tipos_de_evento() -> set[str]:
             encontrados.add(servicio.name.replace("-", "_") + ".indicador_calculado")
     # Una columna o una tabla tambien es `esquema.nombre` entre comillas (p. ej. "aportes.obligacion_aporte" en SQL):
     # se descartan los que solo aparecen como identificador de tabla del esquema del propio servicio.
-    return encontrados
+    # R12-16 (REV-12): tampoco son eventos los NOMBRES DE CONSUMIDOR y las MARCAS de `evento_consumido`
+    # (`Consumidos.registrar(dsl, id, "<nombre>")`); si el mismo literal ademas se emite, se conserva.
+    return encontrados - (nombres_de_consumidor() - emitidos_literal())
+
+
+_CONSTANTE_CONSUMIDOR = re.compile(r'\b(?:CONSUMIDOR|MARCA)[A-Z0-9_]*\s*=\s*"([a-z][a-z0-9_-]*\.[a-z][a-z0-9_-]*)"')
+_REGISTRO_LITERAL = re.compile(r'\b(?:registrar|pagoVisto)\(\s*[^,()]+,\s*[^,()]+,\s*"([a-z][a-z0-9_-]*\.[a-z][a-z0-9_-]*)"\s*\)')
+_EMITIDO_LITERAL = re.compile(r'new EventoDominio\(\s*"([a-z_]+\.[a-z_]+)"')
+
+
+def _fuentes_main():
+    for servicio in SERVICIOS.iterdir():
+        main = servicio / "src" / "main" / "java"
+        if main.is_dir():
+            for archivo in main.rglob("*.java"):
+                yield archivo.read_text(encoding="utf-8", errors="replace")
+
+
+def nombres_de_consumidor() -> set[str]:
+    """Literales que nombran a un consumidor o una marca de `evento_consumido`: no son tipos de evento."""
+    nombres: set[str] = set()
+    for texto in _fuentes_main():
+        nombres.update(_CONSTANTE_CONSUMIDOR.findall(texto))
+        nombres.update(_REGISTRO_LITERAL.findall(texto))
+    return nombres
+
+
+def emitidos_literal() -> set[str]:
+    return {t for texto in _fuentes_main() for t in _EMITIDO_LITERAL.findall(texto)}
 
 
 SUFIJO_DLT = ".DLT"

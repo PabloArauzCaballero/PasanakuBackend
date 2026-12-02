@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 32 / 44 — 72,7 %.** (H8 retomado en la NUBE el 2026-12-02. R12-17 re-verificado aquí: control rojo sin el tope, verde en frío con el tope. En curso: R12-16 → R12-14 → B-58 → R12-15 → regresión/CI. Siguen 5 `BLOQUEADO (DECISION_REQUIRED)`.)
+> **AVANCE: 33 / 44 — 75,0 %.** (H8 retomado en la NUBE el 2026-12-02. Hecho en la nube: R12-17 re-verificado, R12-16. En curso: R12-14 → B-58 → R12-15 → regresión/CI. Siguen 5 `BLOQUEADO (DECISION_REQUIRED)`.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -60,6 +60,7 @@
 | H5.S1.M1 | Pasos de CI de EJEC-7 | `bash …/ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | **FALLOS: ninguno** en la 2.ª, 3.ª (tras H6) y 4.ª corrida (tras H7) (1.ª: 2 rojos por mis pruebas, corregidos) → `evidencia/H5-M1-ci-pasos.txt` |
 | H5.S1.M3 | Push a `claude/mvp-ejec12-notificaciones` y aviso a la orquestadora | `git log origin/claude/mvp-ejec12-notificaciones -1` | PASS |
 | H8.S1.M1 | R12-17: `ColaMuertaSinAutoCreateKafkaTest` ya no cae por el tope de 5 s del corredor en el `@BeforeAll` (arranque del broker con su propio tope de 180 s; aserciones intactas) | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks` | rojo 2/2 antes → verde en frío (`tests=1 failures=0`) → `evidencia/H8-S1-M1-r1217-beforeall.txt` |
+| H8.S2.M1 | R12-16: `listar_topicos.py` ya no lista nombres de consumidor ni marcas de `evento_consumido` (`aportaya.notificaciones.{aporte_cobrado,aporte_aplicado,aporte_no_aplicado,pago_cobrado_visto}`); los eventos reales siguen (280→276) | `python3 -I scripts/test_listar_topicos.py` | control sin filtro: 4 FALLAS (exit 1) → con filtro OK → `evidencia/H8-S2-M1-r1216-topicos-espurios.txt` |
 
 ## A medias
 

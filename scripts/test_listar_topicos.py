@@ -7,7 +7,9 @@ Falla (exit 1) si:
   * aparece un `@KafkaListener` en src/main del que el parser no puede sacar ni un topico ni un patron (forma nueva que
     `listar_topicos.oyentes()` no sabe leer: hay que ensenarle, no ignorarlo);
   * un `topicPattern` no coincide con ningun topico publicado (el patron o la lista estan mal);
-  * un topico consumido no tiene su DLT en la salida por omision, o `--sin-dlt` deja alguna.
+  * un topico consumido no tiene su DLT en la salida por omision, o `--sin-dlt` deja alguna;
+  * R12-16: sale un topico que es en realidad un nombre de consumidor o una marca de `evento_consumido`
+    (p. ej. `aportaya.notificaciones.pago_cobrado_visto`), o se pierde un evento real del mismo servicio.
 Con el broker de TEST (`auto.create=false`), una DLT que falta detiene la particion al primer mensaje fallido.
 """
 import pathlib
@@ -61,6 +63,19 @@ def main() -> int:
                      "aportaya.identidad.rol_asignado.DLT", "aportaya.grupos.indicador_calculado.DLT"):
         if esperado not in todos:
             fallas.append(f"falta {esperado}")
+    # R12-16: nombres de consumidor y marcas no son topicos; los eventos reales de notificaciones siguen.
+    nombres = lt.nombres_de_consumidor()
+    for n in ("notificaciones.aporte_cobrado", "notificaciones.aporte_aplicado",
+              "notificaciones.aporte_no_aplicado", "notificaciones.pago_cobrado_visto"):
+        if n not in nombres:
+            fallas.append(f"{n}: no se reconoce como nombre de consumidor/marca")
+    for n in sorted(nombres - lt.emitidos_literal()):
+        if "aportaya." + n in todos:
+            fallas.append(f"aportaya.{n}: es un nombre de consumidor/marca y sale como topico")
+    for real in ("aportaya.notificaciones.notificacion_encolada", "aportaya.notificaciones.notificacion_reprogramada",
+                 "aportaya.notificaciones.notificacion_suprimida"):
+        if real not in todos:
+            fallas.append(f"falta el evento real {real}")
     print(f"@KafkaListener: {anotaciones} · consumidos: {len(consumidos)} · DLT: "
           f"{sum(t.endswith(lt.SUFIJO_DLT) for t in todos)} · total: {len(todos)}")
     for f in fallas:
