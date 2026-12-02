@@ -583,8 +583,24 @@ entity "fondeo_entrega" as fondeo {
   estado : VARCHAR(15) <<CK: FONDEADO|CON_PENDIENTE, IDX>>
   corte_en : TIMESTAMPTZ
   fondeada_en : TIMESTAMPTZ <<NULL>>
+  # fondeada_por : UUID <<FK, NULL>>
   clave_idempotencia : VARCHAR(80) <<UQ>>
   version : INTEGER
+}
+
+' ----------------------------------------------------------------------------
+'  EJEC10 (B-20): el jti de la evidencia step-up con que un operador autoriza una entrega
+'  o emite su orden de desembolso. Se consume una sola vez, en la transaccion del acto.
+' ----------------------------------------------------------------------------
+entity "evidencia_step_up_entrega" as evidsuent {
+  * id : UUID <<PK>>
+  --
+  jti : UUID <<UQ, la evidencia step-up de un acto de entregas se usa una sola vez>>
+  # usuario_id : UUID <<FK, IDX>>
+  # entrega_id : UUID <<FK, IDX>>
+  acto : VARCHAR(20) <<CK: AUTORIZAR_ENTREGA|EMITIR_DESEMBOLSO>>
+  consumida_en : TIMESTAMPTZ
+  vence_en : TIMESTAMPTZ
 }
 
 ' ----------------------------------------------------------------------------

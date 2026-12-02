@@ -306,6 +306,7 @@ ALTER TABLE entregas.entrega_fondo ALTER COLUMN hash_comprobante DROP NOT NULL;
 ALTER TABLE entregas.entrega_fondo ALTER COLUMN observaciones DROP NOT NULL;
 ALTER TABLE entregas.fondeo_entrega ALTER COLUMN cobertura_respaldo_id DROP NOT NULL;
 ALTER TABLE entregas.fondeo_entrega ALTER COLUMN fondeada_en DROP NOT NULL;
+ALTER TABLE entregas.fondeo_entrega ALTER COLUMN fondeada_por DROP NOT NULL;
 ALTER TABLE entregas.historial_estado_entrega ALTER COLUMN ejecutado_por DROP NOT NULL;
 ALTER TABLE entregas.incidencia_entrega ALTER COLUMN asignada_a DROP NOT NULL;
 ALTER TABLE entregas.incidencia_entrega ALTER COLUMN origen DROP NOT NULL;

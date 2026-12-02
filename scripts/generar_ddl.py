@@ -87,6 +87,9 @@ COLUMNAS_AGREGADAS = {
     # 2026-11-21 · F3.L2.M01: quien abrio la incidencia, PERSONA o SISTEMA. NULL solo en las
     # filas de antes (todas de persona); R-DES-06 exige autor salvo que la abra el sistema.
     ("incidencia_entrega", "origen"),
+    # 2026-12-02 · EJEC10 (B-20): quien fondeo el pozo de la entrega. NULL en las filas de antes y cuando
+    # fondea el sistema (entrega automatica); la lectura de la entrega lo muestra como «quien fondeo».
+    ("fondeo_entrega", "fondeada_por"),
 }
 COMENTARIO_AGREGADA = {}
 

@@ -320,6 +320,10 @@ APPEND_ONLY = {
     # GU-11 (lote B): el jti de la evidencia step-up de los actos de gobierno de accesos, una sola vez
     # entre replicas y reinicios (decision de Pablo 2026-11-24); un UPDATE o DELETE lo volveria reusable.
     "evidencia_step_up_consumida",
+    # EJEC10 (B-20): el jti de la evidencia step-up de autorizar una entrega o emitir su orden de desembolso.
+    "evidencia_step_up_entrega",
+    # EJEC10 (B-12, B3): cada transicion de una entrega es un hecho; se corrige con otra fila, nunca con UPDATE.
+    "historial_estado_entrega",
     "registro_operacion_relevante", "evento_riesgo_operativo",
     "acta_comite",
     # --- M13: contabilidad financiera y ERP ---

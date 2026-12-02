@@ -1,0 +1,141 @@
+# Plan — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
+
+- Fecha: 2026-12-02 · Repo: PasanakuBackend · Rama: `claude/mvp-ejec10-entregas-stepup` desde `dev` (`da44e755`… ver `git log`)
+- Orquestadora: session_01979NUjuGtxGjtpR6w8PLXu · Predecesores: `claude/mvp-ejec4-portal-ciclo` (R1–R3, B1–B4 del ejecutor),
+  `claude/mvp-rev4-portal` (`INFORME.md`, R4-01/R4-03/R4-12/R4-02), `claude/mvp-ejec5-punta-a-punta` (`REPORTE.md`, B3/B4).
+- Resultado observable: un operador del backoffice **no puede** emitir la orden de desembolso de una entrega que él mismo
+  autorizó; el servidor decide si el saldo está retenido; los errores de fondeo y de orden viva salen con su código estable del
+  contrato y en castellano legible; cada transición de una entrega deja su fila de historial; autorizar una entrega, emitir su
+  orden y aprobar un retiro exigen evidencia step-up validada **en el servidor**; el portal puede leer una entrega, la bandeja
+  de entregas y un retiro por id con los datos para decidir.
+- Kill-test: con el rol real `svc_entregas`, la misma persona autoriza y emite → si responde 201, nada de esto está hecho.
+
+## Hechos (descubrimiento, con ruta)
+- `CU28EmitirDesembolso.emitir` (`servicios/entregas/.../aplicacion/CU28EmitirDesembolso.java:72-155`) solo exige estado
+  `AUTORIZADA`; no compara `ctx.usuarioId()` con `entrega.autorizadaPor()` (el repositorio ya lo lee, `EntregaRepositorio.java:136-150`).
+- `saldoRetenido` viene del cuerpo (`DesembolsosController.java:104`) y CU-28 solo lo mira (`:117`). El fondeo del pozo
+  (`entregas.fondeo_entrega`, `FondeoRepositorio`) es la única fuente propia que afirma que el pozo está cobrado y reservado
+  para esa entrega (pozo afirmado por `aportes`, `CU22EntregarPozoCompleto.java`). No hay retención `ENTREGA_EN_CURSO` creada
+  por nadie (`grep ENTREGA_EN_CURSO servicios` → solo tests de CU-13) ni consulta del mayor por periodo expuesta por
+  `nucleo-financiero` (`nucleo-financiero.yaml` rutas 56–1018).
+- B1: `RecaudoPorHttp.consultar` (`infraestructura/RecaudoPorHttp.java:66-79`) convierte **cualquier** falla en vacío y CU-22
+  lo traduce a `AP-CU22-06` «aportes no responde»; `aportes` responde 422 `AP-CU21-05` cuando el periodo no tiene obligaciones
+  (`servicios/aportes/.../ConsultarRecaudoDelPeriodo.java:48`).
+- B2/B4: la segunda orden viva choca con `uq_orden_desembolso_entrega_viva` (`sql/40_reglas/restricciones.sql:2896`) y el
+  manejador común la traduce a `409 R-DES-01` (`plataforma/comun-web/.../TraduccionDeRestricciones.java`), que lee el catálogo con
+  `Properties.load(InputStream)` = ISO-8859-1 → mojibake «Ãºnica». El contrato (`entregas.yaml`) no declara 409 en
+  `emitirOrdenDesembolso` y el esquema `Error.codigo` exige `^AP-CU\d+-\d{2}$`.
+- B3: `entregas.historial_estado_entrega` existe (`sql/10_tablas/04_entregas_fondo/historial_estado_entrega.sql`) y **ningún**
+  código de `servicios/entregas/src/main` lo escribe; no está en `APPEND_ONLY` (`scripts/modelo.py`).
+- Step-up: `identidad` emite la evidencia (`CU04StepUp`, propósitos `RETIRO|CAMBIO_CUENTA|ADMIN`, audiencia
+  `aportaya.mfa.audiencia-evidencia`, por omisión `aportaya-nucleo-financiero`); `nucleo-financiero` la valida para pedir el retiro
+  (`SegundoFactorStepUp`, propósito `RETIRO`, consumo en `evidencia_mfa_consumida`, que ya admite `ADMIN`); identidad la valida
+  para gobierno (`EvidenciaDeStepUpJwt`, propósito `ADMIN`, consumo dentro de `Datos.conContexto`, defecto #555/#556).
+  `EntradaAprobacionRetiro` es cerrado `{desenlace, motivo}` (`nucleo-financiero.yaml:1242-1253`); `autorizarEntrega` no tiene
+  cuerpo; `EntradaOrdenDesembolso` es cerrado.
+- Lecturas: no existen `GET /entregas`, `GET /entregas/{id}` ni `GET /billetera/retiros/{id}`. El destino de un retiro es
+  `nucleo_financiero.instrumento_fondeo` (`enmascarado`, `titular_nombre`, `verificado_en`, `bloqueado_hasta`).
+- Pruebas: los `CU*Test` corren en `integrationTest` contra Testcontainers (`buildSrc/.../aportaya.base.gradle.kts:209`); el rol
+  real se toma con `SET LOCAL ROLE svc_<servicio>` (`servicios/identidad/.../CU08StepUpConRolRealTest.java`).
+
+## Alcance
+- IN: `servicios/entregas/**`; en `servicios/nucleo-financiero/**` solo lo de retiros (aprobación con step-up y lectura por id);
+  `entregas.yaml` y `nucleo-financiero.yaml`; clientes generados (Dart commiteado; Angular se genera e ignora), Postman,
+  catálogo de operaciones generado; fuente única del esquema (`docs/entidades/04_entregas_fondo.*`, `scripts/modelo.py`,
+  `scripts/generar_ddl.py` y su salida en `sql/`); este directorio de trabajo.
+- OUT: `apps/**` (el portal lo adapta otra sesión; solo se regeneran artefactos generados que el generador escribe ahí),
+  `plataforma/**` (el mojibake de `TraduccionDeRestricciones` para las DEMÁS reglas queda anotado, no se toca), otros servicios
+  (`identidad` sigue emitiendo con una sola audiencia), la acreditación del desembolso (P-14).
+- Ambigüedades registradas (supuesto tomado · a quién confirmar):
+  - A1 · «saldo retenido» = el fondeo del pozo de esa entrega está `FONDEADO` y cubre su neto en su moneda (fuente propia de
+    `entregas`, afirmada por `aportes`). La retención en el mayor de `nucleo-financiero` no tiene consulta expuesta: queda como
+    pendiente de contrato · Tesorería / dueño de `nucleo-financiero`.
+  - A2 · Propósito de la evidencia para los tres actos de operador = `ADMIN` (el que identidad usa para actos de backoffice) y
+    audiencia = la que identidad ya emite (`aportaya.mfa.audiencia-evidencia`). · Seguridad.
+  - A3 · Convivencia del step-up: campo opcional + regla con fecha `aportaya.step-up.operadores.exigido-desde`
+    (por omisión 2026-12-15T00:00:00Z). Antes de la fecha: sin evidencia se acepta con aviso en bitácora; evidencia presente e
+    inválida se rechaza siempre. Después: obligatoria. · Pablo (fecha) y seguridad.
+  - A4 · «fecha del último cambio de cuenta» = `instrumento_fondeo.verificado_en` del destino (cuando quedó usable) · negocio.
+  - A5 · Separación de funciones en CU-28 con el código ya declarado `AP-CU22-04 SEGREGACION_INCUMPLIDA` (422), no uno nuevo.
+
+## H0 — Línea de base
+**CA:** Dado `dev` sin cambios, cuando corren las pruebas de `entregas`, entonces se conoce su estado antes de tocar nada.
+**DoD:** `./gradlew :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:integrationTest` con salida.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H0.M1 | Línea de base de entregas | salida registrada | `evidencia/h0-base-entregas.txt` | HECHO (49/65/76 verdes) |
+
+## H1 — Entregas (B-12)
+**CA:** Dado el rol real `svc_entregas`, cuando se fondea, autoriza y emite, entonces las seis brechas R1, R2, B1–B4 se
+comportan como dice el contrato y cada una tiene su prueba que falla antes y pasa después.
+**DoD:** `integrationTest` + `webTest` de entregas en verde, salidas en `evidencia/`.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Prueba R1 (rol real): quien autorizó emite → 422 AP-CU22-04, sin orden | roja antes del arreglo | `integrationTest --tests '*CU28SeparacionYRetencionTest*'` | TODO |
+| H1.S1.M2 | CU-28 compara emisor con autorizador | la prueba pasa; otro operador sí emite | ídem | TODO |
+| H1.S2.M1 | Prueba R2: entrega sin fondeo `FONDEADO` con `saldoRetenido:true` → 422 AP-CU28-04 | roja antes | ídem | TODO |
+| H1.S2.M2 | CU-28 calcula la retención desde el fondeo; `saldoRetenido` opcional y sin efecto en el contrato | pasa | ídem + `webTest` | TODO |
+| H1.S3.M1 | Prueba B1: aportes 422 AP-CU21-05 → AP-CU22-12 `PERIODO_SIN_OBLIGACIONES`, no AP-CU22-06 | roja antes | `test --tests '*RecaudoCaidaTest*'` + `integrationTest` CU133 | TODO |
+| H1.S3.M2 | Puerto `RecaudoDelPozo` distingue «sin obligaciones» de «no respondió» | pasa; caída sigue AP-CU22-06 | ídem | TODO |
+| H1.S4.M1 | Prueba B2/B4 (rol real + web): segunda orden viva → 409 AP-CU28-09, mensaje UTF-8 limpio | roja antes | `integrationTest` + `webTest` | TODO |
+| H1.S4.M2 | CU-28 traduce la violación de `uq_orden_desembolso_entrega_viva`; 409 en el contrato | pasa | ídem | TODO |
+| H1.S5.M1 | Prueba B3: fondear → autorizar → emitir deja filas en `historial_estado_entrega` | roja antes (0 filas) | `integrationTest` | TODO |
+| H1.S5.M2 | Cada transición de entrega escribe su fila en la misma transacción | pasa | ídem | TODO |
+| H1.S5.M3 | `historial_estado_entrega` append-only por la fuente única (modelo + DDL regenerado) | UPDATE/DELETE rechazados por la base | `python3 scripts/generar_ddl.py` dos veces + prueba de base | HECHO (`evidencia/h1-h2-esquema.txt`) |
+
+## H2 — Step-up en el servidor (B-20)
+**CA:** Dado un operador con permiso, cuando autoriza una entrega, emite su orden o aprueba un retiro, entonces el servidor
+exige y consume una evidencia step-up válida suya (una sola vez); sin ella (pasada la convivencia) o con una inválida, error
+estable y nada cambia.
+**DoD:** pruebas de los tres niveles con firma real (JWKS de prueba) y rol real; contrato y convivencia declarados.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Tabla `entregas.evidencia_step_up_entrega` (append-only, `jti` único) por la fuente única | DDL generado, deriva 0 | `generar_ddl.py` ×2 + `git diff --stat sql/` | HECHO (`evidencia/h1-h2-esquema.txt`; + `fondeo_entrega.fondeada_por` expandir) |
+| H2.S2.M1 | Verificador de evidencia en entregas (firma, `exp`, `iss`, `aud`, `sub`, `proposito=ADMIN`, `acr`, `jti` consumido en la tx con contexto) | 3 niveles | `integrationTest --tests '*CU22StepUpTest*'` | TODO |
+| H2.S2.M2 | `autorizarEntrega` exige la evidencia (AP-CU22-13) | sin/ inválida → 422, nada cambia | ídem + `webTest` | TODO |
+| H2.S2.M3 | `emitirOrdenDesembolso` exige la evidencia (AP-CU28-10) | ídem | ídem | TODO |
+| H2.S3.M1 | `aprobarRetiro` acepta `evidenciaMfa` y la exige (propósito `ADMIN`) | sin/ inválida → 422 AP-CU11-NN | `:servicios:nucleo-financiero:integrationTest --tests ...` | TODO |
+
+## H3 — Lecturas para decidir
+**CA:** Dado un operador con permiso, cuando abre una entrega o un retiro por enlace directo, entonces ve los importes, las
+líneas, quién fondeó/autorizó y el destino enmascarado; otro rol, otro usuario o sin token no ve nada.
+**DoD:** pruebas web + integración con matriz negativa; respuesta mínima revisada.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | `GET /entregas/{id}` | 200 con líneas; 404/403/401 | `webTest` + `integrationTest` | TODO |
+| H3.S1.M2 | `GET /entregas` paginado por cursor, filtro `POR_AUTORIZAR`/`POR_EMITIR`/estado, orden determinista | páginas sin solape | ídem | TODO |
+| H3.S2.M1 | `GET /billetera/retiros/{id}` con destino enmascarado, titular, último cambio y enfriamiento | 200; 403/401; lectura auditada | `:servicios:nucleo-financiero:webTest` + `integrationTest` | TODO |
+
+## H4 — Contratos y artefactos generados
+**CA:** Dado el cambio, cuando se regeneran clientes, Postman y catálogo, entonces no hay diferencias pendientes y el contrato
+declara versión, compatibilidad y errores.
+**DoD:** generadores corridos, `git status` limpio tras una segunda corrida.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H4.M1 | Versiones y notas en `entregas.yaml` (2.3.0) y `nucleo-financiero.yaml` | descripción con convivencia | lectura + `generarServidorOpenApi` OK | TODO |
+| H4.M2 | Clientes Angular/Dart regenerados | compilan | `./gradlew generarClienteAngular generarClienteDart` | TODO |
+| H4.M3 | Postman y catálogo de operaciones regenerados | segunda corrida sin diff | `yarn postman` · `python3 scripts/generar_catalogo_operaciones.py` | TODO |
+
+## H5 — Regresión, reporte y entrega
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H5.M1 | Regresión de entregas y nucleo-financiero | verde | `test webTest integrationTest` de ambos | TODO |
+| H5.M2 | REPORTE.md (avance primero) | gate PASS | `python3 .claude/hooks/report_gate.py --self-test` | TODO |
+| H5.M3 | Push y aviso a la orquestadora | rama remota | `git ls-remote origin claude/mvp-ejec10-entregas-stepup` | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| El portal (otra sesión) todavía no manda `evidenciaMfa` | operadores bloqueados tras la fecha | convivencia con fecha declarada (A3) |
+| Docker en este contenedor se cae | sin `integrationTest` | `dockerd` levantado a mano; se baja al cerrar |
+| Mayor de `nucleo-financiero` no consultable desde `entregas` | R2 queda sobre el fondeo (A1) | registrado como pendiente de contrato, no como hecho |

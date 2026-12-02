@@ -89,10 +89,25 @@ ALTER TABLE entregas.entrega_fondo
   ADD CONSTRAINT fk_entrega_fondo_turno_id
   FOREIGN KEY (turno_id) REFERENCES grupos.turno (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE entregas.evidencia_step_up_entrega DROP CONSTRAINT IF EXISTS fk_evidencia_step_up_entrega_entrega_id;
+ALTER TABLE entregas.evidencia_step_up_entrega
+  ADD CONSTRAINT fk_evidencia_step_up_entrega_entrega_id
+  FOREIGN KEY (entrega_id) REFERENCES entregas.entrega_fondo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE entregas.evidencia_step_up_entrega DROP CONSTRAINT IF EXISTS fk_evidencia_step_up_entrega_usuario_id;
+ALTER TABLE entregas.evidencia_step_up_entrega
+  ADD CONSTRAINT fk_evidencia_step_up_entrega_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE entregas.fondeo_entrega DROP CONSTRAINT IF EXISTS fk_fondeo_entrega_entrega_id;
 ALTER TABLE entregas.fondeo_entrega
   ADD CONSTRAINT fk_fondeo_entrega_entrega_id
   FOREIGN KEY (entrega_id) REFERENCES entregas.entrega_fondo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE entregas.fondeo_entrega DROP CONSTRAINT IF EXISTS fk_fondeo_entrega_fondeada_por;
+ALTER TABLE entregas.fondeo_entrega
+  ADD CONSTRAINT fk_fondeo_entrega_fondeada_por
+  FOREIGN KEY (fondeada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE entregas.fondeo_entrega DROP CONSTRAINT IF EXISTS fk_fondeo_entrega_turno_id;
 ALTER TABLE entregas.fondeo_entrega
