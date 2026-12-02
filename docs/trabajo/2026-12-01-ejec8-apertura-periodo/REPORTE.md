@@ -373,3 +373,14 @@ El cambio no calcula ni mueve importes: solo habilita que nazcan cuotas. Igual s
   (un `SUSPENDIDO` no abre).
 - **A3**: resuelto en H5: las cuotas 2..N las genera `aportes` al consumir `grupos.periodo_abierto`; el endpoint de operaciones sigue existiendo (su retiro es parte de F2.L1.M04 y no se hizo).
 - **R8-04 (REV-8)**: abrir N con N-1 impago o en un grupo `CONFORMADO` sin sorteo: decisión de Pablo; no se cambió.
+
+## Candado de bloqueos (regla 65) al cerrar H7
+
+`blocker_gate.py` señaló 15 microtareas `EN CURSO` de `docs/trabajo/2026-12-01-mvp-ciclo-central/PLAN.md`. Ese plan es el de la
+orquestadora y llegó con el merge de `origin/claude/nice-mayer-29szbv` (último cambio `a41c792e`, no es de esta sesión).
+- **La fila de este trabajo** es H2.S1.M24 (B-15). Su DoD es «revisora PASS EJEC-8», que depende de la próxima pasada de REV-8
+  sobre `56e5b870`: no es un bloqueo de ejecución.
+- **El resto** son trabajos delegados a otras sesiones ejecutoras, en curso.
+- **Este plan** (`2026-12-01-ejec8-apertura-periodo/PLAN.md`) tiene 0 microtareas `EN CURSO` o `BLOQUEADO`.
+
+No se editó el plan compartido: sus estados los consolida la orquestadora. Queda constancia acá.
