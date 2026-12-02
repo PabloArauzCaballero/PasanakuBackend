@@ -21,14 +21,15 @@ import org.springframework.transaction.support.TransactionOperations;
 /**
  * CU-28 · R10-18 / R10-23 · anular una orden de desembolso RETENIDA para que la entrega vuelva a admitir una orden.
  *
- * <p>Acto de OPERADOR con permiso ENTREGA_EJECUTAR (la pagina), segundo factor atado a la orden
- * ({@link ExigenciaDeStepUp.Acto#ANULAR_DESEMBOLSO}) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien en la
+ * <p>Acto de OPERADOR con permiso ENTREGA_EJECUTAR (la pagina), segundo factor atado a la ORDEN y a su monto (REV-13
+ * B6: {@code recurso} = el id de la orden, {@link ExigenciaDeStepUp.Acto#ANULAR_DESEMBOLSO}) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien en la
  * base). No se anula una RETENIDA con pago informado: la plata salio y anular habilitaria un segundo pago.
  *
  * <p>R10-23 · <b>nunca dos pagos</b>. Si la orden llego al proveedor (intento PENDIENTE o TIMEOUT), puede pagarse tarde:
  * se pide la cancelacion al proveedor FUERA de la transaccion (invariante 6) y mientras tanto la orden queda
  * ANULACION_PENDIENTE, que sigue viva (la entrega no admite otra orden). Confirma → CANCELADA con su referencia; no
- * contesta o no se sabe → sigue pendiente (202; repetir la anulacion vuelve a preguntar); rechaza → vuelve a RETENIDA con
+ * contesta o no se sabe → sigue pendiente (202; repetir la anulacion vuelve a preguntar; R10-25: otro operador que no
+ * la emitio tambien puede retomarla, con su propia evidencia); rechaza → vuelve a RETENIDA con
  * incidencia CRITICA (409 AP-CU28-21). Si el proveedor ya contesto un fallo (sin intento abierto) se anula directo.
  *
  * <p>Idempotente: repetir la anulacion de la misma persona devuelve la orden anulada ({@code esNueva = false}) o vuelve
@@ -115,6 +116,14 @@ public class CU28AnularOrden {
             if (PENDIENTE.equals(orden.estado()) && mia) {
                 return new Paso(null, orden.proveedorId()); // vuelve a preguntar, sin otra evidencia
             }
+            if (PENDIENTE.equals(orden.estado())) {
+                // R10-25 · otro operador la retoma (quien la pidio puede no estar): cuatro ojos y su propia evidencia,
+                // atada a esta orden; solo se vuelve a preguntar al proveedor, la orden sigue viva.
+                exigirCuatroOjos(dsl, orden.entregaId(), ctx);
+                exigirEvidencia(dsl, ctx, orden, evidenciaMfa, ahora);
+                BITACORA.info("CU-28 · R10-25 otro operador retoma la anulacion pendiente: orden={}", ordenId);
+                return new Paso(null, orden.proveedorId());
+            }
             if (!"RETENIDA".equals(orden.estado())) {
                 throw new NoAnulable(
                         CodigoError.de(28, 15),
@@ -123,21 +132,8 @@ public class CU28AnularOrden {
             if (retenciones.pagoInformado(dsl, ordenId).isPresent()) {
                 throw pagoInformado();
             }
-            if (retenciones
-                    .ejecutorDe(dsl, orden.entregaId())
-                    .filter(ctx.usuarioId()::equals)
-                    .isPresent()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(28, 17), "Quien emitio la orden no la anula: la anula otro operador.");
-            }
-            stepUp.exigir(
-                    dsl,
-                    ctx,
-                    orden.entregaId(),
-                    orden.monto(),
-                    evidenciaMfa,
-                    ExigenciaDeStepUp.Acto.ANULAR_DESEMBOLSO,
-                    ahora);
+            exigirCuatroOjos(dsl, orden.entregaId(), ctx);
+            exigirEvidencia(dsl, ctx, orden, evidenciaMfa, ahora);
             if (retenciones.llegoAlProveedor(dsl, ordenId)) {
                 if (!retenciones.pedirAnulacion(dsl, ordenId, ctx.usuarioId(), motivo, ahora)) {
                     throw cambio();
@@ -153,6 +149,34 @@ public class CU28AnularOrden {
             BITACORA.info("CU-28 · Orden de desembolso anulada: orden={}, entrega={}", ordenId, orden.entregaId());
             return new Paso(new Salida(orden.id(), orden.entregaId(), "CANCELADA", true), null);
         });
+    }
+
+    private void exigirCuatroOjos(org.jooq.DSLContext dsl, UUID entregaId, ContextoSesion ctx) {
+        if (retenciones
+                .ejecutorDe(dsl, entregaId)
+                .filter(ctx.usuarioId()::equals)
+                .isPresent()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(28, 17), "Quien emitio la orden no la anula: la anula otro operador.");
+        }
+    }
+
+    /** REV-13 B6 · la evidencia se ata a la ORDEN (no a la entrega) y a su monto; el consumo queda en la entrega. */
+    private void exigirEvidencia(
+            org.jooq.DSLContext dsl,
+            ContextoSesion ctx,
+            DesembolsoRepositorio.Orden orden,
+            String evidenciaMfa,
+            OffsetDateTime ahora) {
+        stepUp.exigirAtada(
+                dsl,
+                ctx,
+                orden.entregaId(),
+                orden.id(),
+                orden.monto(),
+                evidenciaMfa,
+                ExigenciaDeStepUp.Acto.ANULAR_DESEMBOLSO,
+                ahora);
     }
 
     private Cierre resolver(UUID ordenId, Respuesta respuesta, ContextoSesion ctx) {

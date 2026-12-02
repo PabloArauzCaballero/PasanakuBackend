@@ -28,7 +28,21 @@ public final class ReintentoDeDesembolso {
     public static final Set<String> DEFINITIVOS =
             Set.of("CUENTA_INEXISTENTE", "CUENTA_CERRADA", "TITULAR_NO_COINCIDE", "MONEDA_INCOMPATIBLE");
 
+    /**
+     * R10-23 (REV-10, 5.ª pasada) · los codigos de desenlace DESCONOCIDO: el proveedor no contesto a tiempo y la orden
+     * pudo haberse pagado igual. Su intento se graba {@code TIMEOUT}, no {@code FALLIDO}: asi "llego al proveedor"
+     * ({@code RetencionDeOrdenRepositorio.llegoAlProveedor} y el trigger R-DES-07) lo ve, y una anulacion exige la
+     * cancelacion confirmada por el proveedor. Sin contrato del proveedor (P-14) son estos dos ({@code GATEWAY_TIMEOUT}
+     * ya existe en las semillas).
+     */
+    public static final Set<String> DESENLACE_DESCONOCIDO = Set.of("TIMEOUT", "GATEWAY_TIMEOUT");
+
     private ReintentoDeDesembolso() {}
+
+    /** {@code TIMEOUT} si no se sabe si la orden se pago; {@code FALLIDO} si el proveedor contesto un fallo. */
+    public static String resultadoDelFallo(String codigoError) {
+        return codigoError != null && DESENLACE_DESCONOCIDO.contains(codigoError) ? "TIMEOUT" : "FALLIDO";
+    }
 
     public static boolean esDefinitivo(String codigoError) {
         return codigoError != null && DEFINITIVOS.contains(codigoError);

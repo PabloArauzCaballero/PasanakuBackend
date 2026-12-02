@@ -2,6 +2,7 @@ package bo.aportaya.entregas.aplicacion;
 
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaRespuesta;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaIntento;
+import bo.aportaya.entregas.dominio.ReintentoDeDesembolso;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio.Orden;
 import bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio;
@@ -105,7 +106,9 @@ final class RetencionEnVuelo {
     }
 
     private int cerrarIntento(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
-        String resultado = entrada.exitoso() ? "EXITOSO" : "FALLIDO";
+        // R10-23: un TIMEOUT es desenlace desconocido (la orden pudo pagarse), no un fallo.
+        String resultado =
+                entrada.exitoso() ? "EXITOSO" : ReintentoDeDesembolso.resultadoDelFallo(entrada.codigoError());
         String codigo = entrada.exitoso() ? null : entrada.codigoError();
         return desembolsos
                 .cerrarIntentoPendiente(dsl, orden.id(), ahora, resultado, codigo, entrada.mensajeProveedor(), null)
