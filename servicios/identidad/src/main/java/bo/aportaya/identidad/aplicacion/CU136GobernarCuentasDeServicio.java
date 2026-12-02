@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
@@ -114,7 +115,7 @@ public class CU136GobernarCuentasDeServicio {
     public Alta registrar(PedidoDeAlta p, ContextoSesion ctx) {
         ValidacionesDeCuentaDeServicio.validarNombre(p.nombre());
         ValidacionesDeCuentaDeServicio.validarMotivo(p.motivo());
-        exigirStepUp(ctx, p.evidencia());
+        exigirStepUp(ctx, p.evidencia(), ActoDeGobierno.REGISTRAR_CUENTA_DE_SERVICIO, null);
         OffsetDateTime ahora = ahora();
         ValidacionesDeCuentaDeServicio.validarVencimiento(p.venceEn(), vigenciaMaxima, ahora);
         if (p.usuarioId().equals(ctx.usuarioId())) {
@@ -154,7 +155,7 @@ public class CU136GobernarCuentasDeServicio {
     @Transactional
     public Rotacion rotar(UUID cuentaId, PedidoDeRotacion p, ContextoSesion ctx) {
         ValidacionesDeCuentaDeServicio.validarMotivo(p.motivo());
-        exigirStepUp(ctx, p.evidencia());
+        exigirStepUp(ctx, p.evidencia(), ActoDeGobierno.ROTAR_CUENTA_DE_SERVICIO, cuentaId);
         OffsetDateTime ahora = ahora();
         p.venceEn().ifPresent(v -> ValidacionesDeCuentaDeServicio.validarVencimiento(v, vigenciaMaxima, ahora));
         return datos.conContexto(ctx, dsl -> {
@@ -199,7 +200,7 @@ public class CU136GobernarCuentasDeServicio {
     @Transactional
     public Revocacion revocar(UUID cuentaId, String motivo, String evidencia, ContextoSesion ctx) {
         ValidacionesDeCuentaDeServicio.validarMotivo(motivo);
-        exigirStepUp(ctx, evidencia);
+        exigirStepUp(ctx, evidencia, ActoDeGobierno.REVOCAR_CUENTA_DE_SERVICIO, cuentaId);
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             Fila cuenta = activa(dsl, cuentaId);
@@ -250,10 +251,10 @@ public class CU136GobernarCuentasDeServicio {
         return cuenta;
     }
 
-    private void exigirStepUp(ContextoSesion ctx, String evidencia) {
+    private void exigirStepUp(ContextoSesion ctx, String evidencia, ActoDeGobierno acto, UUID recurso) {
         // El consumo escribe en una tabla con RLS: el contexto de la sesion se fija ANTES (sin el, 42501).
-        boolean consumida =
-                evidencia != null && datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidencia));
+        boolean consumida = evidencia != null
+                && datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidencia, acto, recurso));
         if (!consumida) {
             throw new ErrorDeNegocio(
                     STEP_UP_REQUERIDO, "Confirma esta accion con tu segundo factor y volve a intentarlo.");

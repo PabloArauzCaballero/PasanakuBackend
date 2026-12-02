@@ -93,8 +93,7 @@ class CU135QuitarPermisoRolRealTest extends BaseDeGobiernoCU08 {
     @DisplayName("rls: El rol real sigue sin poder borrar un rol ni una asignación: el permiso es solo sobre el enlace")
     void elRolRealNoBorraRolesNiAsignaciones() {
         for (String tabla : new String[] {"identidad.rol", "identidad.asignacion_rol", "identidad.permiso"}) {
-            assertThat(dsl.fetchValue(
-                            "SELECT has_table_privilege('svc_identidad', ?, 'DELETE')", tabla))
+            assertThat(dsl.fetchValue("SELECT has_table_privilege('svc_identidad', ?, 'DELETE')", tabla))
                     .as(tabla)
                     .isEqualTo(false);
         }

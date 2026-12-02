@@ -1,0 +1,20 @@
+# HEAD 86f3b19f7 (merge con nice-mayer d0e7323aa; EJEC-17 NO incluida en la base)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:garantia:test :servicios:garantia:webTest :servicios:garantia:integrationTest :servicios:garantia:testBarrido :servicios:garantia:spotlessCheck --continue
+> Task :servicios:garantia:spotlessJavaCheck FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+    java.lang.AssertionError: [tamano-archivo: 300 lineas o mas bloquean — son varias piezas que nadie separo] 
+    Expecting empty but was: ["test/java/bo/aportaya/garantia/CU25RolRealTest.java  366 lineas (limite 300)"]
+> Task :servicios:garantia:testBarrido FAILED
+      src/main/java/bo/aportaya/garantia/aplicacion/CU29DevolverFondo.java
+      src/main/java/bo/aportaya/garantia/infraestructura/FondoRepositorio.java
+      src/test/java/bo/aportaya/garantia/CU25RolRealTest.java
+      src/test/java/bo/aportaya/garantia/CUIngresoAlFondoTest.java
+      src/test/java/bo/aportaya/garantia/FondoRepositorioTest.java
+BUILD FAILED in 3m 35s
+
+test            tests=41 failures=0 errors=0 skipped=0
+webTest         tests=55 failures=0 errors=0 skipped=0
+integrationTest tests=108 failures=0 errors=0 skipped=0
+testBarrido     tests=2 failures=1 errors=0 skipped=0
+testsuite name="bo.aportaya.garantia.CU25ResolucionPorCumplimientoTest" tests="4" skipped="0" failures="0" errors="0"
+=> rojos: solo archivos que esta rama no toca (CU25RolRealTest, CU29DevolverFondo, FondoRepositorio, CUIngresoAlFondoTest, FondoRepositorioTest); los arregla EJEC-17 (PASS en REV-14), aun no integrada en nice-mayer.
