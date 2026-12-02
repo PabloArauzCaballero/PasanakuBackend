@@ -148,3 +148,15 @@ paso persiste, los importes se muestran en decimal exacto con moneda, y ningún 
 | H7.S1.M3 | R4-20 · lista blanca por método + ruta + estado + código | E2E doble verde con códigos | `playwright test mesa-de-entrega retiro-aprobacion` | HECHO (7/7) |
 | H7.S1.M4 | R4-19 · `await` en D: D03 con el diálogo visible en los 3 anchos | captura mirada | `-g "D ·"` | HECHO (D03 390 claro y 768 oscuro miradas) |
 | H7.S1.M5 | R4-04 · `levantar.sh` (Kafka publicado + tema de revocación) y `preparar_turno.py --para-reejecutar`; corrida en base nueva siguiendo solo el README: A→B→C→D + H2 | verde | ver REPORTE | HECHO (A→B→C→D 4/4 y H2 3/3 en base nueva) |
+
+## H8 — REV-4 pasada final (APROBADO CON OBSERVACIONES @ 392376d6)
+**CA:** Dadas las observaciones finales, cuando se cierran, entonces el ensayo compila el portal en un clon limpio, el texto no llama consulta a una escritura y las Bajas quedan aplicadas o registradas. **DoD:** gates + CI de EJEC-7 con «FALLOS: ninguno». **Estado:** HECHO
+
+### H8.S1 — Observaciones
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | R4-04 residual · tokens y clientes Angular en `levantar.sh` y README | los dos pasos corren | comandos del script aislados → 15 clientes | HECHO |
+| H8.S1.M2 | R4-21 · «volvé a fondear este turno (es una escritura…)» | texto | grep | HECHO |
+| H8.S1.M3 | R4-16 · orden propia: botón deshabilitado con motivo; comentario del dominio alineado | spec | `ng test …/retiros/**` | HECHO (30/30) |
+| H8.S1.M4 | CI de EJEC-7 (`ci_pasos.sh`) | «FALLOS: ninguno» | `bash …/ci_pasos.sh` | HECHO (`evidencia/h8-ci-pasos.txt`, 15 pasos exit=0) |

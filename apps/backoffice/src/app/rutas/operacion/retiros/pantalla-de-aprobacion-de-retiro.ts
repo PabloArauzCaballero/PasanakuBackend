@@ -78,7 +78,8 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
           }
           <ap-campo [etiqueta]="t.motivoEtiqueta" [ayuda]="t.motivoAyuda" [error]="errorMotivo()" [deshabilitado]="bloqueado()" [(valor)]="motivo" />
           <div class="acciones">
-            <ap-boton variante="primario" tipo="submit" icono="enviar" [cargando]="envio() === 'enviando'" [deshabilitado]="bloqueado()">
+            @if (propia()) { <p class="advertencia" role="status">{{ t.bandeja.propia }}</p> }
+            <ap-boton variante="primario" tipo="submit" icono="enviar" [cargando]="envio() === 'enviando'" [deshabilitado]="bloqueado() || propia()">
               {{ envio() === 'sinConfirmar' ? t.reintentar : envio() === 'enviando' ? t.resolviendo : t.resolver }}
             </ap-boton>
           </div>
@@ -104,6 +105,7 @@ export class PantallaDeAprobacionDeRetiro {
   protected readonly resumen = this.orden.retiro
   protected readonly busqueda = this.orden.estado
   protected readonly confirmando = signal(false)
+  protected readonly propia = computed(() => this.resumen()?.puedeDecidir === false) // R4-16: la pidió quien mira (el servidor: AP-CU11-10)
   protected readonly textoDeConfirmacion = computed(() => {
     const neto = montoComoSeVe(this.resumen()?.neto)
     return (this.desenlace() === 'RECHAZADA' ? this.d.textoRechazar : this.d.textoAutorizar).replace('{neto}', neto)

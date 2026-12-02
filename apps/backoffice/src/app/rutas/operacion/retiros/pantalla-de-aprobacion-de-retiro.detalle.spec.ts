@@ -127,4 +127,12 @@ describe('PantallaDeAprobacionDeRetiro · UX-P-01 · detalle del servidor y conf
     expect(f.componentInstance['confirmando']()).toBe(false)
     http.expectNone(APROBAR)
   })
+
+  it('R4-16: si la orden la pidió quien mira (puedeDecidir=false) no se ofrece decidir: botón deshabilitado y el motivo a la vista', async () => {
+    const f = await abrir()
+    await responder(f, http.expectOne(esLista), { items: [{ ...fila(ORDEN), puedeDecidir: false }], proximoFecha: null, proximoId: null })
+    const boton = [...(f.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('ap-boton button')].find((b) => b.textContent?.includes('Registrar mi decisión'))!
+    expect(boton.disabled).toBe(true)
+    expect(texto(f)).toContain('La pediste vos: la decide otra persona.')
+  })
 })

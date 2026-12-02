@@ -69,5 +69,11 @@ for p in 8081 8082 8083 8084 8085 8086 8087 8088; do
 done
 log "8 servicios con readiness UP"
 
-# 6 · Proxy por prefijo para ng serve (sin gateway ni NGINX).
+# 6 · Artefactos generados que el portal necesita para compilar (gitignorados: en un clon limpio no están).
+(cd "$RAIZ" && yarn workspace @aportaya/tokens build >/dev/null) && log "tokens generados"
+CLIENTES=""
+for d in "$RAIZ"/servicios/*/src/main/resources/openapi; do CLIENTES="$CLIENTES :servicios:$(basename "$(dirname "$(dirname "$(dirname "$(dirname "$d")")")")"):generarClienteAngular"; done
+(cd "$RAIZ" && ./gradlew -q --no-daemon $CLIENTES) && log "clientes Angular en clientes/angular/"
+
+# 7 · Proxy por prefijo para ng serve (sin gateway ni NGINX).
 python3 generar_proxy.py
