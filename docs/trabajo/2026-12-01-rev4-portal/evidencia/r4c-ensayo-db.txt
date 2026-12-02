@@ -1,0 +1,4 @@
+aplicar EXIT 0
+generar_semillas EXIT 0
+sembrar EXIT 0
+sembrar_dev EXIT 0

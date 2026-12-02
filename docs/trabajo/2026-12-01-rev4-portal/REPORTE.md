@@ -1,10 +1,11 @@
-> **AVANCE: 11 / 11 — 100,0 %.**
+> **AVANCE: 12 / 12 — 100,0 %.**
 
 # Reporte — Revisión R4 de `claude/mvp-ejec4-portal-ciclo`
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev4-portal` (solo docs, base `origin/dev`)
 - Peldaño de esta revisión: gates del backoffice **TESTED** (reproducidos acá); comportamiento de la mesa y de retiros **TESTED contra doble** (reproducción propia); e2e real **BLOCKED**.
-- Veredicto global: **FAIL** · Alta 4 · Media 8 · Baja 4 · Bloqueante 0 (revisado hasta `a7cf91f9`).
+- Veredicto global (2ª vuelta, `d3bf31bf`): **FAIL sin Altas de front** · abiertos Alta 2 (backend) · Media 6 · Baja 4 · cerrados 8.
+- Peldaño de la 2ª vuelta: gates del front TESTED; e2e real D **VERIFIED_FUNCTIONAL_ONLY** en este contenedor (2 verdes) con dos pasos de preparación agregados por la revisora.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -19,6 +20,7 @@
 | H1.S1.M8 | Revisión de e2e | lectura + salidas del ejecutor | R4-05 |
 | H1.S1.M10 | Push y aviso | `git push -u origin claude/mvp-rev4-portal` · `send_message` | `* [new branch]` · `{"status":"delivered"}` |
 | H1.S1.M11 | Adenda `a7cf91f9`: UX-P-01 PASS contra doble con residuo (tope de 1000 → «no existe»); step-up: decisión correcta, hueco de contrato | `npx playwright test revision-r4b --retries=0` · gates | 3/3 · typecheck 0 · lint 0 · 1454 · 102 → `evidencia/r4b-*.txt` |
+| H1.S1.M12 | Segunda vuelta sobre `d3bf31bf` | gates + `playwright -c playwright.real.config.ts mesa-de-entrega -g "D ·"` | typecheck 0 · lint 0 · 1454 · 102 · doble 5/5 · real D: 1ª roja (falta preparación), 2ª y 3ª verdes → `evidencia/r4c-*.txt` |
 | H1.S1.M9 | Palabras del reporte vs evidencia | lectura de `REPORTE.md` + `evidencia/*.txt` del ejecutor | R4-04 |
 
 ## A medias
@@ -35,6 +37,7 @@ Ver «Salidas literales» del [INFORME](./INFORME.md) y `evidencia/r4-*.txt`.
 - Lector de pantalla; 133 capturas no miradas; asientos del mayor (la mesa no los genera).
 
 ## Desvíos del plan
+- 2ª vuelta: se levantó el stack real en este contenedor (Docker, Postgres y Kafka locales descartables, 8 servicios por bootJar). Para que el ensayo funcionara se agregaron dos pasos que el README no trae: Kafka publicado en 127.0.0.1:9092 (contenedor `ensayo-kafka`) y la autorización previa de `MESA_ENTREGA` por API. Todo se bajó al terminar.
 - Para reproducir los gates hubo que generar artefactos ignorados por git: clientes Angular (Gradle), `packages/tokens` y `packages/simulado` build. No se commitean.
 - La reproducción propia se escribió temporalmente en `apps/backoffice/e2e/revision-r4.e2e.ts` y se borró; copia en `evidencia/revision-r4.e2e.ts.txt`. Las capturas del ejecutor que el e2e doble reescribió se restauraron con `git checkout`.
 - Dos corridas de Gradle se solaparon unos segundos (70.1.4); ambas EXIT 0.

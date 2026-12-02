@@ -1,0 +1,11 @@
+
+Running 5 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/mesa-de-entrega.e2e.ts:52:5 › correcto · fondear → autorizar → emitir, con confirmación, clave de idempotencia y sin paso de ejecutar (4.6s)
+  ✓  2 [chromium] › e2e/mesa-de-entrega.e2e.ts:102:5 › límite · sin respuesta el botón queda bloqueado durante el envío, se conserva lo escrito y el reintento lleva la MISMA clave (3.1s)
+  ✓  3 [chromium] › e2e/mesa-de-entrega.e2e.ts:132:5 › inválido · 422 del contrato va al campo y 403 se dice en castellano, nunca el error crudo (3.1s)
+  ✓  4 [chromium] › e2e/retiro-aprobacion.e2e.ts:43:5 › correcto: por enlace directo se ve lo que se decide y se confirma con el neto antes de registrar (2.8s)
+  ✓  5 [chromium] › e2e/retiro-aprobacion.e2e.ts:66:5 › inválido: una orden que ya no está en revisión no se puede decidir (1.9s)
+
+  5 passed (55.2s)
+EXIT 0
