@@ -105,8 +105,8 @@ class CU28DesconocidoAgotadoTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("limite · R10-33 · un desconocido y después un definitivo: el primero pudo pagarse, la orden queda"
-            + " RETENIDA y no se anuncia el rechazo")
+    @DisplayName("Dada una orden cuyo proveedor contestó sin saber si pagó · Cuando después contesta CUENTA_CERRADA"
+            + " · Entonces la orden queda RETENIDA y no se anuncia el rechazo, porque el primer intento pudo pagarse")
     void mezclaDesconocidoYDefinitivo() {
         Caso c = caso(true, true);
         SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "r33-mezcla"), tesoreria));
@@ -119,8 +119,8 @@ class CU28DesconocidoAgotadoTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dada una orden cuyos intentos el proveedor declaró no ejecutados hasta agotarlos · Entonces queda"
-            + " RECHAZADA con su evento y la entrega admite otra orden")
+    @DisplayName("Dada una orden emitida · Cuando el proveedor declara no ejecutado cada intento hasta agotarlos"
+            + " · Entonces la orden queda RECHAZADA con su evento y la entrega admite otra orden")
     void todosNoEjecutadaEsRechazada() {
         Caso c = caso(true, true);
         SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "r33-inactiva"), tesoreria));
@@ -133,7 +133,8 @@ class CU28DesconocidoAgotadoTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dada una orden cuyo único intento el proveedor declaró CUENTA_CERRADA · Entonces queda RECHAZADA")
+    @DisplayName("Dada una orden emitida · Cuando el proveedor contesta CUENTA_CERRADA en su único intento"
+            + " · Entonces la orden queda RECHAZADA con su evento")
     void definitivoUnicoEsRechazada() {
         Caso c = caso(true, true);
         SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "r33-cerrada"), tesoreria));
