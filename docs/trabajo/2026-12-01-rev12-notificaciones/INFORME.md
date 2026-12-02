@@ -1,8 +1,12 @@
 # INFORME — REV-12 · revisión de EJEC-12 (notificaciones del ciclo, traza Kafka, cola muerta, patrón de log)
 
-> **VEREDICTO GLOBAL: FAIL.** 1 Bloqueante · 3 Alta · 6 Media · 3 Baja (cabeza final `6b9ab449b`). No se recomienda
-> llevar la rama a TEST hasta cerrar R12-01 (la cola muerta de B-13 traba la partición con la configuración real del
-> broker, y la métrica nueva no lo ve) y R12-12 (el reproceso nuevo entra en bucle con un mensaje que sigue fallando).
+> **VEREDICTO 2.ª PASADA (`f5a42e159`): PASS CON OBSERVACIONES.** De los 13 hallazgos, **11 cerrados y reproducidos**,
+> R12-02 cerrado con observación y R12-09 cerrado (apagado). Quedan **0 Bloqueante · 0 Alta · 2 Media · 1 Baja**
+> nuevos: R12-14 (al encender el consumidor de avisos con el offset por omisión de producción se pierden avisos y el
+> aplicado cae en la DLT; la prueba lo tapa con `earliest`), R12-15 (la cadena de respaldo solo cubre fallos de
+> puertas, no de entrega), R12-16 (tópicos espurios en `listar_topicos.py`). Ver §11.
+>
+> _Veredicto de la 1.ª pasada (`250eada37`/`6b9ab449b`): FAIL — 1 Bloqueante · 3 Alta · 6 Media · 3 Baja; conservado abajo._
 
 - Fecha: 2026-12-02 · Revisor: sesión REV-12 (orquestada) · Plan: [PLAN.md](./PLAN.md) · Reporte: [REPORTE.md](./REPORTE.md)
 - Rama revisada: `claude/mvp-ejec12-notificaciones` @ `250eada37` (base `dev` @ `da44e755c` + merge de EJEC-9) y,
@@ -252,6 +256,38 @@ ni `servicios/notificaciones/src/main` (salida vacía de `git diff --stat 250ead
 - **¿El WARN filtra datos personales?** No: tópico, partición, offset, `event_id` y la clase simple de la causa
   (`AvisoDeColaMuerta.java:38-45`). Sí permite forjar líneas con un `event_id` hostil (R12-13).
 - **Métrica**: no ve el caso Bloqueante (R12-01) — `contador cola_muerta=0.0` con la partición trabada (r9, caso T).
+
+## 11 · Segunda pasada sobre `f5a42e159` (pedido de la orquestadora)
+
+Reproducido en un worktree limpio de `f5a42e159`, con broker real **`KAFKA_AUTO_CREATE_TOPICS_ENABLE=false`**, Postgres
+real y el rol `svc_notificaciones`. Pruebas temporales del revisor borradas al terminar.
+
+| Hallazgo | Estado en `f5a42e159` | Evidencia (salida literal) |
+|---|---|---|
+| R12-01 | **Cerrado.** `listar_topicos.py` agrega 48 DLT (una por tópico consumido; `test_listar_topicos.py` → `OK`). Escenario original con la DLT creada: `procesados detras=[bueno-1] cola_muerta=1.0`. Sin la DLT sigue trabado (por diseño) pero **visible**: `fallo_publicacion=10.0`, `ERROR faltan 1 cola(s) muerta(s)` | [s2](./evidencia/s2-plataforma-f5a42e159.txt) |
+| Verificador al arrancar | **No tumba el servicio**: contexto con un tópico escuchado sin DLT → `hasFailed=false`; solo `ERROR` + gauge `cola_muerta.faltante`, en hilo virtual tras `ApplicationReadyEvent`; sin broker, `WARN` y sigue | [s2](./evidencia/s2-plataforma-f5a42e159.txt); `VerificadorDeColasMuertas.java` |
+| R12-12 | **Cerrado.** Veneno permanente, 5 corridas: `republicados=1,1,1,0,0`, `estacionados=0,0,0,1,0`, intentos totales 12 (antes 13 176 en 30 s) | [s2](./evidencia/s2-plataforma-f5a42e159.txt) |
+| R12-03 / R12-13 | **Cerrados.** `trace_id` inválido por Kafka → MDC = `correlation_id`; outbox con MDC hostil → persiste el `correlation_id`; WARN con `event_id=invalido` | [s2](./evidencia/s2-plataforma-f5a42e159.txt) |
+| R12-07 | **Cerrado.** Excepción enmascarada en ambos patrones (correo, token, cuenta, CI), una sola vez; JSON válido; MDC hostil escapado | [s3](./evidencia/s3-logs-f5a42e159.txt) |
+| R12-05 | **Cerrado.** PUSH sin plantilla → `PUSH,SUPRIMIDA`; `IN_APP,EN_COLA,1` | [s4](./evidencia/s4-notificaciones-f5a42e159.txt) caso A |
+| R12-06 | **Cerrado.** Cero preparados → `aplicado -> CONFIRMADO` (sin reintento) | s4 caso B |
+| R12-04 | **Cerrado.** `RECARGO_MORA` → `SIN_AVISO_POR_TIPO`, ninguna notificación; evento viejo sin `tipo` → se avisa como aporte (compatibilidad declarada) | s4 caso C |
+| R12-08 | **Cerrado** para puertas: con PUSH y CORREO válidos sale PUSH y CORREO queda `SUPRIMIDA` «Respaldo no necesario». Ver R12-15 | s4 caso D |
+| R12-09 | **Cerrado** (apagado por omisión, `matchIfMissing = false`). La regresión de notificaciones corre con el valor por omisión y queda verde: apagado no rompe el resto. Ver R12-14 para el encendido | §11 regresión |
+| R12-02 | **Cerrado con observación:** runbook `docs/operacion/reproceso-cola-muerta.md` + `ReprocesoPorArranque` (proceso de una vez por propiedad). Alerta y retención siguen como DECISION_REQUIRED de operaciones | lectura |
+| R12-10 / R12-11 | Sin cambio de fondo (R12-10, Baja, declarado) / REPORTE ajustado | lectura |
+
+### Hallazgos nuevos de la 2.ª pasada
+
+| ID | Sev. | Hallazgo | Archivo:línea | Reproducción | Corrección |
+|---|---|---|---|---|---|
+| R12-14 | Media | `notificaciones` no fija `auto-offset-reset` (sí lo fijan aportes, grupos, núcleo y tarifas): en producción vale el `latest` de Kafka. Al **encender** el consumidor (grupo sin offsets) se pierde todo lo publicado mientras estuvo apagado **y la ventana de arranque**: un `aporte_cobrado` publicado tras `Started` pero antes de `partitions assigned` se salta; su `aporte_aplicado` llega, no hay marca del pago y cae en la DLT a los 5 s; reprocesarlo no sirve (el cobro nunca se vio) y termina ESTACIONADO. Lo mismo tras vencer los offsets del grupo (`offsets.retention.minutes`). `BaseDeAvisosPorKafka` fuerza `earliest` y **tapa** el comportamiento real | `servicios/notificaciones/src/main/resources/application.yml:22-23`; `BaseDeAvisosPorKafka.java:42` | [s4](./evidencia/s4-notificaciones-f5a42e159.txt) caso E: `consumidor real=latest`, `pago publicado DESPUES de encender: notificaciones=0`, `cola muerta: topico=…aporte_aplicado` a los 5 s | `auto-offset-reset: earliest` + un corte por antigüedad del cobro (no avisar cobros de más de N horas: decisión del dueño de CU-80) para no inundar al encender tras un apagado largo; prueba con el offset de producción |
+| R12-15 | Media | La cadena de respaldo `PUSH>CORREO` se decide al **encolar**, no al **entregar**: si PUSH pasa las puertas, CORREO queda `SUPRIMIDA` «Respaldo no necesario» aunque luego CU-83 no logre entregar el PUSH. Un aviso transaccional puede perderse para quien no tiene la app abierta | `CU80DespacharNotificacion.java` (`externoQueSalio` tras `materializar`) | s4 caso D | Respaldo al fallar la entrega en CU-83 (o confirmar con el dueño de CU-83 que solo aplica a puertas y documentarlo) |
+| R12-16 | Baja | `listar_topicos.py` sigue sacando tópicos de cualquier literal `"<esquema>.<palabra>"`: crea `aportaya.notificaciones.aporte_cobrado`, `…aporte_aplicado`, `…aporte_no_aplicado` (preexistentes) y ahora `…pago_cobrado_visto` (nombres de consumidor y de marca, no eventos) | `scripts/listar_topicos.py`; `AvisosDelCiclo.java:40-44` | `python3 scripts/listar_topicos.py \| grep '^aportaya.notificaciones.'` | Limitar a `EventoDominio("…")`/pactos |
+
+### Regresión y CI sobre `f5a42e159`
+
+_(se completa al terminar)_
 
 ## No cubierto por esta revisión
 
