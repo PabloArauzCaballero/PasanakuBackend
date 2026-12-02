@@ -3491,13 +3491,14 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Por qué existe.** Decisión de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un operador de backoffice con segundo factor y bitácora (ni micro-depósito ni proveedor). Sin esta fila, `verificacion_ref` no tendría a qué apuntar y no se podría reconstruir quién habilitó una cuenta para cobrar.
 
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_bancaria_beneficiario`, `identidad.usuario`.
+**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_bancaria_beneficiario`, `identidad.usuario`, `verificacion_cuenta_destino`. La referencian `verificacion_cuenta_destino`. Reglas nombradas: `uq_verificacion_cuenta_destino_inicial`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `cuenta_destino_id` | UUID | Referencia por clave foránea a la entidad `cuenta_bancaria_beneficiario`. | UUID, obligatoria, referencia a `cuenta_bancaria_beneficiario`, restricción única. | NINGUNA |
+| `cuenta_destino_id` | UUID | Referencia por clave foránea a la entidad `cuenta_bancaria_beneficiario`. | UUID, obligatoria, referencia a `cuenta_bancaria_beneficiario`, índice b-tree. | NINGUNA |
 | `verificada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
+| `revisa_a_id` | UUID | Referencia por clave foránea a la entidad `verificacion_cuenta_destino`. | UUID, opcional, referencia a `verificacion_cuenta_destino`, restricción única. | NINGUNA |
 | `decision` | VARCHAR(10) | Atributo que representa decision en el modelo de `verificacion_cuenta_destino`. | VARCHAR(10), obligatoria. | NINGUNA |
 | `motivo` | VARCHAR(300) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(300), obligatoria. | NINGUNA |
 | `jti` | UUID | Atributo que representa jti en el modelo de `verificacion_cuenta_destino`. | UUID, obligatoria, restricción única. | NINGUNA |

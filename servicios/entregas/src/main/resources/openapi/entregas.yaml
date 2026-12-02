@@ -24,6 +24,8 @@
 #   AP-CU18-12  CUENTA_YA_DECIDIDA    · la cuenta ya fue verificada o rechazada: 409 (P-25, 2.8.0)
 #   AP-CU18-13  DECISION_INVALIDA     · decision, motivo o Idempotency-Key fuera del contrato (P-25, 2.8.0)
 #   AP-CU18-14  CLAVE_DE_OTRA_CUENTA  · la Idempotency-Key ya se uso para decidir otra cuenta: 409 (P-25, 2.8.0)
+#   AP-CU18-15  MISMO_OPERADOR_REVISA · quien tomo la decision revisada no la revisa: 403 (P-25b, R10-27, 2.9.0)
+#   AP-CU18-16  CLAVE_DE_OTRO_PEDIDO  · la Idempotency-Key ya se uso con otro operador u otra decision: 409 (R10-30, 2.9.0)
 #
 # CU-22 · Liquidar y entregar el fondo
 #   AP-CU22-01  BOLSA_INCOMPLETA      · se recaudo menos de lo prometido
@@ -91,7 +93,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 2.8.0
+  version: 2.9.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -194,6 +196,15 @@ info:
     VERIFICACION_RESOLVER, que no es el titular, decide VERIFICADA o RECHAZADA con segundo factor (acto
     `VERIFICAR_CUENTA_DESTINO`, recurso = la cuenta, SIN monto) e `Idempotency-Key`; VERIFICADA no cobra hasta que
     pase el enfriamiento.
+    (12) 2.9.0 · REV-10 6.ª pasada. COMPATIBLE para quien lee el estado como texto; quien lo valide contra el enum
+    tiene que agregar el valor nuevo. P-25b (decision de Pablo del 2026-12-02, R10-27): `estado` de una cuenta destino
+    suma `EN_REVISION` (SalidaRegistroCuenta, MiCobroCuentaDestino): el titular que vuelve a registrar la MISMA cuenta
+    RECHAZADA pide su revision (200, misma cuentaId, esNueva=false), y la decide un SEGUNDO operador por la misma
+    operacion `verificarCuentaPorOperador` con el MISMO acto step-up `VERIFICAR_CUENTA_DESTINO` (no hay acto nuevo); la
+    decision anterior queda (append-only). Quien rechazo no revisa: 403 AP-CU18-15. R10-29: el reintento concurrente
+    con la misma Idempotency-Key recibe la decision (antes, 409). R10-30: la misma clave con otro operador u otra
+    decision es 409 AP-CU18-16 (antes, 200 con la decision ajena). R10-28: un fallo del proveedor que no es de «no
+    ejecutada» se graba como desenlace desconocido (`TIMEOUT`), sin cambio de forma en el contrato.
 
 servers:
   - url: /api/v1
@@ -216,6 +227,14 @@ paths:
       responses:
         '201':
           description: Cuenta registrada, en estado PENDIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRegistroCuenta' }
+        '200':
+          description: >-
+            La misma cuenta ya estaba registrada (AP-CU18-02): se devuelve la que tiene (esNueva=false). Si estaba
+            RECHAZADA, volver a registrarla es pedir su revision (P-25b, 2.9.0): queda EN_REVISION y la decide otro
+            operador.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaRegistroCuenta' }
@@ -269,10 +288,14 @@ paths:
         segundo factor (`evidenciaMfa`: JWT step-up v2, acto VERIFICAR_CUENTA_DESTINO, `recurso` = la cuenta, SIN
         monto ni moneda; obligatorio, sin convivencia) y `Idempotency-Key`. Solo se decide una cuenta PENDIENTE, una
         sola vez: VERIFICADA (con `verificacion_ref` = la decision y el fin del enfriamiento guardado: no recibe un
-        desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA (no se reabre: el titular registra otra). Deja
-        una fila append-only de la decision, una en la bitacora y el evento
-        `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento con la misma clave
-        devuelve la decision guardada (200, esNueva=false) sin pedir otra evidencia.
+        desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA. P-25b (2.9.0): una RECHAZADA cuyo titular pidio
+        revision (EN_REVISION) la decide de nuevo un SEGUNDO operador, distinto del que rechazo (403 AP-CU18-15) y del
+        titular, con el mismo acto step-up; la decision nueva es otra fila con la anterior intacta, y dos revisiones a
+        la vez dejan una sola (409 AP-CU18-12 al otro). Deja una fila append-only de la decision, una en la bitacora y
+        el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento del MISMO
+        operador con la misma clave y la misma decision devuelve la decision guardada (200, esNueva=false) sin pedir
+        otra evidencia, tambien si llega mientras el primero se procesa (R10-29); con otro operador u otra decision,
+        409 AP-CU18-16 (R10-30).
       parameters:
         - name: cuentaId
           in: path
@@ -301,7 +324,9 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '409':
-          description: AP-CU18-12 la cuenta ya fue decidida · AP-CU18-14 la Idempotency-Key ya se uso en otra cuenta
+          description: >-
+            AP-CU18-12 la cuenta ya fue decidida (o no tiene revision pedida) · AP-CU18-14 la Idempotency-Key ya se uso
+            en otra cuenta · AP-CU18-16 la Idempotency-Key ya se uso con otro operador u otra decision
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -310,7 +335,9 @@ paths:
           # AP-CU18-08 sin evidenciaMfa · AP-CU18-09 evidenciaMfa invalida o ya usada · AP-CU18-10 el titular no decide
           # AP-CU18-13 decision, motivo o clave fuera del contrato
         '403':
-          description: Sin VERIFICACION_RESOLVER, o AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador)
+          description: >-
+            Sin VERIFICACION_RESOLVER, AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador) o AP-CU18-15 (quien rechazo
+            no revisa su propia decision)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1396,7 +1423,7 @@ components:
         numeroEnmascarado:
           type: string
           description: lo unico que se muestra — los ultimos cuatro digitos
-        estado:  { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA] }
+        estado:  { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA, EN_REVISION] }
         esNueva: { type: boolean }
     SalidaVerificacionCuenta:
       type: object
@@ -1676,7 +1703,7 @@ components:
             cuentaId:          { type: string, format: uuid }
             numeroEnmascarado: { type: string, maxLength: 30 }
             entidadFinanciera: { type: [string, 'null'], maxLength: 60 }
-            estado:            { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA] }
+            estado:            { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA, EN_REVISION] }
             disponibleDesde:   { type: [string, 'null'], format: date-time }
         entrega:
           type: [object, 'null']
