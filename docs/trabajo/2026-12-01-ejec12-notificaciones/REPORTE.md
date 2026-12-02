@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 33 / 44 — 75,0 %.** (H8 retomado en la NUBE el 2026-12-02. Hecho en la nube: R12-17 re-verificado, R12-16. En curso: R12-14 → B-58 → R12-15 → regresión/CI. Siguen 5 `BLOQUEADO (DECISION_REQUIRED)`.)
+> **AVANCE: 34 / 44 — 77,3 %.** (H8 retomado en la NUBE el 2026-12-02. Hecho en la nube: R12-17 re-verificado, R12-16, R12-14. En curso: B-58 → R12-15 → regresión/CI. Siguen 5 `BLOQUEADO (DECISION_REQUIRED)`.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -61,6 +61,7 @@
 | H5.S1.M3 | Push a `claude/mvp-ejec12-notificaciones` y aviso a la orquestadora | `git log origin/claude/mvp-ejec12-notificaciones -1` | PASS |
 | H8.S1.M1 | R12-17: `ColaMuertaSinAutoCreateKafkaTest` ya no cae por el tope de 5 s del corredor en el `@BeforeAll` (arranque del broker con su propio tope de 180 s; aserciones intactas) | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks` | rojo 2/2 antes → verde en frío (`tests=1 failures=0`) → `evidencia/H8-S1-M1-r1217-beforeall.txt` |
 | H8.S2.M1 | R12-16: `listar_topicos.py` ya no lista nombres de consumidor ni marcas de `evento_consumido` (`aportaya.notificaciones.{aporte_cobrado,aporte_aplicado,aporte_no_aplicado,pago_cobrado_visto}`); los eventos reales siguen (280→276) | `python3 -I scripts/test_listar_topicos.py` | control sin filtro: 4 FALLAS (exit 1) → con filtro OK → `evidencia/H8-S2-M1-r1216-topicos-espurios.txt` |
+| H8.S3.M1 | R12-14: `notificaciones` fija `spring.kafka.consumer.auto-offset-reset: earliest`; un cobro publicado con el consumidor apagado (grupos sin offsets) se avisa al encender. La base de pruebas ya no fuerza `earliest` (tapaba el `latest` real) y cierra su contexto por clase | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80EncendidoSinOffsetsKafkaTest*"` | rojo con `latest` (esperando los avisos) → verde con el archivo → `evidencia/H8-S3-M1-r1214-offset.txt` |
 
 ## A medias
 
@@ -231,6 +232,7 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 | D-9 | R5-12: lo que no es UUID canónico se reemplaza (no se intenta «arreglar»); un UUID en mayúsculas se propaga en minúsculas | dueño de plataforma |
 | D-10 | El reproceso de la DLT no se dispara solo: lo invoca operaciones cuando la causa está corregida (reprocesar sin corregir solo la devuelve a la DLT) | operaciones |
 | D-8 | Backoff de Kafka: 6 reintentos, 1 s inicial, ×2, techo 30 s (≈ 61 s) — configurable por `aportaya.kafka.reintentos.*` | operaciones |
+| D-13 | R12-14: al encender (o tras vencer offsets) se releen TODOS los cobros retenidos por Kafka; no hay corte por antigüedad (no se inventa el plazo N). Un apagado largo puede producir avisos «aporte registrado» tardíos | dueño de CU-80 |
 
 ## Gate de seguridad y datos (regla 90.6)
 

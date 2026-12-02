@@ -214,7 +214,7 @@ réplica de CI quedan sin rojos.
 ### H8.S3 — R12-14 (Media): encender el consumidor no pierde avisos
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H8.S3.M1 | `auto-offset-reset: earliest` en `application.yml` de notificaciones y prueba Kafka SIN forzarlo (el valor efectivo es el del archivo) | con el grupo sin offsets, un cobro+aplicado publicado ANTES de encender produce su aviso | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Avisos*Kafka*"` verde | TODO |
+| H8.S3.M1 | `auto-offset-reset: earliest` en `application.yml` de notificaciones y prueba Kafka SIN forzarlo (el valor efectivo es el del archivo) | con el grupo sin offsets, un cobro+aplicado publicado ANTES de encender produce su aviso | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80EncendidoSinOffsetsKafkaTest*"` (prueba nueva) + las otras dos clases Kafka | HECHO (`evidencia/H8-S3-M1-r1214-offset.txt`: rojo con `latest`, verde con `earliest` del archivo; 3 clases Kafka verdes) |
 
 ### H8.S4 — Avisos del ciclo contra el contrato de B-58
 | ID | Microtarea | CA | DoD | Estado |
