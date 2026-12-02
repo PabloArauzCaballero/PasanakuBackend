@@ -1,0 +1,15 @@
+$ java Npe.java   (record Restringido(boolean vigente, String montoQueLaLevanta) de grupos HechosPorHttp.java:296; valor null = garantia 1.5.0 con deuda BOB+USD)
+public class Npe { record Restringido(boolean vigente, String montoQueLaLevanta) {}
+  public static void main(String[] a){ var r = new Restringido(true, null); // lo que garantia 1.5.0 manda con deuda BOB+USD
+    try { System.out.println(new java.math.BigDecimal(r.montoQueLaLevanta())); } catch (Exception e) { System.out.println("grupos HechosPorHttp:223 -> " + e); } } }
+--- salida
+grupos HechosPorHttp:223 -> java.lang.NullPointerException: Cannot invoke "String.toCharArray()" because "val" is null
+
+$ garantia CU27ConsultarRestriccionTest (de la regresion S6): "Dado un restringido con deudas vivas en BOB y en USD · Entonces moneda vacia, montoQueLaLevanta null ..." PASS
+$ sed -n 221,226p servicios/grupos/.../HechosPorHttp.java
+    public Restriccion restriccion(UUID usuarioId) {
+        return garantia.consultar("/cobranza/restricciones/vigentes/" + usuarioId, Restringido.class)
+                .map(r -> new Restriccion(r.vigente(), new BigDecimal(r.montoQueLaLevanta())))
+                // Sin respuesta se asume restringido: dejar entrar porque el verificador no contesto no se paga solo.
+                .orElse(new Restriccion(true, BigDecimal.ZERO));
+    }

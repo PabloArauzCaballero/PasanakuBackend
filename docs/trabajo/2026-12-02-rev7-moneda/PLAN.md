@@ -10,9 +10,9 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| R6.M1 | Esquema 16450ae1→581ca50b ×2 con filas legadas | exit 0 ×2, índices/exclusión presentes | `psql -f sql/aplicar.sql` ×2 → `evidencia/S6-esquema.txt` | TODO |
-| R6.M2 | Regresión núcleo, tarifas, inversiones, garantía, organizador `--rerun-tasks` | 0 fallas | `./gradlew … --rerun-tasks` → `evidencia/S6-regresion.txt` | TODO |
-| R6.M3 | `ci_pasos.sh` | FALLOS: ninguno | `bash ci_pasos.sh` → `evidencia/S6-ci-pasos.txt` | TODO |
-| R6.M4 | Ataques P-27: carrera mismo (mes, moneda), carrera BOB‖USD, cargo en otra moneda que su devengo | salida literal | `CU35Rev7SextaTest` → `evidencia/S6-ataques-p27.txt` | TODO |
-| R6.M5 | Barrido estático: float, importe sin moneda, UPDATE sobre mayor, literales BOB | hallazgos con archivo:línea | grep → INFORME | TODO |
-| R6.M6 | INFORME con veredicto en la 1.ª línea, push sin force | push exit 0 | `git push -u origin claude/mvp-rev7-moneda` | TODO |
+| R6.M1 | Esquema 16450ae1→581ca50b ×2 con filas legadas | exit 0 ×2, índices/exclusión presentes | `psql -f sql/aplicar.sql` ×2 → `evidencia/S6-esquema.txt` | HECHO |
+| R6.M2 | Regresión núcleo, tarifas, inversiones, garantía, organizador `--rerun-tasks` | 0 fallas | `./gradlew … --rerun-tasks` → `evidencia/S6-regresion.txt` | HECHO |
+| R6.M3 | `ci_pasos.sh` | FALLOS: ninguno | `bash ci_pasos.sh` → `evidencia/S6-ci-pasos.txt` | HECHO |
+| R6.M4 | Ataques P-27: carrera mismo (mes, moneda), carrera BOB‖USD, cargo en otra moneda que su devengo | salida literal | `CU35Rev7SextaTest` → `evidencia/S6-ataques-p27.txt` | HECHO |
+| R6.M5 | Barrido estático: float, importe sin moneda, UPDATE sobre mayor, literales BOB | hallazgos con archivo:línea | grep → INFORME | HECHO |
+| R6.M6 | INFORME con veredicto en la 1.ª línea, push sin force | push exit 0 | `git push -u origin claude/mvp-rev7-moneda` | HECHO |

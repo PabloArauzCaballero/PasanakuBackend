@@ -1,0 +1,78 @@
+# REV-7 sexta pasada · esquema 16450ae1 -> 581ca50b, base descartable local PG16 :5433
+$ aplicar.sql @16450ae1
+exit=0
+$ filas SINTETICAS previas (legado): 2026-01 moneda NULL, 2026-02 BOB
+INSERT 0 2
+$ aplicar.sql @581ca50b (1a)
+exit=0
+psql:sql/15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:275: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:364: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:434: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:523: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:593: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:663: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:733: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+$ aplicar.sql @581ca50b (2a, idempotencia)
+exit=0
+psql:sql/15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:275: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:364: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:434: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:523: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:593: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:663: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:733: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+               indexname                |                                                                  indexdef                                                                   
+----------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------
+ pk_liquidacion_ingresos                | CREATE UNIQUE INDEX pk_liquidacion_ingresos ON tarifas.liquidacion_ingresos USING btree (id)
+ ix_liquidacion_ingresos_estado         | CREATE INDEX ix_liquidacion_ingresos_estado ON tarifas.liquidacion_ingresos USING btree (estado)
+ ex_liquidacion_ingresos_mes_vacio      | CREATE INDEX ex_liquidacion_ingresos_mes_vacio ON tarifas.liquidacion_ingresos USING gist (periodo, ((moneda IS NULL)))
+ uq_liquidacion_ingresos_moneda_periodo | CREATE UNIQUE INDEX uq_liquidacion_ingresos_moneda_periodo ON tarifas.liquidacion_ingresos USING btree (moneda, periodo) NULLS NOT DISTINCT
+(4 rows)
+
+              conname              |                                                                             pg_get_constraintdef                                                                             
+-----------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ck_liquidacion_ingresos_estado    | CHECK (((estado)::text = ANY ((ARRAY['ABIERTA'::character varying, 'CERRADA'::character varying, 'EN_CIERRE'::character varying, 'REABIERTA'::character varying])::text[])))
+ ck_liquidacion_ingresos_moneda    | CHECK (((moneda IS NULL) OR (moneda = ANY (ARRAY['BOB'::bpchar, 'USD'::bpchar]))))
+ ex_liquidacion_ingresos_mes_vacio | EXCLUDE USING gist (periodo WITH =, ((moneda IS NULL)) WITH <>)
+(3 rows)
+
+ periodo | moneda 
+---------+--------
+ 2026-01 | 
+ 2026-02 | BOB
+(2 rows)
+
+
+## Ataque directo a las restricciones (filas sinteticas)
+$ insert ('2026-01','USD')
+ERROR:  conflicting key value violates exclusion constraint "ex_liquidacion_ingresos_mes_vacio"
+DETAIL:  Key (periodo, (moneda IS NULL))=(2026-01, f) conflicts with existing key (periodo, (moneda IS NULL))=(2026-01, t).
+$ insert ('2026-02',NULL)
+ERROR:  conflicting key value violates exclusion constraint "ex_liquidacion_ingresos_mes_vacio"
+DETAIL:  Key (periodo, (moneda IS NULL))=(2026-02, t) conflicts with existing key (periodo, (moneda IS NULL))=(2026-02, f).
+$ insert ('2026-03','BOB')
+INSERT 0 1
+$ insert ('2026-03','USD')
+INSERT 0 1
+$ insert ('2026-03','BOB')
+ERROR:  duplicate key value violates unique constraint "uq_liquidacion_ingresos_moneda_periodo"
+DETAIL:  Key (moneda, periodo)=(BOB, 2026-03) already exists.
+$ insert ('2026-03',NULL)
+ERROR:  conflicting key value violates exclusion constraint "ex_liquidacion_ingresos_mes_vacio"
+DETAIL:  Key (periodo, (moneda IS NULL))=(2026-03, t) conflicts with existing key (periodo, (moneda IS NULL))=(2026-03, f).
+$ UPDATE sobre liquidacion_ingresos (rol de la app tarifas)
+   grantee   | privilege_type 
+-------------+----------------
+ rol_auditor | SELECT
+ svc_tarifas | INSERT
+ svc_tarifas | SELECT
+ svc_tarifas | UPDATE
+(4 rows)
+
+DELETE 2

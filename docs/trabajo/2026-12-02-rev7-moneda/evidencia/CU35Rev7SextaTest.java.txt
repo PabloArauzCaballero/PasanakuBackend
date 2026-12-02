@@ -1,0 +1,185 @@
+package bo.aportaya.tarifas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.tarifas.aplicacion.CU35CerrarLiquidacion;
+import bo.aportaya.tarifas.aplicacion.CU35CerrarLiquidacion.EntradaLiquidacion;
+import bo.aportaya.tarifas.aplicacion.CU35CerrarLiquidacion.SalidaLiquidacion;
+import bo.aportaya.tarifas.infraestructura.LiquidacionRepositorio;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import org.jooq.DSLContext;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+/** REV-7 sexta pasada (revisora, NO se commitea en la rama de EJEC-7): ataques a P-27. Datos sinteticos. */
+class CU35Rev7SextaTest extends BaseDeTarifas {
+
+    @AfterEach
+    void limpiar() {
+        fixtura.limpiar();
+    }
+
+    private String corto() {
+        return UUID.randomUUID().toString().substring(0, 8);
+    }
+
+    private UUID devengo(String periodo, String moneda) {
+        UUID tarifario = fixtura.tarifarioVigente("TAR-" + corto(), moneda);
+        UUID hecho = fixtura.hechoGenerador("ENTREGA-" + corto());
+        UUID redondeo = fixtura.politicaDeRedondeo("CENT-" + corto(), "0.01", "BANCARIO");
+        UUID concepto = fixtura.conceptoPorcentual(
+                tarifario, hecho, redondeo, facturacion.cuentaDeIngreso(), "COM-SERV", "0.0030", null, null, false,
+                false);
+        fixtura.activar(tarifario);
+        return facturacion.devengoCobrado(concepto, tarifario, fixtura.usuario(), "18.00", periodo, moneda);
+    }
+
+    /** Ambos hilos leen «no existe» antes de que cualquiera inserte. */
+    static class RepoConBarrera extends LiquidacionRepositorio {
+        final CyclicBarrier barrera = new CyclicBarrier(2);
+
+        @Override
+        public Optional<Liquidacion> delPeriodo(DSLContext dsl, String periodo, String moneda) {
+            var r = super.delPeriodo(dsl, periodo, moneda);
+            try {
+                barrera.await(20, TimeUnit.SECONDS);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+            return r;
+        }
+    }
+
+    private static String raiz(Throwable e) {
+        Throwable t = e;
+        StringBuilder sb = new StringBuilder();
+        while (t != null) {
+            sb.append(t.getClass().getSimpleName()).append(": ").append(String.valueOf(t.getMessage()).split("\n")[0])
+                    .append(" <- ");
+            t = t.getCause();
+        }
+        return sb.toString();
+    }
+
+    private List<String> carrera(String periodo, String monedaA, String monedaB, BigDecimal saldo) throws Exception {
+        ContextoSesion ctx = contextoDe(fixtura.usuario());
+        var repo = new RepoConBarrera();
+        var cierre = new CU35CerrarLiquidacion(new Datos(dsl), repo, new Outbox("tarifas"), Reloj.delSistema());
+        var hilos = Executors.newFixedThreadPool(2);
+        List<String> res = new ArrayList<>();
+        try {
+            List<Future<SalidaLiquidacion>> fs = new ArrayList<>();
+            for (String m : List.of(monedaA, monedaB)) {
+                fs.add(hilos.submit(() -> transaccion.execute(
+                        t -> cierre.cerrar(new EntradaLiquidacion(periodo, 0, 0, saldo, m), ctx))));
+            }
+            for (var f : fs) {
+                try {
+                    var s = f.get(40, TimeUnit.SECONDS);
+                    res.add("OK id=" + s.liquidacionId() + " moneda=" + s.moneda() + " yaExistia=" + s.yaExistia());
+                } catch (java.util.concurrent.ExecutionException e) {
+                    res.add("EXC " + raiz(e.getCause()));
+                }
+            }
+        } finally {
+            hilos.shutdownNow();
+        }
+        return res;
+    }
+
+    @Test
+    void mismaMonedaEnCarrera() throws Exception {
+        String periodo = "2240-01";
+        devengo(periodo, "BOB");
+        var res = carrera(periodo, "BOB", "BOB", new BigDecimal("18.00"));
+        int filas = contar("SELECT count(*)::int FROM tarifas.liquidacion_ingresos WHERE periodo = ?", periodo);
+        int eventos = contar(
+                "SELECT count(*)::int FROM tarifas.evento_dominio WHERE tipo='tarifas.liquidacion_cerrada' AND payload->>'periodo' = ?",
+                periodo);
+        System.out.println("REV7-S6 misma moneda en carrera: " + res + " filas=" + filas + " eventos=" + eventos);
+        assertThat(filas).isEqualTo(1);
+        assertThat(eventos).isEqualTo(1);
+        assertThat(res).filteredOn(r -> r.startsWith("OK")).hasSize(1);
+    }
+
+    @Test
+    void dosMonedasEnCarrera() throws Exception {
+        String periodo = "2240-02";
+        devengo(periodo, "BOB");
+        devengo(periodo, "USD");
+        var res = carrera(periodo, "BOB", "USD", new BigDecimal("18.00"));
+        var filas = dsl.fetch(
+                "SELECT moneda, total_cobrado FROM tarifas.liquidacion_ingresos WHERE periodo = ? ORDER BY moneda",
+                periodo);
+        System.out.println("REV7-S6 dos monedas en carrera: " + res + "\n" + filas);
+        assertThat(filas).hasSize(2);
+    }
+
+    @Test
+    void cobroEnOtraMonedaQueSuDevengo() {
+        String periodo = "2240-03";
+        UUID modelo = devengo("2240-09", "BOB");
+        // Un devengo BOB del periodo SIN cargo propio (copia del modelo con otra clave), para colgarle un cargo USD.
+        UUID d = UUID.randomUUID();
+        dslFixtura.execute(
+                """
+                INSERT INTO tarifas.devengo_comision
+                    (id, concepto_tarifa_id, tarifario_id, usuario_obligado_id, referencia_tipo, referencia_id,
+                     monto_base, monto_comision, monto_descuento, monto_impuesto, monto_total, moneda, estado,
+                     fecha_devengo, periodo_contable, clave_idempotencia)
+                SELECT ?, concepto_tarifa_id, tarifario_id, usuario_obligado_id, referencia_tipo, gen_random_uuid(),
+                       monto_base, monto_comision, monto_descuento, monto_impuesto, monto_total, 'BOB', estado,
+                       fecha_devengo, ?, ?
+                  FROM tarifas.devengo_comision WHERE id = ?
+                """,
+                d, periodo, "rev7-" + d, modelo);
+        // Un cargo COBRADO en USD sobre un devengo BOB: la base lo acepta (no hay CHECK que ate cargo.moneda a la
+        // del devengo). La aplicacion hoy siempre escribe la del devengo (CU31 registrarCargo).
+        String acepta;
+        try {
+            dslFixtura.execute(
+                    """
+                    INSERT INTO tarifas.cargo_comision
+                        (id, devengo_id, forma_cobro, monto_cobrado, moneda, estado, intentos, cobrado_en)
+                    VALUES (gen_random_uuid(), ?, 'DEDUCCION_DE_ENTREGA', 7.00, 'USD', 'COBRADO', 1, now())
+                    """,
+                    d);
+            acepta = "la base ACEPTA cargo USD sobre devengo BOB";
+        } catch (Exception e) {
+            acepta = "la base RECHAZA: " + raiz(e);
+        }
+        System.out.println("REV7-S6 " + acepta);
+        if (!acepta.startsWith("la base ACEPTA")) {
+            return;
+        }
+        ContextoSesion ctx = contextoDe(fixtura.usuario());
+        List<String> r = new ArrayList<>();
+        for (String[] intento : new String[][] {{"USD", "7.00"}, {"BOB", "18.00"}, {"BOB", "0.00"}, {"USD", "0.00"}}) {
+            try {
+                var s = transaccion.execute(t -> liquidacionCU.cerrar(
+                        new EntradaLiquidacion(periodo, 0, 0, new BigDecimal(intento[1]), intento[0]), ctx));
+                r.add(intento[0] + " saldo " + intento[1] + " -> CERRO cobrado=" + s.totalCobrado() + " devengado="
+                        + s.consolidado().devengado() + " ops=" + s.consolidado().operaciones() + " monedasDelMes="
+                        + s.consolidado().monedas() + " yaExistia=" + s.yaExistia());
+            } catch (Exception e) {
+                r.add(intento[0] + " saldo " + intento[1] + " -> " + String.valueOf(e.getMessage()).split("\n")[0]);
+            }
+        }
+        var filas = dsl.fetch(
+                "SELECT moneda, total_devengado, total_cobrado, cantidad_operaciones FROM tarifas.liquidacion_ingresos WHERE periodo = ? ORDER BY moneda",
+                periodo);
+        System.out.println("REV7-S6 cruce: " + String.join(" | ", r) + "\n" + filas);
+    }
+}
