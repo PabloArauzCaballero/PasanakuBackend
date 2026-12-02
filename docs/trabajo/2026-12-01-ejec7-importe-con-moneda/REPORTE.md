@@ -1,6 +1,6 @@
 # Reporte — EJEC-7 · Importe con moneda en el contrato de nucleo-financiero (UX-P-02)
 
-> **AVANCE: 30 / 31 — 96,8 %.** B-47 + R5-17: el reverso de CU-14 escribe el contra-asiento en la misma transacción que el espejo (R-AUD-15 impide un segundo), y `transaccion_reversada` lleva a `aportes` la obligación, el importe y el contra-asiento. Regresión 745/745 con `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno». Peldaño `TESTED`. Abierto, como DECISION_REQUIRED de Pablo: qué pasa con la cuota pagada y revertida en `aportes` (hoy sigue `PAGADO`, estado intermedio declarado) y los contra-asientos retroactivos en datos reales.
+> **AVANCE: 36 / 37 — 97,3 %.** B-47 + R5-17 + REV-7 R7-14..R7-17: el reverso escribe (o adopta) su contra-asiento en la misma transacción; R-AUD-15 y R-BIL-33 sostienen el 1:1 en la base, con chequeo de duplicados dentro de `aplicar`; `transaccion_reversada` lleva a `aportes` la obligación. Regresión 750/750 con `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno». Peldaño `TESTED`. Abierto (DECISION_REQUIRED, Pablo): la cuota pagada y revertida en `aportes`, los contra-asientos retroactivos en datos reales y si se permite reversar un REVERSO.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec7-importe-con-moneda` (base `dev` `da44e755`)
 - Peldaño de evidencia alcanzado: backend `TESTED` (dirigidos + regresión completa del servicio contra Postgres real +
@@ -398,6 +398,10 @@ mayor y la billetera, que son la fuente de verdad del saldo (91.1.5), ya están 
 | R7-17 | Pruebas: **USD** (contra-asiento y evento en USD, cuadre 0/0) · **restitución con asiento** (ni espejo ni contra-asiento; billetera y mayor sin cambios; la deuda va por `restitucion_requerida`) · **reverso de un REVERSO** (contra-asiento del contra-asiento, igual al original; neto = efecto del aporte). | `CU14ContraAsientoTest` 11/11 |
 
 Cifras citadas: 195 → 196 restricciones (`planes/00`, `05`, `06`, `docs/Seguridad.md`).
+
+**Cierre H6:** regresión `--rerun-tasks` (código de `068f2338`): test 109, webTest 113, integrationTest 528 → **750/750**,
+0 skip (`evidencia/H6-regresion-servicio-rerun.txt`). `ci_pasos.sh` sobre `d42c70a6` con árbol limpio: **«FALLOS: ninguno»**
+(`evidencia/H6-ci-pasos.txt`). 4b `erroresCatalogo`: `uq_transaccion_billetera_asiento=R-BIL-33`.
 
 Decisión registrada: **reversar un REVERSO** está permitido hoy (CU-14 solo exige `APLICADA`; en la base R-AUD-06 solo pide
 `asiento_reversa_id <> id`) y produce el efecto contable y de billetera correcto (re-aplica la operación). Si negocio
