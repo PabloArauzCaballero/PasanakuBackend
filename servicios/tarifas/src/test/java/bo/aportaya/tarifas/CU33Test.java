@@ -73,7 +73,8 @@ class CU33Test extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
+                        soporte.usuarioId(),
+                        "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(salida.devolucionTotal()).isTrue();
@@ -106,7 +107,8 @@ class CU33Test extends BaseDeTarifas {
                                 bob("25.00"),
                                 "ABONO_BILLETERA",
                                 Optional.empty(),
-                                soporte.usuarioId(), "devol-" + UUID.randomUUID()),
+                                soporte.usuarioId(),
+                                "devol-" + UUID.randomUUID()),
                         soporte)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("excede lo cobrado");
@@ -133,7 +135,8 @@ class CU33Test extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.of(reclamo),
-                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
+                        soporte.usuarioId(),
+                        "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(contar(
@@ -160,7 +163,8 @@ class CU33Test extends BaseDeTarifas {
                 bob("18.00"),
                 "ABONO_BILLETERA",
                 Optional.empty(),
-                soporte.usuarioId(), "devol-" + UUID.randomUUID());
+                soporte.usuarioId(),
+                "devol-" + UUID.randomUUID());
 
         var primera = transaccion.execute(t -> devolucionCU.devolver(entrada, soporte));
 
@@ -203,7 +207,8 @@ class CU33Test extends BaseDeTarifas {
                         bob("12.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
+                        soporte.usuarioId(),
+                        "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThatThrownBy(() -> transaccion.execute(t -> devolucionCU.devolver(
@@ -214,7 +219,8 @@ class CU33Test extends BaseDeTarifas {
                                 bob("7.00"),
                                 "ABONO_BILLETERA",
                                 Optional.empty(),
-                                soporte.usuarioId(), "devol-" + UUID.randomUUID()),
+                                soporte.usuarioId(),
+                                "devol-" + UUID.randomUUID()),
                         soporte)))
                 .isInstanceOf(ErrorDeNegocio.class);
         assertThat(contar("SELECT count(*)::int FROM tarifas.devolucion_comision WHERE devengo_id = ?", c.devengoId()))
@@ -237,7 +243,8 @@ class CU33Test extends BaseDeTarifas {
                         bob("9.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
+                        soporte.usuarioId(),
+                        "devol-" + UUID.randomUUID()),
                 soporte));
         SalidaDevolucion segunda = transaccion.execute(t -> devolucionCU.devolver(
                 new EntradaDevolucion(
@@ -247,7 +254,8 @@ class CU33Test extends BaseDeTarifas {
                         bob("9.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
+                        soporte.usuarioId(),
+                        "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(segunda.devolucionTotal()).isTrue();
@@ -291,7 +299,8 @@ class CU33Test extends BaseDeTarifas {
                                 bob("18.00"),
                                 "ABONO_BILLETERA",
                                 Optional.empty(),
-                                soporte.usuarioId(), "devol-" + UUID.randomUUID()),
+                                soporte.usuarioId(),
+                                "devol-" + UUID.randomUUID()),
                         soporte)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("offline sin enviar");

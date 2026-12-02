@@ -18,8 +18,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
-import org.jooq.DSLContext;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -27,10 +25,12 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
+import java.util.function.Function;
+import org.jooq.DSLContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -82,6 +82,7 @@ public class CU83DespacharLote {
     private final AdaptadorMensajeria adaptador;
     /** Donde corre la llamada al proveedor, para poder cortarla al tiempo maximo (hilos virtuales, ADR-015). */
     private static final ExecutorService LLAMADAS = Executors.newVirtualThreadPerTaskExecutor();
+
     private final TransactionTemplate transaccion;
 
     public CU83DespacharLote(
@@ -174,14 +175,16 @@ public class CU83DespacharLote {
     }
 
     private Detalle despacharUno(
-            EnCola item, List<EleccionDeProveedor.Candidato> candidatos, ContextoSesion ctx,
+            EnCola item,
+            List<EleccionDeProveedor.Candidato> candidatos,
+            ContextoSesion ctx,
             OffsetDateTime reservaDelLote) {
         OffsetDateTime ahora = ahora();
 
         // Reclamar ESTE envio justo antes de mandarlo: cuenta el intento y le da una reserva propia. Si otra replica
         // lo tomo (la reserva del lote vencio), no es de este lote y no se manda.
-        Optional<Short> reclamado = enTransaccion(ctx,
-                dsl -> envios.reclamar(dsl, item.colaId(), reservaDelLote, ahora.plus(reserva)));
+        Optional<Short> reclamado =
+                enTransaccion(ctx, dsl -> envios.reclamar(dsl, item.colaId(), reservaDelLote, ahora.plus(reserva)));
         if (reclamado.isEmpty()) {
             return new Detalle(item.envioId(), null, "TOMADO_POR_OTRA_REPLICA", item.intentos());
         }
@@ -190,7 +193,11 @@ public class CU83DespacharLote {
         if (intento > item.maxIntentos()) {
             // Ya se gastaron todos sin que ninguno quedara registrado (marcas fallidas, caidas del proceso): no se
             // manda otra vez, se deja donde alguien mira.
-            return registrar(item, intento, ahora, ctx,
+            return registrar(
+                    item,
+                    intento,
+                    ahora,
+                    ctx,
                     dsl -> aColaMuerta(dsl, item, null, "AGOTADOS_LOS_REINTENTOS", intento, ahora, ctx));
         }
 
@@ -249,9 +256,13 @@ public class CU83DespacharLote {
         try {
             return enTransaccion(ctx, paso);
         } catch (RuntimeException alRegistrar) {
-            LOG.warn("CU-83: no se pudo registrar el envio {} (intento {}); vuelve a la cola",
-                    item.envioId(), intento, alRegistrar);
-            OffsetDateTime proximo = ahora.plus(EsperaDeReintento.para(item.envioId().toString(), intento, techoDeEspera));
+            LOG.warn(
+                    "CU-83: no se pudo registrar el envio {} (intento {}); vuelve a la cola",
+                    item.envioId(),
+                    intento,
+                    alRegistrar);
+            OffsetDateTime proximo =
+                    ahora.plus(EsperaDeReintento.para(item.envioId().toString(), intento, techoDeEspera));
             try {
                 enTransaccion(ctx, dsl -> {
                     envios.liberar(dsl, item.colaId(), proximo);

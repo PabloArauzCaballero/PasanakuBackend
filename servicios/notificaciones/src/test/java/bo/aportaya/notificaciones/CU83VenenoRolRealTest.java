@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.AdaptadorMensajeria;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.EntradaLote;
-import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio;
 import bo.aportaya.notificaciones.infraestructura.ProveedorRepositorio;
 import bo.aportaya.notificaciones.trabajos.DespachoDeLaCola;
@@ -60,8 +59,7 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
     /** Cada conexion nueva entra ya con el rol del servicio: no hay transaccion de afuera donde hacer SET LOCAL. */
     private static DataSource comoServicio() {
         var c = BaseDePrueba.contenedor();
-        return new DelegatingDataSource(
-                new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword())) {
+        return new DelegatingDataSource(new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword())) {
             @Override
             public Connection getConnection() throws SQLException {
                 Connection conexion = super.getConnection();
@@ -113,7 +111,8 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
     }
 
     private static ContextoSesion sistema() {
-        return ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
     }
 
     private UUID envioEnCola(UUID proveedorId, int maxIntentos) {
@@ -127,7 +126,8 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
     private UUID envioEnCola(UUID proveedorId, int maxIntentos, String particion, int intentos, int minutosAtras) {
         UUID evento = fixtura.evento(
                 "aporte.recordatorio." + UUID.randomUUID().toString().substring(0, 8), "COBRANZA", true, "ALTA");
-        UUID version = fixtura.plantilla("PL-" + UUID.randomUUID().toString().substring(0, 6), evento, "IN_APP", "hola");
+        UUID version =
+                fixtura.plantilla("PL-" + UUID.randomUUID().toString().substring(0, 6), evento, "IN_APP", "hola");
         UUID notificacion = UUID.randomUUID();
         dslFixtura.execute(
                 """
@@ -179,7 +179,8 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
 
     /** Lo que en produccion es esperar el retroceso: lo que quedo en la cola vuelve a estar disponible ya. */
     private void pasaElTiempo() {
-        dslFixtura.execute("UPDATE notificaciones.cola_envio SET disponible_en = now() - interval '1 minute', bloqueada_hasta = NULL");
+        dslFixtura.execute(
+                "UPDATE notificaciones.cola_envio SET disponible_en = now() - interval '1 minute', bloqueada_hasta = NULL");
     }
 
     private int contar(String sql, UUID envio) {
@@ -273,7 +274,8 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
         dslFixtura.execute("CREATE TRIGGER " + nombre + " BEFORE INSERT ON notificaciones.cola_muerta FOR EACH ROW"
                 + " WHEN (NEW.envio_id = '" + veneno + "'::uuid) EXECUTE FUNCTION public.fn_prueba_sin_cola_muerta()");
         try {
-            DespachoDeLaCola trabajo = new DespachoDeLaCola(despacho, 10, Duration.ofSeconds(2), Duration.ofMinutes(2), metricas);
+            DespachoDeLaCola trabajo =
+                    new DespachoDeLaCola(despacho, 10, Duration.ofSeconds(2), Duration.ofMinutes(2), metricas);
             for (int vuelta = 1; vuelta <= 3; vuelta++) {
                 try {
                     trabajo.despachar();
@@ -296,7 +298,10 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
         assertThat(contar("SELECT count(*)::int FROM notificaciones.cola_envio WHERE envio_id = ?", veneno))
                 .isEqualTo(1);
         // R9-10: no queda mudo. La metrica que mira operaciones lo cuenta.
-        assertThat(metricas.get("aportaya.notificaciones.envios_atascados").gauge().value()).isEqualTo(1.0);
+        assertThat(metricas.get("aportaya.notificaciones.envios_atascados")
+                        .gauge()
+                        .value())
+                .isEqualTo(1.0);
     }
 
     @Test
@@ -312,7 +317,8 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
         List<String> salidas = java.util.Collections.synchronizedList(new ArrayList<>());
         CU83DespacharLote[] otraReplica = new CU83DespacharLote[1];
         Thread[] hiloDeLaOtra = new Thread[1];
-        java.util.concurrent.atomic.AtomicInteger enviadosPorLaPrimera = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger enviadosPorLaPrimera =
+                new java.util.concurrent.atomic.AtomicInteger();
         AdaptadorMensajeria lento = (codigo, canal, destinatario, envioId, clave) -> {
             salidas.add(envioId.toString());
             dormir(400);
@@ -323,8 +329,8 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
             if (enviadosPorLaPrimera.incrementAndGet() == 3) {
                 // Ya paso mas de 1 s desde que la primera tomo el lote: su reserva vencio. Entra la otra replica, en
                 // su propio hilo (otro proceso), mientras la primera sigue con su lote.
-                hiloDeLaOtra[0] = Thread.ofPlatform().start(
-                        () -> otraReplica[0].ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()));
+                hiloDeLaOtra[0] = Thread.ofPlatform()
+                        .start(() -> otraReplica[0].ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()));
             }
             return r;
         };
@@ -340,7 +346,9 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
 
         assertThat(hiloDeLaOtra[0].isAlive()).isFalse();
         for (UUID envio : envios) {
-            assertThat(salidas.stream().filter(envio.toString()::equals).count()).as(envio.toString()).isEqualTo(1);
+            assertThat(salidas.stream().filter(envio.toString()::equals).count())
+                    .as(envio.toString())
+                    .isEqualTo(1);
         }
         assertThat(contar("SELECT count(*)::int FROM notificaciones.cola_envio WHERE envio_id = ?", envios.get(4)))
                 .isZero();
@@ -360,9 +368,11 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
             return new AdaptadorMensajeria.Resultado(true, "tarde-" + envioId, null);
         };
 
-        var salida = despachoCon(Duration.ofSeconds(1), colgado).ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema());
+        var salida =
+                despachoCon(Duration.ofSeconds(1), colgado).ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema());
 
-        assertThat(salida.detalle()).singleElement().satisfies(d -> assertThat(d.estado()).isEqualTo("EN_COLA"));
+        assertThat(salida.detalle()).singleElement().satisfies(d -> assertThat(d.estado())
+                .isEqualTo("EN_COLA"));
         assertThat(dslFixtura.fetchValue(
                         "SELECT codigo_error FROM notificaciones.envio_notificacion WHERE id = ?", envio))
                 .isEqualTo("TIEMPO_AGOTADO");
