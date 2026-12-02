@@ -139,7 +139,7 @@ public class CU14RevertirAporte {
                     o.saldo().cubiertoPorGarantia());
             boolean vencida = o.finDeGracia().isBefore(reloj.hoy());
             String estadoNuevo = SaldoDeLaObligacion.estadoSegunSaldo(saldoDespues, vencida);
-            if (!obligaciones.revertirPagoSiSigue(dsl, o.id(), e.monto(), estadoNuevo, o.version())) {
+            if (!reversas.revertirPagoSiSigue(dsl, o.id(), e.monto(), estadoNuevo, o.version())) {
                 // Con el candado tomado esto no ocurre en el camino normal; si ocurre, nada se escribe a medias: se
                 // aborta la transaccion (pago,
                 // marcas y cuota) y el evento se reintenta.
