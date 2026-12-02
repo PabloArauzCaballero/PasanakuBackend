@@ -1,0 +1,6 @@
+sembrar rc=0
+corrida 1: rc=0 rc=0 → grupos=15 turnos=78 grupos_no_por_reputacion=0 turnos_no_reputacion=0 sorteos=13
+corrida 2: rc=0 rc=0 → grupos=15 turnos=78 grupos_no_por_reputacion=0 turnos_no_reputacion=0 sorteos=13
+humo rc=0
+166
+0

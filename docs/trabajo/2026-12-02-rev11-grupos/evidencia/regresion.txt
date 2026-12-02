@@ -1,0 +1,14 @@
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check   (worktree en 5084658ff)
+> Task :servicios:grupos:spotlessJavaCheck FAILED
+* What went wrong:
+> java.nio.file.NoSuchFileException: /home/user/ejec11/servicios/grupos/src/test/java/bo/aportaya/grupos/CU999RevisionR11H9Test.java
+BUILD FAILED in 7m 38s
+Clasificación: ENVIRONMENT provocado por la revisora (spotless indexó un archivo temporal que se movió durante la corrida). Las 4 suites ya habían corrido:
+grupos test: tests=133 skipped=0 failures=0 errors=0
+grupos webTest: tests=177 skipped=0 failures=0 errors=0
+grupos integrationTest: tests=329 skipped=0 failures=0 errors=0   (contado de build/test-results ANTES de correr las pruebas propias, que sobrescribieron ese directorio)
+grupos testBarrido: tests=2 skipped=0 failures=0 errors=0
+
+$ ./gradlew --no-daemon --continue :servicios:grupos:check -x test -x webTest -x integrationTest -x testBarrido
+BUILD SUCCESSFUL in 10s
+rc=0
