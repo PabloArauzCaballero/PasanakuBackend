@@ -38,33 +38,33 @@ evidencia con `aud` del servicio pedido, `proposito=ADMIN`, `acto`, `recurso`, `
 que antes.
 **DoD:** tests dirigidos verdes (salida pegada) · regresión de identidad con `--rerun-tasks` · `ci_pasos.sh` con
 "FALLOS: ninguno" · REPORTE.md.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Dominio y emisión
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `EmisorDeAcceso.emitirEvidencia` con atadura opcional (claims `acto`,`recurso`,`monto`,`moneda`, `aud` pedida) | v1 sin cambios; v2 lleva los 4 claims | `StepUpV2Test` verde | TODO |
-| H1.S1.M2 | `CU04StepUp.abrir` valida la atadura (todo-o-nada, ADMIN, acto↔audiencia, UUID, monto, moneda) y la guarda en el desafío | pedido parcial / acto ajeno / monto mal formado → 422 AP-CU04-12 | `StepUpV2Test` verde | TODO |
-| H1.S1.M3 | Guarda de arranque de la vigencia (0 < v ≤ PT5M) | PT6M no construye | `StepUpV2Test` verde | TODO |
-| H1.S1.M4 | `EvidenciaDeStepUpJwt` de identidad rechaza evidencia con `acto` (atada a otro servicio) | evidencia v2 de núcleo no sirve en CU-08/134 | `EvidenciaDeStepUpJwtTest` verde | TODO |
+| H1.S1.M1 | `EmisorDeAcceso.emitirEvidencia` con atadura opcional (claims `acto`,`recurso`,`monto`,`moneda`, `aud` pedida) | v1 sin cambios; v2 lleva los 4 claims | `StepUpV2Test` verde | HECHO |
+| H1.S1.M2 | `CU04StepUp.abrir` valida la atadura (todo-o-nada, ADMIN, acto↔audiencia, UUID, monto, moneda) y la guarda en el desafío | pedido parcial / acto ajeno / monto mal formado → 422 AP-CU04-12 | `StepUpV2Test` verde | HECHO |
+| H1.S1.M3 | Guarda de arranque de la vigencia (0 < v ≤ PT5M) | PT6M no construye | `StepUpV2Test` verde | HECHO |
+| H1.S1.M4 | `EvidenciaDeStepUpJwt` de identidad rechaza evidencia con `acto` (atada a otro servicio) | evidencia v2 de núcleo no sirve en CU-08/134 | `EvidenciaDeStepUpJwtTest` verde | HECHO |
 
 ### H1.S2 — Contrato HTTP
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | OpenAPI: `EntradaDesafioDeStepUp` + campos opcionales, código AP-CU04-12, versión 1.1.0 | build genera el modelo | `gradlew :servicios:identidad:compileJava` exit 0 | TODO |
-| H1.S2.M2 | Controller mapea los campos; web test v2 201 + 400 (monto mal formado / campo extra) | | `SesionesStepUpWebTest` verde | TODO |
+| H1.S2.M1 | OpenAPI: `EntradaDesafioDeStepUp` + campos opcionales, código AP-CU04-12, versión 1.1.0 | build genera el modelo | `gradlew :servicios:identidad:compileJava` exit 0 | HECHO |
+| H1.S2.M2 | Controller mapea los campos; web test v2 201 + 400 (monto mal formado / campo extra) | | `SesionesStepUpWebTest` verde | HECHO |
 
 ### H1.S3 — Prueba de contrato contra el consumidor de EJEC-10
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Copia de referencia de los verificadores de entregas y núcleo (ced6d9ea) en test, decodificando con el JWKS real de identidad; matriz: correcto, límite (neto 0, 1500.0 vs 1500.00), otro usuario, otro recurso, otro monto, otra moneda, otro acto, otra audiencia, vencida, reusada (jti consumido por el doble del almacén del consumidor + desafío reusado), sin factor, evidencia v1 | | `StepUpV2ContratoConsumidoresTest` verde | TODO |
+| H1.S3.M1 | Copia de referencia de los verificadores de entregas y núcleo (ced6d9ea) en test, decodificando con el JWKS real de identidad; matriz: correcto, límite (neto 0, 1500.0 vs 1500.00), otro usuario, otro recurso, otro monto, otra moneda, otro acto, otra audiencia, vencida, reusada (jti consumido por el doble del almacén del consumidor + desafío reusado), sin factor, evidencia v1 | | `StepUpV2ContratoConsumidoresTest` verde | HECHO |
 
 ### H1.S4 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Regresión de identidad | todo verde | `./gradlew :servicios:identidad:test --rerun-tasks` | TODO |
-| H1.S4.M2 | CI de bóveda/contratos (Postman regenerado) | FALLOS: ninguno | `bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | TODO |
-| H1.S4.M3 | REPORTE.md + push + aviso a orquestadora | | `git push` | TODO |
+| H1.S4.M1 | Regresión de identidad | todo verde | `./gradlew :servicios:identidad:test --rerun-tasks` | HECHO |
+| H1.S4.M2 | CI de bóveda/contratos (Postman regenerado) | FALLOS: ninguno | `bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | HECHO |
+| H1.S4.M3 | REPORTE.md + push + aviso a orquestadora | | `git push` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
