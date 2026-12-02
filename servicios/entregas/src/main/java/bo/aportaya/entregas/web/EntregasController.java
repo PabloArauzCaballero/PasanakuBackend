@@ -83,6 +83,7 @@ public class EntregasController implements EntregasApi {
                 entregaId,
                 permisos.contains("ENTREGA_AUTORIZAR"),
                 permisos.contains("ENTREGA_EJECUTAR"),
+                ip(),
                 sesion.actual());
         return ResponseEntity.ok(MapeoDeEntregas.vista(v));
     }
@@ -92,11 +93,15 @@ public class EntregasController implements EntregasApi {
     @Permiso("BILLETERA_OPERAR")
     public ResponseEntity<MiCobro> consultarMiCobro(UUID grupoId) {
         Traza.marcarCasoDeUso("CU-22", "mi-cobro");
-        String ip = ((org.springframework.web.context.request.ServletRequestAttributes)
+        return ResponseEntity.ok(MapeoDeEntregas.miCobro(miCobro.ver(grupoId, ip(), sesion.actual())));
+    }
+
+    /** Desde donde se lee: va al rastro de lectura (regla 90.2.7), nunca al log. */
+    private static String ip() {
+        return ((org.springframework.web.context.request.ServletRequestAttributes)
                         org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes())
                 .getRequest()
                 .getRemoteAddr();
-        return ResponseEntity.ok(MapeoDeEntregas.miCobro(miCobro.ver(grupoId, ip, sesion.actual())));
     }
 
     @Override
@@ -111,6 +116,7 @@ public class EntregasController implements EntregasApi {
                 Optional.ofNullable(despuesDeFecha),
                 Optional.ofNullable(despuesDeId),
                 limite == null ? 25 : limite,
+                ip(),
                 sesion.actual());
         return ResponseEntity.ok(MapeoDeEntregas.pagina(pagina));
     }

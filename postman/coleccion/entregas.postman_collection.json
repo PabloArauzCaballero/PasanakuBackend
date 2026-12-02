@@ -84,7 +84,7 @@
       ]
     },
     {
-      "name": "verificarCuentaDestino · Verificar la titularidad de la cuenta",
+      "name": "verificarCuentaDestino · Pedir la verificacion de la titularidad de la cuenta",
       "request": {
         "method": "POST",
         "header": [
@@ -115,10 +115,10 @@
             }
           ]
         },
-        "description": "## Verificar la titularidad de la cuenta\n\nVerificada no es utilizable: empieza la ventana de enfriamiento y su fin se GUARDA. Si alguien toma una cuenta ajena, lo primero que hace es cambiar el destino y retirar; la ventana le da al titular real el tiempo de enterarse.\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `verificarCuentaDestino` |\n| **Ruta** | `POST /api/v1/cuentas-bancarias/{cuentaId}/verificacion` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Pedir la verificacion de la titularidad de la cuenta\n\nCAMBIO DE SEMANTICA (2.5.0, R10-02 de REV-10): el titular PIDE la verificacion por uno de los metodos de CU-18 y la cuenta SIGUE `PENDIENTE`. Una autodeclaracion nunca verifica (regla 91.3.3): `VERIFICADA` la deja solo el verificador de titularidad (proveedor, micro-deposito informado o comprobante revisado por soporte), que todavia no existe (F3.L2.M03, DECISION_REQUIRED). Hasta entonces la cuenta no recibe desembolsos. Antes de 2.5.0 esta operacion dejaba la cuenta VERIFICADA con cualquier texto: era el habilitante del desvio de R10-01. Verificada no es utilizable de inmediato: empieza la ventana de enfriamiento y su fin se GUARDA.\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `verificarCuentaDestino` |\n| **Ruta** | `POST /api/v1/cuentas-bancarias/{cuentaId}/verificacion` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"metodo\": \"metodo-de-prueba\"\n}",
+          "raw": "{\n  \"metodo\": \"MICRODEPOSITO\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -596,7 +596,7 @@
             }
           ]
         },
-        "description": "## Una entrega, con lo necesario para autorizarla o emitir su orden\n\nBeneficiario, grupo, turno, bolsa bruta, deducciones linea por linea, neto, moneda, el fondeo del pozo (quien y cuando), quien autorizo y la orden viva. `puedoAutorizar` y `puedoEmitir` son una ayuda para no ofrecer un boton muerto: el servidor vuelve a decidir al autorizar o emitir. Sin cuenta destino ni datos personales (respuesta minima). Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `consultarEntrega` |\n| **Ruta** | `GET /api/v1/entregas/{entregaId}` |\n| **Permiso** | `ENTREGA_AUTORIZAR` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU22-16` | Entrega no encontrada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Una entrega, con lo necesario para autorizarla o emitir su orden\n\nBeneficiario, grupo, turno, bolsa bruta, deducciones linea por linea, neto, moneda, el fondeo del pozo (quien y cuando), quien autorizo y la orden viva. `puedoAutorizar` y `puedoEmitir` son una ayuda para no ofrecer un boton muerto: el servidor vuelve a decidir al autorizar o emitir. Sin cuenta destino ni datos personales (respuesta minima). Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER. 2.5.0 (R10-06): cada lectura queda en `comun.registro_acceso_datos` con quien lee y a quien pertenece el cobro; si eso no se sabe todavia, 503 AP-CU22-20 y no se muestra.\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `consultarEntrega` |\n| **Ruta** | `GET /api/v1/entregas/{entregaId}` |\n| **Permiso** | `ENTREGA_AUTORIZAR` |\n| **Respuestas** | `200`, `503`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU22-20` | Titular no confirmado |\n| `AP-CU22-16` | Entrega no encontrada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -606,7 +606,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401, 403, 404];",
+              "const esperadas = [200, 401, 403, 404, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

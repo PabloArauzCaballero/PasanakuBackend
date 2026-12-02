@@ -33,15 +33,17 @@ public class ConsultarRetiro {
 
     public record Vista(LecturaDeRetiro orden, boolean enfriamientoVigente, boolean puedeDecidir) {}
 
+    /** @param puedeAprobar si la sesion tiene RETIRO_APROBAR (R10-11: Auditoria lee pero no decide). */
     @Transactional
-    public Vista ver(UUID ordenId, String ip, ContextoSesion ctx) {
+    public Vista ver(UUID ordenId, boolean puedeAprobar, String ip, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             var orden = lecturas.leer(dsl, ordenId).orElseThrow(() -> new RetiroNoEncontrado(ordenId));
             lecturas.registrarLectura(dsl, ctx.usuarioId(), orden.titularId(), ordenId, ip, ahora);
             boolean vigente = orden.destinoBloqueadoHasta() != null && ahora.isBefore(orden.destinoBloqueadoHasta());
-            boolean puedeDecidir =
-                    "EN_REVISION".equals(orden.estado()) && !ctx.usuarioId().equals(orden.solicitadaPor());
+            boolean puedeDecidir = puedeAprobar
+                    && "EN_REVISION".equals(orden.estado())
+                    && !ctx.usuarioId().equals(orden.solicitadaPor());
             return new Vista(orden, vigente, puedeDecidir);
         });
     }

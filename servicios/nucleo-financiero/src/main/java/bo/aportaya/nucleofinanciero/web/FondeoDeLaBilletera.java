@@ -257,8 +257,9 @@ class FondeoDeLaBilletera {
 
     /** EJEC10 · la orden de retiro por id, con su destino enmascarado; la IP va al rastro de la lectura (90.2.7). */
     ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRetiro> consultarRetiro(
-            UUID ordenId, ContextoSesion ctx) {
+            UUID ordenId, boolean puedeAprobar, ContextoSesion ctx) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-11", ordenId.toString());
-        return ResponseEntity.ok(MapeoDeBilletera.retiro(consultarRetiro.ver(ordenId, peticion.getRemoteAddr(), ctx)));
+        return ResponseEntity.ok(
+                MapeoDeBilletera.retiro(consultarRetiro.ver(ordenId, puedeAprobar, peticion.getRemoteAddr(), ctx)));
     }
 }

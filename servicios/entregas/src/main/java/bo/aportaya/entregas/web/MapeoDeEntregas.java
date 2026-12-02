@@ -116,6 +116,7 @@ final class MapeoDeEntregas {
                 .toList());
         salida.setProximoFecha(p.proximoFecha().orElse(null));
         salida.setProximoId(p.proximoId().orElse(null));
+        salida.setOmitidasSinTitular(p.omitidasSinTitular());
         return salida;
     }
 

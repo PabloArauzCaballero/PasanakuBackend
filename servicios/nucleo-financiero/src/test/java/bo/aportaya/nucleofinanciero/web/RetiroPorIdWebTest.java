@@ -72,6 +72,7 @@ class RetiroPorIdWebTest extends BaseDeOperacionesWeb {
     void retiroPorIdAprobador() throws Exception {
         org.mockito.Mockito.when(consultarRetiroPorId.ver(
                         org.mockito.ArgumentMatchers.eq(ORDEN_LEIDA),
+                        org.mockito.ArgumentMatchers.eq(true),
                         org.mockito.ArgumentMatchers.any(),
                         org.mockito.ArgumentMatchers.any()))
                 .thenReturn(retiroLeido(true));
@@ -89,10 +90,12 @@ class RetiroPorIdWebTest extends BaseDeOperacionesWeb {
     }
 
     @Test
-    @DisplayName("EJEC10 · AUDITORIA_LEER tambien lee; enfriamiento cumplido sale CUMPLIDO")
+    @DisplayName(
+            "EJEC10 · AUDITORIA_LEER tambien lee (R10-11: el servicio recibe que NO puede aprobar); enfriamiento CUMPLIDO")
     void retiroPorIdAuditoria() throws Exception {
         org.mockito.Mockito.when(consultarRetiroPorId.ver(
                         org.mockito.ArgumentMatchers.eq(ORDEN_LEIDA),
+                        org.mockito.ArgumentMatchers.eq(false),
                         org.mockito.ArgumentMatchers.any(),
                         org.mockito.ArgumentMatchers.any()))
                 .thenReturn(retiroLeido(false));
@@ -106,6 +109,7 @@ class RetiroPorIdWebTest extends BaseDeOperacionesWeb {
     void retiroPorIdNoExiste() throws Exception {
         org.mockito.Mockito.when(consultarRetiroPorId.ver(
                         org.mockito.ArgumentMatchers.eq(ORDEN_LEIDA),
+                        org.mockito.ArgumentMatchers.eq(true),
                         org.mockito.ArgumentMatchers.any(),
                         org.mockito.ArgumentMatchers.any()))
                 .thenThrow(new bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro.RetiroNoEncontrado(ORDEN_LEIDA));

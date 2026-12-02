@@ -85,7 +85,8 @@ class LecturaDeEntregasWebTest {
                 null,
                 null,
                 null,
-                null);
+                null,
+                UUID.randomUUID());
         var linea = new bo.aportaya.entregas.dominio.LecturaDeEntrega.Deduccion(
                 "COSTO_TRANSFERENCIA", "Costo de la transferencia", new BigDecimal("150.00"), true, null);
         return new ConsultarEntregas.Vista(d, List.of(linea), false, true);
@@ -112,7 +113,7 @@ class LecturaDeEntregasWebTest {
     @Test
     @DisplayName("ENTREGA_EJECUTAR lee: 200 con deducciones linea por linea, neto, moneda y quien fondeo; sin cuenta")
     void tesoreriaLee() throws Exception {
-        when(consultas.ver(eq(ENTREGA), eq(false), eq(true), any())).thenReturn(vista());
+        when(consultas.ver(eq(ENTREGA), eq(false), eq(true), any(), any())).thenReturn(vista());
 
         mvc.perform(get("/entregas/{id}", ENTREGA).with(Sesiones.como("BACKOFFICE", "ENTREGA_EJECUTAR")))
                 .andExpect(status().isOk())
@@ -130,19 +131,20 @@ class LecturaDeEntregasWebTest {
     @DisplayName(
             "ENTREGA_AUTORIZAR y AUDITORIA_LEER tambien leen; el permiso viaja al calculo de puedoAutorizar/Emitir")
     void otrosPermisosLeen() throws Exception {
-        when(consultas.ver(eq(ENTREGA), anyBoolean(), anyBoolean(), any())).thenReturn(vista());
+        when(consultas.ver(eq(ENTREGA), anyBoolean(), anyBoolean(), any(), any()))
+                .thenReturn(vista());
         mvc.perform(get("/entregas/{id}", ENTREGA).with(Sesiones.como("BACKOFFICE", "ENTREGA_AUTORIZAR")))
                 .andExpect(status().isOk());
-        verify(consultas).ver(eq(ENTREGA), eq(true), eq(false), any());
+        verify(consultas).ver(eq(ENTREGA), eq(true), eq(false), any(), any());
         mvc.perform(get("/entregas/{id}", ENTREGA).with(Sesiones.como("BACKOFFICE", "AUDITORIA_LEER")))
                 .andExpect(status().isOk());
-        verify(consultas).ver(eq(ENTREGA), eq(false), eq(false), any());
+        verify(consultas).ver(eq(ENTREGA), eq(false), eq(false), any(), any());
     }
 
     @Test
     @DisplayName("una entrega que no existe: 404 AP-CU22-16 con el esquema Error")
     void noExiste() throws Exception {
-        when(consultas.ver(eq(ENTREGA), anyBoolean(), anyBoolean(), any()))
+        when(consultas.ver(eq(ENTREGA), anyBoolean(), anyBoolean(), any(), any()))
                 .thenThrow(new ConsultarEntregas.EntregaNoEncontrada(ENTREGA));
         mvc.perform(get("/entregas/{id}", ENTREGA).with(Sesiones.como("BACKOFFICE", "ENTREGA_EJECUTAR")))
                 .andExpect(status().isNotFound())
@@ -153,13 +155,14 @@ class LecturaDeEntregasWebTest {
     @Test
     @DisplayName("la bandeja pasa bandeja, cursor y limite; un filtro invalido es 422 AP-CU22-15; limite 0 es 400")
     void bandeja() throws Exception {
-        when(consultas.listar(eq(Optional.of("POR_EMITIR")), any(), any(), any(), eq(10), any()))
-                .thenReturn(new ConsultarEntregas.Pagina(List.of(), Optional.empty(), Optional.empty()));
+        when(consultas.listar(eq(Optional.of("POR_EMITIR")), any(), any(), any(), eq(10), any(), any()))
+                .thenReturn(new ConsultarEntregas.Pagina(List.of(), Optional.empty(), Optional.empty(), 2));
         mvc.perform(get("/entregas?bandeja=POR_EMITIR&limite=10").with(Sesiones.como("BACKOFFICE", "ENTREGA_EJECUTAR")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items").isEmpty());
+                .andExpect(jsonPath("$.items").isEmpty())
+                .andExpect(jsonPath("$.omitidasSinTitular").value(2));
 
-        when(consultas.listar(eq(Optional.of("TODAS")), any(), any(), any(), anyInt(), any()))
+        when(consultas.listar(eq(Optional.of("TODAS")), any(), any(), any(), anyInt(), any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(22, 15), "Filtro invalido."));
         mvc.perform(get("/entregas?bandeja=TODAS").with(Sesiones.como("BACKOFFICE", "ENTREGA_EJECUTAR")))
                 .andExpect(status().isUnprocessableEntity())
@@ -167,5 +170,15 @@ class LecturaDeEntregasWebTest {
 
         mvc.perform(get("/entregas?limite=0").with(Sesiones.como("BACKOFFICE", "ENTREGA_EJECUTAR")))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("R10-06 · sin titular confirmado no se muestra: 503 AP-CU22-20 con el esquema Error")
+    void sinTitular() throws Exception {
+        when(consultas.ver(eq(ENTREGA), anyBoolean(), anyBoolean(), any(), any()))
+                .thenThrow(new ConsultarEntregas.TitularNoConfirmado());
+        mvc.perform(get("/entregas/{id}", ENTREGA).with(Sesiones.como("BACKOFFICE", "ENTREGA_EJECUTAR")))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.codigo").value("AP-CU22-20"));
     }
 }

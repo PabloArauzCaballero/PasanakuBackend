@@ -99,7 +99,7 @@ class CU11ConsultarRetiroTest extends BaseDeBilletera {
         Orden o = enRevision("lee-1", null);
         ContextoSesion aprobador = operador();
 
-        var v = comoServicio(() -> consulta.ver(o.ordenId(), "10.0.0.7", aprobador));
+        var v = comoServicio(() -> consulta.ver(o.ordenId(), true, "10.0.0.7", aprobador));
 
         assertThat(v.orden().neto()).isEqualByComparingTo("5995.00");
         assertThat(v.orden().destinoEnmascarado()).isEqualTo("****1234");
@@ -118,7 +118,7 @@ class CU11ConsultarRetiroTest extends BaseDeBilletera {
     @DisplayName("rls · LIMITE · la cuenta cambio despues del pedido: enfriamiento VIGENTE")
     void enfriamientoVigente() {
         Orden o = enRevision("lee-2", 24);
-        assertThat(comoServicio(() -> consulta.ver(o.ordenId(), "10.0.0.7", operador()))
+        assertThat(comoServicio(() -> consulta.ver(o.ordenId(), true, "10.0.0.7", operador()))
                         .enfriamientoVigente())
                 .isTrue();
     }
@@ -129,7 +129,17 @@ class CU11ConsultarRetiroTest extends BaseDeBilletera {
         Orden o = enRevision("lee-3", null);
         ContextoSesion solicitante = ContextoSesion.de(
                 o.solicitante(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
-        assertThat(comoServicio(() -> consulta.ver(o.ordenId(), "10.0.0.7", solicitante))
+        assertThat(comoServicio(() -> consulta.ver(o.ordenId(), true, "10.0.0.7", solicitante))
+                        .puedeDecidir())
+                .isFalse();
+    }
+
+    @Test
+    @DisplayName(
+            "rls · LIMITE · R10-11: Auditoria (sin RETIRO_APROBAR) lee la orden en revision pero puedeDecidir=false")
+    void auditoriaNoDecide() {
+        Orden o = enRevision("lee-4", null);
+        assertThat(comoServicio(() -> consulta.ver(o.ordenId(), false, "10.0.0.7", operador()))
                         .puedeDecidir())
                 .isFalse();
     }
@@ -140,7 +150,7 @@ class CU11ConsultarRetiroTest extends BaseDeBilletera {
     void otroParticipanteNoVe() {
         Orden o = enRevision("lee-4", null);
         UUID otro = fixtura.usuario();
-        assertThatThrownBy(() -> comoServicio(() -> consulta.ver(o.ordenId(), "10.0.0.7", contextoDe(otro))))
+        assertThatThrownBy(() -> comoServicio(() -> consulta.ver(o.ordenId(), true, "10.0.0.7", contextoDe(otro))))
                 .isInstanceOf(ConsultarRetiro.RetiroNoEncontrado.class);
         assertThat(lecturas(otro)).isZero();
     }
@@ -148,7 +158,7 @@ class CU11ConsultarRetiroTest extends BaseDeBilletera {
     @Test
     @DisplayName("rls · INVALIDO · orden inexistente: AP-CU11-16")
     void inexistente() {
-        assertThatThrownBy(() -> comoServicio(() -> consulta.ver(UUID.randomUUID(), "10.0.0.7", operador())))
+        assertThatThrownBy(() -> comoServicio(() -> consulta.ver(UUID.randomUUID(), true, "10.0.0.7", operador())))
                 .isInstanceOfSatisfying(
                         ConsultarRetiro.RetiroNoEncontrado.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU11-16"));
