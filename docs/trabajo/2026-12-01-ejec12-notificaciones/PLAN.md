@@ -259,8 +259,8 @@ un oyente (un `groupId`, un contenedor) por tópico, que es lo que la prueba que
 ### H9.S3 — R12-21 (Baja): respaldo de canales
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H9.S3.M1 | (a) un envío externo que va a la cola muerta deja su notificación `FALLIDA` aunque no haya respaldo pendiente | sin respaldo: notificación `FALLIDA`, no `EN_COLA` | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Canales*"` (caso nuevo, rojo antes) | TODO |
-| H9.S3.M2 | (b) los eventos de outbox del respaldo resuelto desde CU-83 llevan el `correlation_id` de la notificación original, no la traza del lote | el evento `notificacion_encolada` del respaldo tiene el `correlation_id` del cobro | mismo comando (caso nuevo, rojo antes) | TODO |
+| H9.S3.M1 | (a) un envío externo que va a la cola muerta deja su notificación `FALLIDA` aunque no haya respaldo pendiente | sin respaldo: notificación `FALLIDA`, no `EN_COLA` | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Canales*"` (caso nuevo, rojo antes) | HECHO (`evidencia/H9-S3-r1221-respaldo.txt`: rojo `EN_COLA` → verde 7/7) |
+| H9.S3.M2 | (b) los eventos de outbox del respaldo resuelto desde CU-83 llevan el `correlation_id` de la notificación original, no la traza del lote | el evento `notificacion_encolada` del respaldo tiene el `correlation_id` del cobro | mismo comando (caso nuevo, rojo antes) | HECHO (`evidencia/H9-S3-r1221-respaldo.txt`: rojo traza del lote → verde 7/7) |
 
 ### H9.S4 — R12-19 (Baja): prueba de contrato del lado productor
 | ID | Microtarea | CA | DoD | Estado |

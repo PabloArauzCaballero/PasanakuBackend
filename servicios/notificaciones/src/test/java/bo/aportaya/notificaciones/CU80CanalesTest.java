@@ -214,4 +214,55 @@ class CU80CanalesTest extends BaseDeNotificaciones {
         assertThat(estadoDe(evento, "CORREO")).isEqualTo("SUPRIMIDA");
         assertThat(envios("CORREO")).isZero();
     }
+
+    @Test
+    @DisplayName(
+            "R12-21a sin respaldo: Dado un hecho cuya cadena es solo PUSH · Cuando el PUSH va a la cola muerta · Entonces su aviso queda FALLIDA (no EN_COLA para siempre) y no se encola nada mas")
+    void sinRespaldoElQueVaALaColaMuertaQuedaFallida() {
+        UUID usuario = fixtura.usuario();
+        UUID evento = evento("PUSH");
+        for (String canal : List.of("IN_APP", "PUSH")) {
+            fixtura.plantilla("PL-" + canal, evento, canal, CUERPO);
+        }
+        fixtura.canalVerificado(usuario, "PUSH", "token-push-sintetico");
+        fixtura.proveedor("BANDEJA_CANALES", "IN_APP", 1, BigDecimal.ZERO, 100, true);
+        fixtura.proveedor("PUSH_CANALES", "PUSH", 2, BigDecimal.ZERO, 100, true);
+        prepararYConfirmar(evento, usuario, List.of("IN_APP", "PUSH"));
+        dslFixtura.execute("UPDATE notificaciones.envio_notificacion SET max_intentos = 1 WHERE canal = 'PUSH'");
+        adaptador.proveedoresQueFallan = Set.of("PUSH_CANALES");
+
+        despacharLote();
+
+        assertThat(estadoDe(evento, "PUSH")).isEqualTo("FALLIDA");
+        assertThat(envios("PUSH")).isEqualTo(1);
+        assertThat(envios("CORREO")).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "R12-21b traza: Dado PUSH en curso y CORREO de respaldo, preparados con la traza del cobro · Cuando CU-83 (con la traza de SU lote) manda el PUSH a la cola muerta · Entonces el notificacion_encolada del CORREO lleva el correlation_id del cobro, no el del lote")
+    void elRespaldoConfirmadoLlevaLaTrazaDelHecho() {
+        UUID usuario = fixtura.usuario();
+        UUID evento = hechoConCadena(usuario);
+        UUID trazaDelCobro = UUID.fromString(String.valueOf(dslFixtura.fetchValue(
+                "SELECT correlation_id FROM notificaciones.notificacion WHERE clave_deduplicacion = ?",
+                "H:" + evento + ":CORREO")));
+        assertThat(trazaDelCobro).isNotNull();
+        dslFixtura.execute("UPDATE notificaciones.envio_notificacion SET max_intentos = 1 WHERE canal = 'PUSH'");
+        adaptador.proveedoresQueFallan = Set.of("PUSH_CANALES");
+
+        despacharLote();
+
+        assertThat(estadoDe(evento, "CORREO")).isEqualTo("EN_COLA");
+        assertThat(dslFixtura
+                        .fetch(
+                                """
+                        SELECT d.correlation_id FROM notificaciones.evento_dominio d
+                          JOIN notificaciones.notificacion n ON n.id = d.agregado_id
+                         WHERE d.tipo = 'notificaciones.notificacion_encolada' AND n.clave_deduplicacion = ?
+                        """,
+                                "H:" + evento + ":CORREO")
+                        .getValues(0, UUID.class))
+                .containsExactly(trazaDelCobro);
+    }
 }
