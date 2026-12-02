@@ -22,8 +22,8 @@ import org.springframework.stereotype.Component;
  *
  * <p><b>Convivencia declarada</b> (contrato 2.x de nucleo-financiero, regla 96.4.1): {@code evidenciaMfa} es opcional
  * hasta {@code aportaya.step-up.operadores.exigido-desde}; antes de esa fecha, sin evidencia pasa con aviso en la
- * bitacora; una evidencia presente se valida y se consume siempre. R10-04: esa fecha no puede ser posterior a
- * {@link #TOPE_DE_CONVIVENCIA}; si se configura despues, el servicio no arranca. R10-03: la evidencia confirma el acto
+ * bitacora; una evidencia presente se valida y se consume siempre. R10-16: esa fecha es configuracion validada al
+ * arrancar (falla si falta o es invalida), documentada en {@code docs/operacion/step-up-corte.md} (P-18, Pablo). R10-03: la evidencia confirma el acto
  * (aprobar o rechazar), la orden y su monto.
  *
  * <p>Se llama DENTRO de la transaccion de la aprobacion y con el contexto del aprobador ya fijado (defecto #555/#556):
@@ -36,9 +36,6 @@ public class StepUpDeAprobacion {
     private static final Logger BITACORA = LoggerFactory.getLogger(StepUpDeAprobacion.class);
     private static final String PROPOSITO = "ADMIN";
 
-    /** R10-04 · el fin de la convivencia no puede ser posterior a esta fecha (decision de Pablo). */
-    public static final OffsetDateTime TOPE_DE_CONVIVENCIA = OffsetDateTime.parse("2026-12-15T00:00:00Z");
-
     private final EvidenciaDeOperador evidencias;
     private final EvidenciaMfaConsumidaRepositorio consumos;
     private final OffsetDateTime exigidoDesde;
@@ -49,16 +46,22 @@ public class StepUpDeAprobacion {
             @Value("${aportaya.step-up.operadores.exigido-desde}") String exigidoDesde) {
         this.evidencias = evidencias;
         this.consumos = consumos;
+        if (exigidoDesde == null || exigidoDesde.isBlank()) {
+            // Regla 90.3.4: sin el corte declarado no se arranca con uno inventado.
+            throw new IllegalStateException(
+                    "aportaya.step-up.operadores.exigido-desde es obligatorio (ISO-8601 con zona)");
+        }
         try {
             this.exigidoDesde = OffsetDateTime.parse(exigidoDesde);
         } catch (DateTimeParseException e) {
             throw new IllegalStateException(
                     "aportaya.step-up.operadores.exigido-desde no es una fecha ISO-8601 con zona: " + exigidoDesde, e);
         }
-        if (this.exigidoDesde.isAfter(TOPE_DE_CONVIVENCIA)) {
-            throw new IllegalStateException("aportaya.step-up.operadores.exigido-desde (" + exigidoDesde
-                    + ") es posterior al tope de la convivencia (" + TOPE_DE_CONVIVENCIA + "): no se arranca.");
-        }
+        // R10-16: el corte es CONFIGURACION (la fecha la decide Pablo, P-18), validada al arrancar y visible: se
+        // registra al iniciar. Runbook: docs/operacion/step-up-corte.md.
+        BITACORA.info(
+                "Step-up de operadores obligatorio desde {} (aportaya.step-up.operadores.exigido-desde)",
+                this.exigidoDesde);
     }
 
     public OffsetDateTime exigidoDesde() {

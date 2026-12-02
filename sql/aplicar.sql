@@ -414,6 +414,9 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 -- 2c') GU-17: operadores con la fecha ficticia pasan a «sin dato» (una sola vez, acotado por corte).
 \ir 15_infra/correccion_gu17_fecha_ficticia.sql
 
+-- 2c'') R10-14: cuentas destino autodeclaradas vuelven a PENDIENTE, con rastro (idempotente).
+\ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql
+
 -- 2d) Borradores de onboarding incompleto.
 \ir 15_infra/borradores.sql
 

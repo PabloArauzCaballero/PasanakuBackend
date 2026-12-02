@@ -487,6 +487,7 @@ entity "cuenta_bancaria_beneficiario" as ctabco {
   estado_verificacion : VARCHAR(15) <<CK>>
   metodo_verificacion : VARCHAR(20) <<NULL>>
   verificada_en : TIMESTAMPTZ <<NULL>>
+  verificacion_ref : VARCHAR(120) <<NULL>>
   bloqueada_hasta : TIMESTAMPTZ <<NULL>>
 }
 

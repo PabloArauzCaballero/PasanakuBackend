@@ -29,6 +29,7 @@ export 'package:aportaya_cliente_entregas/src/model/entrada_subasta.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrega_en_lista.dart';
 export 'package:aportaya_cliente_entregas/src/model/error.dart';
 export 'package:aportaya_cliente_entregas/src/model/estado_de_entrega.dart';
+export 'package:aportaya_cliente_entregas/src/model/estado_de_las_firmas.dart';
 export 'package:aportaya_cliente_entregas/src/model/fondeo_de_la_entrega.dart';
 export 'package:aportaya_cliente_entregas/src/model/linea_de_deduccion.dart';
 export 'package:aportaya_cliente_entregas/src/model/mi_cobro.dart';

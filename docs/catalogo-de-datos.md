@@ -2945,7 +2945,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Casos de uso que la nombran.** CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`)
 
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `entrega_fondo`, `orden_desembolso`. Reglas nombradas: `uq_cuenta_benef_hash`, `ck_cuenta_benef_hash_completo`, `ck_cuenta_benef_verificada`, `uq_cuenta_benef_principal`, `ck_cuenta_bancaria_sin_claro`, `ck_cuenta_bancaria_version_llave`.
+**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `entrega_fondo`, `orden_desembolso`. Reglas nombradas: `uq_cuenta_benef_hash`, `ck_cuenta_benef_hash_completo`, `ck_cuenta_benef_verificada`, `ck_cuenta_benef_verificada_ref`, `uq_cuenta_benef_principal`, `ck_cuenta_bancaria_sin_claro`, `ck_cuenta_bancaria_version_llave`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -2964,6 +2964,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `estado_verificacion` | VARCHAR(15) | Atributo que representa estado verificacion en el modelo de `cuenta_bancaria_beneficiario`. | VARCHAR(15), obligatoria. | NINGUNA |
 | `metodo_verificacion` | VARCHAR(20) | Atributo que representa metodo verificacion en el modelo de `cuenta_bancaria_beneficiario`. | VARCHAR(20), opcional. | NINGUNA |
 | `verificada_en` | TIMESTAMPTZ | Marca temporal o fecha de verificada en `cuenta_bancaria_beneficiario`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `verificacion_ref` | VARCHAR(120) | Atributo que representa verificacion ref en el modelo de `cuenta_bancaria_beneficiario`. | VARCHAR(120), opcional. | NINGUNA |
 | `bloqueada_hasta` | TIMESTAMPTZ | Atributo que representa bloqueada hasta en el modelo de `cuenta_bancaria_beneficiario`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `deduccion_entrega`

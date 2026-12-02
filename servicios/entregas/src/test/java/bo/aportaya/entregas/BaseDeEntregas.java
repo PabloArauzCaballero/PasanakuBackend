@@ -94,14 +94,14 @@ abstract class BaseDeEntregas {
                 ENFRIAMIENTO);
         // DOBLE DECLARADO (regla 65): las pruebas heredadas no prueban el step-up y tratan cada firma como ya
         // confirmada
-        // con su segundo factor. Antes corrian en una convivencia sin fin (9999-12-31); R10-04 puso un tope duro, y una
-        // prueba que dependiera de la fecha de hoy se romperia sola el 2026-12-15. El step-up se prueba con la
+        // con su segundo factor. Antes corrian en una convivencia sin fin (9999-12-31): una prueba que dependiera de la
+        // fecha de hoy se romperia sola el dia del corte. El step-up se prueba con la
         // validacion real en CU22StepUpTest, CU28StepUpTest y CU22StepUpAtaduraTest.
         stepUpEnConvivencia =
                 new ExigenciaDeStepUp(
                         (actor, evidencia, atadura) -> java.util.Optional.empty(),
                         new EvidenciaStepUpRepositorio(),
-                        ExigenciaDeStepUp.TOPE_DE_CONVIVENCIA.toString()) {
+                        "2026-12-15T00:00:00Z") {
                     @Override
                     public void exigir(
                             org.jooq.DSLContext dsl,

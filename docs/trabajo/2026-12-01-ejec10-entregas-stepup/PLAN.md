@@ -239,3 +239,29 @@ Decisiones:
 | H7.S5.M4 | R10-09: cambio de semántica declarado (changelog + corte) en los dos contratos | `ci_pasos` | revisión + gates | HECHO (entregas 2.5.0 y núcleo 1.7.0 con «CAMBIOS DE SEMANTICA DECLARADOS COMO INCOMPATIBLES»; contrato step-up v2 propuesto a identidad; `h7-artefactos.txt`) |
 | H7.S5.M5 | Bajas: R10-08 retirar los caminos sin step-up; R10-11 `puedeDecidir`; R10-10/12/13 registradas | pruebas | suites | HECHO (R10-08: el camino sin clave pasa por el step-up; R10-11 `h7-r1011.txt`; R10-10/12/13 registradas en el reporte) |
 | H7.S6.M1 | `ci_pasos.sh` + regresión `--rerun-tasks` + evidencia 91.6 + reporte + push + aviso | «FALLOS: ninguno», 0 fallos | comandos | HECHO (`evidencia/h7-ci-pasos.txt`, `h7-regresion.txt`, `h7-dinero-91-6.txt`, `h7-esquema.txt`) |
+
+## H8 — REV-10 2.ª pasada (FAIL condicionado @ ced6d9ea, `claude/mvp-rev10-entregas` @ db9fa0cb) · 2026-12-02
+Pedido: R10-14 (alta), R10-16 (media), R10-17 (info, revisar), R10-10 si es barato. R10-15 va a EJEC-13 (no se toca).
+**CA:** Dada una base con cuentas VERIFICADA autodeclaradas antes del fix, cuando se aplica el esquema, entonces quedan
+PENDIENTE con rastro (motivo, fecha), ya no reciben desembolso y la base no acepta VERIFICADA sin referencia del
+verificador; el corte del step-up es configuración validada y documentada; entregas no ejecuta nada de otro esquema.
+**DoD:** prueba sobre base con historia (conteo antes/después), rol real, `ci_pasos.sh` «FALLOS: ninguno», regresión
+`--rerun-tasks`.
+**Estado:** EN CURSO
+
+Hechos: no hay migraciones versionadas; el patrón para corregir datos es el de GU-17 (`generar_ddl.py`
+→ `sql/15_infra/correccion_gu17_fecha_ficticia.sql`, idempotente, incluido por `aplicar.sql`). El rastro de auditoría
+común es `comun.bitacora_evento` (append-only, el hash lo pone el disparador). Lo único que entregas ejecuta fuera de
+su esquema es `aportes.fn_ent_usuario_beneficiario` (R10-17); `comun.registro_acceso_datos` es el registro compartido.
+Decisiones: (1) toda VERIFICADA sin `verificacion_ref` es autodeclarada (nunca existió verificador): vuelve a PENDIENTE;
+(2) el corte vuelve a ser configuración (R10-16 reemplaza el tope duro de R10-04 por pedido de la orquestadora; la fecha
+la decide Pablo, P-18); (3) R10-10 se registra: arreglarlo exige que grupos liste participaciones no vigentes.
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | Prueba R10-14 sobre base con historia: cuenta VERIFICADA autodeclarada → tras aplicar, PENDIENTE con rastro y sin desembolso | roja antes | `integrationTest --tests '*CU28CuentaHeredadaTest*'` + guion sobre base vieja | HECHO (`evidencia/h8-r1014-base-con-historia.txt`: ANTES 1 VERIFICADA autodeclarada → DESPUES PENDIENTE + rastro; 2.ª corrida 0 filas; `CU28CuentaHeredadaTest` 2/2) |
+| H8.S1.M2 | `verificacion_ref` + corrección generada + CHECK + trigger R-DES-02 por la fuente única | DDL ×2 idéntico; segunda corrida 0 filas | `generar_ddl.py` ×2 + guion | HECHO (semilla dev con referencia SINTÉTICA del verificador; `ci_pasos` paso 5) |
+| H8.S2.M1 | R10-16: corte configurable validado al arrancar (sin tope duro) + runbook | arranque falla con fecha inválida | `test --tests '*TopeDeConvivenciaTest*'` (×2) | HECHO (2/2 en cada servicio; `docs/operacion/step-up-corte.md`) |
+| H8.S2.M2 | R10-16: estado honesto de las firmas para el portal (`GET /entregas/firmas/estado`) | 200 con corte, convivencia y omitidas | `webTest` + `integrationTest` | HECHO (`EstadoDeLasFirmasWebTest` 2/2, `CU22LecturaDeEntregasTest.estadoDeLasFirmas`; la pantalla del portal es de otra sesión) |
+| H8.S3.M1 | R10-17: la función del beneficiario vive en `entregas`; entregas no ejecuta nada de otro esquema | grep 0 + suites verdes | `grep` + suites | HECHO (`evidencia/h8-r1017.txt`; la función vive en `entregas` y se retira de `aportes`) |
+| H8.S4.M1 | `ci_pasos.sh` + regresión `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno», 0 fallos | comandos | TODO |

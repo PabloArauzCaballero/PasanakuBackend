@@ -748,6 +748,14 @@ ALTER TABLE cuenta_bancaria_beneficiario
   ADD CONSTRAINT ck_cuenta_benef_verificada CHECK (
         estado_verificacion <> 'VERIFICADA' OR verificada_en IS NOT NULL);
 
+-- R10-14 (EJEC10, 2026-12-02) · VERIFICADA exige la referencia del VERIFICADOR de titularidad. El propio
+-- titular no verifica su cuenta (regla 91.3.3); las autodeclaradas de antes las corrige
+-- sql/15_infra/correccion_r1014_cuentas_autodeclaradas.sql antes de que llegue este CHECK.
+ALTER TABLE cuenta_bancaria_beneficiario DROP CONSTRAINT IF EXISTS ck_cuenta_benef_verificada_ref;
+ALTER TABLE cuenta_bancaria_beneficiario
+  ADD CONSTRAINT ck_cuenta_benef_verificada_ref CHECK (
+        estado_verificacion <> 'VERIFICADA' OR verificacion_ref IS NOT NULL);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_benef_principal
   ON cuenta_bancaria_beneficiario (usuario_id)
   WHERE (es_principal);
@@ -2922,42 +2930,52 @@ ALTER TABLE intento_desembolso
 -- si el derecho se cedió, el comprador del título; si no, el titular del turno que publicó
 -- grupos (réplica turno_del_grupo), y solo si ese titular ES el beneficiario de la entrega.
 -- Si no se puede saber, NULL: la orden se rechaza (falla cerrado).
-CREATE OR REPLACE FUNCTION fn_ent_usuario_beneficiario(p_entrega_id UUID) RETURNS UUID AS $$
+-- R10-17: vive en el esquema de ENTREGAS (no en el de reglas): solo lee tablas de entregas y entregas la
+-- ejecuta para decidir lo mismo que el trigger; un servicio no ejecuta nada del esquema de otro (98.1).
+CREATE OR REPLACE FUNCTION entregas.fn_ent_usuario_beneficiario(p_entrega_id UUID) RETURNS UUID AS $$
   SELECT COALESCE(
            (SELECT c.comprador_usuario_id
-              FROM cesion_derecho c
+              FROM entregas.cesion_derecho c
              WHERE c.turno_id = e.turno_id
                AND c.participante_destino_id = e.beneficiario_participante_id
                AND c.estado IN ('TITULO_ASIGNADO', 'LIQUIDADA')
              ORDER BY c.titulo_asignado_en DESC NULLS LAST, c.id DESC
              LIMIT 1),
            (SELECT t.titular_usuario_id
-              FROM turno_del_grupo t
+              FROM entregas.turno_del_grupo t
              WHERE t.turno_id = e.turno_id
                AND t.titular_participante_id = e.beneficiario_participante_id))
-    FROM entrega_fondo e
+    FROM entregas.entrega_fondo e
    WHERE e.id = p_entrega_id;
-$$ LANGUAGE sql STABLE;
+$$ LANGUAGE sql STABLE SET search_path = entregas;
 
 CREATE OR REPLACE FUNCTION fn_des_validar_cuenta_destino() RETURNS trigger AS $$
-DECLARE v_estado VARCHAR(15); v_bloqueada TIMESTAMPTZ; v_titular UUID; v_beneficiario UUID;
+DECLARE v_estado VARCHAR(15); v_bloqueada TIMESTAMPTZ; v_titular UUID; v_beneficiario UUID; v_ref VARCHAR(120);
 BEGIN
-  SELECT estado_verificacion, bloqueada_hasta, usuario_id INTO v_estado, v_bloqueada, v_titular
+  SELECT estado_verificacion, bloqueada_hasta, usuario_id, verificacion_ref
+    INTO v_estado, v_bloqueada, v_titular, v_ref
     FROM cuenta_bancaria_beneficiario WHERE id = NEW.cuenta_destino_id;
   IF v_estado IS DISTINCT FROM 'VERIFICADA' THEN
     RAISE EXCEPTION 'R-DES-02: la cuenta destino % no está verificada (%)',
                     NEW.cuenta_destino_id, COALESCE(v_estado, 'inexistente');
   END IF;
+  -- R10-14: verificada por un verificador, no por su titular.
+  IF v_ref IS NULL THEN
+    RAISE EXCEPTION 'R-DES-02: la cuenta destino % no tiene referencia del verificador', NEW.cuenta_destino_id;
+  END IF;
   IF v_bloqueada IS NOT NULL AND v_bloqueada > now() THEN
     RAISE EXCEPTION 'R-DES-02: la cuenta destino está en enfriamiento hasta %', v_bloqueada;
   END IF;
-  v_beneficiario := fn_ent_usuario_beneficiario(NEW.entrega_id);
+  v_beneficiario := entregas.fn_ent_usuario_beneficiario(NEW.entrega_id);
   IF v_beneficiario IS NULL OR v_titular IS DISTINCT FROM v_beneficiario THEN
     RAISE EXCEPTION 'R-DES-02: la cuenta destino % no es del beneficiario de la entrega %',
                     NEW.cuenta_destino_id, NEW.entrega_id;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
+
+-- R10-17: la version anterior vivia en el esquema de reglas; se retira una vez que el trigger usa la de entregas.
+DROP FUNCTION IF EXISTS aportes.fn_ent_usuario_beneficiario(UUID);
 
 DROP TRIGGER IF EXISTS tg_orden_desembolso_cuenta_verificada ON orden_desembolso;
 CREATE TRIGGER tg_orden_desembolso_cuenta_verificada

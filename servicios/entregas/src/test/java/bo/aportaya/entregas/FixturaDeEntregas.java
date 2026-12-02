@@ -148,7 +148,8 @@ class FixturaDeEntregas {
                 """
                 UPDATE entregas.cuenta_bancaria_beneficiario
                    SET estado_verificacion = 'VERIFICADA', metodo_verificacion = 'CONSULTA_PROVEEDOR',
-                       verificada_en = now(), bloqueada_hasta = now() + interval '24 hours'
+                       verificada_en = now(), bloqueada_hasta = now() + interval '24 hours',
+                       verificacion_ref = 'doble-verificador-' || id
                  WHERE id = ?""",
                 cuentaId);
     }
