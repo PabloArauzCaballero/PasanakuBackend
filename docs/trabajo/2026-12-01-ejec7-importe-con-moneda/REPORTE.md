@@ -323,3 +323,57 @@ Mutantes (`evidencia/H4-mutantes.txt`): M1, que escribe el contra-asiento pero n
 - Reversar una transacción `REVERSO`, que también tiene contra-asiento: no está ejercitado.
 - La restitución (AP-CU14-03) no escribe espejo ni contra-asiento: billetera y mayor quedan sin cambios y la deuda va
   por el evento `restitucion_requerida`. No hay prueba de restitución sobre una original **con** asiento.
+
+---
+
+# H5 — B-47 precisado por REV-5 (R5-17): tres fuentes, billetera / mayor / obligación de `aportes`
+
+R5-17 observó que tras el reverso de un aporte **divergían tres fuentes**: la billetera devolvía el aporte, el mayor
+seguía en 300.00 sin contra-asiento, y las 6 obligaciones de `aportes` quedaban `PAGADO`.
+
+| Fuente | Dueño | Estado tras esta rama | Cómo |
+|---|---|---|---|
+| Billetera (espejo `REVERSO`) | nucleo-financiero | Coherente | CU-14, misma transacción |
+| Mayor (contra-asiento) | nucleo-financiero | Coherente | CU-14 → CU-24 `reversar`, misma transacción (H4) |
+| Obligación del aporte | **aportes** | **Sin cambios: pendiente de decisión de negocio** | nucleo publica el hecho por outbox; no lee ni escribe la base de aportes (98.1, 98.3) |
+
+**Qué se implementó (commit `6e96effb`):** `nucleo_financiero.transaccion_reversada` suma, de forma aditiva, `origenTipo`
+(`OBLIGACION_APORTE` para un aporte), `origenId` (la obligación), `monto`, `moneda` y `asientoContraId` (este último solo si
+hubo contra-asiento). Va en la misma transacción que billetera y mayor, por outbox. El pacto
+`contratos/pactos/nucleo-financiero-garantia-transaccion-reversada.json` documenta los campos nuevos; `consumidorExige`
+no cambia. Pruebas en `evidencia/H5-tres-fuentes-y-pacto.txt`: productor 2/2, consumidor `garantia` 4/4 (tolera campos
+de más), y `tresFuentes` PASS:
+
+```text
+TRES_FUENTES billetera_movida=800.00 mayor_debe=800.00 mayor_haber=800.00 billeteras_sin_cero=0 mayor_sin_cero=0
+ | evento={"tipo":"ANULACION","monto":"400.00","moneda":"BOB","origenId":"<obligación>","origenTipo":"OBLIGACION_APORTE",
+           "asientoContraId":"<contra>","transaccionReversoId":"<espejo>","transaccionOriginalId":"<original>"}
+ | obligacion(aportes, sin tocar)=PENDIENTE
+```
+La obligación de la fixture está en `PENDIENTE` porque en la prueba no corre `aportes`. En el stack real de REV-5
+estaba en `PAGADO`. La prueba demuestra que nucleo **no la toca**; no demuestra la convergencia de `aportes`, que hoy no
+existe.
+
+## DECISION_REQUIRED — Pablo (dueño de M3/aportes)
+
+**Pregunta:** cuando un aporte **ya aplicado** (dinero movido y asentado) se reversa por CU-14, ¿qué pasa con su
+obligación en `aportes`? La bóveda no lo define. Opciones con sus precedentes:
+1. **Igual que `CU21CompensarAporte`:** el pago pasa a `REVERSADO` y la obligación vuelve a pendiente por ese importe
+   (`EN_MORA` si ya venció). Es el precedente más cercano, pero hoy cubre solo el aporte que el libro **nunca aplicó**.
+2. **Un estado propio** (por ejemplo `REVERTIDO`) que no reabra la cuota: el reverso fue un error nuestro y no debería generar mora.
+3. **No reversar aportes por CU-14** y canalizarlos por CU-19 (reembolso de aportes), como sugiere REV-5. En ese caso
+   CU-14 debería rechazar `origenTipo = OBLIGACION_APORTE`.
+
+**Qué falta, sea cual sea la decisión (no es de este servicio):** un consumidor idempotente en `aportes` de
+`aportaya.nucleo_financiero.transaccion_reversada`, con deduplicación por `event_id` en la misma transacción
+(precedente: `CU21CompensarAporte`). Debe ubicar la obligación por `origenId` cuando `origenTipo = OBLIGACION_APORTE` y
+validar `monto` y `moneda` contra el pago guardado, no contra el evento. **Limitación:** si una obligación tiene más de un
+pago, `origenId` solo nombra la obligación. Si hiciera falta el `pagoId`, aportes tendría que guardar el
+`transaccionId` que ya recibe en `nucleo_financiero.aporte_aplicado`; hoy no lo guarda.
+
+## Estado intermedio declarado (regla 98.4)
+
+Desde que el reverso se ejecuta hasta que `aportes` consuma el evento (hoy: **nunca**, porque no hay consumidor), la
+obligación sigue `PAGADO` mientras billetera y mayor ya devolvieron el dinero. La UI de aportes muestra una cuota
+pagada cuyo dinero fue devuelto. La ventana se cierra cuando exista el consumidor. No hay riesgo de dinero duplicado: el
+mayor y la billetera, que son la fuente de verdad del saldo (91.1.5), ya están cuadrados.
