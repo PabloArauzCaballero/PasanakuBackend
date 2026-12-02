@@ -1,4 +1,4 @@
-> **AVANCE: 44 / 45 — 97,8 %.** H9 (relevo b, sesión de nube 2026-12-02): modelo único sin compatibilidad con grupos de sorteo, P-17.2 (el entrante hereda el turno y se republica) y P-17.3 — 7/8 HECHO. **`ci_pasos.sh` NO está en verde: 14/15**, falla «Catálogo de operaciones» porque el JSON generado `apps/backoffice/.../operaciones.json` debe regenerarse y `apps/*` está fuera del lote (H9.S4.M1 A MEDIAS). Regresión de `grupos` en verde (133+177+329+2). Peldaño del trabajo: **TESTED**.
+> **AVANCE: 45 / 45 — 100 %.** H9 cerrado 8/8 (relevo c, sesión de nube 2026-12-02): con autorización de Pablo se regeneró el JSON generado `apps/backoffice/.../operaciones.json` con el script oficial; **`ci_pasos.sh` 15/15 «FALLOS: ninguno»** y regresión de `grupos` en verde (133+177+329+2, 0 fallidos). Peldaño del trabajo: **TESTED** (no se ejercitó el stack entre servicios levantado; ver «No cubierto»).
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
@@ -61,14 +61,11 @@
 | H9.S2.M3 | Contrato sin `puedeSortear`, `grupoConformado`, `modalidadTurnos`, `permitePermutaDeTurnos` ni criterio `SORTEO`; un alta con esos campos → 400 | `./gradlew :servicios:grupos:webTest --tests '*GruposControllerWebTest*' :servicios:grupos:integrationTest --tests '*CU20Test*'` | Crear 16/16 (incl. 3 `elOrdenNoSeElige`) · CU20Test 20/20 tras 3 TEST_BUG · `evidencia/h9-s2-m3-campos-quitados.txt` |
 | H9.S2.M4 | Esquema desde la fuente única sin `solicitud_permuta`, `turno.descuento_subasta`, `turno.permutado_con_turno_id`, estado `PERMUTADO`, `configuracion_grupo.permite_permuta_turnos`; seeds DEV con orden por calificación | `generar_ddl.py` ×3 + `psql -f sql/aplicar.sql` ×2 + seeds ×2 + `evidencia/h9-deriva.py` | rc 0 ×2 · seeds idénticos (15 grupos, 78 turnos, 0 de sorteo) · humo 165/0 · **DERIVA: ninguna** · `evidencia/h9-s2-m4-esquema.txt` |
 | H9.S3.M1 | P-17.3: la última firma deja el grupo `ABIERTO_A_INSCRIPCION` sin turnos; solo `/inicio` conforma con criterio calificación | regresión completa | CU69FirmaYSorteoTest 5/5 · CU69AceptacionDelReglamentoTest 3/3 · CU69FirmaSinCupoTest 3/3 · `evidencia/h9-s3-m1-p17-3.txt` |
+| H9.S4.M1 (relevo c) | `operaciones.json` del backoffice regenerado con `python3 scripts/generar_catalogo_operaciones.py` (el comando del paso «Catálogo de operaciones» de `ci.yml`); el diff solo quita las 6 operaciones de grupos del sorteo/permuta/subasta (H9.S2.M1) y los campos `puedeSortear`, `grupoConformado`, `modalidadTurnos`, `permitePermutaDeTurnos`, `SORTEO_ALEATORIO` de 3 operaciones de grupos (H9.S2.M3); ninguna operación nueva. Ninguna pantalla del backoffice usa lo eliminado | `bash ci_pasos.sh` + `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check` | PASOS 15 · FALLOS: ninguno · BUILD SUCCESSFUL (test 133, webTest 177, integrationTest 329, barrido 2; 0 fallidos) · `evidencia/h9-s4-m1-cierre-relevo-c.txt` |
 
 ## A medias
 
-### H9.S4.M1 — Regresión y réplica de la CI
-- Qué anda: `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check` → **BUILD SUCCESSFUL** (test 133, webTest 177, integrationTest 329, barrido 2; 0 fallidos); pactos: `grupos` contractTest 3/3, `transparencia` 4/4, `entregas` `PactosDeLaEntregaAutomaticaTest` 5/5; `ci_pasos.sh` 14 de 15 pasos en `exit=0` (DDL sin diff, bóveda, seguridad, carriles, maqueta, criterios, narrativas + catálogo de datos, pruebas web, flujos, k8s, Compose, Postman, inventario de endpoints, límites de contratos).
-- Qué no anda: `ci_pasos.sh` → `FALLOS: [contratos · Catalogo de operaciones sin divergencia]`: `generar_catalogo_operaciones.py` reescribe `apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json` (quita las 6 operaciones del sorteo/permuta/subasta) y ese archivo no se puede commitear desde este lote (`apps/*` prohibido; el commit que lo incluía fue rechazado).
-- Qué falta exactamente: que alguien con permiso sobre `apps/*` corra `python3 scripts/generar_catalogo_operaciones.py` en esta rama y commitee solo ese JSON generado; después `bash ci_pasos.sh` debe decir `FALLOS: ninguno`.
-- Dónde quedó: rama `claude/mvp-ejec11-orden-por-calificacion`, compila, regresión en verde; el JSON de `apps/` sin tocar (`servicios/auditoria/.../catalogo-operaciones.json` sí está regenerado y commiteado).
+ninguna (H9.S4.M1 se cerró en el relevo c; ver Completado H9).
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -152,7 +149,8 @@ bo.aportaya.grupos.CU137FallosYPrivacidadTest tests="7" failures="0"
 Índice: `evidencia/h1-rama.txt`, `h2-aplicar.txt`, `h2-deriva-final.txt`, `h3-pacto.txt`, `h4-tests-dirigidos-1.txt`
 (1.ª corrida, con los fallos esperados del comportamiento retirado), `h5-privacidad-y-jooq.txt`,
 `h6-regresion.txt`, `h6-verificar-boveda.txt`, `h6-verificar-criterios.txt`, `h6-gates-python.txt`,
-`h6-generados-1.txt`, `h6-generados-idempotencia.txt`, `h6-clientes.txt`.
+`h6-generados-1.txt`, `h6-generados-idempotencia.txt`, `h6-clientes.txt`, `h9-s4-m1-regresion-y-ci.txt` (relevo b, 14/15),
+`h9-s4-m1-cierre-relevo-c.txt` (relevo c: diff semántico del catálogo, `ci_pasos.sh` 15/15 y regresión de `grupos`).
 
 **Prueba de idempotencia del inicio** (dinero: la cuota 1 y los turnos nacen acá): misma clave dos veces → mismo
 resultado, 4 turnos, 4 fotos, **1** `grupos.turnos_asignados`, transparencia consultada **1** vez
@@ -251,11 +249,29 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
   e integración; `CU69IngresoCerradoTest` con la columna quitada, que la corrida dirigida de M4 no cubría). Ningún
   `PRODUCT_BUG`.
 
+- **H9 · relevo c (2026-12-02):** Pablo autorizó tocar solo el JSON generado del catálogo de operaciones de
+  `apps/backoffice`. Se regeneró con `scripts/generar_catalogo_operaciones.py` (sin edición a mano); el generador
+  también reescribe `flujos.json` y `catalogo-operaciones.json`, que quedaron sin cambios. Commit `eed0468ff`.
+- `ci_pasos.sh` **no está versionado** (vivía en el worktree `.wt-ejec11` del relevo b): se reconstruyó en el
+  scratchpad de la sesión con los 15 comandos literales registrados en `evidencia/h9-s4-m1-regresion-y-ci.txt`.
+- Entorno: el checkout principal volvió a marcar `gradlew.bat` por fin de línea; se guardó en `git stash` y se trabajó
+  en el worktree `/home/user/ejec11`. La 1.ª regresión falló en `generateJooq` (ENVIRONMENT: sin Postgres en 5433); se
+  levantó `dockerd` y un Postgres 16 descartable con `sql/aplicar.sql` (rc 0), como en el relevo b, y se repitió.
+- `plan_status.py` contaba H9.S1.M2 como `TODO` porque su celda de estado (HECHO) citaba la salida literal «TODO OK»;
+  se reescribió como «ambos verificadores OK». El estado no cambió.
+
 ## Coordinación
 - EJEC-9 va a historizar `puntaje_reputacion`/`componente_score` (`vigente_hasta`). La ruta nueva lee el puntaje con
   `ReputacionRepositorio.puntajeDe(usuario)` (el mismo que usa CU-71/`ConsultarPuntaje`) y los factores por
   `componentesDe(puntajeId)`; cuando EJEC-9 agregue `vigente_hasta IS NULL` a `puntajeDe`, la ruta queda correcta sin
   más cambios. No se tocó CU-71 ni esas tablas.
+
+- **Backoffice (trabajo del backoffice, no se tocó):** ninguna pantalla de `apps/backoffice/src` referencia las
+  operaciones eliminadas. Solo el comentario JSDoc de `apps/backoffice/e2e/aceptacion/f5-pendientes.aceptacion.e2e.ts:12`
+  menciona `POST /turnos/permutas` entre los endpoints de la persona participante; conviene actualizar ese texto.
+- **App móvil (fuera del lote, ya listado en «Inventario para app y portal»):** `apps/movil` sigue usando sorteo,
+  permuta y los campos quitados (`cu60_sortear_turnos.dart`, `cu62_solicitar_permuta.dart`, `cu20_crear_grupo.dart`,
+  `pantalla_permuta.dart`, `pantalla_sorteo_vista.dart`, entre otros).
 
 ## Riesgos residuales y deuda
 - El puntaje exacto ajeno ahora sale de `transparencia` hacia `grupos` (solo servicio) y se persiste en `grupos`: más
