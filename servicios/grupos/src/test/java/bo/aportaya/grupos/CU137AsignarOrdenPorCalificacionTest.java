@@ -74,7 +74,7 @@ class CU137AsignarOrdenPorCalificacionTest extends BaseDeCU137 {
 
     @Test
     @DisplayName("Dado integrantes sin historial · Cuando se inicia el grupo · "
-            + "Entonces van al final, entre ellos por fecha de ingreso")
+            + "Entonces van al final, entre ellos en el orden del sorteo verificable")
     void sinHistorialAlFinal() {
         UUID grupo = grupoAbierto(4, del1Al(4), Set.of());
         List<UUID> u = listoParaIniciar(grupo);
@@ -87,8 +87,19 @@ class CU137AsignarOrdenPorCalificacionTest extends BaseDeCU137 {
 
         iniciarConRolReal(grupo, UUID.randomUUID());
 
-        assertThat(ordenDeCobro(grupo))
-                .containsExactlyElementsOf(enOrden("REPUTACION", u.get(0), u.get(2), u.get(1), u.get(3)));
+        List<String> orden = ordenDeCobro(grupo);
+        assertThat(orden.subList(0, 2)).containsExactlyElementsOf(enOrden("REPUTACION", u.get(0), u.get(2)));
+        // P-19: entre los sin historial (cupos 2 y 4) manda la permutacion publicada, no la fecha de ingreso.
+        List<String> sinHistorialEnElSorteo = dsl.fetch(
+                        """
+                        SELECT p.usuario_id FROM grupos.sorteo_turnos st,
+                               jsonb_array_elements_text(st.resultado) WITH ORDINALITY AS x(c, i)
+                          JOIN grupos.cupo cu ON cu.id = x.c::uuid JOIN grupos.participante p ON p.id = cu.participante_id
+                         WHERE st.grupo_id = ? AND cu.numero IN (2, 4) ORDER BY x.i
+                        """,
+                        grupo)
+                .map(r -> r.get(0, UUID.class) + ":REPUTACION");
+        assertThat(orden.subList(2, 4)).containsExactlyElementsOf(sinHistorialEnElSorteo);
         assertThat(contar(
                         "SELECT count(*) FROM grupos.calificacion_turno WHERE grupo_id = ? AND NOT tiene_historial AND puntaje IS NULL",
                         grupo))

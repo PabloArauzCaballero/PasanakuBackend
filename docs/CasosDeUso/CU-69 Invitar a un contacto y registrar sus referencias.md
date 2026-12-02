@@ -443,8 +443,8 @@ Entonces con 7 el detalle todavia se la pide al octavo, con los 8 a nadie, y nad
 
 Dado un grupo recien iniciado donde todos tienen la version 1 y solo 7 de 8 aceptaron la version 2
 Cuando el organizador compromete el sorteo
-Entonces el servidor responde AP-CU60-05 y no hay sorteo
-Y con los 8 aceptados el sorteo se compromete
+Entonces el servidor responde AP-CU60-05 y no agrega ningun sorteo
+Y con los 8 aceptados responde AP-CU60-02 porque el inicio ya dejo el sorteo de desempate
 
 Dado un grupo con 8 de 10 cupos ocupados
 Cuando se piden dos inicios a la vez con claves distintas

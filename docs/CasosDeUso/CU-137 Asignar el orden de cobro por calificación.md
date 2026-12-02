@@ -41,8 +41,15 @@ normas: [Transparencia con el consumidor, RF-19]
 3. Se ordena el plantel (`OrdenPorCalificacion`):
    - con historial antes que sin historial;
    - entre quienes tienen historial, **mayor puntaje primero**;
-   - empate: **fecha de ingreso al grupo**, la más antigua primero; después, el número de cupo.
-   - El organizador **no tiene posición especial** (RN-18).
+   - empate entre quienes tienen historial: **fecha de ingreso al grupo**, la más antigua primero; después, el número
+     de cupo (P-17 abierta; ambigüedad A8);
+   - entre quienes **no tienen historial**: la posición en un **sorteo verificable** (decisión P-19 de Pablo,
+     2026-12-02), no la fecha de ingreso ni el número de cupo. Es el mismo protocolo de CU-60/CU-61
+     (`SorteoVerificable`: semilla de azar criptográfico, compromiso SHA-256 atado al snapshot del plantel,
+     calendario y reglas, y Fisher-Yates). Se baraja el plantel completo y queda publicado como sorteo `REVELADO` en
+     [[sorteo_turnos]] + [[snapshot_sorteo]]: con la semilla, las entropías y el snapshot cualquiera recomputa la
+     permutación (CU-61). El paquete no dice quién no tiene historial.
+   - El organizador **no tiene posición especial** (RN-18): sin historial, va donde lo pone el sorteo.
 4. Se crea un [[turno]] por período, en ese orden, con `criterio_asignacion = 'REPUTACION'`, `estado = 'PROGRAMADO'`
    y el monto estimado (aporte × cupos).
 5. Por cada cupo se guarda la **foto** de la calificación usada en [[calificacion_turno]] (append-only, `R-GRP-21`,
@@ -141,7 +148,27 @@ Entonces cobra antes quien ingreso primero al grupo
 
 Dado integrantes sin historial
 Cuando se inicia el grupo
-Entonces van al final, entre ellos por fecha de ingreso
+Entonces van al final, entre ellos en el orden del sorteo verificable
+
+Dado un grupo donde nadie tiene historial
+Cuando el organizador lo inicia
+Entonces el orden es el del sorteo revelado y cualquiera lo recomputa con lo publicado
+
+Dado el sorteo de desempate publicado
+Cuando se verifica con la semilla cambiada o sin semilla
+Entonces el compromiso no cierra
+
+Dado dos integrantes con historial y dos sin historial
+Cuando se inicia el grupo
+Entonces primero los de historial por puntaje y despues los otros en el orden del sorteo
+
+Dado un solo integrante sin historial
+Cuando se inicia el grupo
+Entonces cobra al final
+
+Dado que todos tienen historial con puntajes distintos
+Cuando se inicia el grupo
+Entonces el sorteo queda publicado pero el orden es el del puntaje
 
 Dado el organizador con el peor puntaje
 Cuando inicia el grupo
