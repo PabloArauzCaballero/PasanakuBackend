@@ -4,8 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAportes.Resultado;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -218,17 +216,11 @@ class CUConsumoDeAportesTest extends BaseDeAportes {
         BigDecimal usuariosConAporte = saldoDelMayor(MAPEO.get("SALDO_USUARIOS.BOB"));
         BigDecimal gruposConAporte = saldoDelMayor(MAPEO.get("SALDO_GRUPOS.BOB"));
 
-        // El mayor: contra-asiento (CU-24), enlazado al original por asiento_reversa_id.
-        var ctx = ContextoSesion.deSistema(
-                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
-        var contra = transaccion.execute(t -> new bo.aportaya.plataforma.datos.Datos(dsl)
-                .conContexto(ctx, d -> new bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento(
-                                new bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio(),
-                                new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio(),
-                                new bo.aportaya.plataforma.mensajeria.Outbox("nucleo_financiero"),
-                                bo.aportaya.plataforma.dominio.Reloj.delSistema())
-                        .reversar(d, salida.asientoId().orElseThrow(), "reversa del aporte", ctx)));
-        // La billetera: reverso del libro (CU-14), cuatro ojos: quien autoriza no es quien solicita.
+        // B-47: antes esta prueba escribia el contra-asiento A MANO con CU-24 y despues reversaba la billetera con
+        // CU-14,
+        // porque CU-14 no tocaba el mayor (el defecto). Ahora CU-14 escribe los dos en la misma transaccion; un segundo
+        // contra-asiento manual lo rechaza la base (R-AUD-15). Las aserciones de abajo no cambian: son las mismas.
+        // La billetera Y el mayor: reverso de CU-14, cuatro ojos: quien autoriza no es quien solicita.
         UUID autoriza = fixtura.usuario();
         var reverso = Reversos.pedirYAutorizar(
                 transaccion,
@@ -251,13 +243,21 @@ class CUConsumoDeAportesTest extends BaseDeAportes {
                         "SELECT count(*) FROM nucleo_financiero.movimiento_contable WHERE asiento_id = ?",
                         salida.asientoId().orElseThrow()))
                 .isEqualTo(2);
+        // El contra-asiento: uno solo, enlazado al original, y el espejo de billetera apunta a el (mismo vinculo que el
+        // original con su asiento).
+        UUID contra = (UUID) dsl.fetchOne(
+                        "SELECT id FROM nucleo_financiero.asiento_contable WHERE asiento_reversa_id = ?",
+                        salida.asientoId().orElseThrow())
+                .get(0);
         assertThat(contar(
-                        """
-                        SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE id = ? AND asiento_reversa_id = ?
-                        """,
-                        contra.asientoId(),
+                        "SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE asiento_reversa_id = ?",
                         salida.asientoId().orElseThrow()))
                 .isEqualTo(1);
+        assertThat((UUID) dsl.fetchOne(
+                                "SELECT asiento_contable_id FROM nucleo_financiero.transaccion_billetera WHERE id = ?",
+                                reverso.transaccionReversoId())
+                        .get(0))
+                .isEqualTo(contra);
         // Saldos de vuelta: el mayor se compensa por el delta del aporte y las billeteras vuelven a 1000 / 0.
         assertThat(saldoDelMayor(MAPEO.get("SALDO_USUARIOS.BOB")).subtract(usuariosConAporte))
                 .isEqualByComparingTo("500.00");
@@ -265,7 +265,7 @@ class CUConsumoDeAportesTest extends BaseDeAportes {
                 .isEqualByComparingTo("-500.00");
         assertThat(saldoDelLibro(a.billetera())).isEqualByComparingTo("1000.00");
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("0.00");
-        System.out.println("REVERSA | contra-asiento " + contra.asientoId() + " del asiento "
+        System.out.println("REVERSA | contra-asiento " + contra + " del asiento "
                 + salida.asientoId().orElseThrow() + " | reverso del libro " + reverso.transaccionReversoId());
     }
 }

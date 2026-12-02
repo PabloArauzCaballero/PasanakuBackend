@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.SolicitudReversoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.SolicitudReversoRepositorio.Solicitud;
@@ -38,6 +39,13 @@ import org.springframework.transaction.annotation.Transactional;
  * peticion, lo ejecuta con quien autoriza. Ningun actor sale del cuerpo de la peticion: un
  * reverso es la operacion con la que se puede sacar plata de cualquier cuenta sin que el
  * titular intervenga (R-SEG-04).
+ *
+ * <p><b>El mayor se corrige junto con la billetera (B-47, reglas 91.1.3 y 91.1.5).</b> Si la transaccion original
+ * tiene asiento en el mayor, el reverso escribe su CONTRA-ASIENTO con CU-24 ({@code reversar}: inverso exacto,
+ * {@code REVERSADO}, enlazado por {@code asiento_reversa_id}) en la MISMA transaccion de base que el espejo, y el
+ * espejo nace apuntandolo, igual que el original. O se escriben los dos o ninguno. Una transaccion sin asiento (una
+ * transferencia entre billeteras de personas) no lo tiene y su reverso tampoco: no se inventa uno. R-AUD-15 en la base
+ * impide un segundo contra-asiento del mismo original aunque alguien lo intente por fuera de este caso de uso.
  */
 @Service
 public class CU14ReversarTransaccion {
@@ -52,6 +60,7 @@ public class CU14ReversarTransaccion {
     private final Outbox outbox;
     private final Reloj reloj;
     private final CargoDelReverso cargo;
+    private final CU24RegistrarAsiento mayor;
 
     public CU14ReversarTransaccion(
             Datos datos,
@@ -61,7 +70,8 @@ public class CU14ReversarTransaccion {
             LibroDeBilletera libro,
             Outbox outbox,
             Reloj reloj,
-            CargoDelReverso cargo) {
+            CargoDelReverso cargo,
+            CU24RegistrarAsiento mayor) {
         this.datos = datos;
         this.reversos = reversos;
         this.solicitudes = solicitudes;
@@ -70,6 +80,7 @@ public class CU14ReversarTransaccion {
         this.outbox = outbox;
         this.reloj = reloj;
         this.cargo = cargo;
+        this.mayor = mayor;
     }
 
     /** Primer acto: registra la solicitud, con quien la pide tomado de la sesion. No mueve saldo. */
@@ -222,9 +233,17 @@ public class CU14ReversarTransaccion {
             return new SalidaReverso(reversoId, null, true);
         }
 
+        // B-47 · el contra-asiento PRIMERO (como ConsumoDeAportes): el espejo nace ya enlazado a el, porque el libro es
+        // append-only y enlazarlos despues exigiria un UPDATE. Misma transaccion: si algo falla, no queda ninguno.
+        // La glosa no copia el motivo (texto libre del operador): nombra la solicitud, que es lo trazable.
+        Optional<UUID> contraAsiento = original.asientoId().map(asiento -> mayor.reversar(
+                        dsl, asiento, "CU-14 " + solicitud.tipo() + ", solicitud " + solicitud.id(), ctx)
+                .asientoId());
+
         // La clave del libro sale de la solicitud: autorizar dos veces no puede asentar dos veces.
-        UUID transaccionReverso = libro.registrar(
+        UUID transaccionReverso = libro.registrarVinculada(
                 dsl,
+                UUID.randomUUID(),
                 "REVERSO",
                 "AJUSTE",
                 original.id(),
@@ -233,6 +252,7 @@ public class CU14ReversarTransaccion {
                 "reverso:" + solicitud.id(),
                 Optional.of(autorizadaPor),
                 espejo,
+                new Vinculos(Optional.empty(), contraAsiento),
                 ahora);
 
         UUID reversoId = reversos.registrar(
