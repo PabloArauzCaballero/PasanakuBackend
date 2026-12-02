@@ -168,9 +168,9 @@ class CU69IngresoCerradoTest extends BaseDeCU68 {
         dslFixtura.execute(
                 """
                 INSERT INTO grupos.configuracion_grupo
-                  (grupo_id, permite_cupos_multiples, max_cupos_por_persona, permite_permuta_turnos,
+                  (grupo_id, permite_cupos_multiples, max_cupos_por_persona,
                    requiere_avalista, permite_ingreso_tardio, hora_limite_pago, tolerancia_monto_parcial)
-                VALUES (?, false, 1, false, false, false, TIME '23:59', 0.00)
+                VALUES (?, false, 1, false, false, TIME '23:59', 0.00)
                 """,
                 grupo);
     }
