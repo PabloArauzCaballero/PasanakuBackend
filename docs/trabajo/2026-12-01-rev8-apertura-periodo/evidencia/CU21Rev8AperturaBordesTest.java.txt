@@ -1,0 +1,136 @@
+package bo.aportaya.grupos;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.grupos.aplicacion.AperturaDePeriodos;
+import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Test;
+
+/** REV8 · prueba de revision TEMPORAL (no se commitea): bordes de zona horaria, fin de mes y concurrencia. */
+class CU21Rev8AperturaBordesTest extends BaseDeInicio {
+
+    private UUID iniciado(LocalDate fechaInicio) {
+        UUID grupo = grupoAbierto(4, Set.of(1, 2, 3), Set.of());
+        dsl.execute("UPDATE grupos.grupo SET fecha_inicio = ? WHERE id = ?", fechaInicio, grupo);
+        transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return inicio.iniciar(grupo, UUID.randomUUID(), de(organizador));
+        });
+        return grupo;
+    }
+
+    private List<UUID> abrirConReloj(Instant momento) {
+        var apertura = new AperturaDePeriodos(new Datos(dsl), new CalendarioDelGrupoRepositorio(), Reloj.fijo(momento));
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return apertura.abrirLosDeHoy(new Traza(UUID.randomUUID().toString()));
+        });
+    }
+
+    private List<UUID> abrirHasta(LocalDate hoy) {
+        var apertura = new AperturaDePeriodos(new Datos(dsl), new CalendarioDelGrupoRepositorio(), Reloj.delSistema());
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return apertura.abrirHasta(hoy, new Traza(UUID.randomUUID().toString()));
+        });
+    }
+
+    private List<String> filas(UUID grupo) {
+        return dsl.fetch("SELECT numero, fecha_inicio, estado FROM grupos.periodo WHERE grupo_id = ? ORDER BY numero", grupo)
+                .map(f -> f.get(0) + "|" + f.get(1) + "|" + f.get(2));
+    }
+
+    @Test
+    void finDeMesYZonaHoraria() {
+        UUID grupo = iniciado(LocalDate.of(2027, 1, 31));
+        System.out.println("REV8 calendario 31-ene MENSUAL: " + filas(grupo));
+        // 2027-02-28 03:30Z = 2027-02-27 23:30 La Paz: todavia no es el dia del periodo 2.
+        abrirConReloj(Instant.parse("2027-02-28T03:30:00Z"));
+        System.out.println("REV8 tras 2027-02-28T03:30Z (27-feb 23:30 BOT): " + filas(grupo));
+        assertThat(filas(grupo).get(1)).endsWith("PROGRAMADO");
+        // 2027-02-28 04:05Z = 2027-02-28 00:05 La Paz: ya es el dia.
+        abrirConReloj(Instant.parse("2027-02-28T04:05:00Z"));
+        System.out.println("REV8 tras 2027-02-28T04:05Z (28-feb 00:05 BOT): " + filas(grupo));
+        assertThat(filas(grupo).get(1)).endsWith("ABIERTO");
+        assertThat(filas(grupo).get(2)).endsWith("PROGRAMADO");
+    }
+
+    @Test
+    void dosVueltasDePonerseAlDiaALaVez() throws Exception {
+        UUID grupo = iniciado(LocalDate.now().plusDays(1));
+        LocalDate dia3 = dsl.fetchOne(
+                        "SELECT fecha_inicio FROM grupos.periodo WHERE grupo_id = ? AND numero = 3", grupo)
+                .get(0, LocalDate.class);
+        CountDownLatch largada = new CountDownLatch(1);
+        List<CompletableFuture<List<UUID>>> vueltas = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            vueltas.add(CompletableFuture.supplyAsync(() -> {
+                try {
+                    largada.await(10, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return abrirHasta(dia3);
+            }));
+        }
+        largada.countDown();
+        List<UUID> todos = new ArrayList<>();
+        for (var v : vueltas) todos.addAll(v.get(30, TimeUnit.SECONDS));
+        List<UUID> delGrupo = dsl.fetch("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero > 1", grupo)
+                .map(f -> f.get(0, UUID.class));
+        long veces = todos.stream().filter(delGrupo::contains).count();
+        System.out.println("REV8 4 vueltas a la vez hasta el dia 3: aperturas del grupo=" + veces + " " + filas(grupo));
+        assertThat(veces).isEqualTo(2);
+        assertThat(filas(grupo)).allMatch(f -> f.endsWith("ABIERTO"));
+    }
+
+    @Test
+    void inicioYAperturaALaVez() throws Exception {
+        // Grupo con fecha de inicio HOY: el trabajo corre mientras el organizador lo inicia.
+        UUID grupo = grupoAbierto(4, Set.of(1, 2, 3), Set.of());
+        dsl.execute("UPDATE grupos.grupo SET fecha_inicio = ? WHERE id = ?", LocalDate.now(), grupo);
+        CountDownLatch largada = new CountDownLatch(1);
+        var inicioF = CompletableFuture.supplyAsync(() -> {
+            try {
+                largada.await(10, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return transaccion.execute(t -> {
+                dsl.execute("SET LOCAL ROLE svc_grupos");
+                return inicio.iniciar(grupo, UUID.randomUUID(), de(organizador));
+            });
+        });
+        List<CompletableFuture<List<UUID>>> vueltas = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            vueltas.add(CompletableFuture.supplyAsync(() -> {
+                try {
+                    largada.await(10, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return abrirHasta(LocalDate.now().plusDays(1));
+            }));
+        }
+        largada.countDown();
+        inicioF.get(30, TimeUnit.SECONDS);
+        for (var v : vueltas) v.get(30, TimeUnit.SECONDS);
+        // Una vuelta final despues del commit del inicio, con "hoy" = manana.
+        abrirHasta(LocalDate.now().plusDays(1));
+        System.out.println("REV8 inicio || 3 aperturas: " + filas(grupo));
+        assertThat(filas(grupo).get(0)).endsWith("ABIERTO");
+        assertThat(filas(grupo).subList(1, 3)).allMatch(f -> f.endsWith("PROGRAMADO"));
+    }
+}

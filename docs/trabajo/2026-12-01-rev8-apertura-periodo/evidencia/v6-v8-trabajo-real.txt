@@ -1,0 +1,33 @@
+$ docker logs aportaya-grupos 2>&1 | grep "B-15"
+2026-12-02 01:39:57.911 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=consumer-grupos-cesiones-1, groupId=grupos-cesiones] The metadata response from the cluster reported a recoverable issue with correlation id 1179 : {aportaya.entregas.derecho_cedido=UNKNOWN_TOPIC_OR_PARTITION}%n2026-12-02 01:39:58.782 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=consumer-grupos-cesiones-1, groupId=grupos-cesiones] The metadata response from the cluster reported a recoverable issue with correlation id 1180 : {aportaya.entregas.derecho_cedido=UNKNOWN_TOPIC_OR_PARTITION}%n2026-12-02 01:39:59.760 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=consumer-grupos-cesiones-1, groupId=grupos-cesiones] The metadata response from the cluster reported a recoverable issue with correlation id 1182 : {aportaya.entregas.derecho_cedido=UNKNOWN_TOPIC_OR_PARTITION}%n2026-12-02 01:40:00.031 [scheduling-16] INFO  b.a.g.t.AperturaDePeriodosDiaria [app=grupos traza=sin-traza cu= usr=] - B-15 · periodo d9ca8448-d10b-4e29-b971-2035dfb470e8 ABIERTO%n2026-12-02 01:40:00.761 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=consumer-grupos-cesiones-1, groupId=grupos-cesiones] The metadata response from the cluster reported a recoverable issue with correlation id 1183 : {aportaya.entregas.derecho_cedido=UNKNOWN_TOPIC_OR_PARTITION}%n2026-12-02 01:40:00.891 [otlp-meter-registry-0] WARN  i.m.registry.otlp.OtlpMeterRegistry [app=grupos traza=sin-traza cu= usr=] - Failed to publish metrics to OTLP receiver (context: url=http://otel-collector:4318/v1/metrics, resource-attributes={service.name=grupos})%njava.lang.Exception: java.net.UnknownHostException: otel-collector
+
+$ psql: SELECT name, locked_at, lock_until, locked_by FROM grupos.shedlock
+           name           |         locked_at          |         lock_until         |  locked_by   
+--------------------------+----------------------------+----------------------------+--------------
+ outbox.relevo.rescate    | 2026-12-01 21:36:04.583-04 | 2026-12-01 21:36:04.586-04 | b623931bdfff
+ outbox.relevo            | 2026-12-01 21:40:13.74-04  | 2026-12-01 21:40:13.743-04 | b623931bdfff
+ grupos-apertura-periodos | 2026-12-01 21:40:00.001-04 | 2026-12-01 21:40:30-04     | b623931bdfff
+(3 rows)
+
+$ psql: periodos del grupo del recorrido
+         grupo         | numero | fecha_inicio |   estado   
+-----------------------+--------+--------------+------------
+ CONFORMADO            |      1 | 2026-12-09   | ABIERTO
+ CONFORMADO            |      2 | 2026-12-01   | ABIERTO
+ CONFORMADO            |      3 | 2026-12-23   | PROGRAMADO
+ EN_CURSO              |      1 | 2026-10-17   | LIQUIDADO
+ EN_CURSO              |      2 | 2026-11-16   | ABIERTO
+ EN_CURSO              |      3 | 2026-12-16   | PROGRAMADO
+ EN_CURSO              |      4 | 2027-01-15   | PROGRAMADO
+ EN_CURSO              |      5 | 2027-02-14   | PROGRAMADO
+ EN_CURSO              |      6 | 2027-03-16   | PROGRAMADO
+ ABIERTO_A_INSCRIPCION |      1 | 2026-12-21   | PROGRAMADO
+ ABIERTO_A_INSCRIPCION |      2 | 2027-01-20   | PROGRAMADO
+ ABIERTO_A_INSCRIPCION |      3 | 2027-02-19   | PROGRAMADO
+(12 rows)
+
+
+$ docker logs aportaya-grupos 2>&1 | grep -o "[^%]*B-15 · [^%]*"   (las lineas del contenedor vienen pegadas con un "%n" literal: ver R8-09)
+n2026-12-02 01:40:00.031 [scheduling-16] INFO  b.a.g.t.AperturaDePeriodosDiaria [app=grupos traza=sin-traza cu= usr=] - B-15 · periodo d9ca8448-d10b-4e29-b971-2035dfb470e8 ABIERTO
+$ docker logs aportaya-grupos 2>&1 | grep -c "%n"
+89

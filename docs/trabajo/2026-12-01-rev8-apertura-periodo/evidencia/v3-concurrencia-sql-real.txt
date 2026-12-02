@@ -1,0 +1,57 @@
+## Dos sesiones reales a la vez, rol svc_grupos, el UPDATE literal de CalendarioDelGrupoRepositorio.abrirLosQueLlegaron con hoy=2026-12-16
+[1]+  Done                    ( printf "BEGIN; SET LOCAL ROLE svc_grupos; SELECT 'A empieza', clock_timestamp(); $Q; SELECT pg_sleep(4); COMMIT; SELECT 'A commit', clock_timestamp();\n" | $P > /tmp/claude-0/a.txt 2>&1 )
+### sesion A
+BEGIN
+SET
+ ?column?  |        clock_timestamp        
+-----------+-------------------------------
+ A empieza | 2026-12-01 21:41:06.106264-04
+(1 row)
+
+ numero |                  id                  |        clock_timestamp        
+--------+--------------------------------------+-------------------------------
+      3 | 6cbed8fd-9b34-4bcc-bee0-3b713aecb757 | 2026-12-01 21:41:06.108536-04
+(1 row)
+
+UPDATE 1
+ pg_sleep 
+----------
+ 
+(1 row)
+
+COMMIT
+ ?column? |        clock_timestamp        
+----------+-------------------------------
+ A commit | 2026-12-01 21:41:10.111332-04
+(1 row)
+
+### sesion B
+BEGIN
+SET
+ ?column?  |        clock_timestamp        
+-----------+-------------------------------
+ B empieza | 2026-12-01 21:41:07.079011-04
+(1 row)
+
+ numero | id | clock_timestamp 
+--------+----+-----------------
+(0 rows)
+
+UPDATE 0
+COMMIT
+ ?column?  |        clock_timestamp        
+-----------+-------------------------------
+ B termina | 2026-12-01 21:41:10.112632-04
+(1 row)
+
+### estado final
+  grupo   | numero | fecha_inicio |   estado   
+----------+--------+--------------+------------
+ EN_CURSO |      1 | 2026-10-17   | LIQUIDADO
+ EN_CURSO |      2 | 2026-11-16   | ABIERTO
+ EN_CURSO |      3 | 2026-12-16   | ABIERTO
+ EN_CURSO |      4 | 2027-01-15   | PROGRAMADO
+ EN_CURSO |      5 | 2027-02-14   | PROGRAMADO
+ EN_CURSO |      6 | 2027-03-16   | PROGRAMADO
+(6 rows)
+
