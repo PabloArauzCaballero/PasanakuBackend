@@ -1,0 +1,33 @@
+# vuelta 2 · clon limpio de b67755c1 en /home/user/clon-rev5 (sin servicios.yml, sin build/, dockerd detenido, /tmp/ciclo_central borrado)
+b67755c1 M-03 S2: cierre de la segunda vuelta (rama publicada)
+base.yml
+init
+[ciclo 01:31:22] docker no responde: arranco dockerd
+compose perfil `todo`: 15 servicios -> despliegue/compose/servicios.yml
+[ciclo 01:31:40] infra: postgres pgbouncer redis kafka
+ Container aportaya-postgres Healthy 
+ Container aportaya-redis Healthy 
+ Container aportaya-pgbouncer Healthy 
+ Container aportaya-kafka Healthy 
+[ciclo 01:32:38] kafka: topicos completos
+[ciclo 01:32:38] doble S3 (adobe/s3mock) arriba como 'minio:9000' con el bucket aportaya-archivos
+[ciclo 01:32:46] sql vuelta 1: aplicar.sql rc=0
+[ciclo 01:32:47] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 01:32:47] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 01:32:49] sql vuelta 2: aplicar.sql rc=0
+[ciclo 01:32:49] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 01:32:49] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 01:32:49] semillas: filas antes de la vuelta 2 = 2711 · despues = 2711
+[ciclo 01:32:50] tablas: 463
+[ciclo 01:32:50] gradle bootJar (15 servicios + gateway)
+[ciclo 01:34:25] imagenes: 16
+ERROR: grupos: la cuenta SVCGRUPOS existe pero no hay /tmp/ciclo_central/secretos/grupos-cuenta-servicio-test.env: la clave no se puede recuperar. No se toca; para rehacerla, revocarla a mano y volver a correr.
+ERROR: entregas: la cuenta SVCENTREGAS existe pero no hay /tmp/ciclo_central/secretos/entregas-cuenta-servicio-test.env: la clave no se puede recuperar. No se toca; para rehacerla, revocarla a mano y volver a correr.
+ERROR: inversiones: la cuenta SVCINVERSION existe pero no hay /tmp/ciclo_central/secretos/inversiones-cuenta-servicio-test.env: la clave no se puede recuperar. No se toca; para rehacerla, revocarla a mano y volver a correr.
+ERROR: garantia: la cuenta SVCGARANTIA existe pero no hay /tmp/ciclo_central/secretos/garantia-cuenta-servicio-test.env: la clave no se puede recuperar. No se toca; para rehacerla, revocarla a mano y volver a correr.
+[cuentas] creadas: 0 · completadas: 0
+sed: can't read /tmp/ciclo_central/secretos/grupos-cuenta-servicio-test.env: No such file or directory
+sed: can't read /tmp/ciclo_central/secretos/entregas-cuenta-servicio-test.env: No such file or directory
+sed: can't read /tmp/ciclo_central/secretos/inversiones-cuenta-servicio-test.env: No such file or directory
+sed: can't read /tmp/ciclo_central/secretos/garantia-cuenta-servicio-test.env: No such file or directory
+[ciclo 01:34:52] arrancando 15 servicios + gateway + nginx

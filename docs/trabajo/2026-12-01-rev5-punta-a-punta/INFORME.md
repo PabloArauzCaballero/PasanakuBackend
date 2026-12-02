@@ -143,3 +143,71 @@ preexistente; la falta de EJEC5 es declarar "cada pedido lleva X-Request-Id" y c
 - No apagué servicios ni repetí mensajes Kafka: confirmo que falta, no que el producto falle ahí.
 - No medí la carga de la máquina ni el tiempo de un `--sin-build`.
 - B3 solo por lectura de código (la respuesta 201/422 sí aparece en mis corridas, con `saldoRetenido` del cuerpo).
+
+---
+
+# Segunda vuelta — `claude/mvp-ejec5-punta-a-punta` @ `b67755c1` (desde `028bf0e2`)
+
+> **VEREDICTO 2.ª VUELTA: FAIL — cambios requeridos.** 9 de los 11 hallazgos de la 1.ª vuelta quedan **resueltos** y 2 **parciales**.
+> La corrección abrió **2 Alta nuevas**: el cambio de NGINX deja que un `X-Request-Id` del cliente que no sea UUID tire **500** en el alta
+> pública (R5-12), y la lista `ESPERADOS` **tapa regresiones**: con `transparencia` caída la verificación pública da 500 y el guion sale
+> **RC=0** (R5-13). Abiertos: 0 Bloqueante · 2 Alta · 4 Media · 0 Baja.
+
+## Entorno de la 2.ª vuelta
+Clon de `b67755c1` en `/home/user/clon-rev5` tras `git clean -xfd`: sin `servicios.yml` ni `build/`; 0 volúmenes de Docker, 0 imágenes
+`aportaya/`, `/tmp/ciclo_central` borrado. Quedaron en caché las imágenes de terceros y `~/.gradle`, por eso el build tarda menos.
+Un primer intento ([v2-stack-volumenes-sucios.txt](./evidencia/v2-stack-volumenes-sucios.txt)) **no vale como prueba**: el volumen de
+Postgres de mi 1.ª vuelta seguía vivo. Sirve solo para R5-14.
+
+## Estado de los hallazgos de la 1.ª vuelta
+
+| ID | Estado | Evidencia |
+|---|---|---|
+| R5-01 | **Resuelto** | P5 PASS `[real, sin dobles salvo las pasarelas de dev del producto]`, periodo 1 `PROGRAMADO`, 3/3 PAGADO, duplicado mismo `pagoId` y 1 fila; el `UPDATE` ya no está en el guion. P7·periodo 2 → **422 AP-CU21-04** (B1 bien acotado) |
+| R5-02 | **Resuelto** | clon limpio: `compose perfil todo: 15 servicios`, `semillas: filas antes de la vuelta 2 = 1846 · despues = 1846`, `servicios healthy: 16/16`, `nginx /nginx-vivo -> 200`, `real 4m3.502s`, `RC=0` ([v2-stack.txt](./evidencia/v2-stack.txt)) |
+| R5-03 | **Parcial** | El id del cliente llega a `aportes` (1 línea por pago en `docker logs`) y a la cabecera `trace_id` del evento `aporte_cobrado` (igual al id enviado). `nucleo-financiero` registra `traza=sin-traza` (B5, declarado). El salto aportes→grupos no se puede observar (0 líneas en `grupos`). El arreglo introdujo R5-12 |
+| R5-04 | Resuelto | REPORTE declara `TESTED` y enumera lo no ejercitado |
+| R5-05 | **Parcial** | Ahora compara mayor = contrato = pozo; el cruce sigue siendo por glosa (declarado); reversa no ejercitada (declarada). El esperado se calcula con `float` (R5-15) |
+| R5-06 | Resuelto | `tel = "+591001" + 5 dígitos` (rango no asignable) |
+| R5-07 | Resuelto | `huella` en `CLAVES_SENSIBLES`; 0 huellas en claro en la evidencia de EJEC5 y en la mía |
+| R5-08 | Resuelto (b, c, d, e) / **reemplazado (a)** | NGINX ≠ 200 → `exit 11`; `--evidencia`; idempotencia de semillas por conteo de filas. La salida por `ESPERADOS` trae R5-13 |
+| R5-09 | Resuelto | `diff-tablas.txt` con comando, normalización y `rc=0` |
+| R5-10 | Resuelto | REPORTE reescrito; B1 = periodo 2 |
+| R5-11 | Resuelto | P1–P3 marcados "buzón y S3 contra doble"; inválido OTP equivocado **422**, límite OTP reusado **200** (idempotente), S3 fuera de la red → sin 500 y recupera |
+
+## Reproducción de la 2.ª vuelta
+Recorrido ×2 desde el clon ([corrida-1](./evidencia/v2/corrida-1.stdout), [corrida-2](./evidencia/v2/corrida-2.stdout)): **RC=0** las dos.
+Misma tabla que el REPORTE de EJEC5 en todo salvo **Traza**: el REPORTE dice "aportes: sí (2 líneas)" y mis dos corridas dicen `aportes=no` (ver R5-16):
+```text
+| P5 | PASS | [real, sin dobles salvo las pasarelas de dev del producto] periodo 1 PROGRAMADO; cuota 1 creada por grupo_iniciado, 3/3 obligaciones PAGADO en base; …
+| Cuadre | PASS | descuadrados=0; mayor 300.00 == contrato 300.00 == pozo de entregas 300.00 |
+| P7·periodo 2 | FAIL | PRODUCT_BUG B1: periodo 2 queda PROGRAMADO y ningun servicio lo abre; generar -> 422 AP-CU21-04 (trazaId=5b1d7e49-…) |
+| Traza | FAIL | aportes=no, cabecera Kafka=si, consumo en nucleo-financiero=no (sin-traza); B5: …
+RESULTADO: coincide con lo esperado (…)
+RC=0
+```
+
+## Hallazgos nuevos o abiertos (2.ª vuelta)
+
+| ID | Sev. | Hallazgo | Archivo:línea | Reproducción | Corrección |
+|---|---|---|---|---|---|
+| R5-12 | **Alta** | **Regresión de producción introducida por el arreglo de R5-03.** NGINX ahora pasa tal cual el `X-Request-Id` del cliente, sin validar formato ni largo. `Traza.normalizar` solo convierte 32 hex y deja pasar cualquier otra cosa, e identidad hace `UUID.fromString(ctx.traza().id())`. Resultado: un cliente puede tirar **500** en el alta pública (y en las otras 7 rutas de identidad con el mismo patrón). Además el valor vuelve tal cual como `trazaId` (reflejado) y entra al MDC de los logs | `despliegue/nginx/aportaya.conf` (map `$traza_entrante` l. 26, `proxy_set_header` l. 76); `plataforma/comun-web/.../Traza.java:43-55`; `servicios/identidad/.../VerificacionCorreoRepositorio.java:106` y 7 más | [x-request-id.txt](./evidencia/v2/x-request-id.txt): sin cabecera **202**; `rev5-no-es-uuid` → **500** `{"codigo":"AP-INT-01",…,"trazaId":"rev5-no-es-uuid"}`; 32 hex → **202** | En NGINX, conservar el id solo si cumple `^[0-9a-fA-F-]{32,36}$` (map con regex) y si no usar `$request_id`. Además `Traza.normalizar` debe rechazar lo que no sea UUID/32 hex. Agregar el caso inválido al recorrido |
+| R5-13 | **Alta** | **`ESPERADOS` tapa regresiones.** Compara solo la palabra del veredicto (`FAIL`/`BLOCKED`), no la causa. Cualquier otra falla que caiga en un paso ya "esperado" sale **RC=0**. Demostrado: con `transparencia` apagada justo antes de la verificación pública, el endpoint público da **500** y el guion informa "coincide con lo esperado". Lo mismo con Traza: si el id dejara de llegar a aportes o a Kafka, sigue siendo `FAIL` y sale 0 | `scripts/ciclo_central_recorrido.py:846-851,882` | [corrida-4-inyeccion-transparencia.stdout](./evidencia/v2/corrida-4-inyeccion-transparencia.stdout): `-> 500 {… "error": "Internal Server Error" …}` · `RESULTADO: coincide con lo esperado` · `RC=0` | Que cada esperado fije la **firma** del fallo (estado HTTP + `codigo`, o los sub-resultados `aportes=si, kafka=si, nucleo=no`) y dé ≠0 si cambia. Para Traza, exigir (1) y (2) en verde y esperar solo (3) en rojo |
+| R5-14 | Media | El aprovisionamiento de cuentas de servicio no corta ante error: `… \| grep -E 'creadas\|ERROR' \|\| exit 9` sale 0 justamente cuando hay líneas `ERROR`, y el guion arranca los servicios sin claves | `despliegue/ensayos/ciclo_central_stack.sh:148` | [v2-stack-volumenes-sucios.txt](./evidencia/v2-stack-volumenes-sucios.txt): 4 `ERROR: … la clave no se puede recuperar`, `sed: can't read …` ×4 y después `arrancando 15 servicios` | Usar `PIPESTATUS[0]` y fallar si aparece `ERROR`; validar que existan los 4 `.env` antes del override |
+| R5-15 | Media | Dinero en `float` en la verificación (91.1.1 lo prohíbe en cualquier capa, planillas de verificación incluidas): `esperado = f"{float(CTX['monto_aporte']) * int(CTX['cupos_ini']):.2f}"`. Con 100.00 × 3 da exacto, pero con aportes con centavos puede no darlo | `scripts/ciclo_central_recorrido.py:786` | lectura | `Decimal(CTX['monto_aporte']) * cupos` y `quantize(Decimal('0.01'))` |
+| R5-16 | Media | El sub-chequeo (1) de Traza **no es determinista**. Los servicios escriben `%n` literal en vez de salto de línea (patrón de log), así que el último evento de un contenedor queda sin cerrar en el buffer de `docker logs` hasta que llega otro. El guion contó 0 líneas; un minuto después, el mismo comando sobre el mismo id da 2. Es la causa de que EJEC5 viera "sí" y yo "no". Defecto de plataforma (logs que no salen) más defecto del guion | `plataforma/comun-web/src/main/resources/logback-spring.xml:11` (`%maskPii(%msg)%n` sale con `%n` literal); `recorrido.py` `traza_de_punta_a_punta` | `docker logs … \| grep -c f996fa4f-…` → 1 (y 2 con el comando del guion, minutos después) frente a `(1) aportes: lineas con la traza = 0` en la corrida | Corregir el patrón de log (B nuevo de plataforma); en el guion, esperar por condición a que aparezca la línea |
+
+Observación (no se cuenta como hallazgo de la rama, es del producto, 98.2.4): con `transparencia` caída, `POST /grupos` responde
+**422 AP-DOM-01** (un error de dominio para una caída de infraestructura) y `GET /publico/sorteos/{id}/verificacion` responde **500**
+con el cuerpo por defecto de Spring (`timestamp`, `path`, `error`). La degradación no está declarada
+([corrida-3](./evidencia/v2/corrida-3-transparencia-apagada.stdout), [corrida-4](./evidencia/v2/corrida-4-inyeccion-transparencia.stdout)).
+
+## ¿Listar fallas como "esperadas" puede tapar una regresión? (pedido de la orquestadora)
+**Sí, y lo demostré (R5-13).** Una lista de fallos conocidos es legítima solo si cada entrada fija la *firma* exacta del fallo y vence
+cuando cambia en cualquier sentido. Con solo la palabra `FAIL`, un paso conocido sirve de escondite para cualquier rotura nueva en él.
+Con la firma completa (estado, `codigo`, sub-resultados), el mecanismo sirve y es preferible a "sale 1 siempre".
+
+## No cubierto (2.ª vuelta)
+- No reprobé B2/B3/B4 más allá de lo que muestran las corridas (B2 y B4 siguen apareciendo igual).
+- No repetí mensajes Kafka ni apagué un servicio de dinero (EJEC5 tampoco los declara hechos).
+- Las otras 7 rutas de identidad con `UUID.fromString(traza)` (R5-12) no se ejercitaron una por una: se identificaron por código.

@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 5 — 100,0 %.** Veredicto de la revisión: **FAIL — cambios requeridos** (0 Bloqueante · 3 Alta · 5 Media · 3 Baja).
+> **AVANCE: 6 / 6 — 100,0 %.** 2.ª vuelta (`b67755c1`): **FAIL — cambios requeridos**. 9 resueltos y 2 parciales de la 1.ª; nuevos abiertos: 0 Bloqueante · 2 Alta · 4 Media (R5-12…R5-16, con R5-03 y R5-05 parciales).
 
 # Reporte — REV5 · revisión de `claude/mvp-ejec5-punta-a-punta` (`028bf0e2`)
 
@@ -13,6 +13,7 @@
 | H1.S1.M3 | Repro B1 | guion de la revisora (P1–P4a reales + pago sin `UPDATE`) | 3/3 PAGADO con periodo PROGRAMADO — `evidencia/repro-b1.txt` |
 | H1.S1.M4 | Ítems 2–9 | ver INFORME | 9 veredictos + 11 hallazgos |
 | H1.S1.M5 | Publicación | `git push` + `send_message` a la orquestadora | ver chat |
+| H2.S1.M1 | 2.ª vuelta | clon limpio de `b67755c1` + `ciclo_central_stack.sh` + recorrido ×2 + inyección de fallo + `X-Request-Id` inválido | stack RC=0 16/16; recorrido RC=0 ×2; con transparencia caída RC=0 (R5-13); `X-Request-Id` no UUID → 500 (R5-12) — `evidencia/v2/`, `evidencia/v2-stack*.txt` |
 
 ## A medias
 ninguna
@@ -27,6 +28,8 @@ Ver [INFORME.md](./INFORME.md) y `evidencia/`. `huellaDispositivo` enmascarada a
 O2/O3/O4 no re-ejercitados; caída del dependido y duplicado Kafka no ejercitados (se señala que faltan); B3 solo en código.
 
 ## Desvíos del plan
+- 2.ª vuelta: un primer arranque se hizo con el volumen de Postgres de la 1.ª vuelta todavía vivo (el `--bajar` previo falló con dockerd caído). Se descartó como prueba de R5-02 y se repitió con 0 volúmenes; solo se usa para R5-14.
+- Inyección de fallo con un envoltorio en el scratchpad que reemplaza `http()` del recorrido; el guion de EJEC5 no se modificó.
 - Generé `despliegue/compose/servicios.yml` a mano (gitignored, no se commitea) para poder seguir tras el RC=5.
 - Moví a mi carpeta las dos evidencias que el recorrido escribió en la carpeta de EJEC5 (ruta fija).
 
