@@ -24,12 +24,7 @@ class ExplicacionDelRetenido extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!aplica(monto)) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Espacio.s4,
-        Espacio.s2,
-        Espacio.s4,
-        0,
-      ),
+      padding: const EdgeInsets.fromLTRB(Espacio.s4, Espacio.s2, Espacio.s4, 0),
       child: Text(
         texto,
         style: Tipo.cuerpoChico.copyWith(color: Tokens.of(context).text2),
