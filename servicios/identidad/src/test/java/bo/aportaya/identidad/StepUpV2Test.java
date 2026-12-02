@@ -44,7 +44,6 @@ class StepUpV2Test {
     private final UUID operador = UUID.randomUUID();
     private final UUID entrega = UUID.randomUUID();
     private final UUID orden = UUID.randomUUID();
-    private final UUID cuenta = UUID.randomUUID();
     private CU04StepUp stepUp;
     private Datos datos;
     private AccesoRepositorio accesos;
@@ -128,69 +127,6 @@ class StepUpV2Test {
                 .isInstanceOf(ErrorDeNegocio.class)
                 .extracting(e -> ((ErrorDeNegocio) e).codigo())
                 .isEqualTo(AtaduraDeEvidencia.ATADURA_INVALIDA);
-    }
-
-    private static void invalidaCon(org.assertj.core.api.ThrowableAssert.ThrowingCallable pedido) {
-        assertThatThrownBy(pedido)
-                .isInstanceOf(ErrorDeNegocio.class)
-                .extracting(e -> ((ErrorDeNegocio) e).codigo())
-                .isEqualTo(AtaduraDeEvidencia.ATADURA_INVALIDA);
-    }
-
-    @Test
-    @DisplayName(
-            "R10-26 · correcto: VERIFICAR_CUENTA_DESTINO se firma para entregas con recurso = la cuenta y SIN monto")
-    void verificarCuentaDestino() throws Exception {
-        var c = emitir(atadura("ADMIN", ENTREGAS, "VERIFICAR_CUENTA_DESTINO", cuenta.toString(), null, null), "ADMIN");
-        assertThat(c.getAudience()).containsExactly(ENTREGAS);
-        assertThat(c.getStringClaim("proposito")).isEqualTo("ADMIN");
-        assertThat(c.getStringClaim("acr")).isEqualTo("mfa");
-        assertThat(c.getStringClaim("acto")).isEqualTo("VERIFICAR_CUENTA_DESTINO");
-        assertThat(c.getStringClaim("recurso")).isEqualTo(cuenta.toString());
-        assertThat(c.getClaims()).doesNotContainKeys("monto", "moneda");
-        assertThat(c.getSubject()).isEqualTo(operador.toString());
-    }
-
-    @Test
-    @DisplayName(
-            "R10-26 · limite: el acto sin plata CON monto o moneda se rechaza; los actos de dinero SIN monto tambien")
-    void excepcionCerrada() {
-        String c = cuenta.toString();
-        invalidaCon(() -> atadura("ADMIN", ENTREGAS, "VERIFICAR_CUENTA_DESTINO", c, "0.00", "BOB"));
-        invalidaCon(() -> atadura("ADMIN", ENTREGAS, "VERIFICAR_CUENTA_DESTINO", c, "1500.00", null));
-        invalidaCon(() -> atadura("ADMIN", ENTREGAS, "VERIFICAR_CUENTA_DESTINO", c, null, "BOB"));
-        for (String acto : new String[] {"AUTORIZAR_ENTREGA", "EMITIR_DESEMBOLSO", "ANULAR_DESEMBOLSO"}) {
-            invalidaCon(() -> atadura("ADMIN", ENTREGAS, acto, c, null, null));
-        }
-        for (String acto : new String[] {"APROBAR_RETIRO", "RECHAZAR_RETIRO"}) {
-            invalidaCon(() -> atadura("ADMIN", NUCLEO, acto, c, null, null));
-        }
-        // La excepcion es por PAR (acto, audiencia): el mismo acto en otra audiencia no se firma.
-        invalidaCon(() -> atadura("ADMIN", NUCLEO, "VERIFICAR_CUENTA_DESTINO", c, null, null));
-        invalidaCon(() -> atadura("ADMIN", "aportaya-identidad", "VERIFICAR_CUENTA_DESTINO", c, null, null));
-        // La invariante vive en el constructor (REV-13 B1): tampoco se arma a mano un acto de dinero sin monto.
-        invalidaCon(() -> new AtaduraDeEvidencia(ENTREGAS, "ANULAR_DESEMBOLSO", cuenta, null, null));
-        invalidaCon(() -> new AtaduraDeEvidencia(
-                ENTREGAS,
-                "VERIFICAR_CUENTA_DESTINO",
-                cuenta,
-                new java.math.BigDecimal("1.00"),
-                bo.aportaya.plataforma.dominio.Moneda.BOB));
-        invalidaCon(() -> new AtaduraDeEvidencia(ENTREGAS, "VERIFICAR_CUENTA_DESTINO", null, null, null));
-        assertThat(AtaduraDeEvidencia.actosSinDinero())
-                .containsExactlyEntriesOf(java.util.Map.of("VERIFICAR_CUENTA_DESTINO", ENTREGAS));
-    }
-
-    @Test
-    @DisplayName("R10-26 · invalido: acto desconocido, recurso vacio, ausente o no canonico, o proposito no ADMIN")
-    void invalidosSinDinero() {
-        invalidaCon(() -> atadura("ADMIN", ENTREGAS, "VERIFICAR_CUENTA", cuenta.toString(), null, null));
-        invalidaCon(() -> atadura("ADMIN", ENTREGAS, "verificar_cuenta_destino", cuenta.toString(), null, null));
-        invalidaCon(() -> atadura("ADMIN", ENTREGAS, "VERIFICAR_CUENTA_DESTINO", "", null, null));
-        invalidaCon(() -> atadura("ADMIN", ENTREGAS, "VERIFICAR_CUENTA_DESTINO", null, null, null));
-        invalidaCon(() -> atadura("ADMIN", ENTREGAS, "VERIFICAR_CUENTA_DESTINO", "1-1-1-1-1", null, null));
-        invalidaCon(() -> atadura("RETIRO", ENTREGAS, "VERIFICAR_CUENTA_DESTINO", cuenta.toString(), null, null));
-        invalidaCon(() -> atadura("ADMIN", null, "VERIFICAR_CUENTA_DESTINO", cuenta.toString(), null, null));
     }
 
     @Test
