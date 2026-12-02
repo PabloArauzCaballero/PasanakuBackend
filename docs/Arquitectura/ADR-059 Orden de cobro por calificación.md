@@ -143,6 +143,20 @@ y **se reescribe** en cada recálculo (`ReputacionRepositorio.borrarPuntaje`). `
   no conforma; (A7, `DECISION_REQUIRED`) grupos que ya estaban `CONFORMADO` sin sorteo al 2026-12-02 no tienen camino
   para obtener orden.
 
+- **Un solo modelo (decisiones de Pablo del 2026-12-02, EJEC11 H9).** En DEV no hay grupos viejos que conservar: se
+  quitaron, sin período de convivencia, las seis rutas 410 (sorteo, permuta y subasta) y sus casos de uso
+  (`CU60Sortear`, `CU62Permutar`, `CU64TraspasoPorSubasta`), los campos `puedeSortear`, `grupoConformado`,
+  `modalidadTurnos` y `permitePermutaDeTurnos`, el criterio `SORTEO` del detalle y, en el esquema, `solicitud_permuta`,
+  `turno.descuento_subasta`, `turno.permutado_con_turno_id`, el estado `PERMUTADO` y
+  `configuracion_grupo.permite_permuta_turnos`. Los grupos de sorteo de DEV se descartaron por los seeds (orden por
+  calificación), nunca con `DELETE` manual. Queda pendiente de los dueños de las otras fixturas estrechar
+  `ck_grupo_modalidad_turnos` a `POR_REPUTACION`. Esto deja sin objeto A2 y A7 (P-17.1 y P-17.4).
+- **P-17.2 (resuelve A3):** quien recibe un cupo por traspaso (CU-64) **hereda el turno** del cupo, sin condición de
+  calificación; si el grupo ya inició, `grupos.turnos_asignados` republica ese turno con el titular nuevo y versión
+  `1 + traspasos del cupo`, en la misma transacción, para que `entregas` pague al entrante.
+- **P-17.3 (confirma A6):** la última firma no conforma el grupo; solo `/inicio` fija el orden por calificación y lo
+  arranca.
+
 ## Cómo se verifica
 
 - `CU137AsignarOrdenPorCalificacionTest` (Postgres real, `SET LOCAL ROLE svc_grupos`): mejor primero, empate por
