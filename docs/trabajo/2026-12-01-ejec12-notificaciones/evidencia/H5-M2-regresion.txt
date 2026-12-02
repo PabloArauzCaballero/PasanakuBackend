@@ -35,3 +35,10 @@ aportes            test tests=79 failures=0 errors=0 · integrationTest tests=17
 entregas           test tests=49 failures=0 errors=0 · integrationTest tests=76 failures=0 errors=0
 tarifas            test tests=23 failures=0 errors=0 · integrationTest tests=118 failures=0 errors=0
 grupos             test tests=9 (filtrado) failures=0 errors=0 · integrationTest tests=337 failures=0 errors=0
+
+# re-corrida tras ajustar las pruebas a verificar_seguridad (SQL en literales unicos, sin Math.random) y verificar_criterios (prefijos admitidos):
+$ ./gradlew :servicios:notificaciones:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue
+BUILD SUCCESSFUL in 56s
+43 actionable tasks: 43 executed
+exit=0
+notificaciones integrationTest tests=95 failures=0 errors=0 · test tests=47 · testBarrido tests=2 · webTest tests=47 (0 fallos)

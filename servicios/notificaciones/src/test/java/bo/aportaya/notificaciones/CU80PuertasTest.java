@@ -37,7 +37,7 @@ class CU80PuertasTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Dado un PUSH verificado y un proveedor PUSH activo · Cuando se despacha un aviso de SEGURIDAD · Entonces el envio lleva el canal vinculado, su identificador y cae en la particion OBLIGATORIO")
+            "rls: Dado un PUSH verificado y un proveedor PUSH activo · Cuando se despacha un aviso de SEGURIDAD · Entonces el envio lleva el canal vinculado, su identificador y cae en la particion OBLIGATORIO")
     void pushVerificadoConProveedor() {
         UUID usuario = fixtura.usuario();
         UUID evento = fixtura.evento("seguridad.prueba", "SEGURIDAD", true, "CRITICA");
@@ -45,14 +45,23 @@ class CU80PuertasTest extends BaseDeNotificaciones {
         fixtura.plantilla("PL-PUSH", evento, "PUSH", CUERPO);
         fixtura.proveedor("PUSH_PRUEBA", "PUSH", 2, new BigDecimal("0.0100"), 100, true);
 
-        SalidaDespacho salida = despachar(evento, usuario, "PUSH", "PL-PUSH", Map.of("nombre", "Ana"));
+        // Con el rol y los privilegios de produccion (svc_notificaciones): de ahi el prefijo «rls».
+        SalidaDespacho salida = transaccion.execute(e -> {
+            dsl.execute("SET LOCAL ROLE svc_notificaciones");
+            return despachoCU.ejecutar(
+                    new EntradaDespacho(
+                            evento, usuario, "PUSH", "PL-PUSH", Map.of("nombre", "Ana"), false, "clave-push"),
+                    contextoDe(usuario));
+        });
 
         assertThat(salida.estado()).isEqualTo("ENCOLADA");
         assertThat(contar(
-                        "SELECT count(*)::int FROM notificaciones.envio_notificacion e"
-                                + " JOIN notificaciones.cola_envio c ON c.envio_id = e.id"
-                                + " WHERE e.id = ? AND e.canal_vinculado_id = ? AND e.destinatario = 'token-push-sintetico'"
-                                + " AND e.costo = 0.0100 AND e.moneda = 'BOB' AND c.particion = 'OBLIGATORIO'",
+                        """
+                        SELECT count(*)::int FROM notificaciones.envio_notificacion e
+                          JOIN notificaciones.cola_envio c ON c.envio_id = e.id
+                         WHERE e.id = ? AND e.canal_vinculado_id = ? AND e.destinatario = 'token-push-sintetico'
+                           AND e.costo = 0.0100 AND e.moneda = 'BOB' AND c.particion = 'OBLIGATORIO'
+                        """,
                         salida.envioId(),
                         canal))
                 .isEqualTo(1);
@@ -63,7 +72,7 @@ class CU80PuertasTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Dado un CORREO verificado sin proveedor activo · Cuando se despacha · Entonces no sale, con su motivo, y no queda notificacion")
+            "rechaza sin proveedor: Dado un CORREO verificado sin proveedor activo · Cuando se despacha · Entonces no sale, con su motivo, y no queda notificacion")
     void sinProveedorNoSale() {
         UUID usuario = fixtura.usuario();
         UUID evento = fixtura.evento("aporte.prueba", "TRANSACCIONAL", true, "ALTA");
@@ -81,7 +90,7 @@ class CU80PuertasTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Dada una plantilla que pide una variable que no llego · Cuando se despacha · Entonces se rechaza y no se escribe nada")
+            "rechaza variable faltante: Dada una plantilla que pide una variable que no llego · Cuando se despacha · Entonces se rechaza y no se escribe nada")
     void variableFaltante() {
         UUID usuario = fixtura.usuario();
         UUID evento = fixtura.evento("aporte.prueba", "TRANSACCIONAL", true, "ALTA");
@@ -97,7 +106,7 @@ class CU80PuertasTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Dado un aviso preparado por un canal no verificado · Cuando se confirma · Entonces queda SUPRIMIDA y no hay envio")
+            "rechaza al confirmar: Dado un aviso preparado por un canal no verificado · Cuando se confirma · Entonces queda SUPRIMIDA y no hay envio")
     void preparadoQueNoPasaLasPuertas() {
         UUID usuario = fixtura.usuario();
         UUID evento = fixtura.evento("aporte.prueba", "TRANSACCIONAL", true, "ALTA");
@@ -119,7 +128,7 @@ class CU80PuertasTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Dado alguien dado de baja de una categoria no obligatoria · Cuando se prepara un aviso de esa categoria · Entonces ni se prepara")
+            "rechaza la preparacion: Dado alguien dado de baja de una categoria no obligatoria · Cuando se prepara un aviso de esa categoria · Entonces ni se prepara")
     void noSePreparaParaQuienSeDioDeBaja() {
         UUID usuario = fixtura.usuario();
         UUID evento = fixtura.evento("promo.prueba", "COMERCIAL", false, "BAJA");
@@ -141,7 +150,7 @@ class CU80PuertasTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Dado un catalogo sin APORTE_ACREDITADO · Cuando llega un cobro · Entonces falla para reintento y no marca el evento consumido")
+            "rechaza sin catalogo: Dado un catalogo sin APORTE_ACREDITADO · Cuando llega un cobro · Entonces falla para reintento y no marca el evento consumido")
     void sinEventoEnElCatalogo() {
         UUID usuario = fixtura.usuario();
         UUID idEvento = UUID.randomUUID();
