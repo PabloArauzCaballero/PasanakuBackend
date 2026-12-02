@@ -35,7 +35,7 @@ public class LecturaDeEntregasRepositorio {
                           FROM entregas.entrega_fondo e
                           LEFT JOIN entregas.fondeo_entrega f ON f.entrega_id = e.id
                           LEFT JOIN entregas.orden_desembolso o
-                                 ON o.entrega_id = e.id AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA')
+                                 ON o.entrega_id = e.id AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA')
                          WHERE e.id = ?""",
                         entregaId)
                 .map(LecturaDeEntregasRepositorio::aDetalle);
@@ -69,7 +69,7 @@ public class LecturaDeEntregasRepositorio {
             Optional<UUID> despuesDeId,
             int limite) {
         // Una sola consulta fija y parametrizada (sin SQL armado a mano, regla 90.1.12): cada filtro se apaga con su
-        // parametro. La orden viva es la que cuenta uq_orden_desembolso_entrega_viva.
+        // parametro. La orden viva es la que cuenta uq_orden_desembolso_viva_por_entrega.
         String[] filtro = estados.toArray(String[]::new);
         LocalDate fecha = despuesDeFecha.orElse(null);
         UUID id = despuesDeId.orElse(null);
@@ -80,13 +80,13 @@ public class LecturaDeEntregasRepositorio {
                                e.autorizada_por, entregas.fn_ent_usuario_beneficiario(e.id) AS afectado,
                                EXISTS (SELECT 1 FROM entregas.orden_desembolso o
                                         WHERE o.entrega_id = e.id
-                                          AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA')) AS con_orden
+                                          AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA')) AS con_orden
                           FROM entregas.entrega_fondo e
                          WHERE (cardinality(CAST(? AS varchar[])) = 0 OR e.estado = ANY (CAST(? AS varchar[])))
                            AND (NOT CAST(? AS boolean)
                                 OR NOT EXISTS (SELECT 1 FROM entregas.orden_desembolso o
                                                 WHERE o.entrega_id = e.id
-                                                  AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA')))
+                                                  AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA')))
                            AND (CAST(? AS date) IS NULL
                                 OR (e.fecha_programada, e.id) > (CAST(? AS date), CAST(? AS uuid)))
                            AND entregas.fn_ent_usuario_beneficiario(e.id) IS NOT NULL
@@ -129,7 +129,7 @@ public class LecturaDeEntregasRepositorio {
                            AND (NOT CAST(? AS boolean)
                                 OR NOT EXISTS (SELECT 1 FROM entregas.orden_desembolso o
                                                 WHERE o.entrega_id = e.id
-                                                  AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA')))
+                                                  AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA')))
                            AND entregas.fn_ent_usuario_beneficiario(e.id) IS NULL""",
                         filtro,
                         filtro,

@@ -51,6 +51,9 @@ class DesembolsosBandejaWebTest {
     private CU28EmitirDesembolso cu28;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU28AnularOrden anulacion;
+
+    @MockitoBean
     private bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta medidaDeCuenta;
 
     @MockitoBean

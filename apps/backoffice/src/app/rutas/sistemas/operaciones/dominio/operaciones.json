@@ -10869,6 +10869,128 @@
     }
   },
   {
+    "id": "src-anularOrdenDesembolso",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/desembolsos/{ordenId}/anulacion",
+    "operationId": "anularOrdenDesembolso",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Anular una orden RETENIDA para que la entrega admita otra",
+    "explicacionNegocio": "Una orden queda RETENIDA cuando su cuenta destino dejo de estar apta (no verificada, sin referencia del verificador, en enfriamiento o de otro titular) con la orden en vuelo: no se acredita ni se reintenta, y traba la entrega (una orden viva por entrega, R-DES-01). Anularla la pasa a CANCELADA y libera la entrega. Acto de OPERADOR con ENTREGA_EJECUTAR, segundo factor (`evidenciaMfa`, acto ANULAR_DESEMBOLSO, atado a la entrega y al monto de la orden; opcional durante la convivencia de `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien en la base). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla habilitaria un segundo pago; se resuelve por la incidencia. Idempotente por estado: repetir la anulacion de la misma persona devuelve la orden anulada (200, esNueva=false). No genera asiento: el de un desembolso solo viaja al acreditarse.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAnulacionDesembolso",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Por que se anula (queda en la orden y resuelve la incidencia). Sin datos de la cuenta."
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "JWT step-up v2 de quien anula (acto ANULAR_DESEMBOLSO)"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAnulacionDesembolso",
+      "campos": [
+        {
+          "nombre": "ordenId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenId de la operación"
+        },
+        {
+          "nombre": "entregaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo entregaId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CANCELADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "esNueva",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo esNueva de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "entregaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "CANCELADA",
+      "esNueva": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `anularOrdenDesembolso`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-anotarRespuestaDesembolso",
     "servicio": "src",
     "metodo": "POST",

@@ -1,0 +1,137 @@
+package bo.aportaya.entregas.aplicacion;
+
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaRespuesta;
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaIntento;
+import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
+import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio.Orden;
+import bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+import org.jooq.DSLContext;
+
+/**
+ * R10-18 · la respuesta del proveedor sobre una orden cuya cuenta destino dejo de estar apta mientras estaba en vuelo.
+ *
+ * <p>Antes, {@code anotarRespuesta} acreditaba sin volver a mirar la cuenta: el control de R-DES-02 vivia solo en el
+ * INSERT de la orden. Ahora, antes de acreditar o de programar un reintento, se pregunta otra vez (la misma funcion
+ * que usa el trigger). Si la cuenta ya no esta apta, la orden queda RETENIDA: ni ACREDITADA ni reintentada, la entrega
+ * no se da por entregada, y no sale {@code entregas.desembolso_acreditado}, que es el que lleva el asiento a nucleo
+ * (no hay asiento que revertir: nunca se emitio). Una persona la resuelve por la incidencia: la anula con cuatro ojos
+ * ({@link CU28AnularOrden}) o, si el proveedor informo que pago, gestiona el recupero (no se anula: habilitaria un
+ * segundo pago).
+ */
+final class RetencionEnVuelo {
+
+    private static final org.slf4j.Logger BITACORA = org.slf4j.LoggerFactory.getLogger(RetencionEnVuelo.class);
+    private static final List<String> VIVAS = List.of("CREADA", "ENVIADA_A_PROVEEDOR", "EN_PROCESO");
+
+    private final DesembolsoRepositorio desembolsos;
+    private final RetencionDeOrdenRepositorio retenciones;
+    private final int slaHoras;
+
+    RetencionEnVuelo(DesembolsoRepositorio desembolsos, RetencionDeOrdenRepositorio retenciones, int slaHoras) {
+        this.desembolsos = desembolsos;
+        this.retenciones = retenciones;
+        this.slaHoras = slaHoras;
+    }
+
+    static boolean detenida(String estado) {
+        return "RETENIDA".equals(estado) || "CANCELADA".equals(estado);
+    }
+
+    Optional<String> motivoNoApta(DSLContext dsl, Orden orden) {
+        return retenciones.motivoNoApta(dsl, orden.cuentaDestinoId(), orden.entregaId());
+    }
+
+    /** El proveedor informo el pago, pero la cuenta ya no esta apta: no se acredita, se retiene (CRITICA). */
+    SalidaIntento pagoRetenido(
+            DSLContext dsl, Orden orden, EntradaRespuesta entrada, String motivo, OffsetDateTime ahora) {
+        int numero = cerrarIntento(dsl, orden, entrada, ahora);
+        retenciones.retener(dsl, orden.id(), VIVAS, entrada.referenciaProveedor());
+        abrir(
+                dsl,
+                orden,
+                "CRITICA",
+                "el proveedor informo el pago pero la cuenta destino ya no esta apta (" + motivo
+                        + "). No se acredito: confirmar con el proveedor y gestionar el recupero.",
+                ahora);
+        BITACORA.warn("CU-28 · R10-18 pago informado retenido: orden={}, motivo={}", orden.id(), motivo);
+        return new SalidaIntento(orden.id(), "RETENIDA", numero, null, true);
+    }
+
+    /** Un fallo reintentable hacia una cuenta que ya no esta apta no se reintenta: se retiene (ALTA). */
+    SalidaIntento reintentoRetenido(
+            DSLContext dsl, Orden orden, EntradaRespuesta entrada, String motivo, OffsetDateTime ahora) {
+        int numero = cerrarIntento(dsl, orden, entrada, ahora);
+        retenciones.retener(dsl, orden.id(), VIVAS, null);
+        abrir(
+                dsl,
+                orden,
+                "ALTA",
+                "la cuenta destino ya no esta apta (" + motivo + "): no se reintenta. Anularla"
+                        + " (cuatro ojos) y emitir otra hacia una cuenta apta.",
+                ahora);
+        BITACORA.warn("CU-28 · R10-18 reintento retenido: orden={}, motivo={}", orden.id(), motivo);
+        return new SalidaIntento(orden.id(), "RETENIDA", numero, null, true);
+    }
+
+    /**
+     * Una respuesta sobre una orden ya RETENIDA o CANCELADA nunca la mueve. El mismo pago informado otra vez es un
+     * reintento del proveedor (no duplica nada); un pago informado por primera vez sobre una detenida es plata que
+     * salio sin poder acreditarse: queda anotado y abre una incidencia CRITICA.
+     */
+    SalidaIntento sobreDetenida(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
+        var informado = retenciones.pagoInformado(dsl, orden.id());
+        if (!entrada.exitoso() || (informado.isPresent() && informado.get().equals(entrada.referenciaProveedor()))) {
+            if (!entrada.exitoso()) {
+                cerrarIntento(dsl, orden, entrada, ahora);
+            }
+            return new SalidaIntento(orden.id(), orden.estado(), desembolsos.intentosDe(dsl, orden.id()), null, false);
+        }
+        int numero = cerrarIntento(dsl, orden, entrada, ahora);
+        retenciones.anotarPagoInformado(dsl, orden.id(), entrada.referenciaProveedor());
+        abrir(
+                dsl,
+                orden,
+                "CRITICA",
+                "el proveedor informo un pago sobre una orden " + orden.estado()
+                        + ". No se acredito: confirmar con el proveedor y gestionar el recupero.",
+                ahora);
+        BITACORA.warn(
+                "CU-28 · R10-18 pago informado sobre orden detenida: orden={}, estado={}", orden.id(), orden.estado());
+        return new SalidaIntento(orden.id(), orden.estado(), numero, null, true);
+    }
+
+    private int cerrarIntento(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
+        String resultado = entrada.exitoso() ? "EXITOSO" : "FALLIDO";
+        String codigo = entrada.exitoso() ? null : entrada.codigoError();
+        return desembolsos
+                .cerrarIntentoPendiente(dsl, orden.id(), ahora, resultado, codigo, entrada.mensajeProveedor(), null)
+                .orElseGet(() -> {
+                    int numero = desembolsos.intentosDe(dsl, orden.id()) + 1;
+                    desembolsos.registrarIntento(
+                            dsl,
+                            orden.id(),
+                            numero,
+                            entrada.iniciado(),
+                            ahora,
+                            resultado,
+                            codigo,
+                            entrada.mensajeProveedor(),
+                            null);
+                    return numero;
+                });
+    }
+
+    private void abrir(DSLContext dsl, Orden orden, String severidad, String que, OffsetDateTime ahora) {
+        retenciones.abrirIncidencia(
+                dsl,
+                orden.entregaId(),
+                orden.id(),
+                severidad,
+                "R10-18: la orden de desembolso " + orden.id() + " quedo detenida: " + que,
+                slaHoras,
+                ahora);
+    }
+}

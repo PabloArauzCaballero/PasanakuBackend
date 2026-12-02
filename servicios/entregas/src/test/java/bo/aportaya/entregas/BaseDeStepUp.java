@@ -69,10 +69,12 @@ abstract class BaseDeStepUp extends BaseDeEntregas {
                 new CuentaDestinoRepositorio(),
                 new FondeoRepositorio(),
                 exigida,
+                new bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio(),
                 outbox,
                 Reloj.delSistema(),
                 INTENTOS_MAXIMOS,
-                Duration.ofMinutes(15));
+                Duration.ofMinutes(15),
+                Duration.ofHours(24));
         // Convivencia con su tope real (R10-04) y un reloj FIJO antes del tope: la prueba no depende de la fecha de
         // hoy.
         var convivencia = new ExigenciaDeStepUp(validador, consumos, "2026-12-15T00:00:00Z");

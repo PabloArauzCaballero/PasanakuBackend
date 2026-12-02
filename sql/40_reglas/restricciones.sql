@@ -2912,9 +2912,21 @@ ALTER TABLE orden_desembolso
         estado <> 'ACREDITADA'
      OR (acreditada_en IS NOT NULL AND referencia_proveedor IS NOT NULL));
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_entrega_viva
+-- R10-18 (EJEC10, 2026-12-02): una orden CANCELADA (anulada con cuatro ojos) tampoco es viva: la anulacion libera
+-- la entrega. Cambia el predicado, asi que el indice va con nombre nuevo y el anterior se retira (un
+-- CREATE ... IF NOT EXISTS no le cambia el predicado a uno que ya existe). RETENIDA sigue viva: una orden con la
+-- cuenta en duda no deja emitir otra hasta que alguien la resuelva.
+DROP INDEX IF EXISTS uq_orden_desembolso_entrega_viva;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_viva_por_entrega
   ON orden_desembolso (entrega_id)
-  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA'));
+  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA'));
+
+-- R10-18 · quien anulo, cuando y por que van con la anulacion, y solo con ella.
+ALTER TABLE orden_desembolso DROP CONSTRAINT IF EXISTS ck_orden_desembolso_anulada;
+ALTER TABLE orden_desembolso
+  ADD CONSTRAINT ck_orden_desembolso_anulada CHECK (
+        (estado = 'CANCELADA' AND anulada_por IS NOT NULL AND anulada_en IS NOT NULL AND motivo_anulacion IS NOT NULL)
+     OR (estado <> 'CANCELADA' AND anulada_por IS NULL AND anulada_en IS NULL AND motivo_anulacion IS NULL));
 
 ALTER TABLE intento_desembolso DROP CONSTRAINT IF EXISTS uq_intento_desembolso_numero;
 ALTER TABLE intento_desembolso DROP CONSTRAINT IF EXISTS ck_intento_desembolso_fallo;
@@ -2949,27 +2961,57 @@ CREATE OR REPLACE FUNCTION entregas.fn_ent_usuario_beneficiario(p_entrega_id UUI
    WHERE e.id = p_entrega_id;
 $$ LANGUAGE sql STABLE SET search_path = entregas;
 
-CREATE OR REPLACE FUNCTION fn_des_validar_cuenta_destino() RETURNS trigger AS $$
-DECLARE v_estado VARCHAR(15); v_bloqueada TIMESTAMPTZ; v_titular UUID; v_beneficiario UUID; v_ref VARCHAR(120);
+-- R10-18 (EJEC10, 2026-12-02) · ¿la cuenta destino sigue apta para recibir ESTA entrega? NULL si lo esta; si no, el
+-- motivo (sin ningun dato de la cuenta). La misma pregunta vale al crear la orden y en cada paso que la acerca a la
+-- plata: antes solo se hacia en el INSERT, y una cuenta que dejaba de estar verificada con la orden en vuelo se
+-- acreditaba igual. CU-28 la consulta antes de acreditar o reintentar; el trigger es la barrera de la base.
+CREATE OR REPLACE FUNCTION entregas.fn_des_cuenta_no_apta(p_cuenta_id UUID, p_entrega_id UUID) RETURNS TEXT AS $$
+DECLARE v_estado VARCHAR(15); v_bloqueada TIMESTAMPTZ; v_titular UUID; v_ref VARCHAR(120); v_beneficiario UUID;
 BEGIN
   SELECT estado_verificacion, bloqueada_hasta, usuario_id, verificacion_ref
     INTO v_estado, v_bloqueada, v_titular, v_ref
-    FROM cuenta_bancaria_beneficiario WHERE id = NEW.cuenta_destino_id;
+    FROM entregas.cuenta_bancaria_beneficiario WHERE id = p_cuenta_id;
   IF v_estado IS DISTINCT FROM 'VERIFICADA' THEN
-    RAISE EXCEPTION 'R-DES-02: la cuenta destino % no está verificada (%)',
-                    NEW.cuenta_destino_id, COALESCE(v_estado, 'inexistente');
+    RETURN 'NO_VERIFICADA';
   END IF;
   -- R10-14: verificada por un verificador, no por su titular.
   IF v_ref IS NULL THEN
-    RAISE EXCEPTION 'R-DES-02: la cuenta destino % no tiene referencia del verificador', NEW.cuenta_destino_id;
+    RETURN 'SIN_REFERENCIA_DEL_VERIFICADOR';
   END IF;
   IF v_bloqueada IS NOT NULL AND v_bloqueada > now() THEN
-    RAISE EXCEPTION 'R-DES-02: la cuenta destino está en enfriamiento hasta %', v_bloqueada;
+    RETURN 'EN_ENFRIAMIENTO';
   END IF;
-  v_beneficiario := entregas.fn_ent_usuario_beneficiario(NEW.entrega_id);
+  v_beneficiario := entregas.fn_ent_usuario_beneficiario(p_entrega_id);
   IF v_beneficiario IS NULL OR v_titular IS DISTINCT FROM v_beneficiario THEN
-    RAISE EXCEPTION 'R-DES-02: la cuenta destino % no es del beneficiario de la entrega %',
-                    NEW.cuenta_destino_id, NEW.entrega_id;
+    RETURN 'NO_ES_DEL_BENEFICIARIO';
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql STABLE SET search_path = entregas;
+
+-- R-DES-02 en la base: al crear la orden y en cada paso hacia la plata (enviar, reintentar, acreditar). Y R-SEG-04
+-- en la anulacion (R10-18): solo se anula una orden RETENIDA, y no la anula quien la emitio.
+CREATE OR REPLACE FUNCTION fn_des_validar_cuenta_destino() RETURNS trigger AS $$
+DECLARE v_motivo TEXT; v_ejecutor UUID;
+BEGIN
+  IF TG_OP = 'UPDATE' AND NEW.estado IS NOT DISTINCT FROM OLD.estado THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.estado = 'CANCELADA' THEN
+    IF OLD.estado <> 'RETENIDA' THEN
+      RAISE EXCEPTION 'R-DES-07: solo se anula una orden RETENIDA (esta en %)', OLD.estado;
+    END IF;
+    SELECT ejecutada_por INTO v_ejecutor FROM entrega_fondo WHERE id = NEW.entrega_id;
+    IF NEW.anulada_por IS NOT DISTINCT FROM v_ejecutor THEN
+      RAISE EXCEPTION 'R-SEG-04: quien emitio la orden % no la anula', NEW.id;
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'INSERT' OR NEW.estado IN ('CREADA', 'ENVIADA_A_PROVEEDOR', 'EN_PROCESO', 'ACREDITADA') THEN
+    v_motivo := entregas.fn_des_cuenta_no_apta(NEW.cuenta_destino_id, NEW.entrega_id);
+    IF v_motivo IS NOT NULL THEN
+      RAISE EXCEPTION 'R-DES-02: la cuenta destino % no esta apta para la entrega % (%)',
+                      NEW.cuenta_destino_id, NEW.entrega_id, v_motivo;
+    END IF;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
@@ -2977,9 +3019,10 @@ END $$ LANGUAGE plpgsql;
 -- R10-17: la version anterior vivia en el esquema de reglas; se retira una vez que el trigger usa la de entregas.
 DROP FUNCTION IF EXISTS aportes.fn_ent_usuario_beneficiario(UUID);
 
+-- R10-18: tambien en UPDATE OF estado (antes solo BEFORE INSERT).
 DROP TRIGGER IF EXISTS tg_orden_desembolso_cuenta_verificada ON orden_desembolso;
 CREATE TRIGGER tg_orden_desembolso_cuenta_verificada
-  BEFORE INSERT ON orden_desembolso
+  BEFORE INSERT OR UPDATE OF estado ON orden_desembolso
   FOR EACH ROW EXECUTE FUNCTION fn_des_validar_cuenta_destino();
 
 -- R-DES-03 · el fondeo del pozo cuadra y el pendiente es la deuda conservada

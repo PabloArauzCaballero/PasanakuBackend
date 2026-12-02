@@ -217,7 +217,7 @@ class CU28RechazosTest extends BaseDeEntregas {
                                 'des-01-otra')
                         """
                                 .formatted(c.entregaId(), c.proveedorId(), c.cuentaId())))
-                .contains("uq_orden_desembolso_entrega_viva");
+                .contains("uq_orden_desembolso_viva_por_entrega");
     }
 
     @Test

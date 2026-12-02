@@ -40,4 +40,24 @@ class TopeDeConvivenciaTest {
         assertThatThrownBy(() -> con("2026-12-15T00:00:00")).isInstanceOf(IllegalStateException.class);
         assertThatThrownBy(() -> con("el quince")).isInstanceOf(IllegalStateException.class);
     }
+
+    @Test
+    @DisplayName("rechaza · R10-20: sin la variable de entorno el application.yml real no trae un corte por omision:"
+            + " la propiedad no se resuelve y el servicio no arranca (regla 90.3.4)")
+    void sinVariableNoHayCortePorOmision() throws java.io.IOException {
+        var entorno = new org.springframework.core.env.StandardEnvironment();
+        // Solo el archivo de configuracion: ni variables de entorno ni propiedades del sistema de la maquina.
+        entorno.getPropertySources()
+                .remove(org.springframework.core.env.StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME);
+        entorno.getPropertySources()
+                .remove(org.springframework.core.env.StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME);
+        for (var fuente : new org.springframework.boot.env.YamlPropertySourceLoader()
+                .load("application", new org.springframework.core.io.ClassPathResource("application.yml"))) {
+            entorno.getPropertySources().addLast(fuente);
+        }
+
+        assertThatThrownBy(() -> entorno.getProperty("aportaya.step-up.operadores.exigido-desde"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("STEP_UP_EXIGIDO_DESDE");
+    }
 }

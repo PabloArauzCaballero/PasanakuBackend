@@ -292,3 +292,42 @@ permiso o evidencia ADMIN v2 válida, entonces recibe 403 con código de contrat
 | H10.S1.M1 | Prueba: un PARTICIPANTE con evidencia ADMIN v2 válida aprueba / rechaza → AP-CU11-17 y la orden sigue EN_REVISION | roja antes | `:servicios:nucleo-financiero:integrationTest --tests '*CU11AprobacionStepUpTest*'` | HECHO (`evidencia/h10-actor-operador-nucleo.txt`: antes «AP-CU11-01 esa orden no existe» por RLS) |
 | H10.S1.M2 | Chequeo del actor en `ResolucionDeRetiro` antes de la base + 403 + contrato | verde; suites | `integrationTest` + `webTest` | HECHO (suites de núcleo en verde; 8 pruebas heredadas que aprobaban como participante, corregidas) |
 | H10.S1.M3 | `ci_pasos.sh` + regresión núcleo `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno» | comandos | HECHO (`evidencia/h10-ci-regresion.txt`) |
+
+## H11 — R10-18: órdenes en vuelo hacia una cuenta degradada (REV-10 3.ª pasada @2d8b04b9) · 2026-12-02
+**CA:** Dada una orden viva (ENVIADA_A_PROVEEDOR / EN_PROCESO) cuya cuenta destino ya no está apta (no VERIFICADA, sin
+`verificacion_ref`, en enfriamiento o de otro titular), cuando llega la respuesta del proveedor, entonces la orden NO se
+acredita: pasa a `RETENIDA`, la entrega no queda ENTREGADA, no sale `desembolso_acreditado` (que lleva el asiento) y se
+abre una incidencia del sistema; la base rechaza acreditar con cualquier rol. Cuando la corrección R10-14 degrada una
+cuenta, sus órdenes vivas quedan `RETENIDA` con rastro y conteo. Un operador distinto de quien emitió, con step-up, puede
+anular una orden `RETENIDA` sin pago informado: pasa a `CANCELADA` y la entrega vuelve a admitir una orden.
+**DoD:** pruebas con rol real `svc_entregas` rojas antes y verdes después (incluida base con historia); contrato 2.6.0 +
+clientes + Postman + catálogo; `ci_pasos.sh`; regresión entregas `--rerun-tasks`.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H11.S1.M1 | Pruebas rojas: acreditar con cuenta degradada; la corrección R10-14 deja órdenes vivas; anular | rojas antes | `:servicios:entregas:integrationTest --tests '*CU28OrdenEnVuelo*'` | TODO |
+| H11.S1.M2 | Fuente única: estado `RETENIDA`, columnas de anulación, tipo de incidencia, índice de orden viva sin CANCELADA, función `entregas.fn_des_cuenta_no_apta`, trigger también en UPDATE, cuatro ojos en la base, corrección R10-14 extendida | `generar_ddl.py` + `aplicar.sql` dos veces sin error, deriva en verde | `python scripts/generar_ddl.py && psql -f sql/aplicar.sql` ×2 | TODO |
+| H11.S1.M3 | `anotarRespuesta` re-verifica la cuenta antes de acreditar o reintentar; respuesta tardía sobre CANCELADA no acredita | M1 verde | integrationTest | TODO |
+| H11.S1.M4 | Caso de uso + endpoint `POST /desembolsos/{ordenId}/anulacion` (operador, permiso, step-up acto ANULAR_DESEMBOLSO, cuatro ojos, idempotente por estado) con matriz negativa | verde | integrationTest + webTest | TODO |
+| H11.S1.M5 | Contrato 2.6.0 + clientes Angular/Dart + Postman + catálogo regenerados | generadores sin diff pendiente | `ci_pasos.sh` | TODO |
+
+## H12 — R10-20: el corte del step-up sin valor por omisión · 2026-12-02
+**CA:** Dado entregas o núcleo sin `*_STEP_UP_EXIGIDO_DESDE`, cuando arranca, entonces falla con un mensaje que nombra la
+propiedad (regla 90.3.4); el comentario de `ExigenciaDeStepUp` nombra la ruta real.
+**DoD:** prueba de arranque sin la variable, roja antes y verde después, en los dos servicios.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H12.S1.M1 | Prueba de arranque sin la propiedad (entregas y núcleo) | roja antes | `--tests '*TopeDeConvivencia*'` | TODO |
+| H12.S1.M2 | Sin omisión en `application.yml` y en el compose de Coolify (`:?`), comentario corregido | verde | ídem + `ci_pasos.sh` | TODO |
+| H12.S1.M3 | `ci_pasos.sh` + regresión entregas y núcleo `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno» | comandos | TODO |
+
+Decisiones H11 (registradas, a confirmar con Pablo):
+- Contra-asiento: no corresponde. El único asiento de un desembolso viaja en `entregas.desembolso_acreditado`
+  (núcleo solo consume ese evento); una orden RETENIDA o CANCELADA nunca lo emitió.
+- Una orden RETENIDA con pago informado por el proveedor (`referencia_proveedor` presente) NO se anula: la plata salió y
+  anularla habilitaría un segundo pago. Queda la incidencia CRITICA para recuperar (DECISION_REQUIRED, P-14/P-25).
+- La anulación no le avisa al proveedor (no hay integración, P-14): una respuesta tardía de pago sobre una CANCELADA no
+  acredita y abre incidencia CRITICA.

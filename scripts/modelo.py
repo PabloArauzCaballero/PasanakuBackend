@@ -393,6 +393,10 @@ CK_AMPLIADOS = {
     # ficha del participante y el correo como datos cuya lectura deja rastro.
     "bloqueo_cuenta": ["motivo"],
     "registro_acceso_datos": ["tipo_dato"],
+    # 2026-12-02: EJEC10 (R10-18) — RETENIDA, la orden en vuelo cuya cuenta destino dejo de estar apta, y la
+    # incidencia que la acompana. Sin estas entradas la base ya aplicada no acepta los valores nuevos.
+    "orden_desembolso": ["estado"],
+    "incidencia_entrega": ["tipo"],
 }
 
 # CHECK de enumerado que se ESTRECHO despues de que existieran bases: un valor sale del

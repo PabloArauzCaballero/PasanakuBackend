@@ -1,0 +1,123 @@
+package bo.aportaya.entregas.infraestructura;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.jooq.JSONB;
+import org.jooq.impl.DSL;
+import org.springframework.stereotype.Component;
+
+/**
+ * R10-18 · la orden de desembolso que no puede seguir hacia la plata: retenerla, anularla y dejar la incidencia que
+ * una persona resuelve. La barrera es la base ({@code tg_orden_desembolso_cuenta_verificada}, R-DES-02 / R-DES-07);
+ * esto da el camino ordenado y el mensaje del contrato antes de que el trigger lo corte.
+ */
+@Component
+public class RetencionDeOrdenRepositorio {
+
+    private static final String TIPO = "CUENTA_DESTINO_NO_VERIFICADA";
+
+    private static <T> Optional<T> valor(DSLContext dsl, Class<T> tipo, String sql, Object... parametros) {
+        var fila = dsl.fetchOne(sql, parametros);
+        return fila == null ? Optional.empty() : Optional.ofNullable(fila.get(0, tipo));
+    }
+
+    /** Vacio si la cuenta sigue apta para esa entrega; si no, el motivo (un codigo, nunca un dato de la cuenta). */
+    public Optional<String> motivoNoApta(DSLContext dsl, UUID cuentaId, UUID entregaId) {
+        return valor(dsl, String.class, "SELECT entregas.fn_des_cuenta_no_apta(?, ?)", cuentaId, entregaId);
+    }
+
+    /**
+     * Pasa la orden a RETENIDA desde un estado vivo. Con {@code referenciaProveedor}: el proveedor informo el pago y
+     * queda anotado (una retenida con pago informado ya no se anula).
+     */
+    public boolean retener(DSLContext dsl, UUID ordenId, List<String> desde, String referenciaProveedor) {
+        var cambio = dsl.update(DSL.table(DSL.name("entregas", "orden_desembolso")))
+                .set(DSL.field("estado", String.class), "RETENIDA");
+        if (referenciaProveedor != null) {
+            cambio = cambio.set(DSL.field("referencia_proveedor", String.class), referenciaProveedor);
+        }
+        return cambio.where(DSL.field("id", UUID.class)
+                                .eq(ordenId)
+                                .and(DSL.field("estado", String.class).in(desde)))
+                        .execute()
+                == 1;
+    }
+
+    /** Anota el pago que el proveedor informo sobre una orden ya detenida (RETENIDA o CANCELADA). */
+    public void anotarPagoInformado(DSLContext dsl, UUID ordenId, String referenciaProveedor) {
+        dsl.update(DSL.table(DSL.name("entregas", "orden_desembolso")))
+                .set(DSL.field("referencia_proveedor", String.class), referenciaProveedor)
+                .where(DSL.field("id", UUID.class).eq(ordenId))
+                .and(DSL.field("referencia_proveedor", String.class).isNull())
+                .execute();
+    }
+
+    public Optional<String> pagoInformado(DSLContext dsl, UUID ordenId) {
+        return valor(
+                dsl, String.class, "SELECT referencia_proveedor FROM entregas.orden_desembolso WHERE id = ?", ordenId);
+    }
+
+    public Optional<UUID> anuladaPor(DSLContext dsl, UUID ordenId) {
+        return valor(dsl, UUID.class, "SELECT anulada_por FROM entregas.orden_desembolso WHERE id = ?", ordenId);
+    }
+
+    /** Quien emitio la orden de la entrega: R-SEG-04 no le deja anularla. */
+    public Optional<UUID> ejecutorDe(DSLContext dsl, UUID entregaId) {
+        return valor(dsl, UUID.class, "SELECT ejecutada_por FROM entregas.entrega_fondo WHERE id = ?", entregaId);
+    }
+
+    /** La precondicion va en la escritura: solo una RETENIDA sin pago informado (regla 96.3.2). */
+    public boolean anular(DSLContext dsl, UUID ordenId, UUID anuladaPor, String motivo, OffsetDateTime ahora) {
+        return dsl.update(DSL.table(DSL.name("entregas", "orden_desembolso")))
+                        .set(DSL.field("estado", String.class), "CANCELADA")
+                        .set(DSL.field("anulada_por", UUID.class), anuladaPor)
+                        .set(DSL.field("anulada_en", OffsetDateTime.class), ahora)
+                        .set(DSL.field("motivo_anulacion", String.class), motivo)
+                        .where(DSL.field("id", UUID.class).eq(ordenId))
+                        .and(DSL.field("estado", String.class).eq("RETENIDA"))
+                        .and(DSL.field("referencia_proveedor", String.class).isNull())
+                        .execute()
+                == 1;
+    }
+
+    /** La abre el sistema (R-DES-06: sin autor, {@code origen = SISTEMA}). La descripcion no lleva datos de cuenta. */
+    public UUID abrirIncidencia(
+            DSLContext dsl,
+            UUID entregaId,
+            UUID ordenId,
+            String severidad,
+            String descripcion,
+            int slaHoras,
+            OffsetDateTime ahora) {
+        UUID id = UUID.randomUUID();
+        dsl.insertInto(DSL.table(DSL.name("entregas", "incidencia_entrega")))
+                .set(DSL.field("id", UUID.class), id)
+                .set(DSL.field("entrega_id", UUID.class), entregaId)
+                .set(DSL.field("tipo", String.class), TIPO)
+                .set(DSL.field("severidad", String.class), severidad)
+                .set(DSL.field("descripcion", String.class), descripcion)
+                .set(DSL.field("origen", String.class), "SISTEMA")
+                .set(DSL.field("estado", String.class), "ABIERTA")
+                .set(DSL.field("sla_horas", Short.class), (short) slaHoras)
+                .set(DSL.field("fecha_limite_sla", OffsetDateTime.class), ahora.plusHours(slaHoras))
+                .set(DSL.field("evidencias", JSONB.class), JSONB.valueOf("[{\"ordenId\":\"" + ordenId + "\"}]"))
+                .set(DSL.field("abierta_en", OffsetDateTime.class), ahora)
+                .execute();
+        return id;
+    }
+
+    /** Al anular, las incidencias abiertas de la cuenta de esa entrega quedan resueltas con el motivo. */
+    public int resolverIncidencias(DSLContext dsl, UUID entregaId, String resolucion, OffsetDateTime ahora) {
+        return dsl.update(DSL.table(DSL.name("entregas", "incidencia_entrega")))
+                .set(DSL.field("estado", String.class), "RESUELTA")
+                .set(DSL.field("resolucion", String.class), resolucion)
+                .set(DSL.field("resuelta_en", OffsetDateTime.class), ahora)
+                .where(DSL.field("entrega_id", UUID.class).eq(entregaId))
+                .and(DSL.field("tipo", String.class).eq(TIPO))
+                .and(DSL.field("estado", String.class).in("ABIERTA", "EN_GESTION", "ESCALADA"))
+                .execute();
+    }
+}

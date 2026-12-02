@@ -49,6 +49,8 @@ class ArranqueTest {
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
+        // R10-20: sin omision en el application.yml; la prueba declara el corte como lo haria el entorno.
+        registro.add("NUCLEO_STEP_UP_EXIGIDO_DESDE", () -> "2026-12-15T00:00:00Z");
         // La cuenta espejo de la custodia es del entorno. Aca alcanza con que exista:
         // lo que se comprueba es que el proceso la EXIGE para arrancar.
         registro.add("CUENTA_PUENTE_CUSTODIA", () -> "00000000-0000-0000-0000-0000000000c0");

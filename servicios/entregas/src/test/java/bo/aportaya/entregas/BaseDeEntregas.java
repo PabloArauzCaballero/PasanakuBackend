@@ -171,10 +171,12 @@ abstract class BaseDeEntregas {
                 cuentas,
                 new FondeoRepositorio(),
                 stepUpEnConvivencia,
+                new bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio(),
                 outbox,
                 Reloj.delSistema(),
                 INTENTOS_MAXIMOS,
-                Duration.ofMinutes(15));
+                Duration.ofMinutes(15),
+                Duration.ofHours(24));
     }
 
     /**

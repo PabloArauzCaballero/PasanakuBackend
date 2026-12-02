@@ -1,13 +1,16 @@
 package bo.aportaya.entregas.web;
 
+import bo.aportaya.entregas.aplicacion.CU28AnularOrden;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso;
 import bo.aportaya.entregas.aplicacion.ConsultarDesembolsos;
 import bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta;
 import bo.aportaya.entregas.web.generado.DesembolsosApi;
 import bo.aportaya.entregas.web.generado.modelo.DesembolsoEnLista;
+import bo.aportaya.entregas.web.generado.modelo.EntradaAnulacionDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.EntradaOrdenDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.EntradaRespuestaDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeDesembolsos;
+import bo.aportaya.entregas.web.generado.modelo.SalidaAnulacionDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.SalidaIntentoDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.SalidaOrdenDesembolso;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -38,14 +41,17 @@ public class DesembolsosController implements DesembolsosApi {
     private final SesionDeLaPeticion sesion;
     private final MedidaDeCuenta medidaDeCuenta;
     private final bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas;
+    private final CU28AnularOrden anulacion;
 
     public DesembolsosController(
             CU28EmitirDesembolso cu28,
+            CU28AnularOrden anulacion,
             ConsultarDesembolsos consultas,
             SesionDeLaPeticion sesion,
             MedidaDeCuenta medidaDeCuenta,
             bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas) {
         this.cu28 = cu28;
+        this.anulacion = anulacion;
         this.consultas = consultas;
         this.sesion = sesion;
         this.medidaDeCuenta = medidaDeCuenta;
@@ -137,6 +143,21 @@ public class DesembolsosController implements DesembolsosApi {
 
         var estado = salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(estado).body(respuesta);
+    }
+
+    /** R10-18 · anular una orden RETENIDA: operador, ENTREGA_EJECUTAR, step-up y cuatro ojos (en el caso de uso). */
+    @Override
+    @Permiso("ENTREGA_EJECUTAR")
+    public ResponseEntity<SalidaAnulacionDesembolso> anularOrdenDesembolso(
+            UUID ordenId, EntradaAnulacionDesembolso cuerpo) {
+        Traza.marcarCasoDeUso("CU-28", ordenId.toString());
+        var salida = anulacion.anular(ordenId, cuerpo.getMotivo(), cuerpo.getEvidenciaMfa(), sesion.actual());
+        var respuesta = new SalidaAnulacionDesembolso();
+        respuesta.setOrdenId(salida.ordenId());
+        respuesta.setEntregaId(salida.entregaId());
+        respuesta.setEstado(SalidaAnulacionDesembolso.EstadoEnum.fromValue(salida.estado()));
+        respuesta.setEsNueva(salida.esNueva());
+        return ResponseEntity.ok(respuesta);
     }
 
     /**

@@ -207,8 +207,10 @@ COMUNES_DESPLEGADO = {
     "KAFKA_URL": "kafka:9092",
     "JWKS_URI": "http://identidad:8080/.well-known/jwks.json",
     # B-20 (EJEC10): fin de la convivencia del step-up de operador; el entorno lo puede mover sin tocar el repo.
-    "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "${ENTREGAS_STEP_UP_EXIGIDO_DESDE:-2026-12-15T00:00:00Z}",
-    "NUCLEO_STEP_UP_EXIGIDO_DESDE": "${NUCLEO_STEP_UP_EXIGIDO_DESDE:-2026-12-15T00:00:00Z}",
+    # R10-20: SIN omision (`${X}` a secas, Coolify la pide siempre): la fecha la decide Pablo (P-18) y un valor
+    # inventado por el compose seria el mismo defecto que la omision del application.yml (regla 90.3.4).
+    "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "${ENTREGAS_STEP_UP_EXIGIDO_DESDE}",
+    "NUCLEO_STEP_UP_EXIGIDO_DESDE": "${NUCLEO_STEP_UP_EXIGIDO_DESDE}",
 }
 
 DE_ENTORNO = {

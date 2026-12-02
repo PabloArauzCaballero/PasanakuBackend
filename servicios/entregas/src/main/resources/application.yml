@@ -69,6 +69,10 @@ aportaya:
     # Una cuenta recien verificada espera antes de poder recibir: es la ventana en la
     # que el titular real alcanza a darse cuenta si alguien registro una que no es suya.
     enfriamiento: PT24H
+  incidencia-cuenta-destino:
+    # SINTETICO (R10-18, a confirmar con operaciones): plazo para resolver una orden de desembolso RETENIDA porque su
+    # cuenta destino dejo de estar apta con la orden en vuelo. Mismo valor que usa la correccion R10-14 generada.
+    sla: PT24H
   incidencia-fondo:
     # SINTETICO (ambiguedad del carril C): plazo para resolver un faltante extraordinario de caja.
     # Lo fija operaciones; este valor solo permite arrancar y probar.
@@ -96,7 +100,7 @@ aportaya:
   # del plan). Una fecha invalida no arranca (regla 90.3.4).
   step-up:
     operadores:
-      exigido-desde: ${ENTREGAS_STEP_UP_EXIGIDO_DESDE:2026-12-15T00:00:00Z}
+      exigido-desde: ${ENTREGAS_STEP_UP_EXIGIDO_DESDE}
 
 management:
   endpoint:

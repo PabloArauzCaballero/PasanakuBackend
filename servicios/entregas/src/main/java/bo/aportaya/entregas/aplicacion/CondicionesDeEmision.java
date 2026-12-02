@@ -150,7 +150,7 @@ final class CondicionesDeEmision {
     /** Lo que rechaza la base, con el codigo del contrato; lo demas sigue su camino (409 o 500 del manejador comun). */
     static RuntimeException traducir(org.jooq.exception.DataAccessException rechazo) {
         String mensaje = String.valueOf(rechazo.getMessage());
-        if (mensaje.contains("uq_orden_desembolso_entrega_viva")) {
+        if (mensaje.contains("uq_orden_desembolso_viva_por_entrega")) {
             return new OrdenVivaExistente(null);
         }
         if (mensaje.contains("ck_entrega_segregacion")) {
