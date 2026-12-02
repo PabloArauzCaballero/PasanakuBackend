@@ -1,0 +1,15 @@
+$ psql -c "\d nucleo_financiero.cierre_diario"  # base con el esquema de dev (antes)
+    column_name    |        data_type         | is_nullable 
+-------------------+--------------------------+-------------
+ id                | uuid                     | NO
+ fecha             | date                     | NO
+ total_recaudado   | numeric                  | NO
+ total_conciliado  | numeric                  | NO
+ total_excepciones | numeric                  | NO
+ cantidad_pagos    | integer                  | NO
+ cuadrado          | boolean                  | NO
+ cerrado_por       | uuid                     | NO
+ cerrado_en        | timestamp with time zone | NO
+ reabierto_en      | timestamp with time zone | YES
+(10 rows)
+

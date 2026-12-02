@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e-real/mesa-de-entrega.real.ts:165:5 › D · re-ejecutable: rechazos reales, fondeo idempotente, con pendiente sin autorizar y autorización rechazada (52.5s)
+
+  1 passed (53.1s)

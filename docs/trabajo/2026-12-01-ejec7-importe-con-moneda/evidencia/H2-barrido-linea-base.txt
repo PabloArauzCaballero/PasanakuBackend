@@ -1,0 +1,76 @@
+servicios/aportes/src/main/resources/openapi/aportes.yaml:799	EntradaProveedor.comisionFija	(string decimal)
+servicios/aportes/src/main/resources/openapi/aportes.yaml:800	EntradaProveedor.comisionPorcentual	(string decimal)
+# servicios/aportes/src/main/resources/openapi/aportes.yaml: 2 importe(s) sin moneda
+servicios/auditoria/src/main/resources/openapi/auditoria.yaml:1023	PaginaDeTablasDelCatalogo.total	(integer)
+servicios/auditoria/src/main/resources/openapi/auditoria.yaml:1024	PaginaDeTablasDelCatalogo.totalPaginas	(integer)
+servicios/auditoria/src/main/resources/openapi/auditoria.yaml:1051	OutboxDeServicio.pendientes	(integer)
+servicios/auditoria/src/main/resources/openapi/auditoria.yaml:1084	PaginaDeIncidentesOperativos.total	(integer)
+servicios/auditoria/src/main/resources/openapi/auditoria.yaml:1085	PaginaDeIncidentesOperativos.totalPaginas	(integer)
+servicios/auditoria/src/main/resources/openapi/auditoria.yaml:1402	PaginaDeBitacora.totalAproximado	(integer)
+servicios/auditoria/src/main/resources/openapi/auditoria.yaml:1437	CatalogoOperativoResumen.totalElementos	(integer)
+servicios/auditoria/src/main/resources/openapi/auditoria.yaml:1454	CatalogoOperativoDetalle.totalElementos	(integer)
+# servicios/auditoria/src/main/resources/openapi/auditoria.yaml: 8 importe(s) sin moneda
+servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml:1278	SalidaDiligencia.limitesNuevos.items.monto	(string decimal)
+servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml:1366	SalidaAlcance.limitesSandbox.montoOperacion	(string decimal)
+servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml:1522	ReclamoEnBandeja.montoReclamado	(string decimal)
+servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml:1592	ReporteRegulatorioEnLista.montoTotal	(string decimal)
+servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml:1787	EntradaPruebaDeContinuidad.perdidaCuantificada	(string decimal)
+# servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml: 5 importe(s) sin moneda
+# servicios/entregas/src/main/resources/openapi/entregas.yaml: 0 importe(s) sin moneda
+servicios/erp/src/main/resources/openapi/erp.yaml:1147	SalidaCorrida.totalmenteDepreciados	(integer)
+# servicios/erp/src/main/resources/openapi/erp.yaml: 1 importe(s) sin moneda
+servicios/garantia/src/main/resources/openapi/garantia.yaml:769	RestriccionVigente.montoQueLaLevanta	(string decimal)
+servicios/garantia/src/main/resources/openapi/garantia.yaml:930	EntradaDevolucionFondo.deudasVivas	(integer)
+# servicios/garantia/src/main/resources/openapi/garantia.yaml: 2 importe(s) sin moneda
+servicios/grupos/src/main/resources/openapi/grupos.yaml:1379	SalidaGrupo.fondoPorPeriodo	(string decimal)
+# servicios/grupos/src/main/resources/openapi/grupos.yaml: 1 importe(s) sin moneda
+servicios/identidad/src/main/resources/openapi/identidad.yaml:3092	PaginaDeAccesos.total	(integer)
+servicios/identidad/src/main/resources/openapi/identidad.yaml:3093	PaginaDeAccesos.totalPaginas	(integer)
+# servicios/identidad/src/main/resources/openapi/identidad.yaml: 2 importe(s) sin moneda
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:489	Condiciones.tasaNominalAnual	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:491	Condiciones.penalizacionAnticipo	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:495	Condiciones.tasaRetencion	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:496	Condiciones.tasaComisionExito	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:568	Valoracion.cuotas	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:569	Valoracion.valorCuota	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:584	DetalleDpf.tasaNominalAnual	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:623	EntradaRescate.cuotas	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:643	SalidaRescate.cuotas	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:719	SalidaComision.cuotas	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:720	SalidaComision.valorCuota	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:722	SalidaComision.marcaMaximaPrevia	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:723	SalidaComision.tasa	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:726	SalidaComision.cuotaNetaEstimada	(string decimal)
+servicios/inversiones/src/main/resources/openapi/inversiones.yaml:727	SalidaComision.marcaMaximaNueva	(string decimal)
+# servicios/inversiones/src/main/resources/openapi/inversiones.yaml: 15 importe(s) sin moneda
+servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml:549	PaginaDeAvisosInternos.totalNoLeidos	(integer)
+# servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml: 1 importe(s) sin moneda
+servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml:1282	ConciliacionEnLista.ratioCobertura	(string decimal)
+servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml:1344	CierreDiarioEnLista.totalRecaudado	(string decimal)
+servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml:1345	CierreDiarioEnLista.totalConciliado	(string decimal)
+servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml:1346	CierreDiarioEnLista.totalExcepciones	(string decimal)
+servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml:1371	ReversoEnLista.montoReversado	(string decimal)
+# servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml: 5 importe(s) sin moneda
+servicios/organizador/src/main/resources/openapi/organizador.yaml:697	Habilitacion.limiteDeMonto	(string decimal)
+servicios/organizador/src/main/resources/openapi/organizador.yaml:719	EntradaPostulacion.reputacion	(string decimal)
+servicios/organizador/src/main/resources/openapi/organizador.yaml:871	Metrica.valor	(string decimal)
+servicios/organizador/src/main/resources/openapi/organizador.yaml:872	Metrica.meta	(string decimal)
+servicios/organizador/src/main/resources/openapi/organizador.yaml:873	Metrica.peso	(string decimal)
+servicios/organizador/src/main/resources/openapi/organizador.yaml:891	EntradaEvaluacion.morosidad	(string decimal)
+servicios/organizador/src/main/resources/openapi/organizador.yaml:892	EntradaEvaluacion.tasaFinalizacion	(string decimal)
+servicios/organizador/src/main/resources/openapi/organizador.yaml:893	EntradaEvaluacion.satisfaccion	(string decimal)
+servicios/organizador/src/main/resources/openapi/organizador.yaml:894	EntradaEvaluacion.tiempoRespuestaHoras	(string decimal)
+servicios/organizador/src/main/resources/openapi/organizador.yaml:896	EntradaEvaluacion.coberturasConsumidas	(integer)
+servicios/organizador/src/main/resources/openapi/organizador.yaml:898	EntradaEvaluacion.limiteDeMontoDelNivel	(string decimal)
+servicios/organizador/src/main/resources/openapi/organizador.yaml:907	SalidaEvaluacion.puntaje	(string decimal)
+# servicios/organizador/src/main/resources/openapi/organizador.yaml: 12 importe(s) sin moneda
+# servicios/publicidad/src/main/resources/openapi/publicidad.yaml: 0 importe(s) sin moneda
+servicios/tarifas/src/main/resources/openapi/tarifas.yaml:746	EntradaPublicacion.deltaIngresoEstimado	(string decimal)
+servicios/tarifas/src/main/resources/openapi/tarifas.yaml:772	EntradaLiquidacion.saldoDeLaCuentaDeIngresos	(string decimal)
+servicios/tarifas/src/main/resources/openapi/tarifas.yaml:780	SalidaLiquidacion.totalCobrado	(string decimal)
+servicios/tarifas/src/main/resources/openapi/tarifas.yaml:781	SalidaLiquidacion.ingresoNeto	(string decimal)
+servicios/tarifas/src/main/resources/openapi/tarifas.yaml:878	SimulacionDeTarifario.deltaIngresoEstimado	(string decimal)
+# servicios/tarifas/src/main/resources/openapi/tarifas.yaml: 5 importe(s) sin moneda
+servicios/transparencia/src/main/resources/openapi/transparencia.yaml:973	HechosDelUsuario.aportesPuntualesConsecutivos	(integer)
+# servicios/transparencia/src/main/resources/openapi/transparencia.yaml: 1 importe(s) sin moneda
+# TOTAL: 60

@@ -1,5 +1,7 @@
 # Pendientes — alta Atlas y sesión premium
 
+> **Nota 2026-12-01 (orquestadora):** este archivo es del trabajo del 2026-10-11 y no se actualiza más. El inventario vigente de brechas (traspaso + MVP) está en `docs/trabajo/2026-12-01-mvp-ciclo-central/INVENTARIO.md`; los ítems de móvil de acá que siguen abiertos están ahí como F-01 (grupos/detalle), F-02 (firma de release) y F-03 (recorridos H10.S2.M2–M6).
+
 Actualizado: 2026-10-14. Rama de trabajo: `codex/alta-atlas-sesion-premium-2026-10-11`.
 
 ## Estado

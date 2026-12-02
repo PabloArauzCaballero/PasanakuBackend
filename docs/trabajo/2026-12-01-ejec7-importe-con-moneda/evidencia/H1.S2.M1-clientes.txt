@@ -1,0 +1,49 @@
+$ ./gradlew :servicios:nucleo-financiero:generarClientes
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :servicios:nucleo-financiero:generarClienteAngular
+> Task :servicios:nucleo-financiero:generarClienteDart
+> Task :servicios:nucleo-financiero:generarClientes
+BUILD SUCCESSFUL in 1s
+(+ 357 avisos 'Error ... Renamed to ModelError' del generador por el esquema llamado Error; preexistentes, no son fallos)
+
+$ grep moneda en los modelos generados (Angular)
+clientes/angular/nucleo-financiero/model/cierreDiarioEnLista.ts:16:     * En la moneda de `moneda`.
+clientes/angular/nucleo-financiero/model/cierreDiarioEnLista.ts:20:     * En la moneda de `moneda`.
+clientes/angular/nucleo-financiero/model/cierreDiarioEnLista.ts:24:     * En la moneda de `moneda`.
+clientes/angular/nucleo-financiero/model/cierreDiarioEnLista.ts:28:     * 1.6.0 · ISO-4217 de los tres totales: la del recaudo del dia que informo aportes al cerrar. null cuando el cierre es anterior a 1.6.0 (cierre_diario no la guardaba) o el dia no tuvo recaudo: la UI muestra «moneda no registrada» y no supone BOB.
+clientes/angular/nucleo-financiero/model/cierreDiarioEnLista.ts:30:    moneda: CierreDiarioEnListaMonedaEnum | null;
+clientes/angular/nucleo-financiero/model/reversoEnLista.ts:20:     * En la moneda de `moneda`.
+clientes/angular/nucleo-financiero/model/reversoEnLista.ts:24:     * 1.6.0 · ISO-4217 del monto, la de la transaccion original del mayor (transaccion_billetera.moneda).
+clientes/angular/nucleo-financiero/model/reversoEnLista.ts:26:    moneda: ReversoEnListaMonedaEnum;
+
+$ grep moneda en los modelos generados (Dart)
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:31:    required  this.moneda,
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:68:      /// En la moneda de `moneda`.
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:81:      /// En la moneda de `moneda`.
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:94:      /// En la moneda de `moneda`.
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:107:      /// 1.6.0 · ISO-4217 de los tres totales: la del recaudo del dia que informo aportes al cerrar. null cuando el cierre es anterior a 1.6.0 (cierre_diario no la guardaba) o el dia no tuvo recaudo: la UI muestra «moneda no registrada» y no supone BOB.
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:110:    name: r'moneda',
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:116:  final CierreDiarioEnListaMonedaEnum? moneda;
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:189:      other.moneda == moneda &&
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:203:        (moneda == null ? 0 : moneda.hashCode) +
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:221:/// 1.6.0 · ISO-4217 de los tres totales: la del recaudo del dia que informo aportes al cerrar. null cuando el cierre es anterior a 1.6.0 (cierre_diario no la guardaba) o el dia no tuvo recaudo: la UI muestra «moneda no registrada» y no supone BOB.
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:222:enum CierreDiarioEnListaMonedaEnum {
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:223:    /// 1.6.0 · ISO-4217 de los tres totales: la del recaudo del dia que informo aportes al cerrar. null cuando el cierre es anterior a 1.6.0 (cierre_diario no la guardaba) o el dia no tuvo recaudo: la UI muestra «moneda no registrada» y no supone BOB.
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:226:    /// 1.6.0 · ISO-4217 de los tres totales: la del recaudo del dia que informo aportes al cerrar. null cuando el cierre es anterior a 1.6.0 (cierre_diario no la guardaba) o el dia no tuvo recaudo: la UI muestra «moneda no registrada» y no supone BOB.
+clientes/dart/nucleo-financiero/lib/src/model/cierre_diario_en_lista.dart:230:const CierreDiarioEnListaMonedaEnum(this.value);
+clientes/dart/nucleo-financiero/lib/src/model/reverso_en_lista.dart:35:    required  this.moneda,
+clientes/dart/nucleo-financiero/lib/src/model/reverso_en_lista.dart:116:      /// En la moneda de `moneda`.
+clientes/dart/nucleo-financiero/lib/src/model/reverso_en_lista.dart:129:      /// 1.6.0 · ISO-4217 del monto, la de la transaccion original del mayor (transaccion_billetera.moneda).
+clientes/dart/nucleo-financiero/lib/src/model/reverso_en_lista.dart:132:    name: r'moneda',
+clientes/dart/nucleo-financiero/lib/src/model/reverso_en_lista.dart:138:  final ReversoEnListaMonedaEnum moneda;
+clientes/dart/nucleo-financiero/lib/src/model/reverso_en_lista.dart:189:      other.moneda == moneda &&
+clientes/dart/nucleo-financiero/lib/src/model/reverso_en_lista.dart:203:        moneda.hashCode +
+clientes/dart/nucleo-financiero/lib/src/model/reverso_en_lista.dart:239:/// 1.6.0 · ISO-4217 del monto, la de la transaccion original del mayor (transaccion_billetera.moneda).
+clientes/dart/nucleo-financiero/lib/src/model/reverso_en_lista.dart:240:enum ReversoEnListaMonedaEnum {
+clientes/dart/nucleo-financiero/lib/src/model/reverso_en_lista.dart:241:    /// 1.6.0 · ISO-4217 del monto, la de la transaccion original del mayor (transaccion_billetera.moneda).
+clientes/dart/nucleo-financiero/lib/src/model/reverso_en_lista.dart:244:    /// 1.6.0 · ISO-4217 del monto, la de la transaccion original del mayor (transaccion_billetera.moneda).
+clientes/dart/nucleo-financiero/lib/src/model/reverso_en_lista.dart:248:const ReversoEnListaMonedaEnum(this.value);
+
+$ git status --short clientes/   (Angular y Dart estan en .gitignore salvo el barril dart)
+ M clientes/dart/nucleo-financiero/lib/aportaya_cliente_nucleofinanciero.dart
+(R7-11, corregido: el barril SI cambia — +3 exports de 1.4/1.5 que faltaban en dev: bloqueo_en_lista, pagina_de_bloqueos, salida_levantamiento_bloqueo. Ningun modelo nuevo de EJEC-7.)

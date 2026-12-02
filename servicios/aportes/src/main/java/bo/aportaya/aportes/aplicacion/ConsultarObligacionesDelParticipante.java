@@ -1,7 +1,7 @@
 package bo.aportaya.aportes.aplicacion;
 
-import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.dominio.ObligacionAPagar;
+import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.time.LocalDate;
@@ -57,8 +57,8 @@ public class ConsultarObligacionesDelParticipante {
         boolean hayMas = filas.size() > limite;
         List<ObligacionAPagar> items = hayMas ? filas.subList(0, limite) : filas;
         Optional<ObligacionAPagar> ultima = hayMas ? Optional.of(items.get(items.size() - 1)) : Optional.empty();
-        return Optional.of(new Pagina(
-                List.copyOf(items), ultima.map(ObligacionAPagar::vence), ultima.map(ObligacionAPagar::id)));
+        return Optional.of(
+                new Pagina(List.copyOf(items), ultima.map(ObligacionAPagar::vence), ultima.map(ObligacionAPagar::id)));
     }
 
     public record Pagina(

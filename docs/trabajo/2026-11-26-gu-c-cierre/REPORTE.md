@@ -42,3 +42,7 @@ Ninguno.
 ## Decisiones y ambigüedades
 - A6: enfriamiento post-reinscripción PT24H (supuesto, igual al de A1); confirmar con Pablo / cumplimiento.
 - A7: GU-17 requiere decisión de negocio/modelo.
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+El PLAN.md tenía H1.S3.M1 en A MEDIAS, pero este mismo reporte la lista en Completado con su comando y salida (`e2e/visual-cuenta.e2e.ts`, 42 passed, capturas miradas). Se alinea el plan a HECHO. La invitación (H6.S1.M2 de #522) sigue como brecha A-01 (EJEC-4).
