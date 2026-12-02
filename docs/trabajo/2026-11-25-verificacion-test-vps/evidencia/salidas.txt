@@ -1,0 +1,45 @@
+Salidas literales recortadas. VPS 161.97.85.216, 2026-11-25 21:09-21:13 (-04). Sin secretos ni datos de personas.
+
+== autodespliegue
+[2026-11-25T21:06:20] test avanzo: f957167 -> 2182ecd
+[2026-11-25T21:06:24] construyendo docker
+[2026-11-25T21:06:37] construyendo aplicar_esquema
+psql:/tmp/expandir.sql:32584: ERROR:  cannot drop inherited constraint "ck_registro_acceso_datos_tipo_dato" of relation "registro_acceso_datos_202601"
+esquema: la expansion fallo
+[2026-11-25T21:07:19] FALLA construyendo aplicar_esquema
+(mismo error a las 17:05:51 y 19:06:07)
+[2026-11-25T21:07:19] construyendo /opt/aportaya/bin/construir.sh
+
+== recursos
+/dev/sda1 290G 268G 22G 93% /      Mem 47Gi (disp. 21Gi)   Swap 3.8Gi de 4.0Gi   load 31-32
+Build Cache 92.89GB; Local Volumes 105GB (72.58GB "reclaimable")
+
+== kafka
+aportaya-kafka status=exited exit=1 oom=false fin=2026-11-21T14:53:32Z restart=unless-stopped
+err=failed to mount : mkdir /var/lib/docker/rootfs/overlayfs/ce9d...: no space left on device
+crear-topicos: 272 topicos en aportaya-kafka (kafka:9092), 3 a la vez
+Error response from daemon: container ce9d... is not running
+crear-topicos: no se pudo crear o configurar aportaya.identidad.revocacion
+exit=5
+
+== servicios
+identidad, cumplimiento, gateway: Up 22 hours (healthy)
+aportes: restarts=1792  -> Falta APORTES_WEBHOOK_SECRETO (en el contenedor: <vacia>)
+auditoria: restarts=1137 -> No resolvable bootstrap urls given in bootstrap.servers
+Created (nunca arrancaron): transparencia publicidad tarifas organizador inversiones notificaciones
+  nucleo-financiero garantia erp grupos entregas
+movil, backoffice, web: Up 21 hours (healthy)
+postgres, pgbouncer, minio, redis: Up 3 weeks (healthy)
+
+== base (sesion de solo lectura)
+identidad.alcance_invitacion | 0
+identidad.asignacion_rol | 8
+identidad.rol | 32
+identidad.rol_permiso | 165
+grupos.invitacion existe (fuera del esquema identidad); politica_medida_cuenta: no existe
+app.entorno: <sin marca>; sin ajustes por rol/base
+
+== salud
+identidad /actuator/health/readiness: {"status":"UP"}  (no expone componentes)
+identidad WARN: Couldn't resolve server kafka:9092 from bootstrap.servers
+https aportaya 200 | backoffice.aportaya 200 | app.aportaya 200 | api.aportaya 404 (raiz)

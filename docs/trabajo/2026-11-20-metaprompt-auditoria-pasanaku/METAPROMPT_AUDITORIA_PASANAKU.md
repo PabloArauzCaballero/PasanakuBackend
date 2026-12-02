@@ -1,14 +1,29 @@
 # Metaprompt — Auditoría profunda por módulo (Pasanaku / AportaYa)
 
-Cómo se usa: cada persona copia el bloque de abajo, completa los tres parámetros del inicio y lo
-envía a su agente, en una sesión abierta en la raíz del monorepo `Pasanaku`. El agente devuelve un
-único entregable: `AUDITORIA-<modulo>.md`.
+Cómo se usa (pensado para correr en la nube, una sesión por lote, sin nadie mirando): se abre una
+sesión de Claude Code en la nube sobre el repositorio `PabloArauzCaballero/PasanakuBackend`, se
+pega el bloque de abajo con el MÓDULO elegido de la tabla, y se la deja correr. La sesión no
+necesita nada de tu máquina: clona el repo, audita `origin/test`, escribe el informe, lo sube a su
+propia rama y termina. Vos leés el `.md` desde esa rama. El entregable es un único archivo:
+`AUDITORIA-<modulo>.md`, más un `PLAN.md` y un `REPORTE.md` mínimos que exige el repo.
 
-Al repartir los módulos: asignarlos por dominio de negocio y sin solapamiento, y darle dueño
-también al código transversal (`plataforma/*`, `packages/*`, `contratos/`, `sql/`), que es lo que
-todos consumen. Dos módulos tienen dueño obligatorio porque el flujo nuevo los atraviesa:
-`aportes` + `nucleo-financiero` (cobro por QR y mayor) y `garantia` + `entregas` (respaldo,
-cobertura y entrega del pozo).
+Lotes recomendados (disjuntos; una sesión de nube por fila, todas pueden correr a la vez porque
+cada una escribe solo en su carpeta y en su rama):
+
+| Lote | MÓDULO (valor para el parámetro) | Alcance |
+|---|---|---|
+| L1 | `aportes-nucleo-financiero` | `servicios/aportes`, `servicios/nucleo-financiero`, sus tablas, pactos y pantallas de cobro/billetera |
+| L2 | `garantia-entregas` | `servicios/garantia`, `servicios/entregas`, `sql/10_tablas/08_garantia_incumplimiento`, pantallas que los consumen |
+| L3 | `grupos-organizador` | `servicios/grupos`, `servicios/organizador`, alta, admisión, inicio, sorteo, postulaciones |
+| L4 | `identidad-cumplimiento` | `servicios/identidad`, `servicios/cumplimiento`, KYC, UIF/ASFI, retiros con doble aprobación |
+| L5 | `transversal-y-apoyo` | `plataforma/*`, `servicios/{auditoria,transparencia,notificaciones,tarifas,publicidad,inversiones,erp}`, `contratos/`, `sql/` como fuente del esquema |
+| L6 | `frontends-compartidos` | `packages/*`, `clientes/*`, shell y componentes compartidos de `apps/movil`, `apps/backoffice`, `apps/web` (cada pantalla de un módulo la audita el lote de ese módulo) |
+
+Dos lotes son obligatorios porque el flujo nuevo los atraviesa: L1 (cobro por QR y mayor) y L2
+(respaldo, cobertura y entrega del pozo). L3 y L4 concentran las aprobaciones.
+
+Cuando terminen todos, un séptimo paso consolida los informes (inventarios de aprobaciones y de
+respaldo, ambigüedades A-1 a A-4); es trabajo aparte y no forma parte de este bloque.
 
 Este metaprompt reemplaza a la versión genérica de otro producto. Está escrito solo para
 Pasanaku y para el cambio de flujo vigente desde 2026-11-20.
@@ -19,8 +34,34 @@ Pasanaku y para el cambio de flujo vigente desde 2026-11-20.
 PARÁMETROS
 - MÓDULO: <dominio, p. ej. "aportes y cobro QR", "garantía y entregas", "grupos y admisión",
   "identidad", "app móvil · pantallas del pasanaku", "código transversal">
-- RESPONSABLE: <nombre de la persona que maneja esta sesión>
+- RESPONSABLE: Pablo (dueño del producto)
 - CARPETAS CONOCIDAS (opcional): <rutas que ya se sabe que pertenecen al módulo>
+
+═══ 0. MODO NUBE (leelo antes que nada) ═══
+
+Corrés en una sesión de nube, sola y sin nadie que te conteste. Eso fija estas reglas:
+
+- No hay interlocutor. No preguntes nada: tomá el supuesto más razonable, anotalo en «Límites» y
+  seguí hasta terminar. Las decisiones de negocio (sección 2) se registran, no se preguntan.
+- No tenés la máquina de Pablo. Todo lo que este texto cite como ruta es relativa a la raíz del
+  repositorio clonado (`PabloArauzCaballero/PasanakuBackend`). Si la sesión no trae el repo en el
+  directorio de trabajo, clonalo desde ese remoto; si no podés, escribilo en «Límites» y no
+  audites nada de memoria.
+- Posicionate en `origin/test`: `git fetch origin && git switch -c auditoria/<modulo>-<AAAA-MM-DD> origin/test`.
+  Esa rama es donde vivirá tu informe. No auditás tu propia rama de trabajo ni ninguna otra.
+- No asumas herramientas. Puede no haber Docker, Gradle con dependencias descargadas, Flutter,
+  Node ni base de datos local. Probá cada verificador una vez; si falla por entorno, anotá el
+  comando y el error literal y marcá lo que habría probado como NO COMPROBADO. No instales
+  paquetes del sistema ni intentes arreglar el entorno: no es tu trabajo y gasta la sesión.
+- Ningún secreto. No imprimas variables de entorno ni tokens, y no los pegues en el informe.
+  No tenés credenciales de TEST, producción ni de ninguna pasarela: no las busques ni las uses.
+- Entrega: al terminar, `git add` solo `docs/trabajo/<AAAA-MM-DD>-auditoria-<modulo>/`, un commit
+  (`docs: auditoria de <modulo> (solo lectura)`) y `git push -u origin auditoria/<modulo>-<AAAA-MM-DD>`.
+  No abras PR a `test` ni a `dev`, no mergees y no pushees a ninguna otra rama: el informe lo
+  revisa una persona antes de integrarse. Si el push falla, dejá el commit local y decilo con el
+  error literal.
+- Tu mensaje final es lo único que se lee sin abrir archivos: tiene que traer el nombre de la rama,
+  la ruta del `.md` y el resumen pedido en la sección 11.
 
 ═══ 1. CONTEXTO ═══
 
@@ -580,9 +621,11 @@ clase no aparece en tu módulo, decilo y explicá qué revisaste para concluirlo
   solo muestra esa carpeta.
 - `PLAN.md` actualizado y `REPORTE.md` escrito con el avance en la primera línea; sin procesos en
   background, o declarados.
+- El commit está hecho y subido a `auditoria/<modulo>-<fecha>` (sección 0), sin PR ni merge.
 
-Al terminar, entregale el archivo a RESPONSABLE y cerrá con un mensaje breve: archivos y líneas
-cubiertos, hallazgos por severidad, los tres más graves en una línea cada uno, cuántas
-aprobaciones y cuántos puntos de respaldo encontraste y cuántos son DECISIÓN REQUERIDA, y qué
-quedó sin comprobar.
+Cerrá con un mensaje breve, que es lo que Pablo lee primero: nombre de la rama y ruta del `.md`;
+commit auditado de `origin/test`; archivos y líneas cubiertos; hallazgos por severidad; los tres
+más graves en una línea cada uno; cuántas aprobaciones y cuántos puntos de respaldo encontraste y
+cuántos son DECISIÓN REQUERIDA; y qué quedó sin comprobar (incluidos los verificadores que no
+corrieron por el entorno de la nube).
 ```
