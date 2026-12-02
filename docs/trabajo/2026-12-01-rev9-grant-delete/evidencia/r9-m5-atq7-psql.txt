@@ -1,0 +1,41 @@
+-- 1) titular A (PARTICIPANTE) lee:
+ filas_visibles_titular 
+------------------------
+                      1
+(1 row)
+
+-- 2) titular A intenta UPDATE de su foto:
+psql:/tmp/atq7.sql:12: ERROR:  new row violates row-level security policy for table "snapshot_reputacion"
+-- 3) titular A intenta INSERT de una foto propia:
+psql:/tmp/atq7.sql:16: ERROR:  new row violates row-level security policy for table "snapshot_reputacion"
+-- 4) titular A intenta DELETE de su foto:
+psql:/tmp/atq7.sql:20: ERROR:  permission denied for table snapshot_reputacion
+-- 5) otro participante B lee la de A:
+ filas_visibles_otro 
+---------------------
+                   0
+(1 row)
+
+-- 6) B intenta UPDATE de la foto de A:
+UPDATE 0
+-- 7) contexto sistema con svc_transparencia: UPDATE de una foto congelada:
+psql:/tmp/atq7.sql:30: ERROR:  insert or update on table "snapshot_reputacion" violates foreign key constraint "fk_snapshot_reputacion_usuario_id"
+DETAIL:  Key is not present in table "usuario".
+-- 8) soporte (BACKOFFICE) con svc_transparencia: UPDATE de una foto congelada:
+psql:/tmp/atq7.sql:34: ERROR:  insert or update on table "snapshot_reputacion" violates foreign key constraint "fk_snapshot_reputacion_usuario_id"
+DETAIL:  Key is not present in table "usuario".
+
+-- 7) contexto sistema con svc_transparencia: UPDATE de una foto congelada (fila confirmada en otra transacción):
+ puntaje 
+---------
+  999.00
+(1 row)
+
+UPDATE 1
+-- 8) soporte (BACKOFFICE) con svc_transparencia: UPDATE de una foto congelada:
+ puntaje 
+---------
+  999.00
+(1 row)
+
+UPDATE 1

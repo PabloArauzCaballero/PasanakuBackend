@@ -1,0 +1,18 @@
+CU83RolRealTest: tests=4 fallos=3 errores=0 saltados=0 ts=2026-12-02T01:08:50.285Z
+   ROJO  Dado un envío sin proveedor para su canal y el rol real · Cuando se despacha · Entonces no se manda nada, sale -> org.jooq.exception.DataAccessException: SQL [delete from "notificaciones"."cola_envio" where id = cast(? as uuid)]; ERROR: permission denied for table
+   VERDE El rol real sigue sin poder borrar el registro del envío: el permiso es solo sobre la cola
+   ROJO  Dado un envío que agota su único intento con el rol real · Cuando se despacha · Entonces sale de la cola viva  -> org.jooq.exception.DataAccessException: SQL [delete from "notificaciones"."cola_envio" where id = cast(? as uuid)]; ERROR: permission denied for table
+   ROJO  Dado un envío en cola y el rol real del servicio · Cuando se despachan dos lotes seguidos · Entonces el provee -> org.jooq.exception.DataAccessException: SQL [delete from "notificaciones"."cola_envio" where id = cast(? as uuid)]; ERROR: permission denied for table
+CU135QuitarPermisoRolRealTest: tests=2 fallos=2 errores=0 saltados=0 ts=2026-12-02T01:09:10.128Z
+   ROJO  El rol real sigue sin poder borrar un rol ni una asignación: el permiso es solo sobre el enlace -> org.opentest4j.AssertionFailedError: 
+   ROJO  Dado un rol personalizado con dos permisos de riesgo bajo · Cuando un operador con step-up lo edita dejándole  -> org.jooq.exception.DataAccessException: SQL [delete from "identidad"."rol_permiso" where ("identidad"."rol_permiso"."rol_id" = cast(? as uuid) and "id
+CU71RecalcularRolRealTest: tests=2 fallos=2 errores=0 saltados=0 ts=2026-12-02T01:08:50.613Z
+   ROJO  Con el permiso de borrado, la política de fila sigue mandando: una sesión de participante con el rol real no b -> org.jooq.exception.DataAccessException: SQL [delete from "transparencia"."componente_score" where puntaje_id in (select id from "transparencia"."punta
+   ROJO  Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio · Entonces qued -> org.jooq.exception.DataAccessException: SQL [delete from "transparencia"."componente_score" where puntaje_id in (select id from "transparencia"."punta
+CU71SnapshotTitularRolRealTest: tests=3 fallos=1 errores=0 saltados=0 ts=2026-12-02T01:09:04.011Z
+   VERDE Dada la foto de un participante · Cuando otro participante la busca con el rol real · Entonces no ve ninguna f
+   VERDE El titular no puede fabricarse una foto: la escritura sigue siendo del sistema y de soporte
+   ROJO  Dada una foto del puntaje de un participante · Cuando él la lee con el rol real · Entonces la ve, con puntaje  -> java.lang.AssertionError: 
+CU03BeneficiarioFinalRolRealTest: tests=2 fallos=0 errores=0 saltados=0 ts=2026-12-02T01:09:08.110Z
+   VERDE El rol real del servicio no tiene DELETE sobre beneficiario_final (R-AUD-08)
+   VERDE Dado un beneficiario final declarado · Cuando el rol real del servicio intenta borrarlo · Entonces la base lo 

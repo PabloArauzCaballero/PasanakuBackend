@@ -1,0 +1,18 @@
+CU83RolRealTest: tests=4 fallos=0 errores=0 saltados=0 ts=2026-12-02T01:09:39.930Z
+   VERDE Dado un envío sin proveedor para su canal y el rol real · Cuando se despacha · Entonces no se manda nada, sale
+   VERDE El rol real sigue sin poder borrar el registro del envío: el permiso es solo sobre la cola
+   VERDE Dado un envío que agota su único intento con el rol real · Cuando se despacha · Entonces sale de la cola viva 
+   VERDE Dado un envío en cola y el rol real del servicio · Cuando se despachan dos lotes seguidos · Entonces el provee
+CU135QuitarPermisoRolRealTest: tests=2 fallos=0 errores=0 saltados=0 ts=2026-12-02T01:09:40.419Z
+   VERDE El rol real sigue sin poder borrar un rol ni una asignación: el permiso es solo sobre el enlace
+   VERDE Dado un rol personalizado con dos permisos de riesgo bajo · Cuando un operador con step-up lo edita dejándole 
+CU71RecalcularRolRealTest: tests=2 fallos=0 errores=0 saltados=0 ts=2026-12-02T01:09:55.517Z
+   VERDE Con el permiso de borrado, la política de fila sigue mandando: una sesión de participante con el rol real no b
+   VERDE Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio · Entonces qued
+CU71SnapshotTitularRolRealTest: tests=3 fallos=0 errores=0 saltados=0 ts=2026-12-02T01:10:05.952Z
+   VERDE Dada la foto de un participante · Cuando otro participante la busca con el rol real · Entonces no ve ninguna f
+   VERDE El titular no puede fabricarse una foto: la escritura sigue siendo del sistema y de soporte
+   VERDE Dada una foto del puntaje de un participante · Cuando él la lee con el rol real · Entonces la ve, con puntaje 
+CU03BeneficiarioFinalRolRealTest: tests=2 fallos=0 errores=0 saltados=0 ts=2026-12-02T01:09:56.257Z
+   VERDE El rol real del servicio no tiene DELETE sobre beneficiario_final (R-AUD-08)
+   VERDE Dado un beneficiario final declarado · Cuando el rol real del servicio intenta borrarlo · Entonces la base lo 
