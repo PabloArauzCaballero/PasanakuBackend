@@ -159,10 +159,16 @@ export const ErroresCU18 = {
   primer paso que tiene que estar a nombre del titular.
 - **Backoffice:** revisión de verificaciones por comprobante, con la evidencia y sin
   exponer el número completo salvo justificación registrada (`R-SEG-02`).
+- **Verificación por operador (P-25, decisión de Pablo del 2026-12-02; `entregas` 2.8.0).** La titularidad la decide un
+  operador de backoffice con `VERIFICACION_RESOLVER` que **no es el titular** (`R-DES-08`, también en la base), con su
+  segundo factor (acto `VERIFICAR_CUENTA_DESTINO`, atado a la cuenta, sin monto) y una `Idempotency-Key`
+  (`POST /cuentas-bancarias/{cuentaId}/verificacion-operador`). Solo una cuenta PENDIENTE y una sola vez: VERIFICADA
+  (no cobra hasta que pase el enfriamiento) o RECHAZADA (no se reabre: el titular registra otra). Queda la decisión
+  (append-only), su fila en la bitácora y el evento `entregas.cuenta_destino_verificada|rechazada`.
 
 ## Restricciones aplicables
 
-`R-SEG-01` · `R-SEG-02` · `R-BIL-09` · `R-BIL-17` · `R-AUD-01` · `R-AUD-04`
+`R-SEG-01` · `R-SEG-02` · `R-BIL-09` · `R-BIL-17` · `R-AUD-01` · `R-AUD-04` · `R-DES-08`
 
 ## Evidencia que deja
 
@@ -188,6 +194,15 @@ Entonces el retiro se rechaza indicando el tiempo restante
 Dada una cuenta principal existente
 Cuando se designa otra como principal
 Entonces solo una queda con es_principal en true
+
+Dada una cuenta destino PENDIENTE
+Cuando un operador de backoffice que no es su titular la verifica con su segundo factor
+Entonces la cuenta queda VERIFICADA con la referencia de esa decisión y no cobra hasta que pase el enfriamiento
+Y la decisión queda en la bitácora y se anuncia sin datos de la cuenta
+
+Dada una cuenta destino PENDIENTE
+Cuando un operador de backoffice que no es su titular la rechaza con su segundo factor
+Entonces la cuenta queda RECHAZADA sin enfriamiento y la decisión queda en la bitácora
 ```
 
 ## Ver también

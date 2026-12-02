@@ -251,6 +251,14 @@ Dada una orden RETENIDA sin pago informado
 Cuando otro operador, distinto de quien la emitió, la anula con su segundo factor
 Entonces la orden queda CANCELADA y su incidencia resuelta
 Y la entrega vuelve a admitir una orden hacia una cuenta apta
+
+Dada una orden enviada al proveedor
+Cuando el proveedor contesta TIMEOUT
+Entonces el intento queda TIMEOUT y no FALLIDO, porque no se sabe si pagó
+
+Dada una orden enviada al proveedor
+Cuando el proveedor contesta un error que no deja dudas
+Entonces el intento queda FALLIDO
 ```
 
 ## Ver también
