@@ -202,16 +202,20 @@ public class NotificacionRepositorio {
 
     /** R12-15: la notificacion de un envio y su clave de deduplicacion (para hallar el hecho). */
     public Optional<DeEnvio> deEnvio(DSLContext dsl, UUID envioId) {
-        return dsl.select(DSL.field("n.id", UUID.class), DSL.field("n.clave_deduplicacion", String.class))
+        return dsl.select(
+                        DSL.field("n.id", UUID.class),
+                        DSL.field("n.clave_deduplicacion", String.class),
+                        DSL.field("n.correlation_id", UUID.class))
                 .from(DSL.table(DSL.name("notificaciones", "envio_notificacion"))
                         .as("e"))
                 .join(DSL.table(DSL.name("notificaciones", "notificacion")).as("n"))
                 .on(DSL.field("n.id").eq(DSL.field("e.notificacion_id")))
                 .where(DSL.field("e.id", UUID.class).eq(envioId))
-                .fetchOptional(f -> new DeEnvio(f.value1(), f.value2()));
+                .fetchOptional(f -> new DeEnvio(f.value1(), f.value2(), f.value3()));
     }
 
-    public record DeEnvio(UUID notificacionId, String clave) {}
+    /** @param correlationId la traza del hecho que origino la notificacion (R12-21b); puede faltar en filas viejas. */
+    public record DeEnvio(UUID notificacionId, String clave, UUID correlationId) {}
 
     /** Cuantas notificaciones tiene un hecho, en cualquier estado. */
     public int cuantasDe(DSLContext dsl, String prefijo) {
