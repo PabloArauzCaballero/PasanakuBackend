@@ -64,6 +64,11 @@ real antes/después · `verificar_boveda.py` y `verificar_seguridad.py` exit 0.
 | H1.S3.M3 | transparencia: CU-71 recalcular el puntaje dos veces (rol real) | 1 puntaje vigente, componentes del último cálculo | `gradlew :servicios:transparencia:test --tests '*RolReal*'` rojo/verde | HECHO — evidencia/h1s3m3-cu71-rol-real.txt (antes 2 rojos: falla hasta el primer cálculo; después 2/2) |
 | H1.S3.M4 | cumplimiento: CU-03 re-declarar beneficiarios — la base SIGUE rechazando el borrado (protección R-AUD-08) | `42501` antes y después; la declaración previa sigue en la tabla | `gradlew :servicios:cumplimiento:test --tests '*RolReal*'` verde antes y después | HECHO — evidencia/h1s3m4-cu03-rol-real.txt (protección verde antes y después; CU-03 sigue roto con rol real → DECISION_REQUIRED) |
 
+### H1.S3b — Ampliación pedida por la orquestadora (2026-12-02 00:34/00:43): política de lectura del titular
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S3.M5 | `snapshot_reputacion` en `lectura_por_titular` (`docs/Restricciones.md` R-SEG-03 → `extraer_sql.py`): el titular ve su foto, otro usuario no, y el titular no la escribe | con `svc_transparencia` y sesión PARTICIPANTE: titular 1 fila, otro 0, INSERT del titular rechazado | `gradlew :servicios:transparencia:integrationTest --rerun --tests '*CU71SnapshotTitularRolRealTest'` rojo antes / verde después | EN CURSO |
+
 ### H1.S4 — cola_envio: orden envío/commit (96.3.4)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
