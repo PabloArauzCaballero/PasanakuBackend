@@ -1,0 +1,22 @@
+# R2-03 · base limpia r203 = f87d0c42 + semillas; VALIDATE de las 4; re-aplicar aplicar.sql; ¿sigue validado?
+NOTICE:  database "r203" does not exist, skipping
+sql/aplicar.sql exit=0
+sql/60_semillas/sembrar.sql exit=0
+sql/61_dev/sembrar_dev.sql exit=0
+## antes
+ck_abono_recuperacion_clave|f
+ck_deduccion_entrega_clave|f
+ck_devolucion_comision_clave|f
+ck_movimiento_fondo_clave|f
+VALIDATE exit=0
+## despues de VALIDATE
+ck_abono_recuperacion_clave|t
+ck_deduccion_entrega_clave|t
+ck_devolucion_comision_clave|t
+ck_movimiento_fondo_clave|t
+re-aplicar aplicar.sql exit=0
+## despues de re-aplicar
+ck_abono_recuperacion_clave|t
+ck_deduccion_entrega_clave|t
+ck_devolucion_comision_clave|t
+ck_movimiento_fondo_clave|t

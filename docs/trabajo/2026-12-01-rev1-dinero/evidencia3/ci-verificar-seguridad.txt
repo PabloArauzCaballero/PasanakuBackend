@@ -1,0 +1,18 @@
+$ python3 scripts/verificar_seguridad.py   # en origin/dev da44e755
+  (1142 archivos revisados; 0 bloquean, 6 son aviso)
+exit=0
+
+$ python3 scripts/verificar_seguridad.py   # en EJEC1 f87d0c42
+  FALLA · docs/Seguridad.md dice 194 restricciones y son 199
+  FALLA · patrones prohibidos: ['servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU33TopeConcurrenteTest.java:67 — SQL concatenado (prohibición 2)', 'servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU33IdempotenciaTest.java:98 — SQL concatenado (prohibición 2)', 'servicios/aportes/src/test/java/bo/aportaya/aportes/CU21ObligacionesDelParticipanteTest.java:179 — SQL concatenado (prohibición 2)', 'servicios/garantia/src/test/java/bo/aportaya/garantia/CU25RolRealTest.java:90 — SQL concatenado (prohibición 2)', 'servicios/garantia/src/test/java/bo/aportaya/garantia/CU25RolRealTest.java:265 — SQL concatenado (prohibición 2)', 'servicios/garantia/src/test/java/bo/aportaya/garantia/CU25RolRealTest.java:266 — SQL concatenado (prohibición 2)']
+  (1144 archivos revisados; 0 bloquean, 6 son aviso)
+2 FALLAS
+exit=1
+
+# ultimo commit de EJEC1 que tocó cada linea señalada
+servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU33TopeConcurrenteTest.java:67  ea2be2aa  "SELECT COALESCE(SUM(monto_devuelto), 0) FROM tarifas.devolucion_comision"
+servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU33IdempotenciaTest.java:98  7d7fea4c  "SELECT count(*)::int FROM tarifas.evento_dominio WHERE tipo = 'tarifas.comision_devuelta'"
+servicios/aportes/src/test/java/bo/aportaya/aportes/CU21ObligacionesDelParticipanteTest.java:179  f87d0c42  "UPDATE aportes.obligacion_aporte SET monto_recargo = 25.00, monto_pagado = 100.00,"
+servicios/garantia/src/test/java/bo/aportaya/garantia/CU25RolRealTest.java:90  8f47afcd  "SELECT count(*)::int FROM garantia.historial_estado_incumplimiento"
+servicios/garantia/src/test/java/bo/aportaya/garantia/CU25RolRealTest.java:265  574909b3  + " SELECT set_config('app.usuario_id', '" + i.imputado() + "', true);"
+273:psql -f sql/aplicar.sql                    # el esquema y las 194 restricciones aplican en limpio

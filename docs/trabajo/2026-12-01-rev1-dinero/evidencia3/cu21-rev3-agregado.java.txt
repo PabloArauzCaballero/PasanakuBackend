@@ -1,0 +1,24 @@
+
+    // ===== REV3 TEMPORAL (no se commitea) =====
+    @Test
+    @DisplayName("REV3 · listar abiertas de un participanteId INEXISTENTE: ¿404 (vacio) como la ajena, o 200 con pagina vacia?")
+    void rev3ParticipanteInexistente() {
+        Caso c = caso();
+        var r = consulta.abiertas(UUID.randomUUID(), 20, Optional.empty(), Optional.empty(), como(c.usuario()));
+        System.out.println("REV3 inexistente -> " + (r.isPresent() ? "PRESENTE (la web responde 200) items=" + r.get().items().size() : "VACIO (la web responde 404)"));
+        assertThat(r).as("inexistente debe responder igual que ajeno (404)").isEmpty();
+    }
+
+    @Test
+    @DisplayName("REV3 · oraculo: participacion AJENA sin obligaciones vs AJENA con obligaciones -> ¿misma respuesta?")
+    void rev3OraculoAjenaSinObligaciones() {
+        Caso c = caso();
+        UUID otraPersona = fixtura.usuario();
+        UUID participacionAjenaSinObligaciones = UUID.randomUUID();
+        grupos.duenoDe.put(participacionAjenaSinObligaciones, c.usuario());
+        var sin = consulta.abiertas(participacionAjenaSinObligaciones, 20, Optional.empty(), Optional.empty(), como(otraPersona));
+        var con = consulta.abiertas(c.primera().participanteId(), 20, Optional.empty(), Optional.empty(), como(otraPersona));
+        System.out.println("REV3 ajena SIN obligaciones -> " + (sin.isPresent() ? "200" : "404") + " · ajena CON obligaciones -> " + (con.isPresent() ? "200" : "404"));
+        assertThat(sin.isPresent()).as("misma respuesta para lo ajeno, tenga o no obligaciones").isEqualTo(con.isPresent());
+    }
+}

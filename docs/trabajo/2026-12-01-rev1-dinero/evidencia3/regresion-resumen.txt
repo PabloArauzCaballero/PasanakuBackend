@@ -1,0 +1,58 @@
+f87d0c4260f27afae31f3819e00a09bdf52591ae
+# --rerun-tasks · BD_CLAVE_ADMIN=*** (base viva 5433 = dev → f87d0c42); suites contra Testcontainers postgres:16
+=== aportes 01:49:08
+aportes exit=0 01:51:38
+=== tarifas 01:51:38
+tarifas exit=0 01:52:45
+=== garantia 01:52:45
+garantia exit=0 01:53:51
+=== nucleo-financiero 01:53:51
+nucleo-financiero exit=0 01:56:53
+=== entregas 01:56:53
+entregas exit=0 01:57:59
+FIN
+
+## aportes
+BUILD SUCCESSFUL in 2m 30s
+TOTAL: 378 · PASS 378 · FAIL 0 · SKIP 0
+
+## tarifas
+BUILD SUCCESSFUL in 1m 6s
+TOTAL: 206 · PASS 206 · FAIL 0 · SKIP 0
+
+## garantia
+BUILD SUCCESSFUL in 1m 6s
+TOTAL: 191 · PASS 191 · FAIL 0 · SKIP 0
+
+## nucleo-financiero
+BUILD SUCCESSFUL in 3m 1s
+TOTAL: 733 · PASS 733 · FAIL 0 · SKIP 0
+
+## entregas
+BUILD SUCCESSFUL in 1m 5s
+TOTAL: 191 · PASS 191 · FAIL 0 · SKIP 0
+
+## dirigidos de la tercera vuelta
+PASS  ObligacionesDelParticipanteWebTest :: B-39 · 404 sin cuerpo: la obligacion de otro usuario (u otro grupo) o una inexistente  (0.022s)
+PASS  ObligacionesDelParticipanteWebTest :: B-39 · 200: la pagina de abiertas con su cursor; el limite y el cursor llegan al caso de uso  (0.025s)
+PASS  ObligacionesDelParticipanteWebTest :: B-39 · 200: la obligacion propia con el saldo pendiente exacto, su moneda, vencimiento, estado y periodo; sin participanteId en la respuesta  (0.007s)
+PASS  ObligacionesDelParticipanteWebTest :: B-39 · 400: limite fuera de 1..60, o cursor incompleto, sin llegar al caso de uso  (0.024s)
+PASS  ObligacionesDelParticipanteWebTest :: B-39 · 404 sin cuerpo: la participacion de otro usuario  (0.005s)
+PASS  ObligacionesDelParticipanteWebTest :: B-39 · 401 sin token y 403 sin BILLETERA_VER, sin llegar al caso de uso  (0.007s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza afirmar la pertenencia si grupos no contesta (AP-CU21-07): falla cerrado, no muestra nada (B-39)  (0.146s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza una obligacion que no existe con la misma respuesta que una ajena: vacio (B-39)  (0.126s)
+PASS  CU21ObligacionesDelParticipanteTest :: rls: las abiertas de la participacion propia, la que vence primero adelante, sin las pagadas ni las anuladas (B-39)  (0.208s)
+PASS  CU21ObligacionesDelParticipanteTest :: rls: con svc_aportes la persona ve SU obligacion con el saldo pendiente exacto (esperado + recargo - pagado), su moneda, vencimiento, estado y periodo (B-39)  (0.178s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza mostrar la obligacion de otra persona: vacio, la web contesta 404 sin confirmar que existe (B-39)  (0.172s)
+PASS  CU21ObligacionesDelParticipanteTest :: rls: el rol de las conexiones de esta prueba es svc_aportes, no el dueno de la base (B-39)  (0.062s)
+PASS  CU21ObligacionesDelParticipanteTest :: rls: paginacion por cursor (vencimiento, id): dos paginas de 2 y 1 sin repetir ni saltear (B-39)  (0.21s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza listar las obligaciones de la participacion de otra persona: vacio, la web contesta 404 (B-39)  (0.149s)
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el descargo se resuelve, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (0.189s)
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el imputado ve SU expediente y presenta su descargo dentro del plazo (EJ1-N2, regla 91.4)  (0.166s)
+PASS  CU25RolRealTest :: rechaza que el imputado resuelva su propio descargo con el rol real (AP-CU25-05): verlo no es decidirlo (EJ1-N2)  (0.163s)
+PASS  CU25RolRealTest :: concurrencia: cuatro resoluciones simultaneas del mismo descargo con el rol real dejan una sola transicion (EJ1-N1)  (0.246s)
+PASS  CU25RolRealTest :: concurrencia: cuatro presentaciones simultaneas del descargo del mismo expediente dejan UN descargo (REV1-R2-04)  (0.189s)
+PASS  CU25RolRealTest :: rls: con el rol real otro participante no ve el expediente ajeno: ni lo lee ni le presenta descargo (EJ1-N2)  (0.188s)
+PASS  ComisionesControllerWebTest :: CU-33 · REV1-R2-01 · el rol del token (RESPONSABLE_RIESGOS, el que tiene REVERSO_AUTORIZAR) llega intacto al ContextoSesion del caso de uso: de ahi sale app.rol  (0.528s)
+PASS  CU33RolRealTest :: rechaza devolver una comision sin factura (AP-CU33-03): nunca sale la plata sin el papel, y no se escribe nada (REV1-R2-01)  (0.214s)
+PASS  CU33RolRealTest :: rls: con svc_tarifas y RESPONSABLE_RIESGOS la devolucion de una comision facturada emite su nota de credito en la misma transaccion (REV1-R2-01, R-TAR-10)  (0.215s)

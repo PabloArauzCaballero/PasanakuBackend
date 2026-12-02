@@ -1,0 +1,17 @@
+REV3 inexistente -> PRESENTE (la web responde 200) items=0
+REV3 ajena SIN obligaciones -> 200 · ajena CON obligaciones -> 404
+FAIL  CU21ObligacionesDelParticipanteTest :: REV3 · listar abiertas de un participanteId INEXISTENTE: ¿404 (vacio) como la ajena, o 200 con pagina vacia?  (1.197s)
+FAIL  CU21ObligacionesDelParticipanteTest :: REV3 · oraculo: participacion AJENA sin obligaciones vs AJENA con obligaciones -> ¿misma respuesta?  (0.317s)
+TOTAL: 2 · PASS 0 · FAIL 2 · SKIP 0
+REV2 rol=BACKOFFICE devolucionId=adc2805e-5b65-4cc0-997b-403a5a1c3ee4 notaCreditoId=b8e8dd23-d25c-48fc-9e9a-5af51140e294 filas=1 notas=1
+REV2 misma clave BACKOFFICE: [34ab55c9-ff1f-4af0-87b1-064df0acf00e] filas=1 notas=1
+REV2 rol=RESPONSABLE_RIESGOS devolucionId=16691d05-09c9-40bf-b527-cdd02efe9748 notaCreditoId=ff6ba865-5642-473c-8f3f-aaed97e33631 filas=1 notas=1
+PASS  CU33Rev2RolTest :: REV2 · svc_tarifas + app.rol=BACKOFFICE: devolucion de un devengo facturado emite su nota de credito  (1.679s)
+PASS  CU33Rev2RolTest :: REV2 · svc_tarifas + BACKOFFICE: 8 hilos, MISMA clave -> 1 fila, 1 nota, mismo id  (0.478s)
+PASS  CU33Rev2RolTest :: REV2 · svc_tarifas + app.rol=RESPONSABLE_RIESGOS (el unico rol con REVERSO_AUTORIZAR en las semillas): ¿emite la nota?  (0.312s)
+TOTAL: 3 · PASS 3 · FAIL 0 · SKIP 0
+65:    java.lang.AssertionError: [inexistente debe responder igual que ajeno (404)] 
+66:    Expecting an empty Optional but was containing value: Pagina[items=[], proximoDespuesDe=Optional.empty, proximoDespuesDeId=Optional.empty]
+70:    org.opentest4j.AssertionFailedError: [misma respuesta para lo ajeno, tenga o no obligaciones] 
+71:    expected: false
+72:     but was: true
