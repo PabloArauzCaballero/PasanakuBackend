@@ -1,0 +1,156 @@
+package bo.aportaya.nucleofinanciero;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
+import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
+import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAportes.Resultado;
+import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
+import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.SolicitudReversoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.util.UUID;
+import java.util.function.Supplier;
+import org.jooq.DSLContext;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * REV-7 tercera vuelta · PRUEBA TEMPORAL DEL REVISOR, NO SE COMMITEA. Inyecta una falla en CU-24 DESPUES de escribir el
+ * contra-asiento completo (cabecera + lineas) y verifica que CU-14 no deja nada a medias: ni contra-asiento, ni espejo,
+ * ni reverso, ni evento, y la solicitud sigue pendiente; despues, la misma solicitud se ejecuta bien con el CU-24 real.
+ */
+class CU14Rev7FallaAMitadTest extends BaseDeAportes {
+
+    @AfterEach
+    void limpiar() {
+        fixtura.limpiarBilleteras();
+    }
+
+    /** CU-24 que escribe el inverso entero y despues revienta: simula una falla a mitad del reverso. */
+    static final class Cu24QueFalla extends CU24RegistrarAsiento {
+        Cu24QueFalla() {
+            super(new CuentaContableRepositorio(), new AsientoRepositorio(), new Outbox("nucleo_financiero"),
+                    Reloj.delSistema());
+        }
+
+        @Override
+        public SalidaAsiento reversar(DSLContext dsl, UUID original, String motivo, ContextoSesion ctx) {
+            super.reversar(dsl, original, motivo, ctx);
+            throw new IllegalStateException("REV-7: falla inyectada despues del contra-asiento");
+        }
+    }
+
+    private CU14ReversarTransaccion cu14(CU24RegistrarAsiento mayor) {
+        return new CU14ReversarTransaccion(
+                new Datos(dsl),
+                new ReversoRepositorio(),
+                new SolicitudReversoRepositorio(),
+                new CuentaBilleteraRepositorio(),
+                new LibroDeBilletera(),
+                new Outbox("nucleo_financiero"),
+                Reloj.delSistema(),
+                new bo.aportaya.nucleofinanciero.aplicacion.CargoDelReverso(
+                        new ReversoRepositorio(), new Outbox("nucleo_financiero")),
+                mayor);
+    }
+
+    private <T> T comoServicio(Supplier<T> acto) {
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_nucleo_financiero");
+            return acto.get();
+        });
+    }
+
+    private static ContextoSesion operador(UUID u) {
+        return ContextoSesion.de(u, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+    }
+
+    private long n(String sql, Object... args) {
+        return ((Number) dsl.fetchOne(sql, args).get(0)).longValue();
+    }
+
+    @Test
+    @DisplayName("REV-7 · CU-24 falla despues de escribir el contra-asiento: rollback total, sin espejo ni evento, y la misma solicitud se ejecuta despues")
+    void fallaAMitadNoDejaNadaHuerfano() {
+        Aporte a = aporte("1000.00");
+        var aplicado = procesar(cobrado(a, "250.00"));
+        assertThat(aplicado.resultado()).isEqualTo(Resultado.APLICADO);
+        UUID original = aplicado.transaccionId().orElseThrow();
+        UUID asiento = aplicado.asientoId().orElseThrow();
+
+        CU14ReversarTransaccion conFalla = cu14(new Cu24QueFalla());
+        UUID solicitud = comoServicio(() -> conFalla.solicitar(
+                        new EntradaReverso("rev7-falla-" + UUID.randomUUID(), original, "ANULACION",
+                                "Reverso de prueba del revisor con falla inyectada en el mayor"),
+                        operador(fixtura.usuario())))
+                .solicitudId();
+        long eventosAntes = n("SELECT count(*) FROM nucleo_financiero.evento_dominio WHERE tipo = 'nucleo_financiero.transaccion_reversada'");
+        long asientosAntes = n("SELECT count(*) FROM nucleo_financiero.asiento_contable");
+        long movsAntes = n("SELECT count(*) FROM nucleo_financiero.movimiento_contable");
+
+        UUID autoriza = fixtura.usuario();
+        assertThatThrownBy(() -> comoServicio(() -> conFalla.autorizar(solicitud, operador(autoriza))))
+                .hasMessageContaining("falla inyectada");
+
+        System.out.println("REV7-FALLA | contra-asientos=" + n("SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE asiento_reversa_id = ?", asiento)
+                + " | asientos nuevos=" + (n("SELECT count(*) FROM nucleo_financiero.asiento_contable") - asientosAntes)
+                + " | movimientos contables nuevos=" + (n("SELECT count(*) FROM nucleo_financiero.movimiento_contable") - movsAntes)
+                + " | transacciones REVERSO de la original=" + n("SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'REVERSO' AND origen_id = ?", original)
+                + " | reverso_transaccion=" + n("SELECT count(*) FROM nucleo_financiero.reverso_transaccion WHERE transaccion_original_id = ?", original)
+                + " | eventos transaccion_reversada nuevos=" + (n("SELECT count(*) FROM nucleo_financiero.evento_dominio WHERE tipo = 'nucleo_financiero.transaccion_reversada'") - eventosAntes)
+                + " | solicitud=" + dsl.fetchOne("SELECT estado FROM nucleo_financiero.solicitud_reverso WHERE id = ?", solicitud).get(0));
+
+        assertThat(n("SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE asiento_reversa_id = ?", asiento)).isZero();
+        assertThat(n("SELECT count(*) FROM nucleo_financiero.asiento_contable")).isEqualTo(asientosAntes);
+        assertThat(n("SELECT count(*) FROM nucleo_financiero.movimiento_contable")).isEqualTo(movsAntes);
+        assertThat(n("SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'REVERSO' AND origen_id = ?", original)).isZero();
+        assertThat(n("SELECT count(*) FROM nucleo_financiero.reverso_transaccion WHERE transaccion_original_id = ?", original)).isZero();
+        assertThat(n("SELECT count(*) FROM nucleo_financiero.evento_dominio WHERE tipo = 'nucleo_financiero.transaccion_reversada'")).isEqualTo(eventosAntes);
+        assertThat((String) dsl.fetchOne("SELECT estado FROM nucleo_financiero.solicitud_reverso WHERE id = ?", solicitud).get(0)).isEqualTo("SOLICITADA");
+
+        // Recuperacion: la MISMA solicitud, con el CU-24 real, se ejecuta y deja exactamente un contra-asiento y un espejo.
+        var salida = comoServicio(() -> reversoCU.autorizar(solicitud, operador(autoriza)));
+        System.out.println("REV7-RECUPERA | reverso=" + salida.reversoId() + " | contra-asientos=" + n("SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE asiento_reversa_id = ?", asiento)
+                + " | espejo->asiento=" + dsl.fetchOne("SELECT asiento_contable_id FROM nucleo_financiero.transaccion_billetera WHERE id = ?", salida.transaccionReversoId()).get(0));
+        assertThat(n("SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE asiento_reversa_id = ?", asiento)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("REV-7 · el asiento ya tiene contra-asiento por otro camino: CU-14 no duplica, revierte todo y que error devuelve")
+    void contraAsientoPrevioPorOtroCamino() {
+        Aporte a = aporte("1000.00");
+        var aplicado = procesar(cobrado(a, "150.00"));
+        UUID original = aplicado.transaccionId().orElseThrow();
+        UUID asiento = aplicado.asientoId().orElseThrow();
+        // Otro camino (CU-24 directo, como haria un consumidor de eventos) reversa el asiento primero.
+        var ctxSis = ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        transaccion.execute(t -> new Datos(dsl).conContexto(ctxSis, d -> new CU24RegistrarAsiento(new CuentaContableRepositorio(),
+                new AsientoRepositorio(), new Outbox("nucleo_financiero"), Reloj.delSistema()).reversar(d, asiento, "otro camino", ctxSis)));
+        UUID solicitud = comoServicio(() -> reversoCU.solicitar(
+                        new EntradaReverso("rev7-previo-" + UUID.randomUUID(), original, "ANULACION",
+                                "Reverso de prueba del revisor con contra-asiento previo"),
+                        operador(fixtura.usuario())))
+                .solicitudId();
+        Throwable error = org.assertj.core.api.Assertions.catchThrowable(
+                () -> comoServicio(() -> reversoCU.autorizar(solicitud, operador(fixtura.usuario()))));
+        System.out.println("REV7-PREVIO | error=" + (error == null ? "ninguno" : error.getClass().getName()
+                        + (error instanceof bo.aportaya.plataforma.dominio.ErrorDeNegocio e ? " codigo=" + e.codigo().valor() : ""))
+                + " | mensaje contiene R-AUD-15=" + (error != null && String.valueOf(error.getMessage()).contains("uq_asiento_contable_reversa_unica"))
+                + " | contra-asientos=" + n("SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE asiento_reversa_id = ?", asiento)
+                + " | REVERSO=" + n("SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'REVERSO' AND origen_id = ?", original)
+                + " | solicitud=" + dsl.fetchOne("SELECT estado FROM nucleo_financiero.solicitud_reverso WHERE id = ?", solicitud).get(0));
+        assertThat(n("SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE asiento_reversa_id = ?", asiento)).isEqualTo(1);
+        assertThat(n("SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'REVERSO' AND origen_id = ?", original)).isZero();
+    }
+}

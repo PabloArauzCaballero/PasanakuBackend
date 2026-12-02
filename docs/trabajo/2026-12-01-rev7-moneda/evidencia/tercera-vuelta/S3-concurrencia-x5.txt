@@ -1,0 +1,6 @@
+$ 5 corridas independientes de CU14ContraAsientoTest.dobleAutorizacionConcurrente (integrationTest --rerun)
+corrida 1 · gradle exit=0 · integrationTest tests= 1 failures= 0 errors= 0 skipped= 0 
+corrida 2 · gradle exit=0 · integrationTest tests= 1 failures= 0 errors= 0 skipped= 0 
+corrida 3 · gradle exit=0 · integrationTest tests= 1 failures= 0 errors= 0 skipped= 0 
+corrida 4 · gradle exit=0 · integrationTest tests= 1 failures= 0 errors= 0 skipped= 0 
+corrida 5 · gradle exit=0 · integrationTest tests= 1 failures= 0 errors= 0 skipped= 0 

@@ -1,0 +1,18 @@
+# Tercera vuelta · ¿R-AUD-15 se aplica sobre datos con duplicados? Base descartable, datos SINTÉTICOS
+$ esquema @845f4682 (sin uq_asiento_contable_reversa_unica)
+exit=0
+$ 2 cuentas contables sintéticas + 1 asiento original + DOS inversos del mismo original (cada uno cuadrado, en su transacción)
+          asiento_reversa_id          | count 
+--------------------------------------+-------
+ 00000000-0000-4000-8000-00000000a501 |     2
+(1 row)
+
+$ esquema @8f48d8ce encima (camino de actualización)
+exit=3
+psql:15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+$ ¿quedó algo aplicado a medias? (aplicar.sql corre en BEGIN … COMMIT)
+indice R-AUD-15 presente=0
+psql:40_reglas/restricciones.sql:292: ERROR:  could not create unique index "uq_asiento_contable_reversa_unica"
+DETAIL:  Key (asiento_reversa_id)=(00000000-0000-4000-8000-00000000a501) is duplicated.
