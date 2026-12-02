@@ -1,0 +1,19 @@
+# 5.a pasada · 5d022fee · anulacion con evidencia emitida por el codigo REAL de identidad (EJEC-13 @0acace0b: EmisorDeAcceso + AtaduraDeEvidencia, clave RSA generada), rol real svc_entregas
+# Prueba temporal no commiteada; fuentes: r18-identidad-real-fuente.java.txt, r18-emisor-identidad-real.java.txt
+    REV10e INVALIDO evidencia REAL de otra entrega -> rechazo AP-CU28-20
+    REV10e INVALIDO evidencia REAL de otro acto (EMITIR) -> rechazo AP-CU28-20
+    REV10e INVALIDO evidencia REAL con otro monto -> rechazo AP-CU28-20
+    REV10e LIMITE proveedor no sabe, evidencia REAL correcta -> OK CANCELADA · estado=CANCELADA · incidencias abiertas=0
+    REV10e LIMITE OTRO operador intenta destrabar la PENDIENTE -> rechazo AP-CU28-15
+    REV10e LIMITE el mismo operador reintenta y el proveedor se cae -> OK CANCELADA · estado=CANCELADA
+    REV10e CORRECTO el mismo operador reintenta y el proveedor CONFIRMA -> OK CANCELADA · estado=CANCELADA · claves al proveedor=[]
+    REV10e pago TARDIO informado tras CANCELADA -> OK CANCELADA · estado=CANCELADA · incidencias abiertas=1 · entrega=AUTORIZADA
+BUILD SUCCESSFUL in 36s
+    REV10e PEND estado tras la correccion=RETENIDA · incidencias abiertas=1
+    REV10e PEND evidencia REAL, proveedor no sabe -> OK ANULACION_PENDIENTE · estado=ANULACION_PENDIENTE · incidencias abiertas=1
+    REV10e PEND OTRO operador intenta destrabarla -> rechazo AP-CU28-15
+    REV10e PEND emitir otra orden con la PENDIENTE viva -> rechazo AP-CU28-11
+    REV10e PEND mismo operador reintenta, proveedor se cae -> OK ANULACION_PENDIENTE · estado=ANULACION_PENDIENTE
+    REV10e PEND pago informado con la anulacion pendiente -> OK ANULACION_PENDIENTE · estado=ANULACION_PENDIENTE
+    REV10e PEND luego el proveedor 'confirma' la cancelacion -> rechazo AP-CU28-16 · estado=RETENIDA · claves=[anulacion-3d319964-3526-468b-9416-2a1068923e3a, anulacion-3d319964-3526-468b-9416-2a1068923e3a, anulacion-3d319964-3526-468b-9416-2a1068923e3a]
+BUILD SUCCESSFUL in 24s

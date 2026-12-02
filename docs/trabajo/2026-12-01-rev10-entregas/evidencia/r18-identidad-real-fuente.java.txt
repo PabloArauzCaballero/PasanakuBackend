@@ -1,0 +1,129 @@
+package bo.aportaya.entregas;
+
+import bo.aportaya.entregas.aplicacion.CU28AnularOrden;
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaRespuesta;
+import bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp;
+import bo.aportaya.entregas.infraestructura.EvidenciaDeStepUpJwt;
+import bo.aportaya.entregas.infraestructura.EvidenciaStepUpRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import com.nimbusds.jose.jwk.RSAKey;
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.OffsetDateTime;
+import java.util.UUID;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+
+/** REV10 5.a pasada · anulacion con evidencia emitida por el codigo REAL de identidad (EJEC-13 @0acace0b). NO se commitea. */
+class CURev10eIdentidadRealTest extends CU28AnulacionStepUpTest {
+
+    static final String DIR = System.getenv("REV10_EMISOR_DIR");
+    static final String CP = System.getenv("REV10_E13_CP");
+
+    static String identidadReal(UUID operador, String acto, UUID recurso, String monto) {
+        try {
+            var pb = new ProcessBuilder("java", "-cp", CP, DIR + "/EmitirConIdentidadReal.java", DIR + "/clave.jwk",
+                    "emitir", operador.toString(), acto, recurso.toString(), monto, "BOB");
+            pb.environment().put("JAVA_TOOL_OPTIONS", "");
+            pb.environment().put("_JAVA_OPTIONS", "");
+            pb.redirectError(ProcessBuilder.Redirect.DISCARD);
+            var p = pb.start();
+            String t = new String(p.getInputStream().readAllBytes()).trim();
+            if (p.waitFor() != 0 || t.isEmpty()) throw new IllegalStateException("identidad no emitio");
+            return t;
+        } catch (Exception e) { throw new RuntimeException(e); }
+    }
+
+    CU28AnularOrden real(FabricaDeAnulacion.ProveedorDoble prov) throws Exception {
+        var pub = RSAKey.parse(Files.readString(Path.of(DIR, "clave.jwk.pub"))).toRSAPublicKey();
+        var validador = new EvidenciaDeStepUpJwt(NimbusJwtDecoder.withPublicKey(pub).build(), "aportaya-entregas");
+        return FabricaDeAnulacion.con(new Datos(dsl),
+                new ExigenciaDeStepUp(validador, new EvidenciaStepUpRepositorio(), "2020-01-01T00:00:00Z"), prov);
+    }
+
+    String monto(UUID ordenId) {
+        return ((BigDecimal) dslFixtura.fetchValue("SELECT monto FROM entregas.orden_desembolso WHERE id = ?", ordenId)).toPlainString();
+    }
+
+    String intentar(Supplier<Object> a) {
+        try { return "OK " + a.get(); }
+        catch (ErrorDeNegocio e) { return "rechazo " + e.codigo().valor(); }
+        catch (RuntimeException e) { return "ERROR " + e.getClass().getSimpleName() + " " + String.valueOf(e.getMessage()).lines().findFirst().orElse(""); }
+    }
+
+    int incidenciasAbiertas(UUID entregaId) {
+        return contar("SELECT count(*)::int FROM entregas.incidencia_entrega WHERE entrega_id = ? AND estado IN ('ABIERTA','EN_GESTION','ESCALADA')", entregaId);
+    }
+
+    @Test
+    void conIdentidadReal() throws Exception {
+        var prov = new FabricaDeAnulacion.ProveedorDoble();
+        var cu = real(prov);
+        Retenida r = retenida(operador());
+        ContextoSesion anulador = operador();
+        String m = monto(r.ordenId());
+
+        String otraEntrega = identidadReal(anulador.usuarioId(), "ANULAR_DESEMBOLSO", UUID.randomUUID(), m);
+        System.out.println("REV10e INVALIDO evidencia REAL de otra entrega -> " + intentar(() -> comoServicio(() -> cu.anular(r.ordenId(), MOTIVO, otraEntrega, anulador))));
+        String otroActo = identidadReal(anulador.usuarioId(), "EMITIR_DESEMBOLSO", r.entregaId(), m);
+        System.out.println("REV10e INVALIDO evidencia REAL de otro acto (EMITIR) -> " + intentar(() -> comoServicio(() -> cu.anular(r.ordenId(), MOTIVO, otroActo, anulador))));
+        String otroMonto = identidadReal(anulador.usuarioId(), "ANULAR_DESEMBOLSO", r.entregaId(), "1.00");
+        System.out.println("REV10e INVALIDO evidencia REAL con otro monto -> " + intentar(() -> comoServicio(() -> cu.anular(r.ordenId(), MOTIVO, otroMonto, anulador))));
+
+        // LIMITE: el proveedor no sabe -> ANULACION_PENDIENTE
+        prov.noSabe();
+        String ev1 = identidadReal(anulador.usuarioId(), "ANULAR_DESEMBOLSO", r.entregaId(), m);
+        System.out.println("REV10e LIMITE proveedor no sabe, evidencia REAL correcta -> " + intentar(() -> cu.anular(r.ordenId(), MOTIVO, ev1, anulador).estado()) + " · estado=" + estadoOrden(r.ordenId()) + " · incidencias abiertas=" + incidenciasAbiertas(r.entregaId()));
+        ContextoSesion otroOperador = operador();
+        String ev2 = identidadReal(otroOperador.usuarioId(), "ANULAR_DESEMBOLSO", r.entregaId(), m);
+        System.out.println("REV10e LIMITE OTRO operador intenta destrabar la PENDIENTE -> " + intentar(() -> cu.anular(r.ordenId(), MOTIVO, ev2, otroOperador).estado()));
+        prov.seCae();
+        System.out.println("REV10e LIMITE el mismo operador reintenta y el proveedor se cae -> " + intentar(() -> cu.anular(r.ordenId(), MOTIVO, null, anulador).estado()) + " · estado=" + estadoOrden(r.ordenId()));
+        // CORRECTO: el proveedor confirma
+        prov.confirma("CANC-REV10");
+        System.out.println("REV10e CORRECTO el mismo operador reintenta y el proveedor CONFIRMA -> " + intentar(() -> cu.anular(r.ordenId(), MOTIVO, null, anulador).estado()) + " · estado=" + estadoOrden(r.ordenId()) + " · claves al proveedor=" + prov.claves);
+        // Pago tardio despues de CANCELADA con referencia
+        System.out.println("REV10e pago TARDIO informado tras CANCELADA -> " + intentar(() -> comoServicio(() -> emitirCU.anotarRespuesta(
+                new EntradaRespuesta(r.ordenId(), OffsetDateTime.now(), true, "PAGO-TARDE", null, "OK"), operador())).estado())
+                + " · estado=" + estadoOrden(r.ordenId()) + " · incidencias abiertas=" + incidenciasAbiertas(r.entregaId())
+                + " · entrega=" + dslFixtura.fetchValue("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", r.entregaId()));
+    }
+
+    @Test
+    void conIntentoPendiente() throws Exception {
+        var prov = new FabricaDeAnulacion.ProveedorDoble();
+        var cu = real(prov);
+        Fondeada f = fondeada();
+        ContextoSesion riesgos = operador();
+        comoServicio(() -> autorizarCU.autorizar(f.entregaId(),
+                emisor.correcta(riesgos.usuarioId(), EmisorDeEvidenciaDeOperador.autorizar(f.entregaId())), riesgos));
+        ContextoSesion tes = operador();
+        var o = comoServicio(() -> emitirCU.emitir(new bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaOrden(
+                f.entregaId(), f.proveedorId(), f.cuentaId(), "Turno 1", "pend-" + f.entregaId(), false,
+                emisor.correcta(tes.usuarioId(), EmisorDeEvidenciaDeOperador.emitir(f.entregaId()))), tes));
+        dslFixtura.execute("UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'PENDIENTE', verificada_en = NULL WHERE id = ?", f.cuentaId());
+        dslFixtura.execute(CU28OrdenEnVueloTest.correccion());
+        String m = monto(o.ordenId());
+        ContextoSesion anulador = operador();
+        prov.noSabe();
+        String ev = identidadReal(anulador.usuarioId(), "ANULAR_DESEMBOLSO", f.entregaId(), m);
+        System.out.println("REV10e PEND estado tras la correccion=" + estadoOrden(o.ordenId()) + " · incidencias abiertas=" + incidenciasAbiertas(f.entregaId()));
+        System.out.println("REV10e PEND evidencia REAL, proveedor no sabe -> " + intentar(() -> cu.anular(o.ordenId(), MOTIVO, ev, anulador).estado()) + " · estado=" + estadoOrden(o.ordenId()) + " · incidencias abiertas=" + incidenciasAbiertas(f.entregaId()));
+        ContextoSesion otro = operador();
+        String ev2 = identidadReal(otro.usuarioId(), "ANULAR_DESEMBOLSO", f.entregaId(), m);
+        System.out.println("REV10e PEND OTRO operador intenta destrabarla -> " + intentar(() -> cu.anular(o.ordenId(), MOTIVO, ev2, otro).estado()));
+        System.out.println("REV10e PEND emitir otra orden con la PENDIENTE viva -> " + intentar(() -> comoServicio(() -> emitirCU.emitir(new bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaOrden(
+                f.entregaId(), f.proveedorId(), f.cuentaId(), "Turno 1", "pend2-" + f.entregaId(), false,
+                emisor.correcta(tes.usuarioId(), EmisorDeEvidenciaDeOperador.emitir(f.entregaId()))), operador()).estado())));
+        prov.seCae();
+        System.out.println("REV10e PEND mismo operador reintenta, proveedor se cae -> " + intentar(() -> cu.anular(o.ordenId(), MOTIVO, null, anulador).estado()) + " · estado=" + estadoOrden(o.ordenId()));
+        System.out.println("REV10e PEND pago informado con la anulacion pendiente -> " + intentar(() -> comoServicio(() -> emitirCU.anotarRespuesta(
+                new EntradaRespuesta(o.ordenId(), OffsetDateTime.now(), true, "PAGO-EN-PEND", null, "OK"), operador())).estado()) + " · estado=" + estadoOrden(o.ordenId()));
+        prov.confirma("CANC-X");
+        System.out.println("REV10e PEND luego el proveedor 'confirma' la cancelacion -> " + intentar(() -> cu.anular(o.ordenId(), MOTIVO, null, anulador).estado()) + " · estado=" + estadoOrden(o.ordenId()) + " · claves=" + prov.claves);
+    }
+}

@@ -1,0 +1,27 @@
+import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
+import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.UUID;
+
+/** REV10 5.a pasada: emite la evidencia step-up v2 con el codigo REAL de identidad (EJEC-13 @0acace0b). */
+public class EmitirConIdentidadReal {
+    public static void main(String[] a) throws Exception {
+        Path clave = Path.of(a[0]);
+        if (a[1].equals("clave")) { // genera la clave de firma (privada) y deja el JWK publico al lado
+            RSAKey k = new RSAKeyGenerator(2048).keyID("rev10-" + UUID.randomUUID()).generate();
+            Files.writeString(clave, k.toJSONString());
+            Files.writeString(Path.of(a[0] + ".pub"), k.toPublicJWK().toJSONString());
+            return;
+        }
+        // emitir <operador> <acto> <recurso> <monto> <moneda>
+        var emisor = new EmisorDeAcceso(Files.readString(clave), null);
+        var atadura = AtaduraDeEvidencia.de("ADMIN", "aportaya-entregas", a[3], a[4], a[5], a[6]).orElseThrow();
+        var e = emisor.emitirEvidencia(UUID.fromString(a[2]), "ADMIN", UUID.randomUUID(), "totp",
+                Duration.ofMinutes(5), "aportaya-nucleo-financiero", atadura);
+        System.out.print(e.token());
+    }
+}
