@@ -456,10 +456,10 @@ audiencia `aportaya-entregas`, recurso = id de la cuenta, SIN monto ni moneda; c
 | H15.S1.M1 | R10-28 prueba roja (`CU28DesenlaceDesconocidoTest`: null, SIN_RESPUESTA → TIMEOUT/ANULACION_PENDIENTE; CUENTA_CERRADA y CUENTA_INACTIVA → FALLIDO) | roja antes | `integrationTest --tests '*CU28DesenlaceDesconocidoTest*'` | HECHO (`evidencia/h15-r28-rojo.txt`: 5 tests, 3 failed, expected TIMEOUT but was FALLIDO) |
 | H15.S1.M2 | R10-28 invertir: `NO_EJECUTADA` = DEFINITIVOS ∪ {CUENTA_INACTIVA}; el resto TIMEOUT | verde + `*CU28*` verdes | ídem + `--tests '*CU28*'` | HECHO (`evidencia/h15-r28-verde.txt`: `*CU28*`+`*CU133*` 96 tests, 0 fallas) |
 | H15.S2.M1 | Esquema P-25b: `revisa_a_id` (FK self, UQ, NULL), `EN_REVISION`, índice parcial, R-DES-08 ampliado | `generar_ddl.py` ×2 sin diff + `aplicar.sql` rc=0 | `python3 scripts/generar_ddl.py && git diff --exit-code -- sql/` | HECHO (`evidencia/h15-p25b-esquema.txt`: ×2 idéntico, aplicar ×2 rc=0 sobre base existente, humo 165/0, verificar_boveda TODO OK) |
-| H15.S2.M2 | Re-registro de una RECHAZADA → EN_REVISION + bitácora + evento | prueba verde | `integrationTest --tests '*CU18RevisionTest*'` | TODO |
-| H15.S2.M3 | Revisión por segundo operador en `CU18VerificarPorOperador` (AP-CU18-15) | 3 niveles verdes | ídem | TODO |
-| H15.S3.M1 | R10-29: releer la clave después del `FOR UPDATE` | prueba concurrente verde | `--tests '*CU18RevisionTest*'` | TODO |
-| H15.S3.M2 | R10-30: replay atado a actor y decisión (AP-CU18-16) | prueba verde | ídem | TODO |
+| H15.S2.M2 | Re-registro de una RECHAZADA → EN_REVISION + bitácora + evento | prueba verde | `integrationTest --tests '*CU18RevisionPorSegundoOperadorTest*'` | HECHO (`reRegistrarPideRevision` roja en código viejo → verde; `evidencia/h15-p25b-r29-r30-{rojo,verde}.txt`) |
+| H15.S2.M3 | Revisión por segundo operador en `CU18VerificarPorOperador` (AP-CU18-15) | 3 niveles verdes | ídem | HECHO (7/7 verdes; 5 de ellos rojos con el código viejo; `*CU18*` 40/40) |
+| H15.S3.M1 | R10-29: releer la clave después del `FOR UPDATE` | prueba concurrente verde | `--tests '*CU18VerificacionIdempotenciaTest*'` | HECHO (`mismaClaveConcurrente` rojo → verde, carrera forzada con el lock retenido) |
+| H15.S3.M2 | R10-30: replay atado a actor y decisión (AP-CU18-16) | prueba verde | ídem | HECHO (`claveDeOtroOperador`, `claveConOtraDecision` rojos → verdes) |
 | H15.S4.M1 | R10-26 prueba de contrato consumidor del acto VERIFICAR_CUENTA_DESTINO | verde | `test/integrationTest --tests '*ContratoVerificarCuentaDestino*'` | TODO |
 | H15.S4.M2 | OpenAPI 2.9.0 (EN_REVISION, AP-CU18-15/16, revisión) + artefactos generados | `ci_pasos.sh` «FALLOS: ninguno» | `bash .../evidencia/ci_pasos.sh` | TODO |
 | H15.S5.M1 | Regresión entregas `--rerun-tasks` + reporte + push | 0 fallas | `./gradlew :servicios:entregas:check webTest integrationTest --rerun-tasks` | TODO |
