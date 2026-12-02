@@ -74,7 +74,7 @@ su recurso se acepta una sola vez. La v1 (`aud=nucleo`, sin acto) se acepta solo
 (`aportaya.step-up.gobierno.v1-hasta`, tope duro 2026-12-15T00:00:00Z, igual que EJEC-10) y después se rechaza.
 **DoD:** tests dirigidos + test negativo de reuso cruzado con emisión real · regresión de identidad `--rerun-tasks` ·
 `ci_pasos.sh` FALLOS: ninguno.
-**Estado:** TODO
+**Estado:** HECHO
 - Ambigüedad A6: convivencia v1 en identidad hasta 2026-12-15 (mismo tope que EJEC-10) porque el portal todavía manda
   v1; sin ella los actos de gobierno quedan inutilizables hoy. Confirmar con la orquestadora/Pablo.
 - Ambigüedad A7: los actos de creación (CREAR_ROL, REGISTRAR_CUENTA_DE_SERVICIO, CREAR_USUARIO_INTERNO) no tienen
@@ -82,11 +82,11 @@ su recurso se acepta una sola vez. La v1 (`aud=nucleo`, sin acto) se acepta solo
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | `ActoDeGobierno` + `AtaduraDeEvidencia` admite `aud=aportaya-identidad` (acto de gobierno, recurso según el acto, sin monto) | emite v2 de identidad; rechaza monto o recurso indebido | `StepUpV2Test` verde | TODO |
-| H2.S1.M2 | Puerto `EvidenciaDeStepUp.consumir(actor, evidencia, acto, recurso)` y validador: v2 atada a aud/acto/recurso; v1 solo antes de `v1-hasta` (con tope) | matriz de `EvidenciaDeStepUpJwtTest` | `EvidenciaDeStepUpJwtTest` verde | TODO |
-| H2.S1.M3 | Las 19 llamadas pasan su acto y su recurso | compila; dobles actualizados | `compileTestJava` exit 0 | TODO |
-| H2.S1.M4 | Test negativo de reuso cruzado con emisión real: v2 de retiro/entrega y v2 de otro acto/recurso de identidad rechazadas en el validador real | | `StepUpV2ReusoCruzadoTest` verde | TODO |
-| H2.S1.M5 | Regresión de identidad + ci_pasos + reporte + push + aviso | todo verde | `gradlew … --rerun-tasks`, `ci_pasos.sh` | TODO |
+| H2.S1.M1 | `ActoDeGobierno` + `AtaduraDeEvidencia` admite `aud=aportaya-identidad` (acto de gobierno, recurso según el acto, sin monto) | emite v2 de identidad; rechaza monto o recurso indebido | `StepUpV2Test` verde | HECHO |
+| H2.S1.M2 | Puerto `EvidenciaDeStepUp.consumir(actor, evidencia, acto, recurso)` y validador: v2 atada a aud/acto/recurso; v1 solo antes de `v1-hasta` (con tope) | matriz de `EvidenciaDeStepUpJwtTest` | `EvidenciaDeStepUpJwtTest` verde | HECHO |
+| H2.S1.M3 | Las 19 llamadas pasan su acto y su recurso | compila; dobles actualizados | `compileTestJava` exit 0 | HECHO |
+| H2.S1.M4 | Test negativo de reuso cruzado con emisión real: v2 de retiro/entrega y v2 de otro acto/recurso de identidad rechazadas en el validador real | | `StepUpV2ReusoCruzadoTest` verde | HECHO |
+| H2.S1.M5 | Regresión de identidad + ci_pasos + reporte + push + aviso | todo verde | `gradlew … --rerun-tasks`, `ci_pasos.sh` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
