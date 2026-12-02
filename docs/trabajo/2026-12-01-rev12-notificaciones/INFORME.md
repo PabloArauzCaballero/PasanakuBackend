@@ -24,7 +24,7 @@
 | 5 | Consentimiento y canal respetados | **FAIL** (parcial) | [r3-cu80-aislamiento-y-sin-aviso.txt](./evidencia/r3-cu80-aislamiento-y-sin-aviso.txt), grep | R12-05, R12-08 |
 | 6 | Payload mínimo y sin PII | **PASS** con observaciones | lectura de pactos y `DespachoDeAviso.java:139-150` | R12-10 |
 | 7 | Traza con id inválido (y R5-12: `Traza.normalizar` valida UUID) | **FAIL** (HTTP resuelto en `6b9ab449b`; Kafka sigue abierto) | [r7-traza-invalida.txt](./evidencia/r7-traza-invalida.txt), [r1-maskpii.txt](./evidencia/r1-maskpii.txt) | R12-03 |
-| 8 | Tests con broker real, regresión `--rerun-tasks`, `ci_pasos.sh` | VER §8 | [r8-regresion.txt](./evidencia/r8-regresion.txt), [r8-ci-pasos.txt](./evidencia/r8-ci-pasos.txt) | — |
+| 8 | Tests con broker real, regresión `--rerun-tasks`, `ci_pasos.sh` | **PASS** (la suite; no cubre R12-01/R12-12) | [r8-regresion.txt](./evidencia/r8-regresion.txt), [r8-ci-pasos.txt](./evidencia/r8-ci-pasos.txt) | — |
 | 9 | Palabras del reporte vs evidencia | **FAIL** | §9 | R12-11 |
 
 ---
@@ -181,7 +181,25 @@ FALSA 2026-12-02 INFO usuario=admin cu= usr=] - hola
 
 ## 8 · Reproducción con broker real, regresión y CI
 
-_(se completa con la salida literal al terminar)_
+Sobre `6b9ab449b`, en un worktree limpio de esa cabeza (pruebas temporales del revisor ya borradas):
+
+```text
+$ ./gradlew {:plataforma:comun-mensajeria,:plataforma:comun-web,:servicios:notificaciones}:{check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} :servicios:{garantia,auditoria,nucleo-financiero,aportes,entregas,tarifas,grupos}:{test,integrationTest} --rerun-tasks --continue
+BUILD SUCCESSFUL in 9m 10s
+120 actionable tasks: 120 executed
+EXIT=0
+TOTAL tests=2249 (failures=0 errors=0 en todas las filas)   → detalle por módulo y corredor en r8-regresion.txt
+
+$ bash ci_pasos.sh   (de origin/claude/mvp-ejec7-importe-con-moneda)
+… 16 pasos, todos exit=0 …
+FALLOS: ninguno
+```
+
+Incluye las pruebas con broker real `ColaMuertaKafkaTest` (3, con el reproceso de H6), `TrazaKafkaTest`,
+`CU80AvisosDelCicloKafkaTest`, `CU80ColaMuertaKafkaTest` y `TrazaWebTest` (webTest de comun-web: 68). Coincide con
+lo que declara EJEC-12 (2248 + 1 de diferencia de conteo por corredor). **Que la suite esté verde no contradice los
+hallazgos**: ninguna prueba corre con `auto.create=false` (R12-01), ni reprocesa un mensaje que sigue fallando
+(R12-12), ni manda un `trace_id` inválido por Kafka (R12-03).
 
 ## 9 · Palabras del reporte vs evidencia — FAIL
 

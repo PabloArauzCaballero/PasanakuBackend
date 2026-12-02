@@ -1,28 +1,36 @@
-$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5433/pasanaku ./gradlew {:plataforma:comun-mensajeria,:plataforma:comun-web,:servicios:notificaciones}:{check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue
-# (arbol = 250eada37 sin cambios: las pruebas temporales del revisor ya estaban borradas; Postgres de introspeccion efimera en 5433 con sql/aplicar.sql)
-BUILD SUCCESSFUL in 1m 59s
-64 actionable tasks: 64 executed
+# Regresion final sobre 6b9ab449b (worktree limpio de esa cabeza; Postgres de introspeccion efimera 127.0.0.1:5433 con sql/aplicar.sql)
+$ ./gradlew {:plataforma:comun-mensajeria,:plataforma:comun-web,:servicios:notificaciones}:{check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} :servicios:{garantia,auditoria,nucleo-financiero,aportes,entregas,tarifas,grupos}:{test,integrationTest} --rerun-tasks --continue
+BUILD SUCCESSFUL in 9m 10s
+120 actionable tasks: 120 executed
 EXIT=0
 
-# suma de build/test-results por modulo y corredor:
 plataforma/comun-mensajeria  e2eTest          tests=1 skipped=0 failures=0 errors=0
 plataforma/comun-mensajeria  integrationTest  tests=16 skipped=0 failures=0 errors=0
-plataforma/comun-mensajeria  test             tests=20 skipped=0 failures=0 errors=0
+plataforma/comun-mensajeria  test             tests=21 skipped=0 failures=0 errors=0
 plataforma/comun-mensajeria  testBarrido      tests=2 skipped=0 failures=0 errors=0
 plataforma/comun-web         contractTest     tests=9 skipped=0 failures=0 errors=0
 plataforma/comun-web         integrationTest  tests=10 skipped=0 failures=0 errors=0
 plataforma/comun-web         test             tests=49 skipped=0 failures=0 errors=0
 plataforma/comun-web         testBarrido      tests=3 skipped=0 failures=0 errors=0
-plataforma/comun-web         webTest          tests=58 skipped=0 failures=0 errors=0
-servicios/notificaciones     integrationTest  tests=95 skipped=0 failures=0 errors=0
+plataforma/comun-web         webTest          tests=68 skipped=0 failures=0 errors=0
+servicios/notificaciones     integrationTest  tests=96 skipped=0 failures=0 errors=0
 servicios/notificaciones     test             tests=47 skipped=0 failures=0 errors=0
 servicios/notificaciones     testBarrido      tests=2 skipped=0 failures=0 errors=0
 servicios/notificaciones     webTest          tests=47 skipped=0 failures=0 errors=0
+servicios/garantia           integrationTest  tests=87 skipped=0 failures=0 errors=0
+servicios/garantia           test             tests=41 skipped=0 failures=0 errors=0
+servicios/auditoria          integrationTest  tests=81 skipped=0 failures=0 errors=0
+servicios/auditoria          test             tests=65 skipped=0 failures=0 errors=0
+servicios/nucleo-financiero  integrationTest  tests=512 skipped=0 failures=0 errors=0
+servicios/nucleo-financiero  test             tests=109 skipped=0 failures=0 errors=0
+servicios/aportes            integrationTest  tests=176 skipped=0 failures=0 errors=0
+servicios/aportes            test             tests=79 skipped=0 failures=0 errors=0
+servicios/entregas           integrationTest  tests=76 skipped=0 failures=0 errors=0
+servicios/entregas           test             tests=49 skipped=0 failures=0 errors=0
+servicios/tarifas            integrationTest  tests=118 skipped=0 failures=0 errors=0
+servicios/tarifas            test             tests=23 skipped=0 failures=0 errors=0
+servicios/grupos             integrationTest  tests=337 skipped=0 failures=0 errors=0
+servicios/grupos             test             tests=125 skipped=0 failures=0 errors=0
+TOTAL tests=2249 (failures=0 errors=0 en todas las filas)
 
-# dirigidos (broker real: ColaMuerta, TrazaKafka, CU80AvisosDelCicloKafka):
-ColaMuertaKafkaTest :: tests="2" skipped="0" failures="0" errors="0" :: test/TEST-bo.aportaya.plataforma.mensajeria.ColaMuertaKafkaTest.xml
-TrazaKafkaTest :: tests="1" skipped="0" failures="0" errors="0" :: test/TEST-bo.aportaya.plataforma.mensajeria.TrazaKafkaTest.xml
-CU80AvisosDelCicloKafkaTest :: tests="1" skipped="0" failures="0" errors="0" :: integrationTest/TEST-bo.aportaya.notificaciones.CU80AvisosDelCicloKafkaTest.xml
-CU80AvisosDelCicloTest :: tests="4" skipped="0" failures="0" errors="0" :: integrationTest/TEST-bo.aportaya.notificaciones.CU80AvisosDelCicloTest.xml
-PatronDeLogTest :: tests="3" skipped="0" failures="0" errors="0" :: test/TEST-bo.aportaya.plataforma.web.observabilidad.PatronDeLogTest.xml
-ConsumidorDeAvisosDelCicloKafkaTest :: tests="13" skipped="0" failures="0" errors="0" :: test/TEST-bo.aportaya.notificaciones.consumo.ConsumidorDeAvisosDelCicloKafkaTest.xml
+# Corrida previa sobre 250eada37 (3 modulos): mismos corredores en verde, ver historia de este archivo en el primer commit de REV-12.
