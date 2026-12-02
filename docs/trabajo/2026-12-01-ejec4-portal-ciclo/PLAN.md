@@ -56,7 +56,7 @@
 ## H1 — Mesa de entrega (M-02, S1)
 **CA:** Dado un turno con aportes, cuando Tesorería fondea, otra persona autoriza y Tesorería emite la orden, entonces cada
 paso persiste, los importes se muestran en decimal exacto con moneda, y ningún error crudo llega a la pantalla.
-**DoD:** unit + a11y + e2e dirigido (doble del contrato, 3 niveles) + e2e real si el stack llega + capturas 3×2. **Estado:** A MEDIAS (H1.S2.M1/b)
+**DoD:** unit + a11y + e2e dirigido (doble del contrato, 3 niveles) + e2e real si el stack llega + capturas 3×2. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -65,8 +65,8 @@ paso persiste, los importes se muestran en decimal exacto con moneda, y ningún 
 | H1.S1.M3 | Ruta `/operacion/entregas` + entrada de menú por permiso | ruta monta con cualquiera de los dos permisos; no con solo AUDITORIA_LEER | `operacion.routes.spec.ts` | HECHO (11/11, `evidencia/h1-rutas.txt`) |
 | H1.S1.M4 | a11y de la pantalla | axe sin violaciones | `ng test --include=…a11y.spec.ts` | HECHO (4/4, `evidencia/h1-a11y-mesa.txt`) |
 | H1.S1.M5 | E2E dirigido contra doble del contrato (3 niveles) | PASS | `playwright test mesa-de-entrega` | HECHO (3/3, `evidencia/h1-e2e-doble.txt`) |
-| H1.S2.M1 | E2E real A: fondeo rechazado/idempotente, orden sin autorizar, autorización por otra persona, cuenta inválida | PASS | `playwright test -c playwright.real.config.ts mesa-de-entrega -g "A ·"` | A MEDIAS (pasos 1–9 PASS en `h1-real-e2e-corrida1.txt`; no repetible sobre el mismo turno) |
-| H1.S2.M2 | E2E real B: orden emitida y repetida | PASS | `… -g "B ·"` | A MEDIAS (201 real emitido; la repetición dio 409 → corregido; sin corrida verde completa) |
+| H1.S2.M1 | E2E real A: fondeo rechazado/idempotente, orden sin autorizar, autorización por otra persona, cuenta inválida | PASS | `playwright test -c playwright.real.config.ts mesa-de-entrega -g "A ·"` | HECHO (verde completo en base nueva, código final: `evidencia/h1-real-e2e-ABCD-limpio.txt`) |
+| H1.S2.M2 | E2E real B: orden emitida y repetida | PASS | `… -g "B ·"` | HECHO (ídem: 201 emitida y 409 al repetir con otra clave) |
 | H1.S2.M3 | E2E real C (orden ya viva, 409 traducido) + API: fondeo 201, idempotencia, kill-test 403, misma clave de orden → 200 | PASS | `… -g "C ·"` + scripts | HECHO (`h1-real-*.txt`) |
 | H1.S3.M1 | Capturas 390/768/1440 × claro/oscuro, miradas | legibles | `evidencia/capturas/`, `capturas-doble/` | HECHO (3 defectos vistos y corregidos) |
 
@@ -134,3 +134,17 @@ paso persiste, los importes se muestran en decimal exacto con moneda, y ningún 
 | H6.S1.M6 | R4-02 · E2E de retiro por enlace directo sin state: importes, diálogo, Escape sin POST | 0 POST sin confirmar | `playwright test retiro-aprobacion` | HECHO |
 | H6.S1.M8 | R4-02 residuo (adenda) · más allá del tope de 10 páginas no se afirma inexistencia: estado «no se pudo ubicar» con reintento; LÍMITE en el E2E (orden en la última página, bandeja que no termina) | sin «no está» sin haber recorrido todo | `ng test …/retiros/**` · `playwright test retiro-aprobacion` | HECHO (29/29 · 4/4) |
 | H6.S1.M7 | R4-11 · prerequisitos de los gates declarados con su salida | archivo de prerequisitos | `evidencia/h4-prerequisitos.txt` | HECHO |
+
+## H7 — REV-4 segunda vuelta (`claude/mvp-rev4-portal` @ 76972d15)
+**CA:** Dado el informe de la segunda vuelta, cuando se corrigen R4-04, R4-17, R4-18, R4-19 y R4-20, entonces el ensayo sale verde en una base nueva siguiendo solo el README, y ninguna escritura queda presentada como lectura.
+**DoD:** unit + E2E doble + E2E real A→B→C→D y H2 en base nueva + gates. **Estado:** HECHO
+
+### H7.S1 — Correcciones
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | R4-18 · cada campo limpia su error local y del servidor al cambiar; todos al enviar | spec | `ng test …/entregas/**` | HECHO (20/20) |
+| H7.S1.M2 | R4-17 · «Volver a fondear este turno…» pide confirmación y dice que es una escritura y qué cambia | spec | ídem | HECHO |
+| H7.S1.M3 | R4-20 · lista blanca por método + ruta + estado + código | E2E doble verde con códigos | `playwright test mesa-de-entrega retiro-aprobacion` | HECHO (7/7) |
+| H7.S1.M4 | R4-19 · `await` en D: D03 con el diálogo visible en los 3 anchos | captura mirada | `-g "D ·"` | HECHO (D03 390 claro y 768 oscuro miradas) |
+| H7.S1.M5 | R4-04 · `levantar.sh` (Kafka publicado + tema de revocación) y `preparar_turno.py --para-reejecutar`; corrida en base nueva siguiendo solo el README: A→B→C→D + H2 | verde | ver REPORTE | HECHO (A→B→C→D 4/4 y H2 3/3 en base nueva) |

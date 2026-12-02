@@ -50,7 +50,7 @@ type Id = (typeof IDS)[number]
       <!-- R4-07 · con faltante la entrega queda bloqueada: no se ofrece autorizar; se puede volver a consultar el mismo fondeo. -->
       @if (conPendiente(r)) {
         <p class="nota">{{ t.conPendienteQueHacer }}</p>
-        <div class="acciones"><ap-boton variante="secundario" icono="historial" [cargando]="envio.bloqueado()" (pulsado)="fondear()">{{ t.consultarDeNuevo }}</ap-boton></div>
+        <div class="acciones"><ap-boton variante="secundario" icono="historial" [cargando]="envio.bloqueado()" (pulsado)="envio.pedirConfirmacion()">{{ t.consultarDeNuevo }}</ap-boton></div>
       } @else {
         <div class="acciones"><ap-boton variante="primario" icono="flechaDerecha" (pulsado)="fondeado.emit(r)">{{ t.seguir }}</ap-boton></div>
       }
@@ -62,11 +62,11 @@ type Id = (typeof IDS)[number]
           }
         </div>
         <fieldset class="bloque" [disabled]="envio.bloqueado()">
-          <ap-grupo-radio [etiqueta]="t.metodo" [opciones]="opciones" [(elegido)]="metodo" />
+          <ap-grupo-radio [etiqueta]="t.metodo" [opciones]="opciones" [elegido]="metodo()" (elegidoChange)="elegirMetodo($event)" />
         </fieldset>
         <p class="nota">{{ t.sinEfectivo }}</p>
         @if (errorMetodo()) { <p class="error-campo" role="alert">{{ errorMetodo() }}</p> }
-        <ap-campo [etiqueta]="t.fecha" tipo="date" [ayuda]="t.fechaAyuda" [error]="errorFecha()" [deshabilitado]="envio.bloqueado()" [(valor)]="fecha" />
+        <ap-campo [etiqueta]="t.fecha" tipo="date" [ayuda]="t.fechaAyuda" [error]="errorFecha()" [deshabilitado]="envio.bloqueado()" [valor]="fecha()" (valorChange)="escribirFecha($event)" />
         <div class="acciones">
           <ap-boton variante="primario" tipo="submit" icono="enviar" [cargando]="envio.bloqueado()" [deshabilitado]="envio.bloqueado()">
             {{ envio.estado() === 'sinConfirmar' ? c.reintentar : envio.bloqueado() ? t.enviando : t.enviar }}
@@ -74,7 +74,7 @@ type Id = (typeof IDS)[number]
         </div>
       </form>
     }
-    <ap-dialogo-de-confirmacion [titulo]="t.confirmarTitulo" [descripcion]="textoDeConfirmacion()" [textoDeConfirmar]="t.confirmar" [textoDeCancelar]="c.cancelar" [cargando]="envio.bloqueado()" [abierto]="envio.dialogoAbierto()" (abiertoChange)="$event || envio.cancelar()" (confirmar)="fondear()" />
+    <ap-dialogo-de-confirmacion [titulo]="envio.resultado() ? t.refondeoTitulo : t.confirmarTitulo" [descripcion]="envio.resultado() ? t.refondeoTexto + ' ' + textoDeConfirmacion() : textoDeConfirmacion()" [textoDeConfirmar]="t.confirmar" [textoDeCancelar]="c.cancelar" [cargando]="envio.bloqueado()" [abierto]="envio.dialogoAbierto()" (abiertoChange)="$event || envio.cancelar()" (confirmar)="fondear()" />
   `,
   styleUrl: './paso.css',
 })
@@ -127,10 +127,22 @@ export class PasoFondeo {
     return this.erroresLocales()[id] || this.envio.erroresDelServidor()[id] || ''
   }
 
+  /** R4-18 · al cambiar un campo, sus errores (del cliente y del servidor) ya no describen lo escrito. */
   protected escribir(id: Id, valor: string): void {
     this.valores[id].set(valor)
+    this.erroresLocales.update((e) => ({ ...e, [id]: '' }))
     this.envio.olvidarError(id)
     if (id === 'grupoId') this.envio.olvidarError('periodoId')
+  }
+
+  protected elegirMetodo(valor: string | null): void {
+    this.metodo.set(valor)
+    this.errorMetodo.set('')
+  }
+
+  protected escribirFecha(valor: string): void {
+    this.fecha.set(valor)
+    this.errorFecha.set('')
   }
 
   /** Valida en el cliente lo que el contrato declara (uuid, enum, date) y recién entonces pide confirmación. */
@@ -156,5 +168,7 @@ export class PasoFondeo {
       fechaProgramada: this.fecha().trim(),
     }
     this.envio.enviar(() => this.mesa.fondear(entrada))
+    // Lo validado ya no tiene errores locales que mostrar, salga como salga el envío.
+    this.erroresLocales.set({})
   }
 }

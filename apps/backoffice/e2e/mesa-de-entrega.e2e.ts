@@ -96,7 +96,7 @@ test('correcto · fondear → autorizar → emitir, con confirmación, clave de 
   await expect(page.getByText('Orden emitida.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Ver la bandeja de desembolsos' })).toBeVisible()
   await capturar(page, 'd4-orden-emitida')
-  afirmarRed(red, [])
+  await afirmarRed(red, [])
 })
 
 test('límite · sin respuesta el botón queda bloqueado durante el envío, se conserva lo escrito y el reintento lleva la MISMA clave', async ({ page }) => {
@@ -126,7 +126,7 @@ test('límite · sin respuesta el botón queda bloqueado durante el envío, se c
   expect(claves).toHaveLength(2)
   expect(claves[1]).toBe(claves[0])
   await capturar(page, 'd6-fondeo-con-pendiente')
-  afirmarRed(red, [{ estado: 0, metodo: 'POST', ruta: /\/entregas\/pozo-completo$/, motivo: 'corte de conexión provocado por la prueba (sin respuesta)' }])
+  await afirmarRed(red, [{ estado: 0, metodo: 'POST', ruta: /\/entregas\/pozo-completo$/, codigo: null, motivo: 'corte de conexión provocado por la prueba (sin respuesta)' }])
 })
 
 test('inválido · 422 del contrato va al campo y 403 se dice en castellano, nunca el error crudo', async ({ page }) => {
@@ -149,8 +149,8 @@ test('inválido · 422 del contrato va al campo y 403 se dice en castellano, nun
   await expect(page.getByText('No tenés acceso a esta operación')).toBeVisible()
   await expect(page.getByText('CRUDO-DEL-SERVIDOR')).toHaveCount(0)
   await capturar(page, 'd8-autorizar-sin-acceso')
-  afirmarRed(red, [
-    { estado: 422, metodo: 'POST', ruta: /\/entregas\/pozo-completo$/, motivo: 'rechazo AP-CU22-07 que la prueba provoca' },
-    { estado: 403, metodo: 'POST', ruta: /\/entregas\/[^/]+\/autorizacion$/, motivo: 'sin permiso, provocado por la prueba' },
+  await afirmarRed(red, [
+    { estado: 422, metodo: 'POST', ruta: /\/entregas\/pozo-completo$/, codigo: 'AP-CU22-07', motivo: 'rechazo AP-CU22-07 que la prueba provoca' },
+    { estado: 403, metodo: 'POST', ruta: /\/entregas\/[^/]+\/autorizacion$/, codigo: 'AP-SEG-01', motivo: 'sin permiso, provocado por la prueba' },
   ])
 })

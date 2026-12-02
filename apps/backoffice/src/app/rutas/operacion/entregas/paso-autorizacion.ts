@@ -80,6 +80,7 @@ export class PasoAutorizacion {
 
   protected escribir(valor: string): void {
     this.entrega.set(valor)
+    this.errorLocal.set('')
     this.envio.olvidarError('entregaId')
   }
 

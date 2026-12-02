@@ -1,4 +1,4 @@
 $ yarn test:front
  Test Files  204 passed (204)
-      Tests  1456 passed (1456)
+      Tests  1458 passed (1458)
 EXIT=0
