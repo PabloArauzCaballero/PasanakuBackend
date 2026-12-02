@@ -119,6 +119,22 @@ abstract class BaseDeEntregas {
                             ContextoSesion ctx) {
                         return transaccion.execute(t -> super.registrar(e, cifras, corte, ctx));
                     }
+
+                    @Override
+                    public Salida refondear(
+                            Entrada e,
+                            bo.aportaya.entregas.dominio.FondeoDelPozo.Resultado cifras,
+                            java.time.OffsetDateTime corte,
+                            ContextoSesion ctx,
+                            boolean explicito) {
+                        return transaccion.execute(t -> super.refondear(e, cifras, corte, ctx, explicito));
+                    }
+
+                    @Override
+                    public java.util.Optional<CU22EntregarPozoCompleto.Entrada> entradaDe(
+                            java.util.UUID entregaId, ContextoSesion ctx) {
+                        return transaccion.execute(t -> super.entradaDe(entregaId, ctx));
+                    }
                 };
         aportesDoble = new DoblesDelPozo.Aportes();
         pozoCU = new CU22EntregarPozoCompleto(aportesDoble, registroDelFondeo);

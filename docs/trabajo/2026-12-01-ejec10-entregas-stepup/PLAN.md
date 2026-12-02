@@ -154,3 +154,35 @@ declara versión, compatibilidad y errores.
   `verificar_seguridad.py` (SQL fijo y parametrizado en las lecturas); `verificar_criterios.py` (prefijo `rls ·` en las
   pruebas con rol real; los escenarios Gherkin en la bóveda quedan pendientes); `verificar_pruebas_web.py` (trinquete:
   `emitirOrdenDesembolso` ya no diverge de su contrato).
+
+## H6 — Segundo lote de la orquestadora (2026-12-02, 01:12–01:57)
+Pedido: B-33 (dato financiero/personal en MDC y logs), B-34 (`GET /entregas/mi-cobro`), R4-17 (el «reintento» del
+fondeo es una escritura), Gherkin en la bóveda, rastro de lectura, y `ci_pasos.sh` con «FALLOS: ninguno».
+**CA:** Dado el backend de entregas, cuando se registra una cuenta o se autoriza/emite, entonces ningún log ni MDC lleva
+datos de la persona ni importes; el beneficiario lee SOLO su propia entrega; repetir el fondeo no reescribe cifras y el
+refondeo es un POST explícito que se rechaza después de autorizar.
+**DoD:** pruebas con rol real rojo→verde, matriz negativa, contrato 2.4.0, clientes regenerados, `ci_pasos.sh` sin fallos.
+**Estado:** EN CURSO
+
+Hechos: `CuentasBancariasController.java:51` hace `Traza.marcarCasoDeUso("CU-18", cuerpo.getEntidadFinanciera())`
+(`usr=` del MDC); `CU22LiquidarEntrega` loguea `neto=` y `CU28EmitirDesembolso` `monto=`. `RegistroDelFondeo.registrar`
+completa un fondeo `CON_PENDIENTE` cuando se vuelve a pedir el mismo `POST /entregas/pozo-completo`; la saga automática
+(`EntregaAutomatica`) depende de eso para completar con un aviso posterior. Propuesta de EJEC-3:
+`GET /entregas/mi-cobro?grupoId=` con turno, cuenta destino enmascarada y entrega. `entregas` no conoce la relación
+usuario→participante: la pide a `grupos` por contrato (`GET /grupos/participaciones`, token de quien consulta).
+Decisiones: R4-17 → `POST /entregas/pozo-completo` sobre un fondeo existente devuelve el guardado SIN escribir; el refondeo
+es `POST /entregas/{entregaId}/refondeo` (ENTREGA_EJECUTAR, Idempotency-Key, idempotente por estado, evento
+`entregas.pozo_refondeado` + historial) y se rechaza con AP-CU22-17 si la entrega no está bloqueada por fondo o programada;
+la saga usa el refondeo explícito. B-34 → `turnoNumero` no existe en la réplica `turno_del_grupo`: se devuelve `turnoId`.
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | Prueba B-33: el MDC `usr` durante CU-18 no es la entidad; ningún log de entregas lleva importes | roja antes | `webTest`/`integrationTest` dirigidos | HECHO (`evidencia/h6-b33.txt`) |
+| H6.S1.M2 | Quitar entidad del MDC e importes de las bitácoras | pasa | ídem | HECHO (`evidencia/h6-b33.txt`) |
+| H6.S2.M1 | Prueba R4-17: repetir `fondear` no reescribe; refondeo explícito completa; tras autorizar → AP-CU22-17 | roja antes | `integrationTest --tests '*CU22RefondeoTest*'` | HECHO (`evidencia/h6-r417.txt`) |
+| H6.S2.M2 | Separar fondear (sin reescritura) de refondear (POST) y la saga usa refondear | pasa; CU-133 en verde | ídem + suite | HECHO (`evidencia/h6-r417.txt`) |
+| H6.S3.M1 | Prueba B-34 (rol real + doble de grupos por HTTP): solo la propia; ajeno/no integrante → 403; grupos caído → 503 | roja antes (404) | `integrationTest` + `webTest` | TODO |
+| H6.S3.M2 | `GET /entregas/mi-cobro` con lectura auditada (afectado = quien consulta) | pasa | ídem | TODO |
+| H6.S4.M1 | Contrato 2.4.0 + clientes Angular/Dart + Postman + catálogo | segunda corrida igual | generadores ×2 | TODO |
+| H6.S4.M2 | Gherkin de las pruebas de negocio nuevas en `docs/CasosDeUso` (CU-22, CU-28, CU-11) | `verificar_criterios` y `verificar_boveda` OK | scripts | TODO |
+| H6.S5.M1 | `ci_pasos.sh` con el árbol commiteado | «FALLOS: ninguno» | `bash .../ci_pasos.sh` | TODO |

@@ -77,20 +77,73 @@ public class RegistroDelFondeo {
     public record Salida(
             UUID entregaId, UUID fondeoId, String estadoDelFondeo, FondeoDelPozo.Resultado cifras, boolean esNuevo) {}
 
+    /**
+     * Crea el fondeo del turno. Si ya existe, lo DEVUELVE tal cual y no escribe nada (R4-17, EJEC10): repetir el pedido
+     * no puede reescribir cifras de dinero. Completar un fondeo con faltante es {@link #refondear}, un acto explicito.
+     */
     @Transactional
     public Salida registrar(Entrada e, FondeoDelPozo.Resultado cifras, OffsetDateTime corte, ContextoSesion ctx) {
+        return escribir(e, cifras, corte, ctx, false, false);
+    }
+
+    /**
+     * El refondeo: vuelve a medir el pozo y, si el fondeo tenia faltante, lo completa con las cifras nuevas (o las
+     * actualiza si sigue faltando). Deja el evento {@code entregas.pozo_refondeado} con quien lo pidio y, si destraba,
+     * su fila de historial.
+     *
+     * @param explicito pedido por una persona ({@code POST /entregas/{id}/refondeo}): sobre una entrega ya autorizada
+     *     o mas alla se rechaza con AP-CU22-17 en vez de devolver el fondeo. La saga automatica pasa {@code false}.
+     */
+    @Transactional
+    public Salida refondear(
+            Entrada e, FondeoDelPozo.Resultado cifras, OffsetDateTime corte, ContextoSesion ctx, boolean explicito) {
+        return escribir(e, cifras, corte, ctx, true, explicito);
+    }
+
+    /** Lo que el refondeo de una entrega existente necesita para volver a preguntarle a aportes. Solo lectura. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<CU22EntregarPozoCompleto.Entrada> entradaDe(UUID entregaId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> entregas.ver(dsl, entregaId)
+                .map(x -> new CU22EntregarPozoCompleto.Entrada(
+                        x.grupoId(), x.periodoId(), x.turnoId(), null, x.beneficiarioId(), null, null, null)));
+    }
+
+    private static final List<String> ABIERTAS_AL_REFONDEO =
+            List.of("BLOQUEADA_POR_FONDO_INCOMPLETO", "PROGRAMADA", "LISTA_PARA_ENTREGA");
+
+    private Salida escribir(
+            Entrada e,
+            FondeoDelPozo.Resultado cifras,
+            OffsetDateTime corte,
+            ContextoSesion ctx,
+            boolean completarSiFalta,
+            boolean explicito) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
             fondeos.serializarTurno(dsl, e.turnoId());
             var previo = fondeos.delTurno(dsl, e.turnoId());
 
-            if (previo.isPresent() && "FONDEADO".equals(previo.get().estado())) {
+            if (previo.isPresent() && completarSiFalta) {
+                var estado = entregas.ver(dsl, previo.get().entregaId())
+                        .orElseThrow()
+                        .estado();
+                // AP-CU22-17 (R4-17): despues de autorizar, el monto ya esta firmado; un refondeo no lo cambia.
+                if (!ABIERTAS_AL_REFONDEO.contains(estado)
+                        && (explicito || !"FONDEADO".equals(previo.get().estado()))) {
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(22, 17),
+                            "La entrega esta " + estado
+                                    + ": su fondeo ya no se rehace. El monto autorizado no cambia.");
+                }
+            }
+            if (previo.isPresent() && ("FONDEADO".equals(previo.get().estado()) || !completarSiFalta)) {
                 var p = previo.get();
                 return new Salida(p.entregaId(), p.id(), p.estado(), p.cifras(), false);
             }
             if (previo.isPresent()) {
                 var p = previo.get();
+                anunciarRefondeo(dsl, p, cifras, ctx);
                 if (!fondeos.completar(dsl, p, cifras, corte, ahora, autorDe(ctx))) {
                     throw new ErrorDeNegocio(
                             CodigoError.de(22, 9), "Otro pedido movio el fondeo de ese turno primero: reintenta.");
@@ -188,6 +241,26 @@ public class RegistroDelFondeo {
                                 "pendiente", pendiente.toString(),
                                 "moneda", pendiente.moneda().name(),
                                 "incidenciaId", incidencia.toString()),
+                        UUID.fromString(ctx.traza().id())));
+    }
+
+    /** El rastro del refondeo: cifras de antes y de despues, y quien lo pidio. Va al outbox, en la misma transaccion. */
+    private void anunciarRefondeo(
+            DSLContext dsl, FondeoRepositorio.Fondeo antes, FondeoDelPozo.Resultado despues, ContextoSesion ctx) {
+        UUID autor = autorDe(ctx);
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "entregas.pozo_refondeado",
+                        "entrega_fondo",
+                        antes.entregaId(),
+                        Map.of(
+                                "fondeoId", antes.id().toString(),
+                                "confirmadoAntes", antes.cifras().confirmado().toString(),
+                                "confirmadoDespues", despues.confirmado().toString(),
+                                "pendienteDespues", despues.pendiente().toString(),
+                                "moneda", despues.pozo().moneda().name(),
+                                "pedidoPor", autor == null ? "SISTEMA" : autor.toString()),
                         UUID.fromString(ctx.traza().id())));
     }
 
