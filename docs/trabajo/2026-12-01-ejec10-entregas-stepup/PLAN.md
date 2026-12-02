@@ -411,3 +411,55 @@ Ambigüedades H14 (supuesto tomado · a confirmar con Pablo):
 - El acto VERIFICAR_CUENTA_DESTINO no lleva monto: `identidad` (EJEC-13) hoy exige monto para la audiencia de entregas;
   el contrato v2 se amplía aquí y se prueba contra el doble declarado del emisor (regla 65). Pendiente en identidad.
 - Una cuenta RECHAZADA por el operador no se vuelve a abrir desde este flujo (el titular registra otra).
+
+## H15 — REV-10 6.ª pasada (FAIL @f72f4580): R10-27 (P-25b), R10-28, R10-29, R10-30 y contrato consumidor de R10-26 · 2026-12-02 (NUBE, EJEC-10 relevo d)
+Fuente: `origin/claude/mvp-rev10-entregas:docs/trabajo/2026-12-02-rev10-entregas/INFORME.md` (0 altas, 3 medias, 3 bajas).
+**Decisión P-25b de Pablo (2026-12-02, vinculante, recibida en el pedido de la orquestadora):** el beneficiario puede pedir
+revisión de una cuenta RECHAZADA; un SEGUNDO operador, distinto del que rechazó y con step-up v2, toma una decisión nueva.
+Append-only: la decisión anterior queda; nunca UPDATE/DELETE sobre `verificacion_cuenta_destino`.
+Alcance IN: `servicios/entregas`, su OpenAPI, el esquema de entregas por la fuente única (`docs/entidades/04_entregas_fondo.puml`,
+`docs/Restricciones.md` R-DES-08, `scripts/modelo.py` override de FK) y artefactos generados que no estén en `apps/*`.
+OUT: identidad (R10-26 lo hace EJEC-13 en `claude/mvp-ejec13-stepup-v2`; R10-31 también), aportes, grupos, notificaciones, `apps/*`.
+
+**Diseño P-25b (supuestos registrados):**
+- Pedir revisión = **re-registrar la misma cuenta real** (CU18Registrar ya la reconoce por hash): si está RECHAZADA, pasa a
+  `EN_REVISION` (estado nuevo de `cuenta_bancaria_beneficiario.estado_verificacion`), con fila en `comun.bitacora_evento`
+  (actor = titular) y evento `entregas.cuenta_destino_revision_pedida`. Así re-registrar no queda trabado. Sin endpoint
+  nuevo (no toca `apps/*`).
+- La revisión la decide un operador por el MISMO endpoint `POST /cuentas-bancarias/{cuentaId}/verificacion-operador` y el
+  MISMO acto step-up `VERIFICAR_CUENTA_DESTINO` (recurso = la cuenta, sin monto): no se abre otro contrato con identidad.
+- La nueva decisión es otra fila append-only con `revisa_a_id` = la decisión RECHAZADA que revisa (UQ: una revisión por
+  decisión → dos revisiones concurrentes, una gana). Índice único parcial «una decisión inicial por cuenta»
+  (`revisa_a_id IS NULL`) reemplaza a `uq_verificacion_cuenta_destino_cuenta_destino_id` (expandir: DROP + CREATE con
+  nombre nuevo, patrón R10-18).
+- El operador que tomó la decisión revisada no revisa: 403 `AP-CU18-15` (también en la base, R-DES-08).
+- Si la revisión rechaza otra vez, el titular puede volver a pedir revisión; el siguiente revisor debe ser distinto del
+  último que rechazó (a confirmar con Pablo si quiere tope de revisiones).
+
+**CA (R10-27):** Dada una cuenta RECHAZADA por el operador A, cuando el titular la re-registra, entonces queda EN_REVISION
+(misma fila, sin cuenta nueva); cuando el operador B (≠A, ≠titular) decide con step-up v2 VERIFICAR_CUENTA_DESTINO,
+entonces hay DOS filas en `verificacion_cuenta_destino` (la de A intacta) y la cuenta queda VERIFICADA con enfriamiento;
+A intentando revisar → 403 AP-CU18-15 sin efecto; dos revisiones concurrentes → una decisión; sin step-up → rechazo sin
+efecto; revisar una cuenta VERIFICADA o RECHAZADA sin pedido → 409 AP-CU18-12.
+**CA (R10-28):** Dado `exitoso=false` con un código que NO está en la lista de «no ejecutada» (incluido `null`), el intento
+se graba `TIMEOUT` y una anulación de la RETENIDA con el proveedor en «no sé» queda ANULACION_PENDIENTE.
+**CA (R10-29):** misma Idempotency-Key en dos pedidos concurrentes → los dos reciben la decisión (ninguno 409).
+**CA (R10-30):** la misma clave reusada por otro operador o con otra decisión → 409 AP-CU18-16 sin efecto.
+**CA (R10-26, lado consumidor):** una prueba fija el contrato que entregas consume: acto `VERIFICAR_CUENTA_DESTINO`,
+audiencia `aportaya-entregas`, recurso = id de la cuenta, SIN monto ni moneda; con monto → rechazo.
+**DoD:** pruebas con rol real `svc_entregas` (Testcontainers) rojas antes / verdes después; `generar_ddl.py` ×2 sin diff;
+`aplicar.sql` sobre base existente rc=0; contrato 2.9.0; `ci_pasos.sh` «FALLOS: ninguno»; regresión entregas `--rerun-tasks`.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H15.S1.M1 | R10-28 prueba roja (`CU28DesenlaceDesconocidoTest`: null, SIN_RESPUESTA → TIMEOUT/ANULACION_PENDIENTE; CUENTA_CERRADA y CUENTA_INACTIVA → FALLIDO) | roja antes | `integrationTest --tests '*CU28DesenlaceDesconocidoTest*'` | TODO |
+| H15.S1.M2 | R10-28 invertir: `NO_EJECUTADA` = DEFINITIVOS ∪ {CUENTA_INACTIVA}; el resto TIMEOUT | verde + `*CU28*` verdes | ídem + `--tests '*CU28*'` | TODO |
+| H15.S2.M1 | Esquema P-25b: `revisa_a_id` (FK self, UQ, NULL), `EN_REVISION`, índice parcial, R-DES-08 ampliado | `generar_ddl.py` ×2 sin diff + `aplicar.sql` rc=0 | `python3 scripts/generar_ddl.py && git diff --exit-code -- sql/` | TODO |
+| H15.S2.M2 | Re-registro de una RECHAZADA → EN_REVISION + bitácora + evento | prueba verde | `integrationTest --tests '*CU18RevisionTest*'` | TODO |
+| H15.S2.M3 | Revisión por segundo operador en `CU18VerificarPorOperador` (AP-CU18-15) | 3 niveles verdes | ídem | TODO |
+| H15.S3.M1 | R10-29: releer la clave después del `FOR UPDATE` | prueba concurrente verde | `--tests '*CU18RevisionTest*'` | TODO |
+| H15.S3.M2 | R10-30: replay atado a actor y decisión (AP-CU18-16) | prueba verde | ídem | TODO |
+| H15.S4.M1 | R10-26 prueba de contrato consumidor del acto VERIFICAR_CUENTA_DESTINO | verde | `test/integrationTest --tests '*ContratoVerificarCuentaDestino*'` | TODO |
+| H15.S4.M2 | OpenAPI 2.9.0 (EN_REVISION, AP-CU18-15/16, revisión) + artefactos generados | `ci_pasos.sh` «FALLOS: ninguno» | `bash .../evidencia/ci_pasos.sh` | TODO |
+| H15.S5.M1 | Regresión entregas `--rerun-tasks` + reporte + push | 0 fallas | `./gradlew :servicios:entregas:check webTest integrationTest --rerun-tasks` | TODO |
