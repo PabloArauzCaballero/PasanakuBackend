@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 97 / 101 — 96,0 %.** (EJEC-10 relevo d, NUBE, 2026-12-02: H15 = REV-10 6.ª pasada. HECHO: R10-28 (rojo→verde, `*CU28*`+`*CU133*` 96/0), esquema P-25b (×2 sin deriva, humo 165/0), R10-27 P-25b revisión por segundo operador y R10-29/R10-30 (rojo 9/11 → verde; `*CU18*` 40/40). Falta: prueba de contrato consumidor R10-26, OpenAPI 2.9.0 + artefactos, regresión. Sigue A MEDIAS H4.S1.M2 (`dart analyze`, sin SDK). R10-26 es de EJEC-13.)
+> **AVANCE: 98 / 101 — 97,0 %.** (EJEC-10 relevo d, NUBE, 2026-12-02: H15 = REV-10 6.ª pasada. HECHO: R10-28 (rojo→verde, `*CU28*`+`*CU133*` 96/0), esquema P-25b (×2 sin deriva, humo 165/0), R10-27 P-25b revisión por segundo operador y R10-29/R10-30 (rojo 9/11 → verde; `*CU18*` 40/40). Contrato consumidor R10-26 (pacto + `contractTest` 4/4) HECHO. Falta: OpenAPI 2.9.0 + artefactos, regresión. Sigue A MEDIAS H4.S1.M2 (`dart analyze`, sin SDK). R10-26 es de EJEC-13.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
