@@ -401,7 +401,7 @@ paths:
         - name: tipo
           in: query
           required: false
-          schema: { type: string, enum: [CONDONACION, EXPULSION, PERMUTA, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION, REPETIR_SORTEO] }
+          schema: { type: string, enum: [CONDONACION, EXPULSION, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION] }
         - name: estado
           in: query
           required: false
@@ -1235,7 +1235,7 @@ components:
         grupoId: { type: string, format: uuid }
         tipo:
           type: string
-          enum: [CONDONACION, EXPULSION, PERMUTA, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION, REPETIR_SORTEO]
+          enum: [CONDONACION, EXPULSION, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION]
         descripcion:          { type: string, minLength: 20, maxLength: 1000 }
         referenciaAfectadaId: { type: [string, 'null'], format: uuid }
         usuarioEntranteId:

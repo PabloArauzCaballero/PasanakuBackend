@@ -153,7 +153,7 @@ class AcuerdosControllerWebTest {
     }
 
     @ParameterizedTest(name = "400 · tipo de acuerdo fuera del contrato: {0}")
-    @ValueSource(strings = {"MULTA", "expulsion", "CAMBIO_DE_ORGANIZADOR"})
+    @ValueSource(strings = {"MULTA", "expulsion", "CAMBIO_DE_ORGANIZADOR", "PERMUTA", "REPETIR_SORTEO", "PERMUTA_TURNOS"})
     @DisplayName("CU-63 · un tipo de acuerdo que el contrato no enumera no llega al caso de uso")
     void tipoFueraDelContrato(String tipo) throws Exception {
         proponer(PROPUESTA.replace("EXPULSION", tipo)).andExpect(status().isBadRequest());

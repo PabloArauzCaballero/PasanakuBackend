@@ -1,4 +1,4 @@
-> **AVANCE: 47 / 54 — 87,0 %.** H10 abierto (relevo d, sesión de nube 2026-12-02): correcciones del informe REV-11 (FAIL: 2 Alta, 3 Media) y R7-31; 2/9 microtareas de H10 HECHO. Peldaño del trabajo: **TESTED** en `grupos`; front y app **WRITTEN** hasta cerrar H10.S3.
+> **AVANCE: 48 / 54 — 88,9 %.** H10 abierto (relevo d, sesión de nube 2026-12-02): correcciones del informe REV-11 (FAIL: 2 Alta, 3 Media) y R7-31; 3/9 microtareas de H10 HECHO. Peldaño del trabajo: **TESTED** en `grupos`; front y app **WRITTEN** hasta cerrar H10.S3.
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
@@ -69,6 +69,7 @@
 |---|---|---|---|---|
 | H10.S1.M1 | R11H9-02 (Alta) | CU-64 bloquea el cupo (`TraspasoRepositorio.bloquearCupo`, `FOR UPDATE`) dentro de la escritura, revalida que siga siendo del saliente y el `UPDATE cupo` lleva `AND participante_id = saliente` (0 filas → rechazo). De dos traspasos simultáneos con dos acuerdos distintos gana uno y el otro recibe **AP-CU64-06** (o AP-CU64-01 sin titular que comprobar, CU-66); queda 1 fila en `traspaso_cupo`, 1 republicación y el acuerdo del perdedor sigue `APROBADO`. El mismo acuerdo en paralelo devuelve el traspaso original | `./gradlew :servicios:grupos:integrationTest --tests '*CU64*'` | 34/34 (`CU64TraspasoConcurrenteTest` 7/7, carrera ×5); sin el arreglo 6/7 fallan con `["TRASPASADO","TRASPASADO"]` · `evidencia/h10-s1-m1-traspaso-concurrente.txt` |
 | H10.S1.M2 | R11H9-03 (Media) | La cesión de derecho (`AplicarCesionDeDerecho`) republica el turno del cupo en `grupos.turnos_asignados` con el comprador y versión mayor, en la misma transacción (outbox); sin turnos (antes de `/inicio`) no emite; duplicado y rechazo no emiten; cesión + traspaso → versiones 2 y 3 sin hueco. Corregida la descripción falsa del REPORTE («sin fila en `traspaso_cupo`») | `./gradlew :servicios:grupos:integrationTest --tests '*CesionDeDerecho*' --tests '*CU64*'` | 10/10 + 34/34 (1 TEST_BUG del escenario nuevo, corregido: el destino ya era titular → `YA_APLICADA`, comportamiento correcto) · `evidencia/h10-s1-m2-cesion.txt` |
+| H10.S1.M3 | R11H9-05 (Media) | `PERMUTA` y `REPETIR_SORTEO` fuera del contrato de acuerdos (`EntradaAcuerdo.tipo` y el filtro `tipo` del listado), `PERMUTA_TURNOS` fuera de `TipoDeAcuerdo` y del `.puml` (`TipoAcuerdo`) → `ck_acuerdo_tipo` regenerado sin él; CU-63 al día. Proponer `PERMUTA`, `REPETIR_SORTEO` o `PERMUTA_TURNOS` → 400 sin llegar al caso de uso | `generar_ddl.py` + `aplicar.sql` ×2 + `./gradlew :servicios:grupos:test :servicios:grupos:webTest` | rc 0 ×2 · humo 165/0 · test 134/134 · webTest 180/180 · `evidencia/h10-s1-m3-permuta.txt` |
 
 ## A medias
 
