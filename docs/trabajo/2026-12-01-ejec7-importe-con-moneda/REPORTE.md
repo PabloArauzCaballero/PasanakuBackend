@@ -1,10 +1,11 @@
 # Reporte — EJEC-7 · Importe con moneda en el contrato de nucleo-financiero (UX-P-02)
 
-> **AVANCE: 9 / 11 — 81,8 %.** Sin cerrar: H1.S2.M2 (regresión completa) EN CURSO; H1.S2.M4 (catálogo de operaciones) BLOQUEADO por alcance, decide la orquestadora.
+> **AVANCE: 10 / 11 — 90,9 %.** Sin cerrar: H1.S2.M4 (regenerar catálogo de operaciones) BLOQUEADO por alcance — DECISION_REQUIRED de la orquestadora. Regresión del servicio en verde (738/738).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec7-importe-con-moneda` (base `dev` `da44e755`)
-- Peldaño de evidencia alcanzado: backend `TESTED` (integración dirigida contra Postgres real + web + mutante); contrato y
-  esquema `TESTED`; clientes `RUNS` (generados, sin compilar el paquete Dart/Angular). El trabajo queda en `TESTED`.
+- Peldaño de evidencia alcanzado: backend `TESTED` (dirigidos + regresión completa del servicio contra Postgres real +
+  mutante); esquema `TESTED`; clientes `RUNS` (generados, sin compilar el paquete Dart/Angular). Sin E2E de UI ni
+  despliegue: el trabajo queda en `TESTED`, no `VERIFIED`.
 
 ## Qué cambió en el contrato (`nucleo-financiero.yaml` 1.5.0 → 1.6.0, ADITIVO)
 
@@ -29,21 +30,18 @@
 | H1.S1.M6 | Web: `moneda` en la respuesta (USD, BOB) y `null` explícito (clave presente) para cierre sin moneda | `webTest --tests '*CustodiaControllerWebTest' '*ContabilidadControllerWebTest'` | PASS 18/18 · `evidencia/H1.S1.M6-webtest-dirigido.txt` |
 | H1.S2.M1 | Clientes Angular y Dart regenerados con `moneda` | `./gradlew :servicios:nucleo-financiero:generarClientes` | PASS · `evidencia/H1.S2.M1-clientes.txt` |
 | H1.S2.M3 | Verificadores del repo: seguridad, bóveda, carriles, inventario de endpoints, límites de contrato, deriva `sql/`, postman | ver archivo | PASS (exit 0) · `evidencia/H1.S2.M3-verificadores.txt`, `H1.S2.M3-postman.txt` |
+| H1.S2.M2 | Regresión completa del servicio: test 109, webTest 113, integrationTest 516, 0 fallos, 0 skip | `./gradlew :servicios:nucleo-financiero:test webTest integrationTest --continue` | PASS · BUILD SUCCESSFUL · `evidencia/H1.S2.M2-regresion-servicio.txt` |
 | H2.S1.M1 | Barrido de solo lectura de los otros 14 contratos | `barrido_importes.py servicios/*/…yaml` | PASS · `evidencia/H2-barrido-clasificado.md` |
 
 ## A medias
 
-### H1.S2.M2 — Regresión completa del servicio
-- Qué anda: `test` y `webTest` completos terminaron; los dirigidos de integración están en verde (arriba).
-- Qué no anda: — (sin resultado todavía).
-- Qué falta exactamente: que termine `integrationTest` completo y pegar su salida.
-- Dónde quedó: rama `claude/mvp-ejec7-importe-con-moneda`, compila.
+ninguna — H1.S2.M4 está en Pendiente (no se empezó: fuera de alcance).
 
 ## Pendiente
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Regenerar el catálogo de operaciones | BLOQUEADO (alcance) | `python3 scripts/generar_catalogo_operaciones.py` cambia 4 líneas de **descripción** en `apps/backoffice/…/operaciones.json` y `servicios/auditoria/…/catalogo-operaciones.json`, fuera del alcance de EJEC-7 (`apps/**` es de EJEC-3/4; auditoria es otro servicio). Se revirtieron en el árbol. Mientras no se regeneren, el paso de CI «Catálogo de operaciones … sin divergencia» queda rojo en esta rama. Decide: orquestadora. `evidencia/H1.S2.M3-catalogo-operaciones.txt` |
+| H1.S2.M4 · Regenerar el catálogo de operaciones | BLOQUEADO — DECISION_REQUIRED (alcance) | `python3 scripts/generar_catalogo_operaciones.py` cambia 4 líneas de **descripción** en `apps/backoffice/…/operaciones.json` y `servicios/auditoria/…/catalogo-operaciones.json`, fuera del alcance de EJEC-7 (`apps/**` es de EJEC-3/4; auditoria es otro servicio). Se revirtieron en el árbol. Mientras no se regeneren, el paso de CI «Catálogo de operaciones … sin divergencia» queda rojo en esta rama. Decide: orquestadora. `evidencia/H1.S2.M3-catalogo-operaciones.txt` |
 | UI del portal lee `moneda` | TODO (fuera de alcance) | EJEC-3/EJEC-4 (`apps/**`): mostrar `moneda` y dejar «moneda no registrada» solo para `null`. |
 | Backfill de cierres históricos | DECISION_REQUIRED | No hay fuente persistida de su moneda en este esquema; se podría reconstruir preguntando a `aportes` el recaudo de cada fecha. Decide: Pablo Arauz (dueño M3). |
 | 15 importes sin moneda en otros servicios (+5 a confirmar) | TODO (otros dueños) | Repartir por la orquestadora: tabla en `evidencia/H2-barrido-clasificado.md`. |
@@ -69,7 +67,7 @@
 - `H1.S1.M1-barrido-nucleo.txt`, `H2-barrido-linea-base.txt`, `H2-barrido-clasificado.md`, `H1.S1.M3-barrido-despues.txt`.
 - `H1.S1.M2-generar-ddl.txt`, `H1.S1.M2-esquema-antes.txt`, `H1.S1.M2-esquema-aplicado.txt`.
 - `H1.S1.M4-M5-integracion-dirigida.txt`, `H1.S1.M4-M5-mutante-bob.txt`, `H1.S1.M6-webtest-dirigido.txt`.
-- `H1.S2.M1-clientes.txt`, `H1.S2.M3-verificadores.txt`, `H1.S2.M3-postman.txt`, `H1.S2.M3-catalogo-operaciones.txt`.
+- `H1.S2.M2-regresion-servicio.txt`, `H1.S2.M1-clientes.txt`, `H1.S2.M3-verificadores.txt`, `H1.S2.M3-postman.txt`, `H1.S2.M3-catalogo-operaciones.txt`.
 
 ```text
 $ psql -f sql/aplicar.sql   # esquema NUEVO sobre una base con el esquema de dev
