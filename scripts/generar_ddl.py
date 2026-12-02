@@ -90,6 +90,9 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-02 · EJEC10 (B-20): quien fondeo el pozo de la entrega. NULL en las filas de antes y cuando
     # fondea el sistema (entrega automatica); la lectura de la entrega lo muestra como «quien fondeo».
     ("fondeo_entrega", "fondeada_por"),
+    # 2026-12-02 · EJEC10 (R10-01): el usuario del titular del turno segun grupos (pacto turnos-asignados v2).
+    # NULL mientras grupos no lo publique: sin el, la orden de desembolso se rechaza (R-DES-02, falla cerrado).
+    ("turno_del_grupo", "titular_usuario_id"),
 }
 COMENTARIO_AGREGADA = {}
 

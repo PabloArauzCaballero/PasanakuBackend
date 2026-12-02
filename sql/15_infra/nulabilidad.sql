@@ -326,6 +326,7 @@ ALTER TABLE entregas.subasta_cupo ALTER COLUMN monto_ganador DROP NOT NULL;
 ALTER TABLE entregas.subasta_cupo ALTER COLUMN motivo_fallo DROP NOT NULL;
 ALTER TABLE entregas.subasta_cupo ALTER COLUMN puja_ganadora_id DROP NOT NULL;
 ALTER TABLE entregas.subasta_cupo ALTER COLUMN traspaso_ref DROP NOT NULL;
+ALTER TABLE entregas.turno_del_grupo ALTER COLUMN titular_usuario_id DROP NOT NULL;
 ALTER TABLE entregas.validacion_pre_entrega ALTER COLUMN justificacion_omision DROP NOT NULL;
 ALTER TABLE entregas.validacion_pre_entrega ALTER COLUMN omitida_por DROP NOT NULL;
 ALTER TABLE entregas.validacion_pre_entrega ALTER COLUMN valor_esperado DROP NOT NULL;

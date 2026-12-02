@@ -377,7 +377,7 @@ que un organizador tenga que acordarse. Como todo grupo tiene un organizador hum
 
 **Por qué debe existir.** Un servicio no lee la base de otro (regla 98.1.1). Sin esta copia, la entrega automática tendría que llamar a `grupos` en cada fondeo (una cadena de tres saltos, regla 98.2.5) o adivinar el turno del periodo.
 
-**A nivel de sistema.** Dato replicado del evento `grupos.turnos_asignados` (pacto `contratos/pactos/grupos-entregas-turnos-asignados.json`): un periodo tiene un solo turno (`uq_turno_del_grupo_periodo_id`) y una fila solo se reemplaza con una `version` mayor, así que un evento viejo o repetido no pisa nada. No decide importes: el pozo sale del recaudo que afirma `aportes`. Si el titular cambió por una cesión, manda el título (`RegistroDelFondeo`).
+**A nivel de sistema.** Dato replicado del evento `grupos.turnos_asignados` (pacto `contratos/pactos/grupos-entregas-turnos-asignados.json`): un periodo tiene un solo turno (`uq_turno_del_grupo_periodo_id`) y una fila solo se reemplaza con una `version` mayor, así que un evento viejo o repetido no pisa nada. No decide importes: el pozo sale del recaudo que afirma `aportes`. Si el titular cambió por una cesión, manda el título (`RegistroDelFondeo`). `titular_usuario_id` (EJEC10, R10-01) es el usuario de ese titular según `grupos` (pacto v2): con él, y con `cesion_derecho.comprador_usuario_id` si hubo cesión, `entregas` sabe a qué usuario le pertenece el cobro y solo ordena el pago a una cuenta de ESE usuario (R-DES-02). NULL mientras `grupos` no lo publique: la emisión se rechaza (falla cerrado).
 
 *Fuente: F3.L2.M01, anexo L2 del plan de correcciones; `docs/trabajo/2026-11-21-tanda2-l2/evidencia/F3.L2.M01-diseno-entrega-automatica.md`.*
 

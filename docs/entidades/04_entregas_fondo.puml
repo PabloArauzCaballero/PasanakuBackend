@@ -615,6 +615,7 @@ entity "turno_del_grupo" as turnogrp {
   periodo_id : UUID <<UQ>>
   cupo_id : UUID
   titular_participante_id : UUID
+  titular_usuario_id : UUID <<NULL>>
   version : INTEGER <<CK: >= 0>>
   recibido_en : TIMESTAMPTZ
 }

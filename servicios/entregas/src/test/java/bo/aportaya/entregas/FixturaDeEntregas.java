@@ -98,6 +98,21 @@ class FixturaDeEntregas {
                 periodo,
                 cupo);
 
+        // La replica que publica grupos (pacto turnos-asignados v2, R10-01): el titular del turno y SU usuario.
+        dsl.execute(
+                """
+                INSERT INTO entregas.turno_del_grupo
+                    (turno_id, grupo_id, periodo_id, cupo_id, titular_participante_id, titular_usuario_id, version,
+                     recibido_en)
+                VALUES (?, ?, ?, ?, ?, ?, 1, now())
+                """,
+                turno,
+                grupo,
+                periodo,
+                cupo,
+                participante,
+                usuarioId);
+
         return new Escenario(grupo, periodo, cupo, turno, participante);
     }
 
@@ -118,6 +133,52 @@ class FixturaDeEntregas {
                 grupoId,
                 usuario);
         return new Miembro(usuario, participante);
+    }
+
+    /**
+     * DOBLE DECLARADO del verificador de titularidad (regla 65, R10-02): CU-18 ya no deja que el titular marque su
+     * cuenta VERIFICADA y el verificador real (proveedor, micro-deposito o revision por soporte) no existe todavia. Esto
+     * deja la cuenta como la dejaria el: VERIFICADA, con su metodo y con el enfriamiento corriendo desde ahora.
+     */
+    void verificadaPorElVerificador(UUID cuentaId) {
+        dsl.execute(
+                """
+                UPDATE entregas.cuenta_bancaria_beneficiario
+                   SET estado_verificacion = 'VERIFICADA', metodo_verificacion = 'CONSULTA_PROVEEDOR',
+                       verificada_en = now(), bloqueada_hasta = now() + interval '24 hours'
+                 WHERE id = ?""",
+                cuentaId);
+    }
+
+    /** Adelanta el reloj de la cuenta: lo que se prueba es que el plazo GUARDADO se respeta. */
+    void fueraDeEnfriamiento(UUID cuentaId) {
+        dsl.execute(
+                "UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour' WHERE id = ?",
+                cuentaId);
+    }
+
+    /** Sin replica del turno: como antes de que grupos publique turnos_asignados. */
+    void sinReplica(UUID turnoId) {
+        dsl.execute("DELETE FROM entregas.turno_del_grupo WHERE turno_id = ?", turnoId);
+    }
+
+    /** grupos todavia no publico el usuario del titular (pacto v1): la replica lo tiene en NULL. */
+    void sinUsuarioDelTitular(UUID entregaId) {
+        dsl.execute(
+                """
+                UPDATE entregas.turno_del_grupo SET titular_usuario_id = NULL
+                 WHERE turno_id = (SELECT turno_id FROM entregas.entrega_fondo WHERE id = ?)""",
+                entregaId);
+    }
+
+    /** La replica dice que el turno ahora es de OTRO participante (y otro usuario). */
+    void otroTitularEnLaReplica(UUID entregaId) {
+        dsl.execute(
+                """
+                UPDATE entregas.turno_del_grupo SET titular_participante_id = gen_random_uuid(),
+                       titular_usuario_id = gen_random_uuid(), version = version + 1
+                 WHERE turno_id = (SELECT turno_id FROM entregas.entrega_fondo WHERE id = ?)""",
+                entregaId);
     }
 
     /** Una regla de validacion previa: la que puede frenar una entrega. */
