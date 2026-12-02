@@ -79,7 +79,3 @@ export function rechazoDeRetiro(e: ErrorTraducido): RechazoDeRetiro {
   return { mensaje: e.mensaje }
 }
 
-/** Compatibilidad: solo el mensaje. */
-export function mensajeDeRechazoDeRetiro(e: ErrorTraducido): string {
-  return rechazoDeRetiro(e).mensaje
-}
