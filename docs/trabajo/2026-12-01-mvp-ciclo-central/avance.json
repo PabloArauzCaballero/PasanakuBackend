@@ -217,6 +217,14 @@
    "hecho": 0
   },
   {
+   "id": "H2.S1.M23",
+   "paso": "6 Entrega",
+   "superficie": "Backend",
+   "microtarea": "B-12 entregas: separación autorizar/emitir, saldo retenido del servidor, errores y historial",
+   "estado": "TODO",
+   "hecho": 0
+  },
+  {
    "id": "H2.S1.M22",
    "paso": "Dinero",
    "superficie": "Backend",
@@ -268,7 +276,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 00:16 UTC"
+   "value": "2026-12-02 00:22 UTC"
   },
   {
    "label": "Origen",
