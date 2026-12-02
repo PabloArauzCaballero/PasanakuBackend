@@ -34,10 +34,7 @@ void main() {
     t.view.physicalSize = const Size(390, 800);
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      conTema(
-        const ComoEnUnTelefono(child: _Contador()),
-        pantallaEntera: true,
-      ),
+      conTema(const ComoEnUnTelefono(child: _Contador()), pantallaEntera: true),
     );
     expect(find.text('creado 1'), findsOneWidget);
 
