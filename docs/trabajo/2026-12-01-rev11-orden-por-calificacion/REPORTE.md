@@ -1,7 +1,7 @@
 # Reporte — REV11 · Revisión de EJEC11 (orden de cobro por calificación)
 
-> **AVANCE: 11 / 11 — 100 %.** (de la revisión). **Veredicto sobre EJEC11 @ `c5c62944`: FAIL — cambios requeridos, sin
-> bloqueante**: R11-00 cerrado; abiertos 2 Alta, 3 Media, 4 Baja, 2 Nit, 1 preexistente. Detalle en [INFORME.md](./INFORME.md).
+> **AVANCE: 12 / 12 — 100 %.** (de la revisión). **Veredicto sobre EJEC11 @ `182ac0df`: PASS con observaciones** —
+> R11-00/02/03/04/06/07/08 cerrados; quedan 4 Nit técnicos y R11-01/R11-05 como `DECISION_REQUIRED` de Pablo. Ver [INFORME.md](./INFORME.md).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-rev11-orden-por-calificacion` (solo `docs/`)
 - Revisado: `claude/mvp-ejec11-orden-por-calificacion` @ `ec2f89be` (base `54cfb980`).
@@ -21,6 +21,7 @@
 | H1.S1.M8 | `ci_pasos.sh` | `bash ci_pasos.sh` | `FALLOS: ninguno` · `evidencia/i8-ci-pasos.txt` |
 | H1.S1.M9 | Reporte de EJEC11 vs evidencia | lectura cruzada | FAIL parcial (INFORME ítem 9) |
 | H1.S1.M10 | INFORME, REPORTE, push y aviso a la orquestadora | `git push`, `send_message` | push rc 0 |
+| H1.S1.M12 | Tercera pasada hasta `182ac0df` | regresión + propias + `ci_pasos.sh` en worktree | regresión PASS, `FALLOS: ninguno`, 7 hallazgos cerrados · `evidencia/r3-*.txt` |
 | H1.S1.M11 | Re-revisión hasta `c5c62944` (pedido de la orquestadora) | regresión `--rerun-tasks` + pruebas propias + `ci_pasos.sh` en worktree | regresión PASS, R11-00 cerrado, resto sin cambios · `evidencia/r2-*.txt` |
 
 ## A medias

@@ -1,5 +1,53 @@
 # Informe — REV11 · Revisión ultra estricta de EJEC11 (orden de cobro por calificación)
 
+> **TERCERA PASADA sobre `182ac0df` (código en `8da4cf87`), 2026-12-02: VEREDICTO PASS CON OBSERVACIONES — apto para
+> fusionar en lo técnico; quedan abiertas solo decisiones de negocio y nits.** Regresión `--rerun-tasks` en verde,
+> `ci_pasos.sh` «FALLOS: ninguno». Abiertos: 0 Bloqueante · 0 Alta técnica · 0 Media técnica · 0 Baja · 4 Nit
+> (+ R11-01 Alta y R11-05 Media como `DECISION_REQUIRED` de Pablo, fuera del alcance técnico; + 1 preexistente).
+
+## Tercera pasada `182ac0df`
+```text
+$ (worktree 182ac0df) ./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check
+BUILD SUCCESSFUL in 2m 58s · rc=0
+grupos test 130 · webTest 181 · integrationTest 363 · testBarrido 2 — 0 fallos
+transparencia test 27 · webTest 55 · integrationTest 150 · testBarrido 2 — 0 fallos
+CU137AsignarOrdenPorCalificacionTest 6/6 · CU137AutorizacionYFotoTest 3/3 · CU137FallosYPrivacidadTest 8/8
+$ (worktree 182ac0df) bash ci_pasos.sh → 15/15 exit=0 · FALLOS: ninguno · git status vacío después
+$ pruebas propias (CU999RevisionR11Test + CaidaReal + Tercera, temporales) → BUILD SUCCESSFUL in 36s
+R11|authz-integrante-no-organizador-preguntas|0 · R11|authz-mas-ajeno-total-preguntas|0
+R11|tercera-authz-preguntas|0 · R11|tercera-authz-organizador-preguntas|1
+R11|rls-integrante|1 · rls-organizador|1 · rls-ajeno|0 · rls-SOPORTE|0 · rls-AUDITORIA_LEER|0 · rls-ADMIN|0 · rls-SUPERADMIN|0 · rls-sistema|4
+R11|rls-detalle-rol-real-u2|…miCalificacion=…turno=2…puntaje=62.47… integrantes=4
+R11|tercera-factor-3-decimales-cliente-real|ErrorDeNegocio AP-CU137-01 · turnos=0
+R11|dos-cupos-detalle|OrdenDeCobro[…miCalificacion=MiCalificacion[turno=3,…]]     (antes: TooManyRowsException)
+R11|sin-foto-ordenDeCobro|OrdenDeCobro[criterio=CALIFICACION, asignadoEn=null, miCalificacion=null]   ← R11-14
+R11|apagada|AP-CU137-01 en 392 ms · lenta-5s|AP-CU137-01 en 3084 ms · reintento preguntas=1 · privacidad-eventos-con-puntaje|0
+```
+Evidencia: `evidencia/r3-regresion-182ac0df.txt`, `r3-propias-182ac0df.txt`, `r3-contrato-semilla-rls.txt`,
+`r3-ci-y-nits-182ac0df.txt`, fuente `fuentes/CU999RevisionR11TerceraTest.java.txt`.
+
+| Hallazgo | Estado en `182ac0df` |
+|---|---|
+| R11-00 | CERRADO (2.ª pasada) |
+| R11-01 Alta (organizador primero sin historial) | FUERA DEL ALCANCE TÉCNICO: `DECISION_REQUIRED` (Pablo). Sigue reproduciéndose (`borde1b`) |
+| R11-02 Alta | **CERRADO**: `aCalificar` verifica `esAdministrador`; integrante y ajeno → AP-CU69-07 con **0** consultas; el organizador, 1 |
+| R11-03 Media | **CERRADO**: RLS ENABLE+FORCE `pol_calificacion_turno_titular`; titular 1 fila, ajeno/soporte/auditoría/admin 0, sistema 4; el detalle con rol real sigue dando la propia. **¿Alguien quedó sin acceso que necesite?** Ningún camino del producto lee las fotos ajenas: el inicio escribe como sistema (`WITH CHECK` pasa), el detalle lee la propia, el organizador no necesita el puntaje ajeno para operar (la regla lo prohíbe) y ninguna ruta de backoffice lee la tabla. Consecuencia a anotar: `rol_auditor` (no es miembro de `rol_aplicacion`) y los roles de backoffice ya no ven la foto; un reclamo sobre el orden se audita con proceso de sistema (ver R11-15) |
+| R11-04 Media | **CERRADO**: `grupos.yaml` 2.0.0 declarado INCOMPATIBLE con las 6 operaciones, período de convivencia (rutas publicadas, deprecated, 410) y retiro en la próxima mayor coordinado con app y portal; `transparencia.yaml` 1.1.0 (solo agrega) |
+| R11-05 Media (A3/A7) | FUERA DEL ALCANCE TÉCNICO: `DECISION_REQUIRED` (Pablo) |
+| R11-06 Baja | **CERRADO**: con el cliente HTTP real, factor con 3 decimales → «sin dato» → AP-CU137-01, nada escrito. Residual: un puerto que no sea el cliente HTTP (el doble) todavía puede provocar `ArithmeticException` en `CU137AsignarOrdenPorCalificacion` — no alcanzable en producción |
+| R11-07 Baja | **CERRADO**: dos cupos → `miCalificacion` del primer turno, sin 500 |
+| R11-08 Baja | **CERRADO**: semilla SQL y `seeders/minimos/10-roles-y-permisos.json` describen la lectura de la calificación |
+| R11-09 Baja | INTENCIONAL documentado (literal de la regla); se acepta |
+| R11-10 Nit | ABIERTO: conflicto textual con EJEC-9 al fusionar (se resuelve conservando ambos hunks) |
+| R11-11 Nit | ABIERTO: `CU20ModalidadTest:14` sigue llamándose «rechaza el sorteo como modalidad» y no rechaza nada |
+| R11-12 Nit | ABIERTO: `CU69IniciarGrupo.java:31-32` sigue diciendo que la última firma conforma |
+| R11-13 | PREEXISTENTE (sin moneda en `turno.monto_estimado_cobro`) |
+| **R11-14 Nit (nuevo)** | Quien no es titular de una foto (p. ej. entró por traspaso) recibe `criterio=CALIFICACION` con `asignadoEn=null`: con RLS, `min(congelado_en)` solo ve filas propias. El contrato (`grupos.yaml:1922`) dice «nulo en un grupo sorteado». Corregir: leer `asignadoEn` de `turno`/`historial_estado_grupo` (no sensible) o documentar el nulo |
+| **R11-15 Info (nuevo)** | Con FORCE RLS, `rol_auditor` y backoffice ya no leen la foto. Si un reclamo del orden debe auditarse desde backoffice, hace falta una ruta privilegiada auditada; hoy no existe ni se pidió |
+
+---
+## Segunda pasada y revisión original (se conservan tal cual)
+
 > **RE-REVISIÓN sobre `c5c62944` (2026-12-02): VEREDICTO GLOBAL FAIL — cambios requeridos, sin bloqueante.**
 > R11-00 **CERRADO** (regresión `--rerun-tasks` en verde). Ítems: 7 PASS (1, 2, 4, 5, 6, 8, 9) · 2 FAIL (3, 7) · 0 BLOCKED.
 > Hallazgos abiertos: 0 Bloqueante · **2 Alta** (R11-01 decisión, R11-02 defecto) · 3 Media · 4 Baja · 2 Nit (+1 preexistente).
