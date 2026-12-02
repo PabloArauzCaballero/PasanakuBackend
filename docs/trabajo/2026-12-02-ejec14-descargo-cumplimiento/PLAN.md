@@ -29,7 +29,7 @@
 ## H1 — Cumplimiento resuelve el descargo; el organizador no
 **CA:** Dado un expediente con descargo presentado, cuando un operador de cumplimiento lo resuelve desde el backoffice, entonces queda resuelto con su rastro (historial con `ejecutado_por`, `resuelto_por`, evento outbox); cuando lo intenta un organizador, un participante u otro operador sin el permiso, recibe 403 sin efecto; sin token, 401.
 **DoD:** `./gradlew :servicios:garantia:test --tests '*IncumplimientosControllerWebTest' --tests '*CU25*'` en verde (salida pegada) · semillas aplicadas dos veces sin cambios en la segunda · REPORTE.md.
-**Estado:** A MEDIAS — 7/7 microtareas HECHO; el hito no pasa a HECHO porque los gates `testBarrido` y `spotlessCheck` del módulo están en rojo por deuda previa de la base (ver REPORTE)
+**Estado:** A MEDIAS — 11/11 microtareas HECHO; el hito no pasa a HECHO porque los gates `testBarrido` y `spotlessCheck` del módulo siguen en rojo por deuda de la base `d0e7323aa` (los arregla EJEC-17, PASS en REV-14, todavía no integrada en nice-mayer). Re-verificado tras el merge del 2026-12-02 (H1.S5.M4)
 
 ### H1.S1 — Autorización del endpoint
 **CA:** El endpoint exige `INCUMPLIMIENTO_RESOLVER` y la matriz negativa responde 403/401.
@@ -69,14 +69,14 @@
 ### H1.S5 — Relevo c (EJEC-14c): R14-01 e integración con la base actual
 **CA:** la rama integra `origin/claude/nice-mayer-29szbv` sin cambiar nada de `docs/trabajo/2026-12-01-mvp-ciclo-central/`; la réplica de CI no tiene fallos causados por esta rama.
 **DoD:** `git diff origin/claude/nice-mayer-29szbv...HEAD -- docs/trabajo/2026-12-01-mvp-ciclo-central/` vacío · `ci_pasos.sh` → `FALLOS: ninguno` · gates de garantía corridos tras el merge.
-**Estado:** EN CURSO
+**Estado:** HECHO (`evidencia/H1-S5-ci-pasos.txt`: `FALLOS: ninguno`)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S5.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv`; el conflicto en el REPORTE del coordinador se resuelve con la versión de la base (revierte R14-01) | la carpeta del coordinador es idéntica a la base | `git diff origin/claude/nice-mayer-29szbv...HEAD -- docs/trabajo/2026-12-01-mvp-ciclo-central/ \| wc -l` → `0` | HECHO (merge `3e290ee86`, `evidencia/H1-S5-M1-diff-coordinador.txt`) |
 | H1.S5.M2 | Regenerar Postman y catálogo de operaciones desde `garantia.yaml` 1.3.1 (derivados del contrato que esta rama cambió; atiende en parte R14-04) | los generadores no dejan diff | pasos «contratos · Postman» y «contratos · Catalogo de operaciones» de `ci_pasos.sh` → `exit=0` | HECHO (`evidencia/H1-S5-M2-derivados.txt`, exit=0 ×2) |
-| H1.S5.M3 | `CU25ResolucionPorCumplimientoTest`: SQL de las aserciones en text block (sin `"SELECT…" +`), sin cambiar la consulta ni la aserción | `verificar_seguridad.py` sin FALLA de patrones prohibidos | `python3 scripts/verificar_seguridad.py` → `exit 0` + integrationTest de la clase en verde | TODO |
-| H1.S5.M4 | Gates y regresión de garantía tras el merge | test/webTest/integrationTest en verde; testBarrido y spotlessCheck en el estado que traiga la base | `./gradlew :servicios:garantia:test webTest integrationTest testBarrido spotlessCheck --continue` (salida en `evidencia/H1-S5-M4-gates.txt`) | TODO |
+| H1.S5.M3 | `CU25ResolucionPorCumplimientoTest`: SQL de las aserciones en text block (sin `"SELECT…" +`), sin cambiar la consulta ni la aserción | `verificar_seguridad.py` sin FALLA de patrones prohibidos | `python3 scripts/verificar_seguridad.py` → `exit 0` + integrationTest de la clase en verde | HECHO (`evidencia/H1-S5-M3-seguridad.txt`: exit 0; `CU25ResolucionPorCumplimientoTest` 4/4) |
+| H1.S5.M4 | Gates y regresión de garantía tras el merge | test/webTest/integrationTest en verde; testBarrido y spotlessCheck en el estado que traiga la base | `./gradlew :servicios:garantia:test webTest integrationTest testBarrido spotlessCheck --continue` (salida en `evidencia/H1-S5-M4-gates.txt`) | HECHO (`evidencia/H1-S5-M4-gates.txt`: 41/55/108 en verde; testBarrido y spotless en rojo igual que la base, solo archivos ajenos) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
