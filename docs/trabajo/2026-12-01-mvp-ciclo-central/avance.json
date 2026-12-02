@@ -217,6 +217,14 @@
    "hecho": 0
   },
   {
+   "id": "H2.S1.M22",
+   "paso": "Dinero",
+   "superficie": "Backend",
+   "microtarea": "B-10 los 15 importes sin moneda en otros servicios",
+   "estado": "TODO",
+   "hecho": 0
+  },
+  {
    "id": "H2.S1.M21",
    "paso": "Seguridad",
    "superficie": "Backend",
@@ -260,7 +268,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 00:13 UTC"
+   "value": "2026-12-02 00:16 UTC"
   },
   {
    "label": "Origen",
