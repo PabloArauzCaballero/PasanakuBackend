@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests '*CU28Rev10DesconocidoTest*'  (prueba de la revisora, NO commiteada en EJEC-10)
+rc=1
+codigoDeRedNoListado() FAIL expected: "ANULACION_PENDIENTE" but was: "CANCELADA"
+sinCodigoDeError() FAIL expected: "ANULACION_PENDIENTE" but was: "CANCELADA"
+REV10 codigo=SIN_RESPUESTA antes=RETENIDA/FALLIDO anular->CANCELADA claves al proveedor=[]
+REV10 codigo=null antes=RETENIDA/FALLIDO anular->CANCELADA claves al proveedor=[]
