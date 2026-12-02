@@ -35,10 +35,15 @@
 openapi: 3.1.0
 info:
   title: inversiones
-  version: 1.0.0
+  version: 1.1.0
   description: >-
     Servicio inversiones. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.1.0 (2026-12-02) · EJEC-7 (B-10, regla 91.1.2): `Valoracion` y `SalidaComision` suman `moneda` al lado
+    de sus precios por cuota (ADITIVO: no se quita ni renombra nada). Es la moneda de la posicion, la misma
+    de los importes `Dinero` del mismo objeto. No se supone BOB.
 
 servers:
   - url: /api/v1
@@ -563,10 +568,11 @@ components:
     Valoracion:
       type: object
       additionalProperties: false
-      required: [cuotas, valorCuota, fechaValor, antiguedadDias, desactualizado, valorBruto, variacion, comisionDeExitoDevengada, valorNetoEstimado, origenDatos, advertencia]
+      required: [cuotas, valorCuota, moneda, fechaValor, antiguedadDias, desactualizado, valorBruto, variacion, comisionDeExitoDevengada, valorNetoEstimado, origenDatos, advertencia]
       properties:
         cuotas:         { type: string, pattern: '^\d+\.\d{6}$' }
-        valorCuota:     { type: string, pattern: '^\d+\.\d{6}$' }
+        valorCuota:     { type: string, pattern: '^\d+\.\d{6}$', description: 'Precio por cuota (6 decimales), en la moneda de `moneda`.' }
+        moneda:         { type: string, enum: [BOB, USD], description: 'ISO-4217 de los precios por cuota: la moneda de la posicion (desde 1.1.0).' }
         fechaValor:     { type: string, format: date }
         antiguedadDias: { type: integer }
         desactualizado: { type: boolean }
@@ -713,18 +719,19 @@ components:
     SalidaComision:
       type: object
       additionalProperties: false
-      required: [posicionId, cuotas, valorCuota, fechaValor, marcaMaximaPrevia, tasa, baseElegible, comisionEstimada, cuotaNetaEstimada, marcaMaximaNueva, comisionCobradaAntes, origenDatos, advertencia]
+      required: [posicionId, cuotas, valorCuota, moneda, fechaValor, marcaMaximaPrevia, tasa, baseElegible, comisionEstimada, cuotaNetaEstimada, marcaMaximaNueva, comisionCobradaAntes, origenDatos, advertencia]
       properties:
         posicionId:           { type: string, format: uuid }
         cuotas:               { type: string, pattern: '^\d+\.\d{6}$' }
-        valorCuota:           { type: string, pattern: '^\d+\.\d{6}$' }
+        valorCuota:           { type: string, pattern: '^\d+\.\d{6}$', description: 'Precio por cuota (6 decimales), en la moneda de `moneda`.' }
+        moneda:               { type: string, enum: [BOB, USD], description: 'ISO-4217 de los precios por cuota: la moneda de la posicion (desde 1.1.0).' }
         fechaValor:           { type: string, format: date }
-        marcaMaximaPrevia:    { type: string, pattern: '^\d+\.\d{6}$' }
+        marcaMaximaPrevia:    { type: string, pattern: '^\d+\.\d{6}$', description: 'Marca maxima previa por cuota, en la moneda de `moneda`.' }
         tasa:                 { type: string, pattern: '^\d+\.\d{6}$' }
         baseElegible:         { $ref: '#/components/schemas/Dinero' }
         comisionEstimada:     { $ref: '#/components/schemas/Dinero' }
-        cuotaNetaEstimada:    { type: string, pattern: '^\d+\.\d{6}$' }
-        marcaMaximaNueva:     { type: string, pattern: '^\d+\.\d{6}$' }
+        cuotaNetaEstimada:    { type: string, pattern: '^\d+\.\d{6}$', description: 'Cuota neta estimada de comision, en la moneda de `moneda`.' }
+        marcaMaximaNueva:     { type: string, pattern: '^\d+\.\d{6}$', description: 'Marca maxima nueva por cuota, en la moneda de `moneda`.' }
         comisionCobradaAntes: { $ref: '#/components/schemas/Dinero' }
         origenDatos:          { type: string, enum: [SINTETICO, VERIFICADO] }
         advertencia:          { type: string }

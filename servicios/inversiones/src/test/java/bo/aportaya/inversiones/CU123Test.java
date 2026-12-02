@@ -145,6 +145,21 @@ class CU123Test extends BaseDeInversiones {
 
     @Test
     @DisplayName(
+            "Dada una posicion de fondo en USD · Cuando se valora · Entonces el valor de cuota lleva la moneda de la posicion, no BOB")
+    void valorCuotaEnLaMonedaDeLaPosicion() {
+        UUID posicion = fondo1000();
+        aliado.publicar(productoFondo, DIA0, "98.500000");
+        cu123.sincronizarValores(sistema());
+        // Fixtura: la posicion pasa a USD para que una moneda fija (o la de valor_cuota, hoy siempre BOB) falle.
+        dslFixtura.execute("update inversiones.posicion_inversion set moneda = 'USD' where id = ?", posicion);
+
+        var v = cu123.ver(posicion, ctx).valoracion().orElseThrow();
+
+        assertThat(v.moneda()).isEqualTo("USD");
+    }
+
+    @Test
+    @DisplayName(
             "Dadas cuotas y valor publicado · Cuando cae el valor · Entonces muestra fecha, variacion NEGATIVA y valor neto, sin promesa")
     void criterio5CaidaDeValor() {
         UUID posicion = fondo1000();

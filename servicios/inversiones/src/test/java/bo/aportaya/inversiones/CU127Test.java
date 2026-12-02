@@ -34,6 +34,21 @@ class CU127Test extends BaseDeAnalisis {
 
     @Test
     @DisplayName(
+            "Dada una posicion de fondo en USD · Cuando se estima la comision · Entonces los precios por cuota llevan la moneda de la posicion")
+    void preciosEnLaMonedaDeLaPosicion() {
+        conSaldo("20000.00");
+        UUID posicion = fondo("11000.00", "110.000000");
+        publicar("112.000000");
+        // Fixtura: la posicion pasa a USD para que una moneda fija (o la de valor_cuota, hoy siempre BOB) falle.
+        dslFixtura.execute("update inversiones.posicion_inversion set moneda = 'USD' where id = ?", posicion);
+
+        var v = cu127.estimar(posicion, ctx);
+
+        assertThat(v.moneda()).isEqualTo("USD");
+    }
+
+    @Test
+    @DisplayName(
             "Dado el ejemplo sintetico del plan: 100 cuotas, marca 110, valor 112 y 10 % · Cuando se estima · Entonces la base elegible es Bs 200,00, la comision Bs 20,00 y la cuota neta 111,80")
     void ejemploDelPlan() {
         conSaldo("20000.00");

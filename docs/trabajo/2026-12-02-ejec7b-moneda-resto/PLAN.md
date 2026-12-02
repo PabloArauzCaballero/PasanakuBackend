@@ -35,7 +35,7 @@ inverso exacto, se adopta como antes.
 cuando el contrato lo expone, entonces trae `moneda` ISO-4217 de su fuente real, sin quitar ni renombrar nada. Inversiones:
 se decide con evidencia si sus 5 campos son importes.
 **DoD:** por servicio: compila, tests dirigidos y regresión del servicio con `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno».
-**Estado:** TODO
+**Estado:** EN CURSO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -71,7 +71,7 @@ Reglas comunes, mismo patrón que nucleo-financiero 1.6.0:
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | inversiones · `moneda` en `Valoracion` y `SalidaComision` | campo presente con la moneda de la posición (USD incluido) | regresión de inversiones `--rerun-tasks` | TODO |
+| H2.S1.M1 | inversiones · `moneda` en `Valoracion` y `SalidaComision` | campo presente con la moneda de la posición (USD incluido) | regresión de inversiones `--rerun-tasks` | HECHO (`evidencia/H2-S1-inversiones-regresion.txt`: test 36, webTest 37, integrationTest 152, todo en verde; mutante con BOB fijo → 2 FAIL USD) |
 | H2.S2.M1 | garantia · `moneda` + `porMoneda[]` en `RestriccionVigente`; la suma deja de mezclar monedas | deudas BOB + USD → `porMoneda` correcto y `moneda` null; una sola moneda → `moneda` | regresión de garantia `--rerun-tasks` | TODO |
 | H2.S3.M1 | tarifas · simulación, publicación, liquidación y saldo; columna `liquidacion_ingresos.moneda`; período con monedas mezcladas → rechazo | dirigidas en verde | regresión de tarifas `--rerun-tasks` | TODO |
 | H2.S4.M1 | cumplimiento · los 5 campos; columnas `entorno_prueba_regulado.moneda`, `reclamo_cliente.moneda` y `reporte_regulatorio.moneda` | dirigidas en verde | regresión de cumplimiento `--rerun-tasks` | TODO |

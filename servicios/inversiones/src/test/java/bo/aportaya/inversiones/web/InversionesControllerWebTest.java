@@ -177,6 +177,45 @@ class InversionesControllerWebTest extends BaseWebInversiones {
         verifyNoInteractions(cu125);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"BOB", "USD"})
+    @DisplayName("CU-123 · el valor de cuota de la valoracion viaja con la moneda de la posicion, no con una fija")
+    void valorCuotaConMoneda(String moneda) throws Exception {
+        var valoracion = new CU123Posiciones.Valoracion(
+                new BigDecimal("10.000000"),
+                new BigDecimal("98.500000"),
+                moneda,
+                LocalDate.of(2026, 10, 12),
+                0,
+                false,
+                new BigDecimal("985.00"),
+                new BigDecimal("-15.00"),
+                new BigDecimal("0.00"),
+                new BigDecimal("985.00"),
+                OrigenDatos.SINTETICO);
+        when(cu123.ver(eq(POSICION), any()))
+                .thenReturn(new CU123Posiciones.VistaPosicion(
+                        POSICION,
+                        TipoProducto.FONDO,
+                        "FONDO-T",
+                        "ABIERTA",
+                        new BigDecimal("1000.00"),
+                        moneda,
+                        LocalDate.of(2026, 10, 12),
+                        null,
+                        new BigDecimal("1000.00"),
+                        Optional.of(valoracion),
+                        Optional.empty(),
+                        OrigenDatos.SINTETICO,
+                        "Invertir puede generar perdidas."));
+
+        mvc.perform(get("/inversiones/posiciones/{id}", POSICION).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.valoracion.valorCuota").value("98.500000"))
+                .andExpect(jsonPath("$.valoracion.moneda").value(moneda))
+                .andExpect(jsonPath("$.valoracion.valorBruto.moneda").value(moneda));
+    }
+
     @Test
     @DisplayName(
             "CU-123 · la posicion de un fondo muestra fecha del dato, variacion NEGATIVA, dato desactualizado y advertencia, todo en cadenas")
@@ -184,6 +223,7 @@ class InversionesControllerWebTest extends BaseWebInversiones {
         var valoracion = new CU123Posiciones.Valoracion(
                 new BigDecimal("10.000000"),
                 new BigDecimal("98.500000"),
+                "BOB",
                 LocalDate.of(2026, 10, 12),
                 5,
                 true,

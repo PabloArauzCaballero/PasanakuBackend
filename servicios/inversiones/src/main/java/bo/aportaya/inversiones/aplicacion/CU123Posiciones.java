@@ -50,6 +50,7 @@ public class CU123Posiciones {
     public record Valoracion(
             BigDecimal cuotas,
             BigDecimal valorCuota,
+            String moneda,
             LocalDate fechaValor,
             long antiguedadDias,
             boolean desactualizado,
@@ -185,6 +186,7 @@ public class CU123Posiciones {
             return new Valoracion(
                     p.cuotas(),
                     v.valor(),
+                    p.moneda(), // el precio por cuota va en la moneda de la posicion, como sus importes
                     v.fecha(),
                     val.antiguedadDias(),
                     val.desactualizado(),
