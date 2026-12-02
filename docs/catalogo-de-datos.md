@@ -2988,7 +2988,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Casos de uso que la nombran.** CU-31 Devengar y cobrar la comisión (`devengarComision`, `anotarCobroDeComision`)
 
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `entrega_fondo`. La referencian `tarifas.cargo_comision`. Reglas nombradas: `uq_deduccion_entrega_clave`, `ck_deduccion_entrega_clave`.
+**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `entrega_fondo`. La referencian `tarifas.cargo_comision`. Reglas nombradas: `uq_deduccion_entrega_clave`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -3916,7 +3916,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Casos de uso que la nombran.** CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`)
 
-**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `aportes.pago`, `deuda_participante`, `entregas.entrega_fondo`, `identidad.usuario`, `movimiento_fondo`. Reglas nombradas: `uq_abono_recuperacion_clave`, `ck_abono_recuperacion_clave`.
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `aportes.pago`, `deuda_participante`, `entregas.entrega_fondo`, `identidad.usuario`, `movimiento_fondo`. Reglas nombradas: `uq_abono_recuperacion_clave`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -4759,7 +4759,7 @@ Eso resuelve tres problemas de golpe:
 
 **Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo (`cubrirIncumplimiento`) · CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`)
 
-**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `fondo_garantia`, `identidad.usuario`, `nucleo_financiero.asiento_contable`. La referencian `abono_recuperacion`, `cobertura_incumplimiento`. Reglas nombradas: `uq_movimiento_fondo_clave`, `ck_movimiento_fondo_clave`.
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `fondo_garantia`, `identidad.usuario`, `nucleo_financiero.asiento_contable`. La referencian `abono_recuperacion`, `cobertura_incumplimiento`. Reglas nombradas: `uq_movimiento_fondo_clave`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10061,7 +10061,7 @@ La cuenta por cobrar conecta con la gestión de cobranza (M8), reutilizando toda
 
 **Casos de uso que la nombran.** CU-33 Devolver comisión y emitir nota de crédito (`devolverComision`) · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`)
 
-**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cumplimiento.reclamo_cliente`, `devengo_comision`, `identidad.usuario`, `nucleo_financiero.transaccion_billetera`. La referencian `cumplimiento.reclamo_cliente`, `nota_credito_debito`. Reglas nombradas: `uq_devolucion_comision_clave`, `ck_devolucion_comision_clave`.
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cumplimiento.reclamo_cliente`, `devengo_comision`, `identidad.usuario`, `nucleo_financiero.transaccion_billetera`. La referencian `cumplimiento.reclamo_cliente`, `nota_credito_debito`. Reglas nombradas: `uq_devolucion_comision_clave`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

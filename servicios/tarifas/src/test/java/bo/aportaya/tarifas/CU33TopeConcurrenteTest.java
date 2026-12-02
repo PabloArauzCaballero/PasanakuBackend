@@ -38,7 +38,7 @@ class CU33TopeConcurrenteTest extends BaseDeTarifas {
         return UUID.randomUUID().toString().substring(0, 8);
     }
 
-    /** Un devengo cobrado por Bs 18, sin factura. */
+    /** Un devengo cobrado por Bs 18, con su factura VALIDADA. */
     private UUID devengoCobrado() {
         UUID tarifario = fixtura.tarifarioVigente("TAR-" + corto());
         UUID hecho = fixtura.hechoGenerador("ENTREGA-" + corto());
@@ -55,7 +55,11 @@ class CU33TopeConcurrenteTest extends BaseDeTarifas {
                 false,
                 false);
         fixtura.activar(tarifario);
-        return facturacion.devengoCobrado(concepto, tarifario, fixtura.usuario(), "18.00", "2026-08");
+        UUID usuario = fixtura.usuario();
+        UUID devengo = facturacion.devengoCobrado(concepto, tarifario, usuario, "18.00", "2026-08");
+        // REV1-R2-01: sin factura CU-33 no devuelve (la plata sale con su nota de credito o no sale).
+        facturacion.factura(devengo, usuario, facturacion.datosDeFacturacion(usuario), "18.00", "VALIDADA", null);
+        return devengo;
     }
 
     private BigDecimal devuelto(UUID devengo) {

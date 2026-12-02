@@ -1110,9 +1110,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_comision_clave
   WHERE clave_idempotencia IS NOT NULL;
 -- R1-02 (REV-1): el UNIQUE parcial no frena a un escritor que omite la clave. El CHECK obliga a toda fila
 -- NUEVA; NOT VALID deja sin validar las anteriores a la columna (regla 97.3.5: expandir, migrar, contraer).
-ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_clave;
-ALTER TABLE devolucion_comision
-  ADD CONSTRAINT ck_devolucion_comision_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
+-- R2-03: se agrega SOLO si no existe. Antes se reescribía (DROP + ADD NOT VALID) en cada aplicación y deshacía
+-- un VALIDATE hecho después del backfill. Plan de contracción: REPORTE de EJEC1 § R2-03.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_devolucion_comision_clave') THEN
+    ALTER TABLE devolucion_comision
+      ADD CONSTRAINT ck_devolucion_comision_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
+  END IF;
+END $$;
 
 -- R-TAR-19 · un solo cargo COBRADO por devengo (EJ1-N1). CU-31 lo cuida con un candado consultivo por devengo, pero
 -- el candado vive en la aplicación; la invariante tiene que vivir acá (regla 91.2): un script o un servicio que se
@@ -2911,9 +2917,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_movimiento_fondo_clave
   WHERE clave_idempotencia IS NOT NULL;
 -- R1-02 (REV-1): el UNIQUE parcial no frena a un escritor que omite la clave. El CHECK obliga a toda fila
 -- NUEVA; NOT VALID deja sin validar las anteriores a la columna (regla 97.3.5: expandir, migrar, contraer).
-ALTER TABLE movimiento_fondo DROP CONSTRAINT IF EXISTS ck_movimiento_fondo_clave;
-ALTER TABLE movimiento_fondo
-  ADD CONSTRAINT ck_movimiento_fondo_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
+-- R2-03: se agrega SOLO si no existe. Antes se reescribía (DROP + ADD NOT VALID) en cada aplicación y deshacía
+-- un VALIDATE hecho después del backfill. Plan de contracción: REPORTE de EJEC1 § R2-03.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_movimiento_fondo_clave') THEN
+    ALTER TABLE movimiento_fondo
+      ADD CONSTRAINT ck_movimiento_fondo_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
+  END IF;
+END $$;
 
 -- R-GAR-15 · un abono por deuda y clave. Hoy ningún caso de uso escribe abono_recuperacion: el índice
 -- deja el lugar para la clave del escritor futuro.
@@ -2925,9 +2937,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_abono_recuperacion_clave
   WHERE clave_idempotencia IS NOT NULL;
 -- R1-02 (REV-1): el UNIQUE parcial no frena a un escritor que omite la clave. El CHECK obliga a toda fila
 -- NUEVA; NOT VALID deja sin validar las anteriores a la columna (regla 97.3.5: expandir, migrar, contraer).
-ALTER TABLE abono_recuperacion DROP CONSTRAINT IF EXISTS ck_abono_recuperacion_clave;
-ALTER TABLE abono_recuperacion
-  ADD CONSTRAINT ck_abono_recuperacion_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
+-- R2-03: se agrega SOLO si no existe. Antes se reescribía (DROP + ADD NOT VALID) en cada aplicación y deshacía
+-- un VALIDATE hecho después del backfill. Plan de contracción: REPORTE de EJEC1 § R2-03.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_abono_recuperacion_clave') THEN
+    ALTER TABLE abono_recuperacion
+      ADD CONSTRAINT ck_abono_recuperacion_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
+  END IF;
+END $$;
 
 
 -- ---------------------------------------------------------------------
@@ -3039,9 +3057,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_deduccion_entrega_clave
   WHERE clave_idempotencia IS NOT NULL;
 -- R1-02 (REV-1): el UNIQUE parcial no frena a un escritor que omite la clave. El CHECK obliga a toda fila
 -- NUEVA; NOT VALID deja sin validar las anteriores a la columna (regla 97.3.5: expandir, migrar, contraer).
-ALTER TABLE deduccion_entrega DROP CONSTRAINT IF EXISTS ck_deduccion_entrega_clave;
-ALTER TABLE deduccion_entrega
-  ADD CONSTRAINT ck_deduccion_entrega_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
+-- R2-03: se agrega SOLO si no existe. Antes se reescribía (DROP + ADD NOT VALID) en cada aplicación y deshacía
+-- un VALIDATE hecho después del backfill. Plan de contracción: REPORTE de EJEC1 § R2-03.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_deduccion_entrega_clave') THEN
+    ALTER TABLE deduccion_entrega
+      ADD CONSTRAINT ck_deduccion_entrega_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
+  END IF;
+END $$;
 
 
 -- ---------------------------------------------------------------------

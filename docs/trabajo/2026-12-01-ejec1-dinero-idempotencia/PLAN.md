@@ -168,3 +168,27 @@ por append-only. La base tampoco impide dos cargos `COBRADO` del mismo devengo (
 | H5.S3.M1 | Test con rol real de CU-25 `resolverDescargo` rojo → verde; `ExpedienteRepositorio.bloquear` con candado consultivo | 42501 antes, resuelve después; 2 resoluciones simultáneas → 1 | `integrationTest --tests '*CU25RolRealTest*'` | HECHO · `evidencia/H5.S3-cu25-rol-real.txt` |
 | H5.S4.M1 | Barrido otra vez, regresión de los 5 servicios en serie, gates y deriva | 0 sin privilegio; verde | `barrido_for_update.py` exit 0; regresión | HECHO · `evidencia/H5.S4-barrido-despues.txt + H5.S4-regresion.txt + H5.S4-gates-semillas-deriva.txt` |
 | H5.S4.M2 | REPORTE, push y aviso | push OK | `git push` | HECHO · `REPORTE.md + push (SHA en el aviso a la orquestadora)` |
+
+## H6 — Segunda vuelta de REV-1 (`claude/mvp-rev1-dinero` @ 4adf0334, INFORME § Segunda vuelta)
+**CA:** Dado un operador con el único rol que tiene `REVERSO_AUTORIZAR` (`RESPONSABLE_RIESGOS`), cuando devuelve una
+comisión facturada, entonces se emite la nota de crédito en la misma transacción, o el caso de uso falla: nunca sale la
+plata sin el papel. Y R2-04, R2-03 y R1-08 quedan corregidos o registrados con su ID.
+**DoD:** tests con rol real rojo → verde; regresión de los 5 servicios; gates.
+**Estado:** HECHO
+
+Descubrimiento: RLS solo en `factura_electronica` (`pol_factura_electronica_titular` = `fn_seg_rol_privilegiado() OR
+fn_seg_es_sistema()`); `nota_credito_debito`, `devolucion_comision`, `devengo_comision` y `cargo_comision` no tienen
+política. Decisión: leer la factura DEL devengo como sistema (`Datos.comoSistema`, patrón existente en
+`RetencionRepositorio`), no ampliar la política a `RESPONSABLE_RIESGOS` (abriría toda la tabla a ese rol en cualquier
+lectura). Ambigüedad A5: devengo cobrado sin factura → el caso de uso falla (el flujo de la bóveda emite la nota "sobre
+la factura original"; supuesto conservador pedido por la orquestadora). Confirmar con Pablo.
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | R2-01 · test con `svc_tarifas` + `app.rol=RESPONSABLE_RIESGOS`: devolución de un devengo facturado emite nota; sin factura falla sin devolver | FALLA con el código actual (notas=0) | `integrationTest --tests '*CU33RolRealTest*'` → FAIL pegado | HECHO · `evidencia/H6.S1-r201-nota-credito.txt (rojo)` |
+| H6.S1.M2 | R2-01 · `facturaDe` como sistema acotado al devengo; sin factura → `AP-CU33-03` sin escribir nada | el mismo test pasa | ídem → PASS; `--tests '*CU33*'` | HECHO · `evidencia/H6.S1-r201-nota-credito.txt (verde)` |
+| H6.S1.M3 | R2-01 · paso token → `app.rol` con un token real de `RESPONSABLE_RIESGOS` (web, MockMvc con la cadena de seguridad real) | `app.rol` del token llega al caso de uso | `webTest --tests '*ComisionesControllerWebTest*'` | HECHO · `evidencia/H6.S1-r201-nota-credito.txt (ComisionesControllerWebTest)` |
+| H6.S2.M1 | R2-04 · `presentarDescargo` concurrente (rol real): reproducir; si duplica, candado del expediente | 1 descargo con 4 hilos | `integrationTest --tests '*CU25RolRealTest*'` | HECHO · `evidencia/H6.S2-r204-descargo.txt` |
+| H6.S3.M1 | R2-03 · plan de backfill y validación (expandir → migrar → contraer) documentado y ensayado en una base sembrada con dev y migrada | VALIDATE pasa tras el backfill ensayado | `psql` sobre base `resembrar` → salida pegada | HECHO · `evidencia/H6.S3-ensayo-backfill.txt` |
+| H6.S3.M2 | R1-08 · cerrado o registrado con ID | REPORTE lo dice | — | HECHO · `REPORTE § Segunda vuelta (R1-08: CU-29 cerrado; AP-CU19-02 registrado como R1-08b)` |
+| H6.S4.M1 | Regresión de los 5 servicios, gates, push y aviso | verde | regresión en serie | HECHO · `evidencia/H6.S4-regresion.txt` + `evidencia/H6.S4-gates.txt` + push |

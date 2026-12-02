@@ -1,5 +1,6 @@
 package bo.aportaya.tarifas.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -146,9 +147,17 @@ public class DevolucionRepositorio {
 
     public record Nota(UUID id, String cuf) {}
 
-    /** La factura del devengo, si tiene. Sin ella no hay nota de credito que emitir. */
+    /**
+     * La factura del devengo, si tiene. Sin ella no hay nota de credito que emitir.
+     *
+     * <p>REV1-R2-01: se lee COMO SISTEMA, acotado a la factura de ESTE devengo. {@code factura_electronica} tiene RLS
+     * que solo deja ver a BACKOFFICE, CUMPLIMIENTO, AUDITOR o al sistema, y quien autoriza reversos
+     * ({@code REVERSO_AUTORIZAR}) es otro rol: con su contexto la factura quedaba invisible y la devolucion salia sin
+     * nota de credito. No se amplia la politica para ese rol: le abriria toda la tabla en cualquier lectura; aca la
+     * lectura es una sola fila, dentro de un caso de uso que ya exigio el permiso.
+     */
     public Optional<Factura> facturaDe(DSLContext dsl, UUID devengoId) {
-        return dsl.select(
+        return Datos.comoSistema(dsl, () -> dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("cuf", String.class),
                         DSL.field("estado_fiscal", String.class),
@@ -164,7 +173,7 @@ public class DevolucionRepositorio {
                         f.get("lote_envio_sin_id", UUID.class),
                         Dinero.de(
                                 f.get("monto_total", BigDecimal.class),
-                                Moneda.valueOf(f.get("moneda", String.class)))));
+                                Moneda.valueOf(f.get("moneda", String.class))))));
     }
 
     public UUID emitirNotaDeCredito(
