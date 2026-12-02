@@ -33,6 +33,8 @@ import org.junit.jupiter.api.Test;
 class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
 
     private static final String COBRADO = "notificaciones.aporte_cobrado";
+    /** B-58: el rotulo que publica aportes v2 (sintetico). */
+    private static final AvisosDelCiclo.Rotulo ROTULO = new AvisosDelCiclo.Rotulo("Pasanaku sintetico", 3);
 
     @BeforeEach
     void catalogoReal() throws Exception {
@@ -85,7 +87,7 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
 
     private static Resultado cobrar(UUID evento, UUID pago, UUID usuario, String monto, String tipo) {
         return comoServicio(() -> avisosDelCiclo.alCobrarAporte(
-                new AporteCobrado(evento, pago, usuario, new BigDecimal(monto), "BOB", tipo), sistema()));
+                new AporteCobrado(evento, pago, usuario, new BigDecimal(monto), "BOB", tipo, ROTULO), sistema()));
     }
 
     private static Resultado aplicar(UUID evento, UUID pago) {

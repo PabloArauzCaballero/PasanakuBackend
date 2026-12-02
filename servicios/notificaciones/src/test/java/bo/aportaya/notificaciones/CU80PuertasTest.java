@@ -3,6 +3,7 @@ package bo.aportaya.notificaciones;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo;
 import bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo.AporteCobrado;
 import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion.EntradaDespacho;
 import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion.SalidaDespacho;
@@ -156,7 +157,14 @@ class CU80PuertasTest extends BaseDeNotificaciones {
         UUID idEvento = UUID.randomUUID();
 
         assertThatThrownBy(() -> transaccion.execute(e -> avisosDelCiclo.alCobrarAporte(
-                        new AporteCobrado(idEvento, UUID.randomUUID(), usuario, new BigDecimal("1.00"), "BOB", null),
+                        new AporteCobrado(
+                                idEvento,
+                                UUID.randomUUID(),
+                                usuario,
+                                new BigDecimal("1.00"),
+                                "BOB",
+                                null,
+                                new AvisosDelCiclo.Rotulo("Grupo sintetico", 1)),
                         contextoDe(usuario))))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("APORTE_ACREDITADO");

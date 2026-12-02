@@ -98,10 +98,34 @@ public class ConsumidorDeAvisosDelCicloKafka {
                     // R12-04: opcional en el pacto (eventos viejos no lo traen: entonces es el aporte al grupo).
                     cuerpo.hasNonNull("tipo") && !cuerpo.get("tipo").asText().isBlank()
                             ? cuerpo.get("tipo").asText()
-                            : null);
+                            : null,
+                    rotulo(cuerpo));
         } catch (JsonProcessingException | ArithmeticException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer", ilegible);
         }
+    }
+
+    /**
+     * B-58 (pacto v2): {@code grupoNombre} y {@code periodoNumero} vienen los dos o ninguno. Ninguno: {@code null}
+     * (aportes v1, no se avisa). Uno sin el otro, un nombre que no es texto o en blanco, o un periodo que no es un
+     * entero JSON {@code >= 1}: el evento no cumple el pacto y se rechaza (cola muerta), no se adivina.
+     */
+    private static AvisosDelCiclo.Rotulo rotulo(JsonNode cuerpo) {
+        boolean hayNombre = cuerpo.hasNonNull("grupoNombre");
+        boolean hayPeriodo = cuerpo.hasNonNull("periodoNumero");
+        if (!hayNombre && !hayPeriodo) {
+            return null;
+        }
+        JsonNode nombre = cuerpo.get("grupoNombre");
+        JsonNode periodo = cuerpo.get("periodoNumero");
+        if (!hayNombre
+                || !hayPeriodo
+                || !nombre.isTextual()
+                || !periodo.isIntegralNumber()
+                || !periodo.canConvertToInt()) {
+            throw new IllegalArgumentException("El rotulo del cobro (grupoNombre/periodoNumero) no cumple el pacto v2");
+        }
+        return new AvisosDelCiclo.Rotulo(nombre.asText().strip(), periodo.intValue());
     }
 
     static AporteAplicado leerAplicado(ConsumerRecord<String, String> registro) {
