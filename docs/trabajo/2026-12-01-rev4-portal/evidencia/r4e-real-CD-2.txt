@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › e2e-real/mesa-de-entrega.real.ts:158:5 › C · la orden ya viva no se duplica: el 409 real se traduce (28.3s)
+  ✓  2 [chromium] › e2e-real/mesa-de-entrega.real.ts:176:5 › D · re-ejecutable: rechazos reales, fondeo idempotente, con pendiente sin autorizar y autorización rechazada (1.0m)
+
+  2 passed (1.5m)
+EXIT 0

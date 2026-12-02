@@ -1,0 +1,16 @@
+
+Running 3 tests using 1 worker
+
+/cumplimiento/verificaciones · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar","codigo":{}},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones","codigo":{}}]
+  ✓  1 [chromium] › e2e-real/recorrido-del-ciclo.real.ts:42:7 › recorrido real · OP_CUM (24.1s)
+/postulaciones-organizador · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar","codigo":{}},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones","codigo":{}}]
+/admisiones · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar","codigo":{}},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones","codigo":{}}]
+/grupos · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar","codigo":{}},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones","codigo":{}}]
+  ✓  2 [chromium] › e2e-real/recorrido-del-ciclo.real.ts:42:7 › recorrido real · OP_ADM (30.7s)
+/operacion/custodia · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar","codigo":{}},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones","codigo":{}}]
+/operacion/cierres-diarios · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar","codigo":{}},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones","codigo":{}}]
+/tablero/financiero · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar","codigo":{}},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones","codigo":{}}]
+  ✓  3 [chromium] › e2e-real/recorrido-del-ciclo.real.ts:42:7 › recorrido real · OP_TES (29.8s)
+
+  3 passed (1.4m)
+EXIT 0

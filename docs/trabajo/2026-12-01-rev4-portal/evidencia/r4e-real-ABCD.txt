@@ -1,0 +1,11 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 [chromium] › e2e-real/mesa-de-entrega.real.ts:46:5 › A · fondeo rechazado e idempotente, orden sin autorizar, autorización por otra persona, cuenta inválida (39.7s)
+orden ad45e850-696e-4345-9544-73456b6bde43
+  ✓  2 [chromium] › e2e-real/mesa-de-entrega.real.ts:131:5 › B · orden emitida a la cuenta verificada y repetida sin duplicar (29.4s)
+  ✓  3 [chromium] › e2e-real/mesa-de-entrega.real.ts:158:5 › C · la orden ya viva no se duplica: el 409 real se traduce (29.3s)
+  ✓  4 [chromium] › e2e-real/mesa-de-entrega.real.ts:176:5 › D · re-ejecutable: rechazos reales, fondeo idempotente, con pendiente sin autorizar y autorización rechazada (59.4s)
+
+  4 passed (2.6m)
+EXIT 0
