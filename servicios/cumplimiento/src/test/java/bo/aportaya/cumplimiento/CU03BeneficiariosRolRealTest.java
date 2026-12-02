@@ -65,7 +65,7 @@ class CU03BeneficiariosRolRealTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("B-27 · con svc_cumplimiento, la primera declaracion deja sus beneficiarios vigentes")
+    @DisplayName("rls: B-27 · con svc_cumplimiento, la primera declaracion deja sus beneficiarios vigentes")
     void primeraDeclaracion() {
         ContextoSesion persona = contexto();
 
@@ -83,7 +83,7 @@ class CU03BeneficiariosRolRealTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "B-27 · con svc_cumplimiento, RE-declarar sustituye la foto anterior y la conserva (antes: permission denied)")
+            "Dado un usuario con beneficiarios finales ya declarados · Cuando vuelve a declarar su estructura de control · Entonces los beneficiarios anteriores quedan sustituidos y se conservan · Y solo los nuevos quedan vigentes")
     void redeclararConservaElHistorial() {
         ContextoSesion persona = contexto();
         comoServicio(() -> pepCU.ejecutar(
@@ -108,7 +108,7 @@ class CU03BeneficiariosRolRealTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "B-27 · con svc_cumplimiento, re-declarar SIN beneficiarios deja cero vigentes y conserva los anteriores")
+            "rls: B-27 · con svc_cumplimiento, re-declarar SIN beneficiarios deja cero vigentes y conserva los anteriores")
     void redeclararSinBeneficiarios() {
         ContextoSesion persona = contexto();
         comoServicio(() -> pepCU.ejecutar(
@@ -122,7 +122,7 @@ class CU03BeneficiariosRolRealTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "B-27 · con svc_cumplimiento, el sistema lee solo las vigentes y una persona no ve los beneficiarios de otra")
+            "rls: B-27 · con svc_cumplimiento, el sistema lee solo las vigentes y una persona no ve los beneficiarios de otra")
     void lecturaDeVigentesYAislamiento() {
         ContextoSesion titular = contexto();
         ContextoSesion otra = contexto();
@@ -148,7 +148,8 @@ class CU03BeneficiariosRolRealTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("B-27 · con svc_cumplimiento, una fila sustituida no se modifica (R-AUD-08) ni se borra (sin DELETE)")
+    @DisplayName(
+            "Dado un beneficiario_final ya sustituido · Cuando alguien intenta modificarlo o borrarlo · Entonces la base lo rechaza y la fila se conserva")
     void filaSustituidaInmutable() {
         ContextoSesion persona = contexto();
         comoServicio(() -> pepCU.ejecutar(

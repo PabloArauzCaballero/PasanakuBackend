@@ -66,7 +66,7 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 48,
    "tablasDeNegocio": 45,
-   "columnas": 560,
+   "columnas": 561,
    "relaciones": 101,
    "appendOnly": 3,
    "conDatosPersonales": 12,
@@ -13294,7 +13294,10 @@
     "negocio": "- PEP: si el cliente es una persona expuesta políticamente —o familiar o allegado— la relación exige debida diligencia reforzada y aprobación de nivel superior. Guardar cargo, institución, país y período es lo que permite saber cuándo deja de serlo.\n- Beneficiario final: quién controla realmente. Aplica sobre todo cuando el titular es una organización, una asociación o un grupo con personería.\n- Origen de fondos: para operaciones sobre umbral, la declaración de dónde salió la plata, con documento de respaldo y su hash.",
     "porQue": "Porque son exactamente los tres papeles que se piden en una inspección, y porque cuando aparece un problema con un cliente, la primera pregunta es \"¿le preguntaron?\". Sin estas tablas la respuesta es \"verbalmente\"."
    },
-   "reglas": [],
+   "reglas": [
+    "ix_beneficiario_final_vigentes",
+    "ck_beneficiario_final_sustitucion"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -13377,6 +13380,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "sustituido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de sustituido en beneficiario_final.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -13394,7 +13407,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: ix_beneficiario_final_vigentes, ck_beneficiario_final_sustitucion.",
    "clasificacion": {
     "personales": 1,
     "financieros": 0,

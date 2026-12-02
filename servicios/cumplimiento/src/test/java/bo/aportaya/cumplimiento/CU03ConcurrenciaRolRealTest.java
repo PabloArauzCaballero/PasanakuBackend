@@ -133,7 +133,7 @@ class CU03ConcurrenciaRolRealTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "REV-6 R6-10 · con svc_cumplimiento, dos declaraciones PEP simultaneas de la misma persona (x10): ninguna falla y queda una sola vigente")
+            "concurrencia: REV-6 R6-10 · con svc_cumplimiento, dos declaraciones PEP simultaneas de la misma persona (x10): ninguna falla y queda una sola vigente")
     void dosDeclaracionesSimultaneas() throws Exception {
         for (int i = 0; i < REPETICIONES; i++) {
             ContextoSesion persona = contexto();
@@ -177,8 +177,10 @@ class CU03ConcurrenciaRolRealTest extends BaseDeCumplimiento {
             // Cerrar y abrir en DOS sentencias, como lo hace el repositorio: en una sola (CTE) el EXCLUDE veria las
             // dos filas a la vez.
             try (var cerrar = conexion.prepareStatement(
-                    "UPDATE cumplimiento.calificacion_riesgo_cliente SET vigente_hasta = clock_timestamp()"
-                            + " WHERE usuario_id = ? AND vigente_hasta IS NULL")) {
+                    """
+                    UPDATE cumplimiento.calificacion_riesgo_cliente SET vigente_hasta = clock_timestamp()
+                     WHERE usuario_id = ? AND vigente_hasta IS NULL
+                    """)) {
                 cerrar.setObject(1, persona);
                 cerrar.execute();
             }
@@ -224,7 +226,7 @@ class CU03ConcurrenciaRolRealTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "REV-6 R6-12 · con svc_cumplimiento, la persona se declara PEP y espera mientras un analista abre otra vigente: la declaracion NO se pierde")
+            "concurrencia: REV-6 R6-12 · con svc_cumplimiento, la persona se declara PEP y espera mientras un analista abre otra vigente: la declaracion NO se pierde")
     void declaracionQueEsperaNoSePierde() throws Exception {
         ContextoSesion persona = contexto();
         calificacionDeAnalista(persona.usuarioId(), "BAJO", "SIMPLIFICADA");
@@ -246,7 +248,7 @@ class CU03ConcurrenciaRolRealTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "REV-6 R6-12 · con svc_cumplimiento, el analista (CU-02) espera mientras se abre otra vigente: su elevacion NO se pierde")
+            "concurrencia: REV-6 R6-12 · con svc_cumplimiento, el analista (CU-02) espera mientras se abre otra vigente: su elevacion NO se pierde")
     void elevacionQueEsperaNoSePierde() throws Exception {
         ContextoSesion persona = contexto();
         calificacionDeAnalista(persona.usuarioId(), "BAJO", "SIMPLIFICADA");
@@ -264,7 +266,7 @@ class CU03ConcurrenciaRolRealTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "REV-6 R6-12 · con svc_cumplimiento, carrera real x20: el analista sube a CONTINUA mientras la persona se declara PEP; ninguna declaracion se pierde, nada baja y ninguna falla es de concurrencia")
+            "concurrencia: REV-6 R6-12 · con svc_cumplimiento, carrera real x20: el analista sube a CONTINUA mientras la persona se declara PEP; ninguna declaracion se pierde, nada baja y ninguna falla es de concurrencia")
     void carreraAdversariaAmbosEscriben() throws Exception {
         int ambosEscribieron = 0;
         int rechazosDeNegocio = 0;
@@ -337,7 +339,7 @@ class CU03ConcurrenciaRolRealTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "REV-6 R6-13 · con svc_cumplimiento, la re-declaracion que espera el candado sustituye filas registradas DESPUES de que empezo: no se pierde")
+            "concurrencia: REV-6 R6-13 · con svc_cumplimiento, la re-declaracion que espera el candado sustituye filas registradas DESPUES de que empezo: no se pierde")
     void redeclaracionQueEsperaNoSePierde() throws Exception {
         ContextoSesion persona = contexto();
         comoServicio(() -> pepCU.ejecutar(conUnBeneficiario(persona.usuarioId(), "Primera"), persona));
@@ -396,7 +398,7 @@ class CU03ConcurrenciaRolRealTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "REV-6 R6-13 · con svc_cumplimiento, dos re-declaraciones simultaneas (x20): ninguna falla, ninguna se pierde, queda una sola foto vigente")
+            "concurrencia: REV-6 R6-13 · con svc_cumplimiento, dos re-declaraciones simultaneas (x20): ninguna falla, ninguna se pierde, queda una sola foto vigente")
     void dosRedeclaracionesSimultaneas() throws Exception {
         for (int i = 0; i < 20; i++) {
             ContextoSesion persona = contexto();
@@ -420,7 +422,7 @@ class CU03ConcurrenciaRolRealTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "REV-6 R6-11 · con svc_cumplimiento, el analista eleva a REFORZADA a un PEP con una diligencia vieja COMPLETA de un revisor: sin 500, la vieja queda intacta")
+            "rls: REV-6 R6-11 · con svc_cumplimiento, el analista eleva a REFORZADA a un PEP con una diligencia vieja COMPLETA de un revisor: sin 500, la vieja queda intacta")
     void elevarConDiligenciaViejaDeUnRevisor() {
         UUID persona = fixtura.usuario();
         var repositorio = new DiligenciaRepositorio();

@@ -32,7 +32,8 @@ class CU90CicloRolRealTest extends BaseDeResolucion {
     }
 
     @Test
-    @DisplayName("EJEC-6 · con svc_organizador, la persona postula, el backoffice aprueba y la persona ve su ficha")
+    @DisplayName(
+            "rls: EJEC-6 · con svc_organizador, la persona postula, el backoffice aprueba y la persona ve su ficha")
     void postularAprobarYConsultarConElRolReal() {
         UUID solicitante = fixtura.usuario();
         var kyc = fixtura.kycAprobado(solicitante);
@@ -66,7 +67,8 @@ class CU90CicloRolRealTest extends BaseDeResolucion {
     }
 
     @Test
-    @DisplayName("EJEC-6 · con svc_organizador, la via basica crea la ficha Aprendiz, la firma y la deja habilitada")
+    @DisplayName(
+            "rls: EJEC-6 · con svc_organizador, la via basica crea la ficha Aprendiz, la firma y la deja habilitada")
     void habilitacionBasicaConElRolReal() {
         var basica = new CU90HabilitacionBasica(
                 new Datos(dsl),
