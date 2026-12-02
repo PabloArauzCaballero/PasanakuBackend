@@ -29,7 +29,7 @@
 ## H1 — Cumplimiento resuelve el descargo; el organizador no
 **CA:** Dado un expediente con descargo presentado, cuando un operador de cumplimiento lo resuelve desde el backoffice, entonces queda resuelto con su rastro (historial con `ejecutado_por`, `resuelto_por`, evento outbox); cuando lo intenta un organizador, un participante u otro operador sin el permiso, recibe 403 sin efecto; sin token, 401.
 **DoD:** `./gradlew :servicios:garantia:test --tests '*IncumplimientosControllerWebTest' --tests '*CU25*'` en verde (salida pegada) · semillas aplicadas dos veces sin cambios en la segunda · REPORTE.md.
-**Estado:** A MEDIAS
+**Estado:** A MEDIAS — 7/7 microtareas HECHO; el hito no pasa a HECHO porque los gates `testBarrido` y `spotlessCheck` del módulo están en rojo por deuda previa de la base (ver REPORTE)
 
 ### H1.S1 — Autorización del endpoint
 **CA:** El endpoint exige `INCUMPLIMIENTO_RESOLVER` y la matriz negativa responde 403/401.
@@ -64,7 +64,7 @@
 ### H1.S4 — Regresión del módulo
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Suite de garantía completa | 0 fallos | `./gradlew :servicios:garantia:test` → BUILD SUCCESSFUL | A MEDIAS (escrito, sin correr) |
+| H1.S4.M1 | Suite de garantía completa | 0 fallos | `./gradlew :servicios:garantia:test` → BUILD SUCCESSFUL | HECHO: test 41/41, webTest 55/55, integrationTest 108/108 (`evidencia/H1-S4-M1-regresion.txt`); gates testBarrido y spotlessCheck en rojo por archivos que esta rama no toca (deuda de la base) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
