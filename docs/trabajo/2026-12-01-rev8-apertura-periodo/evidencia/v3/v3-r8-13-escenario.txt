@@ -1,0 +1,80 @@
+## R8-13 · escenario de REV8 sobre f9ac75db: REVOKE -> apertura del periodo 3 por el trabajo real -> GRANT -> reconciliacion
+grupo=ab51feb0-be82-4db6-9ca3-2dde7a3052a2 periodo3=02a43a31-da89-4dc2-8d3f-60c6ada26996
+### grupos de consumo ANTES
+aportes-compensacion
+aportes-grupo-iniciado
+aportes-periodo-abierto
+auditoria-bitacora-de-accesos
+auditoria-indicadores
+garantia-aportes-aplicados
+garantia-reversos
+grupos-apertura
+grupos-cesiones
+nucleo-financiero-aportes
+nucleo-financiero-grupos
+nucleo-financiero-usuarios
+tarifas-congelamiento
+ numero | fecha_inicio |   estado   
+--------+--------------+------------
+      1 | 2026-11-24   | ABIERTO
+      2 | 2026-12-01   | ABIERTO
+      3 | 2026-12-08   | PROGRAMADO
+(3 rows)
+
+REVOKE
+revocado 03:10:26
+UPDATE 1
+periodo 3 ABIERTO 03:11:02
+listener agoto backoff 03:11:18
+### lag del listener tras agotar (sin marca)
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+aportaya.grupos.periodo_abierto 0 4 4 0
+ cuotas_con_permiso_revocado 
+-----------------------------
+                           0
+(1 row)
+
+GRANT
+restaurado 03:11:19
+cuotas del periodo 3 = 3 03:11:35
+### log de la reconciliacion (separando el %n literal)
+03:10:30.540 [scheduling-4] WARN  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=74354f6a-014c-4d79-8ff2-2a56015716db cu= usr=] - R8-13 · evento en 0@0 no se pudo procesar: DataAccessException
+03:10:30.545 [scheduling-4] WARN  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=74354f6a-014c-4d79-8ff2-2a56015716db cu= usr=] - R8-13 · evento en 0@1 no se pudo procesar: DataAccessException
+03:10:30.548 [scheduling-4] WARN  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=74354f6a-014c-4d79-8ff2-2a56015716db cu= usr=] - R8-13 · evento en 0@2 no se pudo procesar: DataAccessException
+03:10:30.548 [scheduling-4] INFO  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=74354f6a-014c-4d79-8ff2-2a56015716db cu= usr=] - R8-13 · reconciliacion de periodos abiertos OK: 3 leidos, 0 sin procesar recuperados, 0 cuotas nuevas, 3 rechazados
+03:11:30.587 [scheduling-5] INFO  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=ed400bda-099b-4115-aa25-d3e88ee9dbb7 cu= usr=] - R8-13 · periodo 02a43a31-da89-4dc2-8d3f-60c6ada26996 recuperado: evento bf0b693e-1a18-4844-bccc-c37851d12f6f sin pro
+03:11:30.587 [scheduling-5] INFO  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=ed400bda-099b-4115-aa25-d3e88ee9dbb7 cu= usr=] - R8-13 · reconciliacion de periodos abiertos OK: 4 leidos, 1 sin procesar recuperados, 3 cuotas nuevas, 0 rechazados
+### una vuelta mas (esperar 70 s)
+ cuotas | cupos 
+--------+-------
+      3 |     3
+(1 row)
+
+ generaciones 
+--------------
+            1
+(1 row)
+
+       consumidor        | count 
+-------------------------+-------
+ aportes.periodo-abierto |     1
+(1 row)
+
+03:11:30.587 [scheduling-5] INFO  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=ed400bda-099b-4115-aa25-d3e88ee9dbb7 cu= usr=] - R8-13 · reconciliacion de periodos abiertos OK: 4 leidos, 1 sin procesar rec
+03:12:30.539 [scheduling-6] INFO  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=3dd8870b-2c4a-4953-af42-b4bc0760700c cu= usr=] - R8-13 · reconciliacion de periodos abiertos OK: 4 leidos, 0 sin procesar rec
+### grupos de consumo DESPUES y lag del listener
+aportes-compensacion
+aportes-grupo-iniciado
+aportes-periodo-abierto
+auditoria-bitacora-de-accesos
+auditoria-indicadores
+garantia-aportes-aplicados
+garantia-reversos
+grupos-apertura
+grupos-cesiones
+nucleo-financiero-aportes
+nucleo-financiero-grupos
+nucleo-financiero-usuarios
+tarifas-congelamiento
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+aportaya.grupos.periodo_abierto 0 4 4 0

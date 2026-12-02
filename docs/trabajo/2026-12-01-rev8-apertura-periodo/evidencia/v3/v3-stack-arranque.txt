@@ -1,0 +1,43 @@
+[ciclo 03:04:23] infra: postgres pgbouncer redis kafka
+ Container aportaya-redis Healthy 
+ Container aportaya-postgres Healthy 
+ Container aportaya-pgbouncer Healthy 
+ Container aportaya-kafka Healthy 
+[ciclo 03:04:38] kafka: faltan 275 topicos
+crear-topicos: rc=0, topicos aportaya.* existentes: 276 de 276
+[ciclo 03:06:53] doble S3 (adobe/s3mock) arriba como 'minio:9000' con el bucket aportaya-archivos
+[ciclo 03:06:56] sql vuelta 1: aplicar.sql rc=0
+[ciclo 03:06:57] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 03:06:57] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 03:06:59] sql vuelta 2: aplicar.sql rc=0
+[ciclo 03:07:00] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 03:07:00] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 03:07:00] tablas: 463
+[ciclo 03:07:00] gradle bootJar (15 servicios + gateway)
+[ciclo 03:07:42] imagenes: 16
+[cuentas] creadas: 4 · completadas: 0
+[ciclo 03:08:03] arrancando 15 servicios + gateway + nginx
+[ciclo 03:09:03] servicios healthy: 16/16
+aportaya-aportes	Up 59 seconds (healthy)
+aportaya-auditoria	Up 58 seconds (healthy)
+aportaya-cumplimiento	Up 57 seconds (healthy)
+aportaya-entregas	Up 59 seconds (healthy)
+aportaya-erp	Up 59 seconds (healthy)
+aportaya-garantia	Up 56 seconds (healthy)
+aportaya-gateway	Up 59 seconds (healthy)
+aportaya-grupos	Up 58 seconds (healthy)
+aportaya-identidad	Up About a minute (healthy)
+aportaya-inversiones	Up 57 seconds (healthy)
+aportaya-kafka	Up 4 minutes (healthy)
+aportaya-nginx	Up 57 seconds (healthy)
+aportaya-notificaciones	Up 56 seconds (healthy)
+aportaya-nucleo-financiero	Up 55 seconds (healthy)
+aportaya-organizador	Up 55 seconds (healthy)
+aportaya-pgbouncer	Up 4 minutes (healthy)
+aportaya-postgres	Up 4 minutes (healthy)
+aportaya-publicidad	Up 54 seconds (healthy)
+aportaya-redis	Up 4 minutes (healthy)
+aportaya-s3-doble	Up 2 minutes
+aportaya-tarifas	Up 54 seconds (healthy)
+aportaya-transparencia	Up 59 seconds (healthy)
+[ciclo 03:09:03] nginx /nginx-vivo -> 200

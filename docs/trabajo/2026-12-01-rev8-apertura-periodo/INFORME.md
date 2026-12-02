@@ -1,4 +1,5 @@
 # Informe REV8 — revisión estricta de EJEC8 (B-15 · apertura de periodos)
+> **Tercera pasada (f9ac75db): PASS CON OBSERVACIONES — 0 Bloqueante · 0 Alta · R8-13 cerrado; R8-18 Media (aviso expirado del broker → periodo ABIERTO sin cuotas para siempre, con la reconciliacion en OK). Ver «Tercera pasada».**
 > **Segunda vuelta (33949ce5): FAIL — 1 Alta (R8-13: el consumidor de grupos.periodo_abierto pierde el evento tras ~16 s de fallos; periodo ABIERTO sin cuotas). Ver «Segunda vuelta» al final.**
 
 > **Primera vuelta (54cfb980): PASS CON OBSERVACIONES — 0 Bloqueante · 0 Alta · 5 Media (una es DECISION_REQUIRED y otra preexistente de plataforma) · 7 Baja.**
@@ -221,7 +222,7 @@ Las evidencias de esta sección están en `evidencia/v2/`.
 
 | Gate | Resultado | Evidencia |
 |---|---|---|
-| `ci_pasos.sh` (16 pasos de `boveda` + `contratos`) | **PASS** · `FALLOS: ninguno` | `v2-ci-pasos.txt` |
+| `ci_pasos.sh` (15 pasos de `boveda` + `contratos`) | **PASS** · `FALLOS: ninguno` | `v2-ci-pasos.txt` |
 | Regresión `grupos` `--rerun-tasks integrationTest check` | **PASS** · `BUILD SUCCESSFUL in 3m 49s` · test 128/0 · integrationTest 349/0 · webTest 184/0 · testBarrido 2/0 | `v2-regresion-grupos-raw.txt` |
 | Regresión `aportes` `--rerun-tasks integrationTest check` | **PASS** · `BUILD SUCCESSFUL in 2m 51s` · test 81/0 · integrationTest 181/0 · webTest 106/0 · testBarrido 4/0 | `v2-regresion-aportes-raw.txt` |
 | Recorrido real | P5·apertura, P5, P7, Cuadre **PASS**; P4b·verificación FAIL (B2, ajeno); P6·acreditación BLOCKED (ajeno) | `v2-recorrido.txt` |
@@ -330,3 +331,113 @@ Conteo de la segunda vuelta: **Bloqueante 0 · Alta 1 · Media 1 · Baja 3** nue
 - Dos contenedores `grupos` reales compitiendo por ShedLock.
 - Caída de Kafka o del relevo de `grupos` (el outbox retiene; no ejercitado).
 - El SQLSTATE exacto de R8-16.
+
+---
+
+# Tercera pasada — EJEC8 H6 (`33949ce5..f9ac75db`)
+
+Evidencias en `evidencia/v3/`.
+
+> **VEREDICTO TERCERA PASADA: PASS CON OBSERVACIONES — 0 Bloqueante · 0 Alta · 1 Media nueva (R8-18) · 1 Baja nueva (R8-19).**
+> R8-13 baja de Alta a **CERRADO con riesgo residual**: mi escenario se recupera solo, una única vez, sin duplicar. El hueco
+> existe: un aviso que expira del broker sin haberse procesado deja el periodo `ABIERTO` sin cuotas para siempre, y la
+> reconciliación informa «OK». Queda registrado como R8-18 (Media).
+
+- Revisado: `claude/mvp-ejec8-apertura-periodo` @ `f9ac75db` (4 commits sobre `33949ce5`), en un checkout desacoplado; esta
+  rama sigue siendo solo docs. El stack real se reconstruyó desde cero con `f9ac75db` (16/16, `nginx -> 200`). La reconciliación
+  corre cada minuto solo en el override temporal del guion; en el repo corre a las `0 35 * * * *`
+  (`ReconciliacionDePeriodosAbiertos.java:86`).
+- Cambios temporales solo para reproducir, todos revertidos (`git status` limpio): la prueba `CU21Rev8CarreraTest`
+  (`evidencia/v3/CU21Rev8CarreraTest.java.txt`) y, en el stack descartable, `REVOKE`/`GRANT`, adelantos de `fecha_inicio`
+  (doble del reloj) y `kafka-delete-records` (doble de la expiración por retención).
+
+## Gates
+
+| Gate | Resultado |
+|---|---|
+| `ci_pasos.sh` | **PASS** · `FALLOS: ninguno` (15/15 `exit=0`) · `v3-ci-pasos.txt` |
+| Regresión `grupos --rerun-tasks integrationTest check` | **PASS** · `BUILD SUCCESSFUL in 3m 27s` · 128/349/184/2, 0 fallidos |
+| Regresión `aportes --rerun-tasks integrationTest check` | **PASS** · `BUILD SUCCESSFUL in 2m 40s` · 85/186/106/4, 0 fallidos |
+| Recorrido real | P5·apertura, P5, P7, Cuadre **PASS**; P4b·verificación FAIL (B2, ajeno) · `v3-recorrido.txt` |
+
+## R8-13 — mi escenario, reproducido sobre `f9ac75db` — PASS
+
+`v3-r8-13-escenario.txt` (grupo del recorrido, periodo 3):
+```text
+revocado 03:10:26 → periodo 3 ABIERTO 03:11:02 → listener agoto backoff 03:11:18
+aportaya.grupos.periodo_abierto 0 4 4 0          ← offset confirmado sin marca, como antes
+cuotas_con_permiso_revocado = 0
+restaurado 03:11:19 → cuotas del periodo 3 = 3 03:11:35
+03:11:30.587 … R8-13 · periodo 02a43a31-… recuperado: evento bf0b693e-… sin procesar, 3 cuota(s) nueva(s)
+03:11:30.587 … reconciliacion de periodos abiertos OK: 4 leidos, 1 sin procesar recuperados, 3 cuotas nuevas, 0 rechazados
+03:12:30.539 … reconciliacion de periodos abiertos OK: 4 leidos, 0 sin procesar rec…   ← la vuelta siguiente no crea nada
+ cuotas | cupos =  3 | 3     generaciones = 1     evento_consumido: aportes.periodo-abierto | 1
+```
+Cuotas creadas una sola vez y una sola generación; la marca la deja la reconciliación.
+
+## Preguntas de la orquestadora
+
+**¿La marca de consumido es la misma que usa el listener (sin doble efecto en carrera)?** — Sí. Ambos caminos pasan por
+`CU21AbrirCuotaDelPeriodo.procesar` con la constante `CONSUMIDOR = "aportes.periodo-abierto"`. `Consumidos.registrar` hace
+`INSERT … ON CONFLICT DO NOTHING` sobre `PRIMARY KEY (id_evento, consumidor)` (`sql/15_infra/mensajeria.sql:58-62`). Si el
+listener y la reconciliación procesan el mismo evento a la vez, el segundo espera el commit del primero y sale `DUPLICADO`;
+además, la unicidad periodo + cupo cubre las cuotas. En runtime quedó una sola marca (arriba).
+
+**¿El consumidor de la reconciliación interfiere con el grupo de consumo normal?** — No. Usa `assign` + `seekToBeginning`, no
+`subscribe`, con `enable.auto.commit=false` y sin commits (`RelecturaDePeriodosAbiertosKafka.java:43,70`). Por eso no entra
+al grupo, no provoca un rebalanceo ni mueve offsets. En runtime, la lista de grupos de consumo antes y después de 3 vueltas es
+idéntica (13 grupos, ninguno nuevo), y el listener sigue en `0 4 4 0`.
+
+**¿Releer todo el tópico cada hora escala?** — Es lineal en el volumen retenido. Cada hora lee todo lo publicado en 7 días,
+lo guarda **en memoria** (`leidos.add`, `:81`) y abre **una transacción por evento**: un `INSERT … ON CONFLICT` en
+`evento_consumido`, aunque sea `DUPLICADO`. Si la lectura no llega al final en el plazo (`PT2M`, `ReconciliacionDePeriodosAbiertos.java:68`),
+la vuelta falla entera (`RelecturaDePeriodosAbiertosKafka.java:75`) **en todas las vueltas** mientras el volumen siga así, y la
+red de seguridad queda apagada (solo sube `vueltas{resultado=error}`). Con el volumen actual (unidades) no se mide; no se hizo
+prueba de carga. Entra en R8-18.
+
+**¿Un periodo abierto hace más de 7 días cuyo aviso ya expiró queda sin cuotas para siempre?** — **Sí, el hueco existe.**
+Reproducido (`v3-hueco-retencion.txt`; la expiración se dobló con `kafka-delete-records`, que adelanta el inicio del log igual
+que la retención):
+```text
+periodo 4 (grupo EN_CURSO de la semilla) ABIERTO 03:16:03 → listener agoto backoff 03:16:19
+Records delete operation completed: partition: aportaya.grupos.periodo_abierto-0  low_watermark: 6
+03:17:30.023 … reconciliacion de periodos abiertos OK: 0 leidos, 0 sin procesar recuperados, …
+03:18:30.027 … reconciliacion de periodos abiertos OK: 0 leidos, 0 sin procesar recuperados, …
+ periodo ABIERTO | cuotas_despues 0 | cupos_ocupados 6
+```
+La reconciliación reporta **OK** mientras hay un periodo abierto sin una sola cuota. (El primer intento falló por mi
+`docker exec` sin `-i`; ese periodo lo recuperó la reconciliación con 6 cuotas, que también queda como evidencia de PASS.)
+Para que pase en la vida real, el aviso tiene que quedar sin procesar más tiempo que la retención: la reconciliación fallando
+7 días seguidos (por ejemplo, por el plazo de arriba), o el mensaje expirando antes de una vuelta exitosa. Es poco probable y
+**permanente**.
+
+## Estado de los hallazgos
+
+| ID | Estado | Evidencia |
+|---|---|---|
+| R8-13 | **CERRADO** (riesgo residual → R8-18) | Escenario recuperado una sola vez (arriba) |
+| R8-14 | **CERRADO en forma**; validación de Pablo pendiente | Flujo 1 y los 8 escenarios de CU-21 reescritos en términos de producto, sin «Bs 500» ni detalle de implementación. Se quitó la promesa de reintento; ahora dice «queda para la próxima vuelta», que la reconciliación cumple. Sigue sin firma de producto |
+| R8-15 | CERRADO (reclasificado como endurecimiento) | REPORTE de EJEC8 |
+| R8-16 | **CERRADO** | `RegistroDelCalendario.java:82` ordena por `cupo_id`. Carrera con orden invertido: **0 excepciones en 15 rondas** (antes `PSQLException` en 13/15); 30/30 rondas con `cuotas=3 generaciones=1` (`v3-carrera-resultado.txt`) |
+| R8-17 | ABIERTO (plataforma) | Registrado para plataforma; sin cambio |
+| R8-04 · R8-09 · R8-10 | ABIERTOS | Sin cambio (Pablo · plataforma · `aportes`) |
+
+Clasificación de un fallo propio en esta pasada: el primer intento de la carrera dio `ErrorDeNegocio` en todas las rondas
+(«No hay calendario de feriados cargado para 2026»). Fue un **TEST_BUG** de mi armado, al que le faltaba el feriado sintético que
+sí cargan los tests de EJEC8. Se corrigió el armado, sin debilitar ninguna aserción.
+
+## Hallazgos nuevos
+
+| ID | Sev. | Archivo:línea | Qué | Reproducción | Corrección |
+|---|---|---|---|---|---|
+| R8-18 | Media | `RelecturaDePeriodosAbiertosKafka.java:43-81` · `ReconciliacionDePeriodosAbiertos.java:68,86` | La red de seguridad depende de que el broker retenga el aviso, y no de la fuente de verdad. Un aviso expirado sin procesar deja el periodo `ABIERTO` sin cuotas para siempre, con la vuelta en **OK**. Además, el costo es lineal en lo retenido, todo en memoria, con una transacción por evento por hora, y con un plazo fijo de 2 min que, si se excede, apaga la red en cada vuelta | `v3-hueco-retencion.txt` | (a) tópico `periodo_abierto` con `cleanup.policy=compact` por `periodoId`, para que el último aviso de cada periodo no expire; o (b) reconciliar contra la fuente de verdad: periodos `ABIERTO` según `grupos` frente a obligaciones en `aportes`, con alerta sobre «periodo abierto sin obligaciones». Más: leer y procesar por lotes en vez de en memoria, y saltear los eventos ya marcados sin abrir transacción |
+| R8-19 | Baja | `ReconciliacionDePeriodosAbiertos.java:130-131` | Un error transitorio de base (`DataAccessException`) se cuenta como «rechazado» y la vuelta se informa «OK». Visto en runtime con el permiso revocado: `OK: 3 leidos, 0 … recuperados, 0 cuotas nuevas, 3 rechazados`. La métrica no distingue un aviso inválido de una base caída | `v3-r8-13-escenario.txt` | Separar `rechazados` (lectura o validación) de `fallidos` (infraestructura), y marcar la vuelta como `error` si hubo fallidos |
+
+## No cubierto (tercera pasada)
+
+- La DLT de EJEC-12 (otra rama): no revisada aquí.
+- Volumen real del tópico y prueba de carga de la relectura.
+- Dos réplicas de `aportes` con ShedLock.
+- El cron por omisión `0 35 * * * *`.
+- Métricas leídas desde el colector (el actuator responde 401 y no hay `otel-collector`).
+- La expiración real por `retention.ms`: se dobló con `kafka-delete-records`.

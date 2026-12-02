@@ -1,0 +1,30 @@
+## Hueco de retencion, intento 2 (el 1 fallo por docker exec sin -i: kafka-delete-records no recibio el JSON y la reconciliacion recupero ese periodo, 6 cuotas)
+grupo EN_CURSO (semilla)=1ddb402a-3b04-4162-9cb5-41ee9619b6a1 periodo=c5b92120-3a13-4b58-9d55-64311766a8b7
+ numero |   estado   
+--------+------------
+      4 | PROGRAMADO
+(1 row)
+
+ cuotas_antes 
+--------------
+            0
+(1 row)
+
+REVOKE
+revocado 03:15:58
+UPDATE 1
+periodo ABIERTO 03:16:03
+listener agoto backoff 03:16:19
+fin del topico=6
+Executing records delete operation
+Records delete operation completed:
+partition: aportaya.grupos.periodo_abierto-0	low_watermark: 6
+GRANT
+restaurado 03:16:21
+03:17:30.023 [scheduling-11] INFO  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=7ca2bb0b-d96b-45da-a84d-ca6a71793bd6 cu= usr=] - R8-13 · reconciliacion de periodos abiertos OK: 0 leidos, 0 sin procesar recuperados,
+03:18:30.027 [scheduling-12] INFO  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=4adf3c84-3457-4d8c-8dc3-7df5fc298715 cu= usr=] - R8-13 · reconciliacion de periodos abiertos OK: 0 leidos, 0 sin procesar recuperados,
+ periodo | cuotas_despues | cupos_ocupados 
+---------+----------------+----------------
+ ABIERTO |              0 |              6
+(1 row)
+
