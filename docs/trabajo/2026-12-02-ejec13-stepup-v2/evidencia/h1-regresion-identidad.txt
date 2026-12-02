@@ -1,3 +1,22 @@
+$ ./gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue   (arbol final, con CU04StepUpAtadoTest)
+> Task :servicios:identidad:integrationTest
+> Task :servicios:identidad:test
+> Task :servicios:identidad:webTest
+> Task :servicios:identidad:jacocoTestCoverageVerification
+> Task :servicios:identidad:cobertura
+> Task :servicios:identidad:spotlessCheck
+BUILD SUCCESSFUL in 1m 51s
+exit=0
+# conteo JUnit por suite
+test: clases=23 tests=172 skipped=0 failures=0 errors=0
+webTest: clases=36 tests=231 skipped=0 failures=0 errors=0
+integrationTest: clases=66 tests=324 skipped=0 failures=0 errors=0
+<testsuite name="bo.aportaya.identidad.CU04StepUpAtadoTest" tests="1" skipped="0" failures="0" errors="0"
+
+$ python3 scripts/verificar_criterios.py | tail -1
+Sin divergencias entre la boveda y el codigo.
+
+# corrida anterior (antes de CU04StepUpAtadoTest):
 $ ./gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue
 > Task :servicios:identidad:integrationTest
 > Task :servicios:identidad:test
