@@ -28,23 +28,25 @@ class ParticionYVariablesTest {
 
     @Test
     @DisplayName(
-            "D-1: el importe va con su moneda, el pago es el comprobante, y lo que el evento no trae se ve como (sin dato)")
+            "D-1/B-58: el importe va con su moneda, el grupo y el periodo son los del evento, el pago es el comprobante")
     void variablesDelAporteAcreditado() {
         UUID pago = UUID.randomUUID();
 
-        var variables = VariablesDelAviso.aporteAcreditado(new BigDecimal("500.00"), "BOB", pago);
+        var variables =
+                VariablesDelAviso.aporteAcreditado(new BigDecimal("500.00"), "BOB", "Pasanaku sintetico", 3, pago);
 
         assertThat(variables)
                 .containsEntry("monto", "500.00 BOB")
                 .containsEntry("comprobante", pago.toString())
-                .containsEntry("grupo", VariablesDelAviso.SIN_DATO)
-                .containsEntry("periodo", VariablesDelAviso.SIN_DATO)
+                .containsEntry("grupo", "Pasanaku sintetico")
+                .containsEntry("periodo", "3")
                 .hasSize(4);
         // Todas las que pide la plantilla aprobada APORTE_ACREDITADO_* (15-eventos-y-plantillas.sql).
         assertThat(PlantillaRenderizada.render(
                         "Registramos tu aporte de {{monto}} al grupo {{grupo}}, período {{periodo}}. Comprobante"
                                 + " {{comprobante}}.",
                         variables))
-                .doesNotContain("{{");
+                .doesNotContain("{{")
+                .doesNotContain("(sin dato)");
     }
 }

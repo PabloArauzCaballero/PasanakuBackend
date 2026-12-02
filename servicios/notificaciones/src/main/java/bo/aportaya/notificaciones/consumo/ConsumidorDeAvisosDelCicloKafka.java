@@ -33,16 +33,16 @@ import org.springframework.stereotype.Component;
  * <p>La traza la pone en el MDC el interceptor de la plataforma ({@code trace_id} del evento, B-28); el contexto del
  * caso de uso lleva el {@code correlation_id} del evento, que es el que se propaga a la notificacion y a lo que emita.
  *
- * <p>APAGADO por omision ({@code aportaya.notificaciones.avisos-del-ciclo.habilitado}, R12-09): ver la anotacion.
+ * <p>ENCENDIDO por omision ({@code aportaya.notificaciones.avisos-del-ciclo.habilitado}, B-58): ver la anotacion.
  */
 @Component
 @ConditionalOnProperty(
         name = "aportaya.notificaciones.avisos-del-ciclo.habilitado",
         havingValue = "true",
-        // R12-09 (REV-12): APAGADO por omision mientras D-1 siga abierta. Las plantillas aprobadas piden el nombre del
-        // grupo y el periodo, que aportes no publica: encendido, el cliente leeria «al grupo (sin dato)». Se enciende
-        // cuando el productor publique esos datos (o se apruebe una plantilla sin ellos).
-        matchIfMissing = false)
+        // B-58 (2026-12-02, EJEC-12 nube): ENCENDIDO por omision. R12-09 lo habia apagado porque, sin el grupo y el
+        // periodo, el aviso decia «(sin dato)»; ahora el aviso se arma solo si el cobro trae el rotulo (pacto v2) y,
+        // si no, no sale nada. Se apaga con la propiedad en `false`.
+        matchIfMissing = true)
 public class ConsumidorDeAvisosDelCicloKafka {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeAvisosDelCicloKafka.class);

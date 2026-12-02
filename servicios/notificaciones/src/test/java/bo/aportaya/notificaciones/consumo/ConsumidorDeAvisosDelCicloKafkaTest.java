@@ -214,17 +214,17 @@ class ConsumidorDeAvisosDelCicloKafkaTest {
 
     @Test
     @DisplayName(
-            "R12-09: el consumidor de avisos esta APAGADO por omision (D-1 abierta) y se enciende solo con la propiedad")
-    void apagadoPorOmision() {
+            "B-58: el consumidor de avisos esta ENCENDIDO por omision (el aviso exige el rotulo) y se apaga con la propiedad en false")
+    void encendidoPorOmision() {
         var runner = new org.springframework.boot.test.context.runner.ApplicationContextRunner()
                 .withBean(
                         bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo.class,
                         () -> org.mockito.Mockito.mock(bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo.class))
                 .withUserConfiguration(ConsumidorDeAvisosDelCicloKafka.class);
 
-        runner.run(ctx -> assertThat(ctx).doesNotHaveBean(ConsumidorDeAvisosDelCicloKafka.class));
-        runner.withPropertyValues("aportaya.notificaciones.avisos-del-ciclo.habilitado=true")
-                .run(ctx -> assertThat(ctx).hasSingleBean(ConsumidorDeAvisosDelCicloKafka.class));
+        runner.run(ctx -> assertThat(ctx).hasSingleBean(ConsumidorDeAvisosDelCicloKafka.class));
+        runner.withPropertyValues("aportaya.notificaciones.avisos-del-ciclo.habilitado=false")
+                .run(ctx -> assertThat(ctx).doesNotHaveBean(ConsumidorDeAvisosDelCicloKafka.class));
     }
 
     @Test

@@ -38,7 +38,8 @@ class CU80EncendidoSinOffsetsKafkaTest extends BaseDeAvisosPorKafka {
         String cobro =
                 """
                 {"pagoId":"%s","obligacionId":"%s","grupoId":"%s","usuarioId":"%s","participanteId":"%s",
-                 "monto":"500.00","moneda":"BOB","canal":"BILLETERA_MOVIL","tipo":"APORTE_PERIODICO"}
+                 "monto":"500.00","moneda":"BOB","canal":"BILLETERA_MOVIL","tipo":"APORTE_PERIODICO",
+                 "grupoNombre":"Pasanaku sintetico","periodoNumero":2}
                 """
                         .formatted(pago, UUID.randomUUID(), UUID.randomUUID(), usuario, UUID.randomUUID());
         try (var productor = productor()) {

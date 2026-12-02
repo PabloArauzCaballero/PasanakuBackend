@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 35 / 44 — 79,5 %.** (H8 retomado en la NUBE el 2026-12-02. Hecho en la nube: R12-17 re-verificado, R12-16, R12-14, pacto v2 de B-58 leído en el borde (contra el doble del pacto). En curso: avisos con rótulo → R12-15 → regresión/CI. Siguen 5 `BLOQUEADO (DECISION_REQUIRED)`.)
+> **AVANCE: 36 / 44 — 81,8 %.** (H8 retomado en la NUBE el 2026-12-02. Hecho en la nube: R12-17 re-verificado, R12-16, R12-14, avisos de B-58 encendidos contra el doble del pacto v2 (EJEC-8 no está en esta rama). En curso: R12-15 → regresión/CI. Siguen 5 `BLOQUEADO (DECISION_REQUIRED)`.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -63,6 +63,7 @@
 | H8.S2.M1 | R12-16: `listar_topicos.py` ya no lista nombres de consumidor ni marcas de `evento_consumido` (`aportaya.notificaciones.{aporte_cobrado,aporte_aplicado,aporte_no_aplicado,pago_cobrado_visto}`); los eventos reales siguen (280→276) | `python3 -I scripts/test_listar_topicos.py` | control sin filtro: 4 FALLAS (exit 1) → con filtro OK → `evidencia/H8-S2-M1-r1216-topicos-espurios.txt` |
 | H8.S3.M1 | R12-14: `notificaciones` fija `spring.kafka.consumer.auto-offset-reset: earliest`; un cobro publicado con el consumidor apagado (grupos sin offsets) se avisa al encender. La base de pruebas ya no fuerza `earliest` (tapaba el `latest` real) y cierra su contexto por clase | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80EncendidoSinOffsetsKafkaTest*"` | rojo con `latest` (esperando los avisos) → verde con el archivo → `evidencia/H8-S3-M1-r1214-offset.txt` |
 | H8.S4.M1 | B-58: pacto `aportes-notificaciones-aporte-cobrado.json` v2 (`grupoNombre` texto, `periodoNumero` entero ≥ 1, juntos u omitidos, espejo del v2 de EJEC-8); el borde lee el rótulo, sigue leyendo v1 y rechaza el rótulo mal formado. **Contra el doble** (ejemplo del pacto), no contra el productor real | `./gradlew :servicios:notificaciones:test --tests "*ConsumidorDeAvisosDelCicloKafkaTest*"` | PASS 26/26 → `evidencia/H8-S4-M1-pacto-v2.txt` |
+| H8.S4.M2 | B-58/D-1: el aviso «aporte registrado» lleva el grupo y el periodo del evento (nunca «(sin dato)»); un cobro v1 sin rótulo no se avisa y su aplicado no se reintenta; el consumidor queda ENCENDIDO por omisión (D-14). **Contra el doble** del pacto v2 | `./gradlew :servicios:notificaciones:test :servicios:notificaciones:integrationTest --tests "*CU80*"` | PASS (unit 60/60, CU80* 36/36 con 3 clases de Kafka real) → `evidencia/H8-S4-M2-avisos-con-rotulo.txt` |
 
 ## A medias
 
@@ -110,7 +111,7 @@
 | B-42 · `SORTEO_REALIZADO` | BLOQUEADO (DECISION_REQUIRED, D-5) | `grupos.sorteo_revelado` trae `grupoId` y `semilla`; faltan usuario, turno, total y fecha de turno. |
 | B-42 · cuota generada / `APORTE_POR_VENCER` / `APORTE_VENCIDO` | BLOQUEADO (DECISION_REQUIRED, D-5) | No existe evento notificable «cuota generada» en el catálogo (no se inventa). `aportes.obligaciones_generadas` no trae obligaciones ni usuarios. Los recordatorios son CU-81 (`notificaciones.recordatorio_debido` sí trae `usuarioId`), pero CU-81 no tiene llamador: necesita que aportes le entregue las obligaciones del periodo (monto, vencimiento, usuario). |
 | B-42 · `ENTREGA_ACREDITADA` | BLOQUEADO (DECISION_REQUIRED, D-5) | `entregas.entrega_autorizada` y `entregas.desembolso_acreditado` traen `entregaId`/importe, no el beneficiario. La plantilla pide además `turno` y `saldo` (el saldo no se puede poner en un aviso sin leer el mayor). |
-| D-1 | DECISION_REQUIRED | `grupo` y `periodo` de `APORTE_ACREDITADO_*` salen hoy como «(sin dato)». Se destraba con `grupoNombre`/`periodoNumero` en `aportes.aporte_cobrado` (dueño: aportes) — un cambio en `VariablesDelAviso`. |
+| D-1 | **Resuelta con B-58 (pacto v2):** el grupo y el periodo vienen en `aportes.aporte_cobrado`; sin ellos NO se avisa (antes: «(sin dato)»). `comprobante` = `pagoId`; `monto` = importe + moneda | Pablo / dueño de aportes |
 | H6.S2.M4 · alerta sobre la cola muerta | BLOQUEADO (DECISION_REQUIRED) | La métrica `aportaya_kafka_cola_muerta_total{topico}` ya se exporta. `despliegue/alertas/reglas.yml` solo admite detectores SQL con un evento del catálogo, y `despliegue/observabilidad/prometheus.yml` no tiene `rule_files`. Operaciones decide umbral (¿> 0 en 5 min?), responsable y canal; con eso es una regla de Prometheus o un detector nuevo. |
 | R12-10 | TODO | Avisos `CREADA` cuyo `aporte_aplicado` nunca llega quedan para siempre con el importe en `contexto`. Falta un barrido que los pase a `CANCELADA` tras un plazo y limpie `contexto` (el plazo es decisión del dueño de CU-80). |
 | D-1 / R12-09 | DECISION_REQUIRED | Encender `aportaya.notificaciones.avisos-del-ciclo.habilitado` cuando aportes publique `grupoNombre`/`periodoNumero` (o se apruebe una plantilla sin esas variables). Hasta entonces B-42 no produce avisos en un despliegue. |
@@ -234,6 +235,7 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 | D-10 | El reproceso de la DLT no se dispara solo: lo invoca operaciones cuando la causa está corregida (reprocesar sin corregir solo la devuelve a la DLT) | operaciones |
 | D-8 | Backoff de Kafka: 6 reintentos, 1 s inicial, ×2, techo 30 s (≈ 61 s) — configurable por `aportaya.kafka.reintentos.*` | operaciones |
 | D-13 | R12-14: al encender (o tras vencer offsets) se releen TODOS los cobros retenidos por Kafka; no hay corte por antigüedad (no se inventa el plazo N). Un apagado largo puede producir avisos «aporte registrado» tardíos | dueño de CU-80 |
+| D-14 | B-58: consumidor de avisos ENCENDIDO por omisión (`habilitado: true`, `matchIfMissing=true`), por la orden de la orquestadora («Encendé los avisos contra ese contrato»). Seguro con aportes v1: sin rótulo no sale nada. El comentario previo del yml decía que encenderlo era decisión del dueño de CU-80 | dueño de CU-80 / Pablo |
 
 ## Gate de seguridad y datos (regla 90.6)
 
