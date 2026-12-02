@@ -1,0 +1,199 @@
+package bo.aportaya.grupos;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.grupos.aplicacion.AplicarCesionDeDerecho;
+import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo;
+import bo.aportaya.grupos.infraestructura.AcuerdoRepositorio;
+import bo.aportaya.grupos.infraestructura.TraspasoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Test;
+
+/** REV-11 (revisora, TEMPORAL, no se commitea en la rama de EJEC-11). Reproducciones de H9. Datos sinteticos. */
+class CU999RevisionR11H9Test extends BaseDeCU137 {
+
+    private CU64TraspasarCupo cu64() {
+        return new CU64TraspasarCupo(
+                new Datos(dsl), new TraspasoRepositorio(), new AcuerdoRepositorio(), new Outbox("grupos"),
+                Reloj.delSistema());
+    }
+
+    private static ContextoSesion participante(UUID usuario) {
+        return ContextoSesion.de(usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+    }
+
+    private UUID participanteDelCupo(UUID cupo) {
+        return dsl.fetchOne("SELECT participante_id FROM grupos.cupo WHERE id = ?", cupo).get(0, UUID.class);
+    }
+
+    private UUID usuarioDe(UUID participante) {
+        return dsl.fetchOne("SELECT usuario_id FROM grupos.participante WHERE id = ?", participante)
+                .get(0, UUID.class);
+    }
+
+    private UUID cupoNumero(UUID grupo, int n) {
+        return dsl.fetchOne("SELECT id FROM grupos.cupo WHERE grupo_id = ? AND numero = ?", grupo, (short) n)
+                .get(0, UUID.class);
+    }
+
+    private List<String> publicadosDelCupo(UUID grupo, UUID cupo) {
+        return dsl.fetch(
+                        """
+                        SELECT (t ->> 'version') || ':' || (t ->> 'titularParticipanteId')
+                          FROM grupos.evento_dominio e, jsonb_array_elements(e.payload -> 'turnos') t
+                         WHERE e.agregado_id = ? AND e.tipo = 'grupos.turnos_asignados' AND (t ->> 'cupoId')::uuid = ?
+                         ORDER BY e.ocurrido_en, (t ->> 'version')::int
+                        """,
+                        grupo,
+                        cupo)
+                .map(r -> r.get(0, String.class));
+    }
+
+    private UUID acuerdoAprobado(UUID grupo, UUID cupo, UUID entrante) {
+        UUID id = UUID.randomUUID();
+        dsl.execute(
+                """
+                INSERT INTO grupos.acuerdo
+                    (id, grupo_id, tipo, descripcion, propuesto_por, quorum_requerido, votos_a_favor,
+                     votos_en_contra, abstenciones, estado, referencia_afectada_id, entrante_participante_id,
+                     abierto_en, cierra_en)
+                VALUES (?, ?, 'ADMISION_REEMPLAZO', 'r11', ?, 0.600, 3, 0, 0, 'APROBADO', ?, ?,
+                        now() - interval '2 days', now() - interval '1 day')
+                """,
+                id, grupo, organizador, cupo, entrante);
+        return id;
+    }
+
+    private String traspasar(CU64TraspasarCupo cu, UUID grupo, UUID cupo, UUID entrante, UUID acuerdo, UUID saliente) {
+        try {
+            transaccion.execute(t -> cu.ejecutar(
+                    new CU64TraspasarCupo.EntradaTraspaso(
+                            cupo, entrante, "Me mudo a otra ciudad", true, "COMPLETO", "NINGUNO", 100, 0, false,
+                            true, Optional.ofNullable(acuerdo), Optional.of(grupo), Optional.of(saliente)),
+                    participante(usuarioDe(saliente))));
+            return "TRASPASADO";
+        } catch (ErrorDeNegocio e) {
+            return e.codigo().valor();
+        }
+    }
+
+    /** Grupo iniciado de verdad (CU-69 + CU-137) con 4 cupos; devuelve el grupo. */
+    private UUID grupoIniciado() {
+        UUID grupo = grupoAbierto(4, del1Al(4), Set.of());
+        iniciarConRolReal(grupo, UUID.randomUUID());
+        return grupo;
+    }
+
+    @Test
+    void traspasoConcurrenteDelMismoCupoConDosAcuerdos() throws Exception {
+        UUID grupo = grupoIniciado();
+        UUID cupo = cupoNumero(grupo, 2);
+        UUID saliente = participanteDelCupo(cupo);
+        UUID x = fixtura.participanteSuelto(grupo);
+        UUID y = fixtura.participanteSuelto(grupo);
+        UUID ax = acuerdoAprobado(grupo, cupo, x);
+        UUID ay = acuerdoAprobado(grupo, cupo, y);
+        var cu = cu64();
+        var listo = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var fx = pool.submit(() -> {
+                listo.await();
+                return traspasar(cu, grupo, cupo, x, ax, saliente);
+            });
+            var fy = pool.submit(() -> {
+                listo.await();
+                return traspasar(cu, grupo, cupo, y, ay, saliente);
+            });
+            listo.countDown();
+            System.out.println("R11H9|concurrente|x=" + fx.get(30, TimeUnit.SECONDS) + " y=" + fy.get(30, TimeUnit.SECONDS));
+        }
+        UUID titular = participanteDelCupo(cupo);
+        System.out.println("R11H9|concurrente|traspasos="
+                + dsl.fetchCount(org.jooq.impl.DSL.table("grupos.traspaso_cupo"),
+                        org.jooq.impl.DSL.field("cupo_id").eq(cupo))
+                + " titularFinal=" + (titular.equals(x) ? "X" : titular.equals(y) ? "Y" : titular)
+                + " estadoX=" + dsl.fetchValue("SELECT estado FROM grupos.participante WHERE id = ?", x)
+                + " estadoY=" + dsl.fetchValue("SELECT estado FROM grupos.participante WHERE id = ?", y)
+                + " publicados=" + publicadosDelCupo(grupo, cupo).stream()
+                        .map(s -> s.replace(x.toString(), "X").replace(y.toString(), "Y")
+                                .replace(saliente.toString(), "SALIENTE"))
+                        .toList());
+    }
+
+    @Test
+    void traspasoCruzadoConElInicio() throws Exception {
+        UUID grupo = grupoAbierto(4, del1Al(4), Set.of());
+        UUID cupo = cupoNumero(grupo, 2);
+        UUID saliente = participanteDelCupo(cupo);
+        UUID x = fixtura.participanteSuelto(grupo);
+        UUID ax = acuerdoAprobado(grupo, cupo, x);
+        var cu = cu64();
+        var pool = Executors.newSingleThreadExecutor();
+        var futuro = new java.util.concurrent.atomic.AtomicReference<java.util.concurrent.Future<String>>();
+        String[] bloqueado = new String[1];
+        transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            inicio.iniciar(grupo, UUID.randomUUID(), de(organizador));
+            // El inicio ya publico turnos_asignados y todavia no hizo commit: el traspaso entra ahora.
+            futuro.set(pool.submit(() -> traspasar(cu, grupo, cupo, x, ax, saliente)));
+            try {
+                bloqueado[0] = "termino-antes-del-commit:" + futuro.get().get(3, TimeUnit.SECONDS);
+            } catch (java.util.concurrent.TimeoutException e) {
+                bloqueado[0] = "esperando-al-inicio";
+            } catch (Exception e) {
+                bloqueado[0] = "EXC " + e;
+            }
+            return null;
+        });
+        String[] resultado = new String[1];
+        try {
+            resultado[0] = bloqueado[0] + " -> " + futuro.get().get(30, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+        UUID titular = participanteDelCupo(cupo);
+        System.out.println("R11H9|cruzado|traspaso=" + resultado[0]
+                + " titularFinal=" + (titular.equals(x) ? "X" : titular.equals(saliente) ? "SALIENTE" : titular)
+                + " publicados=" + publicadosDelCupo(grupo, cupo).stream()
+                        .map(s -> s.replace(x.toString(), "X").replace(saliente.toString(), "SALIENTE"))
+                        .toList()
+                + " foto=" + dsl.fetchValue(
+                        "SELECT participante_id FROM grupos.calificacion_turno WHERE cupo_id = ?", cupo)
+                        .toString().replace(x.toString(), "X").replace(saliente.toString(), "SALIENTE"));
+    }
+
+    @Test
+    void cesionDeDerechoTrasElInicio() {
+        UUID grupo = grupoIniciado();
+        UUID cupo = cupoNumero(grupo, 3);
+        UUID saliente = participanteDelCupo(cupo);
+        UUID x = fixtura.participanteSuelto(grupo);
+        dsl.execute("UPDATE grupos.participante SET estado = 'ACTIVO' WHERE id = ?", x);
+        UUID turno = dsl.fetchOne("SELECT id FROM grupos.turno WHERE cupo_id = ?", cupo).get(0, UUID.class);
+        var cesion = new AplicarCesionDeDerecho(
+                new Datos(dsl), new TraspasoRepositorio(), new Outbox("grupos"), Reloj.delSistema());
+        var salida = transaccion.execute(t -> cesion.procesar(new AplicarCesionDeDerecho.Cesion(
+                UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), turno, grupo, cupo, saliente, x)));
+        UUID titular = participanteDelCupo(cupo);
+        System.out.println("R11H9|cesion|resultado=" + salida.resultado()
+                + " filasTraspaso=" + dsl.fetchValue("SELECT count(*) FROM grupos.traspaso_cupo WHERE cupo_id = ?", cupo)
+                + " titularFinal=" + (titular.equals(x) ? "X" : "SALIENTE")
+                + " publicados=" + publicadosDelCupo(grupo, cupo).stream()
+                        .map(s -> s.replace(x.toString(), "X").replace(saliente.toString(), "SALIENTE"))
+                        .toList());
+        assertThat(salida.resultado()).isEqualTo(AplicarCesionDeDerecho.Resultado.APLICADA);
+    }
+}

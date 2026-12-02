@@ -1,0 +1,11 @@
+$ ./gradlew --no-daemon :servicios:grupos:integrationTest --tests "*CU999RevisionR11H9Test*" -i   (prueba TEMPORAL de la revisora, fuente en CU999RevisionR11H9Test.java.txt; no se commitea en EJEC-11)
+    R11H9|concurrente|x=TRASPASADO y=TRASPASADO
+    R11H9|concurrente|traspasos=2 titularFinal=X estadoX=ACTIVO estadoY=ACTIVO publicados=[1:SALIENTE, 3:X, 2:Y]
+    R11H9|cruzado|traspaso=esperando-al-inicio -> TRASPASADO titularFinal=X publicados=[1:SALIENTE, 2:X] foto=SALIENTE
+> Task :servicios:grupos:integrationTest FAILED
+CU999RevisionR11H9Test > cesionDeDerechoTrasElInicio() FAILED
+3 tests completed, 1 failed
+BUILD FAILED in 4m 3s
+(cesionDeDerechoTrasElInicio falló por fixtura de la revisora: el comprador no estaba ACTIVO; corregida y repetida:)
+    R11H9|cesion|resultado=APLICADA filasTraspaso=1 titularFinal=X publicados=[1:SALIENTE]
+BUILD SUCCESSFUL in 2m 18s
