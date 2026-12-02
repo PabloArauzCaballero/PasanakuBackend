@@ -84647,8 +84647,7 @@
      "negocio": "Atributo que representa periodo en el modelo de liquidacion_ingresos.",
      "origenNegocio": "convencion",
      "sistema": "CHAR(7), obligatoria, restricción única.",
-     "sensibilidad": "NINGUNA",
-     "unica": true
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "fecha_inicio",

@@ -1093,7 +1093,7 @@ entity "nota_credito_debito" as notacd {
 entity "liquidacion_ingresos" as liqing {
   * id : UUID <<PK>>
   --
-  periodo : CHAR(7) <<UQ>>
+  periodo : CHAR(7) <<UQ+moneda>>
   fecha_inicio : DATE
   fecha_fin : DATE
   total_devengado : DECIMAL(16,2)

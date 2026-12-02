@@ -193,8 +193,8 @@ CREATE INDEX IF NOT EXISTS ix_factura_electronica_estado_fiscal
 CREATE INDEX IF NOT EXISTS ix_nota_credito_debito_factura_id
   ON tarifas.nota_credito_debito (factura_id);
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_liquidacion_ingresos_periodo
-  ON tarifas.liquidacion_ingresos (periodo);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_liquidacion_ingresos_moneda_periodo
+  ON tarifas.liquidacion_ingresos (moneda, periodo) NULLS NOT DISTINCT;
 
 CREATE INDEX IF NOT EXISTS ix_liquidacion_ingresos_estado
   ON tarifas.liquidacion_ingresos (estado);
