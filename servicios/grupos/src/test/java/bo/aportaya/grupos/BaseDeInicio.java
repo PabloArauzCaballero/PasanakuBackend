@@ -37,7 +37,10 @@ abstract class BaseDeInicio extends BaseDeCU60 {
                 PORCENTAJE,
                 transaccion,
                 calificaciones,
-                new CU137AsignarOrdenPorCalificacion(new Outbox("grupos")));
+                new CU137AsignarOrdenPorCalificacion(
+                        new Outbox("grupos"),
+                        new bo.aportaya.grupos.infraestructura.SorteoRepositorio(),
+                        bo.aportaya.plataforma.dominio.Ids.seguros()));
     }
 
     protected static ContextoSesion de(UUID usuario) {

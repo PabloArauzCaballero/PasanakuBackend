@@ -178,7 +178,7 @@ subconjunto es una permutación uniforme del subconjunto. Sin esquema nuevo.
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H8.S1.M1 | Átomo: desempate sin historial por la posición en el sorteo; empates CON historial sin cambios (P-17 abierta) | correcto / límite (uno sin historial, todos con, mezcla) / inválido (sorteo ausente o que no cubre a alguien) / reproducible | `./gradlew :servicios:grupos:test --tests '*OrdenPorCalificacionTest*'` | TODO |
+| H8.S1.M1 | Átomo: desempate sin historial por la posición en el sorteo; empates CON historial sin cambios (P-17 abierta) | correcto / límite (uno sin historial, todos con, mezcla) / inválido (sorteo ausente o que no cubre a alguien) / reproducible | `./gradlew :servicios:grupos:test --tests '*OrdenPorCalificacionTest*'` | HECHO (`evidencia/h8-m1-atomo.txt`: 9/9 + 5/5) |
 | H8.S1.M2 | El inicio sortea con `SorteoVerificable`, persiste compromiso + snapshot + semilla, y ordena con él | el compromiso verifica, la permutación se recomputa, una semilla manipulada no verifica, el organizador no queda primero | `./gradlew :servicios:grupos:integrationTest --tests '*CU137*'` | TODO |
 | H8.S1.M3 | Contrato y documentación: `grupos.yaml` (`sorteo` del detalle en grupos por calificación), ADR-059, CU-137, REPORTE | `verificar_boveda.py` y generados sin deriva | `bash ci_pasos.sh` | TODO |
 | H8.S2.M1 | B-56: `turnos_asignados` con `titularUsuarioId` (pacto v2 de EJEC-10, copiado igual) | la carga trae el usuario del titular de cada turno | `./gradlew :servicios:grupos:test --tests '*TurnoAsignadoTest*'` + `integrationTest --tests '*TurnosAsignadosRepositorioTest*'` | TODO |

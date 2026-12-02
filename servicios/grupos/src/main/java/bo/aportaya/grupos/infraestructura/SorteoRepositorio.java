@@ -121,6 +121,17 @@ public class SorteoRepositorio {
                 .execute();
     }
 
+    /** Igual que {@link #revelar(DSLContext, UUID, String, String, OffsetDateTime)}, con la permutacion de cupos. */
+    public void revelar(DSLContext dsl, UUID sorteoId, String semilla, List<UUID> cuposEnOrden, OffsetDateTime ahora) {
+        revelar(
+                dsl,
+                sorteoId,
+                semilla,
+                ListasDeSorteo.comoJson(
+                        cuposEnOrden.stream().map(UUID::toString).toList()),
+                ahora);
+    }
+
     public void anular(DSLContext dsl, UUID sorteoId, OffsetDateTime ahora) {
         dsl.update(SORTEO_TURNOS)
                 .set(SORTEO_TURNOS.ESTADO, "ANULADO")
