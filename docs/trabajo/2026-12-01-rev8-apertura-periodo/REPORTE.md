@@ -1,4 +1,4 @@
-> **AVANCE: 24 / 24 — 100 %.** Tercera pasada (EJEC8 @f9ac75db): PASS con observaciones — R8-13 cerrado (recuperado una sola vez); R8-18 Media nueva (aviso expirado del broker → periodo ABIERTO sin cuotas, reconciliación en OK). Segunda vuelta: FAIL (R8-13); primera: PASS con observaciones.
+> **AVANCE: 30 / 30 — 100 %.** Cuarta pasada (EJEC8 @56e5b870): PASS con observaciones — R8-18 y R8-19 cerrados; nuevos R8-21 Media, R8-20 y R8-22 Baja. Tercera: PASS con observaciones; segunda: FAIL (R8-13, ya cerrado); primera: PASS con observaciones.
 
 # Reporte — REV8 · revisión estricta de EJEC8 (apertura de periodos, B-15)
 
@@ -48,6 +48,17 @@ Regresión de `grupos` reproducida: `BUILD SUCCESSFUL in 2m 39s` · test 125/0 �
 | H3.S1.M5 | Gates | `ci_pasos.sh`; `--rerun-tasks` grupos y aportes | FALLOS: ninguno; 128/349/184/2 y 85/186/106/4, 0 fallidos |
 | H3.S1.M6 | Publicación | `git ls-remote` | ver commit |
 
+## Completado — cuarta pasada
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H4.S1.M1 | Diff H7 revisado | `git log f9ac75db..56e5b870` | INFORME §Cuarta pasada |
+| H4.S1.M2 | Hueco de retención | REVOKE → apertura → `kafka-delete-records` → GRANT | PASS: 6 cuotas para 6 cupos, 1 generación, sin repetir |
+| H4.S1.M3 | Autorización `GET /aportes/periodos/{id}/cuotas` | `sondear_cuotas.py` | PASS: solo `grupos` 200; las otras 9 identidades 401/403; directo sin gateway 401 |
+| H4.S1.M4 | Reversa en el mayor | SQL propio | PASS: espejo exacto, neto 0.00 |
+| H4.S1.M5 | Gates | `ci_pasos.sh`; `--rerun-tasks`; recorrido | FALLOS: ninguno; grupos 132/361/184/2 y aportes 90/195/120/4, 0 fallidos; RESULTADO coincide |
+| H4.S1.M6 | Publicación | `git ls-remote` | ver commit |
+
 ## A medias
 
 ninguna
@@ -59,7 +70,8 @@ ninguna
 | Correcciones R8-01..R8-12 | TODO (no es de esta sesión: revisión sin cambios de producto) | dueño de `grupos` (R8-01,02,03,05,06,07,08), `aportes` (R8-10), plataforma (R8-09), guion (R8-11), EJEC8 (R8-12) |
 | R8-13 (Alta, segunda vuelta) | CERRADO en la tercera pasada; queda R8-18 | dueño de `comun-mensajeria` (reintento/DLT) y EJEC8 (reconciliación «periodo ABIERTO sin obligaciones») |
 | R8-14 (Media) | TODO — DECISION_REQUIRED | Pablo valida los 5 criterios de CU-21 |
-| R8-18 (Media) · R8-19 (Baja) | TODO | EJEC8: tópico compactado o reconciliación contra la fuente de verdad; separar fallidos de rechazados |
+| R8-18 (Media) · R8-19 (Baja) | CERRADOS en la cuarta pasada | EJEC8: tópico compactado o reconciliación contra la fuente de verdad; separar fallidos de rechazados |
+| R8-20 (Baja) · R8-21 (Media) · R8-22 (Baja) | TODO | EJEC8: cobertura parcial, consulta por lotes o marca de confirmado, chequeo de espejo en el guion |
 | R8-04 / V5 | BLOQUEADO — DECISION_REQUIRED | Pablo: regla de apertura con N-1 impago y grupos sin sorteo |
 
 ## Evidencia

@@ -1,4 +1,5 @@
 # Informe REV8 — revisión estricta de EJEC8 (B-15 · apertura de periodos)
+> **Cuarta pasada (56e5b870): PASS CON OBSERVACIONES — 0 Bloqueante · 0 Alta · R8-18 y R8-19 cerrados; R8-21 Media (una llamada HTTP por periodo ABIERTO por hora, sin cerrar() → crece con la historia), R8-20/R8-22 Baja. Ver «Cuarta pasada».**
 > **Tercera pasada (f9ac75db): PASS CON OBSERVACIONES — 0 Bloqueante · 0 Alta · R8-13 cerrado; R8-18 Media (aviso expirado del broker → periodo ABIERTO sin cuotas para siempre, con la reconciliacion en OK). Ver «Tercera pasada».**
 > **Segunda vuelta (33949ce5): FAIL — 1 Alta (R8-13: el consumidor de grupos.periodo_abierto pierde el evento tras ~16 s de fallos; periodo ABIERTO sin cuotas). Ver «Segunda vuelta» al final.**
 
@@ -441,3 +442,133 @@ sí cargan los tests de EJEC8. Se corrigió el armado, sin debilitar ninguna ase
 - El cron por omisión `0 35 * * * *`.
 - Métricas leídas desde el colector (el actuator responde 401 y no hay `otel-collector`).
 - La expiración real por `retention.ms`: se dobló con `kafka-delete-records`.
+
+---
+
+# Cuarta pasada — EJEC8 H7 (`f9ac75db..56e5b870`)
+
+Evidencias en `evidencia/v4/`.
+
+> **VEREDICTO CUARTA PASADA: PASS CON OBSERVACIONES — 0 Bloqueante · 0 Alta · 1 Media nueva (R8-21) · 2 Baja nuevas (R8-20, R8-22).**
+> R8-18 y R8-19 quedan **CERRADOS**. El hueco del broker se recupera contra la fuente de verdad: 6 cuotas para 6 cupos, una
+> sola vez. El endpoint nuevo solo responde a `SERVICIO_GRUPOS` (las otras 9 identidades probadas: 401/403). El cambio de
+> ESPERADOS en la Reversa **no oculta un fallo**: el contra-asiento es el espejo exacto del original y el neto por cuenta es 0.00.
+
+- Revisado: `claude/mvp-ejec8-apertura-periodo` @ `56e5b870`. Incluye el merge `9c3ef5cf` con la rama de EJEC-5 (927 archivos
+  en total). Revisé a fondo los commits propios de EJEC8 H7 y el cambio de la Reversa en el guion. El resto del merge **no se
+  revisó línea por línea**; queda cubierto solo por las regresiones de `grupos` y `aportes`, `ci_pasos` y el recorrido.
+- El stack real se reconstruyó desde cero con `56e5b870` (16/16, `nginx -> 200`). En el override temporal del guion, la
+  reconciliación de `grupos` corre cada minuto con margen `PT1M`; en el repo corre a las `0 50 * * * *` con margen `PT15M`.
+- Fallo propio declarado: para limpiar el archivo que deja el guion, borré con `rm -rf` `docs/trabajo/2026-12-01-ejec5-punta-a-punta/`,
+  que en este commit sí está versionado. Lo restauré con `git checkout --` y repetí `ci_pasos.sh` sobre el árbol íntegro.
+  Las regresiones no leen `docs/trabajo/`.
+
+## Gates
+
+| Gate | Resultado |
+|---|---|
+| `ci_pasos.sh` (árbol íntegro) | **PASS** · `FALLOS: ninguno`, 15/15 `exit=0` |
+| Regresión `grupos --rerun-tasks integrationTest check` | **PASS** · `BUILD SUCCESSFUL in 3m 42s` · 132/361/184/2, 0 fallidos |
+| Regresión `aportes --rerun-tasks integrationTest check` | **PASS** · `BUILD SUCCESSFUL in 2m 57s` · 90/195/120/4, 0 fallidos |
+| Recorrido integrado | `rc=0` · `RESULTADO: coincide con lo esperado`. P1–P7, Cuadre, Traza·id inválido y **Reversa PASS**; P4b·verificación FAIL (B2), Traza FAIL (B5) y P6·acreditación BLOCKED, como fallos conocidos y ajenos |
+
+## Autorización del endpoint nuevo `GET /aportes/periodos/{id}/cuotas` — PASS
+
+En el stack real, por NGINX → gateway → `aportes` (`v4-authz-cuotas.txt`; el sondeo es `sondear_cuotas.py.txt` e imprime
+solo estados):
+```text
+sin token                                     -> 401
+token basura                                  -> 401
+participante sembrado                         -> 403 AP-SEG-01
+operador ADMIN_PLATAFORMA                     -> 403 AP-SEG-01
+operador TESORERIA                            -> 403 AP-SEG-01
+operador OFICIAL_CUMPLIMIENTO                 -> 403 AP-SEG-01
+operador RESPONSABLE_RIESGOS                  -> 403 AP-SEG-01
+cuenta de servicio entregas                   -> 403 AP-SEG-01
+cuenta de servicio garantia                   -> 403 AP-SEG-01
+cuenta de servicio inversiones                -> 403 AP-SEG-01
+cuenta de servicio grupos                     -> 200  generadas=3
+## Directo a aportes:8080 desde la red interna (sin gateway), sin token → HTTP/1.1 401
+## Directo con X-User-Id / X-Roles inventados                     → HTTP/1.1 401
+```
+Respuesta mínima: solo `periodoId` y `generadas`. Observación (nit): para un periodo inexistente devuelve
+`200 generadas=0`, no un error. Solo lo puede pedir `grupos`, que pregunta por sus propios periodos.
+
+## R8-18 — el hueco de la retención, reproducido contra la reconciliación nueva — PASS
+
+Intento 2 (`v4-r8-18-hueco.txt`), sobre un periodo limpio (0 cuotas previas):
+```text
+revocado 04:51:53 → periodo ABIERTO 04:52:03 → listener agoto backoff 04:52:19
+Records delete operation completed: … low_watermark: 5          ← el aviso ya no esta en el broker
+cuotas_tras_borrar = 0 → restaurado 04:52:21
+04:53:45.029 WARN  ReconciliacionDeCuotas … periodo 078802c9-… ABIERTO sin cuotas en aportes: re-aviso publicado
+04:53:45.070 INFO  … reconciliacion de cuotas OK: 5 revisados, 1 sin cuotas, 1 re-avisados, 0 sin respuesta de aportes
+cuotas = 6 04:53:49
+04:54:45 / 04:55:45 … OK: … 0 sin cuotas, 0 re-avisados                ← no vuelve a re-avisar
+ cuotas 6 | cupos 6 · cupos_ocupados 6 · generaciones 1 · avisos periodo_abierto PUBLICADO 2 · marcas 1
+```
+El re-aviso **no duplica**: 2 avisos publicados (el original y el re-aviso), 6 cuotas, una sola generación y una sola marca
+(la del re-aviso; el original quedó sin marca).
+
+**Re-aviso en carrera con el listener:** el re-aviso es un `grupos.periodo_abierto` nuevo (otro `event_id`, el mismo periodo),
+que es el mismo caso que la «re-emisión» de mi prueba de carrera. Ahí, endpoint ‖ consumidor ‖ re-emisión dio 30/30 rondas con
+`cuotas=3 generaciones=1` (`evidencia/v3/v3-carrera-resultado.txt`). El código del consumidor y del registro no cambió desde
+entonces: el diff H7 de `aportes` toca solo el endpoint de consulta y el controlador. Además, el margen
+(`abiertosParaReconciliar`, `CalendarioDelGrupoRepositorio.java:129`) saltea los periodos con un aviso de menos de 15 min.
+**No cubierto:** una carrera re-aviso ‖ listener forzada en runtime.
+
+**Intento 1 → hallazgo R8-20** (`v4-r8-18-hueco-intento1-cobertura-parcial.txt`): el periodo 3 de la semilla tenía 1 obligación
+previa y 6 cupos ocupados. Tras el mismo escenario, la reconciliación lo da por cubierto («0 sin cuotas») y queda con **1 cuota
+para 6 cupos**, porque `CuotasDelPeriodoPorHttp.java:52` trata cualquier `generadas > 0` como `CON_CUOTAS`.
+
+## R8-19 — CERRADO
+
+`ReconciliacionDeCuotasDePeriodos`: con `sinRespuesta > 0` la vuelta va a `error` y el último éxito no se mueve. Lo cubre el
+test de EJEC8 en la regresión verde. No lo ejercité en runtime (no apagué `aportes`).
+
+## Revisión del cambio de ESPERADOS (Reversa, EJEC-5) — PASS, no oculta un fallo
+
+Lo que cambió: se quitó `Reversa` de ESPERADOS (antes era FAIL esperado por B7, «contra-asientos en el mayor=0»), y el conteo
+del asiento original pasó de `origen_id = tx AND origen_tipo = 'PAGO'` a lo mismo más `glosa LIKE 'Aporte cobrado,%'`. Desde
+B-47, el contra-asiento comparte el `origen_id`.
+
+Verificación independiente del mayor, con SQL propio y no con el guion (`v4-reversa-mayor.txt`):
+```text
+ 26 | PAGO | Aporte cobrado, pago 3517279f-…        | 2.1.01 | 100.00 |   0.00 | BOB
+ 26 | PAGO | Aporte cobrado, pago 3517279f-…        | 2.1.02 |   0.00 | 100.00 | BOB
+ 32 | PAGO | Reversa: CU-14 ERROR_OPERATIVO, solicitud 77e4ea43-… | 2.1.01 | 0.00 | 100.00 | BOB
+ 32 | PAGO | Reversa: CU-14 ERROR_OPERATIVO, solicitud 77e4ea43-… | 2.1.02 | 100.00 | 0.00 | BOB
+neto por cuenta: 2.1.01 0.00 · 2.1.02 0.00          asientos descuadrados en todo el mayor = 0
+```
+El contra-asiento es el espejo exacto del original (mismas cuentas invertidas, mismo importe y moneda) y el original no se
+tocó. El TEST_BUG que declaró EJEC8 es real: con B-47, el conteo viejo daba 2. **Pero el chequeo del guion sigue siendo débil**
+(R8-22): no detectaría un contra-asiento con otro importe u otras cuentas.
+
+## Estado de los hallazgos
+
+| ID | Estado |
+|---|---|
+| R8-18 | **CERRADO**: la reconciliación va contra la fuente de verdad y el hueco del broker se recupera (arriba). Quedan R8-20 y R8-21 |
+| R8-19 | **CERRADO** (test) |
+| R8-04 · R8-09 · R8-10 · R8-17 | ABIERTOS (Pablo · plataforma · `aportes` · plataforma), sin cambio |
+| R8-14 | Forma cerrada; falta la validación de Pablo |
+
+## Hallazgos nuevos
+
+| ID | Sev. | Archivo:línea | Qué | Reproducción | Corrección |
+|---|---|---|---|---|---|
+| R8-20 | Baja | `grupos/.../clientes/CuotasDelPeriodoPorHttp.java:52` | La reconciliación es binaria (`generadas > 0` = cubierto): un periodo con **cobertura parcial** (menos cuotas que cupos ocupados) pasa como sano. La generación es todo o nada por aviso, así que hoy solo se vio con un dato de semilla. Hipótesis no ejercitada: un cupo que pasa a OCUPADO después de abierto el periodo (admisión o sustitución) quedaría sin su cuota sin que nada lo vea | `v4-r8-18-hueco-intento1-cobertura-parcial.txt` (1 cuota / 6 cupos, «0 sin cuotas») | Comparar `generadas` con los cupos OCUPADO que `grupos` conoce y re-avisar si es menor (el re-aviso es idempotente). Si la regla para el cupo que entra a mitad de periodo no está escrita, es DECISION_REQUIRED (Pablo) |
+| R8-21 | Media | `ReconciliacionDeCuotas.java:70` · `CalendarioDelGrupoRepositorio.java:129` · plazo `PT5M` (`:45`) | Una llamada HTTP por cada periodo `ABIERTO`, cada hora, **para siempre**: no hay `cerrar()`, así que los periodos abiertos solo crecen, y uno ya confirmado con cuotas se vuelve a preguntar en cada vuelta. El costo crece con la historia. Cuando la vuelta pase de 5 min falla cada hora y la red queda apagada (solo sube `vueltas{error}`). El lote de 100 agrupa la lectura de la base, no las llamadas | Estático; en el stack: `5 revisados` por vuelta con 2 grupos | Endpoint por lotes (`POST …/cuotas:consultar` con hasta N ids) o no volver a preguntar por un periodo ya confirmado (marca local con fecha); y que `cerrar()` (fuera de alcance) saque periodos del barrido |
+| R8-22 | Baja | `scripts/ciclo_central_recorrido.py:908,917` | Chequeo de la Reversa en el guion: (a) `esperar(… origen_id = '{txr}' …)` ya no se cumple desde B-47 (el contra-asiento lleva `origen_id = tx`), así que espera 45 s en silencio y sigue; (b) `espejo` acepta **cualquier** asiento nuevo que cuadre, sin comparar cuentas ni importe con el original | Lectura del guion + `v4-reversa-mayor.txt` | Esperar por `origen_id = tx AND glosa LIKE 'Reversa:%'` y afirmar el neto 0 por cuenta entre original y contra-asiento (la consulta de `v4-reversa-mayor.txt`) |
+
+Conteo de la cuarta pasada: **Bloqueante 0 · Alta 0 · Media 1 · Baja 2** nuevas.
+
+## No cubierto (cuarta pasada)
+
+- El resto del merge de EJEC-5 (`9c3ef5cf`), salvo la Reversa.
+- La carrera re-aviso ‖ listener forzada en runtime (cubierta por la prueba de carrera de la tercera pasada).
+- R8-19 en runtime con `aportes` caído.
+- Las métricas y el gauge leídos desde un colector.
+- El volumen o la carga de la reconciliación.
+- Los crons por omisión (`0 50 * * * *`).
+- La DLT de EJEC-12.

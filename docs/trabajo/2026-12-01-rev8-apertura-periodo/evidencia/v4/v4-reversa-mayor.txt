@@ -1,0 +1,23 @@
+## Reversa: verificacion independiente del mayor (no la del guion). grupo=13164043-aacf-4010-94a6-017ec82b2887 transaccion reversada=f0d86de8-8dd6-4ff0-8e3e-25c5aef8a64e
+### asientos con origen_id = transaccion reversada
+ numero | origen_tipo |                            glosa                             | codigo |  debe  | haber  | moneda 
+--------+-------------+--------------------------------------------------------------+--------+--------+--------+--------
+     26 | PAGO        | Aporte cobrado, pago 3517279f-a7da-4e16-bbe3-98c89e6743eb    | 2.1.01 | 100.00 |   0.00 | BOB
+     26 | PAGO        | Aporte cobrado, pago 3517279f-a7da-4e16-bbe3-98c89e6743eb    | 2.1.02 |   0.00 | 100.00 | BOB
+     32 | PAGO        | Reversa: CU-14 ERROR_OPERATIVO, solicitud 77e4ea43-944e-40b2 | 2.1.01 |   0.00 | 100.00 | BOB
+     32 | PAGO        | Reversa: CU-14 ERROR_OPERATIVO, solicitud 77e4ea43-944e-40b2 | 2.1.02 | 100.00 |   0.00 | BOB
+(4 rows)
+
+### neto por cuenta de esos asientos (espejo exacto => 0 en todas)
+ codigo | neto | moneda 
+--------+------+--------
+ 2.1.01 | 0.00 | BOB
+ 2.1.02 | 0.00 | BOB
+(2 rows)
+
+### transacciones de billetera: original y reverso
+ERROR:  column t1.monto does not exist
+LINE 1: SELECT r.estado, t1.monto original, t2.monto reverso, t1.mon...
+                         ^
+### asientos descuadrados en todo el mayor
+0

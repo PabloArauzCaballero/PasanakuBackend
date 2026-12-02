@@ -1,0 +1,12 @@
+grupos rc=0
+BUILD SUCCESSFUL in 3m 42s
+== grupos test tests=132 fallidos=0
+== grupos integrationTest tests=361 fallidos=0
+== grupos webTest tests=184 fallidos=0
+== grupos testBarrido tests=2 fallidos=0
+aportes rc=0
+BUILD SUCCESSFUL in 2m 57s
+== aportes test tests=90 fallidos=0
+== aportes integrationTest tests=195 fallidos=0
+== aportes webTest tests=120 fallidos=0
+== aportes testBarrido tests=4 fallidos=0

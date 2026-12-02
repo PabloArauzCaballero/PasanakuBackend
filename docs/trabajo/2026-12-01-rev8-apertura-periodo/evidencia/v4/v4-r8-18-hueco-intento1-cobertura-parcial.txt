@@ -1,0 +1,63 @@
+## R8-18 sobre 56e5b870: aviso no procesado + borrado del broker (doble de la expiracion) -> reconciliacion de grupos contra aportes
+grupo EN_CURSO (semilla)=876b8297-06d0-4f7f-b3b4-13daa67c8363 periodo=9638b363-d317-49ff-887f-af29d8b6e4c2
+ numero |   estado   
+--------+------------
+      3 | PROGRAMADO
+(1 row)
+
+ cuotas_antes 
+--------------
+            1
+(1 row)
+
+REVOKE
+revocado 04:48:44
+UPDATE 1
+periodo ABIERTO 04:49:00
+listener agoto backoff 04:49:20
+fin del topico=4
+Executing records delete operation
+Records delete operation completed:
+partition: aportaya.grupos.periodo_abierto-0	low_watermark: 4
+ cuotas_tras_borrar 
+--------------------
+                  1
+(1 row)
+
+GRANT
+restaurado 04:49:22
+cuotas = 1 04:49:23
+### log de la reconciliacion de grupos
+04:44:46.188 [scheduling-3] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=aaaa0429-d95a-488a-929d-fd26e1d52843 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 1 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
+04:45:45.034 [scheduling-5] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=49ac8c14-9164-4f0c-8149-b304d9eaddf0 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 1 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
+04:46:45.035 [scheduling-7] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=728b1aac-7401-4d16-b7b1-7b8c3f49fecd cu= usr=] - R8-18 · reconciliacion de cuotas OK: 2 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
+04:47:45.076 [scheduling-9] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=5f033856-dcfc-43cc-a340-e18c9b71d119 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 3 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
+04:48:45.046 [scheduling-11] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=5099207b-cf80-4f78-9876-13c2d655ca54 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 3 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
+### dos vueltas mas (130 s)
+04:49:45.047 [scheduling-13] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=aeada1bf-f2e0-4477-90bc-9aeef295aaa1 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 3 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
+04:50:45.059 [scheduling-15] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=89b7761c-1f42-44e6-86f6-0699d03f9f4f cu= usr=] - R8-18 · reconciliacion de cuotas OK: 4 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes
+ cuotas | cupos 
+--------+-------
+      1 |     1
+(1 row)
+
+ cupos_ocupados 
+----------------
+              6
+(1 row)
+
+ generaciones 
+--------------
+            0
+(1 row)
+
+  estado   | avisos_periodo_abierto 
+-----------+------------------------
+ PUBLICADO |                      1
+(1 row)
+
+ marcas 
+--------
+      0
+(1 row)
+

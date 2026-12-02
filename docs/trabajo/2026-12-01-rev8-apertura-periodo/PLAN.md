@@ -56,3 +56,17 @@
 | H3.S1.M4 | R8-16 carrera con orden invertido | sin excepciones | `v3-carrera-resultado.txt` | HECHO |
 | H3.S1.M5 | Gates: ci_pasos + regresiones `--rerun-tasks` | 0 fallos | `v3-ci-pasos.txt`, `v3-regresion-resumen.txt` | HECHO |
 | H3.S1.M6 | Informe + push | rama publicada | `git ls-remote` | HECHO |
+
+## H4 — Cuarta pasada (pedido de la orquestadora 2026-12-02): EJEC8 H7 `f9ac75db..56e5b870`
+**CA:** Dado H7, cuando se lee «Cuarta pasada», entonces el hueco, la autorización del endpoint, la idempotencia del re-aviso y la Reversa tienen veredicto con salida literal.
+**DoD:** sección escrita; `evidencia/v4/`; rama publicada.
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Diff H7 leído | piezas citadas | `git log f9ac75db..56e5b870` | HECHO |
+| H4.S1.M2 | Hueco con la reconciliación nueva | recuperado una vez | `v4-r8-18-hueco.txt` | HECHO |
+| H4.S1.M3 | Autorización del endpoint | solo SERVICIO_GRUPOS | `v4-authz-cuotas.txt` | HECHO |
+| H4.S1.M4 | Reversa en el mayor | espejo y neto 0 | `v4-reversa-mayor.txt` | HECHO |
+| H4.S1.M5 | Gates | 0 fallos | `v4-ci-pasos.txt`, `v4-regresion-resumen.txt`, `v4-recorrido.txt` | HECHO |
+| H4.S1.M6 | Informe + push | publicado | `git ls-remote` | HECHO |
