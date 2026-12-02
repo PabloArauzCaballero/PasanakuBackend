@@ -36,17 +36,19 @@ class Avatar extends StatelessWidget {
         radius: tamano / 2,
         backgroundColor: t.surface2,
         foregroundColor: t.text,
-        backgroundImage: imagen,
-        child: imagen == null
-            ? Text(
-                _iniciales,
-                style: TextStyle(
-                  fontFamily: Fuente.display,
-                  fontWeight: FontWeight.w600,
-                  fontSize: tamano * 0.4,
-                ),
-              )
-            : null,
+        // UX-M-25: la foto va ADELANTE de las iniciales y no en su lugar. Si no se puede
+        // decodificar (bytes vacíos o que no son imagen), quedan las iniciales a la vista
+        // en vez de un círculo vacío.
+        foregroundImage: imagen,
+        onForegroundImageError: imagen == null ? null : (_, _) {},
+        child: Text(
+          _iniciales,
+          style: TextStyle(
+            fontFamily: Fuente.display,
+            fontWeight: FontWeight.w600,
+            fontSize: tamano * 0.4,
+          ),
+        ),
       ),
     );
   }
