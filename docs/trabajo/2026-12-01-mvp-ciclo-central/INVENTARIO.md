@@ -14,6 +14,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 |---|---|---|
 | EJEC-7 `845f4682` | integrada | `evidencia/integracion-2-ci-pasos.txt`: 15/15 exit 0 |
 | EJEC-2 `d62d82335` | integrada | idem |
+| EJEC-4 `1605b427` | integrada | `evidencia/integracion-5-ci-pasos.txt`: 15/15 exit 0 |
 | EJEC-6 `e081da10` | integrada | `evidencia/integracion-4-ci-pasos.txt`: 15/15 exit 0 («FALLOS: ninguno») |
 
 ## Catálogo
@@ -58,7 +59,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 | B-33 | `entregas` escribe `entidadFinanciera` en el MDC (`usr=`): dato financiero en logs (90.2.1) | EJEC-3 | S1 | EJEC-10 |
 | B-34 | Falta la lectura del beneficiario de su propia entrega (`GET /entregas/mi-cobro` → 404); la app no puede mostrar «Cobrar mi turno» real | EJEC-3 | S1 | EJEC-10 |
 | B-35 | El tópico de revocación no está en `listar_topicos.py` | EJEC-3 | S3 | EJEC (plataforma) |
-| B-42 | **Nada encola notificaciones**: `ponerEnCola` no tiene llamador en `src/main` (EJEC-9). Aunque el despacho ya funciona, ningún evento del ciclo genera notificaciones reales (avisos de cuota, entrega, etc.) | EJEC-9 | S1 | EJEC (notificaciones, próximo lugar) |
+| B-42 | **En curso: EJEC-12 (con B-28 plataforma Kafka, B-13 cola muerta, B-41).** **Nada encola notificaciones**: `ponerEnCola` no tiene llamador en `src/main` (EJEC-9). Aunque el despacho ya funciona, ningún evento del ciclo genera notificaciones reales (avisos de cuota, entrega, etc.) | EJEC-9 | S1 | EJEC (notificaciones, próximo lugar) |
 | B-41 | Logs de plataforma con `%n` literal (R8-09, preexistente) | REV-8 | S3 | EJEC (plataforma) |
 | B-24 | **Corregido por EJEC-9 @ 86e6e903 (reserva corta, envío fuera de la base con clave, cola muerta al tope); B-25 conectado a un trabajo programado; pendiente 2.ª vuelta de REV-9.** **Confirmado por REV-9 (R9-02): el bucle de `cola_envio` sigue con el GRANT (un ítem que falla deshace el lote y reenvía lo ya aceptado; el veneno nunca llega a cola muerta). Asignado a EJEC-9.** `CU83DespacharLote:103-104` llama al proveedor de notificaciones DENTRO de la transacción (viola 96.3.4): si el commit falla, el mensaje se reenvía (demostrado: 2 envíos) | EJEC-9 | S2 | EJEC (notificaciones) |
 | B-25 | `CU83…ejecutar()` (despacho de la cola) no tiene ningún llamador en `src/main`: verificar si el despacho de notificaciones está programado en algún lado o nunca corre | EJEC-9 | S1 si no corre | EJEC (notificaciones) |
