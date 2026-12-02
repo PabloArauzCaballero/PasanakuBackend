@@ -1,1 +1,6 @@
-TABLAS IDENTICAS
+$ norm() { sed -n "/## tabla/,/^evidencia/p" "$1" | grep "^|" | sed -E "s/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/<id>/g; s/[0-9a-f]{8}…/<id>…/g"; }
+$ diff <(norm recorrido-20261202-012526.txt) <(norm recorrido-20261202-012621.txt); echo rc=$?
+rc=0
+# codigo de salida del recorrido:
+corrida 1 RC=0
+corrida 2 RC=0
