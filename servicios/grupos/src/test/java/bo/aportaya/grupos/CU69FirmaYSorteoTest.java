@@ -174,9 +174,10 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
                 .containsExactlyInAnyOrder(1, 2, 3);
         assertThat(d.ordenDeCobro().criterio()).isEqualTo("CALIFICACION");
         // P-19: el inicio deja revelado el sorteo verificable que desempata a quienes no tienen historial.
-        assertThat(d.sorteoId()).isEqualTo(dsl.fetchOne(
-                        "SELECT id FROM grupos.sorteo_turnos WHERE grupo_id = ? AND estado = 'REVELADO'", grupo)
-                .get(0, UUID.class));
+        assertThat(d.sorteoId())
+                .isEqualTo(dsl.fetchOne(
+                                "SELECT id FROM grupos.sorteo_turnos WHERE grupo_id = ? AND estado = 'REVELADO'", grupo)
+                        .get(0, UUID.class));
         assertThat(d.sorteoEstado()).isEqualTo("REVELADO");
         assertThat(d.puedeSortear()).isFalse();
     }

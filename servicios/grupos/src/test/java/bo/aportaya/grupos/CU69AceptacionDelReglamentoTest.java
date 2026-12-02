@@ -102,7 +102,8 @@ class CU69AceptacionDelReglamentoTest extends BaseDeReglamentoAlIniciar {
             aceptarConElRolDelServicio(grupo, hash, usuarioDelCupo(grupo, numero));
         }
         // P-19: el inicio ya dejo UN sorteo (el de desempate, REVELADO); lo que se mide es lo que agrega CU-60.
-        String comprometidos = "SELECT count(*) FROM grupos.sorteo_turnos WHERE grupo_id = ? AND estado = 'COMPROMETIDO'";
+        String comprometidos =
+                "SELECT count(*) FROM grupos.sorteo_turnos WHERE grupo_id = ? AND estado = 'COMPROMETIDO'";
         assertThat(contar("SELECT count(*) FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo))
                 .isEqualTo(1);
 

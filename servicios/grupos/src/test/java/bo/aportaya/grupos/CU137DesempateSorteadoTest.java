@@ -134,11 +134,23 @@ class CU137DesempateSorteadoTest extends BaseDeCU137 {
                 .isEqualTo(1);
         assertThat(contar("SELECT count(*) FROM grupos.snapshot_sorteo WHERE grupo_id = ?", grupo))
                 .isEqualTo(1);
+        // B-56: el evento del inicio lleva, por turno, el usuario del titular (pacto v2 con entregas).
+        assertThat(contar(
+                        """
+                        SELECT count(*) FROM grupos.evento_dominio e, jsonb_array_elements(e.payload -> 'turnos') t
+                          JOIN grupos.cupo cu ON cu.id = (t ->> 'cupoId')::uuid
+                          JOIN grupos.participante pa ON pa.id = cu.participante_id
+                         WHERE e.agregado_id = ? AND e.tipo = 'grupos.turnos_asignados'
+                           AND (t ->> 'titularUsuarioId')::uuid = pa.usuario_id
+                        """,
+                        grupo))
+                .isEqualTo(4);
     }
 
     @Test
-    @DisplayName("Dado un grupo iniciado con integrantes sin historial · Cuando se pide el paquete publico del sorteo · "
-            + "Entonces el verificador de CU-61 lo recomputa y el paquete no trae puntajes")
+    @DisplayName(
+            "Dado un grupo iniciado con integrantes sin historial · Cuando se pide el paquete publico del sorteo · "
+                    + "Entonces el verificador de CU-61 lo recomputa y el paquete no trae puntajes")
     void elPaqueteDeCu61LoVerifica() {
         UUID grupo = grupoAbierto(4, del1Al(4), Set.of());
         List<UUID> u = listoParaIniciar(grupo);
@@ -159,7 +171,8 @@ class CU137DesempateSorteadoTest extends BaseDeCU137 {
                         paquete.semillaRevelada(), paquete.cuposEnOrdenOriginal()))
                 .isEqualTo(paquete.ordenPublicado());
         assertThat(paquete.cuposEnOrdenOriginal()).containsExactly("1", "2", "3", "4");
-        assertThat(String.join("|", paquete.entropias()) + paquete.ordenPublicado()).doesNotContain("512");
+        assertThat(String.join("|", paquete.entropias()) + paquete.ordenPublicado())
+                .doesNotContain("512");
     }
 
     // ---- el paquete publicado, leido como lo leeria quien verifica desde afuera ----
@@ -232,12 +245,13 @@ class CU137DesempateSorteadoTest extends BaseDeCU137 {
     private List<String> usuariosEn(List<UUID> cupos) {
         return cupos.stream()
                 .map(c -> dsl.fetchOne(
-                                """
+                                        """
                                 SELECT p.usuario_id FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id
                                  WHERE c.id = ?
                                 """,
-                                c)
-                        .get(0, UUID.class) + ":REPUTACION")
+                                        c)
+                                .get(0, UUID.class)
+                        + ":REPUTACION")
                 .toList();
     }
 

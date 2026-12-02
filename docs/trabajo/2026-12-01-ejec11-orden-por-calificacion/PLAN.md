@@ -166,7 +166,7 @@ sorteo verificable (semilla, compromiso SHA-256 y Fisher-Yates de `SorteoVerific
 la fecha de ingreso ni del número de cupo, y el organizador no tiene posición especial; cualquiera con la semilla, las
 entropías y el plantel recomputa el mismo resultado. Y `grupos.turnos_asignados` lleva `titularUsuarioId` (pacto v2).
 **DoD:** pruebas dirigidas + regresión `grupos` `--rerun-tasks` + `ci_pasos.sh` «FALLOS: ninguno».
-**Estado:** EN CURSO (M1, M2 y M3 HECHO; B-56 y regresión TODO)
+**Estado:** EN CURSO (M1, M2, M3 y B-56 HECHO; regresión TODO)
 
 Diseño (reuso, sin mecanismo paralelo): al iniciar, dentro de la misma transacción, `grupos` hace UN sorteo de todos los
 cupos OCUPADO con `SorteoVerificable` (semilla de `Ids` como CU-60, entropía = `SnapshotDeSorteo` del plantel,
@@ -181,7 +181,7 @@ subconjunto es una permutación uniforme del subconjunto. Sin esquema nuevo.
 | H8.S1.M1 | Átomo: desempate sin historial por la posición en el sorteo; empates CON historial sin cambios (P-17 abierta) | correcto / límite (uno sin historial, todos con, mezcla) / inválido (sorteo ausente o que no cubre a alguien) / reproducible | `./gradlew :servicios:grupos:test --tests '*OrdenPorCalificacionTest*'` | HECHO (`evidencia/h8-m1-atomo.txt`: 9/9 + 5/5) |
 | H8.S1.M2 | El inicio sortea con `SorteoVerificable`, persiste compromiso + snapshot + semilla, y ordena con él | el compromiso verifica, la permutación se recomputa, una semilla manipulada no verifica, el organizador no queda primero | `./gradlew :servicios:grupos:integrationTest --tests '*CU137*'` | HECHO (`evidencia/h8-m2-integracion.txt`: CU137* 24/24 con `CU137DesempateSorteadoTest` 5/5, CU69* 92/92) |
 | H8.S1.M3 | Contrato y documentación: `grupos.yaml` (`sorteo` del detalle en grupos por calificación), ADR-059, CU-137, REPORTE | `verificar_boveda.py` y generados sin deriva | `bash ci_pasos.sh` | HECHO (`evidencia/h8-m3-contrato-y-ci.txt`: FALLOS: ninguno; `CU137DesempateSorteadoTest` 6/6) |
-| H8.S2.M1 | B-56: `turnos_asignados` con `titularUsuarioId` (pacto v2 de EJEC-10, copiado igual) | la carga trae el usuario del titular de cada turno | `./gradlew :servicios:grupos:test --tests '*TurnoAsignadoTest*'` + `integrationTest --tests '*TurnosAsignadosRepositorioTest*'` | TODO |
+| H8.S2.M1 | B-56: `turnos_asignados` con `titularUsuarioId` (pacto v2 de EJEC-10, copiado igual) | la carga trae el usuario del titular de cada turno | `./gradlew :servicios:grupos:test --tests '*TurnoAsignadoTest*'` + `integrationTest --tests '*TurnosAsignadosRepositorioTest*'` | HECHO (`evidencia/h8-b56.txt`: 5/5 + 3/3, CU137* 25/25, pacto de `entregas` 5/5) |
 | H8.S3.M1 | Regresión `grupos` y `transparencia` + réplica `ci_pasos.sh` | 0 fallidos · FALLOS: ninguno | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:check` + `bash ci_pasos.sh` | TODO |
 
 P-17.1..P-17.4 (A2, A3, A6, A7) siguen ABIERTAS (`DECISION_REQUIRED`): no se tocan; el comportamiento actual queda igual.

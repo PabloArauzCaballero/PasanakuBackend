@@ -58,7 +58,9 @@ class TurnosAsignadosRepositorioTest extends BaseDeCU60 {
                           FROM grupos.evento_dominio e, jsonb_array_elements(e.payload -> 'turnos') t
                           JOIN grupos.turno tu ON tu.id = (t ->> 'turnoId')::uuid
                           JOIN grupos.cupo cu ON cu.id = tu.cupo_id
+                          JOIN grupos.participante pa ON pa.id = cu.participante_id
                          WHERE e.agregado_id = ? AND e.tipo = ?
+                           AND (t ->> 'titularUsuarioId')::uuid = pa.usuario_id
                            AND (t ->> 'periodoId')::uuid = tu.periodo_id
                            AND (t ->> 'cupoId')::uuid = tu.cupo_id
                            AND (t ->> 'titularParticipanteId')::uuid = cu.participante_id
