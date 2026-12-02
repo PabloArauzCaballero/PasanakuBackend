@@ -17,6 +17,13 @@ public final class PagoReembolsable {
         return new ErrorDeNegocio(CodigoError.de(19, 1), "Ese pago fue REVERSADO: ya no se puede reembolsar.");
     }
 
+    /** R8-27 · la reversa de su transaccion no se aplico aca, pero la plata ya volvio a la billetera en nucleo. */
+    public static ErrorDeNegocio devueltoEnLaBilletera() {
+        return new ErrorDeNegocio(
+                CodigoError.de(19, 1),
+                "La plata de ese pago ya volvio a la billetera (reversa pendiente de revision): no se puede reembolsar.");
+    }
+
     public static void exigir(String estadoVigente) {
         if ("REVERSADO".equals(estadoVigente)) {
             throw reversado();

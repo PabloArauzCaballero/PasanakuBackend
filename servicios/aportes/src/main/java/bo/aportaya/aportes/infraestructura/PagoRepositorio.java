@@ -213,7 +213,7 @@ public class PagoRepositorio {
     /**
      * Aprueba y ejecuta. El {@code WHERE estado = 'SOLICITADO'} decide la carrera: dos
      * aprobaciones simultaneas no devuelven la plata dos veces. R8-23: y el pago tiene que seguir vigente
-     * ({@code ACREDITADO}/{@code CONCILIADO}); sobre un pago {@code REVERSADO} no se ejecuta nada.
+     * ({@code ACREDITADO}/{@code CONCILIADO}); sobre un pago {@code REVERSADO} ni con reversa no aplicada (R8-27), nada.
      */
     public boolean ejecutarReembolso(DSLContext dsl, UUID reembolsoId, UUID aprobadoPor, OffsetDateTime ahora) {
         // F1.L1.M08 · R-BIL-30: el reembolso es append-only; quien aprueba y cuando quedan en su historial.
@@ -231,11 +231,13 @@ public class PagoRepositorio {
                            AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
                                           WHERE h.pago_id = pago.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
                                         pago.estado) IN ('ACREDITADO', 'CONCILIADO')
+                           AND NOT EXISTS (SELECT 1 FROM aportes.evento_consumido m WHERE m.id_evento = pago.id AND m.consumidor = ?)
                         ON CONFLICT (reembolso_id, estado_anterior) DO NOTHING
                         """,
                         aprobadoPor,
                         ahora,
-                        reembolsoId)
+                        reembolsoId,
+                        ReversaDePagoRepositorio.MARCA_PAGO_NO_APLICADO)
                 == 1;
     }
 
