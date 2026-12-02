@@ -354,6 +354,30 @@ ALTER TABLE saldo_diario_billetera
 ALTER TABLE expediente_cliente
   ADD CONSTRAINT ck_expediente_retencion_futura
   CHECK (retencion_hasta >= ultima_actualizacion::date);
+
+-- R-AUD-08 · la estructura de control declarada (CU-03) se sustituye, no se borra (B-27).
+-- Re-declarar marca `sustituido_en` en las filas vigentes e inserta las nuevas: la declaracion anterior
+-- es evidencia de debida diligencia y se conserva. Vigente = `sustituido_en IS NULL`.
+CREATE INDEX ix_beneficiario_final_vigentes
+  ON beneficiario_final (usuario_id)
+  WHERE (sustituido_en IS NULL);
+
+ALTER TABLE beneficiario_final
+  ADD CONSTRAINT ck_beneficiario_final_sustitucion
+  CHECK (sustituido_en IS NULL OR sustituido_en >= registrado_en);
+
+-- Una fila ya sustituida es historia: no se edita ni se "revive".
+CREATE OR REPLACE FUNCTION fn_aud_beneficiario_sustituido_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF OLD.sustituido_en IS NOT NULL THEN
+    RAISE EXCEPTION 'R-AUD-08: un beneficiario final sustituido no se modifica';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_beneficiario_sustituido_inmutable
+  BEFORE UPDATE ON beneficiario_final
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_beneficiario_sustituido_inmutable();
 ```
 
 ---

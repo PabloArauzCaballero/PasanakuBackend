@@ -143,6 +143,7 @@ ALTER TABLE cumplimiento.alerta_monitoreo_lft ALTER COLUMN cerrada_en DROP NOT N
 ALTER TABLE cumplimiento.alerta_monitoreo_lft ALTER COLUMN conclusion DROP NOT NULL;
 ALTER TABLE cumplimiento.alerta_monitoreo_lft ALTER COLUMN cuenta_billetera_id DROP NOT NULL;
 ALTER TABLE cumplimiento.alerta_monitoreo_lft ALTER COLUMN transaccion_id DROP NOT NULL;
+ALTER TABLE cumplimiento.beneficiario_final ALTER COLUMN sustituido_en DROP NOT NULL;
 ALTER TABLE cumplimiento.calificacion_riesgo_cliente ALTER COLUMN calificado_por DROP NOT NULL;
 ALTER TABLE cumplimiento.calificacion_riesgo_cliente ALTER COLUMN matriz_riesgo_id DROP NOT NULL;
 ALTER TABLE cumplimiento.calificacion_riesgo_cliente ALTER COLUMN motivo_cambio DROP NOT NULL;

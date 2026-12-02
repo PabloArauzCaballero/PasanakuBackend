@@ -87,6 +87,9 @@ COLUMNAS_AGREGADAS = {
     # 2026-11-21 · F3.L2.M01: quien abrio la incidencia, PERSONA o SISTEMA. NULL solo en las
     # filas de antes (todas de persona); R-DES-06 exige autor salvo que la abra el sistema.
     ("incidencia_entrega", "origen"),
+    # 2026-12-02 · B-27 (EJEC-6): la estructura de control declarada no se borra (R-AUD-08, Ley 393, 10 anios):
+    # re-declarar marca las filas anteriores como sustituidas. NULL = vigente; las filas de antes nacen vigentes.
+    ("beneficiario_final", "sustituido_en"),
 }
 COMENTARIO_AGREGADA = {}
 

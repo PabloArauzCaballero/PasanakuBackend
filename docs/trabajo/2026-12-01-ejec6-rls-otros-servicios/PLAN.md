@@ -55,7 +55,7 @@ prueba pasa y sin el arreglo falla.
 | H3.M2 | transparencia · CU-71: `DELETE componente_score/puntaje_reputacion` sin GRANT para `svc_transparencia` | reproducción SQL + propuesta probada y revertida | `evidencia/grant-delete-faltante.txt` | BLOQUEADO (DECISION_REQUIRED: GRANT en `sql/` vía `scripts/generar_ddl.py`, fuera del alcance de EJEC-6; dueño: Pablo / quien mantiene el generador) |
 | H3.M3 | cumplimiento · CU-03: INSERT `declaracion_pep` bajo PARTICIPANTE violaba RLS → la declaración PROPIA se registra con `Datos.comoSistema` + test negativo (A declara por B → rechazo) | rojo sin arreglo, verde con arreglo | `--tests CUCumplimientoRolRealTest` | HECHO |
 | H3.M4 | cumplimiento · CU-03: `DELETE beneficiario_final` sin GRANT → no se emite si no hay beneficiarios previos (primera declaración) | rojo (permission denied) → verde | `--tests CUCumplimientoRolRealTest` | HECHO |
-| H3.M5 | cumplimiento · CU-03: volver a declarar CON beneficiarios previos sigue necesitando DELETE | reproducción SQL | `evidencia/grant-delete-faltante.txt` | BLOQUEADO (DECISION_REQUIRED, mismo GRANT que H3.M2) |
+| H3.M5 | cumplimiento · CU-03: volver a declarar CON beneficiarios previos | re-declarar funciona con el rol real | resuelto por H7 (B-27): se sustituye, no se borra | HECHO |
 
 ## H4 — Propuesta: base de pruebas con el rol real por defecto
 **CA:** Queda escrita una propuesta concreta, aplicable sin tocar `plataforma/**`, para que las bases de prueba de estos
@@ -129,7 +129,7 @@ titular hace fallar una prueba.
 | H6.S4.M2 | R6-06.2/3/4 y R6-05 (nombre de la prueba de #556) en la propuesta | texto corregido | `evidencia/propuesta-base-rol-real.md` | HECHO |
 | H6.S4.M3 | R6-05: palabras del REPORTE al peldaño real, evidencia del cierre, corrida única de regresión | REPORTE corregido | `REPORTE.md`, `evidencia/regresion.txt` | HECHO |
 | H6.S4.M4 | R6-04: rechazar en el caso de uso a un no privilegiado que declara por otro, con error de contrato | — | — | BLOQUEADO (DECISION_REQUIRED: el contrato de CU-03 no tiene código de titularidad (`AP-CU03-01/02` solamente); inventarlo viola la regla 00 §1. Hoy: web `soloElPropio` + RLS (500). Confirmar código con Pablo) |
-| H6.S4.M5 | R6-07: check-then-act del DELETE y re-declaración 500 | registrado | REPORTE §Riesgos | HECHO (registrado; el arreglo es el mismo GRANT de H3.M2/H3.M5) |
+| H6.S4.M5 | R6-07: check-then-act del DELETE y re-declaración 500 | sin DELETE; candado por persona en `reemplazarBeneficiarios` | H7 (B-27) | HECHO |
 
 ### H6.S5 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
@@ -163,6 +163,31 @@ diligencia nunca baja; y el analista puede elevar a un PEP con una diligencia vi
 | H6.S7.M3 | Carrera CU-02 × CU-03 con rol real, x10, la diligencia no baja | verde (pasa también sin el arreglo: guarda, no prueba del defecto) | ídem | HECHO |
 | H6.S7.M4 | R6-11: CU-02 eleva solo la diligencia vigente en curso; terminada → nueva; se elimina `elevarTipo` (sin llamadores) + ATQ permanente | rojo `R-UIF-10: falta segunda revisión` → verde | ídem | HECHO |
 | H6.S7.M5 | Regresión forzada de cumplimiento, push y aviso | verde, push aceptado | `evidencia/regresion.txt` | HECHO |
+
+## H7 — B-27: `beneficiario_final` se versiona en vez de borrarse (pedido de la orquestadora, hallazgo de EJEC-9)
+**Ampliación de alcance (declarada):** la orquestadora asigna a EJEC-6 la fuente del esquema de esta tabla:
+`docs/entidades/12_cumplimiento_asfi.puml`, `docs/Restricciones.md`, `scripts/generar_ddl.py` y el `sql/` REGENERADO
+(nunca a mano). Sigue fuera: `plataforma/**`, otros servicios.
+**CA:** Dada una persona con beneficiarios declarados, cuando vuelve a declarar con `svc_cumplimiento`, entonces las filas
+anteriores quedan marcadas `sustituido_en` (no se borran: R-AUD-08, Ley 393, 10 años), las nuevas quedan vigentes, las
+lecturas ven solo las vigentes y el titular no ve las de otra persona.
+**DoD:** generar ×2 con la misma huella; `sql/aplicar.sql` ×2 en base nueva y en base existente (EXIT=0); jOOQ
+regenerado sin deriva; tests con rol real rojo → verde; regresión forzada de cumplimiento.
+**Estado:** HECHO
+
+### H7.S1 — Fuente del esquema
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | `sustituido_en : TIMESTAMPTZ <<NULL>>` en el `.puml` + `COLUMNAS_AGREGADAS` del generador | la columna existe en base nueva y en existente | `generar_ddl.py` ×2 misma huella; `aplicar.sql` ×2 ×2 | HECHO |
+| H7.S1.M2 | `docs/Restricciones.md` (R-AUD-08): índice `ix_beneficiario_final_vigentes`, CHECK `ck_beneficiario_final_sustitucion`, trigger que impide modificar una fila sustituida | objetos nombrados en la base | `extraer_sql.py`; consulta a `pg_indexes`/`pg_constraint`/`pg_trigger` | HECHO |
+| H7.S1.M3 | Verificar que `svc_cumplimiento` tiene UPDATE y NO DELETE sobre la tabla | privilegios esperados | `has_table_privilege` con la base aplicada | HECHO |
+
+### H7.S2 — Código y pruebas
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H7.S2.M1 | `reemplazarBeneficiarios`: UPDATE `sustituido_en` de las vigentes + INSERT de las nuevas; sin DELETE; lecturas `sustituido_en IS NULL` | compila | `:servicios:cumplimiento:test` | HECHO |
+| H7.S2.M2 | Pruebas con rol real: primera declaración, re-declaración (rojo antes / verde después), historial conservado, lectura solo de vigentes, titular no ve las de otro, fila sustituida inmutable | rojo → verde | `--tests CU03BeneficiariosRolRealTest` (5/5; 4/5 rojos con el repositorio de e9ccdc69) | HECHO |
+| H7.S2.M3 | Regresión forzada de cumplimiento + push + aviso | verde | `evidencia/regresion.txt` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
