@@ -54,12 +54,12 @@
 ### H1.S3 — Integración con RLS y rol real
 **CA:** con `svc_garantia` y la sesión que tiene un operador de cumplimiento (`app.rol=BACKOFFICE`), la resolución se guarda con rastro; con la sesión de un organizador (`app.rol=ORGANIZADOR`) el expediente no es visible y no se escribe nada; sin descargo no se resuelve.
 **DoD:** `CU25RolRealTest` en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Test: cumplimiento resuelve con rol real; historial con `ejecutado_por` = operador, `resuelto_por` = operador, evento `garantia.descargo_resuelto` en outbox | asserts verdes | `./gradlew :servicios:garantia:test --tests '*CU25RolRealTest'` | A MEDIAS (escrito, sin correr) |
-| H1.S3.M2 | Test: organizador con rol real no ve el expediente («no existe») y el descargo sigue PRESENTADO; sin descargo presentado no se resuelve (AP-CU25-02) | asserts verdes | ídem | A MEDIAS (escrito, sin correr) |
+| H1.S3.M1 | Test: cumplimiento resuelve con rol real; historial con `ejecutado_por` = operador, `resuelto_por` = operador, evento `garantia.descargo_resuelto` en outbox | asserts verdes | `./gradlew :servicios:garantia:integrationTest --tests '*CU25ResolucionPorCumplimientoTest' --tests '*CU25RolRealTest'` | HECHO (`evidencia/H1-S3-integrationTest.txt`, 13/13) |
+| H1.S3.M2 | Test: organizador con rol real no ve el expediente («no existe») y el descargo sigue PRESENTADO; sin descargo presentado no se resuelve (AP-CU25-02) | asserts verdes | ídem | HECHO (`evidencia/H1-S3-integrationTest.txt`) |
 
 ### H1.S4 — Regresión del módulo
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
