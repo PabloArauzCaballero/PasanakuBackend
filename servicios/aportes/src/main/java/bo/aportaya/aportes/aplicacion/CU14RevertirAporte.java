@@ -11,9 +11,12 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
+import bo.aportaya.plataforma.mensajeria.EventoDominio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -88,6 +91,7 @@ public class CU14RevertirAporte {
     private final ObligacionRepositorio obligaciones;
     private final Consumidos consumidos;
     private final AuditoriaRepositorio auditoria;
+    private final Outbox outbox;
     private final Reloj reloj;
 
     public CU14RevertirAporte(
@@ -97,6 +101,7 @@ public class CU14RevertirAporte {
             ObligacionRepositorio obligaciones,
             Consumidos consumidos,
             AuditoriaRepositorio auditoria,
+            Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
         this.pagos = pagos;
@@ -104,6 +109,7 @@ public class CU14RevertirAporte {
         this.obligaciones = obligaciones;
         this.consumidos = consumidos;
         this.auditoria = auditoria;
+        this.outbox = outbox;
         this.reloj = reloj;
     }
 
@@ -179,6 +185,23 @@ public class CU14RevertirAporte {
                             .formatted(o.id(), e.transaccionOriginalId()),
                     "Reversa CU-14 de la billetera (P-22)",
                     ahora);
+            // R8-25 · el hecho sale por outbox en la MISMA transaccion (como aporte_compensado): la cuota volvio a deberse.
+            // Que alguien avise a la persona o que el recargo espere ese aviso es DECISION_REQUIRED (Pablo); hoy no hay
+            // consumidor.
+            outbox.emitir(
+                    dsl,
+                    new EventoDominio(
+                            "aportes.aporte_revertido",
+                            "obligacion_aporte",
+                            o.id(),
+                            Map.of(
+                                    "pagoId", pagoId.get().toString(),
+                                    "obligacionId", o.id().toString(),
+                                    "transaccionOriginalId", e.transaccionOriginalId().toString(),
+                                    "monto", e.monto().toString(),
+                                    "moneda", e.monto().moneda().name(),
+                                    "estadoDeLaObligacion", estadoNuevo),
+                            e.correlationId()));
             return new Salida(Resultado.REVERTIDO, pagoId, Optional.of(estadoNuevo));
         });
     }

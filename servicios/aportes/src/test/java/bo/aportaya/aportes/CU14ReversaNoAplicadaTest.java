@@ -32,6 +32,8 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
 
         assertThat(filasNoAplicadas(r.transaccionOriginalId())).isZero();
         assertThat(marcasDeLaOriginal(r.transaccionOriginalId())).isEqualTo(1);
+        // R8-25 · el hecho sale por outbox, una vez.
+        assertThat(eventos("aportes.aporte_revertido", c.obligacion())).isEqualTo(1);
     }
 
     @Test
@@ -51,6 +53,7 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
         assertThat(marcasDeLaOriginal(r.transaccionOriginalId())).isZero();
         assertThat(estadoDe(c.obligacion())).isEqualTo("PAGADO");
         assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("500.00");
+        assertThat(eventos("aportes.aporte_revertido", c.obligacion())).isZero();
     }
 
     @Test
@@ -134,6 +137,7 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
         assertThat(estadoDe(c.obligacion())).isEqualTo("PENDIENTE");
         assertThat(filasNoAplicadas(r.transaccionOriginalId())).isEqualTo(1);
         assertThat(marcasDeLaOriginal(r.transaccionOriginalId())).isEqualTo(1);
+        assertThat(eventos("aportes.aporte_revertido", c.obligacion())).isEqualTo(1);
     }
 
     @Test

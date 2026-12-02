@@ -229,4 +229,52 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
                 .isEqualTo(pacto.path("ejemplo").path("tipo").asText());
         assertThat(pacto.path("agregado").asText()).isEqualTo("obligacion_aporte");
     }
+
+    @Test
+    @DisplayName(
+            "cuadre: pacto con notificaciones (R8-26) · productor: el cobro publica los campos que notificaciones exige y"
+                    + " el rotulo v2 (grupoNombre texto no vacio + periodoNumero entero >= 1, juntos) del ejemplo")
+    void cumpleElPactoConNotificaciones() throws IOException {
+        Path raiz = Path.of("").toAbsolutePath();
+        String archivo = "contratos/pactos/aportes-notificaciones-aporte-cobrado.json";
+        while (raiz != null && !Files.isRegularFile(raiz.resolve(archivo))) {
+            raiz = raiz.getParent();
+        }
+        assertThat(raiz).as("el pacto " + archivo + " esta en el repositorio").isNotNull();
+        JsonNode pacto = new ObjectMapper().readTree(Files.readString(raiz.resolve(archivo), StandardCharsets.UTF_8));
+        assertThat(pacto.path("productor").asText()).isEqualTo("aportes");
+        assertThat(pacto.path("consumidor").asText()).isEqualTo("notificaciones");
+        var usuario = fixtura.usuario();
+        var obligacion = fixtura.obligacion(usuario, "25.00", 10);
+        pagar(
+                obligacion.id(),
+                "25.00",
+                "cob-pacto-notificaciones",
+                usuario,
+                Optional.of(new HechosDeGrupos.Rotulo(
+                        pacto.path("ejemplo").path("grupoNombre").asText(),
+                        pacto.path("ejemplo").path("periodoNumero").asInt())));
+
+        String payload = dsl.fetchOne(
+                        "SELECT payload::text FROM aportes.evento_dominio WHERE tipo = ? AND agregado_id = ?",
+                        pacto.path("tipo").asText(),
+                        obligacion.id())
+                .get(0, String.class);
+        JsonNode emitido = new ObjectMapper().readTree(payload);
+        for (JsonNode exigido : pacto.path("consumidorExige")) {
+            assertThat(emitido.hasNonNull(exigido.asText())).as("el evento trae " + exigido.asText()).isTrue();
+        }
+        var campos = new ArrayList<String>();
+        pacto.path("campos").fieldNames().forEachRemaining(campos::add);
+        for (String campo : campos) {
+            assertThat(emitido.has(campo)).as("el evento trae " + campo).isTrue();
+        }
+        assertThat(emitido.path("usuarioId").asText()).isEqualTo(usuario.toString());
+        assertThat(emitido.path("monto").asText()).matches("^[0-9]+[.][0-9]{2}$");
+        assertThat(emitido.path("grupoNombre").isTextual()).isTrue();
+        assertThat(emitido.path("grupoNombre").asText()).isNotBlank();
+        assertThat(emitido.path("periodoNumero").isIntegralNumber()).isTrue();
+        assertThat(emitido.path("periodoNumero").asInt()).isGreaterThanOrEqualTo(1);
+        assertThat(pacto.path("agregado").asText()).isEqualTo("obligacion_aporte");
+    }
 }
