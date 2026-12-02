@@ -33,7 +33,7 @@ class CU134EntregaRetenidaTest extends EscenarioDeCU134 {
                 new Datos(dsl),
                 new MedidasDeCuentaRepositorio(),
                 new AccesosRepositorio(),
-                (actor, evidencia) -> EVIDENCIA.equals(evidencia),
+                (actor, evidencia, acto, recurso) -> EVIDENCIA.equals(evidencia),
                 new Outbox("identidad"),
                 Reloj.delSistema());
     }

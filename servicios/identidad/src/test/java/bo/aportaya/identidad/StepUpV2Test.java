@@ -181,6 +181,42 @@ class StepUpV2Test {
     }
 
     @Test
+    @DisplayName(
+            "R10-15 · correcto: la v2 de gobierno lleva aud de identidad, su acto y su recurso, sin monto; un alta sin recurso")
+    void evidenciaDeGobierno() throws Exception {
+        UUID rol = UUID.randomUUID();
+        var c = emitir(atadura("ADMIN", "aportaya-identidad", "RETIRAR_ROL", rol.toString(), null, null), "ADMIN");
+        assertThat(c.getAudience()).containsExactly("aportaya-identidad");
+        assertThat(c.getStringClaim("acto")).isEqualTo("RETIRAR_ROL");
+        assertThat(c.getStringClaim("recurso")).isEqualTo(rol.toString());
+        assertThat(c.getClaims()).doesNotContainKeys("monto", "moneda");
+
+        var alta = emitir(atadura("ADMIN", "aportaya-identidad", "CREAR_ROL", null, null, null), "ADMIN");
+        assertThat(alta.getStringClaim("acto")).isEqualTo("CREAR_ROL");
+        assertThat(alta.getClaims()).doesNotContainKeys("recurso", "monto", "moneda");
+    }
+
+    @Test
+    @DisplayName(
+            "R10-15 · invalido: gobierno con monto, sin recurso, alta con recurso o acto de dinero con aud identidad")
+    void gobiernoIncoherente() {
+        String r = entrega.toString();
+        Runnable[] malas = {
+            () -> atadura("ADMIN", "aportaya-identidad", "RETIRAR_ROL", r, "0.00", "BOB"),
+            () -> atadura("ADMIN", "aportaya-identidad", "RETIRAR_ROL", null, null, null),
+            () -> atadura("ADMIN", "aportaya-identidad", "CREAR_ROL", r, null, null),
+            () -> atadura("ADMIN", "aportaya-identidad", "APROBAR_RETIRO", r, "1.00", "BOB"),
+            () -> atadura("ADMIN", ENTREGAS, "RETIRAR_ROL", r, "1.00", "BOB"),
+        };
+        for (Runnable mala : malas) {
+            assertThatThrownBy(mala::run)
+                    .isInstanceOf(ErrorDeNegocio.class)
+                    .extracting(e -> ((ErrorDeNegocio) e).codigo())
+                    .isEqualTo(AtaduraDeEvidencia.ATADURA_INVALIDA);
+        }
+    }
+
+    @Test
     @DisplayName("invalido: el caso de uso tampoco abre un desafio atado con un proposito que no es ADMIN")
     void elCasoDeUsoExigeAdmin() {
         var a = new AtaduraDeEvidencia(

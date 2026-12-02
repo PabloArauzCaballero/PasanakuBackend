@@ -69,6 +69,12 @@ aportaya:
     # proceso NO levanta (regla 90.3.4). Del almacen de secretos, nunca del repositorio.
     llaves: ${MFA_LLAVES}
     version-vigente: ${MFA_LLAVE_VIGENTE}
+  # R10-15 (EJEC-13): los actos de gobierno exigen la evidencia step-up v2 atada a su acto (aud aportaya-identidad).
+  # CONVIVENCIA: hasta esta fecha tambien se acepta la v1 (el portal todavia la manda); el tope duro es
+  # 2026-12-15T00:00:00Z (mismo que entregas): un valor posterior, o invalido, no arranca (regla 90.3.4).
+  step-up:
+    gobierno:
+      v1-hasta: ${IDENTIDAD_STEP_UP_V1_HASTA:2026-12-15T00:00:00Z}
   titularidad:
     # CU-18: tope de verificaciones de titularidad (si/no) por actor y por minuto. SINTETICO: lo fija Seguridad con el
     # trafico real de entregas; con N replicas el tope efectivo es N veces este.
