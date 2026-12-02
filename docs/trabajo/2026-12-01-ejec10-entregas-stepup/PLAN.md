@@ -449,7 +449,7 @@ se graba `TIMEOUT` y una anulación de la RETENIDA con el proveedor en «no sé�
 audiencia `aportaya-entregas`, recurso = id de la cuenta, SIN monto ni moneda; con monto → rechazo.
 **DoD:** pruebas con rol real `svc_entregas` (Testcontainers) rojas antes / verdes después; `generar_ddl.py` ×2 sin diff;
 `aplicar.sql` sobre base existente rc=0; contrato 2.9.0; `ci_pasos.sh` «FALLOS: ninguno»; regresión entregas `--rerun-tasks`.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS — todo en entregas HECHO y TESTED (9/10); falta solo el espejo generado en `apps/backoffice` (H15.S4.M2), fuera del lote.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -462,4 +462,4 @@ audiencia `aportaya-entregas`, recurso = id de la cuenta, SIN monto ni moneda; c
 | H15.S3.M2 | R10-30: replay atado a actor y decisión (AP-CU18-16) | prueba verde | ídem | HECHO (`claveDeOtroOperador`, `claveConOtraDecision` rojos → verdes) |
 | H15.S4.M1 | R10-26 prueba de contrato consumidor del acto VERIFICAR_CUENTA_DESTINO (pacto `contratos/pactos/identidad-entregas-step-up-verificar-cuenta-destino.json`) | verde + rojo con el pacto mutado | `./gradlew :servicios:entregas:contractTest --rerun` | HECHO (4/4; kill-test: pacto mutado → 1 falla; `evidencia/h15-r26-contrato-consumidor.txt`) |
 | H15.S4.M2 | OpenAPI 2.9.0 (EN_REVISION, AP-CU18-15/16, revisión) + artefactos generados | `ci_pasos.sh` «FALLOS: ninguno» | `bash .../evidencia/ci_pasos.sh` | A MEDIAS (contrato, Postman, catálogos de operaciones/datos y criterios en verde; `ci_pasos` 14/15: falta el espejo `apps/backoffice/.../operaciones.json`, fuera del lote — parche en `evidencia/h15-apps-backoffice-operaciones.patch`; `evidencia/h15-ci-pasos.txt`) |
-| H15.S5.M1 | Regresión entregas `--rerun-tasks` + reporte + push | 0 fallas | `./gradlew :servicios:entregas:check webTest integrationTest --rerun-tasks` | TODO |
+| H15.S5.M1 | Regresión entregas `--rerun-tasks` + reporte + push | 0 fallas | `./gradlew :servicios:entregas:check webTest integrationTest contractTest testBarrido --rerun-tasks` | HECHO (62/102/185/4/2, 0 fallas, 0 omitidas; `evidencia/h15-regresion.txt`) |
