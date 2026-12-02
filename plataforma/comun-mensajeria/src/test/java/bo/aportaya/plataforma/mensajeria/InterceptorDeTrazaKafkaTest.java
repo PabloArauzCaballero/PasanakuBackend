@@ -26,7 +26,7 @@ class InterceptorDeTrazaKafkaTest {
         cabeceras.add("trace_id", "traza-123".getBytes(StandardCharsets.UTF_8));
         cabeceras.add("correlation_id", "corr-456".getBytes(StandardCharsets.UTF_8));
 
-        var record = new ConsumerRecord<>("test-topic", 0, 0L, "key", "value");
+        var record = new ConsumerRecord<Object, Object>("test-topic", 0, 0L, "key", "value");
         cabeceras.forEach(h -> record.headers().add(h));
 
         interceptor.intercept(record, null);
@@ -44,7 +44,7 @@ class InterceptorDeTrazaKafkaTest {
         var cabeceras = new RecordHeaders();
         cabeceras.add("correlation_id", "corr-789".getBytes(StandardCharsets.UTF_8));
 
-        var record = new ConsumerRecord<>("test-topic", 0, 0L, "key", "value");
+        var record = new ConsumerRecord<Object, Object>("test-topic", 0, 0L, "key", "value");
         cabeceras.forEach(h -> record.headers().add(h));
 
         interceptor.intercept(record, null);
