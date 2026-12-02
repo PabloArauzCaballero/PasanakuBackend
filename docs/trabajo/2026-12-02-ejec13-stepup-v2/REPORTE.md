@@ -1,6 +1,6 @@
 # Reporte — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
 
-> **AVANCE: 33 / 34 — 97,1 %.** (H6: B7 y B5 de REV-13 con sus dirigidos en verde; falta la regresión + CI, H6.S3.M1)
+> **AVANCE: 34 / 36 — 94,4 %** (`plan_status.py`; 1 `DESCARTADO` — H6.S2.M2, el tercer bajo es B6 de EJEC-10 — cuenta en el total y no suma). Sesión de nube 2026-12-02: B7 y B5 re-verificados en verde en la nube; regresión + CI (H6.S3.M1) **EN CURSO**.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec13-stepup-v2` (sin PR)
 - Contrato implementado: `docs/auditoria-produccion/contratos/step-up-jwt.md §v2`, tal como está en
@@ -52,6 +52,7 @@
 | H6.S1.M1 | REV-13 B7 · `IDENTIDAD_STEP_UP_V1_HASTA` obligatoria: `application.yml` sin valor por omisión. Sin la variable el contexto REAL no levanta y la causa raíz nombra la variable; con los mismos argumentos más la variable, levanta (control). Las 4 pruebas de arranque declaran una fecha sintética | `gradlew :servicios:identidad:integrationTest --tests "*Arranque*" --tests "*CU01VerificacionCorreoTest" --tests "*CU04StepUpBitacoraTest" --rerun-tasks` | BUILD SUCCESSFUL — `ArranqueSinV1HastaTest` 2/2, `ArranqueTest` 1/1, `ArranquePuertaDeEntradaTest` 4/4, `ArranqueEntradaMalFormadaTest` 6/6, CU01 2/2, CU04StepUpBitacora 2/2 · `evidencia/h6-dirigidos.txt` |
 | H6.S1.M2 | REV-13 B7 · despliegue: `generar_compose.py` lee nombres con dígitos (`V1`); el compose de Coolify declara `IDENTIDAD_STEP_UP_V1_HASTA: ${IDENTIDAD_STEP_UP_V1_HASTA}` (única línea cambiada); valor de desarrollo solo en el compose local. Javadoc, runbook y `despliegue/TEST.md` dicen «ausente = no arranca» | `python3 scripts/generar_compose.py --coolify` + diff | exit 0, diff de 1 línea · `evidencia/h6-compose.txt` |
 | H6.S2.M1 | REV-13 B5 · `usuario_interno_step_up_emitido` se registra en `comun.bitacora_evento` como `INICIO_SESION` (acción de autenticación del catálogo cerrado `TipoAccion`), con entidad `usuario_interno` y el detalle en `valor_nuevo.carga`; las demás clasificaciones no cambian. Sin cambio de `sql/` | `gradlew :servicios:auditoria:test --tests "*ConsumidorDeCambiosDeAcceso*" --rerun-tasks` | PASS — `ConsumidorDeCambiosDeAccesoTest` 8/8 (nueva: `emisionDeStepUp`) · `evidencia/h6-dirigidos.txt` |
+| H6.S1.M3 | Re-ejecución **en la nube** de los dirigidos de B7 y B5 (los de H6.S1.M1/H6.S2.M1 corrieron en la Mac): sin `IDENTIDAD_STEP_UP_V1_HASTA` el contexto real no levanta; la emisión va a bitácora como `INICIO_SESION`, valor que está en `ck_bitacora_evento_accion` (`sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql:30`) y en `TipoAccion` (`09_auditoria_reportes.puml:63`) | `gradlew :servicios:identidad:integrationTest --tests "*Arranque*" --tests "*CU01VerificacionCorreoTest" --tests "*CU04StepUpBitacoraTest" :servicios:auditoria:test --tests "*ConsumidorDeCambiosDeAcceso*" --rerun-tasks` | exit 0 — `ArranqueSinV1HastaTest` 2/2, `ArranqueTest` 1/1, `ArranquePuertaDeEntradaTest` 4/4, `ArranqueEntradaMalFormadaTest` 6/6, CU01 2/2, `CU04StepUpBitacoraTest` 2/2, `ConsumidorDeCambiosDeAccesoTest` 8/8 · `evidencia/h6-dirigidos-nube.txt` |
 
 ### Matriz de la prueba de contrato (`StepUpV2ContratoConsumidoresTest`)
 
@@ -71,13 +72,14 @@
 ## A medias
 
 ### H6.S3.M1 — Regresión de identidad y auditoría + `ci_pasos.sh`
-- Qué anda: los dirigidos de H6 (abajo, en Completado).
+- Qué anda: los dirigidos de H6, re-ejecutados en la nube en verde (H6.S1.M3, `evidencia/h6-dirigidos-nube.txt`).
 - Qué no anda: nada observado en rojo.
 - Qué falta exactamente: correr `gradlew :servicios:identidad:check :servicios:identidad:integrationTest
   :servicios:auditoria:check --rerun-tasks --continue` y `bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh`,
   pegar la salida. **PARADA de la orquestadora (2026-12-02):** la sesión corría en la Mac de Pablo y no en la nube; la
   regresión NO se lanzó (esperaba a que terminaran los builds de Gradle de otras sesiones, regla 70). Se retoma en
-  una sesión de nube.
+  una sesión de nube. **Sesión de nube 2026-12-02:** entorno levantado (PostgreSQL 16 en 5433 con `sql/aplicar.sql` exit 0,
+  `dockerd`); regresión lanzada a continuación. Si este texto sigue así, la sesión se cortó antes de pegar su salida.
 - Para quien retome: en TEST hay que cargar `IDENTIDAD_STEP_UP_V1_HASTA` en Coolify ANTES de promover esta rama;
   sin ella identidad no arranca (es el objetivo de B7). Hoy TEST corre con el valor por omisión porque el compose
   nunca la declaraba. B5 eligió `INICIO_SESION` del catálogo existente: ambigüedad a confirmar con el dueño de
@@ -85,6 +87,9 @@
 - Dónde quedó: rama `claude/mvp-ejec13-stepup-v2`, compila (los dirigidos corrieron).
 
 ## Pendiente
+
+- H6.S2.M2 — **DESCARTADO** (sesión de nube EJEC-13, 2026-12-02). El pedido decía «el tercer bajo de REV-13 que no sea B6». La 2.ª pasada de REV-13 tiene exactamente tres bajos: B5, B6 y B7 (`INFORME.md` §6.7); los de la 1.ª pasada (B1–B4) se cerraron en H3/H4. No existe un tercer bajo distinto de B6. B6 es del contrato de EJEC-10 (`servicios/entregas`, `step-up-jwt.md:74`: la anulación se ata a la entrega, no a la orden) y el lote lo excluye. Supuesto registrado; confirmar con Pablo si se refería a otra cosa.
+
 
 **PARADA ordenada por el usuario (vía orquestadora, 2026-12-02).** REV-13 dio PASS sobre `0acace0b` (2.ª pasada:
 0 B, 0 A, 0 M, 3 Bj; `docs/trabajo/2026-12-02-rev13-stepup-v2/INFORME.md` @ `fb0507c4`). Los tres bajos quedan SIN
