@@ -49,10 +49,45 @@ public class CU35CerrarLiquidacion {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         var periodo = new PeriodoContable(entrada.periodo());
 
+        // La moneda pedida es un codigo ISO-4217 del catalogo cerrado (Moneda) o no es moneda: 400 AP-VAL-01 en el
+        // campo, antes de leer nada. El contrato HTTP ya lo filtra por enum; esto cubre a quien llame al caso de uso.
+        if (entrada.moneda() != null && !esMonedaDelCatalogo(entrada.moneda())) {
+            throw new MonedaQueNoCoincide("moneda", "La moneda pedida no es un codigo ISO-4217 del catalogo.");
+        }
+
         return datos.conContexto(ctx, dsl -> {
-            // AP-CU35-04: el mes ya cerrado devuelve lo que hay. No es un error: el
-            // planificador reintenta, y volver a cerrar duplicaria el asiento de cierre.
-            var existente = liquidaciones.delPeriodo(dsl, periodo.valor());
+            // R7-25: monedas, totales y costo de proveedores salen de UNA sentencia (una sola foto del mes). Leidos
+            // por separado, un costo en otra moneda confirmado entre lecturas entraba en una suma y no en el control.
+            // P-27: con `moneda`, los totales son solo de esa moneda; la lista de monedas del mes es siempre completa.
+            var consolidado = liquidaciones.consolidar(dsl, periodo.valor(), entrada.moneda());
+            var monedas = consolidado.monedas();
+
+            // P-27 (Pablo, 2026-12-02, reemplaza el falla-cerrado de R7-22): un mes con dos monedas se liquida POR
+            // SEPARADO, una liquidacion por moneda y sin tipo de cambio. El saldo del mayor llega en UNA moneda, asi
+            // que un pedido sin `moneda` en un mes con varias no tiene contra que cuadrar: AP-CU35-06 con el periodo
+            // y las monedas, sin escribir nada; el mismo pedido con cada `moneda` cierra cada liquidacion. El
+            // manejador global deja la linea en la bitacora con su trazaId (precedente AP-CU51-07).
+            if (entrada.moneda() == null && monedas.size() > 1) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(35, 6),
+                        "El mes " + periodo.valor() + " trae importes en mas de una moneda ("
+                                + String.join(", ", monedas)
+                                + "): se cierra una liquidacion por moneda; indique la moneda del saldo.",
+                        Map.of("periodo", periodo.valor(), "monedas", monedas));
+            }
+
+            // Una moneda que no esta entre las del mes (con movimientos) no tiene liquidacion: el saldo comparado
+            // seria de otra cosa. 400 AP-VAL-01, antes de escribir.
+            if (entrada.moneda() != null && !monedas.isEmpty() && !monedas.contains(entrada.moneda())) {
+                throw new MonedaQueNoCoincide(
+                        "moneda",
+                        "La moneda del saldo (" + entrada.moneda() + ") no esta entre las del mes ("
+                                + String.join(", ", monedas) + ").");
+            }
+
+            // AP-CU35-04: la liquidacion de esa moneda ya cerrada devuelve lo que hay. No es un error: el
+            // planificador reintenta, y volver a cerrar duplicaria la liquidacion. Clave natural (periodo, moneda).
+            var existente = liquidaciones.delPeriodo(dsl, periodo.valor(), consolidado.moneda());
             if (existente.isPresent()) {
                 var previa = existente.get();
                 return new SalidaLiquidacion(
@@ -81,35 +116,6 @@ public class CU35CerrarLiquidacion {
                         "Quedan " + entrada.excepcionesAbiertas() + " excepcion(es) de conciliacion sin resolver.");
             }
 
-            // R7-25: monedas, totales y costo de proveedores salen de UNA sentencia (una sola foto del mes). Leidos
-            // por separado, un costo en otra moneda confirmado entre lecturas entraba en una suma y no en el control.
-            var consolidado = liquidaciones.consolidar(dsl, periodo.valor());
-
-            // AP-CU35-06 · regla 91.1.2: no se suman importes de monedas distintas. Un mes con devengos, cobros o
-            // costos en mas de una moneda no tiene UN total: se rechaza sin escribir nada (ni liquidacion ni evento:
-            // el periodo queda sin cerrar y el mismo pedido se puede repetir). Que hacer con ese mes es
-            // DECISION_REQUIRED (R7-22, 2026-12-02): no se liquida por moneda ni se convierte hasta que negocio lo
-            // decida. El detalle lleva el periodo y las monedas encontradas para que el operador lo vea; el manejador
-            // global deja la linea en la bitacora con su trazaId (precedente AP-CU51-07 en nucleo-financiero).
-            var monedas = consolidado.monedas();
-            if (monedas.size() > 1) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(35, 6),
-                        "El mes " + periodo.valor() + " trae importes en mas de una moneda ("
-                                + String.join(", ", monedas) + "): no se suman monedas distintas.",
-                        Map.of("periodo", periodo.valor(), "monedas", monedas));
-            }
-
-            // El saldo del mayor llega con su moneda opcional (contrato 1.1.0). Si el mes tuvo movimientos y la
-            // moneda del saldo es otra, comparar los numeros no dice nada: 400 AP-VAL-01, antes de escribir.
-            if (entrada.moneda() != null
-                    && consolidado.moneda() != null
-                    && !entrada.moneda().equals(consolidado.moneda())) {
-                throw new MonedaQueNoCoincide(
-                        "moneda",
-                        "La moneda del saldo (" + entrada.moneda() + ") no es la del consolidado del mes ("
-                                + consolidado.moneda() + ").");
-            }
             BigDecimal costoProveedores = consolidado.costoProveedores();
 
             // AP-CU35-03: si la liquidacion no coincide con el mayor, NO se cierra. El
@@ -197,7 +203,19 @@ public class CU35CerrarLiquidacion {
         return conMoneda;
     }
 
-    /** {@code moneda} es la del saldo del mayor: opcional (contrato 1.1.0). */
+    private static boolean esMonedaDelCatalogo(String moneda) {
+        for (var conocida : bo.aportaya.plataforma.dominio.Moneda.values()) {
+            if (conocida.name().equals(moneda)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * {@code moneda} es la del saldo del mayor y, desde P-27 (contrato 1.2.0), la de la liquidacion que se cierra:
+     * opcional en un mes de una sola moneda, necesaria en uno de varias.
+     */
     public record EntradaLiquidacion(
             String periodo,
             int diasSinCerrar,
@@ -212,7 +230,7 @@ public class CU35CerrarLiquidacion {
         }
     }
 
-    /** {@code moneda}: la unica del mes; null si no tuvo movimientos o la liquidacion es anterior a la columna. */
+    /** {@code moneda}: la de esta liquidacion; null si el mes no tuvo movimientos o la liquidacion es anterior a la columna. */
     public record SalidaLiquidacion(
             UUID liquidacionId,
             String periodo,

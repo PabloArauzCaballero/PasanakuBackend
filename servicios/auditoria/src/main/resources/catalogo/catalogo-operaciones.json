@@ -48908,14 +48908,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
-          "descripcion": "En la moneda del consolidado del mes."
+          "descripcion": "En la moneda de la liquidacion que se cierra (`moneda`, o la unica del mes)."
         },
         {
           "nombre": "moneda",
           "tipo": "string",
           "requerido": false,
           "validacion": "Valores: BOB, USD",
-          "descripcion": "OPCIONAL (desde 1.1.0). ISO-4217 de `saldoDeLaCuentaDeIngresos`. Si llega y el mes tiene movimientos, tiene que ser la moneda del consolidado; si no, 400 AP-VAL-01 en el campo `moneda`."
+          "descripcion": "OPCIONAL (desde 1.1.0). ISO-4217 de `saldoDeLaCuentaDeIngresos` y (desde 1.2.0, P-27) de la liquidacion que se cierra: los totales y el cuadre son solo de esa moneda. Necesaria si el mes tiene mas de una (si falta, 422 AP-CU35-06). Si el mes tiene movimientos y no es una de sus monedas, 400 AP-VAL-01 en el campo `moneda`."
         }
       ]
     },
@@ -48958,7 +48958,7 @@
           ],
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: BOB, USD, None",
-          "descripcion": "ISO-4217 de los importes (desde 1.1.0): la unica moneda de los devengos, cobros y costos del mes. null solo si el mes no tuvo movimientos o la liquidacion se cerro antes de 1.1.0."
+          "descripcion": "ISO-4217 de los importes (desde 1.1.0): la moneda de esta liquidacion (desde 1.2.0, una por moneda del mes). null solo si el mes no tuvo movimientos o la liquidacion se cerro antes de 1.1.0."
         },
         {
           "nombre": "cuadraContraMayor",

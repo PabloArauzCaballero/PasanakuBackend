@@ -95,8 +95,8 @@ class CU35CarreraDeMonedaTest extends BaseDeTarifas {
         private final CountDownLatch otroConfirmo = new CountDownLatch(1);
 
         @Override
-        public Consolidado consolidar(DSLContext dsl, String periodo) {
-            Consolidado consolidado = super.consolidar(dsl, periodo);
+        public Consolidado consolidar(DSLContext dsl, String periodo, String moneda) {
+            Consolidado consolidado = super.consolidar(dsl, periodo, moneda);
             leyo.countDown();
             try {
                 if (!otroConfirmo.await(ESPERA_MAXIMA_SEGUNDOS, TimeUnit.SECONDS)) {

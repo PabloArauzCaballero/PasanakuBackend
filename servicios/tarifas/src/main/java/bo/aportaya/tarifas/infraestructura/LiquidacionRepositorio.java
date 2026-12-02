@@ -14,7 +14,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class LiquidacionRepositorio {
 
-    public Optional<Liquidacion> delPeriodo(DSLContext dsl, String periodo) {
+    /**
+     * La liquidacion ya cerrada del periodo en esa moneda (P-27: una por moneda; clave natural (periodo, moneda)). Una
+     * fila con moneda NULL —mes sin movimientos o cerrado antes de que existiera la columna— es el mes entero ya
+     * cerrado y se devuelve para cualquier moneda: no se inventa la moneda que no se guardo.
+     */
+    public Optional<Liquidacion> delPeriodo(DSLContext dsl, String periodo, String moneda) {
         return dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("estado", String.class),
@@ -23,6 +28,11 @@ public class LiquidacionRepositorio {
                         DSL.field("moneda", String.class))
                 .from(DSL.table(DSL.name("tarifas", "liquidacion_ingresos")))
                 .where(DSL.field("periodo", String.class).eq(periodo))
+                .and(DSL.field("moneda", String.class)
+                        .isNull()
+                        .or(DSL.field("moneda", String.class).isNotDistinctFrom(DSL.val(moneda, String.class))))
+                .orderBy(DSL.field("moneda", String.class).asc().nullsFirst())
+                .limit(1)
                 .fetchOptional(f -> new Liquidacion(
                         f.get("id", UUID.class),
                         f.get("estado", String.class),
@@ -40,6 +50,12 @@ public class LiquidacionRepositorio {
      * y no en el control de monedas: la liquidacion quedaba en BOB con USD adentro (regla 91.1.2). En una sentencia
      * (los CTE comparten la foto) lo que se ve en una suma se ve tambien en la lista de monedas, y viceversa.
      *
+     * <p>P-27 (Pablo, 2026-12-02): un mes con dos monedas se liquida POR SEPARADO. {@code moneda} elige la
+     * liquidacion: los totales y el costo salen solo de los devengos, cargos y costos de esa moneda (las devoluciones
+     * siguen a su devengo). Las monedas del mes se listan SIEMPRE todas, sin filtro, para que el caso de uso sepa si
+     * la moneda pedida esta en el mes y si un pedido sin moneda es ambiguo. {@code moneda} null: sin filtro (mes de
+     * una sola moneda o vacio; con mas de una, las sumas NO son un total y el caso de uso rechaza antes de escribir).
+     *
      * <p>Monedas: las de las tres fuentes que entran al consolidado y al ingreso neto —los devengos del periodo, sus
      * cargos cobrados y los costos de proveedores del periodo—. Las devoluciones no tienen columna de moneda: son de
      * un devengo y estan en la suya. Mas de una moneda: las sumas de abajo NO son un total; el caso de uso rechaza con
@@ -49,7 +65,7 @@ public class LiquidacionRepositorio {
      * cobrado y lo devuelto **se suman de los cargos y las devoluciones**, no de la columna {@code estado}: el
      * devengo es append-only y esa columna guarda el estado al devengar, no el de hoy.
      */
-    public Consolidado consolidar(DSLContext dsl, String periodo) {
+    public Consolidado consolidar(DSLContext dsl, String periodo, String moneda) {
         var fila = dsl.fetchOne(
                 """
                 WITH monedas AS (
@@ -80,25 +96,34 @@ public class LiquidacionRepositorio {
                       LEFT JOIN LATERAL (
                           SELECT COALESCE(SUM(monto_cobrado), 0) AS cobrado
                             FROM tarifas.cargo_comision
-                           WHERE devengo_id = d.id AND estado = 'COBRADO') c ON true
+                           WHERE devengo_id = d.id AND estado = 'COBRADO'
+                             AND (CAST(? AS text) IS NULL OR moneda::text = ?)) c ON true
                       LEFT JOIN LATERAL (
                           SELECT COALESCE(SUM(monto_devuelto), 0) AS devuelto
                             FROM tarifas.devolucion_comision
                            WHERE devengo_id = d.id AND estado = 'EJECUTADA') v ON true
                       LEFT JOIN tarifas.cuenta_por_cobrar_comision cpc ON cpc.devengo_id = d.id
-                     WHERE d.periodo_contable = ?),
+                     WHERE d.periodo_contable = ?
+                       AND (CAST(? AS text) IS NULL OR d.moneda::text = ?)),
                 costo AS (
                     SELECT COALESCE(SUM(costo_total), 0) AS costo_proveedores
                       FROM tarifas.costo_proveedor_operacion
-                     WHERE periodo = ?)
+                     WHERE periodo = ?
+                       AND (CAST(? AS text) IS NULL OR moneda::text = ?))
                 SELECT consolidado.*, costo.costo_proveedores, monedas.lista AS monedas
                   FROM consolidado, costo, monedas
                 """,
                 periodo,
                 periodo,
                 periodo,
+                moneda,
+                moneda,
                 periodo,
-                periodo);
+                moneda,
+                moneda,
+                periodo,
+                moneda,
+                moneda);
         String lista = fila.get("monedas", String.class);
         List<String> monedas = lista == null ? List.of() : List.of(lista.split(","));
         return new Consolidado(
@@ -110,7 +135,8 @@ public class LiquidacionRepositorio {
                 fila.get("impuestos", BigDecimal.class),
                 fila.get("operaciones", Integer.class),
                 fila.get("costo_proveedores", BigDecimal.class),
-                monedas);
+                monedas,
+                moneda != null && monedas.contains(moneda) ? moneda : null);
     }
 
     public UUID cerrar(
@@ -123,9 +149,9 @@ public class LiquidacionRepositorio {
             UUID cerradaPor,
             OffsetDateTime ahora) {
 
-        // Regla 91.1.2, en la escritura: un consolidado de mas de una moneda no es un total y no se guarda. El caso de
-        // uso ya lo rechazo con AP-CU35-06; si alguien llama sin pasar por el, falla aca y no escribe.
-        if (consolidado.monedas().size() > 1) {
+        // Regla 91.1.2, en la escritura: un consolidado sin filtrar de un mes con mas de una moneda no es un total y
+        // no se guarda. El caso de uso ya lo rechazo con AP-CU35-06; si alguien llama sin pasar por el, falla aca.
+        if (consolidado.moneda() == null && consolidado.monedas().size() > 1) {
             throw new IllegalStateException("El periodo " + periodo + " trae mas de una moneda: no se liquida.");
         }
         UUID id = UUID.randomUUID();
@@ -160,14 +186,22 @@ public class LiquidacionRepositorio {
             int operaciones,
             BigDecimal costoProveedores,
             /* Las monedas distintas del mes, ordenadas; vacia si no tuvo movimientos. */
-            List<String> monedas) {
+            List<String> monedas,
+            /* P-27: la moneda de los importes de arriba cuando se consolido filtrando por ella; null sin filtro. */
+            String monedaFiltrada) {
 
         public Consolidado {
             monedas = List.copyOf(monedas);
         }
 
-        /** La unica moneda del mes; null si no tuvo movimientos o si trae mas de una (no hay UNA moneda). */
+        /**
+         * La moneda de los importes: la filtrada, o la unica del mes; null si no tuvo movimientos o si trae mas de una
+         * y no se filtro (no hay UNA moneda).
+         */
         public String moneda() {
+            if (monedaFiltrada != null) {
+                return monedaFiltrada;
+            }
             return monedas.size() == 1 ? monedas.get(0) : null;
         }
     }

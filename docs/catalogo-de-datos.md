@@ -10257,7 +10257,7 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 
 **Casos de uso que la nombran.** CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-98 Publicar el tablero de indicadores (`publicarTablero`, `listarEndpointsDelDia`)
 
-**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `nucleo_financiero.asiento_contable`. La referencian `costo_proveedor_operacion`. Reglas nombradas: `ck_liquidacion_ingresos_moneda`.
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `nucleo_financiero.asiento_contable`. La referencian `costo_proveedor_operacion`. Reglas nombradas: `ck_liquidacion_ingresos_moneda`, `ex_liquidacion_ingresos_mes_vacio`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

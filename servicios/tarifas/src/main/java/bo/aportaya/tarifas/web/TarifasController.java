@@ -215,7 +215,8 @@ public class TarifasController implements TarifasApi {
                         cuerpo.getDiasSinCerrar(),
                         cuerpo.getExcepcionesAbiertas(),
                         new BigDecimal(cuerpo.getSaldoDeLaCuentaDeIngresos()),
-                        // Opcional (contrato 1.1.0): si contradice la moneda del consolidado, 400 AP-VAL-01.
+                        // Opcional (contrato 1.1.0); desde 1.2.0 (P-27) elige la liquidacion de esa moneda. Fuera de las
+                        // monedas del mes, 400 AP-VAL-01; ausente en un mes con varias, 422 AP-CU35-06.
                         cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue()),
                 sesion.actual());
 
@@ -224,7 +225,7 @@ public class TarifasController implements TarifasApi {
         respuesta.setPeriodo(salida.periodo());
         respuesta.setTotalCobrado(MapeoDeTarifas.importe(salida.totalCobrado()));
         respuesta.setIngresoNeto(MapeoDeTarifas.importe(salida.ingresoNeto()));
-        // Requerida y nullable: null solo en un mes sin movimientos o en una liquidacion anterior a 1.1.0.
+        // Requerida y nullable: la de esta liquidacion; null solo en un mes sin movimientos o anterior a 1.1.0.
         respuesta.setMoneda(salida.moneda() == null ? null : SalidaLiquidacion.MonedaEnum.fromValue(salida.moneda()));
         respuesta.setCuadraContraMayor(salida.cuadraContraMayor());
         respuesta.setYaExistia(salida.yaExistia());
