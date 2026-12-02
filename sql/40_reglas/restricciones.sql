@@ -282,6 +282,28 @@ CREATE CONSTRAINT TRIGGER tg_movimiento_contable_cuadra
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION fn_aud_linea_cuadra();
 
+-- R-AUD-15 · un asiento se reversa una sola vez (B-47, EJEC-7). CU-14 escribe el
+-- contra-asiento en la misma transacción que el espejo en billetera; dos autorizaciones
+-- del mismo reverso, un reintento de la cola o un INSERT a mano no pueden dejar dos
+-- inversos del mismo original. Un SELECT previo no alcanza: entre el SELECT y el INSERT
+-- entra el duplicado (regla 91.2.4). Parcial: los asientos que no reversan nada quedan fuera.
+-- Chequeo previo (R7-16): sobre una base con datos, un duplicado haría fallar el índice
+-- con un error genérico. Este bloque corta antes, con el conteo y la consulta que lo lista.
+DO $chequeo_r_aud_15$
+DECLARE v_dup INT;
+BEGIN
+  SELECT count(*) INTO v_dup FROM (
+    SELECT asiento_reversa_id FROM asiento_contable
+     WHERE asiento_reversa_id IS NOT NULL
+     GROUP BY asiento_reversa_id HAVING count(*) > 1) d;
+  IF v_dup > 0 THEN
+    RAISE EXCEPTION 'R-AUD-15: % asiento(s) con más de un contra-asiento; no se crea uq_asiento_contable_reversa_unica. Listarlos: SELECT asiento_reversa_id, count(*) FROM asiento_contable WHERE asiento_reversa_id IS NOT NULL GROUP BY 1 HAVING count(*) > 1', v_dup;
+  END IF;
+END $chequeo_r_aud_15$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_asiento_contable_reversa_unica
+  ON asiento_contable (asiento_reversa_id)
+  WHERE asiento_reversa_id IS NOT NULL;
+
 -- R-AUD-07 · un cierre de saldo por cuenta y día
 ALTER TABLE saldo_diario_billetera DROP CONSTRAINT IF EXISTS uq_saldo_diario_cuenta_fecha;
 ALTER TABLE saldo_diario_billetera
@@ -292,6 +314,32 @@ ALTER TABLE expediente_cliente DROP CONSTRAINT IF EXISTS ck_expediente_retencion
 ALTER TABLE expediente_cliente
   ADD CONSTRAINT ck_expediente_retencion_futura
   CHECK (retencion_hasta >= ultima_actualizacion::date);
+
+-- R-AUD-08 · la estructura de control declarada (CU-03) se sustituye, no se borra (B-27).
+-- Re-declarar marca `sustituido_en` en las filas vigentes e inserta las nuevas: la declaracion anterior
+-- es evidencia de debida diligencia y se conserva. Vigente = `sustituido_en IS NULL`.
+CREATE INDEX IF NOT EXISTS ix_beneficiario_final_vigentes
+  ON beneficiario_final (usuario_id)
+  WHERE (sustituido_en IS NULL);
+
+ALTER TABLE beneficiario_final DROP CONSTRAINT IF EXISTS ck_beneficiario_final_sustitucion;
+ALTER TABLE beneficiario_final
+  ADD CONSTRAINT ck_beneficiario_final_sustitucion
+  CHECK (sustituido_en IS NULL OR sustituido_en >= registrado_en);
+
+-- Una fila ya sustituida es historia: no se edita ni se "revive".
+CREATE OR REPLACE FUNCTION fn_aud_beneficiario_sustituido_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF OLD.sustituido_en IS NOT NULL THEN
+    RAISE EXCEPTION 'R-AUD-08: un beneficiario final sustituido no se modifica';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_beneficiario_sustituido_inmutable ON beneficiario_final;
+CREATE TRIGGER tg_beneficiario_sustituido_inmutable
+  BEFORE UPDATE ON beneficiario_final
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_beneficiario_sustituido_inmutable();
 
 
 -- ---------------------------------------------------------------------
@@ -796,6 +844,11 @@ ALTER TABLE excepcion_conciliacion
 ALTER TABLE extracto_bancario DROP CONSTRAINT IF EXISTS ck_extracto_bancario_moneda;
 ALTER TABLE extracto_bancario
   ADD CONSTRAINT ck_extracto_bancario_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+-- EJEC-7 (UX-P-02, 2026-12-01) · cierre_diario.moneda, mismo patron: NULL solo en los
+-- cierres de antes y en un dia sin recaudo; CU-51 guarda la del recaudo que informa aportes.
+ALTER TABLE cierre_diario DROP CONSTRAINT IF EXISTS ck_cierre_diario_moneda;
+ALTER TABLE cierre_diario
+  ADD CONSTRAINT ck_cierre_diario_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
 
 -- R-BIL-30 · una sola salida por estado (F1.L1.M08). El pago y el reembolso son
 -- append-only (R-AUD-01); su estado cambia agregando una fila de historial. Dos
@@ -817,6 +870,26 @@ ALTER TABLE bloqueo_saldo DROP CONSTRAINT IF EXISTS ck_bloqueo_saldo_cuatro_ojos
 ALTER TABLE bloqueo_saldo
   ADD CONSTRAINT ck_bloqueo_saldo_cuatro_ojos
   CHECK (levantada_por IS NULL OR registrado_por IS NULL OR levantada_por <> registrado_por);
+
+-- R-BIL-33 · una transacción, su asiento (R7-14, EJEC-7). El 1:1 entre billetera y mayor no
+-- puede depender de que hoy haya solo dos escritores (ConsumoDeAportes y CU-14): si dos
+-- transacciones apuntaran al mismo asiento, reversar una revertiría el asiento entero
+-- (sobre-reversa) y la otra chocaría con R-AUD-15. Parcial: las transacciones sin asiento
+-- (una transferencia entre personas) quedan fuera. Con chequeo previo, como R-AUD-15.
+DO $chequeo_r_bil_33$
+DECLARE v_dup INT;
+BEGIN
+  SELECT count(*) INTO v_dup FROM (
+    SELECT asiento_contable_id FROM transaccion_billetera
+     WHERE asiento_contable_id IS NOT NULL
+     GROUP BY asiento_contable_id HAVING count(*) > 1) d;
+  IF v_dup > 0 THEN
+    RAISE EXCEPTION 'R-BIL-33: % asiento(s) enlazados por más de una transacción de billetera; no se crea uq_transaccion_billetera_asiento. Listarlos: SELECT asiento_contable_id, count(*) FROM transaccion_billetera WHERE asiento_contable_id IS NOT NULL GROUP BY 1 HAVING count(*) > 1', v_dup;
+  END IF;
+END $chequeo_r_bil_33$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_transaccion_billetera_asiento
+  ON transaccion_billetera (asiento_contable_id)
+  WHERE asiento_contable_id IS NOT NULL;
 
 
 -- ---------------------------------------------------------------------
@@ -1656,12 +1729,14 @@ DECLARE
   -- escribir `movimiento_billetera` seria fabricarse saldo. La escritura sigue siendo del
   -- sistema y de los privilegiados (`WITH CHECK`). `solicitud_ingreso` (CU-68): el postulante ve las
   -- suyas, pero no puede aprobarse a si mismo; el servicio la crea con rol de sistema.
+  -- `snapshot_reputacion` (CU-71, B-08/ATQ-7): el titular ve la foto congelada de SU puntaje; no puede
+  -- fabricarse ni retocarse una (la toma soporte o el sistema). Sin esto veia 0 filas: denegar por omision.
   -- EJ1-N2 (regla 91.4, debido proceso): el imputado LEE su propio expediente de incumplimiento para presentar el
   -- descargo dentro del plazo. Sin esto caía en «denegar por omisión» y con svc_garantia `presentarDescargo`
   -- respondía «Ese expediente no existe» al propio afectado. Escribir sigue siendo de privilegiados o del sistema;
   -- quién RESUELVE el descargo no cambia (P-12, decisión de negocio).
   lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso',
-      'registro_incumplimiento'];
+                                      'snapshot_reputacion','registro_incumplimiento'];
   cond TEXT;
   cond_escritura TEXT;
 BEGIN
@@ -2503,6 +2578,13 @@ ALTER TABLE evento_reputacion
   UNIQUE (usuario_id, referencia_tipo, referencia_origen_id, tipo);
 
 -- R-REP-02 · un solo puntaje vigente por usuario
+-- El recálculo (CU-71) CIERRA la vigencia del anterior y escribe uno nuevo: los anteriores se conservan con su
+-- modelo_id y sus componentes, porque son la explicación del orden de cobro de su momento. Un único total sobre
+-- usuario_id lo impedía (obligaba a borrar): se reemplaza por un único PARCIAL sobre el vigente.
+DROP INDEX IF EXISTS uq_puntaje_reputacion_usuario_id;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_puntaje_reputacion_vigente
+  ON puntaje_reputacion (usuario_id)
+  WHERE vigente_hasta IS NULL;
 ALTER TABLE puntaje_reputacion DROP CONSTRAINT IF EXISTS ex_puntaje_vigente;
 ALTER TABLE puntaje_reputacion
   ADD CONSTRAINT ex_puntaje_vigente
@@ -2510,6 +2592,32 @@ ALTER TABLE puntaje_reputacion
     usuario_id WITH =,
     tstzrange(vigente_desde, vigente_hasta, '[)') WITH &&
   );
+
+-- La historia del puntaje no se reescribe (R9-08). Un puntaje cerrado queda como se calculó; del vigente solo se
+-- puede fijar vigente_hasta, una vez (es lo único que hace el recálculo). Ningún rol de la app lo esquiva: lo
+-- rechaza la base, también con contexto de sistema o de soporte. El desglose (componente_score) es append-only.
+-- R9-12: las FK del esquema son ON UPDATE CASCADE; cambiar el id de un usuario o de un modelo_scoring con puntajes
+-- arrastraría su historia y el disparador lo rechaza, igual que cualquier tabla append-only. Es deliberado: los id
+-- son UUID inmutables y ningún código los cambia; reasignarlos sería una migración consciente, no un UPDATE.
+CREATE OR REPLACE FUNCTION fn_rep_historia_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-REP-02: un puntaje no se borra; el recálculo cierra su vigencia (puntaje %)', OLD.id;
+  END IF;
+  IF OLD.vigente_hasta IS NOT NULL THEN
+    RAISE EXCEPTION 'R-REP-02: el puntaje % ya cerró su vigencia; la historia no se reescribe', OLD.id;
+  END IF;
+  IF NEW.vigente_hasta IS NULL
+     OR (to_jsonb(NEW) - 'vigente_hasta') IS DISTINCT FROM (to_jsonb(OLD) - 'vigente_hasta') THEN
+    RAISE EXCEPTION 'R-REP-02: del puntaje vigente % solo se puede cerrar la vigencia', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_puntaje_historia_inmutable ON puntaje_reputacion;
+CREATE TRIGGER tg_puntaje_historia_inmutable
+  BEFORE UPDATE OR DELETE ON puntaje_reputacion
+  FOR EACH ROW EXECUTE FUNCTION fn_rep_historia_inmutable();
 
 -- R-REP-03 · el total cuadra con sus componentes
 CREATE OR REPLACE FUNCTION fn_rep_validar_componentes() RETURNS trigger AS $$

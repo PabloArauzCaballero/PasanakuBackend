@@ -26,7 +26,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Contrato `resolverNombresDeUsuariosInternos` | El YAML valida y el esquema tiene lista blanca y límites | `java -jar openapi-generator-cli validate -i identidad.yaml` → «No validation issues» | HECHO |
 | H1.S1.M2 | Controlador + caso de uso + repositorio jOOQ | Implementa la interfaz generada con `@Permiso` + alternativos | `python3 scripts/inventario_endpoints.py --check` → 0 | HECHO |
-| H1.S1.M3 | Prueba web con matriz negativa y prueba de repositorio | 401/403/400/422 y omisión de clientes cubiertos | `python3 scripts/verificar_pruebas_web.py` → 0 (ejecución Java: CI) | A MEDIAS — pruebas escritas y `verificar_pruebas_web.py` en 0; sin ejecutar (Gradle local 429): las corre la CI |
+| H1.S1.M3 | Prueba web con matriz negativa y prueba de repositorio | 401/403/400/422 y omisión de clientes cubiertos | `python3 scripts/verificar_pruebas_web.py` → 0 (ejecución Java: CI) | HECHO |
 | H1.S1.M4 | Ejemplo del simulado, Postman e inventario regenerados | Sin diff tras regenerar | `python3 scripts/generar_postman.py && git diff --stat postman/` | HECHO |
 
 ### H1.S2 — La pantalla usa los nombres

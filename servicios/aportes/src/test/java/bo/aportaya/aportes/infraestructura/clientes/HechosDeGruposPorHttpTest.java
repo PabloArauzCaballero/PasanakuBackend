@@ -42,8 +42,7 @@ class HechosDeGruposPorHttpTest {
     @Test
     @DisplayName("CORRECTO · un 200 del contrato se lee tal cual: es del usuario y el periodo esta abierto")
     void correcto() {
-        try (var grupos =
-                new DependidoDeEnsayo().responder(200, "{\"esDelUsuario\":true,\"periodoAbierto\":true}")) {
+        try (var grupos = new DependidoDeEnsayo().responder(200, "{\"esDelUsuario\":true,\"periodoAbierto\":true}")) {
             assertThat(contra(grupos).admisibilidad(PARTICIPANTE, PERIODO)).contains(new Admisibilidad(true, true));
             assertThat(grupos.peticionesRecibidas()).isEqualTo(1);
         }
@@ -54,8 +53,7 @@ class HechosDeGruposPorHttpTest {
     @Test
     @DisplayName("LIMITE · un 200 que dice que NO es del usuario es una respuesta (404 aguas arriba), no una falla")
     void noEsDelUsuario() {
-        try (var grupos =
-                new DependidoDeEnsayo().responder(200, "{\"esDelUsuario\":false,\"periodoAbierto\":false}")) {
+        try (var grupos = new DependidoDeEnsayo().responder(200, "{\"esDelUsuario\":false,\"periodoAbierto\":false}")) {
             var adaptador = contra(grupos);
             assertThat(adaptador.admisibilidad(PARTICIPANTE, PERIODO)).contains(new Admisibilidad(false, false));
             assertThat(adaptador.estadoDelCircuito()).isEqualTo(CircuitBreaker.State.CLOSED);
@@ -94,7 +92,9 @@ class HechosDeGruposPorHttpTest {
         for (int estado : new int[] {400, 401, 403, 404, 422}) {
             try (var grupos = new DependidoDeEnsayo().responder(estado, "{}")) {
                 var adaptador = contra(grupos);
-                assertThat(adaptador.admisibilidad(PARTICIPANTE, PERIODO)).as("estado %s", estado).isEmpty();
+                assertThat(adaptador.admisibilidad(PARTICIPANTE, PERIODO))
+                        .as("estado %s", estado)
+                        .isEmpty();
                 assertThat(adaptador.estadoDelCircuito()).isEqualTo(CircuitBreaker.State.CLOSED);
             }
         }
@@ -105,7 +105,13 @@ class HechosDeGruposPorHttpTest {
             + " (REV1-R3-05)")
     void rechazaUnCuerpoQueNoCumpleElContrato() {
         String[] malos = {
-            "esto no es json", "", "null", "[]", "{}", "{\"esDelUsuario\":true}", "{\"periodoAbierto\":true}",
+            "esto no es json",
+            "",
+            "null",
+            "[]",
+            "{}",
+            "{\"esDelUsuario\":true}",
+            "{\"periodoAbierto\":true}",
             "{\"esDelUsuario\":\"quiza\",\"periodoAbierto\":true}",
         };
         for (String cuerpo : malos) {

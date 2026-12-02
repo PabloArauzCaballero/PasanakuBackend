@@ -1,0 +1,45 @@
+compose perfil `todo`: 15 servicios -> despliegue/compose/servicios.yml
+[ciclo 03:38:25] infra: postgres pgbouncer redis kafka
+ Container aportaya-postgres Healthy 
+ Container aportaya-redis Healthy 
+ Container aportaya-pgbouncer Healthy 
+ Container aportaya-kafka Healthy 
+[ciclo 03:38:39] kafka: faltan 276 topicos
+crear-topicos: rc=0, topicos aportaya.* existentes: 277 de 277
+[ciclo 03:40:33] doble S3 (adobe/s3mock) arriba como 'minio:9000' con el bucket aportaya-archivos
+[ciclo 03:40:37] sql vuelta 1: aplicar.sql rc=0
+[ciclo 03:40:37] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 03:40:38] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 03:40:40] sql vuelta 2: aplicar.sql rc=0
+[ciclo 03:40:40] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 03:40:40] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 03:40:40] semillas: filas antes de la vuelta 2 = 1849 · despues = 1849
+[ciclo 03:40:40] tablas: 463
+[ciclo 03:40:40] gradle bootJar (15 servicios + gateway)
+[ciclo 03:41:37] imagenes: 16
+[cuentas] creadas: 4 · completadas: 0
+[ciclo 03:41:57] arrancando 15 servicios + gateway + nginx
+[ciclo 03:42:46] servicios healthy: 16/16
+aportaya-aportes	Up 44 seconds (healthy)
+aportaya-auditoria	Up 45 seconds (healthy)
+aportaya-cumplimiento	Up 43 seconds (healthy)
+aportaya-entregas	Up 48 seconds (healthy)
+aportaya-erp	Up 48 seconds (healthy)
+aportaya-garantia	Up 48 seconds (healthy)
+aportaya-gateway	Up 47 seconds (healthy)
+aportaya-grupos	Up 48 seconds (healthy)
+aportaya-identidad	Up About a minute (healthy)
+aportaya-inversiones	Up 46 seconds (healthy)
+aportaya-kafka	Up 4 minutes (healthy)
+aportaya-nginx	Up 46 seconds (healthy)
+aportaya-notificaciones	Up 45 seconds (healthy)
+aportaya-nucleo-financiero	Up 47 seconds (healthy)
+aportaya-organizador	Up 44 seconds (healthy)
+aportaya-pgbouncer	Up 4 minutes (healthy)
+aportaya-postgres	Up 4 minutes (healthy)
+aportaya-publicidad	Up 45 seconds (healthy)
+aportaya-redis	Up 4 minutes (healthy)
+aportaya-s3-doble	Up 2 minutes
+aportaya-tarifas	Up 43 seconds (healthy)
+aportaya-transparencia	Up 48 seconds (healthy)
+[ciclo 03:42:46] nginx /nginx-vivo -> 200

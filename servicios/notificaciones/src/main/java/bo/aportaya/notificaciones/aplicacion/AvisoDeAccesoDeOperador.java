@@ -1,0 +1,135 @@
+package bo.aportaya.notificaciones.aplicacion;
+
+import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion.EntradaDespacho;
+import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Consumidos;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * B-06 · el aviso por correo de un cambio de acceso de operador (CU-08, GU-05; CU-80). Identidad lo pide con el evento
+ * {@code identidad.aviso_de_acceso_solicitado} (forma v1, contrato en CU-08 «Contrato de eventos»): el afectado y los
+ * oficiales de cumplimiento vigentes, por CORREO, sin datos de contacto en la carga.
+ *
+ * <p>Una sola unidad: el {@code event_id} se registra en {@code notificaciones.evento_consumido} y cada destinatario se
+ * despacha por CU-80 en la MISMA transaccion. La entrega de Kafka es al menos una vez: el segundo intento con el mismo
+ * {@code event_id} no despacha nada (DUPLICADO), y si algo falla en el medio se deshace todo y el reintento empieza de
+ * cero. Ademas cada notificacion lleva la clave {@code event_id:destinatario}, que la base hace unica.
+ *
+ * <p>Lo que no sale (correo sin verificar, supresion, canal apagado) no es un error: CU-80 lo deja como SUPRIMIDA con su
+ * motivo en el outbox.
+ */
+@Service
+public class AvisoDeAccesoDeOperador {
+
+    public static final String TIPO_DEL_EVENTO = "identidad.aviso_de_acceso_solicitado";
+    static final String EVENTO_NOTIFICABLE = "ACCESO_DE_OPERADOR_CAMBIADO";
+    static final String PLANTILLA = "ACCESO_DE_OPERADOR_CAMBIADO_CORREO";
+    static final String CANAL = "CORREO";
+    static final String CONSUMIDOR = "notificaciones.aviso_de_acceso";
+    /** El proceso del sistema que actua: el consumidor del aviso de acceso (B-06). */
+    static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000806");
+
+    public enum Resultado {
+        DESPACHADO,
+        DUPLICADO
+    }
+
+    /**
+     * La carga v1 ya leida. Se valida al construirla: un aviso que no es de esta version, de este evento notificable o
+     * de este canal se RECHAZA sin consumir (no se adivina que quiso decir el productor).
+     */
+    public record Aviso(String accion, UUID afectadoId, List<UUID> destinatarios, UUID correlacion) {
+        public Aviso {
+            Objects.requireNonNull(afectadoId, "afectadoId");
+            Objects.requireNonNull(correlacion, "correlacion");
+            if (accion == null || !accion.matches("[A-Z][A-Z_]{0,59}")) {
+                throw new IllegalArgumentException("accion invalida");
+            }
+            if (destinatarios == null || destinatarios.isEmpty() || destinatarios.size() > 50) {
+                throw new IllegalArgumentException("el aviso no trae destinatarios (o trae mas de 50)");
+            }
+            destinatarios = List.copyOf(destinatarios.stream().distinct().toList());
+        }
+
+        /** Valida el sobre v1 y arma el aviso. */
+        public static Aviso deV1(
+                String version,
+                String eventoNotificable,
+                String canal,
+                String accion,
+                UUID afectadoId,
+                List<UUID> destinatarios,
+                UUID correlacion) {
+            if (!"1".equals(version)) {
+                throw new IllegalArgumentException("version del aviso no soportada: " + version);
+            }
+            if (!EVENTO_NOTIFICABLE.equals(eventoNotificable)) {
+                throw new IllegalArgumentException("evento notificable inesperado: " + eventoNotificable);
+            }
+            if (!CANAL.equals(canal)) {
+                throw new IllegalArgumentException("canal inesperado: " + canal);
+            }
+            return new Aviso(accion, afectadoId, destinatarios, correlacion);
+        }
+    }
+
+    private final Datos datos;
+    private final NotificacionRepositorio notificaciones;
+    private final CU80DespacharNotificacion despacho;
+    private final Consumidos consumidos = new Consumidos("notificaciones");
+
+    public AvisoDeAccesoDeOperador(
+            Datos datos, NotificacionRepositorio notificaciones, CU80DespacharNotificacion despacho) {
+        this.datos = datos;
+        this.notificaciones = notificaciones;
+        this.despacho = despacho;
+    }
+
+    @Transactional
+    public Resultado registrar(UUID eventoId, Aviso aviso) {
+        Objects.requireNonNull(eventoId, "eventoId");
+        ContextoSesion ctx =
+                ContextoSesion.deSistema(PROCESO, new Traza(aviso.correlacion().toString()));
+        UUID evento = datos.conContexto(ctx, dsl -> {
+            if (!consumidos.registrar(dsl, eventoId, CONSUMIDOR)) {
+                return null;
+            }
+            return notificaciones
+                    .eventoPorTipo(dsl, EVENTO_NOTIFICABLE)
+                    .orElseThrow(() -> new ErrorDeNegocio(
+                            CodigoError.de(80, 1), "El evento " + EVENTO_NOTIFICABLE + " no esta en el catalogo."));
+        });
+        if (evento == null) {
+            return Resultado.DUPLICADO;
+        }
+        for (UUID destinatario : aviso.destinatarios()) {
+            despacho.ejecutar(
+                    new EntradaDespacho(
+                            evento,
+                            destinatario,
+                            CANAL,
+                            PLANTILLA,
+                            Map.of("accion", legible(aviso.accion())),
+                            true,
+                            eventoId + ":" + destinatario),
+                    ctx);
+        }
+        return Resultado.DESPACHADO;
+    }
+
+    /** {@code ROL_ASIGNADO} → «rol asignado». Sin traducir el codigo: solo se lo vuelve legible. */
+    static String legible(String accion) {
+        return accion.replace('_', ' ').toLowerCase(Locale.ROOT);
+    }
+}

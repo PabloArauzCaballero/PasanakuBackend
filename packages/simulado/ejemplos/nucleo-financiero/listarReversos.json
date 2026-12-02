@@ -16,6 +16,7 @@
             "tipo": "ANULACION",
             "motivo": "motivo",
             "montoReversado": "4.44",
+            "moneda": "BOB",
             "estado": "SOLICITADO",
             "solicitadaEn": "2026-01-15T10:30:00Z",
             "ejecutadaEn": "2026-01-15T10:30:00Z"
@@ -45,6 +46,7 @@
             "tipo": "ANULACION",
             "motivo": "motivo",
             "montoReversado": "4.44",
+            "moneda": "USD",
             "estado": "SOLICITADO",
             "solicitadaEn": "2026-01-15T10:30:00Z",
             "ejecutadaEn": "2026-01-15T10:30:00Z"

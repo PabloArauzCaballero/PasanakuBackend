@@ -1220,6 +1220,7 @@ COMMENT ON COLUMN nucleo_financiero.cierre_diario.fecha IS '[NEGOCIO] Fecha cale
 COMMENT ON COLUMN nucleo_financiero.cierre_diario.total_recaudado IS '[NEGOCIO] Importe monetario correspondiente a recaudado en `cierre_diario`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.cierre_diario.total_conciliado IS '[NEGOCIO] Importe monetario correspondiente a conciliado en `cierre_diario`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.cierre_diario.total_excepciones IS '[NEGOCIO] Importe monetario correspondiente a excepciones en `cierre_diario`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.cierre_diario.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN nucleo_financiero.cierre_diario.cantidad_pagos IS '[NEGOCIO] Atributo que representa cantidad pagos en el modelo de `cierre_diario`. [SISTEMA] integer, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.cierre_diario.cuadrado IS '[NEGOCIO] Atributo que representa cuadrado en el modelo de `cierre_diario`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.cierre_diario.cerrado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
@@ -1818,7 +1819,7 @@ Pero no es solo un número. Los campos que lo acompañan son los que la gente re
 
 `esElegiblePara(grupo)` es la función que conecta con M2: un grupo con `reputacionMinima = 600` filtra automáticamente. [SISTEMA] Esquema `transparencia`, servicio dueño `transparencia`.';
 COMMENT ON COLUMN transparencia.puntaje_reputacion.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN transparencia.puntaje_reputacion.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, restricción UNIQUE.';
+COMMENT ON COLUMN transparencia.puntaje_reputacion.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
 COMMENT ON COLUMN transparencia.puntaje_reputacion.modelo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `modelo_scoring`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `modelo_scoring`.';
 COMMENT ON COLUMN transparencia.puntaje_reputacion.puntaje IS '[NEGOCIO] Atributo que representa puntaje en el modelo de `puntaje_reputacion`. [SISTEMA] decimal(6,2), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN transparencia.puntaje_reputacion.nivel_confianza IS '[NEGOCIO] Atributo que representa nivel confianza en el modelo de `puntaje_reputacion`. [SISTEMA] varchar(20), obligatoria (NOT NULL), con índice B-tree.';
@@ -1837,7 +1838,7 @@ COMMENT ON COLUMN transparencia.puntaje_reputacion.calculado_en IS '[NEGOCIO] Ma
 COMMENT ON COLUMN transparencia.puntaje_reputacion.proximo_recalculo_en IS '[NEGOCIO] Marca temporal o fecha de proximo recalculo en `puntaje_reputacion`. [SISTEMA] timestamptz, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON TABLE transparencia.componente_score IS '[NEGOCIO] El desglose del puntaje por factor: valor crudo, normalizado, contribución y tendencia.. Es lo que hace **explicable** el score. Permite mostrar: "puntualidad: 340 puntos (subiendo); permanencia: 210 puntos (estable); incumplimientos: -80 puntos (mejorando)". Sin el desglose, el usuario ve un número que se mueve sin entender por qué, y eso genera desconfianza en el sistema mismo.
 
-`tendencia` es lo que convierte el score en algo accionable: saber que vas subiendo motiva; saber solo que tenés 640 no. [SISTEMA] Esquema `transparencia`, servicio dueño `transparencia`.';
+`tendencia` es lo que convierte el score en algo accionable: saber que vas subiendo motiva; saber solo que tenés 640 no. [SISTEMA] Esquema `transparencia`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `transparencia`.';
 COMMENT ON COLUMN transparencia.componente_score.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN transparencia.componente_score.puntaje_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `puntaje_reputacion`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `puntaje_reputacion`, con índice B-tree.';
 COMMENT ON COLUMN transparencia.componente_score.codigo_factor IS '[NEGOCIO] Código normalizado o mnemotécnico de factor. [SISTEMA] varchar(40), obligatoria (NOT NULL), restricción UNIQUE.';
@@ -1849,7 +1850,7 @@ COMMENT ON TABLE transparencia.snapshot_reputacion IS '[NEGOCIO] Una fotografía
 - `INGRESO_A_GRUPO`: con qué reputación entró. **Es lo que impide juzgarlo después con información que no existía cuando se lo aceptó.**
 - `CIERRE_DE_GRUPO`: con qué terminó, para medir el efecto del grupo.
 - `AUDITORIA`: estado en la fecha de una revisión.
-- `PERIODICO`: serie histórica para ver la evolución. [SISTEMA] Esquema `transparencia`, servicio dueño `transparencia`.';
+- `PERIODICO`: serie histórica para ver la evolución. [SISTEMA] Esquema `transparencia`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `transparencia`.';
 COMMENT ON COLUMN transparencia.snapshot_reputacion.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN transparencia.snapshot_reputacion.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
 COMMENT ON COLUMN transparencia.snapshot_reputacion.puntaje IS '[NEGOCIO] Atributo que representa puntaje en el modelo de `snapshot_reputacion`. [SISTEMA] decimal(6,2), obligatoria (NOT NULL).';
@@ -4159,6 +4160,7 @@ COMMENT ON COLUMN cumplimiento.beneficiario_final.porcentaje_participacion IS '[
 COMMENT ON COLUMN cumplimiento.beneficiario_final.tipo_control IS '[NEGOCIO] Atributo que representa tipo control en el modelo de `beneficiario_final`. [SISTEMA] varchar(30), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.beneficiario_final.verificado IS '[NEGOCIO] Atributo que representa verificado en el modelo de `beneficiario_final`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.beneficiario_final.registrado_en IS '[NEGOCIO] Marca temporal o fecha de registrado en `beneficiario_final`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.beneficiario_final.sustituido_en IS '[NEGOCIO] Marca temporal o fecha de sustituido en `beneficiario_final`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE cumplimiento.declaracion_origen_fondos IS '[NEGOCIO] Las tres declaraciones que el marco de prevención exige y que casi ningún sistema casero modela.. - **PEP**: si el cliente es una persona expuesta políticamente —o familiar o allegado— la relación exige debida diligencia reforzada y aprobación de nivel superior. Guardar cargo, institución, país y período es lo que permite saber cuándo deja de serlo.
 - **Beneficiario final**: quién controla realmente. Aplica sobre todo cuando el titular es una organización, una asociación o un grupo con personería.
 - **Origen de fondos**: para operaciones sobre umbral, la declaración de dónde salió la plata, con documento de respaldo y su hash. [SISTEMA] Esquema `cumplimiento`, servicio dueño `cumplimiento`.';

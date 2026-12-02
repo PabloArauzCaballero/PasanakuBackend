@@ -77,13 +77,21 @@ class ObligacionesDelParticipanteWebTest {
     private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo pagoConSaldo;
 
     private static ObligacionAPagar obligacion(UUID id, String pendiente, int dias) {
-        return new ObligacionAPagar(id, GRUPO, PERIODO, PARTICIPANTE, "APORTE_PERIODICO",
-                Dinero.de(pendiente, Moneda.BOB), "PENDIENTE", LocalDate.of(2026, 12, 10).plusDays(dias));
+        return new ObligacionAPagar(
+                id,
+                GRUPO,
+                PERIODO,
+                PARTICIPANTE,
+                "APORTE_PERIODICO",
+                Dinero.de(pendiente, Moneda.BOB),
+                "PENDIENTE",
+                LocalDate.of(2026, 12, 10).plusDays(dias));
     }
 
     @Test
-    @DisplayName("B-39 · 200: la obligacion propia con el saldo pendiente exacto, su moneda, vencimiento, estado y periodo;"
-            + " sin participanteId en la respuesta")
+    @DisplayName(
+            "B-39 · 200: la obligacion propia con el saldo pendiente exacto, su moneda, vencimiento, estado y periodo;"
+                    + " sin participanteId en la respuesta")
     void unaPropia() throws Exception {
         when(obligaciones.una(eq(OBLIGACION), any())).thenReturn(Optional.of(obligacion(OBLIGACION, "425.00", 0)));
 
@@ -103,7 +111,8 @@ class ObligacionesDelParticipanteWebTest {
     void unaAjena() throws Exception {
         when(obligaciones.una(eq(OBLIGACION), any())).thenReturn(Optional.empty());
 
-        mvc.perform(get("/aportes/obligaciones/{id}", OBLIGACION).with(Sesiones.comoOtro("PARTICIPANTE", "BILLETERA_VER")))
+        mvc.perform(get("/aportes/obligaciones/{id}", OBLIGACION)
+                        .with(Sesiones.comoOtro("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string(""));
     }
@@ -116,7 +125,8 @@ class ObligacionesDelParticipanteWebTest {
                 .andExpect(status().isForbidden());
         mvc.perform(get("/aportes/participantes/{id}/obligaciones-abiertas", PARTICIPANTE))
                 .andExpect(status().isUnauthorized());
-        mvc.perform(get("/aportes/participantes/{id}/obligaciones-abiertas", PARTICIPANTE).with(Sesiones.sinPermisos()))
+        mvc.perform(get("/aportes/participantes/{id}/obligaciones-abiertas", PARTICIPANTE)
+                        .with(Sesiones.sinPermisos()))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(obligaciones);
     }
@@ -145,7 +155,8 @@ class ObligacionesDelParticipanteWebTest {
     @Test
     @DisplayName("B-39 · 404 sin cuerpo: la participacion de otro usuario")
     void abiertasAjenas() throws Exception {
-        when(obligaciones.abiertas(eq(PARTICIPANTE), eq(20), any(), any(), any())).thenReturn(Optional.empty());
+        when(obligaciones.abiertas(eq(PARTICIPANTE), eq(20), any(), any(), any()))
+                .thenReturn(Optional.empty());
 
         mvc.perform(get("/aportes/participantes/{id}/obligaciones-abiertas", PARTICIPANTE)
                         .with(Sesiones.comoOtro("PARTICIPANTE", "BILLETERA_VER")))
