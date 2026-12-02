@@ -17,12 +17,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * B-08 · CU-71 recalcular el puntaje, con el rol de produccion ({@code svc_transparencia}).
+ * B-08 / R9-01 · CU-71 recalcular el puntaje, con el rol de produccion ({@code svc_transparencia}).
  *
- * <p>Recalcular reemplaza el puntaje vigente: borra el anterior y sus componentes (un solo puntaje por usuario,
- * R-REP-02) y escribe el nuevo. Las demas pruebas de CU-71 corren como el dueño de la base; con el rol real, sin
- * DELETE, el segundo calculo de cualquier usuario moria con 42501 y el puntaje quedaba congelado en el primero.
- * Los eventos de los que sale el puntaje son append-only y no se tocan.
+ * <p>Recalcular CIERRA la vigencia del puntaje anterior y escribe el nuevo (R-REP-02, CU-71 «se cierra la vigencia
+ * del puntaje anterior»): el anterior se conserva con su {@code modelo_id} y sus componentes, que son la unica copia
+ * de las mediciones con que se calculo. El rol del servicio no tiene DELETE sobre ninguna de las dos tablas.
  */
 class CU71RecalcularRolRealTest extends BaseDeTransparencia {
 
@@ -73,55 +72,101 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
         });
     }
 
-    @Test
-    @DisplayName(
-            "Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio ·"
-                    + " Entonces queda un solo puntaje, con los componentes del último cálculo, y los eventos intactos")
-    void recalcularReemplazaElPuntajeConElRolReal() {
-        UUID usuario = usuarioConHistorial();
-
-        recalcularComoServicio(usuario, "18", operador());
-        UUID primero = (UUID) dsl.fetchValue(
-                "SELECT id FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", usuario);
-        recalcularComoServicio(usuario, "12", operador());
-
-        assertThat(contar("SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", usuario))
-                .isEqualTo(1);
-        assertThat(contar("SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE id = ?", primero))
-                .isZero();
-        assertThat(contar(
-                        """
-                        SELECT count(*)::int FROM transparencia.componente_score c
-                          JOIN transparencia.puntaje_reputacion p ON p.id = c.puntaje_id
-                         WHERE p.usuario_id = ? AND c.valor_crudo = 12
-                        """,
-                        usuario))
-                .isEqualTo(1);
-        assertThat(contar("SELECT count(*)::int FROM transparencia.componente_score WHERE puntaje_id = ?", primero))
-                .isZero();
-        assertThat(contar("SELECT count(*)::int FROM transparencia.evento_reputacion WHERE usuario_id = ?", usuario))
-                .isEqualTo(3);
+    private int contarDe(String sql, Object... parametros) {
+        return contar(sql, parametros);
     }
 
     @Test
     @DisplayName(
-            "Con el permiso de borrado, la política de fila sigue mandando: una sesión de participante con el rol"
-                    + " real no borra el puntaje de nadie")
+            "Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio ·"
+                    + " Entonces queda un solo puntaje vigente, y el anterior se conserva con su vigencia cerrada,"
+                    + " su modelo y sus componentes, sin borrar nada")
+    void recalcularHistorizaElPuntajeConElRolReal() {
+        UUID usuario = usuarioConHistorial();
+
+        recalcularComoServicio(usuario, "18", operador());
+        UUID primero = (UUID) dsl.fetchValue(
+                "SELECT id FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta IS NULL",
+                usuario);
+        recalcularComoServicio(usuario, "12", operador());
+
+        // Un solo vigente, y es el nuevo.
+        assertThat(contarDe(
+                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion"
+                                + " WHERE usuario_id = ? AND vigente_hasta IS NULL",
+                        usuario))
+                .isEqualTo(1);
+        assertThat(contarDe(
+                        """
+                        SELECT count(*)::int FROM transparencia.componente_score c
+                          JOIN transparencia.puntaje_reputacion p ON p.id = c.puntaje_id
+                         WHERE p.usuario_id = ? AND p.vigente_hasta IS NULL AND c.valor_crudo = 12
+                        """,
+                        usuario))
+                .isEqualTo(1);
+        // El anterior sigue: vigencia cerrada justo donde empieza el nuevo, con su modelo y sus dos componentes.
+        assertThat(contarDe(
+                        """
+                        SELECT count(*)::int FROM transparencia.puntaje_reputacion viejo
+                          JOIN transparencia.puntaje_reputacion nuevo
+                            ON nuevo.usuario_id = viejo.usuario_id AND nuevo.vigente_hasta IS NULL
+                         WHERE viejo.id = ? AND viejo.vigente_hasta = nuevo.vigente_desde
+                           AND viejo.modelo_id IS NOT NULL
+                        """,
+                        primero))
+                .isEqualTo(1);
+        // Uno por factor del modelo, igual que el nuevo: el desglose del anterior queda entero.
+        int delNuevo = contarDe(
+                """
+                SELECT count(*)::int FROM transparencia.componente_score c
+                  JOIN transparencia.puntaje_reputacion p ON p.id = c.puntaje_id
+                 WHERE p.usuario_id = ? AND p.vigente_hasta IS NULL
+                """,
+                usuario);
+        assertThat(delNuevo).isPositive();
+        assertThat(contarDe("SELECT count(*)::int FROM transparencia.componente_score WHERE puntaje_id = ?", primero))
+                .isEqualTo(delNuevo);
+        assertThat(contarDe(
+                        "SELECT count(*)::int FROM transparencia.componente_score WHERE puntaje_id = ? AND valor_crudo = 18",
+                        primero))
+                .isEqualTo(1);
+        assertThat(contarDe("SELECT count(*)::int FROM transparencia.evento_reputacion WHERE usuario_id = ?", usuario))
+                .isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("El rol real no puede borrar puntajes ni componentes: la historia del puntaje no se destruye")
+    void elRolRealNoBorraLaHistoria() {
+        for (String tabla : new String[] {"transparencia.puntaje_reputacion", "transparencia.componente_score"}) {
+            assertThat(dsl.fetchValue("SELECT has_table_privilege('svc_transparencia', ?, 'DELETE')", tabla))
+                    .as(tabla)
+                    .isEqualTo(false);
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "La política de fila sigue mandando: una sesión de participante con el rol real no cierra la vigencia"
+                    + " de ningún puntaje")
     void laPoliticaDeFilaSigueMandando() {
         UUID usuario = usuarioConHistorial();
         recalcularComoServicio(usuario, "18", operador());
 
-        Integer borradas = transaccion.execute(t -> {
+        Integer cerradas = transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_transparencia");
             dsl.execute("SELECT set_config('app.rol', 'PARTICIPANTE', true)");
             dsl.execute("SELECT set_config('app.usuario_id', ?, true)", usuario.toString());
-            int n = dsl.execute("DELETE FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", usuario);
+            int n = dsl.execute(
+                    "UPDATE transparencia.puntaje_reputacion SET vigente_hasta = now() WHERE usuario_id = ?", usuario);
             t.setRollbackOnly();
             return n;
         });
 
-        assertThat(borradas).isZero();
-        assertThat(contar("SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", usuario))
+        assertThat(cerradas).isZero();
+        assertThat(contarDe(
+                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion"
+                                + " WHERE usuario_id = ? AND vigente_hasta IS NULL",
+                        usuario))
                 .isEqualTo(1);
     }
 }

@@ -92,10 +92,10 @@ class CU71RechazosTest extends BaseDeTransparencia {
                                tasa_incumplimiento, grupos_completados, grupos_abandonados,
                                incumplimientos_abiertos, antiguedad_meses, eventos_considerados,
                                modelo_version, now(), now(), now() + interval '30 days'
-                          FROM transparencia.puntaje_reputacion WHERE usuario_id = ?
+                          FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta IS NULL
                         """,
                         c.usuario()))
-                .contains("uq_puntaje_reputacion_usuario_id");
+                .contains("uq_puntaje_reputacion_vigente");
     }
 
     @Test
