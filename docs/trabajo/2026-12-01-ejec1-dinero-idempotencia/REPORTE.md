@@ -1,6 +1,6 @@
 # Reporte — EJEC1: reembolso con monto no positivo (B-01) y `clave_idempotencia` en tablas de dinero (B-02)
 
-> **AVANCE: 44 / 44 — 100,0 %.** (20 primera entrega + 8 ronda REV-1 + 6 ronda EJ1-N1 + 7 segunda vuelta REV-1 + 3 EJ1-N2 debido proceso)
+> **AVANCE: 49 / 49 — 100,0 %.** (20 primera entrega + 8 ronda REV-1 + 6 EJ1-N1 + 7 segunda vuelta REV-1 + 3 EJ1-N2 + 5 B-39)
 
 - Fecha: 2026-12-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec1-dinero-idempotencia` (base `dev` @ `da44e755`)
 - Peldaño de evidencia alcanzado: `TESTED` en backend (tests dirigidos + regresión de los 5 servicios contra PostgreSQL real, gates de bóveda y deriva en verde). No `VERIFIED`: no se ejercitó el camino HTTP de punta a punta con el servicio levantado ni Kafka real, ni la caída del dependido (regla 98.8.4); ver No cubierto
@@ -21,6 +21,38 @@
 | `garantia.movimiento_fondo` | **Faltaba**; dedupe solo por `eventoId`: el mismo recargo con otro `eventoId` acreditaba dos veces (rojo reproducido) | Columna + `uq_movimiento_fondo_clave` + clave derivada del hecho + captura |
 | `garantia.abono_recuperacion` | Faltaba; **sin escritor** en el código | Columna + `uq_abono_recuperacion_clave` (guarda de esquema) |
 | `entregas.deduccion_entrega` | Faltaba; **sin escritor** en el código (A6) | Columna + `uq_deduccion_entrega_clave` (guarda de esquema) |
+
+## B-39 · lectura de las obligaciones de quien paga (`aportes`) · 2026-12-02
+
+Pedido de la orquestadora (hallazgo de EJEC-3, propuesta `contrato-propuesto-obligaciones.yaml` en
+`claude/mvp-ejec3-movil-ciclo` @ 90a39346). La app no podía pagar: no había lectura de las obligaciones propias.
+
+- **Contrato** (`aportes.yaml`): `GET /aportes/obligaciones/{obligacionId}` (`consultarMiObligacion`) y
+  `GET /aportes/participantes/{participanteId}/obligaciones-abiertas` (`listarMisObligacionesAbiertas`, `limite` 1..60,
+  cursor `despuesDe`+`despuesDeId` por (vencimiento, id)). Schemas `ObligacionDelParticipante` (obligacionId, grupoId,
+  periodoId, tipo, `pendiente` = `saldo_pendiente` con su moneda, estado, vence) y `PaginaDeObligaciones`.
+  `@Permiso("BILLETERA_VER")`, como `consultarEstadoDelParticipante`.
+- **Diferencias con la propuesta de EJEC-3**: lo ajeno es **404** sin cuerpo (no 403), por el patrón F1.L1.M07 del
+  contrato; `nombreDelGrupo` **no** se devuelve (dato de `grupos`, regla 98.1; la app lo tiene de
+  `GET /grupos/participaciones`); el listado es una página con cursor (no un arreglo suelto); se agregan `periodoId` y
+  `tipo`; `vence` no es nulo (la columna es NOT NULL).
+- **Propiedad**: `obligacion_aporte` no tiene `usuario_id` (sin RLS de titular); la pertenencia la afirma `grupos` con
+  `PertenenciaDelParticipante` (fuera de la transacción, falla cerrado `AP-CU21-07`). "Abierta" = la misma definición que
+  `EstadoDelParticipanteRepositorio`.
+- **Pruebas**: `CU21ObligacionesDelParticipanteTest` (8, PostgreSQL real con **todas las conexiones en `svc_aportes`**;
+  control `current_user = svc_aportes`): saldo exacto (500 + 25 − 100 = 425.00 BOB), ajena e inexistente vacías,
+  abiertas ordenadas sin PAGADO/ANULADO, dos páginas sin repetir, `grupos` caído → `AP-CU21-07`.
+  `ObligacionesDelParticipanteWebTest` (6): 200 sin `participanteId` en la respuesta, 404 ajena sin cuerpo,
+  401/403, 400 por límite 0/61 y cursor incompleto. Evidencia `H8.S1-b39-tests.txt`.
+- **Artefactos**: clientes Angular/Dart regenerados (`generarClientes`; versionado solo el índice Dart, +8 exports),
+  Postman (`aportes` colección y humo; y `tarifas`, que arrastraba la descripción de la ronda 1 sin regenerar), catálogo
+  de operaciones (`servicios/auditoria/.../catalogo-operaciones.json` y `apps/backoffice/.../operaciones.json`,
+  **generado, fuera del alcance de archivos original: declarado**). El gateway ya enruta `/api/v1/aportes/**`.
+  Gates (`verificar_pruebas_web`, `inventario_endpoints --check`, `verificar_contratos_limites` con 0 hallazgos en
+  `aportes`, `verificar_criterios`, `verificar_boveda`, `validar_flujos`) exit 0. Regresión 1699/1699 con `--rerun`.
+- **No cubierto**: `grupos` real (la pertenencia se ejercitó contra un doble declarado en sus tres niveles; queda
+  verificar contra `grupos`); HTTP de punta a punta con los servicios levantados; el consumo desde la app
+  (`apps/movil`, de EJEC-3).
 
 ## EJ1-N2, parte de debido proceso (regla 91.4) · 2026-12-02
 
@@ -171,6 +203,11 @@ observaciones. Estado de cada hallazgo:
 | H7.S1.M1 | EJ1-N2: el imputado no ve su expediente con `svc_garantia` («no existe») | `integrationTest --tests '*CU25RolRealTest*' --rerun` | FAIL 2/6 · `evidencia/H7-ej1n2-titular.txt` |
 | H7.S1.M2 | Lectura por titular en la fuente; imputado presenta, otro no ve, no se resuelve a sí mismo | `--tests '*CU25*' --rerun` + `psql` | PASS 20/20 · ídem |
 | H7.S2.M1 | Regresión forzada, gates, push | por servicio con `--rerun` | PASS 1685/1685; gates exit 0 · `evidencia/H7-regresion.txt`, `evidencia/H7-gates.txt` |
+| H8.S1.M1 | Contrato de las dos lecturas; API generada compila | `generarApi` + `compileJava` | exit 0 · `evidencia/H8.S2-artefactos-y-gates.txt` |
+| H8.S1.M2 | Lectura con rol real `svc_aportes` y doble de `grupos` en 3 niveles | `integrationTest --tests '*CU21ObligacionesDelParticipanteTest*' --rerun` | PASS 8/8 · `evidencia/H8.S1-b39-tests.txt` |
+| H8.S1.M3 | Matriz web: 200, 404 ajena, 401, 403, 400 | `webTest --tests '*ObligacionesDelParticipanteWebTest*' --rerun` | PASS 6/6 · ídem |
+| H8.S2.M1 | Clientes, Postman, catálogo de operaciones; gates de contrato | ver archivo | exit 0 · `evidencia/H8.S2-artefactos-y-gates.txt` |
+| H8.S3.M1 | Regresión forzada de los 5 servicios | por servicio con `--rerun` | PASS 1699/1699 · `evidencia/H8.S3-regresion.txt` |
 
 ## A medias
 

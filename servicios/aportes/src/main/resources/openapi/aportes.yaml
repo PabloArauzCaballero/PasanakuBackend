@@ -398,6 +398,63 @@ paths:
         '404':
           description: El participante no es de quien pregunta; sin cuerpo, para no confirmar que existe
 
+  /aportes/obligaciones/{obligacionId}:
+    get:
+      operationId: consultarMiObligacion           # CU-21 · B-39, la vista de quien paga
+      summary: Una obligacion propia, con lo que falta pagar exacto
+      description: >-
+        Lo que la app necesita para pagar sin tomar el monto de la URL (regla 91.1.5): el saldo pendiente
+        exacto (esperado + recargo - pagado - condonado - cubierto por garantia) con su moneda, el vencimiento,
+        el estado y el periodo. Solo contesta si la obligacion es de la persona de la sesion: la pertenencia
+        participante -> usuario la afirma `grupos`, como en el cobro (F1.L1.M07). La de otra persona, o una que
+        no existe, es 404 sin cuerpo: no se confirma que exista.
+      parameters:
+        - name: obligacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La obligacion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObligacionDelParticipante' }
+        '404':
+          description: No existe o no es de quien pregunta; sin cuerpo, para no confirmar que existe
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE: grupos no contesto; no se afirma la pertenencia (falla cerrado)
+
+  /aportes/participantes/{participanteId}/obligaciones-abiertas:
+    get:
+      operationId: listarMisObligacionesAbiertas   # CU-21 · B-39
+      summary: Las obligaciones abiertas de una participacion propia, la que vence primero adelante
+      description: >-
+        Abiertas son las que todavia se deben pagar: PENDIENTE, PROGRAMADO, PAGADO_PARCIAL, VENCIDO y EN_MORA
+        (la misma definicion que `obligacionesAbiertas` de `consultarEstadoDelParticipante`). El identificador
+        es el `participanteId` de `grupos` (uno por grupo). Solo de la persona de la sesion (F1.L1.M07): la de
+        otra persona es 404. Paginado por cursor (vencimiento, id) ascendente: para la pagina siguiente se
+        mandan `proximoDespuesDe` y `proximoDespuesDeId` de la respuesta.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 60, default: 20 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no debe nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeObligaciones' }
+        '400':
+          description: limite fuera de 1..60, o cursor incompleto (despuesDe sin despuesDeId o al reves)
+        '404':
+          description: La participacion no es de quien pregunta; sin cuerpo, para no confirmar que existe
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE
+
   /aportes/grupos/{grupoId}/morosos:
     get:
       operationId: contarMorosos
@@ -668,6 +725,38 @@ components:
           type: array
           maxItems: 500
           items: { $ref: '#/components/schemas/ObligacionPendiente' }
+    ObligacionDelParticipante:
+      description: >-
+        B-39 · lo que la persona debe de UNA obligacion suya. Respuesta minima: nada de otros integrantes; el
+        nombre del grupo no va (es dato de `grupos`, la app lo tiene de `GET /grupos/participaciones`).
+      type: object
+      additionalProperties: false
+      required: [obligacionId, grupoId, periodoId, tipo, pendiente, estado, vence]
+      properties:
+        obligacionId: { type: string, format: uuid }
+        grupoId:      { type: string, format: uuid }
+        periodoId:    { type: string, format: uuid }
+        tipo:
+          type: string
+          enum: [AJUSTE_MANUAL, APORTE_FONDO_GARANTIA, APORTE_PERIODICO, COMISION_PLATAFORMA, RECARGO_MORA, REPOSICION_COBERTURA]
+        pendiente:
+          $ref: '#/components/schemas/Dinero'
+          description: saldo pendiente exacto, con su moneda (columna saldo_pendiente)
+        estado:
+          type: string
+          enum: [ANULADO, CONDONADO, CUBIERTO_POR_GARANTIA, EN_MORA, EN_VERIFICACION, EXONERADO, PAGADO, PAGADO_PARCIAL, PENDIENTE, PROGRAMADO, REPORTADO_POR_USUARIO, REPROGRAMADO, VENCIDO]
+        vence: { type: string, format: date }
+    PaginaDeObligaciones:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 60
+          items: { $ref: '#/components/schemas/ObligacionDelParticipante' }
+        proximoDespuesDe:   { type: string, format: date }
+        proximoDespuesDeId: { type: string, format: uuid }
     EstadoDelParticipante:
       type: object
       additionalProperties: false

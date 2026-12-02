@@ -210,3 +210,28 @@ Cambio mínimo: agregar `registro_incumplimiento` a `lectura_por_titular`.
 | H7.S1.M1 | Tests de rol real: imputado presenta; otro participante no ve; imputado no se resuelve a sí mismo | FALLA el primero con el código actual | `integrationTest --tests '*CU25RolRealTest*'` → FAIL pegado | HECHO · `evidencia/H7-ej1n2-titular.txt (rojo)` |
 | H7.S1.M2 | `registro_incumplimiento` en `lectura_por_titular` (fuente `Restricciones.md` → `extraer_sql.py`) | los tres pasan; con `svc_garantia`: PARTICIPANTE titular=1, otro=0, escritura del titular denegada | ídem → PASS + `psql` | HECHO · `evidencia/H7-ej1n2-titular.txt (verde + psql)` |
 | H7.S2.M1 | Regresión `--rerun`, gates, push y aviso | verde | regresión en serie | HECHO · `evidencia/H7-regresion.txt + evidencia/H7-gates.txt + push` |
+
+## H8 — B-39: lectura de las obligaciones del participante en `aportes` (pedido de la orquestadora, hallazgo de EJEC-3)
+**CA:** Dado un participante autenticado, cuando la app pide una obligación suya o sus obligaciones abiertas, entonces
+recibe importe pendiente exacto con moneda, vencimiento, estado y periodo; la de otra persona es 404 sin confirmar que
+existe; el listado está paginado.
+**DoD:** contrato + web test con matriz negativa + integración con rol real `svc_aportes`; clientes Angular/Dart,
+Postman y catálogo de operaciones regenerados; regresión.
+**Estado:** HECHO
+
+Descubrimiento: `obligacion_aporte` no tiene `usuario_id` (sin RLS de titular): la pertenencia participante → usuario
+es de `grupos` y se pregunta con `PertenenciaDelParticipante` (patrón F1.L1.M07: fuera de la transacción, falla
+cerrado, ajeno = 404). "Abierta" se toma de `EstadoDelParticipanteRepositorio` (`PENDIENTE`, `PROGRAMADO`, `EN_MORA`,
+`VENCIDO`, `PAGADO_PARCIAL`). `ObligacionPendiente` (primera cuota) solo trae id y monto: schema nuevo
+`ObligacionDelParticipante`. Paginación por cursor como `listarTarifarios`. `nombreDelGrupo` de la propuesta de EJEC-3
+NO se incluye: es dato de `grupos` (regla 98.1; la app ya lo tiene de `GET /grupos/participaciones`).
+Desvío de alcance: el catálogo de operaciones se escribe también en `apps/backoffice/...` (generado por
+`generar_catalogo_operaciones.py`); se regenera y se declara.
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | Contrato: `GET /aportes/obligaciones/{obligacionId}` y `GET /aportes/participantes/{participanteId}/obligaciones-abiertas` (paginado) | compila la API generada | `generarApi` + `compileJava` exit 0 | HECHO · `evidencia/H8.S2-artefactos-y-gates.txt (generarApi/compila)` |
+| H8.S1.M2 | Caso de uso de lectura + repositorio + controlador | propio → 200 con saldo_pendiente/moneda/vence/estado/periodo; ajeno → 404 | `integrationTest --tests '*ObligacionesDelParticipanteTest*'` (rol real `svc_aportes`) | HECHO · `evidencia/H8.S1-b39-tests.txt` |
+| H8.S1.M3 | Web test: 200, 404 ajeno, 401 sin token, 403 sin permiso, 400 límite inválido | matriz negativa | `webTest --tests '*ObligacionesDelParticipanteWebTest*'` | HECHO · `evidencia/H8.S1-b39-tests.txt` |
+| H8.S2.M1 | Clientes Angular/Dart, Postman, catálogo de operaciones regenerados; gates | sin divergencia | `generarClientes`, `generar_postman.py`, `generar_catalogo_operaciones.py`, `verificar_pruebas_web.py` | HECHO · `evidencia/H8.S2-artefactos-y-gates.txt` |
+| H8.S3.M1 | Regresión de los 5 servicios con `--rerun`, push y aviso | verde | regresión en serie | HECHO · `evidencia/H8.S3-regresion.txt + push` |

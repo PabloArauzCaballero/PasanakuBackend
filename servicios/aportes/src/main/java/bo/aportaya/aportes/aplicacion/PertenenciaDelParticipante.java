@@ -71,7 +71,8 @@ public class PertenenciaDelParticipante {
         return this.lectura.execute(t -> lectura.get());
     }
 
-    private boolean esDelUsuario(UUID participanteId, UUID periodoId) {
+    /** B-39 · tambien la usa la lectura de obligaciones: misma pregunta a {@code grupos}, mismo fallo cerrado. */
+    boolean esDelUsuario(UUID participanteId, UUID periodoId) {
         return grupos.admisibilidad(participanteId, periodoId)
                 .orElseThrow(() ->
                         new ErrorDeNegocio(CodigoError.de(21, 7), "No pudimos verificar ese dato: intentalo de nuevo."))
