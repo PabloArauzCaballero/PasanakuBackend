@@ -1,0 +1,8 @@
+# H14.S4.M1 regresion entregas --rerun-tasks (nube, 2026-12-02T19:25:13Z)
+$ ./gradlew :servicios:entregas:check webTest integrationTest testBarrido --rerun-tasks  → rc=0
+test: tests=62 fallas=0 errores=0 omitidas=0
+webTest: tests=100 fallas=0 errores=0 omitidas=0
+integrationTest: tests=169 fallas=0 errores=0 omitidas=0
+testBarrido: tests=2 fallas=0 errores=0 omitidas=0
+
+Corridas previas: (1) webTest 6 fallas — SeguridadWebTest no doblaba CU18VerificarPorOperador (TEST_BUG de cableado, sin tocar aserciones); (2) spotlessJavaCheck — formato aplicado con spotlessApply; (3) testBarrido 1 falla — CU18VerificacionPorOperadorTest 394 lineas > 300: partida en Base + CU18VerificacionPorOperadorTest (6) + CU18VerificacionPorOperadorRechazosTest (5), mismos casos.
