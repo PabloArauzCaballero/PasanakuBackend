@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 36 / 44 — 81,8 %.** (H8 retomado en la NUBE el 2026-12-02. Hecho en la nube: R12-17 re-verificado, R12-16, R12-14, avisos de B-58 encendidos contra el doble del pacto v2 (EJEC-8 no está en esta rama). En curso: R12-15 → regresión/CI. Siguen 5 `BLOQUEADO (DECISION_REQUIRED)`.)
+> **AVANCE: 37 / 44 — 84,1 %.** (H8 retomado en la NUBE el 2026-12-02. Hecho en la nube: R12-17 re-verificado, R12-16, R12-14, avisos de B-58 encendidos contra el doble del pacto v2, R12-15. En curso: regresión y réplica de CI. Siguen 5 `BLOQUEADO (DECISION_REQUIRED)`.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -64,6 +64,7 @@
 | H8.S3.M1 | R12-14: `notificaciones` fija `spring.kafka.consumer.auto-offset-reset: earliest`; un cobro publicado con el consumidor apagado (grupos sin offsets) se avisa al encender. La base de pruebas ya no fuerza `earliest` (tapaba el `latest` real) y cierra su contexto por clase | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80EncendidoSinOffsetsKafkaTest*"` | rojo con `latest` (esperando los avisos) → verde con el archivo → `evidencia/H8-S3-M1-r1214-offset.txt` |
 | H8.S4.M1 | B-58: pacto `aportes-notificaciones-aporte-cobrado.json` v2 (`grupoNombre` texto, `periodoNumero` entero ≥ 1, juntos u omitidos, espejo del v2 de EJEC-8); el borde lee el rótulo, sigue leyendo v1 y rechaza el rótulo mal formado. **Contra el doble** (ejemplo del pacto), no contra el productor real | `./gradlew :servicios:notificaciones:test --tests "*ConsumidorDeAvisosDelCicloKafkaTest*"` | PASS 26/26 → `evidencia/H8-S4-M1-pacto-v2.txt` |
 | H8.S4.M2 | B-58/D-1: el aviso «aporte registrado» lleva el grupo y el periodo del evento (nunca «(sin dato)»); un cobro v1 sin rótulo no se avisa y su aplicado no se reintenta; el consumidor queda ENCENDIDO por omisión (D-14). **Contra el doble** del pacto v2 | `./gradlew :servicios:notificaciones:test :servicios:notificaciones:integrationTest --tests "*CU80*"` | PASS (unit 60/60, CU80* 36/36 con 3 clases de Kafka real) → `evidencia/H8-S4-M2-avisos-con-rotulo.txt` |
+| H8.S5.M1 | R12-15: el respaldo de `cadena_respaldo` se decide al ENTREGAR: CU-80 encola el primer externo y deja el resto `CREADA`; CU-83, en la transacción que marca el envío, suprime el respaldo si el externo salió o confirma el siguiente si fue a la cola muerta (`RespaldoDeCanales`) | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Canales*"` (+ `*CU80*`, `*CU83*`) | PASS 5/5 (y 15 clases CU80/CU83 verdes) → `evidencia/H8-S5-M1-r1215-respaldo-al-entregar.txt` |
 
 ## A medias
 
@@ -230,7 +231,7 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 | D-6 | El aviso «acreditado» se dispara con `nucleo_financiero.aporte_aplicado` (el mayor ya movió el dinero) y no con `aportes.aporte_cobrado` (regla 91.3) | dueño de CU-80 |
 | D-7 | `aportaya.envios.max-intentos: 5` (intentos de CU-83 por envío) — política operativa, no regulatoria | dueño de CU-83 |
 | D-11 | R12-04: solo `APORTE_PERIODICO` (y el cobro sin `tipo`) se avisa con «aporte registrado»; los demás tipos no se avisan (no hay plantilla aprobada para ellos) | dueño de CU-80 |
-| D-12 | R12-08: un solo canal externo por hecho (el primero viable de `cadena_respaldo`); si ese envío falla en CU-83 NO se intenta el siguiente de la cadena (falta la conmutación en CU-83) | dueño de CU-80/CU-83 |
+| D-12 | R12-08/R12-15: un solo canal externo a la vez (el primero viable de `cadena_respaldo`); si ese envío va a la cola muerta de CU-83 se confirma el siguiente (con sus puertas de ese momento); si sale, el resto se suprime. Un envío que queda reintentándose mantiene el respaldo en espera hasta resolverse | dueño de CU-80/CU-83 |
 | D-9 | R5-12: lo que no es UUID canónico se reemplaza (no se intenta «arreglar»); un UUID en mayúsculas se propaga en minúsculas | dueño de plataforma |
 | D-10 | El reproceso de la DLT no se dispara solo: lo invoca operaciones cuando la causa está corregida (reprocesar sin corregir solo la devuelve a la DLT) | operaciones |
 | D-8 | Backoff de Kafka: 6 reintentos, 1 s inicial, ×2, techo 30 s (≈ 61 s) — configurable por `aportaya.kafka.reintentos.*` | operaciones |

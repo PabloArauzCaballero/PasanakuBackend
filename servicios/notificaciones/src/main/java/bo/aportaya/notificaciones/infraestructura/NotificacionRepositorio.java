@@ -182,6 +182,37 @@ public class NotificacionRepositorio {
                         f.get("contexto", JSONB.class).data()));
     }
 
+    /**
+     * R12-15: el canal externo del hecho que ya salio o esta en curso ({@code EN_COLA}, {@code PROGRAMADA},
+     * {@code ENVIADA}, {@code ENTREGADA}, {@code LEIDA}), si hay uno. Mientras haya, los demas externos son respaldo en
+     * espera. Solo los avisos preparados guardan el canal en {@code contexto}.
+     */
+    public Optional<String> externoEnCurso(DSLContext dsl, String prefijo) {
+        var canal = DSL.field("contexto->>'canal'", String.class);
+        return dsl.select(canal)
+                .from(DSL.table(DSL.name("notificaciones", "notificacion")))
+                .where(DSL.field("clave_deduplicacion", String.class).like(prefijo + "%"))
+                .and(DSL.field("estado").in("EN_COLA", "PROGRAMADA", "ENVIADA", "ENTREGADA", "LEIDA"))
+                .and(canal.isNotNull())
+                .and(canal.ne("IN_APP"))
+                .orderBy(DSL.field("clave_deduplicacion"))
+                .limit(1)
+                .fetchOptional(canal);
+    }
+
+    /** R12-15: la notificacion de un envio y su clave de deduplicacion (para hallar el hecho). */
+    public Optional<DeEnvio> deEnvio(DSLContext dsl, UUID envioId) {
+        return dsl.select(DSL.field("n.id", UUID.class), DSL.field("n.clave_deduplicacion", String.class))
+                .from(DSL.table(DSL.name("notificaciones", "envio_notificacion"))
+                        .as("e"))
+                .join(DSL.table(DSL.name("notificaciones", "notificacion")).as("n"))
+                .on(DSL.field("n.id").eq(DSL.field("e.notificacion_id")))
+                .where(DSL.field("e.id", UUID.class).eq(envioId))
+                .fetchOptional(f -> new DeEnvio(f.value1(), f.value2()));
+    }
+
+    public record DeEnvio(UUID notificacionId, String clave) {}
+
     /** Cuantas notificaciones tiene un hecho, en cualquier estado. */
     public int cuantasDe(DSLContext dsl, String prefijo) {
         return dsl.fetchCount(

@@ -143,16 +143,20 @@ public class CU80DespacharNotificacion {
         }
         // R12-08: la bandeja (IN_APP) primero; despues los canales externos en el orden de `cadena_respaldo`. Sale
         // por el PRIMERO que pase las puertas: los demas son respaldo, no un segundo mensaje del mismo hecho.
+        // R12-15: el respaldo se decide al ENTREGAR, no al encolar. Mientras el externo elegido este en curso, los
+        // demas
+        // quedan en CREADA; CU-83 los suprime si ese envio sale, o confirma el siguiente si va a la cola muerta
+        // (`RespaldoDeCanales`). Un externo ya en curso de una confirmacion anterior cuenta igual.
         pendientes.sort(java.util.Comparator.comparingInt(EntradaYPendiente::orden));
-        String externoQueSalio = null;
+        String externoQueSalio =
+                notificaciones.externoEnCurso(dsl, prefijoDelHecho).orElse(null);
         for (var item : pendientes) {
             EntradaDespacho entrada = item.entrada();
             UUID id = item.pendiente().id();
             boolean externo = !"IN_APP".equals(entrada.canal());
             if (externo && externoQueSalio != null) {
-                notificaciones.pasar(dsl, id, "CREADA", "SUPRIMIDA", ahora);
-                salidas.add(despacho.noSale(
-                        dsl, entrada, ctx, "Respaldo no necesario: el aviso ya salio por " + externoQueSalio + "."));
+                salidas.add(new SalidaDespacho(
+                        id, null, "CREADA", "Respaldo en espera de la entrega por " + externoQueSalio + ".", null));
                 continue;
             }
             DespachoDeAviso.Paso paso;
@@ -184,6 +188,20 @@ public class CU80DespacharNotificacion {
             }
         }
         return salidas;
+    }
+
+    /** R12-15: el externo elegido se entrego; los respaldos que esperaban en {@code CREADA} ya no hacen falta. */
+    public int suprimirRespaldosEn(DSLContext dsl, String prefijoDelHecho, String canalQueSalio, ContextoSesion ctx) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        int suprimidos = 0;
+        for (var p : notificaciones.pendientesDe(dsl, prefijoDelHecho)) {
+            EntradaDespacho e = entradaDe(p);
+            if (!"IN_APP".equals(e.canal()) && notificaciones.pasar(dsl, p.id(), "CREADA", "SUPRIMIDA", ahora)) {
+                despacho.noSale(dsl, e, ctx, "Respaldo no necesario: el aviso ya salio por " + canalQueSalio + ".");
+                suprimidos++;
+            }
+        }
+        return suprimidos;
     }
 
     /** Un aviso pendiente con su posicion: IN_APP primero, despues el orden de la cadena, y al final lo que no figura. */

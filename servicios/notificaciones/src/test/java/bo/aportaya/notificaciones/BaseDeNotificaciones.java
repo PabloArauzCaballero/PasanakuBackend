@@ -8,6 +8,7 @@ import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.AdaptadorMensajeria;
 import bo.aportaya.notificaciones.aplicacion.DespachoDeAviso;
 import bo.aportaya.notificaciones.aplicacion.EncoladoDeEnvio;
+import bo.aportaya.notificaciones.aplicacion.RespaldoDeCanales;
 import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.dominio.VentanaDeEnvio;
 import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio;
@@ -149,7 +150,8 @@ abstract class BaseDeNotificaciones {
                 java.time.Duration.ofMinutes(60),
                 java.time.Duration.ofMinutes(2),
                 adaptador,
-                new DataSourceTransactionManager(fuente));
+                new DataSourceTransactionManager(fuente),
+                new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()));
     }
 
     protected ContextoSesion contexto() {
