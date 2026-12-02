@@ -1,0 +1,13 @@
+commit 28b13bad9437d8380da75dcab7062eeff59860af
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (1.ª)
+exit=0
+ 
+(1 row)
+
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (2.ª)
+exit=0
+ 
+(1 row)
+
+$ tablas
+463
