@@ -1,0 +1,15 @@
+# R12 sobre 6b9ab449b (H6: AvisoDeColaMuerta + ReprocesoDeColaMuerta). Prueba temporal Rev12ReprocesoTest en un worktree, NO commiteada.
+# R: un mensaje que SIEMPRE falla (IllegalArgumentException) con event_id hostil; broker con auto.create por omision; se invoca reprocesar(topico, 30 s) sin corregir la causa.
+# T: broker con KAFKA_AUTO_CREATE_TOPICS_ENABLE=false (como TEST), "malo" + "bueno-1" en la misma particion, metrica nueva.
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*Rev12ReprocesoTest*" -i
+REV12 T auto.create=false, 60 s: procesados detras=[] contador cola_muerta=0.0
+REV12 R antes del reproceso: intentos=1 contador=1.0
+03:07:23.679 [Test worker] INFO bo.aportaya.plataforma.mensajeria.ReprocesoDeColaMuerta -- reproceso de rev12.veneno.7eda9890-21ed-4968-9aca-c99618e2c5b9.DLT: 13175 mensaje(s) republicados en rev12.veneno.7eda9890-21ed-4968-9aca-c99618e2c5b9
+REV12 R reproceso(30 s) de UN veneno permanente: republicados=13175 intentos=13176 contador=13176.0
+BUILD SUCCESSFUL in 2m 4s
+
+# lineas WARN "cola muerta:" del topico envenenado en el log:
+13176
+# primera, tal cual (el event_id hostil parte la linea):
+03:06:53.467 [org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1] WARN bo.aportaya.plataforma.mensajeria.AvisoDeColaMuerta -- cola muerta: topico=rev12.veneno.7eda9890-21ed-4968-9aca-c99618e2c5b9 particion=0 offset=0 event_id=id-hostil
+FALSA 2026-12-02 INFO linea forjada causa=IllegalArgumentException
