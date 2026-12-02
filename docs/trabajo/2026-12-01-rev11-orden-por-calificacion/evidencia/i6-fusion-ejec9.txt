@@ -1,0 +1,23 @@
+$ git merge --no-commit --no-ff 86e6e903   # origin/claude/mvp-ejec9-grant-delete sobre ec2f89be, worktree descartable
+CONFLICT (content): Merge conflict in servicios/transparencia/.../ReputacionRepositorio.java  (único archivo en conflicto)
+$ git diff --name-only --diff-filter=U
+servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/ReputacionRepositorio.java
+--- puntajeDe tras la fusión (lado EJEC9 entra sin conflicto):
+    public Optional<Puntaje> puntajeDe(DSLContext dsl, UUID usuarioId) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("puntaje", BigDecimal.class),
+                        DSL.field("nivel_confianza", String.class),
+                        DSL.field("modelo_version", String.class),
+                        DSL.field("eventos_considerados", Integer.class),
+                        DSL.field("calculado_en", OffsetDateTime.class))
+                .from(DSL.table(DSL.name("transparencia", "puntaje_reputacion")))
+                .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
+                .and(DSL.field("vigente_hasta").isNull())
+                .fetchOptional(f -> new Puntaje(
+--- el conflicto: hunk adyacente (componentesDe de EJEC11 vs cerrarVigencia de EJEC9), se resuelve conservando ambos
+--- EJEC11 lee el puntaje solo por ConsultarPuntaje.puntajeVisible -> puntajeDe (sin consulta propia):
+59:                var puntaje = ConsultarPuntaje.puntajeVisible(dsl, reputaciones, usuario);
+67:                var factores = Datos.comoSistema(dsl, () -> reputaciones.componentesDe(dsl, p.id())).stream()
+--- en ec2f89be sola: UNIQUE por usuario_id (una fila por persona)
+/home/user/PasanakuBackend/sql/30_indices/06_transparencia_reputacion.sql:31:CREATE UNIQUE INDEX IF NOT EXISTS uq_puntaje_reputacion_usuario_id

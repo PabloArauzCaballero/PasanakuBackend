@@ -1,0 +1,37 @@
+$ quién puede leer grupos.calificacion_turno (privilegios efectivos por rol de login/servicio)
+   rolname   | sel | ins | upd | del 
+-------------+-----+-----+-----+-----
+ rol_auditor | t   | f   | f   | f
+ svc_grupos  | t   | t   | f   | f
+(2 rows)
+
+$ RLS en la foto vs tablas vecinas
+      relname       | relrowsecurity | relforcerowsecurity 
+--------------------+----------------+---------------------
+ calificacion_turno | f              | f
+ cupo               | f              | f
+ participante       | t              | t
+ snapshot_sorteo    | f              | f
+ sorteo_turnos      | f              | f
+ turno              | f              | f
+(6 rows)
+
+  tablename   |        policyname        |      roles       | cmd |                                                                   qual                                                                    
+--------------+--------------------------+------------------+-----+-------------------------------------------------------------------------------------------------------------------------------------------
+ participante | pol_participante_titular | {rol_aplicacion} | ALL | ((usuario_id = aportes.fn_seg_usuario_actual()) OR aportes.fn_seg_rol_privilegiado() OR aportes.fn_seg_es_sistema() OR (EXISTS ( SELECT 1+
+              |                          |                  |     |    FROM grupos.alta_grupo ag                                                                                                             +
+              |                          |                  |     |   WHERE ((ag.grupo_id = participante.grupo_id) AND (ag.creador_id = aportes.fn_seg_usuario_actual())))))
+(1 row)
+
+$ la fuente del puntaje en transparencia (comparación)
+      relname       | relrowsecurity | relforcerowsecurity 
+--------------------+----------------+---------------------
+ componente_score   | f              | f
+ puntaje_reputacion | t              | t
+(2 rows)
+
+     tablename      |           policyname           | cmd |                                qual                                
+--------------------+--------------------------------+-----+--------------------------------------------------------------------
+ puntaje_reputacion | pol_puntaje_reputacion_titular | ALL | (aportes.fn_seg_rol_privilegiado() OR aportes.fn_seg_es_sistema())
+(1 row)
+

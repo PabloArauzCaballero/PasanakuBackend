@@ -1,0 +1,54 @@
+$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/rev11 ./gradlew --no-daemon --rerun-tasks :servicios:grupos:integrationTest --tests *CU137* --tests *CU20Test* --tests *CU69* :servicios:transparencia:integrationTest --tests *CalificacionesParaOrden* :servicios:transparencia:webTest --tests *CalificacionesParaOrden* --tests *SeguridadWebTest* --tests *PrivacidadDelPuntaje* :servicios:grupos:webTest --tests *OrdenDeCobro* --tests *TurnosController* --tests *GruposSubasta* :servicios:grupos:test --tests *OrdenPorCalificacion* --tests *CalificacionesPorHttp*
+Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+Ambiguous key name       : The one-to-many key grupos.fk_decision_ingreso_propuesta generates an inbound key method name decisionIngreso on table grupos.decision_ingreso which conflicts with the previously generated key method name for key grupos.fk_decision_ingreso_propuesta. Use a custom generator strategy to disambiguate the method names for ForeignKeyDefinition, InverseForeignKeyDefinition, and/or ManyToManyKeyDefinition, or simply turn off the feature. More information here:
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-generatorstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-matcherstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-implicit-join-paths/
+Ambiguous key name       : The one-to-many key grupos.fk_participante_invitado_por_id generates an inbound key method name participante on table grupos.participante which conflicts with the previously generated key method name for key grupos.fk_participante_invitado_por_id. Use a custom generator strategy to disambiguate the method names for ForeignKeyDefinition, InverseForeignKeyDefinition, and/or ManyToManyKeyDefinition, or simply turn off the feature. More information here:
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-generatorstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-matcherstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-implicit-join-paths/
+Ambiguous key name       : The one-to-many key grupos.fk_turno_permutado_con_turno_id generates an inbound key method name turno on table grupos.turno which conflicts with the previously generated key method name for key grupos.fk_turno_permutado_con_turno_id. Use a custom generator strategy to disambiguate the method names for ForeignKeyDefinition, InverseForeignKeyDefinition, and/or ManyToManyKeyDefinition, or simply turn off the feature. More information here:
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-generatorstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-matcherstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-implicit-join-paths/
+BUILD SUCCESSFUL in 2m 4s
+43 actionable tasks: 43 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+rc=0
+  bo.aportaya.grupos.ArquitecturaTest tests=5 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.dominio.OrdenPorCalificacionTest tests=5 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.infraestructura.clientes.CalificacionesPorHttpTest tests=6 failures=0 errors=0 skipped=0
+servicios/grupos/build/test-results/test: tests=16 skipped=0 failures=0 errors=0
+  bo.aportaya.grupos.web.TurnosControllerWebTest tests=2 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.web.GruposOrdenDeCobroWebTest tests=5 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.web.GruposSubastaWebTest tests=5 failures=0 errors=0 skipped=0
+servicios/grupos/build/test-results/webTest: tests=12 skipped=0 failures=0 errors=0
+  bo.aportaya.grupos.CU69IngresoCerradoTest tests=6 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69RolRealTest tests=1 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69EventoDeInicioTest tests=3 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69AceptacionIdempotenteTest tests=4 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69Test tests=15 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69ReglamentoAlIniciarTest tests=5 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69LimiteDeParticipacionesTest tests=2 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69IniciarGrupoTest tests=6 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.web.CU69CanjeOrdenWebTest tests=3 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69AceptacionDelReglamentoTest tests=4 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69FirmaSinCupoTest tests=3 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69ReciboDeIdentidadTest tests=2 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU137FallosYPrivacidadTest tests=7 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69FirmaYSorteoTest tests=5 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69CanjeTest tests=9 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU20Test tests=21 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU137AsignarOrdenPorCalificacionTest tests=6 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69RevocacionTest tests=8 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69EnlaceDeGrupoTest tests=10 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69EtapaContraTransparenciaTest tests=4 failures=0 errors=0 skipped=0
+  bo.aportaya.grupos.CU69IniciarGrupoConcurrenciaTest tests=2 failures=0 errors=0 skipped=0
+servicios/grupos/build/test-results/integrationTest: tests=126 skipped=0 failures=0 errors=0
+  bo.aportaya.transparencia.web.CalificacionesParaOrdenWebTest tests=4 failures=0 errors=0 skipped=0
+  Privacidad del puntaje y lectura de etapas (2026-10-30, regla 90.2.8) tests=10 failures=0 errors=0 skipped=0
+  bo.aportaya.transparencia.web.SeguridadWebTest tests=6 failures=0 errors=0 skipped=0
+servicios/transparencia/build/test-results/webTest: tests=20 skipped=0 failures=0 errors=0
+  bo.aportaya.transparencia.CalificacionesParaOrdenRepositorioTest tests=3 failures=0 errors=0 skipped=0
+servicios/transparencia/build/test-results/integrationTest: tests=3 skipped=0 failures=0 errors=0

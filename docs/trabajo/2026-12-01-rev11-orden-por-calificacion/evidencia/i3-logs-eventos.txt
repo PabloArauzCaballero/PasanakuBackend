@@ -1,0 +1,8 @@
+$ logs/bitácoras en el código nuevo o tocado por ec2f89be (main): toda llamada a BITACORA/log
+servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/clientes/CalificacionesPorHttp.java:73:            BITACORA.warn("calificaciones para el orden sin credencial de servicio: sin dato");
+grep: servicios/grupos/src/main/java/bo/aportaya/grupos/web/SorteoDelGrupo.java: No such file or directory
+$ Traza.marcarCasoDeUso en la ruta (qué se marca en la traza)
+45:        Traza.marcarCasoDeUso("CU-137", "calificaciones");
+$ payload de grupos.turnos_asignados (PublicacionDeTurnos)
+$ ¿la URL de la consulta lleva datos? (regla 90.2.2)
+79:            String ruta = RUTA + "?" + tanda.stream().map(u -> "usuarioId=" + u).collect(Collectors.joining("&"));

@@ -1,0 +1,38 @@
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check
+> Task :spotlessInternalRegisterDependencies
+> Task :servicios:transparencia:jacocoTestCoverageVerification
+> Task :servicios:transparencia:spotlessJava
+> Task :servicios:transparencia:cobertura
+> Task :servicios:transparencia:spotlessJavaCheck
+> Task :servicios:transparencia:spotlessKotlinGradle
+> Task :servicios:transparencia:spotlessKotlinGradleCheck
+> Task :servicios:transparencia:spotlessCheck
+> Task :servicios:transparencia:testBarrido
+> Task :servicios:grupos:jacocoTestCoverageVerification
+> Task :servicios:grupos:spotlessJava
+> Task :servicios:grupos:cobertura
+> Task :servicios:grupos:spotlessJavaCheck
+> Task :servicios:grupos:spotlessKotlinGradle
+> Task :servicios:grupos:spotlessKotlinGradleCheck
+> Task :servicios:grupos:spotlessCheck
+> Task :servicios:grupos:testBarrido FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+2 tests completed, 1 failed
+* What went wrong:
+BUILD FAILED in 2m 53s
+rc=1
+servicios/grupos/build/test-results/test: tests=129 skipped=0 failures=0 errors=0 []
+servicios/grupos/build/test-results/webTest: tests=180 skipped=0 failures=0 errors=0 []
+   testsuite name="bo.aportaya.grupos.CU137FallosYPrivacidadTest" tests="7" skipped="0" failures="0" errors="0"
+   testsuite name="bo.aportaya.grupos.CU137AsignarOrdenPorCalificacionTest" tests="6" skipped="0" failures="0" errors="0"
+servicios/grupos/build/test-results/integrationTest: tests=359 skipped=0 failures=0 errors=0 []
+servicios/transparencia/build/test-results/test: tests=27 skipped=0 failures=0 errors=0 []
+servicios/transparencia/build/test-results/webTest: tests=55 skipped=0 failures=0 errors=0 []
+servicios/transparencia/build/test-results/integrationTest: tests=150 skipped=0 failures=0 errors=0 []
+
+$ detalle del fallo de :servicios:grupos:testBarrido
+Expecting empty but was: ["test/java/bo/aportaya/grupos/CU20Test.java  303 lineas (limite 300)"]
+Expecting empty but was: ["test/java/bo/aportaya/grupos/CU20Test.java  303 lineas (limite 300)"]
+$ wc -l CU20Test.java en ec2f89be y en 54cfb980
+303 servicios/grupos/src/test/java/bo/aportaya/grupos/CU20Test.java
+293 (54cfb980)
