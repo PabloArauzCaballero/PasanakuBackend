@@ -1,6 +1,6 @@
 # Reporte — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
 
-> **AVANCE: 10 / 10 — 100 %.**
+> **AVANCE: 15 / 15 — 100 %.**
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec13-stepup-v2` (sin PR)
 - Contrato implementado: `docs/auditoria-produccion/contratos/step-up-jwt.md §v2`, tal como está en
@@ -24,6 +24,12 @@
 | H1.S4.M1 | Regresión de identidad | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue` | BUILD SUCCESSFUL — test 172 · webTest 231 · integrationTest 324 · 0 fallos · spotless + cobertura OK · `evidencia/h1-regresion-identidad.txt` |
 | H1.S4.M2 | CI de bóveda y contratos sobre el árbol commiteado | `bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | 15/15 `exit=0`, **FALLOS: ninguno** · `evidencia/h1-ci-pasos.txt` |
 | H1.S4.M3 | Reporte, push a la rama y aviso a la orquestadora | `git push -u origin claude/mvp-ejec13-stepup-v2` | ver mensaje de cierre |
+
+| H2.S1.M1 | R10-15 · `ActoDeGobierno` (19 actos) y atadura v2 de identidad: `aud=aportaya-identidad`, acto, recurso (salvo altas), sin monto | `--tests "*StepUp*"` | PASS — `StepUpV2Test` 9/9 (`evidenciaDeGobierno`, `gobiernoIncoherente`) · `evidencia/h2-dirigidos.txt` |
+| H2.S1.M2 | Puerto `consumir(actor, evidencia, acto, recurso)`; el validador de gobierno exige su aud/acto/recurso; la v1 (aud núcleo, sin acto) solo hasta `aportaya.step-up.gobierno.v1-hasta` (tope duro 2026-12-15T00:00:00Z, no arranca si es posterior o ilegible) | `--tests "*EvidenciaDeStepUpJwt*"` | PASS — `EvidenciaDeStepUpJwtTest` 8/8 |
+| H2.S1.M3 | Las 19 llamadas de gobierno pasan su acto y su recurso (roles, solicitudes, asignaciones, baja, usuarios internos, cuentas de servicio, recuperación, medidas, revelar dato) | `gradlew :servicios:identidad:compileTestJava` | exit 0 |
+| H2.S1.M4 | **Test negativo de reuso cruzado con emisión real** (`StepUpV2ReusoCruzadoTest`): v2 de retiro y de entrega rechazadas en los 19 actos; v2 de RETIRAR_ROL rechazada para otro rol, otro acto, otro usuario y reusada; aceptada una vez para lo suyo; un alta no sirve para otra alta; v2 de identidad rechazada por los verificadores de EJEC-10; v1 aceptada en convivencia y rechazada al terminar | `--tests "*StepUp*"` | PASS — 4/4 |
+| H2.S1.M5 | Regresión de identidad + CI | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue` · `ci_pasos.sh` | BUILD SUCCESSFUL — test 182 · webTest 231 · integrationTest 324 · barrido 3 · 0 fallos · FALLOS: ninguno · `evidencia/h2-regresion-identidad.txt`, `evidencia/h2-ci-pasos.txt` |
 
 ### Matriz de la prueba de contrato (`StepUpV2ContratoConsumidoresTest`)
 
@@ -90,6 +96,15 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
 
 ## No cubierto
 
+- **R10-15, portal**: el backoffice todavía manda la v1 a los actos de gobierno; funciona hasta `v1-hasta`
+  (2026-12-15). Desde esa fecha, si el portal no pide la v2 (`audiencia: aportaya-identidad`, su `acto` y su
+  `recurso`), los actos de gobierno se rechazan (falla cerrado). Las pruebas de integración existentes usan dobles
+  del puerto; el único camino v1 de punta a punta es el de convivencia.
+- **Test intermitente ajeno** (`CU01VerificacionCorreoTest.recorridoCompleto`, `TEST_BUG` preexistente): falló una
+  vez en la regresión de H2 y pasó en la corrida siguiente sin cambios. Causa demostrada por lectura de la política:
+  la clave fija `clave-fuerte-2026` choca con los 4 últimos dígitos aleatorios del teléfono o documento (~2/10 000).
+  Log: `evidencia/h2-regresion-flaky-cu01.log.txt`. No se tocó; quedó propuesta como tarea aparte.
+
 - **Consumidores reales**: la prueba de contrato usa una copia del código de EJEC-10 @ `ced6d9ea`; si EJEC-10 cambia
   su verificador en revisión, la copia queda vieja (está marcada con el SHA). No se ejercitó entregas/núcleo
   arrancados, ni el JWKS servido por HTTP, ni el consumo del `jti` en sus tablas reales.
@@ -117,9 +132,9 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
   abierto en A no se verifica en B. El "un solo uso" del desafío vale por réplica; el del `jti`, en cada consumidor.
 - **No hay registro de evidencias emitidas en identidad** (A1): no se puede auditar desde identidad qué evidencia v2
   se emitió para qué acto. Agregarlo exige tabla en `sql/` (fuera de alcance). Ver ambigüedad A1.
-- La evidencia v1 `ADMIN` que consume el propio gobierno de identidad sigue llevando `aud=aportaya-nucleo-financiero`
-  (por omisión de configuración); ya no sirve en núcleo (que exige `acto`) ni en entregas (otra `aud`), pero lo
-  limpio sería una audiencia `aportaya-identidad` propia — requiere cambio coordinado con el portal.
+- La v1 `ADMIN` (`aud=aportaya-nucleo-financiero`, sin acto) se sigue aceptando en el gobierno de identidad hasta
+  el 2026-12-15 (convivencia, A6); ya no sirve en núcleo ni en entregas. El portal tiene que migrar a la v2 de
+  identidad antes de esa fecha.
 
 ## Decisiones y ambigüedades
 
@@ -129,6 +144,8 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
 | A2 | Monto con exactamente dos decimales, sin signo, ≤ 12 dígitos enteros (`DECIMAL(14,2)`); neto `0.00` admitido. | Dueño de entregas (EJEC-10) |
 | A3 | Acto↔audiencia fijo según la tabla del §v2; la atadura exige `proposito=ADMIN`. | Dueño del contrato |
 | A4 | Vigencia de la evidencia acotada a `(0, PT5M]` al arrancar; se mantiene la misma clave de configuración. | — |
+| A6 | R10-15 · convivencia de la v1 en los actos de gobierno hasta 2026-12-15T00:00:00Z (mismo tope que entregas), porque el portal todavía la manda. | Orquestadora / Pablo |
+| A7 | R10-15 · las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO) se atan solo al acto: no hay recurso previo. ASIGNAR_ROL se ata al operador destinatario. | Orquestadora |
 | A5 | El estado del §v2 en `step-up-jwt.md` sigue diciendo "PROPUESTA … identidad todavía emite v1": el doc vive en la rama de EJEC-10 y no se tocó. Tras integrar ambas ramas, su dueño debería pasarlo a "implementado en identidad 1.1.0". | Orquestadora |
 
 ### Observaciones sobre el contrato de EJEC-10 (reportadas, no corregidas)
@@ -138,7 +155,8 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
 - El §v2 no fija el **formato** del `monto` (los consumidores comparan con `BigDecimal.compareTo`, así que `1500.0`
   y `1500.00` son iguales); identidad lo fija en dos decimales. Conviene escribirlo en el contrato.
 - El §v2 no dice que **el gobierno de identidad** deba rechazar una evidencia atada; sin eso el reuso cruzado seguía
-  abierto del lado de identidad. Quedó cerrado acá (H1.S1.M4); conviene agregarlo a la tabla de rechazos.
+  abierto del lado de identidad (R10-15). Quedó cerrado acá (H1.S1.M4 y H2): identidad tiene su propia audiencia
+  `aportaya-identidad` y sus actos; conviene agregarlo al contrato.
 - `entregas` toma su audiencia de `aportaya.step-up.audiencia` (por omisión `aportaya-entregas`): una mala
   configuración que la iguale a la de núcleo reabriría el reuso entre esos dos servicios. Sugerencia: fijarla como
   constante, igual que núcleo.
