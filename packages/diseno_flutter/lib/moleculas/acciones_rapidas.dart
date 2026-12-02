@@ -17,63 +17,87 @@ class AccionesRapidas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Tokens.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (i, a) in acciones.indexed)
-          Expanded(
-            child: Semantics(
-              button: true,
-              label: a.texto,
-              excludeSemantics: true,
-              child: HundidoAlTocar(
-                child: InkWell(
-                  onTap: a.onTap,
-                  customBorder: const StadiumBorder(),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Espacio.s1),
-                    child: Column(
-                      children: [
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: i == destacada ? t.verdeSolido : t.surface,
-                            border:
-                                Theme.of(context).brightness == Brightness.dark
-                                ? Border.all(color: t.border)
-                                : null,
-                            boxShadow: Elevacion.tarjeta(t),
-                          ),
-                          child: SizedBox.square(
-                            dimension: Tactil.minimo + Espacio.s2,
-                            child: Icon(
-                              a.icono,
-                              size: Espacio.s5,
-                              color: i == destacada
-                                  ? t.sobreVerdeSolido
-                                  : t.brandTexto,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: Espacio.s2),
-                        Text(
-                          a.texto,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          style: Tipo.cuerpoChico.copyWith(
-                            color: t.text2,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+          Expanded(child: _Accion(accion: a, destacada: i == destacada)),
+      ],
+    );
+  }
+}
+
+/// Un acceso. UX-M-16: con teclado, el círculo enfocado lleva un anillo de
+/// [Borde.foco] en `t.accent`; antes el foco era un halo gris casi invisible.
+class _Accion extends StatefulWidget {
+  const _Accion({required this.accion, required this.destacada});
+
+  final ({String texto, IconData icono, VoidCallback onTap}) accion;
+  final bool destacada;
+
+  @override
+  State<_Accion> createState() => _AccionState();
+}
+
+class _AccionState extends State<_Accion> {
+  bool _enfocada = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Tokens.of(context);
+    final a = widget.accion;
+    final destacada = widget.destacada;
+    final conAnillo =
+        _enfocada &&
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    return Semantics(
+      button: true,
+      label: a.texto,
+      excludeSemantics: true,
+      child: HundidoAlTocar(
+        child: InkWell(
+          onTap: a.onTap,
+          onFocusChange: (v) => setState(() => _enfocada = v),
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Espacio.s1),
+            child: Column(
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: destacada ? t.verdeSolido : t.surface,
+                    border: conAnillo
+                        ? Border.all(color: t.accent, width: Borde.foco)
+                        : Theme.of(context).brightness == Brightness.dark
+                        ? Border.all(color: t.border)
+                        : null,
+                    boxShadow: Elevacion.tarjeta(t),
+                  ),
+                  child: SizedBox.square(
+                    dimension: Tactil.minimo + Espacio.s2,
+                    child: Icon(
+                      a.icono,
+                      size: Espacio.s5,
+                      color: destacada ? t.sobreVerdeSolido : t.brandTexto,
                     ),
                   ),
                 ),
-              ),
+                const SizedBox(height: Espacio.s2),
+                Text(
+                  a.texto,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: Tipo.cuerpoChico.copyWith(
+                    color: t.text2,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
           ),
-      ],
+        ),
+      ),
     );
   }
 }
