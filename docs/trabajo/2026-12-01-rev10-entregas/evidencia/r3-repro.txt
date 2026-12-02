@@ -1,0 +1,8 @@
+# Reproduccion REV10 con el ROL REAL svc_entregas (SET LOCAL ROLE), base real (Testcontainers postgres:16), head 66a6bcc7.
+# Fuente de la prueba: r3-repro-fuente.java.txt (temporal, NO commiteada en servicios/; borrada tras correr).
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CURev10ReproTest*" -i | grep -E "REV10|BUILD"
+    REV10 R10-05 · dos refondeos del mismo pedido (sin clave en el caso de uso) -> eventos pozo_refondeado=2 confirmado=5500.00
+    REV10 B-48 · verificar(metodo=MICRODEPOSITO) por el PROPIO titular -> estado=VERIFICADA
+    REV10 B-48 · verificar(metodo=DECLARACION_TITULAR) por el PROPIO titular -> estado=VERIFICADA
+    REV10 R10-01 · orden=2b13e811-84f4-441c-a8d9-5ff8c57669cf estado=ENVIADA_A_PROVEEDOR esNueva=true · titular de la cuenta destino == emisor? true · == beneficiario? false
+BUILD SUCCESSFUL in 11s

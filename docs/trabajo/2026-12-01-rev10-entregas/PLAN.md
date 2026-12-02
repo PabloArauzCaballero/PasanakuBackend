@@ -1,0 +1,47 @@
+# Plan — REV10 · revisión ultra estricta de `claude/mvp-ejec10-entregas-stepup` (66a6bcc7)
+
+- Fecha: 2026-12-02 · Repos: PasanakuBackend (solo docs) · Predecesor: EJEC10 (`docs/trabajo/2026-12-01-ejec10-entregas-stepup/`)
+- Resultado observable: la orquestadora recibe `INFORME.md` con veredicto PASS/FAIL/BLOCKED por ítem (1–9 + B-48),
+  hallazgos `R10-NN` con severidad, archivo:línea, reproducción y corrección.
+- Kill-test: un ítem sin salida literal reproducida por esta sesión.
+
+## Alcance
+- IN: lectura del diff `origin/dev...66a6bcc7`, reproducción de tests (rol real, `--rerun-tasks`), `ci_pasos.sh` de ejec7,
+  greps de logs de la corrida, ataques con tokens manipulados vía tests existentes o pruebas ad hoc en scratchpad.
+- OUT: corregir código de producto. Solo se escribe en `docs/trabajo/2026-12-01-rev10-entregas/`.
+- Ambigüedades: ninguna al abrir.
+
+## H1 — Informe de revisión
+**CA:** Dado el head 66a6bcc7, cuando la orquestadora lee el INFORME, entonces cada ítem tiene veredicto con salida literal.
+**DoD:** INFORME.md + REPORTE.md en disco, push a `claude/mvp-rev10-entregas`, mensaje a la orquestadora.
+**Estado:** HECHO
+
+### H1.S1 — Reproducción
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Regresión entregas `--rerun-tasks` | 0 fallos | `./gradlew :servicios:entregas:check webTest integrationTest testBarrido --rerun-tasks` | HECHO |
+| H1.S1.M2 | Regresión núcleo `--rerun-tasks` | 0 fallos | ídem nucleo-financiero | HECHO |
+| H1.S1.M3 | `ci_pasos.sh` de ejec7 | «FALLOS: ninguno» | `bash ci_pasos.sh` | HECHO |
+| H1.S1.M4 | grep B-33 sobre logs de la corrida | 0 datos financieros | `grep` sobre reportes XML | HECHO |
+
+### H1.S2 — Revisión de código por ítem (1–7, 9, B-48)
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Separación de funciones (ítem 1) | veredicto con archivo:línea | lectura + prueba | HECHO |
+| H1.S2.M2 | Step-up (ítem 2) | ídem | ídem | HECHO |
+| H1.S2.M3 | mi-cobro + política RLS (ítem 3) | ídem | ídem | HECHO |
+| H1.S2.M4 | retiros por id (ítem 4) | ídem | ídem | HECHO |
+| H1.S2.M5 | refondeo (ítem 6) | ídem | ídem | HECHO |
+| H1.S2.M6 | compatibilidad de contratos (ítem 7) | ídem | `git diff` de los yaml | HECHO |
+| H1.S2.M7 | palabras del reporte (ítem 9) y B-48 | ídem | lectura | HECHO |
+
+### H1.S3 — Entrega
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | INFORME + REPORTE | existen con avance primero | `python3 .claude/hooks/report_gate.py --self-test` | HECHO |
+| H1.S3.M2 | push + aviso | rama remota existe | `git ls-remote` | HECHO |
+
+## Riesgos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| dockerd del contenedor cae | sin integrationTest | levantado a mano, se baja al cerrar |

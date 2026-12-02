@@ -1,0 +1,14 @@
+$ ./gradlew :servicios:nucleo-financiero:check :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:testBarrido --rerun-tasks --continue
+BUILD SUCCESSFUL in 3m 15s
+EXIT=0
+integrationTest {'tests': 524, 'skipped': 0, 'failures': 0, 'errors': 0}
+test {'tests': 109, 'skipped': 0, 'failures': 0, 'errors': 0}
+webTest {'tests': 118, 'skipped': 0, 'failures': 0, 'errors': 0}
+testBarrido {'tests': 4, 'skipped': 0, 'failures': 0, 'errors': 0}
+$ grep -c "SET LOCAL ROLE svc_" (pruebas nuevas)
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU11AprobacionStepUpTest.java:1
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU11ConsultarRetiroTest.java:1
+servicios/entregas/src/test/java/bo/aportaya/entregas/CU22MiCobroTest.java:1
+servicios/entregas/src/test/java/bo/aportaya/entregas/CU22RefondeoTest.java:1
+servicios/entregas/src/test/java/bo/aportaya/entregas/CU22StepUpTest.java:0
+servicios/entregas/src/test/java/bo/aportaya/entregas/BaseDeStepUp.java:1
