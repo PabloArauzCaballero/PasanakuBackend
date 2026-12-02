@@ -1373,6 +1373,261 @@
     }
   },
   {
+    "id": "src-consultarMiObligacion",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/aportes/obligaciones/{obligacionId}",
+    "operationId": "consultarMiObligacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Una obligacion propia, con lo que falta pagar exacto",
+    "explicacionNegocio": "Lo que la app necesita para pagar sin tomar el monto de la URL (regla 91.1.5): el saldo pendiente exacto (esperado + recargo - pagado - condonado - cubierto por garantia) con su moneda, el vencimiento, el estado y el periodo. Solo contesta si la obligacion es de la persona de la sesion: la pertenencia participante -> usuario la afirma `grupos`, como en el cobro (F1.L1.M07). La de otra persona, o una que no existe, es 404 sin cuerpo: no se confirma que exista.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarMiObligacion",
+      "campos": [
+        {
+          "nombre": "obligacionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro obligacionId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ObligacionDelParticipante",
+      "campos": [
+        {
+          "nombre": "obligacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo obligacionId de la operación"
+        },
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "periodoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoId de la operación"
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: AJUSTE_MANUAL, APORTE_FONDO_GARANTIA, APORTE_PERIODICO, COMISION_PLATAFORMA",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "pendiente",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pendiente de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ANULADO, CONDONADO, CUBIERTO_POR_GARANTIA, EN_MORA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "vence",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vence de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "obligacionId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tipo": "AJUSTE_MANUAL",
+      "pendiente": {
+        "monto": {},
+        "moneda": {}
+      },
+      "estado": "ANULADO",
+      "vence": "2026-10-20"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarMiObligacion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarMisObligacionesAbiertas",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/aportes/participantes/{participanteId}/obligaciones-abiertas",
+    "operationId": "listarMisObligacionesAbiertas",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Las obligaciones abiertas de una participacion propia, la que vence primero adelante",
+    "explicacionNegocio": "Abiertas son las que todavia se deben pagar: PENDIENTE, PROGRAMADO, PAGADO_PARCIAL, VENCIDO y EN_MORA (la misma definicion que `obligacionesAbiertas` de `consultarEstadoDelParticipante`). El identificador es el `participanteId` de `grupos` (uno por grupo). Solo de la persona de la sesion (F1.L1.M07): la de otra persona es 404. Paginado por cursor (vencimiento, id) ascendente: para la pagina siguiente se mandan `proximoDespuesDe` y `proximoDespuesDeId` de la respuesta.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMisObligacionesAbiertas",
+      "campos": [
+        {
+          "nombre": "participanteId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro participanteId"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeObligaciones",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDe",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDe de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "participanteId": "ejemplo-uuid",
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoDespuesDe": "2026-10-20",
+      "proximoDespuesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarMisObligacionesAbiertas`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-contarMorosos",
     "servicio": "src",
     "metodo": "GET",
@@ -41499,7 +41754,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Cierres diarios, del mas reciente al mas antiguo",
-    "explicacionNegocio": "Recaudado, conciliado, excepciones y si el dia cerro cuadrado. Los importes son cadena SIN moneda: cierre_diario no la modela (ambiguedad A-7). Cursor (fecha, id) descendente. Exige AUDITORIA_LEER.",
+    "explicacionNegocio": "Recaudado, conciliado, excepciones y si el dia cerro cuadrado. Los importes son cadena decimal y su moneda viaja en `moneda` (la del recaudo del dia, guardada al cerrar; null si el cierre es anterior a 1.6.0 o el dia no tuvo recaudo: «moneda no registrada», nunca BOB supuesto). Cursor (fecha, id) descendente. Exige AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -41744,7 +41999,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Reversos de transacciones, del mas reciente al mas antiguo",
-    "explicacionNegocio": "Para Tesoreria y Auditoria: tipo, estado, quien autorizo y monto (cadena SIN moneda: reverso_transaccion no la modela, A-7). Sin estados devuelve todos. Cursor (solicitadaEn, id) descendente. Exige AUDITORIA_LEER.",
+    "explicacionNegocio": "Para Tesoreria y Auditoria: tipo, estado, quien autorizo y monto (cadena decimal) con su `moneda`, la de la transaccion original del mayor. Sin estados devuelve todos. Cursor (solicitadaEn, id) descendente. Exige AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -47915,7 +48170,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Devolver una comision y emitir la nota de credito",
-    "explicacionNegocio": "La plata y el papel van atados. La factura NUNCA se edita (R-TAR-10): se emite una nota de credito con su propio CUF. El limite se mide contra lo ya devuelto.",
+    "explicacionNegocio": "La plata y el papel van atados. La factura NUNCA se edita (R-TAR-10): se emite una nota de credito con su propio CUF. El limite se mide contra lo ya devuelto. B-02 · R-TAR-18: la Idempotency-Key se persiste con la devolucion. Reintentar con la misma clave sobre el mismo devengo devuelve la MISMA devolucion (mismo devolucionId y nota, disponibleRestante de hoy) sin devolver ni emitir nada otra vez; la misma clave con otro monto u otra persona es 422 AP-CU33-01.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

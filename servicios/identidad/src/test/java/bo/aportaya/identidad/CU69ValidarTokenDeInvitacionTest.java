@@ -18,7 +18,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -36,7 +35,7 @@ class CU69ValidarTokenDeInvitacionTest {
         DataSource fuente = new DriverManagerDataSource(
                 contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         // El secreto de invitaciones es el mismo del emisor: el hash se firma con HMAC, no con SHA-256 a secas.
         var secretos = new SecretoDeInvitacion("secreto-sintetico-exclusivo-pruebas-cu69-validar-0");
         validar = new ValidarTokenDeInvitacion(new Datos(dsl), secretos);

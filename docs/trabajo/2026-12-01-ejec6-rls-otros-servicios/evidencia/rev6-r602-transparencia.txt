@@ -1,0 +1,24 @@
+# REV-6 R6-02 e item 3 — transparencia con svc_transparencia
+
+$ ./gradlew --continue :servicios:transparencia:test :servicios:transparencia:integrationTest --tests CUTransparenciaRolRealTest   # con el arreglo
+BUILD SUCCESSFUL in 22s
+
+$ ... integrationTest --tests CUTransparenciaRolRealTest   # SIN el comoSistema de SnapshotRepositorio (firma nueva conservada para compilar)
+CUTransparenciaRolRealTest > EJEC-6 · con svc_transparencia, A emite sobre SU foto pero no sobre la de OTRA persona (AP-CU75-01) FAILED
+    bo.aportaya.plataforma.dominio.ErrorDeNegocio: No hay una foto de reputacion de la cual emitir.
+CUTransparenciaRolRealTest > EJEC-6 · con svc_transparencia, la persona emite su certificado y un tercero lo verifica FAILED
+    bo.aportaya.plataforma.dominio.ErrorDeNegocio: No hay una foto de reputacion de la cual emitir.
+CUTransparenciaRolRealTest > REV-6 R6-02 · con svc_transparencia, el repositorio devuelve la foto de la SESION y nunca la de otra persona FAILED
+    Expecting Optional to contain a value but it was empty.
+5 tests completed, 3 failed
+> Task :servicios:transparencia:integrationTest FAILED
+BUILD FAILED in 13s
+
+$ ... integrationTest --tests CUTransparenciaRolRealTest   # mutacion M1: WHERE id = ? AND ?::uuid IS NOT NULL (sin filtro de titular)
+CUTransparenciaRolRealTest > EJEC-6 · con svc_transparencia, A emite sobre SU foto pero no sobre la de OTRA persona (AP-CU75-01) FAILED
+    Expecting code to raise a throwable.
+CUTransparenciaRolRealTest > REV-6 R6-02 · con svc_transparencia, el repositorio devuelve la foto de la SESION y nunca la de otra persona FAILED
+    Expecting an empty Optional but was containing value: {"antiguedad"="18 meses", "gruposCompletados"="3", "indicePuntualidad"="0.96", "insignias"="PRIMER_PASANAKU, PAGADOR_PUNTUAL", "nivel"="MUY_CONFIABLE", "puntaje"="780.00", "tomadoEn"=<fecha>}
+5 tests completed, 2 failed
+> Task :servicios:transparencia:integrationTest FAILED
+BUILD FAILED in 12s

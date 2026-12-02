@@ -37,14 +37,14 @@ describe('BandejaDeRetiros · [UI contra HTTP simulado] CU-11', () => {
     await responder(f, segunda, PAGINA_VACIA_ASC)
   })
 
-  it('aceptado: «Revisar y decidir» abre retiros/:ordenId con la fila; una orden propia no ofrece el botón', async () => {
+  it('aceptado: «Revisar y decidir» abre retiros/:ordenId SOLO con el id (UX-P-01: el detalle lo trae el servidor); una orden propia no ofrece el botón', async () => {
     const f = await montar(BandejaDeRetiros, ['RETIRO_APROBAR'])
     await responder(f, pedido(), { ...OK, items: [FILA, PROPIA] })
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
     const botones = [...(f.nativeElement as HTMLElement).querySelectorAll('button[apAccionDeFila]')]
     expect(botones).toHaveLength(1)
     ;(botones[0] as HTMLButtonElement).click()
-    expect(navegar).toHaveBeenCalledWith([FILA.ordenRetiroId], expect.objectContaining({ state: { retiro: FILA } }))
+    expect(navegar).toHaveBeenCalledWith([FILA.ordenRetiroId], expect.not.objectContaining({ state: expect.anything() }))
     expect(texto(f)).toContain('La pediste vos')
   })
 
