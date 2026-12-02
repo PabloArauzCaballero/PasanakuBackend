@@ -5,12 +5,16 @@ import { iniciarSesionDePrueba } from './apoyo/sesion-e2e'
 /**
  * UX-P-01 · aprobación de un retiro por enlace directo · **UI contra DOBLE** (`page.route`, datos SINTÉTICOS): la orden se
  * lee de la bandeja del servidor (no del estado de navegación) y la decisión se confirma con el neto antes de enviarse.
+ * B-59: la firma va con step-up v2 —desafío atado a acto + orden + lo solicitado— **contra doble** de identidad 1.1.0 y
+ * nucleo-financiero 1.7.0 (EJEC-13/EJEC-10, no integrados en esta rama; regla 65).
  */
 const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const ORDEN = U(1)
 const d = (monto: string) => ({ monto, moneda: 'BOB' })
 const FILA = { ordenRetiroId: ORDEN, cuentaBilleteraId: U(50), solicitadaPor: U(60), solicitado: d('1500.00'), costo: d('3.50'), neto: d('1496.50'), mfaVerificado: false, solicitadaEn: '2026-12-01T14:00:00Z', ventanaEnfriamientoHasta: '2026-12-02T14:00:00Z', puedeDecidir: true }
-const CAPTURAS = '../../docs/trabajo/2026-12-01-ejec4-portal-ciclo/evidencia/capturas-ux-p-01'
+const CAPTURAS = '../../docs/trabajo/2026-12-02-ejec15-portal-stepup-v2/evidencia/capturas-b59-retiro'
+const CODIGO = '123456'
+const EVIDENCIA = 'v2.'.padEnd(40, 'e')
 
 async function capturar(page: Page, nombre: string): Promise<void> {
   for (const v of [{ n: '390', w: 390, h: 844 }, { n: '768', w: 768, h: 1024 }, { n: '1440', w: 1440, h: 900 }]) {
@@ -28,14 +32,23 @@ async function capturar(page: Page, nombre: string): Promise<void> {
 type Pagina = { items: unknown[]; proximoFecha: string | null; proximoId: string | null }
 const unaPagina = (items: unknown[]) => (): Pagina => ({ items, proximoFecha: null, proximoId: null })
 
-async function abrir(page: Page, items: unknown[] | ((despuesDeId: string | null) => Pagina)): Promise<{ red: Vigilancia; aprobaciones: number }> {
+type Estado = { red: Vigilancia; aprobaciones: number; desafios: unknown[]; cuerpos: unknown[] }
+
+async function abrir(page: Page, items: unknown[] | ((despuesDeId: string | null) => Pagina), rechazoDelNucleo?: { status: number; codigo: string }): Promise<Estado> {
   const pagina = typeof items === 'function' ? items : unaPagina(items)
-  const estado = { red: vigilarRed(page), aprobaciones: 0 }
+  const estado: Estado = { red: vigilarRed(page), aprobaciones: 0, desafios: [], cuerpos: [] }
+  await page.route(/\/sesiones\/desafios$/, (r) => {
+    estado.desafios.push(r.request().postDataJSON())
+    return r.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ desafioId: 'd1', expiraEn: '2026-12-02T10:05:00Z' }) })
+  })
+  await page.route(/\/sesiones\/desafios\/d1\/verificacion$/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ evidencia: EVIDENCIA, expiraEn: '2026-12-02T10:05:00Z', jti: 'j1' }) }))
   await page.route(/\/billetera\/retiros(\?.*)?$/, (r) =>
     r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(pagina(new URL(r.request().url()).searchParams.get('despuesDeId'))) }),
   )
   await page.route(/\/billetera\/retiros\/[^/]+\/aprobacion$/, (r) => {
     estado.aprobaciones++
+    estado.cuerpos.push(r.request().postDataJSON())
+    if (rechazoDelNucleo) return r.fulfill({ status: rechazoDelNucleo.status, contentType: 'application/json', body: JSON.stringify({ codigo: rechazoDelNucleo.codigo, mensaje: 'CRUDO', trazaId: 't' }) })
     return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ordenRetiroId: ORDEN, estado: 'AUTORIZADA', aprobadaPor: 'e2e-operador' }) })
   })
   await iniciarSesionDePrueba(page, ['ver:operacion', 'RETIRO_APROBAR'], 'TESORERIA')
@@ -53,6 +66,12 @@ test('correcto: por enlace directo se ve lo que se decide y se confirma con el n
   await expect(page.getByText(U(60))).toBeVisible()
   await capturar(page, 'r1-detalle-del-servidor')
   await page.getByRole('radio', { name: 'Autorizar el retiro' }).check()
+  // B-59 · sin código no hay firma: el error queda junto al campo y no se abre la confirmación.
+  await page.getByRole('button', { name: 'Registrar mi decisión' }).click()
+  await expect(page.getByText('Escribí el código de 6 dígitos')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await capturar(page, 'r1b-falta-el-codigo')
+  await page.getByLabel('Código de 6 dígitos de tu aplicación de autenticación').fill(CODIGO)
   await page.getByRole('button', { name: 'Registrar mi decisión' }).click()
   const dialogo = page.getByRole('dialog')
   await expect(dialogo).toContainText('Bs 1.496,50')
@@ -66,15 +85,36 @@ test('correcto: por enlace directo se ve lo que se decide y se confirma con el n
   await dialogo.getByRole('button', { name: 'Autorizar el retiro' }).click()
   await expect(page.getByText('Registrado: la orden quedó autorizada')).toBeVisible()
   expect(estado.aprobaciones).toBe(1)
+  // La firma se ató a la orden y a lo SOLICITADO (1500.00, no el neto mostrado), y la evidencia viajó en la aprobación.
+  expect(estado.desafios).toEqual([{ proposito: 'ADMIN', audiencia: 'aportaya-nucleo-financiero', acto: 'APROBAR_RETIRO', recurso: ORDEN, monto: '1500.00', moneda: 'BOB' }])
+  expect(estado.cuerpos).toEqual([{ desenlace: 'AUTORIZADA', evidenciaMfa: EVIDENCIA }])
+  await capturar(page, 'r2b-registrada')
   await afirmarRed(estado.red, [])
+})
+
+test('inválido (B-59): la evidencia no sirve (422 AP-CU11-07): el error va al código y se conserva la decisión', async ({ page }) => {
+  const estado = await abrir(page, [FILA], { status: 422, codigo: 'AP-CU11-07' })
+  await expect(page.locator('ap-resumen-de-retiro').getByText('Bs 1.496,50')).toBeVisible()
+  await page.getByRole('radio', { name: 'Rechazar el retiro' }).check()
+  await page.getByLabel('Código de 6 dígitos de tu aplicación de autenticación').fill(CODIGO)
+  await page.getByRole('button', { name: 'Registrar mi decisión' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Rechazar el retiro' }).click()
+  await expect(page.getByText('El código no sirve para esta decisión')).toBeVisible()
+  await expect(page.getByText('CRUDO')).toHaveCount(0)
+  await expect(page.getByRole('radio', { name: 'Rechazar el retiro' })).toBeChecked()
+  expect(estado.desafios).toEqual([expect.objectContaining({ acto: 'RECHAZAR_RETIRO', recurso: ORDEN, monto: '1500.00' })])
+  await capturar(page, 'r5-evidencia-rechazada')
+  await afirmarRed(estado.red, [{ estado: 422, metodo: 'POST', ruta: /\/billetera\/retiros\/[^/]+\/aprobacion$/, codigo: 'AP-CU11-07', motivo: 'doble: el núcleo rechaza la evidencia (nivel inválido, regla 65)' }])
 })
 
 test('inválido: una orden que ya no está en revisión no se puede decidir', async ({ page }) => {
   const estado = await abrir(page, [])
   await expect(page.getByText('no está esperando una segunda firma')).toBeVisible()
   await page.getByRole('radio', { name: 'Autorizar el retiro' }).check()
+  await page.getByLabel('Código de 6 dígitos de tu aplicación de autenticación').fill(CODIGO)
   await page.getByRole('button', { name: 'Registrar mi decisión' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(estado.desafios).toEqual([])
   expect(estado.aprobaciones).toBe(0)
   await capturar(page, 'r3-no-esta-en-revision')
   await afirmarRed(estado.red, [])
