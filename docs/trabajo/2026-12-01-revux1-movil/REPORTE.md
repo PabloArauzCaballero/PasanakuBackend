@@ -1,6 +1,6 @@
 # Reporte — REV-UX-1 móvil: auditoría UX/UI del ciclo central
 
-> **AVANCE: 9 / 11 — 81,8 %.**
+> **AVANCE: 11 / 11 — 100 %.**
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME-UX.md](./INFORME-UX.md) · Rama: `claude/mvp-revux1-movil`
 - Peldaño de evidencia alcanzado: **VERIFIED_FUNCTIONAL_ONLY + prueba visual en web** sobre lo
@@ -20,6 +20,8 @@
 | H1.S2.M4 | Capturas billetera/recarga + error/carga/vacío | idem | PASS: `evidencia/billetera-*`, `evidencia/recargar-*`, `evidencia/grupo-error-*`, `evidencia/grupo-carga-*`, `evidencia/grupos-lista-vacia-*` |
 | H1.S2.M5 | Texto 200 %, teclado, formulario | `node pruebas-extra.js` | PASS: `escala html 32px` · `POST /grupos enviados: 1` · `evidencia/texto200-*`, `evidencia/teclado-*` |
 | H1.S3.M1 | INFORME-UX.md con 26 hallazgos | chequeo de rutas citadas | PASS: `citadas: 49 faltantes: 0`; `grep -c '^### UX-M-' = 26` |
+| H1.S3.M2 | Push de docs y capturas | `git push -u origin claude/mvp-revux1-movil` | PASS: `* [new branch] claude/mvp-revux1-movil` (commit 992289ff, 191 archivos, solo `docs/trabajo/2026-12-01-revux1-movil/`) |
+| H1.S3.M3 | Mensaje a la orquestadora (≤25 líneas) | `send_message session_01979NUjuGtxGjtpR6w8PLXu` | PASS: `{"status":"delivered"}` |
 
 ## A medias
 ninguna
@@ -27,8 +29,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S3.M2 | TODO al escribir este reporte | `git push -u origin claude/mvp-revux1-movil` (siguiente paso del turno) |
-| H1.S3.M3 | TODO al escribir este reporte | `send_message` a la orquestadora (siguiente paso del turno) |
+| ninguna | — | — |
 
 ## Evidencia
 ```text
@@ -73,4 +74,4 @@ grupo-error consola-errores: 1 no2xx: 503 GET /grupos/…/detalle               
   decisión de diseño de API para EJEC-3/dueño de `grupos`, no solo de pantalla.
 
 ## Procesos que quedan corriendo
-Simulado (`:4010`) y servidor estático (`:8090`) se bajan al cerrar el turno (ver mensaje final).
+Ninguno: el simulado (`:4010`) y el servidor estático (`:8090`) se bajaron al cerrar (`pkill`).
