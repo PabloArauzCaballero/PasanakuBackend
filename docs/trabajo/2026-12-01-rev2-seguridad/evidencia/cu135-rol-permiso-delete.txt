@@ -1,0 +1,21 @@
+$ BEGIN; SET LOCAL ROLE svc_identidad; DELETE FROM identidad.rol_permiso WHERE false; ROLLBACK;
+BEGIN
+SET
+ERROR:  permission denied for table rol_permiso
+ROLLBACK
+                .onConflictDoNothing()
+                .execute();
+    }
+
+    public void quitarPermisos(DSLContext dsl, UUID rolId, Collection<String> codigos) {
+        if (codigos.isEmpty()) {
+            return;
+        }
+        dsl.deleteFrom(ROL_PERMISO)
+                .where(ROL_PERMISO.ROL_ID.eq(rolId))
+                .and(ROL_PERMISO.PERMISO_ID.in(
+                        dsl.select(PERMISO.ID).from(PERMISO).where(PERMISO.CODIGO.in(codigos))))
+                .execute();
+    }
+
+    /** Quienes tienen hoy una asignacion vigente de este rol. */

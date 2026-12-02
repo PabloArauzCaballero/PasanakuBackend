@@ -1,0 +1,11 @@
+$ psql: svc_notificaciones sobre notificaciones.cola_envio
+INSERT,SELECT,UPDATE
+$ BEGIN; SET LOCAL ROLE svc_notificaciones; DELETE FROM notificaciones.cola_envio WHERE false; ROLLBACK;
+BEGIN
+SET
+ERROR:  permission denied for table cola_envio
+ROLLBACK
+$ grep llamadores de aColaMuerta / sacarDeLaCola
+servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/CU83DespacharLote.java:98:                    envios.aColaMuerta(dsl, item.colaId(), item.envioId(), "SIN_PROVEEDOR_PARA_CANAL", "{}", ahora);
+servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/CU83DespacharLote.java:109:                    envios.sacarDeLaCola(dsl, item.colaId());
+servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/CU83DespacharLote.java:131:                    envios.aColaMuerta(dsl, item.colaId(), item.envioId(), "AGOTADOS_LOS_REINTENTOS", "{}", ahora);

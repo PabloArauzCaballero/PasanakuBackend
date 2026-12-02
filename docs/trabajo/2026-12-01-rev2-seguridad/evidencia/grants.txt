@@ -1,0 +1,9 @@
+$ psql (pg-jooq, sql/aplicar.sql de 77e073b9): grants de svc_notificaciones / svc_identidad
+svc_identidad identidad.evidencia_step_up_consumida INSERT,SELECT
+svc_identidad identidad.factor_mfa INSERT,SELECT,UPDATE
+svc_identidad identidad.rol_permiso INSERT,SELECT,UPDATE
+svc_identidad identidad.token_verificacion INSERT,SELECT,UPDATE
+svc_notificaciones notificaciones.evento_consumido INSERT,SELECT
+svc_notificaciones notificaciones.notificacion INSERT,SELECT,UPDATE
+$ psql: grants svc_identidad sobre identidad.borrador_onboarding
+DELETE,INSERT,SELECT,UPDATE

@@ -1,0 +1,18 @@
+## ANTES: CU134ConsultarParticipante, CU134GestionarMedida, CU134LiberarEntrega y EfectosDeMedida de origin/dev (temporal, git checkout)
+$ ./gradlew :servicios:identidad:integrationTest --tests '*CU134StepUpConRolRealTest'
+EXIT=1
+CU134StepUpConRolRealTest > rls: con el rol real, decidir una medida gasta la evidencia del responsable y la medida queda firme FAILED
+CU134StepUpConRolRealTest > rls: con el rol real, revelar el telefono gasta la evidencia y deja la lectura en el rastro (sin 42501) FAILED
+CU134StepUpConRolRealTest > rls: con el rol real, la misma evidencia no revela un segundo dato (AP-CU134-03) FAILED
+3 tests completed, 3 failed
+$ grep -o 'row-level security[^&]*\|42501\|violates[^&]*' build/test-results/integrationTest/*CU134StepUp*.xml | sort | uniq -c
+      1 42501
+      9 violates row-level security policy for table
+(mensaje: insert into "identidad"."evidencia_step_up_consumida" ...)
+
+## DESPUÉS (HEAD 77e073b9)
+$ ./gradlew :servicios:identidad:integrationTest --tests '*CU09RecuperacionConRolRealTest' --tests '*CU134StepUpConRolRealTest' --tests '*CU08ListadoDelPersonalTest'
+BUILD SUCCESSFUL
+CU08ListadoDelPersonalTest 2 0 0 0
+CU09RecuperacionConRolRealTest 3 0 0 0
+CU134StepUpConRolRealTest 3 0 0 0

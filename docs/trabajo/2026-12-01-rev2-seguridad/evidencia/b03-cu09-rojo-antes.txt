@@ -1,0 +1,11 @@
+## ANTES: ReglasDeGobierno.exigirStepUp con el consumo SIN conContexto (cuerpo previo a #556; 1 línea revertida temporalmente)
+-        boolean consumida = datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidencia));
++        boolean consumida = evidencias.consumir(ctx.usuarioId(), evidencia);
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU09RecuperacionConRolRealTest"
+EXIT=1
+CU09RecuperacionConRolRealTest > rls: con el rol real, la misma evidencia en una segunda aprobacion se rechaza con AP-CU08-09 FAILED
+CU09RecuperacionConRolRealTest > rls: con el rol real, quien pidio no aprueba lo suyo (AP-CU09-09) y su evidencia no queda gastada FAILED
+CU09RecuperacionConRolRealTest > rls: con el rol real, aprobar consume la evidencia del aprobador y deja la solicitud APROBADA (sin 42501) FAILED
+3 tests completed, 3 failed
+> Task :servicios:identidad:integrationTest FAILED
+RLS:       8 violates row-level security policy for table 

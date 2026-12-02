@@ -1,0 +1,62 @@
+$ git grep -nE "usuarios-internos/[^\"]*/roles|/roles\b" -- apps clientes packages postman landing carga scripts herramientas tools servicios contratos | grep -viE "test|\.md|generated" (filtrado a PUT/roles de usuarios internos)
+apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:28649:    "id": "src-asignarRolesUsuarioInterno",
+apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:28652:    "ruta": "/usuarios-internos/{id}/roles",
+apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:28653:    "operationId": "asignarRolesUsuarioInterno",
+apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:28865:      "paso": "Paso operativo `asignarRolesUsuarioInterno`",
+apps/backoffice/src/app/rutas/sistemas/textos.ts:37:    asignarRoles: 'Asignar roles',
+packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json:3:  "operacion": "asignarRolesUsuarioInterno",
+packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json:5:  "ruta": "/usuarios-internos/{id}/roles",
+packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json:126:        "trazaId": "traza-asignarRolesUsuarioInterno-rechazo"
+postman/coleccion/identidad.postman_collection.json:3523:      "name": "asignarRolesUsuarioInterno · Actualizar roles de un usuario interno con motivo (CU-08) — DEPRECADO",
+postman/coleccion/identidad.postman_collection.json:3537:          "raw": "{{base_url}}{{prefijo_api}}/usuarios-internos/:id/roles",
+postman/coleccion/identidad.postman_collection.json:3554:        "description": "## Actualizar roles de un usuario interno con motivo (CU-08) — DEPRECADO\n\nDEPRECADO desde 2026-11-24 (GU-05): reemplazado por asignarRo
+postman/humo/identidad.humo.postman_collection.json:10661:      "name": "asignarRolesUsuarioInterno · Actualizar roles de un usuario interno con motivo (CU-08) — DEPRECADO",
+postman/humo/identidad.humo.postman_collection.json:10678:              "raw": "{{base_url}}{{prefijo_api}}/usuarios-internos/:id/roles",
+postman/humo/identidad.humo.postman_collection.json:10777:              "raw": "{{base_url}}{{prefijo_api}}/usuarios-internos/:id/roles",
+postman/humo/identidad.humo.postman_collection.json:10842:              "raw": "{{base_url}}{{prefijo_api}}/usuarios-internos/:id/roles",
+postman/humo/identidad.humo.postman_collection.json:10911:              "raw": "{{base_url}}{{prefijo_api}}/usuarios-internos/:id/roles",
+postman/humo/identidad.humo.postman_collection.json:10965:      "description": "Humo de `asignarRolesUsuarioInterno`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:11415:       "ruta": "/usuarios-internos/{id}/roles",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:11416:       "operationId": "asignarRolesUsuarioInterno"
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:48484:       "ruta": "/usuarios-internos/{id}/roles",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:48485:       "operationId": "asignarRolesUsuarioInterno"
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:51159:       "ruta": "/usuarios-internos/{id}/roles",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:51160:       "operationId": "asignarRolesUsuarioInterno"
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:52082:       "ruta": "/usuarios-internos/{id}/roles",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:52083:       "operationId": "asignarRolesUsuarioInterno"
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:53553:       "ruta": "/usuarios-internos/{id}/roles",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:53554:       "operationId": "asignarRolesUsuarioInterno"
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:53649:       "ruta": "/usuarios-internos/{id}/roles",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:53650:       "operationId": "asignarRolesUsuarioInterno"
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:53909:       "ruta": "/usuarios-internos/{id}/roles",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:53910:       "operationId": "asignarRolesUsuarioInterno"
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:57923:       "ruta": "/usuarios-internos/{id}/roles",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:57924:       "operationId": "asignarRolesUsuarioInterno"
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:58050:       "ruta": "/usuarios-internos/{id}/roles",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:58051:       "operationId": "asignarRolesUsuarioInterno"
+servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:28649:    "id": "src-asignarRolesUsuarioInterno",
+servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:28652:    "ruta": "/usuarios-internos/{id}/roles",
+servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:28653:    "operationId": "asignarRolesUsuarioInterno",
+servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:28865:      "paso": "Paso operativo `asignarRolesUsuarioInterno`",
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/GestionarUsuariosInternos.java:185:    public UsuarioInternoDetalle asignarRoles(UUID id, EntradaAsignarRolesUsuarioInterno entrada, ContextoSesion ctx) 
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/GestionarUsuariosInternos.java:191:            UsuarioInternoDetalle detalle = repositorio.asignarRoles(dsl, id, entrada, ctx.usuarioId(), ahora);
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/GestionarUsuariosInternos.java:276:                "origen", "PUT /usuarios-internos/{id}/roles");
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RotacionDeRolesInternos.java:22: * Lleva los roles de un usuario interno al conjunto pedido por {@code PUT /usuarios-internos/{id}/roles}
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuariosInternosRepositorio.java:169:    public UsuarioInternoDetalle asignarRoles(
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/UsuariosInternosController.java:93:    public ResponseEntity<UsuarioInternoDetalle> asignarRolesUsuarioInterno(
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/UsuariosInternosController.java:96:        return ResponseEntity.ok(casoDeUso.asignarRoles(id, entrada, ctx));
+servicios/identidad/src/main/resources/openapi/identidad.yaml:1202:  /usuarios-internos/{id}/roles:
+servicios/identidad/src/main/resources/openapi/identidad.yaml:1204:      operationId: asignarRolesUsuarioInterno
+servicios/identidad/src/test/java/bo/aportaya/identidad/CU08BajaYVencimientoTest.java:169:            gestion.asignarRoles(operador, entrada, como(otro));
+servicios/identidad/src/test/java/bo/aportaya/identidad/UsuariosInternosLecturaRepositorioTest.java:155:                            tx.execute(s -> repositorio.asignarRoles(dsl, operador, entrada, administrador, AHORA)))
+servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosInternosControllerWebTest.java:201:    @DisplayName("asignarRoles: 200 con lista de roles y motivo CU-08")
+servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosInternosControllerWebTest.java:202:    void asignarRolesOk() throws Exception {
+servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosInternosControllerWebTest.java:207:        when(casoDeUso.asignarRoles(any(), any(EntradaAsignarRolesUsuarioInterno.class), any()))
+servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosInternosControllerWebTest.java:218:        mvc.perform(put("/usuarios-internos/{id}/roles", PERFIL_ID)
+$ git grep -nE "asignarRoles\b|textos\.asignarRoles|\/roles[`'\"]" -- apps/backoffice/src apps/web apps/movil clientes
+apps/backoffice/src/app/rutas/sistemas/dominio/gobierno-de-roles.ts:66:    crear: (entrada: EntradaDeCreacionDeRol) => post<SalidaDeRol>('/roles', entrada),
+apps/backoffice/src/app/rutas/sistemas/dominio/usuarios-internos.ts:44:  return httpResource<RolCatalogo[]>(() => `${gateway}/roles`)
+apps/backoffice/src/app/rutas/sistemas/textos.ts:37:    asignarRoles: 'Asignar roles',
+apps/backoffice/src/app/rutas/sistemas/usuarios-internos/modal-asignar-rol.ts:24: * opcional y justificación, más el código del segundo factor (`ap-dialogo-de-acto`). Reemplaza al `PUT .../roles` que
+$ git grep -n "put\b\|\.put(" -- apps/backoffice/src | grep -i "rol"
+(fin)

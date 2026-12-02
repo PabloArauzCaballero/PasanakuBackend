@@ -1,0 +1,5 @@
+## SIN los arreglos de TOTP y CU-69 (archivos de origin/dev, temporal), modo por defecto = el de la CI (superusuario)
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU69AuditoriaDeIntentosTest" --tests "*CU04TotpTest"
+EXIT=0
+CU04TotpTest 6 fail 0 err 0
+CU69AuditoriaDeIntentosTest 4 fail 0 err 0

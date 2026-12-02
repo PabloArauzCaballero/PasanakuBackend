@@ -1,0 +1,14 @@
+== HEAD (barrido svc_identidad)
+EXIT=0
+CU04TotpTest tests 6 fail 0 err 0
+CU69AuditoriaDeIntentosTest tests 4 fail 0 err 0
+== SIN (barrido svc_identidad)
+EXIT=1
+CU04TotpTest tests 6 fail 5 err 0
+  X Dado un titular con un TOTP confirmado · Cuando inicia otro enrolamiento con su sesión · E | org.jooq.exception.DataAccessException: SQL [delete from "identidad"."factor_mfa" where ("identidad"."factor_mfa"."usuario_id" = cast(? as uuid) and "identidad"
+  X Dado el enrolamiento TOTP pendiente de otra persona · Cuando se lo intenta confirmar con e | org.jooq.exception.DataAccessException: SQL [delete from "identidad"."factor_mfa" where ("identidad"."factor_mfa"."usuario_id" = cast(? as uuid) and "identidad"
+  X Dado un usuario que enroló y confirmó su TOTP y después recibió un rol de operador · Cuand | org.jooq.exception.DataAccessException: SQL [delete from "identidad"."factor_mfa" where ("identidad"."factor_mfa"."usuario_id" = cast(? as uuid) and "identidad"
+  X Dado un enrolamiento TOTP iniciado · Cuando se lee su fila en factor_mfa · Entonces el sec | org.jooq.exception.DataAccessException: SQL [delete from "identidad"."factor_mfa" where ("identidad"."factor_mfa"."usuario_id" = cast(? as uuid) and "identidad"
+  X Dado un enrolamiento TOTP pendiente · Cuando se lo confirma con un código que no es de su  | org.jooq.exception.DataAccessException: SQL [delete from "identidad"."factor_mfa" where ("identidad"."factor_mfa"."usuario_id" = cast(? as uuid) and "identidad"
+CU69AuditoriaDeIntentosTest tests 4 fail 1 err 0
+  X cadaIntentoSobreUnTokenExistenteDejaRastroSinElSecreto() | org.opentest4j.AssertionFailedError:  Expecting actual:   ["CODIGO_INCORRECTO", "VALIDO"] to contain exactly (and in same order):   ["CANAL_NO_COINCIDE", "CODIG
