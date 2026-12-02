@@ -1,3 +1,4 @@
+$ yarn test:a11y
  Test Files  48 passed (48)
       Tests  102 passed (102)
 EXIT=0

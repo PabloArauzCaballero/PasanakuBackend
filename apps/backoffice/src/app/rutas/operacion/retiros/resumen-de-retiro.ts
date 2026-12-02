@@ -37,9 +37,9 @@ import { textosRetiros } from './textos'
     .resumen { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s2) var(--s3); margin: 0; }
     dt { color: var(--text-2); }
     dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
-    .neto { font-weight: 700; }
-    code { font-family: var(--mono); font-size: .875em; }
-    .nota { margin: 0; color: var(--text-2); font-size: .875rem; }
+    .neto { font: var(--t-cuerpo-fuerte); }
+    code { font: var(--t-cuerpo-chico); font-family: var(--mono); }
+    .nota { margin: 0; color: var(--text-2); font: var(--t-cuerpo-chico); }
   `,
 })
 export class ResumenDeRetiro {

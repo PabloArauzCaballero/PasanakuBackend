@@ -3,9 +3,10 @@ import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
+import { Monto } from '@aportaya/ui/monto/monto'
 import { senalDeRed } from '../../../nucleo/senal-de-red'
 import { Sesion } from '../../../nucleo/sesion'
-import { crearMesaDeEntrega, ES_UUID, type SalidaAutorizacion } from './dominio/cu22-cu28-mesa-de-entrega'
+import { crearMesaDeEntrega, ES_UUID, type SalidaAutorizacion, type SalidaFondeoDelPozo } from './dominio/cu22-cu28-mesa-de-entrega'
 import { EnvioDeMesa } from './dominio/envio-de-mesa'
 import { textosEntregas } from './textos'
 
@@ -17,10 +18,12 @@ import { textosEntregas } from './textos'
 @Component({
   selector: 'ap-paso-autorizacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, Campo, DialogoDeConfirmacion],
+  imports: [Alerta, Boton, Campo, DialogoDeConfirmacion, Monto],
   template: `
     <h2 class="titulo">{{ t.titulo }}</h2>
     <p class="ayuda">{{ t.ayuda }}</p>
+    <ap-alerta tono="aviso">{{ limites }}</ap-alerta>
+    @if (fondeo(); as f) { @if (f.entregaId === entrega().trim().toLowerCase()) { <p class="fila"><span>{{ pozoTexto }}</span> <ap-monto [monto]="f.pozo.monto" [moneda]="f.pozo.moneda" [etiqueta]="pozoTexto" /></p> } }
     @if (!puede()) { <ap-alerta tono="info">{{ t.sinPermiso }}</ap-alerta> }
     @if (sinRed()) { <ap-alerta tono="aviso">{{ c.sinConexion }}</ap-alerta> }
     @if (envio.estado() === 'sinConfirmar') { <ap-alerta tono="aviso" [titulo]="c.sinConfirmar">{{ c.sinConfirmarAyuda }}</ap-alerta> }
@@ -43,7 +46,7 @@ import { textosEntregas } from './textos'
         </div>
       </form>
     }
-    <ap-dialogo-de-confirmacion [titulo]="t.confirmarTitulo" [descripcion]="t.confirmarTexto" [textoDeConfirmar]="t.confirmar" [textoDeCancelar]="c.cancelar" [cargando]="envio.bloqueado()" [abierto]="envio.dialogoAbierto()" (abiertoChange)="$event || envio.cancelar()" (confirmar)="autorizar()" />
+    <ap-dialogo-de-confirmacion [titulo]="t.confirmarTitulo" [descripcion]="t.confirmarTexto + ' ' + t.entrega + ': ' + entrega().trim().toLowerCase() + '.'" [textoDeConfirmar]="t.confirmar" [textoDeCancelar]="c.cancelar" [cargando]="envio.bloqueado()" [abierto]="envio.dialogoAbierto()" (abiertoChange)="$event || envio.cancelar()" (confirmar)="autorizar()" />
   `,
   styleUrl: './paso.css',
 })
@@ -53,6 +56,10 @@ export class PasoAutorizacion {
   protected readonly c2 = textosEntregas.fondeo
   /** La entrega que dejó el paso anterior o el enlace (`?entrega=`); se puede escribir otra. */
   readonly entregaInicial = input<string | null>(null)
+  /** El fondeo de esta sesión (respuesta del servidor), si lo hubo: su pozo se muestra solo si es la misma entrega. */
+  readonly fondeo = input<SalidaFondeoDelPozo | null>(null)
+  protected readonly limites = textosEntregas.limitesDelServidor
+  protected readonly pozoTexto = textosEntregas.pozoDelFondeo
   readonly autorizada = output<SalidaAutorizacion>()
   private readonly mesa = crearMesaDeEntrega()
   private readonly sesion = inject(Sesion)

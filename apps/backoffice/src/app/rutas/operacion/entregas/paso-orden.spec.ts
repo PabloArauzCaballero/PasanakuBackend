@@ -30,6 +30,7 @@ describe('Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la or
     llenar()
     c['revisar']()
     expect(c['envio'].estado()).toBe('confirmando')
+    expect(c['textoDeConfirmacion']()).toContain(`Cuenta de destino verificada: ${U(21)}`)
     c['emitir']()
     const r = http.expectOne(`${GW}/desembolsos`)
     expect(r.request.body).toEqual({ entregaId: ENTREGA, proveedorId: U(20), cuentaDestinoId: U(21), glosa: 'Entrega turno 3', saldoRetenido: true })

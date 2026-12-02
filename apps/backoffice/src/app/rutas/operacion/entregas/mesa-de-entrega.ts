@@ -35,7 +35,7 @@ type Paso = (typeof PASOS)[number]
         <ap-barra-de-pasos [pasos]="nombres" [actual]="indice()" />
         @switch (actual()) {
           @case ('fondear') { <ap-paso-fondeo (fondeado)="alFondear($event)" /> }
-          @case ('autorizar') { <ap-paso-autorizacion [entregaInicial]="entregaElegida()" (autorizada)="alAutorizar($event)" /> }
+          @case ('autorizar') { <ap-paso-autorizacion [entregaInicial]="entregaElegida()" [fondeo]="fondeo()" (autorizada)="alAutorizar($event)" /> }
           @case ('emitir') { <ap-paso-orden [entregaInicial]="entregaElegida()" [autorizadaPor]="autorizadaPor()" /> }
         }
       </div>
@@ -65,6 +65,7 @@ export class MesaDeEntrega {
     return ES_UUID.test(e) ? e.toLowerCase() : null
   })
   protected readonly autorizadaPor = signal<string | null>(null)
+  protected readonly fondeo = signal<SalidaFondeoDelPozo | null>(null)
 
   constructor() {
     inject(ExplicadorDeVista).fijar(this.t.proposito)
@@ -75,6 +76,7 @@ export class MesaDeEntrega {
   }
 
   protected alFondear(r: SalidaFondeoDelPozo): void {
+    this.fondeo.set(r)
     this.irA('autorizar', r.entregaId)
   }
 
