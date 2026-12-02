@@ -217,7 +217,7 @@ class CU80CanalesTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "R12-21a sin respaldo: Dado un hecho cuya cadena es solo PUSH · Cuando el PUSH va a la cola muerta · Entonces su aviso queda FALLIDA (no EN_COLA para siempre) y no se encola nada mas")
+            "reintento agotado sin respaldo (R12-21a): Dado un hecho cuya cadena es solo PUSH · Cuando el PUSH va a la cola muerta · Entonces su aviso queda FALLIDA (no EN_COLA para siempre) y no se encola nada mas")
     void sinRespaldoElQueVaALaColaMuertaQuedaFallida() {
         UUID usuario = fixtura.usuario();
         UUID evento = evento("PUSH");
@@ -240,7 +240,7 @@ class CU80CanalesTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "R12-21b traza: Dado PUSH en curso y CORREO de respaldo, preparados con la traza del cobro · Cuando CU-83 (con la traza de SU lote) manda el PUSH a la cola muerta · Entonces el notificacion_encolada del CORREO lleva el correlation_id del cobro, no el del lote")
+            "reintento por el respaldo con la traza del cobro (R12-21b): Dado PUSH en curso y CORREO de respaldo, preparados con la traza del cobro · Cuando CU-83 (con la traza de SU lote) manda el PUSH a la cola muerta · Entonces el notificacion_encolada del CORREO lleva el correlation_id del cobro, no el del lote")
     void elRespaldoConfirmadoLlevaLaTrazaDelHecho() {
         UUID usuario = fixtura.usuario();
         UUID evento = hechoConCadena(usuario);
