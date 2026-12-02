@@ -1,0 +1,21 @@
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:garantia:test :servicios:garantia:webTest :servicios:garantia:integrationTest :servicios:tarifas:test :servicios:tarifas:webTest :servicios:tarifas:integrationTest :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest :servicios:organizador:test :servicios:organizador:webTest :servicios:organizador:integrationTest :servicios:inversiones:test :servicios:inversiones:webTest :servicios:inversiones:integrationTest --rerun-tasks --continue   (EJEC-7b @16450ae1)
+BUILD SUCCESSFUL in 10m 25s
+exit=0
+nucleo-financiero test tests= 109 failures= 0 errors= 0 skipped= 0
+nucleo-financiero webTest tests= 113 failures= 0 errors= 0 skipped= 0
+nucleo-financiero integrationTest tests= 529 failures= 0 errors= 0 skipped= 0
+garantia test tests= 41 failures= 0 errors= 0 skipped= 0
+garantia webTest tests= 52 failures= 0 errors= 0 skipped= 0
+garantia integrationTest tests= 109 failures= 0 errors= 0 skipped= 0
+tarifas test tests= 23 failures= 0 errors= 0 skipped= 0
+tarifas webTest tests= 63 failures= 0 errors= 0 skipped= 0
+tarifas integrationTest tests= 144 failures= 0 errors= 0 skipped= 0
+cumplimiento test tests= 16 failures= 0 errors= 0 skipped= 0
+cumplimiento webTest tests= 99 failures= 0 errors= 0 skipped= 0
+cumplimiento integrationTest tests= 366 failures= 0 errors= 0 skipped= 0
+organizador test tests= 15 failures= 0 errors= 0 skipped= 0
+organizador webTest tests= 51 failures= 0 errors= 0 skipped= 0
+organizador integrationTest tests= 124 failures= 0 errors= 0 skipped= 0
+inversiones test tests= 36 failures= 0 errors= 0 skipped= 0
+inversiones webTest tests= 37 failures= 0 errors= 0 skipped= 0
+inversiones integrationTest tests= 152 failures= 0 errors= 0 skipped= 0

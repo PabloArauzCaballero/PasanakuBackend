@@ -1,5 +1,10 @@
 # INFORME — REV-7 · Revisión ultra estricta de EJEC-7 (importe con moneda en nucleo-financiero)
 
+> **QUINTA PASADA (2026-12-02, EJEC-7b, `e950b783..16450ae1`): FAIL — 1 Alta introducida por el diff (R7-19) y 3
+> Altas que ya existían o son una decisión no registrada (R7-20..22).** Lo ejecutable está en verde: regresión de
+> 6 servicios **2079/2079** con `--rerun-tasks`, `ci_pasos` 15/15, esquema ×2 sin deriva, los dos bugs de suma
+> **rojo→verde**. Detalle en [§ Quinta pasada](#quinta-pasada--ejec-7b-e950b78316450ae1).
+
 > **CUARTA PASADA (2026-12-02, cabeza `6e035c79`): PASS con observaciones.** R7-14..R7-17 cerrados y reproducidos.
 > Abierto: **0 Bloqueante · 0 Alta · 0 Media** · 1 Baja nueva (R7-18: la adopción no verifica que el contra-asiento
 > previo sea el inverso exacto). Detalle en [§ Cuarta pasada](#cuarta-pasada--6e035c79).
@@ -409,3 +414,100 @@ original con asiento y reverso de un `REVERSO`. Ninguno está ejercitado; la ló
   probar con acceso a TEST.
 - La prueba con duplicados de R-BIL-33 insertó las transacciones sintéticas con `session_replication_role = replica`
   (simula datos heredados): no se probó qué camino real podría haberlas generado.
+
+---
+
+## Quinta pasada · EJEC-7b (`e950b783..16450ae1`)
+
+- Alcance: R7-18 (CU-14 adopta solo el inverso exacto, AP-CU14-06) y B-10 (moneda en contratos de inversiones,
+  garantía, tarifas, cumplimiento y organizador; 5 columnas `moneda CHAR(3) NULL` + CHECK de R-BIL-29). 120 archivos.
+- Método: yo ejecuté esquema, mutantes, regresión y CI sobre `16450ae1` (checkout detached). La revisión estática de
+  contratos la hicieron dos subagentes de solo lectura con lotes disjuntos (tarifas+garantía /
+  cumplimiento+organizador+inversiones+R7-18). Re-verifiqué contra el código **cada Alta y cada Media que cito abajo**.
+  Lo que quedó solo en el nivel de lectura de código se marca `PLAUSIBLE`.
+
+### Lo ejecutado (evidencia en `evidencia/quinta-pasada/`)
+
+| Verificación | Resultado |
+|---|---|
+| Esquema `e950b783` → `16450ae1`, aplicado ×2 | exit 0 / exit 0; las 5 columnas `CHAR(3) NULL`; 5 CHECK con nombre (`ck_<tabla>_moneda`) validadas; `generar_ddl.py` + `generar_semillas.py` → `git diff sql/` vacío (sin deriva). Mecanismo declarado: `COLUMNAS_AGREGADAS` + `docs/Restricciones.md` (`S5-esquema.txt`) |
+| Filas viejas | `ADD COLUMN` deja NULL (mismo mecanismo probado con filas en las vueltas 1–4); todos los contratos que pueden traer NULL declaran `type: [string,'null']`. La base de prueba no tenía filas previas en estas 5 tablas |
+| Bug 1 · garantía sumaba deudas de monedas distintas | **rojo→verde**: con el `SUM` viejo sin `GROUP BY`, 1 FAIL (`CU27ConsultarRestriccionTest.variasMonedas`); con `16450ae1`, 5/5 |
+| Bug 2 · tarifas consolidaba monedas distintas | **rojo→verde**: sin AP-CU35-06 ni la guarda del repositorio, 2 FAIL (`CU35MonedaTest`: devengos BOB+USD; costo de proveedor USD); con `16450ae1`, 8/8 (`S5-rojo-verde-sumas.txt`) |
+| Regresión `--rerun-tasks` de los 6 servicios | **2079/2079**, 0 skip: nucleo 109+113+529 · garantía 41+52+109 · tarifas 23+63+144 · cumplimiento 16+99+366 · organizador 15+51+124 · inversiones 36+37+152 (`S5-regresion.txt`) |
+| `ci_pasos.sh` | 15/15 con exit 0, «FALLOS: ninguno», árbol limpio (`S5-ci-pasos.txt`) |
+| Compatibilidad de contratos | Ningún campo quitado, renombrado ni con tipo cambiado; los `moneda` nuevos en **requests** son opcionales (`EntradaPublicacion`, `EntradaLiquidacion`, `EntradaEvaluacion`, `EntradaPruebaDeContinuidad`); los `required` nuevos van solo en respuestas; versiones subidas con changelog (garantía 1.4.0, tarifas/cumplimiento/organizador/inversiones 1.1.0). Excepciones: R7-20, R7-28 |
+| Literales | El diff no agrega `"BOB"`/`Moneda.BOB` en `main`. `CU43RemitirReportes` usa `Moneda.USD` fijo, justificado: suma `monto_equivalente_usd` |
+
+### Hallazgos
+
+**R7-19 · Alta · INTRODUCIDA · Organizador: un límite nuevo sin moneda hereda la moneda guardada.**
+`servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/OrganizadorRepositorio.java:212-229`:
+`if (moneda != null) set(moneda)`; si la evaluación (cliente 1.0.0) trae `limiteDeMontoDelNivel` sin moneda, el límite
+**nuevo** queda atribuido a la moneda anterior (p. ej. USD) sin que nadie la haya declarado. El test
+`CU92MonedaTest.sinMonedaNoTocaLaGuardada` (l.104-117) consagra justamente ese comportamiento. Es suponer la moneda de un
+parámetro financiero (91.1.2, 00 §1.7). Corrección: si cambia el límite sin moneda, poner `moneda = NULL` («no
+registrada»), o exigir la moneda cuando la ficha ya tiene una.
+
+**R7-20 · Alta · existente, afirmación exagerada · El «bug corregido» de garantía no llega a quien lo consume.**
+`RestriccionVigente.montoQueLaLevanta` sigue siendo la suma mezclada: el test lo espera así,
+`CU27ConsultarRestriccionTest.java:138` → `745.50` = 700 BOB + 45.50 USD, y el contrato solo agrega «válido cuando
+`moneda` no es null» (`garantia.yaml:104-105`). Su único consumidor, `grupos`, sigue leyéndolo
+(`HechosPorHttp.java:223` → `MapeoDePostulacion.java:52` → `PrecondicionesDePostulacion.java:40`) y se lo muestra a
+la persona en AP-CU68-01 sin moneda. El REPORTE de EJEC-7b dice «se corrigieron 2 bugs»; en garantía solo es cierto
+para los campos nuevos. Que `grupos` adopte `porMoneda` figura como «Propuesta». Hace falta un ítem con dueño y fecha,
+y deprecar el campo.
+
+**R7-21 · Alta · existente, NO declarado · Otros caminos de garantía suman monedas distintas.**
+`IndicadoresDeGarantiaRepositorio.java:23,35,46` (`SUM(monto_cubierto)`, `SUM(abono_recuperacion.monto)`, saldo de
+todos los fondos) no agrupan por moneda, e `IndicadoresDeGarantia.java:71` etiqueta el total `Moneda.BOB`.
+`ExpedienteRepositorio.java:272` también fija `Moneda.BOB` (`registro_incumplimiento` no tiene moneda). La pregunta «sin
+otro camino que sume monedas distintas» da **FAIL** en garantía, aunque no lo introduce este diff.
+
+**R7-22 · Alta · DECISION_REQUIRED no registrada · Un mes de tarifas con dos monedas no se puede cerrar nunca.**
+AP-CU35-06 (`CU35CerrarLiquidacion.java:84-93`) rechaza el mes mezclado, y `liquidacion_ingresos` es una sola fila por
+período: no hay manera de liquidar ese mes. Rechazar en vez de liquidar por moneda es una decisión de negocio que se
+tomó sin registrarla como ambigüedad (en el REPORTE no figura en DECISION_REQUIRED). Hay que registrarla para Pablo.
+
+**R7-23 · Media · Inversiones: la moneda de `valorCuota` sale de la posición, no de la cuota.**
+`CU123Posiciones.java:189` usa `p.moneda()`, pero `valor_cuota` tiene su propia `moneda NOT NULL` que no se lee ni se
+compara, y `CatalogoRepositorio.java:73,175` la escribe siempre `"BOB"` (esto ya estaba y está declarado). El contrato
+1.1.0 promete «ISO-4217 de los precios por cuota». Hoy coincide solo porque todo es BOB.
+
+**R7-24 · Media · Cumplimiento: `reclamo_cliente.moneda` no la escribe ningún camino de producción.**
+`CU52AtenderReclamo.ingresar` no tiene llamador en `src/main` (el controlador solo invoca `responder`). En producción,
+`ReclamoEnBandeja.moneda` es siempre null, aunque el contrato dice «la que CU-52 guardó».
+
+**R7-25 · Media · PLAUSIBLE · Carrera en CU-35.** `monedasDelPeriodo` → `consolidar` → `costoDeProveedores` son lecturas
+separadas en READ COMMITTED (`LiquidacionRepositorio.java:80-83,121-130`): un costo en USD que se inserta en el medio
+se resta mezclado. No lo reproduje.
+
+**R7-26 · Media · Conversión sin red sobre columnas fuente sin CHECK de dominio.** `Moneda.valueOf`/`MonedaEnum.fromValue`
+sobre `deuda_participante.moneda` (`GestionRepositorio.java:51`), `tarifario.moneda_base` (`MapeoDeTarifarios`),
+`posicion_inversion.moneda` y `limite_operativo_billetera.moneda` (`AdhesionController.java:177`): son `CHAR(3)` sin
+CHECK BOB/USD, y un código fuera del enum da 500 en campos que ahora son `required`. Igual que R7-05b.
+
+**R7-27 · Baja · R7-18: el rechazo se prueba con un solo caso** (importe distinto). La comparación
+(`CU14ReversarTransaccion.adoptable`) es correcta como multiconjunto (cuenta, debe↔haber, moneda, cantidad de líneas),
+pero faltan tests de moneda distinta, cuenta distinta y línea de más o de menos. Caso límite: un asiento simétrico es
+su propio inverso.
+
+**R7-28 · Baja · `nucleo-financiero.yaml` agrega AP-CU14-06 sin subir `info.version`** (sigue en 1.6.0) ni changelog (96.4.4).
+
+**R7-29 · Baja · organizador:** el `400` nuevo (moneda que no coincide) no tiene schema; CU-92 descarta la `moneda`
+recibida si no hay descenso de nivel. **tarifas:** ningún test cubre un cargo COBRADO en otra moneda que su devengo (la
+rama `cargo_comision` del UNION se puede borrar sin rojo).
+
+**R7-30 · Info · Importes con moneda NULL desde el primer día, declarados DECISION_REQUIRED:** el límite inicial del
+organizador (CU-90) y el sandbox regulatorio. El evento `prueba_continuidad_registrada` lleva `perdidaBruta` sin
+moneda si no llega en la entrada. Ambos son compatibles, pero la regla 91.1.2 sigue sin cumplirse mientras Pablo no decida.
+
+### Cuenta (quinta pasada)
+| Bloqueante | Alta | Media | Baja | Info |
+|---|---|---|---|---|
+| 0 | 4 (R7-19 introducida; R7-20/21 ya existían; R7-22 decisión no registrada) | 4 | 3 | 1 |
+
+### No cubierto
+- Las Medias de lectura de código (R7-25) no se ejecutaron; R7-19..24 y R7-26 se verificaron contra el código citado.
+- Filas viejas reales en las 5 tablas (la base de prueba no tenía); consumidores de eventos sin test de contrato.
+- Flutter/Angular, que consumen estos contratos, no se corrieron en esta pasada.

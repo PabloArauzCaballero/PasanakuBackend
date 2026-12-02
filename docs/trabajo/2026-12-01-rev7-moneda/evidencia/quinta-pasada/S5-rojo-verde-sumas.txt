@@ -1,0 +1,22 @@
+=== ROJO · mutantes = comportamiento previo (garantia: suma sin GROUP BY; tarifas: sin AP-CU35-06 ni la guarda del repositorio)
+-                        SELECT d.moneda, SUM(d.saldo_actual) AS viva
++                        SELECT MIN(d.moneda) AS moneda, SUM(d.saldo_actual) AS viva
+-                         GROUP BY d.moneda
+-                         ORDER BY d.moneda
++                         HAVING COUNT(*) > 0
+-            if (monedas.size() > 1) {
++            if (false && monedas.size() > 1) { // MUTANTE REV-7: comportamiento previo (suma monedas)
+-        if (monedas.size() > 1) {
++        if (false && monedas.size() > 1) { // MUTANTE REV-7
+gradle exit=1
+garantia integrationTest tests= 5 failures= 1 errors= 0 skipped= 0
+garantia    FAIL bo.aportaya.garantia.CU27ConsultarRestriccionTest :: Dado un restringido con deudas vivas en BOB y en USD · Entonces moneda vacia y una suma correcta por moneda; la deuda PAGADA no cuenta
+tarifas integrationTest tests= 8 failures= 2 errors= 0 skipped= 0
+tarifas    FAIL bo.aportaya.tarifas.CU35MonedaTest :: Dado un mes con devengos en BOB y un costo de proveedor en USD · Cuando se intenta cerrar la liquidación · Entonces el cierre se rechaza con AP-CU35-06 y no se escribe nada
+tarifas    FAIL bo.aportaya.tarifas.CU35MonedaTest :: Dado un mes con devengos cobrados en BOB y en USD · Cuando se intenta cerrar la liquidación · Entonces el cierre se rechaza con AP-CU35-06 y no se escribe nada
+revertido: 0 archivos sucios
+
+=== VERDE · código de 16450ae1
+gradle exit=0
+garantia integrationTest tests= 5 failures= 0 errors= 0 skipped= 0
+tarifas integrationTest tests= 8 failures= 0 errors= 0 skipped= 0
