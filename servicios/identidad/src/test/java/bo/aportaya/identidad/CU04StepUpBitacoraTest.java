@@ -97,15 +97,19 @@ class CU04StepUpBitacoraTest extends EscenarioDeCU134 {
     private static Record rastro(UUID operador) {
         assertThat(cuantos(operador)).isEqualTo(1);
         return dsl.fetchOne(
-                "SELECT agregado_id, payload::text AS payload FROM identidad.evento_dominio"
-                        + " WHERE tipo = 'identidad.usuario_interno_step_up_emitido' AND agregado_id = ?",
+                """
+                SELECT agregado_id, payload::text AS payload FROM identidad.evento_dominio
+                 WHERE tipo = 'identidad.usuario_interno_step_up_emitido' AND agregado_id = ?
+                """,
                 operador);
     }
 
     private static int cuantos(UUID usuario) {
         return (Integer) dsl.fetchValue(
-                "SELECT count(*)::int FROM identidad.evento_dominio"
-                        + " WHERE tipo = 'identidad.usuario_interno_step_up_emitido' AND agregado_id = ?",
+                """
+                SELECT count(*)::int FROM identidad.evento_dominio
+                 WHERE tipo = 'identidad.usuario_interno_step_up_emitido' AND agregado_id = ?
+                """,
                 usuario);
     }
 

@@ -31,3 +31,11 @@ test: clases=24 tests=184 skipped=0 failures=0 errors=0
 webTest: clases=36 tests=234 skipped=0 failures=0 errors=0
 integrationTest: clases=67 tests=327 skipped=0 failures=0 errors=0
 testBarrido: clases=1 tests=3 skipped=0 failures=0 errors=0
+
+# Tras reescribir el SQL de CU04StepUpBitacoraTest con text blocks (verificar_seguridad prohibicion 2):
+$ ./gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue
+BUILD SUCCESSFUL in 1m 45s
+test: clases=24 tests=184 skipped=0 failures=0 errors=0
+webTest: clases=36 tests=234 skipped=0 failures=0 errors=0
+integrationTest: clases=67 tests=327 skipped=0 failures=0 errors=0
+testBarrido: clases=1 tests=3 skipped=0 failures=0 errors=0
