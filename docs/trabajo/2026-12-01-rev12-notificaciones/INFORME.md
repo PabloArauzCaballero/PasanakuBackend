@@ -1,11 +1,13 @@
 # INFORME — REV-12 · revisión de EJEC-12 (notificaciones del ciclo, traza Kafka, cola muerta, patrón de log)
 
-> **VEREDICTO GLOBAL: FAIL.** 1 Bloqueante · 3 Alta · 5 Media · 2 Baja. No se recomienda llevar la rama a TEST
-> hasta cerrar R12-01 (la cola muerta de B-13 traba la partición con la configuración real del broker).
+> **VEREDICTO GLOBAL: FAIL.** 1 Bloqueante · 3 Alta · 6 Media · 3 Baja (cabeza final `6b9ab449b`). No se recomienda
+> llevar la rama a TEST hasta cerrar R12-01 (la cola muerta de B-13 traba la partición con la configuración real del
+> broker, y la métrica nueva no lo ve) y R12-12 (el reproceso nuevo entra en bucle con un mensaje que sigue fallando).
 
 - Fecha: 2026-12-02 · Revisor: sesión REV-12 (orquestada) · Plan: [PLAN.md](./PLAN.md) · Reporte: [REPORTE.md](./REPORTE.md)
-- Rama revisada: `claude/mvp-ejec12-notificaciones` @ `250eada37` (base `dev` @ `da44e755c` + merge de EJEC-9).
-  Commits propios de EJEC-12: `21ae3cfe..250eada3` (diff `86e6e903..250eada3`).
+- Rama revisada: `claude/mvp-ejec12-notificaciones` @ `250eada37` (base `dev` @ `da44e755c` + merge de EJEC-9) y,
+  a pedido de la orquestadora, **ampliada hasta `6b9ab449b`** (H6: `Traza.normalizar`, `AvisoDeColaMuerta`,
+  `ReprocesoDeColaMuerta`). Ver §10. Commits propios de EJEC-12: `21ae3cfe..6b9ab449b`.
 - Método: nada se tomó del `REPORTE.md` de EJEC-12 sin reproducirlo. Las pruebas de reproducción del revisor
   (`Rev12*Test`, `CU80Rev12ReproTest`) se escribieron, se corrieron y **se borraron**: no hay código de producto ni
   de prueba tocado en esta rama (solo `docs/`). Su salida literal está en `evidencia/`.
@@ -16,12 +18,12 @@
 | # | Ítem del encargo | Veredicto | Evidencia | Hallazgos |
 |---|---|---|---|---|
 | 1 | `%maskPii` sigue enmascarando tras B-41 | **FAIL** (parcial: el mensaje sí; la excepción no) | [r1-maskpii.txt](./evidencia/r1-maskpii.txt) | R12-07 |
-| 2 | DLT en los 14 servicios: traba, clasificación, reproceso, medición | **FAIL** | [r2-dlt-sin-autocreate.txt](./evidencia/r2-dlt-sin-autocreate.txt) | R12-01, R12-02 |
+| 2 | DLT en los 14 servicios: traba, clasificación, reproceso, medición | **FAIL** | [r2-dlt-sin-autocreate.txt](./evidencia/r2-dlt-sin-autocreate.txt), [r9-reproceso-6b9ab449b.txt](./evidencia/r9-reproceso-6b9ab449b.txt) | R12-01, R12-02, R12-12, R12-13 |
 | 3 | Ningún aviso sale antes de `APLICADO` (91.3.1) | **PASS** con observaciones | regresión (`CU80AvisosDelCicloTest`), lectura de `CU80DespacharNotificacion.java:102-131` | R12-04, R12-05, R12-06 |
 | 4 | Idempotencia por `message_id` y re-emisión | **PASS** | regresión (`CU80AvisosDelCicloTest#elMismoEventoDosVecesDejaUnSoloAviso`, `CU80AvisosDelCicloKafkaTest`) | — |
 | 5 | Consentimiento y canal respetados | **FAIL** (parcial) | [r3-cu80-aislamiento-y-sin-aviso.txt](./evidencia/r3-cu80-aislamiento-y-sin-aviso.txt), grep | R12-05, R12-08 |
-| 6 | Payload mínimo y sin PII | **PASS** con observaciones | lectura de pactos y `DespachoDeAviso.java:118-131` | R12-10 |
-| 7 | Traza con id inválido (y R5-12: `Traza.normalizar` valida UUID) | **FAIL** | [r7-traza-invalida.txt](./evidencia/r7-traza-invalida.txt), [r1-maskpii.txt](./evidencia/r1-maskpii.txt) | R12-03 |
+| 6 | Payload mínimo y sin PII | **PASS** con observaciones | lectura de pactos y `DespachoDeAviso.java:139-150` | R12-10 |
+| 7 | Traza con id inválido (y R5-12: `Traza.normalizar` valida UUID) | **FAIL** (HTTP resuelto en `6b9ab449b`; Kafka sigue abierto) | [r7-traza-invalida.txt](./evidencia/r7-traza-invalida.txt), [r1-maskpii.txt](./evidencia/r1-maskpii.txt) | R12-03 |
 | 8 | Tests con broker real, regresión `--rerun-tasks`, `ci_pasos.sh` | VER §8 | [r8-regresion.txt](./evidencia/r8-regresion.txt), [r8-ci-pasos.txt](./evidencia/r8-ci-pasos.txt) | — |
 | 9 | Palabras del reporte vs evidencia | **FAIL** | §9 | R12-11 |
 
@@ -200,8 +202,8 @@ _(se completa con la salida literal al terminar)_
 | ID | Sev. | Hallazgo | Archivo:línea | Reproducción | Corrección |
 |---|---|---|---|---|---|
 | R12-01 | **Bloqueante** | Con el broker de despliegue (`auto.create=false`) y sin `<tópico>.DLT` creados, el `DeadLetterPublishingRecoverer` falla, el registro se re-busca y re-ejecuta sin fin: **la partición (y el tópico, de 1 partición) queda detenida** para ese consumidor. Afecta a los 17 `@KafkaListener` de 7 servicios. Antes de B-13 el evento se perdía; ahora se pierden todos los que vienen detrás hasta que alguien cree el tópico a mano | `plataforma/comun-mensajeria/.../ConfiguracionMensajeria.java:76-93`; `despliegue/compose/base.yml:188`; `despliegue/host/crear-topicos.sh:31`; `scripts/listar_topicos.py` | [r2](./evidencia/r2-dlt-sin-autocreate.txt): 20 intentos en 60 s, `bueno-1` nunca procesado; al crear la DLT a mano se destraba | (1) `listar_topicos.py`/`crear-topicos.sh` (y el ensayo) crean `<tópico>.DLT` para cada tópico consumido; (2) `ColaMuertaKafkaTest` con `KAFKA_AUTO_CREATE_TOPICS_ENABLE=false` como en TEST, con un mensaje detrás que debe procesarse; (3) chequeo al arrancar (o indicador de salud) que falle si falta la DLT de un tópico escuchado |
-| R12-02 | **Alta** | La DLT no es reprocesable ni medible: sin herramienta de reinyección, runbook, métrica ni alerta. Ahí terminan eventos de dinero (p. ej. `aportes.aporte_cobrado` en `nucleo-financiero` sin billetera: obligación `PAGADA` sin asiento) sin que nadie lo vea (98.4.3, 96.7.4) | `ConsumoDeAportes.java:167-172`; `ConfiguracionMensajeria.java:79-82` | Lectura + REPORTE EJEC-12 «No cubierto» | Métrica por tópico DLT (conteo/lag) con alerta; runbook + comando de reinyección al tópico de origen (seguro: consumidores idempotentes por `event_id`); retención declarada para la DLT |
-| R12-03 | **Alta** | `trace_id` de Kafka entra al MDC sin validar, se persiste en el outbox y se reenvía aguas abajo; rompe el JSON del appender ESTRUCTURADO y permite forjar líneas en CONSOLA. R5-12/R5-19 (`Traza.normalizar` valida UUID) **no está hecho** | `InterceptorDeTrazaKafka.java:28-35`; `Outbox.java:34-36`; `EnvelopeDeEvento.java:61-66`; `plataforma/comun-web/.../Traza.java:43-56` | [r7](./evidencia/r7-traza-invalida.txt), [r1](./evidencia/r1-maskpii.txt) | Validar `trace_id` (UUID canónico o 32 hex, largo fijo) en el interceptor y en `Traza.normalizar`; si no cumple, usar `correlation_id`/uno nuevo y registrar el descarte sin el valor; prueba con cabecera inválida |
+| R12-02 | Media | **Parcial en `6b9ab449b`**: hay WARN + contador `aportaya.kafka.cola_muerta{topico}` y un bean `ReprocesoDeColaMuerta`, pero (a) nada en `src/main` lo invoca (ni endpoint, ni trabajo, ni comando) y no hay runbook en `docs/operacion/`: operaciones no puede usarlo en un contenedor desplegado; (b) el contador se suma DESPUES de publicar, así que el caso de R12-01 (publicar falla) queda en 0 y la traba es invisible; (c) sin alerta ni retención (declarado DECISION_REQUIRED). En la DLT terminan eventos de dinero (p. ej. `aportes.aporte_cobrado` en `nucleo-financiero` sin billetera) | `AvisoDeColaMuerta.java:35-51`; `ConfiguracionMensajeria.java:98-108`; `ReprocesoDeColaMuerta.java:45-75`; `ConsumoDeAportes.java:167-172` | [r9](./evidencia/r9-reproceso-6b9ab449b.txt) caso T: `contador cola_muerta=0.0` con la partición trabada; `git grep ReprocesoDeColaMuerta` → sin llamadores en `src/main` | Punto de invocación operable (comando/endpoint de backoffice con permiso y auditoría) + runbook; contar también el fallo de publicación en la DLT (y alertar por él); alerta y retención |
+| R12-03 | **Alta** | `trace_id` de Kafka entra al MDC sin validar, se persiste en el outbox y se reenvía aguas abajo; rompe el JSON del appender ESTRUCTURADO y permite forjar líneas en CONSOLA. En `6b9ab449b` R5-12 quedó resuelto **solo en HTTP** (`Traza.normalizar` exige UUID canónico); `InterceptorDeTrazaKafka` no cambió y sigue aceptando cualquier `trace_id` | `InterceptorDeTrazaKafka.java:28-35`; `Outbox.java:34-36`; `EnvelopeDeEvento.java:61-66`; `plataforma/comun-web/.../Traza.java:43-56` | [r7](./evidencia/r7-traza-invalida.txt), [r1](./evidencia/r1-maskpii.txt) | Validar `trace_id` (UUID canónico o 32 hex, largo fijo) en el interceptor y en `Traza.normalizar`; si no cumple, usar `correlation_id`/uno nuevo y registrar el descarte sin el valor; prueba con cabecera inválida |
 | R12-04 | **Alta** | Un cobro de `RECARGO_MORA` (que el mayor aplica al **fondo de garantía**) genera el aviso «Registramos tu aporte de X al grupo…»: notificaciones ignora el `tipo` que el evento ya trae. Mensaje de dinero falso para el cliente | `AvisosDelCiclo.java:135` (`AporteCobrado` sin `tipo`); `ConsumidorDeAvisosDelCicloKafka.java:80-99`; `nucleofinanciero/.../DestinoDelCobro.java:43`; `ConsumoDeAportes.java:226-241` | Por código (el record no tiene el campo; el pacto de ejemplo trae `"tipo":"APORTE_PERIODICO"` y no lo exige). No ejecutado en runtime | Leer `tipo`; para `RECARGO_MORA` usar su evento notificable (o no avisar) — decisión del dueño de CU-80; prueba con los dos tipos |
 | R12-05 | Media | Un canal sin plantilla aprobada (o con variable faltante) lanza `ErrorDeNegocio` dentro de `confirmarEn` y revierte la confirmación de **todos** los canales del hecho, incluido `IN_APP`; luego reintentos y DLT (y con R12-01, traba). Viola 96.7.1 | `DespachoDeAviso.java:89-101`; `CU80DespacharNotificacion.java:135-157` | [r3](./evidencia/r3-cu80-aislamiento-y-sin-aviso.txt) caso A | Tratar plantilla/variable faltante como «no sale» por canal (`SUPRIMIDA` con motivo + alerta), no como excepción de la transacción |
 | R12-06 | Media | «Cero avisos preparados» es indistinguible de «el cobro no llegó»: si el cobrado no prepara nada (no obligatorio + baja), cada `aporte_aplicado` lanza `AvisoTodaviaSinPreparar` para siempre → 61 s de bloqueo y DLT por pago. Hoy latente (la semilla marca `APORTE_ACREDITADO` obligatorio), pero el catálogo es dato | `AvisosDelCiclo.java:77-90,95-108` | [r3](./evidencia/r3-cu80-aislamiento-y-sin-aviso.txt) caso B | Decidir por «¿se consumió el cobrado de este pago?» (marca por `pagoId`), no por el conteo de notificaciones |
@@ -210,6 +212,28 @@ _(se completa con la salida literal al terminar)_
 | R12-09 | Media | El aviso visible para el cliente sale con huecos: «…al grupo (sin dato), período (sin dato)…», encendido por omisión (`matchIfMissing = true`) antes de resolver D-1 | `ConsumidorDeAvisosDelCicloKafka.java:40-44`; `VariablesDelAviso.java:21-31` | `CU80AvisosDelCicloTest#unAporteAplicadoDejaUnAvisoEnLaCola` (aserta ese texto) | Apagado por omisión hasta D-1, o plantilla sin esas variables aprobada por el dueño |
 | R12-10 | Baja | Avisos preparados que nunca se confirman quedan en `CREADA` para siempre con el importe en `contexto`; sin barrido ni retención | `CU80DespacharNotificacion.java:115-130` | Lectura (el REPORTE lo admite) | Barrido que los pase a `CANCELADA` tras un plazo y limpie `contexto` |
 | R12-11 | Baja | Palabras del REPORTE más fuertes que la evidencia en B-13 (`TESTED`/`REGRESSION_VERIFIED`), riesgo «a verificar» que ya estaba resuelto en el repo, «sigue enmascarando» sin la excepción | `docs/trabajo/2026-12-01-ejec12-notificaciones/REPORTE.md:10,15,24-25,133-135` | §9 | Bajar B-13 a `FAIL` en despliegue hasta R12-01; mover la excepción a «No cubierto» |
+| R12-12 | **Alta** | `ReprocesoDeColaMuerta.reprocesar` relee la DLT en el mismo bucle donde caen los mensajes que vuelve a publicar: si la causa NO está corregida (o el mensaje es ilegible, `IllegalArgumentException`, que vuelve a la DLT al instante), republica sin parar hasta el `tope`. Un solo mensaje → **13 175 republicaciones en 30 s**, 13 176 WARN y el contador en 13 176: inunda el tópico de negocio, la DLT, los logs y la métrica, y vuelve inútil la alerta | `ReprocesoDeColaMuerta.java:56-70` | [r9](./evidencia/r9-reproceso-6b9ab449b.txt) caso R | Fijar al empezar el offset final de la DLT (`endOffsets`) y no pasar de él; no republicar lo que ya se reprocesó (cabecera `reprocesado-desde=<offset>` y descartar/contar si vuelve); prueba con un mensaje que sigue fallando |
+| R12-13 | Baja | El WARN nuevo copia la cabecera `event_id` tal cual: un `event_id` con salto de línea forja líneas en el log (regla 90.2 / 98.5). No filtra datos personales: solo tópico, partición, offset, `event_id` y la clase de la causa | `AvisoDeColaMuerta.java:38-45` | [r9](./evidencia/r9-reproceso-6b9ab449b.txt): `event_id=id-hostil` + línea `FALSA 2026-12-02 INFO linea forjada` | Validar como UUID (o escapar) antes de registrar |
+
+## 10 · Ampliación a `6b9ab449b` (pedido de la orquestadora)
+
+`git diff --stat 250eada37 6b9ab449b` toca `Traza.java`, `AvisoDeColaMuerta.java` (nuevo), `ReprocesoDeColaMuerta.java`
+(nuevo), `ConfiguracionMensajeria.java` y pruebas. **No toca** `despliegue/`, `scripts/`, `InterceptorDeTrazaKafka.java`
+ni `servicios/notificaciones/src/main` (salida vacía de `git diff --stat 250eada37 6b9ab449b -- despliegue scripts
+…InterceptorDeTrazaKafka.java servicios/notificaciones/src/main`): R12-01 y R12-04…R12-10 siguen igual.
+
+- **R5-12 en `Traza.normalizar`**: resuelto para HTTP (regex de UUID canónico; otro valor → UUID nuevo). El camino
+  Kafka sigue abierto (R12-03).
+- **¿El reproceso duplica efectos si se invoca dos veces?** Invocado dos veces **seguidas** con la causa corregida, no:
+  el grupo `reproceso-<tópico>` confirma el offset y la segunda vuelta devuelve 0 (lo cubre
+  `ColaMuertaKafkaTest#fallaPorPermisoYSeRecuperaReprocesando`, verde en §8). Dos efectos de negocio tampoco, porque
+  los consumidores deduplican por `event_id`. Pero **invocado con la causa sin corregir entra en bucle** (R12-12): no
+  duplica el efecto de negocio (nunca se aplica), sí multiplica mensajes, WARN y métrica por miles. Si un `send` falla
+  a mitad de un lote, el `commitSync` no ocurre y la próxima invocación republica el lote otra vez: inocuo solo
+  mientras todo consumidor sea idempotente.
+- **¿El WARN filtra datos personales?** No: tópico, partición, offset, `event_id` y la clase simple de la causa
+  (`AvisoDeColaMuerta.java:38-45`). Sí permite forjar líneas con un `event_id` hostil (R12-13).
+- **Métrica**: no ve el caso Bloqueante (R12-01) — `contador cola_muerta=0.0` con la partición trabada (r9, caso T).
 
 ## No cubierto por esta revisión
 
