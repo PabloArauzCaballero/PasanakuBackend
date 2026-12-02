@@ -1697,7 +1697,10 @@ DECLARE
   -- escribir `movimiento_billetera` seria fabricarse saldo. La escritura sigue siendo del
   -- sistema y de los privilegiados (`WITH CHECK`). `solicitud_ingreso` (CU-68): el postulante ve las
   -- suyas, pero no puede aprobarse a si mismo; el servicio la crea con rol de sistema.
-  lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso'];
+  -- `snapshot_reputacion` (CU-71, B-08/ATQ-7): el titular ve la foto congelada de SU puntaje; no puede
+  -- fabricarse ni retocarse una (la toma soporte o el sistema). Sin esto veia 0 filas: denegar por omision.
+  lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso',
+                                      'snapshot_reputacion'];
   cond TEXT;
   cond_escritura TEXT;
 BEGIN
