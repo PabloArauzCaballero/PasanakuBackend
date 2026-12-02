@@ -20,6 +20,7 @@ Relanzadas siete sesiones de nube. Cada una trabaja solo en su rama, sube sin fo
 | EJEC-14 (nueva) | `claude/mvp-ejec14-descargo-cumplimiento` | **P-12** (los descargos los resuelve CUMPLIMIENTO) |
 **Corrección (18:47 UTC):** la primera tanda corrió por error en la Mac de Pablo (el aislamiento «remote» del subagente cayó a worktrees locales). Las siete pararon y empujaron su WIP: ejec7 `a918964e4`, ejec10 `37ee8d090`, ejec13 `d49378241`, ejec12 `5fedab127`, ejec8 `077b1f0e7`, ejec11 `32cc78a12`, ejec14 `41fd75ed2`. Se relanzaron como **tareas de nube de una sola corrida** (entorno «Pasanaku», Opus 5.5, 2026-12-02T18:57Z), que retoman desde esos commits:
 EJEC-10 trig_01R2bMAozYmnKh9Zipnve3N6 · EJEC-13 trig_01EMzWEsvT148NMBashgwdAL · EJEC-12 trig_01BDfgJbDfndPpnXsjM1DCPS · EJEC-7b trig_01JG2XEkHwWHJjHYZ4enfJvd · EJEC-8 trig_01NjuHcRu4yM1A66BY7chsuY · EJEC-11 trig_014td7G6qvBk3VepHrbHhTov · EJEC-14 trig_01GrbmB7Fr78w9uuwBjvXLjD (https://claude.ai/code/routines/<id>).
+Segunda oleada (2026-12-02T19:05Z): EJEC-3 móvil trig_012TDGzYzkmDhz9Q3qD2GwVT · EJEC-15 portal step-up v2 (B-59) trig_01LcFdtv974cKUJuZ8HC3iGb · EJEC-16 planes malformados (D-02) trig_01MefGnLSkJR92WSujqErBBm.
 Quedan para después de esta tanda: revisiones REV-*, integración en `claude/nice-mayer-29szbv`, EJEC-3 (rebase del móvil) y B-59 (el portal migra a step-up v2).
 
 ## Completado
@@ -87,7 +88,7 @@ Todas las ramas quedaron empujadas sin force; cada una tiene su REPORTE.md/INFOR
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| P-17.1..P-17.4 | DECISION_REQUIRED (usuario) | Respuestas en `preguntas.html`; P-19, P-22, P-25 y P-12 ya decididas (ver Decisiones) |
+| P-17.1..P-17.4, P-27 | DECIDIDAS 2026-12-02 | Ver Decisiones; se implementan en la tanda siguiente (EJEC-11 y EJEC-7b) |
 | P-01..P-16, P-18, P-20, P-21, P-23..P-28 | DECISION_REQUIRED (Pablo) | Ver INVENTARIO.md; P-12 urgente (nadie resuelve descargos), P-25 (verificador de cuentas: sin él nadie cobra) |
 | B-59 | TODO | Portal migra a step-up v2 tras integrar EJEC-10/13 |
 | B-60 | TODO | Hallazgos fuera de alcance de EJEC-7b (sin asignar) |
@@ -127,7 +128,11 @@ $ python3 avance_json.py PLAN.md > avance.json
 - **P-12 — resolución de descargos (CU-25):** la resuelve el rol **CUMPLIMIENTO** desde el backoffice. El organizador no resuelve descargos. El endpoint deja de exigir `GRUPO_ADMINISTRAR` y pasa a exigir el permiso de cumplimiento, coherente con la RLS de `registro_incumplimiento`.
 - **P-19 — empate sin historial en el orden por calificación:** entre quienes no tienen historial, el orden se fija con **sorteo verificable**. Ni fecha de ingreso ni ventaja para el organizador. (P-19b queda resuelta por esto.)
 - **P-22 — cuota PAGADA cuyo aporte se reversa (CU-14):** la cuota **vuelve a PENDIENTE**, o a **EN_MORA** si ya venció.
-- Siguen abiertas: P-17.1..P-17.4, P-27 y las demás P-xx de Pablo listadas en INVENTARIO.md.
+- **P-17.1:** permutas y subastas de turno quedan **prohibidas también** en los grupos viejos que conservan su orden de sorteo.
+- **P-17.2:** quien recibe un cupo por traspaso (CU-64) **hereda el turno** del cupo.
+- **P-17.3 / P-17.4:** la última firma **no** conforma el grupo; solo `/inicio` fija el orden y arranca. A los grupos CONFORMADOS que nunca se sortearon se les aplica **el orden por calificación al iniciar**.
+- **P-27:** las tarifas de un mes con dos monedas se liquidan **por separado, una liquidación por moneda** (sin tipo de cambio).
+- Siguen abiertas: las demás P-xx de Pablo listadas en INVENTARIO.md.
 - Pablo pidió que todo el trabajo restante corra en **sesiones de nube en paralelo** y que cada sesión **suba su avance en todo momento** (commit + push sin forzar tras cada microtarea, `WIP:` si está a medias).
 
 - «MVP listo» = ciclo central demostrable de punta a punta contra el doble de pasarela. Confirmar con Pablo/Justin.
