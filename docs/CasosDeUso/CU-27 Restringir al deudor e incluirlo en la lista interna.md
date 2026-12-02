@@ -191,7 +191,7 @@ Dado un restringido con deuda viva solo en USD
 Entonces moneda USD: la moneda sale de la fila
 
 Dado un restringido con deudas vivas en BOB y en USD
-Entonces moneda vacia y una suma correcta por moneda; la deuda PAGADA no cuenta
+Entonces moneda vacia, montoQueLaLevanta null y una suma correcta por moneda; la deuda PAGADA no cuenta
 
 Dado un restringido sin deudas vivas
 Entonces moneda vacia, porMoneda vacio y monto cero

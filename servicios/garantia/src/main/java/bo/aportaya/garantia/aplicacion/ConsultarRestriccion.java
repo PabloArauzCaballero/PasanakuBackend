@@ -50,8 +50,9 @@ public class ConsultarRestriccion {
      *
      * <p>{@code porMoneda} es la verdad: una suma por moneda. {@code moneda} y
      * {@code montoQueLaLevanta} se derivan de ella y solo dicen algo cuando hay una sola
-     * moneda; con varias, {@code moneda} es vacio y {@code montoQueLaLevanta} es una suma
-     * mezclada que se conserva por compatibilidad con {@code grupos} (regla 98.1.3).
+     * moneda; con varias, los dos quedan vacios (R7-20): nunca se suman monedas distintas
+     * (regla 91.1.2). {@code montoQueLaLevanta} se conserva por compatibilidad con
+     * {@code grupos} (regla 98.1.3) y el contrato lo marca {@code deprecated}.
      */
     public record Restriccion(boolean vigente, String nivel, List<Dinero> porMoneda) {
 
@@ -65,12 +66,14 @@ public class ConsultarRestriccion {
         }
 
         /**
-         * La suma de los saldos sin mirar la moneda. Solo vale cuando {@link #moneda()} no
-         * esta vacio: con varias monedas no significa nada, y por eso no pasa por
-         * {@link Dinero#mas}, que con razon rechaza operar monedas distintas.
+         * La suma de los saldos si son todos de una sola moneda; cero sin deuda viva; {@code null}
+         * con mas de una moneda (R7-20): ahi no hay un numero que decir y se lee {@link #porMoneda()}.
          */
         public BigDecimal montoQueLaLevanta() {
-            return porMoneda.stream().map(Dinero::monto).reduce(BigDecimal.ZERO, BigDecimal::add);
+            if (porMoneda.size() > 1) {
+                return null;
+            }
+            return porMoneda.isEmpty() ? BigDecimal.ZERO : porMoneda.get(0).monto();
         }
     }
 }
