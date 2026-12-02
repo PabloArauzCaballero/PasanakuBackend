@@ -74,7 +74,7 @@ class CU25ResolucionPorCumplimientoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("P-12 · con el rol real, cumplimiento resuelve el descargo y deja rastro: historial con quien resolvio,"
+    @DisplayName("rls: P-12 · con el rol real, cumplimiento resuelve el descargo y deja rastro: historial con quien resolvio,"
             + " descargo con resuelto_por y evento descargo_resuelto en el outbox")
     void cumplimientoResuelveConRastro() {
         Imputacion i = declarado();
