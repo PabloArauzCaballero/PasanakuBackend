@@ -230,7 +230,7 @@ réplica de CI quedan sin rojos.
 ### H8.S6 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H8.S6.M1 | Regresión `--rerun-tasks` de `comun-mensajeria` + `notificaciones` (todos sus corredores) | 0 fallos | salida pegada | TODO |
+| H8.S6.M1 | Regresión `--rerun-tasks` de `comun-mensajeria` + `notificaciones` (todos sus corredores) | 0 fallos | salida pegada | HECHO (`evidencia/H8-S6-M1-regresion.txt`: 1.ª roja por `BarridoTest` 308 líneas → partida; 2.ª 269 pruebas, 0 fallos) |
 | H8.S6.M2 | Réplica de CI (`ci_pasos.sh`) | «FALLOS: ninguno» | salida pegada | TODO |
 
 ## Riesgos y bloqueos previstos
