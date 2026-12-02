@@ -287,4 +287,80 @@ class CU25RolRealTest extends BaseDeGarantia {
         }
         assertThat(escritura).contains("row-level security");
     }
+
+    /** Ejecuta {@code sql} con svc_garantia y el contexto dado; devuelve las filas afectadas o leidas (count). */
+    private int comoServicio(String rol, UUID usuario, java.util.function.Function<org.jooq.DSLContext, Integer> trabajo) {
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_garantia");
+            dsl.execute("SELECT set_config('app.rol', ?, true)", rol);
+            dsl.execute("SELECT set_config('app.usuario_id', ?, true)", usuario.toString());
+            int r = trabajo.apply(dsl);
+            t.setRollbackOnly();
+            return r;
+        });
+    }
+
+    private String estadoDelDescargo(UUID expediente) {
+        return dsl.fetchOne("SELECT estado FROM garantia.descargo_participante WHERE registro_id = ?", expediente)
+                .get(0, String.class);
+    }
+
+    @Test
+    @DisplayName("rls: con svc_garantia el imputado no puede aceptar su propio descargo en la base: 0 filas, sigue"
+            + " PRESENTADO (REV1-R3-03, regla 91.4)")
+    void elImputadoNoSeAutoAcepta() {
+        Imputacion i = declarado();
+        presentarComoServicio(i.expedienteId(), contextoDe(i.imputado()));
+
+        int filas = comoServicio("PARTICIPANTE", i.imputado(), d -> d.execute(
+                """
+                UPDATE garantia.descargo_participante
+                   SET estado = 'ACEPTADO', resuelto_por = ?, resuelto_en = now()
+                 WHERE registro_id = ?
+                """,
+                i.imputado(),
+                i.expedienteId()));
+
+        assertThat(filas).isZero();
+        assertThat(estadoDelDescargo(i.expedienteId())).isEqualTo("PRESENTADO");
+    }
+
+    @Test
+    @DisplayName("rls: con svc_garantia otro participante no lee el descargo ni el historial de un expediente ajeno; el"
+            + " titular si lee los suyos (REV1-R3-03)")
+    void nadieLeeLoAjeno() {
+        Imputacion i = declarado();
+        presentarComoServicio(i.expedienteId(), contextoDe(i.imputado()));
+        UUID otro = fixtura.usuario();
+        java.util.function.Function<org.jooq.DSLContext, Integer> cuenta = d -> ((Number) d.fetchOne(
+                        """
+                        SELECT (SELECT count(*) FROM garantia.descargo_participante WHERE registro_id = ?)
+                             + (SELECT count(*) FROM garantia.historial_estado_incumplimiento WHERE registro_id = ?)
+                        """,
+                        i.expedienteId(),
+                        i.expedienteId())
+                .get(0)).intValue();
+
+        assertThat(comoServicio("PARTICIPANTE", otro, cuenta)).isZero();
+        assertThat(comoServicio("PARTICIPANTE", i.imputado(), cuenta)).isPositive();
+    }
+
+    @Test
+    @DisplayName("rechaza por R-GAR-16: ni siquiera un rol privilegiado puede registrar al imputado como quien resuelve"
+            + " su descargo (REV1-R3-03)")
+    void rechazaRGAR16() {
+        Imputacion i = declarado();
+        presentarComoServicio(i.expedienteId(), contextoDe(i.imputado()));
+
+        assertThatThrownBy(() -> comoServicio("BACKOFFICE", fixtura.usuario(), d -> d.execute(
+                        """
+                        UPDATE garantia.descargo_participante
+                           SET estado = 'ACEPTADO', resuelto_por = ?, resuelto_en = now()
+                         WHERE registro_id = ?
+                        """,
+                        i.imputado(),
+                        i.expedienteId())))
+                .hasStackTraceContaining("R-GAR-16");
+        assertThat(estadoDelDescargo(i.expedienteId())).isEqualTo("PRESENTADO");
+    }
 }

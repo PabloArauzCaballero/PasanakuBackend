@@ -1,6 +1,6 @@
 # Reporte — EJEC1: reembolso con monto no positivo (B-01) y `clave_idempotencia` en tablas de dinero (B-02)
 
-> **AVANCE: 49 / 49 — 100,0 %.** (20 primera entrega + 8 ronda REV-1 + 6 EJ1-N1 + 7 segunda vuelta REV-1 + 3 EJ1-N2 + 5 B-39)
+> **AVANCE: 54 / 55 — 98,2 %.** (20 primera entrega + 8 ronda REV-1 + 6 EJ1-N1 + 7 segunda vuelta REV-1 + 3 EJ1-N2 + 5 B-39 + 5 de 6 tercera vuelta; H9.S5.M1 —CI, regresión, push— se cierra al final de este documento)
 
 - Fecha: 2026-12-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec1-dinero-idempotencia` (base `dev` @ `da44e755`)
 - Peldaño de evidencia alcanzado: `TESTED` en backend (tests dirigidos + regresión de los 5 servicios contra PostgreSQL real, gates de bóveda y deriva en verde). No `VERIFIED`: no se ejercitó el camino HTTP de punta a punta con el servicio levantado ni Kafka real, ni la caída del dependido (regla 98.8.4); ver No cubierto
@@ -28,6 +28,17 @@ commiteado → **`FALLOS: ninguno`** (`evidencia/CI-pasos.txt`). La primera corr
 por dos cosas de este trabajo: la cifra de restricciones en `docs/Seguridad.md` (194 → 199) y SQL armado con `+` en
 6 líneas de tests propios (prohibición 2); se pasaron a text blocks con parámetros y los tres servicios afectados se
 re-ejecutaron con `--rerun` (378 + 206 + 191 PASS, `evidencia/CI-reverificacion-tests.txt`).
+
+## Tercera vuelta de REV-1 (`claude/mvp-rev1-dinero` @ b6582622) · 2026-12-02
+
+| Hallazgo | Sev. | Qué se hizo | Evidencia |
+|---|---|---|---|
+| R3-03 | ALTA | RLS (ENABLE + FORCE, políticas `TO rol_aplicacion`) en `descargo_participante`, `historial_estado_incumplimiento` y `evidencia_incumplimiento`, escrita en `docs/Restricciones.md` (bloque R-GAR-16) → `scripts/extraer_sql.py`. Lectura: titular de SU expediente (`registro_incumplimiento.usuario_id`) o privilegiado/sistema. Inserción del titular: solo su descargo, `PRESENTADO` y sin resolver. `UPDATE`/`DELETE` y escrituras de historial/evidencia: solo privilegiado o sistema. Trigger `tg_descargo_no_autoresuelto` (SECURITY DEFINER, `search_path` fijo): `resuelto_por` nunca es el imputado, ni con rol privilegiado. QUIÉN resuelve no cambió (P-12) | `evidencia/H9.S1-r303-descargo.txt`: rojo 9 → 6 PASS / 3 FAIL (`UPDATE` del imputado = 1 fila; ajeno lee 2 filas; sin excepción); verde CU25* 23/23 con `svc_garantia` (auto-aceptación 0 filas y sigue PRESENTADO; ajeno 0 filas; titular lee; R-GAR-16 rechaza; presentar y resolver OK) |
+| R3-02 | MEDIA | El listado de B-39 usa `participanteEsDemostradamenteDelUsuario` (`orElse(false)`): inexistente, ajena sin obligaciones y ajena con obligaciones → vacío → 404, misma respuesta. OpenAPI (404 de `listarMisObligacionesAbiertas`) actualizado | `evidencia/H9.S2-r302-listado.txt`: rojo 11 → 9/2 (inexistente y ajena-sin-obligaciones devolvían página vacía = 200); verde 11/11 |
+| R3-02b | — | **Registrado, no cambiado:** `consultarEstadoDelParticipante` (CU-21, previo a B-39) sigue con `participanteEsDelUsuario` (`orElse(true)`), cuya semántica documentada es «sin obligaciones = al día en cero». Distingue «ajena con obligaciones» (404) de «inexistente o sin obligaciones» (200 en cero): el mismo oráculo, más débil. Cerrarlo cambia el contrato (el titular sin obligaciones pasaría a 404). `DECISION_REQUIRED` → Pablo / orquestadora | — |
+| R3-05 | BAJA | `HechosDeGruposPorHttp.admisibilidad`: todo lo que no sea un 200 legible y completo → vacío → `AP-CU21-07`; un 5xx ya no sale como `AP-DOM-01` con el nombre del dependido, ni un cuerpo roto como 500; un campo ausente no se completa con `false`. El circuito sigue contando el 5xx como fallo. Test nuevo del adaptador real contra servidor HTTP local (`DependidoDeEnsayo`, doble declarado): correcto, límite (no es del usuario; campos de más) e inválido (4xx, 5xx, cuerpo roto/incompleto, lento, apagado, circuito abierto) | `evidencia/H9.S3-r305-adaptador.txt`: rojo 9 → 6/3 (`ErrorDeDominio: ... respondio 500`); verde 9/9. Vacío → AP-CU21-07: `CU21ObligacionesDelParticipanteTest.gruposCaido` PASS |
+| R3-04 | BAJA | **Registrado (`DECISION_REQUIRED`), no cambiado:** ningún endpoint devuelve `reportado_por` ni `nota_gestor` al imputado (solo `ExpedienteRepositorio` los escribe), pero a nivel de base la política de lectura del titular sobre `registro_incumplimiento` le deja leer todas las columnas. Restringirlo exige vista o permisos por columna, y antes una decisión de negocio: en debido proceso (regla 91.4) el imputado puede tener derecho a conocer quién lo reportó. A confirmar con Pablo | — |
+| R1-08 | BAJA | Sin cambios sobre lo ya entregado: CU-29 cerrado (`FONDO_YA_DEVUELTO`); **R1-08b** queda registrado con ID (AP-CU19-02 con 5 significados; separarlo es cambio de contrato de `aportes` + bóveda) | sección «Segunda vuelta» |
 
 ## B-39 · lectura de las obligaciones de quien paga (`aportes`) · 2026-12-02
 

@@ -2737,6 +2737,7 @@ CREATE TRIGGER tg_notificacion_supresion
 | R-GAR-13 | Una contingencia de caja viva por grupo: la falta de respaldo se escala una vez, no una por intento | Solvencia · respaldo del pozo | [[CU-23 Cubrir un incumplimiento con el fondo]] |
 | R-GAR-14 | Un movimiento del fondo por fondo y clave de idempotencia: el mismo hecho (evento reentregado, reintento) no mueve el fondo dos veces | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-15 | Un abono de recuperación por deuda y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-29 Devolver los aportes del fondo de garantía]] (sin escritor todavía: F2 garantía) |
+| R-GAR-16 | El descargo, su historial y su evidencia los lee solo el titular del expediente o quien lo gestiona; el imputado presenta su descargo pero no lo resuelve: el estado lo cambia un rol privilegiado o el sistema, y nunca queda el imputado como quien resolvió | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -2980,6 +2981,79 @@ BEGIN
       ADD CONSTRAINT ck_abono_recuperacion_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
   END IF;
 END $$;
+
+-- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
+-- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se
+-- auto-absolvía) y leer los descargos de todos los expedientes. Que «no se resuelve a sí mismo» viviera en un `if` del
+-- caso de uso no es un control (regla 91.2.5). Ahora:
+--   · leer: el titular de SU expediente (registro_incumplimiento.usuario_id) o un rol privilegiado / el sistema;
+--   · insertar: el titular solo su descargo, y solo PRESENTADO y sin resolver; lo demás, privilegiado o sistema;
+--   · cambiar o borrar: privilegiado o sistema;
+--   · y el trigger impide que el imputado figure como quien resolvió, sea quien sea el que escribe.
+-- Las políticas se declaran a mano (no por fn_seg_aplicar_rls) porque estas tablas no llevan usuario_id: el titular se
+-- resuelve por el expediente. La subconsulta corre con el contexto de la sesión: el titular ve su expediente por la
+-- política de lectura de registro_incumplimiento (lectura_por_titular).
+ALTER TABLE descargo_participante ENABLE ROW LEVEL SECURITY;
+ALTER TABLE descargo_participante FORCE ROW LEVEL SECURITY;
+ALTER TABLE historial_estado_incumplimiento ENABLE ROW LEVEL SECURITY;
+ALTER TABLE historial_estado_incumplimiento FORCE ROW LEVEL SECURITY;
+ALTER TABLE evidencia_incumplimiento ENABLE ROW LEVEL SECURITY;
+ALTER TABLE evidencia_incumplimiento FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY pol_descargo_participante_lectura ON descargo_participante
+  FOR SELECT TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR EXISTS (
+           SELECT 1 FROM garantia.registro_incumplimiento r
+            WHERE r.id = descargo_participante.registro_id AND r.usuario_id = fn_seg_usuario_actual()));
+CREATE POLICY pol_descargo_participante_presentacion ON descargo_participante
+  FOR INSERT TO rol_aplicacion
+  WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR (
+           estado = 'PRESENTADO' AND resuelto_por IS NULL AND resuelto_en IS NULL AND EXISTS (
+             SELECT 1 FROM garantia.registro_incumplimiento r
+              WHERE r.id = descargo_participante.registro_id AND r.usuario_id = fn_seg_usuario_actual())));
+CREATE POLICY pol_descargo_participante_resolucion ON descargo_participante
+  FOR UPDATE TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
+  WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+CREATE POLICY pol_descargo_participante_baja ON descargo_participante
+  FOR DELETE TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+
+CREATE POLICY pol_historial_estado_incumplimiento_lectura ON historial_estado_incumplimiento
+  FOR SELECT TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR EXISTS (
+           SELECT 1 FROM garantia.registro_incumplimiento r
+            WHERE r.id = historial_estado_incumplimiento.registro_id AND r.usuario_id = fn_seg_usuario_actual()));
+CREATE POLICY pol_historial_estado_incumplimiento_escritura ON historial_estado_incumplimiento
+  FOR ALL TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
+  WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+
+CREATE POLICY pol_evidencia_incumplimiento_lectura ON evidencia_incumplimiento
+  FOR SELECT TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR EXISTS (
+           SELECT 1 FROM garantia.registro_incumplimiento r
+            WHERE r.id = evidencia_incumplimiento.registro_id AND r.usuario_id = fn_seg_usuario_actual()));
+CREATE POLICY pol_evidencia_incumplimiento_escritura ON evidencia_incumplimiento
+  FOR ALL TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
+  WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+
+-- El imputado nunca figura como quien resolvió su descargo. SECURITY DEFINER: lee el expediente sin depender del
+-- contexto de quien escribe (con RLS, un contexto sin lectura vería «sin imputado» y dejaría pasar).
+CREATE OR REPLACE FUNCTION fn_gar_descargo_no_autoresuelto() RETURNS trigger AS $$
+DECLARE v_imputado UUID;
+BEGIN
+  SELECT r.usuario_id INTO v_imputado FROM garantia.registro_incumplimiento r WHERE r.id = NEW.registro_id;
+  IF NEW.resuelto_por IS NOT NULL AND NEW.resuelto_por = v_imputado THEN
+    RAISE EXCEPTION 'R-GAR-16: el imputado no puede resolver su propio descargo (expediente %)', NEW.registro_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_descargo_no_autoresuelto
+  BEFORE INSERT OR UPDATE ON descargo_participante
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_descargo_no_autoresuelto();
 ```
 
 ---

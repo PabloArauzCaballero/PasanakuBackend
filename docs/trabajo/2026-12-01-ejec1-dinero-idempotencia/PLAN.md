@@ -235,3 +235,21 @@ Desvío de alcance: el catálogo de operaciones se escribe también en `apps/bac
 | H8.S1.M3 | Web test: 200, 404 ajeno, 401 sin token, 403 sin permiso, 400 límite inválido | matriz negativa | `webTest --tests '*ObligacionesDelParticipanteWebTest*'` | HECHO · `evidencia/H8.S1-b39-tests.txt` |
 | H8.S2.M1 | Clientes Angular/Dart, Postman, catálogo de operaciones regenerados; gates | sin divergencia | `generarClientes`, `generar_postman.py`, `generar_catalogo_operaciones.py`, `verificar_pruebas_web.py` | HECHO · `evidencia/H8.S2-artefactos-y-gates.txt` |
 | H8.S3.M1 | Regresión de los 5 servicios con `--rerun`, push y aviso | verde | regresión en serie | HECHO · `evidencia/H8.S3-regresion.txt + push` |
+
+## H9 — Tercera vuelta de REV-1 (`claude/mvp-rev1-dinero` @ b6582622, § Tercera vuelta)
+**CA:** Dado el rol real `svc_garantia`, cuando el imputado intenta auto-aceptar su descargo o leer descargos ajenos,
+entonces la base lo rechaza (0 filas / violación de política), y el flujo normal presentar → resolver sigue funcionando;
+el listado de B-39 contesta 404 a toda participación que no sea demostradamente de la sesión; un 5xx de `grupos` sale
+como `AP-CU21-07`.
+**DoD:** tests con rol real rojo → verde; `ci_pasos.sh` «FALLOS: ninguno»; regresión de los 5 servicios con
+`--rerun-tasks`.
+**Estado:** TODO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H9.S1.M1 | R3-03 · test con `svc_garantia`: auto-aceptación del imputado y lectura ajena | FALLA hoy (UPDATE 1; lee ajenos) | `integrationTest --tests '*CU25RolRealTest*'` → FAIL pegado | HECHO · `evidencia/H9.S1-r303-descargo.txt` |
+| H9.S1.M2 | R3-03 · RLS en `descargo_participante`, `historial_estado_incumplimiento`, `evidencia_incumplimiento` (titular lee lo suyo; inserta su descargo PRESENTADO; cambiar estado solo privilegiado/sistema) + R-GAR-16 (trigger: `resuelto_por` ≠ imputado), en `Restricciones.md` | auto-aceptación rechazada; ajeno 0 filas; presentar y resolver OK | ídem → PASS; `rechaza por R-GAR-16` | HECHO · `evidencia/H9.S1-r303-descargo.txt` |
+| H9.S2.M1 | R3-02 · el listado de B-39 falla cerrado: sin obligaciones o inexistente → 404 (pertenencia estricta solo para el listado) | inexistente, ajena sin obligaciones, ajena con obligaciones → vacío | `--tests '*CU21ObligacionesDelParticipanteTest*'` | HECHO · `evidencia/H9.S2-r302-listado.txt` |
+| H9.S3.M1 | R3-05 · test del adaptador real `HechosDeGruposPorHttp` contra un servidor simulado (200/4xx/5xx/timeout/cuerpo roto); todo lo no-200 → vacío → `AP-CU21-07` | 5xx y cuerpo roto no salen como AP-DOM-01 / 500 | `test --tests '*HechosDeGruposPorHttpTest*'` | HECHO · `evidencia/H9.S3-r305-adaptador.txt` |
+| H9.S4.M1 | R3-04 y R1-08: registrados con motivo e ID (decisión de negocio / cambio de contrato) | REPORTE lo dice | — | HECHO · `REPORTE.md § Tercera vuelta (R3-04, R1-08b, R3-02b)` |
+| H9.S5.M1 | `ci_pasos.sh`, regresión `--rerun-tasks`, push y aviso | verde | ver archivos | TODO |

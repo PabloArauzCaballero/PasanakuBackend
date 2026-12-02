@@ -266,6 +266,50 @@ class CU21ObligacionesDelParticipanteTest extends BaseDeAportes {
     }
 
     @Test
+    @DisplayName("rechaza listar una participacion inexistente con la misma respuesta que una ajena: vacio, 404"
+            + " (REV1-R3-02, falla cerrado)")
+    void rechazaListarLaInexistente() {
+        caso();
+        UUID cualquiera = fixtura.usuario();
+
+        assertThat(consulta.abiertas(UUID.randomUUID(), 20, Optional.empty(), Optional.empty(), como(cualquiera)))
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("rechaza listar una participacion ajena SIN obligaciones: vacio, 404; antes respondia 200 con lista"
+            + " vacia y servia de oraculo de existencia (REV1-R3-02)")
+    void rechazaListarLaAjenaSinObligaciones() {
+        UUID dueno = fixtura.usuario();
+        UUID participacionSinObligaciones = UUID.randomUUID();
+        grupos.duenoDe.put(participacionSinObligaciones, dueno);
+        UUID otraPersona = fixtura.usuario();
+
+        assertThat(consulta.abiertas(
+                        participacionSinObligaciones, 20, Optional.empty(), Optional.empty(), como(otraPersona)))
+                .isEmpty();
+        // sin un periodo del cual preguntar no hay prueba de titularidad: ni el propio dueno la obtiene (declarado)
+        assertThat(consulta.abiertas(
+                        participacionSinObligaciones, 20, Optional.empty(), Optional.empty(), como(dueno)))
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("rechaza listar una participacion ajena CON obligaciones abiertas: vacio, 404 (REV1-R3-02)")
+    void rechazaListarLaAjenaConObligaciones() {
+        Caso c = caso();
+        otra(c, "PENDIENTE", 20);
+        UUID otraPersona = fixtura.usuario();
+
+        assertThat(consulta.abiertas(
+                        c.primera().participanteId(), 20, Optional.empty(), Optional.empty(), como(otraPersona)))
+                .isEmpty();
+        assertThat(consulta.abiertas(
+                        c.primera().participanteId(), 20, Optional.empty(), Optional.empty(), como(c.usuario())))
+                .hasValueSatisfying(pagina -> assertThat(pagina.items()).hasSize(2));
+    }
+
+    @Test
     @DisplayName("rechaza afirmar la pertenencia si grupos no contesta (AP-CU21-07): falla cerrado, no muestra nada"
             + " (B-39)")
     void gruposCaido() {

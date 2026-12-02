@@ -49,7 +49,7 @@ public class ConsultarObligacionesDelParticipante {
             Optional<LocalDate> despuesDe,
             Optional<UUID> despuesDeId,
             ContextoSesion ctx) {
-        if (!pertenencia.participanteEsDelUsuario(participanteId, ctx)) {
+        if (!pertenencia.participanteEsDemostradamenteDelUsuario(participanteId, ctx)) {
             return Optional.empty();
         }
         List<ObligacionAPagar> filas = pertenencia.enLectura(() -> datos.conContexto(
