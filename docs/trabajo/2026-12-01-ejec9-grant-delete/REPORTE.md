@@ -1,11 +1,12 @@
 # Reporte — B-08: DELETE legítimo sin GRANT en los roles `svc_*` (+ correcciones REV-9)
 
-> **AVANCE: 23 / 23 — 100 %.** Quedan abiertas 3 decisiones de Pablo (ver Pendiente). CU-03 sigue sin
+> **AVANCE: 29 / 29 — 100 %.** Quedan abiertas 3 decisiones de Pablo (ver Pendiente). CU-03 sigue sin
 > funcionar con el rol real hasta que se rediseñe `beneficiario_final`.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec9-grant-delete` (base `dev` da44e755, sin PR)
 - Revisión: REV-9 (`claude/mvp-rev9-grant-delete`, `docs/trabajo/2026-12-01-rev9-grant-delete/INFORME.md`) pidió
-  CAMBIOS; esta versión del reporte cubre H1 (B-08 + ATQ-7) y H2 (R9-01 a R9-06).
+  CAMBIOS dos veces; este reporte cubre H1 (B-08 + ATQ-7), H2 (R9-01 a R9-06, 1.ª vuelta) y H3 (R9-07 a R9-09,
+  2.ª vuelta).
 - Peldaño de evidencia: `TESTED` en todo el alcance (tests dirigidos con el rol real, antes rojo / después verde),
   más la regresión de los módulos tocados (H2: 1.111 tests en `test` + `integrationTest` de transparencia, notificaciones, identidad y cumplimiento con `--rerun-tasks`, 0 fallos — `evidencia/h2-gates-regresion.txt`) y la réplica de la CI termina en «FALLOS: ninguno» (`evidencia/h2-ci-pasos.txt`). **No** `VERIFIED` de punta a punta: ningún servicio se levantó
   por HTTP (ver No cubierto).
@@ -28,6 +29,16 @@ Mecanismo (fuente única, `scripts/generar_ddl.py`, sección de permisos): `BORR
 tabla; `NO_BORRABLES` (`:920`) lista lo que nunca se borra y se REVOCA de forma explícita (converge una base que
 tuvo el GRANT); el guardia aborta si una tabla de `BORRABLES` está en `APPEND_ONLY` o en `NO_BORRABLES`, o si no
 existe. `ON CONFLICT … DO UPDATE`: 8 sitios, todos con UPDATE y ninguno append-only.
+
+**Lectores del puntaje vigente (para la integración con EJEC-11), archivo:línea:**
+- `servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/ReputacionRepositorio.java:170`
+  (`puntajeDe`), filtro `vigente_hasta IS NULL` en la `:180`. Lo usan `ConsultarPuntaje` y, en la rama de EJEC-11,
+  `ConsultarCalificacionesParaOrden`. Lo fija `CU71RecalcularRolRealTest.puntajeDeDevuelveSoloElVigente`.
+- `servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/PerfilEnGrupoRepositorio.java:37`
+  (`WHERE usuario_id = ? AND vigente_hasta IS NULL`).
+- La escritura que cierra la vigencia: `ReputacionRepositorio.java:202` (`cerrarVigencia`, condición en la `:206`).
+- Desde H3 la historia es inmutable en la base: `componente_score` append-only y `tg_puntaje_historia_inmutable`
+  (`docs/Restricciones.md:2530`, R-REP-02): un puntaje cerrado no se toca; del vigente solo se fija `vigente_hasta`.
 
 **Cómo se lee «el puntaje vigente» desde ahora (para EJEC-11):** `puntaje_reputacion` guarda la historia; el
 vigente es la única fila con `vigente_hasta IS NULL` (`uq_puntaje_reputacion_vigente`, índice único parcial,
@@ -61,6 +72,12 @@ vigente filtra `vigente_hasta IS NULL`: `ReputacionRepositorio.puntajeDe` (`:180
 | H2.S3.M2 | R9-04: `snapshot_reputacion` append-only (`modelo.py:322`) | `… --rerun --tests '*CU71SnapshotTitularRolRealTest'` con sql de 711afde2 y actual | ANTES el UPDATE de sistema se aceptaba → DESPUÉS `permission denied` para sistema y BACKOFFICE, foto intacta (`h2s3m2-snapshot-append-only.txt`) |
 | H2.S3.M3 | R9-06: RLS de `rol_permiso` y `cola_envio` evaluada | revisión del modelo | Decisión registrada abajo (Decisiones, punto 5) |
 | H2.S3.M4 | Frases falsas del REPORTE corregidas | `grep -n "recalculable desde\|elimina el bucle" REPORTE.md` | 0 coincidencias en afirmaciones de estado |
+| H3.S1.M1 | R9-08 fuente: `componente_score` a `APPEND_ONLY` (`scripts/modelo.py`); `fn_rep_historia_inmutable` + `tg_puntaje_historia_inmutable` en R-REP-02 (`docs/Restricciones.md:2530`) | `generar_ddl.py` + aplicar ×2 en base existente y nueva | PASS — disparadores presentes en las dos, `componente_score UPDATE=false`, deriva 0 (`h3s1-historia-puntaje.txt`) |
+| H3.S1.M2 | R9-08 tests: sistema y BACKOFFICE con `svc_transparencia` no reescriben el puntaje cerrado, ni el vigente (salvo cerrar), ni un `valor_crudo`; `CU71RechazosTest`: R-REP-03 por INSERT, HUECO H-3 cerrado (R-AUD-01), UPDATE del total rechazado por R-REP-02 | `… --rerun --tests '*CU71RecalcularRolRealTest' --tests '*CU71RechazosTest'` | ANTES (sql de b7b976ce) 2 rojos (la reescritura se aceptaba) → DESPUÉS 5/5 + 4/4 (`h3s1-historia-puntaje.txt`) |
+| H3.S2.M1 | R9-07/R9-09 código: el lote se reserva con una marca sin contar intentos (`EnvioRepositorio.reservarLote:129`); cada envío se reclama justo antes de mandarlo y SOLO si conserva la marca (`reclamar:146`, intentos+1 ahí); cada envío aislado (`CU83DespacharLote:151`, `registrar:235` para TODAS las ramas, también cola muerta); cada partición aislada (`DespachoDeLaCola:72`); tiempo máximo del proveedor (`enviarConTiempoMaximo:210`, `aportaya.envios.tiempo-maximo-del-proveedor: PT2S`); al arrancar, reserva > tiempo máximo, `4 × tanda × tiempo máximo ≤ PT5M` (candado) y `tanda × tiempo máximo ≤ reserva`; `tanda` 50 → 30 | compila y suite | PASS (`h3s2-cu83-aislado-y-reserva.txt`) |
+| H3.S2.M2 | R9-07 test: veneno que ya agotó sus intentos y que `cola_muerta` no acepta + sano detrás + transaccional, 3 vueltas del trabajo | `… --rerun --tests '*CU83VenenoRolRealTest'` | ANTES: el sano no sale nunca (0) → DESPUÉS: sano y transaccional salen 1 vez, el sano gasta 1 intento, el veneno no sale y sigue en cola |
+| H3.S2.M3 | R9-09 tests: proveedor lento (400 ms) con reserva de 1 s y otra réplica entrando a mitad del lote → cada mensaje 1 vez; proveedor que no contesta (3 s, tiempo máximo 800 ms) → `TIEMPO_AGOTADO`, reprogramado con 1 intento; configuración que no cabe en el candado o en la reserva no arranca | ídem + `CU83DespachoDeLaColaTest` | ANTES: un mensaje salió 2 veces → DESPUÉS 6/6 + 2/2, estable en 3 corridas más |
+| H3.S3.M1 | Gates finales | `ci_pasos.sh` · regresión `--rerun-tasks` en serie | __H3_GATES__ |
 
 ## A medias
 Ninguna.
@@ -81,6 +98,7 @@ H1: `inventario.py` · `h1s1m1-inventario-antes.txt` · `h1s1m2-on-conflict-do-u
 `h1s5m1-verificadores.txt` · `h1s3m5-snapshot-titular-rol-real.txt` · `h1s3m5-aplicar-deriva-gates.txt` · `h1s5m2-regresion.txt`
 H2: `h2s1m1-aplicar.txt` · `h2s1m2-cu71-historiza.txt` · `h2s2m1-cu83-veneno.txt` · `h2s3m1-guardia-no-borrables.txt` ·
 `h2s3m2-snapshot-append-only.txt` · `h2-inventario-despues.txt` · `h2-gates-regresion.txt` · `h2-ci-pasos.txt` · `h2-puntajede-vigente.txt`
+H3: `h3s1-historia-puntaje.txt` · `h3s2-cu83-aislado-y-reserva.txt` · `h3-gates-regresion.txt` · `h3-ci-pasos.txt`
 
 ```text
 $ has_table_privilege(...)   (base existente y base nueva, sql/ de H2 aplicado ×2 — h2s1m1-aplicar.txt)
@@ -127,8 +145,14 @@ total GRANT DELETE svc_*: 3   (cola_envio, rol_permiso, borrador_onboarding)
 
 ## Riesgos residuales
 - CU-03 sigue inutilizable con el rol real hasta que se decida el rediseño de `beneficiario_final`.
-- CU-83: un envío cuyo registro falla se vuelve a mandar en cada intento (hasta `max_intentos`) con la misma clave:
-  es entrega al-menos-una-vez y depende de que el proveedor real deduplique por la clave.
+- CU-83: un envío cuyo registro falla, o cuyo proveedor no contesta dentro del tiempo máximo, se vuelve a mandar en
+  cada intento (hasta `max_intentos`) con la misma clave: es entrega al-menos-una-vez y depende de que el proveedor
+  real deduplique por la clave. Lo que ya no pasa: que dos réplicas manden el mismo envío por una reserva vencida.
+- CU-83: la marca del lote es el valor de `bloqueada_hasta` (microsegundos). Dos réplicas que tomaran filas en el
+  mismo microsegundo tendrían la misma marca; `SKIP LOCKED` impide que tomen la MISMA fila, así que no hay doble
+  envío, pero queda anotado.
+- Un envío que nunca puede registrarse (ni en cola muerta) queda en la cola reintentando su registro cada
+  retroceso, sin volver a mandarse: hace falta mirarlo (no hay alerta propia todavía).
 - Lectores de `puntaje_reputacion` en otras ramas (EJEC-11) que filtren solo por `usuario_id` verán varias filas.
 - `integrationTest` sin `sql/` como entrada (preexistente, no corregido).
 

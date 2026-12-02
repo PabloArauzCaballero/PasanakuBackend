@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
-import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.AfterEach;
@@ -74,8 +73,6 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
 
     @BeforeEach
     void armarDespachoConElRolDelServicio() {
-        DataSource fuente = comoServicio();
-        DSLContext dslServicio = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         AdaptadorMensajeria proveedor = (codigo, canal, destinatario, envioId, clave) -> {
             recibidos.add(envioId + "|" + clave);
             // Otra conexion, en el instante del envio: si la reserva ya se ve, se confirmo ANTES de mandar.
@@ -84,15 +81,23 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
                     envioId)));
             return new AdaptadorMensajeria.Resultado(true, "msg-" + envioId, null);
         };
-        despacho = new CU83DespacharLote(
-                new Datos(dslServicio),
+        despacho = despachoCon(Duration.ofMinutes(2), proveedor);
+    }
+
+    /** Un despacho con el rol del servicio (otra «replica» si se arma dos veces), con esa reserva y ese proveedor. */
+    private static CU83DespacharLote despachoCon(Duration reserva, AdaptadorMensajeria proveedor) {
+        DataSource fuente = comoServicio();
+        return new CU83DespacharLote(
+                new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES)),
                 new EnvioRepositorio(),
                 new ProveedorRepositorio(),
                 new Outbox("notificaciones"),
                 Reloj.delSistema(),
                 UMBRAL_DE_SALUD,
                 Duration.ofMinutes(60),
-                Duration.ofMinutes(2),
+                reserva,
+                // Por debajo de la reserva (lo exige el constructor) y por encima de la latencia del doble lento.
+                reserva.compareTo(Duration.ofSeconds(1)) <= 0 ? Duration.ofMillis(800) : Duration.ofSeconds(2),
                 proveedor,
                 new DataSourceTransactionManager(fuente));
     }
@@ -114,6 +119,10 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
     }
 
     private UUID envioEnCola(UUID proveedorId, int maxIntentos, String particion) {
+        return envioEnCola(proveedorId, maxIntentos, particion, 0, 1);
+    }
+
+    private UUID envioEnCola(UUID proveedorId, int maxIntentos, String particion, int intentos, int minutosAtras) {
         UUID evento = fixtura.evento(
                 "aporte.recordatorio." + UUID.randomUUID().toString().substring(0, 8), "COBRANZA", true, "ALTA");
         UUID version = fixtura.plantilla("PL-" + UUID.randomUUID().toString().substring(0, 6), evento, "IN_APP", "hola");
@@ -147,10 +156,12 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
         dslFixtura.execute(
                 """
                 INSERT INTO notificaciones.cola_envio (id, envio_id, particion, disponible_en, intentos)
-                VALUES (gen_random_uuid(), ?, ?, now() - interval '1 minute', 0)
+                VALUES (gen_random_uuid(), ?, ?, now() - make_interval(mins => ?), ?)
                 """,
                 envio,
-                particion);
+                particion,
+                minutosAtras,
+                (short) intentos);
         return envio;
     }
 
@@ -235,11 +246,132 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
         UUID urgente = envioEnCola(proveedor, 3, "OBLIGATORIO");
         UUID masivo = envioEnCola(proveedor, 3, "MASIVO");
 
-        new DespachoDeLaCola(despacho, 10).despachar();
+        new DespachoDeLaCola(despacho, 10, Duration.ofSeconds(2), Duration.ofMinutes(2)).despachar();
 
         assertThat(vecesQueSalio(urgente)).isEqualTo(1);
         assertThat(vecesQueSalio(masivo)).isEqualTo(1);
         assertThat(((Number) dslFixtura.fetchValue("SELECT count(*) FROM notificaciones.cola_envio")).intValue())
                 .isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rls: R9-07 · Dado un envío que ya agotó sus intentos y que cola_muerta no acepta, otro sano detrás en la"
+                    + " misma partición y otro en la transaccional · Cuando el trabajo de despacho corre tres vueltas"
+                    + " · Entonces el sano y el transaccional salen una vez cada uno, el sano gasta un solo intento y"
+                    + " el veneno no corta nada")
+    void unEnvioQueNoEntraAColaMuertaNoCortaElLoteNiLasParticiones() {
+        UUID proveedor = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        UUID veneno = envioEnCola(proveedor, 1, "OBLIGATORIO", 1, 10);
+        UUID sano = envioEnCola(proveedor, 3, "OBLIGATORIO", 0, 5);
+        UUID transaccional = envioEnCola(proveedor, 3, "TRANSACCIONAL", 0, 5);
+        String nombre = "tg_sin_cola_muerta_" + veneno.toString().substring(0, 8);
+        dslFixtura.execute("CREATE OR REPLACE FUNCTION public.fn_prueba_sin_cola_muerta() RETURNS trigger"
+                + " LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'cola_muerta no acepta este envio (prueba)'; END $$");
+        dslFixtura.execute("CREATE TRIGGER " + nombre + " BEFORE INSERT ON notificaciones.cola_muerta FOR EACH ROW"
+                + " WHEN (NEW.envio_id = '" + veneno + "'::uuid) EXECUTE FUNCTION public.fn_prueba_sin_cola_muerta()");
+        try {
+            DespachoDeLaCola trabajo = new DespachoDeLaCola(despacho, 10, Duration.ofSeconds(2), Duration.ofMinutes(2));
+            for (int vuelta = 1; vuelta <= 3; vuelta++) {
+                try {
+                    trabajo.despachar();
+                } catch (RuntimeException seCorto) {
+                    // Lo que se mide es el efecto: si la vuelta se corta, los envios de abajo no salen.
+                }
+                pasaElTiempo();
+            }
+        } finally {
+            dslFixtura.execute("DROP TRIGGER IF EXISTS " + nombre + " ON notificaciones.cola_muerta");
+        }
+
+        assertThat(vecesQueSalio(sano)).isEqualTo(1);
+        assertThat(vecesQueSalio(transaccional)).isEqualTo(1);
+        assertThat(vecesQueSalio(veneno)).isZero();
+        assertThat(((Number) dslFixtura.fetchValue(
+                                "SELECT intentos FROM notificaciones.envio_notificacion WHERE id = ?", sano))
+                        .intValue())
+                .isEqualTo(1);
+        assertThat(contar("SELECT count(*)::int FROM notificaciones.cola_envio WHERE envio_id = ?", veneno))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rls: R9-09 · Dado un proveedor lento y una reserva que vence a mitad del lote · Cuando otra réplica toma"
+                    + " la cola mientras la primera todavía está enviando · Entonces cada mensaje sale una sola vez")
+    void conReservaVencidaYOtraReplicaCadaMensajeSaleUnaVez() {
+        UUID proveedor = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        List<UUID> envios = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            envios.add(envioEnCola(proveedor, 3, "OBLIGATORIO", 0, 10 - i));
+        }
+        List<String> salidas = java.util.Collections.synchronizedList(new ArrayList<>());
+        CU83DespacharLote[] otraReplica = new CU83DespacharLote[1];
+        Thread[] hiloDeLaOtra = new Thread[1];
+        java.util.concurrent.atomic.AtomicInteger enviadosPorLaPrimera = new java.util.concurrent.atomic.AtomicInteger();
+        AdaptadorMensajeria lento = (codigo, canal, destinatario, envioId, clave) -> {
+            salidas.add(envioId.toString());
+            dormir(400);
+            return new AdaptadorMensajeria.Resultado(true, "msg-" + envioId, null);
+        };
+        AdaptadorMensajeria primeraReplica = (codigo, canal, destinatario, envioId, clave) -> {
+            var r = lento.enviar(codigo, canal, destinatario, envioId, clave);
+            if (enviadosPorLaPrimera.incrementAndGet() == 3) {
+                // Ya paso mas de 1 s desde que la primera tomo el lote: su reserva vencio. Entra la otra replica, en
+                // su propio hilo (otro proceso), mientras la primera sigue con su lote.
+                hiloDeLaOtra[0] = Thread.ofPlatform().start(
+                        () -> otraReplica[0].ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()));
+            }
+            return r;
+        };
+        CU83DespacharLote primera = despachoCon(Duration.ofSeconds(1), primeraReplica);
+        otraReplica[0] = despachoCon(Duration.ofSeconds(1), lento);
+
+        primera.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema());
+        try {
+            hiloDeLaOtra[0].join(30_000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        assertThat(hiloDeLaOtra[0].isAlive()).isFalse();
+        for (UUID envio : envios) {
+            assertThat(salidas.stream().filter(envio.toString()::equals).count()).as(envio.toString()).isEqualTo(1);
+        }
+        assertThat(contar("SELECT count(*)::int FROM notificaciones.cola_envio WHERE envio_id = ?", envios.get(4)))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rls: R9-09 · Dado un proveedor que no contesta dentro del tiempo máximo · Cuando se despacha con el rol"
+                    + " real · Entonces el envío no queda colgado: cuenta como no aceptado y vuelve a la cola con un"
+                    + " intento gastado")
+    void unProveedorQueNoContestaATiempoNoCuelgaElDespacho() {
+        UUID proveedor = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        UUID envio = envioEnCola(proveedor, 3);
+        AdaptadorMensajeria colgado = (codigo, canal, destinatario, envioId, clave) -> {
+            recibidos.add(envioId + "|" + clave);
+            dormir(3_000);
+            return new AdaptadorMensajeria.Resultado(true, "tarde-" + envioId, null);
+        };
+
+        var salida = despachoCon(Duration.ofSeconds(1), colgado).ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema());
+
+        assertThat(salida.detalle()).singleElement().satisfies(d -> assertThat(d.estado()).isEqualTo("EN_COLA"));
+        assertThat(dslFixtura.fetchValue(
+                        "SELECT codigo_error FROM notificaciones.envio_notificacion WHERE id = ?", envio))
+                .isEqualTo("TIEMPO_AGOTADO");
+        assertThat(contar("SELECT intentos::int FROM notificaciones.cola_envio WHERE envio_id = ?", envio))
+                .isEqualTo(1);
+    }
+
+    /** La latencia del proveedor simulado: no es una espera de la prueba, es lo que tarda el doble. */
+    private static void dormir(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
