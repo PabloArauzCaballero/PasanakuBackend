@@ -79,8 +79,9 @@ class CU28OrdenEnVueloTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("rechaza · R10-18: el pago informado hacia una cuenta que dejo de estar verificada no se acredita:"
-            + " la orden queda RETENIDA con incidencia CRITICA")
+    @DisplayName("Dada una orden en vuelo cuya cuenta destino dejó de estar verificada · Cuando el proveedor informa"
+            + " que pagó · Entonces la orden queda RETENIDA, no se acredita y la entrega no se da por entregada · Y se"
+            + " abre una incidencia CRITICA del sistema")
     void pagoHaciaCuentaDegradada() {
         Caso c = caso(true, true);
         SalidaOrden o = enVuelo(c, "r1018-pago");

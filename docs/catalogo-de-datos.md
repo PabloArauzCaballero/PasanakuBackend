@@ -3292,7 +3292,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`)
 
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.proveedor_pago`, `cuenta_bancaria_beneficiario`, `entrega_fondo`. La referencian `intento_desembolso`. Reglas nombradas: `uq_orden_desembolso_clave`, `ck_orden_desembolso_monto`, `ck_orden_desembolso_acreditada`, `uq_orden_desembolso_entrega_viva`.
+**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.proveedor_pago`, `cuenta_bancaria_beneficiario`, `entrega_fondo`. La referencian `intento_desembolso`. Reglas nombradas: `uq_orden_desembolso_clave`, `ck_orden_desembolso_monto`, `ck_orden_desembolso_acreditada`, `uq_orden_desembolso_viva_por_entrega`, `ck_orden_desembolso_anulada`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -3308,6 +3308,9 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `acreditada_en` | TIMESTAMPTZ | Marca temporal o fecha de acreditada en `orden_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `anulada_por` | UUID | Atributo que representa anulada por en el modelo de `orden_desembolso`. | UUID, opcional. | NINGUNA |
+| `anulada_en` | TIMESTAMPTZ | Marca temporal o fecha de anulada en `orden_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_anulacion` | VARCHAR(300) | Atributo que representa motivo anulacion en el modelo de `orden_desembolso`. | VARCHAR(300), opcional. | NINGUNA |
 
 ### `pedido_refondeo`
 
