@@ -1,6 +1,6 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 39 / 62 — 62,9 %.** Vuelta 5 (relevo b, nube, 2026-12-02): Flutter 3.44.8 / Dart 3.12.2 (= CI). `flutter analyze` y `dart analyze --fatal-infos`: **No issues found**; `dart format` corregido en 5 archivos de la vuelta 4. **`flutter test` completo: ROJO, +2661 ~1 -123.** Del gate CI `test:front` cayó 1 test (perfil-foto, causado por UX-M-25) y ya está corregido; los otros 122 son goldens y capturas, en análisis contra la línea base.
+> **AVANCE: 51 / 65 — 78,5 %.** Vuelta 5 (relevo b, nube, 2026-12-02), Flutter 3.44.8 / Dart 3.12.2 (= CI): `flutter analyze` **No issues found**; los gates de la CI están verdes para la app (`test:front` +1068, `test:a11y` +6) y para `diseno_flutter` (+174 / +16 / +20). **La suite `flutter test` completa sigue ROJA**: quedan 101 fallos de goldens/capturas que **ya estaban antes de la vuelta 4** (comprobado sobre `d7795280`) y no se tocaron (H9.S3.M1, TODO). Lo que rompió la vuelta 4 quedó corregido: 1 test, el formato de 7 archivos y 21 goldens regenerados y mirados. Vueltas 1–4 abajo.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
@@ -280,3 +280,73 @@ claro 4,03–4,62:1 · oscuro 4,70–8,73:1 (mínimo 3:1) → evidencia/r4/contr
 - UX-M-18 contra el diseño «app dentro de un teléfono» en web: Pablo.
 - UX-M-26: no activar `optionURLReflectsImperativeAPIs` (la librería lo desaconseja): Pablo.
 - P-19 reintroduce la palabra «sorteo» en la app a propósito (sorteo verificable del desempate); el kill-test de la vuelta 3 «`grep -rni sorteo lib` = 0» ya no aplica.
+
+## Vuelta 5 — relevo b, nube (2026-12-02): correr el DoD de la vuelta 4
+
+Peldaño del área «vuelta 4»: **`TESTED`** (tests dirigidos y gates de la CI en verde, goldens regenerados y mirados). No llega a `VERIFIED`: no se recorrió la app contra el backend real en esta vuelta.
+
+### Entorno (literal)
+- `git clone https://github.com/flutter/flutter.git -b 3.44.8 --depth 1 $HOME/flutter` → `EXIT 0`. Se eligió la tag **3.44.8** porque la fijan `apps/movil/.fvmrc` y `.github/workflows/ci.yml`. `flutter --version` → `Flutter 3.44.8 … Tools • Dart 3.12.2` (cumple `sdk: ^3.12.2`).
+- Generados que arma la CI en el paso f0d y que faltaban acá: `tokens.dart` (`node packages/tokens/scripts/a-dart.mjs` → `generado/tokens.dart · 549 lineas`, copiado a `packages/diseno_flutter/lib/tokens/`) y clientes Dart (`./gradlew generateOpenApiClients --no-parallel --no-build-cache` rc=0 + `apps/movil/scripts/generar-clientes.sh` rc=0). Sin ellos, el primer `flutter analyze` dio **3240 issues**, todos por los generados ausentes y ninguno por la vuelta 4.
+- El clon principal tenía un falso cambio de fin de línea en `gradlew.bat` que impedía el `git switch`, y forzar el switch fue rechazado por el control de permisos. Se trabajó en un worktree (`/home/user/wt-ejec3`) y `gradlew.bat` no se tocó.
+
+### Completado (vuelta 5)
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H9.S1.M1 | Flutter 3.44.8 instalado | `flutter --version` | `Dart 3.12.2` ([r5/flutter-version.txt](evidencia/r5/flutter-version.txt)) |
+| H9.S1.M2 | Dependencias | `flutter pub get` | `Got dependencies!` rc=0 |
+| H9.S1.M5 | Generados de la CI (tokens + clientes) | gradle + `generar-clientes.sh` | rc=0 / rc=0 |
+| H9.S1.M3 | Análisis estático | `flutter analyze` · `dart analyze --fatal-infos` | `No issues found!` rc=0 (los dos) |
+| H9.S1.M6 | Formato de la app (5 archivos de la vuelta 4) | `dart format --output=none --set-exit-if-changed lib test` | antes `5 changed` rc=1 → `0 changed` rc=0 |
+| H9.S2.M1 | `pantalla_perfil_foto_test`: la foto pasó a `foregroundImage` (UX-M-25); el test leía `backgroundImage` y sus `isNull` pasaban sin probar nada. Ahora las 3 aserciones leen la propiedad real | `flutter test test/widget/pantalla_perfil_foto_test.dart` | `+4: All tests passed!` |
+| H9.S2.M2 | Separar los fallos de la vuelta 4 de los anteriores | misma lista sobre `d7795280` | 101 anteriores, 21 nuevos, 0 solo en la base ([r5/linea-base-goldens.txt](evidencia/r5/linea-base-goldens.txt)) |
+| H9.S2.M3 | 21 goldens/capturas de la vuelta 4 regenerados y **mirados** | `flutter test` de los 4 archivos, sin update | `+87: All tests passed!` |
+| H9.S2.M4 | Formato de `diseno_flutter` (2 archivos de la vuelta 4) | `dart format … lib test` | `0 changed` rc=0; tests +174 / a11y +16 / goldens +20 |
+| H8.S2.M1–M5, M7, M8 · H8.S3.M1–M2 | Tests de la vuelta 4 | ver [r5/tests-h8.txt](evidencia/r5/tests-h8.txt) | todos `All tests passed!` rc=0; UX-M-17 también con `--platform chrome` `+1` |
+
+### A medias (vuelta 5)
+#### H9.S1.M4 / H8.S4.M1 — `flutter test` de `apps/movil`
+- Qué anda: `test:front` de la CI (`test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion`) `+1068: All tests passed!`; `test:a11y` `+6`; los goldens y capturas que tocó la vuelta 4 `+87`.
+- Qué no anda: la suite completa. La primera corrida dio `08:45 +2661 ~1 -123: Some tests failed.`; después de esta vuelta quedan los 101 fallos que ya existían en `d7795280`.
+- Qué falta exactamente: H9.S3.M1 (abajo).
+- Dónde quedó: rama `claude/mvp-ejec3-movil-ciclo`; compila y analyze está limpio.
+
+#### H8.S2.M9 (UX-M-14) y H8.S2.M11 (UX-M-26)
+- Qué anda: los tests escritos pasan (`+2` y `+10`).
+- Qué no anda: UX-M-14: el pie fijo, la fila de grupos, el chip de turno y la barra de pestañas con texto al 200 % siguen sin cambio. UX-M-26: la URL no refleja un `push`.
+- Qué falta exactamente: el ajuste de layout de esas cuatro piezas, y que Pablo decida qué hacer con la URL tras `push` (go_router lo desaconseja).
+- Dónde quedó: lo mismo que en la vuelta 4.
+
+### Pendiente (vuelta 5)
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H9.S3.M1 | TODO | Hay que decidir si se regeneran goldens que viven en carpetas `docs/trabajo/` de OTROS trabajos (rediseño bancario, alta Atlas, h17, continuar-alta) y cuyas diferencias vienen de cambios anteriores a esta rama. La aserción de layout `h8_grupos_mi_estado_oscuro_test:116` («Invitar a alguien a mi grupo» en y=776 > 740) es un posible defecto real de pantalla, no un golden. `inventario_test` pide capturas para 5 rutas de pasanaku. Faltan los 30 goldens de `grupos/traspaso`. Decide Pablo/la orquestadora |
+
+### Evidencia de la vuelta 5
+Todo en [evidencia/r5/](evidencia/r5/): `flutter-version.txt`, `pub-get.txt`, `generar-clientes.txt`, `analyze.txt`, `dart-analyze-fatal-infos.txt`, `dart-format.txt`, `dart-format-tras-fix.txt`, `flutter-test.txt` (corrida completa, -123), `test-perfil-foto.txt`, `linea-base-goldens.txt`, `update-goldens-v4.txt`, `goldens-v4-recorrida.txt`, `test-front.txt`, `test-a11y.txt`, `diseno-flutter.txt`, `diseno-flutter-tras-formato.txt`, `tests-h8.txt`, `como-en-un-telefono-chrome.txt`.
+```text
+$ flutter analyze
+No issues found! (ran in 7.7s)
+$ flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion --timeout 60s
+02:50 +1068: All tests passed!
+$ flutter test test/a11y --timeout 60s
+00:03 +6: All tests passed!
+$ flutter test   # suite completa, ANTES de los arreglos de esta vuelta
+08:45 +2661 ~1 -123: Some tests failed.
+```
+
+### No cubierto (vuelta 5)
+- No se volvió a correr la suite completa después de los arreglos. Lo que se espera (101 fallos, los anteriores a la vuelta 4) se deduce de las corridas dirigidas y de la línea base; no se observó en una corrida completa.
+- Los goldens se regeneraron en este contenedor (Linux, Flutter 3.44.8), no en la imagen `pasanaku-flutter-linux` de la CI. El render coincide porque los ~150 goldens existentes pasan píxel a píxel, pero el job `App — goldens (Linux)` de la CI no corrió para esta rama.
+- No hubo recorrido contra el backend real ni capturas por viewport de las pantallas de UX-M-14, 16 y 26.
+- Observación de diseño, sin cambio: en oscuro, el aviso de «mi calificación» sin historial queda todo en negrita y pesa mucho (`mi-calificacion-sin-historial-360-dark.png`).
+
+### Desvíos del plan (vuelta 5)
+- Se agregaron H9.S1.M5 (generados), H9.S1.M6 y H9.S2.M4 (formato), H9.S2.M1–M3 y H9.S3.M1 al descubrir los fallos.
+- Se tocó `packages/diseno_flutter` fuera de `apps/movil`, pero solo para formatear 2 archivos que escribió esta misma rama en la vuelta 4. Ese paquete no está en la lista de prohibidos (servicios, backoffice, sql).
+- El generador de gradle agrega 1 línea a `clientes/dart/aportes/lib/aportaya_cliente_aportes.dart` (versionado). Queda **sin commitear** a propósito: está fuera del lote y es salida del generador.
+- La corrida completa le agregó 1110 líneas al `registro.tsv` de `2026-10-21-rediseno-bancario`; se devolvió a HEAD.
+
+### Decisiones y ambigüedades (vuelta 5)
+- A-H9-1: «Corregí lo que la vuelta 4 rompió» se leyó como no regenerar los 101 goldens que ya fallaban antes. Supuesto: arreglarlos es otro trabajo. Confirmar con Pablo.
+- A-H9-2: se regeneraron goldens fuera de la imagen Docker de la CI porque la versión es exactamente 3.44.8 y el render coincide (ver No cubierto). Confirmar con el job `App — goldens (Linux)` en la próxima corrida de CI.

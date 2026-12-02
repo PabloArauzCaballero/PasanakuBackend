@@ -21,7 +21,9 @@ class AccionesRapidas extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (i, a) in acciones.indexed)
-          Expanded(child: _Accion(accion: a, destacada: i == destacada)),
+          Expanded(
+            child: _Accion(accion: a, destacada: i == destacada),
+          ),
       ],
     );
   }
