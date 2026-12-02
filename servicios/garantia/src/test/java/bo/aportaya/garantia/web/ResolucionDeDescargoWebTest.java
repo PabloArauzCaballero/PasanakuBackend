@@ -67,7 +67,8 @@ class ResolucionDeDescargoWebTest {
     @DisplayName("P-12 · cumplimiento (INCUMPLIMIENTO_RESOLVER) resuelve y la decision llega entera al caso de uso")
     void cumplimientoResuelve() throws Exception {
         when(cu25.resolverDescargo(any(), any()))
-                .thenReturn(new CU25DeclararIncumplimiento.SalidaResolucion(DESCARGO, "RECHAZADO", "EN_GESTION_COBRANZA"));
+                .thenReturn(
+                        new CU25DeclararIncumplimiento.SalidaResolucion(DESCARGO, "RECHAZADO", "EN_GESTION_COBRANZA"));
 
         resolverCon(Sesiones.como("BACKOFFICE", "INCUMPLIMIENTO_RESOLVER"))
                 .andExpect(status().isOk())

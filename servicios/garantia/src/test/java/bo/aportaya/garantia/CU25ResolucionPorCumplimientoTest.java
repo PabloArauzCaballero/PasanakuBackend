@@ -39,10 +39,23 @@ class CU25ResolucionPorCumplimientoTest extends BaseDeGarantia {
         UUID usuario = fixtura.usuario();
         var escenario = fixtura.escenario(usuario);
         var salida = transaccion.execute(t -> expedienteCU.declarar(
-                new EntradaDeclaracion("EXP-" + UUID.randomUUID().toString().substring(0, 8), usuario,
-                        escenario.participanteId(), escenario.grupoId(), escenario.periodoId(), escenario.cupoId(),
-                        escenario.obligacionId(), "APORTE_IMPAGO", "GRAVE", "AUTOMATICO_VENCIMIENTO",
-                        Dinero.de("500.00", Moneda.BOB), 30, true, "LOG_SISTEMA", "Recordatorios acusados", null,
+                new EntradaDeclaracion(
+                        "EXP-" + UUID.randomUUID().toString().substring(0, 8),
+                        usuario,
+                        escenario.participanteId(),
+                        escenario.grupoId(),
+                        escenario.periodoId(),
+                        escenario.cupoId(),
+                        escenario.obligacionId(),
+                        "APORTE_IMPAGO",
+                        "GRAVE",
+                        "AUTOMATICO_VENCIMIENTO",
+                        Dinero.de("500.00", Moneda.BOB),
+                        30,
+                        true,
+                        "LOG_SISTEMA",
+                        "Recordatorios acusados",
+                        null,
                         null),
                 contextoDe(fixtura.usuario())));
         return new Imputacion(salida.expedienteId(), usuario);
@@ -52,7 +65,8 @@ class CU25ResolucionPorCumplimientoTest extends BaseDeGarantia {
         transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
             return expedienteCU.presentarDescargo(
-                    new EntradaDescargo(i.expedienteId(), "Ya pague, adjunto comprobante", "[]"), contextoDe(i.imputado()));
+                    new EntradaDescargo(i.expedienteId(), "Ya pague, adjunto comprobante", "[]"),
+                    contextoDe(i.imputado()));
         });
     }
 
@@ -74,8 +88,9 @@ class CU25ResolucionPorCumplimientoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("rls: P-12 · con el rol real, cumplimiento resuelve el descargo y deja rastro: historial con quien resolvio,"
-            + " descargo con resuelto_por y evento descargo_resuelto en el outbox")
+    @DisplayName(
+            "rls: P-12 · con el rol real, cumplimiento resuelve el descargo y deja rastro: historial con quien resolvio,"
+                    + " descargo con resuelto_por y evento descargo_resuelto en el outbox")
     void cumplimientoResuelveConRastro() {
         Imputacion i = declarado();
         presentar(i);
@@ -91,14 +106,16 @@ class CU25ResolucionPorCumplimientoTest extends BaseDeGarantia {
                          WHERE registro_id = ? AND estado_nuevo = 'EN_GESTION_COBRANZA' AND ejecutado_por = ?
                            AND motivo = 'El comprobante no coincide con el aporte'
                         """,
-                        i.expedienteId(), oficial))
+                        i.expedienteId(),
+                        oficial))
                 .isEqualTo(1);
         assertThat(contar(
                         """
                         SELECT count(*)::int FROM garantia.descargo_participante
                          WHERE registro_id = ? AND estado = 'RECHAZADO' AND resuelto_por = ? AND resuelto_en IS NOT NULL
                         """,
-                        i.expedienteId(), oficial))
+                        i.expedienteId(),
+                        oficial))
                 .isEqualTo(1);
         assertThat(contar(
                         """
@@ -136,7 +153,8 @@ class CU25ResolucionPorCumplimientoTest extends BaseDeGarantia {
 
         assertThatThrownBy(() -> resolverComoServicio(i.expedienteId(), sesionDe(fixtura.usuario(), "BACKOFFICE")))
                 .isInstanceOf(ErrorDeNegocio.class)
-                .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU25-02"))
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU25-02"))
                 .hasMessageContaining("no tiene descargo");
         assertThat(contar(
                         "SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = 'garantia.descargo_resuelto'"
@@ -146,7 +164,8 @@ class CU25ResolucionPorCumplimientoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("rechaza P-12 · el mismo descargo no se resuelve dos veces: la segunda resolucion no cambia la primera")
+    @DisplayName(
+            "rechaza P-12 · el mismo descargo no se resuelve dos veces: la segunda resolucion no cambia la primera")
     void noSeResuelveDosVeces() {
         Imputacion i = declarado();
         presentar(i);
