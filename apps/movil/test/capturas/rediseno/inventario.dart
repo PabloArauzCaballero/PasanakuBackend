@@ -236,4 +236,10 @@ const rutasExcluidas = <String, String>{
       'Marcador del shell (rutas.dart): redirige, no tiene pantalla propia',
   '/pasanaku':
       'Marcador del shell (rutas.dart): redirige, no tiene pantalla propia',
+  // EJEC-3: estas dos tienen su matriz de capturas (anchos × temas × estados) en
+  // test/capturas/ejec3_capturas_test.dart → docs/trabajo/2026-12-01-ejec3-movil-ciclo/.
+  '/pasanaku/grupos/:grupoId/cobrar':
+      'Capturada en ejec3_capturas_test (cobrar: datos, neto cero, sin cuenta, vacío, error, cargando)',
+  '/pasanaku/grupos/:grupoId':
+      'Capturada en ejec3_capturas_test (grupo: datos, cargando, error)',
 };
