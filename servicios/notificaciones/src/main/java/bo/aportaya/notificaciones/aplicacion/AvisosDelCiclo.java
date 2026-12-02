@@ -83,6 +83,12 @@ public class AvisosDelCiclo {
                         "pago {}: tipo de cobro {} sin aviso aprobado; no se notifica", cobro.pagoId(), cobro.tipo());
                 return Resultado.SIN_AVISO_POR_TIPO;
             }
+            // B-58 / D-1: sin el grupo y el periodo (aportes v1) no se manda «al grupo (sin dato)». Se registra (la
+            // marca del pago ya quedo: su aplicado no se reintenta) y no sale nada.
+            if (cobro.rotulo() == null) {
+                BITACORA.info("pago {}: cobro sin grupo ni periodo (pacto v1); no se notifica", cobro.pagoId());
+                return Resultado.SIN_AVISO_SIN_ROTULO;
+            }
             UUID evento = notificaciones
                     .eventoPorTipo(dsl, APORTE_ACREDITADO)
                     .orElseThrow(() -> new IllegalStateException(
@@ -92,7 +98,12 @@ public class AvisosDelCiclo {
                     .evento(dsl, evento)
                     .map(NotificacionRepositorio.Evento::canalesPermitidos)
                     .orElse(List.of());
-            var variables = VariablesDelAviso.aporteAcreditado(cobro.monto(), cobro.moneda(), cobro.pagoId());
+            var variables = VariablesDelAviso.aporteAcreditado(
+                    cobro.monto(),
+                    cobro.moneda(),
+                    cobro.rotulo().grupoNombre(),
+                    cobro.rotulo().periodoNumero(),
+                    cobro.pagoId());
             int preparados = 0;
             for (Canal canal : CANALES) {
                 if (!permitidos.contains(canal.name())) {
@@ -151,6 +162,7 @@ public class AvisosDelCiclo {
         PREPARADO,
         SIN_AVISO,
         SIN_AVISO_POR_TIPO,
+        SIN_AVISO_SIN_ROTULO,
         CONFIRMADO,
         CANCELADO,
         YA_PROCESADO

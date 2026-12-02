@@ -64,9 +64,10 @@ aportaya:
       tanda: 50                     # envios por particion y por vuelta
   notificaciones:
     avisos-del-ciclo:
-      # R12-09 (REV-12): apagado hasta D-1 (aportes no publica el nombre del grupo ni el periodo que piden las
-      # plantillas aprobadas; encendido, el aviso diria «(sin dato)»). Encenderlo es una decision del dueño de CU-80.
-      habilitado: false
+      # B-58 (2026-12-02): encendido. R12-09 lo habia apagado hasta D-1 («(sin dato)» en el aviso); ahora el aviso se
+      # arma solo con el grupo y el periodo que publica aportes (pacto v2) y, sin ellos, no sale. Encendido a pedido de
+      # la orquestadora (decision D-14 en el REPORTE de EJEC-12, a confirmar con el dueño de CU-80).
+      habilitado: true
   ventana-de-envio:
     # Nadie recibe un aviso a las tres de la manana salvo que sea obligatorio.
     desde: "08:00"

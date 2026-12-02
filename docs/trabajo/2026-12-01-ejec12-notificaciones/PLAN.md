@@ -220,7 +220,7 @@ réplica de CI quedan sin rojos.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H8.S4.M1 | Pacto `aportes-notificaciones-aporte-cobrado.json` v2 (`grupoNombre`, `periodoNumero` opcionales, como el v2 de aportes→núcleo) y el borde los lee; mal formados se rechazan | el ejemplo v2 se consume con rótulo; v1 sin rótulo sigue leyéndose; `periodoNumero` 0/negativo/no entero → rechazo | `./gradlew :servicios:notificaciones:test --tests "*ConsumidorDeAvisosDelCicloKafkaTest*"` | HECHO contra el doble del pacto v2 (`evidencia/H8-S4-M1-pacto-v2.txt`: 26/26; correcto, límite e inválido) |
-| H8.S4.M2 | `VariablesDelAviso` usa el rótulo; sin rótulo NO se avisa «(sin dato)» (se registra `SIN_AVISO_SIN_ROTULO`) y el consumidor se enciende por omisión | con rótulo: el cuerpo renderizado lleva el nombre y el periodo; sin rótulo: 0 avisos y el aplicado no reintenta | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80AvisosDelCiclo*"` | TODO |
+| H8.S4.M2 | `VariablesDelAviso` usa el rótulo; sin rótulo NO se avisa «(sin dato)» (se registra `SIN_AVISO_SIN_ROTULO`) y el consumidor se enciende por omisión | con rótulo: el cuerpo renderizado lleva el nombre y el periodo; sin rótulo: 0 avisos y el aplicado no reintenta | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80AvisosDelCiclo*"` | HECHO contra el doble del pacto v2 (`evidencia/H8-S4-M2-avisos-con-rotulo.txt`; unit 60/60, CU80* 36/36) |
 
 ### H8.S5 — R12-15 (Media): el respaldo se decide al entregar, no al encolar
 | ID | Microtarea | CA | DoD | Estado |

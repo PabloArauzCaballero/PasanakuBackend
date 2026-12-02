@@ -86,8 +86,13 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
     }
 
     private static Resultado cobrar(UUID evento, UUID pago, UUID usuario, String monto, String tipo) {
+        return cobrar(evento, pago, usuario, monto, tipo, ROTULO);
+    }
+
+    private static Resultado cobrar(
+            UUID evento, UUID pago, UUID usuario, String monto, String tipo, AvisosDelCiclo.Rotulo rotulo) {
         return comoServicio(() -> avisosDelCiclo.alCobrarAporte(
-                new AporteCobrado(evento, pago, usuario, new BigDecimal(monto), "BOB", tipo, ROTULO), sistema()));
+                new AporteCobrado(evento, pago, usuario, new BigDecimal(monto), "BOB", tipo, rotulo), sistema()));
     }
 
     private static Resultado aplicar(UUID evento, UUID pago) {
@@ -128,12 +133,12 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
                         "APORTE_ACREDITADO:" + pago + ":IN_APP",
                         usuario.toString()))
                 .isEqualTo(1);
-        // El texto es el de la version aprobada (es-BO), con el importe CON su moneda y el pago como comprobante; lo
-        // que el evento no trae se ve como «(sin dato)» (decision D-1), nunca inventado.
+        // El texto es el de la version aprobada (es-BO), con el importe CON su moneda, el grupo y el periodo que
+        // publico aportes (B-58, pacto v2) y el pago como comprobante; nunca «(sin dato)» (D-1).
         assertThat(texto(
                         "SELECT contenido_enviado FROM notificaciones.envio_notificacion WHERE clave_idempotencia = ?",
                         "APORTE_ACREDITADO:" + pago + ":IN_APP"))
-                .isEqualTo("Registramos tu aporte de 500.00 BOB al grupo (sin dato), período (sin dato). Comprobante "
+                .isEqualTo("Registramos tu aporte de 500.00 BOB al grupo Pasanaku sintetico, período 3. Comprobante "
                         + pago + ".");
         assertThat(contar("SELECT count(*)::int FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", usuario))
                 .isEqualTo(1);
@@ -250,6 +255,51 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
         aplicar(UUID.randomUUID(), pago);
 
         assertThat(enCola(pago)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza el cobro sin rotulo: Dado un cobro de aportes v1 (sin grupoNombre ni periodoNumero) · Cuando llegan el cobro y su aplicado · Entonces no sale ningun aviso «(sin dato)», y el aplicado no queda reintentandose")
+    void unCobroSinRotuloNoSeAvisa() {
+        UUID usuario = fixtura.usuario();
+        UUID pago = UUID.randomUUID();
+
+        assertThat(cobrar(UUID.randomUUID(), pago, usuario, "500.00", "APORTE_PERIODICO", null))
+                .isEqualTo(Resultado.SIN_AVISO_SIN_ROTULO);
+        // La marca del pago quedo: el aplicado no lanza AvisoTodaviaSinPreparar (no va a la cola muerta).
+        assertThat(aplicar(UUID.randomUUID(), pago)).isEqualTo(Resultado.CONFIRMADO);
+
+        assertThat(contar(
+                        "SELECT count(*)::int FROM notificaciones.notificacion WHERE clave_deduplicacion LIKE ?",
+                        "APORTE_ACREDITADO:" + pago + ":%"))
+                .isZero();
+        assertThat(enCola(pago)).isZero();
+        assertThat(contar("SELECT count(*)::int FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", usuario))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rls primer periodo: Dado un cobro con el rotulo del primer periodo · Cuando se aplica · Entonces el aviso dice «período 1»")
+    void elPrimerPeriodoSeAvisaConSuNumero() {
+        UUID usuario = fixtura.usuario();
+        UUID pago = UUID.randomUUID();
+
+        assertThat(cobrar(
+                        UUID.randomUUID(),
+                        pago,
+                        usuario,
+                        "0.01",
+                        "APORTE_PERIODICO",
+                        new AvisosDelCiclo.Rotulo("Pasanaku de la feria", 1)))
+                .isEqualTo(Resultado.PREPARADO);
+        aplicar(UUID.randomUUID(), pago);
+
+        assertThat(texto(
+                        "SELECT contenido_enviado FROM notificaciones.envio_notificacion WHERE clave_idempotencia = ?",
+                        "APORTE_ACREDITADO:" + pago + ":IN_APP"))
+                .isEqualTo("Registramos tu aporte de 0.01 BOB al grupo Pasanaku de la feria, período 1. Comprobante "
+                        + pago + ".");
     }
 
     private static String texto(String sql, Object... parametros) {
