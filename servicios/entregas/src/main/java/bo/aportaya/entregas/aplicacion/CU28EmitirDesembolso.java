@@ -216,7 +216,7 @@ public class CU28EmitirDesembolso {
                             dsl,
                             orden.id(),
                             ahora,
-                            "FALLIDO",
+                            ReintentoDeDesembolso.resultadoDelFallo(entrada.codigoError()),
                             entrada.codigoError(),
                             entrada.mensajeProveedor(),
                             reintento.orElse(null))
@@ -230,7 +230,7 @@ public class CU28EmitirDesembolso {
                         numero + 1,
                         entrada.iniciado(),
                         ahora,
-                        "FALLIDO",
+                        ReintentoDeDesembolso.resultadoDelFallo(entrada.codigoError()),
                         entrada.codigoError(),
                         entrada.mensajeProveedor(),
                         reintento.orElse(null));

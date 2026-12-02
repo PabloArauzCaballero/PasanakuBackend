@@ -23,8 +23,9 @@ import org.springframework.stereotype.Component;
  * <p>Valida, en orden y denegando ante cualquier duda: firma y vigencia con el mismo JWKS del token de acceso,
  * {@code exp} sin margen, {@code iss = aportaya-identidad}, audiencia PROPIA de entregas ({@code aportaya-entregas}:
  * una evidencia para nucleo o identidad no sirve aca), {@code sub} = quien actua, {@code proposito = ADMIN} (acto de
- * operador de backoffice), {@code acr = mfa} y, contrato v2 (R10-03), {@code acto}, {@code recurso} (la entrega) y
- * {@code monto}/{@code moneda} (su neto) iguales a los del pedido. El {@code jti} lo consume quien actua, en su
+ * operador de backoffice), {@code acr = mfa} y, contrato v2 (R10-03), {@code acto}, {@code recurso} (la entrega, la
+ * orden o la cuenta) y {@code monto}/{@code moneda} (su neto) iguales a los del pedido; un acto sin plata (P-25) exige
+ * que la evidencia NO traiga monto ni moneda. El {@code jti} lo consume quien actua, en su
  * transaccion ({@code EvidenciaStepUpRepositorio}).
  */
 @Component
@@ -92,8 +93,14 @@ public class EvidenciaDeStepUpJwt implements EvidenciaDeStepUp {
         }
         try {
             String monto = jwt.getClaimAsString("monto");
-            return esperada.acto().equals(jwt.getClaimAsString("acto"))
-                    && esperada.recurso().toString().equals(jwt.getClaimAsString("recurso"))
+            boolean actoYRecurso = esperada.acto().equals(jwt.getClaimAsString("acto"))
+                    && esperada.recurso().toString().equals(jwt.getClaimAsString("recurso"));
+            if (esperada.monto() == null) {
+                // P-25 · un acto sin plata (verificar una cuenta): la evidencia no trae monto ni moneda. Si los trae,
+                // se firmo para otra cosa.
+                return actoYRecurso && monto == null && jwt.getClaimAsString("moneda") == null;
+            }
+            return actoYRecurso
                     && monto != null
                     && new BigDecimal(monto).compareTo(esperada.monto()) == 0
                     && esperada.moneda().equals(jwt.getClaimAsString("moneda"));

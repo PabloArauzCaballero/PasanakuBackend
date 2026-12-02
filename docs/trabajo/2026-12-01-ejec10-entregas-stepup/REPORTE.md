@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 79 / 80 — 98,8 %.** (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK.) **Trabajo DETENIDO por orden del usuario (2026-12-02), sin trabajo a medias en el código.** **Atención:** el camino del dinero sigue CERRADO a propósito hasta que grupos publique `titularUsuarioId`, identidad emita la evidencia step-up v2 y Pablo decida el verificador de titularidad (P-25); las cuentas autodeclaradas de antes ya no cobran (R10-14). Corte del step-up: configuración, fecha de Pablo (P-18).
+> **AVANCE: 81 / 91 — 89,0 %.** (H14 retomado y DETENIDO otra vez por la coordinadora el 2026-12-02: la sesión corría en la Mac de Pablo, no en la nube; se relanza en la nube. H14: 2 HECHO (pruebas rojas), 3 A MEDIAS con código escrito sin corrida verde, 6 TODO; H4.S1.M2 sigue A MEDIAS.) **El código de `servicios/entregas` de este commit NO tiene corrida verde: los tests nuevos/cambiados solo se corrieron en ROJO contra el código anterior.**
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
@@ -25,6 +25,49 @@
   - Esquema: **TESTED** — `generar_ddl.py` ×2 idéntico, `aplicar.sql` sobre base existente y nueva, semillas ×2, humo 166/0.
   - **No** `VERIFIED`: no se levantó el stack con gateway ni el backoffice; la evidencia step-up la firma un **doble
     declarado** de `identidad` (JWKS real por HTTP, regla 65), no `identidad` real.
+
+## H14 — retoma del 2026-12-02 (detenida): R10-23 TIMEOUT, R10-25, REV-13 B6, P-25
+
+Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas esperadas, código de f7ebd531 con los tests nuevos).
+
+### A medias (código escrito, compila no verificado, sin corrida verde)
+- **H14.S1.M2 — R10-23 TIMEOUT.** Qué anda: la prueba `CU28AnulacionTimeoutTest` (3 niveles) está escrita y fue ROJA
+  contra el código anterior (`expected TIMEOUT but was FALLIDO` ×2). Qué se cambió: `ReintentoDeDesembolso.DESENLACE_DESCONOCIDO`
+  = {TIMEOUT, GATEWAY_TIMEOUT} y `resultadoDelFallo`; `CU28EmitirDesembolso.anotarRespuesta` (dos INSERT/UPDATE) y
+  `RetencionEnVuelo.cerrarIntento` graban `TIMEOUT`. Qué no anda / falta: correr `integrationTest --tests '*CU28Anulacion*'`
+  en verde; regresión. Efecto colateral ya resuelto en el test: `CU28AnulacionStepUpTest.retenida()` usaba TIMEOUT como
+  «fallo conocido» (dependía del defecto); ahora usa `CUENTA_INACTIVA` (código de las semillas) para no llamar al proveedor.
+- **H14.S1.M3 — R10-25.** `CU28AnularOrden.pedir`: una ANULACION_PENDIENTE ajena la retoma otro operador (no el emisor,
+  AP-CU28-17) con su propia evidencia atada a la orden. Prueba `otroOperadorRetomaLaPendiente` ROJA antes (AP-CU28-15).
+  Falta corrida verde.
+- **H14.S2.M2 — B6.** `ExigenciaDeStepUp.exigirAtada(dsl, ctx, entregaId, recurso, ...)`: para ANULAR_DESEMBOLSO el
+  `recurso` de la atadura es el id de la ORDEN (el consumo del jti sigue registrado contra la entrega). Pruebas:
+  `evidenciaDeLaOrdenANoAnulaLaB` y «atada a la entrega (contrato viejo) → AP-CU28-20», rojas antes. Falta: corrida verde,
+  `docs/auditoria-produccion/contratos/step-up-jwt.md` (fila de `acto`: recurso = la orden), contrato entregas 2.8.0
+  (cambio INCOMPATIBLE de semántica del recurso), avisar a EJEC-13 (solo comentario de `AtaduraDeEvidencia`) y al portal.
+- Base para P-25 ya escrita (sin uso todavía): `Acto.VERIFICAR_CUENTA_DESTINO` (AP-CU18-08 requerida / AP-CU18-09
+  inválida, códigos aún NO declarados en el OpenAPI), `exigirSinMonto` (sin convivencia), y `EvidenciaDeStepUpJwt` acepta
+  una atadura sin monto exigiendo que la evidencia no traiga `monto` ni `moneda`.
+
+### Pendiente H14 (TODO)
+| ID | Qué falta |
+|---|---|
+| H14.S3.M1 | Tabla `entregas.verificacion_cuenta_destino` (append-only; `cuenta_destino_id`, `verificada_por`, decisión, motivo, `jti` UQ, `clave_idempotencia` UQ) en `docs/entidades/04_entregas_fondo.puml` + `APPEND_ONLY` de `modelo.py` + narrativa en `04_entregas_fondo.md`; R-DES-08 en `docs/Restricciones.md` (trigger: el verificador no es el titular) → `generar_ddl.py` ×2 |
+| H14.S3.M2 | Prueba unitaria de la atadura sin monto (`EvidenciaDeStepUpJwt`) |
+| H14.S3.M3 | `CU18VerificarPorOperador`: operador `BACKOFFICE`, titular ≠ operador, `Idempotency-Key`, step-up `VERIFICAR_CUENTA_DESTINO` (recurso = cuenta, sin monto), PENDIENTE→VERIFICADA con `verificacion_ref` = id del registro y `bloqueada_hasta = ahora + aportaya.cuentas.enfriamiento` (91.3.3), fila en `comun.bitacora_evento` (patrón `aportes/.../AuditoriaRepositorio.java`), evento outbox; pruebas 3 niveles + authz negativa |
+| H14.S3.M4 | `POST /cuentas-bancarias/{cuentaId}/verificacion-operador` en `entregas.yaml` 2.8.0 + controlador `@Permiso("VERIFICACION_RESOLVER")` + webTest |
+| H14.S3.M5 | Artefactos (Postman, catálogo de operaciones, catálogo de datos, clientes), bóveda CU-18/CU-28, cifras de restricciones |
+| H14.S4.M1 | `ci_pasos.sh` (copia en `origin/claude/mvp-ejec7-importe-con-moneda:docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh`) + regresión `--rerun-tasks` entregas y núcleo |
+| Identidad (EJEC-13) | Firmar `VERIFICAR_CUENTA_DESTINO` → `aportaya-entregas` SIN monto ni moneda (hoy `AtaduraDeEvidencia` exige monto para esa audiencia). Sin esto nadie verifica cuentas (falla cerrado) |
+
+### Decisiones y ambigüedades H14 (a confirmar con Pablo)
+- Permiso del verificador: se reusa `VERIFICACION_RESOLVER` (no existe uno de cuentas destino; no se inventa catálogo ni reparto por rol).
+- Desenlace desconocido = `TIMEOUT` y `GATEWAY_TIMEOUT` (sin contrato del proveedor, P-14).
+- VERIFICAR_CUENTA_DESTINO sin convivencia: es una operación nueva, sin clientes viejos.
+
+### Entorno de esta parada
+Corrió en la Mac de Pablo (no en la nube). Se usó un Postgres propio (`ejec10-pg`, 127.0.0.1:55441) para jOOQ: ya
+eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda corriendo.
 
 ## Completado
 

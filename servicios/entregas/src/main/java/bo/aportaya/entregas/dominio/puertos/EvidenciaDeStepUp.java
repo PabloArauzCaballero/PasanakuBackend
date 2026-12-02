@@ -21,6 +21,7 @@ public interface EvidenciaDeStepUp {
     /**
      * Lo que la evidencia tiene que confirmar (R10-03, contrato step-up v2): el acto, el recurso sobre el que se actua y
      * el monto con su moneda. Sin esto, un segundo factor confirmaba "alguien puede firmar", no "esto se firma".
+     * {@code monto} y {@code moneda} nulos: un acto sin plata (P-25, verificar una cuenta destino).
      */
     record Atadura(String acto, UUID recurso, BigDecimal monto, String moneda) {}
 

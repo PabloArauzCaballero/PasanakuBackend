@@ -387,15 +387,15 @@ operador → rechazo (también en la base); sin evidencia tras el corte, evidenc
 rechazo sin efecto; una cuenta ya decidida → 409.
 **DoD:** pruebas con rol real `svc_entregas` rojas antes / verdes después; `generar_ddl.py` ×2 sin diff; contrato
 2.8.0 + artefactos; `ci_pasos.sh` «FALLOS: ninguno»; regresión entregas y núcleo `--rerun-tasks`; push tras cada lote.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS (parada por la coordinadora 2026-12-02: la sesión corría en la Mac de Pablo; se relanza en la nube)
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H14.S1.M1 | Prueba roja R10-23: TIMEOUT grabado FALLIDO y anulación directa a CANCELADA | roja antes | `integrationTest --tests '*CU28AnulacionTimeoutTest*'` | TODO |
-| H14.S1.M2 | TIMEOUT/GATEWAY_TIMEOUT → `resultado=TIMEOUT` en `anotarRespuesta` y `RetencionEnVuelo` | verde | ídem + `*CU28AnulacionProveedorTest*` | TODO |
-| H14.S1.M3 | R10-25: otro operador (no emisor) retoma una ANULACION_PENDIENTE con su evidencia | verde (roja antes) | ídem | TODO |
-| H14.S2.M1 | B6: prueba roja «evidencia de la orden A anula la orden B» | roja antes | `integrationTest --tests '*CU28AnulacionAtadaALaOrdenTest*'` | TODO |
-| H14.S2.M2 | B6: `recurso` de ANULAR_DESEMBOLSO = id de la orden (atadura separada del consumo por entrega) + contrato `step-up-jwt.md` | verde + suites de anulación verdes | `*CU28Anulacion*` | TODO |
+| H14.S1.M1 | Prueba roja R10-23: TIMEOUT grabado FALLIDO y anulación directa a CANCELADA | roja antes | `integrationTest --tests '*CU28AnulacionTimeoutTest*'` | HECHO (`evidencia/h14-rojo.txt`: expected TIMEOUT but was FALLIDO ×2) |
+| H14.S1.M2 | TIMEOUT/GATEWAY_TIMEOUT → `resultado=TIMEOUT` en `anotarRespuesta` y `RetencionEnVuelo` | verde | ídem + `*CU28AnulacionProveedorTest*` | A MEDIAS (código escrito, sin corrida verde: parada) |
+| H14.S1.M3 | R10-25: otro operador (no emisor) retoma una ANULACION_PENDIENTE con su evidencia | verde (roja antes) | ídem | A MEDIAS (código escrito, sin corrida verde: parada) |
+| H14.S2.M1 | B6: prueba roja «evidencia de la orden A anula la orden B» (quedó en `CU28AnulacionStepUpTest`) | roja antes | `integrationTest --tests '*CU28AnulacionStepUpTest*'` | HECHO (`evidencia/h14-rojo.txt`: la evidencia vieja atada a la entrega anula, «Expecting code to raise a throwable») |
+| H14.S2.M2 | B6: `recurso` de ANULAR_DESEMBOLSO = id de la orden (atadura separada del consumo por entrega) + contrato `step-up-jwt.md` | verde + suites de anulación verdes | `*CU28Anulacion*` | A MEDIAS (código escrito, sin corrida verde: parada) |
 | H14.S3.M1 | P-25 esquema: `entregas.verificacion_cuenta_destino` append-only (jti y clave únicos) + trigger «el verificador no es el titular» por la fuente única | `generar_ddl.py` ×2 sin diff | `python3 scripts/generar_ddl.py && git diff --exit-code -- sql/` | TODO |
 | H14.S3.M2 | P-25 step-up sin monto: acto VERIFICAR_CUENTA_DESTINO (atadura sin monto ni moneda) | unitaria verde | `test --tests '*EvidenciaDeStepUpJwt*'` | TODO |
 | H14.S3.M3 | P-25 caso de uso `CU18VerificarPorOperador` (operador, titular≠operador, idempotencia, step-up, enfriamiento, bitácora, evento) | 3 niveles + authz negativa verdes | `integrationTest --tests '*CU18VerificacionPorOperadorTest*'` | TODO |

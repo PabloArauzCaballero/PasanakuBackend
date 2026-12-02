@@ -196,4 +196,23 @@ class CU28AnulacionProveedorTest extends EscenarioDeDesembolso {
                 .hasMessageContaining("cancelacion confirmada");
         assertThat(estadoDe(o.ordenId())).isEqualTo("RETENIDA");
     }
+
+    @Test
+    @DisplayName("rechaza · R10-25: una ANULACION_PENDIENTE la retoma otro operador que no la emitio (vuelve a"
+            + " preguntar con la misma clave); quien la emitio sigue sin poder anularla (AP-CU28-17)")
+    void otroOperadorRetomaLaPendiente() throws IOException {
+        Caso c = caso(true, true);
+        SalidaOrden o = enVueloRetenida(c, "prov-retoma");
+        proveedor.noSabe();
+        assertThat(anular(o.ordenId(), deOperador()).estado()).isEqualTo("ANULACION_PENDIENTE");
+
+        assertThatThrownBy(() -> anular(o.ordenId(), tesoreria))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU28-17"));
+
+        proveedor.confirma("CANC-PROV-RETOMA");
+        assertThat(anular(o.ordenId(), deOperador()).estado()).isEqualTo("CANCELADA");
+        assertThat(proveedor.claves).containsExactly("anulacion-" + o.ordenId(), "anulacion-" + o.ordenId());
+    }
 }
