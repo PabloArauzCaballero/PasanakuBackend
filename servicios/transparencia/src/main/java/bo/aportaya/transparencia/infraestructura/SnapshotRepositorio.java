@@ -1,5 +1,6 @@
 package bo.aportaya.transparencia.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -55,14 +56,20 @@ public class SnapshotRepositorio {
      * se distingue de una que no existe.
      */
     public Optional<Map<String, String>> disponiblesDelTitular(DSLContext dsl, UUID snapshotId, UUID usuarioId) {
-        var fila = dsl.fetchOne(
-                """
+        // EJEC-6 (B-04b): `snapshot_reputacion` solo la ve un privilegiado o el sistema (politica de fila). Bajo la
+        // sesion PARTICIPANTE del titular, con el rol real del servicio, esta lectura devolvia cero filas y CU-75 no
+        // podia emitir ningun certificado (las pruebas como dueno de la base no lo veian). Se lee con el rol de sistema
+        // y la consulta exige `usuario_id = ?`: devuelve solo la foto del titular que se pasa, nunca una ajena.
+        var fila = Datos.comoSistema(
+                dsl,
+                () -> dsl.fetchOne(
+                        """
                 SELECT puntaje::text AS puntaje, nivel_confianza, tomado_en, fotografia_factores::text AS factores
                   FROM transparencia.snapshot_reputacion
                  WHERE id = ? AND usuario_id = ?
                 """,
-                snapshotId,
-                usuarioId);
+                        snapshotId,
+                        usuarioId));
         if (fila == null) {
             return Optional.empty();
         }
