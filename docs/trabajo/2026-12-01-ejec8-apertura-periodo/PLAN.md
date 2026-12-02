@@ -315,3 +315,42 @@ Postgres real con `svc_aportes`; test de carrera real (dos transacciones, latche
 | H10.S3.M2 | R8-26 (Baja): el productor verifica también el pacto `aportes-notificaciones-aporte-cobrado.json`. **Plan corregido**: el pacto se trae byte a byte desde EJEC-12 (`b58cccfc5`, `cmp` idéntico) en vez de descartarlo | el cobro con rótulo publica todo lo que notificaciones exige y el rótulo v2 bien tipado | `./gradlew :servicios:aportes:integrationTest --tests '*CU21EventoDeAporte*'` | HECHO (`evidencia/h10-r8-26-pacto.txt`: BUILD SUCCESSFUL, CU21EventoDeAporteTest 7/7 con `cumpleElPactoConNotificaciones`) |
 | H10.S4.M1 | Regresión `aportes` `--rerun-tasks` (test, integrationTest, webTest, testBarrido, check) | BUILD SUCCESSFUL | `./gradlew --continue --rerun-tasks :servicios:aportes:check :servicios:aportes:integrationTest` | HECHO (1.ª corrida `evidencia/h10-regresion-aportes-1.txt` FAIL: barrido `CU19ReembolsarPago.java` 314 y `PagoRepositorio.java` 301 líneas + `spotlessJavaCheck` → PRODUCT_BUG propio: regla a `dominio/PagoReembolsable`, comentarios compactados, `spotlessApply`; 2.ª corrida `evidencia/h10-regresion-aportes-2.txt` BUILD SUCCESSFUL: test 95, integrationTest 223, webTest 121, testBarrido 4, 0 fallos) |
 | H10.S4.M2 | Réplica `ci_pasos.sh` | «FALLOS: ninguno» | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | HECHO (1.ª corrida `evidencia/h10-ci-pasos-1.txt` FAIL `6d verificar_criterios`: prueba CU-19 sin prefijo admitido → TEST_BUG de convención, renombrada a «rechaza · …» (misma aserción; `CU19CarreraConReversa` re-corrido BUILD SUCCESSFUL); 2.ª corrida `evidencia/h10-ci-pasos-2.txt` «FALLOS: ninguno») |
+
+## H11 — Sexta pasada de REV-8 (INFORME FAIL solo por R8-27 Media; R8-28 Baja)
+
+Relevo d de EJEC-8, sesión de nube 2026-12-02, sin interlocutor. Lote: solo `servicios/aportes` (+ contrato y `sql/` de
+aportes si hiciera falta). INFORME: `origin/claude/mvp-rev8-apertura-periodo:docs/trabajo/2026-12-02-rev8-aportes/INFORME.md`.
+
+**Descubrimiento (hechos con ruta):**
+- CU-14 decide NO_REVERTIBLE si `reembolsadoDe` no es cero (`CU14RevertirAporte.java:145-148`), y `reembolsadoDe` cuenta todo
+  lo que no está RECHAZADO, SOLICITADO incluido (`PagoRepositorio.java:162-171`). En ese caso el pago sigue ACREDITADO aunque
+  la plata ya volvió a la billetera en `nucleo`.
+- `aprobar` (`CU19ReembolsarPago.java:188-199`) toma el candado de la obligación y `ejecutarReembolso` exige solo reembolso
+  SOLICITADO + pago ACREDITADO/CONCILIADO: nada mira la reversa no aplicada → ataque A3 de REV-8 ejecuta el reembolso.
+- `historial_estado_reembolso.ejecutado_por` es NOT NULL con FK a `usuario` (`sql/10_tablas/03_aportes_pagos_qr/
+  historial_estado_reembolso.sql:11`): el sistema no puede rechazar un reembolso solo sin un usuario → la variante «la reversa
+  aplicada rechaza el reembolso pendiente» exigiría esquema nuevo. `aportes.evento_consumido` es de `aportes`, INSERT-only para
+  `svc_aportes` (`sql/00_base/03_permisos.sql:220`).
+- Límite de 300 líneas por archivo (`BarridoTest`): `CU19ReembolsarPago.java` 299, `PagoRepositorio.java` 297.
+
+**Decisión técnica (registrada):** se mantiene la decisión vigente «un pago con reembolso solicitado no se revierte solo»
+(tests `conReembolso`, `solicitudPrimero`, `reprocesoTrasDestrabar` sin cambio) y la defensa va en `aprobar`, segunda opción del
+INFORME: cuando CU-14 queda NO_REVERTIBLE escribe, en la misma transacción y bajo el candado de la obligación, una marca durable
+del **pago** en `aportes.evento_consumido` (`id_evento = pagoId`, consumidor `aportes.transacciones-reversadas.pago-no-aplicado`,
+append-only). La escritura de ejecución del reembolso exige `NOT EXISTS` de esa marca (precondición en la escritura, 96.3.2).
+Sin esquema nuevo. Ambigüedad: si el negocio prefiere que SOLICITADO no bloquee la reversa — confirmar con Pablo.
+
+**CA:** Dado un pago con un reembolso SOLICITADO, cuando llega la reversa de su transacción y queda NO_REVERTIBLE, entonces la
+aprobación posterior se rechaza con AP-CU19-01, no escribe historial EJECUTADO, no emite `reembolso_ejecutado` y no baja lo
+pagado de la cuota. Los ataques A1, A2, A4 y los dirigidos CU-14/CU-19 siguen verdes.
+**DoD:** test A3 rojo en HEAD / verde después; `--tests '*CU14*' --tests '*CU19*'`; regresión `aportes` `--rerun-tasks`;
+`ci_pasos.sh` «FALLOS: ninguno».
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H11.S1.M1 | Test A3 (secuencial) + A1/A2/A4 de REV-8 como tests del producto (`CU14ReversaConReembolsoSolicitadoTest`) — rojo en HEAD | A3 falla mostrando el reembolso ejecutado | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaConReembolsoSolicitado*'` → FAIL solo A3 | HECHO (`evidencia/h11-r8-27-rojo.txt` en HEAD `8d185b3cb`: 6 tests, 2 failed — A3 y «segundo reembolso» «Expecting code to raise a throwable»; A1, A2, A4 y el control de otro pago verdes) |
+| H11.S1.M2 | Marca por pago en NO_REVERTIBLE + `NOT EXISTS` en `ejecutarReembolso` + mensaje AP-CU19-01 | A3 verde (límite: reproceso tras destrabar; inválido: aprobar tras NO_REVERTIBLE) | mismo comando + `--tests '*CU14*' --tests '*CU19*'` → verde | TODO |
+| H11.S2.M1 | R8-28 (Baja): declarar el destrabe como manual en el javadoc de CU-14 y el REPORTE (sin herramienta nueva) | comentario y reporte dicen que no hay reproceso automático | `grep -n "manual" CU14RevertirAporte.java` | TODO |
+| H11.S3.M1 | Regresión `aportes` `--rerun-tasks` | BUILD SUCCESSFUL | `./gradlew --continue --rerun-tasks :servicios:aportes:check :servicios:aportes:integrationTest` | TODO |
+| H11.S3.M2 | Réplica `ci_pasos.sh` | «FALLOS: ninguno» | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | TODO |
