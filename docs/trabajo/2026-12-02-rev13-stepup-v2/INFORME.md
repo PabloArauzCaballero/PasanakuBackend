@@ -179,3 +179,12 @@ var exigida = new ExigenciaDeStepUp(validador, new EvidenciaStepUpRepositorio(),
 // nucleo · EvidenciaRev13IdentidadRealTest: EvidenciaDeOperadorJwt REAL con el JWKS de identidad por HTTP.
 ```
 </details>
+
+## Nota sobre el candado `blocker_gate.py` (regla 65)
+
+Al cerrar el turno el candado sigue avisando: hay 15 microtareas `EN CURSO` en
+`docs/trabajo/2026-12-01-mvp-ciclo-central/PLAN.md` (H2.S1.M1, M3, M5, M6, M7, M9, M10, M11, M13, M16 y 5 más).
+Ese plan es de la **orquestadora**. Esta revisión es de solo lectura y no le corresponde ni editarlo ni decidir si esas
+microtareas se cierran contra un doble o quedan como `DECISION_REQUIRED`. No se usó `PASANAKU_BLOCKER_GATE_OFF`.
+El aviso es el mismo que registró EJEC-13 en su REPORTE (commit `5276ce54`). Para que el candado deje cerrar, la
+orquestadora tiene que poner al día su plan.
