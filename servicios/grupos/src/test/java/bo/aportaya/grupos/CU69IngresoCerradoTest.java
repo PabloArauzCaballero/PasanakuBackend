@@ -15,6 +15,7 @@ import bo.aportaya.grupos.infraestructura.AdmisionRepositorio;
 import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
 import bo.aportaya.grupos.infraestructura.EmparejamientoRepositorio;
 import bo.aportaya.grupos.infraestructura.InvitacionRepositorio;
+import bo.aportaya.grupos.infraestructura.SorteoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -84,10 +85,7 @@ class CU69IngresoCerradoTest extends BaseDeCU68 {
                 75,
                 transaccion,
                 calificaciones,
-                new CU137AsignarOrdenPorCalificacion(
-                        new Outbox("grupos"),
-                        new bo.aportaya.grupos.infraestructura.SorteoRepositorio(),
-                        bo.aportaya.plataforma.dominio.Ids.seguros()));
+                new CU137AsignarOrdenPorCalificacion(new Outbox("grupos"), new SorteoRepositorio(), Ids.seguros()));
         criterioVigente();
         sembrarGrupoAbierto();
 
