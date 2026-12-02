@@ -139,12 +139,12 @@ la misma transacción que billetera y mayor; y el estado intermedio de la tercer
 **DoD:** prueba de las tres fuentes en verde; prueba de pacto del productor en verde; `ci_pasos.sh` «FALLOS: ninguno»;
 regresión `--rerun-tasks`.
 **Alcance:** NO se toca `servicios/aportes/**` (98.1). La regla de la obligación es decisión de negocio.
-**Estado:** EN CURSO
+**Estado:** HECHO en lo que es de este servicio; la convergencia de `aportes` queda DECISION_REQUIRED (Pablo)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H5.S1.M1 | `transaccion_reversada` suma `origenTipo`, `origenId`, `monto`, `moneda` y `asientoContraId` (este último solo si hubo contra-asiento). Aditivo | el payload del outbox trae los campos y la prueba de pacto del productor pasa | `integrationTest --tests '*CUPactosDelRecargoTest' '*CU14ContraAsientoTest'` | HECHO (`evidencia/H5-tres-fuentes-y-pacto.txt`: payload con los campos; pacto productor 2/2) |
 | H5.S1.M2 | Pacto actualizado (campos + ejemplo; `consumidorExige` sin cambios) | productor y consumidor (`garantia`) en verde | `integrationTest` nucleo + `test --tests '*ConsumidorDeReversosKafkaTest'` en garantia | HECHO (pacto actualizado; consumidor garantia 4/4, `H5-tres-fuentes-y-pacto.txt`) |
 | H5.S1.M3 | Prueba «tres fuentes»: billetera y mayor cuadran, y el evento hacia `aportes` está en el outbox en la misma transacción, con obligación y monto | PASS | `integrationTest --tests '*CU14ContraAsientoTest'` | HECHO (`tresFuentes` PASS: billetera 800 = mayor 800/800, 0 y 0; evento con obligación, monto y contra-asiento) |
-| H5.S1.M4 | Decisión de Pablo y estado intermedio (98.4) registrados en el REPORTE | REPORTE con la pregunta, las opciones y la ventana de inconsistencia | lectura + `plan_status.py` | TODO |
-| H5.S1.M5 | Cierre: `ci_pasos.sh` + regresión `--rerun-tasks` | «FALLOS: ninguno» y todo en verde | salidas en `evidencia/H5-*` | TODO |
+| H5.S1.M4 | Decisión de Pablo y estado intermedio (98.4) registrados en el REPORTE | REPORTE con la pregunta, las opciones y la ventana de inconsistencia | lectura + `plan_status.py` | HECHO (REPORTE H5: DECISION_REQUIRED de Pablo con 3 opciones + estado intermedio 98.4) |
+| H5.S1.M5 | Cierre: `ci_pasos.sh` + regresión `--rerun-tasks` | «FALLOS: ninguno» y todo en verde | salidas en `evidencia/H5-*` | HECHO (`evidencia/H5-ci-pasos.txt` «FALLOS: ninguno» @5bf84c13; `H5-regresion-servicio-rerun.txt` 745/745) |
