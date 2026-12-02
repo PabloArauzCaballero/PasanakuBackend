@@ -45,7 +45,7 @@ class CU68Test extends BaseDeCU68 {
 
     @Test
     @DisplayName("rechaza con AP-CU68-01 a un usuario restringido cuyo monto garantia no puede sumar (R7-31: deudas en"
-            + " BOB y USD, garantia 1.5.0 manda null), sin NPE ni monto inventado") · Cuando postula · Entonces se rechaza con AP-CU68-01, sin NPE ni monto inventado")
+            + " BOB y USD, garantia 1.5.0 manda null), sin NPE ni monto inventado")
     void restriccionSinMonto() {
         UUID grupo = grupoConCupoLibre();
         criterioVigente();
