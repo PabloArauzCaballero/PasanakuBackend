@@ -1,0 +1,17 @@
+$ bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh   (árbol @ 277476f8d)
+rc=0 del script; pasos exit=0: 14 / 15
+
+exit=0
+
+=== contratos · Catalogo de operaciones sin divergencia
+$ python3 scripts/generar_catalogo_operaciones.py > /dev/null && git diff --exit-code --stat -- servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+ .../src/app/rutas/sistemas/operaciones/dominio/operaciones.json   | 8 ++++----
+ .../src/main/resources/catalogo/catalogo-operaciones.json         | 8 ++++----
+ 2 files changed, 8 insertions(+), 8 deletions(-)
+exit=1
+
+
+FALLOS: [contratos · Catalogo de operaciones sin divergencia]
+
+Diff que produce el generador (completo en evidencia/h7-catalogo-regenerado.diff.txt): 8 líneas, solo el parámetro acto/recurso/monto de abrirDesafioDeStepUp.
+No se commiteó: el commit de apps/backoffice + servicios/auditoria fue DENEGADO por el clasificador (fuera del lote: «NO toques apps/*, otros servicios»).

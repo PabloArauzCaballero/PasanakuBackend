@@ -1,6 +1,6 @@
 # Reporte — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
 
-> **AVANCE: 38 / 40 — 95,0 %** (`plan_status.py`). Relevo c (nube 2026-12-02): H7 (R10-26 + R10-31) EN CURSO — M1, M2 y M3 HECHO; falta regresión + CI (S2.M1). H6.S2.M2 sigue DESCARTADO.
+> **AVANCE: 38 / 40 — 95,0 %** (`plan_status.py`). Relevo c (nube 2026-12-02): H7 (R10-26 + R10-31) **A MEDIAS** — identidad ya emite la evidencia de P-25 (dominio, contrato productor, OpenAPI 1.2.0, regresión de identidad verde), pero **`ci_pasos.sh` queda 14/15**: el catálogo de operaciones generado desde el OpenAPI vive fuera del lote (`apps/backoffice`, `servicios/auditoria`) y su commit fue denegado; hay que regenerarlo en la integración. H6.S2.M2 sigue DESCARTADO.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec13-stepup-v2` (sin PR)
 - Contrato implementado: `docs/auditoria-produccion/contratos/step-up-jwt.md §v2`, tal como está en
@@ -10,13 +10,67 @@
   **copia** de los verificadores de EJEC-10 (doble declarado, regla 65), no contra `entregas`/`nucleo-financiero`
   desplegados.
 
-## H7 — R10-26 / R10-31 (relevo c, en curso)
-| ID | Estado | Evidencia |
-|---|---|---|
-| H7.S1.M1 | HECHO — `AtaduraDeEvidencia.ACTOS_SIN_DINERO` (lista blanca cerrada: `VERIFICAR_CUENTA_DESTINO`→`aportaya-entregas`); `StepUpV2Test` 15/15 | `evidencia/h7-m1-dirigidos.txt` |
-| H7.S1.M2 | HECHO — copia del verificador de entregas a f72f4580 (rama sin monto); payload de P-25 fijado (claims exactos, sin `monto`/`moneda`); lista de actos de identidad = la de los consumidores | `evidencia/h7-m2-contrato.txt` |
-| H7.S1.M3 | HECHO — OpenAPI identidad 1.1.0 → **1.2.0** (aditivo: `VERIFICAR_CUENTA_DESTINO` en el enum `acto`, excepción cerrada descripta; R10-31: ANULAR_DESEMBOLSO con recurso = la orden); web: 201 de P-25, 422 (con monto / sin recurso / vacío / otro acto sin monto / otra audiencia), 400 (acto desconocido, recurso no UUID), 403 por acto 24 → 25 | `evidencia/h7-m3-openapi-web.txt` |
-| H7.S2.M1 | TODO | — |
+## H7 — R10-26 / R10-31 (relevo c, sesión de nube 2026-12-02)
+
+Peldaño de H7: **`TESTED`** para identidad (dirigidos + regresión de identidad en verde). No `VERIFIED`: la prueba de
+contrato corre contra la **copia** del verificador de entregas @ `f72f4580` (doble declarado, regla 65), no contra
+entregas/portal desplegados; y el CI réplica no está completo (ver A medias).
+
+### Completado (H7)
+| ID | Qué se logró (observable) | Comando | Resultado |
+|---|---|---|---|
+| H7.S1.M1 | `AtaduraDeEvidencia.ACTOS_SIN_DINERO`: lista blanca **cerrada** por par (acto, audiencia), hoy solo `VERIFICAR_CUENTA_DESTINO`→`aportaya-entregas`. Ese acto se firma con recurso (la cuenta) y **sin** `monto`/`moneda`; con monto o moneda → 422 AP-CU04-12. La invariante del constructor para los actos de dinero no cambió: AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, ANULAR_DESEMBOLSO, APROBAR/RECHAZAR_RETIRO sin monto → 422 | `gradlew :servicios:identidad:test --tests "*StepUp*"` | PASS — `StepUpV2Test` 12/12 + `StepUpV2SinDineroTest` 3/3 (correcto / límite / inválido) · `evidencia/h7-m1-dirigidos.txt`, `evidencia/h7-regresion-identidad.txt` |
+| H7.S1.M2 | Prueba de contrato del PRODUCTOR: copia del verificador de entregas actualizada a `f72f4580` (rama `esperada.monto()==null`); el payload de P-25 queda fijado (claims exactos: `iss aud sub iat exp jti proposito desafio_id acr amr acto recurso`, sin `monto`/`moneda`); entregas lo acepta una vez (jti), y lo rechaza para otra cuenta, otro acto, otro operador, con monto, o en núcleo; una evidencia con monto no sirve para P-25. Lista de actos de identidad (dinero ∪ sin dinero) = la de los consumidores | `--tests "*Contrato*" --tests "*ActosDe*"` | PASS — `StepUpV2ContratoVerificarCuentaTest` 4/4, `StepUpV2ContratoConsumidoresTest` 11/11, `ActosDeDineroDeLosConsumidoresTest` 2/2 · `evidencia/h7-m2-contrato.txt` |
+| H7.S1.M3 | OpenAPI identidad **1.1.0 → 1.2.0** (aditivo): `VERIFICAR_CUENTA_DESTINO` en el enum `acto`, excepción descripta; **R10-31**: ANULAR_DESEMBOLSO documentado con recurso = la ORDEN (YAML, comentario de `AtaduraDeEvidencia`, pruebas de dominio y de contrato). Web: 201 de P-25 con la atadura exacta al caso de uso; 422 (con monto, sin recurso, recurso vacío, otro acto de entregas sin monto, otra audiencia); 400 (acto desconocido, recurso no UUID); 403 a participante por acto 24 → 25 | `gradlew :servicios:identidad:webTest --tests "*SesionesStepUp*"` | PASS — V2 9/9, v1 6/6 · `evidencia/h7-m3-openapi-web.txt` |
+
+### A medias (H7)
+#### H7.S2.M1 — Regresión + CI réplica
+- Qué anda: regresión de identidad `:servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks`
+  → BUILD SUCCESSFUL, test 195 · webTest 237 · integrationTest 329 · barrido 3, 0 fallos, cobertura y spotless OK
+  (`evidencia/h7-regresion-identidad.txt`). `ci_pasos.sh`: 14 de 15 pasos `exit=0`.
+- Qué no anda: el paso «contratos · Catalogo de operaciones sin divergencia» da `exit=1`: `generar_catalogo_operaciones.py`
+  reescribe 8 líneas (descripciones y enum de `acto`/`recurso`/`monto` de `abrirDesafioDeStepUp`) en
+  `apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json` y
+  `servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json` (`evidencia/h7-ci-pasos.txt`).
+- Qué falta exactamente: en la rama de integración (o con alcance sobre `apps/*` y `servicios/auditoria`), correr
+  `python3 scripts/generar_catalogo_operaciones.py` y commitear esos dos archivos; el diff esperado está completo en
+  `evidencia/h7-catalogo-regenerado.diff.txt`. Después, `ci_pasos.sh` → «FALLOS: ninguno».
+- Dónde quedó: rama `claude/mvp-ejec13-stepup-v2`, compila, regresión verde. El commit de los dos archivos generados fue
+  **denegado** por el clasificador de la sesión (el pedido decía «NO toques apps/*, otros servicios»); se restauraron y
+  no quedaron cambios sin commitear. En H5 esos archivos sí se habían commiteado desde esta rama (precedente).
+
+### Pendiente (H7)
+Ninguna microtarea de H7 sin empezar. Fuera del lote (no es de EJEC-13): el portal (`apps/*`, EJEC-15,
+`paso-de-seguridad-v2.ts`) tampoco conoce el acto y su `AtaduraDeDinero` exige monto (R10-26, 2.ª mitad).
+
+### No cubierto (H7)
+- P-25 de punta a punta con entregas y portal reales: no ejercitado (entregas con P-25 está en la rama de EJEC-10
+  `f72f4580`, no en `nice-mayer`; el portal no tiene la pantalla). La compatibilidad está probada contra la **copia** del
+  verificador, no contra el servicio.
+- La prueba de contrato del lado CONSUMIDOR (en entregas) no es de este lote.
+- `docs/operacion/step-up-gobierno-identidad.md:34` sigue citando `EntradaDesafioDeStepUp, 1.1.0` (doc de operación, no
+  cambia el comportamiento); no se tocó.
+
+### Decisiones y ambigüedades (H7)
+- La excepción es por **par** (acto, audiencia) en una lista blanca cerrada; agregar otro acto sin dinero es un cambio
+  de contrato con su prueba, no un ajuste. Supuesto: P-25 es el único acto sin plata de un servicio de dinero (así lo
+  exige entregas @ f72f4580 con `exigirSinMonto`). Confirmar con Pablo si aparecen otros.
+- Recurso vacío por HTTP → 422 AP-CU04-12 (no 400): el contrato declara `format: uuid` y Jackson lee `""` como ausente;
+  el rechazo ocurre igual en el dominio. Se probó y se documenta así.
+- Catálogo generado fuera del lote: se priorizó la restricción explícita del pedido sobre «ci_pasos en verde».
+  A confirmar por la orquestadora: regenerarlo en la integración.
+
+### Regla 91.6 / 98.8 (H7)
+Identidad no mueve dinero ni genera asientos: firma una evidencia de MFA. El acto nuevo **no** lleva importe. Saltos:
+operador → identidad (`POST /sesiones/desafios` + verificación) → evidencia JWT → entregas (`CU18VerificarPorOperador`).
+Duplicado: el `jti` se consume una sola vez en el consumidor (probado contra la copia: 2.º consumo → `false`). Caída del
+dependido y traza con `correlationId`: no aplican a este cambio de emisor (no hay llamada saliente nueva).
+
+### Seguridad (regla 90.6)
+Amenaza: una evidencia de «verificar cuenta» usada para mover plata, o una de dinero sin importe. Control:
+`AtaduraDeEvidencia` (constructor + `de`) y el enum del contrato; entregas además exige `monto == null`. Prueba:
+`StepUpV2SinDineroTest.excepcionCerrada`, `StepUpV2ContratoVerificarCuentaTest.verificarCuentaNoSeReusa`, 403 por acto.
+Riesgo residual: ninguno nuevo en identidad; los logs y el evento de auditoría siguen llevando solo identificadores.
 
 ## Completado
 
@@ -80,7 +134,8 @@
 
 ## A medias
 
-Ninguna.
+- **H7.S2.M1** (relevo c): regresión de identidad verde; `ci_pasos.sh` 14/15 por el catálogo de operaciones generado
+  fuera del lote. Detalle con las cuatro respuestas en «H7 — A medias», arriba.
 
 Nota para quien retome (de la parada anterior, sigue vigente): en TEST hay que cargar `IDENTIDAD_STEP_UP_V1_HASTA` en
 Coolify ANTES de promover esta rama; sin ella identidad no arranca (es justamente lo que pide B7). Hoy TEST corre con el
@@ -238,6 +293,8 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
 
 PostgreSQL local (5433) y `dockerd` levantados para la sesión se detienen al cerrar (ver mensaje de cierre).
 Sesión de nube 2026-12-02: PostgreSQL 16 (5433, datos en `/var/lib/pg16e13`) y `dockerd` se detuvieron al cerrar; ningún Gradle quedó corriendo (`--no-daemon`).
+Relevo c (nube 2026-12-02): PostgreSQL 16 (5433, datos en `/var/lib/pg16e13c`) y `dockerd` levantados para jOOQ y
+Testcontainers; se detienen al cerrar.
 
 ## Nota sobre el candado `blocker_gate.py` (regla 65)
 

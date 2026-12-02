@@ -176,7 +176,7 @@ AP-CU04-12; cualquier otro acto de entregas (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLS
 monto → 422; acto desconocido o recurso vacío → 422 (dominio) / 400 (HTTP, enum del contrato).
 **DoD:** dirigidos `--tests "*StepUp*" --tests "*ActosDe*"` verdes · regresión `:servicios:identidad:check
 :servicios:identidad:integrationTest --rerun-tasks` · `ci_pasos.sh` FALLOS: ninguno.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS (H7.S2.M1: `ci_pasos.sh` 14/15 por el catálogo generado fuera del lote; ver fila)
 - Diseño: excepción **cerrada y declarada** — `AtaduraDeEvidencia.ACTOS_SIN_DINERO` (lista blanca acto→audiencia, hoy un
   solo par). La invariante de dinero del constructor (recurso+monto exacto+moneda) no cambia para `AUDIENCIA_DEL_ACTO`.
 - Alcance: `servicios/identidad` (dominio, OpenAPI, pruebas) y este directorio. **OUT:** `servicios/entregas`,
@@ -185,13 +185,17 @@ monto → 422; acto desconocido o recurso vacío → 422 (dominio) / 400 (HTTP, 
   `origin/claude/mvp-ejec10-entregas-stepup` @ `f72f4580` (solo lectura; P-25 aún no está en nice-mayer).
 - R10-31: ANULAR_DESEMBOLSO se documenta con recurso = la ORDEN (B6, entregas 2.8.0); identidad firma el UUID tal cual,
   así que es cambio de documentación + nombres en las pruebas, no de comportamiento.
+- Desvíos registrados: (1) la 1.ª regresión falló por el barrido de tamaño (<300 líneas); los casos R10-26 se movieron a
+  `StepUpV2SinDineroTest` y `contrato/StepUpV2ContratoVerificarCuentaTest` sin tocar aserciones. (2) recurso `""` por HTTP
+  da 422 AP-CU04-12 (Jackson lo lee como ausente), no 400; se prueba como 422. (3) El catálogo de operaciones generado
+  vive en `apps/backoffice` y `servicios/auditoria` (fuera del lote): no se commiteó.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H7.S1.M1 | `ACTOS_SIN_DINERO` en `AtaduraDeEvidencia` (constructor y `de`) | emite VERIFICAR_CUENTA_DESTINO sin monto; con monto u otro acto sin monto → AP-CU04-12 | `gradlew :servicios:identidad:test --tests "*StepUpV2Test*"` verde | HECHO — 15/15, `evidencia/h7-m1-dirigidos.txt` |
 | H7.S1.M2 | Prueba de contrato productor: copia del verificador de entregas actualizada a f72f4580 (rama sin monto); lista de actos de identidad (dinero ∪ sin dinero) = la de los consumidores | la copia acepta la evidencia de P-25 y la rechaza con otro recurso/acto | `--tests "*ContratoConsumidores*" --tests "*ActosDe*"` verde | HECHO — Contrato 15/15, ActosDe 2/2, `evidencia/h7-m2-contrato.txt` |
 | H7.S1.M3 | OpenAPI 1.1.0 → 1.2.0 (aditivo): enum `acto` + VERIFICAR_CUENTA_DESTINO, descripción de la excepción; R10-31 (recurso = la orden); 403 por acto 24 → 25 | el web test 403/201 cubre el acto nuevo | `--tests "*SesionesStepUpV2*"` verde | HECHO — V2 9/9, v1 6/6, `evidencia/h7-m3-openapi-web.txt` (1.ª corrida en rojo por TEST_BUG, clasificada ahí) |
-| H7.S2.M1 | Regresión de identidad + `ci_pasos.sh` + REPORTE + push | 0 fallos | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks` · `ci_pasos.sh` | TODO |
+| H7.S2.M1 | Regresión de identidad + `ci_pasos.sh` + REPORTE + push | 0 fallos | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks` · `ci_pasos.sh` | A MEDIAS — regresión de identidad verde (195·237·329·3, 0 fallos; `evidencia/h7-regresion-identidad.txt`). `ci_pasos.sh` 14/15: falla «Catalogo de operaciones sin divergencia» porque el catálogo generado (`apps/backoffice/.../operaciones.json`, `servicios/auditoria/.../catalogo-operaciones.json`) refleja el OpenAPI 1.2.0; regenerarlo toca archivos fuera del lote y el commit fue denegado. Falta: correr `python3 scripts/generar_catalogo_operaciones.py` y commitear esos 2 archivos quien tenga ese alcance (integración/orquestadora); diff en `evidencia/h7-catalogo-regenerado.diff.txt` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
