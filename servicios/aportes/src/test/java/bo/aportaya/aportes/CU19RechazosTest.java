@@ -232,7 +232,8 @@ class CU19RechazosTest extends BaseDeAportes {
                         soporte)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("mayor que cero")
-                .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU19-02"));
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU19-02"));
         assertThat(contar("SELECT count(*)::int FROM aportes.reembolso WHERE pago_id = ?", c.pago()))
                 .isZero();
         // La base sigue siendo el ultimo control: el mismo cero escrito a mano choca con ck_reembolso_monto.
