@@ -52,8 +52,10 @@ class CU14ReversaDeAporteTest extends BaseDeReversaDeAporte {
 
         assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("0.00");
         assertThat(contar(
-                        "SELECT count(*)::int FROM aportes.historial_estado_pago WHERE pago_id = ? AND estado_nuevo ="
-                                + " 'REVERSADO'",
+                        """
+                        SELECT count(*)::int FROM aportes.historial_estado_pago
+                         WHERE pago_id = ? AND estado_nuevo = 'REVERSADO'
+                        """,
                         c.pago()))
                 .isEqualTo(1);
         System.out.println("P-22 IDEMPOTENCIA | mismo evento x2 -> REVERTIDO, DUPLICADO | monto_pagado="
