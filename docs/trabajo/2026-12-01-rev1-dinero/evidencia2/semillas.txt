@@ -1,0 +1,50 @@
+# app.entorno='dev' en la base (lo exige sembrar_dev.sql)
+## A) base limpia con EJEC1 8f47afcd: aplicar + semillas x2
+semillas 8f47afcd sql/aplicar.sql exit=0
+semillas 8f47afcd sql/60_semillas/sembrar.sql exit=0
+semillas 8f47afcd sql/60_semillas/sembrar.sql exit=0
+semillas 8f47afcd sql/61_dev/sembrar_dev.sql exit=0
+semillas 8f47afcd sql/61_dev/sembrar_dev.sql exit=0
+semillas 8f47afcd sql/62_volumen/sembrar_volumen.sql exit=0
+semillas 8f47afcd sql/62_volumen/sembrar_volumen.sql exit=0
+tabla | total | con clave | sin clave
+movimiento_fondo|91|91|0
+deduccion_entrega|13|13|0
+devolucion_comision|0|0|0
+abono_recuperacion|0|0|0
+
+## B) entorno YA sembrado con dev (da44e755), migrado y re-sembrado con EJEC1 8f47afcd
+resembrar 1a16c2f4 sql/aplicar.sql exit=0
+resembrar 1a16c2f4 sql/60_semillas/sembrar.sql exit=0
+resembrar 1a16c2f4 sql/61_dev/sembrar_dev.sql exit=0
+resembrar 1a16c2f4 sql/62_volumen/sembrar_volumen.sql exit=0
+ANTES (semillas de dev): tabla | total
+movimiento_fondo|91
+deduccion_entrega|13
+devolucion_comision|0
+abono_recuperacion|0
+resembrar 8f47afcd sql/aplicar.sql exit=0
+resembrar 8f47afcd sql/60_semillas/sembrar.sql exit=0
+resembrar 8f47afcd sql/61_dev/sembrar_dev.sql exit=0
+resembrar 8f47afcd sql/62_volumen/sembrar_volumen.sql exit=0
+DESPUES (re-sembrado con EJEC1): tabla | total | con clave | sin clave
+movimiento_fondo|91|0|91
+deduccion_entrega|13|0|13
+devolucion_comision|0|0|0
+abono_recuperacion|0|0|0
+# base "resembrar" (sembrada con dev y luego migrada+re-sembrada con EJEC1): ¿pasa VALIDATE?
+BEGIN
+ERROR:  check constraint "ck_movimiento_fondo_clave" of relation "movimiento_fondo" is violated by some row
+ROLLBACK
+BEGIN
+ERROR:  check constraint "ck_deduccion_entrega_clave" of relation "deduccion_entrega" is violated by some row
+ROLLBACK
+# misma prueba en base limpia "semillas"
+BEGIN
+ALTER TABLE
+ALTER TABLE
+ROLLBACK
+# fila nueva sin clave con rol real (svc_garantia) en base limpia
+BEGIN
+SET
+ERROR:  new row for relation "movimiento_fondo" violates check constraint "ck_movimiento_fondo_clave"

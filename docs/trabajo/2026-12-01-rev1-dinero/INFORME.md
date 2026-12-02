@@ -1,6 +1,10 @@
 # INFORME — REV1: revisión de EJEC1 (B-01 reembolso 0.00 · B-02 `clave_idempotencia`)
 
-> **VEREDICTO GLOBAL: APROBADO CON OBSERVACIONES.** Hallazgos: **Bloqueante 0 · Alta 1 · Media 3 · Baja 5.**
+> **SEGUNDA VUELTA (EJEC1 @ `8f47afcd`): APROBADO CON OBSERVACIONES.** R1-01…R1-05 y R1-08 **cerrados y reproducidos**;
+> R1-06, R1-07 (declarado) y R1-09 registrados, no corregidos. Nuevos: **Alta 1 (R2-01, preexistente) · Media 1 (R2-02,
+> preexistente, fuera del alcance) · Baja 2.** Regresión 1678/1678. Detalle en § Segunda vuelta (al final).
+>
+> Primera vuelta (EJEC1 @ `bf9f5616`): APROBADO CON OBSERVACIONES · Bloqueante 0 · Alta 1 · Media 3 · Baja 5.
 > La Alta (R1-01) es **preexistente** (se reproduce igual en `origin/dev`): no la introdujo EJEC1, pero es una
 > fuga de dinero real en un archivo que EJEC1 tocó y su REPORTE la tapa con un "cuadre" solo en serie.
 
@@ -147,3 +151,83 @@
 - Kafka real y caída del dependido (`nucleo-financiero` apagado) para `IngresoAlFondo` (regla 98.8.4).
 - Asientos en el mayor: EJEC1 no toca `asiento_contable`; no se verificó el consumo de `tarifas.comision_devuelta` en
   `nucleo-financiero` ante las 6 devoluciones de R1-01 (probablemente 6 asientos, sin verificar).
+
+
+---
+
+# Segunda vuelta — EJEC1 @ `8f47afcd` (cambios desde `bf9f5616`)
+
+- Fecha: 2026-12-02 · Cambios revisados: `git diff bf9f5616..8f47afcd` (67 archivos; código en `tarifas` CU-33/CU-31,
+  `garantia` CU-25/CU-29/IngresoAlFondo/FondoRepositorio, `restricciones.sql`, semillas `seeders/` → `sql/61_dev`, `sql/62_volumen`).
+- Entorno: PostgreSQL 16 en :5433 con cuatro bases: `pasanaku` (dev → 8f47afcd ×2), `semillas` (8f47afcd limpio + semillas ×2),
+  `antes` (solo dev + semillas) y `resembrar` (dev sembrado → 8f47afcd re-sembrado). Evidencia en `evidencia2/`.
+
+## Veredicto por ítem
+
+| Ítem | Veredicto | Evidencia |
+|---|---|---|
+| **R1-01** tope de devolución en concurrencia | **CERRADO · PASS** | Caso de uso con **`svc_tarifas`**, 16 hilos de claves distintas, Bs 18 c/u sobre Bs 18 → `REV2 filas=1 devuelto_centavos=1800`, 15 × «excede lo cobrado» (`rev2-temporales-resumen.txt`). **Sin la app**: 8 sesiones `psql` como `svc_tarifas` con INSERT directo → ANTES (dev) `filas=8 devuelto=84.00 cobrado=10.50`; DESPUÉS `filas=1 devuelto=10.50` y 7 × `R-TAR-11` (`r101-carrera-sql.txt`). Además `CU33TopeConcurrenteTest` PASS 2/2 en la regresión |
+| R1-01 · ¿misma clave en ambos lados? | **Sí** | `DevolucionRepositorio.java:45` `"tarifas.devolucion_comision|devengo|" + devengoId` y `restricciones.sql:1003` `'tarifas.devolucion_comision|devengo|' || NEW.devengo_id::text`, ambos `hashtextextended(…, 0)`: hash idéntico `7958445811117624934` (UUID en minúsculas y en mayúsculas casteado) |
+| R1-01 · ¿camino de escritura que no lo tome? | **No encontrado** | El único escritor de `devolucion_comision` es `DevolucionRepositorio.registrar` (CU-33, que toma el candado antes de leer); cualquier otro (script, servicio, SQL directo) pasa por `tg_devolucion_maxima` `BEFORE INSERT OR UPDATE`, que lo toma antes de sumar: demostrado con el INSERT directo de arriba |
+| **R1-02** clave obligatoria | **CERRADO · PASS** con R2-03 (Baja) | 4 `CHECK … NOT VALID` presentes (`esquema-aplicacion.txt`); fila nueva sin clave con `svc_garantia` → `violates check constraint "ck_movimiento_fondo_clave"`; base limpia: semillas mínimos/dev/volumen ×2 exit 0 → 91 + 13 filas, **0 sin clave**; `VALIDATE` pasa (`semillas.txt`). `EntradaDevolucion` rechaza clave nula (`CU33IdempotenciaTest :: rechaza una devolucion sin clave…` PASS) |
+| **R1-03** clave de `movimiento_fondo` | **CERRADO · PASS** | La da el llamador (`IngresoAlFondo.claveDelRecargo/claveDelReverso`, CU-29); null/blanco → `IllegalArgumentException`; `FondoRepositorioTest` PASS 3/3 incl. «misma referencia en dos periodos con claves distintas son DOS movimientos». Mis 8 hilos re-corridos sobre 8f47afcd: recargo `ANOTADO ×1`, reverso `REVERTIDO ×1`, dos recargos reales iguales → ambos `ANOTADO` |
+| **R1-04** reporte | **CERRADO · PASS** | Web test `0.00 → 422 AP-CU19-02` PASS (MockMvc, caso de uso mockeado: se declara así); el «cuadre» quedó en el peldaño real |
+| **R1-05** reintento campo por campo | **CERRADO · PASS** | `CU33IdempotenciaTest :: rechaza la misma clave con otro motivo, forma, detalle o reclamo` PASS |
+| R1-06 / R1-07 / R1-09 | **Registrados, no corregidos** (aceptable: Baja) | R1-07 ahora declarado en su REPORTE § Reversibilidad y despliegue |
+| R1-08 | **Parcial** | CU-29 agrega `detalle.motivo = FONDO_YA_DEVUELTO`; `AP-CU19-02` sigue sobrecargado (registrado) |
+| **EJ1-N1** barrido FOR UPDATE vs privilegio | **PASS en el alcance** · R2-02 fuera | Barrido **propio** (`evidencia2/barrido_rev1.py`: 16 servicios + `plataforma`, privilegio **y** política RLS de UPDATE, porque con RLS un `FOR UPDATE` sin política devuelve 0 filas sin error): en los 5 servicios → **12 candados, todos OK**, coincide con el de EJEC1; `tarifas` ya no tiene ninguno; `plataforma/Relevo` OK sobre los 15 `evento_dominio`. Funciones de la base con candado de fila (todas las de `pg_proc`, no solo `restricciones.sql`): 7, **todas `security_definer=true`** (`barrido-independiente.txt`) |
+| **CU-31** R-TAR-19 | **PASS** | `uq_cargo_comision_cobrado` presente; `CU31RolRealTest` (8 hilos, `svc_tarifas`) → 1 COBRADO, 7 rechazos de negocio; `CU31RechazosTest :: rechaza por R-TAR-19 … aunque se saltee el caso de uso` PASS |
+| **CU-25** `resolverDescargo` | **PASS** con R2-04 (Baja) | `CU25RolRealTest` (4 hilos, `svc_garantia`) → 1 transición; además `resolverDescargo` lleva la precondición en el `UPDATE … WHERE estado IN ('PRESENTADO','EN_ANALISIS')` |
+| **Esquema** | **PASS** | Copia limpia de 8f47afcd: `generar_ddl`, `extraer_sql` (199 restricciones), `catalogo_de_datos`, `generar_semillas`, `generar_volumen_dev` (con Faker del `requirements-volumen.txt`) → `git status` vacío; `verificar_boveda` `TODO OK`; `verificar_criterios` sin divergencias; deriva `0` y control negativo `4`; dev → 8f47afcd 1.ª y 2.ª aplicación exit 0 (`esquema-*.txt`) |
+| **Regresión 5 servicios** | **PASS 1678/1678** | aportes 364 · tarifas 203 · garantía 187 · nucleo-financiero 733 · entregas 191, `BUILD SUCCESSFUL` ×5, 0 FAIL, 0 SKIP (`evidencia2/regresion-resumen.txt`) |
+
+## Hallazgos nuevos
+
+### R2-01 · **Alta** · preexistente · CU-33 devuelve la plata SIN nota de crédito cuando el rol de la sesión no es BACKOFFICE/CUMPLIMIENTO/AUDITOR
+- Archivos: `DevolucionRepositorio.java:150` (`facturaDe` lee `tarifas.factura_electronica`), política
+  `pol_factura_electronica_titular` = `fn_seg_rol_privilegiado() OR fn_seg_es_sistema()` (solo `app.rol` ∈ BACKOFFICE,
+  CUMPLIMIENTO, AUDITOR o sistema; tabla con `FORCE ROW LEVEL SECURITY`), y `CU33DevolverComision.java:~138`
+  (`if (factura.isPresent())` emite la nota; si no, sigue sin error).
+- Reproducción (`evidencia2/CU33Rev2RolTest.java.txt`, con `SET LOCAL ROLE svc_tarifas`):
+  ```text
+  REV2 rol=BACKOFFICE          … notaCreditoId=5c37b623-… filas=1 notas=1   PASS
+  REV2 rol=RESPONSABLE_RIESGOS … notaCreditoId=null        filas=1 notas=0   FAIL [devolucion de un devengo FACTURADO sin nota de credito (R-TAR-10)]
+  ```
+- Por qué es Alta: en las semillas el **único** rol con `REVERSO_AUTORIZAR` (el permiso de `@Permiso` en
+  `ComisionesController.devolverComision`) es `RESPONSABLE_RIESGOS` (`sql/60_semillas/10-roles-y-permisos.sql:147`), y el
+  `app.rol` sale del reclamo `rol` del token (`SesionDeLaPeticion.java:75`, `Datos.java:50`). Con esa configuración, toda
+  devolución de una comisión facturada sale con la plata devuelta, `estado = EJECUTADA` y **sin el papel** (R-TAR-10:
+  "la plata y el papel van atados"). No da error: lo único visible es `notaCreditoId = null` en la respuesta. La
+  correspondencia rol → `app.rol` se leyó en el código; no se probó con un token real.
+- Preexistente: `facturaDe`, la política y `fn_seg_rol_privilegiado` no cambian en `origin/dev..8f47afcd` (`rev2-rol-nota-resumen.txt`).
+- Corrección sugerida (trabajo aparte): leer la factura como sistema (`fn_seg_es_sistema` vía `Datos` en modo sistema
+  para esa lectura) o sumar el rol al predicado de la política. Y que el caso de uso **falle** si el devengo tiene factura y
+  no la puede leer, en lugar de seguir: comparar contra un `EXISTS` hecho con privilegio, o exigir la nota cuando el
+  devengo figura como facturado. Test: el de esta revisión, con `notas = 1` para todo rol que tenga `REVERSO_AUTORIZAR`.
+
+### R2-02 · **Media** · preexistente · fuera del alcance de EJEC1 · ERP: dos `FOR UPDATE` sin privilegio con el rol real
+- `servicios/erp/.../CobranzasRepositorio.java:63` (`erp.cuenta_por_cobrar`) y `ComprasRepositorio.java:181`
+  (`erp.factura_proveedor`): `svc_erp` no tiene UPDATE. Reproducido: `SET LOCAL ROLE svc_erp; SELECT … FOR UPDATE` →
+  `ERROR: permission denied for table cuenta_por_cobrar` / `factura_proveedor` (`barrido-erp-42501.txt`). En producción
+  esas operaciones fallan con 42501 (misma clase que EJ1-N1). Corrección: candado consultivo como en CU-31/CU-25.
+- No cubierto del barrido extendido: 16 candados de `auditoria`, `cumplimiento`, `grupos`, `identidad`, `inversiones` y
+  `publicidad` cuya tabla la heurística no resolvió (listados en `barrido-independiente.txt`); fuera del alcance de EJEC1.
+
+### R2-03 · **Baja** · `VALIDATE CONSTRAINT` no pasa en un entorno ya sembrado, y `aplicar.sql` deshace el VALIDATE
+- Base `resembrar` (sembrada con dev, migrada y re-sembrada con 8f47afcd): las 91 + 13 filas viejas quedan con clave NULL
+  (la re-siembra no duplica, bien, pero tampoco completa) y `VALIDATE CONSTRAINT ck_movimiento_fondo_clave` /
+  `ck_deduccion_entrega_clave` → `is violated by some row` (`semillas.txt`). Su REPORTE dice «`VALIDATE CONSTRAINT`
+  pasaría»: solo es cierto en una base limpia. Además, `restricciones.sql` hace `DROP CONSTRAINT IF EXISTS` + `ADD … NOT VALID`
+  en cada aplicación: un `VALIDATE` hecho a mano se pierde en la siguiente. Corrección: migración de datos que asigne clave
+  a las filas viejas (p. ej. `'legado|' || id`) antes de contraer, y escribir el `CHECK` sin `NOT VALID` cuando eso esté hecho.
+
+### R2-04 · **Baja** · preexistente · CU-25 `presentarDescargo` no toma el candado del expediente
+- `CU25DeclararIncumplimiento.java:156-178`: lee con `ver`, comprueba `descargoDe` y luego inserta. No hay UNIQUE sobre
+  `descargo_participante(registro_id)` (solo la PK). Dos presentaciones simultáneas pueden dejar dos descargos
+  `PRESENTADO` del mismo expediente. **Por lectura, no reproducido.** Corrección: `expedientes.bloquear` también acá, o
+  `UNIQUE (registro_id) WHERE estado <> 'RETIRADO'`.
+
+## No cubierto (segunda vuelta)
+- R2-01 con un token real de `RESPONSABLE_RIESGOS` por HTTP (se simuló el `app.rol` en el `ContextoSesion`).
+- R2-04 no se reprodujo.
+- HTTP de punta a punta, Kafka real y caída de servicios dependientes (igual que en la primera vuelta).

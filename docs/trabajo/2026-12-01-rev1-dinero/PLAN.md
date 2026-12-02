@@ -26,3 +26,21 @@
 | H1.S1.M5 | Esquema: 2.ª generación y aplicación, deriva | exit 0 ×2, diff vacío | `generar_ddl.py`, `psql -f aplicar.sql` ×2 | HECHO |
 | H1.S1.M6 | Contrato OpenAPI / errores | generación y lectura | `generarApi` | HECHO |
 | H1.S2.M1 | INFORME + REPORTE + push | archivos en rama remota | `git push` | HECHO |
+
+## H2 — Segunda vuelta: EJEC1 @ 8f47afcd
+**CA:** Dado lo cambiado desde bf9f5616, cuando se reproduce cada corrección (R1-01…R1-09, EJ1-N1, CU-31, CU-25), entonces cada una tiene veredicto con evidencia en `evidencia2/`.
+**DoD:** sección «Segunda vuelta» en `INFORME.md`; push; mensaje a la orquestadora.
+**Estado:** HECHO
+
+### H2.S1 — Reproducción
+**CA:** salida literal por ítem. **DoD:** archivos en `evidencia2/`. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | R1-01 por caso de uso (svc_tarifas, 16 hilos) y por SQL directo antes/después | 1 fila después; >1 antes | `rev2-temporales-resumen.txt`, `r101-carrera-sql.txt` | HECHO |
+| H2.S1.M2 | R1-02: CHECK, semillas ×2, re-siembra, VALIDATE | 23514 sin clave; semillas exit 0 | `semillas.txt` | HECHO |
+| H2.S1.M3 | Barrido FOR UPDATE independiente (privilegio + RLS) | tabla por candado | `barrido-independiente.txt` | HECHO |
+| H2.S1.M4 | Esquema: generación sin diff, deriva, aplicación ×2 | git status vacío; DERIVA 0 | `esquema-*.txt` | HECHO |
+| H2.S1.M5 | Regresión 5 servicios | 0 FAIL | `regresion-resumen.txt` | HECHO |
+| H2.S1.M6 | Nota de crédito según rol (hallazgo R2-01) | reproducido con BACKOFFICE vs RESPONSABLE_RIESGOS | `rev2-rol-nota-resumen.txt` | HECHO |
+| H2.S2.M1 | INFORME + push + mensaje | rama remota actualizada | `git push` | HECHO |

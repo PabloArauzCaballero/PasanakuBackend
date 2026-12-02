@@ -1,0 +1,16 @@
+# ERP con el rol real: SELECT ... FOR UPDATE (mismo SQL que CobranzasRepositorio.java:63 y ComprasRepositorio.java:181)
+BEGIN
+SET
+ERROR:  permission denied for table cuenta_por_cobrar
+ROLLBACK
+BEGIN
+SET
+ERROR:  permission denied for table factura_proveedor
+ROLLBACK
+BEGIN
+SET
+ id 
+----
+(0 rows)
+
+ROLLBACK

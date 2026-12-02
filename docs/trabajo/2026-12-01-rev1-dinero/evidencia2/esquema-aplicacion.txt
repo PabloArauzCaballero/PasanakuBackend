@@ -1,0 +1,19 @@
+# Postgres 16 :5433. base = dev @ da44e755 (sql/ de la rama rev1, identico a dev) migrada con EJEC1 @ 8f47afcd
+sql/ de rev1 == origin/dev
+dev exit=0
+8f47afcd
+EJEC1 8f47afcd 1a exit=0
+2a exit=0
+      conrelid       |           conname            | convalidated |                pg_get_constraintdef                
+---------------------+------------------------------+--------------+----------------------------------------------------
+ abono_recuperacion  | ck_abono_recuperacion_clave  | f            | CHECK ((clave_idempotencia IS NOT NULL)) NOT VALID
+ deduccion_entrega   | ck_deduccion_entrega_clave   | f            | CHECK ((clave_idempotencia IS NOT NULL)) NOT VALID
+ devolucion_comision | ck_devolucion_comision_clave | f            | CHECK ((clave_idempotencia IS NOT NULL)) NOT VALID
+ movimiento_fondo    | ck_movimiento_fondo_clave    | f            | CHECK ((clave_idempotencia IS NOT NULL)) NOT VALID
+(4 rows)
+
+                                                                 indexdef                                                                  
+-------------------------------------------------------------------------------------------------------------------------------------------
+ CREATE UNIQUE INDEX uq_cargo_comision_cobrado ON tarifas.cargo_comision USING btree (devengo_id) WHERE ((estado)::text = 'COBRADO'::text)
+(1 row)
+
