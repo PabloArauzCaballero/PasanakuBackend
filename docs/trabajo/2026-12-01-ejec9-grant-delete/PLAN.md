@@ -154,11 +154,11 @@ Pedido de la orquestadora del 2026-12-02 02:31.
 deduplicación por clave del proveedor real queda escrito en el puerto y registrado como dependencia; la interacción
 del disparador de historia con `ON UPDATE CASCADE` queda confirmada, documentada y fijada por test.
 **DoD:** tests dirigidos · `ci_pasos.sh` «FALLOS: ninguno» · regresión `--rerun-tasks` en serie.
-**Estado:** EN CURSO
+**Estado:** HECHO — evidencia/h4-*.txt
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | R9-10: `CU83DespacharLote.contarAtascados` (`cola_envio.intentos > envio_notificacion.max_intentos`, contexto de sistema) + gauge `aportaya.notificaciones.envios_atascados` y `LOG.error` en cada vuelta de `DespachoDeLaCola` | con el veneno de R9-07, tras 3 vueltas el gauge vale 1 | `… --rerun --tests '*CU83VenenoRolRealTest'` | HECHO — evidencia/h4-bajas.txt (gauge = 1 con el veneno de R9-07) |
 | H4.S1.M2 | R9-11: el puerto `AdaptadorMensajeria` documenta que `TIEMPO_AGOTADO` es «resultado desconocido» y que el adaptador real DEBE pasar la clave al proveedor y el proveedor deduplicar; dependencia registrada en el REPORTE | javadoc + REPORTE | grep | HECHO — evidencia/h4-bajas.txt (javadoc del puerto + REPORTE) |
 | H4.S1.M3 | R9-12: confirmar que ningún código cambia ids de `usuario`/`modelo_scoring`/`puntaje_reputacion`; documentarlo en R-REP-02; test: cambiar el id de un modelo con historia se rechaza por R-REP-02 | grep vacío; test verde | `… --rerun --tests '*CU71RechazosTest'` | HECHO — evidencia/h4-bajas.txt (grep vacío; CU71RechazosTest 5/5) |
-| H4.S2.M1 | Gates | FALLOS: ninguno · 0 fallos | salidas pegadas | TODO |
+| H4.S2.M1 | Gates | FALLOS: ninguno · 0 fallos | salidas pegadas | HECHO — evidencia/h4-ci-pasos.txt (FALLOS: ninguno) · h4-gates-regresion.txt (27+157, 27+88) |
