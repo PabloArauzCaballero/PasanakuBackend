@@ -15721,7 +15721,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Resolver el descargo",
-    "explicacionNegocio": "Quien resuelve no puede ser el imputado. Aceptarlo cierra el expediente como SUBSANADO y NO habilita la cobertura del fondo.",
+    "explicacionNegocio": "Quien resuelve no puede ser el imputado. Aceptarlo cierra el expediente como SUBSANADO y NO habilita la cobertura del fondo.\nLo resuelve CUMPLIMIENTO desde el backoffice (P-12, 1.3.1): exige el permiso `INCUMPLIMIENTO_RESOLVER`. El organizador del grupo no resuelve descargos (antes pedia `GRUPO_ADMINISTRAR`). Solo se resuelve un descargo presentado, y una sola vez; la resolucion queda en el historial del expediente con quien la tomo.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
