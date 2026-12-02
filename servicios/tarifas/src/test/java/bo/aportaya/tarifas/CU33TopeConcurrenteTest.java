@@ -131,7 +131,8 @@ class CU33TopeConcurrenteTest extends BaseDeTarifas {
 
         int exitos = enParalelo(tareas);
 
-        System.out.printf("R1-01 caso de uso: exitos=%d filas=%d devuelto=%s cobrado=18.00%n",
+        System.out.printf(
+                "R1-01 caso de uso: exitos=%d filas=%d devuelto=%s cobrado=18.00%n",
                 exitos, filas(devengo), devuelto(devengo));
         assertThat(devuelto(devengo)).isEqualByComparingTo("18.00");
         assertThat(filas(devengo)).isEqualTo(1);
@@ -166,7 +167,8 @@ class CU33TopeConcurrenteTest extends BaseDeTarifas {
 
         int exitos = enParalelo(tareas);
 
-        System.out.printf("R1-01 base sola: exitos=%d filas=%d devuelto=%s cobrado=18.00%n",
+        System.out.printf(
+                "R1-01 base sola: exitos=%d filas=%d devuelto=%s cobrado=18.00%n",
                 exitos, filas(devengo), devuelto(devengo));
         assertThat(devuelto(devengo)).isEqualByComparingTo("18.00");
         assertThat(filas(devengo)).isEqualTo(1);
