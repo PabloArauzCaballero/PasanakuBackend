@@ -1,4 +1,4 @@
-> **AVANCE: 34 / 37 — 91,9 %.** Retomado en la nube el 2026-12-02 (P-19 y B-56, H8). H8.S1.M2 HECHO (el inicio sortea y publica; 5/5 nuevas + CU137/CU69 en verde). Faltan M3, B-56 y la regresión. Peldaño: **TESTED** en lo cerrado.
+> **AVANCE: 35 / 37 — 94,6 %.** Retomado en la nube el 2026-12-02 (P-19 y B-56, H8). P-19 cerrado en código, pruebas, contrato y docs (M1–M3 HECHO, `ci_pasos.sh` FALLOS: ninguno). Faltan B-56 (H8.S2.M1) y la regresión final (H8.S3.M1). Peldaño: **TESTED** en lo cerrado.
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
@@ -46,6 +46,7 @@
 |---|---|---|---|
 | H8.S1.M1 | Átomo: entre quienes no tienen historial manda la posición en el sorteo verificable | `./gradlew :servicios:grupos:test --tests '*OrdenPorCalificacionTest*'` | 9/9 + 5/5 · `evidencia/h8-m1-atomo.txt` |
 | H8.S1.M2 | El inicio sortea con `SorteoVerificable`, deja `sorteo_turnos` REVELADO + `snapshot_sorteo`, y ordena con esa permutación; reproducible desde lo publicado; semilla cambiada/vacía o snapshot alterado no verifican; el organizador va donde lo pone el sorteo | `./gradlew --no-daemon :servicios:grupos:integrationTest --tests '*CU137*' --tests '*CU69*'` | BUILD SUCCESSFUL · CU137* 24/24 (`CU137DesempateSorteadoTest` 5/5) · CU69* 92/92 · `evidencia/h8-m2-integracion.txt` |
+| H8.S1.M3 | Contrato y docs: `grupos.yaml` (`DetalleDelGrupo.sorteo` trae el sorteo de desempate; `consultarPaqueteDelSorteo` sin `deprecated`), `transparencia.yaml` (`verificarSorteo` sin `deprecated`), ADR-059 §1 y §9, CU-137 (paso 3 + 7 escenarios), CU-61, CU-69 (gherkin ajustado); Postman, catálogo de operaciones y de datos regenerados; el paquete de CU-61 del sorteo de P-19 se verifica con el átomo de `transparencia` y no trae puntajes | `bash ci_pasos.sh` + `integrationTest --tests '*CU137Desempate*'` | FALLOS: ninguno · 6/6 · `evidencia/h8-m3-contrato-y-ci.txt` |
 
 ## A medias
 ### H8 — P-19 (sorteo verificable entre quienes no tienen historial) y B-56 (`titularUsuarioId`)
