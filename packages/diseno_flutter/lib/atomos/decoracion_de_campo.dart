@@ -96,7 +96,17 @@ abstract final class DecoracionDeCampo {
       ),
       disabledBorder: borde(t.border, Borde.fino),
       errorText: error,
-      hintText: ejemplo,
+      // El ejemplo se ve pero no se lee como nombre: como `hintText`, Flutter lo
+      // fundía en la etiqueta del campo y el lector anunciaba «71234567» en vez de
+      // «Celular» (UX-M-06). Quien compone el campo lo anuncia como pista.
+      hint: ejemplo == null
+          ? null
+          : ExcludeSemantics(
+              child: Text(
+                ejemplo,
+                style: Tipo.cuerpo.copyWith(color: t.textoDeEjemplo),
+              ),
+            ),
       hintStyle: Tipo.cuerpo.copyWith(color: t.textoDeEjemplo),
       errorStyle: texto.bodySmall?.copyWith(color: t.errTexto),
       helperText: error == null ? ayuda : null,
