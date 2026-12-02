@@ -306,12 +306,16 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
 - **H9 · pruebas BORRADAS por ser solo de la compatibilidad eliminada**, una por una (métodos en
   `evidencia/h9-s2-m2-casos-borrados.txt` y `h9-s2-m3-campos-quitados.txt`): `CU60Test` (12), `CU60SnapshotTest` (10;
   `snapshotInmutable` se **portó** a `CU137DesempateSorteadoTest`), `CU60RequisitosTest` (4), `CU62Test` (11),
-  `CU64SubastaTest` (9), `PrimerAportePorHttpTest` (8), `web/TurnosControllerWebTest` (1), `web/GruposSubastaWebTest` (5),
+  `CU64SubastaTest` (9), `PrimerAportePorHttpTest` (8), `web/TurnosControllerWebTest` (**2**: el 410 y `sinSesion`;
+  corregido en H10 por R11H9-N1), `web/GruposSubastaWebTest` (5),
   `GruposOrdenDeCobroWebTest.sorteoRetirado` y `.grupoSorteado`, `GruposControllerWebTest.modalidadFueraDelContrato`
   (reemplazada por `elOrdenNoSeElige`), `CU137FallosYPrivacidadTest.sorteadoAntesConservaSuOrden`,
   `CU69AceptacionDelReglamentoTest.elServidorExigeLaVersionVigenteParaSortear`. `TurnosAsignadosRepositorioTest` se
   **reescribió** (probaba la publicación al revelar CU-60; ahora prueba el repositorio en correcto/límite/inválido).
   Aserciones sobre campos quitados se reemplazaron por su observable (`estadoDelGrupo == ABIERTO_A_INSCRIPCION`).
+  Faltaba (R11H9-N1): en H8 se borró `OrdenPorCalificacionTest.sinHistorialYEmpates` (desempate de quienes no tienen
+  historial por fecha de ingreso y cupo); lo reemplazan las pruebas de P-19 (`OrdenPorCalificacionTest` 9/9 y
+  `CU137DesempateSorteadoTest`), porque P-19 cambió esa regla por el sorteo.
 - **H9 · fallos encontrados y clasificados:** 5 `TEST_BUG` por este cambio (test portado con 3 cupos; 3 en CU-20 web
   e integración; `CU69IngresoCerradoTest` con la columna quitada, que la corrida dirigida de M4 no cubría). Ningún
   `PRODUCT_BUG`.
@@ -343,8 +347,25 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
 ## Riesgos residuales y deuda
 - El puntaje exacto ajeno ahora sale de `transparencia` hacia `grupos` (solo servicio) y se persiste en `grupos`: más
   superficie de datos sensibles; mitigado por rol de servicio, respuesta mínima al dueño y tabla sin UPDATE/DELETE.
-- `CU60Sortear` sigue invocable a nivel de aplicación (sin ruta HTTP) hasta la contracción.
-- Clientes con versiones viejas que manden `modalidadTurnos` siguen funcionando, pero el valor se ignora.
+- ~~`CU60Sortear` sigue invocable a nivel de aplicación~~ — falso desde H9 (R11H9-08): la clase se borró (H9.S2.M2).
+- ~~Clientes con versiones viejas que manden `modalidadTurnos` siguen funcionando, pero el valor se ignora~~ — falso
+  desde H9 (R11H9-08): un alta con `modalidadTurnos` responde **400** (campo no declarado, H9.S2.M3). La app se
+  corrigió en H10.S3.M2; clientes viejos fuera del monorepo reciben 400.
+- **R11H9-06 (H10):** una base DEV creada con el esquema anterior conserva lo retirado (`solicitud_permuta`,
+  `turno.descuento_subasta`, `turno.permutado_con_turno_id`, `configuracion_grupo.permite_permuta_turnos`, `PERMUTADO` en
+  `ck_turno_estado`, y desde H10 `PERMUTA_TURNOS` en `ck_acuerdo_tipo`) porque `aplicar.sql` crea, no contrae. El
+  mecanismo declarado es crear la base desde cero (`sql/README.md`): **hay que recrear las bases DEV compartidas
+  (Coolify/TEST)** al integrar esta rama; si no, la base y la fuente quedan divergentes (regla 97.2). Esta sesión no
+  tocó ninguna base compartida.
+- **H10 · deriva preexistente del volumen:** `scripts/generar_volumen_dev.py` sobre HEAD sin cambios ya produce
+  12 archivos distintos de los versionados (348 líneas: cambios de otras sesiones en `seeders/dev/02..14`, p. ej.
+  `solo_si_vacia` en el fondo de garantía). H10.S2.M1 aplicó al volumen solo sus bloques; regenerar el volumen completo
+  queda para el dueño de los seeders.
+- **H10 · el grupo demo sembrado no tiene sorteo de desempate:** `/inicio` siempre deja un sorteo REVELADO; el seed no,
+  porque uno armado a mano no verificaría con `DesempateSorteado`. Con seis integrantes con historial y puntajes
+  distintos el orden sale entero de la foto, pero el detalle de esos grupos no muestra «Ver el orden de cobro».
+- **H10 · `ci_pasos.sh` (R11H9-08):** no está versionado (se reconstruye con los 15 comandos de `ci.yml`) y no cubre el
+  job de front; desde H10 el cierre corre además `yarn test:front` y las cuatro verificaciones de la app.
 
 - **H9:** sin `ck_grupo_modalidad_turnos` estrecho, una fila con `SORTEO_ALEATORIO` todavía la acepta la base (solo
   las crean fixturas de otros servicios; ningún camino de `grupos` la escribe). El orden de un grupo así igual lo fija
@@ -365,8 +386,7 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
   desempate de cada inicio, que baraja el plantel completo y no expone puntajes ni quién tiene historial (A9).
 - A9 (supuesto de esta sesión, confirmar con Pablo): se quitó `deprecated` de `consultarPaqueteDelSorteo` y
   `verificarSorteo` sin subir versión mayor (cambio compatible; `grupos.yaml` 2.0.0 y `transparencia.yaml` 1.1.0 aún no
-  se publicaron). `CU60Sortear` (sin ruta HTTP) ya no puede comprometer un sorteo en un grupo iniciado (`AP-CU60-02` por
-  `uq_sorteo_grupo`).
+  se publicaron). (La frase que seguía, sobre `CU60Sortear`, quedó sin objeto: la clase se borró en H9, R11H9-08.)
 - A8 `DECISION_REQUIRED`: empate con historial y mismo puntaje sigue por fecha de ingreso (ver Pendiente).
 - A5 el orden se fija antes de la cuota 1 y de la aceptación de la versión nueva del reglamento.
 - A6 la última firma ya no conforma el grupo.

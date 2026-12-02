@@ -56,7 +56,8 @@ class HechosRestriccionGarantiaContratoTest {
         fabrica.setConnectTimeout(Duration.ofMillis(300));
         fabrica.setReadTimeout(Duration.ofMillis(800));
         String url = "http://127.0.0.1:" + servidor.getAddress().getPort();
-        hechos = new HechosPorHttp(RestClient.builder().requestFactory(fabrica), url, url, url, url, url, url, url, url);
+        hechos =
+                new HechosPorHttp(RestClient.builder().requestFactory(fabrica), url, url, url, url, url, url, url, url);
     }
 
     @AfterEach
@@ -106,7 +107,8 @@ class HechosRestriccionGarantiaContratoTest {
     }
 
     @Test
-    @DisplayName("límite · montoQueLaLevanta null (deudas en BOB y USD): restringido SIN monto, sin NPE ni suma de monedas")
+    @DisplayName(
+            "límite · montoQueLaLevanta null (deudas en BOB y USD): restringido SIN monto, sin NPE ni suma de monedas")
     void montoNull() {
         responde("nullConVariasMonedas");
 

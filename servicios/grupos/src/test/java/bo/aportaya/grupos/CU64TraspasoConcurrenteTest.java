@@ -96,9 +96,10 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
     }
 
     @RepeatedTest(5)
-    @DisplayName("Dado un cupo con dos acuerdos aprobados para X y para Y · Cuando su titular dispara los dos traspasos "
-            + "a la vez · Entonces gana uno, el otro recibe AP-CU64-06 · Y queda 1 traspaso, 1 republicación y el "
-            + "perdedor sigue sin cupo")
+    @DisplayName(
+            "Dado un cupo con dos acuerdos aprobados para X y para Y · Cuando su titular dispara los dos traspasos "
+                    + "a la vez · Entonces gana uno, el otro recibe AP-CU64-06 · Y queda 1 traspaso, 1 republicación y el "
+                    + "perdedor sigue sin cupo")
     void dosAcuerdosDistintosEnParalelo() throws Exception {
         Escenario e = escenarioConTurno();
         UUID x = e.entrante();
@@ -111,7 +112,8 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
         assertThat(resultados).containsExactlyInAnyOrder("TRASPASADO", "AP-CU64-06");
         UUID ganador = resultados.get(0).equals("TRASPASADO") ? x : y;
         UUID perdedor = ganador.equals(x) ? y : x;
-        assertThat(dsl.fetchCount(DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
+        assertThat(dsl.fetchCount(
+                        DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
                 .isEqualTo(1);
         assertThat(titularDelCupo(e.cupo())).isEqualTo(ganador);
         assertThat(estadoDelParticipante(ganador)).isEqualTo("ACTIVO");
@@ -137,7 +139,8 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
         List<String> resultados = carrera(e, x, ax, y, ay, Optional.empty());
 
         assertThat(resultados).containsExactlyInAnyOrder("TRASPASADO", "AP-CU64-01");
-        assertThat(dsl.fetchCount(DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
+        assertThat(dsl.fetchCount(
+                        DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
                 .isEqualTo(1);
         assertThat(republicacionesDelCupo(e.grupo(), e.cupo())).isEqualTo(1);
     }

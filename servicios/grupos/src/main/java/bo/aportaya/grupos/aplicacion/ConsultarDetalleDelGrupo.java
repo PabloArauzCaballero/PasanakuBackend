@@ -61,7 +61,7 @@ public class ConsultarDetalleDelGrupo {
             Record sorteo = dsl.fetchOne(
                     """
                     SELECT id, estado FROM grupos.sorteo_turnos
-                     WHERE grupo_id = ? AND anulado_en IS NULL AND estado IN ('COMPROMETIDO', 'REVELADO')
+                     WHERE grupo_id = ? AND anulado_en IS NULL AND estado = 'REVELADO'
                      ORDER BY fecha_compromiso DESC LIMIT 1
                     """,
                     grupoId);
