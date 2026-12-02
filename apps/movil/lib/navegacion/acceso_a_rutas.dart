@@ -59,8 +59,9 @@ String? decidirRuta({
 }) {
   final acceso = accesoDe(destino.toString());
   switch (estado) {
+    // UX-M-26: mientras la sesión se restaura, el destino pedido viaja en `volver`. Sin
+    // eso, abrir un enlace a una pantalla de adentro terminaba en el inicio.
     case EstadoDeSesion.desconocida:
-      return acceso == AccesoDeRuta.privada ? '/ingreso' : null;
     case EstadoDeSesion.anonima:
       if (acceso != AccesoDeRuta.privada) return null;
       return Uri(
@@ -72,7 +73,11 @@ String? decidirRuta({
       // dice. Encerrar a la persona en una pantalla con «Salir» como única salida
       // era lo que la hacía desinstalar la app. La verificación se pide recién al
       // operar con dinero o entrar a un grupo (2026-10-17).
-      if (acceso == AccesoDeRuta.soloSinSesion) return '/billetera/inicio';
+      // Con sesión, una pantalla de ingreso lleva al destino que se había pedido
+      // (validado: solo una ruta privada interna) o al inicio.
+      if (acceso == AccesoDeRuta.soloSinSesion) {
+        return destinoTrasIngresar(destino.queryParameters['volver']);
+      }
       if (requiereVerificacion &&
           exigeIdentidadVerificada(destino.toString())) {
         return Uri(
