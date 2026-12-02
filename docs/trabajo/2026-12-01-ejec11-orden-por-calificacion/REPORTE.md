@@ -77,12 +77,41 @@
 ### Archivos de `apps/movil` tocados (H10.S3.M2, autorizado por Pablo: solo usos de lo quitado)
 
 EJEC-3 trabaja `apps/movil` en `claude/mvp-ejec3-movil-ciclo`: al integrar, revisar estos archivos. `D` = borrado,
-`M` = modificado, `??`/`A` = nuevo.
+`M` = modificado, `A` = nuevo (`git diff --name-status cda557c88 200563d41 -- apps/movil`).
 
 ```text
-   M apps/movil/test/pasanaku/detalle_del_grupo_test.dart
-   M apps/movil/test/unidad/acceso_a_rutas_test.dart
-   M apps/movil/test/widget/crear_grupo_etapa_test.dart
+  M	apps/movil/lib/navegacion/acceso_a_rutas.dart
+  D	apps/movil/lib/pantallas/pasanaku/anuncio_del_sorteo.dart
+  M	apps/movil/lib/pantallas/pasanaku/dominio/cu20_crear_grupo.dart
+  D	apps/movil/lib/pantallas/pasanaku/dominio/cu60_sortear_turnos.dart
+  D	apps/movil/lib/pantallas/pasanaku/dominio/cu62_solicitar_permuta.dart
+  M	apps/movil/lib/pantallas/pasanaku/dominio/detalle_del_grupo.dart
+  A	apps/movil/lib/pantallas/pasanaku/dominio/paquete_del_sorteo.dart
+  M	apps/movil/lib/pantallas/pasanaku/opciones_de_grupo.dart
+  D	apps/movil/lib/pantallas/pasanaku/orden_de_cobro.dart
+  M	apps/movil/lib/pantallas/pasanaku/organismos_crear_grupo.dart
+  D	apps/movil/lib/pantallas/pasanaku/orquesta_del_sorteo.dart
+  M	apps/movil/lib/pantallas/pasanaku/pantalla_crear_grupo.dart
+  M	apps/movil/lib/pantallas/pasanaku/pantalla_firmar_reglamento.dart
+  D	apps/movil/lib/pantallas/pasanaku/pantalla_permuta.dart
+  D	apps/movil/lib/pantallas/pasanaku/pantalla_sorteo.dart
+  D	apps/movil/lib/pantallas/pasanaku/pantalla_sorteo_orden.dart
+  D	apps/movil/lib/pantallas/pasanaku/pantalla_sorteo_vista.dart
+  M	apps/movil/lib/pantallas/pasanaku/pantalla_turno.dart
+  D	apps/movil/lib/pantallas/pasanaku/ruleta_del_sorteo.dart
+  M	apps/movil/lib/pantallas/pasanaku/rutas.dart
+  M	apps/movil/lib/pantallas/pasanaku/rutas_operacion.dart
+  M	apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
+  M	apps/movil/lib/pantallas/pasanaku/textos.dart
+  M	apps/movil/lib/pantallas/pasanaku/textos_de_tramites_del_grupo.dart
+  M	apps/movil/lib/pantallas/pasanaku/textos_detalle_del_grupo.dart
+  D	apps/movil/test/capturas/movimiento/ruleta_del_sorteo_test.dart
+  M	apps/movil/test/capturas/rediseno/inventario.dart
+  M	apps/movil/test/navegacion/exige_identidad_test.dart
+  M	apps/movil/test/pasanaku/acceso_al_traspaso_test.dart
+  M	apps/movil/test/pasanaku/detalle_del_grupo_test.dart
+  M	apps/movil/test/unidad/acceso_a_rutas_test.dart
+  M	apps/movil/test/widget/crear_grupo_etapa_test.dart
 ```
 
 - Borrados por ser el flujo retirado: la pantalla de sorteo del organizador (`pantalla_sorteo.dart` y sus partes
