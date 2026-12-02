@@ -157,8 +157,9 @@ class CU25ResolucionPorCumplimientoTest extends BaseDeGarantia {
                         e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU25-02"))
                 .hasMessageContaining("no tiene descargo");
         assertThat(contar(
-                        "SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = 'garantia.descargo_resuelto'"
-                                + " AND payload::jsonb->>'expedienteId' = ?",
+                        """
+                        SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = 'garantia.descargo_resuelto'
+                         AND payload::jsonb->>'expedienteId' = ?""",
                         i.expedienteId().toString()))
                 .isZero();
     }
@@ -175,8 +176,9 @@ class CU25ResolucionPorCumplimientoTest extends BaseDeGarantia {
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("ya fue resuelto");
         assertThat(contar(
-                        "SELECT count(*)::int FROM garantia.historial_estado_incumplimiento"
-                                + " WHERE registro_id = ? AND estado_nuevo = 'EN_GESTION_COBRANZA'",
+                        """
+                        SELECT count(*)::int FROM garantia.historial_estado_incumplimiento
+                         WHERE registro_id = ? AND estado_nuevo = 'EN_GESTION_COBRANZA'""",
                         i.expedienteId()))
                 .isEqualTo(1);
     }

@@ -74,7 +74,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S5.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv`; el conflicto en el REPORTE del coordinador se resuelve con la versión de la base (revierte R14-01) | la carpeta del coordinador es idéntica a la base | `git diff origin/claude/nice-mayer-29szbv...HEAD -- docs/trabajo/2026-12-01-mvp-ciclo-central/ \| wc -l` → `0` | HECHO (merge `3e290ee86`, `evidencia/H1-S5-M1-diff-coordinador.txt`) |
-| H1.S5.M2 | Regenerar Postman y catálogo de operaciones desde `garantia.yaml` 1.3.1 (derivados del contrato que esta rama cambió; atiende en parte R14-04) | los generadores no dejan diff | pasos «contratos · Postman» y «contratos · Catalogo de operaciones» de `ci_pasos.sh` → `exit=0` | TODO |
+| H1.S5.M2 | Regenerar Postman y catálogo de operaciones desde `garantia.yaml` 1.3.1 (derivados del contrato que esta rama cambió; atiende en parte R14-04) | los generadores no dejan diff | pasos «contratos · Postman» y «contratos · Catalogo de operaciones» de `ci_pasos.sh` → `exit=0` | HECHO (`evidencia/H1-S5-M2-derivados.txt`, exit=0 ×2) |
 | H1.S5.M3 | `CU25ResolucionPorCumplimientoTest`: SQL de las aserciones en text block (sin `"SELECT…" +`), sin cambiar la consulta ni la aserción | `verificar_seguridad.py` sin FALLA de patrones prohibidos | `python3 scripts/verificar_seguridad.py` → `exit 0` + integrationTest de la clase en verde | TODO |
 | H1.S5.M4 | Gates y regresión de garantía tras el merge | test/webTest/integrationTest en verde; testBarrido y spotlessCheck en el estado que traiga la base | `./gradlew :servicios:garantia:test webTest integrationTest testBarrido spotlessCheck --continue` (salida en `evidencia/H1-S5-M4-gates.txt`) | TODO |
 
