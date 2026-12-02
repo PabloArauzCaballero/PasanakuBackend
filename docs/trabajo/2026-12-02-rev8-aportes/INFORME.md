@@ -1,4 +1,83 @@
-> **VEREDICTO: FAIL — 0 Alta · 2 Media (R8-23 reproducida, R8-24) · 2 Baja (R8-25, R8-26). R8-20, R8-21 y R8-22 CERRADOS.**
+> **VEREDICTO: FAIL — 0 Alta · 1 Media (R8-27, reproducida) · 1 Baja (R8-28). R8-23, R8-24, R8-25 y R8-26 CERRADOS.**
+
+# REV-8 · sexta pasada — EJEC-8 H10 (R8-23..R8-26)
+
+- Revisado: `origin/claude/mvp-ejec8-apertura-periodo` @ `8d185b3cb` (lo nuevo desde la quinta pasada: `28b13bad9..8d185b3cb`,
+  23 archivos; en producción solo `servicios/aportes`). `nucleo-financiero` no cambió en el rango.
+- Fecha: 2026-12-02 · Revisora: REV-8 (no escribí el código) · Sesión de nube, sin interlocutor.
+- No se modificó la rama de EJEC-8 ni código de producción. Mi prueba de ataque vivió solo en un worktree local y se borró
+  (`git status` limpio antes de `ci_pasos.sh`); su fuente queda en `evidencia/CURev8SextaPasadaTest.java.txt`.
+- Peldaño de esta revisión: esquema, regresión de aportes, CI y ataques **corridos por mí** contra Postgres 16 real
+  (salidas en `evidencia/sexta-*`).
+
+## Lo que corrí
+
+| Qué | Resultado | Evidencia |
+|---|---|---|
+| `sql/aplicar.sql` ×2 en Postgres 16 limpio | exit=0 las dos, 463 tablas | `evidencia/sexta-esquema-x2.txt` |
+| Regresión `aportes` (`--rerun-tasks` integrationTest + check: test, webTest, testBarrido, spotless) | **443/443 verde**, `BUILD SUCCESSFUL` | `evidencia/sexta-regresion-aportes.txt` |
+| Dirigidos R8-23..26 y P-22 (misma corrida) | `CU19CarreraConReversaTest` 3 · `CU14ReversaNoAplicadaTest` 6 · `CU14ReversaDeAporteTest` 8 · `…RechazosTest` 8 · `CU21EventoDeAporteTest` 7 · `ConsumidorDeTransaccionesReversadasKafkaTest` 3 — 0 fallos | idem |
+| `ci_pasos.sh` de EJEC-8 (árbol limpio) | 15 pasos exit=0, «FALLOS: ninguno» | `evidencia/sexta-ci-pasos.txt` |
+| Mayor, bitácora, logs, pacto B-58 | ver abajo | `evidencia/sexta-mayor-y-logs.txt` |
+| Ataques propios A1–A4 (dos transacciones reales, latches + espera por `pg_locks`) | A1, A2, A4 PASS · **A3 FAIL** (R8-27) | `evidencia/sexta-ataques.txt` |
+
+Corridas descartadas, clasificadas (regla 80.4): (1) `ENVIRONMENT` — sin `BD_URL_ADMIN`, `generateJooq` busca
+`127.0.0.1:5433` («Connection to 127.0.0.1:5433 refused»); se apuntó a la base local. (2) `DATA` — mi ataque sobre la base ya
+usada por la regresión: `duplicate key … uq_usuario_telefono_e164` (fixtura determinista); base recreada. Ninguno es del
+producto. Docker Hub respondió sin 429 (`docker pull postgres:16` OK), no hizo falta mirror.
+
+## Estado de los hallazgos anteriores
+
+| ID | Estado | Por qué (verificado sobre `8d185b3cb`) |
+|---|---|---|
+| R8-23 | **CERRADO** | CU-19 `solicitar` toma `obligaciones.bloquear` (`CU19ReembolsarPago.java:116`) y recién ahí lee el pago; el INSERT lleva la precondición del pago vigente (`PagoRepositorio.java` `solicitarReembolso`, `INSERT … SELECT … WHERE estado vigente IN ('ACREDITADO','CONCILIADO')`); `aprobar` bloquea la obligación antes de ejecutar (`:191`) y `ejecutarReembolso` exige el pago vigente en su escritura. Sin inversión de candados: el único advisory lock es `reembolso\|pago\|clave` y nadie lo toma después del de la obligación. `CU19CarreraConReversaTest` (ambos órdenes + aprobar sobre REVERSADO) verde en mi corrida |
+| R8-24 | **CERRADO** | `noAplicada` (`CU14RevertirAporte.java:218-240`) escribe una fila en `comun.bitacora_evento` (append-only con `tg_bitacora_evento_append_only` + cadena de hash; `svc_aportes` solo INSERT; `rol_auditor`/`svc_auditoria` la leen) en la misma transacción, una por original (marca `…no-aplicada`), sin importes; contador `aportes.reversas{resultado}`. A4: SIN_PAGO_QUE_COINCIDA dos veces con eventos distintos → 1 fila, `valor_nuevo` sin el importe (437) ni el usuario |
+| R8-25 | **CERRADO** | `outbox.emitir("aportes.aporte_revertido")` en la misma transacción (`CU14RevertirAporte.java` tras la auditoría); A1/A2: exactamente 1 evento. Si avisa/recarga sigue DECISION_REQUIRED (Pablo) |
+| R8-26 | **CERRADO** | `CU21EventoDeAporteTest.cumpleElPactoConNotificaciones` lee `contratos/pactos/aportes-notificaciones-aporte-cobrado.json`, verde; el pacto es idéntico byte a byte al de `origin/claude/mvp-ejec12-notificaciones` (`git diff` vacío) |
+| R8-04 · R8-09 · R8-10 · R8-17 · R8-14 | sin cambio | fuera de lo nuevo |
+
+## Ataques pedidos
+
+- **Reembolso ‖ reversa**: cubierto por `CU19CarreraConReversaTest` (dos conexiones, dos hilos, espera por `pg_locks`); verde.
+- **Reversa ‖ reversa (A1)**: dos eventos distintos de la misma original, la primera transacción abierta con el candado →
+  `s1=REVERTIDO s2=YA_REVERTIDO pagado=0.00 cuota=PENDIENTE pago=REVERSADO aporte_revertido=1 marcas=1 filasNoAplicadas=0`. PASS.
+- **Mismo mensaje Kafka dos veces en paralelo (A2)**: mismo `eventoId` → `s1=REVERTIDO s2=DUPLICADO pagado=0.00 aporte_revertido=1`. PASS.
+- **Reversa no aplicable deja rastro durable (A4)**: 1 fila con `{resultado, obligacionId, pagoId, eventoId, requiereRevision}`. PASS.
+- **Contra-asiento cuadrado / sin UPDATE-DELETE sobre el mayor**: `aportes` no nombra `asiento_contable` ni
+  `movimiento_contable` (`git grep` vacío); el diff no agrega `UPDATE`/`DELETE FROM`; en el esquema aplicado
+  `svc_nucleo_financiero` tiene solo INSERT,SELECT sobre el mayor, con `tg_asiento_cuadrado`, `tg_movimiento_contable_cuadra` y
+  los `*_append_only`. El contra-asiento lo escribe `nucleo` (sin cambios en el rango).
+- **PII en logs**: el diff no agrega llamadas `info/warn/error/debug`; el `WARN` existente solo cambió el texto (ids + resultado).
+- **P-22 y B-58 no rotos**: `CU14ReversaDeAporte*` 8+8 y el consumidor 3 verdes; B-58 ver R8-26.
+
+## Hallazgos nuevos
+
+| ID | Sev. | Dónde | Qué | Evidencia | Arreglo sugerido |
+|---|---|---|---|---|---|
+| R8-27 | **Media** | `CU14RevertirAporte.java:145-148` (`conReembolsos` cuenta también los SOLICITADOS: `PagoRepositorio.java:162-171`, `<> 'RECHAZADO'`) · `CU19ReembolsarPago.java:191-192` (aprobar no mira si el pago tuvo una reversa no aplicada) | **Reembolso ejecutado sobre plata ya devuelta, por camino secuencial (sin carrera).** Un reembolso apenas SOLICITADO hace que la reversa de `nucleo` quede NO_REVERTIBLE: la plata ya volvió a la billetera, pero en `aportes` el pago sigue ACREDITADO. Después, la aprobación del reembolso pasa todas las precondiciones de R8-23 (el pago "está vigente") y ejecuta. Es la misma invariante que R8-23 («nunca un reembolso vivo sobre un pago cuya plata ya volvió»), violada sin concurrencia; la fila de R8-24 la registra pero nada la consulta antes de aprobar | A3 contra Postgres real: cuota Bs 500 pagada, reembolso Bs 100 SOLICITADO, reversa de los Bs 500 → `NO_REVERTIBLE filasNoAplicadas=1 pago=ACREDITADO`; luego `aprobar` → `EJECUTADO cuota=PAGADO_PARCIAL pagado=400.00 reembolso_ejecutado=1`. En `nucleo` volvieron Bs 500; `aportes` dice que entraron Bs 400 y publica un reembolso de Bs 100 más. EJEC-8 lo asume en su propio test (`CU14ReversaNoAplicadaTest.reprocesoTrasDestrabar:97`: "operaciones rechaza el reembolso" por fuera del sistema) | Que un reembolso SOLICITADO (no movió plata) no bloquee la reversa: contar solo EJECUTADOS en CU-14, con lo que la reversa se aplica y la aprobación posterior ya la frena la precondición de R8-23 (`aprobarSobrePagoReversado`); o, si se mantiene NO_REVERTIBLE, que `aprobar` rechace cuando existe la marca `aportes.transacciones-reversadas.no-aplicada` del pago (guardar el `pagoId` en una marca propia legible por `aportes`, que no tiene SELECT sobre la bitácora). Test secuencial como A3 |
+| R8-28 | Baja | `CU14RevertirAporte.java:134-136` (comentario «se puede reprocesar») · `CU14ReversaNoAplicadaTest.reprocesoTrasDestrabar:97` | El «reproceso cuando operaciones destrabe» solo existe con un evento **con otro `eventoId`** de la misma original, que en el test se fabrica a mano; `nucleo` emite un único evento por reversa (outbox) y la marca por evento deja la re-entrega de Kafka en DUPLICADO. No hay herramienta ni caso de uso de reproceso, y la fila `requiereRevision:true` no tiene cierre cuando la reversa termina aplicándose. Hoy el destrabe es 100 % manual | Lectura + `revertir(reentrega)` con `UUID.randomUUID()` en el test | Declararlo como manual en el README/runbook o dar el camino real (re-publicación desde `nucleo` o comando de operaciones) y una fila de resolución en la bitácora |
+
+Conteo de esta pasada: **Alta 0 · Media 1 · Baja 1**.
+
+## No cubierto
+
+- Recorrido del stack de 16 servicios no re-corrido; el contra-asiento de `nucleo` y la re-entrega Kafka real se apoyan en la
+  evidencia de EJEC-8 de la quinta pasada (no cambió `nucleo` en este rango). A1/A2 ejercitan `CU14RevertirAporte.procesar`
+  directo, no el listener Kafka.
+- La regresión corre como superusuario `pasanaku`: los GRANT de `svc_aportes` (INSERT-only sobre `comun.bitacora_evento`) se
+  verificaron en el esquema aplicado, no ejercitando el servicio con su rol.
+- Regresión de `grupos` no re-corrida: el rango no toca `servicios/grupos`.
+- R8-27: el daño de dinero real depende de quién consuma `aportes.reembolso_ejecutado` (hoy nadie en `servicios/*`); el
+  saldo de la cuota sí queda mal ya.
+
+## Decisiones y ambigüedades
+
+- R8-27 como Media (no Baja): mismo daño y misma severidad que R8-23 en la quinta pasada; la vía es secuencial, así que no
+  depende de una ventana de carrera. Si el negocio prefiere que un reembolso SOLICITADO bloquee la reversa, la defensa tiene
+  que ir en `aprobar` — confirmar con Pablo cuál de los dos arreglos.
+
+---
+
 
 # REV-8 · quinta pasada — EJEC-8 H8/H9 (reconciliación acotada, B-58, P-22)
 

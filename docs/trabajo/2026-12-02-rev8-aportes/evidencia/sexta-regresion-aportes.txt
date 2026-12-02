@@ -1,0 +1,18 @@
+$ ./gradlew --continue --rerun-tasks :servicios:aportes:integrationTest :servicios:aportes:check   (commit 8d185b3cb, base recien aplicada; APORTAYA_TEST_DB_URL + BD_URL_ADMIN a Postgres 16 local, dockerd arriba)
+BUILD SUCCESSFUL in 2m 5s
+exit=0
+servicios/aportes/build/test-results/integrationTest/ tests 4 skipped 0 failures 1 errors 0
+servicios/aportes/build/test-results/test/ tests 95 skipped 0 failures 0 errors 0
+servicios/aportes/build/test-results/testBarrido/ tests 4 skipped 0 failures 0 errors 0
+servicios/aportes/build/test-results/webTest/ tests 121 skipped 0 failures 0 errors 0
+
+## dirigidos (de la misma corrida)
+bo.aportaya.aportes.CU19CarreraConReversaTest tests=3 skipped=0 failures=0 errors=0
+bo.aportaya.aportes.CU14ReversaNoAplicadaTest tests=6 skipped=0 failures=0 errors=0
+bo.aportaya.aportes.CU14ReversaDeAporteRechazosTest tests=8 skipped=0 failures=0 errors=0
+bo.aportaya.aportes.CU14ReversaDeAporteTest tests=8 skipped=0 failures=0 errors=0
+bo.aportaya.aportes.CU21EventoDeAporteTest tests=7 skipped=0 failures=0 errors=0
+bo.aportaya.aportes.consumo.ConsumidorDeTransaccionesReversadasKafkaTest tests=3 skipped=0 failures=0 errors=0
+
+## corrida descartada (ENVIRONMENT): sin BD_URL_ADMIN, generateJooq busca 127.0.0.1:5433
+> org.postgresql.util.PSQLException: Connection to 127.0.0.1:5433 refused.
