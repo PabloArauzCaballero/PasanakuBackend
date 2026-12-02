@@ -74,7 +74,14 @@
 - Qué anda: los dirigidos de H6 (abajo, en Completado).
 - Qué no anda: nada observado en rojo.
 - Qué falta exactamente: correr `gradlew :servicios:identidad:check :servicios:identidad:integrationTest
-  :servicios:auditoria:check --rerun-tasks --continue` y `ci_pasos.sh`, pegar la salida.
+  :servicios:auditoria:check --rerun-tasks --continue` y `bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh`,
+  pegar la salida. **PARADA de la orquestadora (2026-12-02):** la sesión corría en la Mac de Pablo y no en la nube; la
+  regresión NO se lanzó (esperaba a que terminaran los builds de Gradle de otras sesiones, regla 70). Se retoma en
+  una sesión de nube.
+- Para quien retome: en TEST hay que cargar `IDENTIDAD_STEP_UP_V1_HASTA` en Coolify ANTES de promover esta rama;
+  sin ella identidad no arranca (es el objetivo de B7). Hoy TEST corre con el valor por omisión porque el compose
+  nunca la declaraba. B5 eligió `INICIO_SESION` del catálogo existente: ambigüedad a confirmar con el dueño de
+  auditoría / Pablo (PLAN H6). B6 es de EJEC-10. Procesos: ninguno propio quedó corriendo.
 - Dónde quedó: rama `claude/mvp-ejec13-stepup-v2`, compila (los dirigidos corrieron).
 
 ## Pendiente
