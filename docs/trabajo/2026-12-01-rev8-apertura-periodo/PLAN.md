@@ -26,3 +26,19 @@
 | H1.S1.M8 | Recorrido real o tramo periodo 2 (V8) | ejecutado o BLOCKED | salida | HECHO |
 | H1.S1.M9 | Palabras del reporte vs evidencia (V9) | lista | INFORME | HECHO |
 | H1.S1.M10 | INFORME + REPORTE + push | rama publicada | `git ls-remote` | HECHO |
+
+## H2 — Segunda vuelta (pedido de la orquestadora 2026-12-02): EJEC8 H5 `54cfb980..33949ce5`
+**CA:** Dado H5 de EJEC8, cuando se lee la sección «Segunda vuelta» del INFORME, entonces cada corrección y cada pregunta de la orquestadora tiene veredicto con salida literal.
+**DoD:** sección escrita; evidencias en `evidencia/v2/`; rama publicada (`git ls-remote`).
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Diff de producto H5 leído | archivos y líneas citados | `git diff --stat 54cfb980..33949ce5` | HECHO |
+| H2.S1.M2 | `ci_pasos.sh` | FALLOS: ninguno | `v2-ci-pasos.txt` | HECHO |
+| H2.S1.M3 | Regresión grupos + aportes `--rerun-tasks` | 0 fallidos | `v2-regresion-resumen.txt` | HECHO |
+| H2.S1.M4 | Recorrido real P7 sin endpoint | P7 PASS | `v2-recorrido.txt` | HECHO |
+| H2.S1.M5 | Carrera endpoint ‖ consumidor ‖ re-emisión | 3 cuotas, 1 generación | `v2-carrera-resultado.txt` | HECHO |
+| H2.S1.M6 | Rechazo y fallo transitorio en Kafka real | comportamiento observado | `v2-rechazo-kafka.txt`, `v2-fallo-transitorio.txt` | HECHO |
+| H2.S1.M7 | 3 decimales (mutación) y gherkin vs gate | rojo→verde; gate sin escenarios | `v2-mutacion-3decimales-raw.txt`, `v2-criterios-sin-escenarios.txt` | HECHO |
+| H2.S1.M8 | Informe + push | rama publicada | `git ls-remote origin claude/mvp-rev8-apertura-periodo` | HECHO |

@@ -1,0 +1,11 @@
+## Mensaje INVALIDO (estado PROGRAMADO, sintetico) a aportaya.grupos.periodo_abierto; event_id=0359a6bf-85fd-456d-9c60-e29651b6e162
+02:23:04
+02:23:36
+### log de aportes sobre ese evento / el error handler
+n2026-12-02 02:23:20.841 [kafka-1] ERROR o.s.k.listener.DefaultErrorHandler [app=aportes traza=sin-traza cu= usr=] - Backoff ExponentialBackOffExecution{currentInterval=8000ms, multiplier=2.0, attempts=4} exhausted for aportaya.grupos.periodo_abierto-0@0
+### grupo de consumo: lag
+    
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+aportaya.grupos.periodo_abierto 0 1 1 0
+### marca de consumido para ese event_id
+0

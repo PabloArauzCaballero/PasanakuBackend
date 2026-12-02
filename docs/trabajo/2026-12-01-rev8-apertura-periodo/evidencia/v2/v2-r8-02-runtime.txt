@@ -1,0 +1,10 @@
+$ docker logs aportaya-grupos | renglones de la vuelta (separando el %n literal)
+n2026-12-02 02:34:00.074 [scheduling-15] INFO  b.a.g.t.AperturaDePeriodosDiaria [app=grupos traza=ba81d49d-e0b5-4aa3-bea3-9cc96a497a18 cu= usr=] - B-15 · vuelta de apertura de periodos OK: 0 abierto(s)
+n2026-12-02 02:35:00.018 [scheduling-16] INFO  b.a.g.t.AperturaDePeriodosDiaria [app=grupos traza=f8b7658b-7f73-417a-9de7-8ca44bc261b8 cu= usr=] - B-15 · vuelta de apertura de periodos OK: 0 abierto(s)
+n2026-12-02 02:36:00.010 [scheduling-17] INFO  b.a.g.t.AperturaDePeriodosDiaria [app=grupos traza=9e4ec045-7864-4d52-8f7d-4e3f054e50bf cu= usr=] - B-15 · vuelta de apertura de periodos OK: 0 abierto(s)
+n2026-12-02 02:37:00.018 [scheduling-18] INFO  b.a.g.t.AperturaDePeriodosDiaria [app=grupos traza=b9078d7a-740a-4aae-8db7-fc50f3a14c02 cu= usr=] - B-15 · vuelta de apertura de periodos OK: 0 abierto(s)
+renglones B-15 con traza=sin-traza: 0
+renglones B-15 totales: 18
+$ metricas: GET actuator dentro del contenedor
+Connection: close
+

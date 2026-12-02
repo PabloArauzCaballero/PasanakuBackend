@@ -1,0 +1,40 @@
+## Fallo transitorio inyectado en aportes (stack descartable): REVOKE INSERT ON aportes.evento_consumido FROM svc_aportes durante ~70 s
+grupo=c9e79456-a5a4-4283-a01c-0317510f1ef1 periodo3=8d8b50c9-969d-4b72-8cf2-afccba4b1711
+ numero | fecha_inicio |   estado   
+--------+--------------+------------
+      1 | 2026-11-24   | ABIERTO
+      2 | 2026-12-01   | ABIERTO
+      3 | 2026-12-08   | PROGRAMADO
+(3 rows)
+
+REVOKE
+revocado 02:25:28
+UPDATE 1
+periodo 3 ABIERTO 02:26:04
+GRANT
+restaurado 02:26:49
+### outbox de grupos para el periodo 3
+          tipo          |  estado   | intentos 
+------------------------+-----------+----------
+ grupos.periodo_abierto | PUBLICADO |        1
+(1 row)
+
+### log de aportes
+n2026-12-02 02:23:20.841 [kafka-1] ERROR o.s.k.listener.DefaultErrorHandler [app=aportes traza=sin-traza cu= usr=] - Backoff ExponentialBackOffExecution{currentInterval=8000ms, multiplier=2.0, attempts=4} exhausted for aportaya.grupos.perio
+2026-12-02 02:25:08.775 [tomcat-handler-56] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=aportes traza=a9cc7dbf-8867-411d-f865-5c90417ceaed cu=CU-21 usr=8d8b50c9-969d-4b72-8cf2-afccba4b1711] - regla de negocio AP-CU21-04: Solo un periodo A
+n2026-12-02 02:26:16.053 [kafka-1] ERROR o.s.k.listener.DefaultErrorHandler [app=aportes traza=sin-traza cu= usr=] - Backoff ExponentialBackOffExecution{currentInterval=8000ms, multiplier=2.0, attempts=4} exhausted for aportaya.grupos.perio
+### lag del grupo de consumo
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+aportaya.grupos.periodo_abierto 0 5 5 0
+### cuotas del periodo 3 en aportes / marcas
+ cuotas 
+--------
+      0
+(1 row)
+
+### 2 minutos despues (¿algun reintento las crea?)
+ cuotas 
+--------
+      0
+(1 row)
+

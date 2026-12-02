@@ -1,0 +1,15 @@
+## CU21Rev8CarreraTest (prueba TEMPORAL de revision; fuente en CU21Rev8CarreraTest.java.txt)
+## Postgres real (Testcontainers), rol svc_aportes. Por ronda: endpoint (GenerarObligacionesDelPeriodo.generar)
+## || consumidor (CU21AbrirCuotaDelPeriodo.procesar, event_id A) || re-emision (procesar, event_id B), mismo periodo, 3 cupos.
+## Salida copiada de los <system-out> del XML de JUnit de esta corrida (el XML se sobrescribio despues con --rerun-tasks).
+CU21Rev8CarreraTest tests="1" failures="0" errors="0"
+CU21CuotaDelPeriodoTest tests="5" failures="0" errors="0"
+     12 REV8 mismo-orden creadas[endpoint,consumidor,reemision]=[3, 0, 0] cuotas=3 generaciones=1
+      3 REV8 mismo-orden creadas[endpoint,consumidor,reemision]=[0, 3, 0] cuotas=3 generaciones=1
+      5 REV8 invertido creadas[endpoint,consumidor(invertido),reemision]=[EXC:PSQLException, EXC:PSQLException, 3] cuotas=3 generaciones=1
+      3 REV8 invertido creadas[endpoint,consumidor(invertido),reemision]=[3, EXC:PSQLException, 0] cuotas=3 generaciones=1
+      2 REV8 invertido creadas[endpoint,consumidor(invertido),reemision]=[3, 0, 0] cuotas=3 generaciones=1
+      2 REV8 invertido creadas[endpoint,consumidor(invertido),reemision]=[0, 3, EXC:PSQLException] cuotas=3 generaciones=1
+      1 REV8 invertido creadas[endpoint,consumidor(invertido),reemision]=[EXC:PSQLException, 3, 0] cuotas=3 generaciones=1
+      1 REV8 invertido creadas[endpoint,consumidor(invertido),reemision]=[3, EXC:PSQLException, EXC:PSQLException] cuotas=3 generaciones=1
+      1 REV8 invertido creadas[endpoint,consumidor(invertido),reemision]=[0, EXC:PSQLException, 3] cuotas=3 generaciones=1

@@ -1,0 +1,44 @@
+[ciclo 02:14:48] docker no responde: arranco dockerd
+[ciclo 02:15:02] infra: postgres pgbouncer redis kafka
+ Container aportaya-redis Healthy 
+ Container aportaya-postgres Healthy 
+ Container aportaya-pgbouncer Healthy 
+ Container aportaya-kafka Healthy 
+[ciclo 02:15:34] kafka: faltan 275 topicos
+crear-topicos: rc=0, topicos aportaya.* existentes: 276 de 276
+[ciclo 02:17:52] doble S3 (adobe/s3mock) arriba como 'minio:9000' con el bucket aportaya-archivos
+[ciclo 02:18:02] sql vuelta 1: aplicar.sql rc=0
+[ciclo 02:18:02] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 02:18:03] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 02:18:05] sql vuelta 2: aplicar.sql rc=0
+[ciclo 02:18:05] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 02:18:06] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 02:18:06] tablas: 463
+[ciclo 02:18:06] gradle bootJar (15 servicios + gateway)
+[ciclo 02:19:48] imagenes: 16
+[cuentas] creadas: 4 · completadas: 0
+[ciclo 02:20:22] arrancando 15 servicios + gateway + nginx
+[ciclo 02:21:30] servicios healthy: 16/16
+aportaya-aportes	Up About a minute (healthy)
+aportaya-auditoria	Up About a minute (healthy)
+aportaya-cumplimiento	Up About a minute (healthy)
+aportaya-entregas	Up About a minute (healthy)
+aportaya-erp	Up 57 seconds (healthy)
+aportaya-garantia	Up 58 seconds (healthy)
+aportaya-gateway	Up 56 seconds (healthy)
+aportaya-grupos	Up About a minute (healthy)
+aportaya-identidad	Up About a minute (healthy)
+aportaya-inversiones	Up 57 seconds (healthy)
+aportaya-kafka	Up 6 minutes (healthy)
+aportaya-nginx	Up 55 seconds (healthy)
+aportaya-notificaciones	Up 54 seconds (healthy)
+aportaya-nucleo-financiero	Up About a minute (healthy)
+aportaya-organizador	Up About a minute (healthy)
+aportaya-pgbouncer	Up 6 minutes (healthy)
+aportaya-postgres	Up 6 minutes (healthy)
+aportaya-publicidad	Up 54 seconds (healthy)
+aportaya-redis	Up 6 minutes (healthy)
+aportaya-s3-doble	Up 3 minutes
+aportaya-tarifas	Up 58 seconds (healthy)
+aportaya-transparencia	Up 59 seconds (healthy)
+[ciclo 02:21:30] nginx /nginx-vivo -> 200
