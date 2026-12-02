@@ -400,7 +400,7 @@ rechazo sin efecto; una cuenta ya decidida → 409.
 | H14.S3.M2 | P-25 step-up sin monto: acto VERIFICAR_CUENTA_DESTINO (atadura sin monto ni moneda) | unitaria verde | `test --tests '*EvidenciaDeStepUpJwt*'` | HECHO (cubierta con el validador de PRODUCCION y JWKS real en `CU18VerificacionPorOperadorTest`: sin monto pasa; con monto, otro acto u otra cuenta → AP-CU18-09; desvío: no unitaria aparte) |
 | H14.S3.M3 | P-25 caso de uso `CU18VerificarPorOperador` (operador, titular≠operador, idempotencia, step-up, enfriamiento, bitácora, evento) | 3 niveles + authz negativa verdes | `integrationTest --tests '*CU18VerificacionPorOperadorTest*'` | HECHO (11/11 rol real; `evidencia/h14-p25-caso-de-uso.txt`) |
 | H14.S3.M4 | P-25 contrato 2.8.0 `POST /cuentas-bancarias/{cuentaId}/verificacion-operador` + controlador con `@Permiso("VERIFICACION_RESOLVER")` | webTest verde | `webTest --tests '*VerificacionPorOperadorWebTest*'` | HECHO (webTest 4/4 + 13 existentes de cuentas; `evidencia/h14-p25-web.txt`) |
-| H14.S3.M5 | Artefactos (Postman, catálogo de operaciones, catálogo de datos, clientes) y bóveda | `ci_pasos.sh` «FALLOS: ninguno» | `bash ci_pasos.sh` | TODO |
+| H14.S3.M5 | Artefactos (Postman, catálogo de operaciones, catálogo de datos, clientes) y bóveda | `ci_pasos.sh` «FALLOS: ninguno» | `bash ci_pasos.sh` | HECHO (`ci_pasos.sh` «FALLOS: ninguno» en la 2.ª corrida; `evidencia/h14-ci-pasos.txt`) |
 | H14.S4.M1 | Regresión `--rerun-tasks` entregas + núcleo, reporte y push | 0 fallos | `./gradlew :servicios:{entregas,nucleo-financiero}:{check,webTest,integrationTest,testBarrido} --rerun-tasks` | TODO |
 
 Ambigüedades H14 (supuesto tomado · a confirmar con Pablo):
