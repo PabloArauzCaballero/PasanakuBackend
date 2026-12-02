@@ -1,0 +1,5 @@
+$ prueba TEMPORAL del revisor CU14Rev7AdopcionTest (no commiteada) + CU14ContraAsientoTest @6e035c79
+integrationTest tests= 14 failures= 0 errors= 0 skipped= 0
+REV7-B | espejo de T1 -> contra de T1=true | -> contra de T2=false | contras de T2=1 | espejos que apuntan al contra de T2=0
+REV7-C | error=ninguno | solicitud EJECUTADA=1 | REVERSO=1 | mayor neto original+contra (debe-haber por cuenta, distinto de 0)=2
+REV7-A | espejo->asiento=ADOPTADO(previo) | contra-asientos=1 | REVERSO de la original=1 | segundo intento=AP-CU14-01
