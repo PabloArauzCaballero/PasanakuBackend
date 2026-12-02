@@ -31,3 +31,24 @@ BUILD SUCCESSFUL in 47s
   caso: "R12-01: sin auto-create · con la DLT creada el de atras se procesa; sin ella la traba es VISIBLE (verificador + metrica) y se destraba al crearla" time=11.0
 
 # Corrida tibia posterior: INTERRUMPIDA por orden de parada de la orquestadora (no se cuenta).
+
+=== Re-verificación en la NUBE (2026-12-02, sesión EJEC-12 nube, base 5fedab127) ===
+Entorno: contenedor Linux, dockerd arrancado a mano (no corría: "dial unix /var/run/docker.sock: no such file").
+Clasificación: TEST_BUG (el corredor `test` fija timeout.default=5s — buildSrc/.../aportaya.base.gradle.kts:147 —
+y solo los corredores de integración extienden beforeall a 600s — :194). Aserciones intactas.
+
+1) Con el fix (@Timeout(180s) en @BeforeAll), imagen ya presente:
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks
+BUILD SUCCESSFUL in 2m 50s      (incluye compilar la plataforma)
+TEST-...ColaMuertaSinAutoCreateKafkaTest.xml: tests="1" skipped="0" failures="0" errors="0" time="22.155"
+
+2) CONTROL — se quitó temporalmente SOLO la línea `@Timeout(value = 180, ...)` y se borró la imagen (frío):
+$ docker rmi apache/kafka:3.8.1 ; ./gradlew ... --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks
+ColaMuertaSinAutoCreateKafkaTest > initializationError FAILED
+    java.util.concurrent.TimeoutException: arrancar() timed out after 5 seconds
+BUILD FAILED in 27s
+(archivo restaurado con `git checkout --`; `git status` limpio)
+
+3) Con el fix, en frío (imagen borrada otra vez):
+BUILD SUCCESSFUL in 29s
+tests="1" skipped="0" failures="0" errors="0"
