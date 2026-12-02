@@ -231,3 +231,44 @@ deriva del esquema en verde (columnas nuevas).
 | H8.S3.M1 | B-58 grupos: `AdmisibilidadDePago` suma `grupoNombre` y `periodoNumero` (opcionales, versión menor) solo al titular | titular los recibe; ajeno no | `:servicios:grupos:*Test --tests '*Admisibilidad*'` | HECHO (`evidencia/h8-dirigidos-grupos.txt`: `CU21RotuloDelPeriodoTest` 3/3 — titular, periodo ajeno y no titular; contrato grupos 1.1.0) |
 | H8.S3.M2 | B-58 aportes: `aporte_cobrado` suma `grupoNombre` y `periodoNumero`; pacto v2 compatible | evento con los dos campos; consumidor previo sigue leyendo | `CU21EventoDeAporteTest` + `ConsumidorDeAportesKafkaTest` (nucleo) | HECHO (`evidencia/h8-dirigidos-aportes.txt`: `CU21EventoDeAporteTest` 6/6 con rotulo y sin rotulo (v1), cliente 11/11, web 35/35; consumidor de núcleo 4/4 leyendo el ejemplo v2) |
 | H8.S4.M1 | CI + regresión + recorrido + reporte + push + aviso | «FALLOS: ninguno»; `--rerun-tasks` verde; recorrido rc=0 | salidas pegadas | A MEDIAS (CI «FALLOS: ninguno» `evidencia/h8-ci-pasos.txt`; regresión 1.ª corrida: ArchUnit grupos FAIL corregido en 08e64550; 2.ª corrida DETENIDA a pedido; recorrido y escenario de cobertura parcial sin correr) |
+
+## H9 — P-22: la cuota PAGADA cuyo aporte se reversa (CU-14) vuelve a PENDIENTE / EN_MORA
+
+Pedido de la orquestadora (2026-12-02, reanudación EJEC-8). Decisión vinculante de Pablo P-22 (REPORTE de
+`claude/nice-mayer-29szbv`, «Decisiones de Pablo del 2026-12-02»): la cuota **vuelve a PENDIENTE**, o a **EN_MORA** si ya venció.
+
+**Descubrimiento (hechos con ruta):**
+- La cuota es `aportes.obligacion_aporte` (servicio `aportes`). La reversa es de `nucleo-financiero`
+  (`CU14ReversarTransaccion.java:281-305`): escribe billetera + contra-asiento del mayor (B-47) y publica por outbox
+  `nucleo_financiero.transaccion_reversada` con `origenTipo`, `origenId` (= la obligación, para un aporte), `monto`, `moneda`
+  y `asientoContraId` (campos sumados por EJEC-7 justamente para que `aportes` converja sin leer su base).
+- `aportes` no consume ese evento (git grep vacío). El contra-asiento del mayor ya lo hace `nucleo` en la misma tx de la
+  reversa: `aportes` NO escribe asientos (no es dueño del mayor); 91.1.3 queda cubierta en el productor.
+- Patrón existente a copiar: `CU21CompensarAporte` + `ConsumidorDeAportesNoAplicadosKafka` (misma transición
+  PAGADO→PENDIENTE/EN_MORA vía `SaldoDeLaObligacion.estadoSegunSaldo`, `pagos.reversar` con precondición en la escritura
+  y `uq_historial_estado_pago_salida`, candado de la obligación, `evento_consumido` en la misma tx, auditoría, outbox).
+- El evento NO trae `pagoId` (la clave del libro `aporte-cobrado:<pagoId>` vive en `nucleo`). Agregarlo es tocar `nucleo`
+  (fuera del lote). Se resuelve en `aportes` con lo que el contrato da (obligación + importe + moneda).
+
+**Ambigüedad registrada (a confirmar con Pablo / REV-8):** A9-1. Si la obligación tiene **varios pagos vigentes del mismo
+importe**, el evento no dice cuál se reversó. Supuesto: se marca `REVERSADO` el más reciente (orden determinista
+`fecha_hora_acreditacion DESC, id DESC`). El estado y el saldo de la cuota quedan iguales con cualquiera de ellos; lo que
+cambia es qué pago queda disponible para un reembolso CU-19 posterior. Arreglo de fondo: `pagoId` aditivo en
+`transaccion_reversada` (lote de `nucleo-financiero`).
+
+**CA:** Dado un aporte PAGADO cuya transacción de billetera se reversa por CU-14, cuando `aportes` consume
+`transaccion_reversada`, entonces el pago queda `REVERSADO` y la cuota vuelve a `PENDIENTE` (o `EN_MORA` si su fin de gracia
+ya pasó), una sola vez aunque el evento llegue repetido o con otro id; un evento de otro origen no toca nada; un evento
+incoherente (importe/moneda que no corresponde a ningún pago vigente) no cambia nada y queda visible.
+**DoD:** dirigidos `:servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` verde contra Postgres real con
+`svc_aportes`; consumidor + pacto; regresión `aportes` `--rerun-tasks`; `ci_pasos.sh`; recorrido real (o NO COMPROBADO con
+el error literal).
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H9.S1.M1 | Caso de uso `CU14RevertirAporte` (aportes): ubica el pago, lo reversa con precondición en la escritura, recalcula el estado con `estadoSegunSaldo`, idempotente por evento y por transacción original y auditoría (sin evento nuevo: no hay consumidor que lo pida; ver riesgos) | correcto (PENDIENTE), límite (repetido, otro evento misma original, justo al vencimiento → PENDIENTE, vencida → EN_MORA, dos pagos), inválido (otro origen, importe sin pago, moneda distinta, con reembolso) | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` | TODO |
+| H9.S1.M2 | Borde Kafka `ConsumidorDeTransaccionesReversadasKafka` + pacto `nucleo-financiero-aportes-transaccion-reversada.json` | lee el ejemplo del pacto; sin cabecera/campo → rechaza | `./gradlew :servicios:aportes:test --tests '*ConsumidorDeTransaccionesReversadas*'` | TODO |
+| H9.S2.M1 | Regresión `aportes` + `grupos` `--rerun-tasks` (incluye `integrationTest` y `check`) | BUILD SUCCESSFUL | `./gradlew --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:aportes:integrationTest :servicios:aportes:check` | TODO |
+| H9.S2.M2 | Réplica `ci_pasos.sh` | «FALLOS: ninguno» | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | TODO |
+| H9.S2.M3 | Recorrido del ciclo en el stack real (incluye Reversa espejo exacto H8.S2.M1 y la cuota que vuelve a PENDIENTE) | recorrido rc=0 con Reversa PASS | `bash despliegue/ensayos/ciclo_central_stack.sh` + `python3 scripts/ciclo_central_recorrido.py` | TODO |

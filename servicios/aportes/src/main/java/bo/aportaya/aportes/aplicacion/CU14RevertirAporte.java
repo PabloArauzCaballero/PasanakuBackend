@@ -1,0 +1,169 @@
+package bo.aportaya.aportes.aplicacion;
+
+import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
+import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.PagoRepositorio;
+import bo.aportaya.aportes.infraestructura.ReversaDePagoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Consumidos;
+import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * P-22 (decision de Pablo, 2026-12-02) · cuando CU-14 reversa la transaccion de billetera de un aporte, la cuota que ese
+ * aporte habia dejado {@code PAGADO} VUELVE a {@code PENDIENTE}, o a {@code EN_MORA} si su fin de gracia ya paso.
+ *
+ * <p>La reversa es de {@code nucleo-financiero}: en SU transaccion mueve la billetera y escribe el contra-asiento del mayor
+ * (B-47). Aca no se escribe ningun asiento (este servicio no es dueno del mayor; el libro es append-only). Lo que falta es
+ * la tercera fuente, la obligacion, que es de {@code aportes}: se converge consumiendo
+ * {@code nucleo_financiero.transaccion_reversada} (regla 98.1, sin leer la base ajena). Misma transicion y mismas garantias
+ * que {@link CU21CompensarAporte}:
+ *
+ * <ul>
+ *   <li><b>Una sola vez por evento</b> y <b>una sola vez por transaccion reversada</b> (aunque el productor la publique con
+ *       otro {@code event_id}): las dos marcas {@code evento_consumido} van en la MISMA transaccion que el cambio.
+ *   <li><b>Precondicion en la escritura</b>: el pago pasa a {@code REVERSADO} solo si seguia {@code ACREDITADO}, con el
+ *       candado de la obligacion tomado antes de elegirlo.
+ *   <li><b>No se revierte lo ya tocado por otro camino</b>: un pago con reembolsos queda para una persona.
+ * </ul>
+ */
+@Service
+public class CU14RevertirAporte {
+
+    /** Quien consume, para la marca por evento. */
+    public static final String CONSUMIDOR = "aportes.transacciones-reversadas";
+
+    /** Marca por transaccion original: el mismo reverso con otro {@code event_id} no revierte dos veces. */
+    static final String CONSUMIDOR_POR_ORIGINAL = "aportes.transacciones-reversadas.original";
+
+    /** El origen que {@code nucleo} pone a la transaccion de un aporte (pacto, campo {@code origenTipo}). */
+    public static final String ORIGEN_APORTE = "OBLIGACION_APORTE";
+
+    /** El identificador de proceso del actor Sistema; no es una persona ni una fila de usuario. */
+    private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-00000000a5e4");
+
+    public enum Resultado {
+        REVERTIDO,
+        DUPLICADO,
+        YA_REVERTIDO,
+        NO_ES_UN_APORTE,
+        OBLIGACION_INEXISTENTE,
+        SIN_PAGO_QUE_COINCIDA,
+        NO_REVERTIBLE
+    }
+
+    /** Lo que {@code transaccion_reversada} trae, ya con tipos: el borde con Kafka valida y convierte. */
+    public record TransaccionReversada(
+            UUID eventoId,
+            UUID correlationId,
+            UUID transaccionOriginalId,
+            String origenTipo,
+            UUID origenId,
+            Dinero monto) {}
+
+    public record Salida(Resultado resultado, Optional<UUID> pagoId, Optional<String> estadoDeLaObligacion) {}
+
+    private final Datos datos;
+    private final PagoRepositorio pagos;
+    private final ReversaDePagoRepositorio reversas;
+    private final ObligacionRepositorio obligaciones;
+    private final Consumidos consumidos;
+    private final AuditoriaRepositorio auditoria;
+    private final Reloj reloj;
+
+    public CU14RevertirAporte(
+            Datos datos,
+            PagoRepositorio pagos,
+            ReversaDePagoRepositorio reversas,
+            ObligacionRepositorio obligaciones,
+            Consumidos consumidos,
+            AuditoriaRepositorio auditoria,
+            Reloj reloj) {
+        this.datos = datos;
+        this.pagos = pagos;
+        this.reversas = reversas;
+        this.obligaciones = obligaciones;
+        this.consumidos = consumidos;
+        this.auditoria = auditoria;
+        this.reloj = reloj;
+    }
+
+    @Transactional
+    public Salida procesar(TransaccionReversada e) {
+        ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx, dsl -> {
+            if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {
+                return sinEfecto(Resultado.DUPLICADO);
+            }
+            if (!ORIGEN_APORTE.equals(e.origenTipo())) {
+                // Casi ningun reverso es de un aporte (recargas, retiros, transferencias): pasan sin escribir nada.
+                return sinEfecto(Resultado.NO_ES_UN_APORTE);
+            }
+            if (!consumidos.registrar(dsl, porOriginal(e.transaccionOriginalId()), CONSUMIDOR_POR_ORIGINAL)) {
+                return sinEfecto(Resultado.YA_REVERTIDO);
+            }
+            // El candado de la obligacion serializa contra un cobro, un reembolso, una compensacion u otra reversa.
+            var obligacion = obligaciones.bloquear(dsl, e.origenId());
+            if (obligacion.isEmpty()) {
+                return sinEfecto(Resultado.OBLIGACION_INEXISTENTE);
+            }
+            var pagoId = reversas.vigenteDeImporte(dsl, obligacion.get().id(), e.monto());
+            if (pagoId.isEmpty()) {
+                // El sobre afirma un aporte que aca no esta en pie (otro importe, otra moneda, o ya compensado): no se
+                // adivina cual tocar. Queda marcado y visible en la bitacora del consumidor (Resultado).
+                return sinEfecto(Resultado.SIN_PAGO_QUE_COINCIDA);
+            }
+            boolean conReembolsos =
+                    !pagos.reembolsadoDe(dsl, pagoId.get(), e.monto().moneda()).esCero();
+            if (conReembolsos || !reversas.reversar(dsl, pagoId.get(), e.transaccionOriginalId())) {
+                return new Salida(Resultado.NO_REVERTIBLE, pagoId, Optional.empty());
+            }
+
+            var o = obligacion.get();
+            var saldoDespues = new SaldoDeLaObligacion.Estado(
+                    o.saldo().esperado(),
+                    o.saldo().pagado().menos(e.monto()),
+                    o.saldo().condonado(),
+                    o.saldo().cubiertoPorGarantia());
+            boolean vencida = o.finDeGracia().isBefore(reloj.hoy());
+            String estadoNuevo = SaldoDeLaObligacion.estadoSegunSaldo(saldoDespues, vencida);
+            obligaciones.revertirPago(dsl, o.id(), e.monto(), estadoNuevo);
+
+            // Rastro append-only de una correccion automatica sobre dinero (regla 90.2.7): sin actor persona.
+            auditoria.registrar(
+                    dsl,
+                    "pago",
+                    pagoId.get(),
+                    "CAMBIO_ESTADO",
+                    null,
+                    "SISTEMA",
+                    e.correlationId(),
+                    "{\"estado\":\"ACREDITADO\"}",
+                    "{\"estado\":\"REVERSADO\",\"obligacionId\":\"%s\",\"transaccionOriginalId\":\"%s\"}"
+                            .formatted(o.id(), e.transaccionOriginalId()),
+                    "Reversa CU-14 de la billetera (P-22)",
+                    ahora);
+            return new Salida(Resultado.REVERTIDO, pagoId, Optional.of(estadoNuevo));
+        });
+    }
+
+    static UUID porOriginal(UUID transaccionOriginalId) {
+        return UUID.nameUUIDFromBytes(
+                ("transaccion-reversada:" + transaccionOriginalId).getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static Salida sinEfecto(Resultado r) {
+        return new Salida(r, Optional.empty(), Optional.empty());
+    }
+}
