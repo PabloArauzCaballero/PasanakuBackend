@@ -1,0 +1,56 @@
+# Quinta pasada · bea1352d · svc_cumplimiento · pruebas temporales (fuente en ataques-fuente/CURev6QuintaTest.java.txt y CURev6CuartaTest.java.txt). Esquema aplicado x2 (exit 0 / 0).
+$ ./gradlew -q --continue :servicios:cumplimiento:integrationTest --tests "*CURev6QuintaTest" --tests "*CURev6CuartaTest"
+exit=1 (ATQ-17 falla: 4/20)
+name="bo.aportaya.cumplimiento.CURev6CuartaTest" tests="1" skipped="0" failures="0" errors="0" name="vm" 
+   <testcase name="ATQ-16 · carrera CU-02 (MEDIO/CONTINUA, dos revisores) x CU-03 (PEP) x20: si CU-02 termino, la dd final nunca baja de CONTINUA"
+name="bo.aportaya.cumplimiento.CURev6QuintaTest" tests="2" skipped="0" failures="1" errors="0" name="vm" 
+   <testcase name="ATQ-18 · beneficiario ajeno y fila sustituida con svc_cumplimiento: no se lee, no se muta, no se borra"
+   <testcase name="ATQ-17 · 2 re-declaraciones simultaneas con beneficiarios previos (x20): ninguna falla, una sola foto vigente"
+   <failure message="org.opentest4j.AssertionFailedError: &#10;expected: 0&#10; but was: 4
+REV6R4 00 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 01 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 02 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 03 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 04 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 05 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 06 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 07 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 08 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 09 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 10 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 11 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 12 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 13 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 14 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 15 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 16 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 17 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 18 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 19 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 violaciones=0
+  <system-out><![CDATA[REV6R5 ATQ-18 filas de B vistas por A(PARTICIPANTE)=0 por B mismo(PARTICIPANTE)=0
+REV6R5 ATQ-18 sistema: UPDATE cumplimiento.beneficiario_final SET documen... -> ERROR: R-AUD-08: un beneficiario final sustituido no se modifica
+REV6R5 ATQ-18 sistema: UPDATE cumplimiento.beneficiario_final SET sustitu... -> ERROR: R-AUD-08: un beneficiario final sustituido no se modifica
+REV6R5 ATQ-18 sistema: DELETE FROM cumplimiento.beneficiario_final WHERE ... -> ERROR: permission denied for table beneficiario_final
+REV6R5 ATQ-18 A(PARTICIPANTE) edita la VIGENTE de B -> filas=0
+REV6R5 ATQ-17 00 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 01 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 02 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 03 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 04 ERR(ERROR: new row for relation "beneficiario_final" violates check constraint "ck_beneficiario_final_sustitucion") | OK -> vigentes=1 sustituidas=1
+REV6R5 ATQ-17 05 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 06 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 07 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 08 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 09 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 10 ERR(ERROR: new row for relation "beneficiario_final" violates check constraint "ck_beneficiario_final_sustitucion") | OK -> vigentes=1 sustituidas=1
+REV6R5 ATQ-17 11 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 12 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 13 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 14 ERR(ERROR: new row for relation "beneficiario_final" violates check constraint "ck_beneficiario_final_sustitucion") | OK -> vigentes=1 sustituidas=1
+REV6R5 ATQ-17 15 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 16 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 17 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 18 OK | ERR(ERROR: new row for relation "beneficiario_final" violates check constraint "ck_beneficiario_final_sustitucion") -> vigentes=1 sustituidas=1
+REV6R5 ATQ-17 19 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 corridas con falla=4

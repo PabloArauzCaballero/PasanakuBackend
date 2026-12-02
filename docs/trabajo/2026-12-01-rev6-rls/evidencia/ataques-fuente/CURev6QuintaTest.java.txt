@@ -1,0 +1,102 @@
+package bo.aportaya.cumplimiento;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep.EntradaDeclaracion;
+import bo.aportaya.cumplimiento.dominio.ClasificacionPep.BeneficiarioFinal;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** REV-6 quinta pasada · TEMPORAL, no se commitea. Datos sinteticos. */
+class CURev6QuintaTest extends BaseDeCumplimiento {
+
+    private static <T> T comoServicio(Supplier<T> c) {
+        return transaccion.execute(e -> {
+            dsl.execute("SET LOCAL ROLE svc_cumplimiento");
+            return c.get();
+        });
+    }
+
+    private static String error(Throwable t) {
+        Throwable c = t;
+        while (c.getCause() != null) c = c.getCause();
+        String m = String.valueOf(c.getMessage());
+        return m.lines().filter(l -> l.contains("ERROR")).findFirst().orElse(m.lines().findFirst().orElse(""));
+    }
+
+    private static EntradaDeclaracion conBenef(UUID u, String doc) {
+        return new EntradaDeclaracion(u, false, Optional.empty(), Optional.empty(), Optional.empty(),
+                List.of(new BeneficiarioFinal("Sintetica " + doc, doc, false, Optional.empty())));
+    }
+
+    @Test
+    @DisplayName("ATQ-17 · 2 re-declaraciones simultaneas con beneficiarios previos (x20): ninguna falla, una sola foto vigente")
+    void carreraRedeclarar() throws Exception {
+        ExecutorService hilos = Executors.newFixedThreadPool(2);
+        List<String> filas = new ArrayList<>();
+        int fallas = 0;
+        for (int i = 0; i < 20; i++) {
+            ContextoSesion p = contexto();
+            UUID u = p.usuarioId();
+            comoServicio(() -> pepCU.ejecutar(conBenef(u, "0000100"), p));
+            var barrera = new CyclicBarrier(2);
+            List<Future<String>> fs = new ArrayList<>();
+            for (String doc : List.of("0000201", "0000202")) {
+                fs.add(hilos.submit(() -> {
+                    barrera.await(30, TimeUnit.SECONDS);
+                    try { comoServicio(() -> pepCU.ejecutar(conBenef(u, doc), p)); return "OK"; }
+                    catch (RuntimeException t) { return "ERR(" + error(t) + ")"; }
+                }));
+            }
+            String r = fs.get(0).get(60, TimeUnit.SECONDS) + " | " + fs.get(1).get(60, TimeUnit.SECONDS);
+            if (r.contains("ERR")) fallas++;
+            int vig = contar("SELECT count(*)::int FROM cumplimiento.beneficiario_final WHERE usuario_id = ? AND sustituido_en IS NULL", u);
+            int sus = contar("SELECT count(*)::int FROM cumplimiento.beneficiario_final WHERE usuario_id = ? AND sustituido_en IS NOT NULL", u);
+            filas.add(String.format("%02d %s -> vigentes=%d sustituidas=%d", i, r, vig, sus));
+            assertThat(vig).isEqualTo(1);
+        }
+        hilos.shutdownNow();
+        filas.forEach(s -> System.out.println("REV6R5 ATQ-17 " + s));
+        System.out.println("REV6R5 ATQ-17 corridas con falla=" + fallas);
+        assertThat(fallas).isZero();
+    }
+
+    @Test
+    @DisplayName("ATQ-18 · beneficiario ajeno y fila sustituida con svc_cumplimiento: no se lee, no se muta, no se borra")
+    void ajenoYSustituida() {
+        ContextoSesion a = contexto();
+        ContextoSesion b = contexto();
+        comoServicio(() -> pepCU.ejecutar(conBenef(b.usuarioId(), "0000300"), b));
+        comoServicio(() -> pepCU.ejecutar(conBenef(b.usuarioId(), "0000301"), b));
+        UUID sustituida = dslFixtura.fetchOne("SELECT id FROM cumplimiento.beneficiario_final WHERE usuario_id = ? AND sustituido_en IS NOT NULL", b.usuarioId()).get(0, UUID.class);
+        String q = "SELECT count(*)::int FROM cumplimiento.beneficiario_final WHERE usuario_id = '" + b.usuarioId() + "'";
+        int comoA = comoServicio(() -> { dsl.execute("select set_config('app.usuario_id', ?, true), set_config('app.rol','PARTICIPANTE',true)", a.usuarioId().toString()); return dsl.fetchOne(q).get(0, Integer.class); });
+        int comoB = comoServicio(() -> { dsl.execute("select set_config('app.usuario_id', ?, true), set_config('app.rol','PARTICIPANTE',true)", b.usuarioId().toString()); return dsl.fetchOne(q).get(0, Integer.class); });
+        System.out.println("REV6R5 ATQ-18 filas de B vistas por A(PARTICIPANTE)=" + comoA + " por B mismo(PARTICIPANTE)=" + comoB);
+        assertThat(comoA).isZero();
+        String[] intentos = {
+            "UPDATE cumplimiento.beneficiario_final SET documento = 'X' WHERE id = '" + sustituida + "'",
+            "UPDATE cumplimiento.beneficiario_final SET sustituido_en = NULL WHERE id = '" + sustituida + "'",
+            "DELETE FROM cumplimiento.beneficiario_final WHERE id = '" + sustituida + "'"};
+        for (String sql : intentos) {
+            assertThatThrownBy(() -> comoServicio(() -> { dsl.execute("select set_config('app.rol','sistema',true)"); return dsl.execute(sql); }))
+                    .satisfies(t -> System.out.println("REV6R5 ATQ-18 sistema: " + sql.substring(0, 50) + "... -> " + error(t)));
+        }
+        String vig = "UPDATE cumplimiento.beneficiario_final SET documento = 'Y' WHERE usuario_id = '" + b.usuarioId() + "' AND sustituido_en IS NULL";
+        int n = comoServicio(() -> { dsl.execute("select set_config('app.usuario_id', ?, true), set_config('app.rol','PARTICIPANTE',true)", a.usuarioId().toString()); return dsl.execute(vig); });
+        System.out.println("REV6R5 ATQ-18 A(PARTICIPANTE) edita la VIGENTE de B -> filas=" + n);
+        assertThat(n).isZero();
+    }
+}

@@ -1,0 +1,12 @@
+# Quinta pasada · CU03ConcurrenciaRolRealTest (bea1352d) contra CU02/CU03/CalificacionRiesgoRepositorio de 2c178c93 (sin R6-12)
+$ ./gradlew -q --continue :servicios:cumplimiento:integrationTest --tests "*CU03ConcurrenciaRolRealTest"
+exit=1
+name="bo.aportaya.cumplimiento.CU03ConcurrenciaRolRealTest" tests="5" skipped="0" failures="2" errors="0" name="vm" 
+   <testcase name="REV-6 R6-11 · con svc_cumplimiento, el analista eleva a REFORZADA a un PEP con una diligencia vieja COMPLETA de un revisor: sin 500, la vieja queda intacta"
+   <testcase name="REV-6 R6-12 · con svc_cumplimiento, el analista (CU-02) espera mientras se abre otra vigente: su elevacion NO se pierde"
+   <failure message="org.opentest4j.AssertionFailedError: &#10;expected: &#10;  null&#10; but was: &#10;  org.jooq.exception.DataException: SQL [update &quot;cumplimiento&quot;.&quot;calificacion_riesgo_cliente&quot; set
+   <testcase name="REV-6 R6-12 · con svc_cumplimiento, la persona se declara PEP y espera mientras un analista abre otra vigente: la declaracion NO se pierde"
+   <failure message="org.opentest4j.AssertionFailedError: &#10;expected: &#10;  null&#10; but was: &#10;  org.jooq.exception.DataException: SQL [update &quot;cumplimiento&quot;.&quot;calificacion_riesgo_cliente&quot; set
+   <testcase name="REV-6 R6-10 · con svc_cumplimiento, dos declaraciones PEP simultaneas de la misma persona (x10): ninguna falla y queda una sola vigente"
+   <testcase name="REV-6 R6-12 · con svc_cumplimiento, carrera real x20: el analista sube a CONTINUA mientras la persona se declara PEP; ninguna declaracion se pierde, nada baja y ninguna falla es de concurrencia"
+R6-12 carrera x20: ambos escribieron=0 rechazo de negocio (R-UIF-10)=20

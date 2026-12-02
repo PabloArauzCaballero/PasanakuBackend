@@ -57,3 +57,14 @@
 | H4.M2 | Pruebas EJEC-6 con 81660253 | rojo | gradle | HECHO |
 | H4.M3 | Regresión + privilegios | 0 fallos | gradle, psql | HECHO |
 | H4.M4 | Informe + push + aviso | push OK | `git push` | HECHO |
+
+## H5 — Quinta pasada (bea1352d)
+**CA:** R6-12 y B-27 reproducidos rojo-antes/verde-después; deriva del esquema; ataques de lectura, mutación y concurrencia; regresión. **DoD:** §Quinta pasada; evidencias 22–25; push. **Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H5.M1 | Deriva y aplicación x2 | 0 diff, exit 0 | python + psql | HECHO |
+| H5.M2 | ATQ-16/17/18 | ejecutados | gradle | HECHO |
+| H5.M3 | Pruebas EJEC-6 sin arreglo | rojo | gradle | HECHO |
+| H5.M4 | Regresión cumplimiento | 0 fallos | gradle | HECHO |
+| H5.M5 | Informe + push + aviso | push OK | `git push` | HECHO |

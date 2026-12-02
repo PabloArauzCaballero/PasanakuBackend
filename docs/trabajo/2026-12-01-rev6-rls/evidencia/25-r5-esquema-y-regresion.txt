@@ -1,0 +1,16 @@
+$ python3 scripts/generar_ddl.py && python3 scripts/extraer_sql.py   # sobre bea1352d
+gen=0 ext=0
+sql/ generado: 363 tablas · 729 claves foráneas · 832 índices · 579 CHECK
+Sin pendientes a nivel de datos.
+$ git diff --stat bea1352d -- sql   → (vacío: deriva 0, el generado coincide con lo commiteado)
+
+$ psql -f sql/aplicar.sql  x2 sobre la base existente
+aplicar1=0 aplicar2=0
+sustituido_en presente=1 · ix_beneficiario_final_vigentes · tg_beneficiario_sustituido_inmutable · svc_cumplimiento sobre beneficiario_final: INSERT,SELECT,UPDATE (sin DELETE)
+
+$ ./gradlew --continue :servicios:cumplimiento:{spotlessCheck,test,integrationTest}   # servicios/ = bea1352d
+BUILD SUCCESSFUL in 58s
+exit=0
+cumplimiento:test: tests=16 failures=0 errors=0 skipped=0
+cumplimiento:integrationTest: tests=352 failures=0 errors=0 skipped=0
+R6-12 carrera x20: ambos escribieron=0 rechazo de negocio (R-UIF-10)=20

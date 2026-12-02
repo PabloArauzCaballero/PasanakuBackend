@@ -1,6 +1,6 @@
 # Reporte — REV-6: revisión de EJEC-6 (RLS con rol real)
 
-> **AVANCE: 21 / 21 — 100 %.** Cuarta pasada (e9ccdc69): **CAMBIOS REQUERIDOS** — R6-10/R6-11 resueltos en lo que prueban; R6-12 MEDIA nuevo (CU-03 pierde la declaración PEP en 11/20 carreras con CU-02). Tercera: APROBADO CON OBSERVACIONES. Segunda: APROBADO CON OBSERVACIONES. Primera: CAMBIOS REQUERIDOS.
+> **AVANCE: 25 / 25 — 100 %.** Quinta pasada (bea1352d): **CAMBIOS REQUERIDOS** — R6-12 resuelto; B-27 correcto en esquema y autorización; R6-13 MEDIA nuevo (re-declaraciones simultáneas: 4/20 con 500 por el CHECK de sustitución); R6-14 BAJA (la carrera de EJEC-6 no cubre «ambos escriben»). Cuarta: CAMBIOS REQUERIDOS. Tercera y segunda: APROBADO CON OBSERVACIONES. Primera: CAMBIOS REQUERIDOS.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev6-rls` (solo docs)
 - Peldaño de evidencia de la revisión: `TESTED` (PostgreSQL real + rol real `svc_*`; sin HTTP desplegado).
@@ -30,6 +30,11 @@
 | H4.M2 | Pruebas de EJEC-6 rojas con 81660253 | gradle | `evidencia/20` |
 | H4.M3 | Regresión de cumplimiento y privilegios | gradle + psql | exit 0, 16/0 · 345/0 — `evidencia/21` |
 | H4.M4 | Informe, push y aviso | `git push` | chat de la sesión |
+| H5.M1 | Deriva del generador y aplicación x2 | `generar_ddl.py`, `extraer_sql.py`, `psql` | `evidencia/25` |
+| H5.M2 | ATQ-16 x20, ATQ-17 x20, ATQ-18 | `--tests *CURev6QuintaTest *CURev6CuartaTest` | `evidencia/22` |
+| H5.M3 | Pruebas de EJEC-6 rojas sin arreglo (R6-12, B-27) | gradle | `evidencia/23`, `24` |
+| H5.M4 | Regresión de cumplimiento | gradle | exit 0, 16/0 · 352/0 — `evidencia/25` |
+| H5.M5 | Informe, push y aviso | `git push` | chat de la sesión |
 
 ## A medias
 Ninguna.
