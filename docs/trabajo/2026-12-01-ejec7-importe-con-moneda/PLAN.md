@@ -108,7 +108,7 @@ enlazado por `asiento_reversa_id`), el espejo nace apuntando a ese contra-asient
 cuadrados para esa operación, y reintentar la autorización nunca deja un segundo contra-asiento (la base lo impide).
 **DoD:** reproducción en rojo antes del fix; integración en verde contra Postgres real con `SET LOCAL ROLE
 svc_nucleo_financiero`; `ci_pasos.sh` «FALLOS: ninguno»; regresión del servicio con `--rerun-tasks`; evidencia 91.6.
-**Estado:** EN CURSO
+**Estado:** HECHO (peldaño TESTED: sin E2E contra el stack real; datos de TEST sin verificar → DECISION_REQUIRED)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -117,7 +117,7 @@ svc_nucleo_financiero`; `ci_pasos.sh` «FALLOS: ninguno»; regresión del servic
 | H4.S1.M3 | CU-14 escribe el contra-asiento con CU-24 (`reversar`) en la misma transacción y enlaza el espejo (`registrarVinculada`) | contra-asiento = inverso exacto, debe = haber, espejo.asiento_contable_id = contra-asiento | prueba dirigida en verde | HECHO (`evidencia/H4-S1-M3-M4-dirigidas-verde.txt` 5/5; mutante M1 muerto, `H4-mutantes.txt`) |
 | H4.S1.M4 | Tests: reversa simple · reversa duplicada (reintento de autorización y doble autorización concurrente) · original sin asiento (no inventa uno) · restitución (sin espejo ⇒ sin contra-asiento) · cuadre mayor vs billetera con consulta pegada · reversa parcial | todos en verde; parcial = SKIP declarado si el contrato no la admite | `integrationTest --tests '*CU14*'` | HECHO (5/5 + vecinas 119/119, `H4-S1-M4-vecinos.txt`; parcial = SKIP: el contrato no la admite) |
 | H4.S1.M5 | Datos existentes: reversos EJECUTADOS cuyo original tiene asiento y sin contra-asiento, en semillas/datos | consulta de detección pegada; si hay, plan retroactivo como DECISION_REQUIRED de Pablo, sin tocar datos | `psql` sobre base con semillas + grep de semillas | HECHO (`evidencia/H4-S1-M5-datos-existentes.txt`: 0 en semillas; datos de TEST/EJEC-5 → DECISION_REQUIRED de Pablo) |
-| H4.S1.M6 | Cierre: `ci_pasos.sh` «FALLOS: ninguno» + regresión de nucleo-financiero `--rerun-tasks` + evidencia 91.6 + REPORTE | todo en verde | salidas en `evidencia/H4-*` | EN CURSO — falta `ci_pasos.sh` sobre el árbol commiteado y la regresión con --rerun-tasks |
-| H4.S1.M7 | Cifras citadas 194 → 195 restricciones (R-AUD-15) en `planes/00`, `planes/05`, `planes/06` y `docs/Seguridad.md` (precedente `16f71a67`) | 6 y 6b exit 0 | `ci_pasos.sh` | TODO |
+| H4.S1.M6 | Cierre: `ci_pasos.sh` «FALLOS: ninguno» + regresión de nucleo-financiero `--rerun-tasks` + evidencia 91.6 + REPORTE | todo en verde | salidas en `evidencia/H4-*` | HECHO (`evidencia/H4-ci-pasos.txt` «FALLOS: ninguno» @678ecdac; `H4-regresion-servicio-rerun.txt` 744/744; `H4-dinero-91-6.txt`) |
+| H4.S1.M7 | Cifras citadas 194 → 195 restricciones (R-AUD-15) en `planes/00`, `planes/05`, `planes/06` y `docs/Seguridad.md` (precedente `16f71a67`) | 6 y 6b exit 0 | `ci_pasos.sh` | HECHO (`evidencia/H4-ci-pasos.txt`: 6 y 6b exit 0) |
 
 Simulación de la regla 65: no aplica (ningún colaborador externo: CU-14 y CU-24 viven en este servicio).

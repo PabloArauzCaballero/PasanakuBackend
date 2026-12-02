@@ -1,6 +1,6 @@
 # Reporte — EJEC-7 · Importe con moneda en el contrato de nucleo-financiero (UX-P-02)
 
-> **AVANCE: 18 / 19 — 94,7 %.** Revisión REV-7 (FAIL sobre `2119b2aa`) atendida: los 4 pasos de CI que estaban en rojo ahora pasan; corridos 15 pasos de CI + f1/f2 de los workspaces tocados. Regresión del servicio 739/739. 1 DESCARTADO (H1.S2.M4, absorbido por H3.S1.M1). No suma: «hecho» no aplica, peldaño `TESTED`.
+> **AVANCE: 25 / 26 — 96,2 %.** B-47 (S1, dinero) corregido: el reverso de CU-14 escribe su contra-asiento en la misma transacción que el espejo, y la base impide un segundo (R-AUD-15). Regresión del servicio 744/744 con `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno» @ `678ecdac`. Peldaño `TESTED`. Pendiente de decisión de Pablo: contra-asientos retroactivos en datos reales (no verificados desde aquí).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec7-importe-con-moneda` (base `dev` `da44e755`)
 - Peldaño de evidencia alcanzado: backend `TESTED` (dirigidos + regresión completa del servicio contra Postgres real +
@@ -215,7 +215,17 @@ salida literal completa en `evidencia/H3-ci-pasos.txt`.
 # H4 — B-47 (S1, dinero): el reverso no dejaba contra-asiento en el mayor
 
 - Origen: orquestadora (2026-12-02), hallado por EJEC-5 (`claude/mvp-ejec5-punta-a-punta` @ 25559c9e, fallo B7).
-- Commits: `8bfcde17` (fix + pruebas) y siguientes (evidencia de cierre).
+- Commits: `8bfcde17` (fix + pruebas), `5bdac084` (reporte), `678ecdac` (cifras 194 → 195) y el de cierre.
+
+## Cierre de B-47 — pasos de CI y regresión
+
+| Verificación | Resultado | Evidencia |
+|---|---|---|
+| Regresión `./gradlew :servicios:nucleo-financiero:test webTest integrationTest --continue --rerun-tasks` | BUILD SUCCESSFUL · test 109, webTest 113, integrationTest 522 → **744/744**, 0 skip | `evidencia/H4-regresion-servicio-rerun.txt` |
+| `ci_pasos.sh` (15 pasos de `ci.yml` + `boveda-y-esquema.yml`) sobre `678ecdac`, árbol limpio | **«FALLOS: ninguno»** | `evidencia/H4-ci-pasos.txt` |
+| 1.ª corrida de `ci_pasos.sh` (antes de `678ecdac`) | 6 y 6b exit 1: cifras citadas «194 restricciones», ahora son 195 por R-AUD-15 → corregidas en `planes/00`, `05`, `06` y `docs/Seguridad.md` (precedente `16f71a67`) | idem (sobrescrita por la 2.ª; salida de la 1.ª en el commit `5bdac084..678ecdac`) |
+| 4b `./gradlew erroresCatalogo` | exit 0 · `uq_asiento_contable_reversa_unica=R-AUD-15` | `evidencia/H4-dinero-91-6.txt` (contexto) |
+| Frontend (f1/f2) | no aplica: B-47 no toca contrato, ejemplos ni `apps/` | — |
 - **Aclaración de estado:** la orquestadora indicó que esta rama ya está integrada, pero `origin/dev` sigue en `da44e755`
   y no contiene ningún commit de EJEC-7. B-47 va como commits nuevos sobre la misma rama.
 
