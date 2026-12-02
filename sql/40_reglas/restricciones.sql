@@ -2993,12 +2993,18 @@ END $$ LANGUAGE plpgsql STABLE SET search_path = entregas;
 -- R-DES-02 en la base: al crear la orden y en cada paso hacia la plata (enviar, reintentar, acreditar). Y R-SEG-04
 -- en la anulacion (R10-18): solo se anula una orden RETENIDA, y no la anula quien la emitio. R10-23: una orden que
 -- llego al proveedor (intento PENDIENTE o TIMEOUT) no pasa a CANCELADA sin la referencia de la cancelacion que el
--- proveedor confirmo, ni con un pago informado: nunca dos pagos.
+-- proveedor confirmo, ni con un pago informado: nunca dos pagos. R10-33: tampoco pasa a RECHAZADA (que libera la
+-- entrega y deja emitir otra orden): con un intento PENDIENTE o TIMEOUT la orden queda RETENIDA hasta conciliar.
 CREATE OR REPLACE FUNCTION fn_des_validar_cuenta_destino() RETURNS trigger AS $$
 DECLARE v_motivo TEXT; v_ejecutor UUID;
 BEGIN
   IF TG_OP = 'UPDATE' AND NEW.estado IS NOT DISTINCT FROM OLD.estado THEN
     RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.estado = 'RECHAZADA'
+     AND EXISTS (SELECT 1 FROM intento_desembolso i
+                  WHERE i.orden_desembolso_id = NEW.id AND i.resultado IN ('PENDIENTE', 'TIMEOUT')) THEN
+    RAISE EXCEPTION 'R-DES-07: la orden % tiene un intento con desenlace desconocido: no se rechaza sin conciliar', NEW.id;
   END IF;
   IF TG_OP = 'UPDATE' AND NEW.estado IN ('CANCELADA', 'ANULACION_PENDIENTE') THEN
     IF NOT (OLD.estado = 'RETENIDA'

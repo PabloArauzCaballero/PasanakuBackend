@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 101 / 105 — 96,2 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: R10-33 EN CURSO — prueba roja HECHO, corrección de aplicación HECHO (orden sin intentos con desenlace desconocido queda RETENIDA, sin `desembolso_rechazado`, sin segunda orden); falta la regla en la base (H16.S2.M1) y la regresión (H16.S3.M1). Siguen A MEDIAS H4.S1.M2 (`dart analyze`) y H15.S4.M2 (espejo `apps/backoffice`, fuera del lote = R10-34).)
+> **AVANCE: 102 / 105 — 97,1 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: R10-33 corregido en aplicación y en la base (TESTED: `*CU28*` 79/79, roja→verde); falta la regresión completa y `ci_pasos` (H16.S3.M1). Siguen A MEDIAS H4.S1.M2 (`dart analyze`) y H15.S4.M2 (espejo `apps/backoffice`, fuera del lote = R10-34).)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
