@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 98 / 101 — 97,0 %.** (EJEC-10 relevo d, NUBE, 2026-12-02: H15 = REV-10 6.ª pasada. HECHO: R10-28 (rojo→verde, `*CU28*`+`*CU133*` 96/0), esquema P-25b (×2 sin deriva, humo 165/0), R10-27 P-25b revisión por segundo operador y R10-29/R10-30 (rojo 9/11 → verde; `*CU18*` 40/40). Contrato consumidor R10-26 (pacto + `contractTest` 4/4) HECHO. Falta: OpenAPI 2.9.0 + artefactos, regresión. Sigue A MEDIAS H4.S1.M2 (`dart analyze`, sin SDK). R10-26 es de EJEC-13.)
+> **AVANCE: 99 / 101 — 98,0 %.** (EJEC-10 relevo d, NUBE, 2026-12-02, H15 = REV-10 6.ª pasada: R10-27 (P-25b), R10-28, R10-29 y R10-30 CORREGIDOS con peldaño **TESTED** (rojo→verde con rol real); R10-26 lado consumidor fijado con pacto + contractTest. Regresión entregas `--rerun-tasks` 62/102/185/4/2, 0 fallas. `ci_pasos.sh` **14/15**: ROJO «Catálogo de operaciones sin divergencia» por el espejo generado en `apps/backoffice` que este lote no puede tocar (parche en `evidencia/h15-apps-backoffice-operaciones.patch`) → H15.S4.M2 A MEDIAS. Sigue A MEDIAS H4.S1.M2 (`dart analyze`). R10-26 productor y R10-31: EJEC-13.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
@@ -151,6 +151,12 @@ eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda c
 
 | ID | Qué se logró (observable) | Comando | Resultado |
 |---|---|---|---|
+| H15.S1.M1–M2 | **R10-28**: un fallo del proveedor fuera de «no ejecutada» (o sin código) se graba TIMEOUT y la anulación queda ANULACION_PENDIENTE | `integrationTest --tests '*CU28*' --tests '*CU133*'` | rojo 3/5 antes, PASS 96/0 · `evidencia/h15-r28-{rojo,verde}.txt` |
+| H15.S2.M1 | Esquema P-25b (`revisa_a_id`, `EN_REVISION`, uq parcial, R-DES-08) sin deriva | `generar_ddl.py` ×2 + `aplicar.sql` ×2 + humo | PASS · `evidencia/h15-p25b-esquema.txt` |
+| H15.S2.M2–M3 | **R10-27 / P-25b**: RECHAZADA → re-registro → EN_REVISION → segundo operador decide; quien rechazó 403; una revisión concurrente gana | `integrationTest --tests '*CU18*'` | rojo 9/11 en código viejo, PASS 40/40 · `evidencia/h15-p25b-r29-r30-{rojo,verde}.txt` |
+| H15.S3.M1–M2 | **R10-29** misma clave concurrente → la decisión; **R10-30** clave de otro operador u otra decisión → 409 AP-CU18-16 | ídem | ídem |
+| H15.S4.M1 | **R10-26 (consumidor)**: pacto identidad→entregas del acto sin monto + prueba de contrato | `contractTest --rerun` | PASS 4/4, rojo con el pacto mutado · `evidencia/h15-r26-contrato-consumidor.txt` |
+| H15.S5.M1 | Regresión entregas | `./gradlew :servicios:entregas:check webTest integrationTest contractTest testBarrido --rerun-tasks` | PASS 62/102/185/4/2 · `evidencia/h15-regresion.txt` |
 | H0.S1.M1 | Línea de base de `entregas` en `dev`: 49/65/76 verdes | `./gradlew :servicios:entregas:test webTest integrationTest` | PASS · `evidencia/h0-base-entregas.txt` |
 | H1.S1.M1–M2 | **R1**: quien autorizó la entrega y quiere emitir su orden recibe **422 AP-CU22-04** y no se crea orden; otra persona emite y queda en `entrega_fondo.ejecutada_por`; la base lo respalda (`ck_entrega_segregacion`) | `integrationTest --tests '*CU28SeparacionYRetencionTest*'` | rojo antes (`evidencia/h1-rojo-antes.txt`), PASS después (`evidencia/h1-h3-verde-despues.txt`) |
 | H1.S2.M1–M2 | **R2**: el servidor decide la retención desde el fondeo del pozo de **esa** entrega (`FONDEADO`, sin pendiente, misma moneda, cubre el neto). Entrega sin fondeo + `saldoRetenido:true` del cliente → **422 AP-CU28-04**; pozo fondeado + `saldoRetenido:false` → la orden sale | ídem + `webTest` | rojo antes, PASS después |
@@ -206,6 +212,12 @@ eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda c
 | H14.S4.M1 | Regresión de la rama | `./gradlew :servicios:{entregas,nucleo-financiero}:{check,webTest,integrationTest,testBarrido} --rerun-tasks` | entregas 62/100/169/2, núcleo 112/119/528/4, 0 fallas/omitidas; `ci_pasos.sh` final «FALLOS: ninguno» (`h14-regresion.txt`) |
 
 ## A medias
+
+### H15.S4.M2 — Contrato 2.9.0 y artefactos generados
+- Qué anda: OpenAPI 2.9.0, Postman, catálogo de operaciones (auditoría) y de datos, criterios de la bóveda; `ci_pasos.sh` 14/15 `exit=0`; webTest de AP-CU18-15/16 y del 200 EN_REVISION.
+- Qué no anda: el paso «Catálogo de operaciones sin divergencia» queda rojo: el espejo `apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json` no se actualizó (lote sin `apps/*`; commit denegado).
+- Qué falta exactamente: aplicar `evidencia/h15-apps-backoffice-operaciones.patch` (2 líneas) o correr `python3 scripts/generar_catalogo_operaciones.py`, desde una sesión con permiso sobre `apps/*`.
+- Dónde quedó: rama `claude/mvp-ejec10-entregas-stepup`, compila y la regresión de entregas está verde.
 
 ### H4.S1.M2 — Clientes generados (Angular / Dart)
 - Qué anda: los cuatro clientes se generan (`generarClienteAngular`/`generarClienteDart` de `entregas` y `nucleo-financiero`); los
