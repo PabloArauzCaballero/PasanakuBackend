@@ -1,6 +1,6 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 9 / 10 — 90,0 %.** R7-18 corregido (rojo → verde). B-10: los 13 importes de cumplimiento (5), garantía (1), organizador (2) y tarifas (5), más los 5 precios por cuota de inversiones, viajan con su `moneda`. De paso se corrigieron 2 bugs de dinero que sumaban monedas distintas (garantía y tarifas). Regresión de cada servicio en verde con `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno». Pendiente: aportes y grupos (fuera de alcance), y 3 DECISION_REQUIRED de Pablo.
+> **AVANCE: 10 / 10 — 100,0 %.** R7-18 corregido (rojo → verde). B-10: los 13 importes de cumplimiento (5), garantía (1), organizador (2) y tarifas (5), más los 5 precios por cuota de inversiones, viajan con su `moneda`. De paso se corrigieron 2 bugs de dinero que sumaban monedas distintas (garantía y tarifas). Regresión de cada servicio en verde con `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno». Pendiente: aportes y grupos (fuera de alcance), y 3 DECISION_REQUIRED de Pablo.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
