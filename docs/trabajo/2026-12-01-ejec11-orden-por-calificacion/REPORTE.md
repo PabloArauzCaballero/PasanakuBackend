@@ -1,4 +1,4 @@
-> **AVANCE: 29 / 29 — 100 %.** Peldaño del trabajo: **TESTED** (no VERIFIED de punta a punta: `transparencia` y `grupos` no se ejercitaron juntos en el stack; ver «No cubierto»).
+> **AVANCE: 32 / 32 — 100 %.** Peldaño del trabajo: **TESTED** (no VERIFIED de punta a punta: `transparencia` y `grupos` no se ejercitaron juntos en el stack; ver «No cubierto»).
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
@@ -37,6 +37,8 @@
 | H6.S1.M6 | Regresión de los dos módulos | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check` | BUILD SUCCESSFUL (corrida final, con `contractTest`): grupos 129+181+360+2+3, transparencia 27+55+150+2+4, 0 fallidos; spotless, jacoco y barrido en verde · `ci_pasos.sh` (réplica de la CI) → **FALLOS: ninguno** (`evidencia/h6-ci-pasos.txt`) |
 
 | H7 (REV-11) | R11-00 `CU20Test` partido; R11-02 sin consulta a transparencia para quien no organiza; R11-03 RLS FORCE en la foto (`pol_calificacion_turno_titular`) y detalle leído con la sesión; R11-04 `grupos.yaml` 2.0.0 incompatible con convivencia declarada; R11-06 factor > 2 decimales = sin dato; R11-07 dos cupos → primer turno; R11-08 semilla del rol | regresión `--rerun-tasks` + `ci_pasos.sh` | BUILD SUCCESSFUL (grupos 130+181+363+2+3, transparencia 27+55+150+2+4) · FALLOS: ninguno · `evidencia/h6-regresion.txt`, `evidencia/h6-ci-pasos.txt` |
+
+| H7.S1.M6-M8 (REV-11, 3.ª pasada) | R11-14 `asignadoEn` sale del historial del grupo (igual para todos); R11-15 política `pol_calificacion_turno_auditor` (SELECT a `rol_auditor`) y sesión AUDITOR leen la foto, backoffice/cumplimiento no (lectura del auditor sujeta a R-SEG-02); R11-11 escenario gherkin en CU-20 para `CU20ModalidadTest`; R11-12 javadoc | regresión `--rerun-tasks` + `ci_pasos.sh` | BUILD SUCCESSFUL (grupos 130+181+365+2+3, transparencia 27+55+150+2+4) · FALLOS: ninguno |
 
 ## A medias
 Ninguna.

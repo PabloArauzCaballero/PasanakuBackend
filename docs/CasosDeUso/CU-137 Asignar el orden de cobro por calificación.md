@@ -46,7 +46,7 @@ normas: [Transparencia con el consumidor, RF-19]
 4. Se crea un [[turno]] por período, en ese orden, con `criterio_asignacion = 'REPUTACION'`, `estado = 'PROGRAMADO'`
    y el monto estimado (aporte × cupos).
 5. Por cada cupo se guarda la **foto** de la calificación usada en [[calificacion_turno]] (append-only, `R-GRP-21`,
-   con política de fila: solo la lee su titular): puntaje o sin historial, versión del modelo, fecha de cálculo,
+   con política de fila: la leen su titular y la auditoría): puntaje o sin historial, versión del modelo, fecha de cálculo,
    factores y fecha de ingreso.
 6. Se emite `grupos.turnos_asignados` por outbox (sin puntajes), que consume `entregas`.
 7. Cada integrante ve en el detalle del grupo el **orden de todos** (`integrantes[].turno`), el **criterio**

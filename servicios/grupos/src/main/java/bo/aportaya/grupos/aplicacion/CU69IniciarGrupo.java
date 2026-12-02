@@ -28,8 +28,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-69 · El organizador inicia el grupo al 75 % (decision del dueño 2026-10-30). Es la transicion
- * {@code ABIERTO_A_INSCRIPCION → CONFORMADO} pedida por quien organiza, con su renglon en el historial de estados: la
- * otra forma de llegar a CONFORMADO es la ultima firma con todos los cupos ocupados ({@link CU69FirmarReglamento}).
+ * {@code ABIERTO_A_INSCRIPCION → CONFORMADO} pedida por quien organiza, con su renglon en el historial de estados. Es
+ * el UNICO paso a CONFORMADO (ADR-059): la ultima firma con todos los cupos ocupados ya no conforma el grupo
+ * ({@link CU69FirmarReglamento}), lo deja listo para iniciar.
  *
  * <p>Al iniciar el grupo SE ACHICA: {@code cupos_totales} y {@code num_periodos} pasan a ser los cupos OCUPADO, y
  * desde ese momento nadie mas entra por ningun camino ({@link GrupoAbierto}, AP-CU69-17). Los cupos LIBRE dejan de

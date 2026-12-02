@@ -42,8 +42,15 @@ public record OrdenDeCobro(String criterio, OffsetDateTime asignadoEn, MiCalific
         if (!criterios.contains(CU137AsignarOrdenPorCalificacion.CRITERIO)) {
             return new OrdenDeCobro(OrdenDeCobro.SORTEO, null, null);
         }
+        // Dato del GRUPO, no de la persona: el instante del inicio en el historial de estados, el mismo con que se
+        // congelaron las fotos. Asi lo ve igual quien no es titular de ninguna foto (la RLS se la oculta; REV-11
+        // R11-14).
         OffsetDateTime asignadoEn = dsl.fetchOne(
-                        "SELECT min(congelado_en) FROM grupos.calificacion_turno WHERE grupo_id = ?", grupoId)
+                        """
+                        SELECT max(fecha_hora) FROM grupos.historial_estado_grupo
+                         WHERE grupo_id = ? AND estado_anterior = 'ABIERTO_A_INSCRIPCION' AND estado_nuevo = 'CONFORMADO'
+                        """,
+                        grupoId)
                 .get(0, OffsetDateTime.class);
         // Un participante con dos cupos tiene dos fotos iguales: se muestra la de su primer turno (REV-11 R11-07).
         Record mia = dsl.fetchOne(
