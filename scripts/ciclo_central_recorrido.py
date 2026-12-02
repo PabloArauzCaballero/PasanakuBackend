@@ -910,7 +910,10 @@ def reversa_del_aporte(prep: dict) -> None:
     estado_rev = uno(f"SELECT estado FROM nucleo_financiero.reverso_transaccion WHERE transaccion_reverso_id = '{txr}'") if txr else None
     B.linea(f"  reverso {estado_rev}; transaccion espejo en la billetera = {en_billetera}")
     nuevos = mayor_desde(marca, "asientos generados por la reversa")
-    original = uno(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE origen_id = '{tx}' AND origen_tipo = 'PAGO'")
+    # El original es el asiento «Aporte cobrado» de esa transaccion. Desde B-47 el contra-asiento comparte el origen_id (la
+    # transaccion reversada), asi que contar por origen_id a secas cuenta tambien el contra-asiento (EJEC8, TEST_BUG del guion).
+    original = uno(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE origen_id = '{tx}' AND origen_tipo = 'PAGO' "
+                   f"AND glosa LIKE 'Aporte cobrado,%'")
     espejo = all(d == h for _, _, _, d, h in nuevos) and len(nuevos) >= 1
     firma = (f"solicitar {sol.estado}; misma persona {misma.estado} {misma.get('codigo')}; otra persona {aut.estado}; otra vez {otra.estado} "
              f"{otra.get('codigo')}; reverso={estado_rev}; espejo en billetera={en_billetera}; contra-asientos en el mayor={len(nuevos)}")
@@ -1032,8 +1035,6 @@ ESPERADOS = {  # paso: (estado, firma exacta, defecto que lo explica)
     "P6·acreditacion": ("BLOCKED", "orden=ENVIADA_A_PROVEEDOR entrega=AUTORIZADA; POST /desembolsos/{id}/respuesta 410 AP-CU28-08",
                         "sin webhook firmado del proveedor de desembolsos (F3.L2.M02)"),
     "Traza": ("FAIL", "aportes=si kafka=si nucleo=sin-traza", "B5 el consumidor Kafka de nucleo-financiero no toma el trace_id"),
-    "Reversa": ("FAIL", "solicitar 201; misma persona 422 AP-CU14-02; otra persona 201; otra vez 422 AP-CU14-05; reverso=EJECUTADO; "
-                        "espejo en billetera=1; contra-asientos en el mayor=0", "B7 el reverso no genera contra-asiento en el mayor"),
 }
 
 
