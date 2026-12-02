@@ -1,0 +1,31 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [27.094 seconds] - 2026-12-02T00:44:11.575Z
+
+▲ [WARNING] NG8113: Campo is not used within the template of AbrirCaso [plugin angular-compiler]
+
+    /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+      22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+         ╵                      ~~~~~
+
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 /home/user/PasanakuBackend/apps/backoffice
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: Window's confirm() method
+Not implemented: Window's confirm() method
+
+ Test Files  204 passed (204)
+      Tests  1454 passed (1454)
+   Start at  00:44:11
+   Duration  38.40s (transform 3.62s, setup 743ms, import 2.11s, tests 34.62s, environment 399ms)
+
+EXIT 0

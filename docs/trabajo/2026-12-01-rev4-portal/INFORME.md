@@ -1,8 +1,8 @@
 # Informe R4 — revisión ultra estricta de `claude/mvp-ejec4-portal-ciclo`
 
-> **VEREDICTO GLOBAL: FAIL (no se puede integrar la mesa de entregas tal como está).** Hallazgos: **Bloqueante 0 · Alta 5 · Media 7 · Baja 3** (15).
+> **VEREDICTO GLOBAL: FAIL (no se puede integrar la mesa de entregas tal como está).** Hallazgos: **Bloqueante 0 · Alta 4 · Media 8 · Baja 4** (16). Revisado hasta `a7cf91f9` (ver [Adenda](#adenda--cabeza-a7cf91f9-ux-p-01)).
 
-- Fecha: 2026-12-02 · Rama revisada: `claude/mvp-ejec4-portal-ciclo` @ `4fb3359c` contra `origin/dev` @ `da44e755`
+- Fecha: 2026-12-02 · Rama revisada: `claude/mvp-ejec4-portal-ciclo` @ `4fb3359c` y luego `a7cf91f9` (UX-P-01), contra `origin/dev` @ `da44e755`
 - Revisora: sesión R4 (no corrige código de producto). Plan: [PLAN.md](./PLAN.md) · Reporte: [REPORTE.md](./REPORTE.md)
 - Evidencia propia: `evidencia/` (salidas `r4-*.txt`, capturas `evidencia/capturas/r4-*.png`, la prueba de reproducción usada
   `evidencia/revision-r4.e2e.ts.txt`, que se corrió como `apps/backoffice/e2e/revision-r4.e2e.ts` y se borró después).
@@ -22,7 +22,7 @@
 | 2f | e2e mesa contra doble | **PASS** | 3/3 `--retries=0`. |
 | 2g | e2e real (A/B/C, recorrido H2) | **BLOCKED** | No reproducible desde el repo: el proxy multi-servicio usado no está commiteado (`proxy.real-local.json` solo enruta a identidad :8081), y operadores `OP_*` con TOTP y `MESA_*` salen de SQL manual con secretos en el scratchpad de otra sesión. Ver R4-04. |
 | 3 | Mesa de entregas (dinero por id, confirmación, step-up, bloqueo, idempotencia, quién autorizó, separación de funciones) | **FAIL** | Confirmación y bloqueo: PASS. Idempotency-Key por contenido: PASS. Importes del fondeo: salen de la respuesta del backend, no del state ni del cliente: PASS. **Autorizar a ciegas** (R4-03), **sin step-up** (R4-12), **separación de funciones solo en la UI y en memoria** (R4-01, viola 95.6.1). «Quién autorizó»: se ve solo en la sesión que autorizó (signal en memoria), no al emitir por enlace. |
-| 4 | UX-P-01 retiros | **FAIL** (no aplicado) | Reproducido por enlace directo sin state: 0 importes, sin diálogo, 1 clic = 1 POST, sin step-up. `retiros/` no figura en el diff. UX-P-03..10 y UX-P-06: sin rastro en diff, PLAN ni REPORTE (R4-02). |
+| 4 | UX-P-01 retiros | @`4fb3359c` **FAIL** · @`a7cf91f9` **PASS contra doble** con residuos | En `4fb3359c`: 0 importes, sin diálogo, 1 clic = 1 POST. En `a7cf91f9`: la orden se lee de la bandeja del servidor, 4 estados, confirmación con el neto; reproducido por enlace directo sin state. Residuo: más allá de 1000 órdenes afirma «no está esperando» (R4-02). Step-up: la decisión de no simularlo en el cliente es **correcta** (R4-12). UX-P-03..10 y UX-P-06: declarados TODO en el REPORTE de `a7cf91f9`. |
 | 5 | ≥20 capturas | **FAIL** | 20 miradas (lista abajo). Defectos: total engañoso, CON_PENDIENTE que invita a autorizar, UUID truncados sin eco en el diálogo, tipografía literal, capturas reales previas a los arreglos. |
 | 6 | e2e: locators, waits, consola/red, etiqueta del doble | **FAIL** (parcial) | Locators por rol/etiqueta: PASS. Sin `waitForTimeout`: PASS. Doble etiquetado: PASS. **Consola/red**: se filtran todos los 4xx y la red no se afirma (R4-05). |
 | 7 | Importes: decimal exacto + moneda | **PASS** | Sin `parseFloat`/`Number(`/`toFixed` en la mesa; cadena decimal + moneda al `ap-desglose-de-cobro`; total oculto si las monedas difieren (`paso-fondeo.ts:94-99`). |
@@ -81,7 +81,8 @@ ordenes emitidas por quien autorizó: 1
 - Por qué: regla 95.6.1 / 96.5.1 (la UI no es barrera), 91 (debido control en desembolsos), R-SEG-04. El contrato ya declara `AP-CU22-04 SEGREGACION_INCUMPLIDA`. El ejecutor lo declaró (R1) pero la UI lo presenta como control y el e2e «correcto» corre las tres operaciones con una sola persona.
 - Corrección: `entregas` debe rechazar con `AP-CU22-04` cuando `emisor == autorizada_por` (y fondeador == autorizador si aplica); test de API negativo. El front no se integra hasta eso; mientras, el texto `orden.segregacion` no debe sugerir que la pantalla lo impide.
 
-### R4-02 · Alta · UX-P-01 (retiros) no aplicado; UX-P-03..10 y UX-P-06 sin rastro
+### R4-02 · Media (era Alta en `4fb3359c`) · UX-P-01: corregido en `a7cf91f9`, con residuos
+- **Estado en `a7cf91f9`**: ver la Adenda. Lo que sigue describe `4fb3359c`.
 - Dónde: `apps/backoffice/src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.ts:119` (importes desde `router.currentNavigation()?.extras.state` → `null` en enlace directo), `:150-169` (`enviar()` hace el POST sin paso de confirmación ni step-up). Archivos fuera del diff.
 - Reproducción (doble): `/operacion/retiros/<uuid>` sin state → 0 importes, 0 diálogos, 1 POST con un clic. Captura `evidencia/capturas/r4-retiro-autorizado-sin-confirmar-1440-light.png` («Registrando…» sin haber visto monto ni confirmado).
 - Además `entregas/dominio/envio-de-mesa.ts:30` afirma «el mismo [ciclo] de la aprobación de retiros: revisar → confirmar», falso: retiros no tiene confirmación.
@@ -172,3 +173,70 @@ Contraste y foco: el foco visible se ve en `invitacion-errores` (anillo verde); 
 - Lector de pantalla y navegación completa por teclado de la mesa (solo se leyó el e2e que lo afirma).
 - Capturas no miradas: 46 de `capturas/`, 36 de `capturas-doble/`, 35 de `capturas-ciclo/`, 16 de `capturas-a01/`.
 - Asientos del mayor / regla 91.6: la mesa no genera asientos (declarado por el ejecutor); no verificable acá.
+
+## Adenda — cabeza `a7cf91f9` (UX-P-01)
+
+Pedido de la orquestadora: revisar hasta `a7cf91f9` (commit `fix(backoffice): UX-P-01 …`), reproducir el enlace directo sin
+state y evaluar la decisión de no agregar step-up en el cliente. Delta `4fb3359c..a7cf91f9`: solo `apps/backoffice/**/retiros/**`,
+`e2e/retiro-aprobacion.e2e.ts` y docs de ejec4 (alcance PASS). La mesa de entregas no cambió: R4-01, R4-03..R4-11 siguen igual.
+
+### Gates en `a7cf91f9` (reproducidos)
+
+```text
+$ npx ng test --include='src/app/rutas/operacion/retiros/**/*.spec.ts' --watch=false   → evidencia/r4b-unit-retiros.txt
+ Test Files  4 passed (4)
+      Tests  27 passed (27)
+EXIT 0
+$ yarn typecheck → EXIT 0 · yarn lint → TODO OK EXIT 0                                     → r4b-typecheck.txt, r4b-lint.txt
+$ yarn test:front
+ Test Files  204 passed (204)
+      Tests  1454 passed (1454)
+EXIT 0                                                                                       → r4b-test-front.txt
+$ yarn test:a11y
+ Test Files  48 passed (48)
+      Tests  102 passed (102)
+EXIT 0                                                                                       → r4b-test-a11y.txt
+$ npx playwright test retiro-aprobacion revision-r4b --retries=0   [CONTRA DOBLE]
+  ✓ retiro-aprobacion › correcto: por enlace directo se ve lo que se decide y se confirma con el neto antes de registrar
+  ✓ retiro-aprobacion › inválido: una orden que ya no está en revisión no se puede decidir
+$ npx playwright test revision-r4b --retries=0   [CONTRA DOBLE, prueba propia: evidencia/revision-r4b.e2e.ts.txt]  → r4b-e2e.txt
+pagina 3 · GETs: 4
+  ✓ límite · la orden en la página 3 se encuentra por enlace directo
+pagina 11 · texto del resumen: Esta orden no está esperando una segunda firma: ya se resolvió, no existe o no la necesita. No hay nada que decidir.…
+pagina 11 · GETs: 11 · mensaje: «no está esperando una segunda firma» (falso: sí está, en la página 11)
+  ✓ límite · la orden en la página 11 (más de 1000 en revisión) se informa como «no está esperando»
+503 · dialogos: 0 · POST: 0 · crudo visible: 0
+  ✓ inválido · la bandeja responde 503: error accionable y no se envía nada
+  3 passed (41.6s)  EXIT 0
+```
+
+(Mi primera versión del doble contaba páginas por número de GET y daba un falso «hallada»; se corrigió para leer el cursor
+`despuesDeId`. Lo de arriba es la corrida corregida.)
+
+### Veredicto UX-P-01 en `a7cf91f9`: **PASS contra doble**, con residuos
+- Importes del servidor por id, no del state: PASS (`retiros/dominio/cu11-retiros-en-revision.ts:43-56`, enlace directo reproducido).
+- Confirmación con el neto antes del POST: PASS (`pantalla-de-aprobacion-de-retiro.ts:88,147-150`; captura `capturas-ux-p-01/r2-confirmacion-390-dark.png`: «Se autoriza el pago neto de Bs 1.496,50…»).
+- Cuatro estados: cargando / hallada / no está / error con «Volver a buscar la orden»: PASS (`evidencia/capturas/r4b-retiro-bandeja-503-1440-light.png`; el 503 no muestra el crudo ni abre el diálogo).
+- Botón bloqueado mientras se envía: PASS (sin cambios).
+- No cubierto: backend real (ningún retiro real se aprobó por esta vía); la cuenta de destino y su titular siguen sin verse (la bandeja no los publica; la tarjeta lo dice).
+
+### Hallazgos nuevos o reclasificados en `a7cf91f9`
+
+**R4-02 (residuo) · Media · Más de 1000 órdenes en revisión ⇒ afirma «no existe»**
+- Dónde: `retiros/dominio/cu11-retiros-en-revision.ts:36,47-54` (`PAGINAS_MAXIMAS_DE_BUSQUEDA = 10`, devuelve `null` al agotar) + `textos.ts:39` («ya se resolvió, no existe o no la necesita»).
+- Reproducción: doble con la orden en la página 11 → 10 GET de búsqueda, mensaje «no está esperando una segunda firma». Captura `evidencia/capturas/r4b-retiro-pagina-11-no-esta-1440-light.png`.
+- Por qué: es una afirmación falsa sobre el estado de una orden con dinero. Corrección: distinguir «no la encontré en las primeras 1000» (estado propio, accionable) de «no está en revisión»; de fondo, `GET /billetera/retiros/{id}` en `nucleo-financiero` (DECISION_REQUIRED, ya lo pide UX-P-01 parte).
+- Además el e2e del ejecutor cubre correcto e inválido pero **no el nivel límite** (regla 65.2.3): paginación, tope y error de la bandeja no tienen prueba en `e2e/retiro-aprobacion.e2e.ts`.
+
+**R4-12 (reevaluado) · Media · Step-up: la decisión del ejecutor es correcta; el hueco es del contrato**
+- Hecho verificado: `nucleo-financiero.yaml:1242-1253` `EntradaAprobacionRetiro` tiene `additionalProperties: false` y no declara `evidenciaMfa`; `entregas.yaml` no declara step-up en `autorizarEntrega` ni `emitirOrdenDesembolso`.
+- El mecanismo existe: `identidad.yaml:501-545` (desafío y evidencia JWT de step-up) y `EntradaRetiro.evidenciaMfa` (`nucleo-financiero.yaml:1193-1199`) ya lo usa para **pedir** el retiro.
+- Evaluación: pedir un segundo factor en el cliente sin que el servidor lo verifique sería una barrera que no protege nada (95.6.1) y además rompería el contrato cerrado (mandar `evidenciaMfa` daría 400/422). **Decisión correcta.** Lo que falta es del dueño de `nucleo-financiero` y `entregas`: agregar `evidenciaMfa` a la aprobación del retiro, a `autorizarEntrega` y a `emitirOrdenDesembolso`, y validarlo en el caso de uso (DECISION_REQUIRED con seguridad/negocio). El resumen muestra «Sin segundo factor» del solicitante: con aprobación sin step-up, ninguna de las dos firmas tiene segundo factor en ese caso.
+
+**R4-16 · Baja · Detalles del resumen de retiro**
+- La búsqueda hace un GET de más por carga (página 3 → 4 GET; página 11 → 11 GET con 10 de búsqueda). Sin efecto sobre el dinero; cuesta una consulta por apertura.
+- `resumen-de-retiro.ts:28` muestra «Pedido por» y «Billetera de origen» como UUID, mientras el comentario de `cu11-retiros-en-revision.ts:14-15` dice que la pantalla no los muestra. O se corrige el comentario o se justifica mostrarlos (respuesta mínima, 90.1.8).
+- Con `puedeDecidir=false` (la orden la pidió quien mira), el detalle sigue ofreciendo «Registrar mi decisión»; el servidor la rechaza (AP-CU11-10, mapeado): no es hueco de seguridad, es un botón muerto.
+
+### Capturas miradas en la adenda (3, total 23)
+`capturas-ux-p-01/r2-confirmacion-390-dark.png` (neto en el diálogo, OK) · `capturas-ux-p-01/r1-detalle-del-servidor-1440-light.png` (resumen del servidor, UUID de persona visibles) · `evidencia/capturas/r4b-retiro-bandeja-503-1440-light.png` (error accionable).

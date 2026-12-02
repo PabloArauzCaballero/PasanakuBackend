@@ -1,10 +1,10 @@
-> **AVANCE: 10 / 10 — 100,0 %.**
+> **AVANCE: 11 / 11 — 100,0 %.**
 
 # Reporte — Revisión R4 de `claude/mvp-ejec4-portal-ciclo`
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev4-portal` (solo docs, base `origin/dev`)
 - Peldaño de esta revisión: gates del backoffice **TESTED** (reproducidos acá); comportamiento de la mesa y de retiros **TESTED contra doble** (reproducción propia); e2e real **BLOCKED**.
-- Veredicto global: **FAIL** · Alta 5 · Media 7 · Baja 3 · Bloqueante 0.
+- Veredicto global: **FAIL** · Alta 4 · Media 8 · Baja 4 · Bloqueante 0 (revisado hasta `a7cf91f9`).
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -18,6 +18,7 @@
 | H1.S1.M7 | 20 capturas miradas | — | lista en INFORME |
 | H1.S1.M8 | Revisión de e2e | lectura + salidas del ejecutor | R4-05 |
 | H1.S1.M10 | Push y aviso | `git push -u origin claude/mvp-rev4-portal` · `send_message` | `* [new branch]` · `{"status":"delivered"}` |
+| H1.S1.M11 | Adenda `a7cf91f9`: UX-P-01 PASS contra doble con residuo (tope de 1000 → «no existe»); step-up: decisión correcta, hueco de contrato | `npx playwright test revision-r4b --retries=0` · gates | 3/3 · typecheck 0 · lint 0 · 1454 · 102 → `evidencia/r4b-*.txt` |
 | H1.S1.M9 | Palabras del reporte vs evidencia | lectura de `REPORTE.md` + `evidencia/*.txt` del ejecutor | R4-04 |
 
 ## A medias
