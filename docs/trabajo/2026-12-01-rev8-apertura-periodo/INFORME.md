@@ -1,6 +1,7 @@
 # Informe REV8 — revisión estricta de EJEC8 (B-15 · apertura de periodos)
+> **Segunda vuelta (33949ce5): FAIL — 1 Alta (R8-13: el consumidor de grupos.periodo_abierto pierde el evento tras ~16 s de fallos; periodo ABIERTO sin cuotas). Ver «Segunda vuelta» al final.**
 
-> **VEREDICTO GLOBAL: PASS CON OBSERVACIONES — 0 Bloqueante · 0 Alta · 5 Media (una es DECISION_REQUIRED y otra preexistente de plataforma) · 7 Baja.**
+> **Primera vuelta (54cfb980): PASS CON OBSERVACIONES — 0 Bloqueante · 0 Alta · 5 Media (una es DECISION_REQUIRED y otra preexistente de plataforma) · 7 Baja.**
 > Ítems: 6 PASS (V1, V2, V3, V4, V7, V8) · 2 FAIL (V6 visibilidad, V9 palabras) · 1 BLOCKED por decisión de negocio (V5).
 
 - Fecha: 2026-12-02 · Rama revisada: `claude/mvp-ejec8-apertura-periodo` @ `54cfb980` contra `origin/dev` @ `da44e755`
@@ -196,3 +197,136 @@ De las Media, R8-04 es decisión de negocio y R8-09 es preexistente y de otro du
 1. (V5/R8-04) ¿Se abre el periodo N si el N-1 tiene impagos o sigue `ABIERTO`? ¿Quién lo cierra y cuándo?
 2. (V5) ¿Se abren periodos 2..N de un grupo `CONFORMADO` que todavía no reveló el sorteo?
 3. (A1 de EJEC8) ¿El periodo 1 se abre al iniciar aunque su `fecha_inicio` sea futura? (derivado de R-GRP-20; razonable, no escrito).
+
+---
+
+# Segunda vuelta — EJEC8 H5 (`54cfb980..33949ce5`)
+
+Las evidencias de esta sección están en `evidencia/v2/`.
+
+> **VEREDICTO SEGUNDA VUELTA: FAIL — 1 Alta (R8-13) · 1 Media nueva (R8-14) · 3 Baja nuevas.** Lo corregido de la primera vuelta
+> está bien hecho y reproducido (R8-01, 02, 03, 05, 06, 07, 08, 11, 12). Pero las cuotas 2..N ahora dependen de un consumidor
+> Kafka que **pierde el evento** cuando falla más de ~16 s. Con eso, R8-01 queda **A MEDIAS**: una caída corta de `aportes` deja el
+> periodo abierto y sin cuotas, sin alerta ni reconciliación.
+
+- Revisado: `claude/mvp-ejec8-apertura-periodo` @ `33949ce5` (6 commits sobre `54cfb980`), probado en un checkout desacoplado;
+  esta rama sigue siendo **solo docs**.
+- Stack real reconstruido desde cero con el código `33949ce5` (16/16 healthy, `nginx -> 200`; `evidencia/v2/v2-stack-arranque.txt`).
+- Cambios temporales **solo para reproducir** (todos revertidos; `git status` limpio antes de volver a esta rama): mutación del
+  `catch` de `ConsumidorDePeriodoAbiertoKafka.java:105-108`, el CU-21 de la bóveda vuelto a su versión de `54cfb980`, y la
+  prueba `CU21Rev8CarreraTest` (fuente en `evidencia/v2/CU21Rev8CarreraTest.java.txt`). En el stack descartable:
+  `REVOKE`/`GRANT INSERT ON aportes.evento_consumido` y adelantar una `fecha_inicio` (doble del reloj, como en P7).
+
+## Gates
+
+| Gate | Resultado | Evidencia |
+|---|---|---|
+| `ci_pasos.sh` (16 pasos de `boveda` + `contratos`) | **PASS** · `FALLOS: ninguno` | `v2-ci-pasos.txt` |
+| Regresión `grupos` `--rerun-tasks integrationTest check` | **PASS** · `BUILD SUCCESSFUL in 3m 49s` · test 128/0 · integrationTest 349/0 · webTest 184/0 · testBarrido 2/0 | `v2-regresion-grupos-raw.txt` |
+| Regresión `aportes` `--rerun-tasks integrationTest check` | **PASS** · `BUILD SUCCESSFUL in 2m 51s` · test 81/0 · integrationTest 181/0 · webTest 106/0 · testBarrido 4/0 | `v2-regresion-aportes-raw.txt` |
+| Recorrido real | P5·apertura, P5, P7, Cuadre **PASS**; P4b·verificación FAIL (B2, ajeno); P6·acreditación BLOCKED (ajeno) | `v2-recorrido.txt` |
+
+## Estado de los hallazgos de la primera vuelta
+
+| ID | Estado | Evidencia reproducida |
+|---|---|---|
+| R8-01 | **A MEDIAS** | El camino feliz funciona en el recorrido real: `P7 PASS — … grupos.periodo_abierto PUBLICADO -> aportes creo 3 cuotas SIN el endpoint manual (marca de consumido=1); mismo mensaje re-entregado por Kafka -> DUPLICADO, cuotas 3, generaciones 1`. **Falla ante un fallo transitorio: ver R8-13.** |
+| R8-02 | CERRADO (métricas solo `TESTED`) | Runtime: `renglones B-15 con traza=sin-traza: 0` de 18; `… traza=ba81d49d-… - B-15 · vuelta de apertura de periodos OK: 0 abierto(s)`. Las métricas no se pudieron leer en runtime: el actuator responde `401` y el stack no tiene `otel-collector`. Quedan cubiertas solo por `AperturaDePeriodosDiariaTest`, que está en la regresión verde. |
+| R8-03 | CERRADO (timeout sin ejercitar) | El tope derivado (`porAbrir + 1`, `AperturaDePeriodos.java:70-76`) tiene su test en la regresión. Ningún test ejercita el `@Transactional(timeoutString=…)` (`:58,64`). |
+| R8-04 | ABIERTO · DECISION_REQUIRED | Sin cambios, como corresponde (Pablo). |
+| R8-05 | CERRADO (código) | `AperturaDePeriodosDiaria.java:65` cron `0 5 * * * *`. El cron por omisión no se observó; en el stack corre el override de cada minuto. |
+| R8-06 / R8-07 / R8-08 | CERRADOS (código + regresión) | `calendario.generar(dsl, grupoId, reloj.hoy())`; `reloj.hoy()` en la apertura; UUID `…00b5`. No se ejercitó en runtime un inicio entre las 20:00 y las 24:00 de Bolivia. |
+| R8-09 | ABIERTO (plataforma) | Se sigue viendo el `%n` literal en los logs de los contenedores. |
+| R8-10 | ABIERTO (sesión de `aportes`) | Sin cambio. |
+| R8-11 | CERRADO | Calendario monótono tras el doble: `1 | 2026-11-24`, `2 | 2026-12-01`, `3 | 2026-12-08` (`v2-fallo-transitorio.txt`). |
+| R8-12 | CERRADO | Las frases del REPORTE están corregidas; `AperturaDePeriodosDiariaTest` cubre éxito, cero aperturas y el `catch`. |
+
+## Preguntas de la orquestadora
+
+**¿Qué pasa si el consumidor procesa la apertura antes de que el periodo sea visible?** — No puede pasar, y lo confirma el diseño.
+El evento sale por outbox en la misma transacción del `UPDATE` (`AperturaDePeriodos.java:82`, `CU69IniciarGrupo.java:137-145`),
+y el relevo publica solo lo que ya hizo commit. Además, `aportes` no lee `grupos`: el evento trae `estado`, fechas y cupos, y
+`validar` rechaza lo que no esté `ABIERTO`. En el recorrido real, P7 pasó sin endpoint manual.
+
+**¿Y si llega fuera de orden?** — Los periodos son independientes: cada evento genera solo las cuotas de su `periodoId`. Para el
+periodo 1 hay tres escritores posibles (`grupo_iniciado`, `periodo_abierto` y el endpoint), y los tres pasan por
+`RegistroDelCalendario` con `ON CONFLICT DO NOTHING` sobre `uq_obligacion_periodo_cupo`. En el recorrido real:
+`P5·apertura … obligaciones del periodo 1=3`.
+
+**¿El endpoint manual y el consumidor pueden duplicar cuotas en carrera?** — No. Reproducido con rol real, tres escritores a la
+vez por ronda (`v2-carrera-resultado.txt`):
+```text
+     12 REV8 mismo-orden creadas[endpoint,consumidor,reemision]=[3, 0, 0] cuotas=3 generaciones=1
+      3 REV8 mismo-orden creadas[endpoint,consumidor,reemision]=[0, 3, 0] cuotas=3 generaciones=1
+```
+15 de 15 rondas dejan 3 cuotas y 1 `aportes.obligaciones_generadas`, sin errores. **Se confirma lo que dice EJEC8.**
+Fuera del contrato actual (cupos en orden inverso en uno de los escritores), el invariante también se mantiene (15/15:
+`cuotas=3 generaciones=1`). Pero aparecen `PSQLException` en 13 de 15 rondas (ver R8-16).
+
+**PRODUCT_BUG de 3 decimales** — Rojo→verde reproducido. Sin `ErrorDeDominio` en el `catch`, `PactoPeriodoAbiertoTest` da
+`tests="2" failures="1"` con `… but was: bo.aportaya.plataforma.dominio.ErrorDeDominio: Un importe no …`; con el arreglo, la
+regresión de `aportes` queda verde. Sin efecto en runtime: las dos excepciones son reintentables para el `DefaultErrorHandler`
+y terminan igual (R8-13). Además, el productor no puede emitir 3 decimales
+(`CalendarioDeAportesRepositorio.java:53-55`, `setScale(Dinero.ESCALA, HALF_EVEN)`). Es endurecimiento del borde, correcto pero
+menor (R8-15).
+
+**Los 5 escenarios nuevos del gherkin de CU-21** — **Corresponden a comportamiento real**: `CU21CuotaDelPeriodoTest` 5/5 verde,
+contra Postgres real con `svc_aportes`. **Se escribieron para pasar el gate**: son copia literal de los `@DisplayName`. Con el
+CU-21 de `54cfb980`, `verificar_criterios.py --servicio aportes` da `5 FALLAS: … prueba sin criterio en la boveda — «Dado el
+periodo 2 …»` (`v2-criterios-sin-escenarios.txt`). El orden fue test → especificación. Uno de ellos promete algo que el sistema
+no cumple: «sin marca de consumido **(el reintento lo vuelve a evaluar)**». El reintento existe solo 4 veces en ~16 s; después
+el mensaje se descarta (R8-13). Ver R8-14.
+
+## R8-13 — Alta — el consumidor de `grupos.periodo_abierto` pierde el evento tras ~16 s de fallos
+
+- **Dónde:** `plataforma/comun-mensajeria/.../ConfiguracionMensajeria.java:61-64`:
+  `DefaultErrorHandler(new ExponentialBackOff(1000, 2.0))` con `setMaxElapsedTime(10000)` y **sin recoverer ni DLT**. Al agotar
+  el backoff registra el error y **confirma el offset**. `ConsumidorDePeriodoAbiertoKafka.java:54` depende de eso para el
+  único camino automático de las cuotas 2..N.
+- **Reproducción 1 (mensaje inválido, Kafka real):** se publicó un `periodo_abierto` sintético con `estado=PROGRAMADO`.
+  `02:23:20 ERROR o.s.k.listener.DefaultErrorHandler … Backoff … attempts=4} exhausted for aportaya.grupos.periodo_abierto-0@0`.
+  El grupo de consumo queda en `CURRENT-OFFSET 1 LOG-END-OFFSET 1 LAG 0` y la marca de consumido en `0`
+  (`v2-rechazo-kafka.txt`).
+- **Reproducción 2 (fallo transitorio, el caso grave):** se quitó a `svc_aportes` el `INSERT` sobre `aportes.evento_consumido`
+  durante unos 80 s (02:25:28 → 02:26:49), y en ese lapso **el trabajo real abrió el periodo 3** del grupo del recorrido:
+  ```text
+  periodo 3 ABIERTO 02:26:04
+  grupos.periodo_abierto | PUBLICADO | 1
+  02:26:16.053 ERROR o.s.k.listener.DefaultErrorHandler [app=aportes traza=sin-traza …] - Backoff … attempts=4} exhausted for aportaya.grupos.perio…
+  aportaya.grupos.periodo_abierto 0 5 5 0          ← lag 0: el mensaje se dio por procesado
+  cuotas del periodo 3 = 0 ; 2 minutos después = 0
+  ```
+  Con el permiso ya restaurado, el periodo 3 sigue **`ABIERTO` y sin una sola cuota**, y nada lo detecta (`v2-fallo-transitorio.txt`).
+  Cualquier caída de `aportes` o de su base de más de ~16 s mientras se abre un periodo produce lo mismo.
+- **Por qué es Alta:** rompe *at-least-once* (regla 98.3.4). Es un periodo en el que nadie cobra, sin alerta ni reconciliación;
+  la única salida es que alguien llame a mano al endpoint de operaciones. El gherkin nuevo de CU-21 afirma lo contrario («el
+  reintento lo vuelve a evaluar»). No es Bloqueante porque no mueve dinero de más y existe esa salida manual.
+- **Corrección:**
+  - (a) Reintento sin tope para errores transitorios, y clasificar como no reintentables solo los de lectura y validación.
+  - (b) Recoverer a DLT (`DeadLetterPublishingRecoverer`) con alerta.
+  - (c) Red de seguridad independiente de Kafka: una vuelta de reconciliación «periodo `ABIERTO` sin obligaciones» que genere
+    con la misma regla idempotente, más una métrica o alerta sobre ese conteo.
+  - Como la configuración es de plataforma y también afecta a `grupo_iniciado`, (a) y (b) son del dueño de
+    `comun-mensajeria`; (c) es de este trabajo.
+
+## Hallazgos nuevos
+
+| ID | Sev. | Archivo:línea | Qué | Reproducción | Corrección |
+|---|---|---|---|---|---|
+| R8-13 | **Alta** | `ConfiguracionMensajeria.java:61-64` · `ConsumidorDePeriodoAbiertoKafka.java:54` | Evento perdido tras ~16 s de fallos: el periodo queda `ABIERTO` sin cuotas, sin alerta | `v2-fallo-transitorio.txt`, `v2-rechazo-kafka.txt` | Ver arriba (a)(b)(c) |
+| R8-14 | Media | `docs/CasosDeUso/CU-21 Cobrar el aporte del período.md:272-291` | Los 5 criterios se copiaron de los tests para pasar `verificar_criterios`. Llevan dato de prueba («Bs 500»), detalle de implementación («no se le pregunta nada a grupos») y una promesa falsa de reintento. Ningún responsable de producto los validó (regla 00.1.6) | `v2-criterios-sin-escenarios.txt` | Que Pablo los valide; reescribirlos en términos de negocio; quitar «el reintento lo vuelve a evaluar» o cumplirlo (R8-13) |
+| R8-15 | Baja | `ConsumidorDePeriodoAbiertoKafka.java:105-108` | El «PRODUCT_BUG» de 3 decimales solo cambia el tipo de excepción: en runtime termina igual (reintento y descarte) y el productor no puede emitirlo | `v2-mutacion-3decimales-raw.txt` | Reclasificarlo como endurecimiento del borde; hacer que la lectura ilegible sea no reintentable y vaya a DLT |
+| R8-16 | Baja | `RegistroDelCalendario` (orden de inserción) | Con dos escritores que traen los cupos en distinto orden aparecen `PSQLException` concurrentes; el invariante se mantiene. Hoy no ocurre porque los dos productores ordenan por `numero`. Sin confirmar el SQLSTATE (probable interbloqueo) | `v2-carrera-resultado.txt` | Ordenar las inserciones por `cupo_id` |
+| R8-17 | Baja | Logs del error del consumidor | La línea `ERROR DefaultErrorHandler` del consumidor sale con `traza=sin-traza`: el `correlation_id` del evento se pierde justo cuando falla (regla 98.5.2) | `v2-fallo-transitorio.txt` | Poner `correlation_id` en el MDC antes de procesar y mantenerlo en el camino de error |
+
+Conteo de la segunda vuelta: **Bloqueante 0 · Alta 1 · Media 1 · Baja 3** nuevas. Siguen abiertas de la primera vuelta: R8-04
+(Pablo), R8-09 (plataforma) y R8-10 (`aportes`).
+
+## No cubierto (segunda vuelta)
+
+- El `@Transactional(timeoutString=…)` disparando de verdad.
+- Las métricas leídas desde un colector o desde el actuator.
+- El cron horario por omisión.
+- Dos contenedores `grupos` reales compitiendo por ShedLock.
+- Caída de Kafka o del relevo de `grupos` (el outbox retiene; no ejercitado).
+- El SQLSTATE exacto de R8-16.

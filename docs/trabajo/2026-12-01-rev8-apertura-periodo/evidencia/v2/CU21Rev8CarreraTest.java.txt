@@ -1,0 +1,63 @@
+package bo.aportaya.aportes;
+
+import bo.aportaya.aportes.aplicacion.CU21AbrirCuotaDelPeriodo;
+import bo.aportaya.aportes.aplicacion.CU21AbrirCuotaDelPeriodo.PeriodoAbierto;
+import bo.aportaya.aportes.aplicacion.CalendarioDelPeriodo;
+import bo.aportaya.plataforma.datos.Datos;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.Test;
+
+/** REV8 · prueba TEMPORAL de revision (no se commitea como test): endpoint || consumidor || re-emision, mismo periodo. */
+class CU21Rev8CarreraTest extends BaseDeCalendario {
+
+    private static final LocalDate LIMITE = LocalDate.of(2026, 6, 12);
+    private static final LocalDate GRACIA = LocalDate.of(2026, 6, 15);
+
+    private String ronda(boolean invertido) throws Exception {
+        var p = fixtura.periodoAbierto(3, LIMITE, GRACIA);
+        var periodo = afirma(p, LIMITE, GRACIA);
+        var cupos = new ArrayList<>(periodo.cupos());
+        if (invertido) Collections.reverse(cupos);
+        var otroOrden = new CalendarioDelPeriodo.Periodo(periodo.periodoId(), periodo.grupoId(), periodo.numero(),
+                periodo.estado(), periodo.fechaLimitePago(), periodo.fechaFinGracia(), List.copyOf(cupos));
+        var abridor = new CU21AbrirCuotaDelPeriodo(new Datos(dsl), consumidos, generador());
+        CountDownLatch largada = new CountDownLatch(1);
+        List<Supplier<Object>> tareas = List.of(
+                () -> transaccion.execute(t -> { dsl.execute("SET LOCAL ROLE svc_aportes");
+                        return generador().generar(p.periodoId(), contextoDe(UUID.randomUUID())).creadas(); }),
+                () -> transaccion.execute(t -> { dsl.execute("SET LOCAL ROLE svc_aportes");
+                        return abridor.procesar(new PeriodoAbierto(UUID.randomUUID(), UUID.randomUUID(), otroOrden)).creadas(); }),
+                () -> transaccion.execute(t -> { dsl.execute("SET LOCAL ROLE svc_aportes");
+                        return abridor.procesar(new PeriodoAbierto(UUID.randomUUID(), UUID.randomUUID(), periodo)).creadas(); }));
+        List<CompletableFuture<Object>> fs = new ArrayList<>();
+        for (var tarea : tareas) {
+            fs.add(CompletableFuture.supplyAsync(() -> {
+                try { largada.await(10, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                try { return tarea.get(); } catch (RuntimeException e) {
+                    Throwable r = e; while (r.getCause() != null) r = r.getCause();
+                    return "EXC:" + r.getClass().getSimpleName();
+                }
+            }));
+        }
+        largada.countDown();
+        List<Object> res = new ArrayList<>();
+        for (var f : fs) res.add(f.get(60, TimeUnit.SECONDS));
+        int cuotas = contar("SELECT count(*)::int FROM aportes.obligacion_aporte WHERE periodo_id = ? AND tipo = 'APORTE_PERIODICO'", p.periodoId());
+        return "creadas[endpoint,consumidor" + (invertido ? "(invertido)" : "") + ",reemision]=" + res
+                + " cuotas=" + cuotas + " generaciones=" + eventosDeGeneracion(p.periodoId());
+    }
+
+    @Test
+    void carrera() throws Exception {
+        for (int i = 0; i < 15; i++) System.out.println("REV8 mismo-orden " + ronda(false));
+        for (int i = 0; i < 15; i++) System.out.println("REV8 invertido " + ronda(true));
+    }
+}

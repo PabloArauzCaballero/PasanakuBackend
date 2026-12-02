@@ -1,4 +1,4 @@
-> **AVANCE: 10 / 10 — 100 %.** Veredicto de la revisión: PASS CON OBSERVACIONES (0 Bloqueante, 0 Alta, 5 Media, 7 Baja; V6 y V9 FAIL; V5 BLOCKED por decisión de negocio).
+> **AVANCE: 18 / 18 — 100 %.** Segunda vuelta (EJEC8 @33949ce5): FAIL por 1 Alta (R8-13: evento `grupos.periodo_abierto` perdido tras ~16 s de fallos → periodo ABIERTO sin cuotas); primera vuelta: PASS con observaciones.
 
 # Reporte — REV8 · revisión estricta de EJEC8 (apertura de periodos, B-15)
 
@@ -24,6 +24,19 @@
 
 Regresión de `grupos` reproducida: `BUILD SUCCESSFUL in 2m 39s` · test 125/0 · integrationTest 345/0 · webTest 184/0 · testBarrido 2/0.
 
+## Completado — segunda vuelta
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H2.S1.M1 | Diff H5 revisado | `git diff --stat 54cfb980..33949ce5` | 33 archivos; INFORME §Segunda vuelta |
+| H2.S1.M2 | Gates de CI | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | PASS `FALLOS: ninguno`, `evidencia/v2/v2-ci-pasos.txt` |
+| H2.S1.M3 | Regresión | `./gradlew --rerun-tasks -p servicios/{grupos,aportes} integrationTest check` | PASS grupos 128/349/184/2 y aportes 81/181/106/4, 0 fallidos |
+| H2.S1.M4 | Recorrido real | `python3 scripts/ciclo_central_recorrido.py` | P7 PASS sin endpoint manual; `evidencia/v2/v2-recorrido.txt` |
+| H2.S1.M5 | Carrera | `CU21Rev8CarreraTest` (temporal) | 15/15 rondas: cuotas=3, generaciones=1 |
+| H2.S1.M6 | Kafka real: rechazo y fallo transitorio | `kafka-console-producer` + REVOKE/GRANT en el stack descartable | FAIL del producto (R8-13 Alta): lag 0, cuotas 0 |
+| H2.S1.M7 | 3 decimales y gherkin | mutación del `catch`; `verificar_criterios.py` con el CU-21 anterior | rojo 2/1 → verde; 5 FALLAS sin los escenarios |
+| H2.S1.M8 | Informe publicado | `git ls-remote` | ver commit |
+
 ## A medias
 
 ninguna
@@ -33,6 +46,8 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | Correcciones R8-01..R8-12 | TODO (no es de esta sesión: revisión sin cambios de producto) | dueño de `grupos` (R8-01,02,03,05,06,07,08), `aportes` (R8-10), plataforma (R8-09), guion (R8-11), EJEC8 (R8-12) |
+| R8-13 (Alta, segunda vuelta) | TODO | dueño de `comun-mensajeria` (reintento/DLT) y EJEC8 (reconciliación «periodo ABIERTO sin obligaciones») |
+| R8-14 (Media) | TODO — DECISION_REQUIRED | Pablo valida los 5 criterios de CU-21 |
 | R8-04 / V5 | BLOQUEADO — DECISION_REQUIRED | Pablo: regla de apertura con N-1 impago y grupos sin sorteo |
 
 ## Evidencia
@@ -48,6 +63,8 @@ Barrido de datos personales: las únicas coincidencias de 8 dígitos son fragmen
 Ver INFORME §No cubierto (ShedLock con dos contenedores, carrera endpoint/consumidor de la cuota 1, cron por omisión, R8-06 en runtime, otros 14 servicios).
 
 ## Desvíos del plan
+
+- Segunda vuelta: se probó el código de EJEC8 en un checkout desacoplado de `33949ce5`; un `git merge` accidental de esa rama sobre esta se deshizo con `git reset --hard origin/claude/mvp-rev8-apertura-periodo` antes de cualquier commit (esta rama sigue siendo solo docs). Inyección de fallos en el stack descartable: `REVOKE`/`GRANT INSERT ON aportes.evento_consumido`.
 
 - Se levantó `dockerd` y el stack completo (el plan contemplaba BLOCKED si no había daemon).
 - La prueba extra se renombró a `CU21Rev8…` porque el corredor `integrationTest` solo toma `CU*Test`.
