@@ -3,6 +3,7 @@ package bo.aportaya.notificaciones.infraestructura;
 import bo.aportaya.notificaciones.dominio.Canal;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -91,7 +92,8 @@ public class EnvioRepositorio {
                         DSL.field("c.intentos", Short.class).as("intentos"),
                         DSL.field("e.canal", String.class).as("canal"),
                         DSL.field("e.destinatario", String.class).as("destinatario"),
-                        DSL.field("e.max_intentos", Short.class).as("max_intentos"))
+                        DSL.field("e.max_intentos", Short.class).as("max_intentos"),
+                        DSL.field("e.clave_idempotencia", String.class).as("clave_idempotencia"))
                 .from(DSL.table(DSL.name("notificaciones", "cola_envio")).as("c"))
                 .join(DSL.table(DSL.name("notificaciones", "envio_notificacion"))
                         .as("e"))
@@ -111,7 +113,37 @@ public class EnvioRepositorio {
                         fila.get("intentos", Short.class),
                         Canal.valueOf(fila.get("canal", String.class)),
                         fila.get("destinatario", String.class),
-                        fila.get("max_intentos", Short.class)));
+                        fila.get("max_intentos", Short.class),
+                        fila.get("clave_idempotencia", String.class)));
+    }
+
+    /**
+     * Reserva lo tomado: {@code intentos + 1} y {@code bloqueada_hasta}, en la misma transaccion corta que lo tomo
+     * (CU-83 paso 2). Se confirma ANTES de enviar: si el envio o el registro del resultado fallan despues, el
+     * intento ya quedo contado y la reserva vence sola. Sin esto, un fallo deshacia tambien el contador y el envio
+     * nunca llegaba a cola muerta (R9-02).
+     */
+    public void reservar(DSLContext dsl, Collection<UUID> colaIds, OffsetDateTime hasta) {
+        if (colaIds.isEmpty()) {
+            return;
+        }
+        dsl.update(DSL.table(DSL.name("notificaciones", "cola_envio")))
+                .set(DSL.field("intentos", Short.class), DSL.field("intentos", Short.class).plus(1))
+                .set(DSL.field("bloqueada_hasta", OffsetDateTime.class), hasta)
+                .where(DSL.field("id", UUID.class).in(colaIds))
+                .execute();
+    }
+
+    /**
+     * Devuelve el envio a la cola sin tocar {@code envio_notificacion}: es lo que se puede hacer cuando registrar el
+     * resultado fallo, sea cual sea la causa. El intento ya esta contado (ver {@link #reservar}).
+     */
+    public void liberar(DSLContext dsl, UUID colaId, OffsetDateTime disponibleEn) {
+        dsl.update(DSL.table(DSL.name("notificaciones", "cola_envio")))
+                .set(DSL.field("disponible_en", OffsetDateTime.class), disponibleEn)
+                .setNull(DSL.field("bloqueada_hasta"))
+                .where(DSL.field("id", UUID.class).eq(colaId))
+                .execute();
     }
 
     public void marcarEnviado(DSLContext dsl, UUID envioId, String idMensajeProveedor, OffsetDateTime momento) {
@@ -127,13 +159,8 @@ public class EnvioRepositorio {
     }
 
     public void reprogramar(DSLContext dsl, UUID colaId, UUID envioId, OffsetDateTime proximoIntento, String error) {
-        dsl.update(DSL.table(DSL.name("notificaciones", "cola_envio")))
-                .set(DSL.field("disponible_en", OffsetDateTime.class), proximoIntento)
-                .set(
-                        DSL.field("intentos", Short.class),
-                        DSL.field("intentos", Short.class).plus(1))
-                .where(DSL.field("id", UUID.class).eq(colaId))
-                .execute();
+        // El intento de la cola ya lo conto la reserva: aca solo se reprograma y se suelta.
+        liberar(dsl, colaId, proximoIntento);
         dsl.update(DSL.table(DSL.name("notificaciones", "envio_notificacion")))
                 .set(DSL.field("codigo_error", String.class), error)
                 .set(DSL.field("proximo_reintento_en", OffsetDateTime.class), proximoIntento)
@@ -150,11 +177,21 @@ public class EnvioRepositorio {
         dsl.deleteFrom(DSL.table(DSL.name("notificaciones", "cola_envio")))
                 .where(DSL.field("id", UUID.class).eq(colaId))
                 .execute();
-        dsl.update(DSL.table(DSL.name("notificaciones", "envio_notificacion")))
-                .set(DSL.field("estado", String.class), "FALLIDO")
-                .set(DSL.field("codigo_error", String.class), motivo)
-                .where(DSL.field("id", UUID.class).eq(envioId))
-                .execute();
+        // El estado FALLIDO del envio va en un punto de guardado: si justo esa fila es la que no se puede escribir
+        // (el caso que lo trajo hasta aca), el envio igual sale de la cola viva y queda en cola muerta. Sin esto,
+        // un envio «veneno» volvia a la cola para siempre (R9-02).
+        dsl.execute("SAVEPOINT cola_muerta_estado");
+        try {
+            dsl.update(DSL.table(DSL.name("notificaciones", "envio_notificacion")))
+                    .set(DSL.field("estado", String.class), "FALLIDO")
+                    .set(DSL.field("codigo_error", String.class), motivo)
+                    .where(DSL.field("id", UUID.class).eq(envioId))
+                    .execute();
+            dsl.execute("RELEASE SAVEPOINT cola_muerta_estado");
+        } catch (RuntimeException noSePudoMarcar) {
+            // RuntimeException y no la de jOOQ: con el traductor de Spring llega como otra clase.
+            dsl.execute("ROLLBACK TO SAVEPOINT cola_muerta_estado");
+        }
         dsl.insertInto(DSL.table(DSL.name("notificaciones", "cola_muerta")))
                 .set(DSL.field("id", UUID.class), UUID.randomUUID())
                 .set(DSL.field("envio_id", UUID.class), envioId)
@@ -185,8 +222,15 @@ public class EnvioRepositorio {
                         f.get("costo", BigDecimal.class)));
     }
 
+    /** Lo tomado de la cola; {@code intentos} es el valor ANTES de la reserva. */
     public record EnCola(
-            UUID colaId, UUID envioId, short intentos, Canal canal, String destinatario, short maxIntentos) {}
+            UUID colaId,
+            UUID envioId,
+            short intentos,
+            Canal canal,
+            String destinatario,
+            short maxIntentos,
+            String claveIdempotencia) {}
 
     public record Estado(String estado, short intentos, BigDecimal costo) {}
 }

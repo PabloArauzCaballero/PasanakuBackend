@@ -110,9 +110,9 @@ regresión de transparencia y notificaciones con `--rerun-tasks`.
 ### H2.S2 — R9-02 / B-24 y B-25: despacho de CU-83 sin reenvío infinito
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Tomar-enviar-marcar: reservar el lote (intentos+1, `bloqueada_hasta`) en una transacción corta; enviar FUERA de la base con `envioId` como clave de idempotencia; marcar cada ítem en su propia transacción; si falla la marca, se libera el ítem sin tocar `envio_notificacion`; al tope de intentos, cola muerta (el estado FALLIDO del envío dentro de un savepoint) | con un ítem veneno: el bueno sale 1 vez, el veneno termina en cola muerta | `CU83VenenoRolRealTest` rojo antes / verde después | EN CURSO |
-| H2.S2.M2 | B-25: trabajo programado con ShedLock que llama a `ejecutar()` | el bean existe con `@Scheduled` + `@SchedulerLock`, apagado por propiedad | test que arranca el contexto o verificación del bean + grep de llamadores | TODO |
-| H2.S2.M3 | Tests existentes de CU-83 siguen en verde | suite de notificaciones verde | `gradlew :servicios:notificaciones:integrationTest --rerun-tasks` | TODO |
+| H2.S2.M1 | Tomar-enviar-marcar: reservar el lote (intentos+1, `bloqueada_hasta`) en una transacción corta; enviar FUERA de la base con `envioId` como clave de idempotencia; marcar cada ítem en su propia transacción; si falla la marca, se libera el ítem sin tocar `envio_notificacion`; al tope de intentos, cola muerta (el estado FALLIDO del envío dentro de un savepoint) | con un ítem veneno: el bueno sale 1 vez, el veneno termina en cola muerta | `CU83VenenoRolRealTest` rojo antes / verde después | HECHO — evidencia/h2s2m1-cu83-veneno.txt (antes: 3 lotes deshechos, 3 reenvíos, veneno sin cola muerta; después 2/2) |
+| H2.S2.M2 | B-25: trabajo programado con ShedLock que llama a `ejecutar()` | el bean existe con `@Scheduled` + `@SchedulerLock`, apagado por propiedad | test que arranca el contexto o verificación del bean + grep de llamadores | HECHO — DespachoDeLaCola + CU83DespachoDeLaColaTest 2/2 (misma evidencia) |
+| H2.S2.M3 | Tests existentes de CU-83 siguen en verde | suite de notificaciones verde | `gradlew :servicios:notificaciones:integrationTest --rerun-tasks` | HECHO — notificaciones test 27 + integrationTest 84, 0 fallos |
 
 ### H2.S3 — Media/Baja
 | ID | Microtarea | CA | DoD | Estado |
