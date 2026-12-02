@@ -1,6 +1,6 @@
 # Reporte — B-08: DELETE legítimo sin GRANT en los roles `svc_*` (+ correcciones REV-9)
 
-> **AVANCE: 22 / 22 — 100 %.** Quedan abiertas 3 decisiones de Pablo (ver Pendiente). CU-03 sigue sin
+> **AVANCE: 23 / 23 — 100 %.** Quedan abiertas 3 decisiones de Pablo (ver Pendiente). CU-03 sigue sin
 > funcionar con el rol real hasta que se rediseñe `beneficiario_final`.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec9-grant-delete` (base `dev` da44e755, sin PR)
@@ -53,6 +53,7 @@ vigente filtra `vigente_hasta IS NULL`: `ReputacionRepositorio.puntajeDe` (`:180
 | H2.S1.M1 | R9-01 en la fuente: `<<FK, UQ>>` → `<<FK, IDX>>` en `06_transparencia_reputacion.puml`; R-REP-02 quita `uq_puntaje_reputacion_usuario_id` y crea `uq_puntaje_reputacion_vigente … WHERE vigente_hasta IS NULL`; puntaje y componentes fuera de BORRABLES | `generar_ddl.py` + aplicar ×2 en base existente (con el GRANT y el único viejo) y nueva | PASS — ambas convergen: único viejo ausente, parcial presente, DELETE=false, deriva 0 (`h2s1m1-aplicar.txt`) |
 | H2.S1.M2 | CU-71 cierra la vigencia con UPDATE (`CU71RecalcularPuntaje.java:102`) | `… --rerun --tests '*CU71RecalcularRolRealTest'` (reescrito) | ANTES (código viejo, sql nuevo) 2 rojos `permission denied for table componente_score` → DESPUÉS 3/3: 1 vigente, el anterior con vigencia cerrada, `modelo_id` y desglose entero, sin DELETE (`h2s1m2-cu71-historiza.txt`) |
 | H2.S1.M3 | Tests existentes de CU-71 ajustados al vigente; criterio 3 («el anterior conserva su `modelo_id`») ahora se afirma en la tabla | `gradlew --continue :servicios:transparencia:test :servicios:transparencia:integrationTest --rerun` | PASS — 27 + 153, 0 fallos (`h2s1m2-cu71-historiza.txt`) |
+| H2.S1.M4 | `ReputacionRepositorio.puntajeDe` (`:170`, filtro en `:180`) devuelve solo el vigente; lo usan `ConsultarPuntaje` y el orden por calificación de EJEC-11 | `… --rerun --tests '*CU71RecalcularRolRealTest'` | sin el filtro: `TooManyRowsException` → con el filtro 4/4 (`h2-puntajede-vigente.txt`) |
 | H2.S2.M1 | R9-02/B-24: CU-83 tomar-reservar (tx corta) → enviar fuera de la base con la `clave_idempotencia` del envío → marcar cada envío en su transacción → liberar si la marca falla → cola muerta al tope (estado FALLIDO en savepoint) | `… --rerun --tests '*CU83VenenoRolRealTest'` | ANTES (test de REV-9, código viejo): 3 lotes deshechos, ambos mensajes reenviados 3 veces, veneno `intentos=0` sin cola muerta → DESPUÉS 2/2: el bueno sale 1 vez, el veneno 3 (misma clave) y termina en cola muerta; la reserva ya está confirmada cuando sale el envío (`h2s2m1-cu83-veneno.txt`) |
 | H2.S2.M2 | B-25: `trabajos/DespachoDeLaCola` (`@Scheduled` + `@SchedulerLock`, apagado por propiedad) llama a `ejecutar()` por partición | `CU83DespachoDeLaColaTest` | PASS 2/2 (`h2s2m1-cu83-veneno.txt`) |
 | H2.S2.M3 | Suite de notificaciones con el despacho nuevo | `gradlew --continue :servicios:notificaciones:test :servicios:notificaciones:integrationTest --rerun` | PASS — 27 + 84, 0 fallos |
@@ -79,7 +80,7 @@ H1: `inventario.py` · `h1s1m1-inventario-antes.txt` · `h1s1m2-on-conflict-do-u
 `h1s3m4-CU03CaracterizacionTest.java.txt` · `h1s4m1-cola-envio-orden.txt` · `h1s4m1-CU83CaracterizacionTest.java.txt` ·
 `h1s5m1-verificadores.txt` · `h1s3m5-snapshot-titular-rol-real.txt` · `h1s3m5-aplicar-deriva-gates.txt` · `h1s5m2-regresion.txt`
 H2: `h2s1m1-aplicar.txt` · `h2s1m2-cu71-historiza.txt` · `h2s2m1-cu83-veneno.txt` · `h2s3m1-guardia-no-borrables.txt` ·
-`h2s3m2-snapshot-append-only.txt` · `h2-inventario-despues.txt` · `h2-gates-regresion.txt` · `h2-ci-pasos.txt`
+`h2s3m2-snapshot-append-only.txt` · `h2-inventario-despues.txt` · `h2-gates-regresion.txt` · `h2-ci-pasos.txt` · `h2-puntajede-vigente.txt`
 
 ```text
 $ has_table_privilege(...)   (base existente y base nueva, sql/ de H2 aplicado ×2 — h2s1m1-aplicar.txt)
