@@ -9528,6 +9528,137 @@
     }
   },
   {
+    "id": "src-listarEntregas",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/entregas",
+    "operationId": "listarEntregas",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Bandeja de entregas del backoffice, por vencer primero",
+    "explicacionNegocio": "`bandeja=POR_AUTORIZAR` son las PROGRAMADA y LISTA_PARA_ENTREGA; `bandeja=POR_EMITIR` las AUTORIZADA sin orden viva. Sin `bandeja`, `estados` filtra por estado (lista blanca); sin ninguno, todas. `bandeja` y `estados` no van juntos. Orden determinista (fechaProgramada, entregaId) ascendente; cursor `despuesDeFecha` + `despuesDeId` (juntos o ninguno). Respuesta minima: identificadores e importes, sin cuenta ni datos personales. Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarEntregas",
+      "campos": [
+        {
+          "nombre": "bandeja",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro bandeja"
+        },
+        {
+          "nombre": "estados",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro estados"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDeFecha",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeFecha"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeEntregas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoFecha",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoFecha de la operación"
+        },
+        {
+          "nombre": "proximoId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "bandeja": "1",
+      "estados": "1",
+      "limite": "1",
+      "despuesDeFecha": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoFecha": "2026-10-20",
+      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarEntregas`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-liquidarEntrega",
     "servicio": "src",
     "metodo": "POST",
@@ -9739,6 +9870,272 @@
     }
   },
   {
+    "id": "src-consultarEntrega",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/entregas/{entregaId}",
+    "operationId": "consultarEntrega",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Una entrega, con lo necesario para autorizarla o emitir su orden",
+    "explicacionNegocio": "Beneficiario, grupo, turno, bolsa bruta, deducciones linea por linea, neto, moneda, el fondeo del pozo (quien y cuando), quien autorizo y la orden viva. `puedoAutorizar` y `puedoEmitir` son una ayuda para no ofrecer un boton muerto: el servidor vuelve a decidir al autorizar o emitir. Sin cuenta destino ni datos personales (respuesta minima). Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarEntrega",
+      "campos": [
+        {
+          "nombre": "entregaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro entregaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VistaDeEntrega",
+      "campos": [
+        {
+          "nombre": "entregaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo entregaId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeEntrega",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ANULADA, AUTORIZADA, BLOQUEADA_POR_FONDO_INCOMPLETO, BLOQUEADA_POR_VALIDACION",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "periodoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoId de la operación"
+        },
+        {
+          "nombre": "turnoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo turnoId de la operación"
+        },
+        {
+          "nombre": "cupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cupoId de la operación"
+        },
+        {
+          "nombre": "beneficiarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "participante beneficiario (grupos)"
+        },
+        {
+          "nombre": "fechaProgramada",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fechaProgramada de la operación"
+        },
+        {
+          "nombre": "metodoDesembolso",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo metodoDesembolso de la operación"
+        },
+        {
+          "nombre": "bruto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bruto de la operación"
+        },
+        {
+          "nombre": "deducciones",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "linea por linea; vacia cuando no hay deducciones (el neto es el pozo)"
+        },
+        {
+          "nombre": "totalDeducciones",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo totalDeducciones de la operación"
+        },
+        {
+          "nombre": "neto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo neto de la operación"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "fondeo",
+          "tipo": "FondeoDeLaEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fondeo de la operación"
+        },
+        {
+          "nombre": "autorizadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo autorizadaPor de la operación"
+        },
+        {
+          "nombre": "autorizadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo autorizadaEn de la operación"
+        },
+        {
+          "nombre": "ejecutadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "quien emitio la orden de desembolso"
+        },
+        {
+          "nombre": "ordenViva",
+          "tipo": "OrdenVivaDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ordenViva de la operación"
+        },
+        {
+          "nombre": "puedoAutorizar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puedoAutorizar de la operación"
+        },
+        {
+          "nombre": "puedoEmitir",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puedoEmitir de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "entregaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "entregaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "ANULADA",
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "turnoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "beneficiarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "fechaProgramada": "2026-10-20",
+      "metodoDesembolso": "Ejemplo de texto",
+      "bruto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "deducciones": [
+        {}
+      ],
+      "totalDeducciones": {
+        "monto": {},
+        "moneda": {}
+      },
+      "neto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "moneda": "BOB",
+      "fondeo": {
+        "estado": {},
+        "pozo": {},
+        "confirmado": {},
+        "cubiertoMutual": {},
+        "cubiertoEmpresa": {},
+        "pendiente": {},
+        "fondeadaPor": {},
+        "fondeadaEn": {}
+      },
+      "autorizadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "autorizadaEn": "2026-10-20T14:30:00Z",
+      "ejecutadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ordenViva": {
+        "ordenId": {},
+        "estado": {},
+        "monto": {},
+        "creadaEn": {}
+      },
+      "puedoAutorizar": true,
+      "puedoEmitir": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarEntrega`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-autorizarEntrega",
     "servicio": "src",
     "metodo": "POST",
@@ -9747,7 +10144,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Autorizar la entrega",
-    "explicacionNegocio": "Una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la entrega» es como se entrega mal.",
+    "explicacionNegocio": "Una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la entrega» es como se entrega mal. Exige ENTREGA_AUTORIZAR y, desde 2.3.0, la evidencia step-up de quien autoriza (`evidenciaMfa`, ver la convivencia en la descripcion del contrato).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -9765,14 +10162,14 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "Parametros_autorizarEntrega",
+      "nombre": "EntradaAutorizacionEntrega",
       "campos": [
         {
-          "nombre": "entregaId",
+          "nombre": "evidenciaMfa",
           "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro entregaId"
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "JWT de step-up de quien autoriza (identidad, proposito ADMIN), de un solo uso. Opcional durante la convivencia; obligatorio desde `aportaya.step-up.operadores.exigido-desde`."
         }
       ]
     },
@@ -9803,7 +10200,7 @@
       ]
     },
     "payloadEjemplo": {
-      "entregaId": "ejemplo-uuid"
+      "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "entregaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -10088,7 +10485,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Emitir la orden de desembolso",
-    "explicacionNegocio": "Una orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar (R-DES-02). Dos ordenes de la misma entrega es pagar dos veces, y no se descubre hasta que alguien concilia el extracto.",
+    "explicacionNegocio": "Una orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar (R-DES-02). Dos ordenes de la misma entrega es pagar dos veces, y no se descubre hasta que alguien concilia el extracto. Quien autorizo la entrega no emite su orden (R-SEG-04, AP-CU22-04). El saldo retenido lo decide el servidor desde el fondeo del pozo (2.3.0). Exige ENTREGA_EJECUTAR y, desde 2.3.0, la evidencia step-up de quien emite (`evidenciaMfa`).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -10139,9 +10536,16 @@
         {
           "nombre": "saldoRetenido",
           "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "sin el saldo retenido, desembolsar seria pagar con plata que todavia puede gastarse en otra cosa"
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "IGNORADO desde 2.3.0 (R2): el servidor decide si el saldo esta retenido desde el fondeo del pozo de la entrega; afirmarlo desde el cliente no cambia nada. Se acepta hasta la contraccion para no romper clientes que todavia lo mandan."
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "JWT de step-up de quien emite (identidad, proposito ADMIN), de un solo uso. Opcional durante la convivencia; obligatorio desde `aportaya.step-up.operadores.exigido-desde`."
         }
       ]
     },
@@ -10190,7 +10594,8 @@
       "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "cuentaDestinoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "glosa": "Ejemplo de texto",
-      "saldoRetenido": true
+      "saldoRetenido": true,
+      "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -39590,6 +39995,210 @@
     }
   },
   {
+    "id": "src-consultarRetiro",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/billetera/retiros/{ordenId}",
+    "operationId": "consultarRetiro",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Una orden de retiro, con lo necesario para dar la segunda firma",
+    "explicacionNegocio": "Lo que la bandeja no trae: el destino ENMASCARADO (nunca el numero), el nombre del titular y si coincide con quien retira, cuando se verifico la cuenta de destino por ultima vez (el ultimo cambio de cuenta) y si su ventana de enfriamiento sigue corriendo (regla 91.3.3: cambio de cuenta + retiro inmediato es el fraude mas barato). Exige RETIRO_APROBAR o AUDITORIA_LEER. Cada lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). `puedeDecidir` es false para quien solicito la orden o si ya no esta EN_REVISION: es una ayuda, aprobarRetiro lo vuelve a decidir.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarRetiro",
+      "campos": [
+        {
+          "nombre": "ordenId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro ordenId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VistaDeRetiro",
+      "campos": [
+        {
+          "nombre": "ordenRetiroId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenRetiroId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "cuentaBilleteraId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaBilleteraId de la operación"
+        },
+        {
+          "nombre": "solicitadaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadaPor de la operación"
+        },
+        {
+          "nombre": "solicitado",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitado de la operación"
+        },
+        {
+          "nombre": "costo",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo costo de la operación"
+        },
+        {
+          "nombre": "neto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo neto de la operación"
+        },
+        {
+          "nombre": "mfaVerificado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "si quien SOLICITO presento segundo factor"
+        },
+        {
+          "nombre": "requiereDobleAprobacion",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo requiereDobleAprobacion de la operación"
+        },
+        {
+          "nombre": "solicitadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadaEn de la operación"
+        },
+        {
+          "nombre": "ventanaEnfriamientoHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ventanaEnfriamientoHasta de la operación"
+        },
+        {
+          "nombre": "aprobadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo aprobadaPor de la operación"
+        },
+        {
+          "nombre": "destino",
+          "tipo": "DestinoDeRetiro",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo destino de la operación"
+        },
+        {
+          "nombre": "puedeDecidir",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puedeDecidir de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "ordenId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "ordenRetiroId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "Ejemplo de texto",
+      "cuentaBilleteraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "solicitadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "solicitado": {
+        "monto": {},
+        "moneda": {}
+      },
+      "costo": {
+        "monto": {},
+        "moneda": {}
+      },
+      "neto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "mfaVerificado": true,
+      "requiereDobleAprobacion": true,
+      "solicitadaEn": "2026-10-20T14:30:00Z",
+      "ventanaEnfriamientoHasta": "2026-10-20T14:30:00Z",
+      "aprobadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "destino": {
+        "tipo": {},
+        "entidadFinanciera": {},
+        "enmascarado": {},
+        "titularNombre": {},
+        "titularCoincide": {},
+        "moneda": {},
+        "ultimoCambioEn": {},
+        "bloqueadoHasta": {},
+        "enfriamiento": {}
+      },
+      "puedeDecidir": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarRetiro`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-aprobarRetiro",
     "servicio": "src",
     "metodo": "POST",
@@ -39631,6 +40240,13 @@
           "requerido": false,
           "validacion": "Máx: 500",
           "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "JWT de step-up del aprobador (identidad, proposito ADMIN), de un solo uso. Opcional durante la convivencia; obligatorio desde `aportaya.step-up.operadores.exigido-desde` (1.6.0)."
         }
       ]
     },
@@ -39662,7 +40278,8 @@
     },
     "payloadEjemplo": {
       "desenlace": "AUTORIZADA",
-      "motivo": "Ejemplo de texto"
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "ordenRetiroId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
