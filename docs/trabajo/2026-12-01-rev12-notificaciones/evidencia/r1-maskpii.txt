@@ -1,0 +1,29 @@
+$ ./gradlew :plataforma:comun-web:test --tests "*Rev12MaskPiiTest*" --tests "*PatronDeLogTest*" -i   (Rev12MaskPiiTest = prueba temporal del revisor, no commiteada; datos SINTETICOS)
+<testsuite name="bo.aportaya.plataforma.web.observabilidad.PatronDeLogTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-02T02:54:42.786Z" hostname="v
+<testsuite name="bo.aportaya.plataforma.web.observabilidad.Rev12MaskPiiTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-02T02:54:43.001Z" hostname="
+    REV12 ==== patron #0 SIN excepcion
+    2026-12-02 02:54:43.004 [Test worker] INFO  rev12 [app=rev12 traza=sin-traza cu= usr=] - sintetico: correo a***@example.com cuenta ****6789 token="[PROTEGIDO]" tel +****0001 ci 9999999 LP<LF>
+    REV12 ==== patron #0 CON excepcion (primeras 3 lineas)
+--
+    REV12 ==== patron #1 SIN excepcion
+    {"timestamp":"2026-12-02T02:54:43.010Z","servicio":"rev12","nivel":"INFO","hilo":"Test worker","logger":"rev12","trazaId":"","cu":"","usuarioId":"","mensaje":"sintetico: correo a***@example.com cuenta ****6789 token="[PROTEGIDO]" tel +****0001 ci 9999999 LP","excepcion":""}<LF>
+    REV12 ==== patron #1 CON excepcion (primeras 3 lineas)
+--
+    REV12 ==== patron #1 con trazaId hostil en el MDC
+    {"timestamp":"2026-12-02T02:54:43.015Z","servicio":"rev12","nivel":"INFO","hilo":"Test worker","logger":"rev12","trazaId":"x"}, "inyectado":"si","cu":"","usuarioId":"","mensaje":"hola","excepcion":""}
+    REV12 ==== patron #0 con trazaId con salto de linea
+    2026-12-02 02:54:43.016 [Test worker] INFO  rev12 [app=rev12 traza=linea1
+    FALSA 2026-12-02 INFO usuario=admin cu= usr=] - hola
+    REV12 ==== patron #0 CON excepcion (primeras 3 lineas)
+    REV12 | 2026-12-02 02:54:43.005 [Test worker] INFO  rev12 [app=rev12 traza=sin-traza cu= usr=] - operacion fallida
+    REV12 | java.lang.IllegalStateException: fallo con correo ana.perez@example.com y token: tok-abc-999 y cuenta 10000123456789
+    REV12 | 	at bo.aportaya.plataforma.web.observabilidad.Rev12MaskPiiTest.imprimir(Rev12MaskPiiTest.java:41)
+    REV12 excepcion contiene correo en claro: true
+    REV12 excepcion contiene token en claro: true
+    REV12 excepcion contiene cuenta en claro: true
+    REV12 ==== patron #1 CON excepcion (primeras 3 lineas)
+    REV12 | {"timestamp":"2026-12-02T02:54:43.011Z","servicio":"rev12","nivel":"INFO","hilo":"Test worker","logger":"rev12","trazaId":"","cu":"","usuarioId":"","mensaje":"operacion fallida","excepcion":"java.lang.IllegalStateException: fallo con correo ana.perez@example.com y token: tok-abc-999 y cuenta 10000123456789t	at bo.apo
+    REV12 excepcion contiene correo en claro: true
+    REV12 excepcion contiene token en claro: true
+    REV12 excepcion contiene cuenta en claro: true
+BUILD SUCCESSFUL in 2m 12s

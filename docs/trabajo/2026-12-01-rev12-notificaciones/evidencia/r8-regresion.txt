@@ -1,0 +1,28 @@
+$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5433/pasanaku ./gradlew {:plataforma:comun-mensajeria,:plataforma:comun-web,:servicios:notificaciones}:{check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue
+# (arbol = 250eada37 sin cambios: las pruebas temporales del revisor ya estaban borradas; Postgres de introspeccion efimera en 5433 con sql/aplicar.sql)
+BUILD SUCCESSFUL in 1m 59s
+64 actionable tasks: 64 executed
+EXIT=0
+
+# suma de build/test-results por modulo y corredor:
+plataforma/comun-mensajeria  e2eTest          tests=1 skipped=0 failures=0 errors=0
+plataforma/comun-mensajeria  integrationTest  tests=16 skipped=0 failures=0 errors=0
+plataforma/comun-mensajeria  test             tests=20 skipped=0 failures=0 errors=0
+plataforma/comun-mensajeria  testBarrido      tests=2 skipped=0 failures=0 errors=0
+plataforma/comun-web         contractTest     tests=9 skipped=0 failures=0 errors=0
+plataforma/comun-web         integrationTest  tests=10 skipped=0 failures=0 errors=0
+plataforma/comun-web         test             tests=49 skipped=0 failures=0 errors=0
+plataforma/comun-web         testBarrido      tests=3 skipped=0 failures=0 errors=0
+plataforma/comun-web         webTest          tests=58 skipped=0 failures=0 errors=0
+servicios/notificaciones     integrationTest  tests=95 skipped=0 failures=0 errors=0
+servicios/notificaciones     test             tests=47 skipped=0 failures=0 errors=0
+servicios/notificaciones     testBarrido      tests=2 skipped=0 failures=0 errors=0
+servicios/notificaciones     webTest          tests=47 skipped=0 failures=0 errors=0
+
+# dirigidos (broker real: ColaMuerta, TrazaKafka, CU80AvisosDelCicloKafka):
+ColaMuertaKafkaTest :: tests="2" skipped="0" failures="0" errors="0" :: test/TEST-bo.aportaya.plataforma.mensajeria.ColaMuertaKafkaTest.xml
+TrazaKafkaTest :: tests="1" skipped="0" failures="0" errors="0" :: test/TEST-bo.aportaya.plataforma.mensajeria.TrazaKafkaTest.xml
+CU80AvisosDelCicloKafkaTest :: tests="1" skipped="0" failures="0" errors="0" :: integrationTest/TEST-bo.aportaya.notificaciones.CU80AvisosDelCicloKafkaTest.xml
+CU80AvisosDelCicloTest :: tests="4" skipped="0" failures="0" errors="0" :: integrationTest/TEST-bo.aportaya.notificaciones.CU80AvisosDelCicloTest.xml
+PatronDeLogTest :: tests="3" skipped="0" failures="0" errors="0" :: test/TEST-bo.aportaya.plataforma.web.observabilidad.PatronDeLogTest.xml
+ConsumidorDeAvisosDelCicloKafkaTest :: tests="13" skipped="0" failures="0" errors="0" :: test/TEST-bo.aportaya.notificaciones.consumo.ConsumidorDeAvisosDelCicloKafkaTest.xml
