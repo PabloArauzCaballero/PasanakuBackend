@@ -65,7 +65,7 @@ public class ConsumidorDePeriodoAbiertoKafka {
                 salida.creadas());
     }
 
-    static PeriodoAbierto leer(ConsumerRecord<String, String> registro) {
+    public static PeriodoAbierto leer(ConsumerRecord<String, String> registro) {
         try {
             JsonNode cuerpo = JSON.readTree(registro.value());
             if (cuerpo == null || !cuerpo.isObject()) {

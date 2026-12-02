@@ -39,6 +39,11 @@ normas: [ASFI conciliación y contabilidad, UIF]
    OCUPADOS, importe de cada uno, turno y fechas del reglamento; permiso `ADMIN_PLATAFORMA`, cuyo token viaja en la
    llamada; un periodo inexistente responde `AP-CU21-08`). `aportes` lo consume con tiempo máximo y *circuit breaker*, y
    si no contesta rechaza (flujo alternativo 1a).
+   **Disparo automático (B-15):** `grupos` abre cada período (el 1 al iniciar el grupo; los siguientes el día de su
+   `fecha_inicio`) y en la misma transacción publica el aviso `grupos.periodo_abierto` con ese mismo calendario; al recibirlo,
+   `aportes` genera las obligaciones con las mismas reglas, sin que operaciones las pida. Si el aviso no se llegó a procesar
+   (por ejemplo, `aportes` o su base estuvieron caídos), la **reconciliación de períodos abiertos** de `aportes` lo vuelve a
+   leer cada hora y genera lo que falte, sin duplicar. Esa red alcanza mientras el broker retenga el aviso (7 días por omisión).
 2. El participante elige medio de pago:
    - **saldo** → [[CU-12 Transferir saldo entre billeteras]] hacia la cuenta del grupo;
    - **QR / pasarela** → se emite [[orden_cobro]] con `clave_idempotencia` y
@@ -270,25 +275,40 @@ Dado un evento cuyo período no es el 1
 Cuando se procesa
 Entonces se rechaza: el inicio del grupo abre la cuota 1 y ninguna otra
 
-Dado el periodo 2 de un grupo con tres cupos
-Cuando llega grupos.periodo_abierto
-Entonces nacen sus tres cuotas PENDIENTE de Bs 500, se emite un solo aportes.obligaciones_generadas y no se le pregunta nada a grupos
+Dado un período que se abre con tres cupos ocupados
+Cuando aportes recibe el aviso de apertura del período
+Entonces cada cupo tiene su obligación del período PENDIENTE por el aporte pactado
+Y se avisa una sola vez que las obligaciones se generaron
 
-Dado el mismo mensaje entregado dos veces
+Dado un aviso de apertura que llega dos veces
 Cuando se procesa el segundo
-Entonces responde DUPLICADO y las cuotas, la marca y el evento de generacion siguen siendo uno por cupo, una y uno
+Entonces no se crea ninguna obligación nueva ni se repite el aviso de generación
 
-Dado un periodo re-emitido con otro id (o con la cuota ya abierta por grupo_iniciado)
-Cuando se procesa
-Entonces la unicidad periodo + cupo deja cero cuotas nuevas y no se emite otro evento
+Dado un período cuyas obligaciones ya existen, aunque las haya creado otro camino
+Cuando llega otro aviso de apertura del mismo período
+Entonces no se crea ninguna obligación nueva ni se repite el aviso de generación
 
-Dado un evento cuyo periodo no esta ABIERTO
+Dado un aviso de apertura de un período que no está abierto
 Cuando se procesa
-Entonces se rechaza con AP-CU21-04, sin cuotas y sin marca de consumido (el reintento lo vuelve a evaluar)
+Entonces se rechaza por PERIODO_CERRADO sin crear obligaciones ni darlo por procesado
 
-Dado un evento sin cupos
+Dado un aviso de apertura sin cupos
 Cuando se procesa
-Entonces se rechaza sin cuotas ni marca de consumido
+Entonces se rechaza sin crear obligaciones ni darlo por procesado
+
+Dado un período abierto cuyo aviso de apertura aportes no llegó a procesar
+Cuando corre la reconciliación de períodos abiertos
+Entonces nacen las obligaciones del período, una por cupo
+Y una nueva vuelta no crea ninguna más
+
+Dado un aviso de apertura que aportes ya procesó
+Cuando corre la reconciliación de períodos abiertos
+Entonces no se crea ninguna obligación ni se repite el aviso de generación
+
+Dado un aviso de apertura que no cierra junto a otro válido sin procesar
+Cuando corre la reconciliación de períodos abiertos
+Entonces el que no cierra no crea obligaciones y queda para la próxima vuelta
+Y el válido igual genera las suyas
 ```
 
 ## Ver también

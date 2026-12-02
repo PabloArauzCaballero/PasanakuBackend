@@ -134,3 +134,31 @@ dos veces; y en el recorrido real el periodo 2 se paga sin llamar a `POST /aport
 
 Registrados sin cambio: R8-04 (DECISION_REQUIRED, Pablo; la orquestadora lo registra), R8-09 (plataforma, otro dueño),
 R8-10 (comentario en `CU21AbrirPrimeraCuota`, se deja a la sesión de `aportes` para no chocar).
+
+## H6 — Segunda vuelta de REV-8 (`origin/claude/mvp-rev8-apertura-periodo` @ 6b7da476)
+**CA:** Dado un periodo que `grupos` abrió y cuyo `grupos.periodo_abierto` `aportes` no llegó a procesar (el manejador de
+errores de la plataforma confirmó el offset tras agotar el backoff), cuando corre la reconciliación de `aportes`, entonces
+las cuotas del periodo se crean una sola vez, y otra vuelta no crea nada.
+**DoD:** test de integración (rol real) de la reconciliación en los tres niveles; test de la relectura contra un consumidor
+Kafka simulado (`MockConsumer`, declarado); escenario de REV-8 reproducido en el stack real (quitar el permiso, abrir,
+restaurar → 0 cuotas → reconciliación → 3 cuotas, 1 generación); `ci_pasos.sh` «FALLOS: ninguno»; regresión `--rerun-tasks`.
+**Estado:** EN CURSO
+
+**Decisión de diseño (registrada):** la red de seguridad vive en `aportes` (dueño de las cuotas) y **relee el tópico
+`aportaya.grupos.periodo_abierto` desde el principio** con un consumidor propio que **no confirma offsets**; todo evento sin su
+marca en `aportes.evento_consumido` pasa por el mismo `CU21AbrirCuotaDelPeriodo` (idempotente). Alternativas descartadas:
+(1) endpoint nuevo en `aportes` para que `grupos` pregunte «¿este periodo tiene cuotas?»: obliga a regenerar
+`apps/backoffice/.../operaciones.json` (prohibido tocar `apps/**` en este trabajo); (2) `aportes` le pregunta a `grupos`:
+`aportes` no tiene identidad de servicio (solo `grupos`, `entregas`, `inversiones`, `garantia`); (3) re-emitir periódicamente
+desde `grupos` todo periodo ABIERTO: sin detección, ruido sin fin. **Límite declarado:** depende de la retención del tópico
+(por omisión del broker, 7 días; `base.yml` no la cambia): si `aportes` estuviera caído más que eso, el evento ya no existe.
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | Relectura del tópico (`RelecturaDePeriodosAbiertosKafka`): desde el principio hasta los offsets finales tomados al empezar, sin confirmar, con plazo | lee todo lo publicado antes de empezar, nada después; corta con excepción si pasa el plazo | `:servicios:aportes:test --tests '*RelecturaDePeriodosAbiertos*'` (MockConsumer) | HECHO (`evidencia/h6-aportes-dirigidos.txt`: 4/4 contra MockConsumer) |
+| H6.S1.M2 | Trabajo `ReconciliacionDePeriodosAbiertos` (ShedLock, MDC, métricas, último éxito) que procesa lo releído por `CU21AbrirCuotaDelPeriodo` | evento sin marca → cuotas; con marca → nada; inválido → contado como rechazado sin cortar la vuelta | `:servicios:aportes:integrationTest --tests '*CU21ReconciliacionDePeriodosTest*'` | HECHO (reconciliación 3/3 con rol real; disparador 2/2) |
+| H6.S1.M3 | R8-14: gherkin de CU-21 reescrito en términos de producto (incluida la reconciliación) y las pruebas alineadas a él | `verificar_criterios.py` sin divergencias; sin «el reintento lo vuelve a evaluar» | `python3 scripts/verificar_criterios.py` | HECHO (`verificar_criterios.py` «Sin divergencias»; escenarios reescritos antes de alinear las pruebas) |
+| H6.S1.M4 | Bajas: R8-16 inserciones ordenadas por `cupo_id`; R8-15 reclasificado; R8-17 registrado (plataforma) | regresión verde | regresión de M6 | TODO |
+| H6.S1.M5 | Escenario de REV-8 en el stack real | 0 cuotas tras el fallo; reconciliación → 3 cuotas, 1 generación; otra vuelta → igual | evidencia `h6-escenario-rev8.txt` | TODO |
+| H6.S1.M6 | CI + regresión | «FALLOS: ninguno»; `grupos` y `aportes` en verde con `--rerun-tasks` | salidas pegadas | TODO |
+| H6.S1.M7 | Reporte, push y aviso | rama publicada | `git ls-remote` | TODO |

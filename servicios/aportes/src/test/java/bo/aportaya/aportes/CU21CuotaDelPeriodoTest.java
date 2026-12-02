@@ -61,9 +61,9 @@ class CU21CuotaDelPeriodoTest extends BaseDeCalendario {
     }
 
     @Test
-    @DisplayName(
-            "Dado el periodo 2 de un grupo con tres cupos · Cuando llega grupos.periodo_abierto · Entonces nacen sus tres "
-                    + "cuotas PENDIENTE de Bs 500, se emite un solo aportes.obligaciones_generadas y no se le pregunta nada a grupos")
+    @DisplayName("Dado un período que se abre con tres cupos ocupados · Cuando aportes recibe el aviso de apertura "
+            + "del período · Entonces cada cupo tiene su obligación del período PENDIENTE por el aporte pactado · "
+            + "Y se avisa una sola vez que las obligaciones se generaron")
     void correcto() {
         fixtura.feriado(LocalDate.of(2026, 6, 6), "Dia del Maestro - sintetico de prueba");
         var p = fixtura.periodoAbierto(3, LIMITE, GRACIA);
@@ -82,9 +82,8 @@ class CU21CuotaDelPeriodoTest extends BaseDeCalendario {
     }
 
     @Test
-    @DisplayName(
-            "Dado el mismo mensaje entregado dos veces · Cuando se procesa el segundo · Entonces responde DUPLICADO y las "
-                    + "cuotas, la marca y el evento de generacion siguen siendo uno por cupo, una y uno")
+    @DisplayName("Dado un aviso de apertura que llega dos veces · Cuando se procesa el segundo · Entonces no se crea "
+            + "ninguna obligación nueva ni se repite el aviso de generación")
     void limiteMismoMensajeDosVeces() {
         fixtura.feriado(LocalDate.of(2026, 6, 6), "Dia del Maestro - sintetico de prueba");
         var p = fixtura.periodoAbierto(3, LIMITE, GRACIA);
@@ -101,13 +100,15 @@ class CU21CuotaDelPeriodoTest extends BaseDeCalendario {
     }
 
     @Test
-    @DisplayName(
-            "Dado un periodo re-emitido con otro id (o con la cuota ya abierta por grupo_iniciado) · Cuando se procesa · "
-                    + "Entonces la unicidad periodo + cupo deja cero cuotas nuevas y no se emite otro evento")
+    @DisplayName("Dado un período cuyas obligaciones ya existen, aunque las haya creado otro camino · Cuando llega "
+            + "otro aviso de apertura del mismo período · Entonces no se crea ninguna obligación nueva ni se "
+            + "repite el aviso de generación")
     void limiteOtroIdMismoPeriodo() {
         fixtura.feriado(LocalDate.of(2026, 6, 6), "Dia del Maestro - sintetico de prueba");
         var p = fixtura.periodoAbierto(2, LIMITE, GRACIA);
-        procesarConRolReal(evento(UUID.randomUUID(), periodoDos(p, "ABIERTO")));
+        // Otro camino: la generacion de operaciones (POST /aportes/periodos/{id}/obligaciones), con grupos simulado.
+        afirma(p, LIMITE, GRACIA);
+        assertThat(generar(p.periodoId()).creadas()).isEqualTo(2);
 
         var reemision = procesarConRolReal(evento(UUID.randomUUID(), periodoDos(p, "ABIERTO")));
 
@@ -118,9 +119,8 @@ class CU21CuotaDelPeriodoTest extends BaseDeCalendario {
     }
 
     @Test
-    @DisplayName(
-            "Dado un evento cuyo periodo no esta ABIERTO · Cuando se procesa · Entonces se rechaza con AP-CU21-04, sin "
-                    + "cuotas y sin marca de consumido (el reintento lo vuelve a evaluar)")
+    @DisplayName("Dado un aviso de apertura de un período que no está abierto · Cuando se procesa · Entonces se "
+            + "rechaza por PERIODO_CERRADO sin crear obligaciones ni darlo por procesado")
     void invalidoPeriodoNoAbierto() {
         var p = fixtura.periodoAbierto(2, LIMITE, GRACIA);
         UUID eventoId = UUID.randomUUID();
@@ -135,7 +135,8 @@ class CU21CuotaDelPeriodoTest extends BaseDeCalendario {
     }
 
     @Test
-    @DisplayName("Dado un evento sin cupos · Cuando se procesa · Entonces se rechaza sin cuotas ni marca de consumido")
+    @DisplayName("Dado un aviso de apertura sin cupos · Cuando se procesa · Entonces se rechaza sin crear "
+            + "obligaciones ni darlo por procesado")
     void invalidoSinCupos() {
         var p = fixtura.periodoAbierto(2, LIMITE, GRACIA);
         UUID eventoId = UUID.randomUUID();

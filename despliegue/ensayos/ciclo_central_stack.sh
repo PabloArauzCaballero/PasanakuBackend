@@ -147,6 +147,8 @@ done
 # 00:05 de La Paz). Solo en este override temporal se lo pone cada minuto; el compose del repo no cambia.
 sed -i '/^  grupos:$/{n;a\      APORTAYA_GRUPOS_TRABAJOS_APERTURA_PERIODOS_CRON: "0 * * * * *"
 }' "$OVR"
+# EJEC8 (R8-13): idem para la reconciliacion de periodos abiertos de aportes (cada hora en el repo; cada minuto en el ensayo).
+printf '  aportes:\n    environment:\n      APORTAYA_APORTES_TRABAJOS_RECONCILIACION_PERIODOS_CRON: "30 * * * * *"\n' >>"$OVR"
 umask 022
 log "arrancando 15 servicios + gateway + nginx"
 docker compose -f "$BASE" -f "$SERV" -f "$OVR" --profile todo --profile base up -d --no-build --no-deps "${SERVICIOS[@]}" gateway nginx >"$TMP/up.log" 2>&1 || { tail -20 "$TMP/up.log"; exit 9; }
