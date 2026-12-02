@@ -1,4 +1,4 @@
-> **AVANCE: 29 / 31 — 93,5 %.** H1.S1.M4 queda A MEDIAS por B2 (grupos); H4.S1.M8 (push y aviso) estaba pendiente al escribir esto. El ciclo real llega hasta la **orden de desembolso** del turno 1, se corta en el **periodo 2** (B1) y el **reverso no deja contra-asiento** en el mayor (B7, nuevo).
+> **AVANCE: 30 / 31 — 96,8 %.** H1.S1.M4 queda A MEDIAS por B2 (grupos). El ciclo real llega hasta la **orden de desembolso** del turno 1, se corta en el **periodo 2** (B1) y el **reverso no deja contra-asiento** en el mayor (B7, nuevo).
 
 # Reporte — EJEC5 · M-03 S2: recorrido de punta a punta del ciclo central del MVP (tercera vuelta, tras la 2.ª revisión de REV-5)
 
@@ -52,6 +52,7 @@ bash despliegue/ensayos/ciclo_central_stack.sh --bajar
 | H1.S1.M1–M3, M5–M7 | P1, P2, P3, P5, P6, repetibilidad | recorrido ×2 | RC 0 y 0; diff `rc=0` |
 | H2.S1.M1–M2 | Reporte y rama (1.ª vuelta) | `report_gate.py --self-test`; `git ls-remote` | 14 PASS; `7086e060` |
 | H3.S1.M1–M10 | Correcciones R5-01..R5-11 | ver PLAN H3 | `3fca437f` / `b67755c1` |
+| H4.S1.M8 | Rama publicada (3.ª vuelta) y aviso | `git ls-remote origin claude/mvp-ejec5-punta-a-punta` | `e7265bbe` |
 | H4.S1.M1–M7 | Correcciones R5-12..R5-16 y R5-05 | ver PLAN H4 | id inválido 202; mutación RC 1; sin `.env` `RC=9`; `Decimal`; cuadre solo con el mayor; reversa ejercitada; `ci_pasos.sh` «FALLOS: ninguno» ([ci_pasos.txt](./evidencia/ci_pasos.txt)) |
 
 ## A medias
@@ -68,7 +69,6 @@ bash despliegue/ensayos/ciclo_central_stack.sh --bajar
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H4.S1.M8 push + aviso | TODO al escribir esto | el commit de esta vuelta |
 | P7·periodo 2 (B1) | BLOQUEADO para el ciclo real | EJEC-8: un reloj que pase `PROGRAMADO → ABIERTO` |
 | Traza (B5, B6) y validación Java del id | BLOQUEADO (plataforma, fuera de mi alcance) | EJEC-12 (`Traza.normalizar`, patrón de log); el consumidor Kafka |
 | P6·acreditación | BLOQUEADO por diseño (P-14, F3.L2.M02) | proveedor de desembolsos + webhook firmado |
