@@ -18,6 +18,7 @@ import bo.aportaya.inversiones.web.generado.modelo.ReporteFiscal;
 import bo.aportaya.inversiones.web.generado.modelo.SalidaComision;
 import bo.aportaya.inversiones.web.generado.modelo.SalidaSimulacion;
 import bo.aportaya.inversiones.web.generado.modelo.TotalesFiscales;
+import bo.aportaya.inversiones.web.generado.modelo.TotalesFiscalesPorMoneda;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -100,22 +101,26 @@ class AnalisisDeLaInversion {
         s.setDesde(r.desde());
         s.setHasta(r.hasta());
         r.lineas().forEach(l -> s.addLineasItem(linea(l)));
-        var t = r.totales();
-        var totales = new TotalesFiscales();
-        totales.setPrincipalSuscrito(bob(t.principalSuscrito()));
-        totales.setPrincipalDevuelto(bob(t.principalDevuelto()));
-        totales.setInteres(bob(t.interes()));
-        totales.setImpuesto(bob(t.impuesto()));
-        totales.setComision(bob(t.comision()));
-        totales.setPerdidaRealizada(bob(t.perdidaRealizada()));
-        totales.setNetoAcreditado(bob(t.netoAcreditado()));
-        s.setTotales(totales);
+        // Un periodo sin comprobantes no tiene moneda: sus ceros se etiquetan BOB, como antes de 1.2.0.
+        String monedaUnica =
+                r.totalesPorMoneda().size() == 1 ? r.totalesPorMoneda().get(0).moneda() : "BOB";
+        s.setTotales(r.totales() == null ? null : totales(r.totales(), monedaUnica));
+        r.totalesPorMoneda().forEach(m -> {
+            var renglon = new TotalesFiscalesPorMoneda();
+            renglon.setMoneda(TotalesFiscalesPorMoneda.MonedaEnum.fromValue(m.moneda()));
+            renglon.setTotales(totales(m.totales(), m.moneda()));
+            renglon.setDebitadoSegunComprobantes(dinero(m.debitadoSegunComprobantes(), m.moneda()));
+            renglon.setDebitadoEnLibro(dinero(m.debitadoEnLibro(), m.moneda()));
+            renglon.setAcreditadoSegunComprobantes(dinero(m.acreditadoSegunComprobantes(), m.moneda()));
+            renglon.setAcreditadoEnLibro(dinero(m.acreditadoEnLibro(), m.moneda()));
+            s.addTotalesPorMonedaItem(renglon);
+        });
         var c = r.conciliacion();
         var conciliacion = new ConciliacionConElLibro();
-        conciliacion.setDebitadoSegunComprobantes(bob(c.debitadoSegunComprobantes()));
-        conciliacion.setDebitadoEnLibro(bob(c.debitadoEnLibro()));
-        conciliacion.setAcreditadoSegunComprobantes(bob(c.acreditadoSegunComprobantes()));
-        conciliacion.setAcreditadoEnLibro(bob(c.acreditadoEnLibro()));
+        conciliacion.setDebitadoSegunComprobantes(montoONulo(c.debitadoSegunComprobantes(), monedaUnica));
+        conciliacion.setDebitadoEnLibro(montoONulo(c.debitadoEnLibro(), monedaUnica));
+        conciliacion.setAcreditadoSegunComprobantes(montoONulo(c.acreditadoSegunComprobantes(), monedaUnica));
+        conciliacion.setAcreditadoEnLibro(montoONulo(c.acreditadoEnLibro(), monedaUnica));
         conciliacion.setLineasPendientesEnLibro(c.lineasPendientesEnLibro());
         conciliacion.setLineasConDiferencia(c.lineasConDiferencia());
         conciliacion.setDistribucionesConDiscrepancia(c.distribucionesConDiscrepancia());
@@ -125,6 +130,22 @@ class AnalisisDeLaInversion {
         s.setAptoProduccion(r.aptoProduccion());
         s.setNotaFiscal(r.notaFiscal());
         return s;
+    }
+
+    private static TotalesFiscales totales(CU128ReporteFiscal.Totales t, String moneda) {
+        var totales = new TotalesFiscales();
+        totales.setPrincipalSuscrito(dinero(t.principalSuscrito(), moneda));
+        totales.setPrincipalDevuelto(dinero(t.principalDevuelto(), moneda));
+        totales.setInteres(dinero(t.interes(), moneda));
+        totales.setImpuesto(dinero(t.impuesto(), moneda));
+        totales.setComision(dinero(t.comision(), moneda));
+        totales.setPerdidaRealizada(dinero(t.perdidaRealizada(), moneda));
+        totales.setNetoAcreditado(dinero(t.netoAcreditado(), moneda));
+        return totales;
+    }
+
+    private static bo.aportaya.inversiones.web.generado.modelo.Dinero montoONulo(BigDecimal monto, String moneda) {
+        return monto == null ? null : dinero(monto, moneda);
     }
 
     String csv(LocalDate desde, LocalDate hasta, ContextoSesion ctx) {

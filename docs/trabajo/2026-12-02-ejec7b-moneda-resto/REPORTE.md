@@ -1,6 +1,6 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 17 / 19 — 89,5 %.** Tanda 7b retomada en la nube (2026-12-02). HECHO: R7-23 (inversiones), R7-24 (cumplimiento) y H3.S9.M1 (lote 1: `SALDO_INVERTIDO` ya no fija BOB ni omite las posiciones USD). En curso: revisión de CU-128 (reporte fiscal). Sin empezar: R7-27 (tests CU-14, fuera del lote de esta tanda) y el cierre (ci_pasos + regresión de núcleo).
+> **AVANCE: 18 / 20 — 90,0 %.** Tanda 7b retomada en la nube (2026-12-02). HECHO: R7-23 (inversiones), R7-24 (cumplimiento) y el lote 1 (H3.S9 `SALDO_INVERTIDO` y H3.S10 reporte fiscal CU-128: ya no suman monedas distintas). Sin empezar: R7-27 (tests CU-14, fuera del lote de esta tanda) y el cierre H3.S8 (ci_pasos + regresión de núcleo), que se corre ahora.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
@@ -36,6 +36,7 @@ dentro de R-BIL-29. Las dos corridas de `generar_ddl.py` dan el mismo resultado 
 | H3.S5.M1 R7-23 inversiones | `valor_cuota` se escribe con la moneda del fondo; `ultimoValor` filtra por la moneda de la posición; CU-123 omite valoración, CU-127 AP-CU127-02 y CU-125 AP-CU125-02 si el precio está en otra moneda. Contrato 1.1.1 | rojo 4 FAIL → verde; regresión 36 + 37 + 155 `--rerun-tasks`; 2 mutantes muertos (BOB fijo: 3 FAIL; sin filtro de moneda: 2 FAIL) | `H3-S5-inversiones.txt` · `a918964e` + commit de cierre |
 | H3.S6.M1 R7-24 cumplimiento | Declarado: `CU52AtenderReclamo.ingresar` no tiene llamador HTTP ni consumidor en `src/main`, así que `reclamo_cliente.moneda` (y el reclamo entero) hoy solo lo escriben las pruebas. Contrato 1.1.1, solo descripción. No se agregó un ingreso (sería un endpoint nuevo: decisión de producto) | grep de llamadores; verificadores OK; regresión 16 + 99 + 366 `--rerun-tasks` | `H3-S6-cumplimiento.txt` |
 | H3.S9.M1 lote 1 inversiones | `IndicadoresDeInversion` fijaba `Moneda.BOB` y las posiciones USD desaparecían del saldo sin aviso. Ahora agrupa por moneda (patrón de garantía R7-21): una moneda → se publica en ella; varias → sin valor `NO_IMPLEMENTADO`; ninguna → `SIN_DATOS` | rojo (600.00 BOB publicado) → verde 4/4; mutante muerto; regresión 36 + 37 + 156 `--rerun-tasks` | `H3-S9-inversiones-indicador.txt` |
+| H3.S10.M1 lote 1 inversiones CU-128 | El reporte fiscal sumaba comprobantes de todas las monedas del titular en un solo total etiquetado BOB (JSON y fila TOTAL del CSV). Ahora `totalesPorMoneda[]`; `totales` y los 4 montos de `conciliacion` null con más de una moneda (deprecated); CSV con una fila TOTAL por moneda; contrato 1.2.0 (aditivo + nullable). Un período sin comprobantes sigue informando ceros en BOB | rojo → verde; 2 mutantes muertos; regresión 36 + 38 + 157 `--rerun-tasks`; derivados y verificadores OK | `H3-S10-inversiones-cu128.txt` |
 
 ### Pendiente (H3)
 | ID | Estado | Qué falta |
