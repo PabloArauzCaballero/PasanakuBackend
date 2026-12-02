@@ -93,6 +93,34 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
         assertThat(error).contains("row-level security policy for table \"snapshot_reputacion\"");
     }
 
+    @Test
+    @DisplayName(
+            "R9-04 · Dada una foto congelada · Cuando el sistema o soporte intentan retocarla con el rol real ·"
+                    + " Entonces la base lo rechaza y la foto queda igual (append-only)")
+    void nadieRetocaUnaFotoCongelada() {
+        UUID titular = fixtura.usuario();
+        UUID foto = fotoDe(titular);
+
+        for (String rol : new String[] {"sistema", "BACKOFFICE"}) {
+            String error;
+            try {
+                transaccion.execute(t -> {
+                    dsl.execute("SET LOCAL ROLE svc_transparencia");
+                    dsl.execute("SELECT set_config('app.rol', ?, true)", rol);
+                    dsl.execute("UPDATE transparencia.snapshot_reputacion SET puntaje = 999.00 WHERE id = ?", foto);
+                    t.setRollbackOnly();
+                    return null;
+                });
+                error = "";
+            } catch (RuntimeException e) {
+                error = raizDe(e);
+            }
+            assertThat(error).as(rol).contains("permission denied for table snapshot_reputacion");
+        }
+        assertThat(dsl.fetchValue("SELECT puntaje::text FROM transparencia.snapshot_reputacion WHERE id = ?", foto))
+                .isEqualTo("71.50");
+    }
+
     private UUID fotoDeEnLaMismaTransaccion(UUID titular) {
         return snapshots.tomarSnapshot(
                 dsl,

@@ -104,13 +104,13 @@ regresión de transparencia y notificaciones con `--rerun-tasks`.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Fuente: `usuario_id` de `puntaje_reputacion` pasa de `<<FK, UQ>>` a `<<FK, IDX>>` en el `.puml`; R-REP-02 suma el único parcial nombrado `uq_puntaje_reputacion_vigente … WHERE vigente_hasta IS NULL` y quita el único viejo; `puntaje_reputacion`/`componente_score` salen de BORRABLES | `03_permisos.sql` sin DELETE para ellas; índice parcial presente; el único viejo ausente, también en una base existente | `generar_ddl.py` exit 0 + aplicar ×2 (base existente y nueva) + `\d` del índice | HECHO — evidencia/h2s1m1-aplicar.txt (existente y nueva convergen; deriva 0) |
-| H2.S1.M2 | CU-71 cierra la vigencia del anterior con UPDATE e inserta el nuevo; las lecturas del «vigente» filtran `vigente_hasta IS NULL` | recalcular ×2 → 1 vigente + 1 histórico con sus componentes | `CU71RecalcularRolRealTest` (reescrito, R9-05) rojo con el código viejo y el sql nuevo / verde después | EN CURSO |
-| H2.S1.M3 | Tests existentes de CU-71 que contaban «todas las filas del usuario» pasan a contar el vigente; R-REP-02 se prueba contra el índice nuevo | suite de transparencia verde | `gradlew :servicios:transparencia:integrationTest --rerun-tasks` | TODO |
+| H2.S1.M2 | CU-71 cierra la vigencia del anterior con UPDATE e inserta el nuevo; las lecturas del «vigente» filtran `vigente_hasta IS NULL` | recalcular ×2 → 1 vigente + 1 histórico con sus componentes | `CU71RecalcularRolRealTest` (reescrito, R9-05) rojo con el código viejo y el sql nuevo / verde después | HECHO — evidencia/h2s1m2-cu71-historiza.txt (antes 2 rojos 42501, después 3/3) |
+| H2.S1.M3 | Tests existentes de CU-71 que contaban «todas las filas del usuario» pasan a contar el vigente; R-REP-02 se prueba contra el índice nuevo | suite de transparencia verde | `gradlew :servicios:transparencia:integrationTest --rerun-tasks` | HECHO — misma evidencia: transparencia test 27 + integrationTest 153, 0 fallos |
 
 ### H2.S2 — R9-02 / B-24 y B-25: despacho de CU-83 sin reenvío infinito
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Tomar-enviar-marcar: reservar el lote (intentos+1, `bloqueada_hasta`) en una transacción corta; enviar FUERA de la base con `envioId` como clave de idempotencia; marcar cada ítem en su propia transacción; si falla la marca, se libera el ítem sin tocar `envio_notificacion`; al tope de intentos, cola muerta (el estado FALLIDO del envío dentro de un savepoint) | con un ítem veneno: el bueno sale 1 vez, el veneno termina en cola muerta | `CU83VenenoRolRealTest` rojo antes / verde después | TODO |
+| H2.S2.M1 | Tomar-enviar-marcar: reservar el lote (intentos+1, `bloqueada_hasta`) en una transacción corta; enviar FUERA de la base con `envioId` como clave de idempotencia; marcar cada ítem en su propia transacción; si falla la marca, se libera el ítem sin tocar `envio_notificacion`; al tope de intentos, cola muerta (el estado FALLIDO del envío dentro de un savepoint) | con un ítem veneno: el bueno sale 1 vez, el veneno termina en cola muerta | `CU83VenenoRolRealTest` rojo antes / verde después | EN CURSO |
 | H2.S2.M2 | B-25: trabajo programado con ShedLock que llama a `ejecutar()` | el bean existe con `@Scheduled` + `@SchedulerLock`, apagado por propiedad | test que arranca el contexto o verificación del bean + grep de llamadores | TODO |
 | H2.S2.M3 | Tests existentes de CU-83 siguen en verde | suite de notificaciones verde | `gradlew :servicios:notificaciones:integrationTest --rerun-tasks` | TODO |
 
@@ -118,6 +118,6 @@ regresión de transparencia y notificaciones con `--rerun-tasks`.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H2.S3.M1 | R9-03: `NO_BORRABLES` (retención/inmutables) verificado por el mismo guardia | `beneficiario_final`, `snapshot_reputacion`, `factor_mfa`, `puntaje_reputacion`, `componente_score` en BORRABLES abortan | guardia parcheado en memoria → 5 abortos | HECHO — evidencia/h2s3m1-guardia-no-borrables.txt (6/6 abortan + tabla inexistente) |
-| H2.S3.M2 | R9-04: `snapshot_reputacion` append-only (sin UPDATE/DELETE para nadie de la app) | sistema y BACKOFFICE con `svc_transparencia` no pueden actualizar una foto | test con rol real rojo antes / verde después | TODO |
+| H2.S3.M2 | R9-04: `snapshot_reputacion` append-only (sin UPDATE/DELETE para nadie de la app) | sistema y BACKOFFICE con `svc_transparencia` no pueden actualizar una foto | test con rol real rojo antes / verde después | HECHO — evidencia/h2s3m2-snapshot-append-only.txt (antes UPDATE aceptado, después rechazado) |
 | H2.S3.M3 | R9-06: evaluar RLS de `rol_permiso` y `cola_envio` | decisión registrada con motivo | REPORTE | TODO |
 | H2.S3.M4 | Corregir las frases falsas del REPORTE (puntaje «recalculable», «el GRANT elimina el bucle») | REPORTE sin esas afirmaciones | grep | TODO |
