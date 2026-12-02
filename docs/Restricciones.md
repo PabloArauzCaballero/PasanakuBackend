@@ -2329,22 +2329,6 @@ ALTER TABLE turno
   ADD CONSTRAINT uq_turno_periodo UNIQUE (periodo_id),
   ADD CONSTRAINT uq_turno_orden UNIQUE (grupo_id, orden_asignado);
 
--- R-GRP-07 · lo ya cobrado no se reordena
-CREATE OR REPLACE FUNCTION fn_grp_validar_permuta() RETURNS trigger AS $$
-DECLARE v_estados TEXT[];
-BEGIN
-  SELECT array_agg(estado) INTO v_estados
-    FROM turno WHERE id IN (NEW.turno_origen_id, NEW.turno_destino_id);
-  IF v_estados && ARRAY['COBRADO','EN_CURSO','ANULADO'] THEN
-    RAISE EXCEPTION 'R-GRP-07: solo se permutan turnos PROGRAMADOS';
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql;
-
-CREATE TRIGGER tg_permuta_valida
-  BEFORE INSERT ON solicitud_permuta
-  FOR EACH ROW EXECUTE FUNCTION fn_grp_validar_permuta();
-
 -- R-GRP-08 · un voto por participante y acuerdo, sin cambios
 ALTER TABLE voto_participante
   ADD CONSTRAINT uq_voto_acuerdo_participante UNIQUE (acuerdo_id, participante_id);

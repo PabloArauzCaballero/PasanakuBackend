@@ -5,7 +5,7 @@
 '  Cubre: nucleo v1 + RF-19 (conformacion / emparejamiento automatico)
 '  Contexto pasanaku: un grupo es un contrato colectivo rotativo;
 '  el orden de cobro es el activo mas disputado, por eso se modela
-'  sorteo verificable, permutas y decisiones por votacion.
+'  orden de cobro por calificacion (con sorteo verificable de desempate) y decisiones por votacion.
 ' ============================================================
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
@@ -129,7 +129,6 @@ package "Definicion del Grupo" {
     - grupoId: UUID
     - permiteCuposMultiples: Boolean
     - maxCuposPorPersona: Integer
-    - permitePermutaTurnos: Boolean
     - requiereAvalista: Boolean
     - permiteIngresoTardio: Boolean
     - horaLimitePago: Time
@@ -343,7 +342,6 @@ package "Calendario y Turnos" {
     EN_CURSO
     COBRADO
     DIFERIDO
-    PERMUTADO
     ANULADO
   }
 
@@ -376,8 +374,6 @@ package "Calendario y Turnos" {
     - estado: EstadoTurno
     - criterioAsignacion: ModalidadAsignacionTurno
     - montoEstimadoCobro: Decimal
-    - descuentoSubasta: Decimal
-    - permutadoConTurnoId: UUID
     - confirmadoEn: DateTime
     --
     + confirmar()
@@ -402,24 +398,6 @@ package "Calendario y Turnos" {
     + ejecutar(): List<Turno>
     + verificar(semilla, hash): Boolean
     + repetirPorAnulacion(motivo)
-  }
-
-  class SolicitudPermuta {
-    - id: UUID
-    - turnoOrigenId: UUID
-    - turnoDestinoId: UUID
-    - solicitanteId: UUID
-    - contraparteId: UUID
-    - motivo: String
-    - compensacionOfrecida: Decimal
-    - estado: String <<PENDIENTE | ACEPTADA | RECHAZADA | APROBADA_ORG | EJECUTADA>>
-    - aprobadaPorOrganizador: Boolean
-    - fechaSolicitud: DateTime
-    - fechaEjecucion: DateTime
-    --
-    + aceptarContraparte()
-    + aprobarOrganizador()
-    + ejecutar()
   }
 
   class DiaNoHabil {
@@ -562,11 +540,9 @@ Participante "1" -- "0..*" VotoParticipante
 Cupo "1" *-- "0..*" TraspasoCupo
 Periodo "1" *-- "1..*" Turno
 Cupo "1" -- "0..1" Turno : cobra en >
-Turno "1" -- "0..*" SolicitudPermuta
 SorteoTurnos ..> Turno : produce >
 Acuerdo "1" *-- "0..*" VotoParticipante
 Acuerdo ..> TraspasoCupo : puede autorizar >
-Acuerdo ..> SolicitudPermuta : puede autorizar >
 
 MotorEmparejamiento ..> PostulacionEmparejamiento : consume >
 MotorEmparejamiento ..> CriterioEmparejamiento : aplica >
@@ -697,7 +673,6 @@ entity "configuracion_grupo" as cfg {
   --
   permite_cupos_multiples : BOOLEAN
   max_cupos_por_persona : SMALLINT
-  permite_permuta_turnos : BOOLEAN
   requiere_avalista : BOOLEAN
   permite_ingreso_tardio : BOOLEAN
   hora_limite_pago : TIME
@@ -907,8 +882,6 @@ entity "turno" as turno {
   estado : VARCHAR(15) <<CK>>
   criterio_asignacion : VARCHAR(25)
   monto_estimado_cobro : DECIMAL(14,2)
-  descuento_subasta : DECIMAL(14,2) <<NULL>>
-  # permutado_con_turno_id : UUID <<FK, NULL>>
   confirmado_en : TIMESTAMPTZ <<NULL>>
 }
 
@@ -959,21 +932,6 @@ entity "calificacion_turno" as caltur {
   fecha_ingreso : TIMESTAMPTZ
   congelado_en : TIMESTAMPTZ
   correlacion_id : UUID
-}
-
-entity "solicitud_permuta" as permuta {
-  * id : UUID <<PK>>
-  --
-  # turno_origen_id : UUID <<FK, IDX>>
-  # turno_destino_id : UUID <<FK>>
-  # solicitante_id : UUID <<FK>>
-  # contraparte_id : UUID <<FK>>
-  motivo : VARCHAR(200)
-  compensacion_ofrecida : DECIMAL(14,2) <<NULL>>
-  estado : VARCHAR(20) <<CK>>
-  aprobada_por_organizador : BOOLEAN
-  fecha_solicitud : TIMESTAMPTZ
-  fecha_ejecucion : TIMESTAMPTZ <<NULL>>
 }
 
 entity "dia_no_habil" as feriado {
@@ -1085,7 +1043,6 @@ part ||--o{ voto : "emite"
 cupo ||--o{ trasp : "cambia de mano"
 periodo ||--o{ turno : "define"
 cupo ||--o{ turno : "cobra en"
-turno ||--o{ permuta : "negocia"
 grupo ||--o{ caltur : "congela la calificacion al iniciar"
 acuerdo ||--o{ voto : "recibe"
 propu ||--o{ propost : ""

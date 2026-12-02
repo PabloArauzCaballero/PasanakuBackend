@@ -5,8 +5,8 @@ DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO grupo (codigo_publico, nombre, moneda, periodicidad, dia_cobro, num_periodos, cupos_totales, cupos_ocupados, monto_aporte, fecha_inicio, fecha_fin_estimada, estado, tipo_conformacion, modalidad_turnos, visibilidad, requiere_kyc_minimo, reputacion_minima, dias_gracia, porcentaje_fondo_garantia, quorum_decisiones, organizador_id, es_autogestionado, aplica_recargo_mora, usa_fondo_garantia) VALUES
-      ('GRP-DEMO-02', 'Pasanaku de campania sintetico', 'BOB', 'MENSUAL', 10, 3, 3, 1, 100.0, (current_date + interval '20 days'), (current_date + interval '110 days'), 'ABIERTO_A_INSCRIPCION', 'MANUAL_POR_INVITACION', 'SORTEO_ALEATORIO', 'PRIVADO', 'BASICO', 0, 3, 5.0, 0.667, (SELECT id FROM organizador WHERE usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USR000001')), FALSE, TRUE, TRUE),
-      ('GRP-DEMO-03', 'Pasanaku de campania para CU-68', 'BOB', 'MENSUAL', 10, 3, 3, 1, 100.0, (current_date + interval '20 days'), (current_date + interval '110 days'), 'ABIERTO_A_INSCRIPCION', 'MANUAL_POR_INVITACION', 'SORTEO_ALEATORIO', 'PRIVADO', 'BASICO', 0, 3, 5.0, 0.667, (SELECT id FROM organizador WHERE usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USR000001')), FALSE, TRUE, TRUE)
+      ('GRP-DEMO-02', 'Pasanaku de campania sintetico', 'BOB', 'MENSUAL', 10, 3, 3, 1, 100.0, (current_date + interval '20 days'), (current_date + interval '110 days'), 'ABIERTO_A_INSCRIPCION', 'MANUAL_POR_INVITACION', 'POR_REPUTACION', 'PRIVADO', 'BASICO', 0, 3, 5.0, 0.667, (SELECT id FROM organizador WHERE usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USR000001')), FALSE, TRUE, TRUE),
+      ('GRP-DEMO-03', 'Pasanaku de campania para CU-68', 'BOB', 'MENSUAL', 10, 3, 3, 1, 100.0, (current_date + interval '20 days'), (current_date + interval '110 days'), 'ABIERTO_A_INSCRIPCION', 'MANUAL_POR_INVITACION', 'POR_REPUTACION', 'PRIVADO', 'BASICO', 0, 3, 5.0, 0.667, (SELECT id FROM organizador WHERE usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USR000001')), FALSE, TRUE, TRUE)
     ON CONFLICT (codigo_publico) DO NOTHING;
   END IF;
 END $siembra$;
@@ -14,8 +14,8 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO configuracion_grupo (grupo_id, max_cupos_por_persona, hora_limite_pago, tolerancia_monto_parcial, politica_mora_id, permite_cupos_multiples, permite_permuta_turnos, requiere_avalista, permite_ingreso_tardio) VALUES
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-02'), 1, '20:00:00', 10.0, (SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1), FALSE, TRUE, FALSE, FALSE)
+    INSERT INTO configuracion_grupo (grupo_id, max_cupos_por_persona, hora_limite_pago, tolerancia_monto_parcial, politica_mora_id, permite_cupos_multiples, requiere_avalista, permite_ingreso_tardio) VALUES
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-02'), 1, '20:00:00', 10.0, (SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1), FALSE, FALSE, FALSE)
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;

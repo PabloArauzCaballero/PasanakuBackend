@@ -440,32 +440,6 @@ codificado en el esquema.
 
 ---
 
-### `SolicitudPermuta` / `solicitud_permuta`
-
-**Qué es.** El pedido de intercambiar turnos entre dos cupos, con la compensación
-que se ofrece.
-
-**Para qué sirve (negocio).** Cubre una necesidad real y frecuente: a alguien se
-le presentó un gasto urgente (una operación, una matrícula) y necesita cobrar
-antes; a otro no le urge y acepta cambiar, a veces a cambio de una compensación.
-En el pasanaku presencial esto se arregla hablando; el problema es que después
-nadie se acuerda de lo acordado.
-
-El flujo de tres aprobaciones (`solicitante → contraparte → organizador`) es
-deliberado: **la permuta no es un asunto privado entre dos**. Cambiar el orden
-altera el riesgo del grupo entero (si el que ahora cobra primero es el más
-riesgoso, todos quedan más expuestos). Por eso el organizador —o el grupo por
-acuerdo— tiene que validarla.
-
-`compensacionOfrecida` reconoce que estos intercambios tienen precio, y lo
-registra en vez de dejarlo en un acuerdo verbal.
-
-**Por qué debe existir.** Sin ella, o se prohíben las permutas (y el producto es
-rígido frente a una necesidad real) o se permiten sin registro (y aparecen
-disputas sin prueba).
-
----
-
 ### `DiaNoHabil` / `dia_no_habil`
 
 **Qué es.** El calendario de feriados nacionales, departamentales o propios del

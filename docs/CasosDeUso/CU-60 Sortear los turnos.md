@@ -10,13 +10,13 @@ normas: [Transparencia con el consumidor, RF-19]
 
 # CU-60 — Sortear los turnos con esquema commit-reveal
 
-> [!warning] **Retirado** ([[ADR-059 Orden de cobro por calificación|ADR-059]], 2026-12-02)
+> [!warning] **Quitado** (EJEC11 H9, decisión de Pablo del 2026-12-02; antes retirado por [[ADR-059 Orden de cobro por calificación|ADR-059]])
 > El orden de cobro ya no se sortea: se asigna por la calificación al iniciar el grupo
-> ([[CU-137 Asignar el orden de cobro por calificación]]). `POST /grupos/{grupoId}/sorteo` y
-> `POST /grupos/{grupoId}/sorteo/revelacion` responden **410 `AP-CU60-13`** sin efecto. Los grupos **ya sorteados
-> conservan su orden** y su verificación ([[CU-61 Verificar públicamente el sorteo]], deprecado). Lo que sigue
-> describe el comportamiento histórico: `CU60Sortear`, `sorteo_turnos` y `snapshot_sorteo` quedan hasta la
-> contracción (regla 98.1.3) y sus criterios siguen probados a nivel de aplicación.
+> ([[CU-137 Asignar el orden de cobro por calificación]]). En DEV no hay grupos viejos que conservar: las rutas
+> `POST /grupos/{grupoId}/sorteo` y `.../sorteo/revelacion` se **quitaron** del contrato y del servicio, y se borró
+> `CU60Sortear`. Lo que sobrevive del mecanismo es el **sorteo verificable de desempate** que el propio inicio deja
+> revelado entre quienes no tienen historial (P-19): `sorteo_turnos`, `snapshot_sorteo` y su verificación pública
+> ([[CU-61 Verificar públicamente el sorteo]]). Lo que sigue describe el comportamiento histórico.
 
 > **Objetivo.** Asignar el orden de cobro de forma que **cualquier participante
 > pueda recomputarlo y comprobar que no fue arreglado**. El orden de cobro es el
@@ -125,7 +125,6 @@ export const ErroresCU60 = {
   NO_ADMINISTRA_EL_GRUPO:   'AP-CU60-10',
   PRIMER_APORTE_PENDIENTE:  'AP-CU60-11',   // R-GRP-20
   APORTES_SIN_RESPUESTA:    'AP-CU60-12',   // R-GRP-20, fallo cerrado
-  SORTEO_RETIRADO:          'AP-CU60-13',   // 410 · ADR-059: el orden lo fija la calificacion (CU-137)
 } as const
 ```
 
@@ -142,7 +141,6 @@ export const ErroresCU60 = {
 | `CALENDARIO_AUSENTE` | `AP-CU60-09` · Falta el calendario del grupo: cada cupo necesita su período para crear los turnos |
 | `NO_ADMINISTRA_EL_GRUPO` | `AP-CU60-10` · Quien llama no administra el grupo de la ruta |
 | `PRIMER_APORTE_PENDIENTE` | `AP-CU60-11` · Algún cupo ocupado no tiene la obligación de la cuota 1 en `PAGADO` (`R-GRP-20`). `detalle.cuposPendientes` trae los números de cupo. Lo afirma `aportes` (`GET /aportes/grupos/{grupoId}/primera-cuota`), nunca quien sortea |
-| `SORTEO_RETIRADO` | `AP-CU60-13` · **410.** El sorteo se retiró del producto (ADR-059): comprometer y revelar no hacen nada |
 | `APORTES_SIN_RESPUESTA` | `AP-CU60-12` · `aportes` no contestó (caído, circuito abierto o respuesta ilegible). Se deniega: lo único que no se puede suponer es que la plata está (`R-GRP-20`) |
 
 ## Descomposición atómica

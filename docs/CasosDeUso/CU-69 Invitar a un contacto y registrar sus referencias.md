@@ -387,7 +387,7 @@ Entonces se publica la version 1 del reglamento
 Dado un grupo recien iniciado con la version 2 del reglamento sin aceptar
 Cuando un integrante y el organizador abren el detalle
 Entonces al integrante le dice que le falta aceptar la version vigente sin pedirle la primera firma
-Y al organizador le dice que el grupo esta CONFORMADO pero todavia no puede sortear
+Y al organizador le dice que el grupo esta CONFORMADO
 
 Dada una persona que no integra el grupo
 Cuando pide el detalle o intenta aceptar el reglamento vigente
@@ -439,12 +439,7 @@ Entonces recibe AP-CU69-05 y no queda ninguna aceptacion de la version 2
 
 Dado un grupo recien iniciado con 8 integrantes y la version 2 del reglamento vigente
 Cuando la aceptan 7 y despues el octavo
-Entonces con 7 el detalle todavia se la pide al octavo, con los 8 a nadie, y nadie puede sortear
-
-Dado un grupo recien iniciado donde todos tienen la version 1 y solo 7 de 8 aceptaron la version 2
-Cuando el organizador compromete el sorteo
-Entonces el servidor responde AP-CU60-05 y no agrega ningun sorteo
-Y con los 8 aceptados responde AP-CU60-02 porque el inicio ya dejo el sorteo de desempate
+Entonces con 7 el detalle todavia se la pide al octavo y con los 8 a nadie
 
 Dado un grupo con 8 de 10 cupos ocupados
 Cuando se piden dos inicios a la vez con claves distintas

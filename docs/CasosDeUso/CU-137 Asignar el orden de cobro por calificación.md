@@ -186,10 +186,6 @@ Dado un grupo ya iniciado
 Cuando se reintenta el inicio con la misma clave
 Entonces no se reordena ni se vuelve a consultar la calificacion
 
-Dado un grupo sorteado antes de la regla
-Cuando se consulta su orden
-Entonces conserva sus turnos de sorteo intactos
-
 Dado transparencia sin responder
 Cuando el organizador inicia el grupo
 Entonces falla con AP-CU137-01 y el grupo queda sin cambios

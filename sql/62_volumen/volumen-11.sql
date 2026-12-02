@@ -201,7 +201,7 @@ DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO grupo (codigo_publico, nombre, moneda, periodicidad, dia_cobro, num_periodos, cupos_totales, cupos_ocupados, monto_aporte, fecha_inicio, fecha_fin_estimada, estado, tipo_conformacion, modalidad_turnos, visibilidad, requiere_kyc_minimo, reputacion_minima, dias_gracia, porcentaje_fondo_garantia, quorum_decisiones, organizador_id, es_autogestionado, aplica_recargo_mora, usa_fondo_garantia) VALUES
-      ('GRP-V11-01', 'Pasanaku v11 del barrio', 'BOB', 'MENSUAL', 10, 6, 6, 6, 500.0, (current_date + interval '-350 days'), (current_date + interval '-170 days'), 'EN_CURSO', 'MANUAL_POR_INVITACION', 'SORTEO_ALEATORIO', 'PRIVADO', 'BASICO', 0, 3, 5.0, 0.667, (SELECT id FROM organizador WHERE usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USRV11001')), FALSE, TRUE, TRUE)
+      ('GRP-V11-01', 'Pasanaku v11 del barrio', 'BOB', 'MENSUAL', 10, 6, 6, 6, 500.0, (current_date + interval '-350 days'), (current_date + interval '-170 days'), 'EN_CURSO', 'MANUAL_POR_INVITACION', 'POR_REPUTACION', 'PRIVADO', 'BASICO', 0, 3, 5.0, 0.667, (SELECT id FROM organizador WHERE usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USRV11001')), FALSE, TRUE, TRUE)
     ON CONFLICT (codigo_publico) DO NOTHING;
   END IF;
 END $siembra$;
@@ -210,8 +210,8 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO configuracion_grupo (grupo_id, max_cupos_por_persona, hora_limite_pago, tolerancia_monto_parcial, politica_mora_id, permite_cupos_multiples, permite_permuta_turnos, requiere_avalista, permite_ingreso_tardio) VALUES
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), 2, '20:00:00', 50.0, (SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1), TRUE, TRUE, FALSE, FALSE)
+    INSERT INTO configuracion_grupo (grupo_id, max_cupos_por_persona, hora_limite_pago, tolerancia_monto_parcial, politica_mora_id, permite_cupos_multiples, requiere_avalista, permite_ingreso_tardio) VALUES
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), 2, '20:00:00', 50.0, (SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1), TRUE, FALSE, FALSE)
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;
@@ -308,12 +308,12 @@ DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO turno (grupo_id, periodo_id, cupo_id, orden_asignado, estado, criterio_asignacion, monto_estimado_cobro, confirmado_en) VALUES
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 1), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 1), 1, 'COBRADO', 'SORTEO', 3000, (now() - interval '305 days') - interval '30 days'),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 2), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 2), 2, 'EN_CURSO', 'SORTEO', 3000, NULL),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 3), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 3), 3, 'PROGRAMADO', 'SORTEO', 3000, NULL),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 4), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 4), 4, 'PROGRAMADO', 'SORTEO', 3000, NULL),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 5), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 5), 5, 'PROGRAMADO', 'SORTEO', 3000, NULL),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 6), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 6), 6, 'PROGRAMADO', 'SORTEO', 3000, NULL)
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 1), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 1), 1, 'COBRADO', 'REPUTACION', 3000, (now() - interval '305 days') - interval '30 days'),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 2), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 2), 2, 'EN_CURSO', 'REPUTACION', 3000, NULL),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 3), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 3), 3, 'PROGRAMADO', 'REPUTACION', 3000, NULL),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 4), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 4), 4, 'PROGRAMADO', 'REPUTACION', 3000, NULL),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 5), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 5), 5, 'PROGRAMADO', 'REPUTACION', 3000, NULL),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 6), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V11-01') AND numero = 6), 6, 'PROGRAMADO', 'REPUTACION', 3000, NULL)
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;
