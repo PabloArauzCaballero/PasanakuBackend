@@ -1,4 +1,4 @@
-> **AVANCE: 37 / 37 — 100 %.** H8 (decisión P-19 de Pablo y B-56) cerrado en la sesión de nube del 2026-12-02: regresión `--rerun-tasks` de `grupos` y `transparencia` en verde y `ci_pasos.sh` «FALLOS: ninguno». Peldaño del trabajo: **TESTED** (sin recorrido del stack completo; ver «No cubierto»). Quedan abiertas solo decisiones de negocio (A3, A7, P-17.1..4, A8).
+> **AVANCE: 37 / 45 — 82,2 %.** H9 abierto (relevo b, sesión de nube 2026-12-02): modelo único sin compatibilidad con grupos de sorteo, P-17.2 (el entrante hereda el turno y se republica) y P-17.3. H1..H8 siguen HECHO; H9 0/8.
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
