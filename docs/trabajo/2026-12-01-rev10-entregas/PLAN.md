@@ -45,3 +45,17 @@
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | dockerd del contenedor cae | sin integrationTest | levantado a mano, se baja al cerrar |
+
+## H2 — 2.ª pasada sobre `ced6d9ea` (pedido de la orquestadora, 2026-12-02)
+**CA:** Dado el head ced6d9ea, cuando la orquestadora lee la sección «2.ª pasada» del INFORME, entonces cada cierre declarado tiene veredicto con salida literal y los ataques a R10-01 están ejecutados.
+**DoD:** regresión ×2 `--rerun-tasks`, `ci_pasos.sh`, ataques propios con rol real, INFORME actualizado, push, aviso.
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Regresión entregas en ced6d9ea | 0 fallos | `./gradlew :servicios:entregas:check webTest integrationTest testBarrido --rerun-tasks` | HECHO |
+| H2.S1.M2 | Regresión núcleo en ced6d9ea | 0 fallos | ídem nucleo-financiero | HECHO |
+| H2.S1.M3 | `ci_pasos.sh` en ced6d9ea | «FALLOS: ninguno» | `bash ci_pasos.sh` | HECHO |
+| H2.S2.M1 | Ataques a R10-01/R10-02 (tercero, enfriamiento, autoverificación, heredada, cómplice, INSERT directo) | veredicto por ataque | `integrationTest --tests '*CURev10bAtaquesTest*'` | HECHO |
+| H2.S2.M2 | Cierres R10-03…R10-11 y consumidores (backoffice, app, web) | veredicto por hallazgo | lectura + regresión | HECHO |
+| H2.S3.M1 | INFORME/REPORTE actualizados, push y aviso | rama remota actualizada | `git ls-remote` | HECHO |
