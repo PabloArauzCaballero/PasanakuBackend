@@ -101,9 +101,6 @@ class GruposPostulacionWebTest {
     private RespuestasAOtrosServicios respuestas;
 
     @MockitoBean
-    private SorteoDelGrupo sorteo;
-
-    @MockitoBean
     private IntegrantesDelGrupo integrantesDelGrupo;
 
     @MockitoBean

@@ -65,7 +65,6 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
             AdmisionDelGrupo.class,
             CU69Invitar.class,
             RespuestasAOtrosServicios.class,
-            SorteoDelGrupo.class,
             IntegrantesDelGrupo.class,
             GruposDeBackoffice.class,
         })

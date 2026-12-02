@@ -944,6 +944,23 @@ entity "snapshot_sorteo" as snapsor {
   correlacion_id : UUID
 }
 
+entity "calificacion_turno" as caltur {
+  * id : UUID <<PK>>
+  --
+  # grupo_id : UUID <<FK, IDX>>
+  # cupo_id : UUID <<FK>>
+  # participante_id : UUID <<FK>>
+  orden_asignado : SMALLINT
+  tiene_historial : BOOLEAN
+  puntaje : DECIMAL(6,2) <<NULL>>
+  modelo_version : VARCHAR(20) <<NULL>>
+  calculado_en : TIMESTAMPTZ <<NULL>>
+  factores : JSONB
+  fecha_ingreso : TIMESTAMPTZ
+  congelado_en : TIMESTAMPTZ
+  correlacion_id : UUID
+}
+
 entity "solicitud_permuta" as permuta {
   * id : UUID <<PK>>
   --
@@ -1069,6 +1086,7 @@ cupo ||--o{ trasp : "cambia de mano"
 periodo ||--o{ turno : "define"
 cupo ||--o{ turno : "cobra en"
 turno ||--o{ permuta : "negocia"
+grupo ||--o{ caltur : "congela la calificacion al iniciar"
 acuerdo ||--o{ voto : "recibe"
 propu ||--o{ propost : ""
 postul ||--o{ propost : ""

@@ -1,0 +1,35 @@
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check
+> Task :servicios:transparencia:integrationTest
+> Task :servicios:grupos:integrationTest
+> Task :servicios:transparencia:test
+> Task :servicios:transparencia:webTest
+> Task :servicios:transparencia:jacocoTestCoverageVerification
+> Task :servicios:transparencia:cobertura
+> Task :servicios:transparencia:spotlessJavaCheck
+> Task :servicios:transparencia:testBarrido
+> Task :servicios:grupos:test
+> Task :servicios:grupos:webTest
+> Task :servicios:grupos:jacocoTestCoverageVerification
+> Task :servicios:grupos:cobertura
+> Task :servicios:grupos:spotlessJavaCheck
+> Task :servicios:grupos:testBarrido
+BUILD SUCCESSFUL in 2m 27s
+rc=0
+servicios/grupos/build/test-results/test: tests=129 skipped=0 failures=0 errors=0 []
+servicios/grupos/build/test-results/webTest: tests=180 skipped=0 failures=0 errors=0 []
+servicios/grupos/build/test-results/integrationTest: tests=358 skipped=0 failures=0 errors=0 []
+servicios/grupos/build/test-results/testBarrido: tests=2 skipped=0 failures=0 errors=0 []
+servicios/transparencia/build/test-results/test: tests=27 skipped=0 failures=0 errors=0 []
+servicios/transparencia/build/test-results/webTest: tests=55 skipped=0 failures=0 errors=0 []
+servicios/transparencia/build/test-results/integrationTest: tests=150 skipped=0 failures=0 errors=0 []
+servicios/transparencia/build/test-results/testBarrido: tests=2 skipped=0 failures=0 errors=0 []
+== dirigidos
+testsuite name="bo.aportaya.grupos.CU137AsignarOrdenPorCalificacionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-02T01:48:15.201Z"
+testsuite name="bo.aportaya.grupos.CU137FallosYPrivacidadTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-02T01:48:17.268Z"
+testsuite name="bo.aportaya.grupos.infraestructura.clientes.CalificacionesPorHttpTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-02T01:49:17.794Z"
+testsuite name="bo.aportaya.grupos.dominio.OrdenPorCalificacionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-02T01:49:17.692Z"
+testsuite name="bo.aportaya.grupos.web.GruposOrdenDeCobroWebTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-02T01:49:44.067Z"
+testsuite name="bo.aportaya.grupos.web.TurnosControllerWebTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T01:49:45.377Z"
+testsuite name="bo.aportaya.grupos.web.GruposSubastaWebTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-02T01:49:44.488Z"
+testsuite name="bo.aportaya.transparencia.CalificacionesParaOrdenRepositorioTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-02T01:48:19.075Z"
+testsuite name="bo.aportaya.transparencia.web.CalificacionesParaOrdenWebTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-02T01:48:32.744Z"

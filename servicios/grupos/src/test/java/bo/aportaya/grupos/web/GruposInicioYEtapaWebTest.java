@@ -70,7 +70,6 @@ import org.springframework.test.web.servlet.ResultActions;
             AdmisionDelGrupo.class,
             CU69Invitar.class,
             RespuestasAOtrosServicios.class,
-            SorteoDelGrupo.class,
             CU69EnlaceDeGrupo.class,
             Consultas.class,
             GruposDeBackoffice.class

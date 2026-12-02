@@ -49,7 +49,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             InvitacionesWeb.class,
             AdmisionDelGrupo.class,
             RespuestasAOtrosServicios.class,
-            SorteoDelGrupo.class,
             IntegrantesDelGrupo.class,
             GruposDeBackoffice.class
         })

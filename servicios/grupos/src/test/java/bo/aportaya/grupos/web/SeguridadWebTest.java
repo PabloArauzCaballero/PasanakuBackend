@@ -83,9 +83,6 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private RespuestasAOtrosServicios respuestasAOtrosServicios;
 
     @MockitoBean
-    private SorteoDelGrupo sorteoDelGrupo;
-
-    @MockitoBean
     private IntegrantesDelGrupo integrantesDelGrupo;
 
     @MockitoBean

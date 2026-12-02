@@ -11,6 +11,13 @@ normas: [Transparencia con el consumidor]
 
 # CU-61 — Verificar públicamente el sorteo
 
+> [!warning] **Deprecado** ([[ADR-059 Orden de cobro por calificación|ADR-059]], 2026-12-02)
+> No hay sorteos nuevos: el orden de cobro se asigna por la calificación al iniciar el grupo
+> ([[CU-137 Asignar el orden de cobro por calificación]]). La verificación pública sigue respondiendo **solo para los
+> sorteos históricos**, que conservan su orden. El orden por calificación no tiene verificación pública: publicar el
+> puntaje de cada integrante violaría la regla 90.2.8; lo verifica cada integrante con su propia foto en el detalle
+> del grupo.
+
 > **Objetivo.** Que la frase *"el sorteo fue limpio"* deje de ser una afirmación de
 > la plataforma y pase a ser algo que **cualquiera comprueba por su cuenta**, sin
 > pedirnos permiso y sin confiar en nosotros.
@@ -137,4 +144,4 @@ Entonces se responde SORTEO_NO_REVELADO con la fecha de revelado
 
 ## Ver también
 
-[[CU-60 Sortear los turnos]] · [[CU-73 Verificar la cadena de transparencia]]
+[[CU-60 Sortear los turnos]] · [[CU-73 Verificar la cadena de transparencia]] · [[CU-137 Asignar el orden de cobro por calificación]]

@@ -34,6 +34,21 @@ ALTER TABLE grupos.acuerdo
   ADD CONSTRAINT fk_acuerdo_propuesto_por
   FOREIGN KEY (propuesto_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS fk_calificacion_turno_cupo_id;
+ALTER TABLE grupos.calificacion_turno
+  ADD CONSTRAINT fk_calificacion_turno_cupo_id
+  FOREIGN KEY (cupo_id) REFERENCES grupos.cupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS fk_calificacion_turno_grupo_id;
+ALTER TABLE grupos.calificacion_turno
+  ADD CONSTRAINT fk_calificacion_turno_grupo_id
+  FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS fk_calificacion_turno_participante_id;
+ALTER TABLE grupos.calificacion_turno
+  ADD CONSTRAINT fk_calificacion_turno_participante_id
+  FOREIGN KEY (participante_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE grupos.configuracion_grupo DROP CONSTRAINT IF EXISTS fk_configuracion_grupo_grupo_id;
 ALTER TABLE grupos.configuracion_grupo
   ADD CONSTRAINT fk_configuracion_grupo_grupo_id

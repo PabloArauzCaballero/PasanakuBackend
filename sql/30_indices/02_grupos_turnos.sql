@@ -109,6 +109,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_snapshot_sorteo_sorteo_id
 CREATE INDEX IF NOT EXISTS ix_snapshot_sorteo_grupo_id
   ON grupos.snapshot_sorteo (grupo_id);
 
+CREATE INDEX IF NOT EXISTS ix_calificacion_turno_grupo_id
+  ON grupos.calificacion_turno (grupo_id);
+
 CREATE INDEX IF NOT EXISTS ix_solicitud_permuta_turno_origen_id
   ON grupos.solicitud_permuta (turno_origen_id);
 

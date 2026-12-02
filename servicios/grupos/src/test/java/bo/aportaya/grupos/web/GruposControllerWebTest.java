@@ -70,7 +70,6 @@ import org.springframework.test.web.servlet.MockMvc;
             CU69Invitar.class,
             Consultas.class,
             RespuestasAOtrosServicios.class,
-            SorteoDelGrupo.class,
             IntegrantesDelGrupo.class,
             GruposDeBackoffice.class,
         })

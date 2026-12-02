@@ -1,0 +1,151 @@
+# Plan — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
+
+- Fecha: 2026-12-02 · Repos afectados: PasanakuBackend · Rama: `claude/mvp-ejec11-orden-por-calificacion`
+  (desde `origin/claude/mvp-ejec8-apertura-periodo` `54cfb980`, que ya trae `dev` `da44e755`).
+- Predecesor: EJEC8 (`CU69IniciarGrupo.java:136`, `CalendarioDelGrupoRepositorio`), decisión del usuario
+  2026-12-01/02 registrada en `claude/nice-mayer-29szbv` · `docs/trabajo/2026-12-01-mvp-ciclo-central/INVENTARIO.md`
+  §C3b (R-01, R-03).
+- Resultado observable: cuando el organizador inicia un grupo (`POST /grupos/{id}/inicio`), en la misma transacción
+  quedan creados los turnos ordenados por el puntaje interno de reputación (mejor primero; sin historial al final;
+  empate por fecha de ingreso), con `criterio_asignacion = 'REPUTACION'` y una foto inmutable del puntaje usado por
+  cada cupo. Cada integrante ve en `GET /grupos/{id}/detalle` el orden de todos, que el criterio fue la calificación,
+  y SOLO su propio puntaje con sus factores. El sorteo, la permuta y la subasta responden 410 con código estable.
+- Kill-test: iniciar un grupo de 3 con puntajes 80 / sin historial / 95 y leer `grupos.turno`: si el orden no es
+  95 → 80 → sin historial, o si `GET …/detalle` de un integrante trae el puntaje de otro, no está hecho.
+
+## Alcance
+- IN: `servicios/grupos/**` (inicio + asignación + foto + detalle + retiros 410), lo mínimo en
+  `servicios/transparencia/**` (ruta de SOLO SERVICIO con el puntaje vigente y sus factores por persona),
+  contratos `grupos.yaml` / `transparencia.yaml`, Postman y catálogo de operaciones regenerados, clientes
+  Angular/Dart regenerados (no versionados: se prueba que generan), `docs/**` (ADR-059, CU-60/61/62/64/69 y el CU
+  nuevo, entidades, Restricciones, flujos), `sql/` generado, `scripts/modelo.py` (lista append-only), este directorio.
+- OUT: `apps/**` (salvo el JSON GENERADO del catálogo de operaciones que el gate de CI exige regenerar; se declara),
+  `servicios/entregas/**` (su subasta y venta de turnos ya están retiradas: `EntregasController.java:130-203`),
+  `servicios/aportes/**`, borrar tablas o código del sorteo (contracción posterior, regla 97.3.5), CU-64 traspaso
+  ordinario (decisión de negocio abierta, ver A3).
+- Ambigüedades registradas (a confirmar con Pablo):
+  - A1. **Sin historial, entre ellos**: por fecha de ingreso al grupo (supuesto del usuario, §C3b), y si la fecha
+    empata, por el número de cupo previo (orden de llegada que ya tenía el grupo). Confirmar con Pablo.
+  - A2. **Grupos ya sorteados y permuta/subasta**: la regla 6 dice «el orden es inamovible tras iniciar»; se aplica a
+    TODOS los grupos (el producto ya no tiene permuta ni subasta), incluidos los que se sortearon antes. Los turnos
+    ya asignados no se tocan (regla 8). Confirmar con Pablo.
+  - A3. **Traspaso ordinario de cupo (CU-64)**: transfiere el cupo con su turno a otra persona; no es permuta ni
+    subasta y la decisión no lo nombra. Se deja como está y se registra `DECISION_REQUIRED`: ¿un traspaso puede
+    llevar a alguien de bajo puntaje a un turno temprano?
+  - A4. **Verificación pública CU-61**: se conserva SOLO para los sorteos históricos (lectura), deprecada; no hay
+    sorteos nuevos. La verificación del orden nuevo es el detalle del integrante (orden + criterio + su foto).
+  - A6. **La última firma ya no conforma el grupo** (descubierto en ejecución): con todos los cupos ocupados el grupo
+    queda ABIERTO y listo para iniciar; el único paso a CONFORMADO es `/inicio` («el orden se congela al iniciar
+    el grupo (CU-69 inicio)»). Ese camino tampoco emitía `grupo_iniciado` ni abría la cuota 1. Confirmar con Pablo.
+  - A7. **`DECISION_REQUIRED`**: grupos que al 2026-12-02 ya están CONFORMADO **sin** sorteo no tienen camino para
+    obtener orden (el sorteo se retiró). Decidir con Pablo si se les asigna por calificación con una operación de
+    backoffice o se cancelan.
+  - A5. **Precondiciones que el sorteo exigía** (firma de la versión nueva del reglamento y cuota 1 pagada,
+    R-GRP-20): el orden se congela al iniciar, ANTES de ambas. Se registra en el ADR como consecuencia; la cuota 1
+    sigue naciendo al iniciar y el resto de R-GRP-20 (no se entrega sin plata) sigue en `entregas`.
+
+## Descubrimiento (hechos con ruta)
+- Inicio: `CU69IniciarGrupo.iniciar` (`servicios/grupos/.../aplicacion/CU69IniciarGrupo.java:73-137`), idempotente por
+  renglón de historial derivado de la clave; achica, publica reglamento, genera calendario, abre el periodo 1 (EJEC8)
+  y emite `grupos.grupo_iniciado` por outbox.
+- Sorteo: `CU60Sortear` crea los turnos con `criterio_asignacion='SORTEO'` (`SorteoRepositorio.crearTurnos`,
+  `:139-160`) y emite `grupos.turnos_asignados` (`PublicacionDeTurnos`), que consume `entregas`.
+- `turno.criterio_asignacion VARCHAR(25)` sin CHECK (`sql/10_tablas/02_grupos_turnos/turno.sql:12`); la ficha ya
+  contempla «reputación» (`docs/entidades/02_grupos_turnos.md:390`). `grupo.modalidad_turnos` ya admite
+  `POR_REPUTACION` (`grupo.sql:39`), pero `CreacionRepositorio.java:113` escribe siempre `SORTEO_ALEATORIO`.
+- Transparencia: el puntaje vive en `transparencia.puntaje_reputacion` + `componente_score`; se BORRA y reescribe al
+  recalcular (`ReputacionRepositorio.borrarPuntaje`, `:191`), así que la foto tiene que copiarse a `grupos`.
+  Patrón de ruta de solo servicio: `consultarEtapasDePersonas` (`RutasDeEtapas.java:126`, `@Permiso("SERVICIO_GRUPOS")`),
+  cliente `EtapasPorHttp` con `ClienteConCircuito` (1 s conexión / 3 s lectura, circuit breaker) y token de servicio.
+- Retiro con 410: `OperacionRetirada` (`plataforma/comun-dominio/.../OperacionRetirada.java`), respuesta `Retirada`
+  en `entregas.yaml:1111`. `entregas` ya retiró subasta y venta de turnos (`EntregasController.java:130-203`).
+- Esquema: fuente única `docs/entidades/*.puml` + `docs/Restricciones.md` → `python3 scripts/generar_ddl.py`
+  (`sql/README.md`). jOOQ se genera introspeccionando la base viva en `127.0.0.1:5433`.
+
+## H1 — Decisión registrada
+**CA:** Dado el cambio de regla, cuando alguien lee la bóveda, entonces encuentra el ADR aceptado con contexto,
+decisión, motivo, alternativas, consecuencias y cómo se verifica, y los CU afectados apuntan a él.
+**DoD:** `python3 scripts/verificar_boveda.py` → `TODO OK`.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Rama desde EJEC8 | la rama contiene `54cfb980` | `git merge-base --is-ancestor 54cfb980 HEAD` → rc 0 | HECHO (`evidencia/h1-rama.txt`) |
+| H1.S1.M2 | ADR-059 aceptada | 6 secciones + estado aceptada + índice | `verificar_boveda.py` → TODO OK | HECHO (`evidencia/h6-verificar-boveda.txt`) |
+
+## H2 — Esquema: la foto de la calificación
+**CA:** Dado un grupo iniciado, cuando se consulta la base, entonces existe una fila de foto por cupo con el puntaje
+usado (o sin historial), sus factores y el orden; la fila no admite UPDATE ni DELETE con el rol `svc_grupos`.
+**DoD:** `generar_ddl.py` regenera `sql/`; `aplicar.sql` en Postgres 16 real rc 0; deriva modelo↔base↔jOOQ en verde.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Tabla `calificacion_turno` en puml + Restricciones (R-GRP-21) + ficha + append-only | `sql/10_tablas/02_grupos_turnos/calificacion_turno.sql` generado | `python3 scripts/generar_ddl.py && git status sql/` | HECHO (`calificacion_turno.sql` generado; 2.ª corrida idempotente, `evidencia/h6-generados-idempotencia.txt`) |
+| H2.S1.M2 | Aplicar y verificar deriva | `aplicar.sql` rc 0; `verificaciones.sql` sin FALLA; jOOQ genera la tabla | `psql -f aplicar.sql`; `./gradlew :servicios:grupos:generateJooq` | HECHO (`evidencia/h2-aplicar.txt`: rc 0, humo 0 FALLA, 56 selladas, `svc_grupos` INSERT sí / UPDATE-DELETE no; jOOQ `CalificacionTurno`, `evidencia/h5-privacidad-y-jooq.txt`) |
+
+## H3 — `transparencia`: el puntaje vigente para ordenar (solo servicio)
+**CA:** Dado `SERVICIO_GRUPOS`, cuando pide la calificación de N personas, entonces recibe por cada una
+`tieneHistorial`, el puntaje, la versión del modelo, la fecha de cálculo y los factores; una sesión de persona
+recibe 403.
+**DoD:** prueba de integración contra Postgres real + prueba web de la ruta (403 a PARTICIPANTE) + pacto en verde.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Contrato `consultarCalificacionesParaOrden` en `transparencia.yaml` (1.1.0) | ruta `[CONTRATO · SOLO SERVICIO]`, 1..60 personas | `./gradlew :servicios:transparencia:compileJava` rc 0 | HECHO (regresión `evidencia/h6-regresion.txt`) |
+| H3.S1.M2 | Caso `ConsultarCalificacionesParaOrden` + `RutasDeCalificaciones` | con historial: puntaje y factores; sin historial: nulos y lista vacía | `integrationTest --tests '*CalificacionesParaOrden*'` 3/3 | HECHO (`evidencia/h6-regresion.txt`) |
+| H3.S1.M3 | Matriz negativa de la ruta | PARTICIPANTE/ORGANIZADOR/SOPORTE/AUDITORIA_LEER/SERVICIO_ENTREGAS → 403; sin token → 401; vacío/no UUID → 400 | `webTest` `CalificacionesParaOrdenWebTest` 4/4 | HECHO |
+| H3.S1.M4 | *(agregada en ejecución, regla 98.1.4)* Pacto `grupos-transparencia-calificaciones.json` con prueba consumidor y productor | cliente real y ruta real cumplen el pacto | `contractTest` grupos 3/3 + `webTest` productor | HECHO (`evidencia/h3-pacto.txt`) |
+
+## H4 — `grupos`: el inicio asigna el orden por calificación
+**CA:** Dado un grupo listo para iniciar, cuando el organizador lo inicia, entonces los turnos quedan
+creados en el orden mejor → peor, sin historial al final, empate por fecha de ingreso, con su foto; reintentar con
+la misma clave no reordena; si `transparencia` no responde, el inicio falla con `AP-CU137-01` y no cambia nada.
+**DoD:** `./gradlew :servicios:grupos:integrationTest --tests '*CU137*'` verde con Postgres real y `svc_grupos`.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Átomo `OrdenPorCalificacion` (puro) | orden, empate, sin historial al final, desempate estable | `OrdenPorCalificacionTest` 5/5 | HECHO |
+| H4.S1.M2 | Puerto `CalificacionesParaOrden` + `CalificacionesPorHttp` | vacío ante 403/5xx/caída/demora/respuesta incompleta/sin credencial | `CalificacionesPorHttpTest` 6/6 (servidor HTTP real del JDK) | HECHO |
+| H4.S1.M3 | `CU137AsignarOrdenPorCalificacion` dentro del inicio: turnos + foto + `turnos_asignados` | criterios del CU en verde | `CU137AsignarOrdenPorCalificacionTest` 6/6 + `CU137FallosYPrivacidadTest` 7/7 | HECHO |
+| H4.S1.M4 | Fallo limpio: transparencia caída o plantel que cambió | `AP-CU137-01`/`-02`, grupo sigue ABIERTO, 0 turnos/periodos/eventos | mismo test | HECHO |
+| H4.S1.M5 | Grupos ya sorteados intactos | turnos `SORTEO` no cambian, sin foto, sin consulta | mismo test | HECHO |
+| H4.S1.M6 | Alta de grupo con `modalidad_turnos = 'POR_REPUTACION'` | CU-20 guarda POR_REPUTACION | `integrationTest --tests '*CU20Test*'` 21/21 | HECHO (`evidencia/h4-cu20-modalidad.txt`) |
+| H4.S1.M7 | *(agregada en ejecución, A6)* La última firma ya no conforma el grupo | firma deja ABIERTO, sin periodos ni turnos; el inicio asigna turnos | `CU69FirmaYSorteoTest` 5/5, `CU69AceptacionDelReglamentoTest` | HECHO (regresión) |
+
+## H5 — Contrato `grupos.yaml`: el integrante ve el orden y su propia calificación
+**CA:** Dado un integrante, cuando pide el detalle de un grupo iniciado, entonces ve `ordenDeCobro.criterio` y el
+turno de cada uno, y `ordenDeCobro.miCalificacion` con SOLO su puntaje y factores; ninguna respuesta trae el
+puntaje de otro. `comprometerSorteo`, `revelarSorteo`, `solicitarPermuta` y las tres rutas de subasta → 410.
+**DoD:** `webTest` del detalle y de los 410 en verde; matriz negativa (otro integrante, no integrante, sin token).
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | `OrdenDeCobro` + `MiCalificacion` en el detalle; `puedeSortear`/`sorteo`/`modalidadTurnos`/`grupoConformado` deprecados (1.1.0) | contrato compila y el detalle los llena | `GruposOrdenDeCobroWebTest` 5/5 + `CU137FallosYPrivacidadTest` (detalle) | HECHO |
+| H5.S1.M2 | 410 en sorteo (AP-CU60-13), permuta (AP-CU62-06) y subasta (AP-CU64-07) | 410 con código, sin efecto | `GruposOrdenDeCobroWebTest`, `TurnosControllerWebTest` 2/2, `GruposSubastaWebTest` 5/5 | HECHO |
+| H5.S1.M3 | Matriz negativa de privacidad | el puntaje ajeno no aparece en detalle, evento ni log | `CU137FallosYPrivacidadTest` (detalle de 2 integrantes, eventos) + `evidencia/h5-privacidad-y-jooq.txt` | HECHO |
+
+## H6 — Documentación, generados y gates
+**CA:** Dado el cambio, cuando corren los gates de CI, entonces todos pasan y los generados no tienen deriva.
+**DoD:** salidas literales en `evidencia/`.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | CU-137 nuevo + CU-60/61/62/64/69 + entidades + Restricciones (R-GRP-21) + flujos + ADR-059 | sin wikilinks rotos | `verificar_boveda.py` → TODO OK | HECHO (`evidencia/h6-verificar-boveda.txt`) |
+| H6.S1.M2 | `verificar_criterios.py` | sin fallas | rc 0 | HECHO (`evidencia/h6-verificar-criterios.txt`) |
+| H6.S1.M3 | Postman + catálogo de operaciones + catálogo de datos regenerados | 2.ª corrida sin diff | `evidencia/h6-generados-idempotencia.txt` | HECHO |
+| H6.S1.M4 | Clientes Angular/Dart | generan sin error | `./gradlew generateOpenApiClients --no-parallel` rc 0 | HECHO (`evidencia/h6-clientes.txt`) |
+| H6.S1.M5 | Resto de gates del CI (seguridad, carriles, maqueta, narrativas, catálogo, pruebas web, flujos, k8s) | rc 0 | `evidencia/h6-gates-python.txt` 8/8 rc 0 | HECHO |
+| H6.S1.M6 | Regresión `grupos` y `transparencia` | 0 fallidos | `./gradlew --rerun-tasks … :servicios:grupos:check :servicios:transparencia:check` BUILD SUCCESSFUL | HECHO (`evidencia/h6-regresion.txt`) |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| `transparencia` caída al iniciar | el grupo no se puede iniciar | fallo limpio `AP-CU137-01`, nada persistido, reintento con la misma clave cuando vuelva (98.2.4) |
+| Alguien entra entre la lectura del plantel y la transacción | foto incompleta | dentro de la transacción (fila del grupo `FOR UPDATE`) se exige que cada ocupante tenga calificación; si no, `AP-CU137-02` |
+| Clientes (app/portal) siguen llamando al sorteo | 410 visible | inventario para la sesión de app/portal; contrato deprecado de forma compatible |
+| Stack completo no disponible en esta máquina | sin recorrido E2E multi-servicio | pruebas con Postgres real y doble HTTP declarado; pendiente contra el stack |

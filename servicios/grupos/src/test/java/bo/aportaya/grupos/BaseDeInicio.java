@@ -1,5 +1,6 @@
 package bo.aportaya.grupos;
 
+import bo.aportaya.grupos.aplicacion.CU137AsignarOrdenPorCalificacion;
 import bo.aportaya.grupos.aplicacion.CU69IniciarGrupo;
 import bo.aportaya.grupos.infraestructura.AdmisionRepositorio;
 import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
@@ -21,15 +22,22 @@ abstract class BaseDeInicio extends BaseDeCU60 {
 
     protected CU69IniciarGrupo inicio;
 
+    /** Transparencia, como doble declarado: por omision todos sin historial (ver {@link DobleDeCalificaciones}). */
+    protected DobleDeCalificaciones calificaciones;
+
     @BeforeEach
     void prepararInicio() {
+        calificaciones = new DobleDeCalificaciones();
         inicio = new CU69IniciarGrupo(
                 new Datos(dsl),
                 new AdmisionRepositorio(),
                 new CalendarioDelGrupoRepositorio(),
                 Reloj.delSistema(),
                 new Outbox("grupos"),
-                PORCENTAJE);
+                PORCENTAJE,
+                transaccion,
+                calificaciones,
+                new CU137AsignarOrdenPorCalificacion(new Outbox("grupos")));
     }
 
     protected static ContextoSesion de(UUID usuario) {

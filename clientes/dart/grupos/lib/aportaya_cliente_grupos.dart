@@ -49,10 +49,13 @@ export 'package:aportaya_cliente_grupos/src/model/entrada_traspaso_por_subasta.d
 export 'package:aportaya_cliente_grupos/src/model/entrada_voto.dart';
 export 'package:aportaya_cliente_grupos/src/model/error.dart';
 export 'package:aportaya_cliente_grupos/src/model/etapa_del_integrante.dart';
+export 'package:aportaya_cliente_grupos/src/model/factor_de_mi_calificacion.dart';
 export 'package:aportaya_cliente_grupos/src/model/grupo_de_backoffice.dart';
 export 'package:aportaya_cliente_grupos/src/model/grupo_iniciado.dart';
 export 'package:aportaya_cliente_grupos/src/model/integrante_del_grupo.dart';
+export 'package:aportaya_cliente_grupos/src/model/mi_calificacion.dart';
 export 'package:aportaya_cliente_grupos/src/model/mis_limites.dart';
+export 'package:aportaya_cliente_grupos/src/model/orden_de_cobro.dart';
 export 'package:aportaya_cliente_grupos/src/model/paquete_del_sorteo.dart';
 export 'package:aportaya_cliente_grupos/src/model/participacion.dart';
 export 'package:aportaya_cliente_grupos/src/model/pertenencia_compartida.dart';

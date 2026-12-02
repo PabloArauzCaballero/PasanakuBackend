@@ -76,6 +76,7 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/02_grupos_turnos/turno.sql
 \ir 10_tablas/02_grupos_turnos/sorteo_turnos.sql
 \ir 10_tablas/02_grupos_turnos/snapshot_sorteo.sql
+\ir 10_tablas/02_grupos_turnos/calificacion_turno.sql
 \ir 10_tablas/02_grupos_turnos/solicitud_permuta.sql
 \ir 10_tablas/02_grupos_turnos/dia_no_habil.sql
 \ir 10_tablas/02_grupos_turnos/postulacion_emparejamiento.sql

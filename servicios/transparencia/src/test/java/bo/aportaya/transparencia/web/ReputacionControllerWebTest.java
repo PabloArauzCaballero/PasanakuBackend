@@ -55,6 +55,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @PruebaWeb(ReputacionController.class)
 @MockitoBean(
         types = {
+            bo.aportaya.transparencia.aplicacion.ConsultarCalificacionesParaOrden.class,
             bo.aportaya.transparencia.aplicacion.ConsultarPerfilEnGrupo.class,
             ListarEtapas.class,
             ConsultarEtapasDePersonas.class

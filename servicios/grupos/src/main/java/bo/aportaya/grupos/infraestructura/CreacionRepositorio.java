@@ -110,7 +110,8 @@ public class CreacionRepositorio {
                 .set(GRUPO.FECHA_FIN_ESTIMADA, datos.fechaDeInicio().plusMonths(datos.cupos()))
                 .set(GRUPO.ESTADO, "BORRADOR")
                 .set(GRUPO.TIPO_CONFORMACION, "MANUAL_POR_INVITACION")
-                .set(GRUPO.MODALIDAD_TURNOS, "SORTEO_ALEATORIO")
+                // ADR-059: el orden de cobro sale de la calificacion al iniciar (CU-137); el sorteo se retiro.
+                .set(GRUPO.MODALIDAD_TURNOS, "POR_REPUTACION")
                 .set(GRUPO.VISIBILIDAD, "PRIVADO")
                 .set(GRUPO.ORGANIZADOR_ID, organizador.orElse(null))
                 .set(GRUPO.ES_AUTOGESTIONADO, organizador.isEmpty())

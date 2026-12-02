@@ -3,6 +3,7 @@ package bo.aportaya.grupos;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.grupos.aplicacion.CU137AsignarOrdenPorCalificacion;
 import bo.aportaya.grupos.aplicacion.CU68AceptarIngreso;
 import bo.aportaya.grupos.aplicacion.CU68Postular.EntradaPostulacion;
 import bo.aportaya.grupos.aplicacion.CU69Enlace;
@@ -49,6 +50,7 @@ class CU69IngresoCerradoTest extends BaseDeCU68 {
     private CU69EnlaceDeGrupo enlacesDeGrupo;
     private CU68AceptarIngreso admision;
     private CU69IniciarGrupo inicio;
+    private final DobleDeCalificaciones calificaciones = new DobleDeCalificaciones();
 
     private UUID grupo;
     private UUID organizador;
@@ -79,7 +81,10 @@ class CU69IngresoCerradoTest extends BaseDeCU68 {
                 new CalendarioDelGrupoRepositorio(),
                 Reloj.delSistema(),
                 new Outbox("grupos"),
-                75);
+                75,
+                transaccion,
+                calificaciones,
+                new CU137AsignarOrdenPorCalificacion(new Outbox("grupos")));
         criterioVigente();
         sembrarGrupoAbierto();
 
