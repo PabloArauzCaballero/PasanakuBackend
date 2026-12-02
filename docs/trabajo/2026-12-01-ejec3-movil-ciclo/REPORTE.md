@@ -1,6 +1,6 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 38 / 60 — 63,3 %.** Vuelta 5 (relevo b, nube, 2026-12-02): Flutter 3.44.8 / Dart 3.12.2 (= CI). Con los generados que arma la CI (tokens + clientes Dart) `flutter analyze` y `dart analyze --fatal-infos` dan **No issues found**; el gate `dart format` estaba rojo por 5 archivos de la vuelta 4 y quedó corregido. `flutter test` en curso.
+> **AVANCE: 39 / 62 — 62,9 %.** Vuelta 5 (relevo b, nube, 2026-12-02): Flutter 3.44.8 / Dart 3.12.2 (= CI). `flutter analyze` y `dart analyze --fatal-infos`: **No issues found**; `dart format` corregido en 5 archivos de la vuelta 4. **`flutter test` completo: ROJO, +2661 ~1 -123.** Del gate CI `test:front` cayó 1 test (perfil-foto, causado por UX-M-25) y ya está corregido; los otros 122 son goldens y capturas, en análisis contra la línea base.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
