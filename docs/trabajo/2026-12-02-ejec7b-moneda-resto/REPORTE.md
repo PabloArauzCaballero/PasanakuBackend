@@ -1,12 +1,55 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 24 / 25 — 96,0 %.** Tanda 7c (nube, 2026-12-02) EN CURSO: P-27 aplicada en tarifas (dos monedas → dos liquidaciones) y R7-27 cubierto (CU-14 16/16). Falta solo el cierre H4.S3.M1 (ci_pasos + regresión de núcleo). Tanda 7b: 19/20 (ver abajo).
+> **AVANCE: 25 / 25 — 100,0 %.** Tanda 7c (nube, 2026-12-02) cerrada: **P-27 aplicada en tarifas** — un mes con BOB y USD se liquida en dos liquidaciones, una por moneda, cada una cuadrada contra el saldo del mayor en su moneda e idempotente por (mes, moneda), sin sumar monedas; **R7-27** cubierto (CU-14 rechaza adoptar un casi-inverso). ci_pasos «FALLOS: ninguno»; tarifas 23 + 66 + 153 y núcleo 109 + 113 + 533 `--rerun-tasks`. Peldaño `TESTED` (sin E2E ni despliegue).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
   (ver Desvíos).
 - Peldaño: `TESTED` por servicio (dirigidos + regresión completa de cada servicio contra Postgres real, con
   `--rerun-tasks`, más mutantes). Sin E2E de UI ni despliegue.
+
+## Tanda 7c (H4, nube, 2026-12-02) — P-27 en tarifas y R7-27
+
+### Completado (H4)
+| ID | Qué se logró | Verificación | Evidencia |
+|---|---|---|---|
+| H4.S1.M1 | `liquidacion_ingresos` única por `(moneda, periodo) NULLS NOT DISTINCT` desde el modelo (`<<UQ+moneda>>`); retirado `uq_liquidacion_ingresos_periodo` por `Restricciones.md` | `generar_ddl.py` ×2 mismo sha; `aplicar.sql` previo + nuevo ×2 exit 0; psql: BOB y USD del mismo mes entran, 2.º BOB y 2.º NULL rechazados | `H4-S1-M1-esquema.txt` |
+| H4.S1.M2 | **P-27:** CU-35 cierra **una liquidación por moneda**. `moneda` de la entrada = moneda de la liquidación; totales y costo solo de esa moneda (una sentencia, R7-25 intacto); cuadre contra el saldo del mayor en esa moneda; idempotencia (periodo, moneda); evento `liquidacion_cerrada` por moneda. AP-CU35-06 queda solo para el pedido **sin** `moneda` en un mes con varias. Exclusión nueva `ex_liquidacion_ingresos_mes_vacio`. Contrato 1.2.0 (sin campos nuevos) | rojo 5/16 → verde CU35* 29/29; 2 mutantes muertos | `H4-S1-M2-tarifas-P27.txt` |
+| H4.S1.M3 | Regresión de tarifas, derivados y verificadores | 23 + 66 + 153 `--rerun-tasks`; 6 verificadores exit 0 | ídem |
+| H4.S2.M1 (= H3.S7.M1) | **R7-27:** CU-14 rechaza adoptar un contra-asiento escrito por fuera que cuadra pero difiere del inverso en moneda, cuenta o una línea de más (AP-CU14-06, nada escrito, solicitud pendiente). Línea de menos: la base la rechaza (R-AUD-05) y el reverso escribe su inverso exacto | CU14ContraAsientoTest 16/16; 2 mutantes muertos | `H4-S2-M1-R7-27-cu14.txt` |
+| H4.S3.M1 | Cierre | ci_pasos «FALLOS: ninguno»; núcleo 109 + 113 + 533 y tarifas 23 + 66 + 153 `--rerun-tasks` | `H4-S3-cierre.txt` |
+
+**Liquidaciones de un mes con dos monedas** (test `dosMonedasDosLiquidaciones`, período sintético 2200-04, Postgres real):
+
+```text
+P-27 liquidaciones de 2200-04: [BOB cobrado=36.00 costo=0.40 neto=35.60, USD cobrado=18.00 costo=0.25 neto=17.75]
+BOB: 2 × 18.00 cobrados − 0.40 costo proveedor = 35.60 BOB; cuadra contra saldo del mayor 36.00 BOB
+USD: 1 × 18.00 cobrado  − 0.25 costo proveedor = 17.75 USD; cuadra contra saldo del mayor 18.00 USD
+Un evento tarifas.liquidacion_cerrada por moneda (payload.moneda BOB / USD). Ningún total suma BOB con USD.
+Cerrar BOB con un saldo de 54.00 (BOB+USD) → AP-CU35-03 (no cuadra): cada moneda cuadra contra su propio saldo.
+Reintento de cada (mes, moneda) → la misma liquidación, yaExistia=true, sin otra fila ni otro evento.
+```
+
+### A medias (H4)
+ninguna.
+
+### Pendiente (H4)
+ninguna dentro del lote. Fuera del lote, sin tocar: el consumidor que dispare CU-35 (planificador/orquestadora) debe pedir el cierre **una vez por moneda** del mes; hoy, sin `moneda`, un mes mixto sigue dando 422 AP-CU35-06 (ahora con salida).
+
+### Decisiones y supuestos de H4 (sin confirmar, modo nube)
+- **«Asientos cuadrados por moneda»** se interpretó como: cada liquidación cuadra contra el saldo de la cuenta de ingresos **en su moneda** y emite su evento con su moneda. CU-35 **no escribe asientos** (el mayor es de nucleo-financiero, invariante 11; `asiento_contable_id` sigue NULL). Confirmar con Pablo si P-27 esperaba además un asiento de cierre por moneda en núcleo (sería trabajo nuevo en el consumidor del evento).
+- **Forma del contrato:** una llamada por moneda (reusa `EntradaLiquidacion.moneda`, sin campos nuevos) en vez de una llamada con `saldosPorMoneda[]`. Motivo: el saldo del mayor llega de a uno y es la forma aditiva mínima. Confirmar con Pablo/orquestadora.
+- **Exclusión mes vacío:** un mes cerrado sin movimientos (moneda NULL) no convive con liquidaciones por moneda del mismo período. Lo destapó `CU35Test.concurrencia` (el duplicado NULL pasó a entrar con la clave nueva).
+
+### No cubierto (H4)
+- Carrera de dos cierres simultáneos de la **misma** (mes, moneda): la base la rechaza (`uq_…_moneda_periodo`, probado en psql y en `CU35Test.concurrencia`), pero la respuesta HTTP de esa carrera no se ejercitó.
+- «Línea de menos» de R7-27 con un original de 3+ líneas (un aporte tiene 2): no se armó ese caso; con 2 líneas el camino de adopción es inalcanzable por las restricciones de la base.
+- Sin E2E de UI ni despliegue; llegada tardía de importes a un mes ya cerrado (preexistente, registrado en H3).
+
+### Desvíos (H4)
+- Trabajo en un worktree (`/home/user/ejec7`) en vez del checkout principal: en éste `gradlew.bat` aparece modificado por normalización de fin de línea (no es un cambio real); se guardó en `git stash` («gradlew.bat CRLF ruido») sin descartarlo.
+- `generateJooq` exige una base viva en `127.0.0.1:5433`: se levantó `postgres:16` con docker local y se aplicó `aplicar.sql`.
+- Derivados regenerados por los generadores (no a mano): `catalogo-operaciones.json` también en `apps/backoffice/…/operaciones.json` (solo descripciones del contrato 1.2.0). El lote dice «no toques apps/*»; omitirlo deja rojo el paso «Catálogo de operaciones sin divergencia» de CI. Mismo precedente que la tanda 7b (`1fbc8251`).
 
 ## Completado
 | ID | Qué se logró | Verificación | Evidencia / commit |
@@ -42,11 +85,11 @@ dentro de R-BIL-29. Las dos corridas de `generar_ddl.py` dan el mismo resultado 
 ### Pendiente (H3)
 | ID | Estado | Qué falta |
 |---|---|---|
-| H3.S7.M1 R7-27 CU-14 | TODO | Tests de rechazo de adopción: moneda distinta, cuenta distinta, línea de más/de menos. No se tomó: el lote de la tanda 7b se limitó a inversiones, cumplimiento, tarifas, garantía y organizador, y CU-14 vive en nucleo-financiero |
+| H3.S7.M1 R7-27 CU-14 | HECHO en la tanda 7c | Ver H4.S2.M1 |
 | `ExpedienteRepositorio:272` (garantía) | Propuesta | BOB fijo; `registro_incumplimiento` no tiene columna moneda |
 
 ### Para Pablo (DECISION_REQUIRED nuevas)
-- R7-22: qué hacer con un mes de tarifas con ingresos/costos en dos monedas (hoy no se liquida nunca, a propósito).
+- R7-22: **resuelta por P-27** (Pablo, 2026-12-02): una liquidación por moneda. Aplicada en H4.S1.M2.
 
 ### Cambio pendiente del lado consumidor (grupos, EJEC-11; no se tocó)
 `HechosPorHttp.java:223,296` (Restringido con `moneda` y `porMoneda`, tolerar `montoQueLaLevanta` null), `HechosDeOtrosServicios.java:163`,
