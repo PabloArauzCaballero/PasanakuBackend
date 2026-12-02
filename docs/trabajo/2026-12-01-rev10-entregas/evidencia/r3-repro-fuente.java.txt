@@ -1,0 +1,107 @@
+package bo.aportaya.entregas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino.EntradaRegistro;
+import bo.aportaya.entregas.aplicacion.CU22EntregarPozoCompleto;
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaOrden;
+import bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Traza;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.UUID;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+/** REV10 · reproducciones de hallazgos. NO se commitea: vive solo en el scratchpad del revisor. */
+class CURev10ReproTest extends BaseDeEntregas {
+
+    @AfterEach
+    void limpiar() {
+        fixtura.limpiar();
+    }
+
+    private static <T> T comoServicio(Supplier<T> acto) {
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_entregas");
+            return acto.get();
+        });
+    }
+
+    private static ContextoSesion ctx(UUID id) {
+        return ContextoSesion.de(id, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+    }
+
+    private UUID cuentaAutoverificada(UUID usuario, String numero, String nombre, String doc, String metodo) {
+        var c = ctx(usuario);
+        var cuenta = comoServicio(() -> cuentaCU.registrar(
+                new EntradaRegistro("AHORRO", "Banco", numero, nombre, doc, nombre, doc, "BOB"), c));
+        var v = comoServicio(() -> cuentaCU.verificar(cuenta.cuentaId(), metodo, c));
+        System.out.println("REV10 B-48 · verificar(metodo=" + metodo + ") por el PROPIO titular -> estado=" + v.estado());
+        dslFixtura.execute(
+                "UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour' WHERE id = ?",
+                cuenta.cuentaId());
+        return cuenta.cuentaId();
+    }
+
+    private void aportes(FixturaDeEntregas.Escenario e, String confirmado) {
+        aportesDoble.responde(new RecaudoDelPozo.Recaudo(
+                e.periodoId(), e.grupoId(), OffsetDateTime.now(),
+                Dinero.de("6000.00", Moneda.BOB), Dinero.de(confirmado, Moneda.BOB), Dinero.de("0.00", Moneda.BOB)));
+    }
+
+    private UUID fondear(FixturaDeEntregas.Escenario e, ContextoSesion quien) {
+        return comoServicio(() -> pozoCU.fondear(
+                        new CU22EntregarPozoCompleto.Entrada(e.grupoId(), e.periodoId(), e.turnoId(), e.cupoId(),
+                                e.participanteId(), "TRANSFERENCIA_BANCARIA", LocalDate.now(), "fondeo-" + e.turnoId()),
+                        quien))
+                .entregaId();
+    }
+
+    @Test
+    void ordenACuentaDeOtraPersona() {
+        UUID beneficiario = fixtura.usuario();
+        var e = fixtura.escenario(beneficiario);
+        cuentaAutoverificada(beneficiario, "4011122233", "Ana Lucia Mamani", "7123456", "MICRODEPOSITO");
+        UUID emisor = fixtura.usuario();
+        // B-48: el emisor (otra persona, NO el beneficiario) se autoverifica una cuenta propia con texto libre.
+        UUID cuentaDelEmisor = cuentaAutoverificada(emisor, "4099988877", "Pedro Quispe", "8123456", "DECLARACION_TITULAR");
+        aportes(e, "6000.00");
+        UUID entregaId = fondear(e, ctx(fixtura.usuario()));
+        comoServicio(() -> entregaCU.autorizar(entregaId, null, ctx(fixtura.usuario())));
+
+        var orden = comoServicio(() -> desembolsoCU.emitir(
+                new EntradaOrden(entregaId, fixtura.proveedor(), cuentaDelEmisor, "Entrega del turno 1", "rev10-ajena", false, null),
+                ctx(emisor)));
+
+        Object destino = dsl.fetchValue("SELECT cuenta_destino_id FROM entregas.orden_desembolso WHERE id = ?", orden.ordenId());
+        Object titular = dsl.fetchValue("SELECT usuario_id FROM entregas.cuenta_bancaria_beneficiario WHERE id = ?", destino);
+        System.out.println("REV10 R10-01 · orden=" + orden.ordenId() + " estado=" + orden.estado() + " esNueva=" + orden.esNueva()
+                + " · titular de la cuenta destino == emisor? " + emisor.equals(titular)
+                + " · == beneficiario? " + beneficiario.equals(titular));
+        assertThat(titular).isEqualTo(emisor);
+    }
+
+    @Test
+    void refondeoRepetidoSinClave() {
+        var e = fixtura.escenario(fixtura.usuario());
+        aportes(e, "5000.00");
+        UUID entregaId = fondear(e, ctx(fixtura.usuario()));
+        aportes(e, "5500.00");
+        ContextoSesion tesoreria = ctx(fixtura.usuario());
+        comoServicio(() -> pozoCU.refondear(entregaId, tesoreria));
+        comoServicio(() -> pozoCU.refondear(entregaId, tesoreria)); // el MISMO pedido reintentado
+        int eventos = contar(
+                "SELECT count(*) FROM entregas.evento_dominio WHERE tipo = 'entregas.pozo_refondeado' AND agregado_id = ?",
+                entregaId);
+        System.out.println("REV10 R10-05 · dos refondeos del mismo pedido (sin clave en el caso de uso) -> eventos pozo_refondeado="
+                + eventos + " confirmado=" + (BigDecimal) dsl.fetchValue(
+                        "SELECT monto_confirmado FROM entregas.fondeo_entrega WHERE entrega_id = ?", entregaId));
+        assertThat(eventos).isEqualTo(2);
+    }
+}

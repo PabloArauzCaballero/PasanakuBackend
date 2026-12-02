@@ -1,0 +1,28 @@
+$ ./gradlew :servicios:entregas:check :servicios:entregas:webTest :servicios:entregas:integrationTest :servicios:entregas:testBarrido --rerun-tasks --continue   # head 66a6bcc7, Postgres 16 local en 5433 para jOOQ + Testcontainers
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spotlessInternalRegisterDependencies
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-web:compileTestFixturesJava
+> Task :plataforma:comun-web:testFixturesClasses
+> Task :plataforma:comun-web:testFixturesJar
+> Task :servicios:entregas:compileTestJava
+> Task :servicios:entregas:processTestResources
+> Task :servicios:entregas:testClasses
+> Task :servicios:entregas:integrationTest
+> Task :servicios:entregas:test
+> Task :servicios:entregas:webTest
+> Task :servicios:entregas:jacocoTestCoverageVerification
+> Task :servicios:entregas:spotlessJava
+> Task :servicios:entregas:spotlessJavaCheck
+> Task :servicios:entregas:spotlessKotlinGradle
+> Task :servicios:entregas:spotlessKotlinGradleCheck
+> Task :servicios:entregas:spotlessCheck
+> Task :servicios:entregas:testBarrido
+> Task :servicios:entregas:check
+BUILD SUCCESSFUL in 1m 38s
+EXIT=0
+# conteo desde build/test-results/*.xml
+integrationTest {'tests': 112, 'skipped': 0, 'failures': 0, 'errors': 0}
+test {'tests': 58, 'skipped': 0, 'failures': 0, 'errors': 0}
+webTest {'tests': 85, 'skipped': 0, 'failures': 0, 'errors': 0}
+testBarrido {'tests': 2, 'skipped': 0, 'failures': 0, 'errors': 0}
