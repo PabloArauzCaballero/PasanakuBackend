@@ -1817,7 +1817,7 @@ Pero no es solo un número. Los campos que lo acompañan son los que la gente re
 
 `esElegiblePara(grupo)` es la función que conecta con M2: un grupo con `reputacionMinima = 600` filtra automáticamente. [SISTEMA] Esquema `transparencia`, servicio dueño `transparencia`.';
 COMMENT ON COLUMN transparencia.puntaje_reputacion.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN transparencia.puntaje_reputacion.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, restricción UNIQUE.';
+COMMENT ON COLUMN transparencia.puntaje_reputacion.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
 COMMENT ON COLUMN transparencia.puntaje_reputacion.modelo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `modelo_scoring`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `modelo_scoring`.';
 COMMENT ON COLUMN transparencia.puntaje_reputacion.puntaje IS '[NEGOCIO] Atributo que representa puntaje en el modelo de `puntaje_reputacion`. [SISTEMA] decimal(6,2), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN transparencia.puntaje_reputacion.nivel_confianza IS '[NEGOCIO] Atributo que representa nivel confianza en el modelo de `puntaje_reputacion`. [SISTEMA] varchar(20), obligatoria (NOT NULL), con índice B-tree.';
@@ -1848,7 +1848,7 @@ COMMENT ON TABLE transparencia.snapshot_reputacion IS '[NEGOCIO] Una fotografía
 - `INGRESO_A_GRUPO`: con qué reputación entró. **Es lo que impide juzgarlo después con información que no existía cuando se lo aceptó.**
 - `CIERRE_DE_GRUPO`: con qué terminó, para medir el efecto del grupo.
 - `AUDITORIA`: estado en la fecha de una revisión.
-- `PERIODICO`: serie histórica para ver la evolución. [SISTEMA] Esquema `transparencia`, servicio dueño `transparencia`.';
+- `PERIODICO`: serie histórica para ver la evolución. [SISTEMA] Esquema `transparencia`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `transparencia`.';
 COMMENT ON COLUMN transparencia.snapshot_reputacion.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN transparencia.snapshot_reputacion.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
 COMMENT ON COLUMN transparencia.snapshot_reputacion.puntaje IS '[NEGOCIO] Atributo que representa puntaje en el modelo de `snapshot_reputacion`. [SISTEMA] decimal(6,2), obligatoria (NOT NULL).';

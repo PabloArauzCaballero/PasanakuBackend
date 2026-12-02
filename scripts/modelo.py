@@ -317,6 +317,9 @@ APPEND_ONLY = {
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
     # (INSERT ... ON CONFLICT DO NOTHING); un UPDATE la convertiria en reusable.
     "evidencia_mfa_consumida",
+    # R9-04 (B-08): la foto congelada del puntaje respalda un certificado (hash_contenido). El codigo solo la
+    # INSERTA (SnapshotRepositorio.tomarSnapshot); retocarla con UPDATE la volveria una foto que miente.
+    "snapshot_reputacion",
     # GU-11 (lote B): el jti de la evidencia step-up de los actos de gobierno de accesos, una sola vez
     # entre replicas y reinicios (decision de Pablo 2026-11-24); un UPDATE o DELETE lo volveria reusable.
     "evidencia_step_up_consumida",

@@ -908,15 +908,22 @@ END $desarrollo$;
 
 # B-08 · DELETE por tabla, con dueño y motivo. Por defecto un svc_* NO borra (SELECT/INSERT/UPDATE de
 # arriba): el DELETE se da tabla por tabla y solo cuando la fila no es un registro que haya que conservar.
-#   - cola técnica, tabla de enlace o proyección recalculable desde un libro append-only -> entra acá;
-#   - append-only, auditoría (regla 91.1.3) o documento con plazo de conservación (R-AUD-08) -> NUNCA:
-#     se rediseña con vigencia o contra-asiento. El generador aborta si una tabla de acá es append-only.
-# Rechazadas a propósito (docs/trabajo/2026-12-01-ejec9-grant-delete/REPORTE.md):
-#   - cumplimiento.beneficiario_final (DeclaracionPepRepositorio:47): declaración de debida diligencia,
-#     R-AUD-08 (Ley 393, 10 años) -> rediseño con vigencia.
-#   - identidad.factor_mfa (FactorTotpRepositorio:60): el DELETE se elimina por código (UPDATE de la fila
-#     pendiente), no se abre el borrado de factores de autenticación.
+#   - cola técnica o tabla de enlace sin datos propios -> entra acá;
+#   - append-only, auditoría (regla 91.1.3), documento con plazo de conservación (R-AUD-08) o historia que explica
+#     una decisión (puntaje) -> NUNCA: se rediseña con vigencia o contra-asiento. El generador aborta si una tabla
+#     de acá está en APPEND_ONLY o en NO_BORRABLES.
 # identidad.borrador_onboarding ya recibe su DELETE junto a su DDL (escribir_infra_borradores).
+#
+# NO_BORRABLES: lo que NUNCA entra en BORRABLES aunque no sea append-only, porque hay que conservarlo o porque su
+# borrado destruye una explicación (R9-03). El guardia lo verifica junto con APPEND_ONLY. Cada una con su motivo
+# (docs/trabajo/2026-12-01-ejec9-grant-delete/REPORTE.md).
+NO_BORRABLES = {
+    "beneficiario_final": "declaración de debida diligencia: R-AUD-08 (Ley 393, 10 años); se rediseña con vigencia",
+    "declaracion_pep": "declaración de debida diligencia: R-AUD-08",
+    "factor_mfa": "factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código)",
+    "puntaje_reputacion": "R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro",
+    "componente_score": "desglose del puntaje: única copia de las mediciones del cálculo (CU-71)",
+}
 BORRABLES = {
     # tabla: (esquema, quién la borra, por qué no hay nada que conservar)
     "cola_envio": ("notificaciones", "EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83)",
@@ -924,11 +931,6 @@ BORRABLES = {
     "rol_permiso": ("identidad", "RolesPersonalizadosRepositorio.quitarPermisos (CU-135)",
                     "tabla de enlace sin datos propios: los permisos quitados quedan en el evento de bitácora de "
                     "CU-135 (EventosDeRoles.detalleDeEdicion, por outbox) y, con cuatro ojos, en la solicitud"),
-    "puntaje_reputacion": ("transparencia", "ReputacionRepositorio.borrarPuntaje (CU-71)",
-                           "proyección recalculable desde evento_reputacion (append-only), que no se toca; un solo "
-                           "puntaje por usuario (R-REP-02); la foto congelada, cuando se pide, es snapshot_reputacion"),
-    "componente_score": ("transparencia", "ReputacionRepositorio.borrarPuntaje (CU-71)",
-                         "desglose del puntaje: se recalcula con él"),
 }
 
 
@@ -936,9 +938,19 @@ def _grants_de_borrado():
     """GRANT DELETE de BORRABLES. Aborta si una tabla es append-only o no está en el modelo."""
     L = ["-- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:",
          "--   el generador lo verifica. RLS sigue mandando donde la tabla la tiene."]
+    for tabla in sorted(NO_BORRABLES):
+        if tabla not in TABLA_ESQUEMA:
+            raise SystemExit(f"NO_BORRABLES: {tabla} no existe en el modelo")
+    # Explícito y no solo «por omisión»: una base que alguna vez recibió el DELETE lo pierde al reaplicar.
+    L.append("-- NO_BORRABLES: el DELETE se revoca de forma explícita (converge una base que lo tuvo).")
+    for tabla, motivo in sorted(NO_BORRABLES.items()):
+        e = TABLA_ESQUEMA[tabla]
+        L.append(f"REVOKE DELETE ON {e}.{tabla} FROM {rol_de(e)};  -- {motivo}")
     for tabla, (esquema, quien, motivo) in sorted(BORRABLES.items()):
         if tabla in APPEND_ONLY:
             raise SystemExit(f"BORRABLES: {tabla} es append-only (regla 91.1.3): no se le da DELETE")
+        if tabla in NO_BORRABLES:
+            raise SystemExit(f"BORRABLES: {tabla} no se borra nunca ({NO_BORRABLES[tabla]})")
         if TABLA_ESQUEMA.get(tabla) != esquema:
             raise SystemExit(f"BORRABLES: {esquema}.{tabla} no existe en el modelo "
                              f"(esquema real: {TABLA_ESQUEMA.get(tabla)})")
