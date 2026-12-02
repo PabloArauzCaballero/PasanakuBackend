@@ -2020,6 +2020,7 @@ COMMENT ON COLUMN organizador.organizador.limite_monto_administrado IS '[NEGOCIO
 COMMENT ON COLUMN organizador.organizador.grupos_activos IS '[NEGOCIO] Atributo que representa grupos activos en el modelo de `organizador`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN organizador.organizador.grupos_historicos IS '[NEGOCIO] Atributo que representa grupos historicos en el modelo de `organizador`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN organizador.organizador.monto_administrado_actual IS '[NEGOCIO] Importe monetario correspondiente a administrado actual en `organizador`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN organizador.organizador.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN organizador.organizador.calificacion_promedio IS '[NEGOCIO] Atributo que representa calificacion promedio en el modelo de `organizador`. [SISTEMA] decimal(3,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN organizador.organizador.indice_morosidad_cartera IS '[NEGOCIO] Atributo que representa indice morosidad cartera en el modelo de `organizador`. [SISTEMA] decimal(5,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN organizador.organizador.fecha_postulacion IS '[NEGOCIO] Marca temporal o fecha de postulacion en `organizador`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';

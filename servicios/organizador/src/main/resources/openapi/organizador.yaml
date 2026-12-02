@@ -64,10 +64,20 @@
 openapi: 3.1.0
 info:
   title: organizador
-  version: 1.0.0
+  version: 1.1.0
   description: >-
     Servicio organizador. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.1.0 (2026-12-02) · EJEC-7b (B-10, regla 91.1.2): `moneda` al lado de los limites de monto que
+    viajaban sin ella (ADITIVO: no se quita ni renombra nada). `Habilitacion.moneda` (requerida y
+    nullable) es la moneda de `limiteDeMonto`: null mientras ninguna evaluacion la haya declarado, porque
+    el limite inicial del aprendiz es un parametro sin moneda con procedencia (DECISION_REQUIRED).
+    `EntradaEvaluacion.moneda` es OPCIONAL: si llega, es la moneda de `limiteDeMontoDelNivel` y se guarda
+    con el limite cuando la evaluacion lo aplica; si contradice la moneda ya guardada del organizador,
+    400 AP-VAL-01 con el error en el campo `moneda` y no se escribe nada. Ausente, nada cambia. No se
+    supone BOB.
 
 servers:
   - url: /api/v1
@@ -439,6 +449,12 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaEvaluacion' }
+        '400':
+          description: >-
+            El cuerpo no cumple el contrato, o (desde 1.1.0) `moneda` llega y no es la moneda ya guardada
+            del limite del organizador: `AP-VAL-01` con el error en el campo `moneda` (sobre de validacion
+            de plataforma, no `Error`: su `codigo` no es de un CU). No se registra la evaluacion ni se
+            cambia el nivel.
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /organizadores/{organizadorId}/sanciones:
@@ -689,12 +705,19 @@ components:
     Habilitacion:
       type: object
       additionalProperties: false
-      required: [habilitado, nivel, limiteDeGrupos, limiteDeMonto, gruposActivos]
+      required: [habilitado, nivel, limiteDeGrupos, limiteDeMonto, moneda, gruposActivos]
       properties:
         habilitado:     { type: boolean }
         nivel:          { type: string }
         limiteDeGrupos: { type: integer }
-        limiteDeMonto:  { type: string, pattern: '^-?\d+\.\d{2}$' }
+        limiteDeMonto:  { type: string, pattern: '^-?\d+\.\d{2}$', description: 'En la moneda de `moneda`.' }
+        moneda:
+          type: [string, 'null']
+          enum: [BOB, USD, null]
+          description: >-
+            ISO-4217 de `limiteDeMonto` (desde 1.1.0). null mientras ninguna evaluacion (CU-92) la haya
+            declarado junto al limite del nivel: el limite inicial del aprendiz no tiene moneda con
+            procedencia y no se supone ninguna. Tambien null para un organizador inexistente.
         gruposActivos:  { type: integer }
     Faltante:
       type: object
@@ -896,6 +919,13 @@ components:
         coberturasConsumidas:  { type: integer, minimum: 0 }
         limiteDeGruposDelNivel: { type: integer, minimum: 1 }
         limiteDeMontoDelNivel:  { type: string, pattern: '^\d+\.\d{2}$' }
+        moneda:
+          type: string
+          enum: [BOB, USD]
+          description: >-
+            OPCIONAL (desde 1.1.0). ISO-4217 de `limiteDeMontoDelNivel`. Si llega, se guarda con el limite
+            cuando la evaluacion lo aplica; si el organizador ya tiene otra moneda guardada, 400 AP-VAL-01
+            en el campo `moneda` y no se escribe nada. Ausente, la moneda guardada no se toca.
     SalidaEvaluacion:
       type: object
       additionalProperties: false

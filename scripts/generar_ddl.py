@@ -96,6 +96,11 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-02 · EJEC-7b (B-10): la moneda de monto_total. CU-43 la escribe con la de lo que
     # suma (registro_operacion_relevante.monto_equivalente_usd: USD); NULL en los de antes.
     ("reporte_regulatorio", "moneda"),
+    # 2026-12-02 · EJEC-7b (B-10, organizador): la moneda de limite_monto_administrado.
+    # NULL hasta que una evaluacion (CU-92) la declare junto al limite del
+    # nivel: el limite inicial de CU-90 es un parametro sin moneda con procedencia (regla 97.5.4,
+    # DECISION_REQUIRED); no se siembra ni se supone BOB.
+    ("organizador", "moneda"),
     # 2026-11-21 · F1.L1.M09: la clave del alta de proveedor (CU-99). NULL solo en las
     # filas de antes; R-BIL-31 la hace unica.
     ("proveedor_pago", "clave_idempotencia"),

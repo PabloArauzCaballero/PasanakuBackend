@@ -868,6 +868,12 @@ ALTER TABLE reclamo_cliente
 ALTER TABLE reporte_regulatorio DROP CONSTRAINT IF EXISTS ck_reporte_regulatorio_moneda;
 ALTER TABLE reporte_regulatorio
   ADD CONSTRAINT ck_reporte_regulatorio_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+-- EJEC-7b (B-10, 2026-12-02) · organizador.moneda, mismo patron: la del limite de monto del
+-- nivel. NULL hasta que CU-92 la guarde con el limite que la trae; el limite inicial de CU-90
+-- no tiene moneda con procedencia (regla 97.5.4, DECISION_REQUIRED): no se supone BOB.
+ALTER TABLE organizador.organizador DROP CONSTRAINT IF EXISTS ck_organizador_moneda;
+ALTER TABLE organizador.organizador
+  ADD CONSTRAINT ck_organizador_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
 
 -- R-BIL-30 · una sola salida por estado (F1.L1.M08). El pago y el reembolso son
 -- append-only (R-AUD-01); su estado cambia agregando una fila de historial. Dos
