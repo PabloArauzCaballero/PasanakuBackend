@@ -1,0 +1,16 @@
+$ ./gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue
+> Task :servicios:identidad:integrationTest
+> Task :servicios:identidad:test
+> Task :servicios:identidad:webTest
+> Task :servicios:identidad:jacocoTestCoverageVerification
+> Task :servicios:identidad:cobertura
+> Task :servicios:identidad:spotlessCheck
+BUILD SUCCESSFUL in 1m 54s
+exit=0
+# conteo JUnit por suite
+test: clases=23 tests=172 skipped=0 failures=0 errors=0
+webTest: clases=36 tests=231 skipped=0 failures=0 errors=0
+integrationTest: clases=65 tests=323 skipped=0 failures=0 errors=0
+
+# spotless sin el reformateo de CU135QuitarPermisoRolRealTest (base):
+src/test/java/bo/aportaya/identidad/CU135QuitarPermisoRolRealTest.java had format violations -> BUILD FAILED (preexistente)

@@ -130,7 +130,18 @@ public class SesionesController implements SesionesApi {
     public ResponseEntity<bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp> abrirDesafioDeStepUp(
             java.util.UUID idempotencyKey, bo.aportaya.identidad.web.generado.modelo.EntradaDesafioDeStepUp cuerpo) {
         Traza.marcarCasoDeUso("CU-04", cuerpo.getProposito().getValue());
-        var d = stepUp.abrir(cuerpo.getProposito().getValue(), sesion.actual());
+        String proposito = cuerpo.getProposito().getValue();
+        // Step-up v2 (R10-03): los cinco campos de atadura, o ninguno (v1). Se validan en el dominio, todo-o-nada.
+        var atadura = bo.aportaya.identidad.dominio.AtaduraDeEvidencia.de(
+                proposito,
+                cuerpo.getAudiencia() != null ? cuerpo.getAudiencia().getValue() : null,
+                cuerpo.getActo() != null ? cuerpo.getActo().getValue() : null,
+                cuerpo.getRecurso() != null ? cuerpo.getRecurso().toString() : null,
+                cuerpo.getMonto(),
+                cuerpo.getMoneda() != null ? cuerpo.getMoneda().getValue() : null);
+        var d = atadura.isPresent()
+                ? stepUp.abrir(proposito, atadura, sesion.actual())
+                : stepUp.abrir(proposito, sesion.actual());
         var salida = new bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp();
         salida.setDesafioId(d.id());
         salida.setExpiraEn(d.expiraEn().atOffset(java.time.ZoneOffset.UTC));

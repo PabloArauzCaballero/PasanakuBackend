@@ -45,7 +45,8 @@ class EvidenciaDeStepUpJwtTest {
     }
 
     @Test
-    @DisplayName("invalido: otro sujeto, otro proposito, otra audiencia, sin acr mfa o jti no UUID se rechazan")
+    @DisplayName(
+            "invalido: otro sujeto, otro proposito, otra audiencia, sin acr mfa, jti no UUID o atada a otro acto se rechazan")
     void invalidas() {
         List<UnaryOperator<Jwt.Builder>> malas = List.of(
                 b -> b.subject(UUID.randomUUID().toString()),
@@ -53,7 +54,12 @@ class EvidenciaDeStepUpJwtTest {
                 b -> b.audience(List.of("aportaya")),
                 b -> b.claim("acr", "pwd"),
                 b -> b.claim("iss", "otro-emisor"),
-                b -> b.jti("no-es-un-uuid"));
+                b -> b.jti("no-es-un-uuid"),
+                // EJEC-13 · step-up v2: una evidencia atada a un acto de nucleo o entregas no gobierna roles aca.
+                b -> b.claim("acto", "APROBAR_RETIRO")
+                        .claim("recurso", UUID.randomUUID().toString())
+                        .claim("monto", "1500.00")
+                        .claim("moneda", "BOB"));
         for (UnaryOperator<Jwt.Builder> mala : malas) {
             assertThat(adaptador(mala).consumir(ACTOR, "evidencia")).isFalse();
         }
