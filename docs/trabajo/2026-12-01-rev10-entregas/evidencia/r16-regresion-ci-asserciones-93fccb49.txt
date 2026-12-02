@@ -1,0 +1,41 @@
+$ ./gradlew :servicios:<svc>:check webTest integrationTest testBarrido --rerun-tasks --continue   # 93fccb49
+entregas EXIT=0
+BUILD SUCCESSFUL in 1m 56s
+entregas integrationTest {'tests': 146, 'skipped': 0, 'failures': 0, 'errors': 0}
+entregas test {'tests': 62, 'skipped': 0, 'failures': 0, 'errors': 0}
+entregas webTest {'tests': 95, 'skipped': 0, 'failures': 0, 'errors': 0}
+entregas testBarrido {'tests': 2, 'skipped': 0, 'failures': 0, 'errors': 0}
+nucleo-financiero EXIT=0
+BUILD SUCCESSFUL in 3m 30s
+nucleo-financiero integrationTest {'tests': 528, 'skipped': 0, 'failures': 0, 'errors': 0}
+nucleo-financiero test {'tests': 112, 'skipped': 0, 'failures': 0, 'errors': 0}
+nucleo-financiero webTest {'tests': 119, 'skipped': 0, 'failures': 0, 'errors': 0}
+nucleo-financiero testBarrido {'tests': 4, 'skipped': 0, 'failures': 0, 'errors': 0}
+
+$ bash ci_pasos.sh
+FALLOS: ninguno
+
+# aserciones por archivo de prueba tocado (fb433aa1 -> 93fccb49)
+4 -> 4  ArranqueTest.java
+0 -> 0  BaseDeEntregas.java
+7 -> 7  BaseDeStepUp.java
+0 -> 32  CU28AnulacionTest.java
+0 -> 27  CU28OrdenEnVueloTest.java
+26 -> 26  CU28RechazosTest.java
+10 -> 13  TopeDeConvivenciaTest.java
+0 -> 17  AnulacionDeOrdenWebTest.java
+17 -> 17  DesembolsosBandejaWebTest.java
+35 -> 35  DesembolsosControllerWebTest.java
+8 -> 8  EstadoDeLasFirmasWebTest.java
+0 -> 0  SeguridadWebTest.java
+5 -> 5  ArranqueProduccionTest.java
+7 -> 7  ArranqueRecargaQrTest.java
+6 -> 6  ArranqueTest.java
+0 -> 0  BaseDeBilletera.java
+17 -> 17  CU11AprobacionConcurrenciaTest.java
+15 -> 19  CU11AprobacionStepUpTest.java
+28 -> 28  CU11AprobacionTest.java
+16 -> 16  CU13PactoInversionesTest.java
+10 -> 13  TopeDeConvivenciaTest.java
+6 -> 6  CotizadorResilienciaTest.java
+13 -> 15  BilleteraAprobacionWebTest.java

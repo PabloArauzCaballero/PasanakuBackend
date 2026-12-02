@@ -1,6 +1,6 @@
 # Reporte — REV10 · revisión de `claude/mvp-ejec10-entregas-stepup` (66a6bcc7)
 
-> **AVANCE: 26 / 26 — 100 %.** Adenda fb433aa1: **PASS** (control de operador rojo→verde; pruebas sin aserciones debilitadas). Abiertos: R10-18 (Media), R10-10 (Baja). Ver [INFORME.md](./INFORME.md).
+> **AVANCE: 27 / 27 — 100 %.** 4.ª pasada (93fccb49): **FAIL** — R10-21 Alta (anular con evidencia real → 500 por `ck_evidencia_step_up_entrega_acto`), R10-22 Media (identidad v2 sin `ANULAR_DESEMBOLSO`), R10-23 Media latente. Ver [INFORME.md](./INFORME.md).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-rev10-entregas` (solo docs, desde 66a6bcc7)
 - Peldaño de evidencia de la revisión: `TESTED` (suites reproducidas + pruebas de reproducción propias con rol real);
@@ -49,6 +49,8 @@
 | H3.S2.M1 | INFORME/REPORTE, push, aviso | `git ls-remote` | PASS |
 
 | H3.S3.M1 | Adenda fb433aa1: control de operador y 32 pruebas | rojo con el control anulado / verde; conteo de aserciones; regresión; ci | PASS · `evidencia/r13-fb433aa1-actor-operador.txt` |
+
+| H4.S1.M1 | 4.ª pasada 93fccb49: carreras ×15, anulación con evidencia real, aserciones H10, regresión ×2, ci | gradle + reproducciones temporales | FAIL del producto (R10-21/22/23) · `evidencia/r14-…`, `r16-…` |
 
 ## A medias
 Ninguna.

@@ -78,3 +78,8 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H3.S3.M1 | Control de actor operador + pruebas sin debilitar | rojo→verde; aserciones ≥ | `integrationTest --tests '*CU22ActorOperadorTest*'` con y sin control; regresión; ci | HECHO |
+
+## H4 — 4.ª pasada sobre `93fccb49`
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Carreras, anulación con evidencia real, aserciones H10, R10-20, 91.6, regresión ×2, ci | veredicto con salida literal | `integrationTest --tests '*CURev10[cd]*'` + gradle ×2 + ci_pasos | HECHO |

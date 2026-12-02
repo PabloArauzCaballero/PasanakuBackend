@@ -1,0 +1,74 @@
+package bo.aportaya.entregas;
+
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaRespuesta;
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaOrden;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import org.junit.jupiter.api.RepeatedTest;
+
+/** REV10 4.a pasada · carreras reales (dos hilos, dos transacciones). NO se commitea. */
+class CURev10dCarrerasTest extends CU28AnulacionTest {
+
+    private List<String> correr(List<Callable<String>> actos) throws Exception {
+        var pool = Executors.newFixedThreadPool(actos.size());
+        var largada = new CountDownLatch(1);
+        var futuros = new ArrayList<java.util.concurrent.Future<String>>();
+        for (var a : actos) {
+            futuros.add(pool.submit(() -> {
+                largada.await();
+                try { return a.call(); } catch (Exception e) {
+                    String m = String.valueOf(e.getMessage());
+                    return e instanceof bo.aportaya.plataforma.dominio.ErrorDeNegocio en ? "rechazo " + en.codigo().valor() : e.getClass().getSimpleName() + " " + m.lines().filter(l -> l.contains("ERROR") || l.contains("violates")).findFirst().orElse("");
+                }
+            }));
+        }
+        largada.countDown();
+        var r = new ArrayList<String>();
+        for (var f : futuros) r.add(f.get());
+        pool.shutdown();
+        return r;
+    }
+
+    private int vivas(java.util.UUID entregaId) {
+        return contar("SELECT count(*)::int FROM entregas.orden_desembolso WHERE entrega_id = ? AND estado NOT IN ('RECHAZADA','FALLIDA','REVERSADA','CANCELADA')", entregaId);
+    }
+
+    @RepeatedTest(5)
+    void dosAnulaciones() throws Exception {
+        Caso c = caso(true, true);
+        SalidaOrden o = retenida(c, "dos-" + java.util.UUID.randomUUID(), false);
+        ContextoSesion a = deOperador(), b = deOperador();
+        var r = correr(List.of(
+                () -> "A " + anular(o.ordenId(), MOTIVO, a).estado(),
+                () -> "B " + anular(o.ordenId(), MOTIVO, b).estado()));
+        System.out.println("REV10d dos anulaciones simultaneas -> " + r + " · estado=" + estadoDe(o.ordenId()));
+    }
+
+    @RepeatedTest(5)
+    void anularYEmitirALaVez() throws Exception {
+        Caso c = caso(true, true);
+        SalidaOrden o = retenida(c, "ae-" + java.util.UUID.randomUUID(), false);
+        fixtura.verificadaPorElVerificador(c.cuentaId());
+        dslFixtura.execute("UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour' WHERE id = ?", c.cuentaId());
+        var r = correr(List.of(
+                () -> "anular " + anular(o.ordenId(), MOTIVO, deOperador()).estado(),
+                () -> "emitir " + transaccion.execute(t -> desembolsoCU.emitir(orden(c, "ae2-" + java.util.UUID.randomUUID()), deOperador())).estado()));
+        System.out.println("REV10d anular + emitir otra a la vez -> " + r + " · ordenes vivas=" + vivas(c.entregaId()));
+        if (vivas(c.entregaId()) > 1) throw new AssertionError("DOS ORDENES VIVAS");
+    }
+
+    @RepeatedTest(5)
+    void anularMientrasLlegaElPago() throws Exception {
+        Caso c = caso(true, true);
+        SalidaOrden o = retenida(c, "ap-" + java.util.UUID.randomUUID(), false);
+        var r = correr(List.of(
+                () -> "anular " + anular(o.ordenId(), MOTIVO, deOperador()).estado(),
+                () -> "pago " + transaccion.execute(t -> desembolsoCU.anotarRespuesta(new EntradaRespuesta(o.ordenId(), arranco(), true, "REF-" + o.ordenId(), null, "OK"), tesoreria)).estado()));
+        int criticas = contar("SELECT count(*)::int FROM entregas.incidencia_entrega WHERE entrega_id = ? AND estado IN ('ABIERTA','EN_GESTION','ESCALADA')", c.entregaId());
+        System.out.println("REV10d anular + pago informado a la vez -> " + r + " · estado=" + estadoDe(o.ordenId()) + " · incidencias abiertas=" + criticas);
+    }
+}

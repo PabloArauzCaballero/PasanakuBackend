@@ -1,0 +1,39 @@
+package bo.aportaya.entregas;
+
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaOrden;
+import bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp;
+import bo.aportaya.entregas.infraestructura.EvidenciaDeStepUpJwt;
+import bo.aportaya.entregas.infraestructura.EvidenciaStepUpRepositorio;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import java.math.BigDecimal;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+
+/** REV10 4.a pasada · anular una orden RETENIDA con evidencia v2 REAL (acto ANULAR_DESEMBOLSO). NO se commitea. */
+class CURev10cAnulacionConEvidenciaTest extends CU28AnulacionTest {
+
+    @Test
+    void anularConEvidenciaReal() {
+        try (var emisor = new EmisorDeEvidenciaDeOperador()) {
+            var validador = new EvidenciaDeStepUpJwt(
+                    NimbusJwtDecoder.withJwkSetUri(emisor.jwksUri().toString()).build(), EmisorDeEvidenciaDeOperador.AUD);
+            anulacionCU = conStepUp(new ExigenciaDeStepUp(validador, new EvidenciaStepUpRepositorio(), "2020-01-01T00:00:00Z"));
+            Caso c = caso(true, true);
+            SalidaOrden o = retenida(c, "rev10c", false);
+            BigDecimal monto = (BigDecimal) dslFixtura.fetchValue("SELECT monto FROM entregas.orden_desembolso WHERE id = ?", o.ordenId());
+            ContextoSesion otro = deOperador();
+            String ev = emisor.correcta(otro.usuarioId(),
+                    new EmisorDeEvidenciaDeOperador.Firma("ANULAR_DESEMBOLSO", c.entregaId(), monto.toPlainString(), "BOB"));
+            String r;
+            try {
+                var s = transaccion.execute(t -> anulacionCU.anular(o.ordenId(), MOTIVO, ev, otro));
+                r = "ANULADA estado=" + s.estado();
+            } catch (RuntimeException ex) {
+                r = ex.getClass().getSimpleName() + ": " + String.valueOf(ex.getMessage()).lines()
+                        .filter(l -> l.contains("ck_") || l.contains("ERROR")).findFirst().orElse(String.valueOf(ex.getMessage()));
+            }
+            System.out.println("REV10c anular RETENIDA con evidencia v2 real (acto ANULAR_DESEMBOLSO) -> " + r
+                    + " · estado final=" + estadoDe(o.ordenId()));
+        }
+    }
+}
