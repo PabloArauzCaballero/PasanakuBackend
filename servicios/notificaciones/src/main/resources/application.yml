@@ -49,6 +49,16 @@ aportaya:
     # Tope del retroceso exponencial entre reintentos. Sin techo, un proveedor caido
     # empuja el proximo intento a horas y el aviso llega cuando ya no sirve.
     techo-de-espera: PT60M
+    # CU-83 paso 2: cuanto queda reservado un envio tomado (bloqueada_hasta). Si el proceso muere entre tomar y
+    # marcar, otra replica lo retoma al vencer; el intento ya quedo contado.
+    reserva: PT2M
+    # R9-09: lo maximo que se espera al proveedor por envio. Lo que no contesta a tiempo se reprograma con la misma
+    # clave. Debe ser menor que la reserva; y 4 particiones × tanda × este valor, menor que el candado (PT5M).
+    tiempo-maximo-del-proveedor: PT2S
+    despacho:
+      habilitado: false             # B-25: el trabajador de CU-83; se enciende en el despliegue
+      intervalo: PT5S               # entre una vuelta por las cuatro particiones y la siguiente
+      tanda: 30                     # envios por particion y por vuelta: 4 × 30 × 2 s = 240 s < PT5M; 30 × 2 s < PT2M
   ventana-de-envio:
     # Nadie recibe un aviso a las tres de la manana salvo que sea obligatorio.
     desde: "08:00"

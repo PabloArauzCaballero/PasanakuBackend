@@ -28,7 +28,7 @@ CREATE INDEX IF NOT EXISTS ix_evento_reputacion_tipo
 CREATE INDEX IF NOT EXISTS ix_evento_reputacion_ocurrido_en
   ON transparencia.evento_reputacion (ocurrido_en);
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_puntaje_reputacion_usuario_id
+CREATE INDEX IF NOT EXISTS ix_puntaje_reputacion_usuario_id
   ON transparencia.puntaje_reputacion (usuario_id);
 
 CREATE INDEX IF NOT EXISTS ix_puntaje_reputacion_puntaje

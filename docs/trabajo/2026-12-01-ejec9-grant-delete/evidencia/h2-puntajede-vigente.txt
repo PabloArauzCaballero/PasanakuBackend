@@ -1,0 +1,17 @@
+# Pedido de la orquestadora (02:02) para EJEC-11: puntajeDe devuelve solo el vigente, fijado con dos recálculos
+## ANTES — puntajeDe SIN el filtro vigente_hasta IS NULL (ReputacionRepositorio.java:180 quitado solo para esta corrida)
+$ ./gradlew :servicios:transparencia:integrationTest --rerun --tests '*CU71RecalcularRolRealTest'   -> EXIT=1
+suite bo.aportaya.transparencia.CU71RecalcularRolRealTest: tests=4 skipped=0 failures=1 errors=0
+  PASSED  rls: La política de fila sigue mandando: una sesión de participante con el rol real no cierra la vigencia de ningún puntaje
+  FAILED  rls: Dado un usuario recalculado dos veces · Cuando se lee su puntaje con ReputacionRepositorio.puntajeDe (lo que usan ConsultarPuntaje y el orden por calificación) con el rol real · Entonces devuelve solo el vigente, el del último cálculo
+          org.jooq.exception.TooManyRowsException: Cursor returned more than one result
+  PASSED  rls: El rol real no puede borrar puntajes ni componentes: la historia del puntaje no se destruye
+  PASSED  rls: Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio · Entonces queda un solo puntaje vigente, y el anterior se conserva con su vigencia cerrada, su modelo y sus componentes, sin borrar nada
+
+## DESPUÉS — código de la rama
+$ (misma orden)   -> EXIT=0
+suite bo.aportaya.transparencia.CU71RecalcularRolRealTest: tests=4 skipped=0 failures=0 errors=0
+  PASSED  rls: La política de fila sigue mandando: una sesión de participante con el rol real no cierra la vigencia de ningún puntaje
+  PASSED  rls: Dado un usuario recalculado dos veces · Cuando se lee su puntaje con ReputacionRepositorio.puntajeDe (lo que usan ConsultarPuntaje y el orden por calificación) con el rol real · Entonces devuelve solo el vigente, el del último cálculo
+  PASSED  rls: El rol real no puede borrar puntajes ni componentes: la historia del puntaje no se destruye
+  PASSED  rls: Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio · Entonces queda un solo puntaje vigente, y el anterior se conserva con su vigencia cerrada, su modelo y sus componentes, sin borrar nada
