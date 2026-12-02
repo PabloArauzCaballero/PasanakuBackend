@@ -1,4 +1,4 @@
-> **AVANCE: 45 / 48 — 93,8 %.** H8 (4.ª pasada de REV-8 + B-58) **A MEDIAS, detenido a pedido de la cuenta**: código y dirigidos en verde, CI «FALLOS: ninguno»; faltan regresión completa, recorrido real y escenario en el stack. (1 DESCARTADO: H7.S1.M2.)
+> **AVANCE: 45 / 53 — 84,9 %.** H9 (P-22: la cuota vuelve a PENDIENTE/EN_MORA al reversar su aporte) **A MEDIAS, detenido a pedido de la coordinadora (la sesión corría en la Mac de Pablo, no en la nube)**: código y pruebas escritos, SIN compilar en verde ni correr; H8 sigue A MEDIAS. (1 DESCARTADO: H7.S1.M2.)
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
@@ -57,6 +57,58 @@
 - `AperturaDePeriodosDiaria.java` (nuevo): `@Scheduled` 00:05 `America/La_Paz` + `@SchedulerLock("grupos-apertura-periodos")`,
   apagable con `aportaya.grupos.trabajos.habilitados=false`. El lock ahorra trabajo; la exclusión la da el `UPDATE`.
 - Sin cambios de esquema (no hacen falta), sin cambios en `aportes`, ni en `apps/**`.
+
+
+## H9 — P-22: la cuota PAGADA cuyo aporte se reversa vuelve a PENDIENTE / EN_MORA — A MEDIAS (detenido)
+
+Detenido el 2026-12-02 por la coordinadora: la sesión corría en la Mac de Pablo y se relanza en la nube.
+
+### Completado (H9)
+ninguna (ningún DoD de H9 se ejecutó en verde).
+
+### A medias (H9)
+#### H9.S1.M1 — `CU14RevertirAporte` (aportes)
+- Qué anda: nada demostrado todavía. `compileJava` de `aportes` pasó en la 1.ª corrida (`evidencia/h9-dirigidos-1.txt`).
+- Qué no anda: no se corrió ninguna prueba. La 1.ª corrida cayó en `compileTestJava` (TEST_BUG: `ObjectNode.without` devuelve
+  `JsonNode`, corregido con `remove`); la 2.ª corrida se detuvo a pedido antes de terminar.
+- Qué falta exactamente: `./gradlew :servicios:aportes:spotlessApply :servicios:aportes:test --tests '*ConsumidorDeTransaccionesReversadas*' :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'`
+  en verde (15 casos: correcto 1, límite 7 —evento repetido, misma original con otro evento, justo al fin de gracia →
+  PENDIENTE y un día después → EN_MORA, vencida → EN_MORA, dos pagos 200/300, dos pagos iguales + reversa de más,
+  concurrencia—; inválido 7 —otro origen, importe y moneda que no coinciden, obligación inexistente, con reembolso, ya
+  compensado, caída a mitad); pegar la salida de `P-22 REVERSA` y `P-22 IDEMPOTENCIA`.
+- Dónde quedó: `servicios/aportes/.../aplicacion/CU14RevertirAporte.java`, `.../infraestructura/ReversaDePagoRepositorio.java`,
+  `.../consumo/ConsumidorDeTransaccionesReversadasKafka.java`, pruebas `CU14ReversaDeAporteTest`, `CU14ReversaDeAporteRechazosTest`,
+  `BaseDeReversaDeAporte`, `consumo/ConsumidorDeTransaccionesReversadasKafkaTest`; pacto
+  `contratos/pactos/nucleo-financiero-aportes-transaccion-reversada.json`. `main` compila; `test` sin verificar tras el arreglo.
+- Diseño: consume `nucleo_financiero.transaccion_reversada` (campos aditivos de EJEC-7: `origenTipo`, `origenId` = obligación,
+  `monto`, `moneda`). Idempotente por `event_id` y por `transaccionOriginalId` (dos marcas `evento_consumido` en la misma tx);
+  candado de la obligación; pago `ACREDITADO→REVERSADO` con precondición en el INSERT del historial
+  (`uq_historial_estado_pago_salida`); estado por `SaldoDeLaObligacion.estadoSegunSaldo` (fin de gracia < hoy → EN_MORA);
+  bitácora append-only. **Sin asiento en `aportes`**: el contra-asiento del mayor lo escribe `nucleo` en la tx de CU-14 (B-47);
+  aportes no es dueño del mayor. Sin evento nuevo (ningún consumidor lo pide).
+#### H9.S1.M2 — Borde Kafka + pacto
+- Qué anda / no anda / falta / dónde: como H9.S1.M1 (misma corrida). La verificación del PRODUCTOR contra el pacto nuevo es del
+  lote de `nucleo-financiero` (hoy verifica los mismos campos contra el pacto de garantía).
+#### H9.S2.M3 — guion del recorrido
+- Escrito: `scripts/ciclo_central_recorrido.py` `cuota_tras_reversa` (veredicto `P-22·cuota`: cuota PENDIENTE/EN_MORA, 1 pago
+  REVERSADO, `monto_pagado` 0). Compila (`py_compile`); no corrido en el stack.
+
+### Pendiente (H9)
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H9.S2.M1 regresión aportes+grupos `--rerun-tasks` | TODO | sesión de nube |
+| H9.S2.M2 `ci_pasos.sh` | TODO | sesión de nube |
+| H9.S2.M3 recorrido en el stack real (asientos de la reversa, espejo exacto, P-22·cuota) | TODO | sesión de nube |
+
+### Decisiones, ambigüedades y riesgos (H9)
+- A9-1 (confirmar con Pablo / REV-8): el evento no trae `pagoId`; con varios pagos vigentes del mismo importe se revierte el más
+  reciente. Estado y saldo de la cuota quedan iguales; cambia qué pago queda para un reembolso CU-19. Arreglo de fondo: `pagoId`
+  aditivo en `transaccion_reversada` (lote nucleo).
+- Riesgo: si `aportes.periodo_recaudado` ya salió hacia `entregas`, la cuota que vuelve a PENDIENTE no lo retracta (sin contrato
+  para eso: DECISION_REQUIRED).
+- Desvío (regla 70.1.4): en la Mac había otras 4 sesiones con Gradle corriendo; se lanzó la corrida dirigida igual, y al detener
+  se ejecutó `./gradlew --stop`, que pudo bajar daemons de esas sesiones. Docker Desktop lo arrancó esta sesión y quedó encendido
+  (otras sesiones podían estar usándolo).
 
 ## H8 — Cuarta pasada de REV-8 (R8-20, R8-21, R8-22) y B-58 — A MEDIAS (detenido)
 

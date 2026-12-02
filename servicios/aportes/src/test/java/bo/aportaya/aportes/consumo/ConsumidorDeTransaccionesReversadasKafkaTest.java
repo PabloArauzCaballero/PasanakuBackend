@@ -43,7 +43,11 @@ class ConsumidorDeTransaccionesReversadasKafkaTest {
 
     private static ConsumerRecord<String, String> conCabeceras(String cuerpo) {
         return registro(
-                cuerpo, "event_id", UUID.randomUUID().toString(), "correlation_id", UUID.randomUUID().toString());
+                cuerpo,
+                "event_id",
+                UUID.randomUUID().toString(),
+                "correlation_id",
+                UUID.randomUUID().toString());
     }
 
     @Test
@@ -54,10 +58,15 @@ class ConsumidorDeTransaccionesReversadasKafkaTest {
         UUID evento = UUID.randomUUID();
 
         var r = ConsumidorDeTransaccionesReversadasKafka.leer(registro(
-                ejemplo.toString(), "event_id", evento.toString(), "correlation_id", UUID.randomUUID().toString()));
+                ejemplo.toString(),
+                "event_id",
+                evento.toString(),
+                "correlation_id",
+                UUID.randomUUID().toString()));
 
         assertThat(r.eventoId()).isEqualTo(evento);
-        assertThat(r.transaccionOriginalId().toString()).isEqualTo(ejemplo.path("transaccionOriginalId").asText());
+        assertThat(r.transaccionOriginalId().toString())
+                .isEqualTo(ejemplo.path("transaccionOriginalId").asText());
         assertThat(r.origenTipo()).isEqualTo("OBLIGACION_APORTE");
         assertThat(r.origenId().toString()).isEqualTo(ejemplo.path("origenId").asText());
         assertThat(r.monto().toString()).contains("25.00");
@@ -71,7 +80,8 @@ class ConsumidorDeTransaccionesReversadasKafkaTest {
     @Test
     @DisplayName("pacto · limite: sin el contra-asiento opcional y con otro origen (no es un aporte) se lee igual")
     void limite() throws IOException {
-        var sinOpcional = ((ObjectNode) pacto().path("ejemplo").deepCopy()).without("asientoContraId");
+        ObjectNode sinOpcional = ((ObjectNode) pacto().path("ejemplo").deepCopy());
+        sinOpcional.remove("asientoContraId");
         sinOpcional.put("origenTipo", "RECARGA");
 
         var r = ConsumidorDeTransaccionesReversadasKafka.leer(conCabeceras(sinOpcional.toString()));
@@ -80,8 +90,9 @@ class ConsumidorDeTransaccionesReversadasKafkaTest {
     }
 
     @Test
-    @DisplayName("pacto · invalido: sin cabecera o sin campo, id no UUID, importe no decimal o con tres decimales, moneda"
-            + " desconocida o cuerpo que no es JSON se RECHAZAN (excepcion): nunca se ignoran")
+    @DisplayName(
+            "pacto · invalido: sin cabecera o sin campo, id no UUID, importe no decimal o con tres decimales, moneda"
+                    + " desconocida o cuerpo que no es JSON se RECHAZAN (excepcion): nunca se ignoran")
     void invalido() throws IOException {
         String ejemplo = pacto().path("ejemplo").toString();
         String id = UUID.randomUUID().toString();

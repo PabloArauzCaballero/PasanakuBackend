@@ -41,7 +41,8 @@ class CU14ReversaDeAporteTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("limite · el MISMO evento dos veces revierte UNA vez (DUPLICADO), sin dejar la cuota con menos de cero")
+    @DisplayName(
+            "limite · el MISMO evento dos veces revierte UNA vez (DUPLICADO), sin dejar la cuota con menos de cero")
     void eventoRepetido() {
         Caso c = pagado("500.00", 10);
         var r = reverso(c.obligacion(), "500.00");
@@ -103,8 +104,9 @@ class CU14ReversaDeAporteTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("limite · con dos pagos (Bs 200 y Bs 300) se revierte solo el del importe reversado: PAGADO_PARCIAL con"
-            + " Bs 200, igual a la suma de los pagos vigentes")
+    @DisplayName(
+            "limite · con dos pagos (Bs 200 y Bs 300) se revierte solo el del importe reversado: PAGADO_PARCIAL con"
+                    + " Bs 200, igual a la suma de los pagos vigentes")
     void soloElPagoDelImporte() {
         UUID usuario = fixtura.usuario();
         var obligacion = fixtura.obligacion(usuario, "500.00", 10);
@@ -123,8 +125,9 @@ class CU14ReversaDeAporteTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("limite · dos pagos IGUALES (Bs 250 + Bs 250) y dos reversas: cada una toma un pago distinto; una tercera"
-            + " no encuentra pago y no deja la cuota en negativo")
+    @DisplayName(
+            "limite · dos pagos IGUALES (Bs 250 + Bs 250) y dos reversas: cada una toma un pago distinto; una tercera"
+                    + " no encuentra pago y no deja la cuota en negativo")
     void pagosIgualesYUnaReversaDeMas() {
         UUID usuario = fixtura.usuario();
         var obligacion = fixtura.obligacion(usuario, "500.00", 10);

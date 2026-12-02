@@ -263,11 +263,11 @@ incoherente (importe/moneda que no corresponde a ningún pago vigente) no cambia
 **DoD:** dirigidos `:servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` verde contra Postgres real con
 `svc_aportes`; consumidor + pacto; regresión `aportes` `--rerun-tasks`; `ci_pasos.sh`; recorrido real (o NO COMPROBADO con
 el error literal).
-**Estado:** EN CURSO
+**Estado:** A MEDIAS (detenido a pedido 2026-12-02; ver REPORTE H9)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H9.S1.M1 | Caso de uso `CU14RevertirAporte` (aportes): ubica el pago, lo reversa con precondición en la escritura, recalcula el estado con `estadoSegunSaldo`, idempotente por evento y por transacción original y auditoría (sin evento nuevo: no hay consumidor que lo pida; ver riesgos) | correcto (PENDIENTE), límite (repetido, otro evento misma original, justo al vencimiento → PENDIENTE, vencida → EN_MORA, dos pagos), inválido (otro origen, importe sin pago, moneda distinta, con reembolso) | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` | TODO |
+| H9.S1.M1 | Caso de uso `CU14RevertirAporte` (aportes): ubica el pago, lo reversa con precondición en la escritura, recalcula el estado con `estadoSegunSaldo`, idempotente por evento y por transacción original y auditoría (sin evento nuevo: no hay consumidor que lo pida; ver riesgos) | correcto (PENDIENTE), límite (repetido, otro evento misma original, justo al vencimiento → PENDIENTE, vencida → EN_MORA, dos pagos), inválido (otro origen, importe sin pago, moneda distinta, con reembolso) | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` | A MEDIAS (escrito; sin correr) |
 | H9.S1.M2 | Borde Kafka `ConsumidorDeTransaccionesReversadasKafka` + pacto `nucleo-financiero-aportes-transaccion-reversada.json` | lee el ejemplo del pacto; sin cabecera/campo → rechaza | `./gradlew :servicios:aportes:test --tests '*ConsumidorDeTransaccionesReversadas*'` | TODO |
 | H9.S2.M1 | Regresión `aportes` + `grupos` `--rerun-tasks` (incluye `integrationTest` y `check`) | BUILD SUCCESSFUL | `./gradlew --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:aportes:integrationTest :servicios:aportes:check` | TODO |
 | H9.S2.M2 | Réplica `ci_pasos.sh` | «FALLOS: ninguno» | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | TODO |
