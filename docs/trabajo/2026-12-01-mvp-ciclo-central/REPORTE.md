@@ -72,7 +72,7 @@ Todas las ramas quedaron empujadas sin force; cada una tiene su REPORTE.md/INFOR
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| P-19, P-17, P-22 | DECISION_REQUIRED (usuario) | Respuestas en `preguntas.html` |
+| P-17.1..P-17.4 | DECISION_REQUIRED (usuario) | Respuestas en `preguntas.html`; P-19, P-22, P-25 y P-12 ya decididas (ver Decisiones) |
 | P-01..P-16, P-18, P-20, P-21, P-23..P-28 | DECISION_REQUIRED (Pablo) | Ver INVENTARIO.md; P-12 urgente (nadie resuelve descargos), P-25 (verificador de cuentas: sin él nadie cobra) |
 | B-59 | TODO | Portal migra a step-up v2 tras integrar EJEC-10/13 |
 | B-60 | TODO | Hallazgos fuera de alcance de EJEC-7b (sin asignar) |
@@ -106,6 +106,15 @@ $ python3 avance_json.py PLAN.md > avance.json
 - Sumas multi-moneda preexistentes en garantía (R7-20/21) siguen en `dev` hasta integrar EJEC-7b corregido.
 
 ## Decisiones y ambigüedades
+
+### Decisiones de Pablo del 2026-12-02 (sesión local, por AskUserQuestion), vinculantes para todas las sesiones
+- **P-25 — verificación de la cuenta bancaria del beneficiario:** la hace un **operador de backoffice con step-up v2** desde el portal, con bitácora. Ni micro-depósito ni proveedor por ahora.
+- **P-12 — resolución de descargos (CU-25):** la resuelve el rol **CUMPLIMIENTO** desde el backoffice. El organizador no resuelve descargos. El endpoint deja de exigir `GRUPO_ADMINISTRAR` y pasa a exigir el permiso de cumplimiento, coherente con la RLS de `registro_incumplimiento`.
+- **P-19 — empate sin historial en el orden por calificación:** entre quienes no tienen historial, el orden se fija con **sorteo verificable**. Ni fecha de ingreso ni ventaja para el organizador. (P-19b queda resuelta por esto.)
+- **P-22 — cuota PAGADA cuyo aporte se reversa (CU-14):** la cuota **vuelve a PENDIENTE**, o a **EN_MORA** si ya venció.
+- Siguen abiertas: P-17.1..P-17.4, P-27 y las demás P-xx de Pablo listadas en INVENTARIO.md.
+- Pablo pidió que todo el trabajo restante corra en **sesiones de nube en paralelo** y que cada sesión **suba su avance en todo momento** (commit + push sin forzar tras cada microtarea, `WIP:` si está a medias).
+
 - «MVP listo» = ciclo central demostrable de punta a punta contra el doble de pasarela. Confirmar con Pablo/Justin.
 - Monorepo canónico = PasanakuBackend; PasanakuFrontend como espejo (M-07, decide Pablo).
 - Endpoint mínimo `GET /aportes/periodos/{id}/cuotas` solo para SERVICIO_GRUPOS autorizado por la orquestadora (R8-18), y regeneración del catálogo de operaciones del portal con su generador.
