@@ -1,0 +1,83 @@
+# Plan — EJEC-15 · el portal (backoffice) migra sus aprobaciones de dinero al step-up v2 (B-59)
+
+- Fecha: 2026-12-02 · Repos afectados: PasanakuBackend (solo `apps/backoffice`; clientes generados por Gradle, sin commitear)
+- Rama: `claude/mvp-ejec15-portal-stepup-v2` (desde `origin/claude/nice-mayer-29szbv` @58aba890) · Predecesor: B-59 del
+  INVENTARIO de `docs/trabajo/2026-12-01-mvp-ciclo-central/`
+- Resultado observable: una operadora con `RETIRO_APROBAR` que aprueba o rechaza un retiro en el portal escribe su código
+  TOTP en la misma pantalla; el portal pide a identidad un desafío **atado** (`audiencia` + `acto` + `recurso` + `monto` +
+  `moneda`, contrato step-up v2 de EJEC-13, `identidad.yaml` 1.1.0) y manda la evidencia como `evidenciaMfa`
+  (`nucleo-financiero.yaml` 1.6.0/1.7.0 de EJEC-10). Lo mismo para autorizar una entrega y emitir la orden de desembolso.
+- Kill-test: en la prueba de la pantalla de retiro, la petición `POST /sesiones/desafios` no lleva `acto=APROBAR_RETIRO`,
+  `recurso=<orden>` y `monto` = el monto que el servidor dijo para esa orden → no está hecho.
+
+## Alcance
+- IN: `apps/backoffice/src/app/rutas/sistemas/dominio/paso-de-seguridad*.ts` (step-up v2), retiros (`rutas/operacion/retiros`),
+  mesa de entrega (`rutas/operacion/entregas`), pruebas del backoffice, este PLAN/REPORTE/evidencia.
+- OUT: `servicios/*`, `apps/movil`, `sql/`, `contratos` y `openapi/*.yaml` (otras sesiones); los 19 actos de gobierno de
+  identidad que ya usan `ap-dialogo-de-acto` (migración aparte, ver Pendiente); ramas dev/test/main/nice-mayer.
+- Ambigüedades registradas (supuesto tomado → a quién confirmar):
+  - A1. Los contratos v2 (EJEC-13 `identidad.yaml` 1.1.0; EJEC-10 `nucleo-financiero.yaml` 1.7.0 y `entregas.yaml` 2.5+)
+    **no están integrados** en nice-mayer: el cliente generado de esta rama todavía es v1. Supuesto: se tipa con el tipo
+    GENERADO (`EntradaDesafioDeStepUp`, `EntradaAprobacionRetiro`) **extendido** por un tipo-espejo declarado del contrato v2
+    (`ContratoV2Pendiente`), que desaparece al integrar; las pruebas corren contra un doble HTTP en tres niveles (regla 65).
+    → coordinadora (integración EJEC-10/13).
+  - A2. `monto` de la atadura del retiro = `montoSolicitado` de la orden leída del servidor (nucleo 1.7.0: «`monto`/`moneda`
+    (lo solicitado)»), nunca el neto ni el estado de navegación. → EJEC-10.
+  - A3. Desplegar este portal antes de integrar EJEC-10 rompe la aprobación (el núcleo de nice-mayer rechaza
+    `evidenciaMfa` con 400 por campo no declarado). Orden de despliegue: EJEC-13 + EJEC-10 primero, luego el portal. → Pablo.
+  - A4. P-25 (verificación de cuenta por operador) no tiene contrato publicado: solo el plan de EJEC-10 H14.S3.M4
+    (`POST /cuentas-bancarias/{cuentaId}/verificacion-operador`, acto `VERIFICAR_CUENTA_DESTINO` sin monto, permiso
+    `VERIFICACION_RESOLVER`). El acto no está en el enum de `identidad.yaml` 1.1.0. → EJEC-10 / EJEC-13.
+  - A5. P-12 (EJEC-14, `garantia.yaml` 1.3.1) **no exige step-up**: no hay nada que migrar al v2; una pantalla nueva de
+    resolución de descargos es otro ítem. → coordinadora.
+
+## H1 — Step-up v2 en el portal
+**CA:** Dado un acto de dinero con su atadura, cuando la operadora confirma con su código, entonces el desafío lleva
+`proposito=ADMIN` + los cinco campos tal cual y la evidencia devuelta es la que viaja en la operación.
+**DoD:** `yarn workspace @aportaya/backoffice test:front` con el spec del step-up v2 en verde (tres niveles).
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | `paso-de-seguridad-v2.ts`: atadura validada localmente (monto `^\d{1,12}\.\d{2}$`, acto↔audiencia, recurso uuid) y `obtenerEvidenciaAtada` | spec verde en 3 niveles: correcto (cuerpo exacto), límite (monto `999999999999.99` y `0.01`; desafío vencido AP-CU04-08 → campo código), inválido (monto `1.5`, acto de otra audiencia → sin red; 422 AP-CU04-12, 401, 403 → error) | `ng test --include=src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts` | TODO |
+
+## H2 — Retiro (CU-11) con step-up v2
+**CA:** Dada una orden en revisión leída del servidor, cuando la operadora la autoriza o rechaza con su código, entonces el
+desafío va atado a `APROBAR_RETIRO`/`RECHAZAR_RETIRO` + la orden + su monto solicitado, la aprobación lleva
+`evidenciaMfa`, el botón queda bloqueado durante el envío, y un rechazo del código (AP-CU11-07/02, AP-CU04-*) se muestra
+en el campo del código sin perder desenlace ni motivo.
+**DoD:** specs de la pantalla de retiro (incluidos los existentes) y a11y en verde.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Dominio: `crearAprobarRetiro` lleva `evidenciaMfa`; `ataduraDeRetiro(orden, desenlace)`; errores AP-CU11-02/07 al campo código | spec de dominio verde | `ng test --include=src/app/rutas/operacion/retiros/**/*.spec.ts` | TODO |
+| H2.S1.M2 | Pantalla: campo TOTP (`ap-campo-otp`), evidencia atada antes de aprobar, sin doble envío, evidencia conservada si no hubo respuesta | specs de pantalla y a11y verdes | ídem + `test:a11y` | TODO |
+
+## H3 — Mesa de entrega (CU-22 autorizar, CU-28 emitir) con step-up v2
+**CA:** Dada una entrega cuyo neto se leyó del servidor (`consultarEntrega`, EJEC-10), cuando se autoriza o se emite la
+orden con el código, entonces el desafío va atado a `AUTORIZAR_ENTREGA`/`EMITIR_DESEMBOLSO` + la entrega + el monto, y
+la operación lleva `evidenciaMfa`.
+**DoD:** specs de los pasos autorización y orden en verde contra el doble de `consultarEntrega`.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Dominio de la mesa: `consultarEntrega` (doble declarado) + `autorizar`/`emitir` con `evidenciaMfa` | spec verde 3 niveles | `ng test --include=src/app/rutas/operacion/entregas/**/*.spec.ts` | TODO |
+| H3.S1.M2 | Pasos autorización y orden: campo TOTP + atadura + errores AP-CU22-13/14, AP-CU28-10/11 al campo | specs verdes | ídem | TODO |
+
+## H4 — Gates del backoffice
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Typecheck + lint | exit 0 | `yarn workspace @aportaya/backoffice typecheck && yarn workspace @aportaya/backoffice lint` | TODO |
+| H4.S1.M2 | Suite unitaria y a11y del backoffice | sin rojos nuevos respecto de la línea base | `yarn workspace @aportaya/backoffice test:front` · `test:a11y` | TODO |
+
+## Fases que no aplican (regla 10)
+- Fase 6 (prueba visual): aplica a la pantalla de retiro y a los pasos de la mesa; se intenta con Playwright contra el
+  doble (`apps/backoffice/e2e`) si el tiempo alcanza; si no, se declara `VERIFIED_FUNCTIONAL_ONLY` / NO COMPROBADO.
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Contratos v2 no integrados (A1) | No se puede probar contra servicios reales | Doble en tres niveles (regla 65): correcto, límite, inválido; se declara |
+| Generación de clientes por Gradle lenta o sin red | Sin cliente no compila el portal | Anotar comando y error literal como NO COMPROBADO |
