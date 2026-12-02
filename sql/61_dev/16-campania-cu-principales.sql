@@ -24,7 +24,7 @@ DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO reglamento_grupo (grupo_id, version, contenido, hash_contenido, clausulas_mora, clausulas_abandono, vigente_desde, redactado_por) VALUES
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-02'), 1, 'Reglamento sintetico de la campania de pruebas. Aporte mensual de Bs 100 con vencimiento el dia 10. Tres dias de gracia. El orden de turnos se define por sorteo con semilla verificable.', encode(digest('reglamento-grupo-demo-02-v1', 'sha256'), 'hex'), 'Recargo sobre el aporte impago con tope del 100 % del aporte. La gracia es de 3 dias corridos desde el vencimiento.', 'El cupo se libera y se busca reemplazo. La deuda no se extingue con la salida del grupo.', now() - interval '1 day', (SELECT id FROM usuario WHERE codigo_publico = 'USR000001'))
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-02'), 1, 'Reglamento sintetico de la campania de pruebas. Aporte mensual de Bs 100 con vencimiento el dia 10. Tres dias de gracia. El orden de cobro lo fija la calificación de cada integrante al iniciar el grupo; si hay empate entre quienes no tienen historial, lo resuelve un sorteo verificable.', encode(digest('reglamento-grupo-demo-02-v1', 'sha256'), 'hex'), 'Recargo sobre el aporte impago con tope del 100 % del aporte. La gracia es de 3 dias corridos desde el vencimiento.', 'El cupo se libera y se busca reemplazo. La deuda no se extingue con la salida del grupo.', now() - interval '1 day', (SELECT id FROM usuario WHERE codigo_publico = 'USR000001'))
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;
@@ -71,7 +71,7 @@ BEGIN
   END IF;
 END $siembra$;
 
--- Un periodo por cupo: sin ellos el sorteo no puede repartir turnos (CU-60). Un grupo creado por CU-20 los trae.
+-- Un periodo por cupo: sin ellos el inicio no puede repartir turnos (CU-137). Un grupo creado por CU-20 los trae.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN

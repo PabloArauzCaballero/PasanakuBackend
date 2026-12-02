@@ -1,10 +1,10 @@
 {
   "descripcion": "Datos de desarrollo para la campaña E2E de los casos de uso principales (docs/trabajo/2026-10-03-campania-cu-principales). Todo es sintético y solo vive en seeders/dev: nada de esto va a producción.",
   "entorno": "dev",
-  "nota": "Dos destrabes de datos, cada uno con su motivo. (1) GRP-DEMO-02: un grupo sin sorteo y con cupos libres, porque GRP-DEMO-01 está lleno y ya sorteado y CU-20 (crear grupo) no se puede ejercitar contra el backend real (ver PLAN, hallazgos B1-B3). (2) Una obligación PENDIENTE de USR000002 en el período 3 de GRP-DEMO-01: las 18 obligaciones sembradas están PAGADO o CUBIERTO y ningún código de main genera obligaciones (solo recargos), así que sin esta fila CU-21 no tiene qué cobrar. NO se siembra ningún entorno de prueba regulado ni licencia: la prueba de humo exige que, con los datos dev cargados, fn_lic_servicio_habilitado() sea FALSE (R-LIC-01), y seeders/README.md:68-76 prohíbe encender la licencia con un seeder. (3) GRP-DEMO-03: otro grupo abierto, solo para ejercitar CU-68 (aceptar/rechazar solicitudes) sin gastar los cupos de GRP-DEMO-02, que consume el recorrido de sorteo.",
+  "nota": "Dos destrabes de datos, cada uno con su motivo. (1) GRP-DEMO-02: un grupo sin sorteo y con cupos libres, porque GRP-DEMO-01 está lleno y ya iniciado y CU-20 (crear grupo) no se puede ejercitar contra el backend real (ver PLAN, hallazgos B1-B3). (2) Una obligación PENDIENTE de USR000002 en el período 3 de GRP-DEMO-01: las 18 obligaciones sembradas están PAGADO o CUBIERTO y ningún código de main genera obligaciones (solo recargos), así que sin esta fila CU-21 no tiene qué cobrar. NO se siembra ningún entorno de prueba regulado ni licencia: la prueba de humo exige que, con los datos dev cargados, fn_lic_servicio_habilitado() sea FALSE (R-LIC-01), y seeders/README.md:68-76 prohíbe encender la licencia con un seeder. (3) GRP-DEMO-03: otro grupo abierto, solo para ejercitar CU-68 (aceptar/rechazar solicitudes) sin gastar los cupos de GRP-DEMO-02, que consume el recorrido de inicio (CU-137).",
   "reglas_que_permite_probar": [
     "CU-69 invitar y aceptar por enlace (cupos LIBRE)",
-    "CU-60 sortear (grupo sin sorteo previo, R-GRP-05)",
+    "CU-137 iniciar el grupo: el orden de cobro sale de la calificación (ADR-059)",
     "CU-21 cobrar un aporte (obligación PENDIENTE)"
   ],
   "bloques": [
@@ -119,7 +119,7 @@
             "codigo_publico": "GRP-DEMO-02"
           },
           "version": 1,
-          "contenido": "Reglamento sintetico de la campania de pruebas. Aporte mensual de Bs 100 con vencimiento el dia 10. Tres dias de gracia. El orden de turnos se define por sorteo con semilla verificable.",
+          "contenido": "Reglamento sintetico de la campania de pruebas. Aporte mensual de Bs 100 con vencimiento el dia 10. Tres dias de gracia. El orden de cobro lo fija la calificación de cada integrante al iniciar el grupo; si hay empate entre quienes no tienen historial, lo resuelve un sorteo verificable.",
           "hash_contenido": {
             "$sql": "encode(digest('reglamento-grupo-demo-02-v1', 'sha256'), 'hex')"
           },
@@ -334,7 +334,7 @@
     {
       "tabla": "periodo",
       "conflicto": [],
-      "comentario": "Un periodo por cupo: sin ellos el sorteo no puede repartir turnos (CU-60). Un grupo creado por CU-20 los trae.",
+      "comentario": "Un periodo por cupo: sin ellos el inicio no puede repartir turnos (CU-137). Un grupo creado por CU-20 los trae.",
       "filas": [
         {
           "grupo_id": {
