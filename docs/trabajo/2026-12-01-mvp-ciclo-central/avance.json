@@ -228,8 +228,8 @@
    "id": "H2.S1.M23",
    "paso": "6 Entrega",
    "superficie": "Backend",
-   "microtarea": "B-12 entregas: separación autorizar/emitir, saldo retenido del servidor, errores y historial",
-   "estado": "TODO",
+   "microtarea": "B-12 + B-20 entregas: separación autorizar/emitir, saldo retenido del servidor, step-up en el servidor, GET de entregas y retiros",
+   "estado": "EN CURSO",
    "hecho": 0
   },
   {
@@ -253,8 +253,8 @@
    "paso": "5 Aporte QR",
    "superficie": "Backend",
    "microtarea": "UX-P-02 importe con moneda en contratos de nucleo-financiero + barrido",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H2.S1.M19",
@@ -284,7 +284,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 00:34 UTC"
+   "value": "2026-12-02 00:48 UTC"
   },
   {
    "label": "Origen",

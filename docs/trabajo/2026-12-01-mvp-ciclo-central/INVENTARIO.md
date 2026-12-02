@@ -24,11 +24,11 @@
 | P-10 | Confirmar el criterio conservador de CU-03: una autodeclaración PEP nunca baja la calificación de riesgo vigente (aplicado por EJEC-6 tras R6-01) | cumplimiento | Pablo |
 | P-09 | Backfill de la moneda de los cierres diarios anteriores (hoy null) | decisión | Pablo |
 
-| B-12 | **Defectos de `entregas` hallados por EJEC-4 contra el backend real:** R1 CU-28 no impide que quien autorizó emita la orden (separación de funciones, S1; **REV-4 lo reprodujo: misma persona autoriza, sale, vuelve por enlace directo y emite; `CU28EmitirDesembolso.java:85-110` no compara emisor con autorizador**); R2 `saldoRetenido` lo afirma el cliente (S1, regla 90.1.7); B1 periodo sin obligaciones (AP-CU21-05) sale como AP-CU22-06 «aportes no respondió»; B2 `POST /desembolsos` responde 409 `R-DES-01` fuera del contrato y del patrón AP-CU; B3 `historial_estado_entrega` queda vacío. Contexto: `ejecucion`/`respuesta` retiradas (410), no hay `GET /entregas` | EJEC-4 | S1 | EJEC (próximo lugar libre; `servicios/entregas`) |
+| B-12 | **Defectos de `entregas` hallados por EJEC-4 contra el backend real:** R1 CU-28 no impide que quien autorizó emita la orden (separación de funciones, S1; **REV-4 lo reprodujo: misma persona autoriza, sale, vuelve por enlace directo y emite; `CU28EmitirDesembolso.java:85-110` no compara emisor con autorizador**); R2 `saldoRetenido` lo afirma el cliente (S1, regla 90.1.7); B1 periodo sin obligaciones (AP-CU21-05) sale como AP-CU22-06 «aportes no respondió»; B2 `POST /desembolsos` responde 409 `R-DES-01` fuera del contrato y del patrón AP-CU; B3 `historial_estado_entrega` queda vacío. Contexto: `ejecucion`/`respuesta` retiradas (410), no hay `GET /entregas` | EJEC-4 | S1 | EJEC-10 |
 
 | B-14 | **`FOR UPDATE` sobre tablas append-only falla con el rol real** — **corregido en `8f47afcd`** (CU-31 y CU-25; barrido 14→12 candados, 0 sin privilegio), pendiente 2.ª vuelta de REV-1 —: `CU31DevengarComision:161` (`devengos.bloquear`) daría 42501 en producción; los tests no lo ven por correr como superusuario. Hallado por EJEC-1 (EJ1-N1) al corregir B-09, donde se usó `pg_advisory_xact_lock` por la misma razón | EJEC-1 | S1 | EJEC-1 (en su rama, con barrido de los 5 servicios) |
 
-| B-20 | **Contratos de dinero sin step-up ni datos para decidir** (EJEC-4): `EntradaAprobacionRetiro` es un cuerpo cerrado `{desenlace, motivo}` sin `evidenciaMfa`; entregas y desembolsos tampoco exigen step-up (un step-up solo en el cliente sería una barrera falsa, 95.6.1). No hay `GET /billetera/retiros/{id}` y la bandeja no trae cuenta destino, titular ni fecha de cambio de cuenta (91.3.3 enfriamiento). No hay `GET /entregas` con beneficiario, grupo, turno y deducciones (UX-P-06) | EJEC-4 | S1 | EJEC (backend: billetera/nucleo-financiero + entregas; junto con B-12) |
+| B-20 | **Contratos de dinero sin step-up ni datos para decidir** (EJEC-4): `EntradaAprobacionRetiro` es un cuerpo cerrado `{desenlace, motivo}` sin `evidenciaMfa`; entregas y desembolsos tampoco exigen step-up (un step-up solo en el cliente sería una barrera falsa, 95.6.1). No hay `GET /billetera/retiros/{id}` y la bandeja no trae cuenta destino, titular ni fecha de cambio de cuenta (91.3.3 enfriamiento). No hay `GET /entregas` con beneficiario, grupo, turno y deducciones (UX-P-06) | EJEC-4 | S1 | EJEC-10 |
 
 ### C2 — Seguridad / RLS · backend
 | ID | Brecha | Origen | Sev | Dueño |
@@ -94,7 +94,7 @@ Informe: rama `claude/mvp-revux2-portal`, `docs/trabajo/2026-12-01-revux2-portal
 | ID | Brecha | Sev | Dueño |
 |---|---|---|---|
 | UX-P-01 | Retiro autorizado sin ver solicitante/cuenta/enfriamiento/2FA, monto desde el state de navegación, sin confirmación ni step-up | Bloq (S1) | EJEC-4 |
-| UX-P-02 | Cierres diarios: importe sin moneda en `nucleo-financiero.yaml` (viola 91.1.2) | Bloq (S1) | EJEC-7 |
+| UX-P-02 | Cierres diarios: importe sin moneda en `nucleo-financiero.yaml` (viola 91.1.2). **APROBADO por REV-7 (2.ª vuelta, 0 Bloq/Alta/Media): rama `claude/mvp-ejec7-importe-con-moneda` @ 845f4682 lista para integrar** | Bloq (S1) | EJEC-7 |
 | UX-P-03..10 | Tablero sin pendientes reales, personas como UUID, detalle de admisión/grupo sin datos, custodia con doble juicio de cuadre, UUID en texto libre, pestañas cortadas en 390 | Alta | EJEC-4 (después de M-02/A-01) |
 | UX-P-11..34 | Media/Baja | Media/Baja | EJEC-4 las registra si no llega |
 
