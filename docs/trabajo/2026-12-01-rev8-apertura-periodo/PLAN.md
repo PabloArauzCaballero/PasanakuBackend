@@ -42,3 +42,17 @@
 | H2.S1.M6 | Rechazo y fallo transitorio en Kafka real | comportamiento observado | `v2-rechazo-kafka.txt`, `v2-fallo-transitorio.txt` | HECHO |
 | H2.S1.M7 | 3 decimales (mutación) y gherkin vs gate | rojo→verde; gate sin escenarios | `v2-mutacion-3decimales-raw.txt`, `v2-criterios-sin-escenarios.txt` | HECHO |
 | H2.S1.M8 | Informe + push | rama publicada | `git ls-remote origin claude/mvp-rev8-apertura-periodo` | HECHO |
+
+## H3 — Tercera pasada (pedido de la orquestadora 2026-12-02): EJEC8 H6 `33949ce5..f9ac75db`
+**CA:** Dado H6, cuando se lee «Tercera pasada», entonces R8-13 a R8-17 y las cuatro preguntas tienen veredicto con salida literal.
+**DoD:** sección escrita; `evidencia/v3/`; rama publicada.
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Diff H6 leído | piezas citadas con línea | `git diff --stat 33949ce5..f9ac75db` | HECHO |
+| H3.S1.M2 | Escenario R8-13 de REV8 | cuotas una vez | `v3-r8-13-escenario.txt` | HECHO |
+| H3.S1.M3 | Hueco de retención | observado | `v3-hueco-retencion.txt` | HECHO |
+| H3.S1.M4 | R8-16 carrera con orden invertido | sin excepciones | `v3-carrera-resultado.txt` | HECHO |
+| H3.S1.M5 | Gates: ci_pasos + regresiones `--rerun-tasks` | 0 fallos | `v3-ci-pasos.txt`, `v3-regresion-resumen.txt` | HECHO |
+| H3.S1.M6 | Informe + push | rama publicada | `git ls-remote` | HECHO |

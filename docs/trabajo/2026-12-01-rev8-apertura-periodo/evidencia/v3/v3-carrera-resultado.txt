@@ -1,0 +1,7 @@
+## CU21Rev8CarreraTest sobre f9ac75db (R8-16: insercion ordenada por cupo_id). Armado corregido: feriado sintetico 2026 (TEST_BUG del primer intento)
+tests="1" failures="0" errors="0" 
+     12 REV8 invertido creadas[endpoint,consumidor(invertido),reemision]=[3, 0, 0] cuotas=3 generaciones=1
+      8 REV8 mismo-orden creadas[endpoint,consumidor,reemision]=[3, 0, 0] cuotas=3 generaciones=1
+      5 REV8 mismo-orden creadas[endpoint,consumidor,reemision]=[0, 0, 3] cuotas=3 generaciones=1
+      3 REV8 invertido creadas[endpoint,consumidor(invertido),reemision]=[0, 3, 0] cuotas=3 generaciones=1
+      2 REV8 mismo-orden creadas[endpoint,consumidor,reemision]=[0, 3, 0] cuotas=3 generaciones=1
