@@ -63,6 +63,78 @@ class ConsumidorDeAvisosDelCicloKafkaTest {
         assertThat(cobro.monto())
                 .isEqualByComparingTo(new BigDecimal(ejemplo.get("monto").asText()));
         assertThat(cobro.moneda()).isEqualTo("BOB");
+        // B-58 (pacto v2): el rotulo del grupo y el periodo, tal cual.
+        assertThat(cobro.rotulo().grupoNombre())
+                .isEqualTo(ejemplo.get("grupoNombre").asText());
+        assertThat(cobro.rotulo().periodoNumero())
+                .isEqualTo(ejemplo.get("periodoNumero").asInt());
+    }
+
+    @Test
+    @DisplayName("limite: un cobro v1 (sin grupoNombre ni periodoNumero) se sigue leyendo, sin rotulo")
+    void cobroV1SinRotulo() throws IOException {
+        ObjectNode cuerpo =
+                (ObjectNode) pacto("aportes-notificaciones-aporte-cobrado.json").get("ejemplo");
+        cuerpo.remove("grupoNombre");
+        cuerpo.remove("periodoNumero");
+
+        assertThat(ConsumidorDeAvisosDelCicloKafka.leerCobro(registro(cuerpo.toString(), true))
+                        .rotulo())
+                .isNull();
+        // null explicito en los dos campos = no vino (el productor v2 no los pone si grupos no los informo).
+        cuerpo.putNull("grupoNombre").putNull("periodoNumero");
+        assertThat(ConsumidorDeAvisosDelCicloKafka.leerCobro(registro(cuerpo.toString(), true))
+                        .rotulo())
+                .isNull();
+    }
+
+    @Test
+    @DisplayName("limite: el primer periodo (1) se lee y el nombre llega sin los espacios de los bordes")
+    void primerPeriodo() throws IOException {
+        ObjectNode cuerpo =
+                (ObjectNode) pacto("aportes-notificaciones-aporte-cobrado.json").get("ejemplo");
+        cuerpo.put("periodoNumero", 1).put("grupoNombre", "  Pasanaku de la feria  ");
+
+        var rotulo = ConsumidorDeAvisosDelCicloKafka.leerCobro(registro(cuerpo.toString(), true))
+                .rotulo();
+
+        assertThat(rotulo.periodoNumero()).isEqualTo(1);
+        assertThat(rotulo.grupoNombre()).isEqualTo("Pasanaku de la feria");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(
+            strings = {
+                "periodo-cero",
+                "periodo-negativo",
+                "periodo-decimal",
+                "periodo-texto",
+                "periodo-enorme",
+                "nombre-en-blanco",
+                "nombre-no-texto",
+                "solo-nombre",
+                "solo-periodo"
+            })
+    @DisplayName("invalido: un rotulo v2 que no cumple el pacto se rechaza con IllegalArgumentException (cola muerta)")
+    void rechazaElRotuloMalFormado(String caso) throws IOException {
+        ObjectNode cuerpo =
+                (ObjectNode) pacto("aportes-notificaciones-aporte-cobrado.json").get("ejemplo");
+        String texto =
+                switch (caso) {
+                    case "periodo-cero" -> cuerpo.put("periodoNumero", 0).toString();
+                    case "periodo-negativo" -> cuerpo.put("periodoNumero", -1).toString();
+                    case "periodo-decimal" -> cuerpo.put("periodoNumero", 1.5).toString();
+                    case "periodo-texto" -> cuerpo.put("periodoNumero", "2").toString();
+                    case "periodo-enorme" ->
+                        cuerpo.put("periodoNumero", 3_000_000_000L).toString();
+                    case "nombre-en-blanco" -> cuerpo.put("grupoNombre", "   ").toString();
+                    case "nombre-no-texto" -> cuerpo.put("grupoNombre", 7).toString();
+                    case "solo-nombre" -> cuerpo.without("periodoNumero").toString();
+                    default -> cuerpo.without("grupoNombre").toString();
+                };
+
+        assertThatThrownBy(() -> ConsumidorDeAvisosDelCicloKafka.leerCobro(registro(texto, true)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @ParameterizedTest(name = "{0}")

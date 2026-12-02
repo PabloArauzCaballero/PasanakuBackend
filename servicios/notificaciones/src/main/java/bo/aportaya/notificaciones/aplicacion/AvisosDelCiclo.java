@@ -156,9 +156,21 @@ public class AvisosDelCiclo {
         YA_PROCESADO
     }
 
-    /** {@code aportes.aporte_cobrado}: lo que el aviso necesita, nada mas (regla 90.2.8, respuesta minima). */
+    /**
+     * {@code aportes.aporte_cobrado}: lo que el aviso necesita, nada mas (regla 90.2.8, respuesta minima). {@code rotulo}
+     * es {@code null} si aportes no lo publico (pacto v1).
+     */
     public record AporteCobrado(
-            UUID eventoId, UUID pagoId, UUID usuarioId, BigDecimal monto, String moneda, String tipo) {}
+            UUID eventoId, UUID pagoId, UUID usuarioId, BigDecimal monto, String moneda, String tipo, Rotulo rotulo) {}
+
+    /** B-58 (pacto v2): el grupo y el periodo del cobro, tal como los informo grupos a aportes. */
+    public record Rotulo(String grupoNombre, int periodoNumero) {
+        public Rotulo {
+            if (grupoNombre == null || grupoNombre.isBlank() || periodoNumero < 1) {
+                throw new IllegalArgumentException("El rotulo del cobro no es valido");
+            }
+        }
+    }
 
     /** {@code nucleo_financiero.aporte_aplicado} / {@code aporte_no_aplicado}: solo el pago identifica el hecho. */
     public record AporteAplicado(UUID eventoId, UUID pagoId) {}
