@@ -1,0 +1,16 @@
+$ python3 scripts/generar_catalogo_operaciones.py > /dev/null; git diff --exit-code --stat -- <3 catalogos>
+gen exit=0
+ .../src/app/rutas/sistemas/operaciones/dominio/operaciones.json       | 4 ++--
+ .../auditoria/src/main/resources/catalogo/catalogo-operaciones.json   | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+diff exit=1
+diff --git a/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json b/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.js
+index 3d8a1297..69e3c400 100644
+--- a/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
++++ b/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+@@ -41502 +41502 @@
+-    "explicacionNegocio": "Recaudado, conciliado, excepciones y si el dia cerro cuadrado. Los importes son cadena SIN moneda: cierre_diario no la modela (ambig
++    "explicacionNegocio": "Recaudado, conciliado, excepciones y si el dia cerro cuadrado. Los importes son cadena decimal y su moneda viaja en `moneda` (la del
+@@ -41747 +41747 @@
+-    "explicacionNegocio": "Para Tesoreria y Auditoria: tipo, estado, quien autorizo y monto (cadena SIN moneda: reverso_transaccion no la modela, A-7). Sin est
++    "explicacionNegocio": "Para Tesoreria y Auditoria: tipo, estado, quien autorizo y monto (cadena decimal) con su `moneda`, la de la transaccion original del

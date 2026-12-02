@@ -1,0 +1,21 @@
+$ CI 6i: verificar_narrativas.py; test_catalogo_de_datos.py; catalogo_de_datos.py --escribir; git diff --exit-code -- docs/catalogo-de-datos.md .../catalogo-datos.json
+  OK    · tablas con ficha: 413/413
+  OK    · columnas con explicación de negocio: 3997/4370 (piso 3734)
+
+Sin fallas.
+narrativas exit=0
+Ran 13 tests in 0.121s
+
+OK
+test exit=0
+413 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+ docs/catalogo-de-datos.md                                    |  1 +
+ .../src/main/resources/catalogo/catalogo-datos.json          | 12 +++++++++++-
+ 2 files changed, 12 insertions(+), 1 deletion(-)
+diff exit=1
+diff --git a/docs/catalogo-de-datos.md b/docs/catalogo-de-datos.md
+index 0f3f4366..88827016 100644
+--- a/docs/catalogo-de-datos.md
++++ b/docs/catalogo-de-datos.md
+@@ -8083,0 +8084 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
++| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |

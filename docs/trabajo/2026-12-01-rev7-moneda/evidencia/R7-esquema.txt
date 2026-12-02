@@ -1,0 +1,49 @@
+# Base descartable local (PostgreSQL 16.15, cluster /var/lib/postgresql/rev7, puerto 5433, db rev7). Datos 100% SINTÉTICOS.
+$ cd <worktree origin/dev @da44e755>/sql && psql -v ON_ERROR_STOP=1 -q -f aplicar.sql
+exit=0
+$ fila SINTÉTICA de un cierre previo (usuario sintético; FK y triggers activos)
+INSERT 0 1
+INSERT 0 1
+$ cd sql && psql -v ON_ERROR_STOP=1 -q -f aplicar.sql   # esquema EJEC-7 @2119b2aa sobre la base con dev (1ª)
+exit=0
+$ la fila previa tras la actualización
+   fecha    | total_recaudado | moneda | moneda_nula 
+------------+-----------------+--------+-------------
+ 2026-11-30 |         1000.00 |        | t
+(1 row)
+
+$ 2ª aplicación (idempotencia)
+exit=0
+ filas_cierre 
+--------------
+            1
+(1 row)
+
+$ columna y restricciones sobre cierre_diario.moneda vs precedente F1.L1.M12 (R-BIL-29)
+ column_name | data_type | character_maximum_length | is_nullable 
+-------------+-----------+--------------------------+-------------
+ moneda      | character |                        3 | YES
+(1 row)
+
+ conname | pg_get_constraintdef 
+---------+----------------------
+(0 rows)
+
+       conrelid       |        conname         |                                pg_get_constraintdef                                
+----------------------+------------------------+------------------------------------------------------------------------------------
+ aportes.reembolso    | ck_reembolso_moneda    | CHECK (((moneda IS NULL) OR (moneda = ANY (ARRAY['BOB'::bpchar, 'USD'::bpchar]))))
+ aportes.conciliacion | ck_conciliacion_moneda | CHECK (((moneda IS NULL) OR (moneda = ANY (ARRAY['BOB'::bpchar, 'USD'::bpchar]))))
+(2 rows)
+
+$ la base acepta moneda fuera del enum y un importe con moneda NULL en un cierre NUEVO (sin CHECK):
+BEGIN
+INSERT 0 3
+   fecha    | total_recaudado | moneda 
+------------+-----------------+--------
+ 2026-11-27 |            9.00 | 
+ 2026-11-28 |            7.00 | bob
+ 2026-11-29 |            5.00 | XYZ
+ 2026-11-30 |         1000.00 | 
+(4 rows)
+
+ROLLBACK
