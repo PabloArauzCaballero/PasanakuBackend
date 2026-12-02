@@ -92,12 +92,28 @@ abstract class BaseDeEntregas {
                 VERSION_LLAVE,
                 MAXIMO_DE_CUENTAS,
                 ENFRIAMIENTO);
-        // Las pruebas heredadas no prueban el step-up: corren en convivencia (sin evidencia pasa con aviso) y con un
-        // validador que rechaza toda evidencia. Las de B-20 arman la suya con la convivencia vencida (CU22StepUpTest).
-        stepUpEnConvivencia = new ExigenciaDeStepUp(
-                (actor, evidencia) -> java.util.Optional.empty(),
-                new EvidenciaStepUpRepositorio(),
-                "9999-12-31T00:00:00Z");
+        // DOBLE DECLARADO (regla 65): las pruebas heredadas no prueban el step-up y tratan cada firma como ya
+        // confirmada
+        // con su segundo factor. Antes corrian en una convivencia sin fin (9999-12-31); R10-04 puso un tope duro, y una
+        // prueba que dependiera de la fecha de hoy se romperia sola el 2026-12-15. El step-up se prueba con la
+        // validacion real en CU22StepUpTest, CU28StepUpTest y CU22StepUpAtaduraTest.
+        stepUpEnConvivencia =
+                new ExigenciaDeStepUp(
+                        (actor, evidencia, atadura) -> java.util.Optional.empty(),
+                        new EvidenciaStepUpRepositorio(),
+                        ExigenciaDeStepUp.TOPE_DE_CONVIVENCIA.toString()) {
+                    @Override
+                    public void exigir(
+                            org.jooq.DSLContext dsl,
+                            ContextoSesion ctx,
+                            UUID entregaId,
+                            bo.aportaya.plataforma.dominio.Dinero monto,
+                            String evidencia,
+                            Acto acto,
+                            java.time.OffsetDateTime ahora) {
+                        // confirmada: el doble no la valida ni la consume
+                    }
+                };
         entregaCU = new CU22LiquidarEntrega(datos, entregas, outbox, Reloj.delSistema(), stepUpEnConvivencia);
         // En produccion Spring abre la transaccion en @Transactional; aca se arma a mano, asi que el
         // doble la abre alrededor de la escritura LOCAL y nada mas: las preguntas a otros servicios

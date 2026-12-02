@@ -1,6 +1,7 @@
 package bo.aportaya.entregas.infraestructura;
 
 import bo.aportaya.entregas.dominio.puertos.EvidenciaDeStepUp;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -20,9 +21,11 @@ import org.springframework.stereotype.Component;
  * puerta abierta para autorizar o pagar una entrega).
  *
  * <p>Valida, en orden y denegando ante cualquier duda: firma y vigencia con el mismo JWKS del token de acceso,
- * {@code exp} sin margen, {@code iss = aportaya-identidad}, audiencia, {@code sub} = quien actua,
- * {@code proposito = ADMIN} (acto de operador de backoffice) y {@code acr = mfa}. El {@code jti} lo consume quien
- * actua, en su transaccion ({@code EvidenciaStepUpRepositorio}).
+ * {@code exp} sin margen, {@code iss = aportaya-identidad}, audiencia PROPIA de entregas ({@code aportaya-entregas}:
+ * una evidencia para nucleo o identidad no sirve aca), {@code sub} = quien actua, {@code proposito = ADMIN} (acto de
+ * operador de backoffice), {@code acr = mfa} y, contrato v2 (R10-03), {@code acto}, {@code recurso} (la entrega) y
+ * {@code monto}/{@code moneda} (su neto) iguales a los del pedido. El {@code jti} lo consume quien actua, en su
+ * transaccion ({@code EvidenciaStepUpRepositorio}).
  */
 @Component
 public class EvidenciaDeStepUpJwt implements EvidenciaDeStepUp {
@@ -37,14 +40,15 @@ public class EvidenciaDeStepUpJwt implements EvidenciaDeStepUp {
 
     public EvidenciaDeStepUpJwt(
             JwtDecoder decodificador,
-            // La misma audiencia con la que identidad firma la evidencia (aportaya.mfa.audiencia-evidencia).
-            @Value("${aportaya.mfa.audiencia-evidencia:aportaya-nucleo-financiero}") String audiencia) {
+            // R10-03: la audiencia de ESTE servicio. Antes era la de nucleo, y una sola evidencia servia en tres
+            // servicios.
+            @Value("${aportaya.step-up.audiencia:aportaya-entregas}") String audiencia) {
         this.decodificador = decodificador;
         this.audiencia = audiencia;
     }
 
     @Override
-    public Optional<Valida> validar(UUID actorId, String evidencia) {
+    public Optional<Valida> validar(UUID actorId, String evidencia, Atadura esperada) {
         if (evidencia == null || evidencia.isBlank()) {
             return Optional.empty();
         }
@@ -67,7 +71,8 @@ public class EvidenciaDeStepUpJwt implements EvidenciaDeStepUp {
                 && aud.contains(audiencia)
                 && actorId.toString().equals(jwt.getSubject())
                 && PROPOSITO_ADMIN.equals(jwt.getClaimAsString("proposito"))
-                && ACR_MFA.equals(jwt.getClaimAsString("acr"));
+                && ACR_MFA.equals(jwt.getClaimAsString("acr"))
+                && atada(jwt, esperada);
         if (!valida) {
             return Optional.empty();
         }
@@ -77,6 +82,23 @@ public class EvidenciaDeStepUpJwt implements EvidenciaDeStepUp {
                     jwt.getExpiresAt().atOffset(ZoneOffset.UTC)));
         } catch (IllegalArgumentException jtiNoEsUuid) {
             return Optional.empty();
+        }
+    }
+
+    /** R10-03 · el acto, el recurso y el monto que confirmo el segundo factor son exactamente los del pedido. */
+    private static boolean atada(Jwt jwt, Atadura esperada) {
+        if (esperada == null) {
+            return false;
+        }
+        try {
+            String monto = jwt.getClaimAsString("monto");
+            return esperada.acto().equals(jwt.getClaimAsString("acto"))
+                    && esperada.recurso().toString().equals(jwt.getClaimAsString("recurso"))
+                    && monto != null
+                    && new BigDecimal(monto).compareTo(esperada.monto()) == 0
+                    && esperada.moneda().equals(jwt.getClaimAsString("moneda"));
+        } catch (NumberFormatException montoIlegible) {
+            return false;
         }
     }
 }

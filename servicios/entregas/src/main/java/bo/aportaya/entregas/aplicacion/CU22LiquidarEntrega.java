@@ -60,7 +60,8 @@ public class CU22LiquidarEntrega {
             var entrega = entregas.bloquear(dsl, entregaId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(22, 3), "Esa entrega no existe."));
 
-            stepUp.exigir(dsl, ctx, entregaId, evidenciaMfa, ExigenciaDeStepUp.Acto.AUTORIZAR_ENTREGA, ahora);
+            stepUp.exigir(
+                    dsl, ctx, entregaId, entrega.neto(), evidenciaMfa, ExigenciaDeStepUp.Acto.AUTORIZAR_ENTREGA, ahora);
 
             // AP-CU22-02.
             int bloqueantes = entregas.bloqueantesSinAprobar(dsl, entregaId);

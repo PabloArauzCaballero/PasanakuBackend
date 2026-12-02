@@ -73,8 +73,11 @@ abstract class BaseDeStepUp extends BaseDeEntregas {
                 Reloj.delSistema(),
                 INTENTOS_MAXIMOS,
                 Duration.ofMinutes(15));
-        var convivencia = new ExigenciaDeStepUp(validador, consumos, "9999-12-31T00:00:00Z");
-        autorizarEnConvivencia = new CU22LiquidarEntrega(datos, entregas, outbox, Reloj.delSistema(), convivencia);
+        // Convivencia con su tope real (R10-04) y un reloj FIJO antes del tope: la prueba no depende de la fecha de
+        // hoy.
+        var convivencia = new ExigenciaDeStepUp(validador, consumos, ExigenciaDeStepUp.TOPE_DE_CONVIVENCIA.toString());
+        autorizarEnConvivencia = new CU22LiquidarEntrega(
+                datos, entregas, outbox, Reloj.fijo(java.time.Instant.parse("2026-12-10T12:00:00Z")), convivencia);
     }
 
     @AfterAll

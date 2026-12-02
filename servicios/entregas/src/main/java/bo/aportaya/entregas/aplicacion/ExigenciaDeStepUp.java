@@ -4,6 +4,7 @@ import bo.aportaya.entregas.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.entregas.infraestructura.EvidenciaStepUpRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
@@ -22,7 +23,8 @@ import org.springframework.stereotype.Component;
  * <p><b>Convivencia declarada</b> (regla 96.4.1 / 98.1.3): el campo {@code evidenciaMfa} es opcional en el contrato
  * hasta {@code aportaya.step-up.operadores.exigido-desde}. Antes de esa fecha, un pedido SIN evidencia pasa con aviso
  * en la bitacora (el portal todavia no la manda); una evidencia PRESENTE se valida y se consume siempre, y una
- * invalida se rechaza siempre. Desde esa fecha, sin evidencia no hay firma.
+ * invalida se rechaza siempre. Desde esa fecha, sin evidencia no hay firma. R10-04: la fecha NO se puede correr: un
+ * valor posterior a {@link #TOPE_DE_CONVIVENCIA} (decision de Pablo, registrada por la orquestadora) no arranca.
  *
  * <p>Se llama DENTRO de {@code Datos.conContexto}: el contexto de sesion ya esta fijado cuando se consume el
  * {@code jti} (el defecto #555/#556 de identidad era consumir antes de fijarlo), y el consumo va en la transaccion
@@ -47,6 +49,9 @@ public class ExigenciaDeStepUp {
         }
     }
 
+    /** R10-04 · el fin de la convivencia no puede ser posterior a esta fecha, se configure lo que se configure. */
+    public static final OffsetDateTime TOPE_DE_CONVIVENCIA = OffsetDateTime.parse("2026-12-15T00:00:00Z");
+
     private final EvidenciaDeStepUp evidencias;
     private final EvidenciaStepUpRepositorio consumos;
     private final OffsetDateTime exigidoDesde;
@@ -64,6 +69,10 @@ public class ExigenciaDeStepUp {
             throw new IllegalStateException(
                     "aportaya.step-up.operadores.exigido-desde no es una fecha ISO-8601 con zona: " + exigidoDesde, e);
         }
+        if (this.exigidoDesde.isAfter(TOPE_DE_CONVIVENCIA)) {
+            throw new IllegalStateException("aportaya.step-up.operadores.exigido-desde (" + exigidoDesde
+                    + ") es posterior al tope de la convivencia (" + TOPE_DE_CONVIVENCIA + "): no se arranca.");
+        }
     }
 
     /** Desde cuando la evidencia es obligatoria (fin de la convivencia). */
@@ -71,8 +80,18 @@ public class ExigenciaDeStepUp {
         return exigidoDesde;
     }
 
+    /**
+     * {@code monto}: el neto de la entrega, que la evidencia tiene que confirmar junto con el acto y la entrega
+     * (R10-03).
+     */
     public void exigir(
-            DSLContext dsl, ContextoSesion ctx, UUID entregaId, String evidencia, Acto acto, OffsetDateTime ahora) {
+            DSLContext dsl,
+            ContextoSesion ctx,
+            UUID entregaId,
+            Dinero monto,
+            String evidencia,
+            Acto acto,
+            OffsetDateTime ahora) {
         if (evidencia == null || evidencia.isBlank()) {
             if (ahora.isBefore(exigidoDesde)) {
                 BITACORA.warn(
@@ -87,11 +106,18 @@ public class ExigenciaDeStepUp {
                     acto.requerida, "Confirma esta firma con tu segundo factor (evidenciaMfa) y volve a intentarlo.");
         }
         var valida = evidencias
-                .validar(ctx.usuarioId(), evidencia)
+                .validar(
+                        ctx.usuarioId(),
+                        evidencia,
+                        new EvidenciaDeStepUp.Atadura(
+                                acto.name(),
+                                entregaId,
+                                monto.monto(),
+                                monto.moneda().name()))
                 .orElseThrow(() -> new ErrorDeNegocio(
                         acto.invalida,
-                        "La confirmacion de segundo factor no es valida para vos o ya vencio: pedi una nueva y volve a"
-                                + " intentarlo."));
+                        "La confirmacion de segundo factor no es valida para vos, para esta firma o este monto, o ya"
+                                + " vencio: pedi una nueva y volve a intentarlo."));
         if (!consumos.consumir(dsl, valida.jti(), ctx.usuarioId(), entregaId, acto.name(), ahora, valida.venceEn())) {
             throw new ErrorDeNegocio(
                     acto.invalida, "Esa confirmacion de segundo factor ya se uso: cada firma necesita una nueva.");
