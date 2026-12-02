@@ -30,7 +30,7 @@
 pantalla, captura existente, regla violada y corrección concreta, ordenados por severidad.
 **DoD:** `ls evidencia/*.png | wc -l` > 0 · cada ruta de captura citada en el informe existe (script de
 chequeo) · REPORTE.md con avance primero · push a la rama.
-**Estado:** EN CURSO (H1.S3.M2/M3 al cierre)
+**Estado:** HECHO
 
 ### H1.S1 — Entorno
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -52,8 +52,8 @@ chequeo) · REPORTE.md con avance primero · push a la rama.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Escribir INFORME-UX.md | hallazgos con los 6 campos | script que verifica que cada captura citada exista | HECHO (49 citadas, 0 faltantes) |
-| H1.S3.M2 | REPORTE.md + push | avance primera línea; push ok | `git push` exit 0 | TODO |
-| H1.S3.M3 | Mensaje a la orquestadora | ≤25 líneas enviado | resultado de send_message | TODO |
+| H1.S3.M2 | REPORTE.md + push | avance primera línea; push ok | `git push` exit 0 | HECHO |
+| H1.S3.M3 | Mensaje a la orquestadora | ≤25 líneas enviado | resultado de send_message | HECHO (delivered) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
