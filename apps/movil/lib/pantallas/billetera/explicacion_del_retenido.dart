@@ -17,8 +17,8 @@ class ExplicacionDelRetenido extends StatelessWidget {
 
   static const texto =
       'Lo retenido sigue siendo tuyo, pero está reservado para algo que ya '
-      'aceptaste (un aporte en curso o una garantía del grupo). No se usa para '
-      'pagar y se libera cuando esa operación termina.';
+      'aceptaste (un aporte en curso o una garantía del grupo). No está disponible '
+      'para otros pagos y se libera cuando esa operación termina.';
 
   @override
   Widget build(BuildContext context) {
