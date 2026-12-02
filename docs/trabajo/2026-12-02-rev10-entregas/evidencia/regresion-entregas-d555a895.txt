@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:integrationTest --rerun-tasks --continue  (worktree en d555a895, Postgres 16 Testcontainers; sql/aplicar.sql rc=0 x2 en 127.0.0.1:5433 para jOOQ)
+BUILD SUCCESSFUL in 3m 54s
+rc=0
+test: tests=62 failures=0 errors=0 skipped=0
+webTest: tests=102 failures=0 errors=0 skipped=0
+integrationTest: tests=185 failures=0 errors=0 skipped=0

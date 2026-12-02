@@ -1,0 +1,24 @@
+$ python3 scripts/generar_ddl.py  (#1)
+sql/ generado: 366 tablas · 737 claves foráneas · 842 índices · 581 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+$ git diff --stat -- sql/ (#1)
+lineas_diff=0
+$ python3 scripts/generar_ddl.py  (#2)
+sql/ generado: 366 tablas · 737 claves foráneas · 842 índices · 581 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+$ git diff --stat -- sql/ (#2)
+lineas_diff=0
+sha sql: af856c8bf27e0913179f69ca6012809843028cb8ed0226e9f225ff1e9a35c8ef  -
+NOTICE:  database "limpia" does not exist, skipping
+aplicar.sql sobre base limpia #1 rc=0
+aplicar.sql sobre base limpia #2 rc=0
+ix_verificacion_cuenta_destino_cuenta_destino_id
+ix_verificacion_cuenta_destino_verificada_por
+pk_verificacion_cuenta_destino
+uq_verificacion_cuenta_destino_clave_idempotencia
+uq_verificacion_cuenta_destino_inicial
+uq_verificacion_cuenta_destino_jti
+uq_verificacion_cuenta_destino_revisa_a_id
+f|f

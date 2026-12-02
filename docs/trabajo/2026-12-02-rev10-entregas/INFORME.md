@@ -1,4 +1,111 @@
-# VEREDICTO: FAIL — 0 altas · 3 medias (R10-26, R10-27, R10-28) · 3 bajas · 1 info — REV10 6.ª pasada sobre `f72f4580`
+# VEREDICTO: FAIL — 0 altas · 1 media (R10-33, nueva) · 3 bajas (R10-34, R10-35, R10-10) — REV10 7.ª pasada sobre `d555a895`
+
+> **7.ª PASADA (cerrada) sobre `origin/claude/mvp-ejec10-entregas-stepup` @ `d555a895`** (H15, diff `f72f4580..d555a895`), y
+> `origin/claude/mvp-ejec13-stepup-v2` @ `3dfa5aac` (H7) para el lado productor de R10-26. Revisora independiente: no escribí
+> el código. Mis pruebas de ataque corrieron en un worktree local de `d555a895` y se borraron; su fuente queda en
+> `evidencia/r7-*.java.txt` y su salida en `evidencia/r7-ataques-salida.txt`. No toqué ramas revisadas ni código de producción.
+>
+> Los seis hallazgos de la 6.ª quedan **cerrados** (R10-26 en el contrato entre servicios, con residual de UI → R10-35).
+> El FAIL es por un hallazgo **nuevo**: el camino «se agotaron los intentos» sigue tratando el desenlace desconocido como
+> rechazo y permite una segunda orden (R10-33).
+
+## Pruebas que corrí yo (dockerd en la nube; `postgres:16` de Docker Hub sin 429; Testcontainers)
+
+| Corrida | Resultado | Evidencia |
+|---|---|---|
+| `ci_pasos.sh` sobre `d555a895` (árbol commiteado) | **14/15** · `FALLOS: [contratos · Catalogo de operaciones sin divergencia]` — `apps/backoffice/.../operaciones.json` desactualizado (EN_REVISION, texto P-25b); igual al declarado por EJEC-10 → R10-34 | `evidencia/ci_pasos-d555a895.txt` |
+| entregas `test webTest integrationTest --rerun-tasks` | **PASS** · rc=0 · 62 / 102 / 185, 0 fallas, 0 omitidas (coincide con el REPORTE de EJEC-10) | `evidencia/regresion-entregas-d555a895.txt` |
+| núcleo `test webTest integrationTest --rerun-tasks` | **PASS** · rc=0 · 112 / 119 / 528, 0 fallas, 0 omitidas | `evidencia/regresion-nucleo-d555a895.txt` |
+| Esquema ×2: `generar_ddl.py` dos veces + `aplicar.sql` dos veces sobre base limpia | **PASS** · diff de `sql/` = 0 líneas las dos veces; `aplicar.sql` rc=0 ×2 (y rc=0 ×2 sobre la base de jOOQ); índices `uq_..._inicial` (parcial) y `uq_..._revisa_a_id` presentes; `svc_entregas` sin UPDATE/DELETE (`f|f`) | `evidencia/esquema-x2-d555a895.txt` |
+| Ataques P-25b (`CU18Rev10P25bAtaqueTest`, mía, 7 casos) | **7/7 PASS** | `evidencia/r7-ataques-salida.txt` |
+| R10-28 null / desconocido / vacío + agotar intentos (`CU28Rev10DesconocidoAgotadoTest`, mía) | 3 PASS; **agotar intentos FAIL → R10-33** | `evidencia/r7-ataques-salida.txt` |
+
+## Veredicto por hallazgo de la 6.ª pasada
+
+| Hallazgo | Veredicto | Base |
+|---|---|---|
+| **R10-26** (Media) · nadie emitía la evidencia de P-25 | **PASS en el contrato** (residual de UI → R10-35). Campo por campo: identidad H7 (`StepUpV2ContratoVerificarCuentaTest.payloadDeVerificarCuenta`) emite exactamente `iss, aud, sub, iat, exp, jti, proposito, desafio_id, acr, amr, acto, recurso` — sin `monto` ni `moneda`; `aud=[aportaya-entregas]`, `proposito=ADMIN`, `acr=mfa`, `acto=VERIFICAR_CUENTA_DESTINO`, `recurso`=la cuenta, `exp-iat ≤ 5 min`. Entregas (`EvidenciaDeStepUpJwt.java:70-76,98-101`; pacto `contratos/pactos/identidad-entregas-step-up-verificar-cuenta-destino.json`) exige `iss, aud∋aportaya-entregas, sub=actor, jti uuid, exp, proposito, acr, acto, recurso` y rechaza `monto`/`moneda`. Los 9 exigidos ⊂ los 12 emitidos; los 2 rechazados no se emiten. Identidad rechaza el acto con monto y los otros actos de entregas sin monto (`verificarCuentaInvalidaNoSeEmite`, `AtaduraDeEvidencia.java:90-93,123-131`). | lectura de ambos lados + `StepUpVerificarCuentaDestinoContratoTest` en la regresión de entregas |
+| **R10-27** (Media) · RECHAZADA bloqueaba para siempre | **PASS** (P-25b). Re-registrar la misma cuenta → `EN_REVISION`; revisa un segundo operador; ver tabla de ataques. | regresión (`CU18RevisionPorSegundoOperadorTest`) + `r7` |
+| **R10-28** (Media) · desenlace desconocido fallaba abierto | **PASS en lo pedido**: lista invertida (`ReintentoDeDesembolso.java:44-52`). Mis casos de la 6.ª, ahora: `codigo=null` → intento `TIMEOUT`, anular → `ANULACION_PENDIENTE`, 1 pregunta al proveedor; `SIN_RESPUESTA` → ídem; `""` → ídem. **Residual nuevo → R10-33.** | `r7` |
+| **R10-29** (Baja) · misma clave concurrente → 409 | **PASS**: re-lectura de `porClave` tras `bloquear` (`CU18VerificarPorOperador.java:104-108`). Con carrera forzada en una revisión: `[OK:VERIFICADA:false, OK:VERIFICADA:true]`, 1 evento. | `r7` |
+| **R10-30** (Baja) · replay sin atar a actor ni cuerpo | **PASS**: misma clave con otro operador → `AP-CU18-16`; misma clave con otra decisión → `AP-CU18-16` (`:205-214`). | `r7` |
+| **R10-31** (Baja, EJEC-13) · `recurso = la entrega` en ANULAR | **PASS**: `identidad.yaml` (EJEC-13 @`3dfa5aac`, l.2552-2563) dice «ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31)». | lectura |
+
+## Ataques a P-25b (todos PASS)
+
+| Ataque | Resultado observado |
+|---|---|
+| El mismo operador que rechazó revisa | `403 AP-CU18-15`, cuenta sigue `EN_REVISION`, 1 decisión (suite de EJEC-10 + mi ping-pong: `bOtraVez=ERR:AP-CU18-15`). En la base, R-DES-08 lo repite para cualquier rol (`laBaseRechazaAlMismoRevisor`). |
+| Doble revisión concurrente (dos operadores, carrera forzada con el lock retenido) | 1 gana, el otro `409 AP-CU18-12`; `revisa_a_id` único (`uq_verificacion_cuenta_destino_revisa_a_id`) → 1 sola revisión por decisión. |
+| Revisión sin step-up | `AP-CU18-08`, sigue `EN_REVISION`. |
+| Step-up de otro recurso / de otro acto (`EMITIR_DESEMBOLSO`) / del acto con monto / de otro operador | `AP-CU18-09` los cuatro; 0 decisiones nuevas. |
+| jti de la decisión revisada reusado (INSERT directo con rol `svc_entregas`) | `uq_verificacion_cuenta_destino_jti` lo rechaza. |
+| Revisión de una cuenta no rechazada (VERIFICADA) o RECHAZADA sin pedido | `409 AP-CU18-12`; re-registrar una VERIFICADA no la cambia. |
+| Titular con sesión BACKOFFICE revisa su propia cuenta | `AP-CU18-10` (y R-DES-08 en la base). |
+| Nada se actualiza ni se borra | Rol `svc_entregas`: UPDATE y DELETE → `permission denied`; como dueño: `R-AUD-01 ... es append-only`. `md5(row_to_json)` de la decisión RECHAZADA idéntico antes y después de la revisión; la revisión es otra fila con `revisa_a_id`. |
+| Cambio de cuenta + desembolso inmediato | `EN_REVISION` → `fn_des_cuenta_no_apta = NO_VERIFICADA`; revisada y VERIFICADA → `EN_ENFRIAMIENTO`, `bloqueada_hasta > now()+23h`. Una cuenta nueva nace PENDIENTE (6.ª). |
+
+## Hallazgos nuevos
+
+### R10-33 · MEDIA (latente; bloqueante para habilitar el webhook del proveedor) · Agotar intentos con desenlace desconocido = «rechazada»: libera la entrega y deja emitir una segunda orden
+- `CU28EmitirDesembolso.java:208-254`: cuando `ReintentoDeDesembolso.siguiente` devuelve vacío por **tope de intentos**
+  (`intentosHechos >= intentosMaximos`, `ReintentoDeDesembolso.java:67`) la orden pasa a `RECHAZADA` y se emite
+  `entregas.desembolso_rechazado` («el saldo se libera»), **sin mirar** si los intentos fueron `TIMEOUT` (desenlace desconocido).
+  R10-28 corrigió cómo se **graba** el intento, pero no esta rama: cuatro «no sé si pagué» suman un «no pagué».
+- Reproducción (`r7-desconocido-agotado.java.txt`, base real, proveedor doble): orden emitida; cuatro respuestas
+  `exitoso=false` con `codigoError` null / `SIN_RESPUESTA` → `intentos=1:TIMEOUT,2:TIMEOUT,3:TIMEOUT,4:TIMEOUT`,
+  **orden=RECHAZADA**, evento `desembolso_rechazado {"monto":"6000.00","definitivo":"false"}`, entrega `AUTORIZADA`, y una
+  **segunda orden** para la misma entrega se emite: `OK:ENVIADA_A_PROVEEDOR:nueva=true`. Si cualquiera de los cuatro intentos
+  se pagó, son dos pagos de Bs 6.000 (regla 91.3, 91.1.4). Con tres respuestas la orden queda `EN_PROCESO` (correcto).
+- Ningún control de la base lo frena: `fn_des_validar_cuenta_destino` (R-DES-07) solo cubre CANCELADA/ANULACION_PENDIENTE, y
+  «una orden viva por entrega» no cuenta una RECHAZADA.
+- Hoy no mueve plata (anotar a mano → 410; no hay webhook ni trabajo que reintente). Corrección sugerida: si algún intento
+  quedó `TIMEOUT`/`PENDIENTE`, agotar intentos lleva a un estado de conciliación (p. ej. `ANULACION_PENDIENTE` o equivalente)
+  que exige la confirmación del proveedor antes de liberar; y la misma regla en la base (no `RECHAZADA` con un intento
+  `TIMEOUT` abierto). Con su prueba roja→verde en los tres niveles.
+
+### R10-34 · BAJA (otro carril) · CI rojo en «Catálogo de operaciones sin divergencia»
+- `ci_pasos` 14/15: el espejo `apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json` no tiene
+  `EN_REVISION` ni el texto de P-25b (2 líneas). EJEC-10 lo declara fuera de su lote y deja el parche
+  (`h15-apps-backoffice-operaciones.patch`). Mientras no lo aplique el dueño de `apps/backoffice`, la rama no pasa CI.
+
+### R10-35 · BAJA (otro carril) · R10-26 residual: ninguna interfaz pide la evidencia de P-25/P-25b
+- Ni `origin/claude/mvp-ejec15-portal-stepup-v2` ni ninguna rama de backoffice referencia `VERIFICAR_CUENTA_DESTINO`,
+  `verificacion-operador` ni `EN_REVISION` (`git grep` sobre `apps/` y `clientes/`). Servidor y contrato están listos; en
+  la práctica nadie puede verificar ni revisar una cuenta hasta que exista la pantalla. Además, EJEC-13 H7 quedó `A MEDIAS`
+  (`ci_pasos` 14/15 en su rama) y ninguna de las dos ramas está integrada.
+
+### R10-36 · INFO
+- El pacto `identidad-entregas-step-up-verificar-cuenta-destino.json` sigue en «PROPUESTA DEL CONSUMIDOR … identidad todavía
+  no emite» y su `garantias` nombra `ContratoVerificarCuentaDestinoTest.java` (la prueba real es
+  `StepUpVerificarCuentaDestinoContratoTest.java`); la prueba del productor no lee el pacto sino una copia del verificador
+  (`VerificadoresDeReferencia.Entregas`). Hoy coinciden; si uno cambia, nada lo detecta en CI cruzado.
+- Ping-pong: A rechaza → B (revisión) rechaza → el titular vuelve a pedir → **A** puede revisar la de B y verificar
+  (`aRevisaLaDeB=OK:VERIFICADA:true`, 3 decisiones). Cumple P-25b literal («distinto del que rechazó» la decisión revisada) y
+  verificar con un solo operador ya era P-25; queda anotado por si Pablo quiere excluir a todo operador que rechazó antes.
+  Los pedidos de revisión no tienen tope (cada uno deja bitácora y evento).
+- `fk_verificacion_cuenta_destino_revisa_a_id ... ON DELETE SET NULL ON UPDATE CASCADE` sobre una tabla append-only: inerte
+  (UPDATE/DELETE revocados y con trigger), pero contradictorio.
+
+## Estado consolidado (7.ª pasada)
+- Cerrados: R10-26 (contrato), R10-27, R10-28 (lo pedido), R10-29, R10-30, R10-31; antes R10-21/22/23/25, B6.
+- Abiertos: **R10-33 (Media, latente)**; R10-34, R10-35 (Baja, otros carriles); R10-10 (Baja, de antes). Info: R10-36, R10-32, R10-12, R10-13, R10-19.
+
+## No cubierto
+- P-25/P-25b de punta a punta con identidad real emitiendo y entregas real consumiendo en runtime (dos servicios levantados):
+  no lo levanté; el contrato se comparó por lectura y por las pruebas de cada lado (productor contra copia del verificador,
+  consumidor contra emisor doble).
+- Migración en caliente desde el esquema de `f72f4580` (retiro de `uq_verificacion_cuenta_destino_cuenta_destino_id` con
+  datos existentes): solo apliqué sobre base limpia ×2.
+- Reintento automático real tras un `TIMEOUT` (no existe trabajo que reenvíe al proveedor); R10-33 se ejercitó anotando
+  respuestas con el caso de uso, no con un webhook.
+- UI (portal/backoffice) y `dart analyze`: no corridos.
+
+---
+
+## 6.ª pasada (histórico)
+
+**Veredicto de la 6.ª pasada:** FAIL — 0 altas · 3 medias (R10-26, R10-27, R10-28) · 3 bajas · 1 info — REV10 6.ª pasada sobre `f72f4580`
 
 > **6.ª PASADA (cerrada) sobre `origin/claude/mvp-ejec10-entregas-stepup` @ `f72f4580`** (diff `5d022fee..f72f4580`),
 > contra `origin/claude/nice-mayer-29szbv`. Pasadas 1–5: `docs/trabajo/2026-12-01-rev10-entregas/INFORME.md`.
