@@ -142,7 +142,7 @@ las cuotas del periodo se crean una sola vez, y otra vuelta no crea nada.
 **DoD:** test de integración (rol real) de la reconciliación en los tres niveles; test de la relectura contra un consumidor
 Kafka simulado (`MockConsumer`, declarado); escenario de REV-8 reproducido en el stack real (quitar el permiso, abrir,
 restaurar → 0 cuotas → reconciliación → 3 cuotas, 1 generación); `ci_pasos.sh` «FALLOS: ninguno»; regresión `--rerun-tasks`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 **Decisión de diseño (registrada):** la red de seguridad vive en `aportes` (dueño de las cuotas) y **relee el tópico
 `aportaya.grupos.periodo_abierto` desde el principio** con un consumidor propio que **no confirma offsets**; todo evento sin su
@@ -161,4 +161,4 @@ desde `grupos` todo periodo ABIERTO: sin detección, ruido sin fin. **Límite de
 | H6.S1.M4 | Bajas: R8-16 inserciones ordenadas por `cupo_id`; R8-15 reclasificado; R8-17 registrado (plataforma) | regresión verde | regresión de M6 | HECHO (R8-16 aplicado; R8-15 reclasificado y R8-17 registrado en el REPORTE) |
 | H6.S1.M5 | Escenario de REV-8 en el stack real | 0 cuotas tras el fallo; reconciliación → 3 cuotas, 1 generación; otra vuelta → igual | evidencia `h6-escenario-rev8.txt` | HECHO (`evidencia/h6-escenario-rev8.txt`, guion `h6_escenario_rev8.sh`) |
 | H6.S1.M6 | CI + regresión | «FALLOS: ninguno»; `grupos` y `aportes` en verde con `--rerun-tasks` | salidas pegadas | HECHO (`evidencia/ci-pasos-salida-h6.txt` «FALLOS: ninguno»; `evidencia/regresion-h6.txt`) |
-| H6.S1.M7 | Reporte, push y aviso | rama publicada | `git ls-remote` | TODO |
+| H6.S1.M7 | Reporte, push y aviso | rama publicada | `git ls-remote` | HECHO (`git ls-remote` → 3c9947c5) |
