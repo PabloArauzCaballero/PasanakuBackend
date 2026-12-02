@@ -1,0 +1,18 @@
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:tarifas:integrationTest --tests "*CU35Rev7SextaTest" -i   (test temporal de la revisora, copiado y retirado; NO commiteado en la rama de EJEC-7)
+    REV7-S6 la base ACEPTA cargo USD sobre devengo BOB
+    REV7-S6 cruce: USD saldo 7.00 -> La liquidacion no cuadra contra el mayor: cobrado 0 contra 7.00. | BOB saldo 18.00 -> La liquidacion no cuadra contra el mayor: cobrado 0 contra 18.00. | BOB saldo 0.00 -> CERRO cobrado=0 devengado=18.00 ops=1 monedasDelMes=[BOB, USD] yaExistia=false | USD saldo 0.00 -> CERRO cobrado=0 devengado=0 ops=0 monedasDelMes=[BOB, USD] yaExistia=false
+    +------+---------------+-------------+--------------------+
+    |moneda|total_devengado|total_cobrado|cantidad_operaciones|
+    +------+---------------+-------------+--------------------+
+    |BOB   |          18.00|         0.00|                   1|
+    |USD   |           0.00|         0.00|                   0|
+    +------+---------------+-------------+--------------------+
+    REV7-S6 dos monedas en carrera: [OK id=e15f2807-ff58-4f8c-aaa8-357cf1316c2d moneda=BOB yaExistia=false, OK id=596ea4d4-b5b8-480e-b88c-ef08d514186d moneda=USD yaExistia=false]
+    +------+-------------+
+    |moneda|total_cobrado|
+    +------+-------------+
+    |BOB   |        18.00|
+    |USD   |        18.00|
+    +------+-------------+
+    REV7-S6 misma moneda en carrera: [EXC IntegrityConstraintViolationException: SQL [insert into "tarifas"."liquidacion_ingresos" (id, periodo, fecha_inicio, fecha_fin, total_devengado, total_cobrado, total_exonerado, total_devuelto, total_incobrable, total_impuestos, total_costo_proveedores, cantidad_operaciones, moneda, estado, cerrada_por, cerrada_en) values (cast(? as uuid), ?, cast(? as date), cast(? as date), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, cast(? as uuid), cast(? as timestamp with time zone))]; ERROR: duplicate key value violates unique constraint "uq_liquidacion_ingresos_moneda_periodo" <- PSQLException: ERROR: duplicate key value violates unique constraint "uq_liquidacion_ingresos_moneda_periodo" <- , OK id=ded8ddd4-fd79-4503-89c4-70c45ce0fa69 moneda=BOB yaExistia=false] filas=1 eventos=1
+BUILD SUCCESSFUL in 20s
