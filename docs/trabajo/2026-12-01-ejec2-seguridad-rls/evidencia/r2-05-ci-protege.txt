@@ -1,0 +1,14 @@
+# H7.S1.M2 — R2-05: TOTP y CU-69 protegidos en el MODO POR DEFECTO (el de la CI), con svc_identidad siempre
+
+## SIN el arreglo: FactorTotpRepositorio.java y ConsumirInvitacion.java de dev da44e755 (temporal, restaurado: git status limpio)
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU04TotpConRolRealTest" --tests "*CU69CanjeConRolRealTest"   # sin -Paportaya.pruebas.rol
+EXIT=1
+clases=2 tests=3 failures=2 errors=0 skipped=0
+CU04TotpConRolRealTest | rls: con el rol real, iniciar el TOTP dos veces deja un solo enrolamiento pendiente y lo confirma el codigo del segundo, no el del primero | org.jooq.exception.DataAccessException: SQL [delete from "identidad"."factor_mfa" where ("identidad"."factor_mfa"."usuario_id" = cast(
+CU69CanjeConRolRealTest | rls: con el rol real, el intento de canjear la invitacion de otra persona deja el rastro CANAL_NO_COINCIDE y no consume nada | org.opentest4j.AssertionFailedError:  Expecting actual:   [] to contain exactly (and in same order):   ["CANAL_NO_COINCIDE"] but could not find the
+  (3 x permission denied for table factor_mfa en el XML; el caso de control 'el destinatario canjea' pasa)
+
+## CON el arreglo
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU04TotpConRolRealTest" --tests "*CU69CanjeConRolRealTest"
+EXIT=0
+clases=2 tests=3 failures=0 errors=0 skipped=0
