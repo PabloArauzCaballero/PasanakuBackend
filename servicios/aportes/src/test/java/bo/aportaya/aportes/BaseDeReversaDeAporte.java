@@ -25,11 +25,16 @@ abstract class BaseDeReversaDeAporte extends BaseDeCompensacion {
     }
 
     protected CU14RevertirAporte revertirCU(Reloj reloj, AuditoriaRepositorio auditoria) {
+        return revertirCU(reloj, auditoria, new ObligacionRepositorio());
+    }
+
+    protected CU14RevertirAporte revertirCU(
+            Reloj reloj, AuditoriaRepositorio auditoria, ObligacionRepositorio obligaciones) {
         return new CU14RevertirAporte(
                 new Datos(dsl),
                 new PagoRepositorio(),
                 new ReversaDePagoRepositorio(),
-                new ObligacionRepositorio(),
+                obligaciones,
                 consumidos,
                 auditoria,
                 reloj);
