@@ -1,4 +1,4 @@
-> **AVANCE: 9 / 10 — 90,0 %.**
+> **AVANCE: 10 / 10 — 100,0 %.**
 
 # Reporte — Revisión R4 de `claude/mvp-ejec4-portal-ciclo`
 
@@ -17,14 +17,11 @@
 | H1.S1.M6 | UX-P-01 por enlace directo | `r4-reproduccion.txt` test 1 | FAIL del producto: no aplicado (R4-02) |
 | H1.S1.M7 | 20 capturas miradas | — | lista en INFORME |
 | H1.S1.M8 | Revisión de e2e | lectura + salidas del ejecutor | R4-05 |
+| H1.S1.M10 | Push y aviso | `git push -u origin claude/mvp-rev4-portal` · `send_message` | `* [new branch]` · `{"status":"delivered"}` |
 | H1.S1.M9 | Palabras del reporte vs evidencia | lectura de `REPORTE.md` + `evidencia/*.txt` del ejecutor | R4-04 |
 
 ## A medias
-### H1.S1.M10 — Push y aviso a la orquestadora
-- Qué anda: INFORME, PLAN y REPORTE escritos.
-- Qué no anda: al escribir este archivo todavía no se había hecho el push ni el mensaje.
-- Qué falta exactamente: commit en `claude/mvp-rev4-portal`, `git push -u origin claude/mvp-rev4-portal`, `send_message` a la orquestadora.
-- Dónde quedó: `docs/trabajo/2026-12-01-rev4-portal/`.
+ninguna
 
 ## Pendiente
 ninguna
