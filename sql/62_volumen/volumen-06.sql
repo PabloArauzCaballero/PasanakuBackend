@@ -5,12 +5,12 @@ DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO usuario (codigo_publico, nombres, apellidos, telefono_e164, correo, fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES
-      ('USRV06001', 'Pedro', 'Escobedo Montero', '+59179060001', 'araceli.v06828@volumen.pasanaku.test', '2002-11-04', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', (now() - interval '155 days')),
-      ('USRV06002', 'Ricardo', 'Navarrete Caballero', '+59179060002', 'zzayas.v06253@volumen.pasanaku.test', '1962-08-18', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '155 days')),
-      ('USRV06003', 'Celia', 'Arteaga Polanco', '+59179060003', 'kfernandez.v06749@volumen.pasanaku.test', '1987-11-16', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '155 days')),
-      ('USRV06004', 'Camilo', 'Olmos Alvarez', '+59179060004', 'emuro.v06663@volumen.pasanaku.test', '1995-08-07', 'ACTIVO', 'BASICO', 'es-BO', 'America/La_Paz', (now() - interval '155 days')),
-      ('USRV06005', 'Débora', 'Peralta Crespo', '+59179060005', 'hermelinda.v06463@volumen.pasanaku.test', '1967-01-23', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', (now() - interval '155 days')),
-      ('USRV06006', 'Teresa', 'Ledesma Barragán', '+59179060006', 'paulinaochoa.v06313@volumen.pasanaku.test', '1979-10-15', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '155 days'))
+      ('USRV06001', 'Pedro', 'Escobedo Montero', '+59179060001', 'araceli.v06828@volumen.pasanaku.test', '2002-12-21', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', (now() - interval '155 days')),
+      ('USRV06002', 'Ricardo', 'Navarrete Caballero', '+59179060002', 'zzayas.v06253@volumen.pasanaku.test', '1962-10-04', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '155 days')),
+      ('USRV06003', 'Celia', 'Arteaga Polanco', '+59179060003', 'kfernandez.v06749@volumen.pasanaku.test', '1988-01-02', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '155 days')),
+      ('USRV06004', 'Camilo', 'Olmos Alvarez', '+59179060004', 'emuro.v06663@volumen.pasanaku.test', '1995-09-23', 'ACTIVO', 'BASICO', 'es-BO', 'America/La_Paz', (now() - interval '155 days')),
+      ('USRV06005', 'Débora', 'Peralta Crespo', '+59179060005', 'hermelinda.v06463@volumen.pasanaku.test', '1967-03-11', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', (now() - interval '155 days')),
+      ('USRV06006', 'Teresa', 'Ledesma Barragán', '+59179060006', 'paulinaochoa.v06313@volumen.pasanaku.test', '1979-12-01', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '155 days'))
     ON CONFLICT (codigo_publico) DO NOTHING;
   END IF;
 END $siembra$;
@@ -363,6 +363,15 @@ BEGIN
   END IF;
 END $siembra$;
 
+-- SINTETICO y SOLO DEV: valores sin procedencia que antes sembraba minimos/02 (regla 97.4.1, F3.L2.M14). Existe solo porque fondo_garantia.politica_cobertura_id es NOT NULL; se va con la contraccion de politica_cobertura (DECISION_REQUIRED de Pablo). Ningun codigo lee sus umbrales: la cobertura manual se retiro (F1.L2.M02).
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM politica_cobertura) THEN
+  INSERT INTO politica_cobertura (porcentaje_constitucion, dias_mora_para_activar, porcentaje_maximo_cobertura_por_aporte, tope_cobertura_por_participante, tope_cobertura_por_periodo, max_coberturas_por_participante, requiere_aprobacion_manual_desde, plazo_recuperacion_dias, tasa_recargo_recuperacion, vigente_desde, exige_aval_previo) VALUES
+    (5.0, 5, 100.0, 3000.0, 10000.0, 3, 2000.0, 90, 1.5, (now() - interval '155 days'), FALSE);
+  END IF;
+END $$;
+
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
@@ -543,13 +552,13 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO movimiento_fondo (fondo_id, asiento_contable_id, tipo, monto, saldo_resultante, referencia_tipo, referencia_id, descripcion, fecha, registrado_por) VALUES
-      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'CONSTITUCION', 100.0, 100.0, 'obligacion_aporte', (SELECT o.id FROM obligacion_aporte o JOIN participante p ON p.id = o.participante_id JOIN usuario u ON u.id = p.usuario_id JOIN periodo pe ON pe.id = o.periodo_id WHERE o.tipo = 'APORTE_FONDO_GARANTIA' AND pe.numero = 1 AND u.codigo_publico = 'USRV06001'), 'Constitución inicial del fondo — USRV06001', (now() - interval '155 days') - interval '43 days', NULL),
-      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'CONSTITUCION', 100.0, 200.0, 'obligacion_aporte', (SELECT o.id FROM obligacion_aporte o JOIN participante p ON p.id = o.participante_id JOIN usuario u ON u.id = p.usuario_id JOIN periodo pe ON pe.id = o.periodo_id WHERE o.tipo = 'APORTE_FONDO_GARANTIA' AND pe.numero = 1 AND u.codigo_publico = 'USRV06002'), 'Constitución inicial del fondo — USRV06002', (now() - interval '155 days') - interval '43 days', NULL),
-      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'CONSTITUCION', 100.0, 300.0, 'obligacion_aporte', (SELECT o.id FROM obligacion_aporte o JOIN participante p ON p.id = o.participante_id JOIN usuario u ON u.id = p.usuario_id JOIN periodo pe ON pe.id = o.periodo_id WHERE o.tipo = 'APORTE_FONDO_GARANTIA' AND pe.numero = 1 AND u.codigo_publico = 'USRV06003'), 'Constitución inicial del fondo — USRV06003', (now() - interval '155 days') - interval '43 days', NULL),
-      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'CONSTITUCION', 100.0, 400.0, 'obligacion_aporte', (SELECT o.id FROM obligacion_aporte o JOIN participante p ON p.id = o.participante_id JOIN usuario u ON u.id = p.usuario_id JOIN periodo pe ON pe.id = o.periodo_id WHERE o.tipo = 'APORTE_FONDO_GARANTIA' AND pe.numero = 1 AND u.codigo_publico = 'USRV06004'), 'Constitución inicial del fondo — USRV06004', (now() - interval '155 days') - interval '43 days', NULL),
-      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'CONSTITUCION', 100.0, 500.0, 'obligacion_aporte', (SELECT o.id FROM obligacion_aporte o JOIN participante p ON p.id = o.participante_id JOIN usuario u ON u.id = p.usuario_id JOIN periodo pe ON pe.id = o.periodo_id WHERE o.tipo = 'APORTE_FONDO_GARANTIA' AND pe.numero = 1 AND u.codigo_publico = 'USRV06005'), 'Constitución inicial del fondo — USRV06005', (now() - interval '155 days') - interval '43 days', NULL),
-      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'CONSTITUCION', 100.0, 600.0, 'obligacion_aporte', (SELECT o.id FROM obligacion_aporte o JOIN participante p ON p.id = o.participante_id JOIN usuario u ON u.id = p.usuario_id JOIN periodo pe ON pe.id = o.periodo_id WHERE o.tipo = 'APORTE_FONDO_GARANTIA' AND pe.numero = 1 AND u.codigo_publico = 'USRV06006'), 'Constitución inicial del fondo — USRV06006', (now() - interval '155 days') - interval '43 days', NULL)
+    INSERT INTO movimiento_fondo (fondo_id, asiento_contable_id, tipo, monto, saldo_resultante, referencia_tipo, referencia_id, descripcion, fecha, registrado_por, clave_idempotencia) VALUES
+      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'CONSTITUCION', 100.0, 100.0, 'obligacion_aporte', (SELECT o.id FROM obligacion_aporte o JOIN participante p ON p.id = o.participante_id JOIN usuario u ON u.id = p.usuario_id JOIN periodo pe ON pe.id = o.periodo_id WHERE o.tipo = 'APORTE_FONDO_GARANTIA' AND pe.numero = 1 AND u.codigo_publico = 'USRV06001'), 'Constitución inicial del fondo — USRV06001', (now() - interval '155 days') - interval '43 days', NULL, 'semilla-dev-07-movimiento_fondo-1-V06'),
+      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'CONSTITUCION', 100.0, 200.0, 'obligacion_aporte', (SELECT o.id FROM obligacion_aporte o JOIN participante p ON p.id = o.participante_id JOIN usuario u ON u.id = p.usuario_id JOIN periodo pe ON pe.id = o.periodo_id WHERE o.tipo = 'APORTE_FONDO_GARANTIA' AND pe.numero = 1 AND u.codigo_publico = 'USRV06002'), 'Constitución inicial del fondo — USRV06002', (now() - interval '155 days') - interval '43 days', NULL, 'semilla-dev-07-movimiento_fondo-2-V06'),
+      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'CONSTITUCION', 100.0, 300.0, 'obligacion_aporte', (SELECT o.id FROM obligacion_aporte o JOIN participante p ON p.id = o.participante_id JOIN usuario u ON u.id = p.usuario_id JOIN periodo pe ON pe.id = o.periodo_id WHERE o.tipo = 'APORTE_FONDO_GARANTIA' AND pe.numero = 1 AND u.codigo_publico = 'USRV06003'), 'Constitución inicial del fondo — USRV06003', (now() - interval '155 days') - interval '43 days', NULL, 'semilla-dev-07-movimiento_fondo-3-V06'),
+      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'CONSTITUCION', 100.0, 400.0, 'obligacion_aporte', (SELECT o.id FROM obligacion_aporte o JOIN participante p ON p.id = o.participante_id JOIN usuario u ON u.id = p.usuario_id JOIN periodo pe ON pe.id = o.periodo_id WHERE o.tipo = 'APORTE_FONDO_GARANTIA' AND pe.numero = 1 AND u.codigo_publico = 'USRV06004'), 'Constitución inicial del fondo — USRV06004', (now() - interval '155 days') - interval '43 days', NULL, 'semilla-dev-07-movimiento_fondo-4-V06'),
+      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'CONSTITUCION', 100.0, 500.0, 'obligacion_aporte', (SELECT o.id FROM obligacion_aporte o JOIN participante p ON p.id = o.participante_id JOIN usuario u ON u.id = p.usuario_id JOIN periodo pe ON pe.id = o.periodo_id WHERE o.tipo = 'APORTE_FONDO_GARANTIA' AND pe.numero = 1 AND u.codigo_publico = 'USRV06005'), 'Constitución inicial del fondo — USRV06005', (now() - interval '155 days') - interval '43 days', NULL, 'semilla-dev-07-movimiento_fondo-5-V06'),
+      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'CONSTITUCION', 100.0, 600.0, 'obligacion_aporte', (SELECT o.id FROM obligacion_aporte o JOIN participante p ON p.id = o.participante_id JOIN usuario u ON u.id = p.usuario_id JOIN periodo pe ON pe.id = o.periodo_id WHERE o.tipo = 'APORTE_FONDO_GARANTIA' AND pe.numero = 1 AND u.codigo_publico = 'USRV06006'), 'Constitución inicial del fondo — USRV06006', (now() - interval '155 days') - interval '43 days', NULL, 'semilla-dev-07-movimiento_fondo-6-V06')
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;
@@ -661,8 +670,8 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO deduccion_entrega (entrega_id, tipo, descripcion, monto, referencia_origen_id, es_obligatoria, aplicada_en, revertida_en) VALUES
-      ((SELECT e.id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V06-01' AND pe.numero = 1), 'COMISION_PLATAFORMA', 'Comisión por cobro de turno, impuestos incluidos', 10.5, NULL, TRUE, (now() - interval '155 days') - interval '30 days', NULL)
+    INSERT INTO deduccion_entrega (entrega_id, tipo, descripcion, monto, referencia_origen_id, es_obligatoria, aplicada_en, revertida_en, clave_idempotencia) VALUES
+      ((SELECT e.id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V06-01' AND pe.numero = 1), 'COMISION_PLATAFORMA', 'Comisión por cobro de turno, impuestos incluidos', 10.5, NULL, TRUE, (now() - interval '155 days') - interval '30 days', NULL, 'semilla-dev-07-deduccion_entrega-1-V06')
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;
@@ -946,8 +955,8 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO movimiento_fondo (fondo_id, asiento_contable_id, tipo, monto, saldo_resultante, referencia_tipo, referencia_id, descripcion, fecha, registrado_por) VALUES
-      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'COBERTURA_APLICADA', 500.0, 100.0, 'cobertura_incumplimiento', (SELECT id FROM cobertura_incumplimiento WHERE registro_id = (SELECT id FROM registro_incumplimiento WHERE codigo_expediente = 'INC-V06-0001')), 'Cobertura del aporte impago del período 2 — USRV06004', (now() - interval '155 days') - interval '3 days', (SELECT id FROM usuario WHERE codigo_publico = 'USR000007'))
+    INSERT INTO movimiento_fondo (fondo_id, asiento_contable_id, tipo, monto, saldo_resultante, referencia_tipo, referencia_id, descripcion, fecha, registrado_por, clave_idempotencia) VALUES
+      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-V06-01'), NULL, 'COBERTURA_APLICADA', 500.0, 100.0, 'cobertura_incumplimiento', (SELECT id FROM cobertura_incumplimiento WHERE registro_id = (SELECT id FROM registro_incumplimiento WHERE codigo_expediente = 'INC-V06-0001')), 'Cobertura del aporte impago del período 2 — USRV06004', (now() - interval '155 days') - interval '3 days', (SELECT id FROM usuario WHERE codigo_publico = 'USR000007'), 'semilla-dev-09-movimiento_fondo-1-V06')
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;

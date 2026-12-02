@@ -992,9 +992,15 @@ CREATE TRIGGER tg_factura_inmutable
   FOR EACH ROW EXECUTE FUNCTION fn_tar_factura_inmutable();
 
 -- R-TAR-11 · no devolver más de lo cobrado
+-- R1-01 (REV-1): bajo READ COMMITTED dos devoluciones simultáneas no ven la fila sin confirmar de la otra y las
+-- dos pasan el tope (8 pedidos de Bs 18 sobre Bs 18 dejaban Bs 144). Se serializa por devengo con un candado
+-- consultivo de transacción ANTES de sumar: la suma siguiente toma su propia instantánea y ya ve lo confirmado.
+-- No es FOR UPDATE: devengo_comision es append-only y svc_tarifas no tiene UPDATE, sin el cual FOR UPDATE se
+-- rechaza. CU-33 toma el mismo candado (misma clave de texto) antes de calcular el disponible.
 CREATE OR REPLACE FUNCTION fn_tar_validar_devolucion() RETURNS trigger AS $$
 DECLARE v_cobrado NUMERIC(12,2); v_devuelto NUMERIC(12,2);
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('tarifas.devolucion_comision|devengo|' || NEW.devengo_id::text, 0));
   SELECT COALESCE(SUM(monto_cobrado),0) INTO v_cobrado
     FROM cargo_comision WHERE devengo_id = NEW.devengo_id AND estado = 'COBRADO';
   SELECT COALESCE(SUM(monto_devuelto),0) INTO v_devuelto
@@ -1094,6 +1100,32 @@ CREATE TRIGGER tg_version_parametro_inmutable
 -- R-TAR-17 · una versión congelada por grupo, parámetro y nivel (NULL de nivel cuenta como valor)
 CREATE UNIQUE INDEX IF NOT EXISTS uq_parametro_congelado_grupo
   ON parametro_congelado_grupo (grupo_id, parametro_id, COALESCE(nivel_codigo, ''));
+
+-- R-TAR-18 · una devolución por devengo y clave (CU-33 la recibe de la Idempotency-Key).
+-- Parcial porque las filas de antes (y las semillas de dev/volumen) no tienen clave; todo escritor
+-- nuevo la escribe. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado
+-- (regla 91.2.4). B-02 · EJEC1 2026-12-01.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_comision_clave
+  ON devolucion_comision (devengo_id, clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
+-- R1-02 (REV-1): el UNIQUE parcial no frena a un escritor que omite la clave. El CHECK obliga a toda fila
+-- NUEVA; NOT VALID deja sin validar las anteriores a la columna (regla 97.3.5: expandir, migrar, contraer).
+-- R2-03: se agrega SOLO si no existe. Antes se reescribía (DROP + ADD NOT VALID) en cada aplicación y deshacía
+-- un VALIDATE hecho después del backfill. Plan de contracción: REPORTE de EJEC1 § R2-03.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_devolucion_comision_clave') THEN
+    ALTER TABLE devolucion_comision
+      ADD CONSTRAINT ck_devolucion_comision_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
+  END IF;
+END $$;
+
+-- R-TAR-19 · un solo cargo COBRADO por devengo (EJ1-N1). CU-31 lo cuida con un candado consultivo por devengo, pero
+-- el candado vive en la aplicación; la invariante tiene que vivir acá (regla 91.2): un script o un servicio que se
+-- saltee el caso de uso no puede cobrar dos veces la misma comisión.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cargo_comision_cobrado
+  ON cargo_comision (devengo_id)
+  WHERE estado = 'COBRADO';
 
 
 -- ---------------------------------------------------------------------
@@ -1624,7 +1656,12 @@ DECLARE
   -- escribir `movimiento_billetera` seria fabricarse saldo. La escritura sigue siendo del
   -- sistema y de los privilegiados (`WITH CHECK`). `solicitud_ingreso` (CU-68): el postulante ve las
   -- suyas, pero no puede aprobarse a si mismo; el servicio la crea con rol de sistema.
-  lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso'];
+  -- EJ1-N2 (regla 91.4, debido proceso): el imputado LEE su propio expediente de incumplimiento para presentar el
+  -- descargo dentro del plazo. Sin esto caía en «denegar por omisión» y con svc_garantia `presentarDescargo`
+  -- respondía «Ese expediente no existe» al propio afectado. Escribir sigue siendo de privilegiados o del sistema;
+  -- quién RESUELVE el descargo no cambia (P-12, decisión de negocio).
+  lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso',
+      'registro_incumplimiento'];
   cond TEXT;
   cond_escritura TEXT;
 BEGIN
@@ -2875,6 +2912,128 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_contingencia_vivo
   ON plan_contingencia (grupo_id, disparador)
   WHERE estado IN ('PROPUESTO', 'APROBADO');
 
+-- R-GAR-14 · un movimiento por fondo y clave. La clave se deriva del hecho disparador (tipo, referencia),
+-- no del id del evento: el mismo hecho publicado dos veces con ids distintos sigue siendo uno.
+-- Parcial porque las filas de antes (y las semillas de dev/volumen) no tienen clave; todo escritor
+-- nuevo la escribe. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado
+-- (regla 91.2.4). B-02 · EJEC1 2026-12-01.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_movimiento_fondo_clave
+  ON movimiento_fondo (fondo_id, clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
+-- R1-02 (REV-1): el UNIQUE parcial no frena a un escritor que omite la clave. El CHECK obliga a toda fila
+-- NUEVA; NOT VALID deja sin validar las anteriores a la columna (regla 97.3.5: expandir, migrar, contraer).
+-- R2-03: se agrega SOLO si no existe. Antes se reescribía (DROP + ADD NOT VALID) en cada aplicación y deshacía
+-- un VALIDATE hecho después del backfill. Plan de contracción: REPORTE de EJEC1 § R2-03.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_movimiento_fondo_clave') THEN
+    ALTER TABLE movimiento_fondo
+      ADD CONSTRAINT ck_movimiento_fondo_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
+  END IF;
+END $$;
+
+-- R-GAR-15 · un abono por deuda y clave. Hoy ningún caso de uso escribe abono_recuperacion: el índice
+-- deja el lugar para la clave del escritor futuro.
+-- Parcial porque las filas de antes (y las semillas de dev/volumen) no tienen clave; todo escritor
+-- nuevo la escribe. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado
+-- (regla 91.2.4). B-02 · EJEC1 2026-12-01.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_abono_recuperacion_clave
+  ON abono_recuperacion (deuda_id, clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
+-- R1-02 (REV-1): el UNIQUE parcial no frena a un escritor que omite la clave. El CHECK obliga a toda fila
+-- NUEVA; NOT VALID deja sin validar las anteriores a la columna (regla 97.3.5: expandir, migrar, contraer).
+-- R2-03: se agrega SOLO si no existe. Antes se reescribía (DROP + ADD NOT VALID) en cada aplicación y deshacía
+-- un VALIDATE hecho después del backfill. Plan de contracción: REPORTE de EJEC1 § R2-03.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_abono_recuperacion_clave') THEN
+    ALTER TABLE abono_recuperacion
+      ADD CONSTRAINT ck_abono_recuperacion_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
+  END IF;
+END $$;
+
+-- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
+-- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se
+-- auto-absolvía) y leer los descargos de todos los expedientes. Que «no se resuelve a sí mismo» viviera en un `if` del
+-- caso de uso no es un control (regla 91.2.5). Ahora:
+--   · leer: el titular de SU expediente (registro_incumplimiento.usuario_id) o un rol privilegiado / el sistema;
+--   · insertar: el titular solo su descargo, y solo PRESENTADO y sin resolver; lo demás, privilegiado o sistema;
+--   · cambiar o borrar: privilegiado o sistema;
+--   · y el trigger impide que el imputado figure como quien resolvió, sea quien sea el que escribe.
+-- Las políticas se declaran a mano (no por fn_seg_aplicar_rls) porque estas tablas no llevan usuario_id: el titular se
+-- resuelve por el expediente. La subconsulta corre con el contexto de la sesión: el titular ve su expediente por la
+-- política de lectura de registro_incumplimiento (lectura_por_titular).
+ALTER TABLE descargo_participante ENABLE ROW LEVEL SECURITY;
+ALTER TABLE descargo_participante FORCE ROW LEVEL SECURITY;
+ALTER TABLE historial_estado_incumplimiento ENABLE ROW LEVEL SECURITY;
+ALTER TABLE historial_estado_incumplimiento FORCE ROW LEVEL SECURITY;
+ALTER TABLE evidencia_incumplimiento ENABLE ROW LEVEL SECURITY;
+ALTER TABLE evidencia_incumplimiento FORCE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS pol_descargo_participante_lectura ON descargo_participante;
+CREATE POLICY pol_descargo_participante_lectura ON descargo_participante
+  FOR SELECT TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR EXISTS (
+           SELECT 1 FROM garantia.registro_incumplimiento r
+            WHERE r.id = descargo_participante.registro_id AND r.usuario_id = fn_seg_usuario_actual()));
+DROP POLICY IF EXISTS pol_descargo_participante_presentacion ON descargo_participante;
+CREATE POLICY pol_descargo_participante_presentacion ON descargo_participante
+  FOR INSERT TO rol_aplicacion
+  WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR (
+           estado = 'PRESENTADO' AND resuelto_por IS NULL AND resuelto_en IS NULL AND EXISTS (
+             SELECT 1 FROM garantia.registro_incumplimiento r
+              WHERE r.id = descargo_participante.registro_id AND r.usuario_id = fn_seg_usuario_actual())));
+DROP POLICY IF EXISTS pol_descargo_participante_resolucion ON descargo_participante;
+CREATE POLICY pol_descargo_participante_resolucion ON descargo_participante
+  FOR UPDATE TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
+  WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_descargo_participante_baja ON descargo_participante;
+CREATE POLICY pol_descargo_participante_baja ON descargo_participante
+  FOR DELETE TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+
+DROP POLICY IF EXISTS pol_historial_estado_incumplimiento_lectura ON historial_estado_incumplimiento;
+CREATE POLICY pol_historial_estado_incumplimiento_lectura ON historial_estado_incumplimiento
+  FOR SELECT TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR EXISTS (
+           SELECT 1 FROM garantia.registro_incumplimiento r
+            WHERE r.id = historial_estado_incumplimiento.registro_id AND r.usuario_id = fn_seg_usuario_actual()));
+DROP POLICY IF EXISTS pol_historial_estado_incumplimiento_escritura ON historial_estado_incumplimiento;
+CREATE POLICY pol_historial_estado_incumplimiento_escritura ON historial_estado_incumplimiento
+  FOR ALL TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
+  WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+
+DROP POLICY IF EXISTS pol_evidencia_incumplimiento_lectura ON evidencia_incumplimiento;
+CREATE POLICY pol_evidencia_incumplimiento_lectura ON evidencia_incumplimiento
+  FOR SELECT TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR EXISTS (
+           SELECT 1 FROM garantia.registro_incumplimiento r
+            WHERE r.id = evidencia_incumplimiento.registro_id AND r.usuario_id = fn_seg_usuario_actual()));
+DROP POLICY IF EXISTS pol_evidencia_incumplimiento_escritura ON evidencia_incumplimiento;
+CREATE POLICY pol_evidencia_incumplimiento_escritura ON evidencia_incumplimiento
+  FOR ALL TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
+  WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+
+-- El imputado nunca figura como quien resolvió su descargo. SECURITY DEFINER: lee el expediente sin depender del
+-- contexto de quien escribe (con RLS, un contexto sin lectura vería «sin imputado» y dejaría pasar).
+CREATE OR REPLACE FUNCTION fn_gar_descargo_no_autoresuelto() RETURNS trigger AS $$
+DECLARE v_imputado UUID;
+BEGIN
+  SELECT r.usuario_id INTO v_imputado FROM garantia.registro_incumplimiento r WHERE r.id = NEW.registro_id;
+  IF NEW.resuelto_por IS NOT NULL AND NEW.resuelto_por = v_imputado THEN
+    RAISE EXCEPTION 'R-GAR-16: el imputado no puede resolver su propio descargo (expediente %)', NEW.registro_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_descargo_no_autoresuelto ON descargo_participante;
+CREATE TRIGGER tg_descargo_no_autoresuelto
+  BEFORE INSERT OR UPDATE ON descargo_participante
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_descargo_no_autoresuelto();
+
 
 -- ---------------------------------------------------------------------
 -- R-DES — Desembolsos y entregas
@@ -2974,6 +3133,26 @@ ALTER TABLE incidencia_entrega
   ADD CONSTRAINT ck_incidencia_entrega_autor CHECK (
         (COALESCE(origen, 'PERSONA') = 'SISTEMA' AND reportada_por IS NULL)
      OR (COALESCE(origen, 'PERSONA') = 'PERSONA' AND reportada_por IS NOT NULL));
+
+-- R-DES-07 · una deducción por entrega y clave. Hoy ningún caso de uso escribe deduccion_entrega
+-- (ambigüedad A6: la entrega sale sin deducciones sobre el principal).
+-- Parcial porque las filas de antes (y las semillas de dev/volumen) no tienen clave; todo escritor
+-- nuevo la escribe. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado
+-- (regla 91.2.4). B-02 · EJEC1 2026-12-01.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_deduccion_entrega_clave
+  ON deduccion_entrega (entrega_id, clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
+-- R1-02 (REV-1): el UNIQUE parcial no frena a un escritor que omite la clave. El CHECK obliga a toda fila
+-- NUEVA; NOT VALID deja sin validar las anteriores a la columna (regla 97.3.5: expandir, migrar, contraer).
+-- R2-03: se agrega SOLO si no existe. Antes se reescribía (DROP + ADD NOT VALID) en cada aplicación y deshacía
+-- un VALIDATE hecho después del backfill. Plan de contracción: REPORTE de EJEC1 § R2-03.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_deduccion_entrega_clave') THEN
+    ALTER TABLE deduccion_entrega
+      ADD CONSTRAINT ck_deduccion_entrega_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
+  END IF;
+END $$;
 
 
 -- ---------------------------------------------------------------------
