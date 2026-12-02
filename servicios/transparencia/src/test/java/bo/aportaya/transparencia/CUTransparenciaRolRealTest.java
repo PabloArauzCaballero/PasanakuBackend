@@ -3,6 +3,7 @@ package bo.aportaya.transparencia;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.SorteoVerificable;
@@ -10,6 +11,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.transparencia.aplicacion.CU61VerificarSorteo.PaqueteDeSorteo;
 import bo.aportaya.transparencia.aplicacion.CU70RegistrarEventoReputacion.EntradaEvento;
 import bo.aportaya.transparencia.aplicacion.CU75EmitirCertificado.EntradaCertificado;
+import bo.aportaya.transparencia.infraestructura.SnapshotRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -114,15 +116,19 @@ class CUTransparenciaRolRealTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName(
-            "EJEC-6 · con svc_transparencia, nadie emite un certificado sobre la foto de OTRA persona (AP-CU75-01)")
+    @DisplayName("EJEC-6 · con svc_transparencia, A emite sobre SU foto pero no sobre la de OTRA persona (AP-CU75-01)")
     void fotoAjenaConElRolReal() {
         UUID titular = fixtura.usuario();
         UUID atacante = fixtura.usuario();
         UUID fotoDelTitular = fixtura.snapshot(titular, "780.00", "MUY_CONFIABLE");
+        UUID fotoDelAtacante = fixtura.snapshot(atacante, "410.00", "EN_CRECIMIENTO");
 
-        // El atacante se pone a si mismo como titular y apunta a la foto ajena: leer con rol de sistema no le abre la
-        // fila, porque la consulta exige usuario_id = el de la sesion.
+        // Lo que la lectura con rol de sistema SI habilita (sin el arreglo, esto ya falla: es lo que hace roja esta
+        // prueba en dev): el atacante emite sobre su propia foto, con SUS valores.
+        var propio = comoServicio(() -> certificadoCU.emitir(
+                new EntradaCertificado(atacante, fotoDelAtacante, Set.of("puntaje"), 90), contextoDe(atacante)));
+        assertThat(propio.contenido()).containsEntry("puntaje", "410.00");
+        // Lo que NO: apuntar a la foto ajena es «no hay foto», aunque la lectura sea como sistema.
         assertThatThrownBy(() -> comoServicio(() -> certificadoCU.emitir(
                         new EntradaCertificado(atacante, fotoDelTitular, Set.of("puntaje"), 90), contextoDe(atacante))))
                 .isInstanceOf(ErrorDeNegocio.class)
@@ -132,5 +138,27 @@ class CUTransparenciaRolRealTest extends BaseDeTransparencia {
                         "SELECT count(*)::int FROM transparencia.certificado_reputacion WHERE snapshot_id = ?",
                         fotoDelTitular))
                 .isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "REV-6 R6-02 · con svc_transparencia, el repositorio devuelve la foto de la SESION y nunca la de otra persona")
+    void repositorioSoloDevuelveLaFotoDeLaSesion() {
+        UUID a = fixtura.usuario();
+        UUID b = fixtura.usuario();
+        UUID fotoDeA = fixtura.snapshot(a, "410.00", "EN_CRECIMIENTO");
+        UUID fotoDeB = fixtura.snapshot(b, "780.00", "MUY_CONFIABLE");
+        var repositorio = new SnapshotRepositorio();
+        var datos = new Datos(dsl);
+        ContextoSesion sesionDeA = contextoDe(a);
+
+        var propia = comoServicio(
+                () -> datos.conContexto(sesionDeA, d -> repositorio.disponiblesDelTitular(d, fotoDeA, sesionDeA)));
+        var ajena = comoServicio(
+                () -> datos.conContexto(sesionDeA, d -> repositorio.disponiblesDelTitular(d, fotoDeB, sesionDeA)));
+
+        assertThat(propia).hasValueSatisfying(v -> assertThat(v).containsEntry("puntaje", "410.00"));
+        // Mata la mutacion M1 de REV-6 (quitar `AND usuario_id = ?`): con ella, esto devolveria la foto de B.
+        assertThat(ajena).isEmpty();
     }
 }

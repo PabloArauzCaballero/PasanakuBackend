@@ -99,6 +99,14 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
         assertThat(comoServicio(() -> dsl.fetchOne(consulta, grupo).get(0, Integer.class)))
                 .isZero();
         assertThat(dsl.fetchOne(consulta, grupo).get(0, Integer.class)).isEqualTo(3);
+        // REV-6 R6-06.1: y el rol con el que corre es de verdad el del servicio, sin privilegio que saltee la RLS.
+        assertThat(comoServicio(() -> dsl.fetchOne(
+                                """
+                                SELECT current_user || '/super=' || r.rolsuper || '/bypassrls=' || r.rolbypassrls
+                                  FROM pg_roles r WHERE r.rolname = current_user
+                                """)
+                        .get(0, String.class)))
+                .isEqualTo("svc_grupos/super=false/bypassrls=false");
     }
 
     @Test

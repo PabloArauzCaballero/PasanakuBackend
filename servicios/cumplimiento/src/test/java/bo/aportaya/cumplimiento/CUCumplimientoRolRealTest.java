@@ -6,7 +6,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep.EntradaDeclaracion;
 import bo.aportaya.cumplimiento.aplicacion.CU05AceptarContrato.EntradaAceptacion;
 import bo.aportaya.cumplimiento.dominio.ClasificacionPep.BeneficiarioFinal;
+import bo.aportaya.cumplimiento.infraestructura.CalificacionRiesgoRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -101,15 +105,97 @@ class CUCumplimientoRolRealTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("EJEC-6 · con svc_cumplimiento, nadie declara PEP POR OTRA persona: la politica de fila lo rechaza")
+    @DisplayName("EJEC-6 · con svc_cumplimiento, A declara lo suyo pero NO puede declarar POR otra persona")
     void declararPorOtraPersonaSeRechazaConElRolReal() {
         ContextoSesion atacante = contexto();
         UUID victima = fixtura.usuario();
 
+        // Primero lo que la elevacion SI permite (sin el arreglo, esto ya falla: es lo que hace roja esta prueba en
+        // dev)...
+        comoServicio(() -> pepCU.ejecutar(EntradaDeclaracion.noPep(atacante.usuarioId()), atacante));
+        assertThat(contar(
+                        "SELECT count(*)::int FROM cumplimiento.declaracion_pep WHERE usuario_id = ?",
+                        atacante.usuarioId()))
+                .isEqualTo(1);
+        // ...y despues lo que NO: con la misma sesion, la declaracion de otra persona no se eleva y la politica la
+        // rechaza (500 por 42501; la titularidad por HTTP la exige AdhesionController.soloElPropio).
         assertThatThrownBy(() -> comoServicio(() -> pepCU.ejecutar(EntradaDeclaracion.noPep(victima), atacante)))
                 .isInstanceOf(DataAccessException.class)
                 .hasStackTraceContaining("row-level security policy");
         assertThat(contar("SELECT count(*)::int FROM cumplimiento.declaracion_pep WHERE usuario_id = ?", victima))
                 .isZero();
+    }
+
+    /** Lo que deja CU-02 cuando un analista califica: escrito como dueno de la base (fixtura). */
+    private UUID calificacionDeAnalista(UUID persona, String nivel, String diligencia) {
+        UUID analista = fixtura.usuario();
+        new CalificacionRiesgoRepositorio()
+                .calificar(
+                        dslFixtura,
+                        persona,
+                        nivel,
+                        diligencia,
+                        6,
+                        BigDecimal.ZERO,
+                        Optional.of(analista),
+                        "Elevacion por analista (sintetico)",
+                        OffsetDateTime.now(ZoneOffset.UTC).minusDays(1));
+        return analista;
+    }
+
+    private String vigente(UUID persona) {
+        return dslFixtura
+                .fetchOne(
+                        """
+                        SELECT nivel || '/' || nivel_dd_requerido || '/' || coalesce(calificado_por::text, '-')
+                          FROM cumplimiento.calificacion_riesgo_cliente
+                         WHERE usuario_id = ? AND vigente_hasta IS NULL
+                        """,
+                        persona)
+                .get(0, String.class);
+    }
+
+    @Test
+    @DisplayName("REV-6 ATQ-8 · con svc_cumplimiento, declararse 'no PEP' NO baja la calificacion ALTO de un analista")
+    void autodeclaracionNoBajaLaCalificacionDelAnalista() {
+        ContextoSesion persona = contexto();
+        UUID analista = calificacionDeAnalista(persona.usuarioId(), "ALTO", "REFORZADA");
+
+        var salida = comoServicio(() -> pepCU.ejecutar(EntradaDeclaracion.noPep(persona.usuarioId()), persona));
+
+        // La declaracion queda registrada (lo que la persona dice)...
+        assertThat(contar(
+                        "SELECT count(*)::int FROM cumplimiento.declaracion_pep WHERE usuario_id = ?",
+                        persona.usuarioId()))
+                .isEqualTo(1);
+        // ...pero la calificacion vigente sigue siendo la del analista, intacta.
+        assertThat(vigente(persona.usuarioId())).isEqualTo("ALTO/REFORZADA/" + analista);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ?",
+                        persona.usuarioId()))
+                .isEqualTo(1);
+        assertThat(salida.nivelRiesgo()).isEqualTo("ALTO");
+    }
+
+    @Test
+    @DisplayName("REV-6 R6-01 · con svc_cumplimiento, declararse PEP SI sube una calificacion BAJO a ALTO / REFORZADA")
+    void autodeclaracionPuedeSubirLaCalificacion() {
+        ContextoSesion persona = contexto();
+        calificacionDeAnalista(persona.usuarioId(), "BAJO", "SIMPLIFICADA");
+        var entrada = new EntradaDeclaracion(
+                persona.usuarioId(),
+                true,
+                Optional.of("NACIONAL"),
+                Optional.of("Director de area"),
+                Optional.of("Ministerio de Economia"),
+                List.of());
+
+        comoServicio(() -> pepCU.ejecutar(entrada, persona));
+
+        assertThat(vigente(persona.usuarioId())).isEqualTo("ALTO/REFORZADA/-");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NOT NULL",
+                        persona.usuarioId()))
+                .isEqualTo(1);
     }
 }

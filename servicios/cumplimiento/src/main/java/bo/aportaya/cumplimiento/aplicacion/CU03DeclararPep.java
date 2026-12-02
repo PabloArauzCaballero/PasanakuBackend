@@ -3,7 +3,9 @@ package bo.aportaya.cumplimiento.aplicacion;
 import bo.aportaya.cumplimiento.dominio.ClasificacionPep;
 import bo.aportaya.cumplimiento.dominio.ClasificacionPep.BeneficiarioFinal;
 import bo.aportaya.cumplimiento.dominio.ClasificacionPep.Declaracion;
+import bo.aportaya.cumplimiento.dominio.ClasificacionPep.NivelRiesgo;
 import bo.aportaya.cumplimiento.dominio.ClasificacionPep.Resultado;
+import bo.aportaya.cumplimiento.dominio.NivelDeDiligencia;
 import bo.aportaya.cumplimiento.infraestructura.CalificacionRiesgoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.CasoLftRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.DeclaracionPepRepositorio;
@@ -22,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -102,24 +105,43 @@ public class CU03DeclararPep {
         Resultado resultado = ClasificacionPep.clasificar(declaracion, entrada.beneficiariosFinales());
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
-        // EJEC-6 (B-04b): `declaracion_pep`, `beneficiario_final`, `calificacion_riesgo_cliente` y `debida_diligencia`
-        // solo
-        // las escribe un privilegiado o el sistema (politica de fila: lo que cumplimiento sabe de una persona no es
-        // dato
-        // que la persona edite). Bajo la sesion PARTICIPANTE del propio titular el INSERT violaba la politica (42501) y
-        // nadie podia declararse con el rol real del servicio; las pruebas como dueno de la base no lo veian. La
-        // declaracion PROPIA se registra con el rol de sistema (quien actuo sigue constando en app.usuario_id); la de
-        // otra persona sigue corriendo con el contexto de la sesion, y la politica decide como hasta ahora.
+        // EJEC-6 (B-04b) + REV-6 R6-01. `declaracion_pep`, `beneficiario_final`, `calificacion_riesgo_cliente` y
+        // `debida_diligencia` solo las escribe un privilegiado o el sistema (politica de fila). Bajo la sesion
+        // PARTICIPANTE del propio titular el INSERT violaba la politica (42501) y nadie podia declararse con el rol
+        // real del servicio. Dos alcances distintos, a proposito:
+        //  1. La declaracion PROPIA y sus beneficiarios se escriben con el rol de sistema: es lo que la persona dice.
+        //  2. Lo que cumplimiento DEDUCE de esa declaracion (calificacion de riesgo y diligencia) tambien lo escribe el
+        //     sistema, pero solo puede SUBIR o mantener lo vigente, nunca bajarlo: una autodeclaracion no deshace la
+        //     calificacion que dejo un analista (REV-6 ATQ-8). Criterio conservador; confirmacion de cumplimiento
+        //     pendiente (Pablo).
+        // La declaracion de OTRA persona sigue con el contexto de la sesion, y la politica decide como hasta ahora.
         boolean propia = entrada.usuarioId().equals(ctx.usuarioId());
-        return datos.conContexto(
-                ctx,
-                dsl -> propia
-                        ? Datos.comoSistema(dsl, () -> registrar(dsl, entrada, resultado, ahora, ctx))
-                        : registrar(dsl, entrada, resultado, ahora, ctx));
+        return datos.conContexto(ctx, dsl -> {
+            UUID declaracionId = comoSistemaSi(propia, dsl, () -> registrarDeclaracion(dsl, entrada, ahora));
+            String nivelVigente =
+                    comoSistemaSi(propia, dsl, () -> recalificarSinBajar(dsl, entrada.usuarioId(), resultado, ahora));
+
+            outbox.emitir(
+                    dsl,
+                    new EventoDominio(
+                            "cumplimiento.pep_declarado",
+                            "declaracion_pep",
+                            declaracionId,
+                            Map.of(
+                                    "usuarioId", entrada.usuarioId().toString(),
+                                    "esPep", Boolean.toString(entrada.esPep()),
+                                    "nivelRiesgo", nivelVigente),
+                            UUID.fromString(ctx.traza().id())));
+
+            return new SalidaDeclaracion(declaracionId, resultado.exigeDiligenciaReforzada(), nivelVigente);
+        });
     }
 
-    private SalidaDeclaracion registrar(
-            DSLContext dsl, EntradaDeclaracion entrada, Resultado resultado, OffsetDateTime ahora, ContextoSesion ctx) {
+    private static <T> T comoSistemaSi(boolean elevar, DSLContext dsl, Supplier<T> trabajo) {
+        return elevar ? Datos.comoSistema(dsl, trabajo) : trabajo.get();
+    }
+
+    private UUID registrarDeclaracion(DSLContext dsl, EntradaDeclaracion entrada, OffsetDateTime ahora) {
         UUID declaracionId = declaraciones.declarar(
                 dsl,
                 entrada.usuarioId(),
@@ -129,54 +151,64 @@ public class CU03DeclararPep {
                 entrada.institucion(),
                 ahora);
         declaraciones.reemplazarBeneficiarios(dsl, entrada.usuarioId(), entrada.beneficiariosFinales());
+        return declaracionId;
+    }
 
-        // R-UIF-11: cerrar antes de abrir. El EXCLUDE sobre tstzrange no tolera
-        // dos vigentes ni por un instante dentro de la misma transaccion.
-        calificaciones.cerrarVigente(dsl, entrada.usuarioId(), ahora);
-        calificaciones.calificar(
-                dsl,
-                entrada.usuarioId(),
-                resultado.nivel().name(),
-                resultado.exigeDiligenciaReforzada() ? DILIGENCIA_REFORZADA : "SIMPLIFICADA",
-                resultado.exigeDiligenciaReforzada() ? mesesRevisionRiesgoAlto : mesesRevisionRiesgoAlto * 2,
-                BigDecimal.ZERO,
-                Optional.empty(),
-                "Declaracion PEP",
-                ahora);
+    /**
+     * La calificacion que resulta de la declaracion, sin bajar nunca la vigente: nivel y diligencia requerida son el
+     * maximo entre lo vigente y lo declarado. Si eso no sube nada, la vigente queda intacta (con su analista, su
+     * motivo y su proxima revision). Devuelve el nivel que queda vigente.
+     */
+    private String recalificarSinBajar(DSLContext dsl, UUID usuarioId, Resultado resultado, OffsetDateTime ahora) {
+        NivelRiesgo declarado = resultado.nivel();
+        NivelDeDiligencia ddDeclarada =
+                resultado.exigeDiligenciaReforzada() ? NivelDeDiligencia.REFORZADA : NivelDeDiligencia.SIMPLIFICADA;
+        int mesesDeclarados =
+                resultado.exigeDiligenciaReforzada() ? mesesRevisionRiesgoAlto : mesesRevisionRiesgoAlto * 2;
+
+        var vigente = calificaciones.vigenteDe(dsl, usuarioId);
+        NivelRiesgo nivel = vigente.map(v -> mayor(NivelRiesgo.valueOf(v.nivel()), declarado))
+                .orElse(declarado);
+        NivelDeDiligencia dd = vigente.map(v -> mayor(NivelDeDiligencia.valueOf(v.nivelDdRequerido()), ddDeclarada))
+                .orElse(ddDeclarada);
+        boolean sube = vigente.isEmpty()
+                || nivel != NivelRiesgo.valueOf(vigente.get().nivel())
+                || dd != NivelDeDiligencia.valueOf(vigente.get().nivelDdRequerido());
+        if (sube) {
+            // La revision mas cercana de las dos: subir el riesgo no puede alejar la proxima revision.
+            int meses = vigente.map(v -> Math.min(v.periodicidadMeses(), mesesDeclarados))
+                    .orElse(mesesDeclarados);
+            // R-UIF-11: cerrar antes de abrir. El EXCLUDE sobre tstzrange no tolera
+            // dos vigentes ni por un instante dentro de la misma transaccion.
+            calificaciones.cerrarVigente(dsl, usuarioId, ahora);
+            calificaciones.calificar(
+                    dsl,
+                    usuarioId,
+                    nivel.name(),
+                    dd.name(),
+                    meses,
+                    BigDecimal.ZERO,
+                    Optional.empty(),
+                    "Declaracion PEP",
+                    ahora);
+        }
 
         if (resultado.exigeDiligenciaReforzada()) {
             // El trigger tg_ddd_pep exige REFORZADA cuando hay PEP vigente: se
-            // eleva la existente, o se abre una si la persona no tenia ninguna.
-            if (diligencias.vigenteDe(dsl, entrada.usuarioId()).isPresent()) {
-                diligencias.elevarTipo(dsl, entrada.usuarioId(), DILIGENCIA_REFORZADA);
-            } else {
+            // eleva la existente, o se abre una si la persona no tenia ninguna. Tampoco se baja una mas exigente.
+            var diligencia = diligencias.vigenteDe(dsl, usuarioId);
+            if (diligencia.isEmpty()) {
                 diligencias.abrir(
-                        dsl,
-                        entrada.usuarioId(),
-                        DILIGENCIA_REFORZADA,
-                        "EN_PROCESO",
-                        SIN_DOCUMENTOS,
-                        SIN_DOCUMENTOS,
-                        ahora);
+                        dsl, usuarioId, DILIGENCIA_REFORZADA, "EN_PROCESO", SIN_DOCUMENTOS, SIN_DOCUMENTOS, ahora);
+            } else if (NivelDeDiligencia.valueOf(diligencia.get().tipo()).compareTo(NivelDeDiligencia.REFORZADA) < 0) {
+                diligencias.elevarTipo(dsl, usuarioId, DILIGENCIA_REFORZADA);
             }
         }
+        return nivel.name();
+    }
 
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        "cumplimiento.pep_declarado",
-                        "declaracion_pep",
-                        declaracionId,
-                        Map.of(
-                                "usuarioId", entrada.usuarioId().toString(),
-                                "esPep", Boolean.toString(entrada.esPep()),
-                                "nivelRiesgo", resultado.nivel().name()),
-                        UUID.fromString(ctx.traza().id())));
-
-        return new SalidaDeclaracion(
-                declaracionId,
-                resultado.exigeDiligenciaReforzada(),
-                resultado.nivel().name());
+    private static <E extends Enum<E>> E mayor(E a, E b) {
+        return a.compareTo(b) >= 0 ? a : b;
     }
 
     /**
