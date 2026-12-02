@@ -158,6 +158,7 @@ class Campo extends StatelessWidget {
               ayuda: ayuda,
               lineasDeAyuda: lineasDeAyuda,
               ejemplo: ejemplo,
+              lineasDeEjemplo: oculto ? 1 : lineas,
               error: error,
               exito: exito,
               habilitado: habilitado,

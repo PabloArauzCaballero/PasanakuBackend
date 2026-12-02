@@ -1,6 +1,6 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 55 / 74 — 74,3 %.** Vuelta 6 (relevo c, nube, 2026-12-02), Flutter 3.44.8: **`flutter test` sigue ROJO (101 fallos al abrir la vuelta)**. Clasificados contra la base real `origin/claude/nice-mayer-29szbv` @ bde5d0fe7: **69 ya fallan en la base** (todos `test/capturas`, fuera de la CI) y **32 los introdujo esta rama** (todos `test/goldens` = job `App — goldens` de la CI, que con esto estaría rojo). La vuelta 5 los había dado a todos por anteriores comparando contra `d7795280`; eso era incorrecto. Corrección en curso (H10). Vueltas 1–5 abajo.
+> **AVANCE: 56 / 74 — 75,7 %.** Vuelta 6 (relevo c, nube, 2026-12-02), Flutter 3.44.8: **`flutter test` sigue ROJO (101 fallos al abrir la vuelta)**. Clasificados contra la base real `origin/claude/nice-mayer-29szbv` @ bde5d0fe7: **69 ya fallan en la base** (todos `test/capturas`, fuera de la CI) y **32 los introdujo esta rama** (todos `test/goldens` = job `App — goldens` de la CI, que con esto estaría rojo). La vuelta 5 los había dado a todos por anteriores comparando contra `d7795280`; eso era incorrecto. Corrección en curso (H10). Vueltas 1–5 abajo.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
@@ -8,6 +8,12 @@
 ## Vuelta 6 — relevo c, nube (2026-12-02): los 101 fallos de `flutter test`
 
 Peldaño del área «goldens de la app»: `DISCOVERED` (clasificados con dos corridas completas; corrección en curso).
+
+### Completado (vuelta 6)
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H10.S1.M1–M4 | Flutter 3.44.8, dos corridas completas (base y rama) y clasificación | `flutter test --reporter json` (×2) | base 69 · rama 101 · solo rama 32 · solo base 0 ([r6/clasificacion-101.md](evidencia/r6/clasificacion-101.md)) |
+| H10.S2.M1 | C3: el ejemplo del campo vuelve a 1 línea con elipsis (regresión de UX-M-06); el lector sigue sin leerlo como nombre | `flutter test test/goldens/h10_texto_200_test.dart` (sin update) | `+3: All tests passed!`; `diseno_flutter` +174/+16/+20 ([r6/h10-s2-m1-ejemplo-una-linea.txt](evidencia/r6/h10-s2-m1-ejemplo-una-linea.txt)) |
 
 ### Clasificación (regla 80.4) — [evidencia/r6/clasificacion-101.md](evidencia/r6/clasificacion-101.md)
 | Grupo | Tests | Dónde | Clase | Causa |
