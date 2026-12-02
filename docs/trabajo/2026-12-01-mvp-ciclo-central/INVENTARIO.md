@@ -40,6 +40,11 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 **Rama `claude/mvp-ejec1-dinero-idempotencia` @ 8f47afcd APROBADA por REV-1 (2.ª vuelta, con observaciones): B-01, B-02, B-09 y B-14 cerradas; B-23 en curso en la misma rama.**
 
 | B-30 | Carrera CU-02 × CU-03: `ahora` tomado antes del candado → la declaración PEP se pierde con 500 en 11/20 corridas (REV-6, R6-12) | REV-6 | S2 | EJEC-6 (devuelta) |
+| B-31 | Semillas: el hash de documento se genera sin pimienta → ninguna persona sembrada pasa la titularidad de cuenta bancaria (CU-18) | EJEC-3 | S2 | EJEC (semillas) |
+| B-32 | CORS local no admite la cabecera `Idempotency-Key` (la app web no puede mandarla) | EJEC-3 | S2 | EJEC (gateway/NGINX) |
+| B-33 | `entregas` escribe `entidadFinanciera` en el MDC (`usr=`): dato financiero en logs (90.2.1) | EJEC-3 | S1 | EJEC-10 |
+| B-34 | Falta la lectura del beneficiario de su propia entrega (`GET /entregas/mi-cobro` → 404); la app no puede mostrar «Cobrar mi turno» real | EJEC-3 | S1 | EJEC-10 |
+| B-35 | El tópico de revocación no está en `listar_topicos.py` | EJEC-3 | S3 | EJEC (plataforma) |
 | B-24 | `CU83DespacharLote:103-104` llama al proveedor de notificaciones DENTRO de la transacción (viola 96.3.4): si el commit falla, el mensaje se reenvía (demostrado: 2 envíos) | EJEC-9 | S2 | EJEC (notificaciones) |
 | B-25 | `CU83…ejecutar()` (despacho de la cola) no tiene ningún llamador en `src/main`: verificar si el despacho de notificaciones está programado en algún lado o nunca corre | EJEC-9 | S1 si no corre | EJEC (notificaciones) |
 | B-26 | `integrationTest` no declara `sql/` como entrada de Gradle: con solo cambios de esquema reutiliza resultados viejos (falso verde en CI) | EJEC-9 | S2 | EJEC (build) |
