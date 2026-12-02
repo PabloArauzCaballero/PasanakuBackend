@@ -85,6 +85,7 @@ fn_<dominio>_<accion>  función
 | R-AUD-12 | Un asiento no mezcla monedas, y en su moneda el debe iguala al haber | Contabilidad · 91.1.2 (sin tipo de cambio no se suman monedas) | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-AUD-13 | Cada línea del mayor va al debe o al haber, nunca a los dos, y nunca es negativa | Contabilidad · 91.2.2 (el signo lo da la cuenta, no el número) | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-AUD-14 | Un asiento en firme no recibe líneas nuevas: las líneas entran en la misma transacción que lo crea, y el cuadre se revalida desde cada línea | Contabilidad · 91.1.3 (se corrige con contra-asiento) | [[CU-24 Registrar el asiento contable de una operación]] |
+| R-AUD-15 | Un asiento se reversa una sola vez: a lo sumo un contra-asiento por original | Contabilidad · 91.1.3 · idempotencia de dinero (91.1.4, 91.2.4) | [[CU-14 Reversar una transacción]] |
 
 ```sql
 -- R-AUD-01 · append-only por privilegios, no por convención
@@ -345,6 +346,15 @@ CREATE CONSTRAINT TRIGGER tg_movimiento_contable_cuadra
   AFTER INSERT ON movimiento_contable
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION fn_aud_linea_cuadra();
+
+-- R-AUD-15 · un asiento se reversa una sola vez (B-47, EJEC-7). CU-14 escribe el
+-- contra-asiento en la misma transacción que el espejo en billetera; dos autorizaciones
+-- del mismo reverso, un reintento de la cola o un INSERT a mano no pueden dejar dos
+-- inversos del mismo original. Un SELECT previo no alcanza: entre el SELECT y el INSERT
+-- entra el duplicado (regla 91.2.4). Parcial: los asientos que no reversan nada quedan fuera.
+CREATE UNIQUE INDEX uq_asiento_contable_reversa_unica
+  ON asiento_contable (asiento_reversa_id)
+  WHERE asiento_reversa_id IS NOT NULL;
 
 -- R-AUD-07 · un cierre de saldo por cuenta y día
 ALTER TABLE saldo_diario_billetera

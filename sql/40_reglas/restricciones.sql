@@ -282,6 +282,15 @@ CREATE CONSTRAINT TRIGGER tg_movimiento_contable_cuadra
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION fn_aud_linea_cuadra();
 
+-- R-AUD-15 · un asiento se reversa una sola vez (B-47, EJEC-7). CU-14 escribe el
+-- contra-asiento en la misma transacción que el espejo en billetera; dos autorizaciones
+-- del mismo reverso, un reintento de la cola o un INSERT a mano no pueden dejar dos
+-- inversos del mismo original. Un SELECT previo no alcanza: entre el SELECT y el INSERT
+-- entra el duplicado (regla 91.2.4). Parcial: los asientos que no reversan nada quedan fuera.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_asiento_contable_reversa_unica
+  ON asiento_contable (asiento_reversa_id)
+  WHERE asiento_reversa_id IS NOT NULL;
+
 -- R-AUD-07 · un cierre de saldo por cuenta y día
 ALTER TABLE saldo_diario_billetera DROP CONSTRAINT IF EXISTS uq_saldo_diario_cuenta_fecha;
 ALTER TABLE saldo_diario_billetera
