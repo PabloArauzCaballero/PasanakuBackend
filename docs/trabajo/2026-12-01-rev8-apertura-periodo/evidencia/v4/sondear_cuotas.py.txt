@@ -1,0 +1,33 @@
+"""REV8 · sondeo de autorizacion de GET /aportes/periodos/{id}/cuotas en el stack real. Imprime solo estados y codigos."""
+import importlib.util, pathlib, sys, uuid, os
+RAIZ = pathlib.Path(sys.argv[1]); PERIODO = sys.argv[2]
+spec = importlib.util.spec_from_file_location("rec", RAIZ / "scripts/ciclo_central_recorrido.py")
+rec = importlib.util.module_from_spec(spec); spec.loader.exec_module(rec)
+rec.B = rec.Bitacora(pathlib.Path("/tmp/claude-0/probe/bitacora.txt"))
+sec = rec.SECRETOS
+clave = (sec / "clave_dev").read_text().strip(); huella = (sec / "huella").read_text().strip()
+def env(svc):
+    d = {}
+    for l in (sec / f"{svc}-cuenta-servicio-test.env").read_text().splitlines():
+        if "=" in l and not l.startswith("#"):
+            k, v = l.split("=", 1); d[k.split("_SERVICIO_")[1]] = v.strip().strip('"')
+    return d
+ruta = f"/aportes/periodos/{PERIODO}/cuotas"
+def probar(nombre, token):
+    r = rec.http("GET", ruta, token=token, etiqueta=nombre)
+    cuerpo = r.cuerpo if isinstance(r.cuerpo, dict) else {}
+    print(f"{nombre:45} -> {r.estado} {cuerpo.get('codigo') or ''} {('generadas=' + str(cuerpo.get('generadas'))) if 'generadas' in cuerpo else ''}")
+probar("sin token", None)
+probar("token basura", "eyJhbGciOiJIUzI1NiJ9.e30.basura")
+try:
+    tok, _ = rec.ingresar("+59171000002", clave, huella, etiqueta="participante"); probar("participante sembrado", tok)
+except Exception as e: print("participante: no pude entrar", type(e).__name__)
+for alias in ("admin", "tesoreria", "cumplimiento", "riesgos"):
+    tel = rec.OPERADORES[alias][1]; sem = (sec / f"op-{alias}-totp").read_text().strip()
+    tok, _ = rec.ingresar(tel, clave, huella, sem, etiqueta=alias); probar(f"operador {rec.OPERADORES[alias][2]}", tok)
+for svc in ("entregas", "garantia", "inversiones", "grupos"):
+    e = env(svc); tok, _ = rec.ingresar(e["TELEFONO"], e["CLAVE"], huella, e["TOTP_SEMILLA"], etiqueta=svc)
+    probar(f"cuenta de servicio {svc}", tok)
+    if svc == "grupos":
+        r = rec.http("GET", f"/aportes/periodos/{uuid.uuid4()}/cuotas", token=tok, etiqueta="grupos periodo inexistente")
+        print(f"{'cuenta de servicio grupos, periodo inexistente':45} -> {r.estado} {r.cuerpo if isinstance(r.cuerpo, dict) else ''}")

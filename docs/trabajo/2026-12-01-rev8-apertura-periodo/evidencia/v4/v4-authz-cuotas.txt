@@ -1,0 +1,69 @@
+## Autorizacion de GET /aportes/periodos/{id}/cuotas en el stack real (NGINX -> gateway -> aportes). periodo 2 del recorrido = 42bb4552-2c37-4b2e-b274-48dc8da0ddfa
+  sin token GET /aportes/periodos/42bb4552-2c37-4b2e-b274-48dc8da0ddfa/cuotas X-Request-Id=e2e63150-be8f-4df0-9815-a68d94fa46ea
+    -> 401 null
+sin token                                     -> 401  
+  token basura GET /aportes/periodos/42bb4552-2c37-4b2e-b274-48dc8da0ddfa/cuotas X-Request-Id=0951a694-13f8-498f-9ce8-14549bfa327a
+    -> 401 null
+token basura                                  -> 401  
+  participante POST /sesiones X-Request-Id=7faf5fe4-361f-4e80-8373-5e151e2b86d3
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "53d8166f-f573-4761-9d5f-4268b2cfd51d", "expiraEn": "2026-12-02T12:48:17.981943Z", "requiereFactorAdicional": false, "dispositivoConfiable": true, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  participante sembrado GET /aportes/periodos/42bb4552-2c37-4b2e-b274-48dc8da0ddfa/cuotas X-Request-Id=739e31a3-0545-4f26-9a04-53764e15f5da
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "739e31a3-0545-4f26-9a04-53764e15f5da"}
+participante sembrado                         -> 403 AP-SEG-01 
+  admin POST /sesiones X-Request-Id=3f8570cf-3d8a-4a39-9f6e-1b3afb14a4cd
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "68ebc5e8-8896-40d3-b7a6-d4396fd00e23", "expiraEn": "2026-12-02T12:48:18.197557Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  operador ADMIN_PLATAFORMA GET /aportes/periodos/42bb4552-2c37-4b2e-b274-48dc8da0ddfa/cuotas X-Request-Id=70471b29-fb80-4685-92c6-33048577ae94
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "70471b29-fb80-4685-92c6-33048577ae94"}
+operador ADMIN_PLATAFORMA                     -> 403 AP-SEG-01 
+  tesoreria POST /sesiones X-Request-Id=f5004ced-cbea-4865-bbef-659a9c991ca8
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "ab0f565f-c09d-47fe-a9a8-0ca50a0de686", "expiraEn": "2026-12-02T12:48:18.43844Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  operador TESORERIA GET /aportes/periodos/42bb4552-2c37-4b2e-b274-48dc8da0ddfa/cuotas X-Request-Id=b686f944-c8ab-45b9-8a10-cf1babcc78b7
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "b686f944-c8ab-45b9-8a10-cf1babcc78b7"}
+operador TESORERIA                            -> 403 AP-SEG-01 
+  cumplimiento POST /sesiones X-Request-Id=a46ad548-09c3-4c34-bbf7-9d2903c7d5d6
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "02d9fed5-416e-44fb-981c-14e2097d3fec", "expiraEn": "2026-12-02T12:48:18.643785Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  operador OFICIAL_CUMPLIMIENTO GET /aportes/periodos/42bb4552-2c37-4b2e-b274-48dc8da0ddfa/cuotas X-Request-Id=e6b959c2-6560-438f-ada9-8f514c5830ab
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "e6b959c2-6560-438f-ada9-8f514c5830ab"}
+operador OFICIAL_CUMPLIMIENTO                 -> 403 AP-SEG-01 
+  riesgos POST /sesiones X-Request-Id=4845bfb1-86c0-4b3b-a8f6-a93e68644663
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "d9bd5b3b-600c-4186-9eda-124961f150da", "expiraEn": "2026-12-02T12:48:18.878207Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  operador RESPONSABLE_RIESGOS GET /aportes/periodos/42bb4552-2c37-4b2e-b274-48dc8da0ddfa/cuotas X-Request-Id=900e0dad-9a40-4429-a5b7-6139ee863f39
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "900e0dad-9a40-4429-a5b7-6139ee863f39"}
+operador RESPONSABLE_RIESGOS                  -> 403 AP-SEG-01 
+  entregas POST /sesiones X-Request-Id=c6b92da6-b6d6-4e0c-b584-43f2a2daf773
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "35dd806e-7f16-4ef7-8c9d-6cca96972ef0", "expiraEn": "2026-12-02T12:48:19.100716Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  cuenta de servicio entregas GET /aportes/periodos/42bb4552-2c37-4b2e-b274-48dc8da0ddfa/cuotas X-Request-Id=85bc36f8-4e1c-4fc2-9d34-f375f15db35a
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "85bc36f8-4e1c-4fc2-9d34-f375f15db35a"}
+cuenta de servicio entregas                   -> 403 AP-SEG-01 
+  garantia POST /sesiones X-Request-Id=4809759c-82d1-4a15-9c6d-3d6971b3d203
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "4dfa9c6a-651a-4c8b-8e95-582687bf40ed", "expiraEn": "2026-12-02T12:48:19.342308Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  cuenta de servicio garantia GET /aportes/periodos/42bb4552-2c37-4b2e-b274-48dc8da0ddfa/cuotas X-Request-Id=bd00680e-b417-48dc-81e9-3d56f527eb7e
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "bd00680e-b417-48dc-81e9-3d56f527eb7e"}
+cuenta de servicio garantia                   -> 403 AP-SEG-01 
+  inversiones POST /sesiones X-Request-Id=17b0dc2c-e686-4925-be08-160f70e444a1
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "5a7a51f2-d0fa-45fe-ba9d-0a04215b06b0", "expiraEn": "2026-12-02T12:48:19.624264Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  cuenta de servicio inversiones GET /aportes/periodos/42bb4552-2c37-4b2e-b274-48dc8da0ddfa/cuotas X-Request-Id=3cf21da1-2f47-4f1c-a00c-847aafb210f2
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "3cf21da1-2f47-4f1c-a00c-847aafb210f2"}
+cuenta de servicio inversiones                -> 403 AP-SEG-01 
+  grupos POST /sesiones X-Request-Id=c4602265-9523-4965-a264-e558790716e9
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "37e69dd2-e646-43e9-807c-f743e89c2547", "expiraEn": "2026-12-02T12:48:19.8971Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  cuenta de servicio grupos GET /aportes/periodos/42bb4552-2c37-4b2e-b274-48dc8da0ddfa/cuotas X-Request-Id=722972fd-3e9a-4c72-ac74-fef6f702d599
+    -> 200 {"periodoId": "42bb4552-2c37-4b2e-b274-48dc8da0ddfa", "generadas": 3}
+cuenta de servicio grupos                     -> 200  generadas=3
+  grupos periodo inexistente GET /aportes/periodos/235409cb-4f08-43d6-b356-d028a1278e4d/cuotas X-Request-Id=6e88c441-89ee-4075-8777-d5c870b161ed
+    -> 200 {"periodoId": "235409cb-4f08-43d6-b356-d028a1278e4d", "generadas": 0}
+cuenta de servicio grupos, periodo inexistente -> 200 {'periodoId': '235409cb-4f08-43d6-b356-d028a1278e4d', 'generadas': 0}
+
+## Directo a aportes:8080 desde la red interna (sin gateway), sin token
+HTTP/1.1 401 
+## Directo con cabecera X-User-Id inventada
+HTTP/1.1 401 

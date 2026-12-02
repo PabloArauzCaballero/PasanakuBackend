@@ -1,0 +1,45 @@
+compose perfil `todo`: 15 servicios -> despliegue/compose/servicios.yml
+[ciclo 04:37:44] infra: postgres pgbouncer redis kafka
+ Container aportaya-postgres Healthy 
+ Container aportaya-redis Healthy 
+ Container aportaya-pgbouncer Healthy 
+ Container aportaya-kafka Healthy 
+[ciclo 04:38:00] kafka: faltan 276 topicos
+crear-topicos: rc=0, topicos aportaya.* existentes: 277 de 277
+[ciclo 04:40:18] doble S3 (adobe/s3mock) arriba como 'minio:9000' con el bucket aportaya-archivos
+[ciclo 04:40:27] sql vuelta 1: aplicar.sql rc=0
+[ciclo 04:40:27] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 04:40:28] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 04:40:31] sql vuelta 2: aplicar.sql rc=0
+[ciclo 04:40:31] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 04:40:31] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 04:40:31] semillas: filas antes de la vuelta 2 = 1849 · despues = 1849
+[ciclo 04:40:32] tablas: 463
+[ciclo 04:40:32] gradle bootJar (15 servicios + gateway)
+[ciclo 04:42:46] imagenes: 16
+[cuentas] creadas: 4 · completadas: 0
+[ciclo 04:43:19] arrancando 15 servicios + gateway + nginx
+[ciclo 04:44:25] servicios healthy: 16/16
+aportaya-aportes	Up 58 seconds (healthy)
+aportaya-auditoria	Up 57 seconds (healthy)
+aportaya-cumplimiento	Up 54 seconds (healthy)
+aportaya-entregas	Up About a minute (healthy)
+aportaya-erp	Up About a minute (healthy)
+aportaya-garantia	Up 55 seconds (healthy)
+aportaya-gateway	Up About a minute (healthy)
+aportaya-grupos	Up About a minute (healthy)
+aportaya-identidad	Up About a minute (healthy)
+aportaya-inversiones	Up 55 seconds (healthy)
+aportaya-kafka	Up 6 minutes (healthy)
+aportaya-nginx	Up 59 seconds (healthy)
+aportaya-notificaciones	Up About a minute (healthy)
+aportaya-nucleo-financiero	Up 57 seconds (healthy)
+aportaya-organizador	Up 56 seconds (healthy)
+aportaya-pgbouncer	Up 6 minutes (healthy)
+aportaya-postgres	Up 6 minutes (healthy)
+aportaya-publicidad	Up About a minute (healthy)
+aportaya-redis	Up 6 minutes (healthy)
+aportaya-s3-doble	Up 4 minutes
+aportaya-tarifas	Up About a minute (healthy)
+aportaya-transparencia	Up 53 seconds (healthy)
+[ciclo 04:44:25] nginx /nginx-vivo -> 200
