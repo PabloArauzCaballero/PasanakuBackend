@@ -158,7 +158,11 @@ public class CU64TraspasarCupo {
 
                 // P-17.2: el entrante hereda el turno; se republica con su titular (lectura de filas ajenas: sistema).
                 PublicacionDeTurnos.emitirDelCupo(
-                        dsl, outbox, cupo.grupoId(), entrada.cupoId(), UUID.fromString(ctx.traza().id()));
+                        dsl,
+                        outbox,
+                        cupo.grupoId(),
+                        entrada.cupoId(),
+                        UUID.fromString(ctx.traza().id()));
 
                 return registrado;
             });

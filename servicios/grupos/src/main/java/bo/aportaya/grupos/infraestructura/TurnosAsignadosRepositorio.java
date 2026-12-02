@@ -38,9 +38,8 @@ public class TurnosAsignadosRepositorio {
     }
 
     private List<TurnoAsignado> turnos(DSLContext dsl, Condition cuales) {
-        Field<Integer> traspasos = DSL.field(DSL.selectCount()
-                        .from(TRASPASO_CUPO)
-                        .where(TRASPASO_CUPO.CUPO_ID.eq(TURNO.CUPO_ID)))
+        Field<Integer> traspasos = DSL.field(
+                        DSL.selectCount().from(TRASPASO_CUPO).where(TRASPASO_CUPO.CUPO_ID.eq(TURNO.CUPO_ID)))
                 .as("traspasos");
         return dsl.select(
                         TURNO.ID,

@@ -59,7 +59,6 @@ import org.springframework.test.web.servlet.ResultActions;
         })
 @MockitoBean(
         types = {
-            bo.aportaya.grupos.aplicacion.CU64TraspasoPorSubasta.class,
             CanjearInvitacion.class,
             CU59CalcularPlazo.class,
             CU64TraspasarCupo.class,
