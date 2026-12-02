@@ -116,6 +116,23 @@ class CU43Test extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
+            "Dado un mes con 2 formularios PCC-01 · Cuando se arma el reporte · Entonces el reporte_regulatorio guarda el monto total con la moneda de lo que suma, el equivalente en USD")
+    void montoTotalConSuMoneda() {
+        formularios(2);
+
+        var salida =
+                transaccion.execute(t -> reporteCU.generar(new EntradaReporte(periodo, codigo, "PCC-01"), generador));
+
+        // EJEC-7b (B-10): monto_total suma registro_operacion_relevante.monto_equivalente_usd, que es USD
+        // por definicion; la moneda se guarda al generar, no se deduce al leer.
+        var fila = dsl.fetchOne(
+                "SELECT monto_total, moneda FROM cumplimiento.reporte_regulatorio WHERE id = ?", salida.reporteId());
+        assertThat(fila.get("monto_total", BigDecimal.class)).isPositive();
+        assertThat(fila.get("moneda", String.class)).isEqualTo("USD");
+    }
+
+    @Test
+    @DisplayName(
             "Dado un mes sin ninguna operación sobre umbral · Cuando se arma el reporte · Entonces existe un reporte_regulatorio con reporte_en_cero = true")
     void criterio2() {
         var salida =

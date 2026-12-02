@@ -433,7 +433,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-26 | Una retención de inversión o de compra del mercado nombra la orden u oferta que la motiva | Trazabilidad | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-27 | El reverso lo pide una persona y lo autoriza otra, cada una desde su token; una sola solicitud viva por transacción | Cuatro ojos reales (R-SEG-04, P-13) | [[CU-14 Reversar una transacción]] |
 | R-BIL-28 | Un reembolso por pago y clave de idempotencia: reintentar la solicitud no crea otra | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-19 Reembolsar un pago y atender una disputa]] |
-| R-BIL-29 | Reembolso, disputa, conciliación, excepción de conciliación, extracto bancario, cierre diario y liquidación de ingresos llevan su moneda ISO-4217 al lado del importe | Ningún importe sin moneda (regla 91.1.2) | [[CU-19 Reembolsar un pago y atender una disputa]] |
+| R-BIL-29 | Reembolso, disputa, conciliación, excepción de conciliación, extracto bancario, cierre diario, liquidación de ingresos, entorno de prueba regulado, reclamo de cliente y reporte regulatorio llevan su moneda ISO-4217 al lado del importe | Ningún importe sin moneda (regla 91.1.2) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 | R-BIL-30 | El pago y el reembolso no se editan: su estado vigente es la última fila de su historial append-only, y desde cada estado se sale una sola vez | Hechos de dinero inmutables (regla 91.1.3, R-AUD-01) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 | R-BIL-31 | Un alta de proveedor por clave de idempotencia: reintentar el alta devuelve el mismo proveedor | Idempotencia de las operaciones con efecto (regla 91.1.4, 91.2.4) | [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]] |
 | R-BIL-32 | El bloqueo de saldo por autoridad lo levanta una persona distinta de quien lo registró, cada una desde su token, y al levantarlo vuelve el saldo retenido | Segregación de funciones (R-SEG-04, regla 91.4) | [[CU-17 Bloquear saldo por orden de autoridad]] |
@@ -907,6 +907,17 @@ ALTER TABLE cierre_diario
 -- liquidaciones de antes y en un mes sin movimientos; CU-35 guarda la unica moneda del mes.
 ALTER TABLE liquidacion_ingresos
   ADD CONSTRAINT ck_liquidacion_ingresos_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+-- EJEC-7b (B-10, 2026-12-02) · cumplimiento, mismo patron. entorno_prueba_regulado.moneda:
+-- NULL hasta que cumplimiento la cargue con procedencia (dato regulatorio, DECISION_REQUIRED;
+-- no se siembra ni se supone BOB). reclamo_cliente.moneda: la que declara CU-52 junto al monto;
+-- NULL en los de antes y en un monto sin moneda (A-7). reporte_regulatorio.moneda: CU-43 la
+-- escribe con la moneda de lo que suma (monto_equivalente_usd: USD); NULL en los de antes.
+ALTER TABLE entorno_prueba_regulado
+  ADD CONSTRAINT ck_entorno_prueba_regulado_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+ALTER TABLE reclamo_cliente
+  ADD CONSTRAINT ck_reclamo_cliente_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+ALTER TABLE reporte_regulatorio
+  ADD CONSTRAINT ck_reporte_regulatorio_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
 
 -- R-BIL-30 · una sola salida por estado (F1.L1.M08). El pago y el reembolso son
 -- append-only (R-AUD-01); su estado cambia agregando una fila de historial. Dos

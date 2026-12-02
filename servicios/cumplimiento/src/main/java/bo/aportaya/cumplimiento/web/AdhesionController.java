@@ -174,6 +174,7 @@ final class AdhesionController {
                     var limite = new SalidaDiligenciaLimitesNuevosInner();
                     limite.setConcepto(t.concepto());
                     limite.setMonto(t.monto());
+                    limite.setMoneda(SalidaDiligenciaLimitesNuevosInner.MonedaEnum.fromValue(t.moneda()));
                     limite.setVentana(t.ventana());
                     return limite;
                 })

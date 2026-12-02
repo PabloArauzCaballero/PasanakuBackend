@@ -104,7 +104,9 @@ pagina por cursor `(limiteVigente, id)`, sin texto ni persona; sin filtro devuel
 `GET /reclamos/{reclamoId}` (`consultarReclamo`, `RECLAMO_ATENDER`) trae el texto para responder.
 `POST /reclamos/{reclamoId}/respuesta` (`responderReclamo`, `RECLAMO_ATENDER`) cierra el reclamo;
 repetir la misma respuesta del mismo responsable devuelve el mismo recibo sin otro evento. El monto
-viaja como cadena decimal **sin moneda**: `reclamo_cliente` no la modela (hueco declarado).
+viaja como cadena decimal con su `moneda` (desde el contrato 1.1.0, EJEC-7b · B-10): la entrada del reclamo
+trae `moneda` OPCIONAL y se guarda en `reclamo_cliente.moneda`; un monto sin moneda se acepta y queda `null`
+(ambigüedad A-7: no se supone BOB), y una moneda sin monto no se guarda.
 
 ## Descomposición atómica
 
@@ -181,6 +183,19 @@ Entonces ve el texto del reclamo y todavia ninguna respuesta
 Dado un reclamo respondido
 Cuando el mismo responsable repite la misma respuesta
 Entonces recibe el mismo recibo y el evento se emitio una sola vez
+
+# Moneda del monto reclamado (EJEC-7b, B-10, ambigüedad A-7, regla 91.1.2; contrato 1.1.0)
+Dado un reclamo que declara un monto en USD
+Cuando se ingresa y se consulta en la bandeja
+Entonces el reclamo guarda y devuelve el monto con su moneda USD
+
+Dado un reclamo que declara un monto sin moneda
+Cuando se ingresa
+Entonces se acepta y el monto queda con moneda nula, sin suponer BOB
+
+Dado un reclamo que trae moneda pero ningún monto
+Cuando se ingresa
+Entonces se acepta sin monto y la moneda no se guarda
 ```
 
 ## Ver también

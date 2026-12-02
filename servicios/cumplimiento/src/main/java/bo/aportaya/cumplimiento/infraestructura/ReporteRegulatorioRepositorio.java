@@ -82,6 +82,7 @@ public class ReporteRegulatorioRepositorio {
             LocalDate fechaLimite,
             int cantidad,
             BigDecimal montoTotal,
+            String moneda,
             String url,
             String hash,
             OffsetDateTime ahora) {
@@ -99,6 +100,8 @@ public class ReporteRegulatorioRepositorio {
                 // la bandera. Derivarla evita que alguien las deje contradiciendose.
                 .set(DSL.field("reporte_en_cero", Boolean.class), cantidad == 0)
                 .set(DSL.field("monto_total", BigDecimal.class), montoTotal)
+                // EJEC-7b (B-10): la moneda de lo que se sumo; la decide el caso de uso, no el repositorio.
+                .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("url_archivo", String.class), url)
                 .set(DSL.field("hash_archivo", String.class), hash)
                 .set(DSL.field("fecha_limite", LocalDate.class), fechaLimite)
