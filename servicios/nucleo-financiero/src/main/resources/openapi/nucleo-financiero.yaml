@@ -32,6 +32,7 @@
 #   AP-CU11-15  PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO · no hay proveedor de desembolso
 #                                      contratado (P-15): la orden queda AUTORIZADA y retenida
 #   AP-CU11-16  RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)
+#   AP-CU11-17  SOLO_OPERADOR        · aprobar o rechazar desde una sesion que no es de operador (403, 1.7.0, H10)
 openapi: 3.1.0
 info:
   title: nucleo-financiero
@@ -71,6 +72,9 @@ info:
     o de entregas se rechaza con AP-CU11-07 (R10-03). identidad todavia emite v1: hasta que emita v2 no hay firma
     posible con evidencia (falla cerrado). (3) La validacion es la real tambien en los perfiles `local`/`test`
     (R10-07). (4) `consultarRetiro.puedeDecidir` es `false` para quien no tiene RETIRO_APROBAR (Auditoria, R10-11).
+    (5) Aprobar y rechazar exigen una sesion de OPERADOR (rol BACKOFFICE), comprobada antes de la base: una sesion de
+    participante, aunque traiga el permiso o una evidencia ADMIN valida, recibe 403 AP-CU11-17 (antes, «esa orden no
+    existe» de la politica de fila) (H10).
 
 servers:
   - url: /api/v1
@@ -519,7 +523,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU11-14 CURSOR_INCOMPLETO · despuesDeFecha y despuesDeId van juntos o ninguno
         '403':
-          description: Sin el permiso RETIRO_APROBAR
+          description: Sin el permiso RETIRO_APROBAR, o AP-CU11-17 SOLO_OPERADOR (la sesion no es de operador, H10)
         '401':
           $ref: '#/components/responses/NoAutenticado'
     post:

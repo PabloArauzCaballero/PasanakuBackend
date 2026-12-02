@@ -280,3 +280,15 @@ válida, entonces recibe 403 con código de contrato (AP-CU22-22 / AP-CU28-14), 
 | H9.S1.M1 | Prueba: un PARTICIPANTE con evidencia ADMIN v2 válida autoriza / emite → 403 AP-CU22-22 / AP-CU28-14, nada cambia | roja antes | `integrationTest --tests '*CU22ActorOperadorTest*'` | HECHO (`evidencia/h9-actor-operador.txt`: antes DataAccessException de RLS) |
 | H9.S1.M2 | Chequeo del rol del actor en el servicio antes de la base + 403 en el advice + contrato | verde; suites | `integrationTest` + `webTest` | HECHO (135/135 y 91/91; 32 pruebas heredadas que firmaban como participante, corregidas) |
 | H9.S1.M3 | `ci_pasos.sh` + regresión `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno» | comandos | HECHO (`evidencia/h9-ci-regresion.txt`) |
+
+## H10 — El mismo control en núcleo (aprobar / rechazar retiro) · 2026-12-02
+**CA:** Dada una sesión que no es de operador (`BACKOFFICE`), cuando aprueba o rechaza un retiro en revisión, aunque traiga
+permiso o evidencia ADMIN v2 válida, entonces recibe 403 con código de contrato (AP-CU11-17), sin tocar la base.
+**DoD:** prueba con rol real `svc_nucleo_financiero` roja antes y verde después; web 403; `ci_pasos.sh`; regresión núcleo.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H10.S1.M1 | Prueba: un PARTICIPANTE con evidencia ADMIN v2 válida aprueba / rechaza → AP-CU11-17 y la orden sigue EN_REVISION | roja antes | `:servicios:nucleo-financiero:integrationTest --tests '*CU11AprobacionStepUpTest*'` | HECHO (`evidencia/h10-actor-operador-nucleo.txt`: antes «AP-CU11-01 esa orden no existe» por RLS) |
+| H10.S1.M2 | Chequeo del actor en `ResolucionDeRetiro` antes de la base + 403 + contrato | verde; suites | `integrationTest` + `webTest` | HECHO (suites de núcleo en verde; 8 pruebas heredadas que aprobaban como participante, corregidas) |
+| H10.S1.M3 | `ci_pasos.sh` + regresión núcleo `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno» | comandos | TODO |

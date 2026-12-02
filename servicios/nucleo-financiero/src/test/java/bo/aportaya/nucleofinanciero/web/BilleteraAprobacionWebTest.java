@@ -197,6 +197,21 @@ class BilleteraAprobacionWebTest {
         }
 
         @Test
+        @DisplayName(
+                "H10 · una sesion PARTICIPANTE con RETIRO_APROBAR recibe 403 AP-CU11-17 del caso de uso, no otra cosa")
+        void soloOperador() throws Exception {
+            when(cu11.aprobar(any(), any(), any(), any()))
+                    .thenThrow(new bo.aportaya.nucleofinanciero.aplicacion.ActoDeOperador.SoloOperador());
+            mvc.perform(post("/billetera/retiros/{id}/aprobacion", ORDEN)
+                            .with(Sesiones.como("PARTICIPANTE", "RETIRO_APROBAR"))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"desenlace\":\"AUTORIZADA\"}"))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU11-17"));
+        }
+
+        @Test
         @DisplayName("B-20 · sin evidencia pasada la convivencia: 422 AP-CU11-02 del caso de uso, sin esconderlo")
         void sinEvidencia422() throws Exception {
             when(cu11.aprobar(any(), any(), any(), any()))

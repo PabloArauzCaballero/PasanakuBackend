@@ -149,23 +149,27 @@ public class CU11RetirarSaldo {
 
     @Transactional
     public SalidaAprobacion aprobar(UUID ordenId, ContextoSesion ctx) {
+        ActoDeOperador.exigir(ctx); // H10: antes de la base
         return resolucion.aprobar(ordenId, ctx);
     }
 
     @Transactional
     public SalidaAprobacion rechazarRevision(UUID ordenId, ContextoSesion ctx) {
+        ActoDeOperador.exigir(ctx); // H10: antes de la base
         return resolucion.rechazarRevision(ordenId, ctx);
     }
 
     /** Aprobar amparado en la clave del aprobador: el reintento devuelve el mismo recibo (H2.S3). */
     @Transactional
     public SalidaAprobacion aprobar(UUID ordenId, String claveIdempotencia, ContextoSesion ctx) {
+        ActoDeOperador.exigir(ctx); // H10: antes de la base
         return resolucion.resolverConClave(ordenId, null, claveIdempotencia, null, ctx, true);
     }
 
     /** B-20: aprobar con la evidencia step-up del aprobador (opcional durante la convivencia). */
     @Transactional
     public SalidaAprobacion aprobar(UUID ordenId, String claveIdempotencia, String evidenciaMfa, ContextoSesion ctx) {
+        ActoDeOperador.exigir(ctx); // H10: antes de la base
         return resolucion.resolverConClave(ordenId, null, claveIdempotencia, evidenciaMfa, ctx, true);
     }
 
@@ -173,6 +177,7 @@ public class CU11RetirarSaldo {
     @Transactional
     public SalidaAprobacion rechazarRevision(
             UUID ordenId, String motivo, String claveIdempotencia, String evidenciaMfa, ContextoSesion ctx) {
+        ActoDeOperador.exigir(ctx); // H10: antes de la base
         return resolucion.resolverConClave(ordenId, motivo, claveIdempotencia, evidenciaMfa, ctx, false);
     }
 
@@ -180,6 +185,7 @@ public class CU11RetirarSaldo {
     @Transactional
     public SalidaAprobacion rechazarRevision(
             UUID ordenId, String motivo, String claveIdempotencia, ContextoSesion ctx) {
+        ActoDeOperador.exigir(ctx); // H10: antes de la base
         return resolucion.resolverConClave(ordenId, motivo, claveIdempotencia, null, ctx, false);
     }
 

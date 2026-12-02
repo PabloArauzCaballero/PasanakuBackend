@@ -30,4 +30,11 @@ class RetiroDeOperaciones {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
+
+    /** AP-CU11-17 · H10: la sesion no es de operador; 403 antes de tocar la base. */
+    @ExceptionHandler(bo.aportaya.nucleofinanciero.aplicacion.ActoDeOperador.SoloOperador.class)
+    ResponseEntity<ErrorApi> soloOperador(bo.aportaya.nucleofinanciero.aplicacion.ActoDeOperador.SoloOperador e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
 }

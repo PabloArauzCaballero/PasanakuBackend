@@ -277,4 +277,20 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
                 emisor.deOperador(yo, UUID.randomUUID(), "APROBAR_RETIRO", id, "6000.00", "BOB", "aportaya-entregas"),
                 "AP-CU11-07");
     }
+
+    @Test
+    @DisplayName(
+            "rls · INVALIDO · H10: un PARTICIPANTE con evidencia ADMIN v2 valida no aprueba ni rechaza: AP-CU11-17")
+    void soloOperador() {
+        var orden = ordenEnRevision("su-ret-11");
+        ContextoSesion p = ContextoSesion.de(
+                fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        falla(orden.ordenRetiroId(), p, firma(p, "APROBAR_RETIRO", orden.ordenRetiroId()), "AP-CU11-17");
+        assertThatThrownBy(() -> comoServicio(() -> exigida.rechazarRevision(
+                        orden.ordenRetiroId(), "no", "c11", firma(p, "RECHAZAR_RETIRO", orden.ordenRetiroId()), p)))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU11-17"));
+        assertThat(estadoDe(orden.ordenRetiroId())).isEqualTo("EN_REVISION");
+    }
 }
