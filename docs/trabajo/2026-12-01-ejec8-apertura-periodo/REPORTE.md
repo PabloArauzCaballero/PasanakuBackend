@@ -1,4 +1,4 @@
-> **AVANCE: 62 / 66 — 93,9 %.** H11 (sexta pasada de REV-8) EN CURSO: **R8-27 corregido a nivel TESTED** — el ataque A3 de REV-8 (reembolso aprobado tras reversa NO_REVERTIBLE) rojo en HEAD y verde después; A1/A2/A4 verdes; CU14*+CU19* 61 tests 0 fallos. Faltan R8-28 (doc), regresión `aportes` y `ci_pasos.sh`. Única microtarea no hecha de H1–H10: H7.S1.M2 DESCARTADO.
+> **AVANCE: 64 / 66 — 97,0 %.** H11 (sexta pasada de REV-8) EN CURSO: **R8-27 corregido a nivel TESTED** (A3 de REV-8 rojo en HEAD, verde después; A1/A2/A4 verdes); R8-28 declarado manual; regresión `aportes` `--rerun-tasks` BUILD SUCCESSFUL (95+229+121+4, 0 fallos). Falta `ci_pasos.sh`. Única microtarea no hecha de H1–H10: H7.S1.M2 DESCARTADO.
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
@@ -22,6 +22,12 @@
   (precondición en la escritura); `aprobar` traduce el rechazo a AP-CU19-01 «La plata de ese pago ya volvio a la billetera».
   `./gradlew :servicios:aportes:integrationTest --tests '*CU14*' --tests '*CU19*'` → `BUILD SUCCESSFUL`, 61 tests, 0 fallos,
   `CU14ReversaConReembolsoSolicitadoTest` 6/6 (`evidencia/h11-r8-27-verde.txt`).
+- H11.S2.M1 HECHO (R8-28, Baja): no se construyó herramienta; el javadoc de CU-14 (`CU14RevertirAporte.java:135`) declara que el
+  destrabe es **manual**: no hay caso de uso de reproceso; solo un evento con otro `eventoId` de la misma original lo reaplica
+  (`nucleo` emite uno por reversa). La fila `requiereRevision:true` no tiene cierre automático (deuda, abajo).
+- H11.S3.M1 HECHO: `./gradlew --continue --rerun-tasks :servicios:aportes:test :servicios:aportes:integrationTest
+  :servicios:aportes:webTest :servicios:aportes:testBarrido :servicios:aportes:check` → `BUILD SUCCESSFUL in 1m 50s`; test 95,
+  integrationTest 229, webTest 121, testBarrido 4, 0 fallos (`evidencia/h11-regresion-aportes.txt`).
 
 ## H10 — Quinta pasada de REV-8 (R8-23, R8-24 Media; R8-25, R8-26 Baja) — relevo c, nube 2026-12-02 — pendiente REV-8
 
