@@ -9,6 +9,10 @@
   alcance** a la fuente del esquema de esa tabla (`.puml`, `docs/Restricciones.md`, `scripts/generar_ddl.py` y `sql/`
   regenerado).
 - Ronda 6: cuarta pasada de REV-6 (@ b83125e7), R6-12. Ronda 7: quinta pasada (@ 39149a5e), R6-13 y R6-14.
+- Ronda 8: tres pasos de la CI de integración en rojo (6b SQL concatenado en una fixture, 6d 19 pruebas sin
+  criterio en la bóveda, 6i catálogo de datos sin `sustituido_en`). Corregidos; la réplica de la CI dice «FALLOS:
+  ninguno» (`evidencia/ci-integracion.txt`). B-27 suma dos escenarios Gherkin a CU-03; las pruebas técnicas llevan el
+  prefijo exento `rls:` / `concurrencia:` del verificador.
 - Peldaño de evidencia: `TESTED`. Los tests dirigidos pasan con PostgreSQL 16 real (Testcontainers) y `SET LOCAL ROLE
   svc_<servicio>`, y la regresión de los 4 módulos pasa. Nada se ejercitó por HTTP con el servicio desplegado.
 
