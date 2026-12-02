@@ -21,7 +21,7 @@
 | H1.S1.M1 | Dinero | Backend | B-01 reembolso negativo → error de contrato | API responde 4xx de contrato | revisora PASS sobre `claude/mvp-ejec1-dinero-idempotencia` | HECHO |
 | H1.S1.M2 | Dinero | Backend | B-02 `clave_idempotencia` en tablas de dinero | segundo intento no duplica | revisora PASS (prueba doble ejecución pegada) | HECHO |
 | H1.S1.M8 | Dinero | Backend | B-09 / R1-01 serializar la devolución de comisión (CU-33) | suma devuelta ≤ cobrado con 8+ hilos | revisora PASS (2.ª vuelta REV-1) | HECHO |
-| H1.S1.M9 | Dinero | Backend | B-23 devolución de comisión sin nota de crédito con rol de riesgos | nunca devolución sin nota | revisora PASS (3.ª vuelta REV-1) | EN CURSO |
+| H1.S1.M9 | Dinero | Backend | B-23 devolución de comisión sin nota de crédito con rol de riesgos | nunca devolución sin nota | revisora PASS (3.ª vuelta REV-1) | HECHO |
 | H1.S1.M3 | Seguridad | Backend | B-03 step-up antes de contexto en recuperación | aprobar persiste con `svc_identidad` | revisora PASS sobre `claude/mvp-ejec2-seguridad-rls` | HECHO |
 | H1.S1.M4 | Seguridad | Backend | B-04 barrido RLS con rol real | lista de caminos con resultado | revisora PASS | HECHO |
 | H1.S1.M5 | Seguridad | Backend | B-05 endpoint de roles deprecado | retirado o registrado | revisora PASS | HECHO |

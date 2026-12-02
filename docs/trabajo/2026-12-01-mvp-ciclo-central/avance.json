@@ -29,8 +29,8 @@
    "paso": "Dinero",
    "superficie": "Backend",
    "microtarea": "B-23 devolución de comisión sin nota de crédito con rol de riesgos",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H1.S1.M3",
@@ -292,7 +292,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 02:26 UTC"
+   "value": "2026-12-02 02:33 UTC"
   },
   {
    "label": "Origen",

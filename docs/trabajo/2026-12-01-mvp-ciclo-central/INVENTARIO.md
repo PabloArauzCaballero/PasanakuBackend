@@ -14,6 +14,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 |---|---|---|
 | EJEC-7 `845f4682` | integrada | `evidencia/integracion-2-ci-pasos.txt`: 15/15 exit 0 |
 | EJEC-2 `d62d82335` | integrada | idem |
+| EJEC-1 `58739ac5` | integrada (conflictos en las fuentes resueltos conservando ambos lados; derivados regenerados) | `evidencia/integracion-7-ci-pasos.txt`: 15/15; `evidencia/integracion-7-esquema-x2.txt`: ×2 exit 0, 463 tablas |
 | EJEC-9 `fd5b6edc` | integrada | `evidencia/integracion-6-ci-pasos.txt`: 15/15; `evidencia/integracion-6-esquema-x2.txt`: esquema completo aplicado ×2 en Postgres 16, exit 0, 463 tablas |
 | EJEC-4 `1605b427` | integrada | `evidencia/integracion-5-ci-pasos.txt`: 15/15 exit 0 |
 | EJEC-6 `e081da10` | integrada | `evidencia/integracion-4-ci-pasos.txt`: 15/15 exit 0 («FALLOS: ninguno») |
@@ -38,7 +39,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 | P-16 | ¿Se puede abrir el periodo N con cuotas del N-1 impagas? ¿Y en un grupo CONFORMADO (todavía sin turnos)? No hay regla escrita (REV-8, R8-04) | DECISION_REQUIRED | Pablo |
 | P-14 | `tg_ddd_pep` exige EXACTAMENTE diligencia REFORZADA a un PEP y rechaza CONTINUA: ¿una diligencia más exigente que REFORZADA debería aceptarse? | cumplimiento | Pablo |
 | P-13 | Confirmar el rediseño de `beneficiario_final`: versionar con `sustituido_en` en vez de borrar (B-27); por retención legal no se borra | cumplimiento | Pablo |
-| P-12 | ¿Quién resuelve un descargo de incumplimiento (CU-25)? La RLS de `registro_incumplimiento` solo deja verlo a BACKOFFICE/CUMPLIMIENTO/AUDITOR, pero el endpoint pide `GRUPO_ADMINISTRAR`: si lo resuelve un organizador recibe «expediente no existe» (EJ1-N2; regla 91.4 debido proceso, RN-18) | DECISION_REQUIRED | Pablo |
+| P-12 | **URGENTE: hoy NINGÚN rol puede usar `resolverDescargo` en producción (solo ORGANIZADOR tiene GRUPO_ADMINISTRAR y la RLS no le deja ver el expediente ni el descargo).** ¿Quién resuelve un descargo de incumplimiento (CU-25)? La RLS de `registro_incumplimiento` solo deja verlo a BACKOFFICE/CUMPLIMIENTO/AUDITOR, pero el endpoint pide `GRUPO_ADMINISTRAR`: si lo resuelve un organizador recibe «expediente no existe» (EJ1-N2; regla 91.4 debido proceso, RN-18) | DECISION_REQUIRED | Pablo |
 | P-11 | Código de error de titularidad en el contrato de CU-03 (R6-04) | contrato | EJEC (cumplimiento) |
 | P-10 | Confirmar el criterio conservador de CU-03: una autodeclaración PEP nunca baja la calificación de riesgo vigente (aplicado por EJEC-6 tras R6-01) | cumplimiento | Pablo |
 | P-09 | Backfill de la moneda de los cierres diarios anteriores (hoy null) | decisión | Pablo |
@@ -55,6 +56,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 | B-40 | `DetalleEnlaceDelGrupo` sin cupos totales, inicio, día de cobro ni organizador (UX-M-13): la persona no tiene datos para decidir unirse | EJEC-3 | S2 | EJEC (grupos, con B-19) |
 | B-45 | **Corregido por EJEC-1 @ 58739ac5 (RLS + R-GAR-16; auto-aceptación 0 filas), pendiente 4.ª pasada REV-1.** **`descargo_participante` (y su historial/evidencia) sin RLS: el imputado puede cambiar su propio descargo a ACEPTADO y leer los descargos de todos** (REV-1, R3-03; preexistente) | REV-1 | S1 | EJEC-1 |
 | B-46 | **Corregido por EJEC-1 @ 58739ac5 (listado estricto: todo ajeno → 404); queda R3-02b en el estado de CU-21 como DECISION_REQUIRED.** Oráculo de existencia en `aportes`: `participanteEsDelUsuario` con `orElse(true)` distingue participante ajeno con o sin obligaciones (R3-02) | REV-1 | S2 | EJEC-1 |
+| B-49 | El trigger de R-GAR-16 solo frena si su dueño saltea la RLS; con un dueño sin BYPASSRLS el UPDATE pasa, y el repo no fija el OWNER de las funciones/triggers (REV-1, R4-01) | REV-1 | S2 | EJEC (esquema) |
 | B-22 | ERP: `CobranzasRepositorio:63` y `ComprasRepositorio:181` hacen `FOR UPDATE` sin privilegio → 42501 con `svc_erp` (REV-1, 2.ª vuelta) | REV-1 | S2 | EJEC (ERP, próximo lugar) |
 | B-23 | **Corregido por EJEC-1 @ 8b7fe366 (notas=1 con RESPONSABLE_RIESGOS; sin factura → AP-CU33-03 sin escribir), pendiente 3.ª vuelta de REV-1.** **CU-33 devuelve la comisión SIN nota de crédito** si el rol no es BACKOFFICE/CUMPLIMIENTO/AUDITOR (la RLS oculta la factura y el CU sigue); el único rol con `REVERSO_AUTORIZAR` en semillas es RESPONSABLE_RIESGOS → notas=0 | REV-1 | S1 (fiscal) | EJEC-1 (devuelta) |
 
