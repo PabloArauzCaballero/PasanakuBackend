@@ -1,9 +1,9 @@
-> **AVANCE: 33 / 36 — 91,7 %.** (`python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-01-ejec4-portal-ciclo/PLAN.md`; incluye 1 DESCARTADO en el total)
+> **AVANCE: 34 / 37 — 91,9 %.** (`python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-01-ejec4-portal-ciclo/PLAN.md`; incluye 1 DESCARTADO en el total)
 
 # Reporte — EJEC-4: el portal admin cubre su parte del ciclo central del MVP
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec4-portal-ciclo` (base `dev`) · Revisiones: REV-UX-2, REV-4 (FAIL sobre `4fb3359c`, corregido en H6)
-- 36 microtareas: HECHO 33 · A MEDIAS 2 (H1.S2.M1, H1.S2.M2) · DESCARTADO 1 (H5.S1.M3) · BLOQUEADO 0.
+- 37 microtareas: HECHO 34 · A MEDIAS 2 (H1.S2.M1, H1.S2.M2) · DESCARTADO 1 (H5.S1.M3) · BLOQUEADO 0.
 
 ## Peldaño por área (regla 30.5) — el del trabajo es el más bajo
 
@@ -11,7 +11,7 @@
 |---|---|---|
 | Mesa de entrega · rechazos reales, fondeo idempotente, fondeo con pendiente, orden ya viva | `VERIFIED` (backend real, código final, red estricta, capturas reales miradas) | — |
 | Mesa de entrega · camino feliz autorizar → emitir | `TESTED` contra doble + corridas reales **parciales** anteriores a los arreglos | A y B nunca tuvieron una corrida verde completa; el turno real quedó autorizado y con orden, y no se repite (ver «A medias») |
-| UX-P-01 retiros | `TESTED` contra doble (unit 27/27, E2E 2/2) | no se ejercitó contra nucleo-financiero real |
+| UX-P-01 retiros | `TESTED` contra doble (unit 29/29, E2E 4/4: correcto, inválido y dos límites) | no se ejercitó contra nucleo-financiero real |
 | Recorrido del ciclo (H2) | `VERIFIED_FUNCTIONAL_ONLY` + capturas reales miradas; solo lectura | aprobar KYC solo contra doble (bandeja real vacía) |
 | A-01 invitación | `TESTED` contra doble (capturas de un componente existente, sin cambios de código) | sin identidad real |
 | Gates del backoffice | typecheck 0 · lint 0 · test:front 1454 ✓ · test:a11y 102 ✓ | **no** `REGRESSION_VERIFIED`: las pruebas reales no corren en CI |
@@ -29,7 +29,7 @@
 | H2.S1.M8 | Aprobar un KYC **contra doble** (tres niveles) | `playwright test verificacion-de-identidad -g "correcto\|límite"` | 2/2 → [h2-kyc-aprobar-doble.txt](./evidencia/h2-kyc-aprobar-doble.txt) |
 | H3.S1.M1–M3 | A-01: errores por campo, QR TOTP y carga, 18 capturas miradas (contra doble) | `playwright test visual-cuenta -g "invitación (errores\|código QR\|cargando)"` | 18/18 → [h3-a01.txt](./evidencia/h3-a01.txt) |
 | H4.S1.M1–M3 | Gates con sus prerequisitos declarados; REPORTE; push; aviso a la orquestadora | ver «Evidencia» | EXIT 0 |
-| H5.S1.M1–M2 | UX-P-01: el retiro se decide viendo la orden leída del servidor, con confirmación del neto; Escape no registra nada | `ng test --include='…/retiros/**'` · `playwright test retiro-aprobacion` | 27/27 · 2/2 → [ux-p-01-unit.txt](./evidencia/ux-p-01-unit.txt), [ux-p-01-e2e.txt](./evidencia/ux-p-01-e2e.txt) |
+| H5.S1.M1–M2 | UX-P-01: el retiro se decide viendo la orden leída del servidor, con confirmación del neto; Escape no registra nada | `ng test --include='…/retiros/**'` · `playwright test retiro-aprobacion` | 29/29 · 4/4 → [ux-p-01-unit.txt](./evidencia/ux-p-01-unit.txt), [ux-p-01-e2e.txt](./evidencia/ux-p-01-e2e.txt) |
 | H6.S1.M1–M7 | Correcciones de REV-4 (tabla abajo) | — | — |
 
 ### REV-4 — estado de cada hallazgo
@@ -38,6 +38,7 @@
 |---|---|---|
 | R4-01 · separación de funciones solo en la UI | **backend** (B-12). En la UI: aviso visible en autorizar y en emitir: «el servidor no impide que quien autorizó emita…» | `textos.ts` `limitesDelServidor`; captura D09 |
 | R4-02 · UX-P-01 no aplicado | corregido en `a7cf91f9` (REV-4 revisó `4fb3359c`); E2E por enlace directo SIN state: importes del servidor, diálogo con el neto, Escape → 0 POST, confirmar → 1 POST | `e2e/retiro-aprobacion.e2e.ts`; UX-P-03..10 en «Pendiente» con su ID |
+| R4-02 residuo (adenda) · «no existe» por no hallarla en 10 páginas | corregido: solo se dice «no está en revisión» si se recorrió la bandeja entera; al llegar al tope con páginas por delante, «no pudimos ubicar esta orden… no la decidas a ciegas» con reintento. LÍMITE en el E2E: orden en la última página (sigue el cursor) y bandeja sin fin (pide páginas 1–10, nunca la 11). Lo que lo resuelve es `GET /billetera/retiros/{id}` (B-20) | `dominio/cu11-retiros-en-revision.ts`; captura r4 |
 | R4-03 · autorizar/emitir a ciegas | **backend** (B-20, falta `GET /entregas/{id}`). En la UI: eco del id completo en cada diálogo, pozo del fondeo si vino del servidor en la sesión, aviso de lo que el contrato no deja ver | `paso-autorizacion.ts`, `paso-orden.ts` |
 | R4-04 · peldaño sobre-afirmado, no reproducible | peldaños bajados (tabla de arriba); `ensayo/` con proxy, operadores, cuenta de servicio, turno y entorno (sin secretos); D re-ejecutable ×2 | `ensayo/README.md` |
 | R4-05 · 4xx tapados | `e2e/apoyo/red.ts`: cada ≥400 tiene que estar declarado con su motivo, y cada declarado tiene que ocurrir; consola solo con avisos de esas respuestas. 401 `/sesion/refrescar` = restaurar sesión sin cookie al arrancar; 422 `/sesiones` = primer paso de CU-04 (AP-CU04-03). No son defectos del front | todos los E2E del trabajo |
@@ -91,7 +92,7 @@ fondeo periodo 2: 200 {'estado': 'FONDEADO', 'esNuevo': False} · fondeo periodo
 # Idempotencia y autorización (h1-real-fondeo-idempotencia.txt, h1-real-killtest-autorizar.txt, h1-real-orden-misma-clave.txt)
 misma clave / otra clave → 200 mismo entregaId · Tesorería autoriza → 403 AP-SEG-01 · orden misma clave → 200 mismo ordenId, esNueva=False
 # Base (h1-real-bd.txt): 1 fondeo y 1 orden por entrega; outbox: pozo_fondeado, entrega_autorizada, desembolso_ordenado (1 c/u, PUBLICADO); 0 asientos
-# Gates: typecheck EXIT 0 · lint EXIT 0 · test:front 204/1454 ✓ · test:a11y 48/102 ✓ · E2E doble 5/5
+# Gates: typecheck EXIT 0 · lint EXIT 0 · test:front 204/1456 ✓ · test:a11y 48/102 ✓ · E2E doble 5/5
 ```
 
 Capturas (miradas las indicadas): `capturas/` real final (D06 390 oscuro, D09 768 claro), `capturas-doble/` (d4 390 claro, d5 768 oscuro), `capturas-ciclo/` (h2-1 1440 claro, h2-7 390 oscuro), `capturas-ux-p-01/` (r1 390 oscuro, r2 1440 claro), `capturas-a01/` (errores móvil oscuro, QR escritorio claro, cargando tablet claro).
@@ -114,7 +115,7 @@ Capturas (miradas las indicadas): `capturas/` real final (D06 390 oscuro, D09 76
 ## Riesgos residuales y deuda (backend, para EJEC-1/2)
 
 - **B1** «periodo sin obligaciones» llega como AP-CU22-06 («aportes no respondió»). **B2** 409 `R-DES-01` fuera de contrato. **R1/B-12** CU-28 no compara emisor con autorizador. **R2** `saldoRetenido` lo afirma el cliente. **R3/B-20** sin `GET /entregas`. **B3** `historial_estado_entrega` vacío.
-- Front: chip «Sin segundo factor» cortado a 390 px (`ChipEstado`); la búsqueda del retiro recorre hasta 10 páginas de 100.
+- Front: chip «Sin segundo factor» cortado a 390 px (`ChipEstado`); la búsqueda del retiro recorre hasta 10 páginas de 100 y más allá dice «no se pudo ubicar» (falta `GET /billetera/retiros/{id}`, B-20).
 
 ## Decisiones y ambigüedades
 

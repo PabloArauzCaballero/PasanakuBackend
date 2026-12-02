@@ -38,20 +38,24 @@ export const PAGINAS_MAXIMAS_DE_BUSQUEDA = 10
 /**
  * UX-P-01 · la orden que se va a decidir sale del SERVIDOR, nunca del estado de navegación. El contrato no publica
  * `GET /billetera/retiros/{id}`: se recorre la bandeja (`listarRetirosEnRevision`, el mismo permiso que aprobar) hasta
- * encontrarla. `null` = no está en revisión (ya resuelta, no existe o no necesita segunda firma).
+ * encontrarla, con un tope declarado. Solo se afirma «no está en revisión» si se recorrió la bandeja ENTERA; si se llegó
+ * al tope con más páginas por delante, el resultado es `sinUbicar`: no se sabe, y no se dice que no exista (REV-4
+ * adenda). Lo que lo resuelve de verdad es `GET /billetera/retiros/{id}` (B-20).
  */
-export function crearBuscarRetiroEnRevision(): (ordenId: string) => Promise<RetiroEnRevision | null> {
+export type ResultadoDeBusqueda = { tipo: 'hallada'; retiro: RetiroEnRevision } | { tipo: 'noEsta' } | { tipo: 'sinUbicar' }
+
+export function crearBuscarRetiroEnRevision(paginasMaximas = PAGINAS_MAXIMAS_DE_BUSQUEDA): (ordenId: string) => Promise<ResultadoDeBusqueda> {
   const pedir = pedidorDeRetirosEnRevision()
   return async (ordenId) => {
     let cursor: Cursor | null = null
-    for (let pagina = 0; pagina < PAGINAS_MAXIMAS_DE_BUSQUEDA; pagina++) {
+    for (let pagina = 0; pagina < paginasMaximas; pagina++) {
       const p = await pedir({ limite: 100, cursor, filtros: {} })
       const hallada = p.items.find((r) => r.ordenRetiroId === ordenId)
-      if (hallada) return hallada
-      if (!p.siguiente) return null
+      if (hallada) return { tipo: 'hallada', retiro: hallada }
+      if (!p.siguiente) return { tipo: 'noEsta' }
       cursor = p.siguiente
     }
-    return null
+    return { tipo: 'sinUbicar' }
   }
 }
 
@@ -59,7 +63,7 @@ export function crearBuscarRetiroEnRevision(): (ordenId: string) => Promise<Reti
 export class BusquedaDeRetiro {
   private readonly buscarEnRevision = crearBuscarRetiroEnRevision()
   readonly retiro = signal<RetiroEnRevision | null>(null)
-  readonly estado = signal<'inactiva' | 'cargando' | 'hallada' | 'noEsta' | 'error'>('inactiva')
+  readonly estado = signal<'inactiva' | 'cargando' | 'hallada' | 'noEsta' | 'sinUbicar' | 'error'>('inactiva')
 
   /** `true` si la orden está en revisión y quedó cargada. No vuelve a pedir la que ya se tiene. */
   async buscar(ordenId: string): Promise<boolean> {
@@ -68,9 +72,9 @@ export class BusquedaDeRetiro {
     this.retiro.set(null)
     try {
       const r = await this.buscarEnRevision(ordenId)
-      this.retiro.set(r)
-      this.estado.set(r ? 'hallada' : 'noEsta')
-      return !!r
+      this.retiro.set(r.tipo === 'hallada' ? r.retiro : null)
+      this.estado.set(r.tipo)
+      return r.tipo === 'hallada'
     } catch {
       this.estado.set('error')
       return false

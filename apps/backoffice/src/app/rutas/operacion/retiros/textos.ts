@@ -37,6 +37,7 @@ export const textosRetiros = {
   detalle: {
     cargando: 'Buscando la orden en la bandeja de revisión…',
     noEsta: 'Esta orden no está esperando una segunda firma: ya se resolvió, no existe o no la necesita. No hay nada que decidir.',
+    sinUbicar: 'No pudimos ubicar esta orden en las primeras 1000 de la bandeja de revisión. No sabemos si sigue esperando: no la decidas a ciegas. Volvé a buscarla o abrila desde la bandeja.',
     error: 'No pudimos traer la orden para mostrarte qué estás decidiendo. Probá de nuevo; sin verla, no se decide.',
     reintentar: 'Volver a buscar la orden',
     solicitadaPor: 'Pedido por',
