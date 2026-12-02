@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 37 / 44 — 84,1 %.** (H8 retomado en la NUBE el 2026-12-02. Hecho en la nube: R12-17 re-verificado, R12-16, R12-14, avisos de B-58 encendidos contra el doble del pacto v2, R12-15. En curso: regresión y réplica de CI. Siguen 5 `BLOQUEADO (DECISION_REQUIRED)`.)
+> **AVANCE: 38 / 44 — 86,4 %.** (H8 retomado en la NUBE el 2026-12-02. Hecho en la nube: R12-17 re-verificado, R12-16, R12-14, avisos de B-58 encendidos contra el doble del pacto v2, R12-15, regresión de los módulos tocados (269/0). En curso: réplica de CI. Siguen 5 `BLOQUEADO (DECISION_REQUIRED)`.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -65,6 +65,7 @@
 | H8.S4.M1 | B-58: pacto `aportes-notificaciones-aporte-cobrado.json` v2 (`grupoNombre` texto, `periodoNumero` entero ≥ 1, juntos u omitidos, espejo del v2 de EJEC-8); el borde lee el rótulo, sigue leyendo v1 y rechaza el rótulo mal formado. **Contra el doble** (ejemplo del pacto), no contra el productor real | `./gradlew :servicios:notificaciones:test --tests "*ConsumidorDeAvisosDelCicloKafkaTest*"` | PASS 26/26 → `evidencia/H8-S4-M1-pacto-v2.txt` |
 | H8.S4.M2 | B-58/D-1: el aviso «aporte registrado» lleva el grupo y el periodo del evento (nunca «(sin dato)»); un cobro v1 sin rótulo no se avisa y su aplicado no se reintenta; el consumidor queda ENCENDIDO por omisión (D-14). **Contra el doble** del pacto v2 | `./gradlew :servicios:notificaciones:test :servicios:notificaciones:integrationTest --tests "*CU80*"` | PASS (unit 60/60, CU80* 36/36 con 3 clases de Kafka real) → `evidencia/H8-S4-M2-avisos-con-rotulo.txt` |
 | H8.S5.M1 | R12-15: el respaldo de `cadena_respaldo` se decide al ENTREGAR: CU-80 encola el primer externo y deja el resto `CREADA`; CU-83, en la transacción que marca el envío, suprime el respaldo si el externo salió o confirma el siguiente si fue a la cola muerta (`RespaldoDeCanales`) | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Canales*"` (+ `*CU80*`, `*CU83*`) | PASS 5/5 (y 15 clases CU80/CU83 verdes) → `evidencia/H8-S5-M1-r1215-respaldo-al-entregar.txt` |
+| H8.S6.M1 | Regresión de los módulos tocados: 1.ª corrida roja por `BarridoTest` (`CU80AvisosDelCicloTest` 308 líneas, TEST_BUG de estructura) → partida en `BaseDeAvisosDelCiclo` + `CU80AvisosConRotuloTest` sin quitar pruebas; 2.ª verde | `./gradlew {comun-mensajeria,notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue` | PASS: 269 pruebas, 0 fallos → `evidencia/H8-S6-M1-regresion.txt` |
 
 ## A medias
 
