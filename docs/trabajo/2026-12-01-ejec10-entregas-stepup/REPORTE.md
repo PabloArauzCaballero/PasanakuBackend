@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 89 / 91 — 97,8 %.** (EJEC-10 en la NUBE, 2026-12-02: H14.S1 R10-23 TIMEOUT y R10-25 VERDES (19/19 `*CU28Anulacion*`, rol real, Postgres real); B6 con código verde, falta su contrato; P-25 (verificador de cuentas por operador) en curso. H4.S1.M2 sigue A MEDIAS.)
+> **AVANCE: 90 / 91 — 98,9 %.** (EJEC-10 en la NUBE, 2026-12-02: H14 completo en entregas — R10-23 TIMEOUT, R10-25, REV-13 B6 y P-25 (verificación de la cuenta destino por un operador de backoffice con step-up v2, idempotencia, bitácora y enfriamiento) — peldaño **TESTED**; regresión `--rerun-tasks` entregas 62/100/169/2 y núcleo 112/119/528/4 en verde; `ci_pasos.sh` «FALLOS: ninguno». Sigue A MEDIAS H4.S1.M2 (`dart analyze`, sin SDK). La evidencia step-up la firma un **doble declarado** de identidad: P-25 no funciona en producción hasta que identidad (EJEC-13) emita `VERIFICAR_CUENTA_DESTINO` sin monto.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
@@ -26,7 +26,7 @@
   - **No** `VERIFIED`: no se levantó el stack con gateway ni el backoffice; la evidencia step-up la firma un **doble
     declarado** de `identidad` (JWKS real por HTTP, regla 65), no `identidad` real.
 
-## H14 — retoma del 2026-12-02 (detenida): R10-23 TIMEOUT, R10-25, REV-13 B6, P-25
+## H14 — 2026-12-02 (local detenida → retomada y cerrada en la NUBE): R10-23 TIMEOUT, R10-25, REV-13 B6, P-25
 
 Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas esperadas, código de f7ebd531 con los tests nuevos).
 
@@ -82,7 +82,7 @@ Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas espera
   inválida, códigos aún NO declarados en el OpenAPI), `exigirSinMonto` (sin convivencia), y `EvidenciaDeStepUpJwt` acepta
   una atadura sin monto exigiendo que la evidencia no traiga `monto` ni `moneda`.
 
-### Pendiente H14 (TODO)
+### Pendiente H14 — tabla de la parada local (todo lo de entregas quedó HECHO en la nube, ver arriba; sigue abierto solo lo de identidad)
 | ID | Qué falta |
 |---|---|
 | H14.S3.M1 | Tabla `entregas.verificacion_cuenta_destino` (append-only; `cuenta_destino_id`, `verificada_por`, decisión, motivo, `jti` UQ, `clave_idempotencia` UQ) en `docs/entidades/04_entregas_fondo.puml` + `APPEND_ONLY` de `modelo.py` + narrativa en `04_entregas_fondo.md`; R-DES-08 en `docs/Restricciones.md` (trigger: el verificador no es el titular) → `generar_ddl.py` ×2 |
@@ -98,7 +98,26 @@ Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas espera
 - Desenlace desconocido = `TIMEOUT` y `GATEWAY_TIMEOUT` (sin contrato del proveedor, P-14).
 - VERIFICAR_CUENTA_DESTINO sin convivencia: es una operación nueva, sin clientes viejos.
 
-### Entorno de esta parada
+### Decisiones y ambigüedades de la retoma en la nube (a confirmar con Pablo)
+- P-25 decide **VERIFICADA o RECHAZADA** (no solo verificar): un operador que revisa necesita poder rechazar. Una
+  RECHAZADA no se reabre (el titular registra otra cuenta); una decisión por cuenta (UQ en la base).
+- `metodo_verificacion` de la cuenta no se toca (queda lo que pidió el titular); la decisión del operador vive en
+  `verificacion_cuenta_destino` y `verificacion_ref` apunta a ella.
+- Evento `entregas.cuenta_destino_rechazada` NUEVO (el de verificada ya estaba nombrado); ningún consumidor los lee hoy.
+- Bitácora con `accion=CAMBIO_ESTADO`, `origen=PANEL_ADMIN` (catálogo existente; no se inventó acción).
+- Falta (no pedida, se registra): una **bandeja** de cuentas PENDIENTES para el operador (hoy necesita el `cuentaId`); y
+  la pantalla del backoffice.
+
+### No cubierto en la retoma en la nube
+- P-25 contra `identidad` REAL: no emite `VERIFICAR_CUENTA_DESTINO` sin monto (EJEC-13). Se probó contra el doble del
+  emisor con el validador y JWKS de producción. Tampoco gateway ni backoffice.
+- Las pruebas de P-25 no tienen «rojo antes» (operación nueva: no había código que fallara); el rojo de B6/R10-23/R10-25
+  está en `evidencia/h14-rojo.txt`.
+- No hay prueba de concurrencia real (dos operadores a la vez) de P-25; la barrera es `SELECT … FOR UPDATE` + UQ por
+  cuenta/jti/clave (cubierta la de clave, cuenta y jti en serie).
+- `dart analyze` del cliente (sin SDK en la nube).
+
+### Entorno de esta parada (local, anterior)
 Corrió en la Mac de Pablo (no en la nube). Se usó un Postgres propio (`ejec10-pg`, 127.0.0.1:55441) para jOOQ: ya
 eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda corriendo.
 
@@ -152,6 +171,13 @@ eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda c
 | H13.S1.M1–M2 | **R10-21**: anular con evidencia v2 REAL (JWKS, `EvidenciaDeStepUpJwt` de producción) ya no da 500: el CHECK del acto se amplió por la fuente (`.puml` + `CK_AMPLIADOS`); el `jti` queda consumido con `ANULAR_DESEMBOLSO`; reusado o de otro acto AP-CU28-20, sin evidencia AP-CU28-19. Núcleo no tiene el hueco (su almacén no tiene CHECK de acto) | `integrationTest --tests '*CU28AnulacionStepUpTest*'` | rojo antes (violates check constraint), 2/2 PASS (`h13-rojo.txt`) |
 | H13.S2.M1–M2 | **R10-23** (nunca dos pagos): una RETENIDA que llegó al proveedor se anula solo con su cancelación CONFIRMADA (puerto `CancelacionDeDesembolso`, llamada fuera de la transacción, clave por orden); sin respuesta → `ANULACION_PENDIENTE` (viva, la entrega no admite otra orden); rechaza → RETENIDA + incidencia CRITICA (AP-CU28-21); pago tardío → nunca una segunda orden (AP-CU28-16); la base exige `cancelacion_proveedor_ref` (R-DES-07). Producción: sin proveedor (P-14) siempre «no se sabe» | `integrationTest --tests '*CU28AnulacionProveedorTest*'` + `webTest` | rojo reproducido sobre 93fccb49; 5/5 PASS, web 202/409 PASS (`h13-*.txt`, 91.6 en `h13-dinero-91-6.txt`) |
 | H13.S2.M3 / H13.S3.M1 | Contrato 2.7.0 y artefactos; `ci_pasos.sh` «FALLOS: ninguno»; regresión `--rerun-tasks`: entregas 153/62/96/2 y núcleo 528/112/119/4, 0 fallos | comandos | PASS (`h13-ci-regresion.txt`) |
+| H14.S1.M1–M3 | **R10-23 TIMEOUT / R10-25**: un `TIMEOUT`/`GATEWAY_TIMEOUT` del proveedor se graba `TIMEOUT` (no FALLIDO) y la anulación pasa por ANULACION_PENDIENTE; otro operador que no emitió puede retomar una ANULACION_PENDIENTE con su propia evidencia | `integrationTest --tests '*CU28Anulacion*'` (nube) | rojo antes (`h14-rojo.txt`), 19/19 PASS (`h14-verde-nube.txt`) |
+| H14.S2.M1–M2 | **REV-13 B6**: la evidencia de `ANULAR_DESEMBOLSO` se ata a la ORDEN (la de A no anula B); contrato 2.8.0 lo declara INCOMPATIBLE; `step-up-jwt.md` al día | ídem | rojo antes, PASS |
+| H14.S3.M1 | **P-25 esquema**: `verificacion_cuenta_destino` append-only (UQ cuenta/jti/clave) + R-DES-08 | `generar_ddl.py` ×2, `aplicar.sql` ×2, humo | idéntico, rc=0 ×2, 165 OK/0 FALLA (`h14-p25-esquema.txt`) |
+| H14.S3.M2–M3 | **P-25 caso de uso**: operador BACKOFFICE ≠ titular verifica/rechaza con step-up sin monto, idempotencia, enfriamiento, bitácora y evento; matriz negativa | `integrationTest --tests '*CU18VerificacionPorOperador*'` | 11/11 PASS rol real (`h14-p25-caso-de-uso.txt`) |
+| H14.S3.M4 | **P-25 HTTP**: `POST /cuentas-bancarias/{id}/verificacion-operador` con `VERIFICACION_RESOLVER` | `webTest --tests '*VerificacionPorOperadorWebTest*'` | 4/4 PASS (`h14-p25-web.txt`) |
+| H14.S3.M5 | Artefactos, bóveda, cifras | `bash ci_pasos.sh` | «FALLOS: ninguno» (`h14-ci-pasos.txt`) |
+| H14.S4.M1 | Regresión de la rama | `./gradlew :servicios:{entregas,nucleo-financiero}:{check,webTest,integrationTest,testBarrido} --rerun-tasks` | entregas 62/100/169/2, núcleo 112/119/528/4, 0 fallas/omitidas; `ci_pasos.sh` final «FALLOS: ninguno» (`h14-regresion.txt`) |
 
 ## A medias
 
@@ -172,7 +198,9 @@ eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda c
 | R10-22: identidad emite la evidencia v2 con el acto `ANULAR_DESEMBOLSO` | fuera de este trabajo | EJEC-13 |
 | **Antes de desplegar**: cargar `ENTREGAS_STEP_UP_EXIGIDO_DESDE` y `NUCLEO_STEP_UP_EXIGIDO_DESDE` en Coolify (R10-20: sin ellas los servicios no arrancan) | TODO | quien despliega |
 | Pantalla de anulación (`anularOrdenDesembolso`) y estado RETENIDA en la bandeja del backoffice | TODO (otra sesión, `apps/**`) | la sesión del backoffice |
-| Quién verifica la titularidad de una cuenta destino (R10-02 / F3.L2.M03 / **P-25**: proveedor, micro-depósito o revisión por soporte con cuatro ojos, y con qué permiso) | DECISION_REQUIRED | Pablo / Seguridad. Hasta entonces NINGUNA cuenta queda VERIFICADA (las autodeclaradas de antes volvieron a PENDIENTE, R10-14) y no hay desembolso posible (falla cerrado) |
+| P-25 decidido por Pablo (operador de backoffice con step-up v2): implementado en entregas 2.8.0. Falta que **identidad** firme `VERIFICAR_CUENTA_DESTINO` → `aportaya-entregas` SIN monto ni moneda | TODO (EJEC-13) | Sin eso ninguna cuenta queda VERIFICADA (falla cerrado). Confirmar con Pablo el permiso reusado (`VERIFICACION_RESOLVER`) |
+| B6: el portal pide la evidencia de anulación con `recurso` = `ordenId` (2.8.0) | TODO (portal + EJEC-13) | Sin el cambio, anular con evidencia atada a la entrega → AP-CU28-20 |
+| Bandeja de cuentas PENDIENTES para el operador y su pantalla | TODO (no pedido) | otra microtarea en entregas + backoffice |
 | Fecha del corte del step-up (**P-18**) | DECISION_REQUIRED | Pablo; se cambia por variable sin release (`docs/operacion/step-up-corte.md`) |
 | Pantalla del portal con `GET /desembolsos/estado-de-las-firmas` y `evidenciaMfa` en sus firmas | TODO (otra sesión, `apps/**`) | la sesión del portal/backoffice |
 | R10-15 (identidad acepta aud de núcleo + ADMIN sin acto) | fuera de este trabajo | EJEC-13 |
@@ -414,3 +442,5 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
 ## Recursos
 - Al cerrar: contenedor `pg-ejec10` (Postgres para jOOQ) y `dockerd` levantados por esta sesión → se bajan antes de
   terminar (ver el mensaje de cierre).
+- Nube (2026-12-02): `dockerd` levantado en el contenedor, Postgres `ejec10-pg` (127.0.0.1:5433) para jOOQ y
+  Testcontainers; al cerrar se corrió `./gradlew --stop`, `docker stop ejec10-pg` y se bajó `dockerd`.

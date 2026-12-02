@@ -387,7 +387,7 @@ operador → rechazo (también en la base); sin evidencia tras el corte, evidenc
 rechazo sin efecto; una cuenta ya decidida → 409.
 **DoD:** pruebas con rol real `svc_entregas` rojas antes / verdes después; `generar_ddl.py` ×2 sin diff; contrato
 2.8.0 + artefactos; `ci_pasos.sh` «FALLOS: ninguno»; regresión entregas y núcleo `--rerun-tasks`; push tras cada lote.
-**Estado:** A MEDIAS (parada por la coordinadora 2026-12-02: la sesión corría en la Mac de Pablo; se relanza en la nube)
+**Estado:** HECHO en lo de entregas (nube, 2026-12-02; peldaño TESTED). Fuera de este repo-carril queda la emisión de `VERIFICAR_CUENTA_DESTINO` sin monto en identidad (EJEC-13) y el portal.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -401,7 +401,7 @@ rechazo sin efecto; una cuenta ya decidida → 409.
 | H14.S3.M3 | P-25 caso de uso `CU18VerificarPorOperador` (operador, titular≠operador, idempotencia, step-up, enfriamiento, bitácora, evento) | 3 niveles + authz negativa verdes | `integrationTest --tests '*CU18VerificacionPorOperadorTest*'` | HECHO (11/11 rol real; `evidencia/h14-p25-caso-de-uso.txt`) |
 | H14.S3.M4 | P-25 contrato 2.8.0 `POST /cuentas-bancarias/{cuentaId}/verificacion-operador` + controlador con `@Permiso("VERIFICACION_RESOLVER")` | webTest verde | `webTest --tests '*VerificacionPorOperadorWebTest*'` | HECHO (webTest 4/4 + 13 existentes de cuentas; `evidencia/h14-p25-web.txt`) |
 | H14.S3.M5 | Artefactos (Postman, catálogo de operaciones, catálogo de datos, clientes) y bóveda | `ci_pasos.sh` «FALLOS: ninguno» | `bash ci_pasos.sh` | HECHO (`ci_pasos.sh` «FALLOS: ninguno» en la 2.ª corrida; `evidencia/h14-ci-pasos.txt`) |
-| H14.S4.M1 | Regresión `--rerun-tasks` entregas + núcleo, reporte y push | 0 fallos | `./gradlew :servicios:{entregas,nucleo-financiero}:{check,webTest,integrationTest,testBarrido} --rerun-tasks` | TODO |
+| H14.S4.M1 | Regresión `--rerun-tasks` entregas + núcleo, reporte y push | 0 fallos | `./gradlew :servicios:{entregas,nucleo-financiero}:{check,webTest,integrationTest,testBarrido} --rerun-tasks` | HECHO (entregas 62/100/169/2 y núcleo 112/119/528/4, 0 fallas, 0 omitidas; `ci_pasos.sh` final «FALLOS: ninguno»; `evidencia/h14-regresion.txt`) |
 
 Ambigüedades H14 (supuesto tomado · a confirmar con Pablo):
 - Permiso del verificador: no existe uno para cuentas destino; se reusa `VERIFICACION_RESOLVER` (resolver la verificación
