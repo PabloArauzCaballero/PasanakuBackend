@@ -1,5 +1,7 @@
 # INFORME — REV10 · revisión de `claude/mvp-ejec10-entregas-stepup` contra `origin/dev` (da44e755)
 
+> **4.ª PASADA (head `93fccb49`) · VEREDICTO: FAIL.** **R10-21 ALTA**: anular con evidencia v2 real da 500 (`ck_evidencia_step_up_entrega_acto` no admite `ANULAR_DESEMBOLSO`); desde el corte, la única salida de una orden RETENIDA queda rota. **R10-22 MEDIA**: identidad v2 (ejec13 @4a36dd74) no conoce `ANULAR_DESEMBOLSO`. **R10-23 MEDIA latente**: anular sin confirmación del proveedor abre una ventana de doble pago. R10-18 cerrado en lo demás (RETENIDA, trigger en UPDATE, carreras OK); H10 y R10-20 PASS. Ver «4.ª pasada».
+>
 > **ADENDA (head `fb433aa1`): PASS** — control de actor operador (AP-CU22-22 / AP-CU28-14) rojo→verde; las 32 pruebas cambiadas no pierden ni debilitan aserciones. Abiertos sin cambio: R10-18 Media, R10-10 Baja.
 >
 > **3.ª PASADA (head `2d8b04b9`) · VEREDICTO: PASS con observaciones.** R10-14 CERRADO (corrección por la fuente única,
@@ -350,3 +352,64 @@ Observación (sin severidad): el rol sale del token verificado (`ContextoSesion.
 El permiso fino lo sigue exigiendo la página. Núcleo (aprobar retiro) todavía no tiene el control equivalente: EJEC-10 lo anunció y
 queda para cuando llegue. No se corrió la regresión de núcleo porque este delta no lo toca (`git diff --stat` solo muestra entregas).
 R10-18 sigue abierto.
+
+
+---
+
+# 4.ª pasada — head `93fccb49` (diff `fb433aa1..93fccb49`, 2026-12-02)
+
+| Comprobación pedida | Veredicto | Evidencia |
+|---|---|---|
+| Carrera: dos anulaciones simultáneas | PASS ×5: una `CANCELADA` y la otra AP-CU28-15 (candado sobre la orden) | `evidencia/r14-4a-pasada-reproducciones.txt` |
+| Carrera: anular y emitir otra a la vez → nunca dos vivas | PASS ×5: anular `CANCELADA` + emitir AP-CU28-09; 0 vivas. Respaldo en base: `uq_orden_desembolso_viva_por_entrega` (`CANCELADA` excluida), y `traducir` usa el nombre nuevo (`CondicionesDeEmision.java:153`) | ídem |
+| Carrera: anular mientras llega el pago del proveedor | PASS ×5: el pago informado gana el candado → anular AP-CU28-16; la orden sigue `RETENIDA`; incidencias abiertas | ídem |
+| RETENIDA sin salida que acredite sin cuenta apta | PASS: el trigger R-DES-02 corre en `UPDATE OF estado` hacia `CREADA/ENVIADA/EN_PROCESO/ACREDITADA`; `sobreDetenida` nunca mueve una orden detenida; `CU28OrdenEnVueloTest.laBaseNoAcredita` (UPDATE directo, cualquier rol) verde | `r16` |
+| Acto `ANULAR_DESEMBOLSO` de punta a punta | **FAIL → R10-21 y R10-22** | `r14` |
+| Las 8 pruebas heredadas de H10 (núcleo) no pierden aserciones | PASS: conteos iguales o mayores (CU11AprobacionTest 28→28, CU11AprobacionStepUpTest 15→19, BilleteraAprobacionWebTest 13→15, …). La única línea `-` con aserción (`autoAprobacionProhibida`) se reescribe firmando como operador **el mismo usuario solicitante** y conserva `hasMessageContaining("propia solicitud")` | `r16` |
+| R10-20: sin variables no arranca | PASS por lectura: `application.yml` sin valor por omisión; `ArranqueTest`/`ArranqueProduccionTest`/`ArranqueRecargaQrTest` la fijan explícitamente y `TopeDeConvivenciaTest` (+3) verde | `r16` |
+| 91.6 | PASS «no aplica» justificado: RETENIDA y CANCELADA no escriben en el mayor (el asiento nace solo en ACREDITADA, `CU28EmitirDesembolso.anotarRespuesta`); no hay importes nuevos ni redondeo | lectura |
+| Regresión `--rerun-tasks` | PASS · entregas 146/62/95/2 · núcleo 528/112/119/4 · 0 fallos/errores/omitidas | `r16` |
+| `ci_pasos.sh` | PASS · «FALLOS: ninguno» | `r16` |
+
+## Hallazgos de la 4.ª pasada
+
+### R10-21 · ALTA · Anular con evidencia step-up real revienta en la base (500): la salida de RETENIDA no funciona
+- Dónde: `sql/10_tablas/04_entregas_fondo/evidencia_step_up_entrega.sql:14`:
+  `ck_evidencia_step_up_entrega_acto CHECK (acto IN ('AUTORIZAR_ENTREGA', 'EMITIR_DESEMBOLSO'))` (fuente: `scripts/modelo.py`).
+  `CU28AnularOrden.anular` → `ExigenciaDeStepUp.exigir(..., Acto.ANULAR_DESEMBOLSO)` → `EvidenciaStepUpRepositorio.consumir`
+  inserta `acto='ANULAR_DESEMBOLSO'`.
+- Reproducción (rol real, convivencia vencida, evidencia v2 firmada por el JWKS de prueba, atada a la entrega y al monto de la orden):
+  `IntegrityConstraintViolationException … violates check constraint "ck_evidencia_step_up_entrega_acto" · estado final=RETENIDA`.
+- Por qué no lo vio la suite: las 32 aserciones de `CU28AnulacionTest` y las de `AnulacionDeOrdenWebTest` anulan **sin**
+  evidencia (convivencia) o con un validador que siempre rechaza; ninguna llega a consumir un `jti` real.
+- Impacto: hoy, una anulación con evidencia presente → 500 (no AP-CU28-20). Desde el corte de la convivencia, **toda**
+  anulación falla: la orden RETENIDA queda trabada para siempre, porque es viva, bloquea emitir otra y no tiene otra salida.
+  Falla cerrado (no paga), pero el camino que cierra R10-18 no existe.
+- Corrección: ampliar el CHECK por la fuente única (`CK_AMPLIADOS` en `modelo.py`) con `ANULAR_DESEMBOLSO`, más una prueba de
+  `CU28Anulacion` con evidencia v2 real (patrón `BaseDeStepUp`) en los tres niveles.
+
+### R10-22 · MEDIA · Hueco de integración: identidad v2 no emite `ANULAR_DESEMBOLSO`
+- `origin/claude/mvp-ejec13-stepup-v2` @4a36dd74: `servicios/identidad/.../dominio/AtaduraDeEvidencia.java:38-40` mapea solo
+  `AUTORIZAR_ENTREGA`, `EMITIR_DESEMBOLSO` → `aportaya-entregas` y `APROBAR_RETIRO` (+ `RECHAZAR_RETIRO`) → núcleo; el enum del
+  contrato (`identidad.yaml:2524-2527`) y el catálogo de operaciones no traen `ANULAR_DESEMBOLSO`. El contrato step-up de
+  EJEC-10 (`docs/auditoria-produccion/contratos/step-up-jwt.md:74`) sí lo declara.
+- Impacto: aun corregido R10-21, nadie puede pedir esa evidencia; desde el corte, anular es imposible.
+- Corrección: sumar `ANULAR_DESEMBOLSO → aportaya-entregas` (recurso = entrega, monto = el de la orden) en EJEC-13, con su test.
+
+### R10-23 · MEDIA (latente; bloqueante para habilitar el webhook) · Anular libera la entrega sin confirmar con el proveedor que no pagó
+- `CU28AnularOrden.anular` solo exige que no haya un pago **ya informado** (`pagoInformado`). Una orden RETENIDA puede haber
+  salido hacia el proveedor (`ENVIADA_A_PROVEEDOR` antes de retenerse). Si se anula, se emite otra y después el proveedor
+  informa que pagó la primera, `sobreDetenida` solo anota el pago y abre una incidencia CRITICA: el doble pago ya ocurrió.
+- Hoy no se mueve dinero (no hay webhook ni proveedor, P-14).
+- Corrección: antes de liberar la entrega, exigir la confirmación del proveedor de que la orden no se ejecutó (o una anulación
+  aceptada por el proveedor) cuando la orden llegó a `ENVIADA_A_PROVEEDOR`/`EN_PROCESO`.
+
+## Estado consolidado (4.ª pasada)
+- Cerrados: R10-01…09, R10-11, R10-14, R10-16, R10-17, R10-20; R10-18 cerrado en retención, trigger y carreras.
+- Abiertos: **R10-21 (Alta)**, **R10-22 (Media)**, **R10-23 (Media, latente)**, R10-10 (Baja). Info: R10-12, R10-13, R10-19.
+  R10-15 se cuenta en REV-13.
+
+## No cubierto (4.ª pasada)
+- R10-20 en un arranque real sin la variable: no se corrió (solo lectura + tests del trabajo).
+- R10-23 en runtime: no hay proveedor ni webhook; el hallazgo sale de lectura más las carreras.
+- La integración entregas ↔ identidad v2 en runtime: BLOCKED (EJEC-13 no está integrado en esta rama).

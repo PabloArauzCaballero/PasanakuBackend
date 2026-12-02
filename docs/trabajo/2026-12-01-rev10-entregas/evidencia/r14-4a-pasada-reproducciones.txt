@@ -1,0 +1,24 @@
+# 4.a pasada · 93fccb49 · rol real svc_entregas · reproducciones temporales (no commiteadas; fuente en r14/r15-*.java.txt)
+
+## R10-21 · anular una orden RETENIDA con evidencia v2 REAL (acto ANULAR_DESEMBOLSO), convivencia vencida
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CURev10cAnulacionConEvidenciaTest.anularConEvidenciaReal" -i
+    REV10c anular RETENIDA con evidencia v2 real (acto ANULAR_DESEMBOLSO) -> IntegrityConstraintViolationException: SQL [insert into "entregas"."evidencia_step_up_entrega" ... ]
+    ... ia_step_up_entrega" violates check constraint "ck_evidencia_step_up_entrega_acto" · estado final=RETENIDA
+
+## Carreras (dos hilos, dos transacciones, x5 cada una)
+    REV10d dos anulaciones simultaneas -> [A CANCELADA, rechazo AP-CU28-15] · estado=CANCELADA
+    REV10d dos anulaciones simultaneas -> [rechazo AP-CU28-15, B CANCELADA] · estado=CANCELADA
+    REV10d dos anulaciones simultaneas -> [A CANCELADA, rechazo AP-CU28-15] · estado=CANCELADA
+    REV10d dos anulaciones simultaneas -> [A CANCELADA, rechazo AP-CU28-15] · estado=CANCELADA
+    REV10d dos anulaciones simultaneas -> [A CANCELADA, rechazo AP-CU28-15] · estado=CANCELADA
+    REV10d anular + pago informado a la vez -> [rechazo AP-CU28-16, pago RETENIDA] · estado=RETENIDA · incidencias abiertas=2
+    REV10d anular + pago informado a la vez -> [rechazo AP-CU28-16, pago RETENIDA] · estado=RETENIDA · incidencias abiertas=2
+    REV10d anular + pago informado a la vez -> [rechazo AP-CU28-16, pago RETENIDA] · estado=RETENIDA · incidencias abiertas=2
+    REV10d anular + pago informado a la vez -> [rechazo AP-CU28-16, pago RETENIDA] · estado=RETENIDA · incidencias abiertas=2
+    REV10d anular + pago informado a la vez -> [rechazo AP-CU28-16, pago RETENIDA] · estado=RETENIDA · incidencias abiertas=2
+    REV10d anular + emitir otra a la vez -> [anular CANCELADA, rechazo AP-CU28-09] · ordenes vivas=0
+    REV10d anular + emitir otra a la vez -> [anular CANCELADA, rechazo AP-CU28-09] · ordenes vivas=0
+    REV10d anular + emitir otra a la vez -> [anular CANCELADA, rechazo AP-CU28-09] · ordenes vivas=0
+    REV10d anular + emitir otra a la vez -> [anular CANCELADA, rechazo AP-CU28-09] · ordenes vivas=0
+    REV10d anular + emitir otra a la vez -> [anular CANCELADA, rechazo AP-CU28-09] · ordenes vivas=0
+BUILD SUCCESSFUL in 22s
