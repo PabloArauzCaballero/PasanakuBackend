@@ -1,0 +1,34 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › e2e-real/mesa-de-entrega.real.ts:165:5 › D · re-ejecutable: rechazos reales, fondeo idempotente, con pendiente sin autorizar y autorización rechazada (42.5s)
+
+
+  1) [chromium] › e2e-real/mesa-de-entrega.real.ts:165:5 › D · re-ejecutable: rechazos reales, fondeo idempotente, con pendiente sin autorizar y autorización rechazada 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('La cuenta de destino no existe, no está verificada o sigue en su ventana de enfriamiento')
+    Expected: visible
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('La cuenta de destino no existe, no está verificada o sigue en su ventana de enfriamiento') with timeout 30000ms
+      - waiting for getByText('La cuenta de destino no existe, no está verificada o sigue en su ventana de enfriamiento')
+
+
+      220 |   await capturar(p, 'D07-orden-sin-autorizar')
+      221 |   await emitir(p, E('MESA_ENTREGA'), E('MESA_CUENTA_INEXISTENTE'))
+    > 222 |   await expect(p.getByText('La cuenta de destino no existe, no está verificada o sigue en su ventana de enfriamiento')).toBeVisible()
+          |                                                                                                                         ^
+      223 |   await capturar(p, 'D08-orden-cuenta-invalida')
+      224 |
+      225 |   // Otra persona (Riesgos) intenta autorizar la entrega bloqueada: AP-CU22-03, al campo.
+        at /home/user/PasanakuBackend/apps/backoffice/e2e-real/mesa-de-entrega.real.ts:222:121
+
+    Error Context: ../../.playwright/backoffice-real/mesa-de-entrega.real.ts-D--6394f-ar-y-autorización-rechazada-chromium/error-context.md
+
+  1 failed
+    [chromium] › e2e-real/mesa-de-entrega.real.ts:165:5 › D · re-ejecutable: rechazos reales, fondeo idempotente, con pendiente sin autorizar y autorización rechazada 
+EXIT 1

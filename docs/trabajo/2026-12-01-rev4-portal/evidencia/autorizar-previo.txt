@@ -1,0 +1,1 @@
+autorizar MESA_ENTREGA como USR000009 (Riesgos): 200 {'estado': 'AUTORIZADA', 'codigo': None}

@@ -1,6 +1,6 @@
 # Informe R4 — revisión ultra estricta de `claude/mvp-ejec4-portal-ciclo`
 
-> **VEREDICTO GLOBAL: FAIL (no se puede integrar la mesa de entregas tal como está).** Hallazgos: **Bloqueante 0 · Alta 4 · Media 8 · Baja 4** (16). Revisado hasta `a7cf91f9` (ver [Adenda](#adenda--cabeza-a7cf91f9-ux-p-01)).
+> **VEREDICTO GLOBAL (segunda vuelta, `d3bf31bf`): FAIL — sin Altas de front.** Abiertos: **Alta 2 (backend: R4-01, R4-03) · Media 6 · Baja 4**; cerrados 8 (R4-05, 06, 07, 08, 09, 11, 13 y R4-10 reemplazado por R4-19). Detalle en [Segunda vuelta](#segunda-vuelta--d3bf31bf). Primera vuelta (`4fb3359c`/`a7cf91f9`): Alta 4 · Media 8 · Baja 4.
 
 - Fecha: 2026-12-02 · Rama revisada: `claude/mvp-ejec4-portal-ciclo` @ `4fb3359c` y luego `a7cf91f9` (UX-P-01), contra `origin/dev` @ `da44e755`
 - Revisora: sesión R4 (no corrige código de producto). Plan: [PLAN.md](./PLAN.md) · Reporte: [REPORTE.md](./REPORTE.md)
@@ -240,3 +240,100 @@ pagina 11 · GETs: 11 · mensaje: «no está esperando una segunda firma» (fals
 
 ### Capturas miradas en la adenda (3, total 23)
 `capturas-ux-p-01/r2-confirmacion-390-dark.png` (neto en el diálogo, OK) · `capturas-ux-p-01/r1-detalle-del-servidor-1440-light.png` (resumen del servidor, UUID de persona visibles) · `evidencia/capturas/r4b-retiro-bandeja-503-1440-light.png` (error accionable).
+
+## Segunda vuelta — `d3bf31bf`
+
+Pedido de la orquestadora: revisar `a7cf91f9..d3bf31bf` (commit `fix(backoffice): correcciones de REV-4 …`) contra cada
+R4-NN, reproducir los gates, los e2e contra doble y, si se puede, el e2e real D. Delta: `apps/backoffice/**` (mesa, retiros,
+`e2e/apoyo/red.ts`, e2e real) y `docs/trabajo/2026-12-01-ejec4-portal-ciclo/**` (incluye `ensayo/`). Alcance: PASS.
+
+### Reproducción
+
+```text
+# Front, sobre d3bf31bf                                  → evidencia/r4c-*.txt
+yarn typecheck   EXIT 0
+yarn lint        TODO OK · EXIT 0
+yarn test:front  Test Files 204 passed (204) · Tests 1454 passed (1454) · EXIT 0
+yarn test:a11y   Test Files 48 passed (48) · Tests 102 passed (102) · EXIT 0
+npx playwright test mesa-de-entrega retiro-aprobacion --retries=0   [CONTRA DOBLE]
+  ✓ mesa correcto · ✓ mesa límite · ✓ mesa inválido · ✓ retiro correcto (Escape → 0 POST, confirmar → 1 POST) · ✓ retiro inválido
+  5 passed (55.2s) · EXIT 0
+npx playwright test revision-r4b --retries=0   [CONTRA DOBLE, prueba propia]          → r4c-r4b-residuo.txt
+pagina 11 · GETs: 11 · mensaje: «no está esperando una segunda firma» (falso: sí está, en la página 11)
+  3 passed · EXIT 0
+
+# Backend REAL en este contenedor, siguiendo ensayo/README.md           → r4c-ensayo-db.txt, preparar-2.txt, r4c-real-D-*.txt
+docker compose -f despliegue/compose/base.yml up -d --wait postgres kafka   (imágenes por mirror.gcr.io, como dice el README)
+aplicar EXIT 0 · generar_semillas EXIT 0 · sembrar EXIT 0 · sembrar_dev EXIT 0
+./gradlew :servicios:{identidad,aportes,cumplimiento,organizador,grupos,nucleo-financiero,auditoria,entregas}:bootJar   EXIT 0
+operadores.py → UPDATE 1 ×4 · cuenta_servicio.py → INSERT 0 1
+lanzar.py ×8 → readiness 8/8 UP
+preparar_turno.py (1ª) → fondeo periodo 2: 401 · periodo 3: 401 · verificar cuenta: 401        ← ver R4-04
+  causa: ValidadorDeRevocacion (plataforma/comun-web/…/ValidadorDeRevocacion.java:32,56) rechaza «la lista de sesiones
+  cerradas todavía no está disponible»: el kafka de base.yml no publica 9092 en el host y el README no da el comando.
+  destrabe de la revisora: kafka KRaft con -p 127.0.0.1:9092:9092 + tema aportaya.identidad.revocacion; servicios relanzados.
+preparar_turno.py (1ª) → fondeo periodo 2: 201 FONDEADO esNuevo=True · periodo 3: 201 CON_PENDIENTE esNuevo=True · cuenta: 200
+preparar_turno.py (2ª) → fondeo periodo 2: 200 FONDEADO esNuevo=False · periodo 3: 200 CON_PENDIENTE esNuevo=False · cuenta: 200
+playwright -c playwright.real.config.ts mesa-de-entrega -g "D ·"   (1ª)
+  ✘ D · … Error: expect(locator).toBeVisible() failed
+    > 222 | await expect(p.getByText('La cuenta de destino no existe, …')).toBeVisible()
+    pantalla: «La entrega todavía no está autorizada: primero la autoriza otra persona.»   ← ver R4-04
+  destrabe de la revisora: autorizar MESA_ENTREGA por API como USR000009 (Riesgos) → 200 AUTORIZADA
+playwright … -g "D ·"   (2ª)  ✓ 1 passed (43.9s) · EXIT 0
+playwright … -g "D ·"   (3ª)  ✓ 1 passed (58.5s) · EXIT 0
+```
+
+Stack bajado al terminar (servicios, `ng serve`, contenedores). Secretos de ensayo solo en el scratchpad de esta sesión.
+
+### Estado de cada hallazgo
+
+| ID | Sev. | Veredicto 2ª vuelta | Evidencia |
+|---|---|---|---|
+| R4-01 | Alta (backend) | **front PASS**: la UI ya no finge la separación. `textos.ts` `limitesDelServidor` («el servidor no impide que quien autorizó emita la orden… la separación de funciones la tiene que imponer el servidor») en los pasos 2 y 3 (`paso-autorizacion.ts`, `paso-orden.ts`). El bloqueo en memoria quedó como aviso de comodidad, declarado. Hueco de servidor abierto (EJEC-10). | captura `D09-…-1440-dark`, `D08-…-390-light` |
+| R4-02 | Media | **FAIL (residuo)**. Escape → 0 POST y confirmar → 1 POST: PASS (e2e). Pero `cu11-retiros-en-revision.ts` no cambió: más allá de 10 páginas sigue diciendo «no existe»; reproducido de nuevo. El nivel límite (paginación, tope, error de la bandeja) sigue sin prueba en `e2e/retiro-aprobacion.e2e.ts` (regla 65.2.3). El REPORTE solo dice «recorre hasta 10 páginas», sin mencionar el mensaje falso. | `r4c-r4b-residuo.txt` |
+| R4-03 | Alta (backend) | **front PASS**: lo declara (`limitesDelServidor`) y muestra el pozo del servidor solo si el fondeo es de esta sesión y de la misma entrega (`paso-autorizacion.ts`); por enlace directo se firma sin datos, declarado. | `capturas-doble/d2-autorizada-768-dark` |
+| R4-04 | Media (era Alta) | **PARCIAL**. Peldaños bajados por área: PASS (el camino feliz quedó en `TESTED` + reales parciales). Sin secretos ni PII en `ensayo/`: PASS (las llaves `llave-local-mfa-…` y `pimienta-local-…` ya están en `dev`: `scripts/clave_dev.py`, `scripts/generar_compose.py`; teléfonos sintéticos; claves y TOTP en `$ENSAYO_DIR`). **Reproducible desde el repo en contenedor limpio: FAIL**, dos pasos faltan: (a) Kafka en `127.0.0.1:9092` con el tema de revocaciones es un comentario, no un comando, y `base.yml` no publica el puerto → todo da 401; (b) D exige `MESA_ENTREGA` AUTORIZADA (comentario en `mesa-de-entrega.real.ts:163`, «por A») y ningún script la deja así → D falla en D08. Con esos dos pasos agregados por la revisora: **D verde 2 de 2 contra el real**. Además `operadores.py` reescribe `identidad.factor_mfa` por SQL directo (97.1.5): aceptable en base descartable, mejor como seeder de dev. | `r4c-real-D-1.txt` (rojo), `-2`, `-3` (verdes) |
+| R4-05 | — | **PASS (cerrado)**. `e2e/apoyo/red.ts`: cada ≥ 400 declarado con motivo, cada declarado debe ocurrir, la consola solo admite avisos de respuestas declaradas. 401 `/sesion/refrescar`: `nucleo/refresco-de-sesion.ts:37` (restaurar con cookie al arrancar) — bien explicado. 422 `/sesiones`: `identidad.yaml:168` AP-CU04-03 FACTOR_REQUERIDO del primer paso — bien explicado. Debilidad menor en R4-20. D verde con `afirmarRed` prueba que los dos ocurren de verdad. | `red.ts`, `r4c-real-D-2.txt` |
+| R4-06 | — | **PASS**: total = pozo del servidor, las cuatro partes suman al pozo, nota que lo explica. | `D05-…-1440-dark` (2.500 + 500 + 0 + 0 = 3.000), `r4c-real-D06-…-768-light` (0 + 0 + 0 + 500 = 500) |
+| R4-07 | — | **PASS** en lo pedido: con pendiente no se ofrece autorizar (afirmado en D, real). Ver R4-17 por el botón que lo reemplaza. | `r4c-real-D06-…-768-light` |
+| R4-08 | — | **PASS**: sin literales de tipografía en `entregas/` y `retiros/` (`grep font-size\|font-weight\|rem` → solo el breakpoint `64rem`); tokens `--t-titulo-3`, `--t-cuerpo-chico`, `--t-cuerpo-fuerte` existen en `tokens.css`. | grep en la sesión |
+| R4-09 | — | **PASS**: los diálogos repiten completos los ids (fondeo: 5 ids; autorizar: entrega; orden: entrega, proveedor, cuenta). El campo sigue recortando a 390, pero el diálogo lo resuelve. | `D03-…-1440-light`, `D09-…-1440-dark` |
+| R4-10 | — | **reemplazado por R4-19**: capturas rehechas sobre el código final (las viejas se borraron; quedan en git). Una serie no muestra lo que dice. | ver R4-19 |
+| R4-11 | — | **PASS**: `evidencia/h4-prerequisitos.txt` declara tokens, simulado y clientes. | — |
+| R4-12 | Media (backend) | sin cambios: no simular el step-up en el cliente es correcto (adenda); falta en los contratos. | — |
+| R4-13 | — | **PASS**: el e2e real fija `AP-CU22-06` como DEFECTO CONOCIDO B1, explícito. | `mesa-de-entrega.real.ts` |
+| R4-14 | Baja | sin cambios (A-01 fuera del delta). | — |
+| R4-15 | Baja | sin cambios (preexistentes; la casilla «−» se ve en `D08`). | — |
+| R4-16 | Baja | sin cambios: el GET de más se reproduce (página 3 → 4 GET); comentario de `cu11-retiros-en-revision.ts:14-15` sigue contradiciendo `resumen-de-retiro.ts`. | `r4c-r4b-residuo.txt` |
+
+### Hallazgos nuevos
+
+**R4-17 · Media · «Consultar de nuevo el fondeo» es una escritura sin confirmación**
+- Dónde: `entregas/paso-fondeo.ts` (con `CON_PENDIENTE`, botón secundario `(pulsado)="fondear()"` → `POST /entregas/pozo-completo`, sin pasar por el diálogo). Backend: `RegistroDelFondeo.java:92-103`: con fondeo previo no FONDEADO, `fondeos.completar(...)` **reescribe las cifras**, y si quedó completo `destrabar(...)` la entrega y publica `entregas.pozo_fondeado`.
+- Por qué: el texto dice «consultar» y la acción cambia el estado de una entrega con dinero (destraba la autorización). Regla 95/fintech-ux: toda escritura de dinero pasa por confirmación que diga qué va a pasar.
+- Corrección: llamarla por lo que es («Volver a fondear con lo confirmado ahora») y pasarla por `envio.pedirConfirmacion()`; o, mejor, que el contrato publique una lectura del fondeo.
+
+**R4-18 · Media · Errores locales viejos debajo de campos ya corregidos**
+- Dónde: `entregas/paso-fondeo.ts:127,140` (y `paso-orden.ts:107,128`): `erroresLocales` solo se escribe en `revisar()`; `escribir()` limpia el error del servidor pero no el local.
+- Reproducción (real): tras «Revisar» con el formulario vacío y llenar UUID válidos, cada campo sigue en rojo con «Ese identificador no tiene el formato 8-4-4-4-12.». Captura `evidencia/capturas/r4c-real-D03-fondeo-confirmacion-con-ids-390-light.png` (y la del ejecutor `D03-…-390-dark/light`).
+- Regla 95.3.1: el error asociado al campo tiene que describir lo escrito. Corrección: limpiar `erroresLocales[id]` en `escribir()` (como ya se hace con el del servidor).
+
+**R4-19 · Media · TEST_BUG: la captura D03 a 390/768 no muestra la confirmación**
+- Dónde: `e2e-real/mesa-de-entrega.real.ts`, test D: `const r1 = fondear(...)` **sin `await`** y enseguida `capturar(p, 'D03-…')`. Las capturas en 390 se toman mientras el helper todavía llena el formulario (radio sin marcar, fecha vacía, beneficiario vacío en mi corrida); recién la de 1440 muestra el diálogo.
+- Reproducido en mi corrida real (2ª), igual que en la del ejecutor: `r4c-real-D03-…-390-light.png` vs `D03-…-1440-light` del ejecutor. El REPORTE las da por «capturas reales miradas».
+- Corrección: `await` del llenado y de `expect(dialog)` antes de capturar (devolver la promesa de respuesta aparte). Volver a mirar las seis.
+
+**R4-20 · Baja · La lista blanca de red es gruesa**
+- `red.ts` compara estado + método + ruta, no el `codigo`: en `INGRESO_REAL`, un 422 AP-CU04-01 (clave mal) también «coincide»; y una entrada cubre cualquier cantidad de repeticiones (`rechazo(422, ORDEN, 'entrega bloqueada y cuenta inexistente')` admite N 422). Corrección: agregar `codigo` opcional y `veces`.
+
+### Capturas miradas en la segunda vuelta (13, total 36)
+Del ejecutor: `D03-…-390-light`, `D03-…-390-dark`, `D03-…-1440-light`, `D05-…-1440-dark`, `D06-…-390-dark`, `D08-…-390-light`, `D09-…-1440-dark`, `D10-…-768-light`, `capturas-doble/d2-autorizada-768-dark`.
+Propias (real, `evidencia/capturas/`): `r4c-real-D03-…-390-light`, `r4c-real-D03-…-768-dark` (no abierta en detalle), `r4c-real-D06-…-768-light`; doble: `r4b-retiro-pagina-11-…` (adenda).
+
+### No cubierto en la segunda vuelta
+- Tramos reales A y B (siguen A MEDIAS por declaración del ejecutor), C (necesita una orden viva) y `recorrido-del-ciclo` real: no se corrieron.
+- Desembolso hasta ENTREGADA y asientos del mayor: fuera del alcance del contrato vigente.
+- Lector de pantalla.
+
+### Camino a PASS del front
+R4-17 y R4-18 (producto), R4-19 (test + capturas), residuo R4-02 (mensaje y prueba límite) y los dos pasos que faltan en `ensayo/README.md` (Kafka publicado + autorizar `MESA_ENTREGA`). R4-01, R4-03 y R4-12 quedan del backend.
