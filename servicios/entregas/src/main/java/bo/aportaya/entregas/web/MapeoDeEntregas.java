@@ -159,4 +159,22 @@ final class MapeoDeEntregas {
         });
         return salida;
     }
+
+    /** R4-17 · lo que devuelve el refondeo: el fondeo como quedo (o como estaba, si es el reintento de la misma clave). */
+    static bo.aportaya.entregas.web.generado.modelo.SalidaFondeoDelPozo refondeo(
+            bo.aportaya.entregas.aplicacion.RegistroDelFondeo.Salida salida) {
+        var c = salida.cifras();
+        var respuesta = new bo.aportaya.entregas.web.generado.modelo.SalidaFondeoDelPozo();
+        respuesta.setEntregaId(salida.entregaId());
+        respuesta.setFondeoId(salida.fondeoId());
+        respuesta.setEstado(bo.aportaya.entregas.web.generado.modelo.SalidaFondeoDelPozo.EstadoEnum.fromValue(
+                salida.estadoDelFondeo()));
+        respuesta.setPozo(dinero(c.pozo()));
+        respuesta.setConfirmado(dinero(c.confirmado()));
+        respuesta.setCubiertoMutual(dinero(c.cubiertoMutual()));
+        respuesta.setCubiertoEmpresa(dinero(c.cubiertoEmpresa()));
+        respuesta.setPendiente(dinero(c.pendiente()));
+        respuesta.setEsNuevo(false);
+        return respuesta;
+    }
 }

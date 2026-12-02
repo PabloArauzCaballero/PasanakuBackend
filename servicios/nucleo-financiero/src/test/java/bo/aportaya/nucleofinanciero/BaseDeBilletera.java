@@ -133,27 +133,7 @@ abstract class BaseDeBilletera {
                 puente,
                 proveedorDeRetiro,
                 metricas,
-                // DOBLE DECLARADO (regla 65): las pruebas heredadas no prueban el step-up del aprobador y tratan la
-                // firma
-                // como ya confirmada. Antes corrian en una convivencia sin fin (9999-12-31): R10-04 le puso tope y una
-                // prueba atada a la fecha de hoy se romperia sola el 2026-12-15. El step-up real:
-                // CU11AprobacionStepUpTest.
-                new bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion(
-                        (usuario, factor, atadura) -> java.util.Optional.empty(),
-                        new bo.aportaya.nucleofinanciero.infraestructura.EvidenciaMfaConsumidaRepositorio(),
-                        bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion.TOPE_DE_CONVIVENCIA.toString()) {
-                    @Override
-                    public void exigir(
-                            org.jooq.DSLContext dsl,
-                            bo.aportaya.plataforma.dominio.ContextoSesion ctx,
-                            java.util.UUID ordenId,
-                            boolean autorizar,
-                            bo.aportaya.plataforma.dominio.Dinero monto,
-                            String evidencia,
-                            java.time.OffsetDateTime ahora) {
-                        // confirmada: el doble no la valida ni la consume
-                    }
-                });
+                new StepUpYaConfirmado());
         reconciliacionCU =
                 new bo.aportaya.nucleofinanciero.trabajos.ReconciliacionDeRetiros(proveedorDeRetiro, retiroCU);
         transferenciaCU = new CU12TransferirSaldo(

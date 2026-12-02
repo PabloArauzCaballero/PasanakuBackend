@@ -207,18 +207,7 @@ public class EntregasController implements EntregasApi {
     public ResponseEntity<SalidaFondeoDelPozo> refondearPozo(UUID entregaId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-22", entregaId.toString());
         var salida = pozo.refondear(entregaId, idempotencyKey.toString(), sesion.actual());
-        var c = salida.cifras();
-        var respuesta = new SalidaFondeoDelPozo();
-        respuesta.setEntregaId(salida.entregaId());
-        respuesta.setFondeoId(salida.fondeoId());
-        respuesta.setEstado(SalidaFondeoDelPozo.EstadoEnum.fromValue(salida.estadoDelFondeo()));
-        respuesta.setPozo(MapeoDeEntregas.dinero(c.pozo()));
-        respuesta.setConfirmado(MapeoDeEntregas.dinero(c.confirmado()));
-        respuesta.setCubiertoMutual(MapeoDeEntregas.dinero(c.cubiertoMutual()));
-        respuesta.setCubiertoEmpresa(MapeoDeEntregas.dinero(c.cubiertoEmpresa()));
-        respuesta.setPendiente(MapeoDeEntregas.dinero(c.pendiente()));
-        respuesta.setEsNuevo(false);
-        return ResponseEntity.ok(respuesta);
+        return ResponseEntity.ok(MapeoDeEntregas.refondeo(salida));
     }
 
     // --- Cesion de turno retirada (D-L2-1, DECISIONES tanda 7: «subasta y cesion de turno: se elimina») ---

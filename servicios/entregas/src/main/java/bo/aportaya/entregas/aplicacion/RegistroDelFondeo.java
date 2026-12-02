@@ -137,16 +137,9 @@ public class RegistroDelFondeo {
             var previo = fondeos.delTurno(dsl, e.turnoId());
 
             if (previo.isPresent() && clave != null) {
-                var p = previo.get();
-                var yaPedido = fondeos.pedidoDeRefondeoPrevio(dsl, clave, p.entregaId(), ctx.usuarioId(), ahora);
-                if (yaPedido.isPresent()) {
-                    if (!yaPedido.get().equals(p.entregaId())) {
-                        throw new ErrorDeNegocio(
-                                CodigoError.de(22, 21),
-                                "Esa Idempotency-Key ya se uso para refondear otra entrega: cada pedido lleva la suya.");
-                    }
-                    // R10-05: el reintento del MISMO pedido. Nada se mide, escribe ni anuncia otra vez.
-                    return new Salida(p.entregaId(), p.id(), p.estado(), p.cifras(), false);
+                var reintento = PedidoDeRefondeo.reintento(dsl, fondeos, clave, previo.get(), ctx, ahora);
+                if (reintento.isPresent()) {
+                    return reintento.get();
                 }
             }
             if (previo.isPresent() && completarSiFalta) {
@@ -168,7 +161,7 @@ public class RegistroDelFondeo {
             }
             if (previo.isPresent()) {
                 var p = previo.get();
-                anunciarRefondeo(dsl, p, cifras, ctx);
+                PedidoDeRefondeo.anunciar(dsl, outbox, p, cifras, ctx, autorDe(ctx));
                 if (!fondeos.completar(dsl, p, cifras, corte, ahora, autorDe(ctx))) {
                     throw new ErrorDeNegocio(
                             CodigoError.de(22, 9), "Otro pedido movio el fondeo de ese turno primero: reintenta.");
@@ -266,26 +259,6 @@ public class RegistroDelFondeo {
                                 "pendiente", pendiente.toString(),
                                 "moneda", pendiente.moneda().name(),
                                 "incidenciaId", incidencia.toString()),
-                        UUID.fromString(ctx.traza().id())));
-    }
-
-    /** El rastro del refondeo: cifras de antes y de despues, y quien lo pidio. Va al outbox, en la misma transaccion. */
-    private void anunciarRefondeo(
-            DSLContext dsl, FondeoRepositorio.Fondeo antes, FondeoDelPozo.Resultado despues, ContextoSesion ctx) {
-        UUID autor = autorDe(ctx);
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        "entregas.pozo_refondeado",
-                        "entrega_fondo",
-                        antes.entregaId(),
-                        Map.of(
-                                "fondeoId", antes.id().toString(),
-                                "confirmadoAntes", antes.cifras().confirmado().toString(),
-                                "confirmadoDespues", despues.confirmado().toString(),
-                                "pendienteDespues", despues.pendiente().toString(),
-                                "moneda", despues.pozo().moneda().name(),
-                                "pedidoPor", autor == null ? "SISTEMA" : autor.toString()),
                         UUID.fromString(ctx.traza().id())));
     }
 

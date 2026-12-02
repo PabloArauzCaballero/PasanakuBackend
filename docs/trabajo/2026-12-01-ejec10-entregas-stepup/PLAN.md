@@ -162,7 +162,7 @@ fondeo es una escritura), Gherkin en la bóveda, rastro de lectura, y `ci_pasos.
 datos de la persona ni importes; el beneficiario lee SOLO su propia entrega; repetir el fondeo no reescribe cifras y el
 refondeo es un POST explícito que se rechaza después de autorizar.
 **DoD:** pruebas con rol real rojo→verde, matriz negativa, contrato 2.4.0, clientes regenerados, `ci_pasos.sh` sin fallos.
-**Estado:** A MEDIAS (H6.S4.M3 BLOQUEADO por decisión)
+**Estado:** HECHO (H6.S4.M3 cerrado por H7.S4.M1)
 
 Hechos: `CuentasBancariasController.java:51` hace `Traza.marcarCasoDeUso("CU-18", cuerpo.getEntidadFinanciera())`
 (`usr=` del MDC); `CU22LiquidarEntrega` loguea `neto=` y `CU28EmitirDesembolso` `monto=`. `RegistroDelFondeo.registrar`
@@ -187,7 +187,7 @@ la saga usa el refondeo explícito. B-34 → `turnoNumero` no existe en la répl
 | H6.S4.M2 | Gherkin de las pruebas de negocio nuevas en `docs/CasosDeUso` (CU-22, CU-28, CU-11) | `verificar_criterios` y `verificar_boveda` OK | scripts | HECHO (`evidencia/h6-ci-pasos.txt`, pasos 6 y 6d) |
 | H6.S5.M1 | `ci_pasos.sh` con el árbol commiteado | «FALLOS: ninguno» | `bash .../ci_pasos.sh` | HECHO (`evidencia/h6-ci-pasos.txt`) |
 | H6.S3.M3 | Política `pol_registro_acceso_datos_propio` (solo INSERT con consultor = afectado = sesión) por la fuente única: sin ella el rastro de la lectura propia viola RLS (hallado por la prueba con rol real) | rastro propio pasa; rastro de otro y SELECT rechazados | `generar_ddl.py` ×2 + `integrationTest --tests '*CU22MiCobroTest*'` | HECHO (`evidencia/h6-b34.txt`) |
-| H6.S4.M3 | Rastro de lectura de `GET /entregas` y `/entregas/{id}` del OPERADOR con el usuario afectado (90.2.7) | fila en `registro_acceso_datos` por lectura | prueba con rol real | BLOQUEADO — `DECISION_REQUIRED`: `usuario_afectado_id` es NOT NULL y `entregas` solo conoce `participante_id`; `grupos` no publica participante→usuario (ni en `turnos_asignados` ni por API). Destraba: decisión de Pablo/dueño de grupos entre (a) agregar `titularUsuarioId` al pacto `grupos-entregas-turnos-asignados` o (b) permitir afectado nulo en el registro compartido. No se simuló: la falta no es de un colaborador sino de qué dato es legítimo copiar entre servicios |
+| H6.S4.M3 | Rastro de lectura de `GET /entregas` y `/entregas/{id}` del OPERADOR con el usuario afectado (90.2.7) | fila en `registro_acceso_datos` por lectura | prueba con rol real | HECHO por H7.S4.M1 (R10-06): el afectado sale de la réplica de turnos (pacto v2, `titularUsuarioId`) o del título cedido; sin él, la fila no se muestra |
 | H6.S5.M2 | Lo que `ci_pasos.sh` encontró: catálogo de datos desactualizado (tablas del lote 1) y `*_STEP_UP_EXIGIDO_DESDE` sin valor en Compose | pasos 6i y 6h en verde | `ci_pasos.sh` | HECHO (`evidencia/h6-ci-pasos.txt`) |
 | H6.S5.M3 | Regresión `--rerun-tasks` de entregas y nucleo-financiero (check, test, webTest, integrationTest, testBarrido) | 0 fallos | `./gradlew ... --rerun-tasks` | HECHO (`evidencia/h6-regresion.txt`) |
 
@@ -199,7 +199,7 @@ beneficiario de esa entrega (o cuyo titular no se puede confirmar), entonces se 
 aunque el servidor falle; una cuenta autodeclarada nunca queda VERIFICADA; una evidencia step-up sirve para UN acto, de
 UN servicio, sobre UN recurso y UN monto; toda lectura de entregas del operador deja rastro con el afectado.
 **DoD:** pruebas con rol real rojo→verde por hallazgo, `ci_pasos.sh` «FALLOS: ninguno», regresión `--rerun-tasks`.
-**Estado:** EN CURSO
+**Estado:** HECHO (con dependencias declaradas de grupos, identidad y una decisión de negocio; ver REPORTE)
 
 Hechos (descubrimiento): `CondicionesDeEmision.java:64` solo mira estado y enfriamiento de la cuenta; el trigger
 `fn_des_validar_cuenta_destino` (Restricciones.md, R-DES-02) igual. `entregas` conoce al beneficiario solo como
@@ -238,4 +238,4 @@ Decisiones:
 | H7.S5.M3 | R10-07: núcleo `local` valida la evidencia de operador con el JWKS real | prueba del bean | `test` dirigido | HECHO (`ArranqueTest` perfil test: `EvidenciaDeOperadorJwt`; `h7-nucleo-verde.txt`) |
 | H7.S5.M4 | R10-09: cambio de semántica declarado (changelog + corte) en los dos contratos | `ci_pasos` | revisión + gates | HECHO (entregas 2.5.0 y núcleo 1.7.0 con «CAMBIOS DE SEMANTICA DECLARADOS COMO INCOMPATIBLES»; contrato step-up v2 propuesto a identidad; `h7-artefactos.txt`) |
 | H7.S5.M5 | Bajas: R10-08 retirar los caminos sin step-up; R10-11 `puedeDecidir`; R10-10/12/13 registradas | pruebas | suites | HECHO (R10-08: el camino sin clave pasa por el step-up; R10-11 `h7-r1011.txt`; R10-10/12/13 registradas en el reporte) |
-| H7.S6.M1 | `ci_pasos.sh` + regresión `--rerun-tasks` + evidencia 91.6 + reporte + push + aviso | «FALLOS: ninguno», 0 fallos | comandos | TODO |
+| H7.S6.M1 | `ci_pasos.sh` + regresión `--rerun-tasks` + evidencia 91.6 + reporte + push + aviso | «FALLOS: ninguno», 0 fallos | comandos | HECHO (`evidencia/h7-ci-pasos.txt`, `h7-regresion.txt`, `h7-dinero-91-6.txt`, `h7-esquema.txt`) |
