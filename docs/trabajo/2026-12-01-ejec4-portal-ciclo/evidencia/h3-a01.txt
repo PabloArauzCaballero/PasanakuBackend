@@ -1,0 +1,30 @@
+[WebServer] ▲ [WARNING] NG8113: Campo is not used within the template of AbrirCaso [plugin angular-compiler]
+[WebServer] 
+[WebServer]     /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+[WebServer]       22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+[WebServer]          ╵                      ~~~~~
+[WebServer] 
+[WebServer] 
+
+Running 18 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/visual-cuenta.e2e.ts:60:9 › invitación cargando — movil × light (583ms)
+  ✓   2 [chromium] › e2e/visual-cuenta.e2e.ts:73:9 › invitación errores por campo — movil × light (602ms)
+  ✓   3 [chromium] › e2e/visual-cuenta.e2e.ts:87:9 › invitación código QR — movil × light (596ms)
+  ✓   4 [chromium] › e2e/visual-cuenta.e2e.ts:60:9 › invitación cargando — movil × dark (421ms)
+  ✓   5 [chromium] › e2e/visual-cuenta.e2e.ts:73:9 › invitación errores por campo — movil × dark (577ms)
+  ✓   6 [chromium] › e2e/visual-cuenta.e2e.ts:87:9 › invitación código QR — movil × dark (660ms)
+  ✓   7 [chromium] › e2e/visual-cuenta.e2e.ts:60:9 › invitación cargando — tablet × light (509ms)
+  ✓   8 [chromium] › e2e/visual-cuenta.e2e.ts:73:9 › invitación errores por campo — tablet × light (679ms)
+  ✓   9 [chromium] › e2e/visual-cuenta.e2e.ts:87:9 › invitación código QR — tablet × light (660ms)
+  ✓  10 [chromium] › e2e/visual-cuenta.e2e.ts:60:9 › invitación cargando — tablet × dark (492ms)
+  ✓  11 [chromium] › e2e/visual-cuenta.e2e.ts:73:9 › invitación errores por campo — tablet × dark (530ms)
+  ✓  12 [chromium] › e2e/visual-cuenta.e2e.ts:87:9 › invitación código QR — tablet × dark (671ms)
+  ✓  13 [chromium] › e2e/visual-cuenta.e2e.ts:60:9 › invitación cargando — escritorio × light (659ms)
+  ✓  14 [chromium] › e2e/visual-cuenta.e2e.ts:73:9 › invitación errores por campo — escritorio × light (797ms)
+  ✓  15 [chromium] › e2e/visual-cuenta.e2e.ts:87:9 › invitación código QR — escritorio × light (1.0s)
+  ✓  16 [chromium] › e2e/visual-cuenta.e2e.ts:60:9 › invitación cargando — escritorio × dark (655ms)
+  ✓  17 [chromium] › e2e/visual-cuenta.e2e.ts:73:9 › invitación errores por campo — escritorio × dark (884ms)
+  ✓  18 [chromium] › e2e/visual-cuenta.e2e.ts:87:9 › invitación código QR — escritorio × dark (1.1s)
+
+  18 passed (48.9s)

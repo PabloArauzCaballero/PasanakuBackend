@@ -79,7 +79,7 @@ describe('Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el p
     expect(c['errorDe']('cupoId')).toContain('8-4-4-4-12')
     expect(c['errorDe']('grupoId')).toBe('')
     expect(c['errorMetodo']()).toContain('Elegí')
-    expect(c['errorFecha']()).toContain('fecha real')
+    expect(c['errorFecha']()).toContain('fecha válida')
   })
 
   it('inválido: 422 AP-CU22-07 va al campo «Periodo», traducido, y lo escrito se conserva', () => {

@@ -38,6 +38,7 @@ describe('Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la or
     f.detectChanges()
     expect(texto(f)).toContain('Orden emitida.')
     expect(texto(f)).toContain(U(30))
+    expect(texto(f)).not.toContain('CREADA')
     expect(texto(f)).toContain('Nadie la cierra a mano')
   })
 
@@ -77,6 +78,16 @@ describe('Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la or
     rechazo(http.expectOne(`${GW}/desembolsos`), 422, 'AP-CU28-02')
     f.detectChanges()
     expect(c['errorDe']('cuentaDestinoId')).toContain('ventana de enfriamiento')
+    expect(texto(f)).not.toContain('CRUDO-DEL-SERVIDOR')
+  })
+
+  it('límite real: repetir con OTRA clave (409 R-DES-01, una orden viva por entrega) se explica sin mostrar el error crudo', () => {
+    const { f, c, llenar } = montar()
+    llenar()
+    c['emitir']()
+    rechazo(http.expectOne(`${GW}/desembolsos`), 409, 'R-DES-01')
+    f.detectChanges()
+    expect(texto(f)).toContain('ya tiene su orden de desembolso viva')
     expect(texto(f)).not.toContain('CRUDO-DEL-SERVIDOR')
   })
 })

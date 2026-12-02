@@ -46,7 +46,8 @@ type Paso = (typeof PASOS)[number]
     .avisos { display: flex; flex-direction: column; gap: var(--s2); color: var(--text-2); }
     .avisos p { margin: 0; }
     .tarjeta { display: flex; flex-direction: column; gap: var(--s5); min-width: 0; padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
-    ap-selector-segmentado { align-self: flex-start; }
+    /* A 390 px los tres pasos no entran en una fila: el control se parte en dos filas en vez de desbordar. */
+    ap-selector-segmentado { align-self: flex-start; flex-wrap: wrap; }
   `,
 })
 export class MesaDeEntrega {

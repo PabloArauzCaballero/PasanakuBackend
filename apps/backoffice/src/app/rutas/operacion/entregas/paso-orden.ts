@@ -9,6 +9,7 @@ import { senalDeRed } from '../../../nucleo/senal-de-red'
 import { Sesion } from '../../../nucleo/sesion'
 import { crearMesaDeEntrega, ES_UUID, GLOSA_MAXIMA, type EntradaOrdenDesembolso, type SalidaOrdenDesembolso } from './dominio/cu22-cu28-mesa-de-entrega'
 import { EnvioDeMesa } from './dominio/envio-de-mesa'
+import { textosDesembolsos } from '../desembolsos/textos'
 import { textosEntregas } from './textos'
 
 const IDS = ['entregaId', 'proveedorId', 'cuentaDestinoId'] as const
@@ -36,7 +37,7 @@ type Id = (typeof IDS)[number]
       <ap-alerta tono="ok">{{ r.esNueva ? t.nueva : t.repetida }} {{ cierre }}</ap-alerta>
       <dl class="datos">
         <dt>{{ t.ordenId }}</dt><dd><code class="id">{{ r.ordenId }}</code></dd>
-        <dt>{{ t.estado }}</dt><dd>{{ r.estado }}</dd>
+        <dt>{{ t.estado }}</dt><dd>{{ estadoDe(r) }}</dd>
         <dt>{{ t.intentos }}</dt><dd>{{ r.intentos }}</dd>
       </dl>
       <div class="acciones"><a class="enlace" routerLink="/operacion/desembolsos">{{ irADesembolsos }}</a></div>
@@ -90,6 +91,12 @@ export class PasoOrden {
       const inicial = this.entregaInicial()
       if (inicial) this.valores.entregaId.set(inicial)
     })
+  }
+
+  /** El estado de la orden en palabras, con los mismos textos de la bandeja de desembolsos. */
+  protected estadoDe(r: SalidaOrdenDesembolso): string {
+    const estados: Readonly<Record<string, string>> = textosDesembolsos.estados
+    return estados[String(r.estado)] ?? String(r.estado)
   }
 
   protected errorDe(campo: string): string {
