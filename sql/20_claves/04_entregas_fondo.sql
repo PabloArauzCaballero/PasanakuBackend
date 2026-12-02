@@ -179,6 +179,16 @@ ALTER TABLE entregas.orden_desembolso
   ADD CONSTRAINT fk_orden_desembolso_proveedor_id
   FOREIGN KEY (proveedor_id) REFERENCES aportes.proveedor_pago (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE entregas.pedido_refondeo DROP CONSTRAINT IF EXISTS fk_pedido_refondeo_entrega_id;
+ALTER TABLE entregas.pedido_refondeo
+  ADD CONSTRAINT fk_pedido_refondeo_entrega_id
+  FOREIGN KEY (entrega_id) REFERENCES entregas.entrega_fondo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE entregas.pedido_refondeo DROP CONSTRAINT IF EXISTS fk_pedido_refondeo_pedido_por;
+ALTER TABLE entregas.pedido_refondeo
+  ADD CONSTRAINT fk_pedido_refondeo_pedido_por
+  FOREIGN KEY (pedido_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE entregas.puja_subasta DROP CONSTRAINT IF EXISTS fk_puja_subasta_subasta_cupo_id;
 ALTER TABLE entregas.puja_subasta
   ADD CONSTRAINT fk_puja_subasta_subasta_cupo_id

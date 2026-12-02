@@ -200,7 +200,7 @@ public class EntregasController implements EntregasApi {
     @Permiso("ENTREGA_EJECUTAR")
     public ResponseEntity<SalidaFondeoDelPozo> refondearPozo(UUID entregaId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-22", entregaId.toString());
-        var salida = pozo.refondear(entregaId, sesion.actual());
+        var salida = pozo.refondear(entregaId, idempotencyKey.toString(), sesion.actual());
         var c = salida.cifras();
         var respuesta = new SalidaFondeoDelPozo();
         respuesta.setEntregaId(salida.entregaId());

@@ -604,6 +604,19 @@ entity "evidencia_step_up_entrega" as evidsuent {
 }
 
 ' ----------------------------------------------------------------------------
+'  R10-05 (EJEC10): cada pedido de refondeo con su Idempotency-Key. El reintento con la
+'  misma clave devuelve el fondeo como esta y no escribe ni anuncia otra vez.
+' ----------------------------------------------------------------------------
+entity "pedido_refondeo" as pedrefondeo {
+  * id : UUID <<PK>>
+  --
+  clave_idempotencia : VARCHAR(80) <<UQ, un refondeo por clave>>
+  # entrega_id : UUID <<FK, IDX>>
+  # pedido_por : UUID <<FK>>
+  pedido_en : TIMESTAMPTZ
+}
+
+' ----------------------------------------------------------------------------
 '  F3.L2.M01: copia de lectura de los turnos que publica grupos (grupos.turnos_asignados).
 '  Dato replicado (regla 98.4): sin FK a otro esquema; solo dice que turno cobra en cada
 '  periodo. El dinero se decide con el recaudo de aportes, nunca con esta copia.

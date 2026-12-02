@@ -147,6 +147,16 @@ abstract class BaseDeEntregas {
                     }
 
                     @Override
+                    public Salida refondear(
+                            Entrada e,
+                            bo.aportaya.entregas.dominio.FondeoDelPozo.Resultado cifras,
+                            java.time.OffsetDateTime corte,
+                            ContextoSesion ctx,
+                            String clave) {
+                        return transaccion.execute(t -> super.refondear(e, cifras, corte, ctx, clave));
+                    }
+
+                    @Override
                     public java.util.Optional<CU22EntregarPozoCompleto.Entrada> entradaDe(
                             java.util.UUID entregaId, ContextoSesion ctx) {
                         return transaccion.execute(t -> super.entradaDe(entregaId, ctx));

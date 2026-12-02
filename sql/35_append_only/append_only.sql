@@ -233,6 +233,11 @@ CREATE TRIGGER tg_parametro_congelado_grupo_append_only
   BEFORE UPDATE OR DELETE ON tarifas.parametro_congelado_grupo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_pedido_refondeo_append_only ON entregas.pedido_refondeo;
+CREATE TRIGGER tg_pedido_refondeo_append_only
+  BEFORE UPDATE OR DELETE ON entregas.pedido_refondeo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_recuperacion_respaldo_append_only ON garantia.recuperacion_respaldo;
 CREATE TRIGGER tg_recuperacion_respaldo_append_only
   BEFORE UPDATE OR DELETE ON garantia.recuperacion_respaldo

@@ -369,6 +369,18 @@ que un organizador tenga que acordarse. Como todo grupo tiene un organizador hum
 
 *Fuente: B-20 (EJEC10, 2026-12-02); `servicios/entregas/.../EvidenciaStepUpRepositorio.java`.*
 
+### `PedidoRefondeo` / `pedido_refondeo`
+
+**Qué es.** Cada pedido de refondeo de una entrega (`POST /entregas/{id}/refondeo`) con la `Idempotency-Key` que lo identifica y quién lo pidió.
+
+**Para qué sirve (negocio).** Que un operador pueda reintentar el pedido (la red falló, apretó dos veces) sin que el pozo se vuelva a medir ni se anuncie dos veces: el reintento recibe el fondeo como está.
+
+**Por qué debe existir.** El refondeo reescribe cifras de dinero y emite `entregas.pozo_refondeado`; una operación de dinero sin clave de idempotencia está prohibida (regla 91.1.4). REV-10 (R10-05) reprodujo dos refondeos del mismo pedido con dos eventos.
+
+**A nivel de sistema.** `clave_idempotencia` única (`uq_pedido_refondeo_clave_idempotencia`): el `INSERT ... ON CONFLICT DO NOTHING` en la transacción del refondeo es la barrera, no un `SELECT` previo. La misma clave sobre otra entrega se rechaza (AP-CU22-21). Append-only; `svc_entregas` solo inserta y lee.
+
+*Fuente: R10-05 (EJEC10, 2026-12-02); `servicios/entregas/.../FondeoRepositorio.java`.*
+
 ### `TurnoDelGrupo` / `turno_del_grupo`
 
 **Qué es.** La copia que guarda `entregas` de los turnos que publica `grupos`: qué turno cobra el pozo de cada periodo, de qué cupo y quién era el titular cuando `grupos` lo publicó.

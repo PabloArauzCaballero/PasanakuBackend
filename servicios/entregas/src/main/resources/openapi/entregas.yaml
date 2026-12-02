@@ -25,12 +25,14 @@
 #   AP-CU22-04  SEGREGACION_INCUMPLIDA · quien ejecuta autorizo (R-SEG-04)
 #   AP-CU22-05  NETO_NEGATIVO         · las deducciones superan la bolsa
 #   AP-CU22-13  STEP_UP_REQUERIDO     · autorizar sin evidenciaMfa (obligatoria desde el fin de la convivencia, 2.3.0)
-#   AP-CU22-14  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, de otro proposito o ya usada (2.3.0)
+#   AP-CU22-14  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, ya usada, o de otro acto, entrega o monto (2.3.0; atada en 2.5.0, R10-03)
 #   AP-CU22-15  FILTRO_DE_LISTADO_INVALIDO · bandeja y estados juntos, estado desconocido o cursor a medias (2.3.0)
 #   AP-CU22-16  ENTREGA_NO_ENCONTRADA · la entrega no existe (404, 2.3.0)
 #   AP-CU22-17  FONDEO_CERRADO        · refondeo de una entrega ya autorizada o mas alla: el monto firmado no cambia (2.4.0)
 #   AP-CU22-18  PERTENENCIA_NO_CONFIRMADA · grupos no confirmo la participacion de quien consulta su cobro (503, 2.4.0)
 #   AP-CU22-19  NO_ES_INTEGRANTE      · quien consulta su cobro no integra ese grupo (403, 2.4.0)
+#   AP-CU22-20  TITULAR_NO_CONFIRMADO · la lectura del operador no puede registrar a quien afecta (R10-06): no se muestra
+#   AP-CU22-21  CLAVE_DE_OTRO_REFONDEO · la Idempotency-Key ya se uso para refondear otra entrega (R10-05)
 #
 # CU-28 · Emitir la orden de desembolso y ejecutar el intento
 #   AP-CU28-01  ENTREGA_NO_AUTORIZADA · la entrega no esta autorizada
@@ -47,7 +49,9 @@
 #   AP-CU28-09  ORDEN_VIVA_EXISTENTE  · 409: la entrega ya tiene una orden viva y el pedido trae OTRA clave
 #               (R-DES-01; antes salia 409 «R-DES-01», fuera del contrato) (2.3.0)
 #   AP-CU28-10  STEP_UP_REQUERIDO     · emitir sin evidenciaMfa (obligatoria desde el fin de la convivencia, 2.3.0)
-#   AP-CU28-11  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, de otro proposito o ya usada (2.3.0)
+#   AP-CU28-11  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, de otro proposito ya usada, o de otro acto, entrega o monto (2.3.0; atada en 2.5.0, R10-03)
+#   AP-CU28-12  CUENTA_NO_ES_DEL_BENEFICIARIO · la cuenta destino no es del beneficiario de la entrega (R10-01, 2.5.0)
+#   AP-CU28-13  TITULAR_NO_CONFIRMADO · no se puede confirmar el usuario del titular del cobro: no se paga (R10-01, 2.5.0)
 #   AP-CU22-04  SEGREGACION_INCUMPLIDA · tambien en CU-28 desde 2.3.0: quien autorizo la entrega no emite su orden
 #
 # CU-22 (pozo completo) · Fondear el pozo con la caja confirmada (el respaldo empresarial se retiro, F2.L2.M01)

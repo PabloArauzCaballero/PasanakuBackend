@@ -79,6 +79,12 @@ CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_entrega_usuario_id
 CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_entrega_entrega_id
   ON entregas.evidencia_step_up_entrega (entrega_id);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pedido_refondeo_clave_idempotencia
+  ON entregas.pedido_refondeo (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_pedido_refondeo_entrega_id
+  ON entregas.pedido_refondeo (entrega_id);
+
 CREATE INDEX IF NOT EXISTS ix_turno_del_grupo_grupo_id
   ON entregas.turno_del_grupo (grupo_id);
 

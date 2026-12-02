@@ -111,7 +111,8 @@ class CU22RefondeoTest extends BaseDeEntregas {
         aportesConfirma(e, "6000.00");
         ContextoSesion tesoreria = operador();
 
-        var salida = comoServicio(() -> pozoCU.refondear(entregaId, tesoreria));
+        var salida =
+                comoServicio(() -> pozoCU.refondear(entregaId, UUID.randomUUID().toString(), tesoreria));
 
         assertThat(salida.estadoDelFondeo()).isEqualTo("FONDEADO");
         assertThat(confirmado(entregaId)).isEqualByComparingTo("6000.00");
@@ -134,9 +135,11 @@ class CU22RefondeoTest extends BaseDeEntregas {
         aportesConfirma(e, "5000.00");
         UUID entregaId = fondear(e, operador());
         aportesConfirma(e, "6000.00");
-        var primera = comoServicio(() -> pozoCU.refondear(entregaId, operador()));
+        var primera =
+                comoServicio(() -> pozoCU.refondear(entregaId, UUID.randomUUID().toString(), operador()));
 
-        var segunda = comoServicio(() -> pozoCU.refondear(entregaId, operador()));
+        var segunda =
+                comoServicio(() -> pozoCU.refondear(entregaId, UUID.randomUUID().toString(), operador()));
 
         assertThat(segunda.fondeoId()).isEqualTo(primera.fondeoId());
         assertThat(segunda.estadoDelFondeo()).isEqualTo("FONDEADO");
@@ -153,7 +156,8 @@ class CU22RefondeoTest extends BaseDeEntregas {
         comoServicio(() -> entregaCU.autorizar(entregaId, null, operador()));
         aportesConfirma(e, "5500.00"); // aportes cambio de opinion despues de la firma
 
-        assertThatThrownBy(() -> comoServicio(() -> pozoCU.refondear(entregaId, operador())))
+        assertThatThrownBy(() -> comoServicio(
+                        () -> pozoCU.refondear(entregaId, UUID.randomUUID().toString(), operador())))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         x -> assertThat(x.codigo().valor()).isEqualTo("AP-CU22-17"));
@@ -164,7 +168,8 @@ class CU22RefondeoTest extends BaseDeEntregas {
     @Test
     @DisplayName("rls · R4-17 · refondear una entrega que no existe: AP-CU22-16")
     void entregaInexistente() {
-        assertThatThrownBy(() -> comoServicio(() -> pozoCU.refondear(UUID.randomUUID(), operador())))
+        assertThatThrownBy(() -> comoServicio(() ->
+                        pozoCU.refondear(UUID.randomUUID(), UUID.randomUUID().toString(), operador())))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         x -> assertThat(x.codigo().valor()).isEqualTo("AP-CU22-16"));

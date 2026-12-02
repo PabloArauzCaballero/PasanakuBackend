@@ -71,7 +71,7 @@ class RefondeoWebTest {
     void refondea() throws Exception {
         var cifras = new FondeoDelPozo.Resultado(
                 bob("6000.00"), bob("6000.00"), bob("0.00"), bob("0.00"), bob("0.00"), bob("0.00"));
-        when(pozo.refondear(eq(ENTREGA), any()))
+        when(pozo.refondear(eq(ENTREGA), eq(CLAVE), any()))
                 .thenReturn(new RegistroDelFondeo.Salida(ENTREGA, UUID.randomUUID(), "FONDEADO", cifras, false));
         mvc.perform(post("/entregas/{id}/refondeo", ENTREGA)
                         .with(Sesiones.como("BACKOFFICE", "ENTREGA_EJECUTAR"))
@@ -84,7 +84,7 @@ class RefondeoWebTest {
     @Test
     @DisplayName("R4-17 · entrega ya autorizada: 422 AP-CU22-17 sin esconderlo")
     void cerrado() throws Exception {
-        when(pozo.refondear(eq(ENTREGA), any()))
+        when(pozo.refondear(eq(ENTREGA), eq(CLAVE), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(22, 17), "La entrega esta AUTORIZADA."));
         mvc.perform(post("/entregas/{id}/refondeo", ENTREGA)
                         .with(Sesiones.como("BACKOFFICE", "ENTREGA_EJECUTAR"))
