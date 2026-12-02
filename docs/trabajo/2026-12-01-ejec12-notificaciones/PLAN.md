@@ -233,6 +233,46 @@ réplica de CI quedan sin rojos.
 | H8.S6.M1 | Regresión `--rerun-tasks` de `comun-mensajeria` + `notificaciones` (todos sus corredores) | 0 fallos | salida pegada | HECHO (`evidencia/H8-S6-M1-regresion.txt`: 1.ª roja por `BarridoTest` 308 líneas → partida; 2.ª 269 pruebas, 0 fallos) |
 | H8.S6.M2 | Réplica de CI (`ci_pasos.sh`) | «FALLOS: ninguno» | salida pegada | HECHO (`evidencia/H8-S6-M2-ci-pasos.txt`: 15 pasos exit=0, «FALLOS: ninguno», sin diff) |
 
+## H9 — REV-12 3.ª pasada (`origin/claude/mvp-rev12-notificaciones`, INFORME 2026-12-02 @ 5c8a01621: FAIL 0 A · 1 M · 3 B) — EJEC-12 relevo c, nube
+**CA:** Dado el informe de la 3.ª pasada, cuando se corre `ColaMuertaSinAutoCreateKafkaTest` diez veces seguidas con
+`--rerun-tasks` y la regresión entera, entonces todas en verde sin subir timeouts, sin reintentos y sin debilitar
+aserciones; R12-20 y R12-21 corregidos o registrados; R12-19 registrado (su prueba vive en aportes, fuera del lote).
+**DoD:** 10 corridas pegadas; regresión `--rerun-tasks` de `comun-mensajeria` + `notificaciones`; `ci_pasos.sh`
+«FALLOS: ninguno». **Estado:** EN CURSO
+
+Causa de R12-18 (demostrada por REV-12, INFORME §3): los dos tópicos de la prueba comparten UN `@KafkaListener` (un
+consumidor). Cada fallo al publicar en la DLT inexistente hace que `DefaultErrorHandler` re-busque TODAS las particiones
+del lote; si el lote trae primero al tópico SIN DLT, `bueno-1` del tópico CON DLT no se procesa nunca. Corrección de raíz:
+un oyente (un `groupId`, un contenedor) por tópico, que es lo que la prueba quería afirmar (lo que pasa en UNA cola).
+
+### H9.S1 — R12-18 (Media): prueba determinista
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H9.S1.M1 | `ColaMuertaSinAutoCreateKafkaTest`: un `@KafkaListener` con su `groupId` por tópico; las aserciones y los topes, intactos | el tópico CON DLT avanza aunque el SIN DLT esté trabado, en cualquier orden de lote | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks` verde | TODO |
+| H9.S1.M2 | Diez corridas seguidas | 10/10 verdes | bucle de 10 × el comando de M1, salida pegada | TODO |
+
+### H9.S2 — R12-20 (Baja): la frase del producto
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H9.S2.M1 | Javadoc de `ConfiguracionMensajeria`/`VerificadorDeColasMuertas`/la prueba y REPORTE dicen lo que pasa: sin la DLT de un tópico puede detenerse TODO el oyente (todos sus tópicos), no solo esa partición | `grep` sin la frase vieja; compila | `./gradlew :plataforma:comun-mensajeria:compileJava` + grep | TODO |
+
+### H9.S3 — R12-21 (Baja): respaldo de canales
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H9.S3.M1 | (a) un envío externo que va a la cola muerta deja su notificación `FALLIDA` aunque no haya respaldo pendiente | sin respaldo: notificación `FALLIDA`, no `EN_COLA` | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Canales*"` (caso nuevo, rojo antes) | TODO |
+| H9.S3.M2 | (b) los eventos de outbox del respaldo resuelto desde CU-83 llevan el `correlation_id` de la notificación original, no la traza del lote | el evento `notificacion_encolada` del respaldo tiene el `correlation_id` del cobro | mismo comando (caso nuevo, rojo antes) | TODO |
+
+### H9.S4 — R12-19 (Baja): prueba de contrato del lado productor
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H9.S4.M1 | Registrar en el REPORTE que la prueba productora del pacto v2 va en aportes (EJEC-8), fuera de este lote | figura en Pendiente con dueño | `grep -n R12-19 REPORTE.md` | TODO |
+
+### H9.S5 — Cierre
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H9.S5.M1 | Regresión `--rerun-tasks` de `comun-mensajeria` + `notificaciones` | 0 fallos | salida pegada | TODO |
+| H9.S5.M2 | Réplica de CI (`ci_pasos.sh`) | «FALLOS: ninguno» | salida pegada | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

@@ -36,9 +36,10 @@ import org.testcontainers.kafka.KafkaContainer;
  * <ul>
  *   <li>Con la DLT creada (lo que hace ahora {@code crear-topicos.sh} desde {@code listar_topicos.py}): el mensaje que
  *       falla va a la DLT y el que viene DETRAS se procesa.
- *   <li>Sin la DLT: la particion se detiene (no se pierde nada), pero ya no en silencio: el verificador la nombra al
- *       arrancar y {@code aportaya.kafka.cola_muerta.fallo_publicacion} sube con cada intento. Al crear la DLT se
- *       destraba sola.
+ *   <li>Sin la DLT: el oyente de ese topico se detiene (no se pierde nada), pero ya no en silencio: el verificador la
+ *       nombra al arrancar y {@code aportaya.kafka.cola_muerta.fallo_publicacion} sube con cada intento. Al crear la DLT
+ *       se destraba sola. R12-20: se detiene el OYENTE entero (todos los topicos que escucha), no solo la particion;
+ *       por eso aca cada topico tiene su oyente.
  * </ul>
  *
  * <p>Broker propio (no el compartido de {@code BaseDePrueba}, que crea topicos solo). {@code @Timeout(240s)}.
@@ -111,14 +112,30 @@ class ColaMuertaSinAutoCreateKafkaTest {
         }
     }
 
+    /**
+     * R12-18 (REV-12 3.a pasada) · UN oyente (un {@code groupId}, un contenedor, un consumidor) POR topico. Antes los dos
+     * topicos compartian un solo {@code @KafkaListener}: cada fallo al publicar en la DLT inexistente hace que
+     * {@code DefaultErrorHandler} re-busque TODAS las particiones del lote, y si el lote traia primero al topico SIN DLT,
+     * {@code bueno-1} del topico CON DLT no se procesaba nunca (rojo intermitente, segun el orden de las particiones).
+     * Lo que esta prueba afirma es lo que pasa en UNA cola; mezclar dos colas en un consumidor es el riesgo R12-20, que
+     * en produccion mitigan {@code crear-topicos.sh} y {@link VerificadorDeColasMuertas}.
+     */
     static class Oyentes {
         @KafkaListener(
-                topics = {
-                    "#{T(bo.aportaya.plataforma.mensajeria.ColaMuertaSinAutoCreateKafkaTest).conDlt()}",
-                    "#{T(bo.aportaya.plataforma.mensajeria.ColaMuertaSinAutoCreateKafkaTest).sinDlt()}"
-                },
-                groupId = "sin-auto-create")
-        void procesar(org.apache.kafka.clients.consumer.ConsumerRecord<String, String> r) {
+                topics = "#{T(bo.aportaya.plataforma.mensajeria.ColaMuertaSinAutoCreateKafkaTest).conDlt()}",
+                groupId = "sin-auto-create-con-dlt")
+        void conDlt(org.apache.kafka.clients.consumer.ConsumerRecord<String, String> r) {
+            procesar(r);
+        }
+
+        @KafkaListener(
+                topics = "#{T(bo.aportaya.plataforma.mensajeria.ColaMuertaSinAutoCreateKafkaTest).sinDlt()}",
+                groupId = "sin-auto-create-sin-dlt")
+        void sinDlt(org.apache.kafka.clients.consumer.ConsumerRecord<String, String> r) {
+            procesar(r);
+        }
+
+        private static void procesar(org.apache.kafka.clients.consumer.ConsumerRecord<String, String> r) {
             if (r.value().startsWith("malo")) {
                 throw new IllegalArgumentException("ilegible");
             }
