@@ -1,15 +1,36 @@
 import { HttpClient } from '@angular/common/http'
 import { inject } from '@angular/core'
-import type { Observable } from 'rxjs'
+import { firstValueFrom, type Observable } from 'rxjs'
+import type { AtaduraDeDinero } from '../../../sistemas/dominio/paso-de-seguridad-v2'
 import type { EntradaFondeoDelPozo } from 'clientes/angular/entregas/model/entradaFondeoDelPozo'
-import type { EntradaOrdenDesembolso } from 'clientes/angular/entregas/model/entradaOrdenDesembolso'
+import type { EntradaOrdenDesembolso as EntradaOrdenDesembolsoGenerada } from 'clientes/angular/entregas/model/entradaOrdenDesembolso'
 import type { SalidaAutorizacion } from 'clientes/angular/entregas/model/salidaAutorizacion'
 import type { SalidaFondeoDelPozo } from 'clientes/angular/entregas/model/salidaFondeoDelPozo'
 import type { SalidaOrdenDesembolso } from 'clientes/angular/entregas/model/salidaOrdenDesembolso'
 import { GATEWAY } from '../../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../../nucleo/idempotencia.interceptor'
 
-export type { EntradaFondeoDelPozo, EntradaOrdenDesembolso, SalidaAutorizacion, SalidaFondeoDelPozo, SalidaOrdenDesembolso }
+export type { EntradaFondeoDelPozo, SalidaAutorizacion, SalidaFondeoDelPozo, SalidaOrdenDesembolso }
+
+/**
+ * DOBLE DECLARADO (regla 65) de `entregas.yaml` 2.5+ (EJEC-10, B-20/R10-03), no integrado en esta rama: el cliente
+ * generado es 2.2.0. Se borra al integrar y regenerar. Solo los campos de `VistaDeEntrega` que esta pantalla usa, con
+ * los nombres y tipos del contrato; `evidenciaMfa` en `EntradaAutorizacionEntrega` y `EntradaOrdenDesembolso`.
+ */
+export type VistaDeEntregaParaFirmar = {
+  entregaId: string
+  estado: string
+  neto: { monto: string; moneda: 'BOB' | 'USD' }
+  moneda: 'BOB' | 'USD'
+  puedoAutorizar: boolean
+  puedoEmitir: boolean
+}
+export type EntradaOrdenDesembolso = EntradaOrdenDesembolsoGenerada & { evidenciaMfa?: string }
+
+/** La firma de la mesa (step-up v2): recurso = la entrega, monto = su neto (`entregas.yaml` 2.5.0, R10-03). */
+export function ataduraDeEntrega(vista: VistaDeEntregaParaFirmar, acto: 'AUTORIZAR_ENTREGA' | 'EMITIR_DESEMBOLSO'): AtaduraDeDinero {
+  return { acto, recurso: vista.entregaId, monto: vista.neto.monto, moneda: vista.neto.moneda }
+}
 
 /**
  * CU-22 / CU-28 · la mesa de entrega, sobre `entregas.yaml` 2.2.0. Solo las tres operaciones VIGENTES:
@@ -22,7 +43,8 @@ export type { EntradaFondeoDelPozo, EntradaOrdenDesembolso, SalidaAutorizacion, 
  *
  * `liquidarEntrega`, `ejecutarEntrega` y `anotarRespuestaDesembolso` responden 410 (retiradas): no se llaman. La entrega
  * queda ENTREGADA cuando el proveedor acredita el desembolso con su aviso firmado; ninguna persona la cierra a mano.
- * El contrato no publica una lectura de entregas: la mesa trabaja con el identificador y con lo que devuelve el fondeo.
+ * B-59 · `consultarEntrega` (`GET /entregas/{id}`, 2.3.0) da el neto que se firma; autorizar y emitir llevan la evidencia
+ * step-up v2 (`evidenciaMfa`) atada a la entrega y a ese neto.
  */
 export const METODOS_DE_DESEMBOLSO = ['TRANSFERENCIA_BANCARIA', 'BILLETERA_MOVIL', 'QR_ENVIO', 'COMPENSACION_INTERNA'] as const
 
@@ -42,7 +64,8 @@ export function esFechaDeCalendario(texto: string): boolean {
 
 export type MesaDeEntrega = {
   fondear: (entrada: EntradaFondeoDelPozo) => Observable<SalidaFondeoDelPozo>
-  autorizar: (entregaId: string) => Observable<SalidaAutorizacion>
+  consultar: (entregaId: string) => Promise<VistaDeEntregaParaFirmar>
+  autorizar: (entregaId: string, evidenciaMfa: string) => Observable<SalidaAutorizacion>
   emitir: (entrada: EntradaOrdenDesembolso) => Observable<SalidaOrdenDesembolso>
 }
 
@@ -56,7 +79,8 @@ export function crearMesaDeEntrega(): MesaDeEntrega {
   const gateway = inject(GATEWAY)
   return {
     fondear: (entrada) => http.post<SalidaFondeoDelPozo>(`${gateway}/entregas/pozo-completo`, entrada, { context: contextoIdempotente() }),
-    autorizar: (entregaId) => http.post<SalidaAutorizacion>(`${gateway}/entregas/${entregaId}/autorizacion`, null),
+    consultar: (entregaId) => firstValueFrom(http.get<VistaDeEntregaParaFirmar>(`${gateway}/entregas/${entregaId}`)),
+    autorizar: (entregaId, evidenciaMfa) => http.post<SalidaAutorizacion>(`${gateway}/entregas/${entregaId}/autorizacion`, { evidenciaMfa }),
     emitir: (entrada) => http.post<SalidaOrdenDesembolso>(`${gateway}/desembolsos`, entrada, { context: contextoIdempotente() }),
   }
 }
