@@ -126,15 +126,15 @@ gates de bóveda/esquema.
 ## H7 — Correcciones de REV-2 (`claude/mvp-rev2-seguridad` @ c161677a, `docs/trabajo/2026-12-01-rev2-seguridad/INFORME.md`)
 **CA:** las observaciones R2-01, R2-04, R2-05, R2-06, R2-07, R2-08 y R2-09 quedan corregidas o registradas con evidencia;
 R2-02 y R2-03 NO se tocan (brecha transversal B-08 del GRANT de DELETE, otra sesión).
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H7.S1.M1 | R2-01: `PUT /usuarios-internos/{id}/roles` responde 410 `AP-CU08-16` OPERACION_RETIRADA sin efecto (patrón `OperacionRetirada` de plataforma). Se elige 410 y no step-up porque agregar `evidenciaMfa` al DTO cambia `operaciones.json` de `apps/backoffice` y el catálogo de auditoría (comprobado), y un 410 declarado en el contrato no cambia ningún catálogo (comprobado) | Con el permiso correcto → 410 y el caso de uso nunca se invoca; sin permiso → 403 | `./gradlew :servicios:identidad:webTest --tests '*UsuariosInternosControllerWebTest'` + catálogo sin diferencias | HECHO — rojo 200→ verde 410 (`evidencia/r2-01-put-roles-410.txt`); webTest 228/0; catálogos sin diferencias |
 | H7.S1.M2 | R2-05: pruebas con `svc_identidad` SIEMPRE (modo por defecto) para iniciar el TOTP dos veces y para el canje con canal ajeno; rojo sin el arreglo, verde con el arreglo | Rojo/verde en modo por defecto | `./gradlew :servicios:identidad:integrationTest --tests '*CU04TotpConRolRealTest' --tests '*CU69CanjeConRolRealTest'` | HECHO — sin arreglo 2/3 en rojo, con arreglo 3/3 (`evidencia/r2-05-ci-protege.txt`) |
-| H7.S1.M3 | R2-04: corregir el REPORTE (el `DefaultErrorHandler` de plataforma descarta tras ~10 s, sin cola muerta) y registrar la brecha de plataforma con archivo:línea, sin tocar `plataforma/` | Afirmación corregida y brecha registrada | lectura de `ConfiguracionMensajeria.java` citada | TODO |
-| H7.S1.M4 | R2-07: parche de retiro de B-05 en `evidencia/` (sin aplicar) | Archivo presente y `git apply --check` limpio | `git apply --check evidencia/b05-retiro-put-roles.patch` | TODO |
-| H7.S1.M5 | R2-06, R2-08, R2-09: registrar como observaciones con su ID; primera línea del REPORTE corregida | Presentes en REPORTE | lectura | TODO |
+| H7.S1.M3 | R2-04: corregir el REPORTE (el `DefaultErrorHandler` de plataforma descarta tras ~10 s, sin cola muerta) y registrar la brecha de plataforma con archivo:línea, sin tocar `plataforma/` | Afirmación corregida y brecha registrada | lectura de `ConfiguracionMensajeria.java` citada | HECHO — `ConfiguracionMensajeria.java:62-64` citado en REPORTE (por lectura, sin broker) |
+| H7.S1.M4 | R2-07: parche de retiro de B-05 en `evidencia/` (sin aplicar) | Archivo presente y `git apply --check` limpio | `git apply --check evidencia/b05-retiro-put-roles.patch` | HECHO — `git apply --check: OK`; probado en worktree (web 226/0, integración afectada 9/0, check OK) |
+| H7.S1.M5 | R2-06, R2-08, R2-09: registrar como observaciones con su ID; primera línea del REPORTE corregida | Presentes en REPORTE | lectura | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
