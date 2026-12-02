@@ -74,7 +74,7 @@ Stack real completo (NGINX→gateway→16 servicios→Postgres/Kafka), un comand
 | P2 organizador + crear grupo | PASS real |
 | P3 unirse ≥75 % | PASS real |
 | P4a inicio | PASS real |
-| **P5 apertura de periodo** | **FAIL real — corte del ciclo (B-15)** |
+| **P5 apertura de periodo** | ~~FAIL real — corte del ciclo~~ **Corregido por REV-5 (R5-01): el periodo 1 SÍ se paga en real (cuota creada por `grupo_iniciado`, periodo PROGRAMADO admite pago; 3/3 PAGADO, Σ300=300). B-15 aplica a los periodos 2..N** |
 | P5 aportes ×3, duplicado, asientos Σ300=Σ300 | PASS contra doble |
 | P4b sorteo / verificación pública | PASS / FAIL (B-16; el sorteo se elimina por R-01) |
 | P6 cuenta + pozo + 4 ojos + orden de desembolso | PASS contra doble de tiempo; acreditación BLOCKED por diseño (sin webhook del proveedor) |
@@ -82,7 +82,9 @@ Stack real completo (NGINX→gateway→16 servicios→Postgres/Kafka), un comand
 
 | ID | Brecha | Origen | Sev | Dueño |
 |---|---|---|---|---|
-| B-15 | **Ningún periodo pasa a ABIERTO** → generar obligaciones 422 `AP-CU21-04`: nadie puede aportar en el ciclo real | EJEC-5 B1 | S1 | EJEC-8 |
+| B-15 | **Ningún periodo pasa a ABIERTO** → generar obligaciones 422 `AP-CU21-04`. Alcance corregido por REV-5: el periodo 1 funciona; **los periodos 2..N no se pueden pagar** (el grupo muere después de la primera ronda) | EJEC-5 B1, REV-5 R5-01 | S1 | EJEC-8 (reenfocada) |
+| B-28 | Sin correlationId de punta a punta: NGINX pisa `X-Request-Id` (`aportaya.conf:69`), la traza no cruza a grupos ni nucleo-financiero, Kafka «sin-traza» (98.5) | REV-5 R5-03 | S2 | EJEC-5 (NGINX) + EJEC (plataforma, Kafka) |
+| B-29 | `Consultas.java:213` sin `@Transactional` (causa de B-16, paquete del sorteo) | REV-5 | S3 (el sorteo se reemplaza) | con R-01 |
 | B-16 | `GET /grupos/sorteos/{id}/paquete` → 422 `AP-DOM-01` con mensaje interno filtrado; CU-61 verifica=false | EJEC-5 B2 | S2 (el sorteo se reemplaza; el filtrado de mensaje interno sí importa) | con R-01 |
 | B-17 | Los TOTP sembrados de los operadores (incl. `+59171000091`) son marcadores: ningún operador sembrado puede iniciar sesión | EJEC-5 O2 | S2 | EJEC (semillas) |
 | B-18 | Mojibake en el mensaje de `R-DES-01` | EJEC-5 B4 | S3 | con B-12 |
