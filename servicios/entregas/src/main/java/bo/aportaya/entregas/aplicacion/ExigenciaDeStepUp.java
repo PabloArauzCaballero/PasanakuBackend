@@ -23,8 +23,9 @@ import org.springframework.stereotype.Component;
  * <p><b>Convivencia declarada</b> (regla 96.4.1 / 98.1.3): el campo {@code evidenciaMfa} es opcional en el contrato
  * hasta {@code aportaya.step-up.operadores.exigido-desde}. Antes de esa fecha, un pedido SIN evidencia pasa con aviso
  * en la bitacora (el portal todavia no la manda); una evidencia PRESENTE se valida y se consume siempre, y una
- * invalida se rechaza siempre. Desde esa fecha, sin evidencia no hay firma. R10-04: la fecha NO se puede correr: un
- * valor posterior a {@link #TOPE_DE_CONVIVENCIA} (decision de Pablo, registrada por la orquestadora) no arranca.
+ * invalida se rechaza siempre. Desde esa fecha, sin evidencia no hay firma. R10-16: la fecha es configuracion validada al
+ * arrancar (falla si falta o es invalida) y documentada en {@code docs/operacion/step-up-corte.md}; la decide Pablo
+ * (P-18). Reemplaza el tope duro de R10-04 a pedido de la orquestadora.
  *
  * <p>Se llama DENTRO de {@code Datos.conContexto}: el contexto de sesion ya esta fijado cuando se consume el
  * {@code jti} (el defecto #555/#556 de identidad era consumir antes de fijarlo), y el consumo va en la transaccion
@@ -49,9 +50,6 @@ public class ExigenciaDeStepUp {
         }
     }
 
-    /** R10-04 · el fin de la convivencia no puede ser posterior a esta fecha, se configure lo que se configure. */
-    public static final OffsetDateTime TOPE_DE_CONVIVENCIA = OffsetDateTime.parse("2026-12-15T00:00:00Z");
-
     private final EvidenciaDeStepUp evidencias;
     private final EvidenciaStepUpRepositorio consumos;
     private final OffsetDateTime exigidoDesde;
@@ -62,6 +60,11 @@ public class ExigenciaDeStepUp {
             @Value("${aportaya.step-up.operadores.exigido-desde}") String exigidoDesde) {
         this.evidencias = evidencias;
         this.consumos = consumos;
+        if (exigidoDesde == null || exigidoDesde.isBlank()) {
+            // Regla 90.3.4: sin el corte declarado no se arranca con uno inventado.
+            throw new IllegalStateException(
+                    "aportaya.step-up.operadores.exigido-desde es obligatorio (ISO-8601 con zona)");
+        }
         try {
             this.exigidoDesde = OffsetDateTime.parse(exigidoDesde);
         } catch (DateTimeParseException e) {
@@ -69,10 +72,11 @@ public class ExigenciaDeStepUp {
             throw new IllegalStateException(
                     "aportaya.step-up.operadores.exigido-desde no es una fecha ISO-8601 con zona: " + exigidoDesde, e);
         }
-        if (this.exigidoDesde.isAfter(TOPE_DE_CONVIVENCIA)) {
-            throw new IllegalStateException("aportaya.step-up.operadores.exigido-desde (" + exigidoDesde
-                    + ") es posterior al tope de la convivencia (" + TOPE_DE_CONVIVENCIA + "): no se arranca.");
-        }
+        // R10-16: el corte es CONFIGURACION (la fecha la decide Pablo, P-18), validada al arrancar y visible: se
+        // registra al iniciar y la publica GET /entregas/firmas/estado. Runbook: docs/operacion/step-up-corte.md.
+        BITACORA.info(
+                "Step-up de operadores obligatorio desde {} (aportaya.step-up.operadores.exigido-desde)",
+                this.exigidoDesde);
     }
 
     /** Desde cuando la evidencia es obligatoria (fin de la convivencia). */

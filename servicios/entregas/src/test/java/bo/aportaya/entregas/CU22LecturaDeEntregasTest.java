@@ -220,7 +220,7 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
 
     private UUID beneficiarioDe(UUID entregaId) {
         return dslFixtura
-                .fetchOne("SELECT aportes.fn_ent_usuario_beneficiario(?)", entregaId)
+                .fetchOne("SELECT entregas.fn_ent_usuario_beneficiario(?)", entregaId)
                 .get(0, UUID.class);
     }
 
@@ -264,5 +264,28 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
                 .extracting(bo.aportaya.entregas.dominio.LecturaDeEntrega.Fila::id)
                 .doesNotContain(a.entregaId());
         assertThat(pagina.omitidasSinTitular()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rls · LIMITE · R10-16: el estado de las firmas cuenta las entregas vivas sin titular confirmado y no muestra datos")
+    void estadoDeLasFirmas() {
+        Armada a = fondeada(LocalDate.now());
+        fondeada(LocalDate.now());
+        fixtura.sinUsuarioDelTitular(a.entregaId());
+        var firmas = new bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas(
+                new Datos(dsl),
+                new LecturaDeEntregasRepositorio(),
+                new bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp(
+                        (x, y, z) -> Optional.empty(),
+                        new bo.aportaya.entregas.infraestructura.EvidenciaStepUpRepositorio(),
+                        "2026-12-15T00:00:00Z"),
+                bo.aportaya.plataforma.dominio.Reloj.fijo(java.time.Instant.parse("2026-12-10T00:00:00Z")));
+
+        var e = comoServicio(() -> firmas.ver(operador()));
+
+        assertThat(e.entregasSinTitularConfirmado()).isEqualTo(1);
+        assertThat(e.convivenciaVigente()).isTrue();
+        assertThat(e.verificadorDeCuentas()).isFalse();
     }
 }

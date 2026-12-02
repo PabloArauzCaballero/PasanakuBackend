@@ -45,6 +45,9 @@ class DesembolsosBandejaWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas estadoDeLasFirmas;
+
+    @MockitoBean
     private CU28EmitirDesembolso cu28;
 
     @MockitoBean

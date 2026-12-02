@@ -31,7 +31,7 @@ public class LecturaDeEntregasRepositorio {
                                f.estado AS f_estado, f.monto_pozo, f.monto_confirmado, f.monto_cubierto_mutual,
                                f.monto_cubierto_empresa, f.monto_pendiente, f.fondeada_por, f.fondeada_en,
                                o.id AS o_id, o.estado AS o_estado, o.monto AS o_monto, o.creada_en AS o_creada_en,
-                               aportes.fn_ent_usuario_beneficiario(e.id) AS afectado
+                               entregas.fn_ent_usuario_beneficiario(e.id) AS afectado
                           FROM entregas.entrega_fondo e
                           LEFT JOIN entregas.fondeo_entrega f ON f.entrega_id = e.id
                           LEFT JOIN entregas.orden_desembolso o
@@ -77,7 +77,7 @@ public class LecturaDeEntregasRepositorio {
                         """
                         SELECT e.id, e.estado, e.grupo_id, e.periodo_id, e.turno_id, e.beneficiario_participante_id,
                                e.monto_bolsa_bruto, e.monto_neto_a_entregar, e.moneda, e.fecha_programada,
-                               e.autorizada_por, aportes.fn_ent_usuario_beneficiario(e.id) AS afectado,
+                               e.autorizada_por, entregas.fn_ent_usuario_beneficiario(e.id) AS afectado,
                                EXISTS (SELECT 1 FROM entregas.orden_desembolso o
                                         WHERE o.entrega_id = e.id
                                           AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA')) AS con_orden
@@ -89,7 +89,7 @@ public class LecturaDeEntregasRepositorio {
                                                   AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA')))
                            AND (CAST(? AS date) IS NULL
                                 OR (e.fecha_programada, e.id) > (CAST(? AS date), CAST(? AS uuid)))
-                           AND aportes.fn_ent_usuario_beneficiario(e.id) IS NOT NULL
+                           AND entregas.fn_ent_usuario_beneficiario(e.id) IS NOT NULL
                          ORDER BY e.fecha_programada, e.id
                          LIMIT ?""",
                         filtro,
@@ -130,7 +130,7 @@ public class LecturaDeEntregasRepositorio {
                                 OR NOT EXISTS (SELECT 1 FROM entregas.orden_desembolso o
                                                 WHERE o.entrega_id = e.id
                                                   AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA')))
-                           AND aportes.fn_ent_usuario_beneficiario(e.id) IS NULL""",
+                           AND entregas.fn_ent_usuario_beneficiario(e.id) IS NULL""",
                         filtro,
                         filtro,
                         soloSinOrdenViva,

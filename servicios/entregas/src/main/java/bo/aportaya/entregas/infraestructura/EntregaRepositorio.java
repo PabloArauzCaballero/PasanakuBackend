@@ -249,11 +249,11 @@ public class EntregaRepositorio {
 
     /**
      * R10-01 · el usuario al que le pertenece el cobro de la entrega, con la misma funcion que usa el trigger R-DES-02
-     * (vive en el esquema de reglas, como todas las de Restricciones.md, y solo lee tablas de entregas):
+     * (vive en el esquema de entregas, R10-17, y solo lee tablas de entregas):
      * el comprador del titulo si hubo cesion, si no el titular del turno que publico grupos. Vacio si no se sabe.
      */
     public Optional<UUID> usuarioBeneficiario(DSLContext dsl, UUID entregaId) {
-        return Optional.ofNullable(dsl.fetchOne("SELECT aportes.fn_ent_usuario_beneficiario(?)", entregaId)
+        return Optional.ofNullable(dsl.fetchOne("SELECT entregas.fn_ent_usuario_beneficiario(?)", entregaId)
                 .get(0, UUID.class));
     }
 }

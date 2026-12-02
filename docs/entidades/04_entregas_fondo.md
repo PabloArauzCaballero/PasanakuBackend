@@ -355,6 +355,8 @@ que un organizador tenga que acordarse. Como todo grupo tiene un organizador hum
 
 **A nivel de sistema.** Una por entrega y por turno. `fondeada_por` es quien pidió el fondeo (NULL si lo hizo el sistema o en filas anteriores a EJEC10). R-DES-03: `monto_pozo = monto_confirmado + monto_cubierto_mutual + monto_faltante`; `monto_pendiente = monto_faltante - monto_cubierto_empresa`; el estado es `FONDEADO` solo con pendiente cero. `cobertura_respaldo_id` apunta a la cobertura empresarial del módulo 8 cuando la hubo.
 
+`verificacion_ref` (EJEC10, R10-14) es la referencia del resultado del VERIFICADOR de titularidad (proveedor, micro-depósito o revisión de soporte): sin ella la base no acepta `VERIFICADA` (`ck_cuenta_benef_verificada_ref`) ni el desembolso (R-DES-02). Las cuentas que el propio titular marcó VERIFICADA antes de la corrección volvieron a `PENDIENTE` por `sql/15_infra/correccion_r1014_cuentas_autodeclaradas.sql`, con su fila en `comun.bitacora_evento`.
+
 *Fuente: CU-22 (R-DES-03, ADR-051); `docs/Restricciones.md`.*
 
 ### `EvidenciaStepUpEntrega` / `evidencia_step_up_entrega`

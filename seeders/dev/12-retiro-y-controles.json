@@ -13,7 +13,7 @@
     {
       "tabla": "cuenta_bancaria_beneficiario",
       "conflicto": [],
-      "comentario": "Cuentas de destino verificadas por microdepósito. `ck_cuenta_bancaria_sin_claro` rechaza cualquier fila cuyo enmascarado contenga 9 dígitos seguidos o cuyo hash no mida 64 caracteres. `version_llave` dice con qué versión de la llave maestra se cifró el dato: rotar la llave es cifrar de nuevo y subir el número, no perder el acceso a lo viejo.",
+      "comentario": "Cuentas de destino verificadas por microdepósito (datos de demostración SINTÉTICOS; `verificacion_ref` es una referencia ficticia del verificador, R10-14: sin ella la base no acepta VERIFICADA). `ck_cuenta_bancaria_sin_claro` rechaza cualquier fila cuyo enmascarado contenga 9 dígitos seguidos o cuyo hash no mida 64 caracteres. `version_llave` dice con qué versión de la llave maestra se cifró el dato: rotar la llave es cifrar de nuevo y subir el número, no perder el acceso a lo viejo.",
       "filas": [
         {
           "usuario_id": {
@@ -36,6 +36,7 @@
           "verificada_en": {
             "$sql": "now() - interval '40 days'"
           },
+          "verificacion_ref": "DEMO-SINTETICO-VERIFICADOR-01",
           "bloqueada_hasta": null,
           "version_llave": 1
         },
@@ -60,6 +61,7 @@
           "verificada_en": {
             "$sql": "now() - interval '38 days'"
           },
+          "verificacion_ref": "DEMO-SINTETICO-VERIFICADOR-05",
           "bloqueada_hasta": null,
           "version_llave": 1
         },
@@ -82,6 +84,7 @@
           "estado_verificacion": "PENDIENTE",
           "metodo_verificacion": null,
           "verificada_en": null,
+          "verificacion_ref": null,
           "bloqueada_hasta": null,
           "version_llave": 1
         }

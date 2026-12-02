@@ -145,7 +145,8 @@ info:
     mensajes no cambia, pero el mismo pedido puede dar otro resultado. (1) Desde 2.3.0 `saldoRetenido` se IGNORA: la
     retencion la decide el servidor desde el fondeo; un consumidor que mandaba `saldoRetenido:false` para frenar una
     orden ahora la ve salir si el pozo esta fondeado (para frenarla: no emitirla). (2) `evidenciaMfa` deja de ser
-    opcional el 2026-12-15T00:00:00Z (TOPE DURO en el codigo: no se puede correr por configuracion, R10-04) y desde
+    opcional en la fecha de corte `aportaya.step-up.operadores.exigido-desde` (hoy 2026-12-15T00:00:00Z;
+    configuracion validada al arrancar que decide Pablo, P-18, R10-16; runbook docs/operacion/step-up-corte.md) y desde
     2.5.0 tiene que ser la evidencia v2: `aud=aportaya-entregas` y los claims `acto`, `recurso` (la entrega) y
     `monto`/`moneda` (su neto) (R10-03); una evidencia v1 se rechaza con AP-CU22-14/AP-CU28-11. identidad todavia
     emite v1: hasta que emita v2 no hay firma posible con evidencia (falla cerrado). (3) `emitirOrdenDesembolso`
@@ -155,7 +156,10 @@ info:
     (5) `consultarEntrega` responde 503 AP-CU22-20 y `listarEntregas` omite (y cuenta en `omitidasSinTitular`) las
     entregas cuya lectura no se puede registrar con su afectado (R10-06). (6) `refondearPozo` respeta su
     `Idempotency-Key`: el reintento devuelve el fondeo sin volver a medir; la misma clave en otra entrega es
-    AP-CU22-21 (R10-05).
+    AP-CU22-21 (R10-05). (7) REV-10 2.ª pasada: una cuenta solo queda VERIFICADA con la referencia del verificador
+    (`verificacion_ref`, R10-14); las autodeclaradas de antes volvieron a PENDIENTE (correccion generada, con rastro en
+    la bitacora). Nueva lectura `consultarEstadoDeLasFirmas` (`GET /desembolsos/estado-de-las-firmas`, R10-16) para
+    que el portal muestre por que hoy no se puede autorizar o emitir.
 
 servers:
   - url: /api/v1
@@ -576,6 +580,34 @@ paths:
           # AP-CU28-10 sin evidenciaMfa (fin de la convivencia) · AP-CU28-11 evidenciaMfa invalida o ya usada
         '403':
           description: Sin ENTREGA_EJECUTAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /desembolsos/estado-de-las-firmas:
+    get:
+      operationId: consultarEstadoDeLasFirmas   # CU-22 / CU-28 (lectura, 2.5.0, R10-16)
+      summary: Si hoy se puede autorizar y emitir, y por que no
+      description: >-
+        Para que el portal muestre un estado honesto en vez de una caida sin aviso (R10-16): desde cuando el
+        segundo factor es obligatorio (`aportaya.step-up.operadores.exigido-desde`, configuracion que decide
+        Pablo, P-18), si la convivencia sigue, que evidencia se exige (la v2, atada al acto, la entrega y el
+        neto), cuantas entregas vivas no se pueden pagar ni mostrar porque grupos todavia no confirmo a su
+        titular, y si existe el verificador de titularidad de cuentas (hoy no: P-25). Solo cifras y fechas, sin
+        datos de personas. Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER.
+      responses:
+        '200':
+          description: El estado de las firmas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeLasFirmas' }
+        '403':
+          description: Sin ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR ni AUDITORIA_LEER
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1323,6 +1355,25 @@ components:
           description: >-
             JWT de step-up de quien autoriza (identidad, proposito ADMIN), de un solo uso. Opcional
             durante la convivencia; obligatorio desde `aportaya.step-up.operadores.exigido-desde`.
+    EstadoDeLasFirmas:
+      type: object
+      additionalProperties: false
+      required: [stepUpExigidoDesde, convivenciaVigente, evidenciaExigida, entregasSinTitularConfirmado, verificadorDeCuentas]
+      properties:
+        stepUpExigidoDesde: { type: string, format: date-time, description: Desde cuando el segundo factor es obligatorio }
+        convivenciaVigente: { type: boolean, description: Si todavia se acepta firmar sin evidencia }
+        evidenciaExigida:
+          type: string
+          enum: [STEP_UP_V2]
+          description: La evidencia que se valida (aud aportaya-entregas, acto, recurso y monto); identidad todavia emite v1
+        entregasSinTitularConfirmado:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Entregas vivas que no se pagan ni se muestran hasta que grupos publique el usuario del titular
+        verificadorDeCuentas:
+          type: boolean
+          description: Si existe un verificador de titularidad; sin el ninguna cuenta queda VERIFICADA (P-25)
     PaginaDeEntregas:
       type: object
       additionalProperties: false

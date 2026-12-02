@@ -63,8 +63,9 @@ info:
 
     1.7.0 (2026-12-02) · EJEC10 correcciones de REV-10. CAMBIOS DE SEMANTICA DECLARADOS COMO INCOMPATIBLES (regla
     98.1.3), con fecha de corte y aviso a los consumidores (backoffice): misma forma, otro resultado posible.
-    (1) El fin de la convivencia del step-up del aprobador tiene TOPE DURO en el codigo, 2026-12-15T00:00:00Z: una
-    configuracion posterior no arranca (R10-04). (2) `evidenciaMfa` del aprobador tiene que ser la evidencia v2: ademas
+    (1) El fin de la convivencia del step-up del aprobador es configuracion validada al arrancar
+    (`aportaya.step-up.operadores.exigido-desde`, hoy 2026-12-15T00:00:00Z; vacia o invalida no arranca; la fecha la
+    decide Pablo, P-18; runbook docs/operacion/step-up-corte.md) (R10-04 / R10-16). (2) `evidenciaMfa` del aprobador tiene que ser la evidencia v2: ademas
     de `aud=aportaya-nucleo-financiero` y `proposito=ADMIN`, los claims `acto` (APROBAR_RETIRO | RECHAZAR_RETIRO),
     `recurso` (la orden) y `monto`/`moneda` (lo solicitado); una evidencia de otra orden, otro monto, otro acto, v1
     o de entregas se rechaza con AP-CU11-07 (R10-03). identidad todavia emite v1: hasta que emita v2 no hay firma

@@ -37,16 +37,37 @@ public class DesembolsosController implements DesembolsosApi {
     private final ConsultarDesembolsos consultas;
     private final SesionDeLaPeticion sesion;
     private final MedidaDeCuenta medidaDeCuenta;
+    private final bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas;
 
     public DesembolsosController(
             CU28EmitirDesembolso cu28,
             ConsultarDesembolsos consultas,
             SesionDeLaPeticion sesion,
-            MedidaDeCuenta medidaDeCuenta) {
+            MedidaDeCuenta medidaDeCuenta,
+            bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas) {
         this.cu28 = cu28;
         this.consultas = consultas;
         this.sesion = sesion;
         this.medidaDeCuenta = medidaDeCuenta;
+        this.firmas = firmas;
+    }
+
+    // R10-16 · el estado honesto de las firmas para el portal: cifras y fechas, sin datos de personas.
+    @Override
+    @Permiso("ENTREGA_AUTORIZAR")
+    @PermisoAlternativo({"ENTREGA_EJECUTAR", "AUDITORIA_LEER"})
+    public ResponseEntity<bo.aportaya.entregas.web.generado.modelo.EstadoDeLasFirmas> consultarEstadoDeLasFirmas() {
+        Traza.marcarCasoDeUso("CU-28", "estado-de-las-firmas");
+        var e = firmas.ver(sesion.actual());
+        var salida = new bo.aportaya.entregas.web.generado.modelo.EstadoDeLasFirmas();
+        salida.setStepUpExigidoDesde(e.stepUpExigidoDesde());
+        salida.setConvivenciaVigente(e.convivenciaVigente());
+        salida.setEvidenciaExigida(
+                bo.aportaya.entregas.web.generado.modelo.EstadoDeLasFirmas.EvidenciaExigidaEnum.fromValue(
+                        e.evidenciaExigida()));
+        salida.setEntregasSinTitularConfirmado(e.entregasSinTitularConfirmado());
+        salida.setVerificadorDeCuentas(e.verificadorDeCuentas());
+        return ResponseEntity.ok(salida);
     }
 
     // Tesoreria la opera (ENTREGA_EJECUTAR) y Auditoria la lee: ninguno de los dos mueve plata desde aca.

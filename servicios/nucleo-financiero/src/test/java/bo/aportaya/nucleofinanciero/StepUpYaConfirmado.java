@@ -11,8 +11,8 @@ import org.jooq.DSLContext;
 
 /**
  * DOBLE DECLARADO (regla 65) del step-up del aprobador para las pruebas heredadas que NO prueban el step-up: trata la
- * firma como ya confirmada, sin validar ni consumir. Antes corrian en una convivencia sin fin (9999-12-31); R10-04 le
- * puso tope y una prueba atada a la fecha de hoy se romperia sola el 2026-12-15. El step-up real se prueba en
+ * firma como ya confirmada, sin validar ni consumir. Antes corrian en una convivencia sin fin (9999-12-31): una prueba
+ * atada a la fecha de hoy se romperia sola el dia del corte. El step-up real se prueba en
  * {@code CU11AprobacionStepUpTest}.
  */
 final class StepUpYaConfirmado extends StepUpDeAprobacion {
@@ -21,7 +21,7 @@ final class StepUpYaConfirmado extends StepUpDeAprobacion {
         super(
                 (usuario, factor, atadura) -> Optional.empty(),
                 new EvidenciaMfaConsumidaRepositorio(),
-                StepUpDeAprobacion.TOPE_DE_CONVIVENCIA.toString());
+                "2026-12-15T00:00:00Z");
     }
 
     @Override

@@ -93,6 +93,9 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-02 · EJEC10 (R10-01): el usuario del titular del turno segun grupos (pacto turnos-asignados v2).
     # NULL mientras grupos no lo publique: sin el, la orden de desembolso se rechaza (R-DES-02, falla cerrado).
     ("turno_del_grupo", "titular_usuario_id"),
+    # 2026-12-02 · EJEC10 (R10-14): la referencia del resultado del verificador de titularidad. NULL en las filas de
+    # antes: toda VERIFICADA sin ella era autodeclarada y la correccion R10-14 la devuelve a PENDIENTE.
+    ("cuenta_bancaria_beneficiario", "verificacion_ref"),
 }
 COMENTARIO_AGREGADA = {}
 
@@ -726,6 +729,7 @@ def generar():
     escribir_columnas_agregadas(agregadas)
     escribir_convergencia(opcionales)
     escribir_correccion_gu17()
+    escribir_correccion_r1014()
     escribir_orquestador(mods)
 
     # El catálogo de restricciones se extrae de docs/Restricciones.md: se
@@ -1219,6 +1223,49 @@ def escribir_correccion_gu17():
     (d / "correccion_gu17_fecha_ficticia.sql").write_text("\n".join(L), encoding="utf-8")
 
 
+def escribir_correccion_r1014():
+    """R10-14 (REV-10, EJEC10): las cuentas destino VERIFICADA sin referencia de verificador vuelven a PENDIENTE.
+
+    Hasta el arreglo de R10-02, CU-18 dejaba que el PROPIO titular marcara su cuenta VERIFICADA con cualquier texto, y
+    nunca existio un verificador: toda VERIFICADA sin `verificacion_ref` es autodeclarada. Idempotente sin corte: una
+    vez corrida no queda ninguna (el CHECK ck_cuenta_benef_verificada_ref impide que aparezcan nuevas), asi que la
+    segunda corrida toca 0 filas. Cada fila corregida deja su rastro en comun.bitacora_evento (motivo y fecha).
+    """
+    L = ["-- R10-14 · cuentas destino autodeclaradas (VERIFICADA sin referencia de verificador) vuelven a PENDIENTE.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano.",
+         "--",
+         "-- No hay migraciones versionadas (docs/operacion/schema-changes.md): correccion con nombre explicito e",
+         "-- idempotente. Nunca existio un verificador de titularidad, asi que TODA cuenta VERIFICADA sin",
+         "-- verificacion_ref la marco su propio titular (CU-18 antes de R10-02). Segunda corrida: 0 filas.",
+         "-- Rastro: una fila por cuenta en comun.bitacora_evento (CAMBIO_ESTADO, origen MIGRACION, motivo, fecha).",
+         "--",
+         "-- REVERSA: no se restituye VERIFICADA a mano. La cuenta vuelve a VERIFICADA solo con el resultado del",
+         "-- verificador (P-25); los valores anteriores quedan en bitacora_evento.valor_anterior.",
+         "",
+         "SET CONSTRAINTS ALL IMMEDIATE;",
+         "WITH corregidas AS (",
+         "  UPDATE entregas.cuenta_bancaria_beneficiario c",
+         "     SET estado_verificacion = 'PENDIENTE', verificada_en = NULL",
+         "   WHERE c.estado_verificacion = 'VERIFICADA' AND c.verificacion_ref IS NULL",
+         "  RETURNING c.id, c.metodo_verificacion",
+         ")",
+         "INSERT INTO comun.bitacora_evento",
+         "    (entidad, entidad_id, accion, origen, correlation_id, valor_anterior, valor_nuevo, campos_modificados,",
+         "     motivo, fecha_hora)",
+         "SELECT 'cuenta_bancaria_beneficiario', k.id, 'CAMBIO_ESTADO', 'MIGRACION', gen_random_uuid(),",
+         "       jsonb_build_object('estado_verificacion', 'VERIFICADA', 'metodo_verificacion', k.metodo_verificacion),",
+         "       jsonb_build_object('estado_verificacion', 'PENDIENTE'),",
+         "       'estado_verificacion,verificada_en',",
+         "       'R10-14: verificacion autodeclarada por el titular, sin resultado de verificador; vuelve a PENDIENTE',",
+         "       now()",
+         "  FROM corregidas k;",
+         "SET CONSTRAINTS ALL DEFERRED;",
+         ""]
+    d = OUT / "15_infra"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "correccion_r1014_cuentas_autodeclaradas.sql").write_text("\n".join(L), encoding="utf-8")
+
+
 def escribir_convergencia(opcionales):
     """Pone al dia la nulabilidad de una base que YA existe.
 
@@ -1367,6 +1414,8 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/nulabilidad.sql"]
     L += ["", "-- 2c') GU-17: operadores con la fecha ficticia pasan a «sin dato» (una sola vez, acotado por corte).",
           "\\ir 15_infra/correccion_gu17_fecha_ficticia.sql"]
+    L += ["", "-- 2c'') R10-14: cuentas destino autodeclaradas vuelven a PENDIENTE, con rastro (idempotente).",
+          "\\ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql"]
     L += ["", "-- 2d) Borradores de onboarding incompleto.",
           "\\ir 15_infra/borradores.sql"]
     L += ["", "-- 3) Claves foráneas (después de todas las tablas)"]

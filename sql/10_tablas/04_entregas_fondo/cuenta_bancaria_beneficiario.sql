@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS entregas.cuenta_bancaria_beneficiario (
   estado_verificacion                VARCHAR(15) NOT NULL,
   metodo_verificacion                VARCHAR(20),
   verificada_en                      TIMESTAMPTZ,
+  verificacion_ref                   VARCHAR(120),
   bloqueada_hasta                    TIMESTAMPTZ,
   CONSTRAINT pk_cuenta_bancaria_beneficiario PRIMARY KEY (id),
   CONSTRAINT ck_cuenta_bancaria_beneficiario_tipo_cuenta CHECK (tipo_cuenta IN ('AHORRO', 'BILLETERA', 'CORRIENTE')),
