@@ -73,7 +73,7 @@ class CU33Test extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId()),
+                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(salida.devolucionTotal()).isTrue();
@@ -106,7 +106,7 @@ class CU33Test extends BaseDeTarifas {
                                 bob("25.00"),
                                 "ABONO_BILLETERA",
                                 Optional.empty(),
-                                soporte.usuarioId()),
+                                soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                         soporte)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("excede lo cobrado");
@@ -133,7 +133,7 @@ class CU33Test extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.of(reclamo),
-                        soporte.usuarioId()),
+                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(contar(
@@ -160,11 +160,27 @@ class CU33Test extends BaseDeTarifas {
                 bob("18.00"),
                 "ABONO_BILLETERA",
                 Optional.empty(),
-                soporte.usuarioId());
+                soporte.usuarioId(), "devol-" + UUID.randomUUID());
 
-        transaccion.execute(t -> devolucionCU.devolver(entrada, soporte));
+        var primera = transaccion.execute(t -> devolucionCU.devolver(entrada, soporte));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> devolucionCU.devolver(entrada, soporte)))
+        // B-02 · R-TAR-18: la MISMA clave es la misma devolucion — mismo id, misma nota, ningun efecto nuevo.
+        var segunda = transaccion.execute(t -> devolucionCU.devolver(entrada, soporte));
+        assertThat(segunda.devolucionId()).isEqualTo(primera.devolucionId());
+        assertThat(segunda.notaCreditoId()).isEqualTo(primera.notaCreditoId());
+        assertThat(segunda.devolucionTotal()).isEqualTo(primera.devolucionTotal());
+
+        // Con OTRA clave ya no es un reintento: el tope contra lo ya devuelto sigue frenando el doble clic.
+        var otraClave = new EntradaDevolucion(
+                entrada.devengoId(),
+                entrada.motivo(),
+                entrada.detalle(),
+                entrada.monto(),
+                entrada.forma(),
+                entrada.reclamoId(),
+                entrada.autorizadaPor(),
+                "devol-" + UUID.randomUUID());
+        assertThatThrownBy(() -> transaccion.execute(t -> devolucionCU.devolver(otraClave, soporte)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("excede lo cobrado");
         assertThat(contar("SELECT count(*)::int FROM tarifas.devolucion_comision WHERE devengo_id = ?", c.devengoId()))
@@ -187,7 +203,7 @@ class CU33Test extends BaseDeTarifas {
                         bob("12.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId()),
+                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThatThrownBy(() -> transaccion.execute(t -> devolucionCU.devolver(
@@ -198,7 +214,7 @@ class CU33Test extends BaseDeTarifas {
                                 bob("7.00"),
                                 "ABONO_BILLETERA",
                                 Optional.empty(),
-                                soporte.usuarioId()),
+                                soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                         soporte)))
                 .isInstanceOf(ErrorDeNegocio.class);
         assertThat(contar("SELECT count(*)::int FROM tarifas.devolucion_comision WHERE devengo_id = ?", c.devengoId()))
@@ -221,7 +237,7 @@ class CU33Test extends BaseDeTarifas {
                         bob("9.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId()),
+                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                 soporte));
         SalidaDevolucion segunda = transaccion.execute(t -> devolucionCU.devolver(
                 new EntradaDevolucion(
@@ -231,7 +247,7 @@ class CU33Test extends BaseDeTarifas {
                         bob("9.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId()),
+                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(segunda.devolucionTotal()).isTrue();
@@ -275,7 +291,7 @@ class CU33Test extends BaseDeTarifas {
                                 bob("18.00"),
                                 "ABONO_BILLETERA",
                                 Optional.empty(),
-                                soporte.usuarioId()),
+                                soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                         soporte)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("offline sin enviar");

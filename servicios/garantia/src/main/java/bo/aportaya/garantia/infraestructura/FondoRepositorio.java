@@ -46,8 +46,15 @@ public class FondoRepositorio {
      * <p>Es append-only: el saldo se DERIVA de la cadena de movimientos. Guardar el
      * resultante en cada uno es lo que permite reconstruir el fondo en cualquier fecha
      * pasada sin recalcular todo desde el principio.
+     *
+     * <p><b>Contrato de idempotencia (B-02 · R-GAR-14, R1-03):</b> la {@code claveIdempotencia} la da QUIEN conoce el
+     * hecho que mueve el fondo — el repositorio no la deriva, porque no sabe si {@code referencia_id} identifica un
+     * hecho unico (un {@code APORTE_PERIODICO} con el participante como referencia se repite cada periodo). Es
+     * obligatoria: {@code null} o en blanco lanza {@link IllegalArgumentException} sin escribir nada. El resultado
+     * VACIO significa "ese hecho ya estaba registrado con esa clave" y no se escribio nada: el llamador DEBE mirarlo
+     * y no mover el saldo. Una clave mal elegida (que junte dos hechos) hace que el segundo vuelva vacio.
      */
-    public UUID registrarMovimiento(
+    public Optional<UUID> registrarMovimiento(
             DSLContext dsl,
             UUID fondoId,
             String tipo,
@@ -57,10 +64,16 @@ public class FondoRepositorio {
             UUID referenciaId,
             String descripcion,
             UUID registradoPor,
+            String claveIdempotencia,
             OffsetDateTime ahora) {
 
+        if (claveIdempotencia == null || claveIdempotencia.isBlank()) {
+            throw new IllegalArgumentException("Un movimiento del fondo exige la clave del hecho que lo dispara.");
+        }
+        // ON CONFLICT DO NOTHING captura uq_movimiento_fondo_clave sin abortar la transaccion y devuelve vacio.
         UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("garantia", "movimiento_fondo")))
+        var clave = DSL.field("clave_idempotencia", String.class);
+        return dsl.insertInto(DSL.table(DSL.name("garantia", "movimiento_fondo")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("fondo_id", UUID.class), fondoId)
                 .set(DSL.field("tipo", String.class), tipo)
@@ -71,9 +84,15 @@ public class FondoRepositorio {
                 .set(DSL.field("descripcion", String.class), descripcion)
                 .set(DSL.field("fecha", OffsetDateTime.class), ahora)
                 .set(DSL.field("registrado_por", UUID.class), registradoPor)
-                .execute();
-        return id;
+                .set(clave, claveIdempotencia)
+                // El predicado repite el del indice parcial: sin el, PostgreSQL no lo elige como arbitro.
+                .onConflict(DSL.field("fondo_id", UUID.class), clave)
+                .where(clave.isNotNull())
+                .doNothing()
+                .returningResult(DSL.field("id", UUID.class))
+                .fetchOptional(r -> r.value1());
     }
+
 
     /** El recargo por mora anotado por una transaccion de billetera, si lo hay (tableros, H1.S2.M4). */
     public Optional<RecargoAnotado> recargoAnotado(DSLContext dsl, UUID transaccionBilleteraId) {

@@ -94,6 +94,13 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-02 · B-27 (EJEC-6): la estructura de control declarada no se borra (R-AUD-08, Ley 393, 10 anios):
     # re-declarar marca las filas anteriores como sustituidas. NULL = vigente; las filas de antes nacen vigentes.
     ("beneficiario_final", "sustituido_en"),
+    # 2026-12-01 · B-02 (EJEC1): la clave de idempotencia de las tablas de dinero que no la tenian
+    # (regla 91.1.4). NULL solo en las filas de antes y en las semillas de dev/volumen; los escritores
+    # actuales la escriben (CU-33, IngresoAlFondo, CU-29) y R-TAR-18, R-GAR-14/15 y R-DES-07 la hacen unica.
+    ("devolucion_comision", "clave_idempotencia"),
+    ("movimiento_fondo", "clave_idempotencia"),
+    ("abono_recuperacion", "clave_idempotencia"),
+    ("deduccion_entrega", "clave_idempotencia"),
 }
 COMENTARIO_AGREGADA = {}
 

@@ -1290,6 +1290,7 @@ COMMENT ON COLUMN entregas.deduccion_entrega.referencia_origen_id IS '[NEGOCIO] 
 COMMENT ON COLUMN entregas.deduccion_entrega.es_obligatoria IS '[NEGOCIO] Indicador booleano que señala si obligatoria en `deduccion_entrega`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN entregas.deduccion_entrega.aplicada_en IS '[NEGOCIO] Marca temporal o fecha de aplicada en `deduccion_entrega`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN entregas.deduccion_entrega.revertida_en IS '[NEGOCIO] Marca temporal o fecha de revertida en `deduccion_entrega`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN entregas.deduccion_entrega.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), opcional.';
 COMMENT ON TABLE entregas.regla_entrega IS '[NEGOCIO] El catálogo de controles previos, con su orden, si bloquean y quién puede omitirlos.. Permite endurecer o relajar los controles según el tipo de grupo y según la experiencia operativa, sin desplegar código. Si aparece un patrón de fraude nuevo (por ejemplo, cambios de cuenta bancaria justo antes del turno), se agrega una regla y aplica a todas las entregas siguientes.
 
 `esBloqueante` vs advertencia es la distinción clave: hay controles que deben detener la entrega y otros que solo deben avisar. [SISTEMA] Esquema `entregas`, servicio dueño `entregas`.';
@@ -2250,6 +2251,7 @@ COMMENT ON COLUMN garantia.movimiento_fondo.referencia_id IS '[NEGOCIO] Identifi
 COMMENT ON COLUMN garantia.movimiento_fondo.descripcion IS '[NEGOCIO] Detalle descriptivo que explica el contenido, propósito o contexto de la entidad. [SISTEMA] varchar(200), obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.movimiento_fondo.fecha IS '[NEGOCIO] Fecha calendario correspondiente al devengo o ejecución de la operación. [SISTEMA] timestamptz, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN garantia.movimiento_fondo.registrado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN garantia.movimiento_fondo.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), opcional.';
 COMMENT ON TABLE garantia.devolucion_fondo IS '[NEGOCIO] El cálculo de cuánto le toca devolver a cada participante del fondo sobrante al cerrar el grupo.. Es lo que hace **justo** el fondo. Si el grupo terminó bien y sobró plata, esa plata **es de los participantes** y hay que devolverla a prorrata de lo aportado.
 
 `montoConsumido` es el ajuste de equidad: quien consumió cobertura (y no la repuso) recibe menos. Sin esa resta, el que nunca falló financiaría al que falló seguido, que es exactamente lo contrario del incentivo que se busca.
@@ -2579,6 +2581,7 @@ COMMENT ON COLUMN garantia.abono_recuperacion.saldo_resultante IS '[NEGOCIO] Atr
 COMMENT ON COLUMN garantia.abono_recuperacion.fecha IS '[NEGOCIO] Fecha calendario correspondiente al devengo o ejecución de la operación. [SISTEMA] timestamptz, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN garantia.abono_recuperacion.registrado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN garantia.abono_recuperacion.revertido_en IS '[NEGOCIO] Marca temporal o fecha de revertido en `abono_recuperacion`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN garantia.abono_recuperacion.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), opcional.';
 COMMENT ON TABLE garantia.castigo_deuda IS '[NEGOCIO] La baja contable de una deuda considerada incobrable.. Reconoce la realidad: hay deudas que no se van a cobrar, y mantenerlas como activo distorsiona los estados financieros del fondo. Los cinco motivos son honestos, incluido `COSTO_MAYOR_QUE_DEUDA` —perseguir Bs 300 cuesta más de Bs 300— y `FALLECIMIENTO`.
 
 Pero el campo decisivo es `mantieneRegistroReputacional = true`:
@@ -3886,6 +3889,7 @@ COMMENT ON COLUMN tarifas.devolucion_comision.forma IS '[NEGOCIO] Atributo que r
 COMMENT ON COLUMN tarifas.devolucion_comision.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN tarifas.devolucion_comision.solicitada_en IS '[NEGOCIO] Marca temporal o fecha de solicitada en `devolucion_comision`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.devolucion_comision.ejecutada_en IS '[NEGOCIO] Marca temporal o fecha de ejecutada en `devolucion_comision`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN tarifas.devolucion_comision.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), opcional.';
 COMMENT ON TABLE tarifas.cuenta_por_cobrar_comision IS '[NEGOCIO] Los dos finales alternativos del devengo: se devuelve o queda por cobrar.. La devolución tipifica el motivo —entrega anulada, error de tarifa, reclamo procedente, falla de servicio— porque cada uno alimenta un indicador distinto: los errores de tarifa son deuda técnica, las fallas de servicio son riesgo operativo, y los reclamos procedentes son el indicador que mira el defensor del consumidor financiero.
 
 La cuenta por cobrar conecta con la gestión de cobranza (M8), reutilizando toda la maquinaria que ya existe para la mora de aportes. [SISTEMA] Esquema `tarifas`, servicio dueño `tarifas`.';
