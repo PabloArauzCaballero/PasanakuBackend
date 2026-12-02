@@ -1,0 +1,8 @@
+[ciclo 00:51:48] docker no responde: arranco dockerd
+[ciclo 00:52:25] infra: postgres pgbouncer redis kafka
+compose file "/home/user/PasanakuBackend/despliegue/compose/servicios.yml" is invalid: open /home/user/PasanakuBackend/despliegue/compose/servicios.yml: no such file or directory
+
+real	0m37.392s
+user	0m0.817s
+sys	0m0.594s
+RC=5

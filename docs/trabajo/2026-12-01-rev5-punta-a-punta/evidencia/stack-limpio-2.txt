@@ -1,0 +1,49 @@
+# corrida 2 tras 'python3 scripts/generar_compose.py' (rc=0, 15 servicios)
+[ciclo 00:52:52] infra: postgres pgbouncer redis kafka
+ Container aportaya-postgres Healthy 
+ Container aportaya-redis Healthy 
+ Container aportaya-kafka Healthy 
+ Container aportaya-pgbouncer Healthy 
+[ciclo 00:53:03] kafka: faltan 274 topicos
+crear-topicos: rc=0, topicos aportaya.* existentes: 275 de 275
+[ciclo 00:55:02] doble S3 (adobe/s3mock) arriba como 'minio:9000' con el bucket aportaya-archivos
+[ciclo 00:55:05] sql vuelta 1: aplicar.sql rc=0
+[ciclo 00:55:05] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 00:55:05] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 00:55:07] sql vuelta 2: aplicar.sql rc=0
+[ciclo 00:55:07] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 00:55:08] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 00:55:08] tablas: 463
+[ciclo 00:55:08] gradle bootJar (15 servicios + gateway)
+[ciclo 00:58:53] imagenes: 16
+[cuentas] creadas: 4 · completadas: 0
+[ciclo 00:59:41] arrancando 15 servicios + gateway + nginx
+[ciclo 01:00:20] servicios healthy: 16/16
+aportaya-aportes	Up 35 seconds (healthy)
+aportaya-auditoria	Up 37 seconds (healthy)
+aportaya-cumplimiento	Up 36 seconds (healthy)
+aportaya-entregas	Up 37 seconds (healthy)
+aportaya-erp	Up 32 seconds (healthy)
+aportaya-garantia	Up 33 seconds (healthy)
+aportaya-gateway	Up 33 seconds (healthy)
+aportaya-grupos	Up 32 seconds (healthy)
+aportaya-identidad	Up About a minute (healthy)
+aportaya-inversiones	Up 38 seconds (healthy)
+aportaya-kafka	Up 7 minutes (healthy)
+aportaya-nginx	Up 38 seconds (healthy)
+aportaya-notificaciones	Up 37 seconds (healthy)
+aportaya-nucleo-financiero	Up 38 seconds (healthy)
+aportaya-organizador	Up 37 seconds (healthy)
+aportaya-pgbouncer	Up 7 minutes (healthy)
+aportaya-postgres	Up 7 minutes (healthy)
+aportaya-publicidad	Up 36 seconds (healthy)
+aportaya-redis	Up 7 minutes (healthy)
+aportaya-s3-doble	Up 5 minutes
+aportaya-tarifas	Up 34 seconds (healthy)
+aportaya-transparencia	Up 38 seconds (healthy)
+[ciclo 01:00:20] nginx /nginx-vivo -> 200
+
+real	7m28.765s
+user	0m15.340s
+sys	0m5.647s
+RC=0
