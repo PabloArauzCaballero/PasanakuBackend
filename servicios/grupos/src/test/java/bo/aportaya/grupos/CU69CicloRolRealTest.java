@@ -92,7 +92,7 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
 
     @Test
     @DisplayName(
-            "EJEC-6 · control: con svc_grupos y SIN contexto de sesion, la politica de fila oculta los participantes")
+            "rls: EJEC-6 · control: con svc_grupos y SIN contexto de sesion, la politica de fila oculta los participantes")
     void sinContextoLaPoliticaOcultaLasFilas() {
         String consulta = "SELECT count(*)::int FROM grupos.participante WHERE grupo_id = ?";
         // Si esto diera 3, el rol no estaria aplicando RLS y el resto de la clase no probaria nada.
@@ -110,7 +110,7 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
     }
 
     @Test
-    @DisplayName("EJEC-6 · con svc_grupos, las tres firmas conforman el grupo y arman un periodo por cupo")
+    @DisplayName("rls: EJEC-6 · con svc_grupos, las tres firmas conforman el grupo y arman un periodo por cupo")
     void firmasConformanConElRolReal() {
         comoServicio(() -> firma.firmar(grupo, HASH, "127.0.0.1", participante(usuarios.get(1))));
         comoServicio(() -> firma.firmar(grupo, HASH, "127.0.0.1", participante(usuarios.get(2))));
@@ -123,7 +123,8 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
     }
 
     @Test
-    @DisplayName("EJEC-6 · con svc_grupos, el organizador compromete y revela el sorteo y cada integrante ve su turno")
+    @DisplayName(
+            "rls: EJEC-6 · con svc_grupos, el organizador compromete y revela el sorteo y cada integrante ve su turno")
     void sorteoYDetalleConElRolReal() {
         for (UUID usuario : usuarios) {
             comoServicio(() -> firma.firmar(grupo, HASH, "127.0.0.1", participante(usuario)));

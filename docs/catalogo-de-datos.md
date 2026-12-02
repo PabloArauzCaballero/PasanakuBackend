@@ -1693,7 +1693,7 @@ Lo importante es que **descartar también deja rastro**: `conclusion` es obligat
 
 **Casos de uso que la nombran.** CU-03 Declaración PEP y beneficiario final
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `ix_beneficiario_final_vigentes`, `ck_beneficiario_final_sustitucion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -1705,6 +1705,7 @@ Lo importante es que **descartar también deja rastro**: `conclusion` es obligat
 | `tipo_control` | VARCHAR(30) | Atributo que representa tipo control en el modelo de `beneficiario_final`. | VARCHAR(30), obligatoria. | NINGUNA |
 | `verificado` | BOOLEAN | Atributo que representa verificado en el modelo de `beneficiario_final`. | BOOLEAN, obligatoria. | NINGUNA |
 | `registrado_en` | TIMESTAMPTZ | Marca temporal o fecha de registrado en `beneficiario_final`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `sustituido_en` | TIMESTAMPTZ | Marca temporal o fecha de sustituido en `beneficiario_final`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `calificacion_riesgo_cliente`
 
