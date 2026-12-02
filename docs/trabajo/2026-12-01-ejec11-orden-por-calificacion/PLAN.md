@@ -160,6 +160,34 @@ R11-01 y R11-05 NO se tocan (decisiones que la orquestadora consulta con el usua
 | H7.S1.M7 | R11-15 la auditoría lee la foto (rol de base `rol_auditor` y sesión AUDITOR), solo lectura; backoffice y cumplimiento no | 4/4/0/0 filas y DELETE rechazado | `CU137AutorizacionYFotoTest` (`rls · …`) + `pg_policies` | HECHO |
 | H7.S1.M8 | R11-11 nombre honesto del test de CU-20 (escenario gherkin nuevo en CU-20) y R11-12 javadoc de A6 | `verificar_criterios` rc 0 | `python3 scripts/verificar_criterios.py` | HECHO |
 
+## H8 — Decisión P-19 (Pablo, 2026-12-02, vinculante) y B-56 (EJEC11, retomado el 2026-12-02)
+**CA:** Dado un grupo que se inicia, cuando hay integrantes SIN historial, entonces el orden entre ellos sale de un
+sorteo verificable (semilla, compromiso SHA-256 y Fisher-Yates de `SorteoVerificable`, el mismo de CU-60/CU-61), no de
+la fecha de ingreso ni del número de cupo, y el organizador no tiene posición especial; cualquiera con la semilla, las
+entropías y el plantel recomputa el mismo resultado. Y `grupos.turnos_asignados` lleva `titularUsuarioId` (pacto v2).
+**DoD:** pruebas dirigidas + regresión `grupos` `--rerun-tasks` + `ci_pasos.sh` «FALLOS: ninguno».
+**Estado:** EN CURSO
+
+Diseño (reuso, sin mecanismo paralelo): al iniciar, dentro de la misma transacción, `grupos` hace UN sorteo de todos los
+cupos OCUPADO con `SorteoVerificable` (semilla de `Ids` como CU-60, entropía = `SnapshotDeSorteo` del plantel,
+calendario y reglas) y lo deja en `grupos.sorteo_turnos` (REVELADO) + `grupos.snapshot_sorteo`, con `SorteoRepositorio`
+(`comprometer`/`guardarSnapshot`/`revelar`). Entre quienes no tienen historial manda la posición en esa permutación.
+Se baraja el plantel completo (no solo el subconjunto sin historial) para que el paquete publicado
+(`consultarPaqueteDelSorteo`, CU-61) no revele quién no tiene historial: la restricción de una permutación uniforme a un
+subconjunto es una permutación uniforme del subconjunto. Sin esquema nuevo.
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | Átomo: desempate sin historial por la posición en el sorteo; empates CON historial sin cambios (P-17 abierta) | correcto / límite (uno sin historial, todos con, mezcla) / inválido (sorteo ausente o que no cubre a alguien) / reproducible | `./gradlew :servicios:grupos:test --tests '*OrdenPorCalificacionTest*'` | TODO |
+| H8.S1.M2 | El inicio sortea con `SorteoVerificable`, persiste compromiso + snapshot + semilla, y ordena con él | el compromiso verifica, la permutación se recomputa, una semilla manipulada no verifica, el organizador no queda primero | `./gradlew :servicios:grupos:integrationTest --tests '*CU137*'` | TODO |
+| H8.S1.M3 | Contrato y documentación: `grupos.yaml` (`sorteo` del detalle en grupos por calificación), ADR-059, CU-137, REPORTE | `verificar_boveda.py` y generados sin deriva | `bash ci_pasos.sh` | TODO |
+| H8.S2.M1 | B-56: `turnos_asignados` con `titularUsuarioId` (pacto v2 de EJEC-10, copiado igual) | la carga trae el usuario del titular de cada turno | `./gradlew :servicios:grupos:test --tests '*TurnoAsignadoTest*'` + `integrationTest --tests '*TurnosAsignadosRepositorioTest*'` | TODO |
+| H8.S3.M1 | Regresión `grupos` y `transparencia` + réplica `ci_pasos.sh` | 0 fallidos · FALLOS: ninguno | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:check` + `bash ci_pasos.sh` | TODO |
+
+P-17.1..P-17.4 (A2, A3, A6, A7) siguen ABIERTAS (`DECISION_REQUIRED`): no se tocan; el comportamiento actual queda igual.
+El empate entre quienes SÍ tienen historial y el mismo puntaje sigue por fecha de ingreso y número de cupo: P-19 solo
+decide sobre quienes no tienen historial (ambigüedad A8, a confirmar con Pablo).
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
