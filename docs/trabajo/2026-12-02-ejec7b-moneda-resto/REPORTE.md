@@ -1,6 +1,6 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 14 / 18 — 77,8 %.** **DETENIDO otra vez a pedido** (2026-12-02, tanda 7b: la sesión corría en la Mac de Pablo y se relanza en la nube). R7-23 (inversiones) quedó **A MEDIAS**: rojo → verde en los dirigidos, sin regresión completa. Sin empezar: R7-24 (cumplimiento), R7-27 (tests CU-14) y el cierre (ci_pasos + regresión de núcleo). `ci_pasos.sh` **no se volvió a correr** después de H3.
+> **AVANCE: 15 / 18 — 83,3 %.** Tanda 7b retomada en la nube (2026-12-02). R7-23 (inversiones) **HECHO**: regresión `--rerun-tasks` 36 + 37 + 155 y 2 mutantes muertos. En curso: R7-24 (cumplimiento). Sin empezar: R7-27 (tests CU-14, fuera del lote de esta tanda) y el cierre (ci_pasos + regresión de núcleo).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
@@ -33,11 +33,11 @@ dentro de R-BIL-29. Las dos corridas de `generar_ddl.py` dan el mismo resultado 
 | H3.S3.M1 R7-19 organizador | Límite sin moneda con moneda guardada → 400 AP-VAL-01 sin escribir; precondición en el `WHERE`; contrato 1.2.0 | rojo 2 FAIL → verde; regresión 15 + 51 + 125; mutante | `H3-S3-organizador.txt` · `a55f50be` |
 | H3.S4.M1 R7-25 tarifas | Carrera **reproducida** con prueba concurrente real (un costo USD entraba en una liquidación BOB: 0.65 vs 0.40); `consolidar` pasa a una sola sentencia | rojo → verde; regresión 23 + 63 + 146; 4 mutantes | `H3-S4-tarifas.txt` · (commit de este cierre) |
 | H3.S4.M1 R7-22 tarifas | Mes con dos monedas: sigue fallando cerrado, sin escribir, reintentable, con detalle `{periodo, monedas}` y línea de bitácora con traza. **DECISION_REQUIRED** | `CU35MonedaTest.rechazoQueNoCierraElMes`, `TarifasMonedaWebTest` | ídem |
+| H3.S5.M1 R7-23 inversiones | `valor_cuota` se escribe con la moneda del fondo; `ultimoValor` filtra por la moneda de la posición; CU-123 omite valoración, CU-127 AP-CU127-02 y CU-125 AP-CU125-02 si el precio está en otra moneda. Contrato 1.1.1 | rojo 4 FAIL → verde; regresión 36 + 37 + 155 `--rerun-tasks`; 2 mutantes muertos (BOB fijo: 3 FAIL; sin filtro de moneda: 2 FAIL) | `H3-S5-inversiones.txt` · `a918964e` + commit de cierre |
 
 ### Pendiente (H3)
 | ID | Estado | Qué falta |
 |---|---|---|
-| H3.S5.M1 R7-23 inversiones | A MEDIAS | ver «A medias» |
 | H3.S6.M1 R7-24 cumplimiento | TODO | Descubierto: `CU52AtenderReclamo.ingresar` **no tiene llamador en producción** → `reclamo_cliente.moneda` siempre null. Falta declararlo en el contrato |
 | H3.S7.M1 R7-27 CU-14 | TODO | Tests de rechazo de adopción: moneda distinta, cuenta distinta, línea de más/de menos |
 | H3.S8.M1 cierre | TODO | `ci_pasos.sh` y regresión de nucleo `--rerun-tasks` sobre el SHA final |
@@ -58,18 +58,9 @@ dentro de R-BIL-29. Las dos corridas de `generar_ddl.py` dan el mismo resultado 
 - organizador: posible NPE en `OrganizadoresController.java:205` con puntaje null.
 
 ## A medias
-### H3.S5.M1 — R7-23 inversiones
-- Qué anda: `valor_cuota` se escribe con la moneda del fondo (`producto_inversion.moneda`), ya no `"BOB"` (`CatalogoRepositorio.insertarValor`);
-  `ultimoValor` filtra por la moneda de la posición y `ValorGuardado` trae `moneda` de la fila; CU-123 omite la valoración y CU-127 da
-  AP-CU127-02 si solo hay precio en otra moneda; CU-125 da AP-CU125-02 si el valor del día está en otra moneda; contrato 1.1.1 (sin
-  cambio de forma); criterios gherkin en CU-123/125/127. Rojo 4 FAIL → verde: CU123Test 15, CU125LibroTest 9, CU127Test 11, 0 fallas;
-  `verificar_criterios.py` sin divergencias (`evidencia/H3-S5-inversiones.txt`).
-- Qué no anda: nada observado en rojo.
-- Qué falta exactamente: regresión completa de inversiones `--rerun-tasks` (test + webTest + integrationTest), un mutante (volver a
-  `"BOB"` fijo) y regenerar derivados (postman / catálogo de operaciones) por el cambio de descripción del contrato; `valor_cuota.moneda`
-  no tiene CHECK de dominio (se lee como texto, no con `valueOf`, así que no da 500).
-- Dónde quedó: rama `claude/mvp-ejec7-importe-con-moneda`, commit WIP de esta parada; compila (los dirigidos corrieron).
-  `CatalogoRepositorio.asegurar` sigue escribiendo `producto_inversion.moneda = 'BOB'`: el aliado no informa moneda del producto.
+ninguna (R7-23 pasó a Completado; ver H3).
+
+Nota que sigue vigente de R7-23: `CatalogoRepositorio.asegurar` escribe `producto_inversion.moneda = 'BOB'` porque el aliado no informa la moneda del producto; `valor_cuota.moneda` no tiene CHECK de dominio (se lee como texto, no con `valueOf`).
 
 ## Pendiente
 | Ítem | Estado | Qué lo destraba |
