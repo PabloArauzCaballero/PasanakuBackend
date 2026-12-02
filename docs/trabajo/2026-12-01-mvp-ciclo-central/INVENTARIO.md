@@ -14,6 +14,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 |---|---|---|
 | EJEC-7 `845f4682` | integrada | `evidencia/integracion-2-ci-pasos.txt`: 15/15 exit 0 |
 | EJEC-2 `d62d82335` | integrada | idem |
+| EJEC-5 `25559c9e` | integrada | `evidencia/integracion-8-ci-pasos.txt` |
 | EJEC-1 `58739ac5` | integrada (conflictos en las fuentes resueltos conservando ambos lados; derivados regenerados) | `evidencia/integracion-7-ci-pasos.txt`: 15/15; `evidencia/integracion-7-esquema-x2.txt`: ×2 exit 0, 463 tablas |
 | EJEC-9 `fd5b6edc` | integrada | `evidencia/integracion-6-ci-pasos.txt`: 15/15; `evidencia/integracion-6-esquema-x2.txt`: esquema completo aplicado ×2 en Postgres 16, exit 0, 463 tablas |
 | EJEC-4 `1605b427` | integrada | `evidencia/integracion-5-ci-pasos.txt`: 15/15 exit 0 |
@@ -80,7 +81,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 | B-26 | `integrationTest` no declara `sql/` como entrada de Gradle: con solo cambios de esquema reutiliza resultados viejos (falso verde en CI) | EJEC-9 | S2 | EJEC (build) |
 | B-27 | **Hecho en `claude/mvp-ejec6-rls-otros-servicios` @ 2c178c93; REV-6 (5.ª pasada) lo aprueba en esquema y autorización; queda R6-13 (`now()` de inicio de transacción → 4/20 declaraciones perdidas en carrera) devuelto a EJEC-6.** `CU03DeclararPep:113` borra `beneficiario_final` siempre que hay filas: con el rol real falla toda RE-declaración (no hay DELETE, y no debe haberlo: R-AUD-08, Ley 393, retención 10 años). Rediseño propuesto: `sustituido_en` + UPDATE (versionado), nunca borrar | EJEC-9 | S1 (cumplimiento) | EJEC-6 (asignada; confirmación P-13 de Pablo) |
 
-| B-47 | **Reversa EJECUTADA sin contra-asiento en el mayor**: `CU14ReversarTransaccion` mueve la billetera pero no escribe asiento → billetera y mayor descuadrados (91.1.3, 91.1.5). Hallado por EJEC-5 en el recorrido real (B7) | EJEC-5 | S1 (dinero) | EJEC-7 |
+| B-47 | **(REV-5 R5-17: tres fuentes divergen — billetera devuelve, mayor sigue en 300, 6 obligaciones siguen PAGADO; pasado a EJEC-7)** **Reversa EJECUTADA sin contra-asiento en el mayor**: `CU14ReversarTransaccion` mueve la billetera pero no escribe asiento → billetera y mayor descuadrados (91.1.3, 91.1.5). Hallado por EJEC-5 en el recorrido real (B7) | EJEC-5 | S1 (dinero) | EJEC-7 |
 
 ### C2 — Seguridad / RLS · backend
 
