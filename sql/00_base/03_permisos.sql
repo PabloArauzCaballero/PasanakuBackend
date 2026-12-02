@@ -189,6 +189,7 @@ REVOKE UPDATE, DELETE ON grupos.snapshot_sorteo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON grupos.sustitucion_administrador FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.transaccion_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON inversiones.valor_cuota FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON entregas.verificacion_cuenta_destino FROM svc_entregas;
 REVOKE UPDATE, DELETE ON inversiones.version_condiciones FROM svc_inversiones;
 
 -- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero

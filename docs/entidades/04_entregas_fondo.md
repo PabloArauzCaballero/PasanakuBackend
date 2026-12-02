@@ -398,6 +398,18 @@ que un organizador tenga que acordarse. Como todo grupo tiene un organizador hum
 
 *Fuente: R10-05 (EJEC10, 2026-12-02); `servicios/entregas/.../FondeoRepositorio.java`.*
 
+### `VerificacionCuentaDestino` / `verificacion_cuenta_destino`
+
+**Qué es.** La decisión de un operador de backoffice sobre la titularidad de una cuenta destino (VERIFICADA o RECHAZADA), con su motivo, la evidencia step-up que la confirmó y la `Idempotency-Key` del pedido.
+
+**Para qué sirve (negocio).** Que una cuenta destino solo reciba un desembolso después de que una persona responsable, distinta del titular, revisó que la cuenta es de quien dice ser. Es el verificador de titularidad que faltaba desde R10-02 (una autodeclaración nunca verifica).
+
+**Por qué debe existir.** Decisión de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un operador de backoffice con segundo factor y bitácora (ni micro-depósito ni proveedor). Sin esta fila, `verificacion_ref` no tendría a qué apuntar y no se podría reconstruir quién habilitó una cuenta para cobrar.
+
+**A nivel de sistema.** Una decisión por cuenta (`uq_verificacion_cuenta_destino_cuenta_destino_id`); `jti` y `clave_idempotencia` únicos (la evidencia y el pedido, una sola vez). R-DES-08 (`tg_verificacion_cuenta_destino_operador`): el titular no decide sobre su propia cuenta y solo se decide una cuenta PENDIENTE. La cuenta VERIFICADA lleva `verificacion_ref` = el id de esta fila y `bloqueada_hasta` = la decisión + el enfriamiento (regla 91.3.3), copiado aquí. Append-only; `svc_entregas` solo inserta y lee.
+
+*Fuente: P-25 (EJEC10, 2026-12-02); `servicios/entregas/.../CU18VerificarPorOperador.java`.*
+
 ### `TurnoDelGrupo` / `turno_del_grupo`
 
 **Qué es.** La copia que guarda `entregas` de los turnos que publica `grupos`: qué turno cobra el pozo de cada periodo, de qué cupo y quién era el titular cuando `grupos` lo publicó.

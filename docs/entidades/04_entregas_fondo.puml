@@ -723,6 +723,25 @@ entity "puja_subasta" as puja {
   version : INTEGER
 }
 
+' ----------------------------------------------------------------------------
+'  P-25 (EJEC10, decision de Pablo 2026-12-02): la decision de un OPERADOR de backoffice sobre la
+'  titularidad de una cuenta destino, con su evidencia step-up v2 (acto VERIFICAR_CUENTA_DESTINO,
+'  recurso = la cuenta, sin monto). Una decision por cuenta; el jti y la Idempotency-Key, una vez.
+'  Append-only: la cuenta VERIFICADA lleva verificacion_ref = el id de esta fila.
+' ----------------------------------------------------------------------------
+entity "verificacion_cuenta_destino" as verifcta {
+  * id : UUID <<PK>>
+  --
+  # cuenta_destino_id : UUID <<FK, UQ>>
+  # verificada_por : UUID <<FK, IDX>>
+  decision : VARCHAR(10) <<CK: VERIFICADA|RECHAZADA>>
+  motivo : VARCHAR(300)
+  jti : UUID <<UQ, la evidencia step-up de la verificacion se usa una sola vez>>
+  clave_idempotencia : VARCHAR(80) <<UQ, una decision por clave>>
+  decidida_en : TIMESTAMPTZ
+  bloqueada_hasta : TIMESTAMPTZ <<NULL>>
+}
+
 entrega ||--o{ deduc : "descuenta"
 entrega ||--|{ valid : "valida con"
 entrega ||--o{ ordendes : "desembolsa via"
@@ -733,6 +752,7 @@ entrega }o--o| ctabco : "abona en"
 regla ||--o{ valid : "instancia"
 ordendes ||--|{ intdes : "intenta"
 ctabco ||--o{ ordendes : "recibe"
+ctabco ||--o| verifcta : "se verifica con"
 
 entrega ||--o| fondeo : "se fondea con"
 ofturno ||--o| cesion : "se liquida en"

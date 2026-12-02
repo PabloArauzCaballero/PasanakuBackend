@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 83 / 91 — 91,2 %.** (EJEC-10 en la NUBE, 2026-12-02: H14.S1 R10-23 TIMEOUT y R10-25 VERDES (19/19 `*CU28Anulacion*`, rol real, Postgres real); B6 con código verde, falta su contrato; P-25 (verificador de cuentas por operador) en curso. H4.S1.M2 sigue A MEDIAS.)
+> **AVANCE: 84 / 91 — 92,3 %.** (EJEC-10 en la NUBE, 2026-12-02: H14.S1 R10-23 TIMEOUT y R10-25 VERDES (19/19 `*CU28Anulacion*`, rol real, Postgres real); B6 con código verde, falta su contrato; P-25 (verificador de cuentas por operador) en curso. H4.S1.M2 sigue A MEDIAS.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
@@ -40,6 +40,10 @@ Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas espera
   **19/19 PASS** (Proveedor 6, StepUp 3, Anulacion 7, Timeout 3) → `evidencia/h14-verde-nube.txt`.
 - Resultado: H14.S1.M2 (R10-23 TIMEOUT) y H14.S1.M3 (R10-25) → **HECHO** (peldaño TESTED). H14.S2.M2 (B6): código verde,
   falta `step-up-jwt.md` y el contrato 2.8.0.
+- **H14.S3.M1 P-25 esquema → HECHO**: `entregas.verificacion_cuenta_destino` (append-only; UQ por cuenta, `jti` y
+  `clave_idempotencia`) por la fuente única (`.puml` + `APPEND_ONLY` + narrativa `04_entregas_fondo.md`), R-DES-08 en
+  `docs/Restricciones.md` (el titular no decide su cuenta; solo PENDIENTE). `generar_ddl.py` ×2 idéntico; `aplicar.sql`
+  ×2 rc=0; humo 165 OK / 0 FALLA, 59 tablas selladas (`evidencia/h14-p25-esquema.txt`).
 
 ### A medias — estado de la parada local (ANTERIOR a la retoma en la nube; ver arriba)
 - **H14.S1.M2 — R10-23 TIMEOUT.** Qué anda: la prueba `CU28AnulacionTimeoutTest` (3 niveles) está escrita y fue ROJA

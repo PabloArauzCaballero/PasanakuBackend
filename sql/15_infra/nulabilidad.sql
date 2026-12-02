@@ -336,6 +336,7 @@ ALTER TABLE entregas.validacion_pre_entrega ALTER COLUMN justificacion_omision D
 ALTER TABLE entregas.validacion_pre_entrega ALTER COLUMN omitida_por DROP NOT NULL;
 ALTER TABLE entregas.validacion_pre_entrega ALTER COLUMN valor_esperado DROP NOT NULL;
 ALTER TABLE entregas.validacion_pre_entrega ALTER COLUMN valor_obtenido DROP NOT NULL;
+ALTER TABLE entregas.verificacion_cuenta_destino ALTER COLUMN bloqueada_hasta DROP NOT NULL;
 ALTER TABLE erp.activo_fijo ALTER COLUMN centro_costo_id DROP NOT NULL;
 ALTER TABLE erp.activo_fijo ALTER COLUMN factura_proveedor_id DROP NOT NULL;
 ALTER TABLE erp.cierre_periodo_contable ALTER COLUMN observaciones DROP NOT NULL;

@@ -223,3 +223,13 @@ ALTER TABLE entregas.validacion_pre_entrega DROP CONSTRAINT IF EXISTS fk_validac
 ALTER TABLE entregas.validacion_pre_entrega
   ADD CONSTRAINT fk_validacion_pre_entrega_regla_id
   FOREIGN KEY (regla_id) REFERENCES entregas.regla_entrega (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE entregas.verificacion_cuenta_destino DROP CONSTRAINT IF EXISTS fk_verificacion_cuenta_destino_cuenta_destino_id;
+ALTER TABLE entregas.verificacion_cuenta_destino
+  ADD CONSTRAINT fk_verificacion_cuenta_destino_cuenta_destino_id
+  FOREIGN KEY (cuenta_destino_id) REFERENCES entregas.cuenta_bancaria_beneficiario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE entregas.verificacion_cuenta_destino DROP CONSTRAINT IF EXISTS fk_verificacion_cuenta_destino_verificada_por;
+ALTER TABLE entregas.verificacion_cuenta_destino
+  ADD CONSTRAINT fk_verificacion_cuenta_destino_verificada_por
+  FOREIGN KEY (verificada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
