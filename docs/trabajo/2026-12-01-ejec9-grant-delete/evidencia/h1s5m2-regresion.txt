@@ -14,3 +14,9 @@ transparencia   integrationTest  tests=149 skipped=0 failures=0 errors=0
 cumplimiento    test             tests=16 skipped=0 failures=0 errors=0
 cumplimiento    integrationTest  tests=336 skipped=0 failures=0 errors=0
 Total: 1102 tests, 0 skipped, 0 failures, 0 errors. Ninguna tarea UP-TO-DATE (las 8 ejecutaron).
+
+# Re-corrida de transparencia tras ATQ-7 (sql/40_reglas regenerado; único módulo que toca snapshot_reputacion)
+$ ./gradlew --continue :servicios:transparencia:test --rerun :servicios:transparencia:integrationTest --rerun   -> EXIT=0, BUILD SUCCESSFUL
+transparencia   test             tests=27 skipped=0 failures=0 errors=0
+transparencia   integrationTest  tests=152 skipped=0 failures=0 errors=0   (149 + 3 de CU71SnapshotTitularRolRealTest)
+notificaciones, identidad y cumplimiento no se re-corrieron: el cambio de ATQ-7 solo cambia la política de transparencia.snapshot_reputacion.

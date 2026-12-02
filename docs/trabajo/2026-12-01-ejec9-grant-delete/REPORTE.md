@@ -1,10 +1,10 @@
 # Reporte — B-08: DELETE legítimo sin GRANT en los roles `svc_*`
 
-> **AVANCE: __HECHAS__ / 11 — __PCT__ %.**
+> **AVANCE: 12 / 12 — 100 %.** Quedan abiertas 3 decisiones de Pablo (ver Pendiente): CU-03 sigue sin funcionar con el rol real hasta que se rediseñe `beneficiario_final`.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec9-grant-delete` (base `dev` da44e755, sin PR)
 - Peldaño de evidencia alcanzado: esquema/permisos `TESTED` (tests dirigidos con el rol real, antes rojo / después
-  verde) · regresión de los 4 módulos: __PELDANO_REG__ · no `VERIFIED` de punta a punta: ningún servicio se levantó
+  verde) · regresión de los 4 módulos: regresión en verde (1.102 tests de `test` + `integrationTest` en notificaciones, identidad, transparencia y cumplimiento; transparencia se volvió a correr tras ATQ-7: 179) · no `VERIFIED` de punta a punta: ningún servicio se levantó
   contra la base (ver No cubierto).
 
 ## Decisión por tabla
@@ -37,10 +37,11 @@ ninguno sobre append-only — sin el mismo problema.
 | H1.S3.M4 | `beneficiario_final` sigue protegido con `svc_cumplimiento` | `… :servicios:cumplimiento:integrationTest --rerun --tests '*CU03BeneficiarioFinalRolRealTest'` | 2/2 verde antes y después, por diseño (`h1s3m4-cu03-rol-real.txt`) |
 | H1.S4.M1 | `cola_envio`: reenvío infinito reproducido y orden envío/commit demostrado | caracterización temporal | ANTES: 3 lotes = 3 envíos al proveedor; DESPUÉS: COMMIT fallido tras aceptar el proveedor = 2 envíos (`h1s4m1-cola-envio-orden.txt`) |
 | H1.S5.M1 | Verificadores del repo | `python3 scripts/verificar_boveda.py` · `verificar_seguridad.py` | EXIT=0 ambos; 7 avisos preexistentes, mismo conteo en `dev` (`h1s5m1-verificadores.txt`) |
-__FILA_REG__
+| H1.S3.M5 | (pedido de la orquestadora, ATQ-7) `snapshot_reputacion` en `lectura_por_titular` (`docs/Restricciones.md` R-SEG-03 → `sql/40_reglas/restricciones.sql` regenerado): el titular lee su foto, otro usuario no la ve, el titular no la escribe | `… :servicios:transparencia:integrationTest --rerun --tests '*CU71SnapshotTitularRolRealTest'` | ANTES 1/3 rojo (el titular veía la foto vacía) → DESPUÉS 3/3; aplicar ×2 en las dos bases, deriva 0, verificadores EXIT=0 (`h1s3m5-snapshot-titular-rol-real.txt`, `h1s3m5-aplicar-deriva-gates.txt`) |
+| H1.S5.M2 | Regresión de los 4 módulos | `./gradlew --continue :servicios:<s>:test :servicios:<s>:integrationTest --rerun`, en serie | 1.102 tests, 0 fallos, 0 saltados; transparencia otra vez tras ATQ-7: 179, 0 fallos (`h1s5m2-regresion.txt`) |
 
 ## A medias
-__A_MEDIAS__
+Ninguna.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -55,7 +56,7 @@ Todo en `evidencia/`:
 `h1s2m1-guardian.txt` · `h1s2m2-aplicar-x2.txt` · `resultado_junit.py` · `h1s3m1-cu83-rol-real.txt` ·
 `h1s3m2-cu135-rol-real.txt` · `h1s3m3-cu71-rol-real.txt` · `h1s3m4-cu03-rol-real.txt` ·
 `h1s3m4-CU03CaracterizacionTest.java.txt` · `h1s4m1-cola-envio-orden.txt` · `h1s4m1-CU83CaracterizacionTest.java.txt` ·
-`h1s5m1-verificadores.txt` · __EVID_REG__
+`h1s5m1-verificadores.txt` · `h1s3m5-snapshot-titular-rol-real.txt` · `h1s3m5-aplicar-deriva-gates.txt` · `h1s5m2-regresion.txt`
 
 ```text
 $ BEGIN; SET LOCAL ROLE svc_* ; has_table_privilege(...)        (base nueva, sql/ de esta rama, aplicada ×2)
@@ -81,6 +82,10 @@ total svc_* con DELETE sobre tablas append-only: 0
   acotamiento depende del `WHERE` del repositorio.
 
 ## Desvíos del plan
+- Ampliación del alcance a pedido de la orquestadora (mensajes de 00:34 y 00:43): ATQ-7, política de lectura del
+  titular sobre `snapshot_reputacion`. Se agregó como H1.S3.M5. Mientras corría la regresión solo se editó
+  `docs/Restricciones.md` (commit 3355b2e4, «en curso»): `sql/` se regeneró al terminar, para no cambiar el esquema
+  que cada módulo aplica al arrancar.
 - H1.S3.M4: el plan esperaba que la re-declaración fallara; la evidencia muestra que falla **toda** declaración
   (`CU03DeclararPep.java:113` borra siempre). Se agregó la caracterización del caso de uso completo.
 - `integrationTest` no declara `sql/` como entrada: con solo `03_permisos.sql` cambiado, Gradle dio la tarea por
