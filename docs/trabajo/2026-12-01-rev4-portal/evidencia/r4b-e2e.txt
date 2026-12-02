@@ -1,0 +1,13 @@
+
+Running 3 tests using 1 worker
+
+pagina 3 · GETs: 4
+  ✓  1 [chromium] › e2e/revision-r4b.e2e.ts:27:5 › límite · la orden en la página 3 se encuentra por enlace directo (1.6s)
+pagina 11 · texto del resumen: Esta orden no está esperando una segunda firma: ya se resolvió, no existe o no la necesita. No hay nada que decidir.Identificador de la orden de retiroTiene la forma 8-4-4-4-12 (por ejemplo, 9f1c2b7e-
+pagina 11 · GETs: 11 · mensaje: «no está esperando una segunda firma» (falso: sí está, en la página 11)
+  ✓  2 [chromium] › e2e/revision-r4b.e2e.ts:33:5 › límite · la orden en la página 11 (más de 1000 en revisión) se informa como «no está esperando» (1.6s)
+503 · dialogos: 0 · POST: 0 · crudo visible: 0
+  ✓  3 [chromium] › e2e/revision-r4b.e2e.ts:42:5 › inválido · la bandeja responde 503: error accionable y no se envía nada (1.7s)
+
+  3 passed (41.6s)
+EXIT 0

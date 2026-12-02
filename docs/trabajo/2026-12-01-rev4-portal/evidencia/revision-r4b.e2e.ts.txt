@@ -1,0 +1,50 @@
+import { expect, test } from '@playwright/test'
+import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
+// REVISORA R4 · reproducción temporal contra DOBLE (page.route, datos sintéticos) sobre a7cf91f9. No se commitea.
+const C = '../../docs/trabajo/2026-12-01-rev4-portal/evidencia/capturas'
+const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+const d = (monto: string) => ({ monto, moneda: 'BOB' })
+const fila = (n: number) => ({ ordenRetiroId: U(n), cuentaBilleteraId: U(50), solicitadaPor: U(60), solicitado: d('1500.00'), costo: d('3.50'), neto: d('1496.50'), mfaVerificado: false, solicitadaEn: '2026-12-01T14:00:00Z', ventanaEnfriamientoHasta: '2026-12-02T14:00:00Z', puedeDecidir: true })
+
+async function abrir(page: import('@playwright/test').Page, objetivo: number, paginas: number, falla = false) {
+  const estado = { gets: 0, posts: 0 }
+  await page.route(/\/billetera\/retiros(\?.*)?$/, (r) => {
+    estado.gets++
+    if (falla) return r.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ codigo: 'AP-X', mensaje: 'CRUDO', trazaId: 't' }) })
+    const despues = new URL(r.request().url()).searchParams.get('despuesDeId')
+    const pag = despues ? Math.floor((parseInt(despues.slice(-12), 10) - 10_000) / 100) + 1 : 1
+    const items = Array.from({ length: 100 }, (_, i) => fila(10_000 + pag * 100 + i))
+    if (pag === Math.ceil(objetivo / 100)) items[50] = fila(1)
+    const ultima = pag >= paginas
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items, proximoFecha: ultima ? null : '2026-12-01T14:00:00Z', proximoId: ultima ? null : U(10_000 + pag * 100 + 99) }) })
+  })
+  await page.route(/\/aprobacion$/, (r) => { estado.posts++; return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ordenRetiroId: U(1), estado: 'AUTORIZADA', aprobadaPor: 'x' }) }) })
+  await iniciarSesionDePrueba(page, ['ver:operacion', 'RETIRO_APROBAR'], 'TESORERIA')
+  await navegarSinRecargar(page, `/operacion/retiros/${U(1)}`)
+  return estado
+}
+
+test('límite · la orden en la página 3 se encuentra por enlace directo', async ({ page }) => {
+  const e = await abrir(page, 250, 5)
+  await expect(page.locator('ap-resumen-de-retiro').getByText('Bs 1.496,50')).toBeVisible()
+  console.log('pagina 3 · GETs:', e.gets)
+})
+
+test('límite · la orden en la página 11 (más de 1000 en revisión) se informa como «no está esperando»', async ({ page }) => {
+  const e = await abrir(page, 1050, 12)
+  await expect(page.getByText(/no está esperando una segunda firma|No pudimos traer la orden|Bs 1\.496,50/).first()).toBeVisible({ timeout: 30_000 })
+  console.log('pagina 11 · texto del resumen:', (await page.locator('.cuerpo').first().textContent())?.replace(/\s+/g, ' ').slice(0, 200))
+  await expect(page.getByText('no está esperando una segunda firma')).toBeVisible()
+  console.log('pagina 11 · GETs:', e.gets, '· mensaje: «no está esperando una segunda firma» (falso: sí está, en la página 11)')
+  await page.screenshot({ path: `${C}/r4b-retiro-pagina-11-no-esta-1440-light.png`, fullPage: true })
+})
+
+test('inválido · la bandeja responde 503: error accionable y no se envía nada', async ({ page }) => {
+  const e = await abrir(page, 1, 1, true)
+  await expect(page.getByRole('button', { name: 'Probá de nuevo' }).or(page.getByText('No pudimos traer la orden'))).toBeVisible()
+  await page.getByRole('radio', { name: 'Autorizar el retiro' }).check()
+  await page.getByRole('button', { name: 'Registrar mi decisión' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  console.log('503 · dialogos:', await page.getByRole('dialog').count(), '· POST:', e.posts, '· crudo visible:', await page.getByText('CRUDO').count())
+  await page.screenshot({ path: `${C}/r4b-retiro-bandeja-503-1440-dark.png`, fullPage: true })
+})
