@@ -1,0 +1,7 @@
+> Task :servicios:aportes:test
+> Task :servicios:aportes:integrationTest
+> Task :servicios:aportes:webTest
+> Task :servicios:aportes:testBarrido
+> Task :servicios:aportes:check
+BUILD SUCCESSFUL in 2m 6s
+conteo junit aportes (build/test-results): test 95, integrationTest 229, webTest 121, testBarrido 4; fallos+errores 0 en los cuatro
