@@ -15,10 +15,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.Counter;
-import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -34,8 +31,6 @@ final class ResolucionDeRetiro {
     private final OrdenRetiroRepositorio ordenes;
     /** Operacion bajo la que se guarda la clave del aprobador en {@code respuesta_idempotente}. */
     static final String OPERACION_APROBAR = "aprobarRetiro";
-
-    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final AprobacionDeRetiroRepositorio aprobaciones = new AprobacionDeRetiroRepositorio();
     private final RegistroDeIdempotencia idempotencia = new RegistroDeIdempotencia();
@@ -213,34 +208,21 @@ final class ResolucionDeRetiro {
             var previa =
                     idempotencia.buscar(dsl, ctx.usuarioId(), OPERACION_APROBAR, clave, huella, CodigoError.de(11, 13));
             if (previa.isPresent()) {
-                return leerRecibo(previa.get());
+                return ReciboDeAprobacion.leer(previa.get());
             }
             exigirStepUp(dsl, ctx, ordenId, autorizar, evidenciaMfa, ahora);
             var salida = resolverDentroDe(dsl, ordenId, ctx, autorizar);
             idempotencia.guardar(
-                    dsl, ctx.usuarioId(), OPERACION_APROBAR, clave, huella, 200, escribirRecibo(salida), ahora);
+                    dsl,
+                    ctx.usuarioId(),
+                    OPERACION_APROBAR,
+                    clave,
+                    huella,
+                    200,
+                    ReciboDeAprobacion.escribir(salida),
+                    ahora);
             return salida;
         });
-    }
-
-    private static String escribirRecibo(CU11RetirarSaldo.SalidaAprobacion salida) {
-        return JSON.createObjectNode()
-                .put("ordenRetiroId", salida.ordenRetiroId().toString())
-                .put("estado", salida.estado())
-                .put("aprobadaPor", salida.aprobadaPor().toString())
-                .toString();
-    }
-
-    private static CU11RetirarSaldo.SalidaAprobacion leerRecibo(String guardado) {
-        try {
-            JsonNode nodo = JSON.readTree(guardado);
-            return new CU11RetirarSaldo.SalidaAprobacion(
-                    UUID.fromString(nodo.path("ordenRetiroId").asText()),
-                    nodo.path("estado").asText(),
-                    UUID.fromString(nodo.path("aprobadaPor").asText()));
-        } catch (IOException | IllegalArgumentException ilegible) {
-            throw new IllegalStateException("El recibo guardado de la aprobacion no se puede leer", ilegible);
-        }
     }
 
     /**
