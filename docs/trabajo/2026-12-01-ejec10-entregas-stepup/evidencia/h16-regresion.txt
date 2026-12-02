@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:entregas:check webTest integrationTest contractTest testBarrido --rerun-tasks   (HEAD H16 + OpenAPI 2.9.1 + reflow de comentarios por el barrido de 300 lineas)
+# 1.a corrida: testBarrido FALLA — CU28EmitirDesembolso.java 304 lineas (limite 300) por la correccion R10-33 → PRODUCT_BUG (calidad estatica); se reflowaron 3 comentarios (sin cambio de codigo) → 299
+# 2.a corrida:
+BUILD SUCCESSFUL in 2m 6s
+test 62 fallas 0 omitidas 0
+webTest 102 fallas 0 omitidas 0
+integrationTest 190 fallas 0 omitidas 0
+contractTest 4 fallas 0 omitidas 0
+testBarrido 2 fallas 0 omitidas 0

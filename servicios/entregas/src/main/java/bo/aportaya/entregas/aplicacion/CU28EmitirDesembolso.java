@@ -27,11 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-28 · Emitir la orden de desembolso y ejecutar el intento.
  *
- * <p>Aca sale la plata. Tres barreras: **una orden viva por entrega** (R-DES-01),
- * **ninguna a cuenta sin verificar** (R-DES-02), y **los errores definitivos no se
- * reintentan**. Insistir contra una cuenta que no existe no la crea: solo demora el
- * momento en que alguien mira el caso, mientras la plata del beneficiario sigue
- * retenida.
+ * <p>Aca sale la plata. Tres barreras: **una orden viva por entrega** (R-DES-01), **ninguna a cuenta sin verificar**
+ * (R-DES-02), y **los errores definitivos no se reintentan**. Insistir contra una cuenta que no existe no la crea: solo
+ * demora el momento en que alguien mira el caso, mientras la plata del beneficiario sigue retenida.
  *
  * <p>El saldo lo mueve {@code nucleo-financiero} (invariante 12): este servicio emite
  * la orden y anota que contesto el proveedor.
@@ -82,9 +80,8 @@ public class CU28EmitirDesembolso {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
-            // Invariante 7 · R-DES-01: la clave se valida ANTES de escribir. El reintento con la misma clave devuelve
-            // la
-            // orden que ya existe sin pedir otra firma: la evidencia step-up ya se gasto en el primer intento.
+            // Invariante 7 · R-DES-01: la clave se valida ANTES de escribir. El reintento con la misma clave
+            // devuelve la orden que ya existe sin pedir otra firma: la evidencia step-up ya se gasto en el primero.
             var repetida = desembolsos.porClave(dsl, entrada.entregaId(), entrada.claveIdempotencia());
             if (repetida.isPresent()) {
                 var previa = repetida.get();
@@ -221,9 +218,8 @@ public class CU28EmitirDesembolso {
                             entrada.mensajeProveedor(),
                             reintento.orElse(null))
                     .isEmpty()) {
-                // No habia intento abierto: el proveedor contesto algo que no se le
-                // pidio. Se registra igual, porque perder esa respuesta seria perder
-                // la unica noticia que hay de esa plata.
+                // No habia intento abierto: el proveedor contesto algo que no se le pidio. Se registra igual,
+                // porque perder esa respuesta seria perder la unica noticia que hay de esa plata.
                 desembolsos.registrarIntento(
                         dsl,
                         orden.id(),
@@ -237,8 +233,7 @@ public class CU28EmitirDesembolso {
             }
 
             if (reintento.isEmpty() && retencion.desenlaceDesconocido(dsl, orden)) {
-                // R10-33: sin siguiente intento, pero alguno pudo pagarse. Cuatro «no se si pague» no suman un «no
-                // pague».
+                // R10-33: sin siguiente intento, pero alguno pudo pagarse: «no se si pague» no es «no pague».
                 return retencion.agotadaSinDesenlace(dsl, orden, numero, ahora);
             }
             if (reintento.isEmpty()) {

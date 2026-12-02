@@ -93,7 +93,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 2.9.0
+  version: 2.9.1
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -205,6 +205,12 @@ info:
     con la misma Idempotency-Key recibe la decision (antes, 409). R10-30: la misma clave con otro operador u otra
     decision es 409 AP-CU18-16 (antes, 200 con la decision ajena). R10-28: un fallo del proveedor que no es de «no
     ejecutada» se graba como desenlace desconocido (`TIMEOUT`), sin cambio de forma en el contrato.
+    (13) 2.9.1 · REV-10 7.ª pasada (R10-33). COMPATIBLE, sin cambio de forma: una orden que se queda sin siguiente
+    intento (tope o error definitivo) con ALGUN intento de desenlace desconocido (PENDIENTE o TIMEOUT) ya no pasa a
+    RECHAZADA ni emite `entregas.desembolso_rechazado` (que liberaba la entrega para una segunda orden): queda
+    `RETENIDA` (estado ya existente desde 2.6.0, sigue viva) con una incidencia `DESEMBOLSO_RECHAZADO` del sistema, y
+    se libera solo por `anularOrdenDesembolso`, que al haber llegado al proveedor exige su cancelacion confirmada
+    (R10-23). RECHAZADA solo si todos los intentos son de «no ejecutada». Tambien en la base (R-DES-07).
 
 servers:
   - url: /api/v1
