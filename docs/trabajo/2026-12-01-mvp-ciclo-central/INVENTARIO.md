@@ -18,12 +18,15 @@
 
 | B-10 | **15 importes más sin moneda** (+5 a confirmar) en contratos de otros servicios: aportes 1, cumplimiento 5, garantía 1, grupos 1, organizador 2, tarifas 5; inversiones +5 por confirmar. Tabla archivo:línea en la rama de EJEC-7, `evidencia/H2-barrido-clasificado.md` | EJEC-7 (barrido) | S1 (regla 91.1.2) | EJEC (próximo lugar libre, por servicio sin pisar a otras sesiones) |
 | B-11 | Catálogo de operaciones desfasado tras el contrato 1.6.0 de nucleo-financiero (`apps/backoffice/.../operaciones.json`, `servicios/auditoria/.../catalogo-operaciones.json`): el paso de CI «catálogo sin divergencia» queda en rojo hasta regenerarlos | EJEC-7 | S2 | EJEC-7 (devuelta por REV-7: R7-01..R7-06, con permiso para regenerar los catálogos derivados) |
+| P-11 | Código de error de titularidad en el contrato de CU-03 (R6-04) | contrato | EJEC (cumplimiento) |
 | P-10 | Confirmar el criterio conservador de CU-03: una autodeclaración PEP nunca baja la calificación de riesgo vigente (aplicado por EJEC-6 tras R6-01) | cumplimiento | Pablo |
 | P-09 | Backfill de la moneda de los cierres diarios anteriores (hoy null) | decisión | Pablo |
 
 | B-12 | **Defectos de `entregas` hallados por EJEC-4 contra el backend real:** R1 CU-28 no impide que quien autorizó emita la orden (separación de funciones, S1); R2 `saldoRetenido` lo afirma el cliente (S1, regla 90.1.7); B1 periodo sin obligaciones (AP-CU21-05) sale como AP-CU22-06 «aportes no respondió»; B2 `POST /desembolsos` responde 409 `R-DES-01` fuera del contrato y del patrón AP-CU; B3 `historial_estado_entrega` queda vacío. Contexto: `ejecucion`/`respuesta` retiradas (410), no hay `GET /entregas` | EJEC-4 | S1 | EJEC (próximo lugar libre; `servicios/entregas`) |
 
 | B-14 | **`FOR UPDATE` sobre tablas append-only falla con el rol real**: `CU31DevengarComision:161` (`devengos.bloquear`) daría 42501 en producción; los tests no lo ven por correr como superusuario. Hallado por EJEC-1 (EJ1-N1) al corregir B-09, donde se usó `pg_advisory_xact_lock` por la misma razón | EJEC-1 | S1 | EJEC-1 (en su rama, con barrido de los 5 servicios) |
+
+| B-20 | **Contratos de dinero sin step-up ni datos para decidir** (EJEC-4): `EntradaAprobacionRetiro` es un cuerpo cerrado `{desenlace, motivo}` sin `evidenciaMfa`; entregas y desembolsos tampoco exigen step-up (un step-up solo en el cliente sería una barrera falsa, 95.6.1). No hay `GET /billetera/retiros/{id}` y la bandeja no trae cuenta destino, titular ni fecha de cambio de cuenta (91.3.3 enfriamiento). No hay `GET /entregas` con beneficiario, grupo, turno y deducciones (UX-P-06) | EJEC-4 | S1 | EJEC (backend: billetera/nucleo-financiero + entregas; junto con B-12) |
 
 ### C2 — Seguridad / RLS · backend
 | ID | Brecha | Origen | Sev | Dueño |
@@ -81,7 +84,7 @@ Pendientes de confirmar: privacidad (qué ve cada uno del puntaje ajeno), permut
 | ID | Brecha | Origen | Sev | Dueño |
 |---|---|---|---|---|
 | R-01 | Reemplazar CU-60 (sorteo commit-reveal) por «asignar orden por calificación» al iniciar el grupo: caso de uso nuevo o reescritura de CU-60, `turno.criterio_asignacion` = reputación, foto inmutable del puntaje usado (equivalente a `snapshot_sorteo`), verificabilidad para el participante | decisión 2026-12-01 | S1 | EJEC (cuando se libere lugar; toca `grupos` y `transparencia`, hoy de EJEC-6) |
-| R-02 | Retirar el sorteo de app y portal (pantallas `/sorteo`, «verificar sorteo», textos) y mostrar el criterio del orden | decisión 2026-12-01 | S1 | EJEC-3 / EJEC-4 (avisadas: no invertir en sorteo) |
+| R-02 | Retirar el sorteo de app y portal y mostrar el criterio del orden. Inventario de la app (REV-UX-1, rama `claude/mvp-revux1-movil` @ 9a5ccf53, «Aviso posterior»): rutas `/pasanaku/grupos/:id/sorteo`, `/pasanaku/sorteos/:id/verificar`, `/pasanaku/sorteos/:id/turno`; pantallas de sorteo, ruleta y verificación; opción «Sorteo al azar» al crear grupo; dominio `cu60_sortear_turnos`, `cu61_verificar_sorteo`; ~25 textos; contrato `grupos.yaml` `SorteoDelDetalle`, `puedeSortear`, `modalidadTurnos` | decisión 2026-12-01 | S1 | EJEC-3 / EJEC-4 tras R-01 |
 | R-03 | Documentación: CU-60/CU-61, `docs/entidades/02_grupos_turnos.md`, ADR de la decisión, flujos funcionales | decisión 2026-12-01 | S2 | EJEC (con R-01) |
 
 ### C3c — Hallazgos de la revisión UX del portal (REV-UX-2, 34: 2 Bloq · 8 Alta · 15 Media · 9 Baja)
