@@ -1731,7 +1731,12 @@ DECLARE
   -- escribir `movimiento_billetera` seria fabricarse saldo. La escritura sigue siendo del
   -- sistema y de los privilegiados (`WITH CHECK`). `solicitud_ingreso` (CU-68): el postulante ve las
   -- suyas, pero no puede aprobarse a si mismo; el servicio la crea con rol de sistema.
-  lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso'];
+  -- EJ1-N2 (regla 91.4, debido proceso): el imputado LEE su propio expediente de incumplimiento para presentar el
+  -- descargo dentro del plazo. Sin esto caía en «denegar por omisión» y con svc_garantia `presentarDescargo`
+  -- respondía «Ese expediente no existe» al propio afectado. Escribir sigue siendo de privilegiados o del sistema;
+  -- quién RESUELVE el descargo no cambia (P-12, decisión de negocio).
+  lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso',
+      'registro_incumplimiento'];
   cond TEXT;
   cond_escritura TEXT;
 BEGIN
