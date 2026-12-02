@@ -9,11 +9,9 @@ const periodicidades = {
   'BIMENSUAL': (nombre: 'Bimensual', alAno: '6 al año'),
 };
 
+// SORTEO_ALEATORIO sigue en el contrato, pero el orden de cobro deja de ser por sorteo
+// (orquestadora, 2026-12-01): no se ofrece. El reemplazo (calificación) lo define negocio.
 const modalidades = {
-  'SORTEO_ALEATORIO': (
-    nombre: 'Sorteo al azar',
-    detalle: 'El orden sale de un sorteo que el grupo puede comprobar',
-  ),
   'ORDEN_DE_INGRESO': (
     nombre: 'Orden de ingreso',
     detalle: 'Cobra primero quien entró primero',

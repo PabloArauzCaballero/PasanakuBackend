@@ -74,10 +74,9 @@ final List<RouteBase> _rutasDeOperacion = [
   GoRoute(
     path: '/pasanaku/obligaciones/:obligacionId/aportar',
     name: 'pasanaku.aportar',
-    builder: (context, state) => PantallaAportar(
-      obligacionId: state.pathParameters['obligacionId']!,
-      montoDelPeriodo: state.uri.queryParameters['monto'] ?? '0.00',
-    ),
+    // UX-M-02: el monto NO viaja en la URL; la pantalla lee la cuota por id.
+    builder: (context, state) =>
+        PantallaAportar(obligacionId: state.pathParameters['obligacionId']!),
   ),
   GoRoute(
     path: '/pasanaku/reclamos/nuevo',

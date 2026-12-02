@@ -1,6 +1,6 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 22 / 27 — 81,5 %.** (1 DESCARTADO, 4 A MEDIAS). «Cobrar mi turno» (M-01) existe y está probado contra un doble en tres niveles; contra el backend real se ejercitaron sus caminos de error, pero **su camino feliz real está bloqueado**: falta la lectura `GET /entregas/mi-cobro` en `entregas` y las semillas no pasan la titularidad. Aporte (paso 5) PASS real con asiento cuadrado.
+> **AVANCE: 29 / 34 — 85,3 %.** (1 DESCARTADO, 4 A MEDIAS). Vuelta 2: aplicada la auditoría UX REV-UX-1 en `apps/movil` (H6, 7/7) — pagar la cuota ya tiene camino desde billetera, «mi aporte» y grupo, y el monto se lee del servidor; pero esa lectura es un **contrato propuesto** (no existe en `aportes`): hoy, contra el real, la app NO deja pagar y lo dice. Verificado contra doble y con el 404 real en test; sin recorrido real nuevo.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
@@ -138,3 +138,44 @@ duplicado (misma cuota, clave nueva): 422 AP-CU21-01; asientos en la ventana: 1
 - Amenaza: mostrar el número de cuenta o datos de otros; inventar importes. Control: solo `numeroEnmascarado` (CuentaEnmascarada), importes del servidor como cadena (`esCero` compara texto), sin montos de otros en M-04 (test «Sin montos de otros»). El número viaja en claro solo en el cuerpo del POST (contrato SEG-007), nunca en URL ni log (test «sin cifrado»: el cuerpo no lleva `numeroCifrado`).
 - Riesgo residual: la autorización la decide el servidor; la UI no la reemplaza.
 - Secretos: clave dev, huella y cuentas de servicio viven solo en el scratchpad de la sesión, fuera del repo. Las capturas muestran nombres e importes **sintéticos** de las semillas.
+
+## Vuelta 2 — Auditoría UX REV-UX-1 (2026-12-02)
+
+Pedido de la orquestadora sobre `docs/trabajo/2026-12-01-revux1-movil/INFORME-UX.md` (rama `claude/mvp-revux1-movil` @ 992289ff). Tres subagentes con archivos disjuntos y `flutter test` serializado con `flock`; la sesión principal integró y verificó.
+
+| Hallazgo | Estado | Qué cambió / por qué no |
+|---|---|---|
+| UX-M-01 (Bloqueante) | HECHO contra doble | «Aportar» de la billetera va a la cuota que vence primero (`proxima_cuota.dart`); «mi aporte» y el detalle del grupo muestran «Aportar Bs X · vence el …» (`aporte/acceso_al_aporte.dart`). |
+| UX-M-02 (Bloqueante, dinero) | HECHO contra doble | `PantallaAportar` lee la cuota por id (`aporte/dominio/`); sin `?monto` en la ruta; botón apagado con motivo (pagada / sin lectura / no se leyó). **Hueco de contrato**: no hay lectura de la obligación de una persona → propuesta `evidencia/contrato-propuesto-obligaciones.yaml`. Contra el real hoy: 404 AP-VAL-05 → «no te dejamos pagar a ciegas». |
+| UX-M-03 (Bloqueante) | HECHO | Cupos 3–40, día 1–28 e inicio elegibles con sugeridos visibles y resumen (bolsa bruta sin double). Se envía exactamente lo elegido. |
+| UX-M-04 | Parcial (honesto) | Pozo por período (multiplicación exacta en centavos) + «Las fechas de cobro y de tu turno todavía no están disponibles en la app». Fechas: cambio de backend en `DetalleDelGrupo` (no tocado). |
+| UX-M-05 | HECHO | Enlace (AP-CU69-11) → «Este enlace ya no sirve» + «Escanear otro QR», sin reintento; crear grupo: AP-CU20-07 al campo monto/cupos. |
+| UX-M-06 | REGISTRADO | Causa en `packages/diseno_flutter/lib/atomos/campo.dart:91-109` (fuera de alcance). |
+| UX-M-07 | HECHO | Chip de turno: superficie + texto + punto de color; test de contraste ≥4,5:1 en 10 turnos × 2 temas. |
+| UX-M-08 | NO REPRODUCIDO | `PantallaConCabecera` pinta con `t.bg` y en test oscuro sale oscuro; hipótesis: falta `AnnotatedRegion<SystemUiOverlayStyle>` (paquete). Requiere dispositivo. |
+| UX-M-09 / M-21 | NO APLICA | Sorteo eliminado. Textos «sorteo» quitados de detalle, refirma y crear grupo (opción «Sorteo al azar» retirada; default «Orden de ingreso»). Quedan en las pantallas de sorteo, que ya no se invierten. |
+| UX-M-10 | HECHO | Estado único: deuda > cuota por pagar > al día; CTA primario «Aportar». |
+| UX-M-11 | HECHO | Un solo primario según el paso (`detalle_siguiente_paso.dart`), también «Iniciar». |
+| UX-M-12 | HECHO | Tope 0 → «Todavía no podés organizar grupos con tu cuenta» + «Revisar mi verificación»; contadores desde la lista. |
+| UX-M-13 | Parcial | Resumen con lo que trae el contrato; faltan en `DetalleEnlaceDelGrupo`: `cuposTotales`, inicio, día de cobro, organizador. |
+| UX-M-15 | HECHO | (con M-05) error en el campo. |
+| UX-M-19 | HECHO | Título del servidor. |
+| UX-M-14, M-16, M-17, M-18, M-24 | REGISTRADO | Paquete de diseño / shell (foco, apertura de marca, layout tablet). |
+| UX-M-20, M-22, M-23, M-25, M-26 | REGISTRADO | Sin tocar en esta vuelta (Media/Baja). |
+
+### Evidencia de la vuelta 2
+```text
+$ dart analyze --fatal-infos                 → No issues found!
+$ dart format --set-exit-if-changed lib test → Formatted 710 files (0 changed)
+$ verificar_frontend.py movil                → TODO OK
+$ flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion
+                                              → 02:39 +1015: All tests passed!
+$ flutter test test/capturas/ejec3_capturas_test.dart --update-goldens → +70
+```
+Fallo encontrado y corregido en el camino: `test/widget/crear_grupo_etapa_test.dart` (TEST_BUG: el formulario creció y el toque caía bajo el pie fijo; se agregó un scroll, aserciones intactas).
+Capturas nuevas miradas: `capturas/app/aportar-{cuota,pagada,sin-lectura}-{360,1280}-{light,dark}.png`, `crear-grupo-{360,1280}-{light,dark}.png`, `grupo-*` regeneradas (chips, pozo, aviso de fechas).
+
+### No cubierto (vuelta 2)
+- Nada de la vuelta 2 se recorrió contra el stack real (lo apagué al cierre de la vuelta 1); las lecturas de cuota no existen en el backend.
+- `clientes/dart/grupos` serializa `fechaDeInicio` con hora aunque el contrato pide `date` (lo reportó el subagente; sin verificar contra el real).
+- Ambigüedades para negocio: el resumen de crear grupo muestra la bolsa bruta sin tarifas; «día de cobro» en periodicidad semanal/quincenal.

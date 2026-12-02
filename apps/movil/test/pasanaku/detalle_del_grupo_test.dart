@@ -156,7 +156,7 @@ void main() {
         expect(find.text('Falta firmar'), findsOneWidget);
         expect(find.text('2 de 3 cupos ocupados'), findsOneWidget);
         expect(find.text('Invitar a alguien a mi grupo'), findsOneWidget);
-        expect(find.text('Iniciar sorteo'), findsNothing);
+        expect(find.text('Definir el orden de cobro'), findsNothing);
       },
     );
 
@@ -187,7 +187,7 @@ void main() {
     );
 
     testWidgets(
-      'límite: con todos firmados el organizador ve «Iniciar sorteo»',
+      'límite: con todos firmados el organizador ve «Definir el orden de cobro»',
       (tester) async {
         final (:dio, :adaptador) = dioSimulado();
         adaptador.onGet(
@@ -204,7 +204,7 @@ void main() {
         );
         expect(find.text('Invitar a alguien a mi grupo'), findsNothing);
         expect(find.text('Ver quién pidió unirse'), findsNothing);
-        await tester.tap(find.text('Iniciar sorteo'));
+        await tester.tap(find.text('Definir el orden de cobro'));
         await asentar(tester);
         expect(visitadas, ['/pasanaku/grupos/$_grupo/sorteo']);
       },

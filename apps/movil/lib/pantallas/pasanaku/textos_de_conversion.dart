@@ -12,7 +12,8 @@ abstract final class TextosDeConversion {
       'Elegí el monto y cada cuánto se aporta. Después compartís el enlace del grupo '
       'y vos decidís a quién aceptar.';
   static const crearBloqueado =
-      'Escribí un nombre de 3 letras o más y el monto de cada aporte.';
+      'Escribí un nombre de 3 letras o más, el monto de cada aporte y una fecha '
+      'de inicio completa.';
 
   // Grupo recién creado: la cifra que importa y el paso que sigue.
   static const cadaTurnoJunta = 'Cada turno junta';

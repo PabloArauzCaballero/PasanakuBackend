@@ -9,10 +9,20 @@ class TextosInvitacion {
   static const accionInvitar = 'Invitar a alguien a mi grupo';
   static const accionCrearGrupo = 'Organizar un grupo nuevo';
   static const accionUnirseAGrupo = 'Unirse a un grupo';
-  static String organizarAlTope(int tope) =>
-      'Ya organizás $tope grupos, el máximo. Cuando uno termine vas a poder organizar otro.';
-  static String participarAlTope(int tope) =>
-      'Ya participás en $tope grupos, el máximo. Cuando uno termine vas a poder unirte a otro.';
+  // Con tope 0 no hay «ya organizás 0»: la cuenta todavía no puede (UX-M-12). El
+  // servidor no dice por qué, así que se orienta a la verificación sin inventar la causa.
+  static String organizarAlTope(int tope) => tope == 0
+      ? sinOrganizarTodavia
+      : 'Ya organizás ${_grupos(tope)}, el máximo. Cuando uno termine vas a poder organizar otro.';
+  static String participarAlTope(int tope) => tope == 0
+      ? sinParticiparTodavia
+      : 'Ya participás en ${_grupos(tope)}, el máximo. Cuando uno termine vas a poder unirte a otro.';
+  static String _grupos(int n) => n == 1 ? '1 grupo' : '$n grupos';
+  static const sinOrganizarTodavia =
+      'Todavía no podés organizar grupos con tu cuenta. Revisá en qué va tu verificación.';
+  static const sinParticiparTodavia =
+      'Todavía no podés unirte a grupos con tu cuenta. Revisá en qué va tu verificación.';
+  static const revisarMiVerificacion = 'Revisar mi verificación';
   static const telefonoInvitado = 'Celular de la persona';
   static const nombreSugerido = 'Cómo la conocés (opcional)';
   static const canalInvitacion = 'Por dónde se la vas a mandar';

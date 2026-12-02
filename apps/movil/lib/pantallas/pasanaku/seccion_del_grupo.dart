@@ -1,12 +1,8 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/chip_estado.dart';
-import 'package:aportaya_diseno/atomos/progreso.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
-import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
-import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +11,8 @@ import 'package:go_router/go_router.dart';
 
 import 'aviso_de_refirma.dart';
 import 'cobro/acceso_al_cobro.dart';
+import 'detalle_resumen_del_grupo.dart';
+import 'detalle_siguiente_paso.dart';
 import 'dominio/detalle_del_grupo.dart';
 import 'inicio_del_grupo.dart';
 import 'integrantes_del_grupo.dart';
@@ -50,41 +48,12 @@ class VistaDelGrupo extends StatelessWidget {
     final d = detalle;
     final id = d.grupoId;
     final completo = d.cuposOcupados >= d.cuposTotales;
-    final monto = formatearMonto(monto: d.montoAporte, moneda: d.moneda);
+    // UX-M-11: un solo primario por vista, el del siguiente paso.
+    final paso = DetalleSiguientePaso.de(d);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Tarjeta(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ChipEstado(
-                texto: TextosDetalleDelGrupo.estado(d.estado),
-                tono: d.estado == 'CONFORMADO' ? Tono.ok : Tono.info,
-              ),
-              const SizedBox(height: Espacio.s3),
-              Text(
-                TextosDetalleDelGrupo.aporte(monto, d.periodicidad),
-                style: Tipo.titulo3.copyWith(color: t.text),
-              ),
-              const SizedBox(height: Espacio.s3),
-              Progreso(
-                valor: d.cuposTotales == 0
-                    ? 0
-                    : d.cuposOcupados / d.cuposTotales,
-                etiqueta: TextosDetalleDelGrupo.cupos(
-                  d.cuposOcupados,
-                  d.cuposTotales,
-                ),
-              ),
-              const SizedBox(height: Espacio.s1),
-              Text(
-                TextosDetalleDelGrupo.cupos(d.cuposOcupados, d.cuposTotales),
-                style: Tipo.cuerpoChico.copyWith(color: t.text2),
-              ),
-            ],
-          ),
-        ),
+        DetalleResumenDelGrupo(detalle: d),
         const SizedBox(height: Espacio.s3),
         // Inicio al 75 % (2026-10-30): cuánto falta y, para quien organiza, Iniciar.
         if (InicioDelGrupo.aplica(d)) ...[
@@ -101,7 +70,7 @@ class VistaDelGrupo extends StatelessWidget {
           Boton(
             key: const ValueKey('firmar-reglamento'),
             texto: TextosDetalleDelGrupo.firmarReglamento,
-            variante: BotonVariante.primario,
+            variante: paso.variantePara(DetalleSiguientePaso.firmar),
             expandido: true,
             onPressed: () => context.push('/pasanaku/grupos/$id/reglamento'),
           ),
@@ -115,9 +84,8 @@ class VistaDelGrupo extends StatelessWidget {
             texto: d.puedeSortear
                 ? TextosDetalleDelGrupo.iniciarSorteo
                 : TextosDetalleDelGrupo.verSorteo,
-            variante: d.puedeSortear
-                ? BotonVariante.primario
-                : BotonVariante.secundario,
+            // Este bloque se retira: nunca compite como primario.
+            variante: BotonVariante.secundario,
             expandido: true,
             onPressed: () => context.push('/pasanaku/grupos/$id/sorteo'),
           ),
@@ -132,10 +100,7 @@ class VistaDelGrupo extends StatelessWidget {
         if (d.soyOrganizador && !completo) ...[
           Boton(
             texto: TextosInvitacion.accionInvitar,
-            // Una sola acción primaria: cuando ya se puede iniciar, iniciar manda.
-            variante: d.puedoIniciar == true
-                ? BotonVariante.secundario
-                : BotonVariante.primario,
+            variante: paso.variantePara(DetalleSiguientePaso.invitar),
             expandido: true,
             onPressed: () => context.push(
               '/pasanaku/grupos/$id/invitar?nombre=${Uri.encodeQueryComponent(d.nombre)}',

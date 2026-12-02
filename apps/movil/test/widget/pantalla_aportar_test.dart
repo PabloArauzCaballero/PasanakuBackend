@@ -1,6 +1,10 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/superficie_viva.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligacion_abierta.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proveedores_de_obligaciones.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/mi_cobro.dart'
+    show Importe;
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_aportar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -15,17 +19,21 @@ const _ruta = '/aportes/obligaciones/$_obligacion/pago-con-saldo';
 /// referencia ni dicta el monto. El cobro va sin campos (`{}`), solo con la clave de
 /// idempotencia. El servidor está doblado (DOBLE declarado, regla 65): `dioSimulado`.
 void main() {
-  Future<void> abrir(WidgetTester tester, dio) async {
+  Future<void> abrir(WidgetTester tester, dio, {String? monto}) async {
     tester.view.physicalSize = const Size(1080, 2280);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       conApp(
-        const PantallaAportar(
-          obligacionId: _obligacion,
-          montoDelPeriodo: '4.44',
-        ),
+        const PantallaAportar(obligacionId: _obligacion),
         dio: dio,
+        // UX-M-02: el monto sale de la cuota leída del servidor (lectura propuesta,
+        // servida acá por un doble del puerto), ya no de un parámetro de la ruta.
+        extra: [
+          puertoDeObligacionesProvider.overrideWithValue(
+            _CuotaDe(monto ?? '4.44'),
+          ),
+        ],
       ),
     );
     await asentar(tester);
@@ -111,4 +119,55 @@ void main() {
       expect(find.text('Tu aporte quedó registrado'), findsNothing);
     },
   );
+
+  testWidgets('límite: con la cuota ya pagada el botón se apaga con motivo', (
+    tester,
+  ) async {
+    final (:dio, adaptador: _) = dioSimulado();
+    await abrir(tester, dio, monto: '0.00');
+    final b = tester.widget<Boton>(find.byType(Boton).last);
+    expect(b.onPressed, isNull);
+    expect(b.motivoDeBloqueo, 'Ya pagaste esta cuota');
+  });
+
+  testWidgets(
+    'inválido real: sin la lectura en el servidor (AP-VAL-05) no deja pagar a ciegas',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 2280);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(
+        '/aportes/obligaciones/$_obligacion',
+        (s) => s.reply(404, {'codigo': 'AP-VAL-05', 'trazaId': 't'}),
+      );
+      await tester.pumpWidget(
+        conApp(const PantallaAportar(obligacionId: _obligacion), dio: dio),
+      );
+      await asentar(tester);
+      expect(
+        find.textContaining('no te dejamos pagar a ciegas'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Bs 0,00'), findsNothing);
+      final b = tester.widget<Boton>(find.byType(Boton).last);
+      expect(b.onPressed, isNull);
+      expect(b.motivoDeBloqueo, 'Todavía no podemos leer tu cuota');
+    },
+  );
+}
+
+/// Doble del puerto: una cuota PENDIENTE (o pagada si el monto es 0) en bolivianos.
+class _CuotaDe implements PuertoDeObligaciones {
+  _CuotaDe(this.monto);
+  final String monto;
+  @override
+  Future<ObligacionAbierta> obligacion(String id) async => ObligacionAbierta(
+    obligacionId: id,
+    grupoId: 'g',
+    pendiente: Importe(monto: monto, moneda: 'BOB'),
+    estado: monto == '0.00' ? 'PAGADO' : 'PENDIENTE',
+  );
+  @override
+  Future<List<ObligacionAbierta>> abiertas(String p) async => const [];
 }

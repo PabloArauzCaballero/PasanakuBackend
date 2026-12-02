@@ -108,3 +108,18 @@ ve «Esperando la primera cuota: faltan N de M» y el botón de sorteo deshabili
 | quay.io bloqueado (minio) | KYC con documentos no sube archivos | KYC se aprueba por API del backoffice; se declara |
 | Cuentas de servicio entre servicios (TOTP) sin aprovisionar en local | grupos/entregas no hablan con identidad | intentar el guion de aprovisionamiento en local; si no, doble declarado |
 | Sin lectura de entrega en el contrato | la pantalla no puede mostrar datos reales | puerto + doble declarado + contrato propuesto |
+
+## H6 — Auditoría UX REV-UX-1 (pedido de la orquestadora, 2026-12-02; informe en `claude/mvp-revux1-movil` @ 992289ff)
+**CA:** Dado el ciclo en la app, cuando una persona tiene una cuota, entonces llega a pagarla desde la billetera, «mi aporte» y el grupo, ve monto y moneda leídos del servidor (nunca de la URL) y el botón se apaga con motivo si no hay obligación; crear grupo muestra cupos, día de cobro e inicio elegibles y un resumen; los demás hallazgos Alta del alcance quedan corregidos o registrados con ID.
+**DoD:** tests dirigidos por hallazgo + `dart analyze --fatal-infos` + lint + `test:front` + capturas miradas. **Estado:** HECHO contra doble (lecturas de cuota propuestas; sin verificación contra el backend real en esta vuelta)
+Hecho de contrato: no hay lectura de la obligación de una persona (`EstadoDelParticipante` sin `obligacionId`/vencimiento). Se propone `GET /aportes/obligaciones/{id}` y `GET /aportes/participantes/{id}/obligaciones-abiertas` y se programa contra un doble (regla 65), igual que «mi cobro».
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | UX-M-02: Aportar lee la obligación por id (puerto + doble + 404 honesto), sin `?monto`, botón apagado con motivo | Monto/moneda del servidor; sin obligación → apagado | `flutter test test/pasanaku/aportar_obligacion_test.dart` | HECHO — `flutter test test/widget/pantalla_aportar_test.dart test/pasanaku/aportar_obligacion_test.dart` +12 (contra doble + AP-VAL-05 real en test) |
+| H6.S1.M2 | UX-M-01/M-10: caminos a aportar desde billetera, «mi aporte» y grupo; titular de estado único y CTA primario aportar | Botón «Aportar Bs X» navega a la obligación | ídem + tests de mi estado | HECHO — billetera → cuota que vence primero; «mi aporte» y grupo con «Aportar Bs X · vence…»; estado único (M-10) |
+| H6.S1.M3 | UX-M-03/M-15/M-05(crear): cupos, día de cobro e inicio elegibles + resumen; 422 al campo | Lo enviado = lo elegido y visible | `flutter test test/pasanaku/pantalla_crear_grupo_test.dart` | HECHO — `crear_grupo_plan_test` + `pantalla_crear_grupo_test` +11; sin opción «Sorteo al azar» (default orden de ingreso) |
+| H6.S1.M4 | UX-M-07/M-08/M-11/M-19/M-04(estado honesto) en el detalle del grupo | Chips ≥4,5:1; un primario; título real; aviso de datos que faltan | `flutter test test/pasanaku/detalle_del_grupo_test.dart` | HECHO — M-07/M-11/M-19/M-04 (subagente) + «Iniciar» primario solo si toca; `detalle_*_test` +29, `iniciar_grupo_test` ok; M-08 sin reproducir en apps/movil |
+| H6.S1.M5 | UX-M-05(enlace)/M-12/M-13(registro): enlace vencido con estado propio; límite 0 explica causa | Textos verdaderos | tests de enlace y mis grupos | HECHO — M-05 enlace (AP-CU69-11 → «Este enlace ya no sirve» + «Escanear otro QR»), M-12, M-13 parcial (faltan campos en DetalleEnlaceDelGrupo); +54 regresión del alcance |
+| H6.S1.M6 | UX-M-06/M-16/M-14…: lo que vive en `packages/diseno_flutter` se registra (fuera de alcance) | Registrado con ID | REPORTE | HECHO — registrado en REPORTE §UX (M-06, M-08, M-14, M-16, M-17, M-18, M-24, M-26) |
+| H6.S1.M7 | Gates + capturas por paso + reporte + aviso | verde | gates.txt | HECHO — evidencia/gates-ux.txt (+1015), capturas +70 miradas |
