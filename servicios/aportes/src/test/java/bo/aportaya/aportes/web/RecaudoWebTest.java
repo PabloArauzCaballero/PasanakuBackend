@@ -103,6 +103,29 @@ class RecaudoWebTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    @DisplayName(
+            "GET /recaudo · la identidad de servicio de grupos (reconciliacion de cuotas) recibe 200 si hay cuotas y 422 "
+                    + "AP-CU21-05 si el periodo no tiene obligaciones")
+    void identidadDeGrupos() throws Exception {
+        when(recaudos.ejecutar(any(), any()))
+                .thenReturn(new ConsultarRecaudoDelPeriodo.Salida(
+                        PERIODO,
+                        GRUPO,
+                        OffsetDateTime.parse("2026-10-08T12:00:00Z"),
+                        new RecaudoDelPeriodo.Resultado(
+                                bob("300.00"), bob("0.00"), bob("0.00"), bob("300.00"), List.of())))
+                .thenThrow(new ErrorDeNegocio(CodigoError.de(21, 5), "Ese periodo no tiene obligaciones."));
+
+        mvc.perform(get("/aportes/periodos/{id}/recaudo", PERIODO)
+                        .with(Sesiones.como("PARTICIPANTE", "SERVICIO_GRUPOS")))
+                .andExpect(status().isOk());
+        mvc.perform(get("/aportes/periodos/{id}/recaudo", PERIODO)
+                        .with(Sesiones.como("PARTICIPANTE", "SERVICIO_GRUPOS")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU21-05"));
+    }
+
     // El controlador tambien responde el recaudo diario (CU-51, carril A · H8): sin este doble no carga.
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private bo.aportaya.aportes.aplicacion.ConsultarRecaudoDiario recaudosDiarios;

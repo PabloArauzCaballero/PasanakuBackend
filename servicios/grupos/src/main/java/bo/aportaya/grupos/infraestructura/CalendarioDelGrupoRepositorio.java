@@ -121,6 +121,37 @@ public class CalendarioDelGrupoRepositorio {
                 .get(0, Integer.class);
     }
 
+    /**
+     * R8-18 · un lote de periodos {@code ABIERTO} de grupos en curso para la reconciliacion de cuotas, en orden de id y desde
+     * {@code desde} (keyset: cada lote empieza donde termino el anterior, nunca se carga todo). Se saltean los que tienen un
+     * {@code grupos.periodo_abierto} de hace menos de {@code margenSegundos}: a esos todavia los esta atendiendo el listener.
+     */
+    public List<UUID> abiertosParaReconciliar(DSLContext dsl, UUID desde, int lote, long margenSegundos) {
+        return dsl.fetch(
+                        """
+                        SELECT p.id FROM grupos.periodo p
+                         WHERE p.estado = 'ABIERTO' AND p.id > ?
+                           AND EXISTS (SELECT 1 FROM grupos.grupo g
+                                        WHERE g.id = p.grupo_id AND g.estado IN ('CONFORMADO', 'ACTIVO', 'EN_CURSO'))
+                           AND NOT EXISTS (SELECT 1 FROM grupos.evento_dominio e
+                                            WHERE e.agregado_id = p.id AND e.tipo = 'grupos.periodo_abierto'
+                                              AND e.ocurrido_en > now() - make_interval(secs => ?))
+                         ORDER BY p.id
+                         LIMIT ?
+                        """,
+                        desde,
+                        margenSegundos,
+                        lote)
+                .map(f -> f.get(0, UUID.class));
+    }
+
+    /** Si el periodo sigue {@code ABIERTO}: se lee con la fila tomada, para que el re-aviso no salga de uno que se cerro. */
+    public boolean sigueAbierto(DSLContext dsl, UUID periodoId) {
+        return dsl.fetchOptional(
+                        "SELECT 1 FROM grupos.periodo WHERE id = ? AND estado = 'ABIERTO' FOR UPDATE", periodoId)
+                .isPresent();
+    }
+
     private static LocalDate sumar(LocalDate desde, String periodicidad, int pasos) {
         return switch (periodicidad) {
             case "SEMANAL" -> desde.plusWeeks(pasos);
