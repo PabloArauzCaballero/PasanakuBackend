@@ -11,7 +11,7 @@
 > [../2026-12-02-ejec16-planes-malformados/REPORTE.md](../2026-12-02-ejec16-planes-malformados/REPORTE.md)).
 > Solo cambió la forma: IDs renumerados a `H<n>.S<n>.M<n>` (el ID original queda entre paréntesis
 > al inicio de la microtarea), encabezados de subtarea agregados y la celda de estado partida en
-> «Nota de normalización» + estado. Las tablas de 3 columnas se partieron en CA y DoD cuando el texto los traía («CA: … DoD: …»); si no, «— (no declarado en el plan original)». La fila  repetida en H2 pasó a nota (se cuenta una vez). Estados: se conservan los 15 HECHO que el REPORTE.md respalda (Completado, más BLQ.M1–M5 y L1-pedido-bloqueos cerrados en su línea 60 y en la tabla de Pendiente); `F2.L2-pedido` baja de HECHO a A MEDIAS porque el REPORTE no registra su cierre. El AVANCE del REPORTE (9 / 10) contaba solo las microtareas abiertas en esa sesión; con el plan completo es 15 / 30.
+> «Nota de normalización» + estado. Las tablas de 3 columnas se partieron en CA y DoD cuando el texto los traía («CA: … DoD: …»); si no, «— (no declarado en el plan original)». La fila `TOK.M1` repetida en H2 pasó a nota (se cuenta una vez). Estados: se conservan los 15 HECHO que el REPORTE.md respalda (Completado, más BLQ.M1–M5 y L1-pedido-bloqueos cerrados en su línea 60 y en la tabla de Pendiente); `F2.L2-pedido` baja de HECHO a A MEDIAS porque el REPORTE no registra su cierre. El AVANCE del REPORTE (9 / 10) contaba solo las microtareas abiertas en esa sesión; con el plan completo es 15 / 30.
 
 ## Alcance
 - IN: `servicios/identidad/**`, `servicios/cumplimiento/**`, `apps/**`, `packages/**`, `clientes/**` (solo regenerados), `docs/entidades/*.puml`, `contratos/**` y `pactos/**` de identidad y cumplimiento, esta carpeta.
