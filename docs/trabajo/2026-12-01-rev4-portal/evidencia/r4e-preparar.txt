@@ -1,0 +1,3 @@
+fondeo periodo 2: 201 {'entregaId': 'd6facb67-e9b6-4c0d-88aa-370941aa8a59', 'estado': 'FONDEADO', 'esNuevo': True, 'codigo': None}
+fondeo periodo 3: 201 {'entregaId': 'a6870b8c-6bc9-4bd9-82df-b1a9067e2abc', 'estado': 'CON_PENDIENTE', 'esNuevo': True, 'codigo': None}
+verificar cuenta del beneficiario: 200

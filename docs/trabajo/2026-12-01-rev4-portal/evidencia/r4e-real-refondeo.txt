@@ -1,0 +1,10 @@
+
+Running 1 test using 1 worker
+
+dialogo refondeo: Volver a fondear este turnoEsto NO es una consulta: vuelve a registrar el fondeo con lo que aportes confirme ahora. Las cifras pueden cambiar y, si el faltante ya se cubrió, la entrega deja de estar bloqueada y pasa a poder autorizarse. Se le pide a aportes el
+tras Escape · POST: 0 · foco restaurado: sí
+tras confirmar · estado HTTP: 200 · POST: 1
+  ✓  1 [chromium] › e2e-real/revision-r4e.real.ts:4:5 › R4-17 · volver a fondear con pendiente: confirmación que declara escritura; Escape = 0 POST; confirmar = 1 POST (8.1s)
+
+  1 passed (8.6s)
+EXIT 0

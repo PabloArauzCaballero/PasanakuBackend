@@ -1,6 +1,6 @@
 # Informe R4 — revisión ultra estricta de `claude/mvp-ejec4-portal-ciclo`
 
-> **VEREDICTO GLOBAL (segunda vuelta, hasta `dc5521bc`): FAIL — sin Altas de front.** Abiertos: **Alta 2 (backend: R4-01, R4-03) · Media 5 (R4-04, R4-12, R4-17, R4-18, R4-19) · Baja 4**; cerrados 9 (R4-02, 05, 06, 07, 08, 09, 11, 13 y R4-10 reemplazado por R4-19). Detalle en [Segunda vuelta](#segunda-vuelta--d3bf31bf) y su adenda `dc5521bc`.
+> **VEREDICTO FINAL DEL PORTAL (pasada final, `3a87419b`): APROBADO CON OBSERVACIONES.** Ningún hallazgo del portal queda en Alta ni Media de producto; observaciones abiertas: R4-04 residual (el README del ensayo no lista los artefactos generados), R4-21 (copy), R4-14/15/16 (Bajas previas). Fuera del portal (backend, EJEC-10): R4-01, R4-03 (Altas) y R4-12 (Media). Detalle en [Pasada final](#pasada-final--3a87419b).
 
 - Fecha: 2026-12-02 · Rama revisada: `claude/mvp-ejec4-portal-ciclo` @ `4fb3359c` y luego `a7cf91f9` (UX-P-01), contra `origin/dev` @ `da44e755`
 - Revisora: sesión R4 (no corrige código de producto). Plan: [PLAN.md](./PLAN.md) · Reporte: [REPORTE.md](./REPORTE.md)
@@ -362,3 +362,76 @@ cubierto en unit (página 10 hallada, página 11 sin ubicar) y e2e (última pág
 Captura propia `evidencia/capturas/r4d-retiro-pagina-11-sin-ubicar-1440-light.png` (tomada durante la re-búsqueda que dispara
 «Registrar mi decisión»: estado cargando, sin diálogo).
 - Observación menor (no abre hallazgo): mientras busca, «Registrar mi decisión» sigue habilitado; otro clic dispara otra búsqueda (no envía nada).
+
+## Pasada final — `3a87419b`
+
+Delta `dc5521bc..3a87419b`: mesa (`paso-fondeo.ts`, `paso-orden.ts`, `paso-autorizacion.ts`, `textos.ts`, spec), `e2e/apoyo/red.ts`,
+e2e doble y real, y `ensayo/` (`levantar.sh` nuevo, `preparar_turno.py --para-reejecutar`, README). Sin cambios en `servicios/`,
+`plataforma/` ni `sql/`. Alcance: PASS.
+
+### Reproducción en contenedor LIMPIO (siguiendo SOLO `ensayo/README.md`)
+
+Estado de partida: 0 contenedores, 0 volúmenes de Docker, sin `servicios/*/build/libs/*.jar`, `ENSAYO_DIR` nuevo y **sin los
+artefactos generados e ignorados por git** (`clientes/angular/*` salvo lo versionado, `packages/tokens/generado`,
+`packages/simulado/generado`), apartados en el scratchpad. Quedaron solo `node_modules` (el README pide `yarn install`), la caché de
+Gradle y las imágenes de Docker ya descargadas.
+
+```text
+# 1 · bash ensayo/levantar.sh                                             → evidencia/r4e-levantar.txt
+[ensayo] sql/aplicar.sql aplicado · sql/60_semillas/sembrar.sql aplicado · sql/61_dev/sembrar_dev.sql aplicado
+[ensayo] kafka en 127.0.0.1:9092 con aportaya.identidad.revocacion
+[ensayo] cuentas sintéticas en …/ensayo-limpio
+[ensayo] 8 servicios con readiness UP           (8 bootJar compilados por el script)
+41 prefijos → …/ensayo-limpio/proxy.json
+real 2m53.749s · EXIT 0
+# 2 · yarn workspace @aportaya/backoffice ng serve --proxy-config $ENSAYO_DIR/proxy.json   → evidencia/r4e-ngserve-sin-generados.txt
+     23 ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/cumplimiento' …
+     21 ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/auditoria' …
+     19 ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/identidad' …
+179 errores · portal 000                         ← FALLA: el README no pide generar clientes ni tokens (R4-04 residual)
+   (la revisora restauró los artefactos generados y relanzó: portal 200)
+# 3 · python3 preparar_turno.py                                           → evidencia/r4e-preparar.txt
+fondeo periodo 2: 201 FONDEADO esNuevo=True · fondeo periodo 3: 201 CON_PENDIENTE esNuevo=True · verificar cuenta: 200
+# 4 · eval "$(python3 entorno.py)" · playwright -c playwright.real.config.ts mesa-de-entrega   → evidencia/r4e-real-ABCD.txt
+  ✓ A · fondeo rechazado e idempotente, orden sin autorizar, autorización por otra persona, cuenta inválida (39.7s)
+  ✓ B · orden emitida a la cuenta verificada y repetida sin duplicar (29.4s)
+  ✓ C · la orden ya viva no se duplica: el 409 real se traduce (29.3s)
+  ✓ D · re-ejecutable: rechazos reales, fondeo idempotente, con pendiente sin autorizar y autorización rechazada (59.4s)
+  4 passed (2.6m) · EXIT 0
+playwright -c playwright.real.config.ts recorrido-del-ciclo                → evidencia/r4e-real-H2.txt
+  ✓ OP_CUM · ✓ OP_ADM · ✓ OP_TES — 3 passed (1.4m) · EXIT 0
+playwright … mesa-de-entrega -g "C ·|D ·"  (repetición sobre la misma base) → evidencia/r4e-real-CD-2.txt
+  ✓ C · ✓ D — 2 passed (1.5m) · EXIT 0
+# R4-17 contra el REAL (prueba propia temporal, borrada)                  → evidencia/r4e-real-refondeo.txt
+dialogo refondeo: Volver a fondear este turno · Esto NO es una consulta: vuelve a registrar el fondeo con lo que aportes confirme ahora. …
+tras Escape · POST: 0 · foco restaurado: sí
+tras confirmar · estado HTTP: 200 · POST: 1
+# Front sobre 3a87419b                                                    → evidencia/r4e-*.txt
+ng test entregas+retiros: 8 archivos / 49 tests · typecheck EXIT 0 · lint TODO OK · test:front 204 / 1458 · test:a11y 48 / 102
+playwright mesa-de-entrega retiro-aprobacion --retries=0 [CONTRA DOBLE]: 7 passed · EXIT 0
+```
+Stack bajado al terminar (servicios, `ng serve`, contenedores y volúmenes); las capturas del ejecutor que reescribieron las
+corridas se restauraron con `git checkout`.
+
+### Veredicto por hallazgo
+
+| ID | Veredicto | Evidencia |
+|---|---|---|
+| R4-01 | **front PASS** (la UI no finge: `limitesDelServidor` en pasos 2 y 3; el bloqueo en memoria es solo aviso). Backend abierto (EJEC-10). | `paso-orden.ts`, `textos.ts` |
+| R4-03 | **front PASS** (lo declara; muestra el pozo solo del fondeo de esta sesión). Backend abierto. | `paso-autorizacion.ts` |
+| R4-04 | **PASS con observación**. A→B→C→D 4/4 y H2 3/3 contra el real en base y Docker limpios con `levantar.sh` (Kafka publicado y tema creados por el script). Residuo: en un clon limpio el paso 2 falla (179 errores TS) porque el README no lista `./gradlew generarClienteAngular` ni `yarn workspace @aportaya/tokens build`; el «limpio» del ejecutor fue en su mismo contenedor, con esos artefactos. Corrección: dos líneas en el README. | `r4e-levantar.txt`, `r4e-ngserve-sin-generados.txt`, `r4e-real-ABCD.txt`, `r4e-real-H2.txt` |
+| R4-12 | backend (contratos sin step-up). | — |
+| R4-17 | **PASS** contra el real: «Volver a fondear este turno…» abre la confirmación que dice «Esto NO es una consulta…»; Escape → 0 POST y foco de vuelta al botón; confirmar → 1 POST (200). | `r4e-real-refondeo.txt`, `capturas/r4e-real-refondeo-dialogo-1280-{light,dark}.png` |
+| R4-18 | **PASS**: `escribir`, `elegirMetodo`, `escribirFecha`, `escribirGlosa` y `marcar` limpian el error local y el del servidor del campo; spec nuevo. D03 sin errores viejos. | `paso-fondeo.ts`, `paso-orden.ts`, `r4e-unit.txt` |
+| R4-19 | **PASS**: `await fondear(...)` y `expect(dialog)` antes de capturar. D03 rehechas (ejecutor) y en mi corrida limpia: el diálogo con los 5 ids en 390/768/1440. Nota: `D03-…-390-light` del ejecutor mide 658 px de ancho con la mitad inferior en blanco (artefacto de captura, no del producto). | `capturas/r4e-real-D03-…-390-{light,dark}.png` |
+| R4-20 | **PASS**: la lista blanca compara método + ruta + estado + `codigo` del cuerpo; `AP-SES-01` y `AP-CU04-03` existen en `identidad.yaml:203,168`. No cuenta repeticiones (una entrada admite N); aceptable. | `e2e/apoyo/red.ts`, verde en A–D |
+| R4-14, 15, 16 | Bajas previas, sin cambios. | — |
+
+### R4-21 · Baja (nuevo) · Copy contradictorio con el refondeo
+- `textos.ts` `conPendienteQueHacer` sigue diciendo «cuando se cubra, **consultá de nuevo** el fondeo de este turno», justo encima
+  del botón «Volver a fondear…» cuyo diálogo dice «Esto NO es una consulta». Cambiar a «volvé a fondear este turno».
+- En `capturas/r4e-real-refondeo-dialogo-1280-dark.png` el botón «Fondear el pozo» del diálogo se ve atenuado; la captura se tomó
+  justo después de cambiar el tema y puede ser la transición. Sin verificar; el botón respondió al clic (200).
+
+### Capturas miradas en la pasada final (4, total 40)
+`D03-…-390-light` y `D03-…-768-dark` (ejecutor) · `r4e-real-D03-…-390-dark` y `r4e-real-refondeo-dialogo-1280-dark` (propias, real).

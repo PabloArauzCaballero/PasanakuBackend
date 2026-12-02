@@ -1,0 +1,7 @@
+     23 ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations. [plugin angular-compiler]
+     21 ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations. [plugin angular-compiler]
+     19 ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations. [plugin angular-compiler]
+      9 ✘ [ERROR] TS7006: Parameter 'c' implicitly has an 'any' type. [plugin angular-compiler]
+      7 ✘ [ERROR] TS2339: Property 'valor' does not exist on type '{}'. [plugin angular-compiler]
+      4 ✘ [ERROR] TS7006: Parameter 's' implicitly has an 'any' type. [plugin angular-compiler]
+179
