@@ -254,7 +254,7 @@ un oyente (un `groupId`, un contenedor) por tópico, que es lo que la prueba que
 ### H9.S2 — R12-20 (Baja): la frase del producto
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H9.S2.M1 | Javadoc de `ConfiguracionMensajeria`/`VerificadorDeColasMuertas`/la prueba y REPORTE dicen lo que pasa: sin la DLT de un tópico puede detenerse TODO el oyente (todos sus tópicos), no solo esa partición | `grep` sin la frase vieja; compila | `./gradlew :plataforma:comun-mensajeria:compileJava` + grep | TODO |
+| H9.S2.M1 | Javadoc de `ConfiguracionMensajeria`/`VerificadorDeColasMuertas`/la prueba y REPORTE dicen lo que pasa: sin la DLT de un tópico puede detenerse TODO el oyente (todos sus tópicos), no solo esa partición | `grep` sin la frase vieja; compila | `./gradlew :plataforma:comun-mensajeria:compileJava` + grep | HECHO (`evidencia/H9-S2-M1-r1220-frase.txt`) |
 
 ### H9.S3 — R12-21 (Baja): respaldo de canales
 | ID | Microtarea | CA | DoD | Estado |

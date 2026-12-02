@@ -125,7 +125,7 @@ public class ConfiguracionMensajeria {
 
     /**
      * R12-01 · al arrancar, cada topico que escucha el servicio tiene que tener su {@code <topico>.DLT}: con
-     * {@code auto.create=false} (TEST, ensayo) un fallo sin DLT detiene la particion. Si falta, ERROR + metrica.
+     * {@code auto.create=false} (TEST, ensayo) un fallo sin DLT detiene el oyente entero, todos sus topicos (R12-20). Si falta, ERROR + metrica.
      */
     @Bean
     @ConditionalOnMissingBean
