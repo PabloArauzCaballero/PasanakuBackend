@@ -1,0 +1,16 @@
+# H4.S1.M2 · tarifas CU-35 · P-27: una liquidacion por moneda · 2026-12-02 · datos sinteticos (periodos 22xx), sin datos de personas
+# Postgres: Testcontainers (postgres:16, dockerd local) + base en 5433 para generateJooq (aplicar.sql exit 0)
+
+## ROJO (codigo previo: el mes con dos monedas falla cerrado AP-CU35-06)
+$ ./gradlew :servicios:tarifas:integrationTest --tests '*CU35MonedaTest*' --rerun-tasks --no-parallel
+CU35MonedaTest > Dado un mes con devengos, cobros y costos en BOB y en USD · Cuando contabilidad cierra el mes en cada moneda · Entonces quedan dos liquidaciones, cada una con los importes solo de su moneda y cuadrada contra el saldo del mayor en esa moneda FAILED
+CU35MonedaTest > Dado un mes con BOB y USD · Cuando se cierra la liquidación en BOB con un saldo del mayor que suma las dos monedas · Entonces el cierre se rechaza con AP-CU35-03 porque cada moneda cuadra contra su propio saldo FAILED
+    expected: "AP-CU35-03"
+     but was: "AP-CU35-06"
+CU35MonedaTest > Dado un mes con devengos en BOB y un costo de proveedor en USD de cero · Cuando se cierra cada moneda · Entonces la liquidación en USD queda en cero y la de BOB no se ve afectada FAILED
+CU35MonedaTest > Dado un mes con dos monedas ya liquidado por moneda · Cuando se reintenta el cierre de cada moneda · Entonces se devuelve la misma liquidación de esa moneda, sin escribir otra fila ni otro evento FAILED
+CU35MonedaTest > Dado un mes con dos monedas · Cuando se pide el cierre sin decir la moneda · Entonces se rechaza con AP-CU35-06 informando el periodo y las monedas, sin escribir nada, y el mismo pedido con la moneda lo cierra FAILED
+    Expecting throwable message:
+16 tests completed, 5 failed
+> Task :servicios:tarifas:integrationTest FAILED
+BUILD FAILED in 4m 16s
