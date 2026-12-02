@@ -7,6 +7,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep.EntradaDeclaracion;
 import bo.aportaya.cumplimiento.aplicacion.CU05AceptarContrato.EntradaAceptacion;
 import bo.aportaya.cumplimiento.dominio.ClasificacionPep.BeneficiarioFinal;
 import bo.aportaya.cumplimiento.infraestructura.CalificacionRiesgoRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.DiligenciaRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -197,5 +198,89 @@ class CUCumplimientoRolRealTest extends BaseDeCumplimiento {
                         "SELECT count(*)::int FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NOT NULL",
                         persona.usuarioId()))
                 .isEqualTo(1);
+    }
+
+    private static EntradaDeclaracion pepNacional(UUID usuario) {
+        return new EntradaDeclaracion(
+                usuario,
+                true,
+                Optional.of("NACIONAL"),
+                Optional.of("Director de area"),
+                Optional.of("Ministerio de Economia"),
+                List.of());
+    }
+
+    @Test
+    @DisplayName(
+            "REV-6 ATQ-11 · con svc_cumplimiento, subir la calificacion NO aleja la proxima revision que agendo el analista")
+    void subirNoAlejaLaProximaRevision() {
+        ContextoSesion persona = contexto();
+        // Analista: MEDIO/AMPLIADA cada 6 meses, calificada hace 175 dias -> la revision vence en pocos dias.
+        new CalificacionRiesgoRepositorio()
+                .calificar(
+                        dslFixtura,
+                        persona.usuarioId(),
+                        "MEDIO",
+                        "AMPLIADA",
+                        6,
+                        BigDecimal.ZERO,
+                        Optional.of(fixtura.usuario()),
+                        "Analista (sintetico)",
+                        OffsetDateTime.now(ZoneOffset.UTC).minusDays(175));
+        var agendada = dslFixtura
+                .fetchOne(
+                        "SELECT proxima_revision FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NULL",
+                        persona.usuarioId())
+                .get(0, java.time.LocalDate.class);
+
+        comoServicio(() -> pepCU.ejecutar(pepNacional(persona.usuarioId()), persona));
+
+        var despues = dslFixtura.fetchOne(
+                """
+                SELECT nivel || '/' || nivel_dd_requerido AS nivel, proxima_revision
+                  FROM cumplimiento.calificacion_riesgo_cliente
+                 WHERE usuario_id = ? AND vigente_hasta IS NULL
+                """,
+                persona.usuarioId());
+        assertThat(despues.get("nivel", String.class)).isEqualTo("ALTO/REFORZADA");
+        assertThat(despues.get("proxima_revision", java.time.LocalDate.class)).isEqualTo(agendada);
+    }
+
+    @Test
+    @DisplayName(
+            "REV-6 ATQ-12 · con svc_cumplimiento, quien tiene una diligencia COMPLETA de un revisor SI puede declararse PEP")
+    void pepConDiligenciaCompletaDeUnRevisor() {
+        ContextoSesion persona = contexto();
+        var repositorio = new DiligenciaRepositorio();
+        UUID previa = repositorio.abrir(
+                dslFixtura,
+                persona.usuarioId(),
+                "AMPLIADA",
+                "EN_PROCESO",
+                "[]",
+                "[]",
+                OffsetDateTime.now(ZoneOffset.UTC).minusDays(30));
+        repositorio.completar(
+                dslFixtura,
+                previa,
+                fixtura.usuario(),
+                Optional.empty(),
+                OffsetDateTime.now(ZoneOffset.UTC).minusDays(29));
+
+        // Antes: 500 por R-UIF-10 (se cambiaba la etiqueta de la COMPLETA) y la declaracion PEP se perdia.
+        var salida = comoServicio(() -> pepCU.ejecutar(pepNacional(persona.usuarioId()), persona));
+
+        assertThat(salida.exigeDiligenciaReforzada()).isTrue();
+        assertThat(contar(
+                        "SELECT count(*)::int FROM cumplimiento.declaracion_pep WHERE usuario_id = ? AND es_pep",
+                        persona.usuarioId()))
+                .isEqualTo(1);
+        // La terminada queda como estaba; la reforzada es NUEVA y esta pendiente de su propia revision (91.4).
+        assertThat(dslFixtura
+                        .fetchOne(
+                                "SELECT string_agg(tipo || ':' || estado, ',' ORDER BY iniciada_en) FROM cumplimiento.debida_diligencia WHERE usuario_id = ?",
+                                persona.usuarioId())
+                        .get(0, String.class))
+                .isEqualTo("AMPLIADA:COMPLETA,REFORZADA:EN_PROCESO");
     }
 }

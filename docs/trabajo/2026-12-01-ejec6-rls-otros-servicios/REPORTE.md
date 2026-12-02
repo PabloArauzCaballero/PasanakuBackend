@@ -1,9 +1,10 @@
 # Reporte — EJEC-6 (B-04b, S1): caminos con RLS de grupos, organizador, cumplimiento y transparencia con el rol real
 
-> **AVANCE: 27 / 31 — 87,1 %.** 4 microtareas BLOQUEADO, todas por decisión fuera de mi alcance (esquema en `sql/` o contrato de error). Con el rol real, CU-71 (recalcular puntaje) y volver a declarar PEP con beneficiarios previos siguen fallando.
+> **AVANCE: 31 / 35 — 88,6 %.** 4 microtareas BLOQUEADO, todas por decisión fuera de mi alcance (esquema o contrato de error). Con el rol real, CU-71 (recalcular puntaje) y volver a declarar PEP con beneficiarios previos siguen fallando.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec6-rls-otros-servicios` (desde `dev` da44e755)
-- Ronda 2: correcciones pedidas por REV-6 (`claude/mvp-rev6-rls` @ b17a6d61, `docs/trabajo/2026-12-01-rev6-rls/INFORME.md`).
+- Ronda 2: correcciones de REV-6 (`claude/mvp-rev6-rls` @ b17a6d61). Ronda 3: segunda vuelta de REV-6 (@ 75712d14,
+  «aprobado con observaciones»), R6-08 y R6-09.
 - Peldaño de evidencia: `TESTED`. Los tests dirigidos pasan con PostgreSQL 16 real (Testcontainers) y `SET LOCAL ROLE
   svc_<servicio>`, y la regresión de los 4 módulos pasa. Nada se ejercitó por HTTP con el servicio desplegado.
 
@@ -24,6 +25,9 @@
 | H6.S2.M1/M2 | **R6-02** (parcial): `disponiblesDelTitular` recibe la sesión; prueba de repositorio que mata M1 | M1 → rojo (`Expecting an empty Optional but was containing value`) / verde | `evidencia/rev6-r602-transparencia.txt` |
 | H6.S3.M1 | Ítem 3: las negativas fallan sin el arreglo y siguen matando M1/M2 | rojo en dev, con M1 y con M2 | ídem |
 | H6.S4.M1–M3, M5 | R6-06.1 (afirmación de rol), propuesta (R6-06.2/3/4, R6-05), este reporte, R6-07 registrado | — | ver abajo |
+| H6.S6.M1 | **R6-08**: subir la calificación no aleja la próxima revisión del analista (`proxima = min(vigente, ahora + meses)`); ATQ-11 permanente | rojo con 8476fa73 (`but was: 2027-06-02`) / verde | `evidencia/rev6-r608-r609-cumplimiento.txt` |
+| H6.S6.M2 | **R6-09**: quien tiene una diligencia COMPLETA de un revisor puede declararse PEP; se abre una REFORZADA nueva EN_PROCESO y la terminada no se toca; ATQ-12 permanente | rojo (`R-UIF-10: falta segunda revisión independiente`) / verde | ídem |
+| H6.S6.M3 | Regresión forzada (`--rerun-tasks`) de los 4 módulos | `./gradlew --rerun-tasks --continue …` | `evidencia/regresion.txt` |
 | H5.M1 / H6.S5.M1 | Regresión única de los 4 módulos | `./gradlew --continue …` | `evidencia/regresion.txt` |
 | H5.M2 / H6.S5.M2 | Push y aviso a la orquestadora | `git push` | salida pegada en §Evidencia |
 
@@ -40,7 +44,7 @@ Ninguna.
 |---|---|---|
 | H3.M2 | BLOQUEADO (DECISION_REQUIRED) | CU-71 falla siempre con `svc_transparencia`: `permission denied for table componente_score`. Requiere `GRANT DELETE ON transparencia.componente_score, transparencia.puntaje_reputacion TO svc_transparencia` en el generador (`scripts/generar_ddl.py` → `sql/00_base`) o un rediseño sin DELETE. Decide: Pablo / esquema. Simulado en transacción revertida: `evidencia/grant-delete-faltante.txt`; REV-6 lo validó con filas (`07-grant-delete-con-filas.txt`). |
 | H3.M5 | BLOQUEADO (DECISION_REQUIRED) | CU-03 re-declarar con beneficiarios previos: `permission denied for table beneficiario_final` (500). Mismo GRANT sobre `cumplimiento.beneficiario_final`, o vigencia de la foto de beneficiarios. |
-| H6.S2.M3 | BLOQUEADO (DECISION_REQUIRED) | R6-02 completo: agregar `snapshot_reputacion` a `lectura_por_titular` (`sql/40_reglas/restricciones.sql:1627`) y quitar el `comoSistema` de `SnapshotRepositorio`. Cambio de esquema fuera de alcance. |
+| H6.S2.M3 | BLOQUEADO (asignado a EJEC-9) | R6-02 completo: la política de `snapshot_reputacion` se agrega en `docs/Restricciones.md` (fuente; `sql/40_reglas` se genera con `scripts/extraer_sql.py`). Cuando exista, se quita el `comoSistema` de `SnapshotRepositorio`. EJEC-6 no lo toca. |
 | H6.S4.M4 | BLOQUEADO (DECISION_REQUIRED) | R6-04: el contrato de CU-03 no tiene código de error de titularidad. Hoy rechazan la web (`soloElPropio`) y la política (42501 → 500). Hace falta definir el código (p. ej. `AP-CU03-03`) con Pablo. |
 
 ## Evidencia (salidas literales en `evidencia/`)
@@ -68,6 +72,21 @@ BUILD SUCCESSFUL in 22s        (:servicios:transparencia:test + CUTransparenciaR
 ```
 
 ```text
+## Ronda 3 — R6-08/R6-09, con el código de 8476fa73
+CUCumplimientoRolRealTest > REV-6 ATQ-12 · … diligencia COMPLETA de un revisor SI puede declararse PEP FAILED
+    … update "cumplimiento"."debida_diligencia" set tipo = ? where usuario_id = …; ERROR: R-UIF-10: falta segunda revisión independiente
+CUCumplimientoRolRealTest > REV-6 ATQ-11 · … NO aleja la proxima revision que agendo el analista FAILED
+     but was: 2027-06-02 (java.time.LocalDate)
+8 tests completed, 2 failed
+## con la corrección
+BUILD SUCCESSFUL in 13s    (y + CU03Test + CU02Test: BUILD SUCCESSFUL in 21s)
+## Regresión forzada, ronda 3
+$ ./gradlew --rerun-tasks --continue :servicios:{grupos,organizador,cumplimiento,transparencia}:{spotlessCheck,test,integrationTest}
+BUILD SUCCESSFUL in 3m 25s   rc=0
+grupos 125/0 · 342/0 · organizador 15/0 · 120/0 · cumplimiento 16/0 · 342/0 · transparencia 27/0 · 152/0
+```
+
+```text
 ## Regresión única, ronda 2 (código de 1b985bda) — evidencia/regresion.txt
 $ ./gradlew --continue :servicios:{grupos,organizador,cumplimiento,transparencia}:{spotlessCheck,test,integrationTest}
 BUILD SUCCESSFUL in 2m 20s   rc=0
@@ -87,6 +106,8 @@ $ git push   →   842a7b16..1b985bda  claude/mvp-ejec6-rls-otros-servicios -> c
 |---|---|---|---|---|
 | CU-75 lee `snapshot_reputacion` como sistema | A firma un certificado sobre la foto de B | `SnapshotRepositorio.disponiblesDelTitular`: recibe la sesión y filtra `usuario_id` = el de la sesión; `CU75EmitirCertificado`: titular = sesión (R-SEG-03) | `fotoAjenaConElRolReal`, `repositorioSoloDevuelveLaFotoDeLaSesion` (matan M1) | El control es código y no la política (H6.S2.M3, pendiente de esquema) |
 | CU-03 escribe declaración y beneficiarios propios como sistema | A declara por B | La elevación solo aplica si `entrada.usuarioId == ctx.usuarioId`; si no, decide la política. Web: `AdhesionController.soloElPropio` | `declararPorOtraPersonaSeRechazaConElRolReal` (mata M2) | El rechazo en el caso de uso es un 500 (R6-04, pendiente) |
+| CU-03 recalifica como sistema (fecha) | Subir el riesgo posterga la revisión que agendó el analista (ATQ-11) | `recalificarSinBajar`: `proxima = min(vigente, ahora + meses)` | `subirNoAlejaLaProximaRevision` | ninguno conocido |
+| CU-03 eleva la diligencia como sistema | Dar por revisada en REFORZADA una diligencia terminada, o perder la declaración PEP por un 500 (ATQ-12) | Terminada → REFORZADA nueva EN_PROCESO; en curso → `elevarTipoDe` solo esa fila | `pepConDiligenciaCompletaDeUnRevisor` | Una REFORZADA en curso convive con la terminada anterior (es lo que se quiere: queda pendiente) |
 | CU-03 recalifica como sistema | La persona baja su calificación de riesgo (ATQ-8) | `CU03DeclararPep.recalificarSinBajar`: máximo de nivel y diligencia contra lo vigente; sin cambio si no sube; `debida_diligencia` nunca baja | `autodeclaracionNoBajaLaCalificacionDelAnalista` (ATQ-8), `autodeclaracionPuedeSubirLaCalificacion` | Criterio conservador sin confirmar por cumplimiento |
 
 ## No cubierto
@@ -98,6 +119,9 @@ $ git push   →   842a7b16..1b985bda  claude/mvp-ejec6-rls-otros-servicios -> c
 - Concurrencia de dos primeras declaraciones CU-03 (R6-07): razonada, no ejercitada.
 - `debida_diligencia` en `CONTINUA` y declaración PEP: no se baja, pero no se probó si el trigger `tg_ddd_pep` acepta
   `CONTINUA` como cumplimiento de REFORZADA.
+- R6-09 con una diligencia menor EN CURSO (se eleva solo esa fila): no tiene prueba propia; ATQ-12 cubre la terminada.
+- Concurrencia entre `vigenteDe` y `cerrarVigente` en la recalificación (lectura y luego escritura sin bloqueo; el
+  EXCLUDE impide dos vigentes): no ejercitada.
 
 ## Desvíos del plan
 
@@ -127,6 +151,8 @@ $ git push   →   842a7b16..1b985bda  claude/mvp-ejec6-rls-otros-servicios -> c
 
 - R6-01: criterio conservador (la autodeclaración nunca baja la calificación). Confirmación de cumplimiento pendiente
   (Pablo).
+- R6-09: la diligencia terminada no se reetiqueta; se abre una REFORZADA nueva pendiente (91.4). Confirmar con
+  cumplimiento que la REFORZADA abierta por autodeclaración siga el circuito normal de CU-02.
 - Escribir la declaración propia como sistema: mismo criterio que `solicitud_ingreso` y la vía básica de CU-90. Confirmar
   con Pablo / cumplimiento.
 - No se inventó un código de error de titularidad para CU-03 (R6-04).

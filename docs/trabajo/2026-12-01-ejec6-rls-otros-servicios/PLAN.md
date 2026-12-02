@@ -109,7 +109,7 @@ titular hace fallar una prueba.
 |---|---|---|---|---|
 | H6.S2.M1 | `SnapshotRepositorio.disponiblesDelTitular` recibe `ContextoSesion` (no `UUID`) | compila y la unitaria de CU-75 sigue verde | `:servicios:transparencia:test` | HECHO |
 | H6.S2.M2 | Prueba de repositorio con rol real que mata M1 | M1 → rojo | `evidencia/rev6-r602-transparencia.txt` | HECHO |
-| H6.S2.M3 | Leer bajo la política nativa (`lectura_por_titular`) y quitar `comoSistema` | — | — | BLOQUEADO (DECISION_REQUIRED: exige agregar `snapshot_reputacion` a `lectura_por_titular` en `sql/40_reglas` vía `scripts/generar_ddl.py`, fuera del alcance de EJEC-6; ATQ-7 de REV-6 confirmó que hoy el titular ve 0 filas. Dueño: Pablo / esquema) |
+| H6.S2.M3 | Leer bajo la política nativa (`lectura_por_titular`) y quitar `comoSistema` | — | — | BLOQUEADO (la política va en `docs/Restricciones.md`, fuente de `sql/40_reglas` vía `scripts/extraer_sql.py`; la orquestadora se la asignó a EJEC-9. EJEC-6 no la toca) |
 
 ### H6.S3 — Ítem 3: las pruebas negativas fallan sin el arreglo
 **CA:** Dado el código de `dev`, cuando corren las negativas, entonces fallan; con el arreglo pasan.
@@ -136,6 +136,19 @@ titular hace fallar una prueba.
 |---|---|---|---|---|
 | H6.S5.M1 | Regresión única de los 4 módulos (spotless + test + integrationTest) | verde | `evidencia/regresion.txt` | HECHO |
 | H6.S5.M2 | Push y aviso a la orquestadora | push aceptado | salida de `git push` en el REPORTE | HECHO |
+
+### H6.S6 — REV-6 segunda vuelta (`claude/mvp-rev6-rls` @ 75712d14): R6-08 y R6-09
+**CA:** Dada una revisión agendada por un analista, cuando la persona se declara PEP, entonces la fecha no se aleja; y
+quien tiene una diligencia COMPLETA de un solo revisor puede declararse PEP sin 500 y con una REFORZADA nueva pendiente.
+**DoD:** ATQ-11 y ATQ-12 rojos con el código de 8476fa73 y verdes con la corrección (`evidencia/rev6-r608-r609-cumplimiento.txt`).
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H6.S6.M1 | R6-08: `proxima_revision = min(vigente, ahora + meses)` (sobrecarga de `CalificacionRiesgoRepositorio.calificar` con la fecha) + ATQ-11 permanente | rojo `but was: 2027-06-02` → verde | `--tests CUCumplimientoRolRealTest` | HECHO |
+| H6.S6.M2 | R6-09: diligencia menor y terminada → REFORZADA nueva EN_PROCESO; en curso → se eleva solo esa fila (`DiligenciaRepositorio.elevarTipoDe`) + ATQ-12 permanente | rojo `R-UIF-10: falta segunda revisión independiente` → verde | ídem | HECHO |
+| H6.S6.M3 | Regresión forzada de los 4 módulos | verde | `evidencia/regresion.txt` | HECHO |
+| H6.S6.M4 | Push y aviso | push aceptado | salida en REPORTE | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
