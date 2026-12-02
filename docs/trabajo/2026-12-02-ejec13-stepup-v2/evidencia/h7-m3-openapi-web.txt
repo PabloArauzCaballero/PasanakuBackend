@@ -1,0 +1,13 @@
+$ ./gradlew --no-daemon :servicios:identidad:spotlessApply :servicios:identidad:webTest --tests "*SesionesStepUp*"
+1.ª corrida: FAILED (R10-26 · 400 ...: Status expected:<400> but was:<422>, l.237, recurso "")
+Clasificación: TEST_BUG — el contrato declara recurso format uuid; Jackson lee "" como ausente y el dominio responde 422 AP-CU04-12 (rechazo correcto). El caso pasó a la prueba de 422 con su código; no se quitó ninguna aserción.
+2.ª corrida: BUILD SUCCESSFUL in 19s
+TEST-bo.aportaya.identidad.web.SesionesStepUpV2WebTest.xml tests=9 skipped=0 failures=0 errors=0
+   PASS R10-26 · 400: acto desconocido o recurso que no es UUID quedan fuera del contrato
+   PASS R10-26 · 422 AP-CU04-12: P-25 con monto, sin recurso o recurso vacio; otro acto de entregas sin monto
+   PASS R10-26 · 201: el operador abre el desafio de P-25 (VERIFICAR_CUENTA_DESTINO, la cuenta, sin monto)
+TEST-bo.aportaya.identidad.web.SesionesStepUpWebTest.xml tests=6 skipped=0 failures=0 errors=0
+
+$ git diff HEAD -- servicios/identidad/src/main/resources/openapi/identidad.yaml | grep "^[+-]  version"
+-  version: 1.1.0
++  version: 1.2.0
