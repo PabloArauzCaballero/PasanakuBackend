@@ -68,3 +68,13 @@
 | H5.M3 | Pruebas EJEC-6 sin arreglo | rojo | gradle | HECHO |
 | H5.M4 | Regresión cumplimiento | 0 fallos | gradle | HECHO |
 | H5.M5 | Informe + push + aviso | push OK | `git push` | HECHO |
+
+## H6 — Sexta pasada (21283921)
+**CA:** R6-13/R6-14 rojo-antes/verde-después; carreras adversarias sin pérdidas; regresión. **DoD:** §Sexta pasada; evidencias 26–28; push. **Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H6.M1 | Carreras y pruebas EJEC-6 | 0 fallas | gradle | HECHO |
+| H6.M2 | R6-13 sin arreglo | rojo | gradle | HECHO |
+| H6.M3 | Regresión cumplimiento | 0 fallos | gradle | HECHO |
+| H6.M4 | Informe + push + aviso | push OK | `git push` | HECHO |

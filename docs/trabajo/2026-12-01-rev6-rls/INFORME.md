@@ -1,6 +1,8 @@
 # Informe REV-6 — revisión de EJEC-6 (RLS con el rol real: grupos, organizador, cumplimiento, transparencia)
 
-> **QUINTA PASADA (bea1352d): CAMBIOS REQUERIDOS.** R6-12 RESUELTO (0 declaraciones perdidas en 20 carreras). B-27 correcto en esquema y autorización, pero **R6-13 (MEDIA)**: dos re-declaraciones simultáneas fallan 4/20 con `ck_beneficiario_final_sustitucion`, porque `sustituido_en = now()` es la hora de inicio de la transacción. R6-14 (BAJA): la carrera x20 de EJEC-6 nunca ejercita «ambos escriben» (0/20). Ver §Quinta pasada.
+> **SEXTA PASADA (21283921): APROBADO.** No queda nada Media o superior. R6-13 y R6-14 resueltos; 0 declaraciones perdidas en las carreras adversarias de la cuarta y la quinta pasada. Bajas abiertas, bloqueadas por decisión: R6-02 (parcial) y R6-04. Ver §Sexta pasada.
+>
+> Quinta pasada (bea1352d): CAMBIOS REQUERIDOS. R6-12 RESUELTO (0 declaraciones perdidas en 20 carreras). B-27 correcto en esquema y autorización, pero **R6-13 (MEDIA)**: dos re-declaraciones simultáneas fallan 4/20 con `ck_beneficiario_final_sustitucion`, porque `sustituido_en = now()` es la hora de inicio de la transacción. R6-14 (BAJA): la carrera x20 de EJEC-6 nunca ejercita «ambos escriben» (0/20). Ver §Quinta pasada.
 >
 > Cuarta pasada (e9ccdc69): CAMBIOS REQUERIDOS. R6-10 y R6-11 resueltos en lo que prueban, pero la serialización deja ver **R6-12 (MEDIA)**: CU-03 toma `ahora` antes del candado y, si pierde la carrera con CU-02, cierra la vigente con `vigente_hasta < vigente_desde` → 500 y declaración PEP perdida (11/20). Ver §Cuarta pasada.
 >
@@ -412,3 +414,30 @@ Pruebas temporales retiradas (fuente en `ataques-fuente/CURev6QuintaTest.java.tx
 
 No cubierto (quinta pasada): los otros 3 módulos, porque el cambio de código solo toca cumplimiento, aunque el esquema
 regenerado se aplicó completo. La carrera CU-02×CU-02.
+
+---
+
+## Sexta pasada — `21283921`, 2026-12-02
+
+Alcance: el cambio desde `bea1352d` (`DeclaracionPepRepositorio` y `CU03ConcurrenciaRolRealTest`). Rol real
+`svc_cumplimiento`, PostgreSQL 16, esquema aplicado (exit 0), hilos y conexiones reales.
+
+| Ítem | Veredicto | Evidencia |
+|---|---|---|
+| R6-13 | **RESUELTO.** `sustituido_en = GREATEST(clock_timestamp(), registrado_en)`, después del candado (`DeclaracionPepRepositorio.java:50-60`). Mi ATQ-17 ×20 (roja 4/20 en la quinta pasada): **0 fallas**, foto vigente única en las 20. Las 2 pruebas nuevas de EJEC-6 (intercalado determinista y carrera ×20) fallan con el repositorio de bea1352d (`IntegrityConstraintViolationException … update beneficiario_final`) y pasan ahora. | `26`, `27`, `22` |
+| R6-14 | **RESUELTO.** La carrera de EJEC-6 ahora da `ambos escribieron=20 rechazo de negocio (R-UIF-10)=0`: ejercita el orden «ambos escriben». | `26` |
+| Mi carrera adversaria de la cuarta pasada (ATQ-16 ×20) | **PASS.** 20/20 `CU-02=OK \| CU-03=OK -> ALTO/CONTINUA`, `violaciones=0`, **0 declaraciones perdidas**. | `26` |
+| ATQ-18 (ajeno / sustituida) | **PASS** de nuevo: A ve 0 filas de B; como sistema, una fila sustituida no se edita ni se revive (R-AUD-08), y el borrado da `permission denied`. | `26` |
+| Barrido «instantes de transacciones distintas» | **PASS, por lectura.** En los caminos de CU-02 y CU-03, las únicas restricciones que comparan instantes son `ex_calificacion_vigente` (`sql/40_reglas/restricciones.sql:1385`, cubierta por R6-12) y `ck_beneficiario_final_sustitucion` (cubierta por R6-13). Las otras EXCLUDE con rango (`limite_operativo_billetera`, `tarifario`, `umbral_reporte_uif`, `puntaje_reputacion`, `contrato_organizador`) son de otras tablas y caminos: no las ejercité. | `grep` en la sesión |
+| Regresión de cumplimiento | **PASS.** spotless + 16/0 + 354/0. | `28` |
+
+### Estado final de los hallazgos de REV-6
+- **Resueltos:** R6-01 (Alta), R6-03, R6-05, R6-06, R6-07 (B-27: ya no hay DELETE), R6-08, R6-09, R6-10, R6-11, R6-12,
+  R6-13, R6-14.
+- **Abiertos, Baja, bloqueados por decisión:** R6-02 (parcial: el arreglo nativo es `snapshot_reputacion` en
+  `lectura_por_titular`, vía `docs/Restricciones.md`) y R6-04 (código de error de titularidad en CU-03).
+- **Fuera de REV-6, pendiente en EJEC-6:** CU-71 (DELETE sobre `componente_score` sin GRANT) y la pregunta de negocio sobre
+  `tg_ddd_pep` (exige exactamente REFORZADA).
+
+No cubierto (sexta pasada): la carrera CU-02×CU-02. Los otros 3 módulos no se re-corrieron, porque el cambio solo toca
+cumplimiento; su última regresión en verde es la de la segunda vuelta (`14`). Nada por HTTP desplegado.

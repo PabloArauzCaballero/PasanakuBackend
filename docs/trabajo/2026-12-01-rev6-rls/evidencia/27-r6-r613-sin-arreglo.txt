@@ -1,0 +1,13 @@
+# Sexta pasada · CU03ConcurrenciaRolRealTest (21283921) con DeclaracionPepRepositorio de bea1352d (sin R6-13)
+$ ./gradlew -q --continue :servicios:cumplimiento:integrationTest --tests "*CU03ConcurrenciaRolRealTest"
+exit=1
+name="bo.aportaya.cumplimiento.CU03ConcurrenciaRolRealTest" tests="7" skipped="0" failures="2" errors="0" name="vm" 
+   <testcase name="REV-6 R6-11 · con svc_cumplimiento, el analista eleva a REFORZADA a un PEP con una diligencia vieja COMPLETA de un revisor: sin 500, la vieja queda intacta"
+   <testcase name="REV-6 R6-12 · con svc_cumplimiento, el analista (CU-02) espera mientras se abre otra vigente: su elevacion NO se pierde"
+   <testcase name="REV-6 R6-13 · con svc_cumplimiento, la re-declaracion que espera el candado sustituye filas registradas DESPUES de que empezo: no se pierde"
+   <failure message="org.opentest4j.AssertionFailedError: &#10;expected: &#10;  null&#10; but was: &#10;  org.jooq.exception.IntegrityConstraintViolationException: SQL [update &quot;cumplimiento&quot;.&quot;beneficiario_
+   <testcase name="REV-6 R6-12 · con svc_cumplimiento, la persona se declara PEP y espera mientras un analista abre otra vigente: la declaracion NO se pierde"
+   <testcase name="REV-6 R6-13 · con svc_cumplimiento, dos re-declaraciones simultaneas (x20): ninguna falla, ninguna se pierde, queda una sola foto vigente"
+   <failure message="java.lang.AssertionError: [repeticion 0] &#10;Expecting empty but was: [org.jooq.exception.IntegrityConstraintViolationException: SQL [update &quot;cumplimiento&quot;.&quot;beneficiario_final&quot; s
+   <testcase name="REV-6 R6-10 · con svc_cumplimiento, dos declaraciones PEP simultaneas de la misma persona (x10): ninguna falla y queda una sola vigente"
+   <testcase name="REV-6 R6-12 · con svc_cumplimiento, carrera real x20: el analista sube a CONTINUA mientras la persona se declara PEP; ninguna declaracion se pierde, nada baja y ninguna falla es de concurrencia"
