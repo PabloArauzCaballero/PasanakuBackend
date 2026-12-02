@@ -1,3 +1,9 @@
+# Ronda 7 (REV-6 R6-13, R6-14) — cumplimiento, corrida FORZADA
+$ ./gradlew --rerun-tasks --continue :servicios:cumplimiento:{spotlessCheck,test,integrationTest}
+BUILD SUCCESSFUL in 1m 14s
+cumplimiento:test: tests=16 failures=0 errors=0
+cumplimiento:integrationTest: tests=354 failures=0 errors=0
+
 # Ronda 6 (REV-6 R6-12) — cumplimiento, corrida FORZADA
 $ ./gradlew --rerun-tasks --continue :servicios:cumplimiento:{spotlessCheck,test,integrationTest}
 BUILD SUCCESSFUL in 1m 16s

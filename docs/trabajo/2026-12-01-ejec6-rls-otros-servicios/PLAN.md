@@ -177,6 +177,20 @@ sin rango invertido y la operacion no se pierde.
 | H6.S8.M3 | Carrera real x20 CU-02 (CONTINUA) × CU-03 (PEP) que reemplaza la carrera que no escribia: declaracion nunca perdida, solo el rechazo de negocio R-UIF-10 admitido | verde (guarda) | ídem | HECHO |
 | H6.S8.M4 | Regresion forzada de cumplimiento, push y aviso | verde | `evidencia/regresion.txt` | HECHO |
 
+### H6.S9 — REV-6 quinta pasada (`claude/mvp-rev6-rls` @ 39149a5e): R6-13 y R6-14
+**CA:** Dadas dos re-declaraciones simultaneas, ninguna falla ni se pierde y queda una sola foto vigente; la carrera
+CONTINUA×PEP ejercita el orden en que escriben los dos.
+**DoD:** intercalado determinista y carrera x20 rojos con bea1352d, verdes ahora; regresion forzada de cumplimiento.
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H6.S9.M1 | R6-13: `sustituido_en = GREATEST(clock_timestamp(), registrado_en)` despues del candado | compila | `:servicios:cumplimiento:test` | HECHO |
+| H6.S9.M2 | R6-13: intercalado determinista + carrera x20 de re-declaraciones con rol real (0 fallas, 3 declaraciones, foto 1/3) | rojo (`ck_beneficiario_final_sustitucion`) → verde | `--tests CU03ConcurrenciaRolRealTest` | HECHO |
+| H6.S9.M3 | R6-14: entradas armadas antes de la barrera; exige `ambosEscribieron > 0` | rojo con la version anterior de la prueba → verde (20/20 ambos) | ídem | HECHO |
+| H6.S9.M4 | Barrido de `now()`/instantes antes de candado en cumplimiento | solo 2 restricciones entre transacciones, ambas cubiertas | `evidencia/rev6-r613-r614-cumplimiento.txt` | HECHO |
+| H6.S9.M5 | Regresion forzada de cumplimiento, push y aviso | verde | `evidencia/regresion.txt` | HECHO |
+
 ## H7 — B-27: `beneficiario_final` se versiona en vez de borrarse (pedido de la orquestadora, hallazgo de EJEC-9)
 **Ampliación de alcance (declarada):** la orquestadora asigna a EJEC-6 la fuente del esquema de esta tabla:
 `docs/entidades/12_cumplimiento_asfi.puml`, `docs/Restricciones.md`, `scripts/generar_ddl.py` y el `sql/` REGENERADO
