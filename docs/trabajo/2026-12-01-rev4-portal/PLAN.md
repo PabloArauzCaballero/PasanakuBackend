@@ -29,6 +29,7 @@
 | H1.S1.M10 | Informe + REPORTE + push + aviso a orquestadora | push exitoso | `git push` salida | HECHO |
 | H1.S1.M11 | Adenda: revisar `a7cf91f9` (UX-P-01 y decisión de step-up) | veredicto UX-P-01 y step-up con evidencia | `npx playwright test revision-r4b retiro-aprobacion --retries=0` + gates | HECHO |
 | H1.S1.M12 | Segunda vuelta: `d3bf31bf` contra cada R4-NN + gates + e2e real D | veredicto por R4 con evidencia | gates `yarn …` · `playwright … -g "D ·"` | HECHO |
+| H1.S1.M13 | Adenda `dc5521bc`: residuo R4-02 y nivel límite | página 11 no afirma inexistencia ni envía | `npx playwright test revision-r4b retiro-aprobacion --retries=0` | HECHO |
 
 ## Notas de ejecución
 - H1.S1.M4: además del e2e doble se corrió una reproducción propia (`evidencia/revision-r4.e2e.ts.txt`), borrada del árbol de producto.
