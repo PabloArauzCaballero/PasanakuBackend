@@ -2469,6 +2469,13 @@ ALTER TABLE evento_reputacion
   UNIQUE (usuario_id, referencia_tipo, referencia_origen_id, tipo);
 
 -- R-REP-02 · un solo puntaje vigente por usuario
+-- El recálculo (CU-71) CIERRA la vigencia del anterior y escribe uno nuevo: los anteriores se conservan con su
+-- modelo_id y sus componentes, porque son la explicación del orden de cobro de su momento. Un único total sobre
+-- usuario_id lo impedía (obligaba a borrar): se reemplaza por un único PARCIAL sobre el vigente.
+DROP INDEX IF EXISTS uq_puntaje_reputacion_usuario_id;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_puntaje_reputacion_vigente
+  ON puntaje_reputacion (usuario_id)
+  WHERE vigente_hasta IS NULL;
 ALTER TABLE puntaje_reputacion DROP CONSTRAINT IF EXISTS ex_puntaje_vigente;
 ALTER TABLE puntaje_reputacion
   ADD CONSTRAINT ex_puntaje_vigente

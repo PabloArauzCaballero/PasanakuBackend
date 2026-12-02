@@ -258,6 +258,11 @@ CREATE TRIGGER tg_saldo_diario_billetera_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.saldo_diario_billetera
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_snapshot_reputacion_append_only ON transparencia.snapshot_reputacion;
+CREATE TRIGGER tg_snapshot_reputacion_append_only
+  BEFORE UPDATE OR DELETE ON transparencia.snapshot_reputacion
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_snapshot_sorteo_append_only ON grupos.snapshot_sorteo;
 CREATE TRIGGER tg_snapshot_sorteo_append_only
   BEFORE UPDATE OR DELETE ON grupos.snapshot_sorteo

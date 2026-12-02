@@ -182,6 +182,7 @@ REVOKE UPDATE, DELETE ON garantia.registro_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON cumplimiento.registro_operacion_relevante FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON transparencia.registro_sellado FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.saldo_diario_billetera FROM svc_nucleo_financiero;
+REVOKE UPDATE, DELETE ON transparencia.snapshot_reputacion FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON grupos.snapshot_sorteo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON grupos.sustitucion_administrador FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.transaccion_billetera FROM svc_nucleo_financiero;
@@ -190,12 +191,14 @@ REVOKE UPDATE, DELETE ON inversiones.version_condiciones FROM svc_inversiones;
 
 -- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:
 --   el generador lo verifica. RLS sigue mandando donde la tabla la tiene.
+-- NO_BORRABLES: el DELETE se revoca de forma explícita (converge una base que lo tuvo).
+REVOKE DELETE ON cumplimiento.beneficiario_final FROM svc_cumplimiento;  -- declaración de debida diligencia: R-AUD-08 (Ley 393, 10 años); se rediseña con vigencia
+REVOKE DELETE ON transparencia.componente_score FROM svc_transparencia;  -- desglose del puntaje: única copia de las mediciones del cálculo (CU-71)
+REVOKE DELETE ON cumplimiento.declaracion_pep FROM svc_cumplimiento;  -- declaración de debida diligencia: R-AUD-08
+REVOKE DELETE ON identidad.factor_mfa FROM svc_identidad;  -- factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código)
+REVOKE DELETE ON transparencia.puntaje_reputacion FROM svc_transparencia;  -- R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro
 -- EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83): cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta.
 GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
--- ReputacionRepositorio.borrarPuntaje (CU-71): desglose del puntaje: se recalcula con él.
-GRANT DELETE ON transparencia.componente_score TO svc_transparencia;
--- ReputacionRepositorio.borrarPuntaje (CU-71): proyección recalculable desde evento_reputacion (append-only), que no se toca; un solo puntaje por usuario (R-REP-02); la foto congelada, cuando se pide, es snapshot_reputacion.
-GRANT DELETE ON transparencia.puntaje_reputacion TO svc_transparencia;
 -- RolesPersonalizadosRepositorio.quitarPermisos (CU-135): tabla de enlace sin datos propios: los permisos quitados quedan en el evento de bitácora de CU-135 (EventosDeRoles.detalleDeEdicion, por outbox) y, con cuatro ojos, en la solicitud.
 GRANT DELETE ON identidad.rol_permiso TO svc_identidad;
 
