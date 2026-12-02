@@ -1,6 +1,6 @@
 # Reporte — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
 
-> **AVANCE: 37 / 40 — 92,5 %** (`plan_status.py`). Relevo c (nube 2026-12-02): H7 (R10-26 + R10-31) EN CURSO — M1 y M2 HECHO; faltan OpenAPI (M3) y regresión (S2.M1). H6.S2.M2 sigue DESCARTADO.
+> **AVANCE: 38 / 40 — 95,0 %** (`plan_status.py`). Relevo c (nube 2026-12-02): H7 (R10-26 + R10-31) EN CURSO — M1, M2 y M3 HECHO; falta regresión + CI (S2.M1). H6.S2.M2 sigue DESCARTADO.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec13-stepup-v2` (sin PR)
 - Contrato implementado: `docs/auditoria-produccion/contratos/step-up-jwt.md §v2`, tal como está en
@@ -15,7 +15,7 @@
 |---|---|---|
 | H7.S1.M1 | HECHO — `AtaduraDeEvidencia.ACTOS_SIN_DINERO` (lista blanca cerrada: `VERIFICAR_CUENTA_DESTINO`→`aportaya-entregas`); `StepUpV2Test` 15/15 | `evidencia/h7-m1-dirigidos.txt` |
 | H7.S1.M2 | HECHO — copia del verificador de entregas a f72f4580 (rama sin monto); payload de P-25 fijado (claims exactos, sin `monto`/`moneda`); lista de actos de identidad = la de los consumidores | `evidencia/h7-m2-contrato.txt` |
-| H7.S1.M3 | TODO | — |
+| H7.S1.M3 | HECHO — OpenAPI identidad 1.1.0 → **1.2.0** (aditivo: `VERIFICAR_CUENTA_DESTINO` en el enum `acto`, excepción cerrada descripta; R10-31: ANULAR_DESEMBOLSO con recurso = la orden); web: 201 de P-25, 422 (con monto / sin recurso / vacío / otro acto sin monto / otra audiencia), 400 (acto desconocido, recurso no UUID), 403 por acto 24 → 25 | `evidencia/h7-m3-openapi-web.txt` |
 | H7.S2.M1 | TODO | — |
 
 ## Completado
