@@ -1,3 +1,10 @@
+# Ronda 4 (REV-6 tercera pasada: R6-10, R6-11) — solo cambia cumplimiento; corrida FORZADA
+$ ./gradlew --rerun-tasks --continue :servicios:cumplimiento:{spotlessCheck,test,integrationTest}
+BUILD SUCCESSFUL in 1m 3s
+cumplimiento:test: tests=16 failures=0 errors=0
+cumplimiento:integrationTest: tests=345 failures=0 errors=0
+(primer intento: spotlessJavaCheck FAILED por formato de CU03ConcurrenciaRolRealTest; spotlessApply y se repitio)
+
 # Ronda 3 (REV-6 segunda vuelta: R6-08, R6-09) — corrida UNICA y FORZADA (--rerun-tasks) de los 4 modulos
 $ ./gradlew --rerun-tasks --continue :servicios:{grupos,organizador,cumplimiento,transparencia}:{spotlessCheck,test,integrationTest}
 BUILD SUCCESSFUL in 3m 25s

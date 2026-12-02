@@ -150,6 +150,20 @@ quien tiene una diligencia COMPLETA de un solo revisor puede declararse PEP sin 
 | H6.S6.M3 | Regresión forzada de los 4 módulos | verde | `evidencia/regresion.txt` | HECHO |
 | H6.S6.M4 | Push y aviso | push aceptado | salida en REPORTE | HECHO |
 
+### H6.S7 — REV-6 tercera pasada (`claude/mvp-rev6-rls` @ f62b8dcb): R6-10 y R6-11
+**CA:** Dadas dos declaraciones PEP simultáneas, o una elevación de CU-02 en paralelo, entonces ninguna falla y la
+diligencia nunca baja; y el analista puede elevar a un PEP con una diligencia vieja COMPLETA de un revisor sin 500.
+**DoD:** `CU03ConcurrenciaRolRealTest` rojo con el código de 81660253 y verde con la corrección; regresión forzada de cumplimiento.
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H6.S7.M1 | R6-10: `CalificacionRiesgoRepositorio.vigenteParaCambiar` (candado consultivo por persona + `FOR UPDATE`, UPDATE verificado en `svc_cumplimiento`), usado por CU-03 y CU-02 | compila; serializa | `evidencia/rev6-r610-r611-cumplimiento.txt` | HECHO |
+| H6.S7.M2 | Carrera CU-03 × CU-03 con rol real, x10, sin ninguna falla | rojo con 81660253 (EXCLUDE) → verde | `--tests CU03ConcurrenciaRolRealTest` | HECHO |
+| H6.S7.M3 | Carrera CU-02 × CU-03 con rol real, x10, la diligencia no baja | verde (pasa también sin el arreglo: guarda, no prueba del defecto) | ídem | HECHO |
+| H6.S7.M4 | R6-11: CU-02 eleva solo la diligencia vigente en curso; terminada → nueva; se elimina `elevarTipo` (sin llamadores) + ATQ permanente | rojo `R-UIF-10: falta segunda revisión` → verde | ídem | HECHO |
+| H6.S7.M5 | Regresión forzada de cumplimiento, push y aviso | verde, push aceptado | `evidencia/regresion.txt` | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

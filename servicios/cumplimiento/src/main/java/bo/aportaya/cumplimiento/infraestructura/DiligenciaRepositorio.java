@@ -61,19 +61,11 @@ public class DiligenciaRepositorio {
         return id;
     }
 
-    /** Eleva el tipo de una diligencia existente. El trigger valida el resultado. */
-    /** Eleva el tipo de UNA diligencia (la vigente que se paso), no de todas las de la persona (REV-6 R6-09). */
+    /** Eleva el tipo de UNA diligencia (la vigente que se paso), no de todas las de la persona (REV-6 R6-09). El trigger valida el resultado. */
     public void elevarTipoDe(DSLContext dsl, UUID diligenciaId, String tipo) {
         dsl.update(DSL.table(DSL.name("cumplimiento", "debida_diligencia")))
                 .set(DSL.field("tipo", String.class), tipo)
                 .where(DSL.field("id", UUID.class).eq(diligenciaId))
-                .execute();
-    }
-
-    public void elevarTipo(DSLContext dsl, UUID usuarioId, String tipo) {
-        dsl.update(DSL.table(DSL.name("cumplimiento", "debida_diligencia")))
-                .set(DSL.field("tipo", String.class), tipo)
-                .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
                 .execute();
     }
 

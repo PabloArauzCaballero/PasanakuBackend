@@ -168,7 +168,8 @@ public class CU03DeclararPep {
         int mesesDeclarados =
                 resultado.exigeDiligenciaReforzada() ? mesesRevisionRiesgoAlto : mesesRevisionRiesgoAlto * 2;
 
-        var vigente = calificaciones.vigenteDe(dsl, usuarioId);
+        // REV-6 R6-10: se lee para cambiar (candado por persona + FOR UPDATE), no para mirar.
+        var vigente = calificaciones.vigenteParaCambiar(dsl, usuarioId);
         NivelRiesgo nivel = vigente.map(v -> mayor(NivelRiesgo.valueOf(v.nivel()), declarado))
                 .orElse(declarado);
         NivelDeDiligencia dd = vigente.map(v -> mayor(NivelDeDiligencia.valueOf(v.nivelDdRequerido()), ddDeclarada))
