@@ -1,6 +1,6 @@
 # Reporte — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
 
-> **AVANCE: 26 / 26 — 100 %.**
+> **AVANCE: 30 / 30 — 100 %.**
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec13-stepup-v2` (sin PR)
 - Contrato implementado: `docs/auditoria-produccion/contratos/step-up-jwt.md §v2`, tal como está en
@@ -43,6 +43,11 @@
 | H4.S1.M4 | `CU01VerificacionCorreoTest` determinista: clave sin cifras. Causa demostrada: 42/200 000 sufijos (0,021 %) chocan; ej. sufijo `9b231607` → teléfono terminado en `2026` | `python3 -I colision_cu01.py` + `--tests "*CU01VerificacionCorreoTest"` | PASS — `evidencia/h4-causa-cu01.txt`, 2/2 |
 | H4.S1.M5 | REV-13 M1 · test negativo por cada acto: un PARTICIPANTE recibe 403 `AP-SEG-01` en los 23 actos | `--tests "*SesionesStepUp*"` | PASS — `participanteNoPideNingunActo` |
 | H4.S1.M6 | Regresión + CI | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue` · `ci_pasos.sh` | BUILD SUCCESSFUL — 184 · 234 · 327 · 3 · 0 fallos · FALLOS: ninguno · `evidencia/h4-ci-pasos.txt` |
+
+| H5.S1.M1 | R10-22 · `ANULAR_DESEMBOLSO` (entregas 2.6.0) se firma con `aud=aportaya-entregas`, recurso = la entrega y monto = el de la orden (contrato `step-up-jwt.md:74` de EJEC-10); con otra audiencia → AP-CU04-12 | `--tests "*StepUp*"` | PASS — `StepUpV2Test.anularDesembolso` · `evidencia/h5-pruebas.txt` |
+| H5.S1.M2 | La copia del verificador de entregas (re-verificada sin cambios en 93fccb49) acepta ANULAR_DESEMBOLSO solo para ese acto y esa entrega; la lista de actos de dinero de identidad es exactamente la de los consumidores (entregas 3, núcleo 2) | ídem | PASS — `entregasAceptaAnular`, `ActosDeDineroDeLosConsumidoresTest` |
+| H5.S1.M3 | M1 · el 403 para un PARTICIPANTE cubre los 24 actos | `--tests "*SesionesStepUp*"` | PASS — `participanteNoPideNingunActo` |
+| H5.S1.M4 | Regresión + CI | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue` · `ci_pasos.sh` | BUILD SUCCESSFUL — 187 · 234 · 327 · 3 · 0 fallos · FALLOS: ninguno · `evidencia/h5-ci-pasos.txt` |
 
 ### Matriz de la prueba de contrato (`StepUpV2ContratoConsumidoresTest`)
 
@@ -166,6 +171,7 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
 | A4 | Vigencia de la evidencia acotada a `(0, PT5M]` al arrancar; se mantiene la misma clave de configuración. | — |
 | A6 | R10-15 · convivencia de la v1 en los actos de gobierno; la fecha es configuración (`IDENTIDAD_STEP_UP_V1_HASTA`, valor de partida 2026-12-15T00:00:00Z) y la decide Pablo (P-18). | Pablo |
 | A7 | R10-15 · las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO) se atan solo al acto: no hay recurso previo. ASIGNAR_ROL se ata al operador destinatario. | Orquestadora |
+| A8 | R10-22 · el aviso de la orquestadora decía «recurso = ordenId» para ANULAR_DESEMBOLSO; el contrato (`step-up-jwt.md:74`) y el código de EJEC-10 (`CU28AnularOrden.java:95-102`) usan la ENTREGA como recurso y el monto de la orden. Se siguió el contrato. | Orquestadora / EJEC-10 |
 | A5 | El estado del §v2 en `step-up-jwt.md` sigue diciendo "PROPUESTA … identidad todavía emite v1": el doc vive en la rama de EJEC-10 y no se tocó. Tras integrar ambas ramas, su dueño debería pasarlo a "implementado en identidad 1.1.0". | Orquestadora |
 
 ### Observaciones sobre el contrato de EJEC-10 (reportadas, no corregidas)

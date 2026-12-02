@@ -21,3 +21,12 @@ testBarrido: clases=1 tests=3 skipped=0 failures=1 errors=0
 
 $ git diff --stat ced6d9ea 93fccb49 -- <verificadores de entregas y nucleo>
 (vacio = sin cambios)
+
+# 1.a regresion: testBarrido FALLA (StepUpV2ContratoConsumidoresTest 306 lineas, limite 300); se separo ActosDeDineroDeLosConsumidoresTest
+$ ./gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue  (arbol final H5)
+BUILD SUCCESSFUL in 1m 59s
+test: clases=25 tests=187 skipped=0 failures=0 errors=0
+webTest: clases=36 tests=234 skipped=0 failures=0 errors=0
+integrationTest: clases=67 tests=327 skipped=0 failures=0 errors=0
+testBarrido: clases=1 tests=3 skipped=0 failures=0 errors=0
+<testsuite name="bo.aportaya.identidad.contrato.ActosDeDineroDeLosConsumidoresTest" tests="1" skipped="0" failures="0" errors="0"
