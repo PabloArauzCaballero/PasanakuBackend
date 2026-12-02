@@ -21,6 +21,10 @@ info:
     app y el portal confirmen que dejaron de llamarlas (regla 96.4.3). Lo agregado (ordenDeCobro, AP-CU137-01/02) es
     compatible. Antes de desplegar, coordinar el orden con la app y el portal.
 
+    Decision P-19 (2026-12-02, compatible): entre quienes no tienen historial el orden sale de un sorteo verificable
+    que el inicio deja REVELADO; `DetalleDelGrupo.sorteo` lo trae en los grupos por calificacion y
+    consultarPaqueteDelSorteo deja de estar deprecada.
+
 servers:
   - url: /api/v1
 
@@ -1333,11 +1337,11 @@ paths:
   /grupos/sorteos/{sorteoId}/paquete:
     get:
       operationId: consultarPaqueteDelSorteo
-      deprecated: true
       summary: El paquete publicado de un sorteo, para poder recomputarlo
       description: >-
-        Deprecada (ADR-059, 2026-12-02): solo sirve a los sorteos historicos, que conservan su orden;
-        no hay sorteos nuevos.
+        Sirve a los sorteos historicos y, desde la decision P-19 (2026-12-02), al sorteo de desempate
+        que deja cada inicio de un grupo por calificacion. Baraja el plantel completo: el paquete no
+        dice quien tiene historial ni trae puntajes.
 
         La pregunta `transparencia` para CU-61. Trae lo que hace falta para rehacer el
         sorteo desde afuera: el hash comprometido, la semilla revelada, las entropias,
@@ -1873,8 +1877,10 @@ components:
         sorteo:
           $ref: '#/components/schemas/SorteoDelDetalle'
           description: >-
-            Deprecado (ADR-059): solo aparece en los grupos sorteados antes del 2026-12-02, que conservan
-            su orden. Ningun grupo nuevo tiene sorteo.
+            En los grupos sorteados antes del 2026-12-02, el sorteo que fijo su orden. En los grupos por
+            calificacion (ADR-059, decision P-19), el sorteo verificable que el inicio deja REVELADO y que
+            ordena SOLO a quienes no tienen historial; se verifica con el paquete y CU-61. Ausente antes
+            de iniciar.
         ordenDeCobro:
           $ref: '#/components/schemas/OrdenDeCobro'
           description: >-

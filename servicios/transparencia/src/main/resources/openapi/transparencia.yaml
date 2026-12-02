@@ -90,12 +90,11 @@ paths:
   /publico/sorteos/{sorteoId}/verificacion:
     get:
       operationId: verificarSorteo              # CU-61
-      deprecated: true
       summary: Verificar publicamente el sorteo
       description: >-
-        DEPRECADA (ADR-059, 2026-12-02): el orden de cobro ya no se sortea, se asigna por la
-        calificacion al iniciar el grupo (CU-137). Sigue respondiendo SOLO para los sorteos
-        historicos, que conservan su orden; no hay sorteos nuevos que verificar.
+        Desde ADR-059 el orden de cobro se asigna por la calificacion al iniciar el grupo (CU-137); entre
+        quienes no tienen historial lo decide un sorteo verificable (decision P-19, 2026-12-02) que esta
+        ruta verifica igual que los sorteos historicos. Nunca expone puntajes.
 
         Ruta PUBLICA, sin sesion. Recomputa el compromiso y el barajado con el mismo
         atomo que uso CU-60 para sortear: una sola implementacion para generar y para

@@ -136,6 +136,32 @@ class CU137DesempateSorteadoTest extends BaseDeCU137 {
                 .isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("Dado un grupo iniciado con integrantes sin historial · Cuando se pide el paquete publico del sorteo · "
+            + "Entonces el verificador de CU-61 lo recomputa y el paquete no trae puntajes")
+    void elPaqueteDeCu61LoVerifica() {
+        UUID grupo = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(grupo);
+        calificaciones.conPuntaje(u.get(2), "512.75");
+        iniciarConRolReal(grupo, UUID.randomUUID());
+        UUID sorteo = dsl.fetchOne("SELECT id FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo)
+                .get(0, UUID.class);
+
+        var paquete = new bo.aportaya.grupos.infraestructura.ConsultasRepositorio()
+                .paqueteDelSorteo(dsl, sorteo)
+                .orElseThrow();
+
+        // Lo mismo que hace transparencia (CU61VerificarSorteo) con el paquete: el mismo atomo, sin acceso a la base.
+        assertThat(bo.aportaya.plataforma.dominio.SorteoVerificable.verificarCompromiso(
+                        paquete.semillaRevelada(), paquete.entropias(), paquete.hashComprometido()))
+                .isTrue();
+        assertThat(bo.aportaya.plataforma.dominio.SorteoVerificable.barajarDeterminista(
+                        paquete.semillaRevelada(), paquete.cuposEnOrdenOriginal()))
+                .isEqualTo(paquete.ordenPublicado());
+        assertThat(paquete.cuposEnOrdenOriginal()).containsExactly("1", "2", "3", "4");
+        assertThat(String.join("|", paquete.entropias()) + paquete.ordenPublicado()).doesNotContain("512");
+    }
+
     // ---- el paquete publicado, leido como lo leeria quien verifica desde afuera ----
 
     private record Publicado(

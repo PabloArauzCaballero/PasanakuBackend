@@ -170,6 +170,10 @@ Dado que todos tienen historial con puntajes distintos
 Cuando se inicia el grupo
 Entonces el sorteo queda publicado pero el orden es el del puntaje
 
+Dado un grupo iniciado con integrantes sin historial
+Cuando se pide el paquete publico del sorteo
+Entonces el verificador de CU-61 lo recomputa y el paquete no trae puntajes
+
 Dado el organizador con el peor puntaje
 Cuando inicia el grupo
 Entonces cobra al final como cualquier integrante
@@ -202,5 +206,5 @@ Entonces ve el orden de todos y solo su propia calificacion
 ## Ver también
 
 [[ADR-059 Orden de cobro por calificación|ADR-059]] · [[CU-60 Sortear los turnos]] (retirado) ·
-[[CU-61 Verificar públicamente el sorteo]] (deprecado) · [[CU-69 Invitar a un contacto y registrar sus referencias]] ·
+[[CU-61 Verificar públicamente el sorteo]] (verifica el desempate) · [[CU-69 Invitar a un contacto y registrar sus referencias]] ·
 [[CU-71 Recalcular el puntaje de reputación]]
