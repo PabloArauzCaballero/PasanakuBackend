@@ -93,7 +93,7 @@ Todas las ramas quedaron empujadas sin force; cada una tiene su REPORTE.md/INFOR
 | P-01..P-16, P-18, P-20, P-21, P-23..P-28 | DECISION_REQUIRED (Pablo) | Ver INVENTARIO.md; P-12 urgente (nadie resuelve descargos), P-25 (verificador de cuentas: sin él nadie cobra) |
 | B-59 | TODO | Portal migra a step-up v2 tras integrar EJEC-10/13 |
 | B-60 | TODO | Hallazgos fuera de alcance de EJEC-7b (sin asignar) |
-| PR único a `dev` | TODO | Confirmación explícita del usuario; hoy queda en borrador |
+| PR a `dev` y a `test` + TestFlight | TODO | Confirmado por Pablo el 2026-12-02; se ejecuta cuando las revisiones pasen e integre |
 
 ## Evidencia
 ```text
@@ -134,6 +134,7 @@ $ python3 avance_json.py PLAN.md > avance.json
 - **P-17.3 / P-17.4:** la última firma **no** conforma el grupo; solo `/inicio` fija el orden y arranca. A los grupos CONFORMADOS que nunca se sortearon se les aplica **el orden por calificación al iniciar**.
 - **Grupos viejos (aclaración de Pablo, 2026-12-02):** estamos en DEV, **no hay grupos viejos que conservar**. Se elimina todo camino de compatibilidad con grupos de orden por sorteo (permutas/subastas sobre orden viejo, estado CONFORMADO sin orden, migración de grupos legados): un solo modelo, orden por calificación fijado en `/inicio`. Los datos de esos grupos en DEV se descartan **por el mecanismo declarado** (seed/migración/rebuild del esquema), nunca con DELETE manual contra la base (regla 97.1.5). Esto deja sin objeto P-17.1 y P-17.4.
 - **P-27:** las tarifas de un mes con dos monedas se liquidan **por separado, una liquidación por moneda** (sin tipo de cambio).
+- **Cierre pedido por Pablo (2026-12-02):** al terminar, PR fusionado a `dev` **y a `test`** (sin diferencias entre ambas), y después **build a TestFlight** desde `origin/test` con la API de TEST. La compilación y subida de iOS se hace en la Mac (Xcode, `flutter build ipa` + `xcodebuild -exportArchive` destino upload, como en `docs/trabajo/2026-09-28-testflight-ios/`): es el único paso que no puede correr en la nube Linux.
 - Siguen abiertas: las demás P-xx de Pablo listadas en INVENTARIO.md.
 - Pablo pidió que todo el trabajo restante corra en **sesiones de nube en paralelo** y que cada sesión **suba su avance en todo momento** (commit + push sin forzar tras cada microtarea, `WIP:` si está a medias).
 
