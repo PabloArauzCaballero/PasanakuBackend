@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test'
+import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
+// REVISORA R4 · reproducción temporal contra DOBLE (page.route, datos sintéticos). No se commitea.
+const C = '../../docs/trabajo/2026-12-01-rev4-portal/evidencia/capturas'
+const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+const json = (status: number, cuerpo: unknown) => ({ status, contentType: 'application/json', body: JSON.stringify(cuerpo) })
+
+test('UX-P-01 · retiro por enlace directo: sin importes, sin confirmación, sin step-up', async ({ page }) => {
+  const posts: string[] = []
+  await page.route(/\/billetera\/retiros\/[^/]+\/aprobacion$/, (r) => { posts.push(r.request().postData() ?? ''); return r.fulfill(json(200, { ordenId: U(5), estado: 'AUTORIZADA', aprobadaPor: U(1) })) })
+  await iniciarSesionDePrueba(page, ['ver:operacion', 'RETIRO_APROBAR'], 'TESORERIA')
+  await navegarSinRecargar(page, `/operacion/retiros/${U(5)}`)
+  await expect(page.getByText('Abriste esta orden por su identificador')).toBeVisible()
+  console.log('montos visibles (Bs):', await page.getByText(/Bs\s/).count())
+  await page.screenshot({ path: `${C}/r4-retiro-enlace-directo-1440-light.png`, fullPage: true })
+  await page.getByRole('radio', { name: 'Autorizar el retiro' }).check()
+  await page.getByRole('button', { name: 'Registrar mi decisión' }).click()
+  await expect.poll(() => posts.length).toBe(1)
+  console.log('dialogos al enviar:', await page.getByRole('dialog').count(), '· POST enviados con un solo clic:', posts.length, posts[0])
+  await page.screenshot({ path: `${C}/r4-retiro-autorizado-sin-confirmar-1440-light.png`, fullPage: true })
+})
+
+test('mesa · autorizar a ciegas y emitir por enlace directo tras autorizar (separación solo en memoria)', async ({ page }) => {
+  let ordenes = 0
+  await page.route(/\/entregas\/[^/]+\/autorizacion$/, (r) => r.fulfill(json(200, { entregaId: U(99), estado: 'AUTORIZADA', autorizadaPor: 'e2e-operador' })))
+  await page.route(/\/desembolsos$/, (r) => { if (r.request().method() !== 'POST') return r.continue(); ordenes++; return r.fulfill(json(201, { ordenId: U(30), estado: 'CREADA', claveIdempotencia: 'k', intentos: 0, esNueva: true })) })
+  await iniciarSesionDePrueba(page, ['ver:operacion', 'ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR'], 'TESORERIA')
+  await navegarSinRecargar(page, `/operacion/entregas?paso=autorizar&entrega=${U(99)}`)
+  await page.getByRole('button', { name: 'Revisar y autorizar' }).click()
+  const d = page.getByRole('dialog')
+  console.log('dialogo de autorizar · texto:', (await d.textContent())?.replace(/\s+/g, ' '))
+  console.log('dialogo menciona monto/beneficiario/entrega:', /Bs|benefici|0000-4000/.test((await d.textContent()) ?? ''))
+  await d.getByRole('button', { name: 'Autorizar la entrega' }).click()
+  await expect(page.getByText('(vos)')).toBeVisible()
+  await page.getByRole('button', { name: 'Seguir con la orden de desembolso' }).click()
+  await expect(page.getByText('Autorizaste vos esta entrega')).toBeVisible()
+  console.log('aviso de segregación tras flujo interno: visible; botón deshabilitado =', await page.getByRole('button', { name: 'Revisar y emitir' }).isDisabled())
+  // Recarga del estado: llegar al mismo paso por enlace directo (como lo haría la misma persona desde otra pestaña).
+  await navegarSinRecargar(page, '/tablero')
+  await expect(page).toHaveURL(/\/tablero$/)
+  await navegarSinRecargar(page, `/operacion/entregas?paso=emitir&entrega=${U(99)}`)
+  await expect(page.getByRole('heading', { name: 'Emitir la orden de desembolso' })).toBeVisible()
+  console.log('aviso de segregación por enlace directo:', await page.getByText('Autorizaste vos esta entrega').count())
+  await page.getByLabel('Proveedor de pagos').fill(U(20))
+  await page.getByLabel('Cuenta de destino verificada').fill(U(21))
+  await page.getByLabel('Glosa').fill('Entrega')
+  await page.getByRole('checkbox', { name: /saldo de esta entrega está retenido/ }).check()
+  await page.getByRole('button', { name: 'Revisar y emitir' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Emitir la orden' }).click()
+  await expect(page.getByText('Orden emitida.')).toBeVisible()
+  console.log('ordenes emitidas por quien autorizó:', ordenes)
+  await page.screenshot({ path: `${C}/r4-mesa-autoriza-y-emite-misma-persona-1440-light.png`, fullPage: true })
+})

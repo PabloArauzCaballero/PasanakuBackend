@@ -1,0 +1,22 @@
+[WebServer] ▲ [WARNING] NG8113: Campo is not used within the template of AbrirCaso [plugin angular-compiler]
+[WebServer] 
+[WebServer]     /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+[WebServer]       22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+[WebServer]          ╵                      ~~~~~
+[WebServer] 
+[WebServer] 
+
+Running 2 tests using 1 worker
+
+montos visibles (Bs): 0
+dialogos al enviar: 0 · POST enviados con un solo clic: 1 {"desenlace":"AUTORIZADA"}
+  ✓  1 [chromium] › e2e/revision-r4.e2e.ts:8:5 › UX-P-01 · retiro por enlace directo: sin importes, sin confirmación, sin step-up (1.7s)
+dialogo de autorizar · texto: Autorizar esta entregaLa entrega queda AUTORIZADA a tu nombre y lista para que Tesorería emita la orden de desembolso. Quien autoriza no emite el pago. No se puede deshacer desde acá.Volver sin enviarAutorizar la entrega
+dialogo menciona monto/beneficiario/entrega: false
+aviso de segregación tras flujo interno: visible; botón deshabilitado = true
+aviso de segregación por enlace directo: 0
+ordenes emitidas por quien autorizó: 1
+  ✓  2 [chromium] › e2e/revision-r4.e2e.ts:23:5 › mesa · autorizar a ciegas y emitir por enlace directo tras autorizar (separación solo en memoria) (2.0s)
+
+  2 passed (28.1s)
+EXIT 0
