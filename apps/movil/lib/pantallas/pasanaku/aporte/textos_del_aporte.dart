@@ -2,6 +2,13 @@
 abstract final class TextosDelAporte {
   static const buscando = 'Buscando tu cuota';
   static String vence(String fecha) => 'Vence el $fecha';
+
+  /// P-22: EN_MORA o VENCIDO (también la cuota cuyo pago se reversó después de vencer).
+  static String vencio(String fecha) => 'Venció el $fecha y sigue pendiente';
+  static String aportarVencida(String importe, String fecha) =>
+      'Aportar $importe · venció el $fecha';
+  static const vencidaSigue =
+      'Esta cuota ya venció y todavía se puede pagar.';
   static const yaPagaste = 'Ya pagaste esta cuota';
   static const noAdmitePago = 'Esta cuota no admite pagos ahora';
   static const sinMontoPendiente = 'Esta cuota no tiene monto pendiente';

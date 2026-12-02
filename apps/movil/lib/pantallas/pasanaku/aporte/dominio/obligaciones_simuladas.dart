@@ -7,12 +7,16 @@ import 'obligaciones_por_api.dart' show obligacionDesdeJson;
 /// pruebas. Datos SINTÉTICOS. Tres niveles:
 /// - correcto: `correcto` (una cuota PENDIENTE de Bs 500,00 que vence el 5 dic 2026);
 /// - límite: `pagada` (estado PAGADO, pendiente 0,00) y `sinCuotas` (página vacía);
+///   P-22: `reversadaPendiente` (el pago se reversó antes del vencimiento → PENDIENTE) y
+///   `reversadaEnMora` (se reversó después de vencer → EN_MORA, vence el 5 nov 2026);
 /// - inválido: `sinPendiente` (el cuerpo no trae `pendiente`), `noEncontrada` (404 del
 ///   contrato) e `invalido` (el servicio no responde).
 enum EscenarioDeObligaciones {
   correcto,
   pagada,
   sinCuotas,
+  reversadaPendiente,
+  reversadaEnMora,
   sinPendiente,
   noEncontrada,
   invalido,
@@ -36,8 +40,14 @@ class ObligacionesSimuladas implements PuertoDeObligaciones {
     'tipo': 'APORTE_PERIODICO',
     if (escenario != EscenarioDeObligaciones.sinPendiente)
       'pendiente': {'monto': _pagada ? '0.00' : '500.00', 'moneda': 'BOB'},
-    'estado': _pagada ? 'PAGADO' : 'PENDIENTE',
-    'vence': '2026-12-05',
+    'estado': switch (escenario) {
+      EscenarioDeObligaciones.pagada => 'PAGADO',
+      EscenarioDeObligaciones.reversadaEnMora => 'EN_MORA',
+      _ => 'PENDIENTE',
+    },
+    'vence': escenario == EscenarioDeObligaciones.reversadaEnMora
+        ? '2026-11-05'
+        : '2026-12-05',
   };
 
   void _fallar() {

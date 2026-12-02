@@ -62,18 +62,19 @@ class _Pagar extends StatelessWidget {
   Widget build(BuildContext context) {
     // Fecha de calendario: `formatearDia`, sin corrimiento de zona.
     final vence = Fecha.formatearDia(o.vence);
+    final importe = formatearMonto(
+      monto: o.pendiente.monto,
+      moneda: o.pendiente.moneda,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Boton(
           key: const ValueKey('aportar-cuota'),
-          texto: TextosDelAporte.aportarProxima(
-            formatearMonto(
-              monto: o.pendiente.monto,
-              moneda: o.pendiente.moneda,
-            ),
-            vence,
-          ),
+          // P-22: una cuota vencida (o reversada después de vencer) no dice «vence».
+          texto: o.vencida
+              ? TextosDelAporte.aportarVencida(importe, vence)
+              : TextosDelAporte.aportarProxima(importe, vence),
           variante: BotonVariante.urgencia,
           expandido: true,
           onPressed: () =>
@@ -81,7 +82,9 @@ class _Pagar extends StatelessWidget {
         ),
         const SizedBox(height: Espacio.s2),
         Text(
-          TextosDelAporte.siNoPagas(vence),
+          o.vencida
+              ? TextosDelAporte.vencidaSigue
+              : TextosDelAporte.siNoPagas(vence),
           style: Tipo.cuerpoChico.copyWith(color: Tokens.of(context).text2),
         ),
       ],

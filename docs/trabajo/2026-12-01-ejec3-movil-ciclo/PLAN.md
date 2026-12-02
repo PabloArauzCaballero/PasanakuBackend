@@ -165,5 +165,5 @@ Ambigüedades registradas:
 | H8.S2.M10 | UX-M-18 tablet/escritorio | ancho de lectura acotado | capturas 768/1280 | TODO |
 | H8.S2.M11 | UX-M-26 URL en web | la URL refleja `push` | test de rutas | TODO |
 | H8.S3.M1 | P-19 texto del orden y de «mi calificación» + doble en 3 niveles | sin «vas al final» ni «fecha de ingreso» para quien no tiene historial | `flutter test test/pasanaku/orden_de_cobro_p19_test.dart` | A MEDIAS — escrito: textos del orden, «mi calificación» y lámina 3; `orden_de_cobro_p19_test.dart` + 3 niveles en `detalle_del_grupo_test.dart`; NO CORRIDO |
-| H8.S3.M2 | P-22 cuota reversada → PENDIENTE/EN MORA, doble en 3 niveles | EN_MORA/VENCIDO dicen «venció» y admiten pago | `flutter test test/pasanaku/cuota_reversada_p22_test.dart` | TODO |
+| H8.S3.M2 | P-22 cuota reversada → PENDIENTE/EN MORA, doble en 3 niveles | EN_MORA/VENCIDO dicen «venció» y admiten pago | `flutter test test/pasanaku/cuota_reversada_p22_test.dart` | A MEDIAS — escrito: `vencida` (EN_MORA/VENCIDO) → «venció el», CTA habilitado; doble `reversadaPendiente`/`reversadaEnMora`; `cuota_reversada_p22_test.dart` (3 niveles); NO CORRIDO |
 | H8.S4.M1 | `flutter analyze` + `flutter test` de `apps/movil`; goldens no regenerados sin Docker | rc=0 | salidas pegadas | TODO |
