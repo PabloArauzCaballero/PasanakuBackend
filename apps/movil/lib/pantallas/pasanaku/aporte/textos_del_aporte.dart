@@ -7,8 +7,7 @@ abstract final class TextosDelAporte {
   static String vencio(String fecha) => 'Venció el $fecha y sigue pendiente';
   static String aportarVencida(String importe, String fecha) =>
       'Aportar $importe · venció el $fecha';
-  static const vencidaSigue =
-      'Esta cuota ya venció y todavía se puede pagar.';
+  static const vencidaSigue = 'Esta cuota ya venció y todavía se puede pagar.';
   static const yaPagaste = 'Ya pagaste esta cuota';
   static const noAdmitePago = 'Esta cuota no admite pagos ahora';
   static const sinMontoPendiente = 'Esta cuota no tiene monto pendiente';

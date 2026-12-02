@@ -115,10 +115,7 @@ void main() {
     expect(Uri.parse(alIngreso!).queryParameters['volver'], pedido);
     // La sesión se restauró: el ingreso lleva al pedido, no al inicio.
     expect(
-      decidirRuta(
-        estado: EstadoDeSesion.activa,
-        destino: Uri.parse(alIngreso),
-      ),
+      decidirRuta(estado: EstadoDeSesion.activa, destino: Uri.parse(alIngreso)),
       pedido,
     );
   });

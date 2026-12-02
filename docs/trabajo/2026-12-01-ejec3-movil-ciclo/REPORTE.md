@@ -1,6 +1,6 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 35 / 59 — 59,3 %.** Vuelta 5 (relevo b, nube, 2026-12-02): Flutter 3.44.8 / Dart 3.12.2 instalado (= CI) y `flutter pub get` OK. `flutter analyze` aún rojo por **generados ausentes** (tokens y clientes Dart, que la CI arma en f0d), no por la vuelta 4: generándolos. `flutter test` todavía sin correr. Vuelta 4 sigue en `WRITTEN`.
+> **AVANCE: 38 / 60 — 63,3 %.** Vuelta 5 (relevo b, nube, 2026-12-02): Flutter 3.44.8 / Dart 3.12.2 (= CI). Con los generados que arma la CI (tokens + clientes Dart) `flutter analyze` y `dart analyze --fatal-infos` dan **No issues found**; el gate `dart format` estaba rojo por 5 archivos de la vuelta 4 y quedó corregido. `flutter test` en curso.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).

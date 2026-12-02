@@ -33,6 +33,7 @@ abstract final class TextosDelOrdenDeCobro {
   static const soloVos =
       'Solo vos ves tu calificación. Los demás ven el orden, nunca los puntajes.';
   static String miTurno(int turno) => 'Tu turno: $turno';
+
   /// P-19: sin historial, el lugar entre quienes tampoco lo tienen sale de un sorteo
   /// verificable. No se promete una posición («vas al final» lo hacía).
   static const sinHistorial =
