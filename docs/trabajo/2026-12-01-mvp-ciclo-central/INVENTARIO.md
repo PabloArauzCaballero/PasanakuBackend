@@ -14,6 +14,8 @@
 | B-01 | Reembolso negativo: la base lo rechaza (`ck_reembolso_monto`) pero la API no lo valida ni mapea `23514` → 422 | f1-integridad-mayor H1.S4.M2 | S1 | EJEC |
 | B-02 | `clave_idempotencia` falta en `aportes.reembolso`, `garantia.movimiento_fondo`, `garantia.abono_recuperacion`, `nucleo_financiero.retencion_saldo`, `tarifas.devengo`/`devolucion_comision`, `entregas.deduccion_entrega`; la violación de unicidad no se devuelve como respuesta idempotente | f1-integridad-mayor H1.S5.M2 | S1 | EJEC |
 
+| B-09 | **Devolución de comisión sin serializar (CU-33)**: con 8 pedidos concurrentes de Bs 18 sobre un cobro de Bs 18 se devolvieron Bs 108. Preexistente en `dev`. Hallado por REV-1 (R1-01) | REV-1 | S1 | EJEC-1 (devuelta a la ejecutora) |
+
 ### C2 — Seguridad / RLS · backend
 | ID | Brecha | Origen | Sev | Dueño |
 |---|---|---|---|---|
