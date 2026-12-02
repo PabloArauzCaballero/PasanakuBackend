@@ -1,0 +1,83 @@
+package bo.aportaya.cumplimiento;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.cumplimiento.aplicacion.CU02ElevarDiligencia.EntradaDiligencia;
+import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep.EntradaDeclaracion;
+import bo.aportaya.cumplimiento.infraestructura.CalificacionRiesgoRepositorio;
+import bo.aportaya.plataforma.dominio.ClaveIdempotencia;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Traza;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** REV-6 cuarta pasada · TEMPORAL, no se commitea. Datos sinteticos. */
+class CURev6CuartaTest extends BaseDeCumplimiento {
+
+    private static <T> T comoServicio(Supplier<T> c) {
+        return transaccion.execute(e -> {
+            dsl.execute("SET LOCAL ROLE svc_cumplimiento");
+            return c.get();
+        });
+    }
+
+    private static String error(Throwable t) {
+        Throwable c = t;
+        while (c.getCause() != null) c = c.getCause();
+        String m = String.valueOf(c.getMessage());
+        return c.getClass().getSimpleName() + ": " + m.lines().filter(l -> l.contains("ERROR")).findFirst().orElse(m.lines().findFirst().orElse(""));
+    }
+
+    @Test
+    @DisplayName("ATQ-16 · carrera CU-02 (MEDIO/CONTINUA, dos revisores) x CU-03 (PEP) x20: si CU-02 termino, la dd final nunca baja de CONTINUA")
+    void carreraAdversaria() throws Exception {
+        ExecutorService hilos = Executors.newFixedThreadPool(2);
+        List<String> filas = new ArrayList<>();
+        int violaciones = 0;
+        for (int i = 0; i < 20; i++) {
+            ContextoSesion persona = contexto();
+            UUID u = persona.usuarioId();
+            new CalificacionRiesgoRepositorio().calificar(dslFixtura, u, "BAJO", "SIMPLIFICADA", 12, BigDecimal.ZERO,
+                    Optional.of(fixtura.usuario()), "analista sintetico", OffsetDateTime.now(ZoneOffset.UTC).minusDays(1));
+            var barrera = new CyclicBarrier(2);
+            ContextoSesion analista = ContextoSesion.de(UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+            var entrada02 = new EntradaDiligencia(ClaveIdempotencia.deHecho("diligencia", UUID.randomUUID()), u, "CONTINUA",
+                    List.of(), fixtura.usuario(), Optional.of(fixtura.usuario()));
+            var entrada03 = new EntradaDeclaracion(u, true, Optional.of("NACIONAL"), Optional.of("Director"), Optional.of("Ministerio"), List.of());
+            Future<String> f02 = hilos.submit(() -> {
+                barrera.await(30, TimeUnit.SECONDS);
+                try { comoServicio(() -> diligenciaCU.ejecutar(entrada02, analista)); return "OK"; }
+                catch (RuntimeException t) { return "ERR(" + error(t) + ")"; }
+            });
+            Future<String> f03 = hilos.submit(() -> {
+                barrera.await(30, TimeUnit.SECONDS);
+                try { comoServicio(() -> pepCU.ejecutar(entrada03, persona)); return "OK"; }
+                catch (RuntimeException t) { return "ERR(" + error(t) + ")"; }
+            });
+            String r02 = f02.get(60, TimeUnit.SECONDS);
+            String r03 = f03.get(60, TimeUnit.SECONDS);
+            String v = dslFixtura.fetchOne("SELECT string_agg(nivel||'/'||nivel_dd_requerido, ',') FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NULL", u).get(0, String.class);
+            String dd = dslFixtura.fetchOne("SELECT string_agg(tipo||':'||estado, ',' ORDER BY iniciada_en) FROM cumplimiento.debida_diligencia WHERE usuario_id = ?", u).get(0, String.class);
+            boolean viola = r02.equals("OK") && !v.endsWith("/CONTINUA");
+            if (viola) violaciones++;
+            filas.add(String.format("%02d CU-02=%s | CU-03=%s -> vigente=%s diligencias=%s%s", i, r02, r03, v, dd, viola ? "  <-- VIOLA" : ""));
+        }
+        hilos.shutdownNow();
+        filas.forEach(s -> System.out.println("REV6R4 " + s));
+        System.out.println("REV6R4 violaciones=" + violaciones);
+        assertThat(violaciones).isZero();
+    }
+}

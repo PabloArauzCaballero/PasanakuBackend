@@ -1,6 +1,8 @@
 # Informe REV-6 — revisión de EJEC-6 (RLS con el rol real: grupos, organizador, cumplimiento, transparencia)
 
-> **TERCERA PASADA (81660253): APROBADO CON OBSERVACIONES.** R6-08 y R6-09 RESUELTOS. Abiertos solo Baja: R6-02 parcial, R6-04, R6-07 (bloqueados por decisión) y R6-10/R6-11 nuevas (Baja). Ver §Tercera pasada.
+> **CUARTA PASADA (e9ccdc69): CAMBIOS REQUERIDOS.** R6-10 y R6-11 resueltos en lo que prueban, pero la serialización deja ver **R6-12 (MEDIA)**: CU-03 toma `ahora` antes del candado y, si pierde la carrera con CU-02, cierra la vigente con `vigente_hasta < vigente_desde` → 500 y declaración PEP perdida (11/20). Ver §Cuarta pasada.
+>
+> Tercera pasada (81660253): APROBADO CON OBSERVACIONES. R6-08 y R6-09 RESUELTOS. Abiertos solo Baja: R6-02 parcial, R6-04, R6-07 (bloqueados por decisión) y R6-10/R6-11 nuevas (Baja). Ver §Tercera pasada.
 >
 > Segunda vuelta (8476fa73): APROBADO CON OBSERVACIONES. Abiertos: Media 2 nuevas (R6-08, R6-09 preexistente) · Baja 3 (R6-02 parcial, R6-04, R6-07). Alta 0. Ver §Segunda vuelta al final.
 >
@@ -303,3 +305,53 @@ cumplimiento:integrationTest: tests=342 failures=0 errors=0 skipped=0
 
 No cubierto (tercera pasada): la carrera con CU-02 (R6-10, razonada); R6-11; los otros 3 módulos no se re-corrieron porque
 el cambio solo toca cumplimiento (su última regresión en verde es la de la segunda vuelta, `14`).
+
+---
+
+## Cuarta pasada — `e9ccdc69`, 2026-12-02
+
+Alcance: el cambio desde `81660253` (`CU02ElevarDiligencia`, `CU03DeclararPep`, `CalificacionRiesgoRepositorio`,
+`DiligenciaRepositorio`, nueva `CU03ConcurrenciaRolRealTest`). Rol real `svc_cumplimiento`, PostgreSQL 16, hilos y
+conexiones reales. Prueba temporal retirada (fuente en `ataques-fuente/CURev6CuartaTest.java.txt`).
+
+| Ítem | Veredicto | Evidencia |
+|---|---|---|
+| Privilegios que necesita `vigenteParaCambiar` | **PASS.** `svc_cumplimiento` tiene `INSERT,SELECT,UPDATE` sobre `calificacion_riesgo_cliente` (FOR UPDATE exige UPDATE) y EXECUTE sobre `pg_advisory_xact_lock(bigint)` y `hashtextextended(text,bigint)`. | `21` |
+| R6-10, carrera CU-03×CU-03 | **PASS.** `dosDeclaracionesSimultaneas` falla con los archivos de 81660253 (`IntegrityConstraintViolationException … insert into calificacion_riesgo_cliente`) y pasa con e9ccdc69. | `20`, `21` |
+| R6-11, CU-02 sin reetiquetar | **PASS.** `elevarTipo` eliminado (0 usos); `elevarConDiligenciaViejaDeUnRevisor` falla con 81660253 (`update … where usuario_id … R-UIF-10`) y pasa ahora; la vieja queda `AMPLIADA:COMPLETA:dos=false`. | `20`, `21` |
+| Carrera CU-02×CU-03 de EJEC-6 | **FAIL como prueba: no ejercita nada.** Usa una declaración «no PEP» sobre una vigente BAJO/SIMPLIFICADA: el máximo da lo mismo que la vigente y CU-03 **no escribe** la calificación. Por eso pasa con o sin el arreglo, **y oculta R6-12**. | código de la prueba |
+| Regresión de cumplimiento | **PASS.** `spotlessCheck` + 16/0 + 345/0. | `21` |
+
+### Carrera adversaria (ATQ-16): CU-02 sube a MEDIO/CONTINUA con dos revisores mientras la persona se declara PEP, x20
+
+```text
+SIN el arreglo (81660253): 20/20 una de las dos falla con 500 por el EXCLUDE
+  15× CU-02=ERR(exclusion constraint "ex_calificacion_vigente") | CU-03=OK  -> ALTO/REFORZADA   (el analista pierde su elevación)
+   5× CU-02=OK | CU-03=ERR(exclusion constraint …)                         -> MEDIO/CONTINUA   (la declaración PEP se pierde)
+   violaciones (dd final < CONTINUA con CU-02 OK) = 0
+CON el arreglo (e9ccdc69):
+   9× CU-02=OK | CU-03=OK  -> ALTO/CONTINUA, diligencias=CONTINUA:COMPLETA   ← correcto: serializado, nada baja
+  11× CU-02=OK | CU-03=ERR(PSQLException: ERROR: range lower bound must be less than or equal to range upper bound) -> MEDIO/CONTINUA
+   violaciones = 0
+```
+
+La serialización funciona: nunca baja la diligencia requerida y el analista ya no pierde su elevación. Pero CU-03 sigue
+fallando en 11 de 20 carreras, ahora por otra causa.
+
+### R6-12 · MEDIA · CU-03 toma `ahora` antes del candado: al llegar segundo, cierra la vigente con un fin anterior a su inicio
+- **Dónde:** `servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU03DeclararPep.java:108`
+  (`ahora = reloj.ahora()`, al entrar) → `:172` (`vigenteParaCambiar`, espera el candado) → `:194`
+  (`cerrarVigente(dsl, usuarioId, ahora)`). CU-02 abrió la vigente con `vigente_desde` = **su** `ahora`, posterior. El
+  `vigente_hasta` de CU-03 queda antes del `vigente_desde`, y `tstzrange(vigente_desde, vigente_hasta)` del EXCLUDE
+  `ex_calificacion_vigente` (`sql/40_reglas/restricciones.sql:1358-1361`) lo rechaza. Resultado: 500 y **la declaración PEP
+  no se registra**. El mismo patrón existe en `CU02ElevarDiligencia.java:83` → `:91` → `:139`, con una ventana menor
+  porque CU-02 toma el candado enseguida.
+- **Reproducción:** `evidencia/19-r4-carrera-adversaria-CON-arreglo.txt` (11/20).
+- **Por qué no lo vio EJEC-6:** su carrera CU-02×CU-03 no hace escribir a CU-03, y en su carrera CU-03×CU-03 la segunda
+  declaración no sube nada.
+- **Corrección sugerida:** tomar el instante **después** del candado (o usar `max(ahora, vigente.vigenteDesde)` al cerrar y
+  abrir), en CU-03 y CU-02. Volver permanente una carrera como ATQ-16, que haga escribir a los dos y afirme «ninguno falla»
+  además de «nada baja».
+
+No cubierto (cuarta pasada): la carrera CU-02×CU-02. No se re-corrieron los otros 3 módulos porque el cambio solo toca
+cumplimiento.
