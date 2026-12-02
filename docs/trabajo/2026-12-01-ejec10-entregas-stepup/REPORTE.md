@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 102 / 105 — 97,1 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: R10-33 corregido en aplicación y en la base (TESTED: `*CU28*` 79/79, roja→verde); falta la regresión completa y `ci_pasos` (H16.S3.M1). Siguen A MEDIAS H4.S1.M2 (`dart analyze`) y H15.S4.M2 (espejo `apps/backoffice`, fuera del lote = R10-34).)
+> **AVANCE: 104 / 106 — 98,1 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: **R10-33 CORREGIDO, peldaño TESTED** — una orden sin siguiente intento con algún intento TIMEOUT/PENDIENTE queda RETENIDA (no RECHAZADA, sin `desembolso_rechazado`, sin segunda orden) y se libera solo por la anulación de R10-23 con cancelación confirmada; también en la base (R-DES-07). Regresión `--rerun-tasks` entregas 62/102/190/4/2 y núcleo 112/119/528/4, 0 fallas. `ci_pasos.sh` **14/15**: el único rojo sigue siendo R10-34 (espejo `apps/backoffice`, fuera del lote) → H16 y H15.S4.M2 A MEDIAS por ese gate. Sigue A MEDIAS H4.S1.M2 (`dart analyze`).)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
@@ -25,6 +25,32 @@
   - Esquema: **TESTED** — `generar_ddl.py` ×2 idéntico, `aplicar.sql` sobre base existente y nueva, semillas ×2, humo 166/0.
   - **No** `VERIFIED`: no se levantó el stack con gateway ni el backoffice; la evidencia step-up la firma un **doble
     declarado** de `identidad` (JWKS real por HTTP, regla 65), no `identidad` real.
+
+## H16 — 2026-12-02 (NUBE, EJEC-10 relevo e): REV-10 7.ª pasada (FAIL @d555a895) — R10-33
+
+- **Defecto (reproducido, `evidencia/h16-r33-rojo.txt`):** con el código de `d555a895`, cuatro respuestas de desenlace
+  desconocido (null / `SIN_RESPUESTA`) dejaban la orden `RECHAZADA`; la mezcla TIMEOUT + `CUENTA_CERRADA` también; y la base
+  no lo frenaba (UPDATE a RECHAZADA como `svc_entregas` con un intento TIMEOUT pasaba). 5 tests, 3 failed; los 2 controles
+  (todos «no ejecutada» → RECHAZADA) ya pasaban.
+- **Corrección (reusa R10-18/R10-23, sin estado nuevo):** `CU28EmitirDesembolso.anotarRespuesta`: sin siguiente intento y con
+  `RetencionDeOrdenRepositorio.llegoAlProveedor` (intento PENDIENTE/TIMEOUT) → `RetencionEnVuelo.agotadaSinDesenlace`: orden
+  `RETENIDA` (sigue viva por `uq_orden_desembolso_viva_por_entrega`), incidencia `DESEMBOLSO_RECHAZADO` ALTA del sistema, SIN
+  `entregas.desembolso_rechazado`. Liberar = `CU28AnularOrden` (cuatro ojos + step-up) → como llegó al proveedor,
+  `ANULACION_PENDIENTE` → solo con la cancelación confirmada → `CANCELADA` (resuelve la incidencia de esa orden con
+  `resolverIncidenciaDeDesenlace`). `RECHAZADA` solo si todos los intentos son `FALLIDO` («no ejecutada» documentada).
+  Base: `fn_des_validar_cuenta_destino` (R-DES-07, fuente `docs/Restricciones.md`) rechaza pasar a RECHAZADA con un intento
+  PENDIENTE/TIMEOUT. OpenAPI 2.9.1 (solo changelog: sin cambio de forma; `/desembolsos/{id}/respuesta` sigue retirada, 410).
+  Criterios de CU-28: 4 escenarios Gherkin nuevos.
+- **Verde:** `CU28DesconocidoAgotadoTest` 5/5 (correcto: 4 desconocidos → RETENIDA, sin evento, segunda orden frenada,
+  anular → ANULACION_PENDIENTE → con confirmación CANCELADA e incidencia resuelta; límite: mezcla → RETENIDA; inválido/negativo:
+  todos «no ejecutada» → RECHAZADA con evento y segunda orden permitida; la base rechaza el UPDATE con R-DES-07).
+  `*CU28*` 79/79 (`evidencia/h16-r33-verde.txt`). Esquema ×2 idéntico, aplicar ×2 rc=0 sobre base existente, humo 165 OK
+  (`evidencia/h16-r33-esquema.txt`). Regresión entregas y núcleo verdes (`evidencia/h16-regresion.txt`). `ci_pasos` 14/15
+  (`evidencia/h16-ci-pasos.txt`): solo R10-34.
+- **R10-34 / R10-35 (bajas):** fuera del lote (`apps/*`). R10-34: el diff del espejo es idéntico al parche ya entregado
+  (`evidencia/h15-apps-backoffice-operaciones.patch`). R10-35: pantallas del portal/backoffice, otra sesión.
+- **Proveedor de pagos = DOBLE declarado** (regla 65, P-14): las respuestas se anotan con el caso de uso; no existe webhook ni
+  trabajo que reintente.
 
 ## H15 — 2026-12-02 (NUBE, EJEC-10 relevo d): REV-10 6.ª pasada (FAIL @f72f4580) — R10-27 (P-25b), R10-28, R10-29, R10-30 y contrato consumidor de R10-26
 
@@ -134,7 +160,8 @@ Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas espera
 - Falta (no pedida, se registra): una **bandeja** de cuentas PENDIENTES para el operador (hoy necesita el `cuentaId`); y
   la pantalla del backoffice.
 
-### No cubierto en la retoma en la nube
+### No cubierto
+- H16 (R10-33): el desenlace desconocido se ejercitó anotando respuestas con el caso de uso y un proveedor DOBLE (no hay webhook ni trabajo de reintento real); la incidencia del sistema no se miró en una pantalla (R10-35). No se probó una base con órdenes RECHAZADA históricas con intentos TIMEOUT (la regla nueva es solo en UPDATE: no las toca). en la retoma en la nube
 - P-25 contra `identidad` REAL: no emite `VERIFICAR_CUENTA_DESTINO` sin monto (EJEC-13). Se probó contra el doble del
   emisor con el validador y JWKS de producción. Tampoco gateway ni backoffice.
 - Las pruebas de P-25 no tienen «rojo antes» (operación nueva: no había código que fallara); el rojo de B6/R10-23/R10-25
@@ -151,6 +178,10 @@ eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda c
 
 | ID | Qué se logró (observable) | Comando | Resultado |
 |---|---|---|---|
+| H16.S1.M1–M2 | **R10-33**: agotar intentos con desenlace desconocido deja la orden RETENIDA (sin evento de rechazo ni segunda orden); se libera solo con cancelación confirmada | `integrationTest --tests '*CU28*'` | rojo 3/5 antes, PASS 79/79 · `evidencia/h16-r33-{rojo,verde}.txt` |
+| H16.S2.M1 | R-DES-07 en la base: no RECHAZADA con intento PENDIENTE/TIMEOUT | `generar_ddl.py` ×2 + `aplicar.sql` ×2 + humo + test con `svc_entregas` | PASS · `evidencia/h16-r33-esquema.txt` |
+| H16.S2.M2 | OpenAPI 2.9.1 + criterios CU-28 | `ci_pasos.sh`, `verificar_criterios.py` | 14/15 (solo R10-34) · `evidencia/h16-ci-pasos.txt` |
+| H16.S3.M1 | Regresión entregas + núcleo `--rerun-tasks` | `./gradlew ... --rerun-tasks` | PASS 62/102/190/4/2 y 112/119/528/4 · `evidencia/h16-regresion.txt` |
 | H15.S1.M1–M2 | **R10-28**: un fallo del proveedor fuera de «no ejecutada» (o sin código) se graba TIMEOUT y la anulación queda ANULACION_PENDIENTE | `integrationTest --tests '*CU28*' --tests '*CU133*'` | rojo 3/5 antes, PASS 96/0 · `evidencia/h15-r28-{rojo,verde}.txt` |
 | H15.S2.M1 | Esquema P-25b (`revisa_a_id`, `EN_REVISION`, uq parcial, R-DES-08) sin deriva | `generar_ddl.py` ×2 + `aplicar.sql` ×2 + humo | PASS · `evidencia/h15-p25b-esquema.txt` |
 | H15.S2.M2–M3 | **R10-27 / P-25b**: RECHAZADA → re-registro → EN_REVISION → segundo operador decide; quien rechazó 403; una revisión concurrente gana | `integrationTest --tests '*CU18*'` | rojo 9/11 en código viejo, PASS 40/40 · `evidencia/h15-p25b-r29-r30-{rojo,verde}.txt` |
@@ -212,6 +243,12 @@ eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda c
 | H14.S4.M1 | Regresión de la rama | `./gradlew :servicios:{entregas,nucleo-financiero}:{check,webTest,integrationTest,testBarrido} --rerun-tasks` | entregas 62/100/169/2, núcleo 112/119/528/4, 0 fallas/omitidas; `ci_pasos.sh` final «FALLOS: ninguno» (`h14-regresion.txt`) |
 
 ## A medias
+
+### H16 (hito) — gate `ci_pasos` por R10-34
+- Qué anda: las 5 microtareas de H16 HECHO (R10-33 corregido y TESTED, regresión verde).
+- Qué no anda: `ci_pasos.sh` 14/15 por el espejo `apps/backoffice/.../operaciones.json` (R10-34), igual que en H15.
+- Qué falta exactamente: lo mismo que H15.S4.M2 (aplicar el parche desde una sesión con permiso sobre `apps/*`).
+- Dónde quedó: rama `claude/mvp-ejec10-entregas-stepup`, compila, regresión verde.
 
 ### H15.S4.M2 — Contrato 2.9.0 y artefactos generados
 - Qué anda: OpenAPI 2.9.0, Postman, catálogo de operaciones (auditoría) y de datos, criterios de la bóveda; `ci_pasos.sh` 14/15 `exit=0`; webTest de AP-CU18-15/16 y del 200 EN_REVISION.
@@ -387,6 +424,9 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
 - Prueba de contrato productor de `aportes` para el 422 `AP-CU21-05` (no es mi servicio).
 
 ## Desvíos del plan
+- H16: el barrido de 300 líneas falló por la corrección (`CU28EmitirDesembolso.java` 304); se reflowaron 3 comentarios del mismo archivo (sin cambio de código) → 299. Queda al límite: el próximo cambio ahí tiene que extraer una pieza.
+- H16: además de lo planificado se agregaron 4 escenarios Gherkin a `docs/CasosDeUso/CU-28 ….md` (exigido por `verificar_criterios.py`) y los nombres de prueba se pasaron a Dado/Cuando/Entonces.
+- H16: no se abrió estado nuevo de orden: se reusó RETENIDA + ANULACION_PENDIENTE (R10-18/R10-23), como pidió la orquestadora.
 - H15: el pedido de revisión P-25b se modeló como **re-registrar la misma cuenta** (sin endpoint nuevo) para no tocar `apps/*` ni abrir contrato; agregado 200 en `registrarCuentaDestino` y `scripts/verificar_pruebas_web.py` saca la operación de `DIVERGENCIA_DE_ESTADO` (ya coincide).
 - H15: el commit del espejo generado `apps/backoffice/.../operaciones.json` fue denegado (lote sin `apps/*`); se dejó el parche en `evidencia/`.
 - H15: 1.ª corrida `*CU18*` 39/40 — TEST_BUG propio (la aserción de PII miraba también el evento de registro, que lleva el enmascarado por diseño); se acotó al evento de revisión y se agregó una condición (no se debilitó).
@@ -461,6 +501,8 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
   datos»: no expone nada, pero alguien podría inflar su propio rastro. Lectura del registro sigue reservada.
 
 ## Decisiones y ambigüedades (a confirmar)
+- A19 · R10-33: «rechazo definitivo documentado» = intento `FALLIDO` (lista `NO_EJECUTADA`, que incluye `CUENTA_INACTIVA` reintentable); si todos los intentos son FALLIDO la orden queda RECHAZADA aunque alguno fuera reintentable · Pablo / Tesorería al documentar los códigos del proveedor (P-14).
+- A20 · R10-33: la incidencia usa el tipo existente `DESEMBOLSO_RECHAZADO` (severidad ALTA) en vez de crear un tipo «desenlace desconocido» en el catálogo · Pablo.
 - A17 · P-25b (decisión de Pablo 2026-12-02, recibida en el pedido de la orquestadora): «pedir revisión» = re-registrar la misma cuenta RECHAZADA; revisión por el MISMO endpoint y el MISMO acto `VERIFICAR_CUENTA_DESTINO` · Pablo.
 - A18 · P-25b: el revisor tiene que ser distinto de quien tomó la decisión revisada (la última RECHAZADA), no de todos los que rechazaron antes; sin tope de revisiones · Pablo.
 - A19 · R10-28: sin contrato del proveedor (P-14), «no ejecutada» = `CUENTA_INEXISTENTE`, `CUENTA_CERRADA`, `TITULAR_NO_COINCIDE`, `MONEDA_INCOMPATIBLE` (los `DEFINITIVOS` ya existentes) + `CUENTA_INACTIVA` (grabado FALLIDO en las semillas de volumen); comparación exacta · Tesorería / dueño del proveedor (P-14).

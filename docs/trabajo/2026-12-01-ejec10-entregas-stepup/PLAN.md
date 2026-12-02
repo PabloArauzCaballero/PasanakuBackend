@@ -486,12 +486,13 @@ anularla con el proveedor sin saber → ANULACION_PENDIENTE. Mezcla TIMEOUT + CU
 `svc_entregas` → excepción R-DES-07.
 **DoD:** prueba roja antes / verde después (Testcontainers, rol real); `generar_ddl.py` ×2 idéntico + `aplicar.sql` rc=0;
 regresión entregas `--rerun-tasks`; regresión núcleo; `ci_pasos.sh`.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS — R10-33 corregido y TESTED en entregas (5/5 microtareas HECHO); el gate `ci_pasos` sigue 14/15 solo por
+R10-34 (espejo `apps/backoffice`, fuera del lote, ya registrado en H15.S4.M2).
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H16.S1.M1 | Prueba `CU28DesconocidoAgotadoTest` (3 niveles) roja con el código de d555a895 | roja | `integrationTest --tests '*CU28DesconocidoAgotadoTest*'` | HECHO (`evidencia/h16-r33-rojo.txt`: 5 tests, 3 failed — 4 desconocidos y mezcla → RECHAZADA; la base no frena; los 2 controles RECHAZADA pasan) |
 | H16.S1.M2 | `CU28EmitirDesembolso`: sin siguiente intento + llegó al proveedor → RETENIDA + incidencia; resolver la incidencia al anular | verde + `*CU28*` verdes | ídem + `--tests '*CU28*'` | HECHO (`evidencia/h16-r33-verde-app.txt`: `*CU28*` 79 tests, solo falla `laBaseNoDejaRechazarConTimeout`, que es H16.S2.M1; los 4 de aplicación verdes) |
-| H16.S2.M1 | R-DES-07 en la base: no RECHAZADA con intento PENDIENTE/TIMEOUT (fuente `docs/Restricciones.md`) | `generar_ddl` ×2 idéntico, aplicar rc=0, prueba de base verde | `python3 scripts/generar_ddl.py` ×2 + test | HECHO (`evidencia/h16-r33-esquema.txt`: ×2 idéntico, aplicar ×2 rc=0 sobre base existente, humo 165 OK, verificar_boveda TODO OK; `evidencia/h16-r33-verde.txt`: `*CU28*` 79/79) |
-| H16.S2.M2 | OpenAPI 2.9.1: changelog (13) R10-33 (sin cambio de forma; RETENIDA ya existe desde 2.6.0) | lint/contrato y `ci_pasos` sin divergencia nueva | `bash .../evidencia/ci_pasos.sh` | EN CURSO |
-| H16.S3.M1 | Regresión entregas `--rerun-tasks` + núcleo + `ci_pasos.sh` + reporte + push | 0 fallas | `./gradlew :servicios:entregas:check webTest integrationTest contractTest testBarrido --rerun-tasks` | TODO |
+| H16.S2.M1 | R-DES-07 en la base: no RECHAZADA con intento PENDIENTE/TIMEOUT (fuente `docs/Restricciones.md`) | `generar_ddl` ×2 idéntico, aplicar rc=0, prueba de base verde | `python3 scripts/generar_ddl.py` ×2 + test | HECHO (`evidencia/h16-r33-esquema.txt`: ×2 idéntico, aplicar ×2 rc=0 sobre base existente, humo 165 OK, verificar_boveda en verde; `evidencia/h16-r33-verde.txt`: `*CU28*` 79/79) |
+| H16.S2.M2 | OpenAPI 2.9.1: changelog (13) R10-33 (sin cambio de forma; RETENIDA ya existe desde 2.6.0) | lint/contrato y `ci_pasos` sin divergencia nueva | `bash .../evidencia/ci_pasos.sh` | HECHO (`evidencia/h16-ci-pasos.txt`: 14/15; el único rojo es el espejo `apps/backoffice` = R10-34, diff idéntico al parche de H15; `verificar_criterios` en verde con 4 escenarios nuevos de CU-28) |
+| H16.S3.M1 | Regresión entregas `--rerun-tasks` + núcleo + `ci_pasos.sh` + reporte + push | 0 fallas | `./gradlew :servicios:entregas:check webTest integrationTest contractTest testBarrido --rerun-tasks` | HECHO (`evidencia/h16-regresion.txt`: entregas 62/102/190/4/2 y núcleo 112/119/528/4, 0 fallas, 0 omitidas; 1.ª corrida roja por el barrido de 300 líneas, corregida con reflow de comentarios) |
