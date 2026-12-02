@@ -1,0 +1,34 @@
+H9.S5.M1 · regresión --rerun-tasks de comun-mensajeria + notificaciones (todos los corredores + spotless + cobertura) — nube, 2026-12-02, árbol commiteado en 6462d08ae
+Entorno: dockerd local; postgres:16 desde mirror.gcr.io (Docker Hub 429); base de jOOQ 127.0.0.1:5433 con sql/aplicar.sql.
+
+$ ./gradlew {:plataforma:comun-mensajeria,:servicios:notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue
+
+1.ª corrida:
+BUILD SUCCESSFUL in 1m 32s
+exit=0
+  comun-mensajeria   e2eTest          clases=  1 pruebas=   1 fallos=0 errores=0 omitidas=0
+  comun-mensajeria   integrationTest  clases=  5 pruebas=  19 fallos=0 errores=0 omitidas=0
+  comun-mensajeria   test             clases= 10 pruebas=  32 fallos=0 errores=0 omitidas=0
+  comun-mensajeria   testBarrido      clases=  1 pruebas=   2 fallos=0 errores=0 omitidas=0
+  notificaciones     integrationTest  clases= 22 pruebas= 108 fallos=0 errores=0 omitidas=0
+  notificaciones     test             clases=  5 pruebas=  60 fallos=0 errores=0 omitidas=0
+  notificaciones     testBarrido      clases=  1 pruebas=   2 fallos=0 errores=0 omitidas=0
+  notificaciones     webTest          clases=  9 pruebas=  47 fallos=0 errores=0 omitidas=0
+  TOTAL pruebas=271 fallos=0 errores=0 omitidas=0
+  ColaMuertaSinAutoCreateKafkaTest: tests="1" skipped="0" failures="0" errors="0" time="12.408"
+
+2.ª corrida (seguida, mismo comando):
+BUILD SUCCESSFUL in 1m 32s
+exit=0
+  comun-mensajeria   e2eTest          clases=  1 pruebas=   1 fallos=0 errores=0 omitidas=0
+  comun-mensajeria   integrationTest  clases=  5 pruebas=  19 fallos=0 errores=0 omitidas=0
+  comun-mensajeria   test             clases= 10 pruebas=  32 fallos=0 errores=0 omitidas=0
+  comun-mensajeria   testBarrido      clases=  1 pruebas=   2 fallos=0 errores=0 omitidas=0
+  notificaciones     integrationTest  clases= 22 pruebas= 108 fallos=0 errores=0 omitidas=0
+  notificaciones     test             clases=  5 pruebas=  60 fallos=0 errores=0 omitidas=0
+  notificaciones     testBarrido      clases=  1 pruebas=   2 fallos=0 errores=0 omitidas=0
+  notificaciones     webTest          clases=  9 pruebas=  47 fallos=0 errores=0 omitidas=0
+  TOTAL pruebas=271 fallos=0 errores=0 omitidas=0
+  ColaMuertaSinAutoCreateKafkaTest: tests="1" skipped="0" failures="0" errors="0" time="12.34"
+
+271 = 269 de H8 + 2 nuevas de R12-21 (CU80CanalesTest 5 → 7). Ninguna prueba omitida ni borrada.
