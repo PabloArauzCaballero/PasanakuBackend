@@ -1,5 +1,7 @@
 # Informe REV-13 — step-up v2 emitido por `identidad` (EJEC-13)
 
+> **3.ª PASADA (@7d01687a): EN CURSO (WIP)** · B5 y B7. `ci_pasos.sh` 15/15 exit=0, FALLOS: ninguno. Suites Gradle corriendo.
+>
 > **2.ª PASADA (@0acace0b): PASS** · Bloqueante 0 · Alta 0 · Media 0 · Baja 3 (+1 nota de contrato para EJEC-10). Los 6
 > hallazgos de la 1.ª pasada quedaron cerrados y se reprodujo cada cierre (sección 6).
 >
