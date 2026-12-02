@@ -232,10 +232,10 @@ public class AportesController extends RutasDelCobroDeAportes {
      * regla 98.6). {@code ENTREGA_EJECUTAR} queda solo mientras se despliegan las credenciales de servicio: se retira en
      * el paso 3 (contraer), cuando los dos lleguen con la suya.
      */
-    @Override
-    @Permiso("SERVICIO_ENTREGAS")
     // SERVICIO_GRUPOS (EJEC8 R8-18): la reconciliacion de grupos pregunta si un periodo ABIERTO ya tiene cuotas
     // (200 = si; 422 AP-CU21-05 = no). Son datos del propio grupo de quien pregunta.
+    @Override
+    @Permiso("SERVICIO_ENTREGAS")
     @PermisoAlternativo({"SERVICIO_GARANTIA", "ENTREGA_EJECUTAR", "SERVICIO_GRUPOS"})
     public ResponseEntity<RecaudoDelPeriodo> consultarRecaudoDelPeriodo(UUID periodoId) {
         Traza.marcarCasoDeUso("CU-21", periodoId.toString());
