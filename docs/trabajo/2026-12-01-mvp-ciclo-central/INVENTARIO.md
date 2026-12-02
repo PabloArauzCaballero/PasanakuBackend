@@ -39,7 +39,7 @@
 | B-24 | `CU83DespacharLote:103-104` llama al proveedor de notificaciones DENTRO de la transacción (viola 96.3.4): si el commit falla, el mensaje se reenvía (demostrado: 2 envíos) | EJEC-9 | S2 | EJEC (notificaciones) |
 | B-25 | `CU83…ejecutar()` (despacho de la cola) no tiene ningún llamador en `src/main`: verificar si el despacho de notificaciones está programado en algún lado o nunca corre | EJEC-9 | S1 si no corre | EJEC (notificaciones) |
 | B-26 | `integrationTest` no declara `sql/` como entrada de Gradle: con solo cambios de esquema reutiliza resultados viejos (falso verde en CI) | EJEC-9 | S2 | EJEC (build) |
-| B-27 | `CU03DeclararPep:113` borra `beneficiario_final` siempre que hay filas: con el rol real falla toda RE-declaración (no hay DELETE, y no debe haberlo: R-AUD-08, Ley 393, retención 10 años). Rediseño propuesto: `sustituido_en` + UPDATE (versionado), nunca borrar | EJEC-9 | S1 (cumplimiento) | EJEC-6 tras R6-10/11, con confirmación de Pablo (P-13) |
+| B-27 | `CU03DeclararPep:113` borra `beneficiario_final` siempre que hay filas: con el rol real falla toda RE-declaración (no hay DELETE, y no debe haberlo: R-AUD-08, Ley 393, retención 10 años). Rediseño propuesto: `sustituido_en` + UPDATE (versionado), nunca borrar | EJEC-9 | S1 (cumplimiento) | EJEC-6 (asignada; confirmación P-13 de Pablo) |
 
 ### C2 — Seguridad / RLS · backend
 
