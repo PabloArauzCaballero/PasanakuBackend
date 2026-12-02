@@ -1,0 +1,167 @@
+package bo.aportaya.entregas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino.EntradaRegistro;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.Test;
+
+/**
+ * REV-10 (6.a pasada) · ataques a P-25. Prueba de la REVISORA: no se commitea en la rama de EJEC-10.
+ */
+class CU18Rev10P25AtaqueTest extends BaseDeVerificacionPorOperador {
+
+    /** Corre el acto y devuelve "OK:<estado>:<esNueva>" o "ERR:<codigo>". */
+    private String resultado(Supplier<bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.Salida> acto) {
+        try {
+            var s = acto.get();
+            return "OK:" + s.estado() + ":" + s.esNueva();
+        } catch (ErrorDeNegocio e) {
+            return "ERR:" + e.codigo().valor();
+        } catch (RuntimeException e) {
+            return "EXC:" + e.getClass().getSimpleName() + ":" + e.getMessage();
+        }
+    }
+
+    /**
+     * Retiene la fila de la cuenta con FOR UPDATE en otra transaccion hasta que los dos pedidos esten esperando el
+     * lock (ya pasaron por porClave), y la suelta: fuerza de forma determinista la carrera entre lectura y lock.
+     */
+    private List<String> carrera(
+            java.util.UUID cuenta, Supplier<String> a, Supplier<String> b) throws Exception {
+        var tomada = new CountDownLatch(1);
+        var soltar = new CountDownLatch(1);
+        var bloqueador = CompletableFuture.runAsync(() -> transaccion.executeWithoutResult(t -> {
+            dsl.execute("SELECT 1 FROM entregas.cuenta_bancaria_beneficiario WHERE id = ? FOR UPDATE", cuenta);
+            tomada.countDown();
+            try {
+                soltar.await(30, TimeUnit.SECONDS);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+            }
+        }));
+        tomada.await(10, TimeUnit.SECONDS);
+        var fa = CompletableFuture.supplyAsync(a);
+        var fb = CompletableFuture.supplyAsync(b);
+        long limite = System.currentTimeMillis() + 20_000;
+        int esperando = 0;
+        while (System.currentTimeMillis() < limite) {
+            esperando = ((Number) dslFixtura.fetchValue(
+                            "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'"))
+                    .intValue();
+            if (esperando >= 2) {
+                break;
+            }
+            Thread.onSpinWait();
+        }
+        System.out.println("REV10 esperando el lock = " + esperando);
+        soltar.countDown();
+        bloqueador.get(30, TimeUnit.SECONDS);
+        var r = new ArrayList<String>();
+        r.add(fa.get(30, TimeUnit.SECONDS));
+        r.add(fb.get(30, TimeUnit.SECONDS));
+        return r;
+    }
+
+    @Test
+    void mismaClaveConcurrente() throws Exception {
+        Cuenta c = pendiente();
+        ContextoSesion op = operador();
+        String clave = java.util.UUID.randomUUID().toString();
+        String ev1 = evidencia(op, c.cuentaId());
+        String ev2 = evidencia(op, c.cuentaId());
+        var r = carrera(
+                c.cuentaId(),
+                () -> resultado(() -> decidir(c.cuentaId(), "VERIFICADA", ev1, clave, op)),
+                () -> resultado(() -> decidir(c.cuentaId(), "VERIFICADA", ev2, clave, op)));
+        System.out.println("REV10 misma clave concurrente -> " + r);
+        System.out.println("REV10 decisiones=" + decisiones(c.cuentaId()) + " bitacora=" + bitacora(c.cuentaId())
+                + " eventos=" + eventos(c.cuentaId(), "entregas.cuenta_destino_verificada"));
+        assertThat(decisiones(c.cuentaId())).isEqualTo(1);
+        // Idempotencia (91.1.4): el reintento concurrente de la MISMA clave deberia devolver la misma decision.
+        assertThat(r).as("reintento concurrente con la misma Idempotency-Key").allMatch(x -> x.startsWith("OK:"));
+    }
+
+    @Test
+    void dosOperadoresConcurrentes() throws Exception {
+        Cuenta c = pendiente();
+        ContextoSesion op1 = operador();
+        ContextoSesion op2 = operador();
+        String e1 = evidencia(op1, c.cuentaId());
+        String e2 = evidencia(op2, c.cuentaId());
+        var r = carrera(
+                c.cuentaId(),
+                () -> resultado(() -> decidir(c.cuentaId(), "VERIFICADA", e1, "k1-" + c.cuentaId(), op1)),
+                () -> resultado(() -> decidir(c.cuentaId(), "RECHAZADA", e2, "k2-" + c.cuentaId(), op2)));
+        System.out.println("REV10 dos operadores concurrentes -> " + r + " estado=" + estado(c.cuentaId()));
+        System.out.println("REV10 decisiones=" + decisiones(c.cuentaId()) + " bitacora=" + bitacora(c.cuentaId())
+                + " ev_verif=" + eventos(c.cuentaId(), "entregas.cuenta_destino_verificada") + " ev_rech="
+                + eventos(c.cuentaId(), "entregas.cuenta_destino_rechazada"));
+        assertThat(decisiones(c.cuentaId())).isEqualTo(1);
+        assertThat(bitacora(c.cuentaId())).isEqualTo(1);
+        assertThat(r).filteredOn(x -> x.startsWith("OK:")).hasSize(1);
+        assertThat(r).filteredOn(x -> x.equals("ERR:AP-CU18-12")).hasSize(1);
+    }
+
+    @Test
+    void replayDeClaveOtroOperadorYTitular() {
+        Cuenta c = pendiente();
+        ContextoSesion op1 = operador();
+        String clave = "k-" + c.cuentaId();
+        decidir(c.cuentaId(), "VERIFICADA", evidencia(op1, c.cuentaId()), clave, op1);
+        ContextoSesion op2 = operador();
+        // Otro operador, otra decision, sin evidencia, misma clave.
+        String r2 = resultado(() -> decidir(c.cuentaId(), "RECHAZADA", null, clave, op2));
+        // El titular con sesion BACKOFFICE, misma clave, sin evidencia.
+        ContextoSesion titularOp = ContextoSesion.de(c.titularId(), "BACKOFFICE", op1.traza());
+        String r3 = resultado(() -> decidir(c.cuentaId(), "RECHAZADA", null, clave, titularOp));
+        System.out.println("REV10 replay otro operador/otra decision/sin evidencia -> " + r2);
+        System.out.println("REV10 replay del titular (BACKOFFICE) -> " + r3);
+        System.out.println("REV10 estado=" + estado(c.cuentaId()) + " decisiones=" + decisiones(c.cuentaId())
+                + " bitacora=" + bitacora(c.cuentaId()));
+        assertThat(estado(c.cuentaId())).isEqualTo("VERIFICADA");
+        assertThat(decisiones(c.cuentaId())).isEqualTo(1);
+    }
+
+    @Test
+    void verificadaNoCobraYRechazadaBloqueaLaCuentaReal() {
+        Cuenta c = pendiente();
+        ContextoSesion op = operador();
+        decidir(c.cuentaId(), "VERIFICADA", evidencia(op, c.cuentaId()), "v-" + c.cuentaId(), op);
+        String motivo = dslFixtura
+                .fetchValue("SELECT entregas.fn_des_cuenta_no_apta(?, gen_random_uuid())", c.cuentaId())
+                .toString();
+        System.out.println("REV10 recien verificada: fn_des_cuenta_no_apta = " + motivo);
+        assertThat(motivo).isEqualTo("EN_ENFRIAMIENTO");
+
+        Cuenta d = pendiente();
+        decidir(d.cuentaId(), "RECHAZADA", evidencia(op, d.cuentaId()), "r-" + d.cuentaId(), op);
+        var ctxTitular = contextoDe(d.titularId());
+        var otraVez = comoServicio(() -> cuentaCU.registrar(
+                new EntradaRegistro(
+                        "AHORRO",
+                        "Banco",
+                        "4055566677",
+                        "Titular Sintetico",
+                        "6100200",
+                        "Titular Sintetico",
+                        "6100200",
+                        "BOB"),
+                ctxTitular));
+        System.out.println("REV10 re-registro de la MISMA cuenta tras RECHAZADA -> cuentaId igual="
+                + otraVez.cuentaId().equals(d.cuentaId()) + " estado=" + estado(otraVez.cuentaId()));
+        ContextoSesion otroOp = operador();
+        String re = resultado(() -> decidir(
+                d.cuentaId(), "VERIFICADA", evidencia(otroOp, d.cuentaId()), "r2-" + d.cuentaId(), otroOp));
+        System.out.println("REV10 segundo operador intenta revisar la RECHAZADA -> " + re);
+        assertThat(otraVez.cuentaId()).isEqualTo(d.cuentaId());
+        assertThat(estado(d.cuentaId())).isEqualTo("RECHAZADA");
+    }
+}

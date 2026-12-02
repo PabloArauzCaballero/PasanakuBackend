@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:integrationTest --rerun-tasks --continue   (worktree en f72f4580, Postgres 16 Testcontainers)
+rc=0
+test: tests=62 failures=0 errors=0 skipped=0
+webTest: tests=100 failures=0 errors=0 skipped=0
+integrationTest: tests=169 failures=0 errors=0 skipped=0   (medido antes de la corrida dirigida de la revisora, que reemplazó el directorio de resultados; ver nota)
+nota: la cuenta de integrationTest se leyó de build/test-results/integrationTest/*.xml justo al terminar la corrida (rc=0), antes de correr CU18Rev10P25AtaqueTest.

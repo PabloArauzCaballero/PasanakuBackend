@@ -1,0 +1,5 @@
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest --rerun-tasks --continue  (f72f4580)
+rc=0
+test: tests=112 failures=0 errors=0 skipped=0
+webTest: tests=119 failures=0 errors=0 skipped=0
+integrationTest: tests=528 failures=0 errors=0 skipped=0

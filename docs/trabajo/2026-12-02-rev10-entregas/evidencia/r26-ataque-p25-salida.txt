@@ -1,0 +1,24 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests '*CU18Rev10P25AtaqueTest*'  (prueba de la revisora, NO commiteada en EJEC-10)
+rc=1 (1 falla esperada: mismaClaveConcurrente)
+verificadaNoCobraYRechazadaBloqueaLaCuentaReal() PASS 
+dosOperadoresConcurrentes() PASS 
+mismaClaveConcurrente() FAIL java.lang.AssertionError: [reintento concurrente con la misma Idempotency-Key] 
+Expecting all elements of:
+  ["ERR:AP-CU18-12", "OK:VERIFICADA:true"]
+to match given predicate but this element did not:
+  "ERR:AP-CU18-12"
+replayDeClaveOtroOperadorYTitular() PASS 
+REV10 recien verificada: fn_des_cuenta_no_apta = EN_ENFRIAMIENTO
+REV10 re-registro de la MISMA cuenta tras RECHAZADA -> cuentaId igual=true estado=RECHAZADA
+REV10 segundo operador intenta revisar la RECHAZADA -> ERR:AP-CU18-12
+REV10 esperando el lock = 2
+REV10 dos operadores concurrentes -> [ERR:AP-CU18-12, OK:RECHAZADA:true] estado=RECHAZADA
+REV10 decisiones=1 bitacora=1 ev_verif=0 ev_rech=1
+REV10 esperando el lock = 2
+REV10 misma clave concurrente -> [ERR:AP-CU18-12, OK:VERIFICADA:true]
+REV10 decisiones=1 bitacora=1 eventos=1
+REV10 replay otro operador/otra decision/sin evidencia -> OK:VERIFICADA:false
+REV10 replay del titular (BACKOFFICE) -> OK:VERIFICADA:false
+REV10 estado=VERIFICADA decisiones=1 bitacora=1
+
+## PII: grep de 4055566677|6100200|Titular Sintetico|motivo|eyJ en los system-out de integrationTest -> 0 archivos
