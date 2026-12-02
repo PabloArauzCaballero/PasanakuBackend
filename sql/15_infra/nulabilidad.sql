@@ -295,6 +295,7 @@ ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN token_confirmacion_id D
 ALTER TABLE entregas.cuenta_bancaria_beneficiario ALTER COLUMN bloqueada_hasta DROP NOT NULL;
 ALTER TABLE entregas.cuenta_bancaria_beneficiario ALTER COLUMN metodo_verificacion DROP NOT NULL;
 ALTER TABLE entregas.cuenta_bancaria_beneficiario ALTER COLUMN verificada_en DROP NOT NULL;
+ALTER TABLE entregas.deduccion_entrega ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE entregas.deduccion_entrega ALTER COLUMN referencia_origen_id DROP NOT NULL;
 ALTER TABLE entregas.deduccion_entrega ALTER COLUMN revertida_en DROP NOT NULL;
 ALTER TABLE entregas.entrega_fondo ALTER COLUMN autorizada_por DROP NOT NULL;
@@ -352,6 +353,7 @@ ALTER TABLE erp.presupuesto ALTER COLUMN aprobado_por DROP NOT NULL;
 ALTER TABLE erp.tercero_comercial ALTER COLUMN cuenta_contable_id DROP NOT NULL;
 ALTER TABLE erp.tercero_comercial ALTER COLUMN email DROP NOT NULL;
 ALTER TABLE erp.tercero_comercial ALTER COLUMN telefono DROP NOT NULL;
+ALTER TABLE garantia.abono_recuperacion ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE garantia.abono_recuperacion ALTER COLUMN entrega_id DROP NOT NULL;
 ALTER TABLE garantia.abono_recuperacion ALTER COLUMN movimiento_fondo_id DROP NOT NULL;
 ALTER TABLE garantia.abono_recuperacion ALTER COLUMN pago_id DROP NOT NULL;
@@ -403,6 +405,7 @@ ALTER TABLE garantia.lista_restriccion_interna ALTER COLUMN retirado_por DROP NO
 ALTER TABLE garantia.lista_restriccion_interna ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE garantia.matriz_sancion ALTER COLUMN duracion_dias DROP NOT NULL;
 ALTER TABLE garantia.movimiento_fondo ALTER COLUMN asiento_contable_id DROP NOT NULL;
+ALTER TABLE garantia.movimiento_fondo ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE garantia.movimiento_fondo ALTER COLUMN registrado_por DROP NOT NULL;
 ALTER TABLE garantia.plan_contingencia ALTER COLUMN acuerdo_grupo_id DROP NOT NULL;
 ALTER TABLE garantia.plan_contingencia ALTER COLUMN ejecutado_en DROP NOT NULL;
@@ -826,6 +829,7 @@ ALTER TABLE tarifas.devengo_comision ALTER COLUMN asiento_contable_id DROP NOT N
 ALTER TABLE tarifas.devengo_comision ALTER COLUMN cotizacion_id DROP NOT NULL;
 ALTER TABLE tarifas.devengo_comision ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE tarifas.devengo_comision ALTER COLUMN participante_id DROP NOT NULL;
+ALTER TABLE tarifas.devolucion_comision ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN ejecutada_en DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN reclamo_id DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN transaccion_id DROP NOT NULL;

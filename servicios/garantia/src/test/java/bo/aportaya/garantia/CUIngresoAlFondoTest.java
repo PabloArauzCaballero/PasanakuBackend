@@ -104,6 +104,64 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
         assertThat(recargosDelFondo(f.fondoId())).isEqualTo(1);
     }
 
+    /** El mismo hecho (misma transaccion de billetera) traido por OTRO evento: lo que el dedupe por eventoId no ve. */
+    private AporteAplicado mismoHechoOtroEvento(AporteAplicado e) {
+        return new AporteAplicado(
+                UUID.randomUUID(), UUID.randomUUID(), e.transaccionId(), e.grupoId(), e.monto(), e.destino());
+    }
+
+    @Test
+    @DisplayName("B-02 · R-GAR-14: el mismo recargo republicado con OTRO eventoId suma UNA vez y deja un solo"
+            + " movimiento, con la clave del hecho")
+    void mismoHechoOtroEvento() {
+        var f = fondoCon("200.00");
+        var e = alFondo(f.grupoId(), "25.00", Moneda.BOB);
+
+        assertThat(anotar(e)).isEqualTo(Resultado.ANOTADO);
+        var republicado = mismoHechoOtroEvento(e);
+        assertThat(anotar(republicado)).isEqualTo(Resultado.DUPLICADO);
+
+        assertThat(saldoDisponible(f.fondoId())).isEqualByComparingTo("225.00");
+        assertThat(recargosDelFondo(f.fondoId())).isEqualTo(1);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM garantia.movimiento_fondo WHERE fondo_id = ? AND clave_idempotencia = ?",
+                        f.fondoId(),
+                        "RECARGO_MORA|TRANSACCION_BILLETERA|" + e.transaccionId()))
+                .isEqualTo(1);
+        // El segundo evento SI queda marcado: es un duplicado atendido, no un pendiente que el reproceso reintente.
+        assertThat(marcas(republicado.eventoId())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("B-02 · R-GAR-14 concurrencia: cuatro eventos distintos del mismo recargo a la vez suman UNA vez")
+    void mismoHechoConcurrente() throws Exception {
+        var f = fondoCon("200.00");
+        var e = alFondo(f.grupoId(), "25.00", Moneda.BOB);
+        var resultados = java.util.concurrent.ConcurrentHashMap.<Resultado>newKeySet();
+        var tareas = new java.util.ArrayList<java.util.concurrent.Callable<Resultado>>();
+        for (int i = 0; i < 4; i++) {
+            var otro = mismoHechoOtroEvento(e);
+            tareas.add(() -> anotar(otro));
+        }
+        var hilos = java.util.concurrent.Executors.newFixedThreadPool(4);
+        int anotados = 0;
+        try {
+            for (var r : hilos.invokeAll(tareas)) {
+                if (r.get() == Resultado.ANOTADO) {
+                    anotados++;
+                }
+                resultados.add(r.get());
+            }
+        } finally {
+            hilos.shutdown();
+        }
+
+        assertThat(anotados).isEqualTo(1);
+        assertThat(resultados).containsExactlyInAnyOrder(Resultado.ANOTADO, Resultado.DUPLICADO);
+        assertThat(saldoDisponible(f.fondoId())).isEqualByComparingTo("225.00");
+        assertThat(recargosDelFondo(f.fondoId())).isEqualTo(1);
+    }
+
     @Test
     @DisplayName("compatibilidad: un aporte al pozo del grupo (destino GRUPO) no toca el fondo ni marca el evento")
     void noEsDelFondo() {
@@ -196,6 +254,24 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
 
         revertir(r);
         assertThat(revertir(r)).isEqualTo(Resultado.DUPLICADO);
+
+        assertThat(saldoDisponible(f.fondoId())).isEqualByComparingTo("200.00");
+        assertThat(ajustesDelFondo(f.fondoId())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("B-02 · R-GAR-14: el mismo reverso republicado con OTRO eventoId resta UNA vez")
+    void mismoReversoOtroEvento() {
+        var f = fondoCon("200.00");
+        var e = alFondo(f.grupoId(), "25.00", Moneda.BOB);
+        anotar(e);
+        UUID reverso = UUID.randomUUID();
+        var r = new IngresoAlFondo.TransaccionReversada(UUID.randomUUID(), UUID.randomUUID(), e.transaccionId(), reverso);
+        var otro = new IngresoAlFondo.TransaccionReversada(
+                UUID.randomUUID(), UUID.randomUUID(), e.transaccionId(), reverso);
+
+        assertThat(revertir(r)).isEqualTo(Resultado.REVERTIDO);
+        assertThat(revertir(otro)).isEqualTo(Resultado.DUPLICADO);
 
         assertThat(saldoDisponible(f.fondoId())).isEqualByComparingTo("200.00");
         assertThat(ajustesDelFondo(f.fondoId())).isEqualTo(1);

@@ -167,6 +167,10 @@ export const ErroresCU19 = {
 ## Criterios de aceptación
 
 ```gherkin
+Dado un pago acreditado de Bs 500
+Cuando se pide un reembolso de Bs 0.01
+Entonces queda SOLICITADO con Bs 499.99 disponibles para reembolsar
+
 Dado un pago de Bs 500 sin reembolsos previos
 Cuando soporte solicita reembolsar Bs 600
 Entonces se rechaza con MONTO_EXCEDE_PAGO

@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS garantia.abono_recuperacion (
   fecha                              TIMESTAMPTZ NOT NULL,
   registrado_por                     UUID,
   revertido_en                       TIMESTAMPTZ,
+  clave_idempotencia                 VARCHAR(100),
   CONSTRAINT pk_abono_recuperacion PRIMARY KEY (id),
   CONSTRAINT ck_abono_recuperacion_monto CHECK (monto > 0),
   CONSTRAINT ck_abono_recuperacion_origen CHECK (origen IN ('ACUERDO_QUITA', 'COMPENSACION', 'DESCUENTO_DE_ENTREGA', 'EJECUCION_AVAL', 'PAGO_VOLUNTARIO'))
