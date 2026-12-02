@@ -23,8 +23,13 @@ class TextosDetalleDelGrupo {
     'CONFORMADO' => 'Completo, listo para empezar',
     'EN_CURSO' || 'ACTIVO' => 'En curso',
     'FINALIZADO' => 'Terminado',
-    _ => estado,
+    'SUSPENDIDO' => 'Suspendido',
+    'CANCELADO' => 'Cancelado',
+    'DISUELTO_ANTICIPADAMENTE' => 'Terminó antes de tiempo',
+    // UX-M-20: nunca el código crudo del catálogo.
+    _ => estadoNoDisponible,
   };
+  static const estadoNoDisponible = 'Estado no disponible';
 
   // Integrantes
   static const integrantes = 'Integrantes';
