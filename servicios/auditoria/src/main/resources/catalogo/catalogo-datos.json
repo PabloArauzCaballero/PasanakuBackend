@@ -108,10 +108,10 @@
   {
    "nombre": "grupos",
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
-   "tablas": 30,
-   "tablasDeNegocio": 27,
-   "columnas": 322,
-   "relaciones": 54,
+   "tablas": 29,
+   "tablasDeNegocio": 26,
+   "columnas": 308,
+   "relaciones": 49,
    "appendOnly": 5,
    "conDatosPersonales": 2,
    "servicio": "grupos"
@@ -41572,16 +41572,6 @@
      "sensibilidad": "NINGUNA"
     },
     {
-     "nombre": "permite_permuta_turnos",
-     "tipo": "BOOLEAN",
-     "nulable": false,
-     "pk": false,
-     "negocio": "¿pueden dos participantes intercambiar posiciones? Permitirlo da flexibilidad real (a alguien se le enfermó un familiar y necesita cobrar antes); prohibirlo evita el mercado gris de compra-venta de turnos.",
-     "origenNegocio": "ficha",
-     "sistema": "BOOLEAN, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
      "nombre": "requiere_avalista",
      "tipo": "BOOLEAN",
      "nulable": false,
@@ -44546,26 +44536,6 @@
       "obligatoria": true
      },
      {
-      "columna": "solicitante_id",
-      "tabla": "solicitud_permuta",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_permuta_solicitante_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "contraparte_id",
-      "tabla": "solicitud_permuta",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_permuta_contraparte_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
       "columna": "participante_id",
       "tabla": "voto_participante",
       "esquema": "grupos",
@@ -44777,7 +44747,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo, identidad.usuario, participante. La referencian aceptacion_reglamento, aportes.obligacion_aporte, aportes.plan_regularizacion, calificacion_turno, cupo, entregas.cesion_derecho, entregas.entrega_fondo, entregas.oferta_turno, entregas.subasta_cupo, garantia.aval_participante, garantia.descargo_participante, garantia.deuda_participante, garantia.devolucion_fondo, garantia.liquidacion_participante, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.sancion, nucleo_financiero.cuenta_contable, participante, solicitud_permuta, solicitud_retiro, tarifas.devengo_comision, transparencia.evento_reputacion, transparencia.resena_participante, traspaso_cupo, voto_participante. Reglas nombradas: uq_participante_vigente_grupo_usuario.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo, identidad.usuario, participante. La referencian aceptacion_reglamento, aportes.obligacion_aporte, aportes.plan_regularizacion, calificacion_turno, cupo, entregas.cesion_derecho, entregas.entrega_fondo, entregas.oferta_turno, entregas.subasta_cupo, garantia.aval_participante, garantia.descargo_participante, garantia.deuda_participante, garantia.devolucion_fondo, garantia.liquidacion_participante, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.sancion, nucleo_financiero.cuenta_contable, participante, solicitud_retiro, tarifas.devengo_comision, transparencia.evento_reputacion, transparencia.resena_participante, traspaso_cupo, voto_participante. Reglas nombradas: uq_participante_vigente_grupo_usuario.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -46619,207 +46589,6 @@
    ]
   },
   {
-   "tabla": "solicitud_permuta",
-   "esquema": "grupos",
-   "tipo": "NEGOCIO",
-   "modulo": "02",
-   "nombreModulo": "Grupos, Cupos, Turnos y Gobernanza",
-   "servicio": "grupos",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "El pedido de intercambiar turnos entre dos cupos, con la compensación que se ofrece.",
-    "negocio": "Cubre una necesidad real y frecuente: a alguien se le presentó un gasto urgente (una operación, una matrícula) y necesita cobrar antes; a otro no le urge y acepta cambiar, a veces a cambio de una compensación. En el pasanaku presencial esto se arregla hablando; el problema es que después nadie se acuerda de lo acordado.\n\nEl flujo de tres aprobaciones (solicitante → contraparte → organizador) es deliberado: la permuta no es un asunto privado entre dos. Cambiar el orden altera el riesgo del grupo entero (si el que ahora cobra primero es el más riesgoso, todos quedan más expuestos). Por eso el organizador —o el grupo por acuerdo— tiene que validarla.\n\ncompensacionOfrecida reconoce que estos intercambios tienen precio, y lo registra en vez de dejarlo en un acuerdo verbal.",
-    "porQue": "Sin ella, o se prohíben las permutas (y el producto es rígido frente a una necesidad real) o se permiten sin registro (y aparecen disputas sin prueba)."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "turno_origen_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "turno",
-     "negocio": "Referencia por clave foránea a la entidad turno.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a turno, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "grupos"
-    },
-    {
-     "nombre": "turno_destino_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "turno",
-     "negocio": "Referencia por clave foránea a la entidad turno.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a turno.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "grupos"
-    },
-    {
-     "nombre": "solicitante_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "participante",
-     "negocio": "Referencia por clave foránea a la entidad participante.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a participante.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "grupos"
-    },
-    {
-     "nombre": "contraparte_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "participante",
-     "negocio": "Referencia por clave foránea a la entidad participante.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a participante.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "grupos"
-    },
-    {
-     "nombre": "motivo",
-     "tipo": "VARCHAR(200)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(200), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "compensacion_ofrecida",
-     "tipo": "DECIMAL(14,2)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Atributo que representa compensacion ofrecida en el modelo de solicitud_permuta.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(14,2), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "estado",
-     "tipo": "VARCHAR(20)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(20), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "aprobada_por_organizador",
-     "tipo": "BOOLEAN",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa aprobada por organizador en el modelo de solicitud_permuta.",
-     "origenNegocio": "convencion",
-     "sistema": "BOOLEAN, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "fecha_solicitud",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de solicitud en solicitud_permuta.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "fecha_ejecucion",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de ejecucion en solicitud_permuta.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, opcional.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [
-     {
-      "columna": "turno_origen_id",
-      "tabla": "turno",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_permuta_turno_origen_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "turno_destino_id",
-      "tabla": "turno",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_permuta_turno_destino_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "solicitante_id",
-      "tabla": "participante",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_permuta_solicitante_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "contraparte_id",
-      "tabla": "participante",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_permuta_contraparte_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     }
-    ],
-    "entrantes": []
-   },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de participante, turno.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 0,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-62",
-     "titulo": "Permutar turnos entre participantes",
-     "endpoints": [
-      {
-       "servicio": "grupos",
-       "metodo": "POST",
-       "ruta": "/turnos/permutas",
-       "operationId": "solicitarPermuta"
-      }
-     ]
-    }
-   ]
-  },
-  {
    "tabla": "solicitud_retiro",
    "esquema": "grupos",
    "tipo": "NEGOCIO",
@@ -47731,28 +47500,6 @@
      "sensibilidad": "FINANCIERO"
     },
     {
-     "nombre": "descuento_subasta",
-     "tipo": "DECIMAL(14,2)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Atributo que representa descuento subasta en el modelo de turno.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(14,2), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "permutado_con_turno_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "turno",
-     "negocio": "Referencia por clave foránea a la entidad turno.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a turno.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "grupos"
-    },
-    {
      "nombre": "confirmado_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": true,
@@ -47794,49 +47541,9 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
-     },
-     {
-      "columna": "permutado_con_turno_id",
-      "tabla": "turno",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_turno_permutado_con_turno_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
      }
     ],
     "entrantes": [
-     {
-      "columna": "permutado_con_turno_id",
-      "tabla": "turno",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_turno_permutado_con_turno_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "turno_origen_id",
-      "tabla": "solicitud_permuta",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_permuta_turno_origen_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "turno_destino_id",
-      "tabla": "solicitud_permuta",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_permuta_turno_destino_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
      {
       "columna": "turno_id",
       "tabla": "entrega_fondo",
@@ -47889,7 +47596,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cupo, grupo, periodo, turno. La referencian entregas.cesion_derecho, entregas.entrega_fondo, entregas.fondeo_entrega, entregas.oferta_turno, garantia.cobertura_respaldo, solicitud_permuta, turno. Reglas nombradas: uq_turno_periodo, uq_turno_orden.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cupo, grupo, periodo. La referencian entregas.cesion_derecho, entregas.entrega_fondo, entregas.fondeo_entrega, entregas.oferta_turno, garantia.cobertura_respaldo. Reglas nombradas: uq_turno_periodo, uq_turno_orden.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
