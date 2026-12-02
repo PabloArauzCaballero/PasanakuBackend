@@ -18,13 +18,18 @@ import bo.aportaya.tarifas.aplicacion.CU36ResolverPrecio;
 import bo.aportaya.tarifas.aplicacion.ConsultarTarifarioVigente;
 import bo.aportaya.tarifas.aplicacion.MonedaQueNoCoincide;
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -205,13 +210,26 @@ class TarifasMonedaWebTest {
 
     @Test
     @DisplayName("CU-35 · 422 AP-CU35-06 cuando el mes trae mas de una moneda")
-    void mesConDosMonedas() throws Exception {
+    @ExtendWith(OutputCaptureExtension.class)
+    void mesConDosMonedas(CapturedOutput salida) throws Exception {
+        // R7-22: el rechazo le dice al operador QUE monedas encontro (detalle del contrato, sin datos de personas) y
+        // queda en la bitacora con su traza, por el manejador global; no hay evento ni tabla nueva para esto.
         when(cu35.cerrar(any(), any()))
                 .thenThrow(new ErrorDeNegocio(
-                        CodigoError.de(35, 6), "El mes 2026-10 trae importes en mas de una moneda (BOB, USD)."));
+                        CodigoError.de(35, 6),
+                        "El mes 2026-10 trae importes en mas de una moneda (BOB, USD).",
+                        Map.of("periodo", "2026-10", "monedas", List.of("BOB", "USD"))));
 
         cerrar("{\"diasSinCerrar\":0,\"excepcionesAbiertas\":0,\"saldoDeLaCuentaDeIngresos\":\"54.00\"}")
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU35-06"));
+                .andExpect(jsonPath("$.codigo").value("AP-CU35-06"))
+                .andExpect(jsonPath("$.detalle.periodo").value("2026-10"))
+                .andExpect(jsonPath("$.detalle.monedas[0]").value("BOB"))
+                .andExpect(jsonPath("$.detalle.monedas[1]").value("USD"))
+                .andExpect(jsonPath("$.trazaId").isNotEmpty());
+
+        assertThat(salida.getAll())
+                .containsPattern(
+                        "traza=[0-9a-f-]{36} cu=CU-35 [^\\]]*\\] - regla de negocio AP-CU35-06: .*\\(BOB, USD\\)");
     }
 }

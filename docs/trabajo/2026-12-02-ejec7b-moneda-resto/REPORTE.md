@@ -1,6 +1,6 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 10 / 10 — 100,0 %.** R7-18 corregido (rojo → verde). B-10: los 13 importes de cumplimiento (5), garantía (1), organizador (2) y tarifas (5), más los 5 precios por cuota de inversiones, viajan con su `moneda`. La corrección de las sumas que mezclaban monedas en garantía cubría solo los campos nuevos (REV-7 5.ª pasada, ver H3). Regresión de cada servicio en verde con `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno». Pendiente: aportes y grupos (fuera de alcance), y 3 DECISION_REQUIRED de Pablo.
+> **AVANCE: 14 / 18 — 77,8 %.** **DETENIDO a pedido** (mensaje de la orquestadora de Justin, 2026-12-02) en medio de la 5.ª pasada de REV-7. Hechos: R7-18, B-10 (H2), R7-26, R7-20/21 (garantía), R7-19 (organizador), R7-22/25 (tarifas). Sin empezar: R7-23 (inversiones), R7-24 (cumplimiento), R7-27 (tests CU-14) y el cierre (ci_pasos + regresión de núcleo). `ci_pasos.sh` **no se volvió a correr** después de H3.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
@@ -22,6 +22,40 @@
 
 Las columnas nuevas (5) siguen el mismo patrón: `COLUMNAS_AGREGADAS` (NULL, `ADD COLUMN IF NOT EXISTS`) + `CHECK` de dominio
 dentro de R-BIL-29. Las dos corridas de `generar_ddl.py` dan el mismo resultado y `aplicar.sql` da exit 0 (ver evidencias de esquema).
+
+## Quinta pasada de REV-7 (H3) — estado al detener
+
+### Completado (H3)
+| ID | Qué se logró | Verificación | Evidencia / commit |
+|---|---|---|---|
+| H3.S1.M1 R7-26 | CHECK de dominio ISO-4217 (con prechequeo) en las 5 columnas leídas con `Moneda.valueOf` | `aplicar.sql` exit 0, dos corridas del generador iguales | `H3-S1-M1-R7-26-checks.txt` · `c80fe8b7` |
+| H3.S2.M1 R7-20/21 garantía | `montoQueLaLevanta` null con varias monedas (deprecated, contrato 1.5.0); indicadores sumados por moneda de la fila de origen | rojo → verde; regresión 41 + 52 + 112; 3 mutantes | `H3-S2-garantia.txt` · `f9637031` |
+| H3.S3.M1 R7-19 organizador | Límite sin moneda con moneda guardada → 400 AP-VAL-01 sin escribir; precondición en el `WHERE`; contrato 1.2.0 | rojo 2 FAIL → verde; regresión 15 + 51 + 125; mutante | `H3-S3-organizador.txt` · `a55f50be` |
+| H3.S4.M1 R7-25 tarifas | Carrera **reproducida** con prueba concurrente real (un costo USD entraba en una liquidación BOB: 0.65 vs 0.40); `consolidar` pasa a una sola sentencia | rojo → verde; regresión 23 + 63 + 146; 4 mutantes | `H3-S4-tarifas.txt` · (commit de este cierre) |
+| H3.S4.M1 R7-22 tarifas | Mes con dos monedas: sigue fallando cerrado, sin escribir, reintentable, con detalle `{periodo, monedas}` y línea de bitácora con traza. **DECISION_REQUIRED** | `CU35MonedaTest.rechazoQueNoCierraElMes`, `TarifasMonedaWebTest` | ídem |
+
+### Pendiente (H3)
+| ID | Estado | Qué falta |
+|---|---|---|
+| H3.S5.M1 R7-23 inversiones | TODO | `valorCuota` con moneda desde `valor_cuota.moneda`; `CatalogoRepositorio:73,175` escribe `"BOB"` |
+| H3.S6.M1 R7-24 cumplimiento | TODO | Descubierto: `CU52AtenderReclamo.ingresar` **no tiene llamador en producción** → `reclamo_cliente.moneda` siempre null. Falta declararlo en el contrato |
+| H3.S7.M1 R7-27 CU-14 | TODO | Tests de rechazo de adopción: moneda distinta, cuenta distinta, línea de más/de menos |
+| H3.S8.M1 cierre | TODO | `ci_pasos.sh` y regresión de nucleo `--rerun-tasks` sobre el SHA final |
+| `ExpedienteRepositorio:272` (garantía) | Propuesta | BOB fijo; `registro_incumplimiento` no tiene columna moneda |
+
+### Para Pablo (DECISION_REQUIRED nuevas)
+- R7-22: qué hacer con un mes de tarifas con ingresos/costos en dos monedas (hoy no se liquida nunca, a propósito).
+
+### Cambio pendiente del lado consumidor (grupos, EJEC-11; no se tocó)
+`HechosPorHttp.java:223,296` (Restringido con `moneda` y `porMoneda`, tolerar `montoQueLaLevanta` null), `HechosDeOtrosServicios.java:163`,
+`MapeoDePostulacion.java:52`, `PrecondicionesDePostulacion.java:40` (AP-CU68-01 con desglose). Hasta entonces, deuda en dos monedas → NPE en grupos (falla cerrado).
+
+### Hallazgos de H3 fuera de alcance
+- garantía: un comentario entre `@Permiso` y otra anotación hacía que `generar_postman.py` no viera el permiso (corregido en `a55f50be`; el permiso en runtime no cambió).
+- `spotlessJavaCheck` falla por archivos ajenos preexistentes (garantía: CU29DevolverFondo, FondoRepositorio y 3 tests; tarifas: CU33DevolverComision).
+- tarifas: el evento `liquidacion_descuadrada` (AP-CU35-03) se emite y luego se lanza el error en la misma transacción → posible pérdida (leído, no ejecutado); `Traza.marcarCasoDeUso` pone el período en la clave `usuarioId`; llegada tardía de ingresos tras cerrar el período.
+- `generar_catalogo_operaciones.generar_ejemplo` no da ejemplo para `type` lista (`[string,'null']`).
+- organizador: posible NPE en `OrganizadoresController.java:205` con puntaje null.
 
 ## A medias
 ninguna
