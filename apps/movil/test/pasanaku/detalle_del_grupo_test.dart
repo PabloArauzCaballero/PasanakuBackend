@@ -413,7 +413,7 @@ void main() {
     );
 
     testWidgets(
-      'límite: sin historial dice que va al final y no muestra un puntaje',
+      'límite: sin historial explica el sorteo verificable (P-19), sin prometer posición ni puntaje',
       (tester) async {
         final (:dio, :adaptador) = dioSimulado();
         adaptador.onGet(
@@ -434,9 +434,38 @@ void main() {
         );
         await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
         expect(find.text('Tu turno: 3'), findsOneWidget);
-        expect(find.textContaining('vas al final del orden'), findsOneWidget);
+        expect(find.textContaining('sorteo verificable'), findsWidgets);
+        expect(find.textContaining('vas al final'), findsNothing);
         expect(find.text('Tu calificación al iniciar el grupo'), findsNothing);
         expect(find.text('0,00'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'inválido (P-19): con historial pero sin puntaje no inventa un número ni promete posición',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({
+              'criterio': 'CALIFICACION',
+              'asignadoEn': '2026-12-02T15:00:00Z',
+              'miCalificacion': {
+                'turno': 1,
+                'tieneHistorial': true,
+                'puntaje': null,
+                'factores': <Object>[],
+              },
+            }),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Tu turno: 1'), findsOneWidget);
+        expect(find.text('Tu calificación al iniciar el grupo'), findsNothing);
+        expect(find.text('0,00'), findsNothing);
+        expect(find.textContaining('vas al final'), findsNothing);
       },
     );
 

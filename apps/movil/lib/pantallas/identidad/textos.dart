@@ -34,11 +34,13 @@ class TextosIdentidad {
       'Cada movimiento queda con su comprobante, y podés bajar el extracto cuando '
       'quieras.';
   // REV-3: el orden de cobro es por calificación (grupos 2.0.0), con el mismo criterio para todos.
+  // P-19 (2026-12-02): sin historial decide un sorteo verificable. Texto más corto que el
+  // anterior a propósito: la lámina 3 desbordaba con 7 px más (vuelta 3).
   static const tour3Titulo = 'Tu turno sale de tu calificación';
   static const tour3Destacado = 'con el mismo criterio para todos';
   static const tour3Texto =
-      'No lo elige el organizador: lo fija la calificación de cada integrante. '
-      'Sin historial, vas al final.';
+      'No lo elige el organizador: lo fija la calificación. '
+      'Sin historial, decide un sorteo verificable.';
   // Fuente (RESPALDO-003, 97.5.4): CU-23 y CU-22. Sin cifras ni coberturas sin fuente; si el
   // fondo no alcanza, la entrega espera; la empresa no pone plata.
   static const tour4Titulo = 'Si alguien no aporta,';
