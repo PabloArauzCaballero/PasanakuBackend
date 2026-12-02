@@ -46,4 +46,4 @@ clientes/dart/nucleo-financiero/lib/src/model/reverso_en_lista.dart:248:const Re
 
 $ git status --short clientes/   (Angular y Dart estan en .gitignore salvo el barril dart)
  M clientes/dart/nucleo-financiero/lib/aportaya_cliente_nucleofinanciero.dart
-(vacio = el barril no cambia: no hay modelos nuevos, solo propiedades nuevas)
+(R7-11, corregido: el barril SI cambia — +3 exports de 1.4/1.5 que faltaban en dev: bloqueo_en_lista, pagina_de_bloqueos, salida_levantamiento_bloqueo. Ningun modelo nuevo de EJEC-7.)

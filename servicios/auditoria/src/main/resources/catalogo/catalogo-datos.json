@@ -154,7 +154,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 34,
    "tablasDeNegocio": 31,
-   "columnas": 396,
+   "columnas": 397,
    "relaciones": 79,
    "appendOnly": 8,
    "conDatosPersonales": 5,
@@ -66326,7 +66326,9 @@
     "negocio": "Es el control de calidad diario del dinero. La disciplina que impone es simple y poderosa: cada día se cierra, y si no cuadra, no se cierra. Los descuadres se resuelven el mismo día, cuando todavía se recuerda qué pasó, en vez de acumularse hasta volverse irresolubles.\n\nreabrir(motivo, adminId) existe porque a veces hay que corregir un día ya cerrado — pero deja constancia de quién lo reabrió y por qué, que es lo que un auditor va a mirar primero.",
     "porQue": "Sin cierre diario, un descuadre puede vivir meses. cuadrado = FALSE mientras exista una excepción sin resolver de esa fecha: la excepción no se puede ignorar, bloquea el cierre."
    },
-   "reglas": [],
+   "reglas": [
+    "ck_cierre_diario_moneda"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -66377,6 +66379,16 @@
      "negocio": "Importe monetario correspondiente a excepciones en cierre_diario.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(16,2), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -66458,7 +66470,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian conciliacion_custodia.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian conciliacion_custodia. Reglas nombradas: ck_cierre_diario_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

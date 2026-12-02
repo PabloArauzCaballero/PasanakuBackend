@@ -62,6 +62,26 @@ class CU51RechazosTest extends BaseDeBilletera {
     }
 
     @Test
+    @DisplayName(
+            "invalido EJEC-7: la base rechaza una moneda fuera de dominio en cierre_diario (ck_cierre_diario_moneda, R-BIL-29)")
+    void rechazaMonedaFueraDeDominio() {
+        // La invariante vive en la base (regla 91.2): un INSERT directo, sin pasar por CU-51, tampoco puede dejar
+        // un cierre con una moneda que el listado no sabria publicar.
+        UUID usuario = fixtura.usuario();
+        for (String invalida : new String[] {"XYZ", "bob"}) {
+            assertThat(rechazaLaBase(
+                            """
+                            INSERT INTO nucleo_financiero.cierre_diario
+                                (id, fecha, total_recaudado, total_conciliado, total_excepciones, moneda,
+                                 cantidad_pagos, cuadrado, cerrado_por, cerrado_en)
+                            VALUES (gen_random_uuid(), DATE '%s', 9.00, 9.00, 0.00, '%s', 1, false, '%s', now())
+                            """
+                                    .formatted(diaDe(125), invalida, usuario)))
+                    .contains("ck_cierre_diario_moneda");
+        }
+    }
+
+    @Test
     @DisplayName("rechaza por R-AUD-05")
     void rechazaRAUD05() {
         // Un asiento sin confirmar en la fecha frena el cierre: la contabilidad del
