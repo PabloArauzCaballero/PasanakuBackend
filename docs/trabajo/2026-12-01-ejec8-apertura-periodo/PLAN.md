@@ -171,7 +171,7 @@ ERROR (no en OK).
 **DoD:** merge de `origin/claude/nice-mayer-29szbv` con los dos guiones combinados; tests dirigidos (rojo→verde del hueco);
 escenario con el aviso borrado del broker en el stack real; `ci_pasos.sh` «FALLOS: ninguno»; regresión `--rerun-tasks`;
 recorrido completo.
-**Estado:** EN CURSO (falta M8: reporte y push)
+**Estado:** HECHO (M2 DESCARTADO con motivo)
 
 **Decisión (reemplaza la de H6, a pedido de la orquestadora / R8-18):** la red de seguridad deja de releer Kafka y pasa a
 `grupos`, dueño del estado del periodo y con identidad de servicio: recorre por lotes (keyset por id, sin cargar todo en
@@ -193,4 +193,4 @@ memoria) sus periodos `ABIERTO` con la fecha cumplida en grupos en curso, y le p
 | H7.S1.M7 | Recorrido completo + CI + regresión | recorrido con `ESPERADOS`; «FALLOS: ninguno»; `--rerun-tasks` verde | salidas pegadas | HECHO (recorrido final rc=0 ×2 `recorrido-h7-final.txt`, `diff-tablas-h7-final.txt`; CI «FALLOS: ninguno»; `regresion-h7.txt`) |
 | H7.S1.M9 | (decisión de la orquestadora 04:05) Endpoint mínimo `GET /aportes/periodos/{id}/cuotas` solo `SERVICIO_GRUPOS` + BOLA + versión menor del contrato; catálogos regenerados con su generador (incluye el de `apps/backoffice`, autorizado) | 200 para grupos; 403 para cualquier otro; `IdentidadDeServicioWebTest` intacto | `:servicios:aportes:webTest` + `ci_pasos.sh` | HECHO (`evidencia/h7-dirigidos-endpoint.txt`: web 27, conteo con svc_aportes, cliente, reconciliación) |
 | H7.S1.M10 | Preexistente de la integración (autorizado): `AportesController` ≤ 300 líneas y `CU21ObligacionesDelParticipanteTest` partido por responsabilidad, sin cambiar comportamiento; spotless en los 7 archivos de `aportes` | `testBarrido` y `spotlessJavaCheck` de `aportes` en verde; mismas pruebas y mismos nombres | `:servicios:aportes:check` | HECHO (`AportesController` 257 líneas + `RutasDeObligacionesDelParticipante`; prueba partida 5+6 = 11 casos con los mismos nombres; barrido y spotless de `aportes` en verde) |
-| H7.S1.M8 | Reporte, push y aviso | rama publicada | `git ls-remote` | TODO |
+| H7.S1.M8 | Reporte, push y aviso | rama publicada | `git ls-remote` | HECHO (`git ls-remote` → 9d674359) |
