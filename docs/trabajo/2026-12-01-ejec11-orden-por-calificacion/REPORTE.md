@@ -1,4 +1,4 @@
-> **AVANCE: 46 / 54 — 85,2 %.** H10 abierto (relevo d, sesión de nube 2026-12-02): correcciones del informe REV-11 (FAIL: 2 Alta, 3 Media) y R7-31; 1/9 microtareas de H10 HECHO. Peldaño del trabajo: **TESTED** en `grupos`; front y app **WRITTEN** hasta cerrar H10.S3.
+> **AVANCE: 47 / 54 — 87,0 %.** H10 abierto (relevo d, sesión de nube 2026-12-02): correcciones del informe REV-11 (FAIL: 2 Alta, 3 Media) y R7-31; 2/9 microtareas de H10 HECHO. Peldaño del trabajo: **TESTED** en `grupos`; front y app **WRITTEN** hasta cerrar H10.S3.
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
@@ -68,6 +68,7 @@
 | ID | Hallazgo | Qué se logró (observable) | Comando | Resultado |
 |---|---|---|---|---|
 | H10.S1.M1 | R11H9-02 (Alta) | CU-64 bloquea el cupo (`TraspasoRepositorio.bloquearCupo`, `FOR UPDATE`) dentro de la escritura, revalida que siga siendo del saliente y el `UPDATE cupo` lleva `AND participante_id = saliente` (0 filas → rechazo). De dos traspasos simultáneos con dos acuerdos distintos gana uno y el otro recibe **AP-CU64-06** (o AP-CU64-01 sin titular que comprobar, CU-66); queda 1 fila en `traspaso_cupo`, 1 republicación y el acuerdo del perdedor sigue `APROBADO`. El mismo acuerdo en paralelo devuelve el traspaso original | `./gradlew :servicios:grupos:integrationTest --tests '*CU64*'` | 34/34 (`CU64TraspasoConcurrenteTest` 7/7, carrera ×5); sin el arreglo 6/7 fallan con `["TRASPASADO","TRASPASADO"]` · `evidencia/h10-s1-m1-traspaso-concurrente.txt` |
+| H10.S1.M2 | R11H9-03 (Media) | La cesión de derecho (`AplicarCesionDeDerecho`) republica el turno del cupo en `grupos.turnos_asignados` con el comprador y versión mayor, en la misma transacción (outbox); sin turnos (antes de `/inicio`) no emite; duplicado y rechazo no emiten; cesión + traspaso → versiones 2 y 3 sin hueco. Corregida la descripción falsa del REPORTE («sin fila en `traspaso_cupo`») | `./gradlew :servicios:grupos:integrationTest --tests '*CesionDeDerecho*' --tests '*CU64*'` | 10/10 + 34/34 (1 TEST_BUG del escenario nuevo, corregido: el destino ya era titular → `YA_APLICADA`, comportamiento correcto) · `evidencia/h10-s1-m2-cesion.txt` |
 
 ## A medias
 
@@ -185,9 +186,12 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
 
 - **H9 · P-17.2 contra el consumidor real:** la republicación de `grupos.turnos_asignados` se verificó en el outbox de
   `grupos` (Postgres real); que `entregas` aplique la versión 2 y pague al entrante no se ejercitó (su consumidor v2
-  vive en EJEC-10). La versión sale de `traspaso_cupo`: la **cesión de derecho** (`AplicarCesionDeDerecho` →
-  `reasignarCupo`) cambia el titular SIN fila en `traspaso_cupo` y no republica; fuera del alcance de P-17.2, queda
-  como riesgo.
+  vive en EJEC-10). La versión sale de `traspaso_cupo`. **Corrección (H10.S1.M2, R11H9-03):** esta línea decía que la
+  cesión de derecho cambiaba el titular «SIN fila en `traspaso_cupo`»; era falso: `AplicarCesionDeDerecho` SÍ registra
+  la fila (`motivo=VENTA`) y por eso suma a la versión, pero no republicaba, así que el traspaso siguiente saltaba una
+  versión. Desde H10 la cesión republica el turno del cupo (versión 2 con el comprador; cesión + traspaso → 2 y 3 sin
+  hueco). El consumidor sigue escuchando `entregas.derecho_cedido` aunque `entregas` ya no lo emita (D-L2-1); no se
+  quitó porque el encargo pidió corregir el comportamiento, no retirar el consumidor.
 - **H9 · stack completo:** no se levantó (gateway, identidad, Kafka); app y portal no se probaron contra el contrato
   nuevo.
 
@@ -288,7 +292,8 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
 - **H9:** sin `ck_grupo_modalidad_turnos` estrecho, una fila con `SORTEO_ALEATORIO` todavía la acepta la base (solo
   las crean fixturas de otros servicios; ningún camino de `grupos` la escribe). El orden de un grupo así igual lo fija
   `/inicio` por calificación.
-- **H9:** la cesión de derecho cambia el titular de un cupo sin republicar `turnos_asignados` (ver No cubierto).
+- ~~**H9:** la cesión de derecho cambia el titular de un cupo sin republicar `turnos_asignados`~~ — corregido en
+  H10.S1.M2 (R11H9-03): ahora republica.
 
 ## Decisiones y ambigüedades (a confirmar con Pablo)
 - REV-11 R11-01 (sin nadie con historial, el organizador cobra primero porque entró primero y tiene el cupo 1) y R11-05
