@@ -197,8 +197,8 @@
    "paso": "Calidad",
    "superficie": "Backend",
    "microtarea": "B-04b RLS con rol real en grupos, organizador, cumplimiento, transparencia",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H2.S1.M16",
@@ -284,7 +284,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 00:50 UTC"
+   "value": "2026-12-02 00:56 UTC"
   },
   {
    "label": "Origen",
