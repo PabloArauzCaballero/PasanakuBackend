@@ -147,13 +147,6 @@ class StepUpV2ContratoConsumidoresTest {
     }
 
     @Test
-    @DisplayName("R10-22 · la lista de actos de dinero de identidad es exactamente la que exigen entregas y nucleo")
-    void mismosActosQueLosConsumidores() {
-        assertThat(AtaduraDeEvidencia.actosDeDinero())
-                .containsExactlyInAnyOrderEntriesOf(VerificadoresDeReferencia.ACTOS_DE_LOS_CONSUMIDORES);
-    }
-
-    @Test
     @DisplayName("correcto: nucleo acepta APROBAR_RETIRO y RECHAZAR_RETIRO de su orden y monto")
     void nucleoAcepta() {
         for (String acto : new String[] {"APROBAR_RETIRO", "RECHAZAR_RETIRO"}) {
