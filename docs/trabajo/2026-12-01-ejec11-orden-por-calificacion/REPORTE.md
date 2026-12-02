@@ -26,15 +26,15 @@
 | H3.S1.M4 | Pacto consumidor/productor `contratos/pactos/grupos-transparencia-calificaciones.json` | `./gradlew :servicios:grupos:contractTest :servicios:transparencia:contractTest` | 3/3 + 4/4 · `evidencia/h3-pacto.txt` |
 | H4.S1.M1 | Átomo de orden (mejor primero, sin historial al final, empate por ingreso y por cupo) | `OrdenPorCalificacionTest` | 5/5 |
 | H4.S1.M2 | Cliente HTTP con token de servicio, timeout, circuito, fallo cerrado | `CalificacionesPorHttpTest` | 6/6 (correcto, demora > timeout, 403, 503, ilegible, hueco, alguien de más, sin credencial) |
-| H4.S1.M3-M5 | Inicio crea turnos `REPUTACION` + foto + `turnos_asignados`; reintento no reordena; caída/hueco sin cambios; sorteados intactos | `CU137AsignarOrdenPorCalificacionTest` + `CU137FallosYPrivacidadTest` | 6/6 + 7/7 · `evidencia/h6-regresion.txt` |
-| H4.S1.M6 | Alta de grupo con `POR_REPUTACION` | `integrationTest --tests '*CU20Test*'` | 21/21 · `evidencia/h4-cu20-modalidad.txt` |
+| H4.S1.M3-M5 | Inicio crea turnos `REPUTACION` + foto + `turnos_asignados`; reintento no reordena; caída/hueco sin cambios; sorteados intactos | `CU137AsignarOrdenPorCalificacionTest` + `CU137FallosYPrivacidadTest` | 6/6 + 8/8 · `evidencia/h6-regresion.txt` |
+| H4.S1.M6 | Alta de grupo con `POR_REPUTACION` | `CU20ModalidadTest` | 1/1 en la regresión final |
 | H4.S1.M7 | La última firma ya no conforma (A6) | `CU69FirmaYSorteoTest`, `CU69AceptacionDelReglamentoTest` | 5/5 y verde en la regresión |
 | H5.S1.M1-M3 | Detalle con `ordenDeCobro` (solo mi calificación) y 410 de sorteo/permuta/subasta | `GruposOrdenDeCobroWebTest` 5/5, `TurnosControllerWebTest` 2/2, `GruposSubastaWebTest` 5/5 | PASS; privacidad: `evidencia/h5-privacidad-y-jooq.txt` |
 | H6.S1.M1-M2 | Bóveda y criterios | `verificar_boveda.py`, `verificar_criterios.py` | TODO OK · rc 0 (111 CU verificados) |
 | H6.S1.M3 | Postman, catálogo de operaciones, catálogo de datos | 2.ª/3.ª corrida | IDEMPOTENTE · `evidencia/h6-generados-idempotencia.txt` |
 | H6.S1.M4 | Clientes Angular/Dart | `./gradlew generateOpenApiClients --no-parallel --no-build-cache` | BUILD SUCCESSFUL · `evidencia/h6-clientes.txt` |
 | H6.S1.M5 | Gates del CI en Python (seguridad, carriles, maqueta, narrativas, catálogo, pruebas web, flujos, k8s) | ver archivo | 8/8 rc 0 · `evidencia/h6-gates-python.txt` |
-| H6.S1.M6 | Regresión de los dos módulos | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check` | BUILD SUCCESSFUL: grupos 129+180+358+2, transparencia 27+55+150+2, 0 fallidos; spotless, jacoco y barrido en verde |
+| H6.S1.M6 | Regresión de los dos módulos | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check` | BUILD SUCCESSFUL (corrida final, con `contractTest`): grupos 129+181+360+2+3, transparencia 27+55+150+2+4, 0 fallidos; spotless, jacoco y barrido en verde · `ci_pasos.sh` (réplica de la CI) → **FALLOS: ninguno** (`evidencia/h6-ci-pasos.txt`) |
 
 ## A medias
 Ninguna.
@@ -96,7 +96,7 @@ bo.aportaya.grupos.CU137AsignarOrdenPorCalificacionTest tests="6" failures="0"
 bo.aportaya.grupos.CU137FallosYPrivacidadTest tests="7" failures="0"
 ```
 Índice: `evidencia/h1-rama.txt`, `h2-aplicar.txt`, `h2-deriva-final.txt`, `h3-pacto.txt`, `h4-tests-dirigidos-1.txt`
-(1.ª corrida, con los fallos esperados del comportamiento retirado), `h4-cu20-modalidad.txt`, `h5-privacidad-y-jooq.txt`,
+(1.ª corrida, con los fallos esperados del comportamiento retirado), `h5-privacidad-y-jooq.txt`,
 `h6-regresion.txt`, `h6-verificar-boveda.txt`, `h6-verificar-criterios.txt`, `h6-gates-python.txt`,
 `h6-generados-1.txt`, `h6-generados-idempotencia.txt`, `h6-clientes.txt`.
 
@@ -109,12 +109,14 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
 - **Integración real `grupos` ↔ `transparencia`**: en las pruebas del inicio `transparencia` es un doble declarado
   (`DobleDeCalificaciones`); el cliente real se probó contra un servidor HTTP del JDK y el pacto contra el OpenAPI y la
   ruta (con el caso mockeado). No se levantó el stack (Kafka, gateway, identidad emitiendo el token de servicio).
-- **Caída real del dependido** (regla 98.8.4): ejercitada con doble y con servidor HTTP que demora/responde 503, no
-  apagando el contenedor de `transparencia`.
+- **Caída del dependido** (regla 98.8.4): `rechaza iniciar con transparencia apagada` usa el cliente REAL contra un
+  puerto donde no escucha nada (conexión rechazada): 422 `AP-CU137-01` en menos de 5 s, sin turnos, periodos ni
+  eventos, y la misma clave inicia el grupo cuando vuelve. En el borde HTTP sale 422 con código, nunca 500
+  (`GruposInicioYEtapaWebTest`). No se apagó un contenedor de `transparencia` dentro del stack completo.
 - **Traza con `correlationId` cruzando servicios**: no capturada.
 - Prueba visual: no aplica (sin UI en este alcance).
-- El test `CU20Test.rechaza el sorteo como modalidad…` se agregó después de la regresión completa; se corrió dirigido
-  (21/21) y pasa `spotlessApply`, pero no está en la corrida completa.
+- Verificación pública de sorteos históricos (CU-61) con `grupos` caído: no cambió en este trabajo; el 500 de REV-5 y
+  el `AP-DOM-01` del paquete (B2 de EJEC-8) siguen siendo ajenos y no se corrigieron acá.
 
 ## Desvíos del plan
 - **A6 (no previsto):** se quitó la conformación automática en la última firma (`CU69FirmarReglamento`): sin sorteo,
@@ -132,6 +134,12 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
 - Deriva ajena **no** incorporada: `generar_boveda.py` y los barriles Dart de otros servicios traían cambios de otras
   sesiones (módulos 01, 04, 06, 09, 10); se revirtieron, solo quedaron las notas de `calificacion_turno`.
 - Por error, un `git stash` momentáneo durante una regresión en segundo plano; esa corrida se descartó y se repitió.
+
+## Coordinación
+- EJEC-9 va a historizar `puntaje_reputacion`/`componente_score` (`vigente_hasta`). La ruta nueva lee el puntaje con
+  `ReputacionRepositorio.puntajeDe(usuario)` (el mismo que usa CU-71/`ConsultarPuntaje`) y los factores por
+  `componentesDe(puntajeId)`; cuando EJEC-9 agregue `vigente_hasta IS NULL` a `puntajeDe`, la ruta queda correcta sin
+  más cambios. No se tocó CU-71 ni esas tablas.
 
 ## Riesgos residuales y deuda
 - El puntaje exacto ajeno ahora sale de `transparencia` hacia `grupos` (solo servicio) y se persiste en `grupos`: más

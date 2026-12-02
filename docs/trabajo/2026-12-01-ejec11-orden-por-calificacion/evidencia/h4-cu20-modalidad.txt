@@ -1,4 +1,0 @@
-$ ./gradlew :servicios:grupos:integrationTest --tests '*CU20Test*'  (agregado despues de la regresion completa)
-rc=0
-testsuite name="bo.aportaya.grupos.CU20Test" tests="21" skipped="0" failures="0" errors="0"
-PASS rechaza el sorteo como modalidad: todo grupo nuevo nace POR_REPUTACION (ADR-059)
