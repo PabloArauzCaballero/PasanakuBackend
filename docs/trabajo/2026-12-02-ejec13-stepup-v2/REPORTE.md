@@ -1,11 +1,11 @@
 # Reporte — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
 
-> **AVANCE: 34 / 36 — 94,4 %** (`plan_status.py`; 1 `DESCARTADO` — H6.S2.M2, el tercer bajo es B6 de EJEC-10 — cuenta en el total y no suma). Sesión de nube 2026-12-02: B7 y B5 re-verificados en verde en la nube; regresión + CI (H6.S3.M1) **EN CURSO**.
+> **AVANCE: 35 / 36 — 97,2 %** (`plan_status.py`). La única no hecha es H6.S2.M2, **DESCARTADO**: no hay un tercer bajo de REV-13 aparte de B6, y B6 es de EJEC-10. Sesión de nube 2026-12-02: B7 y B5 re-verificados en la nube; regresión de identidad y auditoría + `ci_pasos.sh` en verde.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec13-stepup-v2` (sin PR)
 - Contrato implementado: `docs/auditoria-produccion/contratos/step-up-jwt.md §v2`, tal como está en
   `origin/claude/mvp-ejec10-entregas-stepup` @ `ced6d9ea` (la rama de EJEC-10, en revisión; ese doc **no** se editó).
-- Peldaño de evidencia alcanzado: **`TESTED`** para `identidad` (regresión completa de identidad en verde + CI de
+- Peldaño de evidencia alcanzado (actualizado en la nube 2026-12-02, H6): **`TESTED`** para `identidad` (regresión completa de identidad en verde + CI de
   bóveda/contratos en verde). **No** es `VERIFIED` del camino del dinero: la prueba de contrato corre contra una
   **copia** de los verificadores de EJEC-10 (doble declarado, regla 65), no contra `entregas`/`nucleo-financiero`
   desplegados.
@@ -53,6 +53,7 @@
 | H6.S1.M2 | REV-13 B7 · despliegue: `generar_compose.py` lee nombres con dígitos (`V1`); el compose de Coolify declara `IDENTIDAD_STEP_UP_V1_HASTA: ${IDENTIDAD_STEP_UP_V1_HASTA}` (única línea cambiada); valor de desarrollo solo en el compose local. Javadoc, runbook y `despliegue/TEST.md` dicen «ausente = no arranca» | `python3 scripts/generar_compose.py --coolify` + diff | exit 0, diff de 1 línea · `evidencia/h6-compose.txt` |
 | H6.S2.M1 | REV-13 B5 · `usuario_interno_step_up_emitido` se registra en `comun.bitacora_evento` como `INICIO_SESION` (acción de autenticación del catálogo cerrado `TipoAccion`), con entidad `usuario_interno` y el detalle en `valor_nuevo.carga`; las demás clasificaciones no cambian. Sin cambio de `sql/` | `gradlew :servicios:auditoria:test --tests "*ConsumidorDeCambiosDeAcceso*" --rerun-tasks` | PASS — `ConsumidorDeCambiosDeAccesoTest` 8/8 (nueva: `emisionDeStepUp`) · `evidencia/h6-dirigidos.txt` |
 | H6.S1.M3 | Re-ejecución **en la nube** de los dirigidos de B7 y B5 (los de H6.S1.M1/H6.S2.M1 corrieron en la Mac): sin `IDENTIDAD_STEP_UP_V1_HASTA` el contexto real no levanta; la emisión va a bitácora como `INICIO_SESION`, valor que está en `ck_bitacora_evento_accion` (`sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql:30`) y en `TipoAccion` (`09_auditoria_reportes.puml:63`) | `gradlew :servicios:identidad:integrationTest --tests "*Arranque*" --tests "*CU01VerificacionCorreoTest" --tests "*CU04StepUpBitacoraTest" :servicios:auditoria:test --tests "*ConsumidorDeCambiosDeAcceso*" --rerun-tasks` | exit 0 — `ArranqueSinV1HastaTest` 2/2, `ArranqueTest` 1/1, `ArranquePuertaDeEntradaTest` 4/4, `ArranqueEntradaMalFormadaTest` 6/6, CU01 2/2, `CU04StepUpBitacoraTest` 2/2, `ConsumidorDeCambiosDeAccesoTest` 8/8 · `evidencia/h6-dirigidos-nube.txt` |
+| H6.S3.M1 | Regresión de identidad y de auditoría + réplica de CI (bóveda/contratos), en la nube | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest :servicios:auditoria:check --rerun-tasks --continue` y luego `gradlew :servicios:auditoria:check :servicios:auditoria:webTest :servicios:auditoria:integrationTest :servicios:auditoria:contractTest :servicios:auditoria:sagaTest --rerun-tasks --continue` · `ci_pasos.sh` | identidad: test 187 · webTest 234 · integrationTest 329 · barrido 3, 0 fallos, cobertura y spotless OK. Auditoría: BUILD SUCCESSFUL — 66 · 82 · 81 · barrido 2 (contract/saga sin clases), 0 fallos, cobertura y spotless OK. `ci_pasos.sh`: 15/15 `exit=0`, **FALLOS: ninguno** · `evidencia/h6-regresion-nube.txt`, `evidencia/h6-ci-pasos.txt` |
 
 ### Matriz de la prueba de contrato (`StepUpV2ContratoConsumidoresTest`)
 
@@ -71,20 +72,12 @@
 
 ## A medias
 
-### H6.S3.M1 — Regresión de identidad y auditoría + `ci_pasos.sh`
-- Qué anda: los dirigidos de H6, re-ejecutados en la nube en verde (H6.S1.M3, `evidencia/h6-dirigidos-nube.txt`).
-- Qué no anda: nada observado en rojo.
-- Qué falta exactamente: correr `gradlew :servicios:identidad:check :servicios:identidad:integrationTest
-  :servicios:auditoria:check --rerun-tasks --continue` y `bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh`,
-  pegar la salida. **PARADA de la orquestadora (2026-12-02):** la sesión corría en la Mac de Pablo y no en la nube; la
-  regresión NO se lanzó (esperaba a que terminaran los builds de Gradle de otras sesiones, regla 70). Se retoma en
-  una sesión de nube. **Sesión de nube 2026-12-02:** entorno levantado (PostgreSQL 16 en 5433 con `sql/aplicar.sql` exit 0,
-  `dockerd`); regresión lanzada a continuación. Si este texto sigue así, la sesión se cortó antes de pegar su salida.
-- Para quien retome: en TEST hay que cargar `IDENTIDAD_STEP_UP_V1_HASTA` en Coolify ANTES de promover esta rama;
-  sin ella identidad no arranca (es el objetivo de B7). Hoy TEST corre con el valor por omisión porque el compose
-  nunca la declaraba. B5 eligió `INICIO_SESION` del catálogo existente: ambigüedad a confirmar con el dueño de
-  auditoría / Pablo (PLAN H6). B6 es de EJEC-10. Procesos: ninguno propio quedó corriendo.
-- Dónde quedó: rama `claude/mvp-ejec13-stepup-v2`, compila (los dirigidos corrieron).
+Ninguna.
+
+Nota para quien retome (de la parada anterior, sigue vigente): en TEST hay que cargar `IDENTIDAD_STEP_UP_V1_HASTA` en
+Coolify ANTES de promover esta rama; sin ella identidad no arranca (es justamente lo que pide B7). Hoy TEST corre con el
+valor por omisión porque el compose nunca la declaraba. B5 eligió `INICIO_SESION` del catálogo existente: es una
+ambigüedad a confirmar con el dueño de auditoría o con Pablo (ver Decisiones).
 
 ## Pendiente
 
@@ -141,6 +134,12 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
 
 ## No cubierto
 
+- **H6 (nube 2026-12-02).** B5 se probó así: la clasificación, con `ConsumidorDeCambiosDeAccesoTest.emisionDeStepUp`
+  (método estático `leer`), y que `INICIO_SESION` exista en `ck_bitacora_evento_accion`, leyendo el DDL. No se
+  ejercitó el `@KafkaListener` de auditoría levantado por Spring insertando esa fila en `comun.bitacora_evento` de
+  una base real (es lo mismo que REV-13 dejó como no cubierto en §6.8). B7 se probó con el contexto Spring real
+  sin la variable (`ArranqueSinV1HastaTest`), no levantando el `bootJar` ni el contenedor de Coolify.
+
 - **R10-15, portal**: el backoffice todavía manda la v1 a los actos de gobierno; funciona hasta `v1-hasta`
   (2026-12-15). Desde esa fecha, si el portal no pide la v2 (`audiencia: aportaya-identidad`, su `acto` y su
   `recurso`), los actos de gobierno se rechazan (falla cerrado). Las pruebas de integración existentes usan dobles
@@ -157,6 +156,14 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
 - El `Idempotency-Key` de `POST /sesiones/desafios` sigue sin efecto (comportamiento previo, no tocado).
 
 ## Desvíos del plan
+
+- **H6.S3.M1 (nube 2026-12-02).** La primera corrida del DoD tal como estaba escrito dio rojo **solo** en
+  `:servicios:auditoria:jacocoTestCoverageVerification` (líneas 0,41 contra 0,89 y ramas 0,40 contra 0,70); los tests en sí
+  quedaron 0 fallos. Clasificación: `TEST_BUG` del comando de réplica, no `PRODUCT_BUG`. Causa demostrada:
+  `buildSrc/src/main/kotlin/aportaya.base.gradle.kts:362-364`, la verificación depende solo de `test` y mide con los `.exec`
+  que existan. El comando no incluía `webTest`/`integrationTest` de auditoría, que CI corre antes de la cobertura
+  (`ci.yml:822-843`). Con esa secuencia, sin tocar umbrales ni pruebas, da BUILD SUCCESSFUL. Las dos salidas están en
+  `evidencia/h6-regresion-nube.txt`.
 
 0. **H4 · B4 sin tocar `sql/`**: la orquestadora autorizó `sql/` solo si hacía falta; se usó el equivalente existente
    (outbox `identidad.evento_dominio` + consumidor de auditoría ya suscripto a `usuario_interno_*`).
@@ -190,6 +197,11 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
 
 ## Decisiones y ambigüedades
 
+- **Tercer bajo de REV-13 (pedido de la sesión de nube 2026-12-02).** El pedido decía «el tercer bajo de REV-13 que no
+  sea B6». La 2.ª pasada tiene B5, B6 y B7, y B1–B4 de la 1.ª ya estaban cerrados. Supuesto: no queda ninguno en el
+  alcance de identidad, así que H6.S2.M2 quedó `DESCARTADO`. Confirmar con Pablo o con la orquestadora si se refería a
+  otro hallazgo (por ejemplo, a una nota de §6.8).
+
 | # | Decisión / supuesto | A quién confirmar |
 |---|---|---|
 | A1 | "Registro anti-replay": identidad garantiza desafío de un solo uso y `jti` nuevo; el consumo único del `jti` queda en cada consumidor, como dice el contrato. Sin tabla nueva en identidad. | Orquestadora / Pablo |
@@ -217,6 +229,7 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
 ## Cierre de procesos
 
 PostgreSQL local (5433) y `dockerd` levantados para la sesión se detienen al cerrar (ver mensaje de cierre).
+Sesión de nube 2026-12-02: PostgreSQL 16 (5433, datos en `/var/lib/pg16e13`) y `dockerd` se detuvieron al cerrar; ningún Gradle quedó corriendo (`--no-daemon`).
 
 ## Nota sobre el candado `blocker_gate.py` (regla 65)
 

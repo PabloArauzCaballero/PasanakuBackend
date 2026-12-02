@@ -148,7 +148,7 @@ variable, levanta con esa fecha. Dado un `identidad.usuario_interno_step_up_emit
 entonces `comun.bitacora_evento.accion` es una acción del catálogo cerrado `TipoAccion` que dice autenticación, no
 `ACTUALIZACION`.
 **DoD:** dirigidos verdes · regresión de identidad y de auditoría `--rerun-tasks` · `ci_pasos.sh` FALLOS: ninguno.
-**Estado:** A MEDIAS
+**Estado:** HECHO
 - Alcance: `servicios/identidad`, `servicios/auditoria` (la rama ya lo toca; B5 vive en su consumidor),
   `scripts/generar_compose.py` + compose generado (sin esto la variable nunca llega al contenedor: el regex
   `[A-Z_]+` no lee nombres con dígitos — `V1`), runbook y `despliegue/TEST.md`. **OUT:** `servicios/entregas`
@@ -166,7 +166,7 @@ entonces `comun.bitacora_evento.accion` es una acción del catálogo cerrado `Ti
 | H6.S2.M1 | B5 · `accionDe("identidad.usuario_interno_step_up_emitido")` → `INICIO_SESION`; las demás clasificaciones no cambian | prueba dirigida | `gradlew :servicios:auditoria:test --tests "*ConsumidorDeCambiosDeAcceso*"` verde | HECHO |
 | H6.S2.M2 | Tercer bajo de REV-13 (2.ª pasada: B5, B6, B7; 1.ª pasada B1–B4 ya cerrados en H3/H4) | existe un bajo abierto, distinto de B6, en el alcance de identidad | `grep -n "^#### B" docs/trabajo/2026-12-02-rev13-stepup-v2/INFORME.md` | DESCARTADO (2026-12-02, sesión de nube EJEC-13): el único bajo que queda es B6, contrato de EJEC-10 en `servicios/entregas`, fuera de este lote por pedido explícito. Supuesto registrado en el REPORTE |
 | H6.S1.M3 | Re-ejecución EN LA NUBE de los dirigidos de B7 y B5 (la evidencia de H6.S1.M1/H6.S2.M1 era de la Mac) | los dirigidos pasan en el contenedor de nube | `gradlew :servicios:identidad:integrationTest --tests "*Arranque*" ... :servicios:auditoria:test --tests "*ConsumidorDeCambiosDeAcceso*" --rerun-tasks` | HECHO — exit 0, `evidencia/h6-dirigidos-nube.txt` |
-| H6.S3.M1 | Regresión identidad + auditoría + `ci_pasos.sh` | 0 fallos | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest :servicios:auditoria:check --rerun-tasks --continue` · `ci_pasos.sh` | EN CURSO (nube 2026-12-02: regresión lanzada) |
+| H6.S3.M1 | Regresión identidad + auditoría + `ci_pasos.sh` | 0 fallos | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest :servicios:auditoria:check --rerun-tasks --continue` · `ci_pasos.sh` | HECHO (nube 2026-12-02): identidad 187·234·329·3, auditoría 66·82·81·2, 0 fallos, cobertura y spotless OK; `ci_pasos.sh` FALLOS: ninguno · `evidencia/h6-regresion-nube.txt`, `evidencia/h6-ci-pasos.txt`. Desvío: auditoría se corrió con webTest/integrationTest/contractTest/sagaTest como en CI (ver REPORTE) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
