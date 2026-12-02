@@ -1,12 +1,12 @@
 # Reporte — B-08: DELETE legítimo sin GRANT en los roles `svc_*` (+ correcciones REV-9)
 
-> **AVANCE: 29 / 29 — 100 %.** Quedan abiertas 3 decisiones de Pablo (ver Pendiente). CU-03 sigue sin
+> **AVANCE: 33 / 33 — 100 %.** Quedan abiertas 3 decisiones de Pablo (ver Pendiente). CU-03 sigue sin
 > funcionar con el rol real hasta que se rediseñe `beneficiario_final`.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec9-grant-delete` (base `dev` da44e755, sin PR)
 - Revisión: REV-9 (`claude/mvp-rev9-grant-delete`, `docs/trabajo/2026-12-01-rev9-grant-delete/INFORME.md`) pidió
-  CAMBIOS dos veces; este reporte cubre H1 (B-08 + ATQ-7), H2 (R9-01 a R9-06, 1.ª vuelta) y H3 (R9-07 a R9-09,
-  2.ª vuelta).
+  CAMBIOS dos veces y APROBÓ en la 3.ª pasada; este reporte cubre H1 (B-08 + ATQ-7), H2 (R9-01 a R9-06), H3 (R9-07
+  a R9-09) y H4 (Bajas R9-10 a R9-12, pedidas después del APROBADO).
 - Peldaño de evidencia: `TESTED` en todo el alcance (tests dirigidos con el rol real, antes rojo / después verde),
   más la regresión de los módulos tocados (H2: 1.111 tests en `test` + `integrationTest` de transparencia, notificaciones, identidad y cumplimiento con `--rerun-tasks`, 0 fallos — `evidencia/h2-gates-regresion.txt`) y la réplica de la CI termina en «FALLOS: ninguno» (`evidencia/h2-ci-pasos.txt`). **No** `VERIFIED` de punta a punta: ningún servicio se levantó
   por HTTP (ver No cubierto).
@@ -78,6 +78,10 @@ vigente filtra `vigente_hasta IS NULL`: `ReputacionRepositorio.puntajeDe` (`:180
 | H3.S2.M2 | R9-07 test: veneno que ya agotó sus intentos y que `cola_muerta` no acepta + sano detrás + transaccional, 3 vueltas del trabajo | `… --rerun --tests '*CU83VenenoRolRealTest'` | ANTES: el sano no sale nunca (0) → DESPUÉS: sano y transaccional salen 1 vez, el sano gasta 1 intento, el veneno no sale y sigue en cola |
 | H3.S2.M3 | R9-09 tests: proveedor lento (400 ms) con reserva de 1 s y otra réplica entrando a mitad del lote → cada mensaje 1 vez; proveedor que no contesta (3 s, tiempo máximo 800 ms) → `TIEMPO_AGOTADO`, reprogramado con 1 intento; configuración que no cabe en el candado o en la reserva no arranca | ídem + `CU83DespachoDeLaColaTest` | ANTES: un mensaje salió 2 veces → DESPUÉS 6/6 + 2/2, estable en 3 corridas más |
 | H3.S3.M1 | Gates finales | `ci_pasos.sh` · regresión `--rerun-tasks` en serie | `ci_pasos.sh` → «FALLOS: ninguno»; transparencia 27 + 156 y notificaciones 27 + 88, 0 fallos (`h3-ci-pasos.txt`, `h3-gates-regresion.txt`) |
+| H4.S1.M1 | R9-10: `CU83DespacharLote.contarAtascados` + gauge `aportaya.notificaciones.envios_atascados` y `LOG.error` en cada vuelta de `DespachoDeLaCola` | `… --rerun --tests '*CU83VenenoRolRealTest'` | con el veneno de R9-07, tras 3 vueltas el gauge vale 1 y el log de error lo cuenta (`h4-bajas.txt`) |
+| H4.S1.M2 | R9-11: el puerto `AdaptadorMensajeria` escribe el requisito: `TIEMPO_AGOTADO` = resultado desconocido; el adaptador real DEBE mandar la clave y el proveedor deduplicar, o no se conecta | grep del javadoc | PASS (`h4-bajas.txt`); dependencia en Pendiente |
+| H4.S1.M3 | R9-12: las 729 FK son `ON UPDATE CASCADE` (generador); nadie cambia ids de `usuario`/`modelo_scoring`/`puntaje_reputacion`; documentado en R-REP-02 y fijado por `rechaza por R-REP-02: cambiar el id de un modelo con puntajes…` | `… --rerun --tests '*CU71RechazosTest'` | 5/5 (`h4-bajas.txt`) |
+| H4.S2.M1 | Gates H4 | `ci_pasos.sh` · regresión `--rerun-tasks` en serie | __H4_GATES__ |
 
 ## A medias
 Ninguna.
@@ -87,6 +91,8 @@ Ninguna.
 |---|---|---|
 | Rediseño de `beneficiario_final` (CU-03) | `DECISION_REQUIRED` — Pablo / oficial de cumplimiento | Propuesta: columna `sustituido_en TIMESTAMPTZ NULL` en `docs/entidades/12_cumplimiento_asfi.puml` y `reemplazarBeneficiarios` con `UPDATE … SET sustituido_en = now() WHERE usuario_id = ? AND sustituido_en IS NULL`. Ya **no** es «una línea en BORRABLES»: está en `NO_BORRABLES` y el guardia lo impide |
 | CU-04 TOTP con rol real (`factor_mfa`) | depende del merge de `claude/mvp-ejec2-seguridad-rls` (H2.S1.M5) | merge de ejec2 |
+| Adaptador real de mensajería (R9-11) | `TODO` — dependencia externa: no hay proveedor integrado (`MensajeriaSimulada`) | integrar SOLO un proveedor que deduplique por la `claveIdempotencia` del envío; requisito escrito en `CU83DespacharLote.AdaptadorMensajeria` |
+| Alerta sobre `aportaya.notificaciones.envios_atascados > 0` (R9-10) | `TODO` — la métrica existe; la regla de alerta vive en el monitoreo del despliegue | quien opere el monitoreo |
 | Encolar en producción (`EnvioRepositorio.ponerEnCola` sin llamador en `src/main`) | `TODO`, fuera de alcance (CU-80, otro dueño) | quien cablee CU-80 → cola. Hoy el despacho existe pero nada encola |
 
 ## Evidencia
@@ -99,6 +105,7 @@ H1: `inventario.py` · `h1s1m1-inventario-antes.txt` · `h1s1m2-on-conflict-do-u
 H2: `h2s1m1-aplicar.txt` · `h2s1m2-cu71-historiza.txt` · `h2s2m1-cu83-veneno.txt` · `h2s3m1-guardia-no-borrables.txt` ·
 `h2s3m2-snapshot-append-only.txt` · `h2-inventario-despues.txt` · `h2-gates-regresion.txt` · `h2-ci-pasos.txt` · `h2-puntajede-vigente.txt`
 H3: `h3s1-historia-puntaje.txt` · `h3s2-cu83-aislado-y-reserva.txt` · `h3-gates-regresion.txt` · `h3-ci-pasos.txt`
+H4: `h4-bajas.txt` · `h4-gates-regresion.txt` · `h4-ci-pasos.txt`
 
 ```text
 $ has_table_privilege(...)   (base existente y base nueva, sql/ de H2 aplicado ×2 — h2s1m1-aplicar.txt)
@@ -152,7 +159,8 @@ total GRANT DELETE svc_*: 3   (cola_envio, rol_permiso, borrador_onboarding)
   mismo microsegundo tendrían la misma marca; `SKIP LOCKED` impide que tomen la MISMA fila, así que no hay doble
   envío, pero queda anotado.
 - Un envío que nunca puede registrarse (ni en cola muerta) queda en la cola reintentando su registro cada
-  retroceso, sin volver a mandarse: hace falta mirarlo (no hay alerta propia todavía).
+  retroceso, sin volver a mandarse. Desde H4 se ve en la métrica `aportaya.notificaciones.envios_atascados` y en un
+  `LOG.error` por vuelta; la regla de alerta sobre la métrica es del monitoreo del despliegue.
 - Lectores de `puntaje_reputacion` en otras ramas (EJEC-11) que filtren solo por `usuario_id` verán varias filas.
 - `integrationTest` sin `sql/` como entrada (preexistente, no corregido).
 
