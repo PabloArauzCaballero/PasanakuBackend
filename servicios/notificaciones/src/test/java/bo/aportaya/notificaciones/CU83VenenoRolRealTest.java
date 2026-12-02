@@ -15,6 +15,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -53,6 +54,7 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
     private final List<String> vistoAlEnviar = new ArrayList<>();
 
     private CU83DespacharLote despacho;
+    private final SimpleMeterRegistry metricas = new SimpleMeterRegistry();
     private final List<String> disparadores = new ArrayList<>();
 
     /** Cada conexion nueva entra ya con el rol del servicio: no hay transaccion de afuera donde hacer SET LOCAL. */
@@ -246,7 +248,7 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
         UUID urgente = envioEnCola(proveedor, 3, "OBLIGATORIO");
         UUID masivo = envioEnCola(proveedor, 3, "MASIVO");
 
-        new DespachoDeLaCola(despacho, 10, Duration.ofSeconds(2), Duration.ofMinutes(2)).despachar();
+        new DespachoDeLaCola(despacho, 10, Duration.ofSeconds(2), Duration.ofMinutes(2), metricas).despachar();
 
         assertThat(vecesQueSalio(urgente)).isEqualTo(1);
         assertThat(vecesQueSalio(masivo)).isEqualTo(1);
@@ -258,8 +260,8 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
     @DisplayName(
             "rls: R9-07 · Dado un envío que ya agotó sus intentos y que cola_muerta no acepta, otro sano detrás en la"
                     + " misma partición y otro en la transaccional · Cuando el trabajo de despacho corre tres vueltas"
-                    + " · Entonces el sano y el transaccional salen una vez cada uno, el sano gasta un solo intento y"
-                    + " el veneno no corta nada")
+                    + " · Entonces el sano y el transaccional salen una vez cada uno, el sano gasta un solo intento,"
+                    + " el veneno no corta nada y queda contado en la métrica de envíos atascados (R9-10)")
     void unEnvioQueNoEntraAColaMuertaNoCortaElLoteNiLasParticiones() {
         UUID proveedor = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
         UUID veneno = envioEnCola(proveedor, 1, "OBLIGATORIO", 1, 10);
@@ -271,7 +273,7 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
         dslFixtura.execute("CREATE TRIGGER " + nombre + " BEFORE INSERT ON notificaciones.cola_muerta FOR EACH ROW"
                 + " WHEN (NEW.envio_id = '" + veneno + "'::uuid) EXECUTE FUNCTION public.fn_prueba_sin_cola_muerta()");
         try {
-            DespachoDeLaCola trabajo = new DespachoDeLaCola(despacho, 10, Duration.ofSeconds(2), Duration.ofMinutes(2));
+            DespachoDeLaCola trabajo = new DespachoDeLaCola(despacho, 10, Duration.ofSeconds(2), Duration.ofMinutes(2), metricas);
             for (int vuelta = 1; vuelta <= 3; vuelta++) {
                 try {
                     trabajo.despachar();
@@ -293,6 +295,8 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
                 .isEqualTo(1);
         assertThat(contar("SELECT count(*)::int FROM notificaciones.cola_envio WHERE envio_id = ?", veneno))
                 .isEqualTo(1);
+        // R9-10: no queda mudo. La metrica que mira operaciones lo cuenta.
+        assertThat(metricas.get("aportaya.notificaciones.envios_atascados").gauge().value()).isEqualTo(1.0);
     }
 
     @Test

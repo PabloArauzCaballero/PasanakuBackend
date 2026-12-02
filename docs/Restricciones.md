@@ -2593,6 +2593,9 @@ ALTER TABLE puntaje_reputacion
 -- La historia del puntaje no se reescribe (R9-08). Un puntaje cerrado queda como se calculó; del vigente solo se
 -- puede fijar vigente_hasta, una vez (es lo único que hace el recálculo). Ningún rol de la app lo esquiva: lo
 -- rechaza la base, también con contexto de sistema o de soporte. El desglose (componente_score) es append-only.
+-- R9-12: las FK del esquema son ON UPDATE CASCADE; cambiar el id de un usuario o de un modelo_scoring con puntajes
+-- arrastraría su historia y el disparador lo rechaza, igual que cualquier tabla append-only. Es deliberado: los id
+-- son UUID inmutables y ningún código los cambia; reasignarlos sería una migración consciente, no un UPDATE.
 CREATE OR REPLACE FUNCTION fn_rep_historia_inmutable() RETURNS trigger AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN

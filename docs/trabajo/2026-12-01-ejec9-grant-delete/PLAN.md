@@ -144,3 +144,21 @@ regresión con `--rerun-tasks`, módulo por módulo, en serie.
 | H3.S2.M2 | R9-07 test: envío que no entra a cola muerta + sano detrás + otra partición → el sano sale 1 vez y gasta 1 intento, la otra partición sale | rojo con el código anterior / verde | `… --rerun --tests '*CU83VenenoRolRealTest'` | HECHO — ídem (antes el sano 0 veces, después 1) |
 | H3.S2.M3 | R9-09 test: proveedor lento con reserva corta y dos despachos solapados → cada mensaje sale una vez; proveedor que excede el tiempo máximo → no aceptado y reprogramado | rojo con el código anterior / verde | ídem | HECHO — ídem (antes 2 envíos de un mensaje, después 1; estable ×3) |
 | H3.S3.M1 | Gates: `ci_pasos.sh`, regresión `--rerun-tasks` de transparencia y notificaciones en serie | FALLOS: ninguno · 0 fallos | salidas pegadas | HECHO — evidencia/h3-ci-pasos.txt (FALLOS: ninguno) · h3-gates-regresion.txt (27+156, 27+88, 0 fallos) |
+
+---
+
+## H4 — Observaciones Baja de REV-9 (3.ª pasada, APROBADO): R9-10, R9-11, R9-12
+Pedido de la orquestadora del 2026-12-02 02:31.
+
+**CA:** un envío que no logra entrar en cola muerta se ve en una métrica y en el log de error; el requisito de
+deduplicación por clave del proveedor real queda escrito en el puerto y registrado como dependencia; la interacción
+del disparador de historia con `ON UPDATE CASCADE` queda confirmada, documentada y fijada por test.
+**DoD:** tests dirigidos · `ci_pasos.sh` «FALLOS: ninguno» · regresión `--rerun-tasks` en serie.
+**Estado:** HECHO — evidencia/h4-*.txt
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | R9-10: `CU83DespacharLote.contarAtascados` (`cola_envio.intentos > envio_notificacion.max_intentos`, contexto de sistema) + gauge `aportaya.notificaciones.envios_atascados` y `LOG.error` en cada vuelta de `DespachoDeLaCola` | con el veneno de R9-07, tras 3 vueltas el gauge vale 1 | `… --rerun --tests '*CU83VenenoRolRealTest'` | HECHO — evidencia/h4-bajas.txt (gauge = 1 con el veneno de R9-07) |
+| H4.S1.M2 | R9-11: el puerto `AdaptadorMensajeria` documenta que `TIEMPO_AGOTADO` es «resultado desconocido» y que el adaptador real DEBE pasar la clave al proveedor y el proveedor deduplicar; dependencia registrada en el REPORTE | javadoc + REPORTE | grep | HECHO — evidencia/h4-bajas.txt (javadoc del puerto + REPORTE) |
+| H4.S1.M3 | R9-12: confirmar que ningún código cambia ids de `usuario`/`modelo_scoring`/`puntaje_reputacion`; documentarlo en R-REP-02; test: cambiar el id de un modelo con historia se rechaza por R-REP-02 | grep vacío; test verde | `… --rerun --tests '*CU71RechazosTest'` | HECHO — evidencia/h4-bajas.txt (grep vacío; CU71RechazosTest 5/5) |
+| H4.S2.M1 | Gates | FALLOS: ninguno · 0 fallos | salidas pegadas | HECHO — evidencia/h4-ci-pasos.txt (FALLOS: ninguno) · h4-gates-regresion.txt (27+157, 27+88) |

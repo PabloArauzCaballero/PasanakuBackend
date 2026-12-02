@@ -155,6 +155,19 @@ public class EnvioRepositorio {
     }
 
     /**
+     * Envios atascados (R9-10): reclamados mas veces que su maximo y todavia en la cola viva. Solo pasa cuando ni la
+     * cola muerta los acepta; no se vuelven a mandar, pero alguien tiene que mirarlos.
+     */
+    public int contarAtascados(DSLContext dsl) {
+        return dsl.fetchCount(
+                DSL.selectOne()
+                        .from(DSL.table(DSL.name("notificaciones", "cola_envio")).as("c"))
+                        .join(DSL.table(DSL.name("notificaciones", "envio_notificacion")).as("e"))
+                        .on(DSL.field("c.envio_id", UUID.class).eq(DSL.field("e.id", UUID.class)))
+                        .where(DSL.field("c.intentos", Short.class).gt(DSL.field("e.max_intentos", Short.class))));
+    }
+
+    /**
      * Devuelve el envio a la cola sin tocar {@code envio_notificacion}: es lo que se puede hacer cuando registrar el
      * resultado fallo, sea cual sea la causa. El intento ya esta contado (ver {@link #reclamar}).
      */
