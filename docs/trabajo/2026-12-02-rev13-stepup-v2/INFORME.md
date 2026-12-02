@@ -1,5 +1,8 @@
-# PASS — Informe REV-13 — step-up v2 emitido por `identidad` (EJEC-13) · 3.ª pasada @7d01687a: 0 Alta · 0 Media · 3 Baja
+# PASS — Informe REV-13 — step-up v2 emitido por `identidad` (EJEC-13) · 4.ª pasada (H7) @90d0c019: 0 Alta · 0 Media · 2 Baja
 
+> **4.ª PASADA (H7, @90d0c019): PASS** · Alta 0 · Media 0 · Baja 2 (B8 y B9 siguen abiertos; B6 cerrado en el contrato).
+> La excepción sin monto queda cerrada a `(VERIFICAR_CUENTA_DESTINO, aportaya-entregas)` y se reprodujo (sección 8).
+>
 > **3.ª PASADA (@7d01687a): PASS** · Alta 0 · Media 0 · Baja 3 (B6 sigue abierto, de EJEC-10; B8 y B9 nuevos). B5 y B7
 > quedaron cerrados y se reprodujo cada cierre (sección 7).
 >
@@ -444,3 +447,80 @@ que `MFA_LLAVES`. Quien promueva tiene que cargar la fecha (la decide Pablo, P-1
 - La revisora no tocó código de producción ni la rama de EJEC-13. La mutación de P11 se revirtió (`git checkout --`) y
   `git status` quedó limpio. Este archivo es lo único que se commitea, en `claude/mvp-rev13-stepup-v2`.
 - PostgreSQL (5433, `/var/lib/pg16rev13`) y `dockerd` se detienen al cerrar. Gradle corrió con `--no-daemon`.
+
+## 8. Cuarta pasada — H7 (`claude/mvp-ejec13-stepup-v2` @ `90d0c019`)
+
+Objeto: `git diff origin/claude/nice-mayer-29szbv...origin/claude/mvp-ejec13-stepup-v2` (commits `86eac10a`…`90d0c019`,
+solo H7): `AtaduraDeEvidencia` con la lista blanca `ACTOS_SIN_DINERO`, OpenAPI identidad 1.2.0, recurso de
+`ANULAR_DESEMBOLSO` = la orden (R10-31), catálogo de operaciones regenerado, y las pruebas
+`StepUpV2SinDineroTest`, `StepUpV2ContratoVerificarCuentaTest`, `ActosDeDineroDeLosConsumidoresTest`, `SesionesStepUpV2WebTest`.
+Consumidor contrastado: `origin/claude/mvp-ejec10-entregas-stepup` @ `d555a895` (tip a la fecha).
+
+**Veredicto: PASS** · Alta 0 · Media 0 · Baja 2 (B8, B9 heredadas, sin tocar por H7). Peldaño que respalda: `TESTED` en
+identidad + contrato productor contra la copia de referencia del verificador de entregas (byte-equivalente al real, ver P20).
+
+### 8.1 Reproducido
+
+| # | Qué | Comando | Resultado |
+|---|---|---|---|
+| P15 | Base para jOOQ | PostgreSQL 16 local en `127.0.0.1:5433`, `psql -f sql/aplicar.sql` (árbol @90d0c019) | `aplicar exit=0` |
+| P16 | Regresión de identidad | `./gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue` | `exit=0` · test **195** · webTest **237** · integrationTest **329** · testBarrido 3 · 0 fallos, 0 errores, 0 omitidas |
+| P17 | CI de bóveda y contratos | `bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | 15 × `exit=0`, **`FALLOS: ninguno`** (incluye «Catálogo de operaciones sin divergencia» y «Postman sin divergencia»); árbol limpio |
+| P18 | Sondas de la revisora (no commiteadas, Anexo B) | `gradlew :servicios:identidad:test --tests '*Rev13Pasada4Test'` | **3/3 PASS** (tras corregir un `TEST_BUG` propio, ver P19) |
+| P19 | `TEST_BUG` de la sonda | 1.ª corrida: `vencimiento()` esperaba que un desafío abierto con vigencia de evidencia 1 s no se pudiera verificar a los 1,2 s | Falso: el desafío vive `VIDA_DEL_DESAFIO = 5 min` (`CU04StepUp.java:46`), independiente de la vigencia de la evidencia. Se quitó esa aserción; la de vencimiento de la **evidencia** se mantuvo y pasa. No es hallazgo. |
+| P20 | Copia de referencia vs consumidor real | `diff` del cuerpo de `atada` de `entregas/.../EvidenciaDeStepUpJwt.java` @d555a895 contra `VerificadoresDeReferencia.Entregas.atada` @90d0c019; `git diff --quiet f72f4580 d555a895 -- EvidenciaDeStepUpJwt.java ExigenciaDeStepUp.java` | Solo difiere el corte de línea de un comentario; el verificador y `ExigenciaDeStepUp` **no cambiaron** de `f72f4580` al tip. `validar` coincide (iss, aud ⊇ `aportaya-entregas`, sub, `proposito=ADMIN`, `acr=mfa`, `exp` sin margen, jti UUID). |
+
+### 8.2 Matriz de ataque pedida
+
+| Ataque | Dónde | Resultado | Veredicto |
+|---|---|---|---|
+| La excepción sin monto se extiende a otros actos de entregas (`AUTORIZAR_ENTREGA`, `EMITIR_DESEMBOLSO`, **`ANULAR_DESEMBOLSO`**) | P18 `excepcionNoSeExtiende` (por `de` y por **constructor**: sin monto, solo monto, solo moneda, sin recurso), `StepUpV2SinDineroTest.excepcionCerrada`, web `p25IncoherenteEs422` | todos `AP-CU04-12`; web 422 | PASS |
+| … a núcleo (`APROBAR_RETIRO`, `RECHAZAR_RETIRO`) sin monto | P18, `StepUpV2SinDineroTest` | `AP-CU04-12` (dominio y constructor) | PASS |
+| `VERIFICAR_CUENTA_DESTINO` en otra audiencia (núcleo, `aportaya-identidad` de gobierno, `"aportaya-entregas "` con espacio) o acto con espacio/minúsculas | P18, `StepUpV2SinDineroTest`, web | rechazado (422/400) | PASS |
+| La lista blanca se puede ampliar en runtime | P18: `actosSinDinero().put(...)` | `UnsupportedOperationException` (`Map.of`) | PASS |
+| Invariante B1 (constructor) para todo lo demás | lectura `AtaduraDeEvidencia.java` (constructor: gobierno → sin dinero → rama de dinero con recurso+monto `^\d{1,12}\.\d{2}$`+moneda) + P18 | un record de dinero sin monto/moneda/recurso no se construye; ANULAR con monto+moneda sigue firmándose | PASS |
+| Acto sin monto **con** monto (`0.00`+BOB, solo monto, solo moneda, `monto:""`) | `StepUpV2SinDineroTest`, P18, web | `AP-CU04-12` / 422; por constructor también | PASS |
+| Recurso vacío, `" "`, ausente, no canónico (`1-1-1-1-1`, UUID en mayúsculas), no-UUID | `StepUpV2SinDineroTest.invalidosSinDinero`, P18, web | dominio `AP-CU04-12`; web: vacío → 422, no-UUID → 400 | PASS |
+| Propósito ≠ ADMIN o nulo con atadura sin monto | `StepUpV2SinDineroTest`, P18 | `AP-CU04-12` | PASS |
+| PARTICIPANTE pide P-25 | web `403 por cada acto` (25 actos) | 403 | PASS |
+| Replay del desafío | P18 `replayDelDesafioYDeLaEvidencia` | 2.º `verificar` del mismo desafío lanza; una sola evidencia | PASS |
+| Replay de la evidencia en el consumidor | `StepUpV2ContratoVerificarCuentaTest.entregasAceptaVerificarCuenta` (jti consumido una vez); real en entregas: `verificaciones.jtiUsado` + índice único en la transacción de CU-18 (lectura @d555a895) | 2.º consumo `false` | PASS (el consumo concurrente real en BD no se re-ejercitó en esta pasada: ver 8.5) |
+| Vencimiento | P18 `vencimiento` (vigencia 1 s, `exp-iat ≤ 1 s`, a `exp+1,1 s` el verificador de referencia devuelve vacío); `payloadDeVerificarCuenta` (`exp-iat ≤ 5 min`) | rechazada al vencer | PASS |
+| Evidencia P-25 usada para otra cuenta, otro operador, otro acto de dinero, núcleo, o pedido con monto; evidencia con monto usada para P-25 | `StepUpV2ContratoVerificarCuentaTest.verificarCuentaNoSeReusa`, P18 | todas vacías | PASS |
+| Contrato productor campo por campo vs `EvidenciaDeStepUpJwt` + `CU18VerificarPorOperador` | `payloadDeVerificarCuenta`: claims = {iss, aud, sub, iat, exp, jti, proposito, desafio_id, acr, amr, acto, recurso}, sin monto/moneda; P20 | lo que entregas lee (iss, aud, sub, proposito, acr, acto, recurso, monto=null, moneda=null, exp, jti) está y coincide; `CU18` llama `exigirSinMonto(ctx, cuentaId, …, VERIFICAR_CUENTA_DESTINO)` → `Atadura(acto, cuentaId, null, null)`, igual a `pedidoSinMonto` | PASS |
+| `ANULAR_DESEMBOLSO` con recurso = la orden (R10-31) | `StepUpV2ContratoConsumidoresTest` (la de la orden pasa; la de la entrega ya no), entregas @d555a895 `CU28AnularOrden.java:171` `exigirAtada(…, recurso = orden)` | coherente en los dos lados | PASS — **cierra B6** en el contrato |
+| Lista de actos productor = consumidor | `ActosDeDineroDeLosConsumidoresTest` (con monto y sin monto, disjuntas) contra `ExigenciaDeStepUp.Acto` @d555a895 (4 actos de entregas) + núcleo | coinciden | PASS |
+
+### 8.3 Estado de los hallazgos previos
+
+| ID | Estado |
+|---|---|
+| B6 (evidencia de `ANULAR_DESEMBOLSO` reusable entre órdenes) | **CERRADO**: entregas 2.8.0 ata al `ordenId` y identidad 1.2.0 lo documenta y lo prueba (R10-31). |
+| B8 (runbook/`TEST.md` sobre la variable en Coolify) | ABIERTO, Baja: H7 no toca esos archivos. |
+| B9 (ensayo D3 no genera la variable) | ABIERTO, Baja: H7 no lo toca. |
+
+### 8.4 Hallazgos nuevos
+
+Ninguno de severidad Alta, Media ni Baja. Nota (no hallazgo): el encabezado de `VerificadoresDeReferencia` cita
+`f72f4580`; el tip de EJEC-10 avanzó a `d555a895` sin cambiar el verificador (P20). Si EJEC-10 cambia `atada`, la copia
+tiene que cambiar con él: sigue siendo un doble declarado (regla 65), no el consumidor real.
+
+### 8.5 No cubierto en esta pasada
+
+- No se puso la clase **real** de entregas en el classpath de identidad (como en R5/P6): se confirmó por `diff` que la
+  copia es equivalente (P20). El consumo concurrente del `jti` de P-25 en la tabla real de CU-18 no se re-ejercitó aquí.
+- No se levantaron los servicios por HTTP ni se integró EJEC-10 a la rama común: el peldaño del sistema sigue sin
+  `REGRESSION_VERIFIED`.
+- La vida del desafío (5 min fijos) no es configurable y no se esperó a que venza.
+
+### 8.6 Procesos al cerrar
+
+PostgreSQL local (`/var/tmp/pgdata13`, puerto 5433) y `dockerd` levantados por la revisora para P15–P18: se bajan al
+cerrar. Las sondas P18 no se commitearon; el worktree de EJEC-13 quedó sin cambios (`git status` vacío).
+
+### Anexo B — sonda `Rev13Pasada4Test` (no commiteada)
+
+Ubicación temporal: `servicios/identidad/src/test/java/bo/aportaya/identidad/contrato/` (paquete de
+`VerificadoresDeReferencia`). Tres métodos: `excepcionNoSeExtiende`, `replayDelDesafioYDeLaEvidencia`, `vencimiento`;
+dobles iguales a `StepUpV2ContratoVerificarCuentaTest` (factor, `Datos`, `AccesoRepositorio` y `Outbox` mockeados;
+`EmisorDeAcceso` y `CU04StepUp` reales; decodificador con la clave pública del JWKS). Datos sintéticos (UUID aleatorios).
