@@ -67,9 +67,11 @@ public class CU33DevolverComision {
             var devengo = devengos.ver(dsl, entrada.devengoId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(33, 2), "Ese devengo no existe."));
 
-            // B-02 · R-TAR-18 (regla 91.1.4): la misma clave sobre el mismo devengo es la misma devolucion. El
-            // candado serializa dos reintentos simultaneos; el indice unico es el respaldo si algo lo saltea.
-            devoluciones.bloquearClave(dsl, devengo.id(), entrada.claveIdempotencia());
+            // R1-01 · R-TAR-11 y R-TAR-18: TODA devolucion de este devengo pasa en fila desde aca. Sin esto, dos
+            // pedidos simultaneos calculaban el tope sobre la misma suma y devolvian de mas (8 x Bs 18 sobre Bs 18
+            // dejaban Bs 144). Tambien serializa los reintentos con la misma clave; uq_devolucion_comision_clave y
+            // tg_devolucion_maxima son el respaldo en la base.
+            devoluciones.bloquearDevengo(dsl, devengo.id());
             var previa = devoluciones.porClave(
                     dsl, devengo.id(), entrada.claveIdempotencia(), devengo.montoTotal().moneda());
             if (previa.isPresent()) {
@@ -187,7 +189,15 @@ public class CU33DevolverComision {
      */
     private SalidaDevolucion repetida(
             org.jooq.DSLContext dsl, UUID devengoId, DevolucionRepositorio.Devolucion previa, EntradaDevolucion entrada) {
-        if (!previa.monto().equals(entrada.monto()) || !previa.autorizadaPor().equals(entrada.autorizadaPor())) {
+        // R1-05: es reintento solo si es el MISMO pedido, campo por campo. Otro motivo, forma, detalle o reclamo con la
+        // misma clave no se contesta con la devolucion anterior como si fuera la pedida.
+        boolean mismoPedido = previa.monto().equals(entrada.monto())
+                && previa.autorizadaPor().equals(entrada.autorizadaPor())
+                && previa.motivo().equals(entrada.motivo())
+                && previa.detalle().equals(entrada.detalle())
+                && previa.forma().equals(entrada.forma())
+                && previa.reclamoId().equals(entrada.reclamoId());
+        if (!mismoPedido) {
             throw new ErrorDeNegocio(
                     CodigoError.de(33, 1), "La clave de idempotencia ya identifica otra devolucion de este devengo.");
         }
@@ -212,7 +222,15 @@ public class CU33DevolverComision {
             String forma,
             Optional<UUID> reclamoId,
             UUID autorizadaPor,
-            String claveIdempotencia) {}
+            String claveIdempotencia) {
+
+        /** R1-02 · sin clave no hay devolucion: la base tambien la exige (ck_devolucion_comision_clave). */
+        public EntradaDevolucion {
+            if (claveIdempotencia == null || claveIdempotencia.isBlank()) {
+                throw new IllegalArgumentException("Una devolucion de comision exige su clave de idempotencia.");
+            }
+        }
+    }
 
     public record SalidaDevolucion(
             UUID devolucionId, UUID notaCreditoId, String cuf, boolean devolucionTotal, Dinero disponibleRestante) {}

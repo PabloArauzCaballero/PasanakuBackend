@@ -31,13 +31,18 @@ public class DevolucionRepositorio {
     }
 
     /**
-     * B-02 · R-TAR-18: serializa dos reintentos simultaneos de la misma devolucion. El indice unico
-     * {@code uq_devolucion_comision_clave} es el respaldo si algo saltea el candado.
+     * R-TAR-11 y R-TAR-18 · serializa toda devolucion del mismo devengo: dos pedidos simultaneos (reintentos con la
+     * misma clave o pedidos distintos) se ponen en fila, y el segundo calcula el tope viendo lo que dejo el primero.
+     *
+     * <p>Es un candado consultivo de transaccion y no {@code FOR UPDATE}: {@code devengo_comision} es append-only y
+     * {@code svc_tarifas} no tiene UPDATE, sin el cual PostgreSQL rechaza el {@code FOR UPDATE}. La MISMA clave de
+     * texto la toma {@code fn_tar_validar_devolucion} en la base, asi que el tope se sostiene aunque alguien escriba
+     * salteando este caso de uso (regla 91.2). Si se cambia aca, se cambia alla.
      */
-    public void bloquearClave(DSLContext dsl, UUID devengoId, String clave) {
+    public void bloquearDevengo(DSLContext dsl, UUID devengoId) {
         dsl.execute(
                 "SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))",
-                "devolucion_comision|" + devengoId + "|" + clave);
+                "tarifas.devolucion_comision|devengo|" + devengoId);
     }
 
     /** La devolucion que ya uso esa clave sobre ese devengo, si la hay (R-TAR-18). */
@@ -46,7 +51,11 @@ public class DevolucionRepositorio {
                         DSL.field("id", UUID.class),
                         DSL.field("autorizada_por", UUID.class),
                         DSL.field("monto_devuelto", BigDecimal.class),
-                        DSL.field("solicitada_en", OffsetDateTime.class))
+                        DSL.field("solicitada_en", OffsetDateTime.class),
+                        DSL.field("motivo", String.class),
+                        DSL.field("detalle", String.class),
+                        DSL.field("forma", String.class),
+                        DSL.field("reclamo_id", UUID.class))
                 .from(DSL.table(DSL.name("tarifas", "devolucion_comision")))
                 .where(DSL.field("devengo_id", UUID.class).eq(devengoId))
                 .and(DSL.field("clave_idempotencia", String.class).eq(clave))
@@ -54,7 +63,11 @@ public class DevolucionRepositorio {
                         f.get("id", UUID.class),
                         f.get("autorizada_por", UUID.class),
                         Dinero.de(f.get("monto_devuelto", BigDecimal.class), moneda),
-                        f.get("solicitada_en", OffsetDateTime.class)));
+                        f.get("solicitada_en", OffsetDateTime.class),
+                        f.get("motivo", String.class),
+                        f.get("detalle", String.class),
+                        f.get("forma", String.class),
+                        Optional.ofNullable(f.get("reclamo_id", UUID.class))));
     }
 
     /**
@@ -121,7 +134,15 @@ public class DevolucionRepositorio {
                 .fetchOptional(r -> r.value1());
     }
 
-    public record Devolucion(UUID id, UUID autorizadaPor, Dinero monto, OffsetDateTime solicitadaEn) {}
+    public record Devolucion(
+            UUID id,
+            UUID autorizadaPor,
+            Dinero monto,
+            OffsetDateTime solicitadaEn,
+            String motivo,
+            String detalle,
+            String forma,
+            Optional<UUID> reclamoId) {}
 
     public record Nota(UUID id, String cuf) {}
 

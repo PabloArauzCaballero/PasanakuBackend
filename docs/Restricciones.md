@@ -1062,9 +1062,15 @@ CREATE TRIGGER tg_factura_inmutable
   FOR EACH ROW EXECUTE FUNCTION fn_tar_factura_inmutable();
 
 -- R-TAR-11 · no devolver más de lo cobrado
+-- R1-01 (REV-1): bajo READ COMMITTED dos devoluciones simultáneas no ven la fila sin confirmar de la otra y las
+-- dos pasan el tope (8 pedidos de Bs 18 sobre Bs 18 dejaban Bs 144). Se serializa por devengo con un candado
+-- consultivo de transacción ANTES de sumar: la suma siguiente toma su propia instantánea y ya ve lo confirmado.
+-- No es FOR UPDATE: devengo_comision es append-only y svc_tarifas no tiene UPDATE, sin el cual FOR UPDATE se
+-- rechaza. CU-33 toma el mismo candado (misma clave de texto) antes de calcular el disponible.
 CREATE OR REPLACE FUNCTION fn_tar_validar_devolucion() RETURNS trigger AS $$
 DECLARE v_cobrado NUMERIC(12,2); v_devuelto NUMERIC(12,2);
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('tarifas.devolucion_comision|devengo|' || NEW.devengo_id::text, 0));
   SELECT COALESCE(SUM(monto_cobrado),0) INTO v_cobrado
     FROM cargo_comision WHERE devengo_id = NEW.devengo_id AND estado = 'COBRADO';
   SELECT COALESCE(SUM(monto_devuelto),0) INTO v_devuelto
@@ -1164,6 +1170,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_parametro_congelado_grupo
 CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_comision_clave
   ON devolucion_comision (devengo_id, clave_idempotencia)
   WHERE clave_idempotencia IS NOT NULL;
+-- R1-02 (REV-1): el UNIQUE parcial no frena a un escritor que omite la clave. El CHECK obliga a toda fila
+-- NUEVA; NOT VALID deja sin validar las anteriores a la columna (regla 97.3.5: expandir, migrar, contraer).
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
 ```
 
 ---
@@ -2919,6 +2929,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_contingencia_vivo
 CREATE UNIQUE INDEX IF NOT EXISTS uq_movimiento_fondo_clave
   ON movimiento_fondo (fondo_id, clave_idempotencia)
   WHERE clave_idempotencia IS NOT NULL;
+-- R1-02 (REV-1): el UNIQUE parcial no frena a un escritor que omite la clave. El CHECK obliga a toda fila
+-- NUEVA; NOT VALID deja sin validar las anteriores a la columna (regla 97.3.5: expandir, migrar, contraer).
+ALTER TABLE movimiento_fondo
+  ADD CONSTRAINT ck_movimiento_fondo_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
 
 -- R-GAR-15 · un abono por deuda y clave. Hoy ningún caso de uso escribe abono_recuperacion: el índice
 -- deja el lugar para la clave del escritor futuro.
@@ -2928,6 +2942,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_movimiento_fondo_clave
 CREATE UNIQUE INDEX IF NOT EXISTS uq_abono_recuperacion_clave
   ON abono_recuperacion (deuda_id, clave_idempotencia)
   WHERE clave_idempotencia IS NOT NULL;
+-- R1-02 (REV-1): el UNIQUE parcial no frena a un escritor que omite la clave. El CHECK obliga a toda fila
+-- NUEVA; NOT VALID deja sin validar las anteriores a la columna (regla 97.3.5: expandir, migrar, contraer).
+ALTER TABLE abono_recuperacion
+  ADD CONSTRAINT ck_abono_recuperacion_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
 ```
 
 ---
@@ -3033,6 +3051,10 @@ ALTER TABLE incidencia_entrega
 CREATE UNIQUE INDEX IF NOT EXISTS uq_deduccion_entrega_clave
   ON deduccion_entrega (entrega_id, clave_idempotencia)
   WHERE clave_idempotencia IS NOT NULL;
+-- R1-02 (REV-1): el UNIQUE parcial no frena a un escritor que omite la clave. El CHECK obliga a toda fila
+-- NUEVA; NOT VALID deja sin validar las anteriores a la columna (regla 97.3.5: expandir, migrar, contraer).
+ALTER TABLE deduccion_entrega
+  ADD CONSTRAINT ck_deduccion_entrega_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
 ```
 
 ---

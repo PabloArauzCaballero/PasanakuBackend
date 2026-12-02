@@ -65,6 +65,19 @@ public class IngresoAlFondo {
         this.reloj = reloj;
     }
 
+    /**
+     * B-02 · R-GAR-14 · la clave del recargo es la transaccion de billetera que lo cobro: una transaccion, un recargo.
+     * No es el id del evento: el mismo recargo republicado con otro {@code eventoId} es el mismo hecho.
+     */
+    static String claveDelRecargo(UUID transaccionId) {
+        return "RECARGO_MORA|TRANSACCION_BILLETERA|" + transaccionId;
+    }
+
+    /** La del reverso: la transaccion espejo, unica por original ({@code uq_reverso_original}). */
+    static String claveDelReverso(UUID transaccionReversoId) {
+        return "AJUSTE_CONTABLE|REVERSO_TRANSACCION|" + transaccionReversoId;
+    }
+
     @Transactional
     public Resultado anotar(AporteAplicado e) {
         if (!"FONDO_GARANTIA".equals(e.destino())) {
@@ -101,6 +114,7 @@ public class IngresoAlFondo {
                     e.transaccionId(),
                     "Recargo por mora cobrado",
                     null,
+                    claveDelRecargo(e.transaccionId()),
                     ahora);
             if (movimiento.isEmpty()) {
                 return Resultado.DUPLICADO;
@@ -144,6 +158,7 @@ public class IngresoAlFondo {
                     e.transaccionReversoId(),
                     "Reverso de un recargo por mora",
                     null,
+                    claveDelReverso(e.transaccionReversoId()),
                     reloj.ahora().atOffset(ZoneOffset.UTC));
             if (movimiento.isEmpty()) {
                 return Resultado.DUPLICADO;
