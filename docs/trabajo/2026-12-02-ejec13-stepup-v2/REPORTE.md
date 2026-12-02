@@ -1,11 +1,11 @@
 # Reporte — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
 
-> **AVANCE: 38 / 40 — 95,0 %** (`plan_status.py`). Relevo c (nube 2026-12-02): H7 (R10-26 + R10-31) **A MEDIAS** — identidad ya emite la evidencia de P-25 (dominio, contrato productor, OpenAPI 1.2.0, regresión de identidad verde), pero **`ci_pasos.sh` queda 14/15**: el catálogo de operaciones generado desde el OpenAPI vive fuera del lote (`apps/backoffice`, `servicios/auditoria`) y su commit fue denegado; hay que regenerarlo en la integración. H6.S2.M2 sigue DESCARTADO.
+> **AVANCE: 40 / 41 — 97,6 %** (`plan_status.py`; el 41.º es H6.S2.M2, DESCARTADO, no suma). Relevo d (nube 2026-12-02): **H7 (R10-26 + R10-31) HECHO** — catálogo de operaciones regenerado con `scripts/generar_catalogo_operaciones.py` (autorizado por Pablo; diff = solo `abrirDesafioDeStepUp`, identidad 1.2.0), `ci_pasos.sh` **15/15 «FALLOS: ninguno»**, regresión de identidad verde (195·237·329·3). Ejemplos de `packages/simulado` sin cambios (no se invalidan; spec 396/396).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec13-stepup-v2` (sin PR)
 - Contrato implementado: `docs/auditoria-produccion/contratos/step-up-jwt.md §v2`, tal como está en
   `origin/claude/mvp-ejec10-entregas-stepup` @ `ced6d9ea` (la rama de EJEC-10, en revisión; ese doc **no** se editó).
-- Peldaño de evidencia alcanzado (actualizado en la nube 2026-12-02, H6): **`TESTED`** para `identidad` (regresión completa de identidad en verde + CI de
+- Peldaño de evidencia alcanzado (actualizado en el relevo d, 2026-12-02, H7 cerrado): **`TESTED`** para `identidad` (regresión completa de identidad en verde + CI de
   bóveda/contratos en verde). **No** es `VERIFIED` del camino del dinero: la prueba de contrato corre contra una
   **copia** de los verificadores de EJEC-10 (doble declarado, regla 65), no contra `entregas`/`nucleo-financiero`
   desplegados.
@@ -23,21 +23,32 @@ entregas/portal desplegados; y el CI réplica no está completo (ver A medias).
 | H7.S1.M2 | Prueba de contrato del PRODUCTOR: copia del verificador de entregas actualizada a `f72f4580` (rama `esperada.monto()==null`); el payload de P-25 queda fijado (claims exactos: `iss aud sub iat exp jti proposito desafio_id acr amr acto recurso`, sin `monto`/`moneda`); entregas lo acepta una vez (jti), y lo rechaza para otra cuenta, otro acto, otro operador, con monto, o en núcleo; una evidencia con monto no sirve para P-25. Lista de actos de identidad (dinero ∪ sin dinero) = la de los consumidores | `--tests "*Contrato*" --tests "*ActosDe*"` | PASS — `StepUpV2ContratoVerificarCuentaTest` 4/4, `StepUpV2ContratoConsumidoresTest` 11/11, `ActosDeDineroDeLosConsumidoresTest` 2/2 · `evidencia/h7-m2-contrato.txt` |
 | H7.S1.M3 | OpenAPI identidad **1.1.0 → 1.2.0** (aditivo): `VERIFICAR_CUENTA_DESTINO` en el enum `acto`, excepción descripta; **R10-31**: ANULAR_DESEMBOLSO documentado con recurso = la ORDEN (YAML, comentario de `AtaduraDeEvidencia`, pruebas de dominio y de contrato). Web: 201 de P-25 con la atadura exacta al caso de uso; 422 (con monto, sin recurso, recurso vacío, otro acto de entregas sin monto, otra audiencia); 400 (acto desconocido, recurso no UUID); 403 a participante por acto 24 → 25 | `gradlew :servicios:identidad:webTest --tests "*SesionesStepUp*"` | PASS — V2 9/9, v1 6/6 · `evidencia/h7-m3-openapi-web.txt` |
 
+### Completado (H7, relevo d)
+| ID | Qué se logró (observable) | Comando | Resultado |
+|---|---|---|---|
+| H7.S2.M2 | Catálogo de operaciones regenerado con el script oficial (el mismo que corre `ci_pasos.sh`): solo cambia `abrirDesafioDeStepUp` (POST /sesiones/desafios) en `apps/backoffice/.../operaciones.json` y `servicios/auditoria/.../catalogo-operaciones.json` (los dos que reescribe el generador); diff idéntico al registrado en `h7-catalogo-regenerado.diff.txt`. `packages/simulado`: el ejemplo de identidad solo tiene cuerpos de respuesta y 1.2.0 cambia el request: no se invalida | `python3 scripts/generar_catalogo_operaciones.py` · `yarn vitest run pruebas/ejemplos-contra-esquema.spec.ts` | PASS — `evidencia/h7-m2-catalogo-commit.diff.txt`, `evidencia/h7-m2-simulado.txt` (396/396) |
+| H7.S2.M1 | Regresión de identidad + CI réplica completa | `gradlew --no-daemon :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue` · `bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | PASS — BUILD SUCCESSFUL, test 195 · webTest 237 · integrationTest 329 · barrido 3, 0 fallos (`evidencia/h7-regresion-identidad-relevo-d.txt`); ci_pasos 15/15, «FALLOS: ninguno» (`evidencia/h7-ci-pasos-15de15.txt`) |
+
+```text
+$ bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh
+rc=0 del script; pasos exit=0: 15 / 15
+...
+=== contratos · Catalogo de operaciones sin divergencia
+exit=0
+...
+FALLOS: ninguno
+```
+
 ### A medias (H7)
-#### H7.S2.M1 — Regresión + CI réplica
-- Qué anda: regresión de identidad `:servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks`
-  → BUILD SUCCESSFUL, test 195 · webTest 237 · integrationTest 329 · barrido 3, 0 fallos, cobertura y spotless OK
-  (`evidencia/h7-regresion-identidad.txt`). `ci_pasos.sh`: 14 de 15 pasos `exit=0`.
-- Qué no anda: el paso «contratos · Catalogo de operaciones sin divergencia» da `exit=1`: `generar_catalogo_operaciones.py`
-  reescribe 8 líneas (descripciones y enum de `acto`/`recurso`/`monto` de `abrirDesafioDeStepUp`) en
-  `apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json` y
-  `servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json` (`evidencia/h7-ci-pasos.txt`).
-- Qué falta exactamente: en la rama de integración (o con alcance sobre `apps/*` y `servicios/auditoria`), correr
-  `python3 scripts/generar_catalogo_operaciones.py` y commitear esos dos archivos; el diff esperado está completo en
-  `evidencia/h7-catalogo-regenerado.diff.txt`. Después, `ci_pasos.sh` → «FALLOS: ninguno».
-- Dónde quedó: rama `claude/mvp-ejec13-stepup-v2`, compila, regresión verde. El commit de los dos archivos generados fue
-  **denegado** por el clasificador de la sesión (el pedido decía «NO toques apps/*, otros servicios»); se restauraron y
-  no quedaron cambios sin commitear. En H5 esos archivos sí se habían commiteado desde esta rama (precedente).
+Ninguna.
+
+#### Desvíos y hallazgos del relevo d
+- `yarn ejemplos` (sin `--forzar`) también creó 4 ejemplos de `aportes/*` y reescribió `identidad/asignarRolesUsuarioInterno.json`
+  (deprecado en 7189c7ad2, anterior a 1.2.0). Ninguno viene del cambio de identidad 1.2.0 → fuera del lote: se revirtieron
+  y no se commitearon. Quedan como deuda de `packages/simulado` para quien tenga ese alcance.
+- 1.ª corrida de la regresión: `generateJooq` FAILED (`Connection to 127.0.0.1:5433 refused`) → `ENVIRONMENT` (contenedor
+  nuevo sin base). Se levantó PostgreSQL 16 en 5433 con `sql/aplicar.sql` (exit 0) y `dockerd`, y se re-corrió en verde.
+- `gradlew.bat` aparece modificado al clonar (solo fin de línea CRLF); no es de este trabajo, se descartó para cambiar de rama.
 
 ### Pendiente (H7)
 Ninguna microtarea de H7 sin empezar. Fuera del lote (no es de EJEC-13): el portal (`apps/*`, EJEC-15,
@@ -134,8 +145,8 @@ Riesgo residual: ninguno nuevo en identidad; los logs y el evento de auditoría 
 
 ## A medias
 
-- **H7.S2.M1** (relevo c): regresión de identidad verde; `ci_pasos.sh` 14/15 por el catálogo de operaciones generado
-  fuera del lote. Detalle con las cuatro respuestas en «H7 — A medias», arriba.
+Ninguna. (H7.S2.M1 estuvo A MEDIAS en el relevo c por `ci_pasos.sh` 14/15; el relevo d la cerró: catálogo regenerado,
+`ci_pasos.sh` 15/15 y regresión de identidad verde — ver «Completado (H7, relevo d)».)
 
 Nota para quien retome (de la parada anterior, sigue vigente): en TEST hay que cargar `IDENTIDAD_STEP_UP_V1_HASTA` en
 Coolify ANTES de promover esta rama; sin ella identidad no arranca (es justamente lo que pide B7). Hoy TEST corre con el
@@ -295,6 +306,8 @@ PostgreSQL local (5433) y `dockerd` levantados para la sesión se detienen al ce
 Sesión de nube 2026-12-02: PostgreSQL 16 (5433, datos en `/var/lib/pg16e13`) y `dockerd` se detuvieron al cerrar; ningún Gradle quedó corriendo (`--no-daemon`).
 Relevo c (nube 2026-12-02): PostgreSQL 16 (5433, datos en `/var/lib/pg16e13c`) y `dockerd` levantados para jOOQ y
 Testcontainers; se detienen al cerrar.
+Relevo d (nube 2026-12-02): PostgreSQL 16 (5433, datos en `/var/lib/pg16e13d`) y `dockerd` levantados para jOOQ y
+Testcontainers; se detienen al cerrar. Gradle con `--no-daemon`.
 
 ## Nota sobre el candado `blocker_gate.py` (regla 65)
 
