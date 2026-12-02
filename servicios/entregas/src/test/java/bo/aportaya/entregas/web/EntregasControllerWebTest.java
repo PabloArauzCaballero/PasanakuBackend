@@ -166,6 +166,19 @@ class EntregasControllerWebTest {
         }
 
         @Test
+        @DisplayName("H9 · una sesion PARTICIPANTE con ENTREGA_AUTORIZAR recibe 403 AP-CU22-22 del servicio, no un 500")
+        void soloOperador() throws Exception {
+            when(cu22.autorizar(eq(ENTREGA), any(), any()))
+                    .thenThrow(new bo.aportaya.entregas.aplicacion.ActoDeOperador.SoloOperador(
+                            bo.aportaya.plataforma.dominio.CodigoError.de(22, 22)));
+
+            mvc.perform(post("/entregas/{id}/autorizacion", ENTREGA)
+                            .with(Sesiones.como("PARTICIPANTE", "ENTREGA_AUTORIZAR")))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU22-22"));
+        }
+
+        @Test
         @DisplayName("con el permiso correcto, autorizar responde 200 y dice quien autorizo")
         void autorizarConSuPermiso() throws Exception {
             when(cu22.autorizar(eq(ENTREGA), any(), any()))

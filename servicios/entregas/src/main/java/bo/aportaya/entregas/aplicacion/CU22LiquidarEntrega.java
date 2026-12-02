@@ -54,6 +54,7 @@ public class CU22LiquidarEntrega {
      */
     @Transactional
     public SalidaAutorizacion autorizar(UUID entregaId, String evidenciaMfa, ContextoSesion ctx) {
+        ActoDeOperador.exigir(ctx, CodigoError.de(22, 22)); // H9: antes de la base
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {

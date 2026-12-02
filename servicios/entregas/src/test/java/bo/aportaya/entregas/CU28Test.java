@@ -19,7 +19,7 @@ class CU28Test extends EscenarioDeDesembolso {
     void criterio1() {
         Caso c = caso(true, true);
 
-        SalidaOrden salida = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-1"), c.ctx()));
+        SalidaOrden salida = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-1"), tesoreria));
 
         assertThat(salida.esNueva()).isTrue();
         assertThat(salida.claveIdempotencia()).isEqualTo("des-1");
@@ -43,8 +43,8 @@ class CU28Test extends EscenarioDeDesembolso {
     void criterio2() {
         Caso c = caso(true, true);
 
-        SalidaOrden a = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-idem"), c.ctx()));
-        SalidaOrden b = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-idem"), c.ctx()));
+        SalidaOrden a = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-idem"), tesoreria));
+        SalidaOrden b = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-idem"), tesoreria));
 
         // Dos ordenes de la misma entrega es pagar dos veces, y no se descubre hasta
         // que alguien concilia el extracto.
@@ -61,7 +61,7 @@ class CU28Test extends EscenarioDeDesembolso {
                     + " beneficiario")
     void criterio3() {
         Caso c = caso(true, true);
-        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-rechazo"), c.ctx()));
+        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-rechazo"), tesoreria));
 
         var intento = transaccion.execute(t -> desembolsoCU.anotarRespuesta(
                 new EntradaRespuesta(
@@ -107,7 +107,7 @@ class CU28Test extends EscenarioDeDesembolso {
             + " Entonces el cierre no puede marcarse cuadrado")
     void criterio4() {
         Caso c = caso(true, true);
-        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-cruce"), c.ctx()));
+        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-cruce"), tesoreria));
         transaccion.execute(t -> desembolsoCU.anotarRespuesta(
                 new EntradaRespuesta(orden.ordenId(), arranco(), true, "REF-BANCO-9001", null, "OK"), c.ctx()));
 
@@ -141,8 +141,8 @@ class CU28Test extends EscenarioDeDesembolso {
     void reintento() {
         Caso c = caso(true, true);
 
-        SalidaOrden a = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-r"), c.ctx()));
-        SalidaOrden b = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-r"), c.ctx()));
+        SalidaOrden a = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-r"), tesoreria));
+        SalidaOrden b = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-r"), tesoreria));
 
         assertThat(b.ordenId()).isEqualTo(a.ordenId());
         assertThat(contar(
@@ -157,7 +157,7 @@ class CU28Test extends EscenarioDeDesembolso {
         // Dos acreditaciones de la misma orden: la segunda no vuelve a marcarla. Sin
         // eso, la entrega se daria por pagada dos veces.
         Caso c = caso(true, true);
-        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-conc"), c.ctx()));
+        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-conc"), tesoreria));
 
         var primera = transaccion.execute(t -> desembolsoCU.anotarRespuesta(
                 new EntradaRespuesta(orden.ordenId(), arranco(), true, "REF-1", null, "OK"), c.ctx()));
@@ -181,7 +181,7 @@ class CU28Test extends EscenarioDeDesembolso {
         // donde salio.
         Caso c = caso(true, true);
 
-        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-cuadre"), c.ctx()));
+        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-cuadre"), tesoreria));
 
         var fila = dsl.fetchOne(
                 """
@@ -215,7 +215,7 @@ class CU28Test extends EscenarioDeDesembolso {
         // plata de un grupo hacia afuera.
         Caso c = caso(false, false);
 
-        assertThatThrownBy(() -> transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-sinver"), c.ctx())))
+        assertThatThrownBy(() -> transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-sinver"), tesoreria)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("sin verificar");
         assertThat(contar("SELECT count(*)::int FROM entregas.orden_desembolso WHERE entrega_id = ?", c.entregaId()))
@@ -239,7 +239,7 @@ class CU28Test extends EscenarioDeDesembolso {
                 true,
                 null);
 
-        assertThatThrownBy(() -> transaccion.execute(t -> desembolsoCU.emitir(retenida, c.ctx())))
+        assertThatThrownBy(() -> transaccion.execute(t -> desembolsoCU.emitir(retenida, tesoreria)))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU28-08"));

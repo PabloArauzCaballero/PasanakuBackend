@@ -265,3 +265,18 @@ la decide Pablo, P-18); (3) R10-10 se registra: arreglarlo exige que grupos list
 | H8.S2.M2 | R10-16: estado honesto de las firmas para el portal (`GET /entregas/firmas/estado`) | 200 con corte, convivencia y omitidas | `webTest` + `integrationTest` | HECHO (`EstadoDeLasFirmasWebTest` 2/2, `CU22LecturaDeEntregasTest.estadoDeLasFirmas`; la pantalla del portal es de otra sesión) |
 | H8.S3.M1 | R10-17: la función del beneficiario vive en `entregas`; entregas no ejecuta nada de otro esquema | grep 0 + suites verdes | `grep` + suites | HECHO (`evidencia/h8-r1017.txt`; la función vive en `entregas` y se retira de `aportes`) |
 | H8.S4.M1 | `ci_pasos.sh` + regresión `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno», 0 fallos | comandos | HECHO (`evidencia/h8-ci-pasos.txt`, `h8-regresion.txt`) |
+
+## H9 — REV-13 (M1) vía orquestadora · 2026-12-02
+Pedido: con una evidencia ADMIN v2 obtenida por un PARTICIPANTE, entregas frenaba la firma solo por RLS y respondía
+500. Identidad lo cortará en origen (EJEC-13), pero entregas no puede depender de eso.
+**CA:** Dada una sesión que no es de operador (rol del token ≠ `BACKOFFICE`, el que emite identidad para el personal,
+`SesionesController.ROL_DE_OPERADOR`), cuando intenta autorizar una entrega o emitir su orden, aunque traiga evidencia
+válida, entonces recibe 403 con código de contrato (AP-CU22-22 / AP-CU28-14), sin tocar la base ni gastar la evidencia.
+**DoD:** prueba con rol real roja antes (500/DataAccess) y verde después; prueba web 403; suites y `ci_pasos.sh`.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H9.S1.M1 | Prueba: un PARTICIPANTE con evidencia ADMIN v2 válida autoriza / emite → 403 AP-CU22-22 / AP-CU28-14, nada cambia | roja antes | `integrationTest --tests '*CU22ActorOperadorTest*'` | HECHO (`evidencia/h9-actor-operador.txt`: antes DataAccessException de RLS) |
+| H9.S1.M2 | Chequeo del rol del actor en el servicio antes de la base + 403 en el advice + contrato | verde; suites | `integrationTest` + `webTest` | HECHO (135/135 y 91/91; 32 pruebas heredadas que firmaban como participante, corregidas) |
+| H9.S1.M3 | `ci_pasos.sh` + regresión `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno» | comandos | TODO |

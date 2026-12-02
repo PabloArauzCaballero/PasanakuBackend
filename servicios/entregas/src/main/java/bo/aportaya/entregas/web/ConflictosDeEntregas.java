@@ -49,6 +49,13 @@ class ConflictosDeEntregas {
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
 
+    /** AP-CU22-22 / AP-CU28-14 · H9: la sesion no es de operador; 403 antes de tocar la base. */
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.ActoDeOperador.SoloOperador.class)
+    ResponseEntity<ErrorApi> soloOperador(bo.aportaya.entregas.aplicacion.ActoDeOperador.SoloOperador e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
     @ExceptionHandler(OrdenVivaExistente.class)
     ResponseEntity<ErrorApi> ordenViva(OrdenVivaExistente e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
