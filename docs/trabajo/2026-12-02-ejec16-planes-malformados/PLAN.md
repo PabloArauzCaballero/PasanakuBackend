@@ -30,7 +30,7 @@
 | H1.S1.M4 | Normalizar `2026-11-21-tanda2-l2/PLAN.md` | idem | idem (salida: `22 {TODO: 3, HECHO: 12, A MEDIAS: 7} malformado= False []`) | HECHO |
 | H1.S1.M5 | Normalizar `2026-11-21-tanda2-l3l5/PLAN.md` | idem | idem (salida: `29 {TODO: 13, HECHO: 11, A MEDIAS: 5} malformado= False []`) | HECHO |
 | H1.S1.M6 | Normalizar `2026-11-21-tanda2-l4l6/PLAN.md` | idem | idem (salida: `30 {TODO: 12, HECHO: 15, A MEDIAS: 3} malformado= False []`) | HECHO |
-| H1.S1.M7 | Normalizar `2026-11-21-plan-correcciones/PLAN.md` | idem | idem | EN CURSO |
+| H1.S1.M7 | Normalizar `2026-11-21-plan-correcciones/PLAN.md` | idem | idem (salida: `70 {TODO: 63, BLOQUEADO: 7} malformado= False []`) | HECHO |
 
 ### H1.S2 — Cierre
 **CA:** queda constancia de la verificación global.
@@ -39,7 +39,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Correr `plan_status.py --json` global y pegar el filtro de 2026-11-2x | 0 malformados de 2026-11-2x | `plan_status.py --json` → filtro vacío | TODO |
+| H1.S2.M1 | Correr `plan_status.py --json` global y pegar el filtro de 2026-11-2x | 0 malformados de 2026-11-2x | `plan_status.py --json` → filtro vacío | EN CURSO |
 | H1.S2.M2 | Escribir REPORTE.md (regla 40) | tres secciones + avance en primera línea | `report_gate.py`/lectura de secciones | TODO |
 
 ## Riesgos y bloqueos previstos
