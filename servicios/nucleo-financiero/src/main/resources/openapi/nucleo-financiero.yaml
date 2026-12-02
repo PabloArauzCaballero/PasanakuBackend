@@ -31,10 +31,11 @@
 #                                      algo que no coincide con la orden
 #   AP-CU11-15  PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO · no hay proveedor de desembolso
 #                                      contratado (P-15): la orden queda AUTORIZADA y retenida
+#   AP-CU11-16  RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 1.5.0
+  version: 1.6.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -48,6 +49,16 @@ info:
 
     1.2.0 (2026-11-21) · F1.L1.M10: nueva `levantarBloqueoPorAutoridad` (aditiva). El registro del bloqueo
     pasa a exigir BLOQUEO_AUTORIDAD_REGISTRAR en vez de DATOS_SENSIBLES_LEER (permiso propio de la accion).
+
+
+    1.6.0 (2026-12-02) · EJEC10 (B-20), cambio COMPATIBLE (solo se agrega). (1) `EntradaAprobacionRetiro` acepta
+    `evidenciaMfa` opcional: el JWT de step-up del APROBADOR (identidad, proposito `ADMIN`), de un solo uso. CONVIVENCIA
+    DECLARADA: hasta `aportaya.step-up.operadores.exigido-desde` (por omision 2026-12-15T00:00:00Z) una aprobacion sin
+    evidencia se acepta con aviso en la bitacora; una evidencia presente se valida siempre (AP-CU11-07). Desde esa
+    fecha es obligatoria (AP-CU11-02). Aplica a los dos desenlaces: rechazar tambien es una firma. El reintento con la
+    misma Idempotency-Key devuelve el recibo sin pedir otra evidencia. (2) Nueva `consultarRetiro`
+    (`GET /billetera/retiros/{ordenId}`): la orden con su destino enmascarado, el titular, cuando cambio la cuenta por
+    ultima vez y el estado del enfriamiento (regla 91.3.3); la lectura queda en `comun.registro_acceso_datos`.
 
 servers:
   - url: /api/v1
@@ -530,6 +541,39 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /billetera/retiros/{ordenId}:
+    get:
+      operationId: consultarRetiro              # CU-11 (EJEC10, lectura)
+      summary: Una orden de retiro, con lo necesario para dar la segunda firma
+      description: >-
+        Lo que la bandeja no trae: el destino ENMASCARADO (nunca el numero), el nombre del titular
+        y si coincide con quien retira, cuando se verifico la cuenta de destino por ultima vez
+        (el ultimo cambio de cuenta) y si su ventana de enfriamiento sigue corriendo (regla
+        91.3.3: cambio de cuenta + retiro inmediato es el fraude mas barato). Exige RETIRO_APROBAR
+        o AUDITORIA_LEER. Cada lectura queda en `comun.registro_acceso_datos` (regla 90.2.7).
+        `puedeDecidir` es false para quien solicito la orden o si ya no esta EN_REVISION: es una
+        ayuda, aprobarRetiro lo vuelve a decidir.
+      parameters:
+        - name: ordenId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La orden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VistaDeRetiro' }
+        '404':
+          description: AP-CU11-16 RETIRO_NO_ENCONTRADO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin RETIRO_APROBAR ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /billetera/retiros/{ordenId}/aprobacion:
     post:
       operationId: aprobarRetiro                # CU-11 (H3.S2, ADR-049)
@@ -564,6 +608,8 @@ paths:
           #            la convencion errores-api reserva 409 para lo que rechaza la base — ambiguedad A-5)
           # AP-CU11-13 la Idempotency-Key ya identifica otra decision u otra orden
           # Misma Idempotency-Key + misma decision: 200 con el recibo original, sin otra transicion.
+          # AP-CU11-02 MFA_REQUERIDO sin evidenciaMfa (fin de la convivencia, 1.6.0)
+          # AP-CU11-07 MFA_INVALIDO evidenciaMfa ajena, vencida, de otro proposito o ya usada (1.6.0)
         '404':
           description: Esa orden no existe
         '409':
@@ -1251,6 +1297,49 @@ components:
             AUTORIZADA mueve la orden hacia el proveedor; RECHAZADA libera la
             retencion sin pagar. Son los dos unicos finales de una revision.
         motivo: { type: string, maxLength: 500 }
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: >-
+            JWT de step-up del aprobador (identidad, proposito ADMIN), de un solo uso. Opcional
+            durante la convivencia; obligatorio desde `aportaya.step-up.operadores.exigido-desde` (1.6.0).
+    VistaDeRetiro:
+      type: object
+      additionalProperties: false
+      required: [ordenRetiroId, estado, cuentaBilleteraId, solicitadaPor, solicitado, costo, neto, mfaVerificado,
+                 requiereDobleAprobacion, solicitadaEn, destino, puedeDecidir]
+      properties:
+        ordenRetiroId:     { type: string, format: uuid }
+        estado:            { type: string }
+        cuentaBilleteraId: { type: string, format: uuid }
+        solicitadaPor:     { type: string, format: uuid }
+        solicitado:        { $ref: '#/components/schemas/Dinero' }
+        costo:             { $ref: '#/components/schemas/Dinero' }
+        neto:              { $ref: '#/components/schemas/Dinero' }
+        mfaVerificado:     { type: boolean, description: si quien SOLICITO presento segundo factor }
+        requiereDobleAprobacion: { type: boolean }
+        solicitadaEn:      { type: string, format: date-time }
+        ventanaEnfriamientoHasta: { type: string, format: date-time }
+        aprobadaPor:       { type: string, format: uuid }
+        destino:           { $ref: '#/components/schemas/DestinoDeRetiro' }
+        puedeDecidir:      { type: boolean }
+    DestinoDeRetiro:
+      type: object
+      additionalProperties: false
+      required: [tipo, entidadFinanciera, enmascarado, titularNombre, titularCoincide, moneda, enfriamiento]
+      properties:
+        tipo:              { type: string }
+        entidadFinanciera: { type: string }
+        enmascarado:       { type: string, description: nunca el numero completo }
+        titularNombre:     { type: string }
+        titularCoincide:   { type: boolean }
+        moneda:            { type: string }
+        ultimoCambioEn:    { type: string, format: date-time, description: cuando se verifico este destino (A4 de EJEC10) }
+        bloqueadoHasta:    { type: string, format: date-time }
+        enfriamiento:
+          type: string
+          enum: [VIGENTE, CUMPLIDO]
+          description: VIGENTE mientras bloqueadoHasta este en el futuro
     SalidaAprobacionRetiro:
       type: object
       additionalProperties: false

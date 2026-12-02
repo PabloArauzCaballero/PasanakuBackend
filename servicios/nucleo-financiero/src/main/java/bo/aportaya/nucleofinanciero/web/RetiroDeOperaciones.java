@@ -22,4 +22,12 @@ class RetiroDeOperaciones {
         return ResponseEntity.status(HttpStatus.GONE)
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
+
+    /** AP-CU11-16 · la orden de retiro no existe (o la politica de fila no la deja ver): 404 del contrato 1.6.0. */
+    @ExceptionHandler(bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro.RetiroNoEncontrado.class)
+    ResponseEntity<ErrorApi> retiroNoEncontrado(
+            bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro.RetiroNoEncontrado e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
 }

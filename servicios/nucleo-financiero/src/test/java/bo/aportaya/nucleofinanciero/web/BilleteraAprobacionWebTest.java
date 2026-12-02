@@ -65,6 +65,11 @@ class BilleteraAprobacionWebTest {
     @Autowired
     private MockMvc mvc;
 
+    // EJEC10: la lectura de un retiro por id tiene su propia prueba (RetiroPorIdWebTest).
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiroPorId;
+
     @MockitoBean
     private ConsultarSaldo saldos;
 
@@ -157,7 +162,7 @@ class BilleteraAprobacionWebTest {
         @Test
         @DisplayName("200 AUTORIZADA: desenlace AUTORIZADA llama a cu11.aprobar, no a rechazarRevision")
         void aprueba() throws Exception {
-            when(cu11.aprobar(any(), any(), any()))
+            when(cu11.aprobar(any(), any(), any(), any()))
                     .thenReturn(new CU11RetirarSaldo.SalidaAprobacion(ORDEN, "AUTORIZADA", APROBADOR));
             mvc.perform(
                             post("/billetera/retiros/{id}/aprobacion", ORDEN)
@@ -173,14 +178,43 @@ class BilleteraAprobacionWebTest {
                     .andExpect(jsonPath("$.estado").value("AUTORIZADA"))
                     .andExpect(jsonPath("$.aprobadaPor").value(APROBADOR.toString()));
             // La Idempotency-Key llega al caso de uso: es lo que hace seguro reintentar (H2.S3).
-            verify(cu11).aprobar(eq(ORDEN), eq(CLAVE), any());
-            verify(cu11, org.mockito.Mockito.never()).rechazarRevision(any(), any(), any(), any());
+            verify(cu11).aprobar(eq(ORDEN), eq(CLAVE), org.mockito.ArgumentMatchers.isNull(), any());
+            verify(cu11, org.mockito.Mockito.never()).rechazarRevision(any(), any(), any(), any(), any());
+        }
+
+        @Test
+        @DisplayName("B-20 · la evidenciaMfa del aprobador viaja entera al caso de uso (1.6.0)")
+        void evidenciaViaja() throws Exception {
+            when(cu11.aprobar(any(), any(), any(), any()))
+                    .thenReturn(new CU11RetirarSaldo.SalidaAprobacion(ORDEN, "AUTORIZADA", APROBADOR));
+            mvc.perform(post("/billetera/retiros/{id}/aprobacion", ORDEN)
+                            .with(Sesiones.como("TESORERIA", "RETIRO_APROBAR"))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"desenlace\":\"AUTORIZADA\",\"evidenciaMfa\":\"aaa.bbb.ccc\"}"))
+                    .andExpect(status().isOk());
+            verify(cu11).aprobar(eq(ORDEN), eq(CLAVE), eq("aaa.bbb.ccc"), any());
+        }
+
+        @Test
+        @DisplayName("B-20 · sin evidencia pasada la convivencia: 422 AP-CU11-02 del caso de uso, sin esconderlo")
+        void sinEvidencia422() throws Exception {
+            when(cu11.aprobar(any(), any(), any(), any()))
+                    .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                            bo.aportaya.plataforma.dominio.CodigoError.de(11, 2), "Falta el segundo factor."));
+            mvc.perform(post("/billetera/retiros/{id}/aprobacion", ORDEN)
+                            .with(Sesiones.como("TESORERIA", "RETIRO_APROBAR"))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"desenlace\":\"AUTORIZADA\"}"))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU11-02"));
         }
 
         @Test
         @DisplayName("200 RECHAZADA: desenlace RECHAZADA llama a cu11.rechazarRevision, no a aprobar")
         void rechaza() throws Exception {
-            when(cu11.rechazarRevision(any(), any(), any(), any()))
+            when(cu11.rechazarRevision(any(), any(), any(), any(), any()))
                     .thenReturn(new CU11RetirarSaldo.SalidaAprobacion(ORDEN, "RECHAZADA", APROBADOR));
             mvc.perform(
                             post("/billetera/retiros/{id}/aprobacion", ORDEN)
@@ -193,14 +227,20 @@ class BilleteraAprobacionWebTest {
                                     """))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.estado").value("RECHAZADA"));
-            verify(cu11).rechazarRevision(eq(ORDEN), eq("Documentacion insuficiente"), eq(CLAVE), any());
-            verify(cu11, org.mockito.Mockito.never()).aprobar(any(), any(), any());
+            verify(cu11)
+                    .rechazarRevision(
+                            eq(ORDEN),
+                            eq("Documentacion insuficiente"),
+                            eq(CLAVE),
+                            org.mockito.ArgumentMatchers.isNull(),
+                            any());
+            verify(cu11, org.mockito.Mockito.never()).aprobar(any(), any(), any(), any());
         }
 
         @Test
         @DisplayName("422: el caso de uso rechaza la auto-aprobacion, el controlador no la esconde")
         void propagaElErrorDeNegocio() throws Exception {
-            when(cu11.aprobar(any(), any(), any()))
+            when(cu11.aprobar(any(), any(), any(), any()))
                     .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
                             bo.aportaya.plataforma.dominio.CodigoError.de(11, 10),
                             "Quien solicito el retiro no puede aprobar su propia solicitud."));

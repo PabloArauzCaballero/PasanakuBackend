@@ -55,7 +55,8 @@ public class CU11RetirarSaldo {
             Reloj reloj,
             @Value("${aportaya.custodia.cuenta-puente}") UUID cuentaPuenteDeCustodia,
             ProveedorDeRetiro proveedor,
-            MeterRegistry metricas) {
+            MeterRegistry metricas,
+            StepUpDeAprobacion stepUp) {
         this.datos = datos;
         this.ordenes = ordenes;
         this.proveedor = proveedor;
@@ -89,7 +90,8 @@ public class CU11RetirarSaldo {
                 reloj,
                 cuentaPuenteDeCustodia,
                 retirosAutorizados,
-                retirosRechazados);
+                retirosRechazados,
+                stepUp);
     }
 
     @Transactional
@@ -159,6 +161,19 @@ public class CU11RetirarSaldo {
     @Transactional
     public SalidaAprobacion aprobar(UUID ordenId, String claveIdempotencia, ContextoSesion ctx) {
         return resolucion.resolverConClave(ordenId, null, claveIdempotencia, ctx, true);
+    }
+
+    /** B-20: aprobar con la evidencia step-up del aprobador (opcional durante la convivencia). */
+    @Transactional
+    public SalidaAprobacion aprobar(UUID ordenId, String claveIdempotencia, String evidenciaMfa, ContextoSesion ctx) {
+        return resolucion.resolverConClave(ordenId, null, claveIdempotencia, evidenciaMfa, ctx, true);
+    }
+
+    /** B-20: rechazar en revision con la evidencia step-up del aprobador; tambien es una firma. */
+    @Transactional
+    public SalidaAprobacion rechazarRevision(
+            UUID ordenId, String motivo, String claveIdempotencia, String evidenciaMfa, ContextoSesion ctx) {
+        return resolucion.resolverConClave(ordenId, motivo, claveIdempotencia, evidenciaMfa, ctx, false);
     }
 
     /** Rechazar en revision amparado en la clave del aprobador; el motivo forma parte de la huella. */

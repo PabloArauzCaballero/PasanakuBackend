@@ -50,6 +50,7 @@ public class SegundoFactorStepUp implements SegundoFactor {
     private static final String ISS = "aportaya-identidad";
     private static final String AUD = "aportaya-nucleo-financiero";
     private static final String PROPOSITO_RETIRO = "RETIRO";
+    private static final String PROPOSITO_ADMIN = "ADMIN";
     private static final String ACR_MFA = "mfa";
 
     private final JwtDecoder decodificador;
@@ -62,8 +63,25 @@ public class SegundoFactorStepUp implements SegundoFactor {
 
     @Override
     public boolean verificado(UUID usuarioId, String factor) {
+        return jtiValido(usuarioId, factor, PROPOSITO_RETIRO)
+                // Ultimo paso a proposito: todo lo anterior es gratis (sin escritura); el
+                // consumo es lo unico con efecto, y solo se paga si el resto ya paso.
+                .map(jti -> consumo.consumir(jti, usuarioId, PROPOSITO_RETIRO))
+                .orElse(false);
+    }
+
+    /**
+     * EJEC10 (B-20) · la segunda firma de un retiro la da un OPERADOR con su evidencia de proposito {@code ADMIN}.
+     * Mismas comprobaciones que {@link #verificado}, sin consumir: lo consume la aprobacion en su transaccion.
+     */
+    @Override
+    public java.util.Optional<EvidenciaDeOperador> validarDeOperador(UUID usuarioId, String factor) {
+        return jtiValido(usuarioId, factor, PROPOSITO_ADMIN).map(EvidenciaDeOperador::new);
+    }
+
+    private java.util.Optional<UUID> jtiValido(UUID usuarioId, String factor, String proposito) {
         if (factor == null || factor.isBlank()) {
-            return false;
+            return java.util.Optional.empty();
         }
 
         Jwt jwt;
@@ -73,7 +91,7 @@ public class SegundoFactorStepUp implements SegundoFactor {
             // Nunca el JWT en el log: es evidencia de identidad, dato sensible
             // (regla 90/`data-privacy-financial`). Solo el motivo de rechazo.
             BITACORA.warn("Evidencia MFA rechazada: {}", firmaOVigenciaInvalida.getMessage());
-            return false;
+            return java.util.Optional.empty();
         }
 
         // El JwtDecoder comun aplica el skew de reloj de ADR-024 (PT60S,
@@ -84,41 +102,39 @@ public class SegundoFactorStepUp implements SegundoFactor {
         // pasar.
         if (jwt.getExpiresAt() == null || !jwt.getExpiresAt().isAfter(Instant.now())) {
             BITACORA.warn("Evidencia MFA rechazada: vencida (fuera del margen de step-up, no del de sesion)");
-            return false;
+            return java.util.Optional.empty();
         }
 
         // getClaimAsString y no getIssuer(): `iss` acá es un identificador plano
         // (`aportaya-identidad`), no una URL, y getIssuer() fuerza esa conversion.
         if (!ISS.equals(jwt.getClaimAsString("iss"))) {
-            return false;
+            return java.util.Optional.empty();
         }
         List<String> audiencia = jwt.getAudience();
         if (audiencia == null || !audiencia.contains(AUD)) {
-            return false;
+            return java.util.Optional.empty();
         }
         if (!usuarioId.toString().equals(jwt.getSubject())) {
-            return false;
+            return java.util.Optional.empty();
         }
-        if (!PROPOSITO_RETIRO.equals(jwt.getClaimAsString("proposito"))) {
-            return false;
+        if (!proposito.equals(jwt.getClaimAsString("proposito"))) {
+            return java.util.Optional.empty();
         }
         if (!ACR_MFA.equals(jwt.getClaimAsString("acr"))) {
-            return false;
+            return java.util.Optional.empty();
         }
 
         String jtiCrudo = jwt.getId();
         if (jtiCrudo == null || jtiCrudo.isBlank()) {
-            return false;
+            return java.util.Optional.empty();
         }
         UUID jti;
         try {
             jti = UUID.fromString(jtiCrudo);
         } catch (IllegalArgumentException jtiNoEsUuid) {
-            return false;
+            return java.util.Optional.empty();
         }
 
-        // Ultimo paso a proposito: todo lo anterior es gratis (sin escritura); el
-        // consumo es lo unico con efecto, y solo se paga si el resto ya paso.
-        return consumo.consumir(jti, usuarioId, PROPOSITO_RETIRO);
+        return java.util.Optional.of(jti);
     }
 }
