@@ -15,6 +15,7 @@ abstract final class DecoracionDeCampo {
     String? ayuda,
     int lineasDeAyuda = 2,
     String? ejemplo,
+    int? lineasDeEjemplo,
     String? error,
     bool exito = false,
     bool habilitado = true,
@@ -99,12 +100,19 @@ abstract final class DecoracionDeCampo {
       // El ejemplo se ve pero no se lee como nombre: como `hintText`, Flutter lo
       // fundía en la etiqueta del campo y el lector anunciaba «71234567» en vez de
       // «Celular» (UX-M-06). Quien compone el campo lo anuncia como pista.
+      // `hint` no hereda el tope que `TextField` le daba a `hintText` (sus `maxLines`,
+      // con elipsis): sin él, con texto grande el ejemplo se partía y el campo crecía
+      // (golden `ingreso-360-200-desplazado`). Se lo pasa quien compone el campo.
       hint: ejemplo == null
           ? null
           : ExcludeSemantics(
               child: Text(
                 ejemplo,
                 style: Tipo.cuerpo.copyWith(color: t.textoDeEjemplo),
+                maxLines: lineasDeEjemplo,
+                overflow: lineasDeEjemplo == null
+                    ? null
+                    : TextOverflow.ellipsis,
               ),
             ),
       hintStyle: Tipo.cuerpo.copyWith(color: t.textoDeEjemplo),
