@@ -209,6 +209,62 @@ class CU14ContraAsientoTest extends BaseDeAportes {
 
     @Test
     @DisplayName(
+            "Dado un aporte reversado · Cuando se publica el reverso · Entonces billetera y mayor cuadran y el evento lleva a aportes la obligación, el importe y el contra-asiento")
+    void tresFuentes() throws Exception {
+        // R5-17: billetera, mayor y obligacion de aportes. Las dos primeras son de este servicio y se verifican aca; la
+        // tercera es de aportes (98.1): nucleo NO la toca, y lo unico que le corresponde es publicarle el hecho, por
+        // outbox, en la misma transaccion. Lo que aportes haga con la cuota es una decision de negocio pendiente.
+        Aplicado ap = aporteAplicado("400.00");
+        String obligacionAntes = (String) dsl.fetchOne(
+                        "SELECT estado FROM aportes.obligacion_aporte WHERE id = ?",
+                        ap.aporte().obligacion())
+                .get(0);
+
+        var salida = autorizar(
+                solicitar(ap.transaccion(), "b47-tres-" + UUID.randomUUID(), operador(fixtura.usuario())),
+                fixtura.usuario());
+
+        // 1 y 2: billetera y mayor, cuadrados para el par original + espejo.
+        Record c = cuadre(ap.transaccion(), salida.transaccionReversoId());
+        assertThat(c.get("mayor_debe", BigDecimal.class))
+                .isEqualByComparingTo(c.get("billetera_movida", BigDecimal.class));
+        assertThat(c.get("billeteras_sin_volver_a_cero", Long.class)).isZero();
+        assertThat(c.get("cuentas_del_mayor_sin_volver_a_cero", Long.class)).isZero();
+        UUID contra = contraAsientosDe(ap.asiento()).get(0);
+        // 3: el hecho hacia aportes, en el outbox, con lo que necesita para converger sin leer esta base.
+        var evento = new com.fasterxml.jackson.databind.ObjectMapper().readTree((String) dsl.fetchOne(
+                        """
+                                SELECT payload::text FROM nucleo_financiero.evento_dominio
+                                 WHERE tipo = 'nucleo_financiero.transaccion_reversada'
+                                   AND payload->>'transaccionOriginalId' = ?
+                                """,
+                        ap.transaccion().toString())
+                .get(0));
+        assertThat(evento.path("transaccionReversoId").asText())
+                .isEqualTo(salida.transaccionReversoId().toString());
+        assertThat(evento.path("origenTipo").asText()).isEqualTo("OBLIGACION_APORTE");
+        assertThat(evento.path("origenId").asText())
+                .isEqualTo(ap.aporte().obligacion().toString());
+        assertThat(evento.path("monto").asText()).isEqualTo("400.00");
+        assertThat(evento.path("moneda").asText()).isEqualTo("BOB");
+        assertThat(evento.path("asientoContraId").asText()).isEqualTo(contra.toString());
+        // Estado intermedio declarado (98.4): nucleo no escribe la base de aportes; la obligacion queda como estaba
+        // hasta
+        // que aportes consuma el evento con la regla que decida negocio.
+        assertThat((String) dsl.fetchOne(
+                                "SELECT estado FROM aportes.obligacion_aporte WHERE id = ?",
+                                ap.aporte().obligacion())
+                        .get(0))
+                .isEqualTo(obligacionAntes);
+        System.out.println("TRES_FUENTES billetera_movida=" + c.get("billetera_movida") + " mayor_debe="
+                + c.get("mayor_debe") + " mayor_haber=" + c.get("mayor_haber") + " billeteras_sin_cero="
+                + c.get("billeteras_sin_volver_a_cero") + " mayor_sin_cero="
+                + c.get("cuentas_del_mayor_sin_volver_a_cero")
+                + " | evento=" + evento + " | obligacion(aportes, sin tocar)=" + obligacionAntes);
+    }
+
+    @Test
+    @DisplayName(
             "Dado un reverso ya ejecutado · Cuando se autoriza otra vez o se pide de nuevo · Entonces se rechaza y el mayor sigue con un solo contra-asiento")
     void reversaDuplicadaNoDuplicaElAsiento() {
         Aplicado ap = aporteAplicado("200.00");
