@@ -98,7 +98,7 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
 
     @Test
     @DisplayName(
-            "CORRECTO · la entrega por id trae bolsa, neto, moneda, fondeo con quien fondeo, autorizacion y orden viva")
+            "rls · CORRECTO · la entrega por id trae bolsa, neto, moneda, fondeo con quien fondeo, autorizacion y orden viva")
     void detalleCompleto() {
         Armada a = fondeada(LocalDate.now());
         ContextoSesion riesgos = operador();
@@ -137,7 +137,7 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("INVALIDO · una entrega que no existe: AP-CU22-16")
+    @DisplayName("rls · INVALIDO · una entrega que no existe: AP-CU22-16")
     void noExiste() {
         assertThatThrownBy(() -> comoServicio(() -> consultas.ver(UUID.randomUUID(), true, true, operador())))
                 .isInstanceOfSatisfying(
@@ -146,7 +146,7 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("LIMITE · bandejas POR_AUTORIZAR y POR_EMITIR, cursor de a 2 sin solapes y orden determinista")
+    @DisplayName("rls · LIMITE · bandejas POR_AUTORIZAR y POR_EMITIR, cursor de a 2 sin solapes y orden determinista")
     void bandejasYCursor() {
         LocalDate hoy = LocalDate.now();
         List<UUID> porAutorizar = new ArrayList<>();
@@ -182,7 +182,7 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
 
     @Test
     @DisplayName(
-            "INVALIDO · bandeja y estados juntos, estado desconocido, bandeja desconocida o cursor a medias: AP-CU22-15")
+            "rls · INVALIDO · bandeja y estados juntos, estado desconocido, bandeja desconocida o cursor a medias: AP-CU22-15")
     void filtrosInvalidos() {
         ContextoSesion o = operador();
         for (Supplier<Object> pedido : List.<Supplier<Object>>of(

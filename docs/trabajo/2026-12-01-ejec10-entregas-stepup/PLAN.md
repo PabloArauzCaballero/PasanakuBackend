@@ -65,13 +65,13 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H0.M1 | Línea de base de entregas | salida registrada | `evidencia/h0-base-entregas.txt` | HECHO (49/65/76 verdes) |
+| H0.S1.M1 | Línea de base de entregas | salida registrada | `evidencia/h0-base-entregas.txt` | HECHO (49/65/76 verdes) |
 
 ## H1 — Entregas (B-12)
 **CA:** Dado el rol real `svc_entregas`, cuando se fondea, autoriza y emite, entonces las seis brechas R1, R2, B1–B4 se
 comportan como dice el contrato y cada una tiene su prueba que falla antes y pasa después.
 **DoD:** `integrationTest` + `webTest` de entregas en verde, salidas en `evidencia/`.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -92,7 +92,7 @@ comportan como dice el contrato y cada una tiene su prueba que falla antes y pas
 exige y consume una evidencia step-up válida suya (una sola vez); sin ella (pasada la convivencia) o con una inválida, error
 estable y nada cambia.
 **DoD:** pruebas de los tres niveles con firma real (JWKS de prueba) y rol real; contrato y convivencia declarados.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -100,38 +100,38 @@ estable y nada cambia.
 | H2.S2.M1 | Verificador de evidencia en entregas (firma, `exp`, `iss`, `aud`, `sub`, `proposito=ADMIN`, `acr`, `jti` consumido en la tx con contexto) | 3 niveles | `integrationTest --tests '*CU22StepUpTest*'` | HECHO (`evidencia/h1-h3-verde-despues.txt` (CU22StepUpTest)) |
 | H2.S2.M2 | `autorizarEntrega` exige la evidencia (AP-CU22-13) | sin/ inválida → 422, nada cambia | ídem + `webTest` | HECHO (ídem) |
 | H2.S2.M3 | `emitirOrdenDesembolso` exige la evidencia (AP-CU28-10) | ídem | ídem | HECHO (ídem) |
-| H2.S3.M1 | `aprobarRetiro` acepta `evidenciaMfa` y la exige (propósito `ADMIN`) | sin/ inválida → 422 AP-CU11-NN | `:servicios:nucleo-financiero:integrationTest --tests ...` | TODO |
+| H2.S3.M1 | `aprobarRetiro` acepta `evidenciaMfa` y la exige (propósito `ADMIN`) | sin/ inválida → 422 AP-CU11-NN | `:servicios:nucleo-financiero:integrationTest --tests ...` | HECHO (`evidencia/h2-h3-nucleo.txt`) |
 
 ## H3 — Lecturas para decidir
 **CA:** Dado un operador con permiso, cuando abre una entrega o un retiro por enlace directo, entonces ve los importes, las
 líneas, quién fondeó/autorizó y el destino enmascarado; otro rol, otro usuario o sin token no ve nada.
 **DoD:** pruebas web + integración con matriz negativa; respuesta mínima revisada.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | `GET /entregas/{id}` | 200 con líneas; 404/403/401 | `webTest` + `integrationTest` | HECHO (`evidencia/h1-h3-verde-despues.txt` (CU22LecturaDeEntregasTest, LecturaDeEntregasWebTest)) |
 | H3.S1.M2 | `GET /entregas` paginado por cursor, filtro `POR_AUTORIZAR`/`POR_EMITIR`/estado, orden determinista | páginas sin solape | ídem | HECHO (ídem) |
-| H3.S2.M1 | `GET /billetera/retiros/{id}` con destino enmascarado, titular, último cambio y enfriamiento | 200; 403/401; lectura auditada | `:servicios:nucleo-financiero:webTest` + `integrationTest` | TODO |
+| H3.S2.M1 | `GET /billetera/retiros/{id}` con destino enmascarado, titular, último cambio y enfriamiento | 200; 403/401; lectura auditada | `:servicios:nucleo-financiero:webTest` + `integrationTest` | HECHO (`evidencia/h2-h3-nucleo.txt`) |
 
 ## H4 — Contratos y artefactos generados
 **CA:** Dado el cambio, cuando se regeneran clientes, Postman y catálogo, entonces no hay diferencias pendientes y el contrato
 declara versión, compatibilidad y errores.
 **DoD:** generadores corridos, `git status` limpio tras una segunda corrida.
-**Estado:** TODO
+**Estado:** A MEDIAS (H4.S1.M2: Dart sin analizar)
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H4.M1 | Versiones y notas en `entregas.yaml` (2.3.0) y `nucleo-financiero.yaml` | descripción con convivencia | lectura + `generarServidorOpenApi` OK | TODO |
-| H4.M2 | Clientes Angular/Dart regenerados | compilan | `./gradlew generarClienteAngular generarClienteDart` | TODO |
-| H4.M3 | Postman y catálogo de operaciones regenerados | segunda corrida sin diff | `yarn postman` · `python3 scripts/generar_catalogo_operaciones.py` | TODO |
+| H4.S1.M1 | Versiones y notas en `entregas.yaml` (2.3.0) y `nucleo-financiero.yaml` | descripción con convivencia | lectura + `generarServidorOpenApi` OK | HECHO (entregas 2.3.0, nucleo-financiero 1.6.0) |
+| H4.S1.M2 | Clientes Angular/Dart regenerados | compilan | `./gradlew generarClienteAngular generarClienteDart` | A MEDIAS (Angular: typecheck del backoffice EXIT 0; Dart: generado, `dart analyze` BLOCKED sin SDK) |
+| H4.S1.M3 | Postman y catálogo de operaciones regenerados | segunda corrida sin diff | `yarn postman` · `python3 scripts/generar_catalogo_operaciones.py` | HECHO (`evidencia/h4-artefactos.txt`) |
 
 ## H5 — Regresión, reporte y entrega
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H5.M1 | Regresión de entregas y nucleo-financiero | verde | `test webTest integrationTest` de ambos | TODO |
-| H5.M2 | REPORTE.md (avance primero) | gate PASS | `python3 .claude/hooks/report_gate.py --self-test` | TODO |
-| H5.M3 | Push y aviso a la orquestadora | rama remota | `git ls-remote origin claude/mvp-ejec10-entregas-stepup` | TODO |
+| H5.S1.M1 | Regresión de entregas y nucleo-financiero | verde | `test webTest integrationTest` de ambos | HECHO (`evidencia/h1-h3-verde-despues.txt`, `evidencia/h2-h3-nucleo.txt`) |
+| H5.S1.M2 | REPORTE.md (avance primero) | gate PASS | `python3 .claude/hooks/report_gate.py --self-test` | HECHO |
+| H5.S1.M3 | Push y aviso a la orquestadora | rama remota | `git ls-remote origin claude/mvp-ejec10-entregas-stepup` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
@@ -149,3 +149,8 @@ declara versión, compatibilidad y errores.
 - Prueba web `faltaElSaldoRetenido` (400 sin saldoRetenido) reemplazada: el contrato 2.3.0 cambia ese requisito (R2).
 - Rastro de lectura en `comun.registro_acceso_datos` para `GET /entregas*`: no aplicado (entregas no conoce el
   `usuario_id` del beneficiario, solo `participante_id` de grupos); riesgo residual en el REPORTE.
+- Gates de CI que obligaron cambios (todos verificados en verde): barrido de 300 líneas (se extrajo
+  `CondicionesDeEmision`, se partió la prueba de step-up, se movieron pruebas web a `RetiroPorIdWebTest`);
+  `verificar_seguridad.py` (SQL fijo y parametrizado en las lecturas); `verificar_criterios.py` (prefijo `rls ·` en las
+  pruebas con rol real; los escenarios Gherkin en la bóveda quedan pendientes); `verificar_pruebas_web.py` (trinquete:
+  `emitirOrdenDesembolso` ya no diverge de su contrato).

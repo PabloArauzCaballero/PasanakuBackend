@@ -21,23 +21,21 @@ import org.springframework.stereotype.Component;
 @Component
 public class LecturaDeEntregasRepositorio {
 
-    /** La orden viva es la que cuenta {@code uq_orden_desembolso_entrega_viva}. */
-    private static final String VIVA = "o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA')";
-
     public Optional<Detalle> detalle(DSLContext dsl, UUID entregaId) {
         return dsl.fetchOptional(
-                        "SELECT e.id, e.estado, e.grupo_id, e.periodo_id, e.turno_id, e.cupo_id,"
-                                + " e.beneficiario_participante_id, e.fecha_programada, e.metodo_desembolso,"
-                                + " e.monto_bolsa_bruto, e.total_deducciones, e.monto_neto_a_entregar, e.moneda,"
-                                + " e.autorizada_por, e.fecha_autorizacion, e.ejecutada_por,"
-                                + " f.estado AS f_estado, f.monto_pozo, f.monto_confirmado, f.monto_cubierto_mutual,"
-                                + " f.monto_cubierto_empresa, f.monto_pendiente, f.fondeada_por, f.fondeada_en,"
-                                + " o.id AS o_id, o.estado AS o_estado, o.monto AS o_monto, o.creada_en AS o_creada_en"
-                                + " FROM entregas.entrega_fondo e"
-                                + " LEFT JOIN entregas.fondeo_entrega f ON f.entrega_id = e.id"
-                                + " LEFT JOIN entregas.orden_desembolso o ON o.entrega_id = e.id AND "
-                                + VIVA
-                                + " WHERE e.id = ?",
+                        """
+                        SELECT e.id, e.estado, e.grupo_id, e.periodo_id, e.turno_id, e.cupo_id,
+                               e.beneficiario_participante_id, e.fecha_programada, e.metodo_desembolso,
+                               e.monto_bolsa_bruto, e.total_deducciones, e.monto_neto_a_entregar, e.moneda,
+                               e.autorizada_por, e.fecha_autorizacion, e.ejecutada_por,
+                               f.estado AS f_estado, f.monto_pozo, f.monto_confirmado, f.monto_cubierto_mutual,
+                               f.monto_cubierto_empresa, f.monto_pendiente, f.fondeada_por, f.fondeada_en,
+                               o.id AS o_id, o.estado AS o_estado, o.monto AS o_monto, o.creada_en AS o_creada_en
+                          FROM entregas.entrega_fondo e
+                          LEFT JOIN entregas.fondeo_entrega f ON f.entrega_id = e.id
+                          LEFT JOIN entregas.orden_desembolso o
+                                 ON o.entrega_id = e.id AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA')
+                         WHERE e.id = ?""",
                         entregaId)
                 .map(LecturaDeEntregasRepositorio::aDetalle);
     }
@@ -69,35 +67,36 @@ public class LecturaDeEntregasRepositorio {
             Optional<LocalDate> despuesDeFecha,
             Optional<UUID> despuesDeId,
             int limite) {
-        String filtroEstado = estados.isEmpty() ? "TRUE" : "e.estado = ANY (?::varchar[])";
-        String filtroOrden = soloSinOrdenViva
-                ? "NOT EXISTS (SELECT 1 FROM entregas.orden_desembolso o WHERE o.entrega_id = e.id AND " + VIVA + ")"
-                : "TRUE";
-        String cursor = despuesDeFecha.isPresent() ? "(e.fecha_programada, e.id) > (?, ?)" : "TRUE";
-        var parametros = new java.util.ArrayList<Object>();
-        if (!estados.isEmpty()) {
-            parametros.add(estados.toArray(String[]::new));
-        }
-        if (despuesDeFecha.isPresent()) {
-            parametros.add(despuesDeFecha.get());
-            parametros.add(despuesDeId.orElseThrow());
-        }
-        parametros.add(limite);
+        // Una sola consulta fija y parametrizada (sin SQL armado a mano, regla 90.1.12): cada filtro se apaga con su
+        // parametro. La orden viva es la que cuenta uq_orden_desembolso_entrega_viva.
+        String[] filtro = estados.toArray(String[]::new);
+        LocalDate fecha = despuesDeFecha.orElse(null);
+        UUID id = despuesDeId.orElse(null);
         return dsl.fetch(
-                        "SELECT e.id, e.estado, e.grupo_id, e.periodo_id, e.turno_id, e.beneficiario_participante_id,"
-                                + " e.monto_bolsa_bruto, e.monto_neto_a_entregar, e.moneda, e.fecha_programada,"
-                                + " e.autorizada_por,"
-                                + " EXISTS (SELECT 1 FROM entregas.orden_desembolso o WHERE o.entrega_id = e.id AND "
-                                + VIVA
-                                + ") AS con_orden"
-                                + " FROM entregas.entrega_fondo e WHERE "
-                                + filtroEstado
-                                + " AND "
-                                + filtroOrden
-                                + " AND "
-                                + cursor
-                                + " ORDER BY e.fecha_programada, e.id LIMIT ?",
-                        parametros.toArray())
+                        """
+                        SELECT e.id, e.estado, e.grupo_id, e.periodo_id, e.turno_id, e.beneficiario_participante_id,
+                               e.monto_bolsa_bruto, e.monto_neto_a_entregar, e.moneda, e.fecha_programada,
+                               e.autorizada_por,
+                               EXISTS (SELECT 1 FROM entregas.orden_desembolso o
+                                        WHERE o.entrega_id = e.id
+                                          AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA')) AS con_orden
+                          FROM entregas.entrega_fondo e
+                         WHERE (cardinality(CAST(? AS varchar[])) = 0 OR e.estado = ANY (CAST(? AS varchar[])))
+                           AND (NOT CAST(? AS boolean)
+                                OR NOT EXISTS (SELECT 1 FROM entregas.orden_desembolso o
+                                                WHERE o.entrega_id = e.id
+                                                  AND o.estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA')))
+                           AND (CAST(? AS date) IS NULL
+                                OR (e.fecha_programada, e.id) > (CAST(? AS date), CAST(? AS uuid)))
+                         ORDER BY e.fecha_programada, e.id
+                         LIMIT ?""",
+                        filtro,
+                        filtro,
+                        soloSinOrdenViva,
+                        fecha,
+                        fecha,
+                        id,
+                        limite)
                 .map(r -> new Fila(
                         r.get("id", UUID.class),
                         r.get("estado", String.class),

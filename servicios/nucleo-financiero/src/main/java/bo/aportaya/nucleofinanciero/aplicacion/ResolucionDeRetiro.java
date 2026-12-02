@@ -204,11 +204,6 @@ final class ResolucionDeRetiro {
      * otra decision (u otra orden) es AP-CU11-13. Patron de {@code CU13RetenerSaldo}: candado por
      * (aprobador, operacion, clave) y recibo guardado en la misma transaccion que la transicion.
      */
-    public CU11RetirarSaldo.SalidaAprobacion resolverConClave(
-            UUID ordenId, String motivo, String clave, ContextoSesion ctx, boolean autorizar) {
-        return resolverConClave(ordenId, motivo, clave, null, ctx, autorizar);
-    }
-
     /** Con la evidencia step-up del aprobador (B-20): se exige despues del reintento y antes de resolver. */
     public CU11RetirarSaldo.SalidaAprobacion resolverConClave(
             UUID ordenId, String motivo, String clave, String evidenciaMfa, ContextoSesion ctx, boolean autorizar) {

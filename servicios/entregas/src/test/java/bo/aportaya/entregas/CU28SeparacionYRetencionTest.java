@@ -118,7 +118,7 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("R1 · INVALIDO · quien autorizo la entrega no emite su orden: AP-CU22-04 y ninguna orden")
+    @DisplayName("rls · R1 · INVALIDO · quien autorizo la entrega no emite su orden: AP-CU22-04 y ninguna orden")
     void quienAutorizoNoEmite() {
         Caso c = autorizada("6000.00");
 
@@ -130,7 +130,7 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("R1 · CORRECTO · otra persona emite la orden y queda como quien la ejecuto")
+    @DisplayName("rls · R1 · CORRECTO · otra persona emite la orden y queda como quien la ejecuto")
     void otraPersonaEmite() {
         Caso c = autorizada("6000.00");
         ContextoSesion tesoreria = operador(fixtura.usuario());
@@ -144,7 +144,8 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("R1 · LIMITE · la base respalda la regla: ejecutada_por = autorizada_por viola ck_entrega_segregacion")
+    @DisplayName(
+            "rls · R1 · LIMITE · la base respalda la regla: ejecutada_por = autorizada_por viola ck_entrega_segregacion")
     void laBaseRespaldaLaSegregacion() {
         Caso c = autorizada("6000.00");
 
@@ -155,7 +156,8 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("R2 · INVALIDO · entrega sin pozo fondeado: aunque el cliente diga saldoRetenido=true, AP-CU28-04")
+    @DisplayName(
+            "rls · R2 · INVALIDO · entrega sin pozo fondeado: aunque el cliente diga saldoRetenido=true, AP-CU28-04")
     void sinFondeoNoHayRetencionAunqueElClienteLoDiga() {
         // Una entrega del camino anterior (liquidada con importes del pedido, retirado en F1.L2.M09): AUTORIZADA,
         // sin fondeo del pozo. Nada en el servidor afirma que su plata este reservada.
@@ -190,7 +192,7 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("R2 · CORRECTO · pozo fondeado: la orden sale aunque el cliente mande saldoRetenido=false")
+    @DisplayName("rls · R2 · CORRECTO · pozo fondeado: la orden sale aunque el cliente mande saldoRetenido=false")
     void elFondeoEsLaRetencion() {
         Caso c = autorizada("6000.00");
 
@@ -201,7 +203,8 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("B2/B4 · INVALIDO · segunda orden viva con otra clave: AP-CU28-09, mensaje legible, una sola orden")
+    @DisplayName(
+            "rls · B2/B4 · INVALIDO · segunda orden viva con otra clave: AP-CU28-09, mensaje legible, una sola orden")
     void segundaOrdenVivaSaleConSuCodigo() {
         Caso c = autorizada("6000.00");
         ContextoSesion tesoreria = operador(fixtura.usuario());
@@ -216,7 +219,7 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("B2 · LIMITE · reintento con la MISMA clave: misma orden, esNueva=false, una sola fila")
+    @DisplayName("rls · B2 · LIMITE · reintento con la MISMA clave: misma orden, esNueva=false, una sola fila")
     void reintentoIdempotente() {
         Caso c = autorizada("6000.00");
         ContextoSesion tesoreria = operador(fixtura.usuario());
@@ -231,7 +234,7 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
 
     @Test
     @DisplayName(
-            "B3 · CORRECTO · fondear con faltante, completar y autorizar deja tres filas de historial con su autor")
+            "rls · B3 · CORRECTO · fondear con faltante, completar y autorizar deja tres filas de historial con su autor")
     void cadaTransicionDejaSuFila() {
         UUID beneficiario = fixtura.usuario();
         var e = fixtura.escenario(beneficiario);
@@ -258,7 +261,7 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("B3 · INVALIDO · el historial es append-only para svc_entregas: UPDATE y DELETE rechazados")
+    @DisplayName("rls · B3 · INVALIDO · el historial es append-only para svc_entregas: UPDATE y DELETE rechazados")
     void historialInmutable() {
         Caso c = autorizada("6000.00");
 

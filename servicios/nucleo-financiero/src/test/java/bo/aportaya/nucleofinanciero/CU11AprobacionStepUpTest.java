@@ -136,7 +136,7 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("CORRECTO · aprobar con evidencia ADMIN propia: AUTORIZADA y el jti consumido una vez")
+    @DisplayName("rls · CORRECTO · aprobar con evidencia ADMIN propia: AUTORIZADA y el jti consumido una vez")
     void apruebaConEvidencia() {
         var orden = ordenEnRevision("su-ret-1");
         ContextoSesion aprobador = operador();
@@ -152,14 +152,14 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("INVALIDO · sin evidencia (fin de la convivencia): AP-CU11-02 y la orden sigue EN_REVISION")
+    @DisplayName("rls · INVALIDO · sin evidencia (fin de la convivencia): AP-CU11-02 y la orden sigue EN_REVISION")
     void sinEvidencia() {
         var orden = ordenEnRevision("su-ret-2");
         falla(orden.ordenRetiroId(), operador(), null, "AP-CU11-02");
     }
 
     @Test
-    @DisplayName("INVALIDO · evidencia de RETIRO, de otro, firma ajena, otra audiencia o sin MFA: AP-CU11-07")
+    @DisplayName("rls · INVALIDO · evidencia de RETIRO, de otro, firma ajena, otra audiencia o sin MFA: AP-CU11-07")
     void evidenciasInvalidas() {
         var orden = ordenEnRevision("su-ret-3");
         ContextoSesion aprobador = operador();
@@ -172,7 +172,7 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("LIMITE · la misma evidencia en una segunda orden: AP-CU11-07 (un solo uso)")
+    @DisplayName("rls · LIMITE · la misma evidencia en una segunda orden: AP-CU11-07 (un solo uso)")
     void reusoDelJti() {
         var primera = ordenEnRevision("su-ret-4");
         var segunda = ordenEnRevision("su-ret-5");
@@ -184,7 +184,7 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("LIMITE · reintento con la MISMA clave y sin evidencia nueva: el recibo, sin pedir otra firma")
+    @DisplayName("rls · LIMITE · reintento con la MISMA clave y sin evidencia nueva: el recibo, sin pedir otra firma")
     void reintentoIdempotente() {
         var orden = ordenEnRevision("su-ret-6");
         ContextoSesion aprobador = operador();
@@ -198,7 +198,8 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("INVALIDO · el solicitante no se aprueba aunque traiga evidencia valida: AP-CU11-10, nada se gasta")
+    @DisplayName(
+            "rls · INVALIDO · el solicitante no se aprueba aunque traiga evidencia valida: AP-CU11-10, nada se gasta")
     void autoaprobacionAntesQueNada() {
         var orden = ordenEnRevision("su-ret-7");
         UUID solicitante = dsl.fetchValue(
@@ -219,7 +220,7 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("CORRECTO · rechazar tambien es una firma: con evidencia valida, RECHAZADA")
+    @DisplayName("rls · CORRECTO · rechazar tambien es una firma: con evidencia valida, RECHAZADA")
     void rechazarConEvidencia() {
         var orden = ordenEnRevision("su-ret-8");
         ContextoSesion aprobador = operador();

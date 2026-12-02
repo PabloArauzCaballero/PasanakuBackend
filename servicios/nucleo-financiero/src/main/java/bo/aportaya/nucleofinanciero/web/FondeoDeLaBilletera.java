@@ -60,6 +60,9 @@ class FondeoDeLaBilletera {
     private final BandejaDeRetiros bandeja;
     private final BigDecimal desdeCuandoSonDosFirmas;
 
+    private final bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiro;
+    private final jakarta.servlet.http.HttpServletRequest peticion;
+
     @SuppressWarnings("checkstyle:ParameterNumber")
     FondeoDeLaBilletera(
             RecargasConProveedor recargas,
@@ -69,7 +72,11 @@ class FondeoDeLaBilletera {
             OrdenesExistentes existentes,
             SegundoFactor segundoFactor,
             BandejaDeRetiros bandeja,
-            @Value("${aportaya.retiro.doble-aprobacion-desde}") BigDecimal desdeCuandoSonDosFirmas) {
+            @Value("${aportaya.retiro.doble-aprobacion-desde}") BigDecimal desdeCuandoSonDosFirmas,
+            bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiro,
+            jakarta.servlet.http.HttpServletRequest peticion) {
+        this.consultarRetiro = consultarRetiro;
+        this.peticion = peticion;
         this.recargas = recargas;
         this.cu11 = cu11;
         this.cotizaciones = cotizaciones;
@@ -246,5 +253,12 @@ class FondeoDeLaBilletera {
         respuesta.setEstado(SalidaAprobacionRetiro.EstadoEnum.fromValue(salida.estado()));
         respuesta.setAprobadaPor(salida.aprobadaPor());
         return ResponseEntity.ok(respuesta);
+    }
+
+    /** EJEC10 · la orden de retiro por id, con su destino enmascarado; la IP va al rastro de la lectura (90.2.7). */
+    ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRetiro> consultarRetiro(
+            UUID ordenId, ContextoSesion ctx) {
+        bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-11", ordenId.toString());
+        return ResponseEntity.ok(MapeoDeBilletera.retiro(consultarRetiro.ver(ordenId, peticion.getRemoteAddr(), ctx)));
     }
 }

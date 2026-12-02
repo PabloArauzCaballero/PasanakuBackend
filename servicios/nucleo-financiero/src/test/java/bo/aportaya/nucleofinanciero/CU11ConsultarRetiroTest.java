@@ -70,8 +70,9 @@ class CU11ConsultarRetiroTest extends BaseDeBilletera {
         if (horasDeBloqueo != null) {
             // Un cambio de cuenta DESPUES de pedir el retiro: la ventana vuelve a correr (regla 91.3.3).
             dslFixtura.execute(
-                    "UPDATE nucleo_financiero.instrumento_fondeo SET bloqueado_hasta = now() + make_interval(hours => ?)"
-                            + " WHERE id = ?",
+                    """
+                    UPDATE nucleo_financiero.instrumento_fondeo SET bloqueado_hasta = now() + make_interval(hours => ?)
+                    WHERE id = ?""",
                     horasDeBloqueo,
                     instrumento);
         }
@@ -85,13 +86,15 @@ class CU11ConsultarRetiroTest extends BaseDeBilletera {
 
     private int lecturas(UUID consultor) {
         return contar(
-                "SELECT count(*)::int FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                        + " AND tipo_dato = 'CUENTA_BANCARIA' AND operacion = 'LECTURA'",
+                """
+                SELECT count(*)::int FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?
+                   AND tipo_dato = 'CUENTA_BANCARIA' AND operacion = 'LECTURA'""",
                 consultor);
     }
 
     @Test
-    @DisplayName("CORRECTO · el aprobador lee la orden con su destino enmascarado y titular; la lectura queda auditada")
+    @DisplayName(
+            "rls · CORRECTO · el aprobador lee la orden con su destino enmascarado y titular; la lectura queda auditada")
     void leeYAudita() {
         Orden o = enRevision("lee-1", null);
         ContextoSesion aprobador = operador();
@@ -112,7 +115,7 @@ class CU11ConsultarRetiroTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("LIMITE · la cuenta cambio despues del pedido: enfriamiento VIGENTE")
+    @DisplayName("rls · LIMITE · la cuenta cambio despues del pedido: enfriamiento VIGENTE")
     void enfriamientoVigente() {
         Orden o = enRevision("lee-2", 24);
         assertThat(comoServicio(() -> consulta.ver(o.ordenId(), "10.0.0.7", operador()))
@@ -121,7 +124,7 @@ class CU11ConsultarRetiroTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("LIMITE · quien pidio el retiro lo lee (es suyo) pero puedeDecidir=false")
+    @DisplayName("rls · LIMITE · quien pidio el retiro lo lee (es suyo) pero puedeDecidir=false")
     void elSolicitanteNoDecide() {
         Orden o = enRevision("lee-3", null);
         ContextoSesion solicitante = ContextoSesion.de(
@@ -133,7 +136,7 @@ class CU11ConsultarRetiroTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "INVALIDO · otro participante (sin rol privilegiado) no ve la orden ajena: AP-CU11-16 y nada se audita")
+            "rls · INVALIDO · otro participante (sin rol privilegiado) no ve la orden ajena: AP-CU11-16 y nada se audita")
     void otroParticipanteNoVe() {
         Orden o = enRevision("lee-4", null);
         UUID otro = fixtura.usuario();
@@ -143,7 +146,7 @@ class CU11ConsultarRetiroTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("INVALIDO · orden inexistente: AP-CU11-16")
+    @DisplayName("rls · INVALIDO · orden inexistente: AP-CU11-16")
     void inexistente() {
         assertThatThrownBy(() -> comoServicio(() -> consulta.ver(UUID.randomUUID(), "10.0.0.7", operador())))
                 .isInstanceOfSatisfying(

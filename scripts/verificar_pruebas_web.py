@@ -82,7 +82,7 @@ ESTADO = {"OK": "200", "CREATED": "201", "ACCEPTED": "202", "NO_CONTENT": "204"}
 # hoy el cliente usa. Hasta que se decida, la lista impide que crezca.
 DIVERGENCIA_DE_ESTADO = {
     "aportes": ["cobrarAporte", "solicitarReembolso", "registrarDisputa"],
-    "entregas": ["registrarCuentaDestino", "emitirOrdenDesembolso", "anotarRespuestaDesembolso"],
+    "entregas": ["registrarCuentaDestino", "anotarRespuestaDesembolso"],  # EJEC10: emitirOrdenDesembolso declara su 200
     "garantia": [
         "devolverFondo",
         "iniciarDisolucion",
