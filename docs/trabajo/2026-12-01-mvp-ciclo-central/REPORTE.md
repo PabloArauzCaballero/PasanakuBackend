@@ -1,6 +1,6 @@
 # Reporte — Cierre del traspaso y MVP del ciclo central (orquestación por sesiones)
 
-> **AVANCE: 22 / 36 — 61,1 %.** Reanudado el 2026-12-02 (oleadas de nube); integraciones 13 (EJEC-13), 14 (EJEC-16) y 15 (EJEC-17, gates de garantía) en verde en `claude/nice-mayer-29szbv`; nada fusionado a `dev` ni `test`.
+> **AVANCE: 22 / 36 — 61,1 %.** Reanudado el 2026-12-02 (oleadas de nube); integraciones 13 (EJEC-13), 14 (EJEC-16), 15 (EJEC-17, gates de garantía) y 16 (EJEC-14, P-12 descargo por CUMPLIMIENTO) en verde en `claude/nice-mayer-29szbv`; nada fusionado a `dev` ni `test`.
 
 - Fecha: 2026-12-01 → 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Inventario: [INVENTARIO.md](./INVENTARIO.md) · Preguntas: [preguntas.html](./preguntas.html)
 - Rama de integración: `claude/nice-mayer-29szbv` (PR en borrador a `dev`). Ramas pendientes de integrar: ver «A medias».
@@ -30,6 +30,7 @@ Quinta oleada (2026-12-02T21:18Z): EJEC-10d trig_017CpFBnX6MPKbQDEH9ZT32H · EJE
 Integración 15 (INTEG-2, 2026-12-02): EJEC-17 `3ba28bccd` (REV-14 PASS) fusionada con `--no-ff` → `e5209741c`; réplica `ci_pasos.sh` «FALLOS: ninguno», `testBarrido`+`spotlessCheck` de garantía BUILD SUCCESSFUL, esquema ×2 exit 0 (463 tablas). EJEC-17 no tiene fila propia en el PLAN (deuda de la base): avance sin cambios, 22/36.
 2026-12-02T21:29Z: INTEG-2 integró EJEC-17 (integración 15 en verde). EJEC-11 45/45 con ci_pasos 15/15 → REV-11 trig_01WLtqQgYatsqmDTopwpsK3N. EJEC-14 11/11 (R14-01 revertido) → REV-14 2.ª pasada trig_01Eh44TNPDnBxtgHTkrjP4t1. En curso: EJEC-10d (R10-28 hecho, P-25b en esquema), EJEC-13c (3/4), EJEC-8c (test de carrera R8-23 en rojo, reproduce), EJEC-12c (R12-18), REV-7, EJEC-3c.
 2026-12-02T22:09Z: REV-14 2.ª pasada PASS → INTEG-3 integra EJEC-14 trig_01KyzTqCkj7Mj4EtXWSksmCv. REV-7 6.ª FAIL (R7-31 Media: garantía 1.5.0 manda montoQueLaLevanta null y grupos hace new BigDecimal(null); P-27 PASS). REV-11 FAIL (2 Alta: R11H9-01 consumidores en simulado y apps/movil usan operaciones quitadas; R11H9-02 traspasos concurrentes; 3 Media). EJEC-11d corrige REV-11 + R7-31 del lado consumidor trig_01RgAn5E5dv8aERQdcQeV8JF (EJEC-7 se integra después o junto con EJEC-11). EJEC-13d catálogo y ci 15/15 trig_01BSYsLgnJsUMbaj867cCoDH. REV-10 7.ª trig_01Nh6TGx6A9fqAWGtRV3K6aM · REV-8 nueva pasada trig_01LC6mnbWZAumoqkdpeCaxJf · REV-12 4.ª trig_01QsxnAoaCAEP7HPsnhVFZAo.
+Integración 16 (INTEG-3, 2026-12-02): EJEC-14 `042144294` (REV-14 2.ª pasada PASS) fusionada con `--no-ff` → `548d68842`, sin conflictos (el REPORTE del coordinador no se tocó: R14-01 cerrado); réplica `ci_pasos.sh` «FALLOS: ninguno»; garantía test/webTest/integrationTest/testBarrido/spotlessCheck BUILD SUCCESSFUL (206 pruebas, 0 fallos; incluye CU25ResolucionPorCumplimientoTest 4/4 y ResolucionDeDescargoWebTest 6/6); cumplimiento test/webTest/integrationTest BUILD SUCCESSFUL (464, 0 fallos); esquema ×2 exit 0 (463 tablas) y semillas ×2 idempotentes (rol_permiso 176→176; INCUMPLIMIENTO_RESOLVER solo en OFICIAL_CUMPLIMIENTO y ANALISTA_CUMPLIMIENTO); `yarn test:front`: vitest 2301 pruebas en verde tras generar clientes como CI, flutter no instalado (ENVIRONMENT, no cubierto). EJEC-14 no tiene fila propia en el PLAN: avance sin cambios, 22/36.
 Quedan para después de esta tanda: revisiones REV-*, integración en `claude/nice-mayer-29szbv`, EJEC-3 (rebase del móvil) y B-59 (el portal migra a step-up v2).
 
 ## Completado
@@ -132,10 +133,25 @@ $ ./gradlew :servicios:garantia:testBarrido :servicios:garantia:spotlessCheck --
 con 00-arranque.sql + sql/aplicar.sql en 127.0.0.1:5433/pasanaku → testBarrido + spotlessCheck: BUILD SUCCESSFUL · exit=0
 re-ejecución forzada (--rerun) de testBarrido y spotlessJava/spotlessJavaCheck: BUILD SUCCESSFUL · exit=0
 22 / 36 — 61,1 %   (tras integración 15: ninguna fila del PLAN corresponde a EJEC-17, sin cambios de estado)
+$ bash .../ci_pasos.sh   (integración 16, tras EJEC-14 042144294, merge 548d68842)
+FALLOS: ninguno · ci_pasos exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (×2, base nueva integ16, Postgres 16 local :5433, integración 16)
+exit=0 / exit=0 · NOTICE de idempotencia en la 2.ª: 1506 · tablas 463
+$ psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql   (×2, base pasanaku)
+exit=0 / exit=0 · rol_permiso 176 / 176 · INSERT 0 n>0 en la 2.ª: 0 · INCUMPLIMIENTO_RESOLVER → ANALISTA_CUMPLIMIENTO, OFICIAL_CUMPLIMIENTO
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:garantia:{test,webTest,integrationTest,testBarrido,spotlessCheck} --continue
+BUILD SUCCESSFUL in 4m 10s · exit=0 · test 41 · webTest 55 · integrationTest 108 · testBarrido 2 · 0 fallos
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:cumplimiento:{test,webTest,integrationTest} --continue
+BUILD SUCCESSFUL in 1m 30s · exit=0 · test 16 · webTest 92 · integrationTest 356 · 0 fallos
+$ yarn test:front --continue   (sin preparar) → exit 127: flutter/dart ausentes; clientes/angular y simulado/generado sin generar (ENVIRONMENT)
+$ ./gradlew generateOpenApiClients --no-parallel && yarn workspace @aportaya/{tokens,simulado} build && yarn turbo run test:front --continue sin movil/diseno-flutter
+exit=1 solo por simulado (carrera de turbo: ^build reescribe generado/ mientras simulado lee); aislado 5/5 · 430/430 → vitest total 2301 pruebas, 0 fallos
+22 / 36 — 61,1 %   (tras integración 16: ninguna fila del PLAN corresponde a EJEC-14, sin cambios de estado)
 ```
-Índice completo: `evidencia/integracion-{2..15}-*.txt`, `evidencia/plan-status-conciliacion.txt`.
+Índice completo: `evidencia/integracion-{2..16}-*.txt`, `evidencia/plan-status-conciliacion.txt`.
 
 ## No cubierto
+- Integración 16: `flutter test` de `packages/diseno_flutter` y `apps/movil` no corrió (Flutter no instalado en la sesión de nube; ENVIRONMENT). R14-03 (step-up en `INCUMPLIMIENTO_RESOLVER`) y R14-04 (bóveda CU-25 y catálogo `REQUIERE_SESION` desfasados) siguen abiertos como bajas de REV-14.
 - Nada fusionado a `dev`: la CI real de GitHub sobre el conjunto no corrió (solo la réplica local `ci_pasos.sh`).
 - Móvil sin integrar y sin dispositivo Android real; sin prueba visual del conjunto.
 - La 5.ª pasada de REV-10 y las correcciones de EJEC-7/8/12 quedaron sin veredicto por la parada.
@@ -147,6 +163,7 @@ re-ejecución forzada (--rerun) de testBarrido y spotlessJava/spotlessJavaCheck:
 - Trabajo detenido el 2026-12-02 por pedido del usuario (relayado por otra sesión y confirmado por el usuario en esta).
 
 ## Riesgos residuales
+- `yarn test:front` vía turbo tiene una carrera preexistente: `web`/`backoffice` dependen de `^build`, que relanza `simulado#build` y reescribe `packages/simulado/generado/*.json` mientras `simulado#test:front` los lee (en integración 16: «Unexpected end of JSON input»; aislado pasa 430/430). Además `generateOpenApiClients` + `simulado#build` dejan deriva en 6 clientes Dart versionados y en ejemplos del simulado, ya presente antes de EJEC-14. Ver `evidencia/integracion-16-test-front.txt`.
 - El camino del dinero queda **cerrado** (falla cerrado) hasta: integrar EJEC-10 + EJEC-13 + EJEC-11, P-25 y las variables de corte P-28.
 - Desde la fecha de corte del step-up v1, sin el portal migrado (B-59) los operadores no pueden aprobar.
 - Sumas multi-moneda preexistentes en garantía (R7-20/21) siguen en `dev` hasta integrar EJEC-7b corregido.
