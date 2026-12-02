@@ -1,6 +1,6 @@
 # Reporte — EJEC-15 · portal backoffice al step-up v2 (B-59)
 
-> **AVANCE: 3 / 7 — 42,9 %.**
+> **AVANCE: 4 / 7 — 57,1 %.** (la app no compila entera hasta cerrar H3.S1.M2: los pasos todavía llaman a `autorizar` sin evidencia)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec15-portal-stepup-v2`
 - Peldaño de evidencia alcanzado: `TESTED` contra doble (H1, H2: identidad 1.1.0 / nucleo 1.7.0 no integrados); H3 `DISCOVERED`. Sin prueba visual: `VERIFIED_FUNCTIONAL_ONLY` no alcanzado (ver No cubierto)
@@ -11,6 +11,7 @@
 | H1.S1.M1 | `paso-de-seguridad-v2.ts`: el desafío se abre con `proposito=ADMIN` + `audiencia` (derivada del acto) + `acto` + `recurso` + `monto` + `moneda`; atadura fuera de contrato se rechaza sin red; AP-CU04-12 mapeado al campo del código | `yarn ng test --include=src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts --reporters=verbose` | PASS 16/16 **contra doble** (correcto ×2, límite ×5 incl. `999999999999.99` y desafío vencido AP-CU04-08, inválido ×9 incl. 422 AP-CU04-12, 401, 403) · `evidencia/h1-paso-de-seguridad-v2.txt` |
 | H2.S1.M1 | Dominio CU-11: `ataduraDeRetiro` firma `APROBAR_RETIRO`/`RECHAZAR_RETIRO` + orden + **lo solicitado** (de la orden del servidor); `rechazoDeRetiro` manda AP-CU11-02/07 y AP-CU04-* al campo del código y AP-CU11-17 a un mensaje accionable; `evidenciaMfa` en la entrada | `yarn ng test --include=src/app/rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro.spec.ts --reporters=verbose` | PASS 10/10 contra contrato-espejo nucleo 1.7.0 · `evidencia/h2-dominio-retiro.txt` |
 | H2.S1.M2 | Pantalla CU-11: campo de código (`ap-campo-de-firma` sobre `ap-campo-otp`), firma atada antes de aprobar, sin doble envío (un solo desafío en vuelo), evidencia reusada tras respuesta perdida (misma clave, sin otro desafío), rechazo del segundo factor al campo con código borrado y desenlace/motivo conservados, AP-CU11-17 como aviso | `yarn ng test --include='src/app/rutas/operacion/retiros/**/*.spec.ts' --reporters=verbose` · `yarn typecheck` · `yarn lint` | PASS 45/45 (6 archivos, incl. a11y axe) · typecheck y lint exit 0 · `evidencia/h2-pantalla-retiro.txt`, `evidencia/h2-typecheck-lint.txt` |
+| H3.S1.M1 | Dominio de la mesa: `consultar` (`GET /entregas/{id}`, doble de entregas 2.5), `ConsultaDeEntrega` (cargando/hallada/404/503/error), `ataduraDeEntrega` (entrega + **neto**), `autorizar` con `{ evidenciaMfa }`, `EnvioDeMesa.enviarFirmado` (rechazos AP-CU22-13/14, AP-CU28-10/11, AP-CU04-* al código; AP-CU22-22/AP-CU28-14 como aviso) | `yarn ng test --include=src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts --reporters=verbose` | PASS 14/14 contra doble · `evidencia/h3-dominio-mesa.txt` |
 
 ## A medias
 ninguna
@@ -18,13 +19,14 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S1.M1 · H3.S1.M2 · H4.S1.M1 · H4.S1.M2 | TODO | — (en curso en esta sesión) |
+| H3.S1.M2 · H4.S1.M1 · H4.S1.M2 | TODO | — (en curso en esta sesión) |
 
 ## Evidencia
 - `evidencia/h1-paso-de-seguridad-v2.txt` — salida verbose del spec del step-up v2.
 - `evidencia/h2-dominio-retiro.txt` — salida verbose del dominio CU-11.
 - `evidencia/h2-pantalla-retiro.txt` — los 6 specs de retiros (45 pruebas).
 - `evidencia/h2-typecheck-lint.txt` — typecheck y lint del backoffice.
+- `evidencia/h3-dominio-mesa.txt` — dominio de la firma de la mesa (14 pruebas).
 - Clientes: `./gradlew generateOpenApiClients --no-parallel --no-build-cache` exit 0 (como el CI). Efecto colateral: modifica
   6 clientes Dart versionados (`clientes/dart/*`, +70 líneas); se restauraron con `git checkout -- clientes/dart` porque
   están fuera de alcance (anotado como deuda: los Dart commiteados no coinciden con su contrato).
