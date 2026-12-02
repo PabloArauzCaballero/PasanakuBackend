@@ -145,7 +145,13 @@ dc --profile todo up -d --no-build --no-deps identidad >"$TMP/up.log" 2>&1 || { 
 esperar_sano identidad || { log "ERROR: identidad no quedo sana"; exit 9; }
 [ -d "$TMP/pylib/argon2" ] || python3 -m pip install -q --target "$TMP/pylib" argon2-cffi cryptography >/dev/null 2>&1
 IDENTIDAD_CONTENEDOR=aportaya-identidad SECRETOS_DIR="$TMP/secretos" CRYPTO_PYLIB="$TMP/pylib" PG_ENV=/nonexistent \
-  bash despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh 2>&1 | grep -E 'creadas|ERROR' || exit 9
+  bash despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh >"$TMP/cuentas.log" 2>&1
+rc_cuentas=$?
+grep -E 'creadas|ERROR' "$TMP/cuentas.log"
+if [ $rc_cuentas -ne 0 ] || grep -q 'ERROR' "$TMP/cuentas.log"; then log "ERROR: el aprovisionamiento de cuentas de servicio fallo (rc=$rc_cuentas)"; exit 9; fi
+for s in grupos entregas inversiones garantia; do
+  [ -s "$TMP/secretos/$s-cuenta-servicio-test.env" ] || { log "ERROR: falta $TMP/secretos/$s-cuenta-servicio-test.env"; exit 9; }
+done
 # servicios.yml las declara con valor literal vacio: se inyectan con un override TEMPORAL (fuera del repo, modo 600).
 OVR="$TMP/secretos/override.yml"; umask 077; echo "services:" >"$OVR"
 for s in grupos entregas inversiones garantia; do
