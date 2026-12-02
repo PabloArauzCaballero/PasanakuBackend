@@ -1,6 +1,6 @@
 # Reporte — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
 
-> **AVANCE: 35 / 36 — 97,2 %** (`plan_status.py`). La única no hecha es H6.S2.M2, **DESCARTADO**: no hay un tercer bajo de REV-13 aparte de B6, y B6 es de EJEC-10. Sesión de nube 2026-12-02: B7 y B5 re-verificados en la nube; regresión de identidad y auditoría + `ci_pasos.sh` en verde.
+> **AVANCE: 36 / 40 — 90,0 %** (`plan_status.py`). Relevo c (nube 2026-12-02): H7 (R10-26 + R10-31) EN CURSO — H7.S1.M1 HECHO; faltan contrato productor (M2), OpenAPI (M3) y regresión (S2.M1). H6.S2.M2 sigue DESCARTADO.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec13-stepup-v2` (sin PR)
 - Contrato implementado: `docs/auditoria-produccion/contratos/step-up-jwt.md §v2`, tal como está en
@@ -9,6 +9,14 @@
   bóveda/contratos en verde). **No** es `VERIFIED` del camino del dinero: la prueba de contrato corre contra una
   **copia** de los verificadores de EJEC-10 (doble declarado, regla 65), no contra `entregas`/`nucleo-financiero`
   desplegados.
+
+## H7 — R10-26 / R10-31 (relevo c, en curso)
+| ID | Estado | Evidencia |
+|---|---|---|
+| H7.S1.M1 | HECHO — `AtaduraDeEvidencia.ACTOS_SIN_DINERO` (lista blanca cerrada: `VERIFICAR_CUENTA_DESTINO`→`aportaya-entregas`); `StepUpV2Test` 15/15 | `evidencia/h7-m1-dirigidos.txt` |
+| H7.S1.M2 | TODO | — |
+| H7.S1.M3 | TODO | — |
+| H7.S2.M1 | TODO | — |
 
 ## Completado
 
