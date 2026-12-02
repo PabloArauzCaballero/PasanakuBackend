@@ -1,0 +1,23 @@
+# ./gradlew :servicios:garantia:{test,webTest,integrationTest,testBarrido,spotlessCheck} --continue sobre 8038034e6
+# Postgres 16 (mirror.gcr.io) en 127.0.0.1:5433 + 00-arranque.sql + sql/aplicar.sql ×2 (exit 0 / exit 0); TESTCONTAINERS_RYUK_DISABLED=true
+> Task :servicios:garantia:spotlessJava
+> Task :servicios:garantia:spotlessJavaCheck
+> Task :servicios:garantia:spotlessKotlinGradle
+> Task :servicios:garantia:spotlessKotlinGradleCheck
+> Task :servicios:garantia:spotlessCheck
+> Task :servicios:garantia:testClasses
+> Task :servicios:garantia:test
+> Task :servicios:garantia:webTest
+> Task :servicios:garantia:integrationTest
+> Task :servicios:garantia:testBarrido
+BUILD SUCCESSFUL in 3m 45s
+exit=0
+
+# conteos (XML de resultados)
+test 41/0 · webTest 55/0 · integrationTest 108/0 · testBarrido 2/0
+ResolucionDeDescargoWebTest 6/0 · CU25ResolucionPorCumplimientoTest 4/0 · CU25RolRealTest 3/0 · CU25DescargoRolRealTest 6/0
+
+# semillas 10-roles-y-permisos.sql ×2 sobre la base mergeada
+run1: DELETE 0 ×4 · INSERT 0 176 · INSERT 0 34 · INSERT 0 79 · exit=0
+run2: DELETE 0 ×4 · INSERT 0 0 ×3 · exit=0
+roles con INCUMPLIMIENTO_RESOLVER: ANALISTA_CUMPLIMIENTO, OFICIAL_CUMPLIMIENTO · requiere_mfa=t · ORGANIZADOR con el permiso: 0 · duplicados rol_permiso: 0
