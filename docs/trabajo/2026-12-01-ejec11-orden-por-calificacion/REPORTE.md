@@ -1,4 +1,4 @@
-> **AVANCE: 36 / 37 — 97,3 %.** Retomado en la nube el 2026-12-02. P-19 (M1–M3) y B-56 HECHO con pruebas dirigidas; falta la regresión final (H8.S3.M1). Peldaño: **TESTED** en lo cerrado.
+> **AVANCE: 37 / 37 — 100 %.** H8 (decisión P-19 de Pablo y B-56) cerrado en la sesión de nube del 2026-12-02: regresión `--rerun-tasks` de `grupos` y `transparencia` en verde y `ci_pasos.sh` «FALLOS: ninguno». Peldaño del trabajo: **TESTED** (sin recorrido del stack completo; ver «No cubierto»). Quedan abiertas solo decisiones de negocio (A3, A7, P-17.1..4, A8).
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
@@ -48,35 +48,10 @@
 | H8.S1.M2 | El inicio sortea con `SorteoVerificable`, deja `sorteo_turnos` REVELADO + `snapshot_sorteo`, y ordena con esa permutación; reproducible desde lo publicado; semilla cambiada/vacía o snapshot alterado no verifican; el organizador va donde lo pone el sorteo | `./gradlew --no-daemon :servicios:grupos:integrationTest --tests '*CU137*' --tests '*CU69*'` | BUILD SUCCESSFUL · CU137* 24/24 (`CU137DesempateSorteadoTest` 5/5) · CU69* 92/92 · `evidencia/h8-m2-integracion.txt` |
 | H8.S1.M3 | Contrato y docs: `grupos.yaml` (`DetalleDelGrupo.sorteo` trae el sorteo de desempate; `consultarPaqueteDelSorteo` sin `deprecated`), `transparencia.yaml` (`verificarSorteo` sin `deprecated`), ADR-059 §1 y §9, CU-137 (paso 3 + 7 escenarios), CU-61, CU-69 (gherkin ajustado); Postman, catálogo de operaciones y de datos regenerados; el paquete de CU-61 del sorteo de P-19 se verifica con el átomo de `transparencia` y no trae puntajes | `bash ci_pasos.sh` + `integrationTest --tests '*CU137Desempate*'` | FALLOS: ninguno · 6/6 · `evidencia/h8-m3-contrato-y-ci.txt` |
 | H8.S2.M1 | B-56: cada turno de `grupos.turnos_asignados` lleva `titularUsuarioId` (usuario del participante titular); sin usuario el turno no se puede armar ni publicar; pacto v2 copiado idéntico al de EJEC-10 | `./gradlew :servicios:grupos:test --tests '*TurnoAsignadoTest*' :servicios:grupos:integrationTest --tests '*TurnosAsignadosRepositorioTest*' --tests '*CU137*' :servicios:entregas:test --tests '*PactosDeLaEntregaAutomaticaTest*'` | BUILD SUCCESSFUL · 5/5 · 3/3 · 25/25 · 5/5 · `cmp` idéntico · `evidencia/h8-b56.txt` |
+| H8.S3.M1 | Regresión de `grupos` y `transparencia`, `contractTest` de ambos, `entregas` (consumidor del pacto) y réplica de la CI | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check` · `contractTest` · `bash ci_pasos.sh` | BUILD SUCCESSFUL: grupos 141+181+371+2, transparencia 27+55+150+2, 0 fallidos; contrato 3/3 + 4/4; entregas 49/49; FALLOS: ninguno · `evidencia/h8-regresion-y-ci.txt` |
 
 ## A medias
-### H8 — P-19 (sorteo verificable entre quienes no tienen historial) y B-56 (`titularUsuarioId`)
-- Qué anda: H8.S1.M1 — el átomo ordena a quienes no tienen historial por la posición en el sorteo verificable
-  (`DesempateSorteado`, que reusa `SorteoVerificable` de CU-60/CU-61); 9/9 + 5/5 (`evidencia/h8-m1-atomo.txt`).
-- Qué no anda / falta exactamente:
-  - H8.S1.M2: `CU137AsignarOrdenPorCalificacion` YA sortea (semilla `Ids` como CU-60, `SnapshotDeSorteo` del plantel +
-    calendario + reglas) y persiste con `SorteoRepositorio.comprometer`/`guardarSnapshot`/`revelar` (nueva sobrecarga
-    `revelar(..., List<UUID>, ...)`); `CU69IniciarGrupo` pasa `ctx.usuarioId()` como `ejecutado_por`; los 4 tests que
-    construyen `CU137AsignarOrdenPorCalificacion` se adaptaron. **Compila; la regresión de integración NO se corrió.**
-    Falta: correr `:servicios:grupos:integrationTest --tests '*CU137*' --tests '*CU69*'`; agregar la prueba de
-    integración (fila `sorteo_turnos` REVELADO + `snapshot_sorteo`; `DesempateSorteado.verifica` con la semilla
-    publicada = true, con semilla + "x" = false; organizador no queda primero si el sorteo no lo pone primero; los sin
-    historial siguen el orden de la permutación); revisar pruebas que asuman `detalle.sorteo == null` en grupos por
-    calificación (ahora trae el sorteo de desempate) y las de R11-01/borde1b del revisor.
-  - H8.S1.M3: `grupos.yaml` (descripción de `DetalleDelGrupo.sorteo` en grupos por calificación), ADR-059 §desempate,
-    CU-137 (escenarios gherkin para los `@DisplayName` nuevos si `verificar_criterios.py` los exige), quitar
-    `sorteo_turnos`/`snapshot_sorteo` de la contracción pendiente (ahora se usan), Postman/catálogos regenerados.
-  - H8.S2.M1 (B-56): no empezado. Plan: `TurnoAsignado` + `TurnosAsignadosRepositorio` agregan `titularUsuarioId`
-    (`participante.usuario_id`); copiar IGUAL el pacto v2 de `origin/claude/mvp-ejec10-entregas-stepup`
-    (`contratos/pactos/grupos-entregas-turnos-asignados.json`) para que la fusión no choque; `TurnoAsignadoTest` y
-    `TurnosAsignadosRepositorioTest`.
-  - H8.S3.M1: regresión `--rerun-tasks` de grupos/transparencia y `ci_pasos.sh` (copia en la evidencia de EJEC8).
-- Dónde quedó: rama `claude/mvp-ejec11-orden-por-calificacion`, commit WIP; el código compila
-  (`:servicios:grupos:test` dirigido en verde). La sesión se detuvo por orden de la coordinadora: corría en la Mac de
-  Pablo y se relanza en la nube. Ambigüedad nueva A8: el empate entre quienes SÍ tienen historial con el mismo puntaje
-  sigue por fecha de ingreso (P-19 solo decide sobre quienes no tienen historial); confirmar con Pablo. P-17.1..4 sin
-  tocar. Riesgo residual registrado: compromiso y revelado van en la misma transacción del inicio (protege contra
-  alterar el resultado después; no contra la plataforma que genera la semilla; el organizador no la elige ni la ve).
+Ninguna.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -84,7 +59,9 @@
 | A3 traspaso ordinario (CU-64) lleva el turno al entrante | `DECISION_REQUIRED` | Pablo: ¿se limita a quien tenga calificación igual o mejor? |
 | A7 grupos CONFORMADO sin sorteo al 2026-12-02 | `DECISION_REQUIRED` | Pablo: asignarles orden por calificación (operación de backoffice) o cancelarlos |
 | App y portal | TODO (otra sesión) | Inventario abajo |
-| Contracción (borrar `CU60Sortear`, `CU62Permutar`, `CU64TraspasoPorSubasta`, `sorteo_turnos`, `snapshot_sorteo`, `solicitud_permuta`) | TODO | Cuando app y portal suelten las rutas 410 (regla 98.1.3) |
+| Contracción (borrar `CU60Sortear`, `CU62Permutar`, `CU64TraspasoPorSubasta`, `solicitud_permuta`; **ya no** `sorteo_turnos` ni `snapshot_sorteo`, que desde P-19 guardan el sorteo de desempate) | TODO | Cuando app y portal suelten las rutas 410 (regla 98.1.3) |
+| P-17.1..P-17.4 (A2 permuta/subasta en grupos ya sorteados, A3 traspaso, A6 la última firma no conforma, A7 grupos CONFORMADO sin sorteo) | `DECISION_REQUIRED` | Pablo. Comportamiento actual intacto en esta sesión |
+| A8 empate entre quienes SÍ tienen historial y el mismo puntaje | `DECISION_REQUIRED` | Pablo: hoy sigue por fecha de ingreso y número de cupo; P-19 solo decidió sobre quienes no tienen historial |
 
 ## Diseño (resumen)
 - **Saltos:** organizador → `grupos` `POST /grupos/{id}/inicio` → (fuera de la transacción) `grupos` → `transparencia`
@@ -99,18 +76,21 @@
 
 ## Cambios de contrato
 - `grupos.yaml` 1.0.0 → **2.0.0, INCOMPATIBLE** (REV-11 R11-04: seis operaciones vivas pasan a 410 y la última firma deja de conformar; las rutas conviven deprecadas hasta que app y portal las suelten; el despliegue se coordina con ellos, regla 96.4.3). Agrega: `DetalleDelGrupo.ordenDeCobro` (`OrdenDeCobro`, `MiCalificacion`,
-  `FactorDeMiCalificacion`); deprecados `puedeSortear` (siempre false), `sorteo` (solo sorteados),
+  `FactorDeMiCalificacion`); deprecados `puedeSortear` (siempre false),
   `EntradaGrupo.modalidadTurnos` (ya no obligatorio, ignorado), `SalidaFirmaDeReglamento.grupoConformado` (siempre
-  false), `consultarPaqueteDelSorteo`; **410** con respuesta `Retirada`: `comprometerSorteo`/`revelarSorteo`
+  false); P-19: `sorteo` trae también el sorteo de desempate de los grupos por calificación y
+  `consultarPaqueteDelSorteo` deja de estar deprecada; **410** con respuesta `Retirada`: `comprometerSorteo`/`revelarSorteo`
   (`AP-CU60-13`), `solicitarPermuta` (`AP-CU62-06`), subastabilidad/elegibilidad/traspaso por subasta (`AP-CU64-07`);
   `iniciarGrupo` documenta `AP-CU137-01/02`.
 - `transparencia.yaml` 1.0.0 → 1.1.0 (compatible, solo agrega y depreca): `consultarCalificacionesParaOrden` (+ `CalificacionParaOrden`,
-  `FactorDeCalificacion`); `verificarSorteo` deprecada (solo sorteos históricos).
+  `FactorDeCalificacion`); `verificarSorteo` vigente (P-19: sorteos históricos y sorteo de desempate).
+- Pacto `contratos/pactos/grupos-entregas-turnos-asignados.json` v1 → **v2** (B-56, copia idéntica del de EJEC-10):
+  `turnos[].titularUsuarioId`, opcional para el consumidor; `grupos` ya lo emite.
 
 ## Inventario para app y portal (otra sesión)
 - **App (`apps/movil`)**: retirar `dominio/cu60_sortear_turnos.dart`, `pantalla_sorteo_vista.dart`, `pantalla_turno.dart`
-  (revelar), `dominio/cu62_solicitar_permuta.dart` + `pantalla_permuta.dart`, `dominio/cu61_verificar_sorteo.dart` +
-  `pantalla_verificar_sorteo.dart`; rutas `/pasanaku/grupos/:id/sorteo`, `/pasanaku/sorteos/:id/verificar`,
+  (revelar), `dominio/cu62_solicitar_permuta.dart` + `pantalla_permuta.dart` (P-19: **conservar** `dominio/cu61_verificar_sorteo.dart` +
+  `pantalla_verificar_sorteo.dart` y la ruta `/pasanaku/sorteos/:id/verificar`, enlazada desde `detalle.sorteo.sorteoId`); rutas `/pasanaku/grupos/:id/sorteo`, `/pasanaku/sorteos/:id/verificar`,
   `/pasanaku/sorteos/:id/turno` (`rutas.dart`, `rutas_operacion.dart`, `seccion_del_grupo.dart`); dejar de usar
   `puedeSortear`, `grupoConformado`, `modalidadTurnos`/`SORTEO_ALEATORIO` (`cu20_crear_grupo.dart`,
   `organismos_crear_grupo.dart`, `pantalla_crear_grupo.dart`, `opciones_de_grupo.dart`, `textos.dart`). Nuevo: pantalla
@@ -145,6 +125,13 @@ resultado, 4 turnos, 4 fotos, **1** `grupos.turnos_asignados`, transparencia con
 ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorteo.
 
 ## No cubierto
+- **P-19 de punta a punta entre servicios:** la verificación pública del sorteo de desempate se probó con el paquete real
+  de `grupos` (`ConsultasRepositorio.paqueteDelSorteo`) y el MISMO átomo que usa `transparencia` (`SorteoVerificable`),
+  no con `transparencia` llamando por HTTP a `grupos` en el stack levantado.
+- **B-56 contra el consumidor real:** `entregas` de esta rama sigue en v1 (el consumidor v2 está en EJEC-10, sin
+  fusionar); acá solo se verificó que la carga lleva el campo y que las pruebas del pacto de `entregas` siguen en verde.
+- **Garantía del sorteo de desempate:** compromiso y revelado van en la misma transacción; protege contra cambiar el
+  resultado después, no contra quien genera la semilla (la plataforma). El organizador no la elige ni la ve antes.
 - **Integración real `grupos` ↔ `transparencia`**: en las pruebas del inicio `transparencia` es un doble declarado
   (`DobleDeCalificaciones`); el cliente real se probó contra un servidor HTTP del JDK y el pacto contra el OpenAPI y la
   ruta (con el caso mockeado). No se levantó el stack (Kafka, gateway, identidad emitiendo el token de servicio).
@@ -158,6 +145,20 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
   el `AP-DOM-01` del paquete (B2 de EJEC-8) siguen siendo ajenos y no se corrigieron acá.
 
 ## Desvíos del plan
+- **Sesión de nube (H8):** Docker no estaba corriendo; se levantó `dockerd` en el contenedor, `postgres:16`,
+  `apache/kafka:3.8.1` y `testcontainers/ryuk` se bajaron de `mirror.gcr.io` (Docker Hub respondió 429) y se
+  re-etiquetaron; `generateJooq` se alimentó con un Postgres en `127.0.0.1:5433` con `sql/aplicar.sql` (rc 0), como la CI;
+  `TESTCONTAINERS_RYUK_DISABLED=true`. Se trabajó en un worktree (`/home/user/ejec11`) porque el checkout principal
+  tenía `gradlew.bat` marcado como modificado por renormalización de fin de línea (guardado en `git stash`, no tocado).
+- **H8.S1.M2:** dos pruebas de CU-69 asumían el comportamiento anterior (sin sorteo tras iniciar; CU-60 pudiendo
+  comprometer después). Clasificación `TEST_BUG` por cambio intencional: `CU69FirmaYSorteoTest` ahora exige que el
+  detalle traiga el sorteo REVELADO; `CU69AceptacionDelReglamentoTest` sigue exigiendo `AP-CU60-05` con 7 firmas y ahora
+  exige `AP-CU60-02` con 8 sin alterar el sorteo del inicio (gherkin de CU-69 ajustado igual). `sinHistorialAlFinal`
+  pasaba por azar (50 %) afirmando el orden por fecha: ahora exige el orden de la permutación publicada.
+- **H8.S3.M1:** `CU69IngresoCerradoTest` llegó a 301 líneas (gate de 300) por el constructor ampliado en M1; se acortó con
+  imports.
+- **H8.S1.M3:** se tocaron CU-61 y `transparencia.yaml` (descripción y `deprecated`) además de lo previsto: la
+  verificación pública es el mecanismo existente que P-19 pide reusar.
 - **A6 (no previsto):** se quitó la conformación automática en la última firma (`CU69FirmarReglamento`): sin sorteo,
   ese camino dejaba grupos sin orden y sin cuota 1. Microtarea H4.S1.M7.
 - **Pacto (no previsto):** H3.S1.M4, exigido por la regla 98.1.4.
@@ -190,10 +191,18 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
 - REV-11 R11-01 (sin nadie con historial, el organizador cobra primero porque entró primero y tiene el cupo 1) y R11-05
   (A3/A7): **no se tocaron**; la orquestadora las consulta con el usuario. R11-09 (0.00 con historial antes que sin
   historial) es el literal de la regla: documentado como intencional en ADR-059 y CU-137.
-- A1 sin historial: por fecha de ingreso y después número de cupo (supuesto del usuario).
+- A1 **resuelta por P-19** (Pablo, 2026-12-02, vinculante): entre quienes no tienen historial manda un sorteo verificable
+  (el de CU-60/CU-61, `DesempateSorteado`), no la fecha de ingreso; el organizador sin posición especial. Esto también
+  resuelve P-19b. R11-01 de REV-11 (organizador primero sin historial) queda cerrado por esta decisión.
 - A2 permuta y subasta retiradas para todos los grupos, también los sorteados antes.
 - A3 `DECISION_REQUIRED` traspaso ordinario y turno temprano.
-- A4 CU-61 deprecado, solo sorteos históricos; el orden nuevo no tiene verificación pública (expondría puntajes).
+- A4 (reemplazada por P-19) CU-61 y el paquete del sorteo **dejan de estar deprecados**: verifican también el sorteo de
+  desempate de cada inicio, que baraja el plantel completo y no expone puntajes ni quién tiene historial (A9).
+- A9 (supuesto de esta sesión, confirmar con Pablo): se quitó `deprecated` de `consultarPaqueteDelSorteo` y
+  `verificarSorteo` sin subir versión mayor (cambio compatible; `grupos.yaml` 2.0.0 y `transparencia.yaml` 1.1.0 aún no
+  se publicaron). `CU60Sortear` (sin ruta HTTP) ya no puede comprometer un sorteo en un grupo iniciado (`AP-CU60-02` por
+  `uq_sorteo_grupo`).
+- A8 `DECISION_REQUIRED`: empate con historial y mismo puntaje sigue por fecha de ingreso (ver Pendiente).
 - A5 el orden se fija antes de la cuota 1 y de la aceptación de la versión nueva del reglamento.
 - A6 la última firma ya no conforma el grupo.
 - A7 `DECISION_REQUIRED` grupos CONFORMADO sin sorteo al 2026-12-02.
