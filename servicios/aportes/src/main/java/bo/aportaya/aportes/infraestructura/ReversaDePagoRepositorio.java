@@ -19,6 +19,21 @@ import org.springframework.stereotype.Component;
 public class ReversaDePagoRepositorio {
 
     /**
+     * R8-27 · marca durable (append-only, en {@code aportes.evento_consumido} con {@code id_evento = pagoId}) de un pago cuya
+     * transaccion de billetera {@code nucleo} ya reverso pero que aca quedo NO_REVERTIBLE: la plata ya volvio, asi que ningun
+     * reembolso de ese pago se puede ejecutar ({@code PagoRepositorio.ejecutarReembolso} la exige ausente en su escritura).
+     */
+    public static final String MARCA_PAGO_NO_APLICADO = "aportes.transacciones-reversadas.pago-no-aplicado";
+
+    /** R8-27 · si el pago tiene la marca de reversa no aplicada; solo para elegir el mensaje del rechazo. */
+    public static boolean conReversaNoAplicada(DSLContext dsl, UUID pagoId) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from(DSL.table(DSL.name("aportes", "evento_consumido")))
+                .where(DSL.field("id_evento", UUID.class).eq(pagoId))
+                .and(DSL.field("consumidor", String.class).eq(MARCA_PAGO_NO_APLICADO)));
+    }
+
+    /**
      * El pago VIGENTE ({@code ACREDITADO}) de la obligacion con exactamente ese importe y esa moneda. Si hay varios
      * iguales, el mas reciente (orden determinista): el estado y el saldo de la cuota quedan iguales con cualquiera; la
      * eleccion es la ambiguedad A9-1 del PLAN de EJEC8 (H9).

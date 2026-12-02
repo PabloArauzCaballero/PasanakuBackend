@@ -49,20 +49,23 @@ class CU14ReversaConReembolsoSolicitadoTest extends BaseDeReversaDeAporte {
                 .hasMessageContaining("volvio a la billetera");
 
         assertThat(historialDe(solicitud.reembolsoId())).isZero();
-        assertThat(eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId())).isZero();
+        assertThat(eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId()))
+                .isZero();
         assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("500.00");
         assertThat(estadoDe(c.obligacion())).isEqualTo("PAGADO");
     }
 
     @Test
-    @DisplayName("rechaza · un segundo reembolso pedido DESPUES de la reversa no aplicada tampoco se ejecuta; la marca es"
-            + " una sola por pago aunque la reversa llegue dos veces con otro evento")
+    @DisplayName(
+            "rechaza · un segundo reembolso pedido DESPUES de la reversa no aplicada tampoco se ejecuta; la marca es"
+                    + " una sola por pago aunque la reversa llegue dos veces con otro evento")
     void segundoReembolsoTampoco() {
         Caso c = pagado("500.00", 10);
         solicitar(c, "100.00");
         var r = reverso(c.obligacion(), "500.00");
         assertThat(revertir(r).resultado()).isEqualTo(Resultado.NO_REVERTIBLE);
-        assertThat(revertir(reversoDe(r.transaccionOriginalId(), c.obligacion(), "500.00")).resultado())
+        assertThat(revertir(reversoDe(r.transaccionOriginalId(), c.obligacion(), "500.00"))
+                        .resultado())
                 .isEqualTo(Resultado.NO_REVERTIBLE);
         var otro = solicitar(c, "50.00");
 
@@ -79,8 +82,9 @@ class CU14ReversaConReembolsoSolicitadoTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("compensa · sin reversa no aplicada el reembolso de otro pago se sigue ejecutando: la marca es por pago,"
-            + " no por obligacion ni global")
+    @DisplayName(
+            "compensa · sin reversa no aplicada el reembolso de otro pago se sigue ejecutando: la marca es por pago,"
+                    + " no por obligacion ni global")
     void otroPagoSigueReembolsable() {
         Caso conReversa = pagado("500.00", 10);
         solicitar(conReversa, "100.00");
@@ -93,12 +97,14 @@ class CU14ReversaConReembolsoSolicitadoTest extends BaseDeReversaDeAporte {
 
         assertThat(e.estado()).isEqualTo("EJECUTADO");
         assertThat(pagadoDe(sano.obligacion())).isEqualByComparingTo("400.00");
-        assertThat(eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId())).isEqualTo(1);
+        assertThat(eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId()))
+                .isEqualTo(1);
     }
 
     @Test
-    @DisplayName("concurrencia · A1 reversa||reversa: dos eventos distintos de la MISMA original, la primera abierta; una"
-            + " aplica, la otra YA_REVERTIDO; el saldo baja una vez y sale un solo aporte_revertido")
+    @DisplayName(
+            "concurrencia · A1 reversa||reversa: dos eventos distintos de la MISMA original, la primera abierta; una"
+                    + " aplica, la otra YA_REVERTIDO; el saldo baja una vez y sale un solo aporte_revertido")
     void reversaContraReversa() throws Exception {
         Caso c = pagado("500.00", 10);
         UUID original = UUID.randomUUID();
@@ -130,7 +136,8 @@ class CU14ReversaConReembolsoSolicitadoTest extends BaseDeReversaDeAporte {
         Caso c = pagado("500.00", 10);
         var r = reverso(c.obligacion(), "437.00");
         assertThat(revertir(r).resultado()).isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
-        assertThat(revertir(reversoDe(r.transaccionOriginalId(), c.obligacion(), "437.00")).resultado())
+        assertThat(revertir(reversoDe(r.transaccionOriginalId(), c.obligacion(), "437.00"))
+                        .resultado())
                 .isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
         var fila = dsl.fetchOne(
                 "SELECT valor_nuevo::text FROM comun.bitacora_evento WHERE entidad = ? AND entidad_id = ?",
@@ -138,7 +145,9 @@ class CU14ReversaConReembolsoSolicitadoTest extends BaseDeReversaDeAporte {
                 r.transaccionOriginalId());
 
         assertThat(filasNoAplicadas(r.transaccionOriginalId())).isEqualTo(1);
-        assertThat(fila.get(0, String.class)).doesNotContain("437").doesNotContain(c.usuario().toString());
+        assertThat(fila.get(0, String.class))
+                .doesNotContain("437")
+                .doesNotContain(c.usuario().toString());
     }
 
     private bo.aportaya.aportes.aplicacion.CU19ReembolsarPago.SalidaSolicitud solicitar(Caso c, String monto) {

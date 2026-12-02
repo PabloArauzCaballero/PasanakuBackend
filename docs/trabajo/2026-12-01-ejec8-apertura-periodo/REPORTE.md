@@ -1,4 +1,4 @@
-> **AVANCE: 61 / 66 — 92,4 %.** H11 (sexta pasada de REV-8, R8-27 Media) EN CURSO: rojo de A3 reproducido como test del producto (`CU14ReversaConReembolsoSolicitadoTest`, 2/6 fallan en HEAD); arreglo pendiente. Única microtarea no hecha de H1–H10: H7.S1.M2 DESCARTADO.
+> **AVANCE: 62 / 66 — 93,9 %.** H11 (sexta pasada de REV-8) EN CURSO: **R8-27 corregido a nivel TESTED** — el ataque A3 de REV-8 (reembolso aprobado tras reversa NO_REVERTIBLE) rojo en HEAD y verde después; A1/A2/A4 verdes; CU14*+CU19* 61 tests 0 fallos. Faltan R8-28 (doc), regresión `aportes` y `ci_pasos.sh`. Única microtarea no hecha de H1–H10: H7.S1.M2 DESCARTADO.
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
@@ -16,7 +16,12 @@
 - H11.S1.M1 HECHO: `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaConReembolsoSolicitado*'` en HEAD
   `8d185b3cb` → `6 tests completed, 2 failed` (A3 y segundo reembolso: «Expecting code to raise a throwable»), A1/A2/A4 verdes
   (`evidencia/h11-r8-27-rojo.txt`).
-- Siguiente: H11.S1.M2 (marca por pago + `NOT EXISTS` en la escritura de ejecución).
+- H11.S1.M2 HECHO: CU-14 en NO_REVERTIBLE escribe la marca del **pago** (`aportes.evento_consumido`, `id_evento=pagoId`,
+  consumidor `aportes.transacciones-reversadas.pago-no-aplicado`, append-only, misma transacción, bajo el candado de la
+  obligación). `PagoRepositorio.ejecutarReembolso` exige `NOT EXISTS` de esa marca **en el INSERT** del historial
+  (precondición en la escritura); `aprobar` traduce el rechazo a AP-CU19-01 «La plata de ese pago ya volvio a la billetera».
+  `./gradlew :servicios:aportes:integrationTest --tests '*CU14*' --tests '*CU19*'` → `BUILD SUCCESSFUL`, 61 tests, 0 fallos,
+  `CU14ReversaConReembolsoSolicitadoTest` 6/6 (`evidencia/h11-r8-27-verde.txt`).
 
 ## H10 — Quinta pasada de REV-8 (R8-23, R8-24 Media; R8-25, R8-26 Baja) — relevo c, nube 2026-12-02 — pendiente REV-8
 

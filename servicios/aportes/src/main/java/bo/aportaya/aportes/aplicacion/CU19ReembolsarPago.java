@@ -8,6 +8,7 @@ import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.DisputaPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
+import bo.aportaya.aportes.infraestructura.ReversaDePagoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -29,13 +30,11 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-19 · Reembolsar un pago y atender una disputa.
  *
- * <p>Devolver plata exige **cuatro ojos**: quien aprueba no puede ser quien solicita.
- * Un reembolso es la via mas corta para sacar dinero del sistema con una excusa
- * verosimil, y por eso la separacion de funciones no es formalismo.
+ * <p>Devolver plata exige **cuatro ojos**: quien aprueba no puede ser quien solicita. Un reembolso es la via mas corta
+ * para sacar dinero del sistema con una excusa verosimil, y por eso la separacion de funciones no es formalismo.
  *
- * <p>Al reembolsar, la obligacion **vuelve a estar pendiente por ese importe**. Es lo
- * que hace que el grupo no pierda: si la cuota queda dada por pagada, el faltante lo
- * absorben los demas participantes sin enterarse.
+ * <p>Al reembolsar, la obligacion **vuelve a estar pendiente por ese importe**. Es lo que hace que el grupo no pierda:
+ * si la cuota queda dada por pagada, el faltante lo absorben los demas participantes sin enterarse.
  */
 @Service
 public class CU19ReembolsarPago {
@@ -196,6 +195,9 @@ public class CU19ReembolsarPago {
                 }
                 PagoReembolsable.exigir(
                         pagos.ver(dsl, reembolso.pagoId()).orElseThrow().estado());
+                if (ReversaDePagoRepositorio.conReversaNoAplicada(dsl, reembolso.pagoId())) {
+                    throw PagoReembolsable.devueltoEnLaBilletera(); // R8-27
+                }
                 throw new ErrorDeNegocio(CodigoError.de(19, 3), "Ese reembolso ya no esta solicitado.");
             }
 
@@ -210,10 +212,8 @@ public class CU19ReembolsarPago {
             String estadoNuevo = SaldoDeLaObligacion.estadoSegunSaldo(saldoDespues, vencida);
             obligaciones.revertirPago(dsl, obligacion.id(), reembolso.monto(), estadoNuevo);
 
-            // H5/H7.S6 (carril PR4-seguridad): la aprobacion de un reembolso es una
-            // operacion critica — deja rastro append-only con quien aprobo, sobre que
-            // reembolso, y el estado nuevo. Sin montos de terceros ni tokens: solo lo
-            // que un auditor necesita para reconstruir el hecho.
+            // H5/H7.S6 (PR4-seguridad): operacion critica — rastro append-only con quien aprobo, sobre que reembolso y
+            // el estado nuevo. Sin montos de terceros ni tokens: solo lo que un auditor necesita.
             auditoria.registrar(
                     dsl,
                     "reembolso",

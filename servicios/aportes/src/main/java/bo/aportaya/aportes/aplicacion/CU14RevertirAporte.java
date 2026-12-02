@@ -132,7 +132,9 @@ public class CU14RevertirAporte {
                 return noAplicada(dsl, e, Resultado.OBLIGACION_INEXISTENTE, Optional.empty(), ahora);
             }
             // R8-24 · la marca por original se LEE aca (bajo el candado) y se ESCRIBE solo si la reversa se aplica: un
-            // reverso que no se aplica no queda sellado y se puede reprocesar cuando operaciones destrabe la causa.
+            // reverso que no se aplica no queda sellado. R8-28 · el destrabe es MANUAL: no hay caso de uso de
+            // reproceso;
+            // solo un evento con otro eventoId de la misma original lo reaplica (nucleo emite uno por reversa).
             if (reversas.originalYaAplicada(dsl, porOriginal(e.transaccionOriginalId()), CONSUMIDOR_POR_ORIGINAL)) {
                 return sinEfecto(Resultado.YA_REVERTIDO);
             }
@@ -217,6 +219,12 @@ public class CU14RevertirAporte {
      */
     private Salida noAplicada(
             org.jooq.DSLContext dsl, TransaccionReversada e, Resultado r, Optional<UUID> pagoId, OffsetDateTime ahora) {
+        if (r == Resultado.NO_REVERTIBLE) {
+            // R8-27 · la plata de este pago ya volvio a la billetera: se marca el PAGO (bajo el candado de la
+            // obligacion,
+            // en esta transaccion) y la ejecucion de cualquier reembolso suyo exige que la marca no exista.
+            consumidos.registrar(dsl, pagoId.orElseThrow(), ReversaDePagoRepositorio.MARCA_PAGO_NO_APLICADO);
+        }
         if (consumidos.registrar(dsl, porOriginal(e.transaccionOriginalId()), CONSUMIDOR_NO_APLICADA)) {
             auditoria.registrar(
                     dsl,
