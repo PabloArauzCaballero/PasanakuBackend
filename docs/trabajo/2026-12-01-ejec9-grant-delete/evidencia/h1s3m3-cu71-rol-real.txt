@@ -1,0 +1,16 @@
+## ANTES — sql/00_base/03_permisos.sql de dev (da44e755), sin GRANT DELETE
+$ ./gradlew :servicios:transparencia:integrationTest --tests '*CU71RecalcularRolRealTest'   -> EXIT=1
+2 tests completed, 2 failed
+BUILD FAILED in 32s
+suite bo.aportaya.transparencia.CU71RecalcularRolRealTest: tests=2 skipped=0 failures=2 errors=0
+  FAILED  Con el permiso de borrado, la política de fila sigue mandando: una sesión de participante con el rol real no borra el puntaje de nadie
+          ERROR: permission denied for table componente_score
+  FAILED  Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio · Entonces queda un solo puntaje, con los componentes del último cálculo, y los eventos intactos
+          ERROR: permission denied for table componente_score
+
+## DESPUÉS — sql/ de esta rama (4 GRANT DELETE en 03_permisos.sql)
+$ ./gradlew :servicios:transparencia:integrationTest --tests '*CU71RecalcularRolRealTest'   -> EXIT=0
+BUILD SUCCESSFUL in 23s
+suite bo.aportaya.transparencia.CU71RecalcularRolRealTest: tests=2 skipped=0 failures=0 errors=0
+  PASSED  Con el permiso de borrado, la política de fila sigue mandando: una sesión de participante con el rol real no borra el puntaje de nadie
+  PASSED  Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio · Entonces queda un solo puntaje, con los componentes del último cálculo, y los eventos intactos
