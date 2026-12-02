@@ -45,4 +45,7 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private bo.aportaya.entregas.aplicacion.ConsultarDesembolsos consultarDesembolsos;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarEntregas consultarEntregas;
 }
