@@ -1,0 +1,6 @@
+dev aplicar exit=0
+dev sql/60_semillas/sembrar.sql exit=0
+dev sql/61_dev/sembrar_dev.sql exit=0
+58739ac5
+58739ac5 aplicar 1a exit=0
+58739ac5 aplicar 2a exit=0

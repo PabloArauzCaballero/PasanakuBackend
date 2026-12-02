@@ -1,6 +1,11 @@
 # INFORME — REV1: revisión de EJEC1 (B-01 reembolso 0.00 · B-02 `clave_idempotencia`)
 
-> **TERCERA VUELTA, ADENDA (EJEC1 @ `2598aa18`): APROBADO CON OBSERVACIONES.** R3-01 **cerrado**: la CI replicada da
+> **CUARTA PASADA (EJEC1 @ `58739ac5`): APROBADO.** No queda nada de severidad Media o superior: R3-02, R3-03 y R3-05
+> **cerrados y reproducidos**. CI replicada `FALLOS: ninguno`; regresión `--rerun-tasks` 1714/1714. Quedan: Baja R3-04
+> (registrada), R1-08b (registrada), R4-01 (Baja, nueva) y la **decisión P-12** (quién resuelve el descargo), que deja hoy
+> `resolverDescargo` sin un rol que pueda usarlo en producción. § Cuarta pasada.
+>
+> TERCERA VUELTA, ADENDA (EJEC1 @ `2598aa18`): APROBADO CON OBSERVACIONES.** R3-01 **cerrado**: la CI replicada da
 > `FALLOS: ninguno` (16/16) y aportes/tarifas/garantía con `--rerun-tasks` dan 775/775. Quedan abiertas: Media 2 (R3-02, R3-03) · Baja 2 (R3-04, R3-05).
 >
 > TERCERA VUELTA (EJEC1 @ `f87d0c42`): RECHAZADO por R3-01 (la CI quedaba en rojo:
@@ -340,3 +345,49 @@ FALLA · patrones prohibidos: [CU33TopeConcurrenteTest.java:67, CU33Idempotencia
 
 Siguen abiertos (sin cambios en esta adenda): **R3-02** (Media, oráculo del listado B-39), **R3-03** (Media,
 preexistente, descargo sin RLS), **R3-04** y **R3-05** (Baja), A5 y A6 pendientes de Pablo.
+
+
+---
+
+# Cuarta pasada — EJEC1 @ `58739ac5` (cambios desde `2598aa18`: `266fd42e`, `ce42a7bf`, `58739ac5`)
+
+- Entorno: PostgreSQL 16 en :5433 (dev + semillas → 58739ac5, aplicado 2 veces con exit 0). Evidencia en `evidencia4/`.
+- **Corrección de la tercera vuelta:** `ci_pasos.sh` tiene **15** pasos, no 16 (conté como paso un encabezado que imprime
+  `verificar_maqueta.py`). Lo que reporté como «16/16» y «los otros 15» son 15/15 y «los otros 14».
+
+| Ítem | Veredicto | Evidencia |
+|---|---|---|
+| **CI replicada** | **PASS** | `ci_pasos.sh` sobre una copia limpia de 58739ac5: 15/15 `exit=0`, `FALLOS: ninguno`, árbol limpio (`ci_pasos.txt`) |
+| **Regresión 5 servicios** `--rerun-tasks` | **PASS 1714/1714** | aportes 390 · tarifas 206 · garantía 194 · nucleo-financiero 733 · entregas 191 (`regresion-resumen.txt`) |
+| **R3-03 / B-45** RLS del descargo, historial y evidencia (R-GAR-16) | **CERRADO · PASS** | Con `svc_garantia` (`r303-descargo-rls.txt`): **mi UPDATE a ACEPTADO de la tercera vuelta → `UPDATE 0`**, el descargo sigue `PRESENTADO`; el imputado lo ve (1) y presenta (INSERT `PRESENTADO` → 1); no puede insertarlo `ACEPTADO` ni escribir el historial (`violates row-level security policy`); otro participante ve 0. **El resolutor legítimo para la RLS (BACKOFFICE) resuelve → `UPDATE 1`**; BACKOFFICE poniendo al imputado como resolutor → `R-GAR-16: el imputado no puede resolver su propio descargo`. Tests suyos `CU25RolRealTest` (R3-03) PASS |
+| **R3-02 / B-46** listado estricto | **CERRADO · PASS** | Mis dos tests de la tercera vuelta, re-corridos sin cambios: `inexistente -> VACIO (404)` y `ajena SIN obligaciones -> 404 · ajena CON obligaciones -> 404`, 2/2 PASS (`rev4-r302-resumen.txt`). La propia participación sin obligaciones también da 404: queda declarado en el contrato (`aportes.yaml`) y como R3-02b en su REPORTE |
+| **R3-05** adaptador real de `grupos` | **CERRADO · PASS** | `HechosDeGruposPorHttpTest` 9/9 (200, «no es del usuario», 4xx, **5xx → vacío y no `AP-DOM-01`**, **cuerpo roto, vacío o incompleto → vacío**, apagado, lento con timeout, circuito abierto tras 5xx, campos de más). `Respuesta` con `Boolean`: un campo ausente no se completa con `false` |
+| R3-04 · R1-08b | **Registrados** (Baja) | Sin cambios de código; constan en su REPORTE |
+
+## Hallazgo nuevo
+
+### R4-01 · **Baja** · el trigger de R-GAR-16 solo frena si su función la posee un rol que saltea la RLS
+- `fn_gar_descargo_no_autoresuelto` es `SECURITY DEFINER` y lee `registro_incumplimiento`, que tiene `FORCE ROW LEVEL SECURITY`
+  con políticas `TO rol_aplicacion`. En esta base el dueño es `pasanaku` (`rolsuper = t`, `rolbypassrls = t`) y funciona.
+  Lo probé con un dueño **sin** superusuario ni BYPASSRLS, en una transacción que se deshace: la lectura devuelve NULL y
+  BACKOFFICE registra al imputado como resolutor → **`UPDATE 1`** (`r303-descargo-rls.txt`, final). El repo no fija el dueño
+  (`OWNER TO`), así que depende de con qué usuario se ejecute `aplicar.sql` en cada entorno.
+- Corrección: fijar `ALTER FUNCTION … OWNER TO` un rol con BYPASSRLS (o darle a ese dueño una política de lectura) y un
+  test que afirme `rolbypassrls` del dueño. Mientras tanto la RLS de UPDATE sigue impidiendo que el imputado se resuelva a
+  sí mismo; el trigger es la segunda barrera, contra un rol privilegiado.
+
+## Decisión pendiente que hay que mirar (no es un hallazgo de EJEC1)
+
+**P-12 — quién resuelve el descargo.** `resolverDescargo` exige `GRUPO_ADMINISTRAR`, que en las semillas solo tiene
+`ORGANIZADOR` (`10-roles-y-permisos.sql:165`). Con `app.rol = ORGANIZADOR`: expediente visible **0**, descargo visible
+**0**, `UPDATE` **0** (`r303-descargo-rls.txt` § 3). Los roles que la RLS deja resolver (BACKOFFICE, CUMPLIMIENTO, AUDITOR)
+no tienen `GRUPO_ADMINISTRAR`. Así, **en producción ningún rol puede usar `resolverDescargo` de punta a punta**, y un
+descargo presentado no se resuelve nunca: eso afecta el debido proceso (regla 91.4). Ya era así antes, porque
+`registro_incumplimiento` negaba al organizador, y B-45 lo extiende a las tablas hijas. La ejecutora lo declaró
+`DECISION_REQUIRED`. Hay que decidirlo antes de exponer el flujo: dar `INCUMPLIMIENTO_RESOLVER` a un rol privilegiado y
+cambiar el `@Permiso`, o abrir la RLS al organizador del grupo.
+
+## No cubierto (cuarta pasada)
+- `grupos` real (la pertenencia sigue contra el doble y el adaptador contra un servidor simulado).
+- El dueño de las funciones en los entornos reales (R4-01).
+- HTTP de punta a punta y Kafka.

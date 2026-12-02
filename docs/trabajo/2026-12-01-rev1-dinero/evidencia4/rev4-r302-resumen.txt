@@ -1,0 +1,5 @@
+REV3 inexistente -> VACIO (la web responde 404)
+REV3 ajena SIN obligaciones -> 404 · ajena CON obligaciones -> 404
+PASS  CU21ObligacionesDelParticipanteTest :: REV3 · listar abiertas de un participanteId INEXISTENTE: ¿404 (vacio) como la ajena, o 200 con pagina vacia?  (0.656s)
+PASS  CU21ObligacionesDelParticipanteTest :: REV3 · oraculo: participacion AJENA sin obligaciones vs AJENA con obligaciones -> ¿misma respuesta?  (0.228s)
+TOTAL: 2 · PASS 2 · FAIL 0 · SKIP 0
