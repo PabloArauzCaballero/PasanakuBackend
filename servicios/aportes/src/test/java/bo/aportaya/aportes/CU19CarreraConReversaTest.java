@@ -140,7 +140,8 @@ class CU19CarreraConReversaTest extends BaseDeReversaDeAporte {
                 .isZero();
         assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("500.00");
         assertThat(estadoDe(c.obligacion())).isEqualTo("PAGADO");
-        assertThat(eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId())).isZero();
+        assertThat(eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId()))
+                .isZero();
     }
 
     private int reembolsosVivosSobreReversados(UUID obligacion) {

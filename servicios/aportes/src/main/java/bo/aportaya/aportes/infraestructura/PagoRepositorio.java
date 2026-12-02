@@ -175,11 +175,7 @@ public class PagoRepositorio {
         return Dinero.de(total, moneda);
     }
 
-    /**
-     * R8-23 · la solicitud se escribe con la precondicion EN la escritura (regla 96.3.2): solo si el estado vigente del
-     * pago (ultima fila de su historial, R-BIL-30) sigue {@code ACREDITADO} o {@code CONCILIADO}. Vacio si no: entre la
-     * lectura y el INSERT una reversa CU-14 o una compensacion pudieron dejarlo {@code REVERSADO}.
-     */
+    /** R8-23 · precondicion EN la escritura (96.3.2): solo si el pago sigue vigente; vacio si quedo REVERSADO. */
     public Optional<UUID> solicitarReembolso(
             DSLContext dsl,
             UUID pagoId,

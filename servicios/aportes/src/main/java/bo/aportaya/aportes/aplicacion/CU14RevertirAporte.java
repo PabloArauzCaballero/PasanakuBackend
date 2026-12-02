@@ -185,7 +185,8 @@ public class CU14RevertirAporte {
                             .formatted(o.id(), e.transaccionOriginalId()),
                     "Reversa CU-14 de la billetera (P-22)",
                     ahora);
-            // R8-25 · el hecho sale por outbox en la MISMA transaccion (como aporte_compensado): la cuota volvio a deberse.
+            // R8-25 · el hecho sale por outbox en la MISMA transaccion (como aporte_compensado): la cuota volvio a
+            // deberse.
             // Que alguien avise a la persona o que el recargo espere ese aviso es DECISION_REQUIRED (Pablo); hoy no hay
             // consumidor.
             outbox.emitir(
@@ -197,7 +198,8 @@ public class CU14RevertirAporte {
                             Map.of(
                                     "pagoId", pagoId.get().toString(),
                                     "obligacionId", o.id().toString(),
-                                    "transaccionOriginalId", e.transaccionOriginalId().toString(),
+                                    "transaccionOriginalId",
+                                            e.transaccionOriginalId().toString(),
                                     "monto", e.monto().toString(),
                                     "moneda", e.monto().moneda().name(),
                                     "estadoDeLaObligacion", estadoNuevo),

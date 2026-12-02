@@ -47,7 +47,8 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
 
         assertThat(filasNoAplicadas(r.transaccionOriginalId())).isEqualTo(1);
         assertThat(campo(r.transaccionOriginalId(), "resultado")).isEqualTo("SIN_PAGO_QUE_COINCIDA");
-        assertThat(campo(r.transaccionOriginalId(), "obligacionId")).isEqualTo(c.obligacion().toString());
+        assertThat(campo(r.transaccionOriginalId(), "obligacionId"))
+                .isEqualTo(c.obligacion().toString());
         assertThat(campo(r.transaccionOriginalId(), "requiereRevision")).isEqualTo("true");
         assertThat(valorNuevo(r.transaccionOriginalId())).doesNotContain("400").doesNotContain("monto");
         assertThat(marcasDeLaOriginal(r.transaccionOriginalId())).isZero();
@@ -68,8 +69,9 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("limite · el MISMO mensaje dos veces deja una sola fila (DUPLICADO); otro evento de la misma original no"
-            + " aplicada tampoco agrega otra")
+    @DisplayName(
+            "limite · el MISMO mensaje dos veces deja una sola fila (DUPLICADO); otro evento de la misma original no"
+                    + " aplicada tampoco agrega otra")
     void idempotente() {
         Caso c = pagado("500.00", 10);
         var r = reverso(c.obligacion(), "400.00");
@@ -100,7 +102,8 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
         var r = reverso(c.obligacion(), "500.00");
 
         assertThat(revertir(r).resultado()).isEqualTo(Resultado.NO_REVERTIBLE);
-        assertThat(campo(r.transaccionOriginalId(), "pagoId")).isEqualTo(c.pago().toString());
+        assertThat(campo(r.transaccionOriginalId(), "pagoId"))
+                .isEqualTo(c.pago().toString());
         assertThat(estadoDelPago(c.pago())).isEqualTo("ACREDITADO");
 
         // Doble de datos: operaciones rechaza el reembolso (no hay caso de uso de rechazo en aportes todavia).
@@ -121,8 +124,7 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
                 r.monto());
 
         assertThat(revertir(reentrega).resultado()).isEqualTo(Resultado.REVERTIDO);
-        assertThat(revertir(reverso(c.obligacion(), "500.00")).resultado())
-                .isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
+        assertThat(revertir(reverso(c.obligacion(), "500.00")).resultado()).isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
         assertThat(revertir(new TransaccionReversada(
                                 UUID.randomUUID(),
                                 UUID.randomUUID(),
@@ -141,7 +143,8 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("borde · el consumidor cuenta por resultado (aportes.reversas{resultado}) lo aplicado y lo no aplicado")
+    @DisplayName(
+            "borde · el consumidor cuenta por resultado (aportes.reversas{resultado}) lo aplicado y lo no aplicado")
     void contadorPorResultado() {
         Caso c = pagado("500.00", 10);
         var metricas = new SimpleMeterRegistry();
@@ -168,16 +171,21 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
     }
 
     private static ConsumerRecord<String, String> registro(TransaccionReversada r) {
-        String cuerpo = """
+        String cuerpo =
+                """
                 {"transaccionOriginalId":"%s","origenTipo":"%s","origenId":"%s","monto":"%s","moneda":"%s"}"""
-                .formatted(
-                        r.transaccionOriginalId(),
-                        r.origenTipo(),
-                        r.origenId(),
-                        r.monto().monto().toPlainString(),
-                        r.monto().moneda().name());
+                        .formatted(
+                                r.transaccionOriginalId(),
+                                r.origenTipo(),
+                                r.origenId(),
+                                r.monto().monto().toPlainString(),
+                                r.monto().moneda().name());
         var registro = new ConsumerRecord<String, String>(
-                "aportaya.nucleo_financiero.transaccion_reversada", 0, 0L, r.transaccionOriginalId().toString(), cuerpo);
+                "aportaya.nucleo_financiero.transaccion_reversada",
+                0,
+                0L,
+                r.transaccionOriginalId().toString(),
+                cuerpo);
         registro.headers().add("event_id", r.eventoId().toString().getBytes(StandardCharsets.UTF_8));
         registro.headers().add("correlation_id", r.correlationId().toString().getBytes(StandardCharsets.UTF_8));
         return registro;
