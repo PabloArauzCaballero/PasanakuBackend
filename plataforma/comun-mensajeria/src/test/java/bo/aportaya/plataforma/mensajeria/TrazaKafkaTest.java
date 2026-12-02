@@ -68,13 +68,14 @@ class TrazaKafkaTest {
     }
 
     @Test
-    @DisplayName("B-28: Dado un evento con trace_id · Cuando un @KafkaListener lo procesa · Entonces el MDC del hilo lleva esa traza")
+    @DisplayName(
+            "B-28: Dado un evento con trace_id · Cuando un @KafkaListener lo procesa · Entonces el MDC del hilo lleva esa traza")
     void elListenerVeLaTrazaDelEvento() {
         var kafka = BaseDePrueba.kafka();
         new ApplicationContextRunner()
                 // Lo que tiene cada servicio real (SpringApplication): sin esto, @Value Duration no se convierte.
-                .withInitializer(c -> c.getBeanFactory()
-                        .setConversionService(ApplicationConversionService.getSharedInstance()))
+                .withInitializer(
+                        c -> c.getBeanFactory().setConversionService(ApplicationConversionService.getSharedInstance()))
                 .withConfiguration(AutoConfigurations.of(KafkaAutoConfiguration.class, ConfiguracionMensajeria.class))
                 .withUserConfiguration(Escucha.class)
                 .withPropertyValues(

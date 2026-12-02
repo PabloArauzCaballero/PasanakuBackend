@@ -48,24 +48,29 @@ class ConsumidorDeAvisosDelCicloKafkaTest {
     }
 
     @Test
-    @DisplayName("pactoConAportes: el ejemplo de aportes-notificaciones-aporte-cobrado.json se lee con el pago, el usuario y el importe con moneda")
+    @DisplayName(
+            "pactoConAportes: el ejemplo de aportes-notificaciones-aporte-cobrado.json se lee con el pago, el usuario y el importe con moneda")
     void pactoConAportes() throws IOException {
         JsonNode ejemplo = pacto("aportes-notificaciones-aporte-cobrado.json").get("ejemplo");
 
         var cobro = ConsumidorDeAvisosDelCicloKafka.leerCobro(registro(ejemplo.toString(), true));
 
         assertThat(cobro.eventoId()).isEqualTo(EVENTO);
-        assertThat(cobro.pagoId()).isEqualTo(UUID.fromString(ejemplo.get("pagoId").asText()));
-        assertThat(cobro.usuarioId()).isEqualTo(UUID.fromString(ejemplo.get("usuarioId").asText()));
-        assertThat(cobro.monto()).isEqualByComparingTo(new BigDecimal(ejemplo.get("monto").asText()));
+        assertThat(cobro.pagoId())
+                .isEqualTo(UUID.fromString(ejemplo.get("pagoId").asText()));
+        assertThat(cobro.usuarioId())
+                .isEqualTo(UUID.fromString(ejemplo.get("usuarioId").asText()));
+        assertThat(cobro.monto())
+                .isEqualByComparingTo(new BigDecimal(ejemplo.get("monto").asText()));
         assertThat(cobro.moneda()).isEqualTo("BOB");
     }
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {
-        "nucleo-financiero-notificaciones-aporte-aplicado.json",
-        "nucleo-financiero-notificaciones-aporte-no-aplicado.json"
-    })
+    @ValueSource(
+            strings = {
+                "nucleo-financiero-notificaciones-aporte-aplicado.json",
+                "nucleo-financiero-notificaciones-aporte-no-aplicado.json"
+            })
     @DisplayName("pactoConNucleo / pactoDelNoAplicado: el ejemplo del pacto se lee con el pago")
     void pactoConNucleo(String archivo) throws IOException {
         JsonNode ejemplo = pacto(archivo).get("ejemplo");
@@ -73,13 +78,15 @@ class ConsumidorDeAvisosDelCicloKafkaTest {
         var aplicado = ConsumidorDeAvisosDelCicloKafka.leerAplicado(registro(ejemplo.toString(), true));
 
         assertThat(aplicado.eventoId()).isEqualTo(EVENTO);
-        assertThat(aplicado.pagoId()).isEqualTo(UUID.fromString(ejemplo.get("pagoId").asText()));
+        assertThat(aplicado.pagoId())
+                .isEqualTo(UUID.fromString(ejemplo.get("pagoId").asText()));
     }
 
     @Test
     @DisplayName("limite: el centavo se lee; el contexto del caso de uso lleva el correlation_id del evento")
     void elCentavoYLaCorrelacion() throws IOException {
-        ObjectNode cuerpo = (ObjectNode) pacto("aportes-notificaciones-aporte-cobrado.json").get("ejemplo");
+        ObjectNode cuerpo =
+                (ObjectNode) pacto("aportes-notificaciones-aporte-cobrado.json").get("ejemplo");
         cuerpo.put("monto", "0.01");
 
         var r = registro(cuerpo.toString(), true);
@@ -89,21 +96,33 @@ class ConsumidorDeAvisosDelCicloKafkaTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"sin-usuario", "moneda-desconocida", "monto-cero", "monto-negativo", "tres-decimales",
-        "pago-no-uuid", "no-es-objeto", "no-es-json"})
-    @DisplayName("invalido: un cobro mal formado se rechaza con IllegalArgumentException (va a la cola muerta sin reintento)")
+    @ValueSource(
+            strings = {
+                "sin-usuario",
+                "moneda-desconocida",
+                "monto-cero",
+                "monto-negativo",
+                "tres-decimales",
+                "pago-no-uuid",
+                "no-es-objeto",
+                "no-es-json"
+            })
+    @DisplayName(
+            "invalido: un cobro mal formado se rechaza con IllegalArgumentException (va a la cola muerta sin reintento)")
     void rechazaElCobroMalFormado(String caso) throws IOException {
-        ObjectNode cuerpo = (ObjectNode) pacto("aportes-notificaciones-aporte-cobrado.json").get("ejemplo");
-        String texto = switch (caso) {
-            case "sin-usuario" -> cuerpo.without("usuarioId").toString();
-            case "moneda-desconocida" -> cuerpo.put("moneda", "EUR").toString();
-            case "monto-cero" -> cuerpo.put("monto", "0.00").toString();
-            case "monto-negativo" -> cuerpo.put("monto", "-25.00").toString();
-            case "tres-decimales" -> cuerpo.put("monto", "25.001").toString();
-            case "pago-no-uuid" -> cuerpo.put("pagoId", "no-es-un-uuid").toString();
-            case "no-es-objeto" -> "[]";
-            default -> "{no es json";
-        };
+        ObjectNode cuerpo =
+                (ObjectNode) pacto("aportes-notificaciones-aporte-cobrado.json").get("ejemplo");
+        String texto =
+                switch (caso) {
+                    case "sin-usuario" -> cuerpo.without("usuarioId").toString();
+                    case "moneda-desconocida" -> cuerpo.put("moneda", "EUR").toString();
+                    case "monto-cero" -> cuerpo.put("monto", "0.00").toString();
+                    case "monto-negativo" -> cuerpo.put("monto", "-25.00").toString();
+                    case "tres-decimales" -> cuerpo.put("monto", "25.001").toString();
+                    case "pago-no-uuid" -> cuerpo.put("pagoId", "no-es-un-uuid").toString();
+                    case "no-es-objeto" -> "[]";
+                    default -> "{no es json";
+                };
 
         assertThatThrownBy(() -> ConsumidorDeAvisosDelCicloKafka.leerCobro(registro(texto, true)))
                 .isInstanceOf(IllegalArgumentException.class);
@@ -112,7 +131,9 @@ class ConsumidorDeAvisosDelCicloKafkaTest {
     @Test
     @DisplayName("invalido: sin cabecera event_id el evento no se puede deduplicar y se rechaza")
     void rechazaSinCabeceras() throws IOException {
-        String ejemplo = pacto("nucleo-financiero-notificaciones-aporte-aplicado.json").get("ejemplo").toString();
+        String ejemplo = pacto("nucleo-financiero-notificaciones-aporte-aplicado.json")
+                .get("ejemplo")
+                .toString();
 
         assertThatThrownBy(() -> ConsumidorDeAvisosDelCicloKafka.leerAplicado(registro(ejemplo, false)))
                 .isInstanceOf(IllegalArgumentException.class)

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.AdaptadorMensajeria;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.EntradaLote;
-import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio;
 import bo.aportaya.notificaciones.infraestructura.ProveedorRepositorio;
 import bo.aportaya.notificaciones.trabajos.DespachoDeLaCola;
@@ -59,8 +58,7 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
     /** Cada conexion nueva entra ya con el rol del servicio: no hay transaccion de afuera donde hacer SET LOCAL. */
     private static DataSource comoServicio() {
         var c = BaseDePrueba.contenedor();
-        return new DelegatingDataSource(
-                new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword())) {
+        return new DelegatingDataSource(new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword())) {
             @Override
             public Connection getConnection() throws SQLException {
                 Connection conexion = super.getConnection();
@@ -106,7 +104,8 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
     }
 
     private static ContextoSesion sistema() {
-        return ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
     }
 
     private UUID envioEnCola(UUID proveedorId, int maxIntentos) {
@@ -116,7 +115,8 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
     private UUID envioEnCola(UUID proveedorId, int maxIntentos, String particion) {
         UUID evento = fixtura.evento(
                 "aporte.recordatorio." + UUID.randomUUID().toString().substring(0, 8), "COBRANZA", true, "ALTA");
-        UUID version = fixtura.plantilla("PL-" + UUID.randomUUID().toString().substring(0, 6), evento, "IN_APP", "hola");
+        UUID version =
+                fixtura.plantilla("PL-" + UUID.randomUUID().toString().substring(0, 6), evento, "IN_APP", "hola");
         UUID notificacion = UUID.randomUUID();
         dslFixtura.execute(
                 """
@@ -166,7 +166,8 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
 
     /** Lo que en produccion es esperar el retroceso: lo que quedo en la cola vuelve a estar disponible ya. */
     private void pasaElTiempo() {
-        dslFixtura.execute("UPDATE notificaciones.cola_envio SET disponible_en = now() - interval '1 minute', bloqueada_hasta = NULL");
+        dslFixtura.execute(
+                "UPDATE notificaciones.cola_envio SET disponible_en = now() - interval '1 minute', bloqueada_hasta = NULL");
     }
 
     private int contar(String sql, UUID envio) {

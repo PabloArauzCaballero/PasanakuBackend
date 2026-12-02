@@ -53,8 +53,8 @@ class PatronDeLogTest {
         // El contexto ya inicializado por SLF4J: trae el adaptador de MDC que un LoggerContext nuevo no tiene.
         LoggerContext contexto = (LoggerContext) org.slf4j.LoggerFactory.getILoggerFactory();
         @SuppressWarnings("unchecked")
-        Map<String, Supplier<?>> reglas = (Map<String, Supplier<?>>) contexto.getObject(
-                CoreConstants.PATTERN_RULE_REGISTRY_FOR_SUPPLIERS);
+        Map<String, Supplier<?>> reglas =
+                (Map<String, Supplier<?>>) contexto.getObject(CoreConstants.PATTERN_RULE_REGISTRY_FOR_SUPPLIERS);
         if (reglas == null) {
             reglas = new HashMap<>();
             contexto.putObject(CoreConstants.PATTERN_RULE_REGISTRY_FOR_SUPPLIERS, reglas);

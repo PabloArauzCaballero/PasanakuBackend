@@ -73,8 +73,8 @@ public class DespachoDeAviso {
             // AP-CU80-02. No es una falla del sistema: no tenemos por donde hablarle.
             return Paso.noSale(noSale(dsl, entrada, ctx, "El " + canal + " del destinatario no esta verificado."));
         }
-        var destino = verificado.orElse(
-                new NotificacionRepositorio.CanalDestino(null, entrada.destinatarioId().toString()));
+        var destino = verificado.orElse(new NotificacionRepositorio.CanalDestino(
+                null, entrada.destinatarioId().toString()));
         // AP-CU80-03. La supresion NUNCA se fuerza; lo obligatorio no se suprime (lo mismo decide la base).
         if (!obligatorio
                 && (supresiones.estaSuprimido(dsl, destino.identificador(), canal, evento.categoria())
@@ -117,7 +117,9 @@ public class DespachoDeAviso {
                     dsl,
                     entrada.destinatarioId(),
                     notificacionId,
-                    paso.version().asunto() == null ? entrada.plantillaCodigo() : paso.version().asunto(),
+                    paso.version().asunto() == null
+                            ? entrada.plantillaCodigo()
+                            : paso.version().asunto(),
                     paso.cuerpo(),
                     null);
         }
@@ -155,8 +157,8 @@ public class DespachoDeAviso {
     NotificacionRepositorio.Evento eventoDe(DSLContext dsl, EntradaDespacho entrada) {
         return notificaciones
                 .evento(dsl, entrada.eventoDominioId())
-                .orElseThrow(() -> new ErrorDeNegocio(
-                        CodigoError.de(80, 1), "Ese evento no esta registrado como notificable."));
+                .orElseThrow(() ->
+                        new ErrorDeNegocio(CodigoError.de(80, 1), "Ese evento no esta registrado como notificable."));
     }
 
     /**
@@ -192,5 +194,4 @@ public class DespachoDeAviso {
             return new Paso(salida, null, false, null, null, null, null, null);
         }
     }
-
 }

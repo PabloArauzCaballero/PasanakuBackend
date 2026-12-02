@@ -40,7 +40,8 @@ public class DespachoDeLaCola {
     @SchedulerLock(name = "notificaciones.cola-envio.despacho", lockAtMostFor = "PT5M")
     public void despachar() {
         // El despacho no lo pide una persona: corre como el sistema, con una traza propia por vuelta.
-        ContextoSesion sistema = ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        ContextoSesion sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
         for (String particion : PARTICIONES) {
             despacho.ejecutar(new EntradaLote(particion, tanda), sistema);
         }
