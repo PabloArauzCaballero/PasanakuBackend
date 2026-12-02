@@ -16,7 +16,13 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 
@@ -59,6 +65,66 @@ abstract class BaseDeVerificacionPorOperador extends BaseDeStepUp {
                         "BOB"),
                 contextoDe(titular)));
         return new Cuenta(salida.cuentaId(), titular);
+    }
+
+    /** P-25b · el titular vuelve a registrar la MISMA cuenta real (mismo numero): su pedido de revision. */
+    String reRegistrar(Cuenta c) {
+        return comoServicio(() -> cuentaCU.registrar(
+                        new EntradaRegistro(
+                                "AHORRO",
+                                "Banco",
+                                "4055566677",
+                                "Titular Sintetico",
+                                "6100200",
+                                "Titular Sintetico",
+                                "6100200",
+                                "BOB"),
+                        contextoDe(c.titularId())))
+                .estado();
+    }
+
+    /** Corre el acto y devuelve "OK:<estado>:<esNueva>" o "ERR:<codigo>" (para las carreras). */
+    static String resultado(Supplier<CU18VerificarPorOperador.Salida> acto) {
+        try {
+            var s = acto.get();
+            return "OK:" + s.estado() + ":" + s.esNueva();
+        } catch (ErrorDeNegocio e) {
+            return "ERR:" + e.codigo().valor();
+        }
+    }
+
+    /**
+     * Fuerza la carrera de dos pedidos de forma determinista (arnes de REV-10, 6.a pasada): retiene la fila de la cuenta
+     * con FOR UPDATE en otra transaccion hasta que los dos pedidos esperan el lock (ya leyeron la clave), y la suelta.
+     */
+    List<String> carrera(UUID cuenta, Supplier<String> a, Supplier<String> b) throws Exception {
+        var tomada = new CountDownLatch(1);
+        var soltar = new CountDownLatch(1);
+        var bloqueador = CompletableFuture.runAsync(() -> transaccion.executeWithoutResult(t -> {
+            dsl.execute("SELECT 1 FROM entregas.cuenta_bancaria_beneficiario WHERE id = ? FOR UPDATE", cuenta);
+            tomada.countDown();
+            try {
+                soltar.await(30, TimeUnit.SECONDS);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+            }
+        }));
+        assertThat(tomada.await(10, TimeUnit.SECONDS)).isTrue();
+        var fa = CompletableFuture.supplyAsync(a);
+        var fb = CompletableFuture.supplyAsync(b);
+        long limite = System.currentTimeMillis() + 20_000;
+        int esperando = 0;
+        while (esperando < 2 && System.currentTimeMillis() < limite) {
+            esperando = contar("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'");
+            Thread.onSpinWait();
+        }
+        assertThat(esperando).as("los dos pedidos esperan el lock de la cuenta").isGreaterThanOrEqualTo(2);
+        soltar.countDown();
+        bloqueador.get(30, TimeUnit.SECONDS);
+        var r = new ArrayList<String>();
+        r.add(fa.get(30, TimeUnit.SECONDS));
+        r.add(fb.get(30, TimeUnit.SECONDS));
+        return r;
     }
 
     static EmisorDeEvidenciaDeOperador.Firma verificar(UUID cuenta) {
