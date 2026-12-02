@@ -16,6 +16,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 | EJEC-2 `d62d82335` | integrada | idem |
 | EJEC-5 `25559c9e` | integrada | `evidencia/integracion-8-ci-pasos.txt` |
 | EJEC-1 `58739ac5` | integrada (conflictos en las fuentes resueltos conservando ambos lados; derivados regenerados) | `evidencia/integracion-7-ci-pasos.txt`: 15/15; `evidencia/integracion-7-esquema-x2.txt`: ×2 exit 0, 463 tablas |
+| EJEC-9 `3c74ee5c` (final, aprobada sin observaciones) | integrada | `evidencia/integracion-9-ci-pasos.txt`: 15/15 |
 | EJEC-9 `fd5b6edc` | integrada | `evidencia/integracion-6-ci-pasos.txt`: 15/15; `evidencia/integracion-6-esquema-x2.txt`: esquema completo aplicado ×2 en Postgres 16, exit 0, 463 tablas |
 | EJEC-4 `1605b427` | integrada | `evidencia/integracion-5-ci-pasos.txt`: 15/15 exit 0 |
 | EJEC-6 `e081da10` | integrada | `evidencia/integracion-4-ci-pasos.txt`: 15/15 exit 0 («FALLOS: ninguno») |

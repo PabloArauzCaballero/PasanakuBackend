@@ -253,8 +253,8 @@
    "paso": "Seguridad",
    "superficie": "Backend",
    "microtarea": "B-08 GRANT de DELETE faltante en tablas no append-only (generador de DDL)",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H2.S1.M18",
@@ -292,7 +292,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 02:38 UTC"
+   "value": "2026-12-02 02:44 UTC"
   },
   {
    "label": "Origen",
