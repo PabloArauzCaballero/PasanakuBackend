@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.dominio.puertos;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import java.util.UUID;
 
 /**
@@ -13,8 +14,12 @@ public interface EvidenciaDeStepUp {
 
     /**
      * {@code true} solo si la evidencia es de {@code actorId}, de proposito {@code ADMIN}, vigente, firmada por
-     * identidad y no se uso antes. Consumirla es parte de validarla: una segunda llamada con la misma
-     * evidencia devuelve {@code false}.
+     * identidad, no se uso antes y confirma ESTE acto sobre ESTE recurso (R10-15, step-up v2: {@code aud =
+     * aportaya-identidad}, claims {@code acto} y {@code recurso}). Consumirla es parte de validarla: una segunda llamada
+     * con la misma evidencia devuelve {@code false}.
+     *
+     * @param recurso el id sobre el que recae el acto; {@code null} solo en un acto de alta ({@link
+     *     ActoDeGobierno#conRecurso()} falso).
      */
-    boolean consumir(UUID actorId, String evidencia);
+    boolean consumir(UUID actorId, String evidencia, ActoDeGobierno acto, UUID recurso);
 }

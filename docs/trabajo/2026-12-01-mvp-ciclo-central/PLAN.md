@@ -13,7 +13,7 @@
 ## H1 — Brechas del traspaso cerradas
 **CA:** Dado el inventario, cuando terminan ejecutoras y revisoras, entonces cada brecha EJEC está HECHO con evidencia, o A MEDIAS con las cuatro respuestas.
 **DoD:** veredicto PASS de la sesión revisora por rama + `plan_status.py` de cada trabajo hijo.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS (detenido por el usuario el 2026-12-02)
 
 ### H1.S1 — Backend (EJEC-1 dinero, EJEC-2 seguridad)
 | ID | Paso | Superficie | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
@@ -31,39 +31,39 @@
 | ID | Paso | Superficie | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|---|---|
 | H1.S2.M1 | Documentos | Docs | D-01 reportes «esperando CI» ya mergeados | estado real con PR y run | `plan_status.py --json` sin esos ítems | HECHO |
-| H1.S2.M2 | Documentos | Docs | D-02 planes malformados | 0 malformados de 2026-11-2x | `plan_status.py --json` | A MEDIAS |
+| H1.S2.M2 | Documentos | Docs | D-02 planes malformados | 0 malformados de 2026-11-2x | `plan_status.py --json` | HECHO |
 | H1.S2.M3 | Documentos | Docs | D-03/D-04 PENDIENTES.md y TRASPASO en esta rama | archivos al día | `git diff` | HECHO |
 ## H2 — Ciclo central demostrable en móvil y portal admin
 **CA:** Dado el stack local con semillas, cuando una persona recorre el ciclo en la app y el portal, entonces cada paso persiste en la base y se ve en capturas (3 anchos, claro/oscuro).
 **DoD:** revisora PASS de EJEC-3 (móvil) y EJEC-4 (portal) + capturas miradas.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS (detenido por el usuario el 2026-12-02)
 
 ### H2.S1 — Pasos del ciclo (se detallan con el mapa del ciclo)
 | ID | Paso | Superficie | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|---|---|
-| H2.S1.M1 | 1 Alta y KYC | Móvil | alta y KYC del participante contra backend real | cuenta creada, KYC en revisión | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M1 | 1 Alta y KYC | Móvil | alta y KYC del participante contra backend real | cuenta creada, KYC en revisión | revisora PASS EJEC-3 | A MEDIAS |
 | H2.S1.M2 | 1 Alta y KYC | Portal admin | aprobación de KYC en el portal | participante aprobado | revisora PASS EJEC-4 | HECHO |
-| H2.S1.M3 | 2 Grupo | Móvil | crear o encontrar el grupo | grupo visible | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M3 | 2 Grupo | Móvil | crear o encontrar el grupo | grupo visible | revisora PASS EJEC-3 | A MEDIAS |
 | H2.S1.M4 | 2 Grupo | Portal admin | gestión del grupo en el portal | grupo visible y gestionable | revisora PASS EJEC-4 | HECHO |
-| H2.S1.M5 | 3 Unirse | Móvil | unirse y ocupar cupo | cupo ocupado | revisora PASS EJEC-3 | EN CURSO |
-| H2.S1.M6 | 4 Orden por calificación | Móvil | ver el orden de turnos (ya no por sorteo) | turnos visibles | revisora PASS EJEC-3 | EN CURSO |
-| H2.S1.M7 | 5 Aporte QR | Móvil | pagar la cuota con QR simulado | aporte acreditado | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M5 | 3 Unirse | Móvil | unirse y ocupar cupo | cupo ocupado | revisora PASS EJEC-3 | A MEDIAS |
+| H2.S1.M6 | 4 Orden por calificación | Móvil | ver el orden de turnos (ya no por sorteo) | turnos visibles | revisora PASS EJEC-3 | A MEDIAS |
+| H2.S1.M7 | 5 Aporte QR | Móvil | pagar la cuota con QR simulado | aporte acreditado | revisora PASS EJEC-3 | A MEDIAS |
 | H2.S1.M8 | 5 Aporte QR | Portal admin | conciliación/estado del aporte en el portal | aporte visible y cuadrado | revisora PASS EJEC-4 | HECHO |
-| H2.S1.M9 | 6 Entrega | Móvil | M-01 «Cobrar mi turno»: cuenta destino + entrega línea por línea (no existía) | entrega visible con líneas | revisora PASS EJEC-3 | EN CURSO |
-| H2.S1.M10 | 6 Entrega | Portal admin | M-02 autorizar → ejecutar → desembolso (no existía) | entrega ejecutada y desembolso emitido | revisora PASS EJEC-4 | EN CURSO |
-| H2.S1.M11 | Calidad | Móvil | F-01 matriz de capturas grupos/detalle | 3 anchos × 2 temas × 3 estados | revisora PASS EJEC-3 | EN CURSO |
-| H2.S1.M13 | 4 Orden por calificación | Móvil | M-04 «esperando la primera cuota» y sorteo bloqueado | pantalla presente y probada | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M9 | 6 Entrega | Móvil | M-01 «Cobrar mi turno»: cuenta destino + entrega línea por línea (no existía) | entrega visible con líneas | revisora PASS EJEC-3 | A MEDIAS |
+| H2.S1.M10 | 6 Entrega | Portal admin | M-02 autorizar → ejecutar → desembolso (no existía) | entrega ejecutada y desembolso emitido | revisora PASS EJEC-4 | A MEDIAS |
+| H2.S1.M11 | Calidad | Móvil | F-01 matriz de capturas grupos/detalle | 3 anchos × 2 temas × 3 estados | revisora PASS EJEC-3 | A MEDIAS |
+| H2.S1.M13 | 4 Orden por calificación | Móvil | M-04 «esperando la primera cuota» y sorteo bloqueado | pantalla presente y probada | revisora PASS EJEC-3 | A MEDIAS |
 | H2.S1.M14 | Calidad | Backend | M-03 recorrido punta a punta del ciclo completo por API | script pasa contra stack local | revisora PASS EJEC-5 | HECHO |
 | H2.S1.M15 | Calidad | Backend | B-04b RLS con rol real en grupos, organizador, cumplimiento, transparencia | caminos del ciclo OK con `svc_*` | revisora PASS EJEC-6 | HECHO |
-| H2.S1.M16 | Calidad | Móvil | Revisión UX anticipada de la app (REV-UX-1) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-3 | EN CURSO |
-| H2.S1.M17 | Calidad | Portal admin | Revisión UX anticipada del portal (REV-UX-2) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-4 | EN CURSO |
+| H2.S1.M16 | Calidad | Móvil | Revisión UX anticipada de la app (REV-UX-1) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-3 | A MEDIAS |
+| H2.S1.M17 | Calidad | Portal admin | Revisión UX anticipada del portal (REV-UX-2) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-4 | A MEDIAS |
 | H2.S1.M24 | 5 Aporte QR | Backend | B-15 apertura de los periodos 2..N (el periodo 1 ya paga en real) | aportes reales en periodo 1 y 2 en el recorrido | revisora PASS EJEC-8 | HECHO |
-| H2.S1.M23 | 6 Entrega | Backend | B-12 + B-20 entregas: separación autorizar/emitir, saldo retenido del servidor, step-up en el servidor, GET de entregas y retiros | defectos corregidos con test de rol real | revisora PASS EJEC-10 | EN CURSO |
-| H2.S1.M22 | Dinero | Backend | B-10 los 15 importes sin moneda en otros servicios (EJEC-7b: cumplimiento, garantía, organizador, tarifas; aportes y grupos después) | ningún importe sin moneda en contratos | revisora PASS | EN CURSO |
+| H2.S1.M23 | 6 Entrega | Backend | B-12 + B-20 entregas: separación autorizar/emitir, saldo retenido del servidor, step-up en el servidor, GET de entregas y retiros | defectos corregidos con test de rol real | revisora PASS EJEC-10 | A MEDIAS |
+| H2.S1.M22 | Dinero | Backend | B-10 los 15 importes sin moneda en otros servicios (EJEC-7b: cumplimiento, garantía, organizador, tarifas; aportes y grupos después) | ningún importe sin moneda en contratos | revisora PASS | A MEDIAS |
 | H2.S1.M21 | Seguridad | Backend | B-08 GRANT de DELETE faltante en tablas no append-only (generador de DDL) | CU-135/CU-71/CU-03 pasan con rol real | revisora PASS EJEC-9 | HECHO |
 | H2.S1.M18 | 5 Aporte QR | Backend | UX-P-02 importe con moneda en contratos de nucleo-financiero + barrido | ningún importe sin moneda en nucleo-financiero | revisora PASS EJEC-7 | HECHO |
 | H2.S1.M19 | 4 Orden por calificación | Backend | R-01 asignar orden por puntaje interno al iniciar (reemplaza sorteo CU-60) | orden congelado, mejor primero, empate por ingreso, sin historial al final | revisora PASS EJEC-9 | HECHO |
-| H2.S1.M20 | 4 Orden por calificación | Móvil | R-02 retirar sorteo de la app y mostrar el criterio del orden | sin «sorteo» en la app | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M20 | 4 Orden por calificación | Móvil | R-02 retirar sorteo de la app y mostrar el criterio del orden | sin «sorteo» en la app | revisora PASS EJEC-3 | A MEDIAS |
 | H2.S1.M12 | Calidad | Portal admin | A-01 invitación: errores por campo, QR TOTP, carga | capturas miradas | revisora PASS EJEC-4 | HECHO |
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -51,6 +51,32 @@ class ConsumidorDeCambiosDeAccesoTest {
     }
 
     @Test
+    @DisplayName("correcto: la emision de un step-up es INICIO_SESION del operador, no ACTUALIZACION (REV-13 B5)")
+    void emisionDeStepUp() throws Exception {
+        UUID usuario = UUID.randomUUID();
+        UUID operador = UUID.randomUUID();
+        var mensaje = evento(
+                "identidad.usuario_interno_step_up_emitido",
+                usuario,
+                "{\"accion\":\"STEP_UP_EMITIDO\",\"acto\":\"ANULAR_DESEMBOLSO\",\"contrato\":\"v2\"," + "\"actorId\":\""
+                        + operador + "\",\"actorRol\":\"BACKOFFICE\",\"origen\":\"PANEL_ADMIN\"}");
+
+        var cambio = ConsumidorDeCambiosDeAccesoKafka.leer(mensaje);
+
+        assertThat(cambio.accion()).isEqualTo("INICIO_SESION");
+        assertThat(cambio.entidad()).isEqualTo("usuario_interno");
+        assertThat(cambio.entidadId()).isEqualTo(usuario);
+        assertThat(cambio.actorUsuarioId()).isEqualTo(operador);
+        assertThat(JSON.readTree(cambio.valorNuevoJson()).at("/carga/accion").asText())
+                .isEqualTo("STEP_UP_EMITIDO");
+        // Los vecinos no cambian de clasificacion.
+        assertThat(ConsumidorDeCambiosDeAccesoKafka.accionDe("identidad.usuario_interno_actualizado"))
+                .isEqualTo("ACTUALIZACION");
+        assertThat(ConsumidorDeCambiosDeAccesoKafka.accionDe("identidad.usuario_interno_suspendido"))
+                .isEqualTo("CAMBIO_ESTADO");
+    }
+
+    @Test
     @DisplayName("correcto: lee motivo, correlacion, fecha del hecho y la carga; sin actor declarado queda nulo")
     void leeElEvento() throws Exception {
         UUID usuario = UUID.randomUUID();

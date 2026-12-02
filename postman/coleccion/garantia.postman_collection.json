@@ -207,7 +207,7 @@
             }
           ]
         },
-        "description": "## Resolver el descargo\n\nQuien resuelve no puede ser el imputado. Aceptarlo cierra el expediente como SUBSANADO y NO habilita la cobertura del fondo.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `resolverDescargo` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/descargo/resolucion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Resolver el descargo\n\nQuien resuelve no puede ser el imputado. Aceptarlo cierra el expediente como SUBSANADO y NO habilita la cobertura del fondo.\nLo resuelve CUMPLIMIENTO desde el backoffice (P-12, 1.3.1): exige el permiso `INCUMPLIMIENTO_RESOLVER`. El organizador del grupo no resuelve descargos (antes pedia `GRUPO_ADMINISTRAR`). Solo se resuelve un descargo presentado, y una sola vez; la resolucion queda en el historial del expediente con quien la tomo.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `resolverDescargo` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/descargo/resolucion` |\n| **Permiso** | `INCUMPLIMIENTO_RESOLVER` |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"aceptado\": true,\n  \"resolucion\": \"resolucion-de-prueba\"\n}",
@@ -226,7 +226,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 401, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
