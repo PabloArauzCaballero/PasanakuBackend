@@ -1,0 +1,12 @@
+$ python3 scripts/verificar_boveda.py
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 115 casos de uso · 363 tablas · 341 entidades · 194 restricciones · 56 ADR
+
+TODO OK
+EXIT=0
+$ python3 scripts/verificar_seguridad.py
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:57 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  (1142 archivos revisados; 0 bloquean, 6 son aviso)
+
+TODO OK · 7 aviso(s)
+EXIT=0

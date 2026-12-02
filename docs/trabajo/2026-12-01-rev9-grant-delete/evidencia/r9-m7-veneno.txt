@@ -1,0 +1,12 @@
+$ BD_URL_ADMIN=…/r9_nueva ./gradlew :servicios:notificaciones:integrationTest --rerun --tests "*CU83Rev9VenenoTest"   (sql/ de la RAMA, con GRANT DELETE; prueba temporal, no versionada)
+    REV9 lote 1: deshecho -> DataAccessException
+    REV9 lote 2: deshecho -> DataAccessException
+    REV9 lote 3: deshecho -> DataAccessException
+    REV9 enviados al proveedor = [SANO:6fe65db3-fcac-48c7-b181-c7047cbfc830, SANO:bbaec4f7-b40e-43ca-b144-b5f88966ab6f, SANO:6fe65db3-fcac-48c7-b181-c7047cbfc830, SANO:bbaec4f7-b40e-43ca-b144-b5f88966ab6f, SANO:6fe65db3-fcac-48c7-b181-c7047cbfc830, SANO:bbaec4f7-b40e-43ca-b144-b5f88966ab6f]
+    REV9 bueno en cola = 1 · veneno en cola = 1 · intentos veneno = 0 · cola_muerta veneno = 0
+CU83Rev9VenenoTest > unItemVenenoDeshaceElLoteYReenviaLosYaAceptadosSinFin() FAILED
+    expected: 1L
+     but was: 3L
+> Task :servicios:notificaciones:integrationTest FAILED
+BUILD FAILED in 14s
+EXIT=1

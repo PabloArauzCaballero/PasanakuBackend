@@ -1,0 +1,10 @@
+$ BD_URL_ADMIN=…/r9_nueva ./gradlew --continue :servicios:{notificaciones,identidad,transparencia,cumplimiento}:{test,integrationTest} --rerun   (sql/ de la rama, cabeza 711afde2)
+notificaciones  test             tests=27 fallos=0 saltados=0
+notificaciones  integrationTest  tests=80 fallos=0 saltados=0
+identidad       test             tests=155 fallos=0 saltados=0
+identidad       integrationTest  tests=312 fallos=0 saltados=0
+transparencia   test             tests=27 fallos=0 saltados=0
+transparencia   integrationTest  tests=152 fallos=0 saltados=0
+cumplimiento    test             tests=16 fallos=0 saltados=0
+cumplimiento    integrationTest  tests=336 fallos=0 saltados=0
+TOTAL tests=1105 fallos=0 saltados=0 · gradle EXIT=0

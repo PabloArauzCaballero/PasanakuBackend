@@ -1,0 +1,22 @@
+$ grep -rniE "do update|\.doUpdate\(\)|onDuplicateKeyUpdate" servicios/*/src/main plataforma/*/src/main  -> 8 sitios (CadenaRepositorio:160 es comentario)
+                 tabla                 |          rol          | ins | upd | sel 
+---------------------------------------+-----------------------+-----+-----+-----
+ identidad.borrador_onboarding         | svc_identidad         | t   | t   | t
+ auditoria.disponibilidad_servicio_dia | svc_auditoria         | t   | t   | t
+ entregas.estado_saga                  | svc_entregas          | t   | t   | t
+ entregas.turno_del_grupo              | svc_entregas          | t   | t   | t
+ cumplimiento.desvio_perfil            | svc_cumplimiento      | t   | t   | t
+ nucleo_financiero.consumo_limite      | svc_nucleo_financiero | t   | t   | t
+ transparencia.metrica_grupo           | svc_transparencia     | t   | t   | t
+ transparencia.verificacion_publica    | svc_transparencia     | t   | t   | t
+(8 rows)
+
+en APPEND_ONLY: ninguna
+--- muestra: servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/TurnoDelGrupoRepositorio.java
+16: * <p>El orden lo decide la base, no un {@code SELECT} previo: el {@code UPDATE} del {@code ON CONFLICT} solo pisa la
+29:                        INSERT INTO entregas.turno_del_grupo
+32:                        ON CONFLICT (turno_id) DO UPDATE
+--- muestra: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/LimiteRepositorio.java
+98:            dsl.insertInto(tabla)
+107:                    .onConflict(
+111:                    .doUpdate()

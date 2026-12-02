@@ -1,0 +1,52 @@
+## A) base EXISTENTE: sql/ de origin/dev aplicado, luego sql/ de la rama ×2
+NOTICE:  database "r9_exist" does not exist, skipping
+dev aplicar EXIT=0 (stderr 1304 líneas)
+rama aplicar corrida 1 EXIT=0 (stderr 0 ERROR)
+rama aplicar corrida 2 EXIT=0 (stderr 0 ERROR)
+svc_notificaciones notificaciones.cola_envio DELETE=true
+svc_identidad identidad.rol_permiso DELETE=true
+svc_transparencia transparencia.puntaje_reputacion DELETE=true
+svc_transparencia transparencia.componente_score DELETE=true
+svc_cumplimiento cumplimiento.beneficiario_final DELETE=false
+svc_identidad identidad.factor_mfa DELETE=false
+svc_notificaciones notificaciones.envio_notificacion DELETE=false
+svc_transparencia transparencia.evento_reputacion DELETE=false
+svc_transparencia transparencia.snapshot_reputacion DELETE=false
+total GRANT DELETE de roles svc_* (grantee) en la base: 5
+lista: identidad.borrador_onboarding->svc_identidad, identidad.rol_permiso->svc_identidad, notificaciones.cola_envio->svc_notificaciones, transparencia.componente_score->svc_transparencia, transparencia.puntaje_reputacion->svc_transparencia
+
+## B) base NUEVA: sql/ de la rama ×2
+NOTICE:  database "r9_nueva" does not exist, skipping
+rama aplicar corrida 1 EXIT=0 (stderr 0 ERROR)
+rama aplicar corrida 2 EXIT=0 (stderr 0 ERROR)
+svc_notificaciones notificaciones.cola_envio DELETE=true
+svc_identidad identidad.rol_permiso DELETE=true
+svc_transparencia transparencia.puntaje_reputacion DELETE=true
+svc_transparencia transparencia.componente_score DELETE=true
+svc_cumplimiento cumplimiento.beneficiario_final DELETE=false
+svc_identidad identidad.factor_mfa DELETE=false
+svc_notificaciones notificaciones.envio_notificacion DELETE=false
+svc_transparencia transparencia.evento_reputacion DELETE=false
+svc_transparencia transparencia.snapshot_reputacion DELETE=false
+total GRANT DELETE de roles svc_* (grantee) en la base: 5
+lista: identidad.borrador_onboarding->svc_identidad, identidad.rol_permiso->svc_identidad, notificaciones.cola_envio->svc_notificaciones, transparencia.componente_score->svc_transparencia, transparencia.puntaje_reputacion->svc_transparencia
+
+## C) ANTES: base solo con sql/ de origin/dev
+stderr dev con ERROR: 0 (resto NOTICE)
+NOTICE:  database "r9_dev" does not exist, skipping
+dev aplicar EXIT=0
+svc_notificaciones notificaciones.cola_envio DELETE=false
+svc_identidad identidad.rol_permiso DELETE=false
+svc_transparencia transparencia.puntaje_reputacion DELETE=false
+svc_transparencia transparencia.componente_score DELETE=false
+svc_cumplimiento cumplimiento.beneficiario_final DELETE=false
+svc_identidad identidad.factor_mfa DELETE=false
+svc_notificaciones notificaciones.envio_notificacion DELETE=false
+svc_transparencia transparencia.evento_reputacion DELETE=false
+svc_transparencia transparencia.snapshot_reputacion DELETE=false
+total GRANT DELETE de roles svc_* (grantee) en la base: 1
+lista: identidad.borrador_onboarding->svc_identidad
+
+## D) Deriva fuente→sql: regenerar y comparar
+generar_ddl EXIT=0
+git diff sql/ docs/Restricciones.md: 0 archivos (0 = sin deriva)
