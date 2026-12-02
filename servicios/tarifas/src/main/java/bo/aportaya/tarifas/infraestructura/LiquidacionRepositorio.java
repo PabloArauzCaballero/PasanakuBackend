@@ -3,6 +3,7 @@ package bo.aportaya.tarifas.infraestructura;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -18,14 +19,48 @@ public class LiquidacionRepositorio {
                         DSL.field("id", UUID.class),
                         DSL.field("estado", String.class),
                         DSL.field("total_cobrado", BigDecimal.class),
-                        DSL.field("ingreso_neto", BigDecimal.class))
+                        DSL.field("ingreso_neto", BigDecimal.class),
+                        DSL.field("moneda", String.class))
                 .from(DSL.table(DSL.name("tarifas", "liquidacion_ingresos")))
                 .where(DSL.field("periodo", String.class).eq(periodo))
                 .fetchOptional(f -> new Liquidacion(
                         f.get("id", UUID.class),
                         f.get("estado", String.class),
                         f.get("total_cobrado", BigDecimal.class),
-                        f.get("ingreso_neto", BigDecimal.class)));
+                        f.get("ingreso_neto", BigDecimal.class),
+                        f.get("moneda", String.class)));
+    }
+
+    /**
+     * Las monedas distintas que trae el mes, de las tres fuentes que entran al consolidado y al ingreso neto: los
+     * devengos del periodo, sus cargos cobrados y los costos de proveedores del periodo.
+     *
+     * <p>Las devoluciones no tienen columna de moneda: son de un devengo ({@code devengo_id}) y estan en la suya,
+     * que ya entra por el devengo. Una lista de mas de un elemento es un mes que NO se puede sumar (regla 91.1.2):
+     * el caso de uso lo rechaza con AP-CU35-06 antes de consolidar. Vacia, el mes no tuvo movimientos.
+     */
+    public List<String> monedasDelPeriodo(DSLContext dsl, String periodo) {
+        return dsl.fetch(
+                        """
+                        SELECT moneda FROM (
+                            SELECT d.moneda
+                              FROM tarifas.devengo_comision d
+                             WHERE d.periodo_contable = ?
+                            UNION
+                            SELECT c.moneda
+                              FROM tarifas.cargo_comision c
+                              JOIN tarifas.devengo_comision d ON d.id = c.devengo_id
+                             WHERE d.periodo_contable = ? AND c.estado = 'COBRADO'
+                            UNION
+                            SELECT p.moneda
+                              FROM tarifas.costo_proveedor_operacion p
+                             WHERE p.periodo = ?) m
+                         ORDER BY moneda
+                        """,
+                        periodo,
+                        periodo,
+                        periodo)
+                .map(f -> f.get("moneda", String.class));
     }
 
     /**
@@ -40,6 +75,13 @@ public class LiquidacionRepositorio {
      * estado al devengar, no el de hoy. Leerla daria un mes que cobro cero.
      */
     public Consolidado consolidar(DSLContext dsl, String periodo) {
+        // Regla 91.1.2: la suma de abajo NO agrupa por moneda. Solo es valida si el mes trae una sola; el caso de
+        // uso lo garantiza (AP-CU35-06) y aca se vuelve a exigir: sumar BOB con USD no es un total, es un error.
+        var monedas = monedasDelPeriodo(dsl, periodo);
+        if (monedas.size() > 1) {
+            throw new IllegalStateException("El periodo " + periodo + " trae mas de una moneda: no se consolida.");
+        }
+        String moneda = monedas.isEmpty() ? null : monedas.get(0);
         var fila = dsl.fetchOne(
                 """
                 SELECT
@@ -71,7 +113,8 @@ public class LiquidacionRepositorio {
                 fila.get("devuelto", BigDecimal.class),
                 fila.get("incobrable", BigDecimal.class),
                 fila.get("impuestos", BigDecimal.class),
-                fila.get("operaciones", Integer.class));
+                fila.get("operaciones", Integer.class),
+                moneda);
     }
 
     /** Lo que cobraron los proveedores en el mes: sale del ingreso neto. */
@@ -111,6 +154,7 @@ public class LiquidacionRepositorio {
                 .set(DSL.field("total_impuestos", BigDecimal.class), consolidado.impuestos())
                 .set(DSL.field("total_costo_proveedores", BigDecimal.class), costoProveedores)
                 .set(DSL.field("cantidad_operaciones", Integer.class), consolidado.operaciones())
+                .set(DSL.field("moneda", String.class), consolidado.moneda())
                 .set(DSL.field("estado", String.class), estado)
                 .set(DSL.field("cerrada_por", UUID.class), cerradaPor)
                 .set(DSL.field("cerrada_en", OffsetDateTime.class), ahora)
@@ -125,7 +169,10 @@ public class LiquidacionRepositorio {
             BigDecimal devuelto,
             BigDecimal incobrable,
             BigDecimal impuestos,
-            int operaciones) {}
+            int operaciones,
+            /* La unica moneda del mes; null si no tuvo movimientos. */
+            String moneda) {}
 
-    public record Liquidacion(UUID id, String estado, BigDecimal totalCobrado, BigDecimal ingresoNeto) {}
+    /** {@code moneda} es null en un mes sin movimientos y en las liquidaciones cerradas antes de la columna. */
+    public record Liquidacion(UUID id, String estado, BigDecimal totalCobrado, BigDecimal ingresoNeto, String moneda) {}
 }

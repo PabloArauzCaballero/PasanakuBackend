@@ -52,6 +52,16 @@ public class CU34PublicarTarifario {
                     .ver(dsl, entrada.tarifarioBaseId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(34, 2), "Ese tarifario no existe."));
 
+            // Regla 91.1.2: el delta estimado esta en la moneda del tarifario base, que es la que hereda la version
+            // nueva. La moneda de la entrada es opcional; si llega y es otra, se rechaza ANTES de escribir: guardar
+            // un delta en USD como si fuera de un tarifario en BOB es un numero que miente.
+            if (entrada.moneda() != null && !entrada.moneda().equals(base.monedaBase())) {
+                throw new MonedaQueNoCoincide(
+                        "moneda",
+                        "La moneda del delta (" + entrada.moneda() + ") no es la del tarifario base ("
+                                + base.monedaBase() + ").");
+            }
+
             // AP-CU34-03 · R-LIC-03: toda politica vigente tiene acta de aprobacion.
             // Un tarifario sin acta es un precio que alguien puso solo.
             if (entrada.actaComite() == null || entrada.actaComite().isBlank()) {
@@ -193,7 +203,43 @@ public class CU34PublicarTarifario {
             String escenarioJson,
             String resultadoJson,
             BigDecimal deltaIngresoEstimado,
-            int usuariosImpactados) {}
+            int usuariosImpactados,
+            String moneda) {
+
+        /** Sin {@code moneda}: rige la del tarifario base (contrato 1.0.0, la moneda es opcional desde 1.1.0). */
+        public EntradaPublicacion(
+                UUID tarifarioBaseId,
+                String nombre,
+                String tipoCambio,
+                int diasPreaviso,
+                UUID aprobadoPor,
+                String actaComite,
+                String urlPublicacion,
+                String hashDocumento,
+                String canalAviso,
+                boolean permiteRescisionSinCosto,
+                String escenarioJson,
+                String resultadoJson,
+                BigDecimal deltaIngresoEstimado,
+                int usuariosImpactados) {
+            this(
+                    tarifarioBaseId,
+                    nombre,
+                    tipoCambio,
+                    diasPreaviso,
+                    aprobadoPor,
+                    actaComite,
+                    urlPublicacion,
+                    hashDocumento,
+                    canalAviso,
+                    permiteRescisionSinCosto,
+                    escenarioJson,
+                    resultadoJson,
+                    deltaIngresoEstimado,
+                    usuariosImpactados,
+                    null);
+        }
+    }
 
     public record SalidaPublicacion(
             UUID tarifarioNuevoId,

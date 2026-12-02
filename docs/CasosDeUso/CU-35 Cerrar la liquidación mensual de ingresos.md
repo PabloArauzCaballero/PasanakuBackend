@@ -46,6 +46,7 @@ normas: [Contabilidad, tributario]
 | 1a | Devengos de meses anteriores que se cobran ahora | Se imputan al período de devengo, no al de cobro (criterio devengado) |
 | — | Un devengo se declara incobrable después del cierre | Se registra en el período corriente como pérdida, con su asiento; el mes cerrado no se toca |
 | 2a | Faltan cierres diarios dentro del mes | El mes no cierra: la liquidación mensual se apoya en días cuadrados, no los reemplaza |
+| 1b | El mes trae importes en más de una moneda | El mes no cierra (`MONEDAS_MEZCLADAS`); con una sola, [[liquidacion_ingresos]] guarda su `moneda` |
 
 ## Postcondiciones
 
@@ -75,6 +76,8 @@ export const ErroresCU35 = {
   EXCEPCIONES_ABIERTAS: 'AP-CU35-02',
   NO_CUADRA_CONTRA_MAYOR: 'AP-CU35-03',
   PERIODO_YA_CERRADO: 'AP-CU35-04',
+  PERIODO_MAL_FORMADO: 'AP-CU35-05',
+  MONEDAS_MEZCLADAS: 'AP-CU35-06',
 } as const
 ```
 
@@ -84,6 +87,8 @@ export const ErroresCU35 = {
 | `EXCEPCIONES_ABIERTAS` | Quedan excepciones de conciliación sin resolver |
 | `NO_CUADRA_CONTRA_MAYOR` | La liquidación difiere del saldo de la cuenta de ingresos |
 | `PERIODO_YA_CERRADO` | Requiere reapertura autorizada |
+| `PERIODO_MAL_FORMADO` | El período no tiene la forma `AAAA-MM` (ya estaba en el contrato y en `PeriodoContable`; se asienta acá para que los códigos sean correlativos) |
+| `MONEDAS_MEZCLADAS` | El mes trae devengos, cobros o costos de proveedores en más de una moneda: no se suman importes de monedas distintas (regla 91.1.2). No se cierra ni se escribe nada (EJEC-7b, B-10) |
 
 ## Descomposición atómica
 
@@ -134,6 +139,35 @@ Entonces el cierre se rechaza y el mes queda abierto
 Dada una liquidación mensual ya cerrada
 Cuando se reintenta el cierre con la misma clave de idempotencia
 Entonces se devuelve la liquidación existente y no se duplican asientos
+
+# Moneda del cierre (EJEC-7b, B-10, regla 91.1.2; contrato 1.1.0)
+Dado un mes con devengos cobrados en una sola moneda
+Cuando se cierra la liquidación
+Entonces la liquidación guarda y devuelve esa moneda
+
+Dado un mes con devengos cobrados en BOB y en USD
+Cuando se intenta cerrar la liquidación
+Entonces el cierre se rechaza con AP-CU35-06 y no se escribe nada
+
+Dado un mes con devengos en BOB y un costo de proveedor en USD
+Cuando se intenta cerrar la liquidación
+Entonces el cierre se rechaza con AP-CU35-06 y no se escribe nada
+
+Dado un mes sin movimientos
+Cuando se cierra la liquidación
+Entonces se cierra en cero y sin moneda
+
+Dado un mes con devengos cobrados en USD
+Cuando se cierra con el saldo del mayor en BOB
+Entonces se rechaza la moneda del saldo y el mes queda abierto
+
+Dada una liquidación ya cerrada en USD
+Cuando se reintenta el cierre
+Entonces se devuelve la existente con su moneda USD
+
+Dada una liquidación cerrada antes de que existiera la moneda
+Cuando se reintenta el cierre
+Entonces se devuelve la existente sin moneda, sin inventarla
 ```
 
 ## Ver también

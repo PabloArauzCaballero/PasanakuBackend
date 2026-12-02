@@ -144,7 +144,9 @@ public class TarifasController implements TarifasApi {
                         cuerpo.getDeltaIngresoEstimado() == null
                                 ? BigDecimal.ZERO
                                 : new BigDecimal(cuerpo.getDeltaIngresoEstimado()),
-                        cuerpo.getUsuariosImpactados() == null ? 0 : cuerpo.getUsuariosImpactados()),
+                        cuerpo.getUsuariosImpactados() == null ? 0 : cuerpo.getUsuariosImpactados(),
+                        // Opcional (contrato 1.1.0): si contradice la moneda del tarifario base, 400 AP-VAL-01.
+                        cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue()),
                 sesion.actual());
 
         var respuesta = new SalidaPublicacion();
@@ -212,7 +214,9 @@ public class TarifasController implements TarifasApi {
                         periodo,
                         cuerpo.getDiasSinCerrar(),
                         cuerpo.getExcepcionesAbiertas(),
-                        new BigDecimal(cuerpo.getSaldoDeLaCuentaDeIngresos())),
+                        new BigDecimal(cuerpo.getSaldoDeLaCuentaDeIngresos()),
+                        // Opcional (contrato 1.1.0): si contradice la moneda del consolidado, 400 AP-VAL-01.
+                        cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue()),
                 sesion.actual());
 
         var respuesta = new SalidaLiquidacion();
@@ -220,6 +224,8 @@ public class TarifasController implements TarifasApi {
         respuesta.setPeriodo(salida.periodo());
         respuesta.setTotalCobrado(MapeoDeTarifas.importe(salida.totalCobrado()));
         respuesta.setIngresoNeto(MapeoDeTarifas.importe(salida.ingresoNeto()));
+        // Requerida y nullable: null solo en un mes sin movimientos o en una liquidacion anterior a 1.1.0.
+        respuesta.setMoneda(salida.moneda() == null ? null : SalidaLiquidacion.MonedaEnum.fromValue(salida.moneda()));
         respuesta.setCuadraContraMayor(salida.cuadraContraMayor());
         respuesta.setYaExistia(salida.yaExistia());
 

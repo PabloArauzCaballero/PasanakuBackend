@@ -56,7 +56,14 @@ public class CU35CerrarLiquidacion {
             if (existente.isPresent()) {
                 var previa = existente.get();
                 return new SalidaLiquidacion(
-                        previa.id(), periodo.valor(), previa.totalCobrado(), previa.ingresoNeto(), true, true, null);
+                        previa.id(),
+                        periodo.valor(),
+                        previa.totalCobrado(),
+                        previa.ingresoNeto(),
+                        previa.moneda(),
+                        true,
+                        true,
+                        null);
             }
 
             // AP-CU35-01: la liquidacion mensual se apoya en dias cuadrados, no los
@@ -74,7 +81,29 @@ public class CU35CerrarLiquidacion {
                         "Quedan " + entrada.excepcionesAbiertas() + " excepcion(es) de conciliacion sin resolver.");
             }
 
+            // AP-CU35-06 · regla 91.1.2: no se suman importes de monedas distintas. Un mes con devengos, cobros o
+            // costos en mas de una moneda no tiene UN total: se rechaza sin escribir nada, y quien cierra decide
+            // (precedente AP-CU51-07 en nucleo-financiero: el recaudo del dia trae mas de una moneda).
+            var monedas = liquidaciones.monedasDelPeriodo(dsl, periodo.valor());
+            if (monedas.size() > 1) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(35, 6),
+                        "El mes " + periodo.valor() + " trae importes en mas de una moneda ("
+                                + String.join(", ", monedas) + "): no se suman monedas distintas.");
+            }
+
             var consolidado = liquidaciones.consolidar(dsl, periodo.valor());
+
+            // El saldo del mayor llega con su moneda opcional (contrato 1.1.0). Si el mes tuvo movimientos y la
+            // moneda del saldo es otra, comparar los numeros no dice nada: 400 AP-VAL-01, antes de escribir.
+            if (entrada.moneda() != null
+                    && consolidado.moneda() != null
+                    && !entrada.moneda().equals(consolidado.moneda())) {
+                throw new MonedaQueNoCoincide(
+                        "moneda",
+                        "La moneda del saldo (" + entrada.moneda() + ") no es la del consolidado del mes ("
+                                + consolidado.moneda() + ").");
+            }
             BigDecimal costoProveedores = liquidaciones.costoDeProveedores(dsl, periodo.valor());
 
             // AP-CU35-03: si la liquidacion no coincide con el mayor, NO se cierra. El
@@ -89,12 +118,14 @@ public class CU35CerrarLiquidacion {
                                 "liquidacion_ingresos",
                                 UUID.nameUUIDFromBytes(
                                         periodo.valor().getBytes(java.nio.charset.StandardCharsets.UTF_8)),
-                                Map.of(
-                                        "periodo", periodo.valor(),
-                                        "cobrado", consolidado.cobrado().toPlainString(),
-                                        "mayor",
-                                                entrada.saldoDeLaCuentaDeIngresos()
-                                                        .toPlainString()),
+                                conMoneda(
+                                        Map.of(
+                                                "periodo", periodo.valor(),
+                                                "cobrado", consolidado.cobrado().toPlainString(),
+                                                "mayor",
+                                                        entrada.saldoDeLaCuentaDeIngresos()
+                                                                .toPlainString()),
+                                        consolidado.moneda()),
                                 UUID.fromString(ctx.traza().id())));
                 throw new ErrorDeNegocio(
                         CodigoError.de(35, 3),
@@ -119,11 +150,15 @@ public class CU35CerrarLiquidacion {
                             "tarifas.liquidacion_cerrada",
                             "liquidacion_ingresos",
                             liquidacionId,
-                            Map.of(
-                                    "periodo", periodo.valor(),
-                                    "totalCobrado", consolidado.cobrado().toPlainString(),
-                                    "totalDevengado", consolidado.devengado().toPlainString(),
-                                    "operaciones", Integer.toString(consolidado.operaciones())),
+                            conMoneda(
+                                    Map.of(
+                                            "periodo", periodo.valor(),
+                                            "totalCobrado",
+                                                    consolidado.cobrado().toPlainString(),
+                                            "totalDevengado",
+                                                    consolidado.devengado().toPlainString(),
+                                            "operaciones", Integer.toString(consolidado.operaciones())),
+                                    consolidado.moneda()),
                             UUID.fromString(ctx.traza().id())));
 
             BigDecimal ingresoNeto = consolidado
@@ -133,18 +168,52 @@ public class CU35CerrarLiquidacion {
                     .subtract(costoProveedores);
 
             return new SalidaLiquidacion(
-                    liquidacionId, periodo.valor(), consolidado.cobrado(), ingresoNeto, true, false, consolidado);
+                    liquidacionId,
+                    periodo.valor(),
+                    consolidado.cobrado(),
+                    ingresoNeto,
+                    consolidado.moneda(),
+                    true,
+                    false,
+                    consolidado);
         });
     }
 
-    public record EntradaLiquidacion(
-            String periodo, int diasSinCerrar, int excepcionesAbiertas, BigDecimal saldoDeLaCuentaDeIngresos) {}
+    /**
+     * Regla 91.1.2: el evento que lleva importes lleva su moneda. Se agrega la clave (aditivo para el consumidor) solo
+     * si el mes tuvo movimientos; en un mes vacio no hay moneda que decir y no se inventa.
+     */
+    private static Map<String, Object> conMoneda(Map<String, Object> carga, String moneda) {
+        if (moneda == null) {
+            return carga;
+        }
+        var conMoneda = new java.util.LinkedHashMap<String, Object>(carga);
+        conMoneda.put("moneda", moneda);
+        return conMoneda;
+    }
 
+    /** {@code moneda} es la del saldo del mayor: opcional (contrato 1.1.0). */
+    public record EntradaLiquidacion(
+            String periodo,
+            int diasSinCerrar,
+            int excepcionesAbiertas,
+            BigDecimal saldoDeLaCuentaDeIngresos,
+            String moneda) {
+
+        /** Sin la moneda del saldo: se compara solo el numero, como en el contrato 1.0.0. */
+        public EntradaLiquidacion(
+                String periodo, int diasSinCerrar, int excepcionesAbiertas, BigDecimal saldoDeLaCuentaDeIngresos) {
+            this(periodo, diasSinCerrar, excepcionesAbiertas, saldoDeLaCuentaDeIngresos, null);
+        }
+    }
+
+    /** {@code moneda}: la unica del mes; null si no tuvo movimientos o la liquidacion es anterior a la columna. */
     public record SalidaLiquidacion(
             UUID liquidacionId,
             String periodo,
             BigDecimal totalCobrado,
             BigDecimal ingresoNeto,
+            String moneda,
             boolean cuadraContraMayor,
             boolean yaExistia,
             LiquidacionRepositorio.Consolidado consolidado) {}

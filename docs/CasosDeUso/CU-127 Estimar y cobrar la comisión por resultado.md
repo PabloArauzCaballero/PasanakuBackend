@@ -160,6 +160,11 @@ Entonces la marca ya subio y no se cobra dos veces el mismo tramo
 Dadas una perdida previa en un lote y una suscripcion nueva mas alta
 Cuando se estima cada una
 Entonces cada lote paga solo sobre lo que supera su propia marca
+
+# Moneda de los precios por cuota (B-10, regla 91.1.2)
+Dada una posicion de fondo en USD
+Cuando se estima la comision
+Entonces los precios por cuota llevan la moneda de la posicion
 ```
 
 Además: la posición de otra persona (`AP-CU123-01`) y el rechazo de la base por `R-INV-07` (bajar la

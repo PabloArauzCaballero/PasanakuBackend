@@ -1104,6 +1104,7 @@ entity "liquidacion_ingresos" as liqing {
   total_impuestos : DECIMAL(16,2)
   total_costo_proveedores : DECIMAL(16,2)
   ingreso_neto : DECIMAL(16,2) <<GENERATED>>
+  moneda : CHAR(3) <<NULL>>
   cantidad_operaciones : INTEGER
   estado : VARCHAR(15) <<CK, IDX>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>

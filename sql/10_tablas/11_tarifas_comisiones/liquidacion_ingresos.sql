@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS tarifas.liquidacion_ingresos (
   total_impuestos                    NUMERIC(16,2) DEFAULT 0 NOT NULL,
   total_costo_proveedores            NUMERIC(16,2) DEFAULT 0 NOT NULL,
   ingreso_neto                       NUMERIC(16,2) GENERATED ALWAYS AS (total_cobrado - total_devuelto - total_impuestos - total_costo_proveedores) STORED,
+  moneda                             CHAR(3),
   cantidad_operaciones               INTEGER DEFAULT 0 NOT NULL,
   estado                             VARCHAR(15) NOT NULL,
   asiento_contable_id                UUID,

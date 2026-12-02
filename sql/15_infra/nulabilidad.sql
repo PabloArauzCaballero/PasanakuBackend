@@ -856,6 +856,7 @@ ALTER TABLE tarifas.factura_electronica ALTER COLUMN url_xml DROP NOT NULL;
 ALTER TABLE tarifas.liquidacion_ingresos ALTER COLUMN asiento_contable_id DROP NOT NULL;
 ALTER TABLE tarifas.liquidacion_ingresos ALTER COLUMN cerrada_en DROP NOT NULL;
 ALTER TABLE tarifas.liquidacion_ingresos ALTER COLUMN cerrada_por DROP NOT NULL;
+ALTER TABLE tarifas.liquidacion_ingresos ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE tarifas.lote_envio_sin ALTER COLUMN codigo_recepcion DROP NOT NULL;
 ALTER TABLE tarifas.lote_envio_sin ALTER COLUMN respuesta DROP NOT NULL;
 ALTER TABLE tarifas.nota_credito_debito ALTER COLUMN devolucion_comision_id DROP NOT NULL;
