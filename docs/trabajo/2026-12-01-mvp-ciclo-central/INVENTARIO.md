@@ -6,6 +6,9 @@
 - Severidad: **S1** rompe dinero/seguridad o el ciclo central · **S2** el MVP no se puede demostrar · **S3** deuda/documental.
 - Dueño: `EJEC` = sesión ejecutora · `PABLO` = decisión o acceso que solo tiene Pablo (`DECISION_REQUIRED` / infraestructura).
 
+## Integración (decidida por el usuario el 2026-12-02: opción b)
+Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (la rama de esta orquestación), con la CI corrida sobre el conjunto, y se abre **un solo PR a `dev`**. Nada se mergea a `dev` sin confirmación explícita del usuario.
+
 ## Catálogo
 
 ### C1 — Dinero e integridad (regla 91) · backend
@@ -96,7 +99,12 @@ Decisiones confirmadas por el usuario en esta sesión (2026-12-01, respuestas a 
 2. **Dirección:** **mejor puntaje cobra primero**; menor puntaje cobra al final.
 3. **Momento:** el orden se **calcula y congela al iniciar el grupo** (foto del puntaje de cada uno); empates por **fecha de ingreso al grupo**.
 4. **Sorteo:** se **elimina** del producto; quien **no tiene historial va al final** (entre ellos, por fecha de ingreso — supuesto, confirmar).
-Pendientes de confirmar: privacidad (qué ve cada uno del puntaje ajeno), permutas/subasta, posición del organizador, grupos ya sorteados.
+5. **Privacidad:** todos ven el orden y que el criterio fue la calificación; cada uno ve **solo su propio puntaje** y los factores que lo explican (no se expone el puntaje ajeno; regla 90.2.8).
+6. **Cambios de turno:** el orden es **inamovible** después de iniciar el grupo: sin permutas ni subastas.
+7. **Organizador:** **sin posición especial**; se ordena por su puntaje como cualquier participante (RN-18).
+8. **Grupos existentes:** los ya sorteados **conservan su orden**; la regla nueva aplica a los grupos que se inicien desde ahora.
+(5–8 confirmadas por el usuario el 2026-12-02 con «1a, 2a, 3a, 4a».)
+Supuesto aún sin confirmar: entre quienes no tienen historial, el orden es por fecha de ingreso al grupo.
 
 | ID | Brecha | Origen | Sev | Dueño |
 |---|---|---|---|---|
