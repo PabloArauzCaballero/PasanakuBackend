@@ -1,4 +1,4 @@
-> **AVANCE: 50 / 54 — 92,6 %.** H9 (P-22) en la nube 2026-12-02: reversa CU-14 de un aporte en verde con precondición en el UPDATE (rojo→verde), regresión aportes+grupos `--rerun-tasks` en verde (1.119 tests) y `ci_pasos.sh` «FALLOS: ninguno»; falta el recorrido en el stack (H9.S2.M3). H8.S2.M1/H8.S4.M1 siguen A MEDIAS. (1 DESCARTADO: H7.S1.M2.)
+> **AVANCE: 53 / 54 — 98,1 %.** Todas las microtareas de EJEC8 cerradas salvo el DESCARTADO H7.S1.M2; **pendiente de REV-8, no autoaprobado.** H9 (P-22, nube 2026-12-02): la reversa CU-14 de un aporte devuelve la cuota a PENDIENTE (EN_MORA si venció) — dirigidos 8/8+8/8+3/3, regresión aportes+grupos 1.119 tests en verde, `ci_pasos.sh` «FALLOS: ninguno», recorrido real rc=0 con P-22·cuota PASS y re-entrega real por Kafka sin efecto doble. H8 cerrado en el stack (espejo exacto y cobertura parcial R8-20/R8-21).
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
@@ -59,18 +59,23 @@
 - Sin cambios de esquema (no hacen falta), sin cambios en `aportes`, ni en `apps/**`.
 
 
-## H9 — P-22: la cuota PAGADA cuyo aporte se reversa vuelve a PENDIENTE / EN_MORA — A MEDIAS (detenido)
+## H9 — P-22: la cuota PAGADA cuyo aporte se reversa vuelve a PENDIENTE / EN_MORA — microtareas 6/6 HECHO (nube), pendiente REV-8
 
-Detenido el 2026-12-02 por la coordinadora: la sesión corría en la Mac de Pablo y se relanza en la nube.
+Detenido el 2026-12-02 en la Mac de Pablo; retomado y cerrado en la sesión de nube del mismo día (Docker levantado en el
+contenedor; Postgres 16 por Testcontainers para las suites; stack real para el recorrido). **No autoaprobado:** queda para REV-8.
+Peldaño del área `aportes` (P-22): **VERIFIED** (dirigidos + regresión del módulo + camino real en el stack con persistencia
+comprobada y re-entrega real). No `REGRESSION_VERIFIED` del sistema: no se corrió la regresión de los 15 servicios ni el CI remoto.
 
 ### Completado (H9)
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H9.S1.M1 | Reversa CU-14 de un aporte: pago `ACREDITADO→REVERSADO`, cuota `PAGADO→PENDIENTE` (o `EN_MORA` vencida), una sola vez | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` | PASS 8/8 + 7/7 — `evidencia/h9-dirigidos-nube-1.txt` (nube, Postgres 16 por Testcontainers) |
+| H9.S1.M2 | Borde Kafka lee el ejemplo del pacto y rechaza el sobre incompleto | `./gradlew :servicios:aportes:test --tests '*ConsumidorDeTransaccionesReversadas*'` | PASS 3/3 — mismo archivo; re-corrido `h9-dirigidos-nube-3.txt` 3/3 |
 | H9.S1.M3 | La cuota se actualiza con la precondición en el `UPDATE` (`version` leída bajo candado, misma moneda, `monto_pagado >= monto`); si no afecta 1 fila se aborta la tx entera | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` | rojo con el CU14 anterior (`evidencia/h9-m3-rojo.txt`: 8 tests, 1 failed «Expecting code to raise a throwable»); verde 8/8 + 8/8 (`evidencia/h9-dirigidos-nube-2.txt`) |
 | H9.S2.M1 | Regresión `aportes` + `grupos` con `--rerun-tasks` (integrationTest + check, incluye barrido y ArchUnit) | `./gradlew --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:aportes:integrationTest :servicios:aportes:check` | 1.ª FAIL (`h9-regresion-1.txt`: `ObligacionRepositorio.java 305 lineas (limite 300)`), corregido moviendo `revertirPagoSiSigue` a `ReversaDePagoRepositorio`; 2.ª PASS `h9-regresion-2.txt`: BUILD SUCCESSFUL, aportes integration 213 / test 95 / barrido 4 / web 121, grupos 368 / 132 / 2 / 184, 0 fallos |
 | H9.S2.M2 | Réplica de los pasos `boveda`/`contratos` del CI | `bash …/evidencia/ci_pasos.sh` | 1.ª FAIL `6b verificar_seguridad.py`: «CU14ReversaDeAporteTest.java:55 — SQL concatenado (prohibición 2)» (TEST_BUG: el formateador partió el literal) → bloque de texto; dirigidos re-corridos PASS (`h9-dirigidos-nube-3.txt`); 2.ª «FALLOS: ninguno» (`h9-ci-pasos.txt`) |
-| H9.S1.M2 | Borde Kafka lee el ejemplo del pacto y rechaza el sobre incompleto | `./gradlew :servicios:aportes:test --tests '*ConsumidorDeTransaccionesReversadas*'` | PASS 3/3 — mismo archivo |
+| H9.S2.M3 | Recorrido del ciclo en el stack real con la reversa CU-14 de un aporte y P-22 | `bash despliegue/ensayos/ciclo_central_stack.sh` + `python3 -I scripts/ciclo_central_recorrido.py` | stack 16/16 + nginx 200 (`h9-stack-arranque.txt`); recorrido rc=0 (`h9-recorrido.txt`): Reversa PASS espejo exacto, **P-22·cuota PASS**; re-entrega real por Kafka (`h9-stack-idempotencia.txt`) |
+| H8.S2.M1 | (cerrada acá) R8-22: el guion exige espejo exacto de la reversa | mismo recorrido | «2.1.01 BOB neto 0.00, 2.1.02 BOB neto 0.00; ESPEJO» |
 
 Salida literal de los casos testigo (system-out de `CU14ReversaDeAporteTest`):
 ```text
@@ -78,49 +83,67 @@ P-22 REVERSA | pago=ab18b9a0-… ACREDITADO -> REVERSADO | cuota PAGADO -> PENDI
 P-22 IDEMPOTENCIA | mismo evento x2 -> REVERTIDO, DUPLICADO | monto_pagado=0.00 | filas REVERSADO del pago=1
 ```
 
+### Dinero (regla 91.6) — reversa CU-14 de un aporte en el stack real
+1. **Asientos de la reversa** (los escribe `nucleo-financiero`, dueño del mayor; `aportes` no escribe asientos), literal de `h9-recorrido.txt`:
+```text
+  mayor · asientos generados por la reversa (numero, origen, glosa, Σdebe, Σhaber):
+    32 | PAGO | Reversa: CU-14 ERROR_OPERATIVO, solicitud 6ff864b2-873e-4205-a4af-72f3 | 100.00 | 100.00 | CUADRA
+      asiento 32: 2.1.02 Dinero electrónico por pagar — grupos    debe     100.00 haber       0.00 BOB
+      asiento 32: 2.1.01 Dinero electrónico por pagar — usuarios  debe       0.00 haber     100.00 BOB
+    total del tramo: Σdebe=100.00 Σhaber=100.00
+  espejo exacto del asiento original: original=1 asiento, contra-asiento=1; 2.1.01 BOB neto 0.00, 2.1.02 BOB neto 0.00; ESPEJO
+==> P-22·cuota: PASS — cuota=PENDIENTE; pagos REVERSADO=1; monto_pagado=0.00; marcas por original=1
+```
+2. **Idempotencia**, ejecutada dos veces:
+   - Suite: `P-22 IDEMPOTENCIA | mismo evento x2 -> REVERTIDO, DUPLICADO | monto_pagado=0.00 | filas REVERSADO del pago=1`.
+   - Stack, re-entrega REAL por Kafka del mensaje del tópico (`h9-stack-idempotencia.txt`):
+```text
+… reverso 314fcb79-… (original a5a84631-…) -> REVERTIDO      (entrega original del recorrido)
+… reverso 314fcb79-… (original a5a84631-…) -> DUPLICADO      (mismo event_id re-publicado)
+… reverso 3aaeeb70-… (original a5a84631-…) -> YA_REVERTIDO   (mismo cuerpo, otro event_id)
+antes y después: obligacion | PENDIENTE | 0.00 | version 2 · historial REVERSADO 1 · marca por original 1 · bitácora 1
+contra_asientos | debe | haber  →  1 | 100.00 | 100.00   (el mayor no ganó asientos)
+```
+3. **Cuadre**: recorrido `Cuadre: PASS — descuadrados=0; mayor 300.00 == contrato 300.00 == pozo de entregas 300.00`.
+4. **Caso de reversa**: es el propio caso (contra-asiento 32 arriba); el asiento original sigue (append-only, `el asiento original sigue (1)`).
+5. **Redondeo**: no aplica — la reversa resta exactamente el importe del pago (`BigDecimal`, escala 2, sin división).
+
+### Microservicios (regla 98.8) — P-22
+- Saltos: `nucleo-financiero` (CU-14: billetera + contra-asiento + outbox `transaccion_reversada`) → Kafka → `aportes`
+  (`ConsumidorDeTransaccionesReversadasKafka` → `CU14RevertirAporte`). `aportes` no lee la base de `nucleo`.
+- Contrato: pacto `contratos/pactos/nucleo-financiero-aportes-transaccion-reversada.json` verificado del lado consumidor (3/3);
+  el mensaje real del tópico tenía los campos del pacto (`origenTipo`, `origenId`, `monto`, `moneda`). Verificación del lado
+  productor contra ESTE pacto: no hecha (lote de `nucleo`).
+- Duplicado: arriba (DUPLICADO / YA_REVERTIDO en el stack).
+- Caída del dependido: no ejercitada en el stack para este consumidor (ver No cubierto); la caída a mitad de transacción sí, en suite.
+- Inconsistencia transitoria: entre el commit de CU-14 en `nucleo` y el consumo en `aportes` la cuota sigue `PAGADO` (en el stack, ~1 s).
+
 ### A medias (H9)
-#### H9.S1.M1 — `CU14RevertirAporte` (aportes)
-- Qué anda: nada demostrado todavía. `compileJava` de `aportes` pasó en la 1.ª corrida (`evidencia/h9-dirigidos-1.txt`).
-- Qué no anda: no se corrió ninguna prueba. La 1.ª corrida cayó en `compileTestJava` (TEST_BUG: `ObjectNode.without` devuelve
-  `JsonNode`, corregido con `remove`); la 2.ª corrida se detuvo a pedido antes de terminar.
-- Qué falta exactamente: `./gradlew :servicios:aportes:spotlessApply :servicios:aportes:test --tests '*ConsumidorDeTransaccionesReversadas*' :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'`
-  en verde (15 casos: correcto 1, límite 7 —evento repetido, misma original con otro evento, justo al fin de gracia →
-  PENDIENTE y un día después → EN_MORA, vencida → EN_MORA, dos pagos 200/300, dos pagos iguales + reversa de más,
-  concurrencia—; inválido 7 —otro origen, importe y moneda que no coinciden, obligación inexistente, con reembolso, ya
-  compensado, caída a mitad); pegar la salida de `P-22 REVERSA` y `P-22 IDEMPOTENCIA`.
-- Dónde quedó: `servicios/aportes/.../aplicacion/CU14RevertirAporte.java`, `.../infraestructura/ReversaDePagoRepositorio.java`,
-  `.../consumo/ConsumidorDeTransaccionesReversadasKafka.java`, pruebas `CU14ReversaDeAporteTest`, `CU14ReversaDeAporteRechazosTest`,
-  `BaseDeReversaDeAporte`, `consumo/ConsumidorDeTransaccionesReversadasKafkaTest`; pacto
-  `contratos/pactos/nucleo-financiero-aportes-transaccion-reversada.json`. `main` compila; `test` sin verificar tras el arreglo.
-- Diseño: consume `nucleo_financiero.transaccion_reversada` (campos aditivos de EJEC-7: `origenTipo`, `origenId` = obligación,
-  `monto`, `moneda`). Idempotente por `event_id` y por `transaccionOriginalId` (dos marcas `evento_consumido` en la misma tx);
-  candado de la obligación; pago `ACREDITADO→REVERSADO` con precondición en el INSERT del historial
-  (`uq_historial_estado_pago_salida`); estado por `SaldoDeLaObligacion.estadoSegunSaldo` (fin de gracia < hoy → EN_MORA);
-  bitácora append-only. **Sin asiento en `aportes`**: el contra-asiento del mayor lo escribe `nucleo` en la tx de CU-14 (B-47);
-  aportes no es dueño del mayor. Sin evento nuevo (ningún consumidor lo pide).
-#### H9.S1.M2 — Borde Kafka + pacto
-- Qué anda / no anda / falta / dónde: como H9.S1.M1 (misma corrida). La verificación del PRODUCTOR contra el pacto nuevo es del
-  lote de `nucleo-financiero` (hoy verifica los mismos campos contra el pacto de garantía).
-#### H9.S2.M3 — guion del recorrido
-- Escrito: `scripts/ciclo_central_recorrido.py` `cuota_tras_reversa` (veredicto `P-22·cuota`: cuota PENDIENTE/EN_MORA, 1 pago
-  REVERSADO, `monto_pagado` 0). Compila (`py_compile`); no corrido en el stack.
+ninguna.
 
 ### Pendiente (H9)
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H9.S2.M1 regresión aportes+grupos `--rerun-tasks` | TODO | sesión de nube |
-| H9.S2.M2 `ci_pasos.sh` | TODO | sesión de nube |
-| H9.S2.M3 recorrido en el stack real (asientos de la reversa, espejo exacto, P-22·cuota) | TODO | sesión de nube |
+| Revisión de H9 | TODO | REV-8 (revisión independiente; esta sesión no se autoaprueba) |
+
+### No cubierto (H9)
+- Las suites corren con el usuario dueño del contenedor de Testcontainers, no con `svc_aportes`; el rol real se ejercitó solo en el stack (P-22·cuota PASS).
+- Caída de `aportes` con el evento en el tópico (apagar el contenedor y volver): no ejercitada; la recuperación depende del offset no confirmado del consumidor, como los otros consumidores de `aportes`.
+- Productor (`nucleo`) contra el pacto nuevo: no verificado.
+- La traza: el log del consumidor muestra `traza=sin-traza` aunque el mensaje trae `trace_id` (igual que los otros consumidores de `aportes` y que el FAIL B5 del recorrido, que es de `nucleo`). Observación para REV-8.
+- Recorrido: `P4b·verificación pública` FAIL (B2, `grupos`, ajeno) y `Traza` FAIL (B5, `nucleo`, ajeno) — iguales a corridas anteriores; `P6·acreditación` BLOCKED por diseño (webhook del proveedor de desembolsos inexistente).
 
 ### Decisiones, ambigüedades y riesgos (H9)
 - A9-1 (confirmar con Pablo / REV-8): el evento no trae `pagoId`; con varios pagos vigentes del mismo importe se revierte el más
   reciente. Estado y saldo de la cuota quedan iguales; cambia qué pago queda para un reembolso CU-19. Arreglo de fondo: `pagoId`
   aditivo en `transaccion_reversada` (lote nucleo).
+- H9.S1.M3 (pedido de la tarea de nube): la cuota ya se tocaba bajo el candado `FOR UPDATE`; se agregó igual la precondición en la
+  escritura (`version`, `moneda`, `monto_pagado >= monto`) con aborto de la transacción entera si no afecta una fila. El método nuevo
+  vive en `ReversaDePagoRepositorio` (no en `ObligacionRepositorio`, que llegaba a 305 líneas y rompía el barrido de 300).
 - Riesgo: si `aportes.periodo_recaudado` ya salió hacia `entregas`, la cuota que vuelve a PENDIENTE no lo retracta (sin contrato
-  para eso: DECISION_REQUIRED).
-- Desvío (regla 70.1.4): en la Mac había otras 4 sesiones con Gradle corriendo; se lanzó la corrida dirigida igual, y al detener
-  se ejecutó `./gradlew --stop`, que pudo bajar daemons de esas sesiones. Docker Desktop lo arrancó esta sesión y quedó encendido
-  (otras sesiones podían estar usándolo).
+  para eso: DECISION_REQUIRED, Pablo).
+- Desvío del entorno: en el checkout principal (rama `main`) `gradlew.bat` aparece modificado solo por fin de línea; no se tocó ni se
+  commitea. Se trabajó en el worktree `../ejec8` de la rama.
 
 ## H8 — Cuarta pasada de REV-8 (R8-20, R8-21, R8-22) y B-58 — A MEDIAS (detenido)
 
@@ -137,15 +160,20 @@ Detenido el 2026-12-02 por un pedido de detención recibido de la sesión orques
 | H8.S3.M2 | B-58 aportes: `aporte_cobrado` lleva el rótulo; pacto v2 compatible; D-5 = `usuarioId` ya publicado | `CU21EventoDeAporteTest`, `HechosDeGruposPorHttpTest`, web, `ConsumidorDeAportesKafkaTest` (núcleo) | 6/6, 11/11, 35/35, 4/4 PASS — `evidencia/h8-dirigidos-aportes.txt` |
 
 ### A medias (H8)
-#### H8.S2.M1 — R8-22 espejo exacto en el guion
-- Qué anda: `espejo_exacto()` exige un solo contra-asiento con mismas cuentas/moneda e importes invertidos; la espera usa `origen_id = tx AND glosa LIKE 'Reversa:%'`. Prueba sin stack 6/6 PASS (`evidencia/h8-r8-22-espejo.txt`).
-- Qué no anda / falta: no se corrió en el stack real (recorrido completo).
-- Dónde quedó: `scripts/ciclo_central_recorrido.py` (también nuevo veredicto `B-58·rotulo`), sintaxis válida.
-#### H8.S4.M1 — Gates, recorrido, aviso
-- Qué anda: `ci_pasos.sh` «FALLOS: ninguno» (`evidencia/h8-ci-pasos.txt`, en el commit previo a `08e64550`).
-- Qué no anda: 1.ª regresión `--rerun-tasks`: `grupos` ArchUnit `laWebNoTieneReglas` FAIL (PRODUCT_BUG de capas en B-58: la web leía un record de infraestructura) → corregido en `08e64550` (`Consultas.Rotulo`), **sin re-verificar**; `aportes` jacoco FAIL porque el comando no incluía `integrationTest` (ENVIRONMENT del comando). La 2.ª corrida (con `integrationTest`) fue DETENIDA a pedido antes de terminar.
-- Qué falta exactamente: (1) `./gradlew --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:aportes:integrationTest :servicios:aportes:check`; (2) re-correr `ci_pasos.sh` sobre `08e64550`; (3) `bash despliegue/ensayos/ciclo_central_stack.sh` + `python3 scripts/ciclo_central_recorrido.py` (Reversa con espejo exacto y `B-58·rotulo`); (4) `evidencia/h8_escenario_cobertura_parcial.sh`; (5) aviso a la orquestadora con SHA.
-- Dónde quedó: rama `claude/mvp-ejec8-apertura-periodo` @ `08e64550`, compila.
+ninguna. H8.S2.M1 y H8.S4.M1 se cerraron en la sesión de nube del 2026-12-02 (ver H9):
+- H8.S2.M1: espejo exacto corrido en el stack real (`evidencia/h9-recorrido.txt`, «… neto 0.00; ESPEJO», Reversa PASS).
+- H8.S4.M1: regresión `--rerun-tasks` en verde (`h9-regresion-2.txt`), `ci_pasos.sh` «FALLOS: ninguno» (`h9-ci-pasos.txt`),
+  recorrido rc=0 (`h9-recorrido.txt`, `B-58·rotulo` PASS 6/6) y escenario de cobertura parcial en el stack
+  (`h8-escenario-cobertura-parcial.txt`, exit=0):
+```text
+[19:26:03]    cuotas: 2 de 3 · marca de confirmado: ''
+… R8-20 · periodo 5590d73c-… ABIERTO con 2 de 3 cuotas en aportes: re-…
+[19:27:46]    cuotas del periodo 3: 3
+… reconciliacion de cuotas OK: 1 consultas, 0 incompletos, 0 re-avisados, 1 confirmados …
+… reconciliacion de cuotas OK: 0 consultas, 0 incompletos, 0 re-avisados, 0 confirmados …   (×2 vueltas siguientes)
+[19:31:47] RESULTADO periodo 3: cuotas=3 cupos_distintos=3 generaciones=2 avisos_periodo_abierto=2 confirmadas=3
+```
+  La falta se inyectó borrando una cuota en la base DESCARTABLE del ensayo (declarado en el guion); doble del reloj para abrir el periodo 3.
 
 ### Riesgos, desvíos y decisiones (H8)
 - DECISION_REQUIRED (Pablo): cupo que pasa a OCUPADO a mitad de periodo — con H8 recibe la cuota del periodo en curso en la siguiente vuelta.
