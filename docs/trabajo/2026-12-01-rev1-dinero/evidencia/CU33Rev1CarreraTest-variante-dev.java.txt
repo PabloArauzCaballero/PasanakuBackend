@@ -1,0 +1,140 @@
+package bo.aportaya.tarifas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.tarifas.aplicacion.CU33DevolverComision.EntradaDevolucion;
+import bo.aportaya.tarifas.aplicacion.CU33DevolverComision.SalidaDevolucion;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * B-02 · R-TAR-18 · la devolucion de comision con {@code Idempotency-Key}: la misma clave sobre el mismo devengo es la
+ * misma devolucion — mismo id, una sola fila, una sola nota, un solo evento — y con otra peticion se rechaza.
+ */
+class CU33Rev1CarreraTest extends BaseDeTarifas {
+
+    @AfterEach
+    void limpiar() {
+        fixtura.limpiar();
+    }
+
+    private Dinero bob(String monto) {
+        return Dinero.de(monto, Moneda.BOB);
+    }
+
+    private String corto() {
+        return UUID.randomUUID().toString().substring(0, 8);
+    }
+
+    /** Un devengo cobrado por Bs 18, con su factura VALIDADA (para que haya nota de credito). */
+    private UUID devengoCobrado() {
+        UUID tarifario = fixtura.tarifarioVigente("TAR-" + corto());
+        UUID hecho = fixtura.hechoGenerador("ENTREGA-" + corto());
+        UUID redondeo = fixtura.politicaDeRedondeo("CENT-" + corto(), "0.01", "BANCARIO");
+        UUID concepto = fixtura.conceptoPorcentual(
+                tarifario,
+                hecho,
+                redondeo,
+                facturacion.cuentaDeIngreso(),
+                "COM-SERV",
+                "0.0030",
+                null,
+                null,
+                false,
+                false);
+        fixtura.activar(tarifario);
+        UUID usuario = fixtura.usuario();
+        UUID devengo = facturacion.devengoCobrado(concepto, tarifario, usuario, "18.00", "2026-08");
+        facturacion.factura(devengo, usuario, facturacion.datosDeFacturacion(usuario), "18.00", "VALIDADA", null);
+        return devengo;
+    }
+
+    private EntradaDevolucion entrada(UUID devengo, String monto, UUID autorizadaPor, String clave) {
+        return new EntradaDevolucion(
+                devengo,
+                "RECLAMO_PROCEDENTE",
+                "Reclamo dado por procedente",
+                bob(monto),
+                "ABONO_BILLETERA",
+                Optional.empty(),
+                autorizadaPor);
+    }
+
+    private SalidaDevolucion devolver(EntradaDevolucion e, ContextoSesion quien) {
+        return transaccion.execute(t -> devolucionCU.devolver(e, quien));
+    }
+
+    private int filas(UUID devengo) {
+        return contar("SELECT count(*)::int FROM tarifas.devolucion_comision WHERE devengo_id = ?", devengo);
+    }
+
+    private int notas(UUID devengo) {
+        return contar(
+                """
+                SELECT count(*)::int FROM tarifas.nota_credito_debito n
+                  JOIN tarifas.devolucion_comision d ON d.id = n.devolucion_comision_id
+                 WHERE d.devengo_id = ?
+                """,
+                devengo);
+    }
+
+    private int eventos(UUID devolucionId) {
+        return contar(
+                "SELECT count(*)::int FROM tarifas.evento_dominio WHERE tipo = 'tarifas.comision_devuelta'"
+                        + " AND agregado_id = ?",
+                devolucionId);
+    }
+
+
+    // ===== REV1 TEMPORAL (no se commitea) =====
+    private List<Object> enParalelo(List<Callable<SalidaDevolucion>> tareas) throws Exception {
+        var hilos = Executors.newFixedThreadPool(tareas.size());
+        var listo = new java.util.concurrent.CountDownLatch(1);
+        try {
+            var fs = new ArrayList<java.util.concurrent.Future<SalidaDevolucion>>();
+            for (var t : tareas) fs.add(hilos.submit(() -> { listo.await(); return t.call(); }));
+            listo.countDown();
+            var out = new ArrayList<Object>();
+            for (var f : fs) {
+                try { out.add(f.get().devolucionId()); } catch (java.util.concurrent.ExecutionException ex) { out.add(ex.getCause().getClass().getSimpleName() + ": " + ex.getCause().getMessage()); }
+            }
+            return out;
+        } finally { hilos.shutdown(); }
+    }
+
+    private String devuelto(UUID devengo) {
+        return String.valueOf(contar("SELECT (COALESCE(sum(monto_devuelto),0)*100)::int FROM tarifas.devolucion_comision WHERE devengo_id = ? AND estado = 'EJECUTADA'", devengo));
+    }
+
+
+    @Test
+    @DisplayName("REV1 · carrera: 8 hilos, CLAVES DISTINTAS, Bs 18 cada una sobre un cobro de Bs 18 -> lo devuelto nunca supera lo cobrado")
+    void rev1CarreraClavesDistintas() throws Exception {
+        UUID devengo = devengoCobrado();
+        ContextoSesion soporte = contextoDe(fixtura.usuario());
+        var tareas = new ArrayList<Callable<SalidaDevolucion>>();
+        for (int i = 0; i < 8; i++) {
+            var pedido = entrada(devengo, "18.00", soporte.usuarioId(), "devol-rev1-" + i + "-" + corto());
+            tareas.add(() -> devolver(pedido, soporte));
+        }
+        var r = enParalelo(tareas);
+        System.out.println("REV1 claves distintas: " + r);
+        System.out.println("REV1 filas=" + filas(devengo) + " devuelto_centavos=" + devuelto(devengo) + " cobrado_centavos=1800");
+        assertThat(filas(devengo)).isEqualTo(1);
+        assertThat(devuelto(devengo)).isEqualTo("1800");
+    }
+}

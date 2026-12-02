@@ -1,0 +1,21 @@
+# privilegios: ON CONFLICT DO NOTHING ejecutado con el rol del servicio (no superusuario)
+SET
+SET
+ current_user 
+--------------
+ svc_garantia
+(1 row)
+
+ id 
+----
+(0 rows)
+
+INSERT 0 0
+ERROR:  permission denied for table movimiento_fondo
+RESET
+SET
+ id 
+----
+(0 rows)
+
+INSERT 0 0

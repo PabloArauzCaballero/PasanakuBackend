@@ -1,0 +1,64 @@
+// Bloque agregado TEMPORALMENTE al final de CUIngresoAlFondoTest (EJEC1 bf9f5616); no commiteado en producto.
+    // ===== REV1 TEMPORAL (no se commitea) =====
+    private Resultado[] enParalelo(java.util.List<java.util.concurrent.Callable<Resultado>> tareas) throws Exception {
+        var hilos = java.util.concurrent.Executors.newFixedThreadPool(tareas.size());
+        var listo = new java.util.concurrent.CountDownLatch(1);
+        try {
+            var fs = new java.util.ArrayList<java.util.concurrent.Future<Resultado>>();
+            for (var t : tareas) fs.add(hilos.submit(() -> { listo.await(); return t.call(); }));
+            listo.countDown();
+            var out = new Resultado[fs.size()];
+            for (int i = 0; i < out.length; i++) out[i] = fs.get(i).get();
+            return out;
+        } finally { hilos.shutdown(); }
+    }
+
+    @Test
+    @DisplayName("REV1 · 8 hilos, 8 eventoId distintos del MISMO recargo -> 1 ANOTADO, saldo +25 una vez, 1 movimiento")
+    void rev1OchoHilosMismoRecargo() throws Exception {
+        var f = fondoCon("200.00");
+        var e = alFondo(f.grupoId(), "25.00", Moneda.BOB);
+        var tareas = new java.util.ArrayList<java.util.concurrent.Callable<Resultado>>();
+        for (int i = 0; i < 8; i++) {
+            var otro = new AporteAplicado(UUID.randomUUID(), UUID.randomUUID(), e.transaccionId(), e.grupoId(), e.monto(), e.destino());
+            tareas.add(() -> anotar(otro));
+        }
+        var r = enParalelo(tareas);
+        System.out.println("REV1 resultados recargo: " + java.util.Arrays.toString(r));
+        assertThat(java.util.Arrays.stream(r).filter(x -> x == Resultado.ANOTADO).count()).isEqualTo(1);
+        assertThat(saldoDisponible(f.fondoId())).isEqualByComparingTo("225.00");
+        assertThat(recargosDelFondo(f.fondoId())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("REV1 · 8 hilos, 8 eventoId distintos del MISMO reverso -> 1 REVERTIDO, saldo vuelve a 200, 1 ajuste")
+    void rev1OchoHilosMismoReverso() throws Exception {
+        var f = fondoCon("200.00");
+        var e = alFondo(f.grupoId(), "25.00", Moneda.BOB);
+        anotar(e);
+        UUID reverso = UUID.randomUUID();
+        var tareas = new java.util.ArrayList<java.util.concurrent.Callable<Resultado>>();
+        for (int i = 0; i < 8; i++) {
+            var otro = new IngresoAlFondo.TransaccionReversada(UUID.randomUUID(), UUID.randomUUID(), e.transaccionId(), reverso);
+            tareas.add(() -> transaccion.execute(t -> ingreso.revertir(otro)));
+        }
+        var r = enParalelo(tareas);
+        System.out.println("REV1 resultados reverso: " + java.util.Arrays.toString(r));
+        assertThat(java.util.Arrays.stream(r).filter(x -> x == Resultado.REVERTIDO).count()).isEqualTo(1);
+        assertThat(saldoDisponible(f.fondoId())).isEqualByComparingTo("200.00");
+        assertThat(ajustesDelFondo(f.fondoId())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("REV1 · contraejemplo de colision: DOS recargos reales iguales (Bs 25, mismo grupo, transacciones distintas) -> ambos ANOTADO, +50")
+    void rev1DosRecargosRealesIguales() {
+        var f = fondoCon("200.00");
+        var a = alFondo(f.grupoId(), "25.00", Moneda.BOB);
+        var b = alFondo(f.grupoId(), "25.00", Moneda.BOB);
+        assertThat(a.transaccionId()).isNotEqualTo(b.transaccionId());
+        assertThat(anotar(a)).isEqualTo(Resultado.ANOTADO);
+        assertThat(anotar(b)).isEqualTo(Resultado.ANOTADO);
+        assertThat(saldoDisponible(f.fondoId())).isEqualByComparingTo("250.00");
+        assertThat(recargosDelFondo(f.fondoId())).isEqualTo(2);
+    }
+}

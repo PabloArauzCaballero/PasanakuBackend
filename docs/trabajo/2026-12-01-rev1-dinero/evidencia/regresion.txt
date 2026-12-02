@@ -1,0 +1,13 @@
+bf9f561671ea3c6bec83fabc6f06538df19d1a47
+# BD_CLAVE_ADMIN=*** (base viva 5433 = dev + EJEC1 para generateJooq); tests contra Testcontainers postgres:16 con sql/aplicar.sql de la rama
+=== aportes 23:56:39
+aportes exit=0 00:01:53
+=== tarifas 00:01:53
+tarifas exit=0 00:03:04
+=== garantia 00:03:04
+garantia exit=0 00:04:16
+=== nucleo-financiero 00:04:16
+nucleo-financiero exit=0 00:07:40
+=== entregas 00:07:40
+entregas exit=0 00:08:46
+FIN

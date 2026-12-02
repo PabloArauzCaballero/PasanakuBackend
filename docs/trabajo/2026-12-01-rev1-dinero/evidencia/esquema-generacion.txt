@@ -1,0 +1,24 @@
+# copia limpia de EJEC1 @ bf9f5616 en worktree aparte
+$ python3 scripts/generar_ddl.py
+Guardado mapa de esquemas: /home/user/ejec-copy/scripts/metadata_enriquecida.json
+sql/ generado: 363 tablas · 729 claves foráneas · 832 índices · 579 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+$ python3 scripts/extraer_sql.py
+sql/40_reglas/restricciones.sql: 20 bloques SQL, 198 restricciones · sql/50_verificacion/verificaciones.sql: 1 bloque(s) de control
+exit=0
+$ git status --porcelain   # vacio = lo commiteado es exactamente lo que genera la fuente unica
+(fin status)
+$ python3 scripts/catalogo_de_datos.py --escribir && git status --porcelain
+413 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+(fin status)
+$ python3 -I scripts/verificar_boveda.py
+          cifras vigentes: 115 casos de uso · 363 tablas · 341 entidades · 198 restricciones · 56 ADR
+
+TODO OK
+exit=0
+$ python3 -I scripts/verificar_criterios.py
+casos de uso implementados y verificados: 110
+pendientes de implementar (5): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero)
+Sin divergencias entre la boveda y el codigo.
+exit=0
