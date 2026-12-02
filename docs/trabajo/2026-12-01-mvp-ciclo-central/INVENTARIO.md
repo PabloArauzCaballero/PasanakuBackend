@@ -9,6 +9,12 @@
 ## Integración (decidida por el usuario el 2026-12-02: opción b)
 Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (la rama de esta orquestación), con la CI corrida sobre el conjunto, y se abre **un solo PR a `dev`**. Nada se mergea a `dev` sin confirmación explícita del usuario.
 
+### Estado de la rama de integración
+| Rama | Estado | Pasos de CI sobre el conjunto |
+|---|---|---|
+| EJEC-7 `845f4682` | integrada | `evidencia/integracion-2-ci-pasos.txt`: 15/15 exit 0 |
+| EJEC-2 `d62d82335` | integrada | idem |
+
 ## Catálogo
 
 ### C1 — Dinero e integridad (regla 91) · backend
@@ -91,7 +97,7 @@ Stack real completo (NGINX→gateway→16 servicios→Postgres/Kafka), un comand
 
 | ID | Brecha | Origen | Sev | Dueño |
 |---|---|---|---|---|
-| B-15 | **Ningún periodo pasa a ABIERTO** → generar obligaciones 422 `AP-CU21-04`. Alcance corregido por REV-5: el periodo 1 funciona; **los periodos 2..N no se pueden pagar** (el grupo muere después de la primera ronda) | EJEC-5 B1, REV-5 R5-01 | S1 | EJEC-8 (reenfocada) |
+| B-15 | **Corregido por EJEC-8 en `claude/mvp-ejec8-apertura-periodo` @ 54cfb980 (causa: nadie implementaba `Periodo.abrir()`; periodo 1 al iniciar + trabajo diario; recorrido real con periodo 2 pagado y cuadrado), pendiente de REV-8.** **Ningún periodo pasa a ABIERTO** → generar obligaciones 422 `AP-CU21-04`. Alcance corregido por REV-5: el periodo 1 funciona; **los periodos 2..N no se pueden pagar** (el grupo muere después de la primera ronda) | EJEC-5 B1, REV-5 R5-01 | S1 | EJEC-8 (reenfocada) |
 | B-28 | Sin correlationId de punta a punta: NGINX pisa `X-Request-Id` (`aportaya.conf:69`), la traza no cruza a grupos ni nucleo-financiero, Kafka «sin-traza» (98.5) | REV-5 R5-03 | S2 | EJEC-5 (NGINX) + EJEC (plataforma, Kafka) |
 | B-29 | `Consultas.java:213` sin `@Transactional` (causa de B-16, paquete del sorteo) | REV-5 | S3 (el sorteo se reemplaza) | con R-01 |
 | B-16 | `GET /grupos/sorteos/{id}/paquete` → 422 `AP-DOM-01` con mensaje interno filtrado; CU-61 verifica=false | EJEC-5 B2 | S2 (el sorteo se reemplaza; el filtrado de mensaje interno sí importa) | con R-01 |
@@ -114,7 +120,7 @@ Supuesto aún sin confirmar: entre quienes no tienen historial, el orden es por 
 
 | ID | Brecha | Origen | Sev | Dueño |
 |---|---|---|---|---|
-| R-01 | Reemplazar CU-60 (sorteo commit-reveal) por «asignar orden por calificación» al iniciar el grupo: caso de uso nuevo o reescritura de CU-60, `turno.criterio_asignacion` = reputación, foto inmutable del puntaje usado (equivalente a `snapshot_sorteo`), verificabilidad para el participante | decisión 2026-12-01 | S1 | EJEC (cuando se libere lugar; toca `grupos` y `transparencia`, hoy de EJEC-6) |
+| R-01 | **En curso: EJEC-11.** Reemplazar CU-60 (sorteo commit-reveal) por «asignar orden por calificación» al iniciar el grupo: caso de uso nuevo o reescritura de CU-60, `turno.criterio_asignacion` = reputación, foto inmutable del puntaje usado (equivalente a `snapshot_sorteo`), verificabilidad para el participante | decisión 2026-12-01 | S1 | EJEC (cuando se libere lugar; toca `grupos` y `transparencia`, hoy de EJEC-6) |
 | R-02 | Retirar el sorteo de app y portal y mostrar el criterio del orden. Inventario de la app (REV-UX-1, rama `claude/mvp-revux1-movil` @ 9a5ccf53, «Aviso posterior»): rutas `/pasanaku/grupos/:id/sorteo`, `/pasanaku/sorteos/:id/verificar`, `/pasanaku/sorteos/:id/turno`; pantallas de sorteo, ruleta y verificación; opción «Sorteo al azar» al crear grupo; dominio `cu60_sortear_turnos`, `cu61_verificar_sorteo`; ~25 textos; contrato `grupos.yaml` `SorteoDelDetalle`, `puedeSortear`, `modalidadTurnos` | decisión 2026-12-01 | S1 | EJEC-3 / EJEC-4 tras R-01 |
 | R-03 | Documentación: CU-60/CU-61, `docs/entidades/02_grupos_turnos.md`, ADR de la decisión, flujos funcionales | decisión 2026-12-01 | S2 | EJEC (con R-01) |
 
