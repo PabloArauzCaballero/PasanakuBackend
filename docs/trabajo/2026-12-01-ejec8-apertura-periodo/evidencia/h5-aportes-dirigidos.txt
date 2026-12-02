@@ -1,0 +1,14 @@
+$ ./gradlew -q --continue :servicios:aportes:integrationTest --tests "*CU21CuotaDelPeriodoTest*" --tests "*CU21PrimeraCuotaTest*" --tests "*CU21Calendario*" :servicios:aportes:test --tests "*Pacto*" --tests "*ConsumidorDe*"  -> rc=0
+(primer intento rc=1: PactoPeriodoAbiertoTest.rechazosDelBorde — un importe con 3 decimales escapaba como ErrorDeDominio; PRODUCT_BUG del borde nuevo, corregido en ConsumidorDePeriodoAbiertoKafka)
+  PASS CU21CuotaDelPeriodoTest · Dado el mismo mensaje entregado dos veces · Cuando se procesa el segundo · Entonces responde DUPLICADO y las cuotas, la marca y el evento de generacio
+  PASS CU21CuotaDelPeriodoTest · Dado un evento sin cupos · Cuando se procesa · Entonces se rechaza sin cuotas ni marca de consumido
+  PASS CU21CuotaDelPeriodoTest · Dado el periodo 2 de un grupo con tres cupos · Cuando llega grupos.periodo_abierto · Entonces nacen sus tres cuotas PENDIENTE de Bs 500, se emite un s
+  PASS CU21CuotaDelPeriodoTest · Dado un evento cuyo periodo no esta ABIERTO · Cuando se procesa · Entonces se rechaza con AP-CU21-04, sin cuotas y sin marca de consumido (el reintent
+  PASS CU21CuotaDelPeriodoTest · Dado un periodo re-emitido con otro id (o con la cuota ya abierta por grupo_iniciado) · Cuando se procesa · Entonces la unicidad periodo + cupo deja c
+TOTAL tests=5 fallidos=0
+  PASS PactoPeriodoAbiertoTest · un mensaje sin cabeceras, sin cupos o con un importe ilegible se rechaza en el borde
+  PASS PactoPeriodoAbiertoTest · el consumidor lee el ejemplo del pacto entero: periodo 2 ABIERTO, fechas y dos cupos con Bs 500,00
+TOTAL tests=2 fallidos=0
+(resto del mismo comando)
+TOTAL tests=22 fallidos=0
+TOTAL tests=17 fallidos=0

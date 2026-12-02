@@ -1,0 +1,67 @@
+$ (sin la linea calendario.abrirElPrimero en CU69IniciarGrupo) ./gradlew -q :servicios:grupos:integrationTest --tests "*CU21AperturaDePeriodosTest*"
+rc=1
+  PASS CU21AperturaDePeriodosTest · Dado un grupo que se quedo atras (llego la fecha del 2 y del 3) · Cuando corre la apertura · Entonces se pone al dia en una sola vuelta
+  FAIL CU21AperturaDePeriodosTest · Dado un grupo SUSPENDIDO con la fecha del periodo 2 cumplida · Cuando corre la apertura · Entonces no abre nada
+      org.opentest4j.AssertionFailedError: 
+Expecting actual:
+  ["PROGRAMADO", "PROGRAMADO", "PROGRAMADO"]
+to contain exactly (and in same order):
+  ["ABIERTO", "PROGRAMADO", "PROGRAMADO"]
+but some elements were not found:
+  ["ABIERTO"]
+and others were not expected:
+  ["PROGRAMADO"]
+
+  FAIL CU21AperturaDePeriodosTest · Dado un grupo con fecha de inicio dentro de una semana · Cuando el organizador lo inicia con el rol real · Entonces el periodo 1 queda ABIERTO y el 2 
+      org.opentest4j.AssertionFailedError: 
+Expecting actual:
+  ["PROGRAMADO", "PROGRAMADO", "PROGRAMADO"]
+to contain exactly (and in same order):
+  ["ABIERTO", "PROGRAMADO", "PROGRAMADO"]
+but some elements were not found:
+  ["ABIERTO"]
+and others were not expected:
+  ["PROGRAMADO"]
+
+  FAIL CU21AperturaDePeriodosTest · Dado un grupo ya iniciado · Cuando llega el reintento del inicio con la misma clave · Entonces devuelve lo mismo y los periodos no cambian (un inicio,
+      org.opentest4j.AssertionFailedError: 
+Expecting actual:
+  ["PROGRAMADO", "PROGRAMADO", "PROGRAMADO"]
+to contain exactly (and in same order):
+  ["ABIERTO", "PROGRAMADO", "PROGRAMADO"]
+but some elements were not found:
+  ["ABIERTO"]
+and others were not expected:
+  ["PROGRAMADO"]
+
+  PASS CU21AperturaDePeriodosTest · Dado un grupo iniciado · Cuando la apertura corre el dia en que empieza el periodo 2 · Entonces abre el 2 y solo el 2; y una segunda vuelta el mismo d
+  PASS CU21AperturaDePeriodosTest · Dado un grupo con el periodo 2 por abrir · Cuando dos replicas corren la apertura a la vez · Entonces el periodo 2 se abre una sola vez
+  FAIL CU21AperturaDePeriodosTest · Dado un grupo iniciado · Cuando la apertura corre el dia anterior al periodo 2 · Entonces no abre nada de ese grupo
+      java.lang.AssertionError: 
+Expecting
+  [aae48bc8-2d1d-459c-8245-4485de68f9cd]
+not to contain
+  [aae48bc8-2d1d-459c-8245-4485de68f9cd,
+    c734cbdb-8638-441a-a63a-2f62723c25d8,
+    2441cb99-be2b-4f34-9bcf-86144b856f15]
+but found
+  [aae48bc8-2d1d-459c-8245-4485de68f9cd]
+
+  FAIL CU21AperturaDePeriodosTest · Dado un periodo 2 todavia PROGRAMADO con fecha futura y un periodo 3 con fecha cumplida · Cuando corre la apertura · Entonces el 3 no se abre antes qu
+      java.lang.AssertionError: 
+Expecting
+  [3ba7907b-ab40-4bb7-ba24-b50969b19c19,
+    38452311-bad0-4e46-b838-8797de2ffb16,
+    18d64f57-b99b-4197-b7bc-cb8c72f34bc3,
+    5a814f63-1f67-4c79-8795-afca60487b51,
+    c734cbdb-8638-441a-a63a-2f62723c25d8,
+    2bf3eb81-b254-4296-b123-c81ded97859e,
+    2441cb99-be2b-4f34-9bcf-86144b856f15]
+not to contain
+  [2bf3eb81-b254-4296-b123-c81ded97859e,
+    f427bfc8-fd61-4a59-9a72-941f9861d316,
+    33354bfd-f1cc-4b62-8b7a-cf87db7e20ac]
+but found
+  [2bf3eb81-b254-4296-b123-c81ded97859e]
+
+TOTAL tests=8 fallidos=5

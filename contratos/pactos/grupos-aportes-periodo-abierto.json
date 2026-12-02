@@ -1,0 +1,45 @@
+{
+  "productor": "grupos",
+  "consumidor": "aportes",
+  "version": 1,
+  "descripcion": "B-15 / F2.L1.M04: cada vez que grupos pasa un periodo de PROGRAMADO a ABIERTO (el 1 al iniciar el grupo, en CU69IniciarGrupo; el 2..N el dia de su fecha_inicio, en AperturaDePeriodos) emite por su outbox, en la MISMA transaccion del UPDATE, grupos.periodo_abierto con el calendario de aportes del periodo: el mismo hecho que GET /grupos/periodos/{id}/calendario-de-aportes (CalendarioDeAportesRepositorio). Consumidor: CU21AbrirCuotaDelPeriodo (aportes) via ConsumidorDePeriodoAbiertoKafka genera las obligaciones APORTE_PERIODICO del periodo reutilizando la validacion y el registro de GenerarObligacionesDelPeriodo. El evento trae los cupos porque un consumidor no tiene el token de nadie para preguntarle a grupos. Lo comparten CU21PeriodoAbiertoEventoTest (grupos, el productor emite al menos estos campos) y PactoPeriodoAbiertoTest (aportes, el consumidor lee este ejemplo).",
+  "topico": "aportaya.grupos.periodo_abierto",
+  "tipo": "grupos.periodo_abierto",
+  "agregado": "periodo",
+  "cabeceras": ["event_id", "correlation_id"],
+  "campos": {
+    "periodoId": "uuid de grupos.periodo (clave del mensaje: agregado_id)",
+    "grupoId": "uuid del grupo",
+    "numero": "entero 1..N: el turno del ciclo",
+    "estado": "siempre ABIERTO; el consumidor rechaza otro valor",
+    "fechaLimitePago": "AAAA-MM-DD, vencimiento contractual de la cuota",
+    "fechaFinGracia": "AAAA-MM-DD, no anterior al vencimiento",
+    "fechaEntregaPrevista": "AAAA-MM-DD",
+    "abiertoEn": "ISO-8601 con zona, UTC",
+    "cupos[].cupoId": "uuid del cupo OCUPADO",
+    "cupos[].participanteId": "uuid del titular del cupo",
+    "cupos[].montoEsperado.monto": "cadena decimal con dos decimales (dinero-decimal); positivo o el consumidor rechaza",
+    "cupos[].montoEsperado.moneda": "ISO-4217; todos los cupos de un periodo en la misma moneda"
+  },
+  "consumidorExige": ["periodoId", "grupoId", "numero", "estado", "fechaLimitePago", "fechaFinGracia", "cupos (no vacio)", "cupos[].cupoId", "cupos[].participanteId", "cupos[].montoEsperado"],
+  "ejemplo": {
+    "periodoId": "e0000000-0000-4000-8000-000000000002",
+    "grupoId": "e0000000-0000-4000-8000-000000000001",
+    "numero": 2,
+    "estado": "ABIERTO",
+    "fechaLimitePago": "2026-12-31",
+    "fechaFinGracia": "2027-01-03",
+    "fechaEntregaPrevista": "2027-01-04",
+    "abiertoEn": "2026-12-01T04:05:00Z",
+    "cupos": [
+      { "cupoId": "e0000000-0000-4000-8000-000000000011", "participanteId": "e0000000-0000-4000-8000-000000000021", "montoEsperado": { "monto": "500.00", "moneda": "BOB" } },
+      { "cupoId": "e0000000-0000-4000-8000-000000000012", "participanteId": "e0000000-0000-4000-8000-000000000022", "montoEsperado": { "monto": "500.00", "moneda": "BOB" } }
+    ]
+  },
+  "garantias": [
+    "grupos emite UN evento por transicion PROGRAMADO -> ABIERTO, en la misma transaccion del UPDATE (outbox, regla 98.3.3): si la apertura se revierte, el evento tambien; una vuelta que no abre nada no emite",
+    "aportes procesa cada event_id UNA vez (evento_consumido, en la misma transaccion que las obligaciones) y crea UNA obligacion por periodo + cupo (uq_obligacion_periodo_cupo), aunque el periodo llegue re-emitido con otro id o la cuota 1 ya la haya abierto grupos.grupo_iniciado",
+    "aportes rechaza sin tocar la base ni marcar consumido una carga sin cupos, con un estado distinto de ABIERTO, con un aporte no positivo, con monedas mezcladas o con la gracia antes del vencimiento",
+    "el periodo 1 tambien emite este evento: su cuota la abre ademas grupo_iniciado y la unicidad deja una sola"
+  ]
+}

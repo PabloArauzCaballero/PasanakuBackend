@@ -129,7 +129,19 @@ public class CU69IniciarGrupo {
                     ctx.usuarioId(),
                     ahora);
             ReglamentoAlIniciar.publicar(dsl, grupoId, g, ocupados, ctx.usuarioId(), ahora);
-            calendario.generar(dsl, grupoId, ahora.toLocalDate());
+            // R8-06: el calendario se arma con la fecha de Bolivia, la misma contra la que AperturaDePeriodos compara.
+            calendario.generar(dsl, grupoId, reloj.hoy());
+            // B-15: la cuota 1 nace al iniciar (R-GRP-20) y CU-21 genera las obligaciones al abrir el periodo, asi que
+            // el periodo 1 se abre aca, en la misma transaccion, con su grupos.periodo_abierto (R8-01). Los siguientes
+            // los abre AperturaDePeriodos en su fecha.
+            calendario
+                    .abrirElPrimero(dsl, grupoId)
+                    .ifPresent(periodo -> PublicacionDePeriodoAbierto.emitir(
+                            dsl,
+                            outbox,
+                            periodo,
+                            ahora,
+                            UUID.fromString(ctx.traza().id())));
             emitirInicio(dsl, grupoId, g, ocupados, ahora, ctx);
             return new Iniciado(grupoId, "CONFORMADO", ocupados, ocupados);
         });
