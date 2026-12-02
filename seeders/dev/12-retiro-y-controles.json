@@ -91,6 +91,33 @@
       ]
     },
     {
+      "tabla": "turno_del_grupo",
+      "conflicto": [],
+      "comentario": "Réplica en entregas del turno que publica grupos (pacto turnos-asignados v2), con el usuario del titular: sin ella la base no sabe a quién se le paga y R-DES-02 (R10-01) rechaza la orden. El titular sale del participante del grupo, el mismo dato que publicaría grupos. Datos de demostración SINTÉTICOS.",
+      "filas": [
+        {
+          "turno_id": {
+            "$sql": "(SELECT e.turno_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1)"
+          },
+          "grupo_id": {
+            "$sql": "(SELECT e.grupo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1)"
+          },
+          "periodo_id": {
+            "$sql": "(SELECT e.periodo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1)"
+          },
+          "cupo_id": {
+            "$sql": "(SELECT e.cupo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1)"
+          },
+          "titular_participante_id": {
+            "$sql": "(SELECT e.beneficiario_participante_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1)"
+          },
+          "titular_usuario_id": {
+            "$sql": "(SELECT p.usuario_id FROM participante p WHERE p.id = (SELECT e.beneficiario_participante_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1))"
+          }
+        }
+      ]
+    },
+    {
       "tabla": "orden_desembolso",
       "conflicto": [],
       "comentario": "Primer intento de pagar la bolsa del período 1 por transferencia bancaria: el banco la devolvió. Recién después se resolvió por compensación interna, que es como quedó registrada la entrega. Nada de esto movió dinero.",

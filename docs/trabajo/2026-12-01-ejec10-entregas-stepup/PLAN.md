@@ -302,27 +302,30 @@ cuenta, sus órdenes vivas quedan `RETENIDA` con rastro y conteo. Un operador di
 anular una orden `RETENIDA` sin pago informado: pasa a `CANCELADA` y la entrega vuelve a admitir una orden.
 **DoD:** pruebas con rol real `svc_entregas` rojas antes y verdes después (incluida base con historia); contrato 2.6.0 +
 clientes + Postman + catálogo; `ci_pasos.sh`; regresión entregas `--rerun-tasks`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H11.S1.M1 | Pruebas rojas: acreditar con cuenta degradada; la corrección R10-14 deja órdenes vivas; anular | rojas antes | `:servicios:entregas:integrationTest --tests '*CU28OrdenEnVuelo*'` | TODO |
-| H11.S1.M2 | Fuente única: estado `RETENIDA`, columnas de anulación, tipo de incidencia, índice de orden viva sin CANCELADA, función `entregas.fn_des_cuenta_no_apta`, trigger también en UPDATE, cuatro ojos en la base, corrección R10-14 extendida | `generar_ddl.py` + `aplicar.sql` dos veces sin error, deriva en verde | `python scripts/generar_ddl.py && psql -f sql/aplicar.sql` ×2 | TODO |
-| H11.S1.M3 | `anotarRespuesta` re-verifica la cuenta antes de acreditar o reintentar; respuesta tardía sobre CANCELADA no acredita | M1 verde | integrationTest | TODO |
-| H11.S1.M4 | Caso de uso + endpoint `POST /desembolsos/{ordenId}/anulacion` (operador, permiso, step-up acto ANULAR_DESEMBOLSO, cuatro ojos, idempotente por estado) con matriz negativa | verde | integrationTest + webTest | TODO |
-| H11.S1.M5 | Contrato 2.6.0 + clientes Angular/Dart + Postman + catálogo regenerados | generadores sin diff pendiente | `ci_pasos.sh` | TODO |
+| H11.S1.M1 | Pruebas rojas: acreditar con cuenta degradada; la corrección R10-14 deja órdenes vivas; anular | rojas antes | `:servicios:entregas:integrationTest --tests '*CU28OrdenEnVuelo*'` | HECHO (`evidencia/h11-orden-en-vuelo.txt`: 4/4 rojas antes — ACREDITADA, EN_PROCESO, la base aceptaba, la corrección no tocaba la orden) |
+| H11.S1.M2 | Fuente única: estado `RETENIDA`, columnas de anulación, tipo de incidencia, índice de orden viva sin CANCELADA, función `entregas.fn_des_cuenta_no_apta`, trigger también en UPDATE, cuatro ojos en la base, corrección R10-14 extendida | `generar_ddl.py` + `aplicar.sql` dos veces sin error, deriva en verde | `python scripts/generar_ddl.py && psql -f sql/aplicar.sql` ×2 | HECHO (`evidencia/h11-r1018-base-con-historia.txt`, `h11-base-nueva-semillas-humo.txt`) |
+| H11.S1.M3 | `anotarRespuesta` re-verifica la cuenta antes de acreditar o reintentar; respuesta tardía sobre CANCELADA no acredita | M1 verde | integrationTest | HECHO (CU28OrdenEnVueloTest 4/4, CU28Test/CU28RechazosTest/CU28CuentaHeredadaTest verdes) |
+| H11.S1.M4 | Caso de uso + endpoint `POST /desembolsos/{ordenId}/anulacion` (operador, permiso, step-up acto ANULAR_DESEMBOLSO, cuatro ojos, idempotente por estado) con matriz negativa | verde | integrationTest + webTest | HECHO (CU28AnulacionTest 7/7, AnulacionDeOrdenWebTest 4/4) |
+| H11.S1.M5 | Contrato 2.6.0 + clientes Angular/Dart + Postman + catálogo regenerados | generadores sin diff pendiente | `ci_pasos.sh` | HECHO (segunda corrida idéntica; typecheck del backoffice EXIT 0; `ci_pasos` «FALLOS: ninguno») |
 
 ## H12 — R10-20: el corte del step-up sin valor por omisión · 2026-12-02
 **CA:** Dado entregas o núcleo sin `*_STEP_UP_EXIGIDO_DESDE`, cuando arranca, entonces falla con un mensaje que nombra la
 propiedad (regla 90.3.4); el comentario de `ExigenciaDeStepUp` nombra la ruta real.
 **DoD:** prueba de arranque sin la variable, roja antes y verde después, en los dos servicios.
-**Estado:** TODO
+**Estado:** EN CURSO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H12.S1.M1 | Prueba de arranque sin la propiedad (entregas y núcleo) | roja antes | `--tests '*TopeDeConvivencia*'` | TODO |
-| H12.S1.M2 | Sin omisión en `application.yml` y en el compose de Coolify (`:?`), comentario corregido | verde | ídem + `ci_pasos.sh` | TODO |
-| H12.S1.M3 | `ci_pasos.sh` + regresión entregas y núcleo `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno» | comandos | TODO |
+| H12.S1.M1 | Prueba de arranque sin la propiedad (entregas y núcleo) | roja antes | `--tests '*TopeDeConvivencia*'` | HECHO (`evidencia/h12-sin-omision.txt`: roja en los dos servicios) |
+| H12.S1.M2 | Sin omisión en `application.yml` y en el compose de Coolify (`${VAR}` a secas, como los demás secretos obligatorios), comentario corregido | verde | ídem + `ci_pasos.sh` | HECHO (verde; arranques reales con la variable declarada) |
+| H12.S1.M3 | `ci_pasos.sh` + regresión entregas y núcleo `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno» | comandos | EN CURSO (ci_pasos «FALLOS: ninguno»; regresión corriendo) |
+
+| H11.S1.M6 | (descubierta) Las semillas de dev no corrían desde R10-01 (H7): sin la réplica `turno_del_grupo` el trigger no sabía a quién se paga. Réplica sembrada desde el participante del grupo | `sembrar_dev.sql` rc=0 dos veces | `psql -f 61_dev/sembrar_dev.sql` ×2 | HECHO (`evidencia/h11-base-nueva-semillas-humo.txt`) |
+| H11.S1.M7 | (descubierta) `prueba_humo.sql` buscaba el índice por su nombre viejo | humo sin FALLA sobre base limpia | `psql -f 50_verificacion/prueba_humo.sql` | HECHO (165 OK; la única línea ERROR es el rechazo R-BIL-01 a propósito) |
 
 Decisiones H11 (registradas, a confirmar con Pablo):
 - Contra-asiento: no corresponde. El único asiento de un desembolso viaja en `entregas.desembolso_acreditado`

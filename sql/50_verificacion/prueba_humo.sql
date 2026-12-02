@@ -793,7 +793,7 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-GAR-06 ck_devolucion_cuadra',          'ck_devolucion_cuadra'),
       ('R-GAR-07 uq_alerta_temprana_abierta',    'uq_alerta_temprana_abierta'),
       ('R-DES-01 uq_orden_desembolso_clave',     'uq_orden_desembolso_clave'),
-      ('R-DES-01 uq_orden_desembolso_entrega_viva','uq_orden_desembolso_entrega_viva'),
+      ('R-DES-01 uq_orden_desembolso_viva_por_entrega','uq_orden_desembolso_viva_por_entrega'),
       ('R-DES-02 tg_orden_desembolso_cuenta_verificada','tg_orden_desembolso_cuenta_verificada'),
       ('R-ORG-01 uq_solicitud_organizador_pendiente','uq_solicitud_organizador_pendiente'),
       ('R-ORG-02 ex_contrato_org_vigente',       'ex_contrato_org_vigente'),
