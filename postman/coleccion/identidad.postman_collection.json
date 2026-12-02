@@ -1380,10 +1380,10 @@
           ],
           "variable": []
         },
-        "description": "## Abrir un desafio de segundo factor para una operacion sensible\n\nPaso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva sesion: el desafio es de quien lo abre y de nadie mas.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `abrirDesafioDeStepUp` |\n| **Ruta** | `POST /api/v1/sesiones/desafios` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU04-06` | Factor no enrolado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Abrir un desafio de segundo factor para una operacion sensible\n\nPaso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva sesion: el desafio es de quien lo abre y de nadie mas.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `abrirDesafioDeStepUp` |\n| **Ruta** | `POST /api/v1/sesiones/desafios` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU04-06` | Factor no enrolado |\n| `AP-CU04-12` | Atadura invalida |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"proposito\": \"RETIRO\"\n}",
+          "raw": "{\n  \"proposito\": \"RETIRO\",\n  \"audiencia\": \"aportaya-entregas\",\n  \"acto\": \"AUTORIZAR_ENTREGA\",\n  \"recurso\": \"{{recurso}}\",\n  \"monto\": \"1.11\",\n  \"moneda\": \"BOB\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -6250,6 +6250,10 @@
     },
     {
       "key": "prefijo_api",
+      "value": ""
+    },
+    {
+      "key": "recurso",
       "value": ""
     },
     {

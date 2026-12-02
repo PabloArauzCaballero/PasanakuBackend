@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 1.0.0
+  version: 1.1.0
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -517,7 +517,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDesafioDeStepUp' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-          # AP-CU04-06 FACTOR_NO_ENROLADO
+          # AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-12 ATADURA_INVALIDA (step-up v2)
 
   /sesiones/desafios/{desafioId}/verificacion:
     post:
@@ -2497,9 +2497,33 @@ components:
     EntradaDesafioDeStepUp:
       type: object
       additionalProperties: false
+      description: >-
+        Step-up v1: solo `proposito`. Step-up v2 (contrato step-up-jwt.md §v2, desde 1.1.0): una firma de
+        operador (`proposito: ADMIN`) se ata a un acto con `audiencia`, `acto`, `recurso`, `monto` y `moneda`,
+        los cinco juntos; identidad los firma tal cual en la evidencia y el consumidor los compara contra su
+        pedido real. Un conjunto a medias, un acto de otra audiencia o un monto mal formado responde 422
+        AP-CU04-12.
       required: [proposito]
       properties:
         proposito: { type: string, enum: [RETIRO, CAMBIO_CUENTA, ADMIN] }
+        audiencia:
+          type: string
+          enum: [aportaya-entregas, aportaya-nucleo-financiero]
+          description: El servicio que ejecuta el acto (aud de la evidencia).
+        acto:
+          type: string
+          enum: [AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, APROBAR_RETIRO, RECHAZAR_RETIRO]
+          description: AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO van con aportaya-entregas; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero.
+        recurso:
+          type: string
+          format: uuid
+          description: La entrega o la orden de retiro sobre la que se actua.
+        monto:
+          type: string
+          pattern: '^\d{1,12}\.\d{2}$'
+          maxLength: 15
+          description: Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega o monto del retiro).
+        moneda: { type: string, enum: [BOB, USD], description: ISO-4217. }
     SalidaInicioEnrolamientoTotp:
       type: object
       additionalProperties: false

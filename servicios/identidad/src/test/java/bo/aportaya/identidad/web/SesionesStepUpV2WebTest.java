@@ -1,0 +1,123 @@
+package bo.aportaya.identidad.web;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import bo.aportaya.identidad.aplicacion.CU04Autenticar;
+import bo.aportaya.identidad.aplicacion.CU04StepUp;
+import bo.aportaya.identidad.aplicacion.EmitirAcceso;
+import bo.aportaya.identidad.aplicacion.RenovarSesion;
+import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
+import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+/**
+ * EJEC-13 · {@code POST /sesiones/desafios} con la atadura del step-up v2 (contrato step-up-jwt.md §v2): el controlador
+ * pasa los cinco campos al caso de uso tal cual, el contrato rechaza lo mal formado con 400 y la atadura incoherente con
+ * 422 AP-CU04-12, sin llegar al caso de uso. Vive aparte de {@link SesionesStepUpWebTest} por tamano.
+ */
+@PruebaWeb(
+        value = SesionesController.class,
+        properties = {
+            "aportaya.acceso.intentos-maximos=5",
+            "aportaya.acceso.duracion-bloqueo=PT15M",
+            "aportaya.acceso.vigencia-sesion=PT15M",
+        })
+@org.springframework.context.annotation.Import(CookieDeRefresco.class)
+class SesionesStepUpV2WebTest {
+
+    private static final String ENTREGA = "eeeeeeee-0000-4000-8000-000000000022";
+
+    @Autowired
+    private MockMvc mvc;
+
+    @MockitoBean
+    private CU04Autenticar cu04;
+
+    @MockitoBean
+    private EmitirAcceso emitirAcceso;
+
+    @MockitoBean
+    private RenovarSesion renovarSesion;
+
+    @MockitoBean
+    private CU04StepUp cu04StepUp;
+
+    private static String cuerpo(String audiencia, String acto, String monto, String moneda) {
+        return "{\"proposito\":\"ADMIN\",\"audiencia\":\"" + audiencia + "\",\"acto\":\"" + acto + "\",\"recurso\":\""
+                + ENTREGA + "\",\"monto\":\"" + monto + "\",\"moneda\":\"" + moneda + "\"}";
+    }
+
+    private org.springframework.test.web.servlet.ResultActions abrir(String json) throws Exception {
+        return mvc.perform(post("/sesiones/desafios")
+                .with(bo.aportaya.plataforma.pruebas.web.Sesiones.como("BACKOFFICE"))
+                .header("Idempotency-Key", UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
+    }
+
+    @Test
+    @DisplayName("EJEC-13 · 201: el operador abre un desafio atado y el caso de uso recibe la atadura exacta")
+    @SuppressWarnings("unchecked")
+    void abreUnDesafioAtado() throws Exception {
+        var desafio = UUID.fromString("cccccccc-0000-4000-8000-000000000013");
+        when(cu04StepUp.abrir(eq("ADMIN"), any(Optional.class), any()))
+                .thenReturn(new CU04StepUp.Desafio(desafio, Instant.parse("2026-12-02T12:05:00Z")));
+
+        abrir(cuerpo("aportaya-entregas", "AUTORIZAR_ENTREGA", "1500.00", "BOB"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.desafioId").value(desafio.toString()));
+
+        ArgumentCaptor<Optional<AtaduraDeEvidencia>> atadura = ArgumentCaptor.forClass(Optional.class);
+        verify(cu04StepUp).abrir(eq("ADMIN"), atadura.capture(), any());
+        assertThat(atadura.getValue())
+                .contains(new AtaduraDeEvidencia(
+                        "aportaya-entregas",
+                        "AUTORIZAR_ENTREGA",
+                        UUID.fromString(ENTREGA),
+                        new BigDecimal("1500.00"),
+                        Moneda.BOB));
+    }
+
+    @Test
+    @DisplayName("EJEC-13 · 400: monto sin dos decimales o con signo, moneda o audiencia fuera del contrato")
+    void malFormadoEs400() throws Exception {
+        abrir(cuerpo("aportaya-entregas", "AUTORIZAR_ENTREGA", "1500", "BOB")).andExpect(status().isBadRequest());
+        abrir(cuerpo("aportaya-entregas", "AUTORIZAR_ENTREGA", "-1.00", "BOB")).andExpect(status().isBadRequest());
+        abrir(cuerpo("aportaya-entregas", "AUTORIZAR_ENTREGA", "1500.00", "EUR"))
+                .andExpect(status().isBadRequest());
+        abrir(cuerpo("aportaya-identidad", "AUTORIZAR_ENTREGA", "1500.00", "BOB"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(cu04StepUp);
+    }
+
+    @Test
+    @DisplayName("EJEC-13 · 422 AP-CU04-12: atadura a medias o un acto de otra audiencia no llegan al caso de uso")
+    void ataduraIncoherenteEs422() throws Exception {
+        abrir("{\"proposito\":\"ADMIN\",\"acto\":\"AUTORIZAR_ENTREGA\",\"monto\":\"1500.00\"}")
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU04-12"));
+        abrir(cuerpo("aportaya-nucleo-financiero", "AUTORIZAR_ENTREGA", "1500.00", "BOB"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU04-12"));
+        verifyNoInteractions(cu04StepUp);
+    }
+}

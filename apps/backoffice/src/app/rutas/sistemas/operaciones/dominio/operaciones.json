@@ -25632,6 +25632,41 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: RETIRO, CAMBIO_CUENTA, ADMIN",
           "descripcion": "Campo proposito de la operación"
+        },
+        {
+          "nombre": "audiencia",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero",
+          "descripcion": "El servicio que ejecuta el acto (aud de la evidencia)."
+        },
+        {
+          "nombre": "acto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, APROBAR_RETIRO, RECHAZAR_RETIRO",
+          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO van con aportaya-entregas; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero."
+        },
+        {
+          "nombre": "recurso",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La entrega o la orden de retiro sobre la que se actua."
+        },
+        {
+          "nombre": "monto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^\\d{1,12}\\.\\d{2}$; Máx: 15",
+          "descripcion": "Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega o monto del retiro)."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: BOB, USD",
+          "descripcion": "ISO-4217."
         }
       ]
     },
@@ -25655,7 +25690,12 @@
       ]
     },
     "payloadEjemplo": {
-      "proposito": "RETIRO"
+      "proposito": "RETIRO",
+      "audiencia": "aportaya-entregas",
+      "acto": "AUTORIZAR_ENTREGA",
+      "recurso": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "monto": "Ejemplo de texto",
+      "moneda": "BOB"
     },
     "payloadRespuesta": {
       "desafioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",

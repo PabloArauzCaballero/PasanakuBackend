@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
@@ -12,6 +13,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,6 +29,11 @@ import org.springframework.transaction.annotation.Transactional;
  * intento —acierte o no— y vence. La evidencia la valida {@code nucleo-financiero} con el JWKS
  * publico, sin llamar a este servicio.
  *
+ * <p><b>Step-up v2</b> (contrato §v2, R10-03): un desafio de operador ({@code ADMIN}) puede abrirse ATADO a un
+ * acto, un recurso y un monto con su moneda, para la audiencia del servicio que ejecuta el acto. La atadura se valida
+ * al abrir, viaja con el desafio y se firma tal cual al verificar: no se puede cambiar entre los dos pasos. Sin atadura
+ * se emite la evidencia v1 de siempre (convivencia, regla 96.4.1).
+ *
  * <p>Los desafios abiertos viven en memoria con vencimiento, igual que {@code DesafioLocal}: con mas
  * de una replica de identidad hay que moverlos a {@code token_verificacion} (riesgo residual del PLAN).
  */
@@ -34,6 +41,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class CU04StepUp {
     private static final Set<String> PROPOSITOS = Set.of("RETIRO", "CAMBIO_CUENTA", "ADMIN");
     private static final Duration VIDA_DEL_DESAFIO = Duration.ofMinutes(5);
+    /** Contrato: {@code exp - iat <= PT5M}. Una configuracion mas larga no arranca (regla 90.3.4). */
+    static final Duration VIGENCIA_MAXIMA_DE_LA_EVIDENCIA = Duration.ofMinutes(5);
 
     private final Datos datos;
     private final AccesoRepositorio accesos;
@@ -57,14 +66,33 @@ public class CU04StepUp {
         this.accesos = accesos;
         this.desafio = desafio;
         this.emisor = emisor;
+        if (vigenciaDeLaEvidencia == null
+                || vigenciaDeLaEvidencia.isZero()
+                || vigenciaDeLaEvidencia.isNegative()
+                || vigenciaDeLaEvidencia.compareTo(VIGENCIA_MAXIMA_DE_LA_EVIDENCIA) > 0) {
+            throw new IllegalStateException("aportaya.mfa.vigencia-evidencia tiene que ser positiva y no mayor que "
+                    + VIGENCIA_MAXIMA_DE_LA_EVIDENCIA + " (contrato step-up-jwt.md): " + vigenciaDeLaEvidencia);
+        }
         this.vigenciaDeLaEvidencia = vigenciaDeLaEvidencia;
         this.audiencia = audiencia;
     }
 
+    /** v1: el desafio sin atadura (convivencia). */
     @Transactional(readOnly = true)
     public Desafio abrir(String proposito, ContextoSesion ctx) {
+        return abrir(proposito, Optional.empty(), ctx);
+    }
+
+    /** v2: con atadura, la evidencia que salga confirma ese acto, ese recurso y ese monto, y nada mas. */
+    @Transactional(readOnly = true)
+    public Desafio abrir(String proposito, Optional<AtaduraDeEvidencia> atadura, ContextoSesion ctx) {
         if (!PROPOSITOS.contains(proposito)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 8), "Ese proposito no admite segundo factor.");
+        }
+        if (atadura.isPresent() && !AtaduraDeEvidencia.PROPOSITO.equals(proposito)) {
+            throw new ErrorDeNegocio(
+                    AtaduraDeEvidencia.ATADURA_INVALIDA,
+                    "Solo una firma de operador (ADMIN) se ata a un acto, un recurso y un monto.");
         }
         String tipo = datos.conContexto(ctx, dsl -> accesos.factorActivo(dsl, ctx.usuarioId()))
                 .orElseThrow(() -> new ErrorDeNegocio(
@@ -79,7 +107,7 @@ public class CU04StepUp {
         limpiarVencidos();
         UUID id = desafio.emitir(ctx.usuarioId(), tipo);
         Instant vence = Instant.now().plus(VIDA_DEL_DESAFIO);
-        abiertos.put(id, new Abierto(ctx.usuarioId(), proposito, tipo, vence));
+        abiertos.put(id, new Abierto(ctx.usuarioId(), proposito, tipo, vence, atadura.orElse(null)));
         return new Desafio(id, vence);
     }
 
@@ -95,7 +123,13 @@ public class CU04StepUp {
             throw new ErrorDeNegocio(CodigoError.de(4, 4), "Ese codigo ya no sirve. Pedi uno nuevo.");
         }
         var emitida = emisor.emitirEvidencia(
-                ctx.usuarioId(), a.proposito(), desafioId, amr(a.tipoDeFactor()), vigenciaDeLaEvidencia, audiencia);
+                ctx.usuarioId(),
+                a.proposito(),
+                desafioId,
+                amr(a.tipoDeFactor()),
+                vigenciaDeLaEvidencia,
+                audiencia,
+                a.atadura());
         return new Evidencia(emitida.token(), emitida.expiraEn(), jtiDe(emitida.token()));
     }
 
@@ -121,7 +155,9 @@ public class CU04StepUp {
         }
     }
 
-    private record Abierto(UUID usuarioId, String proposito, String tipoDeFactor, Instant expiraEn) {}
+    /** {@code atadura} nula = desafio v1. */
+    private record Abierto(
+            UUID usuarioId, String proposito, String tipoDeFactor, Instant expiraEn, AtaduraDeEvidencia atadura) {}
 
     public record Desafio(UUID id, Instant expiraEn) {}
 

@@ -1,0 +1,74 @@
+# Plan — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
+
+- Fecha: 2026-12-02 · Repos afectados: PasanakuBackend (`servicios/identidad/**`, su OpenAPI, Postman generado) ·
+  Rama: `claude/mvp-ejec13-stepup-v2` · Predecesor: EJEC-10 (`origin/claude/mvp-ejec10-entregas-stepup` @ ced6d9ea),
+  contrato `docs/auditoria-produccion/contratos/step-up-jwt.md §v2` (en esa rama), B-56 del INVENTARIO.
+- Resultado observable: un operador abre `POST /sesiones/desafios` con `audiencia`, `acto`, `recurso`, `monto` y
+  `moneda`, verifica su factor y recibe una evidencia que **los verificadores de EJEC-10 aceptan** para ese acto,
+  recurso y monto, y **rechazan** para otro usuario, otro recurso, otro monto, otra audiencia, vencida o reusada.
+  Un pedido v1 (solo `proposito`) sigue emitiendo exactamente lo mismo que antes.
+- Kill-test: emitir v2 para la entrega A por 1500.00 BOB y validarla con la copia del verificador de entregas
+  contra la entrega B o contra 1500.01: si acepta, no está hecho.
+
+## Alcance
+- IN: `CU04StepUp` (abrir/verificar con atadura), `EmisorDeAcceso.emitirEvidencia` (claims v2),
+  `SesionesController` (mapeo), `identidad.yaml` (campos opcionales nuevos, versión 1.0.0 → 1.1.0),
+  `EvidenciaDeStepUpJwt` de identidad (rechazar evidencia atada a un acto ajeno: cierra el reuso cruzado del lado
+  de identidad), tests unitarios + web + contrato contra copia de los verificadores de EJEC-10, Postman regenerado
+  (artefacto generado del OpenAPI, exigido por CI).
+- OUT: entregas, nucleo-financiero (sus verificadores se COPIAN como referencia en test, no se editan), sql/ (sin
+  cambio de esquema), grupos, notificaciones, tarifas, garantía, cumplimiento, organizador, el doc del contrato
+  en la rama de EJEC-10 (se documenta la implementación en `servicios/identidad/docs`/esta carpeta).
+- Ambigüedades registradas:
+  - A1. "Registro anti-replay": el contrato pone el consumo del `jti` en cada CONSUMIDOR (en su transacción).
+    Supuesto: identidad garantiza `jti` nuevo por evidencia y desafío de un solo uso (ya existente, en memoria) y
+    su propio consumidor (CU-08/CU-134) ya consume en `identidad.evidencia_step_up_consumida`. No se agrega tabla
+    de evidencias emitidas (exigiría tocar `sql/`, fuera de alcance). Confirmar con la orquestadora.
+  - A2. Monto: se exige cadena `^\d{1,12}\.\d{2}$` (DECIMAL(14,2), sin signo) y se firma tal cual. Neto cero se
+    admite (EJEC-10 lo trata como borde válido de la entrega). Confirmar con dueño de entregas.
+  - A3. Acto ↔ audiencia: AUTORIZAR_ENTREGA/EMITIR_DESEMBOLSO solo con `aportaya-entregas`;
+    APROBAR_RETIRO/RECHAZAR_RETIRO solo con `aportaya-nucleo-financiero` (tabla del §v2). v2 exige `proposito=ADMIN`.
+  - A4. Vigencia: se mantiene `aportaya.mfa.vigencia-evidencia` (≤ PT5M); se agrega guarda de arranque que no
+    acepta un valor > PT5M ni ≤ 0 (contrato: `exp − iat ≤ PT5M`).
+
+## H1 — identidad emite step-up v2 compatible con v1
+**CA:** Dado un operador con factor enrolado, cuando abre un desafío v2 y lo verifica, entonces recibe una
+evidencia con `aud` del servicio pedido, `proposito=ADMIN`, `acto`, `recurso`, `monto`, `moneda`, `jti` nuevo y
+`exp−iat ≤ 5 min`, que el verificador de EJEC-10 acepta solo para ese acto/recurso/monto; un pedido v1 emite igual
+que antes.
+**DoD:** tests dirigidos verdes (salida pegada) · regresión de identidad con `--rerun-tasks` · `ci_pasos.sh` con
+"FALLOS: ninguno" · REPORTE.md.
+**Estado:** TODO
+
+### H1.S1 — Dominio y emisión
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | `EmisorDeAcceso.emitirEvidencia` con atadura opcional (claims `acto`,`recurso`,`monto`,`moneda`, `aud` pedida) | v1 sin cambios; v2 lleva los 4 claims | `StepUpV2Test` verde | TODO |
+| H1.S1.M2 | `CU04StepUp.abrir` valida la atadura (todo-o-nada, ADMIN, acto↔audiencia, UUID, monto, moneda) y la guarda en el desafío | pedido parcial / acto ajeno / monto mal formado → 422 AP-CU04-12 | `StepUpV2Test` verde | TODO |
+| H1.S1.M3 | Guarda de arranque de la vigencia (0 < v ≤ PT5M) | PT6M no construye | `StepUpV2Test` verde | TODO |
+| H1.S1.M4 | `EvidenciaDeStepUpJwt` de identidad rechaza evidencia con `acto` (atada a otro servicio) | evidencia v2 de núcleo no sirve en CU-08/134 | `EvidenciaDeStepUpJwtTest` verde | TODO |
+
+### H1.S2 — Contrato HTTP
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | OpenAPI: `EntradaDesafioDeStepUp` + campos opcionales, código AP-CU04-12, versión 1.1.0 | build genera el modelo | `gradlew :servicios:identidad:compileJava` exit 0 | TODO |
+| H1.S2.M2 | Controller mapea los campos; web test v2 201 + 400 (monto mal formado / campo extra) | | `SesionesStepUpWebTest` verde | TODO |
+
+### H1.S3 — Prueba de contrato contra el consumidor de EJEC-10
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | Copia de referencia de los verificadores de entregas y núcleo (ced6d9ea) en test, decodificando con el JWKS real de identidad; matriz: correcto, límite (neto 0, 1500.0 vs 1500.00), otro usuario, otro recurso, otro monto, otra moneda, otro acto, otra audiencia, vencida, reusada (jti consumido por el doble del almacén del consumidor + desafío reusado), sin factor, evidencia v1 | | `StepUpV2ContratoConsumidoresTest` verde | TODO |
+
+### H1.S4 — Cierre
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S4.M1 | Regresión de identidad | todo verde | `./gradlew :servicios:identidad:test --rerun-tasks` | TODO |
+| H1.S4.M2 | CI de bóveda/contratos (Postman regenerado) | FALLOS: ninguno | `bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | TODO |
+| H1.S4.M3 | REPORTE.md + push + aviso a orquestadora | | `git push` | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Desafíos en memoria (ya existente) | con >1 réplica un desafío abierto en A no se verifica en B | riesgo residual heredado, registrado |
+| Postman regenerado toca `postman/` | archivo generado compartido | solo por el generador, nunca a mano |
+| El verificador de EJEC-10 cambia en revisión | la prueba de contrato quedaría contra copia vieja | copia con SHA de procedencia |

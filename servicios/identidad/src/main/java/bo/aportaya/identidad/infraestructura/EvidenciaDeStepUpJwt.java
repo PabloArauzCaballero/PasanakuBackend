@@ -20,7 +20,8 @@ import org.springframework.stereotype.Component;
  * <p>Valida, en orden y denegando ante cualquier duda (patron {@code SegundoFactorStepUp} de
  * nucleo-financiero): firma y vigencia con el mismo JWKS del token de acceso, {@code exp} sin margen,
  * {@code iss}, audiencia, {@code sub} = quien actua, {@code proposito = ADMIN}, {@code acr = mfa} y por
- * ultimo el {@code jti} sin usar.
+ * ultimo el {@code jti} sin usar. Una evidencia v2 atada a un acto de otro servicio (claim {@code acto}) no sirve
+ * aca.
  *
  * <p>El {@code jti} se consume en {@code identidad.evidencia_step_up_consumida} con {@code UNIQUE (jti)} (decision
  * de Pablo 2026-11-24): un solo uso entre replicas y reinicios, no en memoria. El consumo va en la transaccion del
@@ -70,7 +71,11 @@ public class EvidenciaDeStepUpJwt implements EvidenciaDeStepUp {
                 && aud.contains(audiencia)
                 && actorId.toString().equals(jwt.getSubject())
                 && PROPOSITO_ADMIN.equals(jwt.getClaimAsString("proposito"))
-                && ACR_MFA.equals(jwt.getClaimAsString("acr"));
+                && ACR_MFA.equals(jwt.getClaimAsString("acr"))
+                // Step-up v2 (R10-03): una evidencia ATADA a un acto (autorizar una entrega, aprobar un retiro) es de
+                // ese acto y de ese servicio. Los actos de gobierno de identidad no tienen atadura: si la aceptaramos
+                // aca, el mismo MFA serviria para aprobar un retiro en nucleo Y para cambiar un rol aca.
+                && !jwt.hasClaim("acto");
         if (!valida) {
             return false;
         }
