@@ -230,6 +230,15 @@ Dado un asiento con un contra-asiento escrito por fuera que no es su inverso
 Cuando se autoriza el reverso
 Entonces se rechaza con AP-CU14-06 y no se escribe nada
 
+# R7-27 (EJEC-7c, 2026-12-02): las formas de «casi inverso» que tampoco se adoptan
+Dado un asiento con un contra-asiento escrito por fuera que cuadra pero difiere del inverso en la moneda, en una cuenta o en una línea de más
+Cuando se autoriza el reverso
+Entonces se rechaza con AP-CU14-06, no se escribe nada y la solicitud sigue pendiente
+
+Dado un asiento de dos líneas
+Cuando por fuera se escribe un contra-asiento con una línea de menos
+Entonces la base lo rechaza por descuadrado y el reverso autorizado escribe su propio inverso exacto
+
 Dado un aporte en dólares con su asiento
 Cuando se reversa
 Entonces el contra-asiento y el evento van en USD
