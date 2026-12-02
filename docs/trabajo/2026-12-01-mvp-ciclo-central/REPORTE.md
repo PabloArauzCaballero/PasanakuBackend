@@ -1,11 +1,32 @@
 # Reporte — Cierre del traspaso y MVP del ciclo central (orquestación por sesiones)
 
-> **AVANCE: 21 / 36 — 58,3 %.** Trabajo DETENIDO por pedido del usuario el 2026-12-02 (~05:30 UTC); nada fusionado a `dev` ni `test`.
+> **AVANCE: 22 / 36 — 61,1 %.** Reanudado el 2026-12-02 (oleadas de nube); integraciones 13 (EJEC-13) y 14 (EJEC-16) en verde en `claude/nice-mayer-29szbv`; nada fusionado a `dev` ni `test`.
 
 - Fecha: 2026-12-01 → 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Inventario: [INVENTARIO.md](./INVENTARIO.md) · Preguntas: [preguntas.html](./preguntas.html)
 - Rama de integración: `claude/nice-mayer-29szbv` (PR en borrador a `dev`). Ramas pendientes de integrar: ver «A medias».
 - Peldaño de evidencia alcanzado: integración en `RUNS`+`TESTED` sobre el conjunto (réplica de CI `ci_pasos.sh` «FALLOS: ninguno» y esquema aplicado ×2, integración 12); cada rama integrada tiene `TESTED` + revisión independiente PASS. Ciclo de punta a punta en stack local real (EJEC-5/EJEC-8, verificado por REV-5/REV-8). Móvil: `WRITTEN`/`TESTED` en su rama, sin integrar. Ningún área en `REGRESSION_VERIFIED` (no hay merge a dev ni E2E de regresión del conjunto).
 - Tablero: https://claude.ai/artifact/A1YVXa6pX7moE85ki5zhXz (alimentado desde este PLAN.md con `avance_json.py`).
+
+## Reanudación del 2026-12-02 (sesiones de nube en paralelo)
+Relanzadas siete sesiones de nube. Cada una trabaja solo en su rama, sube sin force después de cada microtarea y no abre ni fusiona PR:
+| Sesión | Rama | Lote |
+|---|---|---|
+| EJEC-10 | `claude/mvp-ejec10-entregas-stepup` | R10-21/R10-23 si siguen abiertos, B6, **P-25** (verificación de cuenta por operador con step-up v2) |
+| EJEC-13 | `claude/mvp-ejec13-stepup-v2` | B5, B7 y el tercer bajo de REV-13 |
+| EJEC-12 | `claude/mvp-ejec12-notificaciones` | R12-14..17 y avisos del ciclo contra B-58 |
+| EJEC-7b | `claude/mvp-ejec7-importe-con-moneda` | inversiones, cumplimiento, R7-23..26, CI final (P-27 sigue abierta) |
+| EJEC-8 | `claude/mvp-ejec8-apertura-periodo` | **P-22** (la cuota vuelve a PENDIENTE/EN_MORA), regresión y recorrido en stack |
+| EJEC-11 | `claude/mvp-ejec11-orden-por-calificacion` | **P-19** (sorteo verificable entre quienes no tienen historial), B-56 |
+| EJEC-14 (nueva) | `claude/mvp-ejec14-descargo-cumplimiento` | **P-12** (los descargos los resuelve CUMPLIMIENTO) |
+**Corrección (18:47 UTC):** la primera tanda corrió por error en la Mac de Pablo (el aislamiento «remote» del subagente cayó a worktrees locales). Las siete pararon y empujaron su WIP: ejec7 `a918964e4`, ejec10 `37ee8d090`, ejec13 `d49378241`, ejec12 `5fedab127`, ejec8 `077b1f0e7`, ejec11 `32cc78a12`, ejec14 `41fd75ed2`. Se relanzaron como **tareas de nube de una sola corrida** (entorno «Pasanaku», Opus 5.5, 2026-12-02T18:57Z), que retoman desde esos commits:
+EJEC-10 trig_01R2bMAozYmnKh9Zipnve3N6 · EJEC-13 trig_01EMzWEsvT148NMBashgwdAL · EJEC-12 trig_01BDfgJbDfndPpnXsjM1DCPS · EJEC-7b trig_01JG2XEkHwWHJjHYZ4enfJvd · EJEC-8 trig_01NjuHcRu4yM1A66BY7chsuY · EJEC-11 trig_014td7G6qvBk3VepHrbHhTov · EJEC-14 trig_01GrbmB7Fr78w9uuwBjvXLjD (https://claude.ai/code/routines/<id>).
+Segunda oleada (2026-12-02T19:05Z): EJEC-3 móvil trig_012TDGzYzkmDhz9Q3qD2GwVT · EJEC-15 portal step-up v2 (B-59) trig_01LcFdtv974cKUJuZ8HC3iGb · EJEC-16 planes malformados (D-02) trig_01MefGnLSkJR92WSujqErBBm.
+Tercera oleada (2026-12-02T19:55Z): EJEC-11b grupos P-17.2/P-17.3 y sin grupos viejos trig_01V8xp3GJApdiX1QjSuf6h5S · EJEC-17 gates testBarrido/spotlessCheck de garantía (deuda de la base) trig_01CzxjVJeNFinUjkiWFmbX2L · EJEC-3b móvil verificado con Flutter trig_01TzpzbsLij1GBMhRtWTkLPZ · REV-13 revisión final trig_01ELFN9mU2FxQf9WEbpotVk4. Nada fusionado todavía a dev ni test.
+Estado 2026-12-02T20:39Z: EJEC-10 90/91 · EJEC-13 35/36 (REV-13 PASS, 0A/0M/3B) · EJEC-12 39/44 · EJEC-7 19/20 · EJEC-8 53/54 · EJEC-11 43/45 (relevo b corriendo) · EJEC-14 7/7 · EJEC-17 6/6 (gates de garantía en verde) · EJEC-3 51/65 (Flutter 3.44.8, analyze limpio, corriendo) · EJEC-15 8/11 · EJEC-16 9/9.
+Cuarta oleada (2026-12-02T20:42Z): REV-10 trig_01NVbccvd8kZRYx5y8sRkYJu · REV-12 trig_01QGgcBvXNHkCr72WEv2Zs92 · REV-8 trig_01VFN4RkcBpbZfmD6yn8jsNJ · REV-14 (EJEC-14 + EJEC-17) trig_01GTdeSUMCmP4gBXfGMKeJ4x · EJEC-7c P-27 + R7-27 trig_01FxUBGWAs6CYhyZtNQH767K · INTEG-1 integra EJEC-13 y EJEC-16 en esta rama trig_01UGVaVuGAgCr4NNU3UuxGUy.
+Veredictos 2026-12-02T21:14Z: REV-10 FAIL (0A·3M: R10-26 emisor del acto sin monto, R10-27, R10-28) · REV-12 FAIL (0A·1M: R12-18 test intermitente de comun-mensajeria) · REV-8 FAIL (0A·2M: R8-23 carrera reembolso/reversa, R8-24 reversa no aplicada sin rastro) · REV-14: EJEC-14 FAIL (R14-01: borró la sección «Reanudación» de este REPORTE), EJEC-17 PASS. INTEG-1 integró EJEC-13 y EJEC-16 (plan 22/36).
+Quinta oleada (2026-12-02T21:18Z): EJEC-10d trig_017CpFBnX6MPKbQDEH9ZT32H · EJEC-13c acto VERIFICAR_CUENTA_DESTINO sin monto trig_012rpNC7K2oi2Jx4bfqmqmLQ · EJEC-8c trig_01V6bW87VHfP5SPbTUqnMtc2 · EJEC-12c trig_01HXCTdfJJzaDVBrgLd9BLT7 · EJEC-14c trig_01NGsxU1FCB7i8vjBBbi3zmH · EJEC-11c catálogo de operaciones trig_01MT2j7qgwASxTompK5bPSNB · INTEG-2 integra EJEC-17 trig_016cnKX6m64WhpFYoYQ47TJb.
+Quedan para después de esta tanda: revisiones REV-*, integración en `claude/nice-mayer-29szbv`, EJEC-3 (rebase del móvil) y B-59 (el portal migra a step-up v2).
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -15,6 +36,7 @@
 | H1.S1.M3–M7 | B-03..B-07 seguridad/RLS identidad (EJEC-2) | `ci_pasos.sh` integración 2 | PASS `evidencia/integracion-2-ci-pasos.txt` |
 | H1.S1.M8–M9 | B-09/B-23 devolución de comisión serializada y con nota de crédito (EJEC-1) | integración 7 | PASS |
 | H1.S2.M1 | D-01 13 reportes conciliados con la CI real | `plan_status.py --json` | PASS `evidencia/plan-status-conciliacion.txt` |
+| H1.S2.M2 | D-02 0 planes malformados de 2026-11-2x (EJEC-16, 32 trabajos) | `plan_status.py --json` integración 14 | PASS `evidencia/integracion-14-plan-status.txt`, `integracion-14-ci-pasos.txt`, `integracion-14-esquema-x2.txt` |
 | H1.S2.M3 | D-03/D-04 TRASPASO/INVENTARIO/PEDIDO traídos | `git show --stat 8aa64aaea e3266406a` | PASS |
 | H2.S1.M2/M4/M8/M12 | Portal: KYC, gestión del grupo, conciliación del aporte, invitación (EJEC-4) | integración 5 | PASS `evidencia/integracion-5-ci-pasos.txt` |
 | H2.S1.M14 | M-03 recorrido de punta a punta por API en stack real (EJEC-5) | integración 8 | PASS `evidencia/integracion-8-ci-pasos.txt` |
@@ -35,11 +57,11 @@ Todas las ramas quedaron empujadas sin force; cada una tiene su REPORTE.md/INFOR
 - Qué falta exactamente: veredicto REV-10 de 5d022fee; B6 de REV-13 (atar la anulación a la orden, no a la entrega); integrar junto con EJEC-13; P-25 (quién verifica cuentas) para que alguien pueda cobrar; P-18/P-28 fechas y variables de corte.
 - Dónde quedó: rama propia, compila, regresión entregas/núcleo 0 fallos según la ejecutora.
 
-### EJEC-13 — step-up v2 en identidad · `claude/mvp-ejec13-stepup-v2`
-- Qué anda: REV-13 2.ª pasada PASS @0acace0b (0 B/A/M); rastro de emisión verificado de punta a punta.
-- Qué no anda: B7 si falta `IDENTIDAD_STEP_UP_V1_HASTA` arranca con 2026-12-15 por omisión (regla 90.3.4); B5 la bitácora registra la emisión como ACTUALIZACION; B6 (contrato de EJEC-10).
-- Qué falta exactamente: B5 y B7; integrar con EJEC-10.
-- Dónde quedó: rama propia, regresión identidad 0 fallos.
+### EJEC-13 — step-up v2 en identidad · `claude/mvp-ejec13-stepup-v2` — INTEGRADA (integración 13, 2026-12-02)
+- Qué anda: REV-13 3.ª pasada PASS sobre `7d01687a7` (0 A, 0 M, 3 Bj; informe `1f12319c9` en `claude/mvp-rev13-stepup-v2`): B5 y B7 cerrados y reproducidos. Integrada en `claude/nice-mayer-29szbv` con `merge --no-ff`; réplica de CI «FALLOS: ninguno» y esquema ×2 exit=0/exit=0 en base nueva, 463 tablas (`evidencia/integracion-13-*.txt`).
+- Qué no anda: B6 queda DESCARTADO en EJEC-13 (es contrato de EJEC-10: atar la anulación a la orden); los 3 Bajos de REV-13 (B8 runbook/TEST.md, B9 ensayo D3) sin cerrar.
+- Qué falta exactamente: integrar EJEC-10 (espera veredicto REV-10) para que el camino del dinero use step-up v2; B-59 (portal migra a step-up v2).
+- Dónde quedó: integrada en `claude/nice-mayer-29szbv`; compila y pasa la réplica de CI.
 
 ### EJEC-12 — notificaciones del ciclo y plataforma Kafka (B-42, B-53) · `claude/mvp-ejec12-notificaciones`
 - Qué anda: los 13 hallazgos de REV-12 1.ª pasada cerrados y reproducidos con broker real sin auto-create (DLT, tope de reproceso, traza canónica, tipos de cobro).
@@ -66,28 +88,39 @@ Todas las ramas quedaron empujadas sin force; cada una tiene su REPORTE.md/INFOR
 - Qué anda: ciclo central en Flutter web; revisión REV-3 con 11 ítems UX abiertos.
 - Qué falta: rebase sobre la integración tras EJEC-10/11; REV-3; Android SDK no disponible en la nube (F-02).
 
-### H2.S1.M17 — revisión UX del portal; H1.S2.M2 — planes malformados
-- Ver PLAN.md: hallazgos de REV-UX-2 parcialmente aplicados por EJEC-4; 7 planes viejos sin tabla quedan como deuda declarada.
+### H2.S1.M17 — revisión UX del portal
+- Ver PLAN.md: hallazgos de REV-UX-2 parcialmente aplicados por EJEC-4.
+- (H1.S2.M2 pasó a HECHO en la integración 14. Fuera de su alcance quedan 25 planes malformados de 2026-10-* y `2026-12-01-ejec6-rls-otros-servicios`, como deuda declarada.)
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| P-17.1..P-17.4 | DECISION_REQUIRED (usuario) | Respuestas en `preguntas.html`; P-19, P-22, P-25 y P-12 ya decididas (ver Decisiones) |
+| P-17.1..P-17.4, P-27 | DECIDIDAS 2026-12-02 | Ver Decisiones; se implementan en la tanda siguiente (EJEC-11 y EJEC-7b) |
 | P-01..P-16, P-18, P-20, P-21, P-23..P-28 | DECISION_REQUIRED (Pablo) | Ver INVENTARIO.md; P-12 urgente (nadie resuelve descargos), P-25 (verificador de cuentas: sin él nadie cobra) |
 | B-59 | TODO | Portal migra a step-up v2 tras integrar EJEC-10/13 |
 | B-60 | TODO | Hallazgos fuera de alcance de EJEC-7b (sin asignar) |
-| PR único a `dev` | TODO | Confirmación explícita del usuario; hoy queda en borrador |
+| PR a `dev` y a `test` + TestFlight | TODO | Confirmado por Pablo el 2026-12-02; se ejecuta cuando las revisiones pasen e integre |
 
 ## Evidencia
 ```text
 $ bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh   (integración 12, tras EJEC-8)
 FALLOS: ninguno
-$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (×2, Postgres 16 local)
+$ bash .../ci_pasos.sh   (integración 13, tras EJEC-13 7d01687a7)
+FALLOS: ninguno · ci_pasos exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (×2, base nueva integ13, integración 13)
+exit=0 / exit=0 · tablas 463
+$ bash .../ci_pasos.sh   (integración 14, tras EJEC-16 23b92ed8e)
+FALLOS: ninguno · ci_pasos exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (×2, base nueva integ14, integración 14)
+exit=0 / exit=0 · tablas 463
+$ python3 .claude/hooks/plan_status.py --json   (integración 14)
+trabajos 2026-11-2x: 32 · malformados: 0
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (×2, Postgres 16 local, integración 12)
 exit=0 / exit=0 · tablas 463
 $ python3 avance_json.py PLAN.md > avance.json
-21 / 36 — 58,3 %
+22 / 36 — 61,1 %   (tras integración 14)
 ```
-Índice completo: `evidencia/integracion-{2..12}-*.txt`, `evidencia/plan-status-conciliacion.txt`.
+Índice completo: `evidencia/integracion-{2..14}-*.txt`, `evidencia/plan-status-conciliacion.txt`.
 
 ## No cubierto
 - Nada fusionado a `dev`: la CI real de GitHub sobre el conjunto no corrió (solo la réplica local `ci_pasos.sh`).
@@ -112,7 +145,14 @@ $ python3 avance_json.py PLAN.md > avance.json
 - **P-12 — resolución de descargos (CU-25):** la resuelve el rol **CUMPLIMIENTO** desde el backoffice. El organizador no resuelve descargos. El endpoint deja de exigir `GRUPO_ADMINISTRAR` y pasa a exigir el permiso de cumplimiento, coherente con la RLS de `registro_incumplimiento`.
 - **P-19 — empate sin historial en el orden por calificación:** entre quienes no tienen historial, el orden se fija con **sorteo verificable**. Ni fecha de ingreso ni ventaja para el organizador. (P-19b queda resuelta por esto.)
 - **P-22 — cuota PAGADA cuyo aporte se reversa (CU-14):** la cuota **vuelve a PENDIENTE**, o a **EN_MORA** si ya venció.
-- Siguen abiertas: P-17.1..P-17.4, P-27 y las demás P-xx de Pablo listadas en INVENTARIO.md.
+- **P-17.1:** permutas y subastas de turno quedan **prohibidas también** en los grupos viejos que conservan su orden de sorteo.
+- **P-17.2:** quien recibe un cupo por traspaso (CU-64) **hereda el turno** del cupo.
+- **P-17.3 / P-17.4:** la última firma **no** conforma el grupo; solo `/inicio` fija el orden y arranca. A los grupos CONFORMADOS que nunca se sortearon se les aplica **el orden por calificación al iniciar**.
+- **Grupos viejos (aclaración de Pablo, 2026-12-02):** estamos en DEV, **no hay grupos viejos que conservar**. Se elimina todo camino de compatibilidad con grupos de orden por sorteo (permutas/subastas sobre orden viejo, estado CONFORMADO sin orden, migración de grupos legados): un solo modelo, orden por calificación fijado en `/inicio`. Los datos de esos grupos en DEV se descartan **por el mecanismo declarado** (seed/migración/rebuild del esquema), nunca con DELETE manual contra la base (regla 97.1.5). Esto deja sin objeto P-17.1 y P-17.4.
+- **P-27:** las tarifas de un mes con dos monedas se liquidan **por separado, una liquidación por moneda** (sin tipo de cambio).
+- **Cierre pedido por Pablo (2026-12-02):** al terminar, PR fusionado a `dev` **y a `test`** (sin diferencias entre ambas), y después **build a TestFlight** desde `origin/test` con la API de TEST. La compilación y subida de iOS se hace en la Mac (Xcode, `flutter build ipa` + `xcodebuild -exportArchive` destino upload, como en `docs/trabajo/2026-09-28-testflight-ios/`): es el único paso que no puede correr en la nube Linux.
+- **P-25b (Pablo, 2026-12-02, R10-27):** una cuenta destino RECHAZADA puede pedir revisión; la decide un SEGUNDO operador, distinto del que rechazó y con step-up v2. Append-only: la decisión anterior queda.
+- Siguen abiertas: las demás P-xx de Pablo listadas en INVENTARIO.md.
 - Pablo pidió que todo el trabajo restante corra en **sesiones de nube en paralelo** y que cada sesión **suba su avance en todo momento** (commit + push sin forzar tras cada microtarea, `WIP:` si está a medias).
 
 - «MVP listo» = ciclo central demostrable de punta a punta contra el doble de pasarela. Confirmar con Pablo/Justin.

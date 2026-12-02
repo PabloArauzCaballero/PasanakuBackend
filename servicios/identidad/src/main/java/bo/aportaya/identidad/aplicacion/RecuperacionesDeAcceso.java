@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
 import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
 import bo.aportaya.identidad.web.generado.modelo.SalidaRecuperaciones;
@@ -123,7 +124,7 @@ public class RecuperacionesDeAcceso {
     @Transactional
     public SolicitudDeRecuperacion aprobar(UUID id, String motivo, String evidenciaMfa, ContextoSesion ctx) {
         // ADR-038 §3: aprobar es una accion que mueve el acceso de otra persona; exige step-up del aprobador.
-        reglas.exigirStepUp(ctx, evidenciaMfa);
+        reglas.exigirStepUp(ctx, evidenciaMfa, ActoDeGobierno.APROBAR_RECUPERACION, id);
         return decidir(id, motivo, ctx, true);
     }
 
