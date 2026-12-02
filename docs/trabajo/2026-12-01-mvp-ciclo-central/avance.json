@@ -29,40 +29,40 @@
    "paso": "Seguridad",
    "superficie": "Backend",
    "microtarea": "B-03 step-up antes de contexto en recuperación",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H1.S1.M4",
    "paso": "Seguridad",
    "superficie": "Backend",
    "microtarea": "B-04 barrido RLS con rol real",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H1.S1.M5",
    "paso": "Seguridad",
    "superficie": "Backend",
    "microtarea": "B-05 endpoint de roles deprecado",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H1.S1.M6",
    "paso": "Seguridad",
    "superficie": "Backend",
    "microtarea": "B-06 consumidor de aviso de acceso",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H1.S1.M7",
    "paso": "Seguridad",
    "superficie": "Backend",
    "microtarea": "B-07 flujo AP-CU08-12 en CU-08",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H1.S2.M1",
@@ -284,7 +284,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 00:48 UTC"
+   "value": "2026-12-02 00:50 UTC"
   },
   {
    "label": "Origen",

@@ -31,6 +31,8 @@
 | B-20 | **Contratos de dinero sin step-up ni datos para decidir** (EJEC-4): `EntradaAprobacionRetiro` es un cuerpo cerrado `{desenlace, motivo}` sin `evidenciaMfa`; entregas y desembolsos tampoco exigen step-up (un step-up solo en el cliente sería una barrera falsa, 95.6.1). No hay `GET /billetera/retiros/{id}` y la bandeja no trae cuenta destino, titular ni fecha de cambio de cuenta (91.3.3 enfriamiento). No hay `GET /entregas` con beneficiario, grupo, turno y deducciones (UX-P-06) | EJEC-4 | S1 | EJEC-10 |
 
 ### C2 — Seguridad / RLS · backend
+
+**Rama `claude/mvp-ejec2-seguridad-rls` @ 9cc186fc APROBADA por REV-2 (2.ª vuelta, con observaciones; las Altas abiertas R2-02/R2-03 son B-08, en EJEC-9). B-06 funciona aislado; su envío de punta a punta depende de B-08 (`cola_envio`).**
 | ID | Brecha | Origen | Sev | Dueño |
 |---|---|---|---|---|
 | B-03 | `RecuperacionesDeAcceso.aprobar` consume la evidencia de step-up antes de fijar el contexto de sesión (mismo defecto que #555/#556) | gu-f4 H3.M4, gu-f5 | S1 | EJEC |
