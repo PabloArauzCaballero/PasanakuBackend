@@ -1,0 +1,24 @@
+# REV-12 2a pasada sobre f5a42e159 — notificaciones. Pruebas temporales (worktree, NO commiteadas). Postgres real (Testcontainers), rol svc_notificaciones, semilla real; datos SINTETICOS.
+# A: PUSH verificado + proveedor activo + plantilla PUSH en BORRADOR. B: evento no obligatorio + baja TRANSACCIONAL. C: RECARGO_MORA y evento viejo sin tipo. D: PUSH y CORREO validos (cadena PUSH>CORREO).
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Rev12SegundaReproTest*" -i
+REV12 D PUSH y CORREO validos: cobrado -> PREPARADO ; aplicado -> CONFIRMADO ; [canal,estado,en_cola] CORREO,SUPRIMIDA,0 | IN_APP,EN_COLA,1 | PUSH,EN_COLA,1 | 
+REV12 D motivos de suprimida: Respaldo no necesario: el aviso ya salio por PUSH.
+REV12 C RECARGO_MORA cobrado -> SIN_AVISO_POR_TIPO ; aplicado -> CONFIRMADO ; [canal,estado,en_cola] ''
+REV12 C sin tipo (evento viejo) cobrado -> PREPARADO ; aplicado -> CONFIRMADO ; CORREO,SUPRIMIDA,0 | IN_APP,EN_COLA,1 | PUSH,SUPRIMIDA,0 | 
+REV12 A cobrado -> PREPARADO ; aplicado -> CONFIRMADO ; [canal,estado,en_cola] CORREO,SUPRIMIDA,0 | IN_APP,EN_COLA,1 | PUSH,SUPRIMIDA,0 | 
+REV12 B cobrado -> SIN_AVISO ; aplicado #1 -> CONFIRMADO ; aplicado #2 -> CONFIRMADO
+BUILD SUCCESSFUL in 43s
+
+# E: encender el consumidor de avisos con el auto.offset.reset de PRODUCCION (application.yml de notificaciones no lo fija => latest de Kafka).
+# BaseDeAvisosPorKafka fuerza earliest (spring.kafka.consumer.auto-offset-reset); se sobrescribe con spring.kafka.consumer.properties.auto.offset.reset=latest.
+# Antes del arranque: un par cobrado+aplicado (pagoAntes). Tras el arranque: cobrado y, 3 s despues, aplicado (pago).
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Rev12EncendidoTest*" -i
+1231 2026-12-02 03:58:41.588 [Test worker] INFO  b.a.n.CU80Rev12EncendidoTest [app=notificaciones traza=sin-traza cu= usr=] - Started CU80Rev12EncendidoTest in 10.264 seconds (process running for 21.034)
+1234 REV12 E auto-offset-reset efectivo = earliest / properties.auto.offset.reset=latest / consumidor real=latest
+1236 2026-12-02 03:58:41.891 [kafka-3] INFO  o.s.k.l.KafkaMessageListenerContainer [app=notificaciones traza=sin-traza cu= usr=] - notificaciones-avisos-aplicado: partitions assigned: [aportaya.nucleo_financiero.aporte_aplicado-0]
+1237 2026-12-02 03:58:41.891 [kafka-2] INFO  o.s.k.l.KafkaMessageListenerContainer [app=notificaciones traza=sin-traza cu= usr=] - notificaciones-avisos-no-aplicado: partitions assigned: [aportaya.nucleo_financiero.aporte_no_aplicado-0]
+1238 2026-12-02 03:58:41.894 [kafka-1] INFO  o.s.k.l.KafkaMessageListenerContainer [app=notificaciones traza=sin-traza cu= usr=] - notificaciones-avisos-cobrado: partitions assigned: [aportaya.aportes.aporte_cobrado-0]
+1267 2026-12-02 03:58:46.328 [kafka-3] WARN  b.a.p.mensajeria.AvisoDeColaMuerta [app=notificaciones traza=sin-traza cu= usr=] - cola muerta: topico=aportaya.nucleo_financiero.aporte_aplicado particion=0 offset=1 event_id=fd6da4e7-447f-4d38-a530-5280ff8813fb ca
+1270 REV12 E pago publicado DESPUES de encender: notificaciones=0
+1271 REV12 E pago publicado ANTES de que el grupo exista: notificaciones=0 ; evento_consumido de ese pago=0
+1292 BUILD SUCCESSFUL in 1m 28s
