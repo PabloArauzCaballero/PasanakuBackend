@@ -11,7 +11,8 @@ import org.springframework.security.oauth2.jwt.JwtException;
 
 /**
  * COPIA DE REFERENCIA (doble declarado, regla 65) de los dos CONSUMIDORES del step-up v2, tomada de la rama de EJEC-10
- * {@code origin/claude/mvp-ejec10-entregas-stepup} @ {@code ced6d9ea}:
+ * {@code origin/claude/mvp-ejec10-entregas-stepup} @ {@code ced6d9ea}, re-verificada sin cambios en {@code 93fccb49}
+ * (entregas 2.6.0, nucleo 1.7.0; {@code git diff ced6d9ea 93fccb49} vacio para los dos verificadores):
  *
  * <ul>
  *   <li>{@link Entregas}: cuerpo de {@code EvidenciaDeStepUpJwt.validar} + {@code atada} de
@@ -30,9 +31,21 @@ final class VerificadoresDeReferencia {
     /** Lo que el consumidor compara: su pedido real (acto, recurso, monto leido de SU base, moneda). */
     record Atadura(String acto, UUID recurso, BigDecimal monto, String moneda) {}
 
+    /**
+     * Los actos que cada consumidor exige en EJEC-10 @ 93fccb49: entregas {@code ExigenciaDeStepUp.Acto} y nucleo
+     * {@code StepUpDeAprobacion} ({@code autorizar ? "APROBAR_RETIRO" : "RECHAZAR_RETIRO"}). Si un consumidor agrega un
+     * acto, esta lista y {@code AtaduraDeEvidencia} cambian juntas (R10-22).
+     */
+    static final java.util.Map<String, String> ACTOS_DE_LOS_CONSUMIDORES = java.util.Map.of(
+            "AUTORIZAR_ENTREGA", "aportaya-entregas",
+            "EMITIR_DESEMBOLSO", "aportaya-entregas",
+            "ANULAR_DESEMBOLSO", "aportaya-entregas",
+            "APROBAR_RETIRO", "aportaya-nucleo-financiero",
+            "RECHAZAR_RETIRO", "aportaya-nucleo-financiero");
+
     private VerificadoresDeReferencia() {}
 
-    /** {@code entregas} 2.5.0 · audiencia configurable, por omision {@code aportaya-entregas}. */
+    /** {@code entregas} 2.6.0 · audiencia configurable, por omision {@code aportaya-entregas}. */
     static final class Entregas {
         private final JwtDecoder decodificador;
         private final String audiencia;

@@ -125,6 +125,23 @@ por cada acto.
 | H4.S1.M5 | M1 · test negativo 403 por cada acto (23) para un PARTICIPANTE | 23 × 403 | `SesionesStepUpV2WebTest` verde | HECHO |
 | H4.S1.M6 | Regresión + CI + reporte + push + aviso | todo verde | `gradlew … --rerun-tasks`, `ci_pasos.sh` | HECHO |
 
+## H5 — R10-22 (REV-10, Media): acto `ANULAR_DESEMBOLSO` de entregas 2.6.0 (EJEC-10 @ 93fccb49)
+**CA:** Dado un operador, cuando pide la evidencia de `ANULAR_DESEMBOLSO` con `aud=aportaya-entregas`, recurso = la
+entrega y monto = el de la orden (contrato `step-up-jwt.md:74` en la rama de EJEC-10), entonces identidad la emite y la
+copia del verificador de entregas la acepta solo para ese acto; con otra audiencia → 422 AP-CU04-12; un participante →
+403. La lista de actos de dinero de identidad es exactamente la de los consumidores (entregas 3, núcleo 2).
+**DoD:** dirigidos · regresión identidad `--rerun-tasks` · `ci_pasos.sh` FALLOS: ninguno.
+**Estado:** TODO
+- Discrepancia registrada: el aviso decía «recurso = ordenId»; el contrato y el código de EJEC-10
+  (`CU28AnularOrden.java:95-102`) usan la ENTREGA como recurso y el monto de la orden. Se sigue el contrato.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | `ANULAR_DESEMBOLSO` → `aportaya-entregas` en `AtaduraDeEvidencia` y en el enum del OpenAPI | emite v2 con ese acto | `StepUpV2Test` verde | TODO |
+| H5.S1.M2 | Prueba de contrato: la copia de entregas (procedencia 93fccb49, sin cambios desde ced6d9ea) acepta ANULAR_DESEMBOLSO y lo rechaza como otro acto; la lista de actos de dinero coincide con la de los consumidores | | `StepUpV2ContratoConsumidoresTest` verde | TODO |
+| H5.S1.M3 | M1: el 403 por cada acto pasa de 23 a 24 | | `SesionesStepUpV2WebTest` verde | TODO |
+| H5.S1.M4 | Regresión + CI + reporte + push + aviso | | `gradlew … --rerun-tasks`, `ci_pasos.sh` | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
