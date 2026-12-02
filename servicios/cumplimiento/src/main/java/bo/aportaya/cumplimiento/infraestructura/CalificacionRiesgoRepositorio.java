@@ -60,6 +60,31 @@ public class CalificacionRiesgoRepositorio {
             Optional<UUID> calificadoPor,
             String motivo,
             OffsetDateTime desde) {
+        return calificar(
+                dsl,
+                usuarioId,
+                nivel,
+                nivelDdRequerido,
+                periodicidadMeses,
+                puntaje,
+                calificadoPor,
+                motivo,
+                desde,
+                desde.toLocalDate().plusMonths(periodicidadMeses));
+    }
+
+    /** Igual, con la proxima revision explicita: quien sube un riesgo no puede alejar una revision ya agendada. */
+    public UUID calificar(
+            DSLContext dsl,
+            UUID usuarioId,
+            String nivel,
+            String nivelDdRequerido,
+            int periodicidadMeses,
+            BigDecimal puntaje,
+            Optional<UUID> calificadoPor,
+            String motivo,
+            OffsetDateTime desde,
+            LocalDate proximaRevision) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("cumplimiento", "calificacion_riesgo_cliente")))
@@ -70,9 +95,7 @@ public class CalificacionRiesgoRepositorio {
                 .set(DSL.field("nivel_dd_requerido", String.class), nivelDdRequerido)
                 .set(DSL.field("periodicidad_revision_meses", Short.class), (short) periodicidadMeses)
                 .set(DSL.field("vigente_desde", OffsetDateTime.class), desde)
-                .set(
-                        DSL.field("proxima_revision", LocalDate.class),
-                        desde.toLocalDate().plusMonths(periodicidadMeses))
+                .set(DSL.field("proxima_revision", LocalDate.class), proximaRevision)
                 .set(DSL.field("calificado_por", UUID.class), calificadoPor.orElse(null))
                 .set(DSL.field("es_automatica", Boolean.class), calificadoPor.isEmpty())
                 .set(DSL.field("motivo_cambio", String.class), motivo)

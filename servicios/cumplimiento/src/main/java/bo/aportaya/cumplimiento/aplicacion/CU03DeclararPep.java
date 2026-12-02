@@ -18,6 +18,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -43,6 +44,7 @@ public class CU03DeclararPep {
 
     private static final String DILIGENCIA_REFORZADA = "REFORZADA";
     private static final String SIN_DOCUMENTOS = "[]";
+    private static final java.util.Set<String> TERMINADAS = java.util.Set.of("COMPLETA", "RECHAZADA", "VENCIDA");
 
     private final Datos datos;
     private final DeclaracionPepRepositorio declaraciones;
@@ -175,9 +177,17 @@ public class CU03DeclararPep {
                 || nivel != NivelRiesgo.valueOf(vigente.get().nivel())
                 || dd != NivelDeDiligencia.valueOf(vigente.get().nivelDdRequerido());
         if (sube) {
-            // La revision mas cercana de las dos: subir el riesgo no puede alejar la proxima revision.
+            // La revision mas cercana de las dos: subir el riesgo no puede alejar la proxima revision. Se toma el
+            // minimo
+            // de la periodicidad Y de la fecha: si el analista la tenia para dentro de 8 dias, sigue en 8 dias, no en
+            // «ahora + periodicidad» (REV-6 R6-08, ATQ-11).
             int meses = vigente.map(v -> Math.min(v.periodicidadMeses(), mesesDeclarados))
                     .orElse(mesesDeclarados);
+            LocalDate porPeriodicidad = ahora.toLocalDate().plusMonths(meses);
+            LocalDate proxima = vigente.map(CalificacionRiesgoRepositorio.Calificacion::proximaRevision)
+                    .filter(java.util.Objects::nonNull)
+                    .filter(f -> f.isBefore(porPeriodicidad))
+                    .orElse(porPeriodicidad);
             // R-UIF-11: cerrar antes de abrir. El EXCLUDE sobre tstzrange no tolera
             // dos vigentes ni por un instante dentro de la misma transaccion.
             calificaciones.cerrarVigente(dsl, usuarioId, ahora);
@@ -190,18 +200,28 @@ public class CU03DeclararPep {
                     BigDecimal.ZERO,
                     Optional.empty(),
                     "Declaracion PEP",
-                    ahora);
+                    ahora,
+                    proxima);
         }
 
         if (resultado.exigeDiligenciaReforzada()) {
-            // El trigger tg_ddd_pep exige REFORZADA cuando hay PEP vigente: se
-            // eleva la existente, o se abre una si la persona no tenia ninguna. Tampoco se baja una mas exigente.
+            // El trigger tg_ddd_pep exige REFORZADA cuando hay PEP vigente. Una mas exigente no se baja. Una menor:
+            //  - si sigue en curso, se eleva ESA fila (y solo esa);
+            //  - si ya termino (COMPLETA, RECHAZADA, VENCIDA), se abre una REFORZADA nueva EN_PROCESO, pendiente de su
+            //    propia revision. Cambiarle la etiqueta a una terminada la daria por revisada en reforzada sin que
+            // nadie
+            //    la reviso (91.4), y el trigger la rechaza si tenia un solo revisor: 500 y la declaracion PEP perdida
+            //    (REV-6 R6-09, ATQ-12). Antes `elevarTipo` cambiaba TODAS las diligencias de la persona.
             var diligencia = diligencias.vigenteDe(dsl, usuarioId);
-            if (diligencia.isEmpty()) {
+            boolean menor = diligencia
+                    .map(d -> NivelDeDiligencia.valueOf(d.tipo()).compareTo(NivelDeDiligencia.REFORZADA) < 0)
+                    .orElse(false);
+            if (diligencia.isEmpty()
+                    || (menor && TERMINADAS.contains(diligencia.get().estado()))) {
                 diligencias.abrir(
                         dsl, usuarioId, DILIGENCIA_REFORZADA, "EN_PROCESO", SIN_DOCUMENTOS, SIN_DOCUMENTOS, ahora);
-            } else if (NivelDeDiligencia.valueOf(diligencia.get().tipo()).compareTo(NivelDeDiligencia.REFORZADA) < 0) {
-                diligencias.elevarTipo(dsl, usuarioId, DILIGENCIA_REFORZADA);
+            } else if (menor) {
+                diligencias.elevarTipoDe(dsl, diligencia.get().id(), DILIGENCIA_REFORZADA);
             }
         }
         return nivel.name();
