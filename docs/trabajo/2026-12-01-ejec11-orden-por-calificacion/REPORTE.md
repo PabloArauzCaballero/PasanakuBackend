@@ -1,4 +1,4 @@
-> **AVANCE: 37 / 45 — 82,2 %.** H9 abierto (relevo b, sesión de nube 2026-12-02): modelo único sin compatibilidad con grupos de sorteo, P-17.2 (el entrante hereda el turno y se republica) y P-17.3. H1..H8 siguen HECHO; H9 0/8.
+> **AVANCE: 38 / 45 — 84,4 %.** H9 en curso (relevo b, sesión de nube 2026-12-02): H9.S1.M1 HECHO (P-17.2: el entrante hereda el turno y `grupos.turnos_asignados` lo republica con versión mayor). H1..H8 HECHO; H9 1/8.
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 

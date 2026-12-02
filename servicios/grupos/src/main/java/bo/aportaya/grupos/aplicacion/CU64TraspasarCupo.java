@@ -25,9 +25,11 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Dos afirmaciones que sostienen todo lo demas:
  *
  * <ul>
- *   <li><b>El turno no se toca.</b> La posicion en el calendario es del cupo, no de
- *       la persona: si se moviera, traspasar seria una forma de adelantar el propio
- *       turno, y el sorteo dejaria de significar nada.
+ *   <li><b>El turno es del cupo y el entrante lo hereda</b> (P-17.2, Pablo, 2026-12-02). La posicion en el
+ *       calendario no se mueve: si se moviera, traspasar seria una forma de adelantar el propio turno y el orden por
+ *       calificacion (CU-137) dejaria de significar nada. Si el grupo ya tiene turnos, el turno del cupo se republica en
+ *       {@code grupos.turnos_asignados} con el titular nuevo y una version mayor, en la misma transaccion (outbox), para
+ *       que {@code entregas} le pague al entrante y no al saliente.
  *   <li><b>La deuda no viaja con el cupo.</b> Las obligaciones vencidas se quedan con
  *       quien las genero; solo las futuras pasan al entrante.
  * </ul>
@@ -153,6 +155,10 @@ public class CU64TraspasarCupo {
                         ahora);
 
                 traspasos.traspasar(dsl, entrada.cupoId(), entrada.entranteId(), saliente, MOTIVO_CODIFICADO, ahora);
+
+                // P-17.2: el entrante hereda el turno; se republica con su titular (lectura de filas ajenas: sistema).
+                PublicacionDeTurnos.emitirDelCupo(
+                        dsl, outbox, cupo.grupoId(), entrada.cupoId(), UUID.fromString(ctx.traza().id()));
 
                 return registrado;
             });
