@@ -96,7 +96,7 @@ class CU83RolRealTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Dado un envío en cola y el rol real del servicio · Cuando se despachan dos lotes seguidos · Entonces el proveedor recibe el mensaje una sola vez, sale de la cola y queda ENVIADO")
+            "rls: Dado un envío en cola y el rol real del servicio · Cuando se despachan dos lotes seguidos · Entonces el proveedor recibe el mensaje una sola vez, sale de la cola y queda ENVIADO")
     void unEnvioAceptadoSaleDeLaColaYNoSeReenvia() {
         UUID proveedor = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
         UUID envio = envioEnCola(proveedor, "IN_APP", 3);
@@ -116,7 +116,7 @@ class CU83RolRealTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Dado un envío que agota su único intento con el rol real · Cuando se despacha · Entonces sale de la cola viva y queda en cola muerta")
+            "rls: Dado un envío que agota su único intento con el rol real · Cuando se despacha · Entonces sale de la cola viva y queda en cola muerta")
     void agotadoVaAColaMuertaConElRolReal() {
         UUID unico = fixtura.proveedor("UNICO", "IN_APP", 1, GRATIS, 99, true);
         UUID envio = envioEnCola(unico, "IN_APP", 1);
@@ -133,7 +133,7 @@ class CU83RolRealTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Dado un envío sin proveedor para su canal y el rol real · Cuando se despacha · Entonces no se manda nada, sale de la cola y queda en cola muerta")
+            "rls: Dado un envío sin proveedor para su canal y el rol real · Cuando se despacha · Entonces no se manda nada, sale de la cola y queda en cola muerta")
     void sinProveedorVaAColaMuertaConElRolReal() {
         UUID soloCorreo = fixtura.proveedor("CORREO", "CORREO", 1, GRATIS, 99, true);
         UUID envio = envioEnCola(soloCorreo, "IN_APP", 3);
@@ -147,7 +147,7 @@ class CU83RolRealTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("El rol real sigue sin poder borrar el registro del envío: el permiso es solo sobre la cola")
+    @DisplayName("rls: El rol real sigue sin poder borrar el registro del envío: el permiso es solo sobre la cola")
     void elRolRealNoBorraElRegistroDelEnvio() {
         String error = rechazaLaBase(
                 "SET LOCAL ROLE svc_notificaciones; DELETE FROM notificaciones.envio_notificacion WHERE false");

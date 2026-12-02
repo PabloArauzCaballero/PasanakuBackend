@@ -200,7 +200,7 @@
    "tablasDeNegocio": 18,
    "columnas": 189,
    "relaciones": 24,
-   "appendOnly": 2,
+   "appendOnly": 3,
    "conDatosPersonales": 1,
    "servicio": "transparencia"
   }
@@ -56218,7 +56218,7 @@
       "columnaDestino": "id",
       "restriccion": "fk_puntaje_reputacion_usuario_id",
       "alBorrar": "RESTRICT",
-      "cardinalidad": "1:1",
+      "cardinalidad": "N:1",
       "obligatoria": true
      },
      {
@@ -88880,6 +88880,7 @@
    },
    "notaDeSistema": "usuario_id UNIQUE. reputacion_usuario (M1) se mantiene sincronizada como caché de lectura para el login y el perfil. proximo_recalculo_en indexado para el barrido de recálculo.",
    "reglas": [
+    "uq_puntaje_reputacion_vigente",
     "ex_puntaje_vigente"
    ],
    "columnas": [
@@ -88901,9 +88902,8 @@
      "referencia": "usuario",
      "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario, restricción única.",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
      "sensibilidad": "NINGUNA",
-     "unica": true,
      "esquemaReferencia": "identidad"
     },
     {
@@ -89078,7 +89078,7 @@
       "columnaDestino": "id",
       "restriccion": "fk_puntaje_reputacion_usuario_id",
       "alBorrar": "RESTRICT",
-      "cardinalidad": "1:1",
+      "cardinalidad": "N:1",
       "obligatoria": true
      },
      {
@@ -89105,7 +89105,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, modelo_scoring. La referencian componente_score. Reglas nombradas: ex_puntaje_vigente.",
+   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, modelo_scoring. La referencian componente_score. Reglas nombradas: uq_puntaje_reputacion_vigente, ex_puntaje_vigente.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -89715,7 +89715,7 @@
    "modulo": "06",
    "nombreModulo": "Transparencia y Reputación",
    "servicio": "transparencia",
-   "appendOnly": false,
+   "appendOnly": true,
    "negocio": {
     "queEs": "Una fotografía del puntaje en un momento concreto, con el detalle de sus factores.",
     "negocio": "Congela el estado en los momentos que importan:\n- INGRESO_A_GRUPO: con qué reputación entró. Es lo que impide juzgarlo después con información que no existía cuando se lo aceptó.\n- CIERRE_DE_GRUPO: con qué terminó, para medir el efecto del grupo.\n- AUDITORIA: estado en la fecha de una revisión.\n- PERIODICO: serie histórica para ver la evolución.",
@@ -89822,7 +89822,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian certificado_reputacion.",
+   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario. La referencian certificado_reputacion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

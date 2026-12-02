@@ -78,7 +78,7 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
 
     @Test
     @DisplayName(
-            "Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio ·"
+            "rls: Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio ·"
                     + " Entonces queda un solo puntaje vigente, y el anterior se conserva con su vigencia cerrada,"
                     + " su modelo y sus componentes, sin borrar nada")
     void recalcularHistorizaElPuntajeConElRolReal() {
@@ -134,7 +134,7 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("El rol real no puede borrar puntajes ni componentes: la historia del puntaje no se destruye")
+    @DisplayName("rls: El rol real no puede borrar puntajes ni componentes: la historia del puntaje no se destruye")
     void elRolRealNoBorraLaHistoria() {
         for (String tabla : new String[] {"transparencia.puntaje_reputacion", "transparencia.componente_score"}) {
             assertThat(dsl.fetchValue("SELECT has_table_privilege('svc_transparencia', ?, 'DELETE')", tabla))
@@ -145,7 +145,7 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
 
     @Test
     @DisplayName(
-            "La política de fila sigue mandando: una sesión de participante con el rol real no cierra la vigencia"
+            "rls: La política de fila sigue mandando: una sesión de participante con el rol real no cierra la vigencia"
                     + " de ningún puntaje")
     void laPoliticaDeFilaSigueMandando() {
         UUID usuario = usuarioConHistorial();

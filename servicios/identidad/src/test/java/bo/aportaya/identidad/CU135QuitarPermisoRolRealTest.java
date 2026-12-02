@@ -61,7 +61,7 @@ class CU135QuitarPermisoRolRealTest extends BaseDeGobiernoCU08 {
 
     @Test
     @DisplayName(
-            "Dado un rol personalizado con dos permisos de riesgo bajo · Cuando un operador con step-up lo edita"
+            "rls: Dado un rol personalizado con dos permisos de riesgo bajo · Cuando un operador con step-up lo edita"
                     + " dejándole uno, con el rol real del servicio · Entonces el permiso quitado ya no está en"
                     + " rol_permiso, el que queda sigue, y queda identidad.rol_editado")
     void quitaUnPermisoConElRolReal() {
@@ -90,7 +90,7 @@ class CU135QuitarPermisoRolRealTest extends BaseDeGobiernoCU08 {
     }
 
     @Test
-    @DisplayName("El rol real sigue sin poder borrar un rol ni una asignación: el permiso es solo sobre el enlace")
+    @DisplayName("rls: El rol real sigue sin poder borrar un rol ni una asignación: el permiso es solo sobre el enlace")
     void elRolRealNoBorraRolesNiAsignaciones() {
         for (String tabla : new String[] {"identidad.rol", "identidad.asignacion_rol", "identidad.permiso"}) {
             assertThat(dsl.fetchValue(

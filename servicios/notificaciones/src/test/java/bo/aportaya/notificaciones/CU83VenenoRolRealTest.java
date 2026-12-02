@@ -8,6 +8,7 @@ import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.EntradaLote;
 import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio;
 import bo.aportaya.notificaciones.infraestructura.ProveedorRepositorio;
+import bo.aportaya.notificaciones.trabajos.DespachoDeLaCola;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -109,6 +110,10 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
     }
 
     private UUID envioEnCola(UUID proveedorId, int maxIntentos) {
+        return envioEnCola(proveedorId, maxIntentos, "OBLIGATORIO");
+    }
+
+    private UUID envioEnCola(UUID proveedorId, int maxIntentos, String particion) {
         UUID evento = fixtura.evento(
                 "aporte.recordatorio." + UUID.randomUUID().toString().substring(0, 8), "COBRANZA", true, "ALTA");
         UUID version = fixtura.plantilla("PL-" + UUID.randomUUID().toString().substring(0, 6), evento, "IN_APP", "hola");
@@ -142,9 +147,10 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
         dslFixtura.execute(
                 """
                 INSERT INTO notificaciones.cola_envio (id, envio_id, particion, disponible_en, intentos)
-                VALUES (gen_random_uuid(), ?, 'OBLIGATORIO', now() - interval '1 minute', 0)
+                VALUES (gen_random_uuid(), ?, ?, now() - interval '1 minute', 0)
                 """,
-                envio);
+                envio,
+                particion);
         return envio;
     }
 
@@ -173,7 +179,7 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Dado un lote con un envío bueno y uno veneno (no se puede marcar), con el rol real y sin transacción de"
+            "rls: Dado un lote con un envío bueno y uno veneno (no se puede marcar), con el rol real y sin transacción de"
                     + " afuera · Cuando se despacha hasta vaciar la cola · Entonces el bueno sale UNA vez y queda"
                     + " ENVIADO, y el veneno agota sus intentos y termina en cola muerta")
     void elVenenoTerminaEnColaMuertaYElBuenoSaleUnaVez() {
@@ -206,7 +212,7 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "Cuando sale un envío, la reserva (intentos + 1 y bloqueada_hasta) ya está confirmada y otra conexión la"
+            "rls: Cuando sale un envío, la reserva (intentos + 1 y bloqueada_hasta) ya está confirmada y otra conexión la"
                     + " ve: el envío ocurre fuera de la transacción que lo tomó")
     void laReservaSeConfirmaAntesDeEnviar() {
         UUID proveedor = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
@@ -217,6 +223,23 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
         assertThat(vistoAlEnviar).containsExactly("1|true");
         assertThat(recibidos).containsExactly(envio + "|idem-" + envio);
         assertThat(contar("SELECT count(*)::int FROM notificaciones.cola_envio WHERE envio_id = ?", envio))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rls: Dados envíos en la partición obligatoria y en la masiva · Cuando corre el trabajo de despacho con el"
+                    + " rol real · Entonces salen los dos, una vez cada uno, y la cola queda vacía")
+    void elTrabajoDespachaTodasLasParticiones() {
+        UUID proveedor = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        UUID urgente = envioEnCola(proveedor, 3, "OBLIGATORIO");
+        UUID masivo = envioEnCola(proveedor, 3, "MASIVO");
+
+        new DespachoDeLaCola(despacho, 10).despachar();
+
+        assertThat(vecesQueSalio(urgente)).isEqualTo(1);
+        assertThat(vecesQueSalio(masivo)).isEqualTo(1);
+        assertThat(((Number) dslFixtura.fetchValue("SELECT count(*) FROM notificaciones.cola_envio")).intValue())
                 .isZero();
     }
 }

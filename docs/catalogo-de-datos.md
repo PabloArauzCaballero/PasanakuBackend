@@ -10915,12 +10915,12 @@ Pero no es solo un número. Los campos que lo acompañan son los que la gente re
 
 **Casos de uso que la nombran.** CU-71 Recalcular el puntaje de reputación (`recalcularPuntaje`, `tomarSnapshotReputacion`) · CU-75 Emitir un certificado de reputación verificable (`emitirCertificado`, `verificarCertificado`)
 
-**Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `modelo_scoring`. La referencian `componente_score`. Reglas nombradas: `ex_puntaje_vigente`.
+**Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `modelo_scoring`. La referencian `componente_score`. Reglas nombradas: `uq_puntaje_reputacion_vigente`, `ex_puntaje_vigente`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, restricción única. | NINGUNA |
+| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
 | `modelo_id` | UUID | Referencia por clave foránea a la entidad `modelo_scoring`. | UUID, obligatoria, referencia a `modelo_scoring`. | NINGUNA |
 | `puntaje` | DECIMAL(6,2) | Atributo que representa puntaje en el modelo de `puntaje_reputacion`. | DECIMAL(6,2), obligatoria, índice b-tree. | NINGUNA |
 | `nivel_confianza` | VARCHAR(20) | Atributo que representa nivel confianza en el modelo de `puntaje_reputacion`. | VARCHAR(20), obligatoria, índice b-tree. | NINGUNA |
@@ -11049,7 +11049,7 @@ Es especialmente relevante para evaluar organizadores: `ORGANIZADOR_5_ESTRELLAS`
 
 **Casos de uso que la nombran.** CU-71 Recalcular el puntaje de reputación (`recalcularPuntaje`, `tomarSnapshotReputacion`) · CU-75 Emitir un certificado de reputación verificable (`emitirCertificado`, `verificarCertificado`)
 
-**Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `certificado_reputacion`.
+**Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`. La referencian `certificado_reputacion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
