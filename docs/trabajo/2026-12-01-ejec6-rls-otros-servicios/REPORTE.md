@@ -1,6 +1,6 @@
 # Reporte — EJEC-6 (B-04b, S1): caminos con RLS de grupos, organizador, cumplimiento y transparencia con el rol real
 
-> **AVANCE: 43 / 46 — 93,5 %.** 3 microtareas BLOQUEADO: dos ya resueltas en la rama de EJEC-9 sin integrar (GRANT DELETE de CU-71 y `snapshot_reputacion` legible por su titular) y una a la espera de Pablo (código de error de R6-04). Con el código de ESTA rama, CU-71 sigue fallando con el rol real.
+> **AVANCE: 47 / 50 — 94,0 %.** 3 microtareas BLOQUEADO: dos ya resueltas en la rama de EJEC-9 sin integrar (GRANT DELETE de CU-71 y `snapshot_reputacion` legible por su titular) y una a la espera de Pablo (código de error de R6-04). Con el código de ESTA rama, CU-71 sigue fallando con el rol real.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec6-rls-otros-servicios` (desde `dev` da44e755)
 - Ronda 2: correcciones de REV-6 (`claude/mvp-rev6-rls` @ b17a6d61). Ronda 3: segunda vuelta de REV-6 (@ 75712d14,
@@ -8,6 +8,7 @@
 - Ronda 5: **B-27** (pedido de la orquestadora, hallazgo de EJEC-9): `beneficiario_final` se versiona. **Amplía el
   alcance** a la fuente del esquema de esa tabla (`.puml`, `docs/Restricciones.md`, `scripts/generar_ddl.py` y `sql/`
   regenerado).
+- Ronda 6: cuarta pasada de REV-6 (@ b83125e7), R6-12.
 - Peldaño de evidencia: `TESTED`. Los tests dirigidos pasan con PostgreSQL 16 real (Testcontainers) y `SET LOCAL ROLE
   svc_<servicio>`, y la regresión de los 4 módulos pasa. Nada se ejercitó por HTTP con el servicio desplegado.
 
@@ -35,6 +36,8 @@
 | H6.S7.M4 | **R6-11**: CU-02 eleva solo la diligencia vigente en curso; si está terminada abre una nueva; `elevarTipo` eliminado | rojo (`R-UIF-10: falta segunda revisión independiente`) / verde | ídem |
 | H6.S7.M5 | Regresión forzada de cumplimiento (16 + 345, 0 fallos) | `./gradlew --rerun-tasks …` | `evidencia/regresion.txt` |
 | H6.S6.M3 | Regresión forzada (`--rerun-tasks`) de los 4 módulos | `./gradlew --rerun-tasks --continue …` | `evidencia/regresion.txt` |
+| H6.S8.M1–M2 | **R6-12**: CU-03 y CU-02 toman el instante DESPUÉS del candado (`instanteDeCambio` = max(reloj, `vigente_desde`)); quien espera ya no cierra la vigente ajena con un rango invertido | intercalado determinista, rojo con 2c178c93 (`range lower bound must be…`, CU-03 y CU-02) / verde | `evidencia/rev6-r612-cumplimiento.txt` |
+| H6.S8.M3 | Carrera real ×20 CU-02 (CONTINUA) × CU-03 (PEP), en lugar de la que no escribía: ninguna declaración perdida, ninguna falla de concurrencia | verde (también con 2c178c93: guarda) | ídem |
 | H7.S1.M1–M3 | **B-27 esquema**: `sustituido_en TIMESTAMPTZ NULL`; índice `ix_beneficiario_final_vigentes` (parcial, vigentes); `ck_beneficiario_final_sustitucion`; trigger `tg_beneficiario_sustituido_inmutable` (R-AUD-08); `svc_cumplimiento` con UPDATE y sin DELETE | `generar_ddl.py` + `extraer_sql.py` ×2 (misma huella `95e2babd445c946c`); `aplicar.sql` ×2 en base nueva y en existente (EXIT=0 ×4); jOOQ con `SUSTITUIDO_EN` | `evidencia/b27-beneficiario-final.txt` |
 | H7.S2.M1–M2 | **B-27 código**: re-declarar marca las vigentes como sustituidas e inserta las nuevas (sin DELETE); candado por persona (cierra R6-07). Pruebas con rol real: primera, re-declaración, sin beneficiarios, lectura de vigentes y aislamiento, fila sustituida inmutable | rojo con el repositorio de e9ccdc69 (4/5, `permission denied for table beneficiario_final`) / verde 5/5 | ídem |
 | H7.S2.M3 | Regresión forzada de cumplimiento (16 + 350, 0 fallos) | `./gradlew --rerun-tasks …` | `evidencia/regresion.txt` |
@@ -122,6 +125,10 @@ $ git push   →   842a7b16..1b985bda  claude/mvp-ejec6-rls-otros-servicios -> c
 
 ## No cubierto
 
+- **R6-12, carrera real**: en este entorno la declaración PEP ganó las 20 carreras. En ese orden, la elevación a CONTINUA
+  de un PEP se rechaza por R-UIF-10 (el trigger exige EXACTAMENTE REFORZADA), igual que en serie. El orden en que los dos
+  escriben lo cubren las dos pruebas deterministas de intercalado, no la carrera.
+
 - Nada por HTTP con servicio desplegado y token real.
 - Caminos de operador (BACKOFFICE, privilegiado) de los 4 servicios y grupos CU-62/63/64/65 no se ejercitaron con el
   rol real (detalle en `inventario.md`).
@@ -165,6 +172,10 @@ $ git push   →   842a7b16..1b985bda  claude/mvp-ejec6-rls-otros-servicios -> c
 - El resto de las pruebas de estos 4 módulos sigue corriendo como dueño de la base (ver propuesta).
 
 ## Decisiones y ambigüedades
+
+- **R-UIF-10 y CONTINUA**: `tg_ddd_pep` rechaza para un PEP cualquier tipo distinto de REFORZADA, también CONTINUA, que
+  es más exigente. ¿Es intencional que un PEP no pueda pasar a diligencia CONTINUA? Confirmar con Pablo / cumplimiento.
+  No se tocó.
 
 - **B-27: criterio conservador por retención legal; confirmación de cumplimiento P-13 (Pablo).** La estructura de
   control anterior se conserva marcada `sustituido_en` (R-AUD-08, Ley 393, 10 años), no se borra. Una fila sustituida

@@ -158,23 +158,151 @@ class CU03ConcurrenciaRolRealTest extends BaseDeCumplimiento {
         }
     }
 
+    /**
+     * Intercalado determinista de R6-12: una conexion propia (dueno de la base) toma el MISMO candado que
+     * {@code vigenteParaCambiar}; el caso de uso entra, toma su instante y queda esperando; recien entonces la conexion
+     * abre una vigente nueva con {@code clock_timestamp()} (posterior a la entrada del caso de uso) y confirma. Asi se
+     * reproduce siempre «llego segundo y la vigente empieza despues de que entre», sin depender del azar.
+     */
+    private Throwable conVigenteAbiertaMientrasEspera(UUID persona, String nivel, String diligencia, Runnable casoDeUso)
+            throws Exception {
+        try (var conexion = bo.aportaya.plataforma.pruebas.BaseDePrueba.conexion()) {
+            conexion.setAutoCommit(false);
+            try (var tomar = conexion.prepareStatement("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))")) {
+                tomar.setString(1, "calificacion_riesgo:" + persona);
+                tomar.execute();
+            }
+            Future<?> enCurso = hilos.submit(casoDeUso);
+            esperarQueEspere(conexion, enCurso);
+            // Cerrar y abrir en DOS sentencias, como lo hace el repositorio: en una sola (CTE) el EXCLUDE veria las
+            // dos filas a la vez.
+            try (var cerrar = conexion.prepareStatement(
+                    "UPDATE cumplimiento.calificacion_riesgo_cliente SET vigente_hasta = clock_timestamp()"
+                            + " WHERE usuario_id = ? AND vigente_hasta IS NULL")) {
+                cerrar.setObject(1, persona);
+                cerrar.execute();
+            }
+            try (var abrir = conexion.prepareStatement(
+                    """
+                    INSERT INTO cumplimiento.calificacion_riesgo_cliente
+                      (id, usuario_id, nivel, puntaje_total, nivel_dd_requerido, periodicidad_revision_meses,
+                       vigente_desde, proxima_revision, es_automatica, motivo_cambio)
+                    VALUES (gen_random_uuid(), ?, ?, 0, ?, 6, clock_timestamp(), current_date + 180, false,
+                            'Analista simultaneo (sintetico)')
+                    """)) {
+                abrir.setObject(1, persona);
+                abrir.setString(2, nivel);
+                abrir.setString(3, diligencia);
+                abrir.execute();
+            }
+            conexion.commit();
+            try {
+                enCurso.get(60, TimeUnit.SECONDS);
+                return null;
+            } catch (java.util.concurrent.ExecutionException e) {
+                return e.getCause();
+            }
+        }
+    }
+
+    /** Espera por CONDICION (no por tiempo): hasta que haya un candado consultivo pedido y no concedido. */
+    private static void esperarQueEspere(java.sql.Connection conexion, Future<?> enCurso) throws Exception {
+        long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
+        while (System.nanoTime() < limite && !enCurso.isDone()) {
+            try (var st = conexion.createStatement();
+                    var rs = st.executeQuery(
+                            "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted")) {
+                rs.next();
+                if (rs.getInt(1) > 0) {
+                    return;
+                }
+            }
+            Thread.onSpinWait();
+        }
+        throw new AssertionError("el caso de uso no llego a esperar el candado (termino o tardo mas de 30 s)");
+    }
+
     @Test
     @DisplayName(
-            "REV-6 R6-10 · con svc_cumplimiento, el analista eleva a AMPLIADA (CU-02) mientras la persona se declara 'no PEP' (x10): la diligencia nunca baja")
-    void analistaYAutodeclaracionSimultaneas() throws Exception {
-        for (int i = 0; i < REPETICIONES; i++) {
+            "REV-6 R6-12 · con svc_cumplimiento, la persona se declara PEP y espera mientras un analista abre otra vigente: la declaracion NO se pierde")
+    void declaracionQueEsperaNoSePierde() throws Exception {
+        ContextoSesion persona = contexto();
+        calificacionDeAnalista(persona.usuarioId(), "BAJO", "SIMPLIFICADA");
+
+        Throwable falla = conVigenteAbiertaMientrasEspera(
+                persona.usuarioId(),
+                "MEDIO",
+                "AMPLIADA",
+                () -> comoServicio(() -> pepCU.ejecutar(pepNacional(persona.usuarioId()), persona)));
+
+        assertThat(falla).isNull();
+        assertThat(contar(
+                        "SELECT count(*)::int FROM cumplimiento.declaracion_pep WHERE usuario_id = ? AND es_pep",
+                        persona.usuarioId()))
+                .isEqualTo(1);
+        // Sobre lo que dejo el analista (MEDIO/AMPLIADA), la declaracion sube: ALTO/REFORZADA.
+        assertThat(vigente(persona.usuarioId())).isEqualTo("ALTO/REFORZADA");
+    }
+
+    @Test
+    @DisplayName(
+            "REV-6 R6-12 · con svc_cumplimiento, el analista (CU-02) espera mientras se abre otra vigente: su elevacion NO se pierde")
+    void elevacionQueEsperaNoSePierde() throws Exception {
+        ContextoSesion persona = contexto();
+        calificacionDeAnalista(persona.usuarioId(), "BAJO", "SIMPLIFICADA");
+
+        Throwable falla = conVigenteAbiertaMientrasEspera(
+                persona.usuarioId(),
+                "MEDIO",
+                "ESTANDAR",
+                () -> comoServicio(() -> diligenciaCU.ejecutar(
+                        elevacion(persona.usuarioId(), "AMPLIADA", PAPELES_AMPLIADA, false), analista())));
+
+        assertThat(falla).isNull();
+        assertThat(vigente(persona.usuarioId())).isEqualTo("MEDIO/AMPLIADA");
+    }
+
+    @Test
+    @DisplayName(
+            "REV-6 R6-12 · con svc_cumplimiento, carrera real x20: el analista sube a CONTINUA mientras la persona se declara PEP; ninguna declaracion se pierde, nada baja y ninguna falla es de concurrencia")
+    void carreraAdversariaAmbosEscriben() throws Exception {
+        int ambosEscribieron = 0;
+        int rechazosDeNegocio = 0;
+        for (int i = 0; i < 20; i++) {
             ContextoSesion persona = contexto();
             calificacionDeAnalista(persona.usuarioId(), "BAJO", "SIMPLIFICADA");
 
             var fallas = aLaVez(
                     () -> comoServicio(() -> diligenciaCU.ejecutar(
-                            elevacion(persona.usuarioId(), "AMPLIADA", PAPELES_AMPLIADA, false), analista())),
-                    () -> comoServicio(() -> pepCU.ejecutar(EntradaDeclaracion.noPep(persona.usuarioId()), persona)));
+                            elevacion(persona.usuarioId(), "CONTINUA", PAPELES_REFORZADA, true), analista())),
+                    () -> comoServicio(() -> pepCU.ejecutar(pepNacional(persona.usuarioId()), persona)));
 
-            assertThat(fallas).as("repeticion %d", i).isEmpty();
-            // Cualquiera sea el orden, lo que subio el analista queda: MEDIO/AMPLIADA, nunca SIMPLIFICADA.
-            assertThat(vigente(persona.usuarioId())).as("repeticion %d", i).isEqualTo("MEDIO/AMPLIADA");
+            // La declaracion PEP NUNCA se pierde.
+            assertThat(contar(
+                            "SELECT count(*)::int FROM cumplimiento.declaracion_pep WHERE usuario_id = ? AND es_pep",
+                            persona.usuarioId()))
+                    .as("repeticion %d: la declaracion PEP no se pierde", i)
+                    .isEqualTo(1);
+            if (fallas.isEmpty()) {
+                // El analista entro primero: CONTINUA queda, y la declaracion sube el nivel. Nada baja.
+                assertThat(vigente(persona.usuarioId())).as("repeticion %d", i).isEqualTo("ALTO/CONTINUA");
+                ambosEscribieron++;
+            } else {
+                // La declaracion entro primero: la persona ya es PEP y R-UIF-10 (tg_ddd_pep) exige exactamente
+                // REFORZADA, asi que elevar a CONTINUA se rechaza IGUAL que en serie. Es la unica falla admitida: ni
+                // rango
+                // invertido, ni EXCLUDE, ni la declaracion perdida.
+                assertThat(fallas).as("repeticion %d", i).hasSize(1);
+                assertThat(fallas.get(0))
+                        .as("repeticion %d", i)
+                        .hasStackTraceContaining("R-UIF-10: un PEP exige debida diligencia REFORZADA");
+                assertThat(vigente(persona.usuarioId())).as("repeticion %d", i).isEqualTo("ALTO/REFORZADA");
+                rechazosDeNegocio++;
+            }
         }
+        System.out.println("R6-12 carrera x20: ambos escribieron=" + ambosEscribieron
+                + " rechazo de negocio (R-UIF-10)=" + rechazosDeNegocio);
+        assertThat(ambosEscribieron + rechazosDeNegocio).isEqualTo(20);
     }
 
     @Test

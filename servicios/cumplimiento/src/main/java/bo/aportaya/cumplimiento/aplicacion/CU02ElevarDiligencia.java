@@ -80,16 +80,17 @@ public class CU02ElevarDiligencia {
     @Transactional
     public SalidaDiligencia ejecutar(EntradaDiligencia entrada, ContextoSesion ctx) {
         NivelDeDiligencia destino = NivelDeDiligencia.valueOf(entrada.nivelDestino());
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
         return datos.conContexto(ctx, dsl -> {
             // AP-CU02-04. Se compara contra la calificacion vigente, que es la que
             // manda: el tipo de la diligencia puede ir por detras mientras se tramita.
             // REV-6 R6-10: se lee para cambiar (candado por persona + FOR UPDATE): una autodeclaracion PEP
             // (CU-03) simultanea espera, y no decide con un dato viejo.
-            NivelDeDiligencia actual = calificaciones
-                    .vigenteParaCambiar(dsl, entrada.usuarioId())
-                    .map(c -> NivelDeDiligencia.valueOf(c.nivelDdRequerido()))
+            var vigente = calificaciones.vigenteParaCambiar(dsl, entrada.usuarioId());
+            // REV-6 R6-12: el instante se toma DESPUES del candado (nunca antes del inicio de la vigente): con la hora
+            // de entrada, quien espero cerraba la vigente que abrio el otro con un fin anterior a su inicio (500).
+            OffsetDateTime ahora =
+                    CalificacionRiesgoRepositorio.instanteDeCambio(reloj.ahora().atOffset(ZoneOffset.UTC), vigente);
+            NivelDeDiligencia actual = vigente.map(c -> NivelDeDiligencia.valueOf(c.nivelDdRequerido()))
                     .orElse(NivelDeDiligencia.SIMPLIFICADA);
             if (!destino.esSuperiorA(actual)) {
                 throw new ErrorDeNegocio(

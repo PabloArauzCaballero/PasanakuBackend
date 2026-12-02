@@ -161,7 +161,7 @@ public class CU03DeclararPep {
      * maximo entre lo vigente y lo declarado. Si eso no sube nada, la vigente queda intacta (con su analista, su
      * motivo y su proxima revision). Devuelve el nivel que queda vigente.
      */
-    private String recalificarSinBajar(DSLContext dsl, UUID usuarioId, Resultado resultado, OffsetDateTime ahora) {
+    private String recalificarSinBajar(DSLContext dsl, UUID usuarioId, Resultado resultado, OffsetDateTime alEntrar) {
         NivelRiesgo declarado = resultado.nivel();
         NivelDeDiligencia ddDeclarada =
                 resultado.exigeDiligenciaReforzada() ? NivelDeDiligencia.REFORZADA : NivelDeDiligencia.SIMPLIFICADA;
@@ -170,6 +170,10 @@ public class CU03DeclararPep {
 
         // REV-6 R6-10: se lee para cambiar (candado por persona + FOR UPDATE), no para mirar.
         var vigente = calificaciones.vigenteParaCambiar(dsl, usuarioId);
+        // REV-6 R6-12: el instante se toma DESPUES del candado, no al entrar: si otro (CU-02) abrio una vigente
+        // mientras se esperaba, cerrarla con la hora de entrada daria un rango invertido y la declaracion se perderia.
+        OffsetDateTime ahora = CalificacionRiesgoRepositorio.instanteDeCambio(
+                mayorInstante(alEntrar, reloj.ahora().atOffset(ZoneOffset.UTC)), vigente);
         NivelRiesgo nivel = vigente.map(v -> mayor(NivelRiesgo.valueOf(v.nivel()), declarado))
                 .orElse(declarado);
         NivelDeDiligencia dd = vigente.map(v -> mayor(NivelDeDiligencia.valueOf(v.nivelDdRequerido()), ddDeclarada))
@@ -226,6 +230,10 @@ public class CU03DeclararPep {
             }
         }
         return nivel.name();
+    }
+
+    private static OffsetDateTime mayorInstante(OffsetDateTime a, OffsetDateTime b) {
+        return a.isAfter(b) ? a : b;
     }
 
     private static <E extends Enum<E>> E mayor(E a, E b) {
