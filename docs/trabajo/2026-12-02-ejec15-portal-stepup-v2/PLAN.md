@@ -51,7 +51,7 @@ en el campo del código sin perder desenlace ni motivo.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Dominio: `crearAprobarRetiro` lleva `evidenciaMfa`; `ataduraDeRetiro(orden, desenlace)`; errores AP-CU11-02/07 al campo código | spec de dominio verde | `ng test --include=src/app/rutas/operacion/retiros/**/*.spec.ts` | TODO |
+| H2.S1.M1 | Dominio: `crearAprobarRetiro` lleva `evidenciaMfa`; `ataduraDeRetiro(orden, desenlace)`; errores AP-CU11-02/07 al campo código | spec de dominio verde | `ng test --include=src/app/rutas/operacion/retiros/**/*.spec.ts` | HECHO (`evidencia/h2-dominio-retiro.txt`, 10/10, contra contrato-espejo) |
 | H2.S1.M2 | Pantalla: campo TOTP (`ap-campo-otp`), evidencia atada antes de aprobar, sin doble envío, evidencia conservada si no hubo respuesta | specs de pantalla y a11y verdes | ídem + `test:a11y` | TODO |
 
 ## H3 — Mesa de entrega (CU-22 autorizar, CU-28 emitir) con step-up v2
