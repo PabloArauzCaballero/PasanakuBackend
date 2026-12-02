@@ -58,10 +58,10 @@
 | H2.S1.M16 | Calidad | Móvil | Revisión UX anticipada de la app (REV-UX-1) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-3 | EN CURSO |
 | H2.S1.M17 | Calidad | Portal admin | Revisión UX anticipada del portal (REV-UX-2) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-4 | EN CURSO |
 | H2.S1.M24 | 5 Aporte QR | Backend | B-15 apertura de periodo (corte del ciclo real) | P5 aportes PASS real en el recorrido | revisora PASS EJEC-8 | EN CURSO |
-| H2.S1.M23 | 6 Entrega | Backend | B-12 entregas: separación autorizar/emitir, saldo retenido del servidor, errores y historial | 5 defectos corregidos con test | revisora PASS | TODO |
+| H2.S1.M23 | 6 Entrega | Backend | B-12 + B-20 entregas: separación autorizar/emitir, saldo retenido del servidor, step-up en el servidor, GET de entregas y retiros | defectos corregidos con test de rol real | revisora PASS EJEC-10 | EN CURSO |
 | H2.S1.M22 | Dinero | Backend | B-10 los 15 importes sin moneda en otros servicios | ningún importe sin moneda en contratos | revisora PASS | TODO |
 | H2.S1.M21 | Seguridad | Backend | B-08 GRANT de DELETE faltante en tablas no append-only (generador de DDL) | CU-135/CU-71/CU-03 pasan con rol real | revisora PASS EJEC-9 | EN CURSO |
-| H2.S1.M18 | 5 Aporte QR | Backend | UX-P-02 importe con moneda en contratos de nucleo-financiero + barrido | ningún importe sin moneda en nucleo-financiero | revisora PASS EJEC-7 | EN CURSO |
+| H2.S1.M18 | 5 Aporte QR | Backend | UX-P-02 importe con moneda en contratos de nucleo-financiero + barrido | ningún importe sin moneda en nucleo-financiero | revisora PASS EJEC-7 | HECHO |
 | H2.S1.M19 | 4 Orden por calificación | Backend | R-01 asignar orden por puntaje interno al iniciar (reemplaza sorteo CU-60) | orden congelado, mejor primero, empate por ingreso, sin historial al final | revisora PASS EJEC-9 | EN CURSO |
 | H2.S1.M20 | 4 Orden por calificación | Móvil | R-02 retirar sorteo de la app y mostrar el criterio del orden | sin «sorteo» en la app | revisora PASS EJEC-3 | TODO |
 | H2.S1.M12 | Calidad | Portal admin | A-01 invitación: errores por campo, QR TOTP, carga | capturas miradas | revisora PASS EJEC-4 | EN CURSO |
