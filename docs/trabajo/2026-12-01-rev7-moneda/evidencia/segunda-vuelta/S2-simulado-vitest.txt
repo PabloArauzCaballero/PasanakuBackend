@@ -1,0 +1,12 @@
+$ yarn install --immutable → exit 0 (COREPACK_NPM_REGISTRY por bloqueo de repo.yarnpkg.com)
+$ yarn workspace @aportaya/tokens build && yarn workspace @aportaya/simulado build
+tokens exit=0
+ejemplos: 1 creados · 0 reescritos por retiro (410) · 395 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+simulado: 1967 ejemplos inyectados · 362 rutas en generado/prism/todos.yaml
+simulado build exit=0
+$ git status --short packages/ (el build no debe reescribir ejemplos)
+?? packages/simulado/ejemplos/aportes/emitirAvisoDePagoSimulado.json
+$ yarn workspace @aportaya/simulado test:front
+ Test Files  5 passed (5)
+      Tests  427 passed (427)
+exit=0

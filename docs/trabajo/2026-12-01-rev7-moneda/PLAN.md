@@ -27,3 +27,19 @@
 | H1.M9 | (9) barrido ≥5 de 15 | archivo:línea verificado | grep | HECHO |
 | H1.M10 | (10) palabras vs evidencia | tabla | lectura cruzada | HECHO |
 | H1.M11 | INFORME + REPORTE + push + mensaje | archivos y push | `git push` exit 0 | HECHO |
+
+## H2 — Segunda vuelta sobre `845f4682` (pedido de la orquestadora, 2026-12-02)
+**CA:** Dada la corrección de EJEC-7, cuando la orquestadora lee el INFORME, entonces cada hallazgo R7-01..11 tiene estado re-verificado con salida literal.
+**DoD:** pasos de CI reproducidos + regresión + vitest real; `evidencia/segunda-vuelta/`; push.
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.M1 | Diff 2119b2aa..845f4682 | archivos clasificados | `git diff --stat` | HECHO |
+| H2.M2 | Pasos de CI python que fallaban + resto | exit 0 cada uno | `S2-ci-python.txt` | HECHO |
+| H2.M3 | Esquema dev→rama ×2 + CHECK + inválidos | rechaza XYZ/bob/EUR | `S2-esquema.txt` | HECHO |
+| H2.M4 | Regresión del servicio | 739/739 | `S2-regresion.txt` | HECHO |
+| H2.M5 | Simulado vitest real + backoffice | 427/427 · 1434/1434 | `S2-simulado-vitest.txt`, `S2-backoffice.txt` | HECHO |
+| H2.M6 | Mutante sin CHECK | test en rojo | `S2-mutante-check.txt` | HECHO |
+| H2.M7 | Procedencia BOB/USD (97.4) | fuente citada | INFORME §Segunda vuelta | HECHO |
+| H2.M8 | INFORME/REPORTE + push + aviso | push exit 0 | `git push` | HECHO |

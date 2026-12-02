@@ -1,0 +1,6 @@
+$ yarn workspace @aportaya/backoffice typecheck   (tras generateOpenApiClients)
+exit=0
+$ yarn workspace @aportaya/backoffice test:front
+exit=0
+[2m Test Files [22m [1m[32m200 passed[39m[22m[90m (200)[39m
+[2m      Tests [22m [1m[32m1434 passed[39m[22m[90m (1434)[39m
