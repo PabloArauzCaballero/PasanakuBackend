@@ -194,7 +194,6 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/pasanaku/grupos/$_grupo/cupos/$_cupo/traspaso',
     patron: '/pasanaku/grupos/:grupoId/cupos/:cupoId/traspaso',
   ),
-  PantallaDeCaptura('grupos', 'permuta', '/pasanaku/turnos/permuta'),
   PantallaDeCaptura(
     'grupos',
     'sorteo-turno',
