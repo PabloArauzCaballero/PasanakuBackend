@@ -20,10 +20,10 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 /**
- * R8-18 · si un periodo tiene cuotas, preguntado por el contrato de `aportes` ({@code GET /aportes/periodos/{id}/recaudo})
+ * R8-18 · si un periodo tiene cuotas, preguntado por el contrato de `aportes` ({@code GET /aportes/periodos/{id}/cuotas})
  * contra un servidor HTTP real del JDK que hace de «aportes» (DOBLE declarado; el `aportes` real se ejercita en el stack).
- * Correcto: 200 → con cuotas; 422 AP-CU21-05 → sin cuotas. Limite: demora mayor al tiempo maximo, sin credencial. Invalido:
- * otro 422, 403, 500. Ante la duda, vacio: la reconciliacion lo cuenta como «sin respuesta».
+ * Correcto: 200 con conteo positivo → con cuotas; 200 con cero → sin cuotas. Limite: demora mayor al tiempo maximo, sin
+ * credencial. Invalido: 403, 500, cuerpo de otro periodo o sin conteo. Ante la duda, vacio: la reconciliacion lo cuenta como «sin respuesta».
  */
 class CuotasDelPeriodoPorHttpTest {
 
@@ -74,29 +74,31 @@ class CuotasDelPeriodoPorHttpTest {
     }
 
     @Test
-    @DisplayName("Correcto: 200 del recaudo es «con cuotas», y se pregunta con el token de servicio de grupos")
+    @DisplayName("Correcto: 200 con conteo positivo es «con cuotas», y se pregunta con el token de servicio de grupos")
     void conCuotas() {
         estado = 200;
-        cuerpo = "{\"periodoId\":\"" + PERIODO + "\"}";
+        cuerpo = "{\"periodoId\":\"" + PERIODO + "\",\"generadas\":3}";
 
         assertThat(cliente().delPeriodo(PERIODO)).contains(Estado.CON_CUOTAS);
-        assertThat(pedidos).containsExactly("/aportes/periodos/" + PERIODO + "/recaudo Bearer " + TOKEN_DE_SERVICIO);
+        assertThat(pedidos).containsExactly("/aportes/periodos/" + PERIODO + "/cuotas Bearer " + TOKEN_DE_SERVICIO);
     }
 
     @Test
-    @DisplayName("Correcto: 422 AP-CU21-05 es «sin cuotas»")
+    @DisplayName("Correcto: 200 con cero es «sin cuotas»")
     void sinCuotas() {
-        estado = 422;
-        cuerpo = "{\"codigo\":\"AP-CU21-05\",\"mensaje\":\"Ese periodo no tiene obligaciones de aporte.\"}";
+        estado = 200;
+        cuerpo = "{\"periodoId\":\"" + PERIODO + "\",\"generadas\":0}";
 
         assertThat(cliente().delPeriodo(PERIODO)).contains(Estado.SIN_CUOTAS);
     }
 
     @Test
-    @DisplayName("Invalido: otro 422, un 403 o un 500 no dicen nada sobre las cuotas: vacio")
+    @DisplayName("Invalido: un 403, un 500, el conteo de otro periodo o un cuerpo sin conteo no dicen nada: vacio")
     void respuestasQueNoDicenNada() {
-        estado = 422;
-        cuerpo = "{\"codigo\":\"AP-CU21-08\"}";
+        estado = 200;
+        cuerpo = "{\"periodoId\":\"" + UUID.randomUUID() + "\",\"generadas\":0}";
+        assertThat(cliente().delPeriodo(PERIODO)).isEmpty();
+        cuerpo = "{\"periodoId\":\"" + PERIODO + "\"}";
         assertThat(cliente().delPeriodo(PERIODO)).isEmpty();
         estado = 403;
         cuerpo = "{\"codigo\":\"AP-SEG-01\"}";

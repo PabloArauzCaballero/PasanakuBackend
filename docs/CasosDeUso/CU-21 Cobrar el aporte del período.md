@@ -298,6 +298,10 @@ Dado un aviso de apertura sin cupos
 Cuando se procesa
 Entonces se rechaza sin crear obligaciones ni darlo por procesado
 
+Dado un período con tres obligaciones vigentes y otro sin ninguna
+Cuando grupos pregunta cuántas cuotas tiene cada período
+Entonces recibe tres y cero, sin datos de personas ni importes
+
 ```
 
 ## Ver también
