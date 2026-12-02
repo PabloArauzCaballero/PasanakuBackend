@@ -9992,6 +9992,7 @@
    },
    "notaDeSistema": "UNIQUE (concepto, nivel_debida_diligencia, ventana) con vigencias. Nunca se borra un límite: se cierra su vigencia y se crea el nuevo, de modo que siempre se puede reconstruir qué límite regía el día de una operación cuestionada.",
    "reglas": [
+    "ck_limite_operativo_billetera_moneda",
     "ex_limite_vigencia"
    ],
    "columnas": [
@@ -10121,7 +10122,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo cumplimiento la escribe. La referencian nucleo_financiero.consumo_limite. Reglas nombradas: ex_limite_vigencia.",
+   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo cumplimiento la escribe. La referencian nucleo_financiero.consumo_limite. Reglas nombradas: ck_limite_operativo_billetera_moneda, ex_limite_vigencia.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -10214,6 +10215,7 @@
    },
    "notaDeSistema": "Restricción de exclusión: no puede haber dos tarifarios VIGENTE con el mismo código y vigencias solapadas. Un tarifario VIGENTE es inmutable —corregir un precio obliga a crear la versión siguiente— y los sustituidos no se borran nunca.",
    "reglas": [
+    "ck_tarifario_moneda_base",
     "ex_tarifario_vigente",
     "ck_tarifario_publicado"
    ],
@@ -10489,7 +10491,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de identidad.usuario, tarifario. La referencian tarifario, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.concepto_tarifa, tarifas.cotizacion_comision, tarifas.devengo_comision, tarifas.simulacion_tarifa, tarifas.tarifa_congelada_grupo. Reglas nombradas: ex_tarifario_vigente, ck_tarifario_publicado.",
+   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de identidad.usuario, tarifario. La referencian tarifario, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.concepto_tarifa, tarifas.cotizacion_comision, tarifas.devengo_comision, tarifas.simulacion_tarifa, tarifas.tarifa_congelada_grupo. Reglas nombradas: ck_tarifario_moneda_base, ex_tarifario_vigente, ck_tarifario_publicado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -33889,7 +33891,9 @@
     "porQue": "Sin deuda como entidad independiente, el incumplimiento se cierra cuando el grupo cierra, y quien abandonó no tiene ninguna consecuencia duradera."
    },
    "notaDeSistema": "CHECK saldo_actual = capital_original + recargos_acumulados - total_abonado. fecha_prescripcion indexada para el barrido de prescripciones.",
-   "reglas": [],
+   "reglas": [
+    "ck_deuda_participante_moneda"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -34180,7 +34184,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cobertura_incumplimiento, grupos.grupo, grupos.participante, identidad.usuario, registro_incumplimiento. La referencian abono_recuperacion, castigo_deuda, ejecucion_aval, subrogacion.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cobertura_incumplimiento, grupos.grupo, grupos.participante, identidad.usuario, registro_incumplimiento. La referencian abono_recuperacion, castigo_deuda, ejecucion_aval, subrogacion. Reglas nombradas: ck_deuda_participante_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -60290,6 +60294,7 @@
    },
    "notaDeSistema": "Una por orden; posicion_externa única es la referencia del aliado. R-INV-04: un DPF tiene vencimiento y no tiene cuotas; un fondo tiene cuotas, valor de entrada y marca máxima. El saldo no se guarda: se deriva de los comprobantes (costo base creado por la suscripción menos el liberado por cada liquidación).",
    "reglas": [
+    "ck_posicion_inversion_moneda",
     "ck_posicion_inv_tipo",
     "ck_posicion_inv_cierre",
     "ck_posicion_inv_cerrada_sin_cuotas",
@@ -60581,7 +60586,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema inversiones; la escribe y la lee solo el servicio inversiones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de orden_inversion, producto_inversion, version_condiciones. La referencian comision_exito, comprobante_inversion, conciliacion_interes, devengo_dpf, distribucion_interes, rescate_inversion. Reglas nombradas: ck_posicion_inv_tipo, ck_posicion_inv_cierre, ck_posicion_inv_cerrada_sin_cuotas, ck_posicion_inv_vencimiento.",
+   "sistema": "Vive en el esquema inversiones; la escribe y la lee solo el servicio inversiones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de orden_inversion, producto_inversion, version_condiciones. La referencian comision_exito, comprobante_inversion, conciliacion_interes, devengo_dpf, distribucion_interes, rescate_inversion. Reglas nombradas: ck_posicion_inversion_moneda, ck_posicion_inv_tipo, ck_posicion_inv_cierre, ck_posicion_inv_cerrada_sin_cuotas, ck_posicion_inv_vencimiento.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -73221,6 +73226,7 @@
     "uq_tx_inversion_origen",
     "uq_tx_rescate_origen",
     "uq_tx_compra_mercado_origen",
+    "ck_transaccion_billetera_moneda",
     "uq_transaccion_billetera_asiento",
     "ix_transaccion_ocurrida"
    ],
@@ -73653,7 +73659,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, ck_transaccion_billetera_moneda, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
