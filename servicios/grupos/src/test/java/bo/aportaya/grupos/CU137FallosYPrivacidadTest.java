@@ -6,10 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
 import bo.aportaya.grupos.aplicacion.OrdenDeCobro;
 import bo.aportaya.plataforma.datos.Datos;
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -21,41 +19,6 @@ import org.junit.jupiter.api.Test;
  * calificacion en el detalle, ningun puntaje en los eventos). Postgres real con el rol de produccion. Datos sinteticos.
  */
 class CU137FallosYPrivacidadTest extends BaseDeCU137 {
-
-    @Test
-    @DisplayName("Dado un grupo sorteado antes de la regla · Cuando se consulta su orden · "
-            + "Entonces conserva sus turnos de sorteo intactos")
-    void sorteadoAntesConservaSuOrden() {
-        UUID grupo = fixtura.grupoConformado(4);
-        List<UUID> cupos = fixtura.cuposOcupados(grupo, 4);
-        List<UUID> periodos = fixtura.periodos(grupo, 4, new BigDecimal("2000.00"));
-        var compromiso = transaccion.execute(e -> sortear.comprometer(grupo, List.of(), Optional.empty(), contexto()));
-        transaccion.execute(e -> sortear.revelar(
-                compromiso.sorteoId(),
-                compromiso.semilla(),
-                List.of(),
-                periodos,
-                new BigDecimal("2000.00"),
-                Optional.empty(),
-                contexto()));
-        List<String> sorteado = ordenDeCobro(grupo);
-        UUID integrante = usuarioDelCupo(grupo, 2);
-
-        assertThatThrownBy(() -> iniciarConRolReal(grupo, UUID.randomUUID()))
-                .satisfies(e -> assertThat(codigo(e)).isIn("AP-CU69-07", "AP-CU69-17"));
-        var detalle =
-                transaccion.execute(t -> new ConsultarDetalleDelGrupo(new Datos(dsl)).consultar(grupo, de(integrante)));
-
-        assertThat(ordenDeCobro(grupo))
-                .isEqualTo(sorteado)
-                .hasSize(cupos.size())
-                .allMatch(s -> s.endsWith(":SORTEO"));
-        assertThat(contar("SELECT count(*) FROM grupos.calificacion_turno WHERE grupo_id = ?", grupo))
-                .isZero();
-        assertThat(calificaciones.vecesPreguntado()).isZero();
-        assertThat(detalle.ordenDeCobro().criterio()).isEqualTo("SORTEO");
-        assertThat(detalle.ordenDeCobro().miCalificacion()).isNull();
-    }
 
     @Test
     @DisplayName("Dado transparencia sin responder · Cuando el organizador inicia el grupo · "

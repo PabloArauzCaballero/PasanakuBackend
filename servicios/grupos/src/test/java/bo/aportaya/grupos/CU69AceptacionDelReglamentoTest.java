@@ -88,47 +88,4 @@ class CU69AceptacionDelReglamentoTest extends BaseDeReglamentoAlIniciar {
         // ADR-059: el sorteo se retiro; el orden ya lo fijo el inicio.
         assertThat(detalleDe(grupo, organizador).puedeSortear()).isFalse();
     }
-
-    @Test
-    @DisplayName("Dado un grupo recien iniciado donde todos tienen la version 1 y solo 7 de 8 aceptaron la version 2 · "
-            + "Cuando el organizador compromete el sorteo · "
-            + "Entonces el servidor responde AP-CU60-05 y no agrega ningun sorteo · "
-            + "Y con los 8 aceptados responde AP-CU60-02 porque el inicio ya dejo el sorteo de desempate")
-    void elServidorExigeLaVersionVigenteParaSortear() {
-        UUID grupo = grupoConVersion1();
-        iniciarConElRolDelServicio(grupo, UUID.randomUUID());
-        String hash = hashVigente(grupo);
-        for (int numero = 1; numero <= 7; numero++) {
-            aceptarConElRolDelServicio(grupo, hash, usuarioDelCupo(grupo, numero));
-        }
-        // P-19: el inicio ya dejo UN sorteo (el de desempate, REVELADO); lo que se mide es lo que agrega CU-60.
-        String comprometidos =
-                "SELECT count(*) FROM grupos.sorteo_turnos WHERE grupo_id = ? AND estado = 'COMPROMETIDO'";
-        assertThat(contar("SELECT count(*) FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo))
-                .isEqualTo(1);
-
-        assertThatThrownBy(() -> comprometerConElRolDelServicio(grupo))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU60-05"));
-        assertThat(contar("SELECT count(*) FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo))
-                .isEqualTo(1);
-        assertThat(contar(comprometidos, grupo)).isZero();
-
-        // Con la firma vigente completa, CU-60 ya no puede reemplazar el sorteo que fijo el orden (uq_sorteo_grupo).
-        String hashDelInicio = dsl.fetchOne(
-                        "SELECT hash_semilla_previo FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo)
-                .get(0, String.class);
-        aceptarConElRolDelServicio(grupo, hash, usuarioDelCupo(grupo, 8));
-        assertThatThrownBy(() -> comprometerConElRolDelServicio(grupo))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU60-02"));
-        assertThat(contar("SELECT count(*) FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo))
-                .isEqualTo(1);
-        assertThat(contar(comprometidos, grupo)).isZero();
-        assertThat(contar(
-                        "SELECT count(*) FROM grupos.sorteo_turnos WHERE grupo_id = ? AND hash_semilla_previo = ?",
-                        grupo,
-                        hashDelInicio))
-                .isEqualTo(1);
-    }
 }

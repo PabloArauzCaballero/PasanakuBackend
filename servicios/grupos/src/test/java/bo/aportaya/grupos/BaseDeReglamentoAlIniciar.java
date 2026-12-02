@@ -118,13 +118,6 @@ abstract class BaseDeReglamentoAlIniciar extends BaseDeInicio {
                 (short) version);
     }
 
-    protected void comprometerConElRolDelServicio(UUID grupo) {
-        transaccion.execute(t -> {
-            dsl.execute("SET LOCAL ROLE svc_grupos");
-            return sortear.comprometer(grupo, List.of(), java.util.Optional.empty(), de(organizador));
-        });
-    }
-
     protected static String sha256(String texto) {
         try {
             return HexFormat.of()

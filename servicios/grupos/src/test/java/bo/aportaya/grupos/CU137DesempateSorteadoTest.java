@@ -148,6 +148,24 @@ class CU137DesempateSorteadoTest extends BaseDeCU137 {
     }
 
     @Test
+    @DisplayName("rechaza por R-GRP-18: el snapshot del sorteo de desempate no se reescribe ni se borra (la base)")
+    void snapshotInmutable() {
+        // Portado de CU60SnapshotTest (EJEC11 H9: CU60Sortear se quito; la invariante protege ahora el sorteo de P-19).
+        UUID grupo = grupoAbierto(4, del1Al(4), Set.of());
+        listoParaIniciar(grupo);
+        iniciarConRolReal(grupo, UUID.randomUUID());
+        UUID sorteo = dsl.fetchOne("SELECT id FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo)
+                .get(0, UUID.class);
+
+        assertThat(rechazaLaBase("UPDATE grupos.snapshot_sorteo SET roster = 'otro' WHERE sorteo_id = ?", sorteo))
+                .isNotBlank();
+        assertThat(rechazaLaBase("DELETE FROM grupos.snapshot_sorteo WHERE sorteo_id = ?", sorteo))
+                .isNotBlank();
+        assertThat(contar("SELECT count(*) FROM grupos.snapshot_sorteo WHERE sorteo_id = ?", sorteo))
+                .isEqualTo(1);
+    }
+
+    @Test
     @DisplayName(
             "Dado un grupo iniciado con integrantes sin historial · Cuando se pide el paquete publico del sorteo · "
                     + "Entonces el verificador de CU-61 lo recomputa y el paquete no trae puntajes")

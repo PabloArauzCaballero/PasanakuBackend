@@ -98,8 +98,7 @@ class CU64HeredaElTurnoTest extends BaseDeCU64 {
         assertThat(publicados).hasSize(1);
         Record t = publicados.get(0);
         assertThat(t.get("turno")).isEqualTo(antes.get("id"));
-        assertThat(((Number) t.get("numero")).intValue())
-                .isEqualTo(((Number) antes.get("orden_asignado")).intValue());
+        assertThat(((Number) t.get("numero")).intValue()).isEqualTo(((Number) antes.get("orden_asignado")).intValue());
         assertThat(t.get("periodo")).isEqualTo(antes.get("periodo_id"));
         assertThat(t.get("cupo")).isEqualTo(e.cupo());
         assertThat(t.get("titular")).isEqualTo(e.entrante());
@@ -118,7 +117,8 @@ class CU64HeredaElTurnoTest extends BaseDeCU64 {
         traspasarA(new Escenario(e.grupo(), e.cupo(), e.entrante(), segundo), segundo, Optional.empty());
 
         List<Record> publicados = turnosPublicados(e.grupo());
-        assertThat(publicados).extracting(r -> ((Number) r.get("version")).intValue())
+        assertThat(publicados)
+                .extracting(r -> ((Number) r.get("version")).intValue())
                 .containsExactly(2, 3);
         assertThat(publicados.get(1).get("titular")).isEqualTo(segundo);
         assertThat(publicados.get(1).get("usuario")).isEqualTo(usuarioDe(segundo));

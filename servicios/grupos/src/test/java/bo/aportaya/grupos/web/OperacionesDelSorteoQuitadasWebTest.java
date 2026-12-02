@@ -79,7 +79,8 @@ class OperacionesDelSorteoQuitadasWebTest {
     @Test
     @DisplayName("CU-60 · comprometer y revelar el sorteo ya no existen: 404 y nada se consulta")
     void sorteoQuitado() throws Exception {
-        mvc.perform(conCuerpo(post("/grupos/{g}/sorteo", GRUPO)).with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
+        mvc.perform(conCuerpo(post("/grupos/{g}/sorteo", GRUPO))
+                        .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
                 .andExpect(status().isNotFound());
         mvc.perform(conCuerpo(post("/grupos/{g}/sorteo/revelacion", GRUPO))
                         .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
@@ -98,8 +99,7 @@ class OperacionesDelSorteoQuitadasWebTest {
     @Test
     @DisplayName("CU-64 por subasta · subastabilidad, elegibilidad y traspaso por subasta ya no existen: 404")
     void subastaQuitada() throws Exception {
-        mvc.perform(get("/grupos/{g}/cupos/{c}/subastabilidad", GRUPO, CUPO)
-                        .with(Sesiones.como("SERVICIO_ENTREGAS")))
+        mvc.perform(get("/grupos/{g}/cupos/{c}/subastabilidad", GRUPO, CUPO).with(Sesiones.como("SERVICIO_ENTREGAS")))
                 .andExpect(status().isNotFound());
         mvc.perform(get("/grupos/{g}/elegibilidad-para-subasta", GRUPO).with(Sesiones.como("SERVICIO_ENTREGAS")))
                 .andExpect(status().isNotFound());
