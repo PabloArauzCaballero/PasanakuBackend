@@ -131,6 +131,7 @@ $ python3 avance_json.py PLAN.md > avance.json
 - **P-17.1:** permutas y subastas de turno quedan **prohibidas también** en los grupos viejos que conservan su orden de sorteo.
 - **P-17.2:** quien recibe un cupo por traspaso (CU-64) **hereda el turno** del cupo.
 - **P-17.3 / P-17.4:** la última firma **no** conforma el grupo; solo `/inicio` fija el orden y arranca. A los grupos CONFORMADOS que nunca se sortearon se les aplica **el orden por calificación al iniciar**.
+- **Grupos viejos (aclaración de Pablo, 2026-12-02):** estamos en DEV, **no hay grupos viejos que conservar**. Se elimina todo camino de compatibilidad con grupos de orden por sorteo (permutas/subastas sobre orden viejo, estado CONFORMADO sin orden, migración de grupos legados): un solo modelo, orden por calificación fijado en `/inicio`. Los datos de esos grupos en DEV se descartan **por el mecanismo declarado** (seed/migración/rebuild del esquema), nunca con DELETE manual contra la base (regla 97.1.5). Esto deja sin objeto P-17.1 y P-17.4.
 - **P-27:** las tarifas de un mes con dos monedas se liquidan **por separado, una liquidación por moneda** (sin tipo de cambio).
 - Siguen abiertas: las demás P-xx de Pablo listadas en INVENTARIO.md.
 - Pablo pidió que todo el trabajo restante corra en **sesiones de nube en paralelo** y que cada sesión **suba su avance en todo momento** (commit + push sin forzar tras cada microtarea, `WIP:` si está a medias).
