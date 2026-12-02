@@ -8,6 +8,7 @@ import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ReversaDePagoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -37,6 +38,7 @@ abstract class BaseDeReversaDeAporte extends BaseDeCompensacion {
                 obligaciones,
                 consumidos,
                 auditoria,
+                new Outbox("aportes"),
                 reloj);
     }
 
