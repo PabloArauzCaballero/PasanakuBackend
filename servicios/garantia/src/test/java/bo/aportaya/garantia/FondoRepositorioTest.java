@@ -73,8 +73,10 @@ class FondoRepositorioTest extends BaseDeGarantia {
         int antes = movimientos(fondo);
         UUID participante = UUID.randomUUID();
 
-        assertThat(registrar(fondo, participante, "APORTE_PERIODICO|PERIODO-1|" + participante)).isPresent();
-        assertThat(registrar(fondo, participante, "APORTE_PERIODICO|PERIODO-1|" + participante)).isEmpty();
+        assertThat(registrar(fondo, participante, "APORTE_PERIODICO|PERIODO-1|" + participante))
+                .isPresent();
+        assertThat(registrar(fondo, participante, "APORTE_PERIODICO|PERIODO-1|" + participante))
+                .isEmpty();
         assertThat(movimientos(fondo)).isEqualTo(antes + 1);
     }
 
@@ -88,8 +90,10 @@ class FondoRepositorioTest extends BaseDeGarantia {
         int antes = movimientos(fondo);
         UUID participante = UUID.randomUUID();
 
-        assertThat(registrar(fondo, participante, "APORTE_PERIODICO|PERIODO-1|" + participante)).isPresent();
-        assertThat(registrar(fondo, participante, "APORTE_PERIODICO|PERIODO-2|" + participante)).isPresent();
+        assertThat(registrar(fondo, participante, "APORTE_PERIODICO|PERIODO-1|" + participante))
+                .isPresent();
+        assertThat(registrar(fondo, participante, "APORTE_PERIODICO|PERIODO-2|" + participante))
+                .isPresent();
         assertThat(movimientos(fondo)).isEqualTo(antes + 2);
     }
 }

@@ -48,9 +48,12 @@ class CU25RolRealTest extends BaseDeGarantia {
         ContextoSesion suyo = contextoDe(usuario);
         // Con el rol real rige RLS: pol_registro_incumplimiento_titular solo deja ver el expediente a un rol
         // privilegiado (BACKOFFICE, CUMPLIMIENTO, AUDITOR) o al sistema. El resto de la suite conecta como dueno y RLS
-        // no le aplica. Quien resuelve aca es BACKOFFICE (ver EJ1-N2 en el REPORTE: el endpoint pide GRUPO_ADMINISTRAR).
+        // no le aplica. Quien resuelve aca es BACKOFFICE (ver EJ1-N2 en el REPORTE: el endpoint pide
+        // GRUPO_ADMINISTRAR).
         ContextoSesion gestor = ContextoSesion.de(
-                fixtura.usuario(), "BACKOFFICE", new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(),
+                "BACKOFFICE",
+                new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
         SalidaDeclaracion declarado = transaccion.execute(t -> expedienteCU.declarar(
                 new EntradaDeclaracion(
                         "EXP-" + corto(),
@@ -136,7 +139,8 @@ class CU25RolRealTest extends BaseDeGarantia {
             hilos.shutdown();
         }
 
-        System.out.printf("EJ1-N1 CU-25 resoluciones simultaneas: exitos=%d subsanados=%d rechazos=%s%n",
+        System.out.printf(
+                "EJ1-N1 CU-25 resoluciones simultaneas: exitos=%d subsanados=%d rechazos=%s%n",
                 exitos, subsanados(e.id()), rechazos.stream().distinct().toList());
         assertThat(exitos).isEqualTo(1);
         assertThat(subsanados(e.id())).isEqualTo(1);
@@ -153,10 +157,24 @@ class CU25RolRealTest extends BaseDeGarantia {
         var escenario = fixtura.escenario(usuario);
         ContextoSesion suyo = contextoDe(usuario);
         SalidaDeclaracion declarado = transaccion.execute(t -> expedienteCU.declarar(
-                new EntradaDeclaracion("EXP-" + corto(), usuario, escenario.participanteId(), escenario.grupoId(),
-                        escenario.periodoId(), escenario.cupoId(), escenario.obligacionId(), "APORTE_IMPAGO", "GRAVE",
-                        "AUTOMATICO_VENCIMIENTO", Dinero.de("500.00", Moneda.BOB), 30, true, "LOG_SISTEMA",
-                        "Recordatorios acusados", null, null),
+                new EntradaDeclaracion(
+                        "EXP-" + corto(),
+                        usuario,
+                        escenario.participanteId(),
+                        escenario.grupoId(),
+                        escenario.periodoId(),
+                        escenario.cupoId(),
+                        escenario.obligacionId(),
+                        "APORTE_IMPAGO",
+                        "GRAVE",
+                        "AUTOMATICO_VENCIMIENTO",
+                        Dinero.de("500.00", Moneda.BOB),
+                        30,
+                        true,
+                        "LOG_SISTEMA",
+                        "Recordatorios acusados",
+                        null,
+                        null),
                 contextoDe(fixtura.usuario())));
         var largada = new CountDownLatch(1);
         var hilos = Executors.newFixedThreadPool(HILOS);
@@ -191,10 +209,24 @@ class CU25RolRealTest extends BaseDeGarantia {
         UUID usuario = fixtura.usuario();
         var escenario = fixtura.escenario(usuario);
         SalidaDeclaracion declarado = transaccion.execute(t -> expedienteCU.declarar(
-                new EntradaDeclaracion("EXP-" + corto(), usuario, escenario.participanteId(), escenario.grupoId(),
-                        escenario.periodoId(), escenario.cupoId(), escenario.obligacionId(), "APORTE_IMPAGO", "GRAVE",
-                        "AUTOMATICO_VENCIMIENTO", Dinero.de("500.00", Moneda.BOB), 30, true, "LOG_SISTEMA",
-                        "Recordatorios acusados", null, null),
+                new EntradaDeclaracion(
+                        "EXP-" + corto(),
+                        usuario,
+                        escenario.participanteId(),
+                        escenario.grupoId(),
+                        escenario.periodoId(),
+                        escenario.cupoId(),
+                        escenario.obligacionId(),
+                        "APORTE_IMPAGO",
+                        "GRAVE",
+                        "AUTOMATICO_VENCIMIENTO",
+                        Dinero.de("500.00", Moneda.BOB),
+                        30,
+                        true,
+                        "LOG_SISTEMA",
+                        "Recordatorios acusados",
+                        null,
+                        null),
                 contextoDe(fixtura.usuario())));
         return new Imputacion(declarado.expedienteId(), usuario);
     }
@@ -212,8 +244,9 @@ class CU25RolRealTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("rls: con el rol real svc_garantia el imputado ve SU expediente y presenta su descargo dentro del plazo"
-            + " (EJ1-N2, regla 91.4)")
+    @DisplayName(
+            "rls: con el rol real svc_garantia el imputado ve SU expediente y presenta su descargo dentro del plazo"
+                    + " (EJ1-N2, regla 91.4)")
     void elImputadoPresentaSuDescargo() {
         Imputacion i = declarado();
 
@@ -232,10 +265,14 @@ class CU25RolRealTest extends BaseDeGarantia {
         int visibles = transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
             dsl.execute("SELECT set_config('app.rol', 'PARTICIPANTE', true)");
-            dsl.execute("SELECT set_config('app.usuario_id', ?, true)", otro.usuarioId().toString());
+            dsl.execute(
+                    "SELECT set_config('app.usuario_id', ?, true)",
+                    otro.usuarioId().toString());
             return ((Number) dsl.fetchOne(
-                            "SELECT count(*) FROM garantia.registro_incumplimiento WHERE id = ?", i.expedienteId())
-                    .get(0)).intValue();
+                                    "SELECT count(*) FROM garantia.registro_incumplimiento WHERE id = ?",
+                                    i.expedienteId())
+                            .get(0))
+                    .intValue();
         });
         assertThat(visibles).isZero();
         assertThatThrownBy(() -> presentarComoServicio(i.expedienteId(), otro))
@@ -258,7 +295,9 @@ class CU25RolRealTest extends BaseDeGarantia {
                             new EntradaResolucion(i.expedienteId(), true, "Me absuelvo"), suyo);
                 }))
                 .isInstanceOf(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class)
-                .satisfies(e -> assertThat(((bo.aportaya.plataforma.dominio.ErrorDeNegocio) e).codigo().valor())
+                .satisfies(e -> assertThat(((bo.aportaya.plataforma.dominio.ErrorDeNegocio) e)
+                                .codigo()
+                                .valor())
                         .isEqualTo("AP-CU25-05"));
         // Y escribir en registro_incumplimiento tampoco puede: la politica de lectura por titular no le da escritura
         // (WITH CHECK solo para privilegiados o sistema). Se intenta clonar su propia fila con otro id y otro codigo.
@@ -267,7 +306,9 @@ class CU25RolRealTest extends BaseDeGarantia {
             transaccion.execute(t -> {
                 dsl.execute("SET LOCAL ROLE svc_garantia");
                 dsl.execute("SELECT set_config('app.rol', 'PARTICIPANTE', true)");
-                dsl.execute("SELECT set_config('app.usuario_id', ?, true)", i.imputado().toString());
+                dsl.execute(
+                        "SELECT set_config('app.usuario_id', ?, true)",
+                        i.imputado().toString());
                 dsl.execute(
                         """
                         INSERT INTO garantia.registro_incumplimiento
@@ -289,7 +330,8 @@ class CU25RolRealTest extends BaseDeGarantia {
     }
 
     /** Ejecuta {@code sql} con svc_garantia y el contexto dado; devuelve las filas afectadas o leidas (count). */
-    private int comoServicio(String rol, UUID usuario, java.util.function.Function<org.jooq.DSLContext, Integer> trabajo) {
+    private int comoServicio(
+            String rol, UUID usuario, java.util.function.Function<org.jooq.DSLContext, Integer> trabajo) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
             dsl.execute("SELECT set_config('app.rol', ?, true)", rol);
@@ -312,14 +354,17 @@ class CU25RolRealTest extends BaseDeGarantia {
         Imputacion i = declarado();
         presentarComoServicio(i.expedienteId(), contextoDe(i.imputado()));
 
-        int filas = comoServicio("PARTICIPANTE", i.imputado(), d -> d.execute(
-                """
+        int filas = comoServicio(
+                "PARTICIPANTE",
+                i.imputado(),
+                d -> d.execute(
+                        """
                 UPDATE garantia.descargo_participante
                    SET estado = 'ACEPTADO', resuelto_por = ?, resuelto_en = now()
                  WHERE registro_id = ?
                 """,
-                i.imputado(),
-                i.expedienteId()));
+                        i.imputado(),
+                        i.expedienteId()));
 
         assertThat(filas).isZero();
         assertThat(estadoDelDescargo(i.expedienteId())).isEqualTo("PRESENTADO");
@@ -333,13 +378,14 @@ class CU25RolRealTest extends BaseDeGarantia {
         presentarComoServicio(i.expedienteId(), contextoDe(i.imputado()));
         UUID otro = fixtura.usuario();
         java.util.function.Function<org.jooq.DSLContext, Integer> cuenta = d -> ((Number) d.fetchOne(
-                        """
+                                """
                         SELECT (SELECT count(*) FROM garantia.descargo_participante WHERE registro_id = ?)
                              + (SELECT count(*) FROM garantia.historial_estado_incumplimiento WHERE registro_id = ?)
                         """,
-                        i.expedienteId(),
-                        i.expedienteId())
-                .get(0)).intValue();
+                                i.expedienteId(),
+                                i.expedienteId())
+                        .get(0))
+                .intValue();
 
         assertThat(comoServicio("PARTICIPANTE", otro, cuenta)).isZero();
         assertThat(comoServicio("PARTICIPANTE", i.imputado(), cuenta)).isPositive();
@@ -352,14 +398,17 @@ class CU25RolRealTest extends BaseDeGarantia {
         Imputacion i = declarado();
         presentarComoServicio(i.expedienteId(), contextoDe(i.imputado()));
 
-        assertThatThrownBy(() -> comoServicio("BACKOFFICE", fixtura.usuario(), d -> d.execute(
-                        """
+        assertThatThrownBy(() -> comoServicio(
+                        "BACKOFFICE",
+                        fixtura.usuario(),
+                        d -> d.execute(
+                                """
                         UPDATE garantia.descargo_participante
                            SET estado = 'ACEPTADO', resuelto_por = ?, resuelto_en = now()
                          WHERE registro_id = ?
                         """,
-                        i.imputado(),
-                        i.expedienteId())))
+                                i.imputado(),
+                                i.expedienteId())))
                 .hasStackTraceContaining("R-GAR-16");
         assertThat(estadoDelDescargo(i.expedienteId())).isEqualTo("PRESENTADO");
     }
