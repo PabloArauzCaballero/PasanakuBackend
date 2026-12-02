@@ -130,6 +130,10 @@ public class CU69IniciarGrupo {
                     ahora);
             ReglamentoAlIniciar.publicar(dsl, grupoId, g, ocupados, ctx.usuarioId(), ahora);
             calendario.generar(dsl, grupoId, ahora.toLocalDate());
+            // B-15: la cuota 1 nace al iniciar (R-GRP-20) y CU-21 genera las obligaciones al abrir el periodo, asi que
+            // el periodo 1 se abre aca, en la misma transaccion. Los siguientes los abre AperturaDePeriodos en su
+            // fecha.
+            calendario.abrirElPrimero(dsl, grupoId);
             emitirInicio(dsl, grupoId, g, ocupados, ahora, ctx);
             return new Iniciado(grupoId, "CONFORMADO", ocupados, ocupados);
         });

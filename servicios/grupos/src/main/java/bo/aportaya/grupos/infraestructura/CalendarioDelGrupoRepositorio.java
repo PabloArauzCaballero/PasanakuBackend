@@ -2,6 +2,8 @@ package bo.aportaya.grupos.infraestructura;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.stereotype.Component;
@@ -18,7 +20,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class CalendarioDelGrupoRepositorio {
 
-    public int generar(DSLContext dsl, java.util.UUID grupoId, LocalDate hoy) {
+    public int generar(DSLContext dsl, UUID grupoId, LocalDate hoy) {
         Record g = dsl.fetchOne(
                 """
                 SELECT fecha_inicio, periodicidad, dias_gracia, num_periodos, cupos_totales, monto_aporte
@@ -55,6 +57,49 @@ public class CalendarioDelGrupoRepositorio {
                     objetivo);
         }
         return creados;
+    }
+
+    /**
+     * {@code Periodo.abrir()} del periodo 1 al iniciar el grupo (B-15): la cuota 1 nace al iniciar (R-GRP-20) y CU-21
+     * genera las obligaciones «al abrir el periodo», asi que el periodo 1 se abre en el mismo momento, aunque su
+     * {@code fecha_inicio} sea futura. La precondicion va en la escritura: solo un periodo 1 {@code PROGRAMADO} pasa a
+     * {@code ABIERTO}; otra vez no cambia nada.
+     *
+     * @return {@code true} si este llamado hizo la transicion.
+     */
+    public boolean abrirElPrimero(DSLContext dsl, UUID grupoId) {
+        return dsl.execute(
+                        """
+                        UPDATE grupos.periodo SET estado = 'ABIERTO'
+                         WHERE grupo_id = ? AND numero = 1 AND estado = 'PROGRAMADO'
+                        """,
+                        grupoId)
+                == 1;
+    }
+
+    /**
+     * {@code Periodo.abrir()} de los periodos cuyo dia llego (B-15). Una vuelta abre, por grupo en curso
+     * ({@code CONFORMADO}, {@code ACTIVO} o {@code EN_CURSO}), los periodos {@code PROGRAMADO} con
+     * {@code fecha_inicio <= hoy} que no tienen un periodo anterior todavia {@code PROGRAMADO}: se abren en orden. Toda la
+     * condicion va en el {@code UPDATE} (regla 96.3.2): dos vueltas a la vez no abren dos veces el mismo periodo, porque la
+     * segunda ya no lo ve {@code PROGRAMADO}. Un grupo suspendido o terminado no abre nada.
+     *
+     * @return los periodos que esta vuelta paso a {@code ABIERTO}; vacia si no habia ninguno.
+     */
+    public List<UUID> abrirLosQueLlegaron(DSLContext dsl, LocalDate hoy) {
+        return dsl.fetch(
+                        """
+                        UPDATE grupos.periodo p SET estado = 'ABIERTO'
+                         WHERE p.estado = 'PROGRAMADO' AND p.fecha_inicio <= ?
+                           AND EXISTS (SELECT 1 FROM grupos.grupo g
+                                        WHERE g.id = p.grupo_id AND g.estado IN ('CONFORMADO', 'ACTIVO', 'EN_CURSO'))
+                           AND NOT EXISTS (SELECT 1 FROM grupos.periodo a
+                                            WHERE a.grupo_id = p.grupo_id AND a.numero < p.numero
+                                              AND a.estado = 'PROGRAMADO')
+                        RETURNING p.id
+                        """,
+                        hoy)
+                .map(f -> f.get(0, UUID.class));
     }
 
     private static LocalDate sumar(LocalDate desde, String periodicidad, int pasos) {
