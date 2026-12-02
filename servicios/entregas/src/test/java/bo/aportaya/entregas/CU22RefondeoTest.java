@@ -86,7 +86,7 @@ class CU22RefondeoTest extends BaseDeEntregas {
 
     @Test
     @DisplayName(
-            "rls · R4-17 · repetir el pedido de fondeo con faltante NO reescribe las cifras ni destraba la entrega")
+            "Dado un turno fondeado con faltante · Cuando se repite el pedido de fondeo · Entonces las cifras no se reescriben y la entrega sigue bloqueada")
     void repetirNoReescribe() {
         var e = fixtura.escenario(fixtura.usuario());
         aportesConfirma(e, "5000.00");
@@ -103,7 +103,7 @@ class CU22RefondeoTest extends BaseDeEntregas {
 
     @Test
     @DisplayName(
-            "rls · R4-17 · el refondeo explicito completa, destraba con su historial y deja el evento con quien lo pidio")
+            "Dado un turno bloqueado al que ya le llegaron los aportes que faltaban · Cuando un operador pide el refondeo · Entonces la entrega se destraba con el pozo completo · Y queda registrado quién lo pidió")
     void refondeoExplicito() {
         var e = fixtura.escenario(fixtura.usuario());
         aportesConfirma(e, "5000.00");
@@ -144,7 +144,8 @@ class CU22RefondeoTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("rls · R4-17 · refondear una entrega ya autorizada: AP-CU22-17 y el monto firmado no cambia")
+    @DisplayName(
+            "Dada una entrega ya autorizada · Cuando se pide el refondeo · Entonces se rechaza con AP-CU22-17 y el monto autorizado no cambia")
     void despuesDeAutorizarSeRechaza() {
         var e = fixtura.escenario(fixtura.usuario());
         aportesConfirma(e, "6000.00");

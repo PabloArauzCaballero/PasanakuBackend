@@ -134,7 +134,7 @@ class CU22MiCobroTest extends BaseDeEntregas {
 
     @Test
     @DisplayName(
-            "rls · CORRECTO · el beneficiario ve SU entrega (estado, bruto, neto, moneda, fecha) y SU cuenta enmascarada")
+            "Dado un beneficiario con su entrega de Bs 6.000 programada y su cuenta destino verificada · Cuando consulta su cobro en el grupo · Entonces ve el estado, el bruto, las deducciones, el neto, la moneda y la fecha prevista · Y su cuenta aparece solo enmascarada · Y la lectura queda registrada a su nombre")
     void veLoSuyo() {
         Cobro c = cobroFondeado(true);
         respuestaDeGrupos = Optional.of(new ParticipacionEnGrupo.Respuesta(true, c.e().participanteId()));
@@ -159,7 +159,7 @@ class CU22MiCobroTest extends BaseDeEntregas {
 
     @Test
     @DisplayName(
-            "rls · INVALIDO · otro integrante del MISMO grupo no ve la entrega ni la cuenta ajenas: ve solo lo suyo (nada)")
+            "Dado otro integrante del mismo grupo · Cuando consulta su cobro · Entonces no ve la entrega ni la cuenta del beneficiario")
     void otroDelGrupoNoVeLoAjeno() {
         Cobro ajeno = cobroFondeado(true);
         var yo = fixtura.miembro(ajeno.e().grupoId());
@@ -173,7 +173,8 @@ class CU22MiCobroTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("rls · INVALIDO · quien no integra el grupo: AP-CU22-19 y nada se lee")
+    @DisplayName(
+            "Dada una persona que no integra el grupo · Cuando consulta su cobro en ese grupo · Entonces se rechaza con AP-CU22-19 y no se lee nada")
     void noIntegra() {
         Cobro ajeno = cobroFondeado(true);
         UUID extrano = fixtura.usuario();

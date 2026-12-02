@@ -14,7 +14,8 @@ class CU22StepUpTest extends BaseDeStepUp {
     // ---- autorizar ------------------------------------------------------------------------
 
     @Test
-    @DisplayName("rls · CORRECTO · autorizar con evidencia valida propia: AUTORIZADA y el jti consumido una vez")
+    @DisplayName(
+            "Dada una entrega fondeada · Cuando Riesgos la autoriza con su segundo factor · Entonces queda AUTORIZADA y ese segundo factor ya no sirve otra vez")
     void autorizaConEvidencia() {
         Fondeada f = fondeada();
         ContextoSesion riesgos = operador();
@@ -30,7 +31,8 @@ class CU22StepUpTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("rls · INVALIDO · sin evidencia, pasada la convivencia: AP-CU22-13 y la entrega sigue PROGRAMADA")
+    @DisplayName(
+            "Dada una entrega fondeada y vencida la convivencia del segundo factor · Cuando Riesgos la autoriza sin segundo factor · Entonces se rechaza con AP-CU22-13 y la entrega sigue PROGRAMADA")
     void sinEvidencia() {
         Fondeada f = fondeada();
         autorizarFalla(f, operador(), null, "AP-CU22-13");
