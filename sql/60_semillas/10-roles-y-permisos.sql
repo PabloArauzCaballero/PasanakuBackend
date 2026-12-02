@@ -257,8 +257,8 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'GOBIERNO_SESIONAR')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'GOBIERNO_SESIONAR')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'GOBIERNO_SESIONAR')),
-  ((SELECT id FROM rol WHERE codigo = 'OPERATIONS_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER')),
-  ((SELECT id FROM rol WHERE codigo = 'COLLECTIONS_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER')),
+  ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'LEGAL_ADMINISTRAR')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'LEGAL_ADMINISTRAR')),
   ((SELECT id FROM rol WHERE codigo = 'MODERADOR_CONTENIDO'), (SELECT id FROM permiso WHERE codigo = 'MODERACION')),
@@ -308,3 +308,11 @@ DELETE FROM rol_permiso
 DELETE FROM rol_permiso
  WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'OPERADOR_PUBLICIDAD')
    AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_APROBAR_CAMPANA');
+
+-- P-12 (decisión de Pablo, 2026-12-02): el descargo de un incumplimiento (CU-25) lo resuelve CUMPLIMIENTO desde el backoffice; ni el organizador ni operaciones ni cobranza. Cobranza resolviendo la defensa contra su propia gestión de cobro es un conflicto de funciones. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).
+DELETE FROM rol_permiso
+ WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'OPERATIONS_MANAGER')
+   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');
+DELETE FROM rol_permiso
+ WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'COLLECTIONS_MANAGER')
+   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');
