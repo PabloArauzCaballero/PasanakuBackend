@@ -62,7 +62,7 @@ real antes/después · `verificar_boveda.py` y `verificar_seguridad.py` exit 0.
 | H1.S3.M1 | notificaciones: CU-83 envía, saca de la cola y no reenvía (rol real) | 1 envío al proveedor en 2 lotes; cola vacía; `ENVIADO` | `gradlew :servicios:notificaciones:test --tests '*RolReal*'` rojo antes / verde después | HECHO — evidencia/h1s3m1-cu83-rol-real.txt (antes 3 rojos 42501, después 4/4) |
 | H1.S3.M2 | identidad: CU-135 quitar permisos a un rol (rol real) | el permiso quitado desaparece de `rol_permiso` | `gradlew :servicios:identidad:test --tests '*RolReal*'` rojo/verde | HECHO — evidencia/h1s3m2-cu135-rol-real.txt (antes 2 rojos, después 2/2) |
 | H1.S3.M3 | transparencia: CU-71 recalcular el puntaje dos veces (rol real) | 1 puntaje vigente, componentes del último cálculo | `gradlew :servicios:transparencia:test --tests '*RolReal*'` rojo/verde | HECHO — evidencia/h1s3m3-cu71-rol-real.txt (antes 2 rojos: falla hasta el primer cálculo; después 2/2) |
-| H1.S3.M4 | cumplimiento: CU-03 re-declarar beneficiarios — la base SIGUE rechazando el borrado (protección R-AUD-08) | `42501` antes y después; la declaración previa sigue en la tabla | `gradlew :servicios:cumplimiento:test --tests '*RolReal*'` verde antes y después | TODO |
+| H1.S3.M4 | cumplimiento: CU-03 re-declarar beneficiarios — la base SIGUE rechazando el borrado (protección R-AUD-08) | `42501` antes y después; la declaración previa sigue en la tabla | `gradlew :servicios:cumplimiento:test --tests '*RolReal*'` verde antes y después | HECHO — evidencia/h1s3m4-cu03-rol-real.txt (protección verde antes y después; CU-03 sigue roto con rol real → DECISION_REQUIRED) |
 
 ### H1.S4 — cola_envio: orden envío/commit (96.3.4)
 | ID | Microtarea | CA | DoD | Estado |
@@ -72,7 +72,7 @@ real antes/después · `verificar_boveda.py` y `verificar_seguridad.py` exit 0.
 ### H1.S5 — Gates
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | Verificadores del repo | exit 0 | `python3 scripts/verificar_boveda.py` · `python3 scripts/verificar_seguridad.py` | TODO |
+| H1.S5.M1 | Verificadores del repo | exit 0 | `python3 scripts/verificar_boveda.py` · `python3 scripts/verificar_seguridad.py` | HECHO — evidencia/h1s5m1-verificadores.txt (EXIT=0 ambos; 7 avisos preexistentes, iguales en dev) |
 | H1.S5.M2 | Regresión de los 4 módulos tocados por tests | suites en verde (o fallos preexistentes clasificados contra `dev`) | `gradlew :servicios:<x>:test` uno por vez | TODO |
 
 ## Riesgos y bloqueos previstos
