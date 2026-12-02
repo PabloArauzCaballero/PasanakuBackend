@@ -35,6 +35,8 @@ ALTER TABLE entregas.orden_desembolso ADD COLUMN IF NOT EXISTS motivo_anulacion 
 COMMENT ON COLUMN entregas.orden_desembolso.motivo_anulacion IS 'NULL';
 ALTER TABLE entregas.turno_del_grupo ADD COLUMN IF NOT EXISTS titular_usuario_id UUID;
 COMMENT ON COLUMN entregas.turno_del_grupo.titular_usuario_id IS 'NULL';
+ALTER TABLE entregas.verificacion_cuenta_destino ADD COLUMN IF NOT EXISTS revisa_a_id UUID;
+COMMENT ON COLUMN entregas.verificacion_cuenta_destino.revisa_a_id IS 'FK, UQ, NULL, P-25b la decision RECHAZADA que esta revision vuelve a decidir';
 ALTER TABLE grupos.acuerdo ADD COLUMN IF NOT EXISTS entrante_participante_id UUID;
 COMMENT ON COLUMN grupos.acuerdo.entrante_participante_id IS 'NULL';
 ALTER TABLE nucleo_financiero.bloqueo_saldo ADD COLUMN IF NOT EXISTS registrado_por UUID;

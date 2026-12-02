@@ -2932,7 +2932,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_contingencia_vivo
 | R-DES-05 | Una cesión viva por turno, entre partes distintas, con retención antes del título | Integridad del mercado | [[CU-22 Liquidar y entregar el fondo]] |
 | R-DES-06 | Una incidencia de entrega sin autor solo si la abrió el sistema; la de una persona siempre lo lleva | Trazabilidad · debido proceso | [[CU-22 Liquidar y entregar el fondo]] |
 | R-DES-07 | Una orden en vuelo cuya cuenta destino dejó de estar apta no se acredita ni se reintenta: queda RETENIDA; solo una RETENIDA se anula, y no la anula quien la emitió (R10-18); si llegó al proveedor, solo con su cancelación confirmada (R10-23) | Antifraude · R-SEG-04 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
-| R-DES-08 | La titularidad de una cuenta destino la decide un operador que no es su titular, una vez por cuenta y solo sobre una PENDIENTE (P-25) | Antifraude · R-SEG-04 · UIF titularidad | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] |
+| R-DES-08 | La titularidad de una cuenta destino la decide un operador que no es su titular, una vez de primera mano y solo sobre una PENDIENTE (P-25); una RECHAZADA con revision pedida (EN_REVISION) la vuelve a decidir un segundo operador distinto del que rechazo, en otra fila append-only (P-25b) | Antifraude · R-SEG-04 · UIF titularidad | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] |
 
 ```sql
 -- R-DES-01 · una orden viva por entrega; la clave corta el doble pago
@@ -3076,18 +3076,37 @@ CREATE TRIGGER tg_orden_desembolso_cuenta_verificada
   FOR EACH ROW EXECUTE FUNCTION fn_des_validar_cuenta_destino();
 
 -- R-DES-08 · P-25 (decision de Pablo 2026-12-02): la titularidad de una cuenta destino la decide un OPERADOR que no
--- es su titular (cuatro ojos sobre la plata propia), una sola vez (uq por cuenta) y solo sobre una cuenta PENDIENTE.
--- El servicio lo comprueba antes (AP-CU18-10 / 409); esto lo repite para cualquier rol y cualquier camino.
+-- es su titular (cuatro ojos sobre la plata propia), una sola vez de primera mano (uq parcial por cuenta) y solo sobre
+-- una cuenta PENDIENTE. P-25b (decision de Pablo 2026-12-02, R10-27): una RECHAZADA cuyo titular pidio revision queda
+-- EN_REVISION, y la decide de nuevo un SEGUNDO operador distinto del que tomo la decision revisada; la revision es otra
+-- fila (append-only) con revisa_a_id = la decision RECHAZADA, una sola por decision (uq de revisa_a_id).
+-- El servicio lo comprueba antes (AP-CU18-10 / AP-CU18-15 / 409); esto lo repite para cualquier rol y cualquier camino.
 CREATE OR REPLACE FUNCTION fn_des_verificacion_por_operador() RETURNS trigger AS $$
-DECLARE v_titular UUID; v_estado TEXT;
+DECLARE v_titular UUID; v_estado TEXT; v_ref TEXT; v_rev_cuenta UUID; v_rev_por UUID; v_rev_decision TEXT;
 BEGIN
-  SELECT usuario_id, estado_verificacion INTO v_titular, v_estado
+  SELECT usuario_id, estado_verificacion, verificacion_ref INTO v_titular, v_estado, v_ref
     FROM cuenta_bancaria_beneficiario WHERE id = NEW.cuenta_destino_id;
   IF NEW.verificada_por IS NOT DISTINCT FROM v_titular THEN
     RAISE EXCEPTION 'R-DES-08: el titular no decide la verificacion de su propia cuenta %', NEW.cuenta_destino_id;
   END IF;
-  IF v_estado IS DISTINCT FROM 'PENDIENTE' THEN
-    RAISE EXCEPTION 'R-DES-08: la cuenta % ya esta % (solo se decide una PENDIENTE)', NEW.cuenta_destino_id, v_estado;
+  IF NEW.revisa_a_id IS NULL THEN
+    IF v_estado IS DISTINCT FROM 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-DES-08: la cuenta % ya esta % (solo se decide una PENDIENTE)', NEW.cuenta_destino_id, v_estado;
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF v_estado IS DISTINCT FROM 'EN_REVISION' THEN
+    RAISE EXCEPTION 'R-DES-08: la cuenta % esta % (solo se revisa una EN_REVISION)', NEW.cuenta_destino_id, v_estado;
+  END IF;
+  SELECT cuenta_destino_id, verificada_por, decision INTO v_rev_cuenta, v_rev_por, v_rev_decision
+    FROM verificacion_cuenta_destino WHERE id = NEW.revisa_a_id;
+  IF v_rev_cuenta IS DISTINCT FROM NEW.cuenta_destino_id OR v_rev_decision IS DISTINCT FROM 'RECHAZADA'
+     OR v_ref IS DISTINCT FROM NEW.revisa_a_id::text THEN
+    RAISE EXCEPTION 'R-DES-08: la revision % no es de la ultima decision RECHAZADA de la cuenta %',
+                    NEW.revisa_a_id, NEW.cuenta_destino_id;
+  END IF;
+  IF NEW.verificada_por IS NOT DISTINCT FROM v_rev_por THEN
+    RAISE EXCEPTION 'R-DES-08: quien rechazo la cuenta % no revisa su propia decision', NEW.cuenta_destino_id;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql SET search_path = entregas;
@@ -3095,6 +3114,13 @@ END $$ LANGUAGE plpgsql SET search_path = entregas;
 CREATE TRIGGER tg_verificacion_cuenta_destino_operador
   BEFORE INSERT ON verificacion_cuenta_destino
   FOR EACH ROW EXECUTE FUNCTION fn_des_verificacion_por_operador();
+
+-- R-DES-08 · P-25b: una decision de primera mano por cuenta (las revisiones no cuentan). Cambia el predicado, asi que
+-- el indice va con nombre nuevo y el anterior (unico por cuenta, sin predicado) se retira, como en R10-18.
+DROP INDEX IF EXISTS uq_verificacion_cuenta_destino_cuenta_destino_id;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_inicial
+  ON verificacion_cuenta_destino (cuenta_destino_id)
+  WHERE (revisa_a_id IS NULL);
 
 -- R-DES-03 · el fondeo del pozo cuadra y el pendiente es la deuda conservada
 ALTER TABLE fondeo_entrega
