@@ -1,6 +1,7 @@
-# Informe REV-13 — step-up v2 emitido por `identidad` (EJEC-13)
+# PASS — Informe REV-13 — step-up v2 emitido por `identidad` (EJEC-13) · 3.ª pasada @7d01687a: 0 Alta · 0 Media · 3 Baja
 
-> **3.ª PASADA (@7d01687a): EN CURSO (WIP)** · B5 y B7. `ci_pasos.sh` 15/15 exit=0, FALLOS: ninguno. Suites Gradle corriendo.
+> **3.ª PASADA (@7d01687a): PASS** · Alta 0 · Media 0 · Baja 3 (B6 sigue abierto, de EJEC-10; B8 y B9 nuevos). B5 y B7
+> quedaron cerrados y se reprodujo cada cierre (sección 7).
 >
 > **2.ª PASADA (@0acace0b): PASS** · Bloqueante 0 · Alta 0 · Media 0 · Baja 3 (+1 nota de contrato para EJEC-10). Los 6
 > hallazgos de la 1.ª pasada quedaron cerrados y se reprodujo cada cierre (sección 6).
@@ -344,3 +345,102 @@ REV13-E2E 4 bitacora: filas=1 entidad=usuario_interno accion=ACTUALIZACION actor
 - Pruebas temporales de la revisora: no commiteadas. Se borraron del árbol, se restauró `servicios/identidad/build.gradle.kts`
   y se eliminó el worktree de EJEC-10. `git status` quedó limpio antes de este commit.
 - PostgreSQL (5433) y `dockerd`: se detienen al cerrar.
+
+## 7. Tercera pasada — `claude/mvp-ejec13-stepup-v2` @ `7d01687a`
+
+Objeto: lo nuevo desde la 2.ª pasada (`git diff 0acace0b 7d01687a`): **B5** (`ConsumidorDeCambiosDeAccesoKafka.accionDe`
+clasifica `*_step_up_emitido` como `INICIO_SESION`) y **B7** (`application.yml:78` pasa a `${IDENTIDAD_STEP_UP_V1_HASTA}`
+sin valor por omisión; compose de Coolify, `generar_compose.py`, Javadoc, runbook y `despliegue/TEST.md`). En el código
+de producción de identidad lo único que cambió fuera de `application.yml` es el Javadoc de `EvidenciaDeStepUpJwt`; el
+contrato aud+acto+recurso+monto, el replay (`jti` UNIQUE), la vigencia y la matriz de autorización negativa no se
+tocaron desde `0acace0b` y quedan cubiertos por la regresión re-corrida (P8).
+
+Entorno de la revisora (sesión de nube): PostgreSQL 16 en `127.0.0.1:5433` (`sql/aplicar.sql` exit 0), `dockerd` para
+Testcontainers, worktree limpio en `7d01687a`. Datos sintéticos; ningún dato de persona.
+
+### 7.1 Reproducido
+
+| # | Qué | Comando | Resultado |
+|---|---|---|---|
+| P8 | Regresión de identidad + unitarios de auditoría | `./gradlew --no-daemon :servicios:identidad:check :servicios:identidad:integrationTest :servicios:auditoria:test --rerun-tasks --continue` | `BUILD SUCCESSFUL in 4m 11s` · identidad test 187 · webTest 234 · integrationTest 329 · barrido 3 · auditoría test 66 · **0 fallos, 0 skipped**. Coincide con el REPORTE (H6.S3.M1). |
+| P9 | `ci_pasos.sh` sobre el árbol @7d01687a | `bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | 15 × `exit=0`, **`FALLOS: ninguno`**; `git status` limpio después (incluye `6h · limites Compose`: el compose de Coolify regenerado coincide) |
+| P10 | B7 — `ArranqueSinV1HastaTest` | incluido en P8 | 2/2: sin la variable → no levanta, causa raíz nombra la variable; control con la variable → levanta |
+| P11 | **Mutación de B7**: se volvió a poner `${IDENTIDAD_STEP_UP_V1_HASTA:2026-12-15T00:00:00Z}` (temporal, revertido) | `./gradlew :servicios:identidad:integrationTest --tests "*ArranqueSinV1HastaTest"` | `2 tests completed, 1 failed` — `Expecting value to be false but was true` (`ArranqueSinV1HastaTest.java:33`). **La prueba detecta la regresión**; no es decorativa. Árbol restaurado (`git status` limpio). |
+| P12 | B5 — clasificación | incluido en P8 (`ConsumidorDeCambiosDeAccesoTest` 8/8, `emisionDeStepUp`) | `INICIO_SESION`, entidad `usuario_interno`, `carga.accion=STEP_UP_EMITIDO`; vecinos `_actualizado`→ACTUALIZACION y `_suspendido`→CAMBIO_ESTADO sin cambio |
+| P13 | B5 — el valor entra en la tabla real | `psql` (BEGIN … ROLLBACK): `INSERT INTO comun.bitacora_evento (…, accion='INICIO_SESION', origen='PANEL_ADMIN', entidad='usuario_interno' …)` | `INSERT 0 1` → `ROLLBACK`. `ck_bitacora_evento_accion` (`sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql:30`) lo acepta. |
+| P14 | B7 en compose: ¿qué ve identidad si la variable falta en Coolify? | `env -u IDENTIDAD_STEP_UP_V1_HASTA docker compose -f c.yml config` con la misma línea que `docker-compose.coolify.yml:450` | `The "IDENTIDAD_STEP_UP_V1_HASTA" variable is not set. Defaulting to a blank string.` → `IDENTIDAD_STEP_UP_V1_HASTA: ""`. Identidad recibe **vacía**, no ausente (ver B8). |
+
+### 7.2 Cierres de la 2.ª pasada
+
+| Hallazgo | Cierre declarado | Reproducción | Veredicto |
+|---|---|---|---|
+| B5 emisión como `ACTUALIZACION` | `accionDe`: `*_step_up_emitido` → `INICIO_SESION` (`ConsumidorDeCambiosDeAccesoKafka.java:141-143`) | P12 + P13. `INICIO_SESION` no lo escribe hoy ningún otro productor (`grep -rn INICIO_SESION` en `servicios/`: solo este consumidor), así que no se mezcla con inicios de sesión reales. | CERRADO. La elección de `INICIO_SESION` frente a una acción nueva sigue siendo una ambigüedad **declarada** por EJEC-13 (confirmar con el dueño de auditoría); no se cuenta como hallazgo. |
+| B7 fecha "obligatoria" con valor por omisión | `application.yml:78` sin omisión; compose de Coolify la declara; dev en `DE_DESARROLLO` | P10 + P11 + P14: falta → el servicio no arranca, por el placeholder (proceso suelto) o por el constructor (`EvidenciaDeStepUpJwt.java:77-80`, vacía bajo compose). Falla cerrado en los dos caminos. | CERRADO, con la observación B8 sobre el texto |
+| B6 evidencia de `ANULAR_DESEMBOLSO` reusable para otra orden de la misma entrega | no se tocó (EJEC-13 lo excluye: contrato de EJEC-10) | sin cambios en `servicios/entregas` ni en la tabla de actos | **ABIERTO**, sigue Baja, dueño EJEC-10 |
+
+`H6.S2.M2` DESCARTADO ("tercer bajo que no sea B6"): coincido con la lectura de EJEC-13; la 2.ª pasada tenía exactamente
+B5, B6 y B7.
+
+### 7.3 Hallazgos de la 3.ª pasada
+
+#### B8 (Baja) — El runbook y `TEST.md` describen mal qué pasa en Coolify cuando falta la variable
+
+- `despliegue/TEST.md:469` dice «ausente: «Could not resolve placeholder 'IDENTIDAD_STEP_UP_V1_HASTA'»», y la tabla de
+  síntomas de `docs/operacion/step-up-gobierno-identidad.md:48` atribuye ese mensaje a «variable ausente en el entorno
+  (p. ej. no cargada en Coolify)».
+- Bajo compose (que es como corre TEST), `${IDENTIDAD_STEP_UP_V1_HASTA}` sin valor se interpola como **cadena vacía**
+  (P14). Spring recibe `""`, el placeholder se resuelve, y quien corta el arranque es el constructor:
+  `aportaya.step-up.gobierno.v1-hasta es obligatoria (IDENTIDAD_STEP_UP_V1_HASTA)`. El mensaje de placeholder solo
+  aparece con el proceso suelto (`java -jar` o la prueba P10).
+- Impacto: quien busque en los logs de TEST el texto del runbook no lo encuentra. **No** debilita el control: el servicio
+  igual no arranca. Por eso Baja.
+- Cómo reproducir: P14, o levantar identidad con `docker-compose.coolify.yml` sin la variable y mirar el log.
+- Arreglo: en las dos tablas, para Coolify/compose poner «sin cargar (queda vacía): `v1-hasta es obligatoria`», y dejar
+  el mensaje de placeholder solo para el proceso suelto.
+
+#### B9 (Baja · amplía una falla anterior) — El ensayo de arranque D3 no genera la variable nueva
+
+- `despliegue/ensayos/arranque/lib.sh:31-60` (`generar_entorno`) arma el `.env` sintético con el que
+  `arranque_completo.sh` levanta `docker-compose.coolify.yml`. No incluye `IDENTIDAD_STEP_UP_V1_HASTA`, y
+  `servicios.override.yml:55-57` solo le pone memoria y JVM a identidad. Con B7, en ese ensayo identidad no arranca.
+- Viene de antes: ese mismo generador tampoco trae `MFA_LLAVES` ni `MFA_LLAVE_VIGENTE`, obligatorias desde F1.S3.M2
+  (2026-11-21, `c21797e99`). El último cambio de `lib.sh` es del 2026-11-23 (`67ab49f20`). Así que el ensayo D3 ya
+  estaba roto para identidad. B7 le agrega una variable faltante más, y EJEC-13 no la sumó a la lista que se actualiza
+  cuando aparece una variable obligatoria (`TEST.md` sí, el ensayo no).
+- Severidad: Baja. Es un banco de ensayo, no un entorno. El defecto de fondo es anterior y no es de este trabajo.
+- Evidencia: **lectura + P14** (con la variable sin valor, compose la pasa vacía). **No** corrí `arranque_completo.sh`:
+  levanta toda la pila y excede esta revisión. Peldaño de este hallazgo: `DISCOVERED`.
+- Arreglo: en `generar_entorno`/`completar_entorno`, agregar `IDENTIDAD_STEP_UP_V1_HASTA=2026-12-15T00:00:00Z`
+  (sintético) y las dos de MFA (llave `openssl rand -hex 32`, vigente `1`).
+
+#### Riesgo operativo declarado (no es hallazgo)
+
+TEST hoy corre sin la variable, con el valor por omisión que se quitó. Si se promueve esta rama a TEST sin cargar antes
+`IDENTIDAD_STEP_UP_V1_HASTA` en Coolify, identidad entra en `restarting`. Como va en la primera ola, **ningún otro
+servicio valida tokens**. EJEC-13 lo declara en el REPORTE («A medias», nota) y en `TEST.md:469`. Es el mismo patrón
+que `MFA_LLAVES`. Quien promueva tiene que cargar la fecha (la decide Pablo, P-18) **antes** del deploy.
+
+### 7.4 Seguridad, secretos y PII (sobre lo nuevo)
+
+- La fecha de corte no es un secreto. El constructor la incluye en el mensaje de error y en el INFO de arranque
+  (`EvidenciaDeStepUpJwt.java:86,88`), y eso es correcto.
+- B5 no cambia qué se copia a `valor_nuevo`. La prueba `limite: datos de contacto o secretos que llegaran en la carga no
+  se copian a la bitacora` sigue en verde (P8). La carga del evento de emisión ya se había comprobado sin JWT, monto ni
+  moneda en la 2.ª pasada (§6.3), y ese productor no cambió.
+- `generar_compose.py:695`: el regex nuevo (`[A-Z][A-Z0-9_]*`) toma variables con dígitos. P9 (`6h`) muestra que el
+  compose de Coolify regenerado es idéntico al commiteado, o sea que no apareció ninguna otra variable nueva sin valor.
+
+### 7.5 No cubierto (3.ª pasada)
+
+- No corrí el ensayo D3 (`arranque_completo.sh`) ni levanté la imagen de identidad bajo compose. El mensaje real de B8
+  en un contenedor se deduce de P14 más el constructor; no lo vi en un log de contenedor.
+- La emisión de punta a punta outbox → Kafka → bitácora **no** se re-ejecutó con `INICIO_SESION`. Se cubrió por partes:
+  la clasificación (P12) y la inserción en la tabla real con el CHECK (P13). El camino completo es el de §6.3, que no
+  cambió salvo la constante.
+- B6, núcleo a nivel de caso de uso y los servicios por HTTP: igual que en las pasadas anteriores.
+
+### 7.6 Estado al cerrar
+
+- La revisora no tocó código de producción ni la rama de EJEC-13. La mutación de P11 se revirtió (`git checkout --`) y
+  `git status` quedó limpio. Este archivo es lo único que se commitea, en `claude/mvp-rev13-stepup-v2`.
+- PostgreSQL (5433, `/var/lib/pg16rev13`) y `dockerd` se detienen al cerrar. Gradle corrió con `--no-daemon`.
