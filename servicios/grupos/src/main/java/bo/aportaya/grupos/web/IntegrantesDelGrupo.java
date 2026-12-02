@@ -85,7 +85,6 @@ class IntegrantesDelGrupo {
                 d.cuposOcupados(),
                 d.soyOrganizador(),
                 d.debeFirmar(),
-                d.puedeSortear(),
                 integrantesConEtapa(d.integrantes()));
         salida.setReglamentoPendienteDeAceptar(d.reglamentoPendienteDeAceptar());
         if (d.reglamentoHash() != null) {
@@ -188,7 +187,7 @@ class IntegrantesDelGrupo {
             throw new ErrorDeNegocio(CodigoError.de(69, 5), "Para firmar hay que aceptar el reglamento.");
         }
         var f = firma.firmar(grupoId, cuerpo.getHashReglamento(), peticion.getRemoteAddr(), ctx);
-        return new SalidaFirmaDeReglamento(f.participanteId(), f.estadoDelGrupo(), f.grupoConformado());
+        return new SalidaFirmaDeReglamento(f.participanteId(), f.estadoDelGrupo());
     }
 
     private static IntegranteDelGrupo integrante(ConsultarDetalleDelGrupo.Integrante i) {

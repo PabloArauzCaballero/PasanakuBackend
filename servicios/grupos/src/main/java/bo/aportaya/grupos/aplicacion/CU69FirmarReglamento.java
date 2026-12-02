@@ -76,15 +76,15 @@ public class CU69FirmarReglamento {
                         && !acepto(dsl, reglamento.get("id", UUID.class), participante)) {
                     exigirElVigente(reglamento, hashReglamento);
                     aceptar(dsl, reglamento.get("id", UUID.class), participante, ahora, hashReglamento, ip);
-                    return new Firmado(participante, estadoDelGrupo, false);
+                    return new Firmado(participante, estadoDelGrupo);
                 }
                 // Firmar dos veces es un reintento: no se repite la firma ni la aceptacion. Solo se completa lo que
                 // falte: quien firmo y quedo sin cupo (el organizador de un grupo creado antes de que se le reservara
                 // el
                 // cupo 1) lo toma.
-                if (tieneCupo(dsl, participante)) return new Firmado(participante, estadoDelGrupo, false);
+                if (tieneCupo(dsl, participante)) return new Firmado(participante, estadoDelGrupo);
                 tomarCupoLibre(dsl, grupoId, participante, estadoDelGrupo);
-                return new Firmado(participante, estadoDelGrupo, false);
+                return new Firmado(participante, estadoDelGrupo);
             }
             exigirElVigente(reglamento, hashReglamento);
             aceptar(dsl, reglamento.get("id", UUID.class), participante, ahora, hashReglamento, ip);
@@ -97,7 +97,7 @@ public class CU69FirmarReglamento {
             if (reservado == 0 && !tieneCupo(dsl, participante)) {
                 tomarCupoLibre(dsl, grupoId, participante, estadoDelGrupo);
             }
-            return new Firmado(participante, estadoDelGrupo, false);
+            return new Firmado(participante, estadoDelGrupo);
         });
     }
 
@@ -192,9 +192,6 @@ public class CU69FirmarReglamento {
         return new ErrorDeNegocio(CodigoError.de(69, 13), "No tenes una firma pendiente en este grupo.");
     }
 
-    /**
-     * @param grupoConformado siempre {@code false} desde ADR-059: firmar no conforma el grupo (lo hace el inicio). Se
-     *     conserva por el contrato ({@code SalidaFirmaDeReglamento.grupoConformado}, deprecado).
-     */
-    public record Firmado(UUID participanteId, String estadoDelGrupo, boolean grupoConformado) {}
+    /** Firmar no conforma el grupo (P-17.3): solo {@code /inicio} fija el orden y arranca. */
+    public record Firmado(UUID participanteId, String estadoDelGrupo) {}
 }

@@ -81,7 +81,6 @@ class GruposOrdenDeCobroWebTest extends BaseDeDetalleYFirmaWeb {
                 2,
                 false,
                 false,
-                false,
                 d.reglamentoTexto(),
                 d.reglamentoHash(),
                 null,
@@ -126,7 +125,7 @@ class GruposOrdenDeCobroWebTest extends BaseDeDetalleYFirmaWeb {
                 .andExpect(jsonPath("$.integrantes[0].puntaje").doesNotExist())
                 .andExpect(jsonPath("$.integrantes[1].puntaje").doesNotExist())
                 .andExpect(jsonPath("$.integrantes[0].calificacion").doesNotExist())
-                .andExpect(jsonPath("$.puedeSortear").value(false))
+                .andExpect(jsonPath("$.puedeSortear").doesNotExist())
                 .andExpect(jsonPath("$.sorteo").doesNotExist());
     }
 
@@ -146,17 +145,6 @@ class GruposOrdenDeCobroWebTest extends BaseDeDetalleYFirmaWeb {
                 .andExpect(jsonPath("$.ordenDeCobro.miCalificacion.puntaje").doesNotExist())
                 .andExpect(jsonPath("$.ordenDeCobro.miCalificacion.factores.length()")
                         .value(0));
-    }
-
-    @Test
-    @DisplayName("CU-137 · 200: un grupo sorteado antes dice SORTEO y no trae calificacion de nadie")
-    void grupoSorteado() throws Exception {
-        when(detalle.consultar(eq(GRUPO), any())).thenReturn(conOrden(new OrdenDeCobro("SORTEO", null, null)));
-
-        mvc.perform(get("/grupos/{g}/detalle", GRUPO).with(Sesiones.como("PARTICIPANTE")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.ordenDeCobro.criterio").value("SORTEO"))
-                .andExpect(jsonPath("$.ordenDeCobro.miCalificacion").doesNotExist());
     }
 
     @Test

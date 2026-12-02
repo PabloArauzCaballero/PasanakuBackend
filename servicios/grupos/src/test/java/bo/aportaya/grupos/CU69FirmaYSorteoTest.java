@@ -101,7 +101,7 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
     void firmarDejaActivoYOcupado() {
         var f = firmar(usuarios.get(1));
 
-        assertThat(f.grupoConformado()).isFalse();
+        assertThat(f.estadoDelGrupo()).isEqualTo("ABIERTO_A_INSCRIPCION");
         var d = transaccion.execute(e -> detalle.consultar(grupo, de(usuarios.get(1))));
         assertThat(d.integrantes())
                 .extracting(ConsultarDetalleDelGrupo.Integrante::estado)
@@ -110,7 +110,6 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
                 .extracting(ConsultarDetalleDelGrupo.Integrante::nombre)
                 .containsExactly("Rosa Quispe", "Juan Mamani", "Ana Choque");
         assertThat(d.debeFirmar()).isFalse();
-        assertThat(d.puedeSortear()).isFalse();
     }
 
     @Test
@@ -123,12 +122,11 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
         var ultima = firmar(usuarios.get(0));
 
         // ADR-059: firmar no conforma; el unico paso a CONFORMADO es el inicio, que fija el orden por calificacion.
-        assertThat(ultima.grupoConformado()).isFalse();
         assertThat(ultima.estadoDelGrupo()).isEqualTo("ABIERTO_A_INSCRIPCION");
         assertThat(periodos()).isZero();
         assertThat(turnosDe(grupo)).isZero();
         var d = transaccion.execute(e -> detalle.consultar(grupo, de(organizador)));
-        assertThat(d.puedeSortear()).isFalse();
+        assertThat(d.ordenDeCobro()).as("sin turnos hasta /inicio").isNull();
         assertThat(d.inicio().firmados()).isEqualTo(3);
         assertThat(d.inicio().reservados()).isZero();
         // Repetir la firma no repite nada.
@@ -179,7 +177,6 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
                                 "SELECT id FROM grupos.sorteo_turnos WHERE grupo_id = ? AND estado = 'REVELADO'", grupo)
                         .get(0, UUID.class));
         assertThat(d.sorteoEstado()).isEqualTo("REVELADO");
-        assertThat(d.puedeSortear()).isFalse();
     }
 
     @Test
