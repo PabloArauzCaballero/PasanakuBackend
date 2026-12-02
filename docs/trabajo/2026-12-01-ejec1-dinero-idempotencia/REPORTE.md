@@ -22,6 +22,13 @@
 | `garantia.abono_recuperacion` | Faltaba; **sin escritor** en el código | Columna + `uq_abono_recuperacion_clave` (guarda de esquema) |
 | `entregas.deduccion_entrega` | Faltaba; **sin escritor** en el código (A6) | Columna + `uq_deduccion_entrega_clave` (guarda de esquema) |
 
+## Réplica de la CI antes de entregar (regla nueva de la orquestadora)
+`ci_pasos.sh` (de `claude/mvp-ejec7-importe-con-moneda`, corrido desde el scratchpad, sin commitearlo) sobre el árbol
+commiteado → **`FALLOS: ninguno`** (`evidencia/CI-pasos.txt`). La primera corrida falló en `verificar_seguridad.py`
+por dos cosas de este trabajo: la cifra de restricciones en `docs/Seguridad.md` (194 → 199) y SQL armado con `+` en
+6 líneas de tests propios (prohibición 2); se pasaron a text blocks con parámetros y los tres servicios afectados se
+re-ejecutaron con `--rerun` (378 + 206 + 191 PASS, `evidencia/CI-reverificacion-tests.txt`).
+
 ## B-39 · lectura de las obligaciones de quien paga (`aportes`) · 2026-12-02
 
 Pedido de la orquestadora (hallazgo de EJEC-3, propuesta `contrato-propuesto-obligaciones.yaml` en
