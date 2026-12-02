@@ -79,6 +79,32 @@ final class RetencionEnVuelo {
     }
 
     /**
+     * R10-33 · la orden se quedo sin siguiente intento (tope o definitivo) y ALGUNO de sus intentos quedo PENDIENTE o
+     * TIMEOUT: pudo pagarse. No es RECHAZADA (eso libera la entrega y deja emitir otra orden): queda RETENIDA, viva, con
+     * incidencia. Se libera solo por la anulacion de R10-23, que exige la cancelacion confirmada por el proveedor.
+     */
+    boolean desenlaceDesconocido(DSLContext dsl, Orden orden) {
+        return retenciones.llegoAlProveedor(dsl, orden.id());
+    }
+
+    SalidaIntento agotadaSinDesenlace(DSLContext dsl, Orden orden, int numero, OffsetDateTime ahora) {
+        retenciones.retener(dsl, orden.id(), VIVAS, null);
+        retenciones.abrirIncidencia(
+                dsl,
+                orden.entregaId(),
+                orden.id(),
+                RetencionDeOrdenRepositorio.TIPO_DESENLACE,
+                "ALTA",
+                "R10-33: la orden de desembolso " + orden.id() + " se quedo sin intentos con desenlace desconocido"
+                        + " (el proveedor no confirmo si pago). Sigue RETENIDA: conciliar con el proveedor; anularla"
+                        + " exige su cancelacion confirmada.",
+                slaHoras,
+                ahora);
+        BITACORA.warn("CU-28 · R10-33 sin intentos con desenlace desconocido, retenida: orden={}", orden.id());
+        return new SalidaIntento(orden.id(), "RETENIDA", numero, null, true);
+    }
+
+    /**
      * Una respuesta sobre una orden ya RETENIDA o CANCELADA nunca la mueve. El mismo pago informado otra vez es un
      * reintento del proveedor (no duplica nada); un pago informado por primera vez sobre una detenida es plata que
      * salio sin poder acreditarse: queda anotado y abre una incidencia CRITICA.

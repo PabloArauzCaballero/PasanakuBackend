@@ -491,6 +491,6 @@ regresión entregas `--rerun-tasks`; regresión núcleo; `ci_pasos.sh`.
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H16.S1.M1 | Prueba `CU28DesconocidoAgotadoTest` (3 niveles) roja con el código de d555a895 | roja | `integrationTest --tests '*CU28DesconocidoAgotadoTest*'` | HECHO (`evidencia/h16-r33-rojo.txt`: 5 tests, 3 failed — 4 desconocidos y mezcla → RECHAZADA; la base no frena; los 2 controles RECHAZADA pasan) |
-| H16.S1.M2 | `CU28EmitirDesembolso`: sin siguiente intento + llegó al proveedor → RETENIDA + incidencia; resolver la incidencia al anular | verde + `*CU28*` verdes | ídem + `--tests '*CU28*'` | TODO |
+| H16.S1.M2 | `CU28EmitirDesembolso`: sin siguiente intento + llegó al proveedor → RETENIDA + incidencia; resolver la incidencia al anular | verde + `*CU28*` verdes | ídem + `--tests '*CU28*'` | HECHO (`evidencia/h16-r33-verde-app.txt`: `*CU28*` 79 tests, solo falla `laBaseNoDejaRechazarConTimeout`, que es H16.S2.M1; los 4 de aplicación verdes) |
 | H16.S2.M1 | R-DES-07 en la base: no RECHAZADA con intento PENDIENTE/TIMEOUT (fuente `docs/Restricciones.md`) | `generar_ddl` ×2 idéntico, aplicar rc=0, prueba de base verde | `python3 scripts/generar_ddl.py` ×2 + test | TODO |
 | H16.S3.M1 | Regresión entregas `--rerun-tasks` + núcleo + `ci_pasos.sh` + reporte + push | 0 fallas | `./gradlew :servicios:entregas:check webTest integrationTest contractTest testBarrido --rerun-tasks` | TODO |

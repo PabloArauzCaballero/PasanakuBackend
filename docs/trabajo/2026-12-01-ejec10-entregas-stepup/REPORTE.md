@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 99 / 101 — 98,0 %.** (EJEC-10 relevo d, NUBE, 2026-12-02, H15 = REV-10 6.ª pasada: R10-27 (P-25b), R10-28, R10-29 y R10-30 CORREGIDOS con peldaño **TESTED** (rojo→verde con rol real); R10-26 lado consumidor fijado con pacto + contractTest. Regresión entregas `--rerun-tasks` 62/102/185/4/2, 0 fallas. `ci_pasos.sh` **14/15**: ROJO «Catálogo de operaciones sin divergencia» por el espejo generado en `apps/backoffice` que este lote no puede tocar (parche en `evidencia/h15-apps-backoffice-operaciones.patch`) → H15.S4.M2 A MEDIAS. Sigue A MEDIAS H4.S1.M2 (`dart analyze`). R10-26 productor y R10-31: EJEC-13.)
+> **AVANCE: 101 / 105 — 96,2 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: R10-33 EN CURSO — prueba roja HECHO, corrección de aplicación HECHO (orden sin intentos con desenlace desconocido queda RETENIDA, sin `desembolso_rechazado`, sin segunda orden); falta la regla en la base (H16.S2.M1) y la regresión (H16.S3.M1). Siguen A MEDIAS H4.S1.M2 (`dart analyze`) y H15.S4.M2 (espejo `apps/backoffice`, fuera del lote = R10-34).)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:

@@ -146,6 +146,8 @@ public class CU28AnularOrden {
             }
             retenciones.resolverIncidencias(
                     dsl, orden.entregaId(), "R10-18: orden " + ordenId + " anulada por un operador: " + motivo, ahora);
+            retenciones.resolverIncidenciaDeDesenlace(
+                    dsl, ordenId, "R10-18: orden " + ordenId + " anulada por un operador: " + motivo, ahora);
             BITACORA.info("CU-28 · Orden de desembolso anulada: orden={}, entrega={}", ordenId, orden.entregaId());
             return new Paso(new Salida(orden.id(), orden.entregaId(), "CANCELADA", true), null);
         });
@@ -199,6 +201,11 @@ public class CU28AnularOrden {
                 retenciones.resolverIncidencias(
                         dsl,
                         orden.entregaId(),
+                        "R10-23: orden " + ordenId + " anulada con la cancelacion confirmada por el proveedor",
+                        ahora);
+                retenciones.resolverIncidenciaDeDesenlace(
+                        dsl,
+                        ordenId,
                         "R10-23: orden " + ordenId + " anulada con la cancelacion confirmada por el proveedor",
                         ahora);
                 BITACORA.info("CU-28 · R10-23 cancelacion confirmada por el proveedor: orden={}", ordenId);

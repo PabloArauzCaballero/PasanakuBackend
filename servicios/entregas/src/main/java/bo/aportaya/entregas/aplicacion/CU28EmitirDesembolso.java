@@ -236,6 +236,11 @@ public class CU28EmitirDesembolso {
                         reintento.orElse(null));
             }
 
+            if (reintento.isEmpty() && retencion.desenlaceDesconocido(dsl, orden)) {
+                // R10-33: sin siguiente intento, pero alguno pudo pagarse. Cuatro «no se si pague» no suman un «no
+                // pague».
+                return retencion.agotadaSinDesenlace(dsl, orden, numero, ahora);
+            }
             if (reintento.isEmpty()) {
                 desembolsos.cambiarEstado(
                         dsl, orden.id(), List.of("CREADA", "ENVIADA_A_PROVEEDOR", "EN_PROCESO"), "RECHAZADA");
