@@ -1,0 +1,7 @@
+# H4 — regresión con --rerun-tasks, en serie (árbol en c10d8cde)
+transparencia gradle EXIT=0
+notificaciones gradle EXIT=0
+transparencia   test             tests=27 skipped=0 failures=0 errors=0
+transparencia   integrationTest  tests=157 skipped=0 failures=0 errors=0
+notificaciones  test             tests=27 skipped=0 failures=0 errors=0
+notificaciones  integrationTest  tests=88 skipped=0 failures=0 errors=0

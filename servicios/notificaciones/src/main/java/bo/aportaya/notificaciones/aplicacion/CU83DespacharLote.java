@@ -124,6 +124,13 @@ public class CU83DespacharLote {
      *
      * <p>{@code claveIdempotencia} es la del envio, no la del proveedor: el adaptador real la pasa al proveedor para
      * que el mismo envio, mandado dos veces (reintento, conmutacion, marca fallida), salga una sola.
+     *
+     * <p><b>Requisito del adaptador real (R9-11).</b> La entrega es al-menos-una-vez: un envio se vuelve a mandar
+     * —con la MISMA clave— si su resultado no se pudo registrar o si el proveedor no contesto dentro del tiempo
+     * maximo. {@code TIEMPO_AGOTADO} significa «resultado desconocido», no «no enviado»: cortar la espera no detiene
+     * la llamada en curso, y el proveedor pudo haberlo entregado. Por eso todo adaptador real DEBE mandar
+     * {@code claveIdempotencia} al proveedor en el campo de idempotencia que este ofrezca, y solo se integra un
+     * proveedor que deduplique por ella. Un proveedor que no la soporte entrega duplicados: no se conecta.
      */
     public interface AdaptadorMensajeria {
         Resultado enviar(
@@ -155,6 +162,11 @@ public class CU83DespacharLote {
             }
         }
         return new SalidaLote(tomado.lote().size(), detalles);
+    }
+
+    /** R9-10: cuantos envios quedaron atascados en la cola viva (ver {@code EnvioRepositorio.contarAtascados}). */
+    public int contarAtascados(ContextoSesion ctx) {
+        return enTransaccion(ctx, envios::contarAtascados);
     }
 
     private OffsetDateTime ahora() {

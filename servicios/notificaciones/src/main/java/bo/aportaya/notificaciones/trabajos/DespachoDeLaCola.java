@@ -4,9 +4,11 @@ import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.EntradaLote;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,14 +42,19 @@ public class DespachoDeLaCola {
 
     private static final Logger LOG = LoggerFactory.getLogger(DespachoDeLaCola.class);
 
+    /** El nombre de la metrica de R9-10: cuantos envios no pudieron ni ir a cola muerta. Alertar si es mayor que 0. */
+    static final String METRICA_ATASCADOS = "aportaya.notificaciones.envios_atascados";
+
     private final CU83DespacharLote despacho;
     private final int tanda;
+    private final AtomicInteger atascados = new AtomicInteger();
 
     public DespachoDeLaCola(
             CU83DespacharLote despacho,
             @Value("${aportaya.envios.despacho.tanda}") int tanda,
             @Value("${aportaya.envios.tiempo-maximo-del-proveedor}") Duration tiempoMaximoDelProveedor,
-            @Value("${aportaya.envios.reserva}") Duration reserva) {
+            @Value("${aportaya.envios.reserva}") Duration reserva,
+            MeterRegistry metricas) {
         Duration vuelta = tiempoMaximoDelProveedor.multipliedBy((long) PARTICIONES.size() * tanda);
         Duration lote = tiempoMaximoDelProveedor.multipliedBy(tanda);
         if (tanda < 1 || vuelta.compareTo(Duration.parse(CANDADO)) > 0 || lote.compareTo(reserva) > 0) {
@@ -59,6 +66,7 @@ public class DespachoDeLaCola {
         }
         this.despacho = despacho;
         this.tanda = tanda;
+        metricas.gauge(METRICA_ATASCADOS, atascados);
     }
 
     @Scheduled(fixedDelayString = "${aportaya.envios.despacho.intervalo}")
@@ -73,6 +81,17 @@ public class DespachoDeLaCola {
                 // Una particion que falla (la base no contesta al tomar, por ejemplo) no le quita la vuelta a las demas.
                 LOG.warn("CU-83: la particion {} fallo en esta vuelta; siguen las demas", particion, fallo);
             }
+        }
+        // R9-10: un envio que ni la cola muerta acepta ya no se manda ni frena a nadie, pero no puede quedar mudo.
+        try {
+            int ahora = despacho.contarAtascados(sistema);
+            atascados.set(ahora);
+            if (ahora > 0) {
+                LOG.error("CU-83: {} envio(s) atascados en cola_envio (superaron sus intentos y no entran en cola"
+                        + " muerta); revisar la cola", ahora);
+            }
+        } catch (RuntimeException sinConteo) {
+            LOG.warn("CU-83: no se pudo contar los envios atascados en esta vuelta", sinConteo);
         }
     }
 }
