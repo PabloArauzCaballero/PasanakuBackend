@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS garantia.movimiento_fondo (
   descripcion                        VARCHAR(200) NOT NULL,
   fecha                              TIMESTAMPTZ NOT NULL,
   registrado_por                     UUID,
+  clave_idempotencia                 VARCHAR(100),
   CONSTRAINT pk_movimiento_fondo PRIMARY KEY (id),
   CONSTRAINT ck_movimiento_fondo_tipo CHECK (tipo IN ('AJUSTE_CONTABLE', 'APORTE_PERIODICO', 'CASTIGO_INCOBRABLE', 'COBERTURA_APLICADA', 'CONSTITUCION', 'DEVOLUCION_A_PARTICIPANTES', 'EJECUCION_AVAL', 'RECARGO_MORA', 'RECUPERACION_ACREDITADA', 'RENDIMIENTO'))
 );

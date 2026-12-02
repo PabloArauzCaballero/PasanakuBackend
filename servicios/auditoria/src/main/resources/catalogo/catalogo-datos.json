@@ -77,7 +77,7 @@
    "descripcion": "Entregas de Fondo. Que la bolsa llegue completa, a la persona correcta, una sola vez.",
    "tablas": 20,
    "tablasDeNegocio": 16,
-   "columnas": 236,
+   "columnas": 237,
    "relaciones": 38,
    "appendOnly": 0,
    "conDatosPersonales": 1,
@@ -99,7 +99,7 @@
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
    "tablas": 43,
    "tablasDeNegocio": 39,
-   "columnas": 480,
+   "columnas": 482,
    "relaciones": 117,
    "appendOnly": 6,
    "conDatosPersonales": 1,
@@ -187,7 +187,7 @@
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
    "tablas": 32,
    "tablasDeNegocio": 28,
-   "columnas": 353,
+   "columnas": 354,
    "relaciones": 65,
    "appendOnly": 2,
    "conDatosPersonales": 4,
@@ -23924,7 +23924,9 @@
     "porQue": "Sin deducciones línea a línea, la única alternativa es un campo total_descontado que nadie puede auditar ni explicar. Y el beneficiario tiene todo el derecho a saber por qué recibió menos."
    },
    "notaDeSistema": "referencia_origen_id polimórfica según el tipo: obligacion_aporte.id (M3) y cobertura_incumplimiento.id (M8). revertida_en permite anular una deducción aplicada por error sin borrar el rastro.",
-   "reglas": [],
+   "reglas": [
+    "uq_deduccion_entrega_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -24017,6 +24019,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -24045,7 +24057,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de entrega_fondo. La referencian tarifas.cargo_comision.",
+   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de entrega_fondo. La referencian tarifas.cargo_comision. Reglas nombradas: uq_deduccion_entrega_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -31101,7 +31113,9 @@
     "negocio": "El desglose aplicadoACapital / aplicadoARecargos importa mucho y es fuente frecuente de disputa: si todo se imputa primero a recargos, el capital nunca baja y la deuda se vuelve perpetua. La regla de imputación debe ser explícita y visible, no una decisión enterrada en el código.\n\norigen cubre las cinco formas reales de recuperar:\n- PAGO_VOLUNTARIO: pagó.\n- DESCUENTO_DE_ENTREGA: la más efectiva de todas. Cuando le toca cobrar su turno, se le descuenta. Es el único momento del ciclo en que el sistema tiene plata del deudor en la mano.\n- EJECUCION_AVAL: pagó el que respondía por él.\n- ACUERDO_QUITA: pagó una parte negociada.\n- COMPENSACION: se cruzó contra un saldo a favor.",
     "porQue": "Append-only: los abonos no se editan. Si hubo un error, se registra la reversión (revertido_en). Es dinero: la trazabilidad no es opcional."
    },
-   "reglas": [],
+   "reglas": [
+    "uq_abono_recuperacion_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -31242,6 +31256,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -31299,7 +31323,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de aportes.pago, deuda_participante, entregas.entrega_fondo, identidad.usuario, movimiento_fondo.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de aportes.pago, deuda_participante, entregas.entrega_fondo, identidad.usuario, movimiento_fondo. Reglas nombradas: uq_abono_recuperacion_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,
@@ -37059,7 +37083,9 @@
     "porQue": "Es plata de los participantes. Si el fondo fuera solo un campo saldo que sube y baja, nadie podría verificar en qué se usó su aporte al fondo — y eso reproduce exactamente la opacidad que la plataforma quiere eliminar."
    },
    "notaDeSistema": "Append-only, con UPDATE/DELETE revocados a nivel de rol. asiento_contable_id → M3: cada movimiento del fondo tiene su contrapartida contable.",
-   "reglas": [],
+   "reglas": [
+    "uq_movimiento_fondo_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -37176,6 +37202,16 @@
      "sistema": "UUID, opcional, referencia a usuario.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -37234,7 +37270,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de fondo_garantia, identidad.usuario, nucleo_financiero.asiento_contable. La referencian abono_recuperacion, cobertura_incumplimiento.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de fondo_garantia, identidad.usuario, nucleo_financiero.asiento_contable. La referencian abono_recuperacion, cobertura_incumplimiento. Reglas nombradas: uq_movimiento_fondo_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -80893,7 +80929,8 @@
    },
    "notaDeSistema": "UNIQUE (deduccion_entrega_id). Tras tres intentos fallidos, el devengo pasa a [[cuenta_por_cobrar_comision]] y entra al circuito de cobranza de M8 en lugar de reintentar indefinidamente.",
    "reglas": [
-    "uq_cargo_deduccion"
+    "uq_cargo_deduccion",
+    "uq_cargo_comision_cobrado"
    ],
    "columnas": [
     {
@@ -81070,7 +81107,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.obligacion_aporte, devengo_comision, entregas.deduccion_entrega, nucleo_financiero.transaccion_billetera. Reglas nombradas: uq_cargo_deduccion.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.obligacion_aporte, devengo_comision, entregas.deduccion_entrega, nucleo_financiero.transaccion_billetera. Reglas nombradas: uq_cargo_deduccion, uq_cargo_comision_cobrado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -82990,7 +83027,9 @@
     "queEs": "Los dos finales alternativos del devengo: se devuelve o queda por cobrar.",
     "negocio": "La devolución tipifica el motivo —entrega anulada, error de tarifa, reclamo procedente, falla de servicio— porque cada uno alimenta un indicador distinto: los errores de tarifa son deuda técnica, las fallas de servicio son riesgo operativo, y los reclamos procedentes son el indicador que mira el defensor del consumidor financiero.\n\nLa cuenta por cobrar conecta con la gestión de cobranza (M8), reutilizando toda la maquinaria que ya existe para la mora de aportes."
    },
-   "reglas": [],
+   "reglas": [
+    "uq_devolucion_comision_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -83119,6 +83158,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -83187,7 +83236,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cumplimiento.reclamo_cliente, devengo_comision, identidad.usuario, nucleo_financiero.transaccion_billetera. La referencian cumplimiento.reclamo_cliente, nota_credito_debito.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cumplimiento.reclamo_cliente, devengo_comision, identidad.usuario, nucleo_financiero.transaccion_billetera. La referencian cumplimiento.reclamo_cliente, nota_credito_debito. Reglas nombradas: uq_devolucion_comision_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

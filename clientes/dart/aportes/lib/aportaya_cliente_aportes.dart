@@ -25,7 +25,9 @@ export 'package:aportaya_cliente_aportes/src/model/estado_del_participante.dart'
 export 'package:aportaya_cliente_aportes/src/model/importe.dart';
 export 'package:aportaya_cliente_aportes/src/model/linea_del_calendario.dart';
 export 'package:aportaya_cliente_aportes/src/model/morosos.dart';
+export 'package:aportaya_cliente_aportes/src/model/obligacion_del_participante.dart';
 export 'package:aportaya_cliente_aportes/src/model/obligacion_pendiente.dart';
+export 'package:aportaya_cliente_aportes/src/model/pagina_de_obligaciones.dart';
 export 'package:aportaya_cliente_aportes/src/model/primera_cuota.dart';
 export 'package:aportaya_cliente_aportes/src/model/proveedor_de_pago_resumen.dart';
 export 'package:aportaya_cliente_aportes/src/model/recaudo_del_periodo.dart';

@@ -202,4 +202,22 @@ class CU22PozoYMercadoRechazosTest extends BaseDeEntregas {
         assertThat(rechazaLaBase(alta, entrega, null, "SISTEMA")).isEmpty();
         assertThat(rechazaLaBase(alta, entrega, c.vendedor(), "PERSONA")).isEmpty();
     }
+
+    @Test
+    @DisplayName("rechaza por R-DES-07: una segunda deduccion con la misma clave sobre la misma entrega")
+    void rechazaRDES07() {
+        // Hoy ningun caso de uso escribe deduccion_entrega (A6: la entrega sale sin deducciones sobre el principal):
+        // se prueba el indice en la base, aislado. Las FK se apagan con session_replication_role (solo en esta
+        // transaccion, que se deshace): lo que se ejercita es el UNIQUE.
+        String fila = "('%s', 'COSTO_TRANSFERENCIA', 'Costo de la transferencia', 1.00, 'deduccion-1')"
+                .formatted(UUID.randomUUID());
+        assertThat(rechazaLaBase(
+                        """
+                        SET LOCAL session_replication_role = replica;
+                        INSERT INTO entregas.deduccion_entrega (entrega_id, tipo, descripcion, monto, clave_idempotencia)
+                        VALUES %s, %s
+                        """
+                                .formatted(fila, fila)))
+                .contains("uq_deduccion_entrega_clave");
+    }
 }
