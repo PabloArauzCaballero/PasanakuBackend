@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 88 / 91 — 96,7 %.** (EJEC-10 en la NUBE, 2026-12-02: H14.S1 R10-23 TIMEOUT y R10-25 VERDES (19/19 `*CU28Anulacion*`, rol real, Postgres real); B6 con código verde, falta su contrato; P-25 (verificador de cuentas por operador) en curso. H4.S1.M2 sigue A MEDIAS.)
+> **AVANCE: 89 / 91 — 97,8 %.** (EJEC-10 en la NUBE, 2026-12-02: H14.S1 R10-23 TIMEOUT y R10-25 VERDES (19/19 `*CU28Anulacion*`, rol real, Postgres real); B6 con código verde, falta su contrato; P-25 (verificador de cuentas por operador) en curso. H4.S1.M2 sigue A MEDIAS.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
@@ -59,6 +59,9 @@ Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas espera
 - **H14.S2.M2 (B6) → HECHO**: 2.8.0 declara INCOMPATIBLE el cambio de `recurso` (= `ordenId`) en `ANULAR_DESEMBOLSO`;
   `docs/auditoria-produccion/contratos/step-up-jwt.md` actualizado (B6 y `VERIFICAR_CUENTA_DESTINO` sin monto) con el
   pendiente explícito de identidad (EJEC-13).
+- **H14.S3.M5 → HECHO**: artefactos regenerados (Postman, catálogo de operaciones y de datos, inventario de endpoints,
+  barril Dart), bóveda (CU-18 cita R-DES-08 y dos criterios P-25; CU-28 dos criterios R10-23 TIMEOUT), cifras 366 tablas
+  / 196 restricciones. `ci_pasos.sh`: 1.ª corrida 3 fallos (corregidos), 2.ª **«FALLOS: ninguno»** (`evidencia/h14-ci-pasos.txt`).
 
 ### A medias — estado de la parada local (ANTERIOR a la retoma en la nube; ver arriba)
 - **H14.S1.M2 — R10-23 TIMEOUT.** Qué anda: la prueba `CU28AnulacionTimeoutTest` (3 niveles) está escrita y fue ROJA
