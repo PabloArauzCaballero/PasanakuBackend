@@ -4,12 +4,18 @@
 abstract final class TextosDelOrdenDeCobro {
   static const titulo = 'Orden de cobro';
 
-  /// `OrdenDeCobro.criterio = CALIFICACION`. La regla (mejor primero, sin historial al
-  /// final, empate por fecha de ingreso) es la que describe el contrato.
+  /// `OrdenDeCobro.criterio = CALIFICACION`. Decisión P-19 de Pablo (2026-12-02), tal como
+  /// la implementa EJEC-11 (`OrdenPorCalificacion`, `DesempateSorteado`): quien tiene
+  /// historial va por su calificación; entre quienes no lo tienen decide un sorteo
+  /// verificable (ni la fecha de ingreso ni el cupo); el empate entre quienes sí tienen
+  /// historial sigue por fecha de ingreso (ambigüedad A8 de EJEC-11, sin decidir).
+  /// No se le promete a nadie una posición: se explica la regla.
   static const porCalificacion =
       'Se fijó al iniciar el grupo con la calificación de cada integrante: cobra '
-      'primero quien tiene mejor calificación. Quien todavía no tiene historial va al '
-      'final y, si dos quedan iguales, va primero quien entró antes al grupo.';
+      'primero quien tiene mejor calificación. Quien todavía no tiene historial no '
+      'compite con un puntaje: su lugar salió de un sorteo verificable, después de '
+      'quienes ya tienen historial. Si dos con historial quedan iguales, va primero '
+      'quien entró antes al grupo.';
 
   /// Grupos ordenados antes del 2026-12-02 con el método anterior: conservan su orden.
   static const metodoAnterior =
@@ -27,9 +33,12 @@ abstract final class TextosDelOrdenDeCobro {
   static const soloVos =
       'Solo vos ves tu calificación. Los demás ven el orden, nunca los puntajes.';
   static String miTurno(int turno) => 'Tu turno: $turno';
+  /// P-19: sin historial, el lugar entre quienes tampoco lo tienen sale de un sorteo
+  /// verificable. No se promete una posición («vas al final» lo hacía).
   static const sinHistorial =
-      'Todavía no tenés historial de pagos en AportaYa, por eso vas al final del '
-      'orden. No es una sanción: tu calificación se arma aportando a tiempo.';
+      'Todavía no tenés historial de pagos en AportaYa. Tu lugar entre quienes '
+      'tampoco lo tienen salió de un sorteo verificable. No es una sanción: tu '
+      'calificación se arma aportando a tiempo.';
   static const calificacionAlIniciar = 'Tu calificación al iniciar el grupo';
   static const queLaExplica = 'Qué la explica';
 
