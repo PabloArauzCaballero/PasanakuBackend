@@ -1,0 +1,12 @@
+# CU25RolRealTest antes (base bb3c621b0) vs CU25RolRealTest + CU25DescargoRolRealTest (ejec17 3ba28bccd)
+antes tests=9 assertThat=21 (incluye 1 import) lineas=366
+rr    tests=3 assertThat=7  (incluye 1 import) lineas=203
+dr    tests=6 assertThat=15 (incluye 1 import) lineas=245
+=> 9 = 3+6 ; 20 = 6+14 aserciones assertThat ; assertThatThrownBy 4 = 0+4
+# cuerpo de cada @Test (DisplayName + cuerpo) comparado normalizando espacios: 9/9 IDENTICOS
+resolverConElRolReal True · resolucionesSimultaneas True · presentacionesSimultaneas True
+elImputadoPresentaSuDescargo True · otroParticipanteNoLoVe True · elImputadoNoSeResuelveASiMismo True
+elImputadoNoSeAutoAcepta True · nadieLeeLoAjeno True · rechazaRGAR16 True
+# ayudantes: todos identicos salvo conDescargo(), cuya diferencia es solo un comentario partido y argumentos en lineas separadas (spotless)
+# @Test en servicios/garantia/src/test: base 172 · ejec17 172
+# src/main tocado (git diff -w): CU29DevolverFondo.java comentario partido; FondoRepositorio.java linea en blanco quitada. BarridoTest y umbrales: no tocados.
