@@ -110,6 +110,13 @@ Future<List<String>> _montar(
           return const Scaffold(body: Text('destino'));
         },
       ),
+      GoRoute(
+        path: '/pasanaku/sorteos/:id/verificar',
+        builder: (c, s) {
+          visitadas.add(s.uri.path);
+          return const Scaffold(body: Text('destino'));
+        },
+      ),
     ],
   );
   await tester.pumpWidget(

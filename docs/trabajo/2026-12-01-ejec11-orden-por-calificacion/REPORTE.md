@@ -1,4 +1,4 @@
-> **AVANCE: 50 / 54 — 92,6 %.** H10 abierto (relevo d, sesión de nube 2026-12-02): correcciones del informe REV-11 (FAIL: 2 Alta, 3 Media) y R7-31; 5/9 microtareas de H10 HECHO. Peldaño del trabajo: **TESTED** en `grupos`; front y app **WRITTEN** hasta cerrar H10.S3.
+> **AVANCE: 51 / 54 — 94,4 %.** H10 abierto (relevo d, sesión de nube 2026-12-02): correcciones del informe REV-11 (FAIL: 2 Alta, 3 Media) y R7-31; 6/9 microtareas de H10 HECHO. Peldaño del trabajo: **TESTED** en `grupos`; front y app **WRITTEN** hasta cerrar H10.S3.
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
@@ -72,6 +72,30 @@
 | H10.S1.M3 | R11H9-05 (Media) | `PERMUTA` y `REPETIR_SORTEO` fuera del contrato de acuerdos (`EntradaAcuerdo.tipo` y el filtro `tipo` del listado), `PERMUTA_TURNOS` fuera de `TipoDeAcuerdo` y del `.puml` (`TipoAcuerdo`) → `ck_acuerdo_tipo` regenerado sin él; CU-63 al día. Proponer `PERMUTA`, `REPETIR_SORTEO` o `PERMUTA_TURNOS` → 400 sin llegar al caso de uso | `generar_ddl.py` + `aplicar.sql` ×2 + `./gradlew :servicios:grupos:test :servicios:grupos:webTest` | rc 0 ×2 · humo 165/0 · test 134/134 · webTest 180/180 · `evidencia/h10-s1-m3-permuta.txt` |
 | H10.S1.M4 | R7-31 (Media, REV-7) | El consumidor de garantía en `grupos` (`HechosPorHttp.restriccion` → `aRestriccion`) lee `RestriccionVigente` 1.5.0: con `montoQueLaLevanta: null` (deudas en más de una moneda) la persona queda **restringida sin monto** (no se suman monedas) y CU-68 responde **AP-CU68-01** sin `montoQueLaLevanta` en el detalle; un monto ilegible o un null incoherente también fallan cerrado; 1.4 sin campos nuevos sigue igual. Prueba de contrato del lado consumidor con el payload 1.5.0 (con y sin monto) contra el cliente real | `./gradlew :servicios:grupos:contractTest` + `:servicios:grupos:integrationTest --tests '*CU68*'` | contractTest 10/10 (`HechosRestriccionGarantiaContratoTest` 7/7) · CU68* 64/64 · sin el arreglo 3/7 fallan con la NPE de R7-31 · `evidencia/h10-s1-m4-r7-31.txt` |
 | H10.S3.M1 | R11H9-01a (Alta, parte simulado) | `generar-ejemplos.mjs` borra los ejemplos de operaciones que el contrato ya no tiene (las 6 de sorteo/permuta/subasta); `consultarDetalleDelGrupo` y `firmarReglamentoDelGrupo` regenerados sin `puedeSortear`/`grupoConformado`; agregado el ejemplo que faltaba de `consultarCalificacionesParaOrden` (H3) | `npx vitest run pruebas/ejemplos-contra-esquema.spec.ts` + `yarn workspace @aportaya/simulado test:front` | antes 8 fallos/396 → 391/391 · test:front 421/421 · lint rc 0 · `evidencia/h10-s3-m1-simulado.txt` |
+| H10.S3.M2 | R11H9-01b (Alta, parte app) | `apps/movil` sin las pantallas, entradas y campos del modelo de sorteo/permuta/modalidad (lista completa de archivos en «Archivos de `apps/movil` tocados (H10.S3.M2)»). La firma del reglamento ya no lee `grupoConformado` (P-17.3); el botón del detalle abre la verificación pública del sorteo de desempate cuando hay uno, y no existe «Iniciar sorteo». Cliente regenerado como la CI | `yarn workspace @aportaya/movil build` + `typecheck` + `lint` + `test:front` + `test:a11y` | antes 33 errores de `dart analyze`; después «No issues found!» · test:front 959/959 (3 TEST_BUG por el cambio, corregidos) · a11y 6/6 · `evidencia/h10-s3-m2-movil.txt` |
+
+### Archivos de `apps/movil` tocados (H10.S3.M2, autorizado por Pablo: solo usos de lo quitado)
+
+EJEC-3 trabaja `apps/movil` en `claude/mvp-ejec3-movil-ciclo`: al integrar, revisar estos archivos. `D` = borrado,
+`M` = modificado, `??`/`A` = nuevo.
+
+```text
+   M apps/movil/test/pasanaku/detalle_del_grupo_test.dart
+   M apps/movil/test/unidad/acceso_a_rutas_test.dart
+   M apps/movil/test/widget/crear_grupo_etapa_test.dart
+```
+
+- Borrados por ser el flujo retirado: la pantalla de sorteo del organizador (`pantalla_sorteo.dart` y sus partes
+  `pantalla_sorteo_vista.dart`, `pantalla_sorteo_orden.dart`, y lo que solo ella usaba: `orquesta_del_sorteo.dart`,
+  `anuncio_del_sorteo.dart`, `ruleta_del_sorteo.dart`, `orden_de_cobro.dart`), la permuta (`pantalla_permuta.dart`,
+  `dominio/cu62_solicitar_permuta.dart`), `dominio/cu60_sortear_turnos.dart` y la captura de la ruleta.
+- `dominio/paquete_del_sorteo.dart` es un traslado: `paqueteDelSorteoProvider` (CU-61, sigue vigente para el sorteo
+  de desempate de P-19) vivía en `cu60_sortear_turnos.dart`; lo usa `pantalla_turno.dart`.
+- Tests: el grupo «sorteo con la ruleta» de `detalle_del_grupo_test.dart` (4 pruebas del flujo retirado) se borró; la
+  prueba «con todos firmados el organizador ve Iniciar sorteo» se reemplazó por dos del modelo único (sin sorteo que
+  abrir antes de `/inicio`; con sorteo de desempate, abre la verificación pública). `exige_identidad_test.dart` mueve
+  `/pasanaku/turnos/permuta` a «inválido» (ya no exige ni existe). `acceso_a_rutas_test.dart` cuenta 41 rutas.
+  `crear_grupo_etapa_test.dart` pasa a 360×600 para seguir exigiendo que el selector se desmonte.
 
 ## A medias
 
