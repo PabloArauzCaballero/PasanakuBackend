@@ -87,16 +87,16 @@ en stack local o `BLOQUEADO` con evidencia; regresión `:servicios:notificacione
 ### H1.S1 — CU-80 completa el despacho (envío + cola)
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Plantilla por idioma base: `es` encuentra `es-BO` (prefiere exacto) | con la semilla real `es-BO`, CU-80 encuentra `APORTE_ACREDITADO_IN_APP` | `CU80CicloTest#plantillaRealEsBo` verde | TODO |
-| H1.S1.M2 | CU-80 crea `envio_notificacion` + `cola_envio` (clave = `(evento, destinatario, canal)`, partición D-2, proveedor por canal) y bandeja solo en IN_APP | un despacho IN_APP deja 1 envío PENDIENTE en `cola_envio` y 1 bandeja; uno PUSH no verificado deja 0 | `CU80CicloTest` + `CU80Test` verdes | TODO |
-| H1.S1.M3 | CU-80 `preparar` / `confirmar` / `cancelar` (notificación `CREADA` → `EN_COLA` o `CANCELADA`) | confirmar dos veces deja 1 envío; cancelar deja 0 envíos | `CU80CicloTest` verde | TODO |
+| H1.S1.M1 | Plantilla por idioma base: `es` encuentra `es-BO` (prefiere exacto) | con la semilla real `es-BO`, CU-80 encuentra `APORTE_ACREDITADO_IN_APP` | `CU80AvisosDelCicloTest#unAporteAplicado…` verde (rojo sin el fix) | HECHO (`evidencia/H1-S1-S2-cu80-avisos-del-ciclo.txt`) |
+| H1.S1.M2 | CU-80 crea `envio_notificacion` + `cola_envio` (clave = `(evento, destinatario, canal)`, partición D-2, proveedor por canal) y bandeja solo en IN_APP | un despacho IN_APP deja 1 envío PENDIENTE en `cola_envio` y 1 bandeja; uno PUSH no verificado deja 0 | `CU80AvisosDelCicloTest` + `CU80Test` verdes | HECHO (`evidencia/H1-S1-S2-cu80-avisos-del-ciclo.txt`) |
+| H1.S1.M3 | CU-80 `preparar` / `confirmar` / `cancelar` (notificación `CREADA` → `EN_COLA` o `CANCELADA`) | confirmar dos veces deja 1 envío; cancelar deja 0 envíos | `CU80AvisosDelCicloTest` verde | HECHO (`evidencia/H1-S1-S2-cu80-avisos-del-ciclo.txt`) |
 
 ### H1.S2 — Consumidor del ciclo
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `AvisosDelCiclo` (idempotente por `event_id` con `evento_consumido`) + `ConsumidorDeAvisosDelCicloKafka` (cobrado/aplicado/no_aplicado) | mismo evento dos veces ⇒ un efecto; aplicado antes que cobrado ⇒ excepción reintentable sin marcar consumido; mal formado ⇒ rechazo | `AvisosDelCicloTest` (Postgres real) verde | TODO |
-| H1.S2.M2 | Recorrido Kafka real: producir los dos eventos a un Kafka de Testcontainers con la app de notificaciones levantada ⇒ 1 fila en `cola_envio`, consumidor con rol `svc_notificaciones` | 1 envío; duplicado no suma | `AvisosDelCicloKafkaTest` verde | TODO |
-| H1.S2.M3 | Pacto de consumo `aportes-notificaciones-aporte-cobrado.json` y `nucleo-financiero-notificaciones-aporte-aplicado.json` leídos por el test del consumidor | el ejemplo del pacto se consume | test de pacto verde | TODO |
+| H1.S2.M1 | `AvisosDelCiclo` (idempotente por `event_id` con `evento_consumido`) + `ConsumidorDeAvisosDelCicloKafka` (cobrado/aplicado/no_aplicado) | mismo evento dos veces ⇒ un efecto; aplicado antes que cobrado ⇒ excepción reintentable sin marcar consumido; mal formado ⇒ rechazo | `CU80AvisosDelCicloTest` (Postgres real, rol `svc_notificaciones`) verde | HECHO (`evidencia/H1-S1-S2-cu80-avisos-del-ciclo.txt`) |
+| H1.S2.M2 | Recorrido Kafka real: producir los dos eventos a un Kafka de Testcontainers con la app de notificaciones levantada ⇒ 1 fila en `cola_envio`, consumidor con rol `svc_notificaciones` | 1 envío; duplicado no suma | `CU80AvisosDelCicloKafkaTest` verde | HECHO (`evidencia/H1-S2-M2-kafka-real-proceso.txt`) |
+| H1.S2.M3 | Pacto de consumo `aportes-notificaciones-aporte-cobrado.json` y `nucleo-financiero-notificaciones-aporte-aplicado.json` leídos por el test del consumidor | el ejemplo del pacto se consume | `ConsumidorDeAvisosDelCicloKafkaTest` (13) verde | HECHO (`evidencia/H1-S2-M3-pactos.txt`) |
 | H1.S2.M4 | Eventos sin destinatario (D-5) registrados, sin consumidor especulativo | registro en REPORTE con campos faltantes | revisión del REPORTE | TODO |
 
 ### H1.S3 — Recorrido en el stack local

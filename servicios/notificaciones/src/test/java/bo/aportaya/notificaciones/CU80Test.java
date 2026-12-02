@@ -27,13 +27,13 @@ class CU80Test extends BaseDeNotificaciones {
     private static final String CUERPO = "Hola {{nombre}}, tu aporte de {{monto}} vence pronto.";
 
     /**
-     * El proveedor de la bandeja, como lo siembra {@code 14-proveedores-externos.sql}: sin proveedor activo para el
+     * Un proveedor de la bandeja (codigo propio de esta clase: el contenedor es compartido): sin proveedor activo para el
      * canal el aviso no sale (CU-80 paso 5 exige un envio con proveedor, {@code envio_notificacion.proveedor_id NOT
      * NULL}).
      */
     @BeforeEach
     void proveedorDeLaBandeja() {
-        fixtura.proveedor("BANDEJA_INTERNA", "IN_APP", 1, new java.math.BigDecimal("0.0000"), 100, true);
+        fixtura.proveedor("BANDEJA_CU80TEST", "IN_APP", 1, new java.math.BigDecimal("0.0000"), 100, true);
     }
 
     @AfterEach

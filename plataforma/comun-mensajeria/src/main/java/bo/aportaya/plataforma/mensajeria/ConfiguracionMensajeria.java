@@ -74,7 +74,9 @@ public class ConfiguracionMensajeria {
     @ConditionalOnMissingBean
     @ConditionalOnBean(KafkaTemplate.class)
     public org.springframework.kafka.listener.CommonErrorHandler manejadorDeErroresKafka(
-            KafkaTemplate<Object, Object> kafka,
+            // <?, ?> y no <Object, Object>: Spring inyecta por tipo GENERICO, y una plantilla declarada con otros
+            // tipos (la de un servicio, la de una prueba) no casaria. El recuperador solo reenvia el registro tal cual.
+            KafkaTemplate<?, ?> kafka,
             @Value("${aportaya.kafka.reintentos.maximo:6}") int maximo,
             @Value("${aportaya.kafka.reintentos.espera-inicial:PT1S}") Duration esperaInicial,
             @Value("${aportaya.kafka.reintentos.espera-maxima:PT30S}") Duration esperaMaxima) {
