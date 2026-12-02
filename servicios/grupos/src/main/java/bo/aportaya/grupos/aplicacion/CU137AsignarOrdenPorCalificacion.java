@@ -1,8 +1,12 @@
 package bo.aportaya.grupos.aplicacion;
 
+import bo.aportaya.grupos.dominio.DesempateSorteado;
 import bo.aportaya.grupos.dominio.OrdenPorCalificacion;
+import bo.aportaya.grupos.dominio.SnapshotDeSorteo;
+import bo.aportaya.grupos.infraestructura.SorteoRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Ids;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -28,8 +32,12 @@ import org.springframework.stereotype.Component;
  *   <li>Lee el plantel: los cupos OCUPADO ya renumerados, con su titular y su fecha de ingreso.
  *   <li>Sin respuesta de transparencia: {@code AP-CU137-01}; un ocupante sin calificacion (entro alguien entre la
  *       consulta y la transaccion): {@code AP-CU137-02}. Ninguno de los dos ordena con un hueco.
- *   <li>Ordena ({@link OrdenPorCalificacion}): mejor puntaje primero, sin historial al final, empate por fecha de
- *       ingreso y despues por numero de cupo.
+ *   <li>Sortea el plantel con el protocolo verificable de CU-60 ({@link DesempateSorteado}, decision P-19): semilla de
+ *       azar criptografico, compromiso atado al snapshot del plantel, calendario y reglas, y Fisher-Yates. Queda en
+ *       {@code grupos.sorteo_turnos} (REVELADO, con la semilla publica) y {@code grupos.snapshot_sorteo}, asi que se
+ *       verifica con el mismo paquete de CU-61.
+ *   <li>Ordena ({@link OrdenPorCalificacion}): mejor puntaje primero; sin historial al final y, entre ellos, en el
+ *       orden del sorteo; empate con historial por fecha de ingreso y despues por numero de cupo.
  *   <li>Crea un turno por periodo con {@code criterio_asignacion = 'REPUTACION'} y la FOTO de la calificacion usada por
  *       cada cupo ({@code grupos.calificacion_turno}, append-only, R-GRP-21): el puntaje de transparencia se reescribe
  *       al recalcular, la foto no.
@@ -45,9 +53,13 @@ public class CU137AsignarOrdenPorCalificacion {
     public static final String CRITERIO = "REPUTACION";
 
     private final Outbox outbox;
+    private final SorteoRepositorio sorteos;
+    private final Ids ids;
 
-    public CU137AsignarOrdenPorCalificacion(Outbox outbox) {
+    public CU137AsignarOrdenPorCalificacion(Outbox outbox, SorteoRepositorio sorteos, Ids ids) {
         this.outbox = outbox;
+        this.sorteos = sorteos;
+        this.ids = ids;
     }
 
     /** Los titulares de los cupos OCUPADO del grupo: a quienes hay que pedirles la calificacion. */
@@ -64,7 +76,8 @@ public class CU137AsignarOrdenPorCalificacion {
             UUID grupoId,
             Optional<Map<UUID, OrdenPorCalificacion.Calificacion>> calificaciones,
             OffsetDateTime ahora,
-            UUID correlacion) {
+            UUID correlacion,
+            UUID ejecutadoPor) {
         if (dsl.fetchOne("SELECT 1 FROM grupos.turno WHERE grupo_id = ? LIMIT 1", grupoId) != null) {
             // Un grupo que se inicia no tiene turnos: si los tiene, el estado esta roto y no se reordena nada.
             throw new IllegalStateException("El grupo " + grupoId + " ya tenia turnos al iniciarse.");
@@ -76,9 +89,16 @@ public class CU137AsignarOrdenPorCalificacion {
                             + " en unos minutos.");
         }
         List<OrdenPorCalificacion.Ocupante> plantel = plantel(dsl, grupoId);
+        // P-19: el sorteo se hace siempre, sobre el plantel completo (el paquete no dice quien no tiene historial), con
+        // el calendario recien generado y las reglas ya achicadas. La semilla, como en CU-60, es azar criptografico.
+        var snapshot = new SnapshotDeSorteo(
+                sorteos.plantelOcupado(dsl, grupoId),
+                sorteos.calendarioDelGrupo(dsl, grupoId),
+                sorteos.reglasDelGrupo(dsl, grupoId));
+        DesempateSorteado desempate = DesempateSorteado.sortear(ids.nuevo().toString() + ids.nuevo(), snapshot);
         List<OrdenPorCalificacion.Asignado> orden;
         try {
-            orden = OrdenPorCalificacion.ordenar(plantel, calificaciones.get());
+            orden = OrdenPorCalificacion.ordenar(plantel, calificaciones.get(), desempate.cuposEnOrden());
         } catch (IllegalArgumentException hueco) {
             throw new ErrorDeNegocio(
                     CodigoError.de(137, 2), "El grupo cambio mientras se iniciaba. Intenta iniciarlo de nuevo.");
@@ -90,6 +110,7 @@ public class CU137AsignarOrdenPorCalificacion {
             throw new IllegalStateException(
                     "El grupo " + grupoId + " tiene " + periodos.size() + " periodos para " + orden.size() + " cupos.");
         }
+        publicarSorteo(dsl, grupoId, snapshot, desempate, ahora, correlacion, ejecutadoPor);
         BigDecimal montoEstimado = montoEstimado(dsl, grupoId, orden.size());
         for (OrdenPorCalificacion.Asignado a : orden) {
             dsl.execute(
@@ -108,6 +129,33 @@ public class CU137AsignarOrdenPorCalificacion {
         }
         PublicacionDeTurnos.emitir(dsl, outbox, grupoId, correlacion);
         return orden;
+    }
+
+    /**
+     * El sorteo queda como cualquier sorteo de CU-60 ya revelado: compromiso, snapshot con la semilla sellada y la
+     * semilla publica con la permutacion. Compromiso y revelado van en la misma transaccion porque el orden se fija en
+     * el inicio: protege contra cambiar el resultado despues (el compromiso es inmutable, R-GRP-05), no contra quien
+     * genera la semilla (la plataforma; el organizador no la elige ni la ve antes).
+     */
+    private void publicarSorteo(
+            DSLContext dsl,
+            UUID grupoId,
+            SnapshotDeSorteo snapshot,
+            DesempateSorteado desempate,
+            OffsetDateTime ahora,
+            UUID correlacion,
+            UUID ejecutadoPor) {
+        UUID sorteoId = sorteos.comprometer(
+                dsl,
+                grupoId,
+                desempate.hashComprometido(),
+                DesempateSorteado.ALGORITMO,
+                ejecutadoPor,
+                ahora,
+                Optional.empty(),
+                desempate.entropias());
+        sorteos.guardarSnapshot(dsl, sorteoId, grupoId, snapshot, desempate.semilla(), correlacion, ahora);
+        sorteos.revelar(dsl, sorteoId, desempate.semilla(), desempate.cuposEnOrden(), ahora);
     }
 
     private static void congelar(

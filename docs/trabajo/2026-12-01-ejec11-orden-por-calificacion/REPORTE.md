@@ -1,4 +1,4 @@
-> **AVANCE: 32 / 32 — 100 %.** Peldaño del trabajo: **TESTED** (no VERIFIED de punta a punta: `transparencia` y `grupos` no se ejercitaron juntos en el stack; ver «No cubierto»).
+> **AVANCE: 33 / 37 — 89,2 %.** Retomado el 2026-12-02 por la decisión P-19 de Pablo y B-56 (H8, 5 microtareas nuevas). Peldaño del trabajo: **TESTED** en lo cerrado; H8 en curso (ver «A medias»).
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
@@ -41,7 +41,13 @@
 | H7.S1.M6-M8 (REV-11, 3.ª pasada) | R11-14 `asignadoEn` sale del historial del grupo (igual para todos); R11-15 política `pol_calificacion_turno_auditor` (SELECT a `rol_auditor`) y sesión AUDITOR leen la foto, backoffice/cumplimiento no (lectura del auditor sujeta a R-SEG-02); R11-11 escenario gherkin en CU-20 para `CU20ModalidadTest`; R11-12 javadoc | regresión `--rerun-tasks` + `ci_pasos.sh` | BUILD SUCCESSFUL (grupos 130+181+365+2+3, transparencia 27+55+150+2+4) · FALLOS: ninguno |
 
 ## A medias
-Ninguna.
+### H8 — P-19 (sorteo verificable entre quienes no tienen historial) y B-56 (`titularUsuarioId`)
+- Qué anda: H8.S1.M1 — el átomo ordena a quienes no tienen historial por la posición en el sorteo verificable
+  (`DesempateSorteado`, que reusa `SorteoVerificable` de CU-60/CU-61); 9/9 + 5/5 (`evidencia/h8-m1-atomo.txt`).
+- Qué no anda / falta: H8.S1.M2 (inicio con el sorteo persistido, pruebas de integración), H8.S1.M3 (contrato y
+  documentación), H8.S2.M1 (B-56), H8.S3.M1 (regresión y `ci_pasos.sh`).
+- Dónde quedó: rama `claude/mvp-ejec11-orden-por-calificacion`; `CU137AsignarOrdenPorCalificacion` ya sortea y persiste
+  (compila), sin la prueba de integración todavía.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |

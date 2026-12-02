@@ -197,7 +197,8 @@ public class CU69IniciarGrupo {
                     grupoId,
                     calificadas,
                     ahora,
-                    UUID.fromString(ctx.traza().id()));
+                    UUID.fromString(ctx.traza().id()),
+                    ctx.usuarioId());
             return new Iniciado(grupoId, "CONFORMADO", ocupados, ocupados);
         });
     }

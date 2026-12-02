@@ -226,7 +226,9 @@ class CU137FallosYPrivacidadTest extends BaseDeCU137 {
                 transaccion,
                 apagada,
                 new bo.aportaya.grupos.aplicacion.CU137AsignarOrdenPorCalificacion(
-                        new bo.aportaya.plataforma.mensajeria.Outbox("grupos")));
+                        new bo.aportaya.plataforma.mensajeria.Outbox("grupos"),
+                        new bo.aportaya.grupos.infraestructura.SorteoRepositorio(),
+                        bo.aportaya.plataforma.dominio.Ids.seguros()));
         UUID clave = UUID.randomUUID();
         Map<String, Object> antes = grupo(grupo);
         long desde = System.nanoTime();
