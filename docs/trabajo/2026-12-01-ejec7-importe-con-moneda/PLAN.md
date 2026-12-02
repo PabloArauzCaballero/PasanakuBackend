@@ -148,3 +148,22 @@ regresión `--rerun-tasks`.
 | H5.S1.M3 | Prueba «tres fuentes»: billetera y mayor cuadran, y el evento hacia `aportes` está en el outbox en la misma transacción, con obligación y monto | PASS | `integrationTest --tests '*CU14ContraAsientoTest'` | HECHO (`tresFuentes` PASS: billetera 800 = mayor 800/800, 0 y 0; evento con obligación, monto y contra-asiento) |
 | H5.S1.M4 | Decisión de Pablo y estado intermedio (98.4) registrados en el REPORTE | REPORTE con la pregunta, las opciones y la ventana de inconsistencia | lectura + `plan_status.py` | HECHO (REPORTE H5: DECISION_REQUIRED de Pablo con 3 opciones + estado intermedio 98.4) |
 | H5.S1.M5 | Cierre: `ci_pasos.sh` + regresión `--rerun-tasks` | «FALLOS: ninguno» y todo en verde | salidas en `evidencia/H5-*` | HECHO (`evidencia/H5-ci-pasos.txt` «FALLOS: ninguno» @5bf84c13; `H5-regresion-servicio-rerun.txt` 745/745) |
+
+## H6 — Observaciones de REV-7, tercera vuelta (`claude/mvp-rev7-moneda` @ db790cca): R7-14..R7-17
+**Hechos (descubrimiento):** `transaccion_billetera.asiento_contable_id` no tiene UNIQUE (`sql/10_tablas/10_billetera_custodia/transaccion_billetera.sql:14`).
+`solicitud_reverso.estado` solo admite `SOLICITADA` y `EJECUTADA` (`ck_solicitud_reverso_estado`). En la base, R-AUD-06 solo
+exige `asiento_reversa_id <> id`: reversar un `REVERSO` está permitido y produce el inverso del contra-asiento.
+**Decisión técnica (R7-15):** si el asiento original ya tiene contra-asiento por otro camino (CU-24 directo o un evento),
+CU-14 lo **adopta**: no escribe otro (R-AUD-15) y enlaza el espejo a ese contra-asiento, siempre que no esté enlazado ya a
+otra transacción (R-BIL-33). Así el reverso termina `EJECUTADA` y la billetera se completa sin tocar el mayor. Se
+descarta un estado `RECHAZADA`, que exigiría cambiar el esquema de `solicitud_reverso` y dejaría la billetera sin reversar.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | R7-14 · R-BIL-33: `uq_transaccion_billetera_asiento` (único parcial sobre `asiento_contable_id`), por `Restricciones.md` → `generar_ddl.py` | un segundo enlace al mismo asiento lo rechaza la base | «rechaza por R-BIL-33» PASS | HECHO («rechaza por R-BIL-33» PASS, `H6-S1-M3-M4-dirigidas.txt`) |
+| H6.S1.M2 | R7-16 · chequeo de duplicados VERIFICABLE dentro de `aplicar`: un bloque `DO` antes de cada índice único nuevo (R-AUD-15, R-BIL-33) corta con un mensaje claro y el conteo | base con duplicados → `aplicar` falla con «R-AUD-15: … duplicados»; base limpia → pasa | `psql -f aplicar.sql` en los dos casos, salida pegada | HECHO (`evidencia/H6-S1-M2-chequeo-duplicados.txt`: corta con R-AUD-15 / R-BIL-33 + conteo; limpio pasa ×2) |
+| H6.S1.M3 | R7-15 · CU-14 adopta el contra-asiento existente | asiento reversado antes por CU-24 directo → CU-14 `EJECUTADA`, 1 solo contra-asiento, espejo enlazado | prueba dirigida | HECHO (adopción PASS; mutante M3 muerto por uq_asiento_contable_reversa_unica, `H4-mutantes.txt`) |
+| H6.S1.M4 | R7-17 · pruebas: reversa en USD con asiento · restitución con asiento (sin espejo ni contra-asiento) · reverso de un REVERSO | 3 PASS (o razón registrada) | `integrationTest --tests '*CU14ContraAsientoTest'` | HECHO (USD, restitución con asiento y reverso de un REVERSO: 3 PASS) |
+| H6.S1.M5 | Cifras citadas 195 → 196 restricciones y criterios gherkin de CU-14 | 6, 6b y 6d exit 0 | `ci_pasos.sh` | HECHO (6, 6b y 6d exit 0; cifras 195 → 196) |
+| H6.S1.M6 | Cierre: `ci_pasos.sh` «FALLOS: ninguno» + regresión `--rerun-tasks` + REPORTE + aviso | todo en verde | `evidencia/H6-*` | HECHO (`evidencia/H6-ci-pasos.txt` «FALLOS: ninguno» @d42c70a6; `H6-regresion-servicio-rerun.txt` 750/750) |

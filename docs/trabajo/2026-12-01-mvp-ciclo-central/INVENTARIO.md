@@ -12,6 +12,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 ### Estado de la rama de integración
 | Rama | Estado | Pasos de CI sobre el conjunto |
 |---|---|---|
+| EJEC-7 `6e035c79` (REV-7 4.ª pasada PASS, @1de707bb; R7-18 Baja abierta) | integrada (cifras 201→202 reales por `verificar_seguridad.py`) | `evidencia/integracion-11-ci-pasos.txt` «FALLOS: ninguno»; `evidencia/integracion-11-esquema-x2.txt` ×2 exit 0, 463 tablas |
 | EJEC-7 `845f4682` | integrada | `evidencia/integracion-2-ci-pasos.txt`: 15/15 exit 0 |
 | EJEC-2 `d62d82335` | integrada | idem |
 | EJEC-7 `8f48d8ce` (B-47) | integrada (conflicto de cifras 200/195 → 201 reales) | `evidencia/integracion-10-ci-pasos.txt` 15/15; `evidencia/integracion-10-esquema-x2.txt` |
@@ -75,6 +76,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 | B-33 | `entregas` escribe `entidadFinanciera` en el MDC (`usr=`): dato financiero en logs (90.2.1) | EJEC-3 | S1 | EJEC-10 |
 | B-34 | **Hecho por EJEC-10 @ 66a6bcc7 (`GET /entregas/mi-cobro`, entregas 2.4.0), pendiente REV-10.** Falta la lectura del beneficiario de su propia entrega (`GET /entregas/mi-cobro` → 404); la app no puede mostrar «Cobrar mi turno» real | EJEC-3 | S1 | EJEC-10 |
 | B-35 | El tópico de revocación no está en `listar_topicos.py` | EJEC-3 | S3 | EJEC (plataforma) |
+| B-54 | R7-18 (Baja): al adoptar un contra-asiento existente no se verifica que sea el inverso exacto (solo alcanzable escribiendo la base por fuera de CU-24) | REV-7 | S3 | EJEC-7 |
 | B-53 | **Las colas muertas (`<tópico>.DLT`) no existen en TEST/CI/ensayo (auto-create apagado): un fallo no reintentable detiene todo el tópico** (REV-12, R12-01); reproceso en bucle (R12-12); traza sin validar por Kafka (R12-03); RECARGO_MORA avisado como aporte (R12-04) | REV-12 | S1 | EJEC-12 |
 | B-52 | Los eventos de grupo iniciado, cuota/recordatorio y entrega no traen al USUARIO destinatario (`participanteId` no es usuario), así que no se pueden notificar; `aportes` no publica grupo ni periodo («(sin dato)» en el aviso). Criterio técnico propuesto: agregar `usuarioId` (y grupo/periodo) de forma ADITIVA en el payload del productor (98.1.3), no consultas HTTP por mensaje | EJEC-12 | S1 | EJEC (productores grupos/aportes/entregas, cuando se liberen esas ramas) |
 | B-42 | **Hecho en parte por EJEC-12 @ 250eada37 (aporte acreditado de punta a punta, confirmado con aporte_aplicado); el resto bloqueado por B-52. B-28, B-13 y B-41 hechos. Pendiente REV-12.** **En curso: EJEC-12 (con B-28 plataforma Kafka, B-13 cola muerta, B-41).** **Nada encola notificaciones**: `ponerEnCola` no tiene llamador en `src/main` (EJEC-9). Aunque el despacho ya funciona, ningún evento del ciclo genera notificaciones reales (avisos de cuota, entrega, etc.) | EJEC-9 | S1 | EJEC (notificaciones, próximo lugar) |

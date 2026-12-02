@@ -1,6 +1,6 @@
 # Reporte — EJEC-7 · Importe con moneda en el contrato de nucleo-financiero (UX-P-02)
 
-> **AVANCE: 30 / 31 — 96,8 %.** B-47 + R5-17: el reverso de CU-14 escribe el contra-asiento en la misma transacción que el espejo (R-AUD-15 impide un segundo), y `transaccion_reversada` lleva a `aportes` la obligación, el importe y el contra-asiento. Regresión 745/745 con `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno». Peldaño `TESTED`. Abierto, como DECISION_REQUIRED de Pablo: qué pasa con la cuota pagada y revertida en `aportes` (hoy sigue `PAGADO`, estado intermedio declarado) y los contra-asientos retroactivos en datos reales.
+> **AVANCE: 36 / 37 — 97,3 %.** B-47 + R5-17 + REV-7 R7-14..R7-17: el reverso escribe (o adopta) su contra-asiento en la misma transacción; R-AUD-15 y R-BIL-33 sostienen el 1:1 en la base, con chequeo de duplicados dentro de `aplicar`; `transaccion_reversada` lleva a `aportes` la obligación. Regresión 750/750 con `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno». Peldaño `TESTED`. Abierto (DECISION_REQUIRED, Pablo): la cuota pagada y revertida en `aportes`, los contra-asientos retroactivos en datos reales y si se permite reversar un REVERSO.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec7-importe-con-moneda` (base `dev` `da44e755`)
 - Peldaño de evidencia alcanzado: backend `TESTED` (dirigidos + regresión completa del servicio contra Postgres real +
@@ -385,3 +385,28 @@ Desde que el reverso se ejecuta hasta que `aportes` consuma el evento (hoy: **nu
 obligación sigue `PAGADO` mientras billetera y mayor ya devolvieron el dinero. La UI de aportes muestra una cuota
 pagada cuyo dinero fue devuelto. La ventana se cierra cuando exista el consumidor. No hay riesgo de dinero duplicado: el
 mayor y la billetera, que son la fuente de verdad del saldo (91.1.5), ya están cuadrados.
+
+---
+
+# H6 — Observaciones de REV-7, tercera vuelta (R7-14..R7-17), commit `068f2338`
+
+| ID | Qué se hizo | Evidencia |
+|---|---|---|
+| R7-14 | **R-BIL-33** (`docs/Restricciones.md` → `generar_ddl.py`): `uq_transaccion_billetera_asiento`, único parcial sobre `transaccion_billetera.asiento_contable_id`. El 1:1 entre billetera y mayor ya no depende de cuántos escritores haya. `erroresCatalogo`: `uq_transaccion_billetera_asiento=R-BIL-33`. | «rechaza por R-BIL-33» PASS (`H6-S1-M3-M4-dirigidas.txt`) |
+| R7-15 | Si el asiento ya tiene contra-asiento por otro camino, **CU-14 lo adopta**: no escribe otro, enlaza el espejo a él y la solicitud termina `EJECUTADA`, en vez de quedar trabada en `SOLICITADA` con la billetera sin reversar. Si dos caminos compiten a la vez, el que pierde choca con R-AUD-15, todo se revierte y la reautorización cae en la adopción. Se descartó un estado `RECHAZADA`: exigía cambiar el esquema de `solicitud_reverso` y dejaba la billetera divergente. | adopción PASS; mutante M3 (sin adopción) muerto por `uq_asiento_contable_reversa_unica` (`H4-mutantes.txt`) |
+| R7-16 | Chequeo de duplicados **dentro de `aplicar`**: un bloque `DO` antes de cada índice único nuevo corta con `R-AUD-15: N asiento(s) con más de un contra-asiento…` o `R-BIL-33: N asiento(s) enlazados por más de una transacción…`, más la consulta que los lista. | `H6-S1-M2-chequeo-duplicados.txt`: dev → duplicado sintético → `exit=3` con el mensaje (×2); sin duplicados `exit=0`, crea los 2 índices; 2.ª aplicación `exit=0` |
+| R7-17 | Pruebas: **USD** (contra-asiento y evento en USD, cuadre 0/0) · **restitución con asiento** (ni espejo ni contra-asiento; billetera y mayor sin cambios; la deuda va por `restitucion_requerida`) · **reverso de un REVERSO** (contra-asiento del contra-asiento, igual al original; neto = efecto del aporte). | `CU14ContraAsientoTest` 11/11 |
+
+Cifras citadas: 195 → 196 restricciones (`planes/00`, `05`, `06`, `docs/Seguridad.md`).
+
+**Cierre H6:** regresión `--rerun-tasks` (código de `068f2338`): test 109, webTest 113, integrationTest 528 → **750/750**,
+0 skip (`evidencia/H6-regresion-servicio-rerun.txt`). `ci_pasos.sh` sobre `d42c70a6` con árbol limpio: **«FALLOS: ninguno»**
+(`evidencia/H6-ci-pasos.txt`). 4b `erroresCatalogo`: `uq_transaccion_billetera_asiento=R-BIL-33`.
+
+Decisión registrada: **reversar un REVERSO** está permitido hoy (CU-14 solo exige `APLICADA`; en la base R-AUD-06 solo pide
+`asiento_reversa_id <> id`) y produce el efecto contable y de billetera correcto (re-aplica la operación). Si negocio
+prefiere prohibirlo, se rechaza en `exigirReversable` con `AP-CU14-01`. Confirmar con: Pablo.
+
+**Error mío, declarado:** el primer intento del mutante M3 no se aplicó (spotless había reformateado la línea y el patrón
+no la encontró) y su «BUILD SUCCESSFUL» llegó a anotarse en `H4-mutantes.txt`. Lo borré antes de commitear y repetí con
+`grep -c MUTANTE = 1` antes de correr; el resultado válido es el que figura.

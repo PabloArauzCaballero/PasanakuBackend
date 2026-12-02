@@ -237,9 +237,16 @@ public class CU14ReversarTransaccion {
         // B-47 · el contra-asiento PRIMERO (como ConsumoDeAportes): el espejo nace ya enlazado a el, porque el libro es
         // append-only y enlazarlos despues exigiria un UPDATE. Misma transaccion: si algo falla, no queda ninguno.
         // La glosa no copia el motivo (texto libre del operador): nombra la solicitud, que es lo trazable.
-        Optional<UUID> contraAsiento = original.asientoId().map(asiento -> mayor.reversar(
-                        dsl, asiento, "CU-14 " + solicitud.tipo() + ", solicitud " + solicitud.id(), ctx)
-                .asientoId());
+        // R7-15: si el asiento ya tiene contra-asiento (alguien lo reverso por otro camino), se ADOPTA ese: el mayor
+        // ya esta corregido y un segundo inverso lo rechazaria R-AUD-15. El espejo lo enlaza y la billetera se
+        // completa;
+        // la solicitud termina EJECUTADA en vez de quedar trabada. Si dos caminos compiten a la vez, el que pierde
+        // choca
+        // con R-AUD-15, todo se revierte y el reintento cae aca. R-BIL-33 impide que dos espejos compartan el contra.
+        Optional<UUID> contraAsiento = original.asientoId()
+                .map(asiento -> reversos.contraAsientoDe(dsl, asiento).orElseGet(() -> mayor.reversar(
+                                dsl, asiento, "CU-14 " + solicitud.tipo() + ", solicitud " + solicitud.id(), ctx)
+                        .asientoId()));
 
         // La clave del libro sale de la solicitud: autorizar dos veces no puede asentar dos veces.
         UUID transaccionReverso = libro.registrarVinculada(
