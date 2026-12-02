@@ -27,6 +27,7 @@ export 'package:aportaya_cliente_entregas/src/model/entrada_puja.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrada_registro_cuenta.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrada_respuesta_desembolso.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrada_subasta.dart';
+export 'package:aportaya_cliente_entregas/src/model/entrada_verificacion_operador.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrega_en_lista.dart';
 export 'package:aportaya_cliente_entregas/src/model/error.dart';
 export 'package:aportaya_cliente_entregas/src/model/estado_de_entrega.dart';
@@ -56,6 +57,7 @@ export 'package:aportaya_cliente_entregas/src/model/salida_orden_desembolso.dart
 export 'package:aportaya_cliente_entregas/src/model/salida_puja.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_registro_cuenta.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_verificacion_cuenta.dart';
+export 'package:aportaya_cliente_entregas/src/model/salida_verificacion_operador.dart';
 export 'package:aportaya_cliente_entregas/src/model/verificar_cuenta_destino_request.dart';
 export 'package:aportaya_cliente_entregas/src/model/vista_de_entrega.dart';
 export 'package:aportaya_cliente_entregas/src/model/vista_de_oferta.dart';
