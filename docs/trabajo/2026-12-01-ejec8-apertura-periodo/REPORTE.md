@@ -1,4 +1,4 @@
-> **AVANCE: 64 / 66 — 97,0 %.** H11 (sexta pasada de REV-8) EN CURSO: **R8-27 corregido a nivel TESTED** (A3 de REV-8 rojo en HEAD, verde después; A1/A2/A4 verdes); R8-28 declarado manual; regresión `aportes` `--rerun-tasks` BUILD SUCCESSFUL (95+229+121+4, 0 fallos). Falta `ci_pasos.sh`. Única microtarea no hecha de H1–H10: H7.S1.M2 DESCARTADO.
+> **AVANCE: 65 / 66 — 98,5 %.** H11 (sexta pasada de REV-8, nube 2026-12-02): **R8-27 (Media) corregido a nivel TESTED** — el ataque A3 de REV-8 (reembolso aprobado sobre plata ya devuelta) rojo en HEAD y verde después, con la precondición en la escritura; A1/A2/A4 verdes; R8-28 (Baja) declarado manual. Regresión `aportes` `--rerun-tasks` BUILD SUCCESSFUL (95+229+121+4, 0 fallos) y `ci_pasos.sh` 15/15 «FALLOS: ninguno». Única microtarea no hecha: H7.S1.M2 DESCARTADO. **Pendiente de REV-8, no autoaprobado.**
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
@@ -11,7 +11,7 @@
   - Recorrido del ciclo central: **VERIFIED_FUNCTIONAL** (sin UI; dos corridas con la misma tabla).
 
 
-## H11 — Sexta pasada de REV-8 (R8-27 Media; R8-28 Baja) — relevo d, nube 2026-12-02 — EN CURSO
+## H11 — Sexta pasada de REV-8 (R8-27 Media; R8-28 Baja) — relevo d, nube 2026-12-02 — pendiente REV-8
 
 - H11.S1.M1 HECHO: `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaConReembolsoSolicitado*'` en HEAD
   `8d185b3cb` → `6 tests completed, 2 failed` (A3 y segundo reembolso: «Expecting code to raise a throwable»), A1/A2/A4 verdes
@@ -28,6 +28,71 @@
 - H11.S3.M1 HECHO: `./gradlew --continue --rerun-tasks :servicios:aportes:test :servicios:aportes:integrationTest
   :servicios:aportes:webTest :servicios:aportes:testBarrido :servicios:aportes:check` → `BUILD SUCCESSFUL in 1m 50s`; test 95,
   integrationTest 229, webTest 121, testBarrido 4, 0 fallos (`evidencia/h11-regresion-aportes.txt`).
+- H11.S3.M2 HECHO: `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` → 15 pasos `exit=0`,
+  `FALLOS: ninguno` (`evidencia/h11-ci-pasos.txt`).
+
+Peldaño de H11: **TESTED** (dirigidos + regresión de `aportes` contra Postgres 16 real de Testcontainers). Sin cambios de
+esquema: `sql/` intacto (el paso 5 de `ci_pasos` confirma `generar_ddl.py` sin diff), no hay deriva que verificar. Sin
+contrato tocado: el código de error es el AP-CU19-01 existente (`CodigoError.de(19, 1)`), solo cambia el mensaje.
+
+### Evidencia (H11)
+
+```text
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaConReembolsoSolicitado*'   (HEAD 8d185b3cb, antes)
+CU14ReversaConReembolsoSolicitadoTest > rechaza · A3 secuencial: ... FAILED   Expecting code to raise a throwable.
+CU14ReversaConReembolsoSolicitadoTest > rechaza · un segundo reembolso ... FAILED   Expecting code to raise a throwable.
+6 tests completed, 2 failed                                         (evidencia/h11-r8-27-rojo.txt)
+
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU14*' --tests '*CU19*'                 (después)
+BUILD SUCCESSFUL in 28s · 61 tests, 0 fallos                        (evidencia/h11-r8-27-verde.txt)
+
+$ ./gradlew --continue --rerun-tasks :servicios:aportes:{test,integrationTest,webTest,testBarrido,check}
+BUILD SUCCESSFUL in 1m 50s · test 95 · integrationTest 229 · webTest 121 · testBarrido 4 · 0 fallos
+                                                                    (evidencia/h11-regresion-aportes.txt)
+$ bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh
+FALLOS: ninguno                                                     (evidencia/h11-ci-pasos.txt)
+```
+
+Base: Postgres 16 de Testcontainers (fresca por JVM); para `generateJooq`, `postgres:16` en 5433 con `sql/aplicar.sql` exit 0.
+Docker Hub respondió sin 429. Ninguna corrida descartada en H11.
+
+### Completado / A medias / Pendiente (H11)
+
+- Completado: H11.S1.M1, H11.S1.M2, H11.S2.M1, H11.S3.M1, H11.S3.M2 (5/5, salidas arriba).
+- A medias: ninguna.
+- Pendiente: revisión independiente de REV-8 sobre H11 (no autoaprobado); DECISION_REQUIRED A11-1 (abajo, Pablo).
+
+### Dinero (regla 91.6) en H11
+
+- Asientos: H11 no genera asientos; `aportes` no toca el mayor (lo escribe `nucleo`). La corrección **impide** un movimiento
+  (`aportes.reembolso_ejecutado`) que habría sacado plata ya devuelta.
+- Idempotencia: la marca por pago va por `Consumidos.registrar` (`ON CONFLICT DO NOTHING` sobre la clave única); test
+  `segundoReembolsoTampoco`: la reversa llega dos veces con otro evento → 1 sola marca.
+- Cuadre: A3 deja `monto_pagado=500.00`, cuota `PAGADO`, 0 filas de historial del reembolso y 0 `reembolso_ejecutado`.
+- Reversa: sin cambio (la aplica `nucleo`); el reproceso tras destrabar sigue en `CU14ReversaNoAplicadaTest` verde.
+- Redondeo: no aplica (no se calcula ningún importe nuevo).
+
+### No cubierto (H11)
+
+- Stack de 16 servicios no re-corrido; listener Kafka real no ejercitado (los tests llaman `procesar` directo).
+- Una solicitud **nueva** sobre un pago marcado todavía se registra como SOLICITADO (no mueve plata; su aprobación se
+  rechaza, test `segundoReembolsoTampoco`). No se bloqueó en `solicitar` por el límite de 300 líneas de `PagoRepositorio`.
+- La regresión corre como superusuario `pasanaku`: el INSERT de la marca en `aportes.evento_consumido` con el rol
+  `svc_aportes` se apoya en el GRANT existente (mismo camino que las marcas de R8-24), no se ejercitó con el rol.
+
+### Riesgos residuales y deuda (H11)
+
+- Un reembolso SOLICITADO sobre un pago marcado queda vivo hasta que operaciones lo rechace: el sistema no puede rechazarlo
+  solo porque `historial_estado_reembolso.ejecutado_por` es NOT NULL con FK a usuario.
+- R8-28: destrabe 100 % manual; la fila `requiereRevision:true` de la bitácora no tiene fila de resolución.
+
+### Decisiones y ambigüedades (H11)
+
+- **A11-1 (DECISION_REQUIRED, Pablo)**: se mantuvo «un reembolso SOLICITADO bloquea la reversa (NO_REVERTIBLE)» y la defensa
+  va en la aprobación (opción 2 del INFORME). La alternativa (contar solo EJECUTADOS y dejar que la reversa se aplique) cambia
+  la decisión de negocio vigente y tres tests existentes; no se tomó sin confirmación.
+- Marca en `aportes.evento_consumido` con `id_evento = pagoId` y consumidor propio: tabla de `aportes`, append-only, sin esquema
+  nuevo; `aportes` no tiene SELECT sobre `comun.bitacora_evento`.
 
 ## H10 — Quinta pasada de REV-8 (R8-23, R8-24 Media; R8-25, R8-26 Baja) — relevo c, nube 2026-12-02 — pendiente REV-8
 
