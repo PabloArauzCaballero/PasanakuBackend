@@ -73188,6 +73188,7 @@
     "uq_tx_inversion_origen",
     "uq_tx_rescate_origen",
     "uq_tx_compra_mercado_origen",
+    "uq_transaccion_billetera_asiento",
     "ix_transaccion_ocurrida"
    ],
    "columnas": [
@@ -73619,7 +73620,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, ix_transaccion_ocurrida.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

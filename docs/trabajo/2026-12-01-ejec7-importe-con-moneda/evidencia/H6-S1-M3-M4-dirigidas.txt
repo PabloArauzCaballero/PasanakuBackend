@@ -1,0 +1,16 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU14ContraAsientoTest'   (rol svc_nucleo_financiero, app.rol BACKOFFICE; codigo con R7-14/R7-15)
+BUILD SUCCESSFUL in 48s
+BUILD SUCCESSFUL in 2s
+CU14ContraAsientoTest: tests=11 failures=0 errors=0 skipped=0
+   PASS · Dado un aporte reversado · Cuando se publica el reverso · Entonces billetera y mayor cuadran y el evento lleva a aportes la obligación, el importe y el contra-asiento
+   PASS · Dado un aporte cuyo grupo ya gastó el dinero · Cuando se reversa · Entonces se genera la restitución y ni la billetera ni el mayor se mueven
+   PASS · Dado un asiento que ya fue reversado por otro camino · Cuando se autoriza el reverso de su transacción · Entonces se adopta ese contra-asiento, el reverso queda ejecutado y el mayor sigue con uno solo
+   PASS · Dadas dos personas que autorizan el mismo reverso a la vez · Cuando las dos autorizaciones llegan juntas · Entonces una lo ejecuta, la otra se rechaza y queda un solo contra-asiento
+   PASS · Dado un reverso ya ejecutado · Cuando se reversa el reverso · Entonces el mayor y la billetera vuelven al efecto de la operación original
+   PASS · Dada una transferencia entre billeteras sin asiento en el mayor · Cuando se reversa · Entonces el espejo se escribe y no se inventa ningún asiento
+   PASS · rechaza por R-AUD-15: un segundo contra-asiento del mismo asiento lo rechaza la base, aunque no pase por CU-14
+   PASS · rechaza por R-BIL-33: una segunda transaccion de billetera enlazada al mismo asiento la rechaza la base
+   PASS · Dado un aporte en dólares con su asiento · Cuando se reversa · Entonces el contra-asiento y el evento van en USD
+   PASS · Dado un aporte con su asiento en el mayor · Cuando otra persona autoriza su reverso · Entonces el espejo en billetera y el contra-asiento en el mayor se escriben juntos y los dos libros cuadran
+   PASS · Dado un reverso ya ejecutado · Cuando se autoriza otra vez o se pide de nuevo · Entonces se rechaza y el mayor sigue con un solo contra-asiento
+TOTAL tests=11 fallidos=0

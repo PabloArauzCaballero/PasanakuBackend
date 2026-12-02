@@ -4,3 +4,10 @@ BUILD FAILED in 22s
    FAIL · compensa: la reversa del aporte es un CONTRA-ASIENTO y un REVERSO del libro; nada se edita y mayor y billeteras vuelven al punto de partida
 TOTAL tests=11 fallidos=2
 (M2 «sin contra-asiento» = el codigo de antes del fix: ya demostrado en H4-S1-M1-reproduccion-rojo.txt, 4 FAIL «Expected size: 1 but was: 0»)
+
+
+$ MUTANTE M3 (R7-15): CU-14 sin adopcion, siempre escribe un contra-asiento nuevo  (grep -c MUTANTE = 1)
+BUILD FAILED in 24s
+   FAIL · Dado un asiento que ya fue reversado por otro camino · Cuando se autoriza el reverso de su transacción · Entonces se adopta ese contra-asiento, el reverso queda ejecutado y el mayor sigue con uno solo
+TOTAL tests=11 fallidos=1
+unique constraint "uq_asiento_contable_reversa_unica
