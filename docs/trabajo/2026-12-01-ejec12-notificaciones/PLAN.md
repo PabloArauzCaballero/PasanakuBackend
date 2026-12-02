@@ -225,7 +225,7 @@ réplica de CI quedan sin rojos.
 ### H8.S5 — R12-15 (Media): el respaldo se decide al entregar, no al encolar
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H8.S5.M1 | CU-80 deja el canal de respaldo en espera (`CREADA`) mientras el externo elegido está en curso; CU-83: si el externo se envía, el respaldo queda `SUPRIMIDA` «Respaldo no necesario»; si termina en cola muerta, se confirma el siguiente de la cadena | PUSH a cola muerta ⇒ CORREO entra a `cola_envio`; PUSH enviado ⇒ CORREO `SUPRIMIDA` y 0 envíos | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Canales*"` | TODO |
+| H8.S5.M1 | CU-80 deja el canal de respaldo en espera (`CREADA`) mientras el externo elegido está en curso; CU-83: si el externo se envía, el respaldo queda `SUPRIMIDA` «Respaldo no necesario»; si termina en cola muerta, se confirma el siguiente de la cadena | PUSH a cola muerta ⇒ CORREO entra a `cola_envio`; PUSH enviado ⇒ CORREO `SUPRIMIDA` y 0 envíos | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Canales*"` | HECHO (`evidencia/H8-S5-M1-r1215-respaldo-al-entregar.txt`: CU80CanalesTest 5/5; CU80*+CU83* verdes) |
 
 ### H8.S6 — Cierre
 | ID | Microtarea | CA | DoD | Estado |

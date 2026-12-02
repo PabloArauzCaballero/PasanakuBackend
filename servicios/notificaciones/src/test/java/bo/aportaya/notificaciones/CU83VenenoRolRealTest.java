@@ -92,7 +92,8 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
                 Duration.ofMinutes(60),
                 Duration.ofMinutes(2),
                 proveedor,
-                new DataSourceTransactionManager(fuente));
+                new DataSourceTransactionManager(fuente),
+                CU83DespacharLote.RespaldoAlResolver.NINGUNO);
     }
 
     @AfterEach
