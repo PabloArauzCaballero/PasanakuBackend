@@ -1,0 +1,100 @@
+diff --git a/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json b/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+index 476ec8f8..41d68458 100644
+--- a/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
++++ b/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+@@ -1825,6 +1825,95 @@
+       ]
+     }
+   },
++  {
++    "id": "src-consultarCuotasDelPeriodo",
++    "servicio": "src",
++    "metodo": "GET",
++    "ruta": "/aportes/periodos/{periodoId}/cuotas",
++    "operationId": "consultarCuotasDelPeriodo",
++    "modulo": "src",
++    "cu": "CU-21",
++    "proposito": "Cuantas cuotas tiene generadas un periodo (CU-21)",
++    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa la reconciliacion de cuotas de `grupos` (B-15, R8-18) para detectar un periodo ABIERTO cuyas cuotas nunca nacieron (aviso de apertura perdido o expirado del broker) y volver a avisarlo. Exige la identidad de servicio `SERVICIO_GRUPOS`; una persona recibe 403. Respuesta minima: solo el id del periodo y cuantas obligaciones APORTE_PERIODICO vigentes (no anuladas) tiene; cero si no tiene ninguna. CU-21.",
++    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
++    "permiso": "REQUIERE_SESION",
++    "riesgo": "BAJO",
++    "sensible": false,
++    "pideSesion": true,
++    "idempotencia": false,
++    "tablasImpactadas": [],
++    "dtoEntrada": {
++      "nombre": "Parametros_consultarCuotasDelPeriodo",
++      "campos": [
++        {
++          "nombre": "periodoId",
++          "tipo": "string",
++          "requerido": true,
++          "validacion": "Ubicación: path",
++          "descripcion": "Parámetro periodoId"
++        }
++      ]
++    },
++    "dtoSalida": {
++      "nombre": "CuotasDelPeriodo",
++      "campos": [
++        {
++          "nombre": "periodoId",
++          "tipo": "string (uuid)",
++          "requerido": true,
++          "validacion": "@NotNull / Requerido",
++          "descripcion": "Campo periodoId de la operación"
++        },
++        {
++          "nombre": "generadas",
++          "tipo": "integer",
++          "requerido": true,
++          "validacion": "@NotNull / Requerido; Mín: 0",
++          "descripcion": "Obligaciones APORTE_PERIODICO vigentes (no anuladas) del periodo; cero si no tiene ninguna"
++        }
++      ]
++    },
++    "payloadEjemplo": {
++      "periodoId": "ejemplo-uuid"
++    },
++    "payloadRespuesta": {
++      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
++      "generadas": 0
++    },
++    "flujo": {
++      "id": "aporte-mora-cobertura",
++      "nombre": "Del aporte del período a la mora, el recargo, la cobertura y la recuperación",
++      "paso": "Paso operativo `consultarCuotasDelPeriodo`",
++      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
++      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
++      "decisiones": [
++        {
++          "codigo": "EXITO",
++          "http": 200,
++          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
++          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
++        },
++        {
++          "codigo": "AP-CU-21-01",
++          "http": 422,
++          "condicion": "Violación de regla de negocio o estado no válido.",
++          "siguiente": "Rechazo controlado con mensaje explicativo."
++        },
++        {
++          "codigo": "NO_AUTORIZADO",
++          "http": 401,
++          "condicion": "Token ausente, vencido o firma inválida.",
++          "siguiente": "Exige reautenticación en pantalla de ingreso."
++        },
++        {
++          "codigo": "ACCESO_DENEGADO",
++          "http": 403,
++          "condicion": "Rol o permiso insuficiente para esta operación.",
++          "siguiente": "Bloqueo por seguridad RBAC."
++        }
++      ]
++    }
++  },
+   {
+     "id": "src-consultarRecaudoDelPeriodo",
+     "servicio": "src",

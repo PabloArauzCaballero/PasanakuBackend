@@ -85,8 +85,8 @@
    "paso": "Documentos",
    "superficie": "Docs",
    "microtarea": "D-02 planes malformados",
-   "estado": "A MEDIAS",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H1.S2.M3",
@@ -101,7 +101,7 @@
    "paso": "1 Alta y KYC",
    "superficie": "Móvil",
    "microtarea": "alta y KYC del participante contra backend real",
-   "estado": "EN CURSO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -117,7 +117,7 @@
    "paso": "2 Grupo",
    "superficie": "Móvil",
    "microtarea": "crear o encontrar el grupo",
-   "estado": "EN CURSO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -133,7 +133,7 @@
    "paso": "3 Unirse",
    "superficie": "Móvil",
    "microtarea": "unirse y ocupar cupo",
-   "estado": "EN CURSO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -141,7 +141,7 @@
    "paso": "4 Orden por calificación",
    "superficie": "Móvil",
    "microtarea": "ver el orden de turnos (ya no por sorteo)",
-   "estado": "EN CURSO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -149,7 +149,7 @@
    "paso": "5 Aporte QR",
    "superficie": "Móvil",
    "microtarea": "pagar la cuota con QR simulado",
-   "estado": "EN CURSO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -165,7 +165,7 @@
    "paso": "6 Entrega",
    "superficie": "Móvil",
    "microtarea": "M-01 «Cobrar mi turno»: cuenta destino + entrega línea por línea (no existía)",
-   "estado": "EN CURSO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -173,7 +173,7 @@
    "paso": "6 Entrega",
    "superficie": "Portal admin",
    "microtarea": "M-02 autorizar → ejecutar → desembolso (no existía)",
-   "estado": "EN CURSO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -181,7 +181,7 @@
    "paso": "Calidad",
    "superficie": "Móvil",
    "microtarea": "F-01 matriz de capturas grupos/detalle",
-   "estado": "EN CURSO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -189,7 +189,7 @@
    "paso": "4 Orden por calificación",
    "superficie": "Móvil",
    "microtarea": "M-04 «esperando la primera cuota» y sorteo bloqueado",
-   "estado": "EN CURSO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -213,7 +213,7 @@
    "paso": "Calidad",
    "superficie": "Móvil",
    "microtarea": "Revisión UX anticipada de la app (REV-UX-1) y hallazgos aplicados",
-   "estado": "EN CURSO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -221,7 +221,7 @@
    "paso": "Calidad",
    "superficie": "Portal admin",
    "microtarea": "Revisión UX anticipada del portal (REV-UX-2) y hallazgos aplicados",
-   "estado": "EN CURSO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -229,23 +229,23 @@
    "paso": "5 Aporte QR",
    "superficie": "Backend",
    "microtarea": "B-15 apertura de los periodos 2..N (el periodo 1 ya paga en real)",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H2.S1.M23",
    "paso": "6 Entrega",
    "superficie": "Backend",
    "microtarea": "B-12 + B-20 entregas: separación autorizar/emitir, saldo retenido del servidor, step-up en el servidor, GET de entregas y retiros",
-   "estado": "EN CURSO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
    "id": "H2.S1.M22",
    "paso": "Dinero",
    "superficie": "Backend",
-   "microtarea": "B-10 los 15 importes sin moneda en otros servicios",
-   "estado": "TODO",
+   "microtarea": "B-10 los 15 importes sin moneda en otros servicios (EJEC-7b: cumplimiento, garantía, organizador, tarifas; aportes y grupos después)",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -277,7 +277,7 @@
    "paso": "4 Orden por calificación",
    "superficie": "Móvil",
    "microtarea": "R-02 retirar sorteo de la app y mostrar el criterio del orden",
-   "estado": "EN CURSO",
+   "estado": "A MEDIAS",
    "hecho": 0
   },
   {
@@ -292,7 +292,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 02:44 UTC"
+   "value": "2026-12-02 20:45 UTC"
   },
   {
    "label": "Origen",

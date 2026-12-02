@@ -213,7 +213,11 @@ public class ObligacionRepositorio {
 
     /** B-39 · las abiertas de un participante, (vencimiento, id) ascendente, despues del cursor si viene. */
     public List<ObligacionAPagar> abiertasDe(
-            DSLContext dsl, UUID participanteId, int limite, Optional<LocalDate> despuesDe, Optional<UUID> despuesDeId) {
+            DSLContext dsl,
+            UUID participanteId,
+            int limite,
+            Optional<LocalDate> despuesDe,
+            Optional<UUID> despuesDeId) {
         var vence = DSL.field("fecha_vencimiento", LocalDate.class);
         var id = DSL.field("id", UUID.class);
         var condicion = DSL.field("participante_id", UUID.class)
@@ -254,7 +258,6 @@ public class ObligacionRepositorio {
                 f.get("estado", String.class),
                 f.get("fecha_vencimiento", LocalDate.class));
     }
-
 
     public record Obligacion(
             UUID id,
