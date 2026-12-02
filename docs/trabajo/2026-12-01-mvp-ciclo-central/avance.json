@@ -277,7 +277,7 @@
    "paso": "4 Orden por calificación",
    "superficie": "Móvil",
    "microtarea": "R-02 retirar sorteo de la app y mostrar el criterio del orden",
-   "estado": "TODO",
+   "estado": "EN CURSO",
    "hecho": 0
   },
   {
@@ -292,7 +292,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 02:22 UTC"
+   "value": "2026-12-02 02:26 UTC"
   },
   {
    "label": "Origen",
