@@ -49,8 +49,7 @@ class GruposSolicitudesWebTest {
             """
             {"nombre":"Pasanaku del barrio","montoAporte":{"monto":"500.00","moneda":"BOB"},
              "periodicidad":"MENSUAL","cupos":10,"diaCobro":5,
-             "modalidadTurnos":"SORTEO_ALEATORIO","fechaDeInicio":"2026-05-01",
-             "permitePermutaDeTurnos":true}
+             "fechaDeInicio":"2026-05-01"}
             """;
 
     @Autowired

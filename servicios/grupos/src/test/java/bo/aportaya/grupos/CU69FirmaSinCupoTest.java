@@ -103,7 +103,7 @@ class CU69FirmaSinCupoTest extends BaseDeCU60 {
 
         var f = transaccion.execute(e -> firma.firmar(viejo, HASH, "127.0.0.1", de(organizador)));
 
-        assertThat(f.grupoConformado()).isFalse();
+        assertThat(f.estadoDelGrupo()).isEqualTo("ABIERTO_A_INSCRIPCION");
         var d = transaccion.execute(e -> detalle.consultar(viejo, de(organizador)));
         assertThat(d.integrantes())
                 .extracting(ConsultarDetalleDelGrupo.Integrante::estado)

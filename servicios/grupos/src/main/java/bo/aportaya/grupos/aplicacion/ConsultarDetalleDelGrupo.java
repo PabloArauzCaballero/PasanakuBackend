@@ -69,9 +69,6 @@ public class ConsultarDetalleDelGrupo {
             boolean soyOrganizador = Boolean.TRUE.equals(yo.get("es_organizador", Boolean.class));
             String estado = g.get("estado", String.class);
             UUID vigente = reglamento == null ? null : reglamento.get("id", UUID.class);
-            // ADR-059: el sorteo se retiro (POST /sorteo responde 410), asi que nadie puede sortear. El campo queda en
-            // el contrato, deprecado, siempre en false; el orden de cobro lo explica ordenDeCobro.
-            boolean puedeSortear = false;
             // Tambien firma quien quedo ACTIVO sin cupo mientras el grupo recibe integrantes: firmar le da uno.
             boolean sinCupo = !LecturasDelDetalle.tieneCupo(dsl, yo.get("id", UUID.class));
             boolean debeFirmar = "ACEPTADO_PENDIENTE_FIRMA".equals(yo.get("estado", String.class))
@@ -97,7 +94,6 @@ public class ConsultarDetalleDelGrupo {
                     g.get("cupos_ocupados", Integer.class),
                     soyOrganizador,
                     debeFirmar,
-                    puedeSortear,
                     reglamento == null ? null : reglamento.get("contenido", String.class),
                     reglamento == null ? null : reglamento.get("hash_contenido", String.class),
                     sorteo == null ? null : sorteo.get("id", UUID.class),
@@ -182,7 +178,6 @@ public class ConsultarDetalleDelGrupo {
             int cuposOcupados,
             boolean soyOrganizador,
             boolean debeFirmar,
-            boolean puedeSortear,
             String reglamentoTexto,
             String reglamentoHash,
             UUID sorteoId,
@@ -206,7 +201,6 @@ public class ConsultarDetalleDelGrupo {
                 int cuposOcupados,
                 boolean soyOrganizador,
                 boolean debeFirmar,
-                boolean puedeSortear,
                 String reglamentoTexto,
                 String reglamentoHash,
                 UUID sorteoId,
@@ -224,7 +218,6 @@ public class ConsultarDetalleDelGrupo {
                     cuposOcupados,
                     soyOrganizador,
                     debeFirmar,
-                    puedeSortear,
                     reglamentoTexto,
                     reglamentoHash,
                     sorteoId,
@@ -249,7 +242,6 @@ public class ConsultarDetalleDelGrupo {
                 int cuposOcupados,
                 boolean soyOrganizador,
                 boolean debeFirmar,
-                boolean puedeSortear,
                 String reglamentoTexto,
                 String reglamentoHash,
                 UUID sorteoId,
@@ -266,7 +258,6 @@ public class ConsultarDetalleDelGrupo {
                     cuposOcupados,
                     soyOrganizador,
                     debeFirmar,
-                    puedeSortear,
                     reglamentoTexto,
                     reglamentoHash,
                     sorteoId,

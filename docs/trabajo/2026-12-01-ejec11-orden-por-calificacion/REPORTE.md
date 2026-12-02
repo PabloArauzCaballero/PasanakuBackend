@@ -1,4 +1,4 @@
-> **AVANCE: 40 / 45 — 88,9 %.** H9 en curso (relevo b, sesión de nube 2026-12-02): H9.S1.M1 (P-17.2), H9.S2.M1 (rutas del sorteo fuera del contrato) y H9.S2.M2 (CU60Sortear, CU62Permutar, CU64TraspasoPorSubasta y lo que quedó muerto, borrados) HECHO. H1..H8 HECHO; H9 3/8.
+> **AVANCE: 41 / 45 — 91,1 %.** H9 en curso (relevo b, sesión de nube 2026-12-02): H9.S1.M1 (P-17.2), H9.S2.M1-M3 (rutas, casos de uso y campos del modelo de sorteo quitados) HECHO. H1..H8 HECHO; H9 4/8.
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 

@@ -10,13 +10,12 @@ import org.jooq.Record;
 /**
  * Como se decidio el orden de cobro del grupo.
  *
- * @param criterio {@code CALIFICACION} (ADR-059) o {@code SORTEO} (los grupos sorteados antes)
- * @param asignadoEn cuando se congelo la calificacion; nulo en un grupo sorteado
- * @param miCalificacion la de quien pregunta; nula si no es titular de un cupo con foto o si fue sorteo
+ * @param criterio siempre {@code CALIFICACION} (ADR-059): no hay grupos con orden por sorteo (Pablo, 2026-12-02)
+ * @param asignadoEn cuando se congelo la calificacion (el inicio del grupo)
+ * @param miCalificacion la de quien pregunta; nula si no es titular de un cupo con foto
  */
 public record OrdenDeCobro(String criterio, OffsetDateTime asignadoEn, MiCalificacion miCalificacion) {
     public static final String CALIFICACION = "CALIFICACION";
-    public static final String SORTEO = "SORTEO";
 
     /** Mi turno y la calificacion con que se decidio. Puntaje, version y fecha nulos sin historial. */
     public record MiCalificacion(
@@ -33,15 +32,10 @@ public record OrdenDeCobro(String criterio, OffsetDateTime asignadoEn, MiCalific
      * CU-137 · ADR-059 · Como se decidio el orden de cobro y, si fue por la calificacion, la de QUIEN PREGUNTA: su turno,
      * su puntaje congelado y los factores que lo explican. Nunca la de otro (regla 90.2.8): la foto se busca por el
      * participante de la sesion, asi que quien recibio un cupo por traspaso no ve la calificacion del titular anterior.
-     * Nulo mientras el grupo no tiene turnos. Los grupos sorteados antes conservan su orden y dicen {@code SORTEO}.
+     * Nulo mientras el grupo no tiene turnos. Un solo modelo (EJEC11 H9): todo turno nace del inicio (CU-137).
      */
     static OrdenDeCobro de(DSLContext dsl, UUID grupoId, UUID participanteId) {
-        var criterios = dsl.fetch("SELECT DISTINCT criterio_asignacion FROM grupos.turno WHERE grupo_id = ?", grupoId)
-                .map(r -> r.get(0, String.class));
-        if (criterios.isEmpty()) return null;
-        if (!criterios.contains(CU137AsignarOrdenPorCalificacion.CRITERIO)) {
-            return new OrdenDeCobro(OrdenDeCobro.SORTEO, null, null);
-        }
+        if (!dsl.fetchExists(dsl.selectOne().from("grupos.turno").where("grupo_id = ?", grupoId))) return null;
         // Dato del GRUPO, no de la persona: el instante del inicio en el historial de estados, el mismo con que se
         // congelaron las fotos. Asi lo ve igual quien no es titular de ninguna foto (la RLS se la oculta; REV-11
         // R11-14).

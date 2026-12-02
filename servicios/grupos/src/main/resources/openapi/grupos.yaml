@@ -918,7 +918,7 @@ paths:
         Desde 2.0.0 (ADR-059, 2026-12-02) la ultima firma YA NO conforma el grupo: con todos los cupos
         ocupados queda ABIERTO_A_INSCRIPCION y listo para iniciar (`puedoIniciar`); el unico paso a
         CONFORMADO es `iniciarGrupo`, que arma el calendario, abre la cuota 1 y fija el orden de cobro
-        por la calificacion. `grupoConformado` viaja siempre en false.
+        por la calificacion (P-17.3).
 
         Version nueva (2026-10-30): la misma operacion acepta la version vigente cuando quien ya es
         integrante ACTIVO no la tiene aceptada (la que publica `iniciarGrupo` al achicar). Manda el
@@ -1204,14 +1204,6 @@ components:
         periodicidad: { type: string, enum: [SEMANAL, QUINCENAL, MENSUAL, BIMENSUAL] }
         cupos:        { type: integer, minimum: 3, maximum: 40 }
         diaCobro:     { type: integer, minimum: 1, maximum: 28 }
-        modalidadTurnos:
-          type: string
-          enum: [SORTEO_ALEATORIO, ORDEN_DE_INGRESO, ACUERDO_MANUAL]
-          deprecated: true
-          description: >-
-            Deprecado en 2.0.0 y ya no obligatorio (ADR-059): el servidor lo ignora. El orden de cobro de
-            todo grupo nuevo se fija por la calificacion al iniciarlo (modalidad POR_REPUTACION); el
-            cliente no lo elige. Se acepta mientras la app lo siga mandando.
         fechaDeInicio: { type: string, format: date }
         organizadorId:
           type: [string, 'null']
@@ -1220,7 +1212,6 @@ components:
             Quien lo administra, cuando lo administra alguien. Un grupo sin
             organizador lo lleva la plataforma, y entonces nadie cobra por administrarlo
             (RN-18).
-        permitePermutaDeTurnos: { type: boolean, default: false }
         etapaMinima:
           type: [string, 'null']
           pattern: '^[A-Z][A-Z_]{1,29}$'
@@ -1521,7 +1512,7 @@ components:
       type: object
       additionalProperties: false
       required: [grupoId, nombre, estado, montoAporte, moneda, periodicidad, cuposTotales, cuposOcupados,
-                 soyOrganizador, debeFirmar, puedeSortear, integrantes]
+                 soyOrganizador, debeFirmar, integrantes]
       properties:
         grupoId:        { type: string, format: uuid }
         nombre:         { type: string, maxLength: 120 }
@@ -1535,12 +1526,6 @@ components:
         debeFirmar:
           type: boolean
           description: Quien consulta fue aceptado y todavia no firmo el reglamento
-        puedeSortear:
-          type: boolean
-          deprecated: true
-          description: >-
-            Siempre false desde 2.0.0 (ADR-059): el sorteo se retiro. El orden de cobro lo explica
-            `ordenDeCobro`.
         reglamentoPendienteDeAceptar:
           type: boolean
           default: false
@@ -1611,19 +1596,21 @@ components:
       properties:
         criterio:
           type: string
-          enum: [CALIFICACION, SORTEO]
+          enum: [CALIFICACION]
           description: >-
-            CALIFICACION: el puntaje interno congelado al iniciar el grupo (mejor primero, sin historial
-            al final, empate por fecha de ingreso). SORTEO: grupo sorteado antes del 2026-12-02.
+            CALIFICACION: el puntaje interno congelado al iniciar el grupo (mejor primero; entre quienes no
+            tienen historial, el orden del sorteo verificable del inicio, P-19). Es el unico criterio: no hay
+            grupos con orden por sorteo (decision de Pablo, 2026-12-02).
         asignadoEn:
           type: [string, 'null']
           format: date-time
-          description: Cuando se congelo la calificacion; nulo en un grupo sorteado
+          description: Cuando se congelo la calificacion (el inicio del grupo)
         miCalificacion:
           $ref: '#/components/schemas/MiCalificacion'
           description: >-
-            La de quien consulta. Ausente si fue SORTEO o si quien consulta no es el titular con que se
-            inicio el grupo (por ejemplo, recibio el cupo por traspaso despues).
+            La de quien consulta. Ausente si quien consulta no es el titular con que se inicio el grupo
+            (por ejemplo, recibio el cupo por traspaso despues: hereda el turno, P-17.2, pero la foto de la
+            calificacion es del titular de entonces).
     MiCalificacion:
       type: object
       additionalProperties: false
@@ -1697,15 +1684,10 @@ components:
     SalidaFirmaDeReglamento:
       type: object
       additionalProperties: false
-      required: [participanteId, estadoDelGrupo, grupoConformado]
+      required: [participanteId, estadoDelGrupo]
       properties:
         participanteId:  { type: string, format: uuid }
         estadoDelGrupo:  { type: string }
-        grupoConformado:
-          type: boolean
-          deprecated: true
-          description: >-
-            Siempre false desde 2.0.0 (ADR-059): firmar no conforma el grupo, lo hace `iniciarGrupo`.
     EntradaDecisionDeIngreso:
       type: object
       additionalProperties: false

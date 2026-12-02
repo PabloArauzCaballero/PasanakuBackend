@@ -185,7 +185,7 @@ class GruposInicioYEtapaWebTest {
                             """
                             {"nombre":"Pasanaku del barrio","montoAporte":{"monto":"%s","moneda":"BOB"},
                              "periodicidad":"MENSUAL","cupos":%d,"diaCobro":5,
-                             "modalidadTurnos":"SORTEO_ALEATORIO","fechaDeInicio":"2026-12-01"%s}
+                             "fechaDeInicio":"2026-12-01"%s}
                             """
                                     .formatted(aporte, cupos, etapa)));
         }

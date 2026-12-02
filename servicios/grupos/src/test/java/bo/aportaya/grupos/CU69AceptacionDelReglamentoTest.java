@@ -33,7 +33,6 @@ class CU69AceptacionDelReglamentoTest extends BaseDeReglamentoAlIniciar {
         var segunda = aceptarConElRolDelServicio(grupo, hash, juan);
 
         assertThat(segunda.participanteId()).isEqualTo(primera.participanteId());
-        assertThat(primera.grupoConformado()).isFalse();
         assertThat(primera.estadoDelGrupo()).isEqualTo("CONFORMADO");
         assertThat(contar(
                         """
@@ -68,7 +67,7 @@ class CU69AceptacionDelReglamentoTest extends BaseDeReglamentoAlIniciar {
     @Test
     @DisplayName("Dado un grupo recien iniciado con 8 integrantes y la version 2 del reglamento vigente · "
             + "Cuando la aceptan 7 y despues el octavo · "
-            + "Entonces con 7 el detalle todavia se la pide al octavo, con los 8 a nadie, y nadie puede sortear")
+            + "Entonces con 7 el detalle todavia se la pide al octavo y con los 8 a nadie")
     void conTodosAceptadosNadieLaDebe() {
         UUID grupo = grupoConVersion1();
         iniciarConElRolDelServicio(grupo, UUID.randomUUID());
@@ -85,7 +84,5 @@ class CU69AceptacionDelReglamentoTest extends BaseDeReglamentoAlIniciar {
         assertThat(aceptacionesDeLaVersion(grupo, 2)).isEqualTo(8);
         assertThat(detalleDe(grupo, usuarioDelCupo(grupo, 8)).reglamentoPendienteDeAceptar())
                 .isFalse();
-        // ADR-059: el sorteo se retiro; el orden ya lo fijo el inicio.
-        assertThat(detalleDe(grupo, organizador).puedeSortear()).isFalse();
     }
 }

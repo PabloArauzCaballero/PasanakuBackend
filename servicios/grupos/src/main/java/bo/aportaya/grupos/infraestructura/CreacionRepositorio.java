@@ -126,12 +126,11 @@ public class CreacionRepositorio {
                 .fetchOne(GRUPO.ID);
     }
 
-    public void configurar(DSLContext dsl, UUID grupoId, boolean permitePermuta) {
+    public void configurar(DSLContext dsl, UUID grupoId) {
         dsl.insertInto(CONFIGURACION_GRUPO)
                 .set(CONFIGURACION_GRUPO.GRUPO_ID, grupoId)
                 .set(CONFIGURACION_GRUPO.PERMITE_CUPOS_MULTIPLES, false)
                 .set(CONFIGURACION_GRUPO.MAX_CUPOS_POR_PERSONA, (short) 1)
-                .set(CONFIGURACION_GRUPO.PERMITE_PERMUTA_TURNOS, permitePermuta)
                 .set(CONFIGURACION_GRUPO.REQUIERE_AVALISTA, false)
                 .set(CONFIGURACION_GRUPO.PERMITE_INGRESO_TARDIO, false)
                 .set(CONFIGURACION_GRUPO.HORA_LIMITE_PAGO, java.time.LocalTime.of(23, 59))
