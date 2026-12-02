@@ -1,4 +1,4 @@
-> **AVANCE: 24 / 26 — 92,3 %.** (calculado con `python3 .claude/hooks/plan_status.py --path …/PLAN.md`)
+> **AVANCE: 26 / 29 — 89,7 %.** (calculado con `python3 .claude/hooks/plan_status.py --path …/PLAN.md`)
 
 # Reporte — EJEC-4: el portal admin cubre su parte del ciclo central del MVP
 
@@ -8,7 +8,7 @@
   KYC «aprobar» solo contra doble (bandeja real vacía) · **A-01** `VERIFIED` contra doble (prueba visual existente, sin backend real) · gates del
   backoffice en verde. **No** `REGRESSION_VERIFIED`: las pruebas reales no corren en CI y el ciclo no se llevó por pagos reales
   hasta un turno nuevo.
-- Total del plan: 26 microtareas (H0 3 · H1 9 · H2 8 · H3 3 · H4 3). HECHO 24 · A MEDIAS 2 · BLOQUEADO 0 · DESCARTADO 0.
+- Total del plan: 29 microtareas (H0 3 · H1 9 · H2 8 · H3 3 · H4 3 · H5 3). HECHO 26 · A MEDIAS 2 · DESCARTADO 1 (H5.S1.M3, cuenta en el total de `plan_status.py`) · BLOQUEADO 0.
 
 ## Completado
 
@@ -28,7 +28,9 @@
 | H2.S1.M8 | Aprobar un KYC — **contra doble** (regla 65): correcto (aprobar resuelve y la cola se actualiza), límite e inválido (sin fotos / sin fecha / id inexistente) | `yarn playwright test verificacion-de-identidad -g "correcto\|límite" --retries=0` | 2/2 → [h2-kyc-aprobar-doble.txt](./evidencia/h2-kyc-aprobar-doble.txt) |
 | H3.S1.M1–M3 | A-01: invitación con errores por campo, paso del QR TOTP y estado de carga, 18 capturas (390/834/1440 × 2 temas) miradas | `yarn playwright test visual-cuenta -g "invitación (errores\|código QR\|cargando)" --retries=0` | 18/18 → [h3-a01.txt](./evidencia/h3-a01.txt), `evidencia/capturas-a01/` |
 | H4.S1.M1 | typecheck + lint del backoffice | `yarn typecheck` · `yarn lint` | EXIT=0 → [h4-typecheck.txt](./evidencia/h4-typecheck.txt), [h4-lint.txt](./evidencia/h4-lint.txt) |
-| H4.S1.M2 | unit + a11y del backoffice completos | `yarn test:front` · `yarn test:a11y` | 203 archivos / 1451 tests · 48 / 102, EXIT=0 → [h4-test-front.txt](./evidencia/h4-test-front.txt), [h4-test-a11y.txt](./evidencia/h4-test-a11y.txt) |
+| H4.S1.M2 | unit + a11y del backoffice completos | `yarn test:front` · `yarn test:a11y` | 204 archivos / 1454 tests · 48 / 102, EXIT=0 → [h4-test-front.txt](./evidencia/h4-test-front.txt), [h4-test-a11y.txt](./evidencia/h4-test-a11y.txt) |
+| H5.S1.M1 | UX-P-01: la orden de retiro que se decide se lee del servidor (bandeja por id, con cursor) y tiene sus cuatro estados; se corrigió un `effect` que re-disparaba búsquedas | `ng test --include='src/app/rutas/operacion/retiros/**/*.spec.ts'` | 27/27 → [ux-p-01-unit.txt](./evidencia/ux-p-01-unit.txt) |
+| H5.S1.M2 | UX-P-01: resumen (montos, fecha, segundo factor, enfriamiento, quién pidió, billetera) y confirmación con el neto antes de registrar; por enlace directo ya no se decide sin ver el monto | `yarn playwright test retiro-aprobacion --retries=0` | 2/2 → [ux-p-01-e2e.txt](./evidencia/ux-p-01-e2e.txt), `capturas-ux-p-01/` (r1 390 oscuro y r2 1440 claro miradas) |
 | H4.S1.M3 | REPORTE + push + mensaje a la orquestadora | `git push` | ver el mensaje de cierre de la sesión |
 
 ## A medias
@@ -47,7 +49,19 @@
 
 ## Pendiente
 
-ninguna (lo que falta del tramo real está en «A medias»; aprobar un KYC contra el backend real queda en «No cubierto»).
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H5.S1.M3 — step-up al aprobar un retiro | DESCARTADO en este carril | `EntradaAprobacionRetiro` no acepta `evidenciaMfa`; hace falta cambiar el contrato de nucleo-financiero (EJEC-1/2). Un step-up solo en el cliente sería una barrera falsa (95.6.1). |
+
+Hallazgos de REV-UX-2 (`claude/mvp-revux2-portal`) que no se atendieron en este carril:
+
+| ID | Estado | Motivo / qué lo destraba |
+|---|---|---|
+| UX-P-01 (parte) | cuenta de destino, titular y fecha de cambio de cuenta | la bandeja no los publica (respuesta mínima); la tarjeta lo dice. Requiere contrato (EJEC-1/2) |
+| UX-P-06 | TODO | requiere `GET /entregas` con beneficiario, grupo, turno y deducciones (R3); la acción por fila y las colas «por autorizar / por ejecutar» no tienen endpoint |
+| UX-P-03 · UX-P-04/05 · UX-P-07/08 · UX-P-09 · UX-P-10 | TODO | sin tiempo en esta sesión; siguientes en la cola de la orquestadora |
+| UX-P-02 | fuera de alcance | contrato de nucleo-financiero, lo toma otra sesión |
+| Media/Baja del informe | TODO | no se revisaron una por una |
 
 ## Evidencia
 
@@ -134,6 +148,8 @@ posteriores a los arreglos y suben al inicio antes de capturar.
 - **B3 · `historial_estado_entrega` vacío** tras fondear y autorizar (0 filas): o no se escribe, o se escribe en otro lugar.
 - El campo «Fecha programada» usa el selector nativo del navegador: en Chromium en inglés se ve `mm/dd/yyyy`.
 - Las pruebas reales (`e2e-real/`) siguen fuera del CI.
+- A 390 px el chip «Sin segundo factor» del resumen del retiro se corta con «…» (`ChipEstado` compartido, `nowrap`).
+- La búsqueda del retiro recorre como máximo 10 páginas de 100 de la bandeja; más allá dice «no está en revisión».
 
 ## Decisiones y ambigüedades
 

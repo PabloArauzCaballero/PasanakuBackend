@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http'
-import { inject } from '@angular/core'
+import { inject, signal } from '@angular/core'
 import type { PaginaRetirosEnRevision } from 'clientes/angular/nucleo-financiero/model/paginaRetirosEnRevision'
 import type { RetiroEnRevision } from 'clientes/angular/nucleo-financiero/model/retiroEnRevision'
 import { GATEWAY } from '../../../../nucleo/gateway'
@@ -30,4 +30,50 @@ export function pedirRetirosEnRevision(http: HttpClient, gateway: string): Pedir
 /** Fábrica en contexto de inyección: la pantalla no importa `HttpClient` (checker «sin red en vista»). */
 export function pedidorDeRetirosEnRevision(): PedirPorCursor<RetiroEnRevision, Cursor> {
   return pedirRetirosEnRevision(inject(HttpClient), inject(GATEWAY))
+}
+
+/** Páginas de 100 que se recorren como máximo para encontrar una orden: 1000 órdenes en revisión es un incidente, no una cola. */
+export const PAGINAS_MAXIMAS_DE_BUSQUEDA = 10
+
+/**
+ * UX-P-01 · la orden que se va a decidir sale del SERVIDOR, nunca del estado de navegación. El contrato no publica
+ * `GET /billetera/retiros/{id}`: se recorre la bandeja (`listarRetirosEnRevision`, el mismo permiso que aprobar) hasta
+ * encontrarla. `null` = no está en revisión (ya resuelta, no existe o no necesita segunda firma).
+ */
+export function crearBuscarRetiroEnRevision(): (ordenId: string) => Promise<RetiroEnRevision | null> {
+  const pedir = pedidorDeRetirosEnRevision()
+  return async (ordenId) => {
+    let cursor: Cursor | null = null
+    for (let pagina = 0; pagina < PAGINAS_MAXIMAS_DE_BUSQUEDA; pagina++) {
+      const p = await pedir({ limite: 100, cursor, filtros: {} })
+      const hallada = p.items.find((r) => r.ordenRetiroId === ordenId)
+      if (hallada) return hallada
+      if (!p.siguiente) return null
+      cursor = p.siguiente
+    }
+    return null
+  }
+}
+
+/** Estado de la orden que se decide: cargando, hallada, no está en revisión o error (los cuatro estados, regla 95.2). */
+export class BusquedaDeRetiro {
+  private readonly buscarEnRevision = crearBuscarRetiroEnRevision()
+  readonly retiro = signal<RetiroEnRevision | null>(null)
+  readonly estado = signal<'inactiva' | 'cargando' | 'hallada' | 'noEsta' | 'error'>('inactiva')
+
+  /** `true` si la orden está en revisión y quedó cargada. No vuelve a pedir la que ya se tiene. */
+  async buscar(ordenId: string): Promise<boolean> {
+    if (this.retiro()?.ordenRetiroId === ordenId) return true
+    this.estado.set('cargando')
+    this.retiro.set(null)
+    try {
+      const r = await this.buscarEnRevision(ordenId)
+      this.retiro.set(r)
+      this.estado.set(r ? 'hallada' : 'noEsta')
+      return !!r
+    } catch {
+      this.estado.set('error')
+      return false
+    }
+  }
 }

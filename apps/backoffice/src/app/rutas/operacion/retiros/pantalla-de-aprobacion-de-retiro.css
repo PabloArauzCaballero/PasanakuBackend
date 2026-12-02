@@ -1,0 +1,13 @@
+/* Pantalla de aprobación de retiros (CU-11): solo tokens del sistema. */
+.pantalla { display: flex; flex-direction: column; gap: var(--s5); min-width: 0; }
+.cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); align-items: start; }
+@media (min-width: 64rem) { .cuerpo.con-resumen { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+.tarjeta { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
+.pantalla > * { margin: 0; }
+.aviso, .advertencia { color: var(--text-2); }
+.traza { display: block; margin-top: var(--s1); font-size: .875rem; overflow-wrap: anywhere; }
+form { display: flex; flex-direction: column; gap: var(--s4); }
+.bloque { border: 0; margin: 0; padding: 0; min-width: 0; }
+.error-campo { margin: 0; color: var(--err-texto); font-size: .875rem; }
+.acciones { display: flex; gap: var(--s2); flex-wrap: wrap; }
+.resumen { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s3); margin: 0; } dd { margin: 0; text-align: right; }
