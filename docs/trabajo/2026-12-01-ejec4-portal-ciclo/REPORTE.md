@@ -1,9 +1,9 @@
-> **AVANCE: 41 / 42 — 97,6 %.** (`python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-01-ejec4-portal-ciclo/PLAN.md`; incluye 1 DESCARTADO en el total)
+> **AVANCE: 45 / 46 — 97,8 %.** (`python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-01-ejec4-portal-ciclo/PLAN.md`; incluye 1 DESCARTADO en el total)
 
 # Reporte — EJEC-4: el portal admin cubre su parte del ciclo central del MVP
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec4-portal-ciclo` (base `dev`) · Revisiones: REV-UX-2, REV-4 (FAIL sobre `4fb3359c` → H6; segunda vuelta sobre `d3bf31bf` → H7)
-- 42 microtareas: HECHO 41 · A MEDIAS 0 · DESCARTADO 1 (H5.S1.M3) · BLOQUEADO 0. REV-4 segunda vuelta (@76972d15) atendida en H7.
+- 46 microtareas: HECHO 45 · A MEDIAS 0 · DESCARTADO 1 (H5.S1.M3) · BLOQUEADO 0. REV-4 segunda vuelta (@76972d15) atendida en H7; pasada final (@392376d6, APROBADO CON OBSERVACIONES) en H8.
 
 ## Peldaño por área (regla 30.5) — el del trabajo es el más bajo
 
@@ -57,6 +57,10 @@
 | R4-18 · errores viejos bajo campos corregidos | cada campo limpia su error local y del servidor al cambiar (fondeo, autorización, orden); al enviar se limpian los locales | specs R4-18 |
 | R4-19 · falta `await` en D | `fondear()` devuelve `{ respuesta }` (no se aplana) y D03 espera el diálogo; capturas rehechas y miradas (390 claro, 768 oscuro) | `mesa-de-entrega.real.ts` |
 | R4-20 · lista blanca sin código | compara método + ruta + estado + código (`AP-SES-01`, `AP-CU04-03`, `AP-CU22-06/07`, `AP-CU28-01/02`, `AP-CU22-03`, `AP-SEG-01`, `R-DES-01`; `null` solo en el corte de red) | `e2e/apoyo/red.ts` |
+| R4-04 residual (pasada final) · el README no generaba tokens ni clientes Angular | `levantar.sh` corre `yarn workspace @aportaya/tokens build` y `generarClienteAngular` de los 15 servicios; el README lo dice | `ensayo/` |
+| R4-21 · «consultá de nuevo» junto a un refondeo | «cuando se cubra, volvé a fondear este turno (es una escritura y pide confirmación)» | `textos.ts` |
+| R4-16 · detalles del resumen de retiro | botón «Registrar mi decisión» deshabilitado con «La pediste vos» cuando `puedeDecidir=false`; comentario del dominio corregido (el detalle SÍ muestra `solicitadaPor`/`cuentaBilleteraId`: identificadores opacos para abrir el expediente). El «GET de más» es el tablero de inicio, que pide la primera página de `/billetera/retiros` al aterrizar tras el ingreso: no es de esta pantalla (lo muestra el E2E límite, que por eso cuenta por cursor) | `pantalla-de-aprobacion-de-retiro.ts`, spec R4-16 |
+| R4-14 · A-01 con datos viejos y leyenda | registrado: la prueba `visual-cuenta` y el componente son de gu-c; fixture «vence 29 nov» y leyenda que pisa el borde quedan para ese lote | — |
 | R4-15 · preexistentes | casilla «−» y «Cobertura 1.000000» anotados; `ap-esqueleto` reemplazado por `getByRole('status', {name: /cargando…/})`; la espera de TOTP por paso de 30 s es por condición del reloj | — |
 
 ## A medias
@@ -91,7 +95,8 @@ fondeo periodo 2: 200 {'estado': 'FONDEADO', 'esNuevo': False} · fondeo periodo
 misma clave / otra clave → 200 mismo entregaId · Tesorería autoriza → 403 AP-SEG-01 · orden misma clave → 200 mismo ordenId, esNueva=False
 # Base (h1-real-bd.txt): 1 fondeo y 1 orden por entrega; outbox: pozo_fondeado, entrega_autorizada, desembolso_ordenado (1 c/u, PUBLICADO); 0 asientos
 # Base NUEVA solo con el README (h1-real-e2e-ABCD-limpio.txt): ✓ A · ✓ B · ✓ C · ✓ D — 4 passed (2.6m); H2 3 passed
-# Gates: typecheck EXIT 0 · lint EXIT 0 · test:front 204/1458 ✓ · test:a11y 48/102 ✓ · E2E doble 5/5
+# CI de EJEC-7 (h8-ci-pasos.txt): 15 pasos exit=0 — FALLOS: ninguno
+# Gates: typecheck EXIT 0 · lint EXIT 0 · test:front 204/1459 ✓ · test:a11y 48/102 ✓ · E2E doble 5/5
 ```
 
 Capturas (miradas las indicadas): `capturas/` real final (D06 390 oscuro, D09 768 claro), `capturas-doble/` (d4 390 claro, d5 768 oscuro), `capturas-ciclo/` (h2-1 1440 claro, h2-7 390 oscuro), `capturas-ux-p-01/` (r1 390 oscuro, r2 1440 claro), `capturas-a01/` (errores móvil oscuro, QR escritorio claro, cargando tablet claro).

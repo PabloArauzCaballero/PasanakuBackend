@@ -49,7 +49,7 @@ export const textosEntregas = {
     detalleEmpresa: 'Siempre cero: la empresa no cubre faltantes.',
     total: 'Pozo del turno (bolsa bruta)',
     sumaNota: 'El pozo es la suma de las cuatro partes: lo confirmado, lo que cubre el fondo del grupo, lo que cubre la empresa y lo que falta.',
-    conPendienteQueHacer: 'Esta entrega no se autoriza mientras falte plata. El faltante lo cubre el fondo del grupo; cuando se cubra, consultá de nuevo el fondeo de este turno.',
+    conPendienteQueHacer: 'Esta entrega no se autoriza mientras falte plata. El faltante lo cubre el fondo del grupo; cuando se cubra, volvé a fondear este turno (es una escritura y pide confirmación).',
     consultarDeNuevo: 'Volver a fondear este turno…',
     refondeoTitulo: 'Volver a fondear este turno',
     refondeoTexto: 'Esto NO es una consulta: vuelve a registrar el fondeo con lo que aportes confirme ahora. Las cifras pueden cambiar y, si el faltante ya se cubrió, la entrega deja de estar bloqueada y pasa a poder autorizarse.',

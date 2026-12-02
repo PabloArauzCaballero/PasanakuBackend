@@ -12,7 +12,9 @@ export ENSAYO_DIR=/tmp/ensayo-ejec4
 E=docs/trabajo/2026-12-01-ejec4-portal-ciclo/ensayo
 
 # 1 · Postgres + esquema + semillas, Kafka PUBLICADO en 127.0.0.1:9092 con aportaya.identidad.revocacion,
-#     cuentas sintéticas, los 8 servicios (bootJar si falta) y el proxy por prefijo. Idempotente.
+#     cuentas sintéticas, los 8 servicios (bootJar si falta), los ARTEFACTOS GENERADOS que el portal necesita para
+#     compilar (`yarn workspace @aportaya/tokens build` y `./gradlew :servicios:<svc>:generarClienteAngular` de los 15
+#     servicios → clientes/angular/; sin ellos `ng serve` falla con ~180 errores TS) y el proxy por prefijo. Idempotente.
 bash $E/levantar.sh
 
 # 2 · Portal (en otra terminal o en segundo plano) con ese proxy, sin gateway ni NGINX.

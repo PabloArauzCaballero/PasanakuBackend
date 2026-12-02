@@ -11,8 +11,9 @@ export type { RetiroEnRevision }
 /**
  * CU-11 · bandeja de retiros que esperan la segunda firma (`listarRetirosEnRevision`, `GET /billetera/retiros`,
  * permiso `RETIRO_APROBAR`). Cursor `(despuesDeFecha, despuesDeId)` ascendente, del más antiguo al más nuevo.
- * La fila no trae nombre ni cuenta de destino (respuesta mínima del contrato) y la pantalla tampoco muestra los
- * identificadores de persona/cuenta que sí trae (`solicitadaPor`, `cuentaBilleteraId`): no hacen falta para decidir.
+ * La fila no trae nombre ni cuenta de destino (respuesta mínima del contrato). La BANDEJA no muestra los identificadores
+ * de persona/billetera que sí trae (`solicitadaPor`, `cuentaBilleteraId`); el DETALLE de la decisión sí (UX-P-01, R4-16):
+ * son identificadores opacos, no datos personales, y son lo único con que quien decide puede abrir el expediente.
  */
 type Cursor = { a: string; b: string }
 
