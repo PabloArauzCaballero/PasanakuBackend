@@ -265,7 +265,7 @@ un oyente (un `groupId`, un contenedor) por tópico, que es lo que la prueba que
 ### H9.S4 — R12-19 (Baja): prueba de contrato del lado productor
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H9.S4.M1 | Registrar en el REPORTE que la prueba productora del pacto v2 va en aportes (EJEC-8), fuera de este lote | figura en Pendiente con dueño | `grep -n R12-19 REPORTE.md` | TODO |
+| H9.S4.M1 | Registrar en el REPORTE que la prueba productora del pacto v2 va en aportes (EJEC-8), fuera de este lote | figura en Pendiente con dueño | `grep -n R12-19 REPORTE.md` | HECHO (fila en Pendiente del REPORTE) |
 
 ### H9.S5 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
