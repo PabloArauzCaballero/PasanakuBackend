@@ -79,8 +79,7 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
             recibidos.add(envioId + "|" + clave);
             // Otra conexion, en el instante del envio: si la reserva ya se ve, se confirmo ANTES de mandar.
             vistoAlEnviar.add(String.valueOf(dslFixtura.fetchValue(
-                    "SELECT intentos || '|' || (bloqueada_hasta IS NOT NULL) FROM notificaciones.cola_envio"
-                            + " WHERE envio_id = ?",
+                    "SELECT intentos || '|' || (bloqueada_hasta IS NOT NULL) FROM notificaciones.cola_envio WHERE envio_id = ?",
                     envioId)));
             return new AdaptadorMensajeria.Resultado(true, "msg-" + envioId, null);
         };
@@ -161,8 +160,7 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
 
     /** Lo que en produccion es esperar el retroceso: lo que quedo en la cola vuelve a estar disponible ya. */
     private void pasaElTiempo() {
-        dslFixtura.execute("UPDATE notificaciones.cola_envio SET disponible_en = now() - interval '1 minute',"
-                + " bloqueada_hasta = NULL");
+        dslFixtura.execute("UPDATE notificaciones.cola_envio SET disponible_en = now() - interval '1 minute', bloqueada_hasta = NULL");
     }
 
     private int contar(String sql, UUID envio) {
@@ -201,8 +199,7 @@ class CU83VenenoRolRealTest extends BaseDeNotificaciones {
         assertThat(contar("SELECT count(*)::int FROM notificaciones.cola_envio WHERE envio_id = ?", veneno))
                 .isZero();
         assertThat(contar(
-                        "SELECT count(*)::int FROM notificaciones.cola_muerta WHERE envio_id = ?"
-                                + " AND motivo = 'AGOTADOS_LOS_REINTENTOS'",
+                        "SELECT count(*)::int FROM notificaciones.cola_muerta WHERE envio_id = ? AND motivo = 'AGOTADOS_LOS_REINTENTOS'",
                         veneno))
                 .isEqualTo(1);
     }

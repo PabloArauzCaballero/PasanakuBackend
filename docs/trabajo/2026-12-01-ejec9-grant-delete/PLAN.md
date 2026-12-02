@@ -119,5 +119,5 @@ regresión de transparencia y notificaciones con `--rerun-tasks`.
 |---|---|---|---|---|
 | H2.S3.M1 | R9-03: `NO_BORRABLES` (retención/inmutables) verificado por el mismo guardia | `beneficiario_final`, `snapshot_reputacion`, `factor_mfa`, `puntaje_reputacion`, `componente_score` en BORRABLES abortan | guardia parcheado en memoria → 5 abortos | HECHO — evidencia/h2s3m1-guardia-no-borrables.txt (6/6 abortan + tabla inexistente) |
 | H2.S3.M2 | R9-04: `snapshot_reputacion` append-only (sin UPDATE/DELETE para nadie de la app) | sistema y BACKOFFICE con `svc_transparencia` no pueden actualizar una foto | test con rol real rojo antes / verde después | HECHO — evidencia/h2s3m2-snapshot-append-only.txt (antes UPDATE aceptado, después rechazado) |
-| H2.S3.M3 | R9-06: evaluar RLS de `rol_permiso` y `cola_envio` | decisión registrada con motivo | REPORTE | TODO |
-| H2.S3.M4 | Corregir las frases falsas del REPORTE (puntaje «recalculable», «el GRANT elimina el bucle») | REPORTE sin esas afirmaciones | grep | TODO |
+| H2.S3.M3 | R9-06: evaluar RLS de `rol_permiso` y `cola_envio` | decisión registrada con motivo | REPORTE | HECHO — REPORTE.md, Decisiones punto 5 (sin RLS: no hay datos de personas; acotado por WHERE por id y por el rol del caso de uso) |
+| H2.S3.M4 | Corregir las frases falsas del REPORTE (puntaje «recalculable», «el GRANT elimina el bucle») | REPORTE sin esas afirmaciones | grep | HECHO — grep sin coincidencias en afirmaciones de estado (la única es la fila que describe el comando) |
