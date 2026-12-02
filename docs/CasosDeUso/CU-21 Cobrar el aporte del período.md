@@ -269,6 +269,26 @@ Entonces se rechaza entero: ningún cupo queda con obligación
 Dado un evento cuyo período no es el 1
 Cuando se procesa
 Entonces se rechaza: el inicio del grupo abre la cuota 1 y ninguna otra
+
+Dado el periodo 2 de un grupo con tres cupos
+Cuando llega grupos.periodo_abierto
+Entonces nacen sus tres cuotas PENDIENTE de Bs 500, se emite un solo aportes.obligaciones_generadas y no se le pregunta nada a grupos
+
+Dado el mismo mensaje entregado dos veces
+Cuando se procesa el segundo
+Entonces responde DUPLICADO y las cuotas, la marca y el evento de generacion siguen siendo uno por cupo, una y uno
+
+Dado un periodo re-emitido con otro id (o con la cuota ya abierta por grupo_iniciado)
+Cuando se procesa
+Entonces la unicidad periodo + cupo deja cero cuotas nuevas y no se emite otro evento
+
+Dado un evento cuyo periodo no esta ABIERTO
+Cuando se procesa
+Entonces se rechaza con AP-CU21-04, sin cuotas y sin marca de consumido (el reintento lo vuelve a evaluar)
+
+Dado un evento sin cupos
+Cuando se procesa
+Entonces se rechaza sin cuotas ni marca de consumido
 ```
 
 ## Ver también
