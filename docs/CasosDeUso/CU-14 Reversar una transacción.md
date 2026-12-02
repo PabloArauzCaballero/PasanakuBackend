@@ -43,7 +43,8 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
    - se genera el [[asiento_contable]] de reversa con `asiento_reversa_id` (CU-24 `reversar`: inverso exacto,
      `REVERSADO`), **si la original tenía asiento**, y la transacción `REVERSO` nace apuntándolo
      (`asiento_contable_id`); una original sin asiento no lo tiene y su reverso tampoco (B-47). Un asiento se
-     reversa una sola vez (`R-AUD-15`);
+     reversa una sola vez (`R-AUD-15`): si otro camino ya lo reversó, se adopta ese contra-asiento (R7-15). Una
+     transacción y su asiento van 1:1 (`R-BIL-33`);
    - si el reverso afecta un devengo, se dispara
      [[CU-33 Devolver comisión y emitir nota de crédito]];
    - se emite `evento_dominio` `TRANSACCION_REVERSADA`.
@@ -135,7 +136,7 @@ A-7 del carril).
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-03` · `R-AUD-06` · `R-AUD-15` · `R-BIL-02` · `R-BIL-15` · `R-BIL-27` · `R-SEG-04`
+`R-AUD-01` · `R-AUD-03` · `R-AUD-06` · `R-AUD-15` · `R-BIL-33` · `R-BIL-02` · `R-BIL-15` · `R-BIL-27` · `R-SEG-04`
 
 ## Evidencia que deja
 
@@ -216,6 +217,23 @@ Entonces el espejo se escribe y no se inventa ningún asiento
 Dado un aporte reversado
 Cuando se publica el reverso
 Entonces billetera y mayor cuadran y el evento lleva a aportes la obligación, el importe y el contra-asiento
+
+# Bordes del contra-asiento (REV-7, R7-15 y R7-17)
+Dado un asiento que ya fue reversado por otro camino
+Cuando se autoriza el reverso de su transacción
+Entonces se adopta ese contra-asiento, el reverso queda ejecutado y el mayor sigue con uno solo
+
+Dado un aporte en dólares con su asiento
+Cuando se reversa
+Entonces el contra-asiento y el evento van en USD
+
+Dado un aporte cuyo grupo ya gastó el dinero
+Cuando se reversa
+Entonces se genera la restitución y ni la billetera ni el mayor se mueven
+
+Dado un reverso ya ejecutado
+Cuando se reversa el reverso
+Entonces el mayor y la billetera vuelven al efecto de la operación original
 ```
 
 ## Ver también

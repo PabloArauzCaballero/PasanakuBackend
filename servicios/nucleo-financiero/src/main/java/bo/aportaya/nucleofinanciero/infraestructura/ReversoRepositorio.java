@@ -61,6 +61,17 @@ public class ReversoRepositorio {
     }
 
     /**
+     * El contra-asiento que ya tiene un asiento, si alguien lo reverso por otro camino (CU-24 directo, un evento
+     * {@code *_reversada}). R-AUD-15 garantiza que hay a lo sumo uno.
+     */
+    public Optional<UUID> contraAsientoDe(DSLContext dsl, UUID asientoId) {
+        return dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("nucleo_financiero", "asiento_contable")))
+                .where(DSL.field("asiento_reversa_id", UUID.class).eq(asientoId))
+                .fetchOptional(r -> r.value1());
+    }
+
+    /**
      * El cargo que esa transaccion llevaba: la orden que la origino, con su costo y la cotizacion que lo
      * respaldo. Solo las recargas y los retiros cobran; para cualquier otro origen no hay cargo.
      */
