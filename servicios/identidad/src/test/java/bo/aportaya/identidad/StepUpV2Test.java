@@ -114,6 +114,21 @@ class StepUpV2Test {
     }
 
     @Test
+    @DisplayName(
+            "R10-22 · correcto: ANULAR_DESEMBOLSO se firma para entregas (recurso = la entrega, monto = el de la orden)")
+    void anularDesembolso() throws Exception {
+        var c = emitir(atadura("ADMIN", ENTREGAS, "ANULAR_DESEMBOLSO", entrega.toString(), "1500.00", "BOB"), "ADMIN");
+        assertThat(c.getAudience()).containsExactly(ENTREGAS);
+        assertThat(c.getStringClaim("acto")).isEqualTo("ANULAR_DESEMBOLSO");
+        assertThat(c.getStringClaim("recurso")).isEqualTo(entrega.toString());
+        assertThat(c.getStringClaim("monto")).isEqualTo("1500.00");
+        assertThatThrownBy(() -> atadura("ADMIN", NUCLEO, "ANULAR_DESEMBOLSO", entrega.toString(), "1500.00", "BOB"))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .extracting(e -> ((ErrorDeNegocio) e).codigo())
+                .isEqualTo(AtaduraDeEvidencia.ATADURA_INVALIDA);
+    }
+
+    @Test
     @DisplayName("correcto: cada evidencia v2 tiene un jti nuevo, aun para el mismo acto y recurso")
     void jtiNuevoPorEvidencia() throws Exception {
         var a = atadura("ADMIN", NUCLEO, "APROBAR_RETIRO", entrega.toString(), "10.50", "USD");

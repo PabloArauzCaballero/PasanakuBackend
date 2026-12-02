@@ -133,6 +133,27 @@ class StepUpV2ContratoConsumidoresTest {
     }
 
     @Test
+    @DisplayName(
+            "R10-22 · correcto: entregas acepta ANULAR_DESEMBOLSO de su entrega y el monto de la orden, y solo para ese acto")
+    void entregasAceptaAnular() {
+        String anular = evidencia("aportaya-entregas", "ANULAR_DESEMBOLSO", entrega, "1500.00", "BOB");
+        assertThat(entregas.validar(operador, anular, pedido("ANULAR_DESEMBOLSO", entrega, "1500.00", "BOB")))
+                .isPresent();
+        assertThat(entregas.validar(operador, anular, pedido("EMITIR_DESEMBOLSO", entrega, "1500.00", "BOB")))
+                .isEmpty();
+        assertThat(entregas.validar(operador, anular, pedido("ANULAR_DESEMBOLSO", orden, "1500.00", "BOB")))
+                .as("el recurso es la entrega, no la orden")
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("R10-22 · la lista de actos de dinero de identidad es exactamente la que exigen entregas y nucleo")
+    void mismosActosQueLosConsumidores() {
+        assertThat(AtaduraDeEvidencia.actosDeDinero())
+                .containsExactlyInAnyOrderEntriesOf(VerificadoresDeReferencia.ACTOS_DE_LOS_CONSUMIDORES);
+    }
+
+    @Test
     @DisplayName("correcto: nucleo acepta APROBAR_RETIRO y RECHAZAR_RETIRO de su orden y monto")
     void nucleoAcepta() {
         for (String acto : new String[] {"APROBAR_RETIRO", "RECHAZAR_RETIRO"}) {

@@ -1,0 +1,23 @@
+$ ./gradlew :servicios:identidad:test :servicios:identidad:webTest --tests "*StepUp*" --rerun-tasks
+BUILD SUCCESSFUL in 1m 50s
+<testsuite name="bo.aportaya.identidad.EvidenciaDeStepUpJwtTest" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.StepUpTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.StepUpV2Test" tests="12" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.contrato.StepUpV2ContratoConsumidoresTest" tests="12" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.contrato.StepUpV2ReusoCruzadoTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.web.SesionesStepUpV2WebTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.web.SesionesStepUpWebTest" tests="6" skipped="0" failures="0" errors="0"
+<testcase name="R10-22 · correcto: ANULAR_DESEMBOLSO se firma para entregas (recurso = la entrega, monto = el de la orden)"
+<testcase name="R10-22 · correcto: entregas acepta ANULAR_DESEMBOLSO de su entrega y el monto de la orden, y solo para ese acto"
+<testcase name="R10-22 · la lista de actos de dinero de identidad es exactamente la que exigen entregas y nucleo"
+<testcase name="REV-13 M1 · 403 por cada acto: un PARTICIPANTE no obtiene evidencia de ninguno de los 24 actos"
+
+$ ./gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue
+BUILD FAILED in 2m 17s
+test: clases=24 tests=187 skipped=0 failures=0 errors=0
+webTest: clases=36 tests=234 skipped=0 failures=0 errors=0
+integrationTest: clases=67 tests=327 skipped=0 failures=0 errors=0
+testBarrido: clases=1 tests=3 skipped=0 failures=1 errors=0
+
+$ git diff --stat ced6d9ea 93fccb49 -- <verificadores de entregas y nucleo>
+(vacio = sin cambios)

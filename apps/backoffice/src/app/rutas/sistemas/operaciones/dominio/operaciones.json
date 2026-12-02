@@ -25644,8 +25644,8 @@
           "nombre": "acto",
           "tipo": "string",
           "requerido": false,
-          "validacion": "Valores: AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, APROBAR_RETIRO, RECHAZAR_RETIRO",
-          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO van con aportaya-entregas; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
+          "validacion": "Valores: AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, ANULAR_DESEMBOLSO, APROBAR_RETIRO",
+          "descripcion": "AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO y ANULAR_DESEMBOLSO (recurso = la entrega, monto = el de la orden) van con aportaya-entregas; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
         },
         {
           "nombre": "recurso",

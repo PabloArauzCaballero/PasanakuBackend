@@ -37,8 +37,16 @@ public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, Bi
     private static final Map<String, String> AUDIENCIA_DEL_ACTO = Map.of(
             "AUTORIZAR_ENTREGA", "aportaya-entregas",
             "EMITIR_DESEMBOLSO", "aportaya-entregas",
+            // R10-22 · entregas 2.6.0 (R10-18): anular una orden RETENIDA; recurso = la entrega, monto = el de la
+            // orden.
+            "ANULAR_DESEMBOLSO", "aportaya-entregas",
             "APROBAR_RETIRO", "aportaya-nucleo-financiero",
             "RECHAZAR_RETIRO", "aportaya-nucleo-financiero");
+
+    /** Los actos de dinero que identidad firma, con la audiencia de su servicio (para la prueba de contrato). */
+    public static Map<String, String> actosDeDinero() {
+        return AUDIENCIA_DEL_ACTO;
+    }
 
     /** {@code DECIMAL(14,2)} sin signo: el signo lo da la cuenta, no el numero (regla 91.2.2). */
     private static final Pattern MONTO = Pattern.compile("^\\d{1,12}\\.\\d{2}$");
