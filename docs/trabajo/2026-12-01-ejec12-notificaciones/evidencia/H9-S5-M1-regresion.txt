@@ -32,3 +32,17 @@ exit=0
   ColaMuertaSinAutoCreateKafkaTest: tests="1" skipped="0" failures="0" errors="0" time="12.34"
 
 271 = 269 de H8 + 2 nuevas de R12-21 (CU80CanalesTest 5 → 7). Ninguna prueba omitida ni borrada.
+
+3.ª corrida — tras renombrar los @DisplayName de R12-21 (9d56835f9; solo nombres, para verificar_criterios). Re-corrida por regla 30.4:
+BUILD SUCCESSFUL in 1m 30s
+exit=0
+  comun-mensajeria   e2eTest          clases=  1 pruebas=   1 fallos=0 errores=0 omitidas=0
+  comun-mensajeria   integrationTest  clases=  5 pruebas=  19 fallos=0 errores=0 omitidas=0
+  comun-mensajeria   test             clases= 10 pruebas=  32 fallos=0 errores=0 omitidas=0
+  comun-mensajeria   testBarrido      clases=  1 pruebas=   2 fallos=0 errores=0 omitidas=0
+  notificaciones     integrationTest  clases= 22 pruebas= 108 fallos=0 errores=0 omitidas=0
+  notificaciones     test             clases=  5 pruebas=  60 fallos=0 errores=0 omitidas=0
+  notificaciones     testBarrido      clases=  1 pruebas=   2 fallos=0 errores=0 omitidas=0
+  notificaciones     webTest          clases=  9 pruebas=  47 fallos=0 errores=0 omitidas=0
+  TOTAL pruebas=271 fallos=0 errores=0 omitidas=0
+  ColaMuertaSinAutoCreateKafkaTest: tests="1" skipped="0" failures="0" errors="0" time="12.356"
