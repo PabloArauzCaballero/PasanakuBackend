@@ -165,7 +165,7 @@ public class DespachoDeAviso {
      * El aviso que no sale deja rastro en el outbox, **no** en {@code notificacion} ({@code tg_notificacion_supresion}
      * rechaza el INSERT de un suprimido): un solo rastro, con el mismo formato, para todos los motivos.
      */
-    private SalidaDespacho noSale(DSLContext dsl, EntradaDespacho entrada, ContextoSesion ctx, String motivo) {
+    SalidaDespacho noSale(DSLContext dsl, EntradaDespacho entrada, ContextoSesion ctx, String motivo) {
         outbox.emitir(
                 dsl,
                 new EventoDominio(

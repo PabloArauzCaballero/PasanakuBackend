@@ -55,6 +55,11 @@ aportaya:
       habilitado: false             # B-25: el trabajador de CU-83; se enciende en el despliegue
       intervalo: PT5S               # entre una vuelta por las cuatro particiones y la siguiente
       tanda: 50                     # envios por particion y por vuelta
+  notificaciones:
+    avisos-del-ciclo:
+      # R12-09 (REV-12): apagado hasta D-1 (aportes no publica el nombre del grupo ni el periodo que piden las
+      # plantillas aprobadas; encendido, el aviso diria «(sin dato)»). Encenderlo es una decision del dueño de CU-80.
+      habilitado: false
   ventana-de-envio:
     # Nadie recibe un aviso a las tres de la manana salvo que sea obligatorio.
     desde: "08:00"

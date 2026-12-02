@@ -156,7 +156,7 @@ class CU80PuertasTest extends BaseDeNotificaciones {
         UUID idEvento = UUID.randomUUID();
 
         assertThatThrownBy(() -> transaccion.execute(e -> avisosDelCiclo.alCobrarAporte(
-                        new AporteCobrado(idEvento, UUID.randomUUID(), usuario, new BigDecimal("1.00"), "BOB"),
+                        new AporteCobrado(idEvento, UUID.randomUUID(), usuario, new BigDecimal("1.00"), "BOB", null),
                         contextoDe(usuario))))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("APORTE_ACREDITADO");

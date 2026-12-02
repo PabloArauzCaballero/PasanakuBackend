@@ -108,7 +108,9 @@ public class NotificacionRepositorio {
                         DSL.field("categoria", String.class),
                         DSL.field("prioridad", String.class),
                         DSL.field("es_obligatorio", Boolean.class),
-                        DSL.field("ventana_deduplicacion_min", Short.class))
+                        DSL.field("ventana_deduplicacion_min", Short.class),
+                        DSL.field("canales_permitidos", String.class),
+                        DSL.field("cadena_respaldo", String.class))
                 .from(DSL.table(DSL.name("notificaciones", "evento_notificable")))
                 .where(DSL.field("id", UUID.class).eq(eventoId))
                 .and(DSL.field("activo", Boolean.class).isTrue())
@@ -118,7 +120,31 @@ public class NotificacionRepositorio {
                         f.get("categoria", String.class),
                         f.get("prioridad", String.class),
                         f.get("es_obligatorio", Boolean.class),
-                        f.get("ventana_deduplicacion_min", Short.class)));
+                        f.get("ventana_deduplicacion_min", Short.class),
+                        lista(f.get("canales_permitidos", String.class), ","),
+                        lista(f.get("cadena_respaldo", String.class), ">")));
+    }
+
+    /** {@code "IN_APP,PUSH,CORREO"} o {@code "PUSH>CORREO"} como lista, en orden; vacia si la columna esta vacia. */
+    private static List<String> lista(String valor, String separador) {
+        if (valor == null || valor.isBlank()) {
+            return List.of();
+        }
+        return java.util.Arrays.stream(valor.split(java.util.regex.Pattern.quote(separador)))
+                .map(String::trim)
+                .filter(x -> !x.isEmpty())
+                .toList();
+    }
+
+    /**
+     * R12-06: ¿ya se vio el cobro de este pago? Marca propia en {@code evento_consumido} (el pago como id, este
+     * consumidor como dueño): distingue «el cobro no llego todavia» de «llego y no correspondia avisar».
+     */
+    public boolean pagoVisto(DSLContext dsl, UUID pagoId, String marca) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from(DSL.table(DSL.name("notificaciones", "evento_consumido")))
+                .where(DSL.field("id_evento", UUID.class).eq(pagoId))
+                .and(DSL.field("consumidor", String.class).eq(marca)));
     }
 
     /** El evento notificable activo de ese tipo del catalogo (por ejemplo {@code APORTE_ACREDITADO}). */
@@ -185,5 +211,15 @@ public class NotificacionRepositorio {
 
     public record CanalDestino(UUID id, String identificador) {}
 
-    public record Evento(String categoria, String prioridad, boolean esObligatorio, short ventanaDedupeMin) {}
+    /**
+     * @param canalesPermitidos los canales por los que este evento PUEDE salir (catalogo, en orden).
+     * @param cadenaRespaldo el orden de los canales externos: sale por el primero que se pueda; los demas son respaldo.
+     */
+    public record Evento(
+            String categoria,
+            String prioridad,
+            boolean esObligatorio,
+            short ventanaDedupeMin,
+            List<String> canalesPermitidos,
+            List<String> cadenaRespaldo) {}
 }

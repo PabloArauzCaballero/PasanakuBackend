@@ -5,6 +5,7 @@ import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.SupresionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -135,25 +136,66 @@ public class CU80DespacharNotificacion {
     public List<SalidaDespacho> confirmarEn(DSLContext dsl, String prefijoDelHecho, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         List<SalidaDespacho> salidas = new ArrayList<>();
-        for (var pendiente : notificaciones.pendientesDe(dsl, prefijoDelHecho)) {
-            EntradaDespacho entrada = entradaDe(pendiente);
-            DespachoDeAviso.Paso paso = despacho.puertas(dsl, entrada, ctx, ahora);
+        List<EntradaYPendiente> pendientes = new ArrayList<>();
+        for (var p : notificaciones.pendientesDe(dsl, prefijoDelHecho)) {
+            EntradaDespacho e = entradaDe(p);
+            pendientes.add(new EntradaYPendiente(e, p, despacho.eventoDe(dsl, e).cadenaRespaldo()));
+        }
+        // R12-08: la bandeja (IN_APP) primero; despues los canales externos en el orden de `cadena_respaldo`. Sale
+        // por el PRIMERO que pase las puertas: los demas son respaldo, no un segundo mensaje del mismo hecho.
+        pendientes.sort(java.util.Comparator.comparingInt(EntradaYPendiente::orden));
+        String externoQueSalio = null;
+        for (var item : pendientes) {
+            EntradaDespacho entrada = item.entrada();
+            UUID id = item.pendiente().id();
+            boolean externo = !"IN_APP".equals(entrada.canal());
+            if (externo && externoQueSalio != null) {
+                notificaciones.pasar(dsl, id, "CREADA", "SUPRIMIDA", ahora);
+                salidas.add(despacho.noSale(
+                        dsl, entrada, ctx, "Respaldo no necesario: el aviso ya salio por " + externoQueSalio + "."));
+                continue;
+            }
+            DespachoDeAviso.Paso paso;
+            try {
+                paso = despacho.puertas(dsl, entrada, ctx, ahora);
+            } catch (ErrorDeNegocio sinPlantilla) {
+                // R12-05: un canal sin plantilla aprobada (o con una variable que no llego) no sale, con su motivo;
+                // no tumba la confirmacion de los otros canales del mismo hecho. Las puertas no escribieron nada.
+                notificaciones.pasar(dsl, id, "CREADA", "SUPRIMIDA", ahora);
+                salidas.add(despacho.noSale(dsl, entrada, ctx, sinPlantilla.getMessage()));
+                continue;
+            }
             if (paso.salida() != null) {
-                notificaciones.pasar(dsl, pendiente.id(), "CREADA", "SUPRIMIDA", ahora);
+                notificaciones.pasar(dsl, id, "CREADA", "SUPRIMIDA", ahora);
                 salidas.add(paso.salida());
                 continue;
             }
             VentanaDeEnvio.Decision cuando = ventana.decidir(ahora, paso.obligatorio());
             if (notificaciones.pasar(
                     dsl,
-                    pendiente.id(),
+                    id,
                     "CREADA",
                     cuando.ahora() ? "EN_COLA" : "PROGRAMADA",
                     cuando.ahora() ? ahora : cuando.reprogramadaPara())) {
-                salidas.add(despacho.materializar(dsl, pendiente.id(), entrada, paso, cuando, ctx, ahora));
+                salidas.add(despacho.materializar(dsl, id, entrada, paso, cuando, ctx, ahora));
+                if (externo) {
+                    externoQueSalio = entrada.canal();
+                }
             }
         }
         return salidas;
+    }
+
+    /** Un aviso pendiente con su posicion: IN_APP primero, despues el orden de la cadena, y al final lo que no figura. */
+    private record EntradaYPendiente(
+            EntradaDespacho entrada, NotificacionRepositorio.Pendiente pendiente, List<String> cadena) {
+        int orden() {
+            if ("IN_APP".equals(entrada.canal())) {
+                return -1;
+            }
+            int i = cadena.indexOf(entrada.canal());
+            return i < 0 ? cadena.size() : i;
+        }
     }
 
     /** El hecho no se confirmo (el mayor no aplico el aporte): sus avisos pendientes no salen. */

@@ -139,4 +139,34 @@ class ConsumidorDeAvisosDelCicloKafkaTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("event_id");
     }
+
+    @Test
+    @DisplayName(
+            "R12-09: el consumidor de avisos esta APAGADO por omision (D-1 abierta) y se enciende solo con la propiedad")
+    void apagadoPorOmision() {
+        var runner = new org.springframework.boot.test.context.runner.ApplicationContextRunner()
+                .withBean(
+                        bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo.class,
+                        () -> org.mockito.Mockito.mock(bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo.class))
+                .withUserConfiguration(ConsumidorDeAvisosDelCicloKafka.class);
+
+        runner.run(ctx -> assertThat(ctx).doesNotHaveBean(ConsumidorDeAvisosDelCicloKafka.class));
+        runner.withPropertyValues("aportaya.notificaciones.avisos-del-ciclo.habilitado=true")
+                .run(ctx -> assertThat(ctx).hasSingleBean(ConsumidorDeAvisosDelCicloKafka.class));
+    }
+
+    @Test
+    @DisplayName("R12-04: el tipo del cobro se lee (opcional: sin el, es el aporte al grupo)")
+    void leeElTipo() throws IOException {
+        ObjectNode cuerpo =
+                (ObjectNode) pacto("aportes-notificaciones-aporte-cobrado.json").get("ejemplo");
+        assertThat(ConsumidorDeAvisosDelCicloKafka.leerCobro(
+                                registro(cuerpo.put("tipo", "RECARGO_MORA").toString(), true))
+                        .tipo())
+                .isEqualTo("RECARGO_MORA");
+        assertThat(ConsumidorDeAvisosDelCicloKafka.leerCobro(
+                                registro(cuerpo.without("tipo").toString(), true))
+                        .tipo())
+                .isNull();
+    }
 }

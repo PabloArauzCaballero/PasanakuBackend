@@ -80,7 +80,8 @@ class CU80ColaMuertaKafkaTest extends BaseDeAvisosPorKafka {
         }
 
         // Corregida la causa, operaciones reprocesa la cola muerta del topico (puede traer muertos de otras pruebas).
-        assertThat(reproceso.reprocesar(topico, Duration.ofSeconds(60))).isGreaterThanOrEqualTo(1);
+        assertThat(reproceso.reprocesar(topico, Duration.ofSeconds(60)).republicados())
+                .isGreaterThanOrEqualTo(1);
         esperarHasta(
                 "los tres avisos preparados tras el reproceso",
                 () -> contar(

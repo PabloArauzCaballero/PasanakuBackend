@@ -33,14 +33,16 @@ import org.springframework.stereotype.Component;
  * <p>La traza la pone en el MDC el interceptor de la plataforma ({@code trace_id} del evento, B-28); el contexto del
  * caso de uso lleva el {@code correlation_id} del evento, que es el que se propaga a la notificacion y a lo que emita.
  *
- * <p>Encendido por omision ({@code aportaya.notificaciones.avisos-del-ciclo.habilitado}): sin el, ningun hecho del ciclo
- * produce un aviso.
+ * <p>APAGADO por omision ({@code aportaya.notificaciones.avisos-del-ciclo.habilitado}, R12-09): ver la anotacion.
  */
 @Component
 @ConditionalOnProperty(
         name = "aportaya.notificaciones.avisos-del-ciclo.habilitado",
         havingValue = "true",
-        matchIfMissing = true)
+        // R12-09 (REV-12): APAGADO por omision mientras D-1 siga abierta. Las plantillas aprobadas piden el nombre del
+        // grupo y el periodo, que aportes no publica: encendido, el cliente leeria «al grupo (sin dato)». Se enciende
+        // cuando el productor publique esos datos (o se apruebe una plantilla sin ellos).
+        matchIfMissing = false)
 public class ConsumidorDeAvisosDelCicloKafka {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeAvisosDelCicloKafka.class);
@@ -92,7 +94,11 @@ public class ConsumidorDeAvisosDelCicloKafka {
                     uuid(cuerpo, "pagoId"),
                     uuid(cuerpo, "usuarioId"),
                     monto,
-                    moneda);
+                    moneda,
+                    // R12-04: opcional en el pacto (eventos viejos no lo traen: entonces es el aporte al grupo).
+                    cuerpo.hasNonNull("tipo") && !cuerpo.get("tipo").asText().isBlank()
+                            ? cuerpo.get("tipo").asText()
+                            : null);
         } catch (JsonProcessingException | ArithmeticException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer", ilegible);
         }
