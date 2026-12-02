@@ -3,6 +3,7 @@ package bo.aportaya.grupos.infraestructura;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -65,16 +66,17 @@ public class CalendarioDelGrupoRepositorio {
      * {@code fecha_inicio} sea futura. La precondicion va en la escritura: solo un periodo 1 {@code PROGRAMADO} pasa a
      * {@code ABIERTO}; otra vez no cambia nada.
      *
-     * @return {@code true} si este llamado hizo la transicion.
+     * @return el periodo 1 si este llamado hizo la transicion; vacio si ya estaba abierto (o no existe).
      */
-    public boolean abrirElPrimero(DSLContext dsl, UUID grupoId) {
-        return dsl.execute(
+    public Optional<UUID> abrirElPrimero(DSLContext dsl, UUID grupoId) {
+        return dsl.fetchOptional(
                         """
                         UPDATE grupos.periodo SET estado = 'ABIERTO'
                          WHERE grupo_id = ? AND numero = 1 AND estado = 'PROGRAMADO'
+                        RETURNING id
                         """,
                         grupoId)
-                == 1;
+                .map(f -> f.get(0, UUID.class));
     }
 
     /**
@@ -100,6 +102,23 @@ public class CalendarioDelGrupoRepositorio {
                         """,
                         hoy)
                 .map(f -> f.get(0, UUID.class));
+    }
+
+    /**
+     * Cuantos periodos podria abrir, como mucho, una vuelta con esta fecha: los {@code PROGRAMADO} con la fecha cumplida en
+     * grupos en curso. Es el tope de pasadas de {@link #abrirLosQueLlegaron} (R8-03): cada pasada abre al menos uno de
+     * estos, asi que mas pasadas que esto significan que el {@code UPDATE} devuelve filas que no saca de {@code PROGRAMADO}.
+     */
+    public int porAbrir(DSLContext dsl, LocalDate hoy) {
+        return dsl.fetchOne(
+                        """
+                        SELECT count(*)::int FROM grupos.periodo p
+                         WHERE p.estado = 'PROGRAMADO' AND p.fecha_inicio <= ?
+                           AND EXISTS (SELECT 1 FROM grupos.grupo g
+                                        WHERE g.id = p.grupo_id AND g.estado IN ('CONFORMADO', 'ACTIVO', 'EN_CURSO'))
+                        """,
+                        hoy)
+                .get(0, Integer.class);
     }
 
     private static LocalDate sumar(LocalDate desde, String periodicidad, int pasos) {
