@@ -13,6 +13,7 @@ import { LARGO_DEL_CODIGO } from '../dominio/paso-de-seguridad'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CampoOTP],
   template: `
+    <span class="rotulo" aria-hidden="true">{{ rotulo() }}</span>
     <fieldset class="bloque" [disabled]="deshabilitado() || firma().conEvidencia()">
       <ap-campo-otp [etiqueta]="etiqueta()" [largo]="largo" [valor]="firma().codigo()" (valorChange)="firma().escribir($event)" [error]="firma().error() || undefined" />
     </fieldset>
@@ -20,6 +21,7 @@ import { LARGO_DEL_CODIGO } from '../dominio/paso-de-seguridad'
   `,
   styles: `
     :host { display: grid; gap: var(--s1); }
+    .rotulo { font-weight: 600; color: var(--text-2); }
     .bloque { margin: 0; min-width: 0; padding: 0; border: 0; }
     .ayuda { margin: 0; font: var(--t-ayuda); color: var(--text-3); }
   `,
@@ -29,5 +31,7 @@ export class CampoDeFirma {
   readonly etiqueta = input.required<string>()
   readonly ayuda = input.required<string>()
   readonly deshabilitado = input(false)
+  /** Rótulo visible (la etiqueta accesible del campo es `etiqueta`; este se oculta al lector para no repetirla). */
+  readonly rotulo = input('Confirmá con tu segundo factor')
   protected readonly largo = LARGO_DEL_CODIGO
 }

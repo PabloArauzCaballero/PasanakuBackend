@@ -69,8 +69,16 @@ la operación lleva `evidenciaMfa`.
 ## H4 — Gates del backoffice
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Typecheck + lint | exit 0 | `yarn workspace @aportaya/backoffice typecheck && yarn workspace @aportaya/backoffice lint` | TODO |
-| H4.S1.M2 | Suite unitaria y a11y del backoffice | sin rojos nuevos respecto de la línea base | `yarn workspace @aportaya/backoffice test:front` · `test:a11y` | TODO |
+| H4.S1.M1 | Typecheck + lint | exit 0 | `yarn workspace @aportaya/backoffice typecheck && yarn workspace @aportaya/backoffice lint` | HECHO (`evidencia/h4-typecheck-lint-final.txt`) |
+| H4.S1.M2 | Suite unitaria y a11y del backoffice | sin rojos nuevos respecto de la línea base | `yarn workspace @aportaya/backoffice test:front` · `test:a11y` | HECHO (`evidencia/h4-test-front.txt` 1507/1507, `h4-test-a11y.txt` 102/102; tras el rótulo, `h5-unitarias-tocadas.txt` 179/179) |
+| H4.S2.M1 | (agregada) Prueba visual + E2E dirigido: retiro y mesa con firma v2, red y consola vigiladas, capturas 390/768/1440 × claro/oscuro | E2E verde y capturas inspeccionadas | `yarn playwright test e2e/mesa-de-entrega.e2e.ts e2e/retiro-aprobacion.e2e.ts --trace off` | HECHO (`evidencia/h5-e2e-retiro-y-mesa.txt` 9/9; `capturas-b59-retiro/` 42, `capturas-b59-mesa/` 66) |
+
+## H5 — Lo que B-59 pide y esta sesión no pudo cerrar (agregado al plan, regla 20.6.6)
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | P-25: pantalla de verificación de cuenta destino por operador con step-up v2 | operador firma `VERIFICAR_CUENTA_DESTINO` sobre la cuenta y la verifica | spec de pantalla 3 niveles | TODO — el contrato no está publicado: el acto `VERIFICAR_CUENTA_DESTINO` no está en el enum de `identidad.yaml` 1.1.0 y el cuerpo de `POST /cuentas-bancarias/{cuentaId}/verificacion-operador` no existe (EJEC-10 H14.S3.M2/M4 en TODO). Simular inventando el cuerpo violaría la regla 00.1.3; se destraba cuando EJEC-10 publique entregas 2.8.0 y EJEC-13 agregue el acto |
+| H5.S1.M2 | P-12: resolución de descargos por CUMPLIMIENTO desde el backoffice | Cumplimiento resuelve un descargo presentado | spec de pantalla | TODO — `DECISION_REQUIRED` (coordinadora/Pablo): el contrato de EJEC-14 (`garantia.yaml` 1.3.1) no exige step-up y no hay acto v2 para descargos; no hay nada que migrar. Una pantalla nueva es otro ítem; confirmar si debe exigir step-up |
+| H5.S1.M3 | Los 19 actos de gobierno de identidad (`ap-dialogo-de-acto`) al step-up v2 (`aportaya-identidad` + acto + recurso) | cada acto abre el desafío con su acto y recurso | specs de sistemas | TODO — fuera del lote de esta sesión (aprobaciones de dinero); `FirmaAtada`/`paso-de-seguridad-v2` ya sirven de base (falta la variante sin monto) |
 
 ## Desvíos registrados
 - H2.S1.M2: para cumplir el tope de 200 líneas del verificador se extrajo `sistemas/dominio/firma-atada.ts` (estado de la

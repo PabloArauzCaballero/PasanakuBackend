@@ -1,0 +1,5 @@
+$ yarn workspace @aportaya/simulado build   # ENVIRONMENT: generado/ faltaba (ENOENT erp.json); ejemplos versionados que tocó se revirtieron
+$ yarn test:front
+ Test Files  208 passed (208)
+      Tests  1507 passed (1507)
+EXIT=0
