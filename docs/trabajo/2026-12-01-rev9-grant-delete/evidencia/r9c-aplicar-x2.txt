@@ -1,0 +1,22 @@
+## base EXISTENTE r9_dev (sql de origin/dev (+711afde2+86e6e903 aplicados antes))
+fd5b6edc aplicar corrida 1 EXIT=0 (0 ERROR)
+fd5b6edc aplicar corrida 2 EXIT=0 (0 ERROR)
+## base EXISTENTE r9b_n2 (sql de 86e6e903)
+fd5b6edc aplicar corrida 1 EXIT=3 (1 ERROR)
+fd5b6edc aplicar corrida 2 EXIT=3 (1 ERROR)
+## base NUEVA r9c2
+fd5b6edc aplicar corrida 1 EXIT=0 (0 ERROR)
+fd5b6edc aplicar corrida 2 EXIT=0 (0 ERROR)
+r9_dev: componente UPD=false trig_historia=1 trig_comp_ao=1 DELETE svc_*: rol_permiso,borrador_onboarding,cola_envio
+r9b_n2: componente UPD=true trig_historia=0 trig_comp_ao=0 DELETE svc_*: borrador_onboarding,rol_permiso,cola_envio
+r9c2: componente UPD=false trig_historia=1 trig_comp_ao=1 DELETE svc_*: borrador_onboarding,rol_permiso,cola_envio
+## deriva
+generar EXIT=0 cambios=0
+
+## r9b_n2: la corrida falló por DATA de esta revisión (fixture de la 2.ª vuelta insertada con session_replication_role=replica, modelo_id inexistente):
+psql:20_claves/06_transparencia_reputacion.sql:90: ERROR:  insert or update on table "puntaje_reputacion" violates foreign key constraint "fk_puntaje_reputacion_modelo_id"
+-> se borra la fixture propia (dddddddd-…-0004) y se repite
+fixture borrada
+fd5b6edc aplicar corrida 1 EXIT=0 (0 ERROR)
+fd5b6edc aplicar corrida 2 EXIT=0 (0 ERROR)
+r9b_n2: componente UPD=false trig_historia=1 trig_comp_ao=1

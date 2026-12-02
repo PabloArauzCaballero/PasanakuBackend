@@ -1,0 +1,50 @@
+(fixtura: puntaje CERRADO dddddddd-0000-4000-8000-000000000004 540/BASICO/v1 + componente valor_crudo=12; puntaje VIGENTE eeeeeeee-0000-4000-8000-000000000005 600)
+==== svc_transparencia con app.rol=BACKOFFICE
+-- a) UPDATE del puntaje CERRADO (nivel, modelo_version)
+ERROR:  R-REP-02: el puntaje dddddddd-0000-4000-8000-000000000004 ya cerró su vigencia; la historia no se reescribe
+CONTEXT:  PL/pgSQL function fn_rep_historia_inmutable() line 7 at RAISE
+-- b) UPDATE del valor_crudo del componente (12 -> 99)
+ERROR:  permission denied for table componente_score
+-- c) UPDATE del VIGENTE: cambiar nivel
+ERROR:  R-REP-02: del puntaje vigente eeeeeeee-0000-4000-8000-000000000005 solo se puede cerrar la vigencia
+CONTEXT:  PL/pgSQL function fn_rep_historia_inmutable() line 11 at RAISE
+-- d) UPDATE del VIGENTE: solo cerrar vigencia (lo que hace CU-71) -> debe pasar
+UPDATE 1
+-- e) DELETE del puntaje cerrado
+ERROR:  permission denied for table puntaje_reputacion
+==== svc_transparencia con app.rol=sistema
+-- a) UPDATE del puntaje CERRADO (nivel, modelo_version)
+ERROR:  R-REP-02: el puntaje dddddddd-0000-4000-8000-000000000004 ya cerró su vigencia; la historia no se reescribe
+CONTEXT:  PL/pgSQL function fn_rep_historia_inmutable() line 7 at RAISE
+-- b) UPDATE del valor_crudo del componente (12 -> 99)
+ERROR:  permission denied for table componente_score
+-- c) UPDATE del VIGENTE: cambiar nivel
+ERROR:  R-REP-02: del puntaje vigente eeeeeeee-0000-4000-8000-000000000005 solo se puede cerrar la vigencia
+CONTEXT:  PL/pgSQL function fn_rep_historia_inmutable() line 11 at RAISE
+-- d) UPDATE del VIGENTE: solo cerrar vigencia (lo que hace CU-71) -> debe pasar
+UPDATE 1
+-- e) DELETE del puntaje cerrado
+ERROR:  permission denied for table puntaje_reputacion
+==== svc_transparencia con app.rol=CUMPLIMIENTO
+-- a) UPDATE del puntaje CERRADO (nivel, modelo_version)
+ERROR:  R-REP-02: el puntaje dddddddd-0000-4000-8000-000000000004 ya cerró su vigencia; la historia no se reescribe
+CONTEXT:  PL/pgSQL function fn_rep_historia_inmutable() line 7 at RAISE
+-- b) UPDATE del valor_crudo del componente (12 -> 99)
+ERROR:  permission denied for table componente_score
+-- c) UPDATE del VIGENTE: cambiar nivel
+ERROR:  R-REP-02: del puntaje vigente eeeeeeee-0000-4000-8000-000000000005 solo se puede cerrar la vigencia
+CONTEXT:  PL/pgSQL function fn_rep_historia_inmutable() line 11 at RAISE
+-- d) UPDATE del VIGENTE: solo cerrar vigencia (lo que hace CU-71) -> debe pasar
+UPDATE 1
+-- e) DELETE del puntaje cerrado
+ERROR:  permission denied for table puntaje_reputacion
+==== dueño de la base (sin rol de app): el disparador también lo frena
+ERROR:  R-REP-02: el puntaje dddddddd-0000-4000-8000-000000000004 ya cerró su vigencia; la historia no se reescribe
+CONTEXT:  PL/pgSQL function fn_rep_historia_inmutable() line 7 at RAISE
+ERROR:  R-AUD-01: componente_score es append-only; corrija con el movimiento inverso
+CONTEXT:  PL/pgSQL function fn_aud_bloquear_mutacion() line 3 at RAISE
+-- estado final (sin cambios esperados)
+ nivel_confianza | modelo_version | valor_crudo 
+-----------------+----------------+-------------
+ BASICO          | v1             |     12.0000
+(1 row)

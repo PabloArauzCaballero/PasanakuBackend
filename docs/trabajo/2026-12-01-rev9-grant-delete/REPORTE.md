@@ -1,6 +1,6 @@
 # Reporte — Revisión estricta de `claude/mvp-ejec9-grant-delete` (rev9)
 
-> **AVANCE: 15 / 15 — 100 %.** 2.ª vuelta (ejec9 @ 86e6e903): **CAMBIOS REQUERIDOS (menores)** — R9-01..R9-05 cerrados con evidencia, R9-06 aceptado; 3 hallazgos nuevos, todos Media (R9-07 veneno que no entra en cola muerta corta lote y particiones; R9-08 historia del puntaje reescribible; R9-09 reserva PT2M no acota el lote). 1.ª vuelta: 2 Alta · 2 Media · 2 Baja.
+> **AVANCE: 20 / 20 — 100 %.** 3.ª pasada (ejec9 @ fd5b6edc, código 91442aad): **APROBADO** — R9-07, R9-08, R9-09 cerrados con mis pruebas adversarias re-ejecutadas; quedan 3 Baja (R9-10 envío que no entra en cola muerta sin alarma, R9-11 tiempo agotado ≠ no enviado, R9-12 trigger vs ON UPDATE CASCADE). ci_pasos.sh FALLOS: ninguno; regresión --rerun-tasks 1.117 / 0 fallos.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev9-grant-delete` (solo docs)
 - Peldaño de evidencia de la revisión: `TESTED` (todo re-ejecutado por esta sesión: generador, aplicación, tests
@@ -26,13 +26,19 @@
 | H2.S1.M5 | Aplicar ×2 (3 bases), deriva, `ci_pasos.sh`, regresión `--rerun-tasks` | ver evidencia | PASS; `FALLOS: ninguno`; 1.111 tests 0 fallos (en serie) — `r9b-aplicar-x2.txt`, `r9b-ci-pasos.txt`, `r9b-regresion.txt` |
 | H2.S1.M6 | Informe 2.ª vuelta + push + mensaje | `git push` | PASS |
 
+| H3.S1.M1 | R9-08 reescritura 12→99 con BACKOFFICE/sistema/CUMPLIMIENTO | psql | PASS, rechazada — `r9c-historia-puntaje-psql.txt` |
+| H3.S1.M2 | R9-07 INSERT en cola muerta fallido (B/F/G) | prueba adversaria temporal | PASS — `r9c-cu83-adversario.txt` |
+| H3.S1.M3 | R9-09 proveedor lento con reserva vencida (E) | ídem | PASS, 5 salidas / 5 envíos |
+| H3.S1.M4 | Aplicar ×2 (3 bases), deriva, ci_pasos.sh, regresión --rerun-tasks | ver evidencia | PASS — `r9c-aplicar-x2.txt`, `r9c-ci-pasos.txt`, `r9c-regresion.txt` |
+| H3.S1.M5 | Informe 3.ª pasada + push + mensaje | `git push` | PASS |
+
 ## A medias
 Ninguna.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Corrección de R9-07, R9-08, R9-09 | `TODO` (esta sesión no corrige producto) | ejec9 / dueño de notificaciones y transparencia |
+| R9-10, R9-11, R9-12 (Baja) | `TODO` opcional, no bloquea | dueño de notificaciones / transparencia |
 
 ## Evidencia
 Índice en `evidencia/`: `r9-m2-guardia.txt` · `r9-m3-aplicar-x2.txt` · `r9-m3-verificadores.txt` ·
@@ -45,6 +51,7 @@ Ninguna.
 - CU-135 con cuatro ojos con rol real; deriva base ↔ jOOQ como herramienta; deduplicación del proveedor real.
 
 ## Desvíos del plan
+- 3.ª pasada: una aplicación sobre `r9b_n2` falló por una fixture sintética mía (FK desactivada en la 2.ª vuelta); se borró y se repitió (DATA, no producto).
 - 2.ª vuelta revisada en un worktree aparte (`../rev9-wt`, detached en 86e6e903) para no mezclar código de ejec9 en
   la rama rev9 (un merge local se deshizo antes de publicar). `ci_pasos.sh` se tomó de `claude/mvp-ejec7-importe-con-moneda`.
 - Regresión conjunta con `--rerun-tasks` falló en compilación (ENVIRONMENT, ver INFORME §2.5); se repitió en serie por módulo.
