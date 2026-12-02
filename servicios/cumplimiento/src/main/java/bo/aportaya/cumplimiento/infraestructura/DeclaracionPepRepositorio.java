@@ -39,24 +39,22 @@ public class DeclaracionPepRepositorio {
     /**
      * Los beneficiarios finales del titular.
      *
-     * <p>Se borran y se reinsertan porque la estructura de control es una foto
-     * completa, no una lista incremental: si alguien dejo de ser beneficiario, su
-     * fila tiene que desaparecer, y un INSERT por encima la dejaria viva.
+     * <p>La estructura de control es una foto completa, no una lista incremental: re-declarar reemplaza la foto. Pero
+     * la foto anterior NO se borra (B-27): es evidencia de debida diligencia y R-AUD-08 (Ley 393, 10 anios) prohibe
+     * depurarla. Las filas vigentes se marcan {@code sustituido_en} y se insertan las nuevas; vigente es
+     * {@code sustituido_en IS NULL} (indice {@code ix_beneficiario_final_vigentes}), y una fila sustituida no se puede
+     * modificar (trigger {@code tg_beneficiario_sustituido_inmutable}). El rol del servicio no tiene ni necesita DELETE.
      */
     public void reemplazarBeneficiarios(DSLContext dsl, UUID usuarioId, List<BeneficiarioFinal> beneficiarios) {
-        // EJEC-6 (B-04b): el rol del servicio (svc_cumplimiento) NO tiene DELETE sobre beneficiario_final, y PostgreSQL
-        // rechaza el DELETE por permiso aunque no haya ninguna fila que borrar. Sin beneficiarios previos (la primera
-        // declaracion) no hay nada que reemplazar: no se emite. Reemplazar una foto anterior sigue necesitando el
-        // GRANT,
-        // registrado en docs/trabajo/2026-12-01-ejec6-rls-otros-servicios.
-        boolean habia = dsl.fetchExists(dsl.selectOne()
-                .from(DSL.table(DSL.name("cumplimiento", "beneficiario_final")))
-                .where(DSL.field("usuario_id", UUID.class).eq(usuarioId)));
-        if (habia) {
-            dsl.deleteFrom(DSL.table(DSL.name("cumplimiento", "beneficiario_final")))
-                    .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
-                    .execute();
-        }
+        // Dos declaraciones simultaneas de la misma persona dejarian dos fotos vigentes (REV-6 R6-07): una a la vez.
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "beneficiario_final:" + usuarioId);
+        // La hora de la base, la misma que puso `registrado_en`: ck_beneficiario_final_sustitucion exige
+        // sustituido_en >= registrado_en, y un reloj de aplicacion atrasado lo violaria.
+        dsl.update(DSL.table(DSL.name("cumplimiento", "beneficiario_final")))
+                .set(DSL.field("sustituido_en", OffsetDateTime.class), DSL.currentOffsetDateTime())
+                .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
+                .and(DSL.field("sustituido_en").isNull())
+                .execute();
 
         for (BeneficiarioFinal beneficiario : beneficiarios) {
             dsl.insertInto(DSL.table(DSL.name("cumplimiento", "beneficiario_final")))

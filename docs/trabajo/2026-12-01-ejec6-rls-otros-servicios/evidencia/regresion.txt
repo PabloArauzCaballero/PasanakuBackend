@@ -1,3 +1,9 @@
+# Ronda 5 (B-27) — cumplimiento + esquema; corrida FORZADA
+$ ./gradlew --rerun-tasks --continue :servicios:cumplimiento:{spotlessCheck,test,integrationTest}
+BUILD SUCCESSFUL in 1m 17s
+cumplimiento:test: tests=16 failures=0 errors=0
+cumplimiento:integrationTest: tests=350 failures=0 errors=0
+
 # Ronda 4 (REV-6 tercera pasada: R6-10, R6-11) — solo cambia cumplimiento; corrida FORZADA
 $ ./gradlew --rerun-tasks --continue :servicios:cumplimiento:{spotlessCheck,test,integrationTest}
 BUILD SUCCESSFUL in 1m 3s

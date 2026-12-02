@@ -1,10 +1,13 @@
 # Reporte — EJEC-6 (B-04b, S1): caminos con RLS de grupos, organizador, cumplimiento y transparencia con el rol real
 
-> **AVANCE: 36 / 40 — 90,0 %.** 4 microtareas BLOQUEADO, todas por decisión fuera de mi alcance (esquema o contrato de error). Con el rol real, CU-71 (recalcular puntaje) y volver a declarar PEP con beneficiarios previos siguen fallando.
+> **AVANCE: 43 / 46 — 93,5 %.** 3 microtareas BLOQUEADO: dos ya resueltas en la rama de EJEC-9 sin integrar (GRANT DELETE de CU-71 y `snapshot_reputacion` legible por su titular) y una a la espera de Pablo (código de error de R6-04). Con el código de ESTA rama, CU-71 sigue fallando con el rol real.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec6-rls-otros-servicios` (desde `dev` da44e755)
 - Ronda 2: correcciones de REV-6 (`claude/mvp-rev6-rls` @ b17a6d61). Ronda 3: segunda vuelta de REV-6 (@ 75712d14,
   «aprobado con observaciones»), R6-08 y R6-09. Ronda 4: tercera pasada (@ f62b8dcb, aprobado), R6-10 y R6-11.
+- Ronda 5: **B-27** (pedido de la orquestadora, hallazgo de EJEC-9): `beneficiario_final` se versiona. **Amplía el
+  alcance** a la fuente del esquema de esa tabla (`.puml`, `docs/Restricciones.md`, `scripts/generar_ddl.py` y `sql/`
+  regenerado).
 - Peldaño de evidencia: `TESTED`. Los tests dirigidos pasan con PostgreSQL 16 real (Testcontainers) y `SET LOCAL ROLE
   svc_<servicio>`, y la regresión de los 4 módulos pasa. Nada se ejercitó por HTTP con el servicio desplegado.
 
@@ -32,6 +35,10 @@
 | H6.S7.M4 | **R6-11**: CU-02 eleva solo la diligencia vigente en curso; si está terminada abre una nueva; `elevarTipo` eliminado | rojo (`R-UIF-10: falta segunda revisión independiente`) / verde | ídem |
 | H6.S7.M5 | Regresión forzada de cumplimiento (16 + 345, 0 fallos) | `./gradlew --rerun-tasks …` | `evidencia/regresion.txt` |
 | H6.S6.M3 | Regresión forzada (`--rerun-tasks`) de los 4 módulos | `./gradlew --rerun-tasks --continue …` | `evidencia/regresion.txt` |
+| H7.S1.M1–M3 | **B-27 esquema**: `sustituido_en TIMESTAMPTZ NULL`; índice `ix_beneficiario_final_vigentes` (parcial, vigentes); `ck_beneficiario_final_sustitucion`; trigger `tg_beneficiario_sustituido_inmutable` (R-AUD-08); `svc_cumplimiento` con UPDATE y sin DELETE | `generar_ddl.py` + `extraer_sql.py` ×2 (misma huella `95e2babd445c946c`); `aplicar.sql` ×2 en base nueva y en existente (EXIT=0 ×4); jOOQ con `SUSTITUIDO_EN` | `evidencia/b27-beneficiario-final.txt` |
+| H7.S2.M1–M2 | **B-27 código**: re-declarar marca las vigentes como sustituidas e inserta las nuevas (sin DELETE); candado por persona (cierra R6-07). Pruebas con rol real: primera, re-declaración, sin beneficiarios, lectura de vigentes y aislamiento, fila sustituida inmutable | rojo con el repositorio de e9ccdc69 (4/5, `permission denied for table beneficiario_final`) / verde 5/5 | ídem |
+| H7.S2.M3 | Regresión forzada de cumplimiento (16 + 350, 0 fallos) | `./gradlew --rerun-tasks …` | `evidencia/regresion.txt` |
+| H3.M5 | Volver a declarar con beneficiarios previos funciona con el rol real (resuelto por B-27) | ídem | ídem |
 | H5.M1 / H6.S5.M1 | Regresión única de los 4 módulos | `./gradlew --continue …` | `evidencia/regresion.txt` |
 | H5.M2 / H6.S5.M2 | Push y aviso a la orquestadora | `git push` | salida pegada en §Evidencia |
 
@@ -46,9 +53,8 @@ Ninguna.
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.M2 | BLOQUEADO (DECISION_REQUIRED) | CU-71 falla siempre con `svc_transparencia`: `permission denied for table componente_score`. Requiere `GRANT DELETE ON transparencia.componente_score, transparencia.puntaje_reputacion TO svc_transparencia` en el generador (`scripts/generar_ddl.py` → `sql/00_base`) o un rediseño sin DELETE. Decide: Pablo / esquema. Simulado en transacción revertida: `evidencia/grant-delete-faltante.txt`; REV-6 lo validó con filas (`07-grant-delete-con-filas.txt`). |
-| H3.M5 | BLOQUEADO (DECISION_REQUIRED) | CU-03 re-declarar con beneficiarios previos: `permission denied for table beneficiario_final` (500). Mismo GRANT sobre `cumplimiento.beneficiario_final`, o vigencia de la foto de beneficiarios. |
-| H6.S2.M3 | BLOQUEADO (asignado a EJEC-9) | R6-02 completo: la política de `snapshot_reputacion` se agrega en `docs/Restricciones.md` (fuente; `sql/40_reglas` se genera con `scripts/extraer_sql.py`). Cuando exista, se quita el `comoSistema` de `SnapshotRepositorio`. EJEC-6 no lo toca. |
+| H3.M2 | BLOQUEADO (resuelto en la rama de EJEC-9, sin integrar) | CU-71 falla con `svc_transparencia` (`permission denied for table componente_score`). EJEC-9 agregó el `GRANT DELETE` sobre `componente_score` y `puntaje_reputacion` en `claude/mvp-ejec9-grant-delete` (`BORRABLES` del generador) y lo probó con el rol real. Se destraba al integrar esa rama. |
+| H6.S2.M3 | BLOQUEADO (resuelto en la rama de EJEC-9, sin integrar) | EJEC-9 puso `snapshot_reputacion` en `lectura_por_titular` (`docs/Restricciones.md`, R-SEG-03) en `claude/mvp-ejec9-grant-delete`. Al integrarla, se puede quitar el `comoSistema` de `SnapshotRepositorio` (trabajo posterior a la integración). |
 | H6.S4.M4 | BLOQUEADO (DECISION_REQUIRED) | R6-04: el contrato de CU-03 no tiene código de error de titularidad. Hoy rechazan la web (`soloElPropio`) y la política (42501 → 500). Hace falta definir el código (p. ej. `AP-CU03-03`) con Pablo. |
 
 ## Evidencia (salidas literales en `evidencia/`)
@@ -147,15 +153,22 @@ $ git push   →   842a7b16..1b985bda  claude/mvp-ejec6-rls-otros-servicios -> c
 
 ## Riesgos residuales
 
+- **Conflicto al integrar con EJEC-9**: las dos ramas tocan `docs/Restricciones.md`, `sql/40_reglas/restricciones.sql` y
+  `scripts/metadata_enriquecida.json` (EJEC-9 además `03_permisos.sql`). Las secciones son distintas, pero los archivos
+  generados se tienen que REGENERAR después del merge (`generar_ddl.py` + `extraer_sql.py`), no resolver a mano.
+- B-27: no hay ninguna lectura de beneficiarios en `src/main` además de `reemplazarBeneficiarios`. Una lectura futura
+  tiene que filtrar `sustituido_en IS NULL` (el índice parcial la acompaña); nada lo fuerza.
+
 - CU-71 no funciona con el rol real: no se recalcula ningún puntaje de reputación (H3.M2).
-- CU-03 re-declarar con beneficiarios previos responde 500. Además, el salto del DELETE (`fetchExists`) es
-  check-then-act: dos primeras declaraciones concurrentes pueden dejar dos fotos de beneficiarios (R6-07; no hay
-  bloqueo ni unicidad). Arreglo de fondo: el mismo GRANT o la vigencia de la foto.
 - **La corrección de CU-03 de la ronda 1 habilitó en producción la degradación de calificación (R6-01).** Antes era
   inalcanzable porque todo CU-03 fallaba. Ya está cerrada por la recalificación monotónica.
 - El resto de las pruebas de estos 4 módulos sigue corriendo como dueño de la base (ver propuesta).
 
 ## Decisiones y ambigüedades
+
+- **B-27: criterio conservador por retención legal; confirmación de cumplimiento P-13 (Pablo).** La estructura de
+  control anterior se conserva marcada `sustituido_en` (R-AUD-08, Ley 393, 10 años), no se borra. Una fila sustituida
+  no se puede modificar (trigger). El titular no lee la tabla (sigue reservada a privilegiado y sistema).
 
 - R6-01: criterio conservador (la autodeclaración nunca baja la calificación). Confirmación de cumplimiento pendiente
   (Pablo).
