@@ -1,6 +1,6 @@
 # Reporte — Cierre del traspaso y MVP del ciclo central (orquestación por sesiones)
 
-> **AVANCE: 21 / 36 — 58,3 %.** Trabajo DETENIDO por pedido del usuario el 2026-12-02 (~05:30 UTC); nada fusionado a `dev` ni `test`.
+> **AVANCE: 22 / 36 — 61,1 %.** Reanudado el 2026-12-02 (oleadas de nube); integraciones 13 (EJEC-13) y 14 (EJEC-16) en verde en `claude/nice-mayer-29szbv`; nada fusionado a `dev` ni `test`.
 
 - Fecha: 2026-12-01 → 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Inventario: [INVENTARIO.md](./INVENTARIO.md) · Preguntas: [preguntas.html](./preguntas.html)
 - Rama de integración: `claude/nice-mayer-29szbv` (PR en borrador a `dev`). Ramas pendientes de integrar: ver «A medias».
@@ -34,6 +34,7 @@ Quedan para después de esta tanda: revisiones REV-*, integración en `claude/ni
 | H1.S1.M3–M7 | B-03..B-07 seguridad/RLS identidad (EJEC-2) | `ci_pasos.sh` integración 2 | PASS `evidencia/integracion-2-ci-pasos.txt` |
 | H1.S1.M8–M9 | B-09/B-23 devolución de comisión serializada y con nota de crédito (EJEC-1) | integración 7 | PASS |
 | H1.S2.M1 | D-01 13 reportes conciliados con la CI real | `plan_status.py --json` | PASS `evidencia/plan-status-conciliacion.txt` |
+| H1.S2.M2 | D-02 0 planes malformados de 2026-11-2x (EJEC-16, 32 trabajos) | `plan_status.py --json` integración 14 | PASS `evidencia/integracion-14-plan-status.txt`, `integracion-14-ci-pasos.txt`, `integracion-14-esquema-x2.txt` |
 | H1.S2.M3 | D-03/D-04 TRASPASO/INVENTARIO/PEDIDO traídos | `git show --stat 8aa64aaea e3266406a` | PASS |
 | H2.S1.M2/M4/M8/M12 | Portal: KYC, gestión del grupo, conciliación del aporte, invitación (EJEC-4) | integración 5 | PASS `evidencia/integracion-5-ci-pasos.txt` |
 | H2.S1.M14 | M-03 recorrido de punta a punta por API en stack real (EJEC-5) | integración 8 | PASS `evidencia/integracion-8-ci-pasos.txt` |
@@ -85,8 +86,9 @@ Todas las ramas quedaron empujadas sin force; cada una tiene su REPORTE.md/INFOR
 - Qué anda: ciclo central en Flutter web; revisión REV-3 con 11 ítems UX abiertos.
 - Qué falta: rebase sobre la integración tras EJEC-10/11; REV-3; Android SDK no disponible en la nube (F-02).
 
-### H2.S1.M17 — revisión UX del portal; H1.S2.M2 — planes malformados
-- Ver PLAN.md: hallazgos de REV-UX-2 parcialmente aplicados por EJEC-4; 7 planes viejos sin tabla quedan como deuda declarada.
+### H2.S1.M17 — revisión UX del portal
+- Ver PLAN.md: hallazgos de REV-UX-2 parcialmente aplicados por EJEC-4.
+- (H1.S2.M2 pasó a HECHO en la integración 14. Fuera de su alcance quedan 25 planes malformados de 2026-10-* y `2026-12-01-ejec6-rls-otros-servicios`, como deuda declarada.)
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -105,12 +107,18 @@ $ bash .../ci_pasos.sh   (integración 13, tras EJEC-13 7d01687a7)
 FALLOS: ninguno · ci_pasos exit=0
 $ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (×2, base nueva integ13, integración 13)
 exit=0 / exit=0 · tablas 463
+$ bash .../ci_pasos.sh   (integración 14, tras EJEC-16 23b92ed8e)
+FALLOS: ninguno · ci_pasos exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (×2, base nueva integ14, integración 14)
+exit=0 / exit=0 · tablas 463
+$ python3 .claude/hooks/plan_status.py --json   (integración 14)
+trabajos 2026-11-2x: 32 · malformados: 0
 $ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (×2, Postgres 16 local, integración 12)
 exit=0 / exit=0 · tablas 463
 $ python3 avance_json.py PLAN.md > avance.json
-21 / 36 — 58,3 %
+22 / 36 — 61,1 %   (tras integración 14)
 ```
-Índice completo: `evidencia/integracion-{2..13}-*.txt`, `evidencia/plan-status-conciliacion.txt`.
+Índice completo: `evidencia/integracion-{2..14}-*.txt`, `evidencia/plan-status-conciliacion.txt`.
 
 ## No cubierto
 - Nada fusionado a `dev`: la CI real de GitHub sobre el conjunto no corrió (solo la réplica local `ci_pasos.sh`).
