@@ -157,7 +157,7 @@ Ambigüedades registradas:
 | H8.S2.M2 | UX-M-20 estados crudos y vocabulario lista/detalle | ningún código de catálogo crudo; fallback humano | `flutter test test/pasanaku/estados_visibles_test.dart` | A MEDIAS — código y test escritos (`tarjeta_de_mi_grupo.dart`, `textos_detalle_del_grupo.dart`, `test/pasanaku/estados_visibles_test.dart`); test NO CORRIDO (sin Flutter) |
 | H8.S2.M3 | UX-M-23 ayuda que repite el ejemplo en contraseña | la regla solo en la ayuda | `flutter test test/identidad` | A MEDIAS — escrito (`bloque_clave_de_cuenta.dart` sin ejemplo; `paso_contrasena_test.dart` actualizado al requisito nuevo); NO CORRIDO |
 | H8.S2.M4 | UX-M-25 avatar de «Tú» vacío | iniciales del propio integrante | `flutter test test/pasanaku` | A MEDIAS — escrito (`Avatar` con foto adelante e iniciales siempre; bytes vacíos = sin foto; `avatar_sin_foto_valida_test.dart`); NO CORRIDO |
-| H8.S2.M5 | UX-M-22 «Retenido» sin explicación | el retenido abre explicación | `flutter test test/billetera` | TODO |
+| H8.S2.M5 | UX-M-22 «Retenido» sin explicación | el retenido abre explicación | `flutter test test/billetera` | A MEDIAS — escrito: `ExplicacionDelRetenido` bajo el saldo cuando retenido > 0; `explicacion_del_retenido_test.dart`; detalle por reserva sin contrato; NO CORRIDO |
 | H8.S2.M6 | UX-M-24 texto de custodia tapado por el pie a 360 | margen inferior = alto del pie | captura 360 | TODO |
 | H8.S2.M7 | UX-M-17 apertura de marca repetida al cambiar de ancho | una vez por arranque | `flutter test` del arranque | TODO |
 | H8.S2.M8 | UX-M-16 foco de teclado débil | anillo 2 px en acento | test del paquete | TODO |
