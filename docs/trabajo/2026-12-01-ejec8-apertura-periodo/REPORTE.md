@@ -1,4 +1,4 @@
-> **AVANCE: 24 / 24 — 100 %.** (P4b·verificación pública sigue en FAIL por B2, ajeno a este trabajo; P6·acreditación BLOCKED por diseño).
+> **AVANCE: 30 / 31 — 96,8 %.** (falta H6.S1.M7, el push tras la segunda vuelta de REV-8. P4b·verificación pública sigue en FAIL por B2, ajeno; P6·acreditación BLOCKED por diseño).
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
@@ -57,6 +57,75 @@
 - `AperturaDePeriodosDiaria.java` (nuevo): `@Scheduled` 00:05 `America/La_Paz` + `@SchedulerLock("grupos-apertura-periodos")`,
   apagable con `aportaya.grupos.trabajos.habilitados=false`. El lock ahorra trabajo; la exclusión la da el `UPDATE`.
 - Sin cambios de esquema (no hacen falta), sin cambios en `aportes`, ni en `apps/**`.
+
+## H6 — Segunda vuelta de REV-8 (2026-12-02, `6b7da476`: FAIL por R8-13)
+
+**R8-13 (Alta) — causa reproducida y red de seguridad agregada.** El manejador de errores de la plataforma
+(`ConfiguracionMensajeria.java:61-64`, de otro dueño: la cola muerta la hace EJEC-12) confirma el offset tras ~16 s de fallos,
+así que un `grupos.periodo_abierto` que `aportes` no pudo procesar se perdía y el periodo quedaba ABIERTO sin cuotas.
+Corrección del lado del negocio, en el dueño de las cuotas: `ReconciliacionDePeriodosAbiertos` (`aportes/trabajos`,
+cada hora, ShedLock `aportes-reconciliacion-periodos`, plazo configurable, MDC, contadores `vueltas{resultado}`,
+`recuperados`, `rechazados` y gauge `ultimo_exito_epoch_segundos`) relee `aportaya.grupos.periodo_abierto` **desde el
+principio** con `RelecturaDePeriodosAbiertosKafka` (consumidor propio, sin confirmar offsets, hasta los offsets finales
+tomados al empezar) y pasa cada evento por el **mismo** `CU21AbrirCuotaDelPeriodo`: con marca → DUPLICADO; sin marca → genera
+por el camino idempotente; inválido → rechazado y la vuelta sigue.
+- **Por qué así y no preguntándole a `grupos`:** ver la decisión registrada en el PLAN (H6). Un endpoint nuevo obligaba a
+  tocar `apps/**` y `aportes` no tiene identidad de servicio.
+- **Límite declarado:** alcanza mientras el broker retenga el aviso (7 días por omisión). Más allá, sigue la salida manual
+  del endpoint de operaciones.
+
+Escenario de REV-8 reproducido en el stack real ([h6-escenario-rev8.txt](./evidencia/h6-escenario-rev8.txt), guion
+[h6_escenario_rev8.sh](./evidencia/h6_escenario_rev8.sh)):
+```text
+1. REVOKE INSERT ON aportes.evento_consumido FROM svc_aportes
+2. doble del reloj -> periodo 3 ABIERTO por el trabajo de grupos; evento PUBLICADO
+02:57:15.687 ERROR o.s.k.listener.DefaultErrorHandler … attempts=4} exhausted for aportaya.grupos.periodo_abierto-0@3
+   lag del listener: offset=4 fin=4 lag=0 · cuotas del periodo 3 con el permiso quitado: 0
+4. GRANT … ; cuotas al restaurar: 0 (el listener ya no lo reintenta)
+02:57:30.537 … R8-13 · periodo 287e07d7-… recuperado: evento 44ac525c-… sin procesar, 3 cuota(s) nueva(s)
+02:57:30.537 … reconciliacion de periodos abiertos OK: 4 leidos, 1 sin procesar recuperados, 3 cuotas nuevas, 0 rechazados
+02:58:30.531 … reconciliacion de periodos abiertos OK: 4 leidos, 0 sin procesar recuperados, 0 cuotas nuevas, 0 rechazados
+RESULTADO periodo 3: cuotas=3 cupos_distintos=3 generaciones=1 marca=1
+```
+
+**Pruebas** ([h6-aportes-dirigidos.txt](./evidencia/h6-aportes-dirigidos.txt)):
+- `CU21ReconciliacionDePeriodosTest` 3/3, contra Postgres real con `svc_aportes`. Cubre: aviso sin procesar → cuotas, y otra
+  vuelta → nada; aviso ya procesado → nada; aviso que no cierra junto a uno válido → rechazado + el válido genera.
+- `RelecturaDePeriodosAbiertosKafkaTest` 4/4, contra el `MockConsumer` de kafka-clients (**doble declarado del broker**; el
+  broker real se ejercitó en el escenario de arriba). Cubre: lee todo lo anterior, no lee lo posterior, tópico vacío y plazo
+  vencido.
+- `ReconciliacionDePeriodosAbiertosTest` 2/2. Cubre: MDC, métricas, último éxito y el `catch`.
+
+**R8-14 (Media):** reescribí en términos de producto el flujo 1 y los escenarios de CU-21, antes de tocar las pruebas. Quedó
+dicho quién dispara la generación, la reconciliación y su límite. Saqué los datos de prueba, el detalle interno y la promesa
+«el reintento lo vuelve a evaluar». Hay 3 escenarios nuevos de la reconciliación. Después alineé los nombres de las pruebas a
+esa especificación, y la del escenario «aunque las haya creado otro camino» ahora crea las cuotas de verdad por el endpoint de
+operaciones. **Los escenarios siguen sin validación de un responsable de producto (Pablo).**
+
+**Bajas:**
+- R8-16, aplicado: `RegistroDelCalendario` inserta en orden de `cupo_id`.
+- R8-15, reclasificado: el arreglo de 3 decimales en el borde es endurecimiento. En runtime termina igual (reintento y
+  descarte) y el productor no puede emitir 3 decimales. Ahora la reconciliación lo cuenta como rechazado en cada vuelta.
+- R8-17, registrado para plataforma: el `ERROR` del `DefaultErrorHandler` sale con `traza=sin-traza`.
+  `InterceptorDeTrazaKafka` no lee la cabecera `correlation_id` del sobre del outbox. Es de `plataforma/**`, que no se toca.
+
+**Gates:** `ci_pasos.sh` → «FALLOS: ninguno» ([ci-pasos-salida-h6.txt](./evidencia/ci-pasos-salida-h6.txt)). Regresión con
+`--rerun-tasks`, 0 fallidos, spotless y jacoco OK ([regresion-h6.txt](./evidencia/regresion-h6.txt)):
+
+| Módulo | test | integrationTest | webTest | testBarrido |
+|---|---|---|---|---|
+| `grupos` | 128 | 349 | 184 | 2 |
+| `aportes` | 85 | 186 | 106 | 4 |
+
+Recorrido real con el stack desde cero: misma tabla que H5, P7 PASS ([recorrido-h6-1.txt](./evidencia/recorrido-h6-1.txt)).
+
+**No cubierto en H6:**
+- Un aviso más viejo que la retención del broker.
+- La reconciliación con el cron por omisión (horario): se vio con el de cada minuto del ensayo.
+- Dos réplicas de `aportes` a la vez. La exclusión la dan la marca y la unicidad en la base, no ShedLock.
+- Las métricas leídas desde un colector: el stack no tiene `otel-collector`.
+- Un aviso inválido que se queda rechazado en cada vuelta durante toda la retención: hoy solo hay contador y log, falta una
+  alerta.
 
 ## H5 — Observaciones de REV-8 (2026-12-02)
 
@@ -179,7 +248,7 @@ El cambio no calcula ni mueve importes: solo habilita que nazcan cuotas. Igual s
 
 - Amenaza: que alguien abra un periodo a discreción (adelantar cobros). Control: no hay endpoint; solo el inicio
   (autorizado como organizador, `CU69IniciarGrupo.java:89`) y el trabajo de sistema. Test: los 8 del dirigido con el rol de
-  producción. Riesgo residual (corregido en H5 tras REV-8): la transición no dejaba rastro ni tenía tope/timeout ni último éxito; ahora emite `grupos.periodo_abierto` por outbox, corta en un tope derivado con timeout de transacción y publica métricas. Queda: sin alerta configurada sobre esas métricas. Los logs del trabajo llevan solo ids.
+  producción. Riesgo residual (corregido en H5 tras REV-8): la transición no dejaba rastro ni tenía tope/timeout ni último éxito; ahora emite `grupos.periodo_abierto` por outbox, corta en un tope derivado con timeout de transacción y publica métricas. Queda: sin alerta configurada sobre esas métricas (ni sobre las de la reconciliación de H6). Los logs del trabajo llevan solo ids.
 
 ## No cubierto
 
