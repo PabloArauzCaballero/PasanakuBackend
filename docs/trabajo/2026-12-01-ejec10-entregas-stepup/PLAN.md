@@ -316,13 +316,13 @@ clientes + Postman + catálogo; `ci_pasos.sh`; regresión entregas `--rerun-task
 **CA:** Dado entregas o núcleo sin `*_STEP_UP_EXIGIDO_DESDE`, cuando arranca, entonces falla con un mensaje que nombra la
 propiedad (regla 90.3.4); el comentario de `ExigenciaDeStepUp` nombra la ruta real.
 **DoD:** prueba de arranque sin la variable, roja antes y verde después, en los dos servicios.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H12.S1.M1 | Prueba de arranque sin la propiedad (entregas y núcleo) | roja antes | `--tests '*TopeDeConvivencia*'` | HECHO (`evidencia/h12-sin-omision.txt`: roja en los dos servicios) |
 | H12.S1.M2 | Sin omisión en `application.yml` y en el compose de Coolify (`${VAR}` a secas, como los demás secretos obligatorios), comentario corregido | verde | ídem + `ci_pasos.sh` | HECHO (verde; arranques reales con la variable declarada) |
-| H12.S1.M3 | `ci_pasos.sh` + regresión entregas y núcleo `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno» | comandos | EN CURSO (ci_pasos «FALLOS: ninguno»; regresión corriendo) |
+| H12.S1.M3 | `ci_pasos.sh` + regresión entregas y núcleo `--rerun-tasks` + reporte + push + aviso | «FALLOS: ninguno» | comandos | HECHO (`evidencia/h11-ci-regresion.txt`; 1 falla en la 1.ª corrida, PRODUCT_BUG del mensaje del trigger, corregida) |
 
 | H11.S1.M6 | (descubierta) Las semillas de dev no corrían desde R10-01 (H7): sin la réplica `turno_del_grupo` el trigger no sabía a quién se paga. Réplica sembrada desde el participante del grupo | `sembrar_dev.sql` rc=0 dos veces | `psql -f 61_dev/sembrar_dev.sql` ×2 | HECHO (`evidencia/h11-base-nueva-semillas-humo.txt`) |
 | H11.S1.M7 | (descubierta) `prueba_humo.sql` buscaba el índice por su nombre viejo | humo sin FALLA sobre base limpia | `psql -f 50_verificacion/prueba_humo.sql` | HECHO (165 OK; la única línea ERROR es el rechazo R-BIL-01 a propósito) |

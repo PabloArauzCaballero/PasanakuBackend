@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 72 / 74 — 97,3 %.** (H12.S1.M3 —regresión `--rerun-tasks` y aviso— en curso.) (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK.) **Atención:** el camino del dinero sigue CERRADO a propósito hasta que grupos publique `titularUsuarioId`, identidad emita la evidencia step-up v2 y Pablo decida el verificador de titularidad (P-25); las cuentas autodeclaradas de antes ya no cobran (R10-14). Corte del step-up: configuración, fecha de Pablo (P-18).
+> **AVANCE: 73 / 74 — 98,6 %.** (H4.S1.M2 A MEDIAS: cliente Dart sin `dart analyze`, no hay SDK.) (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK.) **Atención:** el camino del dinero sigue CERRADO a propósito hasta que grupos publique `titularUsuarioId`, identidad emita la evidencia step-up v2 y Pablo decida el verificador de titularidad (P-25); las cuentas autodeclaradas de antes ya no cobran (R10-14). Corte del step-up: configuración, fecha de Pablo (P-18).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - Peldaño de evidencia (regla 30), por área:
@@ -65,6 +65,7 @@
 | H11.S1.M1–M5 | **R10-18**: una orden en vuelo cuya cuenta destino dejó de estar apta ya NO se acredita ni se reintenta: queda **RETENIDA** con incidencia del sistema (CRITICA si el proveedor informó pago), la entrega no se da por entregada y no sale `desembolso_acreditado`; la base lo impide con cualquier rol (trigger R-DES-02 también en `UPDATE OF estado`); la corrección R10-14 deja RETENIDA, con rastro y conteo, las órdenes vivas hacia las cuentas que degrada; **anulación** `POST /desembolsos/{ordenId}/anulacion` (operador, ENTREGA_EJECUTAR, step-up `ANULAR_DESEMBOLSO`, cuatro ojos también en la base, idempotente) → CANCELADA y la entrega admite otra orden; una RETENIDA con pago informado no se anula (AP-CU28-16) | `integrationTest --tests '*CU28OrdenEnVuelo*' --tests '*CU28Anulacion*'` + `webTest --tests '*AnulacionDeOrden*'` + guion de base con historia | 4/4 rojas antes; 4/4 + 7/7 + 4/4 PASS; base con historia: ENVIADA→RETENIDA, NOTICE 1→0, la base rechaza acreditar (`h11-*.txt`, 91.6 en `h11-dinero-91-6.txt`) |
 | H11.S1.M6–M7 | (descubiertas) las semillas de dev no corrían desde R10-01 (faltaba la réplica `turno_del_grupo`): sembrada desde el participante del grupo; `prueba_humo.sql` con el nombre nuevo del índice | `psql -f 61_dev/sembrar_dev.sql` ×2 + humo | rc=0 ×2, conteos iguales; humo 165 OK (`h11-base-nueva-semillas-humo.txt`) |
 | H12.S1.M1–M2 | **R10-20**: sin la variable `*_STEP_UP_EXIGIDO_DESDE` entregas y núcleo NO arrancan (ni `application.yml` ni el compose desplegado traen fecha por omisión); el comentario de `ExigenciaDeStepUp` nombra la ruta real | `test --tests '*TopeDeConvivenciaTest*'` (×2 servicios) + arranques `SpringBootTest` | rojo antes en los dos, PASS después (`h12-sin-omision.txt`) |
+| H12.S1.M3 | `ci_pasos.sh` + regresión `--rerun-tasks`: núcleo 528/112/119/4 y entregas 146/62/95/2, 0 fallas (la 1.ª corrida encontró un mensaje del trigger menos claro —PRODUCT_BUG— y se corrigió sin tocar la prueba) | comandos | PASS (`h11-ci-regresion.txt`) |
 
 ## A medias
 
@@ -81,7 +82,6 @@
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H12.S1.M3 — regresión entregas + núcleo `--rerun-tasks`, push y aviso | EN CURSO | esta sesión |
 | **Antes de desplegar**: cargar `ENTREGAS_STEP_UP_EXIGIDO_DESDE` y `NUCLEO_STEP_UP_EXIGIDO_DESDE` en Coolify (R10-20: sin ellas los servicios no arrancan) | TODO | quien despliega |
 | Pantalla de anulación (`anularOrdenDesembolso`) y estado RETENIDA en la bandeja del backoffice | TODO (otra sesión, `apps/**`) | la sesión del backoffice |
 | Quién verifica la titularidad de una cuenta destino (R10-02 / F3.L2.M03 / **P-25**: proveedor, micro-depósito o revisión por soporte con cuatro ojos, y con qué permiso) | DECISION_REQUIRED | Pablo / Seguridad. Hasta entonces NINGUNA cuenta queda VERIFICADA (las autodeclaradas de antes volvieron a PENDIENTE, R10-14) y no hay desembolso posible (falla cerrado) |

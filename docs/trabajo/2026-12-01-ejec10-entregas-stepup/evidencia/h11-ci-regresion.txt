@@ -1,0 +1,13 @@
+# H11/H12 · regresion --rerun-tasks (2026-12-02)
+$ ./gradlew :servicios:{entregas,nucleo-financiero}:{check,webTest,integrationTest,testBarrido} --rerun-tasks --continue
+1.a corrida (33de83bc): rc=1 · nucleo-financiero integrationTest 528 · test 112 · webTest 119 · testBarrido 4 · 0 fallas
+  entregas: 1 falla -> CU28TitularDelDestinoTest 'la BASE rechaza la orden a una cuenta ajena': el trigger nuevo decia
+  '(NO_ES_DEL_BENEFICIARIO)' y la prueba exige el motivo en palabras 'no es del beneficiario'. Clase: PRODUCT_BUG (mensaje
+  de la base menos claro para quien opera). Arreglo: el trigger vuelve a decir el motivo en palabras + el codigo. Sin tocar la prueba.
+2.a corrida, entregas (el arreglo solo toca un trigger de entregas):
+BUILD SUCCESSFUL in 1m 34s
+rc=0
+entregas integrationTest casos=146 fallas=0 errores=0 omitidas=0
+entregas test casos=62 fallas=0 errores=0 omitidas=0
+entregas webTest casos=95 fallas=0 errores=0 omitidas=0
+entregas testBarrido casos=2 fallas=0 errores=0 omitidas=0
