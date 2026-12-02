@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.CausalDeMedida;
 import bo.aportaya.identidad.dominio.PlazosDeMedida;
 import bo.aportaya.identidad.dominio.RegistroDeMedida.Apelacion;
@@ -184,12 +185,12 @@ final class EfectosDeMedida {
                         UUID.fromString(ctx.traza().id())));
     }
 
-    void exigirSegundoFactor(ContextoSesion ctx, String evidenciaMfa) {
+    void exigirSegundoFactor(ContextoSesion ctx, String evidenciaMfa, ActoDeGobierno acto, UUID expedienteId) {
         // B-04: el consumo escribe en identidad.evidencia_step_up_consumida (RLS forzada). Con el rol real del servicio
         // y sin el contexto de la sesion fijado ANTES, la politica rechaza el INSERT (42501). Mismo defecto que #556;
         // prueba: CU134StepUpConRolRealTest. conContexto exige la transaccion del caso de uso (SinTransaccion si
         // falta).
-        if (!datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidenciaMfa))) {
+        if (!datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidenciaMfa, acto, expedienteId))) {
             throw new ErrorDeNegocio(
                     CodigoError.de(134, 3),
                     "Confirma esta decision con tu segundo factor y volve a intentarlo (R-SEG-12).");

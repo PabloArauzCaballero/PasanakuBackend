@@ -39,7 +39,7 @@ class CU134StepUpConRolRealTest extends EscenarioDeCU134 {
     static void armarConConsumoReal() {
         Datos datos = new Datos(dsl);
         var consumidas = new EvidenciaStepUpConsumidaRepositorio(dsl);
-        EvidenciaDeStepUp firmaDoble = (actor, evidencia) -> consumidas.consumir(
+        EvidenciaDeStepUp firmaDoble = (actor, evidencia, acto, recurso) -> consumidas.consumir(
                 UUID.fromString(evidencia),
                 actor,
                 "ADMIN",

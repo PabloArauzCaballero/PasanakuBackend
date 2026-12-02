@@ -85,8 +85,8 @@
    "paso": "Documentos",
    "superficie": "Docs",
    "microtarea": "D-02 planes malformados",
-   "estado": "A MEDIAS",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H1.S2.M3",
@@ -292,7 +292,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 05:32 UTC"
+   "value": "2026-12-02 20:45 UTC"
   },
   {
    "label": "Origen",

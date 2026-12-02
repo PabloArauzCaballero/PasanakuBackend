@@ -63,6 +63,7 @@ class StepUpTest {
                 accesos,
                 factor,
                 emisor,
+                org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
                 Duration.ofMinutes(5),
                 "aportaya-nucleo-financiero",
                 Duration.ofHours(24));

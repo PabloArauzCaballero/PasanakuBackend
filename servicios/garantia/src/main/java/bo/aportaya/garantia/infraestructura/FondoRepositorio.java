@@ -93,7 +93,6 @@ public class FondoRepositorio {
                 .fetchOptional(r -> r.value1());
     }
 
-
     /** El recargo por mora anotado por una transaccion de billetera, si lo hay (tableros, H1.S2.M4). */
     public Optional<RecargoAnotado> recargoAnotado(DSLContext dsl, UUID transaccionBilleteraId) {
         return dsl.select(DSL.field("fondo_id", UUID.class), DSL.field("monto", BigDecimal.class))

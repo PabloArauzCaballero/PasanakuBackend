@@ -1,0 +1,7 @@
+$ git rev-parse HEAD origin/claude/nice-mayer-29szbv
+3e290ee86a06bc77da6b0ff6ac3d3d19ac10f2cf
+d0e7323aa7185126e91b615122b4498aa64ca231
+$ git diff origin/claude/nice-mayer-29szbv...HEAD -- docs/trabajo/2026-12-01-mvp-ciclo-central/ | wc -l
+0
+$ git diff origin/claude/nice-mayer-29szbv HEAD -- docs/trabajo/2026-12-01-mvp-ciclo-central/ | wc -l
+0

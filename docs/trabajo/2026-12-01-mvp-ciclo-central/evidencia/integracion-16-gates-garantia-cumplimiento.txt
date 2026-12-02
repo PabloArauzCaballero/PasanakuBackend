@@ -1,0 +1,35 @@
+Integración 16 @ 548d68842 · Postgres 16 local 127.0.0.1:5433/pasanaku (00-arranque.sql + sql/aplicar.sql, exit 0) para generateJooq · dockerd local, postgres:16 desde mirror.gcr.io re-etiquetada, TESTCONTAINERS_RYUK_DISABLED=true
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:garantia:test :servicios:garantia:webTest :servicios:garantia:integrationTest :servicios:garantia:testBarrido :servicios:garantia:spotlessCheck --continue
+> Task :servicios:garantia:spotlessJava
+> Task :servicios:garantia:spotlessJavaCheck
+> Task :servicios:garantia:spotlessKotlinGradle
+> Task :servicios:garantia:spotlessKotlinGradleCheck
+> Task :servicios:garantia:spotlessCheck
+> Task :servicios:garantia:testClasses
+> Task :servicios:garantia:test
+> Task :servicios:garantia:webTest
+> Task :servicios:garantia:integrationTest
+> Task :servicios:garantia:testBarrido
+BUILD SUCCESSFUL in 4m 10s
+exit=0
+--- conteos (build/test-results/*/TEST-*.xml de garantía)
+integrationTest tests 108 failures 0 errors 0 skipped 0
+test tests 41 failures 0 errors 0 skipped 0
+testBarrido tests 2 failures 0 errors 0 skipped 0
+webTest tests 55 failures 0 errors 0 skipped 0
+--- suites de EJEC-14 (P-12)
+<testsuite name="bo.aportaya.garantia.CU25ResolucionPorCumplimientoTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.web.ResolucionDeDescargoWebTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="El debido proceso: declarar, descargar, resolver" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="H13.S1.M6 · un reclamo en curso no es una deuda ejecutable ni una restriccion firme" tests="3" skipped="0" failures="0" errors="0"
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest --continue
+> Task :servicios:cumplimiento:testClasses
+> Task :servicios:cumplimiento:test
+> Task :servicios:cumplimiento:webTest
+> Task :servicios:cumplimiento:integrationTest
+BUILD SUCCESSFUL in 1m 30s
+exit=0
+--- conteos cumplimiento
+integrationTest tests 356 failures 0 errors 0 skipped 0
+test tests 16 failures 0 errors 0 skipped 0
+webTest tests 92 failures 0 errors 0 skipped 0

@@ -1,0 +1,8 @@
+Postgres 16 local (pg_ctlcluster 16 main, puerto 5433), base nueva integ15. Integración 15 (+EJEC-17 3ba28bccd) @ e5209741c
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (1.ª, base vacía)
+exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (2.ª)
+exit=0
+NOTICE en la 2.ª (skipping por idempotencia): 1521
+$ tablas
+463
