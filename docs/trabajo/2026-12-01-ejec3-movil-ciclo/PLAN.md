@@ -141,7 +141,7 @@ Desvío registrado: el merge completo de ejec10 y ejec11 sobre ejec1 choca en ar
 **Encargo:** tarea programada EJEC-3. Alcance IN: `apps/movil/**`, `packages/diseno_flutter/**` (ya tocado por esta rama en la vuelta 3), esta carpeta. OUT: `servicios/**`, `apps/backoffice/**`, `sql/**` (otras sesiones de nube los tocan ahora).
 **CA:** Dado el merge de `claude/nice-mayer-29szbv`, cuando la app se compila, entonces los 11 ítems UX abiertos según REV-3 (UX-M-06, 14, 16, 17, 18, 20, 22, 23, 24, 25, 26) quedan corregidos o declarados con su motivo; el orden de cobro explica P-19 (sin historial → sorteo verificable, sin prometer posición) y una cuota reversada se ve PENDIENTE/EN MORA (P-22).
 **DoD:** `flutter analyze` y `flutter test` de `apps/movil` con salida pegada; goldens solo en Linux con la imagen `pasanaku-flutter-linux`.
-**Estado:** A MEDIAS — ver fila por fila.
+**Estado:** A MEDIAS — 1/15 HECHO (merge); 14 escritas sin correr (Flutter no disponible en la nube).
 
 Hecho de entorno (2026-12-02, nube): `flutter` y `dart` no están en el PATH; el daemon de Docker no corre (`/var/run/docker.sock` ausente). El repo trae la receta de Flutter en `apps/movil/docker/Dockerfile.movil-web` (git clone del tag 3.44.8); el intento de ejecutarla en la sesión fue **rechazado por el control de permisos del entorno** (dos veces). Por eso, todo lo de este hito queda en peldaño `WRITTEN` hasta que se corra el DoD en una máquina con Flutter.
 

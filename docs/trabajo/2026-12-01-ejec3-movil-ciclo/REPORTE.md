@@ -1,6 +1,6 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 33 / 54 — 61,1 %.** Vuelta 4 (nube, 2026-12-02) EN CURSO: merge de nice-mayer HECHO (d7795280, sin conflictos); 11 UX + P-19 + P-22 en escritura. **Flutter no disponible en esta sesión** (instalarlo fue rechazado por el control de permisos): lo de la vuelta 4 queda en `WRITTEN` hasta correr `flutter analyze`/`flutter test`. Vueltas 1–3: ver abajo.
+> **AVANCE: 33 / 54 — 61,1 %.** Vuelta 4 (nube, 2026-12-02): merge de nice-mayer HECHO (sin conflictos); 11 UX + P-19 + P-22 **escritos y empujados pero SIN CORRER** — Flutter no está en la nube y su instalación fue rechazada por el control de permisos, así que `flutter analyze`/`flutter test` NO se ejecutaron y todo lo de la vuelta 4 está en `WRITTEN` (15 microtareas: 1 HECHO, 14 A MEDIAS). Solo corrió `verificar_frontend.py movil` (TODO OK). Vueltas 1–3 abajo.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
@@ -35,6 +35,7 @@
 | H1.S1.M5 | Paso 5 aporte real con asiento | UI + SQL de solo lectura | [evidencia/paso5-dinero.txt](evidencia/paso5-dinero.txt) |
 | H5.S1.M1 | Gates | ver abajo | [evidencia/gates.txt](evidencia/gates.txt) |
 | H5.S1.M2 | Reporte, push y mensaje | `git push` | rama con SHA (ver mensaje de cierre) |
+| H8.S1.M1 | Merge de `origin/claude/nice-mayer-29szbv` sin conflictos | `git merge --no-commit --no-ff origin/claude/nice-mayer-29szbv` | «Automatic merge went well»; commit d7795280 empujado |
 
 ## A medias
 
