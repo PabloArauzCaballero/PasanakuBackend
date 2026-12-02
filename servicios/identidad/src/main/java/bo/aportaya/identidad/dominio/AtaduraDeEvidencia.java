@@ -44,6 +44,28 @@ public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, Bi
     private static final Pattern MONTO = Pattern.compile("^\\d{1,12}\\.\\d{2}$");
 
     /**
+     * REV-13 B1: las invariantes viven en el constructor, no solo en {@link #de}: un record incoherente no se puede
+     * construir ni, por lo tanto, firmar.
+     */
+    public AtaduraDeEvidencia {
+        if (audiencia == null || acto == null) {
+            throw invalida("Para confirmar una firma de operador hacen falta la audiencia y el acto.");
+        }
+        if (ActoDeGobierno.AUDIENCIA.equals(audiencia)) {
+            ActoDeGobierno elActo = ActoDeGobierno.deNombre(acto);
+            if (elActo == null || monto != null || moneda != null || elActo.conRecurso() != (recurso != null)) {
+                throw invalida("Ese acto de gobierno no se firma asi.");
+            }
+        } else if (!audiencia.equals(AUDIENCIA_DEL_ACTO.get(acto))
+                || recurso == null
+                || monto == null
+                || moneda == null
+                || !MONTO.matcher(monto.toPlainString()).matches()) {
+            throw invalida("Ese acto no se firma para ese servicio, o le falta recurso, monto exacto o moneda.");
+        }
+    }
+
+    /**
      * Vacio si no vino ningun campo de atadura (pedido v1). Lanza {@code AP-CU04-12} si vino alguno y el conjunto no
      * es coherente: faltan campos, el proposito no es {@code ADMIN}, el acto no existe o no es de esa audiencia, el
      * recurso no es UUID, el monto no es una cadena decimal exacta o la moneda no esta en el catalogo.

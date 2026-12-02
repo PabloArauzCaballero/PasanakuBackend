@@ -98,6 +98,23 @@ class SesionesStepUpV2WebTest {
     }
 
     @Test
+    @DisplayName("REV-13 M1 · 403: un PARTICIPANTE no obtiene evidencia de operador (ADMIN), atada o no")
+    void participanteNoPideAdmin() throws Exception {
+        for (String json : new String[] {
+            cuerpo("aportaya-entregas", "AUTORIZAR_ENTREGA", "6000.00", "BOB"), "{\"proposito\":\"ADMIN\"}"
+        }) {
+            mvc.perform(post("/sesiones/desafios")
+                            .with(bo.aportaya.plataforma.pruebas.web.Sesiones.como("PARTICIPANTE"))
+                            .header("Idempotency-Key", UUID.randomUUID().toString())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(json))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
+        }
+        verifyNoInteractions(cu04StepUp);
+    }
+
+    @Test
     @DisplayName("EJEC-13 · 400: monto sin dos decimales o con signo, moneda o audiencia fuera del contrato")
     void malFormadoEs400() throws Exception {
         abrir(cuerpo("aportaya-entregas", "AUTORIZAR_ENTREGA", "1500", "BOB")).andExpect(status().isBadRequest());

@@ -113,10 +113,13 @@ public class CU04StepUp {
 
     @Transactional(readOnly = true)
     public Evidencia verificar(UUID desafioId, String valor, ContextoSesion ctx) {
-        // remove: un solo uso, acierte o no. Reintentar sobre el mismo desafio es lo que la fuerza
-        // bruta necesita.
-        Abierto a = abiertos.remove(desafioId);
-        if (a == null || !a.usuarioId().equals(ctx.usuarioId()) || Instant.now().isAfter(a.expiraEn())) {
+        // Un solo uso, acierte o no: reintentar sobre el mismo desafio es lo que la fuerza bruta necesita. REV-13 B3:
+        // solo lo consume SU DUENO; otro usuario que conozca el id no lo quema (remove(id, a) es atomico).
+        Abierto a = abiertos.get(desafioId);
+        if (a == null
+                || !a.usuarioId().equals(ctx.usuarioId())
+                || !abiertos.remove(desafioId, a)
+                || Instant.now().isAfter(a.expiraEn())) {
             throw new ErrorDeNegocio(CodigoError.de(4, 8), "Ese desafio ya se uso, vencio o no es tuyo.");
         }
         if (!desafio.validar(ctx.usuarioId(), a.tipoDeFactor(), valor)) {
