@@ -1,0 +1,32 @@
+$ git grep -nE "asiento_contable|movimiento_contable" -- servicios/aportes/src/main
+exit=1
+
+$ git diff 28b13bad9..8d185b3cb -- servicios/aportes/src/main | grep -E '^\+.*(UPDATE |DELETE FROM)'
+exit=1
+
+$ grants y triggers (esquema aplicado)
+comun.bitacora_evento|rol_auditor|SELECT
+comun.bitacora_evento|svc_aportes|INSERT
+comun.bitacora_evento|svc_auditoria|INSERT,SELECT
+comun.bitacora_evento|svc_nucleo_financiero|INSERT
+nucleo_financiero.asiento_contable|rol_auditor|SELECT
+nucleo_financiero.asiento_contable|svc_nucleo_financiero|INSERT,SELECT
+nucleo_financiero.movimiento_contable|rol_auditor|SELECT
+nucleo_financiero.movimiento_contable|svc_nucleo_financiero|INSERT,SELECT
+nucleo_financiero.asiento_contable|tg_asiento_contable_append_only
+nucleo_financiero.asiento_contable|tg_asiento_cuadrado
+nucleo_financiero.asiento_contable|tg_asiento_periodo_abierto
+nucleo_financiero.asiento_contable|tg_asiento_una_moneda
+nucleo_financiero.movimiento_contable|tg_movimiento_contable_append_only
+nucleo_financiero.movimiento_contable|tg_movimiento_contable_asiento_abierto
+nucleo_financiero.movimiento_contable|tg_movimiento_contable_cuadra
+nucleo_financiero.movimiento_contable|tg_movimiento_contable_moneda
+nucleo_financiero.movimiento_contable|tg_movimiento_contable_sincroniza_saldo
+nucleo_financiero.movimiento_contable|tg_movimiento_cuenta_de_movimiento
+comun.bitacora_evento|tg_bitacora_evento_append_only
+comun.bitacora_evento|tg_bitacora_evento_hash
+
+$ git diff 28b13bad9..8d185b3cb -- servicios/aportes/src/main | grep -E '^\+.*\.(info|warn|error|debug)\('
+exit=1
+$ git diff origin/claude/mvp-ejec12-notificaciones 8d185b3cb -- contratos/pactos/aportes-notificaciones-aporte-cobrado.json
+exit=0 (vacio = identico)

@@ -1,0 +1,16 @@
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CURev8SextaPasadaTest' -i   (commit 8d185b3cb + solo este archivo de prueba, base recien aplicada)
+CURev8SextaPasadaTest > A1 reversa||reversa · dos eventos distintos de la MISMA original, la primera abierta: una aplica, la otra YA_REVERTIDO; el saldo baja una vez y sale un solo aporte_revertido STANDARD_OUT
+    A1 s1=REVERTIDO s2=YA_REVERTIDO pagado=0.00 cuota=PENDIENTE pago=REVERSADO aporte_revertido=1 marcas=1 filasNoAplicadas=0
+    A4 fila=["{\"pagoId\": null, \"eventoId\": \"e2e10d2c-4784-4c9d-9a4e-634ec83eb27f\", \"resultado\": \"SIN_PAGO_QUE_COINCIDA\", \"obligacionId\": \"d2fd91a5-359a-4aaf-bdff-b2cc8bb25341\", \"requiereRevision\": true}","Reversa CU-14 no aplicada en aportes: la cuota no cambio; la resuelve operaciones (R8-24)"] filas=1
+    A2 s1=REVERTIDO s2=DUPLICADO pagado=0.00 aporte_revertido=1
+    A3 reversa=NO_REVERTIBLE filasNoAplicadas=1 pago=ACREDITADO
+    A3 aprobacion=EJECUTADO cuota=PAGADO_PARCIAL pagado=400.00 reembolso_ejecutado=1
+CURev8SextaPasadaTest > A3 secuencial · reembolso SOLICITADO -> reversa NO_REVERTIBLE (la plata ya volvio en nucleo) -> aprobar: invariante esperada = la aprobacion NO ejecuta un reembolso sobre plata ya devuelta FAILED
+    org.opentest4j.AssertionFailedError: [reembolso ejecutado sobre un pago cuya transaccion ya fue reversada en nucleo] 
+    expected: 0
+     but was: 1
+> Task :servicios:aportes:integrationTest FAILED
+BUILD FAILED in 8s
+exit=1 (por A3)
+
+## corridas previas descartadas (DATA): base reusada -> duplicate key value violates unique constraint "uq_usuario_telefono_e164" en INSERT identidad.usuario (fixtura determinista); base recreada.
