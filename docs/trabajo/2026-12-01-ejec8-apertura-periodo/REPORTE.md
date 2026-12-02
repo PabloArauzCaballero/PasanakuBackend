@@ -1,4 +1,4 @@
-> **AVANCE: 30 / 31 — 96,8 %.** (falta H6.S1.M7, el push tras la segunda vuelta de REV-8. P4b·verificación pública sigue en FAIL por B2, ajeno; P6·acreditación BLOCKED por diseño).
+> **AVANCE: 31 / 31 — 100 %.** (P4b·verificación pública sigue en FAIL por B2, ajeno a este trabajo; P6·acreditación BLOCKED por diseño).
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
