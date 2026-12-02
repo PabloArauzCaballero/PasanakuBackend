@@ -123,7 +123,8 @@ class CobranzaControllerWebTest {
     }
 
     @Test
-    @DisplayName("B-10 · deudas en BOB y USD: moneda null y una suma correcta por moneda en porMoneda")
+    @DisplayName(
+            "B-10 · deudas en BOB y USD: moneda null, montoQueLaLevanta null y una suma correcta por moneda en porMoneda")
     void variasMonedas() throws Exception {
         when(restricciones.ejecutar(any(), any()))
                 .thenReturn(new ConsultarRestriccion.Restriccion(
@@ -139,9 +140,10 @@ class CobranzaControllerWebTest {
                 .andExpect(jsonPath("$.porMoneda[0].monto").value("700.00"))
                 .andExpect(jsonPath("$.porMoneda[1].moneda").value("USD"))
                 .andExpect(jsonPath("$.porMoneda[1].monto").value("45.50"))
-                // Compatibilidad con `grupos` (98.1.3): el campo viejo sigue viajando con la suma
-                // mezclada; el contrato lo declara valido solo cuando `moneda` no es null.
-                .andExpect(jsonPath("$.montoQueLaLevanta").value("745.50"));
+                // R7-20: el campo viejo sigue viajando (98.1.3, `required`), pero en null: no suma
+                // monedas distintas (91.1.2). El contrato lo marca `deprecated` y manda a `porMoneda`.
+                .andExpect(jsonPath("$", hasKey("montoQueLaLevanta")))
+                .andExpect(jsonPath("$.montoQueLaLevanta").value(nullValue()));
     }
 
     @Test

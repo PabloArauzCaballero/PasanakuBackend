@@ -114,7 +114,7 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "Dado un restringido con deudas vivas en BOB y en USD · Entonces moneda vacia y una suma correcta por moneda; la deuda PAGADA no cuenta")
+            "Dado un restringido con deudas vivas en BOB y en USD · Entonces moneda vacia, montoQueLaLevanta null y una suma correcta por moneda; la deuda PAGADA no cuenta")
     void variasMonedas() {
         UUID usuario = fixtura.usuario();
         ContextoSesion gestor = contextoDe(fixtura.usuario());
@@ -134,8 +134,9 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
         assertThat(r.vigente()).isTrue();
         assertThat(r.moneda()).isEmpty();
         assertThat(r.porMoneda()).containsExactly(Dinero.de("700.00", Moneda.BOB), Dinero.de("45.50", Moneda.USD));
-        // Compatibilidad con `grupos`: el campo viejo es la suma mezclada, valida solo con una moneda.
-        assertThat(r.montoQueLaLevanta()).isEqualByComparingTo(new BigDecimal("745.50"));
+        // R7-20: el campo viejo no suma monedas distintas (regla 91.1.2). Con mas de una, no hay un
+        // numero que decir: null, y quien consulta lee porMoneda.
+        assertThat(r.montoQueLaLevanta()).isNull();
     }
 
     @Test

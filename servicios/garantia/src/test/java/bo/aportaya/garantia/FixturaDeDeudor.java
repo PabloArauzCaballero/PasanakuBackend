@@ -2,6 +2,7 @@ package bo.aportaya.garantia;
 
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
@@ -21,6 +22,15 @@ class FixturaDeDeudor {
      * {@code aplicada=false} queda solo el intento RECHAZADO, sin deuda ni transicion.
      */
     UUID cubiertoPorElFondo(UUID expedienteId, String monto, UUID ejecutadoPor, boolean aplicada) {
+        return cubiertoPorElFondo(expedienteId, monto, ejecutadoPor, aplicada, null);
+    }
+
+    /**
+     * Igual, con la cobertura aplicada en un instante dado ({@code null} = ahora): los tableros miden por dia, y una
+     * prueba que necesita un dia propio no puede compartir el de hoy con el resto del contenedor.
+     */
+    UUID cubiertoPorElFondo(
+            UUID expedienteId, String monto, UUID ejecutadoPor, boolean aplicada, OffsetDateTime aplicadaEn) {
         var r = dsl.fetchOne(
                 """
                 SELECT r.usuario_id, r.participante_id, r.grupo_id, r.periodo_id, r.obligacion_id, f.id, f.moneda,
@@ -39,7 +49,8 @@ class FixturaDeDeudor {
                 INSERT INTO garantia.cobertura_incumplimiento
                     (id, fondo_id, registro_id, obligacion_id, periodo_id, monto_solicitado, monto_cubierto,
                      porcentaje_cobertura, estado, requirio_aprobacion_manual, solicitada_en, aplicada_en)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, false, now(), CASE WHEN ?::boolean THEN now() END)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, false, now(),
+                        CASE WHEN ?::boolean THEN COALESCE(?::timestamptz, now()) END)
                 """,
                 cobertura,
                 r.get(5, UUID.class),
@@ -50,7 +61,8 @@ class FixturaDeDeudor {
                 aplicada ? importe : BigDecimal.ZERO,
                 aplicada ? 100 : 0,
                 aplicada ? "APLICADA" : "RECHAZADA",
-                aplicada);
+                aplicada,
+                aplicadaEn);
         if (!aplicada) {
             return cobertura;
         }
