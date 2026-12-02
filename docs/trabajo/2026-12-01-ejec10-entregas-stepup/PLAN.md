@@ -230,7 +230,7 @@ Decisiones:
 | H7.S1.M2 | `titular_usuario_id` en la réplica por la fuente única + trigger R-DES-02 con titular | DDL ×2 idéntico | `generar_ddl.py` ×2 | HECHO (segunda corrida idéntica; `ci_pasos` paso 5) |
 | H7.S1.M3 | Pacto `turnos-asignados` v2 + consumidor guarda el usuario + `CondicionesDeEmision` compara | verde | ídem + suites del consumidor | HECHO (integrationTest entregas completo en verde) |
 | H7.S2.M1 | R10-02: la declaración del titular deja PENDIENTE; `metodo` cerrado a los tres de CU-18 | roja antes | `integrationTest --tests '*CU18*'` + `webTest` | HECHO (`evidencia/h7-r1002-rojo.txt`, `h7-r1002-verde.txt`) |
-| H7.S3.M1 | R10-03 entregas: aud propio + acto + recurso + monto; reuso cruzado (otra entrega, otro monto, aud de núcleo) rechazado | roja antes | `integrationTest --tests '*StepUp*'` | TODO |
+| H7.S3.M1 | R10-03 entregas: aud propio + acto + recurso + monto; reuso cruzado (otra entrega, otro monto, aud de núcleo) rechazado | roja antes | `integrationTest --tests '*StepUp*'` | HECHO (`evidencia/h7-r1003-rojo.txt`, `h7-r1003-r1004-entregas-verde.txt`) |
 | H7.S3.M2 | R10-03 núcleo: aprobación atada a orden y monto; evidencia de entregas no sirve | roja antes | `:servicios:nucleo-financiero:integrationTest --tests '*CU11AprobacionStepUpTest*'` | TODO |
 | H7.S4.M1 | R10-06: rastro de lectura del operador en `GET /entregas` y `/{id}` con el afectado; sin titular → no se muestra | roja antes | `integrationTest --tests '*CU22LecturaDeEntregasTest*'` | TODO |
 | H7.S5.M1 | R10-04: tope duro de la convivencia en código (no posterior a 2026-12-15) + métrica de ausencia | arranque falla con fecha posterior | `test` dirigido | TODO |

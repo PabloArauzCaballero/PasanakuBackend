@@ -16,7 +16,10 @@ class CU28StepUpTest extends BaseDeStepUp {
 
     private Fondeada autorizada(ContextoSesion riesgos) {
         Fondeada f = fondeada();
-        comoServicio(() -> autorizarCU.autorizar(f.entregaId(), emisor.correcta(riesgos.usuarioId()), riesgos));
+        comoServicio(() -> autorizarCU.autorizar(
+                f.entregaId(),
+                emisor.correcta(riesgos.usuarioId(), EmisorDeEvidenciaDeOperador.autorizar(f.entregaId())),
+                riesgos));
         return f;
     }
 
@@ -35,8 +38,12 @@ class CU28StepUpTest extends BaseDeStepUp {
         Fondeada f = autorizada(operador());
         ContextoSesion tesoreria = operador();
 
-        var salida = comoServicio(
-                () -> emitirCU.emitir(orden(f, "su-1", emisor.correcta(tesoreria.usuarioId())), tesoreria));
+        var salida = comoServicio(() -> emitirCU.emitir(
+                orden(
+                        f,
+                        "su-1",
+                        emisor.correcta(tesoreria.usuarioId(), EmisorDeEvidenciaDeOperador.emitir(f.entregaId()))),
+                tesoreria));
 
         assertThat(salida.esNueva()).isTrue();
         assertThat(contar(
@@ -56,7 +63,8 @@ class CU28StepUpTest extends BaseDeStepUp {
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU28-10"));
-        assertThatThrownBy(() -> comoServicio(() -> emitirCU.emitir(orden(f, "su-3", emisor.deOtro()), tesoreria)))
+        assertThatThrownBy(() -> comoServicio(() -> emitirCU.emitir(
+                        orden(f, "su-3", emisor.deOtro(EmisorDeEvidenciaDeOperador.emitir(f.entregaId()))), tesoreria)))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU28-11"));
@@ -69,8 +77,12 @@ class CU28StepUpTest extends BaseDeStepUp {
     void reintentoIdempotenteNoPideOtraFirma() {
         Fondeada f = autorizada(operador());
         ContextoSesion tesoreria = operador();
-        var primera = comoServicio(
-                () -> emitirCU.emitir(orden(f, "su-4", emisor.correcta(tesoreria.usuarioId())), tesoreria));
+        var primera = comoServicio(() -> emitirCU.emitir(
+                orden(
+                        f,
+                        "su-4",
+                        emisor.correcta(tesoreria.usuarioId(), EmisorDeEvidenciaDeOperador.emitir(f.entregaId()))),
+                tesoreria));
 
         var segunda = comoServicio(() -> emitirCU.emitir(orden(f, "su-4", null), tesoreria));
 
@@ -86,8 +98,13 @@ class CU28StepUpTest extends BaseDeStepUp {
         ContextoSesion riesgos = operador();
         Fondeada f = autorizada(riesgos);
 
-        assertThatThrownBy(() -> comoServicio(
-                        () -> emitirCU.emitir(orden(f, "su-5", emisor.correcta(riesgos.usuarioId())), riesgos)))
+        assertThatThrownBy(() -> comoServicio(() -> emitirCU.emitir(
+                        orden(
+                                f,
+                                "su-5",
+                                emisor.correcta(
+                                        riesgos.usuarioId(), EmisorDeEvidenciaDeOperador.emitir(f.entregaId()))),
+                        riesgos)))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU22-04"));

@@ -60,7 +60,13 @@ final class CondicionesDeEmision {
         }
 
         stepUp.exigir(
-                dsl, ctx, entrada.entregaId(), entrada.evidenciaMfa(), ExigenciaDeStepUp.Acto.EMITIR_DESEMBOLSO, ahora);
+                dsl,
+                ctx,
+                entrada.entregaId(),
+                entrega.neto(),
+                entrada.evidenciaMfa(),
+                ExigenciaDeStepUp.Acto.EMITIR_DESEMBOLSO,
+                ahora);
 
         var cuenta = cuentas.ver(dsl, entrada.cuentaDestinoId())
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(28, 2), "Esa cuenta de destino no existe."));

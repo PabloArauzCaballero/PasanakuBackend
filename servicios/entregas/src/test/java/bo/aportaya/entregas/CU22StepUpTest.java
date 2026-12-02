@@ -1,5 +1,6 @@
 package bo.aportaya.entregas;
 
+import static bo.aportaya.entregas.EmisorDeEvidenciaDeOperador.autorizar;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -20,8 +21,8 @@ class CU22StepUpTest extends BaseDeStepUp {
         Fondeada f = fondeada();
         ContextoSesion riesgos = operador();
 
-        var salida =
-                comoServicio(() -> autorizarCU.autorizar(f.entregaId(), emisor.correcta(riesgos.usuarioId()), riesgos));
+        var salida = comoServicio(() -> autorizarCU.autorizar(
+                f.entregaId(), emisor.correcta(riesgos.usuarioId(), autorizar(f.entregaId())), riesgos));
 
         assertThat(salida.estado()).isEqualTo("AUTORIZADA");
         assertThat(dsl.fetchValue(
@@ -45,11 +46,11 @@ class CU22StepUpTest extends BaseDeStepUp {
         Fondeada f = fondeada();
         ContextoSesion riesgos = operador();
         UUID yo = riesgos.usuarioId();
-        autorizarFalla(f, riesgos, emisor.firmaAjena(yo), "AP-CU22-14");
-        autorizarFalla(f, riesgos, emisor.deOtro(), "AP-CU22-14");
-        autorizarFalla(f, riesgos, emisor.deRetiro(yo), "AP-CU22-14");
-        autorizarFalla(f, riesgos, emisor.otraAudiencia(yo), "AP-CU22-14");
-        autorizarFalla(f, riesgos, emisor.sinMfa(yo), "AP-CU22-14");
+        autorizarFalla(f, riesgos, emisor.firmaAjena(yo, autorizar(f.entregaId())), "AP-CU22-14");
+        autorizarFalla(f, riesgos, emisor.deOtro(autorizar(f.entregaId())), "AP-CU22-14");
+        autorizarFalla(f, riesgos, emisor.deRetiro(yo, autorizar(f.entregaId())), "AP-CU22-14");
+        autorizarFalla(f, riesgos, emisor.otraAudiencia(yo, autorizar(f.entregaId())), "AP-CU22-14");
+        autorizarFalla(f, riesgos, emisor.sinMfa(yo, autorizar(f.entregaId())), "AP-CU22-14");
         autorizarFalla(f, riesgos, "no-es-un-jwt", "AP-CU22-14");
     }
 
@@ -59,7 +60,7 @@ class CU22StepUpTest extends BaseDeStepUp {
     void vencidaSinMargen() {
         Fondeada f = fondeada();
         ContextoSesion riesgos = operador();
-        autorizarFalla(f, riesgos, emisor.vencida(riesgos.usuarioId()), "AP-CU22-14");
+        autorizarFalla(f, riesgos, emisor.vencida(riesgos.usuarioId(), autorizar(f.entregaId())), "AP-CU22-14");
     }
 
     @Test
@@ -68,7 +69,7 @@ class CU22StepUpTest extends BaseDeStepUp {
         Fondeada primera = fondeada();
         Fondeada segunda = fondeada();
         ContextoSesion riesgos = operador();
-        String evidencia = emisor.conJti(riesgos.usuarioId(), UUID.randomUUID());
+        String evidencia = emisor.conJti(riesgos.usuarioId(), UUID.randomUUID(), autorizar(primera.entregaId()));
         comoServicio(() -> autorizarCU.autorizar(primera.entregaId(), evidencia, riesgos));
 
         autorizarFalla(segunda, riesgos, evidencia, "AP-CU22-14");
@@ -79,7 +80,7 @@ class CU22StepUpTest extends BaseDeStepUp {
     void actoQueReviertNoGasta() {
         Fondeada f = fondeada();
         ContextoSesion riesgos = operador();
-        String evidencia = emisor.correcta(riesgos.usuarioId());
+        String evidencia = emisor.correcta(riesgos.usuarioId(), autorizar(f.entregaId()));
         UUID regla = fixtura.regla("REGLA-" + UUID.randomUUID().toString().substring(0, 6), true);
         UUID validacion = UUID.randomUUID();
         dslFixtura.execute(
@@ -106,8 +107,8 @@ class CU22StepUpTest extends BaseDeStepUp {
     void convivencia() {
         Fondeada f = fondeada();
         ContextoSesion riesgos = operador();
-        assertThatThrownBy(() ->
-                        comoServicio(() -> autorizarEnConvivencia.autorizar(f.entregaId(), emisor.deOtro(), riesgos)))
+        assertThatThrownBy(() -> comoServicio(() -> autorizarEnConvivencia.autorizar(
+                        f.entregaId(), emisor.deOtro(autorizar(f.entregaId())), riesgos)))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU22-14"));
