@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'dominio/mis_limites.dart';
+import 'limites_aviso.dart';
 import 'textos_invitacion.dart';
 
 /// Las dos puertas de entrada al organizador desde la pestaña «Grupos».
@@ -39,10 +40,9 @@ class AccionesDeGrupo extends StatelessWidget {
       );
     }
     final l = limites;
-    final t = Tokens.of(context);
-    final aviso = Tipo.cuerpoChico.copyWith(color: t.text2);
     final organizarAlTope = l != null && l.organizarAlTope;
     final participarAlTope = l != null && l.participarAlTope;
+    final sinParticipar = participarAlTope && l.limiteDeParticipar == 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -58,9 +58,9 @@ class AccionesDeGrupo extends StatelessWidget {
               : () => context.push('/pasanaku/grupos/nuevo'),
         ),
         if (organizarAlTope)
-          Text(
-            TextosInvitacion.organizarAlTope(l.limiteDeOrganizar!),
-            style: aviso,
+          AvisoDeLimite(
+            texto: TextosInvitacion.organizarAlTope(l.limiteDeOrganizar!),
+            conVerificacion: l.limiteDeOrganizar == 0 && !sinParticipar,
           ),
         const SizedBox(height: Espacio.s2),
         // Con el QR o el enlace que mandó el organizador (2026-10-20).
@@ -74,9 +74,9 @@ class AccionesDeGrupo extends StatelessWidget {
               : () => context.push('/pasanaku/unirse-a-un-grupo'),
         ),
         if (participarAlTope)
-          Text(
-            TextosInvitacion.participarAlTope(l.limiteDeParticipar),
-            style: aviso,
+          AvisoDeLimite(
+            texto: TextosInvitacion.participarAlTope(l.limiteDeParticipar),
+            conVerificacion: sinParticipar,
           ),
       ],
     );

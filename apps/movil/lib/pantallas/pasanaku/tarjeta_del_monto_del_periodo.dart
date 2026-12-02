@@ -8,9 +8,16 @@ import 'textos.dart';
 /// El importe del aporte como cifra protagonista. **No se edita**: lo fija el reglamento del
 /// grupo. Antes era un campo editable que ignoraba lo que se escribía en él.
 class TarjetaDelMontoDelPeriodo extends StatelessWidget {
-  const TarjetaDelMontoDelPeriodo({super.key, required this.monto});
+  const TarjetaDelMontoDelPeriodo({
+    super.key,
+    required this.monto,
+    required this.moneda,
+  });
 
   final String monto;
+
+  /// La moneda de la cuota, la que manda el servidor.
+  final String moneda;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +34,7 @@ class TarjetaDelMontoDelPeriodo extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Monto(
               monto: monto,
-              moneda: 'BOB',
+              moneda: moneda,
               etiqueta: TextosPasanaku.aporteDelPeriodo,
               estilo: Tipo.cifraGrande.copyWith(color: t.text),
             ),

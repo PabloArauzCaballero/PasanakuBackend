@@ -1,6 +1,5 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
-import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/progreso.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
@@ -14,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dominio/iniciar_grupo.dart';
 import 'errores_de_etapa_e_inicio.dart';
 import 'textos_de_etapa_e_inicio.dart';
+import 'detalle_siguiente_paso.dart';
 
 /// Cuánto falta para poder iniciar el grupo (75 % de los cupos ocupados) y, para quien
 /// organiza, el botón Iniciar. Si se puede o no lo dice el servidor (`puedoIniciar`);
@@ -138,7 +138,10 @@ class _InicioDelGrupoState extends ConsumerState<InicioDelGrupo> {
             Boton(
               key: const ValueKey('iniciar-grupo'),
               texto: TextosDeEtapaEInicio.iniciarBoton,
-              variante: BotonVariante.primario,
+              // UX-M-11: un solo primario por vista; «Iniciar» lo es solo si es el paso.
+              variante: DetalleSiguientePaso.de(
+                d,
+              ).variantePara(DetalleSiguientePaso.iniciar),
               expandido: true,
               cargando: _trabajando,
               motivoDeBloqueo: motivo,

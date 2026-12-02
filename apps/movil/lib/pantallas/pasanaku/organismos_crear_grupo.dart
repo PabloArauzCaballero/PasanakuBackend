@@ -3,8 +3,8 @@ import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/atomos/campo_monto.dart';
 import 'package:aportaya_diseno/atomos/casilla.dart';
-import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
 import 'package:aportaya_diseno/moleculas/pregunta.dart';
@@ -12,6 +12,10 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'crear_grupo_plan.dart';
+import 'crear_grupo_rechazo_por_campo.dart';
+import 'crear_grupo_resumen.dart';
+import 'crear_grupo_textos.dart';
 import 'grilla_de_opciones.dart';
 import 'grupo_creado.dart';
 import 'opciones_de_grupo.dart';
@@ -47,6 +51,20 @@ class FormularioCrearGrupo extends StatelessWidget {
     }
     return StatefulBuilder(
       builder: (context, setState) {
+        final rechazo = estado.hasError && !estado.isLoading
+            ? estado.error
+            : null;
+        final enCampo = erroresDeCampo(
+          rechazo,
+          monto: controles.monto,
+          cupos: controles.cupos,
+        );
+        final resumen = resumenDelGrupo(
+          cupos: controles.cupos,
+          monto: controles.monto,
+          periodicidad: controles.periodicidad,
+          inicio: controles.fechaDeInicio,
+        );
         return Column(
           children: [
             Expanded(
@@ -69,15 +87,19 @@ class FormularioCrearGrupo extends StatelessWidget {
                     control: Campo(
                       etiqueta: '',
                       controlador: controles.nombre,
+                      error: enCampo.nombre,
                       onChanged: (_) => setState(() {}),
                     ),
                   ),
                   const SizedBox(height: Espacio.s5),
                   Pregunta(
                     etiqueta: TextosPasanaku.montoAporte,
-                    ayuda: _ayudaDelFondo(controles.monto),
+                    ayuda: ayudaDelFondo(controles.monto, controles.cupos),
                     control: CampoMonto(
                       etiqueta: '',
+                      error: enCampo.monto,
+                      // El ListView desmonta lo que sale de vista.
+                      valorInicial: controles.monto?.replaceFirst('.', ','),
                       onChanged: (v) => setState(() => controles.monto = v),
                     ),
                   ),
@@ -97,6 +119,17 @@ class FormularioCrearGrupo extends StatelessWidget {
                       onElegir: (v) =>
                           setState(() => controles.periodicidad = v),
                     ),
+                  ),
+                  const SizedBox(height: Espacio.s5),
+                  PlanDelGrupo(
+                    cupos: controles.cupos,
+                    diaCobro: controles.diaCobro,
+                    inicio: controles.fechaDeInicio,
+                    errorCupos: enCampo.cupos,
+                    onCupos: (v) => setState(() => controles.cupos = v),
+                    onDiaCobro: (v) => setState(() => controles.diaCobro = v),
+                    onInicio: (v) =>
+                        setState(() => controles.fechaDeInicio = v),
                   ),
                   const SizedBox(height: Espacio.s5),
                   Pregunta(
@@ -124,20 +157,21 @@ class FormularioCrearGrupo extends StatelessWidget {
                     onChanged: (v) =>
                         setState(() => controles.permitePermutas = v),
                   ),
+                  if (resumen != null) ...[
+                    const SizedBox(height: Espacio.s5),
+                    Alerta(
+                      titulo: TextosCrearGrupo.resumenTitulo,
+                      detalle: resumen,
+                    ),
+                  ],
                 ],
               ),
             ),
-            // Carril H3: con el servidor TEST real el rechazo (p. ej. 422 AP-CU20-04) no se veía:
-            // el botón dejaba de girar y no pasaba nada. Se dice arriba de la acción, siempre visible.
-            if (estado.hasError && !estado.isLoading)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Espacio.s4,
-                  Espacio.s2,
-                  Espacio.s4,
-                  0,
-                ),
-                child: RechazoAlCrear(error: estado.error!),
+            // Carril H3: el rechazo se dice arriba de la acción, siempre visible.
+            if (rechazo != null)
+              RechazoAlCrear(
+                error: rechazo,
+                enElFormulario: senalaUnCampo(rechazo),
               ),
             BarraDeAccion(
               hijo: Boton(
@@ -149,35 +183,12 @@ class FormularioCrearGrupo extends StatelessWidget {
                 motivoDeBloqueo: controles.completo
                     ? null
                     : TextosDeConversion.crearBloqueado,
-                onPressed: controles.completo
-                    ? () {
-                        controles.fechaDeInicio ??= DateTime.now().add(
-                          const Duration(days: 7),
-                        );
-                        onEnviar();
-                      }
-                    : null,
+                onPressed: controles.completo ? onEnviar : null,
               ),
             ),
           ],
         );
       },
     );
-  }
-
-  /// La ayuda calcula la consecuencia en vez de repetir el formato: es lo que la
-  /// persona está tratando de averiguar cuando escribe el monto.
-  String? _ayudaDelFondo(String? monto) {
-    if (monto == null || monto.isEmpty) return null;
-    try {
-      final fondo = formatearMonto(
-        monto: multiplicarMonto(monto: monto, veces: cuposPorDefecto),
-        moneda: 'BOB',
-      );
-      return 'Con $cuposPorDefecto personas, cada turno junta $fondo';
-    } on FormatException {
-      // Todavía está escribiendo: no hay consecuencia que adelantar.
-      return null;
-    }
   }
 }

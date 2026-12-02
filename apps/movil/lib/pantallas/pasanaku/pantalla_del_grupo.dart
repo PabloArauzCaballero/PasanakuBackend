@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
 import 'dominio/detalle_del_grupo.dart';
+import 'aporte/acceso_al_aporte.dart';
 import 'seccion_del_grupo.dart';
+import 'textos_detalle_del_grupo.dart';
 
 /// La pantalla de un grupo (2026-10-20): lo que antes era solo «mi estado» ahora
 /// muestra el grupo entero —resumen, integrantes, firma y sorteo—. Deslizar hacia
@@ -24,11 +26,19 @@ class PantallaDelGrupo extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final titulo = nombre;
+    // UX-M-19: el nombre del servidor manda; el de la ruta sirve mientras carga.
+    final delServidor = ref
+        .watch(detalleDelGrupoProvider(grupoId))
+        .value
+        ?.nombre;
+    final titulo = [
+      delServidor,
+      nombre,
+    ].firstWhere((n) => n != null && n.trim().isNotEmpty, orElse: () => null);
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
       body: PantallaConCabecera(
-        titulo: titulo == null || titulo.isEmpty ? 'Grupo' : titulo,
+        titulo: titulo ?? TextosDetalleDelGrupo.tituloPorDefecto,
         cuerpo: SafeArea(
           top: false,
           child: RefreshIndicator(
@@ -37,7 +47,11 @@ class PantallaDelGrupo extends ConsumerWidget {
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(Espacio.s4),
-              children: [SeccionDelGrupo(grupoId: grupoId)],
+              children: [
+                // UX-M-01: desde el grupo, pagar la cuota es la acción principal.
+                AccesoAlAporte(participanteId: participanteId ?? ''),
+                SeccionDelGrupo(grupoId: grupoId),
+              ],
             ),
           ),
         ),

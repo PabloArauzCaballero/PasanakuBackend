@@ -7,10 +7,19 @@ class TextosDetalleDelGrupo {
       '$ocupados de $totales cupos ocupados';
   static String aporte(String monto, String periodicidad) =>
       'Aporte de $monto · ${periodicidad.toLowerCase()}';
+
+  /// UX-M-04: el bruto que se junta en cada periodo, antes de cualquier descuento.
+  static String pozo(String monto, int cupos) =>
+      'Pozo por periodo: $monto entre $cupos cupos';
+  static const fechasPendientes =
+      'Las fechas de cobro y de tu turno todavía no están disponibles en la app.';
+
+  /// UX-M-19: solo mientras no llegó el nombre del servidor ni el de la ruta.
+  static const tituloPorDefecto = 'Grupo';
   static String estado(String estado) => switch (estado) {
     'BORRADOR' => 'Abriéndose',
     'ABIERTO_A_INSCRIPCION' => 'Recibiendo integrantes',
-    'CONFORMADO' => 'Completo, listo para el sorteo',
+    'CONFORMADO' => 'Completo, listo para empezar',
     'EN_CURSO' || 'ACTIVO' => 'En curso',
     'FINALIZADO' => 'Terminado',
     _ => estado,
@@ -32,12 +41,12 @@ class TextosDetalleDelGrupo {
   static String etiquetaDeTarjeta(String nombre, String estado, int? turno) =>
       turno == null ? '$nombre, $estado' : '$nombre, $estado, turno $turno';
   static const queEs =
-      'Cada cupo aporta en cada periodo y cobra una vez, en el turno que salga en el sorteo.';
+      'Cada cupo aporta en cada periodo y cobra una vez, en su turno del orden de cobro.';
 
   // Firma
   static const debesFirmar = 'Te falta firmar el reglamento';
   static const debesFirmarDetalle =
-      'Leelo y firmalo para ocupar tu cupo. El sorteo se hace cuando todos firmaron.';
+      'Leelo y firmalo para ocupar tu cupo. El grupo arranca cuando todos firmaron.';
   static const firmarReglamento = 'Leer y firmar el reglamento';
   static const tituloFirma = 'Reglamento del grupo';
   static const firmar = 'Firmar el reglamento';
@@ -46,10 +55,11 @@ class TextosDetalleDelGrupo {
       '¡Listo! Con tu firma el grupo quedó completo.';
 
   // Sorteo
-  static const iniciarSorteo = 'Iniciar sorteo';
+  // El orden de cobro deja de ser por sorteo (orquestadora, 2026-12-01): sin la palabra.
+  static const iniciarSorteo = 'Definir el orden de cobro';
   static const verSorteo = 'Ver el orden de cobro';
   static const esperandoFirmas =
-      'Cuando todos los cupos estén ocupados y firmados vas a poder iniciar el sorteo.';
+      'Cuando todos los cupos estén ocupados y firmados vas a poder definir el orden de cobro.';
   static const tituloSorteo = 'Sorteo de turnos';
   static const sorteoAyuda =
       'El orden lo decide el servidor con una semilla sellada antes del sorteo: nadie '

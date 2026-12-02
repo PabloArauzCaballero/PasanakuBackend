@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'acciones_de_grupo.dart';
+import 'aporte/acceso_al_aporte.dart';
 import 'pantalla_mis_grupos.dart';
 import 'tarjeta_de_aporte.dart';
 import 'dominio/estado_de_mora.dart';
@@ -79,7 +80,10 @@ class PantallaMiEstado extends ConsumerWidget {
                       exito: (e) => TarjetaDeAporte(e: e),
                     ),
                   ),
-                  const SizedBox(height: Espacio.s5),
+                  const SizedBox(height: Espacio.s4),
+                  // UX-M-01/M-10: pagar es la acción principal cuando hay cuota.
+                  AccesoAlAporte(participanteId: participanteId),
+                  const SizedBox(height: Espacio.s2),
                   EstadoDePantalla(
                     valor: restriccion,
                     etiquetaDeCarga: TextosPasanaku.cargando,

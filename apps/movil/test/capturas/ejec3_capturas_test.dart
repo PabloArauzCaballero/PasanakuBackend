@@ -7,7 +7,11 @@ import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/proveedores_del_
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/puerto_del_cobro.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/pantalla_cobrar_mi_turno.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/detalle_del_grupo.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligaciones_simuladas.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proveedores_de_obligaciones.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/esperando_primera_cuota.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/pantalla_aportar.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/pantalla_crear_grupo.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_del_grupo.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:flutter/material.dart';
@@ -195,6 +199,61 @@ void main() {
           t,
           '$_dir/primera-cuota-$ancho-${brillo.name}.png',
           'primera cuota $ancho ${brillo.name}',
+        );
+      });
+    }
+    // UX-M-02: aportar con la cuota leída del servidor (doble), pagada y sin lectura (404 real).
+    for (final ancho in ['360', '1280']) {
+      for (final caso in ['cuota', 'pagada', 'sin-lectura']) {
+        testWidgets('aportar $caso $ancho ${brillo.name}', (t) async {
+          final (:dio, :adaptador) = dioSimulado();
+          adaptador.onGet(
+            '/aportes/obligaciones/$obligacionSintetica',
+            (s) => s.reply(404, {'codigo': 'AP-VAL-05', 'trazaId': 't'}),
+          );
+          await montarParaCaptura(
+            t,
+            const PantallaAportar(obligacionId: obligacionSintetica),
+            dio,
+            brillo,
+            _anchos[ancho]!,
+            extra: [
+              if (caso != 'sin-lectura')
+                puertoDeObligacionesProvider.overrideWithValue(
+                  ObligacionesSimuladas(
+                    caso == 'cuota'
+                        ? EscenarioDeObligaciones.correcto
+                        : EscenarioDeObligaciones.pagada,
+                  ),
+                ),
+            ],
+          );
+          await asentar(t);
+          await fotoDeCaptura(
+            t,
+            '$_dir/aportar-$caso-$ancho-${brillo.name}.png',
+            'aportar $caso $ancho ${brillo.name}',
+          );
+        });
+      }
+    }
+    // UX-M-03: crear grupo con cupos, día de cobro e inicio elegibles y el resumen.
+    for (final ancho in ['360', '1280']) {
+      testWidgets('crear grupo $ancho ${brillo.name}', (t) async {
+        final (:dio, :adaptador) = dioSimulado();
+        organizadorHabilitado(adaptador);
+        await montarParaCaptura(
+          t,
+          const PantallaCrearGrupo(),
+          dio,
+          brillo,
+          ancho == '360' ? const Size(360, 2600) : const Size(1280, 1900),
+        );
+        await asentar(t);
+        await fotoDeCaptura(
+          t,
+          '$_dir/crear-grupo-$ancho-${brillo.name}.png',
+          'crear grupo $ancho ${brillo.name}',
         );
       });
     }

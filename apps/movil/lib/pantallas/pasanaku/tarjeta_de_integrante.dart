@@ -131,24 +131,45 @@ class TarjetaDeIntegrante extends StatelessWidget {
   }
 }
 
-/// El turno con el color de esa posición en la rueda: el mismo que ve en la ruleta.
+/// El turno sobre una superficie neutra con el texto del tema (UX-M-07): el color de
+/// esa posición en la rueda queda como punto de acento, el mismo que ve en la ruleta.
+/// Así el número se lee ≥4,5:1 en los diez colores y en los dos temas.
 class _Turno extends StatelessWidget {
   const _Turno({required this.numero});
   final int numero;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: Espacio.s3,
-      vertical: Espacio.s1,
-    ),
-    decoration: BoxDecoration(
-      color: ColoresDeTurno.de(numero - 1),
-      borderRadius: BorderRadius.circular(Radios.lg),
-    ),
-    child: Text(
-      TextosDetalleDelGrupo.turno(numero),
-      style: Tipo.etiqueta.copyWith(color: Paleta.ink),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final t = Tokens.of(context);
+    return Container(
+      key: ValueKey('turno-$numero'),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Espacio.s3,
+        vertical: Espacio.s1,
+      ),
+      decoration: BoxDecoration(
+        color: t.surface2,
+        border: Border.all(color: t.border, width: Borde.fino),
+        borderRadius: BorderRadius.circular(Radios.lg),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: Espacio.s2,
+            height: Espacio.s2,
+            decoration: BoxDecoration(
+              color: ColoresDeTurno.de(numero - 1),
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: Espacio.s1),
+          Text(
+            TextosDetalleDelGrupo.turno(numero),
+            style: Tipo.etiqueta.copyWith(color: t.text),
+          ),
+        ],
+      ),
+    );
+  }
 }

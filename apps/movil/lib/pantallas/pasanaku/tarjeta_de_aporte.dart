@@ -25,33 +25,48 @@ class TarjetaDeAporte extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     final moneda = e.moneda.value;
+    final situacion = !e.alDia || !_cero(e.deudaVigente)
+        ? _Situacion.conDeuda
+        : (!_cero(e.porAportar) ? _Situacion.porPagar : _Situacion.alDia);
+    final etiqueta = situacion == _Situacion.conDeuda
+        ? TextosPasanaku.etiquetaDeudaVigente
+        : TextosPasanaku.etiquetaPorAportar;
     return Tarjeta(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // UX-M-10: un solo estado, con prioridad deuda > cuota por pagar > al día. Antes
+          // decía «Al día» con «Por aportar Bs 4,44» al lado.
           ChipEstado(
-            texto: e.alDia ? 'Al día' : 'Con deuda vigente',
-            tono: e.alDia ? Tono.ok : Tono.aviso,
+            texto: switch (situacion) {
+              _Situacion.conDeuda => 'Con deuda vigente',
+              _Situacion.porPagar => 'Tenés una cuota por pagar',
+              _Situacion.alDia => 'Al día',
+            },
+            tono: switch (situacion) {
+              _Situacion.conDeuda => Tono.aviso,
+              _Situacion.porPagar => Tono.info,
+              _Situacion.alDia => Tono.ok,
+            },
           ),
           const SizedBox(height: Espacio.s4),
-          if (e.alDia)
+          if (situacion == _Situacion.alDia)
             Text(
               TextosPasanaku.alDiaTitulo,
               style: Tipo.titulo1.copyWith(color: t.text),
             )
           else ...[
-            Text(
-              TextosPasanaku.etiquetaDeudaVigente,
-              style: Tipo.cuerpoChico.copyWith(color: t.text2),
-            ),
+            Text(etiqueta, style: Tipo.cuerpoChico.copyWith(color: t.text2)),
             const SizedBox(height: Espacio.s1),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Monto(
-                monto: e.deudaVigente,
+                monto: situacion == _Situacion.conDeuda
+                    ? e.deudaVigente
+                    : e.porAportar,
                 moneda: moneda,
-                etiqueta: TextosPasanaku.etiquetaDeudaVigente,
+                etiqueta: etiqueta,
                 estilo: Tipo.cifraGrande.copyWith(color: t.text),
               ),
             ),
@@ -86,6 +101,11 @@ class TarjetaDeAporte extends StatelessWidget {
     );
   }
 }
+
+enum _Situacion { conDeuda, porPagar, alDia }
+
+/// `0`, `0.00`: comparación de texto, sin pasar por double (91.1.1).
+bool _cero(String monto) => RegExp(r'^-?0+(\.0+)?$').hasMatch(monto.trim());
 
 class _Dato extends StatelessWidget {
   const _Dato({required this.etiqueta, required this.valor});
