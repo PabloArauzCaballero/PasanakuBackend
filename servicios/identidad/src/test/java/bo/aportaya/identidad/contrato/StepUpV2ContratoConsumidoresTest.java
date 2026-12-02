@@ -53,6 +53,7 @@ class StepUpV2ContratoConsumidoresTest {
     private final UUID operador = UUID.randomUUID();
     private final UUID entrega = UUID.randomUUID();
     private final UUID orden = UUID.randomUUID();
+    private final UUID cuenta = UUID.randomUUID();
     private final Set<UUID> jtiConsumidos = new HashSet<>();
     private CU04StepUp stepUp;
     private Datos datos;
@@ -134,16 +135,95 @@ class StepUpV2ContratoConsumidoresTest {
 
     @Test
     @DisplayName(
-            "R10-22 · correcto: entregas acepta ANULAR_DESEMBOLSO de su entrega y el monto de la orden, y solo para ese acto")
+            "R10-22/R10-31 · correcto: entregas acepta ANULAR_DESEMBOLSO de la ORDEN y su monto, y solo para ese acto")
     void entregasAceptaAnular() {
-        String anular = evidencia("aportaya-entregas", "ANULAR_DESEMBOLSO", entrega, "1500.00", "BOB");
-        assertThat(entregas.validar(operador, anular, pedido("ANULAR_DESEMBOLSO", entrega, "1500.00", "BOB")))
-                .isPresent();
-        assertThat(entregas.validar(operador, anular, pedido("EMITIR_DESEMBOLSO", entrega, "1500.00", "BOB")))
-                .isEmpty();
+        // REV-13 B6 (entregas 2.8.0, CU28AnularOrden): recurso = la orden. Identidad firma el UUID que recibe.
+        String anular = evidencia("aportaya-entregas", "ANULAR_DESEMBOLSO", orden, "1500.00", "BOB");
         assertThat(entregas.validar(operador, anular, pedido("ANULAR_DESEMBOLSO", orden, "1500.00", "BOB")))
-                .as("el recurso es la entrega, no la orden")
+                .isPresent();
+        assertThat(entregas.validar(operador, anular, pedido("EMITIR_DESEMBOLSO", orden, "1500.00", "BOB")))
                 .isEmpty();
+        assertThat(entregas.validar(operador, anular, pedido("ANULAR_DESEMBOLSO", entrega, "1500.00", "BOB")))
+                .as("el recurso es la orden, no la entrega")
+                .isEmpty();
+    }
+
+    private static VerificadoresDeReferencia.Atadura pedidoSinMonto(String acto, UUID recurso) {
+        return new VerificadoresDeReferencia.Atadura(acto, recurso, null, null);
+    }
+
+    @Test
+    @DisplayName(
+            "R10-26 · correcto: entregas acepta la evidencia de P-25 (VERIFICAR_CUENTA_DESTINO, su cuenta, sin monto)")
+    void entregasAceptaVerificarCuenta() {
+        String jwt = evidencia("aportaya-entregas", "VERIFICAR_CUENTA_DESTINO", cuenta, null, null);
+        assertThat(consumirEnEntregas(operador, jwt, pedidoSinMonto("VERIFICAR_CUENTA_DESTINO", cuenta)))
+                .isTrue();
+        assertThat(consumirEnEntregas(operador, jwt, pedidoSinMonto("VERIFICAR_CUENTA_DESTINO", cuenta)))
+                .as("el jti se consume una vez")
+                .isFalse();
+    }
+
+    @Test
+    @DisplayName("R10-26 · contrato: el payload de P-25 es exactamente el que consume entregas (sin monto ni moneda)")
+    void payloadDeVerificarCuenta() throws Exception {
+        String jwt = evidencia("aportaya-entregas", "VERIFICAR_CUENTA_DESTINO", cuenta, null, null);
+        var c = decodificadorDelConsumidor.decode(jwt);
+        assertThat(c.getClaims().keySet())
+                .containsExactlyInAnyOrder(
+                        "iss",
+                        "aud",
+                        "sub",
+                        "iat",
+                        "exp",
+                        "jti",
+                        "proposito",
+                        "desafio_id",
+                        "acr",
+                        "amr",
+                        "acto",
+                        "recurso");
+        assertThat(c.getClaimAsString("iss")).isEqualTo("aportaya-identidad");
+        assertThat(c.getAudience()).containsExactly("aportaya-entregas");
+        assertThat(c.getSubject()).isEqualTo(operador.toString());
+        assertThat(c.getClaimAsString("proposito")).isEqualTo("ADMIN");
+        assertThat(c.getClaimAsString("acr")).isEqualTo("mfa");
+        assertThat(c.getClaimAsString("acto")).isEqualTo("VERIFICAR_CUENTA_DESTINO");
+        assertThat(c.getClaimAsString("recurso")).isEqualTo(cuenta.toString());
+        assertThat(UUID.fromString(c.getId())).isNotNull();
+        assertThat(Duration.between(c.getIssuedAt(), c.getExpiresAt())).isLessThanOrEqualTo(Duration.ofMinutes(5));
+    }
+
+    @Test
+    @DisplayName(
+            "R10-26 · limite: la evidencia de P-25 no sirve para otra cuenta, otro acto, otro operador ni con monto")
+    void verificarCuentaNoSeReusa() {
+        String jwt = evidencia("aportaya-entregas", "VERIFICAR_CUENTA_DESTINO", cuenta, null, null);
+        assertThat(entregas.validar(operador, jwt, pedidoSinMonto("VERIFICAR_CUENTA_DESTINO", entrega)))
+                .isEmpty();
+        assertThat(entregas.validar(operador, jwt, pedido("VERIFICAR_CUENTA_DESTINO", cuenta, "0.00", "BOB")))
+                .isEmpty();
+        assertThat(entregas.validar(operador, jwt, pedido("AUTORIZAR_ENTREGA", cuenta, "0.00", "BOB")))
+                .isEmpty();
+        assertThat(entregas.validar(UUID.randomUUID(), jwt, pedidoSinMonto("VERIFICAR_CUENTA_DESTINO", cuenta)))
+                .isEmpty();
+        assertThat(nucleo.validar(operador, jwt, pedido("APROBAR_RETIRO", cuenta, "0.00", "BOB")))
+                .isEmpty();
+        // Y una evidencia CON monto (de otro acto de entregas) no sirve para P-25.
+        String conMonto = evidencia("aportaya-entregas", "AUTORIZAR_ENTREGA", cuenta, "0.00", "BOB");
+        assertThat(entregas.validar(operador, conMonto, pedidoSinMonto("VERIFICAR_CUENTA_DESTINO", cuenta)))
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("R10-26 · invalido: identidad no emite P-25 con monto, ni otro acto de entregas sin monto")
+    void verificarCuentaInvalidaNoSeEmite() {
+        assertThatThrownBy(() -> evidencia("aportaya-entregas", "VERIFICAR_CUENTA_DESTINO", cuenta, "0.00", "BOB"))
+                .isInstanceOf(ErrorDeNegocio.class);
+        for (String acto : new String[] {"AUTORIZAR_ENTREGA", "EMITIR_DESEMBOLSO", "ANULAR_DESEMBOLSO"}) {
+            assertThatThrownBy(() -> evidencia("aportaya-entregas", acto, cuenta, null, null))
+                    .isInstanceOf(ErrorDeNegocio.class);
+        }
     }
 
     @Test
