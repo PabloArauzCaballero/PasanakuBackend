@@ -134,7 +134,31 @@ public class CU64TraspasarCupo {
             // El traspaso mueve filas de OTROS participantes (el saliente, el cupo): la politica de fila deja a
             // cada titular tocar solo lo suyo. La autorizacion (permiso, acuerdo aprobado, reglas de
             // admision) ya se comprobo arriba, asi que la escritura va con rol de sistema (B8).
-            UUID traspaso = Datos.comoSistema(dsl, () -> {
+            Optional<UUID> traspasoNuevo = Datos.comoSistema(dsl, () -> {
+                // R11H9-02 · El cupo se BLOQUEA antes de escribir y se revalida con lo que se leyo arriba. Sin esto,
+                // dos traspasos del mismo cupo con DOS acuerdos distintos (cada uno bloquea solo el suyo) pasaban los
+                // dos: dos filas en traspaso_cupo, un entrante ACTIVO sin cupo y dos turnos_asignados para el mismo
+                // turno. Con el bloqueo, el segundo espera al primero, ve el titular nuevo y se rechaza.
+                var bloqueado = traspasos
+                        .bloquearCupo(dsl, entrada.cupoId())
+                        .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(64, 1), "Ese cupo no existe."));
+                // El mismo pedido que entro mientras el primero escribia: con el bloqueo ya ve el traspaso hecho y
+                // devuelve ese, sin escribir ni publicar otra vez (regla 96.3.3).
+                if (entrada.acuerdoId().isPresent()) {
+                    var previo = traspasos.yaTraspasado(
+                            dsl, entrada.cupoId(), entrada.acuerdoId().get(), entrada.entranteId());
+                    if (previo.isPresent()) {
+                        return Optional.<UUID>empty();
+                    }
+                }
+                if (!bloqueado.participanteId().equals(Optional.of(saliente))) {
+                    throw cupoCambioDeTitular(entrada);
+                }
+                if (!"OCUPADO".equals(bloqueado.estado()) || bloqueado.turnoCobrado()) {
+                    var motivo = TraspasoAdmisible.Motivo.CUPO_NO_TRASPASABLE;
+                    throw new ErrorDeNegocio(CodigoError.de(64, motivo.numero()), motivo.mensaje());
+                }
+
                 // El acuerdo se usa una vez, y se gasta ANTES de mover nada: el UPDATE condicionado a
                 // APROBADO bloquea la fila, asi que dos pedidos simultaneos con el mismo acuerdo no
                 // traspasan los dos. El segundo espera, no encuentra la fila APROBADA y se rechaza.
@@ -154,7 +178,12 @@ public class CU64TraspasarCupo {
                         entrada.acuerdoId(),
                         ahora);
 
-                traspasos.traspasar(dsl, entrada.cupoId(), entrada.entranteId(), saliente, MOTIVO_CODIFICADO, ahora);
+                // La precondicion va en la escritura (regla 96.3.2): el cupo cambia de manos solo si sigue siendo del
+                // saliente. Con el bloqueo de arriba no deberia fallar; si falla, no se escribe nada a medias.
+                if (!traspasos.traspasar(
+                        dsl, entrada.cupoId(), entrada.entranteId(), saliente, MOTIVO_CODIFICADO, ahora)) {
+                    throw cupoCambioDeTitular(entrada);
+                }
 
                 // P-17.2: el entrante hereda el turno; se republica con su titular (lectura de filas ajenas: sistema).
                 PublicacionDeTurnos.emitirDelCupo(
@@ -164,8 +193,14 @@ public class CU64TraspasarCupo {
                         entrada.cupoId(),
                         UUID.fromString(ctx.traza().id()));
 
-                return registrado;
+                return Optional.of(registrado);
             });
+            if (traspasoNuevo.isEmpty()) {
+                return traspasos
+                        .yaTraspasado(dsl, entrada.cupoId(), entrada.acuerdoId().orElseThrow(), entrada.entranteId())
+                        .orElseThrow();
+            }
+            UUID traspaso = traspasoNuevo.get();
 
             outbox.emitir(
                     dsl,
@@ -183,6 +218,19 @@ public class CU64TraspasarCupo {
                             UUID.fromString(ctx.traza().id())));
             return traspaso;
         });
+    }
+
+    /**
+     * El cupo cambio de titular entre la lectura y el bloqueo (otro traspaso gano la carrera). Si quien llama dijo ser el
+     * titular, ya no lo es: AP-CU64-06. Si no (CU-66, sin titular que comprobar), el cupo ya no se puede traspasar con
+     * lo que se leyo: AP-CU64-01. Los dos codigos estan en el contrato.
+     */
+    private static ErrorDeNegocio cupoCambioDeTitular(EntradaTraspaso entrada) {
+        if (entrada.titularQueLlama().isPresent()) {
+            return noEsTitular();
+        }
+        var motivo = TraspasoAdmisible.Motivo.CUPO_NO_TRASPASABLE;
+        return new ErrorDeNegocio(CodigoError.de(64, motivo.numero()), motivo.mensaje());
     }
 
     /** Quien llama no tiene el cupo: AP-CU64-06. */
