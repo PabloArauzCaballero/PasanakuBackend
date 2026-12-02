@@ -80,6 +80,63 @@ una transacción revertida (`evidencia/grant-delete-faltante.txt`): **correcto**
 DELETE); **inválido** (sin el GRANT: `permission denied`, reproducido; con el GRANT y sesión PARTICIPANTE la política de
 fila sigue mandando). Lo que queda abierto es la decisión de cambiar el esquema, no la ejecución.
 
+## H6 — Correcciones pedidas por REV-6 (`claude/mvp-rev6-rls` @ b17a6d61, `docs/trabajo/2026-12-01-rev6-rls/INFORME.md`)
+**CA:** Dado el informe de REV-6, cuando se aplican las correcciones, entonces ATQ-8 deja de reproducirse, la elevación de
+CU-75 no depende de un `UUID` suelto, cada prueba negativa nueva falla sin el arreglo, y las bajas quedan aplicadas o
+registradas con su ID.
+**DoD:** cada microtarea con su rojo → verde pegado en `evidencia/rev6-*.txt`; regresión única de los 4 módulos en verde.
+**Estado:** A MEDIAS (2 microtareas BLOQUEADO por decisión)
+
+### H6.S1 — R6-01 (ALTA): CU-03 no puede bajar la calificación de riesgo
+**CA:** Dada una calificación ALTO de un analista, cuando la persona se declara «no PEP» con `svc_cumplimiento`, entonces
+la declaración queda registrada y la calificación vigente sigue siendo la del analista.
+**DoD:** `integrationTest --tests CUCumplimientoRolRealTest` rojo con el CU-03 de 842a7b16, verde con la corrección.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | Elevar a sistema solo declaración + beneficiarios; recalificación monotónica (máximo de nivel y diligencia; sin cambio si no sube; diligencia nunca baja) | ATQ-8 verde | `--tests CUCumplimientoRolRealTest --tests CU03Test --tests CU02Test` | HECHO |
+| H6.S1.M2 | ATQ-8 como prueba permanente con rol real | rojo con 842a7b16 (`but was: "BAJO/SIMPLIFICADA/-"`), verde con la corrección | `evidencia/rev6-r601-cumplimiento.txt` | HECHO |
+| H6.S1.M3 | Prueba de que la autodeclaración PEP SÍ sube BAJO → ALTO/REFORZADA | verde | ídem | HECHO |
+
+### H6.S2 — R6-02 (MEDIA): CU-75 sin `UUID` suelto y con la mutación M1 detectada
+**CA:** Dado el repositorio con el rol real, cuando A pide la foto de B, entonces vuelve vacío; quitar el filtro de
+titular hace fallar una prueba.
+**DoD:** `--tests CUTransparenciaRolRealTest` verde; sin `comoSistema` → rojo; con M1 → rojo.
+**Estado:** A MEDIAS
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H6.S2.M1 | `SnapshotRepositorio.disponiblesDelTitular` recibe `ContextoSesion` (no `UUID`) | compila y la unitaria de CU-75 sigue verde | `:servicios:transparencia:test` | HECHO |
+| H6.S2.M2 | Prueba de repositorio con rol real que mata M1 | M1 → rojo | `evidencia/rev6-r602-transparencia.txt` | HECHO |
+| H6.S2.M3 | Leer bajo la política nativa (`lectura_por_titular`) y quitar `comoSistema` | — | — | BLOQUEADO (DECISION_REQUIRED: exige agregar `snapshot_reputacion` a `lectura_por_titular` en `sql/40_reglas` vía `scripts/generar_ddl.py`, fuera del alcance de EJEC-6; ATQ-7 de REV-6 confirmó que hoy el titular ve 0 filas. Dueño: Pablo / esquema) |
+
+### H6.S3 — Ítem 3: las pruebas negativas fallan sin el arreglo
+**CA:** Dado el código de `dev`, cuando corren las negativas, entonces fallan; con el arreglo pasan.
+**DoD:** salidas «sin arreglo» en `evidencia/rev6-*.txt`.
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H6.S3.M1 | `declararPorOtraPersona…` y `fotoAjena…` primero ejercitan lo propio (rojo en dev) y después lo ajeno; siguen matando M2 y M1 | rojo en dev, rojo con M1/M2, verde con arreglo | `evidencia/rev6-r601-…`, `rev6-r602-…` | HECHO |
+
+### H6.S4 — Bajas
+**CA:** cada baja aplicada o registrada con su ID. **DoD:** archivos y pruebas citados. **Estado:** A MEDIAS
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H6.S4.M1 | R6-06.1: el control negativo afirma `current_user = svc_grupos`, `rolsuper = f`, `rolbypassrls = f` | verde | `--tests CU69CicloRolRealTest` | HECHO |
+| H6.S4.M2 | R6-06.2/3/4 y R6-05 (nombre de la prueba de #556) en la propuesta | texto corregido | `evidencia/propuesta-base-rol-real.md` | HECHO |
+| H6.S4.M3 | R6-05: palabras del REPORTE al peldaño real, evidencia del cierre, corrida única de regresión | REPORTE corregido | `REPORTE.md`, `evidencia/regresion.txt` | HECHO |
+| H6.S4.M4 | R6-04: rechazar en el caso de uso a un no privilegiado que declara por otro, con error de contrato | — | — | BLOQUEADO (DECISION_REQUIRED: el contrato de CU-03 no tiene código de titularidad (`AP-CU03-01/02` solamente); inventarlo viola la regla 00 §1. Hoy: web `soloElPropio` + RLS (500). Confirmar código con Pablo) |
+| H6.S4.M5 | R6-07: check-then-act del DELETE y re-declaración 500 | registrado | REPORTE §Riesgos | HECHO (registrado; el arreglo es el mismo GRANT de H3.M2/H3.M5) |
+
+### H6.S5 — Cierre
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H6.S5.M1 | Regresión única de los 4 módulos (spotless + test + integrationTest) | verde | `evidencia/regresion.txt` | TODO |
+| H6.S5.M2 | Push y aviso a la orquestadora | push aceptado | salida de `git push` en el REPORTE | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

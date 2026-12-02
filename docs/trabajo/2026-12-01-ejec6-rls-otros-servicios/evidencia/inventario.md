@@ -1,5 +1,7 @@
 # Inventario — tablas con RLS de grupos, organizador, cumplimiento y transparencia
 
+> Veredictos con el peldaño `TESTED`: «OK» y «CORREGIDO» significan que los tests dirigidos con el rol real pasan, no que el camino esté verificado por HTTP.
+
 Fuente de las tablas: `pg_policy` sobre PostgreSQL 16 con `sql/aplicar.sql` de `dev` (da44e755), salida literal en
 [`politicas-pg_policy.txt`](./politicas-pg_policy.txt). Las 31 políticas son `FOR ALL TO rol_aplicacion` (los cuatro
 `svc_*` son miembros, `sql/00_base/02_esquemas.sql`), con RLS **forzada**.
@@ -51,7 +53,7 @@ real (se indica por qué el riesgo es bajo o alto).
 |---|---|---|---|---|
 | `declaracion_pep` | reservada | **CU-03 declarar (PARTICIPANTE)**, R-UIF-10 | **`CUCumplimientoRolRealTest`** | **CORREGIDO** (42501 → la declaración propia se escribe con `comoSistema`) |
 | `beneficiario_final` | reservada | CU-03 (DELETE + INSERT) | **`CUCumplimientoRolRealTest`** | **CORREGIDO** la primera declaración; **FALLA** volver a declarar con beneficiarios previos (sin GRANT DELETE) |
-| `calificacion_riesgo_cliente` | reservada | CU-03, CU-06, CU-02 | **`CUCumplimientoRolRealTest`** (CU-03) | OK tras el arreglo de CU-03 |
+| `calificacion_riesgo_cliente` | reservada | CU-03 (recalificación monotónica, REV-6 R6-01), CU-06, CU-02 | **`CUCumplimientoRolRealTest`** (CU-03, ATQ-8, sube BAJO→ALTO) | tests dirigidos pasan; la autodeclaración no baja la calificación vigente |
 | `debida_diligencia` | reservada | CU-03, CU-02 (ANALISTA → BACKOFFICE) | **`CUCumplimientoRolRealTest`** (CU-03 PEP) | OK tras el arreglo |
 | `aceptacion_contrato` | titular | CU-05 aceptar (PARTICIPANTE) | **`CUCumplimientoRolRealTest`** | OK |
 | `reclamo_cliente` | titular | CU-52/53 (BACKOFFICE), bandeja, efecto del reclamo (operador; organizador lo consulta con el token del operador) | — | SIN EJERCITAR (BACKOFFICE) |

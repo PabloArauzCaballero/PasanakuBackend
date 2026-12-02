@@ -1,28 +1,35 @@
 # Reporte — EJEC-6 (B-04b, S1): caminos con RLS de grupos, organizador, cumplimiento y transparencia con el rol real
 
-> **AVANCE: 15 / 17 — 88,2 %.** 2 microtareas BLOQUEADO por decisión de esquema (GRANT DELETE en `sql/`, fuera de alcance): CU-71 no funciona con el rol real, y CU-03 tampoco cuando la persona ya tenía beneficiarios cargados.
+> **AVANCE: 27 / 31 — 87,1 %.** 4 microtareas BLOQUEADO, todas por decisión fuera de mi alcance (esquema en `sql/` o contrato de error). Con el rol real, CU-71 (recalcular puntaje) y volver a declarar PEP con beneficiarios previos siguen fallando.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec6-rls-otros-servicios` (desde `dev` da44e755)
-- Peldaño de evidencia: `TESTED` (integración con PostgreSQL 16 real vía Testcontainers y `SET LOCAL ROLE svc_<servicio>`,
-  más regresión de los 4 módulos). No `VERIFIED`: no se ejercitó por HTTP con el servicio desplegado y un token real.
+- Ronda 2: correcciones pedidas por REV-6 (`claude/mvp-rev6-rls` @ b17a6d61, `docs/trabajo/2026-12-01-rev6-rls/INFORME.md`).
+- Peldaño de evidencia: `TESTED`. Los tests dirigidos pasan con PostgreSQL 16 real (Testcontainers) y `SET LOCAL ROLE
+  svc_<servicio>`, y la regresión de los 4 módulos pasa. Nada se ejercitó por HTTP con el servicio desplegado.
 
 ## Completado
 
 | ID | Qué se logró (observable) | Comando | Resultado |
 |---|---|---|---|
-| H1.M1 | 31 tablas con RLS forzada en los 4 esquemas, listadas desde la base real | `psql … pg_policy` | PASS — `evidencia/politicas-pg_policy.txt` |
-| H1.M2 | Tabla → caminos de código → prueba con rol real → veredicto | — | `evidencia/inventario.md` |
-| H2.M1/M2 | grupos: la persona postula (CU-68) y el organizador la admite con `svc_grupos`; la segunda postulación se rechaza porque bajo RLS ve la suya | `integrationTest --tests CU68CicloRolRealTest` | PASS 2/2 — `evidencia/grupos-rol-real.txt` |
-| H2.M3/M4 | grupos: 3 firmas conforman (CU-69), sorteo comprometido y revelado (CU-60), un integrante no creador ve los 3 turnos; control negativo: sin contexto `svc_grupos` ve 0 participantes | `--tests CU69CicloRolRealTest` | PASS 3/3 — ídem |
-| H2.M5 | organizador: postular, aprobar (BACKOFFICE), consulta de la ficha propia, vía básica + firma + `puedeCrearGrupos` con `svc_organizador` | `--tests CU90CicloRolRealTest` | PASS 2/2 — `evidencia/organizador-rol-real.txt` |
-| H2.M6 | transparencia: verificación pública del sorteo (CU-61), eventos de reputación (CU-70), emisión y verificación de certificado (CU-75), foto ajena rechazada | `--tests CUTransparenciaRolRealTest` | PASS 4/4 — `evidencia/transparencia-rol-real.txt` |
-| H2.M7 | cumplimiento: aceptar contrato (CU-05), declarar no PEP y PEP con beneficiario (CU-03), declarar por otra persona → rechazo | `--tests CUCumplimientoRolRealTest` | PASS 4/4 — `evidencia/cumplimiento-rol-real.txt` |
-| H3.M1 | **CORREGIDO** CU-75: con el rol real la persona no podía emitir su certificado | rojo sin arreglo / verde con arreglo | `evidencia/transparencia-rol-real.txt` |
-| H3.M3 | **CORREGIDO** CU-03: INSERT en `declaracion_pep` bajo PARTICIPANTE violaba RLS | rojo / verde | `evidencia/cumplimiento-rol-real-ANTES.txt`, `cumplimiento-rol-real.txt` |
-| H3.M4 | **CORREGIDO** CU-03 primera declaración: `permission denied for table beneficiario_final` | rojo / verde | `evidencia/cumplimiento-rol-real.txt` |
-| H4.M1 | Propuesta de base de pruebas con rol real por defecto | — | `evidencia/propuesta-base-rol-real.md` |
-| H5.M1 | Regresión de los 4 módulos (spotless, unitarias, integración) | `./gradlew --continue …` | PASS — `evidencia/regresion.txt` |
-| H5.M2 | Reporte, push y aviso a la orquestadora | `git push` | hecho |
+| H1.M1/M2 | 31 tablas con RLS forzada listadas desde la base real; tabla → caminos → prueba → veredicto | `psql … pg_policy` | `evidencia/politicas-pg_policy.txt`, `inventario.md` |
+| H2.M1/M2 | grupos: postular (CU-68) y admitir por el organizador con `svc_grupos`; segunda postulación rechazada | `integrationTest --tests CU68CicloRolRealTest` | PASS 2/2 — `evidencia/grupos-rol-real.txt` |
+| H2.M3/M4 | grupos: firmas → conformación (CU-69), sorteo (CU-60), detalle por un integrante no creador; control negativo (sin contexto 0 filas; rol `svc_grupos` no superusuario ni BYPASSRLS) | `--tests CU69CicloRolRealTest` | PASS 3/3 |
+| H2.M5 | organizador: postular, aprobar, consulta propia, vía básica + firma (CU-90/91) | `--tests CU90CicloRolRealTest` | PASS 2/2 — `evidencia/organizador-rol-real.txt` |
+| H2.M6 | transparencia: verificación pública del sorteo (CU-61), eventos (CU-70), certificado (CU-75) | `--tests CUTransparenciaRolRealTest` | PASS 5/5 — `evidencia/rev6-r602-transparencia.txt` |
+| H2.M7 | cumplimiento: contrato (CU-05), declaraciones (CU-03) | `--tests CUCumplimientoRolRealTest` | PASS 6/6 — `evidencia/rev6-r601-cumplimiento.txt` |
+| H3.M1 | CU-75: los tests dirigidos pasan; el titular emite su certificado con el rol real (antes AP-CU75-01 siempre) | rojo sin `comoSistema` / verde con él | `evidencia/rev6-r602-transparencia.txt` |
+| H3.M3/M4 | CU-03: los tests dirigidos pasan; la primera declaración propia se registra con el rol real (antes 42501 y luego `permission denied`) | rojo en dev / verde | `evidencia/rev6-r601-cumplimiento.txt` |
+| H4.M1 | Propuesta de base con rol real (corregida tras REV-6) | — | `evidencia/propuesta-base-rol-real.md` |
+| H6.S1.M1–M3 | **R6-01**: elevación acotada a declaración + beneficiarios; la recalificación derivada es monotónica; ATQ-8 es ahora prueba permanente | rojo con 842a7b16 (`but was: "BAJO/SIMPLIFICADA/-"`) / verde | `evidencia/rev6-r601-cumplimiento.txt` |
+| H6.S2.M1/M2 | **R6-02** (parcial): `disponiblesDelTitular` recibe la sesión; prueba de repositorio que mata M1 | M1 → rojo (`Expecting an empty Optional but was containing value`) / verde | `evidencia/rev6-r602-transparencia.txt` |
+| H6.S3.M1 | Ítem 3: las negativas fallan sin el arreglo y siguen matando M1/M2 | rojo en dev, con M1 y con M2 | ídem |
+| H6.S4.M1–M3, M5 | R6-06.1 (afirmación de rol), propuesta (R6-06.2/3/4, R6-05), este reporte, R6-07 registrado | — | ver abajo |
+| H5.M1 / H6.S5.M1 | Regresión única de los 4 módulos | `./gradlew --continue …` | `evidencia/regresion.txt` |
+| H5.M2 / H6.S5.M2 | Push y aviso a la orquestadora | `git push` | salida pegada en §Evidencia |
+
+**R6-01 — criterio conservador aplicado; confirmación de cumplimiento pendiente (Pablo).** La autodeclaración PEP puede
+subir o mantener la calificación vigente, nunca bajarla. Si alguna vez debe poder bajarla, es una decisión de negocio de
+cumplimiento.
 
 ## A medias
 Ninguna.
@@ -31,84 +38,89 @@ Ninguna.
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.M2 | BLOQUEADO (DECISION_REQUIRED) | CU-71 (recalcular puntaje) falla siempre con `svc_transparencia`: `permission denied for table componente_score`. Destraba: `GRANT DELETE ON transparencia.componente_score, transparencia.puntaje_reputacion TO svc_transparencia` en el generador (`scripts/generar_ddl.py` → `sql/00_base`), o rediseñar el reemplazo del puntaje sin DELETE. Decide: Pablo / dueño del esquema. Simulado y probado en transacción revertida: `evidencia/grant-delete-faltante.txt` |
-| H3.M5 | BLOQUEADO (DECISION_REQUIRED) | CU-03 volver a declarar cuando ya hay beneficiarios: `permission denied for table beneficiario_final`. Mismo arreglo: `GRANT DELETE ON cumplimiento.beneficiario_final TO svc_cumplimiento`, o modelar la vigencia de la foto. |
+| H3.M2 | BLOQUEADO (DECISION_REQUIRED) | CU-71 falla siempre con `svc_transparencia`: `permission denied for table componente_score`. Requiere `GRANT DELETE ON transparencia.componente_score, transparencia.puntaje_reputacion TO svc_transparencia` en el generador (`scripts/generar_ddl.py` → `sql/00_base`) o un rediseño sin DELETE. Decide: Pablo / esquema. Simulado en transacción revertida: `evidencia/grant-delete-faltante.txt`; REV-6 lo validó con filas (`07-grant-delete-con-filas.txt`). |
+| H3.M5 | BLOQUEADO (DECISION_REQUIRED) | CU-03 re-declarar con beneficiarios previos: `permission denied for table beneficiario_final` (500). Mismo GRANT sobre `cumplimiento.beneficiario_final`, o vigencia de la foto de beneficiarios. |
+| H6.S2.M3 | BLOQUEADO (DECISION_REQUIRED) | R6-02 completo: agregar `snapshot_reputacion` a `lectura_por_titular` (`sql/40_reglas/restricciones.sql:1627`) y quitar el `comoSistema` de `SnapshotRepositorio`. Cambio de esquema fuera de alcance. |
+| H6.S4.M4 | BLOQUEADO (DECISION_REQUIRED) | R6-04: el contrato de CU-03 no tiene código de error de titularidad. Hoy rechazan la web (`soloElPropio`) y la política (42501 → 500). Hace falta definir el código (p. ej. `AP-CU03-03`) con Pablo. |
 
 ## Evidencia (salidas literales en `evidencia/`)
 
 ```text
-## CU-03 ANTES (dev da44e755), svc_cumplimiento
-CUCumplimientoRolRealTest > … declara ser PEP nacional (CU-03) … FAILED
-        org.postgresql.util.PSQLException: ERROR: new row violates row-level security policy for table "declaracion_pep"
-## CU-03 con arreglo de RLS, sin el del DELETE
-        org.postgresql.util.PSQLException: ERROR: permission denied for table beneficiario_final
-## CU-03 con los dos arreglos
-BUILD SUCCESSFUL in 15s   — CUCumplimientoRolRealTest 4/4, CU03Test 13/13
+## R6-01 — CU03DeclararPep de 842a7b16
+CUCumplimientoRolRealTest > REV-6 ATQ-8 · … declararse 'no PEP' NO baja la calificacion ALTO de un analista FAILED
+     but was: "BAJO/SIMPLIFICADA/-"
+6 tests completed, 1 failed
+## dev da44e755 (sin ningún arreglo): 5 de 6 FAILED por
+ERROR: new row violates row-level security policy for table "declaracion_pep"
+## mutación M2 (propia = true)
+CUCumplimientoRolRealTest > … A declara lo suyo pero NO puede declarar POR otra persona FAILED
+    Expecting code to raise a throwable.
+## con la corrección
+BUILD SUCCESSFUL in 13s        (y CUCumplimientoRolRealTest + CU03Test + CU02Test: BUILD SUCCESSFUL in 27s)
 
-## CU-75 SIN el arreglo (SnapshotRepositorio de dev)
-CUTransparenciaRolRealTest > … la persona emite su certificado y un tercero lo verifica FAILED
-    bo.aportaya.plataforma.dominio.ErrorDeNegocio: No hay una foto de reputacion de la cual emitir.
-## CU-75 CON el arreglo
-BUILD SUCCESSFUL in 12s   — CUTransparenciaRolRealTest 4/4
-
-## Regresión
-grupos: test 125/0 fallos · integrationTest 342/0 · organizador: 15/0 · 120/0
-cumplimiento: 16/0 · 338/0 · transparencia (corrida 2): 27/0 · 151/0 · spotlessCheck verde
+## R6-02 — sin el comoSistema (firma nueva conservada)
+5 tests completed, 3 failed    (ErrorDeNegocio: No hay una foto de reputacion… / Expecting Optional to contain a value)
+## mutación M1 (sin AND usuario_id = ?)
+… A emite sobre SU foto pero no sobre la de OTRA persona FAILED  — Expecting code to raise a throwable.
+… el repositorio devuelve la foto de la SESION y nunca la de otra persona FAILED — Expecting an empty Optional but was containing value
+## con el arreglo
+BUILD SUCCESSFUL in 22s        (:servicios:transparencia:test + CUTransparenciaRolRealTest)
 ```
+
+La regresión y el push están en `evidencia/regresion.txt` y al final de esta sección.
 
 Índice: `politicas-pg_policy.txt`, `inventario.md`, `grupos-rol-real.txt`, `organizador-rol-real.txt`,
 `transparencia-rol-real-ANTES.txt`, `transparencia-rol-real.txt`, `cumplimiento-rol-real-ANTES.txt`,
-`cumplimiento-rol-real.txt`, `grant-delete-faltante.txt`, `regresion.txt`, `propuesta-base-rol-real.md`.
+`cumplimiento-rol-real.txt` (ronda 1), `rev6-r601-cumplimiento.txt`, `rev6-r602-transparencia.txt` (ronda 2),
+`grant-delete-faltante.txt`, `regresion.txt`, `propuesta-base-rol-real.md`.
 
 ## Gate de seguridad (regla 90.6)
 
-| Defecto | Amenaza | Control (archivo:línea) | Test negativo con rol real | Riesgo residual |
+| Elevación | Amenaza | Control (archivo) | Test negativo con rol real | Riesgo residual |
 |---|---|---|---|---|
-| CU-75 | Al leer como sistema, alguien podría firmar un certificado sobre la foto de **otra** persona | `servicios/transparencia/.../infraestructura/SnapshotRepositorio.java:58-72`: `comoSistema` solo alrededor de una consulta con `WHERE id = ? AND usuario_id = ?`; `CU75EmitirCertificado.java:82-87`: titular = sesión (R-SEG-03) | `CUTransparenciaRolRealTest.fotoAjenaConElRolReal`: AP-CU75-01 y 0 certificados | `comoSistema` amplía solo esa lectura; un llamador futuro de `disponiblesDelTitular` con un `usuarioId` que no sea el de la sesión saltearía la RLS (hoy su único llamador es CU-75) |
-| CU-03 | Escribir con el rol de sistema dejaría que A declare PEP o beneficiarios **por** B | `servicios/cumplimiento/.../aplicacion/CU03DeclararPep.java:105-118`: la elevación se aplica solo si `entrada.usuarioId == ctx.usuarioId`; si no, se mantiene el contexto de la sesión y decide la política. La web ya exige titularidad (`AdhesionController.soloElPropio:97`) | `CUCumplimientoRolRealTest.declararPorOtraPersonaSeRechazaConElRolReal`: `row-level security policy` y 0 filas de B | Un privilegiado (BACKOFFICE) sigue pudiendo declarar por otro, como antes (política sin cambios) |
-| CU-03 DELETE | Saltear el DELETE podría dejar beneficiarios viejos vivos | `DeclaracionPepRepositorio.java:46-60`: el DELETE se omite **solo** cuando `fetchExists` da falso; si hay filas, se intenta y falla por permiso (500) | Cubierto por `declararPepConElRolReal` (1 beneficiario) | Bajo un contexto que no ve las filas (RLS), `fetchExists` da falso y luego el INSERT se rechaza por la misma política: no queda estado parcial |
+| CU-75 lee `snapshot_reputacion` como sistema | A firma un certificado sobre la foto de B | `SnapshotRepositorio.disponiblesDelTitular`: recibe la sesión y filtra `usuario_id` = el de la sesión; `CU75EmitirCertificado`: titular = sesión (R-SEG-03) | `fotoAjenaConElRolReal`, `repositorioSoloDevuelveLaFotoDeLaSesion` (matan M1) | El control es código y no la política (H6.S2.M3, pendiente de esquema) |
+| CU-03 escribe declaración y beneficiarios propios como sistema | A declara por B | La elevación solo aplica si `entrada.usuarioId == ctx.usuarioId`; si no, decide la política. Web: `AdhesionController.soloElPropio` | `declararPorOtraPersonaSeRechazaConElRolReal` (mata M2) | El rechazo en el caso de uso es un 500 (R6-04, pendiente) |
+| CU-03 recalifica como sistema | La persona baja su calificación de riesgo (ATQ-8) | `CU03DeclararPep.recalificarSinBajar`: máximo de nivel y diligencia contra lo vigente; sin cambio si no sube; `debida_diligencia` nunca baja | `autodeclaracionNoBajaLaCalificacionDelAnalista` (ATQ-8), `autodeclaracionPuedeSubirLaCalificacion` | Criterio conservador sin confirmar por cumplimiento |
 
 ## No cubierto
 
-- Por HTTP con servicio desplegado y token real: nada (peldaño `TESTED`, no `VERIFIED`).
-- Caminos de operador (BACKOFFICE, privilegiado) de cumplimiento (CU-02, 06, 43–56, bandejas), organizador (CU-92/93/95/96),
-  transparencia (CU-74), y grupos CU-62/63/64/65 y sustituciones: **no ejercitados con el rol real**. Por análisis, la
-  política los admite. Además, una búsqueda estática no encontró DELETE (fuera de los 2 bloqueados) ni UPDATE sobre
-  tablas con UPDATE revocado.
-- Las llamadas entre servicios con token `SERVICIO_*` (no es privilegiado ni sistema): no se encontró ninguna que, en
-  estos 4 servicios, lea o escriba una tabla reservada con ese contexto; no se ejercitó con un token real.
-- `grupos.postulacion_emparejamiento`, `cumplimiento.expediente_cliente`, `factor_riesgo_evaluado` y `matriz_riesgo_lft`
-  no tienen caminos en `src/main`.
-- El caso D2 de `grant-delete-faltante.txt` (con el GRANT, PARTICIPANTE no borra lo ajeno) corrió sobre una tabla vacía:
-  es débil como prueba de la política.
+- Nada por HTTP con servicio desplegado y token real.
+- Caminos de operador (BACKOFFICE, privilegiado) de los 4 servicios y grupos CU-62/63/64/65 no se ejercitaron con el
+  rol real (detalle en `inventario.md`).
+- Caminos con token `SERVICIO_*` y consumidores de eventos: no ejercitados.
+- Concurrencia de dos primeras declaraciones CU-03 (R6-07): razonada, no ejercitada.
+- `debida_diligencia` en `CONTINUA` y declaración PEP: no se baja, pero no se probó si el trigger `tg_ddd_pep` acepta
+  `CONTINUA` como cumplimiento de REFORZADA.
 
 ## Desvíos del plan
 
-- El plan usa dos capas (H → M) en vez de tres; `plan_status.py` no lo reconoce. Lo cuento a mano: 17 microtareas.
-- Los nombres de clase cambiaron respecto del plan (`CU68CicloRolRealTest`, `CU69CicloRolRealTest`,
-  `CU90CicloRolRealTest`, `CUTransparenciaRolRealTest`, `CUCumplimientoRolRealTest`), todos dentro del patrón `CU*Test`
-  de `integrationTest`.
-- CU-75 se arregló primero en `CU75EmitirCertificado` y la regresión mostró 2 rojos en la prueba unitaria
-  `CertificadoConDatosDelServidorTest` (dobla `Datos` con un `DSLContext` nulo). Clasificación: TEST_BUG del lugar
-  del arreglo. El arreglo pasó a `SnapshotRepositorio`, mismo patrón que `grupos/ConsultasRepositorio.usuarioDelAlias:39`.
-  La prueba unitaria no se tocó.
-- jOOQ genera contra una base viva: se usó `BD_URL_ADMIN` apuntando a un PostgreSQL 16 local con `sql/aplicar.sql`.
-- `spotlessApply` solo sobre archivos de la rama.
+- H1–H5 usan dos capas (H → M), lo que la regla 20 §2 no admite. H6 ya usa las tres. `plan_status.py` no reconoce H1–H5
+  y el avance se cuenta a mano: 31 microtareas.
+- Ronda 1: el arreglo de CU-75 se puso primero en el caso de uso y rompió una unitaria (TEST_BUG del lugar del
+  arreglo). Se movió al repositorio. Esa primera regresión terminó en `BUILD FAILED` y solo se re-corrió transparencia;
+  la ronda 2 aporta una corrida única de los 4 módulos.
+- R6-02: la orquestadora pidió leer bajo la política nativa. No se puede sin cambiar `sql/`, así que se aplicó la parte
+  que cabe en el alcance (sesión en vez de `UUID` y prueba que mata M1) y lo demás quedó registrado (H6.S2.M3).
+- Para demostrar «sin arreglo» en R6-02 se quitó solo el `comoSistema` y se conservó la firma nueva, porque la prueba
+  nueva no compila contra el repositorio de `dev`.
+- La salida de `SalidaDeclaracion.nivelRiesgo` y el evento `cumplimiento.pep_declarado` llevan ahora el nivel que queda
+  **vigente** (máximo), no el que resulta solo de la declaración.
 
 ## Riesgos residuales
 
-- **CU-71 no funciona en producción con el rol real**, ni la primera vez (el DELETE falla por permiso aunque no haya
-  filas). Impacto: no se recalcula ningún puntaje de reputación.
-- **CU-03**: volver a declarar con beneficiarios previos responde 500.
-- El resto de las pruebas de estos 4 módulos sigue corriendo como dueño de la base: un camino nuevo puede repetir el
-  defecto. Ver la propuesta.
+- CU-71 no funciona con el rol real: no se recalcula ningún puntaje de reputación (H3.M2).
+- CU-03 re-declarar con beneficiarios previos responde 500. Además, el salto del DELETE (`fetchExists`) es
+  check-then-act: dos primeras declaraciones concurrentes pueden dejar dos fotos de beneficiarios (R6-07; no hay
+  bloqueo ni unicidad). Arreglo de fondo: el mismo GRANT o la vigencia de la foto.
+- **La corrección de CU-03 de la ronda 1 habilitó en producción la degradación de calificación (R6-01).** Antes era
+  inalcanzable porque todo CU-03 fallaba. Ya está cerrada por la recalificación monotónica.
+- El resto de las pruebas de estos 4 módulos sigue corriendo como dueño de la base (ver propuesta).
 
 ## Decisiones y ambigüedades
 
-- Escribir la declaración PEP propia con rol de sistema: la política dice que solo el sistema o un privilegiado
-  escribe `declaracion_pep`, y el comentario de `sql/40_reglas` dice que lo que cumplimiento sabe de una persona no lo
-  edita ella. Supuesto: el sistema registra la declaración que la persona hace (mismo criterio que
-  `solicitud_ingreso`). Confirmar con Pablo / cumplimiento.
-- No se inventó un código de error de titularidad para CU-03 (no existe en el contrato): la titularidad la exige la
-  web y, por debajo, la política de fila.
-- GRANT DELETE vs. rediseño sin DELETE: queda para el dueño del esquema.
+- R6-01: criterio conservador (la autodeclaración nunca baja la calificación). Confirmación de cumplimiento pendiente
+  (Pablo).
+- Escribir la declaración propia como sistema: mismo criterio que `solicitud_ingreso` y la vía básica de CU-90. Confirmar
+  con Pablo / cumplimiento.
+- No se inventó un código de error de titularidad para CU-03 (R6-04).
+- GRANT DELETE vs. rediseño sin DELETE, y `snapshot_reputacion` en `lectura_por_titular`: quedan para el dueño del esquema.
