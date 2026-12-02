@@ -45,10 +45,12 @@ public record OrdenDeCobro(String criterio, OffsetDateTime asignadoEn, MiCalific
         OffsetDateTime asignadoEn = dsl.fetchOne(
                         "SELECT min(congelado_en) FROM grupos.calificacion_turno WHERE grupo_id = ?", grupoId)
                 .get(0, OffsetDateTime.class);
+        // Un participante con dos cupos tiene dos fotos iguales: se muestra la de su primer turno (REV-11 R11-07).
         Record mia = dsl.fetchOne(
                 """
-                SELECT orden_asignado, tiene_historial, puntaje, modelo_version, calculado_en
+                SELECT id, orden_asignado, tiene_historial, puntaje, modelo_version, calculado_en
                   FROM grupos.calificacion_turno WHERE grupo_id = ? AND participante_id = ?
+                 ORDER BY orden_asignado LIMIT 1
                 """,
                 grupoId,
                 participanteId);
@@ -57,11 +59,10 @@ public record OrdenDeCobro(String criterio, OffsetDateTime asignadoEn, MiCalific
                         """
                         SELECT f->>'codigo' AS codigo, (f->>'contribucion')::numeric(6,2) AS contribucion
                           FROM grupos.calificacion_turno ct, jsonb_array_elements(ct.factores) f
-                         WHERE ct.grupo_id = ? AND ct.participante_id = ?
+                         WHERE ct.id = ?
                          ORDER BY 1
                         """,
-                        grupoId,
-                        participanteId)
+                        mia.get("id", UUID.class))
                 .map(r -> new OrdenDeCobro.Factor(
                         r.get("codigo", String.class), r.get("contribucion", BigDecimal.class)));
         return new OrdenDeCobro(

@@ -105,7 +105,10 @@ public class CalificacionesPorHttp implements CalificacionesParaOrden {
             List<OrdenPorCalificacion.Factor> factores = new ArrayList<>();
             for (FactorDeCalificacion f : p.factores() == null ? List.<FactorDeCalificacion>of() : p.factores()) {
                 if (f == null || f.codigo() == null || f.contribucion() == null) return Optional.empty();
-                factores.add(new OrdenPorCalificacion.Factor(f.codigo(), new BigDecimal(f.contribucion())));
+                BigDecimal contribucion = new BigDecimal(f.contribucion());
+                // El contrato son dos decimales exactos: con mas, la respuesta no es la del contrato (REV-11 R11-06).
+                if (contribucion.scale() > 2) return Optional.empty();
+                factores.add(new OrdenPorCalificacion.Factor(f.codigo(), contribucion));
             }
             BigDecimal puntaje = new BigDecimal(p.puntaje());
             if (puntaje.signum() < 0 || puntaje.scale() > 2) return Optional.empty();

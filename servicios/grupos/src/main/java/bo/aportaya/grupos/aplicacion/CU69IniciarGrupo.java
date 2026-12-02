@@ -96,8 +96,8 @@ public class CU69IniciarGrupo {
         // `cupo` y `participante` son del proceso interno (politica de fila); quien pide se comprueba abajo.
         ContextoSesion interno =
                 ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
-        List<UUID> aCalificar =
-                transaccion.execute(s -> datos.conContexto(interno, dsl -> aCalificar(dsl, grupoId, clave)));
+        List<UUID> aCalificar = transaccion.execute(
+                s -> datos.conContexto(interno, dsl -> aCalificar(dsl, grupoId, clave, ctx.usuarioId())));
         Optional<Map<UUID, OrdenPorCalificacion.Calificacion>> calificadas =
                 aCalificar.isEmpty() ? Optional.of(Map.of()) : calificaciones.de(aCalificar);
         return transaccion.execute(s -> iniciarEnTransaccion(grupoId, clave, ctx, interno, calificadas));
@@ -109,7 +109,10 @@ public class CU69IniciarGrupo {
      * la transaccion del inicio responde lo mismo que respondia. Es solo para no preguntar de mas: la decision la toma
      * la transaccion, con la fila tomada.
      */
-    private List<UUID> aCalificar(DSLContext dsl, UUID grupoId, UUID clave) {
+    private List<UUID> aCalificar(DSLContext dsl, UUID grupoId, UUID clave, UUID quienPide) {
+        // Primero la autorizacion: quien no organiza el grupo no hace que se le pregunte a transparencia el puntaje de
+        // nadie (REV-11 R11-02). La transaccion vuelve a decidir con la fila tomada y responde AP-CU69-07.
+        if (!admision.esAdministrador(dsl, grupoId, quienPide)) return List.of();
         if (dsl.fetchOne("SELECT 1 FROM grupos.historial_estado_grupo WHERE id = ?", renglonDelInicio(grupoId, clave))
                 != null) {
             return List.of();

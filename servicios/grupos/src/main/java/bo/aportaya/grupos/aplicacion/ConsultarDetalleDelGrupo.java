@@ -111,7 +111,9 @@ public class ConsultarDetalleDelGrupo {
                             ? null
                             : reglamento.get("version", Short.class).intValue(),
                     pendienteDeAceptar,
-                    OrdenDeCobro.de(dsl, grupoId, yo.get("id", UUID.class)));
+                    // La foto se lee con el contexto de la SESION, no del proceso: la politica de fila de
+                    // calificacion_turno (R-GRP-21) solo deja ver la del titular. Es lo ultimo que se lee.
+                    datos.conContexto(ctx, sesion -> OrdenDeCobro.de(sesion, grupoId, yo.get("id", UUID.class))));
         });
     }
 

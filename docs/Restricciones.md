@@ -1773,6 +1773,18 @@ CREATE POLICY pol_usuario_titular ON usuario
   USING (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
   WITH CHECK (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
 
+-- R-GRP-21 · la foto de la calificación con que se asignó el turno (ADR-059) la lee SOLO su titular, como el
+-- puntaje en su origen (`transparencia.puntaje_reputacion`, FORCE). No tiene usuario_id: el titular se resuelve por
+-- su participante. Escribe solo el proceso (sistema o privilegiado); la tabla además es append-only.
+ALTER TABLE grupos.calificacion_turno ENABLE ROW LEVEL SECURITY;
+ALTER TABLE grupos.calificacion_turno FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_calificacion_turno_titular ON grupos.calificacion_turno
+  FOR ALL TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()
+         OR EXISTS (SELECT 1 FROM grupos.participante p
+                     WHERE p.id = calificacion_turno.participante_id AND p.usuario_id = fn_seg_usuario_actual()))
+  WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+
 -- Las tablas de cumplimiento que NO llevan usuario_id quedan igualmente fuera
 -- del alcance de la aplicación: sólo cumplimiento y auditoría las leen.
 DO $$
