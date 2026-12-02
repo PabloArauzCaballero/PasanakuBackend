@@ -1,6 +1,6 @@
 # Reporte — REV-6: revisión de EJEC-6 (RLS con rol real)
 
-> **AVANCE: 9 / 9 — 100 %.** Revisión completa; veredicto sobre la rama revisada: **CAMBIOS REQUERIDOS** (Alta 1, Media 1, Baja 5).
+> **AVANCE: 13 / 13 — 100 %.** Segunda vuelta (8476fa73): **APROBADO CON OBSERVACIONES** (Media 2 nuevas: R6-08, R6-09 preexistente; Baja 3 abiertas). Primera vuelta (842a7b16): CAMBIOS REQUERIDOS.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev6-rls` (solo docs)
 - Peldaño de evidencia de la revisión: `TESTED` (PostgreSQL real + rol real `svc_*`; sin HTTP desplegado).
@@ -17,6 +17,11 @@
 | H1.M7 | Propuesta de base + GRANT con filas | `psql -f g2.sql` (revertido) | `07` |
 | H1.M8 | Palabras del reporte vs evidencia | lectura + verificación de referencias | R6-05 |
 | H1.M9 | Informe, push, aviso | `git push -u origin claude/mvp-rev6-rls` | salida en el chat de la sesión |
+
+| H2.M1 | Segunda vuelta: R6-01 y caminos nuevos para bajar (ATQ-9..12) | `integrationTest --tests *CURev6SegundaTest` | `evidencia/10` |
+| H2.M2 | Pruebas de 8476fa73 contra el código sin arreglo y mutación M1 | 2 corridas | `evidencia/11`, `12` |
+| H2.M3 | Simulación de la política nativa para R6-02 | `psql -f g3.sql` (revertido) | `evidencia/13` |
+| H2.M4 | Regresión 4 módulos sobre 8476fa73 | `./gradlew --continue …` | exit 0, 1137/0 — `evidencia/14` |
 
 ## A medias
 Ninguna.

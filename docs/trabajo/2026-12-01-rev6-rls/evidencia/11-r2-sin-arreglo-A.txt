@@ -1,0 +1,27 @@
+# Segunda vuelta · tests de 8476fa73 contra: CU03DeclararPep de 842a7b16 (sin recalificación monotónica) + SnapshotRepositorio SIN comoSistema (lectura bajo la sesión)
+-        var fila = Datos.comoSistema(
+-                dsl,
+-                () -> dsl.fetchOne(
++        var fila = (
++                (java.util.function.Supplier<org.jooq.Record>) () -> dsl.fetchOne(
+-                        usuarioId));
++                        usuarioId)).get();
+$ ./gradlew -q --continue :servicios:transparencia:integrationTest --tests "*CUTransparenciaRolRealTest" :servicios:cumplimiento:integrationTest --tests "*CUCumplimientoRolRealTest"
+exit=1
+name="bo.aportaya.transparencia.CUTransparenciaRolRealTest" tests="5" skipped="0" failures="3" errors="0" name="vm" 
+   <testcase name="EJEC-6 · con svc_transparencia, A emite sobre SU foto pero no sobre la de OTRA persona (AP-CU75-01)"
+   <failure message="bo.aportaya.plataforma.dominio.ErrorDeNegocio: No hay una foto de reputacion de la cual emitir.
+   <testcase name="EJEC-6 · con svc_transparencia, la verificacion publica del sorteo coincide y deja su fila"
+   <testcase name="EJEC-6 · con svc_transparencia, la persona emite su certificado y un tercero lo verifica"
+   <failure message="bo.aportaya.plataforma.dominio.ErrorDeNegocio: No hay una foto de reputacion de la cual emitir.
+   <testcase name="EJEC-6 · con svc_transparencia, soporte registra los eventos de reputacion de una persona"
+   <testcase name="REV-6 R6-02 · con svc_transparencia, el repositorio devuelve la foto de la SESION y nunca la de otra persona"
+   <failure message="java.lang.AssertionError: &#10;Expecting Optional to contain a value but it was empty.
+name="bo.aportaya.cumplimiento.CUCumplimientoRolRealTest" tests="6" skipped="0" failures="1" errors="0" name="vm" 
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona declara ser PEP nacional (CU-03) y su diligencia sube a REFORZADA"
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona declara que no es PEP (CU-03) y queda su calificacion"
+   <testcase name="REV-6 R6-01 · con svc_cumplimiento, declararse PEP SI sube una calificacion BAJO a ALTO / REFORZADA"
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona acepta el contrato de adhesion vigente (CU-05)"
+   <testcase name="REV-6 ATQ-8 · con svc_cumplimiento, declararse 'no PEP' NO baja la calificacion ALTO de un analista"
+   <failure message="org.opentest4j.AssertionFailedError: &#10;expected: &quot;ALTO/REFORZADA/<analista>&quot;&#10; but was: &quot;BAJO/SIMPLIFICADA/-&quot;
+   <testcase name="EJEC-6 · con svc_cumplimiento, A declara lo suyo pero NO puede declarar POR otra persona"
