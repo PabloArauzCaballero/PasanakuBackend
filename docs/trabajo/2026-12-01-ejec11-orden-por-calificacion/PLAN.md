@@ -188,6 +188,35 @@ P-17.1..P-17.4 (A2, A3, A6, A7) siguen ABIERTAS (`DECISION_REQUIRED`): no se toc
 El empate entre quienes SÍ tienen historial y el mismo puntaje sigue por fecha de ingreso y número de cupo: P-19 solo
 decide sobre quienes no tienen historial (ambigüedad A8, a confirmar con Pablo).
 
+## H9 — Un solo modelo: sin compatibilidad con grupos de sorteo; P-17.2 y P-17.3 (Pablo, 2026-12-02, vinculante; relevo b)
+**CA:** Dado DEV sin grupos viejos que conservar (decisión de Pablo), cuando se lee el contrato y el código de `grupos`,
+entonces no queda ningún camino de grupos con orden por sorteo (rutas 410 de sorteo/permuta/subasta, `CU60Sortear`,
+`CU62Permutar`, `CU64TraspasoPorSubasta`, campos deprecados `puedeSortear`/`grupoConformado`/`modalidadTurnos`, criterio
+`SORTEO` del detalle, tabla `solicitud_permuta`); el orden sale solo de `/inicio` (P-17.3). Y dado un grupo iniciado,
+cuando un cupo se traspasa (CU-64), entonces el entrante hereda el turno del cupo (mismo número y periodo) y `grupos`
+republica ese turno en `grupos.turnos_asignados` con el titular nuevo y una versión mayor, para que `entregas` le pague
+a él (P-17.2).
+**DoD:** pruebas dirigidas (correcto / límite / inválido) + regresión `grupos` `--rerun-tasks` + esquema aplicado ×2 sin
+deriva + `ci_pasos.sh` «FALLOS: ninguno».
+**Estado:** EN CURSO
+
+Diseño P-17.2 (sin esquema nuevo): la versión del turno publicado = 1 + cantidad de `traspaso_cupo` del cupo (monótona,
+determinista, la misma al reconstruir). CU-64 emite, en la MISMA transacción del traspaso y por outbox, un
+`grupos.turnos_asignados` con solo el turno del cupo traspasado. Si el grupo no tiene turnos (traspaso antes de
+`/inicio`) no se emite nada: el inicio publica todo con el titular de ese momento. El reintento con el mismo acuerdo
+devuelve el traspaso original y no emite otra vez.
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H9.S1.M1 | P-17.2: CU-64 republica el turno del cupo traspasado con el titular entrante y versión 1+traspasos | correcto (entrante, v2, mismo número/periodo) · límite (antes de `/inicio` no emite; dos traspasos → v3) · inválido (reintento con el mismo acuerdo no emite; traspaso rechazado no emite) | `./gradlew :servicios:grupos:integrationTest --tests '*CU64Hereda*'` | TODO |
+| H9.S1.M2 | P-17.2 en pacto, `grupos.yaml`/CU-64 y javadoc (el turno es del cupo y el entrante lo hereda) | `verificar_boveda`/`verificar_criterios` rc 0 | `python3 scripts/verificar_boveda.py && python3 scripts/verificar_criterios.py` | TODO |
+| H9.S2.M1 | Retirar las 6 rutas 410 (comprometer/revelar sorteo, permuta, subastabilidad/elegibilidad/traspaso por subasta) del contrato y del código, con `OperacionesRetiradas` y sus pruebas | las rutas ya no existen (404/405), compila | `./gradlew :servicios:grupos:webTest` | TODO |
+| H9.S2.M2 | Borrar `CU60Sortear`, `RequisitosDelSorteo`, `CU62Permutar`, `PermutaRepositorio`, `PermutaPosible`, `CU64TraspasoPorSubasta`, `SubastaDeCupoRepositorio` y sus pruebas (listadas una por una en el REPORTE) | compila; `SorteoRepositorio` conserva solo lo que usa CU-137 | `./gradlew :servicios:grupos:compileTestJava :servicios:grupos:integrationTest --tests '*CU137*'` | TODO |
+| H9.S2.M3 | Contrato sin campos de compatibilidad: `puedeSortear`, `grupoConformado`, `modalidadTurnos`; detalle sin criterio `SORTEO` | el detalle de un grupo iniciado dice `CALIFICACION`; un alta con `modalidadTurnos` se rechaza por campo no declarado | `./gradlew :servicios:grupos:webTest :servicios:grupos:integrationTest --tests '*CU137*' --tests '*CU20*'` | TODO |
+| H9.S2.M4 | Esquema desde la fuente única: sin `solicitud_permuta`; `modalidad_turnos` solo `POR_REPUTACION`; datos viejos de DEV se descartan por rebuild de `sql/aplicar.sql` | aplicado ×2 en base limpia rc 0; deriva modelo↔base↔jOOQ nula | `python3 scripts/generar_ddl.py` + `psql -f sql/aplicar.sql` ×2 + verificación de deriva | TODO |
+| H9.S3.M1 | P-17.3: la última firma no conforma; solo `/inicio` fija el orden y arranca (ya hecho en H4.S1.M7, se re-verifica con el modelo único) | con todas las firmas el grupo sigue `ABIERTO_A_INSCRIPCION` y sin turnos; `/inicio` lo pasa a `CONFORMADO` con turnos `REPUTACION` | `./gradlew :servicios:grupos:integrationTest --tests '*CU69FirmaYSorteo*' --tests '*CU69AceptacionDelReglamento*'` | TODO |
+| H9.S4.M1 | Regresión de `grupos` y réplica de la CI | 0 fallidos · FALLOS: ninguno | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check` + `bash ci_pasos.sh` | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
