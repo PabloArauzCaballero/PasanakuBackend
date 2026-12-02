@@ -57,6 +57,7 @@
 | H2.S1.M15 | Calidad | Backend | B-04b RLS con rol real en grupos, organizador, cumplimiento, transparencia | caminos del ciclo OK con `svc_*` | revisora PASS EJEC-6 | EN CURSO |
 | H2.S1.M16 | Calidad | Móvil | Revisión UX anticipada de la app (REV-UX-1) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-3 | EN CURSO |
 | H2.S1.M17 | Calidad | Portal admin | Revisión UX anticipada del portal (REV-UX-2) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-4 | EN CURSO |
+| H2.S1.M22 | Dinero | Backend | B-10 los 15 importes sin moneda en otros servicios | ningún importe sin moneda en contratos | revisora PASS | TODO |
 | H2.S1.M21 | Seguridad | Backend | B-08 GRANT de DELETE faltante en tablas no append-only (generador de DDL) | CU-135/CU-71/CU-03 pasan con rol real | revisora PASS EJEC-8 | TODO |
 | H2.S1.M18 | 5 Aporte QR | Backend | UX-P-02 importe con moneda en contratos de nucleo-financiero + barrido | ningún importe sin moneda en nucleo-financiero | revisora PASS EJEC-7 | EN CURSO |
 | H2.S1.M19 | 4 Orden por calificación | Backend | R-01 asignar orden por puntaje interno al iniciar (reemplaza sorteo CU-60) | orden congelado, mejor primero, empate por ingreso, sin historial al final | revisora PASS EJEC-8 | TODO |
@@ -74,6 +75,6 @@
 Las microtareas en `EN CURSO` de este plan no están bloqueadas: las ejecutan sesiones vivas
 (EJEC-1 `session_01979NUknhYb5N8EeLok992X`, EJEC-2 `session_01979NUib6yYizAVbaKuADHk`,
 EJEC-3 `session_01979NUkMjsJgC3R8m57uuDi`, EJEC-4 `session_01979NUkNAuNdXb9UfCn6bH5`, EJEC-5 `session_01979NUmaemQK4XWzPw3G86o`,
-EJEC-6 `session_01979NUoGhL4FsRY1RZLgRD5`, EJEC-7 `session_01979NUmdHXa1EyRLTrqw54i`, REV-1 `session_01979NUnrnfQKvKMcqFk3rRp`, REV-2 `session_01979NUipe4W2a15KfcihyAJ`, REV-6 `session_01979NUmV9sWqd7GCbTUxqbt`, REV-UX-1 `session_01979NUkagUZcDkY1AnVWYG2`, REV-UX-2 `session_01979NUkNu4TpV8LJkjZzcyf`), que avisan a esta orquestadora al terminar.
+EJEC-6 `session_01979NUoGhL4FsRY1RZLgRD5`, EJEC-7 `session_01979NUmdHXa1EyRLTrqw54i`, REV-1 `session_01979NUnrnfQKvKMcqFk3rRp`, REV-2 `session_01979NUipe4W2a15KfcihyAJ`, REV-6 `session_01979NUmV9sWqd7GCbTUxqbt`, REV-7 `session_01979NUn3EBU6CVAAYhewYFJ`, REV-UX-1 `session_01979NUkagUZcDkY1AnVWYG2`, REV-UX-2 `session_01979NUkNu4TpV8LJkjZzcyf`), que avisan a esta orquestadora al terminar.
 Cada prompt de ejecutora les ordena aplicar la regla 65 si les falta un colaborador. La orquestadora no afirma que
 ninguna simulación haya ocurrido: lo comprueba la sesión revisora de cada rama.
