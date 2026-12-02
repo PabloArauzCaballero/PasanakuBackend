@@ -14,6 +14,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 |---|---|---|
 | EJEC-7 `845f4682` | integrada | `evidencia/integracion-2-ci-pasos.txt`: 15/15 exit 0 |
 | EJEC-2 `d62d82335` | integrada | idem |
+| EJEC-6 `e081da10` | integrada | `evidencia/integracion-4-ci-pasos.txt`: 15/15 exit 0 («FALLOS: ninguno») |
 
 ## Catálogo
 
