@@ -40,7 +40,10 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
    - se crea una nueva [[transaccion_billetera]] `tipo='REVERSO'` con los
      [[movimiento_billetera]] espejados (débito donde hubo crédito y viceversa);
    - la original **no se modifica**: solo se enlaza por `transaccion_original_id`;
-   - se genera el [[asiento_contable]] de reversa con `asiento_reversa_id`;
+   - se genera el [[asiento_contable]] de reversa con `asiento_reversa_id` (CU-24 `reversar`: inverso exacto,
+     `REVERSADO`), **si la original tenía asiento**, y la transacción `REVERSO` nace apuntándolo
+     (`asiento_contable_id`); una original sin asiento no lo tiene y su reverso tampoco (B-47). Un asiento se
+     reversa una sola vez (`R-AUD-15`);
    - si el reverso afecta un devengo, se dispara
      [[CU-33 Devolver comisión y emitir nota de crédito]];
    - se emite `evento_dominio` `TRANSACCION_REVERSADA`.
@@ -132,7 +135,7 @@ A-7 del carril).
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-03` · `R-AUD-06` · `R-BIL-02` · `R-BIL-15` · `R-BIL-27` · `R-SEG-04`
+`R-AUD-01` · `R-AUD-03` · `R-AUD-06` · `R-AUD-15` · `R-BIL-02` · `R-BIL-15` · `R-BIL-27` · `R-SEG-04`
 
 ## Evidencia que deja
 
@@ -191,6 +194,28 @@ Entonces solo recibe los ejecutados, con el monto y quien lo autorizó
 Dado un reverso de una transaccion en USD
 Cuando Auditoría lista los reversos
 Entonces el monto viaja con moneda USD, la de la transacción original del mayor
+
+# Contra-asiento en el mayor (B-47, reglas 91.1.3 y 91.1.5)
+Dado un aporte con su asiento en el mayor
+Cuando otra persona autoriza su reverso
+Entonces el espejo en billetera y el contra-asiento en el mayor se escriben juntos y los dos libros cuadran
+
+Dado un reverso ya ejecutado
+Cuando se autoriza otra vez o se pide de nuevo
+Entonces se rechaza y el mayor sigue con un solo contra-asiento
+
+Dadas dos personas que autorizan el mismo reverso a la vez
+Cuando las dos autorizaciones llegan juntas
+Entonces una lo ejecuta, la otra se rechaza y queda un solo contra-asiento
+
+Dada una transferencia entre billeteras sin asiento en el mayor
+Cuando se reversa
+Entonces el espejo se escribe y no se inventa ningún asiento
+
+# Tres fuentes (R5-17): billetera y mayor aquí; la obligación es de aportes y se le publica el hecho (98.1, 98.3)
+Dado un aporte reversado
+Cuando se publica el reverso
+Entonces billetera y mayor cuadran y el evento lleva a aportes la obligación, el importe y el contra-asiento
 ```
 
 ## Ver también

@@ -1,0 +1,6 @@
+$ MUTANTE M1: CU-14 escribe el contra-asiento pero el espejo NO lo enlaza (Vinculos vacio)
+BUILD FAILED in 22s
+   FAIL · Dado un aporte con su asiento en el mayor · Cuando otra persona autoriza su reverso · Entonces el espejo en billetera y el contra-asiento en el mayor se escriben juntos y los dos libros cuadran
+   FAIL · compensa: la reversa del aporte es un CONTRA-ASIENTO y un REVERSO del libro; nada se edita y mayor y billeteras vuelven al punto de partida
+TOTAL tests=11 fallidos=2
+(M2 «sin contra-asiento» = el codigo de antes del fix: ya demostrado en H4-S1-M1-reproduccion-rojo.txt, 4 FAIL «Expected size: 1 but was: 0»)
