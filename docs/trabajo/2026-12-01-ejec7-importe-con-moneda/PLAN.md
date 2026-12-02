@@ -121,3 +121,30 @@ svc_nucleo_financiero`; `ci_pasos.sh` «FALLOS: ninguno»; regresión del servic
 | H4.S1.M7 | Cifras citadas 194 → 195 restricciones (R-AUD-15) en `planes/00`, `planes/05`, `planes/06` y `docs/Seguridad.md` (precedente `16f71a67`) | 6 y 6b exit 0 | `ci_pasos.sh` | HECHO (`evidencia/H4-ci-pasos.txt`: 6 y 6b exit 0) |
 
 Simulación de la regla 65: no aplica (ningún colaborador externo: CU-14 y CU-24 viven en este servicio).
+
+## H5 — B-47 precisión (R5-17 de REV-5): tres fuentes, billetera / mayor / obligación de `aportes`
+Origen: orquestadora (2026-12-02), R5-17 de `claude/mvp-rev5-punta-a-punta` @ 825cad0a.
+**Hallazgos (descubrimiento, con ruta):**
+- La bóveda **no** define qué pasa con una cuota PAGADA cuyo aporte se reversa por CU-14. Lo más cercano es
+  `CU21CompensarAporte` (pago → `REVERSADO`, obligación → pendiente/`EN_MORA`), pero cubre solo el aporte que el libro
+  **nunca aplicó**. REV-5 propone que el dueño decida entre CU-14 y CU-19 (reembolso de aportes). → **DECISION_REQUIRED (Pablo)**.
+- `aportes` no consume `nucleo_financiero.transaccion_reversada` y no guarda el `transaccionId` del aporte aplicado
+  (grep en `servicios/aportes/src/main`: 0). Hoy no podría identificar la obligación a partir del evento.
+- `transaccion_reversada` ya sale por outbox en la MISMA transacción que el espejo (y ahora que el contra-asiento). Su
+  pacto `contratos/pactos/nucleo-financiero-garantia-transaccion-reversada.json` exige `transaccionOriginalId` y
+  `transaccionReversoId`; el consumidor `garantia` tolera campos de más (`ConsumidorDeReversosKafkaTest.camposDeMas`).
+**CA:** Dado un reverso ejecutado de un aporte, cuando se publica `transaccion_reversada`, entonces trae lo que `aportes`
+necesita para converger sin leer la base de `nucleo` (origen y su id = la obligación, monto, moneda, contra-asiento), en
+la misma transacción que billetera y mayor; y el estado intermedio de la tercera fuente queda declarado.
+**DoD:** prueba de las tres fuentes en verde; prueba de pacto del productor en verde; `ci_pasos.sh` «FALLOS: ninguno»;
+regresión `--rerun-tasks`.
+**Alcance:** NO se toca `servicios/aportes/**` (98.1). La regla de la obligación es decisión de negocio.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | `transaccion_reversada` suma `origenTipo`, `origenId`, `monto`, `moneda` y `asientoContraId` (este último solo si hubo contra-asiento). Aditivo | el payload del outbox trae los campos y la prueba de pacto del productor pasa | `integrationTest --tests '*CUPactosDelRecargoTest' '*CU14ContraAsientoTest'` | HECHO (`evidencia/H5-tres-fuentes-y-pacto.txt`: payload con los campos; pacto productor 2/2) |
+| H5.S1.M2 | Pacto actualizado (campos + ejemplo; `consumidorExige` sin cambios) | productor y consumidor (`garantia`) en verde | `integrationTest` nucleo + `test --tests '*ConsumidorDeReversosKafkaTest'` en garantia | HECHO (pacto actualizado; consumidor garantia 4/4, `H5-tres-fuentes-y-pacto.txt`) |
+| H5.S1.M3 | Prueba «tres fuentes»: billetera y mayor cuadran, y el evento hacia `aportes` está en el outbox en la misma transacción, con obligación y monto | PASS | `integrationTest --tests '*CU14ContraAsientoTest'` | HECHO (`tresFuentes` PASS: billetera 800 = mayor 800/800, 0 y 0; evento con obligación, monto y contra-asiento) |
+| H5.S1.M4 | Decisión de Pablo y estado intermedio (98.4) registrados en el REPORTE | REPORTE con la pregunta, las opciones y la ventana de inconsistencia | lectura + `plan_status.py` | TODO |
+| H5.S1.M5 | Cierre: `ci_pasos.sh` + regresión `--rerun-tasks` | «FALLOS: ninguno» y todo en verde | salidas en `evidencia/H5-*` | TODO |

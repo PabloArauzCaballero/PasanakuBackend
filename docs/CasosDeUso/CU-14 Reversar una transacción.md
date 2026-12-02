@@ -211,6 +211,11 @@ Entonces una lo ejecuta, la otra se rechaza y queda un solo contra-asiento
 Dada una transferencia entre billeteras sin asiento en el mayor
 Cuando se reversa
 Entonces el espejo se escribe y no se inventa ningún asiento
+
+# Tres fuentes (R5-17): billetera y mayor aquí; la obligación es de aportes y se le publica el hecho (98.1, 98.3)
+Dado un aporte reversado
+Cuando se publica el reverso
+Entonces billetera y mayor cuadran y el evento lleva a aportes la obligación, el importe y el contra-asiento
 ```
 
 ## Ver también
