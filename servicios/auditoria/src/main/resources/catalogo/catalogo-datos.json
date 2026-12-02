@@ -46315,6 +46315,11 @@
        "operationId": "verificarSorteo"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-137",
+     "titulo": "Asignar el orden de cobro por calificación",
+     "endpoints": []
     }
    ]
   },
@@ -47213,6 +47218,11 @@
        "operationId": "consultarPaqueteDelSorteo"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-137",
+     "titulo": "Asignar el orden de cobro por calificación",
+     "endpoints": []
     }
    ]
   },
