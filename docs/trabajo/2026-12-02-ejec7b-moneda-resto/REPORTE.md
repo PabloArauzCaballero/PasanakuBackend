@@ -1,6 +1,6 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 19 / 20 — 95,0 %.** Tanda 7b (nube, 2026-12-02) cerrada: R7-23, R7-24, lote 1 (inversiones: `SALDO_INVERTIDO` y reporte fiscal CU-128 ya no suman monedas distintas) y cierre (ci_pasos «FALLOS: ninguno», núcleo 751/751 `--rerun-tasks`). **Queda TODO:** R7-27 (tests de rechazo de CU-14, en núcleo: fuera del lote de esta tanda). R7-22 sigue DECISION_REQUIRED (P-27, no se decidió).
+> **AVANCE: 20 / 25 — 80,0 %.** Tanda 7c (nube, 2026-12-02) EN CURSO: hito H4 agregado (P-27 tarifas una liquidación por moneda + R7-27). H4.S1.M1 esquema HECHO; siguen H4.S1.M2 (CU-35 por moneda), H4.S1.M3, H4.S2.M1 (R7-27 = H3.S7.M1, que pasa a contarse en H4), H4.S3.M1. Tanda 7b: 19/20 (ver abajo).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
