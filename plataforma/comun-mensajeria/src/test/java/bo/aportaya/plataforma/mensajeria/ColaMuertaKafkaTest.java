@@ -46,6 +46,11 @@ class ColaMuertaKafkaTest {
 
     private static final String SIEMPRE_FALLA = "prueba.dlt.falla." + UUID.randomUUID();
     private static final String ILEGIBLE = "prueba.dlt.ilegible." + UUID.randomUUID();
+    private static final String SIN_PERMISO = "prueba.dlt.permiso." + UUID.randomUUID();
+    /** El permiso de la base, revocado al principio y devuelto despues (el caso de REV-8: grupos.periodo_abierto). */
+    static final java.util.concurrent.atomic.AtomicBoolean PERMISO = new java.util.concurrent.atomic.AtomicBoolean();
+
+    static final java.util.List<String> APLICADOS = new java.util.concurrent.CopyOnWriteArrayList<>();
     static final Map<String, AtomicInteger> INTENTOS = new ConcurrentHashMap<>();
 
     public static String siempreFalla() {
@@ -54,6 +59,10 @@ class ColaMuertaKafkaTest {
 
     public static String ilegible() {
         return ILEGIBLE;
+    }
+
+    public static String sinPermiso() {
+        return SIN_PERMISO;
     }
 
     @Configuration
@@ -66,6 +75,11 @@ class ColaMuertaKafkaTest {
         @Bean
         Oyentes oyentes() {
             return new Oyentes();
+        }
+
+        @Bean
+        io.micrometer.core.instrument.MeterRegistry metricas() {
+            return new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
         }
     }
 
@@ -87,6 +101,24 @@ class ColaMuertaKafkaTest {
         }
     }
 
+    static class OyenteConPermiso {
+        /** Idempotente por event_id, como todo consumidor de la casa: el reproceso no duplica el efecto. */
+        @KafkaListener(
+                topics = "#{T(bo.aportaya.plataforma.mensajeria.ColaMuertaKafkaTest).sinPermiso()}",
+                groupId = "dlt-permiso")
+        void aplicar(org.apache.kafka.clients.consumer.ConsumerRecord<String, String> registro) {
+            if (!PERMISO.get()) {
+                // La misma excepcion que traduce Spring de un «permission denied» de PostgreSQL (SQLSTATE 42501).
+                throw new org.springframework.dao.PermissionDeniedDataAccessException(
+                        "permiso denegado para la tabla", null);
+            }
+            String id = new String(registro.headers().lastHeader("event_id").value(), StandardCharsets.UTF_8);
+            if (!APLICADOS.contains(id)) {
+                APLICADOS.add(id);
+            }
+        }
+    }
+
     private static ApplicationContextRunner contexto() {
         return new ApplicationContextRunner()
                 // Lo que tiene cada servicio real (SpringApplication): sin esto, @Value Duration no se convierte.
@@ -94,6 +126,7 @@ class ColaMuertaKafkaTest {
                         c -> c.getBeanFactory().setConversionService(ApplicationConversionService.getSharedInstance()))
                 .withConfiguration(AutoConfigurations.of(KafkaAutoConfiguration.class, ConfiguracionMensajeria.class))
                 .withUserConfiguration(Escucha.class)
+                .withBean(OyenteConPermiso.class)
                 .withPropertyValues(
                         "spring.kafka.bootstrap-servers=" + BaseDePrueba.kafka().getBootstrapServers(),
                         "spring.kafka.consumer.auto-offset-reset=earliest",
@@ -179,5 +212,52 @@ class ColaMuertaKafkaTest {
             assertThat(muertos).hasSize(1);
             assertThat(INTENTOS.get(ILEGIBLE).get()).isEqualTo(1);
         });
+    }
+
+    @Test
+    @DisplayName(
+            "B-13 (REV-8): Dado un consumidor que falla por permiso · Cuando se agotan los reintentos · Entonces el evento queda en la DLT, se cuenta, y al devolver el permiso el reproceso lo aplica UNA vez")
+    void fallaPorPermisoYSeRecuperaReprocesando() {
+        PERMISO.set(false);
+        contexto().run(ctx -> {
+            assertThat(ctx).hasNotFailed();
+            @SuppressWarnings("unchecked")
+            KafkaTemplate<Object, Object> plantilla = ctx.getBean(KafkaTemplate.class);
+            var metricas = ctx.getBean(io.micrometer.core.instrument.MeterRegistry.class);
+            publicar(plantilla, SIN_PERMISO, UUID.randomUUID().toString());
+
+            // El evento NO se pierde: queda en la DLT (antes, el offset se confirmaba y desaparecia).
+            assertThat(leerColaMuerta(SIN_PERMISO)).hasSize(1);
+            assertThat(APLICADOS).isEmpty();
+            esperarHasta(() -> metricas.find(AvisoDeColaMuerta.METRICA)
+                            .tag("topico", SIN_PERMISO)
+                            .counter()
+                    != null);
+            assertThat(metricas.get(AvisoDeColaMuerta.METRICA)
+                            .tag("topico", SIN_PERMISO)
+                            .counter()
+                            .count())
+                    .isEqualTo(1.0);
+
+            // Se corrige la causa (GRANT) y operaciones reprocesa la DLT.
+            PERMISO.set(true);
+            var reproceso = ctx.getBean(ReprocesoDeColaMuerta.class);
+            assertThat(reproceso.reprocesar(SIN_PERMISO, Duration.ofSeconds(60)))
+                    .isEqualTo(1);
+            esperarHasta(() -> APLICADOS.size() == 1);
+            // Reprocesar otra vez no encuentra nada nuevo: el grupo de reproceso ya avanzo.
+            assertThat(reproceso.reprocesar(SIN_PERMISO, Duration.ofSeconds(15)))
+                    .isZero();
+            assertThat(APLICADOS).hasSize(1);
+        });
+    }
+
+    /** Espera por condicion (regla 80.3.4), con tope. */
+    private static void esperarHasta(java.util.function.BooleanSupplier condicion) throws InterruptedException {
+        long hasta = System.nanoTime() + Duration.ofSeconds(60).toNanos();
+        while (!condicion.getAsBoolean()) {
+            assertThat(System.nanoTime()).as("condicion no cumplida a tiempo").isLessThan(hasta);
+            TimeUnit.MILLISECONDS.sleep(200);
+        }
     }
 }

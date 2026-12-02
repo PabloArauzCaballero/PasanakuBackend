@@ -150,6 +150,27 @@ real. **Estado:** HECHO
 | H5.S1.M2 | Regresión con `--rerun-tasks` de los módulos tocados | verde | salida pegada | HECHO (`evidencia/H5-M2-regresion.txt`) |
 | H5.S1.M3 | REPORTE.md, push, aviso a la orquestadora | push hecho | `git log origin/...` | HECHO (push + send_message) |
 
+## H6 — Pedidos agregados por la orquestadora (2026-12-02, durante el trabajo)
+Origen: dos mensajes de la orquestadora (REV-5 R5-12/R5-16 y REV-8 sobre B-13). R5-16 es B-41 (ya H4, HECHO).
+
+### H6.S1 — R5-12: un `X-Request-Id` que no es UUID no provoca 500 · **Estado:** HECHO
+**CA:** Dado un `X-Request-Id` de cliente que no es UUID (ni los 32 hex de NGINX), cuando llega a cualquier servicio,
+entonces se genera una traza nueva (UUID), no se propaga la del cliente, y la respuesta es la de negocio (nunca 500).
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | `Traza.normalizar` acepta solo UUID canónico o 32 hex; lo demás → UUID nuevo | ruta de ensayo que hace `UUID.fromString(traza)`: 500 antes, 200 después, traza nueva | `TrazaWebTest` (rojo antes / verde) | HECHO (`evidencia/H6-S1-r512-traza-no-uuid.txt`) |
+
+### H6.S2 — B-13 ampliado: la cola muerta es reprocesable y se ve · **Estado:** A MEDIAS (métrica, reproceso y escenario real HECHO; la alerta, BLOQUEADO por decisión de operaciones)
+**CA:** Dado un consumidor que falla por permiso de base y después se recupera, cuando se agotan los reintentos el
+evento queda en `<tópico>.DLT` (no se pierde), se cuenta en una métrica, y al reprocesar la DLT el efecto ocurre una
+sola vez.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H6.S2.M1 | Métrica `aportaya_kafka_cola_muerta_total{topico}` + log WARN sin contenido al mandar a la DLT | el contador sube 1 por mensaje muerto | `ColaMuertaKafkaTest` verde | HECHO (`evidencia/H6-S2-cola-muerta-reprocesable.txt`) |
+| H6.S2.M2 | `ReprocesoDeColaMuerta`: lee `<tópico>.DLT` y republica al tópico original con las cabeceras | el mensaje reprocesado llega al consumidor | `ColaMuertaKafkaTest` verde | HECHO (`evidencia/H6-S2-cola-muerta-reprocesable.txt`) |
+| H6.S2.M3 | Escenario real en notificaciones: `REVOKE` del permiso de `svc_notificaciones` → DLT → `GRANT` → reproceso → UN aviso | tres avisos preparados tras el reproceso, ninguno antes | `CU80ColaMuertaKafkaTest` verde | HECHO (`evidencia/H6-S2-cola-muerta-reprocesable.txt`) |
+| H6.S2.M4 | Regla de alerta sobre la métrica (si `despliegue/alertas/reglas.yml` la admite) | regla presente y válida | `python3 -c yaml.safe_load` + verificador si existe | BLOQUEADO (DECISION_REQUIRED: `despliegue/alertas/reglas.yml` solo admite detectores SQL con evento del catálogo, y `prometheus.yml` no tiene `rule_files`; umbral, responsable y canal de la alerta sobre `aportaya_kafka_cola_muerta_total` los decide operaciones) |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

@@ -77,6 +77,7 @@ public class ConfiguracionMensajeria {
             // <?, ?> y no <Object, Object>: Spring inyecta por tipo GENERICO, y una plantilla declarada con otros
             // tipos (la de un servicio, la de una prueba) no casaria. El recuperador solo reenvia el registro tal cual.
             KafkaTemplate<?, ?> kafka,
+            org.springframework.beans.factory.ObjectProvider<MeterRegistry> metricas,
             @Value("${aportaya.kafka.reintentos.maximo:6}") int maximo,
             @Value("${aportaya.kafka.reintentos.espera-inicial:PT1S}") Duration esperaInicial,
             @Value("${aportaya.kafka.reintentos.espera-maxima:PT30S}") Duration esperaMaxima) {
@@ -88,9 +89,22 @@ public class ConfiguracionMensajeria {
         espera.setInitialInterval(esperaInicial.toMillis());
         espera.setMultiplier(2.0);
         espera.setMaxInterval(esperaMaxima.toMillis());
-        var manejador = new org.springframework.kafka.listener.DefaultErrorHandler(colaMuerta, espera);
+        var manejador = new org.springframework.kafka.listener.DefaultErrorHandler(
+                new AvisoDeColaMuerta(colaMuerta, metricas.getIfAvailable()), espera);
         manejador.addNotRetryableExceptions(IllegalArgumentException.class);
         return manejador;
+    }
+
+    /**
+     * B-13 · lo que queda en la cola muerta se puede reprocesar ({@link ReprocesoDeColaMuerta}): lo invoca operaciones
+     * cuando la causa ya se corrigio. Sin esto, la DLT era un lugar donde mirar, no de donde volver.
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    @ConditionalOnBean({KafkaTemplate.class, org.springframework.kafka.core.ConsumerFactory.class})
+    public ReprocesoDeColaMuerta reprocesoDeColaMuerta(
+            KafkaTemplate<?, ?> kafka, org.springframework.kafka.core.ConsumerFactory<?, ?> consumidores) {
+        return new ReprocesoDeColaMuerta(kafka, consumidores);
     }
 
     /** El sufijo de la cola muerta de cada topico (convencion de Spring Kafka). */
