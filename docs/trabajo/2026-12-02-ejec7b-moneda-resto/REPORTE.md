@@ -1,6 +1,6 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 20 / 25 — 80,0 %.** Tanda 7c (nube, 2026-12-02) EN CURSO: hito H4 agregado (P-27 tarifas una liquidación por moneda + R7-27). H4.S1.M1 esquema HECHO; siguen H4.S1.M2 (CU-35 por moneda), H4.S1.M3, H4.S2.M1 (R7-27 = H3.S7.M1, que pasa a contarse en H4), H4.S3.M1. Tanda 7b: 19/20 (ver abajo).
+> **AVANCE: 22 / 25 — 88,0 %.** Tanda 7c (nube, 2026-12-02) EN CURSO: **P-27 aplicada en tarifas** (un mes con BOB y USD da dos liquidaciones, una por moneda, cada una cuadrada contra su saldo e idempotente por (mes, moneda); regresión tarifas 23 + 66 + 153). Siguen: R7-27 (H3.S7.M1 = H4.S2.M1, tests de rechazo de CU-14) y cierre H4.S3.M1. Tanda 7b: 19/20 (ver abajo).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
