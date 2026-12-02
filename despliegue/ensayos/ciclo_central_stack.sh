@@ -143,6 +143,10 @@ for s in grupos entregas inversiones garantia; do
   echo "  $s:" >>"$OVR"; echo "    environment:" >>"$OVR"
   sed -E 's/^([A-Z_]+)=(.*)$/      \1: "\2"/' "$TMP/secretos/$s-cuenta-servicio-test.env" | grep -E '^      [A-Z_]+:' >>"$OVR"
 done
+# EJEC8 (B-15): el ensayo necesita ver correr el trabajo real que abre los periodos (AperturaDePeriodosDiaria, diario a las
+# 00:05 de La Paz). Solo en este override temporal se lo pone cada minuto; el compose del repo no cambia.
+sed -i '/^  grupos:$/{n;a\      APORTAYA_GRUPOS_TRABAJOS_APERTURA_PERIODOS_CRON: "0 * * * * *"
+}' "$OVR"
 umask 022
 log "arrancando 15 servicios + gateway + nginx"
 docker compose -f "$BASE" -f "$SERV" -f "$OVR" --profile todo --profile base up -d --no-build --no-deps "${SERVICIOS[@]}" gateway nginx >"$TMP/up.log" 2>&1 || { tail -20 "$TMP/up.log"; exit 9; }

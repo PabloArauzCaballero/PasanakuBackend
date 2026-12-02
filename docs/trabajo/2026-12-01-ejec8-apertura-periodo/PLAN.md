@@ -22,7 +22,7 @@
     generan las obligaciones», `docs/CasosDeUso/CU-21 …md:31`): si la cuota nace al iniciar, el periodo se abre al iniciar.
   - A2. **Cuándo abren los periodos 2..N.** Supuesto: el día de su `fecha_inicio` (zona `America/La_Paz`), por un trabajo
     diario de `grupos`, solo si el grupo está `CONFORMADO` o `EN_CURSO`, y en orden (no se abre el n si el n-1 sigue
-    `PROGRAMADO`). Fuente: el modelo `Periodo.abrir()` en `docs/entidades/02_grupos_turnos.puml:364` (la transición es de
+    `PROGRAMADO`). Fuente: el modelo `Periodo.abrir()` en `docs/entidades/02_grupos_turnos.puml:363` (la transición es de
     `grupos`) y el supuesto ya registrado en `CalendarioDelGrupoRepositorio.java:12-16`.
   - A3. Quién genera las obligaciones de los periodos 2..N al abrirse: hoy sigue siendo el endpoint de operaciones
     `POST /aportes/periodos/{id}/obligaciones` (decisión O2-O2). El disparo automático es F2.L1.M04, fuera de alcance.
@@ -58,33 +58,34 @@ transacción; y dado un grupo `CONFORMADO`/`EN_CURSO` con un periodo `PROGRAMADO
 ya abierto, cuando corre la apertura diaria, entonces ese periodo pasa a `ABIERTO` una sola vez.
 **DoD:** `./gradlew :servicios:grupos:integrationTest --tests '*CU21AperturaDePeriodosTest*'` en verde con rol `svc_grupos`; la misma prueba
 en rojo sin el cambio; regresión `:servicios:grupos:check` en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Test de integración que falla antes | `CU21AperturaDePeriodosTest` contra Postgres real con `SET LOCAL ROLE svc_grupos` está en rojo sobre `dev` (no compila o falla la aserción de `ABIERTO`) | `./gradlew :servicios:grupos:integrationTest --tests '*CU21AperturaDePeriodosTest*'` → FAIL pegado | HECHO (`evidencia/test-antes-sin-cambio.txt`: 5/8 FAIL «PROGRAMADO»; sin la clase nueva, no compila) |
 | H2.S1.M2 | `CalendarioDelGrupoRepositorio.abrirLosQueLlegaron/abrirElPrimero` + `AperturaDePeriodos` | transición `PROGRAMADO→ABIERTO` con la precondición en el `UPDATE` (estado, fecha, grupo vivo, anterior no `PROGRAMADO`) | el test de M1 de apertura por fecha en verde | HECHO (en `CalendarioDelGrupoRepositorio`; 8/8 PASS, `evidencia/test-despues.txt`) |
 | H2.S1.M3 | `CU69IniciarGrupo` abre el periodo 1 | tras iniciar, periodo 1 `ABIERTO`, 2..N `PROGRAMADO` | test de M1 «al iniciar» en verde | HECHO (8/8 PASS) |
-| H2.S1.M4 | Trabajo diario `AperturaDePeriodosDiaria` (ShedLock) | se registra en el contexto de Spring y el servicio arranca | `ArranqueTest` verde dentro de `:servicios:grupos:check` + contenedor `aportaya-grupos` healthy con el jar nuevo | EN CURSO |
+| H2.S1.M4 | Trabajo diario `AperturaDePeriodosDiaria` (ShedLock) | se registra en el contexto de Spring y el servicio arranca | `ArranqueTest` verde dentro de `:servicios:grupos:check` + contenedor `aportaya-grupos` healthy con el jar nuevo | HECHO (`ArranqueTest` en la regresión; contenedor healthy; el trabajo real abrió el periodo 2: `evidencia/trabajo-programado-real.txt`) |
 | H2.S1.M5 | Duplicado / idempotencia | segunda corrida = 0 aperturas; reintento del inicio con la misma clave no cambia nada; dos aperturas concurrentes → una sola transición | tests de duplicado y concurrencia en verde | HECHO (8/8 PASS: segunda vuelta, reintento del inicio, dos réplicas) |
-| H2.S1.M6 | Regresión del módulo | toda la suite de `grupos` en verde | `./gradlew :servicios:grupos:check` → BUILD SUCCESSFUL | TODO |
+| H2.S1.M6 | Regresión del módulo | toda la suite de `grupos` en verde | `./gradlew :servicios:grupos:check` → BUILD SUCCESSFUL | HECHO (`evidencia/regresion-grupos.txt`: 125+345+184+2, 0 fallidos, BUILD SUCCESSFUL) |
 
 ## H3 — Recorrido real después del arreglo
 **CA:** Dado el stack real con la imagen nueva de `grupos`, cuando se corre el recorrido de EJEC5, entonces `P5·apertura`
 deja de fallar y P5 pasa **sin** el doble de apertura, con el mayor cuadrado.
 **DoD:** salida del recorrido en `evidencia/` + consulta de cuadre.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Imagen nueva de `grupos` en el stack | `aportaya-grupos` healthy con el jar nuevo | `bootJar` + `docker build` + `compose up grupos` → healthy | TODO |
-| H3.S1.M2 | Recorrido completo | `P5·apertura` no aparece como FAIL; P5 PASS sin «CONTRA DOBLE de apertura» | `python3 scripts/ciclo_central_recorrido.py` → tabla pegada | TODO |
-| H3.S1.M3 | Cuadre del mayor | 0 asientos descuadrados; cobrado 2.1.02 periodo 1 = pozo | consulta SQL pegada | TODO |
+| H3.S1.M1 | Imagen nueva de `grupos` en el stack | `aportaya-grupos` healthy con el jar nuevo | `bootJar` + `docker build` + `compose up grupos` → healthy | HECHO (grupos healthy con el jar nuevo) |
+| H3.S1.M2 | Recorrido completo | `P5·apertura` no aparece como FAIL; P5 PASS sin «CONTRA DOBLE de apertura» | `python3 scripts/ciclo_central_recorrido.py` → tabla pegada | HECHO (`evidencia/recorrido-despues-1.txt`, `-2.txt`, `diff-tablas-despues.txt`) |
+| H3.S1.M3 | Cuadre del mayor | 0 asientos descuadrados; cobrado 2.1.02 periodo 1 = pozo | consulta SQL pegada | HECHO (`evidencia/despues-base.txt`: 0 descuadrados, 3 asientos 100.00/100.00) |
+| H3.S1.M4 | P7: aportes reales del periodo 2 (pedido de la orquestadora, R5-01 de REV-5) | el trabajo programado real abre el periodo 2; `creadas=3`; 3/3 cuota 2 PAGADO; duplicado sin efecto; asientos cuadran; periodo 3 → 422 | `python3 scripts/ciclo_central_recorrido.py` (stack desde cero) → `P7 PASS` dos corridas | HECHO (`evidencia/recorrido-final-1/2.txt`, `diff-tablas-final.txt`) |
 
 ## H4 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | REPORTE.md con avance primero | report gate pasa | `python3 .claude/hooks/report_gate.py --self-test` | TODO |
+| H4.S1.M1 | REPORTE.md con avance primero | report gate pasa | `python3 .claude/hooks/report_gate.py --self-test` | HECHO (report_gate self-test PASS) |
 | H4.S1.M2 | Push de la rama | rama en el remoto | `git ls-remote origin claude/mvp-ejec8-apertura-periodo` | TODO |
 
 ## Riesgos y bloqueos previstos
@@ -101,3 +102,10 @@ deja de fallar y P5 pasa **sin** el doble de apertura, con el mayor cuadrado.
 - 2026-12-02 · Hallazgo de causa raíz que acota el arreglo: la cadena outbox → Kafka → consumidor `grupo_iniciado` **sí**
   funciona (evento `PUBLICADO`, `aportes.evento_consumido` = 1, primera generación tras el doble `creadas: 0`). Lo único que
   falta es la transición `PROGRAMADO → ABIERTO`, que no implementa nadie. Por eso no se toca `aportes`.
+- 2026-12-02 · Se agregó al recorrido (archivo de EJEC5) la rama `else` que registra `P5·apertura PASS` con el nivel inválido
+  real (periodo 2 → 422): sin ella, con el arreglo el paso desaparecía de la tabla en vez de figurar como PASS.
+- 2026-12-02 · Se quitó `TOPE_DE_PASADAS = 400` de `AperturaDePeriodos`: el barrido `sin-umbral-literal` (invariante 10) lo
+  marcó; el bucle termina solo porque cada pasada saca al menos un periodo de `PROGRAMADO` y nada lo devuelve.
+- 2026-12-02 · Pedido de la orquestadora (corrección REV-5 R5-01: el periodo 1 se paga en `PROGRAMADO`; el corte real es
+  2..N): se agregó H3.S1.M4 y el paso `P7` al recorrido; el guion del stack pone el cron del trabajo cada minuto solo en su
+  override temporal. El diagnóstico de este trabajo ya coincidía (`evidencia/causa-raiz.txt` §6).
