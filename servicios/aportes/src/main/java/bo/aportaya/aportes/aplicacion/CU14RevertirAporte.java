@@ -43,8 +43,17 @@ public class CU14RevertirAporte {
     /** Quien consume, para la marca por evento. */
     public static final String CONSUMIDOR = "aportes.transacciones-reversadas";
 
-    /** Marca por transaccion original: el mismo reverso con otro {@code event_id} no revierte dos veces. */
+    /**
+     * Marca por transaccion original: el mismo reverso con otro {@code event_id} no revierte dos veces. Se escribe SOLO
+     * cuando la reversa se aplica (R8-24).
+     */
     static final String CONSUMIDOR_POR_ORIGINAL = "aportes.transacciones-reversadas.original";
+
+    /** R8-24 · una sola fila de bitacora por original no aplicada, aunque llegue con otro {@code event_id}. */
+    static final String CONSUMIDOR_NO_APLICADA = "aportes.transacciones-reversadas.no-aplicada";
+
+    /** R8-24 · como se busca en {@code comun.bitacora_evento} lo que operaciones tiene que resolver a mano. */
+    public static final String ENTIDAD_NO_APLICADA = "transaccion_reversada";
 
     /** El origen que {@code nucleo} pone a la transaccion de un aporte (pacto, campo {@code origenTipo}). */
     public static final String ORIGEN_APORTE = "OBLIGACION_APORTE";
@@ -111,24 +120,33 @@ public class CU14RevertirAporte {
                 // Casi ningun reverso es de un aporte (recargas, retiros, transferencias): pasan sin escribir nada.
                 return sinEfecto(Resultado.NO_ES_UN_APORTE);
             }
-            if (!consumidos.registrar(dsl, porOriginal(e.transaccionOriginalId()), CONSUMIDOR_POR_ORIGINAL)) {
-                return sinEfecto(Resultado.YA_REVERTIDO);
-            }
             // El candado de la obligacion serializa contra un cobro, un reembolso, una compensacion u otra reversa.
             var obligacion = obligaciones.bloquear(dsl, e.origenId());
             if (obligacion.isEmpty()) {
-                return sinEfecto(Resultado.OBLIGACION_INEXISTENTE);
+                return noAplicada(dsl, e, Resultado.OBLIGACION_INEXISTENTE, Optional.empty(), ahora);
+            }
+            // R8-24 · la marca por original se LEE aca (bajo el candado) y se ESCRIBE solo si la reversa se aplica: un
+            // reverso que no se aplica no queda sellado y se puede reprocesar cuando operaciones destrabe la causa.
+            if (reversas.originalYaAplicada(dsl, porOriginal(e.transaccionOriginalId()), CONSUMIDOR_POR_ORIGINAL)) {
+                return sinEfecto(Resultado.YA_REVERTIDO);
             }
             var pagoId = reversas.vigenteDeImporte(dsl, obligacion.get().id(), e.monto());
             if (pagoId.isEmpty()) {
                 // El sobre afirma un aporte que aca no esta en pie (otro importe, otra moneda, o ya compensado): no se
-                // adivina cual tocar. Queda marcado y visible en la bitacora del consumidor (Resultado).
-                return sinEfecto(Resultado.SIN_PAGO_QUE_COINCIDA);
+                // adivina cual tocar. Queda registrado para operaciones (R8-24).
+                return noAplicada(dsl, e, Resultado.SIN_PAGO_QUE_COINCIDA, Optional.empty(), ahora);
             }
             boolean conReembolsos =
                     !pagos.reembolsadoDe(dsl, pagoId.get(), e.monto().moneda()).esCero();
-            if (conReembolsos || !reversas.reversar(dsl, pagoId.get(), e.transaccionOriginalId())) {
-                return new Salida(Resultado.NO_REVERTIBLE, pagoId, Optional.empty());
+            if (conReembolsos) {
+                return noAplicada(dsl, e, Resultado.NO_REVERTIBLE, pagoId, ahora);
+            }
+            if (!consumidos.registrar(dsl, porOriginal(e.transaccionOriginalId()), CONSUMIDOR_POR_ORIGINAL)
+                    || !reversas.reversar(dsl, pagoId.get(), e.transaccionOriginalId())) {
+                // Con el candado tomado y la lectura previa esto no ocurre en el camino normal; si ocurre, nada queda a
+                // medias: se aborta la transaccion entera y el evento se reintenta.
+                throw new IllegalStateException(
+                        "P-22: la original " + e.transaccionOriginalId() + " cambio bajo el candado; reversa abortada");
             }
 
             var o = obligacion.get();
@@ -163,6 +181,37 @@ public class CU14RevertirAporte {
                     ahora);
             return new Salida(Resultado.REVERTIDO, pagoId, Optional.of(estadoNuevo));
         });
+    }
+
+    /**
+     * R8-24 · la reversa no se aplica: la plata ya volvio a la billetera en {@code nucleo} y la cuota sigue como estaba
+     * aca. Las dos fuentes discrepan, asi que queda una fila DURABLE y consultable en la bitacora append-only (en la misma
+     * transaccion que la marca del evento), una por original: {@code entidad='transaccion_reversada'},
+     * {@code entidad_id=<original>}, {@code accion='RECHAZO'}. Sin importes ni datos de personas: solo identificadores y
+     * el motivo; el importe se lee en {@code nucleo} por la original.
+     */
+    private Salida noAplicada(
+            org.jooq.DSLContext dsl, TransaccionReversada e, Resultado r, Optional<UUID> pagoId, OffsetDateTime ahora) {
+        if (consumidos.registrar(dsl, porOriginal(e.transaccionOriginalId()), CONSUMIDOR_NO_APLICADA)) {
+            auditoria.registrar(
+                    dsl,
+                    ENTIDAD_NO_APLICADA,
+                    e.transaccionOriginalId(),
+                    "RECHAZO",
+                    null,
+                    "SISTEMA",
+                    e.correlationId(),
+                    null,
+                    "{\"resultado\":\"%s\",\"obligacionId\":\"%s\",\"pagoId\":%s,\"eventoId\":\"%s\",\"requiereRevision\":true}"
+                            .formatted(
+                                    r,
+                                    e.origenId(),
+                                    pagoId.map(id -> "\"" + id + "\"").orElse("null"),
+                                    e.eventoId()),
+                    "Reversa CU-14 no aplicada en aportes: la cuota no cambio; la resuelve operaciones (R8-24)",
+                    ahora);
+        }
+        return new Salida(r, pagoId, Optional.empty());
     }
 
     static UUID porOriginal(UUID transaccionOriginalId) {

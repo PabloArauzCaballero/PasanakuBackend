@@ -87,4 +87,16 @@ public class ReversaDePagoRepositorio {
                         .execute()
                 == 1;
     }
+
+    /**
+     * R8-24 · si la marca por original ya existe, de LECTURA: quien llama la consulta bajo el candado de la obligacion y la
+     * escribe (con {@code Consumidos.registrar}, que decide por clave unica) solo si la reversa se aplica.
+     */
+    public boolean originalYaAplicada(DSLContext dsl, UUID marca, String consumidor) {
+        // SQL-SEGURO: literal de texto, `?` con bind real, sin entrada interpolada.
+        return dsl.fetchExists(dsl.selectOne()
+                .from(DSL.table(DSL.name("aportes", "evento_consumido")))
+                .where(DSL.field("id_evento", UUID.class).eq(marca))
+                .and(DSL.field("consumidor", String.class).eq(consumidor)));
+    }
 }

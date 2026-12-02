@@ -8,6 +8,8 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -36,10 +38,15 @@ public class ConsumidorDeTransaccionesReversadasKafka {
     private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeTransaccionesReversadasKafka.class);
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    private final CU14RevertirAporte revertir;
+    /** R8-24 · cuantas reversas se aplican y cuantas no, por resultado: lo que no se aplica tambien se puede alertar. */
+    public static final String METRICA = "aportes.reversas";
 
-    public ConsumidorDeTransaccionesReversadasKafka(CU14RevertirAporte revertir) {
+    private final CU14RevertirAporte revertir;
+    private final MeterRegistry metricas;
+
+    public ConsumidorDeTransaccionesReversadasKafka(CU14RevertirAporte revertir, MeterRegistry metricas) {
         this.revertir = revertir;
+        this.metricas = metricas;
     }
 
     @KafkaListener(
@@ -48,6 +55,10 @@ public class ConsumidorDeTransaccionesReversadasKafka {
     public void alRecibir(ConsumerRecord<String, String> registro) {
         TransaccionReversada reverso = leer(registro);
         var salida = revertir.procesar(reverso);
+        Counter.builder(METRICA)
+                .tag("resultado", salida.resultado().name())
+                .register(metricas)
+                .increment();
         if (salida.resultado() == CU14RevertirAporte.Resultado.NO_ES_UN_APORTE) {
             return;
         }
@@ -61,7 +72,8 @@ public class ConsumidorDeTransaccionesReversadasKafka {
                 || salida.resultado() == CU14RevertirAporte.Resultado.SIN_PAGO_QUE_COINCIDA
                 || salida.resultado() == CU14RevertirAporte.Resultado.OBLIGACION_INEXISTENTE) {
             BITACORA.warn(
-                    "reverso de la original {}: la cuota no se revierte sola ({}); lo resuelve una persona de operaciones",
+                    "reverso de la original {}: la cuota no se revierte sola ({}); registrado en comun.bitacora_evento"
+                            + " (entidad transaccion_reversada) para operaciones",
                     reverso.transaccionOriginalId(),
                     salida.resultado());
         }
