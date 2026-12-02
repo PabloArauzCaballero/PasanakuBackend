@@ -199,7 +199,7 @@ sola vez.
 pacto v2 de aportes (B-58, rama `origin/claude/mvp-ejec8-apertura-periodo`); la regresión de notificaciones y la
 réplica de CI quedan sin rojos.
 **DoD:** pruebas dirigidas verdes (salida pegada); regresión `--rerun-tasks` de plataforma mensajería + notificaciones;
-`ci_pasos.sh` «FALLOS: ninguno». **Estado:** A MEDIAS — detenido el 2026-12-02 por orden de la orquestadora (la sesión corría en la Mac de Pablo y se relanza en la nube). Solo H8.S1.M1 HECHO; el resto TODO.
+`ci_pasos.sh` «FALLOS: ninguno». **Estado:** HECHO a nivel de microtareas (8/8, retomado y cerrado en la nube el 2026-12-02). B-58 quedó probado contra el DOBLE del pacto v2 (EJEC-8 no está en esta rama ni en dev): falta la verificación contra el productor real cuando EJEC-8 llegue a dev. Peldaño: TESTED.
 
 ### H8.S1 — R12-17: el rojo de regresión (TEST_BUG)
 | ID | Microtarea | CA | DoD | Estado |
@@ -231,7 +231,7 @@ réplica de CI quedan sin rojos.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H8.S6.M1 | Regresión `--rerun-tasks` de `comun-mensajeria` + `notificaciones` (todos sus corredores) | 0 fallos | salida pegada | HECHO (`evidencia/H8-S6-M1-regresion.txt`: 1.ª roja por `BarridoTest` 308 líneas → partida; 2.ª 269 pruebas, 0 fallos) |
-| H8.S6.M2 | Réplica de CI (`ci_pasos.sh`) | «FALLOS: ninguno» | salida pegada | TODO |
+| H8.S6.M2 | Réplica de CI (`ci_pasos.sh`) | «FALLOS: ninguno» | salida pegada | HECHO (`evidencia/H8-S6-M2-ci-pasos.txt`: 15 pasos exit=0, «FALLOS: ninguno», sin diff) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
