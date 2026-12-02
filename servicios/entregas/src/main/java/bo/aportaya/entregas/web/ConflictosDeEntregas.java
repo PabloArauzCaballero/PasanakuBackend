@@ -78,10 +78,22 @@ class ConflictosDeEntregas {
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
 
-    /** AP-CU18-12 / AP-CU18-14 · P-25: la cuenta ya fue decidida, o la clave se uso en otra cuenta. */
+    /** AP-CU18-15 · P-25b: quien rechazo la cuenta no revisa su propia decision. */
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.MismoOperadorQueRechazo.class)
+    ResponseEntity<ErrorApi> mismoOperador(
+            bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.MismoOperadorQueRechazo e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
+    /**
+     * AP-CU18-12 / AP-CU18-14 / AP-CU18-16 · P-25: la cuenta ya fue decidida, la clave se uso en otra cuenta, o en otro
+     * pedido (R10-30).
+     */
     @ExceptionHandler({
         bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.YaDecidida.class,
-        bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.ClaveDeOtraCuenta.class
+        bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.ClaveDeOtraCuenta.class,
+        bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.ClaveDeOtroPedido.class
     })
     ResponseEntity<ErrorApi> verificacionEnConflicto(bo.aportaya.plataforma.dominio.ErrorDeNegocio e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)

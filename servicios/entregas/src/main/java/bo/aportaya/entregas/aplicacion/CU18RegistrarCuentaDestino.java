@@ -96,6 +96,9 @@ public class CU18RegistrarCuentaDestino {
             var repetida = cuentas.porHash(dsl, ctx.usuarioId(), enmascarada.hash());
             if (repetida.isPresent()) {
                 var previa = repetida.get();
+                if ("RECHAZADA".equals(previa.estadoVerificacion())) {
+                    return pedirRevision(dsl, previa, ctx);
+                }
                 return new SalidaRegistro(previa.id(), previa.enmascarado(), previa.estadoVerificacion(), false);
             }
             // AP-CU18-06: un tope de cuentas por usuario. Diez destinos distintos para
@@ -135,6 +138,36 @@ public class CU18RegistrarCuentaDestino {
 
             return new SalidaRegistro(cuentaId, enmascarada.enmascarado(), "PENDIENTE", true);
         });
+    }
+
+    /**
+     * P-25b (decision de Pablo del 2026-12-02, R10-27) · el titular vuelve a registrar la MISMA cuenta real que un operador
+     * rechazo: es su pedido de revision. La cuenta pasa a {@code EN_REVISION} (sin cuenta nueva: el hash la identifica),
+     * queda en la bitacora y se anuncia, y la decide un segundo operador ({@link CU18VerificarPorOperador}). La decision
+     * RECHAZADA no se toca. Si dos pedidos llegan juntos, el {@code UPDATE ... WHERE estado = 'RECHAZADA'} deja pasar uno.
+     */
+    private SalidaRegistro pedirRevision(
+            org.jooq.DSLContext dsl, CuentaDestinoRepositorio.Cuenta previa, ContextoSesion ctx) {
+        if (cuentas.pedirRevision(dsl, previa.id())) {
+            UUID correlacion = UUID.fromString(ctx.traza().id());
+            cuentas.bitacoraRevisionPedida(
+                    dsl,
+                    previa.id(),
+                    ctx.usuarioId(),
+                    ctx.rol(),
+                    correlacion,
+                    reloj.ahora().atOffset(java.time.ZoneOffset.UTC));
+            outbox.emitir(
+                    dsl,
+                    new EventoDominio(
+                            "entregas.cuenta_destino_revision_pedida",
+                            "cuenta_bancaria_beneficiario",
+                            previa.id(),
+                            // Solo identificadores: ni numero ni titular (regla 90.2.1).
+                            Map.of("titularId", ctx.usuarioId().toString()),
+                            correlacion));
+        }
+        return new SalidaRegistro(previa.id(), previa.enmascarado(), "EN_REVISION", false);
     }
 
     /** Los tres metodos de titularidad que define CU-18 (paso 4). Ningun otro, y ninguno lo cierra el titular. */

@@ -52,8 +52,7 @@ class CU28DesenlaceDesconocidoTest extends EscenarioDeDesembolso {
     /** Orden emitida, la cuenta deja de estar apta, el proveedor contesta el fallo, y se pide anular. */
     Resultado unCaso(String codigo, boolean anular) throws IOException {
         Caso c = caso(true, true);
-        SalidaOrden o = transaccion.execute(
-                t -> desembolsoCU.emitir(orden(c, "r28-" + UUID.randomUUID()), tesoreria));
+        SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "r28-" + UUID.randomUUID()), tesoreria));
         dslFixtura.execute(
                 "UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'PENDIENTE', verificada_en = NULL"
                         + " WHERE id = ?",
