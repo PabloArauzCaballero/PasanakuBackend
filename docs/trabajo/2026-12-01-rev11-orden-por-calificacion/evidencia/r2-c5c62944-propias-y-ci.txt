@@ -1,0 +1,46 @@
+$ git diff --stat ec2f89be c5c62944 -- "*/src/main/**" sql/ (código de producto y esquema)
+(vacío = sin cambios de producto)
+$ (worktree c5c62944) ./gradlew :servicios:grupos:integrationTest --tests *CU999RevisionR11*
+    R11|apagada|AP-CU137-01 en 383 ms; sin cambios=true
+    R11|lenta-5s|AP-CU137-01 en 3081 ms; sin cambios=true
+    R11|factor-3-decimales|java.lang.ArithmeticException: Rounding necessary
+    R11|factor-3-decimales-turnos|0
+    R11|privacidad-eventos-con-puntaje|0
+    R11|borde1b|[ff8e02f4-d976-430a-bd1d-18a4a9d9989e:REPUTACION, b56e688a-7008-48e6-9fa4-6b5cac36ff9d:REPUTACION, 90dcd7f5-4feb-4ff6-9d1f-d806b5fe7595:REPUTACION, 122a30fe-f556-479f-93a7-4e58d48afe66:REPUTACION]
+    R11|dos-cupos-detalle-EXCEPCION|org.jooq.exception.TooManyRowsException: Cursor returned more than one result
+    R11|authz-integrante-no-organizador-preguntas|1
+    R11|authz-mas-ajeno-total-preguntas|2
+BUILD SUCCESSFUL in 34s
+$ bash ci_pasos.sh (en c5c62944)
+=== 5 · generar_ddl.py deja diff vacio
+exit=0
+=== 6 · verificar_boveda.py
+exit=0
+=== 6b · verificar_seguridad.py
+exit=0
+=== 6c · verificar_carriles.py
+exit=0
+=== 6g · verificar_maqueta.py
+=== 4 · SIN RESTOS DEL STACK ANTERIOR ===
+exit=0
+=== 6d · verificar_criterios.py
+exit=0
+=== 6i · verificar_narrativas + catalogo de datos al dia
+exit=0
+=== 6f · verificar_pruebas_web.py
+exit=0
+=== 6j · validar_flujos.py
+exit=0
+=== 6e · generar_k8s.py
+exit=0
+=== 6h · limites Compose
+exit=0
+=== contratos · Postman sin divergencia
+exit=0
+=== contratos · Catalogo de operaciones sin divergencia
+exit=0
+=== workflow boveda-y-esquema · inventario_endpoints --check
+exit=0
+=== workflow boveda-y-esquema · verificar_contratos_limites
+exit=0
+FALLOS: ninguno

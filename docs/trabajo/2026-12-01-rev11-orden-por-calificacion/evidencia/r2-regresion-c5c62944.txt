@@ -1,0 +1,20 @@
+$ (worktree en c5c62944) ./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check
+> Task :servicios:transparencia:cobertura
+> Task :servicios:transparencia:spotlessCheck
+> Task :servicios:transparencia:testBarrido
+> Task :servicios:grupos:cobertura
+> Task :servicios:grupos:spotlessCheck
+> Task :servicios:grupos:testBarrido
+BUILD SUCCESSFUL in 3m 1s
+rc=0
+servicios/grupos/build/test-results/test tests= 129 fallos= 0
+servicios/grupos/build/test-results/webTest tests= 181 fallos= 0
+servicios/grupos/build/test-results/integrationTest tests= 360 fallos= 0
+servicios/grupos/build/test-results/testBarrido tests= 2 fallos= 0
+servicios/transparencia/build/test-results/test tests= 27 fallos= 0
+servicios/transparencia/build/test-results/webTest tests= 55 fallos= 0
+servicios/transparencia/build/test-results/integrationTest tests= 150 fallos= 0
+servicios/transparencia/build/test-results/testBarrido tests= 2 fallos= 0
+testsuite name="bo.aportaya.grupos.CU137AsignarOrdenPorCalificacionTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU137FallosYPrivacidadTest" tests="8" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU20ModalidadTest" tests="1" skipped="0" failures="0" errors="0"
