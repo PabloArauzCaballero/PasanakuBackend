@@ -1,0 +1,4 @@
+# worktree local (NO subido): base bb3c621b0 + merge ejec17 + merge ejec14 (conflicto solo en docs/trabajo/2026-12-01-mvp-ciclo-central/REPORTE.md, resuelto con --ours)
+$ ./gradlew :servicios:garantia:test webTest integrationTest testBarrido spotlessCheck --continue
+BUILD SUCCESSFUL in 3m 5s
+test 41/0 · webTest 55/0 · integrationTest 108/0 · testBarrido 2/0 (tests/fallos)

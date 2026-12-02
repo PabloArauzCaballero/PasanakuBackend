@@ -1,0 +1,10 @@
+# Postgres 16 descartable (docker, 127.0.0.1:5433), 00-arranque.sql + sql/aplicar.sql de la rama ejec14: exit 0 / exit 0
+# Q = roles con INCUMPLIMIENTO_RESOLVER
+-- corrida 1 sobre base sin roles sembrados:  4 DELETE 0 · INSERT 0 176 · INSERT 0 34 · INSERT 0 79  -> ANALISTA_CUMPLIMIENTO, OFICIAL_CUMPLIMIENTO
+-- corrida 2:                                 4 DELETE 0 · 3 INSERT 0 0                            -> igual
+-- base vieja simulada (INSERT 0 2: OPERATIONS_MANAGER, COLLECTIONS_MANAGER)
+-- corrida 3:                                 2 DELETE 0 · 2 DELETE 1 · 3 INSERT 0 0               -> ANALISTA_CUMPLIMIENTO, OFICIAL_CUMPLIMIENTO
+-- corrida 4:                                 4 DELETE 0 · 3 INSERT 0 0
+rol_permiso total 176, duplicados 0 ; ORGANIZADOR con INCUMPLIMIENTO_RESOLVER: 0 filas
+permiso INCUMPLIMIENTO_RESOLVER requiere_mfa = t
+INCUMPLIMIENTO_DECLARAR/CUMPLIMIENTO_CASOS: CUMPLIMIENTO_CASOS -> ANALISTA_CUMPLIMIENTO,FRAUD_ANALYST,OFICIAL_CUMPLIMIENTO

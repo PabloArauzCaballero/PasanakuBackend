@@ -1,0 +1,19 @@
+$ ./gradlew :servicios:garantia:test webTest integrationTest testBarrido spotlessCheck --continue  (rama ejec14 @224318332)
+> Task :servicios:garantia:spotlessJavaCheck FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+    Expecting empty but was: ["test/java/bo/aportaya/garantia/CU25RolRealTest.java  366 lineas (limite 300)"]
+> Task :servicios:garantia:testBarrido FAILED
+BUILD FAILED in 7m 10s
+      src/main/java/bo/aportaya/garantia/aplicacion/CU29DevolverFondo.java
+      src/main/java/bo/aportaya/garantia/infraestructura/FondoRepositorio.java
+      src/test/java/bo/aportaya/garantia/CU25RolRealTest.java
+  Violations also present in:
+      src/test/java/bo/aportaya/garantia/CUIngresoAlFondoTest.java
+      src/test/java/bo/aportaya/garantia/FondoRepositorioTest.java
+# conteo desde build/test-results (XML de JUnit)
+test tests 41 fail 0 err 0 skip 0
+webTest tests 55 fail 0 err 0 skip 0
+integrationTest tests 108 fail 0 err 0 skip 0
+testBarrido tests 2 fail 1 err 0 skip 0
+testsuite name="bo.aportaya.garantia.web.ResolucionDeDescargoWebTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.garantia.CU25ResolucionPorCumplimientoTest" tests="4" skipped="0" failures="0" errors="0"

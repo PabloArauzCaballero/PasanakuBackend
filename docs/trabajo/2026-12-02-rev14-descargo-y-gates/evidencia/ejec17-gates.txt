@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:garantia:test webTest integrationTest testBarrido spotlessCheck --continue  (rama ejec17 @3ba28bccd)
+BUILD SUCCESSFUL in 4m 50s
+# conteo desde build/test-results (XML de JUnit)
+test tests 41 fail 0 err 0 skip 0
+webTest tests 49 fail 0 err 0 skip 0
+integrationTest tests 104 fail 0 err 0 skip 0
+testBarrido tests 2 fail 0 err 0 skip 0
+testsuite name="bo.aportaya.garantia.CU25DescargoRolRealTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.garantia.CU25RolRealTest" tests="3" skipped="0" failures="0" errors="0"

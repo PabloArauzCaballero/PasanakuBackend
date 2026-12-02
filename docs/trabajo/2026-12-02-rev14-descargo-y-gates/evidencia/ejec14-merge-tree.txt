@@ -1,0 +1,4 @@
+docs/trabajo/2026-12-01-mvp-ciclo-central/REPORTE.md
+
+Auto-merging docs/trabajo/2026-12-01-mvp-ciclo-central/REPORTE.md
+CONFLICT (content): Merge conflict in docs/trabajo/2026-12-01-mvp-ciclo-central/REPORTE.md
