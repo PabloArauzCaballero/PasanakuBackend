@@ -1,4 +1,4 @@
-> **AVANCE: 60 / 61 — 98,4 %.** H10 (quinta pasada de REV-8, nube 2026-12-02): **R8-23, R8-24, R8-25 y R8-26 corregidos a nivel TESTED** — carrera reembolso↔reversa con test de dos transacciones reales (rojo 3/3 en HEAD, verde después), reversa no aplicada con fila durable en `comun.bitacora_evento`, `aporte_revertido` por outbox, pacto aportes→notificaciones verificado por el productor; regresión `aportes` 443 tests en verde y `ci_pasos.sh` «FALLOS: ninguno». Única microtarea no hecha: H7.S1.M2 DESCARTADO. **Pendiente de REV-8, no autoaprobado.**
+> **AVANCE: 61 / 66 — 92,4 %.** H11 (sexta pasada de REV-8, R8-27 Media) EN CURSO: rojo de A3 reproducido como test del producto (`CU14ReversaConReembolsoSolicitadoTest`, 2/6 fallan en HEAD); arreglo pendiente. Única microtarea no hecha de H1–H10: H7.S1.M2 DESCARTADO.
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
@@ -9,6 +9,14 @@
     NGINX→gateway→16 servicios→Postgres/Kafka con persistencia comprobada en base. **No** `REGRESSION_VERIFIED` del sistema:
     solo se corrió la regresión de `grupos`, no la de los 15 servicios ni CI.
   - Recorrido del ciclo central: **VERIFIED_FUNCTIONAL** (sin UI; dos corridas con la misma tabla).
+
+
+## H11 — Sexta pasada de REV-8 (R8-27 Media; R8-28 Baja) — relevo d, nube 2026-12-02 — EN CURSO
+
+- H11.S1.M1 HECHO: `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaConReembolsoSolicitado*'` en HEAD
+  `8d185b3cb` → `6 tests completed, 2 failed` (A3 y segundo reembolso: «Expecting code to raise a throwable»), A1/A2/A4 verdes
+  (`evidencia/h11-r8-27-rojo.txt`).
+- Siguiente: H11.S1.M2 (marca por pago + `NOT EXISTS` en la escritura de ejecución).
 
 ## H10 — Quinta pasada de REV-8 (R8-23, R8-24 Media; R8-25, R8-26 Baja) — relevo c, nube 2026-12-02 — pendiente REV-8
 
