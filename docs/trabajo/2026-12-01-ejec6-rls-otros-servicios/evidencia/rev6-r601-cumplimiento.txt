@@ -1,0 +1,32 @@
+# REV-6 R6-01 / ATQ-8 e item 3 — cumplimiento con svc_cumplimiento
+
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests CUCumplimientoRolRealTest   # CU03DeclararPep de 842a7b16 (eleva todo registrar)
+CUCumplimientoRolRealTest > REV-6 ATQ-8 · con svc_cumplimiento, declararse 'no PEP' NO baja la calificacion ALTO de un analista FAILED
+     but was: "BAJO/SIMPLIFICADA/-"
+6 tests completed, 1 failed
+> Task :servicios:cumplimiento:integrationTest FAILED
+BUILD FAILED in 17s
+
+$ ... # CU03DeclararPep + DeclaracionPepRepositorio de dev da44e755 (sin ningun arreglo)
+CUCumplimientoRolRealTest > EJEC-6 · con svc_cumplimiento, la persona declara ser PEP nacional (CU-03) y su diligencia sube a REFORZADA FAILED
+CUCumplimientoRolRealTest > EJEC-6 · con svc_cumplimiento, la persona declara que no es PEP (CU-03) y queda su calificacion FAILED
+CUCumplimientoRolRealTest > REV-6 R6-01 · con svc_cumplimiento, declararse PEP SI sube una calificacion BAJO a ALTO / REFORZADA FAILED
+CUCumplimientoRolRealTest > REV-6 ATQ-8 · con svc_cumplimiento, declararse 'no PEP' NO baja la calificacion ALTO de un analista FAILED
+CUCumplimientoRolRealTest > EJEC-6 · con svc_cumplimiento, A declara lo suyo pero NO puede declarar POR otra persona FAILED
+6 tests completed, 5 failed
+> Task :servicios:cumplimiento:integrationTest FAILED
+BUILD FAILED in 13s
+  (todas por: ERROR: new row violates row-level security policy for table "declaracion_pep")
+
+$ ... # mutacion M2: boolean propia = true
+CUCumplimientoRolRealTest > EJEC-6 · con svc_cumplimiento, A declara lo suyo pero NO puede declarar POR otra persona FAILED
+    Expecting code to raise a throwable.
+6 tests completed, 1 failed
+> Task :servicios:cumplimiento:integrationTest FAILED
+BUILD FAILED in 14s
+
+$ ... # con la correccion R6-01
+BUILD SUCCESSFUL in 13s
+
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests CUCumplimientoRolRealTest --tests CU03Test --tests CU02Test   # con la correccion
+BUILD SUCCESSFUL in 27s

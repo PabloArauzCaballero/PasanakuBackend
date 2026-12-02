@@ -3,7 +3,7 @@
 # Postgres + PgBouncer + Redis + Kafka (despliegue/compose/base.yml), los 15 servicios
 # (despliegue/compose/servicios.yml, generado), el gateway y NGINX como unica entrada.
 #
-#   bash despliegue/ensayos/ciclo_central_stack.sh            # todo: imagenes, infra, esquema, semillas, servicios
+#   bash despliegue/ensayos/ciclo_central_stack.sh            # todo: genera servicios.yml, jars, imagenes, infra, esquema, semillas, servicios
 #   bash despliegue/ensayos/ciclo_central_stack.sh --sin-build # reusa los jars ya construidos
 #   bash despliegue/ensayos/ciclo_central_stack.sh --bajar     # baja todo (borra los volumenes: base descartable)
 #
@@ -32,6 +32,7 @@ log() { echo "[ciclo $(date +%H:%M:%S)] $*"; }
 dc() { docker compose -f "$BASE" -f "$SERV" "$@"; }
 
 if [ "${1:-}" = "--bajar" ]; then
+  python3 scripts/generar_compose.py >/dev/null || exit 5   # el compose de servicios es derivado: hace falta para bajarlo
   docker rm -f aportaya-s3-doble >/dev/null 2>&1
   dc --profile todo --profile base down -v --remove-orphans 2>&1 | tail -2
   exit 0
@@ -61,6 +62,8 @@ traer postgres:16 library/postgres:16 && traer redis:7.4.2-alpine library/redis:
   && traer eclipse-temurin:21-jdk library/eclipse-temurin:21-jdk && traer adobe/s3mock:4.7.0 adobe/s3mock:4.7.0 || exit 4
 
 # --- 2. Infra base ---------------------------------------------------------------------------------
+# servicios.yml es DERIVADO y esta en .gitignore: se genera siempre, asi el guion corre desde un clon limpio.
+python3 scripts/generar_compose.py || { log "ERROR: no pude generar despliegue/compose/servicios.yml"; exit 5; }
 log "infra: ${INFRA[*]}"
 dc --profile base up -d --wait "${INFRA[@]}" 2>&1 | tail -4 || exit 5
 # Topicos ANTES de los servicios: el broker no los auto-crea, y sin `aportaya.identidad.revocacion` cada servicio rechaza
@@ -75,13 +78,19 @@ log "doble S3 (adobe/s3mock) arriba como 'minio:9000' con el bucket aportaya-arc
 
 # --- 3. Esquema y semillas (dos veces: la segunda prueba la idempotencia, regla 97.4.3) --------------
 psql_repo() { docker exec -w "/repo/sql/$(dirname "$1")" aportaya-postgres psql -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -q -f "/repo/sql/$1"; }
+# Idempotencia con dato, no con rc: las filas de TODAS las tablas antes y despues de la vuelta 2 tienen que ser iguales.
+filas() { docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc "SELECT sum((xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM %I.%I', schemaname, tablename), false, true, '')))[1]::text::bigint) FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema')"; }
 for vuelta in 1 2; do
+  [ $vuelta = 2 ] && antes=$(filas)
   for f in aplicar.sql 60_semillas/sembrar.sql 61_dev/sembrar_dev.sql; do
     psql_repo "$f" >"$TMP/sql-$vuelta-$(basename "$f").log" 2>&1
     rc=$?; log "sql vuelta $vuelta: $f rc=$rc"
     [ $rc -ne 0 ] && { grep -m3 ERROR "$TMP/sql-$vuelta-$(basename "$f").log"; exit 6; }
   done
 done
+despues=$(filas)
+log "semillas: filas antes de la vuelta 2 = $antes · despues = $despues"
+[ "$antes" = "$despues" ] || { log "ERROR: la segunda vuelta de esquema+semillas cambio el numero de filas"; exit 6; }
 log "tablas: $(docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc "select count(*) from information_schema.tables where table_schema not in ('pg_catalog','information_schema')")"
 
 # --- 4. Jars e imagenes ----------------------------------------------------------------------------
@@ -136,7 +145,13 @@ dc --profile todo up -d --no-build --no-deps identidad >"$TMP/up.log" 2>&1 || { 
 esperar_sano identidad || { log "ERROR: identidad no quedo sana"; exit 9; }
 [ -d "$TMP/pylib/argon2" ] || python3 -m pip install -q --target "$TMP/pylib" argon2-cffi cryptography >/dev/null 2>&1
 IDENTIDAD_CONTENEDOR=aportaya-identidad SECRETOS_DIR="$TMP/secretos" CRYPTO_PYLIB="$TMP/pylib" PG_ENV=/nonexistent \
-  bash despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh 2>&1 | grep -E 'creadas|ERROR' || exit 9
+  bash despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh >"$TMP/cuentas.log" 2>&1
+rc_cuentas=$?
+grep -E 'creadas|ERROR' "$TMP/cuentas.log"
+if [ $rc_cuentas -ne 0 ] || grep -q 'ERROR' "$TMP/cuentas.log"; then log "ERROR: el aprovisionamiento de cuentas de servicio fallo (rc=$rc_cuentas)"; exit 9; fi
+for s in grupos entregas inversiones garantia; do
+  [ -s "$TMP/secretos/$s-cuenta-servicio-test.env" ] || { log "ERROR: falta $TMP/secretos/$s-cuenta-servicio-test.env"; exit 9; }
+done
 # servicios.yml las declara con valor literal vacio: se inyectan con un override TEMPORAL (fuera del repo, modo 600).
 OVR="$TMP/secretos/override.yml"; umask 077; echo "services:" >"$OVR"
 for s in grupos entregas inversiones garantia; do
@@ -165,3 +180,4 @@ log "servicios healthy: $sanos/16${malos:+ · pendientes:$malos}"
 docker ps --format '{{.Names}}\t{{.Status}}' | sort
 [ $sanos = 16 ] || exit 10
 code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/nginx-vivo); log "nginx /nginx-vivo -> $code"
+[ "$code" = 200 ] || { log "ERROR: NGINX no responde 200"; exit 11; }

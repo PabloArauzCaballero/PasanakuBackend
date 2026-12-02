@@ -1,0 +1,8 @@
+# EJ1-N2 (ampliado) · con el rol real svc_garantia, la RLS de registro_incumplimiento no depende del usuario: solo de app.rol
+$ BEGIN; SET LOCAL ROLE svc_garantia; set_config('app.rol','PARTICIPANTE',true); SELECT count(*) FROM garantia.registro_incumplimiento; ROLLBACK;
+0
+$ BEGIN; SET LOCAL ROLE svc_garantia; set_config('app.rol','ORGANIZADOR',true); SELECT count(*) FROM garantia.registro_incumplimiento; ROLLBACK;
+0
+$ BEGIN; SET LOCAL ROLE svc_garantia; set_config('app.rol','BACKOFFICE',true); SELECT count(*) FROM garantia.registro_incumplimiento; ROLLBACK;
+1
+-> el imputado (PARTICIPANTE) no ve su propio expediente: presentarDescargo y resolverDescargo (GRUPO_ADMINISTRAR) fallarian en produccion con "Ese expediente no existe". DECISION_REQUIRED (quien ve y gestiona un expediente).

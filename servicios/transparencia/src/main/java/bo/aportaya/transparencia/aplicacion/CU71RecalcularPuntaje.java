@@ -96,9 +96,10 @@ public class CU71RecalcularPuntaje {
                     escalaDeConfianza);
 
             var anterior = reputaciones.puntajeDe(dsl, entrada.usuarioId());
-            // R-REP-02: un solo puntaje vigente. Se reemplaza, no se acumula: dos
-            // vigentes harian que dos consultas del mismo dia dieran numeros distintos.
-            reputaciones.borrarPuntaje(dsl, entrada.usuarioId());
+            // R-REP-02: un solo puntaje vigente. Se cierra la vigencia del anterior y se
+            // escribe el nuevo; el anterior se conserva con su modelo_id y sus componentes
+            // (CU-71: un puntaje que no se puede explicar no se puede defender).
+            reputaciones.cerrarVigencia(dsl, entrada.usuarioId(), ahora);
 
             UUID puntajeId = reputaciones.guardarPuntaje(
                     dsl,

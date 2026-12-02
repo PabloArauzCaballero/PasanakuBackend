@@ -1,0 +1,302 @@
+{
+ "rows": [
+  {
+   "id": "H1.S1.M1",
+   "paso": "Dinero",
+   "superficie": "Backend",
+   "microtarea": "B-01 reembolso negativo → error de contrato",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H1.S1.M2",
+   "paso": "Dinero",
+   "superficie": "Backend",
+   "microtarea": "B-02 `clave_idempotencia` en tablas de dinero",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H1.S1.M8",
+   "paso": "Dinero",
+   "superficie": "Backend",
+   "microtarea": "B-09 / R1-01 serializar la devolución de comisión (CU-33)",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H1.S1.M9",
+   "paso": "Dinero",
+   "superficie": "Backend",
+   "microtarea": "B-23 devolución de comisión sin nota de crédito con rol de riesgos",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H1.S1.M3",
+   "paso": "Seguridad",
+   "superficie": "Backend",
+   "microtarea": "B-03 step-up antes de contexto en recuperación",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H1.S1.M4",
+   "paso": "Seguridad",
+   "superficie": "Backend",
+   "microtarea": "B-04 barrido RLS con rol real",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H1.S1.M5",
+   "paso": "Seguridad",
+   "superficie": "Backend",
+   "microtarea": "B-05 endpoint de roles deprecado",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H1.S1.M6",
+   "paso": "Seguridad",
+   "superficie": "Backend",
+   "microtarea": "B-06 consumidor de aviso de acceso",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H1.S1.M7",
+   "paso": "Seguridad",
+   "superficie": "Backend",
+   "microtarea": "B-07 flujo AP-CU08-12 en CU-08",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H1.S2.M1",
+   "paso": "Documentos",
+   "superficie": "Docs",
+   "microtarea": "D-01 reportes «esperando CI» ya mergeados",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H1.S2.M2",
+   "paso": "Documentos",
+   "superficie": "Docs",
+   "microtarea": "D-02 planes malformados",
+   "estado": "A MEDIAS",
+   "hecho": 0
+  },
+  {
+   "id": "H1.S2.M3",
+   "paso": "Documentos",
+   "superficie": "Docs",
+   "microtarea": "D-03/D-04 PENDIENTES.md y TRASPASO en esta rama",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H2.S1.M1",
+   "paso": "1 Alta y KYC",
+   "superficie": "Móvil",
+   "microtarea": "alta y KYC del participante contra backend real",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M2",
+   "paso": "1 Alta y KYC",
+   "superficie": "Portal admin",
+   "microtarea": "aprobación de KYC en el portal",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H2.S1.M3",
+   "paso": "2 Grupo",
+   "superficie": "Móvil",
+   "microtarea": "crear o encontrar el grupo",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M4",
+   "paso": "2 Grupo",
+   "superficie": "Portal admin",
+   "microtarea": "gestión del grupo en el portal",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H2.S1.M5",
+   "paso": "3 Unirse",
+   "superficie": "Móvil",
+   "microtarea": "unirse y ocupar cupo",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M6",
+   "paso": "4 Orden por calificación",
+   "superficie": "Móvil",
+   "microtarea": "ver el orden de turnos (ya no por sorteo)",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M7",
+   "paso": "5 Aporte QR",
+   "superficie": "Móvil",
+   "microtarea": "pagar la cuota con QR simulado",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M8",
+   "paso": "5 Aporte QR",
+   "superficie": "Portal admin",
+   "microtarea": "conciliación/estado del aporte en el portal",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H2.S1.M9",
+   "paso": "6 Entrega",
+   "superficie": "Móvil",
+   "microtarea": "M-01 «Cobrar mi turno»: cuenta destino + entrega línea por línea (no existía)",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M10",
+   "paso": "6 Entrega",
+   "superficie": "Portal admin",
+   "microtarea": "M-02 autorizar → ejecutar → desembolso (no existía)",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M11",
+   "paso": "Calidad",
+   "superficie": "Móvil",
+   "microtarea": "F-01 matriz de capturas grupos/detalle",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M13",
+   "paso": "4 Orden por calificación",
+   "superficie": "Móvil",
+   "microtarea": "M-04 «esperando la primera cuota» y sorteo bloqueado",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M14",
+   "paso": "Calidad",
+   "superficie": "Backend",
+   "microtarea": "M-03 recorrido punta a punta del ciclo completo por API",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H2.S1.M15",
+   "paso": "Calidad",
+   "superficie": "Backend",
+   "microtarea": "B-04b RLS con rol real en grupos, organizador, cumplimiento, transparencia",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H2.S1.M16",
+   "paso": "Calidad",
+   "superficie": "Móvil",
+   "microtarea": "Revisión UX anticipada de la app (REV-UX-1) y hallazgos aplicados",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M17",
+   "paso": "Calidad",
+   "superficie": "Portal admin",
+   "microtarea": "Revisión UX anticipada del portal (REV-UX-2) y hallazgos aplicados",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M24",
+   "paso": "5 Aporte QR",
+   "superficie": "Backend",
+   "microtarea": "B-15 apertura de los periodos 2..N (el periodo 1 ya paga en real)",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M23",
+   "paso": "6 Entrega",
+   "superficie": "Backend",
+   "microtarea": "B-12 + B-20 entregas: separación autorizar/emitir, saldo retenido del servidor, step-up en el servidor, GET de entregas y retiros",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M22",
+   "paso": "Dinero",
+   "superficie": "Backend",
+   "microtarea": "B-10 los 15 importes sin moneda en otros servicios",
+   "estado": "TODO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M21",
+   "paso": "Seguridad",
+   "superficie": "Backend",
+   "microtarea": "B-08 GRANT de DELETE faltante en tablas no append-only (generador de DDL)",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H2.S1.M18",
+   "paso": "5 Aporte QR",
+   "superficie": "Backend",
+   "microtarea": "UX-P-02 importe con moneda en contratos de nucleo-financiero + barrido",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H2.S1.M19",
+   "paso": "4 Orden por calificación",
+   "superficie": "Backend",
+   "microtarea": "R-01 asignar orden por puntaje interno al iniciar (reemplaza sorteo CU-60)",
+   "estado": "HECHO",
+   "hecho": 1
+  },
+  {
+   "id": "H2.S1.M20",
+   "paso": "4 Orden por calificación",
+   "superficie": "Móvil",
+   "microtarea": "R-02 retirar sorteo de la app y mostrar el criterio del orden",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M12",
+   "paso": "Calidad",
+   "superficie": "Portal admin",
+   "microtarea": "A-01 invitación: errores por campo, QR TOTP, carga",
+   "estado": "HECHO",
+   "hecho": 1
+  }
+ ],
+ "meta": [
+  {
+   "label": "Generado",
+   "value": "2026-12-02 02:44 UTC"
+  },
+  {
+   "label": "Origen",
+   "value": "docs/trabajo/2026-12-01-mvp-ciclo-central/PLAN.md (rama claude/nice-mayer-29szbv)"
+  }
+ ]
+}

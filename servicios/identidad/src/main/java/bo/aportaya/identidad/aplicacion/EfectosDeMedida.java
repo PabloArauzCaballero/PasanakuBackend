@@ -7,6 +7,7 @@ import bo.aportaya.identidad.dominio.RegistroDeMedida.Expediente;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -35,12 +36,15 @@ final class EfectosDeMedida {
     private final AccesosRepositorio accesos;
     private final EvidenciaDeStepUp evidencias;
     private final Outbox outbox;
+    private final Datos datos;
 
     EfectosDeMedida(
             MedidasDeCuentaRepositorio medidas,
             AccesosRepositorio accesos,
             EvidenciaDeStepUp evidencias,
-            Outbox outbox) {
+            Outbox outbox,
+            Datos datos) {
+        this.datos = datos;
         this.medidas = medidas;
         this.accesos = accesos;
         this.evidencias = evidencias;
@@ -181,7 +185,11 @@ final class EfectosDeMedida {
     }
 
     void exigirSegundoFactor(ContextoSesion ctx, String evidenciaMfa) {
-        if (!evidencias.consumir(ctx.usuarioId(), evidenciaMfa)) {
+        // B-04: el consumo escribe en identidad.evidencia_step_up_consumida (RLS forzada). Con el rol real del servicio
+        // y sin el contexto de la sesion fijado ANTES, la politica rechaza el INSERT (42501). Mismo defecto que #556;
+        // prueba: CU134StepUpConRolRealTest. conContexto exige la transaccion del caso de uso (SinTransaccion si
+        // falta).
+        if (!datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidenciaMfa))) {
             throw new ErrorDeNegocio(
                     CodigoError.de(134, 3),
                     "Confirma esta decision con tu segundo factor y volve a intentarlo (R-SEG-12).");

@@ -91,6 +91,13 @@ public class CU19ReembolsarPago {
         // El motivo se valida antes de abrir nada: la base solo admite cuatro, y
         // enterarse en el INSERT convierte una regla de negocio en un error 500.
         String motivo = MotivoDeReembolso.exigir(entrada.motivo());
+        // B-01 · regla 91.2.2: el contrato (`Importe`) ya corta el negativo con 400, pero `0.00` lo pasa y llegaba
+        // a ck_reembolso_monto como un 422 generico de base. Un reembolso de cero no devuelve nada: es un error del
+        // pedido y se dice con el codigo del caso de uso, antes de abrir la transaccion.
+        if (entrada.monto().esCero() || entrada.monto().esNegativo()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(19, 2), "El monto a reembolsar tiene que ser mayor que cero.");
+        }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {

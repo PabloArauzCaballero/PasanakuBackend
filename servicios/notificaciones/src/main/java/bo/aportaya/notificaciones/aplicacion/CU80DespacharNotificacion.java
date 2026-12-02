@@ -35,7 +35,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU80DespacharNotificacion {
 
-    private static final String IDIOMA_POR_OMISION = "es";
+    // B-06 (2026-12-01): el catalogo sembrado (seeders/minimos/15-eventos-y-plantillas.json) escribe TODAS sus
+    // versiones
+    // en `es-BO`; con `es` CU-80 no encontraba ninguna plantilla real y rechazaba con AP-CU80-01.
+    private static final String IDIOMA_POR_OMISION = "es-BO";
 
     private final Datos datos;
     private final NotificacionRepositorio notificaciones;

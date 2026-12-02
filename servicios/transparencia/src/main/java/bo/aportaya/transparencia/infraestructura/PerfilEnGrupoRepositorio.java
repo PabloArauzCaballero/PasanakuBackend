@@ -34,7 +34,7 @@ public class PerfilEnGrupoRepositorio {
                             SELECT puntaje, nivel_confianza, indice_puntualidad, grupos_completados,
                                    grupos_abandonados, incumplimientos_abiertos, antiguedad_meses
                               FROM transparencia.puntaje_reputacion
-                             WHERE usuario_id = ?
+                             WHERE usuario_id = ? AND vigente_hasta IS NULL
                             """,
                             usuarioId)
                     .map(f -> new PerfilDeReputacionEnGrupo.Factores(

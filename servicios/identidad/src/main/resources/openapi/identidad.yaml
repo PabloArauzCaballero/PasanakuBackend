@@ -1221,7 +1221,12 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaAsignarRolesUsuarioInterno' }
+      # EJEC2 R2-01 (2026-12-02): RETIRADA. Cambiaba roles sin step-up; responde 410 AP-CU08-16 sin efecto. El 200 queda
+      # declarado solo por compatibilidad del contrato y de los catalogos generados hasta el retiro completo (B-05).
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU08-16 OPERACION_RETIRADA: usar asignarRolDeOperador / revocarAsignacionDeRol (con step-up)
         '200':
           description: Roles actualizados
           content:
@@ -3451,6 +3456,13 @@ components:
         expedienteId:   { type: string, format: uuid }
 
   responses:
+    Retirada:
+      description: >-
+        La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
+        reintentar). El codigo dice cual.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)
       content:

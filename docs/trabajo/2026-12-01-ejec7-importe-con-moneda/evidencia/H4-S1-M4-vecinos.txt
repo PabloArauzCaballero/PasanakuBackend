@@ -1,0 +1,62 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU14*' '*CU24*' '*ConsumoDeAportes*' '*CUAperturaYAporte*' '*Libro*' '*AppendOnly*'
+BUILD FAILED in 47s
+AppendOnlyTest: tests=8 failures=0 errors=0 skipped=0
+AutorizacionNegativaTest: tests=1 failures=0 errors=0 skipped=0
+CU11ProveedorSimuladoTest: tests=1 failures=0 errors=0 skipped=0
+CU12ProyeccionTest: tests=2 failures=0 errors=0 skipped=0
+CU14CargosTest: tests=4 failures=0 errors=0 skipped=0
+CU14ContraAsientoTest: tests=5 failures=0 errors=0 skipped=0
+CU14CuatroOjosTest: tests=5 failures=0 errors=0 skipped=0
+CU14RechazosTest: tests=6 failures=0 errors=0 skipped=0
+CU14ReversosTest: tests=4 failures=0 errors=0 skipped=0
+CU14Test: tests=9 failures=0 errors=0 skipped=0
+CU24EntregasEventosTest: tests=2 failures=0 errors=0 skipped=0
+CU24EventosReinicioTest: tests=2 failures=0 errors=0 skipped=0
+CU24EventosTest: tests=7 failures=0 errors=0 skipped=0
+CU24MayorInviolableTest: tests=6 failures=0 errors=0 skipped=0
+CU24MonedaTest: tests=7 failures=0 errors=0 skipped=0
+CU24RechazosTest: tests=7 failures=0 errors=0 skipped=0
+CU24SaldoDerivadoTest: tests=3 failures=0 errors=0 skipped=0
+CU24SemillasTest: tests=3 failures=0 errors=0 skipped=0
+CU24Test: tests=6 failures=0 errors=0 skipped=0
+CUAperturaYAporteTest: tests=2 failures=0 errors=0 skipped=0
+CUConsumoDeAportesConcurrenciaTest: tests=2 failures=0 errors=0 skipped=0
+CUConsumoDeAportesRechazosTest: tests=9 failures=0 errors=0 skipped=0
+CUConsumoDeAportesTest: tests=6 failures=1 errors=0 skipped=0
+LibroComoSistemaTest: tests=1 failures=0 errors=0 skipped=0
+LibroConcurrenciaTest: tests=4 failures=0 errors=0 skipped=0
+LibroInvariantesTest: tests=5 failures=0 errors=0 skipped=0
+LibroRollbackTest: tests=2 failures=0 errors=0 skipped=0
+TOTAL tests=119 fallidos=1
+
+=== Corrida 2: tras clasificar TEST_BUG en CUConsumoDeAportesTest.reversaDelAporte (escribia el contra-asiento a mano: codificaba B-47)
+BUILD SUCCESSFUL in 50s
+AppendOnlyTest: tests=8 failures=0 errors=0 skipped=0
+AutorizacionNegativaTest: tests=1 failures=0 errors=0 skipped=0
+CU11ProveedorSimuladoTest: tests=1 failures=0 errors=0 skipped=0
+CU12ProyeccionTest: tests=2 failures=0 errors=0 skipped=0
+CU14CargosTest: tests=4 failures=0 errors=0 skipped=0
+CU14ContraAsientoTest: tests=5 failures=0 errors=0 skipped=0
+CU14CuatroOjosTest: tests=5 failures=0 errors=0 skipped=0
+CU14RechazosTest: tests=6 failures=0 errors=0 skipped=0
+CU14ReversosTest: tests=4 failures=0 errors=0 skipped=0
+CU14Test: tests=9 failures=0 errors=0 skipped=0
+CU24EntregasEventosTest: tests=2 failures=0 errors=0 skipped=0
+CU24EventosReinicioTest: tests=2 failures=0 errors=0 skipped=0
+CU24EventosTest: tests=7 failures=0 errors=0 skipped=0
+CU24MayorInviolableTest: tests=6 failures=0 errors=0 skipped=0
+CU24MonedaTest: tests=7 failures=0 errors=0 skipped=0
+CU24RechazosTest: tests=7 failures=0 errors=0 skipped=0
+CU24SaldoDerivadoTest: tests=3 failures=0 errors=0 skipped=0
+CU24SemillasTest: tests=3 failures=0 errors=0 skipped=0
+CU24Test: tests=6 failures=0 errors=0 skipped=0
+CUAperturaYAporteTest: tests=2 failures=0 errors=0 skipped=0
+CUConsumoDeAportesConcurrenciaTest: tests=2 failures=0 errors=0 skipped=0
+CUConsumoDeAportesRechazosTest: tests=9 failures=0 errors=0 skipped=0
+CUConsumoDeAportesTest: tests=6 failures=0 errors=0 skipped=0
+   PASS · compensa: la reversa del aporte es un CONTRA-ASIENTO y un REVERSO del libro; nada se edita y mayor y billeteras vuelven al punto de partida
+LibroComoSistemaTest: tests=1 failures=0 errors=0 skipped=0
+LibroConcurrenciaTest: tests=4 failures=0 errors=0 skipped=0
+LibroInvariantesTest: tests=5 failures=0 errors=0 skipped=0
+LibroRollbackTest: tests=2 failures=0 errors=0 skipped=0
+TOTAL tests=119 fallidos=0
