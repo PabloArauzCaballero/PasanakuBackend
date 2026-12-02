@@ -22,36 +22,47 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * R8-18 · la reconciliacion de cuotas contra la fuente de verdad, sobre PostgreSQL real con el rol {@code svc_grupos}; datos
- * sinteticos. `aportes` es un DOBLE declarado del puerto {@link CuotasDelPeriodo} (su cliente HTTP real tiene su prueba y
- * el `aportes` real se ejercita en el stack). El hueco que se reproduce: un periodo ABIERTO cuyo aviso de apertura nunca
- * llego a generar cuotas (perdido por el listener o expirado del broker).
+ * R8-18 / R8-20 / R8-21 · la reconciliacion de cuotas contra la fuente de verdad, sobre PostgreSQL real con el rol
+ * {@code svc_grupos}; datos sinteticos. `aportes` es un DOBLE declarado del puerto {@link CuotasDelPeriodo} (su cliente HTTP
+ * real tiene su prueba y el `aportes` real se ejercita en el stack). Los huecos que se reproducen: un periodo ABIERTO cuyo
+ * aviso nunca genero cuotas (perdido por el listener o expirado del broker) y uno con cobertura PARCIAL (menos cuotas que
+ * cupos ocupados). Y el costo: un periodo ya confirmado no se vuelve a preguntar salvo que cambien sus cupos ocupados.
  */
 class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
 
     private static final String TIPO = "grupos.periodo_abierto";
 
-    /** El doble de aportes: lo que se le diga por periodo; con cuotas por omision; o caido. */
-    private static final class AportesDoble implements CuotasDelPeriodo {
-        final Map<UUID, Estado> estados = new ConcurrentHashMap<>();
+    /**
+     * El doble de aportes. Por omision tiene TODAS las cuotas (tantas como cupos ocupados con titular); se le puede fijar un
+     * conteo por periodo, o tirarlo abajo. Cuenta las llamadas por periodo (R8-21).
+     */
+    private final class AportesDoble implements CuotasDelPeriodo {
+        final Map<UUID, Integer> generadas = new ConcurrentHashMap<>();
+        final Map<UUID, Integer> llamadas = new ConcurrentHashMap<>();
         volatile boolean caido;
 
         @Override
-        public Optional<Estado> delPeriodo(UUID periodoId) {
+        public Optional<Integer> generadas(UUID periodoId) {
+            llamadas.merge(periodoId, 1, Integer::sum);
             if (caido) return Optional.empty();
-            return Optional.of(estados.getOrDefault(periodoId, Estado.CON_CUOTAS));
+            return Optional.of(generadas.getOrDefault(periodoId, ocupados(periodoId)));
         }
     }
 
     private final AportesDoble aportes = new AportesDoble();
 
-    /** Cada lote y cada re-aviso en su transaccion y con el rol del servicio, como los corre Spring. */
+    /** Cada lote, re-aviso y confirmacion en su transaccion y con el rol del servicio, como los corre Spring. */
     private ReconciliacionDeCuotas reconciliacion(int lote, Duration margen) {
+        return reconciliacion(lote, margen, Duration.ofMinutes(2));
+    }
+
+    private ReconciliacionDeCuotas reconciliacion(int lote, Duration margen, Duration plazo) {
         var periodos =
                 new PeriodosPorReconciliar(
                         new Datos(dsl), new CalendarioDelGrupoRepositorio(), Reloj.delSistema(), new Outbox("grupos")) {
                     @Override
-                    public List<UUID> lote(UUID desde, int tamano, long margenSegundos, Traza traza) {
+                    public List<CalendarioDelGrupoRepositorio.PorReconciliar> lote(
+                            UUID desde, int tamano, long margenSegundos, Traza traza) {
                         return transaccion.execute(t -> {
                             dsl.execute("SET LOCAL ROLE svc_grupos");
                             return super.lote(desde, tamano, margenSegundos, traza);
@@ -65,8 +76,28 @@ class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
                             return super.reavisar(periodoId, traza);
                         });
                     }
+
+                    @Override
+                    public boolean confirmar(UUID periodoId, int esperados, Traza traza) {
+                        return transaccion.execute(t -> {
+                            dsl.execute("SET LOCAL ROLE svc_grupos");
+                            return super.confirmar(periodoId, esperados, traza);
+                        });
+                    }
                 };
-        return new ReconciliacionDeCuotas(periodos, aportes, lote, margen, Duration.ofMinutes(2));
+        return new ReconciliacionDeCuotas(periodos, aportes, lote, margen, plazo);
+    }
+
+    private int ocupados(UUID periodo) {
+        return contar(
+                "SELECT count(*)::int FROM grupos.cupo c JOIN grupos.periodo p ON p.grupo_id = c.grupo_id "
+                        + "WHERE p.id = ? AND c.estado = 'OCUPADO' AND c.participante_id IS NOT NULL",
+                periodo);
+    }
+
+    private Integer marca(UUID periodo) {
+        return dsl.fetchOne("SELECT cuotas_confirmadas FROM grupos.periodo WHERE id = ?", periodo)
+                .get(0, Integer.class);
     }
 
     private static Traza traza() {
@@ -100,17 +131,19 @@ class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
                     + "vuelta no publica nada")
     void elHuecoSeDetectaYSeCierra() {
         UUID uno = periodo(iniciado(), 1);
-        aportes.estados.put(uno, CuotasDelPeriodo.Estado.SIN_CUOTAS);
+        aportes.generadas.put(uno, 0);
 
         var primera = reconciliacion(100, Duration.ZERO).reconciliar(traza());
         assertThat(avisos(uno)).isEqualTo(2);
         assertThat(primera.sinRespuesta()).isZero();
+        assertThat(marca(uno)).isNull();
 
-        aportes.estados.put(uno, CuotasDelPeriodo.Estado.CON_CUOTAS);
+        aportes.generadas.remove(uno);
         var segunda = reconciliacion(100, Duration.ZERO).reconciliar(traza());
 
         assertThat(avisos(uno)).isEqualTo(2);
-        assertThat(primera.sinCuotas()).isGreaterThanOrEqualTo(1);
+        assertThat(marca(uno)).isEqualTo(ocupados(uno));
+        assertThat(primera.incompletos()).isGreaterThanOrEqualTo(1);
         assertThat(primera.reavisados()).isGreaterThanOrEqualTo(1);
         assertThat(segunda.sinRespuesta()).isZero();
     }
@@ -121,11 +154,12 @@ class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
                     + "no se le pregunta a aportes ni se lo vuelve a avisar")
     void respetaElMargenDelListener() {
         UUID uno = periodo(iniciado(), 1);
-        aportes.estados.put(uno, CuotasDelPeriodo.Estado.SIN_CUOTAS);
+        aportes.generadas.put(uno, 0);
 
         reconciliacion(100, Duration.ofHours(1)).reconciliar(traza());
 
         assertThat(avisos(uno)).isEqualTo(1);
+        assertThat(aportes.llamadas).doesNotContainKey(uno);
     }
 
     @Test
@@ -141,6 +175,7 @@ class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
         assertThat(vuelta.sinRespuesta()).isGreaterThanOrEqualTo(1);
         assertThat(vuelta.reavisados()).isZero();
         assertThat(avisos(uno)).isEqualTo(1);
+        assertThat(marca(uno)).isNull();
     }
 
     @Test
@@ -155,7 +190,7 @@ class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
         UUID gc = iniciado();
         UUID suspendido = periodo(gc, 1);
         dsl.execute("UPDATE grupos.grupo SET estado = 'SUSPENDIDO' WHERE id = ?", gc);
-        for (UUID p : List.of(a, b, programado, suspendido)) aportes.estados.put(p, CuotasDelPeriodo.Estado.SIN_CUOTAS);
+        for (UUID p : List.of(a, b, programado, suspendido)) aportes.generadas.put(p, 0);
 
         reconciliacion(1, Duration.ZERO).reconciliar(traza());
 
@@ -163,5 +198,64 @@ class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
         assertThat(avisos(b)).isEqualTo(2);
         assertThat(avisos(programado)).isZero();
         assertThat(avisos(suspendido)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "R8-20 · Dado un periodo ABIERTO con una sola cuota para tres cupos ocupados · Cuando corre la reconciliacion · "
+                    + "Entonces se lo cuenta incompleto y se vuelve a publicar su aviso, y no queda confirmado")
+    void coberturaParcialSeReavisa() {
+        UUID uno = periodo(iniciado(), 1);
+        assertThat(ocupados(uno)).isEqualTo(3);
+        aportes.generadas.put(uno, 1);
+
+        var vuelta = reconciliacion(100, Duration.ZERO).reconciliar(traza());
+
+        assertThat(avisos(uno)).isEqualTo(2);
+        assertThat(vuelta.incompletos()).isGreaterThanOrEqualTo(1);
+        assertThat(marca(uno)).isNull();
+    }
+
+    @Test
+    @DisplayName(
+            "R8-21 · Dado un periodo ya confirmado con todas sus cuotas · Cuando corre otra vuelta · Entonces no se le "
+                    + "vuelve a preguntar a aportes · Y si cambia su cantidad de cupos ocupados, la vuelta siguiente si pregunta")
+    void confirmadoNoSeVuelveAPreguntar() {
+        UUID grupo = iniciado();
+        UUID uno = periodo(grupo, 1);
+
+        reconciliacion(100, Duration.ZERO).reconciliar(traza());
+        assertThat(aportes.llamadas.get(uno)).isEqualTo(1);
+        assertThat(marca(uno)).isEqualTo(3);
+
+        var segunda = reconciliacion(100, Duration.ZERO).reconciliar(traza());
+        assertThat(aportes.llamadas.get(uno)).isEqualTo(1);
+        assertThat(segunda.consultas()).isZero();
+
+        dsl.execute(
+                "UPDATE grupos.cupo SET estado = 'EN_TRASPASO' WHERE id = "
+                        + "(SELECT id FROM grupos.cupo WHERE grupo_id = ? AND estado = 'OCUPADO' ORDER BY numero LIMIT 1)",
+                grupo);
+        reconciliacion(100, Duration.ZERO).reconciliar(traza());
+        assertThat(aportes.llamadas.get(uno)).isEqualTo(2);
+        assertThat(marca(uno)).isEqualTo(2);
+        assertThat(avisos(uno)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "R8-21 · Dado un plazo de vuelta ya agotado · Cuando corre la reconciliacion · Entonces se corta antes de "
+                    + "preguntar, sin fallar ni marcar nada, y la vuelta siguiente con plazo lo confirma")
+    void plazoAgotadoCortaOrdenado() {
+        UUID uno = periodo(iniciado(), 1);
+
+        var cortada = reconciliacion(100, Duration.ZERO, Duration.ZERO).reconciliar(traza());
+        assertThat(cortada.cortada()).isTrue();
+        assertThat(cortada.consultas()).isZero();
+        assertThat(marca(uno)).isNull();
+
+        var completa = reconciliacion(100, Duration.ZERO).reconciliar(traza());
+        assertThat(completa.cortada()).isFalse();
+        assertThat(marca(uno)).isEqualTo(3);
     }
 }

@@ -3,6 +3,7 @@ package bo.aportaya.aportes;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.EntradaCobro;
+import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -88,6 +89,11 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
     }
 
     private void pagar(UUID obligacionId, String monto, String clave, UUID usuario) {
+        pagar(obligacionId, monto, clave, usuario, Optional.empty());
+    }
+
+    private void pagar(
+            UUID obligacionId, String monto, String clave, UUID usuario, Optional<HechosDeGrupos.Rotulo> rotulo) {
         transaccion.execute(t -> cobroCU.acreditar(
                 new EntradaCobro(
                         clave,
@@ -98,8 +104,56 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
                         "ref-" + clave,
                         Optional.empty(),
                         false,
-                        true),
+                        true,
+                        rotulo),
                 contextoDe(usuario)));
+    }
+
+    private JsonNode cargaDe(UUID obligacionId) throws IOException {
+        return new ObjectMapper()
+                .readTree(dsl.fetchOne(
+                                "SELECT payload::text FROM aportes.evento_dominio "
+                                        + "WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?",
+                                obligacionId)
+                        .get(0, String.class));
+    }
+
+    @Test
+    @DisplayName(
+            "B-58: con el rotulo que informo grupos, el evento aporte_cobrado lleva el nombre del grupo y el numero del "
+                    + "periodo (numero entero), ademas de todo lo de v1")
+    void elEventoTrae_elRotuloDelPeriodo() throws IOException {
+        var usuario = fixtura.usuario();
+        var obligacion = fixtura.obligacion(usuario, "500.00", 10);
+
+        pagar(
+                obligacion.id(),
+                "500.00",
+                "cob-rotulo",
+                usuario,
+                Optional.of(new HechosDeGrupos.Rotulo("Pasanaku sintetico B58", 2)));
+
+        JsonNode carga = cargaDe(obligacion.id());
+        assertThat(carga.path("grupoNombre").asText()).isEqualTo("Pasanaku sintetico B58");
+        assertThat(carga.path("periodoNumero").isInt()).isTrue();
+        assertThat(carga.path("periodoNumero").asInt()).isEqualTo(2);
+        assertThat(carga.path("usuarioId").asText()).isEqualTo(usuario.toString());
+        assertThat(carga.path("monto").asText()).isEqualTo("500.00");
+    }
+
+    @Test
+    @DisplayName("B-58 compatible: sin rotulo (grupos anterior a 1.1.0) el evento sale como en v1, sin grupoNombre ni "
+            + "periodoNumero inventados")
+    void sinRotulo_elEventoSaleComoEnV1() throws IOException {
+        var usuario = fixtura.usuario();
+        var obligacion = fixtura.obligacion(usuario, "500.00", 10);
+
+        pagar(obligacion.id(), "500.00", "cob-sin-rotulo", usuario);
+
+        JsonNode carga = cargaDe(obligacion.id());
+        assertThat(carga.has("grupoNombre")).isFalse();
+        assertThat(carga.has("periodoNumero")).isFalse();
+        assertThat(carga.path("pagoId").asText()).isNotBlank();
     }
 
     @Test
@@ -130,7 +184,7 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
     @Test
     @DisplayName(
             "cuadre: pacto con nucleo-financiero · productor: el cobro de un recargo publica TODOS los campos del pacto"
-                    + " aporte_cobrado, con el importe en dos decimales y el tipo RECARGO_MORA del ejemplo")
+                    + " aporte_cobrado v2, con el importe en dos decimales y el tipo RECARGO_MORA del ejemplo")
     void cumpleElPactoConNucleo() throws IOException {
         Path raiz = Path.of("").toAbsolutePath();
         String archivo = "contratos/pactos/aportes-nucleo-financiero-aporte-cobrado.json";
@@ -145,7 +199,14 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
                 .execute(t -> cobroCU.generarRecargos(contextoDe(usuario)))
                 .obligacionesDeRecargo()
                 .get(0);
-        pagar(recargoId, "25.00", "cob-pacto-nucleo", usuario);
+        pagar(
+                recargoId,
+                "25.00",
+                "cob-pacto-nucleo",
+                usuario,
+                Optional.of(new HechosDeGrupos.Rotulo(
+                        pacto.path("ejemplo").path("grupoNombre").asText(),
+                        pacto.path("ejemplo").path("periodoNumero").asInt())));
 
         String payload = dsl.fetchOne(
                         "SELECT payload::text FROM aportes.evento_dominio WHERE tipo = ? AND agregado_id = ?",

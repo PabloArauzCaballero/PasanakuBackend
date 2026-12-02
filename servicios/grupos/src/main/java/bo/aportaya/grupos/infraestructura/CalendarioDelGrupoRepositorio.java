@@ -2,6 +2,7 @@ package bo.aportaya.grupos.infraestructura;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -121,28 +122,56 @@ public class CalendarioDelGrupoRepositorio {
                 .get(0, Integer.class);
     }
 
+    /** Un periodo a reconciliar y cuantas cuotas tiene que tener: sus cupos {@code OCUPADO} con titular, hoy. */
+    public record PorReconciliar(UUID periodoId, int esperados) {}
+
     /**
      * R8-18 · un lote de periodos {@code ABIERTO} de grupos en curso para la reconciliacion de cuotas, en orden de id y desde
      * {@code desde} (keyset: cada lote empieza donde termino el anterior, nunca se carga todo). Se saltean los que tienen un
      * {@code grupos.periodo_abierto} de hace menos de {@code margenSegundos}: a esos todavia los esta atendiendo el listener.
+     *
+     * <p>R8-20: cada uno viene con sus {@code esperados}, los cupos {@code OCUPADO} con titular del grupo: los MISMOS que
+     * viajan en {@code periodo_abierto} ({@link CalendarioDeAportesRepositorio#deLosCupos}). R8-21: se saltean tambien los ya
+     * confirmados con esa misma cantidad ({@code cuotas_confirmadas = esperados}): solo vuelve a preguntarse por uno sin
+     * confirmar o cuyo numero de cupos ocupados cambio desde la confirmacion.
      */
-    public List<UUID> abiertosParaReconciliar(DSLContext dsl, UUID desde, int lote, long margenSegundos) {
+    public List<PorReconciliar> abiertosParaReconciliar(DSLContext dsl, UUID desde, int lote, long margenSegundos) {
         return dsl.fetch(
                         """
-                        SELECT p.id FROM grupos.periodo p
+                        SELECT p.id, e.esperados FROM grupos.periodo p
+                          CROSS JOIN LATERAL (
+                                SELECT count(*)::int AS esperados FROM grupos.cupo c
+                                 WHERE c.grupo_id = p.grupo_id AND c.estado = 'OCUPADO'
+                                   AND c.participante_id IS NOT NULL) e
                          WHERE p.estado = 'ABIERTO' AND p.id > ?
+                           AND p.cuotas_confirmadas IS DISTINCT FROM e.esperados
                            AND EXISTS (SELECT 1 FROM grupos.grupo g
                                         WHERE g.id = p.grupo_id AND g.estado IN ('CONFORMADO', 'ACTIVO', 'EN_CURSO'))
-                           AND NOT EXISTS (SELECT 1 FROM grupos.evento_dominio e
-                                            WHERE e.agregado_id = p.id AND e.tipo = 'grupos.periodo_abierto'
-                                              AND e.ocurrido_en > now() - make_interval(secs => ?))
+                           AND NOT EXISTS (SELECT 1 FROM grupos.evento_dominio ev
+                                            WHERE ev.agregado_id = p.id AND ev.tipo = 'grupos.periodo_abierto'
+                                              AND ev.ocurrido_en > now() - make_interval(secs => ?))
                          ORDER BY p.id
                          LIMIT ?
                         """,
                         desde,
                         margenSegundos,
                         lote)
-                .map(f -> f.get(0, UUID.class));
+                .map(f -> new PorReconciliar(f.get(0, UUID.class), f.get(1, Integer.class)));
+    }
+
+    /**
+     * R8-21 · la marca de «reconciliado»: `aportes` confirmo {@code esperados} cuotas para este periodo. Solo sobre uno que
+     * sigue {@code ABIERTO}. No es un dato de dinero ni de personas: es el recuerdo de la red de seguridad para no volver a
+     * preguntar. {@code true} si quedo marcada.
+     */
+    public boolean confirmarCuotas(DSLContext dsl, UUID periodoId, int esperados, OffsetDateTime ahora) {
+        return dsl.execute(
+                        "UPDATE grupos.periodo SET cuotas_confirmadas = ?, cuotas_confirmadas_en = ?::timestamptz "
+                                + "WHERE id = ? AND estado = 'ABIERTO'",
+                        (short) esperados,
+                        ahora,
+                        periodoId)
+                == 1;
     }
 
     /** Si el periodo sigue {@code ABIERTO}: se lee con la fila tomada, para que el re-aviso no salga de uno que se cerro. */

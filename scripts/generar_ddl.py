@@ -101,6 +101,11 @@ COLUMNAS_AGREGADAS = {
     ("movimiento_fondo", "clave_idempotencia"),
     ("abono_recuperacion", "clave_idempotencia"),
     ("deduccion_entrega", "clave_idempotencia"),
+    # 2026-12-02 · R8-21 (EJEC8): la marca de la reconciliacion de cuotas de grupos. Cuantos cupos ocupados tenian
+    # su cuota en aportes la ultima vez que se confirmo, y cuando. NULL = sin confirmar (toda fila de antes): la
+    # reconciliacion solo pregunta por esos o por los que cambiaron de cupos, no por todo ABIERTO cada hora.
+    ("periodo", "cuotas_confirmadas"),
+    ("periodo", "cuotas_confirmadas_en"),
 }
 COMENTARIO_AGREGADA = {}
 

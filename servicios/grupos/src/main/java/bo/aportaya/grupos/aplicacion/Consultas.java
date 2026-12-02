@@ -186,10 +186,17 @@ public class Consultas {
         ContextoSesion interno =
                 ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
         boolean abierto = datos.conContexto(interno, dsl -> consultas.periodoAdmitePago(dsl, periodoId));
-        return new Admisibilidad(esMio, abierto);
+        // B-58: el rotulo (nombre del grupo, numero del periodo) viaja al aviso del cobro; solo al titular y solo si el
+        // periodo es de SU grupo. A quien no es el titular no se le dice nada mas que el «no es tuyo».
+        Optional<ConsultasRepositorio.RotuloDelPeriodo> rotulo = esMio
+                ? datos.conContexto(interno, dsl -> consultas.rotuloDelPeriodo(dsl, periodoId, participanteId))
+                : Optional.empty();
+        return new Admisibilidad(esMio, abierto, rotulo);
     }
 
-    public record Admisibilidad(boolean esDelUsuario, boolean periodoAbierto) {}
+    /** {@code rotulo} vacio si no es del titular o el periodo no es de su grupo (B-58). */
+    public record Admisibilidad(
+            boolean esDelUsuario, boolean periodoAbierto, Optional<ConsultasRepositorio.RotuloDelPeriodo> rotulo) {}
 
     /** Los periodos del grupo, en orden. Es contra ellos que el sorteo reparte turnos. */
     @Transactional(readOnly = true)
