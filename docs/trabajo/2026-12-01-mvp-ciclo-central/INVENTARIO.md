@@ -65,7 +65,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 | B-34 | Falta la lectura del beneficiario de su propia entrega (`GET /entregas/mi-cobro` → 404); la app no puede mostrar «Cobrar mi turno» real | EJEC-3 | S1 | EJEC-10 |
 | B-35 | El tópico de revocación no está en `listar_topicos.py` | EJEC-3 | S3 | EJEC (plataforma) |
 | B-42 | **En curso: EJEC-12 (con B-28 plataforma Kafka, B-13 cola muerta, B-41).** **Nada encola notificaciones**: `ponerEnCola` no tiene llamador en `src/main` (EJEC-9). Aunque el despacho ya funciona, ningún evento del ciclo genera notificaciones reales (avisos de cuota, entrega, etc.) | EJEC-9 | S1 | EJEC (notificaciones, próximo lugar) |
-| B-43 | **`X-Request-Id` de cliente sin validar → 500** (`UUID.fromString` en 8 rutas): regresión del arreglo de NGINX (REV-5, R5-12) | REV-5 | S1 | EJEC-5 (NGINX) + EJEC-12 (`Traza.normalizar`) |
+| B-43 | **NGINX corregido por EJEC-5 @ 25559c9e (solo UUID/32 hex; id inválido → 202, sin reflejo); falta `Traza.normalizar` (EJEC-12).** **`X-Request-Id` de cliente sin validar → 500** (`UUID.fromString` en 8 rutas): regresión del arreglo de NGINX (REV-5, R5-12) | REV-5 | S1 | EJEC-5 (NGINX) + EJEC-12 (`Traza.normalizar`) |
 | B-44 | Con `transparencia` caída: `POST /grupos` → 422 AP-DOM-01 y verificación pública → 500 con cuerpo por defecto de Spring (sin degradación declarada, 98.2.4) | REV-5 | S2 | EJEC-11 (dependencia nueva grupos→transparencia) |
 | B-41 | Logs de plataforma con `%n` literal (R8-09, preexistente) | REV-8 | S3 | EJEC (plataforma) |
 | B-24 | **Corregido por EJEC-9 @ 86e6e903 (reserva corta, envío fuera de la base con clave, cola muerta al tope); B-25 conectado a un trabajo programado; pendiente 2.ª vuelta de REV-9.** **Confirmado por REV-9 (R9-02): el bucle de `cola_envio` sigue con el GRANT (un ítem que falla deshace el lote y reenvía lo ya aceptado; el veneno nunca llega a cola muerta). Asignado a EJEC-9.** `CU83DespacharLote:103-104` llama al proveedor de notificaciones DENTRO de la transacción (viola 96.3.4): si el commit falla, el mensaje se reenvía (demostrado: 2 envíos) | EJEC-9 | S2 | EJEC (notificaciones) |
@@ -74,6 +74,8 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 | B-38 | `snapshot_reputacion` modificable por sistema/BACKOFFICE (UPDATE) (R9-04, preexistente) | REV-9 | S2 | EJEC-9 |
 | B-26 | `integrationTest` no declara `sql/` como entrada de Gradle: con solo cambios de esquema reutiliza resultados viejos (falso verde en CI) | EJEC-9 | S2 | EJEC (build) |
 | B-27 | **Hecho en `claude/mvp-ejec6-rls-otros-servicios` @ 2c178c93; REV-6 (5.ª pasada) lo aprueba en esquema y autorización; queda R6-13 (`now()` de inicio de transacción → 4/20 declaraciones perdidas en carrera) devuelto a EJEC-6.** `CU03DeclararPep:113` borra `beneficiario_final` siempre que hay filas: con el rol real falla toda RE-declaración (no hay DELETE, y no debe haberlo: R-AUD-08, Ley 393, retención 10 años). Rediseño propuesto: `sustituido_en` + UPDATE (versionado), nunca borrar | EJEC-9 | S1 (cumplimiento) | EJEC-6 (asignada; confirmación P-13 de Pablo) |
+
+| B-47 | **Reversa EJECUTADA sin contra-asiento en el mayor**: `CU14ReversarTransaccion` mueve la billetera pero no escribe asiento → billetera y mayor descuadrados (91.1.3, 91.1.5). Hallado por EJEC-5 en el recorrido real (B7) | EJEC-5 | S1 (dinero) | EJEC-7 |
 
 ### C2 — Seguridad / RLS · backend
 
