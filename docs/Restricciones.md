@@ -913,6 +913,13 @@ ALTER TABLE liquidacion_ingresos
 -- unico viejo, que impedia la segunda moneda del mismo mes. Un mes vacio (moneda NULL) sigue
 -- siendo uno solo.
 DROP INDEX IF EXISTS tarifas.uq_liquidacion_ingresos_periodo;
+-- Y un mes cerrado sin movimientos (moneda NULL) es el mes ENTERO: no convive con liquidaciones
+-- por moneda del mismo periodo, ni al reves (NULLS NOT DISTINCT no lo impide: (NULL, p) y (BOB, p)
+-- son claves distintas). btree_gist ya esta instalado (00_extensiones).
+ALTER TABLE liquidacion_ingresos DROP CONSTRAINT IF EXISTS ex_liquidacion_ingresos_mes_vacio;
+ALTER TABLE liquidacion_ingresos
+  ADD CONSTRAINT ex_liquidacion_ingresos_mes_vacio
+  EXCLUDE USING gist (periodo WITH =, (moneda IS NULL) WITH <>);
 -- EJEC-7b (B-10, 2026-12-02) · cumplimiento, mismo patron. entorno_prueba_regulado.moneda:
 -- NULL hasta que cumplimiento la cargue con procedencia (dato regulatorio, DECISION_REQUIRED;
 -- no se siembra ni se supone BOB). reclamo_cliente.moneda: la que declara CU-52 junto al monto;

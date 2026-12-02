@@ -208,8 +208,18 @@ class TarifasMonedaWebTest {
                 .andExpect(jsonPath("$.detalle.moneda").exists());
     }
 
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"XYZ", "bob", "EUR"})
+    @DisplayName("CU-35 · 400: una moneda del saldo que el contrato no enumera no llega al caso de uso")
+    void monedaDelSaldoFueraDelContrato(String moneda) throws Exception {
+        cerrar("{\"diasSinCerrar\":0,\"excepcionesAbiertas\":0,\"saldoDeLaCuentaDeIngresos\":\"54.00\",\"moneda\":\""
+                        + moneda + "\"}")
+                .andExpect(status().isBadRequest());
+        org.mockito.Mockito.verifyNoInteractions(cu35);
+    }
+
     @Test
-    @DisplayName("CU-35 · 422 AP-CU35-06 cuando el mes trae mas de una moneda")
+    @DisplayName("CU-35 · 422 AP-CU35-06 cuando el pedido llega sin moneda y el mes trae mas de una (P-27: una liquidacion por moneda)")
     @ExtendWith(OutputCaptureExtension.class)
     void mesConDosMonedas(CapturedOutput salida) throws Exception {
         // R7-22: el rechazo le dice al operador QUE monedas encontro (detalle del contrato, sin datos de personas) y

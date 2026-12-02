@@ -84626,7 +84626,8 @@
     "negocio": "Es el estado de resultados del producto, construido desde los devengos y no desde una planilla aparte. Y es el número que se compara contra la contabilidad: si liquidacion_ingresos.total_cobrado no coincide con el saldo de la cuenta de ingresos del mayor, hay un problema y se ve el mismo mes."
    },
    "reglas": [
-    "ck_liquidacion_ingresos_moneda"
+    "ck_liquidacion_ingresos_moneda",
+    "ex_liquidacion_ingresos_mes_vacio"
    ],
    "columnas": [
     {
@@ -84850,7 +84851,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, nucleo_financiero.asiento_contable. La referencian costo_proveedor_operacion. Reglas nombradas: ck_liquidacion_ingresos_moneda.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, nucleo_financiero.asiento_contable. La referencian costo_proveedor_operacion. Reglas nombradas: ck_liquidacion_ingresos_moneda, ex_liquidacion_ingresos_mes_vacio.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
