@@ -1,4 +1,4 @@
-> **AVANCE: 21 / 23 — 91,3 %.** H1.S1.M4 A MEDIAS por B2 (grupos); H3.S1.M10 (push y aviso) pendiente al escribir esto. El ciclo real llega a la **orden de desembolso** del turno 1 y se corta en el **periodo 2** (B1).
+> **AVANCE: 22 / 23 — 95,7 %.** H1.S1.M4 A MEDIAS por B2 (grupos). El ciclo real llega a la **orden de desembolso** del turno 1 y se corta en el **periodo 2** (B1).
 
 # Reporte — EJEC5 · M-03 S2: recorrido de punta a punta del ciclo central del MVP (segunda vuelta, tras REV-5)
 
@@ -54,6 +54,7 @@ actualizar la lista y este reporte.
 | H2.S1.M1 | Reporte | `python3 .claude/hooks/report_gate.py --self-test` | PASS «14 PASS, 0 FAIL» (1.ª vuelta) |
 | H2.S1.M2 | Rama publicada (1.ª vuelta) | `git ls-remote` | `7086e060` |
 | H3.S1.M1–M9 | Correcciones R5-01 a R5-11 | ver PLAN H3 | PASS |
+| H3.S1.M10 | Rama publicada (2.ª vuelta) y aviso a la orquestadora | `git ls-remote origin claude/mvp-ejec5-punta-a-punta` | `3fca437f…` |
 
 ## A medias
 
@@ -69,7 +70,6 @@ actualizar la lista y este reporte.
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S1.M10 push + aviso | TODO al escribir esto | el commit de esta vuelta |
 | P7·periodo 2 (B1) | BLOQUEADO para el ciclo real | EJEC-8 (según la orquestadora): un reloj que pase `PROGRAMADO → ABIERTO` |
 | P6·acreditación | BLOQUEADO por diseño (P-14, F3.L2.M02) | proveedor de desembolsos contratado + webhook firmado |
 
