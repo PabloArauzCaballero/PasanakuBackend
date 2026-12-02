@@ -44,9 +44,16 @@ type Id = (typeof IDS)[number]
       </ap-alerta>
       <p class="fila"><span>{{ t.entrega }}</span> <code class="id">{{ r.entregaId }}</code> <ap-chip-estado [tono]="conPendiente(r) ? 'aviso' : 'ok'">{{ conPendiente(r) ? t.estados.CON_PENDIENTE : t.estados.FONDEADO }}</ap-chip-estado></p>
       @if (monedaUnica(); as moneda) {
-        <ap-desglose-de-cobro [titulo]="t.resultado" [lineas]="lineas()" [total]="r.pendiente.monto" [moneda]="moneda" [nombreDelTotal]="t.total" />
+        <ap-desglose-de-cobro [titulo]="t.resultado" [lineas]="lineas()" [total]="r.pozo.monto" [moneda]="moneda" [nombreDelTotal]="t.total" />
+        <p class="nota">{{ t.sumaNota }}</p>
       }
-      <div class="acciones"><ap-boton variante="primario" icono="flechaDerecha" (pulsado)="fondeado.emit(r)">{{ t.seguir }}</ap-boton></div>
+      <!-- R4-07 · con faltante la entrega queda bloqueada: no se ofrece autorizar; se puede volver a consultar el mismo fondeo. -->
+      @if (conPendiente(r)) {
+        <p class="nota">{{ t.conPendienteQueHacer }}</p>
+        <div class="acciones"><ap-boton variante="secundario" icono="historial" [cargando]="envio.bloqueado()" (pulsado)="fondear()">{{ t.consultarDeNuevo }}</ap-boton></div>
+      } @else {
+        <div class="acciones"><ap-boton variante="primario" icono="flechaDerecha" (pulsado)="fondeado.emit(r)">{{ t.seguir }}</ap-boton></div>
+      }
     } @else {
       <form (submit)="$event.preventDefault(); revisar()" novalidate>
         <div class="rejilla">
@@ -67,7 +74,7 @@ type Id = (typeof IDS)[number]
         </div>
       </form>
     }
-    <ap-dialogo-de-confirmacion [titulo]="t.confirmarTitulo" [descripcion]="t.confirmarTexto" [textoDeConfirmar]="t.confirmar" [textoDeCancelar]="c.cancelar" [cargando]="envio.bloqueado()" [abierto]="envio.dialogoAbierto()" (abiertoChange)="$event || envio.cancelar()" (confirmar)="fondear()" />
+    <ap-dialogo-de-confirmacion [titulo]="t.confirmarTitulo" [descripcion]="textoDeConfirmacion()" [textoDeConfirmar]="t.confirmar" [textoDeCancelar]="c.cancelar" [cargando]="envio.bloqueado()" [abierto]="envio.dialogoAbierto()" (abiertoChange)="$event || envio.cancelar()" (confirmar)="fondear()" />
   `,
   styleUrl: './paso.css',
 })
@@ -101,13 +108,16 @@ export class PasoFondeo {
     const r = this.envio.resultado()
     if (!r) return []
     const L = this.t.lineas
+    // R4-06 · las cuatro partes del pozo; el total es el pozo que afirma el servidor (no se suma en el cliente).
     return [
-      { concepto: L.pozo, monto: r.pozo.monto },
       { concepto: L.confirmado, monto: r.confirmado.monto },
       { concepto: L.cubiertoMutual, monto: r.cubiertoMutual.monto },
       { concepto: L.cubiertoEmpresa, monto: r.cubiertoEmpresa.monto, detalle: this.t.detalleEmpresa },
+      { concepto: L.pendiente, monto: r.pendiente.monto },
     ]
   })
+  /** R4-09 · el diálogo repite completos los identificadores que se van a mandar. */
+  protected readonly textoDeConfirmacion = computed(() => `${this.t.confirmarTexto} ${IDS.map((id) => `${this.t.campos[id]}: ${this.valores[id]().trim().toLowerCase()}`).join(' · ')}.`)
 
   protected conPendiente(r: SalidaFondeoDelPozo): boolean {
     return String(r.estado) === 'CON_PENDIENTE'

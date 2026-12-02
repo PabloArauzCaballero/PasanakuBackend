@@ -1,44 +1,15 @@
 
 Running 3 tests using 1 worker
 
-/cumplimiento/verificaciones · respuestas >= 400: []
-OP_CUM · errores de consola: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
-  ✓  1 [chromium] › e2e-real/recorrido-del-ciclo.real.ts:39:7 › recorrido real · OP_CUM (3.4s)
-/postulaciones-organizador · respuestas >= 400: []
-  ✘  2 [chromium] › e2e-real/recorrido-del-ciclo.real.ts:39:7 › recorrido real · OP_ADM (1.0m)
-/operacion/custodia · respuestas >= 400: []
-/operacion/cierres-diarios · respuestas >= 400: []
-/tablero/financiero · respuestas >= 400: []
-OP_TES · errores de consola: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
-  ✓  3 [chromium] › e2e-real/recorrido-del-ciclo.real.ts:39:7 › recorrido real · OP_TES (30.6s)
+/cumplimiento/verificaciones · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar"},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones"}]
+  ✓  1 [chromium] › e2e-real/recorrido-del-ciclo.real.ts:42:7 › recorrido real · OP_CUM (23.5s)
+/postulaciones-organizador · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar"},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones"}]
+/admisiones · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar"},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones"}]
+/grupos · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar"},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones"}]
+  ✓  2 [chromium] › e2e-real/recorrido-del-ciclo.real.ts:42:7 › recorrido real · OP_ADM (32.1s)
+/operacion/custodia · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar"},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones"}]
+/operacion/cierres-diarios · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar"},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones"}]
+/tablero/financiero · respuestas >= 400 hasta acá: [{"estado":401,"metodo":"POST","ruta":"/api/v1/sesion/refrescar"},{"estado":422,"metodo":"POST","ruta":"/api/v1/sesiones"}]
+  ✓  3 [chromium] › e2e-real/recorrido-del-ciclo.real.ts:42:7 › recorrido real · OP_TES (28.5s)
 
-
-  1) [chromium] › e2e-real/recorrido-del-ciclo.real.ts:39:7 › recorrido real · OP_ADM ──────────────
-
-    Error: expect(locator).toBeVisible() failed
-
-    Locator: getByRole('heading', { name: /admisi/i, level: 1 }).first()
-    Expected: visible
-    Timeout: 30000ms
-    Error: element(s) not found
-
-    Call log:
-      - Expect "toBeVisible" getByRole('heading', { name: /admisi/i, level: 1 }).first() with timeout 30000ms
-      - waiting for getByRole('heading', { name: /admisi/i, level: 1 }).first()
-
-
-      32 |
-      33 | async function esperarCarga(page: Page, titulo: RegExp): Promise<void> {
-    > 34 |   await expect(page.getByRole('heading', { level: 1, name: titulo }).first()).toBeVisible()
-         |                                                                               ^
-      35 |   await expect(page.locator('ap-esqueleto')).toHaveCount(0)
-      36 | }
-      37 |
-        at esperarCarga (/home/user/PasanakuBackend/apps/backoffice/e2e-real/recorrido-del-ciclo.real.ts:34:79)
-        at /home/user/PasanakuBackend/apps/backoffice/e2e-real/recorrido-del-ciclo.real.ts:45:13
-
-    Error Context: ../../.playwright/backoffice-real/recorrido-del-ciclo.real.ts-recorrido-real-·-OP-ADM-chromium/error-context.md
-
-  1 failed
-    [chromium] › e2e-real/recorrido-del-ciclo.real.ts:39:7 › recorrido real · OP_ADM ───────────────
-  2 passed (1.6m)
+  3 passed (1.4m)

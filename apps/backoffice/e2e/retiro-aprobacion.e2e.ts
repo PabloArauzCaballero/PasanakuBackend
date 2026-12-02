@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { afirmarRed, vigilarRed, type Vigilancia } from './apoyo/red'
 import { iniciarSesionDePrueba } from './apoyo/sesion-e2e'
 
 /**
@@ -24,11 +25,8 @@ async function capturar(page: Page, nombre: string): Promise<void> {
   await page.emulateMedia({ colorScheme: 'light' })
 }
 
-async function abrir(page: Page, items: unknown[]): Promise<{ errores: string[]; aprobaciones: number }> {
-  const estado = { errores: [] as string[], aprobaciones: 0 }
-  page.on('console', (m) => {
-    if (m.type() === 'error' && !/status of 4\d\d/.test(m.text())) estado.errores.push(m.text())
-  })
+async function abrir(page: Page, items: unknown[]): Promise<{ red: Vigilancia; aprobaciones: number }> {
+  const estado = { red: vigilarRed(page), aprobaciones: 0 }
   await page.route(/\/billetera\/retiros(\?.*)?$/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items, proximoFecha: null, proximoId: null }) }))
   await page.route(/\/billetera\/retiros\/[^/]+\/aprobacion$/, (r) => {
     estado.aprobaciones++
@@ -54,10 +52,15 @@ test('correcto: por enlace directo se ve lo que se decide y se confirma con el n
   await expect(dialogo).toContainText('Bs 1.496,50')
   expect(estado.aprobaciones).toBe(0)
   await capturar(page, 'r2-confirmacion')
+  // R4-02 · cerrar con Escape no registra nada; recién la confirmación explícita hace el POST.
+  await page.keyboard.press('Escape')
+  await expect(dialogo).toHaveCount(0)
+  expect(estado.aprobaciones).toBe(0)
+  await page.getByRole('button', { name: 'Registrar mi decisión' }).click()
   await dialogo.getByRole('button', { name: 'Autorizar el retiro' }).click()
   await expect(page.getByText('Registrado: la orden quedó autorizada')).toBeVisible()
   expect(estado.aprobaciones).toBe(1)
-  expect(estado.errores).toEqual([])
+  afirmarRed(estado.red, [])
 })
 
 test('inválido: una orden que ya no está en revisión no se puede decidir', async ({ page }) => {
@@ -68,5 +71,5 @@ test('inválido: una orden que ya no está en revisión no se puede decidir', as
   await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(estado.aprobaciones).toBe(0)
   await capturar(page, 'r3-no-esta-en-revision')
-  expect(estado.errores).toEqual([])
+  afirmarRed(estado.red, [])
 })

@@ -10,6 +10,10 @@ export const textosEntregas = {
     'No hay un paso de «ejecutar»: la entrega queda entregada solo cuando el proveedor confirma la acreditación. Nadie la cierra a mano.',
   irADesembolsos: 'Ver la bandeja de desembolsos',
   ninguno: '—',
+  /** R4-01 / R4-03 · lo que hoy no garantiza el servidor se dice en pantalla, no se simula. */
+  limitesDelServidor:
+    'Antes de firmar: el contrato todavía no deja ver el beneficiario, la cuenta ni el neto de una entrega por su identificador, y el servidor no impide que quien autorizó emita la orden. Esta pantalla avisa; la separación de funciones la tiene que imponer el servidor.',
+  pozoDelFondeo: 'Pozo fondeado (según el servidor, en esta sesión)',
   comun: {
     sinConexion: 'Estás sin conexión. Lo que escribiste se conserva; vas a poder enviarlo cuando vuelva la señal.',
     sinConfirmar: 'No pudimos confirmar si quedó registrado.',
@@ -43,7 +47,10 @@ export const textosEntregas = {
     conPendiente: 'Falta plata: la entrega queda bloqueada y el faltante se conserva como deuda pendiente. No se autoriza hasta resolverlo.',
     lineas: { pozo: 'Pozo del turno (bolsa bruta)', confirmado: 'Confirmado por aportes', cubiertoMutual: 'Cubierto por el fondo del grupo', cubiertoEmpresa: 'Cubierto por la empresa', pendiente: 'Pendiente (deuda conservada)' },
     detalleEmpresa: 'Siempre cero: la empresa no cubre faltantes.',
-    total: 'Pendiente de cubrir',
+    total: 'Pozo del turno (bolsa bruta)',
+    sumaNota: 'El pozo es la suma de las cuatro partes: lo confirmado, lo que cubre el fondo del grupo, lo que cubre la empresa y lo que falta.',
+    conPendienteQueHacer: 'Esta entrega no se autoriza mientras falte plata. El faltante lo cubre el fondo del grupo; cuando se cubra, consultá de nuevo el fondeo de este turno.',
+    consultarDeNuevo: 'Consultar de nuevo el fondeo',
     estados: { FONDEADO: 'Fondeado', CON_PENDIENTE: 'Con pendiente' },
     entrega: 'Entrega',
     seguir: 'Seguir con la autorización',

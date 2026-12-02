@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
+import { afirmarRed, vigilarRed, type Vigilancia } from './apoyo/red'
 import { iniciarSesionDePrueba } from './apoyo/sesion-e2e'
 
 /**
@@ -32,17 +33,14 @@ async function capturar(page: Page, nombre: string): Promise<void> {
   await page.emulateMedia({ colorScheme: 'light' })
 }
 
-async function abrir(page: Page, ruta = '/operacion/entregas'): Promise<string[]> {
-  const errores: string[] = []
-  page.on('console', (m) => {
-    if (m.type() === 'error' && !/status of 4\d\d/.test(m.text())) errores.push(m.text())
-  })
+async function abrir(page: Page, ruta = '/operacion/entregas'): Promise<Vigilancia> {
+  const red = vigilarRed(page)
   await iniciarSesionDePrueba(page, ['ver:operacion', 'ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR'], 'TESORERIA')
   await page.evaluate((r) => {
     history.pushState({}, '', r)
     window.dispatchEvent(new PopStateEvent('popstate'))
   }, ruta)
-  return errores
+  return red
 }
 
 async function llenarFondeo(page: Page): Promise<void> {
@@ -60,7 +58,7 @@ test('correcto · fondear → autorizar → emitir, con confirmación, clave de 
   await page.route(/\/entregas\/[^/]+\/autorizacion$/, (r) => json(r, 200, { entregaId: ENTREGA, estado: 'AUTORIZADA', autorizadaPor: U(7) }))
   await page.route(/\/desembolsos$/, (r) => (r.request().method() === 'POST' ? json(r, 201, { ordenId: U(30), estado: 'CREADA', claveIdempotencia: 'k', intentos: 0, esNueva: true }) : r.continue()))
   await page.route(/\/entregas\/[^/]+\/ejecucion$/, (r) => r.abort())
-  const errores = await abrir(page)
+  const red = await abrir(page)
 
   await expect(page.getByRole('button', { name: /ejecutar/i })).toHaveCount(0)
   await llenarFondeo(page)
@@ -98,7 +96,7 @@ test('correcto · fondear → autorizar → emitir, con confirmación, clave de 
   await expect(page.getByText('Orden emitida.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Ver la bandeja de desembolsos' })).toBeVisible()
   await capturar(page, 'd4-orden-emitida')
-  expect(errores).toEqual([])
+  afirmarRed(red, [])
 })
 
 test('límite · sin respuesta el botón queda bloqueado durante el envío, se conserva lo escrito y el reintento lleva la MISMA clave', async ({ page }) => {
@@ -113,7 +111,7 @@ test('límite · sin respuesta el botón queda bloqueado durante el envío, se c
     }
     return json(r, 200, { ...FONDEO, estado: 'CON_PENDIENTE', confirmado: d('2500.00'), cubiertoMutual: d('0.00'), pendiente: d('500.00'), esNuevo: false })
   })
-  const errores = await abrir(page)
+  const red = await abrir(page)
   await llenarFondeo(page)
   await page.getByRole('button', { name: 'Revisar y fondear' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Fondear el pozo' }).click()
@@ -128,14 +126,13 @@ test('límite · sin respuesta el botón queda bloqueado durante el envío, se c
   expect(claves).toHaveLength(2)
   expect(claves[1]).toBe(claves[0])
   await capturar(page, 'd6-fondeo-con-pendiente')
-  // El único error esperado es el corte de conexión que esta prueba provoca a propósito.
-  expect(errores.filter((e) => !e.includes('ERR_CONNECTION_RESET'))).toEqual([])
+  afirmarRed(red, [{ estado: 0, metodo: 'POST', ruta: /\/entregas\/pozo-completo$/, motivo: 'corte de conexión provocado por la prueba (sin respuesta)' }])
 })
 
 test('inválido · 422 del contrato va al campo y 403 se dice en castellano, nunca el error crudo', async ({ page }) => {
   await page.route(/\/entregas\/pozo-completo$/, (r) => json(r, 422, { codigo: 'AP-CU22-07', mensaje: 'CRUDO-DEL-SERVIDOR', trazaId: 't' }))
   await page.route(/\/entregas\/[^/]+\/autorizacion$/, (r) => json(r, 403, { codigo: 'AP-SEG-01', mensaje: 'CRUDO-DEL-SERVIDOR', trazaId: 't' }))
-  const errores = await abrir(page)
+  const red = await abrir(page)
   await llenarFondeo(page)
   await page.getByRole('button', { name: 'Revisar y fondear' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Fondear el pozo' }).click()
@@ -152,5 +149,8 @@ test('inválido · 422 del contrato va al campo y 403 se dice en castellano, nun
   await expect(page.getByText('No tenés acceso a esta operación')).toBeVisible()
   await expect(page.getByText('CRUDO-DEL-SERVIDOR')).toHaveCount(0)
   await capturar(page, 'd8-autorizar-sin-acceso')
-  expect(errores).toEqual([])
+  afirmarRed(red, [
+    { estado: 422, metodo: 'POST', ruta: /\/entregas\/pozo-completo$/, motivo: 'rechazo AP-CU22-07 que la prueba provoca' },
+    { estado: 403, metodo: 'POST', ruta: /\/entregas\/[^/]+\/autorizacion$/, motivo: 'sin permiso, provocado por la prueba' },
+  ])
 })

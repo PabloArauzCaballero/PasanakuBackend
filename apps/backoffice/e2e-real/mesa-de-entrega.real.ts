@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { capturar3x2, ingresar, ir, operador, vigilar, type Operador } from './apoyo'
+import { afirmarRed, INGRESO_REAL, vigilarRed, type RespuestaEsperada } from '../e2e/apoyo/red'
+import { capturar3x2, ingresar, ir, operador, type Operador } from './apoyo'
 
 /**
  * EJEC-4 · mesa de entrega (CU-22 + CU-28) contra `identidad` + `entregas` + `aportes` REALES y Postgres local (sin
@@ -12,11 +13,15 @@ import { capturar3x2, ingresar, ir, operador, vigilar, type Operador } from './a
 const E = (n: string) => process.env[n] ?? ''
 const CAPTURAS = '../../docs/trabajo/2026-12-01-ejec4-portal-ciclo/evidencia/capturas'
 const capturar = (page: Page, nombre: string) => capturar3x2(page, CAPTURAS, nombre)
+const rechazo = (estado: number, metodo: string, ruta: RegExp, motivo: string): RespuestaEsperada => ({ estado, metodo, ruta, motivo })
+const FONDEO = /\/entregas\/pozo-completo$/
+const ORDEN = /\/desembolsos$/
+const AUTORIZAR = /\/entregas\/[^/]+\/autorizacion$/
 
 async function sesion(browser: Browser, op: Operador) {
   const ctx = await browser.newContext({ baseURL: 'http://127.0.0.1:4300', viewport: { width: 1280, height: 900 } })
   const page = await ctx.newPage()
-  const red = vigilar(page)
+  const red = vigilarRed(page)
   await ingresar(page, op)
   return { ctx, page, red }
 }
@@ -60,7 +65,11 @@ test('A · fondeo rechazado e idempotente, orden sin autorizar, autorización po
   await capturar(p, '03-fondeo-confirmacion')
   const fallida = p.waitForResponse((r) => r.url().endsWith('/entregas/pozo-completo'))
   await p.getByRole('dialog').getByRole('button', { name: 'Fondear el pozo' }).click()
-  expect((await fallida).status()).toBe(422)
+  const f422 = await fallida
+  expect(f422.status()).toBe(422)
+  // DEFECTO CONOCIDO B1 (backend): «periodo sin obligaciones» llega como AP-CU22-06 («aportes no respondió»). La prueba
+  // fija el código que el servidor manda HOY para detectar cuando se corrija; el texto que ve la persona es el de ese código.
+  expect(((await f422.json()) as { codigo: string }).codigo).toBe('AP-CU22-06')
   await expect(p.getByText('Aportes no respondió: no se fondeó nada.')).toBeVisible()
   await expect(p.getByText('No se pudo confirmar el recaudo')).toHaveCount(0)
   await capturar(p, '04-fondeo-error-del-servidor')
@@ -98,10 +107,8 @@ test('A · fondeo rechazado e idempotente, orden sin autorizar, autorización po
   await expect(p.getByText('La cuenta de destino no existe, no está verificada o sigue en su ventana de enfriamiento')).toBeVisible()
   await capturar(p, '09-orden-cuenta-invalida')
 
-  expect(tes.red.errores.filter((e) => !e.includes('status of 4'))).toEqual([])
-  expect(rie.red.errores.filter((e) => !e.includes('status of 4'))).toEqual([])
-  console.log('respuestas >=400 (tesorería):', JSON.stringify(tes.red.malas))
-  console.log('respuestas >=400 (riesgos):', JSON.stringify(rie.red.malas))
+  afirmarRed(tes.red, [...INGRESO_REAL, rechazo(422, 'POST', FONDEO, 'periodo sin obligaciones'), rechazo(422, 'POST', ORDEN, 'orden sin autorizar y cuenta inexistente')])
+  afirmarRed(rie.red, INGRESO_REAL)
   await tes.ctx.close()
   await rie.ctx.close()
 })
@@ -131,8 +138,8 @@ test('B · orden emitida a la cuenta verificada y repetida sin duplicar', async 
   await expect(p.getByText('Esta entrega ya tiene su orden de desembolso viva')).toBeVisible()
   await capturar(p, '11-orden-repetida')
 
-  expect(tes.red.errores.filter((e) => !e.includes('status of 4'))).toEqual([])
-  console.log('orden', orden.ordenId, '· respuestas >=400:', JSON.stringify(tes.red.malas))
+  afirmarRed(tes.red, [...INGRESO_REAL, rechazo(409, 'POST', ORDEN, 'segunda orden de la misma entrega con otra clave (R-DES-01)')])
+  console.log('orden', orden.ordenId)
   await tes.ctx.close()
 })
 
@@ -146,7 +153,91 @@ test('C · la orden ya viva no se duplica: el 409 real se traduce', async ({ bro
   await expect(p.getByText('Esta entrega ya tiene su orden de desembolso viva')).toBeVisible()
   await expect(p.getByText('Una orden de desembolso viva por entrega')).toHaveCount(0)
   await capturar(p, '11-orden-ya-viva')
-  expect(tes.red.errores.filter((e) => !e.includes('status of 4'))).toEqual([])
-  console.log('respuestas >=400:', JSON.stringify(tes.red.malas))
+  afirmarRed(tes.red, [...INGRESO_REAL, rechazo(409, 'POST', ORDEN, 'la orden ya está viva (R-DES-01)')])
   await tes.ctx.close()
+})
+
+/**
+ * D · Re-ejecutable sobre las semillas de ensayo (`docs/trabajo/2026-12-01-ejec4-portal-ciclo/ensayo/`): todos los estados
+ * reales que se pueden repetir, con el código final y capturas nuevas. No crea nada: los fondeos son idempotentes y los
+ * rechazos no escriben. `MESA_ENTREGA` ya autorizada (por A), `MESA_ENTREGA_BLOQUEADA` con fondeo incompleto.
+ */
+test('D · re-ejecutable: rechazos reales, fondeo idempotente, con pendiente sin autorizar y autorización rechazada', async ({ browser }) => {
+  const tes = await sesion(browser, operador('OP_TES'))
+  const p = tes.page
+  await ir(p, '/operacion/entregas')
+  await expect(p.getByText('No hay un paso de «ejecutar»')).toBeVisible()
+  await capturar(p, 'D01-mesa-inicial')
+  await p.getByRole('button', { name: 'Revisar y fondear' }).click()
+  await expect(p.getByText('Elegí cómo se le paga a quien cobra.')).toBeVisible()
+  await capturar(p, 'D02-fondeo-errores-por-campo')
+
+  const llenar = async (f: Record<string, string>) => {
+    for (const [campo, etiqueta] of [['grupoId', 'Grupo'], ['periodoId', 'Periodo'], ['turnoId', 'Turno'], ['cupoId', 'Cupo'], ['beneficiarioId', 'Beneficiario']]) {
+      await p.getByLabel(etiqueta, { exact: true }).fill(f[campo]!)
+    }
+  }
+  const fondear = async (f: Record<string, string>) => {
+    await llenar(f)
+    await p.getByRole('radio', { name: 'Transferencia bancaria' }).check()
+    await p.getByLabel('Fecha programada').fill('2026-12-29')
+    await p.getByRole('button', { name: /Revisar y fondear|Reintentar el envío/ }).click()
+    const r = p.waitForResponse((x) => FONDEO.test(new URL(x.url()).pathname))
+    await expect(p.getByRole('dialog')).toContainText(f['beneficiarioId']!)
+    return r
+  }
+  // Rechazo real (DEFECTO CONOCIDO B1: el servidor manda AP-CU22-06 para «periodo sin obligaciones»).
+  const r1 = fondear(JSON.parse(E('MESA_FONDEO_SIN_RECAUDO_JSON')))
+  await capturar(p, 'D03-fondeo-confirmacion-con-ids')
+  await p.getByRole('dialog').getByRole('button', { name: 'Fondear el pozo' }).click()
+  const x1 = await r1
+  expect(x1.status()).toBe(422)
+  expect(((await x1.json()) as { codigo: string }).codigo).toBe('AP-CU22-06')
+  await expect(p.getByText('Aportes no respondió: no se fondeó nada.')).toBeVisible()
+  await capturar(p, 'D04-fondeo-error-del-servidor')
+
+  // Límite real: el turno ya fondeado → 200, el mismo fondeo; el pozo cuadra con sus cuatro partes.
+  const r2 = fondear(JSON.parse(E('MESA_FONDEO_JSON')))
+  await p.getByRole('dialog').getByRole('button', { name: 'Fondear el pozo' }).click()
+  expect((await r2).status()).toBe(200)
+  await expect(p.getByText('Este turno ya estaba fondeado')).toBeVisible()
+  await expect(p.getByRole('button', { name: 'Seguir con la autorización' })).toBeVisible()
+  await capturar(p, 'D05-fondeo-idempotente')
+
+  // R4-07 real: un fondeo con faltante no ofrece autorizar.
+  await ir(p, '/operacion/entregas?paso=autorizar')
+  await ir(p, '/operacion/entregas')
+  const r3 = fondear(JSON.parse(E('MESA_FONDEO_CON_PENDIENTE_JSON')))
+  await p.getByRole('dialog').getByRole('button', { name: 'Fondear el pozo' }).click()
+  expect((await r3).status()).toBe(200)
+  await expect(p.getByText('Esta entrega no se autoriza mientras falte plata')).toBeVisible()
+  await expect(p.getByRole('button', { name: 'Seguir con la autorización' })).toHaveCount(0)
+  await capturar(p, 'D06-fondeo-con-pendiente')
+
+  // Orden sobre una entrega bloqueada (AP-CU28-01) y a una cuenta inexistente (AP-CU28-02): al campo, traducidos.
+  await emitir(p, E('MESA_ENTREGA_BLOQUEADA'), E('MESA_CUENTA'))
+  await expect(p.getByText('La entrega todavía no está autorizada')).toBeVisible()
+  await capturar(p, 'D07-orden-sin-autorizar')
+  await emitir(p, E('MESA_ENTREGA'), E('MESA_CUENTA_INEXISTENTE'))
+  await expect(p.getByText('La cuenta de destino no existe, no está verificada o sigue en su ventana de enfriamiento')).toBeVisible()
+  await capturar(p, 'D08-orden-cuenta-invalida')
+
+  // Otra persona (Riesgos) intenta autorizar la entrega bloqueada: AP-CU22-03, al campo.
+  const rie = await sesion(browser, operador('OP_RIE'))
+  await ir(rie.page, `/operacion/entregas?paso=autorizar&entrega=${E('MESA_ENTREGA_BLOQUEADA')}`)
+  await rie.page.getByRole('button', { name: 'Revisar y autorizar' }).click()
+  await expect(rie.page.getByRole('dialog')).toContainText(E('MESA_ENTREGA_BLOQUEADA'))
+  await capturar(rie.page, 'D09-autorizar-confirmacion-con-id')
+  await rie.page.getByRole('dialog').getByRole('button', { name: 'Autorizar la entrega' }).click()
+  await expect(rie.page.getByText('ya no admite el cambio')).toBeVisible()
+  await capturar(rie.page, 'D10-autorizar-rechazada')
+
+  afirmarRed(tes.red, [
+    ...INGRESO_REAL,
+    rechazo(422, 'POST', FONDEO, 'periodo sin obligaciones (B1)'),
+    rechazo(422, 'POST', ORDEN, 'entrega bloqueada (AP-CU28-01) y cuenta inexistente (AP-CU28-02)'),
+  ])
+  afirmarRed(rie.red, [...INGRESO_REAL, rechazo(422, 'POST', AUTORIZAR, 'la entrega bloqueada no admite autorización (AP-CU22-03)')])
+  await tes.ctx.close()
+  await rie.ctx.close()
 })

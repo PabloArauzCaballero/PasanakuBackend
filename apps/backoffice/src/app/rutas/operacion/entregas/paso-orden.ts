@@ -27,6 +27,7 @@ type Id = (typeof IDS)[number]
   template: `
     <h2 class="titulo">{{ t.titulo }}</h2>
     <p class="ayuda">{{ t.ayuda }}</p>
+    <ap-alerta tono="aviso">{{ limites }}</ap-alerta>
     @if (!puede()) { <ap-alerta tono="info">{{ t.sinPermiso }}</ap-alerta> }
     @if (autorizoEstaSesion()) { <ap-alerta tono="aviso">{{ t.segregacion }}</ap-alerta> }
     @if (sinRed()) { <ap-alerta tono="aviso">{{ c.sinConexion }}</ap-alerta> }
@@ -61,15 +62,16 @@ type Id = (typeof IDS)[number]
         </div>
       </form>
     }
-    <ap-dialogo-de-confirmacion [titulo]="t.confirmarTitulo" [descripcion]="t.confirmarTexto" [textoDeConfirmar]="t.confirmar" [textoDeCancelar]="c.cancelar" [cargando]="envio.bloqueado()" [abierto]="envio.dialogoAbierto()" (abiertoChange)="$event || envio.cancelar()" (confirmar)="emitir()" />
+    <ap-dialogo-de-confirmacion [titulo]="t.confirmarTitulo" [descripcion]="textoDeConfirmacion()" [textoDeConfirmar]="t.confirmar" [textoDeCancelar]="c.cancelar" [cargando]="envio.bloqueado()" [abierto]="envio.dialogoAbierto()" (abiertoChange)="$event || envio.cancelar()" (confirmar)="emitir()" />
   `,
   styleUrl: './paso.css',
-  styles: `.enlace { color: var(--brand-texto); font-weight: 600; }`,
+  styles: `.enlace { color: var(--brand-texto); font: var(--t-cuerpo-fuerte); }`,
 })
 export class PasoOrden {
   protected readonly t = textosEntregas.orden
   protected readonly c = textosEntregas.comun
   protected readonly cierre = textosEntregas.cierreAutomatico
+  protected readonly limites = textosEntregas.limitesDelServidor
   protected readonly irADesembolsos = textosEntregas.irADesembolsos
   protected readonly IDS = IDS
   readonly entregaInicial = input<string | null>(null)
@@ -83,6 +85,8 @@ export class PasoOrden {
   protected readonly autorizoEstaSesion = computed(() => !!this.autorizadaPor() && this.autorizadaPor() === this.sesion.sujeto())
   protected readonly valores = Object.fromEntries(IDS.map((id) => [id, signal('')])) as Record<Id, ReturnType<typeof signal<string>>>
   protected readonly glosa = signal('')
+  /** R4-09 · el diálogo repite completos la entrega, el proveedor y la cuenta de destino que se van a mandar. */
+  protected readonly textoDeConfirmacion = computed(() => `${this.t.confirmarTexto} ${IDS.map((id) => `${this.t.campos[id]}: ${this.valores[id]().trim().toLowerCase()}`).join(' · ')}.`)
   protected readonly retenido = signal(false)
   private readonly erroresLocales = signal<Readonly<Record<string, string>>>({})
 

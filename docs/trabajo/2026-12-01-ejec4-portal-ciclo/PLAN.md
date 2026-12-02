@@ -117,3 +117,19 @@ paso persiste, los importes se muestran en decimal exacto con moneda, y ningún 
 | H5.S1.M1 | `BusquedaDeRetiro`: la orden por id recorriendo `listarRetirosEnRevision` (no hay GET por id), 4 estados | correcto/límite (2ª página)/inválido (no está, 500) | `ng test --include='src/app/rutas/operacion/retiros/**/*.spec.ts'` | HECHO (27/27, `evidencia/ux-p-01-unit.txt`) |
 | H5.S1.M2 | `ResumenDeRetiro` + diálogo de confirmación con el neto; la bandeja ya no pasa `state` | E2E por enlace directo | `yarn playwright test retiro-aprobacion --retries=0` | HECHO (2/2, `evidencia/ux-p-01-e2e.txt`, `capturas-ux-p-01/`) |
 | H5.S1.M3 | Step-up en la aprobación del retiro | el servidor exige la evidencia | — | DESCARTADO en este carril: `EntradaAprobacionRetiro` no acepta `evidenciaMfa` (cuerpo cerrado `{desenlace, motivo}`); un step-up solo en el cliente sería una barrera falsa (regla 95.6.1). Requiere cambio de contrato en nucleo-financiero (EJEC-1/2); decidido por esta sesión, informado a la orquestadora |
+
+## H6 — Correcciones de REV-4 (`claude/mvp-rev4-portal`, FAIL sobre 4fb3359c)
+**CA:** Dado el informe REV-4, cuando se corrigen los hallazgos del alcance del front, entonces cada R4 queda corregido con evidencia o declarado con su motivo, y el REPORTE no afirma más que su evidencia.
+**DoD:** gates + E2E contra doble + E2E real re-ejecutable sobre el código final, con red estricta. **Estado:** HECHO
+
+### H6.S1 — Front y pruebas
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | R4-05 · vigilante de red/consola con lista blanca en los dos sentidos (`e2e/apoyo/red.ts`) aplicado a todos los E2E del trabajo; 401/422 del ingreso real explicados | un 4xx no declarado o una esperada ausente hace fallar | `playwright test mesa-de-entrega retiro-aprobacion` + reales D/C/H2 | HECHO |
+| H6.S1.M2 | R4-06/07/09 · total = pozo; con pendiente no se ofrece autorizar; diálogos con los ids completos; ids a ancho completo | specs y capturas | `ng test --include=…/entregas/**` | HECHO (18/18) |
+| H6.S1.M3 | R4-08 · tipografía con tokens `--t-*` | sin `font-size`/`font-weight` literales en lo tocado | grep | HECHO |
+| H6.S1.M4 | R4-01/03 (UI) · aviso en pantalla de lo que el servidor no garantiza + pozo del fondeo de la sesión | visible en autorizar y emitir | capturas D09 | HECHO |
+| H6.S1.M5 | R4-04/10 · ensayo reproducible en `ensayo/` + E2E real D re-ejecutable (2 corridas verdes) + capturas reales sobre el código final | D verde dos veces | `-g "D ·"` ×2 | HECHO |
+| H6.S1.M6 | R4-02 · E2E de retiro por enlace directo sin state: importes, diálogo, Escape sin POST | 0 POST sin confirmar | `playwright test retiro-aprobacion` | HECHO |
+| H6.S1.M7 | R4-11 · prerequisitos de los gates declarados con su salida | archivo de prerequisitos | `evidencia/h4-prerequisitos.txt` | HECHO |

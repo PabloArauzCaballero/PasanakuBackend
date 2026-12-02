@@ -1,3 +1,4 @@
+$ yarn test:front
  Test Files  204 passed (204)
       Tests  1454 passed (1454)
 EXIT=0
