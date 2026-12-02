@@ -1,3 +1,6 @@
+$ git rev-parse --short HEAD   # arbol commiteado
+e7265bbe
+$ COLA=3 bash docs/trabajo/2026-12-01-ejec5-punta-a-punta/evidencia/ci_pasos.sh
 === 5 · generar_ddl.py deja diff vacio
 $ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/
 Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
