@@ -1,6 +1,6 @@
 # Reporte — EJEC1: reembolso con monto no positivo (B-01) y `clave_idempotencia` en tablas de dinero (B-02)
 
-> **AVANCE: 34 / 34 — 100,0 %.** (20 de la primera entrega + 8 de la ronda REV-1 + 6 de la ronda EJ1-N1)
+> **AVANCE: 41 / 41 — 100,0 %.** (20 primera entrega + 8 ronda REV-1 + 6 ronda EJ1-N1 + 7 segunda vuelta REV-1)
 
 - Fecha: 2026-12-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec1-dinero-idempotencia` (base `dev` @ `da44e755`)
 - Peldaño de evidencia alcanzado: `TESTED` en backend (tests dirigidos + regresión de los 5 servicios contra PostgreSQL real, gates de bóveda y deriva en verde). No `VERIFIED`: no se ejercitó el camino HTTP de punta a punta con el servicio levantado ni Kafka real, ni la caída del dependido (regla 98.8.4); ver No cubierto
@@ -21,6 +21,34 @@
 | `garantia.movimiento_fondo` | **Faltaba**; dedupe solo por `eventoId`: el mismo recargo con otro `eventoId` acreditaba dos veces (rojo reproducido) | Columna + `uq_movimiento_fondo_clave` + clave derivada del hecho + captura |
 | `garantia.abono_recuperacion` | Faltaba; **sin escritor** en el código | Columna + `uq_abono_recuperacion_clave` (guarda de esquema) |
 | `entregas.deduccion_entrega` | Faltaba; **sin escritor** en el código (A6) | Columna + `uq_deduccion_entrega_clave` (guarda de esquema) |
+
+## Segunda vuelta de REV-1 (`claude/mvp-rev1-dinero` @ 4adf0334) · 2026-12-02
+
+| ID | Sev. | Qué se hizo | Evidencia |
+|---|---|---|---|
+| REV1-R2-01 | Alta (preexistente) | Reproducido con `svc_tarifas` y `app.rol = RESPONSABLE_RIESGOS` (único rol con `REVERSO_AUTORIZAR` en las semillas): **`notaCreditoId=null`, 1 devolución, 0 notas** — la plata salía sin papel. Arreglo mínimo: `DevolucionRepositorio.facturaDe` lee **esa** factura como sistema (`Datos.comoSistema`, patrón ya usado en `RetencionRepositorio`), dentro de un caso de uso que ya exigió el permiso; **no** se amplió `pol_factura_electronica_titular` (le abriría toda la tabla a ese rol en cualquier lectura). Y la devolución sin factura **falla** con `AP-CU33-03` (`detalle.motivo = SIN_FACTURA`) sin escribir nada (ambigüedad A5). Después: nota emitida (1 devolución, 1 nota). Paso token → `ContextoSesion.rol`: `ComisionesControllerWebTest` con un `Jwt` de `RESPONSABLE_RIESGOS` (spring-security-test, sin firma, conversor y `SesionDeLaPeticion` reales) → el caso de uso recibe ese rol; `ContextoSesion.rol` → `app.rol` lo ejercita `CU33RolRealTest` | `evidencia/H6.S1-r201-nota-credito.txt` |
+| REV1-R2-04 | Baja (preexistente) | Reproducido: 4 `presentarDescargo` simultáneos → **2 descargos**. `presentarDescargo` toma el candado del expediente (`expedientes.bloquear`) → 1 descargo | `evidencia/H6.S2-r204-descargo.txt` |
+| REV1-R2-03 | Baja | Plan de contracción ensayado en una base sembrada con `dev` y migrada (ver abajo). Además el `CHECK` se escribe como «agregar solo si no existe» (`DO $$ … IF NOT EXISTS`): re-aplicar `aplicar.sql` ya no deshace un `VALIDATE` (verificado ×2) y en una base nueva se crean los cuatro `NOT VALID` | `evidencia/H6.S3-ensayo-backfill.txt` |
+| R1-08 | Baja | CU-29 cerrado en la ronda anterior (`detalle.motivo = FONDO_YA_DEVUELTO`). **R1-08b** (registrado, no corregido): `AP-CU19-02` sigue cubriendo 5 significados; separarlo exige códigos nuevos en bóveda y contrato (cambio de contrato de `aportes`) | — |
+| REV1-R2-02 | — | ERP fuera del alcance (instrucción de la orquestadora): no se tocó | — |
+| **EJ1-N2 (ampliado)** | preexistente · `DECISION_REQUIRED` | Con `svc_garantia`, la RLS de `registro_incumplimiento` depende solo de `app.rol`: `PARTICIPANTE` → 0 filas, `ORGANIZADOR` → 0, `BACKOFFICE` → 1. El **imputado no ve su propio expediente**: `presentarDescargo` (que hace el participante) y `resolverDescargo` (permiso `GRUPO_ADMINISTRAR`) fallarían en producción con «Ese expediente no existe». No corregido: decidir quién ve y gestiona un expediente es de negocio/seguridad | `evidencia/H6-ej1n2-rls-expediente.txt` |
+
+### Plan de contracción de `clave_idempotencia` (R2-03, regla 97.3.5), ensayado
+Estado actual (expandir): columna NULL + `UNIQUE` parcial + `CHECK … NOT VALID` → toda fila nueva lleva clave; las
+viejas quedan. En una base sembrada con `dev` y migrada: 7 movimientos de fondo y 1 deducción sin clave.
+1. **Migrar** las tablas que admiten `UPDATE`: `deduccion_entrega` y `devolucion_comision` →
+   `UPDATE … SET clave_idempotencia = 'legado|' || id WHERE clave_idempotencia IS NULL` (no toca importes) →
+   `VALIDATE CONSTRAINT` → **pasa** (ensayado en `deduccion_entrega`). Corre como migración versionada por entorno, no
+   desde `aplicar.sql`.
+2. **No migrable sin decisión**: `movimiento_fondo` y `abono_recuperacion` son append-only (R-AUD-01). El `UPDATE` de
+   backfill lo rechaza la base (`R-AUD-01: movimiento_fondo es append-only`, ensayado). Opciones a decidir: (a) dejar
+   el `CHECK` `NOT VALID` para siempre en esas dos (toda fila nueva igual exige clave); (b) una ventana de migración
+   autorizada que deshabilite el trigger solo para esa columna, con acta (rompe la regla 91.1.3 por diseño). Se
+   recomienda (a). **`DECISION_REQUIRED`**, a confirmar con Pablo.
+3. **Contraer**: recién con todas las filas con clave, `SET NOT NULL` y el `CHECK` sin `NOT VALID` en la fuente.
+- Efecto lateral declarado: `catalogo_de_datos.py` no lee dentro de los bloques `DO`, así que el catálogo de datos ya
+  no lista los `ck_*_clave` como reglas nombradas. El catálogo de errores (`generar_errores.py`, por líneas) sí los
+  sigue mapeando a su R-XXX.
 
 ## Ronda EJ1-N1: candados de fila sin privilegio con el rol real (2026-12-02)
 
@@ -53,7 +81,7 @@ observaciones. Estado de cada hallazgo:
 | ID | Sev. | Qué se hizo | Evidencia |
 |---|---|---|---|
 | R1-01 | Alta (preexistente) | Reproducido ANTES del arreglo, peor que en la revisión: **8 pedidos de Bs 18 con claves distintas sobre un cobro de Bs 18 → 8 filas, Bs 144** por el caso de uso, y **4 filas, Bs 72** con INSERT directo a la base. Arreglo: candado consultivo de transacción por devengo (`pg_advisory_xact_lock`) en `fn_tar_validar_devolucion` (fuente `docs/Restricciones.md` → `extraer_sql.py`) y la MISMA clave en CU-33 antes de calcular el tope. **No se usó `FOR UPDATE`**: con el rol real `svc_tarifas` da `42501 permission denied for table devengo_comision` (UPDATE revocado por append-only). Después: 1 fila y Bs 18.00 en los dos caminos; con `svc_tarifas` el candado se toma y el trigger corre hasta su `R-TAR-11` | `evidencia/H4.S1-r101-carrera.txt` (`CU33TopeConcurrenteTest`, rojo → verde, y `psql` con `SET ROLE svc_tarifas`) |
-| R1-02 | Media | `CHECK (clave_idempotencia IS NOT NULL) NOT VALID` en las 4 tablas (fuente `Restricciones.md`); semillas `seeders/dev/07` y `09` con clave estable y volumen regenerado; 4 fixturas/tests con INSERT directo ahora pasan clave; `EntradaDevolucion` de CU-33 rechaza clave nula o en blanco. Fila nueva sin clave → 23514 en las 4 tablas (con `svc_garantia` en `movimiento_fondo`); semillas mínimos, dev y volumen aplicadas ×2 con exit 0 → 91 + 13 filas, 0 sin clave, 0 duplicadas; `VALIDATE CONSTRAINT` pasaría | `evidencia/H4.S2-r102-check-y-semillas.txt`, `evidencia/H4.S2-S5-tests-dirigidos.txt` |
+| R1-02 | Media | `CHECK (clave_idempotencia IS NOT NULL) NOT VALID` en las 4 tablas (fuente `Restricciones.md`); semillas `seeders/dev/07` y `09` con clave estable y volumen regenerado; 4 fixturas/tests con INSERT directo ahora pasan clave; `EntradaDevolucion` de CU-33 rechaza clave nula o en blanco. Fila nueva sin clave → 23514 en las 4 tablas (con `svc_garantia` en `movimiento_fondo`); semillas mínimos, dev y volumen aplicadas ×2 con exit 0 → 91 + 13 filas, 0 sin clave, 0 duplicadas; `VALIDATE CONSTRAINT` pasaría **solo en una base limpia** (en una ya sembrada falla: ver R2-03) | `evidencia/H4.S2-r102-check-y-semillas.txt`, `evidencia/H4.S2-S5-tests-dirigidos.txt` |
 | R1-03 | Media | `registrarMovimiento` ya no deriva la clave: la recibe del llamador (`IngresoAlFondo.claveDelRecargo/claveDelReverso`, CU-29), la exige (null/blanco → `IllegalArgumentException` sin escribir) y documenta el contrato «vacío = el hecho ya estaba». `FondoRepositorioTest`: sin clave no escribe; misma clave → vacío y 1 fila; misma referencia con claves distintas (dos periodos) → 2 filas | `evidencia/H4.S2-S5-tests-dirigidos.txt` |
 | R1-04 | Media | Web test nuevo: `0.00` → **422 `AP-CU19-02`** (MockMvc, caso de uso mockeado). Afirmaciones del reporte bajadas al peldaño real (tabla de arriba y "Cuadre" de 91.6). El cuadre bajo concurrencia ahora sí está probado (R1-01) | ídem |
 | R1-05 | Baja | El reintento de CU-33 compara monto, `autorizadaPor`, motivo, detalle, forma y reclamo: cualquier diferencia → `AP-CU33-01` | `CU33IdempotenciaTest.rechazaLaClaveConOtroCampo` |
@@ -114,6 +142,13 @@ observaciones. Estado de cada hallazgo:
 | H5.S3.M1 | CU-25 `resolverDescargo` con `svc_garantia`: rojo 42501 → verde | `--tests '*CU25RolRealTest*'` / `'*CU25*'` | FAIL 2/2 → PASS 16/16 · `evidencia/H5.S3-cu25-rol-real.txt` |
 | H5.S4.M1 | Barrido después, regresión, gates, semillas ×2, deriva | ver archivos | 0 sin privilegio; PASS 1678/1678; gates exit 0; `DERIVA: 0` ×2 · `evidencia/H5.S4-*` |
 | H5.S4.M2 | Reporte, push y aviso | `git push` | ver el SHA en el aviso |
+| H6.S1.M1 | REV1-R2-01 reproducido con `svc_tarifas` + `RESPONSABLE_RIESGOS`: devolución sin nota (notas=0) | `integrationTest --tests '*CU33RolRealTest*'` | FAIL 2/2 · `evidencia/H6.S1-r201-nota-credito.txt` |
+| H6.S1.M2 | Nota emitida con ese rol (1 devolución, 1 nota); sin factura → `AP-CU33-03` sin escribir | `--tests '*CU33*'` | PASS · ídem |
+| H6.S1.M3 | Rol del token → `ContextoSesion.rol` (RESPONSABLE_RIESGOS) | `webTest --tests '*ComisionesControllerWebTest*'` | PASS (33/33 junto con CU-33) · ídem |
+| H6.S2.M1 | REV1-R2-04: 4 presentaciones simultáneas → 2 descargos; con candado → 1 | `--tests '*CU25RolRealTest*'` / `'*CU25*'` | FAIL → PASS 17/17 · `evidencia/H6.S2-r204-descargo.txt` |
+| H6.S3.M1 | REV1-R2-03: plan de contracción ensayado; re-aplicar ya no deshace el `VALIDATE` | `psql -f evidencia/H6.S3-ensayo-backfill.sql` + `aplicar.sql` ×2 | `evidencia/H6.S3-ensayo-backfill.txt` |
+| H6.S3.M2 | R1-08 cerrado en CU-29 / R1-08b registrado | — | REPORTE |
+| H6.S4.M1 | Regresión forzada (`--rerun`), gates, deriva, barrido | por servicio | PASS 1682/1682; gates exit 0; `DERIVA: 0`; 0 candados sin privilegio · `evidencia/H6.S4-*` |
 
 ## A medias
 
@@ -245,6 +280,11 @@ Ninguna. (Lo no ejercitado de punta a punta está en **No cubierto**, no se decl
 - **A3** · Clave de `movimiento_fondo` = `tipo|referencia_tipo|referencia_id` (el hecho disparador), no el `eventoId`.
   Decisión técnica: es lo que hace que la republicación de un mismo hecho no duplique. Para `APORTE_PERIODICO` (sin
   escritor en código; las semillas usan `referencia_id` = participante) la clave futura deberá incluir el periodo.
+- **A5** · CU-33 sobre un devengo cobrado **sin factura**: ahora falla (`AP-CU33-03`, `SIN_FACTURA`) en vez de devolver
+  sin nota. La bóveda emite la nota "sobre la factura original" pero su precondición solo exige `COBRADO`. Supuesto
+  conservador (pedido de la orquestadora tras REV1-R2-01): nunca sale la plata sin el papel. Confirmar con Pablo si un
+  devengo cobrado puede quedar sin facturar y cómo se devuelve en ese caso.
+- **A6** · Backfill de `clave_idempotencia` en tablas append-only (R2-03, opción (a) recomendada). Confirmar con Pablo.
 - **A4** · El reintento de CU-33 responde con `disponibleRestante` de **hoy**, no el de la primera respuesta (mismo
   criterio que CU-19).
 - **Decisión** · `retencion_saldo` no lleva columna: sus tres escritores ya son idempotentes por índices únicos aguas

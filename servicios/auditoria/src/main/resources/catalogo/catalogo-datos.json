@@ -23925,8 +23925,7 @@
    },
    "notaDeSistema": "referencia_origen_id polimórfica según el tipo: obligacion_aporte.id (M3) y cobertura_incumplimiento.id (M8). revertida_en permite anular una deducción aplicada por error sin borrar el rastro.",
    "reglas": [
-    "uq_deduccion_entrega_clave",
-    "ck_deduccion_entrega_clave"
+    "uq_deduccion_entrega_clave"
    ],
    "columnas": [
     {
@@ -24058,7 +24057,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de entrega_fondo. La referencian tarifas.cargo_comision. Reglas nombradas: uq_deduccion_entrega_clave, ck_deduccion_entrega_clave.",
+   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de entrega_fondo. La referencian tarifas.cargo_comision. Reglas nombradas: uq_deduccion_entrega_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -31115,8 +31114,7 @@
     "porQue": "Append-only: los abonos no se editan. Si hubo un error, se registra la reversión (revertido_en). Es dinero: la trazabilidad no es opcional."
    },
    "reglas": [
-    "uq_abono_recuperacion_clave",
-    "ck_abono_recuperacion_clave"
+    "uq_abono_recuperacion_clave"
    ],
    "columnas": [
     {
@@ -31325,7 +31323,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de aportes.pago, deuda_participante, entregas.entrega_fondo, identidad.usuario, movimiento_fondo. Reglas nombradas: uq_abono_recuperacion_clave, ck_abono_recuperacion_clave.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de aportes.pago, deuda_participante, entregas.entrega_fondo, identidad.usuario, movimiento_fondo. Reglas nombradas: uq_abono_recuperacion_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,
@@ -37086,8 +37084,7 @@
    },
    "notaDeSistema": "Append-only, con UPDATE/DELETE revocados a nivel de rol. asiento_contable_id → M3: cada movimiento del fondo tiene su contrapartida contable.",
    "reglas": [
-    "uq_movimiento_fondo_clave",
-    "ck_movimiento_fondo_clave"
+    "uq_movimiento_fondo_clave"
    ],
    "columnas": [
     {
@@ -37273,7 +37270,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de fondo_garantia, identidad.usuario, nucleo_financiero.asiento_contable. La referencian abono_recuperacion, cobertura_incumplimiento. Reglas nombradas: uq_movimiento_fondo_clave, ck_movimiento_fondo_clave.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de fondo_garantia, identidad.usuario, nucleo_financiero.asiento_contable. La referencian abono_recuperacion, cobertura_incumplimiento. Reglas nombradas: uq_movimiento_fondo_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -83031,8 +83028,7 @@
     "negocio": "La devolución tipifica el motivo —entrega anulada, error de tarifa, reclamo procedente, falla de servicio— porque cada uno alimenta un indicador distinto: los errores de tarifa son deuda técnica, las fallas de servicio son riesgo operativo, y los reclamos procedentes son el indicador que mira el defensor del consumidor financiero.\n\nLa cuenta por cobrar conecta con la gestión de cobranza (M8), reutilizando toda la maquinaria que ya existe para la mora de aportes."
    },
    "reglas": [
-    "uq_devolucion_comision_clave",
-    "ck_devolucion_comision_clave"
+    "uq_devolucion_comision_clave"
    ],
    "columnas": [
     {
@@ -83240,7 +83236,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cumplimiento.reclamo_cliente, devengo_comision, identidad.usuario, nucleo_financiero.transaccion_billetera. La referencian cumplimiento.reclamo_cliente, nota_credito_debito. Reglas nombradas: uq_devolucion_comision_clave, ck_devolucion_comision_clave.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cumplimiento.reclamo_cliente, devengo_comision, identidad.usuario, nucleo_financiero.transaccion_billetera. La referencian cumplimiento.reclamo_cliente, nota_credito_debito. Reglas nombradas: uq_devolucion_comision_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

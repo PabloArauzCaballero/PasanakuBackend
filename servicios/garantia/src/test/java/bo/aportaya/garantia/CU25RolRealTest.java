@@ -139,4 +139,45 @@ class CU25RolRealTest extends BaseDeGarantia {
         assertThat(subsanados(e.id())).isEqualTo(1);
         assertThat(rechazos).hasSize(HILOS - 1).allSatisfy(r -> assertThat(r).contains("ya fue resuelto"));
     }
+
+    @Test
+    @DisplayName("concurrencia: cuatro presentaciones simultaneas del descargo del mismo expediente dejan UN descargo"
+            + " (REV1-R2-04)")
+    void presentacionesSimultaneas() throws Exception {
+        // Sin SET ROLE: la presenta el imputado (PARTICIPANTE) y con el rol real la RLS de registro_incumplimiento no
+        // le deja ver su propio expediente (EJ1-N2, registrado). Lo que se prueba aca es la carrera del INSERT.
+        UUID usuario = fixtura.usuario();
+        var escenario = fixtura.escenario(usuario);
+        ContextoSesion suyo = contextoDe(usuario);
+        SalidaDeclaracion declarado = transaccion.execute(t -> expedienteCU.declarar(
+                new EntradaDeclaracion("EXP-" + corto(), usuario, escenario.participanteId(), escenario.grupoId(),
+                        escenario.periodoId(), escenario.cupoId(), escenario.obligacionId(), "APORTE_IMPAGO", "GRAVE",
+                        "AUTOMATICO_VENCIMIENTO", Dinero.de("500.00", Moneda.BOB), 30, true, "LOG_SISTEMA",
+                        "Recordatorios acusados", null, null),
+                contextoDe(fixtura.usuario())));
+        var largada = new CountDownLatch(1);
+        var hilos = Executors.newFixedThreadPool(HILOS);
+        try {
+            var futuros = new ArrayList<java.util.concurrent.Future<Object>>();
+            for (int i = 0; i < HILOS; i++) {
+                futuros.add(hilos.submit(() -> {
+                    largada.await();
+                    return transaccion.execute(t -> expedienteCU.presentarDescargo(
+                            new EntradaDescargo(declarado.expedienteId(), "Ya pague", "[]"), suyo));
+                }));
+            }
+            largada.countDown();
+            for (var f : futuros) {
+                f.get();
+            }
+        } finally {
+            hilos.shutdown();
+        }
+
+        int descargos = contar(
+                "SELECT count(*)::int FROM garantia.descargo_participante WHERE registro_id = ?",
+                declarado.expedienteId());
+        System.out.printf("REV1-R2-04 presentaciones simultaneas: descargos=%d%n", descargos);
+        assertThat(descargos).isEqualTo(1);
+    }
 }

@@ -154,8 +154,10 @@ public class CU25DeclararIncumplimiento {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            // REV1-R2-04: con candado del expediente. Sin el, dos presentaciones simultaneas pasaban las dos por
+            // descargoDe vacio y dejaban dos descargos del mismo expediente (reproducido con 4 hilos: 2 descargos).
             var expediente = expedientes
-                    .ver(dsl, entrada.expedienteId())
+                    .bloquear(dsl, entrada.expedienteId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(25, 2), "Ese expediente no existe."));
 
             // AP-CU25-03: lo presenta el afectado, no un tercero.

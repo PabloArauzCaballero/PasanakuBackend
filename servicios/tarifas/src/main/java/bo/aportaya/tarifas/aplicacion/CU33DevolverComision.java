@@ -101,6 +101,14 @@ public class CU33DevolverComision {
             }
 
             var factura = devoluciones.facturaDe(dsl, devengo.id());
+            // REV1-R2-01 · R-TAR-10: la plata y el papel van atados. Sin factura no hay nota que emitir, y devolver
+            // sin ella deja un ingreso declarado que ya no existe: no se devuelve (ambiguedad A5 del PLAN).
+            if (factura.isEmpty()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(33, 3),
+                        "Ese devengo no tiene factura: la devolucion sale con su nota de credito o no sale.",
+                        Map.of("motivo", "SIN_FACTURA"));
+            }
             // AP-CU33-03: una factura emitida offline y sin enviar no admite nota de
             // credito todavia. Primero se envia el documento original; si no, la nota
             // corrige algo que para el servicio de impuestos no existe.
