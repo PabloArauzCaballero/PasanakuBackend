@@ -109,3 +109,28 @@ deja de fallar y P5 pasa **sin** el doble de apertura, con el mayor cuadrado.
 - 2026-12-02 · Pedido de la orquestadora (corrección REV-5 R5-01: el periodo 1 se paga en `PROGRAMADO`; el corte real es
   2..N): se agregó H3.S1.M4 y el paso `P7` al recorrido; el guion del stack pone el cron del trabajo cada minuto solo en su
   override temporal. El diagnóstico de este trabajo ya coincidía (`evidencia/causa-raiz.txt` §6).
+
+## H5 — Observaciones de REV-8 (pedido de la orquestadora, 2026-12-02)
+Fuente: `origin/claude/mvp-rev8-apertura-periodo` @ bbdf961c, `docs/trabajo/2026-12-01-rev8-apertura-periodo/INFORME.md`.
+Alcance ampliado por la orquestadora: el **consumidor** de `periodo_abierto` en `servicios/aportes` (lo mínimo).
+**CA:** Dado un grupo iniciado, cuando `grupos` abre un periodo, entonces en la misma transacción queda un evento
+`grupos.periodo_abierto` en su outbox y `aportes` crea las obligaciones de ese periodo una sola vez aunque el mensaje llegue
+dos veces; y en el recorrido real el periodo 2 se paga sin llamar a `POST /aportes/periodos/{id}/obligaciones`.
+**DoD:** tests dirigidos de productor, pacto y consumidor (con duplicado) en verde; regresión `grupos` y `aportes` con
+`--rerun-tasks`; `ci_pasos.sh` con «FALLOS: ninguno»; recorrido real con P7 sin endpoint manual.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Pacto `contratos/pactos/grupos-aportes-periodo-abierto.json` v1 | el pacto describe tópico, campos, ejemplo y garantías | lo leen las pruebas de M2 y M3 | TODO |
+| H5.S1.M2 | Productor: `grupos.periodo_abierto` por outbox en la misma transacción de cada apertura (periodo 1 al iniciar y 2..N por fecha), con el calendario de `CalendarioDeAportesRepositorio` | un evento por apertura, ninguno si no abre; campos del pacto | `integrationTest --tests '*CU21PeriodoAbiertoEventoTest*'` | TODO |
+| H5.S1.M3 | Consumidor en `aportes`: `ConsumidorDePeriodoAbiertoKafka` + `CU21AbrirCuotaDelPeriodo`, idempotente por `event_id` (`evento_consumido`) y reusando la validación/registro de `GenerarObligacionesDelPeriodo` | correcto 3→3; mismo mensaje 2 veces → 1 vez; otro id → 0 nuevas; inválido (no ABIERTO / sin cupos) → rechazo sin marca | `:servicios:aportes:integrationTest --tests '*CU21CuotaDelPeriodoTest*'` + `test --tests '*PeriodoAbierto*'` | TODO |
+| H5.S1.M4 | R8-03: tope derivado (periodos `PROGRAMADO` con fecha cumplida al empezar) + timeout de transacción configurable | un repositorio que nunca deja de devolver filas corta en el tope y revierte | test «tope» en `CU21AperturaDePeriodosTest` | TODO |
+| H5.S1.M5 | R8-02 + R8-12: MDC `trazaId`, contadores de vueltas/aperturas/fallos y gauge de último éxito, log por vuelta sin PII; test del disparador (éxito y `catch`) | métricas y MDC observables en el test | `test --tests '*AperturaDePeriodosDiariaTest*'` | TODO |
+| H5.S1.M6 | Bajas: R8-05 cron horario, R8-06 `reloj.hoy()` en el inicio, R8-07 `reloj.hoy()` en la apertura, R8-08 UUID de proceso propio, R8-11 doble del reloj que corre todo el calendario | compila y la regresión sigue verde | regresión de M8 | TODO |
+| H5.S1.M7 | Recorrido real: P7 paga la cuota 2 sin el endpoint manual | P7 PASS sin `POST …/obligaciones` del periodo 2 | `python3 scripts/ciclo_central_recorrido.py` ×2 | TODO |
+| H5.S1.M8 | Regresión + CI | `grupos` y `aportes` en verde con `--rerun-tasks`; `ci_pasos.sh` → «FALLOS: ninguno» | salidas pegadas | TODO |
+| H5.S1.M9 | Reporte, push y aviso | REPORTE actualizado, rama publicada | `git ls-remote` | TODO |
+
+Registrados sin cambio: R8-04 (DECISION_REQUIRED, Pablo; la orquestadora lo registra), R8-09 (plataforma, otro dueño),
+R8-10 (comentario en `CU21AbrirPrimeraCuota`, se deja a la sesión de `aportes` para no chocar).

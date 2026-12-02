@@ -1,12 +1,14 @@
 package bo.aportaya.grupos;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.grupos.aplicacion.AperturaDePeriodos;
 import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +35,8 @@ class CU21AperturaDePeriodosTest extends BaseDeInicio {
 
     @BeforeEach
     void prepararApertura() {
-        apertura = new AperturaDePeriodos(new Datos(dsl), new CalendarioDelGrupoRepositorio(), Reloj.delSistema());
+        apertura = new AperturaDePeriodos(
+                new Datos(dsl), new CalendarioDelGrupoRepositorio(), Reloj.delSistema(), new Outbox("grupos"));
     }
 
     @Test
@@ -131,8 +134,9 @@ class CU21AperturaDePeriodosTest extends BaseDeInicio {
     }
 
     @Test
-    @DisplayName("Dado un grupo con el periodo 2 por abrir · Cuando dos replicas corren la apertura a la vez · "
-            + "Entonces el periodo 2 se abre una sola vez")
+    @DisplayName(
+            "Dado un grupo con el periodo 2 por abrir · Cuando dos vueltas corren a la vez (dos hilos y dos "
+                    + "transacciones, sin ShedLock) · Entonces el periodo 2 se abre una sola vez: lo garantiza la precondicion del UPDATE")
     void dosVueltasALaVezAbrenUnaSolaVez() throws Exception {
         UUID grupo = iniciadoConRolReal(LocalDate.now());
         LocalDate dia2 = fechaInicio(grupo, 2);
@@ -158,6 +162,41 @@ class CU21AperturaDePeriodosTest extends BaseDeInicio {
         }
         assertThat(veces).isEqualTo(1);
         assertThat(estados(grupo)).containsExactly("ABIERTO", "ABIERTO", "PROGRAMADO");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un repositorio roto cuyo UPDATE devuelve siempre el mismo periodo sin sacarlo de PROGRAMADO · "
+                    + "Cuando corre la apertura · Entonces corta en el tope (por abrir + 1), falla y no deja nada abierto ni emitido (R8-03)")
+    void unUpdateQueNoAvanzaCortaEnElTope() {
+        UUID grupo = iniciadoConRolReal(LocalDate.now());
+        UUID dos = periodo(grupo, 2);
+        LocalDate dia2 = fechaInicio(grupo, 2);
+        int[] pasadas = {0};
+        var roto = new CalendarioDelGrupoRepositorio() {
+            @Override
+            public List<UUID> abrirLosQueLlegaron(org.jooq.DSLContext d, LocalDate hoy) {
+                pasadas[0]++;
+                return List.of(dos);
+            }
+        };
+        var conRepositorioRoto = new AperturaDePeriodos(new Datos(dsl), roto, Reloj.delSistema(), new Outbox("grupos"));
+        int porAbrir = transaccion.execute(t -> new CalendarioDelGrupoRepositorio().porAbrir(dsl, dia2));
+
+        assertThatThrownBy(() -> transaccion.execute(t -> {
+                    dsl.execute("SET LOCAL ROLE svc_grupos");
+                    return conRepositorioRoto.abrirHasta(
+                            dia2, new Traza(UUID.randomUUID().toString()));
+                }))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("no termino");
+
+        assertThat(pasadas[0]).isEqualTo(porAbrir + 1);
+        assertThat(estados(grupo)).containsExactly("ABIERTO", "PROGRAMADO", "PROGRAMADO");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM grupos.evento_dominio WHERE agregado_id = ? AND tipo = 'grupos.periodo_abierto'",
+                        dos))
+                .isZero();
     }
 
     // --- armado -------------------------------------------------------------------------------------------------
