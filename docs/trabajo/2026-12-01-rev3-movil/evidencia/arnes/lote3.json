@@ -1,0 +1,11 @@
+[
+ {"nombre":"cobrar-datos","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762/cobrar?nombre=Pasanaku%20de%20la%20oficina","esc":{"cobro":"datos"},"full":true,"arbol":true},
+ {"nombre":"cobrar-real404","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762/cobrar?nombre=Pasanaku%20de%20la%20oficina","esc":{"cobro":"real404"},"full":true},
+ {"nombre":"cobrar-error503","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762/cobrar?nombre=Pasanaku%20de%20la%20oficina","esc":{"cobro":"error"},"anchos":[360,1280]},
+ {"nombre":"cobrar-cargando","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762/cobrar?nombre=Pasanaku%20de%20la%20oficina","esc":{"cobro":"datos","lento":60000},"anchos":[360,1280],"espera":6000},
+ {"nombre":"cobrar-sinturno","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762/cobrar?nombre=Pasanaku%20de%20la%20oficina","esc":{"cobro":"sinTurno"},"anchos":[390,768]},
+ {"nombre":"cobrar-pendiente","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762/cobrar?nombre=Pasanaku%20de%20la%20oficina","esc":{"cobro":"pendiente"},"anchos":[390]},
+ {"nombre":"cobrar-disp-error","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762/cobrar?nombre=Pasanaku%20de%20la%20oficina","esc":{"cobro":"lista","disp":"error"},"anchos":[390],"temas":["light"]},
+ {"nombre":"cobrar-sinmoneda","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762/cobrar?nombre=Pasanaku%20de%20la%20oficina","esc":{"cobro":"sinMoneda"},"anchos":[390],"temas":["light"],"full":true},
+ {"nombre":"cobrar-403","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762/cobrar?nombre=Pasanaku%20de%20la%20oficina","esc":{"cobro":"noIntegrante"},"anchos":[390],"temas":["light"]}
+]

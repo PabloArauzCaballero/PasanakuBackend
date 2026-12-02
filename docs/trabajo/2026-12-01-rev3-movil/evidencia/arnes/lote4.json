@@ -1,0 +1,12 @@
+[
+ {"nombre":"crear-grupo","ruta":"/pasanaku/grupos/nuevo","esc":{},"arbol":true},
+ {"nombre":"crear-grupo-abajo","ruta":"/pasanaku/grupos/nuevo","esc":{},"anchos":[360,390],"acc":"await p.mouse.move(180,400); await p.mouse.wheel(0,900); await p.waitForTimeout(1200);"},
+ {"nombre":"detalle-curso","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762?participante=73fdb6d8-85ec-4614-89ee-7f34f9e9ecec&usuario=865a6136-dd05-4094-8b5f-c1a2636001ca&nombre=Pasanaku%20de%20la%20oficina","esc":{"detalle":"curso","cuota":"datos"},"arbol":true},
+ {"nombre":"detalle-curso-real404","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762?participante=73fdb6d8-85ec-4614-89ee-7f34f9e9ecec&usuario=865a6136-dd05-4094-8b5f-c1a2636001ca&nombre=Pasanaku%20de%20la%20oficina","esc":{"detalle":"curso","cuota":"real404"},"anchos":[390]},
+ {"nombre":"detalle-curso-abajo","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762?participante=73fdb6d8-85ec-4614-89ee-7f34f9e9ecec&usuario=865a6136-dd05-4094-8b5f-c1a2636001ca&nombre=Pasanaku%20de%20la%20oficina","esc":{"detalle":"curso","cuota":"datos"},"anchos":[390],"acc":"await p.mouse.move(180,400); await p.mouse.wheel(0,800); await p.waitForTimeout(1200);"},
+ {"nombre":"detalle-conformado","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762?participante=73fdb6d8-85ec-4614-89ee-7f34f9e9ecec&usuario=865a6136-dd05-4094-8b5f-c1a2636001ca","esc":{"detalle":"conformado","cuota":"ninguna"},"anchos":[390,1280]},
+ {"nombre":"detalle-error","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762?participante=73fdb6d8-85ec-4614-89ee-7f34f9e9ecec&usuario=865a6136-dd05-4094-8b5f-c1a2636001ca&nombre=Pasanaku%20de%20la%20oficina","esc":{"detalleError":true},"anchos":[360,768]},
+ {"nombre":"detalle-cargando","ruta":"/pasanaku/grupos/2278637b-4c74-43e7-8e0c-809c6eed4762?participante=73fdb6d8-85ec-4614-89ee-7f34f9e9ecec&usuario=865a6136-dd05-4094-8b5f-c1a2636001ca&nombre=Pasanaku%20de%20la%20oficina","esc":{"lento":60000},"anchos":[360],"espera":2500},
+ {"nombre":"billetera","ruta":"/billetera/inicio","esc":{"cuota":"datos"},"anchos":[360,390,768,1280]},
+ {"nombre":"mi-estado","ruta":"/pasanaku/mi-estado?participante=73fdb6d8-85ec-4614-89ee-7f34f9e9ecec&usuario=865a6136-dd05-4094-8b5f-c1a2636001ca&grupo=2278637b-4c74-43e7-8e0c-809c6eed4762&nombre=Pasanaku%20de%20la%20oficina","esc":{"cuota":"datos"},"anchos":[390,1280]}
+]

@@ -1,0 +1,65 @@
+# Recorrido de la app como Flutter web (REV-3) — salida literal recortada de evidencia/arnes/cap.js
+# App: build web de claude/mvp-ejec3-movil-ciclo @ 90a39346, servida en 127.0.0.1:8090.
+# API: simulado del repo (packages/simulado, :4010) + DOBLE DE RED declarado (evidencia/arnes/doble.js):
+#      respuestas SINTÉTICAS con la forma de grupos.yaml / aportes.yaml / entregas.yaml y de los
+#      contratos PROPUESTOS por EJEC-3 (obligaciones, mi-cobro). El caso «real404» reproduce la respuesta
+#      que da hoy el backend real a esas rutas (404 AP-VAL-05, registrada por EJEC-3); NO es el backend real.
+# Un solo Chromium a la vez; ingreso con cuenta del simulado (MFA del simulado).
+# Formato: <escenario> | consola: <errores> | red: <no-2xx> | posts: <POST interceptados con su Idempotency-Key>
+
+## Ingreso
+404 GET /version            (el simulado no publica /version; ruido conocido)
+200 POST /sesiones ; 200 POST /sesiones (MFA) ; 200 GET /billetera/cuentas/propia?moneda=BOB ; 200 GET /grupos/participaciones
+
+## Aportar (PantallaAportar)
+aportar-cuota | consola: sin errores | red: 404 GET /version | posts: []
+aportar-real404 | consola: sin errores | red: 404 GET /version; 404 GET /aportes/obligaciones/5f0c6a1e-1111-4a2b-9c3d-000000000001 | posts: []
+aportar-error503 | consola: Failed to load resource: ... 503 (Service Unavailable) | red: 503 GET /aportes/obligaciones/... | posts: []
+aportar-sinpendiente | consola: sin errores | red: 404 GET /version | posts: []      ← la cuota llegó SIN `pendiente`: la app pintó «Bs 0,00 · Ya pagaste esta cuota»
+# doble toque mientras envía:
+flt-semantics role=button name="Aportar Bs 500,00, enviando" disabled 358x52
+aportar-enviando | posts: [{"url":"pago","key":"0960e88f-8dbf-47a3-8395-cc908b88c489"}]          ← 1 solo POST
+# 503 y reintento:
+aportar-503-reintento | red: 503 POST /aportes/obligaciones/.../pago-con-saldo | posts: [{"url":"pago","key":"7c4c6fad-b427-4bc9-bd1a-2d892e771bf8"},{"url":"pago","key":"7c4c6fad-b427-4bc9-bd1a-2d892e771bf8"}]   ← misma clave en el reintento; 201 esNuevo=false → «no se cobró dos veces»
+aportar-422-duplicado | red: 422 POST /aportes/obligaciones/.../pago-con-saldo | posts: [{"url":"pago","key":"5bd86fcb-0619-4968-baa4-c277bcb015d2"}]
+
+## Billetera → «Aportar»
+billetera-aportar-tap (cuota legible) → pantalla «Aportar este período» (captura billetera-aportar-tap-390-light.png)
+billetera-aportar-tap-real404 | red: 404 GET /aportes/participantes/73fdb6d8-.../obligaciones-abiertas → pantalla «Tus grupos», sin aviso
+(la URL de web no cambia tras push: hash queda en #/billetera/inicio — UX-M-26, conocido)
+
+## Cobrar mi turno
+cobrar-datos | consola: sin errores | red: 404 GET /version | posts: []
+cobrar-real404 | red: 404 GET /entregas/mi-cobro?grupoId=2278637b-... | posts: []
+cobrar-error503 | red: 503 GET /entregas/mi-cobro?grupoId=...
+cobrar-disp-error | red: 503 GET /cuentas-bancarias/5f0c6a1e-2222-.../disponibilidad   ← la app mostró «Lista para recibir»
+cobrar-sinmoneda | consola: sin errores                                                  ← entrega sin `neto`: «Neto Bs 0,00» + «te llega el pozo entero»
+cobrar-403 | red: 403 GET /entregas/mi-cobro?grupoId=... → «Esta acción todavía no está disponible para tu cuenta» + «Volver a intentar»
+
+## Crear grupo
+crear-grupo-lleno | red: 422 POST /grupos | posts: [{"url":"grupos","body":"{\"nombre\":\"Oficina norte\",\"montoAporte\":{\"monto\":\"500.00\",\"moneda\":\"BOB\"},\"periodicidad\":\"MENSUAL\",\"cupos\":10,\"diaCobro\":5,\"modalidadTurnos\":\"ORDEN_DE_INGRESO\",\"fechaDeInicio\":\"2026-12-09T00:00:00.000\",\"organizadorId\":\"<uuid del simulado>\",\"permitePermutaDeTurnos\":false}","key":"786eb3e8-c80e-4052-aa18-cc12060027a4"}]
+   ← dos toques en «Crear grupo» = 1 POST; `fechaDeInicio` viaja CON HORA (grupos.yaml EntradaGrupo: format: date)
+árbol tras el 422: input role= name="Monto de cada aporte | Con 10 personas, cada turno junta Bs 5.000,00" | flt-semantics role=button name="Cuántas personas 10 personas"
+   ← el mensaje de error visible («Tu etapa permite aportes de hasta Bs 300,00…») NO está en el nombre/descr. accesible
+árbol fecha: flt-semantics role=button name="Elegir en el calendario" 40x40 | role=button name="9" 358x48 | role=button name="Diciembre" 358x48 | role=button name="2026" 358x48
+
+## Detalle / mi aporte / enlace
+detalle-curso | árbol: role=button name="Aportar Bs 500,00 · vence el 5 dic 2026" ; role=button name="Cobrar mi turno" ;
+   role=button name="Ana Q., Firmó, turno 1\nAna Q.\nAna Q.\nCupo 1\nTurno 1" ; group "... 10 de 10 cupos ocupados\n10 de 10 cupos ocupados ..."
+detalle-curso-real404 | red: 404 GET /aportes/participantes/73fdb6d8-.../obligaciones-abiertas → «Pagar mi cuota» apagado, «Todavía no podemos leer tu cuota»
+detalle-error | red: 503 GET /grupos/2278637b-.../detalle → error con referencia y «Volver a intentar»
+enlace-vencido | red: 422 POST /grupos/enlace-del-grupo/consultar → «Este enlace ya no sirve» + «Escanear otro QR»
+
+## Ingreso (UX-M-06, sin cambios en esta rama)
+input role= name="71234567" 366x77 | input role= name="Mínimo 8 caracteres" 366x54
+flt-semantics role=button name="" disabled 358x52  +  flt-semantics role=button name="Ingresar" disabled 358x52   ← botón anidado sin nombre
+
+## Contraste medido sobre las capturas (píxel de fondo dominante vs. píxel de texto más contrastado)
+CTA urgencia claro «Aportar Bs 500,00»: fondo (184,91,19) texto (255,255,255) → 4,62:1
+CTA urgencia oscuro: fondo (239,158,78) texto (58,30,2) → 7,08:1
+motivo bajo botón apagado (claro): 4,88:1
+chip «Espera de seguridad» claro: fondo (254,244,218) texto (170,89,21) → 4,62:1 ; oscuro: 6,75:1
+texto secundario oscuro «Se paga con el saldo…»: 11,2:1
+
+## Procesos al cierre
+mock (:4010) y http.server (:8090) detenidos: curl → 000/000. dockerd iniciado para evaluar el stack real y detenido.
