@@ -41,8 +41,10 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 
 | B-20 | **Contratos de dinero sin step-up ni datos para decidir** (EJEC-4): `EntradaAprobacionRetiro` es un cuerpo cerrado `{desenlace, motivo}` sin `evidenciaMfa`; entregas y desembolsos tampoco exigen step-up (un step-up solo en el cliente sería una barrera falsa, 95.6.1). No hay `GET /billetera/retiros/{id}` y la bandeja no trae cuenta destino, titular ni fecha de cambio de cuenta (91.3.3 enfriamiento). No hay `GET /entregas` con beneficiario, grupo, turno y deducciones (UX-P-06) | EJEC-4 | S1 | EJEC-10 |
 
+| B-36 | **El imputado no puede ver su propio expediente de incumplimiento** (RLS de `registro_incumplimiento`: PARTICIPANTE=0) → `presentarDescargo` falla en producción: debido proceso roto (91.4) | EJEC-1 (EJ1-N2 ampliado) | S1 | EJEC-1 |
+| P-15 | `movimiento_fondo`: el CHECK de clave no se puede validar sobre filas viejas (R-AUD-01 impide el UPDATE): se recomienda dejarlo NOT VALID | decisión | Pablo |
 | B-22 | ERP: `CobranzasRepositorio:63` y `ComprasRepositorio:181` hacen `FOR UPDATE` sin privilegio → 42501 con `svc_erp` (REV-1, 2.ª vuelta) | REV-1 | S2 | EJEC (ERP, próximo lugar) |
-| B-23 | **CU-33 devuelve la comisión SIN nota de crédito** si el rol no es BACKOFFICE/CUMPLIMIENTO/AUDITOR (la RLS oculta la factura y el CU sigue); el único rol con `REVERSO_AUTORIZAR` en semillas es RESPONSABLE_RIESGOS → notas=0 | REV-1 | S1 (fiscal) | EJEC-1 (devuelta) |
+| B-23 | **Corregido por EJEC-1 @ 8b7fe366 (notas=1 con RESPONSABLE_RIESGOS; sin factura → AP-CU33-03 sin escribir), pendiente 3.ª vuelta de REV-1.** **CU-33 devuelve la comisión SIN nota de crédito** si el rol no es BACKOFFICE/CUMPLIMIENTO/AUDITOR (la RLS oculta la factura y el CU sigue); el único rol con `REVERSO_AUTORIZAR` en semillas es RESPONSABLE_RIESGOS → notas=0 | REV-1 | S1 (fiscal) | EJEC-1 (devuelta) |
 
 **Rama `claude/mvp-ejec1-dinero-idempotencia` @ 8f47afcd APROBADA por REV-1 (2.ª vuelta, con observaciones): B-01, B-02, B-09 y B-14 cerradas; B-23 en curso en la misma rama.**
 
