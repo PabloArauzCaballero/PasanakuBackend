@@ -36,6 +36,9 @@ abstract class EscenarioDeDesembolso extends BaseDeEntregas {
         return OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(2);
     }
 
+    /** Quien emite en la prueba (Tesoreria): un operador distinto de quien autorizo. */
+    protected ContextoSesion tesoreria;
+
     protected record Caso(UUID usuario, UUID entregaId, UUID cuentaId, UUID proveedorId, ContextoSesion ctx) {}
 
     /** Una entrega autorizada con cuenta verificada y fuera de enfriamiento. */
@@ -62,7 +65,9 @@ abstract class EscenarioDeDesembolso extends BaseDeEntregas {
         }
 
         UUID entregaId = entregaFondeada(escenario, "TRANSFERENCIA_BANCARIA", ctx);
-        ContextoSesion supervisor = contextoDe(fixtura.usuario());
+        // H9: autorizar y emitir son actos de operador; Riesgos autoriza y Tesoreria (otra persona, R1) emite.
+        ContextoSesion supervisor = deOperador();
+        tesoreria = deOperador();
         transaccion.execute(t -> entregaCU.autorizar(entregaId, null, supervisor));
 
         return new Caso(usuario, entregaId, cuenta.cuentaId(), fixtura.proveedor(), ctx);

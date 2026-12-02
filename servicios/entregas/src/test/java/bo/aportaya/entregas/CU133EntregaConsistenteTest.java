@@ -49,7 +49,7 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
                 UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour'
                 WHERE id = ?""",
                 cuenta.cuentaId());
-        ContextoSesion supervisor = contextoDe(fixtura.usuario());
+        ContextoSesion supervisor = deOperador();
         transaccion.execute(t -> entregaCU.autorizar(fondeo.entregaId(), null, supervisor));
         var orden = transaccion.execute(t -> desembolsoCU.emitir(
                 new EntradaOrden(
@@ -60,7 +60,7 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
                         "des-" + c.e().turnoId(),
                         false,
                         null),
-                c.ctx()));
+                deOperador())); // H9: emite un operador, no el beneficiario
         transaccion.execute(t -> desembolsoCU.anotarRespuesta(
                 new EntradaRespuesta(
                         orden.ordenId(),

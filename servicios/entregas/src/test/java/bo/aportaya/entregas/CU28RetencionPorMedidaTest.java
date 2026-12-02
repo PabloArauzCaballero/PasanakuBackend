@@ -38,7 +38,7 @@ class CU28RetencionPorMedidaTest extends EscenarioDeDesembolso {
 
         // Retenida, dos veces (un reintento del orquestador): las dos se rechazan y nada se mueve.
         for (int intento = 0; intento < 2; intento++) {
-            assertThatThrownBy(() -> transaccion.execute(t -> desembolsoCU.emitir(retenida, c.ctx())))
+            assertThatThrownBy(() -> transaccion.execute(t -> desembolsoCU.emitir(retenida, tesoreria)))
                     .isInstanceOfSatisfying(
                             ErrorDeNegocio.class,
                             e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU28-08"));
@@ -51,8 +51,8 @@ class CU28RetencionPorMedidaTest extends EscenarioDeDesembolso {
                 .isEqualTo(1);
 
         // Liberada: la misma clave emite una sola orden, y el reintento devuelve esa misma orden.
-        SalidaOrden primera = transaccion.execute(t -> desembolsoCU.emitir(libre, c.ctx()));
-        SalidaOrden repetida = transaccion.execute(t -> desembolsoCU.emitir(libre, c.ctx()));
+        SalidaOrden primera = transaccion.execute(t -> desembolsoCU.emitir(libre, tesoreria));
+        SalidaOrden repetida = transaccion.execute(t -> desembolsoCU.emitir(libre, tesoreria));
         assertThat(primera.esNueva()).isTrue();
         assertThat(repetida.esNueva()).isFalse();
         assertThat(repetida.ordenId()).isEqualTo(primera.ordenId());

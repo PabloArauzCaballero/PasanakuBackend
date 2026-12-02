@@ -87,6 +87,19 @@ class DesembolsosControllerWebTest {
         }
 
         @Test
+        @DisplayName(
+                "H9 · una sesion que no es de operador (aunque traiga el permiso) recibe 403 AP-CU28-14, no un 500")
+        void soloOperador() throws Exception {
+            when(cu28.emitir(any(), any()))
+                    .thenThrow(new bo.aportaya.entregas.aplicacion.ActoDeOperador.SoloOperador(
+                            bo.aportaya.plataforma.dominio.CodigoError.de(28, 14)));
+
+            emitir(ORDEN_PEDIDA)
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU28-14"));
+        }
+
+        @Test
         @DisplayName("CU-28 · 200 cuando el reintento devuelve la orden que ya existía")
         void reintento() throws Exception {
             when(cu28.emitir(any(), any()))

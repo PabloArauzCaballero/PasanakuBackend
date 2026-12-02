@@ -203,6 +203,12 @@ abstract class BaseDeEntregas {
                 .entregaId();
     }
 
+    /** Una sesion de OPERADOR (rol BACKOFFICE): la unica que firma autorizar y emitir (H9, REV-13). */
+    protected static ContextoSesion deOperador() {
+        return ContextoSesion.de(
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+    }
+
     protected ContextoSesion contextoDe(UUID usuarioId) {
         return ContextoSesion.de(
                 usuarioId, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));

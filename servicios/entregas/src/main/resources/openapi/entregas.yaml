@@ -32,6 +32,7 @@
 #   AP-CU22-18  PERTENENCIA_NO_CONFIRMADA · grupos no confirmo la participacion de quien consulta su cobro (503, 2.4.0)
 #   AP-CU22-19  NO_ES_INTEGRANTE      · quien consulta su cobro no integra ese grupo (403, 2.4.0)
 #   AP-CU22-20  TITULAR_NO_CONFIRMADO · la lectura del operador no puede registrar a quien afecta (R10-06): no se muestra
+#   AP-CU22-22  SOLO_OPERADOR         · autorizar desde una sesion que no es de operador (403, H9 / REV-13)
 #   AP-CU22-21  CLAVE_DE_OTRO_REFONDEO · la Idempotency-Key ya se uso para refondear otra entrega (R10-05)
 #
 # CU-28 · Emitir la orden de desembolso y ejecutar el intento
@@ -51,6 +52,7 @@
 #   AP-CU28-10  STEP_UP_REQUERIDO     · emitir sin evidenciaMfa (obligatoria desde el fin de la convivencia, 2.3.0)
 #   AP-CU28-11  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, de otro proposito ya usada, o de otro acto, entrega o monto (2.3.0; atada en 2.5.0, R10-03)
 #   AP-CU28-12  CUENTA_NO_ES_DEL_BENEFICIARIO · la cuenta destino no es del beneficiario de la entrega (R10-01, 2.5.0)
+#   AP-CU28-14  SOLO_OPERADOR         · emitir desde una sesion que no es de operador (403, H9 / REV-13)
 #   AP-CU28-13  TITULAR_NO_CONFIRMADO · no se puede confirmar el usuario del titular del cobro: no se paga (R10-01, 2.5.0)
 #   AP-CU22-04  SEGREGACION_INCUMPLIDA · tambien en CU-28 desde 2.3.0: quien autorizo la entrega no emite su orden
 #
@@ -160,6 +162,9 @@ info:
     (`verificacion_ref`, R10-14); las autodeclaradas de antes volvieron a PENDIENTE (correccion generada, con rastro en
     la bitacora). Nueva lectura `consultarEstadoDeLasFirmas` (`GET /desembolsos/estado-de-las-firmas`, R10-16) para
     que el portal muestre por que hoy no se puede autorizar o emitir.
+    (8) REV-13 (M1): autorizar y emitir exigen una sesion de OPERADOR (rol BACKOFFICE) y lo comprueban antes de la
+    base: una sesion de participante, aunque traiga el permiso o una evidencia ADMIN valida, recibe 403 AP-CU22-22 /
+    AP-CU28-14 (antes, un 500 de la politica de fila).
 
 servers:
   - url: /api/v1
@@ -452,7 +457,7 @@ paths:
           # AP-CU22-02 validacion bloqueante · AP-CU22-03 no existe o ya no admite autorizacion
           # AP-CU22-13 sin evidenciaMfa (fin de la convivencia) · AP-CU22-14 evidenciaMfa invalida o ya usada
         '403':
-          description: Sin ENTREGA_AUTORIZAR
+          description: Sin ENTREGA_AUTORIZAR, o AP-CU22-22 SOLO_OPERADOR (la sesion no es de operador, H9)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -579,7 +584,7 @@ paths:
           # AP-CU28-08 retenida por medida · AP-CU22-04 quien autorizo no emite
           # AP-CU28-10 sin evidenciaMfa (fin de la convivencia) · AP-CU28-11 evidenciaMfa invalida o ya usada
         '403':
-          description: Sin ENTREGA_EJECUTAR
+          description: Sin ENTREGA_EJECUTAR, o AP-CU28-14 SOLO_OPERADOR (la sesion no es de operador, H9)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
