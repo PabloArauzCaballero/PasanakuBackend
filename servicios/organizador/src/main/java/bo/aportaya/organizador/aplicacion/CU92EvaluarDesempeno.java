@@ -81,6 +81,16 @@ public class CU92EvaluarDesempeno {
                         "La moneda del limite del nivel (" + entrada.moneda() + ") no es la del organizador ("
                                 + organizador.moneda() + ").");
             }
+            // R7-19 (contrato 1.2.0): un limite sin moneda NO hereda la guardada. Si el organizador ya tiene moneda,
+            // el numero que llega sin la suya no se sabe en que moneda esta: se rechaza en el mismo campo, antes de
+            // escribir. Sin moneda guardada y sin moneda en la entrada (limite inicial del CU-90, DECISION_REQUIRED)
+            // el limite se guarda con la moneda NULL: tampoco se inventa una.
+            if (entrada.moneda() == null && organizador.moneda() != null) {
+                throw new MonedaQueNoCoincide(
+                        "moneda",
+                        "Falta la moneda del limite del nivel: el organizador tiene su limite en "
+                                + organizador.moneda() + ".");
+            }
 
             // AP-CU92-01 · R-ORG-04: una evaluacion por organizador y periodo.
             var previa = desempenos.evaluacionDe(dsl, organizador.id(), entrada.periodo());
@@ -198,7 +208,10 @@ public class CU92EvaluarDesempeno {
             BigDecimal limiteDeMontoDelNivel,
             String moneda) {
 
-        /** Sin {@code moneda}: el limite se guarda sin tocar la moneda del organizador (contrato 1.0.0). */
+        /**
+         * Sin {@code moneda} (contrato 1.0.0). Solo se acepta si el organizador tampoco tiene moneda guardada: el
+         * limite no hereda una moneda que no trajo (R7-19).
+         */
         public EntradaEvaluacion(
                 UUID organizadorId,
                 String periodo,

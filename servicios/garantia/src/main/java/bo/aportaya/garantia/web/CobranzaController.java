@@ -39,9 +39,9 @@ public class CobranzaController implements CobranzaApi {
      * <p>Lo segundo importa tanto como lo primero: una restriccion sin salida es una
      * condena, y quien consulta necesita poder decirle a la persona que hacer.
      */
+    // `montoQueLaLevanta` esta deprecado (1.5.0, R7-20) pero sigue en el contrato: se llena hasta su retiro.
     @Override
     @Permiso("PARTICIPANTE")
-    // `montoQueLaLevanta` esta deprecado (1.5.0, R7-20) pero sigue en el contrato: se llena hasta su retiro.
     @SuppressWarnings("deprecation")
     public ResponseEntity<RestriccionVigente> consultarRestriccion(UUID usuarioId) {
         Traza.marcarCasoDeUso("CU-27", usuarioId.toString());

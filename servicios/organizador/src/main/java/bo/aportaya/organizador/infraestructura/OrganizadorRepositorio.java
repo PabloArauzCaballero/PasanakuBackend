@@ -209,8 +209,10 @@ public class OrganizadorRepositorio {
     }
 
     /**
-     * Mueve el nivel con sus limites. {@code moneda} es la del limite de monto (regla 91.1.2): si llega, se guarda
-     * junto al limite; null deja la moneda guardada como esta (contrato 1.0.0, la moneda es opcional).
+     * Mueve el nivel con sus limites. {@code moneda} es la del limite de monto (regla 91.1.2) y se escribe SIEMPRE junto
+     * al limite: el limite nunca hereda la moneda guardada (R7-19). La precondicion va en la escritura: solo se escribe
+     * si la ficha no tiene moneda o tiene esa misma; con {@code moneda} null, solo si la ficha tampoco tiene (el limite
+     * inicial del CU-90 sin moneda, DECISION_REQUIRED). Si no se cumple, no se escribe nada y devuelve false.
      */
     public boolean cambiarNivel(
             DSLContext dsl,
@@ -220,18 +222,17 @@ public class OrganizadorRepositorio {
             BigDecimal limiteMonto,
             String moneda,
             int versionLeida) {
-        var actualizacion = dsl.update(DSL.table(DSL.name("organizador", "organizador")))
-                .set(DSL.field("nivel", String.class), nivelNuevo)
-                .set(DSL.field("limite_grupos_simultaneos", Short.class), (short) limiteGrupos)
-                .set(DSL.field("limite_monto_administrado", BigDecimal.class), limiteMonto)
-                .set(DSL.field("version", Integer.class), versionLeida + 1);
-        if (moneda != null) {
-            actualizacion = actualizacion.set(DSL.field("moneda", String.class), moneda);
-        }
-        return actualizacion
+        var monedaGuardada = DSL.field("moneda", String.class);
+        return dsl.update(DSL.table(DSL.name("organizador", "organizador")))
+                        .set(DSL.field("nivel", String.class), nivelNuevo)
+                        .set(DSL.field("limite_grupos_simultaneos", Short.class), (short) limiteGrupos)
+                        .set(DSL.field("limite_monto_administrado", BigDecimal.class), limiteMonto)
+                        .set(monedaGuardada, moneda)
+                        .set(DSL.field("version", Integer.class), versionLeida + 1)
                         .where(DSL.field("id", UUID.class)
                                 .eq(id)
-                                .and(DSL.field("version", Integer.class).eq(versionLeida)))
+                                .and(DSL.field("version", Integer.class).eq(versionLeida))
+                                .and(monedaGuardada.isNull().or(monedaGuardada.isNotDistinctFrom(moneda))))
                         .execute()
                 == 1;
     }

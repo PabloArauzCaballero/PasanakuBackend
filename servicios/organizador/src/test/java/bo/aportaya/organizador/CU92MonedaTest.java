@@ -7,6 +7,7 @@ import bo.aportaya.organizador.aplicacion.CU92EvaluarDesempeno.EntradaEvaluacion
 import bo.aportaya.organizador.aplicacion.ConsultarHabilitacion;
 import bo.aportaya.organizador.aplicacion.MonedaQueNoCoincide;
 import bo.aportaya.organizador.dominio.PuntajeDeDesempeno;
+import bo.aportaya.organizador.infraestructura.OrganizadorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.math.BigDecimal;
@@ -102,17 +103,56 @@ class CU92MonedaTest extends BaseDeOrganizador {
 
     @Test
     @DisplayName(
-            "Dado un organizador con su límite en USD · Cuando una evaluación lo baja de nivel sin indicar moneda · Entonces se guarda el límite nuevo y la moneda guardada no cambia")
-    void sinMonedaNoTocaLaGuardada() {
+            "Dado un organizador con su límite en USD · Cuando una evaluación trae el límite del nivel sin indicar moneda · Entonces se rechaza la moneda faltante y no se escribe nada")
+    void sinMonedaConMonedaGuardadaSeRechazaSinEscribir() {
         Caso c = caso();
         fixtura.conMoneda(c.organizadorId(), "USD");
 
-        var salida = transaccion.execute(t -> desempenoCU.evaluar(descenso(c, "2027-05", null), c.ctx()));
+        // Un limite sin moneda no hereda la guardada (regla 91.1.2): no se sabe en que moneda vino el numero.
+        assertThatThrownBy(() -> transaccion.execute(t -> desempenoCU.evaluar(descenso(c, "2027-05", null), c.ctx())))
+                .isInstanceOf(MonedaQueNoCoincide.class)
+                .hasMessageContaining("USD")
+                .extracting(e -> ((MonedaQueNoCoincide) e).campo())
+                .isEqualTo("moneda");
 
-        // El comportamiento de 1.0.0: el descenso se aplica con su limite.
-        assertThat(salida.nivelSugerido()).isEqualTo("APRENDIZ");
-        assertThat(limiteGuardado(c.organizadorId())).isEqualByComparingTo(LIMITE_NUEVO);
-        // Sin moneda en la entrada no se borra ni se reemplaza la que ya estaba.
+        // Nada escrito: ni evaluacion, ni evento, ni cambio de nivel; limite y moneda guardados quedan como estaban.
+        assertThat(contar(
+                        "SELECT count(*)::int FROM organizador.evaluacion_desempeno WHERE organizador_id = ?",
+                        c.organizadorId()))
+                .isZero();
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM organizador.evento_dominio
+                         WHERE tipo = 'organizador.desempeno_evaluado' AND payload->>'organizadorId' = ?
+                        """,
+                        c.organizadorId().toString()))
+                .isZero();
+        assertThat(contar(
+                        "SELECT count(*)::int FROM organizador.organizador WHERE id = ? AND nivel = 'ESTANDAR' AND version = 0",
+                        c.organizadorId()))
+                .isEqualTo(1);
+        assertThat(limiteGuardado(c.organizadorId())).isEqualByComparingTo(new BigDecimal("100000.00"));
+        assertThat(monedaGuardada(c.organizadorId())).isEqualTo("USD");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un organizador con su límite en USD · Cuando se escribe un límite de nivel nuevo sin moneda directo en el repositorio · Entonces la escritura no ocurre y límite y moneda guardados no cambian")
+    void laEscrituraSinMonedaNoHeredaLaGuardada() {
+        Caso c = caso();
+        fixtura.conMoneda(c.organizadorId(), "USD");
+
+        // La precondicion vive en la escritura, no solo en el caso de uso: un llamador que se salte la validacion
+        // tampoco deja un limite nuevo debajo de una moneda que no es la suya.
+        boolean escribio = transaccion.execute(t -> new OrganizadorRepositorio()
+                .cambiarNivel(dsl, c.organizadorId(), "APRENDIZ", 1, LIMITE_NUEVO, null, 0));
+
+        assertThat(escribio).isFalse();
+        assertThat(contar(
+                        "SELECT count(*)::int FROM organizador.organizador WHERE id = ? AND nivel = 'ESTANDAR' AND version = 0",
+                        c.organizadorId()))
+                .isEqualTo(1);
+        assertThat(limiteGuardado(c.organizadorId())).isEqualByComparingTo(new BigDecimal("100000.00"));
         assertThat(monedaGuardada(c.organizadorId())).isEqualTo("USD");
     }
 

@@ -174,8 +174,12 @@ Cuando una evaluación lo baja de nivel con el límite de monto en USD
 Entonces queda guardado el límite nuevo con su moneda USD y la habilitación devuelve USD
 
 Dado un organizador con su límite en USD
-Cuando una evaluación lo baja de nivel sin indicar moneda
-Entonces se guarda el límite nuevo y la moneda guardada no cambia
+Cuando una evaluación trae el límite del nivel sin indicar moneda
+Entonces se rechaza la moneda faltante y no se escribe nada
+
+Dado un organizador con su límite en USD
+Cuando se escribe un límite de nivel nuevo sin moneda directo en el repositorio
+Entonces la escritura no ocurre y límite y moneda guardados no cambian
 
 Dado un organizador con su límite en USD
 Cuando una evaluación trae el límite del nivel en BOB
@@ -185,7 +189,13 @@ Entonces se rechaza la moneda y no se escribe nada
 > **Moneda del límite (2026-12-02, contrato 1.1.0).** `EntradaEvaluacion.moneda` es opcional: si
 > llega, se guarda en `organizador.moneda` junto al límite cuando la evaluación lo aplica; si el
 > organizador ya tiene otra, `400 AP-VAL-01` en el campo `moneda` (sobre de validación de
-> plataforma, no un código del CU) y no se escribe nada. Ausente, la moneda guardada no se toca.
+> plataforma, no un código del CU) y no se escribe nada.
+>
+> **Moneda faltante (2026-12-02, contrato 1.2.0, R7-19).** Ausente, el límite **no hereda** la moneda
+> guardada: si el organizador ya tiene moneda, `400 AP-VAL-01` en el campo `moneda` (mismo sobre) y no
+> se escribe nada. Solo se acepta sin moneda cuando el organizador tampoco tiene (límite inicial del
+> CU-90, DECISION_REQUIRED): el límite queda con moneda NULL, nunca con una supuesta. La precondición
+> también vive en la escritura (`OrganizadorRepositorio.cambiarNivel`).
 
 ## Ver también
 
