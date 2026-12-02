@@ -1,0 +1,10 @@
+# R12-07 sobre f5a42e159 — prueba temporal Rev12MaskPiiTest (worktree, NO commiteada), patrones reales de logback-spring.xml, datos SINTETICOS
+$ ./gradlew :plataforma:comun-web:test --tests "*Rev12MaskPiiTest*" --tests "*PatronDeLogTest*" -i
+REV12 #0 SIN ex: 2026-12-02 03:57:15.573 [Test worker] INFO  rev12 [app=rev12 traza=sin-traza cu= usr=] - sintetico: correo a***@example.com cuenta ****6789 token="[PROTEGIDO]" ci [DOCUMENTO] LP<LF>
+REV12 #0 CON ex: correo en claro=false token en claro=false cuenta en claro=false ci en claro=false ; veces que aparece 'IllegalStateException'=1
+REV12 #1 SIN ex: {"timestamp":"2026-12-02T03:57:15.589Z","servicio":"rev12","nivel":"INFO","hilo":"Test worker","logger":"rev12","trazaId":"","cu":"","usuarioId":"","mensaje":"sintetico: correo a***@example.com cuenta ****6789 token=\"[PROTEGIDO]\" ci [DOCUMENTO] LP","excepcion":""}<LF>
+REV12 #1 CON ex: correo en claro=false token en claro=false cuenta en claro=false ci en claro=false ; veces que aparece 'IllegalStateException'=1
+REV12 #1 CON ex: JSON valido
+REV12 #1 MDC hostil: {"timestamp":"2026-12-02T03:57:15.594Z","servicio":"rev12","nivel":"INFO","hilo":"Test worker","logger":"rev12","trazaId":"x\"}, \"inyectado\":\"si","cu":"","usuarioId":"","mensaje":"hola","excepcion":""}
+BUILD SUCCESSFUL in 8s
+PatronDeLogTest tests="6" failures="0" errors="0"

@@ -1,0 +1,22 @@
+# REV-12 2a pasada sobre f5a42e159 — prueba temporal Rev12SegundaTest (worktree, NO commiteada). Broker apache/kafka:3.8.1 con KAFKA_AUTO_CREATE_TOPICS_ENABLE=false.
+# CON_DLT: topico + .DLT creados (lo que hace crear-topicos.sh con la lista nueva). SIN_DLT: topico sin su .DLT. VENENO: falla SIEMPRE (IllegalStateException), event_id con salto de linea.
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*Rev12SegundaTest*" -i
+REV12 ctx arranca con un topico escuchado SIN DLT (verificador): hasFailed=false
+REV12 verificador.verificar() -> faltan=[rev12.sindlt.cae680af-d29b-489b-b4b8-8286ddc34c19.DLT]
+REV12 CON DLT (como crear-topicos nuevo): procesados detras=[bueno-1] cola_muerta=1.0
+REV12 SIN DLT: procesados detras=null fallo_publicacion=10.0
+REV12 reproceso #1 -> Resultado[republicados=1, estacionados=0] intentos acumulados=6 cola_muerta=2.0
+REV12 reproceso #2 -> Resultado[republicados=1, estacionados=0] intentos acumulados=9 cola_muerta=3.0
+REV12 reproceso #3 -> Resultado[republicados=1, estacionados=0] intentos acumulados=12 cola_muerta=4.0
+REV12 reproceso #4 -> Resultado[republicados=0, estacionados=1] intentos acumulados=12 cola_muerta=4.0
+REV12 reproceso #5 -> Resultado[republicados=0, estacionados=0] intentos acumulados=12 cola_muerta=4.0
+REV12 traza invalida -> MDC trazaId=2386e781-35f3-46c1-a2f4-55ee50c5f082 (== correlation_id: true)
+REV12 outbox con MDC hostil -> metadatos={"trace_id":"8b341250-6062-43b7-ae1f-cb63c5b6363f","tema":"aportaya.prueba.hecho"} (usa correlation_id: true)
+BUILD SUCCESSFUL in 59s
+EXIT=0
+
+# log del verificador al arrancar y WARN del veneno (event_id hostil):
+03:55:56.459 [Test worker] ERROR bo.aportaya.plataforma.mensajeria.VerificadorDeColasMuertas -- faltan 1 cola(s) muerta(s) en el broker: [rev12.sindlt.cae680af-d29b-489b-b4b8-8286ddc34c19.DLT]. Un mensaje que falle en esos topicos DETIENE su particion. Crearlas con despliegue/host/crear-topicos.sh
+03:56:31.176 [org.springframework.kafka.KafkaListenerEndpointContainer#2-0-C-1] WARN bo.aportaya.plataforma.mensajeria.AvisoDeColaMuerta -- cola muerta: topico=rev12.veneno.ff6a1bf7-cd18-4aa8-8f16-4301f6118ae7 particion=0 offset=0 event_id=invalido causa=IllegalStateException
+03:56:31.262 [kafka-producer-network-thread | producer-2] WARN org.apache.kafka.clients.NetworkClient -- [Producer clientId=producer-2] The metadata response from the cluster reported a recoverable issue with correlation id 14 : {rev12.sindlt.cae680af-d29b-489b-b4b8-8286ddc34c19.DLT=UNKNOWN_TOPIC_OR
+03:56:34.993 [Test worker] WARN bo.aportaya.plataforma.mensajeria.ReprocesoDeColaMuerta -- reproceso: rev12.veneno.ff6a1bf7-cd18-4aa8-8f16-4301f6118ae7.DLT particion 0 offset 3 ya se reproceso 3 vez/veces (tope 3): queda ESTACIONADO en la cola muerta para revision manual
