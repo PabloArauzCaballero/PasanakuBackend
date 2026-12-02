@@ -69,7 +69,9 @@ class _Cuota extends StatelessWidget {
         const SizedBox(height: Espacio.s2),
         // Fecha de calendario: `formatearDia`, sin corrimiento de zona.
         Text(
-          TextosDelAporte.vence(Fecha.formatearDia(o.vence)),
+          o.vencida
+              ? TextosDelAporte.vencio(Fecha.formatearDia(o.vence))
+              : TextosDelAporte.vence(Fecha.formatearDia(o.vence)),
           style: Tipo.cuerpo.copyWith(color: Tokens.of(context).text),
         ),
         if (!o.pagada && o.admitePago) ...[

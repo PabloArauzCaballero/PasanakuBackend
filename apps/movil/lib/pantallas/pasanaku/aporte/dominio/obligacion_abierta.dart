@@ -38,6 +38,13 @@ class ObligacionAbierta {
   /// no alcanza para afirmarlo.
   bool get pagada => estado == ObligacionDelParticipanteEstadoEnum.PAGADO;
 
+  /// La fecha ya pasó y sigue debiéndose. P-22 (Pablo, 2026-12-02): una cuota PAGADA cuyo
+  /// aporte se reversa vuelve a PENDIENTE, o a EN_MORA si ya venció; la app no inventa un
+  /// estado «reversada» (el contrato no lo tiene): la muestra como cualquier cuota abierta.
+  bool get vencida =>
+      estado == ObligacionDelParticipanteEstadoEnum.EN_MORA ||
+      estado == ObligacionDelParticipanteEstadoEnum.VENCIDO;
+
   /// «Abiertas» según el contrato: las que todavía se deben pagar.
   bool get admitePago => _abiertas.contains(estado);
 
