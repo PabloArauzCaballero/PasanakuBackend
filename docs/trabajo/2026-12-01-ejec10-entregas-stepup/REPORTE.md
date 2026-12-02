@@ -26,6 +26,32 @@
   - **No** `VERIFIED`: no se levantó el stack con gateway ni el backoffice; la evidencia step-up la firma un **doble
     declarado** de `identidad` (JWKS real por HTTP, regla 65), no `identidad` real.
 
+## H15 — 2026-12-02 (NUBE, EJEC-10 relevo d): REV-10 6.ª pasada (FAIL @f72f4580) — R10-27 (P-25b), R10-28, R10-29, R10-30 y contrato consumidor de R10-26
+
+Plan: `PLAN.md` §H15. Informe: `origin/claude/mvp-rev10-entregas:docs/trabajo/2026-12-02-rev10-entregas/INFORME.md`.
+Entorno: `dockerd` en el contenedor, imágenes desde `mirror.gcr.io` re-etiquetadas, Postgres `ejec10-pg` (127.0.0.1:5433)
+para jOOQ con `sql/aplicar.sql` rc=0; Testcontainers para las pruebas.
+
+| Hallazgo | Estado | Prueba que lo demuestra | Evidencia |
+|---|---|---|---|
+| **R10-28** (Media) desenlace desconocido fallaba abierto | CORREGIDO, TESTED — `FALLIDO` solo para `NO_EJECUTADA` (= `DEFINITIVOS` ∪ `CUENTA_INACTIVA`); todo lo demás, `null` incluido, `TIMEOUT` | `CU28DesenlaceDesconocidoTest` (5: sin código y código no listado → TIMEOUT + ANULACION_PENDIENTE; código escrito distinto → TIMEOUT; CUENTA_CERRADA → FALLIDO/RECHAZADA; CUENTA_INACTIVA → FALLIDO/CANCELADA) | `h15-r28-rojo.txt` (3/5 rojos antes) · `h15-r28-verde.txt` (`*CU28*`+`*CU133*` 96/0) |
+| **R10-27** (Media) RECHAZADA trabada para siempre | CORREGIDO con P-25b, TESTED — re-registrar la misma cuenta RECHAZADA → `EN_REVISION`; un segundo operador (≠ quien rechazó, ≠ titular) decide con el mismo acto step-up; nueva fila append-only con `revisa_a_id`; la anterior intacta | `CU18RevisionPorSegundoOperadorTest` (7: correcto rechazo→revisión→VERIFICADA; límite mismo operador 403 AP-CU18-15, dos revisiones concurrentes → una; inválido sin step-up, VERIFICADA / RECHAZADA sin pedido → 409, la base rechaza al mismo revisor) | `h15-p25b-r29-r30-rojo.txt` (código viejo: 9/11 rojos) · `h15-p25b-r29-r30-verde.txt` (`*CU18*` 40/40) · `h15-p25b-esquema.txt` |
+| **R10-29** (Baja) misma clave concurrente → 409 | CORREGIDO, TESTED — la clave se relee después del `FOR UPDATE` | `CU18VerificacionIdempotenciaTest.mismaClaveConcurrente` (carrera forzada con el lock retenido: `OK:true` + `OK:false`, 1 decisión/bitácora/evento) | ídem |
+| **R10-30** (Baja) replay no atado a actor ni cuerpo | CORREGIDO, TESTED — otra persona u otra decisión con la misma clave → 409 AP-CU18-16 sin efecto | `CU18VerificacionIdempotenciaTest.claveDeOtroOperador` / `claveConOtraDecision` | ídem |
+| **R10-26** (Media) identidad no emite el acto | NO ES DE ESTE CARRIL (EJEC-13). Lado consumidor fijado: pacto `contratos/pactos/identidad-entregas-step-up-verificar-cuenta-destino.json` + prueba de contrato | `StepUpVerificarCuentaDestinoContratoTest` (contractTest 4/4; rojo con el pacto mutado) | `h15-r26-contrato-consumidor.txt` |
+
+- Contrato `entregas` **2.9.0** (changelog (12)): `EN_REVISION` en `SalidaRegistroCuenta.estado` y `MiCobroCuentaDestino.estado`
+  (sin él, el controlador respondía 500 al mapear el enum), 200 documentado en `registrarCuentaDestino`, AP-CU18-15/16.
+  Sin acto step-up nuevo: la revisión usa `VERIFICAR_CUENTA_DESTINO` (documentado en el pacto y en la operación).
+- Esquema por la fuente única: `docs/entidades/04_entregas_fondo.puml` (`revisa_a_id` FK self UQ NULL, `cuenta_destino_id` IDX,
+  `EN_REVISION`), `docs/Restricciones.md` (R-DES-08 ampliado + `uq_verificacion_cuenta_destino_inicial` parcial que
+  reemplaza al único por cuenta), `scripts/modelo.py` (override de FK, `CK_AMPLIADOS`), `scripts/generar_ddl.py`
+  (`COLUMNAS_AGREGADAS`), `scripts/generar_boveda.py` (override). `generar_ddl.py` ×2 idéntico; `aplicar.sql` ×2 rc=0 sobre
+  la base existente; humo 165 OK / 0 FALLA; `verificar_boveda.py` TODO OK.
+- `ci_pasos.sh`: **14/15** en verde; FALLA solo «Catálogo de operaciones sin divergencia» por el espejo generado en
+  `apps/backoffice/.../operaciones.json`, que este lote no puede tocar (prohibido `apps/*`; el commit fue denegado). El
+  parche exacto queda en `evidencia/h15-apps-backoffice-operaciones.patch` (2 líneas: el enum y la descripción).
+
 ## H14 — 2026-12-02 (local detenida → retomada y cerrada en la NUBE): R10-23 TIMEOUT, R10-25, REV-13 B6, P-25
 
 Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas esperadas, código de f7ebd531 con los tests nuevos).
@@ -194,6 +220,10 @@ eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda c
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
+| H15 · espejo generado `apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json` del contrato 2.9.0 (`ci_pasos` «Catálogo de operaciones sin divergencia» en rojo hasta aplicarlo) | BLOQUEADO (alcance: `apps/*` prohibido en este lote) | quien sea dueño de `apps/*` u orquestadora: `git apply evidencia/h15-apps-backoffice-operaciones.patch` o `python3 scripts/generar_catalogo_operaciones.py` |
+| R10-26: identidad emite `VERIFICAR_CUENTA_DESTINO` → `aportaya-entregas` sin monto (también para la revisión P-25b) + prueba de contrato del lado PRODUCTOR contra `contratos/pactos/identidad-entregas-step-up-verificar-cuenta-destino.json` | TODO (EJEC-13) | sin eso nadie verifica ni revisa una cuenta en producción (falla cerrado) |
+| R10-31: identidad documenta `recurso = la orden` para ANULAR_DESEMBOLSO | TODO (EJEC-13) | — |
+| Portal/backoffice: bandeja de cuentas `EN_REVISION` y cliente con el enum nuevo | TODO (`apps/**`) | la sesión del portal |
 | Contrato REAL de cancelación con el proveedor de pagos (hoy el adaptador de producción contesta siempre «no se sabe») | DECISION_REQUIRED (P-14) | Pablo / Tesorería al integrar el proveedor; sin él, una orden que llegó al proveedor queda ANULACION_PENDIENTE |
 | R10-22: identidad emite la evidencia v2 con el acto `ANULAR_DESEMBOLSO` | fuera de este trabajo | EJEC-13 |
 | **Antes de desplegar**: cargar `ENTREGAS_STEP_UP_EXIGIDO_DESDE` y `NUCLEO_STEP_UP_EXIGIDO_DESDE` en Coolify (R10-20: sin ellas los servicios no arrancan) | TODO | quien despliega |
@@ -311,6 +341,10 @@ No hay saltos nuevos. B1 cambia solo cómo `entregas` interpreta la respuesta qu
 ilegible, caída). La evidencia step-up se valida con el JWKS público de `identidad` sin llamarla (contrato `step-up-jwt.md`).
 
 ## No cubierto
+- H15: la corrección de esquema P-25b se aplicó sobre una base existente SIN filas históricas de `verificacion_cuenta_destino` (el índice único viejo no admitía duplicados, así que el cambio de índice no puede fallar por datos; no se ejercitó con filas).
+- H15: la revisión P-25b se probó con el emisor de evidencia DOBLE (identidad real no emite el acto: R10-26); sin gateway ni portal.
+- H15: R10-28 no cambia el reintento automático tras un intento `TIMEOUT` (sigue reintentando y, agotados los intentos, la orden pasa a RECHAZADA y libera la entrega): ver Riesgos.
+- H15: no se regeneró la bóveda de Obsidian (`generar_boveda.py` reescribe notas de otros módulos con deriva previa ajena); `verificar_boveda.py` TODO OK.
 - `identidad` real emitiendo la evidencia (se usó un doble que firma con un JWKS real), gateway y backoffice: no se levantaron.
 - `dart analyze` del cliente Dart (sin SDK).
 - R10-01/R10-06 contra `grupos` REAL: la réplica con `titularUsuarioId` se ejercitó con la fixtura y con el consumidor
@@ -341,6 +375,9 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
 - Prueba de contrato productor de `aportes` para el 422 `AP-CU21-05` (no es mi servicio).
 
 ## Desvíos del plan
+- H15: el pedido de revisión P-25b se modeló como **re-registrar la misma cuenta** (sin endpoint nuevo) para no tocar `apps/*` ni abrir contrato; agregado 200 en `registrarCuentaDestino` y `scripts/verificar_pruebas_web.py` saca la operación de `DIVERGENCIA_DE_ESTADO` (ya coincide).
+- H15: el commit del espejo generado `apps/backoffice/.../operaciones.json` fue denegado (lote sin `apps/*`); se dejó el parche en `evidencia/`.
+- H15: 1.ª corrida `*CU18*` 39/40 — TEST_BUG propio (la aserción de PII miraba también el evento de registro, que lleva el enmascarado por diseño); se acotó al evento de revisión y se agregó una condición (no se debilitó).
 - H11 (`bfb9511e`): se commiteó por error un ejemplo AJENO generado (`packages/simulado/ejemplos/aportes/emitirAvisoDePagoSimulado.json`,
   lo recrea el generador del simulado en cada corrida). Retirado en H13 (`64c1774f`).
 - Agregado `fondeo_entrega.fondeada_por` (expandir, anulable): sin él no había «quién fondeó».
@@ -389,6 +426,9 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
   heredadas de núcleo aprobaban como participante (TEST_BUG); ahora operadores (`BaseDeBilletera.operadorDe`).
 
 ## Riesgos residuales y deuda
+- R10-28 · desde 2.9.0 cualquier código de fallo fuera de `NO_EJECUTADA` (o ninguno) es `TIMEOUT`: más órdenes irán a ANULACION_PENDIENTE (falla cerrado, lo buscado). Riesgo preexistente que esto NO cubre: tras `TIMEOUT` el desembolso se reintenta y, agotados los intentos, la orden pasa a RECHAZADA y libera la entrega aunque el desenlace siga desconocido (posible doble pago si el primero se ejecutó). Proponer a REV-10 como hallazgo aparte.
+- P-25b · un titular puede pedir revisión una y otra vez (cada RECHAZADA admite una revisión, por otro operador que el último que rechazó): sin tope. A confirmar con Pablo.
+- 2.9.0 · `EN_REVISION` es un valor nuevo de enum en dos respuestas: un cliente con enum cerrado sin regenerar falla al leerlo (changelog (12)).
 - R10-18 · el estado `RETENIDA` se agrega a los enumerados de estado de orden (entregas 2.6.0): un consumidor con
   enumerado cerrado que no regenere su cliente puede fallar al leerlo. Declarado en el changelog (9).
 - R10-20 · desplegar esta versión sin cargar las dos variables deja entregas y núcleo sin arrancar (es lo buscado, 90.3.4).
@@ -409,6 +449,10 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
   datos»: no expone nada, pero alguien podría inflar su propio rastro. Lectura del registro sigue reservada.
 
 ## Decisiones y ambigüedades (a confirmar)
+- A17 · P-25b (decisión de Pablo 2026-12-02, recibida en el pedido de la orquestadora): «pedir revisión» = re-registrar la misma cuenta RECHAZADA; revisión por el MISMO endpoint y el MISMO acto `VERIFICAR_CUENTA_DESTINO` · Pablo.
+- A18 · P-25b: el revisor tiene que ser distinto de quien tomó la decisión revisada (la última RECHAZADA), no de todos los que rechazaron antes; sin tope de revisiones · Pablo.
+- A19 · R10-28: sin contrato del proveedor (P-14), «no ejecutada» = `CUENTA_INEXISTENTE`, `CUENTA_CERRADA`, `TITULAR_NO_COINCIDE`, `MONEDA_INCOMPATIBLE` (los `DEFINITIVOS` ya existentes) + `CUENTA_INACTIVA` (grabado FALLIDO en las semillas de volumen); comparación exacta · Tesorería / dueño del proveedor (P-14).
+- A20 · bitácora del pedido de revisión con `origen = API_PUBLICA` (el catálogo no distingue app móvil/web desde el servidor) · dueño de auditoría.
 - A15 · R10-23: «la orden llegó al proveedor» = tiene un intento PENDIENTE o TIMEOUT; sin intento abierto (el proveedor ya
   contestó un fallo) se anula sin preguntarle · Tesorería / dueño del proveedor (P-14).
 - A16 · R10-23: el adaptador de producción contesta «no se sabe» siempre (falla cerrado) hasta que exista el contrato del
