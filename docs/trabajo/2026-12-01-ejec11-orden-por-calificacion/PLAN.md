@@ -166,7 +166,7 @@ sorteo verificable (semilla, compromiso SHA-256 y Fisher-Yates de `SorteoVerific
 la fecha de ingreso ni del número de cupo, y el organizador no tiene posición especial; cualquiera con la semilla, las
 entropías y el plantel recomputa el mismo resultado. Y `grupos.turnos_asignados` lleva `titularUsuarioId` (pacto v2).
 **DoD:** pruebas dirigidas + regresión `grupos` `--rerun-tasks` + `ci_pasos.sh` «FALLOS: ninguno».
-**Estado:** EN CURSO
+**Estado:** A MEDIAS (M1 HECHO; M2 escrito sin integración; M3, B-56 y regresión TODO — ver REPORTE)
 
 Diseño (reuso, sin mecanismo paralelo): al iniciar, dentro de la misma transacción, `grupos` hace UN sorteo de todos los
 cupos OCUPADO con `SorteoVerificable` (semilla de `Ids` como CU-60, entropía = `SnapshotDeSorteo` del plantel,
