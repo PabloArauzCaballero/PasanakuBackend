@@ -854,6 +854,20 @@ ALTER TABLE cierre_diario
 ALTER TABLE liquidacion_ingresos DROP CONSTRAINT IF EXISTS ck_liquidacion_ingresos_moneda;
 ALTER TABLE liquidacion_ingresos
   ADD CONSTRAINT ck_liquidacion_ingresos_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+-- EJEC-7b (B-10, 2026-12-02) · cumplimiento, mismo patron. entorno_prueba_regulado.moneda:
+-- NULL hasta que cumplimiento la cargue con procedencia (dato regulatorio, DECISION_REQUIRED;
+-- no se siembra ni se supone BOB). reclamo_cliente.moneda: la que declara CU-52 junto al monto;
+-- NULL en los de antes y en un monto sin moneda (A-7). reporte_regulatorio.moneda: CU-43 la
+-- escribe con la moneda de lo que suma (monto_equivalente_usd: USD); NULL en los de antes.
+ALTER TABLE entorno_prueba_regulado DROP CONSTRAINT IF EXISTS ck_entorno_prueba_regulado_moneda;
+ALTER TABLE entorno_prueba_regulado
+  ADD CONSTRAINT ck_entorno_prueba_regulado_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+ALTER TABLE reclamo_cliente DROP CONSTRAINT IF EXISTS ck_reclamo_cliente_moneda;
+ALTER TABLE reclamo_cliente
+  ADD CONSTRAINT ck_reclamo_cliente_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+ALTER TABLE reporte_regulatorio DROP CONSTRAINT IF EXISTS ck_reporte_regulatorio_moneda;
+ALTER TABLE reporte_regulatorio
+  ADD CONSTRAINT ck_reporte_regulatorio_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
 
 -- R-BIL-30 · una sola salida por estado (F1.L1.M08). El pago y el reembolso son
 -- append-only (R-AUD-01); su estado cambia agregando una fila de historial. Dos

@@ -99,6 +99,7 @@ public class CU52AtenderReclamo {
                     entrada.categoria(),
                     entrada.producto(),
                     entrada.montoReclamado(),
+                    entrada.monedaDelMonto(),
                     entrada.descripcion(),
                     entrada.canalIngreso(),
                     diasHabilesDeRespuesta,
@@ -248,6 +249,12 @@ public class CU52AtenderReclamo {
                 .isPresent();
     }
 
+    /**
+     * @param moneda OPCIONAL (EJEC-7b, B-10, A-7): ISO-4217 de {@code montoReclamado}. Un monto sin moneda se acepta
+     *     y se guarda con moneda NULL, por compatibilidad con quien todavia no la manda: no se supone BOB. Una moneda
+     *     sin monto tampoco se guarda: no califica ningun importe. El dominio BOB/USD lo cierra
+     *     {@code ck_reclamo_cliente_moneda} en la base.
+     */
     public record EntradaReclamo(
             UUID usuarioId,
             String puntoReclamoCodigo,
@@ -255,7 +262,26 @@ public class CU52AtenderReclamo {
             String producto,
             BigDecimal montoReclamado,
             String descripcion,
-            String canalIngreso) {}
+            String canalIngreso,
+            String moneda) {
+
+        /** La entrada de antes de 1.1.0: sin moneda. */
+        public EntradaReclamo(
+                UUID usuarioId,
+                String puntoReclamoCodigo,
+                String categoria,
+                String producto,
+                BigDecimal montoReclamado,
+                String descripcion,
+                String canalIngreso) {
+            this(usuarioId, puntoReclamoCodigo, categoria, producto, montoReclamado, descripcion, canalIngreso, null);
+        }
+
+        /** La moneda que se guarda: solo si hay un monto al que calificar. */
+        String monedaDelMonto() {
+            return montoReclamado == null ? null : moneda;
+        }
+    }
 
     public record EntradaProrroga(
             UUID reclamoId,

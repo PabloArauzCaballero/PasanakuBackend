@@ -126,6 +126,34 @@ class CumplimientoControllerWebTest {
         }
 
         @Test
+        @DisplayName("CU-02 · los límites nuevos viajan con la moneda de su tope (contrato 1.1.0)")
+        void limitesNuevosConMoneda() throws Exception {
+            when(cu02.ejecutar(any(), any()))
+                    .thenReturn(new CU02ElevarDiligencia.SalidaDiligencia(
+                            UUID.fromString("c1000000-0000-4000-8000-00000000000b"),
+                            "COMPLETA",
+                            java.util.List.of(),
+                            java.util.List.of(
+                                    new CU02ElevarDiligencia.TopeNuevo("APORTE", "700.00", "USD", "SEMANA"),
+                                    new CU02ElevarDiligencia.TopeNuevo("APORTE", "9000.00", "BOB", "ANIO"))));
+
+            mvc.perform(
+                            post("/cumplimiento/usuarios/{id}/diligencia", USUARIO)
+                                    .with(Sesiones.como("ANALISTA_CUMPLIMIENTO"))
+                                    .header("Idempotency-Key", CLAVE)
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content(
+                                            """
+                                    {"nivelDestino":"ESTANDAR","documentos":[],
+                                     "aprobadaPor":"11111111-1111-4111-8111-111111111111"}
+                                    """))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.limitesNuevos[0].monto").value("700.00"))
+                    .andExpect(jsonPath("$.limitesNuevos[0].moneda").value("USD"))
+                    .andExpect(jsonPath("$.limitesNuevos[1].moneda").value("BOB"));
+        }
+
+        @Test
         @DisplayName("CU-03 · declarar PEP es del propio usuario: el analista no declara por él")
         void elAnalistaNoDeclaraPorElUsuario() throws Exception {
             mvc.perform(post("/cumplimiento/usuarios/{id}/pep", USUARIO)
