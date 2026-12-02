@@ -1,4 +1,4 @@
-> **AVANCE: 40 / 41 — 97,6 %.** (1 DESCARTADO: H7.S1.M2, el permiso sobre `recaudo` que contradecía F1.L1.M07. Recorrido integrado: «coincide con lo esperado»; fallos conocidos ajenos: B2, B5 y P6·acreditación).
+> **AVANCE: 45 / 48 — 93,8 %.** H8 (4.ª pasada de REV-8 + B-58) **A MEDIAS, detenido a pedido de la cuenta**: código y dirigidos en verde, CI «FALLOS: ninguno»; faltan regresión completa, recorrido real y escenario en el stack. (1 DESCARTADO: H7.S1.M2.)
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
@@ -57,6 +57,39 @@
 - `AperturaDePeriodosDiaria.java` (nuevo): `@Scheduled` 00:05 `America/La_Paz` + `@SchedulerLock("grupos-apertura-periodos")`,
   apagable con `aportaya.grupos.trabajos.habilitados=false`. El lock ahorra trabajo; la exclusión la da el `UPDATE`.
 - Sin cambios de esquema (no hacen falta), sin cambios en `aportes`, ni en `apps/**`.
+
+## H8 — Cuarta pasada de REV-8 (R8-20, R8-21, R8-22) y B-58 — A MEDIAS (detenido)
+
+Detenido el 2026-12-02 por un pedido de detención recibido de la sesión orquestadora de la cuenta. Rama
+`claude/mvp-ejec8-apertura-periodo` (merge de `origin/claude/nice-mayer-29szbv` @ `f172dcdc` al abrir).
+
+### Completado (H8)
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H8.S1.M1 | `grupos.periodo.cuotas_confirmadas` / `cuotas_confirmadas_en` (puml + `COLUMNAS_AGREGADAS`) | `generar_ddl.py` + `aplicar.sql` HEAD→nueva ×2 + `h8_deriva.py` | exit 0 ×2, «DERIVA: ninguna» (26 tablas), jOOQ con las 2 columnas — `evidencia/h8-esquema-x2.txt` |
+| H8.S1.M2 | R8-20: la reconciliación compara el CONTEO de aportes con los cupos ocupados; menos → re-aviso (aportes genera solo las faltantes) | `:servicios:grupos:integrationTest --tests '*CU21ReconciliacionDeCuotasTest*'` | 7/7 PASS — `evidencia/h8-dirigidos-grupos.txt` |
+| H8.S1.M3 | R8-21: marca de confirmado; régimen = 0 consultas; cupos cambian → vuelve a preguntar; plazo medido (temporizador) y corte ordenado | mismo + `ReconciliacionDeCuotasDePeriodosTest` | 7/7 y 4/4 (×3) PASS |
+| H8.S3.M1 | B-58 grupos: admisibilidad 1.1.0 con `grupoNombre`/`periodoNumero` solo al titular y de su grupo | `--tests '*CU21RotuloDelPeriodoTest*'` | 3/3 PASS |
+| H8.S3.M2 | B-58 aportes: `aporte_cobrado` lleva el rótulo; pacto v2 compatible; D-5 = `usuarioId` ya publicado | `CU21EventoDeAporteTest`, `HechosDeGruposPorHttpTest`, web, `ConsumidorDeAportesKafkaTest` (núcleo) | 6/6, 11/11, 35/35, 4/4 PASS — `evidencia/h8-dirigidos-aportes.txt` |
+
+### A medias (H8)
+#### H8.S2.M1 — R8-22 espejo exacto en el guion
+- Qué anda: `espejo_exacto()` exige un solo contra-asiento con mismas cuentas/moneda e importes invertidos; la espera usa `origen_id = tx AND glosa LIKE 'Reversa:%'`. Prueba sin stack 6/6 PASS (`evidencia/h8-r8-22-espejo.txt`).
+- Qué no anda / falta: no se corrió en el stack real (recorrido completo).
+- Dónde quedó: `scripts/ciclo_central_recorrido.py` (también nuevo veredicto `B-58·rotulo`), sintaxis válida.
+#### H8.S4.M1 — Gates, recorrido, aviso
+- Qué anda: `ci_pasos.sh` «FALLOS: ninguno» (`evidencia/h8-ci-pasos.txt`, en el commit previo a `08e64550`).
+- Qué no anda: 1.ª regresión `--rerun-tasks`: `grupos` ArchUnit `laWebNoTieneReglas` FAIL (PRODUCT_BUG de capas en B-58: la web leía un record de infraestructura) → corregido en `08e64550` (`Consultas.Rotulo`), **sin re-verificar**; `aportes` jacoco FAIL porque el comando no incluía `integrationTest` (ENVIRONMENT del comando). La 2.ª corrida (con `integrationTest`) fue DETENIDA a pedido antes de terminar.
+- Qué falta exactamente: (1) `./gradlew --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:aportes:integrationTest :servicios:aportes:check`; (2) re-correr `ci_pasos.sh` sobre `08e64550`; (3) `bash despliegue/ensayos/ciclo_central_stack.sh` + `python3 scripts/ciclo_central_recorrido.py` (Reversa con espejo exacto y `B-58·rotulo`); (4) `evidencia/h8_escenario_cobertura_parcial.sh`; (5) aviso a la orquestadora con SHA.
+- Dónde quedó: rama `claude/mvp-ejec8-apertura-periodo` @ `08e64550`, compila.
+
+### Riesgos, desvíos y decisiones (H8)
+- DECISION_REQUIRED (Pablo): cupo que pasa a OCUPADO a mitad de periodo — con H8 recibe la cuota del periodo en curso en la siguiente vuelta.
+- Riesgo: una cuota ANULADA con su cupo aún OCUPADO deja el periodo «incompleto» y se re-avisa cada vuelta (visible en el gauge `periodos_abiertos_incompletos`).
+- Riesgo: un periodo confirmado no se vuelve a preguntar; si aportes perdiera una cuota DESPUÉS de confirmar (no hay camino que borre), nadie lo ve.
+- Generados regenerados con su generador: catálogo de operaciones (incluye `apps/backoffice/.../operaciones.json`, autorización de la ronda 3) y catálogo de datos (por las columnas nuevas).
+- Gauges con referencia fuerte: una prueba leyó NaN por GC (TEST_BUG de fragilidad).
+- No se abrió PR: las instrucciones de esta sesión prohíben crear PR sin pedido explícito de la persona usuaria; el estado queda en este reporte y en la rama.
 
 ## H7 — Tercera pasada de REV-8 (`a5decaa0`) e integración
 
