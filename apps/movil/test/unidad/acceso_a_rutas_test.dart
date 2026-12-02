@@ -88,12 +88,13 @@ void main() {
   });
 
   test('estado desconocido no deja pasar rutas privadas', () {
+    // UX-M-26: va al ingreso, pero recordando adónde se quería ir.
     expect(
       decidirRuta(
         estado: EstadoDeSesion.desconocida,
         destino: Uri.parse('/billetera/inicio'),
       ),
-      '/ingreso',
+      startsWith('/ingreso?volver='),
     );
     expect(
       decidirRuta(
@@ -102,6 +103,38 @@ void main() {
       ),
       isNull,
     );
+  });
+
+  test('UX-M-26: un enlace directo sobrevive a restaurar la sesión', () {
+    const pedido = '/pasanaku/mi-estado';
+    final alIngreso = decidirRuta(
+      estado: EstadoDeSesion.desconocida,
+      destino: Uri.parse(pedido),
+    );
+    expect(alIngreso, isNotNull);
+    expect(Uri.parse(alIngreso!).queryParameters['volver'], pedido);
+    // La sesión se restauró: el ingreso lleva al pedido, no al inicio.
+    expect(
+      decidirRuta(
+        estado: EstadoDeSesion.activa,
+        destino: Uri.parse(alIngreso),
+      ),
+      pedido,
+    );
+  });
+
+  test('UX-M-26: `volver` no abre rutas externas ni públicas', () {
+    const ajenos = ['//malo.example', 'https://malo.example', '/portada'];
+    for (final volver in ajenos) {
+      expect(
+        decidirRuta(
+          estado: EstadoDeSesion.activa,
+          destino: Uri(path: '/ingreso', queryParameters: {'volver': volver}),
+        ),
+        '/billetera/inicio',
+        reason: volver,
+      );
+    }
   });
 
   test(
