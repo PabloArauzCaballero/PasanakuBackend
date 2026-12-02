@@ -67,7 +67,7 @@ real antes/después · `verificar_boveda.py` y `verificar_seguridad.py` exit 0.
 ### H1.S3b — Ampliación pedida por la orquestadora (2026-12-02 00:34/00:43): política de lectura del titular
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M5 | `snapshot_reputacion` en `lectura_por_titular` (`docs/Restricciones.md` R-SEG-03 → `extraer_sql.py`): el titular ve su foto, otro usuario no, y el titular no la escribe | con `svc_transparencia` y sesión PARTICIPANTE: titular 1 fila, otro 0, INSERT del titular rechazado | `gradlew :servicios:transparencia:integrationTest --rerun --tests '*CU71SnapshotTitularRolRealTest'` rojo antes / verde después | EN CURSO |
+| H1.S3.M5 | `snapshot_reputacion` en `lectura_por_titular` (`docs/Restricciones.md` R-SEG-03 → `extraer_sql.py`): el titular ve su foto, otro usuario no, y el titular no la escribe | con `svc_transparencia` y sesión PARTICIPANTE: titular 1 fila, otro 0, INSERT del titular rechazado | `gradlew :servicios:transparencia:integrationTest --rerun --tests '*CU71SnapshotTitularRolRealTest'` rojo antes / verde después | HECHO — evidencia/h1s3m5-snapshot-titular-rol-real.txt (antes: titular 0 filas; después 3/3) · h1s3m5-aplicar-deriva-gates.txt |
 
 ### H1.S4 — cola_envio: orden envío/commit (96.3.4)
 | ID | Microtarea | CA | DoD | Estado |
@@ -78,7 +78,7 @@ real antes/después · `verificar_boveda.py` y `verificar_seguridad.py` exit 0.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S5.M1 | Verificadores del repo | exit 0 | `python3 scripts/verificar_boveda.py` · `python3 scripts/verificar_seguridad.py` | HECHO — evidencia/h1s5m1-verificadores.txt (EXIT=0 ambos; 7 avisos preexistentes, iguales en dev) |
-| H1.S5.M2 | Regresión de los 4 módulos tocados por tests | suites en verde (o fallos preexistentes clasificados contra `dev`) | `gradlew :servicios:<x>:test` uno por vez | TODO |
+| H1.S5.M2 | Regresión de los 4 módulos tocados por tests | suites en verde (o fallos preexistentes clasificados contra `dev`) | `gradlew :servicios:<x>:test` uno por vez | HECHO — evidencia/h1s5m2-regresion.txt (1102 tests, 0 fallos) + re-corrida de transparencia tras ATQ-7 |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
