@@ -112,7 +112,7 @@ la misma clave no reordena; si `transparencia` no responde, el inicio falla con 
 | H4.S1.M3 | `CU137AsignarOrdenPorCalificacion` dentro del inicio: turnos + foto + `turnos_asignados` | criterios del CU en verde | `CU137AsignarOrdenPorCalificacionTest` 6/6 + `CU137FallosYPrivacidadTest` 7/7 | HECHO |
 | H4.S1.M4 | Fallo limpio: transparencia caída o plantel que cambió | `AP-CU137-01`/`-02`, grupo sigue ABIERTO, 0 turnos/periodos/eventos | mismo test | HECHO |
 | H4.S1.M5 | Grupos ya sorteados intactos | turnos `SORTEO` no cambian, sin foto, sin consulta | mismo test | HECHO |
-| H4.S1.M6 | Alta de grupo con `modalidad_turnos = 'POR_REPUTACION'` | CU-20 guarda POR_REPUTACION | `integrationTest --tests '*CU20Test*'` 21/21 | HECHO (`evidencia/h4-cu20-modalidad.txt`) |
+| H4.S1.M6 | Alta de grupo con `modalidad_turnos = 'POR_REPUTACION'` | CU-20 guarda POR_REPUTACION | `CU20ModalidadTest` 1/1 | HECHO (`evidencia/h6-regresion.txt`) |
 | H4.S1.M7 | *(agregada en ejecución, A6)* La última firma ya no conforma el grupo | firma deja ABIERTO, sin periodos ni turnos; el inicio asigna turnos | `CU69FirmaYSorteoTest` 5/5, `CU69AceptacionDelReglamentoTest` | HECHO (regresión) |
 
 ## H5 — Contrato `grupos.yaml`: el integrante ve el orden y su propia calificación
