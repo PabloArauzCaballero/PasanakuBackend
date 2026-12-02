@@ -11,9 +11,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.inversiones.aplicacion.CU127ComisionPorResultado;
 import bo.aportaya.inversiones.aplicacion.CU129SimularCaja;
 import bo.aportaya.inversiones.aplicacion.VistaCorrida;
 import bo.aportaya.inversiones.aplicacion.VistaDistribucion;
+import bo.aportaya.inversiones.dominio.OrigenDatos;
 import bo.aportaya.inversiones.dominio.SimulacionDeCaja;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -29,6 +31,8 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 
@@ -198,6 +202,36 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
                 .andExpect(jsonPath("$.distribuciones[0].estado").value("CONCILIADA"))
                 .andExpect(jsonPath("$.distribuciones[0].retencion.monto").value("13.00"))
                 .andExpect(jsonPath("$.distribuciones[0].interesNeto.monto").value("87.00"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"BOB", "USD"})
+    @DisplayName("CU-127 · los precios por cuota de la comision estimada viajan con la moneda de la posicion")
+    void comisionConMoneda(String moneda) throws Exception {
+        when(cu127.estimar(eq(POSICION), any()))
+                .thenReturn(new CU127ComisionPorResultado.VistaComision(
+                        POSICION,
+                        new BigDecimal("100.000000"),
+                        new BigDecimal("112.000000"),
+                        LocalDate.of(2026, 10, 12),
+                        new BigDecimal("110.000000"),
+                        new BigDecimal("0.100000"),
+                        new BigDecimal("200.00"),
+                        new BigDecimal("20.00"),
+                        new BigDecimal("111.800000"),
+                        new BigDecimal("111.800000"),
+                        new BigDecimal("0.00"),
+                        moneda,
+                        OrigenDatos.SINTETICO,
+                        "El rendimiento no esta garantizado."));
+
+        mvc.perform(get("/inversiones/posiciones/{id}/comision", POSICION)
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.valorCuota").value("112.000000"))
+                .andExpect(jsonPath("$.cuotaNetaEstimada").value("111.800000"))
+                .andExpect(jsonPath("$.moneda").value(moneda))
+                .andExpect(jsonPath("$.comisionEstimada.moneda").value(moneda));
     }
 
     @Test

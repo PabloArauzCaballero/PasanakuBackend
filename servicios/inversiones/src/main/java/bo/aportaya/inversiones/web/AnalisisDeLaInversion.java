@@ -80,6 +80,7 @@ class AnalisisDeLaInversion {
         s.setPosicionId(v.posicionId());
         s.setCuotas(seis(v.cuotas()));
         s.setValorCuota(seis(v.valorCuota()));
+        s.setMoneda(SalidaComision.MonedaEnum.fromValue(v.moneda()));
         s.setFechaValor(v.fechaValor());
         s.setMarcaMaximaPrevia(seis(v.marcaMaximaPrevia()));
         s.setTasa(seis(v.tasa()));
