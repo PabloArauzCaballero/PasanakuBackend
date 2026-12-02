@@ -749,9 +749,78 @@ class Detener(Exception):
     """Un paso del que dependen los siguientes no cerro: el resto queda BLOCKED con esta causa."""
 
 
+def paso7_periodo2(prep: dict) -> None:
+    """P7 · EJEC8 (B-15): el periodo 2 lo abre el TRABAJO PROGRAMADO real de grupos (AperturaDePeriodosDiaria), aportes genera
+    sus obligaciones y los tres cupos pagan la cuota 2 con Idempotency-Key, con duplicado, invalido y mayor.
+
+    DOBLE DECLARADO (regla 65), solo del reloj: la fecha_inicio del periodo 2 se adelanta a hoy (America/La_Paz). El trabajo
+    corre con el cron que fija el guion del stack para el ensayo (cada minuto); la transicion la hace el servicio, no el guion."""
+    B.linea("\n## P7 · periodo 2: apertura por el trabajo programado real + aportes de la cuota 2")
+    gid, per2, per3 = CTX["grupo"], CTX["periodos"][1], CTX["periodos"][2]
+    tok_adm = CTX["tok_adm"]
+    antes = uno(f"SELECT estado FROM grupos.periodo WHERE id = '{per2}'")
+    sql(f"UPDATE grupos.periodo SET fecha_inicio = (now() AT TIME ZONE 'America/La_Paz')::date WHERE id = '{per2}' AND estado = 'PROGRAMADO'")
+    B.linea(f"  DOBLE del reloj: periodo 2 ({antes}) fecha_inicio -> hoy; se espera al trabajo programado real")
+    est2 = esperar(f"SELECT estado FROM grupos.periodo WHERE id = '{per2}'", lambda v: v == "ABIERTO", 150)
+    B.linea(f"  periodo 2 tras el trabajo: {est2}")
+    if est2 != "ABIERTO":
+        B.veredicto("P7", "FAIL", f"el trabajo programado no abrio el periodo 2 en 150 s (estado {est2})")
+        raise Detener()
+    gen = http("POST", f"/aportes/periodos/{per2}/obligaciones", token=tok_adm, idem=True, etiqueta="CU-21 generar obligaciones periodo 2")
+    gen2 = http("POST", f"/aportes/periodos/{per2}/obligaciones", token=tok_adm, idem=True, etiqueta="LIMITE generar otra vez periodo 2")
+    inv3 = http("POST", f"/aportes/periodos/{per3}/obligaciones", token=tok_adm, idem=True, etiqueta="INVALIDO periodo 3 (PROGRAMADO)")
+    obls = {o["titularParticipanteId"]: o for o in (gen.get("obligaciones") or [])}
+    part_por_usuario = dict(sql(f"SELECT usuario_id, id FROM grupos.participante WHERE grupo_id = '{gid}'"))
+    marca = uno("SELECT coalesce(max(numero), 0) FROM nucleo_financiero.asiento_contable")
+    pagos, dup = [], None
+    for nombre, tk, uid in CTX["miembros"]:
+        o = obls.get(part_por_usuario.get(uid))
+        if not o:
+            B.linea(f"  {nombre}: sin obligacion del periodo 2"); continue
+        oid = o["obligacionId"]
+        pend = uno(f"SELECT saldo_pendiente FROM aportes.obligacion_aporte WHERE id = '{oid}'")
+        cid = http("GET", "/billetera/cuentas/propia?moneda=BOB", token=tk, etiqueta=f"billetera de {nombre}").get("cuentaId")
+        k = str(uuid.uuid4())
+        monto = {"monto": "100.00", "moneda": "BOB"}
+        cot = http("POST", "/billetera/cotizaciones", token=tk, idem=k, cuerpo={"operacion": "RECARGA", "cuentaBilleteraId": cid, "monto": monto},
+                   etiqueta="cotizar recarga")
+        rec = http("POST", "/billetera/recargas", token=tk, idem=k, cuerpo={"cuentaBilleteraId": cid, "monto": monto, "medio": "QR",
+                   **({"cotizacionId": cot.get("cotizacionId")} if cot.get("cotizacionId") else {})}, etiqueta="CU-11 recarga")
+        http("POST", f"/recargas-de-prueba/{rec.get('ordenRecargaId')}/pago", token=tk, idem=True, etiqueta="pagar QR de prueba (doble)")
+        kp = str(uuid.uuid4())
+        cuerpo = {"monto": {"monto": pend, "moneda": "BOB"}, "canal": "BILLETERA_MOVIL", "referenciaProveedor": "ciclo2-" + kp[:8]}
+        pg = http("POST", f"/aportes/obligaciones/{oid}/pagos", token=tk, idem=kp, cuerpo=cuerpo, etiqueta=f"CU-21 aporte cuota 2 de {nombre}")
+        pagos.append((nombre, oid, pg))
+        if dup is None:
+            dup = (pg, http("POST", f"/aportes/obligaciones/{oid}/pagos", token=tk, idem=kp, cuerpo=cuerpo, etiqueta="DUPLICADO misma clave"), oid)
+    esperar(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE numero > {marca}",
+            lambda v: v is not None and int(v) >= len(pagos), 45)
+    asientos = mayor_desde(marca, "asientos generados por P7 (cuota 2)")
+    cobrado = uno(f"""SELECT coalesce(sum(m.haber),0) FROM nucleo_financiero.asiento_contable a
+                        JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id
+                        JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id
+                       WHERE c.codigo = '2.1.02' AND a.glosa IN (SELECT 'Aporte cobrado, pago ' || p.id FROM aportes.pago p
+                             JOIN aportes.obligacion_aporte o ON o.id = p.obligacion_id WHERE o.periodo_id = '{per2}')""")
+    objetivo = uno(f"SELECT coalesce(sum(monto_esperado),0) FROM aportes.obligacion_aporte WHERE periodo_id = '{per2}'")
+    p0, pdup, oid0 = dup if dup else (None, None, None)
+    filas = uno(f"SELECT count(*) FROM aportes.pago WHERE obligacion_id = '{oid0}'") if oid0 else None
+    est3 = uno(f"SELECT estado FROM grupos.periodo WHERE id = '{per3}'")
+    pagados = sum(1 for *_, pg in pagos if pg.estado in (200, 201) and pg.get("estadoObligacion") == "PAGADO")
+    ok = (gen.estado == 200 and gen.get("creadas") == len(CTX["miembros"]) and gen2.estado == 200 and gen2.get("creadas") == 0
+          and pagados == len(CTX["miembros"]) and pdup is not None and pdup.get("pagoId") == p0.get("pagoId")
+          and pdup.get("esNuevo") is False and filas == "1" and asientos and all(f[3] == f[4] for f in asientos)
+          and cobrado == objetivo and inv3.estado == 422 and inv3.get("codigo") == "AP-CU21-04" and est3 == "PROGRAMADO")
+    B.veredicto("P7", "PASS" if ok else "FAIL",
+                f"periodo 2 ABIERTO por el trabajo programado real; generar -> {gen.estado} creadas={gen.get('creadas')}, otra vez creadas="
+                f"{gen2.get('creadas')}; {pagados}/{len(CTX['miembros'])} cuota 2 PAGADO; duplicado mismo pagoId esNuevo="
+                f"{pdup.get('esNuevo') if pdup else None} filas={filas}; {len(asientos)} asientos cuadran; cobrado 2.1.02 periodo 2="
+                f"{cobrado} == esperado {objetivo}; invalido periodo 3 {est3} -> {inv3.estado} {inv3.get('codigo')} "
+                f"[CONTRA DOBLE solo del reloj: fecha_inicio del periodo 2]")
+
+
 PASOS = [("P1", paso1_alta_y_kyc), ("P2", paso2_organizador_y_grupo), ("P3", paso3_participantes), ("P4a", paso4_inicio),
          ("P5", paso5_aportes), ("P4b", paso4b_sorteo), ("P6", paso6_entrega_y_desembolso),
-         ("Cuadre", cuadre_final)]
+         ("P7", paso7_periodo2), ("Cuadre", cuadre_final)]
 
 
 def main() -> int:

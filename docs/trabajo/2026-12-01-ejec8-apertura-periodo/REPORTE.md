@@ -1,0 +1,178 @@
+> **AVANCE: 14 / 15 — 93,3 %.** (falta solo H4.S1.M2, el push de la rama, que se verifica después de escribir este reporte).
+
+# Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
+
+- Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec8-apertura-periodo` (desde `dev` `da44e755`)
+- Peldaño de evidencia (regla 30), por área:
+  - `servicios/grupos` (apertura de periodos): **VERIFIED** — test dirigido contra Postgres real con el rol `svc_grupos`
+    (falla antes, pasa después), regresión completa del módulo en verde, y el camino real ejercitado en el stack
+    NGINX→gateway→16 servicios→Postgres/Kafka con persistencia comprobada en base. **No** `REGRESSION_VERIFIED` del sistema:
+    solo se corrió la regresión de `grupos`, no la de los 15 servicios ni CI.
+  - Recorrido del ciclo central: **VERIFIED_FUNCTIONAL** (sin UI; dos corridas con la misma tabla).
+
+## Hasta dónde llega el ciclo real ahora (stack desde cero, corrida final)
+
+[recorrido-final-2.txt](./evidencia/recorrido-final-2.txt) · la corrida 1 da la misma tabla ([diff-tablas-final.txt](./evidencia/diff-tablas-final.txt)).
+
+| Paso | Antes (dev) | Después (esta rama) | Evidencia (resumen literal) |
+|---|---|---|---|
+| P1 alta + KYC | PASS | PASS | alta APROBADA; sin fotos 422 AP-CU01-09 |
+| P2 organizador + grupo | PASS | PASS | ABIERTO_A_INSCRIPCION; cupos=2 → 400 |
+| P3 ≥75 % | PASS | PASS | 3/4 ocupados; 2/4 → 422 AP-CU69-16 |
+| P4a inicio | PASS | PASS | CONFORMADO 3 cupos / 3 periodos |
+| **P5·apertura** | **FAIL** 422 AP-CU21-04, periodo 1 `PROGRAMADO` | **PASS** | periodo 1 `ABIERTO` tras el inicio, sin doble; generar → 200 `creadas=0` (la cuota 1 ya la abrió el consumidor de `grupo_iniciado`); inválido: periodo 2 `PROGRAMADO` → 422 AP-CU21-04 |
+| P5 aportes cuota 1 | PASS **contra doble** (UPDATE manual del periodo) | **PASS real** | 3/3 PAGADO; duplicado mismo `pagoId` `esNuevo:false`, 1 fila; 3 asientos cuadran |
+| P4b sorteo | PASS | PASS | revelación verificada, 3 turnos |
+| P4b·verificación pública | FAIL (B2) | FAIL (B2, ajeno) | `GET /grupos/sorteos/{id}/paquete` → 422 AP-DOM-01 |
+| P6·cuenta, P6 | PASS | PASS | P6 contra doble del enfriamiento (24 h), como en EJEC5 |
+| P6·acreditación | BLOCKED | BLOCKED (por diseño) | webhook del proveedor de desembolsos no existe |
+| **P7 periodo 2** (nuevo) | — (no existía; el periodo 2 nunca se abría) | **PASS** | periodo 2 `ABIERTO` **por el trabajo programado real**; generar → 200 `creadas=3`, otra vez `creadas=0`; 3/3 cuota 2 PAGADO; duplicado mismo `pagoId`; 3 asientos 100.00/100.00; cobrado 2.1.02 = 300.00 = esperado; periodo 3 `PROGRAMADO` → 422 AP-CU21-04 · **contra doble solo del reloj** (fecha_inicio del periodo 2 = hoy) |
+| Cuadre | PASS | PASS | 0 asientos descuadrados en todo el mayor |
+
+## Causa raíz (demostrada)
+
+[evidencia/causa-raiz.txt](./evidencia/causa-raiz.txt), sobre el stack real con el código de `dev`:
+
+1. La transición `Periodo.abrir()` del modelo (`docs/entidades/02_grupos_turnos.puml:363`, estados `PROGRAMADO → ABIERTO`)
+   **no la implementaba nadie**: el único escritor de `grupos.periodo` era el `INSERT … 'PROGRAMADO'` de
+   `CalendarioDelGrupoRepositorio.java:46`; `git grep "UPDATE grupos.periodo" dev` solo encuentra UPDATE de fechas en tests.
+   No es RLS ni GRANT: `svc_grupos` tiene `UPDATE` sobre el esquema (`sql/00_base/03_permisos.sql:37`) y `grupos.periodo` no
+   tiene política de fila ni trigger de estado.
+2. La cadena outbox → Kafka → consumidor **sí funciona**: `grupos.grupo_iniciado` `PUBLICADO` (intentos 1),
+   `aportes.evento_consumido` de `aportes.grupo-iniciado` = 1, y la primera generación tras el doble del guion devolvió
+   `creadas: 0` porque la cuota 1 ya existía.
+3. El periodo 1 se podía pagar igual (`ConsultasRepositorio.java:267` admite `PROGRAMADO|ABIERTO|EN_GRACIA`), pero
+   **generar obligaciones exige `ABIERTO`** (`GenerarObligacionesDelPeriodo.java:81`). Los dos criterios son distintos a
+   propósito (pagar vs. abrir cuotas nuevas); la consecuencia real es que **ninguna cuota de los periodos 2..N podía nacer**
+   y que el endpoint de operaciones respondía 422 también para el periodo 1. Coincide con la corrección R5-01 de REV-5.
+
+## Corrección (servicio dueño: `grupos`)
+
+- `CalendarioDelGrupoRepositorio.java:62-78` `abrirElPrimero`: `UPDATE … SET estado='ABIERTO' WHERE grupo_id=? AND numero=1 AND estado='PROGRAMADO'`.
+- `CalendarioDelGrupoRepositorio.java:80-103` `abrirLosQueLlegaron(hoy)`: abre los `PROGRAMADO` con `fecha_inicio <= hoy`, en grupos
+  `CONFORMADO|ACTIVO|EN_CURSO`, sin periodo anterior todavía `PROGRAMADO`; toda la condición en el `UPDATE … RETURNING` (regla 96.3.2).
+- `CU69IniciarGrupo.java:136` llama `abrirElPrimero` en la misma transacción del inicio (después de generar el calendario,
+  antes de emitir `grupo_iniciado`). El pago de la cuota 1 no cambia: `PROGRAMADO` y `ABIERTO` lo admiten igual.
+- `AperturaDePeriodos.java` (nuevo): caso de uso con contexto de sistema; repite la pasada hasta que no abre nada (se pone al día).
+- `AperturaDePeriodosDiaria.java` (nuevo): `@Scheduled` 00:05 `America/La_Paz` + `@SchedulerLock("grupos-apertura-periodos")`,
+  apagable con `aportaya.grupos.trabajos.habilitados=false`. El lock ahorra trabajo; la exclusión la da el `UPDATE`.
+- Sin cambios de esquema (no hacen falta), sin cambios en `aportes`, ni en `apps/**`.
+
+## Completado
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | Stack real 16/16 con código de `dev` | `bash despliegue/ensayos/ciclo_central_stack.sh` | PASS, [stack-arranque-antes.txt](./evidencia/stack-arranque-antes.txt) «servicios healthy: 16/16», «nginx … 200» |
+| H1.S1.M2 | Corte reproducido | `python3 scripts/ciclo_central_recorrido.py` | `P5·apertura FAIL` 422 AP-CU21-04, [recorrido-antes.txt](./evidencia/recorrido-antes.txt) |
+| H1.S1.M3 | Causa raíz demostrada | `psql` + `git grep` | [causa-raiz.txt](./evidencia/causa-raiz.txt) |
+| H2.S1.M1 | Test que falla antes | integrationTest sin la línea de `CU69IniciarGrupo` | 5/8 FAIL «PROGRAMADO», [test-antes-sin-cambio.txt](./evidencia/test-antes-sin-cambio.txt) |
+| H2.S1.M2 | Apertura por fecha | `./gradlew :servicios:grupos:integrationTest --tests '*CU21AperturaDePeriodosTest*'` | 8/8 PASS, [test-despues.txt](./evidencia/test-despues.txt) |
+| H2.S1.M3 | Periodo 1 al iniciar | ídem | PASS |
+| H2.S1.M4 | Trabajo programado | `ArranqueTest` + contenedor + log real | PASS, [trabajo-programado-real.txt](./evidencia/trabajo-programado-real.txt) `B-15 · periodo c4c7b33a… ABIERTO` |
+| H2.S1.M5 | Duplicado / concurrencia | ídem (segunda vuelta, reintento del inicio, dos réplicas) | PASS |
+| H2.S1.M6 | Regresión de `grupos` | `./gradlew --continue --rerun-tasks -p servicios/grupos integrationTest check` | BUILD SUCCESSFUL; 125+345+184+2 tests, 0 fallidos; spotless y jacoco OK, [regresion-grupos.txt](./evidencia/regresion-grupos.txt) |
+| H3.S1.M1 | Imagen nueva en el stack | `bootJar` + `docker build` + compose | `grupos: healthy` |
+| H3.S1.M2 | Recorrido real tras el arreglo | `python3 scripts/ciclo_central_recorrido.py` ×2 | P5·apertura PASS, P5 PASS sin doble; [diff-tablas-despues.txt](./evidencia/diff-tablas-despues.txt) TABLAS IDENTICAS |
+| H3.S1.M3 | Cuadre | consultas en [despues-base.txt](./evidencia/despues-base.txt) | 0 descuadrados; asientos 29-31 100.00/100.00 |
+| H3.S1.M4 | Aportes reales del periodo 2 | stack desde cero (`--bajar` + `--sin-build`) + recorrido ×2 | P7 PASS, [recorrido-final-1.txt](./evidencia/recorrido-final-1.txt), [recorrido-final-2.txt](./evidencia/recorrido-final-2.txt), [diff-tablas-final.txt](./evidencia/diff-tablas-final.txt) |
+| H4.S1.M1 | Este reporte | `python3 .claude/hooks/report_gate.py --self-test` | ver Evidencia |
+
+## A medias
+
+ninguna
+
+## Pendiente
+
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H4.S1.M2 | TODO al escribir esto | push de la rama (se verifica con `git ls-remote` y se actualiza este reporte) |
+| Generación automática de las cuotas 2..N al abrirse el periodo | fuera de alcance (F2.L1.M04 del plan de correcciones) | evento `grupos.periodo_abierto` + consumidor en `aportes`; hoy la cuota la genera `POST /aportes/periodos/{id}/obligaciones` (operaciones, decisión O2-O2), que **ahora sí** responde 200 |
+| Transiciones `ABIERTO → EN_GRACIA → CERRADO/LIQUIDADO` | no implementadas (fuera de alcance) | dueño de `grupos` + producto |
+| B2, B3, B4 de EJEC5 | ajenos | sus dueños |
+
+## Evidencia
+
+```text
+$ ./gradlew --no-daemon --continue --rerun-tasks -p servicios/grupos integrationTest check
+BUILD SUCCESSFUL in 3m 1s
+== resultados test             TOTAL tests=125 fallidos=0
+== resultados integrationTest  TOTAL tests=345 fallidos=0
+== resultados webTest          TOTAL tests=184 fallidos=0
+== resultados testBarrido      TOTAL tests=2 fallidos=0
+
+$ (sin la línea abrirElPrimero) integrationTest --tests "*CU21AperturaDePeriodosTest*"
+TOTAL tests=8 fallidos=5    Expecting actual: ["PROGRAMADO","PROGRAMADO","PROGRAMADO"] to contain exactly ["ABIERTO","PROGRAMADO","PROGRAMADO"]
+$ (con el cambio) TOTAL tests=8 fallidos=0
+
+$ docker logs aportaya-grupos   (trabajo real, cron cada minuto solo en el override del ensayo)
+2026-12-02 01:01:00.039 [scheduling-3] INFO  b.a.g.t.AperturaDePeriodosDiaria - B-15 · periodo c4c7b33a-464e-4980-9028-57597cdd00b6 ABIERTO
+```
+
+Índice de `evidencia/`: `stack-arranque-antes.txt`, `stack-arranque-final.txt`, `recorrido-antes*.txt`, `causa-raiz.txt`,
+`test-antes-sin-cambio.txt`, `test-despues.txt`, `regresion-grupos.txt`, `recorrido-despues-{1,2}*.txt`,
+`diff-tablas-despues.txt`, `despues-base.txt`, `trabajo-programado-real.txt`, `logs-servicios.txt`,
+`recorrido-final-{1,2}*.txt`, `diff-tablas-final.txt`, `logs-final.txt`. Barrido de datos personales: 0 coincidencias de
+teléfono, correo, JWT o `Bearer`.
+
+## Dinero (regla 91.6)
+
+El cambio no calcula ni mueve importes: solo habilita que nazcan cuotas. Igual se ejercitó el dinero que habilita:
+
+1. **Asientos** — cuota 1 (P5): 3 asientos `PAGO` 100.00/100.00 (2.1.01 debe, 2.1.02 haber); cuota 2 (P7): asientos 35-37,
+   `Σdebe=300.00 Σhaber=300.00` ([recorrido-final-2.txt](./evidencia/recorrido-final-2.txt), «asientos generados por P7»).
+2. **Idempotencia** — apertura: segunda vuelta y reintento del inicio no abren nada; dos réplicas a la vez abren una vez
+   (test). Obligaciones: generar otra vez → `creadas=0`; un solo evento `aportes.obligaciones_generadas` turno 2 `creadas=3`.
+   Pago: misma `Idempotency-Key` → mismo `pagoId`, `esNuevo:false`, 1 fila.
+3. **Cuadre** — `SELECT count(*) … HAVING sum(debe) <> sum(haber)` = 0; cobrado 2.1.02 del periodo 2 = 300.00 = Σ `monto_esperado`.
+4. **Reversa** — no ejercitada (no aplica al cambio; ver No cubierto).
+5. **Redondeo** — no aplica: 3 × 100.00 BOB, sin divisiones.
+
+## Microservicios (regla 98.8)
+
+1. **Saltos**: `grupos` (abre el periodo, transacción local) → nada sincrónico nuevo. `aportes` pregunta a `grupos` el
+   calendario al generar (ya existía). Ningún evento nuevo.
+2. **Contrato**: no cambió ningún contrato ni pacto (`grupos-aportes-grupo-iniciado.json` intacto; el estado del periodo no
+   viaja en el evento).
+3. **Duplicado**: ver Dinero §2.
+4. **Caída del dependido**: no ejercitada (el cambio no agrega llamadas remotas).
+5. **Traza**: X-Request-Id por pedido en la evidencia; sin colector OTel.
+6. **Inconsistencia si falla en el medio**: abrir el periodo 1 va en la transacción del inicio (o todo o nada); el trabajo
+   diario es una transacción por vuelta y la siguiente retoma.
+
+## Seguridad (regla 90.6)
+
+- Amenaza: que alguien abra un periodo a discreción (adelantar cobros). Control: no hay endpoint; solo el inicio
+  (autorizado como organizador, `CU69IniciarGrupo.java:89`) y el trabajo de sistema. Test: los 8 del dirigido con el rol de
+  producción. Riesgo residual: ninguno nuevo. Los logs del trabajo llevan solo ids.
+
+## No cubierto
+
+- **Contra doble, declarado**: en P7 la `fecha_inicio` del periodo 2 se adelanta a hoy por SQL (el reloj); la transición la
+  hace el trabajo real. El cron cada minuto vive solo en el override temporal del guion del ensayo; en producción corre
+  00:05 La Paz y **no se observó un disparo con el cron por omisión**. P6 sigue contra el doble del enfriamiento de EJEC5.
+- Grupos `ACTIVO`/`EN_CURSO` (solo se ejercitó `CONFORMADO`; los otros entran por el mismo `IN`).
+- Cambio de día en zona Bolivia vs UTC alrededor de medianoche (el test usa fechas explícitas).
+- Regresión de los otros 14 servicios; CI; UI.
+
+## Desvíos del plan
+
+- El test se renombró a `CU21AperturaDePeriodosTest` para que corra en el corredor con Postgres (`integrationTest`).
+- Se quitó la constante `TOPE_DE_PASADAS` (el barrido `sin-umbral-literal` la marcó).
+- El guion `scripts/ciclo_central_recorrido.py` (de EJEC5) ganó la rama PASS de `P5·apertura` y el paso `P7`;
+  `despliegue/ensayos/ciclo_central_stack.sh` gana el cron por minuto en su override temporal y necesita
+  `python3 scripts/generar_compose.py` antes (en un clon limpio `servicios.yml` no existe; primer intento rc=5).
+- H3.S1.M4 se agregó por pedido de la orquestadora (corrección R5-01 de REV-5).
+
+## Riesgos residuales
+
+- Si el trabajo no corre un día (caída), el periodo se abre en la vuelta siguiente; no hay alerta de «periodo con fecha
+  cumplida todavía PROGRAMADO».
+- `CU21AbrirPrimeraCuota.java:18,41` (aportes) dice que el periodo 1 está «todavía PROGRAMADO» al iniciar: ahora es falso
+  como comentario/etiqueta (el valor no se usa para decidir nada). No se tocó (otra sesión en `aportes`).
+
+## Decisiones y ambigüedades (a confirmar con Pablo)
+
+- **A1**: el periodo 1 se abre al iniciar aunque su `fecha_inicio` sea futura (derivado de R-GRP-20 + CU-21 flujo 1).
+- **A2**: los periodos 2..N se abren el día de su `fecha_inicio` (La Paz), en orden, solo en grupos `CONFORMADO|ACTIVO|EN_CURSO`
+  (un `SUSPENDIDO` no abre).
+- **A3**: quién genera las cuotas 2..N sigue siendo operaciones por endpoint hasta F2.L1.M04.
