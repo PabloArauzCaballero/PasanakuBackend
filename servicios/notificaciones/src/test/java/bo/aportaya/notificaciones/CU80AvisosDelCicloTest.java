@@ -114,10 +114,12 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
 
         assertThat(enCola(pago)).isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM notificaciones.envio_notificacion e"
-                                + " JOIN notificaciones.cola_envio c ON c.envio_id = e.id"
-                                + " WHERE e.canal = 'IN_APP' AND e.estado = 'PENDIENTE' AND c.particion = 'TRANSACCIONAL'"
-                                + " AND e.clave_idempotencia = ? AND e.destinatario = ?",
+                        """
+                        SELECT count(*)::int FROM notificaciones.envio_notificacion e
+                          JOIN notificaciones.cola_envio c ON c.envio_id = e.id
+                         WHERE e.canal = 'IN_APP' AND e.estado = 'PENDIENTE' AND c.particion = 'TRANSACCIONAL'
+                           AND e.clave_idempotencia = ? AND e.destinatario = ?
+                        """,
                         "APORTE_ACREDITADO:" + pago + ":IN_APP",
                         usuario.toString()))
                 .isEqualTo(1);
@@ -132,15 +134,17 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
                 .isEqualTo(1);
         // PUSH y CORREO no salen: el usuario no tiene esos canales verificados (y sus proveedores estan apagados).
         assertThat(contar(
-                        "SELECT count(*)::int FROM notificaciones.notificacion WHERE clave_deduplicacion LIKE ?"
-                                + " AND estado = 'SUPRIMIDA'",
+                        """
+                        SELECT count(*)::int FROM notificaciones.notificacion
+                         WHERE clave_deduplicacion LIKE ? AND estado = 'SUPRIMIDA'
+                        """,
                         "APORTE_ACREDITADO:" + pago + ":%"))
                 .isEqualTo(2);
     }
 
     @Test
     @DisplayName(
-            "duplicado: Dado el mismo cobrado y el mismo aplicado dos veces, y un aplicado re-emitido con otro id · Cuando se consumen · Entonces sigue habiendo UN envio en la cola")
+            "evento duplicado: Dado el mismo cobrado y el mismo aplicado dos veces, y un aplicado re-emitido con otro id · Cuando se consumen · Entonces sigue habiendo UN envio en la cola")
     void elMismoEventoDosVecesDejaUnSoloAviso() {
         UUID usuario = fixtura.usuario();
         UUID pago = UUID.randomUUID();
@@ -165,7 +169,7 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "limite: Dado el aplicado ANTES que el cobrado · Cuando llega · Entonces se rechaza para reintento sin marcarse consumido, y al llegar el cobrado el reintento deja UN aviso")
+            "fuera de orden: Dado el aplicado ANTES que el cobrado · Cuando llega · Entonces se rechaza para reintento sin marcarse consumido, y al llegar el cobrado el reintento deja UN aviso")
     void elAplicadoAntesQueElCobradoSeReintenta() {
         UUID usuario = fixtura.usuario();
         UUID pago = UUID.randomUUID();
@@ -187,7 +191,7 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "invalido: Dado un aporte cobrado que el mayor NO aplico (sin saldo) · Cuando llega aporte_no_aplicado · Entonces no sale ningun aviso de acreditado")
+            "compensa: Dado un aporte cobrado que el mayor NO aplico (sin saldo) · Cuando llega aporte_no_aplicado · Entonces no sale ningun aviso de acreditado")
     void unAporteNoAplicadoNoAvisaAcreditado() {
         UUID usuario = fixtura.usuario();
         UUID pago = UUID.randomUUID();
@@ -201,8 +205,10 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
         assertThat(contar("SELECT count(*)::int FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", usuario))
                 .isZero();
         assertThat(contar(
-                        "SELECT count(*)::int FROM notificaciones.notificacion WHERE clave_deduplicacion LIKE ?"
-                                + " AND estado = 'CANCELADA'",
+                        """
+                        SELECT count(*)::int FROM notificaciones.notificacion
+                         WHERE clave_deduplicacion LIKE ? AND estado = 'CANCELADA'
+                        """,
                         "APORTE_ACREDITADO:" + pago + ":%"))
                 .isEqualTo(3);
         assertThat(contar("SELECT count(*)::int FROM notificaciones.evento_consumido WHERE consumidor = ?", COBRADO))

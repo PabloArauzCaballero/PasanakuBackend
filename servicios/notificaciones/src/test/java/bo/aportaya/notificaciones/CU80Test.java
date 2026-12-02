@@ -78,8 +78,10 @@ class CU80Test extends BaseDeNotificaciones {
         // B-42: el envio existe, con su clave de idempotencia, y esta en la cola de CU-83.
         assertThat(salida.envioId()).isNotNull();
         assertThat(contar(
-                        "SELECT count(*)::int FROM notificaciones.envio_notificacion"
-                                + " WHERE id = ? AND clave_idempotencia = 'dedupe-1' AND estado = 'PENDIENTE'",
+                        """
+                        SELECT count(*)::int FROM notificaciones.envio_notificacion
+                         WHERE id = ? AND clave_idempotencia = 'dedupe-1' AND estado = 'PENDIENTE'
+                        """,
                         salida.envioId()))
                 .isEqualTo(1);
         assertThat(contar(

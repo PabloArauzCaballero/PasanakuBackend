@@ -108,7 +108,8 @@ class CU80AvisosDelCicloKafkaTest {
                         """)) {
             s.setObject(1, id);
             s.setString(2, "NK-" + id.toString().substring(0, 8));
-            s.setString(3, "+5917" + (1_000_000 + (int) (Math.random() * 8_999_999)));
+            // Telefono sintetico NO asignable (+5910...), derivado del id: unico por usuario y sin aleatoriedad.
+            s.setString(3, "+5910" + String.format("%08d", Math.floorMod(id.getLeastSignificantBits(), 100_000_000L)));
             s.executeUpdate();
         }
         return id;
@@ -216,15 +217,19 @@ class CU80AvisosDelCicloKafkaTest {
                         usuario))
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM notificaciones.notificacion WHERE clave_deduplicacion LIKE ?"
-                                + " AND correlation_id = ?",
+                        """
+                        SELECT count(*)::int FROM notificaciones.notificacion
+                         WHERE clave_deduplicacion LIKE ? AND correlation_id = ?
+                        """,
                         prefijo,
                         correlacion))
                 .isEqualTo(3);
         // B-28 dentro del servicio: el evento que emite notificaciones lleva la traza del que consumio.
         assertThat(contar(
-                        "SELECT count(*)::int FROM notificaciones.evento_dominio"
-                                + " WHERE tipo = 'notificaciones.notificacion_encolada' AND metadatos->>'trace_id' = ?",
+                        """
+                        SELECT count(*)::int FROM notificaciones.evento_dominio
+                         WHERE tipo = 'notificaciones.notificacion_encolada' AND metadatos->>'trace_id' = ?
+                        """,
                         traza))
                 .isEqualTo(1);
     }
