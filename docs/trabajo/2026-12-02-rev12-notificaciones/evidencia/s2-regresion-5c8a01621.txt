@@ -1,0 +1,18 @@
+REV-12 3.a pasada · regresion --rerun-tasks sobre 5c8a01621 (nube, dockerd a mano + PostgreSQL efimera 127.0.0.1:5433 con sql/aplicar.sql para jOOQ, como la CI)
+
+$ ./gradlew {:plataforma:comun-mensajeria,:servicios:notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue
+ColaMuertaSinAutoCreateKafkaTest > R12-01: sin auto-create · con la DLT creada el de atras se procesa; sin ella la traba es VISIBLE (verificador + metrica) y se destraba al crearla FAILED
+> Task :plataforma:comun-mensajeria:test FAILED
+BUILD FAILED in 6m 41s
+EXIT=1
+  plataforma/comun-mensajeria/build/test-results/e2eTest/ tests=1 skipped=0 failures=0 errors=0
+  plataforma/comun-mensajeria/build/test-results/integrationTest/ tests=19 skipped=0 failures=0 errors=0
+  plataforma/comun-mensajeria/build/test-results/test/    tests=1 skipped=0 failures=1 errors=0
+  plataforma/comun-mensajeria/build/test-results/testBarrido/ tests=2 skipped=0 failures=0 errors=0
+  servicios/notificaciones/build/test-results/integrationTest/ tests=5 skipped=0 failures=0 errors=0
+  servicios/notificaciones/build/test-results/test/       tests=60 skipped=0 failures=0 errors=0
+  servicios/notificaciones/build/test-results/testBarrido/ tests=2 skipped=0 failures=0 errors=0
+  servicios/notificaciones/build/test-results/webTest/    tests=47 skipped=0 failures=0 errors=0
+  (comun-mensajeria/test: estos XML son de la ultima corrida aislada; en la regresion fue 32 tests, 1 failure: ColaMuertaSinAutoCreateKafkaTest)
+
+Antes, intento 1: generateJooq FAILED — PSQLException: Connection to 127.0.0.1:5433 refused (ENVIRONMENT, resuelto levantando la base).

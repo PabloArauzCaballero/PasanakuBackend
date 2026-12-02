@@ -12,8 +12,8 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| M1 | Leer el diff nuevo y comparar doble/productor campo a campo | tabla en INFORME §2 | `git show` de ambos | TODO |
-| M2 | Regresión `--rerun-tasks` de los módulos tocados | salida pegada | `./gradlew ...` | TODO |
-| M3 | `ci_pasos.sh` | `FALLOS:` pegado | `bash ci_pasos.sh` | TODO |
-| M4 | Repro con rol real del respaldo R12-15 | salida pegada | prueba temporal, borrada | TODO |
-| M5 | INFORME con veredicto | primera línea | push | TODO |
+| M1 | Leer el diff nuevo y comparar doble/productor campo a campo | tabla en INFORME §2 | `git show` de ambos | HECHO |
+| M2 | Regresión `--rerun-tasks` de los módulos tocados | salida pegada | `./gradlew ...` | HECHO |
+| M3 | `ci_pasos.sh` | `FALLOS:` pegado | `bash ci_pasos.sh` | HECHO |
+| M4 | Repro con rol real del respaldo R12-15 | salida pegada | prueba temporal, borrada | HECHO |
+| M5 | INFORME con veredicto | primera línea | push | HECHO |
