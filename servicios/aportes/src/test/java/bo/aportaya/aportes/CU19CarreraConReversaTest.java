@@ -112,7 +112,7 @@ class CU19CarreraConReversaTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("invalido · aprobar vuelve a mirar el pago bajo el candado: un reembolso SOLICITADO sobre un pago"
+    @DisplayName("rechaza · aprobar vuelve a mirar el pago bajo el candado: un reembolso SOLICITADO sobre un pago"
             + " REVERSADO (el estado que dejaba la carrera antes del arreglo) no se ejecuta ni toca la cuota")
     void aprobarSobrePagoReversado() {
         Caso c = pagado("500.00", 10);
