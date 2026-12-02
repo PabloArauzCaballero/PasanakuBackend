@@ -70,9 +70,15 @@ Ninguna.
 
 ## Pendiente
 
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| — (fuera del plan) | — | Verificación contra `entregas` y `nucleo-financiero` **reales** (servicios levantados, JWKS por HTTP, base real del consumidor): cuando EJEC-10 esté integrado en la rama común. Depende de la orquestadora / revisión de EJEC-10. |
+**PARADA ordenada por el usuario (vía orquestadora, 2026-12-02).** REV-13 dio PASS sobre `0acace0b` (2.ª pasada:
+0 B, 0 A, 0 M, 3 Bj; `docs/trabajo/2026-12-02-rev13-stepup-v2/INFORME.md` @ `fb0507c4`). Los tres bajos quedan SIN
+empezar, por orden de parada:
+
+| ID | Estado | Qué falta exactamente | Qué lo destraba / de quién depende |
+|---|---|---|---|
+| REV-13 B5 | TODO | En `comun.bitacora_evento` la emisión se registra como `ACTUALIZACION` de `usuario_interno` (el dato correcto está en `valor_nuevo.carga.accion = STEP_UP_EMITIDO`). Falta una acción de catálogo propia. | Decisión del dueño de `auditoria` (`ConsumidorDeCambiosDeAccesoKafka.accionDe` y el catálogo `ck_bitacora_evento_accion`); fuera de `servicios/identidad`. |
+| REV-13 B6 | TODO | La evidencia de `ANULAR_DESEMBOLSO` se ata a la entrega y al monto de la orden, no a la orden: dentro de su vigencia (≤ 5 min, un solo uso) sirve para anular otra orden de la misma entrega (reproducido por REV-13 contra entregas real). | Decisión del dueño del contrato (EJEC-10): `recurso` = id de la orden, o un claim `orden`. En identidad solo cambiaría la tabla de actos y sus tests. Relacionado con A8. |
+| REV-13 B7 | TODO | Javadoc de `EvidenciaDeStepUpJwt` y runbook `docs/operacion/step-up-gobierno-identidad.md` dicen «obligatoria: vacía no arranca», pero con la variable AUSENTE el placeholder cae en `2026-12-15T00:00:00Z` y el servicio arranca. | Elegir una: quitar el valor por omisión de `application.yml` (`${IDENTIDAD_STEP_UP_V1_HASTA}`, exige la variable en todos los entornos y en los tests de arranque) o corregir los dos textos para decir que hay valor de partida. Decide Pablo (P-18). |
 
 ## Evidencia
 
