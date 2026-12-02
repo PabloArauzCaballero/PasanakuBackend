@@ -2,7 +2,7 @@ import { signal } from '@angular/core'
 import { of, switchMap, tap, type Observable } from 'rxjs'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { esCodigoValido } from './paso-de-seguridad'
-import { AtaduraInvalida, pasoDeSeguridadAtado, type AtaduraDeDinero } from './paso-de-seguridad-v2'
+import { AtaduraInvalida, pasoDeSeguridadAtado, type Atadura } from './paso-de-seguridad-v2'
 
 /** Un rechazo traducido por la pantalla: va al campo del código o arriba del formulario. */
 export type RechazoDeFirma = { mensaje: string; campo?: 'codigo' }
@@ -41,7 +41,7 @@ export class FirmaAtada {
   }
 
   /** Obtiene la evidencia atada (o reusa la pendiente) y con ella ejecuta la operación. */
-  firmar<T>(atadura: AtaduraDeDinero, operacion: (evidenciaMfa: string) => Observable<T>): Observable<T> {
+  firmar<T>(atadura: Atadura, operacion: (evidenciaMfa: string) => Observable<T>): Observable<T> {
     const evidencia$ = this.pendiente ? of(this.pendiente) : this.obtener(atadura, this.codigo())
     return evidencia$.pipe(
       tap((e) => (this.pendiente = e)),

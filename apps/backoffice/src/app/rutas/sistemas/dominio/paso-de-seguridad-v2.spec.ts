@@ -88,7 +88,9 @@ describe('paso de seguridad v2 · [contra doble de identidad 1.1.0]', () => {
       ['monto', { ...RETIRO, monto: '1.5' }],
       ['monto', { ...RETIRO, monto: '-150.00' }],
       ['recurso', { ...RETIRO, recurso: 'no-es-uuid' }],
-      ['acto', { ...RETIRO, acto: 'CREAR_ROL' as never }],
+      ['acto', { ...RETIRO, acto: 'TRANSFERIR_A_TERCERO' as never }],
+      // H5.S1.M3: un acto de gobierno es válido, pero no con monto (aud aportaya-identidad, sin monto ni moneda).
+      ['monto', { ...RETIRO, acto: 'CREAR_ROL' as never }],
       ['moneda', { ...RETIRO, moneda: 'EUR' as never }],
     ] as const)('atadura con %s fuera de contrato → rechazo local, sin desafío', async (motivo, a) => {
       const e = await pedir(a).catch((x: unknown) => x)
