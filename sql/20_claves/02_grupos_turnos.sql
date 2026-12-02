@@ -194,26 +194,6 @@ ALTER TABLE grupos.solicitud_ingreso
   ADD CONSTRAINT fk_solicitud_ingreso_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
-ALTER TABLE grupos.solicitud_permuta DROP CONSTRAINT IF EXISTS fk_solicitud_permuta_contraparte_id;
-ALTER TABLE grupos.solicitud_permuta
-  ADD CONSTRAINT fk_solicitud_permuta_contraparte_id
-  FOREIGN KEY (contraparte_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE grupos.solicitud_permuta DROP CONSTRAINT IF EXISTS fk_solicitud_permuta_solicitante_id;
-ALTER TABLE grupos.solicitud_permuta
-  ADD CONSTRAINT fk_solicitud_permuta_solicitante_id
-  FOREIGN KEY (solicitante_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE grupos.solicitud_permuta DROP CONSTRAINT IF EXISTS fk_solicitud_permuta_turno_destino_id;
-ALTER TABLE grupos.solicitud_permuta
-  ADD CONSTRAINT fk_solicitud_permuta_turno_destino_id
-  FOREIGN KEY (turno_destino_id) REFERENCES grupos.turno (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE grupos.solicitud_permuta DROP CONSTRAINT IF EXISTS fk_solicitud_permuta_turno_origen_id;
-ALTER TABLE grupos.solicitud_permuta
-  ADD CONSTRAINT fk_solicitud_permuta_turno_origen_id
-  FOREIGN KEY (turno_origen_id) REFERENCES grupos.turno (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
 ALTER TABLE grupos.solicitud_retiro DROP CONSTRAINT IF EXISTS fk_solicitud_retiro_participante_id;
 ALTER TABLE grupos.solicitud_retiro
   ADD CONSTRAINT fk_solicitud_retiro_participante_id
@@ -268,11 +248,6 @@ ALTER TABLE grupos.turno DROP CONSTRAINT IF EXISTS fk_turno_periodo_id;
 ALTER TABLE grupos.turno
   ADD CONSTRAINT fk_turno_periodo_id
   FOREIGN KEY (periodo_id) REFERENCES grupos.periodo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE grupos.turno DROP CONSTRAINT IF EXISTS fk_turno_permutado_con_turno_id;
-ALTER TABLE grupos.turno
-  ADD CONSTRAINT fk_turno_permutado_con_turno_id
-  FOREIGN KEY (permutado_con_turno_id) REFERENCES grupos.turno (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE grupos.voto_participante DROP CONSTRAINT IF EXISTS fk_voto_participante_acuerdo_id;
 ALTER TABLE grupos.voto_participante

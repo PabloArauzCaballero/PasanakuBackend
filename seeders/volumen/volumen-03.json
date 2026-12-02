@@ -1439,7 +1439,7 @@
           },
           "estado": "EN_CURSO",
           "tipo_conformacion": "MANUAL_POR_INVITACION",
-          "modalidad_turnos": "SORTEO_ALEATORIO",
+          "modalidad_turnos": "POR_REPUTACION",
           "visibilidad": "PRIVADO",
           "requiere_kyc_minimo": "BASICO",
           "reputacion_minima": 0,
@@ -1475,7 +1475,6 @@
             "$sql": "(SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1)"
           },
           "permite_cupos_multiples": true,
-          "permite_permuta_turnos": true,
           "requiere_avalista": false,
           "permite_ingreso_tardio": false
         }
@@ -2180,7 +2179,7 @@
           },
           "orden_asignado": 1,
           "estado": "COBRADO",
-          "criterio_asignacion": "SORTEO",
+          "criterio_asignacion": "REPUTACION",
           "monto_estimado_cobro": 3000,
           "confirmado_en": {
             "$sql": "(now() - interval '65 days') - interval '30 days'"
@@ -2209,7 +2208,7 @@
           },
           "orden_asignado": 2,
           "estado": "EN_CURSO",
-          "criterio_asignacion": "SORTEO",
+          "criterio_asignacion": "REPUTACION",
           "monto_estimado_cobro": 3000
         },
         {
@@ -2235,7 +2234,7 @@
           },
           "orden_asignado": 3,
           "estado": "PROGRAMADO",
-          "criterio_asignacion": "SORTEO",
+          "criterio_asignacion": "REPUTACION",
           "monto_estimado_cobro": 3000
         },
         {
@@ -2261,7 +2260,7 @@
           },
           "orden_asignado": 4,
           "estado": "PROGRAMADO",
-          "criterio_asignacion": "SORTEO",
+          "criterio_asignacion": "REPUTACION",
           "monto_estimado_cobro": 3000
         },
         {
@@ -2287,7 +2286,7 @@
           },
           "orden_asignado": 5,
           "estado": "PROGRAMADO",
-          "criterio_asignacion": "SORTEO",
+          "criterio_asignacion": "REPUTACION",
           "monto_estimado_cobro": 3000
         },
         {
@@ -2313,7 +2312,7 @@
           },
           "orden_asignado": 6,
           "estado": "PROGRAMADO",
-          "criterio_asignacion": "SORTEO",
+          "criterio_asignacion": "REPUTACION",
           "monto_estimado_cobro": 3000
         }
       ]

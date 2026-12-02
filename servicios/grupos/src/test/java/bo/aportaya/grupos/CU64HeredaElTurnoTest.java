@@ -82,8 +82,9 @@ class CU64HeredaElTurnoTest extends BaseDeCU64 {
     }
 
     @Test
-    @DisplayName(
-            "Correcto · el entrante hereda el turno del cupo (mismo número y periodo) y se republica con su usuario, versión 2")
+    @DisplayName("Dado un grupo iniciado y un cupo con turno · Cuando su titular lo traspasa · "
+            + "Entonces el entrante hereda el turno con el mismo número y periodo · "
+            + "Y turnos_asignados lo republica con el usuario del entrante y versión 2")
     void heredaElTurno() {
         Escenario e = escenarioConTurno();
         Record antes = turnoDelCupo(e.cupo());
@@ -108,7 +109,8 @@ class CU64HeredaElTurnoTest extends BaseDeCU64 {
     }
 
     @Test
-    @DisplayName("Límite · dos traspasos del mismo cupo: versiones 2 y 3, la última con el segundo entrante")
+    @DisplayName("Dado un cupo traspasado dos veces · Cuando se publica cada traspaso · "
+            + "Entonces las versiones son 2 y 3 y la última lleva al segundo entrante")
     void dosTraspasos() {
         Escenario e = escenarioConTurno();
         UUID segundo = fixtura.participanteSuelto(e.grupo());
@@ -125,7 +127,8 @@ class CU64HeredaElTurnoTest extends BaseDeCU64 {
     }
 
     @Test
-    @DisplayName("Límite · traspaso antes del inicio: el cupo no tiene turno y no se publica nada")
+    @DisplayName("Dado un grupo todavía sin iniciar · Cuando se traspasa un cupo · "
+            + "Entonces cambia el titular y no se publica ningún turno")
     void antesDelInicio() {
         UUID grupo = fixtura.grupoConformado(3);
         List<UUID> participantes = fixtura.participantesConCupo(grupo, 3);
@@ -141,7 +144,7 @@ class CU64HeredaElTurnoTest extends BaseDeCU64 {
     }
 
     @Test
-    @DisplayName("Inválido · el reintento con el mismo acuerdo devuelve el traspaso original y no republica otra vez")
+    @DisplayName("reintento: el mismo acuerdo dos veces devuelve el traspaso original y no republica el turno")
     void reintentoNoRepublica() {
         Escenario e = escenarioConTurno();
         UUID acuerdo = acuerdoAprobado(e.grupo(), e.cupo(), e.entrante());
@@ -154,7 +157,7 @@ class CU64HeredaElTurnoTest extends BaseDeCU64 {
     }
 
     @Test
-    @DisplayName("Inválido · un traspaso rechazado (saliente en mora) no mueve el cupo ni publica nada")
+    @DisplayName("rechaza el traspaso del saliente en mora: no mueve el cupo ni publica el turno")
     void rechazadoNoPublica() {
         Escenario e = escenarioConTurno();
 

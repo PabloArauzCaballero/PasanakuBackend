@@ -32,7 +32,7 @@
           },
           "estado": "ABIERTO_A_INSCRIPCION",
           "tipo_conformacion": "MANUAL_POR_INVITACION",
-          "modalidad_turnos": "SORTEO_ALEATORIO",
+          "modalidad_turnos": "POR_REPUTACION",
           "visibilidad": "PRIVADO",
           "requiere_kyc_minimo": "BASICO",
           "reputacion_minima": 0,
@@ -68,7 +68,7 @@
           },
           "estado": "ABIERTO_A_INSCRIPCION",
           "tipo_conformacion": "MANUAL_POR_INVITACION",
-          "modalidad_turnos": "SORTEO_ALEATORIO",
+          "modalidad_turnos": "POR_REPUTACION",
           "visibilidad": "PRIVADO",
           "requiere_kyc_minimo": "BASICO",
           "reputacion_minima": 0,
@@ -104,7 +104,6 @@
             "$sql": "(SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1)"
           },
           "permite_cupos_multiples": false,
-          "permite_permuta_turnos": true,
           "requiere_avalista": false,
           "permite_ingreso_tardio": false
         }
