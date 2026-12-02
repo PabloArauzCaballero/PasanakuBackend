@@ -62,3 +62,11 @@
 | H3.S1.M5 | B-36 RLS con rol real | aislamiento + columnas + hijas | `b36-rls-expediente.txt` | HECHO |
 | H3.S1.M6 | B-39 inexistente / ajena sin obligaciones | misma respuesta que ajena | `rev3-temporales-resumen.txt` | HECHO |
 | H3.S2.M1 | INFORME + push + mensaje | rama remota actualizada | `git push` | HECHO |
+
+### H3.S3 — Adenda sobre 2598aa18
+**CA:** R3-01 reverificado. **DoD:** `evidencia3b/`. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S3.M1 | CI replicada sobre 2598aa18 | FALLOS: ninguno | `ci_pasos.txt` | HECHO |
+| H3.S3.M2 | Regresión aportes/tarifas/garantía `--rerun-tasks` | 0 FAIL | `regresion-resumen.txt` | HECHO |

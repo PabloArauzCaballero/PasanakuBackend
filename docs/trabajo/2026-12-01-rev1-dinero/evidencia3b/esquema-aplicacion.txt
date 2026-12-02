@@ -1,0 +1,2 @@
+2598aa18 aplicar 1a exit=0
+2598aa18 aplicar 2a exit=0

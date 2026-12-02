@@ -1,0 +1,29 @@
+2598aa1848d2ab5b98c7a37b83be924ed0bf12ed
+# --rerun-tasks · servicios con tests tocados por 11214d92 (aportes, tarifas, garantia); nucleo-financiero y entregas sin cambios desde f87d0c42 (1699/1699 en evidencia3/)
+=== aportes 02:01:16
+aportes exit=0 02:02:34
+=== tarifas 02:02:34
+tarifas exit=0 02:03:35
+=== garantia 02:03:35
+garantia exit=0 02:04:41
+FIN
+## aportes
+BUILD SUCCESSFUL in 1m 17s
+TOTAL: 378 · PASS 378 · FAIL 0 · SKIP 0
+## tarifas
+BUILD SUCCESSFUL in 1m
+TOTAL: 206 · PASS 206 · FAIL 0 · SKIP 0
+## garantia
+BUILD SUCCESSFUL in 1m 6s
+TOTAL: 191 · PASS 191 · FAIL 0 · SKIP 0
+## tests reescritos por 11214d92
+PASS  CU21ObligacionesDelParticipanteTest :: rls: con svc_aportes la persona ve SU obligacion con el saldo pendiente exacto (esperado + recargo - pagado), su moneda, vencimiento, estado y periodo (B-39)  (0.193s)
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el descargo se resuelve, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (0.228s)
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el imputado ve SU expediente y presenta su descargo dentro del plazo (EJ1-N2, regla 91.4)  (0.175s)
+PASS  CU25RolRealTest :: rechaza que el imputado resuelva su propio descargo con el rol real (AP-CU25-05): verlo no es decidirlo (EJ1-N2)  (0.174s)
+PASS  CU25RolRealTest :: concurrencia: cuatro resoluciones simultaneas del mismo descargo con el rol real dejan una sola transicion (EJ1-N1)  (0.187s)
+PASS  CU25RolRealTest :: concurrencia: cuatro presentaciones simultaneas del descargo del mismo expediente dejan UN descargo (REV1-R2-04)  (0.157s)
+PASS  CU25RolRealTest :: rls: con el rol real otro participante no ve el expediente ajeno: ni lo lee ni le presenta descargo (EJ1-N2)  (0.147s)
+PASS  CU33IdempotenciaTest :: reintento en serie: la misma clave dos veces devuelve el mismo devolucionId, una fila, una nota y un evento  (0.251s)
+PASS  CU33TopeConcurrenteTest :: concurrencia: ocho devoluciones de Bs 18 con claves distintas sobre un cobro de Bs 18 devuelven Bs 18 una sola vez (R-TAR-11, por el caso de uso)  (0.257s)
+PASS  CU33TopeConcurrenteTest :: concurrencia: ocho INSERT directos de Bs 18 sobre un cobro de Bs 18, salteando la aplicacion: la base sola sostiene el tope (R-TAR-11)  (0.2s)

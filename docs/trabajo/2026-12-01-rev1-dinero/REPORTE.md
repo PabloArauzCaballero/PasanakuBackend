@@ -1,11 +1,12 @@
 # Reporte — REV1: revisión estricta de EJEC1 (dinero e idempotencia)
 
-> **AVANCE: 21 / 21 — 100,0 %.** (7 + 7 + 7: primera, segunda y tercera vuelta)
+> **AVANCE: 23 / 23 — 100,0 %.** (7 + 7 + 7 + 2 de la adenda sobre 2598aa18)
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev1-dinero` (solo docs)
 - Revisado: `claude/mvp-ejec1-dinero-idempotencia` @ `bf9f5616` (1.ª vuelta) y @ `8f47afcd` (2.ª vuelta) contra `origin/dev` @ `da44e755`
 - Peldaño de la revisión: `TESTED` (suites y pruebas de concurrencia reproducidas contra PostgreSQL 16 real). No `VERIFIED`: sin HTTP de punta a punta ni Kafka real.
 - **Veredicto 1.ª vuelta (bf9f5616): APROBADO CON OBSERVACIONES** · Bloqueante 0 · Alta 1 (R1-01, preexistente) · Media 3 · Baja 5.
+- **Veredicto 3.ª vuelta, adenda (2598aa18): APROBADO CON OBSERVACIONES** · R3-01 cerrado (CI `FALLOS: ninguno`, 775/775) · abiertos R3-02, R3-03 (Media), R3-04, R3-05 (Baja).
 - **Veredicto 3.ª vuelta (f87d0c42): RECHAZADO** por R3-01 (CI roja: `verificar_seguridad.py`, 2 fallas de EJEC1) · R2-01/03/04 cerrados · nuevos: Bloqueante 1 · Media 2 (R3-02 oráculo B-39; R3-03 descargo sin RLS, preexistente) · Baja 2 · regresión 1699/1699.
 - **Veredicto 2.ª vuelta (8f47afcd): APROBADO CON OBSERVACIONES** · R1-01…R1-05 cerrados y reproducidos · nuevos: Alta 1 (R2-01, preexistente) · Media 1 (R2-02, preexistente, ERP) · Baja 2 · regresión 1678/1678.
 
@@ -42,6 +43,12 @@
 | H3.S1.M5 | B-36 revisado; R3-03, R3-04 | `psql` con `svc_garantia` | `evidencia3/b36-rls-expediente.txt` |
 | H3.S1.M6 | B-39 revisado; R3-02 | `--tests '*CU21ObligacionesDelParticipanteTest.rev3*'` | FAIL 2/2 (oráculo) |
 | H3.S2.M1 | INFORME § Tercera vuelta + push | `git push` | ver mensaje de cierre |
+
+### Adenda 2598aa18
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H3.S3.M1 | R3-01 cerrado | `bash ci_pasos.sh` | `FALLOS: ninguno` · `evidencia3b/ci_pasos.txt` |
+| H3.S3.M2 | Regresión de los servicios tocados | `./gradlew … --rerun-tasks` ×3 | 775/775 · `evidencia3b/regresion-resumen.txt` |
 
 ## A medias
 
@@ -81,7 +88,7 @@ REV1 filas=6 devuelto_centavos=10800 cobrado_centavos=1800
 
 ## Riesgos residuales
 
-- R3-01 (Bloqueante): la rama de EJEC1 no pasa la CI tal como está.
+- R3-01: cerrado en 2598aa18.
 
 - R2-01 (Alta, preexistente): devolución de comisión sin nota de crédito según el rol. R2-02 (Media, ERP): 42501 en producción.
 
