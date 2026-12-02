@@ -1,6 +1,6 @@
 # Reporte — REV2: revisión de `claude/mvp-ejec2-seguridad-rls` (77e073b9)
 
-> **AVANCE: 8 / 8 — 100 %.** Veredicto: **APROBADO CON OBSERVACIONES** — Bloqueante 0 · Alta 3 (preexistentes) · Media 2 · Baja 4.
+> **AVANCE: 9 / 9 — 100 %.** Segunda vuelta (9cc186fc): **APROBADO CON OBSERVACIONES** — cerradas R2-01, R2-05, R2-07, R2-09; abiertas Alta R2-02/R2-03 (preexistentes, B-08), Media R2-04 (plataforma), Baja R2-06/08/10/11.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev2-seguridad`
   (desde 77e073b9; esta rama solo agrega esta carpeta).
@@ -17,6 +17,8 @@
 | H1.S1.M6 | B-06 idempotencia y PII PASS; operable e2e FAIL (R2-02); descarte silencioso (R2-04) | tests + psql | ver INFORME §4.4 |
 | H1.S1.M7 | B-05 rehecho: nadie llama el PUT; pero queda sin step-up (R2-01) | `git grep` | `evidencia/b05-llamadores-rehecho.txt` |
 | H1.S1.M8 | Afirmaciones del REPORTE cotejadas; una falsa (R2-04) | lectura + `plan_status.py` | INFORME §5 |
+
+| H1.S1.M9 | Segunda vuelta sobre 9cc186fc: R2-01 y R2-05 reproducidos y cerrados, regresión en verde | `./gradlew …` + reverts temporales | PASS — `evidencia/segunda-vuelta/` · INFORME §9 |
 
 ## A medias
 ninguna

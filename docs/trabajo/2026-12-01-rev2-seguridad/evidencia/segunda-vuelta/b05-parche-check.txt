@@ -1,0 +1,7 @@
+$ git apply --check docs/trabajo/2026-12-01-ejec2-seguridad-rls/evidencia/b05-retiro-put-roles.patch  (sobre 9cc186fc)
+APPLY_CHECK_OK
+$ git apply --numstat … | grep -i test
+0+ 33- servicios/identidad/src/test/java/bo/aportaya/identidad/CU08BajaYVencimientoTest.java
+37+ 0- servicios/identidad/src/test/java/bo/aportaya/identidad/CU08RolNoAsignableTest.java
+0+ 31- servicios/identidad/src/test/java/bo/aportaya/identidad/UsuariosInternosLecturaRepositorioTest.java
+0+ 39- servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosInternosControllerWebTest.java

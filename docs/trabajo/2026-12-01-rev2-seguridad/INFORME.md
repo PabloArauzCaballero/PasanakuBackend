@@ -1,6 +1,8 @@
 # Informe REV2 — revisión de `claude/mvp-ejec2-seguridad-rls` (77e073b9) contra `origin/dev`
 
-> **VEREDICTO GLOBAL: APROBADO CON OBSERVACIONES.** Bloqueante 0 · Alta 3 · Media 2 · Baja 4.
+> **SEGUNDA VUELTA (9cc186fc, 2026-12-02): APROBADO CON OBSERVACIONES.** Bloqueante 0 · Alta 2 abiertas (R2-02, R2-03, preexistentes, derivadas a B-08) · Media 1 abierta de plataforma (R2-04) · Baja 2 nuevas (R2-10, R2-11). Cerradas: R2-01, R2-05, R2-07, R2-09. Ver §9.
+>
+> Primera vuelta (77e073b9): APROBADO CON OBSERVACIONES. Bloqueante 0 · Alta 3 · Media 2 · Baja 4.
 > Los 3 Alta son defectos **preexistentes** (no los introdujo la rama), pero dos tocan directamente lo que la rama
 > declara cerrado: B-05 queda con un bypass de step-up vivo y B-06 no puede entregar un correo con el rol real.
 
@@ -261,3 +263,98 @@ cubierto** con el rol real.
 - No corrí la CI de GitHub ni los gates de formato/cobertura (`spotlessCheck`, piso de ramas); solo las suites.
 - De los 48, 35 no se muestrearon individualmente (mismo conjunto exacto que el del ejecutor).
 - No revisé los 12 esquemas restantes con RLS más allá de los DELETE ya listados.
+
+## 9. Segunda vuelta — `claude/mvp-ejec2-seguridad-rls` @ 9cc186fc (desde 77e073b9)
+
+Commits revisados: `58f79aee` (R2-01), `ee4283bf` (R2-05), `9cc186fc` (REPORTE, parche B-05, observaciones).
+`git diff --stat 77e073b9 9cc186fc`: 13 archivos. Código de producto: solo `UsuariosInternosController.java` y
+`identidad.yaml`. Además: dos pruebas nuevas de integración, la webTest del controlador, Postman regenerado, CU-08,
+PLAN, REPORTE y evidencia. Nada fuera del alcance de EJEC2.
+
+### 9.1 Reproducción
+
+```text
+$ ./gradlew :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:integrationTest --continue
+EXIT=0
+[test] clases=21 tests=155 failures=0 errors=0 skipped=0
+[webTest] clases=35 tests=228 failures=0 errors=0 skipped=0
+[integrationTest] clases=64 tests=321 failures=0 errors=0 skipped=0
+$ ./gradlew :servicios:notificaciones:test :servicios:notificaciones:webTest :servicios:notificaciones:integrationTest --continue
+EXIT=0
+[test] clases=4 tests=31 failures=0 errors=0 skipped=0
+[webTest] clases=9 tests=47 failures=0 errors=0 skipped=0
+[integrationTest] clases=13 tests=80 failures=0 errors=0 skipped=0
+$ python3 scripts/generar_postman.py && git diff --exit-code --stat -- postman/                          → EXIT=0
+$ python3 scripts/generar_catalogo_operaciones.py && git diff --exit-code --stat -- <3 catálogos ci.yml:286-296> → EXIT=0
+```
+(`evidencia/segunda-vuelta/regresion-2.txt`, `gates-generados.txt`). Coincide con el REPORTE corregido (155/228/321).
+
+### 9.2 Veredicto por hallazgo
+
+| ID | Antes | Ahora | Evidencia |
+|---|---|---|---|
+| R2-01 Alta | FAIL | **CERRADO (PASS)** | §9.3 · `segunda-vuelta/r2-dirigidos.txt` |
+| R2-02 Alta | abierto | **ABIERTO** (fuera: B-08, EJEC-9) | sin cambio |
+| R2-03 Alta | abierto | **ABIERTO** (fuera: B-08, EJEC-9) | sin cambio |
+| R2-04 Media | FAIL (afirmación falsa) | **REPORTE corregido (PASS)**; falta de DLQ en la plataforma **ABIERTA** | diff del REPORTE |
+| R2-05 Media | FAIL | **CERRADO (PASS)** | §9.4 · `segunda-vuelta/r2-05-rojo.txt` |
+| R2-06 Baja | abierto | **Registrado**; espera confirmación de producto (A4) | REPORTE |
+| R2-07 Baja | FAIL | **CERRADO**: el parche existe y se aplica limpio | `segunda-vuelta/b05-parche-check.txt` |
+| R2-08 Baja | abierto | **Registrado** (ACL del tema pendiente) | REPORTE |
+| R2-09 Baja | FAIL | **CERRADO**: la primera línea ya dice "CI verde; barrido opcional 48 en rojo" | REPORTE:3 |
+
+### 9.3 R2-01: ¿410 es correcto para un contrato deprecado? (regla 96.4)
+
+- **No ejecuta el caso de uso.** `UsuariosInternosController.java:100-109` (9cc186fc): el método solo lanza `OperacionRetirada`.
+  `GestionarUsuariosInternos.asignarRoles` ya no tiene llamador de producción: `grep` encuentra solo pruebas.
+  `UsuariosInternosControllerWebTest.asignarRolesRetirada` comprueba 410 y `AP-CU08-16` con cada uno de los dos permisos,
+  y además `verifyNoInteractions(casoDeUso)`.
+- **401/403/410.** Sin token → 401 y sin permiso → 403, los dos con `verifyNoInteractions`
+  (`asignarRolesSinPermiso`). Con permiso → 410. Así un anónimo no puede saber que la ruta existió. webTest 11/11 verde.
+- **Contrato.** El código de error es estable y está documentado (`AP-CU08-16` en CU-08 y en el OpenAPI, respuesta
+  `Retirada` reutilizable). Que la operación estaba deprecada se anunciaba desde 2026-11-24. No hay consumidores
+  (búsqueda rehecha en la primera vuelta). Postman y catálogos regenerados sin divergencia. Para retirar por seguridad
+  una operación deprecada y sin consumidores, devolver 410 con un código estable es correcto: el cambio va
+  versionado en el documento, no rompe a nadie en silencio, y deja de ser posible cambiar roles sin step-up.
+- **Observación R2-10 (Baja, nueva):** el OpenAPI sigue declarando `200 Roles actualizados` y `422 AP-CU08-08`, que ya
+  no pueden ocurrir (`identidad.yaml:1230-1237` en 9cc186fc). El contrato publicado promete una respuesta imposible y la colección
+  de humo la acepta (`esperadas = [200, 410, 422]`). Lo justifican con la "compatibilidad de los catálogos". Se
+  arregla aplicando el parche de retiro completo de B-05 (que ya pasa `git apply --check`), o quitando el 200/422 del
+  YAML y regenerando.
+- **Observación R2-11 (Baja, nueva):** `GestionarUsuariosInternos.asignarRoles`, `UsuariosInternosRepositorio.asignarRoles`
+  y `RotacionDeRolesInternos` siguen vivos como código muerto (un camino para cambiar roles sin step-up, al alcance de
+  cualquiera que los vuelva a conectar). Los elimina el mismo parche. Mientras no se aplique, siguen cubiertos por
+  pruebas (`CU08BajaYVencimientoTest.reemplazoPorDiferencia`).
+
+### 9.4 R2-05: la CI ahora protege TOTP y CU-69
+
+Con el arreglo (9cc186fc), modo por defecto (el de la CI):
+```text
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU04TotpConRolRealTest" --tests "*CU69CanjeConRolRealTest"
+EXIT=0
+  CU04TotpConRolRealTest 1 fail 0 err 0
+  CU69CanjeConRolRealTest 2 fail 0 err 0
+```
+Sin el arreglo (`ConsumirInvitacion` y `FactorTotpRepositorio` de `origin/dev`, cambio temporal y revertido), en el
+mismo modo:
+```text
+EXIT=1
+  CU04TotpConRolRealTest 1 fail 1 err 0
+    X rls: con el rol real, iniciar el TOTP dos veces … | DataAccessException: SQL [delete from "identidad"."factor_mfa" …
+  CU69CanjeConRolRealTest 2 fail 1 err 0
+    X rls: con el rol real, el intento de canjear la invitacion de otra pers | Expecting actual: [] to contain exactly ["CANAL_NO_COINCIDE"]
+```
+Cada prueba hace `SET LOCAL ROLE svc_identidad` dentro de su transacción y no depende del modo barrido. La de TOTP
+además confirma que el código del secreto viejo se rechaza (AP-CU04-04) y que el nuevo confirma. CU-69 incluye el caso
+del destinatario legítimo (VALIDO). **CERRADO.**
+
+### 9.5 Lo que sigue abierto
+- **R2-02 / R2-03 (Alta, preexistentes):** fuera de esta rama, las toma EJEC-9 en B-08. Mientras no se cierren, B-06
+  no entrega correos con el rol real y CU-135 no puede quitar permisos.
+- **R2-04 (Media, plataforma):** no hay cola muerta en `ConfiguracionMensajeria`; un aviso que falla se pierde a los
+  ~10 s. El REPORTE ya no afirma lo contrario.
+- **R2-06 / R2-08 / R2-10 / R2-11 (Baja).**
+
+### 9.6 No cubierto en la segunda vuelta
+- No ejercité el 410 por HTTP contra la aplicación levantada: solo webTest (MockMvc con la configuración web real del
+  servicio). Kafka real y la CI de GitHub siguen sin correr.

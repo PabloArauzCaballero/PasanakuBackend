@@ -1,0 +1,8 @@
+## CON el arreglo (9cc186fc), modo por defecto
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU04TotpConRolRealTest" --tests "*CU69CanjeConRolRealTest"
+EXIT=0
+  CU04TotpConRolRealTest 1 fail 0 err 0
+  CU69CanjeConRolRealTest 2 fail 0 err 0
+$ ./gradlew :servicios:identidad:webTest --tests "*UsuariosInternosControllerWebTest"
+EXIT=0
+  UsuariosInternosControllerWebTest 11 fail 0 err 0

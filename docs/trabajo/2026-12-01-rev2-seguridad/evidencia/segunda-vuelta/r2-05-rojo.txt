@@ -1,0 +1,7 @@
+## SIN el arreglo (ConsumirInvitacion y FactorTotpRepositorio de origin/dev, temporal), modo por defecto = el de la CI
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU04TotpConRolRealTest" --tests "*CU69CanjeConRolRealTest"
+EXIT=1
+  CU04TotpConRolRealTest 1 fail 1 err 0
+    X rls: con el rol real, iniciar el TOTP dos veces deja un solo enrolamie | org.jooq.exception.DataAccessException: SQL [delete from "identidad"."factor_mfa" where ("identidad"."factor_mfa"."usuario_id" = cast(? as uuid) and "
+  CU69CanjeConRolRealTest 2 fail 1 err 0
+    X rls: con el rol real, el intento de canjear la invitacion de otra pers | org.opentest4j.AssertionFailedError:  Expecting actual:   [] to contain exactly (and in same order):   ["CANAL_NO_COINCIDE"] but could not find the fo

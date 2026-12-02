@@ -1,0 +1,4 @@
+$ python3 scripts/generar_postman.py && git diff --exit-code --stat -- postman/
+EXIT=0
+$ python3 scripts/generar_catalogo_operaciones.py && git diff --exit-code --stat -- (los 3 catálogos del gate ci.yml:286-296)
+EXIT=0
