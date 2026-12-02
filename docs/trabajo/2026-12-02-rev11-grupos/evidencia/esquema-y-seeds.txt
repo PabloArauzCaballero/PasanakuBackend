@@ -1,6 +1,33 @@
+# Esquema ×2, seeds ×2, humo y actualización de una base existente — worktree 5084658ff, Postgres 16 (mirror.gcr.io) en 127.0.0.1:5433
+
+$ cd sql && psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 5433 -U pasanaku -d pasanaku -q -f aplicar.sql   (base vacía)
+rc=0
+$ (mismo comando, 2.a vez)
+rc2=0   (solo NOTICE "already exists, skipping")
+$ psql -f 60_semillas/sembrar.sql ; ALTER DATABASE pasanaku SET app.entorno='dev'
 sembrar rc=0
+$ psql -f 61_dev/sembrar_dev.sql ; psql -f 62_volumen/sembrar_volumen.sql   ×2
 corrida 1: rc=0 rc=0 → grupos=15 turnos=78 grupos_no_por_reputacion=0 turnos_no_reputacion=0 sorteos=13
-corrida 2: rc=0 rc=0 → grupos=15 turnos=78 grupos_no_por_reputacion=0 turnos_no_reputacion=0 sorteos=13
-humo rc=0
-166
+corrida 2: rc=0 rc=0 → grupos=15 turnos=78 grupos_no_por_reputacion=0 turnos_no_reputacion=0 sorteos=13   (idempotente)
+$ psql -f 50_verificacion/prueba_humo.sql
+humo rc=0 · líneas con OK: 166 · líneas con FALLA: 0
+
+## R11H9-04 — los 13 sorteos sembrados
+$ select s.estado, g.estado, (snapshots), (turnos) from grupos.sorteo_turnos s join grupos.grupo g ...
+REVELADO | EN_CURSO | snaps 0 | turnos 6     (×13)
+$ select algoritmo, left(resultado::text,120) from grupos.sorteo_turnos limit 2
+FISHER_YATES_HMAC | {"orden": [1, 2, 3, 4, 5, 6]}   (DesempateSorteado.ALGORITMO = FISHER_YATES_SHA256)
+$ select count(*) from grupos.calificacion_turno
 0
+$ select g.estado, count(*), sum(fotos) ... group by 1
+ABIERTO_A_INSCRIPCION|2|0
+EN_CURSO|13|0
+
+## R11H9-06 — base DEV ya creada con el esquema anterior (ec252289d) y actualizada con el nuevo
+$ CREATE DATABASE upgrade; (sql de ec252289d) psql -d upgrade -f aplicar.sql → viejo rc=0
+$ (sql de 5084658ff) psql -d upgrade -f aplicar.sql → nuevo-sobre-viejo rc=0
+solicitud_permuta existe=true
+turno.descuento_subasta
+turno.permutado_con_turno_id
+configuracion_grupo.permite_permuta_turnos
+ck_turno_estado: CHECK (... 'EN_CURSO', 'PERMUTADO', 'PROGRAMADO' ...)

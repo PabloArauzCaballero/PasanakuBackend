@@ -1,0 +1,27 @@
+$ (worktree 5084658ff) cd packages/simulado && node scripts/contratos-a-json.mjs && vitest run pruebas/ejemplos-contra-esquema.spec.ts   (deps instaladas con npm --legacy-peer-deps: corepack no alcanza repo.yarnpkg.com, ENOTFOUND)
+     × grupos/comprometerSorteo 4ms
+     × grupos/consultarDetalleDelGrupo 14ms
+     × grupos/consultarElegibilidadParaSubasta 0ms
+     × grupos/consultarSubastabilidadDelCupo 1ms
+     × grupos/firmarReglamentoDelGrupo 3ms
+     × grupos/revelarSorteo 1ms
+     × grupos/solicitarPermuta 1ms
+     × grupos/traspasarCupoPorSubasta 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > grupos/comprometerSorteo
+AssertionError: el contrato ya no tiene post /grupos/{grupoId}/sorteo: expected undefined to be defined
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > grupos/consultarDetalleDelGrupo
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > grupos/firmarReglamentoDelGrupo
+AssertionError: ok (200): data must NOT have additional properties: expected false to be true // Object.is equality
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > grupos/consultarElegibilidadParaSubasta
+AssertionError: el contrato ya no tiene get /grupos/{grupoId}/elegibilidad-para-subasta: expected undefined to be defined
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > grupos/consultarSubastabilidadDelCupo
+AssertionError: el contrato ya no tiene get /grupos/{grupoId}/cupos/{cupoId}/subastabilidad: expected undefined to be defined
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > grupos/revelarSorteo
+AssertionError: el contrato ya no tiene post /grupos/{grupoId}/sorteo/revelacion: expected undefined to be defined
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > grupos/solicitarPermuta
+AssertionError: el contrato ya no tiene post /turnos/permutas: expected undefined to be defined
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > grupos/traspasarCupoPorSubasta
+AssertionError: el contrato ya no tiene post /grupos/{grupoId}/cupos/{cupoId}/traspasos-por-subasta: expected undefined to be defined
+      Tests  8 failed | 388 passed (396)
+rc=1
