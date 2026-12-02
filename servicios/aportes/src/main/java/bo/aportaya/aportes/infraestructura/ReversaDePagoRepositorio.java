@@ -1,9 +1,11 @@
 package bo.aportaya.aportes.infraestructura;
 
 import bo.aportaya.plataforma.dominio.Dinero;
+import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
@@ -62,6 +64,27 @@ public class ReversaDePagoRepositorio {
                         """,
                         transaccionOriginalId.toString(),
                         pagoId)
+                == 1;
+    }
+
+    /**
+     * La cuota baja lo reversado con la precondicion EN la escritura (regla 96.3.2): solo si sigue en la {@code version}
+     * leida bajo candado, en la misma moneda, y lo pagado alcanza para restar el importe. {@code false} si no afecto
+     * exactamente una fila: quien llama aborta la transaccion entera.
+     */
+    public boolean revertirPagoSiSigue(
+            DSLContext dsl, UUID obligacionId, Dinero monto, String nuevoEstado, int versionEsperada) {
+        return dsl.update(DSL.table(DSL.name("aportes", "obligacion_aporte")))
+                        .set(
+                                DSL.field("monto_pagado", BigDecimal.class),
+                                DSL.field("monto_pagado", BigDecimal.class).minus(monto.monto()))
+                        .set(DSL.field("estado", String.class), nuevoEstado)
+                        .set(DSL.field("version", Integer.class), versionEsperada + 1)
+                        .where(DSL.field("id", UUID.class).eq(obligacionId))
+                        .and(DSL.field("version", Integer.class).eq(versionEsperada))
+                        .and(DSL.field("moneda", String.class).eq(monto.moneda().name()))
+                        .and(DSL.field("monto_pagado", BigDecimal.class).ge(monto.monto()))
+                        .execute()
                 == 1;
     }
 }
