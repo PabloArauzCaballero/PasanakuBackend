@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 13 — 84,6 %.** (H1.S1.M4 A MEDIAS por un defecto de `grupos`; el ciclo real se corta en la apertura del periodo y en la verificación pública del sorteo).
+> **AVANCE: 12 / 13 — 92,3 %.** (H1.S1.M4 A MEDIAS por un defecto de `grupos`; el ciclo real se corta en la apertura del periodo y en la verificación pública del sorteo).
 
 # Reporte — EJEC5 · M-03 S2: recorrido de punta a punta del ciclo central del MVP
 
@@ -43,6 +43,7 @@ Corrida final [recorrido-20261202-002712.txt](./evidencia/recorrido-20261202-002
 | H1.S1.M5 | P5 aportes + duplicado + mayor | ídem | PASS contra doble de apertura de periodo |
 | H1.S1.M6 | P6 cuenta, fondeo, autorización, desembolso | ídem | PASS contra doble de tiempo del enfriamiento |
 | H1.S1.M7 | Dos corridas con la misma tabla | `diff` de las tablas | PASS, [diff-tablas.txt](./evidencia/diff-tablas.txt) «TABLAS IDENTICAS» |
+| H2.S1.M2 | Rama publicada (y aviso a la orquestadora con send_message) | `git ls-remote origin claude/mvp-ejec5-punta-a-punta` | PASS «7086e060… refs/heads/claude/mvp-ejec5-punta-a-punta» |
 | H2.S1.M1 | Este reporte | `python3 .claude/hooks/report_gate.py --self-test` | PASS «report_gate self-test: 14 PASS, 0 FAIL» |
 
 ## A medias
@@ -61,7 +62,6 @@ Corrida final [recorrido-20261202-002712.txt](./evidencia/recorrido-20261202-002
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S1.M2 commit + push + aviso | se cierra al publicar este commit (ver mensaje a la orquestadora) | — |
 | Apertura de periodos (bug 1) | BLOQUEADO para el ciclo real | dueño de `grupos`/`aportes`: un reloj que pase `PROGRAMADO → ABIERTO` |
 | Acreditación del desembolso | BLOQUEADO por diseño (P-14, F3.L2.M02) | proveedor de desembolsos contratado + webhook firmado |
 

@@ -68,12 +68,12 @@ PASS/FAIL/BLOCKED con su request/response y, en los FAIL, la reproducción con `
 ### H2.S1 — Reporte y publicación
 **CA:** Dado el trabajo, cuando se publica, entonces el reporte y la rama están en el remoto.
 **DoD:** `report_gate.py --self-test` y `git ls-remote`.
-**Estado:** EN CURSO (falta el push y el aviso)
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | REPORTE.md (avance primero, tabla paso→veredicto, asientos con su suma, consulta de cuadre, bugs con clase) | las tres secciones + evidencia | `python3 .claude/hooks/report_gate.py --self-test` y lectura | HECHO |
-| H2.S1.M2 | Commit + push a `claude/mvp-ejec5-punta-a-punta` y aviso a la orquestadora | SHA en remoto | `git ls-remote origin claude/mvp-ejec5-punta-a-punta` | TODO |
+| H2.S1.M2 | Commit + push a `claude/mvp-ejec5-punta-a-punta` y aviso a la orquestadora | SHA en remoto | `git ls-remote origin claude/mvp-ejec5-punta-a-punta` | HECHO (`7086e060` en el remoto) |
 
 ## Cambios al plan durante la ejecución (regla 20.6.7)
 - **Orden P4/P5:** el sorteo exige la primera cuota cobrada (`AP-CU60-11`, R-GRP-20). P4 se partió en **P4a** (inicio) y
