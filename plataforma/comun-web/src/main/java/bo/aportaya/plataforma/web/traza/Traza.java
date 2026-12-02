@@ -46,15 +46,24 @@ public final class Traza {
         }
         String limpio = valor.trim();
         if (limpio.length() == 32 && limpio.chars().allMatch(c -> Character.digit(c, 16) >= 0)) {
-            return new StringBuilder(limpio)
+            limpio = new StringBuilder(limpio)
                     .insert(20, '-')
                     .insert(16, '-')
                     .insert(12, '-')
                     .insert(8, '-')
                     .toString();
         }
-        return limpio;
+        // R5-12 (REV-5): lo que no es un UUID canonico NO se propaga. Un id libre del cliente («abc», texto largo,
+        // marcas) llegaba hasta el `UUID.fromString` de los casos de uso y era un 500 AP-INT-01, y ademas se
+        // devolvia como traza. Se genera una nueva. `UUID.fromString` solo no alcanza: acepta formas laxas como
+        // «1-1-1-1-1»; por eso se exige la forma canonica de 36 caracteres.
+        return UUID_CANONICO.matcher(limpio).matches()
+                ? limpio.toLowerCase(java.util.Locale.ROOT)
+                : UUID.randomUUID().toString();
     }
+
+    private static final java.util.regex.Pattern UUID_CANONICO = java.util.regex.Pattern.compile(
+            "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
 
     /**
      * Lo que hace que una traza de produccion lleve al caso de uso sin herramientas.
