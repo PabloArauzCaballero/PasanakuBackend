@@ -29,7 +29,8 @@ class CU28StepUpTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("rls · CORRECTO · emitir con evidencia de Tesoreria: orden y jti consumido como EMITIR_DESEMBOLSO")
+    @DisplayName(
+            "Dada una entrega autorizada · Cuando Tesorería emite la orden con su segundo factor · Entonces nace la orden y ese segundo factor queda usado")
     void emiteConEvidencia() {
         Fondeada f = autorizada(operador());
         ContextoSesion tesoreria = operador();
@@ -45,7 +46,8 @@ class CU28StepUpTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("rls · INVALIDO · emitir sin evidencia: AP-CU28-10 y ninguna orden; con una de otro: AP-CU28-11")
+    @DisplayName(
+            "Dada una entrega autorizada y vencida la convivencia del segundo factor · Cuando Tesorería emite la orden sin segundo factor o con el de otra persona · Entonces se rechaza con AP-CU28-10 o AP-CU28-11 y no nace ninguna orden")
     void emitirSinOInvalida() {
         Fondeada f = autorizada(operador());
         ContextoSesion tesoreria = operador();
@@ -79,7 +81,7 @@ class CU28StepUpTest extends BaseDeStepUp {
 
     @Test
     @DisplayName(
-            "rls · INVALIDO · quien autorizo no emite aunque traiga evidencia valida: AP-CU22-04 y la evidencia no se gasta")
+            "Dada una entrega autorizada por una persona · Cuando esa misma persona intenta emitir la orden con su segundo factor · Entonces se rechaza con AP-CU22-04 y su segundo factor no se gasta")
     void segregacionAntesQueStepUp() {
         ContextoSesion riesgos = operador();
         Fondeada f = autorizada(riesgos);

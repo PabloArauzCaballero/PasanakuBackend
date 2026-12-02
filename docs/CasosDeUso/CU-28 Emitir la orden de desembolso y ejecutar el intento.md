@@ -212,6 +212,23 @@ Dada una entrega retenida por una medida de CU-134
 Cuando la emisión se reintenta con la misma clave y luego la medida se libera
 Entonces mientras está retenida no hay orden ni evento de desembolso
 Y liberada la misma clave emite una sola orden por el neto de la entrega
+
+# Segundo factor de Tesorería y bitácora sin datos de la persona (EJEC10)
+Dada una entrega autorizada
+Cuando Tesorería emite la orden con su segundo factor
+Entonces nace la orden y ese segundo factor queda usado
+
+Dada una entrega autorizada y vencida la convivencia del segundo factor
+Cuando Tesorería emite la orden sin segundo factor o con el de otra persona
+Entonces se rechaza con AP-CU28-10 o AP-CU28-11 y no nace ninguna orden
+
+Dada una entrega autorizada por una persona
+Cuando esa misma persona intenta emitir la orden con su segundo factor
+Entonces se rechaza con AP-CU22-04 y su segundo factor no se gasta
+
+Dado un beneficiario que registra su cuenta y cobra su entrega
+Cuando se fondea, se autoriza y se emite la orden
+Entonces la bitácora del sistema no guarda importes ni datos de la persona
 ```
 
 ## Ver también

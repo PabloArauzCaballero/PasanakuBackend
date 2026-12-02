@@ -65,7 +65,7 @@ class CU28BitacoraSinDatosTest extends BaseDeEntregas {
 
     @Test
     @DisplayName(
-            "rls · B-33 · registrar, fondear, autorizar y emitir no dejan en la bitacora importes ni datos de la persona")
+            "Dado un beneficiario que registra su cuenta y cobra su entrega · Cuando se fondea, se autoriza y se emite la orden · Entonces la bitácora del sistema no guarda importes ni datos de la persona")
     void bitacoraSoloConIdentificadores() {
         UUID beneficiario = fixtura.usuario();
         var e = fixtura.escenario(beneficiario);

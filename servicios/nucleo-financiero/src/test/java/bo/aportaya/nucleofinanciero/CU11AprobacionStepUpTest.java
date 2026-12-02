@@ -136,7 +136,8 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("rls · CORRECTO · aprobar con evidencia ADMIN propia: AUTORIZADA y el jti consumido una vez")
+    @DisplayName(
+            "Dado un retiro en revisión · Cuando el aprobador lo aprueba con su segundo factor de operador · Entonces queda AUTORIZADA y ese segundo factor ya no sirve otra vez")
     void apruebaConEvidencia() {
         var orden = ordenEnRevision("su-ret-1");
         ContextoSesion aprobador = operador();
@@ -152,7 +153,8 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("rls · INVALIDO · sin evidencia (fin de la convivencia): AP-CU11-02 y la orden sigue EN_REVISION")
+    @DisplayName(
+            "Dado un retiro en revisión y vencida la convivencia del segundo factor · Cuando el aprobador lo aprueba sin segundo factor · Entonces se rechaza con AP-CU11-02 y el retiro sigue en revisión")
     void sinEvidencia() {
         var orden = ordenEnRevision("su-ret-2");
         falla(orden.ordenRetiroId(), operador(), null, "AP-CU11-02");
