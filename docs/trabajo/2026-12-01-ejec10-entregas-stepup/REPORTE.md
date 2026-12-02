@@ -1,12 +1,13 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 25 / 26 — 96,2 %.** (H4.S1.M2 A MEDIAS: el cliente Dart se generó pero no se analizó, no hay SDK de Dart en el contenedor.)
+> **AVANCE: 37 / 39 — 94,9 %.** (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK. H6.S4.M3 BLOQUEADO por decisión: rastro de lectura del operador sin `usuario_id` del beneficiario.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - Peldaño de evidencia (regla 30), por área:
   - `entregas` (R1, R2, B1–B4, step-up, lecturas): **TESTED** — pruebas dirigidas con PostgreSQL real (Testcontainers) y el
     **rol real** `svc_entregas` (`SET LOCAL ROLE`), rojas antes y verdes después, + `check` (formato, barrido, cobertura).
   - `nucleo-financiero` (step-up de la aprobación, `GET /billetera/retiros/{id}`): **TESTED** — ídem con `svc_nucleo_financiero`.
+  - Lote 2 (B-33, R4-17, B-34, Gherkin): **TESTED** — mismas condiciones; `grupos` es un doble declarado (regla 65).
   - Esquema: **TESTED** — `generar_ddl.py` ×2 idéntico, `aplicar.sql` sobre base existente y nueva, semillas ×2, humo 166/0.
   - **No** `VERIFIED`: no se levantó el stack con gateway ni el backoffice; la evidencia step-up la firma un **doble
     declarado** de `identidad` (JWKS real por HTTP, regla 65), no `identidad` real.
@@ -31,7 +32,14 @@
 | H4.S1.M3 | Postman (colección + humo) y catálogo de operaciones regenerados; segunda corrida idéntica | `python3 scripts/generar_postman.py`, `generar_catalogo_operaciones.py` ×2 | PASS · `evidencia/h4-artefactos.txt` |
 | H5.S1.M1 | Regresión final de los dos servicios tras el último cambio | `./gradlew :servicios:entregas:check webTest integrationTest :servicios:nucleo-financiero:check integrationTest` | PASS · entregas 54/78/100 + barrido 2; núcleo 109/118/524 + barrido 4; cobertura OK |
 | H5.S1.M2 | Este reporte | `python3 .claude/hooks/report_gate.py --self-test` | PASS (salida abajo) |
-| H5.S1.M3 | Rama publicada y aviso a la orquestadora | `git ls-remote origin claude/mvp-ejec10-entregas-stepup` | PASS (salida abajo) |
+| H5.S1.M3 | Rama publicada y aviso a la orquestadora (lote 1) | `git ls-remote origin claude/mvp-ejec10-entregas-stepup` | PASS (salida abajo) |
+| H6.S1.M1–M2 | **B-33**: registrar una cuenta (CU-18) ya no pone la entidad financiera en `usr=` del MDC; autorizar y emitir ya no loguean `neto=`/`monto=`; una prueba falla si vuelve a aparecer un importe, número, entidad, titular o documento en la bitácora de `bo.aportaya.entregas` | `webTest --tests '*CuentasBancariasControllerWebTest*'` + `integrationTest --tests '*CU28BitacoraSinDatosTest*'` | rojo antes, PASS después · `evidencia/h6-b33.txt` |
+| H6.S2.M1–M2 | **R4-17**: repetir `POST /entregas/pozo-completo` devuelve el fondeo guardado **sin escribir**; el refondeo es `POST /entregas/{id}/refondeo` (ENTREGA_EJECUTAR, Idempotency-Key, idempotente por estado, historial + evento `entregas.pozo_refondeado` con quién lo pidió) y se rechaza con **AP-CU22-17** si la entrega ya está autorizada (el monto firmado no cambia); la saga usa el refondeo explícito | `integrationTest --tests '*CU22RefondeoTest*' '*CU133*'` + `webTest --tests '*RefondeoWebTest*'` | rojo antes, PASS después · `evidencia/h6-r417.txt` |
+| H6.S3.M1–M3 | **B-34** `GET /entregas/mi-cobro?grupoId=`: el beneficiario ve SOLO su entrega (estado, bruto, deducciones por línea, neto, moneda, fecha prevista) y su cuenta **enmascarada**; otro del mismo grupo no ve nada ajeno; quien no integra → **403 AP-CU22-19**; `grupos` caído → **503 AP-CU22-18** sin leer ni dejar rastro; la lectura deja fila en `comun.registro_acceso_datos` (para eso, política nueva `pol_registro_acceso_datos_propio`: solo INSERT con consultor = afectado = sesión; fabricar el rastro de otro y leer el registro siguen rechazados) | `integrationTest --tests '*CU22MiCobroTest*'` (6, rol real) + `test --tests '*ParticipacionPorHttpTest*'` (4, pacto) + `webTest --tests '*MiCobroWebTest*'` (3) | rojo antes (ruta ausente; violación RLS del rastro), PASS después · `evidencia/h6-b34.txt` |
+| H6.S4.M1 | Contrato `entregas` **2.4.0** (compatible), clientes Angular/Dart, Postman, catálogo de operaciones y ejemplos simulados regenerados; segunda corrida idéntica; backoffice compila | generadores ×2 + `yarn turbo run typecheck --filter=@aportaya/backoffice` | PASS · `evidencia/h6-b34-artefactos.txt` |
+| H6.S4.M2 | Gherkin de negocio en `CU-22` (mi cobro ×3, refondeo ×3, segundo factor ×2), `CU-28` (segundo factor ×3, bitácora sin datos) y `CU-11` (segundo factor ×2), cada uno con su prueba del mismo nombre | `python3 scripts/verificar_criterios.py` · `verificar_boveda.py` | PASS · «Sin divergencias entre la boveda y el codigo» · `evidencia/h6-ci-pasos.txt` |
+| H6.S5.M1–M2 | `ci_pasos.sh` con el árbol commiteado; lo que encontró (catálogo de datos desactualizado por las tablas del lote 1; `*_STEP_UP_EXIGIDO_DESDE` sin valor en Compose) corregido | `bash ci_pasos.sh` | PASS · «FALLOS: ninguno» · `evidencia/h6-ci-pasos.txt` |
+| H6.S5.M3 | Regresión con `--rerun-tasks` tras el último cambio: entregas 112/58/85 + barrido 2; núcleo 524/109/118 + barrido 4; 0 fallos, 0 errores, 0 omitidas; `check` (formato, cobertura) OK | `./gradlew :servicios:<svc>:check webTest integrationTest testBarrido --rerun-tasks` | PASS · `evidencia/h6-regresion.txt` |
 
 ## A medias
 
@@ -48,8 +56,8 @@
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Fecha de fin de la convivencia del step-up (`aportaya.step-up.operadores.exigido-desde`, hoy 2026-12-15T00:00:00Z en los dos servicios) | DECISION_REQUIRED | Pablo / seguridad; se cambia por variable (`ENTREGAS_STEP_UP_EXIGIDO_DESDE`, `NUCLEO_STEP_UP_EXIGIDO_DESDE`) |
-| Escenarios Gherkin de los criterios nuevos en `docs/CasosDeUso/CU-22`, `CU-28` y `CU-11` | TODO (fuera de mi alcance de archivos) | dueño de la bóveda; hoy las pruebas pasan el gate con el prefijo `rls ·` (corren con el rol real) |
+| H6.S4.M3 · Rastro de lectura del OPERADOR en `GET /entregas` y `/entregas/{id}` con el usuario afectado | BLOQUEADO · DECISION_REQUIRED | `usuario_afectado_id` es NOT NULL y `entregas` solo conoce `participante_id`; `grupos` no publica participante→usuario. Pablo / dueño de `grupos`: (a) sumar `titularUsuarioId` al pacto `grupos-entregas-turnos-asignados` (+ columna en la réplica) o (b) aceptar afectado nulo en el registro compartido. La lectura propia (mi-cobro) SÍ deja rastro |
+| Verificar `grupos` real para `GET /grupos/participaciones` (pacto `grupos-entregas-participaciones`) | TODO | stack con `grupos`; hoy se probó contra un servidor HTTP local que sirve los ejemplos del pacto y contra el OpenAPI real de `grupos` |
 | Retención en el **mayor** de `nucleo-financiero` como fuente de R2 | DECISION_REQUIRED (A1) | Tesorería + dueño de núcleo: publicar una consulta del saldo por pagar del periodo; hoy la fuente es el fondeo afirmado por `aportes` |
 | Portal: mandar `evidenciaMfa`, usar `GET /entregas*` y `GET /billetera/retiros/{id}` | TODO (otra sesión, `apps/**`) | la sesión del portal |
 | Verificación contra `identidad` real (no el doble) y con gateway | TODO | stack completo (guion de ejec5) + un operador con TOTP |
@@ -57,7 +65,8 @@
 ## Evidencia
 
 Índice de `evidencia/`: `h0-base-entregas.txt` · `h1-h2-esquema.txt` · `h1-rojo-antes.txt` · `h1-b1.txt` ·
-`h1-h3-verde-despues.txt` · `h2-h3-nucleo.txt` · `h4-artefactos.txt`.
+`h1-h3-verde-despues.txt` · `h2-h3-nucleo.txt` · `h4-artefactos.txt` · `h6-b33.txt` · `h6-r417.txt` · `h6-b34.txt` ·
+`h6-b34-artefactos.txt` · `h6-ci-pasos.txt` · `h6-regresion.txt`.
 
 ```text
 $ ./gradlew :servicios:entregas:integrationTest --tests "*CU28SeparacionYRetencionTest*"   # ANTES, rol real svc_entregas
@@ -87,6 +96,14 @@ $ python3 scripts/verificar_pruebas_web.py → rc 0 · verificar_contratos_limit
 $ python3 .claude/hooks/report_gate.py --self-test → report_gate self-test: 14 PASS, 0 FAIL
 $ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-01-ejec10-entregas-stepup/PLAN.md → TOTAL: 25/26 microtareas HECHO (96.2%)
 $ git ls-remote origin claude/mvp-ejec10-entregas-stepup → f53aa7344516e115df87ab2f4a961fbc83d1a5c5 refs/heads/claude/mvp-ejec10-entregas-stepup
+
+# --- Lote 2 (H6) ---
+$ ./gradlew :servicios:entregas:integrationTest --tests '*CU22MiCobroTest*'   # ANTES de la politica, rol real
+... registro_acceso_datos ... ERROR: new row violates row-level security policy for table "registro_acceso_datos"
+$ (despues) CU22MiCobroTest 6/6 PASS · ParticipacionPorHttpTest 4/4 PASS · MiCobroWebTest 3/3 PASS
+$ bash ci_pasos.sh   (arbol commiteado d3e9edbe) → todos los pasos exit=0 · FALLOS: ninguno
+$ regresion --rerun-tasks → entregas 112/58/85/2 · nucleo 524/109/118/4 · failures+errors=0 · BUILD SUCCESSFUL
+$ python3 .claude/hooks/plan_status.py --path .../PLAN.md → 37/39 microtareas HECHO (94.9%)
 ```
 
 ### Dinero (regla 91.6)
@@ -121,8 +138,12 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
 ## No cubierto
 - `identidad` real emitiendo la evidencia (se usó un doble que firma con un JWKS real), gateway y backoffice: no se levantaron.
 - `dart analyze` del cliente Dart (sin SDK).
-- Rastro de lectura de `GET /entregas*` en `comun.registro_acceso_datos`: `entregas` no conoce el `usuario_id` del
-  beneficiario (solo `participante_id` de `grupos`); la respuesta no lleva datos personales (solo identificadores e importes).
+- Rastro de lectura del operador en `GET /entregas*` (ver Pendiente H6.S4.M3); la respuesta no lleva datos personales
+  (identificadores e importes).
+- `mi-cobro` contra `grupos` real: la pertenencia se probó con un doble declarado (lambda en la integración, servidor HTTP
+  local en la prueba del adaptador). Si `grupos` devuelve participaciones en estado RETIRADO/EXPULSADO, hoy cuentan como
+  «integra» (el adaptador no filtra por `estado`): la persona vería su entrega histórica — a confirmar con negocio.
+- `turnoNumero` de `mi-cobro` va siempre `null` (la réplica no guarda el número); la app debe usar `turnoId`.
 - La regla «fondeador ≠ autorizador» que sugería R4-01 «si aplica»: no se agregó (no la pidió la orquestadora); `fondeada_por`
   ya permite hacerla.
 - Prueba de contrato productor de `aportes` para el 422 `AP-CU21-05` (no es mi servicio).
@@ -144,6 +165,14 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
 - El generador de catálogo escribe `apps/backoffice/.../operaciones.json`: se commiteó por ser artefacto generado listado en
   el alcance («catálogos generados»), sin tocar código del portal.
 
+- H6: `docs/Restricciones.md` (y `sql/40_reglas/restricciones.sql` generado) suma `pol_registro_acceso_datos_propio` sobre una
+  tabla de `comun`: no estaba previsto; sin ella la lectura propia no podía dejar rastro con el rol real (hallado por la prueba).
+- H6: `scripts/generar_compose.py` + `docker-compose.coolify.yml`: valores de `*_STEP_UP_EXIGIDO_DESDE` (local fijo; desplegado
+  `${VAR:-2026-12-15T00:00:00Z}`), exigido por `ci_pasos.sh` paso 6h. Fuera del alcance de archivos declarado, mínimo y causado
+  por este trabajo. Ídem `docs/catalogo-de-datos.md` + `catalogo-datos.json` (paso 6i), regenerados.
+- H6: los `@DisplayName` de 14 pruebas `rls ·` se reescribieron con el texto de su escenario Gherkin (mismo cuerpo).
+- H6: el ejemplo simulado ajeno `aportes/emitirAvisoDePagoSimulado.json` que el generador vuelve a escribir se borró sin commitear.
+
 ## Riesgos residuales y deuda
 - **Convivencia**: hasta la fecha de corte, una autorización/emisión/aprobación sin evidencia pasa (con aviso en bitácora).
   Es el estado actual del sistema, no una regresión; el corte es una variable.
@@ -152,11 +181,20 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
 - El mojibake de `TraduccionDeRestricciones` (`Properties.load` en ISO-8859-1) sigue para las DEMÁS reglas traducidas desde
   la base: `plataforma/**` está fuera de alcance. B4 se cerró en `entregas` porque R-DES-01 ya no llega a esa traducción.
 - `puedoAutorizar`/`puedoEmitir`/`puedeDecidir` son ayudas de UI: el servidor vuelve a decidir en cada acto.
+- `mi-cobro` depende de `grupos` en el camino de lectura (un salto, timeout + circuit breaker): si `grupos` cae, la persona no
+  ve su cobro (503, falla cerrado). Es una lectura, no el camino del dinero.
+- La política nueva sobre `comun.registro_acceso_datos` permite a cualquier sesión de usuario insertar filas «leí mis propios
+  datos»: no expone nada, pero alguien podría inflar su propio rastro. Lectura del registro sigue reservada.
 
 ## Decisiones y ambigüedades (a confirmar)
 - A1 · «saldo retenido» = fondeo `FONDEADO` de esa entrega que cubre su neto · Tesorería / dueño de núcleo.
 - A2 · Propósito `ADMIN` y audiencia de identidad para los tres actos de operador · seguridad.
-- A3 · Convivencia con fecha 2026-12-15T00:00:00Z · Pablo.
+- A3 · Convivencia con fecha 2026-12-15T00:00:00Z · **decisión de Pablo**, registrada por la orquestadora (2026-12-02).
+- A6 · B-34 difiere de la propuesta de EJEC-3 (`contrato-propuesto-mi-cobro.yaml`): misma ruta y forma; `turnoNumero` siempre
+  `null` + `turnoId` agregado (la réplica no tiene número); 403 `AP-CU22-19` en vez de 404 para quien no integra (el
+  orquestador admitía 404/403; no integrar es una negativa de permiso, no un recurso ausente); 503 `AP-CU22-18` si `grupos` no responde.
+- A7 · R4-17: refondear se admite en `BLOQUEADA_POR_FONDO_INCOMPLETO`, `PROGRAMADA` y `LISTA_PARA_ENTREGA`; desde `AUTORIZADA`
+  en adelante se **rechaza** (AP-CU22-17) en vez de invalidar la autorización · Tesorería / negocio.
 - A4 · «Último cambio de cuenta» = `instrumento_fondeo.verificado_en` · negocio.
 - A5 · Separación de funciones con el código existente `AP-CU22-04` (422) también en CU-28.
 - Versionado: cambio **compatible** (campos opcionales nuevos, operaciones nuevas, `saldoRetenido` opcional y `deprecated`
