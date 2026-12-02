@@ -31,6 +31,19 @@ public class DesembolsoRepositorio {
                 .fetchOptional(this::aOrden);
     }
 
+    /**
+     * La orden VIVA de una entrega, si la hay: la que {@code uq_orden_desembolso_entrega_viva} cuenta (todo estado que
+     * no sea RECHAZADA, FALLIDA ni REVERSADA). El indice es la barrera; esto solo da el mensaje del contrato antes.
+     */
+    public Optional<Orden> vivaDe(DSLContext dsl, UUID entregaId) {
+        return dsl.select(campos())
+                .from(DSL.table(DSL.name("entregas", "orden_desembolso")))
+                .where(DSL.field("entrega_id", UUID.class)
+                        .eq(entregaId)
+                        .and(DSL.field("estado", String.class).notIn("RECHAZADA", "FALLIDA", "REVERSADA")))
+                .fetchOptional(this::aOrden);
+    }
+
     public Optional<Orden> ver(DSLContext dsl, UUID id) {
         return dsl.select(campos())
                 .from(DSL.table(DSL.name("entregas", "orden_desembolso")))

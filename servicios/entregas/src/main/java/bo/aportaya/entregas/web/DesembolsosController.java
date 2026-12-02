@@ -101,8 +101,10 @@ public class DesembolsosController implements DesembolsosApi {
                         cuerpo.getCuentaDestinoId(),
                         cuerpo.getGlosa(),
                         idempotencyKey.toString(),
-                        Boolean.TRUE.equals(cuerpo.getSaldoRetenido()),
-                        retenida),
+                        // R2 (EJEC10): saldoRetenido del cuerpo se acepta por compatibilidad y se IGNORA; lo decide
+                        // el caso de uso desde el fondeo del pozo (regla 90.1.7).
+                        retenida,
+                        cuerpo.getEvidenciaMfa()),
                 ctx);
 
         var respuesta = new SalidaOrdenDesembolso();

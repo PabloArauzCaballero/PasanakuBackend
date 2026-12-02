@@ -4,6 +4,7 @@ import bo.aportaya.entregas.aplicacion.CU22EntregarPozoCompleto;
 import bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega;
 import bo.aportaya.entregas.web.generado.EntregasApi;
 import bo.aportaya.entregas.web.generado.modelo.EjecutarEntregaRequest;
+import bo.aportaya.entregas.web.generado.modelo.EntradaAutorizacionEntrega;
 import bo.aportaya.entregas.web.generado.modelo.EntradaFondeoDelPozo;
 import bo.aportaya.entregas.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.entregas.web.generado.modelo.EntradaOferta;
@@ -69,10 +70,11 @@ public class EntregasController implements EntregasApi {
 
     @Override
     @Permiso("ENTREGA_AUTORIZAR")
-    public ResponseEntity<SalidaAutorizacion> autorizarEntrega(UUID entregaId) {
+    public ResponseEntity<SalidaAutorizacion> autorizarEntrega(UUID entregaId, EntradaAutorizacionEntrega cuerpo) {
         Traza.marcarCasoDeUso("CU-22", entregaId.toString());
 
-        var salida = cu22.autorizar(entregaId, sesion.actual());
+        // B-20: la evidencia step-up la valida y la consume el caso de uso, en su transaccion (ExigenciaDeStepUp).
+        var salida = cu22.autorizar(entregaId, cuerpo == null ? null : cuerpo.getEvidenciaMfa(), sesion.actual());
 
         var respuesta = new SalidaAutorizacion();
         respuesta.setEntregaId(salida.entregaId());

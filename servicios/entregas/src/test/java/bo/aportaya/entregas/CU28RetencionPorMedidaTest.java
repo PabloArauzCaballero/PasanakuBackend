@@ -33,8 +33,8 @@ class CU28RetencionPorMedidaTest extends EscenarioDeDesembolso {
                 libre.cuentaDestinoId(),
                 libre.glosa(),
                 libre.claveIdempotencia(),
-                libre.saldoRetenido(),
-                true);
+                true,
+                null);
 
         // Retenida, dos veces (un reintento del orquestador): las dos se rechazan y nada se mueve.
         for (int intento = 0; intento < 2; intento++) {

@@ -236,8 +236,8 @@ class CU28Test extends EscenarioDeDesembolso {
                 base.cuentaDestinoId(),
                 base.glosa(),
                 base.claveIdempotencia(),
-                base.saldoRetenido(),
-                true);
+                true,
+                null);
 
         assertThatThrownBy(() -> transaccion.execute(t -> desembolsoCU.emitir(retenida, c.ctx())))
                 .isInstanceOfSatisfying(

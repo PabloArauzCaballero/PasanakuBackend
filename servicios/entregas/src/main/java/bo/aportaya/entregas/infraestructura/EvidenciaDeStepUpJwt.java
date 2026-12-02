@@ -1,0 +1,82 @@
+package bo.aportaya.entregas.infraestructura;
+
+import bo.aportaya.entregas.dominio.puertos.EvidenciaDeStepUp;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.stereotype.Component;
+
+/**
+ * La evidencia step-up de VERDAD, en todos los perfiles (mismo criterio que {@code EvidenciaDeStepUpJwt} de
+ * identidad: el servidor TEST corre con el perfil {@code local}, y un doble que acepte cualquier cosa ahi es una
+ * puerta abierta para autorizar o pagar una entrega).
+ *
+ * <p>Valida, en orden y denegando ante cualquier duda: firma y vigencia con el mismo JWKS del token de acceso,
+ * {@code exp} sin margen, {@code iss = aportaya-identidad}, audiencia, {@code sub} = quien actua,
+ * {@code proposito = ADMIN} (acto de operador de backoffice) y {@code acr = mfa}. El {@code jti} lo consume quien
+ * actua, en su transaccion ({@code EvidenciaStepUpRepositorio}).
+ */
+@Component
+public class EvidenciaDeStepUpJwt implements EvidenciaDeStepUp {
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(EvidenciaDeStepUpJwt.class);
+    private static final String ISS = "aportaya-identidad";
+    private static final String PROPOSITO_ADMIN = "ADMIN";
+    private static final String ACR_MFA = "mfa";
+
+    private final JwtDecoder decodificador;
+    private final String audiencia;
+
+    public EvidenciaDeStepUpJwt(
+            JwtDecoder decodificador,
+            // La misma audiencia con la que identidad firma la evidencia (aportaya.mfa.audiencia-evidencia).
+            @Value("${aportaya.mfa.audiencia-evidencia:aportaya-nucleo-financiero}") String audiencia) {
+        this.decodificador = decodificador;
+        this.audiencia = audiencia;
+    }
+
+    @Override
+    public Optional<Valida> validar(UUID actorId, String evidencia) {
+        if (evidencia == null || evidencia.isBlank()) {
+            return Optional.empty();
+        }
+        Jwt jwt;
+        try {
+            jwt = decodificador.decode(evidencia);
+        } catch (JwtException firmaOVigenciaInvalida) {
+            // Nunca el JWT en el log: es evidencia de identidad. Solo el motivo.
+            BITACORA.warn("Evidencia step-up de entregas rechazada: {}", firmaOVigenciaInvalida.getMessage());
+            return Optional.empty();
+        }
+        // El decodificador comun tolera el desfase del token de ACCESO; la evidencia es prueba de un instante.
+        Instant ahora = Instant.now();
+        if (jwt.getExpiresAt() == null || !jwt.getExpiresAt().isAfter(ahora)) {
+            return Optional.empty();
+        }
+        List<String> aud = jwt.getAudience();
+        boolean valida = ISS.equals(jwt.getClaimAsString("iss"))
+                && aud != null
+                && aud.contains(audiencia)
+                && actorId.toString().equals(jwt.getSubject())
+                && PROPOSITO_ADMIN.equals(jwt.getClaimAsString("proposito"))
+                && ACR_MFA.equals(jwt.getClaimAsString("acr"));
+        if (!valida) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(new Valida(
+                    UUID.fromString(String.valueOf(jwt.getId())),
+                    jwt.getExpiresAt().atOffset(ZoneOffset.UTC)));
+        } catch (IllegalArgumentException jtiNoEsUuid) {
+            return Optional.empty();
+        }
+    }
+}

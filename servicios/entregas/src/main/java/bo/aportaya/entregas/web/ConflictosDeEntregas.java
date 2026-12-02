@@ -1,0 +1,28 @@
+package bo.aportaya.entregas.web;
+
+import bo.aportaya.entregas.aplicacion.OrdenVivaExistente;
+import bo.aportaya.plataforma.web.errores.ErrorApi;
+import bo.aportaya.plataforma.web.traza.Traza;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/**
+ * B2/B4 (EJEC10) · La segunda orden viva de una entrega es un CONFLICTO del contrato: {@code 409} con
+ * {@code AP-CU28-09} y el esquema {@code Error}, no el {@code 409 R-DES-01} que armaba el manejador comun desde el
+ * nombre del indice (fuera del patron {@code AP-CU} y con el texto mal codificado). Va antes que el manejador comun,
+ * igual que {@code RetiroDeOperaciones} de nucleo-financiero, porque aquel trataria la excepcion como un 422.
+ */
+@RestControllerAdvice
+@Order(Ordered.HIGHEST_PRECEDENCE)
+class ConflictosDeEntregas {
+
+    @ExceptionHandler(OrdenVivaExistente.class)
+    ResponseEntity<ErrorApi> ordenViva(OrdenVivaExistente e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorApi(e.codigo().valor(), e.getMessage(), e.detalle(), Traza.actual()));
+    }
+}

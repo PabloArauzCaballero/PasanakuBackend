@@ -50,9 +50,18 @@ public class CU22EntregarPozoCompleto {
             String clave) {}
 
     public RegistroDelFondeo.Salida fondear(Entrada e, ContextoSesion ctx) {
-        var recaudo = recaudos.consultar(e.periodoId())
-                .orElseThrow(() -> new ErrorDeNegocio(
-                        CodigoError.de(22, 6), "No se pudo confirmar el recaudo con aportes: no se fondea nada."));
+        RecaudoDelPozo.Recaudo recaudo;
+        try {
+            recaudo = recaudos.consultar(e.periodoId())
+                    .orElseThrow(() -> new ErrorDeNegocio(
+                            CodigoError.de(22, 6), "No se pudo confirmar el recaudo con aportes: no se fondea nada."));
+        } catch (RecaudoDelPozo.PeriodoSinObligaciones sinObligaciones) {
+            // AP-CU22-12 (B1, EJEC10): no es AP-CU22-06. Aportes SI respondio, y reintentar no sirve.
+            throw new ErrorDeNegocio(
+                    CodigoError.de(22, 12),
+                    "Ese periodo no tiene obligaciones de aporte: no hay pozo que fondear. Primero se generan las"
+                            + " obligaciones del periodo.");
+        }
         if (!e.grupoId().equals(recaudo.grupoId()) || !e.periodoId().equals(recaudo.periodoId())) {
             throw new ErrorDeNegocio(CodigoError.de(22, 7), "Ese periodo no es de ese grupo.");
         }

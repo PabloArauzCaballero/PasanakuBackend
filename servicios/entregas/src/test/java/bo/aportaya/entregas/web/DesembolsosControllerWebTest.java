@@ -112,16 +112,76 @@ class DesembolsosControllerWebTest {
             org.assertj.core.api.Assertions.assertThat(entrada.claveIdempotencia())
                     .isEqualTo(CLAVE);
             org.assertj.core.api.Assertions.assertThat(entrada.entregaId()).isEqualTo(ENTREGA);
-            org.assertj.core.api.Assertions.assertThat(entrada.saldoRetenido())
-                    .as("sin saldo retenido, desembolsar es pagar con plata que todavia puede gastarse")
-                    .isTrue();
+            org.assertj.core.api.Assertions.assertThat(entrada.evidenciaMfa()).isNull();
+        }
+
+        // EJEC10 · R2: el contrato 2.3.0 deja de exigir saldoRetenido y lo IGNORA (lo decide el servidor desde el
+        // fondeo). Reemplaza a «400 sin saldoRetenido», que afirmaba el contrato 2.2.0: el requisito cambio, no se
+        // debilito la prueba (la regla del servidor la prueba CU28SeparacionYRetencionTest con la base real).
+        @Test
+        @DisplayName("CU-28 · R2: sin saldoRetenido el pedido llega igual (2.3.0): ya no lo decide el cliente")
+        void sinSaldoRetenidoLlegaIgual() throws Exception {
+            when(cu28.emitir(any(), any()))
+                    .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "ENVIADA_A_PROVEEDOR", CLAVE, 1, true));
+
+            emitir(ORDEN_PEDIDA.replace(",\"saldoRetenido\":true", "")).andExpect(status().isCreated());
         }
 
         @Test
-        @DisplayName("CU-28 · 400: sin saldoRetenido, que el contrato exige")
-        void faltaElSaldoRetenido() throws Exception {
-            emitir(ORDEN_PEDIDA.replace(",\"saldoRetenido\":true", "")).andExpect(status().isBadRequest());
-            verifyNoInteractions(cu28);
+        @DisplayName("CU-28 · R2: saldoRetenido=false del cliente no frena nada: el caso de uso ni lo recibe")
+        void saldoRetenidoDelClienteSeIgnora() throws Exception {
+            when(cu28.emitir(any(), any()))
+                    .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "ENVIADA_A_PROVEEDOR", CLAVE, 1, true));
+
+            emitir(ORDEN_PEDIDA.replace("\"saldoRetenido\":true", "\"saldoRetenido\":false"))
+                    .andExpect(status().isCreated());
+            verify(cu28).emitir(any(), any());
+        }
+
+        @Test
+        @DisplayName("CU-28 · B-20: la evidenciaMfa viaja entera al caso de uso, que la valida y la consume")
+        void laEvidenciaViajaEntera() throws Exception {
+            when(cu28.emitir(any(), any()))
+                    .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "ENVIADA_A_PROVEEDOR", CLAVE, 1, true));
+
+            emitir(ORDEN_PEDIDA.replace("\"saldoRetenido\":true", "\"evidenciaMfa\":\"aaa.bbb.ccc\""))
+                    .andExpect(status().isCreated());
+
+            var capturada = ArgumentCaptor.forClass(CU28EmitirDesembolso.EntradaOrden.class);
+            verify(cu28).emitir(capturada.capture(), any());
+            org.assertj.core.api.Assertions.assertThat(capturada.getValue().evidenciaMfa())
+                    .isEqualTo("aaa.bbb.ccc");
+        }
+
+        @Test
+        @DisplayName("CU-28 · B2/B4: la segunda orden viva es 409 AP-CU28-09 con el esquema Error, en UTF-8 legible")
+        void segundaOrdenVivaEs409DelContrato() throws Exception {
+            when(cu28.emitir(any(), any())).thenThrow(new bo.aportaya.entregas.aplicacion.OrdenVivaExistente(ORDEN));
+
+            var respuesta = emitir(ORDEN_PEDIDA)
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU28-09"))
+                    .andExpect(jsonPath("$.detalle.ordenId").value(ORDEN.toString()))
+                    .andExpect(jsonPath("$.trazaId").exists())
+                    .andReturn()
+                    .getResponse();
+            String cuerpo = respuesta.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+            org.assertj.core.api.Assertions.assertThat(cuerpo)
+                    .contains("única")
+                    .doesNotContain("Ã")
+                    .doesNotContain("R-DES");
+        }
+
+        @Test
+        @DisplayName("CU-28 · R1: quien autorizo y quiere emitir recibe 422 AP-CU22-04")
+        void segregacionEs422() throws Exception {
+            when(cu28.emitir(any(), any()))
+                    .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                            bo.aportaya.plataforma.dominio.CodigoError.de(22, 4), "Quien autorizo no emite."));
+
+            emitir(ORDEN_PEDIDA)
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU22-04"));
         }
 
         @Test
