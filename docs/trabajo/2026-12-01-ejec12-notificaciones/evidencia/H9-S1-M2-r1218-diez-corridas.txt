@@ -1,0 +1,21 @@
+# H9.S1.M2 · R12-18 · 10 corridas SEGUIDAS de:
+#   ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks
+# rama claude/mvp-ejec12-notificaciones @ fb9a3ae79 · inicio 2026-12-02T21:26:09Z · Docker local, broker apache/kafka:3.8.1 propio por corrida
+# Columnas: exit de gradle · atributos del XML de JUnit · lineas 'Seeking to offset' por particion en la salida capturada
+# (en la corrida roja de REV-12 habia 40 re-busquedas de la particion CON DLT; con un oyente por topico debe ser 0)
+corrida 1/10 · exit=0 · tests="1" skipped="0" failures="0" errors="0" time="14.438" · re-busquedas particion CON DLT=0 · SIN DLT=3
+corrida 2/10 · exit=0 · tests="1" skipped="0" failures="0" errors="0" time="14.837" · re-busquedas particion CON DLT=0 · SIN DLT=3
+corrida 3/10 · exit=0 · tests="1" skipped="0" failures="0" errors="0" time="14.92" · re-busquedas particion CON DLT=0 · SIN DLT=3
+corrida 4/10 · exit=0 · tests="1" skipped="0" failures="0" errors="0" time="14.866" · re-busquedas particion CON DLT=0 · SIN DLT=3
+corrida 5/10 · exit=0 · tests="1" skipped="0" failures="0" errors="0" time="15.14" · re-busquedas particion CON DLT=0 · SIN DLT=3
+corrida 6/10 · exit=0 · tests="1" skipped="0" failures="0" errors="0" time="14.999" · re-busquedas particion CON DLT=1 · SIN DLT=3
+corrida 7/10 · exit=0 · tests="1" skipped="0" failures="0" errors="0" time="15.121" · re-busquedas particion CON DLT=0 · SIN DLT=3
+corrida 8/10 · exit=0 · tests="1" skipped="0" failures="0" errors="0" time="14.574" · re-busquedas particion CON DLT=0 · SIN DLT=3
+corrida 9/10 · exit=0 · tests="1" skipped="0" failures="0" errors="0" time="14.779" · re-busquedas particion CON DLT=0 · SIN DLT=3
+corrida 10/10 · exit=0 · tests="1" skipped="0" failures="0" errors="0" time="15.181" · re-busquedas particion CON DLT=0 · SIN DLT=3
+# fin 2026-12-02T21:30:10Z · verdes: 10/10
+# Lectura: la re-busqueda de la particion CON DLT en la corrida 6 es la de su PROPIO malo-1 (su oyente lo manda a la
+# DLT y vuelve a buscar el siguiente cuando el lote traia mas de un registro); la de las otras 9 corridas no aparece
+# porque el lote traia solo malo-1. Ninguna esta emparejada con los fallos del topico SIN DLT, que ahora tiene su propio
+# oyente. Control rojo (version anterior, un oyente para los dos): el del INFORME de REV-12 §3 (1 de 2 aisladas y la
+# regresion en rojo, 40 re-busquedas CON DLT a offset 1); no se repitio aca porque es intermitente por naturaleza.
