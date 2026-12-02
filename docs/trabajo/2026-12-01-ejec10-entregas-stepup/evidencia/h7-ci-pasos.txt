@@ -1,4 +1,4 @@
-# ci_pasos.sh (rama ejec7), arbol commiteado en 1307a363, 2026-12-02T03:17:56Z
+# ci_pasos.sh (rama ejec7), arbol commiteado en f340d834, 2026-12-02T03:30:08Z
 === 5 · generar_ddl.py deja diff vacio
 $ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/
 Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
@@ -18,7 +18,7 @@ exit=0
 === 6b · verificar_seguridad.py
 $ python3 scripts/verificar_seguridad.py
   AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:57 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
-  (1163 archivos revisados; 0 bloquean, 6 son aviso)
+  (1165 archivos revisados; 0 bloquean, 6 son aviso)
 
 TODO OK · 7 aviso(s)
 exit=0
@@ -48,7 +48,7 @@ exit=0
 
 === 6i · verificar_narrativas + catalogo de datos al dia
 $ python3 -I scripts/verificar_narrativas.py && python3 -I scripts/test_catalogo_de_datos.py && python3 -I scripts/catalogo_de_datos.py --escribir && git diff --exit-code -- docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
-Ran 13 tests in 0.170s
+Ran 13 tests in 0.123s
 
 OK
 415 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
