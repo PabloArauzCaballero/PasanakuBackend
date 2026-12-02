@@ -1,6 +1,6 @@
 # Reporte — REV-6: revisión de EJEC-6 (RLS con rol real)
 
-> **AVANCE: 25 / 25 — 100 %.** Quinta pasada (bea1352d): **CAMBIOS REQUERIDOS** — R6-12 resuelto; B-27 correcto en esquema y autorización; R6-13 MEDIA nuevo (re-declaraciones simultáneas: 4/20 con 500 por el CHECK de sustitución); R6-14 BAJA (la carrera de EJEC-6 no cubre «ambos escriben»). Cuarta: CAMBIOS REQUERIDOS. Tercera y segunda: APROBADO CON OBSERVACIONES. Primera: CAMBIOS REQUERIDOS.
+> **AVANCE: 29 / 29 — 100 %.** Sexta pasada (21283921): **APROBADO** — nada Media o superior abierto; quedan R6-02 (parcial) y R6-04, Baja, bloqueados por decisión. Pasadas 1, 4 y 5: CAMBIOS REQUERIDOS. Pasadas 2 y 3: APROBADO CON OBSERVACIONES.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev6-rls` (solo docs)
 - Peldaño de evidencia de la revisión: `TESTED` (PostgreSQL real + rol real `svc_*`; sin HTTP desplegado).
@@ -35,6 +35,10 @@
 | H5.M3 | Pruebas de EJEC-6 rojas sin arreglo (R6-12, B-27) | gradle | `evidencia/23`, `24` |
 | H5.M4 | Regresión de cumplimiento | gradle | exit 0, 16/0 · 352/0 — `evidencia/25` |
 | H5.M5 | Informe, push y aviso | `git push` | chat de la sesión |
+| H6.M1 | R6-13/R6-14: carreras ATQ-16/17/18 y pruebas de EJEC-6 | gradle | `evidencia/26` |
+| H6.M2 | R6-13 rojo con bea1352d | gradle | `evidencia/27` |
+| H6.M3 | Regresión de cumplimiento | gradle | exit 0, 16/0 · 354/0 — `evidencia/28` |
+| H6.M4 | Informe, push y aviso | `git push` | chat de la sesión |
 
 ## A medias
 Ninguna.

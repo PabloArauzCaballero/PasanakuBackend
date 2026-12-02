@@ -1,0 +1,56 @@
+# Sexta pasada · 21283921 · ATQ-16/17/18 (temporales) + pruebas de EJEC-6, svc_cumplimiento, esquema aplicado exit 0
+$ ./gradlew -q --continue :servicios:cumplimiento:integrationTest --tests "*CURev6QuintaTest" --tests "*CURev6CuartaTest" --tests "*CU03ConcurrenciaRolRealTest" --tests "*CU03BeneficiariosRolRealTest"
+exit=0
+name="bo.aportaya.cumplimiento.CURev6CuartaTest" tests="1" skipped="0" failures="0" errors="0" name="vm" 
+name="bo.aportaya.cumplimiento.CURev6QuintaTest" tests="2" skipped="0" failures="0" errors="0" name="vm" 
+name="bo.aportaya.cumplimiento.CU03BeneficiariosRolRealTest" tests="5" skipped="0" failures="0" errors="0" name="vm" 
+name="bo.aportaya.cumplimiento.CU03ConcurrenciaRolRealTest" tests="7" skipped="0" failures="0" errors="0" name="vm" 
+## stdout
+  <system-out><![CDATA[REV6R4 00 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 01 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 02 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 03 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 04 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 05 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 06 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 07 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 08 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 09 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 10 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 11 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 12 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 13 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 14 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 15 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 16 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 17 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 18 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 19 CU-02=OK | CU-03=OK -> vigente=ALTO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 violaciones=0
+  <system-out><![CDATA[REV6R5 ATQ-18 filas de B vistas por A(PARTICIPANTE)=0 por B mismo(PARTICIPANTE)=0
+REV6R5 ATQ-18 sistema: UPDATE cumplimiento.beneficiario_final SET documen... -> ERROR: R-AUD-08: un beneficiario final sustituido no se modifica
+REV6R5 ATQ-18 sistema: UPDATE cumplimiento.beneficiario_final SET sustitu... -> ERROR: R-AUD-08: un beneficiario final sustituido no se modifica
+REV6R5 ATQ-18 sistema: DELETE FROM cumplimiento.beneficiario_final WHERE ... -> ERROR: permission denied for table beneficiario_final
+REV6R5 ATQ-18 A(PARTICIPANTE) edita la VIGENTE de B -> filas=0
+REV6R5 ATQ-17 00 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 01 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 02 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 03 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 04 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 05 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 06 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 07 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 08 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 09 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 10 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 11 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 12 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 13 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 14 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 15 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 16 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 17 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 18 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 19 OK | OK -> vigentes=1 sustituidas=2
+REV6R5 ATQ-17 corridas con falla=0
+R6-12 carrera x20: ambos escribieron=20 rechazo de negocio (R-UIF-10)=0

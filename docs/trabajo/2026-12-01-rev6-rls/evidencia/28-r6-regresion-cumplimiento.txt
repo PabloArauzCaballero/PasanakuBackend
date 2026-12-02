@@ -1,0 +1,5 @@
+$ ./gradlew --continue :servicios:cumplimiento:{spotlessCheck,test,integrationTest}   # servicios/ = 21283921
+BUILD SUCCESSFUL in 55s
+exit=0
+cumplimiento:test: tests=16 failures=0 errors=0 skipped=0
+cumplimiento:integrationTest: tests=354 failures=0 errors=0 skipped=0
