@@ -1,0 +1,72 @@
+# R3-03 / B-45 con el rol real svc_garantia (base dev+semillas → 58739ac5), una transaccion que se deshace
+BEGIN
+INSERT 0 1
+SET
+## 1) imputado (PARTICIPANTE): mi UPDATE a ACEPTADO de la tercera vuelta
+UPDATE 0
+ ve_su_descargo 
+----------------
+              1
+(1 row)
+
+ estado_tras_su_update 
+-----------------------
+ PRESENTADO
+(1 row)
+
+SAVEPOINT
+## 1b) imputado inserta un descargo ya ACEPTADO
+ERROR:  new row violates row-level security policy for table "descargo_participante"
+ROLLBACK
+SAVEPOINT
+## 1c) imputado presenta (PRESENTADO, sin resolver)
+INSERT 0 1
+ROLLBACK
+SAVEPOINT
+## 1d) imputado escribe en el historial de su expediente
+ERROR:  new row violates row-level security policy for table "historial_estado_incumplimiento"
+ROLLBACK
+## 1e) otro participante: ¿ve el descargo ajeno?
+ otro_ve_descargo_ajeno 
+------------------------
+                      0
+(1 row)
+
+## 2) BACKOFFICE resuelve con resuelto_por = gestor
+SAVEPOINT
+UPDATE 1
+ROLLBACK
+SAVEPOINT
+## 2b) BACKOFFICE intenta poner al imputado como resolutor (trigger)
+ERROR:  R-GAR-16: el imputado no puede resolver su propio descargo (expediente 7f638763-5177-424c-8adf-3ea1f30af3af)
+ROLLBACK
+## 3) ORGANIZADOR (unico rol con GRUPO_ADMINISTRAR, el permiso que pide resolverDescargo): P-12
+ organizador_ve_expediente 
+---------------------------
+                         0
+(1 row)
+
+ organizador_ve_descargo 
+-------------------------
+                       0
+(1 row)
+
+UPDATE 0
+ROLLBACK
+## dueño de la funcion SECURITY DEFINER del trigger en esta base
+             proname             |  dueno   | rolsuper | rolbypassrls 
+---------------------------------+----------+----------+--------------
+ fn_gar_descargo_no_autoresuelto | pasanaku | t        | t
+(1 row)
+
+
+# ¿Y si la funcion del trigger la posee un rol SIN superusuario ni BYPASSRLS? (transaccion que se deshace)
+BEGIN
+INSERT 0 1
+CREATE ROLE
+GRANT
+GRANT
+ALTER FUNCTION
+SET
+UPDATE 1
+ROLLBACK

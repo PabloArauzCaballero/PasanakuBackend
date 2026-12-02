@@ -1,11 +1,12 @@
 # Reporte — REV1: revisión estricta de EJEC1 (dinero e idempotencia)
 
-> **AVANCE: 23 / 23 — 100,0 %.** (7 + 7 + 7 + 2 de la adenda sobre 2598aa18)
+> **AVANCE: 28 / 28 — 100,0 %.** (7 + 7 + 7 + 2 de la adenda + 5 de la cuarta pasada)
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev1-dinero` (solo docs)
 - Revisado: `claude/mvp-ejec1-dinero-idempotencia` @ `bf9f5616` (1.ª vuelta) y @ `8f47afcd` (2.ª vuelta) contra `origin/dev` @ `da44e755`
 - Peldaño de la revisión: `TESTED` (suites y pruebas de concurrencia reproducidas contra PostgreSQL 16 real). No `VERIFIED`: sin HTTP de punta a punta ni Kafka real.
 - **Veredicto 1.ª vuelta (bf9f5616): APROBADO CON OBSERVACIONES** · Bloqueante 0 · Alta 1 (R1-01, preexistente) · Media 3 · Baja 5.
+- **Veredicto 4.ª pasada (58739ac5): APROBADO** · R3-02, R3-03 y R3-05 cerrados · CI `FALLOS: ninguno` · 1714/1714 · quedan Baja (R3-04, R1-08b, R4-01) y la decisión P-12.
 - **Veredicto 3.ª vuelta, adenda (2598aa18): APROBADO CON OBSERVACIONES** · R3-01 cerrado (CI `FALLOS: ninguno`, 775/775) · abiertos R3-02, R3-03 (Media), R3-04, R3-05 (Baja).
 - **Veredicto 3.ª vuelta (f87d0c42): RECHAZADO** por R3-01 (CI roja: `verificar_seguridad.py`, 2 fallas de EJEC1) · R2-01/03/04 cerrados · nuevos: Bloqueante 1 · Media 2 (R3-02 oráculo B-39; R3-03 descargo sin RLS, preexistente) · Baja 2 · regresión 1699/1699.
 - **Veredicto 2.ª vuelta (8f47afcd): APROBADO CON OBSERVACIONES** · R1-01…R1-05 cerrados y reproducidos · nuevos: Alta 1 (R2-01, preexistente) · Media 1 (R2-02, preexistente, ERP) · Baja 2 · regresión 1678/1678.
@@ -50,6 +51,15 @@
 | H3.S3.M1 | R3-01 cerrado | `bash ci_pasos.sh` | `FALLOS: ninguno` · `evidencia3b/ci_pasos.txt` |
 | H3.S3.M2 | Regresión de los servicios tocados | `./gradlew … --rerun-tasks` ×3 | 775/775 · `evidencia3b/regresion-resumen.txt` |
 
+### Cuarta pasada
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H4.S1.M1 | CI replicada | `bash ci_pasos.sh` | 15/15, `FALLOS: ninguno` · `evidencia4/ci_pasos.txt` |
+| H4.S1.M2 | Regresión | `./gradlew … --rerun-tasks` ×5 | 1714/1714 · `evidencia4/regresion-resumen.txt` |
+| H4.S1.M3 | R3-03 cerrado; P-12 confirmado; R4-01 | `psql` con `svc_garantia` | `evidencia4/r303-descargo-rls.txt` |
+| H4.S1.M4 | R3-02 cerrado | `--tests '*CU21ObligacionesDelParticipanteTest.rev3*'` | 2/2 PASS · `evidencia4/rev4-r302-resumen.txt` |
+| H4.S1.M5 | INFORME § Cuarta pasada + push | `git push` | ver mensaje de cierre |
+
 ## A medias
 
 Ninguna.
@@ -76,6 +86,8 @@ REV1 filas=6 devuelto_centavos=10800 cobrado_centavos=1800
 - Asientos del mayor generados por las devoluciones duplicadas de R1-01 (no se ejercitó el consumidor de `nucleo-financiero`).
 
 ## Desvíos del plan
+
+- Cuarta pasada: corregí un error de conteo de la tercera vuelta: `ci_pasos.sh` tiene 15 pasos, no 16.
 
 - Tercera vuelta: **omisión mía** en las vueltas 1 y 2: no corrí `verificar_seguridad.py`, que ya fallaba desde `bf9f5616` (R3-01).
 

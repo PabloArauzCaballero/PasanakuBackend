@@ -1,0 +1,59 @@
+58739ac507894b8f312b733c7a881507e04bd5d4
+# --rerun-tasks · BD_CLAVE_ADMIN=*** (base viva 5433 = dev → 58739ac5)
+=== aportes 02:22:34
+aportes exit=0 02:24:36
+=== tarifas 02:24:36
+tarifas exit=0 02:25:42
+=== garantia 02:25:42
+garantia exit=0 02:26:48
+=== nucleo-financiero 02:26:48
+nucleo-financiero exit=0 02:29:52
+=== entregas 02:29:52
+entregas exit=0 02:30:57
+FIN
+## aportes
+BUILD SUCCESSFUL in 2m 1s
+TOTAL: 390 · PASS 390 · FAIL 0 · SKIP 0
+## tarifas
+BUILD SUCCESSFUL in 1m 6s
+TOTAL: 206 · PASS 206 · FAIL 0 · SKIP 0
+## garantia
+BUILD SUCCESSFUL in 1m 5s
+TOTAL: 194 · PASS 194 · FAIL 0 · SKIP 0
+## nucleo-financiero
+BUILD SUCCESSFUL in 3m 3s
+TOTAL: 733 · PASS 733 · FAIL 0 · SKIP 0
+## entregas
+BUILD SUCCESSFUL in 1m 5s
+TOTAL: 191 · PASS 191 · FAIL 0 · SKIP 0
+## dirigidos cuarta pasada
+PASS  ObligacionesDelParticipanteWebTest :: B-39 · 404 sin cuerpo: la obligacion de otro usuario (u otro grupo) o una inexistente  (0.032s)
+PASS  HechosDeGruposPorHttpTest :: rechaza un cuerpo roto, vacio o incompleto como vacio: no sale como 500 ni se completa con false (REV1-R3-05)  (0.03s)
+PASS  HechosDeGruposPorHttpTest :: CORRECTO · un 200 del contrato se lee tal cual: es del usuario y el periodo esta abierto  (0.01s)
+PASS  HechosDeGruposPorHttpTest :: rechaza con grupos apagado: nadie escucha y el resultado es vacio  (0.002s)
+PASS  HechosDeGruposPorHttpTest :: LIMITE · un 200 que dice que NO es del usuario es una respuesta (404 aguas arriba), no una falla  (0.004s)
+PASS  HechosDeGruposPorHttpTest :: rechaza un 4xx de grupos como vacio y sin abrir el circuito (es una respuesta del negocio)  (0.019s)
+PASS  HechosDeGruposPorHttpTest :: rechaza un 5xx de grupos como vacio (→ AP-CU21-07), no como AP-DOM-01: no lanza ErrorDeDominio (REV1-R3-05)  (0.011s)
+PASS  HechosDeGruposPorHttpTest :: rechaza seguir llamando tras una ventana de 5xx: el circuito se abre y responde vacio sin llamar  (0.416s)
+PASS  HechosDeGruposPorHttpTest :: LIMITE · campos que el contrato agregue despues no rompen al consumidor  (0.007s)
+PASS  HechosDeGruposPorHttpTest :: rechaza esperar a un grupos lento: el tiempo maximo corta y el resultado es vacio  (1.505s)
+PASS  CU21PagoConOrdenSimuladaTest :: rechaza con los MISMOS errores de siempre: monto declarado distinto, cuota ya pagada y obligacion inexistente  (0.16s)
+PASS  AutorizacionNegativaTest :: limite: un pago que no existe no es de nadie, y un participante sin obligaciones no tiene que mostrar  (0.1s)
+PASS  CU21PrimeraCuotaTest :: Dado un grupo sin obligaciones · Cuando grupos pregunta por la primera cuota · Entonces las dos listas vienen vacías y no hay período  (0.066s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza listar una participacion inexistente con la misma respuesta que una ajena: vacio, 404 (REV1-R3-02, falla cerrado)  (0.166s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza listar una participacion ajena CON obligaciones abiertas: vacio, 404 (REV1-R3-02)  (0.191s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza listar una participacion ajena SIN obligaciones: vacio, 404; antes respondia 200 con lista vacia y servia de oraculo de existencia (REV1-R3-02)  (0.075s)
+PASS  CU132RecaudoTest :: Dado un periodo sin obligaciones · Cuando se consulta · Entonces se rechaza AP-CU21-05: no hay pozo que medir  (0.105s)
+PASS  CU100WebhookTest :: invalido: proveedor inexistente o sin soporte de webhook -> mismo rechazo que firma invalida  (0.078s)
+PASS  CU28Test :: Dado un proveedor que responde cuenta inexistente · Cuando se procesa la respuesta · Entonces la orden queda RECHAZADA sin programar reintento · Y el saldo vuelve a estar disponible para el beneficiario  (0.362s)
+PASS  CU25RolRealTest :: rls: con svc_garantia otro participante no lee el descargo ni el historial de un expediente ajeno; el titular si lee los suyos (REV1-R3-03)  (0.156s)
+PASS  CU25RolRealTest :: rls: con svc_garantia el imputado no puede aceptar su propio descargo en la base: 0 filas, sigue PRESENTADO (REV1-R3-03, regla 91.4)  (0.172s)
+PASS  CU25RolRealTest :: rechaza por R-GAR-16: ni siquiera un rol privilegiado puede registrar al imputado como quien resuelve su descargo (REV1-R3-03)  (0.15s)
+PASS  RecargasDePruebaControllerWebTest :: pago de prueba · 404 como ruta inexistente sin el doble; 403 con solo BILLETERA_VER; 401 sin sesion  (0.013s)
+PASS  ReversoCuatroOjosWebTest :: invalido: sin token no se autoriza (401)  (0.002s)
+PASS  ReversoCuatroOjosWebTest :: invalido: sin REVERSO_AUTORIZAR no se autoriza (403)  (0.003s)
+PASS  CU12RescateTest :: rechaza un destino inexistente, de otra moneda, que no es de una persona o no operativo  (0.163s)
+PASS  CU16Test :: Dado un titular sin obligaciones ni bloqueos · Cuando solicita el cierre y se le devuelve el saldo · Entonces cuenta_billetera queda CERRADA con saldo_total = 0  (0.226s)
+PASS  CUFlujoRecargaYRetiroTest :: límite: retirar EXACTAMENTE todo el disponible se autoriza y deja la billetera en 0.00  (0.316s)
+PASS  CU11AprobacionTest :: rechaza por orden inexistente: 404 de negocio  (0.09s)
+PASS  CUConsumoDeAportesRechazosTest :: rechaza cuenta inexistente: el participante sin billetera, y el grupo sin billetera, son AP-CU12-02 sin efectos  (0.291s)

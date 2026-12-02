@@ -70,3 +70,14 @@
 |---|---|---|---|---|
 | H3.S3.M1 | CI replicada sobre 2598aa18 | FALLOS: ninguno | `ci_pasos.txt` | HECHO |
 | H3.S3.M2 | Regresión aportes/tarifas/garantía `--rerun-tasks` | 0 FAIL | `regresion-resumen.txt` | HECHO |
+
+## H4 — Cuarta pasada: EJEC1 @ 58739ac5
+**CA:** R3-02, R3-03 y R3-05 reproducidos; CI y regresión re-ejecutadas. **DoD:** `evidencia4/`, INFORME § Cuarta pasada, push. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | CI replicada | FALLOS: ninguno | `ci_pasos.txt` | HECHO |
+| H4.S1.M2 | Regresión `--rerun-tasks` ×5 | 0 FAIL | `regresion-resumen.txt` | HECHO |
+| H4.S1.M3 | R3-03 con svc_garantia (imputado, BACKOFFICE, ORGANIZADOR) | auto-aceptación 0 y resolutor 1 | `r303-descargo-rls.txt` | HECHO |
+| H4.S1.M4 | R3-02 con mis tests | 404 en los tres casos | `rev4-r302-resumen.txt` | HECHO |
+| H4.S1.M5 | INFORME + push + mensaje | rama remota | `git push` | HECHO |
