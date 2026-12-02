@@ -52,8 +52,10 @@ class CU28AnulacionTest extends EscenarioDeDesembolso {
     SalidaOrden retenida(Caso c, String clave, boolean conPagoInformado) {
         SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, clave), tesoreria));
         dslFixtura.execute(
-                "UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'PENDIENTE',"
-                        + " verificada_en = NULL WHERE id = ?",
+                """
+                UPDATE entregas.cuenta_bancaria_beneficiario
+                   SET estado_verificacion = 'PENDIENTE', verificada_en = NULL
+                 WHERE id = ?""",
                 c.cuentaId());
         var respuesta = conPagoInformado
                 ? new EntradaRespuesta(o.ordenId(), arranco(), true, "REF-" + clave, null, "OK")
@@ -74,8 +76,9 @@ class CU28AnulacionTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("R10-18 · otro operador anula la orden RETENIDA: queda CANCELADA, la incidencia se resuelve y la"
-            + " entrega vuelve a admitir una orden hacia una cuenta apta")
+    @DisplayName("Dada una orden RETENIDA sin pago informado · Cuando otro operador, distinto de quien la emitió, la"
+            + " anula con su segundo factor · Entonces la orden queda CANCELADA y su incidencia resuelta · Y la entrega"
+            + " vuelve a admitir una orden hacia una cuenta apta")
     void anulaYLibera() {
         Caso c = caso(true, true);
         SalidaOrden o = retenida(c, "anula-ok", false);
@@ -108,8 +111,9 @@ class CU28AnulacionTest extends EscenarioDeDesembolso {
         // La entrega quedo libre: con la cuenta de nuevo apta, se emite otra orden.
         fixtura.verificadaPorElVerificador(c.cuentaId());
         dslFixtura.execute(
-                "UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour'"
-                        + " WHERE id = ?",
+                """
+                UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour'
+                 WHERE id = ?""",
                 c.cuentaId());
         SalidaOrden nueva = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "anula-ok-2"), tesoreria));
         assertThat(nueva.esNueva()).isTrue();

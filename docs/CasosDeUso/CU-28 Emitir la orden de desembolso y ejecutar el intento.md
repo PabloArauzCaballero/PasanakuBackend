@@ -79,6 +79,12 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
 | — | Desembolso a cuenta en otra moneda | Se aplica el [[tipo_cambio]] del día, se guarda cuál se usó, y la diferencia de cambio va a su propia cuenta contable |
 | — | El beneficiario tiene una medida vigente sobre su cuenta (CU-134, D-11) | No se emite la orden (`ENTREGA_RETENIDA_POR_MEDIDA`); la entrega sigue AUTORIZADA y su saldo retenido. La consulta a identidad se hace fuera de la transacción y, si no responde, se retiene |
 
+- **Cuenta destino que deja de estar apta con la orden en vuelo (R10-18, `R-DES-07`).** Antes de acreditar o de
+  reintentar se vuelve a mirar la cuenta: si ya no está apta, la orden queda `RETENIDA` (no se acredita ni se
+  reintenta; incidencia del sistema). Un operador distinto de quien la emitió, con su segundo factor, la anula
+  (`POST /desembolsos/{ordenId}/anulacion` → `CANCELADA`) y la entrega admite otra orden. No se anula una `RETENIDA`
+  con pago informado (AP-CU28-16): se resuelve por la incidencia.
+
 ## Postcondiciones
 
 - Por cada entrega autorizada existe exactamente una orden, con su historia de
@@ -165,7 +171,7 @@ proveedor. Pagina por `(creadaEn, id)` de la más reciente a la más antigua.
 ## Restricciones aplicables
 
 `R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-BIL-09` · `R-BIL-12` · `R-AUD-01` ·
-`R-AUD-05` · `R-DES-01` · `R-DES-02`
+`R-AUD-05` · `R-DES-01` · `R-DES-02` · `R-DES-07`
 
 ## Evidencia que deja
 
@@ -229,6 +235,17 @@ Entonces se rechaza con AP-CU22-04 y su segundo factor no se gasta
 Dado un beneficiario que registra su cuenta y cobra su entrega
 Cuando se fondea, se autoriza y se emite la orden
 Entonces la bitácora del sistema no guarda importes ni datos de la persona
+
+# Orden en vuelo hacia una cuenta que dejó de estar apta (EJEC10, R10-18)
+Dada una orden en vuelo cuya cuenta destino dejó de estar verificada
+Cuando el proveedor informa que pagó
+Entonces la orden queda RETENIDA, no se acredita y la entrega no se da por entregada
+Y se abre una incidencia CRITICA del sistema
+
+Dada una orden RETENIDA sin pago informado
+Cuando otro operador, distinto de quien la emitió, la anula con su segundo factor
+Entonces la orden queda CANCELADA y su incidencia resuelta
+Y la entrega vuelve a admitir una orden hacia una cuenta apta
 ```
 
 ## Ver también
