@@ -16,7 +16,7 @@
   (una línea: `moneda : CHAR(3) <<NULL>>` en `cierre_diario`), `scripts/generar_ddl.py` (una entrada en
   `COLUMNAS_AGREGADAS`) y lo que `generar_ddl.py` regenere en `sql/` para esa columna.
 - Desvío registrado (2026-12-02): `postman/` regenerado (lo exige el CI); el catálogo de operaciones NO (toca `apps/**` y
-  `servicios/auditoria/**`), ver H1.S2.M4.
+  `servicios/auditoria/**`), ver H1.S2.M4 → hecho en H3.S1.M1.
 - OUT: `apps/**` (EJEC-3/EJEC-4), los demás servicios (solo barrido de lectura), seeds de `seeders/`/`sql/61_dev`,
   backfill de cierres históricos.
 - Ambigüedades registradas:
@@ -34,7 +34,7 @@
 iguales.
 **DoD:** compilación + tests web + integración contra Postgres real en verde; regresión `nucleo-financiero`; deriva
 de esquema verificada; clientes regenerados; verificador de contratos del repo. Salidas en `evidencia/`.
-**Estado:** A MEDIAS — falta solo H1.S2.M4 (fuera de alcance)
+**Estado:** HECHO (sin E2E de UI ni despliegue; peldaño TESTED)
 
 ### H1.S1 — Contrato y backend
 **CA:** El contrato declara `moneda` en `ReversoEnLista` (requerida) y `CierreDiarioEnLista` (requerida, nullable) y el
@@ -54,14 +54,14 @@ backend la devuelve desde la base.
 ### H1.S2 — Clientes y verificación
 **CA:** Los clientes generados exponen `moneda`; regresión del servicio en verde.
 **DoD:** `generarClientes` exit 0; regresión completa del servicio contra Postgres real.
-**Estado:** A MEDIAS — todo HECHO salvo H1.S2.M4 (catálogo de operaciones, DECISION_REQUIRED de la orquestadora)
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Regenerar clientes Angular y Dart de nucleo-financiero | Los modelos `cierre_diario_en_lista`/`reverso_en_lista` tienen `moneda` | `./gradlew :servicios:nucleo-financiero:generarClientes` + grep | HECHO (`evidencia/H1.S2.M1-clientes.txt`) |
 | H1.S2.M2 | Regresión del servicio (test + webTest + integrationTest) | Todo en verde | `./gradlew :servicios:nucleo-financiero:test webTest integrationTest` | HECHO (`evidencia/H1.S2.M2-regresion-servicio.txt`: 109+113+516 PASS, 0 fallos) |
 | H1.S2.M3 | Verificadores del repo (contratos, deriva de esquema) | exit 0 o hallazgos ajenos declarados | `python3 scripts/verificar_contratos_limites.py`, verificación de deriva | HECHO (`evidencia/H1.S2.M3-verificadores.txt`, `H1.S2.M3-postman.txt`) |
-| H1.S2.M4 | Catálogo de operaciones regenerado (paso de CI) | `generar_catalogo_operaciones.py` sin divergencia | `git diff --exit-code` de los 2 catálogos | BLOQUEADO — DECISION_REQUIRED de la orquestadora: los archivos que cambia están en `apps/backoffice/**` y `servicios/auditoria/**`, fuera del alcance de EJEC-7 (no es un colaborador caído, es una frontera de propiedad; se revirtieron, `evidencia/H1.S2.M3-catalogo-operaciones.txt`) |
+| H1.S2.M4 | Catálogo de operaciones regenerado (paso de CI) | `generar_catalogo_operaciones.py` sin divergencia | `git diff --exit-code` de los 2 catálogos | DESCARTADO — absorbido por H3.S1.M1 tras la autorización de la orquestadora (2026-12-02) |
 
 ## H2 — Barrido de solo lectura del resto de los servicios
 **CA:** Tabla servicio → archivo:línea → campo de cada importe sin moneda, sin tocar ningún contrato ajeno.
@@ -85,15 +85,15 @@ todos terminan en verde, y la base rechaza una moneda fuera de dominio en `cierr
 **DoD:** cada paso de `.github/workflows/ci.yml` afectado corrido con su salida literal en `evidencia/H3-*`.
 **Autorización:** la orquestadora autorizó (2026-12-02) regenerar los derivados de `apps/backoffice/**` y
 `servicios/auditoria/**` con sus generadores; nada más de `apps/`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | R7-01 regenerar catálogo de operaciones | diff vacío tras regenerar | paso CI «Catálogo de operaciones … sin divergencia» exit 0 | EN CURSO — regenerado; falta correr el paso de CI sobre el arbol commiteado |
+| H3.S1.M1 | R7-01 regenerar catálogo de operaciones | diff vacío tras regenerar | paso CI «Catálogo de operaciones … sin divergencia» exit 0 | HECHO (`evidencia/H3-ci-pasos.txt`, exit 0) |
 | H3.S1.M2 | R7-02 criterio gherkin de CU-14 «reverso en USD» en la bóveda | `verificar_criterios.py` exit 0 | `python3 scripts/verificar_criterios.py` | HECHO (`evidencia/H3-ci-6d-verificar-criterios.txt`) |
-| H3.S1.M3 | R7-03 catálogo de datos con `cierre_diario.moneda` | paso 6i exit 0 | `catalogo_de_datos.py --escribir && git diff --exit-code` | EN CURSO — regenerado; falta correr el paso 6i sobre el arbol commiteado |
-| H3.S1.M4 | R7-04 ejemplos del simulado con `moneda` (uno null) | prueba de contrato del simulado y specs del backoffice en verde | `vitest` de `ejemplos-contra-esquema` + specs de cierres/reversos | EN CURSO — simulado 427/427 + control rojo con los ejemplos de dev; falta test:front del backoffice |
+| H3.S1.M3 | R7-03 catálogo de datos con `cierre_diario.moneda` | paso 6i exit 0 | `catalogo_de_datos.py --escribir && git diff --exit-code` | HECHO (`evidencia/H3-ci-pasos.txt`, 6i exit 0) |
+| H3.S1.M4 | R7-04 ejemplos del simulado con `moneda` (uno null) | prueba de contrato del simulado y specs del backoffice en verde | `vitest` de `ejemplos-contra-esquema` + specs de cierres/reversos | HECHO (`evidencia/H3-ci-f2-simulado.txt` 427/427 + control rojo; `H3-ci-f2-backoffice.txt` 1434/1434) |
 | H3.S1.M5 | R7-05 CHECK de dominio `ck_cierre_diario_moneda` (fuente: Restricciones.md) + lectura sin 500 | la base rechaza `'XYZ'`; listado no cae | `psql` INSERT inválido → error · integrationTest | HECHO (`evidencia/H3-esquema-actualizacion-fk-activas.txt`, `H3-R7-05-R7-08-integracion.txt`, `H3-ci-4b-errores-catalogo.txt`) |
 | H3.S1.M6 | R7-07 re-evidencia del camino de actualización con fila previa y FK activas | fila previa queda con `moneda` NULL | `psql` sobre base dev → aplicar rama | HECHO (`evidencia/H3-esquema-actualizacion-fk-activas.txt`) |
 | H3.S1.M7 | R7-08 mensaje AP-CU51-07 actualizado | el texto ya no dice «no modela moneda» | integrationTest CU51CierreDesdeContabilidad | HECHO (`evidencia/H3-R7-05-R7-08-integracion.txt`) |
-| H3.S1.M8 | R7-06/09/10/11 REPORTE corregido: todos los pasos de CI, reversibilidad, Info registradas | REPORTE sin sobre-afirmación | lectura + `plan_status.py` | TODO |
+| H3.S1.M8 | R7-06/09/10/11 REPORTE corregido: todos los pasos de CI, reversibilidad, Info registradas | REPORTE sin sobre-afirmación | lectura + `plan_status.py` | HECHO (REPORTE reescrito con los pasos de CI, reversibilidad e Info; `evidencia/H3-regresion-servicio.txt` 739/739) |
