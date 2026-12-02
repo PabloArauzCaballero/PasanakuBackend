@@ -34,12 +34,12 @@
 ### H1.S1 — Autorización del endpoint
 **CA:** El endpoint exige `INCUMPLIMIENTO_RESOLVER` y la matriz negativa responde 403/401.
 **DoD:** test web en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `@Permiso("INCUMPLIMIENTO_RESOLVER")` en `resolverDescargo` + tests web: cumplimiento 200; organizador (GRUPO_ADMINISTRAR) 403; operador BACKOFFICE sin el permiso 403; participante 403; sin token 401; en los rechazos el caso de uso no se invoca | todos los casos responden lo esperado | `./gradlew :servicios:garantia:test --tests '*IncumplimientosControllerWebTest'` → BUILD SUCCESSFUL | A MEDIAS (escrito, sin correr) |
-| H1.S1.M2 | Contrato OpenAPI: descripción con el permiso y respuestas 401/403 en `resolverDescargo`; versión 1.3.0 → 1.3.1 | el contrato compila (generación OpenAPI en el build) | `./gradlew :servicios:garantia:compileJava` → BUILD SUCCESSFUL | A MEDIAS (escrito, sin correr) |
+| H1.S1.M1 | `@Permiso("INCUMPLIMIENTO_RESOLVER")` en `resolverDescargo` + tests web: cumplimiento 200; organizador (GRUPO_ADMINISTRAR) 403; operador BACKOFFICE sin el permiso 403; participante 403; sin token 401; en los rechazos el caso de uso no se invoca | todos los casos responden lo esperado | `./gradlew :servicios:garantia:test --tests '*IncumplimientosControllerWebTest'` → BUILD SUCCESSFUL | HECHO (`evidencia/H1-S1-M1-webTest.txt`, 14/14) |
+| H1.S1.M2 | Contrato OpenAPI: descripción con el permiso y respuestas 401/403 en `resolverDescargo`; versión 1.3.0 → 1.3.1 | el contrato compila (generación OpenAPI en el build) | `./gradlew :servicios:garantia:compileJava` → BUILD SUCCESSFUL | HECHO (`evidencia/H1-S1-M2-compileJava.txt`) |
 
 ### H1.S2 — Catálogo de roles y permisos
 **CA:** OFICIAL_CUMPLIMIENTO y ANALISTA_CUMPLIMIENTO tienen `INCUMPLIMIENTO_RESOLVER`; OPERATIONS_MANAGER y COLLECTIONS_MANAGER ya no; la segunda aplicación no cambia nada.
