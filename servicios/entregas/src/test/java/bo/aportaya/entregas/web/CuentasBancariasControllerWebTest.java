@@ -61,6 +61,10 @@ class CuentasBancariasControllerWebTest {
     @MockitoBean
     private TitularDeLaBilletera titular;
 
+    /** P-25: el controlador lo inyecta; aca no se ejercita (ver {@code VerificacionPorOperadorWebTest}). */
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador verificacionPorOperador;
+
     private org.springframework.test.web.servlet.ResultActions registrar(String cuerpo) throws Exception {
         return mvc.perform(post("/cuentas-bancarias")
                 .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))

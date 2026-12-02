@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 86 / 91 — 94,5 %.** (EJEC-10 en la NUBE, 2026-12-02: H14.S1 R10-23 TIMEOUT y R10-25 VERDES (19/19 `*CU28Anulacion*`, rol real, Postgres real); B6 con código verde, falta su contrato; P-25 (verificador de cuentas por operador) en curso. H4.S1.M2 sigue A MEDIAS.)
+> **AVANCE: 88 / 91 — 96,7 %.** (EJEC-10 en la NUBE, 2026-12-02: H14.S1 R10-23 TIMEOUT y R10-25 VERDES (19/19 `*CU28Anulacion*`, rol real, Postgres real); B6 con código verde, falta su contrato; P-25 (verificador de cuentas por operador) en curso. H4.S1.M2 sigue A MEDIAS.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
@@ -52,6 +52,13 @@ Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas espera
   `comun.bitacora_evento` (CAMBIO_ESTADO, PANEL_ADMIN, sin datos de la cuenta) y evento outbox
   `entregas.cuenta_destino_verificada|rechazada` (solo ids). `CU18VerificacionPorOperadorTest` **11/11 PASS** con rol
   real (`evidencia/h14-p25-caso-de-uso.txt`). Doble declarado: el emisor de la evidencia (identidad aún no la emite).
+- **H14.S3.M4 → HECHO**: contrato `entregas` **2.8.0** (`POST /cuentas-bancarias/{cuentaId}/verificacion-operador`,
+  `@Permiso("VERIFICACION_RESOLVER")`, `Idempotency-Key`, 201/200/404/409/422/403/401, códigos AP-CU18-08…14) +
+  controlador + manejadores 404/409. `VerificacionPorOperadorWebTest` 4/4 y `CuentasBancariasControllerWebTest` 13/13
+  (`evidencia/h14-p25-web.txt`).
+- **H14.S2.M2 (B6) → HECHO**: 2.8.0 declara INCOMPATIBLE el cambio de `recurso` (= `ordenId`) en `ANULAR_DESEMBOLSO`;
+  `docs/auditoria-produccion/contratos/step-up-jwt.md` actualizado (B6 y `VERIFICAR_CUENTA_DESTINO` sin monto) con el
+  pendiente explícito de identidad (EJEC-13).
 
 ### A medias — estado de la parada local (ANTERIOR a la retoma en la nube; ver arriba)
 - **H14.S1.M2 — R10-23 TIMEOUT.** Qué anda: la prueba `CU28AnulacionTimeoutTest` (3 niveles) está escrita y fue ROJA

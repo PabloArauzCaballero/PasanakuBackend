@@ -17,6 +17,13 @@
 #   AP-CU18-05  MONEDA_INCOMPATIBLE   · reservado
 #   AP-CU18-06  LIMITE_DE_CUENTAS     · tope de cuentas por usuario
 #   AP-CU18-07  METODO_NO_DEFINIDO    · el metodo de verificacion no es uno de los tres de CU-18 (R10-02)
+#   AP-CU18-08  STEP_UP_REQUERIDO     · el operador verifica sin evidenciaMfa (P-25, 2.8.0)
+#   AP-CU18-09  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, ya usada, de otro acto u otra cuenta, o con monto (P-25, 2.8.0)
+#   AP-CU18-10  TITULAR_NO_DECIDE     · el titular no decide la verificacion de su propia cuenta (P-25, R-DES-08, 2.8.0)
+#   AP-CU18-11  SOLO_OPERADOR         · la sesion no es de operador: 403 antes de tocar la base (P-25, 2.8.0)
+#   AP-CU18-12  CUENTA_YA_DECIDIDA    · la cuenta ya fue verificada o rechazada: 409 (P-25, 2.8.0)
+#   AP-CU18-13  DECISION_INVALIDA     · decision, motivo o Idempotency-Key fuera del contrato (P-25, 2.8.0)
+#   AP-CU18-14  CLAVE_DE_OTRA_CUENTA  · la Idempotency-Key ya se uso para decidir otra cuenta: 409 (P-25, 2.8.0)
 #
 # CU-22 · Liquidar y entregar el fondo
 #   AP-CU22-01  BOLSA_INCOMPLETA      · se recaudo menos de lo prometido
@@ -84,7 +91,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 2.7.0
+  version: 2.8.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -176,6 +183,17 @@ info:
     no se sabe → estado NUEVO `ANULACION_PENDIENTE` (202; sigue viva, la entrega NO admite otra orden; repetir la
     anulacion vuelve a preguntar); rechaza → sigue RETENIDA (409 AP-CU28-21). Nunca dos pagos. R10-21: el acto
     `ANULAR_DESEMBOLSO` consume su evidencia (antes, 500).
+    (11) 2.8.0 · CAMBIO DE SEMANTICA DECLARADO COMO INCOMPATIBLE (REV-13 B6): en la evidencia `ANULAR_DESEMBOLSO`
+    el claim `recurso` es ahora el id de la ORDEN que se anula (antes, el de la entrega); una evidencia atada a la
+    entrega se rechaza con AP-CU28-20. Quien pide la evidencia (portal de backoffice) tiene que mandar el `ordenId`
+    como recurso; identidad la firma tal cual (`docs/auditoria-produccion/contratos/step-up-jwt.md`). REV-10 5.ª
+    pasada: un `TIMEOUT`/`GATEWAY_TIMEOUT` del proveedor se graba `TIMEOUT` (desenlace desconocido: la anulacion
+    pasa por ANULACION_PENDIENTE, R10-23) y otro operador que no emitio la orden puede retomar una
+    ANULACION_PENDIENTE con su propia evidencia (R10-25). Operacion NUEVA (compatible) `verificarCuentaPorOperador`
+    (`POST /cuentas-bancarias/{cuentaId}/verificacion-operador`, P-25): un operador de backoffice con
+    VERIFICACION_RESOLVER, que no es el titular, decide VERIFICADA o RECHAZADA con segundo factor (acto
+    `VERIFICAR_CUENTA_DESTINO`, recurso = la cuenta, SIN monto) e `Idempotency-Key`; VERIFICADA no cobra hasta que
+    pase el enfriamiento.
 
 servers:
   - url: /api/v1
@@ -240,6 +258,64 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaVerificacionCuenta' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /cuentas-bancarias/{cuentaId}/verificacion-operador:
+    post:
+      operationId: verificarCuentaPorOperador   # CU-18 (2.8.0, P-25)
+      summary: Un operador de backoffice decide la titularidad de una cuenta destino
+      description: >-
+        Decision de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un OPERADOR de backoffice
+        (sesion BACKOFFICE, permiso VERIFICACION_RESOLVER) que NO es su titular (R-DES-08, tambien en la base), con
+        segundo factor (`evidenciaMfa`: JWT step-up v2, acto VERIFICAR_CUENTA_DESTINO, `recurso` = la cuenta, SIN
+        monto ni moneda; obligatorio, sin convivencia) y `Idempotency-Key`. Solo se decide una cuenta PENDIENTE, una
+        sola vez: VERIFICADA (con `verificacion_ref` = la decision y el fin del enfriamiento guardado: no recibe un
+        desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA (no se reabre: el titular registra otra). Deja
+        una fila append-only de la decision, una en la bitacora y el evento
+        `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento con la misma clave
+        devuelve la decision guardada (200, esNueva=false) sin pedir otra evidencia.
+      parameters:
+        - name: cuentaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaVerificacionOperador' }
+      responses:
+        '201':
+          description: Decision tomada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaVerificacionOperador' }
+        '200':
+          description: Reintento con la misma Idempotency-Key; la decision guardada (esNueva=false)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaVerificacionOperador' }
+        '404':
+          description: AP-CU18-04 la cuenta no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU18-12 la cuenta ya fue decidida · AP-CU18-14 la Idempotency-Key ya se uso en otra cuenta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU18-08 sin evidenciaMfa · AP-CU18-09 evidenciaMfa invalida o ya usada · AP-CU18-10 el titular no decide
+          # AP-CU18-13 decision, motivo o clave fuera del contrato
+        '403':
+          description: Sin VERIFICACION_RESOLVER, o AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
 
   /cuentas-bancarias/{cuentaId}/disponibilidad:
     get:
@@ -642,7 +718,7 @@ paths:
         verificador, en enfriamiento o de otro titular) con la orden en vuelo: no se acredita ni se reintenta, y
         traba la entrega (una orden viva por entrega, R-DES-01). Anularla la pasa a CANCELADA y libera la entrega.
         Acto de OPERADOR con ENTREGA_EJECUTAR, segundo factor (`evidenciaMfa`, acto ANULAR_DESEMBOLSO, atado a la
-        entrega y al monto de la orden; opcional durante la convivencia de
+        ORDEN —2.8.0, REV-13 B6: `recurso` = `ordenId`; antes, la entrega— y al monto de la orden; opcional durante la convivencia de
         `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien
         en la base). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla
         habilitaria un segundo pago; se resuelve por la incidencia. 2.7.0 (R10-23): si la orden LLEGO al proveedor
@@ -1334,6 +1410,37 @@ components:
           format: date-time
           description: el fin de la ventana de enfriamiento; se GUARDA, no se recalcula
         esNueva: { type: boolean }
+    EntradaVerificacionOperador:
+      type: object
+      additionalProperties: false
+      required: [decision, motivo]
+      properties:
+        decision: { type: string, enum: [VERIFICADA, RECHAZADA] }
+        motivo:
+          type: string
+          minLength: 10
+          maxLength: 300
+          description: Que se reviso para decidir. Sin el numero de la cuenta ni datos del titular.
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: JWT step-up v2 del operador (acto VERIFICAR_CUENTA_DESTINO, recurso = cuentaId, sin monto)
+    SalidaVerificacionOperador:
+      type: object
+      additionalProperties: false
+      required: [cuentaId, verificacionId, estado, esNueva]
+      properties:
+        cuentaId: { type: string, format: uuid }
+        verificacionId:
+          type: string
+          format: uuid
+          description: la decision guardada; es la verificacion_ref de la cuenta
+        estado: { type: string, enum: [VERIFICADA, RECHAZADA] }
+        disponibleDesde:
+          type: [string, 'null']
+          format: date-time
+          description: fin del enfriamiento (solo VERIFICADA); antes no recibe un desembolso
+        esNueva: { type: boolean }
     Disponibilidad:
       type: object
       additionalProperties: false
@@ -1638,7 +1745,7 @@ components:
         evidenciaMfa:
           type: string
           maxLength: 4096
-          description: JWT step-up v2 de quien anula (acto ANULAR_DESEMBOLSO)
+          description: JWT step-up v2 de quien anula (acto ANULAR_DESEMBOLSO, recurso = el ordenId desde 2.8.0)
     SalidaAnulacionDesembolso:
       type: object
       additionalProperties: false
