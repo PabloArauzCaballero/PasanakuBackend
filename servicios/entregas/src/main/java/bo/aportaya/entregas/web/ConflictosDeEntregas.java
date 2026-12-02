@@ -42,6 +42,13 @@ class ConflictosDeEntregas {
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
 
+    /** AP-CU22-20 · R10-06: no se puede registrar a quien afecta la lectura; no se muestra (503, reintentable). */
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.ConsultarEntregas.TitularNoConfirmado.class)
+    ResponseEntity<ErrorApi> sinTitular(bo.aportaya.entregas.aplicacion.ConsultarEntregas.TitularNoConfirmado e) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
     @ExceptionHandler(OrdenVivaExistente.class)
     ResponseEntity<ErrorApi> ordenViva(OrdenVivaExistente e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)

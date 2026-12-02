@@ -9233,9 +9233,9 @@
     "ruta": "/cuentas-bancarias/{cuentaId}/verificacion",
     "operationId": "verificarCuentaDestino",
     "modulo": "src",
-    "cu": null,
-    "proposito": "Verificar la titularidad de la cuenta",
-    "explicacionNegocio": "Verificada no es utilizable: empieza la ventana de enfriamiento y su fin se GUARDA. Si alguien toma una cuenta ajena, lo primero que hace es cambiar el destino y retirar; la ventana le da al titular real el tiempo de enterarse.",
+    "cu": "CU-18",
+    "proposito": "Pedir la verificacion de la titularidad de la cuenta",
+    "explicacionNegocio": "CAMBIO DE SEMANTICA (2.5.0, R10-02 de REV-10): el titular PIDE la verificacion por uno de los metodos de CU-18 y la cuenta SIGUE `PENDIENTE`. Una autodeclaracion nunca verifica (regla 91.3.3): `VERIFICADA` la deja solo el verificador de titularidad (proveedor, micro-deposito informado o comprobante revisado por soporte), que todavia no existe (F3.L2.M03, DECISION_REQUIRED). Hasta entonces la cuenta no recibe desembolsos. Antes de 2.5.0 esta operacion dejaba la cuenta VERIFICADA con cualquier texto: era el habilitante del desvio de R10-01. Verificada no es utilizable de inmediato: empieza la ventana de enfriamiento y su fin se GUARDA.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -9259,7 +9259,7 @@
           "nombre": "metodo",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 20",
+          "validacion": "@NotNull / Requerido; Valores: MICRODEPOSITO, CONSULTA_PROVEEDOR, COMPROBANTE",
           "descripcion": "Campo metodo de la operación"
         }
       ]
@@ -9298,7 +9298,7 @@
       ]
     },
     "payloadEjemplo": {
-      "metodo": "Ejemplo de texto"
+      "metodo": "MICRODEPOSITO"
     },
     "payloadRespuesta": {
       "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -9307,8 +9307,8 @@
       "esNueva": true
     },
     "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "id": "recarga-y-retiro",
+      "nombre": "Recarga de billetera, custodia y desembolso de retiro bancario",
       "paso": "Paso operativo `verificarCuentaDestino`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
@@ -9320,7 +9320,7 @@
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },
         {
-          "codigo": "AP-SISTEMA-01",
+          "codigo": "AP-CU-18-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."
@@ -9607,6 +9607,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo proximoId de la operación"
+        },
+        {
+          "nombre": "omitidasSinTitular",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "2.5.0 (R10-06): del mismo filtro, cuantas entregas NO se muestran porque todavia no se sabe a quien pertenece su cobro y la lectura no se podria registrar (regla 90.2.7). Se dice cuantas, no cuales."
         }
       ]
     },
@@ -9622,7 +9629,8 @@
         {}
       ],
       "proximoFecha": "2026-10-20",
-      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "omitidasSinTitular": 0
     },
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
@@ -10000,7 +10008,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Una entrega, con lo necesario para autorizarla o emitir su orden",
-    "explicacionNegocio": "Beneficiario, grupo, turno, bolsa bruta, deducciones linea por linea, neto, moneda, el fondeo del pozo (quien y cuando), quien autorizo y la orden viva. `puedoAutorizar` y `puedoEmitir` son una ayuda para no ofrecer un boton muerto: el servidor vuelve a decidir al autorizar o emitir. Sin cuenta destino ni datos personales (respuesta minima). Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER.",
+    "explicacionNegocio": "Beneficiario, grupo, turno, bolsa bruta, deducciones linea por linea, neto, moneda, el fondeo del pozo (quien y cuando), quien autorizo y la orden viva. `puedoAutorizar` y `puedoEmitir` son una ayuda para no ofrecer un boton muerto: el servidor vuelve a decidir al autorizar o emitir. Sin cuenta destino ni datos personales (respuesta minima). Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER. 2.5.0 (R10-06): cada lectura queda en `comun.registro_acceso_datos` con quien lee y a quien pertenece el cobro; si eso no se sabe todavia, 503 AP-CU22-20 y no se muestra.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",

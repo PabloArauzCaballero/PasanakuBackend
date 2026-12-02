@@ -34,11 +34,13 @@ import org.junit.jupiter.api.Test;
  */
 class CU22LecturaDeEntregasTest extends BaseDeEntregas {
 
+    private static final String IP = "127.0.0.1";
     private static ConsultarEntregas consultas;
 
     @BeforeAll
     static void armarLecturas() {
-        consultas = new ConsultarEntregas(new Datos(dsl), new LecturaDeEntregasRepositorio());
+        consultas = new ConsultarEntregas(
+                new Datos(dsl), new LecturaDeEntregasRepositorio(), bo.aportaya.plataforma.dominio.Reloj.delSistema());
     }
 
     @AfterEach
@@ -105,10 +107,10 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
         comoServicio(() -> entregaCU.autorizar(a.entregaId(), null, riesgos));
         ContextoSesion tesoreria = operador();
 
-        var antes = comoServicio(() -> consultas.ver(a.entregaId(), true, true, tesoreria));
+        var antes = comoServicio(() -> consultas.ver(a.entregaId(), true, true, IP, tesoreria));
         assertThat(antes.puedoEmitir()).isTrue();
         assertThat(antes.puedoAutorizar()).isFalse(); // ya esta AUTORIZADA
-        var mismoQueAutorizo = comoServicio(() -> consultas.ver(a.entregaId(), true, true, riesgos));
+        var mismoQueAutorizo = comoServicio(() -> consultas.ver(a.entregaId(), true, true, IP, riesgos));
         assertThat(mismoQueAutorizo.puedoEmitir())
                 .as("quien autorizo no emite (R1)")
                 .isFalse();
@@ -116,7 +118,7 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
         comoServicio(() -> desembolsoCU.emitir(
                 new EntradaOrden(a.entregaId(), a.proveedorId(), a.cuentaId(), "Turno 1", "lectura-1", false, null),
                 tesoreria));
-        var v = comoServicio(() -> consultas.ver(a.entregaId(), false, true, tesoreria));
+        var v = comoServicio(() -> consultas.ver(a.entregaId(), false, true, IP, tesoreria));
         var d = v.detalle();
 
         assertThat(d.estado()).isEqualTo("AUTORIZADA");
@@ -139,7 +141,7 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
     @Test
     @DisplayName("rls · INVALIDO · una entrega que no existe: AP-CU22-16")
     void noExiste() {
-        assertThatThrownBy(() -> comoServicio(() -> consultas.ver(UUID.randomUUID(), true, true, operador())))
+        assertThatThrownBy(() -> comoServicio(() -> consultas.ver(UUID.randomUUID(), true, true, IP, operador())))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU22-16"));
@@ -164,8 +166,8 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
         do {
             Optional<LocalDate> f = fecha;
             Optional<UUID> i = id;
-            var pagina =
-                    comoServicio(() -> consultas.listar(Optional.of("POR_AUTORIZAR"), List.of(), f, i, 2, operador()));
+            var pagina = comoServicio(
+                    () -> consultas.listar(Optional.of("POR_AUTORIZAR"), List.of(), f, i, 2, IP, operador()));
             pagina.items().forEach(x -> vistas.add(x.id()));
             fecha = pagina.proximoFecha();
             id = pagina.proximoId();
@@ -174,7 +176,7 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
 
         assertThat(vistas).containsExactlyInAnyOrderElementsOf(porAutorizar).doesNotHaveDuplicates();
         var porEmitir = comoServicio(() -> consultas.listar(
-                Optional.of("POR_EMITIR"), List.of(), Optional.empty(), Optional.empty(), 25, operador()));
+                Optional.of("POR_EMITIR"), List.of(), Optional.empty(), Optional.empty(), 25, IP, operador()));
         assertThat(porEmitir.items())
                 .extracting(bo.aportaya.entregas.dominio.LecturaDeEntrega.Fila::id)
                 .containsExactly(autorizadaSinOrden.entregaId());
@@ -187,15 +189,80 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
         ContextoSesion o = operador();
         for (Supplier<Object> pedido : List.<Supplier<Object>>of(
                 () -> consultas.listar(
-                        Optional.of("POR_EMITIR"), List.of("AUTORIZADA"), Optional.empty(), Optional.empty(), 25, o),
+                        Optional.of("POR_EMITIR"),
+                        List.of("AUTORIZADA"),
+                        Optional.empty(),
+                        Optional.empty(),
+                        25,
+                        IP,
+                        o),
                 () -> consultas.listar(
-                        Optional.empty(), List.of("PAGADA'; --"), Optional.empty(), Optional.empty(), 25, o),
-                () -> consultas.listar(Optional.of("TODAS"), List.of(), Optional.empty(), Optional.empty(), 25, o),
+                        Optional.empty(), List.of("PAGADA'; --"), Optional.empty(), Optional.empty(), 25, IP, o),
+                () -> consultas.listar(Optional.of("TODAS"), List.of(), Optional.empty(), Optional.empty(), 25, IP, o),
                 () -> consultas.listar(
-                        Optional.empty(), List.of(), Optional.of(LocalDate.now()), Optional.empty(), 25, o))) {
+                        Optional.empty(), List.of(), Optional.of(LocalDate.now()), Optional.empty(), 25, IP, o))) {
             assertThatThrownBy(() -> comoServicio(pedido)).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
                             e.codigo().valor())
                     .isEqualTo("AP-CU22-15"));
         }
+    }
+
+    private int lecturas(UUID consultor, UUID afectado) {
+        return dslFixtura
+                .fetchOne(
+                        """
+                        SELECT coalesce(sum(cantidad_registros), 0)::int FROM comun.registro_acceso_datos
+                         WHERE usuario_consultor_id = ? AND usuario_afectado_id = ? AND operacion = 'LECTURA'""",
+                        consultor,
+                        afectado)
+                .get(0, Integer.class);
+    }
+
+    private UUID beneficiarioDe(UUID entregaId) {
+        return dslFixtura
+                .fetchOne("SELECT aportes.fn_ent_usuario_beneficiario(?)", entregaId)
+                .get(0, UUID.class);
+    }
+
+    @Test
+    @DisplayName(
+            "rls · CORRECTO · R10-06: leer una entrega y la bandeja deja rastro de quien leyo y a quien pertenece el cobro")
+    void rastroDeLectura() {
+        Armada a = fondeada(LocalDate.now());
+        Armada b = fondeada(LocalDate.now());
+        ContextoSesion auditoria = operador();
+
+        comoServicio(() -> consultas.ver(a.entregaId(), false, false, IP, auditoria));
+        var pagina = comoServicio(() -> consultas.listar(
+                Optional.of("POR_AUTORIZAR"), List.of(), Optional.empty(), Optional.empty(), 25, IP, auditoria));
+
+        assertThat(pagina.items())
+                .extracting(bo.aportaya.entregas.dominio.LecturaDeEntrega.Fila::id)
+                .contains(a.entregaId(), b.entregaId());
+        assertThat(lecturas(auditoria.usuarioId(), beneficiarioDe(a.entregaId())))
+                .isEqualTo(2); // detalle + bandeja
+        assertThat(lecturas(auditoria.usuarioId(), beneficiarioDe(b.entregaId())))
+                .isEqualTo(1);
+        assertThat(pagina.omitidasSinTitular()).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rls · LIMITE · R10-06: sin titular confirmado no se muestra: detalle AP-CU22-20, bandeja la omite y la cuenta")
+    void sinTitularNoSeMuestra() {
+        Armada a = fondeada(LocalDate.now());
+        fixtura.sinUsuarioDelTitular(a.entregaId());
+        ContextoSesion o = operador();
+
+        assertThatThrownBy(() -> comoServicio(() -> consultas.ver(a.entregaId(), true, true, IP, o)))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU22-20"));
+        var pagina = comoServicio(() -> consultas.listar(
+                Optional.of("POR_AUTORIZAR"), List.of(), Optional.empty(), Optional.empty(), 25, IP, o));
+        assertThat(pagina.items())
+                .extracting(bo.aportaya.entregas.dominio.LecturaDeEntrega.Fila::id)
+                .doesNotContain(a.entregaId());
+        assertThat(pagina.omitidasSinTitular()).isEqualTo(1);
     }
 }

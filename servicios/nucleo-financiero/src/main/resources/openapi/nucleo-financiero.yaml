@@ -35,7 +35,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 1.6.0
+  version: 1.7.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -59,6 +59,17 @@ info:
     misma Idempotency-Key devuelve el recibo sin pedir otra evidencia. (2) Nueva `consultarRetiro`
     (`GET /billetera/retiros/{ordenId}`): la orden con su destino enmascarado, el titular, cuando cambio la cuenta por
     ultima vez y el estado del enfriamiento (regla 91.3.3); la lectura queda en `comun.registro_acceso_datos`.
+
+
+    1.7.0 (2026-12-02) · EJEC10 correcciones de REV-10. CAMBIOS DE SEMANTICA DECLARADOS COMO INCOMPATIBLES (regla
+    98.1.3), con fecha de corte y aviso a los consumidores (backoffice): misma forma, otro resultado posible.
+    (1) El fin de la convivencia del step-up del aprobador tiene TOPE DURO en el codigo, 2026-12-15T00:00:00Z: una
+    configuracion posterior no arranca (R10-04). (2) `evidenciaMfa` del aprobador tiene que ser la evidencia v2: ademas
+    de `aud=aportaya-nucleo-financiero` y `proposito=ADMIN`, los claims `acto` (APROBAR_RETIRO | RECHAZAR_RETIRO),
+    `recurso` (la orden) y `monto`/`moneda` (lo solicitado); una evidencia de otra orden, otro monto, otro acto, v1
+    o de entregas se rechaza con AP-CU11-07 (R10-03). identidad todavia emite v1: hasta que emita v2 no hay firma
+    posible con evidencia (falla cerrado). (3) La validacion es la real tambien en los perfiles `local`/`test`
+    (R10-07). (4) `consultarRetiro.puedeDecidir` es `false` para quien no tiene RETIRO_APROBAR (Auditoria, R10-11).
 
 servers:
   - url: /api/v1
@@ -609,7 +620,7 @@ paths:
           # AP-CU11-13 la Idempotency-Key ya identifica otra decision u otra orden
           # Misma Idempotency-Key + misma decision: 200 con el recibo original, sin otra transicion.
           # AP-CU11-02 MFA_REQUERIDO sin evidenciaMfa (fin de la convivencia, 1.6.0)
-          # AP-CU11-07 MFA_INVALIDO evidenciaMfa ajena, vencida, de otro proposito o ya usada (1.6.0)
+          # AP-CU11-07 MFA_INVALIDO evidenciaMfa ajena, vencida, ya usada, o de otro acto, orden o monto (1.6.0; 1.7.0)
         '404':
           description: Esa orden no existe
         '409':

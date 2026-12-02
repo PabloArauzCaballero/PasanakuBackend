@@ -17,6 +17,7 @@ class FixturaDeEntregas {
 
     UUID usuario() {
         UUID id = UUID.randomUUID();
+        int n = SECUENCIA.incrementAndGet();
         dsl.execute(
                 """
                 INSERT INTO identidad.usuario
@@ -26,8 +27,10 @@ class FixturaDeEntregas {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "ENT-" + id.toString().substring(0, 8),
-                "+591" + SECUENCIA.incrementAndGet());
+                // Del contador de la corrida, no de 8 hex del UUID: con miles de usuarios por corrida (no se borran)
+                // esos 32 bits chocaban (uq_usuario_codigo_publico, visto en EJEC10 R10-06). Cabe en VARCHAR(12).
+                "ENT-" + n,
+                "+591" + n);
         return id;
     }
 

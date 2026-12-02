@@ -56,3 +56,27 @@
   "amr": ["totp"]
 }
 ```
+
+## v2 — evidencia de OPERADOR atada al acto (propuesta de los consumidores, EJEC10 · R10-03 de REV-10, 2026-12-02)
+
+**Estado: PROPUESTA.** Los consumidores ya la exigen (`entregas` 2.5.0, `nucleo-financiero` 1.7.0); `identidad` todavía
+emite v1, así que hasta que emita v2 ninguna firma de operador con evidencia pasa (falla cerrado) y, desde el
+2026-12-15T00:00:00Z (tope duro de la convivencia), tampoco sin ella. **La implementa el carril de `identidad`.**
+
+Problema que cierra: con v1, una evidencia `ADMIN` con `aud=aportaya-nucleo-financiero` servía en `entregas`, en
+`nucleo-financiero` y en `identidad` (cada uno con su propio almacén de `jti`): un MFA, hasta tres actos, y la
+evidencia pedida para la entrega A autorizaba la entrega B por otro monto.
+
+| Claim | Valor | Quién lo exige |
+|---|---|---|
+| `aud` | la del servicio que ejecuta el acto: `aportaya-entregas` o `aportaya-nucleo-financiero` | cada consumidor, la suya |
+| `proposito` | `ADMIN` | los dos |
+| `acto` | `AUTORIZAR_ENTREGA` · `EMITIR_DESEMBOLSO` (entregas) · `APROBAR_RETIRO` · `RECHAZAR_RETIRO` (núcleo) | los dos |
+| `recurso` | UUID de la entrega o de la orden de retiro | los dos |
+| `monto` / `moneda` | cadena decimal exacta del neto de la entrega / del monto solicitado del retiro, y su ISO-4217 | los dos |
+
+Cómo se obtiene (cambio en `identidad`, a decidir por su dueño): `POST /sesiones/desafios` recibe además `audiencia`,
+`acto`, `recurso`, `monto` y `moneda`; `identidad` los firma tal cual en la evidencia. El consumidor compara cada uno
+contra el pedido real (el monto lo lee de su base, nunca del cliente) y consume el `jti` en su transacción.
+Pruebas de los consumidores (doble del emisor): `CU22StepUpAtaduraTest` (entregas), `CU11AprobacionStepUpTest`
+(`evidenciaAtada`, núcleo).

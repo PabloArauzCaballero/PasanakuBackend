@@ -13,6 +13,10 @@ public final class LecturaDeEntrega {
 
     private LecturaDeEntrega() {}
 
+    /**
+     * {@code afectado} (R10-06): el USUARIO a quien pertenece el cobro (titulo cedido o titular del turno), para el rastro
+     * de lectura. Nunca viaja al contrato.
+     */
     public record Detalle(
             UUID id,
             String estado,
@@ -41,7 +45,8 @@ public final class LecturaDeEntrega {
             UUID ordenId,
             String ordenEstado,
             BigDecimal ordenMonto,
-            OffsetDateTime ordenCreadaEn) {}
+            OffsetDateTime ordenCreadaEn,
+            UUID afectado) {}
 
     public record Deduccion(
             String tipo, String descripcion, BigDecimal monto, boolean esObligatoria, UUID referenciaOrigenId) {}
@@ -58,7 +63,8 @@ public final class LecturaDeEntrega {
             String moneda,
             LocalDate fechaProgramada,
             UUID autorizadaPor,
-            boolean conOrdenViva) {}
+            boolean conOrdenViva,
+            UUID afectado) {}
 
     /** B-34 · la entrega del beneficiario, vista por el mismo: importes, fechas y estado; nada de terceros. */
     public record MiEntrega(
