@@ -90,8 +90,10 @@ class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
 
     private int ocupados(UUID periodo) {
         return contar(
-                "SELECT count(*)::int FROM grupos.cupo c JOIN grupos.periodo p ON p.grupo_id = c.grupo_id "
-                        + "WHERE p.id = ? AND c.estado = 'OCUPADO' AND c.participante_id IS NOT NULL",
+                """
+                SELECT count(*)::int FROM grupos.cupo c JOIN grupos.periodo p ON p.grupo_id = c.grupo_id
+                 WHERE p.id = ? AND c.estado = 'OCUPADO' AND c.participante_id IS NOT NULL
+                """,
                 periodo);
     }
 
@@ -233,8 +235,10 @@ class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
         assertThat(segunda.consultas()).isZero();
 
         dsl.execute(
-                "UPDATE grupos.cupo SET estado = 'EN_TRASPASO' WHERE id = "
-                        + "(SELECT id FROM grupos.cupo WHERE grupo_id = ? AND estado = 'OCUPADO' ORDER BY numero LIMIT 1)",
+                """
+                UPDATE grupos.cupo SET estado = 'EN_TRASPASO'
+                 WHERE id = (SELECT id FROM grupos.cupo WHERE grupo_id = ? AND estado = 'OCUPADO' ORDER BY numero LIMIT 1)
+                """,
                 grupo);
         reconciliacion(100, Duration.ZERO).reconciliar(traza());
         assertThat(aportes.llamadas.get(uno)).isEqualTo(2);

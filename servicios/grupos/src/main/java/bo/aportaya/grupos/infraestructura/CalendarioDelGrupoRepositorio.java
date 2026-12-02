@@ -166,8 +166,10 @@ public class CalendarioDelGrupoRepositorio {
      */
     public boolean confirmarCuotas(DSLContext dsl, UUID periodoId, int esperados, OffsetDateTime ahora) {
         return dsl.execute(
-                        "UPDATE grupos.periodo SET cuotas_confirmadas = ?, cuotas_confirmadas_en = ?::timestamptz "
-                                + "WHERE id = ? AND estado = 'ABIERTO'",
+                        """
+                        UPDATE grupos.periodo SET cuotas_confirmadas = ?, cuotas_confirmadas_en = ?::timestamptz
+                         WHERE id = ? AND estado = 'ABIERTO'
+                        """,
                         (short) esperados,
                         ahora,
                         periodoId)
