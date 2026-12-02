@@ -134,7 +134,7 @@ las demás particiones siguen y ningún envío sano gasta intentos sin salir; (c
 durante el lote, cada mensaje sale una sola vez.
 **DoD:** tests con rol real rojo antes / verde después · aplicar ×2 + deriva · `ci_pasos.sh` «FALLOS: ninguno» ·
 regresión con `--rerun-tasks`, módulo por módulo, en serie.
-**Estado:** EN CURSO
+**Estado:** HECHO — evidencia/h3-*.txt
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -143,4 +143,4 @@ regresión con `--rerun-tasks`, módulo por módulo, en serie.
 | H3.S2.M1 | R9-07/R9-09 código: reclamo por envío justo antes de enviar (condicional a la reserva del lote: si otra réplica lo retomó, no se envía), cada envío aislado en su `try` (todas las ramas), cada partición aislada en `DespachoDeLaCola`, tiempo máximo del adaptador, validación al arrancar de reserva ≥ tiempo máximo y lock ≥ 4 × tanda × tiempo máximo | compila | `gradlew :servicios:notificaciones:compileJava` | HECHO — evidencia/h3s2-cu83-aislado-y-reserva.txt |
 | H3.S2.M2 | R9-07 test: envío que no entra a cola muerta + sano detrás + otra partición → el sano sale 1 vez y gasta 1 intento, la otra partición sale | rojo con el código anterior / verde | `… --rerun --tests '*CU83VenenoRolRealTest'` | HECHO — ídem (antes el sano 0 veces, después 1) |
 | H3.S2.M3 | R9-09 test: proveedor lento con reserva corta y dos despachos solapados → cada mensaje sale una vez; proveedor que excede el tiempo máximo → no aceptado y reprogramado | rojo con el código anterior / verde | ídem | HECHO — ídem (antes 2 envíos de un mensaje, después 1; estable ×3) |
-| H3.S3.M1 | Gates: `ci_pasos.sh`, regresión `--rerun-tasks` de transparencia y notificaciones en serie | FALLOS: ninguno · 0 fallos | salidas pegadas | TODO |
+| H3.S3.M1 | Gates: `ci_pasos.sh`, regresión `--rerun-tasks` de transparencia y notificaciones en serie | FALLOS: ninguno · 0 fallos | salidas pegadas | HECHO — evidencia/h3-ci-pasos.txt (FALLOS: ninguno) · h3-gates-regresion.txt (27+156, 27+88, 0 fallos) |
