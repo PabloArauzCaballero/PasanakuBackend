@@ -48,6 +48,9 @@ aportaya:
     # CU-83 paso 2: cuanto queda reservado un envio tomado (bloqueada_hasta). Si el proceso muere entre tomar y
     # marcar, otra replica lo retoma al vencer; el intento ya quedo contado.
     reserva: PT2M
+    # B-42: intentos de CU-83 por envio antes de la cola muerta (envio_notificacion.max_intentos). Politica
+    # operativa, no regulatoria; confirmar con el dueño de CU-83.
+    max-intentos: 5
     despacho:
       habilitado: false             # B-25: el trabajador de CU-83; se enciende en el despliegue
       intervalo: PT5S               # entre una vuelta por las cuatro particiones y la siguiente
