@@ -1,6 +1,6 @@
 # Reporte — EJEC1: reembolso con monto no positivo (B-01) y `clave_idempotencia` en tablas de dinero (B-02)
 
-> **AVANCE: 54 / 55 — 98,2 %.** (20 primera entrega + 8 ronda REV-1 + 6 EJ1-N1 + 7 segunda vuelta REV-1 + 3 EJ1-N2 + 5 B-39 + 5 de 6 tercera vuelta; H9.S5.M1 —CI, regresión, push— se cierra al final de este documento)
+> **AVANCE: 55 / 55 — 100,0 %.** (20 primera entrega + 8 ronda REV-1 + 6 EJ1-N1 + 7 segunda vuelta REV-1 + 3 EJ1-N2 + 5 B-39 + 6 tercera vuelta REV-1)
 
 - Fecha: 2026-12-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec1-dinero-idempotencia` (base `dev` @ `da44e755`)
 - Peldaño de evidencia alcanzado: `TESTED` en backend (tests dirigidos + regresión de los 5 servicios contra PostgreSQL real, gates de bóveda y deriva en verde). No `VERIFIED`: no se ejercitó el camino HTTP de punta a punta con el servicio levantado ni Kafka real, ni la caída del dependido (regla 98.8.4); ver No cubierto
@@ -38,6 +38,7 @@ re-ejecutaron con `--rerun` (378 + 206 + 191 PASS, `evidencia/CI-reverificacion-
 | R3-02b | — | **Registrado, no cambiado:** `consultarEstadoDelParticipante` (CU-21, previo a B-39) sigue con `participanteEsDelUsuario` (`orElse(true)`), cuya semántica documentada es «sin obligaciones = al día en cero». Distingue «ajena con obligaciones» (404) de «inexistente o sin obligaciones» (200 en cero): el mismo oráculo, más débil. Cerrarlo cambia el contrato (el titular sin obligaciones pasaría a 404). `DECISION_REQUIRED` → Pablo / orquestadora | — |
 | R3-05 | BAJA | `HechosDeGruposPorHttp.admisibilidad`: todo lo que no sea un 200 legible y completo → vacío → `AP-CU21-07`; un 5xx ya no sale como `AP-DOM-01` con el nombre del dependido, ni un cuerpo roto como 500; un campo ausente no se completa con `false`. El circuito sigue contando el 5xx como fallo. Test nuevo del adaptador real contra servidor HTTP local (`DependidoDeEnsayo`, doble declarado): correcto, límite (no es del usuario; campos de más) e inválido (4xx, 5xx, cuerpo roto/incompleto, lento, apagado, circuito abierto) | `evidencia/H9.S3-r305-adaptador.txt`: rojo 9 → 6/3 (`ErrorDeDominio: ... respondio 500`); verde 9/9. Vacío → AP-CU21-07: `CU21ObligacionesDelParticipanteTest.gruposCaido` PASS |
 | R3-04 | BAJA | **Registrado (`DECISION_REQUIRED`), no cambiado:** ningún endpoint devuelve `reportado_por` ni `nota_gestor` al imputado (solo `ExpedienteRepositorio` los escribe), pero a nivel de base la política de lectura del titular sobre `registro_incumplimiento` le deja leer todas las columnas. Restringirlo exige vista o permisos por columna, y antes una decisión de negocio: en debido proceso (regla 91.4) el imputado puede tener derecho a conocer quién lo reportó. A confirmar con Pablo | — |
+| CI y regresión | — | `ci_pasos.sh` → «FALLOS: ninguno»; regresión de los 5 servicios con `--rerun-tasks`: aportes 390, tarifas 206, garantia 194, nucleo-financiero 733, entregas 191 → **1714/1714 PASS** | `evidencia/H9.S5-ci-y-regresion.txt` |
 | R1-08 | BAJA | Sin cambios sobre lo ya entregado: CU-29 cerrado (`FONDO_YA_DEVUELTO`); **R1-08b** queda registrado con ID (AP-CU19-02 con 5 significados; separarlo es cambio de contrato de `aportes` + bóveda) | sección «Segunda vuelta» |
 
 ## B-39 · lectura de las obligaciones de quien paga (`aportes`) · 2026-12-02
@@ -226,7 +227,12 @@ observaciones. Estado de cada hallazgo:
 | H8.S1.M3 | Matriz web: 200, 404 ajena, 401, 403, 400 | `webTest --tests '*ObligacionesDelParticipanteWebTest*' --rerun` | PASS 6/6 · ídem |
 | H8.S2.M1 | Clientes, Postman, catálogo de operaciones; gates de contrato | ver archivo | exit 0 · `evidencia/H8.S2-artefactos-y-gates.txt` |
 | H8.S3.M1 | Regresión forzada de los 5 servicios | por servicio con `--rerun` | PASS 1699/1699 · `evidencia/H8.S3-regresion.txt` |
-
+| H9.S1.M1 | R3-03 rojo con rol real reproducido | `integrationTest --tests '*CU25RolRealTest*'` | FAIL esperado · `evidencia/H9.S1-r303-descargo.txt` |
+| H9.S1.M2 | RLS descargo/historial/evidencia + R-GAR-16 | `integrationTest --tests '*CU25*' --rerun` | PASS 23/23 · ídem |
+| H9.S2.M1 | Listado B-39 falla cerrado (R3-02) | `integrationTest --tests '*CU21ObligacionesDelParticipanteTest*'` | PASS 11/11 · `evidencia/H9.S2-r302-listado.txt` |
+| H9.S3.M1 | Adaptador real de grupos: 5xx/cuerpo roto → vacío (R3-05) | `test --tests '*HechosDeGruposPorHttpTest*'` | PASS 9/9 · `evidencia/H9.S3-r305-adaptador.txt` |
+| H9.S4.M1 | R3-04, R3-02b, R1-08b registrados | — | REPORTE § Tercera vuelta |
+| H9.S5.M1 | CI + regresión 5 servicios `--rerun-tasks` | `ci_pasos.sh`; `regresion.sh` | FALLOS: ninguno · 1714/1714 · `evidencia/H9.S5-ci-y-regresion.txt` |
 ## A medias
 
 Ninguna. (Lo no ejercitado de punta a punta está en **No cubierto**, no se declara hecho.)
