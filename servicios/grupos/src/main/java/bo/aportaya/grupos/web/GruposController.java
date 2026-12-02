@@ -9,14 +9,10 @@ import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.AdmisibilidadDePago;
-import bo.aportaya.grupos.web.generado.modelo.CompromisoDeSorteo;
-import bo.aportaya.grupos.web.generado.modelo.EntradaCompromiso;
 import bo.aportaya.grupos.web.generado.modelo.EntradaGrupo;
 import bo.aportaya.grupos.web.generado.modelo.EntradaPostulacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaRetiro;
-import bo.aportaya.grupos.web.generado.modelo.EntradaRevelacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaTraspaso;
-import bo.aportaya.grupos.web.generado.modelo.RevelacionDeSorteo;
 import bo.aportaya.grupos.web.generado.modelo.SalidaGrupo;
 import bo.aportaya.grupos.web.generado.modelo.SalidaPlazoHabil;
 import bo.aportaya.grupos.web.generado.modelo.SalidaPostulacion;
@@ -156,25 +152,6 @@ public class GruposController extends RutasAOtrosServicios {
                 sesion.actual());
 
         return ResponseEntity.ok(MapeoDeGrupos.vencimiento(salida));
-    }
-
-    /** CU-60 retirado (ADR-059): 410 {@code AP-CU60-13} sin efecto ({@link OperacionesRetiradas}). */
-    @Override
-    @Deprecated(since = "2026-12-02")
-    @Permiso("GRUPO_ADMINISTRAR")
-    public ResponseEntity<CompromisoDeSorteo> comprometerSorteo(
-            UUID grupoId, UUID idempotencyKey, EntradaCompromiso cuerpo) {
-        Traza.marcarCasoDeUso("CU-60", grupoId.toString());
-        throw OperacionesRetiradas.sorteo();
-    }
-
-    @Override
-    @Deprecated(since = "2026-12-02")
-    @Permiso("GRUPO_ADMINISTRAR")
-    public ResponseEntity<RevelacionDeSorteo> revelarSorteo(
-            UUID grupoId, UUID idempotencyKey, EntradaRevelacion cuerpo) {
-        Traza.marcarCasoDeUso("CU-60", grupoId.toString());
-        throw OperacionesRetiradas.sorteo();
     }
 
     @Override
