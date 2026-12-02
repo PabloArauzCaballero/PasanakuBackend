@@ -17,6 +17,7 @@
 | B-09 | **Devolución de comisión sin serializar (CU-33)**: con 8 pedidos concurrentes de Bs 18 sobre un cobro de Bs 18 se devolvieron hasta Bs 144. Preexistente en `dev`. Hallado por REV-1 (R1-01). **Corregido en `ea2be2aa`** (advisory lock en caso de uso y trigger): 1 fila / Bs 18,00; pendiente 2.ª vuelta de REV-1 | REV-1 | S1 | EJEC-1 |
 
 | B-10 | **15 importes más sin moneda** (+5 a confirmar) en contratos de otros servicios: aportes 1, cumplimiento 5, garantía 1, grupos 1, organizador 2, tarifas 5; inversiones +5 por confirmar. Tabla archivo:línea en la rama de EJEC-7, `evidencia/H2-barrido-clasificado.md` | EJEC-7 (barrido) | S1 (regla 91.1.2) | EJEC (próximo lugar libre, por servicio sin pisar a otras sesiones) |
+| B-21 | `transaccion_billetera.moneda` sin CHECK de dominio: un valor inválido puede tirar con 500 el listado de reversos (R7-05b) | EJEC-7 | S2 | EJEC (dueño de billetera) |
 | B-11 | Catálogo de operaciones desfasado tras el contrato 1.6.0 de nucleo-financiero (`apps/backoffice/.../operaciones.json`, `servicios/auditoria/.../catalogo-operaciones.json`): el paso de CI «catálogo sin divergencia» queda en rojo hasta regenerarlos | EJEC-7 | S2 | EJEC-7 (devuelta por REV-7: R7-01..R7-06, con permiso para regenerar los catálogos derivados) |
 | P-11 | Código de error de titularidad en el contrato de CU-03 (R6-04) | contrato | EJEC (cumplimiento) |
 | P-10 | Confirmar el criterio conservador de CU-03: una autodeclaración PEP nunca baja la calificación de riesgo vigente (aplicado por EJEC-6 tras R6-01) | cumplimiento | Pablo |
