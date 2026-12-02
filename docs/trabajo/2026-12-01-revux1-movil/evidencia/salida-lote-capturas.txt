@@ -1,0 +1,36 @@
+alta-ingreso consola-errores: 0 no2xx: ninguno
+alta-registro consola-errores: 0 no2xx: ninguno
+billetera-inicio consola-errores: 0 no2xx: ninguno
+grupos-lista consola-errores: 0 no2xx: ninguno
+grupos-lista-vacia consola-errores: 0 no2xx: ninguno
+crear-grupo consola-errores: 0 no2xx: ninguno
+unirse consola-errores: 0 no2xx: ninguno
+unirse-enlace-valido consola-errores: 0 no2xx: ninguno
+unirse-enlace-invalido consola-errores: 1 no2xx: 422 POST /grupos/enlace-del-grupo/consultar
+grupo-formacion consola-errores: 0 no2xx: ninguno
+grupo-curso consola-errores: 0 no2xx: ninguno
+grupo-error consola-errores: 1 no2xx: 503 GET /grupos/2278637b-4c74-43e7-8e0c-809c6eed4762/detalle
+grupo-carga consola-errores: 0 no2xx: ninguno
+sorteo consola-errores: 0 no2xx: ninguno
+sorteo-verificar consola-errores: 0 no2xx: ninguno
+mi-aporte consola-errores: 0 no2xx: ninguno
+aportar consola-errores: 0 no2xx: ninguno
+recargar consola-errores: 0 no2xx: ninguno
+FIN
+alta-portada consola-errores: 0 no2xx: ninguno
+alta-ingreso consola-errores: 0 no2xx: ninguno
+alta-registro consola-errores: 0 no2xx: ninguno
+billetera-inicio consola-errores: 0 no2xx: ninguno
+crear-grupo consola-errores: 0 no2xx: ninguno
+unirse consola-errores: 0 no2xx: ninguno
+unirse-enlace-valido consola-errores: 0 no2xx: ninguno
+unirse-enlace-invalido consola-errores: 1 no2xx: 422 POST /grupos/enlace-del-grupo/consultar
+grupo-formacion consola-errores: 0 no2xx: ninguno
+grupo-curso consola-errores: 0 no2xx: ninguno
+sorteo consola-errores: 0 no2xx: ninguno
+sorteo-verificar consola-errores: 0 no2xx: ninguno
+mi-aporte consola-errores: 0 no2xx: ninguno
+aportar consola-errores: 0 no2xx: ninguno
+recargar consola-errores: 0 no2xx: ninguno
+grupos-lista consola-errores: 0 no2xx: ninguno
+FIN

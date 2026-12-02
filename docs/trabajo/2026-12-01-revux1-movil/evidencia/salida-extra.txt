@@ -1,0 +1,14 @@
+$ node pruebas-extra.js   (texto 200 %, crear grupo con 422 sintético y doble toque, foco de teclado)
+escala html 32px
+POST /grupos enviados: 1
+INPUT | Nombre del grupo |  | 366x25
+INPUT |  |  | 366x25
+INPUT | Monto de cada aporte
+INPUT |  |  | 366x77
+
+$ node go.js /pasanaku/mi-estado   (apertura directa de URL con sesión, antes de navegar por hash)
+...
+URL final: http://localhost:8090/#/billetera/inicio
+
+$ portada -> «Ya tengo cuenta» (pantalla de ingreso visible)
+URL: http://localhost:8090/#/portada
