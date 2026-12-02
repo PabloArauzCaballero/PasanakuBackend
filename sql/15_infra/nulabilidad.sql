@@ -675,6 +675,7 @@ ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN monto_bloqueado DROP NO
 ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN registrado_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN retencion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.bloqueo_saldo ALTER COLUMN vence_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.cierre_diario ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE nucleo_financiero.cierre_diario ALTER COLUMN reabierto_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.conciliacion_custodia ALTER COLUMN cierre_diario_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.conciliacion_custodia ALTER COLUMN ejecutada_por DROP NOT NULL;
