@@ -275,6 +275,23 @@ Entonces el intento queda FALLIDO y la orden RECHAZADA
 Dada una orden RETENIDA cuyo proveedor contestó CUENTA_INACTIVA
 Cuando se anula
 Entonces el intento queda FALLIDO y la orden CANCELADA sin preguntarle al proveedor
+
+# Sin intentos con desenlace desconocido (EJEC10, R10-33): no se libera sin conciliar
+Dada una orden emitida
+Cuando el proveedor contesta cuatro veces sin saber si pagó
+Entonces la orden queda RETENIDA, no sale desembolso_rechazado, hay incidencia y la entrega no admite otra orden
+
+Dada una orden cuyo proveedor contestó sin saber si pagó
+Cuando después contesta CUENTA_CERRADA
+Entonces la orden queda RETENIDA y no se anuncia el rechazo, porque el primer intento pudo pagarse
+
+Dada una orden emitida
+Cuando el proveedor declara no ejecutado cada intento hasta agotarlos
+Entonces la orden queda RECHAZADA con su evento y la entrega admite otra orden
+
+Dada una orden emitida
+Cuando el proveedor contesta CUENTA_CERRADA en su único intento
+Entonces la orden queda RECHAZADA con su evento
 ```
 
 ## Ver también
