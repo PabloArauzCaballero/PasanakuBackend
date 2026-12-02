@@ -1,7 +1,11 @@
-# INFORME — REV10 · revisión de `claude/mvp-ejec10-entregas-stepup` (66a6bcc7) contra `origin/dev` (da44e755)
+# INFORME — REV10 · revisión de `claude/mvp-ejec10-entregas-stepup` contra `origin/dev` (da44e755)
 
-> **VEREDICTO GLOBAL: FAIL — no integrable como camino de dinero.** 1 Bloqueante · 3 Alta · 4 Media · 3 Baja · 2 Info.
-> Regresión y CI reproducidos en verde; lo que falla es el diseño de control, no la suite.
+> **2.ª PASADA (head `ced6d9ea`) · VEREDICTO: FAIL (condicionado).** R10-01 CERRADO en app y base (6 ataques propios,
+> 5 bloqueados); queda abierto un camino de pago por **datos heredados**: R10-14 (Alta). Nuevos: 1 Alta · 2 Media · 1 Info.
+> De la 1.ª pasada: 9 de 13 cerrados con evidencia (01, 03–09, 11); R10-02 cerrado solo para cuentas nuevas (→ R10-14); R10-03 cerrado en
+> entregas/núcleo con residual en identidad (→ R10-15); R10-10 sigue abierto (Baja), R10-12/13 eran Info. Ver «2.ª pasada» al final.
+>
+> 1.ª pasada (head `66a6bcc7`): FAIL — 1 Bloqueante · 3 Alta · 4 Media · 3 Baja · 2 Info.
 
 - Fecha: 2026-12-02 · Revisor: sesión REV10 (solo lectura de producto; únicamente docs en `claude/mvp-rev10-entregas`)
 - Método: lectura del diff completo de las áreas de dinero, ejecución real (PostgreSQL 16 + Testcontainers, rol real
@@ -164,3 +168,102 @@ FALLOS: ninguno
 - `alg=none` / `iss` distinto / `jti` no-UUID no tienen test dedicado (el código los rechaza por lectura).
 - `grupos` real para mi-cobro (el trabajo lo probó contra un doble; no se re-verificó).
 - Portal/backoffice y `dart analyze`: fuera de esta revisión.
+
+
+---
+
+# 2.ª pasada — head `ced6d9ea` (2026-12-02)
+
+Pedido de la orquestadora: reproducir cada cierre con test rojo→verde y rol real, intentar romper R10-01, confirmar «falla
+cerrado» en runtime, compatibilidad de entregas 2.5.0 / núcleo 1.7.0 con sus consumidores, 91.6, `ci_pasos.sh` y regresión.
+
+## Reproducción
+
+| Comprobación | Resultado | Evidencia |
+|---|---|---|
+| Regresión entregas `--rerun-tasks` | PASS · 130/61/87/2, 0 fallos/errores/omitidas | `evidencia/r7-regresion-entregas-ced6d9ea.txt` |
+| Regresión núcleo `--rerun-tasks` | PASS · 527/111/118/4, 0 fallos/errores/omitidas | `evidencia/r8-regresion-nucleo-ced6d9ea.txt` |
+| `ci_pasos.sh` (de ejec7) | PASS · «FALLOS: ninguno» | `evidencia/r9-ci-pasos-ced6d9ea.txt` |
+| Ataques propios a R10-01/R10-02, rol real `svc_entregas`, operador BACKOFFICE | 5/6 bloqueados; **A4 abre pago** | `evidencia/r6-ataques-2a-pasada.txt` (+ fuente) |
+
+```text
+REV10b A1 cuenta verificada de un TERCERO -> rechazada AP-CU28-12
+REV10b A2 cuenta del beneficiario cambiada y en ENFRIAMIENTO -> rechazada AP-CU28-02
+REV10b A3 el titular 'verifica' por API -> estado=PENDIENTE · orden -> rechazada AP-CU28-02
+REV10b A4 cuenta AUTODECLARADA antes del fix (dato heredado) -> ORDEN EMITIDA estado=ENVIADA_A_PROVEEDOR esNueva=true
+REV10b A5 fondeo con beneficiarioId de un COMPLICE (no titular del turno) -> rechazada AP-CU28-13
+REV10b A6 INSERT directo como svc_entregas a cuenta ajena -> ERROR: R-DES-02: la cuenta destino ... no es del beneficiario
+```
+Rojo→verde de R10-01: en `66a6bcc7` la orden a una cuenta ajena salía (`r3-repro.txt`, «titular == emisor? true»); en
+`ced6d9ea` la rechazan la app (A1, AP-CU28-12) y la base (A6, R-DES-02). El título cedido lo cubre el test del trabajo
+(`CU28TitularDelDestinoTest.cesionDelDerecho`, verde en `r7`); no hay ningún escritor vivo de `cesion_derecho` (cesión
+retirada, 410), y `fn_ent_usuario_beneficiario` exige `participante_destino_id = beneficiario`. La función es
+`SECURITY DEFINER` con `search_path` fijo y ningún rol de servicio tiene `CREATE` en `aportes`/`entregas` (consulta en
+`pg_proc`/`has_schema_privilege`): no se puede secuestrar por `search_path`. Un único camino de emisión
+(`DesembolsosController` → `CU28EmitirDesembolso`) y el trigger `tg_orden_desembolso_cuenta_verificada` lo respaldan.
+
+## Estado de los hallazgos de la 1.ª pasada
+
+| ID | Estado | Cómo se comprobó |
+|---|---|---|
+| R10-01 | **CERRADO** | A1, A5, A6 (propios) + `CU28TitularDelDestinoTest` (6) en verde, rol real |
+| R10-02 | **CERRADO para cuentas nuevas**; abierto para las heredadas → R10-14 | A3 (PENDIENTE) / A4 (paga) |
+| R10-03 | **CERRADO** en entregas y núcleo (aud propia de entregas, `acto`+`recurso`+`monto`+`moneda`); residual en identidad → R10-15 | lectura de `EvidenciaDeStepUpJwt.atada`, `EvidenciaDeOperadorJwt.validar`; `CU22StepUpAtaduraTest`, `CU11AprobacionStepUpTest` verdes |
+| R10-04 | **CERRADO** (tope fijo 2026-12-15 en código; fecha posterior no arranca) | `TopeDeConvivenciaTest` ×2 verdes; ver R10-16 |
+| R10-05 | **CERRADO** (`pedido_refondeo` con `UNIQUE`, append-only; otra entrega → AP-CU22-21) | `CU22RefondeoIdempotenteTest` verde en `r7` (no re-atacado con prueba propia) |
+| R10-06 | **CERRADO** (fila por afectado; sin titular → 503 AP-CU22-20 / omitida en bandeja) | `CU22LecturaDeEntregasTest` verde en `r7` |
+| R10-07 | **CERRADO** (`EvidenciaDeOperadorJwt` `@Component` sin `@Profile`) | lectura + regresión núcleo |
+| R10-08 | **CERRADO** (`resolverAprobacion` llama `exigirStepUp`, `ResolucionDeRetiro.java:235`) | lectura + regresión |
+| R10-09 | **CERRADO** (2.5.0 / 1.7.0 declaran incompatibles con corte); impacto en consumidores → R10-16 | `git diff` de los yaml |
+| R10-10 | ABIERTO (Baja) | sin cambios en `ParticipacionPorHttp` |
+| R10-11 | **CERRADO** (`puedeDecidir` exige `puedeAprobar`, `ConsultarRetiro.java:44`) | lectura + regresión |
+| R10-12 / R10-13 | Info, sin cambios | — |
+
+## Hallazgos nuevos
+
+### R10-14 · ALTA · Las cuentas autodeclaradas ANTES del fix siguen pagando: «falla cerrado» es falso para los datos heredados
+- Dónde: no hay migración ni regla para las filas `VERIFICADA` existentes. Hasta `66a6bcc7`, `CU18RegistrarCuentaDestino.verificar`
+  escribía VERIFICADA a pedido del propio titular, y nunca existió un verificador real, así que **toda** cuenta VERIFICADA
+  de una base existente (TEST/producción) es autodeclarada. `CondicionesDeEmision.java` y `fn_des_validar_cuenta_destino` solo
+  miran `estado_verificacion`.
+- Reproducción: A4 (arriba): cuenta del beneficiario con `metodo_verificacion='DECLARACION_TITULAR'`, VERIFICADA y fuera de
+  enfriamiento → `ORDEN EMITIDA ENVIADA_A_PROVEEDOR`.
+- Impacto: el reporte de EJEC10 afirma «hasta entonces NINGUNA cuenta queda VERIFICADA por API y no hay desembolso posible
+  (falla cerrado)». En una base con historia, hay desembolso posible a cuentas cuya titularidad nadie comprobó (91.3.3). El
+  destino ya es del beneficiario (R10-01 cerrado), así que no es robo por un tercero, pero el número de cuenta no está
+  verificado.
+- Corrección: migración por la fuente única que pase a `PENDIENTE` (con su fila de historial y evento) toda cuenta VERIFICADA
+  sin resultado de un verificador, y/o una columna `verificacion_ref` NOT NULL para VERIFICADA exigida por el trigger
+  R-DES-02. Verificar en TEST con un conteo antes y después.
+
+### R10-15 · MEDIA · Residual de R10-03: identidad sigue aceptando la evidencia de núcleo
+- Dónde: `servicios/identidad/.../infraestructura/EvidenciaDeStepUpJwt.java:70-72` (sin cambios en este trabajo): acepta
+  `aud=aportaya-nucleo-financiero` + `proposito=ADMIN` e ignora `acto`/`recurso`. Una evidencia v2 emitida para aprobar un
+  retiro en núcleo también se gasta una vez en un acto de administración de identidad (almacenes de `jti` distintos).
+- Reproducción: CONFIRMADO por lectura; en runtime BLOCKED (identidad todavía no emite v2).
+- Corrección: incluir en el contrato step-up v2 la audiencia propia de identidad y su `acto`, y validarlos ahí.
+
+### R10-16 · MEDIA · Corte del 2026-12-15 sin productores ni consumidores listos, y sin prórroga posible sin release
+- Hechos: el tope está fijo en el código (`ExigenciaDeStepUp.TOPE_DE_CONVIVENCIA`, `StepUpDeAprobacion.TOPE_DE_CONVIVENCIA`);
+  `identidad` no emite la evidencia v2 (sin cambios en `servicios/identidad`); `grupos` no publica `titularUsuarioId`;
+  el backoffice aprueba retiros **sin** `evidenciaMfa` (`apps/backoffice/.../cu11-aprobacion-de-retiro.ts:17,31`).
+  Ningún consumidor usa `saldoRetenido`, `mi-cobro` ni la emisión/autorización (la app móvil solo tiene un texto «Retenido»
+  de billetera, otro concepto; `apps/web` no los usa).
+- Impacto: desde el 15-12 se paralizan la aprobación de retiros con doble firma y toda emisión/autorización (falla cerrado,
+  pero es una caída programada en 13 días). Es la decisión correcta en seguridad; el riesgo es de coordinación.
+- Corrección: plan con dueño y fecha para identidad v2, grupos v2 y el backoffice antes del 15-12, o decisión registrada de
+  aceptar la parálisis.
+
+### R10-17 · INFO · `fn_ent_usuario_beneficiario` vive en el esquema `aportes`
+- Se crea con el `search_path` de la base (primero `aportes`) y entregas la llama como `aportes.fn_ent_usuario_beneficiario`.
+  Solo lee tablas de entregas y está bien blindada, pero la propiedad es de otro servicio (98.1). Moverla a `entregas`.
+
+## 91.6
+PASS con «no aplica» justificado: ninguna operación tocada escribe en el mayor; idempotencia ejercitada (refondeo, orden,
+`jti`); la evidencia confirma el neto exacto con `BigDecimal.compareTo`; sin división ni redondeo
+(`docs/trabajo/2026-12-01-ejec10-entregas-stepup/evidencia/h7-dinero-91-6.txt`, contrastado con el código).
+
+## No cubierto (2.ª pasada)
+- R10-05 y R10-06 no se re-atacaron con prueba propia: se apoyan en los tests del trabajo, verdes en mi corrida.
+- Grep B-33 sobre la nueva corrida: no repetido (la corrida de ataques pisó los XML de `integrationTest`).
+- R10-15 y el corte del 15-12 en runtime: BLOCKED (identidad v2 inexistente).

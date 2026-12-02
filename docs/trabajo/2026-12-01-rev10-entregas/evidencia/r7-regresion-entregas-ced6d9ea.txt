@@ -1,0 +1,8 @@
+$ ./gradlew :servicios:entregas:check :servicios:entregas:webTest :servicios:entregas:integrationTest :servicios:entregas:testBarrido --rerun-tasks --continue   # head ced6d9ea
+BUILD SUCCESSFUL in 2m 39s
+EXIT=0
+# conteo desde build/test-results/*.xml, leido inmediatamente despues de esa corrida (antes de la de ataques):
+integrationTest {'tests': 130, 'skipped': 0, 'failures': 0, 'errors': 0}
+test {'tests': 61, 'skipped': 0, 'failures': 0, 'errors': 0}
+webTest {'tests': 87, 'skipped': 0, 'failures': 0, 'errors': 0}
+testBarrido {'tests': 2, 'skipped': 0, 'failures': 0, 'errors': 0}

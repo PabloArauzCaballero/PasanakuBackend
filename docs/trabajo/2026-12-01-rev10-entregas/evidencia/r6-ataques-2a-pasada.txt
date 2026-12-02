@@ -1,0 +1,13 @@
+# 2.a pasada · head ced6d9ea · rol real svc_entregas · operador con contexto BACKOFFICE
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CURev10bAtaquesTest*" -i | grep REV10b
+    REV10b A1 cuenta verificada de un TERCERO -> rechazada AP-CU28-12
+    REV10b A6 INSERT directo como svc_entregas a cuenta ajena -> rechazado por la base: ... ERROR: R-DES-02: la cuenta destino ... no es del beneficiario de la entrega ...
+    REV10b A4 cuenta AUTODECLARADA antes del fix (dato heredado) -> ORDEN EMITIDA estado=ENVIADA_A_PROVEEDOR esNueva=true
+    REV10b A2 cuenta del beneficiario cambiada y en ENFRIAMIENTO -> rechazada AP-CU28-02
+    REV10b A5 fondeo con beneficiarioId de un COMPLICE (no titular del turno) -> rechazada AP-CU28-13
+    REV10b A3 el titular 'verifica' por API -> estado=PENDIENTE · orden -> rechazada AP-CU28-02
+BUILD SUCCESSFUL in 14s
+# rojo -> verde de R10-01: en 66a6bcc7 la misma orden a una cuenta ajena SALIA (r3-repro.txt: "titular == emisor? true");
+# en ced6d9ea, A1/A6 la rechazan la app (AP-CU28-12) y la base (R-DES-02).
+# Nota de metodo: una primera corrida con el emisor en contexto PARTICIPANTE dio AP-CU28-02 por RLS (no ve la cuenta);
+# se descarto y se repitio con contexto BACKOFFICE, que es el del operador real.

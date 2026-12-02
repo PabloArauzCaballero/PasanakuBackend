@@ -1,6 +1,6 @@
 # Reporte — REV10 · revisión de `claude/mvp-ejec10-entregas-stepup` (66a6bcc7)
 
-> **AVANCE: 13 / 13 — 100 %.** Veredicto de la revisión: **FAIL** (1 Bloqueante, 3 Alta). Ver [INFORME.md](./INFORME.md).
+> **AVANCE: 19 / 19 — 100 %.** Veredicto 2.ª pasada (ced6d9ea): **FAIL condicionado** — R10-01 cerrado; abierto R10-14 (Alta: cuentas autodeclaradas heredadas siguen pagando). Ver [INFORME.md](./INFORME.md).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-rev10-entregas` (solo docs, desde 66a6bcc7)
 - Peldaño de evidencia de la revisión: `TESTED` (suites reproducidas + pruebas de reproducción propias con rol real);
@@ -26,6 +26,17 @@
 
 (Los «FAIL» de la tabla son veredictos sobre el producto revisado; la microtarea de revisión quedó HECHA.)
 
+### 2.ª pasada (head ced6d9ea)
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H2.S1.M1 | Regresión entregas | `./gradlew :servicios:entregas:check webTest integrationTest testBarrido --rerun-tasks` | PASS 130/61/87/2 · `evidencia/r7-regresion-entregas-ced6d9ea.txt` |
+| H2.S1.M2 | Regresión núcleo | ídem nucleo-financiero | PASS 527/111/118/4 · `evidencia/r8-regresion-nucleo-ced6d9ea.txt` |
+| H2.S1.M3 | `ci_pasos.sh` | `bash ci_pasos.sh` | PASS «FALLOS: ninguno» · `evidencia/r9-ci-pasos-ced6d9ea.txt` |
+| H2.S2.M1 | 6 ataques a R10-01/02 con rol real | `integrationTest --tests '*CURev10bAtaquesTest*'` | 5 bloqueados, A4 paga → R10-14 · `evidencia/r6-ataques-2a-pasada.txt` |
+| H2.S2.M2 | Cierres R10-03…11 y consumidores | lectura + regresión | ver tabla de estado en INFORME |
+| H2.S3.M1 | INFORME y reporte actualizados, push, aviso | `git ls-remote origin claude/mvp-rev10-entregas` | PASS |
+
 ## A medias
 Ninguna.
 
@@ -33,6 +44,7 @@ Ninguna.
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | Reproducción en runtime de R10-03 (evidencia cruzada entre servicios) y R10-07 (TEST) | BLOQUEADO | stack con identidad + entregas + núcleo con un JWKS común / acceso al servidor TEST |
+| Runtime de R10-15 y del corte del 15-12 | BLOQUEADO | identidad emitiendo step-up v2 (carril de identidad) |
 
 ## Evidencia
 Índice: `r1-regresion-entregas.txt` · `r2-b33-grep.txt` · `r3-repro.txt` · `r3-repro-fuente.java.txt` · `r4-ci-pasos.txt` · `r5-regresion-nucleo.txt`.
@@ -47,6 +59,9 @@ REV10 R10-05 · dos refondeos del mismo pedido (sin clave en el caso de uso) -> 
 Ver la sección homónima del INFORME (R10-03/R10-07 en runtime, casos `alg=none`/`iss` sin test dedicado, `grupos` real).
 
 ## Desvíos del plan
+- 2.ª pasada: la primera corrida de ataques usó un emisor con contexto PARTICIPANTE y dio AP-CU28-02 por RLS (no ve la cuenta);
+  se descartó y se repitió con contexto BACKOFFICE. La corrida de ataques pisó los XML de `integrationTest`; el conteo 130 de
+  `r7` se leyó antes. El trabajo de la 2.ª pasada se hizo en un worktree del head revisado, en el scratchpad.
 - La prueba de reproducción se tuvo que nombrar `CURev10ReproTest` para entrar en el filtro `**/CU*Test.class` de
   `integrationTest`; se copió a `servicios/entregas/src/test/...`, se corrió y se **borró** (no está en el commit).
 - `generateJooq` necesita una base viva en 5433: se levantó `postgres:16` (`pg-rev10`) con `sql/aplicar.sql`.

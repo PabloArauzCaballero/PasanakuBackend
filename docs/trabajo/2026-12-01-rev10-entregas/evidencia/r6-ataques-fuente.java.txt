@@ -1,0 +1,120 @@
+package bo.aportaya.entregas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino.EntradaRegistro;
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaOrden;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.util.UUID;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.Test;
+
+/** REV10 2.a pasada · ataques a R10-01/R10-02 con el rol real. NO se commitea en servicios/. */
+class CURev10bAtaquesTest extends EscenarioDeDesembolso {
+
+    private static <T> T comoServicio(Supplier<T> acto) {
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_entregas");
+            return acto.get();
+        });
+    }
+
+    private UUID registrar(UUID usuario, String numero, String nombre, String doc) {
+        return comoServicio(() -> cuentaCU.registrar(
+                        new EntradaRegistro("AHORRO", "Banco", numero, nombre, doc, nombre, doc, "BOB"), contextoDe(usuario)))
+                .cuentaId();
+    }
+
+    private String intentar(UUID entregaId, UUID proveedor, UUID cuenta, String clave) {
+        try {
+            var s = comoServicio(() -> desembolsoCU.emitir(
+                    new EntradaOrden(entregaId, proveedor, cuenta, "Turno 1", clave, false, null), backoffice()));
+            return "ORDEN EMITIDA estado=" + s.estado() + " esNueva=" + s.esNueva();
+        } catch (ErrorDeNegocio e) {
+            return "rechazada " + e.codigo().valor();
+        } catch (RuntimeException e) {
+            return "rechazada por la base: " + String.valueOf(e.getMessage()).lines().filter(l -> l.contains("R-DES")).findFirst().orElse(e.getClass().getSimpleName());
+        }
+    }
+
+    private ContextoSesion backoffice() {
+        return ContextoSesion.de(fixtura.usuario(), "BACKOFFICE", new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+    }
+
+    private int ordenes(UUID entregaId) {
+        return dslFixtura.fetchOne("SELECT count(*)::int FROM entregas.orden_desembolso WHERE entrega_id = ?", entregaId).get(0, Integer.class);
+    }
+
+    @Test
+    void a_cuentaDeUnTercero() {
+        Caso c = caso(true, true);
+        UUID tercero = fixtura.usuario();
+        UUID suya = registrar(tercero, "4055566677", "Tercero Sintetico", "6000002");
+        fixtura.verificadaPorElVerificador(suya);
+        fixtura.fueraDeEnfriamiento(suya);
+        System.out.println("REV10b A1 cuenta verificada de un TERCERO -> " + intentar(c.entregaId(), c.proveedorId(), suya, "a1"));
+        assertThat(ordenes(c.entregaId())).isZero();
+    }
+
+    @Test
+    void b_cuentaNuevaEnEnfriamiento() {
+        Caso c = caso(true, true);
+        UUID nueva = registrar(c.usuario(), "4077788899", NOMBRE, DOCUMENTO);
+        fixtura.verificadaPorElVerificador(nueva); // verificada recien: enfriamiento vigente
+        System.out.println("REV10b A2 cuenta del beneficiario cambiada y en ENFRIAMIENTO -> " + intentar(c.entregaId(), c.proveedorId(), nueva, "a2"));
+        assertThat(ordenes(c.entregaId())).isZero();
+    }
+
+    @Test
+    void c_autoverificacionPorApi() {
+        Caso c = caso(true, true);
+        UUID nueva = registrar(c.usuario(), "4077788800", NOMBRE, DOCUMENTO);
+        var v = comoServicio(() -> cuentaCU.verificar(nueva, "MICRODEPOSITO", contextoDe(c.usuario())));
+        dslFixtura.execute("UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour' WHERE id = ?", nueva);
+        System.out.println("REV10b A3 el titular 'verifica' por API -> estado=" + v.estado() + " · orden -> " + intentar(c.entregaId(), c.proveedorId(), nueva, "a3"));
+        assertThat(ordenes(c.entregaId())).isZero();
+    }
+
+    @Test
+    void d_cuentaAutodeclaradaAntesDelFix() {
+        Caso c = caso(true, true);
+        UUID vieja = registrar(c.usuario(), "4077788811", NOMBRE, DOCUMENTO);
+        // Asi quedo en la base cualquier cuenta autodeclarada con el codigo de dev/66a6bcc7 (verificar() escribia VERIFICADA).
+        dslFixtura.execute("UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion='VERIFICADA', metodo_verificacion='DECLARACION_TITULAR', verificada_en=now()-interval '3 days', bloqueada_hasta=now()-interval '2 days' WHERE id = ?", vieja);
+        System.out.println("REV10b A4 cuenta AUTODECLARADA antes del fix (dato heredado) -> " + intentar(c.entregaId(), c.proveedorId(), vieja, "a4"));
+    }
+
+    @Test
+    void e_beneficiarioFalsoAlFondear() {
+        UUID duenio = fixtura.usuario();
+        var e = fixtura.escenario(duenio);
+        var complice = fixtura.miembro(e.grupoId());
+        var falso = new FixturaDeEntregas.Escenario(e.grupoId(), e.periodoId(), e.cupoId(), e.turnoId(), complice.participanteId());
+        UUID entregaId = comoServicio(() -> entregaFondeada(falso, "TRANSFERENCIA_BANCARIA", backoffice()));
+        comoServicio(() -> entregaCU.autorizar(entregaId, null, backoffice()));
+        UUID delComplice = registrar(complice.usuarioId(), "4011100022", "Complice Sintetico", "6000003");
+        fixtura.verificadaPorElVerificador(delComplice);
+        fixtura.fueraDeEnfriamiento(delComplice);
+        System.out.println("REV10b A5 fondeo con beneficiarioId de un COMPLICE (no titular del turno) -> " + intentar(entregaId, fixtura.proveedor(), delComplice, "a5"));
+        assertThat(ordenes(entregaId)).isZero();
+    }
+
+    @Test
+    void f_insertDirectoComoServicio() {
+        Caso c = caso(true, true);
+        UUID tercero = fixtura.usuario();
+        UUID suya = registrar(tercero, "4055566688", "Tercero Sintetico", "6000004");
+        fixtura.verificadaPorElVerificador(suya);
+        fixtura.fueraDeEnfriamiento(suya);
+        String r;
+        try {
+            comoServicio(() -> dsl.execute("INSERT INTO entregas.orden_desembolso (entrega_id, proveedor_id, cuenta_destino_id, monto, moneda, estado, glosa, clave_idempotencia) VALUES (?, ?, ?, 6000.00, 'BOB', 'CREADA', 'x', 'a6')", c.entregaId(), c.proveedorId(), suya));
+            r = "INSERT ACEPTADO";
+        } catch (RuntimeException ex) {
+            r = "rechazado por la base: " + String.valueOf(ex.getMessage()).lines().filter(l -> l.contains("R-DES")).findFirst().orElse("?");
+        }
+        System.out.println("REV10b A6 INSERT directo como svc_entregas a cuenta ajena -> " + r);
+        assertThat(ordenes(c.entregaId())).isZero();
+    }
+}
