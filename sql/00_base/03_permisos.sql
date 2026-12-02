@@ -188,6 +188,17 @@ REVOKE UPDATE, DELETE ON nucleo_financiero.transaccion_billetera FROM svc_nucleo
 REVOKE UPDATE, DELETE ON inversiones.valor_cuota FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.version_condiciones FROM svc_inversiones;
 
+-- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:
+--   el generador lo verifica. RLS sigue mandando donde la tabla la tiene.
+-- EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83): cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta.
+GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
+-- ReputacionRepositorio.borrarPuntaje (CU-71): desglose del puntaje: se recalcula con él.
+GRANT DELETE ON transparencia.componente_score TO svc_transparencia;
+-- ReputacionRepositorio.borrarPuntaje (CU-71): proyección recalculable desde evento_reputacion (append-only), que no se toca; un solo puntaje por usuario (R-REP-02); la foto congelada, cuando se pide, es snapshot_reputacion.
+GRANT DELETE ON transparencia.puntaje_reputacion TO svc_transparencia;
+-- RolesPersonalizadosRepositorio.quitarPermisos (CU-135): tabla de enlace sin datos propios: los permisos quitados quedan en el evento de bitácora de CU-135 (EventosDeRoles.detalleDeEdicion, por outbox) y, con cuatro ojos, en la solicitud.
+GRANT DELETE ON identidad.rol_permiso TO svc_identidad;
+
 -- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero
 --   la escritura en caliente la tiene solo el servicio dueño del ciclo
 --   administrativo. El resto de svc_* no puede cambiar un parametro.
