@@ -252,3 +252,30 @@ Consecuencia: `flutter analyze`, `flutter test` y goldens **NO COMPROBADOS** en 
 | H8.S2.M11 (UX-M-26) | A MEDIAS (`WRITTEN`) | Dos síntomas. (1) Enlace directo ignorado — causa leída en `lib/navegacion/acceso_a_rutas.dart`: con la sesión `desconocida` (restaurándose) una ruta privada iba a `/ingreso` SIN `volver`; al activarse la sesión, `/ingreso` (solo sin sesión) mandaba a `/billetera/inicio`. Cambio: `desconocida` se comporta como `anonima` (guarda `volver`) y con sesión activa una pantalla de ingreso lleva a `destinoTrasIngresar(volver)` (la validación existente: solo rutas privadas internas; `//x`, `https://x` y `/portada` → inicio). El test que fijaba `'/ingreso'` exacto pasó a `startsWith('/ingreso?volver=')` porque el requisito cambió (UX-M-26), y se agregaron dos tests (ida y vuelta del enlace; `volver` ajeno). (2) La URL no refleja `push` en web: NO se activa `GoRouter.optionURLReflectsImperativeAPIs` — existe en go_router 17.5.0 (`lib/src/router.dart:340`, verificado en el tag) pero su documentación lo desaconseja («strongly suggested against… not always deeplink-able»); queda como decisión registrada (REV-UX-1 admitía declararlo). Falta: `flutter test test/unidad/acceso_a_rutas_test.dart` y un recorrido web. |
 | H8.S2.M8 (UX-M-16) | A MEDIAS (`WRITTEN`) | `packages/diseno_flutter`: `OpcionSeleccionable` (periodicidad en crear grupo) y cada acceso de `AccionesRapidas` (círculos de la billetera) pasan a `StatefulWidget` y, con foco de teclado (`FocusHighlightMode.traditional`), dibujan un borde de `Borde.foco` (3) en `t.accent`; al tocar con el dedo no cambia nada. Tokens existentes, sin literales. Falta: `flutter test test/widget/anillo_de_foco_test.dart` en el paquete, y goldens del paquete. Contraste del anillo MEDIDO (evidencia/r4/contraste-anillo-de-foco.txt): 4,03–8,73:1 contra bg, surface y brandBg en claro y oscuro (mínimo 3:1). |
 | H8.S2.M9 (UX-M-14) | A MEDIAS (`WRITTEN`, parcial) | Hecho: `packages/diseno_flutter/lib/atomos/selector_segmentado.dart` apila las opciones a lo ancho cuando `textScaler` > 1,3 (al 200 % «Transferencia» se leía «Transf…»); el cuerpo de cada opción pasó a `_opcion` sin cambiar su aspecto. Test `selector_segmentado_texto_grande_test.dart` (100 % lado a lado; 200 % apiladas y sin desborde a 360). NO hecho: el pie fijo que ocupa ~¼ de pantalla al 200 % (crear grupo, recarga, ingreso — UX-M-24), la fila «Estás en 1…» de la billetera, el chip «Turno 1» y la etiqueta «Movimientos» de la barra. El pie exige reestructurar cada pantalla (pie dentro del scroll con escala > 1,3) y no lo hago sin poder correr las capturas. Goldens de texto 200 % (`test/goldens/h10_texto_200_test.dart`, recarga) cambiarán: no regenerados. |
+| H8.S2.M1 (UX-M-06) | A MEDIAS (sin cambio) | Ya corregido en la vuelta 3 (H7.S1.M4, R3-19): `packages/diseno_flutter/lib/atomos/campo.dart:80-84` usa la etiqueta como nombre accesible y el ejemplo como pista. El merge no tocó el paquete (`git diff --stat e19d67a3 HEAD -- packages/diseno_flutter` vacío antes de esta vuelta). No va a COMPLETADO porque la salida literal de los tests del paquete de la vuelta 3 no quedó pegada; falta re-correr `semantica_de_campos_test.dart` y `campo_de_ejemplo_test.dart`. |
+| H8.S2.M10 (UX-M-18) | A MEDIAS (sin cambio, contradicción registrada) | REV-UX-1 pide dos columnas a ≥1024 y ~600 px a 768. Pero en web `ComoEnUnTelefono` muestra la app DENTRO de un teléfono de 430 pt a propósito («esto es la app móvil corriendo en el navegador, no una versión de escritorio», `packages/diseno_flutter/lib/moviles/como_en_un_telefono.dart`). Son dos decisiones que chocan: no la resuelvo por conveniencia (regla 00.1.7). En tablet nativa el marco no existe: sin verificar (no hay dispositivo). Confirmar con Pablo. |
+| H8.S4.M1 | A MEDIAS | `python3 scripts/verificar_frontend.py movil` → «TODO OK», rc=0 (`evidencia/r4/verificar_frontend.txt`). `flutter analyze` y `flutter test` de `apps/movil`: NO CORRIDOS (ver «Entorno»). Goldens: no regenerados. |
+
+### Evidencia de la vuelta 4
+```text
+$ git merge --no-commit --no-ff origin/claude/nice-mayer-29szbv
+Automatic merge went well; stopped before committing as requested
+$ git diff --stat e19d67a38 HEAD -- packages/diseno_flutter apps/movil clientes/dart packages/tokens   (tras el merge)
+(sin salida: el merge no tocó la app ni el paquete)
+$ python3 scripts/verificar_frontend.py movil
+TODO OK   (rc=0; antes de compactar un comentario dio «1 FALLAS»: textos.dart 202 líneas → corregido)
+$ python3 (contraste WCAG del anillo de foco desde tokens.json)
+claro 4,03–4,62:1 · oscuro 4,70–8,73:1 (mínimo 3:1) → evidencia/r4/contraste-anillo-de-foco.txt
+```
+
+### No cubierto (vuelta 4)
+- NINGÚN test de Dart/Flutter de esta vuelta se ejecutó: todo lo escrito está en `WRITTEN`. Riesgo concreto: un error de compilación o de formato (`dart format --set-exit-if-changed`) que no pude ver; revisé a mano los renglones de más de 80 columnas en el código tocado.
+- Goldens que van a cambiar y no se regeneraron: avatar del paquete (M-25, si alguno pinta un avatar con foto), selector segmentado al 200 % (M-14), lámina 3 del tour (P-19), orden de cobro y mi calificación (P-19), aportar con cuota vencida (P-22, solo si hay golden de ese estado).
+- Nada contra el backend real (stack no levantado; sin Docker).
+- El caso web de UX-M-17 (cruzar 600 px) solo se prueba con `--platform chrome`.
+
+### Decisiones y ambigüedades (vuelta 4)
+- A-H8-1/A-H8-2/A-H8-3: ver PLAN H8 (P-19 sin campo de verificación en el contrato; empate con historial por fecha de ingreso; P-22 sin estado «reversada»). A confirmar con EJEC-11, EJEC-8 y Pablo.
+- UX-M-18 contra el diseño «app dentro de un teléfono» en web: Pablo.
+- UX-M-26: no activar `optionURLReflectsImperativeAPIs` (la librería lo desaconseja): Pablo.
+- P-19 reintroduce la palabra «sorteo» en la app a propósito (sorteo verificable del desempate); el kill-test de la vuelta 3 «`grep -rni sorteo lib` = 0» ya no aplica.
