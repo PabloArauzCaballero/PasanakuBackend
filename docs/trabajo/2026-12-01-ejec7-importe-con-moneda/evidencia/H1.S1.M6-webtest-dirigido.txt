@@ -1,0 +1,17 @@
+$ ./gradlew :servicios:nucleo-financiero:webTest --tests "*CustodiaControllerWebTest" --tests "*ContabilidadControllerWebTest"
+BUILD SUCCESSFUL in 9s
+ContabilidadControllerWebTest: tests=6 failures=0 errors=0 skipped=0
+CustodiaControllerWebTest: tests=12 failures=0 errors=0 skipped=0
+   PASS · 403: AUDITORIA_LEER lee las conciliaciones pero no concilia
+   PASS · 201: TESORERIA concilia y el saldo emitido de la respuesta sale de custodia + transito - diferencia
+   PASS · 400: limite fuera de 1..100 lo corta el contrato antes del caso de uso
+   PASS · 200: un cierre sin moneda registrada (anterior a 1.6.0 o sin recaudo) la publica como null explicito, no como BOB
+   PASS · 422: un estado desconocido o un cursor a medias en reversos sale con AP-CU14-04
+   PASS · 400: sin Idempotency-Key la conciliacion no llega al caso de uso
+   PASS · 401: sin token no hay conciliaciones, cierres ni reversos
+   PASS · 200: los cierres van con importes como cadena y su moneda al lado (EJEC-7), sin cursor en la ultima pagina
+   PASS · 422: otra conciliacion el mismo dia sale con AP-CU50-03
+   PASS · 403: quien opera su billetera no lee cierres ni reversos
+   PASS · 200: AUDITORIA_LEER ve las conciliaciones con importes con moneda, ratio y cursor
+   PASS · 200: los reversos pasan el filtro de estados al caso de uso y devuelven el monto como cadena
+TOTAL tests=18 fallidos=0

@@ -16,8 +16,8 @@ import org.springframework.stereotype.Service;
  *
  * <p>Deliberadamente SIN {@code @Transactional}: la pregunta a {@code aportes} es de red y va antes y fuera
  * de la transaccion del cierre (invariante 6). Orden: dia terminado (AP-CU51-06) → recaudo de
- * {@code aportes} (AP-CU51-08 si no se sabe) → una sola moneda (AP-CU51-07, {@code cierre_diario} no
- * modela moneda) → el cierre, idempotente por fecha (el dia ya cerrado devuelve el cierre que hay).
+ * {@code aportes} (AP-CU51-08 si no se sabe) → una sola moneda (AP-CU51-07, {@code cierre_diario} guarda
+ * UNA, la del recaudo) → el cierre, idempotente por fecha (el dia ya cerrado devuelve el cierre que hay).
  */
 @Service
 public class CierreDiarioDesdeContabilidad {
@@ -52,6 +52,8 @@ public class CierreDiarioDesdeContabilidad {
                 totales.map(RecaudoDelDia.PorMoneda::recaudado).orElse(BigDecimal.ZERO),
                 totales.map(RecaudoDelDia.PorMoneda::conciliado).orElse(BigDecimal.ZERO),
                 totales.map(RecaudoDelDia.PorMoneda::excepciones).orElse(BigDecimal.ZERO),
+                // EJEC-7: la moneda la pone el dueño del dato (aportes), nunca un literal. Sin recaudo, vacia.
+                totales.map(RecaudoDelDia.PorMoneda::moneda),
                 totales.map(RecaudoDelDia.PorMoneda::cantidadPagos).orElse(0),
                 resumen.excepcionesAbiertas(),
                 ctx);
