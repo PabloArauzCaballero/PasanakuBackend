@@ -1,0 +1,36 @@
+# copia limpia de EJEC1 @ 8f47afcd
+$ python3 scripts/generar_ddl.py
+Sin pendientes a nivel de datos.
+$ python3 scripts/extraer_sql.py
+sql/40_reglas/restricciones.sql: 20 bloques SQL, 199 restricciones · sql/50_verificacion/verificaciones.sql: 1 bloque(s) de control
+$ python3 scripts/catalogo_de_datos.py --escribir
+413 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+$ git status --porcelain   (vacio = commiteado == generado)
+(fin)
+$ python3 -I scripts/verificar_boveda.py
+
+TODO OK
+exit=0
+$ python3 -I scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo.
+exit=0
+$ verificar_deriva.py (de EJEC1) contra base "semillas" (8f47afcd)
+DERIVA: 0
+exit=0
+$ mismo verificador contra base "antes" (solo dev): control negativo
+DERIVA: 4
+exit=1
+$ python3 scripts/generar_semillas.py
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/ejec-copy/scripts/metadata_enriquecida.json
+exit=0
+$ python3 scripts/generar_volumen_dev.py
+Falta Faker: pip install -r scripts/requirements-volumen.txt
+exit=1
+$ git status --porcelain  (semillas: JSON fuente -> sql generado)
+(fin)
+$ <venv con requirements-volumen.txt>/python scripts/generar_volumen_dev.py
+12 archivos · 12 clones · 129 claves renombradas por clon
+exit=0
+$ git status --porcelain
+(fin)

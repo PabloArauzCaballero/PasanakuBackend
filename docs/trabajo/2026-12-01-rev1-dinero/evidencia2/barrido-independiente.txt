@@ -1,0 +1,117 @@
+# base: semillas (EJEC1 8f47afcd aplicado). Codigo: 8f47afcd
+plataforma  svc_aportes  aportes.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_auditoria  auditoria.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_cumplimiento  cumplimiento.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_entregas  entregas.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_erp  erp.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_garantia  garantia.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_grupos  grupos.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_identidad  identidad.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_inversiones  inversiones.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_notificaciones  notificaciones.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_nucleo_financiero  nucleo_financiero.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_organizador  organizador.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_publicidad  publicidad.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_tarifas  tarifas.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+plataforma  svc_transparencia  transparencia.evento_dominio  plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java:152  UPDATE rls=no pol_upd=0 -> OK
+aportes  svc_aportes  aportes.obligacion_aporte  servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/ObligacionRepositorio.java:56  UPDATE rls=no pol_upd=0 -> OK
+auditoria  svc_auditoria  ?  servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/ReporteRepositorio.java:244  TABLA NO RESUELTA
+cumplimiento  svc_cumplimiento  ?  servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/IncidenteSeguridadRepositorio.java:149  TABLA NO RESUELTA
+cumplimiento  svc_cumplimiento  ?  servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/IncidenteSeguridadRepositorio.java:190  TABLA NO RESUELTA
+cumplimiento  svc_cumplimiento  ?  servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/RiesgoOperativoRepositorio.java:125  TABLA NO RESUELTA
+entregas  svc_entregas  entregas.orden_desembolso  servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/DesembolsoRepositorio.java:46  UPDATE rls=no pol_upd=0 -> OK
+entregas  svc_entregas  entregas.entrega_fondo  servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/EntregaRepositorio.java:38  UPDATE rls=no pol_upd=0 -> OK
+entregas  svc_entregas  entregas.fondeo_entrega  servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/FondeoRepositorio.java:51  UPDATE rls=no pol_upd=0 -> OK
+entregas  svc_entregas  entregas.fondeo_entrega  servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/FondeoRepositorio.java:77  UPDATE rls=no pol_upd=0 -> OK
+entregas  svc_entregas  entregas.entrega_fondo  servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/FondeoRepositorio.java:77  UPDATE rls=no pol_upd=0 -> OK
+erp  svc_erp  erp.cuenta_por_cobrar  servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/CobranzasRepositorio.java:63  sin-UPDATE rls=no pol_upd=0 -> SIN UPDATE (42501)
+erp  svc_erp  erp.factura_proveedor  servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/ComprasRepositorio.java:181  sin-UPDATE rls=no pol_upd=0 -> SIN UPDATE (42501)
+garantia  svc_garantia  garantia.fondo_garantia  servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/FondoRepositorio.java:39  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/AbrirInscripcionDelGrupo.java:75  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69Enlace.java:71  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.invitacion  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69Enlace.java:71  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.participante  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69Enlace.java:106  UPDATE rls=si pol_upd=1 -> OK
+grupos  svc_grupos  grupos.cupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69Enlace.java:106  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69EnlaceDeGrupo.java:138  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.cupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69EnlaceDeGrupo.java:235  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.enlace_grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69EnlaceDeGrupo.java:235  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69EnlaceDeGrupo.java:235  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69FirmarReglamento.java:53  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.cupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69FirmarReglamento.java:168  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69IniciarGrupo.java:85  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.invitacion  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CanjearInvitacion.java:70  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CanjearInvitacion.java:70  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.invitacion  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CanjearInvitacion.java:71  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CanjearInvitacion.java:71  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.solicitud_ingreso  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/OrganizadorDecideIngreso.java:74  UPDATE rls=si pol_upd=1 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/OrganizadorDecideIngreso.java:74  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.solicitud_ingreso  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/OrganizadorDecideIngreso.java:76  UPDATE rls=si pol_upd=1 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/OrganizadorDecideIngreso.java:76  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.participante  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/OrganizadorDecideIngreso.java:111  UPDATE rls=si pol_upd=1 -> OK
+grupos  svc_grupos  grupos.cupo  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/OrganizadorDecideIngreso.java:111  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.solicitud_ingreso  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/AdmisionRepositorio.java:35  UPDATE rls=si pol_upd=1 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/AdmisionRepositorio.java:35  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.solicitud_ingreso  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/AdmisionRepositorio.java:36  UPDATE rls=si pol_upd=1 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/AdmisionRepositorio.java:36  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/AdmisionRepositorio.java:119  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.participante  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/AdmisionRepositorio.java:119  UPDATE rls=si pol_upd=1 -> OK
+grupos  svc_grupos  grupos.configuracion_grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/AdmisionRepositorio.java:119  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.cupo  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/AdmisionRepositorio.java:119  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.periodo  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/SorteoRepositorio.java:203  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/SorteoRepositorio.java:203  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.sorteo_turnos  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/SorteoRepositorio.java:203  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/SustitucionRepositorio.java:17  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/SustitucionRepositorio.java:22  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.participante  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/SustitucionRepositorio.java:22  UPDATE rls=si pol_upd=1 -> OK
+grupos  svc_grupos  grupos.grupo  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/SustitucionRepositorio.java:45  UPDATE rls=no pol_upd=0 -> OK
+grupos  svc_grupos  grupos.participante  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/SustitucionRepositorio.java:45  UPDATE rls=si pol_upd=1 -> OK
+grupos  svc_grupos  ?  servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/TraspasoRepositorio.java:111  TABLA NO RESUELTA
+identidad  svc_identidad  identidad.token_verificacion  servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ConsumirInvitacion.java:53  UPDATE rls=si pol_upd=1 -> OK
+identidad  svc_identidad  identidad.alcance_invitacion  servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ConsumirInvitacion.java:53  UPDATE rls=no pol_upd=0 -> OK
+identidad  svc_identidad  identidad.token_verificacion  servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/RenovarSesion.java:121  UPDATE rls=si pol_upd=1 -> OK
+identidad  svc_identidad  identidad.sesion  servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/RenovarSesion.java:121  UPDATE rls=si pol_upd=1 -> OK
+identidad  svc_identidad  ?  servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FechaDeExpiracionRepositorio.java:28  TABLA NO RESUELTA
+identidad  svc_identidad  ?  servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/GobiernoDeAccesosRepositorio.java:115  TABLA NO RESUELTA
+identidad  svc_identidad  ?  servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/LecturasDeMedidasRepositorio.java:97  TABLA NO RESUELTA
+identidad  svc_identidad  ?  servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/LecturasDeMedidasRepositorio.java:138  TABLA NO RESUELTA
+identidad  svc_identidad  identidad.solicitud_recuperacion_acceso  servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RecuperacionesRepositorio.java:82  UPDATE rls=si pol_upd=1 -> OK
+identidad  svc_identidad  identidad.solicitud_recuperacion_acceso  servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RecuperacionesRepositorio.java:151  UPDATE rls=si pol_upd=1 -> OK
+identidad  svc_identidad  ?  servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RevisionRepositorio.java:122  TABLA NO RESUELTA
+identidad  svc_identidad  identidad.token_verificacion  servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/TokensDeCuentaRepositorio.java:33  UPDATE rls=si pol_upd=1 -> OK
+identidad  svc_identidad  identidad.token_verificacion  servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VerificacionCorreoRepositorio.java:170  UPDATE rls=si pol_upd=1 -> OK
+inversiones  svc_inversiones  ?  servicios/inversiones/src/main/java/bo/aportaya/inversiones/infraestructura/CatalogoRepositorio.java:87  TABLA NO RESUELTA
+inversiones  svc_inversiones  ?  servicios/inversiones/src/main/java/bo/aportaya/inversiones/infraestructura/CorridaRepositorio.java:78  TABLA NO RESUELTA
+inversiones  svc_inversiones  ?  servicios/inversiones/src/main/java/bo/aportaya/inversiones/infraestructura/OrdenRepositorio.java:119  TABLA NO RESUELTA
+inversiones  svc_inversiones  ?  servicios/inversiones/src/main/java/bo/aportaya/inversiones/infraestructura/PosicionRepositorio.java:96  TABLA NO RESUELTA
+inversiones  svc_inversiones  ?  servicios/inversiones/src/main/java/bo/aportaya/inversiones/infraestructura/RescateRepositorio.java:84  TABLA NO RESUELTA
+notificaciones  svc_notificaciones  notificaciones.cola_envio  servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/infraestructura/EnvioRepositorio.java:106  UPDATE rls=no pol_upd=0 -> OK
+notificaciones  svc_notificaciones  notificaciones.envio_notificacion  servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/infraestructura/EnvioRepositorio.java:106  UPDATE rls=no pol_upd=0 -> OK
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.cuenta_billetera  servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/CuentaBilleteraRepositorio.java:51  UPDATE rls=si pol_upd=1 -> OK
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.consumo_limite  servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/LimiteRepositorio.java:67  UPDATE rls=si pol_upd=1 -> OK
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.orden_recarga  servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/OrdenRecargaRepositorio.java:75  UPDATE rls=si pol_upd=1 -> OK
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.orden_retiro  servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/OrdenRetiroRepositorio.java:157  UPDATE rls=si pol_upd=1 -> OK
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.qr_transferencia  servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/QrRepositorio.java:74  UPDATE rls=si pol_upd=1 -> OK
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.solicitud_reverso  servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/SolicitudReversoRepositorio.java:69  UPDATE rls=no pol_upd=0 -> OK
+organizador  svc_organizador  organizador.regla_automatizacion  servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/AutomatizacionRepositorio.java:96  UPDATE rls=no pol_upd=0 -> OK
+organizador  svc_organizador  organizador.tarea_automatizada  servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/AutomatizacionRepositorio.java:96  UPDATE rls=no pol_upd=0 -> OK
+organizador  svc_organizador  organizador.decision_habilitacion  servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/HabilitacionRepositorio.java:31  sin-UPDATE rls=no pol_upd=0 -> SIN UPDATE (42501)
+organizador  svc_organizador  organizador.solicitud_organizador  servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/HabilitacionRepositorio.java:31  UPDATE rls=si pol_upd=1 -> OK
+organizador  svc_organizador  organizador.requisito_habilitacion  servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/OrganizadorRepositorio.java:159  UPDATE rls=no pol_upd=0 -> OK
+organizador  svc_organizador  organizador.organizador  servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/OrganizadorRepositorio.java:159  UPDATE rls=si pol_upd=1 -> OK
+publicidad  svc_publicidad  ?  servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/AnuncianteRepositorio.java:120  TABLA NO RESUELTA
+publicidad  svc_publicidad  ?  servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/CampanaRepositorio.java:82  TABLA NO RESUELTA
+publicidad  svc_publicidad  ?  servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/CreativaRepositorio.java:53  TABLA NO RESUELTA
+publicidad  svc_publicidad  publicidad.anuncio  servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/EntregaRepositorio.java:62  UPDATE rls=no pol_upd=0 -> OK
+publicidad  svc_publicidad  publicidad.conjunto_anuncios  servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/EntregaRepositorio.java:62  UPDATE rls=no pol_upd=0 -> OK
+publicidad  svc_publicidad  publicidad.campana_publicitaria  servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/EntregaRepositorio.java:62  UPDATE rls=no pol_upd=0 -> OK
+candados (fila,tabla): 105 · con problema: 21
+
+## funciones de la base con candado de fila (todas las de pg_proc, no solo restricciones.sql)
+aportes.fn_bil_fijar_saldo_posterior  security_definer=true
+aportes.fn_bil_recalcular_saldos  security_definer=true
+aportes.fn_ctb_recalcular_saldo  security_definer=true
+aportes.fn_gar_aplicar_movimiento_reserva  security_definer=true
+aportes.fn_gar_validar_tope_aval  security_definer=true
+aportes.fn_inv_doble_disponibilidad  security_definer=true
+aportes.fn_lim_evaluar  security_definer=true
+exit=0

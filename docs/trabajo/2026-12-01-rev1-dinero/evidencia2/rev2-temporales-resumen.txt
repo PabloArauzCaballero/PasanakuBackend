@@ -1,0 +1,12 @@
+REV2 claves distintas: [ErrorDeNegocio: La devolucion excede lo cobrado: quedan 0.00., ErrorDeNegocio: La devolucion excede lo cobrado: quedan 0.00., ErrorDeNegocio: La devolucion excede lo cobrado: quedan 0.00., ErrorDeNegocio: La devolucion excede lo cobrado: quedan 0.00., ErrorDeNegocio: La devolucion excede lo cobrado: quedan 0.00., ErrorDeNegocio: La devolucion excede lo cobrado: quedan 0.00.
+REV2 filas=1 devuelto_centavos=1800 cobrado_centavos=1800
+REV2 misma clave: [6f084837-81fe-4cdc-abd8-74cb652be2ea, 6f084837-81fe-4cdc-abd8-74cb652be2ea, 6f084837-81fe-4cdc-abd8-74cb652be2ea, 6f084837-81fe-4cdc-abd8-74cb652be2ea, 6f084837-81fe-4cdc-abd8-74cb652be2ea, 6f084837-81fe-4cdc-abd8-74cb652be2ea, 6f084837-81fe-4cdc-abd8-74cb652be2ea, 6f084837-81fe-4cdc-abd8-74cb652be2ea]
+PASS  CU33Rev2CarreraTest :: REV2 · carrera con svc_tarifas: 16 hilos, CLAVES DISTINTAS, Bs 18 cada una sobre un cobro de Bs 18 -> lo devuelto nunca supera lo cobrado  (1.69s)
+FAIL  CU33Rev2CarreraTest :: REV2 · con svc_tarifas: 8 hilos, MISMA clave, Bs 18 sobre cobro de 18 -> 1 fila, mismo devolucionId en los 8  (0.375s)
+TOTAL: 2 · PASS 1 · FAIL 1 · SKIP 0
+REV1 resultados recargo: [DUPLICADO, DUPLICADO, DUPLICADO, ANOTADO, DUPLICADO, DUPLICADO, DUPLICADO, DUPLICADO]
+REV1 resultados reverso: [DUPLICADO, DUPLICADO, DUPLICADO, DUPLICADO, REVERTIDO, DUPLICADO, DUPLICADO, DUPLICADO]
+PASS  CUIngresoAlFondoTest :: REV1 · 8 hilos, 8 eventoId distintos del MISMO recargo -> 1 ANOTADO, saldo +25 una vez, 1 movimiento  (1.416s)
+PASS  CUIngresoAlFondoTest :: REV1 · 8 hilos, 8 eventoId distintos del MISMO reverso -> 1 REVERTIDO, saldo vuelve a 200, 1 ajuste  (0.274s)
+PASS  CUIngresoAlFondoTest :: REV1 · contraejemplo de colision: DOS recargos reales iguales (Bs 25, mismo grupo, transacciones distintas) -> ambos ANOTADO, +50  (0.161s)
+TOTAL: 3 · PASS 3 · FAIL 0 · SKIP 0

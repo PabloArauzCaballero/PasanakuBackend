@@ -1,0 +1,13 @@
+8f47afcd7b1de2c96e7551a9f021d4582a3a7b65
+# BD_CLAVE_ADMIN=*** (base viva 5433 = dev + EJEC1 8f47afcd); suites contra Testcontainers postgres:16
+=== aportes 00:49:35
+aportes exit=0 00:51:32
+=== tarifas 00:51:32
+tarifas exit=0 00:52:27
+=== garantia 00:52:27
+garantia exit=0 00:53:23
+=== nucleo-financiero 00:53:23
+nucleo-financiero exit=0 00:56:08
+=== entregas 00:56:08
+entregas exit=0 00:57:05
+FIN

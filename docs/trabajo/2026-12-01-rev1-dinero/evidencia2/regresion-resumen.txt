@@ -1,0 +1,53 @@
+8f47afcd7b1de2c96e7551a9f021d4582a3a7b65
+# BD_CLAVE_ADMIN=*** (base viva 5433 = dev + EJEC1 8f47afcd); suites contra Testcontainers postgres:16
+=== aportes 00:49:35
+aportes exit=0 00:51:32
+=== tarifas 00:51:32
+tarifas exit=0 00:52:27
+=== garantia 00:52:27
+garantia exit=0 00:53:23
+=== nucleo-financiero 00:53:23
+nucleo-financiero exit=0 00:56:08
+=== entregas 00:56:08
+entregas exit=0 00:57:05
+FIN
+
+## aportes
+BUILD SUCCESSFUL in 1m 56s
+TOTAL: 364 · PASS 364 · FAIL 0 · SKIP 0
+
+## tarifas
+BUILD SUCCESSFUL in 55s
+TOTAL: 203 · PASS 203 · FAIL 0 · SKIP 0
+
+## garantia
+BUILD SUCCESSFUL in 55s
+TOTAL: 187 · PASS 187 · FAIL 0 · SKIP 0
+
+## nucleo-financiero
+BUILD SUCCESSFUL in 2m 45s
+TOTAL: 733 · PASS 733 · FAIL 0 · SKIP 0
+
+## entregas
+BUILD SUCCESSFUL in 56s
+TOTAL: 191 · PASS 191 · FAIL 0 · SKIP 0
+
+## dirigidos de la segunda vuelta
+PASS  PagosControllerWebTest$SegregacionDelReembolso :: B-01 · R1-04 · un reembolso de 0.00 pasa el contrato y el rechazo de CU-19 sale como 422 AP-CU19-02, no como 500 ni como el AP-BD-03 de la base  (0.008s)
+PASS  FondoRepositorioTest :: la misma clave dos veces: el segundo vuelve VACIO (el hecho ya estaba) y queda un solo movimiento  (0.113s)
+PASS  FondoRepositorioTest :: sin clave no hay movimiento: null o en blanco lanzan y no se escribe nada  (0.117s)
+PASS  FondoRepositorioTest :: la misma referencia en dos periodos con claves distintas son DOS movimientos: el repositorio no junta hechos por su cuenta  (0.11s)
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el descargo se resuelve, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (0.212s)
+PASS  CU25RolRealTest :: concurrencia: cuatro resoluciones simultaneas del mismo descargo con el rol real dejan una sola transicion (EJ1-N1)  (0.214s)
+PASS  CU33IdempotenciaTest :: reintento: la misma clave sobre OTRO devengo no es un reintento, es otra devolucion (R-TAR-18)  (0.293s)
+PASS  CU33IdempotenciaTest :: rechaza una devolucion sin clave de idempotencia antes de abrir nada (R1-02)  (0.182s)
+PASS  CU33IdempotenciaTest :: rechaza la misma clave con otro motivo, forma, detalle o reclamo (AP-CU33-01, R1-05): no es el mismo pedido  (0.236s)
+PASS  CU33IdempotenciaTest :: rechaza la misma clave con otro monto o con otra persona (AP-CU33-01): no es un reintento y no crea nada  (0.247s)
+PASS  CU33IdempotenciaTest :: reintento: la devolucion TOTAL reintentada sigue siendo total y no choca con el tope de lo cobrado  (0.239s)
+PASS  CU33IdempotenciaTest :: concurrencia: ocho envios simultaneos con la misma clave dejan una sola devolucion y un solo id  (0.25s)
+PASS  CU33IdempotenciaTest :: reintento en serie: la misma clave dos veces devuelve el mismo devolucionId, una fila, una nota y un evento  (0.257s)
+PASS  CU31RechazosTest :: rechaza por R-TAR-19: un segundo cargo COBRADO del mismo devengo, aunque se saltee el caso de uso  (0.224s)
+PASS  CU31RolRealTest :: concurrencia: ocho cobros exitosos simultaneos del mismo devengo con el rol real dejan un solo cargo COBRADO (EJ1-N1, R-TAR-19)  (0.303s)
+PASS  CU31RolRealTest :: rls: con el rol real svc_tarifas el cobro de la comision se anota, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (0.263s)
+PASS  CU33TopeConcurrenteTest :: concurrencia: ocho devoluciones de Bs 18 con claves distintas sobre un cobro de Bs 18 devuelven Bs 18 una sola vez (R-TAR-11, por el caso de uso)  (0.274s)
+PASS  CU33TopeConcurrenteTest :: concurrencia: ocho INSERT directos de Bs 18 sobre un cobro de Bs 18, salteando la aplicacion: la base sola sostiene el tope (R-TAR-11)  (0.253s)

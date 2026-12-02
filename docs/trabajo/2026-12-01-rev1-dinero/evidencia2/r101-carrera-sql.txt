@@ -1,0 +1,10 @@
+# 8 sesiones psql simultaneas como svc_tarifas, INSERT directo (SIN CU-33), Bs 10.50 c/u sobre un devengo cobrado de Bs 10.50; cada tx duerme 0.3 s antes del COMMIT
+## ANTES: dev da44e755 (trigger sin candado)
+filas=8 devuelto=84.00 cobrado=10.50
+## DESPUES: EJEC1 8f47afcd (candado consultivo en el trigger)
+      7 ERROR:  R-TAR-11: devolución 
+filas=1 devuelto=10.50 cobrado=10.50
+## misma clave de texto en ambos lados (hash identico para el mismo devengo)
+sql/40_reglas/restricciones.sql:1003:  PERFORM pg_advisory_xact_lock(hashtextextended('tarifas.devolucion_comision|devengo|' || NEW.devengo_id::text, 0));
+servicios/tarifas/src/main/java/bo/aportaya/tarifas/infraestructura/DevolucionRepositorio.java:45:                "tarifas.devolucion_comision|devengo|" + devengoId);
+java (String con UUID.toString): 7958445811117624934  sql (uuid::text): 7958445811117624934

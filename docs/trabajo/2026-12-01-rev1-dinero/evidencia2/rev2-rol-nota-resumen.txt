@@ -1,0 +1,18 @@
+REV2 rol=BACKOFFICE devolucionId=869b9679-9cc5-4e46-8611-f70e8ad6dd0b notaCreditoId=5c37b623-0422-4b00-aa36-5b9811794d51 filas=1 notas=1
+REV2 misma clave BACKOFFICE: [e15cd428-2545-44f9-bb82-83881004c7c5] filas=1 notas=1
+REV2 rol=RESPONSABLE_RIESGOS devolucionId=11625d13-79bc-41ee-83ec-ff8c5659a38f notaCreditoId=null filas=1 notas=0
+PASS  CU33Rev2RolTest :: REV2 · svc_tarifas + app.rol=BACKOFFICE: devolucion de un devengo facturado emite su nota de credito  (1.051s)
+PASS  CU33Rev2RolTest :: REV2 · svc_tarifas + BACKOFFICE: 8 hilos, MISMA clave -> 1 fila, 1 nota, mismo id  (0.396s)
+FAIL  CU33Rev2RolTest :: REV2 · svc_tarifas + app.rol=RESPONSABLE_RIESGOS (el unico rol con REVERSO_AUTORIZAR en las semillas): ¿emite la nota?  (0.277s)
+TOTAL: 3 · PASS 2 · FAIL 1 · SKIP 0
+56:    org.opentest4j.AssertionFailedError: [devolucion de un devengo FACTURADO sin nota de credito (R-TAR-10), rol RESPONSABLE_RIESGOS] 
+57:    expected: 1
+58:     but was: 0
+$ git diff origin/dev..8f47afcd -- (facturaDe, politica de factura_electronica, fn_seg_rol_privilegiado, permisos de roles)
+1
+0
+(facturaDe aparece 1 vez solo como linea de CONTEXTO del diff, sin +/-; politica y fn_seg_rol_privilegiado: 0 cambios; roles: sin cambios → preexistente)
+$ asignaciones de REVERSO_AUTORIZAR en semillas
+76:  ('REVERSO_AUTORIZAR', 'Autorizar el reverso de una transacción', 'transaccion_billetera', 'REVERSAR', TRUE, 'CRITICO', TRUE),
+147:  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'REVERSO_AUTORIZAR')),
+(fin)
