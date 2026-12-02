@@ -1,6 +1,9 @@
 # Informe REV-13 — step-up v2 emitido por `identidad` (EJEC-13)
 
-> **VEREDICTO: PASS con observaciones** · Bloqueante 0 · Alta 0 · Media 2 · Baja 4 (+2 notas para EJEC-10, que no cuentan para este veredicto).
+> **2.ª PASADA (@0acace0b): PASS** · Bloqueante 0 · Alta 0 · Media 0 · Baja 3 (+1 nota de contrato para EJEC-10). Los 6
+> hallazgos de la 1.ª pasada quedaron cerrados y se reprodujo cada cierre (sección 6).
+>
+> 1.ª pasada (@50cb13bb): PASS con observaciones · Bloqueante 0 · Alta 0 · Media 2 · Baja 4.
 
 - Fecha: 2026-12-02 · Revisora: REV-13 (solo lectura del código ajeno; este archivo es lo único que escribe)
 - Objeto: `origin/claude/mvp-ejec13-stepup-v2` @ `50cb13bb` (más `5276ce54`, que solo agrega una nota al REPORTE).
@@ -188,3 +191,154 @@ Ese plan es de la **orquestadora**. Esta revisión es de solo lectura y no le co
 microtareas se cierran contra un doble o quedan como `DECISION_REQUIRED`. No se usó `PASANAKU_BLOCKER_GATE_OFF`.
 El aviso es el mismo que registró EJEC-13 en su REPORTE (commit `5276ce54`). Para que el candado deje cerrar, la
 orquestadora tiene que poner al día su plan.
+
+
+---
+
+## 6. Segunda pasada — `claude/mvp-ejec13-stepup-v2` @ `0acace0b` (incluye `4a36dd74`)
+
+Pedido de la orquestadora: reproducir cada cierre; ejercitar de punta a punta el salto outbox → auditoría → bitácora;
+comprobar que el evento no lleva PII ni token, que una configuración faltante hace fallar el arranque y que el arreglo de
+CU01 no debilita la aserción; revisar `ANULAR_DESEMBOLSO` y la lista de actos; `ci_pasos` y regresión con `--rerun-tasks`.
+Consumidores: `origin/claude/mvp-ejec10-entregas-stepup` @ `4f630e5b` (la cabeza a la fecha). Sus verificadores
+(`EvidenciaDeStepUpJwt` de entregas y `EvidenciaDeOperadorJwt` de núcleo) **no cambiaron** desde `ced6d9ea`:
+`git diff ced6d9ea 4f630e5b --stat` sobre los dos archivos sale vacío.
+
+### 6.1 Reproducido
+
+| # | Qué | Comando | Resultado |
+|---|---|---|---|
+| P1 | Regresión de identidad | `./gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue` | `BUILD SUCCESSFUL in 3m 5s` · test 187 · webTest 234 · integrationTest 327 · barrido 3 · 0 fallos. **Coincide** con el REPORTE (H5.S1.M4). |
+| P2 | `ci_pasos.sh` sobre el árbol @0acace0b | `bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | 15 × `exit=0`, **`FALLOS: ninguno`**, árbol limpio |
+| P3 | Sondas de dominio | `gradlew :servicios:identidad:test --tests "*Rev13Pasada2Test"` | 4/4 (B1, B3, matriz de gobierno, fecha de corte) |
+| P4 | Sonda web con el módulo de monto estricto real | `gradlew :servicios:identidad:webTest --tests "*Rev13Pasada2WebTest"` | 13 cuerpos (abajo) |
+| P5 | **Punta a punta del rastro** | `gradlew :servicios:identidad:integrationTest --tests "*CU04Rev13RastroE2ETest"` (clases de auditoría en el classpath, temporal) | PASS (abajo) |
+| P6 | **Ventana de `ANULAR_DESEMBOLSO`** contra entregas real | (worktree de EJEC-10 @4f630e5b) `./gradlew :servicios:entregas:integrationTest --tests "*CU28Rev13VentanaAnulacionTest"` | `BUILD SUCCESSFUL`; se reproduce (ver B6) |
+| P7 | Merge de prueba con EJEC-10 @4f630e5b | `git merge-tree --write-tree --name-only HEAD origin/claude/mvp-ejec10-entregas-stepup` | 10 conflictos, **ninguno** en un archivo que haya tocado EJEC-13 (`git diff --name-only af395159 HEAD` no incluye ninguno) |
+
+### 6.2 Cierres de la 1.ª pasada
+
+| Hallazgo | Cierre declarado | Reproducción | Veredicto |
+|---|---|---|---|
+| M1 participante con evidencia de operador | 403 en el controlador si `proposito=ADMIN` y el rol no es `BACKOFFICE` (`SesionesController.java:137-141`) | P4: `PARTICIPANTE` con atadura de entregas → **403 AP-SEG-01**; `PARTICIPANTE {"proposito":"ADMIN"}` (v1) → **403**; `PARTICIPANTE {"proposito":"RETIRO"}` → 201 (lo suyo sigue andando). El test de EJEC-13 `participanteNoPideNingunActo` (24 actos) corre en P1. | CERRADO |
+| M2 humo inválido | `example` en el contrato; humo regenerado | `postman/humo/identidad.humo…json` «1 · valido» = `{"proposito":"RETIRO"}` → 201 en P4; «2 · limite» acepta `[201,400,403,404,409,422]` y su cuerpo da 422. `ci_pasos` confirma que el generado coincide. | CERRADO |
+| B1 record sin validar | invariantes en el constructor compacto | P3: **11/11** records incoherentes no se construyen (exponente, signo, 1 decimal, sin recurso, audiencia cruzada, acto de gobierno con monto, alta con recurso, acto de gobierno sin recurso, acto de dinero con audiencia de identidad, audiencia nula) | CERRADO |
+| B2 monto como número | `ModuloDeMontoEstricto` (mixin solo para `EntradaDesafioDeStepUp.monto`) | P4: número, booleano, objeto y arreglo → **400 AP-VAL-02**; cadena → 201. En contexto real lo cubre `ArranqueEntradaMalFormadaTest.montoNumericoEnElContextoReal` (P1). | CERRADO |
+| B3 tercero quema el desafío | `get` + `remove(id, a)` solo si es el dueño | P3: B presenta el desafío de A → rechazo; **A verifica después**; un 2.º intento de A → rechazo (un solo uso) | CERRADO |
+| B4 sin rastro de emisión | evento `identidad.usuario_interno_step_up_emitido` por outbox, en la transacción de `verificar` | P5 de punta a punta (abajo) | CERRADO, con la observación B5 |
+
+### 6.3 Punta a punta del rastro (P5)
+
+Cadena ejercitada, todo real salvo el factor TOTP y la lectura del factor activo (dobles declarados):
+`CU04StepUp.verificar` con `SET LOCAL ROLE svc_identidad` → fila en `identidad.evento_dominio` → `Relevo("identidad")`
+real → **Kafka real** (Testcontainers) → suscripción con el **`PATRON` real** de `ConsumidorDeCambiosDeAccesoKafka` (lo leí
+por reflexión, no lo copié) → `alRecibir` real → `RegistroDeCambiosDeAcceso` real con `SET LOCAL ROLE svc_auditoria` →
+`comun.bitacora_evento`.
+
+```text
+REV13-E2E 1 outbox: evento=486ca1cf-…
+REV13-E2E 2 relevo: estado=PUBLICADO
+REV13-E2E 3 kafka: tema=aportaya.identidad.usuario_interno_step_up_emitido clave=agregado ok
+REV13-E2E 3 carga={"jti": "89e0…", "acto": "ANULAR_DESEMBOLSO", "accion": "STEP_UP_EMITIDO", "motivo": "", "origen": "PANEL_ADMIN",
+  "actorId": "<uuid>", "version": "1", "actorRol": "BACKOFFICE", "contrato": "v2", "expiraEn": "…", "audiencia": "aportaya-entregas",
+  "desafioId": "<uuid>", "recursoId": "<uuid>", "afectadoId": "<uuid>", "ocurridoEn": "…"}
+REV13-E2E 4 bitacora: filas=1 entidad=usuario_interno accion=ACTUALIZACION actor==operador true origen=PANEL_ADMIN
+```
+
+- Sin PII ni token: la carga lleva solo identificadores (UUID), el rol, el acto y la audiencia. La prueba aserta que ni el
+  mensaje de Kafka ni `valor_nuevo` contienen el JWT, `"monto"`, `"moneda"`, `6000.00` ni `BOB`. El `jti` no es un
+  secreto: sin el JWT firmado no sirve para nada.
+- Idempotencia del consumidor: el mismo registro de Kafka entregado **dos veces** deja **1** fila.
+- Lo que no se ejercitó: el `@KafkaListener` levantado por Spring (se llamó `alRecibir` con el registro leído del broker
+  real) y el relevo corriendo como `svc_identidad` (corrió con la conexión dueña del contenedor, como en
+  `OutboxE2ETest`).
+
+### 6.4 Fecha de corte de la v1: una configuración **faltante** no hace fallar el arranque
+
+- `application.yml:78`: `v1-hasta: ${IDENTIDAD_STEP_UP_V1_HASTA:2026-12-15T00:00:00Z}`. P3 resuelve ese placeholder con el
+  `Environment` de Spring:
+  ```text
+  REV13-P2 config: sin variable -> '2026-12-15T00:00:00Z' (arranca); variable vacia -> '' (no arranca)
+  ```
+  Constructor (`EvidenciaDeStepUpJwt`): `null`, `""`, `"  "`, sin zona (`2026-12-15T00:00:00`), solo fecha y texto
+  ilegible → `IllegalStateException` (P3).
+- Entonces lo que pidió verificar la orquestadora ("config faltante → no arranca") **no se cumple**: si falta la
+  variable, el servicio arranca con 2026-12-15. Ver **B7**.
+
+### 6.5 CU01 — el arreglo no debilita la aserción
+
+- El cambio es solo el **dato de entrada**: la clave `"clave-fuerte-2026"` pasa a `"clave-fuerte-sin-cifras"`
+  (`CU01VerificacionCorreoTest.java:182-187`). No se tocó ninguna aserción ni `PoliticaDeClave`.
+- La causa cierra con el código: `PoliticaDeClave.java:41` rechaza la clave que contiene los 4 últimos caracteres del
+  teléfono o del documento. Los dos salen de dígitos de un sufijo aleatorio (`Integer.toUnsignedString(sufijo.hashCode())`).
+  Una clave sin cifras no puede contener 4 dígitos, así que el choque ya no puede pasar. CU01 corre en P1 en verde.
+
+### 6.6 `ANULAR_DESEMBOLSO` y la lista de actos
+
+- Identidad firma `ANULAR_DESEMBOLSO` solo con `aud=aportaya-entregas`; para `aportaya-identidad` → 422 AP-CU04-12 (P4).
+  La lista de actos de dinero de identidad coincide con `ExigenciaDeStepUp.Acto` de entregas @4f630e5b (`AUTORIZAR_ENTREGA`,
+  `EMITIR_DESEMBOLSO`, `ANULAR_DESEMBOLSO`) y con `StepUpDeAprobacion` de núcleo (`APROBAR_RETIRO`/`RECHAZAR_RETIRO`).
+- `ActosDeDineroDeLosConsumidoresTest` compara contra una lista **copiada** en `VerificadoresDeReferencia` y no contra
+  los enums reales: si EJEC-10 agrega un acto, la prueba sigue verde hasta que alguien actualice la copia. Es una
+  limitación declarada (no puede depender del módulo ajeno); hoy los dos lados coinciden, lo verifiqué a mano.
+- **Pregunta de la orquestadora (orden A vs. orden B):** se reproduce. Ver **B6**.
+
+### 6.7 Hallazgos de la 2.ª pasada
+
+#### B5 (Baja) — En la bitácora, la emisión queda como `ACTUALIZACION` de `usuario_interno`
+
+- `ConsumidorDeCambiosDeAccesoKafka.accionDe` clasifica `usuario_interno_step_up_emitido` como `ACTUALIZACION`. Leyendo
+  `comun.bitacora_evento` filtrado por acción, parece que se modificó el operador, cuando lo que pasó fue que pidió una
+  prueba de MFA. El dato correcto está, pero dentro de `valor_nuevo.carga.accion = STEP_UP_EMITIDO`. Además
+  `entidad_id` es el **usuario** del operador (`agregado = ctx.usuarioId()`), igual que en los otros `usuario_interno_*`.
+  Arreglo sugerido: una acción de catálogo propia, decidida por
+  el dueño de auditoría.
+
+#### B6 (Baja · contrato de EJEC-10) — La evidencia de `ANULAR_DESEMBOLSO` sirve para otra orden de la misma entrega
+
+- El contrato ata la anulación a la **entrega** y al **monto de la orden**, no a la orden (`step-up-jwt.md:74`;
+  `CU28AnularOrden.java:95-102` pasa `orden.entregaId()` y `orden.monto()`). Identidad firma lo que el contrato dice.
+- P6, contra entregas real, con firmante de identidad real, base real y rol `svc_entregas`:
+  ```text
+  REV13-VENTANA A=CANCELADA                     # A la anuló P con su propia evidencia
+  REV13-VENTANA B CANCELADA con la evidencia pedida para A · B=CANCELADA
+  ```
+  El escenario: O pide la evidencia para anular A y no la usa. P anula A. La cuenta se vuelve a verificar, se emite B
+  (misma entrega, mismo neto) y B queda RETENIDA. O anula B con la evidencia que pidió para A, sin un segundo factor
+  nuevo.
+- Por qué es Baja:
+  - El índice `uq_orden_desembolso_viva_por_entrega` impide dos órdenes vivas de la misma entrega, así que A y B nunca
+    están RETENIDAS a la vez.
+  - La ventana es la vigencia de la evidencia (≤ 5 min) y el `jti` es de un solo uso.
+  - Anular no mueve plata: es la acción protectora, y la entrega queda libre para emitir de nuevo.
+  - O pasó un MFA para anular una orden de **esa** entrega por **ese** monto.
+- Arreglo (decisión del dueño del contrato, EJEC-10): `recurso` = el id de la **orden** para `ANULAR_DESEMBOLSO`, o un
+  claim `orden` adicional. Identidad no necesita cambiar nada más que la tabla de actos si se hace.
+
+#### B7 (Baja) — "Fecha de corte obligatoria" no es lo que hace la configuración
+
+- El Javadoc de `EvidenciaDeStepUpJwt` dice que la fecha es "obligatoria y validada al arrancar". El runbook dice
+  "Vacía, sin zona o ilegible: identidad no arranca". Pero con la variable **ausente** el placeholder cae en
+  `2026-12-15T00:00:00Z` (§6.4) y el servicio arranca.
+- No es un secreto, así que la regla 90.3.4 no aplica literalmente. El valor efectivo además se loguea en INFO, por lo
+  que no es silencioso.
+- Riesgo: un entorno sin la variable usa una fecha de repositorio que solo Pablo debería fijar (P-18). Y como no hay tope
+  en el código, una fecha lejana (`2099-…`) deja la v1 viva sin límite. Eso último es una decisión registrada, no un
+  defecto.
+- Arreglo: o se quita el valor por omisión (`${IDENTIDAD_STEP_UP_V1_HASTA}`) para que falte = no arranca, o se corrige el
+  texto del Javadoc y del runbook para decir que hay un valor de partida.
+
+### 6.8 No cubierto (2.ª pasada)
+
+- El `@KafkaListener` de auditoría arrancado por Spring, y el relevo con el rol `svc_identidad` (§6.3).
+- Arranque real del proceso de identidad sin la variable (se demostró con la resolución del placeholder y el
+  constructor, no levantando el `bootJar`).
+- Núcleo a nivel de caso de uso, servicios levantados por HTTP y portal de backoffice (igual que en la 1.ª pasada).
+- La ventana B6 con el doble del proveedor de pagos de EJEC-10 (`PROVEEDOR_QUE_NO_SE_LLAMA`): la anulación de una orden
+  que ya llegó al proveedor (`ANULACION_PENDIENTE`) no se probó.
+
+### 6.9 Estado al cerrar
+
+- Pruebas temporales de la revisora: no commiteadas. Se borraron del árbol, se restauró `servicios/identidad/build.gradle.kts`
+  y se eliminó el worktree de EJEC-10. `git status` quedó limpio antes de este commit.
+- PostgreSQL (5433) y `dockerd`: se detienen al cerrar.
