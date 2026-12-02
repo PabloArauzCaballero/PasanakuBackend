@@ -1,0 +1,37 @@
+# 8 sesiones psql simultaneas, misma clave, INSERT ... ON CONFLICT (cols) WHERE clave IS NOT NULL DO NOTHING (mismo SQL que el codigo)
+## movimiento_fondo clave='RECARGO_MORA|TRANSACCION_BILLETERA|33333333-3333-4333-8333-333333333333'
+[1]   Done                    mov "'RECARGO_MORA|TRANSACCION_BILLETERA|$U'" > /tmp/claude-0/m$i.out 2>&1
+[2]   Done                    mov "'RECARGO_MORA|TRANSACCION_BILLETERA|$U'" > /tmp/claude-0/m$i.out 2>&1
+[3]   Done                    mov "'RECARGO_MORA|TRANSACCION_BILLETERA|$U'" > /tmp/claude-0/m$i.out 2>&1
+[4]   Done                    mov "'RECARGO_MORA|TRANSACCION_BILLETERA|$U'" > /tmp/claude-0/m$i.out 2>&1
+[5]   Done                    mov "'RECARGO_MORA|TRANSACCION_BILLETERA|$U'" > /tmp/claude-0/m$i.out 2>&1
+[6]   Done                    mov "'RECARGO_MORA|TRANSACCION_BILLETERA|$U'" > /tmp/claude-0/m$i.out 2>&1
+[7]-  Done                    mov "'RECARGO_MORA|TRANSACCION_BILLETERA|$U'" > /tmp/claude-0/m$i.out 2>&1
+[8]+  Done                    mov "'RECARGO_MORA|TRANSACCION_BILLETERA|$U'" > /tmp/claude-0/m$i.out 2>&1
+ids devueltos (no vacios): 1
+filas con la clave: 1
+## devolucion_comision clave='k-rev1'
+[1]   Done                    dev "'k-rev1'" > /tmp/claude-0/d$i.out 2>&1
+[3]   Done                    dev "'k-rev1'" > /tmp/claude-0/d$i.out 2>&1
+[4]   Done                    dev "'k-rev1'" > /tmp/claude-0/d$i.out 2>&1
+[5]   Done                    dev "'k-rev1'" > /tmp/claude-0/d$i.out 2>&1
+[6]   Done                    dev "'k-rev1'" > /tmp/claude-0/d$i.out 2>&1
+[7]-  Done                    dev "'k-rev1'" > /tmp/claude-0/d$i.out 2>&1
+[8]+  Done                    dev "'k-rev1'" > /tmp/claude-0/d$i.out 2>&1
+[2]+  Done                    dev "'k-rev1'" > /tmp/claude-0/d$i.out 2>&1
+ids devueltos (no vacios): 1
+filas con la clave: 1
+## INSERT plano (sin ON CONFLICT) con clave repetida -> esperado 23505
+ERROR:  23505: duplicate key value violates unique constraint "uq_devolucion_comision_clave"
+DETAIL:  Key (devengo_id, clave_idempotencia)=(22222222-2222-4222-8222-222222222222, k-rev1) already exists.
+SCHEMA NAME:  tarifas
+## (5) clave NULL: 8 inserts simultaneos con NULL -> cuantas filas pasan
+[1]   Done                    mov NULL > /tmp/claude-0/n$i.out 2>&1
+[2]   Done                    mov NULL > /tmp/claude-0/n$i.out 2>&1
+[3]   Done                    mov NULL > /tmp/claude-0/n$i.out 2>&1
+[4]   Done                    mov NULL > /tmp/claude-0/n$i.out 2>&1
+[5]   Done                    mov NULL > /tmp/claude-0/n$i.out 2>&1
+[6]   Done                    mov NULL > /tmp/claude-0/n$i.out 2>&1
+[8]+  Done                    mov NULL > /tmp/claude-0/n$i.out 2>&1
+[7]+  Done                    mov NULL > /tmp/claude-0/n$i.out 2>&1
+filas movimiento_fondo con clave NULL: 8

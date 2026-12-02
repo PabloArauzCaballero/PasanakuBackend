@@ -1,0 +1,29 @@
+# Postgres 16 (docker postgres:16 via mirror.gcr.io, puerto 5433). dev @ da44e755 y luego EJEC1 @ bf9f5616
+alter exit=0
+$ psql -v ON_ERROR_STOP=1 -q -f <dev>/sql/aplicar.sql
+exit=0
+$ psql -v ON_ERROR_STOP=1 -q -f <ejec1>/sql/aplicar.sql   # 1a sobre base dev
+psql:sql/00_base/02_esquemas.sql:451: NOTICE:  role "svc_tarifas" has already been granted membership in role "rol_aplicacion" by role "pasanaku"
+psql:sql/00_base/02_esquemas.sql:478: NOTICE:  role "svc_transparencia" has already been granted membership in role "rol_aplicacion" by role "pasanaku"
+psql:sql/40_reglas/restricciones.sql:2089: NOTICE:  constraint "ck_recuperacion_no_autoaprobada" of relation "solicitud_recuperacion_acceso" does not exist, skipping
+psql:sql/40_reglas/restricciones.sql:2090: NOTICE:  constraint "ck_recuperacion_decision_completa" of relation "solicitud_recuperacion_acceso" does not exist, skipping
+psql:sql/40_reglas/restricciones.sql:2119: NOTICE:  trigger "tg_fecha_nacimiento_obligatoria" for relation "usuario" does not exist, skipping
+exit=0
+$ psql ... -f <ejec1>/sql/aplicar.sql   # 2a
+exit=0
+ table_schema |     table_name      |    column_name     |     data_type     | character_maximum_length | is_nullable 
+--------------+---------------------+--------------------+-------------------+--------------------------+-------------
+ entregas     | deduccion_entrega   | clave_idempotencia | character varying |                      100 | YES
+ garantia     | abono_recuperacion  | clave_idempotencia | character varying |                      100 | YES
+ garantia     | movimiento_fondo    | clave_idempotencia | character varying |                      100 | YES
+ tarifas      | devolucion_comision | clave_idempotencia | character varying |                      100 | YES
+(4 rows)
+
+ schemaname |          indexname           |                                                                              indexdef                                                                               
+------------+------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ garantia   | uq_abono_recuperacion_clave  | CREATE UNIQUE INDEX uq_abono_recuperacion_clave ON garantia.abono_recuperacion USING btree (deuda_id, clave_idempotencia) WHERE (clave_idempotencia IS NOT NULL)
+ entregas   | uq_deduccion_entrega_clave   | CREATE UNIQUE INDEX uq_deduccion_entrega_clave ON entregas.deduccion_entrega USING btree (entrega_id, clave_idempotencia) WHERE (clave_idempotencia IS NOT NULL)
+ tarifas    | uq_devolucion_comision_clave | CREATE UNIQUE INDEX uq_devolucion_comision_clave ON tarifas.devolucion_comision USING btree (devengo_id, clave_idempotencia) WHERE (clave_idempotencia IS NOT NULL)
+ garantia   | uq_movimiento_fondo_clave    | CREATE UNIQUE INDEX uq_movimiento_fondo_clave ON garantia.movimiento_fondo USING btree (fondo_id, clave_idempotencia) WHERE (clave_idempotencia IS NOT NULL)
+(4 rows)
+

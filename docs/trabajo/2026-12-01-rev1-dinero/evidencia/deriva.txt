@@ -1,0 +1,15 @@
+$ python3 -I .../verificar_deriva.py --psql "psql -h 127.0.0.1 -p 5433 -U pasanaku -d pasanaku"   # base: dev + EJEC1 (x2)
+OMITIDA (GENERATED)  nucleo_financiero.conciliacion_custodia.ratio_cobertura
+OMITIDA (GENERATED)  nucleo_financiero.cuenta_billetera.saldo_total
+OMITIDA (GENERATED)  tarifas.liquidacion_ingresos.ingreso_neto
+DERIVA: 0
+exit=0
+# control negativo propio: base limpia solo con dev (sin la migracion) en otra BD
+dev aplicado exit=0
+OMITIDA (GENERATED)  tarifas.liquidacion_ingresos.ingreso_neto
+COLUMNA AUSENTE      entregas.deduccion_entrega.clave_idempotencia
+COLUMNA AUSENTE      garantia.abono_recuperacion.clave_idempotencia
+COLUMNA AUSENTE      garantia.movimiento_fondo.clave_idempotencia
+COLUMNA AUSENTE      tarifas.devolucion_comision.clave_idempotencia
+DERIVA: 4
+exit=1

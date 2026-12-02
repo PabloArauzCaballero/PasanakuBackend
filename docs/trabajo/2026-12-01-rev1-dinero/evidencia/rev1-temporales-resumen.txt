@@ -1,0 +1,16 @@
+REV1 claves distintas: [9864b37b-2f70-4c4a-bc38-e2f2ddd5979f, IntegrityConstraintViolationException: SQL [insert into "tarifas"."nota_credito_debito" (id, factura_id, devolucion_comision_id, tipo, motivo, monto, cuf, fecha_emision, estado_fiscal) values (cast(? as uuid), cast(? as uuid), cast(? as uuid), ?, ?, ?, ?, cast(? as timestamp with time zone), ?)]; ERROR: duplicate key value violates uniq
+REV1 filas=6 devuelto_centavos=10800 cobrado_centavos=1800
+REV1 misma clave: [81d318cd-6c9a-46e7-8dce-61175ea87b54, 81d318cd-6c9a-46e7-8dce-61175ea87b54, 81d318cd-6c9a-46e7-8dce-61175ea87b54, 81d318cd-6c9a-46e7-8dce-61175ea87b54, 81d318cd-6c9a-46e7-8dce-61175ea87b54, 81d318cd-6c9a-46e7-8dce-61175ea87b54, 81d318cd-6c9a-46e7-8dce-61175ea87b54, 81d318cd-6c9a-46e7-8dce-61175ea87b54]
+FAIL  CU33Rev1CarreraTest :: REV1 · carrera: 8 hilos, CLAVES DISTINTAS, Bs 18 cada una sobre un cobro de Bs 18 -> lo devuelto nunca supera lo cobrado  (2.368s)
+PASS  CU33Rev1CarreraTest :: REV1 · 8 hilos, MISMA clave, Bs 18 sobre cobro de 18 -> 1 fila, mismo devolucionId en los 8  (0.571s)
+TOTAL: 2 · PASS 1 · FAIL 1 · SKIP 0
+REV1 resultados recargo: [DUPLICADO, DUPLICADO, DUPLICADO, DUPLICADO, DUPLICADO, DUPLICADO, DUPLICADO, ANOTADO]
+REV1 resultados reverso: [DUPLICADO, DUPLICADO, REVERTIDO, DUPLICADO, DUPLICADO, DUPLICADO, DUPLICADO, DUPLICADO]
+PASS  CUIngresoAlFondoTest :: REV1 · 8 hilos, 8 eventoId distintos del MISMO recargo -> 1 ANOTADO, saldo +25 una vez, 1 movimiento  (1.922s)
+PASS  CUIngresoAlFondoTest :: REV1 · 8 hilos, 8 eventoId distintos del MISMO reverso -> 1 REVERTIDO, saldo vuelve a 200, 1 ajuste  (0.385s)
+PASS  CUIngresoAlFondoTest :: REV1 · contraejemplo de colision: DOS recargos reales iguales (Bs 25, mismo grupo, transacciones distintas) -> ambos ANOTADO, +50  (0.258s)
+TOTAL: 3 · PASS 3 · FAIL 0 · SKIP 0
+## misma prueba de carrera sobre origin/dev (da44e755)
+REV1 filas=6 devuelto_centavos=10800 cobrado_centavos=1800
+FAIL  CU33Rev1CarreraTest :: REV1 · carrera: 8 hilos, CLAVES DISTINTAS, Bs 18 cada una sobre un cobro de Bs 18 -> lo devuelto nunca supera lo cobrado  (1.295s)
+TOTAL: 1 · PASS 0 · FAIL 1 · SKIP 0
