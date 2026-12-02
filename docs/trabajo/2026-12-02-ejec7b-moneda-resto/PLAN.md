@@ -103,3 +103,38 @@ los campos nuevos.
 | H3.S10.M1 | Lote 1 · inversiones CU-128 (reporte fiscal): `totales` y `conciliacion` sumaban comprobantes de todas las monedas del titular y se etiquetaban BOB (web y fila TOTAL del CSV). Pasa a totales por moneda: `totalesPorMoneda[]` nuevo; `totales` null y montos de `conciliacion` null si hay más de una moneda (deprecated); CSV con una fila TOTAL por moneda. Contrato 1.2.0 | rojo → verde (`CU128Test.dosMonedasNoSeSuman`) | regresión de inversiones `--rerun-tasks` + derivados | HECHO (`evidencia/H3-S10-inversiones-cu128.txt`: rojo (20000 BOB + 10000 USD en un total) → verde; 2 mutantes muertos; regresión 36 + 38 + 157; derivados y verificadores OK) |
 | H3.S7.M1 | R7-27 · CU-14: casos de rechazo de adopción con moneda distinta, cuenta distinta y una línea de más o de menos | 3 PASS | `integrationTest --tests '*CU14ContraAsientoTest'` | TODO |
 | H3.S8.M1 | REPORTE corregido (sin «bug corregido» exagerado) + `ci_pasos.sh` + regresión de nucleo `--rerun-tasks` | todo en verde | `evidencia/H3-*` | HECHO (`evidencia/H3-S8-cierre.txt` + `H3-S8-ci-pasos.txt`: ci_pasos FALLOS ninguno; núcleo 109 + 113 + 529 `--rerun-tasks`; aplicar.sql ×2 exit 0; REPORTE corregido en `aef6c2fa`) |
+
+## H4 — Tanda 7c (nube, 2026-12-02, EJEC-7 relevo c): P-27 en tarifas + R7-27
+**Origen:** decisión **P-27** de Pablo (vinculante, `origin/claude/nice-mayer-29szbv`
+`docs/trabajo/2026-12-01-mvp-ciclo-central/REPORTE.md` «Decisiones de Pablo del 2026-12-02»): las tarifas de un mes con
+dos monedas se liquidan **por separado, una liquidación por moneda, sin tipo de cambio**. Reemplaza el «falla cerrado»
+de R7-22 / AP-CU35-06.
+**CA:** Dado un mes con devengos, cobros y costos en BOB y en USD, cuando contabilidad cierra el mes por cada moneda,
+entonces quedan dos filas en `liquidacion_ingresos` (una por moneda), cada una con totales solo de su moneda y
+cuadrada contra el saldo del mayor en esa moneda; reintentar (mes, moneda) devuelve la misma; ningún total suma monedas.
+**DoD:** dirigidas rojo → verde; regresión de tarifas `--rerun-tasks`; esquema `generar_ddl.py` ×2 sin diferencia +
+`aplicar.sql` ×2 exit 0; `ci_pasos.sh` «FALLOS: ninguno»; regresión de nucleo-financiero tras R7-27.
+**Fuera de alcance (no se toca):** aportes, grupos, entregas, identidad, notificaciones, `apps/*`.
+**Estado:** EN CURSO
+
+### Diseño (decisión técnica registrada; ver REPORTE «Decisiones»)
+- `EntradaLiquidacion.moneda` (ya existía, opcional) pasa a ser **la moneda de la liquidación que se cierra**: el
+  consolidado se calcula solo con los devengos, cobros y costos de esa moneda (una sentencia, R7-25 intacto).
+- Mes con una sola moneda y sin `moneda` en la entrada: igual que antes (se toma la única). Mes con dos y sin `moneda`:
+  422 AP-CU35-06 con `{periodo, monedas}` y **sin escribir**: no hay un saldo único contra el cual cuadrar (el saldo
+  del mayor es por moneda). Ya no es un mes que nunca se liquida: se liquida pidiendo cada moneda.
+- `moneda` que no está entre las del mes (con movimientos) o que no es ISO-4217 conocida: 400 AP-VAL-01, sin escribir.
+- Idempotencia por **(periodo, moneda)**: índice `UNIQUE (moneda, periodo) NULLS NOT DISTINCT` desde el modelo
+  (`<<UQ+moneda>>`), retirando `uq_liquidacion_ingresos_periodo` por `Restricciones.md` (precedente R-REP-02). Una fila
+  vieja con moneda NULL (mes vacío o anterior a la columna) sigue siendo «el mes cerrado» para cualquier pedido.
+- «Asientos cuadrados por moneda»: CU-35 **no escribe asientos** (el mayor es de nucleo-financiero, invariante 11;
+  `asiento_contable_id` es NULL hoy). Lo que este servicio garantiza es: cada liquidación cuadra contra el saldo de la
+  cuenta de ingresos **en su moneda**, y su evento `tarifas.liquidacion_cerrada` lleva su `moneda`, uno por moneda.
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Esquema: `liquidacion_ingresos` única por (periodo, moneda) desde el modelo; retiro del índice viejo | dos filas del mismo período con monedas distintas entran; la segunda del mismo (periodo, moneda) o (periodo, NULL) se rechaza | `generar_ddl.py` ×2 sin diferencia; `aplicar.sql` ×2 exit 0; psql de prueba | TODO |
+| H4.S1.M2 | tarifas CU-35: una liquidación por moneda (P-27) — repositorio, caso de uso, controlador, contrato 1.2.0 | correcto (BOB+USD → 2 liquidaciones), límite (una moneda; moneda con importe cero; re-ejecución), inválido (sin moneda en mes mixto; moneda no ISO; costo sin moneda) | `integrationTest --tests '*CU35*'` + `webTest --tests '*TarifasMonedaWebTest*'` rojo → verde | TODO |
+| H4.S1.M3 | Regresión de tarifas + derivados (postman/catálogos) + verificadores | todo verde | `./gradlew :servicios:tarifas:test :servicios:tarifas:webTest :servicios:tarifas:integrationTest --rerun-tasks` | TODO |
+| H4.S2.M1 | = H3.S7.M1 · R7-27 CU-14: tests de rechazo de adopción (moneda distinta, cuenta distinta, línea de más, línea de menos) | 4 PASS (o rojo que revela bug, registrado) | `:servicios:nucleo-financiero:integrationTest --tests '*CU14*'` | TODO |
+| H4.S3.M1 | Cierre: `ci_pasos.sh`, regresión nucleo `--rerun-tasks`, REPORTE | «FALLOS: ninguno» | `evidencia/H4-*` | TODO |
