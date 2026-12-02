@@ -39,10 +39,11 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 
 **Rama `claude/mvp-ejec1-dinero-idempotencia` @ 8f47afcd APROBADA por REV-1 (2.ª vuelta, con observaciones): B-01, B-02, B-09 y B-14 cerradas; B-23 en curso en la misma rama.**
 
+| B-30 | Carrera CU-02 × CU-03: `ahora` tomado antes del candado → la declaración PEP se pierde con 500 en 11/20 corridas (REV-6, R6-12) | REV-6 | S2 | EJEC-6 (devuelta) |
 | B-24 | `CU83DespacharLote:103-104` llama al proveedor de notificaciones DENTRO de la transacción (viola 96.3.4): si el commit falla, el mensaje se reenvía (demostrado: 2 envíos) | EJEC-9 | S2 | EJEC (notificaciones) |
 | B-25 | `CU83…ejecutar()` (despacho de la cola) no tiene ningún llamador en `src/main`: verificar si el despacho de notificaciones está programado en algún lado o nunca corre | EJEC-9 | S1 si no corre | EJEC (notificaciones) |
 | B-26 | `integrationTest` no declara `sql/` como entrada de Gradle: con solo cambios de esquema reutiliza resultados viejos (falso verde en CI) | EJEC-9 | S2 | EJEC (build) |
-| B-27 | `CU03DeclararPep:113` borra `beneficiario_final` siempre que hay filas: con el rol real falla toda RE-declaración (no hay DELETE, y no debe haberlo: R-AUD-08, Ley 393, retención 10 años). Rediseño propuesto: `sustituido_en` + UPDATE (versionado), nunca borrar | EJEC-9 | S1 (cumplimiento) | EJEC-6 (asignada; confirmación P-13 de Pablo) |
+| B-27 | **Hecho en `claude/mvp-ejec6-rls-otros-servicios` @ 2c178c93 (versionado con `sustituido_en`, sin DELETE; 5/5 con rol real), pendiente de revisión.** `CU03DeclararPep:113` borra `beneficiario_final` siempre que hay filas: con el rol real falla toda RE-declaración (no hay DELETE, y no debe haberlo: R-AUD-08, Ley 393, retención 10 años). Rediseño propuesto: `sustituido_en` + UPDATE (versionado), nunca borrar | EJEC-9 | S1 (cumplimiento) | EJEC-6 (asignada; confirmación P-13 de Pablo) |
 
 ### C2 — Seguridad / RLS · backend
 
