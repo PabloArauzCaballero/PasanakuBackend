@@ -18,6 +18,8 @@ Relanzadas siete sesiones de nube. Cada una trabaja solo en su rama, sube sin fo
 | EJEC-8 | `claude/mvp-ejec8-apertura-periodo` | **P-22** (la cuota vuelve a PENDIENTE/EN_MORA), regresión y recorrido en stack |
 | EJEC-11 | `claude/mvp-ejec11-orden-por-calificacion` | **P-19** (sorteo verificable entre quienes no tienen historial), B-56 |
 | EJEC-14 (nueva) | `claude/mvp-ejec14-descargo-cumplimiento` | **P-12** (los descargos los resuelve CUMPLIMIENTO) |
+**Corrección (18:47 UTC):** la primera tanda corrió por error en la Mac de Pablo (el aislamiento «remote» del subagente cayó a worktrees locales). Las siete pararon y empujaron su WIP: ejec7 `a918964e4`, ejec10 `37ee8d090`, ejec13 `d49378241`, ejec12 `5fedab127`, ejec8 `077b1f0e7`, ejec11 `32cc78a12`, ejec14 `41fd75ed2`. Se relanzaron como **tareas de nube de una sola corrida** (entorno «Pasanaku», Opus 5.5, 2026-12-02T18:57Z), que retoman desde esos commits:
+EJEC-10 trig_01R2bMAozYmnKh9Zipnve3N6 · EJEC-13 trig_01EMzWEsvT148NMBashgwdAL · EJEC-12 trig_01BDfgJbDfndPpnXsjM1DCPS · EJEC-7b trig_01JG2XEkHwWHJjHYZ4enfJvd · EJEC-8 trig_01NjuHcRu4yM1A66BY7chsuY · EJEC-11 trig_014td7G6qvBk3VepHrbHhTov · EJEC-14 trig_01GrbmB7Fr78w9uuwBjvXLjD (https://claude.ai/code/routines/<id>).
 Quedan para después de esta tanda: revisiones REV-*, integración en `claude/nice-mayer-29szbv`, EJEC-3 (rebase del móvil) y B-59 (el portal migra a step-up v2).
 
 ## Completado
