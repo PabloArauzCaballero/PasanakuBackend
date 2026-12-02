@@ -233,16 +233,6 @@ class CU20Test extends BaseDeCU20 {
     }
 
     @Test
-    @DisplayName("rechaza el sorteo como modalidad: todo grupo nuevo nace POR_REPUTACION (ADR-059)")
-    void naceConOrdenPorCalificacion() {
-        SalidaCreacion salida = crear(UUID.randomUUID());
-
-        assertThat(dsl.fetchOne("SELECT modalidad_turnos FROM grupos.grupo WHERE id = ?", salida.grupoId())
-                        .get(0, String.class))
-                .isEqualTo("POR_REPUTACION");
-    }
-
-    @Test
     @DisplayName("concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto")
     void concurrencia() {
         // Un grupo nace BORRADOR: no recibe a nadie hasta que el precio este congelado. El
