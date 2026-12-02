@@ -28,6 +28,7 @@
 | H1.S1.M7 | Ítem 7: A6 y compatibilidad de contrato | veredicto con salida | grep consumidores → `evidencia/i7-*.txt` | HECHO |
 | H1.S1.M8 | Ítem 8: `ci_pasos.sh` | «FALLOS: ninguno» o FAIL | `bash ci_pasos.sh` → `evidencia/i8-*.txt` | HECHO |
 | H1.S1.M9 | Ítem 9: palabras del reporte vs evidencia | veredicto | lectura cruzada → INFORME | HECHO |
+| H1.S1.M11 | Re-revisión hasta `c5c62944` | veredicto por hallazgo | regresión + propias + ci en worktree → `evidencia/r2-*.txt` | HECHO |
 | H1.S1.M10 | INFORME + REPORTE + push + mensaje | archivos y push | `git push` rc 0 | HECHO |
 
 ## Riesgos

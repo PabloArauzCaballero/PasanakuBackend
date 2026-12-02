@@ -1,5 +1,45 @@
 # Informe — REV11 · Revisión ultra estricta de EJEC11 (orden de cobro por calificación)
 
+> **RE-REVISIÓN sobre `c5c62944` (2026-12-02): VEREDICTO GLOBAL FAIL — cambios requeridos, sin bloqueante.**
+> R11-00 **CERRADO** (regresión `--rerun-tasks` en verde). Ítems: 7 PASS (1, 2, 4, 5, 6, 8, 9) · 2 FAIL (3, 7) · 0 BLOCKED.
+> Hallazgos abiertos: 0 Bloqueante · **2 Alta** (R11-01 decisión, R11-02 defecto) · 3 Media · 4 Baja · 2 Nit (+1 preexistente).
+> `c5c62944` solo cambia tests y docs: `git diff ec2f89be c5c62944 -- '*/src/main/**' sql/` vacío, así que todo hallazgo
+> de producto sigue igual y se re-reprodujo (`evidencia/r2-c5c62944-propias-y-ci.txt`).
+
+## Re-revisión `c5c62944` (f7403c68 + c5c62944)
+```text
+$ (worktree c5c62944) ./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check
+> Task :servicios:grupos:testBarrido
+BUILD SUCCESSFUL in 3m 1s · rc=0
+grupos test 129 · webTest 181 · integrationTest 360 · testBarrido 2 — 0 fallos
+transparencia test 27 · webTest 55 · integrationTest 150 · testBarrido 2 — 0 fallos
+CU137AsignarOrdenPorCalificacionTest 6/6 · CU137FallosYPrivacidadTest 8/8 · CU20ModalidadTest 1/1
+$ bash ci_pasos.sh (en c5c62944) → FALLOS: ninguno
+$ pruebas propias CU999RevisionR11* (en c5c62944) → BUILD SUCCESSFUL in 34s
+R11|authz-integrante-no-organizador-preguntas|1          ← R11-02 sigue
+R11|authz-mas-ajeno-total-preguntas|2
+R11|borde1b|[organizador primero …]                       ← R11-01 sigue (aserción de la prueba)
+R11|factor-3-decimales|java.lang.ArithmeticException: Rounding necessary   ← R11-06 sigue
+R11|dos-cupos-detalle-EXCEPCION|org.jooq.exception.TooManyRowsException   ← R11-07 sigue
+R11|apagada|AP-CU137-01 en 383 ms; sin cambios=true · R11|lenta-5s|AP-CU137-01 en 3081 ms; sin cambios=true
+R11|privacidad-eventos-con-puntaje|0
+```
+| Hallazgo | Estado en `c5c62944` |
+|---|---|
+| R11-00 Bloqueante (CU20Test 303 líneas) | **CERRADO**: test movido a `CU20ModalidadTest`; `testBarrido` en verde |
+| R11-01 Alta, R11-02 Alta | ABIERTOS (sin cambios de producto) |
+| R11-03, R11-04, R11-05 Media | ABIERTOS |
+| R11-06, R11-07, R11-08, R11-09 Baja | ABIERTOS |
+| R11-10 Nit (conflicto con EJEC-9) | ABIERTO; el dato de la orquestadora queda resuelto: en `86e6e903` `puntajeDe` YA filtra `vigente_hasta IS NULL` y entra a la fusión sin conflicto (el conflicto es el hunk vecino). La «Coordinación» del REPORTE de EJEC11 dice «cuando EJEC-9 agregue…»: ya está agregado. Sin el filtro, con `uq_puntaje_reputacion_usuario_id` retirado, `fetchOptional` lanzaría `TooManyRowsException` → 500 en transparencia → AP-CU137-01 permanente para quien tenga historia: no ocurre con la fusión correcta |
+| R11-11 Nit (nombre «rechaza el sorteo…») | ABIERTO: se movió a `CU20ModalidadTest` con el mismo nombre engañoso |
+| R11-12 Nit (javadoc A6) | ABIERTO |
+| Ítem 1 | PASS en `c5c62944` (era FAIL en `ec2f89be`) |
+| Ítem 5 | Refuerzo de EJEC11: `rechazaConTransparenciaApagada` (cliente real, puerto cerrado) y 422 sin traza en el borde (`GruposInicioYEtapaWebTest`) — cierra parte de mi «No cubierto» (422 HTTP) |
+| Ítem 9 | PASS: el REPORTE nuevo cita la corrida final y es coherente con lo reproducido; sigue llamando «compatibles» a los cambios de contrato (cubierto por R11-04) |
+
+---
+## Revisión original sobre `ec2f89be` (se conserva tal cual)
+
 > **VEREDICTO GLOBAL: FAIL — CAMBIOS REQUERIDOS (no apto para fusionar).** La regresión `--rerun-tasks` está en ROJO en `ec2f89be` (R11-00). Ítems: 5 PASS (2, 4, 5, 6, 8) · 4 FAIL (1, 3, 7, 9) · 0 BLOCKED.
 > Hallazgos: **1 Bloqueante** · 2 Alta · 3 Media · 4 Baja · 3 Nit (+1 preexistente).
 
