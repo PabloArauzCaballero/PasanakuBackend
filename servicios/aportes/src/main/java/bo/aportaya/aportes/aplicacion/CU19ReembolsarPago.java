@@ -108,15 +108,17 @@ public class CU19ReembolsarPago {
                 return repetido(dsl, previo.get(), entrada, ctx);
             }
 
-            var pago = pagos.ver(dsl, entrada.pagoId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(19, 1), "Ese pago no existe."));
+            var obligacionDelPago = pagos.ver(dsl, entrada.pagoId())
+                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(19, 1), "Ese pago no existe."))
+                    .obligacionId();
+            // R8-23 · el MISMO candado que la reversa CU-14 y la compensacion: sin el, una solicitud sin commitear es
+            // invisible para la reversa y termina viva sobre un pago REVERSADO. El estado del pago se lee DESPUES.
+            obligaciones.bloquear(dsl, obligacionDelPago);
+            var pago = pagos.ver(dsl, entrada.pagoId()).orElseThrow();
 
             // AP-CU19-01: no se reembolsa lo que todavia no entro. Devolver contra un
             // pago sin conciliar es regalar plata que quiza nunca llegue.
-            if (!"ACREDITADO".equals(pago.estado()) && !"CONCILIADO".equals(pago.estado())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(19, 1), "Ese pago esta " + pago.estado() + ": todavia no se puede reembolsar.");
-            }
+            exigirPagoVigente(pago.estado());
 
             // F1.L1.M12 · AP-CU19-02: se devuelve en la moneda en que se pago, sin conversion implicita.
             if (entrada.monto().moneda() != pago.monto().moneda()) {
@@ -136,8 +138,11 @@ public class CU19ReembolsarPago {
                         Map.of("pagado", pago.monto().toString(), "yaReembolsado", yaDevuelto.toString()));
             }
 
+            // R8-23 · la precondicion tambien va en la escritura: si el pago dejo de estar vigente, no se inserta.
             UUID reembolsoId = pagos.solicitarReembolso(
-                    dsl, pago.id(), entrada.monto(), motivo, ctx.usuarioId(), entrada.claveIdempotencia(), ahora);
+                            dsl, pago.id(), entrada.monto(), motivo, ctx.usuarioId(), entrada.claveIdempotencia(), ahora)
+                    .orElseThrow(() -> new ErrorDeNegocio(
+                            CodigoError.de(19, 1), "Ese pago fue REVERSADO: ya no se puede reembolsar."));
 
             outbox.emitir(
                     dsl,
@@ -185,18 +190,18 @@ public class CU19ReembolsarPago {
                 throw new ErrorDeNegocio(
                         CodigoError.de(19, 4), "Quien aprueba un reembolso no puede ser quien lo solicito.");
             }
+            // R8-23 · primero el candado de la obligacion (el mismo que CU-14) y recien despues se mira el pago y se
+            // ejecuta: aprobar no confia en lo que valia cuando se solicito.
+            var pago = pagos.ver(dsl, reembolso.pagoId()).orElseThrow();
+            var obligacion = obligaciones.bloquear(dsl, pago.obligacionId()).orElseThrow();
             if (!pagos.ejecutarReembolso(dsl, reembolsoId, ctx.usuarioId(), ahora)) {
                 // F1.L1.M09 · el reintento de quien ya lo aprobo recibe la misma respuesta, sin volver a mover nada.
                 if (ctx.usuarioId().equals(pagos.ejecutadoPor(dsl, reembolsoId).orElse(null))) {
-                    var pago = pagos.ver(dsl, reembolso.pagoId()).orElseThrow();
-                    var obligacion = obligaciones.ver(dsl, pago.obligacionId()).orElseThrow();
                     return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), obligacion.estado());
                 }
+                exigirPagoVigente(pagos.ver(dsl, reembolso.pagoId()).orElseThrow().estado());
                 throw new ErrorDeNegocio(CodigoError.de(19, 3), "Ese reembolso ya no esta solicitado.");
             }
-
-            var pago = pagos.ver(dsl, reembolso.pagoId()).orElseThrow();
-            var obligacion = obligaciones.bloquear(dsl, pago.obligacionId()).orElseThrow();
 
             // La obligacion vuelve a estar pendiente por ese importe: si quedara dada
             // por pagada, el faltante lo absorben los demas del grupo sin enterarse.
@@ -282,6 +287,17 @@ public class CU19ReembolsarPago {
 
             return new SalidaDisputa(disputaId, limite, true);
         });
+    }
+
+    /** AP-CU19-01 · solo se reembolsa un pago vigente; un {@code REVERSADO} ya devolvio la plata por otro camino. */
+    private static void exigirPagoVigente(String estado) {
+        if ("REVERSADO".equals(estado)) {
+            throw new ErrorDeNegocio(CodigoError.de(19, 1), "Ese pago fue REVERSADO: ya no se puede reembolsar.");
+        }
+        if (!"ACREDITADO".equals(estado) && !"CONCILIADO".equals(estado)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(19, 1), "Ese pago esta " + estado + ": todavia no se puede reembolsar.");
+        }
     }
 
     /** {@code claveIdempotencia}: la {@code Idempotency-Key} de la peticion (F1.L1.M09, R-BIL-28). */
