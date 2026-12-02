@@ -23,4 +23,5 @@
 | H1.S1.M5 | TOTP/factor_mfa: DELETE vs GRANT, append-only | veredicto | grep + psql | HECHO |
 | H1.S1.M6 | B-06 idempotencia, PII, plantilla APROBADA | veredicto | test + lectura | HECHO |
 | H1.S1.M7 | B-05 llamadores rehecho | veredicto | grep | HECHO |
+| H1.S1.M9 | Segunda vuelta sobre 9cc186fc | cada hallazgo con veredicto | regresión + rojo/verde | HECHO |
 | H1.S1.M8 | Palabras del reporte vs evidencia | veredicto | lectura cruzada | HECHO |
