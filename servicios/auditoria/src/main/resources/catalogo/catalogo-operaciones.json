@@ -21828,6 +21828,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo periodoAbierto de la operación"
+        },
+        {
+          "nombre": "grupoNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 120",
+          "descripcion": "B-58 (1.1.0, campo sumado y opcional): el nombre del grupo, para el aviso del cobro. Solo viene cuando esDelUsuario es true y el periodo es del grupo de ese participante."
+        },
+        {
+          "nombre": "periodoNumero",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "B-58 (1.1.0, campo sumado y opcional). El numero del periodo, con la misma condicion que grupoNombre."
         }
       ]
     },
@@ -21837,7 +21851,9 @@
     },
     "payloadRespuesta": {
       "esDelUsuario": true,
-      "periodoAbierto": true
+      "periodoAbierto": true,
+      "grupoNombre": "Ejemplo de texto",
+      "periodoNumero": 1
     },
     "flujo": {
       "id": "administracion-usuarios-y-permisos",

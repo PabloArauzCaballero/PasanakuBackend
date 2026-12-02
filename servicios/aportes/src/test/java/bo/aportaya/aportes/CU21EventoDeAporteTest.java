@@ -112,16 +112,19 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
     private JsonNode cargaDe(UUID obligacionId) throws IOException {
         return new ObjectMapper()
                 .readTree(dsl.fetchOne(
-                                "SELECT payload::text FROM aportes.evento_dominio "
-                                        + "WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?",
+                                """
+                                SELECT payload::text FROM aportes.evento_dominio
+                                 WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?
+                                """,
                                 obligacionId)
                         .get(0, String.class));
     }
 
     @Test
     @DisplayName(
-            "B-58: con el rotulo que informo grupos, el evento aporte_cobrado lleva el nombre del grupo y el numero del "
-                    + "periodo (numero entero), ademas de todo lo de v1")
+            "Dado el pago de la cuota del período 2 de un grupo que grupos informa con su nombre · Cuando aportes avisa que "
+                    + "el aporte se cobró · Entonces el aviso trae el nombre del grupo y el número del período, además de lo "
+                    + "que ya traía")
     void elEventoTrae_elRotuloDelPeriodo() throws IOException {
         var usuario = fixtura.usuario();
         var obligacion = fixtura.obligacion(usuario, "500.00", 10);
@@ -142,8 +145,10 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("B-58 compatible: sin rotulo (grupos anterior a 1.1.0) el evento sale como en v1, sin grupoNombre ni "
-            + "periodoNumero inventados")
+    @DisplayName(
+            "Dado el pago de una cuota cuyo nombre de grupo y número de período grupos no informó · Cuando aportes avisa "
+                    + "que el aporte se cobró · Entonces el aviso sale como antes, sin nombre de grupo ni número de período "
+                    + "supuestos")
     void sinRotulo_elEventoSaleComoEnV1() throws IOException {
         var usuario = fixtura.usuario();
         var obligacion = fixtura.obligacion(usuario, "500.00", 10);
