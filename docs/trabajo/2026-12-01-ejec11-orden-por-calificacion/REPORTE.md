@@ -1,4 +1,4 @@
-> **AVANCE: 24 / 24 — 100 %.** Peldaño del trabajo: **TESTED** (no VERIFIED de punta a punta: `transparencia` y `grupos` no se ejercitaron juntos en el stack; ver «No cubierto»).
+> **AVANCE: 29 / 29 — 100 %.** Peldaño del trabajo: **TESTED** (no VERIFIED de punta a punta: `transparencia` y `grupos` no se ejercitaron juntos en el stack; ver «No cubierto»).
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
@@ -36,6 +36,8 @@
 | H6.S1.M5 | Gates del CI en Python (seguridad, carriles, maqueta, narrativas, catálogo, pruebas web, flujos, k8s) | ver archivo | 8/8 rc 0 · `evidencia/h6-gates-python.txt` |
 | H6.S1.M6 | Regresión de los dos módulos | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check` | BUILD SUCCESSFUL (corrida final, con `contractTest`): grupos 129+181+360+2+3, transparencia 27+55+150+2+4, 0 fallidos; spotless, jacoco y barrido en verde · `ci_pasos.sh` (réplica de la CI) → **FALLOS: ninguno** (`evidencia/h6-ci-pasos.txt`) |
 
+| H7 (REV-11) | R11-00 `CU20Test` partido; R11-02 sin consulta a transparencia para quien no organiza; R11-03 RLS FORCE en la foto (`pol_calificacion_turno_titular`) y detalle leído con la sesión; R11-04 `grupos.yaml` 2.0.0 incompatible con convivencia declarada; R11-06 factor > 2 decimales = sin dato; R11-07 dos cupos → primer turno; R11-08 semilla del rol | regresión `--rerun-tasks` + `ci_pasos.sh` | BUILD SUCCESSFUL (grupos 130+181+363+2+3, transparencia 27+55+150+2+4) · FALLOS: ninguno · `evidencia/h6-regresion.txt`, `evidencia/h6-ci-pasos.txt` |
+
 ## A medias
 Ninguna.
 
@@ -58,14 +60,14 @@ Ninguna.
 - **Privacidad:** `transparencia` entrega el puntaje exacto solo a `SERVICIO_GRUPOS`; `grupos` lo congela y solo lo
   muestra a su dueño (búsqueda por su participante). Eventos y bitácoras sin puntajes.
 
-## Cambios de contrato (compatibles)
-- `grupos.yaml` 1.0.0 → 1.1.0: `DetalleDelGrupo.ordenDeCobro` (`OrdenDeCobro`, `MiCalificacion`,
+## Cambios de contrato
+- `grupos.yaml` 1.0.0 → **2.0.0, INCOMPATIBLE** (REV-11 R11-04: seis operaciones vivas pasan a 410 y la última firma deja de conformar; las rutas conviven deprecadas hasta que app y portal las suelten; el despliegue se coordina con ellos, regla 96.4.3). Agrega: `DetalleDelGrupo.ordenDeCobro` (`OrdenDeCobro`, `MiCalificacion`,
   `FactorDeMiCalificacion`); deprecados `puedeSortear` (siempre false), `sorteo` (solo sorteados),
   `EntradaGrupo.modalidadTurnos` (ya no obligatorio, ignorado), `SalidaFirmaDeReglamento.grupoConformado` (siempre
   false), `consultarPaqueteDelSorteo`; **410** con respuesta `Retirada`: `comprometerSorteo`/`revelarSorteo`
   (`AP-CU60-13`), `solicitarPermuta` (`AP-CU62-06`), subastabilidad/elegibilidad/traspaso por subasta (`AP-CU64-07`);
   `iniciarGrupo` documenta `AP-CU137-01/02`.
-- `transparencia.yaml` 1.0.0 → 1.1.0: `consultarCalificacionesParaOrden` (+ `CalificacionParaOrden`,
+- `transparencia.yaml` 1.0.0 → 1.1.0 (compatible, solo agrega y depreca): `consultarCalificacionesParaOrden` (+ `CalificacionParaOrden`,
   `FactorDeCalificacion`); `verificarSorteo` deprecada (solo sorteos históricos).
 
 ## Inventario para app y portal (otra sesión)
@@ -148,6 +150,9 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
 - Clientes con versiones viejas que manden `modalidadTurnos` siguen funcionando, pero el valor se ignora.
 
 ## Decisiones y ambigüedades (a confirmar con Pablo)
+- REV-11 R11-01 (sin nadie con historial, el organizador cobra primero porque entró primero y tiene el cupo 1) y R11-05
+  (A3/A7): **no se tocaron**; la orquestadora las consulta con el usuario. R11-09 (0.00 con historial antes que sin
+  historial) es el literal de la regla: documentado como intencional en ADR-059 y CU-137.
 - A1 sin historial: por fecha de ingreso y después número de cupo (supuesto del usuario).
 - A2 permuta y subasta retiradas para todos los grupos, también los sorteados antes.
 - A3 `DECISION_REQUIRED` traspaso ordinario y turno temprano.

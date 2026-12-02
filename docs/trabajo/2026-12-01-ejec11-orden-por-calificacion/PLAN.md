@@ -142,6 +142,21 @@ puntaje de otro. `comprometerSorteo`, `revelarSorteo`, `solicitarPermuta` y las 
 | H6.S1.M5 | Resto de gates del CI (seguridad, carriles, maqueta, narrativas, catálogo, pruebas web, flujos, k8s) | rc 0 | `evidencia/h6-gates-python.txt` 8/8 rc 0 | HECHO |
 | H6.S1.M6 | Regresión `grupos` y `transparencia` | 0 fallidos | `./gradlew --rerun-tasks … :servicios:grupos:check :servicios:transparencia:check` BUILD SUCCESSFUL | HECHO (`evidencia/h6-regresion.txt`) |
 
+## H7 — Correcciones de la revisión REV-11 (FAIL sobre `ec2f89be`, rama `claude/mvp-rev11-orden-por-calificacion`)
+**CA:** Dado el informe REV-11, cuando se corrigen R11-00, R11-02, R11-03, R11-04, R11-06, R11-07 y R11-08, entonces
+cada uno tiene su prueba o su texto corregido y la regresión completa con `--rerun-tasks` y `ci_pasos.sh` quedan verdes.
+R11-01 y R11-05 NO se tocan (decisiones que la orquestadora consulta con el usuario); R11-09 queda documentado.
+**DoD:** regresión `--rerun-tasks` BUILD SUCCESSFUL + `ci_pasos.sh` «FALLOS: ninguno».
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | R11-00 `CU20Test` < 300 líneas | barrido en verde | `CU20ModalidadTest` aparte; `testBarrido` 2/2 | HECHO (`evidencia/h6-regresion.txt`) |
+| H7.S1.M2 | R11-02 autorización antes de consultar a transparencia | integrante y ajeno → AP-CU69-07 con 0 consultas | `CU137AutorizacionYFotoTest` | HECHO |
+| H7.S1.M3 | R11-03 RLS FORCE en `calificacion_turno` desde `Restricciones.md`; el detalle lee la foto con la sesión | un integrante solo ve su fila con rol real | `CU137AutorizacionYFotoTest` + `pg_class`/`pg_policies` | HECHO |
+| H7.S1.M4 | R11-04 `grupos.yaml` 2.0.0 incompatible, con convivencia declarada | versión y texto corregidos en contrato, ADR y REPORTE | `ci_pasos.sh` (Postman y catálogo regenerados) | HECHO |
+| H7.S1.M5 | R11-06/07/08: factor > 2 decimales → sin dato; dos cupos → primer turno; semilla de `SERVICIO_GRUPOS` | sin 500; texto del rol veraz | `CalificacionesPorHttpTest` 7/7, `CU137AutorizacionYFotoTest`, `generar_semillas.py` | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

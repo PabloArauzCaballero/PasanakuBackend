@@ -151,4 +151,15 @@ class CalificacionesPorHttpTest {
         assertThat(sinToken.de(List.of(ANA))).isEmpty();
         assertThat(pedidos).isEmpty();
     }
+
+    @Test
+    @DisplayName(
+            "invalido · un factor con mas de dos decimales no es el contrato: vacio, y el inicio falla limpio (no 500)")
+    void factorConTresDecimales() {
+        cuerpo.set("[{\"usuarioId\":\"" + ANA + "\",\"tieneHistorial\":true,\"puntaje\":\"712.40\","
+                + "\"modeloVersion\":\"v1\",\"calculadoEn\":\"2026-11-30T12:00:00Z\","
+                + "\"factores\":[{\"codigo\":\"PUNTUALIDAD\",\"contribucion\":\"1.234\"}]}]");
+
+        assertThat(cliente().de(List.of(ANA))).isEmpty();
+    }
 }

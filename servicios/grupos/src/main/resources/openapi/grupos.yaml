@@ -8,10 +8,18 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 1.1.0
+  version: 2.0.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    2.0.0 (2026-12-02, ADR-059) es INCOMPATIBLE (reglas 96.4.1 y 98.1.3): seis operaciones vivas dejan de tener
+    efecto y responden 410 con codigo estable — comprometerSorteo y revelarSorteo (AP-CU60-13), solicitarPermuta
+    (AP-CU62-06), consultarSubastabilidadDelCupo, consultarElegibilidadParaSubasta y traspasarCupoPorSubasta
+    (AP-CU64-07) — y la ultima firma ya no conforma el grupo (grupoConformado siempre false). Periodo de convivencia:
+    las rutas siguen publicadas (deprecated, 410) y se quitan del contrato en la proxima version mayor, solo cuando la
+    app y el portal confirmen que dejaron de llamarlas (regla 96.4.3). Lo agregado (ordenDeCobro, AP-CU137-01/02) es
+    compatible. Antes de desplegar, coordinar el orden con la app y el portal.
 
 servers:
   - url: /api/v1
@@ -379,7 +387,7 @@ paths:
       deprecated: true
       summary: Publicar el compromiso del sorteo (RETIRADA, 410)
       description: >-
-        RETIRADA en 1.1.0 (ADR-059, 2026-12-02): el orden de cobro ya no se sortea, lo fija la
+        RETIRADA en 2.0.0 (ADR-059, 2026-12-02): el orden de cobro ya no se sortea, lo fija la
         calificacion al iniciar el grupo (CU-137). Responde 410 `AP-CU60-13` sin efecto. Lo que sigue
         describe el comportamiento historico.
 
@@ -419,7 +427,7 @@ paths:
       deprecated: true
       summary: Revelar la semilla y crear los turnos (RETIRADA, 410)
       description: >-
-        RETIRADA en 1.1.0 (ADR-059, 2026-12-02): responde 410 `AP-CU60-13` sin efecto. Los grupos
+        RETIRADA en 2.0.0 (ADR-059, 2026-12-02): responde 410 `AP-CU60-13` sin efecto. Los grupos
         sorteados antes conservan su orden. Lo que sigue describe el comportamiento historico.
 
         Verifica que SHA256(semilla || entropias || snapshot) sea el hash publicado y recien
@@ -552,7 +560,7 @@ paths:
       deprecated: true
       summary: Solicitar la permuta de dos turnos (RETIRADA, 410)
       description: >-
-        RETIRADA en 1.1.0 (ADR-059, 2026-12-02): el orden de cobro es inamovible despues de iniciar el
+        RETIRADA en 2.0.0 (ADR-059, 2026-12-02): el orden de cobro es inamovible despues de iniciar el
         grupo, sin permutas ni subastas. Responde 410 `AP-CU62-06` sin efecto, para todos los grupos.
         Lo que sigue describe el comportamiento historico.
 
@@ -674,7 +682,7 @@ paths:
       deprecated: true
       summary: Si quien llama puede poner su cupo en subasta, y lo que entregas necesita saber
       description: >-
-        RETIRADA en 1.1.0 (ADR-059, 2026-12-02): el orden de cobro es inamovible, sin subastas
+        RETIRADA en 2.0.0 (ADR-059, 2026-12-02): el orden de cobro es inamovible, sin subastas
         (entregas ya retiro su subasta). Responde 410 `AP-CU64-07` sin efecto. Lo que sigue describe el
         comportamiento historico.
 
@@ -710,7 +718,7 @@ paths:
       deprecated: true
       summary: Si quien llama puede pujar por un cupo de ese grupo
       description: >-
-        RETIRADA en 1.1.0 (ADR-059, 2026-12-02): el orden de cobro es inamovible, sin subastas
+        RETIRADA en 2.0.0 (ADR-059, 2026-12-02): el orden de cobro es inamovible, sin subastas
         (entregas ya retiro su subasta). Responde 410 `AP-CU64-07` sin efecto. Lo que sigue describe el
         comportamiento historico.
 
@@ -741,7 +749,7 @@ paths:
       deprecated: true
       summary: El cupo pasa al ganador de una subasta cerrada
       description: >-
-        RETIRADA en 1.1.0 (ADR-059, 2026-12-02): el orden de cobro es inamovible, sin subastas
+        RETIRADA en 2.0.0 (ADR-059, 2026-12-02): el orden de cobro es inamovible, sin subastas
         (entregas ya retiro su subasta). Responde 410 `AP-CU64-07` sin efecto. Lo que sigue describe el
         comportamiento historico.
 
@@ -1129,7 +1137,7 @@ paths:
         Quien fue aceptado (o el organizador) firma el texto EXACTO del reglamento, identificado por
         su hash: queda ACTIVO y su cupo pasa de RESERVADO a OCUPADO. Firmar otra vez no repite nada.
 
-        Desde 1.1.0 (ADR-059, 2026-12-02) la ultima firma YA NO conforma el grupo: con todos los cupos
+        Desde 2.0.0 (ADR-059, 2026-12-02) la ultima firma YA NO conforma el grupo: con todos los cupos
         ocupados queda ABIERTO_A_INSCRIPCION y listo para iniciar (`puedoIniciar`); el unico paso a
         CONFORMADO es `iniciarGrupo`, que arma el calendario, abre la cuota 1 y fija el orden de cobro
         por la calificacion. `grupoConformado` viaja siempre en false.
@@ -1423,7 +1431,7 @@ components:
           enum: [SORTEO_ALEATORIO, ORDEN_DE_INGRESO, ACUERDO_MANUAL]
           deprecated: true
           description: >-
-            Deprecado en 1.1.0 y ya no obligatorio (ADR-059): el servidor lo ignora. El orden de cobro de
+            Deprecado en 2.0.0 y ya no obligatorio (ADR-059): el servidor lo ignora. El orden de cobro de
             todo grupo nuevo se fija por la calificacion al iniciarlo (modalidad POR_REPUTACION); el
             cliente no lo elige. Se acepta mientras la app lo siga mandando.
         fechaDeInicio: { type: string, format: date }
@@ -1834,7 +1842,7 @@ components:
           type: boolean
           deprecated: true
           description: >-
-            Siempre false desde 1.1.0 (ADR-059): el sorteo se retiro. El orden de cobro lo explica
+            Siempre false desde 2.0.0 (ADR-059): el sorteo se retiro. El orden de cobro lo explica
             `ordenDeCobro`.
         reglamentoPendienteDeAceptar:
           type: boolean
@@ -1998,7 +2006,7 @@ components:
           type: boolean
           deprecated: true
           description: >-
-            Siempre false desde 1.1.0 (ADR-059): firmar no conforma el grupo, lo hace `iniciarGrupo`.
+            Siempre false desde 2.0.0 (ADR-059): firmar no conforma el grupo, lo hace `iniciarGrupo`.
     EntradaDecisionDeIngreso:
       type: object
       additionalProperties: false

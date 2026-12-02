@@ -110,13 +110,19 @@ y **se reescribe** en cada recálculo (`ReputacionRepositorio.borrarPuntaje`). `
 
 ## Consecuencias
 
-- **Contrato `grupos.yaml` 1.1.0** (compatible): `DetalleDelGrupo.ordenDeCobro` nuevo; `puedeSortear` deprecado y
+- **Contrato `grupos.yaml` 2.0.0, INCOMPATIBLE** (reglas 96.4.1 y 98.1.3: seis operaciones vivas pasan a 410 y la
+  última firma deja de conformar). Período de convivencia: las rutas siguen publicadas, deprecadas, y se quitan en la
+  próxima versión mayor cuando la app y el portal confirmen que no las llaman; el despliegue se coordina con ellos
+  (96.4.3). Lo agregado es compatible: `DetalleDelGrupo.ordenDeCobro` nuevo; `puedeSortear` deprecado y
   siempre `false`; `sorteo` deprecado (solo grupos sorteados); `EntradaGrupo.modalidadTurnos` deprecado, ya no
   obligatorio e ignorado; `SalidaFirmaDeReglamento.grupoConformado` deprecado y siempre `false`; 410 con código
   estable en sorteo, permuta y subasta. `transparencia.yaml` 1.1.0: ruta de servicio nueva y `verificarSorteo`
-  deprecada.
+  deprecada (compatible: solo agrega).
 - **Esquema**: tabla `grupos.calificacion_turno` (append-only, R-GRP-21) desde la fuente única
   (`docs/entidades/02_grupos_turnos.puml`, `docs/Restricciones.md`).
+- **Intencional (REV-11 R11-09):** alguien con historial y puntaje 0.00 cobra antes que quien no tiene historial: es
+  el literal de «sin historial al final» y queda a confirmar por Pablo sabiendo ese efecto.
+- **La foto tiene política de fila** (FORCE): solo su titular la lee; el detalle la lee con el contexto de la sesión.
 - **R-GRP-20 (cuota 1 antes del sorteo) deja de condicionar el orden**: el orden se fija al iniciar, antes de que se
   cobre la cuota 1 y antes de que todos acepten la versión del reglamento que publica el inicio. Que no se entregue
   un pozo sin plata sigue en `entregas`.

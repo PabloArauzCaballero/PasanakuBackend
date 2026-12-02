@@ -32,7 +32,7 @@ normas: [Transparencia con el consumidor, RF-19]
 
 ## Flujo principal
 
-1. **Antes de abrir la transacción del inicio**, `grupos` lee los titulares de los cupos `OCUPADO` y le pide a
+1. **Antes de abrir la transacción del inicio**, y solo si quien pide organiza el grupo, `grupos` lee los titulares de los cupos `OCUPADO` y le pide a
    `transparencia` su calificación (`GET /reputacion/calificaciones/de-personas`, identidad de servicio
    `SERVICIO_GRUPOS`, 1 s de conexión / 3 s de lectura, circuit breaker). En un reintento con la misma clave o en un
    grupo que no se puede iniciar no se pregunta nada.
@@ -45,8 +45,9 @@ normas: [Transparencia con el consumidor, RF-19]
    - El organizador **no tiene posición especial** (RN-18).
 4. Se crea un [[turno]] por período, en ese orden, con `criterio_asignacion = 'REPUTACION'`, `estado = 'PROGRAMADO'`
    y el monto estimado (aporte × cupos).
-5. Por cada cupo se guarda la **foto** de la calificación usada en [[calificacion_turno]] (append-only, `R-GRP-21`):
-   puntaje o sin historial, versión del modelo, fecha de cálculo, factores y fecha de ingreso.
+5. Por cada cupo se guarda la **foto** de la calificación usada en [[calificacion_turno]] (append-only, `R-GRP-21`,
+   con política de fila: solo la lee su titular): puntaje o sin historial, versión del modelo, fecha de cálculo,
+   factores y fecha de ingreso.
 6. Se emite `grupos.turnos_asignados` por outbox (sin puntajes), que consume `entregas`.
 7. Cada integrante ve en el detalle del grupo el **orden de todos** (`integrantes[].turno`), el **criterio**
    (`ordenDeCobro.criterio = CALIFICACION`) y **solo su** calificación (`ordenDeCobro.miCalificacion`).
@@ -60,6 +61,7 @@ normas: [Transparencia con el consumidor, RF-19]
 | 3a | Entró alguien entre la consulta y la transacción | `AP-CU137-02`, sin cambios; reintentar |
 | 4a | Reintento del inicio con la misma clave | Devuelve el resultado original; no reordena ni vuelve a preguntar |
 | — | Grupo sorteado antes del 2026-12-02 | Conserva sus turnos `SORTEO`; el detalle dice `criterio = SORTEO` |
+| 3b | Un integrante con historial y puntaje 0.00 frente a otro sin historial | Cobra antes el de 0.00: es el literal de «sin historial al final» (intencional, a confirmar con Pablo; REV-11 R11-09) |
 | — | Alguien pide permutar o subastar | 410 (`AP-CU62-06`, `AP-CU64-07`): el orden es inamovible |
 
 ## Postcondiciones
