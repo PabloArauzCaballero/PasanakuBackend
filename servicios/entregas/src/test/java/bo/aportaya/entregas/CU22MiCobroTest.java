@@ -87,7 +87,7 @@ class CU22MiCobroTest extends BaseDeEntregas {
                             "5123456",
                             "BOB"),
                     de(usuario)));
-            comoServicio(() -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", de(usuario)));
+            fixtura.verificadaPorElVerificador(cuenta.cuentaId());
         }
         aportesDoble.responde(new RecaudoDelPozo.Recaudo(
                 e.periodoId(),

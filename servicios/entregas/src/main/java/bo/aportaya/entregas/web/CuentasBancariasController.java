@@ -89,7 +89,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
             UUID cuentaId, VerificarCuentaDestinoRequest cuerpo) {
         Traza.marcarCasoDeUso("CU-18", cuentaId.toString());
 
-        var salida = cu18.verificar(cuentaId, cuerpo.getMetodo(), sesion.actual());
+        var salida = cu18.verificar(cuentaId, cuerpo.getMetodo().getValue(), sesion.actual());
 
         var respuesta = new SalidaVerificacionCuenta();
         respuesta.setCuentaId(salida.cuentaId());

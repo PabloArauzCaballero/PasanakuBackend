@@ -15,8 +15,6 @@ import bo.aportaya.entregas.dominio.puertos.TitularDeLaBilletera;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.Duration;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -230,20 +228,31 @@ class CuentasBancariasControllerWebTest {
         }
 
         @Test
-        @DisplayName("CU-18 · verificar devuelve desde cuándo la cuenta puede recibir")
+        @DisplayName(
+                "CU-18 · pedir la verificacion devuelve el estado de la cuenta (PENDIENTE): el titular no la verifica")
         void verificar() throws Exception {
             when(cu18.verificar(any(), any(), any()))
-                    .thenReturn(new CU18RegistrarCuentaDestino.SalidaVerificacion(
-                            CUENTA, "VERIFICADA", OffsetDateTime.of(2026, 3, 16, 14, 30, 0, 0, ZoneOffset.UTC), true));
+                    .thenReturn(new CU18RegistrarCuentaDestino.SalidaVerificacion(CUENTA, "PENDIENTE", null, true));
 
             mvc.perform(post("/cuentas-bancarias/{id}/verificacion", CUENTA)
                             .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"metodo\":\"MICRODEPOSITO\"}"))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.estado").value("VERIFICADA"))
-                    // Sin esta fecha, el titular no sabe cuando puede cobrar.
-                    .andExpect(jsonPath("$.disponibleDesde").exists());
+                    .andExpect(jsonPath("$.estado").value("PENDIENTE"))
+                    .andExpect(jsonPath("$.esNueva").value(true));
+        }
+
+        @Test
+        @DisplayName(
+                "CU-18 · R10-02: un metodo que CU-18 no define (DECLARACION_TITULAR) es 400 y no llega al caso de uso")
+        void metodoNoDefinido() throws Exception {
+            mvc.perform(post("/cuentas-bancarias/{id}/verificacion", CUENTA)
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"metodo\":\"DECLARACION_TITULAR\"}"))
+                    .andExpect(status().isBadRequest());
+            org.mockito.Mockito.verifyNoInteractions(cu18);
         }
 
         @Test

@@ -69,7 +69,7 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
                 new EntradaRegistro(
                         "AHORRO", "Banco", "4077788899", "Luis Choque", "5123456", "Luis Choque", "5123456", "BOB"),
                 delBeneficiario));
-        comoServicio(() -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", delBeneficiario));
+        fixtura.verificadaPorElVerificador(cuenta.cuentaId());
         dslFixtura.execute(
                 "UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour' WHERE id = ?",
                 cuenta.cuentaId());

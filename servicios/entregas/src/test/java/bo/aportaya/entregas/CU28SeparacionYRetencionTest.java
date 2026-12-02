@@ -72,7 +72,7 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
         var cuenta = comoServicio(() -> cuentaCU.registrar(
                 new EntradaRegistro("AHORRO", "Banco", "4011122233", NOMBRE, DOCUMENTO, NOMBRE, DOCUMENTO, "BOB"),
                 ctx));
-        comoServicio(() -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", ctx));
+        fixtura.verificadaPorElVerificador(cuenta.cuentaId());
         // El plazo GUARDADO se respeta; esperar 24 h en una prueba no prueba nada.
         dslFixtura.execute(
                 "UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour' WHERE id = ?",

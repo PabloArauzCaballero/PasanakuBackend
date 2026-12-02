@@ -110,7 +110,7 @@ abstract class BaseDeStepUp extends BaseDeEntregas {
                 new EntradaRegistro(
                         "AHORRO", "Banco", "4055566677", "Rosa Condori", "6123456", "Rosa Condori", "6123456", "BOB"),
                 delBeneficiario));
-        comoServicio(() -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", delBeneficiario));
+        fixtura.verificadaPorElVerificador(cuenta.cuentaId());
         dslFixtura.execute(
                 "UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour' WHERE id = ?",
                 cuenta.cuentaId());
