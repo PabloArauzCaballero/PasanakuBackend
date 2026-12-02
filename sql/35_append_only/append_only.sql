@@ -143,6 +143,11 @@ CREATE TRIGGER tg_evidencia_step_up_consumida_append_only
   BEFORE UPDATE OR DELETE ON identidad.evidencia_step_up_consumida
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_evidencia_step_up_entrega_append_only ON entregas.evidencia_step_up_entrega;
+CREATE TRIGGER tg_evidencia_step_up_entrega_append_only
+  BEFORE UPDATE OR DELETE ON entregas.evidencia_step_up_entrega
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_factura_proveedor_append_only ON erp.factura_proveedor;
 CREATE TRIGGER tg_factura_proveedor_append_only
   BEFORE UPDATE OR DELETE ON erp.factura_proveedor
@@ -151,6 +156,11 @@ CREATE TRIGGER tg_factura_proveedor_append_only
 DROP TRIGGER IF EXISTS tg_factura_publicidad_append_only ON publicidad.factura_publicidad;
 CREATE TRIGGER tg_factura_publicidad_append_only
   BEFORE UPDATE OR DELETE ON publicidad.factura_publicidad
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_historial_estado_entrega_append_only ON entregas.historial_estado_entrega;
+CREATE TRIGGER tg_historial_estado_entrega_append_only
+  BEFORE UPDATE OR DELETE ON entregas.historial_estado_entrega
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_historial_estado_incumplimiento_append_only ON garantia.historial_estado_incumplimiento;

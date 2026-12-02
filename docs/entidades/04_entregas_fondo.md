@@ -353,9 +353,21 @@ que un organizador tenga que acordarse. Como todo grupo tiene un organizador hum
 
 **Por qué debe existir.** El pozo completo exige separar la entrega (lo que recibe la persona) del fondeo (de dónde salió). Sin esta tabla, una cobertura empresarial se confundiría con un aporte pagado y la deuda que se conserva desaparecería.
 
-**A nivel de sistema.** Una por entrega y por turno. R-DES-03: `monto_pozo = monto_confirmado + monto_cubierto_mutual + monto_faltante`; `monto_pendiente = monto_faltante - monto_cubierto_empresa`; el estado es `FONDEADO` solo con pendiente cero. `cobertura_respaldo_id` apunta a la cobertura empresarial del módulo 8 cuando la hubo.
+**A nivel de sistema.** Una por entrega y por turno. `fondeada_por` es quien pidió el fondeo (NULL si lo hizo el sistema o en filas anteriores a EJEC10). R-DES-03: `monto_pozo = monto_confirmado + monto_cubierto_mutual + monto_faltante`; `monto_pendiente = monto_faltante - monto_cubierto_empresa`; el estado es `FONDEADO` solo con pendiente cero. `cobertura_respaldo_id` apunta a la cobertura empresarial del módulo 8 cuando la hubo.
 
 *Fuente: CU-22 (R-DES-03, ADR-051); `docs/Restricciones.md`.*
+
+### `EvidenciaStepUpEntrega` / `evidencia_step_up_entrega`
+
+**Qué es.** La marca de que una evidencia de segundo factor (el `jti` del JWT de step-up que emite `identidad`, propósito `ADMIN`) ya se usó para autorizar una entrega o para emitir su orden de desembolso.
+
+**Para qué sirve (negocio).** Que las dos firmas que liberan el pozo de un turno las confirme cada persona con su segundo factor, una vez por acto: quien robe una sesión no puede autorizar ni pagar, y quien robe una evidencia no puede reusarla para otra entrega.
+
+**Por qué debe existir.** La evidencia vale minutos. Sin guardar su consumo en la base, la misma evidencia serviría una vez por réplica o de nuevo tras un reinicio (mismo criterio que `identidad.evidencia_step_up_consumida`, GU-11).
+
+**A nivel de sistema.** `jti` único (`uq_evidencia_step_up_entrega_jti`): el `INSERT ... ON CONFLICT (jti) DO NOTHING` es la barrera. `acto` dice para qué se gastó y `entrega_id` sobre qué entrega. Append-only (`tg_evidencia_step_up_entrega_append_only`); `svc_entregas` solo inserta y lee. El consumo va en la transacción del acto y con el contexto de sesión ya fijado: si el acto revierte, la evidencia no se gastó.
+
+*Fuente: B-20 (EJEC10, 2026-12-02); `servicios/entregas/.../EvidenciaStepUpRepositorio.java`.*
 
 ### `TurnoDelGrupo` / `turno_del_grupo`
 
