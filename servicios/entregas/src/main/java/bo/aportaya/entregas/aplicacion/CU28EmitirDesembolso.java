@@ -6,6 +6,7 @@ import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
+import bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -48,6 +49,7 @@ public class CU28EmitirDesembolso {
     private final Reloj reloj;
     private final int intentosMaximos;
     private final Duration baseDeEspera;
+    private final RetencionEnVuelo retencion;
 
     public CU28EmitirDesembolso(
             Datos datos,
@@ -56,10 +58,12 @@ public class CU28EmitirDesembolso {
             CuentaDestinoRepositorio cuentas,
             FondeoRepositorio fondeos,
             ExigenciaDeStepUp stepUp,
+            RetencionDeOrdenRepositorio retenciones,
             Outbox outbox,
             Reloj reloj,
             @Value("${aportaya.desembolso.intentos-maximos}") int intentosMaximos,
-            @Value("${aportaya.desembolso.espera-entre-intentos}") Duration baseDeEspera) {
+            @Value("${aportaya.desembolso.espera-entre-intentos}") Duration baseDeEspera,
+            @Value("${aportaya.incidencia-cuenta-destino.sla}") Duration slaDeLaRetencion) {
         this.datos = datos;
         this.desembolsos = desembolsos;
         this.entregas = entregas;
@@ -69,6 +73,7 @@ public class CU28EmitirDesembolso {
         this.reloj = reloj;
         this.intentosMaximos = intentosMaximos;
         this.baseDeEspera = baseDeEspera;
+        this.retencion = new RetencionEnVuelo(desembolsos, retenciones, (int) slaDeLaRetencion.toHours());
     }
 
     @Transactional
@@ -150,7 +155,14 @@ public class CU28EmitirDesembolso {
             if ("ACREDITADA".equals(orden.estado()) || "RECHAZADA".equals(orden.estado())) {
                 return new SalidaIntento(null, orden.estado(), 0, null, false);
             }
-
+            // R10-18: una orden detenida no se mueve, y la cuenta se vuelve a mirar antes de acreditar o reintentar.
+            if (RetencionEnVuelo.detenida(orden.estado())) {
+                return retencion.sobreDetenida(dsl, orden, entrada, ahora);
+            }
+            var noApta = retencion.motivoNoApta(dsl, orden);
+            if (entrada.exitoso() && noApta.isPresent()) {
+                return retencion.pagoRetenido(dsl, orden, entrada, noApta.get(), ahora);
+            }
             if (entrada.exitoso()) {
                 // Se CIERRA el intento en curso, no se agrega otro: un intento es una
                 // fila. Agregar una al contestar convertiria un intento en dos, y el
@@ -184,8 +196,7 @@ public class CU28EmitirDesembolso {
                                         "referenciaProveedor", entrada.referenciaProveedor(),
                                         "monto", orden.monto().toString(),
                                         "moneda", orden.monto().moneda().name(),
-                                        // El mayor lo escribe nucleo-financiero: aca solo viaja la propuesta que
-                                        // cuadra.
+                                        // El mayor lo escribe nucleo-financiero: aca viaja la propuesta que cuadra.
                                         "asiento", new AsientoDeEntrega(orden.entregaId(), orden.monto()).comoCarga()),
                                 UUID.fromString(ctx.traza().id())));
 
@@ -197,6 +208,9 @@ public class CU28EmitirDesembolso {
             int numero = desembolsos.intentosDe(dsl, orden.id());
             var reintento = ReintentoDeDesembolso.siguiente(
                     entrada.codigoError(), numero, intentosMaximos, baseDeEspera, ahora);
+            if (reintento.isPresent() && noApta.isPresent()) { // R10-18: no se reintenta hacia una cuenta no apta
+                return retencion.reintentoRetenido(dsl, orden, entrada, noApta.get(), ahora);
+            }
             if (desembolsos
                     .cerrarIntentoPendiente(
                             dsl,

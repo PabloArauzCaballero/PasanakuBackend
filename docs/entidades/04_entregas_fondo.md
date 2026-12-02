@@ -219,6 +219,19 @@ primera rebotó por datos bancarios, la segunda fue a la cuenta corregida.
 desembolso es plata perdida de verdad**, no un registro duplicado. Es la
 protección más crítica de la tabla.
 
+**Orden en vuelo con la cuenta en duda (EJEC10, R10-18).** La cuenta destino se
+vuelve a mirar en cada paso hacia la plata (enviar, reintentar, acreditar), no solo
+al crear la orden: si dejó de estar apta (no verificada, sin referencia del
+verificador, en enfriamiento o de otro titular), la orden queda **`RETENIDA`**: no se
+acredita, no se reintenta y abre una incidencia `CUENTA_DESTINO_NO_VERIFICADA` del
+sistema. Sigue contando como viva (no deja emitir otra). Un operador distinto de quien
+la emitió, con segundo factor, la **anula** (`CANCELADA`, con `anulada_por`,
+`anulada_en` y `motivo_anulacion`) y la entrega vuelve a admitir una orden; una
+`RETENIDA` con pago informado por el proveedor no se anula (habilitaría un segundo
+pago). La corrección R10-14 deja `RETENIDA`, con rastro, las órdenes vivas hacia las
+cuentas que degrada. No hay contra-asiento: el asiento de un desembolso solo viaja al
+acreditarse.
+
 ---
 
 ### `IntentoDesembolso` / `intento_desembolso`

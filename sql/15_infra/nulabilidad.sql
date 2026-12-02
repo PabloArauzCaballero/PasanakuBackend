@@ -319,6 +319,9 @@ ALTER TABLE entregas.intento_desembolso ALTER COLUMN finalizado_en DROP NOT NULL
 ALTER TABLE entregas.intento_desembolso ALTER COLUMN mensaje_proveedor DROP NOT NULL;
 ALTER TABLE entregas.intento_desembolso ALTER COLUMN reintentable_en DROP NOT NULL;
 ALTER TABLE entregas.orden_desembolso ALTER COLUMN acreditada_en DROP NOT NULL;
+ALTER TABLE entregas.orden_desembolso ALTER COLUMN anulada_en DROP NOT NULL;
+ALTER TABLE entregas.orden_desembolso ALTER COLUMN anulada_por DROP NOT NULL;
+ALTER TABLE entregas.orden_desembolso ALTER COLUMN motivo_anulacion DROP NOT NULL;
 ALTER TABLE entregas.orden_desembolso ALTER COLUMN referencia_proveedor DROP NOT NULL;
 ALTER TABLE entregas.puja_subasta ALTER COLUMN retencion_ref DROP NOT NULL;
 ALTER TABLE entregas.regla_entrega ALTER COLUMN rol_que_puede_omitir DROP NOT NULL;

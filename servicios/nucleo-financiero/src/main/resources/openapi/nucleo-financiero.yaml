@@ -54,7 +54,7 @@ info:
 
     1.6.0 (2026-12-02) · EJEC10 (B-20), cambio COMPATIBLE (solo se agrega). (1) `EntradaAprobacionRetiro` acepta
     `evidenciaMfa` opcional: el JWT de step-up del APROBADOR (identidad, proposito `ADMIN`), de un solo uso. CONVIVENCIA
-    DECLARADA: hasta `aportaya.step-up.operadores.exigido-desde` (por omision 2026-12-15T00:00:00Z) una aprobacion sin
+    DECLARADA: hasta `aportaya.step-up.operadores.exigido-desde` (sin valor por omision: la fija el entorno, hoy 2026-12-15T00:00:00Z; R10-20) una aprobacion sin
     evidencia se acepta con aviso en la bitacora; una evidencia presente se valida siempre (AP-CU11-07). Desde esa
     fecha es obligatoria (AP-CU11-02). Aplica a los dos desenlaces: rechazar tambien es una firma. El reintento con la
     misma Idempotency-Key devuelve el recibo sin pedir otra evidencia. (2) Nueva `consultarRetiro`
@@ -65,7 +65,7 @@ info:
     1.7.0 (2026-12-02) · EJEC10 correcciones de REV-10. CAMBIOS DE SEMANTICA DECLARADOS COMO INCOMPATIBLES (regla
     98.1.3), con fecha de corte y aviso a los consumidores (backoffice): misma forma, otro resultado posible.
     (1) El fin de la convivencia del step-up del aprobador es configuracion validada al arrancar
-    (`aportaya.step-up.operadores.exigido-desde`, hoy 2026-12-15T00:00:00Z; vacia o invalida no arranca; la fecha la
+    (`aportaya.step-up.operadores.exigido-desde`, hoy 2026-12-15T00:00:00Z; ausente, vacia o invalida no arranca, R10-20; la fecha la
     decide Pablo, P-18; runbook docs/operacion/step-up-corte.md) (R10-04 / R10-16). (2) `evidenciaMfa` del aprobador tiene que ser la evidencia v2: ademas
     de `aud=aportaya-nucleo-financiero` y `proposito=ADMIN`, los claims `acto` (APROBAR_RETIRO | RECHAZAR_RETIRO),
     `recurso` (la orden) y `monto`/`moneda` (lo solicitado); una evidencia de otra orden, otro monto, otro acto, v1

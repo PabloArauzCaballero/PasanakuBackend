@@ -71,7 +71,7 @@ evidencia pedida para la entrega A autorizaba la entrega B por otro monto.
 |---|---|---|
 | `aud` | la del servicio que ejecuta el acto: `aportaya-entregas` o `aportaya-nucleo-financiero` | cada consumidor, la suya |
 | `proposito` | `ADMIN` | los dos |
-| `acto` | `AUTORIZAR_ENTREGA` · `EMITIR_DESEMBOLSO` (entregas) · `APROBAR_RETIRO` · `RECHAZAR_RETIRO` (núcleo) | los dos |
+| `acto` | `AUTORIZAR_ENTREGA` · `EMITIR_DESEMBOLSO` · `ANULAR_DESEMBOLSO` (entregas; el último desde 2.6.0, R10-18: recurso = la entrega, monto = el de la orden) · `APROBAR_RETIRO` · `RECHAZAR_RETIRO` (núcleo) | los dos |
 | `recurso` | UUID de la entrega o de la orden de retiro | los dos |
 | `monto` / `moneda` | cadena decimal exacta del neto de la entrega / del monto solicitado del retiro, y su ISO-4217 | los dos |
 

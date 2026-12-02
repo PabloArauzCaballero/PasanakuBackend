@@ -56,6 +56,20 @@ class ConflictosDeEntregas {
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
 
+    /** AP-CU28-05 · R10-18: la orden que se quiere anular no existe (o la politica de fila no la muestra). */
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.CU28AnularOrden.OrdenNoEncontrada.class)
+    ResponseEntity<ErrorApi> ordenNoEncontrada(bo.aportaya.entregas.aplicacion.CU28AnularOrden.OrdenNoEncontrada e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
+    /** AP-CU28-15 / AP-CU28-16 · R10-18: la orden no esta RETENIDA, o el proveedor informo que se pago. */
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.CU28AnularOrden.NoAnulable.class)
+    ResponseEntity<ErrorApi> noAnulable(bo.aportaya.entregas.aplicacion.CU28AnularOrden.NoAnulable e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
     @ExceptionHandler(OrdenVivaExistente.class)
     ResponseEntity<ErrorApi> ordenViva(OrdenVivaExistente e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)

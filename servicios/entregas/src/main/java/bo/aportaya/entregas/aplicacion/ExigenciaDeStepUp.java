@@ -39,7 +39,9 @@ public class ExigenciaDeStepUp {
     /** Para que se gasta la evidencia, y con que codigos responde cada acto. */
     public enum Acto {
         AUTORIZAR_ENTREGA(CodigoError.de(22, 13), CodigoError.de(22, 14)),
-        EMITIR_DESEMBOLSO(CodigoError.de(28, 10), CodigoError.de(28, 11));
+        EMITIR_DESEMBOLSO(CodigoError.de(28, 10), CodigoError.de(28, 11)),
+        /** R10-18: anular una orden RETENIDA (el recurso de la atadura es la entrega; el monto, el de la orden). */
+        ANULAR_DESEMBOLSO(CodigoError.de(28, 19), CodigoError.de(28, 20));
 
         private final CodigoError requerida;
         private final CodigoError invalida;
@@ -73,7 +75,8 @@ public class ExigenciaDeStepUp {
                     "aportaya.step-up.operadores.exigido-desde no es una fecha ISO-8601 con zona: " + exigidoDesde, e);
         }
         // R10-16: el corte es CONFIGURACION (la fecha la decide Pablo, P-18), validada al arrancar y visible: se
-        // registra al iniciar y la publica GET /entregas/firmas/estado. Runbook: docs/operacion/step-up-corte.md.
+        // registra al iniciar y la publica GET /desembolsos/estado-de-las-firmas (R10-20). Sin omision: si falta la
+        // variable, el servicio no arranca. Runbook: docs/operacion/step-up-corte.md.
         BITACORA.info(
                 "Step-up de operadores obligatorio desde {} (aportaya.step-up.operadores.exigido-desde)",
                 this.exigidoDesde);

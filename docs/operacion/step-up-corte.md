@@ -5,7 +5,8 @@ un retiro en revisión (nucleo-financiero) EXIGEN la evidencia step-up v2 de qui
 («convivencia»), una firma SIN evidencia pasa con un WARN en la bitácora; una evidencia presente se valida siempre.
 
 - Origen: B-20 / REV-10 (R10-03, R10-04, R10-16), trabajo `docs/trabajo/2026-12-01-ejec10-entregas-stepup/`.
-- Quién decide la fecha: **Pablo (P-18)**. Valor de partida en el repositorio: `2026-12-15T00:00:00Z`.
+- Quién decide la fecha: **Pablo (P-18)**. Fecha de partida que fija el entorno: `2026-12-15T00:00:00Z`.
+  **Sin valor por omisión** (R10-20): ni `application.yml` ni el compose desplegado la inventan.
 
 ## Configuración
 
@@ -14,10 +15,12 @@ un retiro en revisión (nucleo-financiero) EXIGEN la evidencia step-up v2 de qui
 | entregas | `aportaya.step-up.operadores.exigido-desde` | `ENTREGAS_STEP_UP_EXIGIDO_DESDE` |
 | nucleo-financiero | `aportaya.step-up.operadores.exigido-desde` | `NUCLEO_STEP_UP_EXIGIDO_DESDE` |
 
-- Formato: ISO-8601 **con zona** (`2026-12-15T00:00:00Z`, `2027-01-31T04:00:00-04:00`). Vacía, sin zona o ilegible:
+- Formato: ISO-8601 **con zona** (`2026-12-15T00:00:00Z`, `2027-01-31T04:00:00-04:00`). Ausente, vacía, sin zona o ilegible:
   **el servicio no arranca** (regla 90.3.4). Al arrancar, cada servicio registra en INFO la fecha efectiva:
   `Step-up de operadores obligatorio desde <fecha>`.
-- Compose/Coolify: `scripts/generar_compose.py` (valor local fijo; desplegado `${VAR:-2026-12-15T00:00:00Z}`).
+- Compose/Coolify: `scripts/generar_compose.py` (valor local fijo; desplegado `${VAR}` a secas:
+  Coolify la pide siempre y, sin ella, el servicio no arranca). Antes de desplegar esta versión hay que cargar
+  `ENTREGAS_STEP_UP_EXIGIDO_DESDE` y `NUCLEO_STEP_UP_EXIGIDO_DESDE` en el entorno.
 
 ## Antes del corte: qué tiene que estar listo (si no, la firma queda paralizada, falla cerrado)
 

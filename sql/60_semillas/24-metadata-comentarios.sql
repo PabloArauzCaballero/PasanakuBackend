@@ -1358,6 +1358,9 @@ COMMENT ON COLUMN entregas.orden_desembolso.glosa IS '[NEGOCIO] Atributo que rep
 COMMENT ON COLUMN entregas.orden_desembolso.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(80), obligatoria (NOT NULL).';
 COMMENT ON COLUMN entregas.orden_desembolso.creada_en IS '[NEGOCIO] Marca temporal UTC en que la entidad fue creada en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN entregas.orden_desembolso.acreditada_en IS '[NEGOCIO] Marca temporal o fecha de acreditada en `orden_desembolso`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.anulada_por IS '[NEGOCIO] Atributo que representa anulada por en el modelo de `orden_desembolso`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.anulada_en IS '[NEGOCIO] Marca temporal o fecha de anulada en `orden_desembolso`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN entregas.orden_desembolso.motivo_anulacion IS '[NEGOCIO] Atributo que representa motivo anulacion en el modelo de `orden_desembolso`. [SISTEMA] varchar(300), opcional.';
 COMMENT ON TABLE entregas.intento_desembolso IS '[NEGOCIO] Cada ejecución de una orden de desembolso, con el resultado que devolvió el proveedor.. Guarda por qué falló y cuándo se puede reintentar (`reintentableEn`). Cuando el beneficiario reclama que no le llegó, el `mensajeProveedor` dice si fue "cuenta inexistente", "cuenta bloqueada" o "servicio no disponible" — tres diagnósticos que llevan a tres acciones distintas.
 
 `programarReintento()` implementa backoff: no tiene sentido reintentar cada segundo contra un banco caído. [SISTEMA] Esquema `entregas`, servicio dueño `entregas`.';

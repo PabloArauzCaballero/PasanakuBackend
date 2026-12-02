@@ -17,6 +17,7 @@ export 'package:aportaya_cliente_entregas/src/model/designar_cuenta_principal200
 export 'package:aportaya_cliente_entregas/src/model/dinero.dart';
 export 'package:aportaya_cliente_entregas/src/model/disponibilidad.dart';
 export 'package:aportaya_cliente_entregas/src/model/ejecutar_entrega_request.dart';
+export 'package:aportaya_cliente_entregas/src/model/entrada_anulacion_desembolso.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrada_autorizacion_entrega.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrada_fondeo_del_pozo.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrada_liquidacion.dart';
@@ -42,6 +43,7 @@ export 'package:aportaya_cliente_entregas/src/model/pagina_de_desembolsos.dart';
 export 'package:aportaya_cliente_entregas/src/model/pagina_de_entregas.dart';
 export 'package:aportaya_cliente_entregas/src/model/pagina_de_ofertas.dart';
 export 'package:aportaya_cliente_entregas/src/model/pagina_de_subastas.dart';
+export 'package:aportaya_cliente_entregas/src/model/salida_anulacion_desembolso.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_autorizacion.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_cancelacion_de_oferta.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_compra.dart';

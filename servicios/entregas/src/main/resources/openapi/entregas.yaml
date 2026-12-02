@@ -84,7 +84,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 2.5.0
+  version: 2.6.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -122,7 +122,7 @@ info:
     (1) Step-up en el servidor (B-20): `autorizarEntrega` acepta un cuerpo opcional `{evidenciaMfa}` y
     `EntradaOrdenDesembolso` un campo opcional `evidenciaMfa`: el JWT de step-up que emite identidad
     (`POST /sesiones/desafios` con proposito `ADMIN`), de quien firma, de un solo uso. CONVIVENCIA DECLARADA: hasta
-    `aportaya.step-up.operadores.exigido-desde` (por omision 2026-12-15T00:00:00Z) un pedido sin evidencia se acepta
+    `aportaya.step-up.operadores.exigido-desde` (sin valor por omision: la fija el entorno, hoy 2026-12-15T00:00:00Z; R10-20) un pedido sin evidencia se acepta
     con aviso en la bitacora; una evidencia presente se valida siempre (AP-CU22-14 / AP-CU28-11). Desde esa fecha es
     obligatoria (AP-CU22-13 / AP-CU28-10). (2) Separacion de funciones en el servidor (R1): quien autorizo la entrega
     no emite su orden (AP-CU22-04, 422). (3) `saldoRetenido` deja de ser obligatorio y deja de decidir (R2): lo
@@ -148,7 +148,7 @@ info:
     retencion la decide el servidor desde el fondeo; un consumidor que mandaba `saldoRetenido:false` para frenar una
     orden ahora la ve salir si el pozo esta fondeado (para frenarla: no emitirla). (2) `evidenciaMfa` deja de ser
     opcional en la fecha de corte `aportaya.step-up.operadores.exigido-desde` (hoy 2026-12-15T00:00:00Z;
-    configuracion validada al arrancar que decide Pablo, P-18, R10-16; runbook docs/operacion/step-up-corte.md) y desde
+    configuracion SIN omision, validada al arrancar que decide Pablo, P-18, R10-16; runbook docs/operacion/step-up-corte.md) y desde
     2.5.0 tiene que ser la evidencia v2: `aud=aportaya-entregas` y los claims `acto`, `recurso` (la entrega) y
     `monto`/`moneda` (su neto) (R10-03); una evidencia v1 se rechaza con AP-CU22-14/AP-CU28-11. identidad todavia
     emite v1: hasta que emita v2 no hay firma posible con evidencia (falla cerrado). (3) `emitirOrdenDesembolso`
@@ -165,6 +165,12 @@ info:
     (8) REV-13 (M1): autorizar y emitir exigen una sesion de OPERADOR (rol BACKOFFICE) y lo comprueban antes de la
     base: una sesion de participante, aunque traiga el permiso o una evidencia ADMIN valida, recibe 403 AP-CU22-22 /
     AP-CU28-14 (antes, un 500 de la politica de fila).
+    (9) 2.6.0 · REV-10 3.ª pasada (R10-18): una orden en vuelo cuya cuenta destino dejo de estar apta ya no se
+    acredita ni se reintenta: queda en el estado NUEVO `RETENIDA` (los enumerados de estado de orden lo suman: un
+    consumidor con enumerado cerrado tiene que regenerar su cliente) con una incidencia del sistema. Operacion nueva
+    `anularOrdenDesembolso` (`POST /desembolsos/{ordenId}/anulacion`): un operador distinto de quien emitio, con
+    segundo factor (acto `ANULAR_DESEMBOLSO`), anula una RETENIDA sin pago informado; la orden pasa a `CANCELADA` y la
+    entrega vuelve a admitir una orden. Una CANCELADA deja de contar como orden viva.
 
 servers:
   - url: /api/v1
@@ -613,6 +619,64 @@ paths:
               schema: { $ref: '#/components/schemas/EstadoDeLasFirmas' }
         '403':
           description: Sin ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR ni AUDITORIA_LEER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /desembolsos/{ordenId}/anulacion:
+    post:
+      operationId: anularOrdenDesembolso        # CU-28 (2.6.0, R10-18)
+      summary: Anular una orden RETENIDA para que la entrega admita otra
+      description: >-
+        Una orden queda RETENIDA cuando su cuenta destino dejo de estar apta (no verificada, sin referencia del
+        verificador, en enfriamiento o de otro titular) con la orden en vuelo: no se acredita ni se reintenta, y
+        traba la entrega (una orden viva por entrega, R-DES-01). Anularla la pasa a CANCELADA y libera la entrega.
+        Acto de OPERADOR con ENTREGA_EJECUTAR, segundo factor (`evidenciaMfa`, acto ANULAR_DESEMBOLSO, atado a la
+        entrega y al monto de la orden; opcional durante la convivencia de
+        `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien
+        en la base). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla
+        habilitaria un segundo pago; se resuelve por la incidencia. Idempotente por estado: repetir la anulacion de
+        la misma persona devuelve la orden anulada (200, esNueva=false). No genera asiento: el de un desembolso
+        solo viaja al acreditarse.
+      parameters:
+        - name: ordenId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAnulacionDesembolso' }
+      responses:
+        '200':
+          description: La orden quedo CANCELADA (o ya lo estaba por la misma persona, esNueva=false)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAnulacionDesembolso' }
+        '404':
+          description: AP-CU28-05 la orden no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: >-
+            AP-CU28-15 la orden no esta RETENIDA (o la anulo otra persona) · AP-CU28-16 el proveedor informo que la
+            pago: no se anula
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU28-17 quien emitio no anula · AP-CU28-18 motivo vacio o fuera de largo
+          # AP-CU28-19 sin evidenciaMfa (fin de la convivencia) · AP-CU28-20 evidenciaMfa invalida o ya usada
+        '403':
+          description: Sin ENTREGA_EJECUTAR, o AP-CU28-14 SOLO_OPERADOR (la sesion no es de operador)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1525,7 +1589,7 @@ components:
         estado:
           type: string
           enum: [CREADA, ENVIADA_A_PROVEEDOR, EN_PROCESO, ACREDITADA, RECHAZADA,
-                 DEVUELTA_POR_BANCO, CANCELADA]
+                 DEVUELTA_POR_BANCO, CANCELADA, RETENIDA]
         claveIdempotencia: { type: string }
         intentos:          { type: integer, minimum: 0 }
         esNueva:           { type: boolean }
@@ -1545,6 +1609,29 @@ components:
             CUENTA_INEXISTENTE, CUENTA_CERRADA, TITULAR_NO_COINCIDE y
             MONEDA_INCOMPATIBLE son definitivos: no se reintentan
         mensajeProveedor: { type: [string, 'null'], maxLength: 255 }
+    EntradaAnulacionDesembolso:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 10
+          maxLength: 300
+          description: Por que se anula (queda en la orden y resuelve la incidencia). Sin datos de la cuenta.
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: JWT step-up v2 de quien anula (acto ANULAR_DESEMBOLSO)
+    SalidaAnulacionDesembolso:
+      type: object
+      additionalProperties: false
+      required: [ordenId, entregaId, estado, esNueva]
+      properties:
+        ordenId: { type: string, format: uuid }
+        entregaId: { type: string, format: uuid }
+        estado: { type: string, enum: [CANCELADA] }
+        esNueva: { type: boolean }
     SalidaIntentoDesembolso:
       type: object
       additionalProperties: false
@@ -1579,7 +1666,8 @@ components:
         monto: { $ref: '#/components/schemas/Dinero' }
         estado:
           type: string
-          enum: [CREADA, ENVIADA_A_PROVEEDOR, EN_PROCESO, ACREDITADA, RECHAZADA, DEVUELTA_POR_BANCO, CANCELADA]
+          enum: [CREADA, ENVIADA_A_PROVEEDOR, EN_PROCESO, ACREDITADA, RECHAZADA, DEVUELTA_POR_BANCO, CANCELADA,
+                 RETENIDA]
         intentos: { type: integer }
         ultimoResultado: { type: string, enum: [EXITOSO, FALLIDO, PENDIENTE, TIMEOUT] }
         ultimoCodigoError: { type: string }
