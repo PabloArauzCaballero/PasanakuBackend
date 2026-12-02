@@ -1,10 +1,10 @@
 # Reporte — EJEC-6 (B-04b, S1): caminos con RLS de grupos, organizador, cumplimiento y transparencia con el rol real
 
-> **AVANCE: 31 / 35 — 88,6 %.** 4 microtareas BLOQUEADO, todas por decisión fuera de mi alcance (esquema o contrato de error). Con el rol real, CU-71 (recalcular puntaje) y volver a declarar PEP con beneficiarios previos siguen fallando.
+> **AVANCE: 36 / 40 — 90,0 %.** 4 microtareas BLOQUEADO, todas por decisión fuera de mi alcance (esquema o contrato de error). Con el rol real, CU-71 (recalcular puntaje) y volver a declarar PEP con beneficiarios previos siguen fallando.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec6-rls-otros-servicios` (desde `dev` da44e755)
 - Ronda 2: correcciones de REV-6 (`claude/mvp-rev6-rls` @ b17a6d61). Ronda 3: segunda vuelta de REV-6 (@ 75712d14,
-  «aprobado con observaciones»), R6-08 y R6-09.
+  «aprobado con observaciones»), R6-08 y R6-09. Ronda 4: tercera pasada (@ f62b8dcb, aprobado), R6-10 y R6-11.
 - Peldaño de evidencia: `TESTED`. Los tests dirigidos pasan con PostgreSQL 16 real (Testcontainers) y `SET LOCAL ROLE
   svc_<servicio>`, y la regresión de los 4 módulos pasa. Nada se ejercitó por HTTP con el servicio desplegado.
 
@@ -27,6 +27,10 @@
 | H6.S4.M1–M3, M5 | R6-06.1 (afirmación de rol), propuesta (R6-06.2/3/4, R6-05), este reporte, R6-07 registrado | — | ver abajo |
 | H6.S6.M1 | **R6-08**: subir la calificación no aleja la próxima revisión del analista (`proxima = min(vigente, ahora + meses)`); ATQ-11 permanente | rojo con 8476fa73 (`but was: 2027-06-02`) / verde | `evidencia/rev6-r608-r609-cumplimiento.txt` |
 | H6.S6.M2 | **R6-09**: quien tiene una diligencia COMPLETA de un revisor puede declararse PEP; se abre una REFORZADA nueva EN_PROCESO y la terminada no se toca; ATQ-12 permanente | rojo (`R-UIF-10: falta segunda revisión independiente`) / verde | ídem |
+| H6.S7.M1–M2 | **R6-10**: CU-02 y CU-03 leen la calificación vigente con candado por persona y `FOR UPDATE`; dos declaraciones PEP simultáneas (x10) ya no fallan | rojo con 81660253 (violación de `ex_calificacion_vigente`) / verde | `evidencia/rev6-r610-r611-cumplimiento.txt` |
+| H6.S7.M3 | Carrera CU-02 × CU-03 (x10): la diligencia del analista no baja | verde; **también verde sin el arreglo** (guarda de regresión) | ídem |
+| H6.S7.M4 | **R6-11**: CU-02 eleva solo la diligencia vigente en curso; si está terminada abre una nueva; `elevarTipo` eliminado | rojo (`R-UIF-10: falta segunda revisión independiente`) / verde | ídem |
+| H6.S7.M5 | Regresión forzada de cumplimiento (16 + 345, 0 fallos) | `./gradlew --rerun-tasks …` | `evidencia/regresion.txt` |
 | H6.S6.M3 | Regresión forzada (`--rerun-tasks`) de los 4 módulos | `./gradlew --rerun-tasks --continue …` | `evidencia/regresion.txt` |
 | H5.M1 / H6.S5.M1 | Regresión única de los 4 módulos | `./gradlew --continue …` | `evidencia/regresion.txt` |
 | H5.M2 / H6.S5.M2 | Push y aviso a la orquestadora | `git push` | salida pegada en §Evidencia |
@@ -120,8 +124,12 @@ $ git push   →   842a7b16..1b985bda  claude/mvp-ejec6-rls-otros-servicios -> c
 - `debida_diligencia` en `CONTINUA` y declaración PEP: no se baja, pero no se probó si el trigger `tg_ddd_pep` acepta
   `CONTINUA` como cumplimiento de REFORZADA.
 - R6-09 con una diligencia menor EN CURSO (se eleva solo esa fila): no tiene prueba propia; ATQ-12 cubre la terminada.
-- Concurrencia entre `vigenteDe` y `cerrarVigente` en la recalificación (lectura y luego escritura sin bloqueo; el
-  EXCLUDE impide dos vigentes): no ejercitada.
+- Carrera CU-02 × CU-03: la prueba (x10) pasa con y sin el arreglo; la ventana es demasiado chica para provocarla. El
+  arreglo para ese caso se sostiene por diseño (`FOR UPDATE` + candado compartido), no por una prueba que lo distinga.
+- Por HTTP, la violación del EXCLUDE ya se traducía a 409 `AP-BD-04` (`plataforma/.../FallaDeLaBase.java:84` +
+  `ManejadorGlobalDeErrores:146`); el «500» de ATQ-15 era la excepción cruda en la prueba de caso de uso. Con la
+  serialización, la carrera ya no llega a la base. No se ejercitó por HTTP.
+- Ronda 4 solo re-corrió cumplimiento: los otros 3 módulos no cambiaron desde la regresión forzada de la ronda 3.
 
 ## Desvíos del plan
 

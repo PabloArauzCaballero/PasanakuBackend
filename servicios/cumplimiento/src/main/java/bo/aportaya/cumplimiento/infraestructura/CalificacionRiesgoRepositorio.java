@@ -21,8 +21,27 @@ import org.springframework.stereotype.Component;
 @Component
 public class CalificacionRiesgoRepositorio {
 
+    /**
+     * La vigente, para CAMBIARLA dentro de esta transaccion (REV-6 R6-10). Dos cosas, porque cubren casos distintos:
+     * <ul>
+     *   <li>un candado consultivo por persona, que serializa tambien cuando todavia no hay vigente (dos primeras
+     *       declaraciones simultaneas: sin fila no hay nada que FOR UPDATE pueda bloquear);
+     *   <li>{@code FOR UPDATE} sobre la vigente, que bloquea a cualquiera que la cierre por otro camino.
+     * </ul>
+     * Lo usan CU-02 y CU-03: quien llega segundo espera y lee lo que dejo el primero, en vez de decidir con un dato
+     * viejo (y bajar la diligencia que el otro acababa de subir) o chocar con el EXCLUDE. Muere con la transaccion.
+     */
+    public Optional<Calificacion> vigenteParaCambiar(DSLContext dsl, UUID usuarioId) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "calificacion_riesgo:" + usuarioId);
+        return leerVigente(dsl, usuarioId, true);
+    }
+
     public Optional<Calificacion> vigenteDe(DSLContext dsl, UUID usuarioId) {
-        Record fila = dsl.select(
+        return leerVigente(dsl, usuarioId, false);
+    }
+
+    private Optional<Calificacion> leerVigente(DSLContext dsl, UUID usuarioId, boolean paraCambiar) {
+        var consulta = dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("nivel", String.class),
                         DSL.field("nivel_dd_requerido", String.class),
@@ -30,8 +49,8 @@ public class CalificacionRiesgoRepositorio {
                         DSL.field("proxima_revision", LocalDate.class))
                 .from(DSL.table(DSL.name("cumplimiento", "calificacion_riesgo_cliente")))
                 .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
-                .and(DSL.field("vigente_hasta").isNull())
-                .fetchOne();
+                .and(DSL.field("vigente_hasta").isNull());
+        Record fila = paraCambiar ? consulta.forUpdate().fetchOne() : consulta.fetchOne();
         return Optional.ofNullable(fila)
                 .map(f -> new Calificacion(
                         f.get("id", UUID.class),
