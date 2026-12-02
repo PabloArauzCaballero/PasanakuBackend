@@ -87,8 +87,10 @@ class CU25RolRealTest extends BaseDeGarantia {
 
     private int subsanados(UUID expediente) {
         return contar(
-                "SELECT count(*)::int FROM garantia.historial_estado_incumplimiento"
-                        + " WHERE registro_id = ? AND estado_nuevo = 'SUBSANADO'",
+                """
+                SELECT count(*)::int FROM garantia.historial_estado_incumplimiento
+                 WHERE registro_id = ? AND estado_nuevo = 'SUBSANADO'
+                """,
                 expediente);
     }
 
@@ -260,12 +262,29 @@ class CU25RolRealTest extends BaseDeGarantia {
                         .isEqualTo("AP-CU25-05"));
         // Y escribir en registro_incumplimiento tampoco puede: la politica de lectura por titular no le da escritura
         // (WITH CHECK solo para privilegiados o sistema). Se intenta clonar su propia fila con otro id y otro codigo.
-        String escritura = rechazaLaBase(
-                "SET LOCAL ROLE svc_garantia; SELECT set_config('app.rol', 'PARTICIPANTE', true);"
-                        + " SELECT set_config('app.usuario_id', '" + i.imputado() + "', true);"
-                        + " INSERT INTO garantia.registro_incumplimiento SELECT (jsonb_populate_record(r,"
-                        + " jsonb_build_object('id', gen_random_uuid(), 'codigo_expediente', 'EXP-YO-' || substr(md5(random()::text), 1, 6)))).*"
-                        + " FROM garantia.registro_incumplimiento r WHERE r.id = '" + i.expedienteId() + "'");
+        String escritura;
+        try {
+            transaccion.execute(t -> {
+                dsl.execute("SET LOCAL ROLE svc_garantia");
+                dsl.execute("SELECT set_config('app.rol', 'PARTICIPANTE', true)");
+                dsl.execute("SELECT set_config('app.usuario_id', ?, true)", i.imputado().toString());
+                dsl.execute(
+                        """
+                        INSERT INTO garantia.registro_incumplimiento
+                        SELECT (jsonb_populate_record(r, jsonb_build_object(
+                                    'id', gen_random_uuid(),
+                                    'codigo_expediente', 'EXP-YO-' || substr(md5(random()::text), 1, 6)))).*
+                          FROM garantia.registro_incumplimiento r
+                         WHERE r.id = ?
+                        """,
+                        i.expedienteId());
+                t.setRollbackOnly();
+                return null;
+            });
+            escritura = "";
+        } catch (RuntimeException e) {
+            escritura = raizDe(e);
+        }
         assertThat(escritura).contains("row-level security");
     }
 }
