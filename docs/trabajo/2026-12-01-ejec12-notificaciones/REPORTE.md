@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 39 / 44 — 88,6 %.** (H8 — REV-12 2.ª pasada + B-58 — cerrado en la NUBE el 2026-12-02: R12-17, R12-16, R12-14, R12-15 y avisos con grupo/periodo de B-58, regresión 269/0 y `ci_pasos.sh` «FALLOS: ninguno». B-58 está probado contra el DOBLE del pacto v2, no contra aportes real (EJEC-8 no está en esta rama). Las 5 restantes siguen `BLOQUEADO (DECISION_REQUIRED)`.)
+> **AVANCE: 41 / 52 — 78,8 %.** (H9 — REV-12 3.ª pasada, relevo c en la NUBE el 2026-12-02, EN CURSO: R12-18 corregido de raíz (un oyente por tópico) y 10/10 corridas verdes; faltan R12-20, R12-21, R12-19 (registro) y la regresión + CI. El total subió de 44 a 52 por las 8 microtareas de H9. Las 5 `BLOQUEADO (DECISION_REQUIRED)` siguen igual.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -30,6 +30,8 @@
 
 | ID | Qué se logró (observable) | Comando de verificación | Resultado |
 |---|---|---|---|
+| H9.S1.M1 | R12-18: `ColaMuertaSinAutoCreateKafkaTest` con un `@KafkaListener` (y `groupId`) por tópico: el tópico CON DLT avanza aunque el SIN DLT esté trabado, en cualquier orden de lote. Causa (INFORME REV-12 §3): un solo consumidor para los dos tópicos; cada fallo de publicación en la DLT inexistente re-buscaba TODAS las particiones del lote. Sin tocar timeouts, reintentos ni aserciones | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks` | PASS (`fb9a3ae79`) |
+| H9.S1.M2 | 10 corridas seguidas con `--rerun-tasks` | bucle de 10 × el comando anterior | PASS 10/10, ~15 s cada una, 0 re-búsquedas de la partición CON DLT emparejadas con el SIN DLT → `evidencia/H9-S1-M2-r1218-diez-corridas.txt` |
 | H2.S1.M1 | Causa de B-28 demostrada: Spring Boot 3.5 pide `ObjectProvider<RecordInterceptor<Object,Object>>` y el bean era `<String,String>`; dentro del listener el MDC llegaba `null\|null` | `./gradlew :plataforma:comun-mensajeria:test --tests "*TrazaKafkaTest*"` (antes del fix) + `javap -v` de `KafkaAnnotationDrivenConfiguration` | FAIL esperado → `evidencia/H2-b28-traza-kafka.txt` |
 | H2.S1.M2 | El `trace_id`/`correlation_id` del evento llega al MDC del hilo de todo `@KafkaListener` | `./gradlew :plataforma:comun-mensajeria:test --tests "*TrazaKafka*"` | PASS (3/3) → `evidencia/H2-b28-traza-kafka.txt` |
 | H3.S1.M1 | Un mensaje que falla siempre termina en `<tópico>.DLT` con su `trace_id` y la cabecera `kafka_dlt-original-topic`, tras exactamente 1 + `maximo` intentos | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaKafkaTest*"` | PASS; rojo con el manejador viejo (DLT vacía) → `evidencia/H3-b13-cola-muerta.txt` |

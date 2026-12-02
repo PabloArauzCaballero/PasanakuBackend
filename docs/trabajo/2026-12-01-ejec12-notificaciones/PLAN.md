@@ -248,8 +248,8 @@ un oyente (un `groupId`, un contenedor) por tópico, que es lo que la prueba que
 ### H9.S1 — R12-18 (Media): prueba determinista
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H9.S1.M1 | `ColaMuertaSinAutoCreateKafkaTest`: un `@KafkaListener` con su `groupId` por tópico; las aserciones y los topes, intactos | el tópico CON DLT avanza aunque el SIN DLT esté trabado, en cualquier orden de lote | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks` verde | TODO |
-| H9.S1.M2 | Diez corridas seguidas | 10/10 verdes | bucle de 10 × el comando de M1, salida pegada | TODO |
+| H9.S1.M1 | `ColaMuertaSinAutoCreateKafkaTest`: un `@KafkaListener` con su `groupId` por tópico; las aserciones y los topes, intactos | el tópico CON DLT avanza aunque el SIN DLT esté trabado, en cualquier orden de lote | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks` verde | HECHO (`fb9a3ae79`; verde 1/1, y las 10 de M2) |
+| H9.S1.M2 | Diez corridas seguidas | 10/10 verdes | bucle de 10 × el comando de M1, salida pegada | HECHO (`evidencia/H9-S1-M2-r1218-diez-corridas.txt`: 10/10, 0 re-búsquedas de CON DLT emparejadas con el SIN DLT) |
 
 ### H9.S2 — R12-20 (Baja): la frase del producto
 | ID | Microtarea | CA | DoD | Estado |
