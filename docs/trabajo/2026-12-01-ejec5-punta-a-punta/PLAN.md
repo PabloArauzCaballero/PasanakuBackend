@@ -60,7 +60,7 @@ PASS/FAIL/BLOCKED con su request/response y, en los FAIL, la reproducción con `
 | H1.S1.M2 | P2 organizador habilitado (habilitación básica + activar rol) y `POST /grupos` (CU-20) · inválido: `cupos: 2` → 400 | grupo creado y `ABIERTO_A_INSCRIPCION` | recorrido `--hasta 2` | HECHO (P2 PASS) |
 | H1.S1.M3 | P3 participantes se unen hasta ≥75 % (CU-68/69) · inválido: iniciar con <75 % | cupos ocupados ≥75 % | recorrido `--hasta 3` | HECHO (P3 PASS) |
 | H1.S1.M4 | P4 `POST /grupos/{id}/inicio` + sorteo CU-60 (compromiso + revelación) · inválido: revelar dos veces / sin compromiso | turnos creados; verificación pública coincide | recorrido `--hasta 4` | A MEDIAS — inicio, compromiso, revelación y turnos PASS; la verificación pública FALLA (bug de grupos `/grupos/sorteos/{id}/paquete` → 422 AP-DOM-01) |
-| H1.S1.M5 | P5 aportes CU-21 con `Idempotency-Key` por QR_INTEROP para todos los cupos del periodo · duplicado · inválido sin clave · asientos debe=haber desde el mayor | 1 asiento por aporte, Σdebe=Σhaber; duplicado no crea filas | recorrido `--hasta 5` + consultas de cuadre | HECHO contra doble de apertura de periodo (P5 PASS; P5·apertura FAIL registrado) |
+| H1.S1.M5 | P5 aportes CU-21 con `Idempotency-Key` por QR_INTEROP para todos los cupos del periodo · duplicado · inválido sin clave · asientos debe=haber desde el mayor | 1 asiento por aporte, Σdebe=Σhaber; duplicado no crea filas | recorrido `--hasta 5` + consultas de cuadre | HECHO — real, sin doble (corregido en H3.S1.M1: la 1.ª vuelta usaba un doble innecesario) |
 | H1.S1.M6 | P6 cuenta bancaria registrada y verificada (CU-18), `POST /entregas/pozo-completo` → autorización → ejecución → `POST /desembolsos` (CU-28) · inválido: desembolso a cuenta sin verificar / autorizar dos veces | orden de desembolso emitida | recorrido completo | HECHO (P6 PASS, contra doble de tiempo del enfriamiento; acreditación BLOCKED por diseño) |
 | H1.S1.M7 | Segunda corrida completa: misma tabla de veredictos | tabla idéntica | `diff` de las tablas | HECHO (evidencia/diff-tablas.txt) |
 
@@ -75,7 +75,31 @@ PASS/FAIL/BLOCKED con su request/response y, en los FAIL, la reproducción con `
 | H2.S1.M1 | REPORTE.md (avance primero, tabla paso→veredicto, asientos con su suma, consulta de cuadre, bugs con clase) | las tres secciones + evidencia | `python3 .claude/hooks/report_gate.py --self-test` y lectura | HECHO |
 | H2.S1.M2 | Commit + push a `claude/mvp-ejec5-punta-a-punta` y aviso a la orquestadora | SHA en remoto | `git ls-remote origin claude/mvp-ejec5-punta-a-punta` | HECHO (`7086e060` en el remoto) |
 
+## H3 — Segunda vuelta: correcciones de REV-5 (`docs/trabajo/2026-12-01-rev5-punta-a-punta/INFORME.md`, rama `claude/mvp-rev5-punta-a-punta` @ 9684980b)
+**CA:** Dado el INFORME de REV-5, cuando se re-corre stack + recorrido desde un clon limpio, entonces cada hallazgo Alta/Media/Baja
+queda corregido o registrado con su evidencia, y el recorrido sale 0 solo si todo coincide con los fallos conocidos.
+**DoD:** `--bajar` + arranque sin `servicios.yml` RC 0 · dos corridas RC 0 con tablas normalizadas iguales · REPORTE actualizado.
+**Estado:** EN CURSO (falta el push y el aviso)
+
+### H3.S1 — Correcciones
+**CA:** cada R5-xx tiene su cambio o su registro. **DoD:** evidencia/stack-arranque.txt y evidencia/diff-tablas.txt. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | R5-01: quitar el doble de apertura; P5 paga la cuota 1 que crea `grupo_iniciado` con el periodo como lo deja el producto; tramo P7 del periodo 2 | P5 PASS sin `UPDATE`; P7 informa el código real | recorrido | HECHO (P5 PASS real; P7 FAIL `AP-CU21-04`) |
+| H3.S1.M2 | R5-02/08c/e: el guion genera `servicios.yml` (también en `--bajar`), falla si NGINX ≠ 200 y prueba la idempotencia de semillas por conteo de filas | arranque desde clon sin `servicios.yml` RC 0 | `ciclo_central_stack.sh --bajar && ciclo_central_stack.sh` | HECHO (RC_BAJAR=0, «filas … 1846 · despues = 1846», RC=0) |
+| H3.S1.M3 | R5-03: NGINX conserva el `X-Request-Id` entrante (map + directiva en `despliegue/nginx/aportaya.conf`) y el recorrido verifica la traza en aportes, en la cabecera Kafka y en el consumo de nucleo-financiero | la traza del cliente llega a aportes y a Kafka | paso «Traza» | HECHO (aportes sí, Kafka sí; nucleo no → B5 registrado) |
+| H3.S1.M4 | R5-04: peldaño bajado a TESTED (sin caída de servicio de negocio, duplicado de mensaje Kafka ni reversa) | el REPORTE no dice VERIFIED | lectura | HECHO |
+| H3.S1.M5 | R5-05: el cuadre compara el MAYOR contra el contrato del grupo y el pozo de entregas contra el mayor; pozo fuera del mayor registrado | Cuadre PASS con las tres cifras | recorrido | HECHO |
+| H3.S1.M6 | R5-06/07: teléfonos en rango no asignable `+591001…`; `huellaDispositivo` enmascarada | 0 teléfonos/huellas en claro | barrido `grep` | HECHO |
+| H3.S1.M7 | R5-08a/b/d: salida 0 solo si todo coincide con `ESPERADOS`, ≠0 si algo cambia; `--evidencia` por argumento | RC 0 en dos corridas | recorrido ×2 | HECHO |
+| H3.S1.M8 | R5-11: P1–P3 marcados «contra doble (buzón, S3)» y niveles de los dobles: OTP equivocado, OTP reusado, S3 fuera de la red y recuperación | P1 PASS con los niveles | recorrido | HECHO |
+| H3.S1.M9 | R5-09: diff de tablas con el comando y la normalización pegados | `rc=0` del diff | evidencia/diff-tablas.txt | HECHO |
+| H3.S1.M10 | Push y aviso a la orquestadora | SHA en remoto | `git ls-remote origin claude/mvp-ejec5-punta-a-punta` | TODO |
+
 ## Cambios al plan durante la ejecución (regla 20.6.7)
+- **REV-5 (segunda vuelta):** la 1.ª vuelta afirmó que el ciclo se cortaba en la apertura del periodo 1 y usó un doble para «abrirlo».
+  Era falso: la cuota 1 la crea `grupo_iniciado` y se paga con el periodo `PROGRAMADO`. Se quitó el doble (H3.S1.M1).
 - **Orden P4/P5:** el sorteo exige la primera cuota cobrada (`AP-CU60-11`, R-GRP-20). P4 se partió en **P4a** (inicio) y
   **P4b** (sorteo), con P5 (aportes) en el medio. El orden del pedido (sorteo antes del aporte) no lo admite el sistema.
 - **Participantes:** las cuentas sembradas `+59171000002/3` llegan al tope de grupos tras pocas corridas (`AP-CU69-15`); para que

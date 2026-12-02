@@ -60,7 +60,7 @@ OPERADORES = {
     "tesoreria": ("OPCICLOTES", "+59100009104", "TESORERIA"),
 }
 CLAVES_SENSIBLES = ("telefono", "correo", "nombre", "apellido", "documento", "numerocuenta", "numero", "titular",
-                    "token", "contrasena", "credencial", "valor", "codigo_otp", "otp", "cobroqr", "contenido", "destino")
+                    "token", "contrasena", "credencial", "huella", "valor", "codigo_otp", "otp", "cobroqr", "contenido", "destino")
 
 
 # ---------------------------------------------------------------------------------------- evidencia --
@@ -303,13 +303,23 @@ CTX: dict = {}
 def alta(prep: dict, quien: str) -> dict:
     """CU-01: OTP de correo (doble del buzon) + alta con documento + las cinco fotos. Devuelve tel, uid, verificacion."""
     marca = secrets.token_hex(3)
-    tel = "+5916" + f"{secrets.randbelow(10**7):07d}"
+    tel = "+591001" + f"{secrets.randbelow(10**5):05d}"   # rango NO asignable (+5910...), como los operadores
     correo = f"ciclo.{marca}@ejemplo.invalid"
     r = http("POST", "/usuarios/verificaciones/correo", cuerpo={"correo": correo}, idem=True, etiqueta=f"CU-01 pedir OTP ({quien})")
     vid = r["verificacionId"]
     codigo = otp_de_alta(correo, vid)
     B.linea("  (doble del buzon: OTP recuperado del HMAC local, no se imprime)")
-    http("POST", f"/usuarios/verificaciones/correo/{vid}/confirmacion", cuerpo={"correo": correo, "codigo": codigo}, etiqueta="CU-01 confirmar OTP")
+    if "otp_invalido" not in CTX:
+        # Nivel INVALIDO del doble del buzon: un codigo que no es el emitido no confirma el correo.
+        malo = f"{(int(codigo) + 1) % 1_000_000:06d}"
+        CTX["otp_invalido"] = http("POST", f"/usuarios/verificaciones/correo/{vid}/confirmacion", cuerpo={"correo": correo, "codigo": malo},
+                                   etiqueta="INVALIDO OTP equivocado (doble del buzon)")
+    conf = http("POST", f"/usuarios/verificaciones/correo/{vid}/confirmacion", cuerpo={"correo": correo, "codigo": codigo}, etiqueta="CU-01 confirmar OTP")
+    if "otp_limite" not in CTX:
+        # Nivel LIMITE: el mismo codigo, ya consumido, no confirma dos veces.
+        CTX["otp_limite"] = http("POST", f"/usuarios/verificaciones/correo/{vid}/confirmacion", cuerpo={"correo": correo, "codigo": codigo},
+                                 etiqueta="LIMITE OTP ya consumido (doble del buzon)")
+    CTX.setdefault("otp_ok", conf)
     vence = (dt.date.today() + dt.timedelta(days=3 * 365)).isoformat()
     cuerpo = {"telefonoE164": tel, "nombres": "Ciclo", "apellidos": f"Sintetico {marca}", "fechaNacimiento": "1994-05-20",
               "contrasena": prep["clave"], "correo": correo, "verificacionCorreoId": vid, "canalVerificacion": "CORREO",
@@ -324,6 +334,23 @@ def alta(prep: dict, quien: str) -> dict:
     est = http("GET", f"/usuarios/{uid}/verificacion", cabeceras=cab, etiqueta="estado KYC")
     return {"tel": tel, "uid": uid, "correo": correo, "ver": est.get("verificacionId"), "cab": cab,
             "nombre": f"{cuerpo['nombres']} {cuerpo['apellidos']}", "doc": cuerpo["documento"]["numero"]}
+
+
+def esperar_s3(tope_s: float = 120) -> None:
+    """Condicion real de 'el almacen volvio': el bucket responde por HTTP en la IP del contenedor (no un tiempo fijo)."""
+    ip = subprocess.run(["docker", "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}", "aportaya-s3-doble"],
+                        capture_output=True, text=True).stdout.strip()
+    fin = time.time() + tope_s
+    while time.time() < fin:
+        try:
+            with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"http://{ip}:9000/aportaya-archivos", timeout=3) as r:
+                if r.status == 200:
+                    B.linea(f"  almacen S3 de vuelta (bucket responde 200 en {ip}:9000)")
+                    return
+        except (urllib.error.URLError, OSError):
+            pass
+        time.sleep(1)
+    raise RuntimeError("el doble S3 no volvio a responder")
 
 
 def subir_fotos(p: dict) -> None:
@@ -348,6 +375,24 @@ def paso1_alta_y_kyc(prep: dict) -> None:
     # INVALIDO 1: aprobar ANTES de subir las fotos (AP-CU01-09 «faltan fotos»).
     inv = http("POST", f"/identidad/verificaciones/{n['ver']}/decision", token=CTX["tok_cum"], cuerpo={"decision": "APROBAR"}, idem=True,
                etiqueta="INVALIDO aprobar sin fotos")
+    # Nivel INVALIDO del doble S3 = caida del dependido: con el almacen apagado la foto no se guarda y no hay 500 ni traza.
+    # Se DESCONECTA de la red (no se detiene): el doble guarda en memoria y detenerlo borraria los buckets que identidad crea al
+    # arrancar; un MinIO real con volumen no los pierde. Para el servicio, el almacen deja de existir igual.
+    subprocess.run(["docker", "network", "disconnect", "aportaya-interna", "aportaya-s3-doble"], capture_output=True)
+    caido = http("POST", f"/usuarios/{n['uid']}/documentos", cabeceras=n["cab"], idem=True,
+                 multipart=({"cara": "ANVERSO"}, ("anverso.png", png_sintetico(1), "image/png")), etiqueta="INVALIDO almacen S3 fuera de la red (caida del dependido)")
+    subprocess.run(["docker", "network", "connect", "--alias", "minio", "aportaya-interna", "aportaya-s3-doble"], capture_output=True)
+    esperar_s3()
+    # Recuperacion medida con la operacion real: la misma cara hasta que identidad la guarde (la JVM cachea el fallo de DNS ~10 s).
+    t0, rec = time.time(), None
+    while time.time() - t0 < 90:
+        rec = http("POST", f"/usuarios/{n['uid']}/documentos", cabeceras=n["cab"], idem=True,
+                   multipart=({"cara": "ANVERSO"}, ("anverso.png", png_sintetico(1), "image/png")), etiqueta="recuperacion tras volver el almacen")
+        if rec.estado == 201:
+            break
+        time.sleep(2)
+    CTX["s3_recuperacion_s"] = round(time.time() - t0, 1) if rec and rec.estado == 201 else None
+    B.linea(f"  identidad vuelve a guardar fotos {CTX['s3_recuperacion_s']} s despues de volver el almacen")
     subir_fotos(n)
     # INVALIDO 2: decide una PARTICIPANTE (sin VERIFICACION_RESOLVER) -> 403.
     tok_p, _ = ingresar("+59171000002", prep["clave"], prep["huella"], etiqueta="sesion participante sembrada")
@@ -357,11 +402,19 @@ def paso1_alta_y_kyc(prep: dict) -> None:
     fila = sql(f"SELECT estado, revisada_por IS NOT NULL FROM identidad.verificacion_kyc WHERE id = '{n['ver']}'")
     nivel = uno(f"SELECT nivel_kyc || '/' || estado FROM identidad.usuario WHERE id = '{n['uid']}'")
     B.linea(f"  base: verificacion_kyc(estado, revisada_por)={fila} usuario(nivel_kyc/estado)={nivel}")
-    inval_ok = inv.estado == 422 and inv.get("codigo") == "AP-CU01-09" and inv2.estado == 403
+    oi, ol = CTX["otp_invalido"], CTX["otp_limite"]
+    # El codigo reusado responde 200 «verificada» (idempotente: no hay un segundo efecto) -> se registra, no decide el veredicto.
+    # Con el almacen fuera de la red la respuesta es 422 AP-DOM-01 o 504 del gateway segun cuanto tarde la resolucion: lo que se exige
+    # es que NO guarde, que no sea 500 y que no filtre detalle; el codigo exacto queda en la evidencia.
+    caida_ok = caido.estado in (422, 503, 504) and "detalle" not in str(caido.cuerpo).lower().replace("\"detalle\": {}", "")
+    inval_ok = (inv.estado == 422 and inv.get("codigo") == "AP-CU01-09" and inv2.estado == 403 and oi.estado == 422 and caida_ok)
     if ok.estado == 200 and ok.get("estado") == "APROBADA" and inval_ok:
-        B.veredicto("P1", "PASS", f"alta {n['uid'][:8]}… APROBADA ({nivel}); invalidos: sin fotos {inv.estado} {inv.get('codigo')}, participante {inv2.estado}")
+        B.veredicto("P1", "PASS", f"[real; buzon y S3 contra doble] alta {n['uid'][:8]}… APROBADA ({nivel}); invalidos: sin fotos {inv.estado} "
+                    f"{inv.get('codigo')}, participante {inv2.estado}; buzon: OTP equivocado {oi.estado} {oi.get('codigo')}, OTP reusado "
+                    f"{ol.estado} (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver")
     else:
-        B.veredicto("P1", "FAIL", f"aprobar={ok.estado} {ok.get('estado')} · sin fotos={inv.estado} {inv.get('codigo')} · participante={inv2.estado}")
+        B.veredicto("P1", "FAIL", f"aprobar={ok.estado} {ok.get('estado')} · sin fotos={inv.estado} {inv.get('codigo')} · participante={inv2.estado}"
+                    f" · OTP equivocado={oi.estado} · OTP reusado={ol.estado} · S3 apagado={caido.estado}")
         if ok.estado != 200:
             raise Detener()
 
@@ -389,12 +442,13 @@ def paso2_organizador_y_grupo(prep: dict) -> None:
         raise Detener()
     gid = r["grupoId"]
     CTX["grupo"] = gid
+    CTX["monto_aporte"] = grupo["montoAporte"]["monto"]
     estado = esperar(f"SELECT estado FROM grupos.grupo WHERE id = '{gid}'", lambda v: v == "ABIERTO_A_INSCRIPCION", 60)
     det = http("GET", f"/grupos/{gid}/detalle", token=tok, etiqueta="detalle del grupo")
     CTX["reglamento"] = (det.get("reglamento") or {}).get("hash")
     B.linea(f"  base: grupo.estado={estado}")
     if estado == "ABIERTO_A_INSCRIPCION" and inv.estado == 400 and rol.estado == 200:
-        B.veredicto("P2", "PASS", f"organizador habilitado (rol {rol.get('activo')}), grupo {gid[:8]}… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> {inv.estado}")
+        B.veredicto("P2", "PASS", f"[real; la persona viene de P1] organizador habilitado (rol {rol.get('activo')}), grupo {gid[:8]}… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> {inv.estado}")
     else:
         B.veredicto("P2", "FAIL", f"grupo.estado={estado} (esperado ABIERTO_A_INSCRIPCION tras la saga grupo_creado->tarifas); "
                     f"invalido={inv.estado}; rol={rol.estado}")
@@ -440,7 +494,7 @@ def paso3_participantes(prep: dict) -> None:
     oc, tot = (int(x) for x in ocup.split("/"))
     inv = CTX["invalido_inicio"]
     if tot and oc * 4 >= tot * 3 and inv.estado == 422 and inv.get("codigo") == "AP-CU69-16":
-        B.veredicto("P3", "PASS", f"cupos ocupados {ocup} (>= 75 %); invalido iniciar con menos -> {inv.estado} {inv.get('codigo')}")
+        B.veredicto("P3", "PASS", f"[real; altas con buzon y S3 contra doble] cupos ocupados {ocup} (>= 75 %); invalido iniciar con menos -> {inv.estado} {inv.get('codigo')}")
     else:
         B.veredicto("P3", "FAIL", f"cupos ocupados {ocup}; invalido inicio -> {inv.estado} {inv.get('codigo')}")
         if not (tot and oc * 4 >= tot * 3):
@@ -460,6 +514,7 @@ def paso4_inicio(prep: dict) -> None:
         if d.get("reglamentoPendienteDeAceptar") or d.get("debeFirmar"):
             http("POST", f"/grupos/{gid}/reglamento/firma", token=tk, cuerpo={"hashReglamento": (d.get("reglamento") or {}).get("hash"),
                  "aceptaReglamento": True}, etiqueta="CU-69 acepta la version N+1")
+    CTX["cupos_ini"] = ini.get("cuposTotales")
     periodos = sql(f"SELECT id, numero, estado FROM grupos.periodo WHERE grupo_id = '{gid}' ORDER BY numero")
     CTX["periodos"] = [f[0] for f in periodos]
     B.linea(f"  base: periodos={[(f[1], f[2]) for f in periodos]}")
@@ -481,23 +536,19 @@ def paso5_aportes(prep: dict) -> None:
     gid, per = CTX["grupo"], CTX["periodos"][0]
     tok_adm, _ = ingresar(prep["ops"]["admin"][0], prep["clave"], prep["huella"], prep["ops"]["admin"][1], etiqueta="sesion ADMIN_PLATAFORMA")
     CTX["tok_adm"] = tok_adm
-    # REAL: con el periodo como lo deja el inicio (PROGRAMADO), aportes se niega a generar obligaciones.
-    real = http("POST", f"/aportes/periodos/{per}/obligaciones", token=tok_adm, idem=True, etiqueta="CU-21 generar (periodo como queda hoy)")
+    # La cuota 1 la crea aportes al consumir grupos.grupo_iniciado (CU21AbrirPrimeraCuota, R-GRP-20) y se paga con el periodo
+    # tal como lo deja el producto (PROGRAMADO admite pago: ConsultasRepositorio.periodoAdmitePago). Sin dobles.
     est_per = uno(f"SELECT estado FROM grupos.periodo WHERE id = '{per}'")
-    if real.estado == 422 and real.get("codigo") == "AP-CU21-04":
-        B.veredicto("P5·apertura", "FAIL", f"PRODUCT_BUG: el periodo 1 queda {est_per} y NINGUN servicio, trabajo ni regla del esquema lo pasa a "
-                    f"ABIERTO; generar obligaciones -> 422 AP-CU21-04 (X-Request-Id={real.traza}). Sigue CONTRA DOBLE del reloj de grupos")
-        # DOBLE DECLARADO (regla 65) del reloj de grupos que falta: hace SOLO la transicion que ese trabajo haria al llegar la fecha.
-        sql(f"UPDATE grupos.periodo SET estado = 'ABIERTO' WHERE id = '{per}' AND estado = 'PROGRAMADO'")
-        nuevo_est = uno(f"SELECT estado FROM grupos.periodo WHERE id = '{per}'")
-        B.linea(f"  DOBLE reloj de grupos: periodo 1 PROGRAMADO -> {nuevo_est}")
-        CTX["contra_doble"] = True
-        inv_per2 = http("POST", f"/aportes/periodos/{CTX['periodos'][1]}/obligaciones", token=tok_adm, idem=True,
-                        etiqueta="INVALIDO del doble: periodo 2 sigue PROGRAMADO")
-        B.linea(f"  (nivel invalido del doble: periodo 2 -> {inv_per2.estado} {inv_per2.get('codigo')})")
-    gen = http("POST", f"/aportes/periodos/{per}/obligaciones", token=tok_adm, idem=True, etiqueta="CU-21 generar obligaciones")
-    gen2 = http("POST", f"/aportes/periodos/{per}/obligaciones", token=tok_adm, idem=True, etiqueta="generar OTRA vez (creadas=0)")
-    obls = {o["titularParticipanteId"]: o for o in (gen.get("obligaciones") or [])}
+    # Consistencia eventual: la cuota 1 nace cuando aportes consume grupos.grupo_iniciado. Se espera por condicion, no por tiempo.
+    t0 = time.time()
+    esperar(f"SELECT count(*) FROM aportes.obligacion_aporte WHERE grupo_id = '{gid}' AND periodo_id = '{per}' AND tipo = 'APORTE_PERIODICO'",
+            lambda v: v is not None and int(v) >= int(CTX["cupos_ini"]), 60)
+    B.linea(f"  la cuota 1 aparece en aportes {time.time() - t0:.1f} s despues del inicio (consumo de grupo_iniciado)")
+    filas_obl = sql(f"SELECT o.participante_id, o.id FROM aportes.obligacion_aporte o WHERE o.grupo_id = '{gid}' AND o.periodo_id = '{per}' "
+                    f"AND o.tipo = 'APORTE_PERIODICO'")
+    obls = {pid: {"obligacionId": oid} for pid, oid in filas_obl}
+    B.linea(f"  base (solo lectura): periodo 1 = {est_per}; obligaciones de la cuota 1 ya creadas por grupo_iniciado = {len(obls)}; "
+            "(GET /aportes/grupos/{id}/primera-cuota es solo para SERVICIO_GRUPOS: se lee la base)")
     part_por_usuario = dict(sql(f"SELECT usuario_id, id FROM grupos.participante WHERE grupo_id = '{gid}'"))
     marca_asientos = uno("SELECT coalesce(max(numero), 0) FROM nucleo_financiero.asiento_contable")
     pagos, dup, inv_canal, inv_sin_clave = [], None, None, None
@@ -547,11 +598,16 @@ def paso5_aportes(prep: dict) -> None:
             if uno("SELECT to_regclass('aportes.webhook_recibido')") else []
     estados = sql(f"SELECT o.id, o.estado, o.saldo_pendiente FROM aportes.obligacion_aporte o WHERE o.periodo_id = '{per}' ORDER BY o.id")
     B.linea(f"  base: obligaciones (estado, pendiente) = {[(e[1], e[2]) for e in estados]}")
+    CTX["traza_pago"] = pagos[0][2].traza if pagos else None
+    CTX["pago0"] = pagos[0][2].get("pagoId") if pagos else None
     # Mayor: los asientos nuevos (numero > marca) con debe/haber, y el cuadre por asiento.
     esperar(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE numero > {marca_asientos}",
             lambda v: v is not None and int(v) >= len(pagos), 45)
     CTX["marca_asientos_p5"] = marca_asientos
     asientos = mayor_desde(marca_asientos, "asientos generados por P5")
+    if dup is None:
+        B.veredicto("P5", "FAIL", f"no habia obligaciones de la cuota 1 que pagar (esperadas {CTX['cupos_ini']}) tras 60 s")
+        raise Detener()
     p0, pdup, oid0 = dup
     filas_pago = uno(f"SELECT count(*) FROM aportes.pago WHERE obligacion_id = '{oid0}'")
     B.linea(f"  duplicado: 1er pagoId={p0.get('pagoId')} 2do pagoId={pdup.get('pagoId')} esNuevo={pdup.get('esNuevo')} · filas aportes.pago de esa obligacion={filas_pago}")
@@ -559,15 +615,12 @@ def paso5_aportes(prep: dict) -> None:
     dup_ok = pdup.estado in (200, 201) and pdup.get("pagoId") == p0.get("pagoId") and pdup.get("esNuevo") is False and filas_pago == "1"
     cuadra = asientos and all(d == h for _, _, _, d, h in asientos)
     inval_ok = inv_canal.estado == 422 and inv_sin_clave.estado == 400
-    # nivel limite de la generacion: repetirla no crea nada nuevo (R-GRP-03) y devuelve el mismo calendario.
-    limite_ok = gen2.estado == 200 and gen2.get("creadas") == 0 and \
-        sorted(o["obligacionId"] for o in gen2.get("obligaciones") or []) == sorted(o["obligacionId"] for o in gen.get("obligaciones") or [])
-    det = (f"generar otra vez -> creadas={gen2.get('creadas')} mismo calendario={limite_ok}; "
+    limite_ok = len(estados) == len(pagos) and all(e[1] == "PAGADO" and e[2] == "0.00" for e in estados)
+    det = (f"[real, sin dobles salvo las pasarelas de dev del producto] periodo 1 {est_per}; cuota 1 creada por grupo_iniciado, "
+           f"{sum(1 for e in estados if e[1] == 'PAGADO')}/{len(estados)} obligaciones PAGADO en base; "
            f"{sum(1 for *_, pg in pagos if pg.estado in (200, 201))}/{len(CTX['miembros'])} aportes PAGADO; duplicado mismo pagoId "
            f"esNuevo={pdup.get('esNuevo')} filas={filas_pago}; {len(asientos)} asientos, cuadran={bool(cuadra)}; invalidos: canal QR "
            f"{inv_canal.estado} {inv_canal.get('codigo')}, sin clave {inv_sin_clave.estado}; avisos QR_INTEROP={[a.get('estado') or a.estado for a in avisos]}")
-    if CTX.get("contra_doble"):
-        det += " [CONTRA DOBLE de apertura de periodo]"
     B.veredicto("P5", "PASS" if (todos_ok and dup_ok and cuadra and inval_ok and limite_ok) else "FAIL", det)
     if not todos_ok:
         raise Detener()
@@ -716,22 +769,69 @@ def paso6_entrega_y_desembolso(prep: dict) -> None:
 
 
 def cuadre_final(prep: dict) -> None:
-    """Cuadre: todo asiento del mayor balanceado, y lo cobrado en el mayor para el grupo == pozo que entregas afirmo."""
+    """Cuadre (91.1.5): todo asiento balanceado, y lo que el MAYOR registra como cobrado para el periodo 1 == lo que el contrato del
+    grupo dice que se cobra (montoAporte x cupos al iniciar). El pozo de entregas se compara contra el mayor, no al reves."""
     B.linea("\n## Cuadre del mayor")
     consulta_descuadre = ("SELECT count(*) FROM (SELECT a.id FROM nucleo_financiero.asiento_contable a JOIN nucleo_financiero.movimiento_contable m "
                           "ON m.asiento_id = a.id GROUP BY a.id HAVING sum(m.debe) <> sum(m.haber)) x")
     desc = uno(consulta_descuadre)
     B.linea(f"  consulta: {consulta_descuadre}\n    -> asientos descuadrados en todo el mayor = {desc}")
     gid = CTX["grupo"]
+    # El asiento del aporte no guarda el pagoId (origen_id es otro id): el unico cruce disponible es la glosa del asiento. Brecha declarada.
     consulta = (f"SELECT coalesce(sum(m.haber), 0) FROM nucleo_financiero.asiento_contable a JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id "
                 f"JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id JOIN aportes.pago p ON a.glosa = 'Aporte cobrado, pago ' || p.id "
                 f"JOIN aportes.obligacion_aporte o ON o.id = p.obligacion_id WHERE a.origen_tipo = 'PAGO' AND c.codigo = '2.1.02' "
                 f"AND o.grupo_id = '{gid}' AND o.periodo_id = '{CTX['periodos'][0]}'")
-    cobrado = uno(consulta)
-    B.linea(f"  consulta: {consulta}\n    -> cobrado en el mayor (2.1.02, periodo 1) = {cobrado} · pozo afirmado por entregas/aportes = {CTX.get('pozo')}")
-    ok = desc == "0" and cobrado == CTX.get("pozo")
-    B.veredicto("Cuadre", "PASS" if ok else "FAIL", f"descuadrados={desc}; mayor {cobrado} == pozo {CTX.get('pozo')}")
+    mayor = uno(consulta)
+    esperado = f"{float(CTX['monto_aporte']) * int(CTX['cupos_ini']):.2f}"
+    B.linea(f"  consulta: {consulta}\n    -> cobrado segun el MAYOR (2.1.02, periodo 1) = {mayor}")
+    B.linea(f"    esperado por contrato = montoAporte {CTX['monto_aporte']} x cupos {CTX['cupos_ini']} = {esperado}")
+    B.linea(f"    pozo que afirmo entregas (lo calcula aportes desde obligacion_aporte, no desde el mayor) = {CTX.get('pozo')}")
+    ok = desc == "0" and mayor == esperado and CTX.get("pozo") == mayor
+    B.veredicto("Cuadre", "PASS" if ok else "FAIL", f"descuadrados={desc}; mayor {mayor} == contrato {esperado} == pozo de entregas {CTX.get('pozo')}")
 
+
+def paso7_periodo2(prep: dict) -> None:
+    """P7 · el periodo 2: nadie lo pasa a ABIERTO, y solo un periodo ABIERTO genera obligaciones (B1). Sin dobles: lo que de, se reporta."""
+    B.linea("\n## P7 · obligaciones del periodo 2 (sin dobles)")
+    per2 = CTX["periodos"][1]
+    est = uno(f"SELECT estado FROM grupos.periodo WHERE id = '{per2}'")
+    g = http("POST", f"/aportes/periodos/{per2}/obligaciones", token=CTX["tok_adm"], idem=True, etiqueta="CU-21 generar obligaciones del periodo 2")
+    if g.estado == 200 and g.get("obligaciones"):
+        g2 = http("POST", f"/aportes/periodos/{per2}/obligaciones", token=CTX["tok_adm"], idem=True, etiqueta="LIMITE generar otra vez")
+        B.veredicto("P7·periodo 2", "PASS" if g2.get("creadas") == 0 else "FAIL",
+                    f"periodo 2 {est}: {len(g['obligaciones'])} obligaciones (creadas={g.get('creadas')}); otra vez creadas={g2.get('creadas')}")
+    else:
+        B.veredicto("P7·periodo 2", "FAIL", f"PRODUCT_BUG B1: periodo 2 queda {est} y ningun servicio lo abre; generar -> {g.estado} "
+                    f"{g.get('codigo')} (trazaId={g.get('trazaId')})")
+
+
+def traza_de_punta_a_punta(prep: dict) -> None:
+    """98.5: el X-Request-Id que manda el cliente en el pago (1) llega al servicio que lo atiende, (2) viaja en la cabecera
+    trace_id del evento aportes.aporte_cobrado y (3) es la traza con la que nucleo-financiero registra el consumo de ESE pago.
+    El gateway no escribe log por pedido y grupos no registra la consulta de admisibilidad: esos saltos no se pueden ver por log."""
+    B.linea("\n## Traza del pago (X-Request-Id del cliente de punta a punta)")
+    t, pago = CTX.get("traza_pago"), CTX.get("pago0")
+    log_aportes = subprocess.run(["docker", "logs", "--since", "30m", "aportaya-aportes"], capture_output=True, text=True)
+    en_aportes = (log_aportes.stdout + log_aportes.stderr).count(t)
+    k = subprocess.run(["docker", "exec", "aportaya-kafka", "bash", "-c",
+                        "timeout 40 kafka-console-consumer --bootstrap-server kafka:9092 --topic aportaya.aportes.aporte_cobrado --from-beginning "
+                        "--property print.headers=true --timeout-ms 20000 2>/dev/null"], capture_output=True, text=True).stdout
+    linea_k = next((l for l in k.splitlines() if pago and pago in l), "")
+    trace_kafka = (linea_k.split("trace_id:")[1].split(",")[0] if "trace_id:" in linea_k else None)
+    log_nucleo = subprocess.run(["docker", "logs", "--since", "30m", "aportaya-nucleo-financiero"], capture_output=True, text=True)
+    consumo = next((l for l in (log_nucleo.stdout + log_nucleo.stderr).replace("%n", "\n").splitlines()
+                    if pago and f"(pago {pago})" in l), "")
+    traza_nucleo = consumo.split("traza=")[1].split(" ")[0] if "traza=" in consumo else None
+    B.linea(f"  X-Request-Id del pago = {t} · pagoId = {pago}")
+    B.linea(f"  (1) aportes: lineas con la traza = {en_aportes}")
+    B.linea(f"  (2) kafka aportaya.aportes.aporte_cobrado de ese pago: trace_id = {trace_kafka}")
+    B.linea(f"  (3) nucleo-financiero, consumo de ese pago: traza = {traza_nucleo} · «{consumo[consumo.find('ConsumidorDe'):][:120]}»")
+    ok1, ok2, ok3 = en_aportes > 0, trace_kafka == t, traza_nucleo == t
+    det = f"aportes={'si' if ok1 else 'no'}, cabecera Kafka={'si' if ok2 else 'no'}, consumo en nucleo-financiero={'si' if ok3 else 'no (' + str(traza_nucleo) + ')'}"
+    if not ok3 and ok2:
+        det += "; B5: el evento trae trace_id pero el consumidor registra otra traza (InterceptorDeTrazaKafka no se aplica)"
+    B.veredicto("Traza", "PASS" if ok1 and ok2 and ok3 else "FAIL", det)
 
 class Detener(Exception):
     """Un paso del que dependen los siguientes no cerro: el resto queda BLOCKED con esta causa."""
@@ -739,17 +839,27 @@ class Detener(Exception):
 
 PASOS = [("P1", paso1_alta_y_kyc), ("P2", paso2_organizador_y_grupo), ("P3", paso3_participantes), ("P4a", paso4_inicio),
          ("P5", paso5_aportes), ("P4b", paso4b_sorteo), ("P6", paso6_entrega_y_desembolso),
-         ("Cuadre", cuadre_final)]
+         ("Cuadre", cuadre_final), ("P7", paso7_periodo2), ("Traza", traza_de_punta_a_punta)]
+
+# Los veredictos que HOY no son PASS, con el defecto que los explica. El guion sale 0 si todo coincide con esto y != 0 si algo
+# cambia (una regresion, o un defecto corregido: en ese caso se actualiza esta lista y el REPORTE).
+ESPERADOS = {
+    "P4b·verificacion publica": ("FAIL", "B2 grupos /grupos/sorteos/{id}/paquete -> 422 AP-DOM-01"),
+    "P6·acreditacion": ("BLOCKED", "sin webhook firmado del proveedor de desembolsos (F3.L2.M02)"),
+    "P7·periodo 2": ("FAIL", "B1 nadie pasa un periodo a ABIERTO"),
+    "Traza": ("FAIL", "B5 el consumidor Kafka de nucleo-financiero no toma el trace_id del evento"),
+}
 
 
 def main() -> int:
     global B
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--hasta", type=int, default=len(PASOS))
+    ap.add_argument("--evidencia", type=pathlib.Path, default=EVID, help="carpeta donde se escribe recorrido-<marca>.txt")
     a = ap.parse_args()
-    EVID.mkdir(parents=True, exist_ok=True)
+    a.evidencia.mkdir(parents=True, exist_ok=True)
     marca = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-    B = Bitacora(EVID / f"recorrido-{marca}.txt")
+    B = Bitacora(a.evidencia.resolve() / f"recorrido-{marca}.txt")
     B.linea(f"# Recorrido ciclo central · {marca} · {BASE_URL} (NGINX -> gateway -> servicios)")
     B.linea("## preparacion")
     prep = preparar()
@@ -768,8 +878,16 @@ def main() -> int:
     B.linea("\n## tabla paso -> veredicto")
     for p, e, d in B.resultados:
         B.linea(f"| {p} | {e} | {d} |")
-    B.linea(f"\nevidencia: {B.ruta.relative_to(RAIZ)}")
-    return 0 if all(e == "PASS" for _, e, _ in B.resultados) else 1
+    B.linea(f"\nevidencia: {B.ruta}")
+    desvios = [(p, e, ESPERADOS.get(p, ("PASS", ""))[0]) for p, e, _ in B.resultados if e != ESPERADOS.get(p, ("PASS", ""))[0]]
+    faltan = [p for p in ESPERADOS if p not in {x for x, _, _ in B.resultados}]
+    for p, e, esp in desvios:
+        B.linea(f"DESVIO: {p} dio {e} y se esperaba {esp}")
+    for p in faltan:
+        B.linea(f"DESVIO: {p} no se ejecuto")
+    B.linea("RESULTADO: " + ("coincide con lo esperado (fallos conocidos: " + "; ".join(f"{k}={v[1]}" for k, v in ESPERADOS.items()) + ")"
+                             if not desvios and not faltan else "DISTINTO de lo esperado"))
+    return 0 if not desvios and not faltan else 1
 
 
 if __name__ == "__main__":
