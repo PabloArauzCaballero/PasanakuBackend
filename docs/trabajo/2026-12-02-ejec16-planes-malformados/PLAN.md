@@ -25,8 +25,8 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Normalizar `2026-11-25-revocacion-kafka/PLAN.md` | parsea sin razones | `plan_status.py --path … --json` → malformado false (salida: `3 {HECHO: 3} False []`) | HECHO |
-| H1.S1.M2 | Normalizar `2026-11-26-gu-f2/PLAN.md` | idem | idem | EN CURSO |
-| H1.S1.M3 | Normalizar `2026-11-21-tanda2-l1/PLAN.md` | idem | idem | TODO |
+| H1.S1.M2 | Normalizar `2026-11-26-gu-f2/PLAN.md` | idem | idem (salida: `3 {A MEDIAS: 3} malformado= False []`) | HECHO |
+| H1.S1.M3 | Normalizar `2026-11-21-tanda2-l1/PLAN.md` | idem | idem | EN CURSO |
 | H1.S1.M4 | Normalizar `2026-11-21-tanda2-l2/PLAN.md` | idem | idem | TODO |
 | H1.S1.M5 | Normalizar `2026-11-21-tanda2-l3l5/PLAN.md` | idem | idem | TODO |
 | H1.S1.M6 | Normalizar `2026-11-21-tanda2-l4l6/PLAN.md` | idem | idem | TODO |
