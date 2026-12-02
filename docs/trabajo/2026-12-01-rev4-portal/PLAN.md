@@ -26,7 +26,7 @@
 | H1.S1.M7 | Mirar ≥20 capturas | lista de capturas miradas + hallazgos | INFORME §5 | HECHO |
 | H1.S1.M8 | Revisión e2e (locators, waits, consola/red, etiqueta doble) | veredicto | INFORME §6 | HECHO |
 | H1.S1.M9 | Palabras del reporte vs evidencia | veredicto | INFORME §8 | HECHO |
-| H1.S1.M10 | Informe + REPORTE + push + aviso a orquestadora | push exitoso | `git push` salida | A MEDIAS |
+| H1.S1.M10 | Informe + REPORTE + push + aviso a orquestadora | push exitoso | `git push` salida | HECHO |
 
 ## Notas de ejecución
 - H1.S1.M4: además del e2e doble se corrió una reproducción propia (`evidencia/revision-r4.e2e.ts.txt`), borrada del árbol de producto.
