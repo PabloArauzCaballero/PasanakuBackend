@@ -231,11 +231,11 @@ Decisiones:
 | H7.S1.M3 | Pacto `turnos-asignados` v2 + consumidor guarda el usuario + `CondicionesDeEmision` compara | verde | ídem + suites del consumidor | HECHO (integrationTest entregas completo en verde) |
 | H7.S2.M1 | R10-02: la declaración del titular deja PENDIENTE; `metodo` cerrado a los tres de CU-18 | roja antes | `integrationTest --tests '*CU18*'` + `webTest` | HECHO (`evidencia/h7-r1002-rojo.txt`, `h7-r1002-verde.txt`) |
 | H7.S3.M1 | R10-03 entregas: aud propio + acto + recurso + monto; reuso cruzado (otra entrega, otro monto, aud de núcleo) rechazado | roja antes | `integrationTest --tests '*StepUp*'` | HECHO (`evidencia/h7-r1003-rojo.txt`, `h7-r1003-r1004-entregas-verde.txt`) |
-| H7.S3.M2 | R10-03 núcleo: aprobación atada a orden y monto; evidencia de entregas no sirve | roja antes | `:servicios:nucleo-financiero:integrationTest --tests '*CU11AprobacionStepUpTest*'` | TODO |
+| H7.S3.M2 | R10-03 núcleo: aprobación atada a orden y monto; evidencia de entregas no sirve | roja antes | `:servicios:nucleo-financiero:integrationTest --tests '*CU11AprobacionStepUpTest*'` | HECHO (`evidencia/h7-r1003-nucleo-rojo.txt`, `h7-nucleo-verde.txt`) |
 | H7.S4.M1 | R10-06: rastro de lectura del operador en `GET /entregas` y `/{id}` con el afectado; sin titular → no se muestra | roja antes | `integrationTest --tests '*CU22LecturaDeEntregasTest*'` | TODO |
-| H7.S5.M1 | R10-04: tope duro de la convivencia en código (no posterior a 2026-12-15) + métrica de ausencia | arranque falla con fecha posterior | `test` dirigido | TODO |
+| H7.S5.M1 | R10-04: tope duro de la convivencia en código (no posterior a 2026-12-15) + métrica de ausencia | arranque falla con fecha posterior | `test` dirigido | HECHO (`TopeDeConvivenciaTest` ×2 servicios; métrica de ausencia NO hecha: queda el WARN) |
 | H7.S5.M2 | R10-05: refondeo idempotente por `Idempotency-Key` (2 disparos = 1 evento) | roja antes | `integrationTest --tests '*CU22RefondeoTest*'` | TODO |
-| H7.S5.M3 | R10-07: núcleo `local` valida la evidencia de operador con el JWKS real | prueba del bean | `test` dirigido | TODO |
+| H7.S5.M3 | R10-07: núcleo `local` valida la evidencia de operador con el JWKS real | prueba del bean | `test` dirigido | HECHO (`ArranqueTest` perfil test: `EvidenciaDeOperadorJwt`; `h7-nucleo-verde.txt`) |
 | H7.S5.M4 | R10-09: cambio de semántica declarado (changelog + corte) en los dos contratos | `ci_pasos` | revisión + gates | TODO |
 | H7.S5.M5 | Bajas: R10-08 retirar los caminos sin step-up; R10-11 `puedeDecidir`; R10-10/12/13 registradas | pruebas | suites | TODO |
 | H7.S6.M1 | `ci_pasos.sh` + regresión `--rerun-tasks` + evidencia 91.6 + reporte + push + aviso | «FALLOS: ninguno», 0 fallos | comandos | TODO |

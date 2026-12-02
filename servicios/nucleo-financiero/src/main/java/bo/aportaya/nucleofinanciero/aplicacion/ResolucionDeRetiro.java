@@ -215,7 +215,7 @@ final class ResolucionDeRetiro {
             if (previa.isPresent()) {
                 return leerRecibo(previa.get());
             }
-            stepUp.exigir(dsl, ctx, ordenId, evidenciaMfa, ahora);
+            exigirStepUp(dsl, ctx, ordenId, autorizar, evidenciaMfa, ahora);
             var salida = resolverDentroDe(dsl, ordenId, ctx, autorizar);
             idempotencia.guardar(
                     dsl, ctx.usuarioId(), OPERACION_APROBAR, clave, huella, 200, escribirRecibo(salida), ahora);
@@ -243,8 +243,29 @@ final class ResolucionDeRetiro {
         }
     }
 
+    /**
+     * R10-08: el camino sin clave tambien pasa por el step-up (sin evidencia: convivencia hasta el tope, despues
+     * AP-CU11-02). Antes no lo llamaba nunca.
+     */
     private CU11RetirarSaldo.SalidaAprobacion resolverAprobacion(UUID ordenId, ContextoSesion ctx, boolean autorizar) {
-        return datos.conContexto(ctx, dsl -> resolverDentroDe(dsl, ordenId, ctx, autorizar));
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx, dsl -> {
+            exigirStepUp(dsl, ctx, ordenId, autorizar, null, ahora);
+            return resolverDentroDe(dsl, ordenId, ctx, autorizar);
+        });
+    }
+
+    /** R10-03: la evidencia se ata a ESTA orden y a su monto, que se leen antes de validarla. */
+    private void exigirStepUp(
+            DSLContext dsl,
+            ContextoSesion ctx,
+            UUID ordenId,
+            boolean autorizar,
+            String evidencia,
+            OffsetDateTime ahora) {
+        var orden = ordenes.ver(dsl, ordenId)
+                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(11, 1), "Esa orden no existe."));
+        stepUp.exigir(dsl, ctx, ordenId, autorizar, orden.solicitado(), evidencia, ahora);
     }
 
     private CU11RetirarSaldo.SalidaAprobacion resolverDentroDe(

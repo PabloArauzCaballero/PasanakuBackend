@@ -50,7 +50,6 @@ public class SegundoFactorStepUp implements SegundoFactor {
     private static final String ISS = "aportaya-identidad";
     private static final String AUD = "aportaya-nucleo-financiero";
     private static final String PROPOSITO_RETIRO = "RETIRO";
-    private static final String PROPOSITO_ADMIN = "ADMIN";
     private static final String ACR_MFA = "mfa";
 
     private final JwtDecoder decodificador;
@@ -68,15 +67,6 @@ public class SegundoFactorStepUp implements SegundoFactor {
                 // consumo es lo unico con efecto, y solo se paga si el resto ya paso.
                 .map(jti -> consumo.consumir(jti, usuarioId, PROPOSITO_RETIRO))
                 .orElse(false);
-    }
-
-    /**
-     * EJEC10 (B-20) · la segunda firma de un retiro la da un OPERADOR con su evidencia de proposito {@code ADMIN}.
-     * Mismas comprobaciones que {@link #verificado}, sin consumir: lo consume la aprobacion en su transaccion.
-     */
-    @Override
-    public java.util.Optional<EvidenciaDeOperador> validarDeOperador(UUID usuarioId, String factor) {
-        return jtiValido(usuarioId, factor, PROPOSITO_ADMIN).map(EvidenciaDeOperador::new);
     }
 
     private java.util.Optional<UUID> jtiValido(UUID usuarioId, String factor, String proposito) {

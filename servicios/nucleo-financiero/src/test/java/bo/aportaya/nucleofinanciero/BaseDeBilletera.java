@@ -133,12 +133,27 @@ abstract class BaseDeBilletera {
                 puente,
                 proveedorDeRetiro,
                 metricas,
-                // Las pruebas heredadas no prueban el step-up del aprobador: corren en convivencia y con un segundo
-                // factor que deniega toda evidencia. Las de B-20 arman el suyo (CU11AprobacionStepUpTest).
+                // DOBLE DECLARADO (regla 65): las pruebas heredadas no prueban el step-up del aprobador y tratan la
+                // firma
+                // como ya confirmada. Antes corrian en una convivencia sin fin (9999-12-31): R10-04 le puso tope y una
+                // prueba atada a la fecha de hoy se romperia sola el 2026-12-15. El step-up real:
+                // CU11AprobacionStepUpTest.
                 new bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion(
-                        (usuario, factor) -> false,
+                        (usuario, factor, atadura) -> java.util.Optional.empty(),
                         new bo.aportaya.nucleofinanciero.infraestructura.EvidenciaMfaConsumidaRepositorio(),
-                        "9999-12-31T00:00:00Z"));
+                        bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion.TOPE_DE_CONVIVENCIA.toString()) {
+                    @Override
+                    public void exigir(
+                            org.jooq.DSLContext dsl,
+                            bo.aportaya.plataforma.dominio.ContextoSesion ctx,
+                            java.util.UUID ordenId,
+                            boolean autorizar,
+                            bo.aportaya.plataforma.dominio.Dinero monto,
+                            String evidencia,
+                            java.time.OffsetDateTime ahora) {
+                        // confirmada: el doble no la valida ni la consume
+                    }
+                });
         reconciliacionCU =
                 new bo.aportaya.nucleofinanciero.trabajos.ReconciliacionDeRetiros(proveedorDeRetiro, retiroCU);
         transferenciaCU = new CU12TransferirSaldo(
