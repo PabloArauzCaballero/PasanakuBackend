@@ -44,10 +44,30 @@
 ### H8 — P-19 (sorteo verificable entre quienes no tienen historial) y B-56 (`titularUsuarioId`)
 - Qué anda: H8.S1.M1 — el átomo ordena a quienes no tienen historial por la posición en el sorteo verificable
   (`DesempateSorteado`, que reusa `SorteoVerificable` de CU-60/CU-61); 9/9 + 5/5 (`evidencia/h8-m1-atomo.txt`).
-- Qué no anda / falta: H8.S1.M2 (inicio con el sorteo persistido, pruebas de integración), H8.S1.M3 (contrato y
-  documentación), H8.S2.M1 (B-56), H8.S3.M1 (regresión y `ci_pasos.sh`).
-- Dónde quedó: rama `claude/mvp-ejec11-orden-por-calificacion`; `CU137AsignarOrdenPorCalificacion` ya sortea y persiste
-  (compila), sin la prueba de integración todavía.
+- Qué no anda / falta exactamente:
+  - H8.S1.M2: `CU137AsignarOrdenPorCalificacion` YA sortea (semilla `Ids` como CU-60, `SnapshotDeSorteo` del plantel +
+    calendario + reglas) y persiste con `SorteoRepositorio.comprometer`/`guardarSnapshot`/`revelar` (nueva sobrecarga
+    `revelar(..., List<UUID>, ...)`); `CU69IniciarGrupo` pasa `ctx.usuarioId()` como `ejecutado_por`; los 4 tests que
+    construyen `CU137AsignarOrdenPorCalificacion` se adaptaron. **Compila; la regresión de integración NO se corrió.**
+    Falta: correr `:servicios:grupos:integrationTest --tests '*CU137*' --tests '*CU69*'`; agregar la prueba de
+    integración (fila `sorteo_turnos` REVELADO + `snapshot_sorteo`; `DesempateSorteado.verifica` con la semilla
+    publicada = true, con semilla + "x" = false; organizador no queda primero si el sorteo no lo pone primero; los sin
+    historial siguen el orden de la permutación); revisar pruebas que asuman `detalle.sorteo == null` en grupos por
+    calificación (ahora trae el sorteo de desempate) y las de R11-01/borde1b del revisor.
+  - H8.S1.M3: `grupos.yaml` (descripción de `DetalleDelGrupo.sorteo` en grupos por calificación), ADR-059 §desempate,
+    CU-137 (escenarios gherkin para los `@DisplayName` nuevos si `verificar_criterios.py` los exige), quitar
+    `sorteo_turnos`/`snapshot_sorteo` de la contracción pendiente (ahora se usan), Postman/catálogos regenerados.
+  - H8.S2.M1 (B-56): no empezado. Plan: `TurnoAsignado` + `TurnosAsignadosRepositorio` agregan `titularUsuarioId`
+    (`participante.usuario_id`); copiar IGUAL el pacto v2 de `origin/claude/mvp-ejec10-entregas-stepup`
+    (`contratos/pactos/grupos-entregas-turnos-asignados.json`) para que la fusión no choque; `TurnoAsignadoTest` y
+    `TurnosAsignadosRepositorioTest`.
+  - H8.S3.M1: regresión `--rerun-tasks` de grupos/transparencia y `ci_pasos.sh` (copia en la evidencia de EJEC8).
+- Dónde quedó: rama `claude/mvp-ejec11-orden-por-calificacion`, commit WIP; el código compila
+  (`:servicios:grupos:test` dirigido en verde). La sesión se detuvo por orden de la coordinadora: corría en la Mac de
+  Pablo y se relanza en la nube. Ambigüedad nueva A8: el empate entre quienes SÍ tienen historial con el mismo puntaje
+  sigue por fecha de ingreso (P-19 solo decide sobre quienes no tienen historial); confirmar con Pablo. P-17.1..4 sin
+  tocar. Riesgo residual registrado: compromiso y revelado van en la misma transacción del inicio (protege contra
+  alterar el resultado después; no contra la plataforma que genera la semilla; el organizador no la elige ni la ve).
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
