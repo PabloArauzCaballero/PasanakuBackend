@@ -35,11 +35,11 @@
 **CA:** Dado un acto de dinero con su atadura, cuando la operadora confirma con su código, entonces el desafío lleva
 `proposito=ADMIN` + los cinco campos tal cual y la evidencia devuelta es la que viaja en la operación.
 **DoD:** `yarn workspace @aportaya/backoffice test:front` con el spec del step-up v2 en verde (tres niveles).
-**Estado:** TODO
+**Estado:** HECHO contra doble (falta integración real con EJEC-13)
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `paso-de-seguridad-v2.ts`: atadura validada localmente (monto `^\d{1,12}\.\d{2}$`, acto↔audiencia, recurso uuid) y `obtenerEvidenciaAtada` | spec verde en 3 niveles: correcto (cuerpo exacto), límite (monto `999999999999.99` y `0.01`; desafío vencido AP-CU04-08 → campo código), inválido (monto `1.5`, acto de otra audiencia → sin red; 422 AP-CU04-12, 401, 403 → error) | `ng test --include=src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts` | TODO |
+| H1.S1.M1 | `paso-de-seguridad-v2.ts`: atadura validada localmente (monto `^\d{1,12}\.\d{2}$`, acto↔audiencia, recurso uuid) y `obtenerEvidenciaAtada` | spec verde en 3 niveles: correcto (cuerpo exacto), límite (monto `999999999999.99` y `0.01`; desafío vencido AP-CU04-08 → campo código), inválido (monto `1.5`, acto de otra audiencia → sin red; 422 AP-CU04-12, 401, 403 → error) | `ng test --include=src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts` | HECHO (`evidencia/h1-paso-de-seguridad-v2.txt`, 16/16, contra doble) |
 
 ## H2 — Retiro (CU-11) con step-up v2
 **CA:** Dada una orden en revisión leída del servidor, cuando la operadora la autoriza o rechaza con su código, entonces el
