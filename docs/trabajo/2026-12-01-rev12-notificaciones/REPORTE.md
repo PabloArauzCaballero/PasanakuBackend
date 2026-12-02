@@ -1,9 +1,9 @@
 # Reporte — REV-12 · revisión ultra estricta de EJEC-12
 
-> **AVANCE: 9 / 9 — 100,0 %.** Revisión completa; **veredicto de la rama revisada: FAIL** (1 Bloqueante, 3 Alta, 5 Media, 2 Baja). Ver [INFORME.md](./INFORME.md).
+> **AVANCE: 10 / 10 — 100,0 %.** Revisión completa; **veredicto de la rama revisada (`6b9ab449b`): FAIL** (1 Bloqueante, 3 Alta, 6 Media, 3 Baja). Ver [INFORME.md](./INFORME.md).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-rev12-notificaciones` (solo `docs/`)
-- Rama revisada: `claude/mvp-ejec12-notificaciones` @ `250eada37`
+- Rama revisada: `claude/mvp-ejec12-notificaciones` @ `250eada37`, ampliada a `6b9ab449b` (INFORME §10)
 - Peldaño de evidencia de esta revisión: cada veredicto lleva su comando y salida literal en `evidencia/`; R12-04 es
   por código (declarado en «No cubierto»).
 
@@ -15,9 +15,10 @@
 | H1.S1.M2 | Ítem 2 (DLT) reproducido con broker real `auto.create=false` | `./gradlew :plataforma:comun-mensajeria:test --tests "*Rev12ColaMuertaSinAutoCreateTest*" -i` | partición trabada → `evidencia/r2-dlt-sin-autocreate.txt` |
 | H1.S1.M3 | Ítems 3/5: aislamiento por canal y «cero preparados», Postgres real + rol `svc_notificaciones` | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Rev12ReproTest*" -i` | 2 defectos → `evidencia/r3-cu80-aislamiento-y-sin-aviso.txt` |
 | H1.S1.M4 | Ítem 7 (traza inválida) reproducido | `./gradlew :plataforma:comun-mensajeria:test --tests "*Rev12TrazaInvalidaTest*" -i` | MDC y outbox con el valor crudo → `evidencia/r7-traza-invalida.txt` |
-| H1.S1.M5 | Ítem 8: regresión `--rerun-tasks` (3 módulos + 7 servicios con consumidores) y `ci_pasos.sh` | ver `evidencia/r8-regresion.txt`, `evidencia/r8-ci-pasos.txt` | ver INFORME §8 |
+| H1.S1.M5 | Ítem 8: regresión `--rerun-tasks` (3 módulos + 7 servicios con consumidores) y `ci_pasos.sh` | ver `evidencia/r8-regresion.txt`, `evidencia/r8-ci-pasos.txt` | 2249 pruebas, 0 fallos; `FALLOS: ninguno` |
 | H1.S1.M6 | Ítem 9: palabras del REPORTE vs evidencia | INFORME §9 | 4 sobre-afirmaciones |
 | H1.S2.M1 | INFORME, PLAN y REPORTE escritos | `ls docs/trabajo/2026-12-01-rev12-notificaciones` | presentes |
+| H1.S1.M7 | Ampliación a `6b9ab449b`: reproceso, métrica, WARN | `./gradlew :plataforma:comun-mensajeria:test --tests "*Rev12ReprocesoTest*" -i` (worktree) | R12-12/R12-13 → `evidencia/r9-reproceso-6b9ab449b.txt` |
 | H1.S2.M2 | Push solo `docs/` | `git push -u origin claude/mvp-rev12-notificaciones` | ver salida del push |
 | H1.S2.M3 | Aviso ≤ 15 líneas a la orquestadora | `send_message` | ver resultado |
 
@@ -27,7 +28,7 @@ Ninguna.
 
 ## Pendiente
 
-Ninguna de esta revisión. Las correcciones de R12-01…R12-11 son del dueño de EJEC-12 (esta sesión no toca código de producto).
+Ninguna de esta revisión. Las correcciones de R12-01…R12-13 son del dueño de EJEC-12 (esta sesión no toca código de producto).
 
 ## Evidencia
 
@@ -35,6 +36,7 @@ Ninguna de esta revisión. Las correcciones de R12-01…R12-11 son del dueño de
 - `evidencia/r2-dlt-sin-autocreate.txt` — manejador B-13 contra broker con `KAFKA_AUTO_CREATE_TOPICS_ENABLE=false`.
 - `evidencia/r3-cu80-aislamiento-y-sin-aviso.txt` — CU-80 con un canal sin plantilla y con cero avisos preparados.
 - `evidencia/r7-traza-invalida.txt` — `trace_id` inválido en la cabecera Kafka hasta el outbox.
+- `evidencia/r9-reproceso-6b9ab449b.txt` — reproceso con la causa sin corregir; traba con la métrica nueva.
 - `evidencia/r8-regresion.txt`, `evidencia/r8-ci-pasos.txt` — regresión y réplica de la CI.
 
 ## No cubierto
