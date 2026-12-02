@@ -29,7 +29,7 @@
 ## H1 — Cumplimiento resuelve el descargo; el organizador no
 **CA:** Dado un expediente con descargo presentado, cuando un operador de cumplimiento lo resuelve desde el backoffice, entonces queda resuelto con su rastro (historial con `ejecutado_por`, `resuelto_por`, evento outbox); cuando lo intenta un organizador, un participante u otro operador sin el permiso, recibe 403 sin efecto; sin token, 401.
 **DoD:** `./gradlew :servicios:garantia:test --tests '*IncumplimientosControllerWebTest' --tests '*CU25*'` en verde (salida pegada) · semillas aplicadas dos veces sin cambios en la segunda · REPORTE.md.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS
 
 ### H1.S1 — Autorización del endpoint
 **CA:** El endpoint exige `INCUMPLIMIENTO_RESOLVER` y la matriz negativa responde 403/401.
@@ -38,8 +38,8 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `@Permiso("INCUMPLIMIENTO_RESOLVER")` en `resolverDescargo` + tests web: cumplimiento 200; organizador (GRUPO_ADMINISTRAR) 403; operador BACKOFFICE sin el permiso 403; participante 403; sin token 401; en los rechazos el caso de uso no se invoca | todos los casos responden lo esperado | `./gradlew :servicios:garantia:test --tests '*IncumplimientosControllerWebTest'` → BUILD SUCCESSFUL | TODO |
-| H1.S1.M2 | Contrato OpenAPI: descripción con el permiso y respuestas 401/403 en `resolverDescargo`; versión 1.3.0 → 1.3.1 | el contrato compila (generación OpenAPI en el build) | `./gradlew :servicios:garantia:compileJava` → BUILD SUCCESSFUL | TODO |
+| H1.S1.M1 | `@Permiso("INCUMPLIMIENTO_RESOLVER")` en `resolverDescargo` + tests web: cumplimiento 200; organizador (GRUPO_ADMINISTRAR) 403; operador BACKOFFICE sin el permiso 403; participante 403; sin token 401; en los rechazos el caso de uso no se invoca | todos los casos responden lo esperado | `./gradlew :servicios:garantia:test --tests '*IncumplimientosControllerWebTest'` → BUILD SUCCESSFUL | A MEDIAS (escrito, sin correr) |
+| H1.S1.M2 | Contrato OpenAPI: descripción con el permiso y respuestas 401/403 en `resolverDescargo`; versión 1.3.0 → 1.3.1 | el contrato compila (generación OpenAPI en el build) | `./gradlew :servicios:garantia:compileJava` → BUILD SUCCESSFUL | A MEDIAS (escrito, sin correr) |
 
 ### H1.S2 — Catálogo de roles y permisos
 **CA:** OFICIAL_CUMPLIMIENTO y ANALISTA_CUMPLIMIENTO tienen `INCUMPLIMIENTO_RESOLVER`; OPERATIONS_MANAGER y COLLECTIONS_MANAGER ya no; la segunda aplicación no cambia nada.
@@ -58,13 +58,13 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Test: cumplimiento resuelve con rol real; historial con `ejecutado_por` = operador, `resuelto_por` = operador, evento `garantia.descargo_resuelto` en outbox | asserts verdes | `./gradlew :servicios:garantia:test --tests '*CU25RolRealTest'` | TODO |
-| H1.S3.M2 | Test: organizador con rol real no ve el expediente («no existe») y el descargo sigue PRESENTADO; sin descargo presentado no se resuelve (AP-CU25-02) | asserts verdes | ídem | TODO |
+| H1.S3.M1 | Test: cumplimiento resuelve con rol real; historial con `ejecutado_por` = operador, `resuelto_por` = operador, evento `garantia.descargo_resuelto` en outbox | asserts verdes | `./gradlew :servicios:garantia:test --tests '*CU25RolRealTest'` | A MEDIAS (escrito, sin correr) |
+| H1.S3.M2 | Test: organizador con rol real no ve el expediente («no existe») y el descargo sigue PRESENTADO; sin descargo presentado no se resuelve (AP-CU25-02) | asserts verdes | ídem | A MEDIAS (escrito, sin correr) |
 
 ### H1.S4 — Regresión del módulo
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Suite de garantía completa | 0 fallos | `./gradlew :servicios:garantia:test` → BUILD SUCCESSFUL | TODO |
+| H1.S4.M1 | Suite de garantía completa | 0 fallos | `./gradlew :servicios:garantia:test` → BUILD SUCCESSFUL | A MEDIAS (escrito, sin correr) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
