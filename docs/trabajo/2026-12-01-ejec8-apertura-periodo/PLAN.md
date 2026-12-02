@@ -345,7 +345,7 @@ aprobación posterior se rechaza con AP-CU19-01, no escribe historial EJECUTADO,
 pagado de la cuota. Los ataques A1, A2, A4 y los dirigidos CU-14/CU-19 siguen verdes.
 **DoD:** test A3 rojo en HEAD / verde después; `--tests '*CU14*' --tests '*CU19*'`; regresión `aportes` `--rerun-tasks`;
 `ci_pasos.sh` «FALLOS: ninguno».
-**Estado:** EN CURSO
+**Estado:** HECHO a nivel de microtareas (5/5, nube 2026-12-02); pendiente la revisión independiente de REV-8 (no autoaprobado)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -353,4 +353,4 @@ pagado de la cuota. Los ataques A1, A2, A4 y los dirigidos CU-14/CU-19 siguen ve
 | H11.S1.M2 | Marca por pago en NO_REVERTIBLE + `NOT EXISTS` en `ejecutarReembolso` + mensaje AP-CU19-01 | A3 verde (límite: reproceso tras destrabar; inválido: aprobar tras NO_REVERTIBLE) | mismo comando + `--tests '*CU14*' --tests '*CU19*'` → verde | HECHO (`evidencia/h11-r8-27-verde.txt`: BUILD SUCCESSFUL; CU14* + CU19* 61 tests, 0 fallos; `CU14ReversaConReembolsoSolicitadoTest` 6/6) |
 | H11.S2.M1 | R8-28 (Baja): declarar el destrabe como manual en el javadoc de CU-14 y el REPORTE (sin herramienta nueva) | comentario y reporte dicen que no hay reproceso automático | `grep -n "manual" CU14RevertirAporte.java` | HECHO (`evidencia/h11-r8-28-grep.txt`: `CU14RevertirAporte.java:135` «R8-28 · el destrabe es MANUAL: no hay caso de uso de reproceso»; declarado en el REPORTE) |
 | H11.S3.M1 | Regresión `aportes` `--rerun-tasks` | BUILD SUCCESSFUL | `./gradlew --continue --rerun-tasks :servicios:aportes:check :servicios:aportes:integrationTest` | HECHO (`evidencia/h11-regresion-aportes.txt`: BUILD SUCCESSFUL; test 95, integrationTest 229, webTest 121, testBarrido 4, 0 fallos) |
-| H11.S3.M2 | Réplica `ci_pasos.sh` | «FALLOS: ninguno» | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | TODO |
+| H11.S3.M2 | Réplica `ci_pasos.sh` | «FALLOS: ninguno» | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | HECHO (`evidencia/h11-ci-pasos.txt`: 15 pasos exit=0, «FALLOS: ninguno», árbol limpio) |
