@@ -1,6 +1,6 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 32 / 39 — 82,1 %.** (1 DESCARTADO, 6 A MEDIAS). Vuelta 3 (REV-3 FAIL): la app usa los contratos REALES (aportes 1.1.0, entregas 2.4.0 `mi-cobro`, grupos 2.0.0 orden por calificación), el sorteo está retirado y los gates de la app dan verde; **todo verificado CONTRA DOBLE del contrato real**: no hay recorrido real de esta vuelta y `ci_pasos.sh` da 4 FALLOS porque mi rama tiene `entregas.yaml` 2.4.0 sin su implementación (esperando la integración ejec10/ejec11).
+> **AVANCE: 33 / 54 — 61,1 %.** Vuelta 4 (nube, 2026-12-02) EN CURSO: merge de nice-mayer HECHO (d7795280, sin conflictos); 11 UX + P-19 + P-22 en escritura. **Flutter no disponible en esta sesión** (instalarlo fue rechazado por el control de permisos): lo de la vuelta 4 queda en `WRITTEN` hasta correr `flutter analyze`/`flutter test`. Vueltas 1–3: ver abajo.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
@@ -221,3 +221,24 @@ Causa única de los 4 FALLOS: `entregas.yaml` 2.4.0 está en esta rama sin la im
 - Pagar una cuota y ver «mi cobro» desde la UI contra el backend real: **BLOQUEADO** hasta que ejec10 y ejec11 entren en `claude/nice-mayer-29szbv`.
 - Goldens de macOS desactualizados por los cambios de UI (h10/h8 «mi estado», h10 texto 200 % «ingreso»): no se regeneran en Linux (el CI de macOS es su autoridad).
 - Patrol (`integration_test/entrega_test.dart`): no ejecutado.
+
+## Vuelta 4 — sesión de nube (2026-12-02): integración, 11 UX abiertos, P-19, P-22
+
+Encargo: tarea programada EJEC-3 (sin persona que conteste; supuestos registrados acá y en el PLAN H8).
+
+### Entorno (literal)
+```text
+$ which flutter dart docker
+/usr/bin/docker                       (flutter y dart: no están)
+$ docker ps
+failed to connect to the docker API at unix:///var/run/docker.sock; ... no such file or directory
+$ git clone --depth 1 --branch 3.44.8 https://github.com/flutter/flutter.git <scratchpad>/flutter
+(rechazado por el control de permisos del entorno; también en /opt). Receta del repo: apps/movil/docker/Dockerfile.movil-web:24-31
+```
+Consecuencia: `flutter analyze`, `flutter test` y goldens **NO COMPROBADOS** en esta vuelta. Goldens no regenerados (sin Docker ni imagen `pasanaku-flutter-linux`).
+
+### Estado por microtarea (vuelta 4)
+| ID | Estado | Detalle |
+|---|---|---|
+| H8.S1.M1 | HECHO | Merge `origin/claude/nice-mayer-29szbv` → d7795280, sin conflictos; no cambió `apps/movil` ni `packages/diseno_flutter`. |
+| H8.S2.M2 (UX-M-20) | A MEDIAS (`WRITTEN`) | Qué anda: nada demostrado. Qué cambió: los 9 estados de participación y los 9 del grupo tienen texto; el desconocido dice «Estado no disponible» (antes: código crudo en el detalle y «En proceso» en la lista). Qué falta: `flutter test test/pasanaku/estados_visibles_test.dart`. Dónde: `lib/pantallas/pasanaku/{tarjeta_de_mi_grupo,textos_detalle_del_grupo}.dart`. |
