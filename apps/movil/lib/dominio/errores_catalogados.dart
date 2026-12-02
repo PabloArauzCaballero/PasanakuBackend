@@ -62,18 +62,18 @@ const Map<String, String> cuentaDestino = {
       'Ya registraste el máximo de cuentas. Usá una de las que tenés o pedí ayuda a soporte.',
 };
 
-/// CU-60 · sortear (R-GRP-20). Ningún texto menciona montos de otros integrantes.
-const Map<String, String> sorteoConPrimeraCuota = {
-  'AP-CU60-11':
-      'Todavía no se puede sortear: faltan primeras cuotas por acreditarse. '
-      'El sorteo se hace con la plata ya cobrada.',
-  'AP-CU60-12':
-      'No pudimos confirmar las primeras cuotas del grupo. Probá de nuevo en unos minutos.',
+/// CU-137 · orden de cobro por la calificación, al iniciar el grupo (grupos 2.0.0,
+/// ADR-059). En los dos casos el grupo quedó como estaba: se puede volver a iniciar.
+const Map<String, String> ordenDeCobroAlIniciar = {
+  'AP-CU137-01':
+      'No pudimos calcular el orden de cobro. Probá de nuevo en unos minutos.',
+  'AP-CU137-02':
+      'Entró alguien al grupo mientras lo iniciabas. Revisá los integrantes y probá de nuevo.',
 };
 
 /// Los catálogos por caso de uso que `errores.dart` suma a su mapa principal.
 const Map<String, String> catalogadosPorCaso = {
   ...pagoDeCuotaConSaldo,
   ...cuentaDestino,
-  ...sorteoConPrimeraCuota,
+  ...ordenDeCobroAlIniciar,
 };

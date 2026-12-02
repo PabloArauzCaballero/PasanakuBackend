@@ -9,7 +9,7 @@ import 'seccion_del_grupo.dart';
 import 'textos_detalle_del_grupo.dart';
 
 /// La pantalla de un grupo (2026-10-20): lo que antes era solo «mi estado» ahora
-/// muestra el grupo entero —resumen, integrantes, firma y sorteo—. Deslizar hacia
+/// muestra el grupo entero —resumen, integrantes, firma y orden de cobro—. Deslizar hacia
 /// abajo vuelve a preguntar.
 class PantallaDelGrupo extends ConsumerWidget {
   const PantallaDelGrupo({

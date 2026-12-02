@@ -37,12 +37,12 @@ DetalleDelGrupo _d({
   String estado = 'ABIERTO_A_INSCRIPCION',
   bool organizador = true,
   bool debeFirmar = false,
-  bool puedeSortear = false,
   int ocupados = 2,
   int totales = 3,
   String monto = '500.00',
   int? minimo,
   bool? puedoIniciar,
+  OrdenDeCobro? ordenDeCobro,
 }) => DetalleDelGrupo(
   grupoId: _grupo,
   nombre: 'Pasanaku del barrio',
@@ -54,9 +54,11 @@ DetalleDelGrupo _d({
   cuposOcupados: ocupados,
   soyOrganizador: organizador,
   debeFirmar: debeFirmar,
-  puedeSortear: puedeSortear,
+  // Obligatorio en el contrato y siempre false desde grupos 2.0.0 (deprecado).
+  puedeSortear: false,
   minimoParaIniciar: minimo,
   puedoIniciar: puedoIniciar,
+  ordenDeCobro: ordenDeCobro,
   integrantes: [_i(1, yo: true), _i(2)],
 );
 
@@ -204,17 +206,20 @@ void main() {
       },
     );
 
-    testWidgets('el botón del orden de cobro nunca compite como primario', (
+    testWidgets('el orden de cobro se muestra, no es una acción que compita', (
       t,
     ) async {
       await _vista(
         t,
-        _d(estado: 'CONFORMADO', puedeSortear: true, ocupados: 3),
+        _d(
+          estado: 'CONFORMADO',
+          ocupados: 3,
+          ordenDeCobro: OrdenDeCobro(
+            criterio: OrdenDeCobroCriterioEnum.CALIFICACION,
+          ),
+        ),
       );
-      final sorteo = t.widget<Boton>(
-        find.byKey(const ValueKey('iniciar-sorteo')),
-      );
-      expect(sorteo.variante, BotonVariante.secundario);
+      expect(find.byKey(const ValueKey('orden-de-cobro')), findsOneWidget);
       expect(_primarios(t), isEmpty);
     });
   });

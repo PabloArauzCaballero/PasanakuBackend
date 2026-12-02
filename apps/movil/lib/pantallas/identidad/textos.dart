@@ -33,12 +33,12 @@ class TextosIdentidad {
       'No la guarda un vecino ni la empresa: vive en una cuenta bancaria separada. '
       'Cada movimiento queda con su comprobante, y podés bajar el extracto cuando '
       'quieras.';
-  static const tour3Titulo = 'El turno se sortea';
-  static const tour3Destacado = 'a la vista de todos';
+  // REV-3: el orden de cobro es por calificación (grupos 2.0.0), con el mismo criterio para todos.
+  static const tour3Titulo = 'Tu turno sale de tu calificación';
+  static const tour3Destacado = 'con el mismo criterio para todos';
   static const tour3Texto =
-      'El orden no lo decide nadie. Sale de una semilla pública que se toma después '
-      'de cerrar la lista, y cualquiera puede repetir el sorteo y llegar al mismo '
-      'resultado.';
+      'No lo elige el organizador: lo fija la calificación de cada integrante. '
+      'Sin historial, vas al final.';
   // Fuente (RESPALDO-003, 97.5.4): CU-23 y CU-22. Sin cifras ni coberturas sin fuente; si el
   // fondo no alcanza, la entrega espera; la empresa no pone plata.
   static const tour4Titulo = 'Si alguien no aporta,';

@@ -2,31 +2,34 @@ import 'dart:async';
 
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/fecha.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/errores.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
-import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../proveedores/haptica.dart';
-import 'aporte/dominio/obligacion_abierta.dart';
+import '../../dominio/cu13_consultar_saldo.dart';
+import '../../dominio/errores.dart';
+import 'aporte/cuota_a_pagar.dart';
+import 'aporte/dominio/motivos_del_aporte.dart';
 import 'aporte/dominio/proveedores_de_obligaciones.dart';
+import 'aporte/dominio/saldo_para_la_cuota.dart';
 import 'aporte/textos_del_aporte.dart';
 import 'aporte_registrado.dart';
 import 'dominio/cu21_pagar_cuota_con_saldo.dart';
-import 'tarjeta_del_monto_del_periodo.dart';
 import 'textos.dart';
 import 'textos_de_conversion.dart';
 
 /// CU-21 · aportar con el saldo de la billetera (F1.L1.M11, P-06). La app no elige canal,
 /// no escribe referencia y no dicta el monto: lee la cuota del servidor POR ID (UX-M-02,
 /// regla 91.1.5; nada de importes en la URL, 90.2.2) y el servidor cobra su pendiente.
-/// Sin cuota válida el botón queda apagado con su motivo.
+/// Sin cuota válida, sin saldo suficiente o tras un rechazo de regla (R3-12) el botón queda
+/// apagado con su motivo; los rechazos de regla no ofrecen «Volver a intentar».
 class PantallaAportar extends ConsumerStatefulWidget {
   const PantallaAportar({super.key, required this.obligacionId});
   final String obligacionId;
@@ -44,22 +47,30 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
       if (anterior?.value == null && siguiente.value != null) {
         unawaited(ref.read(hapticaProvider).exito().catchError((Object _) {}));
       }
+      final e = siguiente.error;
+      if (anterior?.error == e) return;
+      // R3-12: tras AP-CU21-01/02/04 lo que la app sabía de la cuota ya no vale.
+      if (invalidaLaCuota(e)) ref.invalidate(obligacionProvider(id));
+      if (e is ErrorDeApi && e.codigo == 'AP-CU21-03') {
+        ref.invalidate(saldoProvider);
+      }
     });
     final estado = ref.watch(cobrar);
     final resultado = estado.value;
     final cuota = ref.watch(obligacionProvider(id));
     final c = cuota.value;
-    final motivo = switch (cuota) {
-      AsyncData(value: final o) when o.pagada => TextosDelAporte.yaPagaste,
-      AsyncData() => null,
-      AsyncError(error: LecturaDeCuotaNoDisponible()) =>
-        TextosDelAporte.sinLectura,
-      AsyncError() => TextosDelAporte.noSeLeyo,
-      _ => TextosDelAporte.buscando,
-    };
+    final saldo = c == null
+        ? null
+        : saldoParaLaCuota(ref.watch(billeteraParaPagarProvider), c.pendiente);
+    final motivo = motivoParaNoPagar(
+      cuota: cuota,
+      errorDelPago: estado.error,
+      saldo: saldo,
+    );
     final importe = c == null
         ? null
         : formatearMonto(monto: c.pendiente.monto, moneda: c.pendiente.moneda);
+    final errorDelPago = estado.error;
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -76,21 +87,12 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const SizedBox(height: Espacio.s4),
-                            if (cuota.error is LecturaDeCuotaNoDisponible)
-                              Alerta(
-                                titulo:
-                                    const LecturaDeCuotaNoDisponible().mensaje,
-                                tono: Tono.info,
-                              )
-                            else
-                              EstadoDePantalla<ObligacionAbierta>(
-                                valor: cuota,
-                                etiquetaDeCarga: TextosDelAporte.buscando,
-                                mensajeVacio: '',
-                                reintentar: () =>
-                                    ref.invalidate(obligacionProvider(id)),
-                                exito: (o) => _Cuota(o),
-                              ),
+                            LecturaDeLaCuota(
+                              cuota: cuota,
+                              saldo: saldo ?? const SaldoLeyendo(),
+                              reintentar: () =>
+                                  ref.invalidate(obligacionProvider(id)),
+                            ),
                             const SizedBox(height: Espacio.s3),
                             Text(
                               TextosPasanaku.seCobraDelSaldo,
@@ -99,9 +101,16 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
                               ),
                             ),
                             const SizedBox(height: Espacio.s4),
-                            if (estado.hasError)
+                            if (estado.hasError &&
+                                esRechazoDeRegla(errorDelPago))
+                              Alerta(
+                                titulo:
+                                    (errorDelPago as ErrorPresentable).mensaje,
+                                tono: Tono.aviso,
+                              )
+                            else if (estado.hasError)
                               EstadoError(
-                                error: estado.error!,
+                                error: errorDelPago!,
                                 reintentar: () => ref.invalidate(cobrar),
                               ),
                           ],
@@ -135,42 +144,6 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Cuota extends StatelessWidget {
-  const _Cuota(this.o);
-  final ObligacionAbierta o;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Tokens.of(context);
-    final grupo = o.nombreDelGrupo;
-    final vence = o.vence;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (grupo != null && grupo.isNotEmpty) ...[
-          Text(
-            '${TextosDelAporte.deGrupo} $grupo',
-            style: Tipo.cuerpoChico.copyWith(color: t.text2),
-          ),
-          const SizedBox(height: Espacio.s2),
-        ],
-        TarjetaDelMontoDelPeriodo(
-          monto: o.pendiente.monto,
-          moneda: o.pendiente.moneda,
-        ),
-        if (vence != null) ...[
-          const SizedBox(height: Espacio.s2),
-          // Fecha de calendario: `formatearDia`, sin corrimiento de zona.
-          Text(
-            TextosDelAporte.vence(Fecha.formatearDia(DateTime.parse(vence))),
-            style: Tipo.cuerpo.copyWith(color: t.text),
-          ),
-        ],
-      ],
     );
   }
 }

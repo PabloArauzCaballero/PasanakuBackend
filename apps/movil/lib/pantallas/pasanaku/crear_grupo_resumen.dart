@@ -9,8 +9,10 @@ const _periodos = {
   'BIMENSUAL': (uno: 'bimestre', varios: 'bimestres'),
 };
 
-/// «10 personas · Bs 100,00 por mes · 10 meses · empieza el 9 dic 2026 · cada uno
-/// cobra Bs 1.000,00 una vez». Lo que se va a enviar, dicho antes de confirmar.
+/// «10 personas · Bs 100,00 por mes · 10 meses · empieza el 9 dic 2026 · el pozo de
+/// cada turno es Bs 1.000,00, antes de descuentos». Lo que se va a enviar, dicho antes de
+/// confirmar. Es el bruto: la entrega descuenta fondo de garantía y deudas, así que no se
+/// promete como lo que cobra cada uno (R3-10, regla 91.3.4).
 ///
 /// El total sale de [multiplicarMonto] (centavos enteros), nunca de un `double`.
 /// `null` mientras falte el monto o la fecha: no hay nada cierto que resumir.
@@ -30,7 +32,7 @@ String? resumenDelGrupo({
     );
     return '$cupos personas · $aporte por ${periodo.uno} · '
         '$cupos ${periodo.varios} · empieza el ${Fecha.formatearDia(inicio)} · '
-        'cada uno cobra $bolsa una vez';
+        'el pozo de cada turno es $bolsa, antes de descuentos';
   } on FormatException {
     return null;
   }

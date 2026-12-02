@@ -1,10 +1,8 @@
 /// «Cobrar mi turno» (M-01): lo que la persona beneficiaria necesita ver de su cobro.
 ///
-/// Son tipos propios de la app y no los del cliente generado porque la LECTURA todavía no
-/// existe en `entregas.yaml` 2.2.0 (solo hay registrar, verificar y disponibilidad de la
-/// cuenta). La forma sale del contrato de consumidor propuesto en
-/// `docs/trabajo/2026-12-01-ejec3-movil-ciclo/evidencia/contrato-propuesto-mi-cobro.yaml`,
-/// que copia los nombres de `entrega_fondo` y de `DeduccionEntrega`.
+/// Tipos propios de la vista. Se llenan SOLO desde el modelo generado de
+/// `GET /entregas/mi-cobro` (`entregas.yaml` 2.4.0, `MiCobro`) en `cobro_desde_contrato.dart`,
+/// que rechaza lo que no cumple el contrato en vez de completarlo.
 ///
 /// Los importes son CADENAS decimales del servidor (regla 91.1.1): la app no suma ni resta;
 /// muestra el bruto, cada deducción y el neto que el servidor calculó.
@@ -43,17 +41,6 @@ class CuentaDestino {
 
   /// Fin de la ventana de enfriamiento; lo GUARDA el servidor al verificar.
   final DateTime? disponibleDesde;
-
-  CuentaDestino copiarCon({
-    EstadoDeCuenta? estado,
-    DateTime? disponibleDesde,
-  }) => CuentaDestino(
-    cuentaId: cuentaId,
-    numeroEnmascarado: numeroEnmascarado,
-    estado: estado ?? this.estado,
-    entidadFinanciera: entidadFinanciera,
-    disponibleDesde: disponibleDesde ?? this.disponibleDesde,
-  );
 }
 
 /// La línea de tiempo que ve la persona. Agrupa los once códigos de `entrega_fondo.estado`
@@ -95,6 +82,7 @@ class MiEntrega {
   const MiEntrega({
     required this.entregaId,
     required this.estado,
+    required this.moneda,
     required this.bruto,
     required this.deducciones,
     required this.totalDeducciones,
@@ -106,11 +94,16 @@ class MiEntrega {
 
   /// El código tal como lo guarda `entrega_fondo.estado`.
   final String estado;
+
+  /// La moneda de la entrega; el bruto, cada descuento y el neto ya se validaron contra ella.
+  final String moneda;
   final Importe bruto;
   final List<LineaDeDeduccion> deducciones;
   final Importe totalDeducciones;
   final Importe neto;
-  final String? fechaProgramada;
+
+  /// Fecha de calendario (`format: date`), sin hora.
+  final DateTime? fechaProgramada;
   final DateTime? fechaEntrega;
 
   EtapaDeEntrega get etapa => etapaDesde(estado);
@@ -121,6 +114,7 @@ class MiEntrega {
 class MiCobro {
   const MiCobro({
     required this.grupoId,
+    this.turnoId,
     this.turnoNumero,
     this.cuenta,
     this.entrega,
@@ -128,9 +122,13 @@ class MiCobro {
   final String grupoId;
 
   /// Nulo mientras el grupo no tiene orden de cobro: todavía no hay turno que cobrar.
+  final String? turnoId;
+
+  /// En 2.4.0 llega SIEMPRE nulo aunque haya `turnoId` (entregas no guarda el número): con
+  /// turno y sin número se dice «tenés turno asignado», sin inventar cuál.
   final int? turnoNumero;
   final CuentaDestino? cuenta;
   final MiEntrega? entrega;
 
-  bool get sinTurno => turnoNumero == null;
+  bool get sinTurno => turnoId == null && turnoNumero == null;
 }

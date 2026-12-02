@@ -16,12 +16,9 @@ void main() {
     '/pasanaku/grupos/demo/pedir-cupo',
     '/pasanaku/grupos/demo/invitar',
     '/pasanaku/grupos/demo/retiro',
-    '/pasanaku/turnos/permuta',
-    '/pasanaku/sorteos/demo/verificar',
     '/pasanaku/grupos/demo/transparencia',
     '/pasanaku/mi-estado',
     '/pasanaku/mi-puntaje',
-    '/pasanaku/sorteos/demo/turno',
     '/pasanaku/obligaciones/demo/aportar',
     '/pasanaku/reclamos/nuevo',
     '/pasanaku/escanear',
@@ -51,7 +48,8 @@ void main() {
   test(
     'todas las rutas inventariadas tienen acceso predeterminado explícito',
     () {
-      expect(rutas, hasLength(42));
+      // 42 → 39: se retiraron /turnos/permuta, /sorteos/:id/verificar y /sorteos/:id/turno (REV-3).
+      expect(rutas, hasLength(39));
       for (final ruta in privadas) {
         expect(accesoDe(ruta), AccesoDeRuta.privada, reason: ruta);
       }
@@ -155,6 +153,9 @@ void main() {
       '/pasanaku/grupos/nuevo',
       '/pasanaku/grupos/c6900000-0000-4000-8000-000000000001/pedir-cupo',
       '/pasanaku/obligaciones/c6900000-0000-4000-8000-000000000009/aportar',
+      // R3-17: cobrar registra la cuenta destino del pozo (con y sin el nombre del grupo).
+      '/pasanaku/grupos/c6900000-0000-4000-8000-000000000001/cobrar',
+      '/pasanaku/grupos/c6900000-0000-4000-8000-000000000001/cobrar?nombre=Pasanaku%20del%20barrio',
     ];
 
     test('correcto: cada operación lleva a «Verificá tu identidad» y recuerda '
@@ -184,6 +185,9 @@ void main() {
         '/sesion/verificacion',
         rutaDeVerificarIdentidad,
         '/billetera/recargar-algo',
+        // Ver el grupo sigue libre; solo su pantalla de cobro exige identidad.
+        '/pasanaku/grupos/c6900000-0000-4000-8000-000000000001',
+        '/pasanaku/grupos/c6900000-0000-4000-8000-000000000001/cobrar/otra',
       ]) {
         expect(
           decidirRuta(

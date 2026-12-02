@@ -1,58 +1,91 @@
+import 'package:aportaya_cliente_aportes/aportaya_cliente_aportes.dart'
+    show ObligacionDelParticipanteEstadoEnum;
 import 'package:aportaya_diseno/errores.dart';
 
 import '../../cobro/dominio/mi_cobro.dart' show Importe;
 
-/// Una cuota que la persona tiene que pagar (UX-M-01/M-02). Tipo propio de la app porque la
-/// LECTURA no existe en `aportes.yaml`: `EstadoDelParticipante` no trae `obligacionId`, monto
-/// ni vencimiento. La forma sale del contrato de consumidor propuesto por EJEC-3
-/// (`docs/trabajo/2026-12-01-ejec3-movil-ciclo/evidencia/contrato-propuesto-obligaciones.yaml`)
-/// y copia las columnas de `aportes.obligacion_aporte`.
+export 'package:aportaya_cliente_aportes/aportaya_cliente_aportes.dart'
+    show ObligacionDelParticipanteEstadoEnum;
+
+/// Una cuota de la persona, tal como la da `aportes.yaml` 1.1.0 (`ObligacionDelParticipante`,
+/// B-39): `obligacionId`, `grupoId`, `periodoId`, `pendiente` (Dinero), `estado` y `vence`.
+/// El contrato NO trae el nombre del grupo (es dato de `grupos`): la app no lo muestra acá.
 ///
 /// El monto es el que el SERVIDOR cobra (`saldo_pendiente`) con su moneda: nunca un número
-/// tomado de la URL (reglas 91.1.5 y 90.2.2).
+/// tomado de la URL (reglas 91.1.5 y 90.2.2), ni un `0.00`/`BOB` puesto por la app (R3-02).
 class ObligacionAbierta {
   const ObligacionAbierta({
     required this.obligacionId,
     required this.grupoId,
+    required this.periodoId,
     required this.pendiente,
     required this.estado,
-    this.nombreDelGrupo,
-    this.vence,
+    required this.vence,
   });
   final String obligacionId;
   final String grupoId;
-  final String? nombreDelGrupo;
+  final String periodoId;
 
-  /// Lo que falta pagar de esta cuota.
+  /// Lo que falta pagar de esta cuota, validado contra la forma del contrato.
   final Importe pendiente;
 
-  /// `PENDIENTE`, `VENCIDO`, `PAGADO_PARCIAL`, `PAGADO`… tal como lo guarda `obligacion_aporte`.
-  final String estado;
+  final ObligacionDelParticipanteEstadoEnum estado;
 
-  /// Fecha de calendario (`AAAA-MM-DD`) del vencimiento.
-  final String? vence;
+  /// Fecha de calendario del vencimiento (`format: date`).
+  final DateTime vence;
 
-  bool get pagada =>
-      estado == 'PAGADO' || RegExp(r'^0+(\.0+)?$').hasMatch(pendiente.monto);
+  /// Solo el estado `PAGADO` del servidor dice que está pagada (R3-02): un pendiente en cero
+  /// no alcanza para afirmarlo.
+  bool get pagada => estado == ObligacionDelParticipanteEstadoEnum.PAGADO;
+
+  /// «Abiertas» según el contrato: las que todavía se deben pagar.
+  bool get admitePago => _abiertas.contains(estado);
+
+  static const _abiertas = {
+    ObligacionDelParticipanteEstadoEnum.PENDIENTE,
+    ObligacionDelParticipanteEstadoEnum.PROGRAMADO,
+    ObligacionDelParticipanteEstadoEnum.PAGADO_PARCIAL,
+    ObligacionDelParticipanteEstadoEnum.VENCIDO,
+    ObligacionDelParticipanteEstadoEnum.EN_MORA,
+  };
 }
 
-/// La lectura de la cuota todavía no existe en el servidor (la ruta responde AP-VAL-05).
-class LecturaDeCuotaNoDisponible implements Exception, ErrorPresentable {
-  const LecturaDeCuotaNoDisponible();
-
-  @override
-  String get mensaje =>
-      'Todavía no podemos mostrarte el monto de tu cuota en la app, '
-      'así que no te dejamos pagar a ciegas.';
-
+abstract class _FallaDeCuota implements Exception, ErrorPresentable {
+  const _FallaDeCuota();
   @override
   String? get trazaId => null;
-
   @override
   bool get sinConexion => false;
 }
 
-/// El puerto de la cuota. `obligacion` y `abiertas` son lecturas PROPUESTAS.
+/// La lectura de la cuota no está en el gateway (la ruta responde AP-VAL-05).
+class LecturaDeCuotaNoDisponible extends _FallaDeCuota {
+  const LecturaDeCuotaNoDisponible();
+  @override
+  String get mensaje =>
+      'Todavía no podemos mostrarte el monto de tu cuota en la app, '
+      'así que no te dejamos pagar a ciegas.';
+}
+
+/// 404 del contrato: la cuota no existe o no es de quien pregunta. No se reintenta.
+class CuotaNoEncontrada extends _FallaDeCuota {
+  const CuotaNoEncontrada();
+  @override
+  String get mensaje =>
+      'No encontramos esa cuota. Revisá tus grupos para ver lo que tenés por pagar.';
+}
+
+/// La respuesta no tiene la forma del contrato (falta el pendiente, el monto o la moneda, o
+/// vienen mal): es una falla de contrato y se reintenta; nunca se completa con un valor
+/// inventado.
+class CuotaIlegible extends _FallaDeCuota {
+  const CuotaIlegible();
+  @override
+  String get mensaje =>
+      'No pudimos leer tu cuota. Probá de nuevo en un momento.';
+}
+
+/// El puerto de la cuota sobre `consultarMiObligacion` y `listarMisObligacionesAbiertas`.
 abstract interface class PuertoDeObligaciones {
   Future<ObligacionAbierta> obligacion(String obligacionId);
   Future<List<ObligacionAbierta>> abiertas(String participanteId);

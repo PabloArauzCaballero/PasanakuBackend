@@ -16,12 +16,15 @@ import 'detalle_siguiente_paso.dart';
 import 'dominio/detalle_del_grupo.dart';
 import 'inicio_del_grupo.dart';
 import 'integrantes_del_grupo.dart';
+import 'orden_de_cobro_del_grupo.dart';
+import 'tarjeta_mi_calificacion.dart';
 import 'textos_detalle_del_grupo.dart';
 import 'textos_enlace_del_grupo.dart';
 import 'textos_invitacion.dart';
 
-/// El grupo por dentro (2026-10-20): resumen, lo que me toca hacer (firmar, sortear,
-/// invitar) y una tarjeta por cupo. Lo que se puede hacer lo dice el servidor.
+/// El grupo por dentro (2026-10-20): resumen, lo que me toca hacer (firmar, invitar,
+/// iniciar), el orden de cobro con mi calificación una vez iniciado (CU-137) y una
+/// tarjeta por cupo. Lo que se puede hacer lo dice el servidor.
 class SeccionDelGrupo extends ConsumerWidget {
   const SeccionDelGrupo({super.key, required this.grupoId});
   final String grupoId;
@@ -78,25 +81,6 @@ class VistaDelGrupo extends StatelessWidget {
         ],
         // Versión nueva del reglamento tras iniciar (H1.S7.M4): aceptarla, no ocupar.
         if (AvisoDeRefirma.aplica(d)) AvisoDeRefirma(detalle: d),
-        if (d.puedeSortear || d.sorteo != null) ...[
-          Boton(
-            key: const ValueKey('iniciar-sorteo'),
-            texto: d.puedeSortear
-                ? TextosDetalleDelGrupo.iniciarSorteo
-                : TextosDetalleDelGrupo.verSorteo,
-            // Este bloque se retira: nunca compite como primario.
-            variante: BotonVariante.secundario,
-            expandido: true,
-            onPressed: () => context.push('/pasanaku/grupos/$id/sorteo'),
-          ),
-          const SizedBox(height: Espacio.s3),
-        ] else if (d.soyOrganizador && completo) ...[
-          Text(
-            TextosDetalleDelGrupo.esperandoFirmas,
-            style: Tipo.cuerpoChico.copyWith(color: t.text2),
-          ),
-          const SizedBox(height: Espacio.s3),
-        ],
         if (d.soyOrganizador && !completo) ...[
           Boton(
             texto: TextosInvitacion.accionInvitar,
@@ -118,6 +102,14 @@ class VistaDelGrupo extends StatelessWidget {
           const SizedBox(height: Espacio.s3),
         ],
         if (AccesoAlCobro.aplica(d)) AccesoAlCobro(detalle: d),
+        if (TarjetaMiCalificacion.de(d) case final mia?) ...[
+          TarjetaMiCalificacion(calificacion: mia),
+          const SizedBox(height: Espacio.s3),
+        ],
+        if (OrdenDeCobroDelGrupo.aplica(d)) ...[
+          OrdenDeCobroDelGrupo(detalle: d),
+          const SizedBox(height: Espacio.s3),
+        ],
         Text(
           TextosDetalleDelGrupo.integrantes,
           style: Tipo.titulo3.copyWith(color: t.text),

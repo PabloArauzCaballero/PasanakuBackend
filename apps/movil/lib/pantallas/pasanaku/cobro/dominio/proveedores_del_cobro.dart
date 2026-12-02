@@ -7,8 +7,8 @@ import 'cobro_simulado.dart';
 import 'mi_cobro.dart';
 import 'puerto_del_cobro.dart';
 
-/// `--dart-define=COBRO_SIMULADO=correcto|limite|netoCero|sinTurno|invalido` enciende el
-/// DOBLE declarado (regla 65). Vacío, la app usa el servicio `entregas` real.
+/// `--dart-define=COBRO_SIMULADO=<escenario>` (ver [EscenarioDelCobro]) enciende el DOBLE
+/// declarado (regla 65). Vacío, la app usa el servicio `entregas` real.
 const String _cobroSimuladoCrudo = String.fromEnvironment('COBRO_SIMULADO');
 
 final puertoDelCobroProvider = Provider<PuertoDelCobro>((ref) {

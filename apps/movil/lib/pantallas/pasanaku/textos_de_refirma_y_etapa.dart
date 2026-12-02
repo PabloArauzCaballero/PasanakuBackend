@@ -4,8 +4,8 @@
 /// `firmarReglamentoDelGrupo`, `IntegranteDelGrupo.etapa`).
 abstract final class TextosDeRefirmaYEtapa {
   // Versión nueva del reglamento: al iniciar, el grupo se achica y el reglamento se
-  // vuelve a publicar con los números reales. Cada integrante la acepta antes del
-  // sorteo; aceptarla no cambia su cupo.
+  // vuelve a publicar con los números reales. Cada integrante la acepta; aceptarla no
+  // cambia su cupo ni su turno en el orden de cobro.
   static const avisoTitulo = 'Firmá la versión nueva del reglamento';
   static const avisoDetalle =
       'Al iniciar el grupo, el reglamento se actualizó con los cupos y los turnos '

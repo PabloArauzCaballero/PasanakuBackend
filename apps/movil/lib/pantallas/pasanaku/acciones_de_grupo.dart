@@ -17,7 +17,12 @@ import 'textos_invitacion.dart';
 /// grupo ni invitar a nadie. Acá quedan a un toque: crear un grupo siempre, e invitar
 /// solo cuando ya participa de uno (hace falta el `grupoId`).
 class AccionesDeGrupo extends StatelessWidget {
-  const AccionesDeGrupo({super.key, this.grupoId, this.limites});
+  const AccionesDeGrupo({
+    super.key,
+    this.grupoId,
+    this.limites,
+    this.hayAccionPrincipal = false,
+  });
 
   /// El grupo de la sesión, si ya participa de alguno.
   final String? grupoId;
@@ -25,6 +30,10 @@ class AccionesDeGrupo extends StatelessWidget {
   /// Mis topes (2026-10-20): al tope, el botón se apaga y se dice por qué, en vez de
   /// dejar llenar un formulario que el servidor va a rechazar.
   final MisLimites? limites;
+
+  /// R3-14: con una cuota por pagar, «Aportar» es la acción principal de la vista e
+  /// «Invitar» pasa a secundario (un primario por vista).
+  final bool hayAccionPrincipal;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +43,9 @@ class AccionesDeGrupo extends StatelessWidget {
     if (id != null && id.isNotEmpty) {
       return Boton(
         texto: TextosInvitacion.accionInvitar,
-        variante: BotonVariante.primario,
+        variante: hayAccionPrincipal
+            ? BotonVariante.secundario
+            : BotonVariante.primario,
         expandido: true,
         onPressed: () => context.push('/pasanaku/grupos/$id/invitar'),
       );

@@ -1,6 +1,6 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 29 / 34 — 85,3 %.** (1 DESCARTADO, 4 A MEDIAS). Vuelta 2: aplicada la auditoría UX REV-UX-1 en `apps/movil` (H6, 7/7) — pagar la cuota ya tiene camino desde billetera, «mi aporte» y grupo, y el monto se lee del servidor; pero esa lectura es un **contrato propuesto** (no existe en `aportes`): hoy, contra el real, la app NO deja pagar y lo dice. Verificado contra doble y con el 404 real en test; sin recorrido real nuevo.
+> **AVANCE: 32 / 39 — 82,1 %.** (1 DESCARTADO, 6 A MEDIAS). Vuelta 3 (REV-3 FAIL): la app usa los contratos REALES (aportes 1.1.0, entregas 2.4.0 `mi-cobro`, grupos 2.0.0 orden por calificación), el sorteo está retirado y los gates de la app dan verde; **todo verificado CONTRA DOBLE del contrato real**: no hay recorrido real de esta vuelta y `ci_pasos.sh` da 4 FALLOS porque mi rama tiene `entregas.yaml` 2.4.0 sin su implementación (esperando la integración ejec10/ejec11).
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
@@ -13,7 +13,7 @@
 | 2 Grupo | **A MEDIAS** — PASS real por API + contrato de organizador por UI | Contrato de organizador aceptado por la UI (habilitado=true). `POST /grupos` 202 y reintento con la misma clave → mismo `grupoId`. El formulario web de Flutter no aceptó el texto automatizado (Playwright). |
 | 3 Unirse | **A MEDIAS** — PASS real (API + UI) | Enlace 201, 3 solicitudes 201, 3 aprobaciones 200 por API; firma del reglamento por la **UI real** (`POST …/reglamento/firma 200`). La pantalla `/g/:codigo` no se recorrió. |
 | 4 Inicio y sorteo | **DESCARTADO (sorteo)** — decisión de negocio | La orquestadora informó que el orden deja de ser por sorteo. Se observó el grupo en `CONFORMADO` real (4/4 y todas las firmas); `iniciar` responde AP-CU69-17 coherente en el reintento. |
-| 5 Aporte | **PASS real** | UI real: `POST /aportes/obligaciones/{id}/pago-con-saldo → 201`, «Tu aporte quedó registrado · Pagado». Asiento 26 cuadrado. Duplicado → 422 AP-CU21-01. |
+| 5 Aporte | **PASS real SOLO con el código de la vuelta 1** (corregido por REV-3 R3-07a) | Vuelta 1: UI real `pago-con-saldo → 201`, asiento 26 cuadrado, duplicado 422. Desde UX-M-02 la pantalla lee la cuota por id; con el código actual el paso 5 NO se recorrió contra el real. |
 | 6 Cobrar mi turno | **A MEDIAS** — PASS contra doble; real: errores PASS, feliz BLOQUEADO | Real: `GET /entregas/mi-cobro → 404` (no existe) y la app lo dice sin inventar; `POST /cuentas-bancarias → 422 AP-CU18-01` pegado al campo titular, datos conservados. Feliz real imposible: ver «Bugs/huecos de backend». |
 
 ## Completado
@@ -152,9 +152,9 @@ Pedido de la orquestadora sobre `docs/trabajo/2026-12-01-revux1-movil/INFORME-UX
 | UX-M-05 | HECHO | Enlace (AP-CU69-11) → «Este enlace ya no sirve» + «Escanear otro QR», sin reintento; crear grupo: AP-CU20-07 al campo monto/cupos. |
 | UX-M-06 | REGISTRADO | Causa en `packages/diseno_flutter/lib/atomos/campo.dart:91-109` (fuera de alcance). |
 | UX-M-07 | HECHO | Chip de turno: superficie + texto + punto de color; test de contraste ≥4,5:1 en 10 turnos × 2 temas. |
-| UX-M-08 | NO REPRODUCIDO | `PantallaConCabecera` pinta con `t.bg` y en test oscuro sale oscuro; hipótesis: falta `AnnotatedRegion<SystemUiOverlayStyle>` (paquete). Requiere dispositivo. |
+| UX-M-08 | ~~NO REPRODUCIDO~~ REPRODUCIDO por REV-3 (cambio de tema en caliente) y corregido en la vuelta 3 | `PantallaConCabecera` pinta con `t.bg` y en test oscuro sale oscuro; hipótesis: falta `AnnotatedRegion<SystemUiOverlayStyle>` (paquete). Requiere dispositivo. |
 | UX-M-09 / M-21 | NO APLICA | Sorteo eliminado. Textos «sorteo» quitados de detalle, refirma y crear grupo (opción «Sorteo al azar» retirada; default «Orden de ingreso»). Quedan en las pantallas de sorteo, que ya no se invierten. |
-| UX-M-10 | HECHO | Estado único: deuda > cuota por pagar > al día; CTA primario «Aportar». |
+| UX-M-10 | ~~HECHO~~ parcial en la vuelta 2 (REV-3 R3-14/R3-13); completado en la vuelta 3 | Estado único: deuda > cuota por pagar > al día; CTA primario «Aportar». |
 | UX-M-11 | HECHO | Un solo primario según el paso (`detalle_siguiente_paso.dart`), también «Iniciar». |
 | UX-M-12 | HECHO | Tope 0 → «Todavía no podés organizar grupos con tu cuenta» + «Revisar mi verificación»; contadores desde la lista. |
 | UX-M-13 | Parcial | Resumen con lo que trae el contrato; faltan en `DetalleEnlaceDelGrupo`: `cuposTotales`, inicio, día de cobro, organizador. |
@@ -179,3 +179,45 @@ Capturas nuevas miradas: `capturas/app/aportar-{cuota,pagada,sin-lectura}-{360,1
 - Nada de la vuelta 2 se recorrió contra el stack real (lo apagué al cierre de la vuelta 1); las lecturas de cuota no existen en el backend.
 - `clientes/dart/grupos` serializa `fechaDeInicio` con hora aunque el contrato pide `date` (lo reportó el subagente; sin verificar contra el real).
 - Ambigüedades para negocio: el resumen de crear grupo muestra la bolsa bruta sin tarifas; «día de cobro» en periodicidad semanal/quincenal.
+
+## Vuelta 3 — REV-3 FAIL (2026-12-02), contratos reales
+
+Encargo: `docs/trabajo/2026-12-01-rev3-movil/INFORME.md` (rama `claude/mvp-rev3-movil` @ 46604ca6). Cuatro subagentes con archivos disjuntos (`flutter test` serializado con `flock`); la sesión principal integró, corrigió 4 fallos de integración y verificó.
+
+**Integración de contratos.** ejec1 mergeada entera (aportes 1.1.0). ejec10 y ejec11 chocan con ejec1 en archivos de backend ajenos (sql/15_infra, scripts/generar_ddl.py, metadata, catálogo, planes, docs/Seguridad.md): NO resueltos (son de sus dueños). De esas dos se trajeron SOLO `entregas.yaml` 2.4.0 y `grupos.yaml` 2.0.0, para generar los clientes. La orquestadora confirmó la rama de integración `claude/nice-mayer-29szbv`; cuando entren ejec10/ejec11 se rebasa esta rama, se levanta el stack real y se corre `ci_pasos.sh`.
+
+| Hallazgo | Estado | Qué cambió |
+|---|---|---|
+| R3-01 (Bloq.) | HECHO contra doble del contrato real | Aporte con `consultarMiObligacion` / `listarMisObligacionesAbiertas` (primera página, `limite=20`, la que vence primero); 404 → «No encontramos esa cuota»; AP-VAL-05 → lectura no disponible. Pagar desde la UI contra el real: **no demostrado** (bloqueado por la integración). |
+| B-34 / mi-cobro | HECHO contra doble del contrato real | `consultarMiCobro`; 403 AP-CU22-19 → «Solo los integrantes del grupo ven su cobro» sin reintento; 503 AP-CU22-18 con reintento; `turnoNumero` nulo → «Tenés turno asignado». |
+| R3-02 | HECHO | Importe/moneda ausentes o inválidos → «No pudimos leer…» con reintento (cuota y cobro); `pagada` solo por estado PAGADO. R3-26: monedas mezcladas → error de contrato. |
+| R3-03 | HECHO | Disponibilidad: «Comprobando…», error con reintento; «Lista para recibir» solo con `disponible == true` del servidor. |
+| R3-04 | HECHO | Sin botón de auto-verificación ni `DECLARACION_TITULAR`; la cuenta PENDIENTE dice que la verifica AportaYa con el banco. No se pudo registrar request/response del backend aceptando la auto-declaración (sin stack real esta vuelta): queda la nota de la vuelta 1 (bug de backend #7). |
+| R3-05 | HECHO | Sin lectura: aviso honesto con reintento, nunca «no tenés cuenta» ni formulario. |
+| R3-06 / R-02 | HECHO | Sorteo retirado (cu60/61/62, pantallas, ruleta, turno, permuta, verificar, rutas, `puedeSortear`, `grupoConformado`, `modalidadTurnos`, AP-CU60-*, M-04). Agregados «Orden de cobro» y «Mi calificación» (solo la propia; sin historial «vas al final»), «Iniciar» tras la última firma y AP-CU137-01 con reintento con la misma clave. El texto del desempate («fecha de ingreso al grupo») sale de `grupos.yaml` 2.0.0 (líneas 352 y 1918); si la decisión pendiente lo cambia, cambia el texto. `grep -rni sorteo lib` = 0 salvo el nombre de clase `ArteSorteoALaVista` (ilustración del paquete, no texto visible). |
+| R3-07 | HECHO | Este reporte: paso 5, UX-M-08 y UX-M-10 corregidos arriba. |
+| R3-08 / UX-M-08 | HECHO (paquete) | `PantallaConCabecera` lee los tokens en `build` y el delegate los compara; test claro→oscuro→claro en ruta apilada. |
+| R3-19 / UX-M-06, R3-11 | HECHO (paquete) | `Campo`: un nodo, nombre = etiqueta, ejemplo como pista, error anunciado; `Boton` sin `Semantics` anidado; `CampoDeSeleccion` anuncia el error. |
+| R3-10, R3-12, R3-13, R3-14, R3-15, R3-16, R3-17, R3-18, R3-20, R3-21, R3-22 | HECHO | Ver informes de los subagentes resumidos en el PLAN (H7). |
+| R3-09 | REGISTRADO | `fechaDeInicio` con hora: es del generador del cliente Dart (troncal). |
+| R3-23, R3-24, R3-25 | REGISTRADO | Sin cambio. |
+
+**Fallos de integración encontrados y corregidos (sesión principal):** `acceso_a_rutas_test` (42→39 rutas por el retiro), `campos_del_alta_test` y `pantalla_sesion_prefijo_test` (TEST_BUG: el ejemplo pasó de `hintText` a `hint`; requisito igual), `portada_test` (PRODUCT_BUG mío: el texto nuevo de la lámina 3 desbordaba 7 px; acortado).
+
+### Evidencia de la vuelta 3
+```text
+$ dart analyze --fatal-infos → No issues found!
+$ dart format --set-exit-if-changed lib test → Formatted 705 files (0 changed)
+$ verificar_frontend.py movil → TODO OK
+$ flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion → 02:11 +1053: All tests passed!
+$ grep -rni sorteo lib (sin ArteSorteoALaVista) → 0
+paquete diseno_flutter: analyze sin issues; unidad+widget +167; a11y +16; goldens +20
+$ flutter test test/capturas/ejec3_capturas_test.dart --update-goldens → +78 (aportar, cobrar, orden-de-cobro, mi-calificacion, crear-grupo, grupo)
+$ bash ci_pasos.sh → FALLOS: [6f] [Postman] [Catálogo de operaciones] [inventario_endpoints --check]  (evidencia/ci_pasos-r3.txt)
+```
+Causa única de los 4 FALLOS: `entregas.yaml` 2.4.0 está en esta rama sin la implementación de ejec10 (p. ej. «consultarMiCobro (GET /entregas/mi-cobro) y ningún controlador lo implementa»). No se regeneraron Postman/catálogo/`operaciones.json` del backoffice porque están fuera del alcance; se cierran con el rebase sobre la integración.
+
+### No cubierto (vuelta 3)
+- Pagar una cuota y ver «mi cobro» desde la UI contra el backend real: **BLOQUEADO** hasta que ejec10 y ejec11 entren en `claude/nice-mayer-29szbv`.
+- Goldens de macOS desactualizados por los cambios de UI (h10/h8 «mi estado», h10 texto 200 % «ingreso»): no se regeneran en Linux (el CI de macOS es su autoridad).
+- Patrol (`integration_test/entrega_test.dart`): no ejecutado.

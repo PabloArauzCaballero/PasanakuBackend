@@ -93,7 +93,7 @@ ve «Esperando la primera cuota: faltan N de M» y el botón de sorteo deshabili
 | H1.S1.M2 | Paso 2 crear grupo | Grupo creado | captura + respuesta | A MEDIAS — contrato de organizador por la UI real; `POST /grupos` real por API (el formulario web no aceptó texto automatizado) |
 | H1.S1.M3 | Paso 3 unirse | Cupo ocupado | captura + respuesta | A MEDIAS — solicitudes/aceptación reales por API; firma del reglamento por la UI real |
 | H1.S1.M4 | Paso 4 inicio (≥75 %) y sorteo | Turnos creados | captura + respuesta | DESCARTADO — orquestadora 2026-12-01: el orden ya no es por sorteo; se observó CONFORMADO real |
-| H1.S1.M5 | Paso 5 aporte | Obligación pagada + asiento | captura + respuesta + consulta del mayor | HECHO — UI real `pago-con-saldo` 201, asiento 26 cuadrado, duplicado 422 |
+| H1.S1.M5 | Paso 5 aporte | Obligación pagada + asiento | captura + respuesta + consulta del mayor | A MEDIAS — PASS real con el código de la vuelta 1 (antes de UX-M-02); con el código actual el camino lee la cuota y no se recorrió contra el real (REV-3 R3-07a) |
 | H1.S1.M6 | Paso 6 cobrar mi turno | Cuenta registrada; entrega visible | captura | A MEDIAS — real: 404 de la lectura + 422 AP-CU18-01 en campo; camino feliz solo contra doble (semilla sin pimienta) |
 
 ## H5 — Cierre
@@ -126,13 +126,13 @@ Hecho de contrato: no hay lectura de la obligación de una persona (`EstadoDelPa
 
 ## H7 — Vuelta 3: REV-3 FAIL (informe `claude/mvp-rev3-movil` @ 46604ca6), contratos reales
 **CA:** La app consume los contratos reales (aportes 1.1.0 lecturas de obligación, entregas 2.4.0 `mi-cobro`, grupos 2.0.0 orden por calificación); nunca inventa importe/moneda ni afirma disponibilidad o ausencia de cuenta sin dato; la persona no se auto-verifica; no queda sorteo; Campo con nombre accesible y cabecera correcta al cambiar de tema.
-**DoD:** tests dirigidos por hallazgo + gates de la app + `ci_pasos.sh` «FALLOS: ninguno» + recorrido contra el stack real si levanta (si no, declarado contra doble del contrato real). **Estado:** EN CURSO
+**DoD:** tests dirigidos por hallazgo + gates de la app + `ci_pasos.sh` «FALLOS: ninguno» + recorrido contra el stack real si levanta (si no, declarado contra doble del contrato real). **Estado:** A MEDIAS (H7.S1.M5)
 Desvío registrado: el merge completo de ejec10 y ejec11 sobre ejec1 choca en archivos de backend ajenos (sql, scripts, planes); se trajeron SOLO `entregas.yaml` 2.4.0 y `grupos.yaml` 2.0.0 de esas ramas (ejec1 sí mergeada entera).
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H7.S1.M1 | Aporte contra contrato real (R3-01/02/12/13/14/15/16) | cliente generado, paginado, 404; sin defaults de importe | tests de aporte | TODO |
-| H7.S1.M2 | Cobro contra contrato real (R3-02/03/04/05/12/17/18/26) | 403/503/turnoNumero null; sin auto-verificación | `cobrar_mi_turno_test` | TODO |
-| H7.S1.M3 | Retiro del sorteo + Orden de cobro + Mi calificación + Iniciar + AP-CU137-01 (R3-06, R3-10, R3-21) | sin «sorteo» en lib | grep + tests de grupo | TODO |
-| H7.S1.M4 | Paquete de diseño: Campo accesible (R3-19/R3-11), cabecera en cambio de tema (R3-08), fecha (R3-20), reloj (R3-22) | nombre = etiqueta; color por build | tests del paquete | TODO |
-| H7.S1.M5 | Gates + `ci_pasos.sh` + stack real o doble declarado + REPORTE corregido (R3-07) + aviso | FALLOS: ninguno | salidas pegadas | TODO |
+| H7.S1.M1 | Aporte contra contrato real (R3-01/02/12/13/14/15/16) | cliente generado, paginado, 404; sin defaults de importe | tests de aporte | HECHO contra doble del contrato real — aporte_* + pantalla_aportar +49 |
+| H7.S1.M2 | Cobro contra contrato real (R3-02/03/04/05/12/17/18/26) | 403/503/turnoNumero null; sin auto-verificación | `cobrar_mi_turno_test` | HECHO contra doble del contrato real — cobro_* + acceso_a_rutas +35 |
+| H7.S1.M3 | Retiro del sorteo + Orden de cobro + Mi calificación + Iniciar + AP-CU137-01 (R3-06, R3-10, R3-21) | sin «sorteo» en lib | grep + tests de grupo | HECHO — grep sorteo en lib = 0 (salvo nombre de clase de ilustración); grupo +41 |
+| H7.S1.M4 | Paquete de diseño: Campo accesible (R3-19/R3-11), cabecera en cambio de tema (R3-08), fecha (R3-20), reloj (R3-22) | nombre = etiqueta; color por build | tests del paquete | HECHO — paquete: +167 unidad/widget, +16 a11y, +20 goldens |
+| H7.S1.M5 | Gates + `ci_pasos.sh` + stack real o doble declarado + REPORTE corregido (R3-07) + aviso | FALLOS: ninguno | salidas pegadas | A MEDIAS — gates app verdes (+1053); ci_pasos 4 FALLOS por entregas 2.4.0 sin implementación; stack real BLOQUEADO hasta la integración con ejec10/ejec11 |

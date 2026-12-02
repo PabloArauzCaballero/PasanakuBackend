@@ -2,15 +2,12 @@ import 'package:aportaya_cliente_entregas/aportaya_cliente_entregas.dart' as e;
 import 'package:dio/dio.dart';
 
 import '../../../../dominio/cliente.dart';
-import '../../../../dominio/errores.dart';
+import 'cobro_desde_contrato.dart';
+import 'errores_del_cobro.dart';
 import 'mi_cobro.dart';
 import 'puerto_del_cobro.dart';
 
-/// Ruta de la lectura PROPUESTA (contrato de consumidor de EJEC-3). Cuando `entregas` la
-/// publique con esta forma, la pantalla pasa a datos reales sin tocar la vista.
-const rutaPropuestaDeMiCobro = '/entregas/mi-cobro';
-
-/// El adaptador real de [PuertoDelCobro] sobre el servicio `entregas`.
+/// El adaptador real de [PuertoDelCobro] sobre el servicio `entregas`, con el cliente generado.
 class CobroPorApi implements PuertoDelCobro {
   CobroPorApi(this._dio);
   final Dio _dio;
@@ -19,20 +16,22 @@ class CobroPorApi implements PuertoDelCobro {
 
   @override
   Future<MiCobro> miCobro(String grupoId) async {
+    final e.MiCobro? cuerpo;
     try {
-      final r = await _dio.get<Map<String, dynamic>>(
-        rutaPropuestaDeMiCobro,
-        queryParameters: {'grupoId': grupoId},
-      );
-      return miCobroDesdeJson(r.data ?? const {});
-    } catch (falla) {
-      final error = errorDeDominio(falla);
-      // 404/405: la ruta todavía no existe en el servidor (no es «no tenés cobro»).
-      if (error is ErrorDeApi && (error.estado == 404 || error.estado == 405)) {
-        throw const LecturaDelCobroNoDisponible();
+      cuerpo = (await _api.consultarMiCobro(grupoId: grupoId)).data;
+    } on DioException catch (falla) {
+      // El cliente generado envuelve en `unknown` el 2xx que no pudo deserializar: es el
+      // servidor el que no cumplió el contrato, no la red (R3-02).
+      final estado = falla.response?.statusCode ?? 0;
+      if (falla.type == DioExceptionType.unknown &&
+          estado >= 200 &&
+          estado < 300) {
+        throw CobroIlegible(trazaId: _traza(falla.requestOptions));
       }
-      throw error;
+      throw errorDelCobro(falla);
     }
+    if (cuerpo == null) throw const CobroIlegible();
+    return miCobroDesdeContrato(cuerpo);
   }
 
   @override
@@ -69,25 +68,6 @@ class CobroPorApi implements PuertoDelCobro {
   }
 
   @override
-  Future<CuentaDestino> verificarCuenta(CuentaDestino cuenta) async {
-    try {
-      final r = await _api.verificarCuentaDestino(
-        cuentaId: cuenta.cuentaId,
-        verificarCuentaDestinoRequest: e.VerificarCuentaDestinoRequest(
-          metodo: metodoDeVerificacion,
-        ),
-      );
-      final s = r.data!;
-      return cuenta.copiarCon(
-        estado: estadoDeCuentaDesde(s.estado),
-        disponibleDesde: s.disponibleDesde,
-      );
-    } catch (falla) {
-      throw errorDeDominio(falla);
-    }
-  }
-
-  @override
   Future<DisponibilidadDeCuenta> disponibilidad(String cuentaId) async {
     try {
       final r = await _api.consultarDisponibilidad(cuentaId: cuentaId);
@@ -103,48 +83,5 @@ class CobroPorApi implements PuertoDelCobro {
   }
 }
 
-Importe _importe(Object? j) {
-  final m = (j as Map?) ?? const {};
-  return Importe(
-    monto: '${m['monto'] ?? '0.00'}',
-    moneda: '${m['moneda'] ?? 'BOB'}',
-  );
-}
-
-/// Lee la forma del contrato propuesto. Tolera campos de más (el servidor puede crecer).
-MiCobro miCobroDesdeJson(Map<String, dynamic> j) {
-  final c = j['cuentaDestino'] as Map<String, dynamic>?;
-  final en = j['entrega'] as Map<String, dynamic>?;
-  return MiCobro(
-    grupoId: '${j['grupoId'] ?? ''}',
-    turnoNumero: (j['turnoNumero'] as num?)?.toInt(),
-    cuenta: c == null
-        ? null
-        : CuentaDestino(
-            cuentaId: '${c['cuentaId']}',
-            numeroEnmascarado: '${c['numeroEnmascarado']}',
-            estado: estadoDeCuentaDesde('${c['estado']}'),
-            entidadFinanciera: c['entidadFinanciera'] as String?,
-            disponibleDesde: DateTime.tryParse('${c['disponibleDesde']}'),
-          ),
-    entrega: en == null
-        ? null
-        : MiEntrega(
-            entregaId: '${en['entregaId']}',
-            estado: '${en['estado']}',
-            bruto: _importe(en['bruto']),
-            totalDeducciones: _importe(en['totalDeducciones']),
-            neto: _importe(en['neto']),
-            fechaProgramada: en['fechaProgramada'] as String?,
-            fechaEntrega: DateTime.tryParse('${en['fechaEntrega']}'),
-            deducciones: [
-              for (final d in (en['deducciones'] as List? ?? const []))
-                LineaDeDeduccion(
-                  tipo: '${(d as Map)['tipo']}',
-                  descripcion: '${d['descripcion']}',
-                  monto: _importe(d['monto']),
-                ),
-            ],
-          ),
-  );
-}
+/// La referencia que soporte puede cruzar con el servidor (`x-request-id` de la petición).
+String? _traza(RequestOptions o) => o.headers['x-request-id'] as String?;

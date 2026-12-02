@@ -55,9 +55,7 @@ class TarjetaDeEntrega extends StatelessWidget {
                 const SizedBox(height: Espacio.s2),
                 Text(
                   // Fecha de calendario sin hora: `formatear` la correría un día (zona).
-                  TextosDelCobro.programadaPara(
-                    Fecha.formatearDia(DateTime.parse(fecha)),
-                  ),
+                  TextosDelCobro.programadaPara(Fecha.formatearDia(fecha)),
                   style: Tipo.cuerpoChico.copyWith(color: t.text2),
                 ),
               ],
@@ -74,7 +72,8 @@ class TarjetaDeEntrega extends StatelessWidget {
         ],
         const SizedBox(height: Espacio.s3),
         DesgloseDeCobro(
-          moneda: e.neto.moneda,
+          // Una sola moneda: el mapeo ya rechazó un desglose mezclado (R3-26).
+          moneda: e.moneda,
           neto: e.neto.monto,
           lineas: [
             (concepto: TextosDelCobro.pozo, monto: e.bruto.monto),

@@ -15,19 +15,44 @@ abstract final class TextosDelCobro {
 
   static String tuTurno(int n) => 'Tu turno es el $n';
 
+  /// `entregas` 2.4.0 manda `turnoId` sin `turnoNumero`: hay turno, pero el número no se inventa.
+  static const turnoAsignado = 'Tenés turno asignado';
+
+  // Lo que la lectura no pudo dar (cada uno dice qué pasó y qué hacer, regla 95.2.3).
+  static const lecturaNoDisponible =
+      'Todavía no podemos mostrarte el detalle de tu cobro ni la cuenta que registraste. '
+      'Tu turno y tu entrega siguen su curso.';
+  static const lecturaNoDisponibleDetalle =
+      'No registres otra cuenta mientras tanto: cambiarla reinicia la espera de seguridad. '
+      'Probá de nuevo en un rato.';
+  static const reintentar = 'Volver a intentar';
+  static const soloIntegrantesTitulo = 'No podés ver este cobro';
+  static const soloIntegrantes = 'Solo los integrantes del grupo ven su cobro.';
+  static const pertenenciaNoConfirmada =
+      'No pudimos confirmar que sos parte de este grupo. No es tu conexión ni tus datos: '
+      'probá de nuevo en unos minutos.';
+  static const cobroIlegible =
+      'No pudimos leer tu cobro. Probá de nuevo en un momento; si sigue igual, '
+      'escribinos desde Ayuda con la referencia.';
+
   // Cuenta destino.
   static const tuCuenta = 'Dónde vas a cobrar';
   static const sinCuentaTitulo = 'Todavía no tenés una cuenta para cobrar';
   static const sinCuenta =
       'Registrá una cuenta a tu nombre. Te depositamos ahí el pozo de tu turno.';
-  static const pendiente = 'Falta confirmar que la cuenta es tuya';
+  static const pendiente = 'Pendiente de verificación';
   static const pendienteDetalle =
-      'Confirmalo para que podamos depositarte. Después hay una espera de seguridad.';
-  static const confirmarTitularidad = 'Confirmar que la cuenta es mía';
+      'La verifica AportaYa con tu banco; después hay una espera de seguridad.';
   static const rechazada = 'No pudimos validar esa cuenta';
   static const rechazadaDetalle =
       'Registrá otra cuenta a tu nombre para poder cobrar.';
   static const disponible = 'Lista para recibir';
+  static const comprobandoDisponibilidad =
+      'Comprobando si tu cuenta ya puede recibir';
+  static const disponibilidadNoLeida =
+      'No pudimos comprobar si tu cuenta ya puede recibir';
+  static const disponibilidadNoLeidaDetalle =
+      'Tu cuenta sigue registrada. Probá de nuevo en un momento.';
   static const enEspera = 'Espera de seguridad';
   static const esperaPorque =
       'Cuando una cuenta se registra o se cambia, esperamos antes de depositar. '
@@ -60,8 +85,9 @@ abstract final class TextosDelCobro {
 
   // Entrega.
   static const tuEntrega = 'Tu entrega';
-  static String sinEntrega(int n) =>
-      'Cuando llegue el turno $n, acá vas a ver cuánto te llega y cada descuento.';
+  static String sinEntrega(int? n) =>
+      'Cuando llegue ${n == null ? 'tu turno' : 'el turno $n'}, '
+      'acá vas a ver cuánto te llega y cada descuento.';
   static const pozo = 'Pozo de tu turno';
   static const descuentos = 'Descuentos';
   static const sinDescuentos = 'Sin descuentos: te llega el pozo entero.';
