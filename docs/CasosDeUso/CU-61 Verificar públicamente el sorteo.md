@@ -11,12 +11,12 @@ normas: [Transparencia con el consumidor]
 
 # CU-61 — Verificar públicamente el sorteo
 
-> [!warning] **Deprecado** ([[ADR-059 Orden de cobro por calificación|ADR-059]], 2026-12-02)
-> No hay sorteos nuevos: el orden de cobro se asigna por la calificación al iniciar el grupo
-> ([[CU-137 Asignar el orden de cobro por calificación]]). La verificación pública sigue respondiendo **solo para los
-> sorteos históricos**, que conservan su orden. El orden por calificación no tiene verificación pública: publicar el
-> puntaje de cada integrante violaría la regla 90.2.8; lo verifica cada integrante con su propia foto en el detalle
-> del grupo.
+> [!note] **Alcance desde ADR-059 y la decisión P-19** (2026-12-02)
+> El orden de cobro se asigna por la calificación al iniciar el grupo
+> ([[CU-137 Asignar el orden de cobro por calificación]]). Esta verificación sirve a los **sorteos históricos** y al
+> **sorteo de desempate** que deja cada inicio: entre quienes no tienen historial manda ese sorteo (P-19). El paquete
+> baraja el plantel completo y no trae puntajes; el puntaje lo verifica cada integrante con su propia foto en el
+> detalle del grupo (regla 90.2.8).
 
 > **Objetivo.** Que la frase *"el sorteo fue limpio"* deje de ser una afirmación de
 > la plataforma y pase a ser algo que **cualquiera comprueba por su cuenta**, sin

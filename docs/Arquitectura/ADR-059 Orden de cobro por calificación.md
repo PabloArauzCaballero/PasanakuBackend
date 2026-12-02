@@ -49,9 +49,17 @@ y **se reescribe** en cada recálculo (`ReputacionRepositorio.borrarPuntaje`). `
 
 1. **Criterio.** El orden de cobro de un grupo es el de la calificación interna de cada ocupante: **mejor puntaje
    cobra primero**, menor puntaje al final. Quien **no tiene historial** va **al final**, sea cual sea el puntaje de
-   los demás. Empates (mismo puntaje, o ambos sin historial): **fecha de ingreso al grupo**, la más antigua primero;
-   si también empata, el número de cupo que el grupo ya tenía. Nunca queda un empate abierto. El organizador **no
-   tiene posición especial** (RN-18). Átomo: `OrdenPorCalificacion`.
+   los demás. **Entre quienes no tienen historial** (decisión P-19 de Pablo, 2026-12-02, vinculante; reemplaza a A1):
+   la posición en un **sorteo verificable** hecho al iniciar, no la fecha de ingreso ni el número de cupo. No es un
+   mecanismo nuevo: es el protocolo de CU-60/CU-61 (`SorteoVerificable`, átomo `DesempateSorteado`): semilla de azar
+   criptográfico, compromiso SHA-256 atado al snapshot del plantel, calendario y reglas, y Fisher-Yates sobre el
+   plantel **completo** (así el paquete no revela quién no tiene historial). Queda como sorteo `REVELADO` en
+   [[sorteo_turnos]] + [[snapshot_sorteo]], verificable con el paquete y [[CU-61 Verificar públicamente el sorteo|CU-61]].
+   Compromiso y revelado van en la misma transacción del inicio: protege contra cambiar el resultado después (el
+   compromiso es inmutable), no contra la plataforma que genera la semilla; el organizador no la elige ni la ve antes.
+   Empate **con historial** (mismo puntaje): fecha de ingreso al grupo, la más antigua primero; si también empata, el
+   número de cupo (P-17 abierta; ambigüedad A8). Nunca queda un empate abierto. El organizador **no tiene posición
+   especial** (RN-18). Átomo: `OrdenPorCalificacion`.
 2. **Momento.** El orden se calcula y **congela al iniciar el grupo** ([[CU-69 Invitar a un contacto y registrar sus referencias|CU-69]]
    `POST /grupos/{id}/inicio`), en la **misma transacción** que lo achica, arma el calendario y abre la cuota 1: o el
    grupo queda iniciado con todos sus turnos, o no queda nada. Caso de uso nuevo:
@@ -79,8 +87,9 @@ y **se reescribe** en cada recálculo (`ReputacionRepositorio.borrarPuntaje`). `
 8. **Inamovible.** Sin permutas ni subastas: `POST /turnos/permutas` → 410 `AP-CU62-06`; las tres rutas de subasta
    de cupo → 410 `AP-CU64-07`. Aplica a todos los grupos.
 9. **Sorteo retirado.** `POST /grupos/{id}/sorteo` y `/sorteo/revelacion` → 410 `AP-CU60-13`. Los grupos **ya
-   sorteados conservan su orden** y su verificación pública ([[CU-61 Verificar públicamente el sorteo|CU-61]] y el
-   paquete del sorteo quedan **deprecados**, solo para esos). Expandir y contraer (regla 98.1.3): las rutas siguen
+   sorteados conservan su orden** y su verificación pública. Desde P-19, [[CU-61 Verificar públicamente el sorteo|CU-61]]
+   y el paquete del sorteo **dejan de estar deprecados**: sirven a los sorteos históricos y al sorteo de desempate
+   que deja cada inicio. Expandir y contraer (regla 98.1.3): las rutas siguen
    publicadas mientras la app y el portal las sueltan; `CU60Sortear`, `CU62Permutar`, `CU64TraspasoPorSubasta` y sus
    tablas quedan hasta la contracción.
 
@@ -128,8 +137,8 @@ y **se reescribe** en cada recálculo (`ReputacionRepositorio.borrarPuntaje`). `
   un pozo sin plata sigue en `entregas`.
 - **App y portal**: deben dejar de llamar al sorteo, la permuta y la subasta; mostrar el criterio y «mi
   calificación»; dejar de esperar que la última firma conforme el grupo (inventario en el REPORTE del trabajo).
-- **Ambigüedades a confirmar con Pablo**: (A1) entre quienes no tienen historial, fecha de ingreso y después número
-  de cupo; (A2) permuta y subasta retiradas también para los grupos sorteados antes; (A3, `DECISION_REQUIRED`) el
+- **Ambigüedades a confirmar con Pablo**: (A1) **resuelta por P-19**: entre quienes no tienen historial manda el
+  sorteo verificable; (A8) el empate entre quienes SÍ tienen historial y el mismo puntaje sigue por fecha de ingreso; (A2) permuta y subasta retiradas también para los grupos sorteados antes; (A3, `DECISION_REQUIRED`) el
   traspaso ordinario de cupo (CU-64) sigue vigente y lleva el turno al entrante: ¿se limita?; (A6) la última firma ya
   no conforma; (A7, `DECISION_REQUIRED`) grupos que ya estaban `CONFORMADO` sin sorteo al 2026-12-02 no tienen camino
   para obtener orden.
