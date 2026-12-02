@@ -1,0 +1,32 @@
+# H2.S2.M1 (R9-02 / B-24) — CU-83 con un envío veneno
+
+## ANTES — código de CU-83 de 4b0070d0 (lote = una transacción, envío adentro), test de REV-9 sin cambios
+   (fuente: rama claude/mvp-rev9-grant-delete, evidencia/r9-m7-CU83Rev9VenenoTest.java.txt; puesto en src/test solo para esta corrida y retirado)
+$ ./gradlew :servicios:notificaciones:integrationTest --rerun --tests '*CU83Rev9VenenoTest'   -> EXIT=1
+REV9 lote 1: deshecho -> DataAccessException
+REV9 lote 2: deshecho -> DataAccessException
+REV9 lote 3: deshecho -> DataAccessException
+REV9 enviados al proveedor = [SANO:54917369-5857-46d2-b0fe-9ec035e1ab7e, SANO:0acd6ac7-f51a-45cd-943d-e6bf5a93d65d, SANO:54917369-5857-46d2-b0fe-9ec035e1ab7e, SANO:0acd6ac7-f51a-45cd-943d-e6bf5a93d65d, SANO:54917369-5857-46d2-b0fe-9ec035e1ab7e, SANO:0acd6ac7-f51a-45cd-943d-e6bf5a93d65d]
+REV9 bueno en cola = 1 · veneno en cola = 1 · intentos veneno = 0 · cola_muerta veneno = 0
+  FAILED  unItemVenenoDeshaceElLoteYReenviaLosYaAceptadosSinFin()
+          org.opentest4j.AssertionFailedError: / expected: 1L / but was: 3L
+
+## DESPUÉS — tomar/reservar (tx corta) → enviar fuera de la base con la clave del envío → marcar por envío (tx propia) → liberar si la marca falla → cola muerta al tope
+$ ./gradlew --continue :servicios:notificaciones:test :servicios:notificaciones:integrationTest --rerun   -> EXIT=0
+suite bo.aportaya.notificaciones.CU83VenenoRolRealTest: tests=2 skipped=0 failures=0 errors=0
+  PASSED  Dado un lote con un envío bueno y uno veneno (no se puede marcar), con el rol real y sin transacción de afuera · Cuando se despacha hasta vaciar la cola · Entonces el bueno sale UNA vez y queda ENVIADO, y el veneno agota sus intentos y termina en cola muerta
+  PASSED  Cuando sale un envío, la reserva (intentos + 1 y bloqueada_hasta) ya está confirmada y otra conexión la ve: el envío ocurre fuera de la transacción que lo tomó
+suite bo.aportaya.notificaciones.CU83DespachoDeLaColaTest: tests=2 skipped=0 failures=0 errors=0
+  PASSED  El trabajo es programado, con un solo dueño entre réplicas (ShedLock) y apagado salvo que se encienda
+  PASSED  Dados envíos en la partición obligatoria y en la masiva · Cuando corre el trabajo de despacho · Entonces salen los dos, una vez cada uno, y la cola queda vacía
+notificaciones  test             tests=27 skipped=0 failures=0 errors=0
+notificaciones  integrationTest  tests=84 skipped=0 failures=0 errors=0   (80 previos + 4 nuevos; CU83Test, CU83RechazosTest, CU83EnviosTest y CU83RolRealTest siguen en verde)
+
+Qué demuestra: el bueno sale 1 vez y queda ENVIADO; el veneno sale 3 veces (una por intento, max_intentos=3), siempre con la MISMA clave idem-<envío>, y en la vuelta siguiente va a cola muerta AGOTADOS_LOS_REINTENTOS sin volver a mandarse; cuando sale un envío, otra conexión ya ve la reserva (intentos=1, bloqueada_hasta) → se envía fuera de la transacción que lo tomó (96.3.4).
+
+## B-25 — llamadores de ejecutar() en src/main
+$ grep -rn "\.ejecutar(new EntradaLote" servicios/notificaciones/src/main/java
+servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/trabajos/DespachoDeLaCola.java:45:            despacho.ejecutar(new EntradaLote(particion, tanda), sistema);
+(antes de este cambio: ninguno). DespachoDeLaCola: @Scheduled(fixedDelayString aportaya.envios.despacho.intervalo) + @SchedulerLock(notificaciones.cola-envio.despacho), @ConditionalOnProperty aportaya.envios.despacho.habilitado=true (por omisión false en application.yml).
+
+No cubierto: entre vueltas el test adelanta disponible_en (simula la espera del retroceso); no existe un adaptador real que deduplique por la clave (MensajeriaSimulada); el trabajo no se probó arrancando el contexto Spring con la propiedad encendida (se ejercitó despachar() directo y sus anotaciones); ponerEnCola tampoco tiene llamador en src/main: nada encola todavía en producción.

@@ -69,7 +69,8 @@ class CU71Test extends BaseDeTransparencia {
                 new EntradaPuntaje(c.usuario(), mediciones("0.9000", "0.1000"), List.of(), INDICADORES), c.ctx()));
 
         assertThat(contar(
-                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", c.usuario()))
+                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta IS NULL",
+                        c.usuario()))
                 .isEqualTo(1);
         // R-REP-03, y lo verifica tg_puntaje_cuadra al confirmar la transaccion: si la
         // suma no diera, la fila no estaria.
@@ -77,7 +78,7 @@ class CU71Test extends BaseDeTransparencia {
                         """
                         SELECT COALESCE(SUM(cs.contribucion), 0) FROM transparencia.componente_score cs
                           JOIN transparencia.puntaje_reputacion p ON p.id = cs.puntaje_id
-                         WHERE p.usuario_id = ?
+                         WHERE p.usuario_id = ? AND p.vigente_hasta IS NULL
                         """,
                         c.usuario())
                 .get(0, BigDecimal.class);
@@ -130,14 +131,21 @@ class CU71Test extends BaseDeTransparencia {
                         """
                         SELECT count(*)::int FROM transparencia.puntaje_reputacion p
                           JOIN transparencia.modelo_scoring m ON m.id = p.modelo_id
-                         WHERE p.usuario_id = ? AND m.version = p.modelo_version
+                         WHERE p.usuario_id = ? AND m.version = p.modelo_version AND p.vigente_hasta IS NULL
                         """,
                         c.usuario()))
                 .isEqualTo(1);
-        // HUECO H-2: `uq_puntaje_reputacion_usuario_id` deja UN solo puntaje por
-        // usuario, asi que el anterior no puede coexistir para conservar su modelo_id.
-        // Lo que si conserva la version con la que se calculo es la foto, y contra ella
-        // se afirma.
+        // Y el anterior sigue, con su vigencia cerrada y su modelo_id original (R9-01: el recalculo cierra la
+        // vigencia, no borra). Antes `uq_puntaje_reputacion_usuario_id` lo impedia y esto solo se veia en la foto.
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM transparencia.puntaje_reputacion p
+                          JOIN transparencia.modelo_scoring m ON m.id = p.modelo_id
+                         WHERE p.usuario_id = ? AND p.vigente_hasta IS NOT NULL AND m.version = 'v1'
+                        """,
+                        c.usuario()))
+                .isEqualTo(1);
+        // La foto tomada antes del recalculo tambien conserva la version.
         assertThat(contar("SELECT count(*)::int FROM transparencia.snapshot_reputacion WHERE id = ?", snapshotAnterior))
                 .isEqualTo(1);
         assertThat(dsl.fetchOne(
@@ -165,12 +173,15 @@ class CU71Test extends BaseDeTransparencia {
         var b = transaccion.execute(t -> puntajeCU.recalcular(entrada, c.ctx()));
 
         // El recalculo es idempotente en el resultado, no en la fila: el puntaje es el
-        // mismo y sigue habiendo uno solo.
+        // mismo y sigue habiendo uno solo VIGENTE; el primero queda como historia (R9-01).
         assertThat(b.puntaje()).isEqualByComparingTo(a.puntaje());
         assertThat(b.nivelDeConfianza()).isEqualTo(a.nivelDeConfianza());
         assertThat(contar(
-                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", c.usuario()))
+                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta IS NULL",
+                        c.usuario()))
                 .isEqualTo(1);
+        assertThat(contar("SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", c.usuario()))
+                .isEqualTo(2);
     }
 
     @Test
@@ -199,7 +210,8 @@ class CU71Test extends BaseDeTransparencia {
 
         assertThat(errores).hasSizeLessThanOrEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", c.usuario()))
+                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta IS NULL",
+                        c.usuario()))
                 .isEqualTo(1);
     }
 
@@ -224,7 +236,7 @@ class CU71Test extends BaseDeTransparencia {
                         """
                         SELECT COALESCE(SUM(cs.contribucion), 0) FROM transparencia.componente_score cs
                           JOIN transparencia.puntaje_reputacion p ON p.id = cs.puntaje_id
-                         WHERE p.usuario_id = ?
+                         WHERE p.usuario_id = ? AND p.vigente_hasta IS NULL
                         """,
                         c.usuario())
                 .get(0, BigDecimal.class);
@@ -247,7 +259,8 @@ class CU71Test extends BaseDeTransparencia {
         // reemplazar, y el ultimo que corre manda.
         assertThat(alDia.puntaje()).isLessThan(reprocesada.puntaje());
         assertThat(contar(
-                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", c.usuario()))
+                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta IS NULL",
+                        c.usuario()))
                 .isEqualTo(1);
     }
 
