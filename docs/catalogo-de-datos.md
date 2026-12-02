@@ -10628,7 +10628,7 @@ La raíz Merkle permite algo más fino: `pruebaDeInclusion(eventoId)` le da a un
 
 **Casos de uso que la nombran.** CU-71 Recalcular el puntaje de reputación (`recalcularPuntaje`, `tomarSnapshotReputacion`) · CU-76 Reseñar a un participante y moderar la reseña (`publicarResena`, `moderarResena`)
 
-**Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `puntaje_reputacion`.
+**Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `puntaje_reputacion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

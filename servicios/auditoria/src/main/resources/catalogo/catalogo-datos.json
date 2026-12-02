@@ -200,7 +200,7 @@
    "tablasDeNegocio": 18,
    "columnas": 189,
    "relaciones": 24,
-   "appendOnly": 3,
+   "appendOnly": 4,
    "conDatosPersonales": 1,
    "servicio": "transparencia"
   }
@@ -87045,7 +87045,7 @@
    "modulo": "06",
    "nombreModulo": "Transparencia y Reputación",
    "servicio": "transparencia",
-   "appendOnly": false,
+   "appendOnly": true,
    "negocio": {
     "queEs": "El desglose del puntaje por factor: valor crudo, normalizado, contribución y tendencia.",
     "negocio": "Es lo que hace explicable el score. Permite mostrar: \"puntualidad: 340 puntos (subiendo); permanencia: 210 puntos (estable); incumplimientos: -80 puntos (mejorando)\". Sin el desglose, el usuario ve un número que se mueve sin entender por qué, y eso genera desconfianza en el sistema mismo.\n\ntendencia es lo que convierte el score en algo accionable: saber que vas subiendo motiva; saber solo que tenés 640 no.",
@@ -87141,7 +87141,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de puntaje_reputacion.",
+   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de puntaje_reputacion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
