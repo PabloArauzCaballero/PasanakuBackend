@@ -1,0 +1,8 @@
+# R12 item 7 — trace_id que no es UUID en la cabecera de un evento Kafka (prueba temporal Rev12TrazaInvalidaTest, NO commiteada)
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*Rev12TrazaInvalidaTest*" -i
+REV12 MDC trazaId == cabecera cruda: true (largo 82)
+REV12 metadatos del evento emitido por el consumidor: {"trace_id":"no-es-uuid\"}\nFALSA linea de log AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","tema":"aportaya.prueba.hecho"}
+BUILD SUCCESSFUL in 5s
+
+# Ver ademas r1-maskpii.txt: el mismo valor en el MDC rompe el JSON del appender ESTRUCTURADO e inyecta una linea falsa en CONSOLA.
+# Codigo: InterceptorDeTrazaKafka.java:28-35 (sin validar); Outbox.java:34-36 (lo persiste en metadatos.trace_id); EnvelopeDeEvento.java:48,61-66 (lo reenvia como cabecera trace_id al siguiente salto); Traza.java:43-56 (normalizar sigue sin validar UUID: R5-12/R5-19 abierto).

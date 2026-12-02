@@ -1,0 +1,15 @@
+# R12 items 3/5 — prueba temporal CU80Rev12ReproTest (NO commiteada), Postgres real (Testcontainers postgres:16), rol svc_notificaciones, semilla real 15-eventos-y-plantillas.sql. Datos SINTETICOS.
+# A: usuario con PUSH verificado + proveedor PUSH activo; la plantilla APORTE_ACREDITADO_PUSH pasada a BORRADOR (IN_APP y su proveedor BANDEJA_INTERNA en regla).
+# B: APORTE_ACREDITADO marcado no obligatorio en el catalogo + usuario dado de baja de TRANSACCIONAL (correo sintetico).
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Rev12ReproTest*" -i
+REV12 A cobrado  -> PREPARADO
+REV12 A aplicado intento 1 -> EXCEPCION ErrorDeNegocio: No hay plantilla aprobada y vigente para APORTE_ACREDITADO_PUSH por PUSH.
+REV12 A aplicado intento 2 -> EXCEPCION ErrorDeNegocio: No hay plantilla aprobada y vigente para APORTE_ACREDITADO_PUSH por PUSH.
+REV12 A aplicado intento 3 -> EXCEPCION ErrorDeNegocio: No hay plantilla aprobada y vigente para APORTE_ACREDITADO_PUSH por PUSH.
+REV12 A envios en cola del pago (IN_APP incluido) = 0
+REV12 B cobrado  -> SIN_AVISO
+REV12 B aplicado (mismo event_id) intento 1 -> EXCEPCION AvisoTodaviaSinPreparar: El aporte aplicado del pago b1b9a70a-8674-47ed-873a-9f3bef14215f llego antes que su cobro: se reintenta
+REV12 B aplicado (mismo event_id) intento 2 -> EXCEPCION AvisoTodaviaSinPreparar: El aporte aplicado del pago b1b9a70a-8674-47ed-873a-9f3bef14215f llego antes que su cobro: se reintenta
+REV12 B aplicado (mismo event_id) intento 3 -> EXCEPCION AvisoTodaviaSinPreparar: El aporte aplicado del pago b1b9a70a-8674-47ed-873a-9f3bef14215f llego antes que su cobro: se reintenta
+BUILD SUCCESSFUL in 31s
+EXIT=0

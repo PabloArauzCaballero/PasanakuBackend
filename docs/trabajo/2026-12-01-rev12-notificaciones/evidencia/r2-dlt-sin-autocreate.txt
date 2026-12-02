@@ -1,0 +1,13 @@
+# R12 item 2 — manejador B-13 contra un broker con KAFKA_AUTO_CREATE_TOPICS_ENABLE=false (lo que fijan despliegue/compose/base.yml:188, ci.yml:988 y ensayos/arranque/infra.yml:140)
+# Prueba temporal del revisor plataforma/comun-mensajeria/src/test/.../Rev12ColaMuertaSinAutoCreateTest.java (NO commiteada). Topico origen creado a mano (como crear-topicos.sh); su .DLT NO (crear-topicos.sh/listar_topicos.py no lo listan).
+# Consumidor: "malo" lanza IllegalArgumentException (clasificado NO reintentable por B-13); "bueno-1" detras en la misma particion. max.block.ms bajado a 3 s solo para acortar (omision 60 s).
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*Rev12ColaMuertaSinAutoCreateTest*" -i
+REV12 SIN topico DLT, tras 60 s: intentos del 'malo' = 20 ; procesados detras en la misma particion = []
+REV12 CON topico DLT creado a mano: intentos del 'malo' = 21 ; procesados = [bueno-1]
+BUILD SUCCESSFUL in 1m 19s
+
+# conteo de excepciones del recuperador en el log (sort | uniq -c):
+     20 org.springframework.kafka.KafkaException: Dead-letter publication to rev12.dlt.<uuid>.DLT failed for: rev12.dlt.<uuid>-0@0
+     20 org.apache.kafka.common.errors.TimeoutException: Topic rev12.dlt.<uuid>.DLT not present in metadata after 3000 ms.
+     20 Caused by: org.apache.kafka.common.errors.TimeoutException: Topic rev12.dlt.<uuid>.DLT not present in metadata after 3000 ms.
+      1 02:56:59.602 [org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1] ERROR org.springframework.kafka.listener.DeadLetterPublishingRecoverer -- Dead-letter publication to rev12.dlt.<uuid>.DLT failed for: rev12.dlt.<uuid>-0@0
