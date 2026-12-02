@@ -2932,6 +2932,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_contingencia_vivo
 | R-DES-05 | Una cesión viva por turno, entre partes distintas, con retención antes del título | Integridad del mercado | [[CU-22 Liquidar y entregar el fondo]] |
 | R-DES-06 | Una incidencia de entrega sin autor solo si la abrió el sistema; la de una persona siempre lo lleva | Trazabilidad · debido proceso | [[CU-22 Liquidar y entregar el fondo]] |
 | R-DES-07 | Una orden en vuelo cuya cuenta destino dejó de estar apta no se acredita ni se reintenta: queda RETENIDA; solo una RETENIDA se anula, y no la anula quien la emitió (R10-18); si llegó al proveedor, solo con su cancelación confirmada (R10-23) | Antifraude · R-SEG-04 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
+| R-DES-08 | La titularidad de una cuenta destino la decide un operador que no es su titular, una vez por cuenta y solo sobre una PENDIENTE (P-25) | Antifraude · R-SEG-04 · UIF titularidad | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] |
 
 ```sql
 -- R-DES-01 · una orden viva por entrega; la clave corta el doble pago
@@ -3073,6 +3074,27 @@ DROP FUNCTION IF EXISTS aportes.fn_ent_usuario_beneficiario(UUID);
 CREATE TRIGGER tg_orden_desembolso_cuenta_verificada
   BEFORE INSERT OR UPDATE OF estado ON orden_desembolso
   FOR EACH ROW EXECUTE FUNCTION fn_des_validar_cuenta_destino();
+
+-- R-DES-08 · P-25 (decision de Pablo 2026-12-02): la titularidad de una cuenta destino la decide un OPERADOR que no
+-- es su titular (cuatro ojos sobre la plata propia), una sola vez (uq por cuenta) y solo sobre una cuenta PENDIENTE.
+-- El servicio lo comprueba antes (AP-CU18-10 / 409); esto lo repite para cualquier rol y cualquier camino.
+CREATE OR REPLACE FUNCTION fn_des_verificacion_por_operador() RETURNS trigger AS $$
+DECLARE v_titular UUID; v_estado TEXT;
+BEGIN
+  SELECT usuario_id, estado_verificacion INTO v_titular, v_estado
+    FROM cuenta_bancaria_beneficiario WHERE id = NEW.cuenta_destino_id;
+  IF NEW.verificada_por IS NOT DISTINCT FROM v_titular THEN
+    RAISE EXCEPTION 'R-DES-08: el titular no decide la verificacion de su propia cuenta %', NEW.cuenta_destino_id;
+  END IF;
+  IF v_estado IS DISTINCT FROM 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-DES-08: la cuenta % ya esta % (solo se decide una PENDIENTE)', NEW.cuenta_destino_id, v_estado;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = entregas;
+
+CREATE TRIGGER tg_verificacion_cuenta_destino_operador
+  BEFORE INSERT ON verificacion_cuenta_destino
+  FOR EACH ROW EXECUTE FUNCTION fn_des_verificacion_por_operador();
 
 -- R-DES-03 · el fondeo del pozo cuadra y el pendiente es la deuda conservada
 ALTER TABLE fondeo_entrega

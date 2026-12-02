@@ -293,6 +293,11 @@ CREATE TRIGGER tg_valor_cuota_append_only
   BEFORE UPDATE OR DELETE ON inversiones.valor_cuota
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_verificacion_cuenta_destino_append_only ON entregas.verificacion_cuenta_destino;
+CREATE TRIGGER tg_verificacion_cuenta_destino_append_only
+  BEFORE UPDATE OR DELETE ON entregas.verificacion_cuenta_destino
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_version_condiciones_append_only ON inversiones.version_condiciones;
 CREATE TRIGGER tg_version_condiciones_append_only
   BEFORE UPDATE OR DELETE ON inversiones.version_condiciones

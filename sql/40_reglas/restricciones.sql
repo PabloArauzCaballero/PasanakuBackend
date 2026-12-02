@@ -3045,6 +3045,28 @@ CREATE TRIGGER tg_orden_desembolso_cuenta_verificada
   BEFORE INSERT OR UPDATE OF estado ON orden_desembolso
   FOR EACH ROW EXECUTE FUNCTION fn_des_validar_cuenta_destino();
 
+-- R-DES-08 · P-25 (decision de Pablo 2026-12-02): la titularidad de una cuenta destino la decide un OPERADOR que no
+-- es su titular (cuatro ojos sobre la plata propia), una sola vez (uq por cuenta) y solo sobre una cuenta PENDIENTE.
+-- El servicio lo comprueba antes (AP-CU18-10 / 409); esto lo repite para cualquier rol y cualquier camino.
+CREATE OR REPLACE FUNCTION fn_des_verificacion_por_operador() RETURNS trigger AS $$
+DECLARE v_titular UUID; v_estado TEXT;
+BEGIN
+  SELECT usuario_id, estado_verificacion INTO v_titular, v_estado
+    FROM cuenta_bancaria_beneficiario WHERE id = NEW.cuenta_destino_id;
+  IF NEW.verificada_por IS NOT DISTINCT FROM v_titular THEN
+    RAISE EXCEPTION 'R-DES-08: el titular no decide la verificacion de su propia cuenta %', NEW.cuenta_destino_id;
+  END IF;
+  IF v_estado IS DISTINCT FROM 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-DES-08: la cuenta % ya esta % (solo se decide una PENDIENTE)', NEW.cuenta_destino_id, v_estado;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = entregas;
+
+DROP TRIGGER IF EXISTS tg_verificacion_cuenta_destino_operador ON verificacion_cuenta_destino;
+CREATE TRIGGER tg_verificacion_cuenta_destino_operador
+  BEFORE INSERT ON verificacion_cuenta_destino
+  FOR EACH ROW EXECUTE FUNCTION fn_des_verificacion_por_operador();
+
 -- R-DES-03 · el fondeo del pozo cuadra y el pendiente es la deuda conservada
 ALTER TABLE fondeo_entrega DROP CONSTRAINT IF EXISTS ck_fondeo_entrega_cuadra;
 ALTER TABLE fondeo_entrega DROP CONSTRAINT IF EXISTS ck_fondeo_entrega_pendiente;
