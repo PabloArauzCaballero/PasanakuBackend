@@ -118,7 +118,7 @@ Alcance ampliado por la orquestadora: el **consumidor** de `periodo_abierto` en 
 dos veces; y en el recorrido real el periodo 2 se paga sin llamar a `POST /aportes/periodos/{id}/obligaciones`.
 **DoD:** tests dirigidos de productor, pacto y consumidor (con duplicado) en verde; regresión `grupos` y `aportes` con
 `--rerun-tasks`; `ci_pasos.sh` con «FALLOS: ninguno»; recorrido real con P7 sin endpoint manual.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -130,7 +130,7 @@ dos veces; y en el recorrido real el periodo 2 se paga sin llamar a `POST /aport
 | H5.S1.M6 | Bajas: R8-05 cron horario, R8-06 `reloj.hoy()` en el inicio, R8-07 `reloj.hoy()` en la apertura, R8-08 UUID de proceso propio, R8-11 doble del reloj que corre todo el calendario | compila y la regresión sigue verde | regresión de M8 | HECHO (en el código; la regresión de M8 lo cubre) |
 | H5.S1.M7 | Recorrido real: P7 paga la cuota 2 sin el endpoint manual | P7 PASS sin `POST …/obligaciones` del periodo 2 | `python3 scripts/ciclo_central_recorrido.py` ×2 | HECHO (`evidencia/recorrido-h5-{1,2,3}.txt`, `diff-tablas-h5.txt`, `h5-runtime.txt`, `h5-carrera-y-consumidores.txt`) |
 | H5.S1.M8 | Regresión + CI | `grupos` y `aportes` en verde con `--rerun-tasks`; `ci_pasos.sh` → «FALLOS: ninguno» | salidas pegadas | HECHO (`evidencia/regresion-h5.txt`, `evidencia/ci-pasos-salida.txt` «FALLOS: ninguno») |
-| H5.S1.M9 | Reporte, push y aviso | REPORTE actualizado, rama publicada | `git ls-remote` | TODO |
+| H5.S1.M9 | Reporte, push y aviso | REPORTE actualizado, rama publicada | `git ls-remote` | HECHO (`git ls-remote` → 5a0bdac6) |
 
 Registrados sin cambio: R8-04 (DECISION_REQUIRED, Pablo; la orquestadora lo registra), R8-09 (plataforma, otro dueño),
 R8-10 (comentario en `CU21AbrirPrimeraCuota`, se deja a la sesión de `aportes` para no chocar).
