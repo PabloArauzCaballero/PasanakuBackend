@@ -95,8 +95,10 @@ class CU33IdempotenciaTest extends BaseDeTarifas {
 
     private int eventos(UUID devolucionId) {
         return contar(
-                "SELECT count(*)::int FROM tarifas.evento_dominio WHERE tipo = 'tarifas.comision_devuelta'"
-                        + " AND agregado_id = ?",
+                """
+                SELECT count(*)::int FROM tarifas.evento_dominio
+                 WHERE tipo = 'tarifas.comision_devuelta' AND agregado_id = ?
+                """,
                 devolucionId);
     }
 

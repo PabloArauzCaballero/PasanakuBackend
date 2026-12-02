@@ -64,8 +64,10 @@ class CU33TopeConcurrenteTest extends BaseDeTarifas {
 
     private BigDecimal devuelto(UUID devengo) {
         return (BigDecimal) dsl.fetchOne(
-                        "SELECT COALESCE(SUM(monto_devuelto), 0) FROM tarifas.devolucion_comision"
-                                + " WHERE devengo_id = ? AND estado = 'EJECUTADA'",
+                        """
+                        SELECT COALESCE(SUM(monto_devuelto), 0) FROM tarifas.devolucion_comision
+                         WHERE devengo_id = ? AND estado = 'EJECUTADA'
+                        """,
                         devengo)
                 .get(0);
     }

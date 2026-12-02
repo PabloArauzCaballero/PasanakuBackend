@@ -176,8 +176,11 @@ class CU21ObligacionesDelParticipanteTest extends BaseDeAportes {
     void veSuObligacion() {
         Caso c = caso();
         dslFixtura.execute(
-                "UPDATE aportes.obligacion_aporte SET monto_recargo = 25.00, monto_pagado = 100.00,"
-                        + " estado = 'PAGADO_PARCIAL' WHERE id = ?",
+                """
+                UPDATE aportes.obligacion_aporte
+                   SET monto_recargo = 25.00, monto_pagado = 100.00, estado = 'PAGADO_PARCIAL'
+                 WHERE id = ?
+                """,
                 c.primera().id());
 
         Optional<ObligacionAPagar> vista = consulta.una(c.primera().id(), como(c.usuario()));
