@@ -167,3 +167,17 @@ Ambigüedades registradas:
 | H8.S3.M1 | P-19 texto del orden y de «mi calificación» + doble en 3 niveles | sin «vas al final» ni «fecha de ingreso» para quien no tiene historial | `flutter test test/pasanaku/orden_de_cobro_p19_test.dart` | A MEDIAS — escrito: textos del orden, «mi calificación» y lámina 3; `orden_de_cobro_p19_test.dart` + 3 niveles en `detalle_del_grupo_test.dart`; NO CORRIDO |
 | H8.S3.M2 | P-22 cuota reversada → PENDIENTE/EN MORA, doble en 3 niveles | EN_MORA/VENCIDO dicen «venció» y admiten pago | `flutter test test/pasanaku/cuota_reversada_p22_test.dart` | A MEDIAS — escrito: `vencida` (EN_MORA/VENCIDO) → «venció el», CTA habilitado; doble `reversadaPendiente`/`reversadaEnMora`; `cuota_reversada_p22_test.dart` (3 niveles); NO CORRIDO |
 | H8.S4.M1 | `flutter analyze` + `flutter test` de `apps/movil`; goldens no regenerados sin Docker | rc=0 | salidas pegadas | A MEDIAS — `verificar_frontend.py movil` TODO OK (evidencia/r4); `flutter analyze`/`flutter test` NO CORRIDOS: Flutter no disponible y su instalación rechazada por el control de permisos; goldens no regenerados (sin Docker) |
+
+## H9 — Vuelta 5 (relevo b, nube, 2026-12-02): correr el DoD de la vuelta 4
+**Encargo:** tarea programada EJEC-3 relevo b. Alcance IN: `apps/movil/**`, `packages/diseno_flutter/**` (solo si un fallo de la vuelta 4 lo exige), esta carpeta. OUT: `servicios/**`, `apps/backoffice/**`, `sql/**`.
+**CA:** Dado Flutter 3.44.8 (la versión fijada en `apps/movil/.fvmrc` y `.github/workflows/ci.yml`), cuando se corren `flutter pub get`, `flutter analyze` y `flutter test` en `apps/movil`, entonces analyze queda sin issues y la suite en verde, sin debilitar tests.
+**DoD:** salidas literales en `evidencia/r5/`.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H9.S1.M1 | Instalar Flutter 3.44.8 en `$HOME/flutter` (tag de `.fvmrc`/CI) | `flutter --version` = 3.44.8 y Dart cumple `^3.12.2` | `flutter --version` | HECHO — `Flutter 3.44.8 … Tools • Dart 3.12.2` (evidencia/r5/flutter-version.txt); tag igual a la CI |
+| H9.S1.M2 | `flutter pub get` en `apps/movil` | rc=0 | `flutter pub get` | HECHO — `Got dependencies!` rc=0 (evidencia/r5/pub-get.txt) |
+| H9.S1.M5 | Generados que la CI arma antes de analizar (f0d): `tokens.dart` (`packages/tokens/scripts/a-dart.mjs` → `diseno_flutter/lib/tokens`), clientes Dart (`./gradlew generateOpenApiClients` + `generar-clientes.sh`) | `flutter analyze` deja de reportar `uri_does_not_exist`/clases de cliente | `flutter analyze` | EN CURSO — tokens OK; build_runner rc=0 pero clientes vacíos → gradle en curso. Hallazgo: el primer `flutter analyze` dio 3240 issues, TODOS por generados ausentes (no por la vuelta 4) |
+| H9.S1.M3 | `flutter analyze` en `apps/movil` | «No issues found!» | `flutter analyze` | TODO |
+| H9.S1.M4 | `flutter test` en `apps/movil` | «All tests passed!» | `flutter test` | TODO |
