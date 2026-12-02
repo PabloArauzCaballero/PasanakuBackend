@@ -1,6 +1,6 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 18 / 20 — 90,0 %.** Tanda 7b retomada en la nube (2026-12-02). HECHO: R7-23 (inversiones), R7-24 (cumplimiento) y el lote 1 (H3.S9 `SALDO_INVERTIDO` y H3.S10 reporte fiscal CU-128: ya no suman monedas distintas). Sin empezar: R7-27 (tests CU-14, fuera del lote de esta tanda) y el cierre H3.S8 (ci_pasos + regresión de núcleo), que se corre ahora.
+> **AVANCE: 19 / 20 — 95,0 %.** Tanda 7b (nube, 2026-12-02) cerrada: R7-23, R7-24, lote 1 (inversiones: `SALDO_INVERTIDO` y reporte fiscal CU-128 ya no suman monedas distintas) y cierre (ci_pasos «FALLOS: ninguno», núcleo 751/751 `--rerun-tasks`). **Queda TODO:** R7-27 (tests de rechazo de CU-14, en núcleo: fuera del lote de esta tanda). R7-22 sigue DECISION_REQUIRED (P-27, no se decidió).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
@@ -37,12 +37,12 @@ dentro de R-BIL-29. Las dos corridas de `generar_ddl.py` dan el mismo resultado 
 | H3.S6.M1 R7-24 cumplimiento | Declarado: `CU52AtenderReclamo.ingresar` no tiene llamador HTTP ni consumidor en `src/main`, así que `reclamo_cliente.moneda` (y el reclamo entero) hoy solo lo escriben las pruebas. Contrato 1.1.1, solo descripción. No se agregó un ingreso (sería un endpoint nuevo: decisión de producto) | grep de llamadores; verificadores OK; regresión 16 + 99 + 366 `--rerun-tasks` | `H3-S6-cumplimiento.txt` |
 | H3.S9.M1 lote 1 inversiones | `IndicadoresDeInversion` fijaba `Moneda.BOB` y las posiciones USD desaparecían del saldo sin aviso. Ahora agrupa por moneda (patrón de garantía R7-21): una moneda → se publica en ella; varias → sin valor `NO_IMPLEMENTADO`; ninguna → `SIN_DATOS` | rojo (600.00 BOB publicado) → verde 4/4; mutante muerto; regresión 36 + 37 + 156 `--rerun-tasks` | `H3-S9-inversiones-indicador.txt` |
 | H3.S10.M1 lote 1 inversiones CU-128 | El reporte fiscal sumaba comprobantes de todas las monedas del titular en un solo total etiquetado BOB (JSON y fila TOTAL del CSV). Ahora `totalesPorMoneda[]`; `totales` y los 4 montos de `conciliacion` null con más de una moneda (deprecated); CSV con una fila TOTAL por moneda; contrato 1.2.0 (aditivo + nullable). Un período sin comprobantes sigue informando ceros en BOB | rojo → verde; 2 mutantes muertos; regresión 36 + 38 + 157 `--rerun-tasks`; derivados y verificadores OK | `H3-S10-inversiones-cu128.txt` |
+| H3.S8.M1 cierre | `ci_pasos.sh` sobre el árbol commiteado; regresión de núcleo; esquema aplicado ×2 (esta tanda no tocó `sql/`) | «FALLOS: ninguno»; núcleo 109 + 113 + 529 `--rerun-tasks`; `aplicar.sql` ×2 exit 0, 0 `ERROR:` | `H3-S8-ci-pasos.txt`, `H3-S8-cierre.txt` |
 
 ### Pendiente (H3)
 | ID | Estado | Qué falta |
 |---|---|---|
-| H3.S7.M1 R7-27 CU-14 | TODO | Tests de rechazo de adopción: moneda distinta, cuenta distinta, línea de más/de menos |
-| H3.S8.M1 cierre | TODO | `ci_pasos.sh` y regresión de nucleo `--rerun-tasks` sobre el SHA final |
+| H3.S7.M1 R7-27 CU-14 | TODO | Tests de rechazo de adopción: moneda distinta, cuenta distinta, línea de más/de menos. No se tomó: el lote de la tanda 7b se limitó a inversiones, cumplimiento, tarifas, garantía y organizador, y CU-14 vive en nucleo-financiero |
 | `ExpedienteRepositorio:272` (garantía) | Propuesta | BOB fijo; `registro_incumplimiento` no tiene columna moneda |
 
 ### Para Pablo (DECISION_REQUIRED nuevas)
@@ -75,12 +75,26 @@ Nota que sigue vigente de R7-23: `CatalogoRepositorio.asegurar` escribe `product
 | `grupos` debería leer `porMoneda` de garantía | Propuesta | Cuando EJEC-11 cierre; después deprecar `montoQueLaLevanta` |
 
 ## No cubierto
+- Tanda 7b: el caso USD de `SALDO_INVERTIDO` y de CU-128 se ejercitó con fixture (UPDATE de `posicion_inversion.moneda`);
+  en CU-128 la suscripción de esa posición quedó en BOB porque el comprobante se emite antes de la fixture. No hay prueba
+  de un indicador con UNA sola moneda distinta de BOB (la base de prueba es compartida y siempre tiene posiciones BOB).
+- Tanda 7b: tarifas, garantía y organizador no se volvieron a correr (no se tocaron); su última regresión es la de H3.S2-S4.
+- Tanda 7b: sin consumidores del reporte fiscal fuera del servicio (grep en apps/ y packages/: 0); `totales` null no se
+  probó contra un cliente generado.
 - HTTP de punta a punta contra los servicios corriendo: se probó por caso de uso contra Postgres real y por web test con
   el caso de uso doblado.
 - Inversiones en USD: ningún flujo real crea una posición USD (CU-121 lo rechaza); el caso USD se ejercitó con fixture.
 - Eventos con `moneda` nueva (tarifas `liquidacion_*`, cumplimiento `prueba_continuidad_registrada`): sin consumidores.
 
 ## Desvíos del plan
+- **Tanda 7b en la nube:** el clon principal tenía `gradlew.bat` modificado por normalización CRLF (no era trabajo); se
+  trabajó en un worktree aparte (`../ejec7`) sin tocar ese archivo. Docker Hub respondió `429 Too Many Requests` a
+  `postgres:16`; se trajo `mirror.gcr.io/library/postgres:16` y se re-etiquetó (misma imagen oficial), con
+  `TESTCONTAINERS_RYUK_DISABLED=true`.
+- **Tanda 7b, alcance agregado al plan:** H3.S9.M1 y H3.S10.M1 salieron del barrido del lote 1 («nunca sumar monedas
+  distintas» en inversiones y cumplimiento) y se registraron como microtareas nuevas antes de tocar código.
+- **Tanda 7b:** `generar_boveda.py` regenera ~70 archivos de `docs/Modelos` con deriva ajena preexistente; se deshizo esa
+  salida (solo se dejó el cambio manual de CU-128). `verificar_boveda.py` sigue «TODO OK».
 - **Rama:** la orquestadora pidió una rama nueva `claude/mvp-ejec7b-moneda-resto`. Esta sesión solo tiene permiso de push
   sobre la suya; se avanzó por fast-forward a la misma base (`nice-mayer` @ e950b783). La rama nueva se puede crear desde el SHA final.
 - **Ejecución por subagentes**, uno por servicio y de a uno (un solo build a la vez). La sesión principal revisó cada
@@ -90,6 +104,11 @@ Nota que sigue vigente de R7-23: `CatalogoRepositorio.asegurar` escribe `product
   exige los verificadores en exit 0 antes de entregar.
 
 ## Riesgos residuales y hallazgos fuera de alcance
+- Tanda 7b: `docs/Modelos` está desfasado de lo que genera `generar_boveda.py` (preexistente, ajeno a este trabajo).
+- Tanda 7b: CU-128 con período vacío sigue informando ceros etiquetados BOB (no hay comprobante del que tomar moneda);
+  CU-129 (simulación) etiqueta BOB porque rechaza toda entrada que no sea BOB (`CU129SimularCaja:90`): coherente hoy.
+- Tanda 7b: `SALDO_INVERTIDO` y los indicadores de garantía quedan sin valor (`NO_IMPLEMENTADO`) en cuanto exista una
+  segunda moneda: el evento `indicador_calculado` no tiene dimensión de moneda (pacto con auditoría).
 - Inversiones tenía literales `"BOB"` previos: `CatalogoRepositorio.java:73,175` (escribe `valor_cuota.moneda` siempre en
   BOB), `MapeoDeInversiones.java:38`, `InversionesController.java:212`, `AliadoSimuladoHttp.java:141`. Son coherentes con
   que hoy solo se admite BOB, pero violan 91.1.2 si se habilita USD.
@@ -105,6 +124,11 @@ Nota que sigue vigente de R7-23: `CatalogoRepositorio.asegurar` escribe `product
 - `HabilitacionBasica.limiteDeMonto` (CU-90, vía básica) sigue sin moneda y su texto dice «Bs».
 
 ## Decisiones y ambigüedades
+- Tanda 7b (supuesto, a confirmar con Pablo): un indicador o total con filas en más de una moneda se publica SIN valor
+  (`NO_IMPLEMENTADO` / `null`) en vez de elegir una moneda o convertir; sigue el precedente de garantía (R7-20/R7-21).
+  Convertir exigiría tipo de cambio con fecha y procedencia (regla 91.1.2), que no existe.
+- Tanda 7b: R7-24 se resolvió declarando, no agregando el ingreso de reclamos: crear ese endpoint es una decisión de
+  producto (canal, autenticación de quien reclama), no un arreglo de moneda.
 - Entrada con moneda opcional: si el caso de uso conoce la moneda por otro lado y la que llega difiere, 400 AP-VAL-01 en
   `moneda`. Si no llega, se mantiene el comportamiento de hoy.
 - Tarifas: el chequeo de monedas del período incluye los costos de proveedor, porque restan del ingreso neto.
@@ -114,6 +138,10 @@ Nota que sigue vigente de R7-23: `CatalogoRepositorio.asegurar` escribe `product
 ## Cierre
 | Verificación | Resultado | Evidencia |
 |---|---|---|
+| Tanda 7b · `ci_pasos.sh` sobre `0a736207` | **«FALLOS: ninguno»** | `evidencia/H3-S8-ci-pasos.txt` |
+| Tanda 7b · regresión nucleo-financiero `--rerun-tasks` | 109 + 113 + 529 → **751/751** | `evidencia/H3-S8-cierre.txt` |
+| Tanda 7b · inversiones `--rerun-tasks` | 36 + 38 + 157, 0 fallas | `evidencia/H3-S10-inversiones-cu128.txt` |
+| Tanda 7b · cumplimiento `--rerun-tasks` | 16 + 99 + 366, 0 fallas | `evidencia/H3-S6-cumplimiento.txt` |
 | (12) `./gradlew generateOpenApiClients --no-parallel --no-build-cache` + controles | exit 0 · Angular y Dart OK | `evidencia/H2-S6-ci-12-clientes.txt` |
 | Regresión nucleo-financiero `--rerun-tasks` (con R7-18) | test 109, webTest 113, integrationTest 529 → **751/751** | `evidencia/H2-S6-regresion-nucleo-rerun.txt` |
 | Regresiones de inversiones, garantia, tarifas, cumplimiento y organizador `--rerun-tasks` | ver Completado (todas en verde) | `evidencia/H2-S*-*-regresion.txt` |
