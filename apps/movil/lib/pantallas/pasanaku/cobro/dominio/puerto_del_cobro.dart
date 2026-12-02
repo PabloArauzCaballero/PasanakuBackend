@@ -1,5 +1,3 @@
-import 'package:aportaya_diseno/errores.dart';
-
 import 'mi_cobro.dart';
 
 /// Tipos de cuenta que acepta `EntradaRegistroCuenta.tipoCuenta` (entregas.yaml).
@@ -39,34 +37,11 @@ class DisponibilidadDeCuenta {
   final String motivo;
 }
 
-/// El método con que la persona confirma la titularidad. `verificarCuentaDestino` recibe
-/// `metodo` libre (maxLength 20) y el contrato no tiene catálogo: este valor es un SUPUESTO
-/// registrado como ambigüedad en el PLAN de EJEC-3 (confirmar con Pablo y con EJEC-1/2).
-/// Es lo que de verdad pasa en la app: la persona declara que la cuenta es suya.
-const metodoDeVerificacion = 'DECLARACION_TITULAR';
-
-/// El puerto de «Cobrar mi turno». Las tres escrituras y la disponibilidad existen en
-/// `entregas.yaml`; `miCobro` es la lectura PROPUESTA (no existe todavía en el backend).
+/// El puerto de «Cobrar mi turno», todo sobre `entregas.yaml` 2.4.0: la lectura
+/// `consultarMiCobro`, el alta de la cuenta y su disponibilidad. La verificación de la cuenta
+/// NO está acá: la hace AportaYa con el banco, nunca la persona desde la app (R3-04).
 abstract interface class PuertoDelCobro {
   Future<MiCobro> miCobro(String grupoId);
   Future<CuentaDestino> registrarCuenta(DatosDeCuenta datos);
-  Future<CuentaDestino> verificarCuenta(CuentaDestino cuenta);
   Future<DisponibilidadDeCuenta> disponibilidad(String cuentaId);
-}
-
-/// La lectura del cobro todavía no existe en el servidor (404/405 a la ruta propuesta).
-/// Se le dice a la persona sin culparla y sin inventar un dato.
-class LecturaDelCobroNoDisponible implements Exception, ErrorPresentable {
-  const LecturaDelCobroNoDisponible();
-
-  @override
-  String get mensaje =>
-      'Todavía no podemos mostrarte el detalle de tu cobro en la app. '
-      'Tu turno y tu entrega siguen su curso: te avisamos cuando cambie algo.';
-
-  @override
-  String? get trazaId => null;
-
-  @override
-  bool get sinConexion => false;
 }

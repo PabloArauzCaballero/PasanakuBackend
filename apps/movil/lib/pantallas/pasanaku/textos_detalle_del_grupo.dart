@@ -1,4 +1,5 @@
-/// Textos del grupo por dentro (2026-10-20): resumen, integrantes, firma y sorteo.
+/// Textos del grupo por dentro (2026-10-20): resumen, integrantes y firma. Los del orden
+/// de cobro viven en `textos_del_orden_de_cobro.dart`.
 class TextosDetalleDelGrupo {
   TextosDetalleDelGrupo._();
 
@@ -46,28 +47,9 @@ class TextosDetalleDelGrupo {
   // Firma
   static const debesFirmar = 'Te falta firmar el reglamento';
   static const debesFirmarDetalle =
-      'Leelo y firmalo para ocupar tu cupo. El grupo arranca cuando todos firmaron.';
+      'Leelo y firmalo para ocupar tu cupo. Después, quien organiza inicia el grupo.';
   static const firmarReglamento = 'Leer y firmar el reglamento';
   static const tituloFirma = 'Reglamento del grupo';
   static const firmar = 'Firmar el reglamento';
   static const firmado = 'Listo, firmaste el reglamento.';
-  static const firmadoYCompleto =
-      '¡Listo! Con tu firma el grupo quedó completo.';
-
-  // Sorteo
-  // El orden de cobro deja de ser por sorteo (orquestadora, 2026-12-01): sin la palabra.
-  static const iniciarSorteo = 'Definir el orden de cobro';
-  static const verSorteo = 'Ver el orden de cobro';
-  static const esperandoFirmas =
-      'Cuando todos los cupos estén ocupados y firmados vas a poder definir el orden de cobro.';
-  static const tituloSorteo = 'Sorteo de turnos';
-  static const sorteoAyuda =
-      'El orden lo decide el servidor con una semilla sellada antes del sorteo: nadie '
-      'puede elegirlo ni repetirlo. Cualquiera puede verificarlo después.';
-  static const girar = 'Girar la ruleta';
-  static const girando = 'Sorteando…';
-  static const ordenDeCobro = 'Orden de cobro';
-  static String posicion(int n, String nombre) => '$n.º  $nombre';
-  static const listo = 'Volver al grupo';
-  static const ruletaEtiqueta = 'Ruleta del sorteo de turnos';
 }

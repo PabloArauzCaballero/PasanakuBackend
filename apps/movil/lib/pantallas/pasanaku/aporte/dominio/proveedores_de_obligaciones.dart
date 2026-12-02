@@ -6,7 +6,7 @@ import 'obligacion_abierta.dart';
 import 'obligaciones_por_api.dart';
 import 'obligaciones_simuladas.dart';
 
-/// `--dart-define=OBLIGACIONES_SIMULADAS=correcto|pagada|sinCuotas|invalido` enciende el
+/// `--dart-define=OBLIGACIONES_SIMULADAS=<escenario>` (ver [EscenarioDeObligaciones]) enciende el
 /// DOBLE declarado (regla 65). Vacío, la app usa `aportes` real.
 const String _crudo = String.fromEnvironment('OBLIGACIONES_SIMULADAS');
 
@@ -30,6 +30,6 @@ final obligacionesAbiertasProvider = FutureProvider.autoDispose
       final lista = await ref
           .watch(puertoDeObligacionesProvider)
           .abiertas(participanteId);
-      return [...lista.where((o) => !o.pagada)]
-        ..sort((a, b) => (a.vence ?? '9999').compareTo(b.vence ?? '9999'));
+      return [...lista.where((o) => o.admitePago)]
+        ..sort((a, b) => a.vence.compareTo(b.vence));
     });

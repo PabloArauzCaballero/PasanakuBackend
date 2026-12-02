@@ -98,7 +98,7 @@ void main() {
     expect(
       find.textContaining(
         '10 personas · Bs 100,00 por mes · 10 meses · empieza el '
-        '${Fecha.formatearDia(inicio)} · cada uno cobra Bs 1.000,00 una vez',
+        '${Fecha.formatearDia(inicio)} · el pozo de cada turno es Bs 1.000,00, antes de descuentos',
       ),
       findsOneWidget,
     );
@@ -128,7 +128,7 @@ void main() {
     expect(
       find.textContaining(
         '12 personas · Bs 100,00 por mes · 12 meses · empieza el '
-        '${Fecha.formatearDia(elegida)} · cada uno cobra Bs 1.200,00 una vez',
+        '${Fecha.formatearDia(elegida)} · el pozo de cada turno es Bs 1.200,00, antes de descuentos',
       ),
       findsOneWidget,
     );
@@ -147,7 +147,12 @@ void main() {
     await montar(tester);
     await elegir(tester, find.text('10 personas'), '3', '3 personas');
     await elegir(tester, find.text('El 5'), '28', 'El 28');
-    expect(find.textContaining('cada uno cobra Bs 300,00'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'el pozo de cada turno es Bs 300,00, antes de descuentos',
+      ),
+      findsOneWidget,
+    );
     await crear(tester);
     expect(cuerpos.single['cupos'], 3);
     expect(cuerpos.single['diaCobro'], 28);
@@ -169,7 +174,12 @@ void main() {
       for (var i = 1; i <= 28; i++) i,
     ]);
     await elegir(tester, find.text('10 personas'), '40', '40 personas');
-    expect(find.textContaining('cada uno cobra Bs 4.000,00'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'el pozo de cada turno es Bs 4.000,00, antes de descuentos',
+      ),
+      findsOneWidget,
+    );
     await crear(tester);
     expect(cuerpos.single['cupos'], 40);
   });

@@ -11,9 +11,7 @@ class TextosPasanaku {
   static const periodicidad = 'Cada cuánto se aporta';
   static const cupos = 'Cuántos cupos tiene';
   static const diaCobro = 'Día del mes en que se cobra';
-  static const modalidadTurnos = 'Cómo se ordenan los turnos';
   static const fechaDeInicio = 'Cuándo empieza';
-  static const permitePermutas = 'Permite intercambiar turnos entre socios';
   static const crearGrupoBoton = 'Crear grupo';
   static const creandoGrupo = 'Creando el grupo…';
   static const grupoCreadoTitulo = 'Grupo creado';
@@ -50,17 +48,6 @@ class TextosPasanaku {
       'El organizador ve tu pedido y decide. Pedir no ocupa el cupo: el grupo aparece en tu lista recién cuando te acepte.';
   static const puntajeTitulo = 'Por qué te propusimos este puntaje';
 
-  // Permuta de turnos (CU-62)
-  static const tituloPermuta = 'Cambiar turno con otro socio';
-  static const turnoPropio = 'Tu turno';
-  static const turnoDeseado = 'El turno que querés';
-  static const contraparte = 'Con quién';
-  static const motivoPermuta = 'Por qué (obligatorio)';
-  static const pedirPermuta = 'Proponer el cambio';
-  static const enviandoPermuta = 'Enviando la propuesta…';
-  static const permutaPendiente =
-      'Propuesta enviada. Queda pendiente hasta que la otra persona la acepte.';
-
   // Retiro (CU-65)
   static const tituloRetiro = 'Retirarme del grupo';
   static const motivoRetiro = 'Contanos por qué (obligatorio)';
@@ -72,26 +59,6 @@ class TextosPasanaku {
   static const posicionDeudora =
       'Tu posición es DEUDORA: tenés saldo pendiente con el grupo.';
   static const posicionNeutra = 'Tu posición es NEUTRA: no debés ni te deben.';
-
-  // Turno
-  static const tituloTurno = 'El turno del grupo';
-  static const verificarPublicamente = 'Verificar afuera';
-  static const sorteoTitulo = 'Cómo se sorteó el orden';
-  static const calendarioTitulo = 'Calendario del ciclo';
-  static const plazoGuardado =
-      'Fecha límite guardada al calcularse; no se recalcula.';
-
-  // Verificación pública (CU-61)
-  static const tituloVerificacion = 'Verificación pública del sorteo';
-  static const verificacionAyuda =
-      'Cualquiera puede reproducir este sorteo con estos datos: nadie, ni la plataforma, pudo elegir el resultado después de conocerlo.';
-  static const hashComprometido = 'Hash comprometido (antes de sortear)';
-  static const semillaRevelada = 'Semilla revelada';
-  static const ordenPublicado = 'Orden publicado';
-  static const reproducir = 'Reproducir el sorteo';
-  static const coincideSi = 'El orden reproducido coincide con el guardado.';
-  static const coincideNo =
-      'El orden reproducido NO coincide. Reportalo: esto es un hallazgo, no un detalle.';
 
   // Aporte (CU-21)
   static const tituloAportar = 'Aportar este período';

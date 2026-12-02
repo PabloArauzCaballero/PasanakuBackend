@@ -62,19 +62,29 @@ class TarjetaDeIntegrante extends StatelessWidget {
               child: Icon(Icons.person_add_alt_1_outlined, color: t.text3),
             )
           else
-            AvatarDelIntegrante(nombre: _nombre, soyYo: integrante.soyYo),
+            // R3-21: nombre, estado y turno ya van en la etiqueta de la tarjeta; sin
+            // esto el lector anunciaba el nombre tres veces.
+            ExcludeSemantics(
+              child: AvatarDelIntegrante(
+                nombre: _nombre,
+                soyYo: integrante.soyYo,
+              ),
+            ),
           const SizedBox(width: Espacio.s3),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  _libre ? TextosDetalleDelGrupo.cupoLibre : _nombre,
-                  style: Tipo.titulo3.copyWith(
-                    color: _libre ? t.text3 : t.text,
+                ExcludeSemantics(
+                  excluding: !_libre,
+                  child: Text(
+                    _libre ? TextosDetalleDelGrupo.cupoLibre : _nombre,
+                    style: Tipo.titulo3.copyWith(
+                      color: _libre ? t.text3 : t.text,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   [
@@ -96,13 +106,15 @@ class TarjetaDeIntegrante extends StatelessWidget {
             ),
           ),
           if (turno != null)
-            _Turno(numero: turno)
+            ExcludeSemantics(child: _Turno(numero: turno))
           else if (!_libre)
-            ChipEstado(
-              texto: _estado,
-              tono: integrante.estado == IntegranteDelGrupoEstadoEnum.FIRMADO
-                  ? Tono.ok
-                  : Tono.aviso,
+            ExcludeSemantics(
+              child: ChipEstado(
+                texto: _estado,
+                tono: integrante.estado == IntegranteDelGrupoEstadoEnum.FIRMADO
+                    ? Tono.ok
+                    : Tono.aviso,
+              ),
             ),
         ],
       ),
@@ -132,8 +144,8 @@ class TarjetaDeIntegrante extends StatelessWidget {
 }
 
 /// El turno sobre una superficie neutra con el texto del tema (UX-M-07): el color de
-/// esa posición en la rueda queda como punto de acento, el mismo que ve en la ruleta.
-/// Así el número se lee ≥4,5:1 en los diez colores y en los dos temas.
+/// esa posición queda como punto de acento. Así el número se lee ≥4,5:1 en los diez
+/// colores y en los dos temas.
 class _Turno extends StatelessWidget {
   const _Turno({required this.numero});
   final int numero;

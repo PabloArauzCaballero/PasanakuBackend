@@ -19,8 +19,9 @@ import 'package:go_router/go_router.dart';
 import '../comun.dart';
 
 /// UX-M-01 (camino a pagar), UX-M-02 (la cuota se lee del servidor) y UX-M-10 (un solo
-/// estado). La lectura de la cuota es PROPUESTA: contra el DOBLE declarado en tres niveles y,
-/// para el real, con el 404 AP-VAL-05 que da hoy el gateway. Datos sintéticos.
+/// estado). La cuota se lee con el cliente generado de `aportes.yaml` 1.1.0 (B-39): contra el
+/// DOBLE declarado del puerto en tres niveles y contra `dioSimulado` (doble del gateway) para
+/// los 404. Datos sintéticos.
 const _participante = 'd8d1380c-0000-4000-8000-000000000001';
 
 Future<List<String>> _montar(
@@ -86,6 +87,13 @@ void main() {
           find.text('Aportar Bs 500,00 · vence el 5 dic 2026'),
           findsOneWidget,
         );
+        // R3-14: la consecuencia, con la fecha real del servidor.
+        expect(
+          find.text(
+            'Si no la pagás hasta el 5 dic 2026, la cuota queda vencida.',
+          ),
+          findsOneWidget,
+        );
         await tester.tap(find.byKey(const ValueKey('aportar-cuota')));
         await tester.pumpAndSettle();
         expect(visitadas, [
@@ -112,12 +120,34 @@ void main() {
     });
 
     testWidgets(
-      'inválido real: la ruta no existe (AP-VAL-05) y se ve apagado con motivo',
+      'inválido: 404 del contrato → apagado con «No encontramos esa cuota»',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/aportes/participantes/$_participante/obligaciones-abiertas',
+          (s) => s.reply(404, null),
+          queryParameters: {'limite': 20},
+        );
+        await _montar(
+          tester,
+          const AccesoAlAporte(participanteId: _participante),
+          dio,
+        );
+        final b = tester.widget<Boton>(find.byType(Boton));
+        expect(b.onPressed, isNull);
+        expect(b.motivoDeBloqueo, 'No encontramos esa cuota');
+        expect(find.textContaining('queda vencida'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'inválido (doble del gateway): la ruta no existe (AP-VAL-05) y se ve apagado con motivo',
       (tester) async {
         final (:dio, :adaptador) = dioSimulado();
         adaptador.onGet(
           '/aportes/participantes/$_participante/obligaciones-abiertas',
           (s) => s.reply(404, {'codigo': 'AP-VAL-05', 'trazaId': 't'}),
+          queryParameters: {'limite': 20},
         );
         await _montar(
           tester,
@@ -159,6 +189,34 @@ void main() {
       expect(find.text('Estás al día'), findsNothing);
     });
 
+    testWidgets('R3-14: con cuota por pagar «Por aportar» sale una sola vez', (
+      tester,
+    ) async {
+      final (:dio, adaptador: _) = dioSimulado();
+      await _montar(
+        tester,
+        TarjetaDeAporte(e: estado(alDia: true, porAportar: '500.00')),
+        dio,
+      );
+      expect(find.text('Por aportar este período'), findsOneWidget);
+    });
+
+    testWidgets(
+      'límite: con deuda, la cifra es la deuda y la fila suma lo por aportar',
+      (tester) async {
+        final (:dio, adaptador: _) = dioSimulado();
+        await _montar(
+          tester,
+          TarjetaDeAporte(
+            e: estado(alDia: false, deuda: '500.00', porAportar: '500.00'),
+          ),
+          dio,
+        );
+        expect(find.text('Deuda vigente con el grupo'), findsOneWidget);
+        expect(find.text('Por aportar este período'), findsOneWidget);
+      },
+    );
+
     testWidgets('con deuda manda la deuda; sin nada pendiente, al día', (
       tester,
     ) async {
@@ -178,10 +236,12 @@ void main() {
     });
   });
 
-  test('la cuota propuesta se interpreta sin pasar por double', () {
+  test('la cuota del contrato se interpreta sin pasar por double', () {
     final o = obligacionDesdeJson({
       'obligacionId': 'o',
       'grupoId': 'g',
+      'periodoId': 'p',
+      'tipo': 'APORTE_PERIODICO',
       'pendiente': {'monto': '0.10', 'moneda': 'BOB'},
       'estado': 'PAGADO_PARCIAL',
       'vence': '2026-12-05',

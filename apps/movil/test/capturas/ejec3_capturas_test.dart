@@ -9,10 +9,11 @@ import 'package:aportaya_movil/pantallas/pasanaku/cobro/pantalla_cobrar_mi_turno
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/detalle_del_grupo.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligaciones_simuladas.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proveedores_de_obligaciones.dart';
-import 'package:aportaya_movil/pantallas/pasanaku/esperando_primera_cuota.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_aportar.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_crear_grupo.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/orden_de_cobro_del_grupo.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_del_grupo.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/tarjeta_mi_calificacion.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,17 +46,24 @@ class _SinRespuesta implements PuertoDelCobro {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
-Map<String, dynamic> _integrante(int n, String nombre, {bool yo = false}) => {
+Map<String, dynamic> _integrante(
+  int n,
+  String nombre, {
+  bool yo = false,
+  required int turno,
+}) => {
   'numero': n,
   'cupoId': 'c6900000-0000-4000-8000-0000000000a$n',
   'nombre': nombre,
   'estado': 'FIRMADO',
   'esOrganizador': n == 1,
   'soyYo': yo,
-  'turno': n,
+  'turno': turno,
 };
 
-DetalleDelGrupo _detalle() => DetalleDelGrupo.fromJson({
+/// El grupo iniciado con el orden de cobro por calificación (CU-137, grupos 2.0.0).
+/// Puntaje y factores SINTÉTICOS; [historial] en falso es quien fue al final.
+DetalleDelGrupo _detalle({bool historial = true}) => DetalleDelGrupo.fromJson({
   'grupoId': _grupo,
   'nombre': 'Pasanaku del barrio',
   'estado': 'CONFORMADO',
@@ -66,15 +74,29 @@ DetalleDelGrupo _detalle() => DetalleDelGrupo.fromJson({
   'cuposOcupados': 3,
   'soyOrganizador': true,
   'debeFirmar': false,
+  // Obligatorio en el contrato y siempre false desde 2.0.0 (deprecado).
   'puedeSortear': false,
-  'sorteo': {
-    'sorteoId': 'c6900000-0000-4000-8000-0000000000c1',
-    'estado': 'REVELADO',
+  'ordenDeCobro': {
+    'criterio': 'CALIFICACION',
+    'asignadoEn': '2026-12-02T15:00:00Z',
+    'miCalificacion': {
+      'turno': historial ? 2 : 3,
+      'tieneHistorial': historial,
+      'puntaje': historial ? '612.40' : null,
+      'modeloVersion': historial ? 'v1' : null,
+      'factores': historial
+          ? [
+              {'codigo': 'PUNTUALIDAD_DE_APORTE', 'contribucion': '30.00'},
+              {'codigo': 'CICLOS_COMPLETADOS', 'contribucion': '12.00'},
+              {'codigo': 'MORA_ACUMULADA', 'contribucion': '-12.50'},
+            ]
+          : <Object>[],
+    },
   },
   'integrantes': [
-    _integrante(1, 'Rosa Quispe', yo: true),
-    _integrante(2, 'Juan Mamani'),
-    _integrante(3, 'Ana Choque'),
+    _integrante(1, 'Rosa Quispe', yo: true, turno: historial ? 2 : 3),
+    _integrante(2, 'Juan Mamani', turno: 1),
+    _integrante(3, 'Ana Choque', turno: historial ? 3 : 2),
   ],
 });
 
@@ -175,32 +197,41 @@ void main() {
           espera: false,
         );
       });
-      testWidgets('primera cuota $ancho ${brillo.name}', (t) async {
-        final (:dio, adaptador: _) = dioSimulado();
-        await montarParaCaptura(
-          t,
-          Scaffold(
-            body: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: EsperandoPrimeraCuota(
-                detalle: _detalle(),
-                cuposPendientes: const [2, 3],
-                revisando: false,
-                alRevisar: () {},
+    }
+    // CU-137: «Orden de cobro» y «Mi calificación» (con historial y sin él).
+    for (final ancho in ['360', '1280']) {
+      for (final (nombre, historial) in [
+        ('orden-de-cobro', true),
+        ('mi-calificacion', true),
+        ('mi-calificacion-sin-historial', false),
+      ]) {
+        testWidgets('$nombre $ancho ${brillo.name}', (t) async {
+          final (:dio, adaptador: _) = dioSimulado();
+          final d = _detalle(historial: historial);
+          await montarParaCaptura(
+            t,
+            Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: nombre == 'orden-de-cobro'
+                    ? OrdenDeCobroDelGrupo(detalle: d)
+                    : TarjetaMiCalificacion(
+                        calificacion: TarjetaMiCalificacion.de(d)!,
+                      ),
               ),
             ),
-          ),
-          dio,
-          brillo,
-          _anchos[ancho]!,
-        );
-        await asentar(t);
-        await fotoDeCaptura(
-          t,
-          '$_dir/primera-cuota-$ancho-${brillo.name}.png',
-          'primera cuota $ancho ${brillo.name}',
-        );
-      });
+            dio,
+            brillo,
+            ancho == '360' ? const Size(360, 900) : const Size(1280, 800),
+          );
+          await asentar(t);
+          await fotoDeCaptura(
+            t,
+            '$_dir/$nombre-$ancho-${brillo.name}.png',
+            '$nombre $ancho ${brillo.name}',
+          );
+        });
+      }
     }
     // UX-M-02: aportar con la cuota leída del servidor (doble), pagada y sin lectura (404 real).
     for (final ancho in ['360', '1280']) {

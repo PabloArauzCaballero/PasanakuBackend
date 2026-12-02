@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
 
@@ -19,6 +20,25 @@ Map<String, dynamic> _grupo(String id, String nombre, String estado) => {
   'estado': estado,
   'nombreDelGrupo': nombre,
 };
+
+/// El estado de aporte de un participante (`consultarEstadoDelParticipante`), sintético.
+void _estado(
+  DioAdapter a,
+  String participanteId, {
+  bool alDia = true,
+  String deuda = '0.00',
+  String porAportar = '0.00',
+}) => a.onGet(
+  '/aportes/participantes/$participanteId/estado',
+  (s) => s.reply(200, {
+    'alDia': alDia,
+    'totalAportado': '500.00',
+    'deudaVigente': deuda,
+    'porAportar': porAportar,
+    'obligacionesAbiertas': porAportar == '0.00' ? 0 : 1,
+    'moneda': 'BOB',
+  }),
+);
 
 Future<GoRouter> _montar(WidgetTester tester, Dio dio) async {
   final router = GoRouter(
@@ -104,11 +124,74 @@ void main() {
           _grupo('g2', 'Dos', 'ACTIVO'),
         ]),
       );
+      _estado(adaptador, 'p-g1');
+      _estado(adaptador, 'p-g2');
       await _montar(tester, dio);
 
       expect(find.text('Estás en 2 grupos · todo al día'), findsOneWidget);
       expect(find.text('Ver mis grupos'), findsOneWidget);
       expect(find.text('Uno'), findsNothing);
+    });
+
+    testWidgets(
+      'R3-13 correcto: un grupo ACTIVO con cuota por pagar no está «al día»',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/participaciones',
+          (s) => s.reply(200, [
+            _grupo('g1', 'Uno', 'ACTIVO'),
+            _grupo('g2', 'Dos', 'ACTIVO'),
+          ]),
+        );
+        _estado(adaptador, 'p-g1', porAportar: '500.00');
+        _estado(adaptador, 'p-g2');
+        await _montar(tester, dio);
+
+        expect(find.textContaining('todo al día'), findsNothing);
+        expect(find.text('Uno'), findsOneWidget);
+        expect(find.text('Tenés una cuota por pagar'), findsOneWidget);
+        expect(find.text('Dos'), findsNothing);
+      },
+    );
+
+    testWidgets('R3-13 límite: la deuda manda sobre la cuota por pagar', (
+      tester,
+    ) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(
+        '/grupos/participaciones',
+        (s) => s.reply(200, [_grupo('g1', 'Uno', 'ACTIVO')]),
+      );
+      _estado(
+        adaptador,
+        'p-g1',
+        alDia: false,
+        deuda: '50.00',
+        porAportar: '500.00',
+      );
+      await _montar(tester, dio);
+
+      expect(find.text('Con deuda vigente'), findsOneWidget);
+      expect(find.text('Tenés una cuota por pagar'), findsNothing);
+    });
+
+    testWidgets('R3-13 inválido: sin el estado de aporte no dice «al día»', (
+      tester,
+    ) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(
+        '/grupos/participaciones',
+        (s) => s.reply(200, [_grupo('g1', 'Uno', 'ACTIVO')]),
+      );
+      adaptador.onGet(
+        '/aportes/participantes/p-g1/estado',
+        (s) => s.reply(503, {'codigo': 'AP-SIS-503', 'trazaId': 't'}),
+      );
+      await _montar(tester, dio);
+
+      expect(find.textContaining('al día'), findsNothing);
+      expect(find.text('Estás en 1 grupo'), findsOneWidget);
     });
 
     testWidgets('sin grupos: lo dice y ofrece unirse o crear', (tester) async {

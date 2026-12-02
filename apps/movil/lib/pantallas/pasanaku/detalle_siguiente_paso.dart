@@ -4,8 +4,8 @@ import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'aviso_de_refirma.dart';
 
 /// El único paso que el detalle del grupo marca como primario (UX-M-11): firmar →
-/// invitar → iniciar. Todo lo demás va secundario. El botón del orden de cobro nunca
-/// es primario: ese bloque se retira y no compite por la atención.
+/// invitar → iniciar. Todo lo demás va secundario. El orden de cobro no es una acción:
+/// lo fija el servidor al iniciar (CU-137) y solo se muestra.
 enum DetalleSiguientePaso {
   firmar,
   invitar,

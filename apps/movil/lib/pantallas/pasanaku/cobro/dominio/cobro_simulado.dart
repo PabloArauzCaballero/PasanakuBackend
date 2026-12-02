@@ -1,16 +1,35 @@
+import '../../../../dominio/errores.dart';
+import 'cobro_desde_contrato.dart';
+import 'cobro_simulado_datos.dart';
+import 'errores_del_cobro.dart';
 import 'mi_cobro.dart';
 import 'puerto_del_cobro.dart';
 
-/// DOBLE DECLARADO de [PuertoDelCobro] (regla 65). NO es el servicio `entregas`: existe
-/// porque la lectura `GET /entregas/mi-cobro` todavía no está en el backend. Solo se
-/// enciende con `--dart-define=COBRO_SIMULADO=<escenario>` o desde las pruebas, y sus datos
-/// son SINTÉTICOS (ningún importe ni cuenta es de una persona).
+/// DOBLE DECLARADO de [PuertoDelCobro] (regla 65). NO es el servicio `entregas`: sirve para
+/// la pantalla, las capturas y el guion E2E. Solo se enciende con
+/// `--dart-define=COBRO_SIMULADO=<escenario>` o desde las pruebas. Responde con cuerpos de la
+/// forma REAL de `GET /entregas/mi-cobro` 2.4.0 (`cobro_simulado_datos.dart`, SINTÉTICOS) y los
+/// pasa por el MISMO mapeo que el adaptador real; las fallas, por la misma traducción.
 ///
 /// Tres niveles del contrato:
-/// - `correcto`: cuenta verificada y disponible; entrega autorizada con dos deducciones.
-/// - `limite`: sin cuenta todavía y entrega sin deducciones; o neto cero (`netoCero`).
-/// - `invalido`: el servidor falla (la lectura y las escrituras lanzan).
-enum EscenarioDelCobro { correcto, limite, netoCero, sinTurno, invalido }
+/// - correcto: `correcto` (turno sin número, cuenta verificada, dos descuentos).
+/// - límite: `limite` (sin cuenta, sin descuentos), `netoCero`, `sinTurno`, `cuentaPendiente`.
+/// - inválido: `sinNeto`, `monedaMezclada` (200 fuera de contrato), `sinLectura` (404
+///   AP-VAL-05), `noIntegrante` (403 AP-CU22-19), `pertenenciaNoConfirmada` (503 AP-CU22-18),
+///   `invalido` (el servicio no responde).
+enum EscenarioDelCobro {
+  correcto,
+  limite,
+  netoCero,
+  sinTurno,
+  cuentaPendiente,
+  sinNeto,
+  monedaMezclada,
+  sinLectura,
+  noIntegrante,
+  pertenenciaNoConfirmada,
+  invalido,
+}
 
 EscenarioDelCobro? escenarioDesde(String crudo) =>
     EscenarioDelCobro.values.where((e) => e.name == crudo).firstOrNull;
@@ -20,10 +39,12 @@ class CobroSimulado implements PuertoDelCobro {
     : _ahora = ahora ?? DateTime.utc(2026, 12, 1, 15);
   final EscenarioDelCobro escenario;
   final DateTime _ahora;
-  CuentaDestino? _registrada;
+  Map<String, Object?>? _registrada;
+  CuentaDestino? _ultimaCuenta;
 
-  static const _bob = 'BOB';
-  static Importe _bs(String m) => Importe(monto: m, moneda: _bob);
+  Never _rechazo(String codigo, int estado) => throw errorDelCobro(
+    ErrorDeApi(codigo: codigo, trazaId: 'doble-$codigo', estado: estado),
+  );
 
   void _fallarSiInvalido() {
     if (escenario == EscenarioDelCobro.invalido) {
@@ -34,86 +55,23 @@ class CobroSimulado implements PuertoDelCobro {
   @override
   Future<MiCobro> miCobro(String grupoId) async {
     _fallarSiInvalido();
-    final cobro = _cobro(grupoId);
-    // La disponibilidad del doble responde por la cuenta del escenario, como el servidor.
-    _registrada ??= cobro.cuenta;
-    return cobro;
-  }
-
-  MiCobro _cobro(String grupoId) {
-    return switch (escenario) {
-      EscenarioDelCobro.sinTurno => MiCobro(grupoId: grupoId),
-      EscenarioDelCobro.correcto => MiCobro(
-        grupoId: grupoId,
-        turnoNumero: 3,
-        cuenta: CuentaDestino(
-          cuentaId: '00000000-0000-4000-8000-0000000000c1',
-          numeroEnmascarado: '****4821',
-          estado: EstadoDeCuenta.verificada,
-          entidadFinanciera: 'Banco de prueba',
-          disponibleDesde: _ahora.subtract(const Duration(days: 2)),
-        ),
-        entrega: MiEntrega(
-          entregaId: '00000000-0000-4000-8000-0000000000e1',
-          estado: 'AUTORIZADA',
-          fechaProgramada: '2026-12-05',
-          bruto: _bs('6000.00'),
-          deducciones: [
-            LineaDeDeduccion(
-              tipo: 'APORTE_PROPIO_DEL_PERIODO',
-              descripcion: 'Tu aporte de este periodo',
-              monto: _bs('500.00'),
-            ),
-            LineaDeDeduccion(
-              tipo: 'COSTO_TRANSFERENCIA',
-              descripcion: 'Costo de la transferencia a tu banco',
-              monto: _bs('5.00'),
-            ),
-          ],
-          totalDeducciones: _bs('505.00'),
-          neto: _bs('5495.00'),
-        ),
-      ),
-      EscenarioDelCobro.limite => MiCobro(
-        grupoId: grupoId,
-        turnoNumero: 1,
-        cuenta: _registrada,
-        entrega: MiEntrega(
-          entregaId: '00000000-0000-4000-8000-0000000000e2',
-          estado: 'PROGRAMADA',
-          fechaProgramada: '2026-12-05',
-          bruto: _bs('0.10'),
-          deducciones: const [],
-          totalDeducciones: _bs('0.00'),
-          neto: _bs('0.10'),
-        ),
-      ),
-      EscenarioDelCobro.netoCero => MiCobro(
-        grupoId: grupoId,
-        turnoNumero: 8,
-        cuenta: CuentaDestino(
-          cuentaId: '00000000-0000-4000-8000-0000000000c2',
-          numeroEnmascarado: '****0007',
-          estado: EstadoDeCuenta.verificada,
-          disponibleDesde: _ahora.add(const Duration(hours: 20)),
-        ),
-        entrega: MiEntrega(
-          entregaId: '00000000-0000-4000-8000-0000000000e3',
-          estado: 'BLOQUEADA_POR_FONDO_INCOMPLETO',
-          bruto: _bs('1200.00'),
-          deducciones: [
-            LineaDeDeduccion(
-              tipo: 'DEUDA_VENCIDA_PROPIA',
-              descripcion: 'Cuotas tuyas que quedaron sin pagar',
-              monto: _bs('1200.00'),
-            ),
-          ],
-          totalDeducciones: _bs('1200.00'),
-          neto: _bs('0.00'),
-        ),
-      ),
+    final cuerpo = switch (escenario) {
+      EscenarioDelCobro.correcto => cobroCorrecto(_ahora),
+      EscenarioDelCobro.limite => cobroLimite(_registrada),
+      EscenarioDelCobro.netoCero => cobroNetoCero(_ahora),
+      EscenarioDelCobro.sinTurno => cobroSinTurno(_registrada),
+      EscenarioDelCobro.cuentaPendiente => cobroCuentaPendiente(),
+      EscenarioDelCobro.sinNeto => cobroSinNeto(_ahora),
+      EscenarioDelCobro.monedaMezclada => cobroMonedaMezclada(_ahora),
+      EscenarioDelCobro.sinLectura => _rechazo('AP-VAL-05', 404),
+      EscenarioDelCobro.noIntegrante => _rechazo('AP-CU22-19', 403),
+      EscenarioDelCobro.pertenenciaNoConfirmada => _rechazo('AP-CU22-18', 503),
       EscenarioDelCobro.invalido => throw StateError('inalcanzable'),
     };
+    final cobro = miCobroDesdeJson(cuerpo, trazaId: 'doble');
+    // La disponibilidad del doble responde por la cuenta del escenario, como el servidor.
+    _ultimaCuenta = cobro.cuenta;
+    return cobro;
   }
 
   @override
@@ -123,7 +81,13 @@ class CobroSimulado implements PuertoDelCobro {
     final ultimos = digitos.length >= 4
         ? digitos.substring(digitos.length - 4)
         : digitos;
-    return _registrada = CuentaDestino(
+    _registrada = cuentaSintetica(
+      id: '00000000-0000-4000-8000-0000000000c9',
+      ultimos: ultimos,
+      estado: 'PENDIENTE',
+      banco: datos.entidadFinanciera,
+    );
+    return _ultimaCuenta = CuentaDestino(
       cuentaId: '00000000-0000-4000-8000-0000000000c9',
       numeroEnmascarado: '****$ultimos',
       estado: EstadoDeCuenta.pendiente,
@@ -132,23 +96,16 @@ class CobroSimulado implements PuertoDelCobro {
   }
 
   @override
-  Future<CuentaDestino> verificarCuenta(CuentaDestino cuenta) async {
-    _fallarSiInvalido();
-    return _registrada = cuenta.copiarCon(
-      estado: EstadoDeCuenta.verificada,
-      disponibleDesde: _ahora.add(const Duration(hours: 24)),
-    );
-  }
-
-  @override
   Future<DisponibilidadDeCuenta> disponibilidad(String cuentaId) async {
     _fallarSiInvalido();
-    final hasta = _registrada?.disponibleDesde;
+    final hasta = _ultimaCuenta?.disponibleDesde;
     final resta = hasta == null ? 0 : hasta.difference(_ahora).inSeconds;
     return DisponibilidadDeCuenta(
-      disponible: resta <= 0,
+      disponible: hasta != null && resta <= 0,
       restanteSegundos: resta < 0 ? 0 : resta,
-      motivo: resta <= 0 ? 'Disponible' : 'Ventana de enfriamiento',
+      motivo: hasta != null && resta <= 0
+          ? 'Disponible'
+          : 'Ventana de enfriamiento',
     );
   }
 }

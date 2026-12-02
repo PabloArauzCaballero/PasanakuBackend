@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'acciones_de_grupo.dart';
 import 'aporte/acceso_al_aporte.dart';
+import 'aporte/dominio/proveedores_de_obligaciones.dart';
 import 'pantalla_mis_grupos.dart';
 import 'tarjeta_de_aporte.dart';
 import 'dominio/estado_de_mora.dart';
@@ -45,6 +46,14 @@ class PantallaMiEstado extends ConsumerWidget {
     final estado = ref.watch(estadoDelParticipanteProvider(participanteId));
     final restriccion = ref.watch(restriccionVigenteProvider(usuarioId));
     final nombre = nombreDelGrupo;
+    // R3-14: mientras «Aportar» puede ser la acción principal (cargando, con cuota o apagado
+    // con motivo), «Invitar» va como secundario; solo sin cuotas vuelve a ser el primario.
+    final sinCuotas =
+        participanteId.isEmpty ||
+        switch (ref.watch(obligacionesAbiertasProvider(participanteId))) {
+          AsyncData(value: final l) => l.isEmpty,
+          _ => false,
+        };
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
       body: PantallaConCabecera(
@@ -98,7 +107,10 @@ class PantallaMiEstado extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: Espacio.s5),
-                  AccionesDeGrupo(grupoId: grupoId),
+                  AccionesDeGrupo(
+                    grupoId: grupoId,
+                    hayAccionPrincipal: !sinCuotas,
+                  ),
                 ],
               ),
             ),

@@ -22,7 +22,8 @@ final _exigenIdentidad = <RegExp>[
   // UX-A11Y-001: el servidor ya los rechaza sin identidad; sin esto el 403 llegaba al enviar.
   RegExp(r'^/pasanaku/grupos/[^/]+/retiro$'),
   RegExp(r'^/pasanaku/grupos/[^/]+/cupos/[^/]+/traspaso$'),
-  RegExp(r'^/pasanaku/turnos/permuta$'),
+  // R3-17: registra la cuenta donde se deposita el pozo; el servidor lo valida igual.
+  RegExp(r'^/pasanaku/grupos/[^/]+/cobrar$'),
 ];
 
 bool exigeIdentidadVerificada(String ruta) {
