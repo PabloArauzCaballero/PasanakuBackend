@@ -1,5 +1,9 @@
 # INFORME — REV-7 · Revisión ultra estricta de EJEC-7 (importe con moneda en nucleo-financiero)
 
+> **CUARTA PASADA (2026-12-02, cabeza `6e035c79`): PASS con observaciones.** R7-14..R7-17 cerrados y reproducidos.
+> Abierto: **0 Bloqueante · 0 Alta · 0 Media** · 1 Baja nueva (R7-18: la adopción no verifica que el contra-asiento
+> previo sea el inverso exacto). Detalle en [§ Cuarta pasada](#cuarta-pasada--6e035c79).
+
 > **TERCERA VUELTA (2026-12-02, cabeza `8f48d8ce`, bug de dinero B-47): PASS con observaciones.** El reverso de
 > CU-14 deja su contra-asiento en la misma transacción. Reproducido: rojo→verde, rollback total ante una falla a
 > mitad, concurrencia 5/5, R-AUD-15 en base, evento compatible, 745/745 y CI en verde. Abierto: **0 Bloqueante ·
@@ -368,3 +372,40 @@ original con asiento y reverso de un `REVERSO`. Ninguno está ejercitado; la ló
   duplicados previos a R-AUD-15. Eso queda en el plan retroactivo de EJEC-7, que decide Pablo.
 - El consumidor de `aportes` no existe; el estado intermedio está declarado.
 - El flujo HTTP de punta a punta de CU-14 (se ejercitó por caso de uso con el rol real de la base).
+
+---
+
+## Cuarta pasada · `6e035c79`
+
+- Revisado: `git diff 8f48d8ce 6e035c79` (código en `068f2338`): `CU14ReversarTransaccion.java` (adopta
+  `reversos.contraAsientoDe(asiento)` si existe; si no, `CU24.reversar`), `ReversoRepositorio.contraAsientoDe`,
+  `restricciones.sql` ← `docs/Restricciones.md` (bloques `DO` de chequeo previo para R-AUD-15 y R-BIL-33;
+  `uq_transaccion_billetera_asiento` único parcial con nombre) y 5 tests nuevos en `CU14ContraAsientoTest` (11 en total).
+- Reproducido sobre `6e035c79` en un checkout detached; salidas en `evidencia/cuarta-pasada/`.
+
+| Hallazgo | Estado | Reproducción |
+|---|---|---|
+| R7-14 1:1 transacción↔asiento | **CERRADO** | `uq_transaccion_billetera_asiento` creado; su bloque `DO` corta con duplicados reales (`S4-do-duplicados.txt` caso 2: `R-BIL-33: 1 asiento(s) enlazados por más de una transacción…`, exit 3, 0 índices creados) |
+| R7-15 adopción del contra-asiento previo | **CERRADO, con R7-18** | Prueba temporal adversarial (`CU14Rev7AdopcionTest.java.txt`, no commiteada). **A:** adopta el previo, 1 contra-asiento, **1** `REVERSO`; un segundo intento con otra solicitud → `AP-CU14-01`: no hay espejo duplicado. **B:** con T1 y T2, si T2 ya fue reversada por otro camino, el espejo de T1 apunta al contra **de T1** y no al de T2 (0 espejos apuntan al contra de T2): **no adopta el de otra transacción**. R-BIL-33 impide además que dos espejos compartan contra-asiento. **C:** ver R7-18 |
+| R7-16 chequeo previo de duplicados | **CERRADO** | Con duplicados reales de los dos tipos: el caso 1 corta en R-AUD-15 y el caso 2 en R-BIL-33, cada uno con conteo y consulta, exit 3 y **0 índices aplicados** (aplicar.sql es atómico). Sin duplicados, aplica ×2 exit 0 con los dos índices |
+| R7-17 USD, restitución con asiento, reverso de un REVERSO | **CERRADO** | `CU14ContraAsientoTest` **11/11** en verde (incluye `reversaEnDolares`, `restitucionConAsientoNoMueveNada`, `reversoDeUnReverso`) |
+| Regresión `--rerun-tasks` | **PASS** | test 109 · webTest 113 · integrationTest **528** = **750/750**, 0 skip (`S4-regresion.txt`) |
+| `ci_pasos.sh` (15 pasos de `ci.yml` y `boveda-y-esquema.yml`) | **PASS** | los 15 con exit 0, «FALLOS: ninguno», árbol limpio después (`S4-ci-pasos.txt`) |
+
+### R7-18 · Baja · La adopción confía en que el contra-asiento previo es el inverso exacto, sin verificarlo
+
+- Dónde: `CU14ReversarTransaccion.java` (bloque `contraAsiento = original.asientoId().map(asiento -> reversos.contraAsientoDe(dsl, asiento).orElseGet(…))`) y `ReversoRepositorio.contraAsientoDe`: elige el contra-asiento solo por `asiento_reversa_id`.
+- Reproducción (caso C, base real, rol del servicio): un contra-asiento de **1.00** contra un original de **300.00**, escrito
+  sin pasar por CU-24 → CU-14 lo **adopta** sin error: `solicitud EJECUTADA=1 · REVERSO=1`, pero en el mayor quedan **2
+  cuentas** con neto ≠ 0 entre original y contra. Resultado: la billetera queda reversada entera, el mayor no, y el reverso figura como ejecutado.
+- Alcance real: hoy todo escritor de `asiento_reversa_id` pasa por `CU24.reversar` (inverso exacto), y `ConsumoDeAsientos`
+  además rechaza partidas que no son inversas (AP-CU24-05). Para llegar a esto hace falta escribir en la base sin pasar
+  por el código. Por eso es Baja, como defensa en profundidad (regla 91.2: la invariante no vive en la base).
+- Corrección: al adoptar, comparar las líneas del contra con el inverso del original (cuenta, debe↔haber, moneda), igual
+  que AP-CU24-05; si no coincide, rechazar con un error de negocio en vez de marcar `EJECUTADA`.
+
+### No cubierto (cuarta pasada)
+- Datos reales de TEST (duplicados previos a R-AUD-15/R-BIL-33, reversos de EJEC-5 sin contra-asiento): solo se puede
+  probar con acceso a TEST.
+- La prueba con duplicados de R-BIL-33 insertó las transacciones sintéticas con `session_replication_role = replica`
+  (simula datos heredados): no se probó qué camino real podría haberlas generado.

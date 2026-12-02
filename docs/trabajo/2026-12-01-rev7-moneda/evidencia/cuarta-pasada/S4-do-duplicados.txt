@@ -1,0 +1,24 @@
+# Cuarta pasada · bloques DO de R-AUD-15 y R-BIL-33 con duplicados REALES (base descartable rev7c, esquema @845f4682, datos SINTÉTICOS)
+$ estado previo: contra-asientos duplicados
+00000000-0000-4000-8000-00000000a501 x2
+$ + 2 transacciones de billetera sintéticas enlazadas al MISMO asiento (session_replication_role=replica: simula datos heredados)
+SET
+INSERT 0 2
+
+=== 1) con AMBOS duplicados: aplicar.sql @6e035c79
+exit=3
+psql:40_reglas/restricciones.sql:302: ERROR:  R-AUD-15: 1 asiento(s) con más de un contra-asiento; no se crea uq_asiento_contable_reversa_unica. Listarlos: SELECT asiento_reversa_id, count(*) FROM asiento_contable WHERE asiento_reversa_id IS NOT NULL GROUP BY 1 HAVING count(*) > 1
+CONTEXT:  PL/pgSQL function inline_code_block line 9 at RAISE
+indices creados: 0
+
+=== 2) se quita el contra-asiento duplicado (solo la base descartable, como owner) y se re-aplica: ahora corta R-BIL-33
+exit=3
+psql:40_reglas/restricciones.sql:863: ERROR:  R-BIL-33: 1 asiento(s) enlazados por más de una transacción de billetera; no se crea uq_transaccion_billetera_asiento. Listarlos: SELECT asiento_contable_id, count(*) FROM transaccion_billetera WHERE asiento_contable_id IS NOT NULL GROUP BY 1 HAVING count(*) > 1
+CONTEXT:  PL/pgSQL function inline_code_block line 9 at RAISE
+indices creados: 0
+
+=== 3) se quita la transacción duplicada y se re-aplica: pasa ×2
+1ª exit=0
+2ª exit=0
+uq_asiento_contable_reversa_unica
+uq_transaccion_billetera_asiento

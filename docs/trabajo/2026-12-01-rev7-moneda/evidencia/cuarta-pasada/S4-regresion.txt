@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest --rerun-tasks --continue   (EJEC-7 @6e035c79)
+BUILD SUCCESSFUL in 4m 45s
+exit=0
+test tests= 109 failures= 0 errors= 0 skipped= 0
+webTest tests= 113 failures= 0 errors= 0 skipped= 0
+integrationTest tests= 528 failures= 0 errors= 0 skipped= 0

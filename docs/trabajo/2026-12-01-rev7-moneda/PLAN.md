@@ -58,3 +58,13 @@
 | H3.M6 | Regresión 745 | `S3-regresion.txt` | HECHO |
 | H3.M7 | CI python | `S3-ci-python.txt` | HECHO |
 | H3.M8 | INFORME/REPORTE + push + aviso | `git push` | HECHO |
+
+## H4 — Cuarta pasada sobre `6e035c79` (R7-14..17) · **Estado:** HECHO
+| ID | Microtarea | DoD | Estado |
+|---|---|---|---|
+| H4.M1 | Adopción adversarial (A/B/C) | `S4-adopcion.txt` | HECHO |
+| H4.M2 | DO con duplicados reales (R-AUD-15 y R-BIL-33) | `S4-do-duplicados.txt` | HECHO |
+| H4.M3 | CU14ContraAsientoTest 11/11 | `S4-adopcion.txt` | HECHO |
+| H4.M4 | Regresión --rerun-tasks | `S4-regresion.txt` | HECHO |
+| H4.M5 | ci_pasos.sh | `S4-ci-pasos.txt` | HECHO |
+| H4.M6 | INFORME + push + aviso | `git push` | HECHO |
