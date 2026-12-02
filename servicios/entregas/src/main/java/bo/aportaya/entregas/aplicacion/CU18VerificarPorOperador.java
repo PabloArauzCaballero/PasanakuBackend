@@ -63,7 +63,8 @@ public class CU18VerificarPorOperador {
         this.reloj = reloj;
         if (enfriamiento == null || enfriamiento.isNegative() || enfriamiento.isZero()) {
             // Regla 90.3.4: sin enfriamiento, verificar y cobrar en el mismo minuto vuelve a ser posible.
-            throw new IllegalStateException("aportaya.cuentas.enfriamiento tiene que ser positivo: entregas no arranca");
+            throw new IllegalStateException(
+                    "aportaya.cuentas.enfriamiento tiene que ser positivo: entregas no arranca");
         }
         this.enfriamiento = enfriamiento;
     }
@@ -90,9 +91,7 @@ public class CU18VerificarPorOperador {
             if (previa.isPresent()) {
                 return reintento(previa.get(), cuentaId);
             }
-            var cuenta = verificaciones
-                    .bloquear(dsl, cuentaId)
-                    .orElseThrow(() -> new CuentaNoEncontrada(cuentaId));
+            var cuenta = verificaciones.bloquear(dsl, cuentaId).orElseThrow(() -> new CuentaNoEncontrada(cuentaId));
             if (cuenta.titularId().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(18, 10), "No decidis sobre tu propia cuenta: la decide otro operador.");
@@ -130,7 +129,8 @@ public class CU18VerificarPorOperador {
             if (!verificaciones.aplicar(dsl, decision)) {
                 throw new YaDecidida(cuentaId, "decidida");
             }
-            verificaciones.bitacora(dsl, decision, ctx.rol(), UUID.fromString(ctx.traza().id()));
+            verificaciones.bitacora(
+                    dsl, decision, ctx.rol(), UUID.fromString(ctx.traza().id()));
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -143,7 +143,8 @@ public class CU18VerificarPorOperador {
                                             "verificacionId", decision.id().toString(),
                                             "titularId", cuenta.titularId().toString(),
                                             "verificadaPor", ctx.usuarioId().toString(),
-                                            "disponibleDesde", decision.bloqueadaHasta().toString())
+                                            "disponibleDesde",
+                                                    decision.bloqueadaHasta().toString())
                                     : Map.of(
                                             "verificacionId", decision.id().toString(),
                                             "titularId", cuenta.titularId().toString(),
