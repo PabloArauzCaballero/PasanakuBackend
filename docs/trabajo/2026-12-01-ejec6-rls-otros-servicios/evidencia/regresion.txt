@@ -1,3 +1,17 @@
+# Ronda 2 (REV-6) — corrida UNICA de los 4 modulos, codigo de 1b985bda
+$ ./gradlew --continue :servicios:{grupos,organizador,cumplimiento,transparencia}:{spotlessCheck,test,integrationTest}
+BUILD SUCCESSFUL in 2m 20s
+rc=0
+grupos:test: tests=125 failures=0 errors=0 skipped=0
+grupos:integrationTest: tests=342 failures=0 errors=0 skipped=0
+organizador:test: tests=15 failures=0 errors=0 skipped=0
+organizador:integrationTest: tests=120 failures=0 errors=0 skipped=0
+cumplimiento:test: tests=16 failures=0 errors=0 skipped=0
+cumplimiento:integrationTest: tests=340 failures=0 errors=0 skipped=0
+transparencia:test: tests=27 failures=0 errors=0 skipped=0
+transparencia:integrationTest: tests=152 failures=0 errors=0 skipped=0
+
+# Ronda 1 (historico)
 $ ./gradlew --continue :servicios:{grupos,organizador,cumplimiento,transparencia}:{spotlessCheck,test,integrationTest}   # corrida 1 (con CU-75 arreglado en la capa de aplicacion)
 CertificadoConDatosDelServidorTest > Correcto · identidad verificada: el contenido firmado son los valores REALES de la foto FAILED
 CertificadoConDatosDelServidorTest > Límite · una foto que no es del titular es «no hay foto»: no se firma nada FAILED
