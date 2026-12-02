@@ -16,6 +16,7 @@
 #   AP-CU18-04  VERIFICACION_FALLIDA  · la cuenta no existe
 #   AP-CU18-05  MONEDA_INCOMPATIBLE   · reservado
 #   AP-CU18-06  LIMITE_DE_CUENTAS     · tope de cuentas por usuario
+#   AP-CU18-07  METODO_NO_DEFINIDO    · el metodo de verificacion no es uno de los tres de CU-18 (R10-02)
 #
 # CU-22 · Liquidar y entregar el fondo
 #   AP-CU22-01  BOLSA_INCOMPLETA      · se recaudo menos de lo prometido
@@ -163,11 +164,16 @@ paths:
   /cuentas-bancarias/{cuentaId}/verificacion:
     post:
       operationId: verificarCuentaDestino       # CU-18
-      summary: Verificar la titularidad de la cuenta
+      summary: Pedir la verificacion de la titularidad de la cuenta
       description: >-
-        Verificada no es utilizable: empieza la ventana de enfriamiento y su fin se
-        GUARDA. Si alguien toma una cuenta ajena, lo primero que hace es cambiar el
-        destino y retirar; la ventana le da al titular real el tiempo de enterarse.
+        CAMBIO DE SEMANTICA (2.5.0, R10-02 de REV-10): el titular PIDE la verificacion por uno de
+        los metodos de CU-18 y la cuenta SIGUE `PENDIENTE`. Una autodeclaracion nunca verifica
+        (regla 91.3.3): `VERIFICADA` la deja solo el verificador de titularidad (proveedor,
+        micro-deposito informado o comprobante revisado por soporte), que todavia no existe
+        (F3.L2.M03, DECISION_REQUIRED). Hasta entonces la cuenta no recibe desembolsos. Antes de
+        2.5.0 esta operacion dejaba la cuenta VERIFICADA con cualquier texto: era el habilitante
+        del desvio de R10-01. Verificada no es utilizable de inmediato: empieza la ventana de
+        enfriamiento y su fin se GUARDA.
       parameters:
         - name: cuentaId
           in: path
@@ -182,10 +188,12 @@ paths:
               additionalProperties: false
               required: [metodo]
               properties:
-                metodo: { type: string, maxLength: 20 }
+                metodo: { type: string, enum: [MICRODEPOSITO, CONSULTA_PROVEEDOR, COMPROBANTE] }
       responses:
         '200':
-          description: Cuenta verificada, con su fecha de disponibilidad
+          description: >-
+            Pedido registrado; `estado` es el de la cuenta (PENDIENTE mientras no la verifique el
+            verificador) y `esNueva` dice si el pedido es nuevo
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaVerificacionCuenta' }

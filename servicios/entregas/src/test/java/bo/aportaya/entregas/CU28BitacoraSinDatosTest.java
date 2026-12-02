@@ -72,7 +72,7 @@ class CU28BitacoraSinDatosTest extends BaseDeEntregas {
         var cuenta = comoServicio(() -> cuentaCU.registrar(
                 new EntradaRegistro("AHORRO", ENTIDAD, NUMERO, TITULAR, DOCUMENTO, TITULAR, DOCUMENTO, "BOB"),
                 de(beneficiario)));
-        comoServicio(() -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", de(beneficiario)));
+        fixtura.verificadaPorElVerificador(cuenta.cuentaId());
         dslFixtura.execute(
                 "UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour' WHERE id = ?",
                 cuenta.cuentaId());

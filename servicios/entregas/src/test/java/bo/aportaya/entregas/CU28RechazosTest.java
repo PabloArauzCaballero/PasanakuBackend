@@ -49,7 +49,7 @@ class CU28RechazosTest extends BaseDeEntregas {
                 new EntradaRegistro("AHORRO", "Banco", "4098765432", NOMBRE, DOCUMENTO, NOMBRE, DOCUMENTO, "BOB"),
                 ctx));
         if (verificada) {
-            transaccion.execute(t -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", ctx));
+            fixtura.verificadaPorElVerificador(cuenta.cuentaId());
             if (fueraDeEnfriamiento) {
                 dsl.execute(
                         """

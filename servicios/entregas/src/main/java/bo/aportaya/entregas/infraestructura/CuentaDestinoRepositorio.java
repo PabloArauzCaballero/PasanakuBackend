@@ -73,22 +73,18 @@ public class CuentaDestinoRepositorio {
     }
 
     /**
-     * Marca la cuenta verificada y **guarda** cuando queda disponible.
-     *
-     * <p>El plazo se persiste (invariante 8): recalcularlo al consultar haria que
-     * acortar la politica liberara de golpe todas las cuentas que estaban enfriando.
+     * R10-02 · registra el PEDIDO del titular (el metodo) sobre una cuenta PENDIENTE sin pedido previo. No toca el
+     * estado: VERIFICADA no se escribe desde aca. {@code true} si el pedido es nuevo.
      */
-    public boolean verificar(
-            DSLContext dsl, UUID id, String metodo, OffsetDateTime ahora, OffsetDateTime bloqueadaHasta) {
+    public boolean pedirVerificacion(DSLContext dsl, UUID id, String metodo) {
         return dsl.update(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))
-                        .set(DSL.field("estado_verificacion", String.class), "VERIFICADA")
                         .set(DSL.field("metodo_verificacion", String.class), metodo)
-                        .set(DSL.field("verificada_en", OffsetDateTime.class), ahora)
-                        .set(DSL.field("bloqueada_hasta", OffsetDateTime.class), bloqueadaHasta)
                         .where(DSL.field("id", UUID.class)
                                 .eq(id)
                                 .and(DSL.field("estado_verificacion", String.class)
-                                        .eq("PENDIENTE")))
+                                        .eq("PENDIENTE"))
+                                .and(DSL.field("metodo_verificacion", String.class)
+                                        .isNull()))
                         .execute()
                 == 1;
     }

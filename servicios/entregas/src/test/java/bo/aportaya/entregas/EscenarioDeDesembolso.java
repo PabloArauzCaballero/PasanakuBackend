@@ -49,7 +49,7 @@ abstract class EscenarioDeDesembolso extends BaseDeEntregas {
                         "AHORRO", "Banco de Prueba", "4012345678", NOMBRE, DOCUMENTO, NOMBRE, DOCUMENTO, "BOB"),
                 ctx));
         if (cuentaVerificada) {
-            transaccion.execute(t -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", ctx));
+            fixtura.verificadaPorElVerificador(cuenta.cuentaId());
             if (fueraDeEnfriamiento) {
                 // Se adelanta el reloj de la cuenta: esperar 24 horas en una prueba no
                 // prueba nada, y lo que se verifica es que el plazo GUARDADO se respeta.

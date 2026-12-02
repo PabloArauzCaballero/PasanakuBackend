@@ -2,7 +2,6 @@ package bo.aportaya.entregas.aplicacion;
 
 import bo.aportaya.entregas.dominio.NumeroDeCuentaProtegido;
 import bo.aportaya.entregas.dominio.TitularidadDeCuenta;
-import bo.aportaya.entregas.dominio.VentanaDeEnfriamiento;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -138,41 +137,30 @@ public class CU18RegistrarCuentaDestino {
         });
     }
 
+    /** Los tres metodos de titularidad que define CU-18 (paso 4). Ningun otro, y ninguno lo cierra el titular. */
+    static final java.util.Set<String> METODOS = java.util.Set.of("MICRODEPOSITO", "CONSULTA_PROVEEDOR", "COMPROBANTE");
+
     /**
-     * Verifica la cuenta y **guarda** cuando queda disponible.
-     *
-     * <p>Verificada no es utilizable: empieza la ventana de enfriamiento, y su fin se
-     * persiste (invariante 8).
+     * R10-02 (REV-10, B-48) · el TITULAR pide la verificacion: queda registrado el metodo y la cuenta sigue PENDIENTE.
+     * Una autodeclaracion nunca verifica (regla 91.3.3): VERIFICADA solo la deja el verificador de titularidad
+     * (proveedor, micro-deposito informado o comprobante revisado por soporte con cuatro ojos), que todavia no existe
+     * (F3.L2.M03 · DECISION_REQUIRED). Hasta entonces la cuenta no puede recibir un desembolso (R-DES-02).
      */
     @Transactional
     public SalidaVerificacion verificar(UUID cuentaId, String metodo, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
+        if (metodo == null || !METODOS.contains(metodo)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(18, 7),
+                    "Ese metodo de verificacion no existe: son micro-deposito, consulta al proveedor o comprobante.");
+        }
         return datos.conContexto(ctx, dsl -> {
             var cuenta = cuentas.ver(dsl, cuentaId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(18, 4), "Esa cuenta no existe."));
             if (!cuenta.usuarioId().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(18, 1), "Esa cuenta no es de quien la esta verificando.");
             }
-
-            var ventana = new VentanaDeEnfriamiento(ahora, ventanaDeEnfriamiento);
-            if (!cuentas.verificar(dsl, cuentaId, metodo, ahora, ventana.disponibleDesde())) {
-                return new SalidaVerificacion(cuentaId, cuenta.estadoVerificacion(), cuenta.bloqueadaHasta(), false);
-            }
-
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "entregas.cuenta_destino_verificada",
-                            "cuenta_bancaria_beneficiario",
-                            cuentaId,
-                            Map.of(
-                                    "usuarioId", cuenta.usuarioId().toString(),
-                                    "numeroEnmascarado", cuenta.enmascarado(),
-                                    "disponibleDesde", ventana.disponibleDesde().toString()),
-                            UUID.fromString(ctx.traza().id())));
-
-            return new SalidaVerificacion(cuentaId, "VERIFICADA", ventana.disponibleDesde(), true);
+            boolean registrado = cuentas.pedirVerificacion(dsl, cuentaId, metodo);
+            return new SalidaVerificacion(cuentaId, cuenta.estadoVerificacion(), cuenta.bloqueadaHasta(), registrado);
         });
     }
 

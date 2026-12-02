@@ -43,7 +43,7 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
                         "8123456",
                         "BOB"),
                 c.ctx()));
-        transaccion.execute(t -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", c.ctx()));
+        fixtura.verificadaPorElVerificador(cuenta.cuentaId());
         dsl.execute(
                 """
                 UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour'
