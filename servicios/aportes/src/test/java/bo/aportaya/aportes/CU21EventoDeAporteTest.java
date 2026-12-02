@@ -262,7 +262,9 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
                 .get(0, String.class);
         JsonNode emitido = new ObjectMapper().readTree(payload);
         for (JsonNode exigido : pacto.path("consumidorExige")) {
-            assertThat(emitido.hasNonNull(exigido.asText())).as("el evento trae " + exigido.asText()).isTrue();
+            assertThat(emitido.hasNonNull(exigido.asText()))
+                    .as("el evento trae " + exigido.asText())
+                    .isTrue();
         }
         var campos = new ArrayList<String>();
         pacto.path("campos").fieldNames().forEachRemaining(campos::add);
