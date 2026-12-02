@@ -98,8 +98,9 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
 
     int bitacora(UUID cuenta) {
         return contar(
-                "SELECT count(*) FROM comun.bitacora_evento WHERE entidad = 'cuenta_bancaria_beneficiario'"
-                        + " AND entidad_id = ?",
+                """
+                SELECT count(*) FROM comun.bitacora_evento WHERE entidad = 'cuenta_bancaria_beneficiario'
+                AND entidad_id = ?""",
                 cuenta);
     }
 
@@ -115,7 +116,9 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("P-25 · CORRECTO · un operador verifica: VERIFICADA con su referencia, enfriamiento, bitacora y evento")
+    @DisplayName("Dada una cuenta destino PENDIENTE · Cuando un operador de backoffice que no es su titular la verifica con"
+            + " su segundo factor · Entonces la cuenta queda VERIFICADA con la referencia de esa decisión y no cobra hasta"
+            + " que pase el enfriamiento · Y la decisión queda en la bitácora y se anuncia sin datos de la cuenta")
     void operadorVerifica() {
         Cuenta c = pendiente();
         ContextoSesion op = operador();
@@ -125,8 +128,9 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
         assertThat(salida.esNueva()).isTrue();
         assertThat(salida.estado()).isEqualTo("VERIFICADA");
         var fila = dslFixtura.fetchOne(
-                "SELECT estado_verificacion, verificacion_ref, verificada_en, bloqueada_hasta"
-                        + " FROM entregas.cuenta_bancaria_beneficiario WHERE id = ?",
+                """
+                SELECT estado_verificacion, verificacion_ref, verificada_en, bloqueada_hasta
+                FROM entregas.cuenta_bancaria_beneficiario WHERE id = ?""",
                 c.cuentaId());
         assertThat(fila.get(0, String.class)).isEqualTo("VERIFICADA");
         assertThat(fila.get(1, String.class)).isEqualTo(salida.verificacionId().toString());
@@ -138,34 +142,39 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
         assertThat(comoServicio(() -> cuentaCU.disponibilidad(c.cuentaId(), contextoDe(c.titularId()))).disponible())
                 .isFalse();
         assertThat(contar(
-                        "SELECT count(*) FROM entregas.verificacion_cuenta_destino WHERE cuenta_destino_id = ?"
-                                + " AND verificada_por = ? AND decision = 'VERIFICADA'",
+                        """
+                        SELECT count(*) FROM entregas.verificacion_cuenta_destino WHERE cuenta_destino_id = ?
+                        AND verificada_por = ? AND decision = 'VERIFICADA'""",
                         c.cuentaId(),
                         op.usuarioId()))
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*) FROM comun.bitacora_evento WHERE entidad_id = ? AND actor_usuario_id = ?"
-                                + " AND accion = 'CAMBIO_ESTADO' AND origen = 'PANEL_ADMIN'",
+                        """
+                        SELECT count(*) FROM comun.bitacora_evento WHERE entidad_id = ? AND actor_usuario_id = ?
+                        AND accion = 'CAMBIO_ESTADO' AND origen = 'PANEL_ADMIN'""",
                         c.cuentaId(),
                         op.usuarioId()))
                 .isEqualTo(1);
         assertThat(eventos(c.cuentaId(), "entregas.cuenta_destino_verificada")).isEqualTo(1);
         // Ningun dato de la cuenta en la bitacora ni en el evento (regla 90.2.1).
         assertThat(contar(
-                        "SELECT count(*) FROM comun.bitacora_evento WHERE entidad_id = ?"
-                                + " AND (valor_nuevo::text LIKE '%4055566677%' OR valor_nuevo::text LIKE '%6100200%')",
+                        """
+                        SELECT count(*) FROM comun.bitacora_evento WHERE entidad_id = ?
+                        AND (valor_nuevo::text LIKE '%4055566677%' OR valor_nuevo::text LIKE '%6100200%')""",
                         c.cuentaId()))
                 .isZero();
         assertThat(contar(
-                        "SELECT count(*) FROM entregas.evento_dominio WHERE agregado_id = ?"
-                                + " AND tipo = 'entregas.cuenta_destino_verificada'"
-                                + " AND (payload::text LIKE '%6677%' OR payload::text LIKE '%6100200%' OR payload::text LIKE '%Sintetico%')",
+                        """
+                        SELECT count(*) FROM entregas.evento_dominio WHERE agregado_id = ?
+                        AND tipo = 'entregas.cuenta_destino_verificada'
+                        AND (payload::text LIKE '%6677%' OR payload::text LIKE '%6100200%' OR payload::text LIKE '%Sintetico%')""",
                         c.cuentaId()))
                 .isZero();
     }
 
     @Test
-    @DisplayName("P-25 · CORRECTO · un operador rechaza: RECHAZADA, sin enfriamiento, con bitacora y evento de rechazo")
+    @DisplayName("Dada una cuenta destino PENDIENTE · Cuando un operador de backoffice que no es su titular la rechaza con"
+            + " su segundo factor · Entonces la cuenta queda RECHAZADA sin enfriamiento y la decisión queda en la bitácora")
     void operadorRechaza() {
         Cuenta c = pendiente();
         ContextoSesion op = operador();
@@ -181,7 +190,7 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("P-25 · LIMITE · el reintento con la misma clave devuelve la misma decision sin escribir ni gastar")
+    @DisplayName("reintento · P-25 · LIMITE · el reintento con la misma clave devuelve la misma decision sin escribir ni gastar")
     void reintentoMismaClave() {
         Cuenta c = pendiente();
         ContextoSesion op = operador();
@@ -200,7 +209,7 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("P-25 · LIMITE · la misma clave sobre otra cuenta es AP-CU18-14 y la otra cuenta no cambia")
+    @DisplayName("rechaza · P-25 · LIMITE · la misma clave sobre otra cuenta es AP-CU18-14 y la otra cuenta no cambia")
     void claveEnOtraCuenta() {
         Cuenta a = pendiente();
         Cuenta b = pendiente();
@@ -213,7 +222,7 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("P-25 · LIMITE · una cuenta ya decidida no se vuelve a decidir (AP-CU18-12), ni por otro operador")
+    @DisplayName("rechaza · P-25 · LIMITE · una cuenta ya decidida no se vuelve a decidir (AP-CU18-12), ni por otro operador")
     void yaDecidida() {
         Cuenta c = pendiente();
         ContextoSesion op = operador();
@@ -228,7 +237,7 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("P-25 · LIMITE · la evidencia ya usada para verificar la cuenta A no sirve otra vez (mismo jti)")
+    @DisplayName("rechaza · P-25 · LIMITE · la evidencia ya usada para verificar la cuenta A no sirve otra vez (mismo jti)")
     void jtiReusado() {
         Cuenta a = pendiente();
         Cuenta b = pendiente();
@@ -248,7 +257,7 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("P-25 · INVALIDO · un participante, aun con evidencia ADMIN valida, recibe 403 AP-CU18-11 sin efecto")
+    @DisplayName("rechaza · P-25 · INVALIDO · un participante, aun con evidencia ADMIN valida, recibe 403 AP-CU18-11 sin efecto")
     void participanteNoVerifica() {
         Cuenta c = pendiente();
         ContextoSesion participante = contextoDe(fixtura.usuario());
@@ -265,7 +274,7 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("P-25 · INVALIDO · el titular, aunque sea operador, no verifica su propia cuenta (AP-CU18-10)")
+    @DisplayName("rechaza · P-25 · INVALIDO · el titular, aunque sea operador, no verifica su propia cuenta (AP-CU18-10)")
     void titularNoSeVerifica() {
         Cuenta c = pendiente();
         ContextoSesion titularOperador =
@@ -283,7 +292,7 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("P-25 · INVALIDO · R-DES-08 en la base: el INSERT directo del titular como verificador se rechaza")
+    @DisplayName("rechaza · P-25 · INVALIDO · R-DES-08 en la base: el INSERT directo del titular como verificador se rechaza")
     void laBaseRechazaAlTitular() {
         Cuenta c = pendiente();
 
@@ -300,7 +309,7 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("P-25 · INVALIDO · sin evidencia AP-CU18-08; de otra cuenta, otro acto, con monto o vencida AP-CU18-09")
+    @DisplayName("rechaza · P-25 · INVALIDO · sin evidencia AP-CU18-08; de otra cuenta, otro acto, con monto o vencida AP-CU18-09")
     void evidenciaInvalida() {
         Cuenta c = pendiente();
         Cuenta otra = pendiente();
@@ -335,7 +344,7 @@ class CU18VerificacionPorOperadorTest extends BaseDeStepUp {
     }
 
     @Test
-    @DisplayName("P-25 · INVALIDO · cuenta inexistente AP-CU18-04; decision o motivo fuera del contrato AP-CU18-13")
+    @DisplayName("rechaza · P-25 · INVALIDO · cuenta inexistente AP-CU18-04; decision o motivo fuera del contrato AP-CU18-13")
     void entradaInvalida() {
         Cuenta c = pendiente();
         ContextoSesion op = operador();

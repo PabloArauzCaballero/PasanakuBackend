@@ -53,7 +53,8 @@ class CU28AnulacionTimeoutTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("R10-23 · correcto: un TIMEOUT del proveedor se graba TIMEOUT (desenlace desconocido), no FALLIDO")
+    @DisplayName("Dada una orden enviada al proveedor · Cuando el proveedor contesta TIMEOUT · Entonces el intento queda"
+            + " TIMEOUT y no FALLIDO, porque no se sabe si pagó")
     void timeoutSeGrabaTimeout() throws IOException {
         Caso c = caso(true, true);
         SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "timeout-ok"), tesoreria));
@@ -88,7 +89,8 @@ class CU28AnulacionTimeoutTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("R10-23 · invalido: un error que no deja dudas (CUENTA_CERRADA) sigue siendo FALLIDO")
+    @DisplayName("Dada una orden enviada al proveedor · Cuando el proveedor contesta un error que no deja dudas"
+            + " · Entonces el intento queda FALLIDO")
     void errorDefinitivoSigueFallido() throws IOException {
         Caso c = caso(true, true);
         SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "timeout-no"), tesoreria));
