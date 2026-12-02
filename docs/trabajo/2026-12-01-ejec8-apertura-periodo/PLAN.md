@@ -304,7 +304,7 @@ queda una fila consultable en la bitácora y nada más cambia; el mismo mensaje 
 **DoD:** dirigidos `:servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*' --tests '*CU19*'` verdes contra
 Postgres real con `svc_aportes`; test de carrera real (dos transacciones, latches) rojo antes / verde después; regresión
 `aportes` `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno».
-**Estado:** EN CURSO
+**Estado:** HECHO a nivel de microtareas (7/7, nube 2026-12-02); pendiente la revisión independiente de REV-8 (no autoaprobado)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -314,4 +314,4 @@ Postgres real con `svc_aportes`; test de carrera real (dos transacciones, latche
 | H10.S3.M1 | R8-25 (Baja): emitir `aportes.aporte_revertido` por outbox en la reversa aplicada (sin consumidor; si avisa o recarga es DECISION_REQUIRED de Pablo) | REVERTIDO deja 1 fila en outbox; no aplicada, 0 | `--tests '*CU14ReversaDeAporte*'` → verde | HECHO (`evidencia/h10-r8-25-dirigidos.txt`: BUILD SUCCESSFUL, CU14* 22 + CU19Carrera 3, 0 fallos; `aplicadaNoDejaFila` y `reprocesoTrasDestrabar` exigen 1 `aporte_revertido`, `sinPagoDejaFila` 0) |
 | H10.S3.M2 | R8-26 (Baja): el productor verifica también el pacto `aportes-notificaciones-aporte-cobrado.json`. **Plan corregido**: el pacto se trae byte a byte desde EJEC-12 (`b58cccfc5`, `cmp` idéntico) en vez de descartarlo | el cobro con rótulo publica todo lo que notificaciones exige y el rótulo v2 bien tipado | `./gradlew :servicios:aportes:integrationTest --tests '*CU21EventoDeAporte*'` | HECHO (`evidencia/h10-r8-26-pacto.txt`: BUILD SUCCESSFUL, CU21EventoDeAporteTest 7/7 con `cumpleElPactoConNotificaciones`) |
 | H10.S4.M1 | Regresión `aportes` `--rerun-tasks` (test, integrationTest, webTest, testBarrido, check) | BUILD SUCCESSFUL | `./gradlew --continue --rerun-tasks :servicios:aportes:check :servicios:aportes:integrationTest` | HECHO (1.ª corrida `evidencia/h10-regresion-aportes-1.txt` FAIL: barrido `CU19ReembolsarPago.java` 314 y `PagoRepositorio.java` 301 líneas + `spotlessJavaCheck` → PRODUCT_BUG propio: regla a `dominio/PagoReembolsable`, comentarios compactados, `spotlessApply`; 2.ª corrida `evidencia/h10-regresion-aportes-2.txt` BUILD SUCCESSFUL: test 95, integrationTest 223, webTest 121, testBarrido 4, 0 fallos) |
-| H10.S4.M2 | Réplica `ci_pasos.sh` | «FALLOS: ninguno» | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | TODO |
+| H10.S4.M2 | Réplica `ci_pasos.sh` | «FALLOS: ninguno» | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | HECHO (1.ª corrida `evidencia/h10-ci-pasos-1.txt` FAIL `6d verificar_criterios`: prueba CU-19 sin prefijo admitido → TEST_BUG de convención, renombrada a «rechaza · …» (misma aserción; `CU19CarreraConReversa` re-corrido BUILD SUCCESSFUL); 2.ª corrida `evidencia/h10-ci-pasos-2.txt` «FALLOS: ninguno») |

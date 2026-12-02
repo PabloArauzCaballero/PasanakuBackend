@@ -1,4 +1,4 @@
-> **AVANCE: 53 / 54 — 98,1 %.** Todas las microtareas de EJEC8 cerradas salvo el DESCARTADO H7.S1.M2; **pendiente de REV-8, no autoaprobado.** H9 (P-22, nube 2026-12-02): la reversa CU-14 de un aporte devuelve la cuota a PENDIENTE (EN_MORA si venció) — dirigidos 8/8+8/8+3/3, regresión aportes+grupos 1.119 tests en verde, `ci_pasos.sh` «FALLOS: ninguno», recorrido real rc=0 con P-22·cuota PASS y re-entrega real por Kafka sin efecto doble. H8 cerrado en el stack (espejo exacto y cobertura parcial R8-20/R8-21).
+> **AVANCE: 60 / 61 — 98,4 %.** H10 (quinta pasada de REV-8, nube 2026-12-02): **R8-23, R8-24, R8-25 y R8-26 corregidos a nivel TESTED** — carrera reembolso↔reversa con test de dos transacciones reales (rojo 3/3 en HEAD, verde después), reversa no aplicada con fila durable en `comun.bitacora_evento`, `aporte_revertido` por outbox, pacto aportes→notificaciones verificado por el productor; regresión `aportes` 443 tests en verde y `ci_pasos.sh` «FALLOS: ninguno». Única microtarea no hecha: H7.S1.M2 DESCARTADO. **Pendiente de REV-8, no autoaprobado.**
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
@@ -9,6 +9,109 @@
     NGINX→gateway→16 servicios→Postgres/Kafka con persistencia comprobada en base. **No** `REGRESSION_VERIFIED` del sistema:
     solo se corrió la regresión de `grupos`, no la de los 15 servicios ni CI.
   - Recorrido del ciclo central: **VERIFIED_FUNCTIONAL** (sin UI; dos corridas con la misma tabla).
+
+## H10 — Quinta pasada de REV-8 (R8-23, R8-24 Media; R8-25, R8-26 Baja) — relevo c, nube 2026-12-02 — pendiente REV-8
+
+INFORME de REV-8: `origin/claude/mvp-rev8-apertura-periodo:docs/trabajo/2026-12-02-rev8-aportes/INFORME.md` (FAIL, 0 Alta,
+2 Media, 2 Baja). Lote: solo `servicios/aportes` + `contratos/pactos/aportes-notificaciones-aporte-cobrado.json`. **Sin
+cambios de esquema** (`sql/` intacto: no hay deriva que verificar). No se tocó notificaciones, entregas, grupos, identidad ni
+`apps/*`. Peldaño de H10: **TESTED** (dirigidos + regresión de `aportes` contra Postgres real en Testcontainers); no se
+re-corrió el stack de 16 servicios (ver «No cubierto»), así que no se declara `VERIFIED`.
+
+### Estado de cada hallazgo
+
+| ID | Sev. | Estado | Qué cambió (archivo) | Test que lo prueba |
+|---|---|---|---|---|
+| R8-23 | Media | **CORREGIDO (TESTED)** | `CU19ReembolsarPago.solicitar` toma `obligaciones.bloquear` (el mismo candado que CU-14 y la compensación) y **recién después** lee el estado del pago; `PagoRepositorio.solicitarReembolso` pasa a `INSERT … SELECT … WHERE estado vigente IN ('ACREDITADO','CONCILIADO')` (vacío → AP-CU19-01 «fue REVERSADO»); `aprobar` bloquea la obligación ANTES de ejecutar y `ejecutarReembolso` exige en su `INSERT` el pago vigente; si no ejecuta y el pago está REVERSADO → AP-CU19-01 | `CU19CarreraConReversaTest` (3): `solicitudPrimero` y `reversaPrimero` con dos transacciones reales en dos hilos (la primera queda abierta hasta que la otra termina o aparece un candado en espera en `pg_locks`), `aprobarSobrePagoReversado` (doble de datos declarado: la fila REVERSADO que dejaba la carrera). La regla de pago vigente vive en `dominio/PagoReembolsable`. **Rojo en HEAD** 3/3 (`h10-r8-23-rojo.txt`: «expected NO_REVERTIBLE but was REVERTIDO», «Expecting code to raise a throwable»), **verde** después (`h10-r8-23-verde.txt`) |
+| R8-24 | Media | **CORREGIDO (TESTED)** | `CU14RevertirAporte`: la marca por original se **lee** bajo el candado y se **escribe solo si la reversa se aplica**; `OBLIGACION_INEXISTENTE`, `SIN_PAGO_QUE_COINCIDA` y `NO_REVERTIBLE` dejan UNA fila en `comun.bitacora_evento` (append-only, encadenada por hash) con `entidad='transaccion_reversada'`, `entidad_id=<original>`, `accion='RECHAZO'`, `valor_nuevo={resultado, obligacionId, pagoId, eventoId, requiereRevision:true}` (sin importes ni datos de personas), una por original (marca `aportes.transacciones-reversadas.no-aplicada`); contador `aportes.reversas{resultado}` en el consumidor; el WARN apunta a la bitácora | `CU14ReversaNoAplicadaTest` (6): fila con cada resultado no aplicado, mismo mensaje ×2 → 1 fila (DUPLICADO), otro evento misma original → 1 fila, **reproceso tras destrabar** (reembolso rechazado → la re-entrega se aplica una vez, luego YA_REVERTIDO), aplicada → 0 filas, contador por resultado (`h10-r8-24-dirigidos.txt`). Sin rojo previo: el test usa la API nueva (contador, constante); la ausencia de fila en HEAD la estableció REV-8 por lectura + `conReembolso` |
+| R8-25 | Baja | **CORREGIDO (TESTED)**; aviso/recargo = DECISION_REQUIRED | La reversa aplicada emite `aportes.aporte_revertido` por outbox en la misma transacción (`pagoId`, `obligacionId`, `transaccionOriginalId`, `monto`, `moneda`, `estadoDeLaObligacion`); `servicios/aportes/README.md` lo documenta junto con el consumo de `transaccion_reversada` | `CU14ReversaNoAplicadaTest`: aplicada → 1 evento, no aplicada → 0, re-entrega → sigue 1 (`h10-r8-25-dirigidos.txt`) |
+| R8-26 | Baja | **CORREGIDO (TESTED)** | Pacto `contratos/pactos/aportes-notificaciones-aporte-cobrado.json` traído **byte a byte** de EJEC-12 (`b58cccfc5`; `cmp` contra `origin/claude/mvp-ejec12-notificaciones` idéntico → el alta se fusiona sin conflicto); el productor lo lee | `CU21EventoDeAporteTest.cumpleElPactoConNotificaciones`: `consumidorExige` + todos los `campos`, `usuarioId` = quien paga, monto con 2 decimales, `grupoNombre` texto no vacío, `periodoNumero` entero JSON ≥ 1 (`h10-r8-26-pacto.txt`, 7/7) |
+
+### Dinero (regla 91.6) en H10
+
+1. **Asientos**: ninguno. `aportes` no escribe el mayor (el contra-asiento de la reversa lo hace `nucleo-financiero`, que no
+   cambió). H10 solo cambia **cuándo** `aportes` acepta un reembolso y **qué** registra al no aplicar una reversa.
+2. **Idempotencia**: `CU14ReversaNoAplicadaTest.idempotente` (mismo mensaje ×2 → DUPLICADO, 1 fila) y
+   `reprocesoTrasDestrabar` (re-entrega → REVERTIDO una vez, luego YA_REVERTIDO; 1 marca, 1 evento); CU-19 conserva
+   `CU19IdempotenciaTest` 6/6.
+3. **Cuadre de la cuota**: `reversaPrimero` — dos pagos de Bs 250, reversa de uno → `monto_pagado` 250.00 `PAGADO_PARCIAL`,
+   cero reembolsos sobre el pago REVERSADO; `solicitudPrimero` — `monto_pagado` 500.00 `PAGADO`, pago ACREDITADO.
+4. **Reversa**: el caso es justamente la reversa CU-14; el contra-asiento sigue en `nucleo` (sin cambios en H10).
+5. **Redondeo**: no aplica (no hay división; importes `DECIMAL`, `Dinero`).
+
+### No cubierto (H10)
+
+- No re-corrí el stack de 16 servicios ni el recorrido (`ciclo_central_stack.sh` + `ciclo_central_recorrido.py`): la carrera
+  se ejercitó con dos transacciones reales contra Postgres, no con dos personas en el stack.
+- El consumidor de `notificaciones` del pacto (`ConsumidorDeAvisosDelCicloKafkaTest#pactoConAportes`) vive en EJEC-12; acá
+  solo corre el lado productor.
+- Nadie consume `aporte_revertido` ni lee la bitácora `transaccion_reversada`/`RECHAZO` desde una pantalla: el rastro es
+  consultable por SQL y por la métrica, no hay bandeja de operaciones en UI.
+- No hay caso de uso para **rechazar** un reembolso en `aportes`: el reproceso tras destrabar se probó con un doble de datos
+  (fila `RECHAZADO` en el historial, declarado en el test).
+
+### Decisiones y ambigüedades (H10)
+
+- **A10-1 (técnica, registrada)**: el rastro de R8-24 va a `comun.bitacora_evento` (opción 1 del INFORME) y no a una tabla
+  nueva: ya es append-only, encadenada por hash e indexada por `entidad`/`entidad_id`/`accion`; evita un cambio de esquema.
+  Si Pablo quiere una bandeja con estado (abierta/resuelta), eso sí es tabla nueva → **DECISION_REQUIRED (Pablo)**.
+- **A10-2**: la bitácora se escribe con `origen='API_PUBLICA'` porque `AuditoriaRepositorio` lo fija para todo `aportes`
+  (hallazgo previo, no cambiado: fuera de alcance; lo correcto para un consumidor Kafka sería otro origen).
+- **A10-3**: R8-25 — si `aporte_revertido` debe avisar a la persona o frenar el recargo de mora: **DECISION_REQUIRED (Pablo)**.
+- Lock ordering: CU-19 toma advisory(pago+clave) → obligación; CU-14 y la compensación toman solo la obligación; no hay ciclo.
+  La misma carrera existía con la compensación (`CU21CompensarAporte` lee reembolsos bajo la obligación) y queda cerrada por
+  el mismo candado.
+
+### Corridas descartadas, clasificadas (regla 80.4)
+
+1. `generateJooq` → «Connection to 127.0.0.1:5433 refused»: **ENVIRONMENT** (la generación de jOOQ necesita la base viva).
+   Se levantó `postgres:16` en 5433 con `sql/aplicar.sql` (exit 0).
+2. `docker run postgres:16` → «429 Too Many Requests» de Docker Hub: **EXTERNAL**, transitorio; Testcontainers la bajó
+   minutos después.
+3. Base local reusada → `uq_usuario_telefono_e164` en `INSERT identidad.usuario`: **DATA** (fixtura determinista sobre base
+   usada, igual que en REV-8); se usa base fresca de Testcontainers.
+4. `CU19CarreraConReversaTest` 1.ª versión: `-Werror` por arreglo genérico (**TEST_BUG**) y la compensación no reversa un
+   pago con reembolso (el armado no servía: **TEST_BUG**); se reemplazó por un doble de datos declarado.
+5. `CU14ReversaNoAplicadaTest` 1.ª corrida: `ejecutado_por` NOT NULL en el doble de datos (**TEST_BUG**).
+6. Regresión 1 (`h10-regresion-aportes-1.txt`): barrido 300 líneas (`CU19ReembolsarPago.java` 314, `PagoRepositorio.java` 301)
+   y `spotlessJavaCheck` → **PRODUCT_BUG propio** de H10; corregido (regla a `dominio/PagoReembolsable`, `spotlessApply`).
+7. `ci_pasos.sh` 1 (`h10-ci-pasos-1.txt`): `6d verificar_criterios` — una prueba de CU-19 sin prefijo admitido → **TEST_BUG**
+   de convención; renombrada a «rechaza · …», sin tocar la aserción.
+
+### Evidencia (H10)
+
+```text
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU19CarreraConReversa*'   (HEAD, antes del arreglo)
+CU19CarreraConReversaTest > concurrencia · la solicitud CU-19 abierta gana ... FAILED
+    expected: NO_REVERTIBLE
+     but was: REVERTIDO
+CU19CarreraConReversaTest > ... aprobar ... FAILED      Expecting code to raise a throwable.
+CU19CarreraConReversaTest > concurrencia · la reversa CU-14 abierta gana ... FAILED   Expecting code to raise a throwable.
+3 tests completed, 3 failed                                      (evidencia/h10-r8-23-rojo.txt)
+
+$ ./gradlew --continue --rerun-tasks :servicios:aportes:test :servicios:aportes:integrationTest \
+    :servicios:aportes:webTest :servicios:aportes:testBarrido :servicios:aportes:check
+BUILD SUCCESSFUL in 2m 2s
+test tests=95 failures=0 · integrationTest tests=223 failures=0 · webTest tests=121 failures=0 · testBarrido tests=4 failures=0
+                                                                 (evidencia/h10-regresion-aportes-2.txt)
+$ bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh
+FALLOS: ninguno                                                  (evidencia/h10-ci-pasos-2.txt)
+```
+
+Base de las corridas: Postgres 16 de Testcontainers (fresca por JVM) con `sql/aplicar.sql`; para `generateJooq`, `postgres:16`
+en 5433 con `sql/aplicar.sql` exit 0.
+
+### Completado / A medias / Pendiente (H10)
+
+- Completado: H10.S1.M1, H10.S1.M2, H10.S2.M1, H10.S3.M1, H10.S3.M2, H10.S4.M1, H10.S4.M2 (7/7, salidas arriba y en `evidencia/h10-*`).
+- A medias: ninguna.
+- Pendiente: revisión independiente de REV-8 sobre H10 (no autoaprobado); DECISION_REQUIRED A10-1 y A10-3 (Pablo).
+
+### Candado de la regla 65 al cerrar H10
+
+`blocker_gate.py` lista 14 microtareas `EN CURSO` de `docs/trabajo/2026-12-01-mvp-ciclo-central/PLAN.md`. Ese trabajo es de
+otra sesión y está fuera del lote de EJEC-8 (regla 00 §3): no se tocó. Este plan (EJEC8) no tiene ninguna microtarea en
+`EN CURSO` ni `BLOQUEADO`.
 
 ## Hasta dónde llega el ciclo real ahora (stack desde cero, corrida final)
 
