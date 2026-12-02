@@ -3,6 +3,7 @@ package bo.aportaya.entregas.web;
 import bo.aportaya.entregas.aplicacion.CU22EntregarPozoCompleto;
 import bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega;
 import bo.aportaya.entregas.aplicacion.ConsultarEntregas;
+import bo.aportaya.entregas.aplicacion.ConsultarMiCobro;
 import bo.aportaya.entregas.web.generado.EntregasApi;
 import bo.aportaya.entregas.web.generado.modelo.EjecutarEntregaRequest;
 import bo.aportaya.entregas.web.generado.modelo.EntradaAutorizacionEntrega;
@@ -11,6 +12,7 @@ import bo.aportaya.entregas.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.entregas.web.generado.modelo.EntradaOferta;
 import bo.aportaya.entregas.web.generado.modelo.EntradaPuja;
 import bo.aportaya.entregas.web.generado.modelo.EntradaSubasta;
+import bo.aportaya.entregas.web.generado.modelo.MiCobro;
 import bo.aportaya.entregas.web.generado.modelo.OfertaParaPago;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeEntregas;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeOfertas;
@@ -54,13 +56,16 @@ public class EntregasController implements EntregasApi {
     private final CU22LiquidarEntrega cu22;
     private final CU22EntregarPozoCompleto pozo;
     private final ConsultarEntregas consultas;
+    private final ConsultarMiCobro miCobro;
     private final SesionDeLaPeticion sesion;
 
     public EntregasController(
             CU22LiquidarEntrega cu22,
             CU22EntregarPozoCompleto pozo,
             ConsultarEntregas consultas,
+            ConsultarMiCobro miCobro,
             SesionDeLaPeticion sesion) {
+        this.miCobro = miCobro;
         this.cu22 = cu22;
         this.pozo = pozo;
         this.consultas = consultas;
@@ -80,6 +85,18 @@ public class EntregasController implements EntregasApi {
                 permisos.contains("ENTREGA_EJECUTAR"),
                 sesion.actual());
         return ResponseEntity.ok(MapeoDeEntregas.vista(v));
+    }
+
+    // B-34 · lo del beneficiario y nada mas: la persona sale del token y grupos confirma su participacion.
+    @Override
+    @Permiso("BILLETERA_OPERAR")
+    public ResponseEntity<MiCobro> consultarMiCobro(UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-22", "mi-cobro");
+        String ip = ((org.springframework.web.context.request.ServletRequestAttributes)
+                        org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes())
+                .getRequest()
+                .getRemoteAddr();
+        return ResponseEntity.ok(MapeoDeEntregas.miCobro(miCobro.ver(grupoId, ip, sesion.actual())));
     }
 
     @Override

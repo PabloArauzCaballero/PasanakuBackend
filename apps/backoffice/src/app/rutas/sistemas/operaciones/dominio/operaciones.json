@@ -9870,6 +9870,128 @@
     }
   },
   {
+    "id": "src-consultarMiCobro",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/entregas/mi-cobro",
+    "operationId": "consultarMiCobro",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Mi turno, mi cuenta destino y mi entrega en un grupo",
+    "explicacionNegocio": "Solo lo de QUIEN CONSULTA: el beneficiario sale del token, nunca de un parametro; la participacion en el grupo la confirma `grupos` (`GET /grupos/participaciones`, con el token de quien consulta). Sin datos de otros integrantes. Respuesta minima (90.1.8): la cuenta solo enmascarada, sin titular ni documento. Importes como cadena decimal con su moneda. «No tengo entrega todavia» es 200 con `entrega` nula, no 404. La lectura queda en `comun.registro_acceso_datos` (90.2.7). Exige BILLETERA_OPERAR.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarMiCobro",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "MiCobro",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "turnoId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo turnoId de la operación"
+        },
+        {
+          "nombre": "turnoNumero",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "siempre nulo en 2.4.0 (la copia de turnos de entregas no guarda el numero; lo publica grupos)"
+        },
+        {
+          "nombre": "cuentaDestino",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cuentaDestino de la operación"
+        },
+        {
+          "nombre": "entrega",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo entrega de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "turnoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "turnoNumero": "valor",
+      "cuentaDestino": "valor",
+      "entrega": "valor"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarMiCobro`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-consultarEntrega",
     "servicio": "src",
     "metodo": "GET",
@@ -10810,7 +10932,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Fondear el pozo completo del turno",
-    "explicacionNegocio": "Recibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores: el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente, y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La empresa no cubre nada (F2.L2.M01): `cubiertoEmpresa` responde siempre cero. Reintentar con la misma clave completa el mismo fondeo; nunca crea otra entrega.",
+    "explicacionNegocio": "Recibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores: el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente, y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La empresa no cubre nada (F2.L2.M01): `cubiertoEmpresa` responde siempre cero. Desde 2.4.0 (R4-17) repetir este pedido sobre un turno ya fondeado DEVUELVE el fondeo guardado (200, esNuevo=false) y NO reescribe nada; completar un fondeo con faltante es `refondearPozo`.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -10988,6 +11110,183 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `fondearPozo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-refondearPozo",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/entregas/{entregaId}/refondeo",
+    "operationId": "refondearPozo",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Volver a medir el pozo de una entrega con faltante",
+    "explicacionNegocio": "Escritura EXPLICITA, separada de la lectura (`consultarEntrega` lee el fondeo sin efectos). Vuelve a preguntarle a `aportes` y, si el fondeo tenia faltante, lo completa (la entrega se destraba con su fila de historial) o actualiza las cifras si sigue faltando. Sobre un fondeo ya completo devuelve el guardado sin cambiarlo. Sobre una entrega AUTORIZADA o mas alla responde AP-CU22-17: el monto ya firmado no se rehace. Deja el evento `entregas.pozo_refondeado` con las cifras de antes y despues y quien lo pidio. Idempotente por estado: repetirlo con o sin la misma clave no escribe dos veces. Exige ENTREGA_EJECUTAR.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_refondearPozo",
+      "campos": [
+        {
+          "nombre": "entregaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro entregaId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaFondeoDelPozo",
+      "campos": [
+        {
+          "nombre": "entregaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo entregaId de la operación"
+        },
+        {
+          "nombre": "fondeoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fondeoId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: FONDEADO, CON_PENDIENTE",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pozo",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pozo de la operación"
+        },
+        {
+          "nombre": "confirmado",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo confirmado de la operación"
+        },
+        {
+          "nombre": "cubiertoMutual",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cubiertoMutual de la operación"
+        },
+        {
+          "nombre": "cubiertoEmpresa",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cubiertoEmpresa de la operación"
+        },
+        {
+          "nombre": "pendiente",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pendiente de la operación"
+        },
+        {
+          "nombre": "esNuevo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo esNuevo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "entregaId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "entregaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "fondeoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "FONDEADO",
+      "pozo": {
+        "monto": {},
+        "moneda": {}
+      },
+      "confirmado": {
+        "monto": {},
+        "moneda": {}
+      },
+      "cubiertoMutual": {
+        "monto": {},
+        "moneda": {}
+      },
+      "cubiertoEmpresa": {
+        "monto": {},
+        "moneda": {}
+      },
+      "pendiente": {
+        "monto": {},
+        "moneda": {}
+      },
+      "esNuevo": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `refondearPozo`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [

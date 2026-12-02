@@ -1798,6 +1798,17 @@ BEGIN
       'USING (fn_seg_rol_privilegiado()) WITH CHECK (fn_seg_rol_privilegiado())',
       t, t);
   END LOOP;
+  -- B-34 (EJEC10, 2026-12-02) · la regla 90.2.7 exige rastro de TODA lectura de
+  -- datos financieros, también la de la propia persona (su cobro). Con sólo la
+  -- política reservada, el rastro de una lectura propia no se podía escribir y la
+  -- lectura tenía que fallar. Esta política suma SOLO el INSERT de una fila donde
+  -- quien lee y de quien se lee son quien está en sesión: nadie puede fabricar el
+  -- rastro de un acceso a datos ajenos, y leer el registro sigue reservado.
+  DROP POLICY IF EXISTS pol_registro_acceso_datos_propio ON registro_acceso_datos;
+  CREATE POLICY pol_registro_acceso_datos_propio ON registro_acceso_datos
+    FOR INSERT TO rol_aplicacion
+    WITH CHECK (usuario_consultor_id = fn_seg_usuario_actual()
+            AND usuario_afectado_id = fn_seg_usuario_actual());
 END $$;
 
 -- R-SEG-04 · cuatro ojos donde importa

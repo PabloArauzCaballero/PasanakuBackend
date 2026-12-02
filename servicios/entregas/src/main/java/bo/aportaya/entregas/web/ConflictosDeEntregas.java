@@ -27,6 +27,21 @@ class ConflictosDeEntregas {
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
 
+    /** AP-CU22-19 · B-34: quien consulta su cobro no integra el grupo. */
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.ConsultarMiCobro.NoEsIntegrante.class)
+    ResponseEntity<ErrorApi> noEsIntegrante(bo.aportaya.entregas.aplicacion.ConsultarMiCobro.NoEsIntegrante e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
+    /** AP-CU22-18 · B-34: grupos no confirmo la pertenencia; falla cerrado con 503 (reintentable). */
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.ConsultarMiCobro.PertenenciaNoConfirmada.class)
+    ResponseEntity<ErrorApi> sinPertenencia(
+            bo.aportaya.entregas.aplicacion.ConsultarMiCobro.PertenenciaNoConfirmada e) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
     @ExceptionHandler(OrdenVivaExistente.class)
     ResponseEntity<ErrorApi> ordenViva(OrdenVivaExistente e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)

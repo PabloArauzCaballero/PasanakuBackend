@@ -66,6 +66,9 @@ class EntregasControllerWebTest {
     // EJEC10: las lecturas de entregas tienen su propia prueba (LecturaDeEntregasWebTest).
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarMiCobro consultarMiCobro;
+
+    @MockitoBean
     private bo.aportaya.entregas.aplicacion.ConsultarEntregas consultasDeEntregas;
 
     @MockitoBean
