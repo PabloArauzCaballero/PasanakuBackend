@@ -41,29 +41,11 @@ public final class Traza {
      * se arregla en seis lugares se olvida en el septimo.
      */
     private static String normalizar(String valor) {
-        if (valor == null || valor.isBlank()) {
-            return UUID.randomUUID().toString();
-        }
-        String limpio = valor.trim();
-        if (limpio.length() == 32 && limpio.chars().allMatch(c -> Character.digit(c, 16) >= 0)) {
-            limpio = new StringBuilder(limpio)
-                    .insert(20, '-')
-                    .insert(16, '-')
-                    .insert(12, '-')
-                    .insert(8, '-')
-                    .toString();
-        }
-        // R5-12 (REV-5): lo que no es un UUID canonico NO se propaga. Un id libre del cliente («abc», texto largo,
-        // marcas) llegaba hasta el `UUID.fromString` de los casos de uso y era un 500 AP-INT-01, y ademas se
-        // devolvia como traza. Se genera una nueva. `UUID.fromString` solo no alcanza: acepta formas laxas como
-        // «1-1-1-1-1»; por eso se exige la forma canonica de 36 caracteres.
-        return UUID_CANONICO.matcher(limpio).matches()
-                ? limpio.toLowerCase(java.util.Locale.ROOT)
-                : UUID.randomUUID().toString();
+        // R5-12 (REV-5): lo que no es un UUID canonico (ni los 32 hex de NGINX) NO se propaga: se genera uno nuevo. La
+        // regla es una sola para HTTP y Kafka (bo.aportaya.plataforma.dominio.Traza#canonico).
+        return bo.aportaya.plataforma.dominio.Traza.canonico(valor)
+                .orElseGet(() -> UUID.randomUUID().toString());
     }
-
-    private static final java.util.regex.Pattern UUID_CANONICO = java.util.regex.Pattern.compile(
-            "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
 
     /**
      * Lo que hace que una traza de produccion lleve al caso de uso sin herramientas.
