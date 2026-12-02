@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
-import bo.aportaya.grupos.infraestructura.ConsultasRepositorio.RotuloDelPeriodo;
 import bo.aportaya.plataforma.datos.Datos;
 import java.time.LocalDate;
 import java.util.Set;
@@ -63,7 +62,7 @@ class CU21RotuloDelPeriodoTest extends BaseDeInicio {
         var a = admisibilidad(delOrganizador(grupo), periodo(grupo, 2), organizador);
 
         assertThat(a.esDelUsuario()).isTrue();
-        assertThat(a.rotulo()).contains(new RotuloDelPeriodo("Pasanaku sintetico B58", 2));
+        assertThat(a.rotulo()).contains(new Consultas.Rotulo("Pasanaku sintetico B58", 2));
     }
 
     @Test
