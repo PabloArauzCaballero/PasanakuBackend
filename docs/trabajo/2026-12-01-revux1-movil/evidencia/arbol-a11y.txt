@@ -1,0 +1,80 @@
+Formato: rol | aria-label | texto | tamaño. Flutter web 3.44.8 perfil, semántica habilitada.
+### /ingreso (sin sesión)
+group |  | Entrá a tu billetera +591 El mismo con el que abriste tu cuenta Entrar con mi co | 390x646
+button | Volver
+Hola de nuevo | Entrá a tu billetera | 390x238
+img | AportaYa |  | 56x56
+group | Celular
+Contraseña
+Tu plata queda en una cuenta de custodia, separada del dinero de la empresa. | +591 El mismo con el que abriste tu cuenta Entrar con mi correo Mostrar contrase | 390x375
+INPUT |  |  | 366x77
+INPUT | 71234567 |  | 366x77
+button |  | Entrar con mi correo | 160x48
+INPUT |  |  | 366x54
+INPUT | Mínimo 8 caracteres |  | 366x54
+button |  | Mostrar contraseña | 40x40
+button |  | ¿Olvidaste tu contraseña? | 198x48
+button |  | Ingresar | 358x52
+button |  | Ingresar | 358x52
+button |  | Crear mi cuenta | 128x48
+button |  | Continuar mi registro | 167x48
+
+### /billetera/recargar
+group |  | Cómo vas a pagar QR QR Tarjeta Tarjeta Transferencia Transferencia Monto a recar | 358x620
+button |  | QR QR | 116x48
+button |  | Tarjeta Tarjeta | 116x48
+button |  | Transferencia Transferencia | 116x48
+INPUT | Monto a recargar |  | 366x46
+INPUT | 0,00 |  | 88x46
+button |  | Bs 50 Bs 50 | 65x48
+button |  | Bs 100 Bs 100 | 72x48
+button |  | Bs 200 Bs 200 | 75x48
+button |  | Bs 500 Bs 500 | 75x48
+button |  | Recargar | 358x52
+button |  | Recargar | 358x52
+button |  | Inicio | 73x72
+button |  | Grupos | 73x72
+button |  | Escanear invitación | 73x72
+button |  | Movimientos | 73x72
+button |  | Perfil | 73x72
+
+### /pasanaku/grupos/nuevo
+group |  | Armá el pasanaku con tu gente Elegí el monto y cada cuánto se aporta. Después co | 390x623
+INPUT | Nombre del grupo |  | 366x79
+INPUT |  |  | 366x54
+INPUT | Monto de cada aporte |  | 366x102
+INPUT |  |  | 366x77
+group | Cada cuánto se aporta | Semanal, 52 turnos al año Quincenal, 24 al año Mensual, 12 al año Bimensual, 6 a | 358x161
+button |  | Semanal, 52 turnos al año | 175x64
+button |  | Quincenal, 24 al año | 175x64
+button |  | Mensual, 12 al año | 175x64
+button |  | Bimensual, 6 al año | 175x64
+group | Cómo se ordenan los turnos | Sorteo al azar, El orden sale de un sorteo que el grupo puede comprobar Orden de | 358x111
+button |  | Sorteo al azar, El orden sale de un sorteo que el grupo puede comprobar | 358x64
+button |  | Orden de ingreso, Cobra primero quien entró primero | 358x14
+button |  | Lo acuerda el grupo, Ustedes fijan el orden entre todos | 358x64
+checkbox | Permite intercambiar turnos entre socios |  | 358x38
+button |  | Crear grupo | 358x52
+button |  | Crear grupo | 358x52
+button |  | Inicio | 73x72
+button |  | Grupos | 73x72
+button |  | Escanear invitación | 73x72
+button |  | Movimientos | 73x72
+button |  | Perfil | 73x72
+
+### /pasanaku/unirse-a-un-grupo
+group |  | Unirse a un grupo Pedile al organizador el QR o el enlace del grupo. Después él  | 390x760
+button | Con el QR
+Elegí de tu galería la imagen del QR que te mandaron por WhatsApp. | Subir la imagen del QR | 358x161
+button |  | Subir la imagen del QR | 324x52
+INPUT | Con el enlace
+Enlace del grupo |  | 366x204
+INPUT |  |  | 332x54
+button |  | Buscar el grupo | 324x52
+button |  | Escanear con la cámara | 358x52
+button |  | Escanear con la cámara | 358x52
+button |  | Inicio | 73x72
+button |  | Grupos | 73x72
+button |  | Escanear invitación | 73x72
+button |  | Movimientos | 73x72
+button |  | Perfil | 73x72
