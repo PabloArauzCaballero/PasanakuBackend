@@ -28,6 +28,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 | B-10 | **15 importes más sin moneda** (+5 a confirmar) en contratos de otros servicios: aportes 1, cumplimiento 5, garantía 1, grupos 1, organizador 2, tarifas 5; inversiones +5 por confirmar. Tabla archivo:línea en la rama de EJEC-7, `evidencia/H2-barrido-clasificado.md` | EJEC-7 (barrido) | S1 (regla 91.1.2) | EJEC (próximo lugar libre, por servicio sin pisar a otras sesiones) |
 | B-21 | `transaccion_billetera.moneda` sin CHECK de dominio: un valor inválido puede tirar con 500 el listado de reversos (R7-05b) | EJEC-7 | S2 | EJEC (dueño de billetera) |
 | B-11 | Catálogo de operaciones desfasado tras el contrato 1.6.0 de nucleo-financiero (`apps/backoffice/.../operaciones.json`, `servicios/auditoria/.../catalogo-operaciones.json`): el paso de CI «catálogo sin divergencia» queda en rojo hasta regenerarlos | EJEC-7 | S2 | EJEC-7 (devuelta por REV-7: R7-01..R7-06, con permiso para regenerar los catálogos derivados) |
+| P-14 | `tg_ddd_pep` exige EXACTAMENTE diligencia REFORZADA a un PEP y rechaza CONTINUA: ¿una diligencia más exigente que REFORZADA debería aceptarse? | cumplimiento | Pablo |
 | P-13 | Confirmar el rediseño de `beneficiario_final`: versionar con `sustituido_en` en vez de borrar (B-27); por retención legal no se borra | cumplimiento | Pablo |
 | P-12 | ¿Quién resuelve un descargo de incumplimiento (CU-25)? La RLS de `registro_incumplimiento` solo deja verlo a BACKOFFICE/CUMPLIMIENTO/AUDITOR, pero el endpoint pide `GRUPO_ADMINISTRAR`: si lo resuelve un organizador recibe «expediente no existe» (EJ1-N2; regla 91.4 debido proceso, RN-18) | DECISION_REQUIRED | Pablo |
 | P-11 | Código de error de titularidad en el contrato de CU-03 (R6-04) | contrato | EJEC (cumplimiento) |
@@ -45,7 +46,7 @@ Las ramas aprobadas por su revisora se integran en `claude/nice-mayer-29szbv` (l
 
 **Rama `claude/mvp-ejec1-dinero-idempotencia` @ 8f47afcd APROBADA por REV-1 (2.ª vuelta, con observaciones): B-01, B-02, B-09 y B-14 cerradas; B-23 en curso en la misma rama.**
 
-| B-30 | Carrera CU-02 × CU-03: `ahora` tomado antes del candado → la declaración PEP se pierde con 500 en 11/20 corridas (REV-6, R6-12) | REV-6 | S2 | EJEC-6 (devuelta) |
+| B-30 | **Corregido por EJEC-6 @ bea1352d (instante tomado después del candado), pendiente de REV-6.** Carrera CU-02 × CU-03: `ahora` tomado antes del candado → la declaración PEP se pierde con 500 en 11/20 corridas (REV-6, R6-12) | REV-6 | S2 | EJEC-6 (devuelta) |
 | B-31 | Semillas: el hash de documento se genera sin pimienta → ninguna persona sembrada pasa la titularidad de cuenta bancaria (CU-18) | EJEC-3 | S2 | EJEC (semillas) |
 | B-32 | CORS local no admite la cabecera `Idempotency-Key` (la app web no puede mandarla) | EJEC-3 | S2 | EJEC (gateway/NGINX) |
 | B-33 | `entregas` escribe `entidadFinanciera` en el MDC (`usr=`): dato financiero en logs (90.2.1) | EJEC-3 | S1 | EJEC-10 |
