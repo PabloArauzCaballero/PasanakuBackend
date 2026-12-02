@@ -240,7 +240,14 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
         var e = fixtura.escenario(beneficiario);
         ContextoSesion fondeador = operador(fixtura.usuario());
         UUID entregaId = fondear(e, "5000.00", fondeador); // nace BLOQUEADA_POR_FONDO_INCOMPLETO
-        fondear(e, "6000.00", fondeador); // el reintento completa el MISMO fondeo y la destraba
+        aportesDoble.responde(new RecaudoDelPozo.Recaudo(
+                e.periodoId(),
+                e.grupoId(),
+                OffsetDateTime.now(),
+                Dinero.de("6000.00", Moneda.BOB),
+                Dinero.de("6000.00", Moneda.BOB),
+                Dinero.de("0.00", Moneda.BOB)));
+        comoServicio(() -> pozoCU.refondear(entregaId, fondeador)); // R4-17: el refondeo explicito la destraba
         ContextoSesion autorizador = operador(fixtura.usuario());
         comoServicio(() -> entregaCU.autorizar(entregaId, null, autorizador));
 

@@ -27,6 +27,8 @@
 #   AP-CU22-14  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, de otro proposito o ya usada (2.3.0)
 #   AP-CU22-15  FILTRO_DE_LISTADO_INVALIDO · bandeja y estados juntos, estado desconocido o cursor a medias (2.3.0)
 #   AP-CU22-16  ENTREGA_NO_ENCONTRADA · la entrega no existe (404, 2.3.0)
+#   AP-CU22-17  FONDEO_CERRADO        · refondeo de una entrega ya autorizada o mas alla: el monto firmado no cambia (2.4.0)
+#   AP-CU22-18  PERTENENCIA_NO_CONFIRMADA · grupos no confirmo la participacion de quien consulta su cobro (503, 2.4.0)
 #
 # CU-28 · Emitir la orden de desembolso y ejecutar el intento
 #   AP-CU28-01  ENTREGA_NO_AUTORIZADA · la entrega no esta autorizada
@@ -544,8 +546,9 @@ paths:
         el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda
         BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente,
         y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La
-        empresa no cubre nada (F2.L2.M01): `cubiertoEmpresa` responde siempre cero. Reintentar con
-        la misma clave completa el mismo fondeo; nunca crea otra entrega.
+        empresa no cubre nada (F2.L2.M01): `cubiertoEmpresa` responde siempre cero. Desde 2.4.0
+        (R4-17) repetir este pedido sobre un turno ya fondeado DEVUELVE el fondeo guardado (200,
+        esNuevo=false) y NO reescribe nada; completar un fondeo con faltante es `refondearPozo`.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -565,6 +568,50 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaFondeoDelPozo' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /entregas/{entregaId}/refondeo:
+    post:
+      operationId: refondearPozo                # CU-22 pozo completo (2.4.0, R4-17)
+      summary: Volver a medir el pozo de una entrega con faltante
+      description: >-
+        Escritura EXPLICITA, separada de la lectura (`consultarEntrega` lee el fondeo sin efectos).
+        Vuelve a preguntarle a `aportes` y, si el fondeo tenia faltante, lo completa (la entrega se
+        destraba con su fila de historial) o actualiza las cifras si sigue faltando. Sobre un fondeo
+        ya completo devuelve el guardado sin cambiarlo. Sobre una entrega AUTORIZADA o mas alla
+        responde AP-CU22-17: el monto ya firmado no se rehace. Deja el evento `entregas.pozo_refondeado`
+        con las cifras de antes y despues y quien lo pidio. Idempotente por estado: repetirlo con
+        o sin la misma clave no escribe dos veces. Exige ENTREGA_EJECUTAR.
+      parameters:
+        - name: entregaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: El fondeo despues del refondeo (FONDEADO o CON_PENDIENTE)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaFondeoDelPozo' }
+        '404':
+          description: AP-CU22-16 ENTREGA_NO_ENCONTRADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU22-17 FONDEO_CERRADO · AP-CU22-06 aportes no responde · AP-CU22-12 periodo sin obligaciones
+          # AP-CU22-09 otro pedido movio el fondeo primero
+        '403':
+          description: Sin ENTREGA_EJECUTAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /entregas/mercado/ofertas:
     post:

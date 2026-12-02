@@ -150,14 +150,18 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
 
     @Test
     @DisplayName(
-            "Dado que los aportes tardios completan el pozo · Cuando se reintenta el MISMO pedido · Entonces se completa el mismo fondeo, la entrega se destraba y la incidencia queda RESUELTA")
+            "Dado que los aportes tardios completan el pozo · Cuando se pide el REFONDEO de la entrega (R4-17: repetir el pedido ya no escribe) · Entonces se completa el mismo fondeo, la entrega se destraba y la incidencia queda RESUELTA")
     void aportesTardiosYReintento() {
         var c = caso();
         aportesConfirma(c, "5000.00");
         var bloqueada = fondear(c, "fondeo-6-" + c.e().turnoId());
 
         aportesConfirma(c, "6000.00"); // llegaron los aportes que faltaban
-        var completada = fondear(c, "fondeo-6-" + c.e().turnoId());
+        var repetida = fondear(c, "fondeo-6-" + c.e().turnoId());
+        assertThat(repetida.estadoDelFondeo())
+                .as("repetir el pedido no completa nada (R4-17)")
+                .isEqualTo("CON_PENDIENTE");
+        var completada = pozoCU.refondear(bloqueada.entregaId(), c.ctx());
 
         assertThat(completada.entregaId()).isEqualTo(bloqueada.entregaId());
         assertThat(completada.fondeoId()).isEqualTo(bloqueada.fondeoId());

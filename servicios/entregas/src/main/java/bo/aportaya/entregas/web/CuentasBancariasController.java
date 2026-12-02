@@ -48,7 +48,9 @@ public class CuentasBancariasController implements CuentasBancariasApi {
     @Permiso("BILLETERA_OPERAR")
     public ResponseEntity<SalidaRegistroCuenta> registrarCuentaDestino(EntradaRegistroCuenta cuerpo) {
         var ctx = sesion.actual();
-        Traza.marcarCasoDeUso("CU-18", cuerpo.getEntidadFinanciera());
+        // B-33 (regla 90.2.1): el MDC termina en cada linea de log; solo identificadores, nunca la entidad ni el
+        // numero.
+        Traza.marcarCasoDeUso("CU-18", "registro");
 
         // AP-CU18-01 · R-SEG-02. Se resuelve ANTES de la transaccion: es una llamada de
         // red, y una llamada de red adentro es el invariante 6.

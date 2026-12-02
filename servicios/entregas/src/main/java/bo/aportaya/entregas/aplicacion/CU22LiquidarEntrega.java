@@ -84,11 +84,7 @@ public class CU22LiquidarEntrega {
                                     "neto", entrega.neto().toString()),
                             UUID.fromString(ctx.traza().id())));
 
-            BITACORA.info(
-                    "CU-22 · Entrega autorizada: entrega={}, operador={}, neto={}",
-                    entregaId,
-                    ctx.usuarioId(),
-                    entrega.neto());
+            BITACORA.info("CU-22 · Entrega autorizada: entrega={}, operador={}", entregaId, ctx.usuarioId());
             return new SalidaAutorizacion(entregaId, "AUTORIZADA", ctx.usuarioId());
         });
     }

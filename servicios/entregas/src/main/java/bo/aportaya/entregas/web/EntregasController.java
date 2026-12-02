@@ -178,6 +178,26 @@ public class EntregasController implements EntregasApi {
                 .body(respuesta);
     }
 
+    /** R4-17 · el refondeo es una escritura explicita, con su permiso; la lectura del fondeo es consultarEntrega. */
+    @Override
+    @Permiso("ENTREGA_EJECUTAR")
+    public ResponseEntity<SalidaFondeoDelPozo> refondearPozo(UUID entregaId, UUID idempotencyKey) {
+        Traza.marcarCasoDeUso("CU-22", entregaId.toString());
+        var salida = pozo.refondear(entregaId, sesion.actual());
+        var c = salida.cifras();
+        var respuesta = new SalidaFondeoDelPozo();
+        respuesta.setEntregaId(salida.entregaId());
+        respuesta.setFondeoId(salida.fondeoId());
+        respuesta.setEstado(SalidaFondeoDelPozo.EstadoEnum.fromValue(salida.estadoDelFondeo()));
+        respuesta.setPozo(MapeoDeEntregas.dinero(c.pozo()));
+        respuesta.setConfirmado(MapeoDeEntregas.dinero(c.confirmado()));
+        respuesta.setCubiertoMutual(MapeoDeEntregas.dinero(c.cubiertoMutual()));
+        respuesta.setCubiertoEmpresa(MapeoDeEntregas.dinero(c.cubiertoEmpresa()));
+        respuesta.setPendiente(MapeoDeEntregas.dinero(c.pendiente()));
+        respuesta.setEsNuevo(false);
+        return ResponseEntity.ok(respuesta);
+    }
+
     // --- Cesion de turno retirada (D-L2-1, DECISIONES tanda 7: «subasta y cesion de turno: se elimina») ---
     // El orden lo fijan el nivel de puntualidad y el sorteo; un turno no se vende ni se subasta. Las operaciones siguen
     // publicadas solo hasta que la app y nucleo-financiero las suelten (regla 98.1.3): responden 410 sin

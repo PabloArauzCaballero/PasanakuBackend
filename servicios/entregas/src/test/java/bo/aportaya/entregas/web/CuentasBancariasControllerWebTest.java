@@ -96,6 +96,29 @@ class CuentasBancariasControllerWebTest {
         }
 
         @Test
+        @DisplayName(
+                "B-33 · durante CU-18 el MDC no lleva datos de la persona: ni entidad, ni numero, ni titular (90.2.1)")
+        void elMdcNoLlevaDatosDeLaPersona() throws Exception {
+            when(titular.esElMismo(any(), any(), any())).thenReturn(true);
+            var visto = new java.util.concurrent.atomic.AtomicReference<java.util.Map<String, String>>();
+            when(cu18.registrar(any(), any())).thenAnswer(invocacion -> {
+                visto.set(org.slf4j.MDC.getCopyOfContextMap());
+                return new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****3456", "PENDIENTE", true);
+            });
+
+            registrar(CUERPO).andExpect(status().isCreated());
+
+            org.assertj.core.api.Assertions.assertThat(visto.get()).isNotNull();
+            org.assertj.core.api.Assertions.assertThat(
+                            String.join("|", visto.get().values()))
+                    .as("el MDC termina en cada linea de log")
+                    .doesNotContain("Banco Nacional")
+                    .doesNotContain(EN_CLARO)
+                    .doesNotContain("Pablo Arauz")
+                    .doesNotContain("1234567");
+        }
+
+        @Test
         @DisplayName("CU-18 · 200 cuando la cuenta ya estaba registrada: reintentar no duplica")
         void reintento() throws Exception {
             when(titular.esElMismo(any(), any(), any())).thenReturn(true);

@@ -126,11 +126,7 @@ public class CU28EmitirDesembolso {
                                     "intentoId", intentoId.toString()),
                             UUID.fromString(ctx.traza().id())));
 
-            BITACORA.info(
-                    "CU-28 · Orden de desembolso emitida: orden={}, entrega={}, monto={}",
-                    ordenId,
-                    entrada.entregaId(),
-                    entrega.neto());
+            BITACORA.info("CU-28 · Orden de desembolso emitida: orden={}, entrega={}", ordenId, entrada.entregaId());
             return new SalidaOrden(ordenId, "ENVIADA_A_PROVEEDOR", entrada.claveIdempotencia(), 1, true);
         });
     }
