@@ -1,3 +1,5 @@
+> **VEREDICTO EJEC-14, 2.ª pasada (`claude/mvp-ejec14-descargo-cumplimiento` @`042144294`): PASS** — 0 altas, 0 medias; R14-01 cerrado; 1 baja nueva (R14-05). La 1.ª pasada (FAIL) queda abajo como historial.
+
 # Informe REV-14 — Descargo por cumplimiento (EJEC-14) y gates de garantía (EJEC-17)
 
 > **VEREDICTO EJEC-14 (`claude/mvp-ejec14-descargo-cumplimiento` @`224318332`): FAIL** — 0 altas, **1 media**, 3 bajas.
@@ -99,3 +101,55 @@ El cambio funcional de P-12 está en `TESTED` (web + integración con rol real y
 
 ## Procesos
 Se dejan bajados al cierre: el contenedor `rev14-pg`, los contenedores de Testcontainers y `dockerd`. Los worktrees de scratch se eliminan.
+
+---
+
+## 4. 2.ª pasada — EJEC-14 @`042144294` (2026-12-02)
+
+Base: `origin/claude/nice-mayer-29szbv` @`825ebf075` (ya trae EJEC-17, integración 15). Merge de prueba **local, no subido**, en un worktree descartable. No se tocaron las ramas revisadas ni código de producción.
+
+### 4.1 Comprobaciones pedidas
+
+| # | Comprobación | Evidencia | Resultado |
+|---|---|---|---|
+| 1 | `git diff nice-mayer...ejec14 -- docs/trabajo/2026-12-01-mvp-ciclo-central/` (tres puntos) | `evidencia/r2-merge.txt` | **Vacío** → PASS |
+| 1b | Diff de dos puntos contra la punta actual en esa carpeta | `git diff --stat 825ebf075 042144294 -- …/2026-12-01-mvp-ciclo-central/` | Muestra 4 archivos con «borrados» (REPORTE.md −14 líneas y 3 `evidencia/integracion-15-*.txt`). **No son borrados de la rama**: es contenido que la base agregó después del merge-base `d0e7323aa` (commits `3a7796579`, `03f0e6877`, `825ebf075`), y la rama no tocó esa carpeta. Tras el merge, `git diff --stat 825ebf075 HEAD` en la carpeta está **vacío** y `--diff-filter=D` contra la base no lista ningún archivo → nada de la base se pierde. PASS |
+| 2 | Merge de prueba sobre `825ebf075` | `evidencia/r2-merge.txt` | `git merge --no-ff` exit 0, **sin conflictos** (en la 1.ª pasada daba CONFLICT en el REPORTE del coordinador). PASS |
+| 2b | `ci_pasos.sh` sobre el árbol mergeado | `evidencia/r2-ci-pasos.txt` | 15/15 pasos exit 0 · **«FALLOS: ninguno»**. PASS |
+| 2c | Garantía: `test` `webTest` `integrationTest` `testBarrido` `spotlessCheck` | `evidencia/r2-gates-garantia.txt` | **BUILD SUCCESSFUL**, exit 0 · test 41/0 · webTest 55/0 · integrationTest 108/0 · testBarrido 2/0 · spotlessCheck OK (Postgres 16 descartable en :5433, `aplicar.sql` ×2 exit 0/0) |
+| 3 | P-12 sin cambios respecto de la 1.ª pasada | `git diff --stat 224318332 <merge> -- IncumplimientosController.java garantia.yaml 10-roles-y-permisos.{sql,json} ResolucionDeDescargoWebTest IncumplimientosControllerWebTest aplicacion/` | Solo `CU29DevolverFondo.java` (+2/−1, el comentario partido por EJEC-17, ya revisado). `@Permiso("INCUMPLIMIENTO_RESOLVER")` sigue en `IncumplimientosController.java:125`. El único cambio de la rama en tests de P-12 es `CU25ResolucionPorCumplimientoTest`: dos SQL de aserción pasan de concatenación a *text block* (mismo SQL, mismas aserciones `isZero()`/`isEqualTo(1)`). PASS |
+| 3b | Organizador 403 · otros roles 403 · sin token 401 · cumplimiento 200 | `ResolucionDeDescargoWebTest` 6/6 en el merge | PASS |
+| 3c | Rol real + RLS: organizador no ve el expediente ajeno · debido proceso (sin descargo no resuelve, AP-CU25-02) · doble resolución · rastro | `CU25ResolucionPorCumplimientoTest` 4/4; `CU25RolRealTest` 3/3 y `CU25DescargoRolRealTest` 6/6 (imputado no se resuelve a sí mismo, AP-CU25-05 / R-GAR-16) | PASS |
+| 3d | Semillas en la base mergeada ×2 | `evidencia/r2-gates-garantia.txt` | 1.ª `INSERT 0 176/34/79`, 2.ª `INSERT 0 0` ×3 (idempotente) · el permiso lo tienen solo `OFICIAL_CUMPLIMIENTO` y `ANALISTA_CUMPLIMIENTO` · organizador 0 · duplicados 0 · `requiere_mfa = t`. PASS |
+
+Derivados nuevos de la rama (`aa28ff21b`): Postman de garantía (acepta 401/403 en `resolverDescargo`) y los dos catálogos de operaciones (la explicación de negocio ahora dice que lo resuelve CUMPLIMIENTO). Están regenerados por script: el paso «Catálogo de operaciones sin divergencia» y el de Postman de `ci_pasos.sh` salen exit 0. Esto **cierra en parte R14-04**; sigue desfasada la bóveda CU-25 (Actores).
+
+### 4.2 Estado de los hallazgos de la 1.ª pasada
+
+| ID | Sev. | Estado |
+|---|---|---|
+| R14-01 | Media | **Cerrado.** Diff de tres puntos vacío y merge sin conflictos; la sección «Reanudación» y la integración 15 sobreviven al merge. |
+| R14-02 | Baja | Abierto, más suave: «11/11 — 100 %» junto a «H1 en A MEDIAS» sigue en la misma línea, aunque ahora está explicado (gates estáticos de la base). |
+| R14-03 | Baja | Abierto (step-up MFA no pedido en el acto; `requiere_mfa = t` comprobado de nuevo). Declarado por la rama como deuda. |
+| R14-04 | Baja | Parcial: catálogos de operaciones y Postman al día; la bóveda CU-25 sigue diciendo «el grupo o el organizador». |
+
+### 4.3 Hallazgos nuevos
+
+| ID | Sev. | Dónde | Hallazgo |
+|---|---|---|---|
+| R14-05 | Baja | `docs/trabajo/2026-12-02-ejec14-descargo-cumplimiento/REPORTE.md:3,7` | Dice que `testBarrido`/`spotlessCheck` «siguen en ROJO» y que EJEC-17 «todavía no está integrada en nice-mayer». Con la base actual (`825ebf075`, integración 15) ya está integrada y, tras el merge, los dos gates salen en verde (§4.1 2c). Al integrarla, el coordinador puede subir H1 de EJEC-14 con esta evidencia; el texto quedó viejo (regla 40 §5.4). No afecta comportamiento. |
+
+Sin hallazgos altos ni medios.
+
+### 4.4 Veredicto EJEC-14 (2.ª pasada): **PASS** — 0 altas, 0 medias, bajas abiertas R14-02, R14-03, R14-04 (parcial), R14-05.
+Peldaño del cambio P-12 en el merge de prueba: `TESTED` (web + integración con rol real y RLS + semillas ×2 sobre base real descartable) con los gates del módulo y la réplica de CI en verde. No es `REGRESSION_VERIFIED`: no hay merge real a la integración ni E2E de backoffice.
+
+**Para el coordinador:** EJEC-14 @`042144294` se puede fusionar en `claude/nice-mayer-29szbv` @`825ebf075` sin conflictos.
+
+### 4.5 No cubierto (2.ª pasada)
+- `check` completo (JaCoCo/mutación) y gates de servicios distintos de garantía: no se corrieron. El merge también arrastra los cambios de identidad que la base ya tenía (step-up v2), que no son de EJEC-14 y no se revisaron acá.
+- No hay E2E de backoffice: ninguna pantalla llama a `resolverDescargo`.
+- La ambigüedad A3 (si «plazo cumplido» = descargo presentado) sigue pendiente de confirmar con Pablo, igual que en la 1.ª pasada.
+
+### 4.6 Procesos
+Al cierre se bajan el contenedor `rev14b-pg`, los contenedores de Testcontainers y `dockerd`, y se eliminan los worktrees de scratch.

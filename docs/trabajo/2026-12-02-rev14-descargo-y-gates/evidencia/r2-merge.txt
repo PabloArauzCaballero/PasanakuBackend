@@ -1,0 +1,10 @@
+# REV-14 2.ª pasada — merge de prueba local (no subido)
+# base origin/claude/nice-mayer-29szbv @825ebf075 + EJEC-14 @042144294 → 8038034e6
+$ git diff origin/claude/nice-mayer-29szbv...origin/claude/mvp-ejec14-descargo-cumplimiento -- docs/trabajo/2026-12-01-mvp-ciclo-central/
+(vacío)
+$ git merge --no-ff origin/claude/mvp-ejec14-descargo-cumplimiento   # sobre 825ebf075
+exit=0, sin conflictos
+$ git diff --stat origin/claude/nice-mayer-29szbv HEAD -- docs/trabajo/2026-12-01-mvp-ciclo-central/
+(vacío: la carpeta del coordinador queda idéntica a la base tras el merge)
+$ git diff --diff-filter=D --name-only origin/claude/nice-mayer-29szbv HEAD
+(vacío: el merge no borra ningún archivo de la base)
