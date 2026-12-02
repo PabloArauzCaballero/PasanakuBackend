@@ -1,5 +1,6 @@
 package bo.aportaya.plataforma.mensajeria;
 
+import bo.aportaya.plataforma.dominio.Traza;
 import java.nio.charset.StandardCharsets;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -25,11 +26,12 @@ public class InterceptorDeTrazaKafka implements RecordInterceptor<Object, Object
     @Override
     public ConsumerRecord<Object, Object> intercept(
             ConsumerRecord<Object, Object> record, Consumer<Object, Object> consumer) {
-        String traceId = extraerCabecera(record, "trace_id");
-        String correlationId = extraerCabecera(record, "correlation_id");
-        if (traceId == null || traceId.isBlank()) {
-            traceId = correlationId;
-        }
+        // R12-03 (REV-12): la misma regla que la cabecera HTTP (Traza.canonico). Un valor que no cumple no entra al
+        // MDC —con un salto de linea forjaba lineas en la consola y rompia el JSON del appender estructurado— ni,
+        // desde el MDC, al outbox. Se cae a correlation_id; si tampoco sirve, el MDC queda sin traza.
+        String correlationId =
+                Traza.canonico(extraerCabecera(record, "correlation_id")).orElse(null);
+        String traceId = Traza.canonico(extraerCabecera(record, "trace_id")).orElse(correlationId);
         if (traceId != null && !traceId.isBlank()) {
             MDC.put(CLAVE_TRAZA, traceId);
         }

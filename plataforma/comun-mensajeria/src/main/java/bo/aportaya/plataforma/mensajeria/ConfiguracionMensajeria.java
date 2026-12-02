@@ -103,8 +103,27 @@ public class ConfiguracionMensajeria {
     @ConditionalOnMissingBean
     @ConditionalOnBean({KafkaTemplate.class, org.springframework.kafka.core.ConsumerFactory.class})
     public ReprocesoDeColaMuerta reprocesoDeColaMuerta(
-            KafkaTemplate<?, ?> kafka, org.springframework.kafka.core.ConsumerFactory<?, ?> consumidores) {
-        return new ReprocesoDeColaMuerta(kafka, consumidores);
+            KafkaTemplate<?, ?> kafka,
+            org.springframework.kafka.core.ConsumerFactory<?, ?> consumidores,
+            org.springframework.beans.factory.ObjectProvider<MeterRegistry> metricas,
+            @Value("${aportaya.kafka.reproceso.tope:3}") int tope) {
+        return new ReprocesoDeColaMuerta(kafka, consumidores, tope, metricas.getIfAvailable());
+    }
+
+    /**
+     * R12-01 · al arrancar, cada topico que escucha el servicio tiene que tener su {@code <topico>.DLT}: con
+     * {@code auto.create=false} (TEST, ensayo) un fallo sin DLT detiene la particion. Si falta, ERROR + metrica.
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    @ConditionalOnBean(org.springframework.kafka.core.KafkaAdmin.class)
+    public VerificadorDeColasMuertas verificadorDeColasMuertas(
+            org.springframework.kafka.core.KafkaAdmin admin,
+            org.springframework.beans.factory.ObjectProvider<
+                            org.springframework.kafka.config.KafkaListenerEndpointRegistry>
+                    oyentes,
+            org.springframework.beans.factory.ObjectProvider<MeterRegistry> metricas) {
+        return new VerificadorDeColasMuertas(admin, oyentes, metricas.getIfAvailable());
     }
 
     /** El sufijo de la cola muerta de cada topico (convencion de Spring Kafka). */

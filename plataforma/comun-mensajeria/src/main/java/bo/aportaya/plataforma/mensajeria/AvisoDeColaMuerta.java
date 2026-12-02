@@ -21,6 +21,7 @@ import org.springframework.kafka.listener.ConsumerRecordRecoverer;
 final class AvisoDeColaMuerta implements ConsumerRecordRecoverer {
 
     static final String METRICA = "aportaya.kafka.cola_muerta";
+    static final String METRICA_FALLO = "aportaya.kafka.cola_muerta.fallo_publicacion";
     private static final Logger BITACORA = LoggerFactory.getLogger(AvisoDeColaMuerta.class);
 
     private final ConsumerRecordRecoverer publicar;
@@ -33,19 +34,47 @@ final class AvisoDeColaMuerta implements ConsumerRecordRecoverer {
 
     @Override
     public void accept(ConsumerRecord<?, ?> registro, Exception error) {
-        publicar.accept(registro, error);
+        try {
+            publicar.accept(registro, error);
+        } catch (RuntimeException noSePudo) {
+            // R12-01 (REV-12): si la DLT no existe (broker con auto.create=false) publicar falla, el contenedor vuelve
+            // a
+            // buscar el registro y la particion queda DETENIDA. No se pierde el mensaje, pero la traba no puede ser
+            // silenciosa: ERROR + contador propio, y se relanza para que el registro no se descarte.
+            BITACORA.error(
+                    "cola muerta: NO se pudo publicar en {}{} (particion {} offset {} detenidos hasta que exista):"
+                            + " causa={}",
+                    registro.topic(),
+                    ConfiguracionMensajeria.SUFIJO_COLA_MUERTA,
+                    registro.partition(),
+                    registro.offset(),
+                    causa(noSePudo));
+            contar(METRICA_FALLO, registro.topic());
+            throw noSePudo;
+        }
         Header id = registro.headers().lastHeader("event_id");
         BITACORA.warn(
                 "cola muerta: topico={} particion={} offset={} event_id={} causa={}",
                 registro.topic(),
                 registro.partition(),
                 registro.offset(),
-                id == null ? "-" : new String(id.value(), StandardCharsets.UTF_8),
+                // R12-13: el event_id va al log solo si es un UUID; un valor libre con saltos de linea forjaria lineas.
+                id == null
+                        ? "-"
+                        : bo.aportaya.plataforma.dominio.Traza.canonico(new String(id.value(), StandardCharsets.UTF_8))
+                                .orElse("invalido"),
                 causa(error));
+        contar(METRICA, registro.topic());
+    }
+
+    private void contar(String metrica, String topico) {
         if (metricas != null) {
-            Counter.builder(METRICA)
-                    .description("Mensajes de Kafka que agotaron sus reintentos y quedaron en <topico>.DLT")
-                    .tag("topico", registro.topic())
+            Counter.builder(metrica)
+                    .description(
+                            METRICA.equals(metrica)
+                                    ? "Mensajes de Kafka que agotaron sus reintentos y quedaron en <topico>.DLT"
+                                    : "Intentos fallidos de publicar en <topico>.DLT: la particion queda detenida")
+                    .tag("topico", topico)
                     .register(metricas)
                     .increment();
         }
