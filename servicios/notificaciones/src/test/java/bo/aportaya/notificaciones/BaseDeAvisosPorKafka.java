@@ -40,6 +40,8 @@ abstract class BaseDeAvisosPorKafka {
         registro.add(
                 "spring.kafka.bootstrap-servers", () -> BaseDePrueba.kafka().getBootstrapServers());
         registro.add("spring.kafka.consumer.auto-offset-reset", () -> "earliest");
+        // R12-09: el consumidor de avisos esta apagado por omision; estas pruebas lo encienden a proposito.
+        registro.add("aportaya.notificaciones.avisos-del-ciclo.habilitado", () -> "true");
         // Reintentos cortos para que el caso «falla por permiso» llegue a la cola muerta rapido; la forma es la de
         // produccion (exponencial con tope), solo cambian los tiempos.
         registro.add("aportaya.kafka.reintentos.maximo", () -> "2");
@@ -84,7 +86,7 @@ abstract class BaseDeAvisosPorKafka {
                 BaseDePrueba.contenedor().getPassword());
         var dsl = org.jooq.impl.DSL.using(fuente, org.jooq.SQLDialect.POSTGRES);
         new FixturaDeNotificaciones(dsl).limpiar();
-        dsl.execute("DELETE FROM notificaciones.evento_consumido WHERE consumidor LIKE 'notificaciones.aporte_%'");
+        dsl.execute("DELETE FROM notificaciones.evento_consumido WHERE consumidor LIKE 'notificaciones.%'");
     }
 
     protected static UUID usuario() throws Exception {

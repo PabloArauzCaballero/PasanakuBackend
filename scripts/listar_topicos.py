@@ -13,6 +13,11 @@ termina FALLIDO. Los topicos se provisionan EXPLICITOS: el relevo publica en `"a
 
 Se lee del codigo (literales con el esquema de un servicio como prefijo) y no de una tabla a mano: una tabla se olvida el
 dia que alguien emite un evento nuevo. El resultado es un SUPERCONJUNTO inofensivo: crear un topico de mas no publica nada.
+
+R12-01 (REV-12): ademas, por cada topico que algun `@KafkaListener` CONSUME (literal, arreglo o `topicPattern`, tambien por
+constante), su cola muerta `<topico>.DLT`. Con `auto.create=false` y sin la DLT, el primer mensaje que falla DETIENE la
+particion (la plataforma lo manda a la DLT al agotar los reintentos). `--sin-dlt` omite las DLT; `--consumidos` lista solo
+los consumidos. `scripts/test_listar_topicos.py` falla si aparece un `@KafkaListener` que este parser no sabe leer.
 """
 import argparse
 import pathlib
@@ -50,14 +55,71 @@ def tipos_de_evento() -> set[str]:
     return encontrados
 
 
+SUFIJO_DLT = ".DLT"
+_OYENTE = re.compile(r"@KafkaListener\s*\((.*?)\)\s*(?:public|void|protected|private|static|\w+\s+\w+\s*\()", re.S)
+_LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
+
+
+def _java(texto: str) -> str:
+    r"""Desescapa un literal de Java lo justo para un nombre de topico o una regex ("\\." -> "\.")."""
+    return texto.encode("utf-8").decode("unicode_escape")
+
+
+def oyentes() -> list[dict]:
+    """Cada @KafkaListener de src/main: archivo, topicos literales y patrones (resueltos si son constantes)."""
+    hallados = []
+    for raiz in (SERVICIOS, R / "plataforma"):
+        for archivo in raiz.rglob("*.java"):
+            if "/src/main/" not in archivo.as_posix():
+                continue
+            texto = archivo.read_text(encoding="utf-8", errors="replace")
+            if "@KafkaListener(" not in texto:
+                continue
+            sin_comentarios = re.sub(r"//[^\n]*", "", texto)
+            for m in _OYENTE.finditer(sin_comentarios):
+                cuerpo = m.group(1)
+                topicos, patrones = [], []
+                t = re.search(r"\btopics\s*=\s*(\{.*?\}|\"(?:[^\"\\]|\\.)*\")", cuerpo, re.S)
+                if t:
+                    topicos = [_java(x) for x in _LITERAL.findall(t.group(1))]
+                pat = re.search(r'\btopicPattern\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([A-Z_][A-Z0-9_]*))', cuerpo)
+                if pat:
+                    if pat.group(1) is not None:
+                        patrones.append(_java(pat.group(1)))
+                    else:
+                        const = re.search(r"\b%s\s*=\s*\"((?:[^\"\\]|\\.)*)\"" % pat.group(2), texto)
+                        if const:
+                            patrones.append(_java(const.group(1)))
+                hallados.append({"archivo": archivo.relative_to(R).as_posix(), "topicos": topicos, "patrones": patrones})
+    return hallados
+
+
+def consumidos(publicados: set[str]) -> set[str]:
+    resultado: set[str] = set()
+    for o in oyentes():
+        resultado.update(o["topicos"])
+        for patron in o["patrones"]:
+            resultado.update(t for t in publicados if re.fullmatch(patron, t))
+    return {t for t in resultado if not t.endswith(SUFIJO_DLT)}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--particiones", action="store_true", help="agrega la cantidad de particiones (1)")
+    ap.add_argument("--sin-dlt", action="store_true", help="omite las colas muertas <topico>.DLT")
+    ap.add_argument("--consumidos", action="store_true", help="lista solo los topicos que algun @KafkaListener consume")
     args = ap.parse_args()
-    topicos = sorted("aportaya." + t for t in tipos_de_evento())
-    if not topicos:
+    publicados = {"aportaya." + t for t in tipos_de_evento()}
+    if not publicados:
         print("listar_topicos: no encontre ningun tipo de evento", file=sys.stderr)
         return 1
+    escuchados = consumidos(publicados)
+    if args.consumidos:
+        topicos = sorted(escuchados)
+    else:
+        topicos = sorted(publicados | escuchados)
+        if not args.sin_dlt:
+            topicos += sorted(t + SUFIJO_DLT for t in escuchados)
     for t in topicos:
         print(f"{t}\t1" if args.particiones else t)
     return 0

@@ -56,12 +56,20 @@ public class VerificadorDeColasMuertas {
     /** Las DLT que faltan; vacio si estan todas. Publico para probarlo y para un chequeo a pedido. */
     public Set<String> verificar() {
         Set<String> escuchados = escuchados();
-        if (escuchados.isEmpty()) {
+        List<java.util.regex.Pattern> patrones = patrones();
+        if (escuchados.isEmpty() && patrones.isEmpty()) {
             faltantes.set(0);
             return Set.of();
         }
         try (AdminClient cliente = AdminClient.create(admin.getConfigurationProperties())) {
             Set<String> existentes = cliente.listTopics().names().get(15, TimeUnit.SECONDS);
+            // Un oyente por patron escucha cada topico existente que coincide: cada uno necesita su DLT.
+            for (String t : existentes) {
+                if (!t.endsWith(ConfiguracionMensajeria.SUFIJO_COLA_MUERTA)
+                        && patrones.stream().anyMatch(p -> p.matcher(t).matches())) {
+                    escuchados.add(t);
+                }
+            }
             Set<String> faltan = new TreeSet<>();
             for (String t : escuchados) {
                 if (!existentes.contains(t + ConfiguracionMensajeria.SUFIJO_COLA_MUERTA)) {
@@ -102,7 +110,14 @@ public class VerificadorDeColasMuertas {
         return topicos;
     }
 
-    List<String> escuchadosParaPrueba() {
-        return List.copyOf(escuchados());
+    private List<java.util.regex.Pattern> patrones() {
+        KafkaListenerEndpointRegistry registro = oyentes.getIfAvailable();
+        if (registro == null) {
+            return List.of();
+        }
+        return registro.getListenerContainers().stream()
+                .map(c -> c.getContainerProperties().getTopicPattern())
+                .filter(java.util.Objects::nonNull)
+                .toList();
     }
 }

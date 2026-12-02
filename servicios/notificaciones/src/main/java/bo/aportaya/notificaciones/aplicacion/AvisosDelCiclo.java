@@ -40,6 +40,12 @@ public class AvisosDelCiclo {
     static final String CONSUMIDOR_COBRADO = "notificaciones.aporte_cobrado";
     static final String CONSUMIDOR_APLICADO = "notificaciones.aporte_aplicado";
     static final String CONSUMIDOR_NO_APLICADO = "notificaciones.aporte_no_aplicado";
+    /** Marca por pago en {@code evento_consumido} (id = pagoId): el cobro de ese pago ya se vio. */
+    static final String MARCA_PAGO_VISTO = "notificaciones.pago_cobrado_visto";
+    /** El unico tipo de cobro con plantilla de «aporte registrado» (pacto aportes-notificaciones-aporte-cobrado). */
+    static final String TIPO_AVISADO = "APORTE_PERIODICO";
+
+    private static final org.slf4j.Logger BITACORA = org.slf4j.LoggerFactory.getLogger(AvisosDelCiclo.class);
 
     /** Los canales encendidos por omision, en orden estable: un aviso por cada uno (CU-80 decide si sale). */
     private static final List<Canal> CANALES = Canal.encendidosPorOmision().stream()
@@ -68,13 +74,30 @@ public class AvisosDelCiclo {
             if (!consumidos.registrar(dsl, cobro.eventoId(), CONSUMIDOR_COBRADO)) {
                 return Resultado.YA_PROCESADO;
             }
+            // R12-06: «se vio el cobro de este pago», se avise o no. El aplicado decide por esto, no por el conteo.
+            consumidos.registrar(dsl, cobro.pagoId(), MARCA_PAGO_VISTO);
+            // R12-04: solo el aporte al grupo tiene plantilla de «aporte registrado». Un RECARGO_MORA (va al fondo de
+            // garantia) u otro tipo NO se avisa con ese texto: se registra y no sale nada (no hay plantilla aprobada).
+            if (cobro.tipo() != null && !TIPO_AVISADO.equals(cobro.tipo())) {
+                BITACORA.info(
+                        "pago {}: tipo de cobro {} sin aviso aprobado; no se notifica", cobro.pagoId(), cobro.tipo());
+                return Resultado.SIN_AVISO_POR_TIPO;
+            }
             UUID evento = notificaciones
                     .eventoPorTipo(dsl, APORTE_ACREDITADO)
                     .orElseThrow(() -> new IllegalStateException(
                             "El catalogo no tiene el evento notificable " + APORTE_ACREDITADO + " activo"));
+            // R12-08: solo los canales que el catalogo permite para este evento (y que estan encendidos).
+            List<String> permitidos = notificaciones
+                    .evento(dsl, evento)
+                    .map(NotificacionRepositorio.Evento::canalesPermitidos)
+                    .orElse(List.of());
             var variables = VariablesDelAviso.aporteAcreditado(cobro.monto(), cobro.moneda(), cobro.pagoId());
             int preparados = 0;
             for (Canal canal : CANALES) {
+                if (!permitidos.contains(canal.name())) {
+                    continue;
+                }
                 var entrada = new EntradaDespacho(
                         evento,
                         cobro.usuarioId(),
@@ -97,12 +120,13 @@ public class AvisosDelCiclo {
             if (!consumidos.registrar(dsl, aplicado.eventoId(), CONSUMIDOR_APLICADO)) {
                 return Resultado.YA_PROCESADO;
             }
-            String hecho = claveDelHecho(aplicado.pagoId());
-            if (notificaciones.cuantasDe(dsl, hecho) == 0) {
+            // R12-06: lo que decide es si el cobro de este pago ya llego (marca), no si dejo avisos: un cobro que no
+            // correspondia avisar (tipo, baja) deja cero avisos y su aplicado no debe reintentarse para siempre.
+            if (!notificaciones.pagoVisto(dsl, aplicado.pagoId(), MARCA_PAGO_VISTO)) {
                 // Se deshace tambien la marca de consumido: el reintento lo vuelve a intentar entero.
                 throw new AvisoTodaviaSinPreparar(aplicado.pagoId());
             }
-            cu80.confirmarEn(dsl, hecho, ctx);
+            cu80.confirmarEn(dsl, claveDelHecho(aplicado.pagoId()), ctx);
             return Resultado.CONFIRMADO;
         });
     }
@@ -126,13 +150,15 @@ public class AvisosDelCiclo {
     public enum Resultado {
         PREPARADO,
         SIN_AVISO,
+        SIN_AVISO_POR_TIPO,
         CONFIRMADO,
         CANCELADO,
         YA_PROCESADO
     }
 
     /** {@code aportes.aporte_cobrado}: lo que el aviso necesita, nada mas (regla 90.2.8, respuesta minima). */
-    public record AporteCobrado(UUID eventoId, UUID pagoId, UUID usuarioId, BigDecimal monto, String moneda) {}
+    public record AporteCobrado(
+            UUID eventoId, UUID pagoId, UUID usuarioId, BigDecimal monto, String moneda, String tipo) {}
 
     /** {@code nucleo_financiero.aporte_aplicado} / {@code aporte_no_aplicado}: solo el pago identifica el hecho. */
     public record AporteAplicado(UUID eventoId, UUID pagoId) {}

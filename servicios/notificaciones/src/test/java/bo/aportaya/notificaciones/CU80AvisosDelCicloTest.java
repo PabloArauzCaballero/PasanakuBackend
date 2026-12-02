@@ -63,8 +63,7 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
     @AfterEach
     void limpiar() {
         fixtura.limpiar();
-        dslFixtura.execute(
-                "DELETE FROM notificaciones.evento_consumido WHERE consumidor LIKE 'notificaciones.aporte_%'");
+        dslFixtura.execute("DELETE FROM notificaciones.evento_consumido WHERE consumidor LIKE 'notificaciones.%'");
     }
 
     private static ContextoSesion sistema() {
@@ -81,8 +80,12 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
     }
 
     private static Resultado cobrar(UUID evento, UUID pago, UUID usuario, String monto) {
+        return cobrar(evento, pago, usuario, monto, "APORTE_PERIODICO");
+    }
+
+    private static Resultado cobrar(UUID evento, UUID pago, UUID usuario, String monto, String tipo) {
         return comoServicio(() -> avisosDelCiclo.alCobrarAporte(
-                new AporteCobrado(evento, pago, usuario, new BigDecimal(monto), "BOB"), sistema()));
+                new AporteCobrado(evento, pago, usuario, new BigDecimal(monto), "BOB", tipo), sistema()));
     }
 
     private static Resultado aplicar(UUID evento, UUID pago) {
@@ -213,6 +216,38 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
                 .isEqualTo(3);
         assertThat(contar("SELECT count(*)::int FROM notificaciones.evento_consumido WHERE consumidor = ?", COBRADO))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza el tipo sin aviso: Dado un cobro RECARGO_MORA (va al fondo de garantia) · Cuando llegan el cobro y su aplicado · Entonces no se avisa «aporte registrado», y el aplicado no queda reintentandose")
+    void unRecargoDeMoraNoSeAvisaComoAporte() {
+        UUID usuario = fixtura.usuario();
+        UUID pago = UUID.randomUUID();
+
+        assertThat(cobrar(UUID.randomUUID(), pago, usuario, "25.00", "RECARGO_MORA"))
+                .isEqualTo(Resultado.SIN_AVISO_POR_TIPO);
+        // R12-06: el aplicado sabe que el cobro ya llego (no lanza AvisoTodaviaSinPreparar) aunque no haya avisos.
+        assertThat(aplicar(UUID.randomUUID(), pago)).isEqualTo(Resultado.CONFIRMADO);
+
+        assertThat(contar(
+                        "SELECT count(*)::int FROM notificaciones.notificacion WHERE clave_deduplicacion LIKE ?",
+                        "APORTE_ACREDITADO:" + pago + ":%"))
+                .isZero();
+        assertThat(enCola(pago)).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rls sin tipo: Dado un cobro de un productor viejo sin el campo tipo · Cuando se aplica · Entonces se avisa como aporte al grupo (el pacto lo define asi)")
+    void sinTipoEsAporteAlGrupo() {
+        UUID usuario = fixtura.usuario();
+        UUID pago = UUID.randomUUID();
+
+        assertThat(cobrar(UUID.randomUUID(), pago, usuario, "10.00", null)).isEqualTo(Resultado.PREPARADO);
+        aplicar(UUID.randomUUID(), pago);
+
+        assertThat(enCola(pago)).isEqualTo(1);
     }
 
     private static String texto(String sql, Object... parametros) {
