@@ -1,0 +1,48 @@
+$ git grep consumidores de grupoConformado / puedeSortear / modalidadTurnos / SORTEO_ALEATORIO fuera de servicios/grupos (ec2f89be)
+ec2f89be:apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:22256:    "explicacionNegocio": "Quien fue aceptado (o el organizador) firma el texto EXACTO del reglamento, identificado por su hash: queda ACTIVO y su cupo pasa de RESERVADO a OCUPADO. Firmar otra vez no repite nada.\nDesde 1.1.0 (ADR-059, 2026-12-02) la ultima firma YA NO conforma el grupo: con todos los cupos ocupados queda ABIERTO_A_INSCRIPCION y listo para iniciar (`puedoIniciar`); el unico paso a CONFORMADO es `iniciarGrupo`, que arma el calendario, abre la cuota 1 y fija el orden de cobro por la calificacion. `grupoConformado` viaja siempre en false.\nVersion nueva (2026-10-30): la misma operacion acepta la version vigente cuando quien ya es integrante ACTIVO no la tiene aceptada (la que publica `iniciarGrupo` al achicar). Manda el hash de esa version (`DetalleDelGrupo.reglamento.hash`): se registra su aceptacion para esa version y el cupo no cambia. Un hash que no es el de la version vigente responde `AP-CU69-05`. Con la version vigente ya aceptada es un reintento: devuelve lo mismo, sin otra aceptacion. `AP-CU69-13` queda para quien no integra el grupo, o lo integra y no tiene nada que firmar ni aceptar.",
+ec2f89be:apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:22310:          "nombre": "grupoConformado",
+ec2f89be:apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:22325:      "grupoConformado": true
+ec2f89be:apps/movil/lib/pantallas/pasanaku/dominio/detalle_del_grupo.dart:38:          return r.data!.grupoConformado;
+ec2f89be:apps/movil/test/pasanaku/detalle_del_grupo_test.dart:266:              'grupoConformado': false,
+ec2f89be:apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart:250:            'grupoConformado': true,
+ec2f89be:packages/simulado/ejemplos/grupos/firmarReglamentoDelGrupo.json:12:        "grupoConformado": true
+ec2f89be:packages/simulado/ejemplos/grupos/firmarReglamentoDelGrupo.json:20:        "grupoConformado": false
+ec2f89be:packages/simulado/ejemplos/grupos/firmarReglamentoDelGrupo.json:28:        "grupoConformado": true
+ec2f89be:packages/simulado/ejemplos/grupos/firmarReglamentoDelGrupo.json:36:        "grupoConformado": true
+ec2f89be:postman/coleccion/grupos.postman_collection.json:3116:        "description": "## Firmar el reglamento y ocupar el cupo reservado\n\nQuien fue aceptado (o el organizador) firma el texto EXACTO del reglamento, identificado por su hash: queda ACTIVO y su cupo pasa de RESERVADO a OCUPADO. Firmar otra vez no repite nada.\nDesde 1.1.0 (ADR-059, 2026-12-02) la ultima firma YA NO conforma el grupo: con todos los cupos ocupados queda ABIERTO_A_INSCRIPCION y listo para iniciar (`puedoIniciar`); el unico paso a CONFORMADO es `iniciarGrupo`, que arma el calendario, abre la cuota 1 y fija el orden de cobro por la calificacion. `grupoConformado` viaja siempre en false.\nVersion nueva (2026-10-30): la misma operacion acepta la version vigente cuando quien ya es integrante ACTIVO no la tiene aceptada (la que publica `iniciarGrupo` al achicar). Manda el hash de esa version (`DetalleDelGrupo.reglamento.hash`): se registra su aceptacion para esa version y el cupo no cambia. Un hash que no es el de la version vigente responde `AP-CU69-05`. Con la version vigente ya aceptada es un reintento: devuelve lo mismo, sin otra aceptacion. `AP-CU69-13` queda para quien no integra el grupo, o lo integra y no tiene nada que firmar ni aceptar.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `firmarReglamentoDelGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/reglamento/firma` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-05` | Reglamento cambio |\n| `AP-CU69-13` | Sin firma pendiente |\n| `AP-CU69-01` | Sin cupos libres |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+ec2f89be:postman/humo/grupos.humo.postman_collection.json:9868:                  "    for (const campo of [\"participanteId\", \"estadoDelGrupo\", \"grupoConformado\"]) {",
+ec2f89be:servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:22256:    "explicacionNegocio": "Quien fue aceptado (o el organizador) firma el texto EXACTO del reglamento, identificado por su hash: queda ACTIVO y su cupo pasa de RESERVADO a OCUPADO. Firmar otra vez no repite nada.\nDesde 1.1.0 (ADR-059, 2026-12-02) la ultima firma YA NO conforma el grupo: con todos los cupos ocupados queda ABIERTO_A_INSCRIPCION y listo para iniciar (`puedoIniciar`); el unico paso a CONFORMADO es `iniciarGrupo`, que arma el calendario, abre la cuota 1 y fija el orden de cobro por la calificacion. `grupoConformado` viaja siempre en false.\nVersion nueva (2026-10-30): la misma operacion acepta la version vigente cuando quien ya es integrante ACTIVO no la tiene aceptada (la que publica `iniciarGrupo` al achicar). Manda el hash de esa version (`DetalleDelGrupo.reglamento.hash`): se registra su aceptacion para esa version y el cupo no cambia. Un hash que no es el de la version vigente responde `AP-CU69-05`. Con la version vigente ya aceptada es un reintento: devuelve lo mismo, sin otra aceptacion. `AP-CU69-13` queda para quien no integra el grupo, o lo integra y no tiene nada que firmar ni aceptar.",
+ec2f89be:servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:22310:          "nombre": "grupoConformado",
+ec2f89be:servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:22325:      "grupoConformado": true
+--- puedeSortear
+ec2f89be:apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:22020:          "nombre": "puedeSortear",
+ec2f89be:apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:22101:      "puedeSortear": true,
+ec2f89be:apps/movil/lib/pantallas/pasanaku/pantalla_sorteo_vista.dart:24:        d.puedeSortear ||
+ec2f89be:apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart:111:        if (d.puedeSortear || d.sorteo != null) ...[
+ec2f89be:apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart:114:            texto: d.puedeSortear
+ec2f89be:apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart:117:            variante: d.puedeSortear
+ec2f89be:apps/movil/test/capturas/movimiento/ruleta_del_sorteo_test.dart:44:  'puedeSortear': true,
+ec2f89be:apps/movil/test/pasanaku/acceso_al_traspaso_test.dart:22:      puedeSortear: false,
+ec2f89be:apps/movil/test/pasanaku/detalle_del_grupo_test.dart:53:  bool puedeSortear = false,
+ec2f89be:apps/movil/test/pasanaku/detalle_del_grupo_test.dart:68:  'puedeSortear': puedeSortear,
+ec2f89be:apps/movil/test/pasanaku/detalle_del_grupo_test.dart:196:            _detalle(estado: 'CONFORMADO', puedeSortear: true, ocupados: 3),
+ec2f89be:apps/movil/test/pasanaku/detalle_del_grupo_test.dart:334:      puedeSortear: sorteo == null,
+ec2f89be:apps/movil/test/pasanaku/pantalla_traspaso_test.dart:62:  'puedeSortear': false,
+ec2f89be:apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart:60:  'puedeSortear': false,
+ec2f89be:apps/movil/test/widget/iniciar_grupo_test.dart:36:  'puedeSortear': false,
+ec2f89be:packages/simulado/ejemplos/grupos/consultarDetalleDelGrupo.json:20:        "puedeSortear": true,
+ec2f89be:packages/simulado/ejemplos/grupos/consultarDetalleDelGrupo.json:56:        "puedeSortear": false,
+ec2f89be:packages/simulado/ejemplos/grupos/consultarDetalleDelGrupo.json:81:        "puedeSortear": true,
+ec2f89be:postman/humo/grupos.humo.postman_collection.json:9435:                  "    for (const campo of [\"grupoId\", \"nombre\", \"estado\", \"montoAporte\", \"moneda\", \"periodicidad\", \"cuposTotales\", \"cuposOcupados\", \"soyOrganizador\", \"debeFirmar\", \"puedeSortear\", \"integrantes\"]) {",
+ec2f89be:servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:22020:          "nombre": "puedeSortear",
+--- modalidadTurnos/SORTEO_ALEATORIO en apps
+ec2f89be:apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:22670:          "nombre": "modalidadTurnos",
+ec2f89be:apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:22673:          "validacion": "Valores: SORTEO_ALEATORIO, ORDEN_DE_INGRESO, ACUERDO_MANUAL",
+ec2f89be:apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:22719:      "modalidadTurnos": "SORTEO_ALEATORIO",
+ec2f89be:apps/movil/lib/pantallas/pasanaku/dominio/cu20_crear_grupo.dart:34:    required EntradaGrupoModalidadTurnosEnum modalidadTurnos,
+ec2f89be:apps/movil/lib/pantallas/pasanaku/dominio/cu20_crear_grupo.dart:54:          modalidadTurnos: modalidadTurnos,
+ec2f89be:apps/movil/lib/pantallas/pasanaku/opciones_de_grupo.dart:13:  'SORTEO_ALEATORIO': (
+ec2f89be:apps/movil/lib/pantallas/pasanaku/organismos_crear_grupo.dart:103:                    etiqueta: TextosPasanaku.modalidadTurnos,
+ec2f89be:apps/movil/lib/pantallas/pasanaku/pantalla_crear_grupo.dart:59:  String modalidad = 'SORTEO_ALEATORIO';
+ec2f89be:apps/movil/lib/pantallas/pasanaku/pantalla_crear_grupo.dart:159:          modalidadTurnos: EntradaGrupoModalidadTurnosEnum.values.byName(
+ec2f89be:apps/movil/lib/pantallas/pasanaku/textos.dart:14:  static const modalidadTurnos = 'Cómo se ordenan los turnos';

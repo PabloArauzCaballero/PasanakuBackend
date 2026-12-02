@@ -1,0 +1,211 @@
+package bo.aportaya.grupos;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.grupos.aplicacion.CU137AsignarOrdenPorCalificacion;
+import bo.aportaya.grupos.aplicacion.CU69IniciarGrupo;
+import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
+import bo.aportaya.grupos.infraestructura.AdmisionRepositorio;
+import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+/** REV11 · prueba de REVISION, temporal, no versionada en el producto. Datos sinteticos. */
+class CU999RevisionR11Test extends BaseDeCU137 {
+
+    private void imprimir(String caso, Object valor) {
+        System.out.println("R11|" + caso + "|" + valor);
+    }
+
+    @Test
+    void borde1TodosSinHistorialOrganizadorIngresoMasTardio() {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(g);
+        ingresoDe(g, 1, "2026-11-03T00:00:00Z");
+        ingresoDe(g, 2, "2026-11-01T00:00:00Z");
+        ingresoDe(g, 3, "2026-11-02T00:00:00Z");
+        ingresoDe(g, 4, "2026-11-01T00:00:00Z");
+        iniciarConRolReal(g, UUID.randomUUID());
+        imprimir("borde1", ordenDeCobro(g));
+        assertThat(ordenDeCobro(g)).isEqualTo(enOrden("REPUTACION", u.get(1), u.get(3), u.get(2), u.get(0)));
+    }
+
+    @Test
+    void borde1bTodosSinHistorialMismaFechaOrganizadorPrimeroPorCupo() {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(g);
+        for (int n = 1; n <= 4; n++) ingresoDe(g, n, "2026-11-01T00:00:00Z");
+        iniciarConRolReal(g, UUID.randomUUID());
+        imprimir("borde1b", ordenDeCobro(g));
+        assertThat(ordenDeCobro(g)).isEqualTo(enOrden("REPUTACION", u.get(0), u.get(1), u.get(2), u.get(3)));
+    }
+
+    @Test
+    void borde2EmpatesMultiplesYEscalaDistinta() {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(g);
+        ingresoDe(g, 1, "2026-11-05T00:00:00Z");
+        ingresoDe(g, 2, "2026-11-04T00:00:00Z");
+        ingresoDe(g, 3, "2026-11-04T00:00:00Z");
+        ingresoDe(g, 4, "2026-11-09T00:00:00Z");
+        calificaciones
+                .conPuntaje(u.get(0), "80.00")
+                .conPuntaje(u.get(1), "80.0")
+                .conPuntaje(u.get(2), "80")
+                .conPuntaje(u.get(3), "95.50");
+        iniciarConRolReal(g, UUID.randomUUID());
+        imprimir("borde2", ordenDeCobro(g));
+        assertThat(ordenDeCobro(g)).isEqualTo(enOrden("REPUTACION", u.get(3), u.get(1), u.get(2), u.get(0)));
+    }
+
+    @Test
+    void borde3PuntajeIgualDistintaFecha() {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(g);
+        ingresoDe(g, 1, "2026-11-01T00:00:00Z");
+        ingresoDe(g, 2, "2026-11-04T00:00:00Z");
+        ingresoDe(g, 3, "2026-11-03T00:00:00Z");
+        ingresoDe(g, 4, "2026-11-02T00:00:00Z");
+        for (UUID x : u) calificaciones.conPuntaje(x, "70.00");
+        iniciarConRolReal(g, UUID.randomUUID());
+        imprimir("borde3", ordenDeCobro(g));
+        assertThat(ordenDeCobro(g)).isEqualTo(enOrden("REPUTACION", u.get(0), u.get(3), u.get(2), u.get(1)));
+    }
+
+    @Test
+    void borde4OrganizadorMejorPuntaje() {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(g);
+        ingresoDe(g, 1, "2026-11-09T00:00:00Z");
+        for (int n = 2; n <= 4; n++) ingresoDe(g, n, "2026-11-0" + n + "T00:00:00Z");
+        calificaciones.conPuntaje(u.get(0), "99.99").conPuntaje(u.get(1), "50.00").conPuntaje(u.get(2), "50.01");
+        iniciarConRolReal(g, UUID.randomUUID());
+        imprimir("borde4", ordenDeCobro(g));
+        assertThat(ordenDeCobro(g)).isEqualTo(enOrden("REPUTACION", u.get(0), u.get(2), u.get(1), u.get(3)));
+    }
+
+    @Test
+    void borde5OrganizadorPeorPuntajeConHistorialVaAntesDeSinHistorial() {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(g);
+        ingresoDe(g, 1, "2026-11-01T00:00:00Z");
+        for (int n = 2; n <= 4; n++) ingresoDe(g, n, "2026-11-0" + n + "T00:00:00Z");
+        calificaciones.conPuntaje(u.get(0), "0.00").conPuntaje(u.get(1), "60.00").conPuntaje(u.get(2), "40.00");
+        iniciarConRolReal(g, UUID.randomUUID());
+        imprimir("borde5", ordenDeCobro(g));
+        // organizador 0.00 CON historial: tercero (detras de 60 y 40), delante del sin historial (u4)
+        assertThat(ordenDeCobro(g)).isEqualTo(enOrden("REPUTACION", u.get(1), u.get(2), u.get(0), u.get(3)));
+    }
+
+    @Test
+    void authzNoOrganizadorDisparaLaConsultaRemota() {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(g);
+        UUID ajeno = fixtura.usuario();
+        assertThatThrownBy(() -> iniciar(g, UUID.randomUUID(), u.get(2)))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU69-07"));
+        int trasIntegrante = calificaciones.vecesPreguntado();
+        assertThatThrownBy(() -> iniciar(g, UUID.randomUUID(), ajeno))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU69-07"));
+        imprimir("authz-integrante-no-organizador-preguntas", trasIntegrante);
+        imprimir("authz-mas-ajeno-total-preguntas", calificaciones.vecesPreguntado());
+        assertThat(contar("SELECT count(*) FROM grupos.turno WHERE grupo_id = ?", g)).isZero();
+    }
+
+    @Test
+    void reintentoTrasCaidaConLaMismaClave() {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        UUID clave = UUID.randomUUID();
+        calificaciones.caido();
+        assertThatThrownBy(() -> iniciarConRolReal(g, clave))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU137-01"));
+        DobleDeCalificaciones vuelta = new DobleDeCalificaciones();
+        inicio = new CU69IniciarGrupo(
+                new Datos(dsl),
+                new AdmisionRepositorio(),
+                new CalendarioDelGrupoRepositorio(),
+                Reloj.delSistema(),
+                new Outbox("grupos"),
+                75,
+                transaccion,
+                vuelta,
+                new CU137AsignarOrdenPorCalificacion(new Outbox("grupos")));
+        var primero = iniciarConRolReal(g, clave);
+        var segundo = iniciarConRolReal(g, clave);
+        imprimir("reintento", primero + " / " + segundo + " / preguntas=" + vuelta.vecesPreguntado());
+        assertThat(segundo).isEqualTo(primero);
+        assertThat(vuelta.vecesPreguntado()).isEqualTo(1);
+        assertThat(contar("SELECT count(*) FROM grupos.calificacion_turno WHERE grupo_id = ?", g)).isEqualTo(4);
+        assertThat(contar("SELECT count(*) FROM grupos.turno WHERE grupo_id = ?", g)).isEqualTo(4);
+    }
+
+    @Test
+    void privacidadPuntajesDistintivosNoSalenEnEventosNiEnDetalleAjeno() {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(g);
+        calificaciones
+                .conPuntaje(u.get(0), "87.31")
+                .conPuntaje(u.get(1), "62.47")
+                .conPuntaje(u.get(2), "55.19");
+        iniciarConRolReal(g, UUID.randomUUID());
+        int eventos = contar(
+                "SELECT count(*) FROM grupos.evento_dominio WHERE agregado_id = ? OR payload::text LIKE '%' || ? || '%'",
+                g,
+                g.toString());
+        int conPuntaje = contar(
+                """
+                SELECT count(*) FROM grupos.evento_dominio
+                 WHERE (payload::text || coalesce(metadatos::text,'')) ~ '(87\\.31|62\\.47|55\\.19|puntaje|factores)'
+                """);
+        int historial = contar(
+                "SELECT count(*) FROM grupos.historial_estado_grupo WHERE grupo_id = ? AND motivo ~ '(87|62|55)\\.'",
+                g);
+        imprimir("privacidad-eventos-del-grupo", eventos);
+        imprimir("privacidad-eventos-con-puntaje", conPuntaje);
+        imprimir("privacidad-historial-con-puntaje", historial);
+        for (int i : new int[] {0, 1, 2, 3}) {
+            var d = transaccion.execute(
+                    t -> new ConsultarDetalleDelGrupo(new Datos(dsl)).consultar(g, de(u.get(i))));
+            String texto = String.valueOf(d);
+            String propio = i == 0 ? "87.31" : i == 1 ? "62.47" : i == 2 ? "55.19" : "NINGUNO";
+            long ajenos = java.util.stream.Stream.of("87.31", "62.47", "55.19")
+                    .filter(p -> !p.equals(propio))
+                    .filter(texto::contains)
+                    .count();
+            imprimir("privacidad-detalle-de-u" + (i + 1) + "-ajenos-visibles", ajenos
+                    + " miCalificacion=" + d.ordenDeCobro().miCalificacion());
+            assertThat(ajenos).isZero();
+        }
+        assertThat(conPuntaje).isZero();
+        assertThat(historial).isZero();
+    }
+
+    @Test
+    void limiteParticipanteConDosCuposDetalle() {
+        UUID g = grupoAbierto(4, del1Al(4), Set.of());
+        List<UUID> u = listoParaIniciar(g);
+        dsl.execute(
+                """
+                UPDATE grupos.cupo SET participante_id =
+                  (SELECT participante_id FROM grupos.cupo WHERE grupo_id = ? AND numero = 3)
+                 WHERE grupo_id = ? AND numero = 4
+                """,
+                g,
+                g);
+        iniciarConRolReal(g, UUID.randomUUID());
+        imprimir("dos-cupos-orden", ordenDeCobro(g));
+        try {
+            var d = transaccion.execute(
+                    t -> new ConsultarDetalleDelGrupo(new Datos(dsl)).consultar(g, de(u.get(2))));
+            imprimir("dos-cupos-detalle", d.ordenDeCobro());
+        } catch (RuntimeException e) {
+            imprimir("dos-cupos-detalle-EXCEPCION", e.getClass().getName() + ": " + e.getMessage());
+        }
+    }
+}

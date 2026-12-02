@@ -1,0 +1,27 @@
+$ ./gradlew :servicios:grupos:integrationTest --tests *CU999RevisionR11*   (pruebas PROPIAS de la revisión, temporales, no versionadas; fuente en evidencia/fuentes/)
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+    R11|apagada|AP-CU137-01 en 327 ms; sin cambios=true
+    R11|lenta-5s|AP-CU137-01 en 3084 ms; sin cambios=true
+    R11|sano-authorization|Bearer token-de-servicio-sintetico
+    R11|vuelve|Iniciado[grupoId=8e874b3f-738d-40cf-905a-6de84e72bfd9, estado=CONFORMADO, cuposTotales=4, numPeriodos=4] == Iniciado[grupoId=8e874b3f-738d-40cf-905a-6de84e72bfd9, estado=CONFORMADO, cuposTotales=4, numPeriodos=4] llamadas=1 orden=[dcf2909f-6a33-42aa-b0e6-a9f4e3143523:REPUTACION, 3c6d2fed-94cf-4811-a859-24677e58b548:REPUTACION, 2e447556-1f31-477d-a09f-a0fcf07e90a8:REPUTACION, 399733db-44e5-4854-b6b7-c816b6c05a78:REPUTACION]
+    R11|factor-3-decimales|java.lang.ArithmeticException: Rounding necessary
+    R11|factor-3-decimales-turnos|0
+    R11|borde1|[ec88fff2-bd0b-4d1c-a726-243b93c94f4f:REPUTACION, 771fbbd3-9683-4211-a5ba-907f0ad4854d:REPUTACION, 3e19fc31-16b9-4e00-bd9c-d0974ce2c17e:REPUTACION, bd946084-99a4-44db-ac2b-06d1d291ca30:REPUTACION]
+    R11|privacidad-eventos-del-grupo|2
+    R11|privacidad-eventos-con-puntaje|0
+    R11|privacidad-historial-con-puntaje|0
+    R11|privacidad-detalle-de-u1-ajenos-visibles|0 miCalificacion=MiCalificacion[turno=1, tieneHistorial=true, puntaje=87.31, modeloVersion=v1, calculadoEn=2026-11-30T12:00Z, factores=[Factor[codigo=PUNTUALIDAD, contribucion=87.31]]]
+    R11|privacidad-detalle-de-u2-ajenos-visibles|0 miCalificacion=MiCalificacion[turno=2, tieneHistorial=true, puntaje=62.47, modeloVersion=v1, calculadoEn=2026-11-30T12:00Z, factores=[Factor[codigo=PUNTUALIDAD, contribucion=62.47]]]
+    R11|privacidad-detalle-de-u3-ajenos-visibles|0 miCalificacion=MiCalificacion[turno=3, tieneHistorial=true, puntaje=55.19, modeloVersion=v1, calculadoEn=2026-11-30T12:00Z, factores=[Factor[codigo=PUNTUALIDAD, contribucion=55.19]]]
+    R11|privacidad-detalle-de-u4-ajenos-visibles|0 miCalificacion=MiCalificacion[turno=4, tieneHistorial=false, puntaje=null, modeloVersion=null, calculadoEn=null, factores=[]]
+    R11|borde4|[bd946084-99a4-44db-ac2b-06d1d291ca30:REPUTACION, d2db974a-dc1e-4047-8665-5023e97f85c8:REPUTACION, 25eb4e78-0ea3-4f8e-a78d-7137003e8144:REPUTACION, b26f0e2d-da2c-46ae-afe6-48b0fd0e33b9:REPUTACION]
+    R11|borde1b|[bd946084-99a4-44db-ac2b-06d1d291ca30:REPUTACION, 95af2c19-5a23-4e27-b68d-b776095bbd4a:REPUTACION, e1efc5ff-0b79-44ac-b461-85d07469a826:REPUTACION, b72a4927-3168-425b-a408-2862a10602db:REPUTACION]
+    R11|borde3|[bd946084-99a4-44db-ac2b-06d1d291ca30:REPUTACION, 6d37394a-bcae-4658-940e-2ec4d4bd23ec:REPUTACION, f264953b-4363-4eb7-b729-e43df521efd1:REPUTACION, 23b4e78d-49f4-44bb-80c5-2c45313d3c38:REPUTACION]
+    R11|dos-cupos-orden|[bd946084-99a4-44db-ac2b-06d1d291ca30:REPUTACION, 8c30d2c8-1b3c-4669-9663-874293855993:REPUTACION, 2d7fd83b-2d65-4b87-bdfa-e82146ea48aa:REPUTACION, 2d7fd83b-2d65-4b87-bdfa-e82146ea48aa:REPUTACION]
+    R11|dos-cupos-detalle-EXCEPCION|org.jooq.exception.TooManyRowsException: Cursor returned more than one result
+    R11|borde5|[37c656cd-b4ee-4d32-b597-a5be12b6eb16:REPUTACION, 4af42869-4134-48ed-8900-8e6b91a05ca0:REPUTACION, bd946084-99a4-44db-ac2b-06d1d291ca30:REPUTACION, 41316544-73db-4271-a975-f412393e7d1f:REPUTACION]
+    R11|authz-integrante-no-organizador-preguntas|1
+    R11|authz-mas-ajeno-total-preguntas|2
+    R11|borde2|[366f3246-0aa6-4b7b-be83-fec5b1021cc8:REPUTACION, 6cc9edbd-bf58-4707-8682-20b692fbc76c:REPUTACION, d4296289-4a5d-4418-a88f-0b57b31d51ba:REPUTACION, bd946084-99a4-44db-ac2b-06d1d291ca30:REPUTACION]
+    R11|reintento|Iniciado[grupoId=4d291dbb-237e-428b-82a1-1fc0f67d9c72, estado=CONFORMADO, cuposTotales=4, numPeriodos=4] / Iniciado[grupoId=4d291dbb-237e-428b-82a1-1fc0f67d9c72, estado=CONFORMADO, cuposTotales=4, numPeriodos=4] / preguntas=1
+BUILD SUCCESSFUL in 31s
