@@ -1,6 +1,6 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 15 / 18 — 83,3 %.** Tanda 7b retomada en la nube (2026-12-02). R7-23 (inversiones) **HECHO**: regresión `--rerun-tasks` 36 + 37 + 155 y 2 mutantes muertos. En curso: R7-24 (cumplimiento). Sin empezar: R7-27 (tests CU-14, fuera del lote de esta tanda) y el cierre (ci_pasos + regresión de núcleo).
+> **AVANCE: 16 / 18 — 88,9 %.** Tanda 7b retomada en la nube (2026-12-02). R7-23 (inversiones) y R7-24 (cumplimiento) **HECHO**. En curso: barrido de sumas por moneda en inversiones y cumplimiento (lote 1). Sin empezar: R7-27 (tests CU-14, fuera del lote de esta tanda) y el cierre (ci_pasos + regresión de núcleo).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
@@ -34,11 +34,11 @@ dentro de R-BIL-29. Las dos corridas de `generar_ddl.py` dan el mismo resultado 
 | H3.S4.M1 R7-25 tarifas | Carrera **reproducida** con prueba concurrente real (un costo USD entraba en una liquidación BOB: 0.65 vs 0.40); `consolidar` pasa a una sola sentencia | rojo → verde; regresión 23 + 63 + 146; 4 mutantes | `H3-S4-tarifas.txt` · (commit de este cierre) |
 | H3.S4.M1 R7-22 tarifas | Mes con dos monedas: sigue fallando cerrado, sin escribir, reintentable, con detalle `{periodo, monedas}` y línea de bitácora con traza. **DECISION_REQUIRED** | `CU35MonedaTest.rechazoQueNoCierraElMes`, `TarifasMonedaWebTest` | ídem |
 | H3.S5.M1 R7-23 inversiones | `valor_cuota` se escribe con la moneda del fondo; `ultimoValor` filtra por la moneda de la posición; CU-123 omite valoración, CU-127 AP-CU127-02 y CU-125 AP-CU125-02 si el precio está en otra moneda. Contrato 1.1.1 | rojo 4 FAIL → verde; regresión 36 + 37 + 155 `--rerun-tasks`; 2 mutantes muertos (BOB fijo: 3 FAIL; sin filtro de moneda: 2 FAIL) | `H3-S5-inversiones.txt` · `a918964e` + commit de cierre |
+| H3.S6.M1 R7-24 cumplimiento | Declarado: `CU52AtenderReclamo.ingresar` no tiene llamador HTTP ni consumidor en `src/main`, así que `reclamo_cliente.moneda` (y el reclamo entero) hoy solo lo escriben las pruebas. Contrato 1.1.1, solo descripción. No se agregó un ingreso (sería un endpoint nuevo: decisión de producto) | grep de llamadores; verificadores OK; regresión 16 + 99 + 366 `--rerun-tasks` | `H3-S6-cumplimiento.txt` |
 
 ### Pendiente (H3)
 | ID | Estado | Qué falta |
 |---|---|---|
-| H3.S6.M1 R7-24 cumplimiento | TODO | Descubierto: `CU52AtenderReclamo.ingresar` **no tiene llamador en producción** → `reclamo_cliente.moneda` siempre null. Falta declararlo en el contrato |
 | H3.S7.M1 R7-27 CU-14 | TODO | Tests de rechazo de adopción: moneda distinta, cuenta distinta, línea de más/de menos |
 | H3.S8.M1 cierre | TODO | `ci_pasos.sh` y regresión de nucleo `--rerun-tasks` sobre el SHA final |
 | `ExpedienteRepositorio:272` (garantía) | Propuesta | BOB fijo; `registro_incumplimiento` no tiene columna moneda |

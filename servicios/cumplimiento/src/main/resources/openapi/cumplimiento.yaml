@@ -115,10 +115,16 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 1.1.0
+  version: 1.1.1
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.1.1 (2026-12-02) · EJEC-7b (REV-7 R7-24): solo descripcion, sin cambio de forma. `ReclamoEnBandeja.moneda`
+    se lee de reclamo_cliente.moneda, pero HOY ningun camino de produccion ingresa reclamos: CU-52 `ingresar`
+    no tiene llamador HTTP ni consumidor de eventos (el controlador solo expone `responder`). Hasta que exista el
+    ingreso, la columna solo la escriben las pruebas; un reclamo cargado por otra via llega con `moneda` null.
 
 
     1.1.0 (2026-12-02) · EJEC-7b (B-10, regla 91.1.2): `moneda` al lado de los importes que viajaban sin ella
@@ -489,8 +495,9 @@ paths:
 
         Respuesta minima: no viaja el texto del reclamo ni la persona que reclama; eso esta en la
         ficha, con otro permiso. `montoReclamado` es cadena decimal y viaja con `moneda` (desde 1.1.0):
-        la que CU-52 guardo junto al monto; null en los reclamos de antes y en un monto declarado sin
-        moneda (ambiguedad A-7 del carril A): no se supone BOB.
+        la de reclamo_cliente.moneda, que escribe CU-52 al ingresar; null en los reclamos de antes y en
+        un monto declarado sin moneda (ambiguedad A-7 del carril A): no se supone BOB. Desde 1.1.1: el
+        ingreso de CU-52 todavia no tiene camino de produccion (sin endpoint ni consumidor).
 
         Sin `estados` devuelve los abiertos (INGRESADO, EN_ANALISIS). Exige RECLAMO_VER.
       parameters:
@@ -1550,8 +1557,9 @@ components:
           type: [string, 'null']
           enum: [BOB, USD, null]
           description: >-
-            ISO-4217 de `montoReclamado` (desde 1.1.0): la que CU-52 guardo en reclamo_cliente.moneda. null en
-            los reclamos de antes y en un monto declarado sin moneda (A-7): no se supone BOB.
+            ISO-4217 de `montoReclamado` (desde 1.1.0): la de reclamo_cliente.moneda, que escribe CU-52 al
+            ingresar. null en los reclamos de antes y en un monto declarado sin moneda (A-7): no se supone BOB.
+            1.1.1: el ingreso de CU-52 no tiene camino de produccion todavia (R7-24).
         estado:        { type: string, enum: [INGRESADO, EN_ANALISIS, RESPONDIDO, CERRADO, ELEVADO] }
         fechaIngreso:  { type: string, format: date-time }
         plazoRespuesta: { type: string, format: date-time }
