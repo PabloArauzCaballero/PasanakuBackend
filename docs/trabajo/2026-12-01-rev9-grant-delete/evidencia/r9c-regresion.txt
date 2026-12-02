@@ -1,0 +1,19 @@
+$ for s in notificaciones identidad transparencia cumplimiento: ./gradlew --continue --rerun-tasks :servicios:$s:test :servicios:$s:integrationTest   (worktree fd5b6edc, en serie)
+notificaciones EXIT=0
+identidad EXIT=0
+transparencia EXIT=0
+cumplimiento EXIT=0
+FIN
+notificaciones  test             tests=27 fallos=0 saltados=0
+notificaciones  integrationTest  tests=88 fallos=0 saltados=0
+identidad       test             tests=155 fallos=0 saltados=0
+identidad       integrationTest  tests=312 fallos=0 saltados=0
+transparencia   test             tests=27 fallos=0 saltados=0
+transparencia   integrationTest  tests=156 fallos=0 saltados=0
+cumplimiento    test             tests=16 fallos=0 saltados=0
+cumplimiento    integrationTest  tests=336 fallos=0 saltados=0
+TOTAL tests=1117 fallos=0 saltados=0
+  CU83VenenoRolRealTest: tests=6 fallos=0
+  CU83DespachoDeLaColaTest: tests=2 fallos=0
+  CU71RecalcularRolRealTest: tests=5 fallos=0
+  CU71RechazosTest: tests=4 fallos=0

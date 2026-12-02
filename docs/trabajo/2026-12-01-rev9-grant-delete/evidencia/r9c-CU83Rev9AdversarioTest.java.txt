@@ -1,0 +1,347 @@
+package bo.aportaya.notificaciones;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote;
+import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.AdaptadorMensajeria;
+import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.EntradaLote;
+import bo.aportaya.notificaciones.dominio.Canal;
+import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio;
+import bo.aportaya.notificaciones.infraestructura.ProveedorRepositorio;
+import bo.aportaya.notificaciones.trabajos.DespachoDeLaCola;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import javax.sql.DataSource;
+import org.jooq.DSLContext;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.DelegatingDataSource;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+
+/**
+ * B-24 / R9-02 · CU-83 con un envio «veneno», con el rol de produccion y SIN transaccion de afuera: asi lo llama el
+ * trabajo programado ({@code DespachoDeLaCola}).
+ *
+ * <p>El veneno es un envio cuyo registro no se puede escribir (un disparador de prueba rechaza cualquier UPDATE de su
+ * fila en {@code envio_notificacion}): representa cualquier error al marcar. Antes, ese envio deshacia el lote entero
+ * —tambien el contador y la cola muerta— y cada lote volvia a mandar los mensajes ya aceptados, sin fin.
+ */
+class CU83Rev9AdversarioTest extends BaseDeNotificaciones {
+
+    private static final BigDecimal GRATIS = new BigDecimal("0.00");
+
+    /** Lo que el proveedor recibio: «envioId|clave». */
+    private final List<String> recibidos = java.util.Collections.synchronizedList(new ArrayList<>());
+    volatile long demora = 0; volatile java.util.Set<UUID> muere = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Lo que vio otra conexion en el momento del envio: «intentos|reservada». */
+    private final List<String> vistoAlEnviar = java.util.Collections.synchronizedList(new ArrayList<>());
+
+    private CU83DespacharLote despacho;
+    private final List<String> disparadores = new ArrayList<>();
+
+    /** Cada conexion nueva entra ya con el rol del servicio: no hay transaccion de afuera donde hacer SET LOCAL. */
+    private static DataSource comoServicio() {
+        var c = BaseDePrueba.contenedor();
+        return new DelegatingDataSource(
+                new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword())) {
+            @Override
+            public Connection getConnection() throws SQLException {
+                Connection conexion = super.getConnection();
+                try (Statement s = conexion.createStatement()) {
+                    s.execute("SET ROLE svc_notificaciones");
+                }
+                return conexion;
+            }
+        };
+    }
+
+    static final class Rev9Muerte extends Error {}
+    java.time.Duration reservaDePrueba = Duration.ofMinutes(2);
+    @BeforeEach
+    void armarDespachoConElRolDelServicio() { despacho = nuevoDespacho(reservaDePrueba); }
+    CU83DespacharLote nuevoDespacho(Duration reserva) {
+        DataSource fuente = comoServicio();
+        DSLContext dslServicio = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        AdaptadorMensajeria proveedor = (codigo, canal, destinatario, envioId, clave) -> {
+            recibidos.add(envioId + "|" + clave);
+            if (demora > 0) { try { Thread.sleep(demora); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
+            if (muere.remove(envioId)) { throw new Rev9Muerte(); }
+            // Otra conexion, en el instante del envio: si la reserva ya se ve, se confirmo ANTES de mandar.
+            vistoAlEnviar.add(String.valueOf(dslFixtura.fetchValue(
+                    "SELECT intentos || '|' || (bloqueada_hasta IS NOT NULL) FROM notificaciones.cola_envio WHERE envio_id = ?",
+                    envioId)));
+            if (envioId.equals(adaptadorRechazaA)) { return new AdaptadorMensajeria.Resultado(false, null, "RECHAZO_REV9"); }
+            return new AdaptadorMensajeria.Resultado(true, "msg-" + envioId, null);
+        };
+        return new CU83DespacharLote(
+                new Datos(dslServicio),
+                new EnvioRepositorio(),
+                new ProveedorRepositorio(),
+                new Outbox("notificaciones"),
+                Reloj.delSistema(),
+                UMBRAL_DE_SALUD,
+                Duration.ofMinutes(60),
+                reserva,
+                reserva.compareTo(Duration.ofSeconds(1)) <= 0 ? Duration.ofMillis(800) : Duration.ofSeconds(2),
+                proveedor,
+                new DataSourceTransactionManager(fuente));
+    }
+
+    @AfterEach
+    void limpiar() {
+        for (String d : disparadores) {
+            dslFixtura.execute("DROP TRIGGER IF EXISTS " + d + " ON notificaciones.envio_notificacion");
+            dslFixtura.execute("DROP TRIGGER IF EXISTS " + d + " ON notificaciones.cola_muerta");
+        }
+        fixtura.limpiar();
+    }
+
+    private static ContextoSesion sistema() {
+        return ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+    }
+
+    private UUID envioEnCola(UUID proveedorId, int maxIntentos) {
+        return envioEnCola(proveedorId, maxIntentos, "OBLIGATORIO");
+    }
+
+    private UUID envioEnCola(UUID proveedorId, int maxIntentos, String particion) { return envioEnCola(proveedorId, maxIntentos, particion, 60); }
+    private UUID envioEnCola(UUID proveedorId, int maxIntentos, String particion, int segundosAtras) {
+        UUID evento = fixtura.evento(
+                "aporte.recordatorio." + UUID.randomUUID().toString().substring(0, 8), "COBRANZA", true, "ALTA");
+        UUID version = fixtura.plantilla("PL-" + UUID.randomUUID().toString().substring(0, 6), evento, "IN_APP", "hola");
+        UUID notificacion = UUID.randomUUID();
+        dslFixtura.execute(
+                """
+                INSERT INTO notificaciones.notificacion
+                    (id, usuario_id, evento_id, prioridad, contexto, clave_deduplicacion, estado,
+                     programada_para, creada_en, correlation_id)
+                VALUES (?, ?, ?, 'ALTA', '{}'::jsonb, ?, 'EN_COLA', now(), now(), gen_random_uuid())
+                """,
+                notificacion,
+                fixtura.usuario(),
+                evento,
+                "dedupe-" + notificacion);
+        UUID envio = UUID.randomUUID();
+        dslFixtura.execute(
+                """
+                INSERT INTO notificaciones.envio_notificacion
+                    (id, notificacion_id, proveedor_id, version_plantilla_id, canal, destinatario,
+                     clave_idempotencia, encolado_en, contenido_enviado, estado, orden, intentos,
+                     max_intentos, costo, moneda)
+                VALUES (?, ?, ?, ?, 'IN_APP', 'app:destino', ?, now(), 'hola', 'PENDIENTE', 1, 0, ?, 0.00, 'BOB')
+                """,
+                envio,
+                notificacion,
+                proveedorId,
+                version,
+                "idem-" + envio,
+                (short) maxIntentos);
+        dslFixtura.execute(
+                """
+                INSERT INTO notificaciones.cola_envio (id, envio_id, particion, disponible_en, intentos)
+                VALUES (gen_random_uuid(), ?, ?, now() - make_interval(secs => ?), 0)
+                """,
+                envio,
+                particion, segundosAtras);
+        return envio;
+    }
+
+    /** El envio cuya fila de envio_notificacion no se deja actualizar. */
+    private void envenenar(UUID envio) {
+        String nombre = "tg_veneno_" + envio.toString().substring(0, 8);
+        dslFixtura.execute("CREATE OR REPLACE FUNCTION public.fn_prueba_veneno() RETURNS trigger LANGUAGE plpgsql AS"
+                + " $$ BEGIN RAISE EXCEPTION 'veneno de prueba: no se puede marcar este envio'; END $$");
+        dslFixtura.execute("CREATE TRIGGER " + nombre + " BEFORE UPDATE ON notificaciones.envio_notificacion"
+                + " FOR EACH ROW WHEN (OLD.id = '" + envio + "'::uuid) EXECUTE FUNCTION public.fn_prueba_veneno()");
+        disparadores.add(nombre);
+    }
+
+    /** Lo que en produccion es esperar el retroceso: lo que quedo en la cola vuelve a estar disponible ya. */
+    private void pasaElTiempo() {
+        dslFixtura.execute("UPDATE notificaciones.cola_envio SET disponible_en = now() - interval '1 minute', bloqueada_hasta = NULL");
+    }
+
+    private int contar(String sql, UUID envio) {
+        return ((Number) dslFixtura.fetchValue(sql, envio)).intValue();
+    }
+
+    private long vecesQueSalio(UUID envio) {
+        return recibidos.stream().filter(r -> r.startsWith(envio + "|")).count();
+    }
+
+
+    private String estado(UUID e) {
+        return "salidas=" + vecesQueSalio(e)
+                + " claves=" + recibidos.stream().filter(r -> r.startsWith(e + "|")).map(r -> r.substring(r.indexOf('|') + 1)).distinct().toList()
+                + " enCola=" + contar("SELECT count(*)::int FROM notificaciones.cola_envio WHERE envio_id = ?", e)
+                + " intentosCola=" + dslFixtura.fetchValue("SELECT max(intentos) FROM notificaciones.cola_envio WHERE envio_id = ?", e)
+                + " colaMuerta=" + contar("SELECT count(*)::int FROM notificaciones.cola_muerta WHERE envio_id = ?", e)
+                + " estadoEnvio=" + dslFixtura.fetchValue("SELECT estado FROM notificaciones.envio_notificacion WHERE id = ?", e);
+    }
+
+    /** A) mi veneno de la primera vuelta, con el veneno PRIMERO en el lote y dos buenos detrás. */
+    @Test
+    void rev9A_venenoPrimeroEnElLote() {
+        UUID p = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        UUID veneno = envioEnCola(p, 3, "OBLIGATORIO", 300);
+        UUID b1 = envioEnCola(p, 3, "OBLIGATORIO", 200);
+        UUID b2 = envioEnCola(p, 3, "OBLIGATORIO", 100);
+        envenenar(veneno);
+        for (int v = 1; v <= 6; v++) {
+            try { System.out.println("REV9A vuelta " + v + ": " + despacho.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()).detalle()); }
+            catch (Throwable t) { System.out.println("REV9A vuelta " + v + ": EXCEPCION " + t); }
+            pasaElTiempo();
+        }
+        System.out.println("REV9A veneno: " + estado(veneno));
+        System.out.println("REV9A bueno1: " + estado(b1));
+        System.out.println("REV9A bueno2: " + estado(b2));
+    }
+
+    /** B) veneno que ni siquiera se deja llevar a cola muerta (falla el INSERT en cola_muerta), primero en el lote. */
+    @Test
+    void rev9B_venenoQueNoEntraEnColaMuerta() {
+        UUID p = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        UUID veneno = envioEnCola(p, 1, "OBLIGATORIO", 300);
+        UUID b1 = envioEnCola(p, 3, "OBLIGATORIO", 100);
+        adaptadorRechazaA = veneno;
+        dslFixtura.execute("CREATE OR REPLACE FUNCTION public.fn_rev9_cm() RETURNS trigger LANGUAGE plpgsql AS"
+                + " $$ BEGIN RAISE EXCEPTION 'rev9: cola_muerta no acepta este envio'; END $$");
+        dslFixtura.execute("CREATE TRIGGER tg_rev9_cm BEFORE INSERT ON notificaciones.cola_muerta FOR EACH ROW WHEN (NEW.envio_id = '"
+                + veneno + "'::uuid) EXECUTE FUNCTION public.fn_rev9_cm()");
+        disparadores.add("tg_rev9_cm");
+        for (int v = 1; v <= 5; v++) {
+            try { System.out.println("REV9B vuelta " + v + ": " + despacho.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()).detalle()); }
+            catch (Throwable t) { System.out.println("REV9B vuelta " + v + ": EXCEPCION " + t.getClass().getSimpleName()); }
+            pasaElTiempo();
+        }
+        System.out.println("REV9B veneno: " + estado(veneno));
+        System.out.println("REV9B bueno1: " + estado(b1));
+    }
+    volatile UUID adaptadorRechazaA;
+
+    /** C) el proceso muere entre el envío y la marca (Error, no RuntimeException: no lo atrapa nadie). */
+    @Test
+    void rev9C_muereEntreEnvioYMarca() {
+        UUID p = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        UUID e = envioEnCola(p, 3);
+        muere.add(e);
+        try { despacho.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()); } catch (Rev9Muerte m) { System.out.println("REV9C vuelta 1: el proceso murió tras enviar"); }
+        System.out.println("REV9C tras la muerte: " + estado(e) + " bloqueada=" + dslFixtura.fetchValue("SELECT bloqueada_hasta IS NOT NULL FROM notificaciones.cola_envio WHERE envio_id = ?", e));
+        System.out.println("REV9C vuelta 2 SIN vencer la reserva: " + despacho.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()).detalle());
+        pasaElTiempo();
+        System.out.println("REV9C vuelta 3 con la reserva vencida: " + despacho.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()).detalle());
+        System.out.println("REV9C final: " + estado(e));
+    }
+
+    /** D) dos despachos concurrentes sobre la misma partición. */
+    @Test
+    void rev9D_dosDespachosConcurrentes() throws Exception {
+        UUID p = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        List<UUID> es = new ArrayList<>();
+        for (int i = 0; i < 6; i++) es.add(envioEnCola(p, 3, "OBLIGATORIO", 100 - i));
+        demora = 150;
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        var f1 = pool.submit(() -> despacho.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()).tomados());
+        var f2 = pool.submit(() -> despacho.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()).tomados());
+        System.out.println("REV9D tomados: hilo1=" + f1.get() + " hilo2=" + f2.get());
+        pool.shutdown();
+        for (UUID e : es) System.out.println("REV9D " + e.toString().substring(0, 8) + ": salidas=" + vecesQueSalio(e));
+    }
+
+    /** E) la reserva vence mientras el mismo lote todavía está enviando (lote lento): ¿otro despacho lo retoma? */
+    @Test
+    void rev9E_reservaVencidaDuranteUnLoteLento() throws Exception {
+        UUID p = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        List<UUID> es = new ArrayList<>();
+        for (int i = 0; i < 5; i++) es.add(envioEnCola(p, 3, "OBLIGATORIO", 100 - i));
+        CU83DespacharLote lento = nuevoDespacho(Duration.ofSeconds(1));
+        demora = 700;
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        var f1 = pool.submit(() -> lento.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()).tomados());
+        Thread.sleep(1600);
+        var f2 = pool.submit(() -> lento.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()).tomados());
+        System.out.println("REV9E tomados: lote1=" + f1.get() + " lote2(1,6 s despues)=" + f2.get());
+        pool.shutdown();
+        for (UUID e : es) System.out.println("REV9E " + e.toString().substring(0, 8) + ": salidas=" + vecesQueSalio(e));
+        System.out.println("REV9E total de salidas=" + recibidos.size() + " para " + es.size() + " envios");
+    }
+
+    /** F) el veneno de B en OBLIGATORIO, ¿corta las demás particiones del trabajo programado? */
+    @Test
+    void rev9F_venenoCortaLasParticionesDelTrabajo() {
+        UUID p = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        UUID veneno = envioEnCola(p, 1, "OBLIGATORIO", 300);
+        adaptadorRechazaA = veneno;
+        dslFixtura.execute("CREATE OR REPLACE FUNCTION public.fn_rev9_cm() RETURNS trigger LANGUAGE plpgsql AS"
+                + " $$ BEGIN RAISE EXCEPTION 'rev9: cola_muerta no acepta este envio'; END $$");
+        dslFixtura.execute("CREATE TRIGGER tg_rev9_cm BEFORE INSERT ON notificaciones.cola_muerta FOR EACH ROW WHEN (NEW.envio_id = '"
+                + veneno + "'::uuid) EXECUTE FUNCTION public.fn_rev9_cm()");
+        disparadores.add("tg_rev9_cm");
+        var trabajo = new DespachoDeLaCola(despacho, 10, Duration.ofSeconds(2), Duration.ofMinutes(2));
+        try { trabajo.despachar(); System.out.println("REV9F vuelta 1: ok"); } catch (Throwable t) { System.out.println("REV9F vuelta 1: EXCEPCION " + t.getClass().getSimpleName()); }
+        pasaElTiempo();
+        UUID masivo = envioEnCola(p, 3, "MASIVO", 10);
+        UUID transaccional = envioEnCola(p, 3, "TRANSACCIONAL", 10);
+        for (int v = 2; v <= 4; v++) {
+            try { trabajo.despachar(); System.out.println("REV9F vuelta " + v + ": ok"); } catch (Throwable t) { System.out.println("REV9F vuelta " + v + ": EXCEPCION " + t.getClass().getSimpleName()); }
+            pasaElTiempo();
+        }
+        System.out.println("REV9F veneno: " + estado(veneno));
+        System.out.println("REV9F transaccional: " + estado(transaccional));
+        System.out.println("REV9F masivo: " + estado(masivo));
+    }
+
+    /** G) mismo veneno; un envío SANO en la misma partición, tomado en el mismo lote detrás del veneno. */
+    @Test
+    void rev9G_elSanoDetrasDelVenenoGastaIntentosSinSalir() {
+        UUID p = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        UUID veneno = envioEnCola(p, 1, "OBLIGATORIO", 300);
+        adaptadorRechazaA = veneno;
+        dslFixtura.execute("CREATE OR REPLACE FUNCTION public.fn_rev9_cm() RETURNS trigger LANGUAGE plpgsql AS"
+                + " $$ BEGIN RAISE EXCEPTION 'rev9: cola_muerta no acepta este envio'; END $$");
+        dslFixtura.execute("CREATE TRIGGER tg_rev9_cm BEFORE INSERT ON notificaciones.cola_muerta FOR EACH ROW WHEN (NEW.envio_id = '"
+                + veneno + "'::uuid) EXECUTE FUNCTION public.fn_rev9_cm()");
+        disparadores.add("tg_rev9_cm");
+        try { despacho.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()); } catch (Throwable t) { }
+        pasaElTiempo();
+        UUID sano = envioEnCola(p, 3, "OBLIGATORIO", 10);
+        for (int v = 2; v <= 6; v++) {
+            try { System.out.println("REV9G vuelta " + v + ": " + despacho.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()).detalle()); }
+            catch (Throwable t) { System.out.println("REV9G vuelta " + v + ": EXCEPCION " + t.getClass().getSimpleName()); }
+            pasaElTiempo();
+        }
+        System.out.println("REV9G veneno: " + estado(veneno));
+        System.out.println("REV9G sano: " + estado(sano));
+    }
+
+    /** H) proveedor más lento que el tiempo máximo (2,5 s > 2 s): ¿cuántas veces recibe el mismo mensaje? */
+    @Test
+    void rev9H_proveedorMasLentoQueElTiempoMaximo() {
+        UUID p = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        UUID e = envioEnCola(p, 3);
+        demora = 2500;
+        for (int v = 1; v <= 4; v++) {
+            System.out.println("REV9H vuelta " + v + ": " + despacho.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema()).detalle());
+            pasaElTiempo();
+        }
+        System.out.println("REV9H final: " + estado(e));
+    }
+}

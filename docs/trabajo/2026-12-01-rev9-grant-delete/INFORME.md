@@ -1,5 +1,7 @@
 # Informe de revisión — `claude/mvp-ejec9-grant-delete` (B-08, cabeza `711afde2`) vs `origin/dev`
 
+> **VEREDICTO 3.ª PASADA (fd5b6edc / 91442aad): APROBADO** — R9-07, R9-08, R9-09 cerrados; quedan 3 Baja (R9-10..R9-12). Ver «Tercera pasada» al final.
+>
 > **VEREDICTO 2.ª VUELTA (86e6e903): CAMBIOS REQUERIDOS (menores)** — R9-01..R9-05 cerrados, R9-06 aceptado; nuevos: 0 Bloqueante · 0 Alta · 3 Media (R9-07, R9-08, R9-09). Ver «Segunda vuelta» al final.
 >
 > **VEREDICTO 1.ª VUELTA (711afde2): CAMBIOS REQUERIDOS.** 0 Bloqueante · 2 Alta · 2 Media · 2 Baja.
@@ -395,3 +397,107 @@ causa no demostrada, solo acotada. Log: `r9b-regresion-conjunta-compile-fail.log
 - Deduplicación real por `clave_idempotencia` en un proveedor: no existe adaptador real.
 - `DespachoDeLaCola` encendido dentro del servicio levantado (Spring + ShedLock reales): no ejercitado; solo invocado
   directamente en pruebas.
+
+---
+
+# Tercera pasada — ejec9 @ `fd5b6edc` (código `91442aad`, desde `86e6e903`)
+
+> **VEREDICTO 3.ª PASADA: APROBADO.** R9-07, R9-08 y R9-09 cerrados con mis propias pruebas adversarias re-ejecutadas
+> contra el código nuevo. No queda nada Media o superior. Quedan 3 observaciones **Baja** (no bloquean).
+
+Worktree aparte (`../rev9-wt`, detached en `fd5b6edc`). Pruebas adversarias de la 2.ª vuelta adaptadas a los
+constructores nuevos (más un caso H) en `evidencia/r9c-CU83Rev9AdversarioTest.java.txt` (temporal, retirada).
+
+| Ítem | Veredicto | Evidencia |
+|---|---|---|
+| R9-08 historia del puntaje inmutable | **PASS** | `r9c-historia-puntaje-psql.txt` |
+| R9-07 INSERT en cola muerta fallido (B, F, G) | **PASS** | `r9c-cu83-adversario.txt` |
+| R9-09 proveedor lento con reserva vencida (E) | **PASS** — 5 salidas para 5 envíos | ídem |
+| No regresión de A (veneno) y D (concurrencia) | **PASS** | ídem |
+| Aplicar ×2: base `dev` acumulada, base `86e6e903`, base nueva; deriva | **PASS** (una corrida falló por datos míos, ver abajo) | `r9c-aplicar-x2.txt` |
+| `ci_pasos.sh` | **PASS** — `FALLOS: ninguno`, 15/15 `exit=0` | `r9c-ci-pasos.txt` |
+| Regresión 4 módulos `--rerun-tasks`, en serie | **PASS** — 1.117 tests, 0 fallos, 0 saltados | `r9c-regresion.txt` |
+
+## §3.1 R9-08 (`r9c-historia-puntaje-psql.txt`)
+
+```text
+==== svc_transparencia con app.rol=BACKOFFICE   (idéntico con sistema y CUMPLIMIENTO)
+-- a) UPDATE del puntaje CERRADO (nivel, modelo_version)
+ERROR:  R-REP-02: el puntaje dddddddd-… ya cerró su vigencia; la historia no se reescribe
+-- b) UPDATE del valor_crudo del componente (12 -> 99)
+ERROR:  permission denied for table componente_score
+-- c) UPDATE del VIGENTE: cambiar nivel
+ERROR:  R-REP-02: del puntaje vigente eeeeeeee-… solo se puede cerrar la vigencia
+-- d) UPDATE del VIGENTE: solo cerrar vigencia (lo que hace CU-71) -> debe pasar
+UPDATE 1
+-- e) DELETE del puntaje cerrado
+ERROR:  permission denied for table puntaje_reputacion
+==== dueño de la base (sin rol de app): el disparador también lo frena
+ERROR:  R-REP-02: el puntaje dddddddd-… ya cerró su vigencia; la historia no se reescribe
+ERROR:  R-AUD-01: componente_score es append-only; corrija con el movimiento inverso
+-- estado final: BASICO | v1 | 12.0000   (sin cambios)
+```
+El único `UPDATE` del código sobre la tabla es `cerrarVigencia` (`ReputacionRepositorio.java:203`), que es el caso (d).
+
+## §3.2 R9-07 / R9-09 (`r9c-cu83-adversario.txt`)
+
+```text
+B) veneno (1 intento, rechazado, cola_muerta no lo acepta) + bueno:
+REV9B vuelta 1..5: el veneno queda en ERROR_AL_REGISTRAR, sin excepción hacia afuera
+REV9B bueno1: salidas=1 estadoEnvio=ENVIADO
+F) mismo veneno en OBLIGATORIO, trabajo de 4 particiones:
+REV9F vuelta 1..4: ok
+REV9F transaccional: salidas=1 ENVIADO · REV9F masivo: salidas=1 ENVIADO
+G) envío sano en el MISMO lote, detrás del veneno:
+REV9G sano: salidas=1 intentosCola=null estadoEnvio=ENVIADO       (antes: salidas=0, intentos=5)
+E) reserva 1 s, proveedor 700 ms (tiempo máximo 800 ms), segundo despacho 1,6 s después:
+REV9E tomados: lote1=5 lote2=2 · total de salidas=5 para 5 envios   (antes: 9)
+A) veneno primero + 2 buenos: veneno salidas=3 (una clave) → colaMuerta=1; buenos 1 y 1
+D) dos despachos concurrentes: hilo1=0 hilo2=6, cada envío salidas=1
+H) proveedor MÁS LENTO que el tiempo máximo (2,5 s > 2 s):
+REV9H vuelta 1..2: EN_COLA (TIEMPO_AGOTADO) · vuelta 3: COLA_MUERTA
+REV9H final: salidas=3 claves=[una sola] colaMuerta=1 estadoEnvio=FALLIDO
+```
+Mecanismo verificado en el código: el intento se cuenta al **reclamar** cada envío con la marca del lote
+(`EnvioRepositorio.reclamar`, condición `bloqueada_hasta = reservaDelLote` en el `UPDATE`); cada envío y cada partición
+van en su propio `try` (`CU83DespacharLote.ejecutar`, `DespachoDeLaCola.despachar`); el proveedor se corta a
+`tiempo-maximo-del-proveedor: PT2S`; el arranque falla si `reserva ≤ tiempo máximo`, si `4 × tanda × tiempo máximo >
+PT5M` o si `tanda × tiempo máximo > reserva` (`tanda: 30` → 240 s y 60 s).
+El caso C de la 2.ª vuelta (muerte del proceso con un `Error` en el adaptador) ya no simula una muerte: ahora el
+`Error` ocurre en el hilo de la llamada y vuelve como `ExecutionException` (rechazo). La muerte real queda cubierta por
+la reserva propia del reclamo (PT2M > PT2S) y la misma clave al retomarlo; no la ejercité de nuevo.
+
+## §3.3 Aplicación ×2 (`r9c-aplicar-x2.txt`)
+
+Base `r9_dev` (dev + 711afde2 + 86e6e903 aplicados encima) y base nueva: 2 × EXIT=0 cada una. Base `r9b_n2`
+(86e6e903): la primera corrida dio `EXIT=3` por `fk_puntaje_reputacion_modelo_id`. Causa: **datos míos** — la fixture
+de la 2.ª vuelta insertada con `session_replication_role=replica` y un `modelo_id` inexistente (clase DATA, no producto).
+Borrada la fixture, 2 × EXIT=0. En las tres: `componente_score` sin UPDATE, `tg_puntaje_historia_inmutable` y
+`tg_componente_score_append_only` presentes, DELETE de `svc_*` solo en `borrador_onboarding`, `rol_permiso`,
+`cola_envio`. Regenerar: `EXIT=0 cambios=0`.
+
+## §3.4 Regresión (`r9c-regresion.txt`)
+
+```text
+notificaciones test 27 · integrationTest 88    identidad test 155 · integrationTest 312
+transparencia  test 27 · integrationTest 156   cumplimiento test 16 · integrationTest 336
+TOTAL tests=1117 fallos=0 saltados=0   (cada módulo --rerun-tasks EXIT=0, en serie)
+  CU83VenenoRolRealTest 6/6 · CU83DespachoDeLaColaTest 2/2 · CU71RecalcularRolRealTest 5/5 · CU71RechazosTest 4/4
+```
+
+## Observaciones Baja (no bloquean el APROBADO)
+
+- **R9-10 · Baja · Un envío que nunca entra en cola muerta queda en `cola_envio` para siempre.** (B/G: `intentos`
+  sube sin tope —5, 6— y cada vuelta lo reintenta registrar). Ya no envía ni perjudica a otros, pero solo deja un
+  `LOG.warn`; no hay alarma. Sugerencia: métrica o alerta sobre `cola_envio.intentos > max_intentos`.
+- **R9-11 · Baja · Tiempo agotado ≠ no enviado.** (H) `llamada.cancel(true)` no detiene la llamada en curso
+  (`CompletableFuture` no interrumpe la tarea); el proveedor recibió el mensaje 3 veces (misma clave) y el envío
+  terminó `FALLIDO` en cola muerta aunque el proveedor pudo haberlo entregado. Correcto **solo si** el proveedor
+  deduplica por clave; documentarlo como requisito del adaptador real.
+- **R9-12 · Baja · `tg_puntaje_historia_inmutable` también bloquea el `ON UPDATE CASCADE`** de
+  `fk_puntaje_reputacion_modelo_id`/`usuario_id` (`sql/20_claves/06_transparencia_reputacion.sql:90,95`). Hoy
+  nadie cambia esos UUID; si algún día se hace, fallará. Dejarlo dicho en la restricción.
+
+## No cubierto (3.ª pasada)
+- Muerte real del proceso entre envío y marca (ver §3.2); `DespachoDeLaCola` encendido con Spring + ShedLock reales;
+  la validación de arranque se leyó y la cubre `CU83DespachoDeLaColaTest`, no la ejercité aparte.

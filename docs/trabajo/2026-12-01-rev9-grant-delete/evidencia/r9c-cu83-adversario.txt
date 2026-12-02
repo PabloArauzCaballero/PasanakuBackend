@@ -1,0 +1,55 @@
+(worktree fd5b6edc / código 91442aad; arnés de ejec9 con rol svc_notificaciones; prueba temporal NO versionada; las pruebas imprimen, no afirman)
+$ ./gradlew :servicios:notificaciones:integrationTest --rerun --tests "*CU83Rev9AdversarioTest"  -> BUILD SUCCESSFUL EXIT=0
+REV9F vuelta 1: ok
+REV9F vuelta 2: ok
+REV9F vuelta 3: ok
+REV9F vuelta 4: ok
+REV9F veneno: salidas=1 claves=[idem-964cb7f0-4f41-428f-913d-aee6696f80ea] enCola=1 intentosCola=4 colaMuerta=0 estadoEnvio=PENDIENTE
+REV9F transaccional: salidas=1 claves=[idem-c3c5088e-2442-48d6-94d1-1139142bc512] enCola=0 intentosCola=null colaMuerta=0 estadoEnvio=ENVIADO
+REV9F masivo: salidas=1 claves=[idem-04d90825-30f2-44e7-9ab6-9fd8a1fb07cd] enCola=0 intentosCola=null colaMuerta=0 estadoEnvio=ENVIADO
+REV9E tomados: lote1=5 lote2(1,6 s despues)=2
+REV9E e04011bf: salidas=1
+REV9E 26547541: salidas=1
+REV9E a3c46c9c: salidas=1
+REV9E b46e6d31: salidas=1
+REV9E 0bc7de2d: salidas=1
+REV9E total de salidas=5 para 5 envios
+REV9G vuelta 2: [Detalle[envioId=1747290c-9ed5-4bd3-b6b7-6b3e9f258f0c, proveedorCodigo=null, estado=ERROR_AL_REGISTRAR, intentos=2], Detalle[envioId=f00ef98f-e5f6-4e5b-9d56-024ec5aa3f01, proveedorCodigo=SANO, estado=ENVIADO, intentos=1]]
+REV9G vuelta 3: [Detalle[envioId=1747290c-9ed5-4bd3-b6b7-6b3e9f258f0c, proveedorCodigo=null, estado=ERROR_AL_REGISTRAR, intentos=3]]
+REV9G vuelta 4: [Detalle[envioId=1747290c-9ed5-4bd3-b6b7-6b3e9f258f0c, proveedorCodigo=null, estado=ERROR_AL_REGISTRAR, intentos=4]]
+REV9G vuelta 5: [Detalle[envioId=1747290c-9ed5-4bd3-b6b7-6b3e9f258f0c, proveedorCodigo=null, estado=ERROR_AL_REGISTRAR, intentos=5]]
+REV9G vuelta 6: [Detalle[envioId=1747290c-9ed5-4bd3-b6b7-6b3e9f258f0c, proveedorCodigo=null, estado=ERROR_AL_REGISTRAR, intentos=6]]
+REV9G veneno: salidas=1 claves=[idem-1747290c-9ed5-4bd3-b6b7-6b3e9f258f0c] enCola=1 intentosCola=6 colaMuerta=0 estadoEnvio=PENDIENTE
+REV9G sano: salidas=1 claves=[idem-f00ef98f-e5f6-4e5b-9d56-024ec5aa3f01] enCola=0 intentosCola=null colaMuerta=0 estadoEnvio=ENVIADO
+REV9C tras la muerte: salidas=1 claves=[idem-e464af2e-9c23-4cb2-ae1d-28aece49f6a1] enCola=1 intentosCola=1 colaMuerta=0 estadoEnvio=PENDIENTE bloqueada=false
+REV9C vuelta 2 SIN vencer la reserva: []
+REV9C vuelta 3 con la reserva vencida: [Detalle[envioId=e464af2e-9c23-4cb2-ae1d-28aece49f6a1, proveedorCodigo=SANO, estado=ENVIADO, intentos=2]]
+REV9C final: salidas=2 claves=[idem-e464af2e-9c23-4cb2-ae1d-28aece49f6a1] enCola=0 intentosCola=null colaMuerta=0 estadoEnvio=ENVIADO
+REV9H vuelta 1: [Detalle[envioId=863940c4-5edf-4fc2-9224-991d19d76f82, proveedorCodigo=SANO, estado=EN_COLA, intentos=1]]
+REV9H vuelta 2: [Detalle[envioId=863940c4-5edf-4fc2-9224-991d19d76f82, proveedorCodigo=SANO, estado=EN_COLA, intentos=2]]
+REV9H vuelta 3: [Detalle[envioId=863940c4-5edf-4fc2-9224-991d19d76f82, proveedorCodigo=SANO, estado=COLA_MUERTA, intentos=3]]
+REV9H vuelta 4: []
+REV9H final: salidas=3 claves=[idem-863940c4-5edf-4fc2-9224-991d19d76f82] enCola=0 intentosCola=null colaMuerta=1 estadoEnvio=FALLIDO
+REV9D tomados: hilo1=0 hilo2=6
+REV9D ceedab3c: salidas=1
+REV9D 741ec979: salidas=1
+REV9D a83b2a39: salidas=1
+REV9D 589b102d: salidas=1
+REV9D 7e103e51: salidas=1
+REV9D bd67fcfe: salidas=1
+REV9A vuelta 1: [Detalle[envioId=f62736b9-b2b9-49ef-8207-17f2713174c4, proveedorCodigo=null, estado=ERROR_AL_REGISTRAR, intentos=1], Detalle[envioId=0f5f988f-d185-469c-b272-8c15b45b0961, proveedorCodigo=SANO, estado=ENVIADO, intentos=1], Detalle[envioId=244854f6-67cd-479c-b78d-4ab2dd6d1b7f, proveedorCodigo=SANO, estado=ENVIADO, intentos=1]]
+REV9A vuelta 2: [Detalle[envioId=f62736b9-b2b9-49ef-8207-17f2713174c4, proveedorCodigo=null, estado=ERROR_AL_REGISTRAR, intentos=2]]
+REV9A vuelta 3: [Detalle[envioId=f62736b9-b2b9-49ef-8207-17f2713174c4, proveedorCodigo=null, estado=ERROR_AL_REGISTRAR, intentos=3]]
+REV9A vuelta 4: [Detalle[envioId=f62736b9-b2b9-49ef-8207-17f2713174c4, proveedorCodigo=null, estado=COLA_MUERTA, intentos=4]]
+REV9A vuelta 5: []
+REV9A vuelta 6: []
+REV9A veneno: salidas=3 claves=[idem-f62736b9-b2b9-49ef-8207-17f2713174c4] enCola=0 intentosCola=null colaMuerta=1 estadoEnvio=PENDIENTE
+REV9A bueno1: salidas=1 claves=[idem-0f5f988f-d185-469c-b272-8c15b45b0961] enCola=0 intentosCola=null colaMuerta=0 estadoEnvio=ENVIADO
+REV9A bueno2: salidas=1 claves=[idem-244854f6-67cd-479c-b78d-4ab2dd6d1b7f] enCola=0 intentosCola=null colaMuerta=0 estadoEnvio=ENVIADO
+REV9B vuelta 1: [Detalle[envioId=235e12a6-1fd2-498a-af05-81e014a79e4d, proveedorCodigo=null, estado=ERROR_AL_REGISTRAR, intentos=1], Detalle[envioId=e9207713-e1a7-4275-8b5f-de0742e62768, proveedorCodigo=SANO, estado=ENVIADO, intentos=1]]
+REV9B vuelta 2: [Detalle[envioId=235e12a6-1fd2-498a-af05-81e014a79e4d, proveedorCodigo=null, estado=ERROR_AL_REGISTRAR, intentos=2]]
+REV9B vuelta 3: [Detalle[envioId=235e12a6-1fd2-498a-af05-81e014a79e4d, proveedorCodigo=null, estado=ERROR_AL_REGISTRAR, intentos=3]]
+REV9B vuelta 4: [Detalle[envioId=235e12a6-1fd2-498a-af05-81e014a79e4d, proveedorCodigo=null, estado=ERROR_AL_REGISTRAR, intentos=4]]
+REV9B vuelta 5: [Detalle[envioId=235e12a6-1fd2-498a-af05-81e014a79e4d, proveedorCodigo=null, estado=ERROR_AL_REGISTRAR, intentos=5]]
+REV9B veneno: salidas=1 claves=[idem-235e12a6-1fd2-498a-af05-81e014a79e4d] enCola=1 intentosCola=5 colaMuerta=0 estadoEnvio=PENDIENTE
+REV9B bueno1: salidas=1 claves=[idem-e9207713-e1a7-4275-8b5f-de0742e62768] enCola=0 intentosCola=null colaMuerta=0 estadoEnvio=ENVIADO

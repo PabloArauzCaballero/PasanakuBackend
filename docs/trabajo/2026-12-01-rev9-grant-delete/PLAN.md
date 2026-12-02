@@ -41,3 +41,15 @@
 | H2.S1.M4 | R9-03/R9-04/R9-06 | guardia aborta con NO_BORRABLES; snapshot sin UPDATE | mutación + psql | HECHO |
 | H2.S1.M5 | Aplicar ×2, deriva, ci_pasos.sh, regresión --rerun-tasks | EXIT=0 | salidas | HECHO |
 | H2.S1.M6 | Informe + push + mensaje | remoto | git push | HECHO |
+
+## H3 — Tercera pasada (ejec9 @ fd5b6edc, código 91442aad)
+**CA:** R9-07, R9-08, R9-09 re-ejercitados con mis pruebas adversarias; ci_pasos.sh y regresión --rerun-tasks con salida.
+**DoD:** sección «Tercera pasada» + push + mensaje ≤6 líneas. **Estado:** HECHO
+
+| ID | Microtarea | DoD | Estado |
+|---|---|---|---|
+| H3.S1.M1 | R9-08: reescritura 12→99 con BACKOFFICE/sistema rechazada | psql | HECHO |
+| H3.S1.M2 | R9-07: INSERT en cola muerta fallido (B/F/G) | prueba adversaria | HECHO |
+| H3.S1.M3 | R9-09: proveedor lento con reserva corta → 1 envío por mensaje | prueba adversaria (E) | HECHO |
+| H3.S1.M4 | Aplicar ×2, deriva, ci_pasos.sh, regresión --rerun-tasks | salidas | HECHO |
+| H3.S1.M5 | Informe + push + mensaje | git push | HECHO |
