@@ -1,0 +1,29 @@
+# Segunda vuelta · base descartable local PG 16.15 (db rev7b), datos SINTÉTICOS
+$ esquema origin/dev @da44e755
+exit=0
+$ fila sintética de un cierre previo
+INSERT 0 1
+INSERT 0 1
+$ esquema EJEC-7 @845f4682 (1ª)
+exit=0
+psql:15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+$ esquema EJEC-7 @845f4682 (2ª, idempotencia)
+exit=0
+   fecha    | total_recaudado | moneda | nula 
+------------+-----------------+--------+------
+ 2026-11-30 |         1000.00 |        | t
+(1 row)
+
+         conname         | convalidated |                                pg_get_constraintdef                                
+-------------------------+--------------+------------------------------------------------------------------------------------
+ ck_cierre_diario_moneda | t            | CHECK (((moneda IS NULL) OR (moneda = ANY (ARRAY['BOB'::bpchar, 'USD'::bpchar]))))
+(1 row)
+
+$ inválidos y válidos contra la base
+moneda='XYZ' → ck_cierre_diario_moneda
+moneda='bob' → ck_cierre_diario_moneda
+moneda='EUR' → ck_cierre_diario_moneda
+moneda='USD' → ROLLBACK
+moneda='BOB' → ROLLBACK
+moneda=NULL → ROLLBACK

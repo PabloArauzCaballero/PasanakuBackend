@@ -1,6 +1,10 @@
 # INFORME — REV-7 · Revisión ultra estricta de EJEC-7 (importe con moneda en nucleo-financiero)
 
-> **VEREDICTO GLOBAL: FAIL — la rama NO es integrable tal como está.** El código de producto es correcto
+> **SEGUNDA VUELTA (2026-12-02, cabeza `845f4682`): PASS con observaciones.** R7-01..R7-11 cerrados y re-verificados
+> en esta sesión. Abierto: **0 Bloqueante · 0 Alta · 0 Media**; 1 observación preexistente fuera de alcance (R7-05b) y
+> 2 Info. Detalle en [§ Segunda vuelta](#segunda-vuelta--845f4682). La primera vuelta queda abajo sin editar.
+
+> **PRIMERA VUELTA (cabeza `2119b2aa`) — VEREDICTO GLOBAL: FAIL — la rama NO es integrable tal como está.** El código de producto es correcto
 > (738/738 reproducido, 4/4 mutantes muertos, esquema idempotente, JOIN sano), pero **4 pasos de CI quedan en
 > rojo** y **3 de ellos no están declarados** en el REPORTE de EJEC-7, que además afirma «verificadores exit 0».
 > Hallazgos: **Bloqueante 0 · Alta 4 · Media 2 · Baja 3 · Info 2.**
@@ -226,3 +230,81 @@ antes del merge, R7-05.
 - Integración real con `aportes` (los tests usan el doble `AportesDoble`, igual que EJEC-7).
 - El 500 por `Moneda.valueOf` con un valor inválido no se ejercitó por HTTP (R7-05).
 - Despliegue en TEST y comportamiento de la UI del backoffice.
+
+---
+
+## Segunda vuelta · `845f4682`
+
+- Revisado: `git diff 2119b2aa 845f4682` (3 commits: `5cd486c4`, `65aae0d7`, `845f4682`; 26 archivos, +417/−22).
+  Fuera de docs de trabajo, el cambio toca solo: `docs/Restricciones.md` (+CHECK en R-BIL-29) → `sql/40_reglas/restricciones.sql`
+  (regenerado), `docs/CasosDeUso/CU-14 …md` (+1 criterio), `docs/catalogo-de-datos.md` + `catalogo-datos.json` +
+  `catalogo-operaciones.json` + `apps/backoffice/…/operaciones.json` (regenerados), 2 ejemplos del simulado (+`moneda`),
+  `CierreDiarioDesdeContabilidad.java` (mensaje) y `CU51RechazosTest.java` (+1 test). Ningún cambio de lógica nuevo.
+- Todo re-ejecutado en esta sesión con la cabeza `845f4682` en un checkout de `HEAD` separado (detached).
+  Salidas literales en `evidencia/segunda-vuelta/`.
+
+### Estado de cada hallazgo
+
+| ID | Antes | Ahora | Reproducción (esta sesión) |
+|---|---|---|---|
+| R7-01 catálogo de operaciones | FAIL | **CERRADO** | `generar_catalogo_operaciones.py` + diff de los 3 catálogos → exit 0 (`S2-ci-python.txt`) |
+| R7-02 criterio CU-14 USD | FAIL | **CERRADO** | `verificar_criterios.py` → exit 0 «Sin divergencias» |
+| R7-03 catálogo de datos (6i) | FAIL | **CERRADO** | narrativas exit 0 · `test_catalogo_de_datos` exit 0 · `catalogo_de_datos.py --escribir` + diff → exit 0 |
+| R7-04 ejemplos del simulado | FAIL | **CERRADO** | vitest real `@aportaya/simulado test:front` **427/427** (`S2-simulado-vitest.txt`); arnés ajv 8/8 PASS; backoffice typecheck exit 0 y `test:front` **200 archivos, 1434/1434** (`S2-backoffice.txt`) |
+| R7-05 CHECK de dominio | FAIL | **CERRADO** | Base real: `ck_cierre_diario_moneda` presente y `convalidated = t`; `XYZ`, `bob`, `EUR` → rechazados; `BOB`, `USD`, `NULL` → aceptados (`S2-esquema.txt`). Test nuevo `CU51RechazosTest.rechazaMonedaFueraDeDominio` en verde, y **muere** si se quita la CHECK (mutante M5, `S2-mutante-check.txt`) |
+| R7-05b `transaccion_billetera.moneda` sin CHECK | — | **OBSERVACIÓN (preexistente, fuera de alcance)** | Registrada por EJEC-7 en Riesgos para el dueño de M10. `Moneda.valueOf` en reversos (`ConsultarTesoreria.java:92`) daría 500 con un valor fuera de dominio. Sugerido: `ck_transaccion_billetera_moneda` y `ck_cuenta_billetera_moneda` en un trabajo propio |
+| R7-06 reporte vs evidencia | FAIL | **CERRADO** | El REPORTE nuevo lista los pasos de CI uno por uno, cada uno con su salida; los que yo reproduje coinciden |
+| R7-07 evidencia de esquema | Baja | **CERRADO** | Re-probado aquí: dev → fila previa (FK activas) → rama ×2, exit 0 / exit 0; la fila previa queda con `moneda` NULL |
+| R7-08 mensaje AP-CU51-07 | Baja | **CERRADO** | Diff: «…guarda una sola moneda por dia»; regresión en verde |
+| R7-09 reversibilidad | Baja | **CERRADO** | REPORTE §Riesgos: orden de vuelta (código → `DROP CONSTRAINT` → `DROP COLUMN` por el generador) |
+| R7-10 `@NotNull` Java / enum Dart cerrado | Info | **Registrado** (sin cambio, correcto para Info) | — |
+| R7-11 texto contradictorio H1.S2.M1 | Info | **CERRADO** | `H1.S2.M1-clientes.txt` corregido |
+
+### Pasos de CI reproducidos (mismos comandos que `.github/workflows/ci.yml`)
+
+| Paso | Resultado |
+|---|---|
+| 5 · `generar_ddl.py` + `git diff --exit-code -- sql/` | exit 0 |
+| `boveda-y-esquema.yml` · `generar_ddl.py` + `generar_semillas.py` + diff `sql/` | exit 0 |
+| 6 / 6b / 6c / 6g / 6d / 6f / 6j (`verificar_boveda`, `_seguridad`, `_carriles`, `_maqueta`, `_criterios`, `_pruebas_web`, `validar_flujos`) | exit 0 ×7 |
+| 6i · catálogo de datos | exit 0 |
+| Postman sin divergencia | exit 0 |
+| Catálogo de operaciones sin divergencia | exit 0 |
+| 12 · `generateOpenApiClients --no-parallel --no-build-cache` + 3 comprobaciones | exit 0 |
+| f0c · `yarn install --immutable` (con `COREPACK_NPM_REGISTRY`: `repo.yarnpkg.com` da 403 en la red de la sesión) | exit 0 |
+| f0d · `tokens build` + `simulado build` | exit 0 |
+| f1 · typecheck `@aportaya/backoffice` | exit 0 |
+| f2 · `test:front` `@aportaya/simulado` 427/427 · `@aportaya/backoffice` 1434/1434 | exit 0 |
+| Regresión del servicio: test 109 · webTest 113 · integrationTest **517** (+1 por R7-05) = **739/739**, 0 skip | exit 0 (`S2-regresion.txt`) |
+| Árbol tras todos los generadores | limpio (solo se excluyen artefactos sin seguimiento en git; ver abajo) |
+
+### Pregunta de la orquestadora: ¿BOB/USD tiene procedencia o es un catálogo inventado? (regla 97.4)
+
+**Tiene procedencia; no es un catálogo inventado ni paralelo.** Los códigos son ISO-4217 (estándar público). El dominio
+cerrado `{BOB, USD}` ya existía y no lo introduce EJEC-7: enum `Moneda` en
+`plataforma/comun-dominio/src/main/java/bo/aportaya/plataforma/dominio/Moneda.java` (decisión registrada en
+`docs/Arquitectura/ADR-019 Dinero con BigDecimal.md:50`), los `enum: [BOB, USD]` de los contratos y las 5 CHECK
+hermanas de R-BIL-29 (`ck_reembolso_moneda`, `ck_disputa_pago_moneda`, `ck_conciliacion_moneda`,
+`ck_excepcion_conciliacion_moneda`, `ck_extracto_bancario_moneda`), además de `ck_desbloqueo_etapa_moneda`. EJEC-7
+reutiliza la lista existente en lugar de crear una nueva (97.4.6). Observación preexistente, no atribuible a EJEC-7:
+la lista está repetida como literal en cada CHECK en lugar de una tabla de catálogo codificada (97.4.7). Si se quiere
+corregir, es un trabajo transversal del modelo.
+
+### Observaciones de esta vuelta (Info, no bloquean)
+
+- **R7-12 · Info:** sigue sin haber invariante en base que impida un cierre **nuevo** con importes ≠ 0 y `moneda` NULL. Hoy lo impide el
+  constructor de `EntradaCierre`, que es el único camino de escritura. EJEC-7 lo declara, y su razón para no usar `NOT VALID` es
+  correcta: PostgreSQL valida la fila nueva en cada `UPDATE`, y `cierre_diario` admite `UPDATE` de `cuadrado`/`reabierto_en`.
+  Alternativa a evaluar antes del backfill: una CHECK con fecha de corte,
+  `moneda IS NOT NULL OR (total_recaudado = 0 AND total_conciliado = 0 AND total_excepciones = 0) OR cerrado_en < '<fecha de despliegue 1.6.0>'`.
+- **R7-13 · Info (ajeno a EJEC-7):** `generateOpenApiClients` reescribe los barriles Dart de `aportes`, `cumplimiento`,
+  `garantia`, `identidad`, `notificaciones` y `tarifas` (barriles commiteados desactualizados en `dev`; el de
+  nucleo-financiero queda limpio). `simulado build` crea `ejemplos/aportes/emitirAvisoDePagoSimulado.json`, que no está en
+  git (también ajeno). Ningún paso de CI compara esos archivos. Los revertí en el árbol.
+
+### No cubierto (segunda vuelta)
+
+- La parte Flutter de f2 y `diseno-flutter`/`movil` build: no hay `flutter`/`dart` en el contenedor. Riesgo bajo: no hay
+  consumidor Dart de `CierreDiarioEnLista`/`ReversoEnLista` (grep = 0).
+- E2E del backoffice y despliegue en TEST.
+- La integración real con `aportes` sigue contra el doble `AportesDoble`.

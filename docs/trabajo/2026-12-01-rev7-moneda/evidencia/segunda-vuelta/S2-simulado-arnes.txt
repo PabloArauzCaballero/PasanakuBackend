@@ -1,0 +1,15 @@
+$ boveda-y-esquema.yml · generar_ddl.py + generar_semillas.py + git diff --quiet -- sql/
+gen exit=0
+diff exit=0
+
+$ arnés ajv (réplica de ejemplos-contra-esquema.spec.ts) · @845f4682
+listarCierresDiarios/ok (200): PASS
+listarCierresDiarios/vacio (200): PASS
+listarCierresDiarios/adverso (200): PASS
+listarCierresDiarios/rechazo (422): PASS
+listarReversos/ok (200): PASS
+listarReversos/vacio (200): PASS
+listarReversos/adverso (200): PASS
+listarReversos/rechazo (422): PASS
+fallos=0
+exit=0

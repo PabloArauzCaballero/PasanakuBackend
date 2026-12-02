@@ -1,0 +1,7 @@
+=== M5 · sin ck_cierre_diario_moneda en sql/40_reglas/restricciones.sql
+-  ADD CONSTRAINT ck_cierre_diario_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
++  ADD COLUMN IF NOT EXISTS moneda CHAR(3);
+gradle exit=1
+integrationTest tests= 5 failures= 1 errors= 0 skipped= 0
+   FAIL bo.aportaya.nucleofinanciero.CU51RechazosTest :: invalido EJEC-7: la base rechaza una moneda fuera de dominio en cierre_diario (ck_cierre_diario_moneda, R-BIL-29)
+sucios tras revertir: 0

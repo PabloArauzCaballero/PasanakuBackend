@@ -1,6 +1,6 @@
 # Reporte — REV-7 · Revisión de EJEC-7 (importe con moneda)
 
-> **AVANCE: 11 / 11 — 100 %.** Veredicto de la revisión: **FAIL** (rama EJEC-7 no integrable: 4 pasos de CI en rojo, 3 no declarados). Detalle en [INFORME.md](./INFORME.md).
+> **AVANCE: 19 / 19 — 100 %.** Segunda vuelta (`845f4682`): **PASS con observaciones** — R7-01..11 cerrados y re-verificados; abierto 0 Bloqueante/Alta/Media, R7-05b (preexistente) + 2 Info. Primera vuelta (`2119b2aa`): FAIL. Detalle en [INFORME.md](./INFORME.md).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-rev7-moneda` (solo docs)
 - Peldaño de evidencia de esta revisión: cada veredicto con salida reproducida en esta sesión (`evidencia/`).
@@ -19,6 +19,7 @@
 | H1.M9 | Muestra del barrido | `sed -n` por línea | PASS 7/7 |
 | H1.M10 | Palabras vs evidencia | lectura cruzada | FAIL (R7-06) |
 | H1.M11 | INFORME, REPORTE, push, aviso | `git push` | ver commit |
+| H2.M1..M8 | Segunda vuelta: CI (6d, 6i, operaciones, postman, ddl, 12, f0–f2) en verde, esquema ×2 + CHECK, 739/739, vitest 427/427 y 1434/1434, mutante sin CHECK muerto | ver `evidencia/segunda-vuelta/` | PASS |
 
 ## A medias
 ninguna
@@ -30,6 +31,7 @@ ninguna (las correcciones R7-01..R7-11 son de la rama EJEC-7, no de esta revisi�
 Índice en INFORME.md. Datos sintéticos; ningún dato personal en las salidas.
 
 ## No cubierto
+Segunda vuelta: Flutter/Dart (sin SDK; sin consumidor Dart de estos modelos), E2E del backoffice, despliegue en TEST.
 vitest real (arnés ajv equivalente), compilación Dart (sin SDK), integración real con `aportes`, 500 por HTTP de R7-05, UI.
 
 ## Desvíos del plan

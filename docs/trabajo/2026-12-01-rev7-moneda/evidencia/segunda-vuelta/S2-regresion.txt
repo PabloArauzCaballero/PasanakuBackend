@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest --continue   (EJEC-7 @845f4682)
+BUILD SUCCESSFUL in 4m 46s
+exit=0
+test tests= 109 failures= 0 errors= 0 skipped= 0
+webTest tests= 113 failures= 0 errors= 0 skipped= 0
+integrationTest tests= 517 failures= 0 errors= 0 skipped= 0
