@@ -23,14 +23,14 @@
 el reverso, entonces se rechaza con un código de contrato, no se escribe nada y la solicitud sigue pendiente; con el
 inverso exacto, se adopta como antes.
 **DoD:** prueba roja → verde; regresión.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Prueba del caso REV-7 en ROJO (contra 1.00 sobre 300.00) | hoy se adopta: la prueba falla | `integrationTest --tests '*CU14ContraAsientoTest'` rojo, salida pegada | HECHO (`evidencia/H1-S1-M1-rojo.txt`: «Expecting code to raise a throwable»; la 1.ª corrida fue ENVIRONMENT, docker caído, descartada) |
 | H1.S1.M2 | CU-14 compara línea por línea (cuenta, debe ↔ haber, moneda) antes de adoptar; si no coincide, AP-CU14-06 declarado en contrato y bóveda | la prueba pasa; nada escrito | misma prueba en verde + `verificar_criterios.py` | HECHO (`evidencia/H1-S1-M2-verde.txt`: CU14* 40/40; verificar_criterios OK) |
 
-## H2 — B-10: importes con moneda (a detallar con el descubrimiento)
+## H2 — B-10: importes con moneda
 **CA:** Dado cada importe listado por el barrido de EJEC-7 en cumplimiento (5), garantia (1), organizador (2) y tarifas (5),
 cuando el contrato lo expone, entonces trae `moneda` ISO-4217 de su fuente real, sin quitar ni renombrar nada. Inversiones:
 se decide con evidencia si sus 5 campos son importes.
@@ -39,4 +39,45 @@ se decide con evidencia si sus 5 campos son importes.
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S0.M1 | Descubrimiento por campo: quién lo llena y cuál es la fuente real de su moneda | tabla con ruta:línea en este plan | agente de solo lectura + revisión propia | EN CURSO |
+| H2.S0.M1 | Descubrimiento por campo: quién lo llena y cuál es la fuente real de su moneda | tabla con ruta:línea en este plan | agente de solo lectura + revisión propia | HECHO (tabla abajo) |
+
+### Descubrimiento (H2.S0.M1) y decisión por campo
+
+Reglas comunes, mismo patrón que nucleo-financiero 1.6.0:
+- **Salida:** se agrega `moneda` (`BOB|USD`) al lado del importe, sin quitar ni renombrar nada. Requerida si siempre hay
+  fuente; requerida y nullable si las filas viejas no la tienen.
+- **Entrada:** se agrega `moneda` OPCIONAL. Si el caso de uso conoce la moneda por otro lado y la que llega difiere, se
+  rechaza con `AP-VAL-01` sobre el campo `moneda`.
+- **Columna nueva:** `moneda CHAR(3) NULL` vía `COLUMNAS_AGREGADAS` + `CHECK` de dominio (patrón R-BIL-29).
+- **Nunca** un `BOB` literal. Un parámetro financiero sin moneda con procedencia queda NULL y pasa a DECISION_REQUIRED
+  (regla 97.5.4).
+
+| Servicio · campo | Fuente real de la moneda (ruta) | Decisión |
+|---|---|---|
+| cumplimiento · `SalidaDiligencia.limitesNuevos[].monto` | `catalogo.limite_operativo_billetera.moneda`: `LimiteRepositorio.java:29` ya la lee y `CU02ElevarDiligencia.TopeNuevo` la descarta | pasar la moneda: `moneda` requerida |
+| cumplimiento · `SalidaAlcance.limitesSandbox.montoOperacion` | **sin fuente**: `entorno_prueba_regulado` no la tiene y el valor viene del catálogo regulatorio | columna `entorno_prueba_regulado.moneda` NULL + `moneda` nullable; poblarla es un dato regulatorio con procedencia → DECISION_REQUIRED |
+| cumplimiento · `ReclamoEnBandeja.montoReclamado` (A-7) | **sin fuente**: `reclamo_cliente` no la tiene | columna `reclamo_cliente.moneda` NULL; `moneda` opcional en la entrada de CU-52, que se guarda; salida nullable |
+| cumplimiento · `ReporteRegulatorioEnLista.montoTotal` | suma de `registro_operacion_relevante.monto_equivalente_usd`: es **USD por definición** de lo que suma (`CU43RemitirReportes.java:86-88`) | columna `reporte_regulatorio.moneda` NULL, que CU-43 escribe `USD` por la fórmula (justificado en el código); salida nullable |
+| cumplimiento · `EntradaPruebaDeContinuidad.perdidaCuantificada` (entrada) | **sin fuente**; solo va al evento `prueba_continuidad_registrada` | `moneda` opcional en la entrada, que viaja en el evento junto a `perdidaBruta` |
+| garantia · `RestriccionVigente.montoQueLaLevanta` | `deuda_participante.moneda`, en la misma fila. **Bug:** `GestionRepositorio.java:33-42` suma deudas de cualquier moneda | agrupar por moneda: `moneda` = la única, o null si hay varias, y `porMoneda[]` aditivo con la suma correcta por moneda. El consumidor de `grupos` NO se toca (fuera de alcance) |
+| organizador · `Habilitacion.limiteDeMonto` | **sin fuente**: el límite sale de la propiedad `aportaya.organizador.limite-inicial-de-monto`, sin moneda | columna `organizador.moneda` NULL + `moneda` nullable; su moneda es un parámetro financiero → DECISION_REQUIRED |
+| organizador · `EntradaEvaluacion.limiteDeMontoDelNivel` (entrada) | **sin fuente** | `moneda` opcional; si llega, se guarda en `organizador.moneda`; si la fila ya tiene otra, `AP-VAL-01` |
+| tarifas · `SimulacionDeTarifario.deltaIngresoEstimado` | `catalogo.tarifario.moneda_base` por FK; `HistorialDeTarifariosRepositorio.java:31,65` ya la lee | `moneda` requerida |
+| tarifas · `EntradaPublicacion.deltaIngresoEstimado` (entrada) | `tarifario.moneda_base` del tarifario base (`CambioTarifarioRepositorio.java:28,38`) | `moneda` opcional; si difiere de la base, `AP-VAL-01` |
+| tarifas · `SalidaLiquidacion.totalCobrado/ingresoNeto` | las filas de origen la tienen (`devengo_comision.moneda`, `cargo_comision.moneda`). **Bug:** `LiquidacionRepositorio.consolidar` suma monedas sin agrupar | columna `liquidacion_ingresos.moneda` NULL; un período con más de una moneda se rechaza (patrón AP-CU51-07), sin sumar; `moneda` en la salida |
+| tarifas · `EntradaLiquidacion.saldoDeLaCuentaDeIngresos` (entrada) | la moneda del consolidado del período | `moneda` opcional; si difiere del consolidado, `AP-VAL-01` |
+| inversiones · `Valoracion.valorCuota`, `SalidaComision.{valorCuota, marcaMaximaPrevia, cuotaNetaEstimada, marcaMaximaNueva}` | **SON importes**: precio por cuota (NAV) en la moneda del fondo, 6 decimales. `posicion_inversion.moneda` ya da moneda a los `Dinero` del mismo objeto (`MapeoDeInversiones.java:118-131`, `AnalisisDeLaInversion.java:86-90`) | `moneda` requerida (de la posición) en `Valoracion` y `SalidaComision` |
+| aportes · `EntradaProveedor.comisionFija`; grupos · `SalidaGrupo.fondoPorPeriodo` | — | **PENDIENTE, fuera de alcance**: ramas abiertas de EJEC-8 y EJEC-11 |
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | inversiones · `moneda` en `Valoracion` y `SalidaComision` | campo presente con la moneda de la posición (USD incluido) | regresión de inversiones `--rerun-tasks` | TODO |
+| H2.S2.M1 | garantia · `moneda` + `porMoneda[]` en `RestriccionVigente`; la suma deja de mezclar monedas | deudas BOB + USD → `porMoneda` correcto y `moneda` null; una sola moneda → `moneda` | regresión de garantia `--rerun-tasks` | TODO |
+| H2.S3.M1 | tarifas · simulación, publicación, liquidación y saldo; columna `liquidacion_ingresos.moneda`; período con monedas mezcladas → rechazo | dirigidas en verde | regresión de tarifas `--rerun-tasks` | TODO |
+| H2.S4.M1 | cumplimiento · los 5 campos; columnas `entorno_prueba_regulado.moneda`, `reclamo_cliente.moneda` y `reporte_regulatorio.moneda` | dirigidas en verde | regresión de cumplimiento `--rerun-tasks` | TODO |
+| H2.S5.M1 | organizador · los 2 campos; columna `organizador.moneda` | dirigidas en verde | regresión de organizador `--rerun-tasks` | TODO |
+| H2.S6.M1 | Derivados (DDL, catálogos, postman, clientes, barrido) + `ci_pasos.sh` «FALLOS: ninguno» + regresión de nucleo-financiero `--rerun-tasks` | todo en verde | `evidencia/H2-*` | TODO |
+
+**Ejecución:** un servicio a la vez (un solo build de Gradle a la vez, regla 70 + CLAUDE.md). Cada servicio lo
+implementa un subagente con contrato explícito y archivos disjuntos, de a uno; la sesión principal revisa el diff,
+corre la verificación y commitea.
