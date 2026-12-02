@@ -157,7 +157,7 @@ exige `asiento_reversa_id <> id`: reversar un `REVERSO` está permitido y produc
 CU-14 lo **adopta**: no escribe otro (R-AUD-15) y enlaza el espejo a ese contra-asiento, siempre que no esté enlazado ya a
 otra transacción (R-BIL-33). Así el reverso termina `EJECUTADA` y la billetera se completa sin tocar el mayor. Se
 descarta un estado `RECHAZADA`, que exigiría cambiar el esquema de `solicitud_reverso` y dejaría la billetera sin reversar.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -166,4 +166,4 @@ descarta un estado `RECHAZADA`, que exigiría cambiar el esquema de `solicitud_r
 | H6.S1.M3 | R7-15 · CU-14 adopta el contra-asiento existente | asiento reversado antes por CU-24 directo → CU-14 `EJECUTADA`, 1 solo contra-asiento, espejo enlazado | prueba dirigida | HECHO (adopción PASS; mutante M3 muerto por uq_asiento_contable_reversa_unica, `H4-mutantes.txt`) |
 | H6.S1.M4 | R7-17 · pruebas: reversa en USD con asiento · restitución con asiento (sin espejo ni contra-asiento) · reverso de un REVERSO | 3 PASS (o razón registrada) | `integrationTest --tests '*CU14ContraAsientoTest'` | HECHO (USD, restitución con asiento y reverso de un REVERSO: 3 PASS) |
 | H6.S1.M5 | Cifras citadas 195 → 196 restricciones y criterios gherkin de CU-14 | 6, 6b y 6d exit 0 | `ci_pasos.sh` | HECHO (6, 6b y 6d exit 0; cifras 195 → 196) |
-| H6.S1.M6 | Cierre: `ci_pasos.sh` «FALLOS: ninguno» + regresión `--rerun-tasks` + REPORTE + aviso | todo en verde | `evidencia/H6-*` | TODO |
+| H6.S1.M6 | Cierre: `ci_pasos.sh` «FALLOS: ninguno» + regresión `--rerun-tasks` + REPORTE + aviso | todo en verde | `evidencia/H6-*` | HECHO (`evidencia/H6-ci-pasos.txt` «FALLOS: ninguno» @d42c70a6; `H6-regresion-servicio-rerun.txt` 750/750) |
