@@ -327,6 +327,27 @@
 - **Corrección:** usar `context.go`/`push` con `Router.optionURLReflectsImperativeAPIs` en web o
   aceptarlo como fuera de alcance y declararlo.
 
+## Aviso posterior: el orden de cobro deja de ser por sorteo (orquestadora, 2026-12-01)
+
+La orquestadora informó un cambio de regla de negocio: el orden de cobro pasa a decidirse por
+**calificación crediticia**, no por sorteo. Por eso **UX-M-09 y UX-M-21 (pantallas de sorteo) quedan
+superadas**: no hace falta corregirlas, esas pantallas se reemplazan. Los demás hallazgos siguen vigentes.
+UX-M-07 (contraste de los chips «Turno N») sigue aplicando si los chips se conservan.
+
+**Inventario de lo que menciona «sorteo» en el móvil** (`grep -rli sorteo`): rutas
+`/pasanaku/grupos/:grupoId/sorteo`, `/pasanaku/sorteos/:sorteoId/verificar` y `/pasanaku/sorteos/:sorteoId/turno` ·
+pantallas `pantalla_sorteo{,_orden,_vista}.dart`, `pantalla_verificar_sorteo.dart`, `pantalla_turno.dart`,
+`ruleta_del_sorteo.dart`, `pintor_de_ruleta.dart`, `marco_de_ruleta.dart`, `orquesta_del_sorteo.dart`,
+`anuncio_del_sorteo.dart`, `orden_de_cobro.dart`, y dentro de `pantalla_del_grupo.dart`,
+`seccion_del_grupo.dart`, `pantalla_crear_grupo.dart`/`opciones_de_grupo.dart` (opción «Sorteo al azar»),
+`abrir_mi_grupo.dart`, `laminas_del_tour.dart` · dominio `cu60_sortear_turnos.dart`,
+`cu61_verificar_sorteo.dart`, `detalle_del_grupo.dart` · textos `pasanaku/textos_detalle_del_grupo.dart` (12),
+`pasanaku/textos.dart` (4), `pasanaku/textos_de_verificacion_del_grupo.dart` (4),
+`pasanaku/textos_de_refirma_y_etapa.dart` (2), `pasanaku/textos_del_traspaso.dart` (1),
+`identidad/textos.dart` (1), `identidad/textos_del_alta.dart` (1) · diseño `organismos/panel_sorteo.dart`,
+`ilustraciones/arte_sorteo_a_la_vista.dart`, `catalogo/muestras.dart`; además el contrato `grupos.yaml`
+(`SorteoDelDetalle`, `puedeSortear`, `modalidadTurnos`).
+
 ## Lo que está bien (no tocar)
 - Envío doble bloqueado en crear grupo: spinner en el botón y **1 solo `POST /grupos`** tras dos toques.
 - Estado vacío de «Tus grupos» orienta («Unite con el QR… u organizá uno») con dos acciones.
