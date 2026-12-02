@@ -84,6 +84,9 @@ $ psql -f sql/50_verificacion/prueba_humo.sql → 166 OK, 0 FALLA (57 tablas sel
 svc_entregas UPDATE historial: false · DELETE: false · INSERT: true · UPDATE evidencia: false
 $ python3 scripts/verificar_boveda.py → TODO OK · verificar_seguridad.py → TODO OK · verificar_criterios.py → rc 0
 $ python3 scripts/verificar_pruebas_web.py → rc 0 · verificar_contratos_limites.py → rc 0
+$ python3 .claude/hooks/report_gate.py --self-test → report_gate self-test: 14 PASS, 0 FAIL
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-01-ejec10-entregas-stepup/PLAN.md → TOTAL: 25/26 microtareas HECHO (96.2%)
+$ git ls-remote origin claude/mvp-ejec10-entregas-stepup → f53aa7344516e115df87ab2f4a961fbc83d1a5c5 refs/heads/claude/mvp-ejec10-entregas-stepup
 ```
 
 ### Dinero (regla 91.6)
