@@ -1,10 +1,12 @@
 # INFORME — REV-12 · revisión de EJEC-12 (notificaciones del ciclo, traza Kafka, cola muerta, patrón de log)
 
-> **VEREDICTO 2.ª PASADA (`f5a42e159`): PASS CON OBSERVACIONES.** De los 13 hallazgos, **11 cerrados y reproducidos**,
-> R12-02 cerrado con observación y R12-09 cerrado (apagado). Quedan **0 Bloqueante · 0 Alta · 2 Media · 1 Baja**
-> nuevos: R12-14 (al encender el consumidor de avisos con el offset por omisión de producción se pierden avisos y el
-> aplicado cae en la DLT; la prueba lo tapa con `earliest`), R12-15 (la cadena de respaldo solo cubre fallos de
-> puertas, no de entrega), R12-16 (tópicos espurios en `listar_topicos.py`). Ver §11.
+> **VEREDICTO 2.ª PASADA (`f5a42e159`): FAIL por un rojo en la regresión (regla 00.4.5); el producto, PASS CON
+> OBSERVACIONES.** Los 13 hallazgos de la 1.ª pasada están **cerrados y reproducidos** con broker real sin auto-create
+> (R12-02 con observación de operaciones). Nuevos: **0 Bloqueante · 0 Alta · 3 Media · 1 Baja** —
+> R12-17 (`ColaMuertaSinAutoCreateKafkaTest` rojo 3/3 aquí: `@BeforeAll` con tope de 5 s para levantar un broker;
+> TEST_BUG, verde con tope propio), R12-14 (al encender el consumidor de avisos con el offset de producción se pierden
+> avisos y el aplicado cae en la DLT; la prueba lo tapa con `earliest`), R12-15 (la cadena de respaldo solo cubre
+> fallos de puertas, no de entrega), R12-16 (tópicos espurios en `listar_topicos.py`). Ver §11.
 >
 > _Veredicto de la 1.ª pasada (`250eada37`/`6b9ab449b`): FAIL — 1 Bloqueante · 3 Alta · 6 Media · 3 Baja; conservado abajo._
 
@@ -195,7 +197,7 @@ EXIT=0
 TOTAL tests=2249 (failures=0 errors=0 en todas las filas)   → detalle por módulo y corredor en r8-regresion.txt
 
 $ bash ci_pasos.sh   (de origin/claude/mvp-ejec7-importe-con-moneda)
-… 16 pasos, todos exit=0 …
+… 15 pasos, todos exit=0 …
 FALLOS: ninguno
 ```
 
@@ -283,11 +285,25 @@ real y el rol `svc_notificaciones`. Pruebas temporales del revisor borradas al t
 |---|---|---|---|---|---|
 | R12-14 | Media | `notificaciones` no fija `auto-offset-reset` (sí lo fijan aportes, grupos, núcleo y tarifas): en producción vale el `latest` de Kafka. Al **encender** el consumidor (grupo sin offsets) se pierde todo lo publicado mientras estuvo apagado **y la ventana de arranque**: un `aporte_cobrado` publicado tras `Started` pero antes de `partitions assigned` se salta; su `aporte_aplicado` llega, no hay marca del pago y cae en la DLT a los 5 s; reprocesarlo no sirve (el cobro nunca se vio) y termina ESTACIONADO. Lo mismo tras vencer los offsets del grupo (`offsets.retention.minutes`). `BaseDeAvisosPorKafka` fuerza `earliest` y **tapa** el comportamiento real | `servicios/notificaciones/src/main/resources/application.yml:22-23`; `BaseDeAvisosPorKafka.java:42` | [s4](./evidencia/s4-notificaciones-f5a42e159.txt) caso E: `consumidor real=latest`, `pago publicado DESPUES de encender: notificaciones=0`, `cola muerta: topico=…aporte_aplicado` a los 5 s | `auto-offset-reset: earliest` + un corte por antigüedad del cobro (no avisar cobros de más de N horas: decisión del dueño de CU-80) para no inundar al encender tras un apagado largo; prueba con el offset de producción |
 | R12-15 | Media | La cadena de respaldo `PUSH>CORREO` se decide al **encolar**, no al **entregar**: si PUSH pasa las puertas, CORREO queda `SUPRIMIDA` «Respaldo no necesario» aunque luego CU-83 no logre entregar el PUSH. Un aviso transaccional puede perderse para quien no tiene la app abierta | `CU80DespacharNotificacion.java` (`externoQueSalio` tras `materializar`) | s4 caso D | Respaldo al fallar la entrega en CU-83 (o confirmar con el dueño de CU-83 que solo aplica a puertas y documentarlo) |
+| R12-17 | Media | `ColaMuertaSinAutoCreateKafkaTest` (la prueba nueva de R12-01) levanta su propio `KafkaContainer` en `@BeforeAll`, pero corre en el corredor `test`, que fija `junit.jupiter.execution.timeout.default=5s` y no extiende `beforeall` (solo lo hacen los corredores de integración, 600 s). El `@Timeout(240s)` de clase no cubre `@BeforeAll`. Si el broker tarda más de 5 s en arrancar (máquina fría, CI cargada), la prueba queda roja: verde en la evidencia de EJEC-12, roja 3 de 3 aquí. TEST_BUG que bloquea el cierre | `plataforma/comun-mensajeria/src/test/.../ColaMuertaSinAutoCreateKafkaTest.java:62-65`; `buildSrc/src/main/kotlin/aportaya.base.gradle.kts:147,194` | [s6](./evidencia/s6-regresion-f5a42e159.txt): `arrancar() timed out after 5 seconds` (regresión + 2 aisladas); con `@Timeout(180s)` en el `@BeforeAll` → `tests=1 failures=0` | `@Timeout` propio en el `@BeforeAll` (o moverla al corredor de integración, que ya da 600 s), sin tocar el tope del corredor |
 | R12-16 | Baja | `listar_topicos.py` sigue sacando tópicos de cualquier literal `"<esquema>.<palabra>"`: crea `aportaya.notificaciones.aporte_cobrado`, `…aporte_aplicado`, `…aporte_no_aplicado` (preexistentes) y ahora `…pago_cobrado_visto` (nombres de consumidor y de marca, no eventos) | `scripts/listar_topicos.py`; `AvisosDelCiclo.java:40-44` | `python3 scripts/listar_topicos.py \| grep '^aportaya.notificaciones.'` | Limitar a `EventoDominio("…")`/pactos |
 
 ### Regresión y CI sobre `f5a42e159`
 
-_(se completa al terminar)_
+```text
+$ ./gradlew {plataforma: comun-mensajeria, comun-web, notificaciones}:{check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} + 15 servicios:{test,integrationTest} --rerun-tasks --continue
+ColaMuertaSinAutoCreateKafkaTest > initializationError FAILED
+    java.util.concurrent.TimeoutException: arrancar() timed out after 5 seconds
+BUILD FAILED in 14m 1s
+178 actionable tasks: 178 executed
+TOTAL tests=3777 failures=1 errors=0      → detalle por módulo y corredor en s6-regresion-f5a42e159.txt
+
+$ bash ci_pasos.sh
+… 15 pasos, todos exit=0 …
+FALLOS: ninguno
+```
+
+Único rojo: R12-17 (TEST_BUG, clasificado con reproducción aislada 2/2 y control verde). Todo lo demás verde.
 
 ## No cubierto por esta revisión
 

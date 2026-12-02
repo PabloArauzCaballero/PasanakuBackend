@@ -24,6 +24,7 @@
 | H1.S1.M5 | (8) regresión --rerun-tasks y ci_pasos.sh | salida literal | → `evidencia/r8-*.txt` | HECHO |
 | H1.S1.M6 | (9) palabras del REPORTE vs evidencia | tabla | INFORME §9 | HECHO (INFORME §9) |
 | H1.S1.M7 | Ampliación pedida por la orquestadora: revisar `6b9ab449b` (reproceso DLT, métrica, WARN, R5-12) | veredicto con salida | `Rev12ReprocesoTest` → `evidencia/r9-reproceso-6b9ab449b.txt` | HECHO |
+| H1.S1.M8 | 2.ª pasada sobre `f5a42e159` (pedido de la orquestadora) | veredicto por cierre con salida | `evidencia/s2…s6-*-f5a42e159.txt` | HECHO |
 
 ### H1.S2 — Entrega
 | ID | Microtarea | CA | DoD | Estado |

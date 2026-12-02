@@ -1,6 +1,6 @@
 # Reporte — REV-12 · revisión ultra estricta de EJEC-12
 
-> **AVANCE: 10 / 10 — 100,0 %.** Revisión completa; **veredicto de la rama revisada (`6b9ab449b`): FAIL** (1 Bloqueante, 3 Alta, 6 Media, 3 Baja). Ver [INFORME.md](./INFORME.md).
+> **AVANCE: 11 / 11 — 100,0 %.** 2.ª pasada sobre `f5a42e159`: **FAIL por un rojo en la regresión** (R12-17, TEST_BUG); los 13 hallazgos de la 1.ª pasada, cerrados y reproducidos; nuevos 0 Bloqueante · 0 Alta · 3 Media · 1 Baja. Ver [INFORME.md](./INFORME.md) §11.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-rev12-notificaciones` (solo `docs/`)
 - Rama revisada: `claude/mvp-ejec12-notificaciones` @ `250eada37`, ampliada a `6b9ab449b` (INFORME §10)
@@ -19,6 +19,7 @@
 | H1.S1.M6 | Ítem 9: palabras del REPORTE vs evidencia | INFORME §9 | 4 sobre-afirmaciones |
 | H1.S2.M1 | INFORME, PLAN y REPORTE escritos | `ls docs/trabajo/2026-12-01-rev12-notificaciones` | presentes |
 | H1.S1.M7 | Ampliación a `6b9ab449b`: reproceso, métrica, WARN | `./gradlew :plataforma:comun-mensajeria:test --tests "*Rev12ReprocesoTest*" -i` (worktree) | R12-12/R12-13 → `evidencia/r9-reproceso-6b9ab449b.txt` |
+| H1.S1.M8 | 2.ª pasada sobre `f5a42e159`: cierres con broker sin auto-create, encendido del consumidor, verificador, regresión de plataforma + 15 servicios y `ci_pasos.sh` | ver `evidencia/s2…s6-*-f5a42e159.txt` | 11 cierres PASS; R12-14…R12-17; regresión 3777 pruebas, 1 rojo (TEST_BUG); `FALLOS: ninguno` |
 | H1.S2.M2 | Push solo `docs/` | `git push -u origin claude/mvp-rev12-notificaciones` | ver salida del push |
 | H1.S2.M3 | Aviso ≤ 15 líneas a la orquestadora | `send_message` | ver resultado |
 
@@ -37,6 +38,7 @@ Ninguna de esta revisión. Las correcciones de R12-01…R12-13 son del dueño de
 - `evidencia/r3-cu80-aislamiento-y-sin-aviso.txt` — CU-80 con un canal sin plantilla y con cero avisos preparados.
 - `evidencia/r7-traza-invalida.txt` — `trace_id` inválido en la cabecera Kafka hasta el outbox.
 - `evidencia/r9-reproceso-6b9ab449b.txt` — reproceso con la causa sin corregir; traba con la métrica nueva.
+- `evidencia/s2-plataforma-f5a42e159.txt`, `s3-logs-…`, `s4-notificaciones-…`, `s6-regresion-…`, `s6-ci-pasos-…` — 2.ª pasada.
 - `evidencia/r8-regresion.txt`, `evidencia/r8-ci-pasos.txt` — regresión y réplica de la CI.
 
 ## No cubierto

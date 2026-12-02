@@ -1,0 +1,62 @@
+# Regresion --rerun-tasks sobre f5a42e159 (worktree limpio): plataforma (3 modulos con todos sus corredores) + 15 servicios (test, integrationTest)
+$ ./gradlew {:plataforma:comun-mensajeria,:plataforma:comun-web,:servicios:notificaciones}:{check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} :servicios:{aportes,auditoria,cumplimiento,entregas,erp,garantia,grupos,identidad,inversiones,nucleo-financiero,organizador,publicidad,tarifas,transparencia}:{test,integrationTest} --rerun-tasks --continue
+ColaMuertaSinAutoCreateKafkaTest > initializationError FAILED
+> Task :plataforma:comun-mensajeria:test FAILED
+BUILD FAILED in 14m 1s
+178 actionable tasks: 178 executed
+EXIT=1
+
+plataforma/comun-mensajeria  e2eTest          tests=1 skipped=0 failures=0 errors=0
+plataforma/comun-mensajeria  integrationTest  tests=19 skipped=0 failures=0 errors=0
+plataforma/comun-mensajeria  test             tests=32 skipped=0 failures=1 errors=0
+plataforma/comun-mensajeria  testBarrido      tests=2 skipped=0 failures=0 errors=0
+plataforma/comun-web         contractTest     tests=9 skipped=0 failures=0 errors=0
+plataforma/comun-web         integrationTest  tests=10 skipped=0 failures=0 errors=0
+plataforma/comun-web         test             tests=52 skipped=0 failures=0 errors=0
+plataforma/comun-web         testBarrido      tests=3 skipped=0 failures=0 errors=0
+plataforma/comun-web         webTest          tests=68 skipped=0 failures=0 errors=0
+servicios/aportes            integrationTest  tests=176 skipped=0 failures=0 errors=0
+servicios/aportes            test             tests=79 skipped=0 failures=0 errors=0
+servicios/auditoria          integrationTest  tests=81 skipped=0 failures=0 errors=0
+servicios/auditoria          test             tests=65 skipped=0 failures=0 errors=0
+servicios/cumplimiento       integrationTest  tests=336 skipped=0 failures=0 errors=0
+servicios/cumplimiento       test             tests=16 skipped=0 failures=0 errors=0
+servicios/entregas           integrationTest  tests=76 skipped=0 failures=0 errors=0
+servicios/entregas           test             tests=49 skipped=0 failures=0 errors=0
+servicios/erp                integrationTest  tests=117 skipped=0 failures=0 errors=0
+servicios/erp                test             tests=5 skipped=0 failures=0 errors=0
+servicios/garantia           integrationTest  tests=87 skipped=0 failures=0 errors=0
+servicios/garantia           test             tests=41 skipped=0 failures=0 errors=0
+servicios/grupos             integrationTest  tests=337 skipped=0 failures=0 errors=0
+servicios/grupos             test             tests=125 skipped=0 failures=0 errors=0
+servicios/identidad          integrationTest  tests=312 skipped=0 failures=0 errors=0
+servicios/identidad          test             tests=155 skipped=0 failures=0 errors=0
+servicios/inversiones        integrationTest  tests=150 skipped=0 failures=0 errors=0
+servicios/inversiones        test             tests=36 skipped=0 failures=0 errors=0
+servicios/notificaciones     integrationTest  tests=100 skipped=0 failures=0 errors=0
+servicios/notificaciones     test             tests=49 skipped=0 failures=0 errors=0
+servicios/notificaciones     testBarrido      tests=2 skipped=0 failures=0 errors=0
+servicios/notificaciones     webTest          tests=47 skipped=0 failures=0 errors=0
+servicios/nucleo-financiero  integrationTest  tests=512 skipped=0 failures=0 errors=0
+servicios/nucleo-financiero  test             tests=109 skipped=0 failures=0 errors=0
+servicios/organizador        integrationTest  tests=118 skipped=0 failures=0 errors=0
+servicios/organizador        test             tests=15 skipped=0 failures=0 errors=0
+servicios/publicidad         integrationTest  tests=59 skipped=0 failures=0 errors=0
+servicios/publicidad         test             tests=5 skipped=0 failures=0 errors=0
+servicios/tarifas            integrationTest  tests=118 skipped=0 failures=0 errors=0
+servicios/tarifas            test             tests=23 skipped=0 failures=0 errors=0
+servicios/transparencia      integrationTest  tests=154 skipped=0 failures=0 errors=0
+servicios/transparencia      test             tests=27 skipped=0 failures=0 errors=0
+TOTAL tests=3777 failures=1 errors=0
+
+# El rojo, clasificado (regla 80.4): TEST_BUG
+ColaMuertaSinAutoCreateKafkaTest > initializationError FAILED
+java.util.concurrent.TimeoutException: arrancar() timed out after 5 seconds
+# Reproducido aislado 2 de 2:
+corrida 1:
+java.util.concurrent.TimeoutException: arrancar() timed out after 5 seconds
+corrida 2:
+java.util.concurrent.TimeoutException: arrancar() timed out after 5 seconds
+# Causa: el corredor `test` fija junit.jupiter.execution.timeout.default=5s (buildSrc/.../aportaya.base.gradle.kts:147) y NO extiende beforeall (solo los corredores de integracion: l.194, 600s). El @Timeout(240s) de clase no cubre @BeforeAll; arrancar() levanta un KafkaContainer propio.
+# Control: mismo test con @Timeout(180s) en el @BeforeAll (cambio TEMPORAL del revisor, revertido con git checkout):
+ColaMuertaSinAutoCreateKafkaTest tests="1" skipped="0" failures="0" errors="0"   (EXIT=0)
