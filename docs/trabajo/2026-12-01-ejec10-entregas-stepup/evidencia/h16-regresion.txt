@@ -1,9 +1,17 @@
-$ ./gradlew :servicios:entregas:check webTest integrationTest contractTest testBarrido --rerun-tasks   (HEAD H16 + OpenAPI 2.9.1 + reflow de comentarios por el barrido de 300 lineas)
-# 1.a corrida: testBarrido FALLA — CU28EmitirDesembolso.java 304 lineas (limite 300) por la correccion R10-33 → PRODUCT_BUG (calidad estatica); se reflowaron 3 comentarios (sin cambio de codigo) → 299
-# 2.a corrida:
-BUILD SUCCESSFUL in 2m 6s
+$ ./gradlew :servicios:entregas:check webTest integrationTest contractTest testBarrido --rerun-tasks
+# 1.a corrida (sobre d5dbfc28 previo al reflow): testBarrido FALLA — CU28EmitirDesembolso.java 304 lineas (limite 300) por la correccion R10-33 → PRODUCT_BUG de calidad estatica; se reflowaron 3 comentarios (sin cambio de codigo) → 299.
+# 2.a corrida (d5dbfc28): BUILD SUCCESSFUL — 62/102/190/4/2
+# 3.a corrida (59eef8b3, HEAD final de codigo: nombres Gherkin de las pruebas):
+BUILD SUCCESSFUL in 2m 7s
 test 62 fallas 0 omitidas 0
 webTest 102 fallas 0 omitidas 0
 integrationTest 190 fallas 0 omitidas 0
 contractTest 4 fallas 0 omitidas 0
 testBarrido 2 fallas 0 omitidas 0
+
+$ ./gradlew :servicios:nucleo-financiero:check webTest integrationTest --rerun-tasks   (59eef8b3)
+BUILD SUCCESSFUL in 3m 31s
+test 112 fallas 0 omitidas 0
+webTest 119 fallas 0 omitidas 0
+integrationTest 528 fallas 0 omitidas 0
+testBarrido 4 fallas 0 omitidas 0
