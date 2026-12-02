@@ -86,11 +86,19 @@ class CU51CierreDesdeContabilidadTest extends EscenarioDeCierreDiario {
                             BigDecimal recaudado,
                             BigDecimal conciliado,
                             BigDecimal excepciones,
+                            Optional<Moneda> moneda,
                             int cantidadPagos,
                             int excepcionesAbiertas,
                             ContextoSesion ctx) {
                         return transaccion.execute(t -> super.ejecutarConRecaudo(
-                                fecha, recaudado, conciliado, excepciones, cantidadPagos, excepcionesAbiertas, ctx));
+                                fecha,
+                                recaudado,
+                                conciliado,
+                                excepciones,
+                                moneda,
+                                cantidadPagos,
+                                excepcionesAbiertas,
+                                ctx));
                     }
                 };
         return new CierreDiarioDesdeContabilidad(aportes, cu51, Reloj.delSistema());
@@ -128,11 +136,33 @@ class CU51CierreDesdeContabilidadTest extends EscenarioDeCierreDiario {
         assertThat(salida.cuadrado()).isTrue();
         assertThat(salida.yaExistia()).isFalse();
         var fila = dsl.fetchOne(
-                "SELECT total_recaudado, total_conciliado, cantidad_pagos FROM nucleo_financiero.cierre_diario WHERE fecha = ?",
+                "SELECT total_recaudado, total_conciliado, cantidad_pagos, moneda FROM nucleo_financiero.cierre_diario WHERE fecha = ?",
                 fecha);
         assertThat(fila.get(0, BigDecimal.class)).isEqualByComparingTo("1000.00");
         assertThat(fila.get(1, BigDecimal.class)).isEqualByComparingTo("1000.00");
         assertThat(fila.get(2, Integer.class)).isEqualTo(3);
+        // EJEC-7: la moneda del cierre es la del recaudo que informo aportes.
+        assertThat(fila.get(3, String.class)).isEqualTo("BOB");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un día cuyo recaudo informado por aportes es en USD · Cuando Contabilidad lo cierra · Entonces el cierre guarda USD, la moneda del dueño del dato, no un BOB supuesto")
+    void guardaLaMonedaDelRecaudo() {
+        LocalDate fecha = diaDe(308);
+        custodiaDelDia(fecha, "CUADRADA");
+        var enUsd = Optional.of(new RecaudoDelDia.Resumen(
+                null,
+                List.of(new RecaudoDelDia.PorMoneda(
+                        Moneda.USD, new BigDecimal("4.44"), new BigDecimal("4.44"), BigDecimal.ZERO, 1)),
+                0));
+
+        con(new AportesDoble(enUsd)).cerrar(fecha, contabilidad());
+
+        var fila = dsl.fetchOne(
+                "SELECT total_recaudado, moneda FROM nucleo_financiero.cierre_diario WHERE fecha = ?", fecha);
+        assertThat(fila.get(0, BigDecimal.class)).isEqualByComparingTo("4.44");
+        assertThat(fila.get(1, String.class)).isEqualTo("USD");
     }
 
     @Test
@@ -172,9 +202,11 @@ class CU51CierreDesdeContabilidadTest extends EscenarioDeCierreDiario {
                 .cerrar(fecha, contabilidad());
 
         assertThat(salida.cuadrado()).isTrue();
-        assertThat(dsl.fetchOne("SELECT total_recaudado FROM nucleo_financiero.cierre_diario WHERE fecha = ?", fecha)
-                        .get(0, BigDecimal.class))
-                .isEqualByComparingTo("0.00");
+        var fila = dsl.fetchOne(
+                "SELECT total_recaudado, moneda FROM nucleo_financiero.cierre_diario WHERE fecha = ?", fecha);
+        assertThat(fila.get(0, BigDecimal.class)).isEqualByComparingTo("0.00");
+        // Limite EJEC-7: sin recaudo no hay moneda de la que hablar; queda NULL, no BOB.
+        assertThat(fila.get(1, String.class)).isNull();
     }
 
     @Test

@@ -186,6 +186,11 @@ Y no se mueve saldo
 Dados reversos en estado SOLICITADO y EJECUTADO
 Cuando Auditoría lista los reversos filtrando por EJECUTADO
 Entonces solo recibe los ejecutados, con el monto y quien lo autorizó
+
+# Moneda del monto (EJEC-7, regla 91.1.2): la de la transacción original del mayor, nunca un BOB supuesto
+Dado un reverso de una transaccion en USD
+Cuando Auditoría lista los reversos
+Entonces el monto viaja con moneda USD, la de la transacción original del mayor
 ```
 
 ## Ver también

@@ -8072,7 +8072,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Casos de uso que la nombran.** CU-24 Registrar el asiento contable de una operación · CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-50 Conciliar la custodia y verificar el encaje (`ejecutarCierreDiario`, `listarConciliaciones`, `conciliarCustodia`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-98 Publicar el tablero de indicadores (`publicarTablero`, `listarEndpointsDelDia`)
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `conciliacion_custodia`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `conciliacion_custodia`. Reglas nombradas: `ck_cierre_diario_moneda`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -8081,6 +8081,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 | `total_recaudado` | DECIMAL(16,2) | Importe monetario correspondiente a recaudado en `cierre_diario`. | DECIMAL(16,2), obligatoria. | NINGUNA |
 | `total_conciliado` | DECIMAL(16,2) | Importe monetario correspondiente a conciliado en `cierre_diario`. | DECIMAL(16,2), obligatoria. | NINGUNA |
 | `total_excepciones` | DECIMAL(16,2) | Importe monetario correspondiente a excepciones en `cierre_diario`. | DECIMAL(16,2), obligatoria. | NINGUNA |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `cantidad_pagos` | INTEGER | Atributo que representa cantidad pagos en el modelo de `cierre_diario`. | INTEGER, obligatoria. | NINGUNA |
 | `cuadrado` | BOOLEAN | Atributo que representa cuadrado en el modelo de `cierre_diario`. | BOOLEAN, obligatoria. | NINGUNA |
 | `cerrado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |

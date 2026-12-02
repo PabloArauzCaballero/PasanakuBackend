@@ -78,6 +78,10 @@ COLUMNAS_AGREGADAS = {
     ("conciliacion", "moneda"),
     ("excepcion_conciliacion", "moneda"),
     ("extracto_bancario", "moneda"),
+    # 2026-12-01 · EJEC-7 (UX-P-02, cierra A-7 para cierres): la moneda del recaudo del dia
+    # (regla 91.1.2). NULL en los cierres de antes y en un dia sin recaudo; CU-51 la copia
+    # del recaudo que informa aportes en todo cierre nuevo. No se supone BOB.
+    ("cierre_diario", "moneda"),
     # 2026-11-21 · F1.L1.M09: la clave del alta de proveedor (CU-99). NULL solo en las
     # filas de antes; R-BIL-31 la hace unica.
     ("proveedor_pago", "clave_idempotencia"),
