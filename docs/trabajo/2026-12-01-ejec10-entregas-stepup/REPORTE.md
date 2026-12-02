@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 78 / 80 — 97,5 %.** (H13.S3.M1 —regresión `--rerun-tasks` y aviso— en curso; H4.S1.M2 A MEDIAS: Dart sin SDK.) (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK.) **Atención:** el camino del dinero sigue CERRADO a propósito hasta que grupos publique `titularUsuarioId`, identidad emita la evidencia step-up v2 y Pablo decida el verificador de titularidad (P-25); las cuentas autodeclaradas de antes ya no cobran (R10-14). Corte del step-up: configuración, fecha de Pablo (P-18).
+> **AVANCE: 79 / 80 — 98,8 %.** (H4.S1.M2 A MEDIAS: cliente Dart sin `dart analyze`, no hay SDK.) (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK.) **Atención:** el camino del dinero sigue CERRADO a propósito hasta que grupos publique `titularUsuarioId`, identidad emita la evidencia step-up v2 y Pablo decida el verificador de titularidad (P-25); las cuentas autodeclaradas de antes ya no cobran (R10-14). Corte del step-up: configuración, fecha de Pablo (P-18).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - Peldaño de evidencia (regla 30), por área:
@@ -70,6 +70,7 @@
 | H12.S1.M3 | `ci_pasos.sh` + regresión `--rerun-tasks`: núcleo 528/112/119/4 y entregas 146/62/95/2, 0 fallas (la 1.ª corrida encontró un mensaje del trigger menos claro —PRODUCT_BUG— y se corrigió sin tocar la prueba) | comandos | PASS (`h11-ci-regresion.txt`) |
 | H13.S1.M1–M2 | **R10-21**: anular con evidencia v2 REAL (JWKS, `EvidenciaDeStepUpJwt` de producción) ya no da 500: el CHECK del acto se amplió por la fuente (`.puml` + `CK_AMPLIADOS`); el `jti` queda consumido con `ANULAR_DESEMBOLSO`; reusado o de otro acto AP-CU28-20, sin evidencia AP-CU28-19. Núcleo no tiene el hueco (su almacén no tiene CHECK de acto) | `integrationTest --tests '*CU28AnulacionStepUpTest*'` | rojo antes (violates check constraint), 2/2 PASS (`h13-rojo.txt`) |
 | H13.S2.M1–M2 | **R10-23** (nunca dos pagos): una RETENIDA que llegó al proveedor se anula solo con su cancelación CONFIRMADA (puerto `CancelacionDeDesembolso`, llamada fuera de la transacción, clave por orden); sin respuesta → `ANULACION_PENDIENTE` (viva, la entrega no admite otra orden); rechaza → RETENIDA + incidencia CRITICA (AP-CU28-21); pago tardío → nunca una segunda orden (AP-CU28-16); la base exige `cancelacion_proveedor_ref` (R-DES-07). Producción: sin proveedor (P-14) siempre «no se sabe» | `integrationTest --tests '*CU28AnulacionProveedorTest*'` + `webTest` | rojo reproducido sobre 93fccb49; 5/5 PASS, web 202/409 PASS (`h13-*.txt`, 91.6 en `h13-dinero-91-6.txt`) |
+| H13.S2.M3 / H13.S3.M1 | Contrato 2.7.0 y artefactos; `ci_pasos.sh` «FALLOS: ninguno»; regresión `--rerun-tasks`: entregas 153/62/96/2 y núcleo 528/112/119/4, 0 fallos | comandos | PASS (`h13-ci-regresion.txt`) |
 
 ## A medias
 
@@ -86,7 +87,6 @@
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H13.S3.M1 — regresión `--rerun-tasks` y aviso | EN CURSO | esta sesión |
 | Contrato REAL de cancelación con el proveedor de pagos (hoy el adaptador de producción contesta siempre «no se sabe») | DECISION_REQUIRED (P-14) | Pablo / Tesorería al integrar el proveedor; sin él, una orden que llegó al proveedor queda ANULACION_PENDIENTE |
 | R10-22: identidad emite la evidencia v2 con el acto `ANULAR_DESEMBOLSO` | fuera de este trabajo | EJEC-13 |
 | **Antes de desplegar**: cargar `ENTREGAS_STEP_UP_EXIGIDO_DESDE` y `NUCLEO_STEP_UP_EXIGIDO_DESDE` en Coolify (R10-20: sin ellas los servicios no arrancan) | TODO | quien despliega |

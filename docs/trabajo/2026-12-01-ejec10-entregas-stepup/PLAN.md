@@ -348,7 +348,7 @@ contestó un fallo) se anula directo. La base no deja pasar a CANCELADA una orde
 de cancelación. Un pago tardío nunca deja dos pagos.
 **DoD:** pruebas con rol real rojas antes y verdes después; contrato 2.7.0 + artefactos; `ci_pasos.sh`; regresión
 entregas y núcleo `--rerun-tasks`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -357,7 +357,7 @@ entregas y núcleo `--rerun-tasks`.
 | H13.S2.M1 | Pruebas rojas R10-23: proveedor confirma / no contesta / rechaza, pago tardío, barrera de la base | rojas antes | `integrationTest --tests '*CU28AnulacionProveedorTest*'` | HECHO (rojo reproducido en un worktree de 93fccb49: CANCELADA con intento abierto y segunda orden emitida) |
 | H13.S2.M2 | Puerto `CancelacionDeDesembolso` (adaptador de producción: DESCONOCIDA, P-14) + estado ANULACION_PENDIENTE + `cancelacion_proveedor_ref` + trigger R-DES-07 | verde | ídem | HECHO (5/5; Anulación 7/7, OrdenEnVuelo 4/4, web 96) |
 | H13.S2.M3 | Contrato 2.7.0 (202 ANULACION_PENDIENTE, 409 AP-CU28-21) + artefactos + bóveda CU-28 | `ci_pasos.sh` sin fallas | `ci_pasos.sh` | HECHO (artefactos regenerados; `ci_pasos` «FALLOS: ninguno» sobre 64c1774f) |
-| H13.S3.M1 | Regresión `--rerun-tasks` entregas + núcleo, reporte, push y aviso | 0 fallos | comandos | TODO |
+| H13.S3.M1 | Regresión `--rerun-tasks` entregas + núcleo, reporte, push y aviso | 0 fallos | comandos | HECHO (`evidencia/h13-ci-regresion.txt`) |
 
 Decisiones H13 (a confirmar): el contrato real de cancelación con el proveedor no existe (P-14): el adaptador de
 producción contesta «no se sabe» siempre (falla cerrado: nada se libera sin confirmación); se prueba contra un doble en
