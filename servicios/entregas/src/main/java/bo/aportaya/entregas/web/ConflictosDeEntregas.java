@@ -70,6 +70,24 @@ class ConflictosDeEntregas {
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
 
+    /** AP-CU18-04 · P-25: la cuenta que se quiere decidir no existe (o la politica de fila no la muestra). */
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.CuentaNoEncontrada.class)
+    ResponseEntity<ErrorApi> cuentaNoEncontrada(
+            bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.CuentaNoEncontrada e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
+    /** AP-CU18-12 / AP-CU18-14 · P-25: la cuenta ya fue decidida, o la clave se uso en otra cuenta. */
+    @ExceptionHandler({
+        bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.YaDecidida.class,
+        bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.ClaveDeOtraCuenta.class
+    })
+    ResponseEntity<ErrorApi> verificacionEnConflicto(bo.aportaya.plataforma.dominio.ErrorDeNegocio e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
     @ExceptionHandler(OrdenVivaExistente.class)
     ResponseEntity<ErrorApi> ordenViva(OrdenVivaExistente e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
