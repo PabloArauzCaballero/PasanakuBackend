@@ -1114,6 +1114,13 @@ ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision
 ALTER TABLE devolucion_comision
   ADD CONSTRAINT ck_devolucion_comision_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
 
+-- R-TAR-19 · un solo cargo COBRADO por devengo (EJ1-N1). CU-31 lo cuida con un candado consultivo por devengo, pero
+-- el candado vive en la aplicación; la invariante tiene que vivir acá (regla 91.2): un script o un servicio que se
+-- saltee el caso de uso no puede cobrar dos veces la misma comisión.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cargo_comision_cobrado
+  ON cargo_comision (devengo_id)
+  WHERE estado = 'COBRADO';
+
 
 -- ---------------------------------------------------------------------
 -- R-UIF — Prevención de LGI/FT y reportes

@@ -1,6 +1,6 @@
 # Reporte — EJEC1: reembolso con monto no positivo (B-01) y `clave_idempotencia` en tablas de dinero (B-02)
 
-> **AVANCE: 28 / 28 — 100,0 %.** (20 de la primera entrega + 8 de la ronda de correcciones REV-1)
+> **AVANCE: 34 / 34 — 100,0 %.** (20 de la primera entrega + 8 de la ronda REV-1 + 6 de la ronda EJ1-N1)
 
 - Fecha: 2026-12-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec1-dinero-idempotencia` (base `dev` @ `da44e755`)
 - Peldaño de evidencia alcanzado: `TESTED` en backend (tests dirigidos + regresión de los 5 servicios contra PostgreSQL real, gates de bóveda y deriva en verde). No `VERIFIED`: no se ejercitó el camino HTTP de punta a punta con el servicio levantado ni Kafka real, ni la caída del dependido (regla 98.8.4); ver No cubierto
@@ -22,6 +22,29 @@
 | `garantia.abono_recuperacion` | Faltaba; **sin escritor** en el código | Columna + `uq_abono_recuperacion_clave` (guarda de esquema) |
 | `entregas.deduccion_entrega` | Faltaba; **sin escritor** en el código (A6) | Columna + `uq_deduccion_entrega_clave` (guarda de esquema) |
 
+## Ronda EJ1-N1: candados de fila sin privilegio con el rol real (2026-12-02)
+
+Pedido de la orquestadora tras la ronda REV-1. **Barrido** (`evidencia/barrido_for_update.py`): cada `FOR UPDATE` /
+`forUpdate()` del código de producción de los 5 servicios, cruzado con `has_any_column_privilege(svc_<esquema>, tabla,
+'UPDATE')` en una base con el esquema de la rama. Antes: **14 candados, 2 sin privilegio** (`H5.S1-barrido-antes.txt`).
+Después: **12 candados, 0 sin privilegio** (`H5.S4-barrido-despues.txt`). Los `FOR UPDATE` dentro de funciones SQL son
+todos `SECURITY DEFINER` (corren como dueño), sin riesgo.
+
+| Candado | Caso de uso | Antes (rol real) | Arreglo | Después |
+|---|---|---|---|---|
+| `tarifas.devengo_comision` (`DevengoRepositorio.bloquear`) | CU-31 `anotarCobro` | **42501 permission denied**: 0 de 8 cobros se anotan (`CU31RolRealTest` rojo) | candado consultivo por devengo (`tarifas.devengo_comision|cobro|<id>`) + lectura después del candado; **R-TAR-19** `uq_cargo_comision_cobrado` (un solo `COBRADO` por devengo, en la base, con su `rechaza por R-TAR-19`) | 8 cobros simultáneos con `svc_tarifas` → 1 `COBRADO`, 7 rechazos de negocio «ya tiene un cobro registrado» |
+| `garantia.registro_incumplimiento` (`ExpedienteRepositorio.bloquear`) | CU-25 `resolverDescargo` | **42501 permission denied** (`CU25RolRealTest` rojo, mismo test que el verde) | candado consultivo por expediente | 4 resoluciones simultáneas con `svc_garantia` → 1 `SUBSANADO`, 3 «ya fue resuelto» |
+
+Cómo se prueba con el rol real: la transacción del test hace `SET LOCAL ROLE svc_<esquema>` antes del caso de uso (la
+suite normal conecta como dueño de la base y no ve permisos ni RLS).
+
+**EJ1-N2 (preexistente, NUEVO, no corregido, `DECISION_REQUIRED`)**: con el rol real, RLS
+(`pol_registro_incumplimiento_titular` = `fn_seg_rol_privilegiado() OR fn_seg_es_sistema()`, privilegiados
+`BACKOFFICE`, `CUMPLIMIENTO`, `AUDITOR`) oculta el expediente a quien no sea uno de esos roles; pero el endpoint
+`resolverDescargo` exige el permiso `GRUPO_ADMINISTRAR` (`IncumplimientosController:119`). Si quien resuelve es el
+organizador, en producción recibiría «Ese expediente no existe». Decidir quién resuelve un descargo (y alinear permiso y
+RLS) es de negocio/seguridad: confirmar con Pablo. El test de CU-25 resuelve como `BACKOFFICE`.
+
 ## Ronda de correcciones REV-1 (2026-12-02)
 
 La revisora REV-1 (`claude/mvp-rev1-dinero` @ 1a16c2f4, `docs/trabajo/2026-12-01-rev1-dinero/INFORME.md`) aprobó con
@@ -38,7 +61,7 @@ observaciones. Estado de cada hallazgo:
 | R1-07 | Baja | Declarado abajo (Reversibilidad y despliegue) | — |
 | R1-08 | Baja | CU-29 "fondo ya devuelto" agrega `detalle.motivo = FONDO_YA_DEVUELTO` para distinguirlo del `AP-CU29-01` reintentable. `AP-CU19-02` sobrecargado: registrado, no corregido (exige códigos nuevos en bóveda y contrato) | regresión de garantía |
 | R1-09 | Baja (preexistente) | Registrado, no corregido: 201 en el código, 200 en el contrato | — |
-| **EJ1-N1** | **Alta (preexistente, NUEVO)** | `CU31DevengarComision:161` usa `devengos.bloquear` (`SELECT … FOR UPDATE` sobre `devengo_comision`), que con el rol real `svc_tarifas` da `permission denied`. Los tests no lo ven porque conectan como el dueño de la base. Probable fallo en producción del cobro de comisión. **No corregido** (fuera del pedido); el arreglo es el mismo patrón de candado consultivo | `evidencia/H4.S1-r101-carrera.txt` (paso 1 del `psql`) |
+| **EJ1-N1** | **Alta (preexistente, NUEVO)** | Hallado en esta ronda y **corregido en la ronda siguiente** (ver «Ronda EJ1-N1» arriba) | `evidencia/H5.*` |
 
 ### Reversibilidad y despliegue (R1-07)
 - Orden: **esquema antes que código**. El código nuevo escribe `clave_idempotencia` y falla contra una base sin la
@@ -85,6 +108,12 @@ observaciones. Estado de cada hallazgo:
 | H4.S5.M1 | R1-05 y R1-08 aplicadas; R1-06/07/09 registradas | `--tests '*CU33IdempotenciaTest*' --tests '*CU29*'` | PASS · ídem |
 | H4.S6.M1 | Regresión en serie tras la ronda + gates + deriva | por servicio `test webTest integrationTest`; `verificar_*`; `verificar_deriva.py` | PASS 1673/1673; gates exit 0; `DERIVA: 0` en dev migrada y en base limpia con semillas · `evidencia/H4.S6-regresion.txt`, `evidencia/H4.S6-gates-y-deriva.txt` |
 | H4.S6.M2 | Reporte, push y aviso | `git push -u origin claude/mvp-ejec1-dinero-idempotencia` | ver el SHA en el aviso |
+| H5.S1.M1 | Barrido de candados de fila contra el privilegio real de cada `svc_*` | `python3 -I evidencia/barrido_for_update.py` | 14 candados, 2 sin privilegio · `evidencia/H5.S1-barrido-antes.txt` |
+| H5.S2.M1 | CU-31 con `svc_tarifas`: 42501 reproducido (0 de 8 cobros) | `integrationTest --tests '*CU31RolRealTest*'` | FAIL 2/2 · `evidencia/H5.S2-cu31-rol-real.txt` |
+| H5.S2.M2 | CU-31 corregido + R-TAR-19 en la base | `--tests '*CU31*'` | PASS 17/17: 1 COBRADO de 8, rechazo de base del 2.º COBRADO · ídem |
+| H5.S3.M1 | CU-25 `resolverDescargo` con `svc_garantia`: rojo 42501 → verde | `--tests '*CU25RolRealTest*'` / `'*CU25*'` | FAIL 2/2 → PASS 16/16 · `evidencia/H5.S3-cu25-rol-real.txt` |
+| H5.S4.M1 | Barrido después, regresión, gates, semillas ×2, deriva | ver archivos | 0 sin privilegio; PASS 1678/1678; gates exit 0; `DERIVA: 0` ×2 · `evidencia/H5.S4-*` |
+| H5.S4.M2 | Reporte, push y aviso | `git push` | ver el SHA en el aviso |
 
 ## A medias
 
@@ -174,13 +203,20 @@ Ninguna. (Lo no ejercitado de punta a punta está en **No cubierto**, no se decl
    de nacimiento sintéticas; el script no se modificó (envoltorio en el scratchpad). La regeneración trae además un
    bloque `politica_cobertura` que `seeders/dev/04` ya tenía y el volumen no (desfase preexistente, sale de su fuente).
 
+7. **Ronda EJ1-N1**: R-TAR-19 es una restricción nueva (catálogo 198 → 199): se cita en `docs/CasosDeUso/CU-31` y la
+   cifra de los tres archivos de `planes/` pasa a 199. Se tocaron `DevengoRepositorio.bloquear` y
+   `ExpedienteRepositorio.bloquear` (su firma no cambió; sus llamadores, tampoco).
+
 ## Riesgos residuales y deuda
 
 - **Columna NULL + `CHECK NOT VALID`** (R1-02): toda fila nueva exige clave; las filas anteriores a la columna (bases
   ya desplegadas) siguen sin validar. Contraer = `VALIDATE CONSTRAINT` y después `SET NOT NULL`, cuando se hayan
   etiquetado las filas viejas: trabajo aparte.
-- **EJ1-N1 (Alta, preexistente)**: el `FOR UPDATE` de CU-31 sobre `devengo_comision` no tiene privilegio con
-  `svc_tarifas`. Ver la tabla de la ronda REV-1.
+- **EJ1-N2 (preexistente, `DECISION_REQUIRED`)**: RLS de `registro_incumplimiento` vs. permiso `GRUPO_ADMINISTRAR` de
+  `resolverDescargo` (ver «Ronda EJ1-N1»).
+- **Permisos y RLS fuera de la suite**: solo `CU31RolRealTest` y `CU25RolRealTest` corren con el rol real; el resto de
+  la suite sigue como dueño de la base. El barrido cubre los candados de fila, no otros privilegios (INSERT/SELECT) ni
+  RLS de los demás casos de uso.
 - **El candado de R1-01 es por devengo**: serializa todas las devoluciones de un mismo devengo (volumen bajo: son
   correcciones de soporte). La clave de texto vive en dos lugares (`DevolucionRepositorio.bloquearDevengo` y
   `fn_tar_validar_devolucion`); si difieren, la base sigue serializando entre sí los INSERT, pero la app dejaría de

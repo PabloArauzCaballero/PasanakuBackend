@@ -147,3 +147,24 @@ fuera del pedido, se registra como hallazgo nuevo (EJ1-N1), no se corrige.
 | H4.S5.M1 | Bajas: R1-05 (comparar todo el pedido en el reintento de CU-33), R1-08 (`detalle.motivo` estable en CU-29); R1-06/07/09 registradas | reintento con otro motivo/forma/detalle/reclamo → AP-CU33-01 | `--tests '*CU33IdempotenciaTest*' --tests '*CU29*'` → PASS | HECHO · `evidencia/H4.S2-S5-tests-dirigidos.txt (R1-06/07/09 registradas en REPORTE)` |
 | H4.S6.M1 | Regresión en serie (tarifas, garantía, aportes, entregas) + gates de bóveda + deriva | verde | comandos de H2.S5/H2.S6 | HECHO · `evidencia/H4.S6-regresion.txt + evidencia/H4.S6-gates-y-deriva.txt` |
 | H4.S6.M2 | REPORTE actualizado, push y aviso a la orquestadora | push OK | `git push` exit 0 | HECHO · `REPORTE.md + push (SHA en el aviso a la orquestadora)` |
+
+## H5 — EJ1-N1: candados `FOR UPDATE` sin privilegio con el rol real (pedido de la orquestadora, 2026-12-02)
+**CA:** Dado el rol real de cada servicio (`svc_<esquema>`), cuando un caso de uso de los 5 servicios del alcance
+serializa con un candado, entonces el candado se toma sin `42501` y la carrera que protegía sigue protegida, sin dar
+UPDATE a tablas append-only.
+**DoD:** barrido con 0 candados sin privilegio; tests con `SET LOCAL ROLE svc_*` rojo → verde; concurrencia; regresión.
+**Estado:** HECHO
+
+Barrido (`evidencia/H5.S1-barrido-antes.txt`): 14 candados, 2 sin privilegio — `tarifas.devengo_comision`
+(`DevengoRepositorio.bloquear`, usado por `CU31DevengarComision.anotarCobro`) y `garantia.registro_incumplimiento`
+(`ExpedienteRepositorio.bloquear`, usado por `CU25DeclararIncumplimiento.resolverDescargo`). Ambas con UPDATE revocado
+por append-only. La base tampoco impide dos cargos `COBRADO` del mismo devengo (solo la aplicación lo hace).
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Barrido de candados contra el privilegio real de cada `svc_*` | lista completa con tabla y privilegio | `python3 -I evidencia/barrido_for_update.py` → 2 sin privilegio | HECHO · `evidencia/H5.S1-barrido-antes.txt` |
+| H5.S2.M1 | Test con rol real de CU-31 `anotarCobro` y concurrencia de cobros (8 hilos) | FALLA antes (42501) | `integrationTest --tests '*CU31RolRealTest*'` → FAIL pegado | HECHO · `evidencia/H5.S2-cu31-rol-real.txt (rojo)` |
+| H5.S2.M2 | `DevengoRepositorio.bloquear` pasa a candado consultivo; R-TAR-19 `uq_cargo_comision_cobrado` (un cobro por devengo, en la base) con su cita en CU-31 y prueba de rechazo | el mismo test pasa: 1 COBRADO con 8 hilos; la base rechaza un 2.º COBRADO | ídem → PASS; `--tests '*CU31RechazosTest*'` | HECHO · `evidencia/H5.S2-cu31-rol-real.txt (verde) + CU31RechazosTest R-TAR-19` |
+| H5.S3.M1 | Test con rol real de CU-25 `resolverDescargo` rojo → verde; `ExpedienteRepositorio.bloquear` con candado consultivo | 42501 antes, resuelve después; 2 resoluciones simultáneas → 1 | `integrationTest --tests '*CU25RolRealTest*'` | HECHO · `evidencia/H5.S3-cu25-rol-real.txt` |
+| H5.S4.M1 | Barrido otra vez, regresión de los 5 servicios en serie, gates y deriva | 0 sin privilegio; verde | `barrido_for_update.py` exit 0; regresión | HECHO · `evidencia/H5.S4-barrido-despues.txt + H5.S4-regresion.txt + H5.S4-gates-semillas-deriva.txt` |
+| H5.S4.M2 | REPORTE, push y aviso | push OK | `git push` | HECHO · `REPORTE.md + push (SHA en el aviso a la orquestadora)` |
