@@ -136,3 +136,34 @@ Desvío registrado: el merge completo de ejec10 y ejec11 sobre ejec1 choca en ar
 | H7.S1.M3 | Retiro del sorteo + Orden de cobro + Mi calificación + Iniciar + AP-CU137-01 (R3-06, R3-10, R3-21) | sin «sorteo» en lib | grep + tests de grupo | HECHO — grep sorteo en lib = 0 (salvo nombre de clase de ilustración); grupo +41 |
 | H7.S1.M4 | Paquete de diseño: Campo accesible (R3-19/R3-11), cabecera en cambio de tema (R3-08), fecha (R3-20), reloj (R3-22) | nombre = etiqueta; color por build | tests del paquete | HECHO — paquete: +167 unidad/widget, +16 a11y, +20 goldens |
 | H7.S1.M5 | Gates + `ci_pasos.sh` + stack real o doble declarado + REPORTE corregido (R3-07) + aviso | FALLOS: ninguno | salidas pegadas | A MEDIAS — gates app verdes (+1053); ci_pasos 4 FALLOS por entregas 2.4.0 sin implementación; stack real BLOQUEADO hasta la integración con ejec10/ejec11 |
+
+## H8 — Vuelta 4 (sesión de nube, 2026-12-02): integración, 11 UX abiertos, P-19 y P-22
+**Encargo:** tarea programada EJEC-3. Alcance IN: `apps/movil/**`, `packages/diseno_flutter/**` (ya tocado por esta rama en la vuelta 3), esta carpeta. OUT: `servicios/**`, `apps/backoffice/**`, `sql/**` (otras sesiones de nube los tocan ahora).
+**CA:** Dado el merge de `claude/nice-mayer-29szbv`, cuando la app se compila, entonces los 11 ítems UX abiertos según REV-3 (UX-M-06, 14, 16, 17, 18, 20, 22, 23, 24, 25, 26) quedan corregidos o declarados con su motivo; el orden de cobro explica P-19 (sin historial → sorteo verificable, sin prometer posición) y una cuota reversada se ve PENDIENTE/EN MORA (P-22).
+**DoD:** `flutter analyze` y `flutter test` de `apps/movil` con salida pegada; goldens solo en Linux con la imagen `pasanaku-flutter-linux`.
+**Estado:** A MEDIAS — ver fila por fila.
+
+Hecho de entorno (2026-12-02, nube): `flutter` y `dart` no están en el PATH; el daemon de Docker no corre (`/var/run/docker.sock` ausente). El repo trae la receta de Flutter en `apps/movil/docker/Dockerfile.movil-web` (git clone del tag 3.44.8); el intento de ejecutarla en la sesión fue **rechazado por el control de permisos del entorno** (dos veces). Por eso, todo lo de este hito queda en peldaño `WRITTEN` hasta que se corra el DoD en una máquina con Flutter.
+
+Ambigüedades registradas:
+- A-H8-1 (P-19): el contrato `grupos.yaml` 2.0.0 sigue diciendo «empate por fecha de ingreso» y no expone el sorteo del desempate (`sorteoId`/hash). EJEC-11 (`claude/mvp-ejec11-orden-por-calificacion` @ 32cc78a1) ya lo implementa en `OrdenPorCalificacion`/`DesempateSorteado` sin cambiar el contrato. Supuesto: la app explica la regla con texto (sin enlace de verificación) y el doble declara los tres niveles; el enlace «verificar el sorteo» queda pendiente del campo en el contrato. Confirmar con EJEC-11/Pablo.
+- A-H8-2 (P-19): el empate entre quienes SÍ tienen historial sigue por fecha de ingreso (ambigüedad A8 de EJEC-11); la app lo dice así.
+- A-H8-3 (P-22): el contrato no marca que una cuota «viene de una reversa»: la app no inventa un estado «Reversada»; muestra PENDIENTE o EN MORA como cualquier otra cuota abierta.
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | Merge de `origin/claude/nice-mayer-29szbv` (sin rebase ni force) | merge sin conflictos, empujado | `git merge` + `git push` | HECHO — d7795280, sin conflictos; no toca `apps/movil` ni `packages/diseno_flutter` (`git diff --stat e19d67a3 HEAD -- apps/movil packages/diseno_flutter` vacío) |
+| H8.S2.M1 | UX-M-06 campos sin nombre accesible | nombre = etiqueta | `flutter test test/widget packages/diseno_flutter a11y` | TODO |
+| H8.S2.M2 | UX-M-20 estados crudos y vocabulario lista/detalle | ningún código de catálogo crudo; fallback humano | `flutter test test/pasanaku/estados_visibles_test.dart` | TODO |
+| H8.S2.M3 | UX-M-23 ayuda que repite el ejemplo en contraseña | la regla solo en la ayuda | `flutter test test/identidad` | TODO |
+| H8.S2.M4 | UX-M-25 avatar de «Tú» vacío | iniciales del propio integrante | `flutter test test/pasanaku` | TODO |
+| H8.S2.M5 | UX-M-22 «Retenido» sin explicación | el retenido abre explicación | `flutter test test/billetera` | TODO |
+| H8.S2.M6 | UX-M-24 texto de custodia tapado por el pie a 360 | margen inferior = alto del pie | captura 360 | TODO |
+| H8.S2.M7 | UX-M-17 apertura de marca repetida al cambiar de ancho | una vez por arranque | `flutter test` del arranque | TODO |
+| H8.S2.M8 | UX-M-16 foco de teclado débil | anillo 2 px en acento | test del paquete | TODO |
+| H8.S2.M9 | UX-M-14 texto 200 %: pie fijo y truncados | pie dentro del scroll con escala > 1,3 | test de texto 200 % | TODO |
+| H8.S2.M10 | UX-M-18 tablet/escritorio | ancho de lectura acotado | capturas 768/1280 | TODO |
+| H8.S2.M11 | UX-M-26 URL en web | la URL refleja `push` | test de rutas | TODO |
+| H8.S3.M1 | P-19 texto del orden y de «mi calificación» + doble en 3 niveles | sin «vas al final» ni «fecha de ingreso» para quien no tiene historial | `flutter test test/pasanaku/orden_de_cobro_p19_test.dart` | TODO |
+| H8.S3.M2 | P-22 cuota reversada → PENDIENTE/EN MORA, doble en 3 niveles | EN_MORA/VENCIDO dicen «venció» y admiten pago | `flutter test test/pasanaku/cuota_reversada_p22_test.dart` | TODO |
+| H8.S4.M1 | `flutter analyze` + `flutter test` de `apps/movil`; goldens no regenerados sin Docker | rc=0 | salidas pegadas | TODO |
