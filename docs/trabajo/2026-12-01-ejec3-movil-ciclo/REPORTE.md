@@ -1,13 +1,13 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 58 / 74 — 78,4 %.** Vuelta 6 (relevo c, nube, 2026-12-02), Flutter 3.44.8: **`flutter test` sigue ROJO (101 fallos al abrir la vuelta)**. Clasificados contra la base real `origin/claude/nice-mayer-29szbv` @ bde5d0fe7: **69 ya fallan en la base** (todos `test/capturas`, fuera de la CI) y **32 los introdujo esta rama** (todos `test/goldens` = job `App — goldens` de la CI, que con esto estaría rojo). La vuelta 5 los había dado a todos por anteriores comparando contra `d7795280`; eso era incorrecto. Corrección en curso (H10). Vueltas 1–5 abajo.
+> **AVANCE: 60 / 75 — 80,0 %.** Vuelta 6 (relevo c, nube, 2026-12-02), Flutter 3.44.8: **`flutter test` completo sigue ROJO: 69 fallos**, todos en `test/capturas` (fuera de la CI) y **los mismos 69 fallan en la base `origin/claude/nice-mayer-29szbv` @ bde5d0fe7**. De los 101 que había, **32 eran de esta rama** (no «anteriores» como dijo la vuelta 5: todos en `test/goldens`, el job `App — goldens` de la CI) y quedaron corregidos: 1 regresión de producto (ejemplo del campo), goldens de «mi estado» que no aislaban las cuotas, y referencias de cambios intencionales. Verdes: `flutter analyze`, `dart analyze --fatal-infos`, `dart format`, `verificar_frontend`, `test:front` +1068, `test:a11y` +6, `test:goldens` +274. Vueltas 1–5 abajo.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
 
 ## Vuelta 6 — relevo c, nube (2026-12-02): los 101 fallos de `flutter test`
 
-Peldaño del área «goldens de la app»: `DISCOVERED` (clasificados con dos corridas completas; corrección en curso).
+Peldaño del área «goldens y tests de la app»: **`TESTED`** (gates de la CI y tests dirigidos en verde, suite completa con 0 fallos propios). No `REGRESSION_VERIFIED`: la suite completa no da «All tests passed» por los 69 de la base.
 
 ### Completado (vuelta 6)
 | ID | Qué se logró | Comando | Resultado |
@@ -16,6 +16,61 @@ Peldaño del área «goldens de la app»: `DISCOVERED` (clasificados con dos cor
 | H10.S2.M1 | C3: el ejemplo del campo vuelve a 1 línea con elipsis (regresión de UX-M-06); el lector sigue sin leerlo como nombre | `flutter test test/goldens/h10_texto_200_test.dart` (sin update) | `+3: All tests passed!`; `diseno_flutter` +174/+16/+20 ([r6/h10-s2-m1-ejemplo-una-linea.txt](evidencia/r6/h10-s2-m1-ejemplo-una-linea.txt)) |
 | H10.S2.M2 | C1: los goldens de «mi estado» fijan las cuotas con un doble sintético declarado (`test/goldens/cuotas_de_golden.dart`); 25 PNG regenerados porque «Aportar» como principal, «Invitar» secundario (UX-M-01, R3-14) y el «al día» sin «Por aportar Bs 0,00» (UX-M-10) son cambios intencionales de las vueltas 2–3; la aserción «Invitar queda dentro de la vista» se conserva y usa `showOnScreen` | `flutter test` de los 2 archivos, sin update | `+24: All tests passed!` ([r6/h10-s2-m2-mi-estado.txt](evidencia/r6/h10-s2-m2-mi-estado.txt)) |
 | H10.S2.M3 | C2: 6 PNG de la lámina 3 del tour regenerados por el texto nuevo «Tu turno sale de tu calificación…» (e19d67a38, sorteo retirado por decisión de negocio) y mirados | `flutter test` de los 2 archivos, sin update | `+25: All tests passed!` ([r6/h10-s2-m3-tour.txt](evidencia/r6/h10-s2-m3-tour.txt)) |
+| H10.S2.M4 | Los 69 de la base evaluados por grupo con causa (decisión: no regenerar evidencia de otros trabajos) | `flutter test` completo en la base | 69 = 69 ([r6/clasificacion-101.md](evidencia/r6/clasificacion-101.md)) |
+| H10.S2.M5 | `inventario_test`: `/cobrar` (ruta de esta rama) y `/pasanaku/grupos/:grupoId` cubiertas con motivo (capturadas en `ejec3_capturas_test`) | `flutter test test/capturas/rediseno/inventario_test.dart` | faltan solo las 3 de la base ([r6/h10-s2-m5-inventario.txt](evidencia/r6/h10-s2-m5-inventario.txt)) |
+
+### A medias (vuelta 6)
+#### H10.S3.M1 / H9.S1.M4 / H8.S4.M1 — `flutter test` completo de `apps/movil`
+- Qué anda: análisis, formato, `verificar_frontend` y los tres jobs de tests de la CI (`test:front` +1068, `test:a11y` +6, `test:goldens` +274). La suite completa: `success 2715 · fallos 69`, y los 69 son exactamente los de la base ([r6/final-flutter-test.txt](evidencia/r6/final-flutter-test.txt)).
+- Qué no anda: `flutter test` sin filtro termina rc=1.
+- Qué falta exactamente: que el dueño de cada evidencia regenere o retire sus capturas (tabla «Los 69 de la base»). No es de esta rama.
+- Dónde quedó: rama `claude/mvp-ejec3-movil-ciclo`, compila, analyze limpio.
+
+### Los 69 de la base (no corregidos, con causa)
+| Conteo | Archivo | Causa | Quién |
+|---|---|---|---|
+| 30 | `test/capturas/rediseno/capturas_test.dart` | Las referencias de `grupos/traspaso` no existen («non-existent file»): la pantalla entró al inventario sin generar sus capturas | dueño del rediseño bancario / traspaso |
+| 24 | `test/capturas/h17_capturas_test.dart` | Evidencia histórica (2026-10-08) de billetera/login/MFA/selector de fecha anteriores al rediseño bancario: la pantalla actual es otra | dueño de H17 (endurecimiento integral) |
+| 6 | `test/capturas/h17_billetera_acciones_test.dart` | Ídem: billetera con saldo/no activa en el diseño viejo | ídem |
+| 4 | `test/capturas/continuar_alta_captura_test.dart` | Evidencia del 2026-10-30; el alta cambió después (diferencia de página entera) | dueño de continuar-alta |
+| 4 | `test/capturas/movimiento/barra_de_pestanas_test.dart` | Cuadros de animación que el propio archivo dice que «NO son goldens de comparación» pero usan `matchesGoldenFile` | dueño del rediseño bancario |
+| 1 | `test/capturas/rediseno/inventario_test.dart` | `reglamento`, `integrante/:cupoId` y `unirse-a-un-grupo` no tienen captura en ninguna suite | dueño de las pantallas de pasanaku |
+
+### Pendiente (vuelta 6)
+Ninguno: H9.S3.M1 pasó a DESCARTADO, reemplazada por H10.
+
+### Evidencia de la vuelta 6
+Todo en [evidencia/r6/](evidencia/r6/): `flutter-version.txt`, `clasificacion-101.md`, `fallos-base-bde5d0fe7.tsv`, `fallos-rama-816ed3bca.tsv`, `fallos-solo-rama.tsv`, `h10-s2-m1-ejemplo-una-linea.txt`, `h10-s2-m2-mi-estado.txt`, `h8-invitar-ensurevisible-experimento.txt`, `h10-s2-m3-tour.txt`, `h10-s2-m5-inventario.txt`, `final-analyze.txt`, `final-gates-estaticos.txt`, `final-gates-ci.txt`, `final-flutter-test.txt`, `fallos-rama-final.tsv`.
+```text
+$ flutter analyze
+No issues found! (ran in 15.2s)
+$ dart format --output=none --set-exit-if-changed lib test
+Formatted 711 files (0 changed) in 1.50 seconds.
+$ flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion --timeout 60s
+02:50 +1068: All tests passed!
+$ flutter test test/a11y --timeout 60s
+00:02 +6: All tests passed!
+$ flutter test test/goldens --timeout 60s
+00:53 +274: All tests passed!
+$ flutter test --reporter json      # rama, al cerrar
+success 2715 · error 68 · failure 1 · skip 1  → 69 fallos; en la rama y no en la base: (ninguno)
+```
+
+### No cubierto (vuelta 6)
+- Los 31 PNG regenerados (25 «mi estado» + 6 tour) se hicieron en este contenedor (Linux, Flutter 3.44.8), no en el runner de la CI; el job `App — goldens (Linux)` no corrió para esta rama. Los 243 goldens que no se tocaron pasan píxel a píxel acá, lo que indica el mismo render.
+- Se miraron 9 de los 31 PNG regenerados (cargando/error/deuda/al día en 360, deuda 600, h8 deuda «acciones», tour 360 oscuro y 600 claro), no los 31.
+- No hubo recorrido contra el backend real en esta vuelta.
+
+### Desvíos del plan (vuelta 6)
+- Se agregó H10.S2.M5 (inventario) al ver que una de las rutas faltantes era `/cobrar`, de esta rama.
+- La aserción de layout de `h8_grupos_mi_estado_oscuro_test` ahora trae «Invitar» con `showOnScreen` en vez de `Scrollable.ensureVisible`. La aserción (dentro de la vista) es la misma; el experimento muestra que `ensureVisible` no movía nada en `NestedScrollView` (784→784) y `showOnScreen`, que es lo que usan el foco de teclado y el lector, sí lo trae (676).
+- El generador de clientes vuelve a tocar `clientes/dart/aportes/lib/aportaya_cliente_aportes.dart`, y la suite completa agrega líneas a `docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/registro.tsv`. Ninguno de los dos se commitea.
+
+### Decisiones y ambigüedades (vuelta 6)
+- A-H10-1: los 25 PNG de «mi estado» y los 6 del tour viven en `docs/trabajo/2026-10-11-alta-atlas-sesion-premium/` (otro trabajo) y se regeneraron igual: son referencias del job de la CI, y el cambio visual es intencional y ya estaba registrado (UX-M-01, UX-M-10, R3-14, decisión de retirar el sorteo). Confirmar con Pablo.
+- A-H10-2: los 69 de `test/capturas` no se regeneran porque reescribirían la evidencia de otros trabajos sin que esta rama haya cambiado esas pantallas. Confirmar con Pablo y la orquestadora a quién se asignan.
+- A-H10-3: el doble `cuotas_de_golden.dart` usa una cuota EN_MORA de Bs 4,44 que vence el 5 nov 2026 (sintética), coherente con el «Por aportar Bs 4,44» del fixture.
+- Observación de UX, sin cambio: con error de `aportes`, «mi estado» muestra dos avisos (el general con «Volver a intentar» y el del botón apagado «No pudimos leer tu cuota»), y el reintento no recarga las cuotas.
 
 ### Clasificación (regla 80.4) — [evidencia/r6/clasificacion-101.md](evidencia/r6/clasificacion-101.md)
 | Grupo | Tests | Dónde | Clase | Causa |
