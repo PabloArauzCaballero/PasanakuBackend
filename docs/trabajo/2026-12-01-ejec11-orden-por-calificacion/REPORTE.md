@@ -1,4 +1,4 @@
-> **AVANCE: 43 / 45 — 95,6 %.** H9 en curso (relevo b, sesión de nube 2026-12-02): H9.S1 (P-17.2 código y docs) y H9.S2.M1-M4 (modelo de sorteo quitado de rutas, casos de uso, campos y esquema) HECHO. H1..H8 HECHO; H9 6/8.
+> **AVANCE: 44 / 45 — 97,8 %.** H9 (relevo b, sesión de nube 2026-12-02): modelo único sin compatibilidad con grupos de sorteo, P-17.2 (el entrante hereda el turno y se republica) y P-17.3 — 7/8 HECHO. **`ci_pasos.sh` NO está en verde: 14/15**, falla «Catálogo de operaciones» porque el JSON generado `apps/backoffice/.../operaciones.json` debe regenerarse y `apps/*` está fuera del lote (H9.S4.M1 A MEDIAS). Regresión de `grupos` en verde (133+177+329+2). Peldaño del trabajo: **TESTED**.
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
@@ -50,17 +50,36 @@
 | H8.S2.M1 | B-56: cada turno de `grupos.turnos_asignados` lleva `titularUsuarioId` (usuario del participante titular); sin usuario el turno no se puede armar ni publicar; pacto v2 copiado idéntico al de EJEC-10 | `./gradlew :servicios:grupos:test --tests '*TurnoAsignadoTest*' :servicios:grupos:integrationTest --tests '*TurnosAsignadosRepositorioTest*' --tests '*CU137*' :servicios:entregas:test --tests '*PactosDeLaEntregaAutomaticaTest*'` | BUILD SUCCESSFUL · 5/5 · 3/3 · 25/25 · 5/5 · `cmp` idéntico · `evidencia/h8-b56.txt` |
 | H8.S3.M1 | Regresión de `grupos` y `transparencia`, `contractTest` de ambos, `entregas` (consumidor del pacto) y réplica de la CI | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check` · `contractTest` · `bash ci_pasos.sh` | BUILD SUCCESSFUL: grupos 141+181+371+2, transparencia 27+55+150+2, 0 fallidos; contrato 3/3 + 4/4; entregas 49/49; FALLOS: ninguno · `evidencia/h8-regresion-y-ci.txt` |
 
+## Completado en la sesión de nube, relevo b (H9)
+
+| ID | Qué se logró (observable) | Comando | Resultado |
+|---|---|---|---|
+| H9.S1.M1 | P-17.2: el entrante hereda el turno del cupo (mismo número y periodo) y CU-64 republica ese turno en `grupos.turnos_asignados` con su usuario y versión `1 + traspasos`; antes del inicio no publica; reintento y rechazo no publican | `./gradlew :servicios:grupos:integrationTest --tests '*CU64HeredaElTurno*'` | 5/5 (+ CU64Test 12/12, CU64TitularYAcuerdo 10/10) · `evidencia/h9-m1-hereda-turno.txt` |
+| H9.S1.M2 | P-17.2 y P-17.3 en ADR-059 y CU-64 (escenarios nuevos, subasta fuera) | `python3 scripts/verificar_boveda.py && python3 scripts/verificar_criterios.py` | TODO OK · rc 0 · `evidencia/h9-s1-m2-docs.txt` |
+| H9.S2.M1 | Las seis rutas del modelo de sorteo **ya no existen** (contrato y servicio): 404 | `./gradlew :servicios:grupos:webTest` | 176/176 (`OperacionesDelSorteoQuitadasWebTest` 3/3) · `evidencia/h9-s2-m1-rutas-quitadas.txt` |
+| H9.S2.M2 | Borrados `CU60Sortear`, `RequisitosDelSorteo`, `CU62Permutar`, `PermutaRepositorio`, `PermutaPosible`, `CU64TraspasoPorSubasta`, `SubastaDeCupoRepositorio` y lo que quedó muerto (`PrimerAporteDelCupo`, `PrimerAportePorHttp`, `AceptacionVigenteRepositorio`, 10 métodos de `SorteoRepositorio`) | `./gradlew :servicios:grupos:test :servicios:grupos:webTest :servicios:grupos:integrationTest --tests '*CU137*' …` | 133/133 · 176/176 · CU137DesempateSorteado 7/7 tras 1 TEST_BUG · `evidencia/h9-s2-m2-casos-borrados.txt` |
+| H9.S2.M3 | Contrato sin `puedeSortear`, `grupoConformado`, `modalidadTurnos`, `permitePermutaDeTurnos` ni criterio `SORTEO`; un alta con esos campos → 400 | `./gradlew :servicios:grupos:webTest --tests '*GruposControllerWebTest*' :servicios:grupos:integrationTest --tests '*CU20Test*'` | Crear 16/16 (incl. 3 `elOrdenNoSeElige`) · CU20Test 20/20 tras 3 TEST_BUG · `evidencia/h9-s2-m3-campos-quitados.txt` |
+| H9.S2.M4 | Esquema desde la fuente única sin `solicitud_permuta`, `turno.descuento_subasta`, `turno.permutado_con_turno_id`, estado `PERMUTADO`, `configuracion_grupo.permite_permuta_turnos`; seeds DEV con orden por calificación | `generar_ddl.py` ×3 + `psql -f sql/aplicar.sql` ×2 + seeds ×2 + `evidencia/h9-deriva.py` | rc 0 ×2 · seeds idénticos (15 grupos, 78 turnos, 0 de sorteo) · humo 165/0 · **DERIVA: ninguna** · `evidencia/h9-s2-m4-esquema.txt` |
+| H9.S3.M1 | P-17.3: la última firma deja el grupo `ABIERTO_A_INSCRIPCION` sin turnos; solo `/inicio` conforma con criterio calificación | regresión completa | CU69FirmaYSorteoTest 5/5 · CU69AceptacionDelReglamentoTest 3/3 · CU69FirmaSinCupoTest 3/3 · `evidencia/h9-s3-m1-p17-3.txt` |
+
 ## A medias
-Ninguna.
+
+### H9.S4.M1 — Regresión y réplica de la CI
+- Qué anda: `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check` → **BUILD SUCCESSFUL** (test 133, webTest 177, integrationTest 329, barrido 2; 0 fallidos); pactos: `grupos` contractTest 3/3, `transparencia` 4/4, `entregas` `PactosDeLaEntregaAutomaticaTest` 5/5; `ci_pasos.sh` 14 de 15 pasos en `exit=0` (DDL sin diff, bóveda, seguridad, carriles, maqueta, criterios, narrativas + catálogo de datos, pruebas web, flujos, k8s, Compose, Postman, inventario de endpoints, límites de contratos).
+- Qué no anda: `ci_pasos.sh` → `FALLOS: [contratos · Catalogo de operaciones sin divergencia]`: `generar_catalogo_operaciones.py` reescribe `apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json` (quita las 6 operaciones del sorteo/permuta/subasta) y ese archivo no se puede commitear desde este lote (`apps/*` prohibido; el commit que lo incluía fue rechazado).
+- Qué falta exactamente: que alguien con permiso sobre `apps/*` corra `python3 scripts/generar_catalogo_operaciones.py` en esta rama y commitee solo ese JSON generado; después `bash ci_pasos.sh` debe decir `FALLOS: ninguno`.
+- Dónde quedó: rama `claude/mvp-ejec11-orden-por-calificacion`, compila, regresión en verde; el JSON de `apps/` sin tocar (`servicios/auditoria/.../catalogo-operaciones.json` sí está regenerado y commiteado).
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| A3 traspaso ordinario (CU-64) lleva el turno al entrante | `DECISION_REQUIRED` | Pablo: ¿se limita a quien tenga calificación igual o mejor? |
-| A7 grupos CONFORMADO sin sorteo al 2026-12-02 | `DECISION_REQUIRED` | Pablo: asignarles orden por calificación (operación de backoffice) o cancelarlos |
 | App y portal | TODO (otra sesión) | Inventario abajo |
-| Contracción (borrar `CU60Sortear`, `CU62Permutar`, `CU64TraspasoPorSubasta`, `solicitud_permuta`; **ya no** `sorteo_turnos` ni `snapshot_sorteo`, que desde P-19 guardan el sorteo de desempate) | TODO | Cuando app y portal suelten las rutas 410 (regla 98.1.3) |
-| P-17.1..P-17.4 (A2 permuta/subasta en grupos ya sorteados, A3 traspaso, A6 la última firma no conforma, A7 grupos CONFORMADO sin sorteo) | `DECISION_REQUIRED` | Pablo. Comportamiento actual intacto en esta sesión |
+| Contracción | **HECHA en H9** por decisión de Pablo (sin convivencia) | — |
+| Estrechar `ck_grupo_modalidad_turnos` a `POR_REPUTACION` | TODO (coordinación) | Que los dueños de aportes, entregas, garantía, núcleo financiero, organizador, tarifas y transparencia cambien `SORTEO_ALEATORIO` por `POR_REPUTACION` en sus fixturas de prueba (y `despliegue/ensayos/integracion/mundo.py`); después, un cambio en `02_grupos_turnos.puml` |
+| `scripts/ciclo_central_recorrido.py` usa el sorteo (CU-60, líneas 466-615) y manda `modalidadTurnos` | TODO (otra sesión) | Dueño del recorrido del ciclo central: crear el grupo sin `modalidadTurnos` e iniciar con `/inicio`; hoy recibiría 400/404 |
+| Pacto `grupos-entregas-turnos-asignados.json` dice «se emite cuando el sorteo se revela (CU60Sortear)» | TODO (dueño del pacto, EJEC-10) | Cambiar la descripción a «al iniciar (CU-137) y en cada traspaso (CU-64)»; los campos no cambian |
+| `GET /aportes/grupos/{grupoId}/primera-cuota` (aportes) quedó sin consumidor en `grupos` | aviso | Dueño de `aportes`: decidir si se retira (no se tocó: fuera del lote) |
+| P-17.1..P-17.4 | **RESUELTAS** por Pablo (2026-12-02): P-17.2 y P-17.3 implementadas en H9; P-17.1 y P-17.4 sin objeto (no hay grupos viejos) | — |
 | A8 empate entre quienes SÍ tienen historial y el mismo puntaje | `DECISION_REQUIRED` | Pablo: hoy sigue por fecha de ingreso y número de cupo; P-19 solo decidió sobre quienes no tienen historial |
 
 ## Diseño (resumen)
@@ -87,6 +106,17 @@ Ninguna.
 - Pacto `contratos/pactos/grupos-entregas-turnos-asignados.json` v1 → **v2** (B-56, copia idéntica del de EJEC-10):
   `turnos[].titularUsuarioId`, opcional para el consumidor; `grupos` ya lo emite.
 
+- **H9 (relevo b, 2026-12-02) — endpoints RETIRADOS del contrato y del servicio** (aviso pedido por Pablo): `comprometerSorteo`
+  (`POST /grupos/{grupoId}/sorteo`), `revelarSorteo` (`POST /grupos/{grupoId}/sorteo/revelacion`), `solicitarPermuta`
+  (`POST /turnos/permutas`), `consultarSubastabilidadDelCupo`, `consultarElegibilidadParaSubasta`,
+  `traspasarCupoPorSubasta`, con sus esquemas (`CompromisoDeSorteo`, `RevelacionDeSorteo`, `EntradaCompromiso`,
+  `EntradaRevelacion`, `EntradaPermuta`, `SalidaPermuta`, `SubastabilidadDelCupo`, `ElegibilidadParaSubasta`,
+  `EntradaTraspasoPorSubasta`, `SalidaTraspasoPorSubasta`) y la respuesta `Retirada`. Campos quitados:
+  `DetalleDelGrupo.puedeSortear`, `SalidaFirmaDeReglamento.grupoConformado`, `EntradaGrupo.modalidadTurnos`,
+  `EntradaGrupo.permitePermutaDeTurnos` (mandarlos ahora es 400 por lista blanca); `OrdenDeCobro.criterio` solo
+  `CALIFICACION`. `grupos.yaml` sigue en 2.0.0 (no se había publicado; descripción reescrita). Sin convivencia por
+  decisión de Pablo: **app y portal deben soltar esas rutas y campos antes de desplegar** (regla 96.4.3).
+
 ## Inventario para app y portal (otra sesión)
 - **App (`apps/movil`)**: retirar `dominio/cu60_sortear_turnos.dart`, `pantalla_sorteo_vista.dart`, `pantalla_turno.dart`
   (revelar), `dominio/cu62_solicitar_permuta.dart` + `pantalla_permuta.dart` (P-19: **conservar** `dominio/cu61_verificar_sorteo.dart` +
@@ -101,6 +131,11 @@ Ninguna.
   `verificadores/verificador-de-sorteo.ts` y sus rutas quedan solo para sorteos históricos; textos de
   `paginas/inicio/secciones/{transparencia,producto}.ts` y `nucleo/explicaciones/explicaciones-operacion.ts` que
   prometen sorteo; e2e `web-verificacion.e2e.ts`. Mostrar el criterio del orden, nunca puntajes.
+
+- **H9 · app y portal (adicional):** dejar de mandar `modalidadTurnos` y `permitePermutaDeTurnos` en el alta
+  (`apps/movil/lib/pantallas/pasanaku/pantalla_crear_grupo.dart`, `opciones_de_grupo.dart` los usan); las rutas de
+  sorteo/permuta/subasta ahora responden 404, no 410; `apps/backoffice/.../operaciones.json` necesita regenerarse
+  (ver A medias).
 
 ## Evidencia
 ```text
@@ -144,6 +179,14 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
 - Verificación pública de sorteos históricos (CU-61) con `grupos` caído: no cambió en este trabajo; el 500 de REV-5 y
   el `AP-DOM-01` del paquete (B2 de EJEC-8) siguen siendo ajenos y no se corrigieron acá.
 
+- **H9 · P-17.2 contra el consumidor real:** la republicación de `grupos.turnos_asignados` se verificó en el outbox de
+  `grupos` (Postgres real); que `entregas` aplique la versión 2 y pague al entrante no se ejercitó (su consumidor v2
+  vive en EJEC-10). La versión sale de `traspaso_cupo`: la **cesión de derecho** (`AplicarCesionDeDerecho` →
+  `reasignarCupo`) cambia el titular SIN fila en `traspaso_cupo` y no republica; fuera del alcance de P-17.2, queda
+  como riesgo.
+- **H9 · stack completo:** no se levantó (gateway, identidad, Kafka); app y portal no se probaron contra el contrato
+  nuevo.
+
 ## Desvíos del plan
 - **Sesión de nube (H8):** Docker no estaba corriendo; se levantó `dockerd` en el contenedor, `postgres:16`,
   `apache/kafka:3.8.1` y `testcontainers/ryuk` se bajaron de `mirror.gcr.io` (Docker Hub respondió 429) y se
@@ -175,6 +218,39 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
   sesiones (módulos 01, 04, 06, 09, 10); se revirtieron, solo quedaron las notas de `calificacion_turno`.
 - Por error, un `git stash` momentáneo durante una regresión en segundo plano; esa corrida se descartó y se repitió.
 
+- **H9 (relevo b):** se trabajó en el worktree `.wt-ejec11` (el checkout principal tenía otra vez `gradlew.bat`
+  marcado por fin de línea; se guardó con `git stash push -m "gradlew.bat EOL artefacto del checkout"` y no se tocó;
+  `git checkout --` fue rechazado por el clasificador). `dockerd` levantado en el contenedor, imágenes de
+  `mirror.gcr.io`, Postgres descartable en `127.0.0.1:5433` para jOOQ, `TESTCONTAINERS_RYUK_DISABLED=true`.
+- **H9 · alcance ampliado (registrado):** además de lo listado en el plan se quitaron `permitePermutaDeTurnos`
+  (contrato, CU-20, `configuracion_grupo`), `turno.descuento_subasta`, `turno.permutado_con_turno_id`, el estado
+  `PERMUTADO`, `Consultas.permitePermuta`/`grupoDelTurno` y el cliente de la cuota 1 (`PrimerAportePorHttp`): eran
+  caminos de permuta/subasta/sorteo que quedaban muertos.
+- **H9 · NO se estrechó `ck_grupo_modalidad_turnos`** (estaba en el plan): 7 servicios fuera del lote insertan
+  `SORTEO_ALEATORIO` en sus fixturas; estrecharlo rompía sus pruebas. Queda en Pendiente como coordinación.
+- **H9 · seeds de volumen:** se aplicó al texto de `seeders/volumen/*.json` la misma transformación que a
+  `seeders/dev` en vez de regenerarlos con `generar_volumen_dev.py` (Faker 40.43.0): la regeneración traía deriva
+  ajena (por ejemplo `fecha_nacimiento` y campos de garantía que otras sesiones agregaron a `seeders/dev`).
+- **H9 · bóveda:** `generar_boveda.py` volvió a traer deriva de los módulos 01, 04, 06, 09 y 10 (incluidos enlaces a
+  `subasta_cupo` de `entregas`); se revirtió y se ajustaron a mano solo las notas del módulo 02 y los índices
+  globales (`_Entidades.md` 328→327, `_Relaciones.md` 668→663). Cifras citadas 364→363 tablas y 342→341 entidades en
+  `README.md` y `planes/*.md` (gate de cifras).
+- **H9 · fuera de `servicios/grupos`:** `scripts/generar_postman.py` (quitado el paso `comprometerSorteo` del
+  recorrido), Postman y catálogos de datos y de operaciones de `servicios/auditoria` regenerados, `docs/**`,
+  `sql/**`, `seeders/**`. `scripts/ciclo_central_recorrido.py` NO se tocó (es de otra sesión; queda en Pendiente).
+- **H9 · pruebas BORRADAS por ser solo de la compatibilidad eliminada**, una por una (métodos en
+  `evidencia/h9-s2-m2-casos-borrados.txt` y `h9-s2-m3-campos-quitados.txt`): `CU60Test` (12), `CU60SnapshotTest` (10;
+  `snapshotInmutable` se **portó** a `CU137DesempateSorteadoTest`), `CU60RequisitosTest` (4), `CU62Test` (11),
+  `CU64SubastaTest` (9), `PrimerAportePorHttpTest` (8), `web/TurnosControllerWebTest` (1), `web/GruposSubastaWebTest` (5),
+  `GruposOrdenDeCobroWebTest.sorteoRetirado` y `.grupoSorteado`, `GruposControllerWebTest.modalidadFueraDelContrato`
+  (reemplazada por `elOrdenNoSeElige`), `CU137FallosYPrivacidadTest.sorteadoAntesConservaSuOrden`,
+  `CU69AceptacionDelReglamentoTest.elServidorExigeLaVersionVigenteParaSortear`. `TurnosAsignadosRepositorioTest` se
+  **reescribió** (probaba la publicación al revelar CU-60; ahora prueba el repositorio en correcto/límite/inválido).
+  Aserciones sobre campos quitados se reemplazaron por su observable (`estadoDelGrupo == ABIERTO_A_INSCRIPCION`).
+- **H9 · fallos encontrados y clasificados:** 5 `TEST_BUG` por este cambio (test portado con 3 cupos; 3 en CU-20 web
+  e integración; `CU69IngresoCerradoTest` con la columna quitada, que la corrida dirigida de M4 no cubría). Ningún
+  `PRODUCT_BUG`.
+
 ## Coordinación
 - EJEC-9 va a historizar `puntaje_reputacion`/`componente_score` (`vigente_hasta`). La ruta nueva lee el puntaje con
   `ReputacionRepositorio.puntajeDe(usuario)` (el mismo que usa CU-71/`ConsultarPuntaje`) y los factores por
@@ -186,6 +262,11 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
   superficie de datos sensibles; mitigado por rol de servicio, respuesta mínima al dueño y tabla sin UPDATE/DELETE.
 - `CU60Sortear` sigue invocable a nivel de aplicación (sin ruta HTTP) hasta la contracción.
 - Clientes con versiones viejas que manden `modalidadTurnos` siguen funcionando, pero el valor se ignora.
+
+- **H9:** sin `ck_grupo_modalidad_turnos` estrecho, una fila con `SORTEO_ALEATORIO` todavía la acepta la base (solo
+  las crean fixturas de otros servicios; ningún camino de `grupos` la escribe). El orden de un grupo así igual lo fija
+  `/inicio` por calificación.
+- **H9:** la cesión de derecho cambia el titular de un cupo sin republicar `turnos_asignados` (ver No cubierto).
 
 ## Decisiones y ambigüedades (a confirmar con Pablo)
 - REV-11 R11-01 (sin nadie con historial, el organizador cobra primero porque entró primero y tiene el cupo 1) y R11-05
@@ -206,3 +287,8 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
 - A5 el orden se fija antes de la cuota 1 y de la aceptación de la versión nueva del reglamento.
 - A6 la última firma ya no conforma el grupo.
 - A7 `DECISION_REQUIRED` grupos CONFORMADO sin sorteo al 2026-12-02.
+- **H9 (decisiones de Pablo del 2026-12-02, aplicadas):** un solo modelo; P-17.2 el entrante hereda el turno; P-17.3
+  solo `/inicio` conforma. Supuestos de esta sesión: (a) la versión del turno es `1 + traspasos del cupo` (sin
+  columna nueva); (b) heredar no exige calificación igual o mejor (P-17.2 no pone condición); (c) `grupos.yaml` se
+  mantiene en 2.0.0 porque no se publicó; (d) las notas CU-60 y CU-62 quedan como históricas («Quitado») y el
+  verificador las lista como «pendientes de implementar». Confirmar (c) y (d) con Pablo.
