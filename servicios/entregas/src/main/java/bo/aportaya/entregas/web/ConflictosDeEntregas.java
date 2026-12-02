@@ -20,6 +20,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class ConflictosDeEntregas {
 
+    /** AP-CU22-16: una entrega que no existe es 404, no un 422 (contrato 2.3.0). */
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.ConsultarEntregas.EntregaNoEncontrada.class)
+    ResponseEntity<ErrorApi> noEncontrada(bo.aportaya.entregas.aplicacion.ConsultarEntregas.EntregaNoEncontrada e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
     @ExceptionHandler(OrdenVivaExistente.class)
     ResponseEntity<ErrorApi> ordenViva(OrdenVivaExistente e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)

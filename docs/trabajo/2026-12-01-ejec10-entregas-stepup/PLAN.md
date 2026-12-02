@@ -61,7 +61,7 @@
 ## H0 — Línea de base
 **CA:** Dado `dev` sin cambios, cuando corren las pruebas de `entregas`, entonces se conoce su estado antes de tocar nada.
 **DoD:** `./gradlew :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:integrationTest` con salida.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -75,16 +75,16 @@ comportan como dice el contrato y cada una tiene su prueba que falla antes y pas
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Prueba R1 (rol real): quien autorizó emite → 422 AP-CU22-04, sin orden | roja antes del arreglo | `integrationTest --tests '*CU28SeparacionYRetencionTest*'` | TODO |
-| H1.S1.M2 | CU-28 compara emisor con autorizador | la prueba pasa; otro operador sí emite | ídem | TODO |
-| H1.S2.M1 | Prueba R2: entrega sin fondeo `FONDEADO` con `saldoRetenido:true` → 422 AP-CU28-04 | roja antes | ídem | TODO |
-| H1.S2.M2 | CU-28 calcula la retención desde el fondeo; `saldoRetenido` opcional y sin efecto en el contrato | pasa | ídem + `webTest` | TODO |
-| H1.S3.M1 | Prueba B1: aportes 422 AP-CU21-05 → AP-CU22-12 `PERIODO_SIN_OBLIGACIONES`, no AP-CU22-06 | roja antes | `test --tests '*RecaudoCaidaTest*'` + `integrationTest` CU133 | TODO |
-| H1.S3.M2 | Puerto `RecaudoDelPozo` distingue «sin obligaciones» de «no respondió» | pasa; caída sigue AP-CU22-06 | ídem | TODO |
-| H1.S4.M1 | Prueba B2/B4 (rol real + web): segunda orden viva → 409 AP-CU28-09, mensaje UTF-8 limpio | roja antes | `integrationTest` + `webTest` | TODO |
-| H1.S4.M2 | CU-28 traduce la violación de `uq_orden_desembolso_entrega_viva`; 409 en el contrato | pasa | ídem | TODO |
-| H1.S5.M1 | Prueba B3: fondear → autorizar → emitir deja filas en `historial_estado_entrega` | roja antes (0 filas) | `integrationTest` | TODO |
-| H1.S5.M2 | Cada transición de entrega escribe su fila en la misma transacción | pasa | ídem | TODO |
+| H1.S1.M1 | Prueba R1 (rol real): quien autorizó emite → 422 AP-CU22-04, sin orden | roja antes del arreglo | `integrationTest --tests '*CU28SeparacionYRetencionTest*'` | HECHO (rojo: `evidencia/h1-rojo-antes.txt`) |
+| H1.S1.M2 | CU-28 compara emisor con autorizador | la prueba pasa; otro operador sí emite | ídem | HECHO (`evidencia/h1-h3-verde-despues.txt`) |
+| H1.S2.M1 | Prueba R2: entrega sin fondeo `FONDEADO` con `saldoRetenido:true` → 422 AP-CU28-04 | roja antes | ídem | HECHO (rojo: `evidencia/h1-rojo-antes.txt`) |
+| H1.S2.M2 | CU-28 calcula la retención desde el fondeo; `saldoRetenido` opcional y sin efecto en el contrato | pasa | ídem + `webTest` | HECHO (`evidencia/h1-h3-verde-despues.txt`) |
+| H1.S3.M1 | Prueba B1: aportes 422 AP-CU21-05 → AP-CU22-12 `PERIODO_SIN_OBLIGACIONES`, no AP-CU22-06 | roja antes | `test --tests '*RecaudoCaidaTest*'` + `integrationTest` CU133 | HECHO (rojo: `evidencia/h1-b1.txt`) |
+| H1.S3.M2 | Puerto `RecaudoDelPozo` distingue «sin obligaciones» de «no respondió» | pasa; caída sigue AP-CU22-06 | ídem | HECHO (`evidencia/h1-b1.txt`) |
+| H1.S4.M1 | Prueba B2/B4 (rol real + web): segunda orden viva → 409 AP-CU28-09, mensaje UTF-8 limpio | roja antes | `integrationTest` + `webTest` | HECHO (rojo: `evidencia/h1-rojo-antes.txt`) |
+| H1.S4.M2 | CU-28 traduce la violación de `uq_orden_desembolso_entrega_viva`; 409 en el contrato | pasa | ídem | HECHO (`evidencia/h1-h3-verde-despues.txt`) |
+| H1.S5.M1 | Prueba B3: fondear → autorizar → emitir deja filas en `historial_estado_entrega` | roja antes (0 filas) | `integrationTest` | HECHO (rojo: `evidencia/h1-rojo-antes.txt`) |
+| H1.S5.M2 | Cada transición de entrega escribe su fila en la misma transacción | pasa | ídem | HECHO (`evidencia/h1-h3-verde-despues.txt`) |
 | H1.S5.M3 | `historial_estado_entrega` append-only por la fuente única (modelo + DDL regenerado) | UPDATE/DELETE rechazados por la base | `python3 scripts/generar_ddl.py` dos veces + prueba de base | HECHO (`evidencia/h1-h2-esquema.txt`) |
 
 ## H2 — Step-up en el servidor (B-20)
@@ -97,9 +97,9 @@ estable y nada cambia.
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Tabla `entregas.evidencia_step_up_entrega` (append-only, `jti` único) por la fuente única | DDL generado, deriva 0 | `generar_ddl.py` ×2 + `git diff --stat sql/` | HECHO (`evidencia/h1-h2-esquema.txt`; + `fondeo_entrega.fondeada_por` expandir) |
-| H2.S2.M1 | Verificador de evidencia en entregas (firma, `exp`, `iss`, `aud`, `sub`, `proposito=ADMIN`, `acr`, `jti` consumido en la tx con contexto) | 3 niveles | `integrationTest --tests '*CU22StepUpTest*'` | TODO |
-| H2.S2.M2 | `autorizarEntrega` exige la evidencia (AP-CU22-13) | sin/ inválida → 422, nada cambia | ídem + `webTest` | TODO |
-| H2.S2.M3 | `emitirOrdenDesembolso` exige la evidencia (AP-CU28-10) | ídem | ídem | TODO |
+| H2.S2.M1 | Verificador de evidencia en entregas (firma, `exp`, `iss`, `aud`, `sub`, `proposito=ADMIN`, `acr`, `jti` consumido en la tx con contexto) | 3 niveles | `integrationTest --tests '*CU22StepUpTest*'` | HECHO (`evidencia/h1-h3-verde-despues.txt` (CU22StepUpTest)) |
+| H2.S2.M2 | `autorizarEntrega` exige la evidencia (AP-CU22-13) | sin/ inválida → 422, nada cambia | ídem + `webTest` | HECHO (ídem) |
+| H2.S2.M3 | `emitirOrdenDesembolso` exige la evidencia (AP-CU28-10) | ídem | ídem | HECHO (ídem) |
 | H2.S3.M1 | `aprobarRetiro` acepta `evidenciaMfa` y la exige (propósito `ADMIN`) | sin/ inválida → 422 AP-CU11-NN | `:servicios:nucleo-financiero:integrationTest --tests ...` | TODO |
 
 ## H3 — Lecturas para decidir
@@ -110,8 +110,8 @@ líneas, quién fondeó/autorizó y el destino enmascarado; otro rol, otro usuar
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | `GET /entregas/{id}` | 200 con líneas; 404/403/401 | `webTest` + `integrationTest` | TODO |
-| H3.S1.M2 | `GET /entregas` paginado por cursor, filtro `POR_AUTORIZAR`/`POR_EMITIR`/estado, orden determinista | páginas sin solape | ídem | TODO |
+| H3.S1.M1 | `GET /entregas/{id}` | 200 con líneas; 404/403/401 | `webTest` + `integrationTest` | HECHO (`evidencia/h1-h3-verde-despues.txt` (CU22LecturaDeEntregasTest, LecturaDeEntregasWebTest)) |
+| H3.S1.M2 | `GET /entregas` paginado por cursor, filtro `POR_AUTORIZAR`/`POR_EMITIR`/estado, orden determinista | páginas sin solape | ídem | HECHO (ídem) |
 | H3.S2.M1 | `GET /billetera/retiros/{id}` con destino enmascarado, titular, último cambio y enfriamiento | 200; 403/401; lectura auditada | `:servicios:nucleo-financiero:webTest` + `integrationTest` | TODO |
 
 ## H4 — Contratos y artefactos generados
@@ -139,3 +139,13 @@ declara versión, compatibilidad y errores.
 | El portal (otra sesión) todavía no manda `evidenciaMfa` | operadores bloqueados tras la fecha | convivencia con fecha declarada (A3) |
 | Docker en este contenedor se cae | sin `integrationTest` | `dockerd` levantado a mano; se baja al cerrar |
 | Mayor de `nucleo-financiero` no consultable desde `entregas` | R2 queda sobre el fondeo (A1) | registrado como pendiente de contrato, no como hecho |
+
+## Desvíos registrados durante la ejecución
+- `fondeo_entrega.fondeada_por` (expandir, anulable) agregado: sin él no hay «quién fondeó» (H3). Por la fuente única.
+- La base ya tenía `ck_entrega_segregacion` (R-SEG-04): CU-28 ahora anota `ejecutada_por`, así la base respalda R1.
+- Cifra «363 tablas» → 364 en README y planes: la exige `verificar_boveda.py` (gate de CI) por la tabla nueva.
+- `prueba_humo.sql`: 55 → 57 tablas selladas (las dos nuevas append-only).
+- `entregas` suma `libs.spring.boot.oauth2` al compilar (ya estaba en ejecución vía comun-web) + lockfile.
+- Prueba web `faltaElSaldoRetenido` (400 sin saldoRetenido) reemplazada: el contrato 2.3.0 cambia ese requisito (R2).
+- Rastro de lectura en `comun.registro_acceso_datos` para `GET /entregas*`: no aplicado (entregas no conoce el
+  `usuario_id` del beneficiario, solo `participante_id` de grupos); riesgo residual en el REPORTE.

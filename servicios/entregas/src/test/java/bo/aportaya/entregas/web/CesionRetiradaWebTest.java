@@ -37,6 +37,11 @@ class CesionRetiradaWebTest {
     @Autowired
     private MockMvc mvc;
 
+    // EJEC10: las lecturas de entregas tienen su propia prueba (LecturaDeEntregasWebTest).
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarEntregas consultasDeEntregas;
+
     @MockitoBean
     private CU22LiquidarEntrega cu22;
 
