@@ -1,0 +1,34 @@
+# fb433aa1 (H9, REV-13 M1) · actor operador en autorizar/emitir
+$ ./gradlew :servicios:entregas:check webTest integrationTest testBarrido --rerun-tasks --continue
+BUILD SUCCESSFUL in 1m 58s
+EXIT=0
+integrationTest {'tests': 135, 'skipped': 0, 'failures': 0, 'errors': 0}
+test {'tests': 61, 'skipped': 0, 'failures': 0, 'errors': 0}
+webTest {'tests': 91, 'skipped': 0, 'failures': 0, 'errors': 0}
+testBarrido {'tests': 2, 'skipped': 0, 'failures': 0, 'errors': 0}
+
+# ROJO: ActoDeOperador.exigir anulado (if (false)) en el worktree, sin commitear
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CU22ActorOperadorTest*"
+CU22ActorOperadorTest > rls · INVALIDO · un PARTICIPANTE con evidencia ADMIN v2 valida no autoriza: AP-CU22-22 y nada se gasta FAILED
+CU22ActorOperadorTest > rls · INVALIDO · un PARTICIPANTE con evidencia ADMIN v2 valida no emite: AP-CU28-14 y ninguna orden FAILED
+> Task :servicios:entregas:integrationTest FAILED
+BUILD FAILED in 13s
+# VERDE: archivo restaurado (git checkout), misma prueba
+BUILD SUCCESSFUL in 12s
+
+# Aserciones por archivo de prueba tocado (2d8b04b9 -> fb433aa1): grep -cE "assert|isEqualTo|isZero|hasMessage|isInstanceOf|andExpect"
+0 -> 0  BaseDeEntregas.java
+29 -> 29  CU133EntregaConsistenteTest.java
+54 -> 54  CU133PozoCompletoTest.java
+0 -> 8  CU22ActorOperadorTest.java
+19 -> 19  CU28DesembolsosTest.java
+26 -> 26  CU28RechazosTest.java
+15 -> 15  CU28RetencionPorMedidaTest.java
+47 -> 47  CU28Test.java
+0 -> 0  EscenarioDeDesembolso.java
+33 -> 35  DesembolsosControllerWebTest.java
+15 -> 17  EntregasControllerWebTest.java
+# Las lineas "-" del diff de pruebas solo cambian el contexto (c.ctx()/contextoDe -> deOperador()/tesoreria); ninguna asercion ni codigo esperado se quito.
+
+$ bash ci_pasos.sh   # fb433aa1
+FALLOS: ninguno

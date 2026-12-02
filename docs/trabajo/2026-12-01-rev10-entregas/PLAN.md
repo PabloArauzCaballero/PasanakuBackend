@@ -73,3 +73,8 @@
 | H3.S1.M4 | DDL sobre aportes | veredicto | `git diff -- sql/` | HECHO |
 | H3.S1.M5 | Regresión + ci | 0 fallos | gradle ×2 + ci_pasos | HECHO |
 | H3.S2.M1 | INFORME/REPORTE, push, aviso | rama actualizada | `git ls-remote` | HECHO |
+
+## H3.S3 — Adenda sobre `fb433aa1`
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S3.M1 | Control de actor operador + pruebas sin debilitar | rojo→verde; aserciones ≥ | `integrationTest --tests '*CU22ActorOperadorTest*'` con y sin control; regresión; ci | HECHO |

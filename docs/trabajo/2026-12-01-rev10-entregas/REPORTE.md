@@ -1,6 +1,6 @@
 # Reporte — REV10 · revisión de `claude/mvp-ejec10-entregas-stepup` (66a6bcc7)
 
-> **AVANCE: 25 / 25 — 100 %.** Veredicto 3.ª pasada (2d8b04b9): **PASS con observaciones** — R10-14/16/17 cerrados; abierto R10-18 (Media, órdenes en vuelo a cuentas degradadas). Ver [INFORME.md](./INFORME.md).
+> **AVANCE: 26 / 26 — 100 %.** Adenda fb433aa1: **PASS** (control de operador rojo→verde; pruebas sin aserciones debilitadas). Abiertos: R10-18 (Media), R10-10 (Baja). Ver [INFORME.md](./INFORME.md).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-rev10-entregas` (solo docs, desde 66a6bcc7)
 - Peldaño de evidencia de la revisión: `TESTED` (suites reproducidas + pruebas de reproducción propias con rol real);
@@ -47,6 +47,8 @@
 | H3.S1.M4 | DDL sobre `aportes` | `git diff origin/dev 2d8b04b9 -- sql/` | PASS (R10-19 Info) |
 | H3.S1.M5 | Regresión ×2 `--rerun-tasks` + `ci_pasos.sh` | gradle + `bash ci_pasos.sh` | PASS 133/61/89/2 · 527/111/118/4 · «FALLOS: ninguno» · `evidencia/r11-…` |
 | H3.S2.M1 | INFORME/REPORTE, push, aviso | `git ls-remote` | PASS |
+
+| H3.S3.M1 | Adenda fb433aa1: control de operador y 32 pruebas | rojo con el control anulado / verde; conteo de aserciones; regresión; ci | PASS · `evidencia/r13-fb433aa1-actor-operador.txt` |
 
 ## A medias
 Ninguna.
