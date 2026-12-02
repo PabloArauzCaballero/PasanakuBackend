@@ -204,7 +204,7 @@ réplica de CI quedan sin rojos.
 ### H8.S1 — R12-17: el rojo de regresión (TEST_BUG)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H8.S1.M1 | `ColaMuertaSinAutoCreateKafkaTest`: el arranque del broker (`@BeforeAll`) con su propio tope, sin tocar el tope de 5 s del corredor ni las aserciones | la clase pasa en frío (imagen sin caché) y en tibio; las 3 aserciones intactas | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks` rojo antes / verde después | HECHO (`evidencia/H8-S1-M1-r1217-beforeall.txt`; corrida en frío verde, la tibia posterior se interrumpió por la parada) |
+| H8.S1.M1 | `ColaMuertaSinAutoCreateKafkaTest`: el arranque del broker (`@BeforeAll`) con su propio tope, sin tocar el tope de 5 s del corredor ni las aserciones | la clase pasa en frío (imagen sin caché) y en tibio; las 3 aserciones intactas | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks` rojo antes / verde después | HECHO (`evidencia/H8-S1-M1-r1217-beforeall.txt`; re-verificado en la nube: control sin el tope rojo `arrancar() timed out after 5 seconds`, con el tope verde en tibio y en frío) |
 
 ### H8.S2 — R12-16 (Baja): tópicos espurios en `listar_topicos.py`
 | ID | Microtarea | CA | DoD | Estado |

@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 32 / 44 — 72,7 %.** (Cuarta vuelta H8 — REV-12 2.ª pasada — DETENIDA a pedido de la orquestadora: la sesión corría en la Mac de Pablo y se relanza en la nube. Hecho en H8: solo R12-17 (el rojo de regresión). TODO: R12-14, R12-15, R12-16, avisos contra el contrato de B-58, regresión y réplica de CI. Siguen 5 `BLOQUEADO (DECISION_REQUIRED)`.)
+> **AVANCE: 32 / 44 — 72,7 %.** (H8 retomado en la NUBE el 2026-12-02. R12-17 re-verificado aquí: control rojo sin el tope, verde en frío con el tope. En curso: R12-16 → R12-14 → B-58 → R12-15 → regresión/CI. Siguen 5 `BLOQUEADO (DECISION_REQUIRED)`.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
