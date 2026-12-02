@@ -1,0 +1,35 @@
+# Tercera pasada · head 81660253 · svc_cumplimiento · pruebas temporales (fuente en ataques-fuente/CURev6TerceraTest.java.txt)
+# 1ra corrida: ATQ-13/14 en rojo por TEST_BUG (completar con svc_cumplimiento SIN contexto: la RLS oculta la fila, UPDATE 0). Corregido con app.rol=CUMPLIMIENTO.
+$ ./gradlew -q --continue :servicios:cumplimiento:integrationTest --tests "*CURev6TerceraTest" --tests "*CUCumplimientoRolRealTest"
+CUCumplimientoRolRealTest tests=8 failures=0 (ATQ-8, ATQ-11, ATQ-12 permanentes incluidos)
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | OK -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | OK -> vigentes=1 ALTO/REFORZADA reforzadas=1
+$ ./gradlew -q :servicios:cumplimiento:integrationTest --tests "*CURev6TerceraTest"   # tras corregir la prueba
+exit=0
+name="bo.aportaya.cumplimiento.CURev6TerceraTest" tests="3" skipped="0" failures="0" errors="0" name="vm" 
+   <testcase name="ATQ-14 · debido proceso: la REFORZADA nueva no se completa sola (un revisor, o el mismo dos veces); con dos distintos si"
+   <testcase name="ATQ-13 · dos diligencias: vieja ESTANDAR EN_PROCESO + nueva AMPLIADA COMPLETA; declarar PEP y luego intentar completar la vieja con un revisor"
+   <testcase name="ATQ-15 · carrera real: 2 declaraciones PEP simultaneas de la misma persona (x10): nunca dos calificaciones vigentes"
+REV6R3 ATQ-14 un revisor -> ERROR: R-UIF-10: falta segunda revisión independiente
+REV6R3 ATQ-14 mismo revisor dos veces -> ERROR: R-UIF-10: falta segunda revisión independiente
+REV6R3 ATQ-14 dos revisores distintos (rol CUMPLIMIENTO) -> REFORZADA:COMPLETA
+REV6R3 ATQ-13 completar la vieja ESTANDAR con un revisor -> ERROR: R-UIF-10: un PEP exige debida diligencia REFORZADA
+REV6R3 ATQ-13 diligencias tras declarar PEP = ESTANDAR:EN_PROCESO,AMPLIADA:COMPLETA,REFORZADA:EN_PROCESO
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | OK -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | ERR(ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigentes=1 ALTO/REFORZADA reforzadas=1
+REV6R3 ATQ-15 OK | OK -> vigentes=1 ALTO/REFORZADA reforzadas=1
