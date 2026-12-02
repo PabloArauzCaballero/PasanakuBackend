@@ -1,0 +1,19 @@
+
+Running 7 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/retiro-aprobacion.e2e.ts:49:5 › correcto: por enlace directo se ve lo que se decide y se confirma con el neto antes de registrar (2.8s)
+  ✓  2 [chromium] › e2e/retiro-aprobacion.e2e.ts:72:5 › inválido: una orden que ya no está en revisión no se puede decidir (1.9s)
+  ✓  3 [chromium] › e2e/retiro-aprobacion.e2e.ts:83:5 › límite: la orden en la última página se encuentra siguiendo el cursor (1.5s)
+  ✓  4 [chromium] › e2e/retiro-aprobacion.e2e.ts:90:5 › límite: una bandeja que no termina dentro del tope (10 páginas) no se da por inexistente: «no se pudo ubicar» (1.9s)
+pagina 3 · GETs: 4
+  ✓  5 [chromium] › e2e/revision-r4b.e2e.ts:27:5 › límite · la orden en la página 3 se encuentra por enlace directo (1.5s)
+pagina 11 · texto del resumen: No pudimos ubicar esta orden en las primeras 1000 de la bandeja de revisión. No sabemos si sigue esperando: no la decidas a ciegas. Volvé a buscarla o abrila desde la bandeja.Volver a buscar la ordenI
+pagina 11 · afirma inexistencia: 0 · «no pudimos ubicar»: 1
+pagina 11 · dialogos: 0 · POST: 0
+pagina 11 · GETs: 12 · mensaje: «no está esperando una segunda firma» (falso: sí está, en la página 11)
+  ✓  6 [chromium] › e2e/revision-r4b.e2e.ts:33:5 › límite · la orden en la página 11 (más de 1000 en revisión) se informa como «no está esperando» (1.6s)
+503 · dialogos: 0 · POST: 0 · crudo visible: 0
+  ✓  7 [chromium] › e2e/revision-r4b.e2e.ts:46:5 › inválido · la bandeja responde 503: error accionable y no se envía nada (1.6s)
+
+  7 passed (48.3s)
+EXIT 0

@@ -1,6 +1,6 @@
 # Informe R4 — revisión ultra estricta de `claude/mvp-ejec4-portal-ciclo`
 
-> **VEREDICTO GLOBAL (segunda vuelta, `d3bf31bf`): FAIL — sin Altas de front.** Abiertos: **Alta 2 (backend: R4-01, R4-03) · Media 6 · Baja 4**; cerrados 8 (R4-05, 06, 07, 08, 09, 11, 13 y R4-10 reemplazado por R4-19). Detalle en [Segunda vuelta](#segunda-vuelta--d3bf31bf). Primera vuelta (`4fb3359c`/`a7cf91f9`): Alta 4 · Media 8 · Baja 4.
+> **VEREDICTO GLOBAL (segunda vuelta, hasta `dc5521bc`): FAIL — sin Altas de front.** Abiertos: **Alta 2 (backend: R4-01, R4-03) · Media 5 (R4-04, R4-12, R4-17, R4-18, R4-19) · Baja 4**; cerrados 9 (R4-02, 05, 06, 07, 08, 09, 11, 13 y R4-10 reemplazado por R4-19). Detalle en [Segunda vuelta](#segunda-vuelta--d3bf31bf) y su adenda `dc5521bc`.
 
 - Fecha: 2026-12-02 · Rama revisada: `claude/mvp-ejec4-portal-ciclo` @ `4fb3359c` y luego `a7cf91f9` (UX-P-01), contra `origin/dev` @ `da44e755`
 - Revisora: sesión R4 (no corrige código de producto). Plan: [PLAN.md](./PLAN.md) · Reporte: [REPORTE.md](./REPORTE.md)
@@ -337,3 +337,28 @@ Propias (real, `evidencia/capturas/`): `r4c-real-D03-…-390-light`, `r4c-real-D
 
 ### Camino a PASS del front
 R4-17 y R4-18 (producto), R4-19 (test + capturas), residuo R4-02 (mensaje y prueba límite) y los dos pasos que faltan en `ensayo/README.md` (Kafka publicado + autorizar `MESA_ENTREGA`). R4-01, R4-03 y R4-12 quedan del backend.
+
+### Adenda de la segunda vuelta — `dc5521bc`
+
+Delta `d3bf31bf..dc5521bc`: solo `retiros/` (dominio, pantalla, textos, spec) y `e2e/retiro-aprobacion.e2e.ts`. **R4-17, R4-18 y
+R4-19 no se tocaron** (siguen abiertos).
+
+```text
+npx ng test --include='src/app/rutas/operacion/retiros/**/*.spec.ts'   Test Files 4 passed · Tests 29 passed · EXIT 0   → r4d-unit-retiros.txt
+yarn typecheck EXIT 0 · yarn lint TODO OK EXIT 0 · yarn test:front 204 / 1456 EXIT 0 · yarn test:a11y 48 / 102 EXIT 0  → r4d-*.txt
+npx playwright test revision-r4b retiro-aprobacion --retries=0   [CONTRA DOBLE]                             → r4d-e2e.txt
+  ✓ retiro correcto · ✓ retiro inválido · ✓ límite: la orden en la última página se encuentra siguiendo el cursor
+  ✓ límite: una bandeja que no termina dentro del tope (10 páginas) no se da por inexistente: «no se pudo ubicar»
+pagina 11 · afirma inexistencia: 0 · «no pudimos ubicar»: 1
+pagina 11 · dialogos: 0 · POST: 0
+  7 passed (48.3s) · EXIT 0
+```
+(La línea de consola heredada de mi prueba que dice «(falso: sí está…)» es el texto viejo del `console.log`; lo que vale es «afirma inexistencia: 0».)
+
+**R4-02 → PASS (cerrado).** `cu11-retiros-en-revision.ts`: `ResultadoDeBusqueda` con `sinUbicar` cuando se llega al tope con más
+páginas; «no está en revisión» solo con la bandeja recorrida entera. La pantalla muestra «No pudimos ubicar esta orden en las
+primeras 1000… no la decidas a ciegas» con reintento; `revisar()` no abre la confirmación ni envía. Nivel límite de la regla 65
+cubierto en unit (página 10 hallada, página 11 sin ubicar) y e2e (última página por cursor; bandeja sin fin → nunca la 11).
+Captura propia `evidencia/capturas/r4d-retiro-pagina-11-sin-ubicar-1440-light.png` (tomada durante la re-búsqueda que dispara
+«Registrar mi decisión»: estado cargando, sin diálogo).
+- Observación menor (no abre hallazgo): mientras busca, «Registrar mi decisión» sigue habilitado; otro clic dispara otra búsqueda (no envía nada).

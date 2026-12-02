@@ -1,10 +1,10 @@
-> **AVANCE: 12 / 12 — 100,0 %.**
+> **AVANCE: 13 / 13 — 100,0 %.**
 
 # Reporte — Revisión R4 de `claude/mvp-ejec4-portal-ciclo`
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev4-portal` (solo docs, base `origin/dev`)
 - Peldaño de esta revisión: gates del backoffice **TESTED** (reproducidos acá); comportamiento de la mesa y de retiros **TESTED contra doble** (reproducción propia); e2e real **BLOCKED**.
-- Veredicto global (2ª vuelta, `d3bf31bf`): **FAIL sin Altas de front** · abiertos Alta 2 (backend) · Media 6 · Baja 4 · cerrados 8.
+- Veredicto global (2ª vuelta, hasta `dc5521bc`): **FAIL sin Altas de front** · abiertos Alta 2 (backend) · Media 5 · Baja 4 · cerrados 9.
 - Peldaño de la 2ª vuelta: gates del front TESTED; e2e real D **VERIFIED_FUNCTIONAL_ONLY** en este contenedor (2 verdes) con dos pasos de preparación agregados por la revisora.
 
 ## Completado
@@ -21,6 +21,7 @@
 | H1.S1.M10 | Push y aviso | `git push -u origin claude/mvp-rev4-portal` · `send_message` | `* [new branch]` · `{"status":"delivered"}` |
 | H1.S1.M11 | Adenda `a7cf91f9`: UX-P-01 PASS contra doble con residuo (tope de 1000 → «no existe»); step-up: decisión correcta, hueco de contrato | `npx playwright test revision-r4b --retries=0` · gates | 3/3 · typecheck 0 · lint 0 · 1454 · 102 → `evidencia/r4b-*.txt` |
 | H1.S1.M12 | Segunda vuelta sobre `d3bf31bf` | gates + `playwright -c playwright.real.config.ts mesa-de-entrega -g "D ·"` | typecheck 0 · lint 0 · 1454 · 102 · doble 5/5 · real D: 1ª roja (falta preparación), 2ª y 3ª verdes → `evidencia/r4c-*.txt` |
+| H1.S1.M13 | Adenda `dc5521bc` (R4-02) | `ng test …retiros…` · `playwright test revision-r4b retiro-aprobacion` | 29/29 · 7/7 · R4-02 cerrado → `evidencia/r4d-*.txt` |
 | H1.S1.M9 | Palabras del reporte vs evidencia | lectura de `REPORTE.md` + `evidencia/*.txt` del ejecutor | R4-04 |
 
 ## A medias
