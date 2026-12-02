@@ -2,6 +2,7 @@ package bo.aportaya.notificaciones.infraestructura;
 
 import bo.aportaya.notificaciones.dominio.Canal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -119,6 +120,66 @@ public class NotificacionRepositorio {
                         f.get("es_obligatorio", Boolean.class),
                         f.get("ventana_deduplicacion_min", Short.class)));
     }
+
+    /** El evento notificable activo de ese tipo del catalogo (por ejemplo {@code APORTE_ACREDITADO}). */
+    public Optional<UUID> eventoPorTipo(DSLContext dsl, String tipo) {
+        return Optional.ofNullable(dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("notificaciones", "evento_notificable")))
+                .where(DSL.field("tipo").eq(tipo))
+                .and(DSL.field("activo", Boolean.class).isTrue())
+                .fetchOne(DSL.field("id", UUID.class)));
+    }
+
+    /**
+     * Las notificaciones {@code CREADA} de un hecho (las claves que empiezan con {@code prefijo}), bloqueadas.
+     *
+     * <p>{@code FOR UPDATE}: dos replicas que confirman el mismo hecho no materializan dos veces el mismo aviso; la
+     * segunda espera y despues ya no las ve en {@code CREADA}.
+     */
+    public List<Pendiente> pendientesDe(DSLContext dsl, String prefijo) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("usuario_id", UUID.class),
+                        DSL.field("evento_id", UUID.class),
+                        DSL.field("clave_deduplicacion", String.class),
+                        DSL.field("contexto", JSONB.class))
+                .from(DSL.table(DSL.name("notificaciones", "notificacion")))
+                .where(DSL.field("clave_deduplicacion", String.class).like(prefijo + "%"))
+                .and(DSL.field("estado").eq("CREADA"))
+                .orderBy(DSL.field("clave_deduplicacion"))
+                .forUpdate()
+                .fetch(f -> new Pendiente(
+                        f.get("id", UUID.class),
+                        f.get("usuario_id", UUID.class),
+                        f.get("evento_id", UUID.class),
+                        f.get("clave_deduplicacion", String.class),
+                        f.get("contexto", JSONB.class).data()));
+    }
+
+    /** Cuantas notificaciones tiene un hecho, en cualquier estado. */
+    public int cuantasDe(DSLContext dsl, String prefijo) {
+        return dsl.fetchCount(
+                DSL.table(DSL.name("notificaciones", "notificacion")),
+                DSL.field("clave_deduplicacion", String.class).like(prefijo + "%"));
+    }
+
+    /**
+     * Cambia el estado SOLO si sigue en {@code desde}: la precondicion va en la escritura (regla 96.3.2).
+     *
+     * @return {@code false} si otro ya la movio.
+     */
+    public boolean pasar(DSLContext dsl, UUID id, String desde, String hasta, OffsetDateTime programadaPara) {
+        return dsl.update(DSL.table(DSL.name("notificaciones", "notificacion")))
+                        .set(DSL.field("estado", String.class), hasta)
+                        .set(DSL.field("programada_para", OffsetDateTime.class), programadaPara)
+                        .where(DSL.field("id", UUID.class).eq(id))
+                        .and(DSL.field("estado").eq(desde))
+                        .execute()
+                == 1;
+    }
+
+    /** Una notificacion del hecho a la espera de confirmacion, con lo que se guardo para materializarla. */
+    public record Pendiente(UUID id, UUID usuarioId, UUID eventoId, String clave, String contextoJson) {}
 
     public record Registro(UUID id, boolean esNueva) {}
 

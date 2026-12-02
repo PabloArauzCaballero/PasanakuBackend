@@ -1,0 +1,46 @@
+{
+ "productor": "aportes",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "B-42 (EJEC-12, 2026-12-02). Notificaciones PREPARA el aviso APORTE_ACREDITADO (una notificacion CREADA por canal encendido) con el usuario que paga; no lo envia hasta que nucleo-financiero confirme con aporte_aplicado (regla 91.3). Productor: CU21CobrarAporte (aportes) por su outbox; los campos son los que ya emite para nucleo-financiero (pacto aportes-nucleo-financiero-aporte-cobrado.json). Consumidor: AvisosDelCiclo via ConsumidorDeAvisosDelCicloKafka. Lo lee ConsumidorDeAvisosDelCicloKafkaTest#pactoConAportes. Lo que la plantilla pide y el evento NO trae (nombre del grupo, periodo) se renderiza como «(sin dato)» (decision D-1, pendiente).",
+ "topico": "aportaya.aportes.aporte_cobrado",
+ "tipo": "aportes.aporte_cobrado",
+ "agregado": "obligacion_aporte",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "campos": {
+  "pagoId": "uuid del pago: identifica el hecho y es el comprobante del aviso",
+  "usuarioId": "uuid de quien paga: el destinatario del aviso",
+  "monto": "cadena decimal positiva, a lo sumo dos decimales",
+  "moneda": "ISO-4217 (BOB | USD)"
+ },
+ "consumidorExige": [
+  "pagoId",
+  "usuarioId",
+  "monto",
+  "moneda"
+ ],
+ "consumidorNecesitariaYNoViene": [
+  "grupoNombre (variable {{grupo}} de APORTE_ACREDITADO_*)",
+  "periodoNumero (variable {{periodo}})"
+ ],
+ "ejemplo": {
+  "pagoId": "d0000000-0000-4000-8000-000000000001",
+  "obligacionId": "d0000000-0000-4000-8000-000000000002",
+  "grupoId": "d0000000-0000-4000-8000-000000000003",
+  "usuarioId": "d0000000-0000-4000-8000-000000000004",
+  "participanteId": "d0000000-0000-4000-8000-000000000005",
+  "monto": "25.00",
+  "moneda": "BOB",
+  "canal": "BILLETERA_MOVIL",
+  "tipo": "APORTE_PERIODICO"
+ },
+ "garantias": [
+  "notificaciones prepara UNA vez por evento (evento_consumido) y UNA notificacion por pago y canal (uq_notificacion_clave_deduplicacion)",
+  "un evento sin usuarioId, con monto no positivo o con moneda desconocida se rechaza sin tocar la base y va a la cola muerta (B-13)",
+  "preparar no envia nada: ni bandeja ni cola_envio"
+ ]
+}
