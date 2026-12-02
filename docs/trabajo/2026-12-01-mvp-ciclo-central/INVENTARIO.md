@@ -35,6 +35,29 @@
 | M-06 | El aporte por QR es síncrono y el simulador no cubre el aporte; verificar que la semilla dev deja QR_INTEROP activo (#549) | mapa del ciclo | S2 | EJEC-3 (verificar en stack local) |
 | M-07 | Repo `PasanakuFrontend` desfasado respecto del monorepo canónico `PasanakuBackend` (sin `docs/trabajo/2026-11-*`) | mapa del ciclo | S3 | PABLO (decidir sincronización del espejo) |
 
+### C3b — Regla de negocio nueva: orden de cobro por calificación (decidida por el usuario el 2026-12-01)
+Decisiones confirmadas por el usuario en esta sesión (2026-12-01, respuestas a preguntas cerradas):
+1. **Fuente:** puntaje **interno** de Pasanaku (reputación por historial de pagos en la plataforma: `modelo_scoring`, `puntaje_reputacion`). Sin buró externo.
+2. **Dirección:** **mejor puntaje cobra primero**; menor puntaje cobra al final.
+3. **Momento:** el orden se **calcula y congela al iniciar el grupo** (foto del puntaje de cada uno); empates por **fecha de ingreso al grupo**.
+4. **Sorteo:** se **elimina** del producto; quien **no tiene historial va al final** (entre ellos, por fecha de ingreso — supuesto, confirmar).
+Pendientes de confirmar: privacidad (qué ve cada uno del puntaje ajeno), permutas/subasta, posición del organizador, grupos ya sorteados.
+
+| ID | Brecha | Origen | Sev | Dueño |
+|---|---|---|---|---|
+| R-01 | Reemplazar CU-60 (sorteo commit-reveal) por «asignar orden por calificación» al iniciar el grupo: caso de uso nuevo o reescritura de CU-60, `turno.criterio_asignacion` = reputación, foto inmutable del puntaje usado (equivalente a `snapshot_sorteo`), verificabilidad para el participante | decisión 2026-12-01 | S1 | EJEC (cuando se libere lugar; toca `grupos` y `transparencia`, hoy de EJEC-6) |
+| R-02 | Retirar el sorteo de app y portal (pantallas `/sorteo`, «verificar sorteo», textos) y mostrar el criterio del orden | decisión 2026-12-01 | S1 | EJEC-3 / EJEC-4 (avisadas: no invertir en sorteo) |
+| R-03 | Documentación: CU-60/CU-61, `docs/entidades/02_grupos_turnos.md`, ADR de la decisión, flujos funcionales | decisión 2026-12-01 | S2 | EJEC (con R-01) |
+
+### C3c — Hallazgos de la revisión UX del portal (REV-UX-2, 34: 2 Bloq · 8 Alta · 15 Media · 9 Baja)
+Informe: rama `claude/mvp-revux2-portal`, `docs/trabajo/2026-12-01-revux2-portal/INFORME-UX.md` (contra mock Prism, sin stack real).
+| ID | Brecha | Sev | Dueño |
+|---|---|---|---|
+| UX-P-01 | Retiro autorizado sin ver solicitante/cuenta/enfriamiento/2FA, monto desde el state de navegación, sin confirmación ni step-up | Bloq (S1) | EJEC-4 |
+| UX-P-02 | Cierres diarios: importe sin moneda en `nucleo-financiero.yaml` (viola 91.1.2) | Bloq (S1) | EJEC-7 |
+| UX-P-03..10 | Tablero sin pendientes reales, personas como UUID, detalle de admisión/grupo sin datos, custodia con doble juicio de cuadre, UUID en texto libre, pestañas cortadas en 390 | Alta | EJEC-4 (después de M-02/A-01) |
+| UX-P-11..34 | Media/Baja | Media/Baja | EJEC-4 las registra si no llega |
+
 ### C4 — Móvil
 | ID | Brecha | Origen | Sev | Dueño |
 |---|---|---|---|---|

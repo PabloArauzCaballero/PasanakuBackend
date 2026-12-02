@@ -122,9 +122,9 @@
   },
   {
    "id": "H2.S1.M6",
-   "paso": "4 Sorteo",
+   "paso": "4 Orden por calificación",
    "superficie": "Móvil",
-   "microtarea": "ver el orden del sorteo",
+   "microtarea": "ver el orden de turnos (ya no por sorteo)",
    "estado": "EN CURSO",
    "hecho": 0
   },
@@ -170,7 +170,7 @@
   },
   {
    "id": "H2.S1.M13",
-   "paso": "4 Sorteo",
+   "paso": "4 Orden por calificación",
    "superficie": "Móvil",
    "microtarea": "M-04 «esperando la primera cuota» y sorteo bloqueado",
    "estado": "EN CURSO",
@@ -209,6 +209,30 @@
    "hecho": 0
   },
   {
+   "id": "H2.S1.M18",
+   "paso": "5 Aporte QR",
+   "superficie": "Backend",
+   "microtarea": "UX-P-02 importe con moneda en contratos de nucleo-financiero + barrido",
+   "estado": "EN CURSO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M19",
+   "paso": "4 Orden por calificación",
+   "superficie": "Backend",
+   "microtarea": "R-01 asignar orden por puntaje interno al iniciar (reemplaza sorteo CU-60)",
+   "estado": "TODO",
+   "hecho": 0
+  },
+  {
+   "id": "H2.S1.M20",
+   "paso": "4 Orden por calificación",
+   "superficie": "Móvil",
+   "microtarea": "R-02 retirar sorteo de la app y mostrar el criterio del orden",
+   "estado": "TODO",
+   "hecho": 0
+  },
+  {
    "id": "H2.S1.M12",
    "paso": "Calidad",
    "superficie": "Portal admin",
@@ -220,7 +244,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-01 23:42 UTC"
+   "value": "2026-12-02 00:00 UTC"
   },
   {
    "label": "Origen",
