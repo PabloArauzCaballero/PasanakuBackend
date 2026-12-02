@@ -99,4 +99,32 @@ describe('PantallaDeAprobacionDeRetiro · UX-P-01 · detalle del servidor y conf
     expect(f.componentInstance['confirmando']()).toBe(false)
     http.expectNone(`${GW}/billetera/retiros/${U(2)}/aprobacion`)
   })
+
+  /** Responde `n` páginas llenas que NO traen la orden, cada una con cursor a la siguiente. */
+  async function paginasSinLaOrden(f: ComponentFixture<unknown>, n: number) {
+    for (let i = 0; i < n; i++) await responder(f, http.expectOne(esLista), { items: [fila(U(100 + i))], proximoFecha: '2026-12-01T13:00:00Z', proximoId: U(100 + i) })
+  }
+
+  it('límite (tope de búsqueda): la orden en la página 10, la última que se recorre, se encuentra', async () => {
+    const f = await abrir()
+    await paginasSinLaOrden(f, 9)
+    await responder(f, http.expectOne(esLista), { items: [fila(ORDEN)], proximoFecha: '2026-12-01T12:00:00Z', proximoId: ORDEN })
+    expect(f.componentInstance['busqueda']()).toBe('hallada')
+    http.expectNone(esLista)
+  })
+
+  it('límite (más allá del tope): con páginas por delante NO afirma que no exista: «no se pudo ubicar», sin confirmación ni envío', async () => {
+    const f = await abrir()
+    await paginasSinLaOrden(f, 10)
+    http.expectNone(esLista)
+    expect(f.componentInstance['busqueda']()).toBe('sinUbicar')
+    expect(texto(f)).toContain('No pudimos ubicar esta orden')
+    expect(texto(f)).not.toContain('no está esperando una segunda firma')
+    f.componentInstance['desenlace'].set('AUTORIZADA')
+    const revision = f.componentInstance['revisar']()
+    await paginasSinLaOrden(f, 10)
+    await revision
+    expect(f.componentInstance['confirmando']()).toBe(false)
+    http.expectNone(APROBAR)
+  })
 })

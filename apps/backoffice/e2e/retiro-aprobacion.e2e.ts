@@ -25,9 +25,15 @@ async function capturar(page: Page, nombre: string): Promise<void> {
   await page.emulateMedia({ colorScheme: 'light' })
 }
 
-async function abrir(page: Page, items: unknown[]): Promise<{ red: Vigilancia; aprobaciones: number }> {
+type Pagina = { items: unknown[]; proximoFecha: string | null; proximoId: string | null }
+const unaPagina = (items: unknown[]) => (): Pagina => ({ items, proximoFecha: null, proximoId: null })
+
+async function abrir(page: Page, items: unknown[] | ((despuesDeId: string | null) => Pagina)): Promise<{ red: Vigilancia; aprobaciones: number }> {
+  const pagina = typeof items === 'function' ? items : unaPagina(items)
   const estado = { red: vigilarRed(page), aprobaciones: 0 }
-  await page.route(/\/billetera\/retiros(\?.*)?$/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items, proximoFecha: null, proximoId: null }) }))
+  await page.route(/\/billetera\/retiros(\?.*)?$/, (r) =>
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(pagina(new URL(r.request().url()).searchParams.get('despuesDeId'))) }),
+  )
   await page.route(/\/billetera\/retiros\/[^/]+\/aprobacion$/, (r) => {
     estado.aprobaciones++
     return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ordenRetiroId: ORDEN, estado: 'AUTORIZADA', aprobadaPor: 'e2e-operador' }) })
@@ -72,4 +78,26 @@ test('inválido: una orden que ya no está en revisión no se puede decidir', as
   expect(estado.aprobaciones).toBe(0)
   await capturar(page, 'r3-no-esta-en-revision')
   afirmarRed(estado.red, [])
+})
+
+test('límite: la orden en la última página se encuentra siguiendo el cursor', async ({ page }) => {
+  const otra = (n: number) => ({ ...FILA, ordenRetiroId: U(100 + n) })
+  const estado = await abrir(page, (despuesDeId) => (despuesDeId ? { items: [FILA], proximoFecha: null, proximoId: null } : { items: [otra(1)], proximoFecha: '2026-12-01T13:00:00Z', proximoId: U(101) }))
+  await expect(page.locator('ap-resumen-de-retiro').getByText('Bs 1.496,50')).toBeVisible()
+  afirmarRed(estado.red, [])
+})
+
+test('límite: una bandeja que no termina dentro del tope (10 páginas) no se da por inexistente: «no se pudo ubicar»', async ({ page }) => {
+  const otra = (n: number) => ({ ...FILA, ordenRetiroId: U(100 + n) })
+  // Cada página depende solo de su cursor (página k → la k+1): el tablero de inicio también pide la primera página al
+  // aterrizar tras el ingreso, así que se cuenta por cursor, no por cantidad de pedidos.
+  const cursores: (string | null)[] = []
+  const pagina = (c: string | null) => (c ? Number(c.slice(-3)) - 100 : 0)
+  const sinFin = await abrir(page, (c) => (cursores.push(c), { items: [otra(pagina(c) + 1)], proximoFecha: '2026-12-01T13:00:00Z', proximoId: U(101 + pagina(c)) }))
+  await expect(page.getByText('No pudimos ubicar esta orden')).toBeVisible()
+  await expect(page.getByText('no está esperando una segunda firma')).toHaveCount(0)
+  // La pantalla recorrió las páginas 1..10 (cursores 101..109) y no pidió la 11 (cursor 110).
+  expect(cursores.filter(Boolean)).toEqual([...Array(9).keys()].map((i) => U(101 + i)))
+  await capturar(page, 'r4-no-se-pudo-ubicar')
+  afirmarRed(sinFin.red, [])
 })

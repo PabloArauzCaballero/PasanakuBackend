@@ -37,6 +37,7 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
       @switch (busqueda()) {
         @case ('cargando') { <p class="tarjeta" role="status">{{ d.cargando }}</p> }
         @case ('noEsta') { <ap-alerta class="tarjeta" tono="aviso">{{ d.noEsta }}</ap-alerta> }
+        @case ('sinUbicar') { <div class="tarjeta"><ap-alerta tono="aviso">{{ d.sinUbicar }}</ap-alerta><ap-boton variante="secundario" (pulsado)="buscar()">{{ d.reintentar }}</ap-boton></div> }
         @case ('error') { <div class="tarjeta"><ap-alerta tono="error">{{ d.error }}</ap-alerta><ap-boton variante="secundario" (pulsado)="buscar()">{{ d.reintentar }}</ap-boton></div> }
         @case ('hallada') { @if (resumen(); as r) { <ap-resumen-de-retiro class="tarjeta" [retiro]="r" [attr.aria-label]="t.resumen" /> } }
       }

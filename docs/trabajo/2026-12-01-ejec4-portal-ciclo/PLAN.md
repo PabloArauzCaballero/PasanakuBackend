@@ -132,4 +132,5 @@ paso persiste, los importes se muestran en decimal exacto con moneda, y ningún 
 | H6.S1.M4 | R4-01/03 (UI) · aviso en pantalla de lo que el servidor no garantiza + pozo del fondeo de la sesión | visible en autorizar y emitir | capturas D09 | HECHO |
 | H6.S1.M5 | R4-04/10 · ensayo reproducible en `ensayo/` + E2E real D re-ejecutable (2 corridas verdes) + capturas reales sobre el código final | D verde dos veces | `-g "D ·"` ×2 | HECHO |
 | H6.S1.M6 | R4-02 · E2E de retiro por enlace directo sin state: importes, diálogo, Escape sin POST | 0 POST sin confirmar | `playwright test retiro-aprobacion` | HECHO |
+| H6.S1.M8 | R4-02 residuo (adenda) · más allá del tope de 10 páginas no se afirma inexistencia: estado «no se pudo ubicar» con reintento; LÍMITE en el E2E (orden en la última página, bandeja que no termina) | sin «no está» sin haber recorrido todo | `ng test …/retiros/**` · `playwright test retiro-aprobacion` | HECHO (29/29 · 4/4) |
 | H6.S1.M7 | R4-11 · prerequisitos de los gates declarados con su salida | archivo de prerequisitos | `evidencia/h4-prerequisitos.txt` | HECHO |
