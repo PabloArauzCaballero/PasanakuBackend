@@ -23,6 +23,8 @@ ALTER TABLE entregas.fondeo_entrega ADD COLUMN IF NOT EXISTS fondeada_por UUID;
 COMMENT ON COLUMN entregas.fondeo_entrega.fondeada_por IS 'FK, NULL';
 ALTER TABLE entregas.incidencia_entrega ADD COLUMN IF NOT EXISTS origen VARCHAR(10);
 COMMENT ON COLUMN entregas.incidencia_entrega.origen IS 'CK: PERSONA|SISTEMA, NULL';
+ALTER TABLE entregas.turno_del_grupo ADD COLUMN IF NOT EXISTS titular_usuario_id UUID;
+COMMENT ON COLUMN entregas.turno_del_grupo.titular_usuario_id IS 'NULL';
 ALTER TABLE grupos.acuerdo ADD COLUMN IF NOT EXISTS entrante_participante_id UUID;
 COMMENT ON COLUMN grupos.acuerdo.entrante_participante_id IS 'NULL';
 ALTER TABLE nucleo_financiero.bloqueo_saldo ADD COLUMN IF NOT EXISTS registrado_por UUID;

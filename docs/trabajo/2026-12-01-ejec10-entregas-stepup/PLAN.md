@@ -190,3 +190,52 @@ la saga usa el refondeo explícito. B-34 → `turnoNumero` no existe en la répl
 | H6.S4.M3 | Rastro de lectura de `GET /entregas` y `/entregas/{id}` del OPERADOR con el usuario afectado (90.2.7) | fila en `registro_acceso_datos` por lectura | prueba con rol real | BLOQUEADO — `DECISION_REQUIRED`: `usuario_afectado_id` es NOT NULL y `entregas` solo conoce `participante_id`; `grupos` no publica participante→usuario (ni en `turnos_asignados` ni por API). Destraba: decisión de Pablo/dueño de grupos entre (a) agregar `titularUsuarioId` al pacto `grupos-entregas-turnos-asignados` o (b) permitir afectado nulo en el registro compartido. No se simuló: la falta no es de un colaborador sino de qué dato es legítimo copiar entre servicios |
 | H6.S5.M2 | Lo que `ci_pasos.sh` encontró: catálogo de datos desactualizado (tablas del lote 1) y `*_STEP_UP_EXIGIDO_DESDE` sin valor en Compose | pasos 6i y 6h en verde | `ci_pasos.sh` | HECHO (`evidencia/h6-ci-pasos.txt`) |
 | H6.S5.M3 | Regresión `--rerun-tasks` de entregas y nucleo-financiero (check, test, webTest, integrationTest, testBarrido) | 0 fallos | `./gradlew ... --rerun-tasks` | HECHO (`evidencia/h6-regresion.txt`) |
+
+## H7 — Correcciones de REV-10 (FAIL @ 66a6bcc7, `claude/mvp-rev10-entregas` 234937ac) · 2026-12-02
+Pedido de la orquestadora: R10-01 (bloqueante), R10-02, R10-03, R10-06 (altas), R10-04/05/07/09 (medias), bajas
+aplicadas o registradas; `ci_pasos.sh` sin fallos, regresión `--rerun-tasks`, evidencia 91.6 del desembolso.
+**CA:** Dado un emisor con ENTREGA_EJECUTAR, cuando ordena el pago de una entrega AUTORIZADA a una cuenta que no es del
+beneficiario de esa entrega (o cuyo titular no se puede confirmar), entonces se rechaza en el servidor y la base lo impide
+aunque el servidor falle; una cuenta autodeclarada nunca queda VERIFICADA; una evidencia step-up sirve para UN acto, de
+UN servicio, sobre UN recurso y UN monto; toda lectura de entregas del operador deja rastro con el afectado.
+**DoD:** pruebas con rol real rojo→verde por hallazgo, `ci_pasos.sh` «FALLOS: ninguno», regresión `--rerun-tasks`.
+**Estado:** EN CURSO
+
+Hechos (descubrimiento): `CondicionesDeEmision.java:64` solo mira estado y enfriamiento de la cuenta; el trigger
+`fn_des_validar_cuenta_destino` (Restricciones.md, R-DES-02) igual. `entregas` conoce al beneficiario solo como
+`participante_id`; la réplica `turno_del_grupo` (pacto `grupos-entregas-turnos-asignados`, PROPUESTA del consumidor:
+grupos todavía no lo emite) trae `titular_participante_id` y no el usuario. La saga automática NO emite órdenes (solo el
+camino manual). CU-18 define tres métodos (micro-depósito, consulta al proveedor, comprobante revisado por soporte); no
+hay en el código verificador ni flujo de revisión por operador (`VERIFICACION_RESOLVER` es KYC de identidad). La
+evidencia step-up de identidad lleva `aud` fijo y solo `proposito` (`docs/auditoria-produccion/contratos/step-up-jwt.md`).
+
+Decisiones:
+- R10-01: el titular del turno se recibe de su dueño por el pacto que ya existe, ampliado (consumidor) con
+  `turnos[].titularUsuarioId` → columna `turno_del_grupo.titular_usuario_id` (expandir). Emitir exige que la cuenta sea
+  de ese usuario, verificada y fuera de enfriamiento, y que la réplica confirme que el titular vigente ES el beneficiario
+  de la entrega; si no se puede confirmar → rechazo (falla cerrado). La base lo repite en el trigger R-DES-02.
+  Mientras grupos no emita el campo, la emisión manual queda cerrada (lo que pide REV-10: «sin eso, no habilitar»).
+- R10-02: no hay método implementado ni flujo de revisión: la declaración del titular deja la cuenta PENDIENTE (no
+  elegible). Quién la verifica = DECISION_REQUIRED (Pablo / Seguridad, F3.L2.M03, P-08). Las pruebas que necesitan una
+  cuenta verificada usan un doble DECLARADO del verificador (fixtura).
+- R10-03: entregas exige `aud=aportaya-entregas` y los claims `acto`, `recurso` (entregaId) y `monto`+`moneda` (neto) ;
+  núcleo exige para la aprobación `acto`, `recurso` (ordenId) y `monto`+`moneda`. Contrato v2 propuesto a identidad
+  (emisor, otro carril): hasta que lo emita, la evidencia de identidad se rechaza (falla cerrado).
+- R10-06: la lectura del operador registra al afectado resuelto por la réplica; fila sin titular confirmado → no se
+  muestra (lista: se cuenta en `omitidasSinTitular`; detalle: 503 AP-CU22-20).
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Prueba R10-01 (rol real): emisor manda a SU cuenta → rechazo; a la del beneficiario → orden; titular sin confirmar → rechazo; la base rechaza el INSERT directo | roja antes | `integrationTest --tests '*CU28TitularDelDestinoTest*'` | HECHO (`evidencia/h7-r1001-rojo.txt`, `h7-r1001-verde.txt`) |
+| H7.S1.M2 | `titular_usuario_id` en la réplica por la fuente única + trigger R-DES-02 con titular | DDL ×2 idéntico | `generar_ddl.py` ×2 | HECHO (segunda corrida idéntica; `ci_pasos` paso 5) |
+| H7.S1.M3 | Pacto `turnos-asignados` v2 + consumidor guarda el usuario + `CondicionesDeEmision` compara | verde | ídem + suites del consumidor | HECHO (integrationTest entregas completo en verde) |
+| H7.S2.M1 | R10-02: la declaración del titular deja PENDIENTE; `metodo` cerrado a los tres de CU-18 | roja antes | `integrationTest --tests '*CU18*'` + `webTest` | TODO |
+| H7.S3.M1 | R10-03 entregas: aud propio + acto + recurso + monto; reuso cruzado (otra entrega, otro monto, aud de núcleo) rechazado | roja antes | `integrationTest --tests '*StepUp*'` | TODO |
+| H7.S3.M2 | R10-03 núcleo: aprobación atada a orden y monto; evidencia de entregas no sirve | roja antes | `:servicios:nucleo-financiero:integrationTest --tests '*CU11AprobacionStepUpTest*'` | TODO |
+| H7.S4.M1 | R10-06: rastro de lectura del operador en `GET /entregas` y `/{id}` con el afectado; sin titular → no se muestra | roja antes | `integrationTest --tests '*CU22LecturaDeEntregasTest*'` | TODO |
+| H7.S5.M1 | R10-04: tope duro de la convivencia en código (no posterior a 2026-12-15) + métrica de ausencia | arranque falla con fecha posterior | `test` dirigido | TODO |
+| H7.S5.M2 | R10-05: refondeo idempotente por `Idempotency-Key` (2 disparos = 1 evento) | roja antes | `integrationTest --tests '*CU22RefondeoTest*'` | TODO |
+| H7.S5.M3 | R10-07: núcleo `local` valida la evidencia de operador con el JWKS real | prueba del bean | `test` dirigido | TODO |
+| H7.S5.M4 | R10-09: cambio de semántica declarado (changelog + corte) en los dos contratos | `ci_pasos` | revisión + gates | TODO |
+| H7.S5.M5 | Bajas: R10-08 retirar los caminos sin step-up; R10-11 `puedeDecidir`; R10-10/12/13 registradas | pruebas | suites | TODO |
+| H7.S6.M1 | `ci_pasos.sh` + regresión `--rerun-tasks` + evidencia 91.6 + reporte + push + aviso | «FALLOS: ninguno», 0 fallos | comandos | TODO |

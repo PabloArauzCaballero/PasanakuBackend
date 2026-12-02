@@ -11,7 +11,8 @@ import java.time.OffsetDateTime;
 
 /**
  * CU-28 · Las precondiciones de emitir una orden de desembolso, separadas de la escritura (EJEC10): entrega
- * AUTORIZADA, quien autorizo no emite (R1), step-up de quien emite (B-20), cuenta verificada y fuera de enfriamiento,
+ * AUTORIZADA, quien autorizo no emite (R1), step-up de quien emite (B-20), cuenta DEL BENEFICIARIO (R10-01), verificada y
+ * fuera de enfriamiento,
  * sin medida vigente, saldo retenido segun el servidor (R2) y ninguna otra orden viva (R-DES-01). Corre dentro de la
  * transaccion de {@link CU28EmitirDesembolso#emitir} y con su contexto: no abre otra.
  */
@@ -68,6 +69,20 @@ final class CondicionesDeEmision {
         // una regla de negocio con su mensaje y no un error 500.
         if (!cuenta.estaVerificada()) {
             throw new ErrorDeNegocio(CodigoError.de(28, 2), "No se ordena un desembolso a una cuenta sin verificar.");
+        }
+        // AP-CU28-12/13 · R-DES-02 (R10-01, EJEC10): el pozo va a una cuenta DEL BENEFICIARIO de esta entrega, nunca a
+        // la que elija quien emite. El usuario beneficiario lo resuelve la MISMA funcion que usa la base
+        // (fn_ent_usuario_beneficiario: titulo cedido o titular del turno publicado por grupos); sin el, no se paga.
+        var beneficiario = entregas.usuarioBeneficiario(dsl, entrega.id());
+        if (beneficiario.isEmpty()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(28, 13),
+                    "Todavia no se puede confirmar quien es el titular del cobro de esta entrega: no se ordena el pago.");
+        }
+        if (!beneficiario.get().equals(cuenta.usuarioId())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(28, 12),
+                    "Esa cuenta no es del beneficiario de la entrega: el pago va solo a la suya.");
         }
         // La ventana de enfriamiento sigue corriendo: verificada no es utilizable.
         if (cuenta.bloqueadaHasta() != null && ahora.isBefore(cuenta.bloqueadaHasta())) {

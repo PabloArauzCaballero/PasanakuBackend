@@ -2915,11 +2915,34 @@ ALTER TABLE intento_desembolso
   ADD CONSTRAINT ck_intento_desembolso_fallo CHECK (
         resultado <> 'FALLO' OR codigo_error IS NOT NULL);
 
--- R-DES-02 · la cuenta destino tiene que estar verificada y fuera de enfriamiento
+-- R-DES-02 · la cuenta destino tiene que estar verificada, fuera de enfriamiento y ser
+-- DEL BENEFICIARIO de la entrega (R10-01, EJEC10, 2026-12-02). Sin la última condición, quien
+-- emite elegía libremente a dónde iba el pozo: la firma de quien autorizó («corresponde pagarle
+-- a X») no cubría el dato que importa. El usuario beneficiario lo dicen los datos de entregas:
+-- si el derecho se cedió, el comprador del título; si no, el titular del turno que publicó
+-- grupos (réplica turno_del_grupo), y solo si ese titular ES el beneficiario de la entrega.
+-- Si no se puede saber, NULL: la orden se rechaza (falla cerrado).
+CREATE OR REPLACE FUNCTION fn_ent_usuario_beneficiario(p_entrega_id UUID) RETURNS UUID AS $$
+  SELECT COALESCE(
+           (SELECT c.comprador_usuario_id
+              FROM cesion_derecho c
+             WHERE c.turno_id = e.turno_id
+               AND c.participante_destino_id = e.beneficiario_participante_id
+               AND c.estado IN ('TITULO_ASIGNADO', 'LIQUIDADA')
+             ORDER BY c.titulo_asignado_en DESC NULLS LAST, c.id DESC
+             LIMIT 1),
+           (SELECT t.titular_usuario_id
+              FROM turno_del_grupo t
+             WHERE t.turno_id = e.turno_id
+               AND t.titular_participante_id = e.beneficiario_participante_id))
+    FROM entrega_fondo e
+   WHERE e.id = p_entrega_id;
+$$ LANGUAGE sql STABLE;
+
 CREATE OR REPLACE FUNCTION fn_des_validar_cuenta_destino() RETURNS trigger AS $$
-DECLARE v_estado VARCHAR(15); v_bloqueada TIMESTAMPTZ;
+DECLARE v_estado VARCHAR(15); v_bloqueada TIMESTAMPTZ; v_titular UUID; v_beneficiario UUID;
 BEGIN
-  SELECT estado_verificacion, bloqueada_hasta INTO v_estado, v_bloqueada
+  SELECT estado_verificacion, bloqueada_hasta, usuario_id INTO v_estado, v_bloqueada, v_titular
     FROM cuenta_bancaria_beneficiario WHERE id = NEW.cuenta_destino_id;
   IF v_estado IS DISTINCT FROM 'VERIFICADA' THEN
     RAISE EXCEPTION 'R-DES-02: la cuenta destino % no está verificada (%)',
@@ -2927,6 +2950,11 @@ BEGIN
   END IF;
   IF v_bloqueada IS NOT NULL AND v_bloqueada > now() THEN
     RAISE EXCEPTION 'R-DES-02: la cuenta destino está en enfriamiento hasta %', v_bloqueada;
+  END IF;
+  v_beneficiario := fn_ent_usuario_beneficiario(NEW.entrega_id);
+  IF v_beneficiario IS NULL OR v_titular IS DISTINCT FROM v_beneficiario THEN
+    RAISE EXCEPTION 'R-DES-02: la cuenta destino % no es del beneficiario de la entrega %',
+                    NEW.cuenta_destino_id, NEW.entrega_id;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
