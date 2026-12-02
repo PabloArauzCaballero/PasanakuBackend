@@ -30,6 +30,11 @@
 
 | B-20 | **Contratos de dinero sin step-up ni datos para decidir** (EJEC-4): `EntradaAprobacionRetiro` es un cuerpo cerrado `{desenlace, motivo}` sin `evidenciaMfa`; entregas y desembolsos tampoco exigen step-up (un step-up solo en el cliente sería una barrera falsa, 95.6.1). No hay `GET /billetera/retiros/{id}` y la bandeja no trae cuenta destino, titular ni fecha de cambio de cuenta (91.3.3 enfriamiento). No hay `GET /entregas` con beneficiario, grupo, turno y deducciones (UX-P-06) | EJEC-4 | S1 | EJEC-10 |
 
+| B-22 | ERP: `CobranzasRepositorio:63` y `ComprasRepositorio:181` hacen `FOR UPDATE` sin privilegio → 42501 con `svc_erp` (REV-1, 2.ª vuelta) | REV-1 | S2 | EJEC (ERP, próximo lugar) |
+| B-23 | **CU-33 devuelve la comisión SIN nota de crédito** si el rol no es BACKOFFICE/CUMPLIMIENTO/AUDITOR (la RLS oculta la factura y el CU sigue); el único rol con `REVERSO_AUTORIZAR` en semillas es RESPONSABLE_RIESGOS → notas=0 | REV-1 | S1 (fiscal) | EJEC-1 (devuelta) |
+
+**Rama `claude/mvp-ejec1-dinero-idempotencia` @ 8f47afcd APROBADA por REV-1 (2.ª vuelta, con observaciones): B-01, B-02, B-09 y B-14 cerradas; B-23 en curso en la misma rama.**
+
 ### C2 — Seguridad / RLS · backend
 
 **Rama `claude/mvp-ejec2-seguridad-rls` @ 9cc186fc APROBADA por REV-2 (2.ª vuelta, con observaciones; las Altas abiertas R2-02/R2-03 son B-08, en EJEC-9). B-06 funciona aislado; su envío de punta a punta depende de B-08 (`cola_envio`).**
