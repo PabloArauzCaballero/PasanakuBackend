@@ -1,0 +1,14 @@
+[WebServer] ▲ [WARNING] NG8113: Campo is not used within the template of AbrirCaso [plugin angular-compiler]
+[WebServer] 
+[WebServer]     /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+[WebServer]       22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+[WebServer]          ╵                      ~~~~~
+[WebServer] 
+[WebServer] 
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/retiro-aprobacion.e2e.ts:45:5 › correcto: por enlace directo se ve lo que se decide y se confirma con el neto antes de registrar (3.0s)
+  ✓  2 [chromium] › e2e/retiro-aprobacion.e2e.ts:63:5 › inválido: una orden que ya no está en revisión no se puede decidir (2.0s)
+
+  2 passed (41.6s)

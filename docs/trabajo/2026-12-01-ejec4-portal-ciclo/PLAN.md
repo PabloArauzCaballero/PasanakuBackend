@@ -105,3 +105,15 @@ paso persiste, los importes se muestran en decimal exacto con moneda, y ningún 
 | R1 · `emitirOrdenDesembolso` no impide que quien autorizó emita | separación de funciones solo por permisos | se registra para EJEC-1/2; la UI muestra quién autorizó y avisa |
 | R2 · Kafka/eventos no levantan: no se llega a un turno con aportes por saga | sin entrega real | fondeo manual por API; si falla, doble del contrato (regla 65) |
 | R3 · RAM/CPU con muchas JVM | arranques lentos | se levantan solo los servicios necesarios, de a uno |
+
+## H5 — UX-P-01 (REV-UX-2, pedido de la orquestadora): aprobar un retiro viendo lo que se aprueba
+**CA:** Dado un enlace directo a `/operacion/retiros/:ordenId`, cuando la persona decide, entonces ve los datos de la orden leídos del servidor (no del estado de navegación) y confirma con el monto neto antes de registrar; si la orden no está en revisión o la bandeja falla, no se decide.
+**DoD:** unit dirigido + E2E contra doble + capturas 3×2 miradas + suite completa. **Estado:** HECHO (salvo H5.S1.M3, descartado en este carril)
+
+### H5.S1 — Detalle del servidor y confirmación
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | `BusquedaDeRetiro`: la orden por id recorriendo `listarRetirosEnRevision` (no hay GET por id), 4 estados | correcto/límite (2ª página)/inválido (no está, 500) | `ng test --include='src/app/rutas/operacion/retiros/**/*.spec.ts'` | HECHO (27/27, `evidencia/ux-p-01-unit.txt`) |
+| H5.S1.M2 | `ResumenDeRetiro` + diálogo de confirmación con el neto; la bandeja ya no pasa `state` | E2E por enlace directo | `yarn playwright test retiro-aprobacion --retries=0` | HECHO (2/2, `evidencia/ux-p-01-e2e.txt`, `capturas-ux-p-01/`) |
+| H5.S1.M3 | Step-up en la aprobación del retiro | el servidor exige la evidencia | — | DESCARTADO en este carril: `EntradaAprobacionRetiro` no acepta `evidenciaMfa` (cuerpo cerrado `{desenlace, motivo}`); un step-up solo en el cliente sería una barrera falsa (regla 95.6.1). Requiere cambio de contrato en nucleo-financiero (EJEC-1/2); decidido por esta sesión, informado a la orquestadora |
