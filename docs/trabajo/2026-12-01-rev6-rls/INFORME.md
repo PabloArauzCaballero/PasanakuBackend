@@ -1,6 +1,8 @@
 # Informe REV-6 — revisión de EJEC-6 (RLS con el rol real: grupos, organizador, cumplimiento, transparencia)
 
-> **CUARTA PASADA (e9ccdc69): CAMBIOS REQUERIDOS.** R6-10 y R6-11 resueltos en lo que prueban, pero la serialización deja ver **R6-12 (MEDIA)**: CU-03 toma `ahora` antes del candado y, si pierde la carrera con CU-02, cierra la vigente con `vigente_hasta < vigente_desde` → 500 y declaración PEP perdida (11/20). Ver §Cuarta pasada.
+> **QUINTA PASADA (bea1352d): CAMBIOS REQUERIDOS.** R6-12 RESUELTO (0 declaraciones perdidas en 20 carreras). B-27 correcto en esquema y autorización, pero **R6-13 (MEDIA)**: dos re-declaraciones simultáneas fallan 4/20 con `ck_beneficiario_final_sustitucion`, porque `sustituido_en = now()` es la hora de inicio de la transacción. R6-14 (BAJA): la carrera x20 de EJEC-6 nunca ejercita «ambos escriben» (0/20). Ver §Quinta pasada.
+>
+> Cuarta pasada (e9ccdc69): CAMBIOS REQUERIDOS. R6-10 y R6-11 resueltos en lo que prueban, pero la serialización deja ver **R6-12 (MEDIA)**: CU-03 toma `ahora` antes del candado y, si pierde la carrera con CU-02, cierra la vigente con `vigente_hasta < vigente_desde` → 500 y declaración PEP perdida (11/20). Ver §Cuarta pasada.
 >
 > Tercera pasada (81660253): APROBADO CON OBSERVACIONES. R6-08 y R6-09 RESUELTOS. Abiertos solo Baja: R6-02 parcial, R6-04, R6-07 (bloqueados por decisión) y R6-10/R6-11 nuevas (Baja). Ver §Tercera pasada.
 >
@@ -355,3 +357,58 @@ fallando en 11 de 20 carreras, ahora por otra causa.
 
 No cubierto (cuarta pasada): la carrera CU-02×CU-02. No se re-corrieron los otros 3 módulos porque el cambio solo toca
 cumplimiento.
+
+---
+
+## Quinta pasada — `bea1352d` (B-27 en `2c178c93`, R6-12 en `bea1352d`), 2026-12-02
+
+Alcance: el cambio desde `e9ccdc69`. Por primera vez la rama toca el esquema (`docs/Restricciones.md`,
+`scripts/generar_ddl.py`, `sql/`) por B-27. Rol real `svc_cumplimiento`, PostgreSQL 16, hilos y conexiones reales.
+Pruebas temporales retiradas (fuente en `ataques-fuente/CURev6QuintaTest.java.txt` y `CURev6CuartaTest.java.txt`).
+
+| Ítem | Veredicto | Evidencia |
+|---|---|---|
+| Esquema: fuente única y deriva | **PASS.** `generar_ddl.py` + `extraer_sql.py` sobre bea1352d → `git diff bea1352d -- sql` vacío. `aplicar.sql` ×2 sobre la base existente: exit 0 / 0. Columna, índice parcial y trigger presentes. `svc_cumplimiento` sin DELETE (`INSERT,SELECT,UPDATE`). | `25` |
+| R6-12 · pruebas deterministas | **PASS.** Las 2 pruebas de intercalado fallan con CU02/CU03/CalificacionRiesgoRepositorio de `2c178c93` (`DataException … update calificacion_riesgo_cliente`) y pasan con bea1352d. | `23`, `25` |
+| R6-12 · mi carrera adversaria ATQ-16 ×20 | **PASS.** 20/20 `CU-02=OK \| CU-03=OK -> ALTO/CONTINUA`: **0 declaraciones perdidas**, 0 bajadas, 0 fallas. | `22` |
+| R6-12 · carrera ×20 de EJEC-6 como guarda | **FAIL como guarda (R6-14).** Pasa también **sin** el arreglo: `ambos escribieron=0 rechazo de negocio (R-UIF-10)=20`, tanto con 2c178c93 como con bea1352d. No cubre el orden «ambos escriben». | `23`, `25` |
+| B-27 · pruebas de EJEC-6 | **PASS.** `CU03BeneficiariosRolRealTest`: 4/5 rojo con el repositorio de e9ccdc69 (`delete … permission denied`), 5/5 ahora. | `24`, `25` |
+| B-27 · ¿leer un beneficiario ajeno? | **No.** A (PARTICIPANTE) ve 0 filas de B. El titular tampoco ve las suyas: la política es solo sistema/privilegiado, sin cambios. A no edita la vigente de B (UPDATE 0 filas). | `22` (ATQ-18) |
+| B-27 · ¿mutar una fila sustituida? | **No.** Como **sistema**: `UPDATE documento` y `UPDATE sustituido_en = NULL` → `R-AUD-08: un beneficiario final sustituido no se modifica`; `DELETE` → `permission denied`. | `22` (ATQ-18) |
+| B-27 · re-declaraciones concurrentes | **FAIL (R6-13).** | `22` (ATQ-17) |
+| Regresión de cumplimiento | **PASS.** spotless + 16/0 + 352/0. | `25` |
+
+### R6-13 · MEDIA · `sustituido_en = now()` usa la hora de INICIO de la transacción: la re-declaración que espera el candado viola el CHECK
+- **Dónde:** `servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/DeclaracionPepRepositorio.java:50-56`
+  (candado consultivo, y luego `sustituido_en = DSL.currentOffsetDateTime()`, que es `now()`, fijo al comienzo de la
+  transacción) contra `registrado_en DEFAULT now()` (`sql/10_tablas/12_cumplimiento_asfi/beneficiario_final.sql:13`) y
+  `ck_beneficiario_final_sustitucion` (`sql/40_reglas/restricciones.sql:303-305`, `sustituido_en >= registrado_en`).
+  Si dos re-declaraciones de la misma persona compiten y la que **empezó antes** toma el candado **después**, marca las filas
+  de la otra con un `sustituido_en` anterior a su `registrado_en`.
+- **Reproducción (ATQ-17, `22`):** 4 de 20 carreras → `ERR(new row for relation "beneficiario_final" violates check constraint
+  "ck_beneficiario_final_sustitucion")`. Resultado: 500 y **la declaración PEP de esa petición se pierde**. La foto vigente
+  queda única (1) en las 20, así que no hay corrupción: solo la petición perdida. Es el mismo tipo de defecto que R6-12.
+- **Corrección sugerida:** `sustituido_en = GREATEST(clock_timestamp(), registrado_en)` en el UPDATE, o `clock_timestamp()`
+  tanto en `sustituido_en` como en el `registrado_en` que inserta el repositorio. Volver permanente una carrera como ATQ-17
+  que afirme «ninguna falla».
+
+### R6-14 · BAJA · La carrera ×20 «ambos escriben» de EJEC-6 nunca hace escribir a los dos
+- **Dónde:** `servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU03ConcurrenciaRolRealTest.java:268-305`.
+  El helper `elevacion(...)` (`:76`) crea dos usuarios de fixtura **dentro** del hilo de CU-02, después de la barrera. Eso lo
+  retrasa siempre, y CU-03 gana las 20 veces (`ambos escribieron=0`). La aserción final
+  (`ambosEscribieron + rechazosDeNegocio == 20`) no exige que el orden «ambos escriben» ocurra al menos una vez.
+- **Impacto:** R6-12 queda cubierto por las 2 pruebas deterministas (rojas sin arreglo), pero el nombre y el comentario de
+  esta carrera prometen una cobertura que no tiene.
+- **Corrección sugerida:** armar las entradas **antes** de la barrera y exigir `ambosEscribieron > 0`, o forzar el orden con
+  un candado tomado desde la prueba.
+
+### Observaciones (sin severidad)
+- `sql/15_infra/columnas_agregadas.sql` agrega `COMMENT … sustituido_en IS 'NULL'`. Es el mismo patrón del generador que
+  ya existía (2 de 11 comentarios del archivo), y lo pisa `60_semillas/24-metadata-comentarios.sql`.
+- La fila **vigente** de `beneficiario_final` sigue siendo editable por el sistema (el trigger protege solo las sustituidas).
+  Ningún camino del código la edita hoy.
+- Pregunta abierta de EJEC-6 sobre `tg_ddd_pep`, que exige exactamente REFORZADA: no la evalué. Es una decisión de negocio, y
+  la carrera de EJEC-6 la usa como «rechazo de negocio».
+
+No cubierto (quinta pasada): los otros 3 módulos, porque el cambio de código solo toca cumplimiento, aunque el esquema
+regenerado se aplicó completo. La carrera CU-02×CU-02.

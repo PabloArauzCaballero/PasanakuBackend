@@ -1,0 +1,13 @@
+# Quinta pasada · CU03BeneficiariosRolRealTest (bea1352d) con DeclaracionPepRepositorio de e9ccdc69 (sin B-27), esquema de bea1352d
+$ ./gradlew -q --continue :servicios:cumplimiento:integrationTest --tests "*CU03BeneficiariosRolRealTest"
+exit=1
+name="bo.aportaya.cumplimiento.CU03BeneficiariosRolRealTest" tests="5" skipped="0" failures="4" errors="0" name="vm" 
+   <testcase name="B-27 · con svc_cumplimiento, re-declarar SIN beneficiarios deja cero vigentes y conserva los anteriores"
+   <failure message="org.jooq.exception.DataAccessException: SQL [delete from &quot;cumplimiento&quot;.&quot;beneficiario_final&quot; where usuario_id = cast(? as uuid)]; ERROR: permission denied for table beneficiario_f
+   <testcase name="B-27 · con svc_cumplimiento, el sistema lee solo las vigentes y una persona no ve los beneficiarios de otra"
+   <failure message="org.jooq.exception.DataAccessException: SQL [delete from &quot;cumplimiento&quot;.&quot;beneficiario_final&quot; where usuario_id = cast(? as uuid)]; ERROR: permission denied for table beneficiario_f
+   <testcase name="B-27 · con svc_cumplimiento, la primera declaracion deja sus beneficiarios vigentes"
+   <testcase name="B-27 · con svc_cumplimiento, RE-declarar sustituye la foto anterior y la conserva (antes: permission denied)"
+   <failure message="org.jooq.exception.DataAccessException: SQL [delete from &quot;cumplimiento&quot;.&quot;beneficiario_final&quot; where usuario_id = cast(? as uuid)]; ERROR: permission denied for table beneficiario_f
+   <testcase name="B-27 · con svc_cumplimiento, una fila sustituida no se modifica (R-AUD-08) ni se borra (sin DELETE)"
+   <failure message="org.jooq.exception.DataAccessException: SQL [delete from &quot;cumplimiento&quot;.&quot;beneficiario_final&quot; where usuario_id = cast(? as uuid)]; ERROR: permission denied for table beneficiario_f
