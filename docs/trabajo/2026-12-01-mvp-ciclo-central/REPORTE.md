@@ -7,19 +7,6 @@
 - Peldaño de evidencia alcanzado: integración en `RUNS`+`TESTED` sobre el conjunto (réplica de CI `ci_pasos.sh` «FALLOS: ninguno» y esquema aplicado ×2, integración 12); cada rama integrada tiene `TESTED` + revisión independiente PASS. Ciclo de punta a punta en stack local real (EJEC-5/EJEC-8, verificado por REV-5/REV-8). Móvil: `WRITTEN`/`TESTED` en su rama, sin integrar. Ningún área en `REGRESSION_VERIFIED` (no hay merge a dev ni E2E de regresión del conjunto).
 - Tablero: https://claude.ai/artifact/A1YVXa6pX7moE85ki5zhXz (alimentado desde este PLAN.md con `avance_json.py`).
 
-## Reanudación del 2026-12-02 (sesiones de nube en paralelo)
-Relanzadas siete sesiones de nube. Cada una trabaja solo en su rama, sube sin force después de cada microtarea y no abre ni fusiona PR:
-| Sesión | Rama | Lote |
-|---|---|---|
-| EJEC-10 | `claude/mvp-ejec10-entregas-stepup` | R10-21/R10-23 si siguen abiertos, B6, **P-25** (verificación de cuenta por operador con step-up v2) |
-| EJEC-13 | `claude/mvp-ejec13-stepup-v2` | B5, B7 y el tercer bajo de REV-13 |
-| EJEC-12 | `claude/mvp-ejec12-notificaciones` | R12-14..17 y avisos del ciclo contra B-58 |
-| EJEC-7b | `claude/mvp-ejec7-importe-con-moneda` | inversiones, cumplimiento, R7-23..26, CI final (P-27 sigue abierta) |
-| EJEC-8 | `claude/mvp-ejec8-apertura-periodo` | **P-22** (la cuota vuelve a PENDIENTE/EN_MORA), regresión y recorrido en stack |
-| EJEC-11 | `claude/mvp-ejec11-orden-por-calificacion` | **P-19** (sorteo verificable entre quienes no tienen historial), B-56 |
-| EJEC-14 (nueva) | `claude/mvp-ejec14-descargo-cumplimiento` | **P-12** (los descargos los resuelve CUMPLIMIENTO) |
-Quedan para después de esta tanda: revisiones REV-*, integración en `claude/nice-mayer-29szbv`, EJEC-3 (rebase del móvil) y B-59 (el portal migra a step-up v2).
-
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
