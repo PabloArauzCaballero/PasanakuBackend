@@ -1,6 +1,6 @@
 # Reporte — Revisión estricta de `claude/mvp-ejec9-grant-delete` (rev9)
 
-> **AVANCE: 20 / 20 — 100 %.** 3.ª pasada (ejec9 @ fd5b6edc, código 91442aad): **APROBADO** — R9-07, R9-08, R9-09 cerrados con mis pruebas adversarias re-ejecutadas; quedan 3 Baja (R9-10 envío que no entra en cola muerta sin alarma, R9-11 tiempo agotado ≠ no enviado, R9-12 trigger vs ON UPDATE CASCADE). ci_pasos.sh FALLOS: ninguno; regresión --rerun-tasks 1.117 / 0 fallos.
+> **AVANCE: 24 / 24 — 100 %.** 4.ª pasada (ejec9 @ 3c74ee5c, código c10d8cde): **APROBADO, sin observaciones abiertas** — R9-10 (métrica y log solo con conteos, sin datos personales), R9-11 (contrato del adaptador), R9-12 (la mutación sin el trigger pone el test en rojo). ci_pasos.sh FALLOS: ninguno; regresión notificaciones + transparencia --rerun-tasks 299 / 0 fallos.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev9-grant-delete` (solo docs)
 - Peldaño de evidencia de la revisión: `TESTED` (todo re-ejecutado por esta sesión: generador, aplicación, tests
@@ -32,13 +32,18 @@
 | H3.S1.M4 | Aplicar ×2 (3 bases), deriva, ci_pasos.sh, regresión --rerun-tasks | ver evidencia | PASS — `r9c-aplicar-x2.txt`, `r9c-ci-pasos.txt`, `r9c-regresion.txt` |
 | H3.S1.M5 | Informe 3.ª pasada + push + mensaje | `git push` | PASS |
 
+| H4.S1.M1 | R9-10 log/métrica sin datos personales; gauge = 1 con el veneno | lectura + `CU83VenenoRolRealTest` | PASS |
+| H4.S1.M2 | R9-12 mutación: sin el trigger el test falla | gradle con sql mutado | PASS — `r9d-mutacion-r9-12.txt` |
+| H4.S1.M3 | ci_pasos.sh + regresión notificaciones/transparencia | ver evidencia | PASS — `r9d-ci-pasos.txt`, `r9d-regresion.txt` |
+| H4.S1.M4 | Informe 4.ª pasada + push + mensaje | `git push` | PASS |
+
 ## A medias
 Ninguna.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| R9-10, R9-11, R9-12 (Baja) | `TODO` opcional, no bloquea | dueño de notificaciones / transparencia |
+| ninguno | — | — |
 
 ## Evidencia
 Índice en `evidencia/`: `r9-m2-guardia.txt` · `r9-m3-aplicar-x2.txt` · `r9-m3-verificadores.txt` ·

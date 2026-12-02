@@ -53,3 +53,14 @@
 | H3.S1.M3 | R9-09: proveedor lento con reserva corta → 1 envío por mensaje | prueba adversaria (E) | HECHO |
 | H3.S1.M4 | Aplicar ×2, deriva, ci_pasos.sh, regresión --rerun-tasks | salidas | HECHO |
 | H3.S1.M5 | Informe + push + mensaje | git push | HECHO |
+
+## H4 — Cuarta pasada (ejec9 @ 3c74ee5c, código c10d8cde)
+**CA:** R9-10 (gauge + log sin datos personales), R9-11 (contrato), R9-12 (el test falla si se cambia un id) verificados; ci_pasos.sh y regresión de notificaciones y transparencia.
+**DoD:** sección «Cuarta pasada» + push + mensaje ≤4 líneas. **Estado:** HECHO
+
+| ID | Microtarea | DoD | Estado |
+|---|---|---|---|
+| H4.S1.M1 | R9-10: log/métrica sin PII y gauge=1 con el veneno | lectura + test | HECHO |
+| H4.S1.M2 | R9-12: mutación (quitar el trigger) → el test falla | gradle | HECHO |
+| H4.S1.M3 | ci_pasos.sh + regresión notificaciones/transparencia | salidas | HECHO |
+| H4.S1.M4 | Informe + push + mensaje | git push | HECHO |
