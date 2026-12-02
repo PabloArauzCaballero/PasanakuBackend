@@ -47,3 +47,13 @@
 | H3.M2 | ATQ-11/12 sin arreglo | rojo | gradle | HECHO |
 | H3.M3 | Regresión cumplimiento | 0 fallos | gradle | HECHO |
 | H3.M4 | Informe + push + aviso | push OK | `git push` | HECHO |
+
+## H4 — Cuarta pasada (e9ccdc69)
+**CA:** R6-10/R6-11 reproducidos rojo-antes/verde-después; la carrera CU-02×CU-03 se ejercita de modo que CU-03 escriba; regresión de cumplimiento. **DoD:** §Cuarta pasada; evidencias 18–21; push. **Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H4.M1 | ATQ-16 sin/con arreglo | resultados de las 20 carreras | `--tests *CURev6CuartaTest` | HECHO |
+| H4.M2 | Pruebas EJEC-6 con 81660253 | rojo | gradle | HECHO |
+| H4.M3 | Regresión + privilegios | 0 fallos | gradle, psql | HECHO |
+| H4.M4 | Informe + push + aviso | push OK | `git push` | HECHO |

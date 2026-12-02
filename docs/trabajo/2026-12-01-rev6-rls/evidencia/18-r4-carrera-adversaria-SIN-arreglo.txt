@@ -1,0 +1,24 @@
+# Cuarta pasada · ATQ-16 (temporal) con los 4 archivos de producto de 81660253 (SIN R6-10/R6-11); pruebas de e9ccdc69
+$ ./gradlew -q :servicios:cumplimiento:integrationTest --tests "*CURev6CuartaTest"
+exit=0
+REV6R4 00 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 01 CU-02=OK | CU-03=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigente=MEDIO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 02 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 03 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 04 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 05 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 06 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 07 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 08 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 09 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 10 CU-02=OK | CU-03=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigente=MEDIO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 11 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 12 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 13 CU-02=OK | CU-03=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigente=MEDIO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 14 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 15 CU-02=OK | CU-03=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigente=MEDIO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 16 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 17 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 18 CU-02=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") | CU-03=OK -> vigente=ALTO/REFORZADA diligencias=REFORZADA:EN_PROCESO
+REV6R4 19 CU-02=OK | CU-03=ERR(PSQLException: ERROR: conflicting key value violates exclusion constraint "ex_calificacion_vigente") -> vigente=MEDIO/CONTINUA diligencias=CONTINUA:COMPLETA
+REV6R4 violaciones=0

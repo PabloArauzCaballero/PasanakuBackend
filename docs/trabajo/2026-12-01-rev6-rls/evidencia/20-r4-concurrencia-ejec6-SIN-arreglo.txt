@@ -1,0 +1,9 @@
+# Cuarta pasada · CU03ConcurrenciaRolRealTest (de e9ccdc69) contra los 4 archivos de producto de 81660253
+$ ./gradlew -q --continue :servicios:cumplimiento:integrationTest --tests "*CU03ConcurrenciaRolRealTest"
+exit=1
+name="bo.aportaya.cumplimiento.CU03ConcurrenciaRolRealTest" tests="3" skipped="0" failures="2" errors="0" name="vm" 
+   <testcase name="REV-6 R6-11 · con svc_cumplimiento, el analista eleva a REFORZADA a un PEP con una diligencia vieja COMPLETA de un revisor: sin 500, la vieja queda intacta"
+   <failure message="org.jooq.exception.DataAccessException: SQL [update &quot;cumplimiento&quot;.&quot;debida_diligencia&quot; set tipo = ? where usuario_id = cast(? as uuid)]; ERROR: R-UIF-10: falta segunda revisión in
+   <testcase name="REV-6 R6-10 · con svc_cumplimiento, el analista eleva a AMPLIADA (CU-02) mientras la persona se declara 'no PEP' (x10): la diligencia nunca baja"
+   <testcase name="REV-6 R6-10 · con svc_cumplimiento, dos declaraciones PEP simultaneas de la misma persona (x10): ninguna falla y queda una sola vigente"
+   <failure message="java.lang.AssertionError: [repeticion 0] &#10;Expecting empty but was: [org.jooq.exception.IntegrityConstraintViolationException: SQL [insert into &quot;cumplimiento&quot;.&quot;calificacion_riesgo_cl

@@ -1,6 +1,6 @@
 # Reporte — REV-6: revisión de EJEC-6 (RLS con rol real)
 
-> **AVANCE: 17 / 17 — 100 %.** Tercera pasada (81660253): **APROBADO CON OBSERVACIONES** — R6-08 y R6-09 resueltos; abiertos solo Baja (R6-02 parcial, R6-04, R6-07, R6-10, R6-11). Segunda: APROBADO CON OBSERVACIONES. Primera: CAMBIOS REQUERIDOS.
+> **AVANCE: 21 / 21 — 100 %.** Cuarta pasada (e9ccdc69): **CAMBIOS REQUERIDOS** — R6-10/R6-11 resueltos en lo que prueban; R6-12 MEDIA nuevo (CU-03 pierde la declaración PEP en 11/20 carreras con CU-02). Tercera: APROBADO CON OBSERVACIONES. Segunda: APROBADO CON OBSERVACIONES. Primera: CAMBIOS REQUERIDOS.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev6-rls` (solo docs)
 - Peldaño de evidencia de la revisión: `TESTED` (PostgreSQL real + rol real `svc_*`; sin HTTP desplegado).
@@ -26,6 +26,10 @@
 | H3.M2 | ATQ-11/12 rojos con el CU03 de 8476fa73 | gradle | `evidencia/16` |
 | H3.M3 | Regresión de cumplimiento sobre 81660253 | gradle | exit 0, 16/0 · 342/0 — `evidencia/17` |
 | H3.M4 | Informe, push y aviso | `git push` | chat de la sesión |
+| H4.M1 | Carrera adversaria CU-02×CU-03 x20, sin y con arreglo | `--tests *CURev6CuartaTest` | `evidencia/18`, `19` |
+| H4.M2 | Pruebas de EJEC-6 rojas con 81660253 | gradle | `evidencia/20` |
+| H4.M3 | Regresión de cumplimiento y privilegios | gradle + psql | exit 0, 16/0 · 345/0 — `evidencia/21` |
+| H4.M4 | Informe, push y aviso | `git push` | chat de la sesión |
 
 ## A medias
 Ninguna.
