@@ -41,7 +41,12 @@ class CU28AnulacionTest extends EscenarioDeDesembolso {
                 .toString();
     }
 
-    /** Una orden RETENIDA sin pago informado: la cuenta dejo de estar apta y el proveedor contesto un fallo. */
+    /**
+     * Una orden RETENIDA sin pago informado: la cuenta dejo de estar apta y el proveedor contesto un fallo CONOCIDO
+     * ({@code CUENTA_INACTIVA}, de las semillas). R10-23: un TIMEOUT es desenlace desconocido (la orden llego al
+     * proveedor) y lleva a ANULACION_PENDIENTE; eso lo prueban {@code CU28AnulacionProveedorTest} y
+     * {@code CU28AnulacionTimeoutTest}.
+     */
     SalidaOrden retenida(Caso c, String clave, boolean conPagoInformado) {
         SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, clave), tesoreria));
         dslFixtura.execute(
@@ -52,7 +57,7 @@ class CU28AnulacionTest extends EscenarioDeDesembolso {
                 c.cuentaId());
         var respuesta = conPagoInformado
                 ? new EntradaRespuesta(o.ordenId(), arranco(), true, "REF-" + clave, null, "OK")
-                : new EntradaRespuesta(o.ordenId(), arranco(), false, null, "TIMEOUT", "Sin respuesta");
+                : new EntradaRespuesta(o.ordenId(), arranco(), false, null, "CUENTA_INACTIVA", "Cuenta inactiva");
         transaccion.execute(t -> desembolsoCU.anotarRespuesta(respuesta, tesoreria));
         assertThat(estadoDe(o.ordenId())).isEqualTo("RETENIDA");
         return o;
