@@ -1,0 +1,141 @@
+# Plan — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
+
+- Fecha: 2026-12-02 · Repo: PasanakuBackend · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
+  `claude/mvp-ejec9-grant-delete`) · Orquestadora: `session_01979NUjuGtxGjtpR6w8PLXu`
+- Brechas: **B-42** (S1, nada encola notificaciones) · **B-28/B5** (S2, `correlationId` no cruza Kafka) ·
+  **B-13** (S2, `DefaultErrorHandler` descarta sin cola muerta) · **B-41** (S3, `%n` literal en logs).
+- Resultado observable: un aporte que el mayor aplica (`nucleo_financiero.aporte_aplicado`) deja **exactamente un**
+  aviso por canal en `notificaciones.notificacion` y su envío en `cola_envio` (bandeja `IN_APP`), aunque el evento
+  llegue dos veces; el consumidor de Kafka registra la `traza` del evento; un mensaje que falla siempre termina en
+  el tópico `<tópico>.DLT` en vez de perderse; las líneas de log no llevan `%n` literal.
+- Kill-test: publicar dos veces el mismo `aporte_aplicado` (mismo `event_id`) y contar filas de `cola_envio` del
+  pago: distinto de 1 ⇒ no está hecho. Para la traza: el log del listener dice `traza=sin-traza` ⇒ no está hecho.
+
+## Hallazgos (descubrimiento, fase 1)
+
+Hechos (con ruta):
+1. `EnvioRepositorio.ponerEnCola` (`servicios/notificaciones/.../infraestructura/EnvioRepositorio.java:71`) y
+   `EnvioRepositorio.encolar` no tienen llamador en `src/main`. CU-80 (`aplicacion/CU80DespacharNotificacion.java`)
+   registra `notificacion` + `bandeja_entrada` + evento outbox, pero **no crea `envio_notificacion` ni `cola_envio`**
+   (contradice el paso 5 de `docs/CasosDeUso/CU-80 Despachar una notificación.md`). CU-80 no tiene llamador en `src/main`.
+2. CU-80 busca la versión de plantilla con idioma `"es"`; las semillas reales (`sql/60_semillas/15-eventos-y-plantillas.sql`)
+   la guardan en `'es-BO'` ⇒ contra la base real **nunca** encuentra plantilla. Las pruebas no lo ven porque la fixtura
+   siembra `'es'` (`FixturaDeNotificaciones.java:89`). `PRODUCT_BUG`.
+3. CU-80 escribe en `bandeja_entrada` en cada llamada, sea cual sea el canal: un aviso por tres canales dejaría tres
+   filas de bandeja. La skill `notificaciones-consentimiento` fija que la bandeja es el canal `IN_APP`.
+4. Nadie inserta `canal_vinculado` en `src/main` ⇒ PUSH/CORREO quedan «no verificado» (comportamiento correcto de
+   CU-80: no se envía a un canal no verificado). El único proveedor activo sembrado es `BANDEJA_INTERNA` (IN_APP,
+   `sql/60_semillas/14-proveedores-externos.sql:15`).
+5. Eventos del ciclo que se publican hoy y si traen a QUIÉN avisar (usuario):
+   | Evento (tópico `aportaya.<tipo>`) | Destinatario en el payload | Evento notificable |
+   |---|---|---|
+   | `aportes.aporte_cobrado` | `usuarioId` ✔ | (preparación de `APORTE_ACREDITADO`) |
+   | `nucleo_financiero.aporte_aplicado` | ✘ (solo `pagoId`) | `APORTE_ACREDITADO` |
+   | `nucleo_financiero.aporte_no_aplicado` | ✘ (`pagoId`) | (cancela la preparación) |
+   | `grupos.grupo_iniciado` | ✘ (`cupos[].participanteId` es `grupos.participante.id`, no un usuario) | `GRUPO_COMPLETO` |
+   | `grupos.sorteo_revelado` | ✘ | `SORTEO_REALIZADO` |
+   | `aportes.obligaciones_generadas` | ✘ (sin obligaciones ni usuarios) | — (no hay `CUOTA_GENERADA`) |
+   | `notificaciones.recordatorio_debido` (CU-81) | `usuarioId` ✔, pero sin monto/grupo/fecha; CU-81 no tiene llamador | `APORTE_POR_VENCER`/`APORTE_VENCIDO` |
+   | `entregas.entrega_autorizada` / `desembolso_acreditado` | ✘ (`entregaId`) | `ENTREGA_ACREDITADA` |
+6. `aportes.aporte_cobrado` se emite cuando aportes marca la obligación `PAGADA`, ANTES de que nucleo-financiero mueva
+   el dinero; si falta saldo, nucleo emite `aporte_no_aplicado` y aportes compensa
+   (`servicios/aportes/.../ConsumidorDeAportesNoAplicadosKafka.java`). Avisar «acreditado» con `aporte_cobrado` sería
+   prometer antes de cobrar (regla 91.3).
+7. Las plantillas aprobadas del ciclo piden variables que ningún evento trae: `APORTE_ACREDITADO_*` pide
+   `monto, grupo, periodo, comprobante`; el evento trae `monto, moneda, grupoId, pagoId` (sin nombre de grupo ni periodo).
+8. B-28: `ConfiguracionMensajeria` declara `InterceptorDeTrazaKafka` (un `RecordInterceptor<String,String>`) pero la
+   fábrica de listeners de Spring Boot lo pide como `RecordInterceptor<Object,Object>` (hipótesis a demostrar con test).
+9. B-13: `ConfiguracionMensajeria.java:62-64` — `ExponentialBackOff(1000, 2.0)` con `maxElapsedTime=10000` y
+   `DefaultErrorHandler` sin recuperador ⇒ tras ~10 s el mensaje se **descarta** (solo log).
+10. B-41: `plataforma/comun-web/src/main/resources/logback-spring.xml:11` — patrón `... - %maskPii(%msg)%n`.
+    Hallazgo de REV-8 (R8-09): 89 líneas con `%n` literal en un arranque.
+
+Desconocidos: el mecanismo exacto del `%n` literal (se reproduce con test antes de corregir).
+
+## Alcance
+- IN: `servicios/notificaciones/**` (CU-80, consumidores nuevos, repos, config, tests); configuración de mensajería y
+  traza en `plataforma/comun-mensajeria/**` y el patrón de `plataforma/comun-web/src/main/resources/logback-spring.xml`;
+  pactos de consumo de notificaciones en `contratos/pactos/`; este directorio de trabajo.
+- OUT: lógica de otros servicios (grupos, aportes, entregas, nucleo-financiero) aunque falten campos en sus eventos;
+  `apps/**`; el modelo/DDL (`sql/`, `docs/Modelos/`) — no se crean tablas; las semillas de plantillas no se
+  modifican (no se inventan textos).
+- Ambigüedades registradas (supuesto tomado · a quién confirmar):
+  - **D-1 (DECISION_REQUIRED, Pablo / dueños de grupos-aportes)**: variables de plantilla que el productor no manda
+    (`grupo` = nombre del grupo, `periodo`). Supuesto: se renderizan con el valor fijo `(sin dato)`, en UN solo lugar
+    (`VariablesDelAviso`), y `comprobante` = `pagoId`. No se inventa texto ni dato. Destraba: que aportes agregue
+    `grupoNombre`/`periodoNumero` al evento (o decisión de consulta HTTP).
+  - **D-2**: partición de `cola_envio` por categoría del evento: `SEGURIDAD`/`REGULATORIA` → `OBLIGATORIO`;
+    `TRANSACCIONAL`/`COBRANZA` → `TRANSACCIONAL`; resto → `COMERCIAL`. Confirmar con dueño de CU-83.
+  - **D-3**: `IN_APP` se encola en `cola_envio` con el proveedor `BANDEJA_INTERNA` (sembrado y activo), además de la
+    fila de bandeja; no exige `canal_vinculado` (la bandeja es la cuenta misma). PUSH/CORREO sí lo exigen.
+  - **D-4**: `costo` del envío = `costo_por_mensaje` del proveedor y `moneda` = `BOB`: `proveedor_mensajeria` no
+    modela moneda (brecha del modelo, a registrar). Confirmar con dueño del modelo 05.
+  - **D-5 (DECISION_REQUIRED, dueños de grupos/entregas)**: `GRUPO_COMPLETO`, `SORTEO_REALIZADO`,
+    `ENTREGA_ACREDITADA`, `APORTE_POR_VENCER/VENCIDO` no se pueden avisar: los eventos no traen el usuario
+    destinatario y notificaciones no puede leer bases ajenas (98.1). Decisión: campo `usuarioId` en el evento del
+    productor o consulta HTTP con credencial de servicio.
+
+## H1 — Los eventos del ciclo producen notificaciones reales (B-42)
+**CA:** Dado un aporte cobrado (`aportes.aporte_cobrado`) y luego aplicado al mayor (`nucleo_financiero.aporte_aplicado`),
+cuando notificaciones consume ambos (en cualquier orden y aunque lleguen dos veces), entonces existe exactamente una
+`notificacion` `APORTE_ACREDITADO` por canal encendido, una sola fila de bandeja, y exactamente un envío `IN_APP` en
+`cola_envio`; si en cambio llega `aporte_no_aplicado`, no sale ningún aviso «acreditado».
+**DoD:** tests con Postgres real (Testcontainers) y rol `svc_notificaciones` en verde; prueba de duplicado; recorrido
+en stack local o `BLOQUEADO` con evidencia; regresión `:servicios:notificaciones:test --rerun-tasks`.
+**Estado:** TODO
+
+### H1.S1 — CU-80 completa el despacho (envío + cola)
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Plantilla por idioma base: `es` encuentra `es-BO` (prefiere exacto) | con la semilla real `es-BO`, CU-80 encuentra `APORTE_ACREDITADO_IN_APP` | `CU80CicloTest#plantillaRealEsBo` verde | TODO |
+| H1.S1.M2 | CU-80 crea `envio_notificacion` + `cola_envio` (clave = `(evento, destinatario, canal)`, partición D-2, proveedor por canal) y bandeja solo en IN_APP | un despacho IN_APP deja 1 envío PENDIENTE en `cola_envio` y 1 bandeja; uno PUSH no verificado deja 0 | `CU80CicloTest` + `CU80Test` verdes | TODO |
+| H1.S1.M3 | CU-80 `preparar` / `confirmar` / `cancelar` (notificación `CREADA` → `EN_COLA` o `CANCELADA`) | confirmar dos veces deja 1 envío; cancelar deja 0 envíos | `CU80CicloTest` verde | TODO |
+
+### H1.S2 — Consumidor del ciclo
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | `AvisosDelCiclo` (idempotente por `event_id` con `evento_consumido`) + `ConsumidorDeAvisosDelCicloKafka` (cobrado/aplicado/no_aplicado) | mismo evento dos veces ⇒ un efecto; aplicado antes que cobrado ⇒ excepción reintentable sin marcar consumido; mal formado ⇒ rechazo | `AvisosDelCicloTest` (Postgres real) verde | TODO |
+| H1.S2.M2 | Recorrido Kafka real: producir los dos eventos a un Kafka de Testcontainers con la app de notificaciones levantada ⇒ 1 fila en `cola_envio`, consumidor con rol `svc_notificaciones` | 1 envío; duplicado no suma | `AvisosDelCicloKafkaTest` verde | TODO |
+| H1.S2.M3 | Pacto de consumo `aportes-notificaciones-aporte-cobrado.json` y `nucleo-financiero-notificaciones-aporte-aplicado.json` leídos por el test del consumidor | el ejemplo del pacto se consume | test de pacto verde | TODO |
+| H1.S2.M4 | Eventos sin destinatario (D-5) registrados, sin consumidor especulativo | registro en REPORTE con campos faltantes | revisión del REPORTE | TODO |
+
+### H1.S3 — Recorrido en el stack local
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | Recorrido con `ciclo_central_stack.sh` / `ciclo_central_recorrido.py` (rama ejec5): un aporte acreditado ⇒ 1 fila en `cola_envio`, traza en aportes y en notificaciones | consulta SQL = 1; log con la misma traza en dos servicios | salida pegada en `evidencia/` | TODO |
+
+## H2 — La traza cruza Kafka (B-28 / B5)
+**CA:** Dado un evento con cabecera `trace_id`, cuando un `@KafkaListener` de cualquier servicio lo procesa, entonces
+su log lleva `traza=<trace_id>` (no `sin-traza`). **DoD:** test con Kafka real en `comun-mensajeria`. **Estado:** TODO
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.M1 | Demostrar la causa (test que falla antes del fix) | test rojo con MDC vacío dentro del listener | salida roja pegada | HECHO (`evidencia/H2-b28-traza-kafka.txt`) |
+| H2.M2 | Conectar el interceptor a la fábrica de listeners | mismo test verde | `:plataforma:comun-mensajeria:test` verde | HECHO (`evidencia/H2-b28-traza-kafka.txt`) |
+
+## H3 — Cola muerta con backoff y tope (B-13)
+**CA:** Dado un listener que falla siempre, cuando se agotan los reintentos (backoff exponencial con tope), entonces el
+mensaje se publica en `<tópico>.DLT` con sus cabeceras (incluida `trace_id`) y no se pierde. **DoD:** test con Kafka
+real. **Estado:** TODO
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.M1 | `DeadLetterPublishingRecoverer` + backoff configurable (`aportaya.kafka.reintentos.*`) | el mensaje fallido aparece en `.DLT` | `ColaMuertaKafkaTest` verde | HECHO (`evidencia/H3-b13-cola-muerta.txt`) |
+| H3.M2 | Excepción de lectura (`IllegalArgumentException`) no reintentable: va directo a la DLT | sin reintentos para el mal formado | mismo test | HECHO (`evidencia/H3-b13-cola-muerta.txt`) |
+
+## H4 — Logs sin `%n` literal (B-41)
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H4.M1 | Reproducir el `%n` literal con logback real y corregir el patrón | la línea formateada termina en salto de línea, sin `%n` | `PatronDeLogTest` verde (rojo antes) | HECHO (`evidencia/H4-b41-patron-log.txt`) |
+
+## H5 — Cierre
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H5.M1 | `ci_pasos.sh` de ejec7 | «FALLOS: ninguno» | salida pegada | TODO |
+| H5.M2 | Regresión con `--rerun-tasks` de los módulos tocados | verde | salida pegada | TODO |
+| H5.M3 | REPORTE.md, push, aviso a la orquestadora | push hecho | `git log origin/...` | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Cambiar la fábrica de Kafka de plataforma afecta a los 14 servicios | consumidores existentes cambian de comportamiento ante fallo (DLT en vez de descarte) | test en plataforma + regresión de servicios con consumidores |
+| Orden de llegada aplicado/cobrado entre tópicos | aviso perdido | el aplicado sin preparación falla y se reintenta (backoff); agotado va a DLT (H3) |
+| Stack local pesado (14 servicios) en el contenedor | recorrido H1.S3 no ejecutable | si falla por entorno: `BLOQUEADO` con evidencia; H1.S2.M2 cubre Kafka real + Postgres real |

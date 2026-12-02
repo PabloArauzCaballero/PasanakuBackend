@@ -8,7 +8,8 @@
     <!-- Appender para desarrollo local y pruebas: legible en consola con color y traza -->
     <appender name="CONSOLA" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} [app=${aplicacion} traza=%X{trazaId:-sin-traza} cu=%X{cu:-} usr=%X{usuarioId:-}] - %maskPii(%msg)%n</pattern>
+            <!-- B-41: el %n va DENTRO de %maskPii(...): logback imprime literal el primer %palabra que sigue al ")" de un conversor compuesto (PatronDeLogTest). -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} [app=${aplicacion} traza=%X{trazaId:-sin-traza} cu=%X{cu:-} usr=%X{usuarioId:-}] - %maskPii(%msg%n)</pattern>
             <charset>UTF-8</charset>
         </encoder>
     </appender>

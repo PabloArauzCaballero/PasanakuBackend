@@ -10,15 +10,21 @@ import org.springframework.kafka.listener.RecordInterceptor;
 /**
  * Propaga el trace_id y correlation_id del evento Kafka al MDC de SLF4J
  * para que los hilos de los consumidores tengan trazabilidad completa de punta a punta.
+ *
+ * <p><b>Es {@code RecordInterceptor<Object, Object>} a proposito</b> (B-28 / B5): la auto-configuracion de Kafka de
+ * Spring Boot 3.5 lo pide como {@code ObjectProvider<RecordInterceptor<Object, Object>>}, y Spring resuelve ese
+ * proveedor por tipo GENERICO. Declarado como {@code <String, String>} el bean existia pero la fabrica de listeners
+ * nunca lo recibia, y todo consumidor registraba {@code traza=sin-traza} aunque el evento trajera {@code trace_id}
+ * ({@code TrazaKafkaTest}). Solo lee cabeceras: no le importa el tipo de la clave ni del valor.
  */
-public class InterceptorDeTrazaKafka implements RecordInterceptor<String, String> {
+public class InterceptorDeTrazaKafka implements RecordInterceptor<Object, Object> {
 
     private static final String CLAVE_TRAZA = "trazaId";
     private static final String CLAVE_CORRELATION = "correlationId";
 
     @Override
-    public ConsumerRecord<String, String> intercept(
-            ConsumerRecord<String, String> record, Consumer<String, String> consumer) {
+    public ConsumerRecord<Object, Object> intercept(
+            ConsumerRecord<Object, Object> record, Consumer<Object, Object> consumer) {
         String traceId = extraerCabecera(record, "trace_id");
         String correlationId = extraerCabecera(record, "correlation_id");
         if (traceId == null || traceId.isBlank()) {
@@ -34,18 +40,19 @@ public class InterceptorDeTrazaKafka implements RecordInterceptor<String, String
     }
 
     @Override
-    public void success(ConsumerRecord<String, String> record, Consumer<String, String> consumer) {
+    public void success(ConsumerRecord<Object, Object> record, Consumer<Object, Object> consumer) {
         MDC.remove(CLAVE_TRAZA);
         MDC.remove(CLAVE_CORRELATION);
     }
 
     @Override
-    public void failure(ConsumerRecord<String, String> record, Exception exception, Consumer<String, String> consumer) {
+    public void failure(
+            ConsumerRecord<Object, Object> record, Exception exception, Consumer<Object, Object> consumer) {
         MDC.remove(CLAVE_TRAZA);
         MDC.remove(CLAVE_CORRELATION);
     }
 
-    private static String extraerCabecera(ConsumerRecord<String, String> record, String nombre) {
+    private static String extraerCabecera(ConsumerRecord<Object, Object> record, String nombre) {
         if (record == null || record.headers() == null) {
             return null;
         }
