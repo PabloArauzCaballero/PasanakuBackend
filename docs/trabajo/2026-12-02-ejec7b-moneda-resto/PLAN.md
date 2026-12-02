@@ -72,7 +72,7 @@ Reglas comunes, mismo patrón que nucleo-financiero 1.6.0:
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | inversiones · `moneda` en `Valoracion` y `SalidaComision` | campo presente con la moneda de la posición (USD incluido) | regresión de inversiones `--rerun-tasks` | HECHO (`evidencia/H2-S1-inversiones-regresion.txt`: test 36, webTest 37, integrationTest 152, todo en verde; mutante con BOB fijo → 2 FAIL USD) |
-| H2.S2.M1 | garantia · `moneda` + `porMoneda[]` en `RestriccionVigente`; la suma deja de mezclar monedas | deudas BOB + USD → `porMoneda` correcto y `moneda` null; una sola moneda → `moneda` | regresión de garantia `--rerun-tasks` | TODO |
+| H2.S2.M1 | garantia · `moneda` + `porMoneda[]` en `RestriccionVigente`; la suma deja de mezclar monedas | deudas BOB + USD → `porMoneda` correcto y `moneda` null; una sola moneda → `moneda` | regresión de garantia `--rerun-tasks` | HECHO (`evidencia/H2-S2-garantia-regresion.txt`: test 41, webTest 52, integrationTest 109 en verde; consumidor grupos HechosPorHttpTest 10/10 y CU68* 65/65; 2 mutantes muertos) |
 | H2.S3.M1 | tarifas · simulación, publicación, liquidación y saldo; columna `liquidacion_ingresos.moneda`; período con monedas mezcladas → rechazo | dirigidas en verde | regresión de tarifas `--rerun-tasks` | TODO |
 | H2.S4.M1 | cumplimiento · los 5 campos; columnas `entorno_prueba_regulado.moneda`, `reclamo_cliente.moneda` y `reporte_regulatorio.moneda` | dirigidas en verde | regresión de cumplimiento `--rerun-tasks` | TODO |
 | H2.S5.M1 | organizador · los 2 campos; columna `organizador.moneda` | dirigidas en verde | regresión de organizador `--rerun-tasks` | TODO |

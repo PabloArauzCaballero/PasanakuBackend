@@ -59,6 +59,12 @@ public class CobranzaController implements CobranzaApi {
                 .montoQueLaLevanta()
                 .setScale(2, java.math.RoundingMode.HALF_EVEN)
                 .toPlainString());
+        respuesta.setMoneda(restriccion
+                .moneda()
+                .map(m -> RestriccionVigente.MonedaEnum.fromValue(m.name()))
+                .orElse(null));
+        respuesta.setPorMoneda(
+                restriccion.porMoneda().stream().map(MapeoDeGarantia::dinero).toList());
         return ResponseEntity.ok(respuesta);
     }
 
