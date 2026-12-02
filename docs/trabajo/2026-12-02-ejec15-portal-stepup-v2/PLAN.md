@@ -47,12 +47,12 @@ desafío va atado a `APROBAR_RETIRO`/`RECHAZAR_RETIRO` + la orden + su monto sol
 `evidenciaMfa`, el botón queda bloqueado durante el envío, y un rechazo del código (AP-CU11-07/02, AP-CU04-*) se muestra
 en el campo del código sin perder desenlace ni motivo.
 **DoD:** specs de la pantalla de retiro (incluidos los existentes) y a11y en verde.
-**Estado:** TODO
+**Estado:** HECHO contra doble (falta integración real con EJEC-10/13)
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Dominio: `crearAprobarRetiro` lleva `evidenciaMfa`; `ataduraDeRetiro(orden, desenlace)`; errores AP-CU11-02/07 al campo código | spec de dominio verde | `ng test --include=src/app/rutas/operacion/retiros/**/*.spec.ts` | HECHO (`evidencia/h2-dominio-retiro.txt`, 10/10, contra contrato-espejo) |
-| H2.S1.M2 | Pantalla: campo TOTP (`ap-campo-otp`), evidencia atada antes de aprobar, sin doble envío, evidencia conservada si no hubo respuesta | specs de pantalla y a11y verdes | ídem + `test:a11y` | TODO |
+| H2.S1.M2 | Pantalla: campo TOTP (`ap-campo-otp`), evidencia atada antes de aprobar, sin doble envío, evidencia conservada si no hubo respuesta | specs de pantalla y a11y verdes | ídem + `test:a11y` | HECHO (`evidencia/h2-pantalla-retiro.txt` 45/45 incl. a11y; `h2-typecheck-lint.txt` exit 0) |
 
 ## H3 — Mesa de entrega (CU-22 autorizar, CU-28 emitir) con step-up v2
 **CA:** Dada una entrega cuyo neto se leyó del servidor (`consultarEntrega`, EJEC-10), cuando se autoriza o se emite la
@@ -71,6 +71,12 @@ la operación lleva `evidenciaMfa`.
 |---|---|---|---|---|
 | H4.S1.M1 | Typecheck + lint | exit 0 | `yarn workspace @aportaya/backoffice typecheck && yarn workspace @aportaya/backoffice lint` | TODO |
 | H4.S1.M2 | Suite unitaria y a11y del backoffice | sin rojos nuevos respecto de la línea base | `yarn workspace @aportaya/backoffice test:front` · `test:a11y` | TODO |
+
+## Desvíos registrados
+- H2.S1.M2: para cumplir el tope de 200 líneas del verificador se extrajo `sistemas/dominio/firma-atada.ts` (estado de la
+  firma: código, error, evidencia pendiente, clasificación del fallo) y la molécula `sistemas/compartido/campo-de-firma.ts`;
+  ambas se reusan en H3 (segundo uso real). El spec del retiro se partió en `.step-up.spec.ts` (se movió, no se borró,
+  la prueba «respuesta perdida»).
 
 ## Fases que no aplican (regla 10)
 - Fase 6 (prueba visual): aplica a la pantalla de retiro y a los pasos de la mesa; se intenta con Playwright contra el

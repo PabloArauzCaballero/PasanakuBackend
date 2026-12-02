@@ -9,11 +9,13 @@ import { GATEWAY } from '../../../nucleo/gateway'
 import { idempotenciaInterceptor, olvidarIntentos } from '../../../nucleo/idempotencia.interceptor'
 import { Sesion } from '../../../nucleo/sesion'
 import { PantallaDeAprobacionDeRetiro } from './pantalla-de-aprobacion-de-retiro'
+import { CODIGO, EVIDENCIA, firmarRetiro, ordenEnRevision } from './retiro.pruebas'
 
 /**
  * **Prueba de UI contra HTTP simulado** (F5 · retiro con doble aprobación, CU-11): no prueba integración con
  * `nucleo-financiero`. Cubre la entrada estricta (sin campos de más), la idempotencia por contenido, el éxito no
- * confirmado y cada rechazo del contrato (422 autoaprobación, 409 ya resuelta, 404, 403).
+ * confirmado (en `.step-up.spec.ts`) y cada rechazo del contrato (422 autoaprobación, 409 ya resuelta, 404, 403). Desde B-59 cada envío se firma
+ * con step-up v2 atado (acto + orden + lo solicitado), **contra doble** de identidad 1.1.0 y nucleo 1.7.0 (regla 65).
  */
 const ORDEN = '2e4c38bf-2985-4b9d-87c9-332257d1445c'
 const GW = 'http://gw/api/v1'
@@ -42,13 +44,15 @@ describe('PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5', () => {
     return f
   }
   const texto = (f: ComponentFixture<unknown>) => (f.nativeElement as HTMLElement).textContent ?? ''
-  const cargar = (f: ComponentFixture<PantallaDeAprobacionDeRetiro>, orden: string, desenlace: string | null, motivo = '') => {
+  const cargar = (f: ComponentFixture<PantallaDeAprobacionDeRetiro>, orden: string, desenlace: string | null, motivo = '', codigo = CODIGO) => {
+    f.componentInstance['resumen'].set(ordenEnRevision(orden))
+    f.componentInstance['firma'].codigo.set(codigo)
     f.componentInstance['ordenEscrita'].set(orden)
     f.componentInstance['desenlace'].set(desenlace)
     f.componentInstance['motivo'].set(motivo)
     f.detectChanges()
   }
-  const sinRespuesta = (p: { error: (e: ProgressEvent, o: { status: number }) => void }) => p.error(new ProgressEvent('error'), { status: 0 })
+  const firmar = (acto: 'APROBAR_RETIRO' | 'RECHAZAR_RETIRO' = 'APROBAR_RETIRO') => firmarRetiro(http, GW, acto, ORDEN)
 
   it('muestra qué hace, que se abrió por identificador (la bandeja es aparte) y el formulario (estado inicial, sin pedir nada)', () => {
     const f = montar()
@@ -62,8 +66,10 @@ describe('PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5', () => {
     f.componentRef.setInput('ordenId', ORDEN)
     f.detectChanges()
     expect(f.componentInstance['ordenEscrita']()).toBe(ORDEN)
-    f.componentInstance['desenlace'].set('AUTORIZADA')
+    http.expectOne((r) => r.url.endsWith('/billetera/retiros')).flush({ items: [ordenEnRevision(ORDEN)], proximoFecha: null, proximoId: null })
+    cargar(f, ORDEN, 'AUTORIZADA')
     f.componentInstance['enviar']()
+    firmar()
     http.expectOne(URL).flush(OK)
     f.detectChanges()
     expect(texto(f)).toContain('Volver a la bandeja de retiros')
@@ -91,8 +97,9 @@ describe('PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5', () => {
     const f = montar()
     cargar(f, ORDEN, 'AUTORIZADA')
     f.componentInstance['enviar']()
+    firmar()
     const sin = http.expectOne(URL)
-    expect(Object.keys(sin.request.body as object).sort()).toEqual(['desenlace'])
+    expect(sin.request.body).toEqual({ desenlace: 'AUTORIZADA', evidenciaMfa: EVIDENCIA })
     expect(sin.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
     sin.flush(OK)
     f.detectChanges()
@@ -101,8 +108,9 @@ describe('PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5', () => {
     f.componentInstance['otra']()
     cargar(f, ORDEN, 'RECHAZADA', 'Titular no coincide')
     f.componentInstance['enviar']()
+    firmar('RECHAZAR_RETIRO')
     const con = http.expectOne(URL)
-    expect(con.request.body).toEqual({ desenlace: 'RECHAZADA', motivo: 'Titular no coincide' })
+    expect(con.request.body).toEqual({ desenlace: 'RECHAZADA', motivo: 'Titular no coincide', evidenciaMfa: EVIDENCIA })
     con.flush({ ...OK, estado: 'RECHAZADA' })
     f.detectChanges()
     expect(texto(f)).toContain('la orden quedó rechazada')
@@ -114,32 +122,15 @@ describe('PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5', () => {
     cargar(f, ORDEN, 'AUTORIZADA')
     f.componentInstance['enviar']()
     f.componentInstance['enviar']()
-    expect(http.match(URL).length).toBe(1)
-  })
-
-  it('respuesta perdida: queda «sin confirmar», conserva lo escrito y el reintento sale con LA MISMA clave de idempotencia', () => {
-    const f = montar()
-    cargar(f, ORDEN, 'AUTORIZADA', 'Todo en orden')
-    f.componentInstance['enviar']()
-    const primera = http.expectOne(URL)
-    const clave = primera.request.headers.get('Idempotency-Key')
-    sinRespuesta(primera)
-    f.detectChanges()
-    expect(texto(f)).toContain('No pudimos confirmar si tu decisión quedó registrada')
-    expect(f.componentInstance['motivo']()).toBe('Todo en orden')
-    expect(f.componentInstance['ordenEscrita']()).toBe(ORDEN)
-    f.componentInstance['enviar']()
-    const segunda = http.expectOne(URL)
-    expect(segunda.request.headers.get('Idempotency-Key')).toBe(clave)
-    segunda.flush(OK)
-    f.detectChanges()
-    expect(texto(f)).toContain('quedó autorizada')
+    expect(http.match(`${GW}/sesiones/desafios`).length).toBe(1)
+    http.expectNone(URL)
   })
 
   it('rechazo (422 AP-CU11-10): dice que no podés resolver lo que pediste vos y conserva lo escrito', () => {
     const f = montar()
     cargar(f, ORDEN, 'AUTORIZADA', 'x')
     f.componentInstance['enviar']()
+    firmar()
     http.expectOne(URL).flush({ codigo: 'AP-CU11-10', mensaje: 'crudo del backend', trazaId: 't' }, { status: 422, statusText: 'x' })
     f.detectChanges()
     expect(texto(f)).toContain('No podés resolver un retiro que pediste vos')
@@ -151,6 +142,7 @@ describe('PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5', () => {
     const f = montar()
     cargar(f, ORDEN, 'AUTORIZADA')
     f.componentInstance['enviar']()
+    firmar()
     http.expectOne(URL).flush({ codigo: 'AP-GW-409', mensaje: 'x', trazaId: 't' }, { status: 409, statusText: 'x' })
     f.detectChanges()
     expect(texto(f)).toContain('otra persona la resolvió primero')
@@ -160,6 +152,7 @@ describe('PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5', () => {
     const f = montar()
     cargar(f, ORDEN, 'AUTORIZADA')
     f.componentInstance['enviar']()
+    firmar()
     http.expectOne(URL).flush({ codigo: 'AP-CU11-11', mensaje: 'crudo', trazaId: 't' }, { status: 422, statusText: 'x' })
     f.detectChanges()
     expect(texto(f)).toContain('otra persona la resolvió primero')
@@ -170,6 +163,7 @@ describe('PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5', () => {
     const f = montar()
     cargar(f, ORDEN, 'AUTORIZADA')
     f.componentInstance['enviar']()
+    firmar()
     http.expectOne(URL).flush({ codigo: 'X', mensaje: 'x', trazaId: 't' }, { status: 404, statusText: 'x' })
     f.detectChanges()
     expect(texto(f)).toContain('No encontramos esa orden')
@@ -182,6 +176,7 @@ describe('PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5', () => {
     expect(texto(f)).toContain('permiso de aprobación')
     cargar(f, ORDEN, 'AUTORIZADA')
     f.componentInstance['enviar']()
+    firmar()
     http.expectOne(URL).flush({ codigo: 'AP-GW-403', mensaje: 'x', trazaId: 't' }, { status: 403, statusText: 'x' })
     f.detectChanges()
     expect(texto(f)).toContain('No tenés acceso a esto')
