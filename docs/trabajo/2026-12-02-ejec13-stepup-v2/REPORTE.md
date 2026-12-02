@@ -1,6 +1,6 @@
 # Reporte — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
 
-> **AVANCE: 15 / 15 — 100 %.**
+> **AVANCE: 20 / 20 — 100 %.**
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec13-stepup-v2` (sin PR)
 - Contrato implementado: `docs/auditoria-produccion/contratos/step-up-jwt.md §v2`, tal como está en
@@ -30,6 +30,12 @@
 | H2.S1.M3 | Las 19 llamadas de gobierno pasan su acto y su recurso (roles, solicitudes, asignaciones, baja, usuarios internos, cuentas de servicio, recuperación, medidas, revelar dato) | `gradlew :servicios:identidad:compileTestJava` | exit 0 |
 | H2.S1.M4 | **Test negativo de reuso cruzado con emisión real** (`StepUpV2ReusoCruzadoTest`): v2 de retiro y de entrega rechazadas en los 19 actos; v2 de RETIRAR_ROL rechazada para otro rol, otro acto, otro usuario y reusada; aceptada una vez para lo suyo; un alta no sirve para otra alta; v2 de identidad rechazada por los verificadores de EJEC-10; v1 aceptada en convivencia y rechazada al terminar | `--tests "*StepUp*"` | PASS — 4/4 |
 | H2.S1.M5 | Regresión de identidad + CI | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue` · `ci_pasos.sh` | BUILD SUCCESSFUL — test 182 · webTest 231 · integrationTest 324 · barrido 3 · 0 fallos · FALLOS: ninguno · `evidencia/h2-regresion-identidad.txt`, `evidencia/h2-ci-pasos.txt` |
+
+| H3.S1.M1 | REV-13 M1 · `proposito=ADMIN` (con o sin atadura) solo con sesión de operador (`BACKOFFICE`); un PARTICIPANTE recibe 403 `AP-SEG-01` y no se llama al caso de uso | `--tests "*SesionesStepUp*"` | PASS — `SesionesStepUpV2WebTest.participanteNoPideAdmin` · `evidencia/h3-rev13.txt` |
+| H3.S1.M2 | REV-13 M2 · `example` v1 en `EntradaDesafioDeStepUp`: el caso válido del humo vuelve a `{"proposito":"RETIRO"}` | `generar_postman.py` | humo regenerado (línea pegada en `h3-rev13.txt`) |
+| H3.S1.M3 | REV-13 B1 · invariantes en el constructor compacto de `AtaduraDeEvidencia` | `--tests "*StepUp*"` | PASS — `recordNoSeConstruyeIncoherente` (8 casos) |
+| H3.S1.M4 | REV-13 B3 · el desafío solo lo consume su dueño (`remove(id, a)` atómico) | ídem | PASS — `terceroNoQuemaElDesafio` |
+| H3.S1.M5 | Regresión + CI | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue` · `ci_pasos.sh` | BUILD SUCCESSFUL — 184 · 232 · 324 · 3 · 0 fallos · FALLOS: ninguno · `h3-ci-pasos.txt` |
 
 ### Matriz de la prueba de contrato (`StepUpV2ContratoConsumidoresTest`)
 
@@ -127,6 +133,11 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
    `verificar_criterios.py` exige que cada criterio tenga su prueba → se agregó `CU04StepUpAtadoTest`.
 
 ## Riesgos residuales y deuda
+
+- **REV-13 B2 (Baja, abierta)**: `monto` enviado como número JSON (`6000.00`) se acepta por la coerción escalar→cadena
+  de Jackson; sin pérdida de precisión (se toma el texto del token), pero el contrato pide cadena. Desactivarla toca la
+  configuración común del mapeador: no se hizo en este trabajo.
+- **REV-13 B4 (Baja, abierta) = A1**: sin rastro en identidad de qué evidencia v2 se emitió (requiere tabla en `sql/`).
 
 - **Desafíos en memoria** (heredado, ya anotado en `CU04StepUp`): con más de una réplica de identidad, un desafío
   abierto en A no se verifica en B. El "un solo uso" del desafío vale por réplica; el del `jti`, en cada consumidor.
