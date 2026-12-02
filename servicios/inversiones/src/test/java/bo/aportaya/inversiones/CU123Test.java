@@ -148,14 +148,39 @@ class CU123Test extends BaseDeInversiones {
             "Dada una posicion de fondo en USD · Cuando se valora · Entonces el valor de cuota lleva la moneda de la posicion, no BOB")
     void valorCuotaEnLaMonedaDeLaPosicion() {
         UUID posicion = fondo1000();
+        // Fixtura: el fondo y la posicion pasan a USD (ningun flujo real crea USD todavia); el valor de
+        // cuota se publica despues, asi que tiene que guardarse en la moneda del fondo y no en BOB (R7-23).
+        dslFixtura.execute("update inversiones.producto_inversion set moneda = 'USD' where codigo = ?", productoFondo);
+        dslFixtura.execute("update inversiones.posicion_inversion set moneda = 'USD' where id = ?", posicion);
         aliado.publicar(productoFondo, DIA0, "98.500000");
         cu123.sincronizarValores(sistema());
-        // Fixtura: la posicion pasa a USD para que una moneda fija (o la de valor_cuota, hoy siempre BOB) falle.
-        dslFixtura.execute("update inversiones.posicion_inversion set moneda = 'USD' where id = ?", posicion);
 
         var v = cu123.ver(posicion, ctx).valoracion().orElseThrow();
 
         assertThat(v.moneda()).isEqualTo("USD");
+        assertThat(dslFixtura
+                        .fetchOne(
+                                "select v.moneda from inversiones.valor_cuota v join inversiones.producto_inversion p"
+                                        + " on p.id = v.producto_inversion_id where p.codigo = ?",
+                                productoFondo)
+                        .get(0, String.class))
+                .as("valor_cuota.moneda sale del fondo, no de un literal")
+                .isEqualTo("USD");
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una posicion de fondo en USD y un valor de cuota publicado en BOB · Cuando se valora · Entonces no hay valoracion: no se mezclan monedas")
+    void valorCuotaEnOtraMonedaNoValora() {
+        UUID posicion = fondo1000();
+        aliado.publicar(productoFondo, DIA0, "98.500000");
+        cu123.sincronizarValores(sistema()); // el fondo es BOB: el valor queda en BOB
+        // Fixtura: solo la posicion pasa a USD.
+        dslFixtura.execute("update inversiones.posicion_inversion set moneda = 'USD' where id = ?", posicion);
+
+        assertThat(cu123.ver(posicion, ctx).valoracion())
+                .as("un precio en BOB no valora cuotas en USD")
+                .isEmpty();
     }
 
     @Test

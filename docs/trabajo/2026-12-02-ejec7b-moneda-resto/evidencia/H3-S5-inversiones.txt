@@ -1,0 +1,26 @@
+# H3.S5.M1 · R7-23 inversiones — la moneda del precio por cuota sale de valor_cuota, y valor_cuota se escribe con la moneda del fondo
+# Base: postgres:16 descartable propio (ejec7b-pg, 127.0.0.1:55437), sql/aplicar.sql exit=0; BD_URL_ADMIN apuntando a ella.
+# (El 5433 lo usaba otra sesion -ejec11-pg5433-; no se toco.)
+
+## ROJO (tests nuevos/ajustados, codigo de main sin cambiar)
+$ ./gradlew :servicios:inversiones:integrationTest --tests '*CU123Test' --tests '*CU127Test' --tests '*CU125LibroTest'
+CU123Test > Dada una posicion de fondo en USD y un valor de cuota publicado en BOB · Cuando se valora · Entonces no hay valoracion: no se mezclan monedas FAILED
+    Expecting an empty Optional but was containing value: Valoracion[cuotas=10.000000, valorCuota=98.500000, moneda=USD, ...]
+CU123Test > Dada una posicion de fondo en USD · Cuando se valora · Entonces el valor de cuota lleva la moneda de la posicion, no BOB FAILED
+    [valor_cuota.moneda sale del fondo, no de un literal] expected: "USD" but was: "BOB"
+CU125LibroTest > Dado un valor publicado para esa fecha en otra moneda que la posicion · Cuando el aliado confirma el rescate con el mismo numero · Entonces AP-CU125-02 FAILED
+    Expecting code to raise a throwable.
+CU127Test > Dada una posicion de fondo en USD y un valor de cuota publicado en BOB · Cuando se estima la comision · Entonces AP-CU127-02: no se estima con un precio en otra moneda FAILED
+    Expecting code to raise a throwable.
+35 tests completed, 4 failed
+
+## VERDE (CatalogoRepositorio: insertarValor con la moneda del fondo; ultimoValor filtra por la moneda de la posicion;
+## ValorGuardado lleva moneda; CU123/CU127 usan p.moneda(); CalculoDeLiquidacion exige misma moneda; contrato 1.1.1)
+$ ./gradlew :servicios:inversiones:integrationTest --tests '*CU123Test' --tests '*CU127Test' --tests '*CU125LibroTest'
+BUILD SUCCESSFUL in 2m 23s
+testsuite CU123Test tests=15 failures=0 errors=0 · CU125LibroTest tests=9 failures=0 · CU127Test tests=11 failures=0
+
+$ python3 scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo.   exit=0
+
+## PENDIENTE: regresion completa de inversiones --rerun-tasks y mutante (sesion detenida por la orquestadora).
