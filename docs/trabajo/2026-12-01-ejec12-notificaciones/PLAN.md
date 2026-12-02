@@ -238,7 +238,7 @@ réplica de CI quedan sin rojos.
 `--rerun-tasks` y la regresión entera, entonces todas en verde sin subir timeouts, sin reintentos y sin debilitar
 aserciones; R12-20 y R12-21 corregidos o registrados; R12-19 registrado (su prueba vive en aportes, fuera del lote).
 **DoD:** 10 corridas pegadas; regresión `--rerun-tasks` de `comun-mensajeria` + `notificaciones`; `ci_pasos.sh`
-«FALLOS: ninguno». **Estado:** EN CURSO
+«FALLOS: ninguno». **Estado:** HECHO (8/8, nube 2026-12-02). Peldaño: TESTED (Testcontainers + Postgres real; sin stack)
 
 Causa de R12-18 (demostrada por REV-12, INFORME §3): los dos tópicos de la prueba comparten UN `@KafkaListener` (un
 consumidor). Cada fallo al publicar en la DLT inexistente hace que `DefaultErrorHandler` re-busque TODAS las particiones
@@ -270,8 +270,8 @@ un oyente (un `groupId`, un contenedor) por tópico, que es lo que la prueba que
 ### H9.S5 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H9.S5.M1 | Regresión `--rerun-tasks` de `comun-mensajeria` + `notificaciones` | 0 fallos | salida pegada | TODO |
-| H9.S5.M2 | Réplica de CI (`ci_pasos.sh`) | «FALLOS: ninguno» | salida pegada | TODO |
+| H9.S5.M1 | Regresión `--rerun-tasks` de `comun-mensajeria` + `notificaciones` | 0 fallos | salida pegada | HECHO (`evidencia/H9-S5-M1-regresion.txt`: 271/0, tres corridas) |
+| H9.S5.M2 | Réplica de CI (`ci_pasos.sh`) | «FALLOS: ninguno» | salida pegada | HECHO (`evidencia/H9-S5-M2-ci-pasos.txt`: 1.ª roja por nombres → 2.ª «FALLOS: ninguno») |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

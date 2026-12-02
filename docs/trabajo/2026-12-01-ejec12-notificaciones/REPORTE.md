@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 45 / 52 — 86,5 %.** (H9 — REV-12 3.ª pasada, relevo c en la NUBE el 2026-12-02, EN CURSO: R12-18 corregido de raíz (un oyente por tópico) y 10/10 corridas verdes; R12-20 corregido en el texto; R12-21 a y b corregidos con control rojo; R12-19 registrado (es de aportes); faltan R12-19 (registro) y la regresión + CI. El total subió de 44 a 52 por las 8 microtareas de H9. Las 5 `BLOQUEADO (DECISION_REQUIRED)` siguen igual.)
+> **AVANCE: 47 / 52 — 90,4 %.** (H9 — REV-12 3.ª pasada, relevo c, cerrado en la NUBE el 2026-12-02: R12-18 corregido de raíz (un `@KafkaListener` por tópico en la prueba; causa: un solo consumidor para dos tópicos) y **10/10 corridas verdes** con `--rerun-tasks`; R12-20 (texto del producto), R12-21 a y b (con control rojo) corregidos; R12-19 registrado (es de aportes); regresión 271/0 tres veces y `ci_pasos.sh` «FALLOS: ninguno». Las 5 restantes siguen `BLOQUEADO (DECISION_REQUIRED)`.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -36,6 +36,8 @@
 | H9.S3.M1 | R12-21a: un envío externo que va a la cola muerta deja su notificación `FALLIDA` también sin respaldo pendiente (antes quedaba `EN_COLA` para siempre y `externoEnCurso` la contaba) — `RespaldoDeCanales.fallido` | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80CanalesTest*" --rerun-tasks` | control rojo (`expected "FALLIDA" but was "EN_COLA"`) → PASS 7/7 → `evidencia/H9-S3-r1221-respaldo.txt` |
 | H9.S3.M2 | R12-21b: los eventos de outbox del respaldo resuelto desde CU-83 (encolado/suprimido) llevan el `correlation_id` de la notificación (el del cobro), no la traza del lote | mismo | control rojo (traza del lote) → PASS 7/7 → misma evidencia |
 | H9.S4.M1 | R12-19 registrado en Pendiente con dueño (EJEC-8 / integración) | `grep -n "R12-19" REPORTE.md` | PASS (fila en Pendiente) |
+| H9.S5.M1 | Regresión `--rerun-tasks` de `comun-mensajeria` + `notificaciones`, todos los corredores + spotless + cobertura | `./gradlew {:plataforma:comun-mensajeria,:servicios:notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue` | PASS 271/0/0 omitidas, 3 corridas (2 seguidas + 1 tras el renombre) → `evidencia/H9-S5-M1-regresion.txt` |
+| H9.S5.M2 | Réplica de CI | `bash ci_pasos.sh` (de EJEC-7) sobre el árbol commiteado `9d56835f9` | 1.ª ROJA (`verificar_criterios`: nombres de las 2 pruebas nuevas, TEST_BUG de convención) → 2.ª «FALLOS: ninguno», 15 × exit=0 → `evidencia/H9-S5-M2-ci-pasos.txt` |
 | H2.S1.M1 | Causa de B-28 demostrada: Spring Boot 3.5 pide `ObjectProvider<RecordInterceptor<Object,Object>>` y el bean era `<String,String>`; dentro del listener el MDC llegaba `null\|null` | `./gradlew :plataforma:comun-mensajeria:test --tests "*TrazaKafkaTest*"` (antes del fix) + `javap -v` de `KafkaAnnotationDrivenConfiguration` | FAIL esperado → `evidencia/H2-b28-traza-kafka.txt` |
 | H2.S1.M2 | El `trace_id`/`correlation_id` del evento llega al MDC del hilo de todo `@KafkaListener` | `./gradlew :plataforma:comun-mensajeria:test --tests "*TrazaKafka*"` | PASS (3/3) → `evidencia/H2-b28-traza-kafka.txt` |
 | H3.S1.M1 | Un mensaje que falla siempre termina en `<tópico>.DLT` con su `trace_id` y la cabecera `kafka_dlt-original-topic`, tras exactamente 1 + `maximo` intentos | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaKafkaTest*"` | PASS; rojo con el manejador viejo (DLT vacía) → `evidencia/H3-b13-cola-muerta.txt` |
@@ -117,6 +119,11 @@
 ## Evidencia
 
 Índice de `evidencia/`:
+- `H9-S1-M2-r1218-diez-corridas.txt` — R12-18: 10 corridas seguidas de `ColaMuertaSinAutoCreateKafkaTest` con `--rerun-tasks`, 10/10 verdes, con el conteo de re-búsquedas por partición.
+- `H9-S2-M1-r1220-frase.txt` — R12-20: compilación + grep de la frase vieja (vacío) y de la nueva.
+- `H9-S3-r1221-respaldo.txt` — R12-21 a/b: control rojo (`EN_COLA`; traza del lote) y verde 7/7.
+- `H9-S5-M1-regresion.txt` — regresión 271/0 tres veces.
+- `H9-S5-M2-ci-pasos.txt` — `ci_pasos.sh`: 1.ª roja (nombres), 2.ª «FALLOS: ninguno».
 - `H2-b28-traza-kafka.txt` — rojo (`null|null`), firma real de Boot por `javap`, verde.
 - `H3-b13-cola-muerta.txt` — rojo con el manejador viejo (DLT vacía), `TEST_BUG` del arnés, verde.
 - `H4-b41-patron-log.txt` — rojo, experimento de causa con variantes del patrón, verde.
@@ -160,6 +167,13 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 ## No cubierto
 
+- **H9 (nube, relevo c):** R12-18 sin control rojo propio (la versión anterior es intermitente: el rojo lo demostró
+  REV-12, INFORME §3, 40 re-búsquedas de la partición CON DLT). R12-20 se corrigió en el TEXTO (javadoc, ERROR, métrica):
+  el comportamiento del producto (un oyente con varios tópicos se detiene entero si falta una DLT) no cambió ni tiene
+  prueba propia, porque depende del orden del lote y no es determinista; lo mitigan `crear-topicos.sh` y
+  `VerificadorDeColasMuertas`. R12-21 probado con superusuario (como el resto de `CU80CanalesTest`), no con
+  `SET LOCAL ROLE svc_notificaciones`; R12-21a también marca `FALLIDA` un envío directo de CU-80 cuya clave termine en
+  su canal (comportamiento deseado, sin prueba dedicada). Nada de H9 se ejercitó en el stack ni en TEST.
 - **H8 (nube):** B-58 solo contra el doble del pacto v2 (sin aportes real, sin stack). R12-15 sin control rojo con el
   código anterior (las pruebas nuevas no compilan contra el CU-83 viejo; lo reprodujo REV-12, s4 caso D), sus pruebas
   corren como superusuario salvo `CU83RolRealTest`, y no cubren cadenas de 3+ externos ni `PROGRAMADA`. R12-14: no hay
@@ -190,6 +204,11 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 ## Desvíos del plan
 
+- **H9 (nube, relevo c):** el checkout principal volvió a tener `gradlew.bat` sucio solo por fin de línea; se guardó en
+  un `git stash` («eol gradlew.bat (solo CRLF)», no se descartó) y se trabajó en un worktree `../ejec12` de la rama.
+  Docker Hub respondió 429 a `postgres:16`: se tomó la MISMA imagen oficial de `mirror.gcr.io/library/postgres:16` y se
+  re-etiquetó localmente (no cambia ningún archivo del repo). La 1.ª réplica de CI salió roja por los nombres de las
+  pruebas nuevas (convención de `verificar_criterios.py`); se renombraron y se re-corrió la regresión (regla 30.4).
 - **H8 en la nube (2026-12-02):** el checkout principal tenía `gradlew.bat` sucio por fin de línea y no dejaba cambiar de
   rama sin forzar: se trabajó en un worktree (`.wt-ejec12`) de la rama, sin tocar ese archivo. Docker no corría: se
   arrancó `dockerd`; se levantó una PostgreSQL efímera en `127.0.0.1:5433` (`sql/aplicar.sql`) para jOOQ, como la CI.
@@ -223,6 +242,11 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 ## Riesgos residuales y deuda
 
+- **R12-20 (comportamiento, no solo texto):** en producción, si falta la DLT de UN tópico, el oyente que lo escucha se
+  detiene en TODOS sus tópicos (`ConsumidorDeCambiosDeAccesoKafka`, `ConsumidorDeIndicadoresKafka` escuchan por patrón).
+  Mitigado por `crear-topicos.sh` (DLT por tópico, también por patrón), el ERROR y la métrica de `VerificadorDeColasMuertas`
+  al arrancar y el contador `fallo_publicacion`. Cambiar el comportamiento (p. ej. un contenedor por tópico) es decisión de
+  plataforma, fuera de este lote.
 - **R5-12 cambia la traza visible al cliente**: quien mandaba un `X-Request-Id` no UUID ahora recibe uno distinto en la respuesta (era el objetivo); un integrador que dependiera de su id libre deja de verlo.
 - **DLT por tópico, no por consumidor:** dos servicios que consumen el mismo tópico comparten su DLT; reprocesar la reenvía a todos (seguro por idempotencia, pero hace trabajo de más). Una DLT por grupo de consumo sería más fina.
 - **Sin DLT, cada intento de publicarla bloquea hasta `max.block.ms` del productor (60 s por omisión)** antes de contar el fallo: la traba se ve, pero tarda en verse.
@@ -257,6 +281,8 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 | D-8 | Backoff de Kafka: 6 reintentos, 1 s inicial, ×2, techo 30 s (≈ 61 s) — configurable por `aportaya.kafka.reintentos.*` | operaciones |
 | D-13 | R12-14: al encender (o tras vencer offsets) se releen TODOS los cobros retenidos por Kafka; no hay corte por antigüedad (no se inventa el plazo N). Un apagado largo puede producir avisos «aporte registrado» tardíos | dueño de CU-80 |
 | D-14 | B-58: consumidor de avisos ENCENDIDO por omisión (`habilitado: true`, `matchIfMissing=true`), por la orden de la orquestadora («Encendé los avisos contra ese contrato»). Seguro con aportes v1: sin rótulo no sale nada. El comentario previo del yml decía que encenderlo era decisión del dueño de CU-80 | dueño de CU-80 / Pablo |
+| D-15 | R12-21a: un envío externo en la cola muerta deja su notificación `FALLIDA` SIEMPRE (haya o no respaldo); antes solo si había respaldo pendiente. Supuesto: `FALLIDA` es el estado terminal correcto de una notificación cuyo único envío murió (lo que ya hacía el caso con respaldo). | Dueño de CU-80/CU-83 |
+| D-16 | R12-21b: el respaldo resuelto desde CU-83 actúa con el MISMO actor del lote pero con la traza (`correlation_id`) de la notificación; si la fila no la tiene, la del lote. | Dueño de CU-83 / observabilidad |
 
 ## Gate de seguridad y datos (regla 90.6)
 
