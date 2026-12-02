@@ -35,7 +35,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `spotlessApply` en garantía | `spotlessCheck` verde | `./gradlew :servicios:garantia:spotlessCheck` → BUILD SUCCESSFUL | TODO |
+| H1.S2.M1 | `spotlessApply` en garantía | `spotlessCheck` verde | `./gradlew :servicios:garantia:spotlessCheck` → BUILD SUCCESSFUL | HECHO |
 | H1.S2.M2 | Partir tests >300 líneas (y lo que el barrido exija) sin perder casos | `testBarrido` verde; mismos `@Test` | `./gradlew :servicios:garantia:testBarrido` → BUILD SUCCESSFUL; `grep -c @Test` antes = después | TODO |
 
 ### H1.S3 — Regresión después
