@@ -266,7 +266,8 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
         var e = alFondo(f.grupoId(), "25.00", Moneda.BOB);
         anotar(e);
         UUID reverso = UUID.randomUUID();
-        var r = new IngresoAlFondo.TransaccionReversada(UUID.randomUUID(), UUID.randomUUID(), e.transaccionId(), reverso);
+        var r = new IngresoAlFondo.TransaccionReversada(
+                UUID.randomUUID(), UUID.randomUUID(), e.transaccionId(), reverso);
         var otro = new IngresoAlFondo.TransaccionReversada(
                 UUID.randomUUID(), UUID.randomUUID(), e.transaccionId(), reverso);
 
