@@ -362,3 +362,52 @@ entregas y núcleo `--rerun-tasks`.
 Decisiones H13 (a confirmar): el contrato real de cancelación con el proveedor no existe (P-14): el adaptador de
 producción contesta «no se sabe» siempre (falla cerrado: nada se libera sin confirmación); se prueba contra un doble en
 los tres niveles (regla 65). «Llegó al proveedor» = tiene un intento PENDIENTE o TIMEOUT.
+
+## H14 — Retoma 2026-12-02: REV-10 5.ª pasada (R10-23 TIMEOUT, R10-25), REV-13 B6 y P-25 (verificador de cuentas)
+Fuentes: `origin/claude/mvp-rev10-entregas` @d970c1c9 (`INFORME.md`, 5.ª pasada: R10-21 PASS, **R10-23 FAIL**, R10-25
+Baja); `origin/claude/mvp-ejec13-stepup-v2` `docs/trabajo/2026-12-02-rev13-stepup-v2/INFORME.md` (B6, Baja, contrato de
+EJEC-10); `origin/claude/nice-mayer-29szbv` `docs/trabajo/2026-12-01-mvp-ciclo-central/REPORTE.md` («Decisiones de Pablo
+del 2026-12-02», **P-25**: la cuenta del beneficiario la verifica un operador de backoffice con step-up v2, con bitácora; ni
+micro-depósito ni proveedor). Alcance: solo `servicios/entregas`, su contrato, el esquema de `entregas` por la fuente única
+y los artefactos generados. OUT: `servicios/identidad` (EJEC-13), `apps/**` (portal), núcleo salvo la regresión.
+
+**CA (R10-23 TIMEOUT):** Dada una orden cuyo proveedor contestó `codigoError=TIMEOUT` (desenlace desconocido), cuando se
+graba el intento, entonces queda `resultado=TIMEOUT` (no FALLIDO), y si la orden queda RETENIDA y se anula con el proveedor
+en «no se sabe», queda ANULACION_PENDIENTE (nunca CANCELADA sin confirmación).
+**CA (R10-25):** Dada una ANULACION_PENDIENTE pedida por O, cuando otro operador P (no el emisor) la retoma con su propia
+evidencia, entonces se vuelve a preguntar al proveedor (antes: 409 AP-CU28-15 para todos menos O).
+**CA (B6):** Dada una evidencia ANULAR_DESEMBOLSO pedida para la orden A, cuando se usa para anular la orden B de la misma
+entrega y mismo monto, entonces 409/422 AP-CU28-20 y nada se gasta: `recurso` = el id de la ORDEN.
+**CA (P-25):** Dada una cuenta destino PENDIENTE, cuando un OPERADOR (`BACKOFFICE`) con permiso `VERIFICACION_RESOLVER`,
+que no es su titular, la verifica con evidencia step-up v2 (`acto=VERIFICAR_CUENTA_DESTINO`, `recurso` = la cuenta, sin
+monto) y una `Idempotency-Key`, entonces la cuenta queda VERIFICADA con `verificacion_ref` = el registro de la decisión,
+`bloqueada_hasta = ahora + enfriamiento` (91.3.3: no cobra hasta que pase), una fila append-only de la decisión y una en
+`comun.bitacora_evento`; repetir con la misma clave devuelve lo mismo sin escribir; un participante → 403; el titular
+operador → rechazo (también en la base); sin evidencia tras el corte, evidencia de otra cuenta, otro acto o reusada →
+rechazo sin efecto; una cuenta ya decidida → 409.
+**DoD:** pruebas con rol real `svc_entregas` rojas antes / verdes después; `generar_ddl.py` ×2 sin diff; contrato
+2.8.0 + artefactos; `ci_pasos.sh` «FALLOS: ninguno»; regresión entregas y núcleo `--rerun-tasks`; push tras cada lote.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H14.S1.M1 | Prueba roja R10-23: TIMEOUT grabado FALLIDO y anulación directa a CANCELADA | roja antes | `integrationTest --tests '*CU28AnulacionTimeoutTest*'` | TODO |
+| H14.S1.M2 | TIMEOUT/GATEWAY_TIMEOUT → `resultado=TIMEOUT` en `anotarRespuesta` y `RetencionEnVuelo` | verde | ídem + `*CU28AnulacionProveedorTest*` | TODO |
+| H14.S1.M3 | R10-25: otro operador (no emisor) retoma una ANULACION_PENDIENTE con su evidencia | verde (roja antes) | ídem | TODO |
+| H14.S2.M1 | B6: prueba roja «evidencia de la orden A anula la orden B» | roja antes | `integrationTest --tests '*CU28AnulacionAtadaALaOrdenTest*'` | TODO |
+| H14.S2.M2 | B6: `recurso` de ANULAR_DESEMBOLSO = id de la orden (atadura separada del consumo por entrega) + contrato `step-up-jwt.md` | verde + suites de anulación verdes | `*CU28Anulacion*` | TODO |
+| H14.S3.M1 | P-25 esquema: `entregas.verificacion_cuenta_destino` append-only (jti y clave únicos) + trigger «el verificador no es el titular» por la fuente única | `generar_ddl.py` ×2 sin diff | `python3 scripts/generar_ddl.py && git diff --exit-code -- sql/` | TODO |
+| H14.S3.M2 | P-25 step-up sin monto: acto VERIFICAR_CUENTA_DESTINO (atadura sin monto ni moneda) | unitaria verde | `test --tests '*EvidenciaDeStepUpJwt*'` | TODO |
+| H14.S3.M3 | P-25 caso de uso `CU18VerificarPorOperador` (operador, titular≠operador, idempotencia, step-up, enfriamiento, bitácora, evento) | 3 niveles + authz negativa verdes | `integrationTest --tests '*CU18VerificacionPorOperadorTest*'` | TODO |
+| H14.S3.M4 | P-25 contrato 2.8.0 `POST /cuentas-bancarias/{cuentaId}/verificacion-operador` + controlador con `@Permiso("VERIFICACION_RESOLVER")` | webTest verde | `webTest --tests '*VerificacionPorOperadorWebTest*'` | TODO |
+| H14.S3.M5 | Artefactos (Postman, catálogo de operaciones, catálogo de datos, clientes) y bóveda | `ci_pasos.sh` «FALLOS: ninguno» | `bash ci_pasos.sh` | TODO |
+| H14.S4.M1 | Regresión `--rerun-tasks` entregas + núcleo, reporte y push | 0 fallos | `./gradlew :servicios:{entregas,nucleo-financiero}:{check,webTest,integrationTest,testBarrido} --rerun-tasks` | TODO |
+
+Ambigüedades H14 (supuesto tomado · a confirmar con Pablo):
+- Permiso del verificador: no existe uno para cuentas destino; se reusa `VERIFICACION_RESOLVER` (resolver la verificación
+  de una persona, roles de KYC) en vez de inventar un permiso y su reparto por rol.
+- «Desenlace desconocido» del proveedor: `TIMEOUT` y `GATEWAY_TIMEOUT` (este último ya existe en las semillas). Sin
+  contrato del proveedor (P-14) no hay más códigos.
+- El acto VERIFICAR_CUENTA_DESTINO no lleva monto: `identidad` (EJEC-13) hoy exige monto para la audiencia de entregas;
+  el contrato v2 se amplía aquí y se prueba contra el doble declarado del emisor (regla 65). Pendiente en identidad.
+- Una cuenta RECHAZADA por el operador no se vuelve a abrir desde este flujo (el titular registra otra).
