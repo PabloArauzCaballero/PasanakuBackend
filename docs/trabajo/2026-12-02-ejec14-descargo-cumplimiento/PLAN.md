@@ -66,6 +66,18 @@
 |---|---|---|---|---|
 | H1.S4.M1 | Suite de garantía completa | 0 fallos | `./gradlew :servicios:garantia:test` → BUILD SUCCESSFUL | HECHO: test 41/41, webTest 55/55, integrationTest 108/108 (`evidencia/H1-S4-M1-regresion.txt`); gates testBarrido y spotlessCheck en rojo por archivos que esta rama no toca (deuda de la base) |
 
+### H1.S5 — Relevo c (EJEC-14c): R14-01 e integración con la base actual
+**CA:** la rama integra `origin/claude/nice-mayer-29szbv` sin cambiar nada de `docs/trabajo/2026-12-01-mvp-ciclo-central/`; la réplica de CI no tiene fallos causados por esta rama.
+**DoD:** `git diff origin/claude/nice-mayer-29szbv...HEAD -- docs/trabajo/2026-12-01-mvp-ciclo-central/` vacío · `ci_pasos.sh` → `FALLOS: ninguno` · gates de garantía corridos tras el merge.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S5.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv`; el conflicto en el REPORTE del coordinador se resuelve con la versión de la base (revierte R14-01) | la carpeta del coordinador es idéntica a la base | `git diff origin/claude/nice-mayer-29szbv...HEAD -- docs/trabajo/2026-12-01-mvp-ciclo-central/ \| wc -l` → `0` | HECHO (merge `3e290ee86`, `evidencia/H1-S5-M1-diff-coordinador.txt`) |
+| H1.S5.M2 | Regenerar Postman y catálogo de operaciones desde `garantia.yaml` 1.3.1 (derivados del contrato que esta rama cambió; atiende en parte R14-04) | los generadores no dejan diff | pasos «contratos · Postman» y «contratos · Catalogo de operaciones» de `ci_pasos.sh` → `exit=0` | TODO |
+| H1.S5.M3 | `CU25ResolucionPorCumplimientoTest`: SQL de las aserciones en text block (sin `"SELECT…" +`), sin cambiar la consulta ni la aserción | `verificar_seguridad.py` sin FALLA de patrones prohibidos | `python3 scripts/verificar_seguridad.py` → `exit 0` + integrationTest de la clase en verde | TODO |
+| H1.S5.M4 | Gates y regresión de garantía tras el merge | test/webTest/integrationTest en verde; testBarrido y spotlessCheck en el estado que traiga la base | `./gradlew :servicios:garantia:test webTest integrationTest testBarrido spotlessCheck --continue` (salida en `evidencia/H1-S5-M4-gates.txt`) | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
