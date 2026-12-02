@@ -1,6 +1,6 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 14 / 18 — 77,8 %.** **DETENIDO a pedido** (mensaje de la orquestadora de Justin, 2026-12-02) en medio de la 5.ª pasada de REV-7. Hechos: R7-18, B-10 (H2), R7-26, R7-20/21 (garantía), R7-19 (organizador), R7-22/25 (tarifas). Sin empezar: R7-23 (inversiones), R7-24 (cumplimiento), R7-27 (tests CU-14) y el cierre (ci_pasos + regresión de núcleo). `ci_pasos.sh` **no se volvió a correr** después de H3.
+> **AVANCE: 14 / 18 — 77,8 %.** **DETENIDO otra vez a pedido** (2026-12-02, tanda 7b: la sesión corría en la Mac de Pablo y se relanza en la nube). R7-23 (inversiones) quedó **A MEDIAS**: rojo → verde en los dirigidos, sin regresión completa. Sin empezar: R7-24 (cumplimiento), R7-27 (tests CU-14) y el cierre (ci_pasos + regresión de núcleo). `ci_pasos.sh` **no se volvió a correr** después de H3.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
@@ -37,7 +37,7 @@ dentro de R-BIL-29. Las dos corridas de `generar_ddl.py` dan el mismo resultado 
 ### Pendiente (H3)
 | ID | Estado | Qué falta |
 |---|---|---|
-| H3.S5.M1 R7-23 inversiones | TODO | `valorCuota` con moneda desde `valor_cuota.moneda`; `CatalogoRepositorio:73,175` escribe `"BOB"` |
+| H3.S5.M1 R7-23 inversiones | A MEDIAS | ver «A medias» |
 | H3.S6.M1 R7-24 cumplimiento | TODO | Descubierto: `CU52AtenderReclamo.ingresar` **no tiene llamador en producción** → `reclamo_cliente.moneda` siempre null. Falta declararlo en el contrato |
 | H3.S7.M1 R7-27 CU-14 | TODO | Tests de rechazo de adopción: moneda distinta, cuenta distinta, línea de más/de menos |
 | H3.S8.M1 cierre | TODO | `ci_pasos.sh` y regresión de nucleo `--rerun-tasks` sobre el SHA final |
@@ -58,7 +58,18 @@ dentro de R-BIL-29. Las dos corridas de `generar_ddl.py` dan el mismo resultado 
 - organizador: posible NPE en `OrganizadoresController.java:205` con puntaje null.
 
 ## A medias
-ninguna
+### H3.S5.M1 — R7-23 inversiones
+- Qué anda: `valor_cuota` se escribe con la moneda del fondo (`producto_inversion.moneda`), ya no `"BOB"` (`CatalogoRepositorio.insertarValor`);
+  `ultimoValor` filtra por la moneda de la posición y `ValorGuardado` trae `moneda` de la fila; CU-123 omite la valoración y CU-127 da
+  AP-CU127-02 si solo hay precio en otra moneda; CU-125 da AP-CU125-02 si el valor del día está en otra moneda; contrato 1.1.1 (sin
+  cambio de forma); criterios gherkin en CU-123/125/127. Rojo 4 FAIL → verde: CU123Test 15, CU125LibroTest 9, CU127Test 11, 0 fallas;
+  `verificar_criterios.py` sin divergencias (`evidencia/H3-S5-inversiones.txt`).
+- Qué no anda: nada observado en rojo.
+- Qué falta exactamente: regresión completa de inversiones `--rerun-tasks` (test + webTest + integrationTest), un mutante (volver a
+  `"BOB"` fijo) y regenerar derivados (postman / catálogo de operaciones) por el cambio de descripción del contrato; `valor_cuota.moneda`
+  no tiene CHECK de dominio (se lee como texto, no con `valueOf`, así que no da 500).
+- Dónde quedó: rama `claude/mvp-ejec7-importe-con-moneda`, commit WIP de esta parada; compila (los dirigidos corrieron).
+  `CatalogoRepositorio.asegurar` sigue escribiendo `producto_inversion.moneda = 'BOB'`: el aliado no informa moneda del producto.
 
 ## Pendiente
 | Ítem | Estado | Qué lo destraba |

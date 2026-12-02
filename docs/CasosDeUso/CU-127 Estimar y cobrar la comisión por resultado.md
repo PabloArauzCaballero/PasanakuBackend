@@ -165,6 +165,11 @@ Entonces cada lote paga solo sobre lo que supera su propia marca
 Dada una posicion de fondo en USD
 Cuando se estima la comision
 Entonces los precios por cuota llevan la moneda de la posicion
+
+# Un precio en otra moneda no estima (REV-7 R7-23)
+Dada una posicion de fondo en USD y un valor de cuota publicado en BOB
+Cuando se estima la comision
+Entonces AP-CU127-02: no se estima con un precio en otra moneda
 ```
 
 Además: la posición de otra persona (`AP-CU123-01`) y el rechazo de la base por `R-INV-07` (bajar la
