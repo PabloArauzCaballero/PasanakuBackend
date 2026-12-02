@@ -1,0 +1,57 @@
+(worktree 86e6e903, sql de la rama aplicado por Testcontainers; arnés de ejec9 CU83VenenoRolRealTest: rol svc_notificaciones, sin transacción de afuera; prueba temporal NO versionada)
+$ ./gradlew :servicios:notificaciones:integrationTest --rerun --tests "*CU83Rev9AdversarioTest" --tests "*CU83VenenoRolRealTest"   -> BUILD SUCCESSFUL, EXIT=0 (las pruebas rev9 imprimen, no afirman)
+REV9E tomados: lote1=5 lote2(1,6 s despues)=4
+REV9E 3f389706: salidas=1
+REV9E 08b82fec: salidas=2
+REV9E 62abade4: salidas=2
+REV9E 2f9f6ab9: salidas=2
+REV9E 094f77ac: salidas=2
+REV9E total de salidas=9 para 5 envios
+REV9C vuelta 1: el proceso murió tras enviar
+REV9C tras la muerte: salidas=1 claves=[idem-0027699a-b0e7-4d84-ba71-1812416020a7] enCola=1 intentosCola=1 colaMuerta=0 estadoEnvio=PENDIENTE bloqueada=true
+REV9C vuelta 2 SIN vencer la reserva: []
+REV9C vuelta 3 con la reserva vencida: [Detalle[envioId=0027699a-b0e7-4d84-ba71-1812416020a7, proveedorCodigo=SANO, estado=ENVIADO, intentos=2]]
+REV9C final: salidas=2 claves=[idem-0027699a-b0e7-4d84-ba71-1812416020a7] enCola=0 intentosCola=null colaMuerta=0 estadoEnvio=ENVIADO
+REV9D tomados: hilo1=0 hilo2=6
+REV9D c442cd02: salidas=1
+REV9D 397bbc20: salidas=1
+REV9D d8c02d32: salidas=1
+REV9D 83b0860d: salidas=1
+REV9D 17beb726: salidas=1
+REV9D 6eadc30b: salidas=1
+REV9A vuelta 1: [Detalle[envioId=9ea31767-4830-4dcf-b7b5-fe414c9c006b, proveedorCodigo=SANO, estado=ERROR_AL_REGISTRAR, intentos=1], Detalle[envioId=3f79db55-5da1-4d7c-873b-ba85c0c31f8b, proveedorCodigo=SANO, estado=ENVIADO, intentos=1], Detalle[envioId=fce92236-8036-4f4e-91a5-77f86983c363, proveedorCodigo=SANO, estado=ENVIADO, intentos=1]]
+REV9A vuelta 2: [Detalle[envioId=9ea31767-4830-4dcf-b7b5-fe414c9c006b, proveedorCodigo=SANO, estado=ERROR_AL_REGISTRAR, intentos=2]]
+REV9A vuelta 3: [Detalle[envioId=9ea31767-4830-4dcf-b7b5-fe414c9c006b, proveedorCodigo=SANO, estado=ERROR_AL_REGISTRAR, intentos=3]]
+REV9A vuelta 4: [Detalle[envioId=9ea31767-4830-4dcf-b7b5-fe414c9c006b, proveedorCodigo=null, estado=COLA_MUERTA, intentos=3]]
+REV9A vuelta 5: []
+REV9A vuelta 6: []
+REV9A veneno: salidas=3 claves=[idem-9ea31767-4830-4dcf-b7b5-fe414c9c006b] enCola=0 intentosCola=null colaMuerta=1 estadoEnvio=PENDIENTE
+REV9A bueno1: salidas=1 claves=[idem-3f79db55-5da1-4d7c-873b-ba85c0c31f8b] enCola=0 intentosCola=null colaMuerta=0 estadoEnvio=ENVIADO
+REV9A bueno2: salidas=1 claves=[idem-fce92236-8036-4f4e-91a5-77f86983c363] enCola=0 intentosCola=null colaMuerta=0 estadoEnvio=ENVIADO
+REV9B vuelta 1: [Detalle[envioId=a87a30db-fe73-41c1-ab05-3b0873004c71, proveedorCodigo=SANO, estado=ERROR_AL_REGISTRAR, intentos=1], Detalle[envioId=476befc7-681e-4691-9318-47e4f8840cbc, proveedorCodigo=SANO, estado=ENVIADO, intentos=1]]
+REV9B vuelta 2: EXCEPCION DataAccessException
+REV9B vuelta 3: EXCEPCION DataAccessException
+REV9B vuelta 4: EXCEPCION DataAccessException
+REV9B vuelta 5: EXCEPCION DataAccessException
+REV9B veneno: salidas=1 claves=[idem-a87a30db-fe73-41c1-ab05-3b0873004c71] enCola=1 intentosCola=5 colaMuerta=0 estadoEnvio=PENDIENTE
+REV9B bueno1: salidas=1 claves=[idem-476befc7-681e-4691-9318-47e4f8840cbc] enCola=0 intentosCola=null colaMuerta=0 estadoEnvio=ENVIADO
+
+$ … --tests "*CU83Rev9AdversarioTest.rev9F*"
+REV9F vuelta 1: ok
+REV9F vuelta 2: EXCEPCION DataAccessException
+REV9F vuelta 3: EXCEPCION DataAccessException
+REV9F vuelta 4: EXCEPCION DataAccessException
+REV9F veneno: salidas=1 claves=[idem-3ea3e94c-0af6-4c63-a9c7-3e3b24c4959a] enCola=1 intentosCola=4 colaMuerta=0 estadoEnvio=PENDIENTE
+REV9F transaccional: salidas=0 claves=[] enCola=1 intentosCola=0 colaMuerta=0 estadoEnvio=PENDIENTE
+REV9F masivo: salidas=0 claves=[] enCola=1 intentosCola=0 colaMuerta=0 estadoEnvio=PENDIENTE
+
+$ … --tests "*CU83Rev9AdversarioTest.rev9G*"
+REV9G vuelta 2: EXCEPCION DataAccessException
+REV9G vuelta 3: EXCEPCION DataAccessException
+REV9G vuelta 4: EXCEPCION DataAccessException
+REV9G vuelta 5: EXCEPCION DataAccessException
+REV9G vuelta 6: EXCEPCION DataAccessException
+REV9G veneno: salidas=1 claves=[idem-74aa223e-f9c3-4c5a-b6b3-d5cbc0619115] enCola=1 intentosCola=6 colaMuerta=0 estadoEnvio=PENDIENTE
+REV9G sano: salidas=0 claves=[] enCola=1 intentosCola=5 colaMuerta=0 estadoEnvio=PENDIENTE
+
+Resultados JUnit de ejec9 en la misma corrida:

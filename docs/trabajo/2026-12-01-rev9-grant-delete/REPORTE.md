@@ -1,6 +1,6 @@
 # Reporte — Revisión estricta de `claude/mvp-ejec9-grant-delete` (rev9)
 
-> **AVANCE: 9 / 9 — 100 %.** Veredicto de la revisión: **CAMBIOS REQUERIDOS** — 0 Bloqueante · 2 Alta (R9-01 borrado del puntaje de reputación contra CU-71; R9-02 el bucle infinito de CU-83 sigue) · 2 Media · 2 Baja.
+> **AVANCE: 15 / 15 — 100 %.** 2.ª vuelta (ejec9 @ 86e6e903): **CAMBIOS REQUERIDOS (menores)** — R9-01..R9-05 cerrados con evidencia, R9-06 aceptado; 3 hallazgos nuevos, todos Media (R9-07 veneno que no entra en cola muerta corta lote y particiones; R9-08 historia del puntaje reescribible; R9-09 reserva PT2M no acota el lote). 1.ª vuelta: 2 Alta · 2 Media · 2 Baja.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev9-grant-delete` (solo docs)
 - Peldaño de evidencia de la revisión: `TESTED` (todo re-ejecutado por esta sesión: generador, aplicación, tests
@@ -19,13 +19,20 @@
 | H1.S1.M8 | Palabras del reporte vs evidencia | INFORME §8 | 2 afirmaciones falsas |
 | H1.S1.M9 | Regresión 4 módulos + informe + push + mensaje | `./gradlew … test integrationTest --rerun` | 1.105 tests, 0 fallos — `r9-m9-regresion.txt` |
 
+| H2.S1.M1 | R9-01: lectores del puntaje | grep + psql | PASS (2 lectores, ambos filtran el vigente); R9-08 nuevo — `r9b-historia-puntaje-psql.txt` |
+| H2.S1.M2 | R9-02/B-24 adversario (veneno, muerte, concurrencia, reserva) | prueba temporal `CU83Rev9AdversarioTest` | A/C/D PASS; E, F, G → R9-09, R9-07 — `r9b-cu83-adversario.txt` |
+| H2.S1.M3 | B-25 `DespachoDeLaCola` | lectura + `CU83VenenoRolRealTest` | PASS (con R9-07) |
+| H2.S1.M4 | R9-03/R9-04/R9-06 | mutaciones del guardia + psql | PASS / PASS / aceptado — `r9b-guardia.txt` |
+| H2.S1.M5 | Aplicar ×2 (3 bases), deriva, `ci_pasos.sh`, regresión `--rerun-tasks` | ver evidencia | PASS; `FALLOS: ninguno`; 1.111 tests 0 fallos (en serie) — `r9b-aplicar-x2.txt`, `r9b-ci-pasos.txt`, `r9b-regresion.txt` |
+| H2.S1.M6 | Informe 2.ª vuelta + push + mensaje | `git push` | PASS |
+
 ## A medias
 Ninguna.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Corrección de R9-01..R9-06 | `TODO` (fuera de alcance: esta sesión no corrige producto) | ejec9 / dueño; R9-01 exige decisión de Pablo (historizar puntaje según CU-71) |
+| Corrección de R9-07, R9-08, R9-09 | `TODO` (esta sesión no corrige producto) | ejec9 / dueño de notificaciones y transparencia |
 
 ## Evidencia
 Índice en `evidencia/`: `r9-m2-guardia.txt` · `r9-m3-aplicar-x2.txt` · `r9-m3-verificadores.txt` ·
@@ -33,10 +40,14 @@ Ninguna.
 `r9-m7-veneno.txt` · `r9-m7-CU83Rev9VenenoTest.java.txt` · `r9-m9-regresion.txt`. Salidas literales en INFORME §2–§9.
 
 ## No cubierto
+- 2.ª vuelta: recálculo concurrente de CU-71; `DespachoDeLaCola` encendido con Spring + ShedLock reales; deduplicación por clave en un proveedor real.
 - Ningún servicio por HTTP; outbox → Kafka → bitácora no ejercitado.
 - CU-135 con cuatro ojos con rol real; deriva base ↔ jOOQ como herramienta; deduplicación del proveedor real.
 
 ## Desvíos del plan
+- 2.ª vuelta revisada en un worktree aparte (`../rev9-wt`, detached en 86e6e903) para no mezclar código de ejec9 en
+  la rama rev9 (un merge local se deshizo antes de publicar). `ci_pasos.sh` se tomó de `claude/mvp-ejec7-importe-con-moneda`.
+- Regresión conjunta con `--rerun-tasks` falló en compilación (ENVIRONMENT, ver INFORME §2.5); se repitió en serie por módulo.
 - `generateJooq` exige base viva en `127.0.0.1:5433`; se usó `BD_URL_ADMIN` apuntando a la base local descartable.
 - Un caso del guardia (clave duplicada en el dict) se repitió con otra tabla: defecto de la prueba, no del guardia.
 - La regresión no estaba en el pedido; se corrió para no heredar la cifra de ejec9.

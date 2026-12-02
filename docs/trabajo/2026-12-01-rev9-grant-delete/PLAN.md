@@ -27,3 +27,17 @@
 | H1.S1.M7 | (7) Bucle infinito de cola_envio y fallo de commit | lectura + caracterización | código citado + test temporal | HECHO |
 | H1.S1.M8 | (8) Palabras del reporte vs evidencia | lista de sobre-afirmaciones | INFORME | HECHO |
 | H1.S1.M9 | INFORME + REPORTE + push + mensaje | archivos en remoto | `git push` exit 0 | HECHO |
+
+## H2 — Segunda vuelta (ejec9 @ 86e6e903, pedido de la orquestadora 01:48)
+**CA:** Dado el diff 711afde2..86e6e903, cuando se re-ejecutan R9-01..R9-06, B-24, B-25, ci_pasos.sh y regresión, entonces cada uno tiene veredicto con salida literal.
+**DoD:** sección «Segunda vuelta» en INFORME + push + mensaje ≤10 líneas. Revisión en worktree aparte (`../rev9-wt`, detached en 86e6e903); la rama rev9 sigue solo con docs.
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | R9-01: historización + todos los lectores del puntaje | ningún lector recibe varias filas | grep lectores + test con rol real | HECHO |
+| H2.S1.M2 | R9-02/B-24: veneno, muerte entre envío y marca, concurrencia | bueno 1 vez, veneno a cola muerta con misma clave | test veneno + caracterización | HECHO |
+| H2.S1.M3 | B-25: DespachoDeLaCola | @Scheduled+@SchedulerLock, propiedad, 4 particiones | lectura + test | HECHO |
+| H2.S1.M4 | R9-03/R9-04/R9-06 | guardia aborta con NO_BORRABLES; snapshot sin UPDATE | mutación + psql | HECHO |
+| H2.S1.M5 | Aplicar ×2, deriva, ci_pasos.sh, regresión --rerun-tasks | EXIT=0 | salidas | HECHO |
+| H2.S1.M6 | Informe + push + mensaje | remoto | git push | HECHO |

@@ -1,6 +1,8 @@
 # Informe de revisión — `claude/mvp-ejec9-grant-delete` (B-08, cabeza `711afde2`) vs `origin/dev`
 
-> **VEREDICTO GLOBAL: CAMBIOS REQUERIDOS.** 0 Bloqueante · 2 Alta · 2 Media · 2 Baja.
+> **VEREDICTO 2.ª VUELTA (86e6e903): CAMBIOS REQUERIDOS (menores)** — R9-01..R9-05 cerrados, R9-06 aceptado; nuevos: 0 Bloqueante · 0 Alta · 3 Media (R9-07, R9-08, R9-09). Ver «Segunda vuelta» al final.
+>
+> **VEREDICTO 1.ª VUELTA (711afde2): CAMBIOS REQUERIDOS.** 0 Bloqueante · 2 Alta · 2 Media · 2 Baja.
 > El mecanismo (BORRABLES + guardia + GRANT) está bien construido y reproducido; lo que falla es **una de las
 > cuatro decisiones** (`puntaje_reputacion`/`componente_score`) y **una afirmación del reporte** (el bucle
 > infinito de `cola_envio` no desaparece: se reproduce con un ítem que falla).
@@ -232,3 +234,164 @@ Coincide con ejec9 (1.102 + los 3 de ATQ-7). PASS. Nota: la suite verde **incluy
 - CU-135 con cuatro ojos (aprobación de solicitud) con rol real: no ejecutado.
 - Deriva base ↔ clases jOOQ: no ejecutada como herramienta (no hay cambio de columnas).
 - El adaptador real de mensajería no existe (`MensajeriaSimulada`): no se probó si el proveedor deduplica por `envioId`.
+
+---
+
+# Segunda vuelta — ejec9 @ `86e6e903` (desde `711afde2`)
+
+> **VEREDICTO 2.ª VUELTA: CAMBIOS REQUERIDOS (menores).** R9-01, R9-02, R9-03, R9-04, R9-05 **cerrados** con
+> evidencia reproducida; R9-06 aceptado (decisión registrada). **3 hallazgos nuevos: 0 Bloqueante · 0 Alta · 3 Media.**
+> Ninguno reabre el bucle de R9-02 en su forma original; los tres son bordes del rediseño.
+
+Revisado en un worktree aparte (`../rev9-wt`, detached en `86e6e903`); la rama rev9 sigue con solo docs. Bases
+descartables: `r9_dev` (sql de `origin/dev`), `r9_exist` (sql de `711afde2`, con el GRANT DELETE viejo y el único
+total), `r9b_n2` (nueva). Pruebas adversarias temporales en `evidencia/r9b-CU83Rev9AdversarioTest.java.txt` (retiradas).
+
+## Veredicto por ítem (2.ª vuelta)
+
+| Ítem | Veredicto | Evidencia |
+|---|---|---|
+| R9-01 historización + todos los lectores del puntaje | **PASS** (con R9-08 nuevo) | §2.1 |
+| R9-02 / B-24 veneno: bueno 1 vez, veneno misma clave y a cola muerta | **PASS** | `r9b-cu83-adversario.txt` (A) |
+| B-24 muerte del proceso entre envío y marca | **PASS** (al-menos-una-vez con la misma clave) | ídem (C) |
+| B-24 `bloqueada_hasta` y doble envío concurrente | **PASS** dentro de la reserva · **FAIL** si la reserva vence durante el lote (R9-09) | ídem (D, E) |
+| B-24 «cola muerta al tope en savepoint» | **FAIL parcial**: el savepoint solo cubre `envio_notificacion`; un veneno que no entra en cola muerta corta el lote y las particiones (R9-07) | ídem (B, F, G) |
+| B-25 `DespachoDeLaCola` | **PASS** (con R9-07) | §2.3 |
+| R9-03 guardia `NO_BORRABLES` + REVOKE explícito | **PASS** | `r9b-guardia.txt`, `r9b-aplicar-x2.txt` |
+| R9-04 `snapshot_reputacion` APPEND_ONLY | **PASS** | `r9b-aplicar-x2.txt`, `r9b-historia-puntaje-psql.txt` (4) |
+| R9-05 test de CU-71 | **PASS** (reescrito: conserva el anterior; `elRolRealNoBorraLaHistoria`) | regresión |
+| R9-06 RLS de `rol_permiso`/`cola_envio` | **ACEPTADO** (decisión 5 del REPORTE ejec9: sin `usuario_id` ni datos de personas) | — |
+| Aplicar ×2 (base `dev`, base `711afde2`, base nueva) + deriva | **PASS** | `r9b-aplicar-x2.txt` |
+| `ci_pasos.sh` | **PASS** — `FALLOS: ninguno`, 15/15 `exit=0` | `r9b-ci-pasos.txt` |
+| Regresión 4 módulos `--rerun-tasks` | **PASS** en serie (1.111 tests, 0 fallos); la invocación conjunta falló en compilación (ENVIRONMENT, §2.5) | `r9b-regresion.txt` |
+
+## §2.1 R9-01 — lectores del puntaje
+
+Búsqueda de **todos** los lectores en el repo (`grep -rn "puntaje_reputacion\|componente_score\|PUNTAJE_REPUTACION"` en
+`servicios/`, `plataforma/`, `sql/`, `scripts/`, sin tests ni build): hay **dos** consultas que leen la tabla, y las dos
+filtran el vigente:
+- `ReputacionRepositorio.puntajeDe` (`:179-180`, `usuario_id = ? AND vigente_hasta IS NULL`), usado por
+  `ConsultarPuntaje.java:89` y `CU71RecalcularPuntaje.java:98,149`.
+- `PerfilEnGrupoRepositorio.java:36-37` (`WHERE usuario_id = ? AND vigente_hasta IS NULL`).
+`componente_score` solo se lee en el disparador `fn_rep_validar_componentes` (por `puntaje_id`, no por usuario).
+`organizador` usa `puntaje_reputacion_al_solicitar` (copia propia, otra tabla). Ninguna vista ni función SQL lee por
+`usuario_id`. **Ningún lector recibe varias filas.** El índice: `ix_puntaje_reputacion_usuario_id` +
+`uq_puntaje_reputacion_vigente (parcial)` en las tres bases; `restricciones.sql` se regenera idéntico
+(`generar_ddl EXIT=0 cambios=0`), así que no hay DDL a mano.
+
+Pero la historia **se puede reescribir** → R9-08 (`r9b-historia-puntaje-psql.txt`):
+```text
+-- 1) soporte con svc_transparencia: UPDATE de un puntaje CERRADO (historia): nivel y modelo_version
+ EN_OBSERVACION  | v9          UPDATE 1
+-- 2) y el valor crudo de su componente (la «única copia de las mediciones»)
+     99.0000                   UPDATE 1
+-- 3) confirmado: EN_OBSERVACION | v9 | 99.0000
+-- 4) R9-04: sistema con svc_transparencia intenta UPDATE de snapshot_reputacion
+ERROR:  permission denied for table snapshot_reputacion
+```
+
+## §2.2 B-24 — CU-83 con el rol real, sin transacción de afuera (`r9b-cu83-adversario.txt`)
+
+```text
+A) veneno PRIMERO en el lote, dos buenos detrás, 6 vueltas:
+REV9A veneno: salidas=3 claves=[idem-9ea31767…] enCola=0 colaMuerta=1 estadoEnvio=PENDIENTE
+REV9A bueno1: salidas=1 … estadoEnvio=ENVIADO      REV9A bueno2: salidas=1 … estadoEnvio=ENVIADO
+C) el proceso muere (Error) entre el envío y la marca:
+REV9C tras la muerte: salidas=1 enCola=1 intentosCola=1 bloqueada=true
+REV9C vuelta 2 SIN vencer la reserva: []
+REV9C vuelta 3 con la reserva vencida: [… estado=ENVIADO, intentos=2]
+REV9C final: salidas=2 claves=[idem-0027699a…] (una sola clave) estadoEnvio=ENVIADO
+D) dos despachos concurrentes, 6 envíos, proveedor de 150 ms:
+REV9D tomados: hilo1=0 hilo2=6 · cada envío salidas=1
+E) reserva de 1 s, proveedor de 700 ms, segundo despacho 1,6 s después:
+REV9E tomados: lote1=5 lote2=4 · total de salidas=9 para 5 envios
+B/F/G) veneno de 1 intento que el proveedor rechaza y que cola_muerta no acepta (INSERT falla):
+REV9F vuelta 2..4: EXCEPCION DataAccessException
+REV9F transaccional: salidas=0 enCola=1 · REV9F masivo: salidas=0 enCola=1
+REV9G sano (misma partición, detrás del veneno): salidas=0 intentosCola=5 (max 3) colaMuerta=0
+```
+Lectura: A cumple lo pedido (el veneno sale 3 veces con la misma clave y termina en cola muerta; los buenos, 1 vez).
+`envio_notificacion` del veneno queda `PENDIENTE` estando en cola muerta: es el precio declarado del savepoint.
+C es al-menos-una-vez con la misma `clave_idempotencia`: correcto **si** el proveedor deduplica por clave (hoy solo
+existe `MensajeriaSimulada`; no verificable). D: `SKIP LOCKED` + reserva confirmada evitan el doble envío.
+
+## §2.3 B-25 — `trabajos/DespachoDeLaCola.java`
+
+`@Scheduled(fixedDelayString = intervalo)` + `@SchedulerLock(name = "notificaciones.cola-envio.despacho",
+lockAtMostFor = "PT5M")`, `@ConditionalOnProperty(aportaya.envios.despacho.habilitado = true)` (por omisión `false`
+en `application.yml`), las 4 particiones en orden de urgencia; tabla `notificaciones.shedlock` existe
+(`sql/15_infra/mensajeria.sql:754`) y `@EnableScheduling/@EnableSchedulerLock` llegan por
+`ConfiguracionMensajeria` (`comun-mensajeria`, dependencia del servicio). El test `CU83DespachoDeLaColaTest` solo
+mira anotaciones; el recorrido de particiones con el rol real lo prueba `CU83VenenoRolRealTest.elTrabajoDespachaTodasLasParticiones`.
+Defecto: una excepción en una partición aborta las siguientes de la vuelta (F) → R9-07.
+
+## §2.4 R9-03 guardia (`r9b-guardia.txt`)
+
+```text
+--- mutación: BORRABLES += cumplimiento.beneficiario_final
+BORRABLES: beneficiario_final no se borra nunca (declaración de debida diligencia: R-AUD-08 (Ley 393, 10 años); …)  EXIT=1
+--- mutación: BORRABLES += transparencia.puntaje_reputacion   -> no se borra nunca (R-REP-02/CU-71 …)  EXIT=1
+--- mutación: BORRABLES += transparencia.componente_score     -> no se borra nunca (…)                 EXIT=1
+--- mutación: BORRABLES += transparencia.snapshot_reputacion  -> es append-only (regla 91.1.3)          EXIT=1
+--- mutación: NO_BORRABLES += tabla_fantasma                  -> no existe en el modelo                EXIT=1
+```
+(Mi primer intento mutó `NO_BORRABLES` por coincidir `BORRABLES = {` como subcadena: defecto de la prueba, repetido y
+anotado en el archivo.) En la base `r9_exist`, que tenía el GRANT DELETE de la 1.ª versión, la reaplicación lo quita:
+`GRANT DELETE svc_*: identidad.borrador_onboarding, identidad.rol_permiso, notificaciones.cola_envio`.
+
+## §2.5 Regresión (`r9b-regresion.txt`)
+
+```text
+notificaciones test 27 · integrationTest 84    identidad test 155 · integrationTest 312
+transparencia  test 27 · integrationTest 154   cumplimiento test 16 · integrationTest 336
+TOTAL tests=1111 fallos=0 saltados=0   (cada módulo: ./gradlew --continue --rerun-tasks … EXIT=0, en serie)
+  CU83VenenoRolRealTest 3/3 · CU71RecalcularRolRealTest 3/3 · CU71SnapshotTitularRolRealTest 4/4 · CU83DespachoDeLaColaTest 1/1
+```
+Coincide con la cifra de ejec9 (1.111). La primera corrida, con los 4 módulos en **una** invocación
+(`org.gradle.parallel=true` + `--rerun-tasks`), falló en `:servicios:transparencia:compileJava` (`cannot find symbol
+…web.generado.modelo.AlertaDeRiesgo` y otros; el log muestra que el generador de OpenAPI sí escribió esa carpeta).
+Aislado, `./gradlew --rerun-tasks :servicios:transparencia:compileJava` → EXIT=0. Clase **ENVIRONMENT/build**
+(carrera entre tareas en paralelo bajo `--rerun-tasks`), no causada por el diff de ejec9 (no toca archivos de build);
+causa no demostrada, solo acotada. Log: `r9b-regresion-conjunta-compile-fail.log`.
+
+## Hallazgos nuevos (2.ª vuelta)
+
+### R9-07 · Media · Un envío que no puede ir a cola muerta corta el lote y las particiones, y quema los intentos de los sanos
+- Dónde: `CU83DespacharLote.java:130-134` y `:141-146` (las ramas «al tope» y «sin proveedor» llaman `aColaMuerta`
+  **sin** el `try` que sí protege la marca); `DespachoDeLaCola.java:45` (el `for` de particiones sin aislamiento);
+  el savepoint de `EnvioRepositorio.java:183-193` solo cubre el `UPDATE` de `envio_notificacion`, no el `INSERT` en
+  `cola_muerta` ni el `DELETE` de `cola_envio` ni el outbox.
+- Reproducción: `r9b-cu83-adversario.txt` (F, G): la excepción sale de `ejecutar()`; TRANSACCIONAL y MASIVO no salen
+  en esa vuelta; el envío sano tomado en el mismo lote no se envía y su `intentos` sube a 5 con `max_intentos` 3, así
+  que en la próxima toma irá a cola muerta **sin haber salido nunca**. En producción ocurre una vez por vencimiento de
+  la reserva (PT2M) mientras el veneno exista.
+- Corrección: envolver cada ítem (todas las ramas de `despacharUno`) en el mismo `try` por envío; en `despachar()`,
+  aislar cada partición; no contar el intento de los ítems que no llegaron a intentarse (reservar por ítem, o liberar
+  sin `+1` los no procesados). Condición de disparo: que falle la escritura en cola muerta para ese envío (menos
+  frecuente que el veneno de R9-02, por eso Media).
+
+### R9-08 · Media · La historia del puntaje ya no se borra, pero se puede reescribir
+- Dónde: `sql/00_base/03_permisos.sql` (`svc_transparencia` conserva `UPDATE` en `puntaje_reputacion` y
+  `componente_score`); la política de fila deja escribir a `BACKOFFICE`/`sistema`.
+- Reproducción: §2.1 (puntaje cerrado `BASICO/v1 → EN_OBSERVACION/v9`, `valor_crudo 12 → 99`, confirmado).
+  `tg_puntaje_cuadra` no lo impide (no cambia `puntaje` ni `contribucion`).
+- Corrección: el código solo hace `INSERT` en `componente_score` (`ReputacionRepositorio.java:254`) → agregarla a
+  `APPEND_ONLY`; en `puntaje_reputacion`, disparador que rechace `UPDATE` cuando `OLD.vigente_hasta IS NOT NULL` y que,
+  sobre el vigente, solo permita fijar `vigente_hasta` (lo único que hace `cerrarVigencia`). Es el mismo argumento
+  de R9-04 aplicado a la historia que R9-01 decidió conservar.
+
+### R9-09 · Media · La reserva fija (PT2M) no acota la duración del lote: si vence mientras se envía, se envía dos veces
+- Dónde: `application.yml` `aportaya.envios.reserva: PT2M`, `tanda: 50`; `CU83DespacharLote.ejecutar` reserva todo el
+  lote al tomarlo y envía en serie; `AdaptadorMensajeria.enviar` no tiene tiempo máximo en su contrato;
+  `@SchedulerLock(lockAtMostFor = "PT5M")`.
+- Reproducción: (E) reserva 1 s, proveedor 700 ms: 9 salidas para 5 envíos. En producción hace falta que una vuelta
+  dure más que `lockAtMostFor` (4 particiones × 50 × latencia del proveedor; con 1,5 s por envío son 300 s) para que
+  otra réplica entre; hoy la única defensa es que el proveedor respete la clave.
+- Corrección: tiempo máximo obligatorio en el adaptador y validación al arrancar de
+  `reserva ≥ tanda × timeout` y `lockAtMostFor ≥ 4 × tanda × timeout` (o reservar por ítem justo antes de enviarlo).
+
+## No cubierto (2.ª vuelta)
+- Recálculo concurrente de CU-71 con el único parcial (dos recálculos a la vez): no ejercitado.
+- Deduplicación real por `clave_idempotencia` en un proveedor: no existe adaptador real.
+- `DespachoDeLaCola` encendido dentro del servicio levantado (Spring + ShedLock reales): no ejercitado; solo invocado
+  directamente en pruebas.

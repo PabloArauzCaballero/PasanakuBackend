@@ -1,0 +1,21 @@
+(fixtura sintética en r9b_n2 = sql de 86e6e903; puntaje CERRADO 540/BASICO/v1 con componente valor_crudo=12, insertado como dueño)
+-- 1) soporte con svc_transparencia: UPDATE de un puntaje CERRADO (historia): nivel y modelo_version
+ nivel_confianza | modelo_version 
+-----------------+----------------
+ EN_OBSERVACION  | v9
+(1 row)
+UPDATE 1
+-- 2) y el valor crudo de su componente (la «única copia de las mediciones»)
+ valor_crudo 
+-------------
+     99.0000
+(1 row)
+UPDATE 1
+COMMIT
+-- 3) confirmado: lo que quedó en la historia
+ nivel_confianza | modelo_version | valor_crudo 
+-----------------+----------------+-------------
+ EN_OBSERVACION  | v9             |     99.0000
+(1 row)
+-- 4) R9-04: sistema con svc_transparencia intenta UPDATE de snapshot_reputacion
+psql:/tmp/hist.sql:12: ERROR:  permission denied for table snapshot_reputacion

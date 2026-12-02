@@ -1,0 +1,27 @@
+(worktree 86e6e903)
+base: generar EXIT=0 · git status: 0 cambios
+--- mutación: BORRABLES += cumplimiento.beneficiario_final (el caso de R9-03)
+EXIT=0
+--- mutación: BORRABLES += transparencia.puntaje_reputacion
+EXIT=0
+--- mutación: BORRABLES += transparencia.snapshot_reputacion (ahora APPEND_ONLY)
+EXIT=0
+--- mutación: NO_BORRABLES += tabla_fantasma
+NO_BORRABLES: tabla_fantasma no existe en el modelo
+EXIT=1
+árbol: 0 cambios
+
+## repetición (las 3 primeras mutaciones de arriba cayeron en NO_BORRABLES por coincidir 'BORRABLES = {' como subcadena: defecto de la prueba)
+--- mutación: BORRABLES += cumplimiento.beneficiario_final
+BORRABLES: beneficiario_final no se borra nunca (declaración de debida diligencia: R-AUD-08 (Ley 393, 10 años); se rediseña con vigencia)
+EXIT=1
+--- mutación: BORRABLES += transparencia.puntaje_reputacion
+BORRABLES: puntaje_reputacion no se borra nunca (R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro)
+EXIT=1
+--- mutación: BORRABLES += transparencia.componente_score
+BORRABLES: componente_score no se borra nunca (desglose del puntaje: única copia de las mediciones del cálculo (CU-71))
+EXIT=1
+--- mutación: BORRABLES += transparencia.snapshot_reputacion
+BORRABLES: snapshot_reputacion es append-only (regla 91.1.3): no se le da DELETE
+EXIT=1
+árbol: 0 cambios
