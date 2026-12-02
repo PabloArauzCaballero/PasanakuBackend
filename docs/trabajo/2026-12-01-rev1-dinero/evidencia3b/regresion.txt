@@ -1,0 +1,9 @@
+2598aa1848d2ab5b98c7a37b83be924ed0bf12ed
+# --rerun-tasks · servicios con tests tocados por 11214d92 (aportes, tarifas, garantia); nucleo-financiero y entregas sin cambios desde f87d0c42 (1699/1699 en evidencia3/)
+=== aportes 02:01:16
+aportes exit=0 02:02:34
+=== tarifas 02:02:34
+tarifas exit=0 02:03:35
+=== garantia 02:03:35
+garantia exit=0 02:04:41
+FIN

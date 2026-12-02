@@ -1,7 +1,10 @@
 # INFORME — REV1: revisión de EJEC1 (B-01 reembolso 0.00 · B-02 `clave_idempotencia`)
 
-> **TERCERA VUELTA (EJEC1 @ `f87d0c42`): RECHAZADO** hasta corregir **R3-01 (Bloqueante): la CI queda en rojo**
-> (`verificar_seguridad.py`, 2 fallas introducidas por EJEC1); todo lo demás pasa con observaciones. R2-01, R2-03 y R2-04
+> **TERCERA VUELTA, ADENDA (EJEC1 @ `2598aa18`): APROBADO CON OBSERVACIONES.** R3-01 **cerrado**: la CI replicada da
+> `FALLOS: ninguno` (16/16) y aportes/tarifas/garantía con `--rerun-tasks` dan 775/775. Quedan abiertas: Media 2 (R3-02, R3-03) · Baja 2 (R3-04, R3-05).
+>
+> TERCERA VUELTA (EJEC1 @ `f87d0c42`): RECHAZADO por R3-01 (la CI quedaba en rojo:
+> `verificar_seguridad.py`, 2 fallas introducidas por EJEC1); todo lo demás pasaba con observaciones. R2-01, R2-03 y R2-04
 > **cerrados y reproducidos**. Nuevos: Bloqueante 1 · Media 2 · Baja 2. Regresión (`--rerun-tasks`) 1699/1699. § Tercera vuelta.
 >
 > **SEGUNDA VUELTA (EJEC1 @ `8f47afcd`): APROBADO CON OBSERVACIONES.** R1-01…R1-05 y R1-08 **cerrados y reproducidos**;
@@ -324,3 +327,16 @@ FALLA · patrones prohibidos: [CU33TopeConcurrenteTest.java:67, CU33Idempotencia
 - `grupos` real para la pertenencia de B-39 (la ejecutora lo declara pendiente: regla 65).
 - El backfill de `clave_idempotencia` en entornos ya sembrados (A6 de la ejecutora): no ejecutado por mí.
 - Igual que antes: HTTP de punta a punta, Kafka y caída de servicios dependientes.
+
+
+## Adenda de la tercera vuelta — EJEC1 @ `2598aa18` (`11214d92` + `2598aa18` sobre `f87d0c42`)
+
+| Ítem | Veredicto | Evidencia (`evidencia3b/`) |
+|---|---|---|
+| **R3-01** CI replicada | **CERRADO · PASS** | `ci_pasos.sh` sobre una copia limpia de 2598aa18: los 16 pasos dan `exit=0`, incluido `6b · verificar_seguridad.py`, y `FALLOS: ninguno`; el árbol queda limpio (`ci_pasos.txt`) |
+| Cambios | Revisados | Solo tests y `docs/Seguridad.md:273` (194 → 199). Las 6 líneas pasaron a text blocks; el UUID de `CU25RolRealTest` ahora viaja como bind `?`. **La aserción no cambió** (`contains("row-level security")`): no se debilitó. No hay cambios en `src/main`, `sql/`, `nucleo-financiero` ni `entregas` |
+| Regresión de los servicios tocados | **PASS 775/775** | `--rerun-tasks`: aportes 378 · tarifas 206 · garantía 191, `BUILD SUCCESSFUL` ×3; los tests reescritos pasan (`regresion-resumen.txt`). nucleo-financiero (733) y entregas (191) no cambian desde f87d0c42: rigen sus 1699/1699 de `evidencia3/` |
+| Esquema | PASS | 1.ª y 2.ª aplicación exit 0 (`esquema-aplicacion.txt`) |
+
+Siguen abiertos (sin cambios en esta adenda): **R3-02** (Media, oráculo del listado B-39), **R3-03** (Media,
+preexistente, descargo sin RLS), **R3-04** y **R3-05** (Baja), A5 y A6 pendientes de Pablo.
