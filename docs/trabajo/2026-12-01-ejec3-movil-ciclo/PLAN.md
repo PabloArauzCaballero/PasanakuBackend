@@ -158,8 +158,8 @@ Ambigüedades registradas:
 | H8.S2.M3 | UX-M-23 ayuda que repite el ejemplo en contraseña | la regla solo en la ayuda | `flutter test test/identidad` | A MEDIAS — escrito (`bloque_clave_de_cuenta.dart` sin ejemplo; `paso_contrasena_test.dart` actualizado al requisito nuevo); NO CORRIDO |
 | H8.S2.M4 | UX-M-25 avatar de «Tú» vacío | iniciales del propio integrante | `flutter test test/pasanaku` | A MEDIAS — escrito (`Avatar` con foto adelante e iniciales siempre; bytes vacíos = sin foto; `avatar_sin_foto_valida_test.dart`); NO CORRIDO |
 | H8.S2.M5 | UX-M-22 «Retenido» sin explicación | el retenido abre explicación | `flutter test test/billetera` | A MEDIAS — escrito: `ExplicacionDelRetenido` bajo el saldo cuando retenido > 0; `explicacion_del_retenido_test.dart`; detalle por reserva sin contrato; NO CORRIDO |
-| H8.S2.M6 | UX-M-24 texto de custodia tapado por el pie a 360 | margen inferior = alto del pie | captura 360 | TODO |
-| H8.S2.M7 | UX-M-17 apertura de marca repetida al cambiar de ancho | una vez por arranque | `flutter test` del arranque | TODO |
+| H8.S2.M6 | UX-M-24 texto de custodia tapado por el pie a 360 | margen inferior = alto del pie | captura 360 | A MEDIAS — diagnosticado: el pie NO tapa (`pantalla_sesion.dart:117-158` Column+Expanded; `barra_de_accion.dart` sin superposición); la nota está bajo el pliegue y se alcanza con scroll; sin cambio de código |
+| H8.S2.M7 | UX-M-17 apertura de marca repetida al cambiar de ancho | una vez por arranque | `flutter test` del arranque | A MEDIAS — escrito: `ComoEnUnTelefono` con `GlobalKey` (causa: el árbol cambiaba de forma al cruzar 600 px en web); `como_en_un_telefono_estado_test.dart`; NO CORRIDO (el caso web exige `--platform chrome`) |
 | H8.S2.M8 | UX-M-16 foco de teclado débil | anillo 2 px en acento | test del paquete | TODO |
 | H8.S2.M9 | UX-M-14 texto 200 %: pie fijo y truncados | pie dentro del scroll con escala > 1,3 | test de texto 200 % | TODO |
 | H8.S2.M10 | UX-M-18 tablet/escritorio | ancho de lectura acotado | capturas 768/1280 | TODO |
