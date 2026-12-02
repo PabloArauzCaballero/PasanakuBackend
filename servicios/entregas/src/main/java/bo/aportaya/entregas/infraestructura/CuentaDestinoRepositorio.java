@@ -5,6 +5,7 @@ import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.JSONB;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
@@ -87,6 +88,39 @@ public class CuentaDestinoRepositorio {
                                         .isNull()))
                         .execute()
                 == 1;
+    }
+
+    /**
+     * P-25b · RECHAZADA → EN_REVISION: el titular re-registro la misma cuenta y pide que otro operador la revise. Solo
+     * cambia el estado: la decision RECHAZADA queda en {@code verificacion_ref} y en su fila append-only.
+     */
+    public boolean pedirRevision(DSLContext dsl, UUID cuentaId) {
+        return dsl.update(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))
+                        .set(DSL.field("estado_verificacion", String.class), "EN_REVISION")
+                        .where(DSL.field("id", UUID.class).eq(cuentaId))
+                        .and(DSL.field("estado_verificacion", String.class).eq("RECHAZADA"))
+                        .execute()
+                == 1;
+    }
+
+    /** P-25b · la fila de bitacora del pedido de revision: quien (el titular), sobre que cuenta, antes y despues. */
+    public void bitacoraRevisionPedida(
+            DSLContext dsl, UUID cuentaId, UUID titular, String rol, UUID correlacion, OffsetDateTime cuando) {
+        dsl.insertInto(DSL.table(DSL.name("comun", "bitacora_evento")))
+                .set(DSL.field("id", UUID.class), UUID.randomUUID())
+                .set(DSL.field("entidad", String.class), "cuenta_bancaria_beneficiario")
+                .set(DSL.field("entidad_id", UUID.class), cuentaId)
+                .set(DSL.field("accion", String.class), "CAMBIO_ESTADO")
+                .set(DSL.field("actor_usuario_id", UUID.class), titular)
+                .set(DSL.field("actor_rol", String.class), rol)
+                .set(DSL.field("origen", String.class), "API_PUBLICA")
+                .set(DSL.field("correlation_id", UUID.class), correlacion)
+                .set(DSL.field("valor_anterior", JSONB.class), JSONB.valueOf("{\"estado_verificacion\":\"RECHAZADA\"}"))
+                .set(DSL.field("valor_nuevo", JSONB.class), JSONB.valueOf("{\"estado_verificacion\":\"EN_REVISION\"}"))
+                .set(DSL.field("campos_modificados", String.class), "estado_verificacion")
+                .set(DSL.field("motivo", String.class), "P-25b el titular pidio revision de la cuenta rechazada")
+                .set(DSL.field("fecha_hora", OffsetDateTime.class), cuando)
+                .execute();
     }
 
     /** Baja la principal anterior. Una sola por usuario (uq_cuenta_benef_principal). */
