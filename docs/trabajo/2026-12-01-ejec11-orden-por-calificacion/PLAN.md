@@ -226,7 +226,7 @@ sorteados como si fueran por calificación (R11H9-04); no se puede proponer ni v
 (R11H9-05); y `grupos` acepta `montoQueLaLevanta: null` de garantía 1.5.0 y falla cerrado con AP-CU68-01 sin NPE (R7-31).
 **DoD:** pruebas dirigidas por hallazgo + regresión `grupos` `--rerun-tasks` + `ci_pasos.sh` 15/15 + `yarn test:front`
 (o su equivalente si corepack no llega) + esquema ×2 sin deriva + `flutter analyze` y tests afectados de `apps/movil`.
-**Estado:** EN CURSO
+**Estado:** HECHO (9/9; relevo d 2026-12-02: regresión de `grupos` 134+180+341+10+2 sin fallos, `ci_pasos.sh` 15/15, `yarn test:front` 14/14 en serie, esquema ×2 sin deriva; desvíos en el REPORTE)
 
 Alcance (LOTE del encargo): `servicios/grupos`, su contrato, `sql/` y seeds de grupos, `packages/simulado`, y en
 `apps/movil` SOLO los usos de las operaciones/campos quitados (`cu60_sortear_turnos.dart`, `cu62_solicitar_permuta.dart`,
@@ -242,8 +242,8 @@ autorizado por Pablo). OUT: el resto de `apps/movil` (EJEC-3 trabaja ahí), serv
 | H10.S2.M1 | R11H9-04: seeds DEV coherentes con el orden por calificación (por el generador/seeder, sin DELETE manual) | 0 grupos con turnos `REPUTACION` y sorteo viejo sin foto; reglamentos sin «sorteo»; seeds ×2 idénticos | `sembrar_dev` ×2 + consultas de verificación | HECHO (`evidencia/h10-s2-m1-seeds.txt`: seeds ×2 idénticos, 78 fotos, 0 sorteos del modelo viejo; desvío: volumen parcheado solo en esos bloques por deriva preexistente del generador) |
 | H10.S3.M1 | R11H9-01a: `packages/simulado` sin los 6 ejemplos quitados; detalle y firma regenerados; `generar-ejemplos.mjs` borra lo que sobra | 396→390 ejemplos y 0 fallos | `vitest run pruebas/ejemplos-contra-esquema.spec.ts` + `yarn test:front` | HECHO (`evidencia/h10-s3-m1-simulado.txt`: 391/391, test:front del paquete 421/421; el `yarn test:front` completo va en H10.S5.M1) |
 | H10.S3.M2 | R11H9-01b: `apps/movil` sin pantallas/entradas de sorteo, permuta y modalidad (solo los archivos autorizados) | cliente regenerado compila con la app | `yarn workspace @aportaya/movil build` + `flutter analyze` + tests afectados | HECHO (`evidencia/h10-s3-m2-movil.txt`: analyze «No issues found!», test:front 959/959, a11y 6/6, lint TODO OK) |
-| H10.S4.M1 | Bajas/nits: R11H9-07 (textos del contrato, `alcanzaParaPujar`, `COMPROMETIDO`), R11H9-06 (aviso de recrear bases DEV), R11H9-08 y R11H9-N1 (REPORTE) | textos y REPORTE veraces | `ci_pasos.sh` (catálogo/Postman sin deriva) | TODO |
-| H10.S5.M1 | Regresión de `grupos`, `ci_pasos.sh`, `yarn test:front`, esquema ×2 sin deriva | 0 fallidos · FALLOS: ninguno | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check` + `bash ci_pasos.sh` | TODO |
+| H10.S4.M1 | Bajas/nits: R11H9-07 (textos del contrato, `alcanzaParaPujar`, `COMPROMETIDO`), R11H9-06 (aviso de recrear bases DEV), R11H9-08 y R11H9-N1 (REPORTE) | textos y REPORTE veraces | `ci_pasos.sh` (catálogo/Postman sin deriva) | HECHO (`evidencia/h10-s4-m1-bajas.txt`: test/webTest/spotless rc 0; `verificar_criterios` sin divergencias) |
+| H10.S5.M1 | Regresión de `grupos`, `ci_pasos.sh`, `yarn test:front`, esquema ×2 sin deriva | 0 fallidos · FALLOS: ninguno | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check` + `bash ci_pasos.sh` | HECHO (`evidencia/h10-s5-m1-cierre.txt`: 134+180+341+10+2 sin fallos; ci_pasos 15/15 «FALLOS: ninguno»; `yarn test:front --concurrency=1` 14/14; aplicar ×2 rc 0; DERIVA ninguna) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

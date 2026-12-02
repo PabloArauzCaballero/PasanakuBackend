@@ -1,4 +1,4 @@
-> **AVANCE: 52 / 54 — 96,3 %.** H10 abierto (relevo d, sesión de nube 2026-12-02): correcciones del informe REV-11 (FAIL: 2 Alta, 3 Media) y R7-31; 7/9 microtareas de H10 HECHO. Peldaño del trabajo: **TESTED** en `grupos`; front y app **WRITTEN** hasta cerrar H10.S3.
+> **AVANCE: 54 / 54 — 100,0 %.** H10 cerrado 9/9 (relevo d, sesión de nube 2026-12-02): corregidos los 2 Alta y 3 Media de REV-11 (R11H9-01..05), R7-31 de REV-7 y las Bajas/Nits de REV-11 que eran del lote. Regresión de `grupos` sin fallos, `ci_pasos.sh` 15/15, `yarn test:front` 14/14 (en serie: en paralelo turbo tiene una carrera preexistente en el simulado, ver Riesgos), esquema ×2 sin deriva. Peldaño del trabajo: **TESTED** (sin stack entre servicios levantado, sin prueba visual de la app, garantía 1.5.0 contra un doble; ver «No cubierto»).
 
 # Reporte — EJEC11 · El orden de cobro se decide por la calificación, no por sorteo
 
@@ -74,6 +74,8 @@
 | H10.S3.M1 | R11H9-01a (Alta, parte simulado) | `generar-ejemplos.mjs` borra los ejemplos de operaciones que el contrato ya no tiene (las 6 de sorteo/permuta/subasta); `consultarDetalleDelGrupo` y `firmarReglamentoDelGrupo` regenerados sin `puedeSortear`/`grupoConformado`; agregado el ejemplo que faltaba de `consultarCalificacionesParaOrden` (H3) | `npx vitest run pruebas/ejemplos-contra-esquema.spec.ts` + `yarn workspace @aportaya/simulado test:front` | antes 8 fallos/396 → 391/391 · test:front 421/421 · lint rc 0 · `evidencia/h10-s3-m1-simulado.txt` |
 | H10.S3.M2 | R11H9-01b (Alta, parte app) | `apps/movil` sin las pantallas, entradas y campos del modelo de sorteo/permuta/modalidad (lista completa de archivos en «Archivos de `apps/movil` tocados (H10.S3.M2)»). La firma del reglamento ya no lee `grupoConformado` (P-17.3); el botón del detalle abre la verificación pública del sorteo de desempate cuando hay uno, y no existe «Iniciar sorteo». Cliente regenerado como la CI | `yarn workspace @aportaya/movil build` + `typecheck` + `lint` + `test:front` + `test:a11y` | antes 33 errores de `dart analyze`; después «No issues found!» · test:front 959/959 (3 TEST_BUG por el cambio, corregidos) · a11y 6/6 · `evidencia/h10-s3-m2-movil.txt` |
 | H10.S2.M1 | R11H9-04 (Media) | Seeds DEV por el mecanismo declarado (JSON → `generar_semillas.py`): el grupo demo y sus 12 clones de volumen ya no traen el sorteo del modelo viejo; traen la **foto de la calificación** (`calificacion_turno`, sintética, puntaje = 500 + factores, descendente con el orden) y reglamentos sin «el orden se define por sorteo». Sin DELETE ni UPDATE manual | `aplicar.sql` ×2 + `sembrar.sql` + `sembrar_dev`/`sembrar_volumen` ×2 + 8 consultas | rc 0 en todo · conteos idénticos ×2 (15 grupos, 78 turnos, 0 sorteos, 78 fotos) · 0 grupos con turnos sin foto, 0 HMAC, 0 órdenes incoherentes, 0 reglamentos con sorteo · `evidencia/h10-s2-m1-seeds.txt` |
+| H10.S4.M1 | R11H9-07/06/08/N1 (Baja/Nit) | Contrato sin textos del modelo retirado; `SorteoDelDetalle.estado` solo `REVELADO` (el detalle lee solo ese); `EtapaDelIngreso.alcanzaParaPujar` borrado; escenario gherkin de R11H9-02 en CU-64; REPORTE corregido (riesgos falsos, A9, conteo de pruebas borradas, aviso de recrear bases DEV, `ci_pasos.sh`) | `./gradlew :servicios:grupos:test :servicios:grupos:webTest :servicios:grupos:spotlessCheck` + `verificar_criterios.py` | rc 0 · «Sin divergencias entre la boveda y el codigo» · `evidencia/h10-s4-m1-bajas.txt` |
+| H10.S5.M1 | cierre | Regresión de `grupos` `--rerun-tasks`, réplica de CI, `yarn test:front` (job f2), esquema ×2 y deriva | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check` + `bash ci_pasos.sh` + `yarn test:front --concurrency=1` + `h10-deriva.py` | BUILD SUCCESSFUL · test 134, webTest 180, integrationTest 341, contractTest 10, barrido 2, 0 fallidos · PASOS 15 · FALLOS: ninguno · 14/14 tareas (app 959, backoffice 1434, simulado 421…) · DERIVA: ninguna · `evidencia/h10-s5-m1-cierre.txt` |
 
 ### Archivos de `apps/movil` tocados (H10.S3.M2, autorizado por Pablo: solo usos de lo quitado)
 
@@ -129,12 +131,17 @@ EJEC-3 trabaja `apps/movil` en `claude/mvp-ejec3-movil-ciclo`: al integrar, revi
 
 ## A medias
 
-ninguna (H9.S4.M1 se cerró en el relevo c; ver Completado H9).
+ninguna (H10 cerró 9/9 en el relevo d; ver «Completado en la sesión de nube, relevo d»).
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| App y portal | TODO (otra sesión) | Inventario abajo |
+| App y portal | **App HECHA en H10.S3.M2** (solo usos de lo quitado); portal sin usos (ver H9) | Al integrar con EJEC-3 (`claude/mvp-ejec3-movil-ciclo`), revisar la lista de archivos de H10.S3.M2 |
+| Verificar R7-31 contra garantía 1.5.0 real | TODO (coordinación) | Integrar `claude/mvp-ejec7-importe-con-moneda` y correr `HechosRestriccionGarantiaContratoTest` + una postulación con deuda BOB+USD contra el servicio real |
+| Recrear las bases DEV compartidas (R11H9-06) | TODO (operación, Pablo) | `aplicar.sql` no contrae: al desplegar esta rama, recrear desde cero (`sql/README.md`) |
+| `aportes` `consultarPrimeraCuota` dice «La usa CU-60» y `apps/backoffice/e2e/aceptacion/f5-pendientes.aceptacion.e2e.ts:12` comenta `POST /turnos/permutas` (R11H9-07) | TODO (otra sesión) | Fuera del lote de EJEC-11: dueño de `aportes` y del backoffice |
+| Regenerar el volumen DEV completo | TODO (dueño de seeders) | `generar_volumen_dev.py` sobre HEAD ya difiere 348 líneas de lo versionado (deriva preexistente) |
+| Carrera de turbo en `yarn test:front` (simulado) | TODO (dueño del monorepo front) | `simulado#build` reescribe `generado/` mientras `simulado#test:front` lo lee; reproducido 1 vez en 3 corridas locales, nunca aislado |
 | Contracción | **HECHA en H9** por decisión de Pablo (sin convivencia) | — |
 | Estrechar `ck_grupo_modalidad_turnos` a `POR_REPUTACION` | TODO (coordinación) | Que los dueños de aportes, entregas, garantía, núcleo financiero, organizador, tarifas y transparencia cambien `SORTEO_ALEATORIO` por `POR_REPUTACION` en sus fixturas de prueba (y `despliegue/ensayos/integracion/mundo.py`); después, un cambio en `02_grupos_turnos.puml` |
 | `scripts/ciclo_central_recorrido.py` usa el sorteo (CU-60, líneas 466-615) y manda `modalidadTurnos` | TODO (otra sesión) | Dueño del recorrido del ciclo central: crear el grupo sin `modalidadTurnos` e iniciar con `/inicio`; hoy recibiría 400/404 |
@@ -199,6 +206,10 @@ ninguna (H9.S4.M1 se cerró en el relevo c; ver Completado H9).
   (ver A medias).
 
 ## Evidencia
+H10 (relevo d): `evidencia/h10-s1-m1-traspaso-concurrente.txt` · `h10-s1-m2-cesion.txt` · `h10-s1-m3-permuta.txt` ·
+`h10-s1-m4-r7-31.txt` · `h10-s2-m1-seeds.txt` · `h10-s3-m1-simulado.txt` · `h10-s3-m2-movil.txt` · `h10-s4-m1-bajas.txt` ·
+`h10-s5-m1-cierre.txt` · `h10-deriva.py`.
+
 ```text
 $ ./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check
 BUILD SUCCESSFUL in 2m 27s
@@ -222,6 +233,14 @@ resultado, 4 turnos, 4 fotos, **1** `grupos.turnos_asignados`, transparencia con
 ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorteo.
 
 ## No cubierto
+- **H10 (relevo d):** el stack entre servicios no se levantó: la republicación de la cesión (R11H9-03) y la del traspaso
+  concurrente (R11H9-02) se verificaron en el outbox de `grupos` con Postgres real, no en `entregas`. La concurrencia se
+  probó con dos conexiones a la misma base (dos hilos), no con dos réplicas del servicio. R7-31 se probó contra un doble
+  de contrato de garantía 1.5.0 (`src/test/resources/contratos/garantia-1.5.0-restriccion-vigente.json`, procedencia
+  `581ca50ba`), no contra el servicio real (su rama no está integrada). En la app: **sin prueba visual** (capturas por
+  viewport y tema) de la sección del grupo, del formulario de crear grupo y de la firma; solo pruebas de widget, a11y y
+  las de desborde a 360 px que ya existían (regla 95.7: peldaño TESTED, no VERIFIED). El sorteo de desempate en grupos
+  sembrados no existe (ver Riesgos).
 - **P-19 de punta a punta entre servicios:** la verificación pública del sorteo de desempate se probó con el paquete real
   de `grupos` (`ConsultasRepositorio.paqueteDelSorteo`) y el MISMO átomo que usa `transparencia` (`SorteoVerificable`),
   no con `transparencia` llamando por HTTP a `grupos` en el stack levantado.
@@ -253,6 +272,16 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
   nuevo.
 
 ## Desvíos del plan
+- **H10 (relevo d):** (1) `apps/movil`: además de los archivos nombrados en el encargo se tocaron los que solo existían
+  para el flujo retirado o consumían un campo quitado (lista completa en «Archivos de `apps/movil` tocados»), y se creó
+  `dominio/paquete_del_sorteo.dart` para conservar `paqueteDelSorteoProvider` (CU-61). (2) `packages/simulado`: se
+  agregó el ejemplo faltante de `consultarCalificacionesParaOrden` (operación de H3 de este trabajo); el de
+  `aportes/emitirAvisoDePagoSimulado` (ajeno) no se commiteó. (3) Seeds de volumen: parcheados solo en sus bloques
+  (deriva preexistente del generador). (4) `SorteoDelDetalle.estado` pasó a solo `REVELADO` (R11H9-07); rompió un
+  ejemplo del simulado que se regeneró. (5) Se regeneró `operaciones.json` del backoffice y el catálogo de auditoría con
+  sus scripts oficiales (derivados del contrato; solo cambian operaciones de `grupos`). (6) Bases y procesos: Postgres
+  descartable en `:5433` (contenedor `pg5433`), `dockerd` local, Flutter 3.44.8 en `$HOME/flutter`, yarn 4.18.0 bajado
+  de npm porque corepack no llega a `repo.yarnpkg.com`.
 - **Sesión de nube (H8):** Docker no estaba corriendo; se levantó `dockerd` en el contenedor, `postgres:16`,
   `apache/kafka:3.8.1` y `testcontainers/ryuk` se bajaron de `mirror.gcr.io` (Docker Hub respondió 429) y se
   re-etiquetaron; `generateJooq` se alimentó con un Postgres en `127.0.0.1:5433` con `sql/aplicar.sql` (rc 0), como la CI;
@@ -374,6 +403,14 @@ ni mueve importes; el monto estimado del turno es aporte × cupos, como el sorte
   H10.S1.M2 (R11H9-03): ahora republica.
 
 ## Decisiones y ambigüedades (a confirmar con Pablo)
+- **H10 · R11H9-02:** el perdedor de dos traspasos simultáneos recibe AP-CU64-06 (ya no es titular) o AP-CU64-01 si no
+  hay titular que comprobar (CU-66). Supuesto: no hace falta un código nuevo («el cupo cambió de titular»).
+- **H10 · R7-31:** con `montoQueLaLevanta: null` la persona queda restringida y el detalle de AP-CU68-01 va sin monto
+  (no se suman monedas ni se elige una); `porMoneda` se lee pero no se le pasa a la app. Supuesto a confirmar: si la app
+  debe mostrar la deuda por moneda, hace falta ampliar el detalle del error en `grupos.yaml`.
+- **H10 · detalle del grupo en la app:** el botón «Ver el orden de cobro» abre la verificación pública del sorteo de
+  desempate (`/pasanaku/sorteos/{id}/verificar`) en vez de la pantalla de sorteo retirada. Supuesto de UX.
+- **H10 · seeds:** el grupo demo se siembra sin sorteo de desempate (todos con historial y puntajes distintos).
 - REV-11 R11-01 (sin nadie con historial, el organizador cobra primero porque entró primero y tiene el cupo 1) y R11-05
   (A3/A7): **no se tocaron**; la orquestadora las consulta con el usuario. R11-09 (0.00 con historial antes que sin
   historial) es el literal de la regla: documentado como intencional en ADR-059 y CU-137.
