@@ -93,6 +93,16 @@ Informe: rama `claude/mvp-revux2-portal`, `docs/trabajo/2026-12-01-revux2-portal
 | UX-P-03..10 | Tablero sin pendientes reales, personas como UUID, detalle de admisión/grupo sin datos, custodia con doble juicio de cuadre, UUID en texto libre, pestañas cortadas en 390 | Alta | EJEC-4 (después de M-02/A-01) |
 | UX-P-11..34 | Media/Baja | Media/Baja | EJEC-4 las registra si no llega |
 
+### C3d — Hallazgos de la revisión UX de la app (REV-UX-1, 26: 3 Bloq · 10 Alta · 9 Media · 4 Baja)
+Informe: rama `claude/mvp-revux1-movil` @ 992289ff, `docs/trabajo/2026-12-01-revux1-movil/INFORME-UX.md` (Flutter web contra mock + doble sintético).
+| ID | Brecha | Sev | Dueño |
+|---|---|---|---|
+| UX-M-01 | Ningún camino de UI a «aportar»: el ciclo no se puede recorrer en la app | Bloq (S1) | EJEC-3 |
+| UX-M-02 | Aportar toma el monto de la URL (`?monto`, default 0,00) en vez de la obligación del backend | Bloq (S1, dinero) | EJEC-3 |
+| UX-M-03 | Crear grupo fija en silencio cupos, día de cobro e inicio | Bloq | EJEC-3 |
+| UX-M-05..13 | Errores 422 genéricos, campo sin nombre accesible, contraste de chips, modo oscuro, «al día» con deuda, CTAs, textos | Alta | EJEC-3 |
+| B-19 | `DetalleDelGrupo` no trae próximo vencimiento, fecha/monto de mi turno ni pozo (UX-M-04): ampliar el contrato de `grupos` | Alta | EJEC (backend `grupos`) |
+
 ### C4 — Móvil
 | ID | Brecha | Origen | Sev | Dueño |
 |---|---|---|---|---|
