@@ -88,6 +88,7 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
 | — | Suspensión del operador | Suspender revoca **todas** sus asignaciones vivas (motivo `SUSPENSION: …`) y cierra sus sesiones. **Reactivar devuelve la cuenta sin roles**: se vuelven a otorgar uno por uno, con su justificación. Así ningún rol queda vivo esperando una reactivación sin revisión (GU-14; decidido por Pablo el 2026-11-24: se reasignan a cuatro ojos) |
 | 6a | Una asignación vencida todavía sin revocar al reasignar el mismo rol | Se la cierra como vencida (`revocada_en = vigente_hasta`) y se escribe la nueva |
 | — | El listado del personal interno (`GET /usuarios-internos`, GU-17) llega con el cursor a medias: `antesDe` sin `antesDeId`, o `antesDeId` sin `antesDe` | Rechazo `FILTRO_DE_LISTADO_INVALIDO` (`AP-CU08-12`, HTTP 422) **antes de consultar la base**: una sola mitad del cursor no identifica la última fila vista, y tomarla por la siguiente repetiría o saltearía operadores sin aviso. El cursor va completo (las dos mitades de la última fila de la página anterior) o no va (primera página) |
+| — | Llega el reemplazo deprecado `PUT /usuarios-internos/{id}/roles` | Rechazo `OPERACION_RETIRADA` (`AP-CU08-16`, HTTP 410) sin tocar nada: el reemplazo no pedía step-up y ningún cliente lo usa (2026-12-02, R2-01). Los roles se asignan y revocan de a uno, con su justificación y step-up |
 | — | Acceso de emergencia fuera de horario | Se otorga con `vigente_hasta` de horas y queda marcado para revisión obligatoria del oficial de cumplimiento |
 
 ## Postcondiciones
@@ -154,6 +155,7 @@ export const ErroresCU08 = {
   FECHA_DE_NACIMIENTO_INVALIDA: 'AP-CU08-13',
   OPERADOR_MENOR_DE_EDAD:       'AP-CU08-14',
   FECHA_YA_DECLARADA:           'AP-CU08-15',
+  OPERACION_RETIRADA:           'AP-CU08-16',
 } as const
 ```
 
@@ -174,6 +176,7 @@ export const ErroresCU08 = {
 | `FECHA_DE_NACIMIENTO_INVALIDA` | `AP-CU08-13` · el alta de un operador llega sin fecha de nacimiento o con una futura (GU-17: la declara quien da el alta, sin valor por omisión) |
 | `OPERADOR_MENOR_DE_EDAD` | `AP-CU08-14` · el alta de un operador con menos de 18 años cumplidos hoy (A9, decisión de Pablo 2026-11-26); cumplirlos hoy mismo alcanza |
 | `FECHA_YA_DECLARADA` | `AP-CU08-15` · se intenta completar la fecha de nacimiento de un operador que ya tiene una (GU-17/A8: solo se completa a quien está «sin dato»; no se reescribe) |
+| `OPERACION_RETIRADA` | `AP-CU08-16` · HTTP 410 · el reemplazo deprecado `PUT /usuarios-internos/{id}/roles` (GU-05) fue retirado: cambiaba roles sin step-up (R2-01). Responde sin efecto a quien tiene el permiso; sin permiso, 403 |
 
 ### Contrato de eventos (bitácora y aviso) · forma v1
 
