@@ -269,8 +269,8 @@
    "paso": "4 Orden por calificación",
    "superficie": "Backend",
    "microtarea": "R-01 asignar orden por puntaje interno al iniciar (reemplaza sorteo CU-60)",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H2.S1.M20",
@@ -292,7 +292,7 @@
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 02:21 UTC"
+   "value": "2026-12-02 02:22 UTC"
   },
   {
    "label": "Origen",
