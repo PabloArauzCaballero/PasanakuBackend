@@ -81,7 +81,7 @@ vigente filtra `vigente_hasta IS NULL`: `ReputacionRepositorio.puntajeDe` (`:180
 | H4.S1.M1 | R9-10: `CU83DespacharLote.contarAtascados` + gauge `aportaya.notificaciones.envios_atascados` y `LOG.error` en cada vuelta de `DespachoDeLaCola` | `… --rerun --tests '*CU83VenenoRolRealTest'` | con el veneno de R9-07, tras 3 vueltas el gauge vale 1 y el log de error lo cuenta (`h4-bajas.txt`) |
 | H4.S1.M2 | R9-11: el puerto `AdaptadorMensajeria` escribe el requisito: `TIEMPO_AGOTADO` = resultado desconocido; el adaptador real DEBE mandar la clave y el proveedor deduplicar, o no se conecta | grep del javadoc | PASS (`h4-bajas.txt`); dependencia en Pendiente |
 | H4.S1.M3 | R9-12: las 729 FK son `ON UPDATE CASCADE` (generador); nadie cambia ids de `usuario`/`modelo_scoring`/`puntaje_reputacion`; documentado en R-REP-02 y fijado por `rechaza por R-REP-02: cambiar el id de un modelo con puntajes…` | `… --rerun --tests '*CU71RechazosTest'` | 5/5 (`h4-bajas.txt`) |
-| H4.S2.M1 | Gates H4 | `ci_pasos.sh` · regresión `--rerun-tasks` en serie | __H4_GATES__ |
+| H4.S2.M1 | Gates H4 | `ci_pasos.sh` · regresión `--rerun-tasks` en serie | «FALLOS: ninguno»; transparencia 27 + 157 y notificaciones 27 + 88, 0 fallos (`h4-ci-pasos.txt`, `h4-gates-regresion.txt`) |
 
 ## A medias
 Ninguna.
