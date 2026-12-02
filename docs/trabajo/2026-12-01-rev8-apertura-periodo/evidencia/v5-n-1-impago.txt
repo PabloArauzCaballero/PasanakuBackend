@@ -1,0 +1,12 @@
+## Grupo EN_CURSO de la semilla de dev: tras la vuelta de apertura con hoy=2026-12-16, el periodo 3 quedo ABIERTO con el 2 todavia ABIERTO
+ numero |  periodo   |      obligacion       | count 
+--------+------------+-----------------------+-------
+      1 | LIQUIDADO  | PAGADO                |     6
+      2 | ABIERTO    | CUBIERTO_POR_GARANTIA |     1
+      2 | ABIERTO    | PAGADO                |     5
+      3 | ABIERTO    | PENDIENTE             |     1
+      4 | PROGRAMADO |                       |     1
+      5 | PROGRAMADO |                       |     1
+      6 | PROGRAMADO |                       |     1
+(7 rows)
+

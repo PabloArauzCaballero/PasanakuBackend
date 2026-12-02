@@ -1,0 +1,65 @@
+> **AVANCE: 10 / 10 — 100 %.** Veredicto de la revisión: PASS CON OBSERVACIONES (0 Bloqueante, 0 Alta, 5 Media, 7 Baja; V6 y V9 FAIL; V5 BLOCKED por decisión de negocio).
+
+# Reporte — REV8 · revisión estricta de EJEC8 (apertura de periodos, B-15)
+
+- Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev8-apertura-periodo` (solo docs)
+- Revisado: `claude/mvp-ejec8-apertura-periodo` @ `54cfb980` vs `origin/dev` @ `da44e755`
+- Peldaño de esta revisión: los veredictos PASS están en `VERIFIED` (reproducidos en runtime: Postgres real con `svc_grupos`,
+  stack real 16/16, recorrido real); sin cambios de producto propios.
+
+## Completado
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | V1 causa raíz vs síntomas | `grep -rn "grupos.periodo" servicios/*/src/main` | PASS, INFORME §V1 |
+| H1.S1.M2 | V2 rojo→verde con rol real | `./gradlew :servicios:grupos:integrationTest --tests '*CU21AperturaDePeriodosTest*'` (con y sin la línea) | 8/0 verde · 8/5 rojo · mutación 8/1; `evidencia/v2-*.txt`, `mutacion-orden-raw.txt` |
+| H1.S1.M3 | V3 concurrencia | dos sesiones psql reales + prueba extra | PASS, `evidencia/v3-concurrencia-sql-real.txt`, `v3-v4-bordes-raw.txt` (3/0) |
+| H1.S1.M4 | V4 zona y bordes | prueba extra con `Reloj.fijo` | PASS, INFORME §V4 |
+| H1.S1.M5 | V5 regla N-1 | `grep` en docs + consulta | BLOCKED (DECISION_REQUIRED), `evidencia/v5-n-1-impago.txt` |
+| H1.S1.M6 | V6 visibilidad | `docker logs` + `grupos.shedlock` | FAIL, `evidencia/v6-v8-trabajo-real.txt` |
+| H1.S1.M7 | V7 cuota 1 / eventos | lectura + recorrido P5 | PASS, INFORME §V7 |
+| H1.S1.M8 | V8 recorrido real | `python3 scripts/ciclo_central_recorrido.py` | P5·apertura, P5, P7, Cuadre PASS; `evidencia/v8-recorrido.txt` |
+| H1.S1.M9 | V9 palabras | tabla | FAIL (Baja), INFORME §V9 |
+| H1.S1.M10 | Informe + publicación | `git ls-remote origin claude/mvp-rev8-apertura-periodo` | ver commit |
+
+Regresión de `grupos` reproducida: `BUILD SUCCESSFUL in 2m 39s` · test 125/0 · integrationTest 345/0 · webTest 184/0 · testBarrido 2/0.
+
+## A medias
+
+ninguna
+
+## Pendiente
+
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| Correcciones R8-01..R8-12 | TODO (no es de esta sesión: revisión sin cambios de producto) | dueño de `grupos` (R8-01,02,03,05,06,07,08), `aportes` (R8-10), plataforma (R8-09), guion (R8-11), EJEC8 (R8-12) |
+| R8-04 / V5 | BLOQUEADO — DECISION_REQUIRED | Pablo: regla de apertura con N-1 impago y grupos sin sorteo |
+
+## Evidencia
+
+Índice en `evidencia/`: `v8-stack-arranque.txt`, `v2-verde-raw.txt` (primer intento: `generateJooq` sin base en 5433, ENVIRONMENT, resuelto
+levantando el stack), `v2-v3-v4-raw.txt`, `v2-rojo-raw.txt`, `mutacion-orden-raw.txt`, `mutacion-mal-armada-bucle-raw.txt`,
+`v3-v4-bordes-raw.txt`, `v3-concurrencia-sql-real.txt`, `v5-n-1-impago.txt`, `v6-v8-trabajo-real.txt`, `v8-recorrido.txt`,
+`v8-recorrido-archivo-del-guion.txt`, `regresion-grupos-raw.txt`, `CU21Rev8AperturaBordesTest.java.txt` (prueba extra, no commiteada como test).
+Barrido de datos personales: las únicas coincidencias de 8 dígitos son fragmentos de UUID (`X-Request-Id`, `Idempotency-Key`); datos sintéticos.
+
+## No cubierto
+
+Ver INFORME §No cubierto (ShedLock con dos contenedores, carrera endpoint/consumidor de la cuota 1, cron por omisión, R8-06 en runtime, otros 14 servicios).
+
+## Desvíos del plan
+
+- Se levantó `dockerd` y el stack completo (el plan contemplaba BLOCKED si no había daemon).
+- La prueba extra se renombró a `CU21Rev8…` porque el corredor `integrationTest` solo toma `CU*Test`.
+- Primera mutación mal armada (precedencia `AND … OR`) colgó la suite hasta `timeout 590` (rc=124); se rehízo bien y se dejó
+  como evidencia de R8-03. Quedó un contenedor de Testcontainers huérfano; se borró (`docker rm -f`).
+- El guion del recorrido escribe en `docs/trabajo/2026-12-01-ejec5-punta-a-punta/evidencia/`; ese archivo se movió a esta carpeta.
+
+## Riesgos residuales
+
+Los de los hallazgos Media del INFORME (sin rastro de la transición, sin visibilidad, bucle sin timeout, regla N-1 sin decidir).
+
+## Decisiones y ambigüedades
+
+- A Pablo: las tres preguntas de INFORME §Ambigüedades.
+- Decisión de esta revisión: un ítem con regla de negocio no escrita se califica BLOCKED, no PASS.
