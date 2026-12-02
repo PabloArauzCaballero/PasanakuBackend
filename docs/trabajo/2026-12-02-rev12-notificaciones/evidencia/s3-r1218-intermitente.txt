@@ -1,0 +1,23 @@
+R12-18 · ColaMuertaSinAutoCreateKafkaTest intermitente sobre 5c8a01621
+
+Corrida A (dentro de la regresion): FAILED, 120.8 s
+Corridas aisladas: ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks -i
+  corrida 1: exit=0  tests 1 failures 0 time 14.0
+  corrida 2: exit=1  tests 1 failures 1 time 126.7
+
+Mensaje (corrida 2):
+    java.lang.AssertionError: [esperando: bueno-1 de prueba.sinauto.condlt.<uuid>] 
+    Expecting actual:
+      1400817554696L
+    to be less than:
+      1400673920400L 
+
+Conteo de eventos del contenedor (uuid normalizado):
+== r1217_1.log
+      4 Dead-letter publication to prueba.sinauto.sindlt.<uuid>.DLT failed
+      2 Seeking to offset 0 for partition prueba.sinauto.sindlt.<uuid>-0
+      1 Seeking to offset 1 for partition prueba.sinauto.sindlt.<uuid>-0
+== r1217_2.log
+     80 Dead-letter publication to prueba.sinauto.sindlt.<uuid>.DLT failed
+     40 Seeking to offset 1 for partition prueba.sinauto.condlt.<uuid>-0
+     40 Seeking to offset 0 for partition prueba.sinauto.sindlt.<uuid>-0

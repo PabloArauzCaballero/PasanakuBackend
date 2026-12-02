@@ -1,0 +1,20 @@
+R12-15 con el rol real · prueba temporal CU80Rev12RespaldoRolRealTest (copia de CU80CanalesTest con el lote de CU-83 en
+una transaccion con `SET LOCAL ROLE svc_notificaciones`), corrida y BORRADA. Sobre 5c8a01621.
+
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Rev12RespaldoRolRealTest*" -i
+
+Corrida 1 — contexto del lote = contextoDe(fixtura.usuario()) (un usuario que NO es el destinatario): exit=1
+  tests 5 failures 3
+  PASS rechaza el respaldo antes de tiempo
+  FAIL rechaza el respaldo sin canal        expected: "FALLIDA"   but was: "EN_COLA"
+  FAIL rechaza el respaldo innecesario      expected: "SUPRIMIDA" but was: "CREADA"
+  PASS rechaza un canal sin plantilla
+  FAIL reintento por el respaldo            expected: "FALLIDA"   but was: "EN_COLA"
+  grep -c "no se pudo resolver el respaldo" -> 0   (no hubo excepcion: `deEnvio` no ve la fila bajo RLS y no se hace nada, sin rastro)
+
+Corrida 2 — contexto del lote = ContextoSesion.deSistema(...) (el que usa DespachoDeLaCola.java:46 en produccion): exit=0
+  tests 5 failures 0
+  PASS (las 5)
+
+Lectura: en el camino real (trabajo con contexto de sistema) R12-15 funciona con el rol de produccion. Con otro contexto,
+RespaldoDeCanales.hechoDe no encuentra el hecho y el respaldo queda CREADA en silencio (observacion O-3).

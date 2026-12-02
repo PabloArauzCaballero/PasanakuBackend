@@ -1,0 +1,22 @@
+Doble (contratos/pactos/aportes-notificaciones-aporte-cobrado.json v2 @ 5c8a01621) vs productor real
+(origin/claude/mvp-ejec8-apertura-periodo @ 28b13bad9: AvisoDeAporteCobrado.java, HechosDeGruposPorHttp.java:59-69,
+contratos/pactos/aportes-nucleo-financiero-aporte-cobrado.json v2).
+
+$ git diff --stat 634e18ac0 origin/claude/mvp-ejec8-apertura-periodo -- .../AvisoDeAporteCobrado.java .../aportes-nucleo-financiero-aporte-cobrado.json .../HechosDeGruposPorHttp.java
+(vacio, rc=0)  -> el doble se tomo de 634e18ac0 y el productor no cambio desde entonces.
+
+campo          | productor (AvisoDeAporteCobrado)                       | doble / lector notificaciones                     | ok
+pagoId         | pagoId.toString()                                      | exige, UUID                                       | si
+usuarioId      | ctx.usuarioId().toString()                             | exige, UUID                                       | si
+monto          | Dinero.toString() = monto.toPlainString() ("25.00")    | exige, decimal > 0, <= 2 decimales                | si
+moneda         | entrada.monto().moneda().name()                        | exige, BOB|USD                                    | si
+tipo           | obligacion.tipo() (siempre)                            | opcional; solo APORTE_PERIODICO se avisa          | si
+grupoNombre    | solo si rotulo presente; grupos lo filtra no-blank     | opcional, textual, no blank (strip)               | si
+periodoNumero  | Integer > 0 (JSON entero; CU21EventoDeAporteTest:141)   | opcional, isIntegralNumber && canConvertToInt, >=1 | si
+los dos juntos | rotulo.ifPresent(...) pone ambos o ninguno             | uno sin el otro -> IllegalArgumentException (DLT) | si
+obligacionId, grupoId, participanteId, estado, canal: los manda el productor, el lector los ignora                  | si
+ejemplo        | ejemplo nucleo v2 == ejemplo notificaciones v2 salvo tipo (RECARGO_MORA vs APORTE_PERIODICO)                  | si
+
+Rutas del productor que arman EntradaCobro: solo CU21PagarConSaldo.java:90 (con rotulo). No hay ruta que cobre sin
+consultar a grupos, asi que con grupos >= 1.1.0 todo cobro publica el rotulo.
+Lado productor: CU21EventoDeAporteTest valida contra el pacto de NUCLEO, no contra aportes-notificaciones (R12-19).
