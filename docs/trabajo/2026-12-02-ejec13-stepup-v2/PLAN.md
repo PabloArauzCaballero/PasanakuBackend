@@ -88,6 +88,22 @@ su recurso se acepta una sola vez. La v1 (`aud=nucleo`, sin acto) se acepta solo
 | H2.S1.M4 | Test negativo de reuso cruzado con emisión real: v2 de retiro/entrega y v2 de otro acto/recurso de identidad rechazadas en el validador real | | `StepUpV2ReusoCruzadoTest` verde | HECHO |
 | H2.S1.M5 | Regresión de identidad + ci_pasos + reporte + push + aviso | todo verde | `gradlew … --rerun-tasks`, `ci_pasos.sh` | HECHO |
 
+## H3 — Hallazgos de REV-13 sobre este trabajo (`docs/trabajo/2026-12-02-rev13-stepup-v2/INFORME.md`)
+**CA:** Dado un PARTICIPANTE, cuando pide un desafío `ADMIN`, entonces se rechaza 403 y no se firma evidencia de
+operador; el humo de identidad trae un caso válido coherente; una `AtaduraDeEvidencia` incoherente no se puede
+construir; un tercero que conoce un `desafioId` no lo consume.
+**DoD:** tests dirigidos · regresión de identidad `--rerun-tasks` · `ci_pasos.sh` FALLOS: ninguno.
+**Estado:** TODO
+- B2 (coerción número→cadena de Jackson) y B4 (rastro de emisión, requiere `sql/`) quedan fuera: declarados.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | M1 · `ADMIN` (con o sin atadura) solo para sesión de operador; otro rol → 403 | participante ADMIN → 403, RETIRO sigue 201 | `StepUpV2Test` + `SesionesStepUpV2WebTest` verdes | TODO |
+| H3.S1.M2 | M2 · `example` v1 en `EntradaDesafioDeStepUp` y Postman regenerado | el caso válido del humo es `{"proposito":"RETIRO"}` | `generar_postman.py` + grep del humo | TODO |
+| H3.S1.M3 | B1 · validación en el constructor compacto del record | construir incoherente lanza | `StepUpV2Test` verde | TODO |
+| H3.S1.M4 | B3 · el desafío solo se consume si quien lo presenta es su dueño | B no quema el desafío de A | `StepUpV2Test` verde | TODO |
+| H3.S1.M5 | Regresión + CI + reporte + push + aviso | todo verde | `gradlew … --rerun-tasks`, `ci_pasos.sh` | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

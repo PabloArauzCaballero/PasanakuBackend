@@ -217,6 +217,35 @@ class StepUpV2Test {
     }
 
     @Test
+    @DisplayName("REV-13 B1 · invalido: el record no se construye incoherente (sin pasar por de)")
+    void recordNoSeConstruyeIncoherente() {
+        var bob = bo.aportaya.plataforma.dominio.Moneda.BOB;
+        Runnable[] malas = {
+            () -> new AtaduraDeEvidencia(NUCLEO, "AUTORIZAR_ENTREGA", entrega, new java.math.BigDecimal("1.00"), bob),
+            () -> new AtaduraDeEvidencia(ENTREGAS, "AUTORIZAR_ENTREGA", entrega, new java.math.BigDecimal("1000"), bob),
+            () -> new AtaduraDeEvidencia(
+                    ENTREGAS, "AUTORIZAR_ENTREGA", entrega, new java.math.BigDecimal("-1.00"), bob),
+            () -> new AtaduraDeEvidencia(ENTREGAS, "AUTORIZAR_ENTREGA", null, new java.math.BigDecimal("1.00"), bob),
+            () -> new AtaduraDeEvidencia(ENTREGAS, "AUTORIZAR_ENTREGA", entrega, null, null),
+            () -> new AtaduraDeEvidencia("aportaya-identidad", "CREAR_ROL", entrega, null, null),
+            () -> new AtaduraDeEvidencia("aportaya-identidad", "RETIRAR_ROL", entrega, java.math.BigDecimal.ONE, bob),
+            () -> new AtaduraDeEvidencia(null, "AUTORIZAR_ENTREGA", entrega, java.math.BigDecimal.ONE, bob),
+        };
+        for (Runnable mala : malas) {
+            assertThatThrownBy(mala::run).isInstanceOf(ErrorDeNegocio.class);
+        }
+    }
+
+    @Test
+    @DisplayName("REV-13 B3 · un tercero que conoce el desafioId no lo quema: su duenio lo sigue verificando")
+    void terceroNoQuemaElDesafio() {
+        var d = stepUp.abrir("ADMIN", Optional.empty(), como(operador));
+        assertThatThrownBy(() -> stepUp.verificar(d.id(), CODIGO, como(UUID.randomUUID())))
+                .isInstanceOf(ErrorDeNegocio.class);
+        assertThat(stepUp.verificar(d.id(), CODIGO, como(operador)).jwt()).isNotBlank();
+    }
+
+    @Test
     @DisplayName("invalido: el caso de uso tampoco abre un desafio atado con un proposito que no es ADMIN")
     void elCasoDeUsoExigeAdmin() {
         var a = new AtaduraDeEvidencia(
