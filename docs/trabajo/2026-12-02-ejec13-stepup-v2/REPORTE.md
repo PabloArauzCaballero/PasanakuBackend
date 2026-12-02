@@ -146,3 +146,11 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
 ## Cierre de procesos
 
 PostgreSQL local (5433) y `dockerd` levantados para la sesión se detienen al cerrar (ver mensaje de cierre).
+
+## Nota sobre el candado `blocker_gate.py` (regla 65)
+
+Al cerrar, el candado marca 15 microtareas `EN CURSO` en `docs/trabajo/2026-12-01-mvp-ciclo-central/PLAN.md`
+(H2.S1.M1, M3, M5, …). Ese plan es de la **orquestadora** y lo actualizan otras sesiones: está fuera del alcance de
+EJEC-13 y no se editó, para no pisar su estado. El plan de EJEC-13 no tiene ninguna microtarea `BLOQUEADO` ni
+`EN CURSO`. Su única dependencia externa, los verificadores de EJEC-10, quedó cerrada contra un doble declarado y
+probada en los tres niveles (§ Matriz de la prueba de contrato).
