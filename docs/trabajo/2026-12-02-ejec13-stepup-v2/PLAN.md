@@ -142,9 +142,34 @@ copia del verificador de entregas la acepta solo para ese acto; con otra audienc
 | H5.S1.M3 | M1: el 403 por cada acto pasa de 23 a 24 | | `SesionesStepUpV2WebTest` verde | HECHO |
 | H5.S1.M4 | Regresión + CI + reporte + push + aviso | | `gradlew … --rerun-tasks`, `ci_pasos.sh` | HECHO |
 
+## H6 — Bajos abiertos de la 2.ª pasada de REV-13 (retomado 2026-12-02 por pedido del usuario)
+**CA:** Dado identidad sin `IDENTIDAD_STEP_UP_V1_HASTA`, cuando arranca, entonces NO levanta (regla 90.3.4); con la
+variable, levanta con esa fecha. Dado un `identidad.usuario_interno_step_up_emitido`, cuando auditoría lo registra,
+entonces `comun.bitacora_evento.accion` es una acción del catálogo cerrado `TipoAccion` que dice autenticación, no
+`ACTUALIZACION`.
+**DoD:** dirigidos verdes · regresión de identidad y de auditoría `--rerun-tasks` · `ci_pasos.sh` FALLOS: ninguno.
+**Estado:** EN CURSO
+- Alcance: `servicios/identidad`, `servicios/auditoria` (la rama ya lo toca; B5 vive en su consumidor),
+  `scripts/generar_compose.py` + compose generado (sin esto la variable nunca llega al contenedor: el regex
+  `[A-Z_]+` no lee nombres con dígitos — `V1`), runbook y `despliegue/TEST.md`. **OUT:** `servicios/entregas`
+  (EJEC-10), B6 (contrato de EJEC-10), `sql/` (B5 usa un valor que el catálogo ya tiene).
+- Tercer bajo de REV-13: es B6, de EJEC-10 → no aplica a este lote.
+- Ambigüedad B5: el catálogo `TipoAccion` (`docs/entidades/09_auditoria_reportes.puml:47-65`, `ck_bitacora_evento_accion`)
+  no tiene una acción «step-up». Supuesto: la emisión es una re-autenticación con segundo factor → `INICIO_SESION`
+  (acción de autenticación del catálogo). Confirmar con el dueño de auditoría / Pablo; si quieren una acción propia es
+  un cambio del modelo (`generar_ddl.py`), no de este lote.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | B7 · `application.yml` sin valor por omisión; las 4 pruebas de arranque declaran la variable; prueba nueva: sin la variable el contexto NO levanta | sin variable → falla nombrando `IDENTIDAD_STEP_UP_V1_HASTA` | `gradlew :servicios:identidad:test --tests "*V1Hasta*"` y `integrationTest --tests "Arranque*"` verdes | TODO |
+| H6.S1.M2 | B7 · despliegue: `generar_compose.py` lee nombres con dígitos; valor local de desarrollo y `${IDENTIDAD_STEP_UP_V1_HASTA}` en el desplegado; compose regenerado; Javadoc, runbook y TEST.md dicen «falta = no arranca» | compose de identidad declara la variable | `python3 scripts/generar_compose.py --coolify && grep V1_HASTA docker-compose.coolify.yml` | TODO |
+| H6.S2.M1 | B5 · `accionDe("identidad.usuario_interno_step_up_emitido")` → `INICIO_SESION`; las demás clasificaciones no cambian | prueba dirigida | `gradlew :servicios:auditoria:test --tests "*ConsumidorDeCambiosDeAcceso*"` verde | TODO |
+| H6.S3.M1 | Regresión identidad + auditoría + `ci_pasos.sh` | 0 fallos | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest :servicios:auditoria:check --rerun-tasks --continue` · `ci_pasos.sh` | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
+| B7: TEST hoy NO recibe la variable (el compose no la declara) y corre con el valor por omisión | al desplegar este cambio sin cargar `IDENTIDAD_STEP_UP_V1_HASTA` en Coolify, identidad no arranca | declarado en REPORTE y TEST.md; Pablo la carga antes de promover (P-18) |
 | Desafíos en memoria (ya existente) | con >1 réplica un desafío abierto en A no se verifica en B | riesgo residual heredado, registrado |
 | Postman regenerado toca `postman/` | archivo generado compartido | solo por el generador, nunca a mano |
 | El verificador de EJEC-10 cambia en revisión | la prueba de contrato quedaría contra copia vieja | copia con SHA de procedencia |

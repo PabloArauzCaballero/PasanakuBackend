@@ -9,7 +9,9 @@ rechaza y el acto no ocurre (falla cerrado).
 
 - Origen: R10-15 (REV-10) y REV-13, trabajo `docs/trabajo/2026-12-02-ejec13-stepup-v2/`. Mismo criterio que el corte
   de entregas y núcleo (`docs/operacion/step-up-corte.md`, R10-16): la fecha es configuración, no código.
-- Quién decide la fecha: **Pablo (P-18)**. Valor de partida en el repositorio: `2026-12-15T00:00:00Z` (el de entregas).
+- Quién decide la fecha: **Pablo (P-18)**. El repositorio **no** trae valor de partida para los entornos desplegados
+  (REV-13 B7): `application.yml` dice `${IDENTIDAD_STEP_UP_V1_HASTA}` sin omisión. Solo el compose local de
+  desarrollo (`scripts/generar_compose.py`, `DE_DESARROLLO`) y las pruebas usan `2026-12-15T00:00:00Z` (el de entregas).
 
 ## Configuración
 
@@ -17,8 +19,8 @@ rechaza y el acto no ocurre (falla cerrado).
 |---|---|---|
 | identidad | `aportaya.step-up.gobierno.v1-hasta` | `IDENTIDAD_STEP_UP_V1_HASTA` |
 
-- Formato: ISO-8601 **con zona** (`2026-12-15T00:00:00Z`, `2027-01-31T00:00:00-04:00`). Vacía, sin zona o ilegible:
-  **identidad no arranca** (regla 90.3.4). No hay tope en el código: una prórroga decidida se configura.
+- Formato: ISO-8601 **con zona** (`2026-12-15T00:00:00Z`, `2027-01-31T00:00:00-04:00`). **Ausente**, vacía, sin zona o
+  ilegible: **identidad no arranca** (regla 90.3.4). No hay tope en el código: una prórroga decidida se configura.
 - Al arrancar, identidad registra en INFO la fecha efectiva:
   `Step-up de gobierno: la evidencia v1 sin atadura se acepta hasta <fecha>`.
 - Mientras dura la convivencia, cada v1 aceptada deja un WARN `Step-up v1 sin atadura aceptado en convivencia (hasta
@@ -43,6 +45,7 @@ rechaza y el acto no ocurre (falla cerrado).
 
 | Síntoma | Causa | Acción |
 |---|---|---|
+| identidad no arranca: `Could not resolve placeholder 'IDENTIDAD_STEP_UP_V1_HASTA'` | variable ausente en el entorno (p. ej. no cargada en Coolify) | cargarla con la fecha decidida por Pablo (P-18) |
 | identidad no arranca: `v1-hasta es obligatoria` / `no es una fecha ISO-8601 con zona` | variable vacía o mal escrita | corregir la variable |
 | Después del corte, un acto de gobierno responde «Confirma esta accion con tu segundo factor» (`AP-CU08-09`, `AP-CU134-03`, etc.) | la pantalla todavía pide la v1, o pide la v2 de otro acto o recurso | pedir la evidencia para ESE acto y ESE recurso (punto 1) |
 | `POST /sesiones/desafios` responde 403 `AP-SEG-01` | `proposito: ADMIN` pedido por una sesión que no es de operador | correcto: la evidencia de operador solo la obtiene un operador |
