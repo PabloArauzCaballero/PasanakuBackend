@@ -33,9 +33,7 @@ class TextosIdentidad {
       'No la guarda un vecino ni la empresa: vive en una cuenta bancaria separada. '
       'Cada movimiento queda con su comprobante, y podés bajar el extracto cuando '
       'quieras.';
-  // REV-3: el orden de cobro es por calificación (grupos 2.0.0), con el mismo criterio para todos.
-  // P-19 (2026-12-02): sin historial decide un sorteo verificable. Texto más corto que el
-  // anterior a propósito: la lámina 3 desbordaba con 7 px más (vuelta 3).
+  // Orden por calificación (grupos 2.0.0) y P-19: sin historial, sorteo verificable.
   static const tour3Titulo = 'Tu turno sale de tu calificación';
   static const tour3Destacado = 'con el mismo criterio para todos';
   static const tour3Texto =
