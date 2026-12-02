@@ -1,0 +1,8 @@
+# Arranque real (SpringBootTest ArranqueTest) con la fecha de corte invalida/vacia por entorno, head 2d8b04b9
+$ ENTREGAS_STEP_UP_EXIGIDO_DESDE=el-quince ./gradlew --no-daemon :servicios:entregas:integrationTest --tests "*ArranqueTest*"
+java.lang.IllegalStateException: aportaya.step-up.operadores.exigido-desde no es una fecha ISO-8601 con zona: el-quince
+BUILD FAILED in 23s
+$ ENTREGAS_STEP_UP_EXIGIDO_DESDE= ./gradlew --no-daemon :servicios:entregas:integrationTest --tests "*ArranqueTest*"
+java.lang.IllegalStateException: aportaya.step-up.operadores.exigido-desde es obligatorio (ISO-8601 con zona)
+BUILD FAILED in 21s
+# Variable AUSENTE: application.yml:99 y docker-compose.coolify.yml:238 ponen 2026-12-15T00:00:00Z por omision (no falla).

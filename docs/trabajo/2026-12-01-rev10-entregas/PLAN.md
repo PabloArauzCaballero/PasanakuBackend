@@ -59,3 +59,17 @@
 | H2.S2.M1 | Ataques a R10-01/R10-02 (tercero, enfriamiento, autoverificación, heredada, cómplice, INSERT directo) | veredicto por ataque | `integrationTest --tests '*CURev10bAtaquesTest*'` | HECHO |
 | H2.S2.M2 | Cierres R10-03…R10-11 y consumidores (backoffice, app, web) | veredicto por hallazgo | lectura + regresión | HECHO |
 | H2.S3.M1 | INFORME/REPORTE actualizados, push y aviso | rama remota actualizada | `git ls-remote` | HECHO |
+
+## H3 — 3.ª pasada sobre `2d8b04b9` (pedido de la orquestadora, 2026-12-02)
+**CA:** Dado 2d8b04b9, cuando la orquestadora lee «3.ª pasada», entonces la corrección R10-14 está probada sobre una base con historia y el resto de lo pedido tiene veredicto con salida literal.
+**DoD:** base con historia + aplicar ×2, arranque con config inválida, regresión ×2, `ci_pasos.sh`, INFORME, push, aviso.
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Corrección R10-14 en base con historia ×2 | 2.ª corrida 0 | `psql -f sql/aplicar.sql` ×2 | HECHO |
+| H3.S1.M2 | Arranque con config inválida/vacía | no arranca | `ArranqueTest` con env | HECHO |
+| H3.S1.M3 | GET estado-de-las-firmas | sin PII; 401/403 | contrato + webTest | HECHO |
+| H3.S1.M4 | DDL sobre aportes | veredicto | `git diff -- sql/` | HECHO |
+| H3.S1.M5 | Regresión + ci | 0 fallos | gradle ×2 + ci_pasos | HECHO |
+| H3.S2.M1 | INFORME/REPORTE, push, aviso | rama actualizada | `git ls-remote` | HECHO |

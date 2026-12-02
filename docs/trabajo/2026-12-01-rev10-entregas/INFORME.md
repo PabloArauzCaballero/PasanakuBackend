@@ -1,11 +1,11 @@
 # INFORME — REV10 · revisión de `claude/mvp-ejec10-entregas-stepup` contra `origin/dev` (da44e755)
 
-> **2.ª PASADA (head `ced6d9ea`) · VEREDICTO: FAIL (condicionado).** R10-01 CERRADO en app y base (6 ataques propios,
-> 5 bloqueados); queda abierto un camino de pago por **datos heredados**: R10-14 (Alta). Nuevos: 1 Alta · 2 Media · 1 Info.
-> De la 1.ª pasada: 9 de 13 cerrados con evidencia (01, 03–09, 11); R10-02 cerrado solo para cuentas nuevas (→ R10-14); R10-03 cerrado en
-> entregas/núcleo con residual en identidad (→ R10-15); R10-10 sigue abierto (Baja), R10-12/13 eran Info. Ver «2.ª pasada» al final.
+> **3.ª PASADA (head `2d8b04b9`) · VEREDICTO: PASS con observaciones.** R10-14 CERRADO (corrección por la fuente única,
+> con rastro, 2.ª corrida 0, CHECK + trigger). R10-16 y R10-17 CERRADOS. Nuevo: **R10-18 MEDIA** (órdenes en vuelo a una cuenta
+> degradada siguen vivas, y acreditarlas no vuelve a mirar la cuenta: bloqueante para habilitar el webhook del proveedor) ·
+> R10-19 INFO · R10-20 INFO. Abierto de antes: R10-10 (Baja). R10-15 se cuenta en REV-13. Ver «3.ª pasada» al final.
 >
-> 1.ª pasada (head `66a6bcc7`): FAIL — 1 Bloqueante · 3 Alta · 4 Media · 3 Baja · 2 Info.
+> 2.ª pasada (`ced6d9ea`): FAIL condicionado — R10-14 Alta. 1.ª pasada (`66a6bcc7`): FAIL — 1 Bloqueante · 3 Alta · 4 Media · 3 Baja · 2 Info.
 
 - Fecha: 2026-12-02 · Revisor: sesión REV10 (solo lectura de producto; únicamente docs en `claude/mvp-rev10-entregas`)
 - Método: lectura del diff completo de las áreas de dinero, ejecución real (PostgreSQL 16 + Testcontainers, rol real
@@ -267,3 +267,66 @@ PASS con «no aplica» justificado: ninguna operación tocada escribe en el mayo
 - R10-05 y R10-06 no se re-atacaron con prueba propia: se apoyan en los tests del trabajo, verdes en mi corrida.
 - Grep B-33 sobre la nueva corrida: no repetido (la corrida de ataques pisó los XML de `integrationTest`).
 - R10-15 y el corte del 15-12 en runtime: BLOCKED (identidad v2 inexistente).
+
+
+---
+
+# 3.ª pasada — head `2d8b04b9` (2026-12-02)
+
+| Comprobación pedida | Veredicto | Evidencia |
+|---|---|---|
+| Corrección R10-14 sobre una base **con historia** (esquema + semillas + dev de `origin/dev`, con cuentas VERIFICADA, PENDIENTE, en enfriamiento y una orden en vuelo) | PASS | `evidencia/r10-correccion-r1014-base-con-historia.txt` |
+| Idempotente, por el mecanismo declarado (generada por `scripts/generar_ddl.py`, incluida en `sql/aplicar.sql`); 2.ª corrida 0 | PASS: bitácora R10-14 = 2 filas tras la 1.ª corrida y 2 tras la 2.ª; `VERIFICADA sin ref = 0` | ídem |
+| Órdenes en vuelo a una cuenta degradada | **FAIL → R10-18** | ídem: orden `ENVIADA_A_PROVEEDOR` sigue viva con la cuenta en `PENDIENTE` |
+| `GET /desembolsos/estado-de-las-firmas`: sin PII y sin acceso sin rol | PASS: devuelve solo una fecha, dos booleanos, un enum y un conteo (`additionalProperties: false`); sin token 401, PARTICIPANTE/BILLETERA_OPERAR 403 (`EstadoDeLasFirmasWebTest.negativos`, verde) | `r11` |
+| Config inválida hace fallar el arranque | PASS para inválida y vacía (arranque real con `SpringBootTest`); la variable **ausente** usa el valor por omisión → R10-20 | `evidencia/r12-arranque-config-invalida.txt` |
+| Ningún DDL de entregas toca el esquema `aportes` | PASS con una salvedad → R10-19: la única línea es `DROP FUNCTION IF EXISTS aportes.fn_ent_usuario_beneficiario(UUID)` (retira lo que la propia rama creó; `dev` nunca la tuvo); la función vive ahora en `entregas` con `search_path = entregas` | `git diff origin/dev 2d8b04b9 -- sql/ \| grep aportes\.` |
+| Regresión `--rerun-tasks` | PASS · entregas 133/61/89/2 · núcleo 527/111/118/4 · 0 fallos/errores/omitidas | `evidencia/r11-regresion-ci-2d8b04b9.txt` |
+| `ci_pasos.sh` | PASS · «FALLOS: ninguno» | ídem |
+
+```text
+## ANTES   (cuentas)  2ab5fc34 VERIFICADA MICRODEPOSITO en_enfriamiento=t · e45f98e9 VERIFICADA MICRODEPOSITO · 2228d056 PENDIENTE
+           (orden)    3ec39908 ENVIADA_A_PROVEEDOR -> e45f98e9
+## CORRIDA 1: psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql (2d8b04b9) -> exit=0
+## DESPUES  2ab5fc34 PENDIENTE (sigue en enfriamiento) · e45f98e9 PENDIENTE · 2228d056 PENDIENTE
+           3ec39908 | ENVIADA_A_PROVEEDOR | cuenta PENDIENTE
+           bitacora R10-14 filas=2
+## CORRIDA 2 -> exit=0 · bitacora R10-14 filas=2 · VERIFICADA sin ref=0
+## funcion: entregas.fn_ent_usuario_beneficiario
+```
+
+## Hallazgos de la 3.ª pasada
+
+### R10-18 · MEDIA (bloqueante para habilitar el webhook del proveedor) · Las órdenes en vuelo hacia una cuenta degradada siguen vivas y se acreditarían sin control
+- Hechos: `fn_des_validar_cuenta_destino` es `BEFORE INSERT` (solo frena órdenes nuevas). La corrección R10-14 baja la cuenta a
+  `PENDIENTE` pero no toca, ni cuenta, ni reporta las órdenes vivas hacia ella (reproducido: `3ec39908` queda
+  `ENVIADA_A_PROVEEDOR` hacia una cuenta `PENDIENTE`). `CU28EmitirDesembolso.anotarRespuesta`
+  (`servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU28EmitirDesembolso.java:141`) pasa a `ACREDITADA` y
+  emite el asiento sin volver a mirar la cuenta. Además `uq_orden_desembolso_entrega_viva` impide emitir otra orden para esa
+  entrega, y no hay camino para anular la orden: la entrega queda trabada.
+- Por qué Media y no Alta: hoy no hay forma de llegar a `ACREDITADA`. La anotación manual responde 410 y el webhook firmado
+  no existe (P-14), así que no se mueve dinero. El reporte de EJEC10 no menciona las órdenes en vuelo.
+- Corrección: en la corrección, listar y contar las órdenes vivas cuya cuenta se degradó y pasarlas a un estado de retención
+  (o abrir una incidencia), con historial; en `anotarRespuesta` (y en el futuro webhook), rechazar o retener si la cuenta destino
+  ya no está VERIFICADA con `verificacion_ref`; agregar un camino de anulación con cuatro ojos.
+
+### R10-19 · INFO · El único DDL sobre `aportes` es el `DROP` de la función que la propia rama había creado ahí
+- `sql/40_reglas/restricciones.sql`: `DROP FUNCTION IF EXISTS aportes.fn_ent_usuario_beneficiario(UUID)`. Es limpieza
+  idempotente de un artefacto de esta misma rama, que nunca llegó a `dev`. Aceptable; se deja anotado porque el pedido era
+  «ningún DDL de entregas toca `aportes`».
+
+### R10-20 · INFO · «Falla si falta» no aplica si la variable no existe
+- `application.yml:99` (entregas), `application.yml:34` (núcleo) y `docker-compose.coolify.yml:238,628` dan
+  `2026-12-15T00:00:00Z` por omisión. Inválida o vacía sí frenan el arranque (`r12`). Sin el tope duro (retirado por
+  decisión P-18), la fecha se puede correr por configuración; queda visible en la bitácora de arranque y en el GET nuevo.
+  Es la decisión registrada; no se cuenta como defecto. El comentario de `ExigenciaDeStepUp.java:76` nombra
+  `GET /entregas/firmas/estado`, pero la ruta real es `/desembolsos/estado-de-las-firmas`.
+
+## Estado consolidado
+- Cerrados: R10-01…09, R10-11, R10-14, R10-16, R10-17 (R10-02 con R10-14). R10-15: en REV-13.
+- Abiertos: **R10-18 (Media)**, R10-10 (Baja); Info: R10-12, R10-13, R10-19, R10-20.
+
+## No cubierto (3.ª pasada)
+- Una base de TEST/producción real: se usó `dev` con datos sintéticos. La orden en vuelo y el enfriamiento se simularon con dos
+  `UPDATE` declarados.
+- Arranque real de núcleo con config inválida: solo se corrió el de entregas (el código es el mismo patrón).

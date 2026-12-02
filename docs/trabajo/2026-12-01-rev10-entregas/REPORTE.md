@@ -1,6 +1,6 @@
 # Reporte — REV10 · revisión de `claude/mvp-ejec10-entregas-stepup` (66a6bcc7)
 
-> **AVANCE: 19 / 19 — 100 %.** Veredicto 2.ª pasada (ced6d9ea): **FAIL condicionado** — R10-01 cerrado; abierto R10-14 (Alta: cuentas autodeclaradas heredadas siguen pagando). Ver [INFORME.md](./INFORME.md).
+> **AVANCE: 25 / 25 — 100 %.** Veredicto 3.ª pasada (2d8b04b9): **PASS con observaciones** — R10-14/16/17 cerrados; abierto R10-18 (Media, órdenes en vuelo a cuentas degradadas). Ver [INFORME.md](./INFORME.md).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-rev10-entregas` (solo docs, desde 66a6bcc7)
 - Peldaño de evidencia de la revisión: `TESTED` (suites reproducidas + pruebas de reproducción propias con rol real);
@@ -36,6 +36,17 @@
 | H2.S2.M1 | 6 ataques a R10-01/02 con rol real | `integrationTest --tests '*CURev10bAtaquesTest*'` | 5 bloqueados, A4 paga → R10-14 · `evidencia/r6-ataques-2a-pasada.txt` |
 | H2.S2.M2 | Cierres R10-03…11 y consumidores | lectura + regresión | ver tabla de estado en INFORME |
 | H2.S3.M1 | INFORME y reporte actualizados, push, aviso | `git ls-remote origin claude/mvp-rev10-entregas` | PASS |
+
+### 3.ª pasada (head 2d8b04b9)
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H3.S1.M1 | Corrección R10-14 sobre una base con historia, dos corridas | `psql -f sql/aplicar.sql` ×2 sobre una base de `origin/dev` | PASS idempotente; R10-18 · `evidencia/r10-…` |
+| H3.S1.M2 | Arranque con config inválida/vacía | `ENTREGAS_STEP_UP_EXIGIDO_DESDE=… gradlew integrationTest --tests '*ArranqueTest*'` | PASS (falla el arranque) · `evidencia/r12-…` |
+| H3.S1.M3 | GET estado-de-las-firmas: PII y rol | lectura del contrato + `EstadoDeLasFirmasWebTest` | PASS |
+| H3.S1.M4 | DDL sobre `aportes` | `git diff origin/dev 2d8b04b9 -- sql/` | PASS (R10-19 Info) |
+| H3.S1.M5 | Regresión ×2 `--rerun-tasks` + `ci_pasos.sh` | gradle + `bash ci_pasos.sh` | PASS 133/61/89/2 · 527/111/118/4 · «FALLOS: ninguno» · `evidencia/r11-…` |
+| H3.S2.M1 | INFORME/REPORTE, push, aviso | `git ls-remote` | PASS |
 
 ## A medias
 Ninguna.
