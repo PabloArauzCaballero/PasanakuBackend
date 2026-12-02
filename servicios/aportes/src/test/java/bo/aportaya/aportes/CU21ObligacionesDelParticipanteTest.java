@@ -57,7 +57,8 @@ class CU21ObligacionesDelParticipanteTest extends BaseDeAportes {
             if (caido) {
                 return Optional.empty();
             }
-            return Optional.of(new Admisibilidad(preguntaDe != null && preguntaDe.equals(duenoDe.get(participanteId)), true));
+            return Optional.of(
+                    new Admisibilidad(preguntaDe != null && preguntaDe.equals(duenoDe.get(participanteId)), true));
         }
     }
 
@@ -196,7 +197,8 @@ class CU21ObligacionesDelParticipanteTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("rechaza mostrar la obligacion de otra persona: vacio, la web contesta 404 sin confirmar que existe (B-39)")
+    @DisplayName(
+            "rechaza mostrar la obligacion de otra persona: vacio, la web contesta 404 sin confirmar que existe (B-39)")
     void noMuestraLaAjena() {
         Caso c = caso();
         UUID otraPersona = fixtura.usuario();
@@ -226,9 +228,12 @@ class CU21ObligacionesDelParticipanteTest extends BaseDeAportes {
                         c.primera().participanteId(), 20, Optional.empty(), Optional.empty(), como(c.usuario()))
                 .orElseThrow();
 
-        assertThat(pagina.items()).extracting(ObligacionAPagar::id).containsExactly(vencida, c.primera().id(), tardia);
+        assertThat(pagina.items())
+                .extracting(ObligacionAPagar::id)
+                .containsExactly(vencida, c.primera().id(), tardia);
         assertThat(pagina.proximoDespuesDe()).isEmpty();
-        assertThat(pagina.items()).allSatisfy(o -> assertThat(o.pendiente().monto()).isPositive());
+        assertThat(pagina.items())
+                .allSatisfy(o -> assertThat(o.pendiente().monto()).isPositive());
     }
 
     @Test
@@ -249,13 +254,15 @@ class CU21ObligacionesDelParticipanteTest extends BaseDeAportes {
         assertThat(primera.proximoDespuesDeId()).contains(primera.items().get(1).id());
         assertThat(segunda.items()).hasSize(1);
         assertThat(segunda.proximoDespuesDe()).isEmpty();
-        List<UUID> todas = new java.util.ArrayList<>(primera.items().stream().map(ObligacionAPagar::id).toList());
+        List<UUID> todas = new java.util.ArrayList<>(
+                primera.items().stream().map(ObligacionAPagar::id).toList());
         todas.addAll(segunda.items().stream().map(ObligacionAPagar::id).toList());
         assertThat(todas).doesNotHaveDuplicates().hasSize(3);
     }
 
     @Test
-    @DisplayName("rechaza listar las obligaciones de la participacion de otra persona: vacio, la web contesta 404 (B-39)")
+    @DisplayName(
+            "rechaza listar las obligaciones de la participacion de otra persona: vacio, la web contesta 404 (B-39)")
     void noListaLaAjena() {
         Caso c = caso();
         UUID otraPersona = fixtura.usuario();
@@ -289,8 +296,7 @@ class CU21ObligacionesDelParticipanteTest extends BaseDeAportes {
                         participacionSinObligaciones, 20, Optional.empty(), Optional.empty(), como(otraPersona)))
                 .isEmpty();
         // sin un periodo del cual preguntar no hay prueba de titularidad: ni el propio dueno la obtiene (declarado)
-        assertThat(consulta.abiertas(
-                        participacionSinObligaciones, 20, Optional.empty(), Optional.empty(), como(dueno)))
+        assertThat(consulta.abiertas(participacionSinObligaciones, 20, Optional.empty(), Optional.empty(), como(dueno)))
                 .isEmpty();
     }
 
@@ -318,7 +324,8 @@ class CU21ObligacionesDelParticipanteTest extends BaseDeAportes {
 
         assertThatThrownBy(() -> consulta.una(c.primera().id(), como(c.usuario())))
                 .isInstanceOf(ErrorDeNegocio.class)
-                .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU21-07"));
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU21-07"));
         assertThatThrownBy(() -> consulta.abiertas(
                         c.primera().participanteId(), 20, Optional.empty(), Optional.empty(), como(c.usuario())))
                 .isInstanceOf(ErrorDeNegocio.class);
@@ -331,10 +338,14 @@ class CU21ObligacionesDelParticipanteTest extends BaseDeAportes {
         String url = System.getenv("APORTAYA_TEST_DB_URL");
         var c = url != null && !url.isBlank() ? null : BaseDePrueba.contenedor();
         DataSource fuente = c == null
-                ? new ConRolDeServicio(url, System.getenv().getOrDefault("APORTAYA_TEST_DB_USER", "pasanaku"),
+                ? new ConRolDeServicio(
+                        url,
+                        System.getenv().getOrDefault("APORTAYA_TEST_DB_USER", "pasanaku"),
                         System.getenv().getOrDefault("APORTAYA_TEST_DB_PASSWORD", ""))
                 : new ConRolDeServicio(c.getJdbcUrl(), c.getUsername(), c.getPassword());
-        String rol = DSL.using(fuente, SQLDialect.POSTGRES).fetchOne("SELECT current_user").get(0, String.class);
+        String rol = DSL.using(fuente, SQLDialect.POSTGRES)
+                .fetchOne("SELECT current_user")
+                .get(0, String.class);
         assertThat(rol).isEqualTo("svc_aportes");
     }
 }

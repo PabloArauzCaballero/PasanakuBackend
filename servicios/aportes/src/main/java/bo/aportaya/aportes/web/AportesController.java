@@ -107,7 +107,9 @@ public class AportesController extends RutasDelCobroDeAportes {
     public ResponseEntity<bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante> consultarMiObligacion(
             UUID obligacionId) {
         Traza.marcarCasoDeUso("CU-21", obligacionId.toString());
-        return obligacionesDelParticipante.getObject().una(obligacionId, sesion.actual())
+        return obligacionesDelParticipante
+                .getObject()
+                .una(obligacionId, sesion.actual())
                 .map(o -> ResponseEntity.ok(aObligacion(o)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -122,7 +124,8 @@ public class AportesController extends RutasDelCobroDeAportes {
         if ((despuesDe == null) != (despuesDeId == null)) {
             return ResponseEntity.badRequest().build();
         }
-        return obligacionesDelParticipante.getObject()
+        return obligacionesDelParticipante
+                .getObject()
                 .abiertas(
                         participanteId,
                         limite == null ? 20 : limite,
@@ -131,7 +134,9 @@ public class AportesController extends RutasDelCobroDeAportes {
                         sesion.actual())
                 .map(p -> {
                     var pagina = new bo.aportaya.aportes.web.generado.modelo.PaginaDeObligaciones();
-                    pagina.setItems(p.items().stream().map(AportesController::aObligacion).toList());
+                    pagina.setItems(p.items().stream()
+                            .map(AportesController::aObligacion)
+                            .toList());
                     p.proximoDespuesDe().ifPresent(pagina::setProximoDespuesDe);
                     p.proximoDespuesDeId().ifPresent(pagina::setProximoDespuesDeId);
                     return ResponseEntity.ok(pagina);
@@ -229,7 +234,9 @@ public class AportesController extends RutasDelCobroDeAportes {
      */
     @Override
     @Permiso("SERVICIO_ENTREGAS")
-    @PermisoAlternativo({"SERVICIO_GARANTIA", "ENTREGA_EJECUTAR"})
+    // SERVICIO_GRUPOS (EJEC8 R8-18): la reconciliacion de grupos pregunta si un periodo ABIERTO ya tiene cuotas
+    // (200 = si; 422 AP-CU21-05 = no). Son datos del propio grupo de quien pregunta.
+    @PermisoAlternativo({"SERVICIO_GARANTIA", "ENTREGA_EJECUTAR", "SERVICIO_GRUPOS"})
     public ResponseEntity<RecaudoDelPeriodo> consultarRecaudoDelPeriodo(UUID periodoId) {
         Traza.marcarCasoDeUso("CU-21", periodoId.toString());
 

@@ -42,8 +42,10 @@ normas: [ASFI conciliación y contabilidad, UIF]
    **Disparo automático (B-15):** `grupos` abre cada período (el 1 al iniciar el grupo; los siguientes el día de su
    `fecha_inicio`) y en la misma transacción publica el aviso `grupos.periodo_abierto` con ese mismo calendario; al recibirlo,
    `aportes` genera las obligaciones con las mismas reglas, sin que operaciones las pida. Si el aviso no se llegó a procesar
-   (por ejemplo, `aportes` o su base estuvieron caídos), la **reconciliación de períodos abiertos** de `aportes` lo vuelve a
-   leer cada hora y genera lo que falte, sin duplicar. Esa red alcanza mientras el broker retenga el aviso (7 días por omisión).
+   (por ejemplo, `aportes` o su base estuvieron caídos, o el broker ya no lo retiene), la **reconciliación de cuotas** de
+   `grupos` lo detecta cada hora contra la fuente de verdad: por cada período `ABIERTO` le pregunta a `aportes` si ya tiene
+   obligaciones y, si no tiene, vuelve a publicar el aviso; `aportes` las genera una sola vez. La cantidad de períodos
+   abiertos sin obligaciones queda a la vista para alertar.
 2. El participante elige medio de pago:
    - **saldo** → [[CU-12 Transferir saldo entre billeteras]] hacia la cuenta del grupo;
    - **QR / pasarela** → se emite [[orden_cobro]] con `clave_idempotencia` y
@@ -296,19 +298,6 @@ Dado un aviso de apertura sin cupos
 Cuando se procesa
 Entonces se rechaza sin crear obligaciones ni darlo por procesado
 
-Dado un período abierto cuyo aviso de apertura aportes no llegó a procesar
-Cuando corre la reconciliación de períodos abiertos
-Entonces nacen las obligaciones del período, una por cupo
-Y una nueva vuelta no crea ninguna más
-
-Dado un aviso de apertura que aportes ya procesó
-Cuando corre la reconciliación de períodos abiertos
-Entonces no se crea ninguna obligación ni se repite el aviso de generación
-
-Dado un aviso de apertura que no cierra junto a otro válido sin procesar
-Cuando corre la reconciliación de períodos abiertos
-Entonces el que no cierra no crea obligaciones y queda para la próxima vuelta
-Y el válido igual genera las suyas
 ```
 
 ## Ver también

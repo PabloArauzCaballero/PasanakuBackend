@@ -162,3 +162,33 @@ desde `grupos` todo periodo ABIERTO: sin detección, ruido sin fin. **Límite de
 | H6.S1.M5 | Escenario de REV-8 en el stack real | 0 cuotas tras el fallo; reconciliación → 3 cuotas, 1 generación; otra vuelta → igual | evidencia `h6-escenario-rev8.txt` | HECHO (`evidencia/h6-escenario-rev8.txt`, guion `h6_escenario_rev8.sh`) |
 | H6.S1.M6 | CI + regresión | «FALLOS: ninguno»; `grupos` y `aportes` en verde con `--rerun-tasks` | salidas pegadas | HECHO (`evidencia/ci-pasos-salida-h6.txt` «FALLOS: ninguno»; `evidencia/regresion-h6.txt`) |
 | H6.S1.M7 | Reporte, push y aviso | rama publicada | `git ls-remote` | HECHO (`git ls-remote` → 3c9947c5) |
+
+## H7 — Tercera pasada de REV-8 (`a5decaa0`) e integración
+**CA:** Dado un periodo ABIERTO según `grupos` que no tiene cuotas en `aportes` (aviso perdido o expirado del broker),
+cuando corre la reconciliación de `grupos`, entonces lo detecta por la API de `aportes`, lo expone en una métrica y vuelve a
+publicar `grupos.periodo_abierto`, de modo que las cuotas nacen una sola vez; si `aportes` no contesta, la vuelta queda en
+ERROR (no en OK).
+**DoD:** merge de `origin/claude/nice-mayer-29szbv` con los dos guiones combinados; tests dirigidos (rojo→verde del hueco);
+escenario con el aviso borrado del broker en el stack real; `ci_pasos.sh` «FALLOS: ninguno»; regresión `--rerun-tasks`;
+recorrido completo.
+**Estado:** EN CURSO
+
+**Decisión (reemplaza la de H6, a pedido de la orquestadora / R8-18):** la red de seguridad deja de releer Kafka y pasa a
+`grupos`, dueño del estado del periodo y con identidad de servicio: recorre por lotes (keyset por id, sin cargar todo en
+memoria) sus periodos `ABIERTO` con la fecha cumplida en grupos en curso, y le pregunta a `aportes` por su API ya existente
+`GET /aportes/periodos/{id}/recaudo` (200 = tiene cuotas; 422 `AP-CU21-05` = no tiene) con la identidad `SERVICIO_GRUPOS`
+(se agrega como `@PermisoAlternativo`, que no cambia catálogos generados ni `apps/**`). Si no tiene, vuelve a publicar
+`grupos.periodo_abierto` por outbox; el consumidor idempotente genera. Se excluyen los periodos con un aviso de menos de
+`margen` (por omisión 15 min) para no competir con el listener. Se retiran la relectura de Kafka y sus pruebas de `aportes`
+(H6): el mecanismo que probaban deja de existir; queda constancia acá y en el REPORTE (regla 80.5.5).
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Merge de la integración (28 + 8 bloques add/add) conservando EJEC-5 y P7 | sin marcadores; P5 de EJEC-5 + verificación de apertura; P7 de EJEC8; `ESPERADOS` sin B1 | `python3 -c ast.parse` + recorrido (M6) | HECHO (merge `9c3ef5cf`) |
+| H7.S1.M2 | `aportes`: `SERVICIO_GRUPOS` como alternativo en `consultarRecaudoDelPeriodo` + su prueba web | grupos 200/422, sin permiso 403 | `:servicios:aportes:webTest --tests '*RecaudoWebTest*'` | HECHO (`evidencia/h7-dirigidos.txt`: RecaudoWebTest 4/4) |
+| H7.S1.M3 | `grupos`: puerto + cliente HTTP `CuotasDelPeriodoPorHttp` (200/422 AP-CU21-05/otro) | tres niveles contra servidor HTTP de prueba | `:servicios:grupos:test --tests '*CuotasDelPeriodoPorHttp*'` | HECHO (CuotasDelPeriodoPorHttpTest 4/4) |
+| H7.S1.M4 | `grupos`: `ReconciliacionDeCuotas` (lotes, margen, plazo) + trabajo con ShedLock, MDC, métricas (`sin_cuotas` gauge, `reavisados`, `sin_respuesta`, último éxito); R8-19: sin respuesta → vuelta ERROR | hueco: periodo ABIERTO sin cuotas → re-aviso; con cuotas → nada; aportes caído → ERROR | `:servicios:grupos:integrationTest --tests '*CU21ReconciliacionDeCuotasTest*'` (rojo con la red de H6 / sin la clase → verde) | HECHO (rojo `evidencia/h7-rojo-hueco.txt` 2/4 FAIL → verde 4/4; disparador 3/3) |
+| H7.S1.M5 | Retirar la relectura de Kafka de `aportes` y ajustar CU-21 | sin clases ni pruebas de H6; `verificar_criterios` sin divergencias | `python3 scripts/verificar_criterios.py` | HECHO (5 clases/pruebas de H6 retiradas; `verificar_criterios.py` sin divergencias) |
+| H7.S1.M6 | Escenario en el stack real: permiso quitado + `kafka-delete-records` del aviso | 0 cuotas y aviso borrado → reconciliación → 3 cuotas, 1 generación | `evidencia/h7-escenario-aviso-borrado.txt` | TODO |
+| H7.S1.M7 | Recorrido completo + CI + regresión | recorrido con `ESPERADOS`; «FALLOS: ninguno»; `--rerun-tasks` verde | salidas pegadas | TODO |
+| H7.S1.M8 | Reporte, push y aviso | rama publicada | `git ls-remote` | TODO |
