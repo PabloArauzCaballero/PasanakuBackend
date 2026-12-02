@@ -1,6 +1,6 @@
 # Reporte — EJEC-15 · portal backoffice al step-up v2 (B-59)
 
-> **AVANCE: 8 / 11 — 72,7 %.** Todo lo HECHO está verificado **contra dobles** de identidad 1.1.0, núcleo 1.7.0 y entregas 2.5 (EJEC-13/EJEC-10 sin integrar). P-25, P-12 y los actos de gobierno quedan TODO.
+> **AVANCE: 9 / 15 — 60,0 %.** Relevo e: merge `--no-ff` de nice-mayer (`393c64bc7`, trae EJEC-13 identidad 1.1.0 y EJEC-14); el plan creció de 11 a 15 microtareas (H6 cliente real, gobierno partido en dominio+diálogo, P-25 partido en dominio+pantalla+visual). En curso: H5.S1.M3 (gobierno, contrato REAL). P-12 sigue `DECISION_REQUIRED`.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec15-portal-stepup-v2`
 - Peldaño de evidencia alcanzado: `VERIFIED` **contra doble** en la UI (E2E con navegador real, red y consola vigiladas, capturas 3 viewports × 2 temas inspeccionadas) para retiro y mesa de entrega; **sin** integración con los servicios reales (regla 65: el doble sustituye la espera, no la verificación final). No es `REGRESSION_VERIFIED`: falta la corrida contra los servicios integrados. Sin prueba visual: `VERIFIED_FUNCTIONAL_ONLY` no alcanzado (ver No cubierto)
@@ -15,6 +15,7 @@
 | H3.S1.M2 | Pasos de la mesa: autorizar y emitir traen la entrega del servidor (cuatro estados en `ap-entrega-a-firmar`, neto en el diálogo de confirmación), piden el código (`ap-campo-de-firma`) y firman atado a entrega + neto; el cuerpo de autorizar es `{ evidenciaMfa }` y el de emitir suma `evidenciaMfa`; AP-CU22-14 al código; 503 AP-CU22-20 no firma | `yarn ng test --include='src/app/rutas/operacion/entregas/**/*.spec.ts' --reporters=verbose` · `yarn typecheck` · `yarn lint` | PASS 37/37 (5 archivos, incl. a11y axe de la mesa) · typecheck y lint exit 0 · `evidencia/h3-pasos-mesa.txt`, `evidencia/h3-typecheck-lint.txt` |
 | H4.S1.M1 | Typecheck y lint del backoffice | `yarn typecheck` · `yarn lint` | exit 0 / «TODO OK» · `evidencia/h4-typecheck-lint-final.txt` |
 | H4.S1.M2 | Suite completa del backoffice | `yarn test:front` · `yarn test:a11y` | 1507/1507 y 102/102 · `evidencia/h4-test-front.txt`, `h4-test-a11y.txt`; tras el rótulo visible, 179/179 en las áreas tocadas (`h5-unitarias-tocadas.txt`) |
+| H6.S1.M1 | Cliente generado de identidad 1.1.0 (real, EJEC-13 integrado) en lugar del espejo `ContratoV2Pendiente` | `yarn typecheck` · `yarn ng test --include=src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts` | EXIT=0 · PASS 16/16 · `evidencia/h6-cliente-real-identidad.txt` |
 | H4.S2.M1 | E2E dirigido + prueba visual: retiro (falta código, confirmación con neto, registrada, evidencia rechazada) y mesa (confirmación con neto, orden emitida, evidencia rechazada, entrega no disponible) | `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers CI=1 yarn playwright test e2e/mesa-de-entrega.e2e.ts e2e/retiro-aprobacion.e2e.ts --trace off --retries 0` | 9/9 con `afirmarRed` (sin 4xx/5xx ni errores de consola no declarados) · `evidencia/h5-e2e-retiro-y-mesa.txt` · capturas inspeccionadas en `capturas-b59-retiro/` y `capturas-b59-mesa/` |
 
 ## A medias

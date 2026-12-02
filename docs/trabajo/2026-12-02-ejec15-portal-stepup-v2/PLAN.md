@@ -1,7 +1,7 @@
 # Plan — EJEC-15 · el portal (backoffice) migra sus aprobaciones de dinero al step-up v2 (B-59)
 
 - Fecha: 2026-12-02 · Repos afectados: PasanakuBackend (solo `apps/backoffice`; clientes generados por Gradle, sin commitear)
-- Rama: `claude/mvp-ejec15-portal-stepup-v2` (desde `origin/claude/nice-mayer-29szbv` @58aba890) · Predecesor: B-59 del
+- Rama: `claude/mvp-ejec15-portal-stepup-v2` (desde `origin/claude/nice-mayer-29szbv` @58aba890; relevo e: merge `--no-ff` de nice-mayer `8a1a6ba4f` → `393c64bc7`, trae EJEC-13 identidad 1.1.0 y EJEC-14 garantia 1.3.1) · Predecesor: B-59 del
   INVENTARIO de `docs/trabajo/2026-12-01-mvp-ciclo-central/`
 - Resultado observable: una operadora con `RETIRO_APROBAR` que aprueba o rechaza un retiro en el portal escribe su código
   TOTP en la misma pantalla; el portal pide a identidad un desafío **atado** (`audiencia` + `acto` + `recurso` + `monto` +
@@ -76,9 +76,17 @@ la operación lleva `evidenciaMfa`.
 ## H5 — Lo que B-59 pide y esta sesión no pudo cerrar (agregado al plan, regla 20.6.6)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | P-25: pantalla de verificación de cuenta destino por operador con step-up v2 | operador firma `VERIFICAR_CUENTA_DESTINO` sobre la cuenta y la verifica | spec de pantalla 3 niveles | TODO — el contrato no está publicado: el acto `VERIFICAR_CUENTA_DESTINO` no está en el enum de `identidad.yaml` 1.1.0 y el cuerpo de `POST /cuentas-bancarias/{cuentaId}/verificacion-operador` no existe (EJEC-10 H14.S3.M2/M4 en TODO). Simular inventando el cuerpo violaría la regla 00.1.3; se destraba cuando EJEC-10 publique entregas 2.8.0 y EJEC-13 agregue el acto |
-| H5.S1.M2 | P-12: resolución de descargos por CUMPLIMIENTO desde el backoffice | Cumplimiento resuelve un descargo presentado | spec de pantalla | TODO — `DECISION_REQUIRED` (coordinadora/Pablo): el contrato de EJEC-14 (`garantia.yaml` 1.3.1) no exige step-up y no hay acto v2 para descargos; no hay nada que migrar. Una pantalla nueva es otro ítem; confirmar si debe exigir step-up |
-| H5.S1.M3 | Los 19 actos de gobierno de identidad (`ap-dialogo-de-acto`) al step-up v2 (`aportaya-identidad` + acto + recurso) | cada acto abre el desafío con su acto y recurso | specs de sistemas | TODO — fuera del lote de esta sesión (aprobaciones de dinero); `FirmaAtada`/`paso-de-seguridad-v2` ya sirven de base (falta la variante sin monto) |
+| H5.S1.M1 | P-25 dominio: `verificarCuentaPorOperador` (entregas 2.9.1 de EJEC-10, sin integrar) firmado con step-up v2 `VERIFICAR_CUENTA_DESTINO` (aud `aportaya-entregas`, recurso = cuenta, SIN monto) e `Idempotency-Key`; errores AP-CU18-* a su campo | spec 3 niveles verde: correcto (cuerpo exacto del desafío y de la decisión), límite (motivo de 10 y 300, reintento 200 `esNueva=false`), inválido (motivo 9, cuenta no uuid → sin red; 422 AP-CU18-09 → código; 403 AP-CU18-15; 409 AP-CU18-16) | `ng test --include=src/app/rutas/operacion/cuentas-destino/dominio/*.spec.ts` | TODO — contra DOBLE: contrato leído de `origin/claude/mvp-ejec10-entregas-stepup` (entregas 2.9.1) + acto `VERIFICAR_CUENTA_DESTINO` que identidad 1.1.0 integrada todavía no tiene en el enum (EJEC-13) |
+| H5.S1.M5 | P-25 pantalla `operacion/cuentas-destino/verificacion` (permiso `VERIFICACION_RESOLVER`): cuenta, decisión, motivo, código; sin doble envío; errores al campo | specs de pantalla y a11y verdes | `ng test --include='src/app/rutas/operacion/cuentas-destino/**/*.spec.ts'` | TODO |
+| H5.S1.M6 | P-25 E2E dirigido + prueba visual (390/768/1440 × claro/oscuro, red y consola vigiladas) | E2E verde y capturas inspeccionadas | `yarn playwright test e2e/verificacion-cuenta-destino.e2e.ts --trace off` | TODO |
+| H5.S1.M2 | P-12: resolución de descargos por CUMPLIMIENTO desde el backoffice | Cumplimiento resuelve un descargo presentado | spec de pantalla | TODO · `DECISION_REQUIRED` — EJEC-14 ya integrado (garantia 1.3.1): `POST /incumplimientos/{id}/descargo/resolucion` existe, pero el contrato **no tiene ninguna lectura** del expediente ni del descargo (solo POST). Una pantalla que resuelve sin poder leer el argumento y la evidencia del descargo decide a ciegas (debido proceso, regla 91.4); inventar el GET viola 00.1.3. Tampoco exige step-up. Decidir (coordinadora/Pablo/EJEC-14): publicar la lectura y si exige step-up |
+| H5.S1.M3 | Actos de gobierno, dominio: `AtaduraDeGobierno` (aud `aportaya-identidad`, acto del enum real 1.1.0, recurso uuid salvo las altas, sin monto) en `paso-de-seguridad-v2` | spec 3 niveles verde: correcto (cuerpo exacto con y sin recurso), límite (alta sin recurso; recurso en mayúsculas → minúsculas), inválido (alta con recurso, acto con recurso sin recurso, acto de dinero como gobierno → sin red; 422 AP-CU04-12) | `ng test --include=src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts` | TODO — contrato REAL integrado (identidad 1.1.0, EJEC-13) |
+| H5.S1.M4 | Los 12 usos de `ap-dialogo-de-acto` (19 actos) pasan su `atadura` y el diálogo abre el desafío v2 | cada acto abre el desafío con su acto y su recurso | `ng test --include='src/app/rutas/{sistemas,cumplimiento}/**/*.spec.ts'` | TODO |
+
+## H6 — Integración del cliente real (agregado al plan, regla 20.6.6)
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | Al integrar EJEC-13 (merge de nice-mayer `8a1a6ba4f`), el cliente generado de identidad trae los campos v2: se borra el espejo `ContratoV2Pendiente` y el cuerpo usa los enums generados | typecheck exit 0 y spec del step-up v2 verde | `yarn typecheck` · `ng test --include=src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts` | HECHO (`evidencia/h6-cliente-real-identidad.txt`: typecheck EXIT=0, 16/16) |
 
 ## Desvíos registrados
 - H2.S1.M2: para cumplir el tope de 200 líneas del verificador se extrajo `sistemas/dominio/firma-atada.ts` (estado de la

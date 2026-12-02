@@ -1,7 +1,13 @@
 import { HttpClient } from '@angular/common/http'
 import { inject } from '@angular/core'
 import { map, switchMap, throwError, type Observable } from 'rxjs'
-import { EntradaDesafioDeStepUpPropositoEnum, type EntradaDesafioDeStepUp } from 'clientes/angular/identidad/model/entradaDesafioDeStepUp'
+import {
+  EntradaDesafioDeStepUpActoEnum as Acto,
+  EntradaDesafioDeStepUpAudienciaEnum as Audiencia,
+  EntradaDesafioDeStepUpMonedaEnum as Moneda,
+  EntradaDesafioDeStepUpPropositoEnum,
+  type EntradaDesafioDeStepUp,
+} from 'clientes/angular/identidad/model/entradaDesafioDeStepUp'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../nucleo/idempotencia.interceptor'
 
@@ -11,21 +17,13 @@ import { contextoIdempotente } from '../../../nucleo/idempotencia.interceptor'
  * cual en la evidencia y el servicio que ejecuta los compara contra su pedido real (otra orden, otro monto u otro acto →
  * rechazo). Contrato: `identidad.yaml` 1.1.0 (`EntradaDesafioDeStepUp`, EJEC-13) y `step-up-jwt.md` §v2.
  *
- * DOBLE DECLARADO (regla 65): en esta rama el cliente generado todavía es el de `identidad.yaml` 1.0.0 (solo
- * `proposito`). `ContratoV2Pendiente` es el espejo de los campos que agrega 1.1.0 —sin inventar ninguno— y se borra
- * cuando EJEC-13 se integre y el cliente regenerado los traiga: entonces `EntradaDesafioV2` queda igual al generado.
+ * Tipado con el cliente GENERADO de `identidad.yaml` 1.1.0 (EJEC-13 integrado en nice-mayer `8a1a6ba4f`): el espejo
+ * `ContratoV2Pendiente` que lo sustituía mientras EJEC-13 no estaba integrado se borró (H6.S1.M1).
  */
-type ContratoV2Pendiente = {
-  audiencia?: AudienciaDeStepUp
-  acto?: ActoDeDinero
-  recurso?: string
-  monto?: string
-  moneda?: MonedaDeStepUp
-}
-export type EntradaDesafioV2 = EntradaDesafioDeStepUp & ContratoV2Pendiente
+export type EntradaDesafioV2 = EntradaDesafioDeStepUp
 
 export type AudienciaDeStepUp = 'aportaya-entregas' | 'aportaya-nucleo-financiero'
-export type MonedaDeStepUp = 'BOB' | 'USD'
+export type MonedaDeStepUp = `${Moneda}`
 
 /** Los actos de dinero del enum de 1.1.0 y el servicio que los ejecuta (su `aud`). Los de gobierno no van por acá. */
 export const AUDIENCIA_DEL_ACTO = {
@@ -34,7 +32,7 @@ export const AUDIENCIA_DEL_ACTO = {
   ANULAR_DESEMBOLSO: 'aportaya-entregas',
   APROBAR_RETIRO: 'aportaya-nucleo-financiero',
   RECHAZAR_RETIRO: 'aportaya-nucleo-financiero',
-} as const satisfies Record<string, AudienciaDeStepUp>
+} as const satisfies Partial<Record<`${Acto}`, `${Audiencia}`>>
 export type ActoDeDinero = keyof typeof AUDIENCIA_DEL_ACTO
 
 /** Lo que se firma: el acto, sobre qué recurso y por cuánto. La audiencia sale del acto, nunca la elige la pantalla. */
@@ -62,9 +60,20 @@ export function problemaDeAtadura(a: AtaduraDeDinero): AtaduraInvalida['motivo']
   return null
 }
 
-/** El cuerpo exacto del desafío v2. El recurso viaja en minúsculas: es el mismo uuid que la operación lleva en la ruta. */
+/**
+ * El cuerpo exacto del desafío v2. El recurso viaja en minúsculas: es el mismo uuid que la operación lleva en la ruta.
+ * Los `as` convierten el literal al enum generado de igual valor: `satisfies` arriba garantiza que el acto y su audiencia
+ * son valores del enum real de 1.1.0.
+ */
 export function cuerpoDelDesafio(a: AtaduraDeDinero): EntradaDesafioV2 {
-  return { proposito: EntradaDesafioDeStepUpPropositoEnum.Admin, audiencia: AUDIENCIA_DEL_ACTO[a.acto], acto: a.acto, recurso: a.recurso.toLowerCase(), monto: a.monto, moneda: a.moneda }
+  return {
+    proposito: EntradaDesafioDeStepUpPropositoEnum.Admin,
+    audiencia: AUDIENCIA_DEL_ACTO[a.acto] as Audiencia,
+    acto: a.acto as Acto,
+    recurso: a.recurso.toLowerCase(),
+    monto: a.monto,
+    moneda: a.moneda as Moneda,
+  }
 }
 
 type SalidaDesafio = { desafioId: string; expiraEn: string }
