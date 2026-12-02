@@ -127,7 +127,7 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
     }
 
     @Test
-    @DisplayName("límite · sin titular que comprobar (CU-66): el perdedor recibe AP-CU64-01 y el cupo queda con el "
+    @DisplayName("concurrencia sin titular que comprobar (CU-66): el perdedor recibe AP-CU64-01 y el cupo queda con el "
             + "ganador")
     void sinTitularQueComprobar() throws Exception {
         Escenario e = escenarioConTurno();
@@ -146,7 +146,7 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
     }
 
     @Test
-    @DisplayName("inválido · uno después del otro: el segundo, con su acuerdo todavía APROBADO, se rechaza con "
+    @DisplayName("rechaza el segundo traspaso hecho después del primero: con su acuerdo todavía APROBADO, recibe "
             + "AP-CU64-06 porque el saliente ya no es titular")
     void secuencialTambienSeRechaza() throws Exception {
         Escenario e = escenarioConTurno();

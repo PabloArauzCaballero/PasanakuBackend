@@ -186,6 +186,12 @@ Entonces las versiones son 2 y 3 y la última lleva al segundo entrante
 Dado un grupo todavía sin iniciar
 Cuando se traspasa un cupo
 Entonces cambia el titular y no se publica ningún turno
+
+# R11H9-02 · dos traspasos simultáneos del mismo cupo: el cupo se bloquea y el UPDATE exige al saliente
+Dado un cupo con dos acuerdos aprobados para X y para Y
+Cuando su titular dispara los dos traspasos a la vez
+Entonces gana uno, el otro recibe AP-CU64-06
+Y queda 1 traspaso, 1 republicación y el perdedor sigue sin cupo
 ```
 
 La votación es sobre el cupo **y** la persona que entra (decisión 2026-10-30): una votación
