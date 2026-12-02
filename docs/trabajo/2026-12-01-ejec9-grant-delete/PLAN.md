@@ -42,7 +42,7 @@
 tablas borrables completan y los de tablas protegidas siguen rechazados con `42501`.
 **DoD:** inventario pegado · `generar_ddl.py` exit 0 · aplicar ×2 exit 0 · deriva 0 · tests dirigidos con rol
 real antes/después · `verificar_boveda.py` y `verificar_seguridad.py` exit 0.
-**Estado:** TODO
+**Estado:** HECHO (decisiones abiertas en REPORTE.md)
 
 ### H1.S1 — Inventario
 | ID | Microtarea | CA (binario) | DoD | Estado |
