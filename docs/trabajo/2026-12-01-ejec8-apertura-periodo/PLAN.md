@@ -273,3 +273,45 @@ el error literal).
 | H9.S2.M1 | Regresión `aportes` + `grupos` `--rerun-tasks` (incluye `integrationTest` y `check`) | BUILD SUCCESSFUL | `./gradlew --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:aportes:integrationTest :servicios:aportes:check` | HECHO (1.ª corrida `evidencia/h9-regresion-1.txt` FAIL: `testBarrido` tamaño de archivo, `ObligacionRepositorio.java` 305 líneas por H9.S1.M3 → PRODUCT_BUG propio, método movido a `ReversaDePagoRepositorio`; 2.ª corrida `evidencia/h9-regresion-2.txt` BUILD SUCCESSFUL, aportes 213+95+4+121, grupos 368+132+2+184, 0 fallos) |
 | H9.S2.M2 | Réplica `ci_pasos.sh` | «FALLOS: ninguno» | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | HECHO (1.ª corrida FAIL `6b verificar_seguridad`: `CU14ReversaDeAporteTest.java:55 — SQL concatenado` (TEST_BUG, spotless partió el literal) → bloque de texto; dirigidos re-corridos `h9-dirigidos-nube-3.txt` 8/8+8/8+3/3; 2.ª corrida `h9-ci-pasos.txt` «FALLOS: ninguno») |
 | H9.S2.M3 | Recorrido del ciclo en el stack real (incluye Reversa espejo exacto H8.S2.M1 y la cuota que vuelve a PENDIENTE) | recorrido rc=0 con Reversa PASS | `bash despliegue/ensayos/ciclo_central_stack.sh` + `python3 scripts/ciclo_central_recorrido.py` | HECHO (nube: stack 16/16 + nginx 200 `h9-stack-arranque.txt`; recorrido rc=0 `h9-recorrido.txt`: Reversa PASS espejo exacto, **P-22·cuota PASS** cuota=PENDIENTE, 1 pago REVERSADO, monto_pagado 0.00; re-entrega real por Kafka DUPLICADO / YA_REVERTIDO sin cambios `h9-stack-idempotencia.txt`) |
+
+## H10 — Quinta pasada de REV-8 (`origin/claude/mvp-rev8-apertura-periodo`, INFORME FAIL: R8-23, R8-24 Media; R8-25, R8-26 Baja)
+
+Relevo c de EJEC-8, sesión de nube 2026-12-02, sin interlocutor. Lote: solo `servicios/aportes` (+ su contrato y `sql/` de
+aportes si hiciera falta; no hizo falta tocar esquema).
+
+**Descubrimiento (hechos con ruta):**
+- CU-19 `solicitar` toma un advisory lock (pago+clave) y lee el estado del pago sin el candado de la obligación
+  (`CU19ReembolsarPago.java:105-119`); el INSERT de `reembolso` no tiene precondición (`PagoRepositorio.solicitarReembolso`).
+  `aprobar` ejecuta el reembolso (`ejecutarReembolso`) antes de bloquear la obligación y no vuelve a mirar el pago (`:188-199`).
+- CU-14 escribe la marca por transacción original antes de decidir (`CU14RevertirAporte.java:114`) y, si no aplica
+  (`OBLIGACION_INEXISTENTE`, `SIN_PAGO_QUE_COINCIDA`, `NO_REVERTIBLE`), solo queda un `WARN` en el consumidor
+  (`ConsumidorDeTransaccionesReversadasKafka.java:60-66`).
+- `comun.bitacora_evento` es append-only, encadenada por hash, con índices por `entidad`, `entidad_id` y `accion`
+  (`sql/30_indices/09_auditoria_reportes.sql:7-14`), y `accion` admite `RECHAZO` (`bitacora_evento.sql:30`). Sirve de rastro
+  durable y consultable sin tocar esquema. `aportes` ya tiene Micrometer (`build.gradle.kts:72`).
+
+**Decisión técnica (registrada):** R8-24 se registra en la bitácora (`entidad='transaccion_reversada'`,
+`entidad_id=transaccionOriginalId`, `accion='RECHAZO'`, `valor_nuevo` con `resultado`, `obligacionId`, `pagoId`, `eventoId`,
+`requiereRevision:true`), una sola vez por original (marca `aportes.transacciones-reversadas.no-aplicada`), sin importes ni
+datos de personas; más el contador `aportes.reversas{resultado}`. La marca por original pasa a escribirse **solo cuando la
+reversa se aplica**; la comprobación previa es de lectura bajo el candado de la obligación. Así un reverso no aplicado se puede
+reprocesar cuando operaciones destrabe la causa (p. ej., rechazar el reembolso).
+
+**CA:** Dado un pago ACREDITADO, cuando un reembolso CU-19 y una reversa CU-14 compiten, entonces gana exactamente uno: o el
+reembolso queda SOLICITADO y la reversa no se aplica (y queda registrada), o el pago queda REVERSADO y el reembolso se rechaza
+con AP-CU19-01; ninguna aprobación ejecuta un reembolso sobre un pago REVERSADO. Dado un reverso que no se aplica, entonces
+queda una fila consultable en la bitácora y nada más cambia; el mismo mensaje dos veces deja una sola fila.
+**DoD:** dirigidos `:servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*' --tests '*CU19*'` verdes contra
+Postgres real con `svc_aportes`; test de carrera real (dos transacciones, latches) rojo antes / verde después; regresión
+`aportes` `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno».
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H10.S1.M1 | Test de carrera R8-23 (dos transacciones con latches, en los dos órdenes) — rojo contra el código actual | el test falla en HEAD reproduciendo el reembolso sobre pago REVERSADO | `./gradlew :servicios:aportes:integrationTest --tests '*CU19CarreraConReversa*'` → FAIL en HEAD | TODO |
+| H10.S1.M2 | CU-19 `solicitar` bajo el candado de la obligación + INSERT con precondición del estado del pago; `aprobar` bloquea la obligación antes de ejecutar y el INSERT de ejecución exige pago vigente | carrera: solo uno gana en los dos órdenes; caminos CU-19 existentes sin cambio | mismo comando + `--tests '*CU19*'` → verde | TODO |
+| H10.S2.M1 | CU-14: marca por original solo al aplicar; no aplicada → fila en bitácora (una por original) + contador | correcto (REVERTIDO deja marca), límite (mismo mensaje ×2 → 1 fila; otro evento misma original no aplicada → 1 fila; reproceso tras destrabar → REVERTIDO), inválido (SIN_PAGO, NO_REVERTIBLE, OBLIGACION_INEXISTENTE → fila y nada más) | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` → verde | TODO |
+| H10.S3.M1 | R8-25 (Baja): emitir `aportes.aporte_revertido` por outbox en la reversa aplicada (sin consumidor; si avisa o recarga es DECISION_REQUIRED de Pablo) | REVERTIDO deja 1 fila en outbox; no aplicada, 0 | `--tests '*CU14ReversaDeAporte*'` → verde | TODO |
+| H10.S3.M2 | R8-26 (Baja): el productor también verifica el pacto `aportes-notificaciones-aporte-cobrado.json` | si el pacto no está en esta rama (vive en EJEC-12) → DESCARTADO en este lote, con razón | `git ls-files contratos/pactos | grep notificaciones-aporte-cobrado` | TODO |
+| H10.S4.M1 | Regresión `aportes` `--rerun-tasks` (test, integrationTest, webTest, testBarrido, check) | BUILD SUCCESSFUL | `./gradlew --continue --rerun-tasks :servicios:aportes:check :servicios:aportes:integrationTest` | TODO |
+| H10.S4.M2 | Réplica `ci_pasos.sh` | «FALLOS: ninguno» | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | TODO |
