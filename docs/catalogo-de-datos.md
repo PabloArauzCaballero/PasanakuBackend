@@ -2100,7 +2100,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 
 **Casos de uso que la nombran.** CU-46 Verificar el alcance de la licencia (`verificarAlcance`) · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo.licencia_regulatoria`. Reglas nombradas: `ck_sandbox_limites`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo.licencia_regulatoria`. Reglas nombradas: `ck_entorno_prueba_regulado_moneda`, `ck_sandbox_limites`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -2110,6 +2110,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 | `alcance` | JSONB | Atributo que representa alcance en el modelo de `entorno_prueba_regulado`. | JSONB, obligatoria. | NINGUNA |
 | `limite_usuarios` | INTEGER | Atributo que representa limite usuarios en el modelo de `entorno_prueba_regulado`. | INTEGER, opcional. | NINGUNA |
 | `limite_monto_operacion` | DECIMAL(16,2) | Atributo que representa limite monto operacion en el modelo de `entorno_prueba_regulado`. | DECIMAL(16,2), opcional, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `garantia_constituida` | DECIMAL(16,2) | Atributo que representa garantia constituida en el modelo de `entorno_prueba_regulado`. | DECIMAL(16,2), opcional. | NINGUNA |
 | `fecha_inicio` | DATE | Marca temporal o fecha de inicio en `entorno_prueba_regulado`. | DATE, obligatoria. | NINGUNA |
 | `fecha_fin` | DATE | Marca temporal o fecha de fin en `entorno_prueba_regulado`. | DATE, obligatoria. | NINGUNA |
@@ -2661,7 +2662,7 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 
 **Casos de uso que la nombran.** CU-33 Devolver comisión y emitir nota de crédito (`devolverComision`) · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-53 Elevar un reclamo a segunda instancia · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `auditoria.ticket_soporte`, `identidad.usuario`, `punto_reclamo`, `tarifas.devolucion_comision`. La referencian `instancia_reclamo`, `tarifas.devolucion_comision`. Reglas nombradas: `ck_reclamo_plazo`, `ck_reclamo_dias`, `uq_reclamo_codigo`, `ck_reclamo_prorroga`, `ck_reclamo_prorroga_extendida`, `ck_reclamo_reparacion`, `ck_reclamo_conservacion`, `ix_reclamo_vencidos`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `auditoria.ticket_soporte`, `identidad.usuario`, `punto_reclamo`, `tarifas.devolucion_comision`. La referencian `instancia_reclamo`, `tarifas.devolucion_comision`. Reglas nombradas: `ck_reclamo_cliente_moneda`, `ck_reclamo_plazo`, `ck_reclamo_dias`, `uq_reclamo_codigo`, `ck_reclamo_prorroga`, `ck_reclamo_prorroga_extendida`, `ck_reclamo_reparacion`, `ck_reclamo_conservacion`, `ix_reclamo_vencidos`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -2675,6 +2676,7 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 | `categoria` | VARCHAR(30) | Atributo que representa categoria en el modelo de `reclamo_cliente`. | VARCHAR(30), obligatoria, índice b-tree. | NINGUNA |
 | `producto` | VARCHAR(30) | Atributo que representa producto en el modelo de `reclamo_cliente`. | VARCHAR(30), obligatoria. | NINGUNA |
 | `monto_reclamado` | DECIMAL(14,2) | Importe monetario correspondiente a reclamado en `reclamo_cliente`. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `descripcion` | TEXT | Detalle descriptivo que explica el contenido, propósito o contexto de la entidad. | TEXT, obligatoria. | NINGUNA |
 | `canal_ingreso` | VARCHAR(15) | Atributo que representa canal ingreso en el modelo de `reclamo_cliente`. | VARCHAR(15), obligatoria. | NINGUNA |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
@@ -2780,7 +2782,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Casos de uso que la nombran.** CU-43 Remitir los reportes mensuales a la UIF · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`)
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo_reporte_regulatorio`, `identidad.usuario`. La referencian `envio_regulatorio`, `registro_operacion_relevante`. Reglas nombradas: `ck_reporte_en_cero`, `uq_reporte_catalogo_periodo`, `ck_reporte_segregacion`, `ix_reporte_vencidos`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo_reporte_regulatorio`, `identidad.usuario`. La referencian `envio_regulatorio`, `registro_operacion_relevante`. Reglas nombradas: `ck_reporte_regulatorio_moneda`, `ck_reporte_en_cero`, `uq_reporte_catalogo_periodo`, `ck_reporte_segregacion`, `ix_reporte_vencidos`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -2795,6 +2797,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `cantidad_registros` | INTEGER | Atributo que representa cantidad registros en el modelo de `reporte_regulatorio`. | INTEGER, obligatoria. | NINGUNA |
 | `reporte_en_cero` | BOOLEAN | Atributo que representa reporte en cero en el modelo de `reporte_regulatorio`. | BOOLEAN, obligatoria. | NINGUNA |
 | `monto_total` | DECIMAL(18,2) | Importe monetario correspondiente a total en `reporte_regulatorio`. | DECIMAL(18,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `url_archivo` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a archivo. | VARCHAR(255), opcional. | NINGUNA |
 | `hash_archivo` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de archivo. | VARCHAR(64), opcional, sensibilidad derivado. | DERIVADO |
 | `fecha_limite` | DATE | Marca temporal o fecha de limite en `reporte_regulatorio`. | DATE, obligatoria, índice b-tree. | NINGUNA |
@@ -9155,7 +9158,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`) · CU-91 Firmar y rescindir el contrato de organizador (`firmarContrato`, `rescindirContrato`, `firmarHabilitacionBasica`, `emitirContrato`) · CU-92 Evaluar el desempeño del organizador (`evaluarDesempeno`) · CU-110 Dar de alta un anunciante y su cuenta publicitaria (`darDeAltaAnunciante`, `postularSocioComercial`, `verificarSocioComercial`)
 
-**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `capacitacion_organizador`, `contrato_organizador`, `evaluacion_desempeno`, `grupos.grupo`, `publicidad.anunciante`, `sancion_organizador`.
+**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `capacitacion_organizador`, `contrato_organizador`, `evaluacion_desempeno`, `grupos.grupo`, `publicidad.anunciante`, `sancion_organizador`. Reglas nombradas: `ck_organizador_moneda`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9168,6 +9171,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `grupos_activos` | SMALLINT | Atributo que representa grupos activos en el modelo de `organizador`. | SMALLINT, obligatoria. | NINGUNA |
 | `grupos_historicos` | SMALLINT | Atributo que representa grupos historicos en el modelo de `organizador`. | SMALLINT, obligatoria. | NINGUNA |
 | `monto_administrado_actual` | DECIMAL(16,2) | Importe monetario correspondiente a administrado actual en `organizador`. | DECIMAL(16,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `calificacion_promedio` | DECIMAL(3,2) | Atributo que representa calificacion promedio en el modelo de `organizador`. | DECIMAL(3,2), obligatoria. | NINGUNA |
 | `indice_morosidad_cartera` | DECIMAL(5,2) | Atributo que representa indice morosidad cartera en el modelo de `organizador`. | DECIMAL(5,2), obligatoria. | NINGUNA |
 | `fecha_postulacion` | TIMESTAMPTZ | Marca temporal o fecha de postulacion en `organizador`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
@@ -10253,7 +10257,7 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 
 **Casos de uso que la nombran.** CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-98 Publicar el tablero de indicadores (`publicarTablero`, `listarEndpointsDelDia`)
 
-**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `nucleo_financiero.asiento_contable`. La referencian `costo_proveedor_operacion`.
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `nucleo_financiero.asiento_contable`. La referencian `costo_proveedor_operacion`. Reglas nombradas: `ck_liquidacion_ingresos_moneda`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10269,6 +10273,7 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 | `total_impuestos` | DECIMAL(16,2) | Importe monetario correspondiente a impuestos en `liquidacion_ingresos`. | DECIMAL(16,2), obligatoria. | NINGUNA |
 | `total_costo_proveedores` | DECIMAL(16,2) | Importe monetario correspondiente a costo proveedores en `liquidacion_ingresos`. | DECIMAL(16,2), obligatoria. | NINGUNA |
 | `ingreso_neto` | DECIMAL(16,2) | Atributo que representa ingreso neto en el modelo de `liquidacion_ingresos`. | DECIMAL(16,2), obligatoria, calculada por la base, no se escribe. | NINGUNA |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `cantidad_operaciones` | INTEGER | Atributo que representa cantidad operaciones en el modelo de `liquidacion_ingresos`. | INTEGER, obligatoria. | NINGUNA |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `asiento_contable_id` | UUID | Referencia al asiento de partida doble que respalda el movimiento financiero. | UUID, opcional, referencia a `asiento_contable`. | NINGUNA |
