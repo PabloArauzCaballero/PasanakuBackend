@@ -1,4 +1,4 @@
-# HEAD=5bdac084 · arbol limpio: 0 archivos modificados
+# HEAD=678ecdac · arbol limpio: 0 archivos modificados · corrida 2 (tras 194->195)
 === 5 · generar_ddl.py deja diff vacio
 $ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/
 sql/ generado: 363 tablas · 729 claves foráneas · 832 índices · 579 CHECK
@@ -8,14 +8,14 @@ exit=0
 === 6 · verificar_boveda.py
 $ python3 scripts/verificar_boveda.py
 
-1 FALLAS
-exit=1
+TODO OK
+exit=0
 
 === 6b · verificar_seguridad.py
 $ python3 scripts/verificar_seguridad.py
 
-1 FALLAS
-exit=1
+TODO OK · 7 aviso(s)
+exit=0
 
 === 6c · verificar_carriles.py
 $ python3 scripts/verificar_carriles.py
@@ -87,4 +87,4 @@ $ python3 scripts/verificar_contratos_limites.py
 Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
 exit=0
 
-FALLOS: [6 · verificar_boveda.py] [6b · verificar_seguridad.py]
+FALLOS: ninguno
