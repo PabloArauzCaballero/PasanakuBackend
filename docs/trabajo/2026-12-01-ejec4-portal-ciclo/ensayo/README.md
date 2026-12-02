@@ -1,42 +1,41 @@
 # Ensayo local contra el backend real (EJEC-4)
 
-Reproduce las pruebas `apps/backoffice/e2e-real/{mesa-de-entrega,recorrido-del-ciclo}.real.ts` en una máquina con Docker,
-Java 21, Python 3 (`pip install argon2-cffi cryptography`) y Node 22 + yarn 4. **Base local descartable**: los scripts
-escriben datos sintéticos en ella. Ningún secreto vive en el repo: claves y semillas TOTP se generan en `$ENSAYO_DIR`
-(por defecto `/tmp/ensayo-ejec4`).
+Reproduce `apps/backoffice/e2e-real/{mesa-de-entrega,recorrido-del-ciclo}.real.ts`. Necesita Docker (daemon corriendo),
+Java 21, Python 3 con `argon2-cffi` y `cryptography`, Node 22 y yarn 4 con `yarn install` hecho. Escribe datos
+SINTÉTICOS en una base **local descartable**. Ningún secreto vive en el repo: claves y semillas TOTP se generan en
+`$ENSAYO_DIR` (por defecto `/tmp/ensayo-ejec4`).
+
+Desde la raíz del repo:
 
 ```bash
 export ENSAYO_DIR=/tmp/ensayo-ejec4
-# 1 · Infraestructura (Docker Hub puede dar 429: usar mirror.gcr.io/library/postgres:16 y mirror.gcr.io/confluentinc/cp-kafka:7.7.1)
-docker compose -f despliegue/compose/base.yml up -d --wait postgres
-docker exec -i aportaya-postgres psql -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -q -f /repo/sql/aplicar.sql
-python3 scripts/generar_semillas.py
-docker exec -i aportaya-postgres psql -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -q -f /repo/sql/60_semillas/sembrar.sql
-docker exec -i aportaya-postgres psql -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -q -f /repo/sql/61_dev/sembrar_dev.sql
-#   Kafka en 127.0.0.1:9092 (KRaft, un nodo, auto-creación de temas) y el tema aportaya.identidad.revocacion creado.
-python3 scripts/generar_compose.py   # entorno local de cada servicio (despliegue/compose/servicios.yml)
+E=docs/trabajo/2026-12-01-ejec4-portal-ciclo/ensayo
 
-# 2 · Cuentas sintéticas (idempotente): 4 operadores con TOTP nuevo y la cuenta de servicio de entregas
-cd docs/trabajo/2026-12-01-ejec4-portal-ciclo/ensayo
-python3 operadores.py && python3 cuenta_servicio.py
+# 1 · Postgres + esquema + semillas, Kafka PUBLICADO en 127.0.0.1:9092 con aportaya.identidad.revocacion,
+#     cuentas sintéticas, los 8 servicios (bootJar si falta) y el proxy por prefijo. Idempotente.
+bash $E/levantar.sh
 
-# 3 · Servicios (./gradlew :servicios:<svc>:bootJar antes)
-for s in identidad aportes cumplimiento organizador grupos nucleo-financiero auditoria; do python3 lanzar.py $s; done
-S=$ENSAYO_DIR/servicio.json; python3 lanzar.py entregas APORTAYA_CUENTAS_ENFRIAMIENTO=PT4M \
-  ENTREGAS_SERVICIO_TELEFONO=$(jq -r .telefono $S) ENTREGAS_SERVICIO_CLAVE=$(jq -r .clave $S) ENTREGAS_SERVICIO_TOTP_SEMILLA=$(jq -r .semilla $S)
+# 2 · Portal (en otra terminal o en segundo plano) con ese proxy, sin gateway ni NGINX.
+yarn workspace @aportaya/backoffice ng serve --port 4300 --host 127.0.0.1 --proxy-config $ENSAYO_DIR/proxy.json &
 
-# 4 · Portal con proxy por prefijo (sin gateway) y turno preparado (idempotente)
-python3 generar_proxy.py
-(cd ../../../../apps/backoffice && yarn ng serve --port 4300 --host 127.0.0.1 --proxy-config $ENSAYO_DIR/proxy.json) &
-python3 preparar_turno.py
+# 3 · Turno del grupo demo (GRP-DEMO-01): fondeo de los periodos 2 y 3 y verificación de la cuenta del beneficiario.
+(cd $E && python3 preparar_turno.py)
 
-# 5 · Pruebas reales
-eval "$(python3 entorno.py)"
-cd ../../../../apps/backoffice
-yarn playwright test -c playwright.real.config.ts mesa-de-entrega -g "C ·|D ·" --trace off
+# 4 · Variables OP_* y MESA_* (ids derivados de la base por claves naturales) y pruebas.
+eval "$(cd $E && python3 entorno.py)"
+cd apps/backoffice
+yarn playwright test -c playwright.real.config.ts mesa-de-entrega --trace off      # A → B → C → D, en serie
 yarn playwright test -c playwright.real.config.ts recorrido-del-ciclo --trace off
 ```
 
-`A ·` y `B ·` necesitan un turno **sin autorizar** con obligaciones y pagos (no hay otro en las semillas): ver REPORTE,
-«A medias». Los ids salen de la base por claves naturales (`GRP-DEMO-01`, número de periodo, `USR000002`,
-`ACH_INTERBANCARIA`), porque las semillas los generan al sembrar.
+**Sobre una base que ya pasó por A y B** (la entrega del periodo 2 ya está autorizada y con su orden), solo C y D se
+repiten. Si la base es nueva y querés correr solo C y D, primero `python3 preparar_turno.py --para-reejecutar`: deja la
+entrega AUTORIZADA y con su orden, que es el estado que esperan D08 y C.
+
+```bash
+yarn playwright test -c playwright.real.config.ts mesa-de-entrega -g "C ·|D ·" --trace off
+```
+
+Si algo da 401 en todas las pantallas, Kafka no está publicado en el host o falta el tema de revocaciones: el validador
+de revocaciones de cada servicio falla cerrado. `levantar.sh` los crea; revisar `docker ps` y los logs de
+`$ENSAYO_DIR/logs/`.

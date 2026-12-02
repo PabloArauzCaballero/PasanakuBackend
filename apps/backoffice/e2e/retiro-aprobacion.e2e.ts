@@ -66,7 +66,7 @@ test('correcto: por enlace directo se ve lo que se decide y se confirma con el n
   await dialogo.getByRole('button', { name: 'Autorizar el retiro' }).click()
   await expect(page.getByText('Registrado: la orden quedó autorizada')).toBeVisible()
   expect(estado.aprobaciones).toBe(1)
-  afirmarRed(estado.red, [])
+  await afirmarRed(estado.red, [])
 })
 
 test('inválido: una orden que ya no está en revisión no se puede decidir', async ({ page }) => {
@@ -77,14 +77,14 @@ test('inválido: una orden que ya no está en revisión no se puede decidir', as
   await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(estado.aprobaciones).toBe(0)
   await capturar(page, 'r3-no-esta-en-revision')
-  afirmarRed(estado.red, [])
+  await afirmarRed(estado.red, [])
 })
 
 test('límite: la orden en la última página se encuentra siguiendo el cursor', async ({ page }) => {
   const otra = (n: number) => ({ ...FILA, ordenRetiroId: U(100 + n) })
   const estado = await abrir(page, (despuesDeId) => (despuesDeId ? { items: [FILA], proximoFecha: null, proximoId: null } : { items: [otra(1)], proximoFecha: '2026-12-01T13:00:00Z', proximoId: U(101) }))
   await expect(page.locator('ap-resumen-de-retiro').getByText('Bs 1.496,50')).toBeVisible()
-  afirmarRed(estado.red, [])
+  await afirmarRed(estado.red, [])
 })
 
 test('límite: una bandeja que no termina dentro del tope (10 páginas) no se da por inexistente: «no se pudo ubicar»', async ({ page }) => {
@@ -99,5 +99,5 @@ test('límite: una bandeja que no termina dentro del tope (10 páginas) no se da
   // La pantalla recorrió las páginas 1..10 (cursores 101..109) y no pidió la 11 (cursor 110).
   expect(cursores.filter(Boolean)).toEqual([...Array(9).keys()].map((i) => U(101 + i)))
   await capturar(page, 'r4-no-se-pudo-ubicar')
-  afirmarRed(sinFin.red, [])
+  await afirmarRed(sinFin.red, [])
 })

@@ -49,6 +49,6 @@ for (const grupo of RECORRIDO) {
       await capturar3x2(page, CAPTURAS, p.nombre)
       console.log(`${p.ruta} · respuestas >= 400 hasta acá: ${JSON.stringify(red.respuestas)}`)
     }
-    afirmarRed(red, INGRESO_REAL)
+    await afirmarRed(red, INGRESO_REAL)
   })
 }

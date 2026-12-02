@@ -49,7 +49,7 @@ type Id = (typeof IDS)[number]
             <ap-campo [etiqueta]="t.campos[id]" [ayuda]="c.uuidAyuda" [error]="errorDe(id)" [deshabilitado]="envio.bloqueado()" [valor]="valores[id]()" (valorChange)="escribir(id, $event)" autocompletar="off" />
           }
         </div>
-        <ap-campo [etiqueta]="t.glosa" [ayuda]="t.glosaAyuda" [error]="errorDe('glosa')" [deshabilitado]="envio.bloqueado()" [(valor)]="glosa" />
+        <ap-campo [etiqueta]="t.glosa" [ayuda]="t.glosaAyuda" [error]="errorDe('glosa')" [deshabilitado]="envio.bloqueado()" [valor]="glosa()" (valorChange)="escribirGlosa($event)" />
         <div>
           <ap-casilla [deshabilitada]="envio.bloqueado()" [marcada]="retenido()" (marcadaChange)="marcar($event)">{{ t.retenido }}</ap-casilla>
           <p class="nota">{{ t.retenidoAyuda }}</p>
@@ -107,14 +107,25 @@ export class PasoOrden {
     return this.erroresLocales()[campo] || this.envio.erroresDelServidor()[campo] || ''
   }
 
+  /** R4-18 · al cambiar un campo, sus errores (del cliente y del servidor) ya no describen lo escrito. */
   protected escribir(id: Id, valor: string): void {
     this.valores[id].set(valor)
-    this.envio.olvidarError(id)
+    this.olvidar(id)
   }
 
   protected marcar(valor: boolean): void {
     this.retenido.set(valor)
-    this.envio.olvidarError('saldoRetenido')
+    this.olvidar('saldoRetenido')
+  }
+
+  protected escribirGlosa(valor: string): void {
+    this.glosa.set(valor)
+    this.olvidar('glosa')
+  }
+
+  private olvidar(campo: string): void {
+    this.erroresLocales.update((e) => ({ ...e, [campo]: '' }))
+    this.envio.olvidarError(campo)
   }
 
   protected revisar(): void {
