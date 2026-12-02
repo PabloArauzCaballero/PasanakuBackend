@@ -107,26 +107,39 @@ class CU71RechazosTest extends BaseDeTransparencia {
         var salida = transaccion.execute(t ->
                 puntajeCU.recalcular(new EntradaPuntaje(c.usuario(), mediciones(), List.of(), INDICADORES), c.ctx()));
 
+        // Se verifica al escribir: un puntaje nuevo sin sus partes no entra. Se cierra el vigente (lo unico que se le
+        // puede hacer, R-REP-02) y se escribe otro por 100 puntos mas, sin componentes.
         assertThat(rechazaAlConfirmar(
-                        "UPDATE transparencia.puntaje_reputacion SET puntaje = puntaje + 100 WHERE id = ?",
+                        """
+                        WITH cerrado AS (
+                            UPDATE transparencia.puntaje_reputacion SET vigente_hasta = now()
+                             WHERE id = ? RETURNING *)
+                        INSERT INTO transparencia.puntaje_reputacion
+                            (usuario_id, modelo_id, puntaje, nivel_confianza, indice_puntualidad,
+                             tasa_incumplimiento, grupos_completados, grupos_abandonados,
+                             incumplimientos_abiertos, antiguedad_meses, eventos_considerados,
+                             modelo_version, vigente_desde, calculado_en, proximo_recalculo_en)
+                        SELECT usuario_id, modelo_id, puntaje + 100, nivel_confianza, indice_puntualidad,
+                               tasa_incumplimiento, grupos_completados, grupos_abandonados,
+                               incumplimientos_abiertos, antiguedad_meses, eventos_considerados,
+                               modelo_version, now(), now(), now() + interval '30 days'
+                          FROM cerrado
+                        """,
                         salida.puntajeId()))
                 .contains("R-REP-03");
-        // HUECO H-3: tg_puntaje_cuadra es AFTER INSERT OR UPDATE **sobre
-        // puntaje_reputacion**, asi que borrar un componente no lo dispara: se puede
-        // recortar la explicacion y dejar el numero intacto. La regla se sostiene al
-        // escribir el puntaje, no despues. Se afirma lo que es cierto.
+        // Antes (HUECO H-3) se podia borrar un componente y recortar la explicacion dejando el numero intacto. Desde
+        // R9-08 el desglose es append-only: ni el dueño de la base lo toca.
         assertThat(rechazaAlConfirmar(
                         """
                         DELETE FROM transparencia.componente_score
                          WHERE puntaje_id = ? AND codigo_factor = 'MORA_ACUMULADA'
                         """,
                         salida.puntajeId()))
-                .isEmpty();
-        // Lo que si vuelve a verificarse es todo UPDATE del puntaje: tocar el total
-        // sin tocar sus partes se rechaza siempre.
+                .contains("R-AUD-01");
+        // Y el total ya escrito no se toca: del vigente solo se cierra la vigencia (R-REP-02, R9-08).
         assertThat(rechazaAlConfirmar(
                         "UPDATE transparencia.puntaje_reputacion SET puntaje = 1.00 WHERE id = ?", salida.puntajeId()))
-                .contains("R-REP-03");
+                .contains("R-REP-02");
     }
 
     @Test

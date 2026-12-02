@@ -320,6 +320,10 @@ APPEND_ONLY = {
     # R9-04 (B-08): la foto congelada del puntaje respalda un certificado (hash_contenido). El codigo solo la
     # INSERTA (SnapshotRepositorio.tomarSnapshot); retocarla con UPDATE la volveria una foto que miente.
     "snapshot_reputacion",
+    # R9-08: el desglose de cada puntaje es la unica copia de las mediciones con que se calculo (vienen del cuerpo
+    # HTTP de CU-71). El codigo solo lo INSERTA (ReputacionRepositorio.guardarPuntaje); retocarlo reescribe la
+    # explicacion del orden de cobro de su momento.
+    "componente_score",
     # GU-11 (lote B): el jti de la evidencia step-up de los actos de gobierno de accesos, una sola vez
     # entre replicas y reinicios (decision de Pablo 2026-11-24); un UPDATE o DELETE lo volveria reusable.
     "evidencia_step_up_consumida",

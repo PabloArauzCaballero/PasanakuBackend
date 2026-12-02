@@ -2524,6 +2524,28 @@ ALTER TABLE puntaje_reputacion
     tstzrange(vigente_desde, vigente_hasta, '[)') WITH &&
   );
 
+-- La historia del puntaje no se reescribe (R9-08). Un puntaje cerrado queda como se calculó; del vigente solo se
+-- puede fijar vigente_hasta, una vez (es lo único que hace el recálculo). Ningún rol de la app lo esquiva: lo
+-- rechaza la base, también con contexto de sistema o de soporte. El desglose (componente_score) es append-only.
+CREATE OR REPLACE FUNCTION fn_rep_historia_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-REP-02: un puntaje no se borra; el recálculo cierra su vigencia (puntaje %)', OLD.id;
+  END IF;
+  IF OLD.vigente_hasta IS NOT NULL THEN
+    RAISE EXCEPTION 'R-REP-02: el puntaje % ya cerró su vigencia; la historia no se reescribe', OLD.id;
+  END IF;
+  IF NEW.vigente_hasta IS NULL
+     OR (to_jsonb(NEW) - 'vigente_hasta') IS DISTINCT FROM (to_jsonb(OLD) - 'vigente_hasta') THEN
+    RAISE EXCEPTION 'R-REP-02: del puntaje vigente % solo se puede cerrar la vigencia', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_puntaje_historia_inmutable
+  BEFORE UPDATE OR DELETE ON puntaje_reputacion
+  FOR EACH ROW EXECUTE FUNCTION fn_rep_historia_inmutable();
+
 -- R-REP-03 · el total cuadra con sus componentes
 CREATE OR REPLACE FUNCTION fn_rep_validar_componentes() RETURNS trigger AS $$
 DECLARE v_suma NUMERIC(12,4);

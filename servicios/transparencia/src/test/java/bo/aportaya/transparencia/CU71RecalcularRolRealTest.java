@@ -192,4 +192,57 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
         assertThat(contarDe("SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", usuario))
                 .isEqualTo(2);
     }
+
+    /** El mensaje con que la base rechaza {@code sql} corrido con el rol del servicio y ese app.rol, o "" si lo acepta. */
+    private String comoServicioCon(String rol, String sql, UUID id) {
+        try {
+            transaccion.execute(t -> {
+                dsl.execute("SET LOCAL ROLE svc_transparencia");
+                dsl.execute("SELECT set_config('app.rol', ?, true)", rol);
+                dsl.execute(sql, id);
+                dsl.execute("SET CONSTRAINTS ALL IMMEDIATE");
+                t.setRollbackOnly();
+                return null;
+            });
+            return "";
+        } catch (RuntimeException e) {
+            return raizDe(e);
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "rls: R9-08 · Dado un puntaje recalculado · Cuando el sistema o soporte intentan reescribir el puntaje"
+                    + " cerrado, el vigente o el valor crudo de un componente con el rol real · Entonces la base lo"
+                    + " rechaza y la historia queda como se calculó")
+    void laHistoriaDelPuntajeNoSeReescribe() {
+        UUID usuario = usuarioConHistorial();
+        UUID cerrado = recalcularComoServicio(usuario, "18", operador());
+        UUID vigente = recalcularComoServicio(usuario, "12", operador());
+
+        for (String rol : new String[] {"sistema", "BACKOFFICE"}) {
+            assertThat(comoServicioCon(rol,
+                            "UPDATE transparencia.puntaje_reputacion SET nivel_confianza = 'EN_OBSERVACION', modelo_version = 'v9' WHERE id = ?",
+                            cerrado))
+                    .as(rol + " · puntaje cerrado")
+                    .contains("R-REP-02")
+                    .contains("ya cerró su vigencia");
+            assertThat(comoServicioCon(rol,
+                            "UPDATE transparencia.puntaje_reputacion SET modelo_version = 'v9' WHERE id = ?", vigente))
+                    .as(rol + " · puntaje vigente")
+                    .contains("solo se puede cerrar la vigencia");
+            assertThat(comoServicioCon(rol,
+                            "UPDATE transparencia.componente_score SET valor_crudo = 99 WHERE puntaje_id = ?", cerrado))
+                    .as(rol + " · componente")
+                    .contains("permission denied for table componente_score");
+        }
+        assertThat(contarDe(
+                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE id = ? AND modelo_version <> 'v9'",
+                        cerrado))
+                .isEqualTo(1);
+        assertThat(contarDe(
+                        "SELECT count(*)::int FROM transparencia.componente_score WHERE puntaje_id = ? AND valor_crudo = 99",
+                        cerrado))
+                .isZero();
+    }
 }
