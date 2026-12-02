@@ -169,3 +169,7 @@ clases=61 tests=316 failures=48   (todos de prueba: clase A 30, clase B 18; ver 
 - A5 (escenarios en CU-80) — confirmar con la orquestadora.
 - `rol_permiso` (DELETE o vigencia) — `DECISION_REQUIRED`, Pablo.
 - Idioma de CU-80 `es-BO`: decidido por coherencia con las 122 versiones sembradas.
+
+## Corrección posterior a la integración (verificar_seguridad.py)
+- La integración marcó `CU04TotpConRolRealTest.java:82/89` como "SQL concatenado" (prohibición 2 de `scripts/verificar_seguridad.py`): ya era parametrizado con `?`, pero partía el literal con `+`. Pasado a bloques de texto, sin concatenación.
+- Rojo sin el arreglo de `FactorTotpRepositorio` / verde con él, en modo por defecto, y los 15 pasos del script de CI de EJEC-7 con exit 0 (`FALLOS: ninguno`): `evidencia/ci-pasos-y-seguridad.txt`.
