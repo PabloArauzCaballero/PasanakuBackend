@@ -1,10 +1,13 @@
 import { HttpTestingController } from '@angular/common/http/testing'
 import { TestBed } from '@angular/core/testing'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ENTREGA, GW, prepararMesa, rechazo, texto, U } from './mesa.apoyo'
+import { asentar, CODIGO, ENTREGA, EVIDENCIA, firmarEntrega, GW, prepararMesa, rechazo, texto, U, vista } from './mesa.apoyo'
 import { PasoOrden } from './paso-orden'
 
-/** CU-28 orden de desembolso [UI contra HTTP simulado]: correcto, límite e inválido del contrato. */
+/**
+ * CU-28 orden de desembolso [UI contra HTTP simulado]: correcto, límite e inválido del contrato. B-59: la orden se firma
+ * con step-up v2 atado a la entrega y a su neto, **contra doble** de entregas 2.5 e identidad 1.1.0 (regla 65).
+ */
 describe('Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso', () => {
   let http: HttpTestingController
   beforeEach(() => {
@@ -21,19 +24,28 @@ describe('Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la or
       c['valores']['cuentaDestinoId'].set(U(21))
       c['glosa'].set('Entrega turno 3')
       c['retenido'].set(true)
+      c['firma'].codigo.set(CODIGO)
     }
-    return { f, c, llenar }
+    /** La entrega ya traída del servidor (doble de `consultarEntrega`). */
+    const conEntrega = () => c['consulta'].vista.set(vista() as never)
+    return { f, c, llenar, conEntrega }
   }
 
-  it('correcto: manda el cuerpo exacto con Idempotency-Key y muestra la orden con enlace a la bandeja', () => {
+  it('correcto: trae la entrega, firma sobre su neto y manda el cuerpo exacto con Idempotency-Key; muestra la orden con enlace a la bandeja', async () => {
     const { f, c, llenar } = montar()
     llenar()
-    c['revisar']()
+    const revision = c['revisar']()
+    http.expectOne((r) => r.method === 'GET' && r.url === `${GW}/entregas/${ENTREGA}`).flush(vista())
+    await revision
+    await asentar(f)
+    expect(texto(f)).toContain('Neto que se firma')
     expect(c['envio'].estado()).toBe('confirmando')
     expect(c['textoDeConfirmacion']()).toContain(`Cuenta de destino verificada: ${U(21)}`)
+    expect(c['textoDeConfirmacion']()).toContain('1.180,00')
     c['emitir']()
+    firmarEntrega(http, 'EMITIR_DESEMBOLSO')
     const r = http.expectOne(`${GW}/desembolsos`)
-    expect(r.request.body).toEqual({ entregaId: ENTREGA, proveedorId: U(20), cuentaDestinoId: U(21), glosa: 'Entrega turno 3', saldoRetenido: true })
+    expect(r.request.body).toEqual({ entregaId: ENTREGA, proveedorId: U(20), cuentaDestinoId: U(21), glosa: 'Entrega turno 3', saldoRetenido: true, evidenciaMfa: EVIDENCIA })
     expect(r.request.headers.get('Idempotency-Key')).toBeTruthy()
     r.flush({ ordenId: U(30), estado: 'CREADA', claveIdempotencia: 'k', intentos: 0, esNueva: true }, { status: 201, statusText: 'Created' })
     f.detectChanges()
@@ -43,39 +55,43 @@ describe('Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la or
     expect(texto(f)).toContain('Nadie la cierra a mano')
   })
 
-  it('límite: la orden repetida (esNueva=false) no se presenta como otra; glosa de 141 caracteres se marca', () => {
-    const { f, c, llenar } = montar()
+  it('límite: la orden repetida (esNueva=false) no se presenta como otra; glosa de 141 caracteres se marca', async () => {
+    const { f, c, llenar, conEntrega } = montar()
     llenar()
+    conEntrega()
     c['glosa'].set('x'.repeat(141))
-    c['revisar']()
+    await c['revisar']()
     expect(c['errorDe']('glosa')).toContain('140')
     c['glosa'].set('x'.repeat(140))
-    c['revisar']()
+    await c['revisar']()
     c['emitir']()
+    firmarEntrega(http, 'EMITIR_DESEMBOLSO')
     http.expectOne(`${GW}/desembolsos`).flush({ ordenId: U(30), estado: 'CREADA', claveIdempotencia: 'k', intentos: 0, esNueva: false })
     f.detectChanges()
     expect(texto(f)).toContain('ya tenía su orden')
   })
 
-  it('inválido: quien autorizó en esta sesión no puede emitir (separación de funciones) y no sale nada', () => {
+  it('inválido: quien autorizó en esta sesión no puede emitir (separación de funciones) y no sale nada', async () => {
     const { f, c, llenar } = montar(U(1))
     llenar()
     f.detectChanges()
     expect(texto(f)).toContain('Quien autoriza no paga')
-    c['revisar']()
+    await c['revisar']()
     expect(c['envio'].estado()).toBe('inactivo')
     http.expectNone(`${GW}/desembolsos`)
   })
 
-  it('inválido: sin saldo retenido no se pide; 422 AP-CU28-02 va al campo de la cuenta, traducido', () => {
-    const { f, c, llenar } = montar()
+  it('inválido: sin saldo retenido no se pide; 422 AP-CU28-02 va al campo de la cuenta, traducido', async () => {
+    const { f, c, llenar, conEntrega } = montar()
     llenar()
+    conEntrega()
     c['retenido'].set(false)
-    c['revisar']()
+    await c['revisar']()
     expect(c['errorDe']('saldoRetenido')).toContain('retenido')
     http.expectNone(`${GW}/desembolsos`)
     c['retenido'].set(true)
     c['emitir']()
+    firmarEntrega(http, 'EMITIR_DESEMBOLSO')
     rechazo(http.expectOne(`${GW}/desembolsos`), 422, 'AP-CU28-02')
     f.detectChanges()
     expect(c['errorDe']('cuentaDestinoId')).toContain('ventana de enfriamiento')
@@ -83,9 +99,11 @@ describe('Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la or
   })
 
   it('límite real: repetir con OTRA clave (409 R-DES-01, una orden viva por entrega) se explica sin mostrar el error crudo', () => {
-    const { f, c, llenar } = montar()
+    const { f, c, llenar, conEntrega } = montar()
     llenar()
+    conEntrega()
     c['emitir']()
+    firmarEntrega(http, 'EMITIR_DESEMBOLSO')
     rechazo(http.expectOne(`${GW}/desembolsos`), 409, 'R-DES-01')
     f.detectChanges()
     expect(texto(f)).toContain('ya tiene su orden de desembolso viva')

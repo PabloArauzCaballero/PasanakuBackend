@@ -12,7 +12,7 @@ export const textosEntregas = {
   ninguno: '—',
   /** R4-01 / R4-03 · lo que hoy no garantiza el servidor se dice en pantalla, no se simula. */
   limitesDelServidor:
-    'Antes de firmar: el contrato todavía no deja ver el beneficiario, la cuenta ni el neto de una entrega por su identificador, y el servidor no impide que quien autorizó emita la orden. Esta pantalla avisa; la separación de funciones la tiene que imponer el servidor.',
+    'Antes de firmar: la pantalla muestra el neto que devuelve el servidor, pero no el beneficiario ni la cuenta de destino, y el servidor no impide que quien autorizó emita la orden. Esta pantalla avisa; la separación de funciones la tiene que imponer el servidor.',
   pozoDelFondeo: 'Pozo fondeado (según el servidor, en esta sesión)',
   comun: {
     sinConexion: 'Estás sin conexión. Lo que escribiste se conserva; vas a poder enviarlo cuando vuelva la señal.',

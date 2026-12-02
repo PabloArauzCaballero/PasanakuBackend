@@ -7,8 +7,13 @@ import { Casilla } from '@aportaya/ui/casilla/casilla'
 import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
 import { senalDeRed } from '../../../nucleo/senal-de-red'
 import { Sesion } from '../../../nucleo/sesion'
-import { crearMesaDeEntrega, ES_UUID, GLOSA_MAXIMA, type EntradaOrdenDesembolso, type SalidaOrdenDesembolso } from './dominio/cu22-cu28-mesa-de-entrega'
+import { CampoDeFirma } from '../../sistemas/compartido/campo-de-firma'
+import { FirmaAtada } from '../../sistemas/dominio/firma-atada'
+import { montoComoSeVe } from '../comun/como-se-ve'
+import { ConsultaDeEntrega } from './dominio/consulta-de-entrega'
+import { ataduraDeEntrega, crearMesaDeEntrega, ES_UUID, GLOSA_MAXIMA, type EntradaOrdenDesembolso, type SalidaOrdenDesembolso } from './dominio/cu22-cu28-mesa-de-entrega'
 import { EnvioDeMesa } from './dominio/envio-de-mesa'
+import { EntregaAFirmar } from './entrega-a-firmar'
 import { textosDesembolsos } from '../desembolsos/textos'
 import { textosEntregas } from './textos'
 
@@ -19,11 +24,12 @@ type Id = (typeof IDS)[number]
  * Paso 3 · `emitirOrdenDesembolso` (CU-28, permiso ENTREGA_EJECUTAR). Separación de funciones: si en esta misma sesión
  * la persona autorizó la entrega, la pantalla no le deja emitir (quien autoriza no paga). Es comodidad de la interfaz:
  * el servidor no compara hoy al emisor con el autorizador (riesgo R1 del plan, registrado para `entregas`).
+ * B-59: la orden se firma con step-up v2 atado a la entrega y a su neto, leídos del servidor antes de confirmar.
  */
 @Component({
   selector: 'ap-paso-orden',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, Campo, Casilla, DialogoDeConfirmacion, RouterLink],
+  imports: [Alerta, Boton, Campo, CampoDeFirma, Casilla, DialogoDeConfirmacion, EntregaAFirmar, RouterLink],
   template: `
     <h2 class="titulo">{{ t.titulo }}</h2>
     <p class="ayuda">{{ t.ayuda }}</p>
@@ -55,6 +61,8 @@ type Id = (typeof IDS)[number]
           <p class="nota">{{ t.retenidoAyuda }}</p>
           @if (errorDe('saldoRetenido'); as e) { <p class="error-campo" role="alert">{{ e }}</p> }
         </div>
+        <ap-entrega-a-firmar [consulta]="consulta" paso="emitir" (reintentar)="revisar()" />
+        <ap-campo-de-firma [firma]="firma" [etiqueta]="f.etiqueta" [ayuda]="f.ayuda" [deshabilitado]="envio.bloqueado()" />
         <div class="acciones">
           <ap-boton variante="primario" tipo="submit" icono="enviar" [cargando]="envio.bloqueado()" [deshabilitado]="envio.bloqueado() || autorizoEstaSesion()">
             {{ envio.estado() === 'sinConfirmar' ? c.reintentar : envio.bloqueado() ? t.enviando : t.enviar }}
@@ -70,6 +78,7 @@ type Id = (typeof IDS)[number]
 export class PasoOrden {
   protected readonly t = textosEntregas.orden
   protected readonly c = textosEntregas.comun
+  protected readonly f = textosEntregas.firma
   protected readonly cierre = textosEntregas.cierreAutomatico
   protected readonly limites = textosEntregas.limitesDelServidor
   protected readonly irADesembolsos = textosEntregas.irADesembolsos
@@ -78,6 +87,8 @@ export class PasoOrden {
   /** Quién autorizó, si fue en esta sesión de la mesa (`autorizadaPor` del paso 2). */
   readonly autorizadaPor = input<string | null>(null)
   private readonly mesa = crearMesaDeEntrega()
+  protected readonly consulta = new ConsultaDeEntrega(this.mesa.consultar)
+  protected readonly firma = new FirmaAtada()
   private readonly sesion = inject(Sesion)
   protected readonly envio = new EnvioDeMesa<SalidaOrdenDesembolso>()
   protected readonly sinRed = senalDeRed()
@@ -86,7 +97,7 @@ export class PasoOrden {
   protected readonly valores = Object.fromEntries(IDS.map((id) => [id, signal('')])) as Record<Id, ReturnType<typeof signal<string>>>
   protected readonly glosa = signal('')
   /** R4-09 · el diálogo repite completos la entrega, el proveedor y la cuenta de destino que se van a mandar. */
-  protected readonly textoDeConfirmacion = computed(() => `${this.t.confirmarTexto} ${IDS.map((id) => `${this.t.campos[id]}: ${this.valores[id]().trim().toLowerCase()}`).join(' · ')}.`)
+  protected readonly textoDeConfirmacion = computed(() => `${this.t.confirmarTexto} ${IDS.map((id) => `${this.t.campos[id]}: ${this.valores[id]().trim().toLowerCase()}`).join(' · ')} · ${this.f.neto}: ${montoComoSeVe(this.consulta.vista()?.neto)}.`)
   protected readonly retenido = signal(false)
   private readonly erroresLocales = signal<Readonly<Record<string, string>>>({})
 
@@ -111,6 +122,7 @@ export class PasoOrden {
   protected escribir(id: Id, valor: string): void {
     this.valores[id].set(valor)
     this.olvidar(id)
+    if (id === 'entregaId') this.consulta.olvidar()
   }
 
   protected marcar(valor: boolean): void {
@@ -128,8 +140,9 @@ export class PasoOrden {
     this.envio.olvidarError(campo)
   }
 
-  protected revisar(): void {
-    if (this.autorizoEstaSesion()) return
+  /** Valida, trae del servidor la entrega (su neto es lo que se firma) y recién entonces pide confirmación. */
+  protected async revisar(): Promise<void> {
+    if (this.autorizoEstaSesion() || this.envio.bloqueado()) return
     const errores: Record<string, string> = {}
     for (const id of IDS) if (!ES_UUID.test(this.valores[id]().trim())) errores[id] = this.c.uuidError
     const glosa = this.glosa().trim()
@@ -137,10 +150,14 @@ export class PasoOrden {
     else if (glosa.length > GLOSA_MAXIMA) errores['glosa'] = this.t.glosaLarga
     if (!this.retenido()) errores['saldoRetenido'] = this.t.retenidoRequerido
     this.erroresLocales.set(errores)
-    if (!Object.keys(errores).length) this.envio.pedirConfirmacion()
+    const codigoOk = this.firma.validar(this.f.requerido)
+    if (Object.keys(errores).length || !codigoOk) return
+    if (await this.consulta.cargar(this.valores.entregaId().trim().toLowerCase())) this.envio.pedirConfirmacion()
   }
 
   protected emitir(): void {
+    const vista = this.consulta.vista()
+    if (!vista) return
     const v = (id: Id) => this.valores[id]().trim().toLowerCase()
     const entrada: EntradaOrdenDesembolso = {
       entregaId: v('entregaId'),
@@ -149,6 +166,6 @@ export class PasoOrden {
       glosa: this.glosa().trim(),
       saldoRetenido: this.retenido(),
     }
-    this.envio.enviar(() => this.mesa.emitir(entrada))
+    this.envio.enviarFirmado(this.firma, ataduraDeEntrega(vista, 'EMITIR_DESEMBOLSO'), (evidenciaMfa) => this.mesa.emitir({ ...entrada, evidenciaMfa }), this.f.ataduraLocal)
   }
 }

@@ -6,19 +6,25 @@ import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dial
 import { Monto } from '@aportaya/ui/monto/monto'
 import { senalDeRed } from '../../../nucleo/senal-de-red'
 import { Sesion } from '../../../nucleo/sesion'
-import { crearMesaDeEntrega, ES_UUID, type SalidaAutorizacion, type SalidaFondeoDelPozo } from './dominio/cu22-cu28-mesa-de-entrega'
+import { CampoDeFirma } from '../../sistemas/compartido/campo-de-firma'
+import { FirmaAtada } from '../../sistemas/dominio/firma-atada'
+import { montoComoSeVe } from '../comun/como-se-ve'
+import { ConsultaDeEntrega } from './dominio/consulta-de-entrega'
+import { ataduraDeEntrega, crearMesaDeEntrega, ES_UUID, type SalidaAutorizacion, type SalidaFondeoDelPozo } from './dominio/cu22-cu28-mesa-de-entrega'
 import { EnvioDeMesa } from './dominio/envio-de-mesa'
+import { EntregaAFirmar } from './entrega-a-firmar'
 import { textosEntregas } from './textos'
 
 /**
- * Paso 2 · `autorizarEntrega` (CU-22, permiso ENTREGA_AUTORIZAR). Sin cuerpo y sin clave de idempotencia (el contrato
- * no la declara): repetirla devuelve 422 AP-CU22-03, que la pantalla traduce a «ya no admite el cambio».
+ * Paso 2 · `autorizarEntrega` (CU-22, permiso ENTREGA_AUTORIZAR). B-59: antes de confirmar se trae la entrega del
+ * servidor y la firma (step-up v2) se ata a ella y a su neto; el cuerpo lleva solo `evidenciaMfa`. Sin clave de
+ * idempotencia (el contrato no la declara): repetirla devuelve 422 AP-CU22-03 («ya no admite el cambio»).
  * El permiso se muestra, no se usa para ocultar: el 403 real lo decide el servidor.
  */
 @Component({
   selector: 'ap-paso-autorizacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, Campo, DialogoDeConfirmacion, Monto],
+  imports: [Alerta, Boton, Campo, CampoDeFirma, DialogoDeConfirmacion, EntregaAFirmar, Monto],
   template: `
     <h2 class="titulo">{{ t.titulo }}</h2>
     <p class="ayuda">{{ t.ayuda }}</p>
@@ -39,6 +45,8 @@ import { textosEntregas } from './textos'
     } @else {
       <form (submit)="$event.preventDefault(); revisar()" novalidate>
         <ap-campo [etiqueta]="t.entrega" [ayuda]="c.uuidAyuda" [error]="errorEntrega()" [deshabilitado]="envio.bloqueado()" [valor]="entrega()" (valorChange)="escribir($event)" autocompletar="off" />
+        <ap-entrega-a-firmar [consulta]="consulta" paso="autorizar" (reintentar)="revisar()" />
+        <ap-campo-de-firma [firma]="firma" [etiqueta]="f.etiqueta" [ayuda]="f.ayuda" [deshabilitado]="envio.bloqueado()" />
         <div class="acciones">
           <ap-boton variante="primario" tipo="submit" icono="enviar" [cargando]="envio.bloqueado()" [deshabilitado]="envio.bloqueado()">
             {{ envio.estado() === 'sinConfirmar' ? c.reintentar : envio.bloqueado() ? t.enviando : t.enviar }}
@@ -46,13 +54,14 @@ import { textosEntregas } from './textos'
         </div>
       </form>
     }
-    <ap-dialogo-de-confirmacion [titulo]="t.confirmarTitulo" [descripcion]="t.confirmarTexto + ' ' + t.entrega + ': ' + entrega().trim().toLowerCase() + '.'" [textoDeConfirmar]="t.confirmar" [textoDeCancelar]="c.cancelar" [cargando]="envio.bloqueado()" [abierto]="envio.dialogoAbierto()" (abiertoChange)="$event || envio.cancelar()" (confirmar)="autorizar()" />
+    <ap-dialogo-de-confirmacion [titulo]="t.confirmarTitulo" [descripcion]="t.confirmarTexto + ' ' + t.entrega + ': ' + entrega().trim().toLowerCase() + ' · ' + f.neto + ': ' + neto() + '.'" [textoDeConfirmar]="t.confirmar" [textoDeCancelar]="c.cancelar" [cargando]="envio.bloqueado()" [abierto]="envio.dialogoAbierto()" (abiertoChange)="$event || envio.cancelar()" (confirmar)="autorizar()" />
   `,
   styleUrl: './paso.css',
 })
 export class PasoAutorizacion {
   protected readonly t = textosEntregas.autorizacion
   protected readonly c = textosEntregas.comun
+  protected readonly f = textosEntregas.firma
   protected readonly c2 = textosEntregas.fondeo
   /** La entrega que dejó el paso anterior o el enlace (`?entrega=`); se puede escribir otra. */
   readonly entregaInicial = input<string | null>(null)
@@ -62,6 +71,9 @@ export class PasoAutorizacion {
   protected readonly pozoTexto = textosEntregas.pozoDelFondeo
   readonly autorizada = output<SalidaAutorizacion>()
   private readonly mesa = crearMesaDeEntrega()
+  protected readonly consulta = new ConsultaDeEntrega(this.mesa.consultar)
+  protected readonly firma = new FirmaAtada()
+  protected readonly neto = computed(() => montoComoSeVe(this.consulta.vista()?.neto))
   private readonly sesion = inject(Sesion)
   protected readonly envio = new EnvioDeMesa<SalidaAutorizacion>()
   protected readonly sinRed = senalDeRed()
@@ -82,15 +94,20 @@ export class PasoAutorizacion {
     this.entrega.set(valor)
     this.errorLocal.set('')
     this.envio.olvidarError('entregaId')
+    this.consulta.olvidar()
   }
 
-  protected revisar(): void {
+  /** Valida, trae del servidor lo que se firma (su neto) y recién entonces pide confirmación. */
+  protected async revisar(): Promise<void> {
     this.errorLocal.set(ES_UUID.test(this.entrega().trim()) ? '' : this.c.uuidError)
-    if (!this.errorLocal()) this.envio.pedirConfirmacion()
+    const codigoOk = this.firma.validar(this.f.requerido)
+    if (this.errorLocal() || !codigoOk || this.envio.bloqueado()) return
+    if (await this.consulta.cargar(this.entrega().trim().toLowerCase())) this.envio.pedirConfirmacion()
   }
 
   protected autorizar(): void {
-    const id = this.entrega().trim().toLowerCase()
-    this.envio.enviar(() => this.mesa.autorizar(id))
+    const v = this.consulta.vista()
+    if (!v) return
+    this.envio.enviarFirmado(this.firma, ataduraDeEntrega(v, 'AUTORIZAR_ENTREGA'), (e) => this.mesa.autorizar(v.entregaId, e), this.f.ataduraLocal)
   }
 }

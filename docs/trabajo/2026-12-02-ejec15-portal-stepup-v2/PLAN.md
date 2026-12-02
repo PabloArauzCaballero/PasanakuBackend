@@ -59,12 +59,12 @@ en el campo del código sin perder desenlace ni motivo.
 orden con el código, entonces el desafío va atado a `AUTORIZAR_ENTREGA`/`EMITIR_DESEMBOLSO` + la entrega + el monto, y
 la operación lleva `evidenciaMfa`.
 **DoD:** specs de los pasos autorización y orden en verde contra el doble de `consultarEntrega`.
-**Estado:** TODO
+**Estado:** HECHO contra doble (falta integración real con EJEC-10/13)
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Dominio de la mesa: `consultarEntrega` (doble declarado) + `autorizar`/`emitir` con `evidenciaMfa` | spec verde 3 niveles | `ng test --include=src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts` | HECHO (`evidencia/h3-dominio-mesa.txt`, 14/14, contra doble) |
-| H3.S1.M2 | Pasos autorización y orden: campo TOTP + atadura + errores AP-CU22-13/14, AP-CU28-10/11 al campo | specs verdes | ídem | TODO |
+| H3.S1.M2 | Pasos autorización y orden: campo TOTP + atadura + errores AP-CU22-13/14, AP-CU28-10/11 al campo | specs verdes | `ng test --include='src/app/rutas/operacion/entregas/**/*.spec.ts'` | HECHO (`evidencia/h3-pasos-mesa.txt` 37/37 incl. a11y; `h3-typecheck-lint.txt` exit 0) |
 
 ## H4 — Gates del backoffice
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
