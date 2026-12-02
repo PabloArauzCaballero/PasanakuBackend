@@ -1,5 +1,7 @@
 # INFORME — REV10 · revisión de `claude/mvp-ejec10-entregas-stepup` contra `origin/dev` (da44e755)
 
+> **ADENDA (head `fb433aa1`): PASS** — control de actor operador (AP-CU22-22 / AP-CU28-14) rojo→verde; las 32 pruebas cambiadas no pierden ni debilitan aserciones. Abiertos sin cambio: R10-18 Media, R10-10 Baja.
+>
 > **3.ª PASADA (head `2d8b04b9`) · VEREDICTO: PASS con observaciones.** R10-14 CERRADO (corrección por la fuente única,
 > con rastro, 2.ª corrida 0, CHECK + trigger). R10-16 y R10-17 CERRADOS. Nuevo: **R10-18 MEDIA** (órdenes en vuelo a una cuenta
 > degradada siguen vivas, y acreditarlas no vuelve a mirar la cuenta: bloqueante para habilitar el webhook del proveedor) ·
@@ -330,3 +332,21 @@ PASS con «no aplica» justificado: ninguna operación tocada escribe en el mayo
 - Una base de TEST/producción real: se usó `dev` con datos sintéticos. La orden en vuelo y el enfriamiento se simularon con dos
   `UPDATE` declarados.
 - Arranque real de núcleo con config inválida: solo se corrió el de entregas (el código es el mismo patrón).
+
+
+---
+
+# Adenda a la 3.ª pasada — head `fb433aa1` (H9, control REV-13 M1)
+
+| Comprobación | Veredicto | Evidencia |
+|---|---|---|
+| Autorizar/emitir exigen sesión de operador (`ActoDeOperador`, rol `BACKOFFICE` del token) antes de tocar la base | PASS: con el control anulado (`if (false)`, solo en el worktree), `CU22ActorOperadorTest` queda ROJO (2/2); restaurado, VERDE | `evidencia/r13-fb433aa1-actor-operador.txt` |
+| 403 con código en la web (AP-CU22-22 / AP-CU28-14) | PASS: `EntregasControllerWebTest` y `DesembolsosControllerWebTest` +2 aserciones cada uno, verdes | ídem |
+| ¿Las pruebas cambiadas debilitaron alguna aserción? | PASS: el conteo de aserciones por archivo es igual o mayor (29→29, 54→54, 19→19, 26→26, 15→15, 47→47, 33→35, 15→17, 0→8 la nueva); las líneas quitadas solo cambian el contexto de firma (participante → operador / Tesorería); se conservan los códigos esperados (p. ej. AP-CU22-03) | ídem |
+| Regresión entregas `--rerun-tasks` | PASS · 135/61/91/2, 0 fallos/errores/omitidas | ídem |
+| `ci_pasos.sh` | PASS · «FALLOS: ninguno» | ídem |
+
+Observación (sin severidad): el rol sale del token verificado (`ContextoSesion.rol()`), así que es identidad verificable (98.6).
+El permiso fino lo sigue exigiendo la página. Núcleo (aprobar retiro) todavía no tiene el control equivalente: EJEC-10 lo anunció y
+queda para cuando llegue. No se corrió la regresión de núcleo porque este delta no lo toca (`git diff --stat` solo muestra entregas).
+R10-18 sigue abierto.
