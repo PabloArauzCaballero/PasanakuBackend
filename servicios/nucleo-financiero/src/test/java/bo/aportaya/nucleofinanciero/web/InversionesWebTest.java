@@ -17,6 +17,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15EmitirExtracto;
 import bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMovimientosBilletera;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CotizadorDeComision;
@@ -46,7 +47,7 @@ import org.springframework.test.web.servlet.MockMvc;
         value = BilleteraController.class,
         properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
-@MockitoBean(types = {CU13LiberarRetencionDelMercado.class, RecargasConProveedor.class})
+@MockitoBean(types = {CU13LiberarRetencionDelMercado.class, RecargasConProveedor.class, ConsultarRetiro.class})
 class InversionesWebTest {
 
     private static final UUID CUENTA = UUID.fromString("eeeeeeee-0000-4000-8000-000000000001");
@@ -66,11 +67,6 @@ class InversionesWebTest {
 
     @Autowired
     private MockMvc mvc;
-
-    // EJEC10: la lectura de un retiro por id tiene su propia prueba (RetiroPorIdWebTest).
-
-    @org.springframework.test.context.bean.override.mockito.MockitoBean
-    protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiroPorId;
 
     @MockitoBean
     private ConsultarSaldo saldos;

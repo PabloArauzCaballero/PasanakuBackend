@@ -1,0 +1,140 @@
+package bo.aportaya.entregas.aplicacion;
+
+import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
+import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
+import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
+import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.time.OffsetDateTime;
+
+/**
+ * CU-28 · Las precondiciones de emitir una orden de desembolso, separadas de la escritura (EJEC10): entrega
+ * AUTORIZADA, quien autorizo no emite (R1), step-up de quien emite (B-20), cuenta verificada y fuera de enfriamiento,
+ * sin medida vigente, saldo retenido segun el servidor (R2) y ninguna otra orden viva (R-DES-01). Corre dentro de la
+ * transaccion de {@link CU28EmitirDesembolso#emitir} y con su contexto: no abre otra.
+ */
+final class CondicionesDeEmision {
+
+    private final EntregaRepositorio entregas;
+    private final CuentaDestinoRepositorio cuentas;
+    private final FondeoRepositorio fondeos;
+    private final DesembolsoRepositorio desembolsos;
+    private final ExigenciaDeStepUp stepUp;
+
+    CondicionesDeEmision(
+            EntregaRepositorio entregas,
+            CuentaDestinoRepositorio cuentas,
+            FondeoRepositorio fondeos,
+            DesembolsoRepositorio desembolsos,
+            ExigenciaDeStepUp stepUp) {
+        this.entregas = entregas;
+        this.cuentas = cuentas;
+        this.fondeos = fondeos;
+        this.desembolsos = desembolsos;
+        this.stepUp = stepUp;
+    }
+
+    record Listas(EntregaRepositorio.Entrega entrega, CuentaDestinoRepositorio.Cuenta cuenta) {}
+
+    Listas comprobar(
+            org.jooq.DSLContext dsl,
+            CU28EmitirDesembolso.EntradaOrden entrada,
+            ContextoSesion ctx,
+            OffsetDateTime ahora) {
+        // Con candado: dos emisiones de la misma entrega se ponen en fila (la segunda ve la orden viva).
+        var entrega = entregas.bloquear(dsl, entrada.entregaId())
+                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(28, 1), "Esa entrega no existe."));
+        // AP-CU28-01: no se desembolsa una entrega sin autorizar. La autorizacion
+        // es la firma de que alguien reviso que corresponde pagarle a esa persona.
+        if (!"AUTORIZADA".equals(entrega.estado())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(28, 1), "La entrega esta " + entrega.estado() + ": todavia no se desembolsa.");
+        }
+        // AP-CU22-04 · R-SEG-04 (R1, EJEC10): quien autorizo no emite. La pantalla no es barrera (regla 95.6.1):
+        // se decide aca, y la base lo respalda con ck_entrega_segregacion al anotar ejecutada_por.
+        if (ctx.usuarioId().equals(entrega.autorizadaPor())) {
+            throw segregacionIncumplida();
+        }
+
+        stepUp.exigir(
+                dsl, ctx, entrada.entregaId(), entrada.evidenciaMfa(), ExigenciaDeStepUp.Acto.EMITIR_DESEMBOLSO, ahora);
+
+        var cuenta = cuentas.ver(dsl, entrada.cuentaDestinoId())
+                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(28, 2), "Esa cuenta de destino no existe."));
+        // AP-CU28-02 · R-DES-02: la BASE tambien lo impide
+        // (tg_orden_desembolso_cuenta_verificada); se comprueba aca para que sea
+        // una regla de negocio con su mensaje y no un error 500.
+        if (!cuenta.estaVerificada()) {
+            throw new ErrorDeNegocio(CodigoError.de(28, 2), "No se ordena un desembolso a una cuenta sin verificar.");
+        }
+        // La ventana de enfriamiento sigue corriendo: verificada no es utilizable.
+        if (cuenta.bloqueadaHasta() != null && ahora.isBefore(cuenta.bloqueadaHasta())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(28, 2),
+                    "Esa cuenta esta en su ventana de enfriamiento hasta " + cuenta.bloqueadaHasta() + ".");
+        }
+        // AP-CU28-08 · CU-134 (D-11): con medida vigente la entrega sigue AUTORIZADA y retenida hasta que se
+        // levante. La consulta a identidad la hizo quien orquesta, fuera de esta transaccion.
+        if (entrada.retenidaPorMedida()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(28, 8),
+                    "La entrega queda retenida: hay una medida vigente sobre la cuenta del beneficiario,"
+                            + " o no se pudo confirmar que no la haya.");
+        }
+        // AP-CU28-04 (R2, EJEC10): sin el saldo retenido, desembolsar seria pagar con plata que todavia puede
+        // gastarse en otra cosa. Lo decide el SERVIDOR desde su fuente (el fondeo del pozo de ESTA entrega,
+        // afirmado por aportes), nunca un booleano del pedido (regla 90.1.7, 91.1.5).
+        if (!saldoRetenido(dsl, entrega)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(28, 4),
+                    "El saldo de la entrega no esta retenido: su pozo no esta fondeado y completo, no se ordena el"
+                            + " pago.");
+        }
+        // AP-CU28-09 · R-DES-01: una orden VIVA por entrega. El indice unico es la barrera; esto da el codigo y el
+        // mensaje del contrato antes de chocar contra el.
+        var viva = desembolsos.vivaDe(dsl, entrada.entregaId());
+        if (viva.isPresent()) {
+            throw new OrdenVivaExistente(viva.get().id());
+        }
+        return new Listas(entrega, cuenta);
+    }
+
+    /**
+     * El pozo de ESTA entrega esta cobrado y reservado para ella: su fondeo esta FONDEADO, sin pendiente, en la moneda
+     * de la entrega y cubre su neto (confirmado + fondo mutual + empresa). Una entrega sin fondeo (liquidada por el
+     * camino retirado en F1.L2.M09) no tiene nada que lo afirme. La retencion en el mayor de nucleo-financiero no tiene
+     * consulta publicada: queda registrada como pendiente de contrato (A1 del plan de EJEC10).
+     */
+    private boolean saldoRetenido(org.jooq.DSLContext dsl, EntregaRepositorio.Entrega entrega) {
+        return fondeos.deLaEntrega(dsl, entrega.id())
+                .filter(f -> "FONDEADO".equals(f.estado()))
+                .map(FondeoRepositorio.Fondeo::cifras)
+                .filter(c -> c.pendiente().esCero())
+                .filter(c -> c.pozo().moneda() == entrega.neto().moneda())
+                .map(c -> !c.confirmado()
+                        .mas(c.cubiertoMutual())
+                        .mas(c.cubiertoEmpresa())
+                        .esMenorQue(entrega.neto()))
+                .orElse(false);
+    }
+
+    static ErrorDeNegocio segregacionIncumplida() {
+        return new ErrorDeNegocio(
+                CodigoError.de(22, 4),
+                "Quien autorizo la entrega no emite su orden de desembolso: la tiene que emitir otra persona.");
+    }
+
+    /** Lo que rechaza la base, con el codigo del contrato; lo demas sigue su camino (409 o 500 del manejador comun). */
+    static RuntimeException traducir(org.jooq.exception.DataAccessException rechazo) {
+        String mensaje = String.valueOf(rechazo.getMessage());
+        if (mensaje.contains("uq_orden_desembolso_entrega_viva")) {
+            return new OrdenVivaExistente(null);
+        }
+        if (mensaje.contains("ck_entrega_segregacion")) {
+            return segregacionIncumplida();
+        }
+        return rechazo;
+    }
+}
