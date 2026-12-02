@@ -175,7 +175,12 @@ public class PagoRepositorio {
         return Dinero.de(total, moneda);
     }
 
-    public UUID solicitarReembolso(
+    /**
+     * R8-23 · la solicitud se escribe con la precondicion EN la escritura (regla 96.3.2): solo si el estado vigente del
+     * pago (ultima fila de su historial, R-BIL-30) sigue {@code ACREDITADO} o {@code CONCILIADO}. Vacio si no: entre la
+     * lectura y el INSERT una reversa CU-14 o una compensacion pudieron dejarlo {@code REVERSADO}.
+     */
+    public Optional<UUID> solicitarReembolso(
             DSLContext dsl,
             UUID pagoId,
             Dinero monto,
@@ -185,24 +190,34 @@ public class PagoRepositorio {
             OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("aportes", "reembolso")))
-                .set(DSL.field("id", UUID.class), id)
-                .set(DSL.field("pago_id", UUID.class), pagoId)
-                .set(DSL.field("monto", BigDecimal.class), monto.monto())
-                // F1.L1.M12 · R-BIL-29: la moneda al lado del importe, la del pago (CU-19 ya la comparo).
-                .set(DSL.field("moneda", String.class), monto.moneda().name())
-                .set(DSL.field("motivo", String.class), motivo)
-                .set(DSL.field("estado", String.class), "SOLICITADO")
-                .set(DSL.field("solicitado_por", UUID.class), solicitadoPor)
-                .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
-                .set(DSL.field("fecha_solicitud", OffsetDateTime.class), ahora)
-                .execute();
-        return id;
+        // SQL-SEGURO: literal de texto (bloque triple-comillas), `?` con bind real, sin entrada interpolada.
+        // F1.L1.M12 · R-BIL-29: la moneda al lado del importe, la del pago (CU-19 ya la comparo).
+        int filas = dsl.execute(
+                """
+                INSERT INTO aportes.reembolso
+                    (id, pago_id, monto, moneda, motivo, estado, solicitado_por, clave_idempotencia, fecha_solicitud)
+                SELECT ?, pago.id, ?, ?, ?, 'SOLICITADO', ?, ?, ?::timestamptz
+                  FROM aportes.pago
+                 WHERE pago.id = ?
+                   AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
+                                  WHERE h.pago_id = pago.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
+                                pago.estado) IN ('ACREDITADO', 'CONCILIADO')
+                """,
+                id,
+                monto.monto(),
+                monto.moneda().name(),
+                motivo,
+                solicitadoPor,
+                claveIdempotencia,
+                ahora,
+                pagoId);
+        return filas == 1 ? Optional.of(id) : Optional.empty();
     }
 
     /**
      * Aprueba y ejecuta. El {@code WHERE estado = 'SOLICITADO'} decide la carrera: dos
-     * aprobaciones simultaneas no devuelven la plata dos veces.
+     * aprobaciones simultaneas no devuelven la plata dos veces. R8-23: y el pago tiene que seguir vigente
+     * ({@code ACREDITADO}/{@code CONCILIADO}); sobre un pago {@code REVERSADO} no se ejecuta nada.
      */
     public boolean ejecutarReembolso(DSLContext dsl, UUID reembolsoId, UUID aprobadoPor, OffsetDateTime ahora) {
         // F1.L1.M08 · R-BIL-30: el reembolso es append-only; quien aprueba y cuando quedan en su historial.
@@ -212,10 +227,14 @@ public class PagoRepositorio {
                             (id, reembolso_id, estado_anterior, estado_nuevo, ejecutado_por, fecha_hora)
                         SELECT gen_random_uuid(), r.id, 'SOLICITADO', 'EJECUTADO', ?, ?::timestamptz
                           FROM aportes.reembolso r
+                          JOIN aportes.pago ON pago.id = r.pago_id
                          WHERE r.id = ?
                            AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_reembolso h
                                           WHERE h.reembolso_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
                                         r.estado) = 'SOLICITADO'
+                           AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
+                                          WHERE h.pago_id = pago.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
+                                        pago.estado) IN ('ACREDITADO', 'CONCILIADO')
                         ON CONFLICT (reembolso_id, estado_anterior) DO NOTHING
                         """,
                         aprobadoPor,
