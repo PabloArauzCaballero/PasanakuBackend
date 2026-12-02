@@ -50,7 +50,7 @@ class CU08StepUpConRolRealTest {
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         fixtura = new FixturaDeIdentidad(dsl);
         var consumidas = new EvidenciaStepUpConsumidaRepositorio(dsl);
-        EvidenciaDeStepUp firmaDoble = (actor, evidencia) -> consumidas.consumir(
+        EvidenciaDeStepUp firmaDoble = (actor, evidencia, acto, recurso) -> consumidas.consumir(
                 UUID.fromString(evidencia),
                 actor,
                 "ADMIN",
@@ -89,7 +89,9 @@ class CU08StepUpConRolRealTest {
             reglas.exigirStepUp(
                     ContextoSesion.de(
                             operador, "BACKOFFICE", new Traza(UUID.randomUUID().toString())),
-                    jti.toString());
+                    jti.toString(),
+                    bo.aportaya.identidad.dominio.ActoDeGobierno.DAR_DE_BAJA_OPERADOR,
+                    UUID.randomUUID());
             return null;
         });
     }
