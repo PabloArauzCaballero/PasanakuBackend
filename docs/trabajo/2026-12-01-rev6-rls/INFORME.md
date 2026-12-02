@@ -1,6 +1,8 @@
 # Informe REV-6 — revisión de EJEC-6 (RLS con el rol real: grupos, organizador, cumplimiento, transparencia)
 
-> **SEGUNDA VUELTA (8476fa73): APROBADO CON OBSERVACIONES.** Abiertos: Media 2 nuevas (R6-08, R6-09 preexistente) · Baja 3 (R6-02 parcial, R6-04, R6-07). Alta 0. Ver §Segunda vuelta al final.
+> **TERCERA PASADA (81660253): APROBADO CON OBSERVACIONES.** R6-08 y R6-09 RESUELTOS. Abiertos solo Baja: R6-02 parcial, R6-04, R6-07 (bloqueados por decisión) y R6-10/R6-11 nuevas (Baja). Ver §Tercera pasada.
+>
+> Segunda vuelta (8476fa73): APROBADO CON OBSERVACIONES. Abiertos: Media 2 nuevas (R6-08, R6-09 preexistente) · Baja 3 (R6-02 parcial, R6-04, R6-07). Alta 0. Ver §Segunda vuelta al final.
 >
 > Primera vuelta (842a7b16): CAMBIOS REQUERIDOS — Bloqueante 0 · Alta 1 · Media 1 · Baja 5. Ítems: 6 PASS · 2 FAIL (1 y 8).
 
@@ -239,3 +241,65 @@ grupos 125/0 · 342/0 · organizador 15/0 · 120/0 · cumplimiento 16/0 · 340/0
 - Concurrencia entre `vigenteDe` y `cerrarVigente` en la recalificación (lectura y luego escritura sin bloqueo; el EXCLUDE
   impide dos vigentes, pero no se ejercitó la carrera con CU-02).
 - Nada por HTTP desplegado.
+
+---
+
+## Tercera pasada — `81660253`, 2026-12-02
+
+Alcance: solo el cambio desde `8476fa73` (`CU03DeclararPep`, `CalificacionRiesgoRepositorio`, `DiligenciaRepositorio`,
+`CUCumplimientoRolRealTest`) + docs. Reproducido con PostgreSQL 16 real y `SET LOCAL ROLE svc_cumplimiento`; pruebas
+temporales retiradas (fuente en `ataques-fuente/CURev6TerceraTest.java.txt`).
+
+| Hallazgo | Veredicto | Evidencia |
+|---|---|---|
+| R6-08 (Media) | **RESUELTO.** `proxima_revision = min(vigente.proxima_revision, ahora + meses)` (nueva sobrecarga de `calificar`, la vieja conserva su semántica). ATQ-11 permanente: **rojo con el CU03 de 8476fa73** (`expected: 2026-12-10 but was: 2027-06-02`), verde ahora. | `16`, `15` |
+| R6-09 (Media) | **RESUELTO.** Diligencia menor que REFORZADA y terminada → REFORZADA nueva `EN_PROCESO`; en curso → `elevarTipoDe` solo sobre esa fila. ATQ-12 permanente: **rojo con el CU03 de 8476fa73** (`update … set tipo = ? where usuario_id = … R-UIF-10: falta segunda revisión`), verde ahora con la declaración registrada. | `16`, `15` |
+
+### Búsqueda de caminos nuevos
+
+```text
+ATQ-13 · vieja ESTANDAR EN_PROCESO + nueva AMPLIADA COMPLETA → declarar PEP:
+  diligencias = ESTANDAR:EN_PROCESO,AMPLIADA:COMPLETA,REFORZADA:EN_PROCESO   (elevarTipoDe no tocó la vieja)
+  completar la vieja ESTANDAR (analista, un revisor) -> ERROR: R-UIF-10: un PEP exige debida diligencia REFORZADA
+ATQ-14 · debido proceso de la REFORZADA nueva (analista, app.rol=CUMPLIMIENTO):
+  un revisor -> ERROR: R-UIF-10: falta segunda revisión independiente
+  mismo revisor dos veces -> ERROR: R-UIF-10: falta segunda revisión independiente
+  dos revisores distintos -> REFORZADA:COMPLETA
+ATQ-15 · carrera real (2 hilos, 2 conexiones) · 2 declaraciones PEP simultáneas de la misma persona sobre BAJO de analista, x10:
+  10/10: una OK y la otra ERR(conflicting key value violates exclusion constraint "ex_calificacion_vigente")
+  10/10: vigentes=1 ALTO/REFORZADA reforzadas=1
+```
+
+- `elevarTipoDe` no abre camino: actúa sobre una fila por id; con dos diligencias abiertas, la que queda atrás **no puede
+  completarse** por debajo de REFORZADA (el trigger lo impide, ATQ-13). La REFORZADA nueva **no queda completa sola**: exige dos
+  revisores distintos (ATQ-14, regla 91.4).
+- Concurrencia `vigenteDe`/`cerrarVigente`: el EXCLUDE `ex_calificacion_vigente` sostiene «una vigente» y no hubo ni doble
+  vigente ni doble REFORZADA en 10 carreras reales. Ver R6-10 por la forma del error.
+
+### Hallazgos nuevos (Baja)
+
+#### R6-10 · BAJA · La carrera de dos declaraciones simultáneas responde 500 en vez de un error de contrato
+- `CU03DeclararPep.java` (`recalificarSinBajar`: `vigenteDe` y luego `cerrarVigente` + `calificar`, sin bloqueo). El perdedor
+  recibe la violación de `ex_calificacion_vigente` (ATQ-15) → 500. No hay corrupción, porque la base decide. Además, por
+  razonamiento y **sin ejercitar**: si un analista (CU-02) escribe ALTO/CONTINUA entre la lectura y la escritura de CU-03, el
+  `cerrarVigente` de CU-03 cerraría la del analista y abriría ALTO/REFORZADA con datos leídos antes. Una bajada de
+  `nivel_dd_requerido` en una ventana de milisegundos.
+- Corrección sugerida: `SELECT … FOR UPDATE` de la vigente en `vigenteDe` dentro de la recalificación, y traducir la
+  violación del EXCLUDE a un error de negocio reintentable (409).
+
+#### R6-11 · BAJA (fuera del cambio) · CU-02 sigue con `elevarTipo` sobre todas las diligencias
+- `DiligenciaRepositorio.elevarTipo` (sin filtro de fila) sigue en uso en CU-02. Una persona PEP con una diligencia vieja
+  COMPLETA de un revisor haría fallar con 500 la elevación del analista (mismo mecanismo que R6-09). No ejercitado; CU-02 está
+  fuera de este alcance. Además quedan diligencias abiertas «huérfanas» como la ESTANDAR de ATQ-13, que nadie puede cerrar.
+
+### Regresión de cumplimiento (servicios/ = 81660253)
+
+```text
+$ ./gradlew --continue :servicios:cumplimiento:{spotlessCheck,test,integrationTest}
+BUILD SUCCESSFUL in 58s   exit=0
+cumplimiento:test: tests=16 failures=0 errors=0 skipped=0
+cumplimiento:integrationTest: tests=342 failures=0 errors=0 skipped=0
+```
+
+No cubierto (tercera pasada): la carrera con CU-02 (R6-10, razonada); R6-11; los otros 3 módulos no se re-corrieron porque
+el cambio solo toca cumplimiento (su última regresión en verde es la de la segunda vuelta, `14`).

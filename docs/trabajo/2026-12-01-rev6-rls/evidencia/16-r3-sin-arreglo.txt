@@ -1,0 +1,14 @@
+# Tercera pasada · tests de 81660253 contra CU03DeclararPep de 8476fa73 (repositorios de 81660253: sus cambios son aditivos)
+$ ./gradlew -q --continue :servicios:cumplimiento:integrationTest --tests "*CUCumplimientoRolRealTest"
+exit=1
+name="bo.aportaya.cumplimiento.CUCumplimientoRolRealTest" tests="8" skipped="0" failures="2" errors="0" name="vm" 
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona declara ser PEP nacional (CU-03) y su diligencia sube a REFORZADA"
+   <testcase name="REV-6 ATQ-12 · con svc_cumplimiento, quien tiene una diligencia COMPLETA de un revisor SI puede declararse PEP"
+   <failure message="org.jooq.exception.DataAccessException: SQL [update &quot;cumplimiento&quot;.&quot;debida_diligencia&quot; set tipo = ? where usuario_id = cast(? as uuid)]; ERROR: R-UIF-10: falta segunda revisión in
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona declara que no es PEP (CU-03) y queda su calificacion"
+   <testcase name="REV-6 R6-01 · con svc_cumplimiento, declararse PEP SI sube una calificacion BAJO a ALTO / REFORZADA"
+   <testcase name="REV-6 ATQ-11 · con svc_cumplimiento, subir la calificacion NO aleja la proxima revision que agendo el analista"
+   <failure message="org.opentest4j.AssertionFailedError: &#10;expected: 2026-12-10 (java.time.LocalDate)&#10; but was: 2027-06-02 (java.time.LocalDate)
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona acepta el contrato de adhesion vigente (CU-05)"
+   <testcase name="REV-6 ATQ-8 · con svc_cumplimiento, declararse 'no PEP' NO baja la calificacion ALTO de un analista"
+   <testcase name="EJEC-6 · con svc_cumplimiento, A declara lo suyo pero NO puede declarar POR otra persona"

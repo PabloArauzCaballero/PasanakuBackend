@@ -1,6 +1,6 @@
 # Reporte — REV-6: revisión de EJEC-6 (RLS con rol real)
 
-> **AVANCE: 13 / 13 — 100 %.** Segunda vuelta (8476fa73): **APROBADO CON OBSERVACIONES** (Media 2 nuevas: R6-08, R6-09 preexistente; Baja 3 abiertas). Primera vuelta (842a7b16): CAMBIOS REQUERIDOS.
+> **AVANCE: 17 / 17 — 100 %.** Tercera pasada (81660253): **APROBADO CON OBSERVACIONES** — R6-08 y R6-09 resueltos; abiertos solo Baja (R6-02 parcial, R6-04, R6-07, R6-10, R6-11). Segunda: APROBADO CON OBSERVACIONES. Primera: CAMBIOS REQUERIDOS.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev6-rls` (solo docs)
 - Peldaño de evidencia de la revisión: `TESTED` (PostgreSQL real + rol real `svc_*`; sin HTTP desplegado).
@@ -22,6 +22,10 @@
 | H2.M2 | Pruebas de 8476fa73 contra el código sin arreglo y mutación M1 | 2 corridas | `evidencia/11`, `12` |
 | H2.M3 | Simulación de la política nativa para R6-02 | `psql -f g3.sql` (revertido) | `evidencia/13` |
 | H2.M4 | Regresión 4 módulos sobre 8476fa73 | `./gradlew --continue …` | exit 0, 1137/0 — `evidencia/14` |
+| H3.M1 | Tercera pasada: ATQ-13..15 (dos diligencias, debido proceso, carrera real x10) | `--tests *CURev6TerceraTest` | `evidencia/15` |
+| H3.M2 | ATQ-11/12 rojos con el CU03 de 8476fa73 | gradle | `evidencia/16` |
+| H3.M3 | Regresión de cumplimiento sobre 81660253 | gradle | exit 0, 16/0 · 342/0 — `evidencia/17` |
+| H3.M4 | Informe, push y aviso | `git push` | chat de la sesión |
 
 ## A medias
 Ninguna.

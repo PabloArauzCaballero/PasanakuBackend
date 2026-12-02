@@ -36,3 +36,14 @@
 | H2.M2 | Negativas rojas sin arreglo / M1 | rojo observado | 2 corridas gradle | HECHO |
 | H2.M3 | Política nativa R6-02 simulada | titular lee solo lo suyo | psql revertido | HECHO |
 | H2.M4 | Regresión 4 módulos | 0 fallos | gradle | HECHO |
+
+## H3 — Tercera pasada (81660253)
+**CA:** R6-08/R6-09 verificados rojo-antes/verde-después; caminos nuevos de `elevarTipoDe` y concurrencia ejercitados; regresión de cumplimiento.
+**DoD:** §Tercera pasada en INFORME.md; evidencias 15–17; push. **Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.M1 | ATQ-13..15 | ejecutados | `--tests *CURev6TerceraTest` | HECHO |
+| H3.M2 | ATQ-11/12 sin arreglo | rojo | gradle | HECHO |
+| H3.M3 | Regresión cumplimiento | 0 fallos | gradle | HECHO |
+| H3.M4 | Informe + push + aviso | push OK | `git push` | HECHO |

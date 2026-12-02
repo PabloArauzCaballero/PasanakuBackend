@@ -1,0 +1,132 @@
+package bo.aportaya.cumplimiento;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep.EntradaDeclaracion;
+import bo.aportaya.cumplimiento.infraestructura.CalificacionRiesgoRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.DiligenciaRepositorio;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** REV-6 tercera pasada · TEMPORAL, no se commitea. Datos sinteticos. */
+class CURev6TerceraTest extends BaseDeCumplimiento {
+
+    private static <T> T comoServicio(Supplier<T> c) {
+        return transaccion.execute(e -> {
+            dsl.execute("SET LOCAL ROLE svc_cumplimiento");
+            return c.get();
+        });
+    }
+
+    /** Un analista real completa por CU-02 con un rol privilegiado: se fija app.rol=CUMPLIMIENTO. */
+    private static void comoAnalista(Runnable r) {
+        transaccion.execute(e -> {
+            dsl.execute("SET LOCAL ROLE svc_cumplimiento");
+            dsl.execute("select set_config('app.rol','CUMPLIMIENTO',true)");
+            r.run();
+            return null;
+        });
+    }
+
+    private static EntradaDeclaracion pep(UUID u) {
+        return new EntradaDeclaracion(u, true, Optional.of("NACIONAL"), Optional.of("Director"), Optional.of("Ministerio"), List.of());
+    }
+
+    private String dds(UUID u) {
+        return dslFixtura.fetchOne("SELECT string_agg(tipo||':'||estado, ',' ORDER BY iniciada_en) FROM cumplimiento.debida_diligencia WHERE usuario_id = ?", u).get(0, String.class);
+    }
+
+    private static String error(Throwable t) {
+        Throwable c = t;
+        while (c.getCause() != null) c = c.getCause();
+        return String.valueOf(c.getMessage()).lines().filter(l -> l.contains("ERROR")).findFirst().orElse(String.valueOf(c.getMessage()).lines().findFirst().orElse(""));
+    }
+
+    private void imprimir(String s) { System.out.println("REV6R3 " + s); }
+
+    @Test
+    @DisplayName("ATQ-13 · dos diligencias: vieja ESTANDAR EN_PROCESO + nueva AMPLIADA COMPLETA; declarar PEP y luego intentar completar la vieja con un revisor")
+    void dosDiligencias() {
+        ContextoSesion p = contexto();
+        var rep = new DiligenciaRepositorio();
+        OffsetDateTime h = OffsetDateTime.now(ZoneOffset.UTC);
+        UUID vieja = rep.abrir(dslFixtura, p.usuarioId(), "ESTANDAR", "EN_PROCESO", "[]", "[]", h.minusDays(60));
+        UUID nueva = rep.abrir(dslFixtura, p.usuarioId(), "AMPLIADA", "EN_PROCESO", "[]", "[]", h.minusDays(30));
+        rep.completar(dslFixtura, nueva, fixtura.usuario(), Optional.empty(), h.minusDays(29));
+        comoServicio(() -> pepCU.ejecutar(pep(p.usuarioId()), p));
+        String tras = dds(p.usuarioId());
+        assertThatThrownBy(() -> comoAnalista(() -> rep.completar(dsl, vieja, fixtura.usuario(), Optional.empty(), h)))
+                .satisfies(t -> imprimir("ATQ-13 completar la vieja ESTANDAR con un revisor -> " + error(t)));
+        imprimir("ATQ-13 diligencias tras declarar PEP = " + tras);
+        assertThat(tras).isEqualTo("ESTANDAR:EN_PROCESO,AMPLIADA:COMPLETA,REFORZADA:EN_PROCESO");
+    }
+
+    @Test
+    @DisplayName("ATQ-14 · debido proceso: la REFORZADA nueva no se completa sola (un revisor, o el mismo dos veces); con dos distintos si")
+    void debidoProceso() {
+        ContextoSesion p = contexto();
+        comoServicio(() -> pepCU.ejecutar(pep(p.usuarioId()), p));
+        var rep = new DiligenciaRepositorio();
+        UUID d = dslFixtura.fetchOne("SELECT id FROM cumplimiento.debida_diligencia WHERE usuario_id = ? AND tipo='REFORZADA'", p.usuarioId()).get(0, UUID.class);
+        UUID r1 = fixtura.usuario();
+        UUID r2 = fixtura.usuario();
+        OffsetDateTime h = OffsetDateTime.now(ZoneOffset.UTC);
+        assertThatThrownBy(() -> comoAnalista(() -> rep.completar(dsl, d, r1, Optional.empty(), h)))
+                .satisfies(t -> imprimir("ATQ-14 un revisor -> " + error(t)));
+        assertThatThrownBy(() -> comoAnalista(() -> rep.completar(dsl, d, r1, Optional.of(r1), h)))
+                .satisfies(t -> imprimir("ATQ-14 mismo revisor dos veces -> " + error(t)));
+        // Nota: con svc_cumplimiento y SIN contexto la politica oculta la fila; un analista real pasa por CU-02 (privilegiado).
+        transaccion.execute(e -> { dsl.execute("SET LOCAL ROLE svc_cumplimiento"); dsl.execute("select set_config('app.rol','CUMPLIMIENTO',true)"); rep.completar(dsl, d, r1, Optional.of(r2), h); return null; });
+        imprimir("ATQ-14 dos revisores distintos (rol CUMPLIMIENTO) -> " + dds(p.usuarioId()));
+        assertThat(dds(p.usuarioId())).isEqualTo("REFORZADA:COMPLETA");
+    }
+
+    @Test
+    @DisplayName("ATQ-15 · carrera real: 2 declaraciones PEP simultaneas de la misma persona (x10): nunca dos calificaciones vigentes")
+    void carrera() throws Exception {
+        List<String> resumen = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            ContextoSesion p = contexto();
+            new CalificacionRiesgoRepositorio().calificar(dslFixtura, p.usuarioId(), "BAJO", "SIMPLIFICADA", 12, BigDecimal.ZERO,
+                    Optional.of(fixtura.usuario()), "analista sintetico", OffsetDateTime.now(ZoneOffset.UTC).minusDays(1));
+            CountDownLatch salida = new CountDownLatch(1);
+            ExecutorService ex = Executors.newFixedThreadPool(2);
+            List<Future<String>> fs = new ArrayList<>();
+            for (int k = 0; k < 2; k++) {
+                fs.add(ex.submit(() -> {
+                    salida.await();
+                    try {
+                        comoServicio(() -> pepCU.ejecutar(pep(p.usuarioId()), p));
+                        return "OK";
+                    } catch (RuntimeException t) {
+                        return "ERR(" + error(t) + ")";
+                    }
+                }));
+            }
+            salida.countDown();
+            String r = fs.get(0).get() + " | " + fs.get(1).get();
+            ex.shutdown();
+            int vigentes = contar("SELECT count(*)::int FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NULL", p.usuarioId());
+            String v = dslFixtura.fetchOne("SELECT nivel||'/'||nivel_dd_requerido FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NULL", p.usuarioId()).get(0, String.class);
+            int ddRef = contar("SELECT count(*)::int FROM cumplimiento.debida_diligencia WHERE usuario_id = ? AND tipo='REFORZADA'", p.usuarioId());
+            resumen.add(r + " -> vigentes=" + vigentes + " " + v + " reforzadas=" + ddRef);
+            assertThat(vigentes).isEqualTo(1);
+            assertThat(v).isEqualTo("ALTO/REFORZADA");
+        }
+        resumen.forEach(s -> imprimir("ATQ-15 " + s));
+    }
+}
