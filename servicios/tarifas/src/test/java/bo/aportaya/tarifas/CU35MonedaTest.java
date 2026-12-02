@@ -151,6 +151,32 @@ class CU35MonedaTest extends BaseDeTarifas {
 
     @Test
     @DisplayName(
+            "Dado un mes rechazado con AP-CU35-06 · Cuando se reintenta el mismo cierre · Entonces se vuelve a rechazar informando el periodo y las monedas encontradas, porque el mes no quedó cerrado")
+    void rechazoQueNoCierraElMes() {
+        // R7-22: el rechazo falla cerrado y no consume nada. No hay clave de idempotencia en esta operacion (la clave
+        // natural es el periodo, AP-CU35-04): si el rechazo dejara una fila, el reintento devolveria «ya existia».
+        String periodo = periodoDe(9);
+        BigDecimal enDolares = cobrados(periodo, 1, "USD");
+        cobrados(periodo, 1, "BOB");
+        ContextoSesion ctx = contextoDe(fixtura.usuario());
+
+        for (int intento = 1; intento <= 2; intento++) {
+            assertThatThrownBy(() -> transaccion.execute(
+                            t -> liquidacionCU.cerrar(new EntradaLiquidacion(periodo, 0, 0, enDolares), ctx)))
+                    .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
+                        assertThat(e.codigo().valor()).isEqualTo("AP-CU35-06");
+                        assertThat(e.detalle())
+                                .containsEntry("periodo", periodo)
+                                .containsEntry("monedas", java.util.List.of("BOB", "USD"));
+                    })
+                    .hasMessageContaining("(BOB, USD)");
+            assertThat(liquidacionesDe(periodo)).as("intento %d", intento).isZero();
+            assertThat(eventosDelPeriodo(periodo)).as("intento %d", intento).isZero();
+        }
+    }
+
+    @Test
+    @DisplayName(
             "Dado un mes con devengos en BOB y un costo de proveedor en USD · Cuando se intenta cerrar la liquidación · Entonces el cierre se rechaza con AP-CU35-06 y no se escribe nada")
     void costoDeProveedorEnOtraMoneda() {
         // El costo de proveedores resta del ingreso neto: sumarlo en otra moneda tambien mezcla.
