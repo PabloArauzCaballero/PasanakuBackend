@@ -209,7 +209,7 @@ réplica de CI quedan sin rojos.
 ### H8.S2 — R12-16 (Baja): tópicos espurios en `listar_topicos.py`
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H8.S2.M1 | `listar_topicos.py` no saca tópicos de nombres de consumidor ni de marcas (`notificaciones.aporte_cobrado`, `…pago_cobrado_visto`) | `python3 scripts/listar_topicos.py \| grep '^aportaya.notificaciones.'` no lista esos cuatro; los tópicos reales y sus DLT siguen | `python3 -I scripts/test_listar_topicos.py` verde + grep | TODO |
+| H8.S2.M1 | `listar_topicos.py` no saca tópicos de nombres de consumidor ni de marcas (`notificaciones.aporte_cobrado`, `…pago_cobrado_visto`) | `python3 scripts/listar_topicos.py \| grep '^aportaya.notificaciones.'` no lista esos cuatro; los tópicos reales y sus DLT siguen | `python3 -I scripts/test_listar_topicos.py` verde + grep | HECHO (`evidencia/H8-S2-M1-r1216-topicos-espurios.txt`: control rojo 4 FALLAS, con filtro OK; 280→276 tópicos, solo los 4 espurios) |
 
 ### H8.S3 — R12-14 (Media): encender el consumidor no pierde avisos
 | ID | Microtarea | CA | DoD | Estado |
