@@ -1,0 +1,38 @@
+# R10-14 sobre una base CON HISTORIA: esquema+semillas+dev de origin/dev (da44e755), luego sql/aplicar.sql de 2d8b04b9 dos veces.
+# Datos de dev SINTETICOS. Manipulacion declarada para simular historia: orden 3ec39908 pasa a ENVIADA_A_PROVEEDOR (en vuelo)
+# y la cuenta 2ab5fc34 queda en enfriamiento (bloqueada_hasta = now()+12h).
+## ANTES
+                  id                  | estado_verificacion | metodo_verificacion | en_enfriamiento 
+--------------------------------------+---------------------+---------------------+-----------------
+ 2228d056-844b-4b04-bfa5-2f2bdb211a6f | PENDIENTE           |                     | f
+ 2ab5fc34-d89b-4bdd-810a-a7be9115e89e | VERIFICADA          | MICRODEPOSITO       | t
+ e45f98e9-b0bc-4e95-a926-ea2456293638 | VERIFICADA          | MICRODEPOSITO       | f
+(3 rows)
+
+                  id                  |       estado        |          cuenta_destino_id           
+--------------------------------------+---------------------+--------------------------------------
+ 3ec39908-c784-42d7-a2a3-9888368843c0 | ENVIADA_A_PROVEEDOR | e45f98e9-b0bc-4e95-a926-ea2456293638
+(1 row)
+
+## CORRIDA 1: psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql (2d8b04b9)
+exit=0
+## DESPUES 1
+                  id                  | estado_verificacion | metodo_verificacion | verificacion_ref | en_enfriamiento 
+--------------------------------------+---------------------+---------------------+------------------+-----------------
+ 2228d056-844b-4b04-bfa5-2f2bdb211a6f | PENDIENTE           |                     |                  | f
+ 2ab5fc34-d89b-4bdd-810a-a7be9115e89e | PENDIENTE           | MICRODEPOSITO       |                  | t
+ e45f98e9-b0bc-4e95-a926-ea2456293638 | PENDIENTE           | MICRODEPOSITO       |                  | f
+(3 rows)
+
+                  id                  |       estado        |  cuenta   
+--------------------------------------+---------------------+-----------
+ 3ec39908-c784-42d7-a2a3-9888368843c0 | ENVIADA_A_PROVEEDOR | PENDIENTE
+(1 row)
+
+bitacora R10-14 filas=2
+## CORRIDA 2
+exit=0
+bitacora R10-14 filas=2
+VERIFICADA sin ref=0
+## funcion y esquema aportes
+entregas.fn_ent_usuario_beneficiario
