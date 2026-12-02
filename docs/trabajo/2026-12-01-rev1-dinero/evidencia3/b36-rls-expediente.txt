@@ -1,0 +1,51 @@
+# B-36 · RLS de registro_incumplimiento con el rol real (svc_garantia), todo en UNA transaccion que se deshace
+BEGIN
+INSERT 0 1
+SET
+  set_config  |              set_config              
+--------------+--------------------------------------
+ PARTICIPANTE | 6a270352-92d9-4eca-b2cf-161fb81bbd2e
+(1 row)
+
+## el imputado lee SU expediente: ¿qué columnas ve?
+ codigo_expediente |   estado   |    origen_deteccion     | ve_quien_lo_denuncio | ve_gestor |                  resumen_resolucion                  
+-------------------+------------+-------------------------+----------------------+-----------+------------------------------------------------------
+ INC-REV3-0001     | NOTIFICADO | REPORTE_DE_PARTICIPANTE | t                    | t         | NOTA INTERNA: el gestor sospecha fraude, no informar
+(1 row)
+
+## el imputado lee el expediente de otros: cuantas filas ajenas ve
+ ajenas_visibles 
+-----------------
+               0
+(1 row)
+
+## otro usuario lee el expediente del imputado
+              set_config              
+--------------------------------------
+ 1b65e1be-5065-486e-a321-62a9a633bc75
+(1 row)
+
+ visible_para_otro 
+-------------------
+                 0
+(1 row)
+
+## el imputado intenta INSERT directo (WITH CHECK)
+              set_config              
+--------------------------------------
+ 6a270352-92d9-4eca-b2cf-161fb81bbd2e
+(1 row)
+
+SAVEPOINT
+ERROR:  new row violates row-level security policy for table "registro_incumplimiento"
+ROLLBACK
+## descargo_participante SIN RLS: con contexto del imputado, ¿puede escribir la resolucion de su propio descargo?
+INSERT 0 1
+UPDATE 1
+## y lee los descargos de OTROS expedientes
+ descargos_visibles_total 
+--------------------------
+                        2
+(1 row)
+
+ROLLBACK

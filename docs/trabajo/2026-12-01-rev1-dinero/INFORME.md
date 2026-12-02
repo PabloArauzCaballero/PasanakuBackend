@@ -1,5 +1,9 @@
 # INFORME — REV1: revisión de EJEC1 (B-01 reembolso 0.00 · B-02 `clave_idempotencia`)
 
+> **TERCERA VUELTA (EJEC1 @ `f87d0c42`): RECHAZADO** hasta corregir **R3-01 (Bloqueante): la CI queda en rojo**
+> (`verificar_seguridad.py`, 2 fallas introducidas por EJEC1); todo lo demás pasa con observaciones. R2-01, R2-03 y R2-04
+> **cerrados y reproducidos**. Nuevos: Bloqueante 1 · Media 2 · Baja 2. Regresión (`--rerun-tasks`) 1699/1699. § Tercera vuelta.
+>
 > **SEGUNDA VUELTA (EJEC1 @ `8f47afcd`): APROBADO CON OBSERVACIONES.** R1-01…R1-05 y R1-08 **cerrados y reproducidos**;
 > R1-06, R1-07 (declarado) y R1-09 registrados, no corregidos. Nuevos: **Alta 1 (R2-01, preexistente) · Media 1 (R2-02,
 > preexistente, fuera del alcance) · Baja 2.** Regresión 1678/1678. Detalle en § Segunda vuelta (al final).
@@ -231,3 +235,92 @@
 - R2-01 con un token real de `RESPONSABLE_RIESGOS` por HTTP (se simuló el `app.rol` en el `ContextoSesion`).
 - R2-04 no se reprodujo.
 - HTTP de punta a punta, Kafka real y caída de servicios dependientes (igual que en la primera vuelta).
+
+
+---
+
+# Tercera vuelta — EJEC1 @ `f87d0c42` (cambios desde `8f47afcd`: `8b7fe366`, `574909b3`, `f87d0c42`)
+
+- Fecha: 2026-12-02 · Entorno: PostgreSQL 16 en :5433 (`pasanaku` = dev + semillas → f87d0c42 ×2; `r203` = f87d0c42 limpio + semillas). Evidencia en `evidencia3/`.
+
+## Veredicto por ítem
+
+| Ítem | Veredicto | Evidencia |
+|---|---|---|
+| **CI replicada** (`ci_pasos.sh` de `origin/claude/mvp-ejec7-importe-con-moneda`, sobre copia limpia de f87d0c42) | **FAIL** → R3-01 | `FALLOS: [6b · verificar_seguridad.py]`; los otros 15 pasos `exit=0` y el árbol queda limpio (`ci_pasos.txt`). En `origin/dev` el mismo script: `0 bloquean … exit=0` (`ci-verificar-seguridad.txt`) |
+| **Regresión 5 servicios** `--rerun-tasks` | **PASS 1699/1699** | aportes 378 · tarifas 206 · garantía 191 · nucleo-financiero 733 · entregas 191 (`regresion-resumen.txt`) |
+| **R2-01 / B-23** nota de crédito según rol | **CERRADO · PASS** | Mi `CU33Rev2RolTest` (el que daba `notas=0`) sobre f87d0c42: `rol=RESPONSABLE_RIESGOS … notaCreditoId=ff6ba865-… notas=1` PASS 3/3 (`rev3-temporales-resumen.txt`). Suyos: `CU33RolRealTest` 2/2 (con factura → nota; sin factura → `AP-CU33-03` y no escribe) y `ComisionesControllerWebTest :: el rol del token … llega intacto al ContextoSesion` PASS |
+| R2-01 · ¿`facturaDe` como sistema abre otras facturas? | **No** | `DevolucionRepositorio.facturaDe` envuelve **una** consulta `WHERE devengo_id = ?` con `fetchOptional` dentro de `Datos.comoSistema` (preexistente en dev, usado ya por `grupos`); el rol vuelve al de la sesión al salir, también ante excepción (`Datos.java:65-89`). Único llamador: CU-33, detrás de `@Permiso("REVERSO_AUTORIZAR")`. `CU32` usa otro `facturaDe` (de `FacturaRepositorio`), sin cambios |
+| R2-01 · sin factura → `AP-CU33-03` | **PASS** (decisión pendiente A5) | El chequeo está antes de `registrar` (`CU33DevolverComision.java:104-111`). Cambia la semántica (antes devolvía sin nota): la ejecutora lo registró como **A5, a confirmar con Pablo** |
+| **R2-04** `presentarDescargo` con candado | **CERRADO · PASS** | `CU25RolRealTest :: cuatro presentaciones simultaneas … dejan UN descargo` PASS |
+| **R2-03** CHECK que no deshace un VALIDATE | **CERRADO · PASS** | `r203-validate.txt`: 4 × `f` → `VALIDATE` → 4 × `t` → re-aplicar `aplicar.sql` exit 0 → **siguen 4 × `t`** |
+| R1-08 | **Parcial** (sin cambios desde la 2.ª vuelta) | `AP-CU19-02` sigue sobrecargado; registrado |
+| **B-36** el imputado lee su expediente | **PASS** con R3-03 y R3-04 | Con `svc_garantia` y `app.usuario_id = imputado`: ve su expediente; **0** expedientes ajenos; otro usuario ve **0** del imputado; INSERT directo → `new row violates row-level security policy for table "registro_incumplimiento"` (`b36-rls-expediente.txt`). Tests suyos `CU25RolRealTest` 6/6 PASS, incluido `AP-CU25-05` |
+| **B-39** lectura de obligaciones | **PASS** con R3-02 y R3-05 | Obligación ajena o inexistente → vacío (404); listado de participación ajena **con** obligaciones → 404; cursor `(vencimiento, id)` sin repetir ni saltar; `fecha_vencimiento` es `NOT NULL`, así que el cursor no pierde filas con NULL; límite 1..60 y cursor incompleto → 400; 401/403 (`regresion-resumen.txt`). El IDOR clásico sobre `{id}` no filtra datos |
+| B-39 · ¿quién puede ver las obligaciones de OTRO? | **Nadie** por estas rutas | Solo la persona de la sesión (la pertenencia la afirma `grupos` con el token). Organizador y backoffice reciben 404: si soporte necesita verlas, es una **decisión de negocio** (otra ruta, otro permiso), no un defecto |
+| **Esquema** | **PASS** | dev → f87d0c42 1.ª y 2.ª aplicación exit 0; paso 5 de la CI (`generar_ddl` sin diff), 6i (catálogo al día), `contratos` (Postman y catálogo de operaciones sin divergencia) en verde |
+
+## Hallazgos nuevos
+
+### R3-01 · **Bloqueante** · la CI queda en rojo: `verificar_seguridad.py` falla con 2 FALLAS introducidas por EJEC1
+```text
+FALLA · docs/Seguridad.md dice 194 restricciones y son 199
+FALLA · patrones prohibidos: [CU33TopeConcurrenteTest.java:67, CU33IdempotenciaTest.java:98,
+        CU21ObligacionesDelParticipanteTest.java:179, CU25RolRealTest.java:90, :265, :266 — SQL concatenado (prohibición 2)]
+2 FALLAS · exit=1          (en origin/dev: 0 bloquean, exit=0)
+```
+- Origen (`git blame`): `7d7fea4c` (1.ª entrega), `ea2be2aa`, `8f47afcd`, `574909b3` y `f87d0c42`. Las 5 restricciones nuevas (198 → 199 desde
+  R-TAR-19) no se reflejaron en `docs/Seguridad.md:273`. `CU25RolRealTest.java:265` concatena de verdad un UUID dentro de
+  un `set_config(...)`; los demás concatenan literales en varias líneas, pero el gate los rechaza igual.
+- **Omisión mía:** en la 1.ª y la 2.ª vuelta no corrí este gate. La falla ya existía en `bf9f5616` y `8f47afcd`, y no la reporté.
+- Corrección: actualizar la cifra en `docs/Seguridad.md`, y pasar esas consultas a parámetros ligados (`?` / `DSL.val`) o
+  a un solo literal. Re-correr `ci_pasos.sh` hasta `FALLOS: ninguno`.
+
+### R3-02 · **Media** · B-39: el listado responde distinto según exista la participación ajena (oráculo de existencia)
+- `PertenenciaDelParticipante.java:57`: si el participante no tiene obligaciones (o no existe), `participanteEsDelUsuario`
+  responde `true` (`orElse(true)`) **sin preguntar a `grupos`**, y la web contesta **200 con página vacía**. Lo ajeno **con**
+  obligaciones contesta **404**. Reproducido con el rol real (`evidencia3/cu21-rev3-agregado.java.txt`):
+  ```text
+  REV3 inexistente -> PRESENTE (la web responde 200) items=0
+  REV3 ajena SIN obligaciones -> 200 · ajena CON obligaciones -> 404
+  ```
+  Contradice lo declarado («ajeno/inexistente → 404 sin cuerpo», F1.L1.M07 «sin confirmar que existe»): un 404 confirma
+  que ese `participanteId` existe, es de otra persona y tiene obligaciones. No filtra importes, y los ids son UUID (difícil de
+  explotar), pero es la respuesta que el requisito prohíbe.
+- Corrección: preguntar a `grupos` la pertenencia de la participación aunque no tenga obligaciones (ruta de pertenencia sin
+  periodo) y devolver 404 si no es de la sesión; o responder 404 también a la participación propia sin obligaciones. Test:
+  los dos de esta revisión.
+
+### R3-03 · **Media** · preexistente · el descargo y su historial no tienen RLS: «no resolverse a sí mismo» vive solo en la app
+- `garantia.descargo_participante`, `historial_estado_incumplimiento` y `evidencia_incumplimiento`: `relrowsecurity = f`,
+  sin política. Con `svc_garantia` y el contexto del **imputado**: `UPDATE descargo_participante SET estado='ACEPTADO',
+  resuelto_por=<imputado>` → `UPDATE 1`, y lee los descargos de **todos** los expedientes (`descargos_visibles_total = 2`)
+  (`b36-rls-expediente.txt`). La protección `AP-CU25-05` es un `if` del caso de uso (regla 91.2.5: «que el código no lo haga
+  no es un control»; 91.4: debido proceso). B-36 cerró la tabla madre, no las hijas.
+- Corrección: RLS en las tres tablas hijas por `registro_id → registro_incumplimiento.usuario_id` (lectura del titular sobre
+  su expediente, escritura de resolución solo para privilegiados o sistema), y un `CHECK`/trigger `resuelto_por <> imputado`.
+
+### R3-04 · **Baja** · B-36: la política es por fila y el imputado ve columnas internas del expediente
+- Con su contexto, el imputado lee `reportado_por` (**quién lo denunció**, cuando `origen_deteccion = REPORTE_DE_PARTICIPANTE`),
+  `responsable_gestion` y `resumen_resolucion` (en la prueba: «NOTA INTERNA: el gestor sospecha fraude…» → visible)
+  (`b36-rls-expediente.txt`). Hoy **ningún endpoint** devuelve esas columnas (`grep` en `servicios/garantia`: solo se escriben),
+  así que el riesgo es latente: la próxima consulta que haga `SELECT *` bajo el contexto del titular las entrega. Que el
+  imputado conozca a su denunciante es además una decisión de negocio (represalias vs. derecho de defensa).
+- Corrección: exponer al titular una vista con solo las columnas que necesita para el descargo, o documentar y testear la
+  respuesta mínima (regla 90.1.8).
+
+### R3-05 · **Baja** · B-39: el doble de `grupos` cubre el puerto, no la caída real del adaptador
+- El doble de `CU21ObligacionesDelParticipanteTest` devuelve `Optional.empty()` para la caída. El adaptador real
+  (`HechosDeGruposPorHttp` → `ClienteConCircuito.protegida`, `aportes/.../clientes/ClienteConCircuito.java:106-119`) no tiene
+  test en `aportes`. Leyendo el código: red, timeout, circuito abierto y 4xx → vacío → `AP-CU21-07` (bien); **5xx →
+  `ErrorDeDominio` → 422 `AP-DOM-01` con el mensaje «El servicio grupos respondio 503…»** (no es `AP-CU21-07`, y nombra el
+  servicio interno); un cuerpo ilegible es una `RestClientException` que no se captura → 500. En todos los casos falla
+  cerrado (no muestra nada), pero el contrato de error no es estable. **Por lectura, no reproducido.**
+- Corrección: test del adaptador contra un servidor simulado (200 / 4xx / 5xx / timeout / cuerpo roto), y mapear todo lo que
+  no es 200 a `AP-CU21-07`.
+
+## No cubierto (tercera vuelta)
+- R3-05 no se reprodujo con un servidor simulado.
+- `grupos` real para la pertenencia de B-39 (la ejecutora lo declara pendiente: regla 65).
+- El backfill de `clave_idempotencia` en entornos ya sembrados (A6 de la ejecutora): no ejecutado por mí.
+- Igual que antes: HTTP de punta a punta, Kafka y caída de servicios dependientes.

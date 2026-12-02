@@ -1,11 +1,12 @@
 # Reporte — REV1: revisión estricta de EJEC1 (dinero e idempotencia)
 
-> **AVANCE: 14 / 14 — 100,0 %.** (7 de la primera vuelta + 7 de la segunda)
+> **AVANCE: 21 / 21 — 100,0 %.** (7 + 7 + 7: primera, segunda y tercera vuelta)
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev1-dinero` (solo docs)
 - Revisado: `claude/mvp-ejec1-dinero-idempotencia` @ `bf9f5616` (1.ª vuelta) y @ `8f47afcd` (2.ª vuelta) contra `origin/dev` @ `da44e755`
 - Peldaño de la revisión: `TESTED` (suites y pruebas de concurrencia reproducidas contra PostgreSQL 16 real). No `VERIFIED`: sin HTTP de punta a punta ni Kafka real.
 - **Veredicto 1.ª vuelta (bf9f5616): APROBADO CON OBSERVACIONES** · Bloqueante 0 · Alta 1 (R1-01, preexistente) · Media 3 · Baja 5.
+- **Veredicto 3.ª vuelta (f87d0c42): RECHAZADO** por R3-01 (CI roja: `verificar_seguridad.py`, 2 fallas de EJEC1) · R2-01/03/04 cerrados · nuevos: Bloqueante 1 · Media 2 (R3-02 oráculo B-39; R3-03 descargo sin RLS, preexistente) · Baja 2 · regresión 1699/1699.
 - **Veredicto 2.ª vuelta (8f47afcd): APROBADO CON OBSERVACIONES** · R1-01…R1-05 cerrados y reproducidos · nuevos: Alta 1 (R2-01, preexistente) · Media 1 (R2-02, preexistente, ERP) · Baja 2 · regresión 1678/1678.
 
 ## Completado
@@ -30,6 +31,17 @@
 | H2.S1.M5 | Regresión | `./gradlew … test webTest integrationTest` ×5 | 1678/1678 · `evidencia2/regresion-resumen.txt` |
 | H2.S1.M6 | R2-01 reproducido | `--tests '*CU33Rev2RolTest*'` | RESPONSABLE_RIESGOS → notas=0 · `evidencia2/rev2-rol-nota-resumen.txt` |
 | H2.S2.M1 | INFORME § Segunda vuelta + push | `git push` | ver mensaje de cierre |
+
+### Tercera vuelta
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H3.S1.M1 | CI replicada | `bash ci_pasos.sh` | `FALLOS: [6b · verificar_seguridad.py]` · `evidencia3/ci_pasos.txt` |
+| H3.S1.M2 | Regresión | `./gradlew … --rerun-tasks` ×5 | 1699/1699 · `evidencia3/regresion-resumen.txt` |
+| H3.S1.M3 | R2-01 cerrado | `--tests '*CU33Rev2RolTest*'` | 3/3, RESPONSABLE_RIESGOS notas=1 |
+| H3.S1.M4 | R2-03 cerrado | VALIDATE + `psql -f sql/aplicar.sql` | 4 × t después de re-aplicar |
+| H3.S1.M5 | B-36 revisado; R3-03, R3-04 | `psql` con `svc_garantia` | `evidencia3/b36-rls-expediente.txt` |
+| H3.S1.M6 | B-39 revisado; R3-02 | `--tests '*CU21ObligacionesDelParticipanteTest.rev3*'` | FAIL 2/2 (oráculo) |
+| H3.S2.M1 | INFORME § Tercera vuelta + push | `git push` | ver mensaje de cierre |
 
 ## A medias
 
@@ -58,6 +70,8 @@ REV1 filas=6 devuelto_centavos=10800 cobrado_centavos=1800
 
 ## Desvíos del plan
 
+- Tercera vuelta: **omisión mía** en las vueltas 1 y 2: no corrí `verificar_seguridad.py`, que ya fallaba desde `bf9f5616` (R3-01).
+
 0. Segunda vuelta: un test temporal mío falló (`notas=0`) por usar `app.rol=PARTICIPANTE` (`TEST_BUG` de la revisión); al aislarlo apareció R2-01 con el rol real que tiene el permiso.
 
 1. El primer intento de regresión falló en `generateJooq` por la clave de la base viva en 5433 (`ENVIRONMENT`): mi
@@ -66,6 +80,8 @@ REV1 filas=6 devuelto_centavos=10800 cobrado_centavos=1800
    como preexistente.
 
 ## Riesgos residuales
+
+- R3-01 (Bloqueante): la rama de EJEC1 no pasa la CI tal como está.
 
 - R2-01 (Alta, preexistente): devolución de comisión sin nota de crédito según el rol. R2-02 (Media, ERP): 42501 en producción.
 

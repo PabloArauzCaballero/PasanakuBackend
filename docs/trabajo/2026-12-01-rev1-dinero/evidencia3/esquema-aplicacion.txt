@@ -1,0 +1,6 @@
+# :5433 base pasanaku = dev da44e755 → EJEC1 f87d0c42 ×2 (para generateJooq y pruebas SQL)
+dev aplicar exit=0
+dev sql/60_semillas/sembrar.sql exit=0
+dev sql/61_dev/sembrar_dev.sql exit=0
+f87d0c42 aplicar 1a exit=0
+f87d0c42 aplicar 2a exit=0

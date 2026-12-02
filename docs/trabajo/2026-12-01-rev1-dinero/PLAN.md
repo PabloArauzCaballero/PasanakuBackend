@@ -44,3 +44,21 @@
 | H2.S1.M5 | Regresión 5 servicios | 0 FAIL | `regresion-resumen.txt` | HECHO |
 | H2.S1.M6 | Nota de crédito según rol (hallazgo R2-01) | reproducido con BACKOFFICE vs RESPONSABLE_RIESGOS | `rev2-rol-nota-resumen.txt` | HECHO |
 | H2.S2.M1 | INFORME + push + mensaje | rama remota actualizada | `git push` | HECHO |
+
+## H3 — Tercera vuelta: EJEC1 @ f87d0c42
+**CA:** Dado lo cambiado desde 8f47afcd (R2-01/03/04, B-36, B-39), cuando se reproduce cada punto y se corre la CI replicada, entonces cada uno tiene veredicto con evidencia en `evidencia3/`.
+**DoD:** sección «Tercera vuelta» en `INFORME.md`; push; mensaje a la orquestadora.
+**Estado:** HECHO
+
+### H3.S1 — Reproducción
+**CA:** salida literal por ítem. **DoD:** archivos en `evidencia3/`. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | CI replicada `ci_pasos.sh` | FALLOS listados | `ci_pasos.txt` | HECHO |
+| H3.S1.M2 | Regresión 5 servicios `--rerun-tasks` | 0 FAIL | `regresion-resumen.txt` | HECHO |
+| H3.S1.M3 | R2-01 con mi test de rol | notas=1 con RESPONSABLE_RIESGOS | `rev3-temporales-resumen.txt` | HECHO |
+| H3.S1.M4 | R2-03 VALIDATE + re-aplicar | sigue validado | `r203-validate.txt` | HECHO |
+| H3.S1.M5 | B-36 RLS con rol real | aislamiento + columnas + hijas | `b36-rls-expediente.txt` | HECHO |
+| H3.S1.M6 | B-39 inexistente / ajena sin obligaciones | misma respuesta que ajena | `rev3-temporales-resumen.txt` | HECHO |
+| H3.S2.M1 | INFORME + push + mensaje | rama remota actualizada | `git push` | HECHO |

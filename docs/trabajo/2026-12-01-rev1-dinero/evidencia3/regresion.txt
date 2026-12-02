@@ -1,0 +1,13 @@
+f87d0c4260f27afae31f3819e00a09bdf52591ae
+# --rerun-tasks · BD_CLAVE_ADMIN=*** (base viva 5433 = dev → f87d0c42); suites contra Testcontainers postgres:16
+=== aportes 01:49:08
+aportes exit=0 01:51:38
+=== tarifas 01:51:38
+tarifas exit=0 01:52:45
+=== garantia 01:52:45
+garantia exit=0 01:53:51
+=== nucleo-financiero 01:53:51
+nucleo-financiero exit=0 01:56:53
+=== entregas 01:56:53
+entregas exit=0 01:57:59
+FIN
