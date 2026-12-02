@@ -1,5 +1,7 @@
 # Informe de revisión — `claude/mvp-ejec9-grant-delete` (B-08, cabeza `711afde2`) vs `origin/dev`
 
+> **VEREDICTO 4.ª PASADA (3c74ee5c / c10d8cde): APROBADO, sin observaciones abiertas** — R9-10..R9-12 cerrados. Ver «Cuarta pasada» al final.
+>
 > **VEREDICTO 3.ª PASADA (fd5b6edc / 91442aad): APROBADO** — R9-07, R9-08, R9-09 cerrados; quedan 3 Baja (R9-10..R9-12). Ver «Tercera pasada» al final.
 >
 > **VEREDICTO 2.ª VUELTA (86e6e903): CAMBIOS REQUERIDOS (menores)** — R9-01..R9-05 cerrados, R9-06 aceptado; nuevos: 0 Bloqueante · 0 Alta · 3 Media (R9-07, R9-08, R9-09). Ver «Segunda vuelta» al final.
@@ -501,3 +503,39 @@ TOTAL tests=1117 fallos=0 saltados=0   (cada módulo --rerun-tasks EXIT=0, en se
 ## No cubierto (3.ª pasada)
 - Muerte real del proceso entre envío y marca (ver §3.2); `DespachoDeLaCola` encendido con Spring + ShedLock reales;
   la validación de arranque se leyó y la cubre `CU83DespachoDeLaColaTest`, no la ejercité aparte.
+
+---
+
+# Cuarta pasada — ejec9 @ `3c74ee5c` (código `c10d8cde`, desde `fd5b6edc`)
+
+> **VEREDICTO 4.ª PASADA: APROBADO, sin observaciones abiertas.** R9-10, R9-11 y R9-12 cerrados.
+
+| Ítem | Veredicto | Evidencia |
+|---|---|---|
+| R9-10 ¿el log o la métrica filtran datos personales? | **PASS** — no | lectura (abajo) |
+| R9-10 la métrica vale 1 con el veneno | **PASS** — `CU83VenenoRolRealTest` 6/6 (aserción `envios_atascados == 1.0`) | `r9d-regresion.txt` |
+| R9-11 contrato del puerto | **PASS** — documentado en `AdaptadorMensajeria` (TIEMPO_AGOTADO = desconocido; el adaptador real debe mandar la clave y solo se integra un proveedor que deduplique) | lectura |
+| R9-12 ¿el test falla si alguien cambia un id? | **PASS** — mutación: sin el trigger, rojo | `r9d-mutacion-r9-12.txt` |
+| `ci_pasos.sh` | **PASS** — `FALLOS: ninguno`, 15/15 | `r9d-ci-pasos.txt` |
+| Regresión notificaciones + transparencia `--rerun-tasks` | **PASS** — 299 tests, 0 fallos | `r9d-regresion.txt` |
+
+**R9-10, datos personales.** `DespachoDeLaCola` registra el gauge `aportaya.notificaciones.envios_atascados` con un
+`AtomicInteger` (un número, sin etiquetas) y emite `LOG.error("CU-83: {} envio(s) atascados …", ahora)` con **solo el
+conteo**; el `LOG.warn` del fallo de conteo pasa la excepción de la consulta `contarAtascados`, que es un
+`SELECT count` sin parámetros de persona. `contarAtascados` (`EnvioRepositorio`) no lee `destinatario` ni contenido.
+Nada de destinatario, contenido, `usuario_id` ni clave en log o métrica (regla 90.2.1).
+
+**R9-12, mutación** (`r9d-mutacion-r9-12.txt`):
+```text
+--- 1) sql sin cambios                                   EXIT=0
+--- 2) MUTACIÓN: se comenta CREATE TRIGGER tg_puntaje_historia_inmutable en sql/40_reglas/restricciones.sql
+EXIT=1
+motivo del rojo con la mutación: java.lang.AssertionError: Expecting actual: "" to contain: "R-REP-02"
+--- 3) restaurado: 0 cambios                             EXIT=0
+```
+Sin el disparador, la base acepta el cambio de id del modelo (la cascada reescribe `modelo_id` de la historia) y el
+test lo detecta. El test cubre `modelo_scoring.id`; el caso `usuario.id` lo frena el mismo disparador pero no tiene
+test propio (no cubierto, sin impacto: ningún código cambia ids).
+
+## No cubierto (4.ª pasada)
+- La alerta sobre la métrica en el monitoreo real (no existe en el repo una regla de alerta que la consuma).

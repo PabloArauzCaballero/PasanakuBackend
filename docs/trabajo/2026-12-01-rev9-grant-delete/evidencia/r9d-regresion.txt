@@ -1,0 +1,11 @@
+$ for s in notificaciones transparencia: ./gradlew --continue --rerun-tasks :servicios:$s:test :servicios:$s:integrationTest   (worktree 3c74ee5c, en serie)
+notificaciones EXIT=0
+transparencia EXIT=0
+notificaciones  test             tests=27 fallos=0 saltados=0
+notificaciones  integrationTest  tests=88 fallos=0 saltados=0
+transparencia   test             tests=27 fallos=0 saltados=0
+transparencia   integrationTest  tests=157 fallos=0 saltados=0
+TOTAL tests=299 fallos=0
+  CU83VenenoRolRealTest: tests=6 fallos=0
+  CU83DespachoDeLaColaTest: tests=2 fallos=0
+  CU71RechazosTest: tests=5 fallos=0

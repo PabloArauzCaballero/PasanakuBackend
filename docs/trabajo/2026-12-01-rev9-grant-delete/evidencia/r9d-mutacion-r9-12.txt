@@ -1,0 +1,13 @@
+$ ./gradlew :servicios:transparencia:integrationTest --rerun --tests "*CU71RechazosTest.rechazaCambiarElIdDeUnModeloConHistoria"   (worktree 3c74ee5c)
+--- 1) sql sin cambios
+EXIT=0
+--- 2) MUTACIÓN: se quita CREATE TRIGGER tg_puntaje_historia_inmutable de sql/40_reglas/restricciones.sql (Testcontainers aplica ese sql)
+DROP TRIGGER IF EXISTS tg_puntaje_historia_inmutable ON puntaje_reputacion;
+-- MUT rev9 CREATE TRIGGER tg_puntaje_historia_inmutable
+-- MUT rev9   BEFORE UPDATE OR DELETE ON puntaje_reputacion
+-- MUT rev9   FOR EACH ROW EXECUTE FUNCTION fn_rep_historia_inmutable();
+EXIT=1
+BUILD FAILED in 10s
+--- 3) restaurado: 0 cambios
+EXIT=0
+motivo del rojo con la mutación: java.lang.AssertionError: Expecting actual: "" to contain: "R-REP-02"
