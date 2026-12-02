@@ -29,8 +29,8 @@
 | H1.S1.M3 | Normalizar `2026-11-21-tanda2-l1/PLAN.md` | idem | idem (salida: `20 {TODO: 3, HECHO: 12, A MEDIAS: 4, DESCARTADO: 1} malformado= False []`) | HECHO |
 | H1.S1.M4 | Normalizar `2026-11-21-tanda2-l2/PLAN.md` | idem | idem (salida: `22 {TODO: 3, HECHO: 12, A MEDIAS: 7} malformado= False []`) | HECHO |
 | H1.S1.M5 | Normalizar `2026-11-21-tanda2-l3l5/PLAN.md` | idem | idem (salida: `29 {TODO: 13, HECHO: 11, A MEDIAS: 5} malformado= False []`) | HECHO |
-| H1.S1.M6 | Normalizar `2026-11-21-tanda2-l4l6/PLAN.md` | idem | idem | EN CURSO |
-| H1.S1.M7 | Normalizar `2026-11-21-plan-correcciones/PLAN.md` | idem | idem | TODO |
+| H1.S1.M6 | Normalizar `2026-11-21-tanda2-l4l6/PLAN.md` | idem | idem (salida: `30 {TODO: 12, HECHO: 15, A MEDIAS: 3} malformado= False []`) | HECHO |
+| H1.S1.M7 | Normalizar `2026-11-21-plan-correcciones/PLAN.md` | idem | idem | EN CURSO |
 
 ### H1.S2 — Cierre
 **CA:** queda constancia de la verificación global.
