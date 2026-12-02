@@ -7,7 +7,7 @@
 - Revisión: REV-9 (`claude/mvp-rev9-grant-delete`, `docs/trabajo/2026-12-01-rev9-grant-delete/INFORME.md`) pidió
   CAMBIOS; esta versión del reporte cubre H1 (B-08 + ATQ-7) y H2 (R9-01 a R9-06).
 - Peldaño de evidencia: `TESTED` en todo el alcance (tests dirigidos con el rol real, antes rojo / después verde),
-  más la regresión de los módulos tocados __REG_H2__. **No** `VERIFIED` de punta a punta: ningún servicio se levantó
+  más la regresión de los módulos tocados (H2: 1.111 tests en `test` + `integrationTest` de transparencia, notificaciones, identidad y cumplimiento con `--rerun-tasks`, 0 fallos — `evidencia/h2-gates-regresion.txt`) y la réplica de la CI termina en «FALLOS: ninguno» (`evidencia/h2-ci-pasos.txt`). **No** `VERIFIED` de punta a punta: ningún servicio se levantó
   por HTTP (ver No cubierto).
 
 ## Decisión por tabla (vigente tras REV-9)
@@ -79,7 +79,7 @@ H1: `inventario.py` · `h1s1m1-inventario-antes.txt` · `h1s1m2-on-conflict-do-u
 `h1s3m4-CU03CaracterizacionTest.java.txt` · `h1s4m1-cola-envio-orden.txt` · `h1s4m1-CU83CaracterizacionTest.java.txt` ·
 `h1s5m1-verificadores.txt` · `h1s3m5-snapshot-titular-rol-real.txt` · `h1s3m5-aplicar-deriva-gates.txt` · `h1s5m2-regresion.txt`
 H2: `h2s1m1-aplicar.txt` · `h2s1m2-cu71-historiza.txt` · `h2s2m1-cu83-veneno.txt` · `h2s3m1-guardia-no-borrables.txt` ·
-`h2s3m2-snapshot-append-only.txt` · `h2-inventario-despues.txt` · `h2-gates-regresion.txt`
+`h2s3m2-snapshot-append-only.txt` · `h2-inventario-despues.txt` · `h2-gates-regresion.txt` · `h2-ci-pasos.txt`
 
 ```text
 $ has_table_privilege(...)   (base existente y base nueva, sql/ de H2 aplicado ×2 — h2s1m1-aplicar.txt)
@@ -116,6 +116,11 @@ total GRANT DELETE svc_*: 3   (cola_envio, rol_permiso, borrador_onboarding)
   pedido (contar el vigente; índice nuevo) y por la firma nueva del puerto y del constructor de CU-83. Ninguna
   aserción se debilitó; `CU71Test.criterio3` se fortaleció.
 - ATQ-7 (H1.S3.M5) y la cuenta de 12/12 de la versión anterior se mantienen.
+- La primera réplica de la CI falló en dos pasos (`h2-ci-pasos.txt` guarda la buena): `verificar_criterios` (19 pruebas
+  nuevas con nombres que no eran escenarios de la bóveda) y el catálogo de datos sin regenerar tras el cambio de
+  modelo. Se siguió la convención del repo para pruebas con el rol real (prefijo `rls:`, como `CU69`/`CU04`), sin
+  cambiar lo que prueban; la del despacho por partición pasó a correr con el rol real; el catálogo se regeneró.
+  `verificar_seguridad` también marcó SQL partido con `+` en dos tests nuevos: se unieron en un solo literal.
 - Gradle: `integrationTest` no declara `sql/` como entrada; todas las corridas usan `--rerun`, y la regresión de H2
   `--rerun-tasks`.
 

@@ -98,7 +98,7 @@ solo puntaje vigente y el anterior se conserva con su `modelo_id` y sus componen
 despacha un lote con un ítem «veneno», el mensaje bueno sale una sola vez y el veneno termina en cola muerta.
 **DoD:** tests con el rol real en rojo antes y en verde después · aplicar ×2 · deriva 0 · verificadores ·
 regresión de transparencia y notificaciones con `--rerun-tasks`.
-**Estado:** EN CURSO
+**Estado:** HECHO — `evidencia/h2-gates-regresion.txt` (1.111 tests, 0 fallos) · `evidencia/h2-ci-pasos.txt` (FALLOS: ninguno)
 
 ### H2.S1 — R9-01: historizar el puntaje (CU-71)
 | ID | Microtarea | CA (binario) | DoD | Estado |
