@@ -6,14 +6,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo.EntradaRetiro;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo.SalidaRetiro;
-import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeEvidenciaMfa;
 import bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.EmisorDeEvidenciaDePrueba;
+import bo.aportaya.nucleofinanciero.infraestructura.EvidenciaDeOperadorJwt;
 import bo.aportaya.nucleofinanciero.infraestructura.EvidenciaMfaConsumidaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.SegundoFactorStepUp;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -34,12 +33,13 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 
 /**
  * B-20 (EJEC10) · La segunda firma de un retiro ({@code aprobarRetiro}) exige la evidencia step-up del APROBADOR,
- * verificada en el servidor con la validacion de produccion ({@link SegundoFactorStepUp}) y consumida en
+ * verificada en el servidor con la validacion de produccion ({@link EvidenciaDeOperadorJwt}) y consumida en
  * {@code evidencia_mfa_consumida}, con el ROL REAL {@code svc_nucleo_financiero}.
  *
  * <p>Doble declarado (regla 65): solo quien firma la evidencia ({@link EmisorDeEvidenciaDePrueba}, en lugar de
- * identidad). Su {@code otroProposito} emite proposito {@code ADMIN}: la evidencia correcta para un operador. Su
- * {@code correcto} emite {@code RETIRO}: la del participante, que NO sirve para firmar como operador.
+ * identidad). {@code deOperador} emite la evidencia v2 (R10-03): {@code ADMIN} atada al acto, la orden y el monto. Su
+ * {@code otroProposito} emite {@code ADMIN} SIN atadura (v1) y {@code correcto} emite {@code RETIRO}: ninguna de las dos
+ * firma como operador.
  */
 class CU11AprobacionStepUpTest extends BaseDeBilletera {
 
@@ -52,8 +52,6 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
         var decodificador =
                 NimbusJwtDecoder.withJwkSetUri(emisor.jwksUri().toString()).build();
         var consumos = new EvidenciaMfaConsumidaRepositorio();
-        var segundoFactor = new SegundoFactorStepUp(
-                decodificador, new ConsumoDeEvidenciaMfa(new Datos(dsl), consumos, Reloj.delSistema()));
         exigida = new CU11RetirarSaldo(
                 new Datos(dsl),
                 new CuentaBilleteraRepositorio(),
@@ -67,7 +65,7 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
                 proveedorDeRetiro,
                 new io.micrometer.core.instrument.simple.SimpleMeterRegistry(),
                 // Fin de la convivencia ya pasado: la evidencia es obligatoria.
-                new StepUpDeAprobacion(segundoFactor, consumos, "2020-01-01T00:00:00Z"));
+                new StepUpDeAprobacion(new EvidenciaDeOperadorJwt(decodificador), consumos, "2020-01-01T00:00:00Z"));
     }
 
     @AfterAll
@@ -121,6 +119,12 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
         return salida;
     }
 
+    /** La evidencia v2 correcta: aprobar (o rechazar) ESTA orden por Bs 6.000. */
+    private static String firma(ContextoSesion quien, String acto, UUID orden) {
+        return emisor.deOperador(
+                quien.usuarioId(), UUID.randomUUID(), acto, orden, "6000.00", "BOB", EmisorDeEvidenciaDePrueba.AUD);
+    }
+
     private String estadoDe(UUID ordenId) {
         return dsl.fetchValue("SELECT estado FROM nucleo_financiero.orden_retiro WHERE id = ?", ordenId)
                 .toString();
@@ -141,7 +145,7 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
     void apruebaConEvidencia() {
         var orden = ordenEnRevision("su-ret-1");
         ContextoSesion aprobador = operador();
-        String evidencia = emisor.otroProposito(aprobador.usuarioId()); // proposito ADMIN
+        String evidencia = firma(aprobador, "APROBAR_RETIRO", orden.ordenRetiroId());
 
         var salida = comoServicio(() -> exigida.aprobar(orden.ordenRetiroId(), "c1", evidencia, aprobador));
 
@@ -179,10 +183,22 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
         var primera = ordenEnRevision("su-ret-4");
         var segunda = ordenEnRevision("su-ret-5");
         ContextoSesion aprobador = operador();
-        String evidencia = emisor.otroProposito(aprobador.usuarioId());
-        comoServicio(() -> exigida.aprobar(primera.ordenRetiroId(), "c4", evidencia, aprobador));
+        UUID jti = UUID.randomUUID();
+        String aud = EmisorDeEvidenciaDePrueba.AUD;
+        comoServicio(() -> exigida.aprobar(
+                primera.ordenRetiroId(),
+                "c4",
+                emisor.deOperador(
+                        aprobador.usuarioId(), jti, "APROBAR_RETIRO", primera.ordenRetiroId(), "6000.00", "BOB", aud),
+                aprobador));
 
-        falla(segunda.ordenRetiroId(), aprobador, evidencia, "AP-CU11-07");
+        // Bien atada a la SEGUNDA orden, pero con el jti ya gastado.
+        falla(
+                segunda.ordenRetiroId(),
+                aprobador,
+                emisor.deOperador(
+                        aprobador.usuarioId(), jti, "APROBAR_RETIRO", segunda.ordenRetiroId(), "6000.00", "BOB", aud),
+                "AP-CU11-07");
     }
 
     @Test
@@ -190,8 +206,8 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
     void reintentoIdempotente() {
         var orden = ordenEnRevision("su-ret-6");
         ContextoSesion aprobador = operador();
-        var primera = comoServicio(() ->
-                exigida.aprobar(orden.ordenRetiroId(), "c6", emisor.otroProposito(aprobador.usuarioId()), aprobador));
+        var primera = comoServicio(() -> exigida.aprobar(
+                orden.ordenRetiroId(), "c6", firma(aprobador, "APROBAR_RETIRO", orden.ordenRetiroId()), aprobador));
 
         var repetida = comoServicio(() -> exigida.aprobar(orden.ordenRetiroId(), "c6", null, aprobador));
 
@@ -213,7 +229,7 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
         ContextoSesion elMismo = ContextoSesion.de(
                 solicitante, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
 
-        falla(orden.ordenRetiroId(), elMismo, emisor.otroProposito(solicitante), "AP-CU11-10");
+        falla(orden.ordenRetiroId(), elMismo, firma(elMismo, "APROBAR_RETIRO", orden.ordenRetiroId()), "AP-CU11-10");
         assertThat(contar(
                         "SELECT count(*)::int FROM nucleo_financiero.evidencia_mfa_consumida WHERE usuario_id = ? AND proposito = 'ADMIN'",
                         solicitante))
@@ -228,8 +244,37 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
         ContextoSesion aprobador = operador();
 
         var salida = comoServicio(() -> exigida.rechazarRevision(
-                orden.ordenRetiroId(), "destino dudoso", "c8", emisor.otroProposito(aprobador.usuarioId()), aprobador));
+                orden.ordenRetiroId(),
+                "destino dudoso",
+                "c8",
+                firma(aprobador, "RECHAZAR_RETIRO", orden.ordenRetiroId()),
+                aprobador));
 
         assertThat(salida.estado()).isEqualTo("RECHAZADA");
+    }
+
+    @Test
+    @DisplayName(
+            "rls · INVALIDO · R10-03: evidencia de otra orden, otro monto, otro acto, sin atadura (v1) o de entregas: AP-CU11-07")
+    void evidenciaAtada() {
+        var orden = ordenEnRevision("su-ret-9");
+        var otra = ordenEnRevision("su-ret-10");
+        ContextoSesion aprobador = operador();
+        UUID yo = aprobador.usuarioId();
+        UUID id = orden.ordenRetiroId();
+        String aud = EmisorDeEvidenciaDePrueba.AUD;
+        falla(id, aprobador, firma(aprobador, "APROBAR_RETIRO", otra.ordenRetiroId()), "AP-CU11-07");
+        falla(
+                id,
+                aprobador,
+                emisor.deOperador(yo, UUID.randomUUID(), "APROBAR_RETIRO", id, "60.00", "BOB", aud),
+                "AP-CU11-07");
+        falla(id, aprobador, firma(aprobador, "RECHAZAR_RETIRO", id), "AP-CU11-07");
+        falla(id, aprobador, emisor.otroProposito(yo), "AP-CU11-07");
+        falla(
+                id,
+                aprobador,
+                emisor.deOperador(yo, UUID.randomUUID(), "APROBAR_RETIRO", id, "6000.00", "BOB", "aportaya-entregas"),
+                "AP-CU11-07");
     }
 }

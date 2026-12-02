@@ -1,9 +1,10 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
-import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
+import bo.aportaya.nucleofinanciero.dominio.puertos.EvidenciaDeOperador;
 import bo.aportaya.nucleofinanciero.infraestructura.EvidenciaMfaConsumidaRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
@@ -21,7 +22,9 @@ import org.springframework.stereotype.Component;
  *
  * <p><b>Convivencia declarada</b> (contrato 2.x de nucleo-financiero, regla 96.4.1): {@code evidenciaMfa} es opcional
  * hasta {@code aportaya.step-up.operadores.exigido-desde}; antes de esa fecha, sin evidencia pasa con aviso en la
- * bitacora; una evidencia presente se valida y se consume siempre.
+ * bitacora; una evidencia presente se valida y se consume siempre. R10-04: esa fecha no puede ser posterior a
+ * {@link #TOPE_DE_CONVIVENCIA}; si se configura despues, el servicio no arranca. R10-03: la evidencia confirma el acto
+ * (aprobar o rechazar), la orden y su monto.
  *
  * <p>Se llama DENTRO de la transaccion de la aprobacion y con el contexto del aprobador ya fijado (defecto #555/#556):
  * el {@code jti} se consume en {@code evidencia_mfa_consumida} y, si la aprobacion revierte, no se gasto. El reintento
@@ -33,15 +36,18 @@ public class StepUpDeAprobacion {
     private static final Logger BITACORA = LoggerFactory.getLogger(StepUpDeAprobacion.class);
     private static final String PROPOSITO = "ADMIN";
 
-    private final SegundoFactor segundoFactor;
+    /** R10-04 · el fin de la convivencia no puede ser posterior a esta fecha (decision de Pablo). */
+    public static final OffsetDateTime TOPE_DE_CONVIVENCIA = OffsetDateTime.parse("2026-12-15T00:00:00Z");
+
+    private final EvidenciaDeOperador evidencias;
     private final EvidenciaMfaConsumidaRepositorio consumos;
     private final OffsetDateTime exigidoDesde;
 
     public StepUpDeAprobacion(
-            SegundoFactor segundoFactor,
+            EvidenciaDeOperador evidencias,
             EvidenciaMfaConsumidaRepositorio consumos,
             @Value("${aportaya.step-up.operadores.exigido-desde}") String exigidoDesde) {
-        this.segundoFactor = segundoFactor;
+        this.evidencias = evidencias;
         this.consumos = consumos;
         try {
             this.exigidoDesde = OffsetDateTime.parse(exigidoDesde);
@@ -49,9 +55,25 @@ public class StepUpDeAprobacion {
             throw new IllegalStateException(
                     "aportaya.step-up.operadores.exigido-desde no es una fecha ISO-8601 con zona: " + exigidoDesde, e);
         }
+        if (this.exigidoDesde.isAfter(TOPE_DE_CONVIVENCIA)) {
+            throw new IllegalStateException("aportaya.step-up.operadores.exigido-desde (" + exigidoDesde
+                    + ") es posterior al tope de la convivencia (" + TOPE_DE_CONVIVENCIA + "): no se arranca.");
+        }
     }
 
-    void exigir(DSLContext dsl, ContextoSesion ctx, UUID ordenId, String evidencia, OffsetDateTime ahora) {
+    public OffsetDateTime exigidoDesde() {
+        return exigidoDesde;
+    }
+
+    /** {@code autorizar}: aprobar (true) o rechazar (false); {@code monto}: lo solicitado en la orden. */
+    public void exigir(
+            DSLContext dsl,
+            ContextoSesion ctx,
+            UUID ordenId,
+            boolean autorizar,
+            Dinero monto,
+            String evidencia,
+            OffsetDateTime ahora) {
         if (evidencia == null || evidencia.isBlank()) {
             if (ahora.isBefore(exigidoDesde)) {
                 BITACORA.warn(
@@ -65,11 +87,19 @@ public class StepUpDeAprobacion {
                     CodigoError.de(11, 2),
                     "Confirma esta firma con tu segundo factor (evidenciaMfa) y volve a intentarlo.");
         }
-        var valida = segundoFactor
-                .validarDeOperador(ctx.usuarioId(), evidencia)
+        var valida = evidencias
+                .validar(
+                        ctx.usuarioId(),
+                        evidencia,
+                        new EvidenciaDeOperador.Atadura(
+                                autorizar ? "APROBAR_RETIRO" : "RECHAZAR_RETIRO",
+                                ordenId,
+                                monto.monto(),
+                                monto.moneda().name()))
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(11, 7),
-                        "La confirmacion de segundo factor no es valida para vos o ya vencio: pedi una nueva."));
+                        "La confirmacion de segundo factor no es valida para vos, para esta orden o este monto, o ya"
+                                + " vencio: pedi una nueva."));
         if (!consumos.consumir(dsl, valida.jti(), ctx.usuarioId(), PROPOSITO, ahora)) {
             throw new ErrorDeNegocio(
                     CodigoError.de(11, 7),

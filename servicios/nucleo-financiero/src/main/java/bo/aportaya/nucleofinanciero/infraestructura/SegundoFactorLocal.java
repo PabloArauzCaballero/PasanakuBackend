@@ -44,14 +44,4 @@ public class SegundoFactorLocal implements SegundoFactor {
         }
         return false;
     }
-
-    /** Mismo criterio que {@link #verificado}; el jti sale del texto para que reusarlo se detecte igual. */
-    @Override
-    public java.util.Optional<EvidenciaDeOperador> validarDeOperador(UUID usuarioId, String factor) {
-        if (dobleLocal && factor != null && !factor.isBlank()) {
-            return java.util.Optional.of(new EvidenciaDeOperador(
-                    UUID.nameUUIDFromBytes(factor.getBytes(java.nio.charset.StandardCharsets.UTF_8))));
-        }
-        return java.util.Optional.empty();
-    }
 }

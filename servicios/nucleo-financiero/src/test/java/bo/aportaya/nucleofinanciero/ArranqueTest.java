@@ -60,6 +60,18 @@ class ArranqueTest {
     @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
     private RequestMappingHandlerMapping rutas;
 
+    @Autowired
+    private bo.aportaya.nucleofinanciero.dominio.puertos.EvidenciaDeOperador evidenciaDeOperador;
+
+    @Test
+    @DisplayName(
+            "arranque: R10-07 · en el perfil de pruebas (como en local) la evidencia de operador es la VALIDACION REAL")
+    void evidenciaDeOperadorReal() {
+        // Antes la resolvia SegundoFactorLocal: en el servidor TEST rechazaba toda evidencia real de operador.
+        assertThat(evidenciaDeOperador)
+                .isInstanceOf(bo.aportaya.nucleofinanciero.infraestructura.EvidenciaDeOperadorJwt.class);
+    }
+
     @Test
     @DisplayName("arranque: el contexto levanta y toda ruta del producto cae en un prefijo reservado")
     void elContextoLevanta() {
