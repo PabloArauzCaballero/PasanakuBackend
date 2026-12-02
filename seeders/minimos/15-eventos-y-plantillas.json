@@ -88,6 +88,19 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "CORREO>PUSH",
           "activo": true
+        },
+        {
+          "tipo": "ACCESO_DE_OPERADOR_CAMBIADO",
+          "descripcion": "Cambió el acceso de un operador del backoffice (rol, estado, clave o factor): se avisa al afectado y a cumplimiento",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "CORREO",
+          "cadena_respaldo": "CORREO",
+          "activo": true
         }
       ]
     },
@@ -2118,6 +2131,19 @@
           },
           "canal": "CORREO",
           "descripcion": "Novedades en tu ticket",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ACCESO_DE_OPERADOR_CAMBIADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ACCESO_DE_OPERADOR_CAMBIADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Aviso de un cambio de acceso de operador (CU-08, GU-05), al afectado y a cumplimiento",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -4941,6 +4967,23 @@
             "codigo": "string",
             "estado": "string",
             "detalle": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ACCESO_DE_OPERADOR_CAMBIADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cambio de acceso en el backoffice de AportaYa",
+          "cuerpo": "Registramos un cambio de acceso de operador en el backoffice de AportaYa: {{accion}}. El detalle está en la bitácora de accesos. Si no lo reconocés, avisá al oficial de cumplimiento. AportaYa nunca te va a pedir tu clave ni tu código.",
+          "variables": {
+            "accion": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

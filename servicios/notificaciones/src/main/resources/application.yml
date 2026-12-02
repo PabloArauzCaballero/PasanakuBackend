@@ -24,6 +24,10 @@ spring:
 
 aportaya:
   esquema: notificaciones
+  notificaciones:
+    # B-06: consumidor de identidad.aviso_de_acceso_solicitado (ConsumidorDeAvisosDeAccesoKafka). Se apaga con false.
+    aviso-de-acceso:
+      habilitado: true
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:

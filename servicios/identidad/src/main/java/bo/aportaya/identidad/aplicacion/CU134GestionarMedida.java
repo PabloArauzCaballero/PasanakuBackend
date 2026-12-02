@@ -58,7 +58,7 @@ public class CU134GestionarMedida {
         this.datos = datos;
         this.medidas = medidas;
         this.accesos = accesos;
-        this.efectos = new EfectosDeMedida(medidas, accesos, evidencias, outbox);
+        this.efectos = new EfectosDeMedida(medidas, accesos, evidencias, outbox, datos);
         this.reloj = reloj;
     }
 
