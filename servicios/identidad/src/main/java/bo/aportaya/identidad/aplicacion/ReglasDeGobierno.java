@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.ContinuidadDeAdministracion;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
@@ -36,14 +37,18 @@ public class ReglasDeGobierno {
         this.datos = datos;
     }
 
-    /** AP-CU08-09: sin evidencia step-up valida de quien actua, el acto no ocurre. */
+    /**
+     * AP-CU08-09: sin evidencia step-up valida de quien actua, el acto no ocurre. R10-15: la evidencia tiene que
+     * confirmar ESTE acto sobre ESTE recurso ({@code null} solo en un alta).
+     */
     @Transactional(propagation = Propagation.MANDATORY)
-    public void exigirStepUp(ContextoSesion ctx, String evidencia) {
+    public void exigirStepUp(ContextoSesion ctx, String evidencia, ActoDeGobierno acto, java.util.UUID recurso) {
         // El consumo escribe en identidad.evidencia_step_up_consumida, que tiene RLS forzada: con el rol real del
         // servicio y sin el contexto de la sesion fijado ANTES, la politica rechaza el INSERT (42501). Las pruebas
         // como superusuario no lo veian (hallado por el lote F, #555; reproduccion en
         // docs/trabajo/2026-11-30-gu-b-stepup-rls/evidencia/reproduccion-rls.txt).
-        boolean consumida = datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidencia));
+        boolean consumida =
+                datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidencia, acto, recurso));
         if (!consumida) {
             throw new ErrorDeNegocio(
                     CodigoError.de(8, 9), "Confirma esta accion con tu segundo factor y volve a intentarlo.");
