@@ -7,10 +7,13 @@ import bo.aportaya.aportes.aplicacion.CU14RevertirAporte.Resultado;
 import bo.aportaya.aportes.aplicacion.CU14RevertirAporte.TransaccionReversada;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago.EntradaReembolso;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.ObligacionRepositorio.Obligacion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.DisplayName;
@@ -18,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * P-22 · nivel invalido de la reversa CU-14 de un aporte: otro origen, importe o moneda que no coinciden, obligacion
- * inexistente, pago reembolsado o ya compensado, y caida a mitad. En ninguno la cuota cambia.
+ * inexistente, pago reembolsado o ya compensado, caida a mitad y precondicion del UPDATE. En ninguno la cuota cambia.
  */
 class CU14ReversaDeAporteRechazosTest extends BaseDeReversaDeAporte {
 
@@ -144,5 +147,46 @@ class CU14ReversaDeAporteRechazosTest extends BaseDeReversaDeAporte {
         assertThat(revertir(r).resultado()).isEqualTo(Resultado.REVERTIDO);
         assertThat(revertir(r).resultado()).isEqualTo(Resultado.DUPLICADO);
         assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    @DisplayName("invalido · si la cuota cambio despues del candado (version vieja), el UPDATE con precondicion no"
+            + " afecta filas y se aborta todo: pago, cuota y marcas quedan como estaban")
+    void precondicionDelUpdate() {
+        Caso c = pagado("500.00", 10);
+        var r = reverso(c.obligacion(), "500.00");
+        var conVersionVieja = new ObligacionRepositorio() {
+            @Override
+            public Optional<Obligacion> bloquear(DSLContext d, UUID obligacionId) {
+                return super.bloquear(d, obligacionId)
+                        .map(o -> new Obligacion(
+                                o.id(),
+                                o.grupoId(),
+                                o.periodoId(),
+                                o.cupoId(),
+                                o.participanteId(),
+                                o.politicaMoraId(),
+                                o.tipo(),
+                                o.saldo(),
+                                o.estado(),
+                                o.vencimiento(),
+                                o.finDeGracia(),
+                                o.version() - 1));
+            }
+        };
+
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> revertirCU(Reloj.delSistema(), new AuditoriaRepositorio(), conVersionVieja)
+                                .procesar(r)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("reversa abortada");
+
+        assertThat(estadoDelPago(c.pago())).isEqualTo("ACREDITADO");
+        assertThat(estadoDe(c.obligacion())).isEqualTo("PAGADO");
+        assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("500.00");
+        assertThat(marcasDeLaOriginal(r.transaccionOriginalId())).isZero();
+
+        assertThat(revertir(r).resultado()).isEqualTo(Resultado.REVERTIDO);
+        assertThat(estadoDe(c.obligacion())).isEqualTo("PENDIENTE");
     }
 }

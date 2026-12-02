@@ -1,4 +1,4 @@
-> **AVANCE: 47 / 54 — 87,0 %.** H9 (P-22) retomado en la nube 2026-12-02: dirigidos de la reversa CU-14 en verde (15 integración + 3 consumidor); en curso H9.S1.M3 (precondición en el UPDATE de la cuota); regresión, `ci_pasos.sh` y recorrido pendientes. H8.S2.M1/H8.S4.M1 siguen A MEDIAS. (1 DESCARTADO: H7.S1.M2.)
+> **AVANCE: 48 / 54 — 88,9 %.** H9 (P-22) en la nube 2026-12-02: reversa CU-14 de un aporte en verde (16 integración + 3 consumidor) con precondición en el UPDATE de la cuota (rojo→verde); regresión aportes+grupos, `ci_pasos.sh` y recorrido en el stack pendientes. H8.S2.M1/H8.S4.M1 siguen A MEDIAS. (1 DESCARTADO: H7.S1.M2.)
 
 # Reporte — EJEC8 · B-15: ningún periodo pasaba a ABIERTO después de iniciar el grupo
 
@@ -67,6 +67,7 @@ Detenido el 2026-12-02 por la coordinadora: la sesión corría en la Mac de Pabl
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H9.S1.M1 | Reversa CU-14 de un aporte: pago `ACREDITADO→REVERSADO`, cuota `PAGADO→PENDIENTE` (o `EN_MORA` vencida), una sola vez | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` | PASS 8/8 + 7/7 — `evidencia/h9-dirigidos-nube-1.txt` (nube, Postgres 16 por Testcontainers) |
+| H9.S1.M3 | La cuota se actualiza con la precondición en el `UPDATE` (`version` leída bajo candado, misma moneda, `monto_pagado >= monto`); si no afecta 1 fila se aborta la tx entera | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` | rojo con el CU14 anterior (`evidencia/h9-m3-rojo.txt`: 8 tests, 1 failed «Expecting code to raise a throwable»); verde 8/8 + 8/8 (`evidencia/h9-dirigidos-nube-2.txt`) |
 | H9.S1.M2 | Borde Kafka lee el ejemplo del pacto y rechaza el sobre incompleto | `./gradlew :servicios:aportes:test --tests '*ConsumidorDeTransaccionesReversadas*'` | PASS 3/3 — mismo archivo |
 
 Salida literal de los casos testigo (system-out de `CU14ReversaDeAporteTest`):

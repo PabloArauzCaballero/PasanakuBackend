@@ -113,6 +113,27 @@ public class ObligacionRepositorio {
                 .execute();
     }
 
+    /**
+     * P-22 · como {@link #revertirPago}, pero con la precondicion EN la escritura (regla 96.3.2): solo si la obligacion
+     * sigue en la {@code version} leida bajo candado, en la misma moneda, y lo pagado alcanza para restar el importe.
+     * {@code false} si no afecto exactamente una fila: quien llama aborta la transaccion entera.
+     */
+    public boolean revertirPagoSiSigue(
+            DSLContext dsl, UUID obligacionId, Dinero monto, String nuevoEstado, int versionEsperada) {
+        return dsl.update(DSL.table(DSL.name("aportes", "obligacion_aporte")))
+                        .set(
+                                DSL.field("monto_pagado", BigDecimal.class),
+                                DSL.field("monto_pagado", BigDecimal.class).minus(monto.monto()))
+                        .set(DSL.field("estado", String.class), nuevoEstado)
+                        .set(DSL.field("version", Integer.class), versionEsperada + 1)
+                        .where(DSL.field("id", UUID.class).eq(obligacionId))
+                        .and(DSL.field("version", Integer.class).eq(versionEsperada))
+                        .and(DSL.field("moneda", String.class).eq(monto.moneda().name()))
+                        .and(DSL.field("monto_pagado", BigDecimal.class).ge(monto.monto()))
+                        .execute()
+                == 1;
+    }
+
     /** Crea la obligacion de recargo, encadenada a la que la origino. */
     public UUID crearRecargo(DSLContext dsl, Obligacion origen, Dinero recargo, int diasDeMora, LocalDate vencimiento) {
         UUID id = UUID.randomUUID();
