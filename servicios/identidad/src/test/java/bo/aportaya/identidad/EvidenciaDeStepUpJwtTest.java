@@ -1,14 +1,14 @@
 package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.infraestructura.EvidenciaDeStepUpJwt;
-import bo.aportaya.identidad.infraestructura.EvidenciaStepUpConsumidaRepositorio;
+import java.time.Clock;
 import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.util.HashSet;
+import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.DisplayName;
@@ -18,99 +18,154 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 
 /**
- * La evidencia step-up de los actos de gobierno (GU-11) en sus tres niveles (regla 65): la valida, los bordes
- * (vence ya, reuso) y lo que se rechaza (firma, sujeto, proposito, audiencia, acr, jti). La firma la hace el
- * {@link JwtDecoder} real en produccion; aca se lo reemplaza por un decodificador que devuelve el JWT armado,
- * para probar lo que este adaptador decide DESPUES de la firma.
+ * La evidencia step-up de los actos de gobierno (GU-11, R10-15) en sus tres niveles (regla 65): la valida (v2 atada a
+ * su acto y recurso; v1 en convivencia), los bordes (vence ya, reuso, fin de la convivencia) y lo que se rechaza
+ * (firma, sujeto, proposito, audiencia, acr, jti, y la atadura a otro acto, otro recurso u otro servicio). La firma la
+ * hace el {@link JwtDecoder} real en produccion; aca se lo reemplaza por un decodificador que devuelve el JWT armado,
+ * para probar lo que este adaptador decide DESPUES de la firma. La emision real la cubre {@code
+ * StepUpV2ReusoCruzadoTest}.
  */
 class EvidenciaDeStepUpJwtTest {
 
     private static final UUID ACTOR = UUID.fromString("66666666-7777-4888-8999-aaaaaaaaaaaa");
-    private static final String AUDIENCIA = "aportaya-nucleo-financiero";
+    private static final UUID ROL = UUID.fromString("11111111-2222-4333-8444-555555555555");
+    private static final String LEGADA = "aportaya-nucleo-financiero";
+    private static final String V1_HASTA = "2026-12-15T00:00:00Z";
+    private static final Clock EN_CONVIVENCIA = Clock.fixed(Instant.parse("2026-12-02T12:00:00Z"), ZoneOffset.UTC);
+    private static final Clock FIN_DE_CONVIVENCIA = Clock.fixed(Instant.parse(V1_HASTA), ZoneOffset.UTC);
+
+    /** v2 de identidad para retirar el rol ROL. */
+    private static final UnaryOperator<Jwt.Builder> V2 = b -> b.audience(List.of(ActoDeGobierno.AUDIENCIA))
+            .claim("acto", "RETIRAR_ROL")
+            .claim("recurso", ROL.toString());
 
     @Test
-    @DisplayName("correcto: la evidencia ADMIN del propio actor, vigente, se acepta una sola vez")
-    void unaSolaVez() {
-        var adaptador = adaptador(UnaryOperator.identity());
+    @DisplayName("correcto: la v2 del propio actor para ESTE acto y ESTE recurso se acepta una sola vez")
+    void v2UnaSolaVez() {
+        var adaptador = adaptador(V2, EN_CONVIVENCIA);
+        assertThat(adaptador.consumir(ACTOR, "evidencia", ActoDeGobierno.RETIRAR_ROL, ROL))
+                .isTrue();
+        assertThat(adaptador.consumir(ACTOR, "evidencia", ActoDeGobierno.RETIRAR_ROL, ROL))
+                .isFalse();
+    }
 
-        assertThat(adaptador.consumir(ACTOR, "evidencia")).isTrue();
-        assertThat(adaptador.consumir(ACTOR, "evidencia")).isFalse();
+    @Test
+    @DisplayName("correcto: la v2 de un alta no lleva recurso y se acepta; despues del fin de la convivencia tambien")
+    void v2DeAlta() {
+        UnaryOperator<Jwt.Builder> alta =
+                b -> b.audience(List.of(ActoDeGobierno.AUDIENCIA)).claim("acto", "CREAR_ROL");
+        assertThat(adaptador(alta, FIN_DE_CONVIVENCIA).consumir(ACTOR, "evidencia", ActoDeGobierno.CREAR_ROL, null))
+                .isTrue();
+    }
+
+    @Test
+    @DisplayName("limite: la v1 (aud legada, sin acto) sirve en convivencia y deja de servir al llegar v1-hasta")
+    void v1SoloEnConvivencia() {
+        assertThat(adaptador(UnaryOperator.identity(), EN_CONVIVENCIA)
+                        .consumir(ACTOR, "evidencia", ActoDeGobierno.RETIRAR_ROL, ROL))
+                .isTrue();
+        assertThat(adaptador(UnaryOperator.identity(), FIN_DE_CONVIVENCIA)
+                        .consumir(ACTOR, "evidencia", ActoDeGobierno.RETIRAR_ROL, ROL))
+                .isFalse();
     }
 
     @Test
     @DisplayName("limite: vencida un segundo antes se rechaza aunque la firma valga")
     void vencida() {
-        assertThat(adaptador(b -> b.expiresAt(Instant.now().minusSeconds(1))).consumir(ACTOR, "evidencia"))
+        assertThat(adaptador(V2.andThen(b -> b.expiresAt(Instant.parse("2026-12-02T11:59:59Z")))::apply, EN_CONVIVENCIA)
+                        .consumir(ACTOR, "evidencia", ActoDeGobierno.RETIRAR_ROL, ROL))
                 .isFalse();
     }
 
     @Test
-    @DisplayName(
-            "invalido: otro sujeto, otro proposito, otra audiencia, sin acr mfa, jti no UUID o atada a otro acto se rechazan")
-    void invalidas() {
+    @DisplayName("invalido R10-15: la v2 de otro acto, otro recurso, otro servicio, con monto o un alta con recurso")
+    void atadaAOtraCosa() {
         List<UnaryOperator<Jwt.Builder>> malas = List.of(
-                b -> b.subject(UUID.randomUUID().toString()),
-                b -> b.claim("proposito", "RETIRO"),
-                b -> b.audience(List.of("aportaya")),
-                b -> b.claim("acr", "pwd"),
-                b -> b.claim("iss", "otro-emisor"),
-                b -> b.jti("no-es-un-uuid"),
-                // EJEC-13 · step-up v2: una evidencia atada a un acto de nucleo o entregas no gobierna roles aca.
+                b -> V2.apply(b).claim("acto", "EDITAR_ROL"),
+                b -> V2.apply(b).claim("recurso", UUID.randomUUID().toString()),
+                b -> V2.apply(b).claims(c -> c.remove("recurso")),
+                b -> V2.apply(b).audience(List.of(LEGADA)),
+                b -> V2.apply(b).claim("monto", "0.00").claim("moneda", "BOB"),
+                // La evidencia de un retiro de nucleo, tal como la emite identidad (aud nucleo, acto de nucleo).
                 b -> b.claim("acto", "APROBAR_RETIRO")
-                        .claim("recurso", UUID.randomUUID().toString())
+                        .claim("recurso", ROL.toString())
                         .claim("monto", "1500.00")
                         .claim("moneda", "BOB"));
         for (UnaryOperator<Jwt.Builder> mala : malas) {
-            assertThat(adaptador(mala).consumir(ACTOR, "evidencia")).isFalse();
+            assertThat(adaptador(mala, EN_CONVIVENCIA).consumir(ACTOR, "evidencia", ActoDeGobierno.RETIRAR_ROL, ROL))
+                    .isFalse();
+        }
+        UnaryOperator<Jwt.Builder> altaConRecurso = b -> b.audience(List.of(ActoDeGobierno.AUDIENCIA))
+                .claim("acto", "CREAR_ROL")
+                .claim("recurso", ROL.toString());
+        assertThat(adaptador(altaConRecurso, EN_CONVIVENCIA)
+                        .consumir(ACTOR, "evidencia", ActoDeGobierno.CREAR_ROL, null))
+                .isFalse();
+    }
+
+    @Test
+    @DisplayName("invalido: otro sujeto, otro proposito, sin acr mfa, otro emisor, jti no UUID o v1 de otra audiencia")
+    void invalidas() {
+        List<UnaryOperator<Jwt.Builder>> malas = List.of(
+                b -> V2.apply(b).subject(UUID.randomUUID().toString()),
+                b -> V2.apply(b).claim("proposito", "RETIRO"),
+                b -> V2.apply(b).claim("acr", "pwd"),
+                b -> V2.apply(b).claim("iss", "otro-emisor"),
+                b -> V2.apply(b).jti("no-es-un-uuid"),
+                b -> b.audience(List.of("aportaya")));
+        for (UnaryOperator<Jwt.Builder> mala : malas) {
+            assertThat(adaptador(mala, EN_CONVIVENCIA).consumir(ACTOR, "evidencia", ActoDeGobierno.RETIRAR_ROL, ROL))
+                    .isFalse();
         }
     }
 
     @Test
-    @DisplayName("invalido: sin evidencia o con firma rota no hay step-up")
+    @DisplayName("invalido: sin evidencia, sin acto o con firma rota no hay step-up")
     void sinEvidenciaOFirmaRota() {
-        var adaptador = adaptador(UnaryOperator.identity());
-        assertThat(adaptador.consumir(ACTOR, null)).isFalse();
-        assertThat(adaptador.consumir(ACTOR, " ")).isFalse();
+        var adaptador = adaptador(V2, EN_CONVIVENCIA);
+        assertThat(adaptador.consumir(ACTOR, null, ActoDeGobierno.RETIRAR_ROL, ROL))
+                .isFalse();
+        assertThat(adaptador.consumir(ACTOR, " ", ActoDeGobierno.RETIRAR_ROL, ROL))
+                .isFalse();
+        assertThat(adaptador.consumir(ACTOR, "evidencia", null, ROL)).isFalse();
 
         JwtDecoder firmaRota = token -> {
             throw new BadJwtException("firma invalida");
         };
-        assertThat(new EvidenciaDeStepUpJwt(firmaRota, new ConsumoEnMemoria(), AUDIENCIA).consumir(ACTOR, "evidencia"))
+        assertThat(new EvidenciaDeStepUpJwt(
+                                firmaRota, new ConsumoDeEvidenciaEnMemoria(), LEGADA, V1_HASTA, EN_CONVIVENCIA)
+                        .consumir(ACTOR, "evidencia", ActoDeGobierno.RETIRAR_ROL, ROL))
                 .isFalse();
     }
 
-    private static EvidenciaDeStepUpJwt adaptador(UnaryOperator<Jwt.Builder> ajuste) {
+    @Test
+    @DisplayName("arranque: v1-hasta posterior al tope (2026-12-15) o ilegible no levanta")
+    void topeDeLaConvivencia() {
+        JwtDecoder nada = token -> null;
+        assertThatThrownBy(() -> new EvidenciaDeStepUpJwt(
+                        nada, new ConsumoDeEvidenciaEnMemoria(), LEGADA, "2026-12-15T00:00:01Z", EN_CONVIVENCIA))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new EvidenciaDeStepUpJwt(
+                        nada, new ConsumoDeEvidenciaEnMemoria(), LEGADA, "mañana", EN_CONVIVENCIA))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(new EvidenciaDeStepUpJwt(nada, new ConsumoDeEvidenciaEnMemoria(), LEGADA, V1_HASTA, EN_CONVIVENCIA))
+                .isNotNull();
+    }
+
+    private static EvidenciaDeStepUpJwt adaptador(UnaryOperator<Jwt.Builder> ajuste, Clock reloj) {
         String jti = UUID.randomUUID().toString();
+        Instant ahora = reloj.instant();
         JwtDecoder decodificador = token -> ajuste.apply(Jwt.withTokenValue(token)
                         .header("alg", "RS256")
                         .claim("iss", "aportaya-identidad")
-                        .audience(List.of(AUDIENCIA))
+                        .audience(List.of(LEGADA))
                         .subject(ACTOR.toString())
                         .claim("proposito", "ADMIN")
                         .claim("acr", "mfa")
                         .jti(jti)
-                        .issuedAt(Instant.now().minusSeconds(5))
-                        .expiresAt(Instant.now().plusSeconds(240)))
+                        .issuedAt(ahora.minusSeconds(5))
+                        .expiresAt(ahora.plusSeconds(240)))
                 .build();
-        return new EvidenciaDeStepUpJwt(decodificador, new ConsumoEnMemoria(), AUDIENCIA);
-    }
-
-    /**
-     * Doble DECLARADO del registro de consumo (regla 65): un conjunto en memoria con el mismo contrato que la tabla
-     * ({@code true} la primera vez, {@code false} despues). El consumo real contra PostgreSQL, con {@code UNIQUE
-     * (jti)}, lo prueba {@code EvidenciaStepUpConsumidaRepositorioTest}.
-     */
-    private static final class ConsumoEnMemoria extends EvidenciaStepUpConsumidaRepositorio {
-        private final Set<UUID> usados = new HashSet<>();
-
-        ConsumoEnMemoria() {
-            super(null);
-        }
-
-        @Override
-        public boolean consumir(
-                UUID jti, UUID usuarioId, String proposito, OffsetDateTime ahora, OffsetDateTime vence) {
-            return usados.add(jti);
-        }
+        return new EvidenciaDeStepUpJwt(decodificador, new ConsumoDeEvidenciaEnMemoria(), LEGADA, V1_HASTA, reloj);
     }
 }

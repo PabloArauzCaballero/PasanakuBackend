@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.aplicacion.CU08AsignarRol.EntradaAsignacion;
 import bo.aportaya.identidad.aplicacion.CU08AsignarRol.SalidaAsignacion;
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.AmbitoDeRol;
 import bo.aportaya.identidad.dominio.HechoDeAcceso;
 import bo.aportaya.identidad.dominio.PermisosEfectivos;
@@ -96,7 +97,7 @@ public class GobiernoDeAccesos {
 
     @Transactional
     public ResultadoDeAsignacion asignar(PedidoDeAsignacion pedido, ContextoSesion ctx) {
-        reglas.exigirStepUp(ctx, pedido.evidenciaMfa());
+        reglas.exigirStepUp(ctx, pedido.evidenciaMfa(), ActoDeGobierno.ASIGNAR_ROL, pedido.operador());
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
@@ -157,7 +158,7 @@ public class GobiernoDeAccesos {
     @Transactional
     public ResultadoDeRevocacion revocar(
             UUID asignacionId, String motivo, boolean cerrarSesiones, String evidenciaMfa, ContextoSesion ctx) {
-        reglas.exigirStepUp(ctx, evidenciaMfa);
+        reglas.exigirStepUp(ctx, evidenciaMfa, ActoDeGobierno.REVOCAR_ASIGNACION, asignacionId);
 
         return datos.conContexto(ctx, dsl -> {
             Asignacion asignacion = gobierno.asignacion(dsl, asignacionId)

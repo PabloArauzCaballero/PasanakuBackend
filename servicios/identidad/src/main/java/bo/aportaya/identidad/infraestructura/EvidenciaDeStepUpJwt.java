@@ -1,12 +1,17 @@
 package bo.aportaya.identidad.infraestructura;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -19,9 +24,15 @@ import org.springframework.stereotype.Component;
  *
  * <p>Valida, en orden y denegando ante cualquier duda (patron {@code SegundoFactorStepUp} de
  * nucleo-financiero): firma y vigencia con el mismo JWKS del token de acceso, {@code exp} sin margen,
- * {@code iss}, audiencia, {@code sub} = quien actua, {@code proposito = ADMIN}, {@code acr = mfa} y por
- * ultimo el {@code jti} sin usar. Una evidencia v2 atada a un acto de otro servicio (claim {@code acto}) no sirve
- * aca.
+ * {@code iss}, {@code sub} = quien actua, {@code proposito = ADMIN}, {@code acr = mfa}, la ATADURA al acto y por
+ * ultimo el {@code jti} sin usar.
+ *
+ * <p><b>Atadura (R10-15, step-up v2)</b>: una evidencia con claim {@code acto} vale solo si es de ESTE servicio
+ * ({@code aud = aportaya-identidad}), para ESTE acto y, si el acto recae sobre algo, para ESTE recurso; y no lleva
+ * monto. Asi la evidencia de un retiro, de una entrega o de otro acto de gobierno no sirve aca. <b>Convivencia</b>: una
+ * evidencia v1 (sin {@code acto}, con la audiencia legada) se acepta solo antes de {@code
+ * aportaya.step-up.gobierno.v1-hasta}, que no puede ser posterior a {@link #TOPE_DE_CONVIVENCIA} (mismo tope que
+ * entregas, R10-04); despues, sin atadura no hay acto de gobierno.
  *
  * <p>El {@code jti} se consume en {@code identidad.evidencia_step_up_consumida} con {@code UNIQUE (jti)} (decision
  * de Pablo 2026-11-24): un solo uso entre replicas y reinicios, no en memoria. El consumo va en la transaccion del
@@ -35,22 +46,50 @@ public class EvidenciaDeStepUpJwt implements EvidenciaDeStepUp {
     private static final String PROPOSITO_ADMIN = "ADMIN";
     private static final String ACR_MFA = "mfa";
 
+    /** El fin de la convivencia v1 no puede ser posterior a esta fecha, se configure lo que se configure. */
+    public static final OffsetDateTime TOPE_DE_CONVIVENCIA = OffsetDateTime.parse("2026-12-15T00:00:00Z");
+
     private final JwtDecoder decodificador;
     private final EvidenciaStepUpConsumidaRepositorio consumidas;
-    private final String audiencia;
+    private final String audienciaLegada;
+    private final OffsetDateTime v1Hasta;
+    private final Clock reloj;
+
+    @Autowired
+    public EvidenciaDeStepUpJwt(
+            JwtDecoder decodificador,
+            EvidenciaStepUpConsumidaRepositorio consumidas,
+            @Value("${aportaya.mfa.audiencia-evidencia:aportaya-nucleo-financiero}") String audienciaLegada,
+            @Value("${aportaya.step-up.gobierno.v1-hasta}") String v1Hasta) {
+        this(decodificador, consumidas, audienciaLegada, v1Hasta, Clock.systemUTC());
+    }
 
     public EvidenciaDeStepUpJwt(
             JwtDecoder decodificador,
             EvidenciaStepUpConsumidaRepositorio consumidas,
-            @Value("${aportaya.mfa.audiencia-evidencia:aportaya-nucleo-financiero}") String audiencia) {
+            String audienciaLegada,
+            String v1Hasta,
+            Clock reloj) {
         this.decodificador = decodificador;
         this.consumidas = consumidas;
-        this.audiencia = audiencia;
+        this.audienciaLegada = audienciaLegada;
+        this.reloj = reloj;
+        try {
+            this.v1Hasta = OffsetDateTime.parse(v1Hasta);
+        } catch (DateTimeParseException | NullPointerException e) {
+            // Regla 90.3.4: una configuracion invalida no arranca con un valor por omision silencioso.
+            throw new IllegalStateException(
+                    "aportaya.step-up.gobierno.v1-hasta no es una fecha ISO-8601 con zona: " + v1Hasta, e);
+        }
+        if (this.v1Hasta.isAfter(TOPE_DE_CONVIVENCIA)) {
+            throw new IllegalStateException("aportaya.step-up.gobierno.v1-hasta (" + v1Hasta
+                    + ") es posterior al tope de la convivencia (" + TOPE_DE_CONVIVENCIA + "): no se arranca.");
+        }
     }
 
     @Override
-    public boolean consumir(UUID actorId, String evidencia) {
-        if (evidencia == null || evidencia.isBlank()) {
+    public boolean consumir(UUID actorId, String evidencia, ActoDeGobierno acto, UUID recurso) {
+        if (evidencia == null || evidencia.isBlank() || acto == null) {
             return false;
         }
         Jwt jwt;
@@ -61,21 +100,15 @@ public class EvidenciaDeStepUpJwt implements EvidenciaDeStepUp {
             BITACORA.warn("Evidencia step-up de gobierno rechazada: {}", firmaOVigenciaInvalida.getMessage());
             return false;
         }
-        Instant ahora = Instant.now();
+        Instant ahora = reloj.instant();
         if (jwt.getExpiresAt() == null || !jwt.getExpiresAt().isAfter(ahora)) {
             return false;
         }
-        List<String> aud = jwt.getAudience();
         boolean valida = ISS.equals(jwt.getClaimAsString("iss"))
-                && aud != null
-                && aud.contains(audiencia)
                 && actorId.toString().equals(jwt.getSubject())
                 && PROPOSITO_ADMIN.equals(jwt.getClaimAsString("proposito"))
                 && ACR_MFA.equals(jwt.getClaimAsString("acr"))
-                // Step-up v2 (R10-03): una evidencia ATADA a un acto (autorizar una entrega, aprobar un retiro) es de
-                // ese acto y de ese servicio. Los actos de gobierno de identidad no tienen atadura: si la aceptaramos
-                // aca, el mismo MFA serviria para aprobar un retiro en nucleo Y para cambiar un rol aca.
-                && !jwt.hasClaim("acto");
+                && (jwt.hasClaim("acto") ? atada(jwt, acto, recurso) : v1EnConvivencia(jwt, acto, ahora));
         if (!valida) {
             return false;
         }
@@ -92,5 +125,33 @@ public class EvidenciaDeStepUpJwt implements EvidenciaDeStepUp {
                 PROPOSITO_ADMIN,
                 ahora.atOffset(ZoneOffset.UTC),
                 jwt.getExpiresAt().atOffset(ZoneOffset.UTC));
+    }
+
+    /** v2: de este servicio, de este acto y de este recurso; sin monto (un acto de gobierno no mueve plata). */
+    private static boolean atada(Jwt jwt, ActoDeGobierno acto, UUID recurso) {
+        List<String> aud = jwt.getAudience();
+        String recursoFirmado = jwt.getClaimAsString("recurso");
+        boolean recursoCoincide = acto.conRecurso()
+                ? recurso != null && recurso.toString().equals(recursoFirmado)
+                : recursoFirmado == null;
+        return aud != null
+                && aud.contains(ActoDeGobierno.AUDIENCIA)
+                && acto.name().equals(jwt.getClaimAsString("acto"))
+                && recursoCoincide
+                && !jwt.hasClaim("monto")
+                && !jwt.hasClaim("moneda");
+    }
+
+    /** v1 (sin atadura): solo con la audiencia legada y antes del fin de la convivencia. */
+    private boolean v1EnConvivencia(Jwt jwt, ActoDeGobierno acto, Instant ahora) {
+        List<String> aud = jwt.getAudience();
+        if (aud == null || !aud.contains(audienciaLegada)) {
+            return false;
+        }
+        if (!ahora.isBefore(v1Hasta.toInstant())) {
+            return false;
+        }
+        BITACORA.warn("Step-up v1 sin atadura aceptado en convivencia (hasta {}): acto={}", v1Hasta, acto);
+        return true;
     }
 }

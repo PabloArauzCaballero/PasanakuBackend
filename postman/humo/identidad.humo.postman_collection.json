@@ -4219,7 +4219,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"proposito\": \"ADMIN\",\n  \"audiencia\": \"aportaya-nucleo-financiero\",\n  \"acto\": \"RECHAZAR_RETIRO\",\n  \"recurso\": \"{{id}}\",\n  \"monto\": \"1.11\",\n  \"moneda\": \"USD\"\n}",
+              "raw": "{\n  \"proposito\": \"ADMIN\",\n  \"audiencia\": \"aportaya-identidad\",\n  \"acto\": \"LIBERAR_ENTREGA_DE_MEDIDA\",\n  \"recurso\": \"{{id}}\",\n  \"monto\": \"1.11\",\n  \"moneda\": \"USD\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

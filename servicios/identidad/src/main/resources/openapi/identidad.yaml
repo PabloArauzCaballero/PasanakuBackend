@@ -2500,7 +2500,8 @@ components:
       description: >-
         Step-up v1: solo `proposito`. Step-up v2 (contrato step-up-jwt.md §v2, desde 1.1.0): una firma de
         operador (`proposito: ADMIN`) se ata a un acto con `audiencia`, `acto`, `recurso`, `monto` y `moneda`,
-        los cinco juntos; identidad los firma tal cual en la evidencia y el consumidor los compara contra su
+        los cinco juntos (en un acto de gobierno de identidad, `audiencia: aportaya-identidad`, sin monto ni
+        moneda y con recurso salvo en las altas); identidad los firma tal cual en la evidencia y el consumidor los compara contra su
         pedido real. Un conjunto a medias, un acto de otra audiencia o un monto mal formado responde 422
         AP-CU04-12.
       required: [proposito]
@@ -2508,12 +2509,38 @@ components:
         proposito: { type: string, enum: [RETIRO, CAMBIO_CUENTA, ADMIN] }
         audiencia:
           type: string
-          enum: [aportaya-entregas, aportaya-nucleo-financiero]
-          description: El servicio que ejecuta el acto (aud de la evidencia).
+          enum: [aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad]
+          description: El servicio que ejecuta el acto (aud de la evidencia). aportaya-identidad para los actos de gobierno de identidad (R10-15).
         acto:
           type: string
-          enum: [AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, APROBAR_RETIRO, RECHAZAR_RETIRO]
-          description: AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO van con aportaya-entregas; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero.
+          enum:
+            - AUTORIZAR_ENTREGA
+            - EMITIR_DESEMBOLSO
+            - APROBAR_RETIRO
+            - RECHAZAR_RETIRO
+            - CREAR_ROL
+            - EDITAR_ROL
+            - RETIRAR_ROL
+            - APROBAR_SOLICITUD_DE_ROL
+            - RECHAZAR_SOLICITUD_DE_ROL
+            - ASIGNAR_ROL
+            - REVOCAR_ASIGNACION
+            - DAR_DE_BAJA_OPERADOR
+            - CREAR_USUARIO_INTERNO
+            - ACTUALIZAR_USUARIO_INTERNO
+            - DESBLOQUEAR_USUARIO_INTERNO
+            - REGISTRAR_CUENTA_DE_SERVICIO
+            - ROTAR_CUENTA_DE_SERVICIO
+            - REVOCAR_CUENTA_DE_SERVICIO
+            - APROBAR_RECUPERACION
+            - REVELAR_DATO_DE_PARTICIPANTE
+            - DECIDIR_MEDIDA
+            - RESOLVER_MEDIDA
+            - LIBERAR_ENTREGA_DE_MEDIDA
+          description: >-
+            AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO van con aportaya-entregas; APROBAR_RETIRO y RECHAZAR_RETIRO con
+            aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni
+            moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO).
         recurso:
           type: string
           format: uuid

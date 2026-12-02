@@ -208,11 +208,16 @@ public class EmisorDeAcceso {
         Instant vence = ahora.plus(vigencia);
         var constructor = new JWTClaimsSet.Builder();
         if (atadura != null) {
-            constructor
-                    .claim("acto", atadura.acto())
-                    .claim("recurso", atadura.recurso().toString())
-                    .claim("monto", atadura.montoFirmado())
-                    .claim("moneda", atadura.moneda().name());
+            constructor.claim("acto", atadura.acto());
+            // R10-15: un acto de gobierno de alta no tiene recurso, y ninguno de gobierno lleva monto.
+            if (atadura.recurso() != null) {
+                constructor.claim("recurso", atadura.recurso().toString());
+            }
+            if (atadura.monto() != null) {
+                constructor
+                        .claim("monto", atadura.montoFirmado())
+                        .claim("moneda", atadura.moneda().name());
+            }
         }
         var reclamos = constructor
                 .issuer("aportaya-identidad")

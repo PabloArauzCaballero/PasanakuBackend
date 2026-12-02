@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import static bo.aportaya.identidad.dominio.ReglasDeRolPersonalizado.*;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.PermisosEfectivos;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
@@ -112,11 +113,12 @@ final class ReglasDeGobiernoDeRoles {
         return fila;
     }
 
-    void exigirStepUp(ContextoSesion ctx, String evidencia) {
+    /** R10-15: la evidencia tiene que confirmar ESTE acto sobre ESTE recurso ({@code null} solo en un alta). */
+    void exigirStepUp(ContextoSesion ctx, String evidencia, ActoDeGobierno acto, java.util.UUID recurso) {
         // El consumo escribe en una tabla con RLS: el contexto de la sesion se fija ANTES, no despues (con un rol de
         // aplicacion real, sin contexto la politica rechaza el INSERT con 42501).
-        boolean consumida =
-                evidencia != null && datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidencia));
+        boolean consumida = evidencia != null
+                && datos.conContexto(ctx, dsl -> evidencias.consumir(ctx.usuarioId(), evidencia, acto, recurso));
         if (!consumida) {
             throw new ErrorDeNegocio(
                     STEP_UP_REQUERIDO, "Confirma esta accion con tu segundo factor y volve a intentarlo.");

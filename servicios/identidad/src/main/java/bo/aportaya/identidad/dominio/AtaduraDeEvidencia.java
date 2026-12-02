@@ -18,7 +18,12 @@ import java.util.regex.Pattern;
  * <p>Se construye solo por {@link #de}, que valida todo-o-nada: o no viene ningun campo (v1, convivencia) o vienen los
  * cinco y son coherentes. Una atadura a medias no se firma: seria una evidencia que un consumidor podria leer como v1.
  *
- * @param monto cadena decimal exacta con dos decimales ({@code DECIMAL(14,2)}, regla 91.1.1): nunca float.
+ * <p>R10-15: los actos de gobierno de la propia identidad ({@code aud = aportaya-identidad}, {@link ActoDeGobierno})
+ * se atan al acto y, si recae sobre algo existente, al recurso; no llevan monto ni moneda.
+ *
+ * @param recurso nulo solo en un acto de gobierno de alta.
+ * @param monto cadena decimal exacta con dos decimales ({@code DECIMAL(14,2)}, regla 91.1.1): nunca float. Nulo solo en
+ *     un acto de gobierno.
  */
 public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, BigDecimal monto, Moneda moneda) {
 
@@ -49,12 +54,18 @@ public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, Bi
         if (!alguno) {
             return Optional.empty();
         }
-        if (audiencia == null || acto == null || recurso == null || monto == null || moneda == null) {
-            throw invalida(
-                    "Para confirmar una firma de operador hacen falta audiencia, acto, recurso, monto y moneda.");
-        }
         if (!PROPOSITO.equals(proposito)) {
             throw invalida("Solo una firma de operador (ADMIN) se ata a un acto, un recurso y un monto.");
+        }
+        if (audiencia == null || acto == null) {
+            throw invalida("Para confirmar una firma de operador hacen falta la audiencia y el acto.");
+        }
+        if (ActoDeGobierno.AUDIENCIA.equals(audiencia)) {
+            return Optional.of(deGobierno(acto, recurso, monto, moneda));
+        }
+        if (recurso == null || monto == null || moneda == null) {
+            throw invalida(
+                    "Para confirmar una firma de operador hacen falta audiencia, acto, recurso, monto y moneda.");
         }
         if (!audiencia.equals(AUDIENCIA_DEL_ACTO.get(acto))) {
             throw invalida("Ese acto no se firma para ese servicio.");
@@ -62,25 +73,55 @@ public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, Bi
         if (!MONTO.matcher(monto).matches()) {
             throw invalida("El monto va como cadena decimal con dos decimales, sin signo.");
         }
-        UUID idDelRecurso;
         Moneda laMoneda;
         try {
-            idDelRecurso = UUID.fromString(recurso);
+            laMoneda = Moneda.valueOf(moneda);
+        } catch (IllegalArgumentException malFormada) {
+            throw invalida("La moneda tiene que ser un codigo ISO-4217 admitido.");
+        }
+        return Optional.of(
+                new AtaduraDeEvidencia(audiencia, acto, uuidCanonico(recurso), new BigDecimal(monto), laMoneda));
+    }
+
+    /**
+     * R10-15 · un acto de gobierno de identidad: sin monto ni moneda (no mueve plata), y con recurso si y solo si el acto
+     * recae sobre algo que ya existe.
+     */
+    private static AtaduraDeEvidencia deGobierno(String acto, String recurso, String monto, String moneda) {
+        ActoDeGobierno elActo = ActoDeGobierno.deNombre(acto);
+        if (elActo == null) {
+            throw invalida("Ese acto no se firma para ese servicio.");
+        }
+        if (monto != null || moneda != null) {
+            throw invalida("Un acto de gobierno de identidad no lleva monto ni moneda.");
+        }
+        if (elActo.conRecurso() != (recurso != null)) {
+            throw invalida(
+                    elActo.conRecurso()
+                            ? "Ese acto recae sobre un recurso: indica cual."
+                            : "Ese acto es un alta: no lleva recurso.");
+        }
+        return new AtaduraDeEvidencia(
+                ActoDeGobierno.AUDIENCIA, acto, recurso == null ? null : uuidCanonico(recurso), null, null);
+    }
+
+    private static UUID uuidCanonico(String recurso) {
+        try {
+            UUID id = UUID.fromString(recurso);
             // UUID.fromString acepta formas cortas ("1-1-1-1-1"): solo vale la canonica, que es la que compara el
             // consumidor (recurso.toString().equals(claim)).
-            if (!idDelRecurso.toString().equals(recurso)) {
-                throw new IllegalArgumentException("no canonico");
+            if (id.toString().equals(recurso)) {
+                return id;
             }
-            laMoneda = Moneda.valueOf(moneda);
         } catch (IllegalArgumentException malFormado) {
-            throw invalida("El recurso tiene que ser un UUID y la moneda un codigo ISO-4217 admitido.");
+            // cae al rechazo de abajo
         }
-        return Optional.of(new AtaduraDeEvidencia(audiencia, acto, idDelRecurso, new BigDecimal(monto), laMoneda));
+        throw invalida("El recurso tiene que ser un UUID.");
     }
 
     /** El monto como se firma: la misma cadena exacta, con sus dos decimales. */
     public String montoFirmado() {
-        return monto.toPlainString();
+        return monto == null ? null : monto.toPlainString();
     }
 
     private static ErrorDeNegocio invalida(String mensaje) {

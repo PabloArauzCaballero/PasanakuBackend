@@ -104,7 +104,7 @@ class SesionesStepUpV2WebTest {
         abrir(cuerpo("aportaya-entregas", "AUTORIZAR_ENTREGA", "-1.00", "BOB")).andExpect(status().isBadRequest());
         abrir(cuerpo("aportaya-entregas", "AUTORIZAR_ENTREGA", "1500.00", "EUR"))
                 .andExpect(status().isBadRequest());
-        abrir(cuerpo("aportaya-identidad", "AUTORIZAR_ENTREGA", "1500.00", "BOB"))
+        abrir(cuerpo("aportaya-garantia", "AUTORIZAR_ENTREGA", "1500.00", "BOB"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cu04StepUp);
     }
