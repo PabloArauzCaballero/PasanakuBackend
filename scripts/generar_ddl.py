@@ -82,6 +82,10 @@ COLUMNAS_AGREGADAS = {
     # (regla 91.1.2). NULL en los cierres de antes y en un dia sin recaudo; CU-51 la copia
     # del recaudo que informa aportes en todo cierre nuevo. No se supone BOB.
     ("cierre_diario", "moneda"),
+    # 2026-12-02 · EJEC-7b (B-10): la moneda del mes liquidado (regla 91.1.2). NULL en las
+    # liquidaciones de antes y en un mes sin movimientos; CU-35 guarda la UNICA moneda del
+    # consolidado y rechaza el mes que trae mas de una (AP-CU35-06). No se supone BOB.
+    ("liquidacion_ingresos", "moneda"),
     # 2026-11-21 · F1.L1.M09: la clave del alta de proveedor (CU-99). NULL solo en las
     # filas de antes; R-BIL-31 la hace unica.
     ("proveedor_pago", "clave_idempotencia"),

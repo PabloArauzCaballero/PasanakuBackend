@@ -849,6 +849,11 @@ ALTER TABLE extracto_bancario
 ALTER TABLE cierre_diario DROP CONSTRAINT IF EXISTS ck_cierre_diario_moneda;
 ALTER TABLE cierre_diario
   ADD CONSTRAINT ck_cierre_diario_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+-- EJEC-7b (B-10, 2026-12-02) · liquidacion_ingresos.moneda, mismo patron: NULL solo en las
+-- liquidaciones de antes y en un mes sin movimientos; CU-35 guarda la unica moneda del mes.
+ALTER TABLE liquidacion_ingresos DROP CONSTRAINT IF EXISTS ck_liquidacion_ingresos_moneda;
+ALTER TABLE liquidacion_ingresos
+  ADD CONSTRAINT ck_liquidacion_ingresos_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
 
 -- R-BIL-30 · una sola salida por estado (F1.L1.M08). El pago y el reembolso son
 -- append-only (R-AUD-01); su estado cambia agregando una fila de historial. Dos
