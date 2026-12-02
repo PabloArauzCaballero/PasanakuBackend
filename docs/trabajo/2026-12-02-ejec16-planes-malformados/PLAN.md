@@ -15,12 +15,12 @@
 ## H1 — 0 planes malformados en 2026-11-2x
 **CA:** Dado el árbol de la rama, cuando se corre `plan_status.py --json`, entonces ningún plan de 2026-11-2x figura malformado y ningún estado HECHO carece de evidencia.
 **DoD:** salida de `plan_status.py --json` filtrada pegada en REPORTE.md · un commit + push por plan.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Normalizar cada plan
 **CA:** cada PLAN.md listado parsea con microtareas y estados reconocidos.
 **DoD:** `python3 .claude/hooks/plan_status.py --path <plan> --json` → `"malformado": false`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -35,12 +35,12 @@
 ### H1.S2 — Cierre
 **CA:** queda constancia de la verificación global.
 **DoD:** `plan_status.py --json` pegado en REPORTE.md.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Correr `plan_status.py --json` global y pegar el filtro de 2026-11-2x | 0 malformados de 2026-11-2x | `plan_status.py --json` → filtro vacío | EN CURSO |
-| H1.S2.M2 | Escribir REPORTE.md (regla 40) | tres secciones + avance en primera línea | `report_gate.py`/lectura de secciones | TODO |
+| H1.S2.M1 | Correr `plan_status.py --json` global y pegar el filtro de 2026-11-2x | 0 malformados de 2026-11-2x | `plan_status.py --json` → filtro vacío (salida: `malformados 2026-11-2x DESPUES: 0 []`, `evidencia/plan_status-antes-despues.txt`) | HECHO |
+| H1.S2.M2 | Escribir REPORTE.md (regla 40) | tres secciones + avance en primera línea | `plan_lib.secciones_faltantes` → `[]` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
