@@ -1,0 +1,17 @@
+$ ./gradlew --continue --rerun-tasks :servicios:aportes:integrationTest :servicios:aportes:check   (commit edf298c41, base recien aplicada x2; APORTAYA_TEST_DB_URL + BD_URL_ADMIN a Postgres 16 local, dockerd arriba)
+
+BUILD SUCCESSFUL in 7m 59s
+exit=0
+integrationTest: tests 229 skipped 0 failures 0 errors 0
+test: tests 95 skipped 0 failures 0 errors 0
+testBarrido: tests 4 skipped 0 failures 0 errors 0
+webTest: tests 121 skipped 0 failures 0 errors 0
+
+## dirigidos (misma corrida)
+testsuite name="bo.aportaya.aportes.CU14ReversaConReembolsoSolicitadoTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.CU19CarreraConReversaTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.CU14ReversaNoAplicadaTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.CU14ReversaDeAporteRechazosTest" tests="8" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.CU14ReversaDeAporteTest" tests="8" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.CU21EventoDeAporteTest" tests="7" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.consumo.ConsumidorDeTransaccionesReversadasKafkaTest" tests="3" skipped="0" failures="0" errors="0"

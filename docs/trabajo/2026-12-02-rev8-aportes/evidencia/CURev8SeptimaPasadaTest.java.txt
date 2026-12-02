@@ -1,0 +1,278 @@
+package bo.aportaya.aportes;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.aportes.aplicacion.CU14RevertirAporte;
+import bo.aportaya.aportes.aplicacion.CU14RevertirAporte.Resultado;
+import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago.EntradaReembolso;
+import bo.aportaya.aportes.aplicacion.CU14RevertirAporte.TransaccionReversada;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
+import java.util.concurrent.locks.LockSupport;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * REV-8 septima pasada · pruebas de ATAQUE (no son del producto; viven solo en el worktree de la revisora). Dos
+ * transacciones reales contra Postgres, intercaladas con latches y espera por condicion en pg_locks.
+ */
+class CURev8SeptimaPasadaTest extends BaseDeReversaDeAporte {
+
+    private static final Duration TOPE = Duration.ofSeconds(30);
+
+    @Test
+    @DisplayName("A1 reversa||reversa · dos eventos distintos de la MISMA original, la primera abierta: una aplica, la otra"
+            + " YA_REVERTIDO; el saldo baja una vez y sale un solo aporte_revertido")
+    void reversaContraReversa() throws Exception {
+        Caso c = pagado("500.00", 10);
+        UUID original = UUID.randomUUID();
+        var r1 = reversoDe(original, c.obligacion(), "500.00");
+        var r2 = reversoDe(original, c.obligacion(), "500.00");
+        var segunda = new AtomicReference<CompletableFuture<CU14RevertirAporte.Salida>>();
+        CountDownLatch aplicada = new CountDownLatch(1);
+        CountDownLatch lanzada = new CountDownLatch(1);
+        CompletableFuture<CU14RevertirAporte.Salida> a = CompletableFuture.supplyAsync(() -> transaccion.execute(t -> {
+            var s = revertirCU(bo.aportaya.plataforma.dominio.Reloj.delSistema()).procesar(r1);
+            aplicada.countDown();
+            esperar(lanzada);
+            hastaQue(() -> segunda.get().isDone() || hayCandadoEnEspera());
+            return s;
+        }));
+        esperar(aplicada);
+        segunda.set(CompletableFuture.supplyAsync(() -> revertir(r2)));
+        lanzada.countDown();
+        var s1 = a.get(TOPE.toSeconds(), TimeUnit.SECONDS);
+        var s2 = segunda.get().get(TOPE.toSeconds(), TimeUnit.SECONDS);
+        System.out.println("A1 s1=" + s1.resultado() + " s2=" + s2.resultado() + " pagado=" + pagadoDe(c.obligacion())
+                + " cuota=" + estadoDe(c.obligacion()) + " pago=" + estadoDelPago(c.pago())
+                + " aporte_revertido=" + eventos("aportes.aporte_revertido", c.obligacion())
+                + " marcas=" + marcasDeLaOriginal(original) + " filasNoAplicadas=" + filasNoAplicadas(original));
+        assertThat(List.of(s1.resultado(), s2.resultado())).containsExactlyInAnyOrder(Resultado.REVERTIDO, Resultado.YA_REVERTIDO);
+        assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("0.00");
+        assertThat(eventos("aportes.aporte_revertido", c.obligacion())).isEqualTo(1);
+        assertThat(marcasDeLaOriginal(original)).isEqualTo(1);
+        assertThat(filasNoAplicadas(original)).isZero();
+    }
+
+    @Test
+    @DisplayName("A2 mismo mensaje Kafka dos veces EN PARALELO (mismo eventoId): uno aplica, el otro DUPLICADO")
+    void mismoMensajeDosVecesEnParalelo() throws Exception {
+        Caso c = pagado("500.00", 10);
+        var r = reverso(c.obligacion(), "500.00");
+        var segunda = new AtomicReference<CompletableFuture<CU14RevertirAporte.Salida>>();
+        CountDownLatch aplicada = new CountDownLatch(1);
+        CountDownLatch lanzada = new CountDownLatch(1);
+        CompletableFuture<CU14RevertirAporte.Salida> a = CompletableFuture.supplyAsync(() -> transaccion.execute(t -> {
+            var s = revertirCU(bo.aportaya.plataforma.dominio.Reloj.delSistema()).procesar(r);
+            aplicada.countDown();
+            esperar(lanzada);
+            hastaQue(() -> segunda.get().isDone() || hayCandadoEnEspera());
+            return s;
+        }));
+        esperar(aplicada);
+        segunda.set(CompletableFuture.supplyAsync(() -> revertir(r)));
+        lanzada.countDown();
+        var s1 = a.get(TOPE.toSeconds(), TimeUnit.SECONDS);
+        var s2 = segunda.get().get(TOPE.toSeconds(), TimeUnit.SECONDS);
+        System.out.println("A2 s1=" + s1.resultado() + " s2=" + s2.resultado() + " pagado=" + pagadoDe(c.obligacion())
+                + " aporte_revertido=" + eventos("aportes.aporte_revertido", c.obligacion()));
+        assertThat(s1.resultado()).isEqualTo(Resultado.REVERTIDO);
+        assertThat(s2.resultado()).isEqualTo(Resultado.DUPLICADO);
+        assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("0.00");
+        assertThat(eventos("aportes.aporte_revertido", c.obligacion())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("A3 secuencial · reembolso SOLICITADO -> reversa NO_REVERTIBLE (la plata ya volvio en nucleo) -> aprobar:"
+            + " invariante esperada = la aprobacion NO ejecuta un reembolso sobre plata ya devuelta")
+    void aprobarDespuesDeReversaNoAplicada() {
+        Caso c = pagado("500.00", 10);
+        var solicitud = transaccion.execute(t -> reembolsoCU.solicitar(
+                new EntradaReembolso(c.pago(), bob("100.00"), "DUPLICADO", "rev8-a3-" + UUID.randomUUID()),
+                contextoDe(fixtura.usuario())));
+        var r = reverso(c.obligacion(), "500.00");
+        var s = revertir(r);
+        System.out.println("A3 reversa=" + s.resultado() + " filasNoAplicadas=" + filasNoAplicadas(r.transaccionOriginalId())
+                + " pago=" + estadoDelPago(c.pago()));
+        String aprobacion;
+        try {
+            var e = transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), contextoDe(fixtura.usuario())));
+            aprobacion = e.estado() + " cuota=" + e.estadoObligacion();
+        } catch (ErrorDeNegocio e) {
+            aprobacion = "RECHAZADA: " + e.getMessage();
+        }
+        System.out.println("A3 aprobacion=" + aprobacion + " pagado=" + pagadoDe(c.obligacion())
+                + " reembolso_ejecutado=" + eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId()));
+        assertThat(s.resultado()).isEqualTo(Resultado.NO_REVERTIBLE);
+        assertThat(aprobacion).startsWith("RECHAZADA").contains("billetera");
+        assertThat(eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId())).isZero();
+        assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("500.00");
+        assertThat(marcaPago(c.pago())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("A4 la fila de no aplicada no lleva importes ni datos de persona; una sola por original")
+    void filaSinPii() {
+        Caso c = pagado("500.00", 10);
+        var r = reverso(c.obligacion(), "437.00");
+        assertThat(revertir(r).resultado()).isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
+        assertThat(revertir(reversoDe(r.transaccionOriginalId(), c.obligacion(), "437.00")).resultado())
+                .isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
+        var fila = dsl.fetchOne(
+                "SELECT valor_nuevo::text, motivo FROM comun.bitacora_evento WHERE entidad = ? AND entidad_id = ?",
+                CU14RevertirAporte.ENTIDAD_NO_APLICADA,
+                r.transaccionOriginalId());
+        System.out.println("A4 fila=" + fila.formatJSON() + " filas=" + filasNoAplicadas(r.transaccionOriginalId()));
+        assertThat(filasNoAplicadas(r.transaccionOriginalId())).isEqualTo(1);
+        assertThat(fila.get(0, String.class)).doesNotContain("437").doesNotContain(c.usuario().toString());
+    }
+
+    @Test
+    @DisplayName("A5 reversa abierta (NO_REVERTIBLE, con candado) || aprobar: aprobar espera el candado y se rechaza")
+    void reversaAbiertaContraAprobar() throws Exception {
+        Caso c = pagado("500.00", 10);
+        var solicitud = transaccion.execute(t -> reembolsoCU.solicitar(
+                new EntradaReembolso(c.pago(), bob("100.00"), "DUPLICADO", "rev8-a5-" + UUID.randomUUID()),
+                contextoDe(fixtura.usuario())));
+        var r = reverso(c.obligacion(), "500.00");
+        var segunda = new AtomicReference<CompletableFuture<String>>();
+        CountDownLatch aplicada = new CountDownLatch(1);
+        CountDownLatch lanzada = new CountDownLatch(1);
+        CompletableFuture<CU14RevertirAporte.Salida> a = CompletableFuture.supplyAsync(() -> transaccion.execute(t -> {
+            var s = revertirCU(bo.aportaya.plataforma.dominio.Reloj.delSistema()).procesar(r);
+            aplicada.countDown();
+            esperar(lanzada);
+            hastaQue(() -> segunda.get().isDone() || hayCandadoEnEspera());
+            return s;
+        }));
+        esperar(aplicada);
+        segunda.set(CompletableFuture.supplyAsync(() -> aprobarTexto(solicitud.reembolsoId())));
+        lanzada.countDown();
+        var s1 = a.get(TOPE.toSeconds(), TimeUnit.SECONDS);
+        var s2 = segunda.get().get(TOPE.toSeconds(), TimeUnit.SECONDS);
+        System.out.println("A5 reversa=" + s1.resultado() + " aprobacion=" + s2 + " pagado=" + pagadoDe(c.obligacion())
+                + " reembolso_ejecutado=" + eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId())
+                + " marcaPago=" + marcaPago(c.pago()));
+        assertThat(s1.resultado()).isEqualTo(Resultado.NO_REVERTIBLE);
+        assertThat(s2).startsWith("RECHAZADA");
+        assertThat(eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId())).isZero();
+        assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("500.00");
+    }
+
+    @Test
+    @DisplayName("A6 aprobar abierto (con candado) || reversa: el reembolso ejecuta primero; la reversa espera y queda"
+            + " NO_REVERTIBLE con marca y fila de revision (no se aplica dos veces)")
+    void aprobarAbiertoContraReversa() throws Exception {
+        Caso c = pagado("500.00", 10);
+        var solicitud = transaccion.execute(t -> reembolsoCU.solicitar(
+                new EntradaReembolso(c.pago(), bob("100.00"), "DUPLICADO", "rev8-a6-" + UUID.randomUUID()),
+                contextoDe(fixtura.usuario())));
+        var r = reverso(c.obligacion(), "500.00");
+        var segunda = new AtomicReference<CompletableFuture<CU14RevertirAporte.Salida>>();
+        CountDownLatch aplicada = new CountDownLatch(1);
+        CountDownLatch lanzada = new CountDownLatch(1);
+        CompletableFuture<String> a = CompletableFuture.supplyAsync(() -> transaccion.execute(t -> {
+            var e = reembolsoCU.aprobar(solicitud.reembolsoId(), contextoDe(fixtura.usuario()));
+            aplicada.countDown();
+            esperar(lanzada);
+            hastaQue(() -> segunda.get().isDone() || hayCandadoEnEspera());
+            return e.estado();
+        }));
+        esperar(aplicada);
+        segunda.set(CompletableFuture.supplyAsync(() -> revertir(r)));
+        lanzada.countDown();
+        var s1 = a.get(TOPE.toSeconds(), TimeUnit.SECONDS);
+        var s2 = segunda.get().get(TOPE.toSeconds(), TimeUnit.SECONDS);
+        System.out.println("A6 aprobacion=" + s1 + " reversa=" + s2.resultado() + " pagado=" + pagadoDe(c.obligacion())
+                + " reembolso_ejecutado=" + eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId())
+                + " marcaPago=" + marcaPago(c.pago()) + " filasNoAplicadas=" + filasNoAplicadas(r.transaccionOriginalId()));
+        assertThat(s1).isEqualTo("EJECUTADO");
+        assertThat(s2.resultado()).isEqualTo(Resultado.NO_REVERTIBLE);
+        assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("400.00");
+        assertThat(eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId())).isEqualTo(1);
+        assertThat(filasNoAplicadas(r.transaccionOriginalId())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("A7 la misma reversa re-entregada (mismo eventoId) y re-emitida (otro eventoId) tras NO_REVERTIBLE: una"
+            + " marca de pago, una fila; un reembolso nuevo se acepta como SOLICITADO pero tampoco se ejecuta")
+    void reentregasTrasNoRevertible() {
+        Caso c = pagado("500.00", 10);
+        transaccion.execute(t -> reembolsoCU.solicitar(
+                new EntradaReembolso(c.pago(), bob("100.00"), "DUPLICADO", "rev8-a7-" + UUID.randomUUID()),
+                contextoDe(fixtura.usuario())));
+        var r = reverso(c.obligacion(), "500.00");
+        var s1 = revertir(r);
+        var s2 = revertir(r);
+        var s3 = revertir(reversoDe(r.transaccionOriginalId(), c.obligacion(), "500.00"));
+        var otro = transaccion.execute(t -> reembolsoCU.solicitar(
+                new EntradaReembolso(c.pago(), bob("50.00"), "DUPLICADO", "rev8-a7b-" + UUID.randomUUID()),
+                contextoDe(fixtura.usuario())));
+        String ap = aprobarTexto(otro.reembolsoId());
+        System.out.println("A7 s1=" + s1.resultado() + " s2=" + s2.resultado() + " s3=" + s3.resultado()
+                + " marcaPago=" + marcaPago(c.pago()) + " filasNoAplicadas=" + filasNoAplicadas(r.transaccionOriginalId())
+                + " solicitudNueva=" + otro.estado() + " aprobacionNueva=" + ap + " pagado=" + pagadoDe(c.obligacion()));
+        assertThat(s1.resultado()).isEqualTo(Resultado.NO_REVERTIBLE);
+        assertThat(s2.resultado()).isEqualTo(Resultado.DUPLICADO);
+        assertThat(s3.resultado()).isEqualTo(Resultado.NO_REVERTIBLE);
+        assertThat(marcaPago(c.pago())).isEqualTo(1);
+        assertThat(filasNoAplicadas(r.transaccionOriginalId())).isEqualTo(1);
+        assertThat(ap).startsWith("RECHAZADA");
+        assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("500.00");
+    }
+
+    private String aprobarTexto(UUID reembolsoId) {
+        try {
+            var e = transaccion.execute(t -> reembolsoCU.aprobar(reembolsoId, contextoDe(fixtura.usuario())));
+            return e.estado();
+        } catch (ErrorDeNegocio e) {
+            return "RECHAZADA: " + e.getMessage();
+        }
+    }
+
+    private int marcaPago(UUID pago) {
+        return contar("SELECT count(*)::int FROM aportes.evento_consumido WHERE id_evento = ? AND consumidor = ?",
+                pago, "aportes.transacciones-reversadas.pago-no-aplicado");
+    }
+
+    private int filasNoAplicadas(UUID original) {
+        return contar(
+                "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = ? AND entidad_id = ?",
+                CU14RevertirAporte.ENTIDAD_NO_APLICADA,
+                original);
+    }
+
+    private boolean hayCandadoEnEspera() {
+        return contar("SELECT count(*)::int FROM pg_locks WHERE NOT granted") > 0;
+    }
+
+    private static void esperar(CountDownLatch latch) {
+        try {
+            if (!latch.await(TOPE.toSeconds(), TimeUnit.SECONDS)) {
+                throw new IllegalStateException("no llego en " + TOPE);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void hastaQue(BooleanSupplier condicion) {
+        Instant limite = Instant.now().plus(TOPE);
+        while (!condicion.getAsBoolean()) {
+            if (Instant.now().isAfter(limite)) {
+                throw new IllegalStateException("condicion no cumplida en " + TOPE);
+            }
+            LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
+        }
+    }
+}
