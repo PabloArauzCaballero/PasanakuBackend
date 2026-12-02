@@ -161,9 +161,9 @@ entonces `comun.bitacora_evento.accion` es una acción del catálogo cerrado `Ti
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H6.S1.M1 | B7 · `application.yml` sin valor por omisión; las 4 pruebas de arranque declaran la variable; prueba nueva: sin la variable el contexto NO levanta | sin variable → falla nombrando `IDENTIDAD_STEP_UP_V1_HASTA` | `gradlew :servicios:identidad:test --tests "*V1Hasta*"` y `integrationTest --tests "Arranque*"` verdes | TODO |
-| H6.S1.M2 | B7 · despliegue: `generar_compose.py` lee nombres con dígitos; valor local de desarrollo y `${IDENTIDAD_STEP_UP_V1_HASTA}` en el desplegado; compose regenerado; Javadoc, runbook y TEST.md dicen «falta = no arranca» | compose de identidad declara la variable | `python3 scripts/generar_compose.py --coolify && grep V1_HASTA docker-compose.coolify.yml` | TODO |
-| H6.S2.M1 | B5 · `accionDe("identidad.usuario_interno_step_up_emitido")` → `INICIO_SESION`; las demás clasificaciones no cambian | prueba dirigida | `gradlew :servicios:auditoria:test --tests "*ConsumidorDeCambiosDeAcceso*"` verde | TODO |
+| H6.S1.M1 | B7 · `application.yml` sin valor por omisión; las 4 pruebas de arranque declaran la variable; prueba nueva: sin la variable el contexto NO levanta | sin variable → falla nombrando `IDENTIDAD_STEP_UP_V1_HASTA` | `gradlew :servicios:identidad:test --tests "*V1Hasta*"` y `integrationTest --tests "Arranque*"` verdes | HECHO |
+| H6.S1.M2 | B7 · despliegue: `generar_compose.py` lee nombres con dígitos; valor local de desarrollo y `${IDENTIDAD_STEP_UP_V1_HASTA}` en el desplegado; compose regenerado; Javadoc, runbook y TEST.md dicen «falta = no arranca» | compose de identidad declara la variable | `python3 scripts/generar_compose.py --coolify && grep V1_HASTA docker-compose.coolify.yml` | HECHO |
+| H6.S2.M1 | B5 · `accionDe("identidad.usuario_interno_step_up_emitido")` → `INICIO_SESION`; las demás clasificaciones no cambian | prueba dirigida | `gradlew :servicios:auditoria:test --tests "*ConsumidorDeCambiosDeAcceso*"` verde | HECHO |
 | H6.S3.M1 | Regresión identidad + auditoría + `ci_pasos.sh` | 0 fallos | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest :servicios:auditoria:check --rerun-tasks --continue` · `ci_pasos.sh` | TODO |
 
 ## Riesgos y bloqueos previstos
