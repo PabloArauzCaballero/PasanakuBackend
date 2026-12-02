@@ -45,17 +45,20 @@
 | H2.S1.M3 | 2 Grupo | Móvil | crear o encontrar el grupo | grupo visible | revisora PASS EJEC-3 | EN CURSO |
 | H2.S1.M4 | 2 Grupo | Portal admin | gestión del grupo en el portal | grupo visible y gestionable | revisora PASS EJEC-4 | EN CURSO |
 | H2.S1.M5 | 3 Unirse | Móvil | unirse y ocupar cupo | cupo ocupado | revisora PASS EJEC-3 | EN CURSO |
-| H2.S1.M6 | 4 Sorteo | Móvil | ver el orden del sorteo | turnos visibles | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M6 | 4 Orden por calificación | Móvil | ver el orden de turnos (ya no por sorteo) | turnos visibles | revisora PASS EJEC-3 | EN CURSO |
 | H2.S1.M7 | 5 Aporte QR | Móvil | pagar la cuota con QR simulado | aporte acreditado | revisora PASS EJEC-3 | EN CURSO |
 | H2.S1.M8 | 5 Aporte QR | Portal admin | conciliación/estado del aporte en el portal | aporte visible y cuadrado | revisora PASS EJEC-4 | EN CURSO |
 | H2.S1.M9 | 6 Entrega | Móvil | M-01 «Cobrar mi turno»: cuenta destino + entrega línea por línea (no existía) | entrega visible con líneas | revisora PASS EJEC-3 | EN CURSO |
 | H2.S1.M10 | 6 Entrega | Portal admin | M-02 autorizar → ejecutar → desembolso (no existía) | entrega ejecutada y desembolso emitido | revisora PASS EJEC-4 | EN CURSO |
 | H2.S1.M11 | Calidad | Móvil | F-01 matriz de capturas grupos/detalle | 3 anchos × 2 temas × 3 estados | revisora PASS EJEC-3 | EN CURSO |
-| H2.S1.M13 | 4 Sorteo | Móvil | M-04 «esperando la primera cuota» y sorteo bloqueado | pantalla presente y probada | revisora PASS EJEC-3 | EN CURSO |
+| H2.S1.M13 | 4 Orden por calificación | Móvil | M-04 «esperando la primera cuota» y sorteo bloqueado | pantalla presente y probada | revisora PASS EJEC-3 | EN CURSO |
 | H2.S1.M14 | Calidad | Backend | M-03 recorrido punta a punta del ciclo completo por API | script pasa contra stack local | revisora PASS EJEC-5 | EN CURSO |
 | H2.S1.M15 | Calidad | Backend | B-04b RLS con rol real en grupos, organizador, cumplimiento, transparencia | caminos del ciclo OK con `svc_*` | revisora PASS EJEC-6 | EN CURSO |
 | H2.S1.M16 | Calidad | Móvil | Revisión UX anticipada de la app (REV-UX-1) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-3 | EN CURSO |
 | H2.S1.M17 | Calidad | Portal admin | Revisión UX anticipada del portal (REV-UX-2) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-4 | EN CURSO |
+| H2.S1.M18 | 5 Aporte QR | Backend | UX-P-02 importe con moneda en contratos de nucleo-financiero + barrido | ningún importe sin moneda en nucleo-financiero | revisora PASS EJEC-7 | EN CURSO |
+| H2.S1.M19 | 4 Orden por calificación | Backend | R-01 asignar orden por puntaje interno al iniciar (reemplaza sorteo CU-60) | orden congelado, mejor primero, empate por ingreso, sin historial al final | revisora PASS EJEC-8 | TODO |
+| H2.S1.M20 | 4 Orden por calificación | Móvil | R-02 retirar sorteo de la app y mostrar el criterio del orden | sin «sorteo» en la app | revisora PASS EJEC-3 | TODO |
 | H2.S1.M12 | Calidad | Portal admin | A-01 invitación: errores por campo, QR TOTP, carga | capturas miradas | revisora PASS EJEC-4 | EN CURSO |
 
 ## Riesgos y bloqueos previstos
@@ -69,6 +72,6 @@
 Las microtareas en `EN CURSO` de este plan no están bloqueadas: las ejecutan sesiones vivas
 (EJEC-1 `session_01979NUknhYb5N8EeLok992X`, EJEC-2 `session_01979NUib6yYizAVbaKuADHk`,
 EJEC-3 `session_01979NUkMjsJgC3R8m57uuDi`, EJEC-4 `session_01979NUkNAuNdXb9UfCn6bH5`, EJEC-5 `session_01979NUmaemQK4XWzPw3G86o`,
-EJEC-6 `session_01979NUoGhL4FsRY1RZLgRD5`, REV-UX-1 `session_01979NUkagUZcDkY1AnVWYG2`, REV-UX-2 `session_01979NUkNu4TpV8LJkjZzcyf`), que avisan a esta orquestadora al terminar.
+EJEC-6 `session_01979NUoGhL4FsRY1RZLgRD5`, EJEC-7 `session_01979NUmdHXa1EyRLTrqw54i`, REV-1 `session_01979NUnrnfQKvKMcqFk3rRp`, REV-UX-1 `session_01979NUkagUZcDkY1AnVWYG2`, REV-UX-2 `session_01979NUkNu4TpV8LJkjZzcyf`), que avisan a esta orquestadora al terminar.
 Cada prompt de ejecutora les ordena aplicar la regla 65 si les falta un colaborador. La orquestadora no afirma que
 ninguna simulación haya ocurrido: lo comprueba la sesión revisora de cada rama.
