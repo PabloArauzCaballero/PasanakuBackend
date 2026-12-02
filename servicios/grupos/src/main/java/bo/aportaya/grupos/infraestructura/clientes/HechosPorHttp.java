@@ -220,9 +220,27 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     @Override
     public Restriccion restriccion(UUID usuarioId) {
         return garantia.consultar("/cobranza/restricciones/vigentes/" + usuarioId, Restringido.class)
-                .map(r -> new Restriccion(r.vigente(), new BigDecimal(r.montoQueLaLevanta())))
+                .map(HechosPorHttp::aRestriccion)
                 // Sin respuesta se asume restringido: dejar entrar porque el verificador no contesto no se paga solo.
                 .orElse(new Restriccion(true, BigDecimal.ZERO));
+    }
+
+    /**
+     * {@code RestriccionVigente} de garantia 1.5.0 (R7-31). {@code montoQueLaLevanta} es {@code [string, null]} y esta
+     * deprecado: viaja {@code null} cuando hay deudas vivas en mas de una moneda, porque no se suman monedas distintas
+     * (regla 91.1.2). Null significa que HAY deuda viva: la persona queda restringida (fallo cerrado explicito, sin
+     * importar {@code vigente}) y el monto queda sin dato (no se inventa una suma). Un monto que no es un decimal del
+     * contrato tambien se trata como restringido sin monto, en vez de un 500.
+     */
+    static Restriccion aRestriccion(Restringido r) {
+        if (r.montoQueLaLevanta() == null) {
+            return new Restriccion(true, null);
+        }
+        try {
+            return new Restriccion(r.vigente(), new BigDecimal(r.montoQueLaLevanta()));
+        } catch (NumberFormatException ilegible) {
+            return new Restriccion(true, null);
+        }
     }
 
     @Override
@@ -293,7 +311,15 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
 
     private record Puntaje(boolean tieneHistorial, String puntaje) {}
 
-    private record Restringido(boolean vigente, String montoQueLaLevanta) {}
+    /** Lo que garantia publica (1.4.0 suma {@code moneda} y {@code porMoneda}; 1.5.0 vuelve nullable el monto). */
+    record Restringido(boolean vigente, String montoQueLaLevanta, String moneda, java.util.List<Dinero> porMoneda) {
+        Restringido(boolean vigente, String montoQueLaLevanta) {
+            this(vigente, montoQueLaLevanta, null, java.util.List.of());
+        }
+    }
+
+    /** {@code Dinero} de garantia: monto en cadena con dos decimales y su moneda ISO-4217. */
+    record Dinero(String monto, String moneda) {}
 
     private record Suprimido(boolean suprimido) {}
 }
