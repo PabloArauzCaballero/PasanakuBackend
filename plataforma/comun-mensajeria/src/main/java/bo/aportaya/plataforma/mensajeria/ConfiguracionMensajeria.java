@@ -110,6 +110,19 @@ public class ConfiguracionMensajeria {
         return new ReprocesoDeColaMuerta(kafka, consumidores, tope, metricas.getIfAvailable());
     }
 
+    /** R12-02 · el reproceso como proceso de una vez ({@link ReprocesoPorArranque}); solo con la propiedad. */
+    @Bean
+    @ConditionalOnBean(ReprocesoDeColaMuerta.class)
+    @ConditionalOnProperty(name = "aportaya.kafka.reproceso.topico")
+    public ReprocesoPorArranque reprocesoPorArranque(
+            ReprocesoDeColaMuerta reproceso,
+            @Value("${aportaya.kafka.reproceso.topico}") String topico,
+            @Value("${aportaya.kafka.reproceso.tiempo:PT2M}") Duration tope,
+            @Value("${aportaya.kafka.reproceso.salir:true}") boolean salir,
+            org.springframework.context.ConfigurableApplicationContext contexto) {
+        return new ReprocesoPorArranque(reproceso, topico, tope, salir, contexto);
+    }
+
     /**
      * R12-01 · al arrancar, cada topico que escucha el servicio tiene que tener su {@code <topico>.DLT}: con
      * {@code auto.create=false} (TEST, ensayo) un fallo sin DLT detiene la particion. Si falta, ERROR + metrica.

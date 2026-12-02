@@ -1,17 +1,25 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 20 / 25 — 80,0 %.** (5 microtareas `BLOQUEADO (DECISION_REQUIRED)`: 4 avisos del ciclo cuyos eventos no traen al destinatario, y la regla de alerta sobre la cola muerta. QA en verde: ningún rojo abierto.)
+> **AVANCE: 31 / 36 — 86,1 %.** (5 microtareas `BLOQUEADO (DECISION_REQUIRED)`: 4 avisos del ciclo cuyos eventos no traen al destinatario, y la regla de alerta sobre la cola muerta. QA en verde: ningún rojo abierto. Tercera vuelta: correcciones de REV-12, H7.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
-- Peldaño de evidencia por área (regla 30):
-  - B-28 traza en consumidores Kafka (plataforma): **TESTED** con broker real; **VERIFIED** dentro del proceso de
-    notificaciones (log `traza=<trace_id>` y `metadatos.trace_id` del evento emitido). En el **stack local real**: misma traza en aportes (HTTP), nucleo-financiero y notificaciones (Kafka); 0 consumidores con `sin-traza` → **VERIFIED**.
-  - B-13 cola muerta: **VERIFIED** — broker real; el mensaje fallido queda en `<tópico>.DLT`, se cuenta en `aportaya.kafka.cola_muerta{topico}` y se reprocesa (`ReprocesoDeColaMuerta`); escenario de REV-8 con un permiso REAL revocado a `svc_notificaciones` en el proceso real.
-  - R5-12 `X-Request-Id` no UUID: **TESTED** (capa web real con `MockMvc`; 500 antes, 200 con traza nueva después).
-  - B-41 `%n` literal: **TESTED** (rojo → verde con el patrón real del archivo).
-  - B-42 avisos del ciclo: **VERIFIED** dentro del servicio (proceso real + Kafka real + Postgres real + rol
-    `svc_notificaciones`, duplicado probado). En el **stack local real**: 3 aportes aplicados → exactamente 3 envíos en `cola_envio` (uno por pago); duplicado y re-emisión en el broker real sin efecto nuevo; caída de notificaciones sin pérdida → **VERIFIED** para `APORTE_ACREDITADO`. Regresión y gates → **REGRESSION_VERIFIED** para lo que entra en COMPLETADO.
+- Peldaño de evidencia por área (regla 30; R12-11: ajustado a la evidencia, y bajado donde el código cambió DESPUÉS de la
+  verificación):
+  - B-28 traza en consumidores Kafka: **VERIFIED** en el stack local real (misma traza en aportes, nucleo-financiero y
+    notificaciones; 0 `sin-traza`). R12-03 (traza validada en Kafka, outbox, sobre y log) cambió el interceptor
+    DESPUÉS del stack: esa parte está **TESTED** (broker real + Postgres real), no re-verificada en el stack.
+  - B-13 cola muerta: **TESTED** con broker real, incluido un broker SIN auto-create (como TEST) y un permiso real
+    revocado en el proceso real de notificaciones. No se ejercitó en el stack ni en TEST; la alerta sigue pendiente.
+    Antes de H7 era **FAIL en despliegue** (R12-01: sin las `.DLT` la partición se detenía); con H7 las DLT salen de
+    `crear-topicos.sh` (probado contra el Kafka del compose de TEST).
+  - R5-12 `X-Request-Id` no UUID: **TESTED** (capa web real con `MockMvc`).
+  - B-41 `%n` literal: **VERIFIED** en los contenedores del stack (0 líneas). R12-07 (excepción enmascarada, JSON
+    válido) cambió el patrón después: **TESTED** con el patrón real del archivo.
+  - B-42 avisos del ciclo: **TESTED** en el proceso real de notificaciones con Kafka y Postgres reales y rol
+    `svc_notificaciones` (re-corrido tras H7). El recorrido del stack (3 aportes → 3 envíos) es de ANTES de H7: vale
+    como antecedente, no como verificación del código actual. Además, desde H7 el consumidor está **apagado por
+    omisión** (R12-09) hasta resolver D-1: en un despliegue sin la propiedad, no sale ningún aviso.
 - **Alcance real de B-42:** solo `APORTE_ACREDITADO` produce avisos. Grupo iniciado/sorteo, cuota por vencer/vencida y
   entrega acreditada **no** se pueden avisar sin cambios en los productores (sus eventos no traen al usuario
   destinatario): quedan `BLOQUEADO (DECISION_REQUIRED)`, ver Pendiente y D-5.
@@ -36,6 +44,17 @@
 | H6.S2.M1 | Al ir a la DLT: WARN con tópico/partición/offset/`event_id`/clase del error (sin contenido) y contador `aportaya.kafka.cola_muerta{topico}` | `./gradlew :plataforma:comun-mensajeria:test` | PASS → `evidencia/H6-S2-cola-muerta-reprocesable.txt` |
 | H6.S2.M2 | `ReprocesoDeColaMuerta` (bean de plataforma): republica `<tópico>.DLT` al tópico original con las cabeceras del evento, una vez por mensaje (grupo `reproceso-<tópico>`) | mismo (`ColaMuertaKafkaTest#fallaPorPermisoYSeRecuperaReprocesando`) | PASS: reproceso=1, aplicado 1 vez, 2.º reproceso=0 |
 | H6.S2.M3 | Escenario REV-8 en el proceso real: `REVOKE INSERT ON notificaciones.notificacion FROM svc_notificaciones` → `PSQLException` → reintentos → DLT (0 filas a medias) → `GRANT` → reproceso → 3 avisos preparados, `evento_consumido`=1 | `./gradlew :servicios:notificaciones:integrationTest --tests "*KafkaTest*"` | PASS → `evidencia/H6-S2-cola-muerta-reprocesable.txt` |
+| H7.S1.M1 | R12-01: `listar_topicos.py` agrega `<tópico>.DLT` por cada tópico que un `@KafkaListener` consume (literal, arreglo o `topicPattern`, también por constante); `crear-topicos.sh` las crea; `test_listar_topicos.py` falla si aparece un oyente ilegible o un consumido sin DLT | `python3 -I scripts/test_listar_topicos.py`; `crear-topicos.sh` contra el Kafka del compose de TEST (`auto.create=false`) | PASS: 19 oyentes, 48 consumidos, 48 DLT creadas, ninguna falta → `evidencia/H7-S1-M1-dlt-en-crear-topicos.txt` |
+| H7.S1.M2 | R12-01: si publicar en la DLT falla → ERROR + `aportaya.kafka.cola_muerta.fallo_publicacion{topico}` (antes: 0, traba invisible); al arrancar, `VerificadorDeColasMuertas` nombra las DLT que faltan (literal y por patrón) y publica `aportaya.kafka.cola_muerta.faltante` | `./gradlew :plataforma:comun-mensajeria:test` (`ColaMuertaSinAutoCreateKafkaTest`, broker real sin auto-create) | PASS: con DLT el mensaje de atrás se procesa; sin DLT el contador sube y al crearla se destraba → `evidencia/H7-S1-plataforma-rev12.txt` |
+| H7.S1.M3 | R12-12: el reproceso no pasa del offset final que encontró al empezar y cuenta reprocesos por mensaje (cabecera `aportaya_reprocesos`); al tope (3) queda ESTACIONADO, contado y logueado | `ReprocesoDeColaMuertaKafkaTest#elReprocesoNoEntraEnBucle` | PASS: 3 corridas × 1 republicación, la 4.ª estaciona; 4 intentos en total (antes 13 175 en 30 s) |
+| H7.S1.M4 | R12-03/R12-13: una sola regla (`bo.aportaya.plataforma.dominio.Traza.canonico`) para `X-Request-Id`, `trace_id`/`correlation_id` de Kafka, metadatos del outbox, sobre del relevo y el `event_id` del WARN | `TrazaCanonicaTest`, `InterceptorDeTrazaKafkaTest` (inyección con saltos de línea y comillas), `OutboxTrazaRepositorioTest` (Postgres real), `TrazaWebTest` | PASS → `evidencia/H7-S1-plataforma-rev12.txt` |
+| H7.S1.M5 | R12-04/R12-06: el cobro lee `tipo`; solo `APORTE_PERIODICO` (o sin tipo, eventos viejos) se avisa; `RECARGO_MORA` y otros se registran sin aviso; el aplicado decide por la marca «cobro de este pago visto», no por el conteo de avisos | `CU80AvisosDelCicloTest` (6, rol real) | PASS → `evidencia/H7-notificaciones-rev12.txt` |
+| H7.S2.M1 | R12-02: punto de invocación del reproceso sin exponer HTTP (proceso de una vez con `aportaya.kafka.reproceso.topico`) + runbook `docs/operacion/reproceso-cola-muerta.md` | `ReprocesoPorArranqueTest` | PASS (el comando del runbook no se ejecutó contra un servicio real) |
+| H7.S2.M2 | R12-05: un canal sin plantilla o con variable faltante queda `SUPRIMIDA` con su motivo; IN_APP sale igual | `CU80CanalesTest#unCanalSinPlantillaNoTumbaALosDemas` | PASS |
+| H7.S2.M3 | R12-08: `canales_permitidos` del catálogo y `cadena_respaldo`: bandeja + UN solo canal externo, el primero viable de la cadena | `CU80CanalesTest#respetaLaCadenaDeRespaldo` | PASS (PUSH>CORREO: sale PUSH, CORREO «Respaldo no necesario») |
+| H7.S2.M4 | R12-09: el consumidor de avisos queda APAGADO por omisión (`aportaya.notificaciones.avisos-del-ciclo.habilitado=false` en `application.yml`) mientras D-1 siga abierta | `ConsumidorDeAvisosDelCicloKafkaTest#apagadoPorOmision` | PASS |
+| H7.S2.M5 | R12-07: la excepción pasa por `%maskPii` en los dos patrones (una sola vez); documento de identidad rotulado enmascarado; el JSON del appender ESTRUCTURADO se escapa (`%json`) y parsea | `PatronDeLogTest` (rojo 3/6 → verde 6/6) | PASS → `evidencia/H7-S2-M5-r1207-logs.txt` |
+| H7.S2.M6 | R12-11: peldaños de este reporte ajustados a la evidencia; R12-10 registrado | revisión | hecho |
 | H5.S1.M2 | Regresión `--rerun-tasks` de los tres módulos tocados (todos los corredores + piso de cobertura) y de los 7 servicios con `@KafkaListener` | ver `evidencia/H5-M2-regresion.txt` | PASS (0 fallos) |
 | H1.S3.M1 | Stack local real (15 servicios + gateway + NGINX + Kafka): un aporte acreditado produce exactamente UNA fila en `cola_envio` (3 pagos → 3 envíos IN_APP `PENDIENTE`, partición TRANSACCIONAL); la traza `53754107-…` aparece en aportes, nucleo-financiero y notificaciones; re-publicar el `aporte_aplicado` (mismo `event_id` y re-emitido) no suma; con notificaciones apagado el evento espera en Kafka y al volver se procesa una vez; 0 líneas con `%n` literal en 5 contenedores | `bash despliegue/ensayos/ciclo_central_stack.sh` + `python3 scripts/ciclo_central_recorrido.py` (de la rama ejec5) + consultas SQL + `kafka-console-producer` | PASS → `evidencia/H1-S3-stack-local.txt`, `evidencia/H1-S3-recorrido-ejec5-recorrido-20261202-023628.txt` |
 | H5.S1.M1 | Pasos de CI de EJEC-7 | `bash …/ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | **FALLOS: ninguno** en la 2.ª y en la 3.ª corrida (tras H6) (1.ª: 2 rojos por mis pruebas, corregidos) → `evidencia/H5-M1-ci-pasos.txt` |
@@ -59,6 +78,8 @@
 | B-42 · `ENTREGA_ACREDITADA` | BLOQUEADO (DECISION_REQUIRED, D-5) | `entregas.entrega_autorizada` y `entregas.desembolso_acreditado` traen `entregaId`/importe, no el beneficiario. La plantilla pide además `turno` y `saldo` (el saldo no se puede poner en un aviso sin leer el mayor). |
 | D-1 | DECISION_REQUIRED | `grupo` y `periodo` de `APORTE_ACREDITADO_*` salen hoy como «(sin dato)». Se destraba con `grupoNombre`/`periodoNumero` en `aportes.aporte_cobrado` (dueño: aportes) — un cambio en `VariablesDelAviso`. |
 | H6.S2.M4 · alerta sobre la cola muerta | BLOQUEADO (DECISION_REQUIRED) | La métrica `aportaya_kafka_cola_muerta_total{topico}` ya se exporta. `despliegue/alertas/reglas.yml` solo admite detectores SQL con un evento del catálogo, y `despliegue/observabilidad/prometheus.yml` no tiene `rule_files`. Operaciones decide umbral (¿> 0 en 5 min?), responsable y canal; con eso es una regla de Prometheus o un detector nuevo. |
+| R12-10 | TODO | Avisos `CREADA` cuyo `aporte_aplicado` nunca llega quedan para siempre con el importe en `contexto`. Falta un barrido que los pase a `CANCELADA` tras un plazo y limpie `contexto` (el plazo es decisión del dueño de CU-80). |
+| D-1 / R12-09 | DECISION_REQUIRED | Encender `aportaya.notificaciones.avisos-del-ciclo.habilitado` cuando aportes publique `grupoNombre`/`periodoNumero` (o se apruebe una plantilla sin esas variables). Hasta entonces B-42 no produce avisos en un despliegue. |
 | Plataforma | TODO (fuera de alcance) | `buildSrc/.../aportaya.servicio.gradle.kts` fija `commons-compress:1.26.0`, cuyo `TarArchiveOutputStream` necesita `commons-codec`; ningún servicio (salvo identidad) puede arrancar un `KafkaContainer` en sus pruebas. Subir la restricción a ≥ 1.26.1 o agregar `commons-codec`. Aquí se resolvió solo para notificaciones (test). |
 
 ## Evidencia
@@ -100,6 +121,11 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 ## No cubierto
 
+- **H7 en el stack o en TEST:** las correcciones de REV-12 se probaron con broker y Postgres reales en pruebas, no en el stack de 15 servicios; el recorrido del stack es anterior a H7.
+- **Alerta** sobre las métricas de la cola muerta (DECISION_REQUIRED, H6.S2.M4) y **conmutación** al siguiente canal de la cadena si el envío falla en CU-83 (D-12).
+- **Documento de identidad sin rótulo** en un log: no se enmascara (no se distingue de un número cualquiera).
+- La CI E2E (`ci.yml`, broker con `auto.create=false`) no se tocó: sus pruebas crean sus propios tópicos.
+
 - **Prueba de caída del dependido (98.8.4)** con el contenedor de aportes/nucleo apagado: no se ejercitó. Lo que sí:
   el aplicado sin cobro previo falla, no marca consumido y se reintenta (prueba con Postgres real); el agotamiento de
   reintentos termina en DLT (prueba de plataforma con broker real). No se probó el ciclo completo «aplicado llega,
@@ -117,6 +143,9 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 - **Los scripts del stack y el ajuste de NGINX** son de la rama ejec5 y se usaron como copias temporales, sin commitear: el resultado del recorrido vale para esa combinación.
 
 ## Desvíos del plan
+
+- **H7 (REV-12, FAIL) se agregó en una tercera vuelta** por pedido de la orquestadora. Para cumplirlo se tocaron, con su autorización explícita, `scripts/listar_topicos.py`, `despliegue/host/crear-topicos.sh` (y su prueba nueva `scripts/test_listar_topicos.py`), `plataforma/comun-dominio` (la regla única de traza) y `docs/operacion/reproceso-cola-muerta.md`. `ColaMuertaKafkaTest` se partió (`ReprocesoDeColaMuertaKafkaTest`, `ColaMuertaSinAutoCreateKafkaTest`, `ColaMuertaKafkaTestLector`) por la regla de las 300 líneas.
+- En H7 el daemon de Docker se cayó una vez a mitad de una corrida (`ENVIRONMENT`: «Could not find a valid Docker environment»); se relanzó y se repitió la corrida.
 
 - **H6 se agregó durante el trabajo** por dos mensajes de la orquestadora (REV-5 R5-12/R5-16 y REV-8 sobre B-13). R5-16 es el mismo defecto que B-41 (ya corregido). Las pruebas Kafka de punta a punta se partieron en `BaseDeAvisosPorKafka` + dos clases por la regla de las 300 líneas.
 
@@ -139,6 +168,8 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 ## Riesgos residuales y deuda
 
 - **R5-12 cambia la traza visible al cliente**: quien mandaba un `X-Request-Id` no UUID ahora recibe uno distinto en la respuesta (era el objetivo); un integrador que dependiera de su id libre deja de verlo.
+- **DLT por tópico, no por consumidor:** dos servicios que consumen el mismo tópico comparten su DLT; reprocesar la reenvía a todos (seguro por idempotencia, pero hace trabajo de más). Una DLT por grupo de consumo sería más fina.
+- **Sin DLT, cada intento de publicarla bloquea hasta `max.block.ms` del productor (60 s por omisión)** antes de contar el fallo: la traba se ve, pero tarda en verse.
 - **Cambio de comportamiento en los 14 servicios (B-13):** un consumidor que antes descartaba tras ~10 s ahora reintenta
   hasta ~61 s y publica en `<tópico>.DLT`. Los tópicos DLT se crean solos si el broker lo permite
   (`auto.create.topics.enable`); si en TEST/producción está apagado, publicar en la DLT falla y el contenedor vuelve a
@@ -156,13 +187,15 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 | # | Decisión tomada (supuesto) | Confirmar con |
 |---|---|---|
-| D-1 | Variables que el evento no trae (`grupo`, `periodo`) → «(sin dato)», en un solo lugar (`VariablesDelAviso`); `comprobante` = `pagoId`; `monto` = importe + moneda | Pablo / dueño de aportes |
+| D-1 | (R12-09: el consumidor quedó APAGADO por omisión hasta resolver esto.) Variables que el evento no trae (`grupo`, `periodo`) → «(sin dato)», en un solo lugar (`VariablesDelAviso`); `comprobante` = `pagoId`; `monto` = importe + moneda | Pablo / dueño de aportes |
 | D-2 | Partición de `cola_envio` por categoría: SEGURIDAD/REGULATORIA → OBLIGATORIO; TRANSACCIONAL/COBRANZA → TRANSACCIONAL; resto → COMERCIAL | dueño de CU-83 |
 | D-3 | `IN_APP` se encola con el proveedor `BANDEJA_INTERNA` y no exige `canal_vinculado` (la bandeja es la cuenta); la baja se mira sobre todos los canales del usuario, como el trigger | dueño de CU-80 |
 | D-4 | `envio_notificacion.moneda = 'BOB'` para el costo del proveedor (el modelo no tiene la moneda del costo) | dueño del modelo 05 |
 | D-5 | No se avisan eventos cuyo productor no publica al usuario destinatario; no se lee ninguna base ajena ni se consulta otro servicio | Pablo / dueños de grupos, entregas, aportes |
 | D-6 | El aviso «acreditado» se dispara con `nucleo_financiero.aporte_aplicado` (el mayor ya movió el dinero) y no con `aportes.aporte_cobrado` (regla 91.3) | dueño de CU-80 |
 | D-7 | `aportaya.envios.max-intentos: 5` (intentos de CU-83 por envío) — política operativa, no regulatoria | dueño de CU-83 |
+| D-11 | R12-04: solo `APORTE_PERIODICO` (y el cobro sin `tipo`) se avisa con «aporte registrado»; los demás tipos no se avisan (no hay plantilla aprobada para ellos) | dueño de CU-80 |
+| D-12 | R12-08: un solo canal externo por hecho (el primero viable de `cadena_respaldo`); si ese envío falla en CU-83 NO se intenta el siguiente de la cadena (falta la conmutación en CU-83) | dueño de CU-80/CU-83 |
 | D-9 | R5-12: lo que no es UUID canónico se reemplaza (no se intenta «arreglar»); un UUID en mayúsculas se propaga en minúsculas | dueño de plataforma |
 | D-10 | El reproceso de la DLT no se dispara solo: lo invoca operaciones cuando la causa está corregida (reprocesar sin corregir solo la devuelve a la DLT) | operaciones |
 | D-8 | Backoff de Kafka: 6 reintentos, 1 s inicial, ×2, techo 30 s (≈ 61 s) — configurable por `aportaya.kafka.reintentos.*` | operaciones |
