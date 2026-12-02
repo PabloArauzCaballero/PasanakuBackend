@@ -173,26 +173,26 @@ sola vez.
 
 ## H7 — Correcciones de REV-12 (FAIL, rama `claude/mvp-rev12-notificaciones` @ b1c504095, pedido de la orquestadora)
 **CA:** los hallazgos R12-01..13 quedan corregidos o registrados con su decisión; prueba con broker real SIN auto-create.
-**DoD:** pruebas dirigidas verdes; `ci_pasos.sh` «FALLOS: ninguno»; regresión `--rerun-tasks`. **Estado:** EN CURSO
+**DoD:** pruebas dirigidas verdes; `ci_pasos.sh` «FALLOS: ninguno»; regresión `--rerun-tasks`. **Estado:** HECHO (R12-10 registrado como pendiente; ver REPORTE)
 
 ### H7.S1 — Bloqueante y altas
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H7.S1.M1 | R12-01: `listar_topicos.py` agrega `<tópico>.DLT` por cada tópico consumido (y `crear-topicos.sh` los crea); verificador que falla si falta | la lista incluye la DLT de cada `@KafkaListener` | `python3 scripts/test_listar_topicos.py` | TODO |
-| H7.S1.M2 | R12-01: publicar en la DLT falla → métrica `cola_muerta.fallo_publicacion` + ERROR visibles (no silencio); al arrancar, aviso + métrica si falta la DLT de un tópico escuchado | broker real SIN auto-create: sin DLT el fallo se cuenta; con las DLT creadas, el mensaje de atrás se procesa | `ColaMuertaSinAutoCreateKafkaTest` | TODO |
-| H7.S1.M3 | R12-12: reproceso acotado al offset final de la DLT al empezar + cabecera contador; al tope, «estacionado» sin republicar | un mensaje que sigue fallando no entra en bucle y se estaciona | `ColaMuertaKafkaTest` | TODO |
-| H7.S1.M4 | R12-03 + R12-13: `trace_id`/`correlation_id`/`event_id` de Kafka validados con la regla de `Traza.normalizar` en el interceptor, el outbox, el sobre y el WARN | cabecera con salto de línea → no entra al MDC ni al log ni al outbox | `InterceptorDeTrazaKafkaTest` + `TrazaKafkaTest` | TODO |
-| H7.S1.M5 | R12-04 + R12-06: `tipo` del cobro; solo `APORTE_PERIODICO` (o sin tipo) avisa; el resto se registra sin aviso; el aplicado decide por «se vio el cobro de este pago» | RECARGO_MORA → 0 avisos y el aplicado no reintenta | `CU80AvisosDelCicloTest` | TODO |
+| H7.S1.M1 | R12-01: `listar_topicos.py` agrega `<tópico>.DLT` por cada tópico consumido (y `crear-topicos.sh` los crea); verificador que falla si falta | la lista incluye la DLT de cada `@KafkaListener` | `python3 scripts/test_listar_topicos.py` | HECHO (`H7-S1-M1-dlt-en-crear-topicos.txt`) |
+| H7.S1.M2 | R12-01: publicar en la DLT falla → métrica `cola_muerta.fallo_publicacion` + ERROR visibles (no silencio); al arrancar, aviso + métrica si falta la DLT de un tópico escuchado | broker real SIN auto-create: sin DLT el fallo se cuenta; con las DLT creadas, el mensaje de atrás se procesa | `ColaMuertaSinAutoCreateKafkaTest` | HECHO (`H7-S1-plataforma-rev12.txt`) |
+| H7.S1.M3 | R12-12: reproceso acotado al offset final de la DLT al empezar + cabecera contador; al tope, «estacionado» sin republicar | un mensaje que sigue fallando no entra en bucle y se estaciona | `ColaMuertaKafkaTest` | HECHO (`H7-S1-plataforma-rev12.txt`) |
+| H7.S1.M4 | R12-03 + R12-13: `trace_id`/`correlation_id`/`event_id` de Kafka validados con la regla de `Traza.normalizar` en el interceptor, el outbox, el sobre y el WARN | cabecera con salto de línea → no entra al MDC ni al log ni al outbox | `InterceptorDeTrazaKafkaTest` + `TrazaKafkaTest` | HECHO (`H7-S1-plataforma-rev12.txt`) |
+| H7.S1.M5 | R12-04 + R12-06: `tipo` del cobro; solo `APORTE_PERIODICO` (o sin tipo) avisa; el resto se registra sin aviso; el aplicado decide por «se vio el cobro de este pago» | RECARGO_MORA → 0 avisos y el aplicado no reintenta | `CU80AvisosDelCicloTest` | HECHO (`H7-notificaciones-rev12.txt`) |
 
 ### H7.S2 — Medias y bajas
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H7.S2.M1 | R12-02: punto de invocación del reproceso (proceso de una vez por propiedad) + runbook en `docs/operacion/` | el runbook describe el comando y el runner lo ejecuta | prueba del runner | TODO |
-| H7.S2.M2 | R12-05: un canal sin plantilla o con variable faltante queda `SUPRIMIDA` con motivo sin tumbar IN_APP | IN_APP sale aunque CORREO no tenga plantilla | `CU80PuertasTest` | TODO |
-| H7.S2.M3 | R12-08: `canales_permitidos` ∩ encendidos y `cadena_respaldo` (un solo canal externo, el primero viable) | con PUSH y CORREO viables sale solo PUSH (+ bandeja) | `CU80PuertasTest` | TODO |
-| H7.S2.M4 | R12-09: no mostrar «(sin dato)»: el consumidor de avisos queda APAGADO por omisión hasta D-1 | sin propiedad, no hay listener; con ella, sí | prueba de arranque/condición | TODO |
-| H7.S2.M5 | R12-07: la excepción pasa por `%maskPii`; documento de identidad enmascarado; JSON del appender ESTRUCTURADO válido | correo/token/cuenta/CI de la excepción enmascarados; el JSON parsea | `PatronDeLogTest` | TODO |
-| H7.S2.M6 | R12-11: REPORTE con peldaños según la evidencia; R12-10 registrado | revisión | REPORTE | TODO |
+| H7.S2.M1 | R12-02: punto de invocación del reproceso (proceso de una vez por propiedad) + runbook en `docs/operacion/` | el runbook describe el comando y el runner lo ejecuta | prueba del runner | HECHO (`H7-S2-M1-r1202-reproceso.txt`) |
+| H7.S2.M2 | R12-05: un canal sin plantilla o con variable faltante queda `SUPRIMIDA` con motivo sin tumbar IN_APP | IN_APP sale aunque CORREO no tenga plantilla | `CU80PuertasTest` | HECHO (`H7-notificaciones-rev12.txt`) |
+| H7.S2.M3 | R12-08: `canales_permitidos` ∩ encendidos y `cadena_respaldo` (un solo canal externo, el primero viable) | con PUSH y CORREO viables sale solo PUSH (+ bandeja) | `CU80PuertasTest` | HECHO (`H7-notificaciones-rev12.txt`) |
+| H7.S2.M4 | R12-09: no mostrar «(sin dato)»: el consumidor de avisos queda APAGADO por omisión hasta D-1 | sin propiedad, no hay listener; con ella, sí | prueba de arranque/condición | HECHO (`H7-notificaciones-rev12.txt`) |
+| H7.S2.M5 | R12-07: la excepción pasa por `%maskPii`; documento de identidad enmascarado; JSON del appender ESTRUCTURADO válido | correo/token/cuenta/CI de la excepción enmascarados; el JSON parsea | `PatronDeLogTest` | HECHO (`H7-S2-M5-r1207-logs.txt`) |
+| H7.S2.M6 | R12-11: REPORTE con peldaños según la evidencia; R12-10 registrado | revisión | REPORTE | HECHO (`REPORTE.md`) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

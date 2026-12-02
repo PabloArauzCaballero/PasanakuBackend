@@ -2,22 +2,26 @@
 <configuration scan="true" scanPeriod="30 seconds">
 
     <conversionRule conversionWord="maskPii" converterClass="bo.aportaya.plataforma.web.observabilidad.EnmascaradorPii" />
+    <!-- R12-07: escapa como cadena JSON lo que envuelve (appender ESTRUCTURADO). -->
+    <conversionRule conversionWord="json" converterClass="bo.aportaya.plataforma.web.observabilidad.EscapadoJson" />
 
     <springProperty scope="context" name="aplicacion" source="spring.application.name" defaultValue="aportaya" />
 
     <!-- Appender para desarrollo local y pruebas: legible en consola con color y traza -->
     <appender name="CONSOLA" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <!-- B-41: el %n va DENTRO de %maskPii(...): logback imprime literal el primer %palabra que sigue al ")" de un conversor compuesto (PatronDeLogTest). -->
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} [app=${aplicacion} traza=%X{trazaId:-sin-traza} cu=%X{cu:-} usr=%X{usuarioId:-}] - %maskPii(%msg%n)</pattern>
+            <!-- B-41: el %n va DENTRO de %maskPii(...): logback imprime literal el primer %palabra que sigue al ")" de un conversor compuesto (PatronDeLogTest).
+                 R12-07: la excepcion (%ex) tambien va adentro: si no, logback la agrega al final SIN enmascarar. -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} [app=${aplicacion} traza=%X{trazaId:-sin-traza} cu=%X{cu:-} usr=%X{usuarioId:-}] - %maskPii(%msg%n%ex)</pattern>
             <charset>UTF-8</charset>
         </encoder>
     </appender>
 
-    <!-- Appender estructurado para producción y staging: compatible con agregadores (Loki / ELK / Promtail) -->
+    <!-- Appender estructurado para producción y staging: compatible con agregadores (Loki / ELK / Promtail).
+         R12-07: cada valor va por %json(...) (JSON valido aunque traiga comillas o saltos) y la excepcion por %maskPii. -->
     <appender name="ESTRUCTURADO" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>{"timestamp":"%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX,UTC}","servicio":"${aplicacion}","nivel":"%level","hilo":"%thread","logger":"%logger","trazaId":"%X{trazaId:-}","cu":"%X{cu:-}","usuarioId":"%X{usuarioId:-}","mensaje":"%maskPii(%msg)","excepcion":"%replace(%xEx){'\n','\t'}"}%n</pattern>
+            <pattern>{"timestamp":"%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX,UTC}","servicio":"%json(${aplicacion})","nivel":"%level","hilo":"%json(%thread)","logger":"%json(%logger)","trazaId":"%json(%X{trazaId:-})","cu":"%json(%X{cu:-})","usuarioId":"%json(%X{usuarioId:-})","mensaje":"%json(%maskPii(%msg))","excepcion":"%json(%maskPii(%ex))"}%n</pattern>
             <charset>UTF-8</charset>
         </encoder>
     </appender>
