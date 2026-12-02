@@ -1,6 +1,6 @@
 # Reporte — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
 
-> **AVANCE: 30 / 34 — 88,2 %.** (H6, bajos B5/B7 de REV-13, retomado 2026-12-02: código escrito, sin verificar todavía)
+> **AVANCE: 33 / 34 — 97,1 %.** (H6: B7 y B5 de REV-13 con sus dirigidos en verde; falta la regresión + CI, H6.S3.M1)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec13-stepup-v2` (sin PR)
 - Contrato implementado: `docs/auditoria-produccion/contratos/step-up-jwt.md §v2`, tal como está en
@@ -49,6 +49,10 @@
 | H5.S1.M3 | M1 · el 403 para un PARTICIPANTE cubre los 24 actos | `--tests "*SesionesStepUp*"` | PASS — `participanteNoPideNingunActo` |
 | H5.S1.M4 | Regresión + CI | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue` · `ci_pasos.sh` | BUILD SUCCESSFUL — 187 · 234 · 327 · 3 · 0 fallos · FALLOS: ninguno · `evidencia/h5-ci-pasos.txt` |
 
+| H6.S1.M1 | REV-13 B7 · `IDENTIDAD_STEP_UP_V1_HASTA` obligatoria: `application.yml` sin valor por omisión. Sin la variable el contexto REAL no levanta y la causa raíz nombra la variable; con los mismos argumentos más la variable, levanta (control). Las 4 pruebas de arranque declaran una fecha sintética | `gradlew :servicios:identidad:integrationTest --tests "*Arranque*" --tests "*CU01VerificacionCorreoTest" --tests "*CU04StepUpBitacoraTest" --rerun-tasks` | BUILD SUCCESSFUL — `ArranqueSinV1HastaTest` 2/2, `ArranqueTest` 1/1, `ArranquePuertaDeEntradaTest` 4/4, `ArranqueEntradaMalFormadaTest` 6/6, CU01 2/2, CU04StepUpBitacora 2/2 · `evidencia/h6-dirigidos.txt` |
+| H6.S1.M2 | REV-13 B7 · despliegue: `generar_compose.py` lee nombres con dígitos (`V1`); el compose de Coolify declara `IDENTIDAD_STEP_UP_V1_HASTA: ${IDENTIDAD_STEP_UP_V1_HASTA}` (única línea cambiada); valor de desarrollo solo en el compose local. Javadoc, runbook y `despliegue/TEST.md` dicen «ausente = no arranca» | `python3 scripts/generar_compose.py --coolify` + diff | exit 0, diff de 1 línea · `evidencia/h6-compose.txt` |
+| H6.S2.M1 | REV-13 B5 · `usuario_interno_step_up_emitido` se registra en `comun.bitacora_evento` como `INICIO_SESION` (acción de autenticación del catálogo cerrado `TipoAccion`), con entidad `usuario_interno` y el detalle en `valor_nuevo.carga`; las demás clasificaciones no cambian. Sin cambio de `sql/` | `gradlew :servicios:auditoria:test --tests "*ConsumidorDeCambiosDeAcceso*" --rerun-tasks` | PASS — `ConsumidorDeCambiosDeAccesoTest` 8/8 (nueva: `emisionDeStepUp`) · `evidencia/h6-dirigidos.txt` |
+
 ### Matriz de la prueba de contrato (`StepUpV2ContratoConsumidoresTest`)
 
 | Caso | Nivel | Consumidor | Resultado observado |
@@ -66,16 +70,12 @@
 
 ## A medias
 
-### H6 — REV-13 B5 y B7 (retomado 2026-12-02)
-- Qué anda: nada verificado todavía (peldaño `WRITTEN`).
-- Qué no anda: sin ejecutar las pruebas dirigidas (Docker Desktop no levantaba al empezar; hay otros builds de Gradle
-  de sesiones paralelas y la regla 70 permite uno a la vez).
-- Qué falta exactamente: correr `ArranqueSinV1HastaTest`, los `Arranque*` y `CU01VerificacionCorreoTest`
-  (integrationTest), `ConsumidorDeCambiosDeAccesoTest` (auditoría), la regresión y `ci_pasos.sh`.
-- Dónde quedó: rama `claude/mvp-ejec13-stepup-v2`; archivos: `servicios/identidad/src/main/resources/application.yml`,
-  `EvidenciaDeStepUpJwt.java` (Javadoc), 4 pruebas de arranque + `ArranqueSinV1HastaTest.java` nueva,
-  `ConsumidorDeCambiosDeAccesoKafka.java` + su prueba, `scripts/generar_compose.py`, `docker-compose.coolify.yml`
-  (regenerado), runbook y `despliegue/TEST.md`. Sin compilar todavía.
+### H6.S3.M1 — Regresión de identidad y auditoría + `ci_pasos.sh`
+- Qué anda: los dirigidos de H6 (abajo, en Completado).
+- Qué no anda: nada observado en rojo.
+- Qué falta exactamente: correr `gradlew :servicios:identidad:check :servicios:identidad:integrationTest
+  :servicios:auditoria:check --rerun-tasks --continue` y `ci_pasos.sh`, pegar la salida.
+- Dónde quedó: rama `claude/mvp-ejec13-stepup-v2`, compila (los dirigidos corrieron).
 
 ## Pendiente
 
@@ -85,9 +85,9 @@ empezar, por orden de parada:
 
 | ID | Estado | Qué falta exactamente | Qué lo destraba / de quién depende |
 |---|---|---|---|
-| REV-13 B5 | TODO | En `comun.bitacora_evento` la emisión se registra como `ACTUALIZACION` de `usuario_interno` (el dato correcto está en `valor_nuevo.carga.accion = STEP_UP_EMITIDO`). Falta una acción de catálogo propia. | Decisión del dueño de `auditoria` (`ConsumidorDeCambiosDeAccesoKafka.accionDe` y el catálogo `ck_bitacora_evento_accion`); fuera de `servicios/identidad`. |
+| REV-13 B5 | HECHO en H6.S2.M1 (ver Completado) | En `comun.bitacora_evento` la emisión se registra como `ACTUALIZACION` de `usuario_interno` (el dato correcto está en `valor_nuevo.carga.accion = STEP_UP_EMITIDO`). Falta una acción de catálogo propia. | Decisión del dueño de `auditoria` (`ConsumidorDeCambiosDeAccesoKafka.accionDe` y el catálogo `ck_bitacora_evento_accion`); fuera de `servicios/identidad`. |
 | REV-13 B6 | TODO | La evidencia de `ANULAR_DESEMBOLSO` se ata a la entrega y al monto de la orden, no a la orden: dentro de su vigencia (≤ 5 min, un solo uso) sirve para anular otra orden de la misma entrega (reproducido por REV-13 contra entregas real). | Decisión del dueño del contrato (EJEC-10): `recurso` = id de la orden, o un claim `orden`. En identidad solo cambiaría la tabla de actos y sus tests. Relacionado con A8. |
-| REV-13 B7 | TODO | Javadoc de `EvidenciaDeStepUpJwt` y runbook `docs/operacion/step-up-gobierno-identidad.md` dicen «obligatoria: vacía no arranca», pero con la variable AUSENTE el placeholder cae en `2026-12-15T00:00:00Z` y el servicio arranca. | Elegir una: quitar el valor por omisión de `application.yml` (`${IDENTIDAD_STEP_UP_V1_HASTA}`, exige la variable en todos los entornos y en los tests de arranque) o corregir los dos textos para decir que hay valor de partida. Decide Pablo (P-18). |
+| REV-13 B7 | HECHO en H6.S1.M1/M2 (ver Completado) | Javadoc de `EvidenciaDeStepUpJwt` y runbook `docs/operacion/step-up-gobierno-identidad.md` dicen «obligatoria: vacía no arranca», pero con la variable AUSENTE el placeholder cae en `2026-12-15T00:00:00Z` y el servicio arranca. | Elegir una: quitar el valor por omisión de `application.yml` (`${IDENTIDAD_STEP_UP_V1_HASTA}`, exige la variable en todos los entornos y en los tests de arranque) o corregir los dos textos para decir que hay valor de partida. Decide Pablo (P-18). |
 
 ## Evidencia
 

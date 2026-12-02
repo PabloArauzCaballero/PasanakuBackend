@@ -26,6 +26,33 @@ class ArranqueSinV1HastaTest {
         assertThat(System.getenv("IDENTIDAD_STEP_UP_V1_HASTA"))
                 .as("la prueba exige un entorno SIN la variable")
                 .isNull();
+        String[] argumentos = argumentosSinLaFecha();
+
+        assertThatThrownBy(() -> {
+                    try (var contexto = new SpringApplicationBuilder(Aplicacion.class).run(argumentos)) {
+                        assertThat(contexto.isActive()).isFalse();
+                    }
+                })
+                .rootCause()
+                .hasMessageContaining("IDENTIDAD_STEP_UP_V1_HASTA");
+    }
+
+    @Test
+    @DisplayName("control: con los MISMOS argumentos mas IDENTIDAD_STEP_UP_V1_HASTA el contexto levanta")
+    void conLaVariableArranca() {
+        String[] sinFecha = argumentosSinLaFecha();
+        String[] argumentos = java.util.Arrays.copyOf(sinFecha, sinFecha.length + 1);
+        argumentos[sinFecha.length] = "--IDENTIDAD_STEP_UP_V1_HASTA=2026-12-15T00:00:00Z";
+        try (var contexto = new SpringApplicationBuilder(Aplicacion.class).run(argumentos)) {
+            assertThat(contexto.isActive()).isTrue();
+        }
+    }
+
+    /**
+     * La configuracion de {@link ArranqueTest} sin la fecha. Como argumentos de linea de comando y no con
+     * {@code .properties()}: esas son propiedades POR OMISION y {@code application.yml} ({@code ${BD_URL}}) les gana.
+     */
+    private static String[] argumentosSinLaFecha() {
         var contenedor = BaseDePrueba.contenedor();
         Map<String, Object> configuracion = new HashMap<>();
         configuracion.put("server.port", "0");
@@ -43,14 +70,8 @@ class ArranqueSinV1HastaTest {
         configuracion.put("ARCHIVOS_USUARIO", "prueba");
         configuracion.put("ARCHIVOS_CLAVE", "prueba");
 
-        assertThatThrownBy(() -> {
-                    try (var contexto = new SpringApplicationBuilder(Aplicacion.class)
-                            .properties(configuracion)
-                            .run()) {
-                        assertThat(contexto.isActive()).isFalse();
-                    }
-                })
-                .rootCause()
-                .hasMessageContaining("IDENTIDAD_STEP_UP_V1_HASTA");
+        return configuracion.entrySet().stream()
+                .map(e -> "--" + e.getKey() + "=" + e.getValue())
+                .toArray(String[]::new);
     }
 }

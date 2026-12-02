@@ -58,8 +58,8 @@ class ConsumidorDeCambiosDeAccesoTest {
         var mensaje = evento(
                 "identidad.usuario_interno_step_up_emitido",
                 usuario,
-                "{\"accion\":\"STEP_UP_EMITIDO\",\"acto\":\"ANULAR_DESEMBOLSO\",\"contrato\":\"v2\","
-                        + "\"actorId\":\"" + operador + "\",\"actorRol\":\"BACKOFFICE\",\"origen\":\"PANEL_ADMIN\"}");
+                "{\"accion\":\"STEP_UP_EMITIDO\",\"acto\":\"ANULAR_DESEMBOLSO\",\"contrato\":\"v2\"," + "\"actorId\":\""
+                        + operador + "\",\"actorRol\":\"BACKOFFICE\",\"origen\":\"PANEL_ADMIN\"}");
 
         var cambio = ConsumidorDeCambiosDeAccesoKafka.leer(mensaje);
 
