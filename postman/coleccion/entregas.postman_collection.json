@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · entregas",
-    "description": "# AportaYa · entregas\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**27 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · entregas\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**28 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -135,6 +135,97 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "verificarCuentaPorOperador · Un operador de backoffice decide la titularidad de una cuenta destino",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/cuentas-bancarias/:cuentaId/verificacion-operador",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "cuentas-bancarias",
+            ":cuentaId",
+            "verificacion-operador"
+          ],
+          "variable": [
+            {
+              "key": "cuentaId",
+              "value": "{{cuentaId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Un operador de backoffice decide la titularidad de una cuenta destino\n\nDecision de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un OPERADOR de backoffice (sesion BACKOFFICE, permiso VERIFICACION_RESOLVER) que NO es su titular (R-DES-08, tambien en la base), con segundo factor (`evidenciaMfa`: JWT step-up v2, acto VERIFICAR_CUENTA_DESTINO, `recurso` = la cuenta, SIN monto ni moneda; obligatorio, sin convivencia) y `Idempotency-Key`. Solo se decide una cuenta PENDIENTE, una sola vez: VERIFICADA (con `verificacion_ref` = la decision y el fin del enfriamiento guardado: no recibe un desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA (no se reabre: el titular registra otra). Deja una fila append-only de la decision, una en la bitacora y el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento con la misma clave devuelve la decision guardada (200, esNueva=false) sin pedir otra evidencia.\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `verificarCuentaPorOperador` |\n| **Ruta** | `POST /api/v1/cuentas-bancarias/{cuentaId}/verificacion-operador` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU18-11` | Solo operador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"VERIFICADA\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 201, 401, 403, 404, 409, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1085,7 +1176,7 @@
             }
           ]
         },
-        "description": "## Anular una orden RETENIDA para que la entrega admita otra\n\nUna orden queda RETENIDA cuando su cuenta destino dejo de estar apta (no verificada, sin referencia del verificador, en enfriamiento o de otro titular) con la orden en vuelo: no se acredita ni se reintenta, y traba la entrega (una orden viva por entrega, R-DES-01). Anularla la pasa a CANCELADA y libera la entrega. Acto de OPERADOR con ENTREGA_EJECUTAR, segundo factor (`evidenciaMfa`, acto ANULAR_DESEMBOLSO, atado a la entrega y al monto de la orden; opcional durante la convivencia de `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien en la base). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla habilitaria un segundo pago; se resuelve por la incidencia. 2.7.0 (R10-23): si la orden LLEGO al proveedor (intento PENDIENTE o TIMEOUT) se le pide la cancelacion; sin su confirmacion la orden queda ANULACION_PENDIENTE (202) y la entrega no admite otra orden, y si la rechaza sigue RETENIDA (409 AP-CU28-21). Idempotente: repetir la anulacion de la misma persona devuelve la orden anulada (200, esNueva=false) o vuelve a preguntarle al proveedor si sigue pendiente. No genera asiento: el de un desembolso solo viaja al acreditarse.\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `anularOrdenDesembolso` |\n| **Ruta** | `POST /api/v1/desembolsos/{ordenId}/anulacion` |\n| **Permiso** | `ENTREGA_EJECUTAR` |\n| **Respuestas** | `200`, `202`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU28-14` | Solo operador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Anular una orden RETENIDA para que la entrega admita otra\n\nUna orden queda RETENIDA cuando su cuenta destino dejo de estar apta (no verificada, sin referencia del verificador, en enfriamiento o de otro titular) con la orden en vuelo: no se acredita ni se reintenta, y traba la entrega (una orden viva por entrega, R-DES-01). Anularla la pasa a CANCELADA y libera la entrega. Acto de OPERADOR con ENTREGA_EJECUTAR, segundo factor (`evidenciaMfa`, acto ANULAR_DESEMBOLSO, atado a la ORDEN —2.8.0, REV-13 B6: `recurso` = `ordenId`; antes, la entrega— y al monto de la orden; opcional durante la convivencia de `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien en la base). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla habilitaria un segundo pago; se resuelve por la incidencia. 2.7.0 (R10-23): si la orden LLEGO al proveedor (intento PENDIENTE o TIMEOUT) se le pide la cancelacion; sin su confirmacion la orden queda ANULACION_PENDIENTE (202) y la entrega no admite otra orden, y si la rechaza sigue RETENIDA (409 AP-CU28-21). Idempotente: repetir la anulacion de la misma persona devuelve la orden anulada (200, esNueva=false) o vuelve a preguntarle al proveedor si sigue pendiente. No genera asiento: el de un desembolso solo viaja al acreditarse.\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `anularOrdenDesembolso` |\n| **Ruta** | `POST /api/v1/desembolsos/{ordenId}/anulacion` |\n| **Permiso** | `ENTREGA_EJECUTAR` |\n| **Respuestas** | `200`, `202`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU28-14` | Solo operador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
