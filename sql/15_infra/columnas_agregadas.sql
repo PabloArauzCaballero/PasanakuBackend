@@ -19,6 +19,8 @@ ALTER TABLE aportes.reembolso ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHA
 COMMENT ON COLUMN aportes.reembolso.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE aportes.reembolso ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN aportes.reembolso.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE cumplimiento.beneficiario_final ADD COLUMN IF NOT EXISTS sustituido_en TIMESTAMPTZ;
+COMMENT ON COLUMN cumplimiento.beneficiario_final.sustituido_en IS 'NULL';
 ALTER TABLE entregas.incidencia_entrega ADD COLUMN IF NOT EXISTS origen VARCHAR(10);
 COMMENT ON COLUMN entregas.incidencia_entrega.origen IS 'CK: PERSONA|SISTEMA, NULL';
 ALTER TABLE grupos.acuerdo ADD COLUMN IF NOT EXISTS entrante_participante_id UUID;

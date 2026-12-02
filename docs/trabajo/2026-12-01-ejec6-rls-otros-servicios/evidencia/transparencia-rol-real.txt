@@ -1,0 +1,14 @@
+$ ./gradlew :servicios:transparencia:integrationTest --tests CUTransparenciaRolRealTest   # SIN el arreglo (SnapshotRepositorio de dev da44e755)
+CUTransparenciaRolRealTest > EJEC-6 · con svc_transparencia, la persona emite su certificado y un tercero lo verifica FAILED
+    bo.aportaya.plataforma.dominio.ErrorDeNegocio: No hay una foto de reputacion de la cual emitir.
+4 tests completed, 1 failed
+> Task :servicios:transparencia:integrationTest FAILED
+BUILD FAILED in 13s
+
+$ ./gradlew :servicios:transparencia:integrationTest --tests CUTransparenciaRolRealTest   # CON el arreglo (SnapshotRepositorio.disponiblesDelTitular con Datos.comoSistema)
+BUILD SUCCESSFUL in 12s
+name="bo.aportaya.transparencia.CUTransparenciaRolRealTest" tests="4" failures="0" errors="0" 
+  PASS "EJEC-6 · con svc_transparencia, nadie emite un certificado sobre la foto de OTRA persona (AP-CU75-01)"
+  PASS "EJEC-6 · con svc_transparencia, la verificacion publica del sorteo coincide y deja su fila"
+  PASS "EJEC-6 · con svc_transparencia, la persona emite su certificado y un tercero lo verifica"
+  PASS "EJEC-6 · con svc_transparencia, soporte registra los eventos de reputacion de una persona"

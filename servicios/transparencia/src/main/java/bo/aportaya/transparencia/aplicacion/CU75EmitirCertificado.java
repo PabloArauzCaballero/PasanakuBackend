@@ -100,8 +100,7 @@ public class CU75EmitirCertificado {
 
         // F1.L5.M21: lo que se firma sale de la foto del PROPIO titular, no del cuerpo. Una foto ajena es «no hay
         // foto».
-        var disponibles = datos.conContexto(
-                        ctx, dsl -> snapshots.disponiblesDelTitular(dsl, entrada.snapshotId(), ctx.usuarioId()))
+        var disponibles = datos.conContexto(ctx, dsl -> snapshots.disponiblesDelTitular(dsl, entrada.snapshotId(), ctx))
                 .orElseThrow(() ->
                         new ErrorDeNegocio(CodigoError.de(75, 1), "No hay una foto de reputacion de la cual emitir."));
         var contenido = CertificadoVerificable.contenido(disponibles, entrada.incluir());
