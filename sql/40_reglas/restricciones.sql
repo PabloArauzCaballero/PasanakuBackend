@@ -287,6 +287,19 @@ CREATE CONSTRAINT TRIGGER tg_movimiento_contable_cuadra
 -- del mismo reverso, un reintento de la cola o un INSERT a mano no pueden dejar dos
 -- inversos del mismo original. Un SELECT previo no alcanza: entre el SELECT y el INSERT
 -- entra el duplicado (regla 91.2.4). Parcial: los asientos que no reversan nada quedan fuera.
+-- Chequeo previo (R7-16): sobre una base con datos, un duplicado haría fallar el índice
+-- con un error genérico. Este bloque corta antes, con el conteo y la consulta que lo lista.
+DO $chequeo_r_aud_15$
+DECLARE v_dup INT;
+BEGIN
+  SELECT count(*) INTO v_dup FROM (
+    SELECT asiento_reversa_id FROM asiento_contable
+     WHERE asiento_reversa_id IS NOT NULL
+     GROUP BY asiento_reversa_id HAVING count(*) > 1) d;
+  IF v_dup > 0 THEN
+    RAISE EXCEPTION 'R-AUD-15: % asiento(s) con más de un contra-asiento; no se crea uq_asiento_contable_reversa_unica. Listarlos: SELECT asiento_reversa_id, count(*) FROM asiento_contable WHERE asiento_reversa_id IS NOT NULL GROUP BY 1 HAVING count(*) > 1', v_dup;
+  END IF;
+END $chequeo_r_aud_15$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_asiento_contable_reversa_unica
   ON asiento_contable (asiento_reversa_id)
   WHERE asiento_reversa_id IS NOT NULL;
@@ -831,6 +844,26 @@ ALTER TABLE bloqueo_saldo DROP CONSTRAINT IF EXISTS ck_bloqueo_saldo_cuatro_ojos
 ALTER TABLE bloqueo_saldo
   ADD CONSTRAINT ck_bloqueo_saldo_cuatro_ojos
   CHECK (levantada_por IS NULL OR registrado_por IS NULL OR levantada_por <> registrado_por);
+
+-- R-BIL-33 · una transacción, su asiento (R7-14, EJEC-7). El 1:1 entre billetera y mayor no
+-- puede depender de que hoy haya solo dos escritores (ConsumoDeAportes y CU-14): si dos
+-- transacciones apuntaran al mismo asiento, reversar una revertiría el asiento entero
+-- (sobre-reversa) y la otra chocaría con R-AUD-15. Parcial: las transacciones sin asiento
+-- (una transferencia entre personas) quedan fuera. Con chequeo previo, como R-AUD-15.
+DO $chequeo_r_bil_33$
+DECLARE v_dup INT;
+BEGIN
+  SELECT count(*) INTO v_dup FROM (
+    SELECT asiento_contable_id FROM transaccion_billetera
+     WHERE asiento_contable_id IS NOT NULL
+     GROUP BY asiento_contable_id HAVING count(*) > 1) d;
+  IF v_dup > 0 THEN
+    RAISE EXCEPTION 'R-BIL-33: % asiento(s) enlazados por más de una transacción de billetera; no se crea uq_transaccion_billetera_asiento. Listarlos: SELECT asiento_contable_id, count(*) FROM transaccion_billetera WHERE asiento_contable_id IS NOT NULL GROUP BY 1 HAVING count(*) > 1', v_dup;
+  END IF;
+END $chequeo_r_bil_33$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_transaccion_billetera_asiento
+  ON transaccion_billetera (asiento_contable_id)
+  WHERE asiento_contable_id IS NOT NULL;
 
 
 -- ---------------------------------------------------------------------
