@@ -1,0 +1,23 @@
+$ for i in 1..10: ./gradlew :plataforma:comun-mensajeria:test --tests "bo.aportaya.plataforma.mensajeria.ColaMuertaSinAutoCreateKafkaTest" --rerun-tasks -q
+(nube, dockerd a mano; Kafka del Testcontainers propio de la prueba. seeks_* = lineas "Seeking to offset N for partition <topico>" en el XML del corredor; la corrida 1 se lanzo con un bucle anterior que no las contaba. En la 3.a pasada la corrida ROJA tenia 40 re-busquedas sobre prueba.sinauto.condlt; aca 0 en 9/9 medidas)
+REV-12 4.a pasada · R12-18 x10 sobre 735fa3136
+--- corrida 1
+tests="1" skipped="0" failures="0" errors="0" time="19.487"  EXIT=0
+--- corrida 2
+tests="1" skipped="0" failures="0" errors="0" time="15.153"  EXIT=0 wall=26s seeks_condlt=0 seeks_sindlt=3
+--- corrida 3
+tests="1" skipped="0" failures="0" errors="0" time="15.023"  EXIT=0 wall=26s seeks_condlt=0 seeks_sindlt=3
+--- corrida 4
+tests="1" skipped="0" failures="0" errors="0" time="14.918"  EXIT=0 wall=25s seeks_condlt=0 seeks_sindlt=3
+--- corrida 5
+tests="1" skipped="0" failures="0" errors="0" time="14.502"  EXIT=0 wall=24s seeks_condlt=0 seeks_sindlt=3
+--- corrida 6
+tests="1" skipped="0" failures="0" errors="0" time="14.906"  EXIT=0 wall=25s seeks_condlt=0 seeks_sindlt=3
+--- corrida 7
+tests="1" skipped="0" failures="0" errors="0" time="14.587"  EXIT=0 wall=24s seeks_condlt=0 seeks_sindlt=3
+--- corrida 8
+tests="1" skipped="0" failures="0" errors="0" time="14.168"  EXIT=0 wall=22s seeks_condlt=0 seeks_sindlt=3
+--- corrida 9
+tests="1" skipped="0" failures="0" errors="0" time="13.837"  EXIT=0 wall=22s seeks_condlt=0 seeks_sindlt=3
+--- corrida 10
+tests="1" skipped="0" failures="0" errors="0" time="14.11"  EXIT=0 wall=22s seeks_condlt=0 seeks_sindlt=3

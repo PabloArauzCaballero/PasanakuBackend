@@ -1,0 +1,17 @@
+REV-12 4.a pasada · regresion --rerun-tasks sobre 735fa3136
+$ ./gradlew {:plataforma:comun-mensajeria,:servicios:notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue
+BUILD SUCCESSFUL in 1m 44s
+EXIT=0
+  plataforma/comun-mensajeria/build/test-results/e2eTest/ tests=1 skipped=0 failures=0 errors=0
+  plataforma/comun-mensajeria/build/test-results/integrationTest/ tests=19 skipped=0 failures=0 errors=0
+  plataforma/comun-mensajeria/build/test-results/test/ tests=32 skipped=0 failures=0 errors=0
+  plataforma/comun-mensajeria/build/test-results/testBarrido/ tests=2 skipped=0 failures=0 errors=0
+  servicios/notificaciones/build/test-results/integrationTest/ tests=108 skipped=0 failures=0 errors=0
+  servicios/notificaciones/build/test-results/test/ tests=60 skipped=0 failures=0 errors=0
+  servicios/notificaciones/build/test-results/testBarrido/ tests=2 skipped=0 failures=0 errors=0
+  servicios/notificaciones/build/test-results/webTest/ tests=47 skipped=0 failures=0 errors=0
+--- regresion: re-busquedas en el XML de ColaMuertaSinAutoCreateKafkaTest (corredor test, misma corrida)
+Seeking to offset 1 for partition prueba.sinauto.condlt.<uuid>-0
+Seeking to offset 0 for partition prueba.sinauto.sindlt.<uuid>-0
+Seeking to offset 0 for partition prueba.sinauto.sindlt.<uuid>-0
+Seeking to offset 1 for partition prueba.sinauto.sindlt.<uuid>-0

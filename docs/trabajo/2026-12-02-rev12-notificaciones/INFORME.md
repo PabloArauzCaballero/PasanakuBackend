@@ -1,6 +1,16 @@
-# INFORME — REV-12 3.ª pasada · EJEC-12 @ `5c8a01621`
+# INFORME — REV-12 · 4.ª pasada · EJEC-12 @ `735fa3136`
 
-> **VEREDICTO: FAIL — 0 Alta · 1 Media · 3 Baja.** La Media es R12-18: `ColaMuertaSinAutoCreateKafkaTest` sigue
+> **VEREDICTO (4.ª pasada): PASS — 0 Alta · 0 Media · 1 Baja abierta (R12-19, registrada, dueño EJEC-8).** R12-18
+> cerrado de raíz: `ColaMuertaSinAutoCreateKafkaTest` **10/10 verde** con `--rerun-tasks` corrido por la revisora, 0
+> re-búsquedas sobre el tópico CON DLT; regresión notificaciones + comun-mensajeria **271/0**; `ci_pasos.sh` **15/15
+> exit=0, «FALLOS: ninguno»**. R12-20 y R12-21 a/b corregidos (control rojo reproducido). Sin timeouts subidos,
+> reintentos agregados ni aserciones debilitadas. Ver [§ 4.ª pasada](#4-ª-pasada--ejec-12--735fa3136).
+
+---
+
+## (histórico) 3.ª pasada · EJEC-12 @ `5c8a01621`
+
+> **VEREDICTO 3.ª pasada (superado por la 4.ª): FAIL — 0 Alta · 1 Media · 3 Baja.** La Media es R12-18: `ColaMuertaSinAutoCreateKafkaTest` sigue
 > **intermitente** (rojo en la regresión y en 1 de 2 corridas aisladas; causa demostrada, ver §3). El código de producto
 > nuevo (R12-14, R12-15, R12-16, B-58 pacto v2) pasa: el doble y el productor real de EJEC-8 coinciden campo por campo,
 > R12-15 anda con el rol real `svc_notificaciones` en el camino de producción, y `ci_pasos.sh` da «FALLOS: ninguno».
@@ -118,3 +128,130 @@ camino de producción; se anota en No cubierto.
 
 Para PASS falta: R12-18 (prueba determinista, por ejemplo un oyente por tópico) y una regresión verde repetida. R12-19,
 R12-20 y R12-21 son Baja: registrar o corregir, no bloquean.
+
+
+---
+
+## 4.ª pasada · EJEC-12 @ `735fa3136`
+
+- Fecha: 2026-12-02 · Revisora: REV-12 (sesión de nube, sin intervención; no escribió el código).
+- Rama revisada: `origin/claude/mvp-ejec12-notificaciones` @ `735fa3136` (hito H9: 8 commits `5c8a01621..735fa3136`).
+- Método: todo se re-ejecutó en un worktree aparte sobre el commit; nada se tomó del REPORTE de EJEC-12 sin reproducirlo.
+  La mutación del control rojo se hizo en ese worktree y se revirtió (`git checkout`, `git status` limpio). Esta rama
+  solo agrega `docs/`. No se tocó la rama de EJEC-12 ni código de producción.
+- Entorno: `dockerd` arrancado a mano; `postgres:16-alpine` (Docker Hub respondió, no hizo falta `mirror.gcr.io`) en
+  `127.0.0.1:5433` con `sql/aplicar.sql` (exit 0), como la CI. Kafka: Testcontainers de cada prueba.
+- Datos: sintéticos (UUID aleatorios de las pruebas, normalizados a `<uuid>` en la evidencia).
+
+### Hallazgos (estado tras la 4.ª pasada)
+
+| ID | Sev. | Estado | Evidencia |
+|---|---|---|---|
+| R12-18 | Media | **CERRADO** | §4.1, §4.2 · [p4-s1](./evidencia/p4-s1-r1218-diez-corridas.txt) |
+| R12-19 | Baja | **ABIERTO, registrado** (REPORTE EJEC-12, Pendiente, dueño EJEC-8 / integración). Fuera del lote de notificaciones: la prueba productora vive en `servicios/aportes`. No bloquea. | §4.5 |
+| R12-20 | Baja | **CERRADO** (texto del producto alineado con el comportamiento real) | §4.3 |
+| R12-21 a | Baja | **CERRADO** (control rojo reproducido) | §4.4 · [p4-s3](./evidencia/p4-s3-r1221-control-rojo.txt) |
+| R12-21 b | Baja | **CERRADO** (control rojo reproducido) | §4.4 · [p4-s3](./evidencia/p4-s3-r1221-control-rojo.txt) |
+
+Sin hallazgos nuevos Alta/Media/Baja. Una observación sin severidad en §4.4.
+
+### 4.1 · La causa corregida es la demostrada en §3 — PASS
+
+`ColaMuertaSinAutoCreateKafkaTest.java:115-145` (`735fa3136`): el único `@KafkaListener` con los dos tópicos y
+`groupId = "sin-auto-create"` pasó a **dos** oyentes, uno por tópico, con `groupId` propio
+(`sin-auto-create-con-dlt` / `sin-auto-create-sin-dlt`) y el mismo cuerpo (`procesar`). Es exactamente la causa de §3
+(un consumidor para dos tópicos: cada fallo de publicación en la DLT inexistente re-buscaba todas las particiones del
+lote) y la corrección propuesta. El javadoc de la prueba y el comentario de la aserción dicen ahora «se detiene el
+oyente», no «la partición».
+
+Lo que **no** cambió (diff `git diff 5c8a01621 735fa3136 -- '*Test*.java'` revisado entero; solo toca esta prueba y
+agrega dos casos a `CU80CanalesTest`):
+- `@Timeout(240 s)` de la clase, `@Timeout(180 s)` del `@BeforeAll` y el tope de `esperarHasta` (120 s): iguales.
+- Sin reintentos nuevos (ni `@RetryingTest`, ni `retry` en Gradle, ni bucles de re-ejecución).
+- Aserciones: las mismas (`bueno-1` del CON DLT procesado, DLT con `malo-1`, dos fallos de publicación en la métrica,
+  `bueno-1` del SIN DLT **no** procesado mientras falta la DLT, y procesado al crearla).
+- Producto (`ConfiguracionMensajeria`, `AvisoDeColaMuerta`, `VerificadorDeColasMuertas`): solo javadoc/mensajes de
+  log/descripción de métrica; el `DefaultErrorHandler` no se tocó.
+
+### 4.2 · R12-18 — 10/10 verde — PASS
+
+```text
+$ for i in 1..10: ./gradlew :plataforma:comun-mensajeria:test --tests "bo.aportaya.plataforma.mensajeria.ColaMuertaSinAutoCreateKafkaTest" --rerun-tasks -q
+--- corrida 1   tests="1" skipped="0" failures="0" errors="0" time="19.487"  EXIT=0
+--- corrida 2   tests="1" ... failures="0" errors="0" time="15.153"  EXIT=0 seeks_condlt=0 seeks_sindlt=3
+--- corridas 3..9: idem (failures="0", EXIT=0, seeks_condlt=0, seeks_sindlt=3)
+--- corrida 10  tests="1" ... failures="0" errors="0" time="14.11"   EXIT=0 seeks_condlt=0 seeks_sindlt=3
+```
+
+En la corrida roja de la 3.ª pasada había **40** «Seeking to offset 1 for partition prueba.sinauto.condlt…»; acá **0**
+en las 9 corridas medidas (la 1 se lanzó con un bucle que no contaba). La prueba corrió además dentro de la regresión
+(§4.6): verde, con 1 re-búsqueda en CON DLT (la del registro siguiente a `malo-1`, en su propio contenedor; ya no puede
+quedar atrapada por el SIN DLT). Salida completa: [p4-s1](./evidencia/p4-s1-r1218-diez-corridas.txt).
+
+### 4.3 · R12-20 — PASS
+
+`AvisoDeColaMuerta.java:40-50` (comentario y ERROR: «el oyente queda detenido hasta que exista»), descripción de la
+métrica `…fallo_publicacion` («el oyente queda detenido»), `ConfiguracionMensajeria.java:128` y
+`VerificadorDeColasMuertas.java:21-30,85` («DETIENE al oyente entero (todos sus tópicos)»). Coincide con el mecanismo
+demostrado. El riesgo de producto sigue mitigado por `crear-topicos.sh` + verificador al arrancar; no se pidió cambiar
+el manejador.
+
+### 4.4 · R12-21 a/b — PASS (con control rojo propio)
+
+- (a) `RespaldoDeCanales.fallido` (`:57-64`) marca `FALLIDA` siempre que halla el hecho y solo confirma el siguiente
+  de la cadena si hay pendientes. Prueba nueva `CU80CanalesTest.sinRespaldoElQueVaALaColaMuertaQuedaFallida`.
+- (b) `Hecho.contexto(delLote)` (`:96-106`) arma el `ContextoSesion` con el mismo actor del lote y la traza
+  `correlation_id` de la fila `notificacion` (traída por `NotificacionRepositorio.deEnvio`, `:204-218`); si falta, cae
+  a la del lote. Se usa en `suprimirRespaldosEn` y en `confirmarEn`. Prueba nueva
+  `elRespaldoConfirmadoLlevaLaTrazaDelHecho` (el lote corre con `contextoDe(...)`, traza aleatoria distinta de la del
+  cobro: la prueba no es vacua).
+- **Control rojo de la revisora**: con `fallido` vuelto a la forma de `5c8a01621` (return sin pendientes + `ctx` del
+  lote), `CU80CanalesTest` da `tests=7 failures=2` — exactamente las dos nuevas (a: `expected "FALLIDA" but was
+  "EN_COLA"`; b: `correlation_id` del lote ≠ el del cobro); revertido, `tests=7 failures=0`.
+  [p4-s3](./evidencia/p4-s3-r1221-control-rojo.txt).
+- Observación (sin severidad, no bloquea): un envío cuya clave **no** termina en `:<CANAL>` sigue sin marcar su
+  notificación al ir a la cola muerta. Hoy el único productor de `EntradaDespacho` en la rama revisada es `AvisosDelCiclo`
+  (`claveDelHecho(...) + canal`), así que no hay camino real que lo alcance; el javadoc lo declara. Si aparece otro
+  productor de CU-80 con otra forma de clave, revisar.
+
+### 4.5 · R12-19 — registrado, sigue abierto (Baja)
+
+Fila en Pendiente del REPORTE de EJEC-12 (`TODO (fuera del lote: es de aportes)`), con qué lo destraba (prueba
+productora contra `contratos/pactos/aportes-notificaciones-aporte-cobrado.json` en EJEC-8, o al integrar) y por qué no
+se hizo acá (el lote no toca `servicios/aportes`, regla 00 §3). Es la salida correcta; queda abierto hasta EJEC-8.
+
+### 4.6 · Regresión entera y ci_pasos — PASS
+
+```text
+$ ./gradlew {:plataforma:comun-mensajeria,:servicios:notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue
+BUILD SUCCESSFUL in 1m 44s
+EXIT=0
+  plataforma/comun-mensajeria  e2eTest 1 · integrationTest 19 · test 32 · testBarrido 2      (0 fallos, 0 omitidas)
+  servicios/notificaciones     integrationTest 108 · test 60 · testBarrido 2 · webTest 47  (0 fallos, 0 omitidas)
+  total 271 / 0 fallos
+
+$ COLA=3 bash ci_pasos.sh   (script de origin/claude/mvp-ejec7-importe-con-moneda, árbol commiteado 735fa3136)
+15 pasos, 15 × exit=0 … FALLOS: ninguno
+```
+
+Todos los XML de resultados son posteriores al inicio de la corrida (0 viejos). Salidas:
+[p4-s2](./evidencia/p4-s2-regresion-735fa3136.txt), [p4-s4](./evidencia/p4-s4-ci-pasos-735fa3136.txt).
+
+### 4.7 · BLOQUEADO por D-5
+
+Las 5 microtareas `BLOQUEADO (DECISION_REQUIRED, D-5)` (B-42: grupo completo, sorteo, cuota/recordatorios, entrega)
+siguen igual y con su decisión registrada; no son defecto de esta revisión.
+
+### No cubierto (4.ª pasada)
+
+- La prueba con Kafka sin auto-create sigue siendo la única evidencia de la traba por oyente; no se ejercitó contra el
+  broker real del ensayo.
+- R12-19: sin prueba productora todavía (depende de EJEC-8).
+- Solo módulos de notificaciones y comun-mensajeria: no se corrió la regresión de otros servicios que consumen
+  `comun-mensajeria` (el cambio de producto ahí es solo de texto/log).
+- No se corrió la CI de GitHub; `ci_pasos.sh` reproduce los jobs `boveda` y `contratos`, no el resto.
+
+### Cierre (4.ª pasada)
+
+**PASS.** 0 Alta, 0 Media. R12-18, R12-20, R12-21 a/b cerrados con evidencia propia; R12-19 (Baja) queda abierto y
+registrado con dueño.

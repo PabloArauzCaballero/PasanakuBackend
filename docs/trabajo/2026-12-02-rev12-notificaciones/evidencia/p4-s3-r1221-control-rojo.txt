@@ -1,0 +1,35 @@
+Mutacion temporal (worktree de revision, revertida): RespaldoDeCanales.fallido vuelto a 5c8a01621 (return sin pendientes + ctx del lote)
+diff --git a/servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/RespaldoDeCanales.java b/servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/RespaldoDeCanales.java
+index c3ae3e6a6..bba2152f2 100644
+--- a/servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/RespaldoDeCanales.java
++++ b/servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/RespaldoDeCanales.java
+@@ -56,11 +56,12 @@ public class RespaldoDeCanales implements CU83DespacharLote.RespaldoAlResolver {
+     @Override
+     public void fallido(DSLContext dsl, EnCola envio, ContextoSesion ctx) {
+         enPuntoDeGuardado(dsl, envio, "fallido", () -> hechoDe(dsl, envio).ifPresent(h -> {
++            if (notificaciones.pendientesDe(dsl, h.prefijo()).isEmpty()) {
++                return;
++            }
+             notificaciones.cambiarEstado(
+                     dsl, h.notificacionId(), "FALLIDA", reloj.ahora().atOffset(ZoneOffset.UTC));
+-            if (!notificaciones.pendientesDe(dsl, h.prefijo()).isEmpty()) {
+-                cu80.confirmarEn(dsl, h.prefijo(), h.contexto(ctx));
+-            }
++            cu80.confirmarEn(dsl, h.prefijo(), ctx);
+         }));
+     }
+ 
+$ ./gradlew :servicios:notificaciones:integrationTest :servicios:notificaciones:test --tests "*CU80CanalesTest*" --rerun-tasks --continue
+<testsuite name="bo.aportaya.notificaciones.CU80CanalesTest" tests="7" skipped="0" failures="2" errors="0" timestamp="2026-12-02T22:22:31.078Z" hostname="vm" time="9.803"
+ok   rechaza el respaldo antes de tiempo: Dado PUSH y CORREO viables y la cadena PUSH&gt;CORREO
+ok   rechaza el respaldo sin canal: Dado PUSH en curso y CORREO de respaldo SIN canal verificad
+ok   rechaza el respaldo innecesario: Dado PUSH en curso y CORREO de respaldo · Cuando CU-83 en
+FAIL reintento por el respaldo con la traza del cobro (R12-21b): Dado PUSH en curso y CORREO de  :: org.opentest4j.AssertionFailedError: &#10;Expecting actual:&#10;  [<uuid>]&#10;to contain exactly (and in same order):&#10;  [<uuid>]&#10;bu
+ok   rechaza un canal sin plantilla: Dado un hecho por IN_APP y CORREO, sin plantilla aprobada 
+FAIL reintento agotado sin respaldo (R12-21a): Dado un hecho cuya cadena es solo PUSH · Cuando   :: org.opentest4j.AssertionFailedError: &#10;expected: &quot;FALLIDA&quot;&#10; but was: &quot;EN_COLA&quot;
+ok   reintento por el respaldo: Dado PUSH en curso y CORREO de respaldo · Cuando el PUSH agota 
+EXIT(mutado)=1
+--- revertido (git checkout), misma prueba:
+EXIT=0
+<testsuite name="bo.aportaya.notificaciones.CU80CanalesTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-02T22:22:57.033Z" hostname="vm" ti
+(UUID sinteticos de la prueba normalizados a <uuid>; en la corrida eran distintos: traza del lote != traza del cobro)
