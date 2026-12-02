@@ -24,3 +24,34 @@ $ python3 scripts/verificar_criterios.py
 Sin divergencias entre la boveda y el codigo.   exit=0
 
 ## PENDIENTE: regresion completa de inversiones --rerun-tasks y mutante (sesion detenida por la orquestadora).
+
+## CIERRE (tanda 7b en la nube, 2026-12-02) — HEAD de partida a918964e
+# Base: Testcontainers con postgres:16 (imagen traida de mirror.gcr.io/library/postgres:16 y re-etiquetada:
+# docker.io devolvio 429 Too Many Requests) + base viva para jOOQ ejec7b-pg 127.0.0.1:55437, sql/aplicar.sql exit=0.
+$ ./gradlew :servicios:inversiones:test :servicios:inversiones:webTest :servicios:inversiones:integrationTest --rerun-tasks
+BUILD SUCCESSFUL in 3m 47s
+35 actionable tasks: 35 executed
+test tests 36 failures 0 errors 0 skipped 0
+webTest tests 37 failures 0 errors 0 skipped 0
+integrationTest tests 155 failures 0 errors 0 skipped 0
+
+## MUTANTE 1: CU123Posiciones.guardar escribe "BOB" fijo en vez de fondo.moneda()
+$ ./gradlew :servicios:inversiones:integrationTest --tests '*CU123Test' --tests '*CU127Test' --tests '*CU125LibroTest'
+CU123Test > Dada una posicion de fondo en USD · Cuando se valora · Entonces el valor de cuota lleva la moneda de la posicion, no BOB FAILED
+CU127Test > Dada una posicion de fondo en USD · Cuando se estima la comision · Entonces los precios por cuota llevan la moneda de la posicion FAILED
+CU125LibroTest > Dado un valor publicado para esa fecha en otra moneda que la posicion · Cuando el aliado confirma el rescate con el mismo numero · Entonces AP-CU125-02 FAILED
+35 tests completed, 3 failed
+> Task :servicios:inversiones:integrationTest FAILED
+=> muerto (3 FAIL). Codigo restaurado.
+
+## MUTANTE 2: CatalogoRepositorio.ultimoValor sin filtrar por moneda
+CU123Test > Dada una posicion de fondo en USD y un valor de cuota publicado en BOB · Cuando se valora · Entonces no hay valoracion: no se mezclan monedas FAILED
+CU127Test > Dada una posicion de fondo en USD y un valor de cuota publicado en BOB · Cuando se estima la comision · Entonces AP-CU127-02: no se estima con un precio en otra moneda FAILED
+35 tests completed, 2 failed
+> Task :servicios:inversiones:integrationTest FAILED
+=> muerto (2 FAIL). Codigo restaurado.
+
+## DERIVADOS
+$ python3 scripts/generar_postman.py            exit=0 (sin diff en postman/)
+$ python3 scripts/generar_catalogo_operaciones.py exit=0 -> 2 archivos cambian solo la descripcion de 'moneda' (contrato 1.1.1)
+$ python3 -I scripts/catalogo_de_datos.py --escribir exit=0 (sin diff)

@@ -35868,7 +35868,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: BOB, USD",
-          "descripcion": "ISO-4217 de los precios por cuota: la moneda de la posicion (desde 1.1.0)."
+          "descripcion": "ISO-4217 de los precios por cuota: la de la fila de valor_cuota, que es la de la posicion (desde 1.1.0; 1.1.1: un precio en otra moneda no se usa)."
         },
         {
           "nombre": "fechaValor",
