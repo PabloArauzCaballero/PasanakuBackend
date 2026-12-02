@@ -79,10 +79,10 @@ PASS/FAIL/BLOCKED con su request/response y, en los FAIL, la reproducción con `
 **CA:** Dado el INFORME de REV-5, cuando se re-corre stack + recorrido desde un clon limpio, entonces cada hallazgo Alta/Media/Baja
 queda corregido o registrado con su evidencia, y el recorrido sale 0 solo si todo coincide con los fallos conocidos.
 **DoD:** `--bajar` + arranque sin `servicios.yml` RC 0 · dos corridas RC 0 con tablas normalizadas iguales · REPORTE actualizado.
-**Estado:** EN CURSO (falta el push y el aviso)
+**Estado:** HECHO
 
 ### H3.S1 — Correcciones
-**CA:** cada R5-xx tiene su cambio o su registro. **DoD:** evidencia/stack-arranque.txt y evidencia/diff-tablas.txt. **Estado:** EN CURSO
+**CA:** cada R5-xx tiene su cambio o su registro. **DoD:** evidencia/stack-arranque.txt y evidencia/diff-tablas.txt. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -95,7 +95,7 @@ queda corregido o registrado con su evidencia, y el recorrido sale 0 solo si tod
 | H3.S1.M7 | R5-08a/b/d: salida 0 solo si todo coincide con `ESPERADOS`, ≠0 si algo cambia; `--evidencia` por argumento | RC 0 en dos corridas | recorrido ×2 | HECHO |
 | H3.S1.M8 | R5-11: P1–P3 marcados «contra doble (buzón, S3)» y niveles de los dobles: OTP equivocado, OTP reusado, S3 fuera de la red y recuperación | P1 PASS con los niveles | recorrido | HECHO |
 | H3.S1.M9 | R5-09: diff de tablas con el comando y la normalización pegados | `rc=0` del diff | evidencia/diff-tablas.txt | HECHO |
-| H3.S1.M10 | Push y aviso a la orquestadora | SHA en remoto | `git ls-remote origin claude/mvp-ejec5-punta-a-punta` | TODO |
+| H3.S1.M10 | Push y aviso a la orquestadora | SHA en remoto | `git ls-remote origin claude/mvp-ejec5-punta-a-punta` | HECHO (`3fca437f` en el remoto) |
 
 ## Cambios al plan durante la ejecución (regla 20.6.7)
 - **REV-5 (segunda vuelta):** la 1.ª vuelta afirmó que el ciclo se cortaba en la apertura del periodo 1 y usó un doble para «abrirlo».
