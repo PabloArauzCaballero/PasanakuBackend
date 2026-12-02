@@ -78,3 +78,22 @@ backend la devuelve desde la base.
 | Columna nueva en base desplegada no existe | 500 al listar cierres | `ADD COLUMN IF NOT EXISTS` vía `15_infra/columnas_agregadas.sql` (mecanismo existente) |
 | Cierres viejos sin moneda | La UI sigue mostrando «moneda no registrada» en ellos | Declarado (AMB-1); `null` explícito en el contrato |
 | Postgres no disponible en el contenedor | Sin integración real | Testcontainers/Docker; si no, `BLOCKED` con evidencia |
+
+## H3 — Correcciones de la revisión REV-7 (FAIL, `claude/mvp-rev7-moneda` @ eb485025)
+**CA:** Dada la rama EJEC-7, cuando corren los pasos de CI que tocan contratos, catálogos, criterios y frontend, entonces
+todos terminan en verde, y la base rechaza una moneda fuera de dominio en `cierre_diario`.
+**DoD:** cada paso de `.github/workflows/ci.yml` afectado corrido con su salida literal en `evidencia/H3-*`.
+**Autorización:** la orquestadora autorizó (2026-12-02) regenerar los derivados de `apps/backoffice/**` y
+`servicios/auditoria/**` con sus generadores; nada más de `apps/`.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | R7-01 regenerar catálogo de operaciones | diff vacío tras regenerar | paso CI «Catálogo de operaciones … sin divergencia» exit 0 | EN CURSO — regenerado; falta correr el paso de CI sobre el arbol commiteado |
+| H3.S1.M2 | R7-02 criterio gherkin de CU-14 «reverso en USD» en la bóveda | `verificar_criterios.py` exit 0 | `python3 scripts/verificar_criterios.py` | HECHO (`evidencia/H3-ci-6d-verificar-criterios.txt`) |
+| H3.S1.M3 | R7-03 catálogo de datos con `cierre_diario.moneda` | paso 6i exit 0 | `catalogo_de_datos.py --escribir && git diff --exit-code` | EN CURSO — regenerado; falta correr el paso 6i sobre el arbol commiteado |
+| H3.S1.M4 | R7-04 ejemplos del simulado con `moneda` (uno null) | prueba de contrato del simulado y specs del backoffice en verde | `vitest` de `ejemplos-contra-esquema` + specs de cierres/reversos | EN CURSO — simulado 427/427 + control rojo con los ejemplos de dev; falta test:front del backoffice |
+| H3.S1.M5 | R7-05 CHECK de dominio `ck_cierre_diario_moneda` (fuente: Restricciones.md) + lectura sin 500 | la base rechaza `'XYZ'`; listado no cae | `psql` INSERT inválido → error · integrationTest | HECHO (`evidencia/H3-esquema-actualizacion-fk-activas.txt`, `H3-R7-05-R7-08-integracion.txt`, `H3-ci-4b-errores-catalogo.txt`) |
+| H3.S1.M6 | R7-07 re-evidencia del camino de actualización con fila previa y FK activas | fila previa queda con `moneda` NULL | `psql` sobre base dev → aplicar rama | HECHO (`evidencia/H3-esquema-actualizacion-fk-activas.txt`) |
+| H3.S1.M7 | R7-08 mensaje AP-CU51-07 actualizado | el texto ya no dice «no modela moneda» | integrationTest CU51CierreDesdeContabilidad | HECHO (`evidencia/H3-R7-05-R7-08-integracion.txt`) |
+| H3.S1.M8 | R7-06/09/10/11 REPORTE corregido: todos los pasos de CI, reversibilidad, Info registradas | REPORTE sin sobre-afirmación | lectura + `plan_status.py` | TODO |

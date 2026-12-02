@@ -1,0 +1,18 @@
+$ yarn workspace @aportaya/simulado test:front   (incluye pruebas/ejemplos-contra-esquema.spec.ts)
+
+ RUN  v4.1.11 /home/user/PasanakuBackend/packages/simulado
+
+
+ Test Files  5 passed (5)
+      Tests  427 passed (427)
+   Start at  00:31:12
+   Duration  2.42s (transform 125ms, setup 0ms, import 293ms, tests 2.58s, environment 0ms)
+
+exit=0
+
+$ CONTROL: mismos tests con los ejemplos de dev (sin moneda) -> deben fallar
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > nucleo-financiero/listarCierresDiarios
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > nucleo-financiero/listarReversos
+AssertionError: ok (200): data/items/0 must have required property 'moneda': expected false to be true // Object.is equality
+      Tests  2 failed | 395 passed (397)

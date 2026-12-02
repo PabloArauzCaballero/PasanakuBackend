@@ -44,7 +44,8 @@ public class CierreDiarioDesdeContabilidad {
         if (resumen.porMoneda().size() > 1) {
             throw new ErrorDeNegocio(
                     CodigoError.de(51, 7),
-                    "El " + fecha + " tiene recaudo en mas de una moneda y el cierre diario no modela moneda.");
+                    "El " + fecha
+                            + " tiene recaudo en mas de una moneda y el cierre diario guarda una sola moneda por dia.");
         }
         var totales = resumen.porMoneda().stream().findFirst();
         return cu51.ejecutarConRecaudo(
