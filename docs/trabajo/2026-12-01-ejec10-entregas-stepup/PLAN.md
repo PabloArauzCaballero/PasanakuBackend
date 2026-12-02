@@ -463,3 +463,34 @@ audiencia `aportaya-entregas`, recurso = id de la cuenta, SIN monto ni moneda; c
 | H15.S4.M1 | R10-26 prueba de contrato consumidor del acto VERIFICAR_CUENTA_DESTINO (pacto `contratos/pactos/identidad-entregas-step-up-verificar-cuenta-destino.json`) | verde + rojo con el pacto mutado | `./gradlew :servicios:entregas:contractTest --rerun` | HECHO (4/4; kill-test: pacto mutado → 1 falla; `evidencia/h15-r26-contrato-consumidor.txt`) |
 | H15.S4.M2 | OpenAPI 2.9.0 (EN_REVISION, AP-CU18-15/16, revisión) + artefactos generados | `ci_pasos.sh` «FALLOS: ninguno» | `bash .../evidencia/ci_pasos.sh` | A MEDIAS (contrato, Postman, catálogos de operaciones/datos y criterios en verde; `ci_pasos` 14/15: falta el espejo `apps/backoffice/.../operaciones.json`, fuera del lote — parche en `evidencia/h15-apps-backoffice-operaciones.patch`; `evidencia/h15-ci-pasos.txt`) |
 | H15.S5.M1 | Regresión entregas `--rerun-tasks` + reporte + push | 0 fallas | `./gradlew :servicios:entregas:check webTest integrationTest contractTest testBarrido --rerun-tasks` | HECHO (62/102/185/4/2, 0 fallas, 0 omitidas; `evidencia/h15-regresion.txt`) |
+
+## H16 — REV-10 7.ª pasada (FAIL @d555a895): R10-33 · agotar intentos con desenlace desconocido no libera · 2026-12-02 (NUBE, EJEC-10 relevo e)
+Fuente: `origin/claude/mvp-rev10-entregas:docs/trabajo/2026-12-02-rev10-entregas/INFORME.md` (0 altas, 1 media R10-33, bajas R10-34/35 de otros carriles).
+Alcance IN: `servicios/entregas` (CU28EmitirDesembolso, RetencionEnVuelo, RetencionDeOrdenRepositorio, CU28AnularOrden), su
+OpenAPI si cambia la superficie, y la regla de base de entregas por la fuente única (`docs/Restricciones.md` → `generar_ddl.py`).
+OUT: `apps/*` (R10-34 espejo de backoffice y R10-35 pantallas: otros carriles, parche ya entregado en H15), identidad, núcleo.
+
+**Diseño (reusa R10-18/R10-23, no inventa estado):** al quedarse sin siguiente intento (tope o definitivo), si ALGÚN intento
+de la orden quedó `PENDIENTE`/`TIMEOUT` (`RetencionDeOrdenRepositorio.llegoAlProveedor`, el mismo predicado de R10-23), la
+orden NO pasa a `RECHAZADA` ni emite `entregas.desembolso_rechazado`: queda `RETENIDA` (sigue viva: `uq_orden_desembolso_viva_por_entrega`
+impide la segunda orden) con incidencia `DESEMBOLSO_RECHAZADO` ALTA «desenlace desconocido: conciliar». Para liberar, el
+camino existente: anular con cuatro ojos + step-up → como llegó al proveedor, `ANULACION_PENDIENTE` → solo con la
+cancelación confirmada por el proveedor pasa a `CANCELADA` (R-DES-07). `RECHAZADA` solo si TODOS los intentos son `FALLIDO`
+(«no ejecutada» documentada, `ReintentoDeDesembolso.NO_EJECUTADA`). En la base: R-DES-07 amplía el trigger: una orden con un
+intento PENDIENTE/TIMEOUT no pasa a `RECHAZADA`.
+
+**CA:** Dada una orden emitida, cuando el proveedor contesta 4 veces desenlace desconocido (null / SIN_RESPUESTA), entonces la
+orden queda RETENIDA, no hay evento `desembolso_rechazado`, la entrega no admite una segunda orden y hay una incidencia abierta;
+anularla con el proveedor sin saber → ANULACION_PENDIENTE. Mezcla TIMEOUT + CUENTA_CERRADA → RETENIDA. Todos «no ejecutada»
+(CUENTA_CERRADA; CUENTA_INACTIVA ×4) → RECHAZADA con su evento. UPDATE directo a RECHAZADA con un intento TIMEOUT como
+`svc_entregas` → excepción R-DES-07.
+**DoD:** prueba roja antes / verde después (Testcontainers, rol real); `generar_ddl.py` ×2 idéntico + `aplicar.sql` rc=0;
+regresión entregas `--rerun-tasks`; regresión núcleo; `ci_pasos.sh`.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H16.S1.M1 | Prueba `CU28DesconocidoAgotadoTest` (3 niveles) roja con el código de d555a895 | roja | `integrationTest --tests '*CU28DesconocidoAgotadoTest*'` | HECHO (`evidencia/h16-r33-rojo.txt`: 5 tests, 3 failed — 4 desconocidos y mezcla → RECHAZADA; la base no frena; los 2 controles RECHAZADA pasan) |
+| H16.S1.M2 | `CU28EmitirDesembolso`: sin siguiente intento + llegó al proveedor → RETENIDA + incidencia; resolver la incidencia al anular | verde + `*CU28*` verdes | ídem + `--tests '*CU28*'` | TODO |
+| H16.S2.M1 | R-DES-07 en la base: no RECHAZADA con intento PENDIENTE/TIMEOUT (fuente `docs/Restricciones.md`) | `generar_ddl` ×2 idéntico, aplicar rc=0, prueba de base verde | `python3 scripts/generar_ddl.py` ×2 + test | TODO |
+| H16.S3.M1 | Regresión entregas `--rerun-tasks` + núcleo + `ci_pasos.sh` + reporte + push | 0 fallas | `./gradlew :servicios:entregas:check webTest integrationTest contractTest testBarrido --rerun-tasks` | TODO |
