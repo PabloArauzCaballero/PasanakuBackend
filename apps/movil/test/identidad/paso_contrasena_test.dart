@@ -81,7 +81,9 @@ void main() {
 
   testWidgets('una clave de ocho o más avanza de paso', (tester) async {
     final c = await montar(tester);
-    expect(find.text('Mínimo 8 caracteres'), findsOneWidget);
+    // UX-M-23: la regla se dice una vez, en la ayuda; el campo no la repite como ejemplo.
+    expect(find.text('Ocho caracteres o más.'), findsOneWidget);
+    expect(find.text('Mínimo 8 caracteres'), findsNothing);
     expect(find.text('CÓMO ENTRÁS'), findsOneWidget);
     expect(find.byType(TarjetaDeConfianza), findsOneWidget);
 

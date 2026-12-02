@@ -155,7 +155,7 @@ Ambigüedades registradas:
 | H8.S1.M1 | Merge de `origin/claude/nice-mayer-29szbv` (sin rebase ni force) | merge sin conflictos, empujado | `git merge` + `git push` | HECHO — d7795280, sin conflictos; no toca `apps/movil` ni `packages/diseno_flutter` (`git diff --stat e19d67a3 HEAD -- apps/movil packages/diseno_flutter` vacío) |
 | H8.S2.M1 | UX-M-06 campos sin nombre accesible | nombre = etiqueta | `flutter test test/widget packages/diseno_flutter a11y` | TODO |
 | H8.S2.M2 | UX-M-20 estados crudos y vocabulario lista/detalle | ningún código de catálogo crudo; fallback humano | `flutter test test/pasanaku/estados_visibles_test.dart` | A MEDIAS — código y test escritos (`tarjeta_de_mi_grupo.dart`, `textos_detalle_del_grupo.dart`, `test/pasanaku/estados_visibles_test.dart`); test NO CORRIDO (sin Flutter) |
-| H8.S2.M3 | UX-M-23 ayuda que repite el ejemplo en contraseña | la regla solo en la ayuda | `flutter test test/identidad` | TODO |
+| H8.S2.M3 | UX-M-23 ayuda que repite el ejemplo en contraseña | la regla solo en la ayuda | `flutter test test/identidad` | A MEDIAS — escrito (`bloque_clave_de_cuenta.dart` sin ejemplo; `paso_contrasena_test.dart` actualizado al requisito nuevo); NO CORRIDO |
 | H8.S2.M4 | UX-M-25 avatar de «Tú» vacío | iniciales del propio integrante | `flutter test test/pasanaku` | TODO |
 | H8.S2.M5 | UX-M-22 «Retenido» sin explicación | el retenido abre explicación | `flutter test test/billetera` | TODO |
 | H8.S2.M6 | UX-M-24 texto de custodia tapado por el pie a 360 | margen inferior = alto del pie | captura 360 | TODO |
