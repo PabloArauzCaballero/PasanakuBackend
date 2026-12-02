@@ -63,10 +63,14 @@ abstract class BaseDeNotificaciones {
      */
     protected static final class AdaptadorEspia implements AdaptadorMensajeria {
         final List<String> enviados = new ArrayList<>();
+        /** La clave de idempotencia con que salio cada envio, en el mismo orden que {@link #enviados}. */
+        final List<String> claves = new ArrayList<>();
         Set<String> proveedoresQueFallan = Set.of();
 
         @Override
-        public Resultado enviar(String proveedorCodigo, Canal canal, String destinatario, UUID envioId) {
+        public Resultado enviar(
+                String proveedorCodigo, Canal canal, String destinatario, UUID envioId, String claveIdempotencia) {
+            claves.add(claveIdempotencia);
             enviados.add(proveedorCodigo + ":" + envioId);
             return proveedoresQueFallan.contains(proveedorCodigo)
                     ? new Resultado(false, null, "PROVEEDOR_CAIDO")
@@ -75,6 +79,7 @@ abstract class BaseDeNotificaciones {
 
         void reiniciar() {
             enviados.clear();
+            claves.clear();
             proveedoresQueFallan = Set.of();
         }
     }
@@ -129,7 +134,9 @@ abstract class BaseDeNotificaciones {
                 Reloj.delSistema(),
                 UMBRAL_DE_SALUD,
                 java.time.Duration.ofMinutes(60),
-                adaptador);
+                java.time.Duration.ofMinutes(2),
+                adaptador,
+                new DataSourceTransactionManager(fuente));
     }
 
     protected ContextoSesion contexto() {
