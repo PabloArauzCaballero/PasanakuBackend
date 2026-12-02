@@ -19,6 +19,7 @@
 | B-10 | **15 importes más sin moneda** (+5 a confirmar) en contratos de otros servicios: aportes 1, cumplimiento 5, garantía 1, grupos 1, organizador 2, tarifas 5; inversiones +5 por confirmar. Tabla archivo:línea en la rama de EJEC-7, `evidencia/H2-barrido-clasificado.md` | EJEC-7 (barrido) | S1 (regla 91.1.2) | EJEC (próximo lugar libre, por servicio sin pisar a otras sesiones) |
 | B-21 | `transaccion_billetera.moneda` sin CHECK de dominio: un valor inválido puede tirar con 500 el listado de reversos (R7-05b) | EJEC-7 | S2 | EJEC (dueño de billetera) |
 | B-11 | Catálogo de operaciones desfasado tras el contrato 1.6.0 de nucleo-financiero (`apps/backoffice/.../operaciones.json`, `servicios/auditoria/.../catalogo-operaciones.json`): el paso de CI «catálogo sin divergencia» queda en rojo hasta regenerarlos | EJEC-7 | S2 | EJEC-7 (devuelta por REV-7: R7-01..R7-06, con permiso para regenerar los catálogos derivados) |
+| P-13 | Confirmar el rediseño de `beneficiario_final`: versionar con `sustituido_en` en vez de borrar (B-27); por retención legal no se borra | cumplimiento | Pablo |
 | P-12 | ¿Quién resuelve un descargo de incumplimiento (CU-25)? La RLS de `registro_incumplimiento` solo deja verlo a BACKOFFICE/CUMPLIMIENTO/AUDITOR, pero el endpoint pide `GRUPO_ADMINISTRAR`: si lo resuelve un organizador recibe «expediente no existe» (EJ1-N2; regla 91.4 debido proceso, RN-18) | DECISION_REQUIRED | Pablo |
 | P-11 | Código de error de titularidad en el contrato de CU-03 (R6-04) | contrato | EJEC (cumplimiento) |
 | P-10 | Confirmar el criterio conservador de CU-03: una autodeclaración PEP nunca baja la calificación de riesgo vigente (aplicado por EJEC-6 tras R6-01) | cumplimiento | Pablo |
@@ -34,6 +35,11 @@
 | B-23 | **CU-33 devuelve la comisión SIN nota de crédito** si el rol no es BACKOFFICE/CUMPLIMIENTO/AUDITOR (la RLS oculta la factura y el CU sigue); el único rol con `REVERSO_AUTORIZAR` en semillas es RESPONSABLE_RIESGOS → notas=0 | REV-1 | S1 (fiscal) | EJEC-1 (devuelta) |
 
 **Rama `claude/mvp-ejec1-dinero-idempotencia` @ 8f47afcd APROBADA por REV-1 (2.ª vuelta, con observaciones): B-01, B-02, B-09 y B-14 cerradas; B-23 en curso en la misma rama.**
+
+| B-24 | `CU83DespacharLote:103-104` llama al proveedor de notificaciones DENTRO de la transacción (viola 96.3.4): si el commit falla, el mensaje se reenvía (demostrado: 2 envíos) | EJEC-9 | S2 | EJEC (notificaciones) |
+| B-25 | `CU83…ejecutar()` (despacho de la cola) no tiene ningún llamador en `src/main`: verificar si el despacho de notificaciones está programado en algún lado o nunca corre | EJEC-9 | S1 si no corre | EJEC (notificaciones) |
+| B-26 | `integrationTest` no declara `sql/` como entrada de Gradle: con solo cambios de esquema reutiliza resultados viejos (falso verde en CI) | EJEC-9 | S2 | EJEC (build) |
+| B-27 | `CU03DeclararPep:113` borra `beneficiario_final` siempre que hay filas: con el rol real falla toda RE-declaración (no hay DELETE, y no debe haberlo: R-AUD-08, Ley 393, retención 10 años). Rediseño propuesto: `sustituido_en` + UPDATE (versionado), nunca borrar | EJEC-9 | S1 (cumplimiento) | EJEC-6 tras R6-10/11, con confirmación de Pablo (P-13) |
 
 ### C2 — Seguridad / RLS · backend
 
