@@ -43,56 +43,61 @@
 
 ## H0 — Entorno real local
 **CA:** Dado el repo en `dev`, cuando se levanta Postgres + servicios + portal, entonces un operador sintético entra con TOTP real.
-**DoD:** salidas de arranque pegadas en `evidencia/`. **Estado:** EN CURSO
+**DoD:** salidas de arranque pegadas en `evidencia/`. **Estado:** HECHO
+
+### H0.S1 — Infraestructura y operadores
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H0.M1 | Postgres 16 + `aplicar.sql` + semillas base y dev | psql EXIT=0 | `docker exec … psql -f aplicar.sql` EXIT=0 | HECHO |
-| H0.M2 | Servicios del ciclo arrancan (bootRun/bootJar) | `/actuator/health` UP | curl health por servicio | TODO |
-| H0.M3 | Operadores sintéticos con TOTP (autoriza ≠ emite) y login real en el portal | `/tablero` tras TOTP | e2e-real login PASS | TODO |
+| H0.S1.M1 | Postgres 16 + `aplicar.sql` + semillas base y dev | psql EXIT=0 | `docker exec … psql -f aplicar.sql` EXIT=0 | HECHO |
+| H0.S1.M2 | Servicios del ciclo arrancan (bootRun/bootJar) | `/actuator/health` UP | curl health por servicio | HECHO (8 servicios readiness UP + Kafka) |
+| H0.S1.M3 | Operadores sintéticos con TOTP (autoriza ≠ emite) y login real en el portal | `/tablero` tras TOTP | e2e-real login PASS | HECHO (USR000007/08/09/91 + cuenta de servicio USR000099, sintéticos en base descartable) |
 
 ## H1 — Mesa de entrega (M-02, S1)
 **CA:** Dado un turno con aportes, cuando Tesorería fondea, otra persona autoriza y Tesorería emite la orden, entonces cada
 paso persiste, los importes se muestran en decimal exacto con moneda, y ningún error crudo llega a la pantalla.
-**DoD:** unit + a11y + e2e dirigido (doble del contrato, 3 niveles) + e2e real si el stack llega + capturas 3×2. **Estado:** TODO
+**DoD:** unit + a11y + e2e dirigido (doble del contrato, 3 niveles) + e2e real si el stack llega + capturas 3×2. **Estado:** A MEDIAS (H1.S2.M1/b)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | Dominio `dominio/cu22-cu28-mesa-de-entrega.ts` + `envio-de-mesa.ts`: fondear/autorizar/emitir tipados con el cliente generado | spec: rutas, cuerpo, Idempotency-Key por contenido | `ng test --include='src/app/rutas/operacion/entregas/**/*.spec.ts'` | HECHO (13/13, `evidencia/h1-unit-mesa.txt`) |
-| H1.M2 | Pantalla `mesa-de-entrega` + `paso-{fondeo,autorizacion,orden}` (confirmación, envío bloqueado, errores mapeados, sin «ejecutar») | spec por paso: correcto/límite/inválido | `ng test` (3 specs) | HECHO (13/13 contra doble, `evidencia/h1-unit-mesa.txt`) |
-| H1.M3 | Ruta `/operacion/entregas` + entrada de menú por permiso | ruta monta con cualquiera de los dos permisos; no con solo AUDITORIA_LEER | `operacion.routes.spec.ts` | HECHO (11/11, `evidencia/h1-rutas.txt`) |
-| H1.M4 | a11y de la pantalla | axe sin violaciones | `ng test --include=…a11y.spec.ts` | HECHO (4/4, `evidencia/h1-a11y-mesa.txt`) |
-| H1.M5 | E2E dirigido contra doble del contrato (3 niveles) | PASS | `playwright test mesa-de-entrega` | TODO |
-| H1.M6 | E2E/curl contra `entregas` real (fondeo→autorizar→emitir, idempotencia) | 201/200, mismo id | salida curl + BD | TODO |
-| H1.M7 | Capturas 390/768/1440 × claro/oscuro, miradas | legibles | `evidencia/capturas/` | TODO |
+| H1.S1.M1 | Dominio `dominio/cu22-cu28-mesa-de-entrega.ts` + `envio-de-mesa.ts`: fondear/autorizar/emitir tipados con el cliente generado | spec: rutas, cuerpo, Idempotency-Key por contenido | `ng test --include='src/app/rutas/operacion/entregas/**/*.spec.ts'` | HECHO (13/13, `evidencia/h1-unit-mesa.txt`) |
+| H1.S1.M2 | Pantalla `mesa-de-entrega` + `paso-{fondeo,autorizacion,orden}` (confirmación, envío bloqueado, errores mapeados, sin «ejecutar») | spec por paso: correcto/límite/inválido | `ng test` (3 specs) | HECHO (13/13 contra doble, `evidencia/h1-unit-mesa.txt`) |
+| H1.S1.M3 | Ruta `/operacion/entregas` + entrada de menú por permiso | ruta monta con cualquiera de los dos permisos; no con solo AUDITORIA_LEER | `operacion.routes.spec.ts` | HECHO (11/11, `evidencia/h1-rutas.txt`) |
+| H1.S1.M4 | a11y de la pantalla | axe sin violaciones | `ng test --include=…a11y.spec.ts` | HECHO (4/4, `evidencia/h1-a11y-mesa.txt`) |
+| H1.S1.M5 | E2E dirigido contra doble del contrato (3 niveles) | PASS | `playwright test mesa-de-entrega` | HECHO (3/3, `evidencia/h1-e2e-doble.txt`) |
+| H1.S2.M1 | E2E real A: fondeo rechazado/idempotente, orden sin autorizar, autorización por otra persona, cuenta inválida | PASS | `playwright test -c playwright.real.config.ts mesa-de-entrega -g "A ·"` | A MEDIAS (pasos 1–9 PASS en `h1-real-e2e-corrida1.txt`; no repetible sobre el mismo turno) |
+| H1.S2.M2 | E2E real B: orden emitida y repetida | PASS | `… -g "B ·"` | A MEDIAS (201 real emitido; la repetición dio 409 → corregido; sin corrida verde completa) |
+| H1.S2.M3 | E2E real C (orden ya viva, 409 traducido) + API: fondeo 201, idempotencia, kill-test 403, misma clave de orden → 200 | PASS | `… -g "C ·"` + scripts | HECHO (`h1-real-*.txt`) |
+| H1.S3.M1 | Capturas 390/768/1440 × claro/oscuro, miradas | legibles | `evidencia/capturas/`, `capturas-doble/` | HECHO (3 defectos vistos y corregidos) |
 
 ## H2 — Recorrido del ciclo central contra backend real
 **CA:** Dado el stack local, cuando un operador abre cada pantalla del ciclo, entonces carga con datos o vacío explicado, sin errores nuevos de consola.
-**DoD:** capturas por pantalla + registro de red. **Estado:** TODO
+**DoD:** capturas por pantalla + registro de red. **Estado:** HECHO (H2.S1.M8 contra doble)
 
 | ID | Microtarea | DoD | Estado |
 |---|---|---|---|
-| H2.M1 | `/cumplimiento/verificaciones` (aprobar KYC) | captura + red | TODO |
-| H2.M2 | `/postulaciones-organizador` | captura + red | TODO |
-| H2.M3 | `/admisiones` | captura + red | TODO |
-| H2.M4 | `/grupos` (lectura) | captura + red | TODO |
-| H2.M5 | `/operacion/custodia` | captura + red | TODO |
-| H2.M6 | `/operacion/cierres-diarios` | captura + red | TODO |
-| H2.M7 | `/tablero/financiero` | captura + red | TODO |
+| H2.S1.M1 | `/cumplimiento/verificaciones` (aprobar KYC) | captura + red | HECHO (real, `h2-recorrido-real*.txt`) |
+| H2.S1.M2 | `/postulaciones-organizador` | captura + red | HECHO (real, `h2-recorrido-real*.txt`) |
+| H2.S1.M3 | `/admisiones` | captura + red | HECHO (real, `h2-recorrido-real*.txt`) |
+| H2.S1.M4 | `/grupos` (lectura) | captura + red | HECHO (real, `h2-recorrido-real*.txt`) |
+| H2.S1.M5 | `/operacion/custodia` | captura + red | HECHO (real, `h2-recorrido-real*.txt`) |
+| H2.S1.M6 | `/operacion/cierres-diarios` | captura + red | HECHO (real, `h2-recorrido-real*.txt`) |
+| H2.S1.M7 | `/tablero/financiero` | captura + red | HECHO (real, `h2-recorrido-real*.txt`) |
+| H2.S1.M8 | Aprobar un KYC | aprobar resuelve y la cola se actualiza | `playwright test verificacion-de-identidad -g "correcto|límite"` | HECHO **contra doble** (2/2, tres niveles; el real tiene la bandeja vacía: DATA) |
 
 ## H3 — A-01 invitación de operador (gu-c H6.S1.M2)
 | ID | Microtarea | DoD | Estado |
 |---|---|---|---|
-| H3.M1 | Captura de errores por campo | captura 3×2 mirada | TODO |
-| H3.M2 | Captura del paso QR TOTP | captura 3×2 mirada | TODO |
-| H3.M3 | Captura del estado de carga | captura 3×2 mirada | TODO |
+| H3.S1.M1 | Captura de errores por campo | captura 3×2 mirada | HECHO (18/18 `visual-cuenta`, 390/834/1440 × 2 temas, `capturas-a01/`) |
+| H3.S1.M2 | Captura del paso QR TOTP | captura 3×2 mirada | HECHO (18/18 `visual-cuenta`, 390/834/1440 × 2 temas, `capturas-a01/`) |
+| H3.S1.M3 | Captura del estado de carga | captura 3×2 mirada | HECHO (18/18 `visual-cuenta`, 390/834/1440 × 2 temas, `capturas-a01/`) |
 
 ## H4 — Gates y entrega
 | ID | Microtarea | DoD | Estado |
 |---|---|---|---|
-| H4.M1 | lint + typecheck del backoffice | salida EXIT=0 | TODO |
-| H4.M2 | unit + a11y del backoffice | salida verde | TODO |
-| H4.M3 | REPORTE.md + push + mensaje a la orquestadora | push OK | TODO |
+| H4.S1.M1 | lint + typecheck del backoffice | salida EXIT=0 | HECHO |
+| H4.S1.M2 | unit + a11y del backoffice | salida verde | HECHO (1451 + 102) |
+| H4.S1.M3 | REPORTE.md + push + mensaje a la orquestadora | push OK | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

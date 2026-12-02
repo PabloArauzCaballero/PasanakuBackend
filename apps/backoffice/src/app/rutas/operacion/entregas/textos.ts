@@ -30,8 +30,8 @@ export const textosEntregas = {
     metodoRequerido: 'Elegí cómo se le paga a quien cobra.',
     sinEfectivo: 'No hay pago en efectivo por el organizador: el organizador no maneja la plata del grupo.',
     fecha: 'Fecha programada',
-    fechaAyuda: 'AAAA-MM-DD, el día en que se programa el pago.',
-    fechaError: 'Escribí una fecha real con la forma AAAA-MM-DD.',
+    fechaAyuda: 'El día en que se programa el pago.',
+    fechaError: 'Elegí una fecha válida.',
     enviar: 'Revisar y fondear',
     enviando: 'Fondeando…',
     confirmarTitulo: 'Fondear el pozo de este turno',
@@ -105,5 +105,7 @@ export const textosEntregas = {
     'AP-CU28-05': 'Esa orden no existe. Revisá la bandeja de desembolsos.',
     'AP-CU28-06': 'El proveedor rechazó el pago de forma definitiva. Revisá la cuenta de destino.',
     'AP-CU28-08': 'La entrega queda retenida: hay una medida vigente sobre la cuenta de quien cobra. Se libera desde Cumplimiento.',
+    // 409 de la base (R-DES-01, una orden viva por entrega): llega al repetir el envío con OTRA clave, por ejemplo tras recargar.
+    'R-DES-01': 'Esta entrega ya tiene su orden de desembolso viva: no se creó otra. Seguila en la bandeja de desembolsos.',
   } as Readonly<Record<string, string>>,
 } as const
