@@ -243,8 +243,9 @@ public class CU14ReversarTransaccion {
         // la solicitud termina EJECUTADA en vez de quedar trabada. Si dos caminos compiten a la vez, el que pierde
         // choca
         // con R-AUD-15, todo se revierte y el reintento cae aca. R-BIL-33 impide que dos espejos compartan el contra.
-        Optional<UUID> contraAsiento = original.asientoId()
-                .map(asiento -> reversos.contraAsientoDe(dsl, asiento).orElseGet(() -> mayor.reversar(
+        Optional<UUID> contraAsiento = original.asientoId().map(asiento -> reversos.contraAsientoDe(dsl, asiento)
+                .map(previo -> adoptable(dsl, asiento, previo))
+                .orElseGet(() -> mayor.reversar(
                                 dsl, asiento, "CU-14 " + solicitud.tipo() + ", solicitud " + solicitud.id(), ctx)
                         .asientoId()));
 
@@ -302,6 +303,30 @@ public class CU14ReversarTransaccion {
                         UUID.fromString(ctx.traza().id())));
 
         return new SalidaReverso(reversoId, transaccionReverso, false);
+    }
+
+    /**
+     * R7-18 · un contra-asiento previo se adopta solo si es el inverso EXACTO del original: cada linea, en la misma
+     * cuenta y moneda, con debe y haber intercambiados (como AP-CU24-05 en el consumo de asientos). Si no lo es (p. ej.
+     * 1.00 sobre 300.00, escrito por fuera), adoptarlo dejaria el mayor y la billetera diciendo cosas distintas: se
+     * rechaza con AP-CU14-06, no se escribe nada y la solicitud sigue pendiente hasta que contabilidad corrija el mayor.
+     */
+    private UUID adoptable(DSLContext dsl, UUID asientoOriginal, UUID contraPrevio) {
+        List<String> inverso = reversos.lineasDe(dsl, asientoOriginal).stream()
+                .map(l -> {
+                    String[] p = l.split("\\|");
+                    return p[0] + "|" + p[2] + "|" + p[1] + "|" + p[3];
+                })
+                .sorted()
+                .toList();
+        if (!inverso.equals(reversos.lineasDe(dsl, contraPrevio))) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(14, 6),
+                    "El asiento ya tiene un contra-asiento que no es su inverso exacto: el mayor se corrige antes de"
+                            + " reversar.",
+                    Map.of("asientoId", asientoOriginal.toString(), "contraAsientoId", contraPrevio.toString()));
+        }
+        return contraPrevio;
     }
 
     /** Sin autorizador: quien autoriza es otra peticion, con otro token. */

@@ -317,6 +317,63 @@ class CU14ContraAsientoTest extends BaseDeAportes {
 
     @Test
     @DisplayName(
+            "Dado un asiento con un contra-asiento escrito por fuera que no es su inverso · Cuando se autoriza el reverso · Entonces se rechaza con AP-CU14-06 y no se escribe nada")
+    void noAdoptaUnContraAsientoQueNoEsElInverso() {
+        // R7-18 (caso de REV-7): un "contra-asiento" de 1.00 sobre un original de 300.00, cuadrado y enlazado, escrito
+        // por
+        // fuera de CU-14. La base lo acepta (cuadra y apunta al original). Adoptarlo dejaria el mayor revertido en 1.00
+        // y la
+        // billetera en 300.00: dos libros que mienten distinto.
+        Aplicado ap = aporteAplicado("300.00");
+        UUID falso = UUID.randomUUID();
+        var lineas = dsl.fetch(
+                "SELECT cuenta_id, debe, haber, moneda FROM nucleo_financiero.movimiento_contable WHERE asiento_id = ?",
+                ap.asiento());
+        dslFixtura.transaction(config -> {
+            var tx = org.jooq.impl.DSL.using(config);
+            tx.execute(
+                    """
+                    INSERT INTO nucleo_financiero.asiento_contable
+                        (id, fecha, glosa, origen_tipo, origen_id, estado, asiento_reversa_id)
+                    VALUES (?, now(), 'inverso parcial escrito por fuera', 'PAGO', ?, 'REVERSADO', ?)
+                    """,
+                    falso,
+                    ap.transaccion(),
+                    ap.asiento());
+            for (var l : lineas) {
+                // Cada linea invertida, pero por 1.00 en vez de su importe.
+                boolean eraDebe = l.get("debe", BigDecimal.class).signum() > 0;
+                tx.execute(
+                        """
+                        INSERT INTO nucleo_financiero.movimiento_contable
+                            (id, asiento_id, cuenta_id, debe, haber, moneda, descripcion)
+                        VALUES (gen_random_uuid(), ?, ?, ?, ?, ?, 'inverso parcial')
+                        """,
+                        falso,
+                        l.get("cuenta_id", UUID.class),
+                        eraDebe ? BigDecimal.ZERO : BigDecimal.ONE,
+                        eraDebe ? BigDecimal.ONE : BigDecimal.ZERO,
+                        l.get("moneda", String.class));
+            }
+        });
+        UUID solicitud = solicitar(ap.transaccion(), "r7-18-" + UUID.randomUUID(), operador(fixtura.usuario()));
+
+        assertThatThrownBy(() -> autorizar(solicitud, fixtura.usuario()))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU14-06"));
+        // Nada se escribio: sin espejo, el contra-asiento falso sigue siendo el unico, y la solicitud sigue pendiente.
+        assertThat(contar(
+                        "SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'REVERSO' AND origen_id = ?",
+                        ap.transaccion()))
+                .isZero();
+        assertThat(contraAsientosDe(ap.asiento())).containsExactly(falso);
+        assertThat(contar(
+                        "SELECT count(*) FROM nucleo_financiero.solicitud_reverso WHERE id = ? AND estado = 'SOLICITADA'",
+                        solicitud))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
             "Dado un aporte en dólares con su asiento · Cuando se reversa · Entonces el contra-asiento y el evento van en USD")
     void reversaEnDolares() throws Exception {
         String sufijo = UUID.randomUUID().toString().substring(0, 6);
