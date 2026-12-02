@@ -1,0 +1,12 @@
+$ ./gradlew -q :servicios:transparencia:integrationTest --tests "*CUTransparenciaRolRealTest" :servicios:cumplimiento:integrationTest --tests "*CUCumplimientoRolRealTest"   # head 842a7b16
+exit=0
+name="bo.aportaya.transparencia.CUTransparenciaRolRealTest" tests="4" skipped="0" failures="0" errors="0" name="vm" 
+   <testcase name="EJEC-6 · con svc_transparencia, nadie emite un certificado sobre la foto de OTRA persona (AP-CU75-01)"
+   <testcase name="EJEC-6 · con svc_transparencia, la verificacion publica del sorteo coincide y deja su fila"
+   <testcase name="EJEC-6 · con svc_transparencia, la persona emite su certificado y un tercero lo verifica"
+   <testcase name="EJEC-6 · con svc_transparencia, soporte registra los eventos de reputacion de una persona"
+name="bo.aportaya.cumplimiento.CUCumplimientoRolRealTest" tests="4" skipped="0" failures="0" errors="0" name="vm" 
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona declara ser PEP nacional (CU-03) y su diligencia sube a REFORZADA"
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona declara que no es PEP (CU-03) y queda su calificacion"
+   <testcase name="EJEC-6 · con svc_cumplimiento, la persona acepta el contrato de adhesion vigente (CU-05)"
+   <testcase name="EJEC-6 · con svc_cumplimiento, nadie declara PEP POR OTRA persona: la politica de fila lo rechaza"

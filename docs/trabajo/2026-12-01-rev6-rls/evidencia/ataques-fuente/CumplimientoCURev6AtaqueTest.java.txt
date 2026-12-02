@@ -1,0 +1,85 @@
+package bo.aportaya.cumplimiento;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep.EntradaDeclaracion;
+import bo.aportaya.cumplimiento.dominio.ClasificacionPep.BeneficiarioFinal;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Traza;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** REV-6 · ataques con svc_cumplimiento. TEMPORAL, no se commitea. Datos sinteticos. */
+class CURev6AtaqueTest extends BaseDeCumplimiento {
+
+    private static <T> T comoServicio(Supplier<T> c) {
+        return transaccion.execute(e -> {
+            dsl.execute("SET LOCAL ROLE svc_cumplimiento");
+            return c.get();
+        });
+    }
+
+    private static EntradaDeclaracion pepCon(UUID u, String doc) {
+        return new EntradaDeclaracion(u, true, Optional.of("NACIONAL"), Optional.of("Director"),
+                Optional.of("Ministerio"), List.of(new BeneficiarioFinal("Sintetica", doc, false, Optional.empty())));
+    }
+
+    @Test
+    @DisplayName("ATQ-1 · A (PARTICIPANTE) declara PEP con beneficiarios POR B: rechazado, B sin filas en las 4 tablas")
+    void a_declara_por_b() {
+        ContextoSesion a = contexto();
+        UUID b = fixtura.usuario();
+        assertThatThrownBy(() -> comoServicio(() -> pepCU.ejecutar(pepCon(b, "0000009"), a)))
+                .hasStackTraceContaining("row-level security policy");
+        for (String t : List.of("declaracion_pep", "beneficiario_final", "calificacion_riesgo_cliente", "debida_diligencia")) {
+            assertThat(contar("SELECT count(*)::int FROM cumplimiento." + t + " WHERE usuario_id = ?", b))
+                    .as(t).isZero();
+        }
+    }
+
+    @Test
+    @DisplayName("ATQ-2 · tras la declaracion propia, el contexto vuelve a PARTICIPANTE (comoSistema restaura app.rol)")
+    void rol_restaurado() {
+        ContextoSesion a = contexto();
+        String rol = comoServicio(() -> {
+            pepCU.ejecutar(EntradaDeclaracion.noPep(a.usuarioId()), a);
+            return dsl.fetchOne("select coalesce(current_setting('app.rol', true),'<nulo>')").get(0, String.class);
+        });
+        System.out.println("REV6 app.rol tras CU-03 = " + rol);
+        assertThat(rol).isNotEqualTo("sistema");
+    }
+
+    @Test
+    @DisplayName("ATQ-3 · re-declarar con beneficiarios previos (BLOQUEADO declarado): falla por permiso y no deja estado parcial")
+    void redeclarar() {
+        ContextoSesion a = contexto();
+        comoServicio(() -> pepCU.ejecutar(pepCon(a.usuarioId(), "0000001"), a));
+        int decl = contar("SELECT count(*)::int FROM cumplimiento.declaracion_pep WHERE usuario_id = ?", a.usuarioId());
+        assertThatThrownBy(() -> comoServicio(() -> pepCU.ejecutar(pepCon(a.usuarioId(), "0000002"), a)))
+                .satisfies(e -> System.out.println("REV6 re-declarar -> " + e.getClass().getSimpleName() + ": "
+                        + String.valueOf(e.getMessage()).lines().filter(l -> l.contains("ERROR")).findFirst().orElse(e.getMessage())))
+                .hasStackTraceContaining("permission denied for table beneficiario_final");
+        assertThat(contar("SELECT count(*)::int FROM cumplimiento.declaracion_pep WHERE usuario_id = ?", a.usuarioId()))
+                .isEqualTo(decl);
+    }
+
+    @Test
+    @DisplayName("ATQ-4 · control negativo: sin contexto, svc_cumplimiento ve 0 filas de declaracion_pep existentes")
+    void sin_contexto() {
+        ContextoSesion a = contexto();
+        comoServicio(() -> pepCU.ejecutar(EntradaDeclaracion.noPep(a.usuarioId()), a));
+        assertThat(contar("SELECT count(*)::int FROM cumplimiento.declaracion_pep WHERE usuario_id = ?", a.usuarioId())).isEqualTo(1);
+        int visto = comoServicio(() -> dsl.fetchOne("SELECT count(*)::int FROM cumplimiento.declaracion_pep WHERE usuario_id = ?", a.usuarioId()).get(0, Integer.class));
+        int vistoTitular = comoServicio(() -> {
+            dsl.execute("select set_config('app.usuario_id', ?, true), set_config('app.rol','PARTICIPANTE', true)", a.usuarioId().toString());
+            return dsl.fetchOne("SELECT count(*)::int FROM cumplimiento.declaracion_pep WHERE usuario_id = ?", a.usuarioId()).get(0, Integer.class);
+        });
+        System.out.println("REV6 sin contexto ve=" + visto + " ; titular PARTICIPANTE ve su propia declaracion=" + vistoTitular);
+        assertThat(visto).isZero();
+    }
+}

@@ -1,0 +1,44 @@
+package bo.aportaya.cumplimiento;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep.EntradaDeclaracion;
+import bo.aportaya.cumplimiento.infraestructura.CalificacionRiesgoRepositorio;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** REV-6 · ATQ-8. TEMPORAL, no se commitea. Datos sinteticos. */
+class CURev6DegradaTest extends BaseDeCumplimiento {
+
+    private static <T> T comoServicio(Supplier<T> c) {
+        return transaccion.execute(e -> {
+            dsl.execute("SET LOCAL ROLE svc_cumplimiento");
+            return c.get();
+        });
+    }
+
+    @Test
+    @DisplayName("ATQ-8 · calificacion ALTO puesta por un analista: la persona declara 'no PEP' con svc_cumplimiento y la reemplaza")
+    void la_persona_baja_su_propia_calificacion() {
+        ContextoSesion persona = contexto();
+        UUID analista = fixtura.usuario();
+        // Lo que deja CU-02 (analista, aprobada_por) para alguien con riesgo ALTO: se escribe como duenio (fixtura).
+        new CalificacionRiesgoRepositorio().calificar(dslFixtura, persona.usuarioId(), "ALTO", "REFORZADA", 6,
+                BigDecimal.ZERO, Optional.of(analista), "Elevacion por analista (sintetico)",
+                OffsetDateTime.now(ZoneOffset.UTC).minusDays(1));
+        String antes = dslFixtura.fetchOne("SELECT nivel||'/'||coalesce(calificado_por::text,'-')||'/auto='||es_automatica FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NULL", persona.usuarioId()).get(0, String.class);
+
+        comoServicio(() -> pepCU.ejecutar(EntradaDeclaracion.noPep(persona.usuarioId()), persona));
+
+        String despues = dslFixtura.fetchOne("SELECT nivel||'/'||nivel_dd_requerido||'/'||coalesce(calificado_por::text,'-')||'/auto='||es_automatica||'/rev='||periodicidad_revision_meses FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NULL", persona.usuarioId()).get(0, String.class);
+        System.out.println("REV6 ATQ-8 vigente ANTES=" + antes.replace(analista.toString(), "<analista>") + " DESPUES=" + despues);
+        assertThat(despues).startsWith("BAJO/");
+    }
+}

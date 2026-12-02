@@ -1,0 +1,12 @@
+$ ./gradlew -q --continue :servicios:grupos:integrationTest --tests "*CU68CicloRolRealTest" --tests "*CU69CicloRolRealTest" :servicios:organizador:integrationTest --tests "*CU90CicloRolRealTest"   # head 842a7b16
+exit=0
+name="bo.aportaya.grupos.CU68CicloRolRealTest" tests="2" skipped="0" failures="0" errors="0" name="vm" 
+   <testcase name="EJEC-6 · con svc_grupos, la persona postula y el organizador del grupo la admite"
+   <testcase name="EJEC-6 · con svc_grupos, la misma persona no puede postular dos veces al mismo grupo (lee su solicitud)"
+name="bo.aportaya.grupos.CU69CicloRolRealTest" tests="3" skipped="0" failures="0" errors="0" name="vm" 
+   <testcase name="EJEC-6 · con svc_grupos, las tres firmas conforman el grupo y arman un periodo por cupo"
+   <testcase name="EJEC-6 · con svc_grupos, el organizador compromete y revela el sorteo y cada integrante ve su turno"
+   <testcase name="EJEC-6 · control: con svc_grupos y SIN contexto de sesion, la politica de fila oculta los participantes"
+name="bo.aportaya.organizador.CU90CicloRolRealTest" tests="2" skipped="0" failures="0" errors="0" name="vm" 
+   <testcase name="EJEC-6 · con svc_organizador, la via basica crea la ficha Aprendiz, la firma y la deja habilitada"
+   <testcase name="EJEC-6 · con svc_organizador, la persona postula, el backoffice aprueba y la persona ve su ficha"

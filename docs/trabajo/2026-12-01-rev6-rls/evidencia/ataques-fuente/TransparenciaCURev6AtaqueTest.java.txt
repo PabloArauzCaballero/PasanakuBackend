@@ -1,0 +1,78 @@
+package bo.aportaya.transparencia;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.transparencia.aplicacion.CU75EmitirCertificado.EntradaCertificado;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** REV-6 · ataques con svc_transparencia. TEMPORAL, no se commitea. Datos sinteticos. */
+class CURev6AtaqueTest extends BaseDeTransparencia {
+
+    private static <T> T comoServicio(Supplier<T> c) {
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_transparencia");
+            return c.get();
+        });
+    }
+
+    private String codigo(Throwable e) {
+        return ((ErrorDeNegocio) e).codigo().valor();
+    }
+
+    @Test
+    @DisplayName("ATQ-5 · A pone a B como titular en el cuerpo y apunta a la foto de B: AP-CU75-04, 0 certificados")
+    void titular_ajeno_en_el_cuerpo() {
+        UUID a = fixtura.usuario();
+        UUID b = fixtura.usuario();
+        UUID fotoB = fixtura.snapshot(b, "780.00", "MUY_CONFIABLE");
+        assertThatThrownBy(() -> comoServicio(() -> certificadoCU.emitir(
+                        new EntradaCertificado(b, fotoB, Set.of("puntaje"), 90), contextoDe(a))))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU75-04"));
+        assertThat(contar("SELECT count(*)::int FROM transparencia.certificado_reputacion WHERE snapshot_id = ?", fotoB)).isZero();
+    }
+
+    @Test
+    @DisplayName("ATQ-6 · A tiene foto propia y apunta a la de B: AP-CU75-01; luego emite la suya y el contenido es el de SU foto")
+    void foto_ajena_teniendo_propia() {
+        UUID a = fixtura.usuario();
+        UUID b = fixtura.usuario();
+        UUID fotoA = fixtura.snapshot(a, "410.00", "CONFIABLE");
+        UUID fotoB = fixtura.snapshot(b, "900.00", "MUY_CONFIABLE");
+        assertThatThrownBy(() -> comoServicio(() -> certificadoCU.emitir(
+                        new EntradaCertificado(a, fotoB, Set.of("puntaje"), 90), contextoDe(a))))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU75-01"));
+        var propio = comoServicio(() -> certificadoCU.emitir(
+                new EntradaCertificado(a, fotoA, Set.of("puntaje"), 90), contextoDe(a)));
+        System.out.println("REV6 contenido certificado de A = " + propio.contenido());
+        assertThat(propio.contenido().get("puntaje")).startsWith("410");
+    }
+
+    @Test
+    @DisplayName("ATQ-7 · causa raiz y control negativo: snapshot_reputacion con svc_transparencia sin contexto=0, titular=0, sistema=1")
+    void causa_raiz() {
+        UUID a = fixtura.usuario();
+        UUID fotoA = fixtura.snapshot(a, "500.00", "CONFIABLE");
+        String q = "SELECT count(*)::int FROM transparencia.snapshot_reputacion WHERE id = ?";
+        int sin = comoServicio(() -> dsl.fetchOne(q, fotoA).get(0, Integer.class));
+        int titular = comoServicio(() -> {
+            dsl.execute("select set_config('app.usuario_id', ?, true), set_config('app.rol','PARTICIPANTE', true)", a.toString());
+            return dsl.fetchOne(q, fotoA).get(0, Integer.class);
+        });
+        int sistema = comoServicio(() -> {
+            dsl.execute("select set_config('app.rol','sistema', true)");
+            return dsl.fetchOne(q, fotoA).get(0, Integer.class);
+        });
+        int certSin = comoServicio(() -> dsl.fetchOne("SELECT count(*)::int FROM transparencia.certificado_reputacion").get(0, Integer.class));
+        System.out.println("REV6 snapshot sin_contexto=" + sin + " titular=" + titular + " sistema=" + sistema + " ; certificados sin contexto=" + certSin);
+        assertThat(sin).isZero();
+        assertThat(titular).isZero();
+        assertThat(sistema).isEqualTo(1);
+    }
+}

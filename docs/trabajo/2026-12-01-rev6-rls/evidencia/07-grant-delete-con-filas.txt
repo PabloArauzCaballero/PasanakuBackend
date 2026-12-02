@@ -1,0 +1,68 @@
+# Simulación del GRANT DELETE propuesto CON FILAS (la de EJEC-6 corrió sobre tablas vacías). Datos sintéticos; todo en una transacción revertida.
+$ docker exec aportaya-postgres psql -U pasanaku -d pasanaku -f /tmp/g2.sql
+--- script ---
+\set ON_ERROR_STOP on
+BEGIN;
+-- Datos sinteticos (se revierte todo al final)
+INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, estado, nivel_kyc, idioma, zona_horaria, fecha_registro)
+SELECT u, 'REV6'||i, 'Sintetico', 'Rev6', '+5917000000'||i, 'ACTIVO', 'BASICO', 'es', 'America/La_Paz', now()
+FROM (VALUES ('aaaaaaaa-0000-0000-0000-00000000000a'::uuid,1),('bbbbbbbb-0000-0000-0000-00000000000b'::uuid,2)) v(u,i);
+INSERT INTO cumplimiento.beneficiario_final (usuario_id, nombre, documento, porcentaje_participacion, tipo_control)
+VALUES ('aaaaaaaa-0000-0000-0000-00000000000a','Sintetica A','0000001',100,'OTRO'),
+       ('bbbbbbbb-0000-0000-0000-00000000000b','Sintetica B','0000002',100,'OTRO');
+\echo '### R1) GRANT DELETE propuesto, svc_cumplimiento, sesion PARTICIPANTE del titular A: borra su propia fila?'
+GRANT DELETE ON cumplimiento.beneficiario_final TO svc_cumplimiento;
+SAVEPOINT s;
+SET LOCAL ROLE svc_cumplimiento;
+SELECT set_config('app.usuario_id','aaaaaaaa-0000-0000-0000-00000000000a',true), set_config('app.rol','PARTICIPANTE',true);
+DELETE FROM cumplimiento.beneficiario_final WHERE usuario_id = 'bbbbbbbb-0000-0000-0000-00000000000b';
+DELETE FROM cumplimiento.beneficiario_final WHERE usuario_id = 'aaaaaaaa-0000-0000-0000-00000000000a';
+\echo '### R2) misma sesion PARTICIPANTE A sin filtro (borrar todo)'
+DELETE FROM cumplimiento.beneficiario_final;
+\echo '### R3) rol de sistema (como lo usa CU-03 propia): borra SOLO la de A por el WHERE del repositorio'
+SELECT set_config('app.rol','sistema',true);
+DELETE FROM cumplimiento.beneficiario_final WHERE usuario_id = 'aaaaaaaa-0000-0000-0000-00000000000a';
+RESET ROLE;
+\echo '### R4) estado: filas que quedan por titular (como duenio)'
+SELECT usuario_id, count(*) FROM cumplimiento.beneficiario_final WHERE usuario_id IN ('aaaaaaaa-0000-0000-0000-00000000000a','bbbbbbbb-0000-0000-0000-00000000000b') GROUP BY 1 ORDER BY 1;
+ROLLBACK;
+\echo '### R5) despues del ROLLBACK'
+SELECT count(*) AS grants_delete FROM information_schema.role_table_grants WHERE grantee='svc_cumplimiento' AND table_name='beneficiario_final' AND privilege_type='DELETE';
+--- salida ---
+BEGIN
+INSERT 0 2
+INSERT 0 2
+### R1) GRANT DELETE propuesto, svc_cumplimiento, sesion PARTICIPANTE del titular A: borra su propia fila?
+GRANT
+SAVEPOINT
+SET
+              set_config              |  set_config  
+--------------------------------------+--------------
+ aaaaaaaa-0000-0000-0000-00000000000a | PARTICIPANTE
+(1 row)
+
+DELETE 0
+DELETE 0
+### R2) misma sesion PARTICIPANTE A sin filtro (borrar todo)
+DELETE 0
+### R3) rol de sistema (como lo usa CU-03 propia): borra SOLO la de A por el WHERE del repositorio
+ set_config 
+------------
+ sistema
+(1 row)
+
+DELETE 1
+RESET
+### R4) estado: filas que quedan por titular (como duenio)
+              usuario_id              | count 
+--------------------------------------+-------
+ bbbbbbbb-0000-0000-0000-00000000000b |     1
+(1 row)
+
+ROLLBACK
+### R5) despues del ROLLBACK
+ grants_delete 
+---------------
+             0
+(1 row)
+
