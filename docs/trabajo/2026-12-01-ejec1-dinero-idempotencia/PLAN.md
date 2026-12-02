@@ -192,3 +192,21 @@ la factura original"; supuesto conservador pedido por la orquestadora). Confirma
 | H6.S3.M1 | R2-03 · plan de backfill y validación (expandir → migrar → contraer) documentado y ensayado en una base sembrada con dev y migrada | VALIDATE pasa tras el backfill ensayado | `psql` sobre base `resembrar` → salida pegada | HECHO · `evidencia/H6.S3-ensayo-backfill.txt` |
 | H6.S3.M2 | R1-08 · cerrado o registrado con ID | REPORTE lo dice | — | HECHO · `REPORTE § Segunda vuelta (R1-08: CU-29 cerrado; AP-CU19-02 registrado como R1-08b)` |
 | H6.S4.M1 | Regresión de los 5 servicios, gates, push y aviso | verde | regresión en serie | HECHO · `evidencia/H6.S4-regresion.txt` + `evidencia/H6.S4-gates.txt` + push |
+
+## H7 — EJ1-N2, parte que no es de negocio: el imputado ve su propio expediente (regla 91.4, debido proceso)
+**CA:** Dado un expediente declarado, con el rol real `svc_garantia`, cuando el imputado (PARTICIPANTE) presenta su
+descargo, entonces lo ve y lo presenta; otro participante no lo ve; el imputado no puede resolverse a sí mismo. Quién
+resuelve (organizador vs. backoffice, P-12) NO se toca.
+**DoD:** test con rol real rojo → verde; regresión de los 5 servicios con `--rerun`; gates.
+**Estado:** HECHO
+
+Descubrimiento: la política sale de `fn_seg_aplicar_rls()` en `docs/Restricciones.md`; `registro_incumplimiento` cae en
+"denegar por omisión" (solo privilegiados o sistema). Existe la lista `lectura_por_titular` (titular LEE lo suyo por
+`usuario_id`; escribir sigue siendo de privilegiados o sistema). `descargo_participante` no tiene `usuario_id`: sin RLS.
+Cambio mínimo: agregar `registro_incumplimiento` a `lectura_por_titular`.
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Tests de rol real: imputado presenta; otro participante no ve; imputado no se resuelve a sí mismo | FALLA el primero con el código actual | `integrationTest --tests '*CU25RolRealTest*'` → FAIL pegado | HECHO · `evidencia/H7-ej1n2-titular.txt (rojo)` |
+| H7.S1.M2 | `registro_incumplimiento` en `lectura_por_titular` (fuente `Restricciones.md` → `extraer_sql.py`) | los tres pasan; con `svc_garantia`: PARTICIPANTE titular=1, otro=0, escritura del titular denegada | ídem → PASS + `psql` | HECHO · `evidencia/H7-ej1n2-titular.txt (verde + psql)` |
+| H7.S2.M1 | Regresión `--rerun`, gates, push y aviso | verde | regresión en serie | HECHO · `evidencia/H7-regresion.txt + evidencia/H7-gates.txt + push` |

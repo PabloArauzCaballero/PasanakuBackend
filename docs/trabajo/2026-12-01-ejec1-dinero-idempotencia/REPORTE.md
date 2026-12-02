@@ -1,6 +1,6 @@
 # Reporte — EJEC1: reembolso con monto no positivo (B-01) y `clave_idempotencia` en tablas de dinero (B-02)
 
-> **AVANCE: 41 / 41 — 100,0 %.** (20 primera entrega + 8 ronda REV-1 + 6 ronda EJ1-N1 + 7 segunda vuelta REV-1)
+> **AVANCE: 44 / 44 — 100,0 %.** (20 primera entrega + 8 ronda REV-1 + 6 ronda EJ1-N1 + 7 segunda vuelta REV-1 + 3 EJ1-N2 debido proceso)
 
 - Fecha: 2026-12-01 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec1-dinero-idempotencia` (base `dev` @ `da44e755`)
 - Peldaño de evidencia alcanzado: `TESTED` en backend (tests dirigidos + regresión de los 5 servicios contra PostgreSQL real, gates de bóveda y deriva en verde). No `VERIFIED`: no se ejercitó el camino HTTP de punta a punta con el servicio levantado ni Kafka real, ni la caída del dependido (regla 98.8.4); ver No cubierto
@@ -21,6 +21,25 @@
 | `garantia.movimiento_fondo` | **Faltaba**; dedupe solo por `eventoId`: el mismo recargo con otro `eventoId` acreditaba dos veces (rojo reproducido) | Columna + `uq_movimiento_fondo_clave` + clave derivada del hecho + captura |
 | `garantia.abono_recuperacion` | Faltaba; **sin escritor** en el código | Columna + `uq_abono_recuperacion_clave` (guarda de esquema) |
 | `entregas.deduccion_entrega` | Faltaba; **sin escritor** en el código (A6) | Columna + `uq_deduccion_entrega_clave` (guarda de esquema) |
+
+## EJ1-N2, parte de debido proceso (regla 91.4) · 2026-12-02
+
+El imputado no veía su propio expediente con el rol real: `registro_incumplimiento` caía en «denegar por omisión» de
+`fn_seg_aplicar_rls()` y `presentarDescargo` le respondía «Ese expediente no existe» (rojo reproducido con
+`svc_garantia`). Cambio mínimo en la fuente (`docs/Restricciones.md` → `extraer_sql.py`): `registro_incumplimiento`
+entra en `lectura_por_titular` — el titular LEE su fila por `usuario_id`; escribir sigue siendo de privilegiados o del
+sistema. `descargo_participante` no lleva `usuario_id` (sin RLS): no necesitó cambio.
+
+| Comprobación (rol real `svc_garantia`) | Resultado |
+|---|---|
+| El imputado presenta su descargo | rojo («no existe») → verde, 1 descargo |
+| Otro participante | no lo ve (0 filas) ni le presenta descargo («no existe») |
+| El imputado intenta resolverse a sí mismo | `AP-CU25-05`; y un INSERT en `registro_incumplimiento` como titular → `new row violates row-level security policy` |
+| `psql` sobre semillas dev | titular=1, otro participante=0, BACKOFFICE=1 |
+
+**Sigue abierto (P-12, `DECISION_REQUIRED`)**: quién RESUELVE el descargo — el endpoint pide `GRUPO_ADMINISTRAR`
+(organizador) y la RLS solo deja ver a privilegiados; un organizador seguiría viendo «no existe». No se tocó.
+Evidencia: `evidencia/H7-ej1n2-titular.txt`, `evidencia/H7-regresion.txt` (1685/1685 con `--rerun`), `evidencia/H7-gates.txt`.
 
 ## Segunda vuelta de REV-1 (`claude/mvp-rev1-dinero` @ 4adf0334) · 2026-12-02
 
@@ -149,6 +168,9 @@ observaciones. Estado de cada hallazgo:
 | H6.S3.M1 | REV1-R2-03: plan de contracción ensayado; re-aplicar ya no deshace el `VALIDATE` | `psql -f evidencia/H6.S3-ensayo-backfill.sql` + `aplicar.sql` ×2 | `evidencia/H6.S3-ensayo-backfill.txt` |
 | H6.S3.M2 | R1-08 cerrado en CU-29 / R1-08b registrado | — | REPORTE |
 | H6.S4.M1 | Regresión forzada (`--rerun`), gates, deriva, barrido | por servicio | PASS 1682/1682; gates exit 0; `DERIVA: 0`; 0 candados sin privilegio · `evidencia/H6.S4-*` |
+| H7.S1.M1 | EJ1-N2: el imputado no ve su expediente con `svc_garantia` («no existe») | `integrationTest --tests '*CU25RolRealTest*' --rerun` | FAIL 2/6 · `evidencia/H7-ej1n2-titular.txt` |
+| H7.S1.M2 | Lectura por titular en la fuente; imputado presenta, otro no ve, no se resuelve a sí mismo | `--tests '*CU25*' --rerun` + `psql` | PASS 20/20 · ídem |
+| H7.S2.M1 | Regresión forzada, gates, push | por servicio con `--rerun` | PASS 1685/1685; gates exit 0 · `evidencia/H7-regresion.txt`, `evidencia/H7-gates.txt` |
 
 ## A medias
 
