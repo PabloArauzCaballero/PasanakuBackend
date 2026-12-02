@@ -127,6 +127,7 @@ REVOKE UPDATE, DELETE ON erp.cierre_periodo_contable FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.clic_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.cobro_cuenta_por_cobrar FROM svc_erp;
 REVOKE UPDATE, DELETE ON inversiones.comision_exito FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON transparencia.componente_score FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON inversiones.comprobante_inversion FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.conciliacion_interes FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.consentimiento_inversion FROM svc_inversiones;
@@ -193,7 +194,6 @@ REVOKE UPDATE, DELETE ON inversiones.version_condiciones FROM svc_inversiones;
 --   el generador lo verifica. RLS sigue mandando donde la tabla la tiene.
 -- NO_BORRABLES: el DELETE se revoca de forma explícita (converge una base que lo tuvo).
 REVOKE DELETE ON cumplimiento.beneficiario_final FROM svc_cumplimiento;  -- declaración de debida diligencia: R-AUD-08 (Ley 393, 10 años); se rediseña con vigencia
-REVOKE DELETE ON transparencia.componente_score FROM svc_transparencia;  -- desglose del puntaje: única copia de las mediciones del cálculo (CU-71)
 REVOKE DELETE ON cumplimiento.declaracion_pep FROM svc_cumplimiento;  -- declaración de debida diligencia: R-AUD-08
 REVOKE DELETE ON identidad.factor_mfa FROM svc_identidad;  -- factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código)
 REVOKE DELETE ON transparencia.puntaje_reputacion FROM svc_transparencia;  -- R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro

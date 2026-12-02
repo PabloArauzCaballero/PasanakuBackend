@@ -922,7 +922,6 @@ NO_BORRABLES = {
     "declaracion_pep": "declaración de debida diligencia: R-AUD-08",
     "factor_mfa": "factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código)",
     "puntaje_reputacion": "R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro",
-    "componente_score": "desglose del puntaje: única copia de las mediciones del cálculo (CU-71)",
 }
 BORRABLES = {
     # tabla: (esquema, quién la borra, por qué no hay nada que conservar)
