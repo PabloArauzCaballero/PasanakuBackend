@@ -16,7 +16,23 @@ class ActosDeDineroDeLosConsumidoresTest {
     @Test
     @DisplayName("R10-22 · la lista de actos de dinero de identidad es exactamente la que exigen entregas y nucleo")
     void mismosActosQueLosConsumidores() {
-        assertThat(AtaduraDeEvidencia.actosDeDinero())
+        var conMonto = new java.util.HashMap<>(VerificadoresDeReferencia.ACTOS_DE_LOS_CONSUMIDORES);
+        VerificadoresDeReferencia.ACTOS_SIN_MONTO_DE_LOS_CONSUMIDORES.keySet().forEach(conMonto::remove);
+        assertThat(AtaduraDeEvidencia.actosDeDinero()).containsExactlyInAnyOrderEntriesOf(conMonto);
+    }
+
+    @Test
+    @DisplayName(
+            "R10-26 · los actos SIN plata que identidad firma son exactamente los que entregas exige sin monto (P-25)")
+    void mismosActosSinDineroQueLosConsumidores() {
+        assertThat(AtaduraDeEvidencia.actosSinDinero())
+                .containsExactlyInAnyOrderEntriesOf(VerificadoresDeReferencia.ACTOS_SIN_MONTO_DE_LOS_CONSUMIDORES);
+        var deIdentidad = new java.util.HashMap<>(AtaduraDeEvidencia.actosDeDinero());
+        deIdentidad.putAll(AtaduraDeEvidencia.actosSinDinero());
+        assertThat(deIdentidad)
+                .as("todo acto que un consumidor exige tiene emisor, y ninguno esta en las dos listas")
+                .hasSize(AtaduraDeEvidencia.actosDeDinero().size()
+                        + AtaduraDeEvidencia.actosSinDinero().size())
                 .containsExactlyInAnyOrderEntriesOf(VerificadoresDeReferencia.ACTOS_DE_LOS_CONSUMIDORES);
     }
 }

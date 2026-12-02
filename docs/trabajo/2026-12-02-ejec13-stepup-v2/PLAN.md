@@ -189,7 +189,7 @@ monto → 422; acto desconocido o recurso vacío → 422 (dominio) / 400 (HTTP, 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H7.S1.M1 | `ACTOS_SIN_DINERO` en `AtaduraDeEvidencia` (constructor y `de`) | emite VERIFICAR_CUENTA_DESTINO sin monto; con monto u otro acto sin monto → AP-CU04-12 | `gradlew :servicios:identidad:test --tests "*StepUpV2Test*"` verde | HECHO — 15/15, `evidencia/h7-m1-dirigidos.txt` |
-| H7.S1.M2 | Prueba de contrato productor: copia del verificador de entregas actualizada a f72f4580 (rama sin monto); lista de actos de identidad (dinero ∪ sin dinero) = la de los consumidores | la copia acepta la evidencia de P-25 y la rechaza con otro recurso/acto | `--tests "*ContratoConsumidores*" --tests "*ActosDe*"` verde | TODO |
+| H7.S1.M2 | Prueba de contrato productor: copia del verificador de entregas actualizada a f72f4580 (rama sin monto); lista de actos de identidad (dinero ∪ sin dinero) = la de los consumidores | la copia acepta la evidencia de P-25 y la rechaza con otro recurso/acto | `--tests "*ContratoConsumidores*" --tests "*ActosDe*"` verde | HECHO — Contrato 15/15, ActosDe 2/2, `evidencia/h7-m2-contrato.txt` |
 | H7.S1.M3 | OpenAPI 1.1.0 → 1.2.0 (aditivo): enum `acto` + VERIFICAR_CUENTA_DESTINO, descripción de la excepción; R10-31 (recurso = la orden); 403 por acto 24 → 25 | el web test 403/201 cubre el acto nuevo | `--tests "*SesionesStepUpV2*"` verde | TODO |
 | H7.S2.M1 | Regresión de identidad + `ci_pasos.sh` + REPORTE + push | 0 fallos | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks` · `ci_pasos.sh` | TODO |
 

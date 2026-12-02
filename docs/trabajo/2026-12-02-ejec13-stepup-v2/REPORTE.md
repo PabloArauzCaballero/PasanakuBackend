@@ -1,6 +1,6 @@
 # Reporte — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
 
-> **AVANCE: 36 / 40 — 90,0 %** (`plan_status.py`). Relevo c (nube 2026-12-02): H7 (R10-26 + R10-31) EN CURSO — H7.S1.M1 HECHO; faltan contrato productor (M2), OpenAPI (M3) y regresión (S2.M1). H6.S2.M2 sigue DESCARTADO.
+> **AVANCE: 37 / 40 — 92,5 %** (`plan_status.py`). Relevo c (nube 2026-12-02): H7 (R10-26 + R10-31) EN CURSO — M1 y M2 HECHO; faltan OpenAPI (M3) y regresión (S2.M1). H6.S2.M2 sigue DESCARTADO.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec13-stepup-v2` (sin PR)
 - Contrato implementado: `docs/auditoria-produccion/contratos/step-up-jwt.md §v2`, tal como está en
@@ -14,7 +14,7 @@
 | ID | Estado | Evidencia |
 |---|---|---|
 | H7.S1.M1 | HECHO — `AtaduraDeEvidencia.ACTOS_SIN_DINERO` (lista blanca cerrada: `VERIFICAR_CUENTA_DESTINO`→`aportaya-entregas`); `StepUpV2Test` 15/15 | `evidencia/h7-m1-dirigidos.txt` |
-| H7.S1.M2 | TODO | — |
+| H7.S1.M2 | HECHO — copia del verificador de entregas a f72f4580 (rama sin monto); payload de P-25 fijado (claims exactos, sin `monto`/`moneda`); lista de actos de identidad = la de los consumidores | `evidencia/h7-m2-contrato.txt` |
 | H7.S1.M3 | TODO | — |
 | H7.S2.M1 | TODO | — |
 
