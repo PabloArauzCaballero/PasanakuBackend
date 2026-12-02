@@ -100,16 +100,8 @@ public class CU75EmitirCertificado {
 
         // F1.L5.M21: lo que se firma sale de la foto del PROPIO titular, no del cuerpo. Una foto ajena es «no hay
         // foto».
-        //
-        // EJEC-6 (B-04b): `snapshot_reputacion` solo la ve un privilegiado o el sistema (politica de fila); bajo la
-        // sesion PARTICIPANTE del titular la lectura devolvia cero filas y el certificado no se podia emitir nunca con
-        // el rol real del servicio (las pruebas como dueno de la base no lo veian). Se lee con el rol de sistema, y la
-        // consulta sigue filtrando por `usuario_id = ctx.usuarioId()`: solo la foto PROPIA, verificado arriba que el
-        // titular es quien pide.
         var disponibles = datos.conContexto(
-                        ctx,
-                        dsl -> Datos.comoSistema(
-                                dsl, () -> snapshots.disponiblesDelTitular(dsl, entrada.snapshotId(), ctx.usuarioId())))
+                        ctx, dsl -> snapshots.disponiblesDelTitular(dsl, entrada.snapshotId(), ctx.usuarioId()))
                 .orElseThrow(() ->
                         new ErrorDeNegocio(CodigoError.de(75, 1), "No hay una foto de reputacion de la cual emitir."));
         var contenido = CertificadoVerificable.contenido(disponibles, entrada.incluir());

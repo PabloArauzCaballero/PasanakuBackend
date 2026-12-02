@@ -47,11 +47,11 @@ como superusuario y no hay 42501.
 **CA:** Dado un camino que falla con el rol real, cuando se aplica el contexto antes de tocar la tabla, entonces la
 prueba pasa y sin el arreglo falla.
 **DoD:** prueba en rojo sin arreglo (salida) + en verde con arreglo (salida).
-**Estado:** EN CURSO
+**Estado:** A MEDIAS — H3.M1, M3, M4 HECHO; H3.M2 y H3.M5 BLOQUEADO (DECISION_REQUIRED)
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.M1 | transparencia · CU-75: el titular no podía emitir su certificado (RLS ocultaba `snapshot_reputacion`) → lectura con `Datos.comoSistema` filtrada por titular + test negativo de foto ajena | rojo sin arreglo, verde con arreglo | `--tests CUTransparenciaRolRealTest` | HECHO |
+| H3.M1 | transparencia · CU-75: el titular no podía emitir su certificado (RLS ocultaba `snapshot_reputacion`) → `SnapshotRepositorio.disponiblesDelTitular` lee con `Datos.comoSistema`, filtrando por titular + test negativo de foto ajena | rojo sin arreglo, verde con arreglo | `--tests CUTransparenciaRolRealTest` | HECHO |
 | H3.M2 | transparencia · CU-71: `DELETE componente_score/puntaje_reputacion` sin GRANT para `svc_transparencia` | reproducción SQL + propuesta probada y revertida | `evidencia/grant-delete-faltante.txt` | BLOQUEADO (DECISION_REQUIRED: GRANT en `sql/` vía `scripts/generar_ddl.py`, fuera del alcance de EJEC-6; dueño: Pablo / quien mantiene el generador) |
 | H3.M3 | cumplimiento · CU-03: INSERT `declaracion_pep` bajo PARTICIPANTE violaba RLS → la declaración PROPIA se registra con `Datos.comoSistema` + test negativo (A declara por B → rechazo) | rojo sin arreglo, verde con arreglo | `--tests CUCumplimientoRolRealTest` | HECHO |
 | H3.M4 | cumplimiento · CU-03: `DELETE beneficiario_final` sin GRANT → no se emite si no hay beneficiarios previos (primera declaración) | rojo (permission denied) → verde | `--tests CUCumplimientoRolRealTest` | HECHO |
@@ -70,8 +70,8 @@ módulos ejecuten el caso de uso con el rol real.
 ## H5 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.M1 | Regresión `integrationTest` de los módulos tocados | verde | salida de gradle | TODO |
-| H5.M2 | REPORTE.md + push + mensaje a la orquestadora | push hecho | `git push` | TODO |
+| H5.M1 | Regresión `spotlessCheck` + `test` + `integrationTest` de los 4 módulos | verde | `evidencia/regresion.txt` | HECHO |
+| H5.M2 | REPORTE.md + push + mensaje a la orquestadora | push hecho | `git push` | HECHO |
 
 ### Simulación de los tres niveles (regla 65) para los BLOQUEADO H3.M2 / H3.M5
 El contrato que falta es un privilegio de base (`GRANT DELETE`). Se simuló contra PostgreSQL real aplicándolo dentro de

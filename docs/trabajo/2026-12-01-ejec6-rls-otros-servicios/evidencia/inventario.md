@@ -38,7 +38,7 @@ real (se indica por qué el riesgo es bajo o alto).
 
 | Tabla | Política | Caminos | Prueba con rol real | Veredicto |
 |---|---|---|---|---|
-| `snapshot_reputacion` | reservada | CU-71 `tomarSnapshot` (BACKOFFICE), **CU-75 emitir (PARTICIPANTE)** | **`CUTransparenciaRolRealTest`** | **CORREGIDO** (CU-75: la persona no podía emitir su certificado; `CU75EmitirCertificado`) |
+| `snapshot_reputacion` | reservada | CU-71 `tomarSnapshot` (BACKOFFICE), **CU-75 emitir (PARTICIPANTE)** | **`CUTransparenciaRolRealTest`** | **CORREGIDO** (CU-75: la persona no podía emitir su certificado; `SnapshotRepositorio.disponiblesDelTitular`) |
 | `certificado_reputacion` | titular | CU-75 emitir/revocar (PARTICIPANTE), verificar público (`deSistema`) | **`CUTransparenciaRolRealTest`** (emitir, verificar, foto ajena) | OK |
 | `evento_reputacion` | reservada | CU-70 registrar/compensar (BACKOFFICE) | **`CUTransparenciaRolRealTest`** | OK |
 | `puntaje_reputacion` | reservada | CU-71 recalcular (BACKOFFICE: **DELETE**), `ConsultarPuntaje` (`comoSistema`, :89), perfil en grupo (`deSistema`) | reproducción SQL | **FALLA**: `permission denied for table componente_score` (sin GRANT DELETE, ver `grant-delete-faltante.txt`) |
