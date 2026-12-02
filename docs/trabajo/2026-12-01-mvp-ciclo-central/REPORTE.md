@@ -1,6 +1,6 @@
 # Reporte — Cierre del traspaso y MVP del ciclo central (orquestación por sesiones)
 
-> **AVANCE: 22 / 36 — 61,1 %.** Reanudado el 2026-12-02 (oleadas de nube); integraciones 13 (EJEC-13) y 14 (EJEC-16) en verde en `claude/nice-mayer-29szbv`; nada fusionado a `dev` ni `test`.
+> **AVANCE: 22 / 36 — 61,1 %.** Reanudado el 2026-12-02 (oleadas de nube); integraciones 13 (EJEC-13), 14 (EJEC-16) y 15 (EJEC-17, gates de garantía) en verde en `claude/nice-mayer-29szbv`; nada fusionado a `dev` ni `test`.
 
 - Fecha: 2026-12-01 → 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Inventario: [INVENTARIO.md](./INVENTARIO.md) · Preguntas: [preguntas.html](./preguntas.html)
 - Rama de integración: `claude/nice-mayer-29szbv` (PR en borrador a `dev`). Ramas pendientes de integrar: ver «A medias».
@@ -26,6 +26,7 @@ Estado 2026-12-02T20:39Z: EJEC-10 90/91 · EJEC-13 35/36 (REV-13 PASS, 0A/0M/3B)
 Cuarta oleada (2026-12-02T20:42Z): REV-10 trig_01NVbccvd8kZRYx5y8sRkYJu · REV-12 trig_01QGgcBvXNHkCr72WEv2Zs92 · REV-8 trig_01VFN4RkcBpbZfmD6yn8jsNJ · REV-14 (EJEC-14 + EJEC-17) trig_01GTdeSUMCmP4gBXfGMKeJ4x · EJEC-7c P-27 + R7-27 trig_01FxUBGWAs6CYhyZtNQH767K · INTEG-1 integra EJEC-13 y EJEC-16 en esta rama trig_01UGVaVuGAgCr4NNU3UuxGUy.
 Veredictos 2026-12-02T21:14Z: REV-10 FAIL (0A·3M: R10-26 emisor del acto sin monto, R10-27, R10-28) · REV-12 FAIL (0A·1M: R12-18 test intermitente de comun-mensajeria) · REV-8 FAIL (0A·2M: R8-23 carrera reembolso/reversa, R8-24 reversa no aplicada sin rastro) · REV-14: EJEC-14 FAIL (R14-01: borró la sección «Reanudación» de este REPORTE), EJEC-17 PASS. INTEG-1 integró EJEC-13 y EJEC-16 (plan 22/36).
 Quinta oleada (2026-12-02T21:18Z): EJEC-10d trig_017CpFBnX6MPKbQDEH9ZT32H · EJEC-13c acto VERIFICAR_CUENTA_DESTINO sin monto trig_012rpNC7K2oi2Jx4bfqmqmLQ · EJEC-8c trig_01V6bW87VHfP5SPbTUqnMtc2 · EJEC-12c trig_01HXCTdfJJzaDVBrgLd9BLT7 · EJEC-14c trig_01NGsxU1FCB7i8vjBBbi3zmH · EJEC-11c catálogo de operaciones trig_01MT2j7qgwASxTompK5bPSNB · INTEG-2 integra EJEC-17 trig_016cnKX6m64WhpFYoYQ47TJb.
+Integración 15 (INTEG-2, 2026-12-02): EJEC-17 `3ba28bccd` (REV-14 PASS) fusionada con `--no-ff` → `e5209741c`; réplica `ci_pasos.sh` «FALLOS: ninguno», `testBarrido`+`spotlessCheck` de garantía BUILD SUCCESSFUL, esquema ×2 exit 0 (463 tablas). EJEC-17 no tiene fila propia en el PLAN (deuda de la base): avance sin cambios, 22/36.
 Quedan para después de esta tanda: revisiones REV-*, integración en `claude/nice-mayer-29szbv`, EJEC-3 (rebase del móvil) y B-59 (el portal migra a step-up v2).
 
 ## Completado
@@ -119,8 +120,17 @@ $ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (×2, Postgres 16 local, integrac
 exit=0 / exit=0 · tablas 463
 $ python3 avance_json.py PLAN.md > avance.json
 22 / 36 — 61,1 %   (tras integración 14)
+$ bash .../ci_pasos.sh   (integración 15, tras EJEC-17 3ba28bccd, merge e5209741c)
+FALLOS: ninguno · ci_pasos exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (×2, base nueva integ15, Postgres 16 local :5433, integración 15)
+exit=0 / exit=0 · NOTICE de idempotencia en la 2.ª: 1521 · tablas 463
+$ ./gradlew :servicios:garantia:testBarrido :servicios:garantia:spotlessCheck --continue   (integración 15)
+1.ª corrida sin base en :5433 → generateJooq FAILED «Connection to 127.0.0.1:5433 refused» (ENVIRONMENT; igual que EJEC-17 antes-gates-sin-base)
+con 00-arranque.sql + sql/aplicar.sql en 127.0.0.1:5433/pasanaku → testBarrido + spotlessCheck: BUILD SUCCESSFUL · exit=0
+re-ejecución forzada (--rerun) de testBarrido y spotlessJava/spotlessJavaCheck: BUILD SUCCESSFUL · exit=0
+22 / 36 — 61,1 %   (tras integración 15: ninguna fila del PLAN corresponde a EJEC-17, sin cambios de estado)
 ```
-Índice completo: `evidencia/integracion-{2..14}-*.txt`, `evidencia/plan-status-conciliacion.txt`.
+Índice completo: `evidencia/integracion-{2..15}-*.txt`, `evidencia/plan-status-conciliacion.txt`.
 
 ## No cubierto
 - Nada fusionado a `dev`: la CI real de GitHub sobre el conjunto no corrió (solo la réplica local `ci_pasos.sh`).
