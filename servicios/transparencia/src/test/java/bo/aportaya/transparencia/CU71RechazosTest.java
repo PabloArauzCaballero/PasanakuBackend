@@ -143,6 +143,26 @@ class CU71RechazosTest extends BaseDeTransparencia {
     }
 
     @Test
+    @DisplayName("rechaza por R-REP-02: cambiar el id de un modelo con puntajes calculados no reescribe su historia")
+    void rechazaCambiarElIdDeUnModeloConHistoria() {
+        // R9-12: las FK del esquema son ON UPDATE CASCADE (patron del generador). Cambiar el id de un modelo
+        // arrastraria el modelo_id de los puntajes ya calculados, que es justo la historia que R-REP-02 protege: el
+        // disparador lo rechaza. Ningun codigo cambia ids (son UUID inmutables); si alguna vez hiciera falta, es una
+        // migracion consciente, no un UPDATE.
+        Caso c = conHistorial();
+        var salida = transaccion.execute(t ->
+                puntajeCU.recalcular(new EntradaPuntaje(c.usuario(), mediciones(), List.of(), INDICADORES), c.ctx()));
+
+        assertThat(rechazaAlConfirmar(
+                        """
+                        UPDATE transparencia.modelo_scoring SET id = gen_random_uuid()
+                         WHERE id = (SELECT modelo_id FROM transparencia.puntaje_reputacion WHERE id = ?)
+                        """,
+                        salida.puntajeId()))
+                .contains("R-REP-02");
+    }
+
+    @Test
     @DisplayName("rechaza por R-REP-07")
     void rechazaRREP07() {
         // La etapa del puntaje se deriva de tramos sin solape dentro del modelo: si dos se
