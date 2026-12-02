@@ -43,3 +43,18 @@
 | H2.M6 | Mutante sin CHECK | test en rojo | `S2-mutante-check.txt` | HECHO |
 | H2.M7 | Procedencia BOB/USD (97.4) | fuente citada | INFORME §Segunda vuelta | HECHO |
 | H2.M8 | INFORME/REPORTE + push + aviso | push exit 0 | `git push` | HECHO |
+
+## H3 — Tercera vuelta sobre `8f48d8ce` (B-47, pedido de la orquestadora, 2026-12-02)
+**CA:** Dado el fix B-47, cuando la orquestadora lee el INFORME, entonces cada pregunta (rojo→verde, concurrencia, cuadre, falla a mitad, evento, R-AUD-15 sobre datos, 91.6, TEST_BUG, 98.4) tiene veredicto con salida.
+**DoD:** `evidencia/tercera-vuelta/` + push. **Estado:** HECHO
+
+| ID | Microtarea | DoD | Estado |
+|---|---|---|---|
+| H3.M1 | Rojo→verde con mutante | `S3-rojo-verde.txt` | HECHO |
+| H3.M2 | Concurrencia ×5 | `S3-concurrencia-x5.txt` | HECHO |
+| H3.M3 | Falla a mitad + contra-asiento previo (prueba temporal) | `S3-prueba-temporal.txt` | HECHO |
+| H3.M4 | R-AUD-15 sobre duplicados | `S3-raud15-datos-existentes.txt` | HECHO |
+| H3.M5 | Evento vs consumidor garantia | `S3-regresion.txt` | HECHO |
+| H3.M6 | Regresión 745 | `S3-regresion.txt` | HECHO |
+| H3.M7 | CI python | `S3-ci-python.txt` | HECHO |
+| H3.M8 | INFORME/REPORTE + push + aviso | `git push` | HECHO |

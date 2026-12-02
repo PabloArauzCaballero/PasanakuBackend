@@ -1,0 +1,8 @@
+=== prueba TEMPORAL del revisor (no commiteada): falla a mitad + contra-asiento previo por otro camino
+gradle exit=0
+integrationTest tests= 2 failures= 0 errors= 0 skipped= 0
+REV7-FALLA | contra-asientos=0 | asientos nuevos=0 | movimientos contables nuevos=0 | transacciones REVERSO de la original=0 | reverso_transaccion=0 | eventos transaccion_reversada nuevos=0 | solicitud=SOLICITADA
+REV7-RECUPERA | reverso=1479787d-8343-49b1-9541-69732ead0ca3 | contra-asientos=1 | espejo->asiento=eaab5202-53a5-4719-99d2-1de2d606e6cd
+REV7-PREVIO | error=org.jooq.exception.IntegrityConstraintViolationException | mensaje contiene R-AUD-15=true | contra-asientos=1 | REVERSO=0 | solicitud=SOLICITADA
+Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+Exception | mensaje contiene R-AUD-15=true | contra-asientos=1 | REVERSO=0 | solicitud=SOLICITADA

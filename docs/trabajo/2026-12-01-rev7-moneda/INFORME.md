@@ -1,5 +1,10 @@
 # INFORME — REV-7 · Revisión ultra estricta de EJEC-7 (importe con moneda en nucleo-financiero)
 
+> **TERCERA VUELTA (2026-12-02, cabeza `8f48d8ce`, bug de dinero B-47): PASS con observaciones.** El reverso de
+> CU-14 deja su contra-asiento en la misma transacción. Reproducido: rojo→verde, rollback total ante una falla a
+> mitad, concurrencia 5/5, R-AUD-15 en base, evento compatible, 745/745 y CI en verde. Abierto: **0 Bloqueante ·
+> 0 Alta · 0 Media** · 1 Baja (R7-14) · 3 Info. Detalle en [§ Tercera vuelta](#tercera-vuelta--8f48d8ce-b-47).
+
 > **SEGUNDA VUELTA (2026-12-02, cabeza `845f4682`): PASS con observaciones.** R7-01..R7-11 cerrados y re-verificados
 > en esta sesión. Abierto: **0 Bloqueante · 0 Alta · 0 Media**; 1 observación preexistente fuera de alcance (R7-05b) y
 > 2 Info. Detalle en [§ Segunda vuelta](#segunda-vuelta--845f4682). La primera vuelta queda abajo sin editar.
@@ -308,3 +313,58 @@ corregir, es un trabajo transversal del modelo.
   consumidor Dart de `CierreDiarioEnLista`/`ReversoEnLista` (grep = 0).
 - E2E del backoffice y despliegue en TEST.
 - La integración real con `aportes` sigue contra el doble `AportesDoble`.
+
+---
+
+## Tercera vuelta · `8f48d8ce` (B-47)
+
+- Revisado: `git diff 845f4682 8f48d8ce` (7 commits). Código: `CU14ReversarTransaccion.java` (llama a
+  `CU24RegistrarAsiento.reversar` antes del espejo y en la misma transacción; el espejo nace con
+  `Vinculos(…, contraAsiento)`; payload del evento ampliado), `ReversoRepositorio.java` (lee `asiento_contable_id`),
+  `sql/40_reglas/restricciones.sql` ← `docs/Restricciones.md` (R-AUD-15 `uq_asiento_contable_reversa_unica`, índice
+  único parcial con nombre), pacto `nucleo-financiero-garantia-transaccion-reversada.json`, tests.
+  `CU24RegistrarAsiento.reversar` no cambió (es el de `dev`).
+- Todo re-ejecutado en esta sesión sobre `8f48d8ce` en un checkout detached; salidas en `evidencia/tercera-vuelta/`.
+
+### Veredicto por pregunta de la orquestadora
+
+| # | Pregunta | Veredicto | Evidencia |
+|---|---|---|---|
+| 1 | Rojo→verde con rol real (`SET LOCAL ROLE svc_nucleo_financiero`) | **PASS** — con el código previo al fix (mutante `contraAsiento = Optional.empty()`): **6 FAIL / 12**; con `8f48d8ce`: **12/12** | `S3-rojo-verde.txt` |
+| 2 | Concurrencia de dos reversas de la misma transacción | **PASS** — `autorizar` serializa con `SELECT … FOR UPDATE` sobre la solicitud (`SolicitudReversoRepositorio.java:69`); la otra solicitud de la misma transacción la impide `uq_solicitud_reverso_viva`. Test de dos hilos: `OK` + `AP-CU14-05`, 1 contra-asiento, **5/5 corridas** independientes en verde | `S3-concurrencia-x5.txt` |
+| 3 | ¿El contra-asiento cuadra línea por línea y en la misma moneda? | **PASS** — `CU24.reversar` intercambia debe↔haber cuenta por cuenta, copia la `moneda` de cada línea; el test compara `codigo|debe|haber|moneda` del inverso contra el original (`containsExactlyElementsOf`) y la consulta `CUADRE` da billeteras y cuentas del mayor en cero. Solo ejercitado en BOB (ver R7-17) | regresión |
+| 4 | ¿Si CU-24 falla a mitad? | **PASS** — prueba temporal propia: un CU-24 que escribe el contra-asiento completo y después lanza. Resultado: `contra-asientos=0 · asientos nuevos=0 · movimientos contables nuevos=0 · transacciones REVERSO=0 · reverso_transaccion=0 · eventos nuevos=0 · solicitud=SOLICITADA`; después la **misma** solicitud se ejecuta bien (1 contra-asiento, espejo enlazado) | `S3-prueba-temporal.txt`, fuente en `CU14Rev7FallaAMitadTest.java.txt` (no commiteada en código) |
+| 5 | ¿El evento es compatible con los consumidores? | **PASS** — único consumidor: `garantia` (`ConsumidorDeReversosKafka.java:50-63`) lee el árbol JSON y exige solo `transaccionOriginalId` y `transaccionReversoId`, sin rechazar claves desconocidas. Los campos nuevos son aditivos; `asientoContraId` es opcional y está declarado en `camposOpcionales`. Productor: `CUPactosDelRecargoTest.cumpleElPactoDeReverso` exige todos los `campos` del pacto (en verde). Consumidor: `ConsumidorDeReversosKafkaTest` **9/9** | `S3-regresion.txt` |
+| 6 | ¿R-AUD-15 se aplica sobre datos existentes con duplicados? | **PASS con condición (declarada)** — base con el esquema de `845f4682` + 1 original y 2 inversos cuadrados del mismo original → `aplicar.sql` de `8f48d8ce` **falla** (`exit=3`, `could not create unique index … Key (asiento_reversa_id)=(…) is duplicated`) y, como corre en `BEGIN…COMMIT`, **no deja nada aplicado** (índice ausente). Sin duplicados aplica limpio. El REPORTE de EJEC-7 declara la consulta de detección previa (`GROUP BY asiento_reversa_id HAVING count(*) > 1`) | `S3-raud15-datos-existentes.txt` |
+| 7 | Evidencia 91.6 | **PASS** — los 5 puntos están en el REPORTE (asientos pegados con debe/haber, idempotencia, cuadre con la consulta, reversa, redondeo no aplica) y los respaldan tests que reproduje en verde | REPORTE EJEC-7 §91.6 |
+| 8 | Dos TEST_BUG «sin quitar aserciones» | **PASS** — `CUConsumoDeAportesTest`: la aserción anterior (`count(*) WHERE id = contra AND asiento_reversa_id = original` = 1) pasa a `count(*) WHERE asiento_reversa_id = original` = 1, que es **más estricta** (exactamente uno en total), y se agrega «el espejo apunta al contra-asiento». Los demás asserts (2 líneas del original, saldos del mayor ±500, billeteras 1000/0) siguen iguales. El otro TEST_BUG es del test nuevo (contexto `BACKOFFICE` en vez de `PARTICIPANTE`, el real del permiso) | `git diff 845f4682 8f48d8ce -- …/CUConsumoDeAportesTest.java` |
+| 9 | Estado intermedio de `aportes` (98.4) | **PASS (declarado)** — REPORTE EJEC-7 «Estado intermedio declarado (regla 98.4)»: la obligación sigue `PAGADO` hasta que exista un consumidor (hoy ninguno). Billetera y mayor, que son la fuente del saldo, ya cuadran. La decisión de negocio queda pendiente (no se juzga como defecto) | REPORTE EJEC-7 H5 |
+| 10 | Regresión y CI | **PASS** — nucleo-financiero test 109 · webTest 113 · integrationTest **523** = **745/745**, 0 skip; CI de Python (5, semillas, 6/6b/6c/6g/6d/6f/6j, 6i, postman, catálogo de operaciones, inventario, límites de contrato) exit 0 con el árbol limpio | `S3-regresion.txt`, `S3-ci-python.txt` |
+
+### Hallazgos de la tercera vuelta
+
+**R7-14 · Baja · La relación transacción↔asiento es 1:1 solo por construcción.** `transaccion_billetera.asiento_contable_id`
+no tiene UNIQUE (`sql/10_tablas/10_billetera_custodia/transaccion_billetera.sql:14`). Hoy la cumplen los dos únicos escritores
+(`ConsumoDeAportes.java:223` y CU-14). Si un camino futuro enlazara dos transacciones al mismo asiento, el reverso de una
+revertiría el asiento entero en el mayor (sobre-reversa), y el de la otra chocaría con R-AUD-15. Corrección sugerida:
+`CREATE UNIQUE INDEX uq_transaccion_billetera_asiento ON transaccion_billetera (asiento_contable_id) WHERE asiento_contable_id IS NOT NULL`
+(verificando antes que no haya duplicados), o la precondición en CU-14.
+
+**R7-15 · Info · Contra-asiento previo por otro camino.** Prueba temporal: si el asiento ya fue reversado por CU-24 directo, CU-14
+falla con `IntegrityConstraintViolationException` por R-AUD-15, sin duplicar y con rollback completo (`REVERSO=0`). La capa
+web lo traduce a `409 R-AUD-15` (`ManejadorGlobalDeErrores.java:146-155`). Pero la solicitud queda `SOLICITADA` sin poder
+ejecutarse nunca, y la billetera sin reversar mientras el mayor sí lo está. EJEC-7 lo registra como hipotético (hoy no hay
+ese cruce). Si aparece, CU-14 debería detectar el contra-asiento existente y enlazar el espejo a él.
+
+**R7-16 · Info · R-AUD-15 en un despliegue con datos.** Si hay duplicados, aborta `aplicar.sql` entero (de forma atómica, sin
+daño), pero no hay chequeo automático previo. La consulta está solo en el REPORTE. Conviene que el runbook de despliegue la corra antes.
+
+**R7-17 · Info · Huecos de prueba declarados por EJEC-7:** reversa en USD (todo en BOB), restitución (AP-CU14-03) sobre una
+original con asiento y reverso de un `REVERSO`. Ninguno está ejercitado; la lógica no depende de la moneda (copia la de cada línea).
+
+### No cubierto (tercera vuelta)
+
+- Despliegue en TEST y datos reales: no se verificó si hay reversos ejecutados sin contra-asiento (los que dejó EJEC-5) ni
+  duplicados previos a R-AUD-15. Eso queda en el plan retroactivo de EJEC-7, que decide Pablo.
+- El consumidor de `aportes` no existe; el estado intermedio está declarado.
+- El flujo HTTP de punta a punta de CU-14 (se ejercitó por caso de uso con el rol real de la base).

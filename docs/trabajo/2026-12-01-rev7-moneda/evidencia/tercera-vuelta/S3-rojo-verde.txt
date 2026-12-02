@@ -1,0 +1,18 @@
+=== ROJO · mutante = comportamiento previo al fix (CU-14 no llama a CU-24)
+-        Optional<UUID> contraAsiento = original.asientoId().map(asiento -> mayor.reversar(
+-                        dsl, asiento, "CU-14 " + solicitud.tipo() + ", solicitud " + solicitud.id(), ctx)
+-                .asientoId());
++        Optional<UUID> contraAsiento = Optional.empty(); // MUTANTE REV-7: codigo previo al fix (sin CU-24)
+gradle exit=1
+integrationTest tests= 12 failures= 6 errors= 0 skipped= 0
+   FAIL bo.aportaya.nucleofinanciero.CU14ContraAsientoTest :: Dado un aporte reversado · Cuando se publica el reverso · Entonces billetera y mayor cuadran y el evento lleva a aportes la obligación, el importe y el contra-asiento
+   FAIL bo.aportaya.nucleofinanciero.CU14ContraAsientoTest :: Dadas dos personas que autorizan el mismo reverso a la vez · Cuando las dos autorizaciones llegan juntas · Entonces una lo ejecuta, la otra se rechaza y queda un solo contra-asiento
+   FAIL bo.aportaya.nucleofinanciero.CU14ContraAsientoTest :: rechaza por R-AUD-15: un segundo contra-asiento del mismo asiento lo rechaza la base, aunque no pase por CU-14
+   FAIL bo.aportaya.nucleofinanciero.CU14ContraAsientoTest :: Dado un aporte con su asiento en el mayor · Cuando otra persona autoriza su reverso · Entonces el espejo en billetera y el contra-asiento en el mayor se escriben juntos y los dos libros cuadran
+   FAIL bo.aportaya.nucleofinanciero.CU14ContraAsientoTest :: Dado un reverso ya ejecutado · Cuando se autoriza otra vez o se pide de nuevo · Entonces se rechaza y el mayor sigue con un solo contra-asiento
+   FAIL bo.aportaya.nucleofinanciero.CUConsumoDeAportesTest :: compensa: la reversa del aporte es un CONTRA-ASIENTO y un REVERSO del libro; nada se edita y mayor y billeteras vuelven al punto de partida
+revertido: 0 archivos sucios en main
+
+=== VERDE · código de 8f48d8ce
+gradle exit=0
+integrationTest tests= 12 failures= 0 errors= 0 skipped= 0

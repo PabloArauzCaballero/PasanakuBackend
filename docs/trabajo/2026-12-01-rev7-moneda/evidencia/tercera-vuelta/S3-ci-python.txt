@@ -1,0 +1,24 @@
+# CI (comandos de ci.yml y boveda-y-esquema.yml) sobre EJEC-7 @8f48d8ce
+--- 5 · generar_ddl.py + diff sql/
+gen exit=0
+diff exit=0
+--- boveda-y-esquema · generar_semillas.py + diff sql/
+diff exit=0
+--- python3 scripts/verificar_boveda.py → exit=0 · TODO OK
+--- python3 scripts/verificar_seguridad.py → exit=0 · TODO OK · 7 aviso(s)
+--- python3 scripts/verificar_carriles.py → exit=0 · TODO OK (con avisos)
+--- python3 scripts/verificar_maqueta.py → exit=0 · TODO OK
+--- python3 scripts/verificar_criterios.py → exit=0 · Sin divergencias entre la boveda y el codigo.
+--- python3 scripts/verificar_pruebas_web.py → exit=0 · La capa web esta cubierta segun ADR-043.
+--- python3 scripts/validar_flujos.py → exit=0 · Sin fallas.
+--- 6i
+narrativas exit=0
+test exit=0
+diff exit=0
+--- postman
+diff exit=0
+--- catálogo de operaciones
+diff exit=0
+--- python3 scripts/inventario_endpoints.py --check → exit=0
+--- python3 scripts/verificar_contratos_limites.py → exit=0
+--- árbol

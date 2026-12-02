@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:garantia:test --tests "*ConsumidorDeReversosKafkaTest" --continue   (EJEC-7 @8f48d8ce)
+BUILD SUCCESSFUL in 3m 58s
+exit=0
+test tests= 109 failures= 0 errors= 0 skipped= 0
+webTest tests= 113 failures= 0 errors= 0 skipped= 0
+integrationTest tests= 523 failures= 0 errors= 0 skipped= 0
+garantia ConsumidorDeReversosKafkaTest tests= 9 failures= 0 errors= 0 skipped= 0
