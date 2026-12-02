@@ -1,0 +1,42 @@
+# Reporte — REV-6: revisión de EJEC-6 (RLS con rol real)
+
+> **AVANCE: 9 / 9 — 100 %.** Revisión completa; veredicto sobre la rama revisada: **CAMBIOS REQUERIDOS** (Alta 1, Media 1, Baja 5).
+
+- Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Informe: [INFORME.md](./INFORME.md) · Rama: `claude/mvp-rev6-rls` (solo docs)
+- Peldaño de evidencia de la revisión: `TESTED` (PostgreSQL real + rol real `svc_*`; sin HTTP desplegado).
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.M1 | 8 ataques con rol real (cambio de id, restauración de rol, sin contexto, exceso de elevación) | `integrationTest --tests *CURev6AtaqueTest / *CURev6DegradaTest` | PASS de ejecución; ATQ-8 prueba R6-01 — `evidencia/02`, `09` |
+| H1.M2 | Pruebas nuevas contra código de dev y 3 mutaciones | ídem con archivos revertidos/mutados | positivas rojas sin arreglo; M1/M2/M3 detectadas — `03`, `04`, `05` |
+| H1.M3 | 15 pruebas de caminos OK reproducidas | `integrationTest --tests *RolReal*` | 15/0 — `01`, `06` |
+| H1.M4 | Control negativo sin contexto | ATQ-4, ATQ-7, CU69 | 0 filas — `02`, `06` |
+| H1.M5 | Diff vs alcance | `git diff --name-only origin/dev...842a7b16` | 0 en plataforma/ y sql/ |
+| H1.M6 | Regresión 4 módulos | `./gradlew --continue …{spotlessCheck,test,integrationTest}` | exit 0, 1134/0 — `08` |
+| H1.M7 | Propuesta de base + GRANT con filas | `psql -f g2.sql` (revertido) | `07` |
+| H1.M8 | Palabras del reporte vs evidencia | lectura + verificación de referencias | R6-05 |
+| H1.M9 | Informe, push, aviso | `git push -u origin claude/mvp-rev6-rls` | salida en el chat de la sesión |
+
+## A medias
+Ninguna.
+
+## Pendiente
+Ninguna de esta revisión. De la rama revisada: R6-01..R6-07 (ver INFORME), CU-71 y re-declarar CU-03 (BLOQUEADO por GRANT, de EJEC-6).
+
+## Evidencia
+Índice en `evidencia/` 01–09 y `ataques-fuente/` (pruebas temporales, no commiteadas en `servicios/`).
+
+## No cubierto
+HTTP desplegado; caminos de operador con rol real; concurrencia de R6-07.
+
+## Desvíos del plan
+- La rama de revisión parte de `842a7b16` (la revisada) para que el informe conviva con lo que cita.
+- Hubo que levantar Docker con proxy y una base local en 5433 para `generateJooq` (entorno de la sesión).
+
+## Riesgos residuales
+R6-01 habilita en producción que una persona baje su calificación de riesgo si la rama se mergea sin corregir.
+
+## Decisiones y ambigüedades
+- Severidad de R6-01 como ALTA y no Bloqueante: la lógica existía en `dev`; el cambio la vuelve alcanzable. Si cumplimiento
+  la considera bloqueante del merge, confirmarlo Pablo.

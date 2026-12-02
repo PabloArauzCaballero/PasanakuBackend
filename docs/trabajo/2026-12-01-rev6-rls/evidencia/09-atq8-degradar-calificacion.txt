@@ -1,0 +1,7 @@
+# ATQ-8 (temporal, NO commiteado; fuente en ataques-fuente/CURev6DegradaTest.java.txt). Head 842a7b16, svc_cumplimiento.
+$ ./gradlew -q :servicios:cumplimiento:integrationTest --tests "*CURev6DegradaTest"
+exit=0
+name="bo.aportaya.cumplimiento.CURev6DegradaTest" tests="1" skipped="0" failures="0" errors="0" name="vm" 
+   <testcase name="ATQ-8 · calificacion ALTO puesta por un analista: la persona declara 'no PEP' con svc_cumplimiento y la reemplaza"
+REV6 ATQ-8 vigente ANTES=ALTO/<analista>/auto=false DESPUES=BAJO/SIMPLIFICADA/-/auto=true/rev=12
+(el id del analista se enmascaró como <analista>; usuarios sintéticos de fixtura)
