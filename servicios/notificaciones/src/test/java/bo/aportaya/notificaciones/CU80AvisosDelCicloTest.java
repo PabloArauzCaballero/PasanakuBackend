@@ -47,8 +47,17 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
             sentencia.execute("SET search_path TO notificaciones, public");
             sentencia.execute(semilla);
         }
-        // El proveedor de la bandeja tal cual lo siembra 14-proveedores-externos.sql (activo, IN_APP, costo 0).
-        fixtura.proveedor("BANDEJA_INTERNA", "IN_APP", 1, new BigDecimal("0.0000"), 100, true);
+        // El proveedor de la bandeja tal cual lo siembra 14-proveedores-externos.sql (activo, IN_APP, costo 0). Con
+        // ON CONFLICT: otra clase pudo haberlo dejado sembrado en el contenedor compartido.
+        dslFixtura.execute(
+                """
+                INSERT INTO notificaciones.proveedor_mensajeria (codigo, nombre, canales_soportados, url_base,
+                    referencia_credenciales, costo_por_mensaje, limite_mensajes_por_segundo, prioridad, activo,
+                    salud_porcentaje)
+                VALUES ('BANDEJA_INTERNA', 'Bandeja de entrada de la app', 'IN_APP', 'interno://notificaciones/bandeja',
+                    'no-aplica', 0.0, 1000, 1, TRUE, 100.0)
+                ON CONFLICT (codigo) DO NOTHING
+                """);
     }
 
     @AfterEach

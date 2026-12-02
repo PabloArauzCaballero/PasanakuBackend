@@ -1,0 +1,37 @@
+$ ./gradlew {:plataforma:comun-mensajeria,:plataforma:comun-web,:servicios:notificaciones}:{check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue
+BUILD SUCCESSFUL in 1m 24s
+64 actionable tasks: 64 executed
+exit=0
+
+# pruebas ejecutadas por modulo y corredor (build/test-results, suma de los XML):
+plataforma/comun-mensajeria      e2eTest          tests=1 skipped=0 failures=0 errors=0
+plataforma/comun-mensajeria      integrationTest  tests=16 skipped=0 failures=0 errors=0
+plataforma/comun-mensajeria      test             tests=20 skipped=0 failures=0 errors=0
+plataforma/comun-mensajeria      testBarrido      tests=2 skipped=0 failures=0 errors=0
+plataforma/comun-web             contractTest     tests=9 skipped=0 failures=0 errors=0
+plataforma/comun-web             integrationTest  tests=10 skipped=0 failures=0 errors=0
+plataforma/comun-web             test             tests=49 skipped=0 failures=0 errors=0
+plataforma/comun-web             testBarrido      tests=3 skipped=0 failures=0 errors=0
+plataforma/comun-web             webTest          tests=58 skipped=0 failures=0 errors=0
+servicios/notificaciones         integrationTest  tests=95 skipped=0 failures=0 errors=0
+servicios/notificaciones         test             tests=47 skipped=0 failures=0 errors=0
+servicios/notificaciones         testBarrido      tests=2 skipped=0 failures=0 errors=0
+servicios/notificaciones         webTest          tests=47 skipped=0 failures=0 errors=0
+
+# rojos de la 1a corrida (regresion1) y su clase:
+RelevoConfiguracionTest x3: PRODUCT_BUG (manejadorDeErroresKafka pedia KafkaTemplate<Object,Object>; NoSuchBeanDefinitionException con una plantilla de otros genericos) -> KafkaTemplate<?, ?>
+CU80AvisosDelCicloTest#unAporteAplicado...: TEST_BUG (orden: duplicate key uq_proveedor_mensajeria_codigo BANDEJA_INTERNA dejado por la prueba Kafka) -> @AfterAll limpia + ON CONFLICT
+jacocoTestCoverageVerification notificaciones: branches 0.80 < 0.82 -> pruebas de las ramas nuevas (CU80PuertasTest, ParticionYVariablesTest); el piso NO se toco
+
+# regresion de los servicios con @KafkaListener (el interceptor y el manejador de errores son de plataforma y entran en todos):
+$ ./gradlew :servicios:{garantia,auditoria,nucleo-financiero,aportes,entregas,tarifas,grupos}:{integrationTest,test} --rerun-tasks --continue
+#   (el filtro --tests de Gradle solo aplica a la ultima tarea: las demas corrieron completas)
+BUILD SUCCESSFUL in 5m 11s
+exit=0
+garantia           test tests=41 failures=0 errors=0 · integrationTest tests=87 failures=0 errors=0
+auditoria          test tests=65 failures=0 errors=0 · integrationTest tests=81 failures=0 errors=0
+nucleo-financiero  test tests=109 failures=0 errors=0 · integrationTest tests=512 failures=0 errors=0
+aportes            test tests=79 failures=0 errors=0 · integrationTest tests=176 failures=0 errors=0
+entregas           test tests=49 failures=0 errors=0 · integrationTest tests=76 failures=0 errors=0
+tarifas            test tests=23 failures=0 errors=0 · integrationTest tests=118 failures=0 errors=0
+grupos             test tests=9 (filtrado) failures=0 errors=0 · integrationTest tests=337 failures=0 errors=0

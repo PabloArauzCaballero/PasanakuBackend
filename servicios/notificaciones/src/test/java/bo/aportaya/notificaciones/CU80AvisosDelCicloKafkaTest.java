@@ -18,6 +18,7 @@ import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.serialization.StringSerializer;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -80,6 +81,18 @@ class CU80AvisosDelCicloKafkaTest {
                     ON CONFLICT (codigo) DO NOTHING
                     """);
         }
+    }
+
+    /** Comparten contenedor con las demas pruebas: deja el esquema vacio, como lo dejan ellas. */
+    @AfterAll
+    static void limpiar() {
+        var fuente = new org.springframework.jdbc.datasource.DriverManagerDataSource(
+                BaseDePrueba.contenedor().getJdbcUrl(),
+                BaseDePrueba.contenedor().getUsername(),
+                BaseDePrueba.contenedor().getPassword());
+        var dsl = org.jooq.impl.DSL.using(fuente, org.jooq.SQLDialect.POSTGRES);
+        new FixturaDeNotificaciones(dsl).limpiar();
+        dsl.execute("DELETE FROM notificaciones.evento_consumido WHERE consumidor LIKE 'notificaciones.aporte_%'");
     }
 
     private static UUID usuario() throws Exception {
