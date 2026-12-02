@@ -71,7 +71,13 @@ class ConsumidorDeAvisosDeAccesoTest {
             carga("1", "CORREO", "[]"),
             carga("1", "CORREO", "[\"no-es-uuid\"]"),
             "no es json",
-            "[]"
+            "[]",
+            carga("1", "CORREO", "\"" + AFECTADO + "\""),
+            carga("1", "CORREO", "[\"" + AFECTADO + "\"]")
+                    .replace("\"accion\":\"ROL_ASIGNADO\"", "\"accion\":\"rol; drop\""),
+            carga("1", "CORREO", "[\"" + AFECTADO + "\"]").replace("\"accion\":\"ROL_ASIGNADO\",", ""),
+            carga("1", "CORREO", "[\"" + AFECTADO + "\"]").replace("\"version\":\"1\"", "\"version\":1"),
+            carga("1", "CORREO", muchos())
         }) {
             assertThatThrownBy(() -> ConsumidorDeAvisosDeAccesoKafka.leer(registro(
                             UUID.randomUUID().toString(),
@@ -81,6 +87,35 @@ class ConsumidorDeAvisosDeAccesoTest {
                     .as(carga)
                     .isInstanceOf(IllegalArgumentException.class);
         }
+    }
+
+    @Test
+    @DisplayName("rechaza un registro sin carga o con una cabecera vacia")
+    void rechazaElRegistroVacio() {
+        var sinCarga = registro(
+                UUID.randomUUID().toString(),
+                "identidad.aviso_de_acceso_solicitado",
+                UUID.randomUUID().toString(),
+                null);
+        assertThatThrownBy(() -> ConsumidorDeAvisosDeAccesoKafka.leer(sinCarga))
+                .isInstanceOf(IllegalArgumentException.class);
+        var cabeceraVacia = registro(
+                null, "identidad.aviso_de_acceso_solicitado", UUID.randomUUID().toString(), "{}");
+        cabeceraVacia.headers().add("event_id", null);
+        assertThatThrownBy(() -> ConsumidorDeAvisosDeAccesoKafka.eventoId(cabeceraVacia))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /** 51 destinatarios: el contrato admite hasta 50 (el afectado y los oficiales de cumplimiento). */
+    private static String muchos() {
+        var lista = new StringBuilder("[");
+        for (int i = 0; i < 51; i++) {
+            lista.append(i == 0 ? "" : ",")
+                    .append('"')
+                    .append(UUID.randomUUID())
+                    .append('"');
+        }
+        return lista.append(']').toString();
     }
 
     private static String carga(String version, String canal, String destinatarios) {
