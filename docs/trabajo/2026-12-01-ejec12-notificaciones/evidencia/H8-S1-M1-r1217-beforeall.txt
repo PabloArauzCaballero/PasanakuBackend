@@ -1,0 +1,33 @@
+# H8.S1.M1 · R12-17 (TEST_BUG) — 2026-12-02, Mac de Pablo (Docker 29.6.2, 10 cpu), sobre f5a42e159
+
+## Reproduccion (antes del fix)
+# Corrida 1: imagen apache/kafka:3.8.1 quitada (arranque en frio)
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks
+ColaMuertaSinAutoCreateKafkaTest > initializationError FAILED
+    java.util.concurrent.TimeoutException: arrancar() timed out after 5 seconds
+1 test completed, 1 failed
+BUILD FAILED in 41s
+
+# Corrida 2: imagen en cache (arranque tibio) — igual roja
+ColaMuertaSinAutoCreateKafkaTest > initializationError FAILED
+    java.util.concurrent.TimeoutException: arrancar() timed out after 5 seconds
+1 test completed, 1 failed
+BUILD FAILED in 20s
+
+## Causa
+buildSrc/src/main/kotlin/aportaya.base.gradle.kts: el corredor `test` fija
+junit.jupiter.execution.timeout.default=5s y NO extiende `beforeall` (solo los corredores de
+integracion: timeout.beforeall.method.default=600s). El @Timeout(240s) de CLASE no cubre metodos
+de ciclo de vida (JUnit 5). arrancar() levanta un KafkaContainer propio: > 5 s siempre.
+
+## Fix (sin tocar el tope del corredor ni las aserciones)
+@Timeout(180s) en el @BeforeAll `arrancar()` (presupuesto del arranque del broker).
+
+## Despues del fix — corrida en frio (imagen quitada otra vez)
+$ docker rmi apache/kafka:3.8.1 ; docker images -q apache/kafka:3.8.1 | wc -l   -> 0
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks
+BUILD SUCCESSFUL in 47s
+<testsuite name="bo.aportaya.plataforma.mensajeria.ColaMuertaSinAutoCreateKafkaTest" tests="1" skipped="0" failures="0" errors="0" time="23.435">
+  caso: "R12-01: sin auto-create · con la DLT creada el de atras se procesa; sin ella la traba es VISIBLE (verificador + metrica) y se destraba al crearla" time=11.0
+
+# Corrida tibia posterior: INTERRUMPIDA por orden de parada de la orquestadora (no se cuenta).
