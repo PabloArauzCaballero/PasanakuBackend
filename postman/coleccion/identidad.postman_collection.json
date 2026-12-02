@@ -3551,7 +3551,7 @@
             }
           ]
         },
-        "description": "## Actualizar roles de un usuario interno con motivo (CU-08) — DEPRECADO\n\nDEPRECADO desde 2026-11-24 (GU-05): reemplazado por asignarRolDeOperador y revocarAsignacionDeRol, que llevan ambito, vigencia, justificacion y step-up. Se mantiene compatible mientras el backoffice migra (lote D); se retira cuando ningun cliente lo llame. Desde GU-06 aplica la DIFERENCIA: los roles que siguen conservan quien y cuando los otorgo, solo se revocan los que salen (con el motivo) y solo se asignan como GLOBAL los que entran; las sesiones se cierran solo si se quito algun rol. Nadie cambia sus propios roles y nunca deja la plataforma sin administrador de accesos.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `asignarRolesUsuarioInterno` |\n| **Ruta** | `PUT /api/v1/usuarios-internos/{id}/roles` |\n| **Permiso** | `USUARIOS_INTERNOS_GESTIONAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU08-08` | Rol no asignable |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Actualizar roles de un usuario interno con motivo (CU-08) — DEPRECADO\n\nDEPRECADO desde 2026-11-24 (GU-05): reemplazado por asignarRolDeOperador y revocarAsignacionDeRol, que llevan ambito, vigencia, justificacion y step-up. Se mantiene compatible mientras el backoffice migra (lote D); se retira cuando ningun cliente lo llame. Desde GU-06 aplica la DIFERENCIA: los roles que siguen conservan quien y cuando los otorgo, solo se revocan los que salen (con el motivo) y solo se asignan como GLOBAL los que entran; las sesiones se cierran solo si se quito algun rol. Nadie cambia sus propios roles y nunca deja la plataforma sin administrador de accesos.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `asignarRolesUsuarioInterno` |\n| **Ruta** | `PUT /api/v1/usuarios-internos/{id}/roles` |\n| **Permiso** | `USUARIOS_INTERNOS_GESTIONAR` |\n| **Respuestas** | `410`, `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU08-16` | Operacion retirada |\n| `AP-CU08-08` | Rol no asignable |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"roles\": [\n    \"roles-de-prueba\"\n  ],\n  \"motivo\": \"motivo-de-prueba\"\n}",
@@ -3570,7 +3570,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 410, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
