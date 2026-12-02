@@ -110,7 +110,8 @@ class CU80Test extends BaseDeNotificaciones {
                         "SELECT count(*)::int FROM notificaciones.bandeja_entrada WHERE notificacion_id = ?",
                         primera.notificacionId()))
                 .isEqualTo(1);
-        assertThat(contar("SELECT count(*)::int FROM notificaciones.cola_envio")).isEqualTo(1);
+        assertThat(contar("SELECT count(*)::int FROM notificaciones.cola_envio"))
+                .isEqualTo(1);
     }
 
     @Test

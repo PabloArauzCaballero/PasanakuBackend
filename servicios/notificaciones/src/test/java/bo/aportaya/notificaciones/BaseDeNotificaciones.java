@@ -2,12 +2,12 @@ package bo.aportaya.notificaciones;
 
 import bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo;
 import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion;
-import bo.aportaya.notificaciones.aplicacion.DespachoDeAviso;
-import bo.aportaya.notificaciones.aplicacion.EncoladoDeEnvio;
 import bo.aportaya.notificaciones.aplicacion.CU81ProgramarRecordatorios;
 import bo.aportaya.notificaciones.aplicacion.CU82ProcesarRespuesta;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.AdaptadorMensajeria;
+import bo.aportaya.notificaciones.aplicacion.DespachoDeAviso;
+import bo.aportaya.notificaciones.aplicacion.EncoladoDeEnvio;
 import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.dominio.VentanaDeEnvio;
 import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio;
@@ -71,6 +71,7 @@ abstract class BaseDeNotificaciones {
         final List<String> enviados = new ArrayList<>();
         /** La clave de idempotencia con que salio cada envio, en el mismo orden que {@link #enviados}. */
         final List<String> claves = new ArrayList<>();
+
         Set<String> proveedoresQueFallan = Set.of();
 
         @Override

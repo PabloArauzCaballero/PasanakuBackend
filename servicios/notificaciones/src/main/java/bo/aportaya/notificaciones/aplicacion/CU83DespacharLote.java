@@ -17,13 +17,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Function;
 import org.jooq.DSLContext;
-import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -130,8 +130,8 @@ public class CU83DespacharLote {
         if (item.intentos() >= item.maxIntentos()) {
             // Ya se gastaron todos sin que ninguno quedara registrado (marcas fallidas, caidas del proceso): no se
             // manda otra vez, se deja donde alguien mira.
-            return enTransaccion(ctx, dsl -> aColaMuerta(dsl, item, null, "AGOTADOS_LOS_REINTENTOS", item.intentos(),
-                    ahora, ctx));
+            return enTransaccion(
+                    ctx, dsl -> aColaMuerta(dsl, item, null, "AGOTADOS_LOS_REINTENTOS", item.intentos(), ahora, ctx));
         }
 
         // Quien ya fallo para este envio no se vuelve a intentar en la misma
@@ -165,9 +165,13 @@ public class CU83DespacharLote {
         } catch (RuntimeException alMarcar) {
             // Solo se deshizo este envio. Vuelve a la cola sin tocar envio_notificacion (que puede ser justo lo que
             // no se deja escribir); el intento ya esta contado, asi que no vuelve para siempre.
-            LOG.warn("CU-83: no se pudo registrar el resultado del envio {} (intento {}); vuelve a la cola",
-                    item.envioId(), intento, alMarcar);
-            OffsetDateTime proximo = ahora.plus(EsperaDeReintento.para(item.envioId().toString(), intento, techoDeEspera));
+            LOG.warn(
+                    "CU-83: no se pudo registrar el resultado del envio {} (intento {}); vuelve a la cola",
+                    item.envioId(),
+                    intento,
+                    alMarcar);
+            OffsetDateTime proximo =
+                    ahora.plus(EsperaDeReintento.para(item.envioId().toString(), intento, techoDeEspera));
             try {
                 enTransaccion(ctx, dsl -> {
                     envios.liberar(dsl, item.colaId(), proximo);

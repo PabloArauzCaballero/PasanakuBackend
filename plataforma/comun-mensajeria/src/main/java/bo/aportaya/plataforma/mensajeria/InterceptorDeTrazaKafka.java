@@ -46,8 +46,7 @@ public class InterceptorDeTrazaKafka implements RecordInterceptor<Object, Object
     }
 
     @Override
-    public void failure(
-            ConsumerRecord<Object, Object> record, Exception exception, Consumer<Object, Object> consumer) {
+    public void failure(ConsumerRecord<Object, Object> record, Exception exception, Consumer<Object, Object> consumer) {
         MDC.remove(CLAVE_TRAZA);
         MDC.remove(CLAVE_CORRELATION);
     }

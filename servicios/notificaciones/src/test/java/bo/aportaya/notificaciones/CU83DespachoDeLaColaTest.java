@@ -17,14 +17,14 @@ import org.springframework.scheduling.annotation.Scheduled;
 class CU83DespachoDeLaColaTest extends BaseDeNotificaciones {
 
     @Test
-    @DisplayName("concurrencia: el trabajo de despacho es programado, con un solo dueño entre réplicas (ShedLock) y apagado salvo que se encienda")
+    @DisplayName(
+            "concurrencia: el trabajo de despacho es programado, con un solo dueño entre réplicas (ShedLock) y apagado salvo que se encienda")
     void esUnTrabajoProgramadoConCandado() throws NoSuchMethodException {
         Method despachar = DespachoDeLaCola.class.getMethod("despachar");
 
         assertThat(despachar.getAnnotation(Scheduled.class).fixedDelayString())
                 .isEqualTo("${aportaya.envios.despacho.intervalo}");
-        assertThat(despachar.getAnnotation(SchedulerLock.class).name())
-                .isEqualTo("notificaciones.cola-envio.despacho");
+        assertThat(despachar.getAnnotation(SchedulerLock.class).name()).isEqualTo("notificaciones.cola-envio.despacho");
         ConditionalOnProperty encendido = DespachoDeLaCola.class.getAnnotation(ConditionalOnProperty.class);
         assertThat(encendido.name()).containsExactly("aportaya.envios.despacho.habilitado");
         assertThat(encendido.havingValue()).isEqualTo("true");

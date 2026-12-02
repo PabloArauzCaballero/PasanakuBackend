@@ -90,8 +90,8 @@ class ColaMuertaKafkaTest {
     private static ApplicationContextRunner contexto() {
         return new ApplicationContextRunner()
                 // Lo que tiene cada servicio real (SpringApplication): sin esto, @Value Duration no se convierte.
-                .withInitializer(c -> c.getBeanFactory()
-                        .setConversionService(ApplicationConversionService.getSharedInstance()))
+                .withInitializer(
+                        c -> c.getBeanFactory().setConversionService(ApplicationConversionService.getSharedInstance()))
                 .withConfiguration(AutoConfigurations.of(KafkaAutoConfiguration.class, ConfiguracionMensajeria.class))
                 .withUserConfiguration(Escucha.class)
                 .withPropertyValues(
@@ -115,11 +115,16 @@ class ColaMuertaKafkaTest {
     /** Lee la DLT con un consumidor aparte, real; espera hasta encontrar un mensaje o vencer. */
     private static List<ConsumerRecord<String, String>> leerColaMuerta(String topico) {
         var propiedades = Map.<String, Object>of(
-                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, BaseDePrueba.kafka().getBootstrapServers(),
-                ConsumerConfig.GROUP_ID_CONFIG, "lector-" + UUID.randomUUID(),
-                ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest",
-                ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class,
-                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,
+                BaseDePrueba.kafka().getBootstrapServers(),
+                ConsumerConfig.GROUP_ID_CONFIG,
+                "lector-" + UUID.randomUUID(),
+                ConsumerConfig.AUTO_OFFSET_RESET_CONFIG,
+                "earliest",
+                ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
+                StringDeserializer.class,
+                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
+                StringDeserializer.class);
         List<ConsumerRecord<String, String>> leidos = new ArrayList<>();
         try (var consumidor = new KafkaConsumer<String, String>(propiedades)) {
             consumidor.subscribe(List.of(topico + ConfiguracionMensajeria.SUFIJO_COLA_MUERTA));
@@ -137,7 +142,8 @@ class ColaMuertaKafkaTest {
     }
 
     @Test
-    @DisplayName("B-13: Dado un consumidor que falla siempre · Cuando se agotan los reintentos con tope · Entonces el mensaje llega a <topico>.DLT con su trace_id")
+    @DisplayName(
+            "B-13: Dado un consumidor que falla siempre · Cuando se agotan los reintentos con tope · Entonces el mensaje llega a <topico>.DLT con su trace_id")
     void elMensajeFallidoLlegaALaColaMuerta() {
         contexto().run(ctx -> {
             assertThat(ctx).hasNotFailed();
@@ -159,7 +165,8 @@ class ColaMuertaKafkaTest {
     }
 
     @Test
-    @DisplayName("B-13: Dado un mensaje ilegible (IllegalArgumentException) · Cuando el consumidor lo rechaza · Entonces va a la DLT sin reintentos")
+    @DisplayName(
+            "B-13: Dado un mensaje ilegible (IllegalArgumentException) · Cuando el consumidor lo rechaza · Entonces va a la DLT sin reintentos")
     void loIlegibleNoSeReintenta() {
         contexto().run(ctx -> {
             assertThat(ctx).hasNotFailed();

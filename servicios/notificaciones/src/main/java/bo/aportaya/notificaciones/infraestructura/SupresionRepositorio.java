@@ -40,7 +40,9 @@ public class SupresionRepositorio {
                 .on(DSL.field("c.identificador").eq(DSL.field("s.identificador")))
                 .where(DSL.field("c.usuario_id", UUID.class).eq(usuarioId))
                 .and(DSL.field("s.activa", Boolean.class).isTrue())
-                .and(DSL.field("s.categoria").eq(categoria).or(DSL.field("s.categoria").eq("TODAS"))));
+                .and(DSL.field("s.categoria")
+                        .eq(categoria)
+                        .or(DSL.field("s.categoria").eq("TODAS"))));
     }
 
     public UUID suprimir(

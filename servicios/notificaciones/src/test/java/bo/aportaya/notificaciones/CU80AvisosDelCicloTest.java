@@ -42,7 +42,8 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
             raiz = raiz.getParent();
         }
         String semilla = Files.readString(raiz.resolve("sql/60_semillas/15-eventos-y-plantillas.sql"));
-        try (Connection c = BaseDePrueba.conexion(); var sentencia = c.createStatement()) {
+        try (Connection c = BaseDePrueba.conexion();
+                var sentencia = c.createStatement()) {
             sentencia.execute("SET search_path TO notificaciones, public");
             sentencia.execute(semilla);
         }
@@ -53,11 +54,13 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
     @AfterEach
     void limpiar() {
         fixtura.limpiar();
-        dslFixtura.execute("DELETE FROM notificaciones.evento_consumido WHERE consumidor LIKE 'notificaciones.aporte_%'");
+        dslFixtura.execute(
+                "DELETE FROM notificaciones.evento_consumido WHERE consumidor LIKE 'notificaciones.aporte_%'");
     }
 
     private static ContextoSesion sistema() {
-        return ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
     }
 
     /** Con el rol y los privilegios de produccion, en su transaccion. */
@@ -89,7 +92,8 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("rls: Dado un aporte cobrado y luego aplicado por el mayor · Cuando notificaciones consume los dos · Entonces hay UN envio IN_APP en cola_envio con el texto aprobado y una sola fila de bandeja")
+    @DisplayName(
+            "rls: Dado un aporte cobrado y luego aplicado por el mayor · Cuando notificaciones consume los dos · Entonces hay UN envio IN_APP en cola_envio con el texto aprobado y una sola fila de bandeja")
     void unAporteAplicadoDejaUnAvisoEnLaCola() {
         UUID usuario = fixtura.usuario();
         UUID pago = UUID.randomUUID();
@@ -110,7 +114,8 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
                 .isEqualTo(1);
         // El texto es el de la version aprobada (es-BO), con el importe CON su moneda y el pago como comprobante; lo
         // que el evento no trae se ve como «(sin dato)» (decision D-1), nunca inventado.
-        assertThat(texto("SELECT contenido_enviado FROM notificaciones.envio_notificacion WHERE clave_idempotencia = ?",
+        assertThat(texto(
+                        "SELECT contenido_enviado FROM notificaciones.envio_notificacion WHERE clave_idempotencia = ?",
                         "APORTE_ACREDITADO:" + pago + ":IN_APP"))
                 .isEqualTo("Registramos tu aporte de 500.00 BOB al grupo (sin dato), período (sin dato). Comprobante "
                         + pago + ".");
@@ -125,7 +130,8 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("duplicado: Dado el mismo cobrado y el mismo aplicado dos veces, y un aplicado re-emitido con otro id · Cuando se consumen · Entonces sigue habiendo UN envio en la cola")
+    @DisplayName(
+            "duplicado: Dado el mismo cobrado y el mismo aplicado dos veces, y un aplicado re-emitido con otro id · Cuando se consumen · Entonces sigue habiendo UN envio en la cola")
     void elMismoEventoDosVecesDejaUnSoloAviso() {
         UUID usuario = fixtura.usuario();
         UUID pago = UUID.randomUUID();
@@ -149,7 +155,8 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("limite: Dado el aplicado ANTES que el cobrado · Cuando llega · Entonces se rechaza para reintento sin marcarse consumido, y al llegar el cobrado el reintento deja UN aviso")
+    @DisplayName(
+            "limite: Dado el aplicado ANTES que el cobrado · Cuando llega · Entonces se rechaza para reintento sin marcarse consumido, y al llegar el cobrado el reintento deja UN aviso")
     void elAplicadoAntesQueElCobradoSeReintenta() {
         UUID usuario = fixtura.usuario();
         UUID pago = UUID.randomUUID();
@@ -163,20 +170,22 @@ class CU80AvisosDelCicloTest extends BaseDeNotificaciones {
         assertThat(aplicar(aplicado, pago)).isEqualTo(Resultado.CONFIRMADO);
 
         assertThat(enCola(pago)).isEqualTo(1);
-        assertThat(texto("SELECT contenido_enviado FROM notificaciones.envio_notificacion WHERE clave_idempotencia = ?",
+        assertThat(texto(
+                        "SELECT contenido_enviado FROM notificaciones.envio_notificacion WHERE clave_idempotencia = ?",
                         "APORTE_ACREDITADO:" + pago + ":IN_APP"))
                 .startsWith("Registramos tu aporte de 0.01 BOB ");
     }
 
     @Test
-    @DisplayName("invalido: Dado un aporte cobrado que el mayor NO aplico (sin saldo) · Cuando llega aporte_no_aplicado · Entonces no sale ningun aviso de acreditado")
+    @DisplayName(
+            "invalido: Dado un aporte cobrado que el mayor NO aplico (sin saldo) · Cuando llega aporte_no_aplicado · Entonces no sale ningun aviso de acreditado")
     void unAporteNoAplicadoNoAvisaAcreditado() {
         UUID usuario = fixtura.usuario();
         UUID pago = UUID.randomUUID();
         cobrar(UUID.randomUUID(), pago, usuario, "500.00");
 
-        Resultado r = comoServicio(() -> avisosDelCiclo.alNoAplicarAporte(
-                new AporteAplicado(UUID.randomUUID(), pago), sistema()));
+        Resultado r = comoServicio(
+                () -> avisosDelCiclo.alNoAplicarAporte(new AporteAplicado(UUID.randomUUID(), pago), sistema()));
 
         assertThat(r).isEqualTo(Resultado.CANCELADO);
         assertThat(enCola(pago)).isZero();

@@ -128,7 +128,9 @@ public class EnvioRepositorio {
             return;
         }
         dsl.update(DSL.table(DSL.name("notificaciones", "cola_envio")))
-                .set(DSL.field("intentos", Short.class), DSL.field("intentos", Short.class).plus(1))
+                .set(
+                        DSL.field("intentos", Short.class),
+                        DSL.field("intentos", Short.class).plus(1))
                 .set(DSL.field("bloqueada_hasta", OffsetDateTime.class), hasta)
                 .where(DSL.field("id", UUID.class).in(colaIds))
                 .execute();

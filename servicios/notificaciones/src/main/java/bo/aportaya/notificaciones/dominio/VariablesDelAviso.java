@@ -23,9 +23,13 @@ public final class VariablesDelAviso {
     /** {@code APORTE_ACREDITADO_*}: {@code monto, grupo, periodo, comprobante}. */
     public static Map<String, String> aporteAcreditado(BigDecimal monto, String moneda, UUID pagoId) {
         return Map.of(
-                "monto", monto.toPlainString() + " " + moneda,
-                "grupo", SIN_DATO,
-                "periodo", SIN_DATO,
-                "comprobante", pagoId.toString());
+                "monto",
+                monto.toPlainString() + " " + moneda,
+                "grupo",
+                SIN_DATO,
+                "periodo",
+                SIN_DATO,
+                "comprobante",
+                pagoId.toString());
     }
 }
