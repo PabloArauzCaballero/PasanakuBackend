@@ -109,8 +109,8 @@
    "paso": "1 Alta y KYC",
    "superficie": "Portal admin",
    "microtarea": "aprobación de KYC en el portal",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H2.S1.M3",
@@ -125,8 +125,8 @@
    "paso": "2 Grupo",
    "superficie": "Portal admin",
    "microtarea": "gestión del grupo en el portal",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H2.S1.M5",
@@ -157,8 +157,8 @@
    "paso": "5 Aporte QR",
    "superficie": "Portal admin",
    "microtarea": "conciliación/estado del aporte en el portal",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   },
   {
    "id": "H2.S1.M9",
@@ -285,14 +285,14 @@
    "paso": "Calidad",
    "superficie": "Portal admin",
    "microtarea": "A-01 invitación: errores por campo, QR TOTP, carga",
-   "estado": "EN CURSO",
-   "hecho": 0
+   "estado": "HECHO",
+   "hecho": 1
   }
  ],
  "meta": [
   {
    "label": "Generado",
-   "value": "2026-12-02 01:15 UTC"
+   "value": "2026-12-02 01:44 UTC"
   },
   {
    "label": "Origen",

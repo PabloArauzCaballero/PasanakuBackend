@@ -42,13 +42,13 @@
 | ID | Paso | Superficie | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|---|---|
 | H2.S1.M1 | 1 Alta y KYC | Móvil | alta y KYC del participante contra backend real | cuenta creada, KYC en revisión | revisora PASS EJEC-3 | EN CURSO |
-| H2.S1.M2 | 1 Alta y KYC | Portal admin | aprobación de KYC en el portal | participante aprobado | revisora PASS EJEC-4 | EN CURSO |
+| H2.S1.M2 | 1 Alta y KYC | Portal admin | aprobación de KYC en el portal | participante aprobado | revisora PASS EJEC-4 | HECHO |
 | H2.S1.M3 | 2 Grupo | Móvil | crear o encontrar el grupo | grupo visible | revisora PASS EJEC-3 | EN CURSO |
-| H2.S1.M4 | 2 Grupo | Portal admin | gestión del grupo en el portal | grupo visible y gestionable | revisora PASS EJEC-4 | EN CURSO |
+| H2.S1.M4 | 2 Grupo | Portal admin | gestión del grupo en el portal | grupo visible y gestionable | revisora PASS EJEC-4 | HECHO |
 | H2.S1.M5 | 3 Unirse | Móvil | unirse y ocupar cupo | cupo ocupado | revisora PASS EJEC-3 | EN CURSO |
 | H2.S1.M6 | 4 Orden por calificación | Móvil | ver el orden de turnos (ya no por sorteo) | turnos visibles | revisora PASS EJEC-3 | EN CURSO |
 | H2.S1.M7 | 5 Aporte QR | Móvil | pagar la cuota con QR simulado | aporte acreditado | revisora PASS EJEC-3 | EN CURSO |
-| H2.S1.M8 | 5 Aporte QR | Portal admin | conciliación/estado del aporte en el portal | aporte visible y cuadrado | revisora PASS EJEC-4 | EN CURSO |
+| H2.S1.M8 | 5 Aporte QR | Portal admin | conciliación/estado del aporte en el portal | aporte visible y cuadrado | revisora PASS EJEC-4 | HECHO |
 | H2.S1.M9 | 6 Entrega | Móvil | M-01 «Cobrar mi turno»: cuenta destino + entrega línea por línea (no existía) | entrega visible con líneas | revisora PASS EJEC-3 | EN CURSO |
 | H2.S1.M10 | 6 Entrega | Portal admin | M-02 autorizar → ejecutar → desembolso (no existía) | entrega ejecutada y desembolso emitido | revisora PASS EJEC-4 | EN CURSO |
 | H2.S1.M11 | Calidad | Móvil | F-01 matriz de capturas grupos/detalle | 3 anchos × 2 temas × 3 estados | revisora PASS EJEC-3 | EN CURSO |
@@ -64,8 +64,7 @@
 | H2.S1.M18 | 5 Aporte QR | Backend | UX-P-02 importe con moneda en contratos de nucleo-financiero + barrido | ningún importe sin moneda en nucleo-financiero | revisora PASS EJEC-7 | HECHO |
 | H2.S1.M19 | 4 Orden por calificación | Backend | R-01 asignar orden por puntaje interno al iniciar (reemplaza sorteo CU-60) | orden congelado, mejor primero, empate por ingreso, sin historial al final | revisora PASS EJEC-9 | EN CURSO |
 | H2.S1.M20 | 4 Orden por calificación | Móvil | R-02 retirar sorteo de la app y mostrar el criterio del orden | sin «sorteo» en la app | revisora PASS EJEC-3 | TODO |
-| H2.S1.M12 | Calidad | Portal admin | A-01 invitación: errores por campo, QR TOTP, carga | capturas miradas | revisora PASS EJEC-4 | EN CURSO |
-
+| H2.S1.M12 | Calidad | Portal admin | A-01 invitación: errores por campo, QR TOTP, carga | capturas miradas | revisora PASS EJEC-4 | HECHO |
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
