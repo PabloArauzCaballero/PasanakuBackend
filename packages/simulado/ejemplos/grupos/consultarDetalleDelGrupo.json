@@ -28,7 +28,7 @@
         },
         "sorteo": {
           "sorteoId": "3cb61c00-252a-4dc4-899c-e1c461e119c4",
-          "estado": "COMPROMETIDO"
+          "estado": "REVELADO"
         },
         "ordenDeCobro": {
           "criterio": "CALIFICACION",
@@ -89,7 +89,7 @@
         },
         "sorteo": {
           "sorteoId": "3cb61c00-252a-4dc4-899c-e1c461e119c4",
-          "estado": "COMPROMETIDO"
+          "estado": "REVELADO"
         },
         "ordenDeCobro": {
           "criterio": "CALIFICACION",
@@ -130,7 +130,7 @@
         },
         "sorteo": {
           "sorteoId": "3cb61c00-252a-4dc4-899c-e1c461e119c4",
-          "estado": "COMPROMETIDO"
+          "estado": "REVELADO"
         },
         "ordenDeCobro": {
           "criterio": "CALIFICACION",
