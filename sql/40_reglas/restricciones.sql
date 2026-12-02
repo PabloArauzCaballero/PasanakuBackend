@@ -875,6 +875,66 @@ ALTER TABLE organizador.organizador DROP CONSTRAINT IF EXISTS ck_organizador_mon
 ALTER TABLE organizador.organizador
   ADD CONSTRAINT ck_organizador_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
 
+-- R7-26 (EJEC-7b) · el dominio también en las columnas de moneda NOT NULL que la aplicación
+-- convierte con Moneda.valueOf / MonedaEnum.fromValue: un código fuera de BOB/USD hoy da un 500
+-- en una respuesta que exige `moneda`. Con chequeo previo: sobre una base con datos fuera de
+-- dominio, `aplicar` corta con el conteo y la consulta que los lista, en vez de un error genérico.
+DO $chequeo_ck_deuda_participante_moneda$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM garantia.deuda_participante WHERE moneda NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de garantia.deuda_participante con moneda fuera de BOB/USD; no se crea ck_deuda_participante_moneda. Listarlas: SELECT moneda, count(*) FROM garantia.deuda_participante WHERE moneda NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_deuda_participante_moneda$;
+ALTER TABLE garantia.deuda_participante DROP CONSTRAINT IF EXISTS ck_deuda_participante_moneda;
+ALTER TABLE garantia.deuda_participante
+  ADD CONSTRAINT ck_deuda_participante_moneda CHECK (moneda IN ('BOB', 'USD'));
+DO $chequeo_ck_tarifario_moneda_base$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM catalogo.tarifario WHERE moneda_base NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de catalogo.tarifario con moneda_base fuera de BOB/USD; no se crea ck_tarifario_moneda_base. Listarlas: SELECT moneda_base, count(*) FROM catalogo.tarifario WHERE moneda_base NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_tarifario_moneda_base$;
+ALTER TABLE catalogo.tarifario DROP CONSTRAINT IF EXISTS ck_tarifario_moneda_base;
+ALTER TABLE catalogo.tarifario
+  ADD CONSTRAINT ck_tarifario_moneda_base CHECK (moneda_base IN ('BOB', 'USD'));
+DO $chequeo_ck_posicion_inversion_moneda$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM inversiones.posicion_inversion WHERE moneda NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de inversiones.posicion_inversion con moneda fuera de BOB/USD; no se crea ck_posicion_inversion_moneda. Listarlas: SELECT moneda, count(*) FROM inversiones.posicion_inversion WHERE moneda NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_posicion_inversion_moneda$;
+ALTER TABLE inversiones.posicion_inversion DROP CONSTRAINT IF EXISTS ck_posicion_inversion_moneda;
+ALTER TABLE inversiones.posicion_inversion
+  ADD CONSTRAINT ck_posicion_inversion_moneda CHECK (moneda IN ('BOB', 'USD'));
+DO $chequeo_ck_limite_operativo_billetera_moneda$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM catalogo.limite_operativo_billetera WHERE moneda NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de catalogo.limite_operativo_billetera con moneda fuera de BOB/USD; no se crea ck_limite_operativo_billetera_moneda. Listarlas: SELECT moneda, count(*) FROM catalogo.limite_operativo_billetera WHERE moneda NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_limite_operativo_billetera_moneda$;
+ALTER TABLE catalogo.limite_operativo_billetera DROP CONSTRAINT IF EXISTS ck_limite_operativo_billetera_moneda;
+ALTER TABLE catalogo.limite_operativo_billetera
+  ADD CONSTRAINT ck_limite_operativo_billetera_moneda CHECK (moneda IN ('BOB', 'USD'));
+DO $chequeo_ck_transaccion_billetera_moneda$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM nucleo_financiero.transaccion_billetera WHERE moneda NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de nucleo_financiero.transaccion_billetera con moneda fuera de BOB/USD; no se crea ck_transaccion_billetera_moneda. Listarlas: SELECT moneda, count(*) FROM nucleo_financiero.transaccion_billetera WHERE moneda NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_transaccion_billetera_moneda$;
+ALTER TABLE nucleo_financiero.transaccion_billetera DROP CONSTRAINT IF EXISTS ck_transaccion_billetera_moneda;
+ALTER TABLE nucleo_financiero.transaccion_billetera
+  ADD CONSTRAINT ck_transaccion_billetera_moneda CHECK (moneda IN ('BOB', 'USD'));
+
 -- R-BIL-30 · una sola salida por estado (F1.L1.M08). El pago y el reembolso son
 -- append-only (R-AUD-01); su estado cambia agregando una fila de historial. Dos
 -- transiciones simultaneas desde el mismo estado chocan aca, no en un if previo.

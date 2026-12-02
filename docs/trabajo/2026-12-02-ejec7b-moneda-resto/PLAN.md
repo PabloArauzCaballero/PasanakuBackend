@@ -82,3 +82,22 @@ Reglas comunes, mismo patrón que nucleo-financiero 1.6.0:
 **Ejecución:** un servicio a la vez (un solo build de Gradle a la vez, regla 70 + CLAUDE.md). Cada servicio lo
 implementa un subagente con contrato explícito y archivos disjuntos, de a uno; la sesión principal revisa el diff,
 corre la verificación y commitea.
+
+## H3 — REV-7, 5.ª pasada (`claude/mvp-rev7-moneda` @ bcba016a): FAIL semántico, R7-19..R7-27
+**CA:** cada hallazgo corregido con prueba roja → verde, o declarado con su razón; ningún importe con moneda supuesta
+ni sumas de monedas distintas en los caminos señalados; y el REPORTE no afirma «bug corregido» donde solo se cubrieron
+los campos nuevos.
+**DoD:** dirigidas rojo → verde; regresión `--rerun-tasks` de cada servicio tocado; `ci_pasos.sh` «FALLOS: ninguno».
+**Ejecución:** las CHECK compartidas (R7-26) las hace la sesión principal; después, un subagente por servicio y de a uno.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | R7-26 · CHECK de dominio ISO-4217 (`BOB`/`USD`) con chequeo previo de valores fuera de dominio, por `Restricciones.md`, en `deuda_participante.moneda`, `catalogo.tarifario.moneda_base`, `posicion_inversion.moneda`, `catalogo.limite_operativo_billetera.moneda` y `transaccion_billetera.moneda` (R7-05b) | la base rechaza `XYZ`; `aplicar` corta con mensaje si hay datos fuera de dominio | `psql` + `generar_ddl` ×2 + `aplicar.sql` | HECHO (`evidencia/H3-S1-M1-R7-26-checks.txt`: 5 CHECK creadas, semillas OK, XYZ rechazado, 2.ª aplicación exit 0) |
+| H3.S2.M1 | R7-20 + R7-21 · garantía: `montoQueLaLevanta` deja de mezclar (null si hay más de una moneda, `deprecated`); los indicadores de garantía agrupan por moneda, sin `Moneda.BOB` fijo | rojo → verde | regresión de garantía `--rerun-tasks` | TODO |
+| H3.S3.M1 | R7-19 · organizador: un límite nuevo sin moneda sobre una ficha con moneda se rechaza (400 AP-VAL-01), sin heredar | rojo → verde (el test que lo convalidaba se corrige) | regresión de organizador `--rerun-tasks` | TODO |
+| H3.S4.M1 | R7-22 · tarifas: el mes mezclado falla cerrado, sin pérdida silenciosa (queda abierto y deja rastro) y pasa a DECISION_REQUIRED · R7-25: la carrera de `consolidar` se elimina con una sola lectura consistente (o se reproduce y se descarta con prueba concurrente) | dirigidas | regresión de tarifas `--rerun-tasks` | TODO |
+| H3.S5.M1 | R7-23 · inversiones: la moneda de `valorCuota` sale de `valor_cuota.moneda`, y quien escribe `valor_cuota` usa la moneda del producto, no `"BOB"` | rojo → verde | regresión de inversiones `--rerun-tasks` | TODO |
+| H3.S6.M1 | R7-24 · cumplimiento: `reclamo_cliente.moneda` no la escribe ningún camino de producción; se declara y se corrige la descripción del contrato | contrato y REPORTE honestos | `verificar_*` + regresión de cumplimiento | TODO |
+| H3.S7.M1 | R7-27 · CU-14: casos de rechazo de adopción con moneda distinta, cuenta distinta y una línea de más o de menos | 3 PASS | `integrationTest --tests '*CU14ContraAsientoTest'` | TODO |
+| H3.S8.M1 | REPORTE corregido (sin «bug corregido» exagerado) + `ci_pasos.sh` + regresión de nucleo `--rerun-tasks` | todo en verde | `evidencia/H3-*` | TODO |

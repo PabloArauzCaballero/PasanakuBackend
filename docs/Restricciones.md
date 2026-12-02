@@ -433,7 +433,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-26 | Una retención de inversión o de compra del mercado nombra la orden u oferta que la motiva | Trazabilidad | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-27 | El reverso lo pide una persona y lo autoriza otra, cada una desde su token; una sola solicitud viva por transacción | Cuatro ojos reales (R-SEG-04, P-13) | [[CU-14 Reversar una transacción]] |
 | R-BIL-28 | Un reembolso por pago y clave de idempotencia: reintentar la solicitud no crea otra | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-19 Reembolsar un pago y atender una disputa]] |
-| R-BIL-29 | Reembolso, disputa, conciliación, excepción de conciliación, extracto bancario, cierre diario, liquidación de ingresos, entorno de prueba regulado, reclamo de cliente, reporte regulatorio y límite de monto del organizador llevan su moneda ISO-4217 al lado del importe | Ningún importe sin moneda (regla 91.1.2) | [[CU-19 Reembolsar un pago y atender una disputa]] |
+| R-BIL-29 | Reembolso, disputa, conciliación, excepción de conciliación, extracto bancario, cierre diario, liquidación de ingresos, entorno de prueba regulado, reclamo de cliente, reporte regulatorio y límite de monto del organizador llevan su moneda ISO-4217 al lado del importe; y toda columna de moneda que la aplicación convierte a su enumerado está en el dominio BOB/USD (R7-26) | Ningún importe sin moneda (regla 91.1.2) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 | R-BIL-30 | El pago y el reembolso no se editan: su estado vigente es la última fila de su historial append-only, y desde cada estado se sale una sola vez | Hechos de dinero inmutables (regla 91.1.3, R-AUD-01) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 | R-BIL-31 | Un alta de proveedor por clave de idempotencia: reintentar el alta devuelve el mismo proveedor | Idempotencia de las operaciones con efecto (regla 91.1.4, 91.2.4) | [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]] |
 | R-BIL-32 | El bloqueo de saldo por autoridad lo levanta una persona distinta de quien lo registró, cada una desde su token, y al levantarlo vuelve el saldo retenido | Segregación de funciones (R-SEG-04, regla 91.4) | [[CU-17 Bloquear saldo por orden de autoridad]] |
@@ -923,6 +923,61 @@ ALTER TABLE reporte_regulatorio
 -- no tiene moneda con procedencia (regla 97.5.4, DECISION_REQUIRED): no se supone BOB.
 ALTER TABLE organizador.organizador
   ADD CONSTRAINT ck_organizador_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+
+-- R7-26 (EJEC-7b) · el dominio también en las columnas de moneda NOT NULL que la aplicación
+-- convierte con Moneda.valueOf / MonedaEnum.fromValue: un código fuera de BOB/USD hoy da un 500
+-- en una respuesta que exige `moneda`. Con chequeo previo: sobre una base con datos fuera de
+-- dominio, `aplicar` corta con el conteo y la consulta que los lista, en vez de un error genérico.
+DO $chequeo_ck_deuda_participante_moneda$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM garantia.deuda_participante WHERE moneda NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de garantia.deuda_participante con moneda fuera de BOB/USD; no se crea ck_deuda_participante_moneda. Listarlas: SELECT moneda, count(*) FROM garantia.deuda_participante WHERE moneda NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_deuda_participante_moneda$;
+ALTER TABLE garantia.deuda_participante
+  ADD CONSTRAINT ck_deuda_participante_moneda CHECK (moneda IN ('BOB', 'USD'));
+DO $chequeo_ck_tarifario_moneda_base$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM catalogo.tarifario WHERE moneda_base NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de catalogo.tarifario con moneda_base fuera de BOB/USD; no se crea ck_tarifario_moneda_base. Listarlas: SELECT moneda_base, count(*) FROM catalogo.tarifario WHERE moneda_base NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_tarifario_moneda_base$;
+ALTER TABLE catalogo.tarifario
+  ADD CONSTRAINT ck_tarifario_moneda_base CHECK (moneda_base IN ('BOB', 'USD'));
+DO $chequeo_ck_posicion_inversion_moneda$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM inversiones.posicion_inversion WHERE moneda NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de inversiones.posicion_inversion con moneda fuera de BOB/USD; no se crea ck_posicion_inversion_moneda. Listarlas: SELECT moneda, count(*) FROM inversiones.posicion_inversion WHERE moneda NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_posicion_inversion_moneda$;
+ALTER TABLE inversiones.posicion_inversion
+  ADD CONSTRAINT ck_posicion_inversion_moneda CHECK (moneda IN ('BOB', 'USD'));
+DO $chequeo_ck_limite_operativo_billetera_moneda$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM catalogo.limite_operativo_billetera WHERE moneda NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de catalogo.limite_operativo_billetera con moneda fuera de BOB/USD; no se crea ck_limite_operativo_billetera_moneda. Listarlas: SELECT moneda, count(*) FROM catalogo.limite_operativo_billetera WHERE moneda NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_limite_operativo_billetera_moneda$;
+ALTER TABLE catalogo.limite_operativo_billetera
+  ADD CONSTRAINT ck_limite_operativo_billetera_moneda CHECK (moneda IN ('BOB', 'USD'));
+DO $chequeo_ck_transaccion_billetera_moneda$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM nucleo_financiero.transaccion_billetera WHERE moneda NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de nucleo_financiero.transaccion_billetera con moneda fuera de BOB/USD; no se crea ck_transaccion_billetera_moneda. Listarlas: SELECT moneda, count(*) FROM nucleo_financiero.transaccion_billetera WHERE moneda NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_transaccion_billetera_moneda$;
+ALTER TABLE nucleo_financiero.transaccion_billetera
+  ADD CONSTRAINT ck_transaccion_billetera_moneda CHECK (moneda IN ('BOB', 'USD'));
 
 -- R-BIL-30 · una sola salida por estado (F1.L1.M08). El pago y el reembolso son
 -- append-only (R-AUD-01); su estado cambia agregando una fila de historial. Dos
