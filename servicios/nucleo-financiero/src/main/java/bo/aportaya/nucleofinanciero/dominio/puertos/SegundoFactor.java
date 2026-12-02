@@ -25,4 +25,16 @@ public interface SegundoFactor {
      * @param factor lo que el titular presento. Nulo o vacio nunca es valido.
      */
     boolean verificado(UUID usuarioId, String factor);
+
+    /** Una evidencia step-up de OPERADOR que paso todas las comprobaciones sin efecto (EJEC10, B-20). */
+    record EvidenciaDeOperador(UUID jti) {}
+
+    /**
+     * La evidencia step-up de un operador (proposito {@code ADMIN}) para la segunda firma de un retiro, validada SIN
+     * consumirla: el {@code jti} lo consume quien firma, dentro de la transaccion del acto y con el contexto fijado.
+     * Por omision deniega: un adaptador que no la implementa no habilita ninguna firma.
+     */
+    default java.util.Optional<EvidenciaDeOperador> validarDeOperador(UUID usuarioId, String factor) {
+        return java.util.Optional.empty();
+    }
 }

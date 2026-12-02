@@ -1,0 +1,33 @@
+## ANTES (control vaciado = comportamiento de dev, sin step-up en la aprobacion):
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU11AprobacionStepUpTest*"
+CU11AprobacionStepUpTest > LIMITE · la misma evidencia en una segunda orden: AP-CU11-07 (un solo uso) FAILED
+CU11AprobacionStepUpTest > INVALIDO · sin evidencia (fin de la convivencia): AP-CU11-02 y la orden sigue EN_REVISION FAILED
+CU11AprobacionStepUpTest > INVALIDO · evidencia de RETIRO, de otro, firma ajena, otra audiencia o sin MFA: AP-CU11-07 FAILED
+CU11AprobacionStepUpTest > CORRECTO · aprobar con evidencia ADMIN propia: AUTORIZADA y el jti consumido una vez FAILED
+7 tests completed, 4 failed
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+EXIT 1
+
+## DESPUES: ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest (corrida completa) y :servicios:nucleo-financiero:integrationTest --rerun-tasks (tras restaurar)
+test: tests=109 failures+errors=0
+webTest: tests=118 failures+errors=0
+integrationTest: tests=524 failures+errors=0
+CU11AprobacionStepUpTest > LIMITE · la misma evidencia en una segunda orden: AP-CU11-07 (un solo uso) PASSED
+CU11AprobacionStepUpTest > INVALIDO · sin evidencia (fin de la convivencia): AP-CU11-02 y la orden sigue EN_REVISION PASSED
+CU11AprobacionStepUpTest > INVALIDO · el solicitante no se aprueba aunque traiga evidencia valida: AP-CU11-10, nada se gasta PASSED
+CU11AprobacionStepUpTest > CORRECTO · rechazar tambien es una firma: con evidencia valida, RECHAZADA PASSED
+CU11AprobacionStepUpTest > INVALIDO · evidencia de RETIRO, de otro, firma ajena, otra audiencia o sin MFA: AP-CU11-07 PASSED
+CU11AprobacionStepUpTest > CORRECTO · aprobar con evidencia ADMIN propia: AUTORIZADA y el jti consumido una vez PASSED
+CU11AprobacionStepUpTest > LIMITE · reintento con la MISMA clave y sin evidencia nueva: el recibo, sin pedir otra firma PASSED
+CU11ConsultarRetiroTest > INVALIDO · orden inexistente: AP-CU11-16 PASSED
+CU11ConsultarRetiroTest > LIMITE · quien pidio el retiro lo lee (es suyo) pero puedeDecidir=false PASSED
+CU11ConsultarRetiroTest > LIMITE · la cuenta cambio despues del pedido: enfriamiento VIGENTE PASSED
+CU11ConsultarRetiroTest > INVALIDO · otro participante (sin rol privilegiado) no ve la orden ajena: AP-CU11-16 y nada se audita PASSED
+CU11ConsultarRetiroTest > CORRECTO · el aprobador lee la orden con su destino enmascarado y titular; la lectura queda auditada PASSED
+BilleteraAprobacionWebTest$Aprobacion > B-20 · sin evidencia pasada la convivencia: 422 AP-CU11-02 del caso de uso, sin esconderlo PASSED
+BilleteraAprobacionWebTest$Aprobacion > B-20 · la evidenciaMfa del aprobador viaja entera al caso de uso (1.6.0) PASSED
+BilleteraBandejaWebTest > EJEC10 · RETIRO_APROBAR lee el retiro: destino enmascarado, titular, ultimo cambio y enfriamiento VIGENTE; sin documento ni numero completo PASSED
+BilleteraBandejaWebTest > EJEC10 · AUDITORIA_LEER tambien lee; enfriamiento cumplido sale CUMPLIDO PASSED
+BilleteraBandejaWebTest > EJEC10 · retiro inexistente: 404 AP-CU11-16 con el esquema Error PASSED
+BilleteraBandejaWebTest > EJEC10 · retiro por id sin token: 401; participante o BILLETERA_OPERAR: 403; nada llega a la consulta PASSED
+BUILD SUCCESSFUL · EXIT 0

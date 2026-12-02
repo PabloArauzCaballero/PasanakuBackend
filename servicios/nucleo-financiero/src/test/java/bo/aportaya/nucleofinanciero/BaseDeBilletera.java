@@ -132,7 +132,13 @@ abstract class BaseDeBilletera {
                 Reloj.delSistema(),
                 puente,
                 proveedorDeRetiro,
-                metricas);
+                metricas,
+                // Las pruebas heredadas no prueban el step-up del aprobador: corren en convivencia y con un segundo
+                // factor que deniega toda evidencia. Las de B-20 arman el suyo (CU11AprobacionStepUpTest).
+                new bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion(
+                        (usuario, factor) -> false,
+                        new bo.aportaya.nucleofinanciero.infraestructura.EvidenciaMfaConsumidaRepositorio(),
+                        "9999-12-31T00:00:00Z"));
         reconciliacionCU =
                 new bo.aportaya.nucleofinanciero.trabajos.ReconciliacionDeRetiros(proveedorDeRetiro, retiroCU);
         transferenciaCU = new CU12TransferirSaldo(

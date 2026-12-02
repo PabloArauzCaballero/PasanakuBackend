@@ -74,6 +74,8 @@ public class BilleteraController extends RutasDelMercadoDeLaBilletera {
     private final ConsultarSaldo saldos;
     private final ConsultarMovimientosBilletera consultasDeMovimientos;
     private final SesionDeLaPeticion sesion;
+    private final bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiro;
+    private final jakarta.servlet.http.HttpServletRequest peticion;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     public BilleteraController(
@@ -85,7 +87,11 @@ public class BilleteraController extends RutasDelMercadoDeLaBilletera {
             MovimientosDeLaBilletera movimientos,
             ConsultarSaldo saldos,
             ConsultarMovimientosBilletera consultasDeMovimientos,
-            SesionDeLaPeticion sesion) {
+            SesionDeLaPeticion sesion,
+            bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiro,
+            jakarta.servlet.http.HttpServletRequest peticion) {
+        this.consultarRetiro = consultarRetiro;
+        this.peticion = peticion;
         this.fondeo = fondeo;
         this.qr = qr;
         this.cu13 = cu13;
@@ -156,6 +162,17 @@ public class BilleteraController extends RutasDelMercadoDeLaBilletera {
     public ResponseEntity<PaginaRetirosEnRevision> listarRetirosEnRevision(
             Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
         return fondeo.listarRetirosEnRevision(limite, despuesDeFecha, despuesDeId, sesion.actual());
+    }
+
+    // EJEC10 · la orden por id, para la segunda firma: quien aprueba y Auditoria. La lectura se audita (90.2.7).
+    @Override
+    @Permiso("RETIRO_APROBAR")
+    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"AUDITORIA_LEER"})
+    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRetiro> consultarRetiro(
+            UUID ordenId) {
+        Traza.marcarCasoDeUso("CU-11", ordenId.toString());
+        return ResponseEntity.ok(
+                MapeoDeBilletera.retiro(consultarRetiro.ver(ordenId, peticion.getRemoteAddr(), sesion.actual())));
     }
 
     // H3.S2 (ADR-049): RETIRO_APROBAR es la primera defensa (403); la segregacion

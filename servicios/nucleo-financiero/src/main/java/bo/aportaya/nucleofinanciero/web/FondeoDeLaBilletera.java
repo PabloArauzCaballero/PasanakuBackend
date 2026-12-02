@@ -236,9 +236,10 @@ class FondeoDeLaBilletera {
     ResponseEntity<SalidaAprobacionRetiro> aprobarRetiro(
             UUID ordenId, UUID clave, EntradaAprobacionRetiro cuerpo, ContextoSesion ctx) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-11", ordenId.toString());
+        // B-20 (EJEC10): la evidencia step-up del aprobador la valida y la consume el caso de uso, en su transaccion.
         var salida = cuerpo.getDesenlace() == EntradaAprobacionRetiro.DesenlaceEnum.AUTORIZADA
-                ? cu11.aprobar(ordenId, clave.toString(), ctx)
-                : cu11.rechazarRevision(ordenId, cuerpo.getMotivo(), clave.toString(), ctx);
+                ? cu11.aprobar(ordenId, clave.toString(), cuerpo.getEvidenciaMfa(), ctx)
+                : cu11.rechazarRevision(ordenId, cuerpo.getMotivo(), clave.toString(), cuerpo.getEvidenciaMfa(), ctx);
 
         var respuesta = new SalidaAprobacionRetiro();
         respuesta.setOrdenRetiroId(salida.ordenRetiroId());

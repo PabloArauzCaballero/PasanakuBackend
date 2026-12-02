@@ -28,6 +28,7 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 
 final class ResolucionDeRetiro {
+    private final StepUpDeAprobacion stepUp;
     private final Datos datos;
     private final CuentaBilleteraRepositorio cuentas;
     private final OrdenRetiroRepositorio ordenes;
@@ -57,7 +58,9 @@ final class ResolucionDeRetiro {
             Reloj reloj,
             UUID cuentaPuenteDeCustodia,
             Counter retirosAutorizados,
-            Counter retirosRechazados) {
+            Counter retirosRechazados,
+            StepUpDeAprobacion stepUp) {
+        this.stepUp = stepUp;
         this.datos = datos;
         this.cuentas = cuentas;
         this.ordenes = ordenes;
@@ -203,6 +206,12 @@ final class ResolucionDeRetiro {
      */
     public CU11RetirarSaldo.SalidaAprobacion resolverConClave(
             UUID ordenId, String motivo, String clave, ContextoSesion ctx, boolean autorizar) {
+        return resolverConClave(ordenId, motivo, clave, null, ctx, autorizar);
+    }
+
+    /** Con la evidencia step-up del aprobador (B-20): se exige despues del reintento y antes de resolver. */
+    public CU11RetirarSaldo.SalidaAprobacion resolverConClave(
+            UUID ordenId, String motivo, String clave, String evidenciaMfa, ContextoSesion ctx, boolean autorizar) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             String huella = HuellaDePeticion.de(ordenId, autorizar ? "AUTORIZADA" : "RECHAZADA", motivo);
@@ -211,6 +220,7 @@ final class ResolucionDeRetiro {
             if (previa.isPresent()) {
                 return leerRecibo(previa.get());
             }
+            stepUp.exigir(dsl, ctx, ordenId, evidenciaMfa, ahora);
             var salida = resolverDentroDe(dsl, ordenId, ctx, autorizar);
             idempotencia.guardar(
                     dsl, ctx.usuarioId(), OPERACION_APROBAR, clave, huella, 200, escribirRecibo(salida), ahora);
