@@ -1,0 +1,21 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests '*Rev10P25bAtaqueTest' --tests '*Rev10DesconocidoAgotadoTest'   (worktree d555a895; pruebas mias, borradas despues)
+BUILD SUCCESSFUL in 18s   rc=0
+CU18Rev10P25bAtaqueTest       tests="7" skipped="0" failures="0" errors="0"
+REV10-7 update=ERROR: permission denied for table verificacion_cuenta_destino | delete=ERROR: permission denied for table verificacion_cuenta_destino | updateSinRol=ERROR: R-AUD-01: verificacion_cuenta_destino es append-only; corrija con el movimiento inverso
+REV10-7 enRevision=NO_VERIFICADA trasRevision=EN_ENFRIAMIENTO bloqueada24h=true
+REV10-7 titularOperador=ERR:AP-CU18-10
+REV10-7 pingpong bOtraVez=ERR:AP-CU18-15 aRevisaLaDeB=OK:VERIFICADA:true decisiones=3 estado=VERIFICADA
+REV10-7 otroActo=ERR:AP-CU18-09 conMonto=ERR:AP-CU18-09 deOtroOperador=ERR:AP-CU18-09
+REV10-7 mismaClave=[OK:VERIFICADA:false, OK:VERIFICADA:true] otroOperador=ERR:AP-CU18-16 otraDecision=ERR:AP-CU18-16
+REV10-7 reusoJti=ERROR: duplicate key value violates unique constraint "uq_verificacion_cuenta_destino_jti"
+CU28Rev10DesconocidoAgotadoTest (3 respuestas desconocidas)  tests="4" skipped="0" failures="0" errors="0"
+REV10-7 R28 codigo= antes=RETENIDA/1:TIMEOUT anular->ANULACION_PENDIENTE preguntasAlProveedor=1
+REV10-7 R28 codigo=null antes=RETENIDA/1:TIMEOUT anular->ANULACION_PENDIENTE preguntasAlProveedor=1
+REV10-7 R28 codigo=SIN_RESPUESTA antes=RETENIDA/1:TIMEOUT anular->ANULACION_PENDIENTE preguntasAlProveedor=1
+REV10-7 R28-agotado orden=EN_PROCESO intentos=1:TIMEOUT,2:TIMEOUT,3:TIMEOUT entrega=AUTORIZADA eventoRechazo=null segundaOrden=ERR:OrdenVivaExistente:Esa entrega ya tiene una orden de desembolso en curso: una sola orden viva por entrega, con clave de idempotencia única. Para reintentar, usá la misma clave de la primera orden.
+
+$ ./gradlew :servicios:entregas:integrationTest --tests '*Rev10DesconocidoAgotadoTest'   (misma prueba con una 4.a respuesta desconocida: llega al tope INTENTOS_MAXIMOS=3)
+rc=1   tests="4" skipped="0" failures="1"   (la falla es el hallazgo R10-33)
+REV10-7 R28-agotado orden=RECHAZADA intentos=1:TIMEOUT,2:TIMEOUT,3:TIMEOUT,4:TIMEOUT entrega=AUTORIZADA eventoRechazo={"monto": "6000.00", "entregaId": "0e61bb4c-6bd5-41a2-8b03-aa9aefc9dad6", "definitivo": "false", "codigoError": "SIN_RESPUESTA"} segundaOrden=OK:ENVIADA_A_PROVEEDOR:nueva=true:distinta=true
+<failure message="java.lang.AssertionError: Expecting actual: "RECHAZADA" not to be equal to: "RECHAZADA"
+(ids sinteticos de Testcontainers; sin datos de personas)

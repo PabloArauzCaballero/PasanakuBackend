@@ -1,0 +1,160 @@
+package bo.aportaya.entregas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+/**
+ * REV-10, 7.a pasada (revisora independiente) · ataques a P-25b que no cubre la suite de EJEC-10: step-up de otro acto o
+ * con monto sobre la misma cuenta, jti de la decision revisada, UPDATE/DELETE de decisiones por el rol real, la fila
+ * original intacta byte a byte, ping-pong de revisiones, titular-operador revisando, y enfriamiento tras la revision.
+ * Base real, rol real svc_entregas; el emisor de la evidencia es el DOBLE declarado de la suite (regla 65).
+ */
+class CU18Rev10P25bAtaqueTest extends BaseDeVerificacionPorOperador {
+
+    record R(Cuenta c, ContextoSesion a, UUID decision, String jtiDeA) {}
+
+    R rechazadaEnRevision() {
+        Cuenta c = pendiente();
+        ContextoSesion a = operador();
+        String ev = evidencia(a, c.cuentaId());
+        var s = decidir(c.cuentaId(), "RECHAZADA", ev, "r7-" + c.cuentaId(), a);
+        assertThat(reRegistrar(c)).isEqualTo("EN_REVISION");
+        return new R(c, a, s.verificacionId(), ev);
+    }
+
+    String fila(UUID decision) {
+        return dslFixtura.fetchValue(
+                "SELECT md5(row_to_json(v)::text) FROM entregas.verificacion_cuenta_destino v WHERE id = ?", decision)
+                .toString();
+    }
+
+    @Test
+    void stepUpDeOtroActoOConMontoNoSirveParaRevisar() {
+        R r = rechazadaEnRevision();
+        UUID id = r.c().cuentaId();
+        ContextoSesion b = operador();
+        String deOtroActo = emisor.correcta(
+                b.usuarioId(), new EmisorDeEvidenciaDeOperador.Firma("EMITIR_DESEMBOLSO", id, "100.00", "BOB"));
+        String conMonto = emisor.correcta(
+                b.usuarioId(), new EmisorDeEvidenciaDeOperador.Firma("VERIFICAR_CUENTA_DESTINO", id, "0.00", "BOB"));
+        String deOtroOperador = evidencia(operador(), id);
+        String r1 = resultado(() -> decidir(id, "VERIFICADA", deOtroActo, "o1-" + id, b));
+        String r2 = resultado(() -> decidir(id, "VERIFICADA", conMonto, "o2-" + id, b));
+        String r3 = resultado(() -> decidir(id, "VERIFICADA", deOtroOperador, "o3-" + id, b));
+        System.out.println("REV10-7 otroActo=" + r1 + " conMonto=" + r2 + " deOtroOperador=" + r3);
+        assertThat(r1).startsWith("ERR:");
+        assertThat(r2).startsWith("ERR:");
+        assertThat(r3).startsWith("ERR:");
+        assertThat(estado(id)).isEqualTo("EN_REVISION");
+        assertThat(decisiones(id)).isEqualTo(1);
+    }
+
+    @Test
+    void elJtiDeLaDecisionRevisadaNoSeReusa() {
+        R r = rechazadaEnRevision();
+        UUID id = r.c().cuentaId();
+        // El mismo JWT del que rechazo, presentado por el (403 antes) y re-firmado no aplica: probamos el jti en la base.
+        String reuso = rechazaLaBase(
+                """
+                SET LOCAL ROLE svc_entregas;
+                INSERT INTO entregas.verificacion_cuenta_destino
+                    (cuenta_destino_id, verificada_por, decision, motivo, jti, clave_idempotencia, decidida_en, revisa_a_id)
+                SELECT '%s', '%s', 'VERIFICADA', 'reuso de jti', jti, 'jti-%s', now(), '%s'
+                  FROM entregas.verificacion_cuenta_destino WHERE id = '%s'"""
+                        .formatted(id, operador().usuarioId(), id, r.decision(), r.decision()));
+        System.out.println("REV10-7 reusoJti=" + reuso);
+        assertThat(reuso).isNotEmpty();
+        assertThat(decisiones(id)).isEqualTo(1);
+    }
+
+    @Test
+    void lasDecisionesNoSeActualizanNiSeBorran() {
+        R r = rechazadaEnRevision();
+        UUID id = r.c().cuentaId();
+        String antes = fila(r.decision());
+        ContextoSesion b = operador();
+        var rev = decidir(id, "VERIFICADA", evidencia(b, id), "ao-" + id, b);
+        String upd = rechazaLaBase(
+                "SET LOCAL ROLE svc_entregas; UPDATE entregas.verificacion_cuenta_destino SET decision = 'VERIFICADA' WHERE id = '%s'"
+                        .formatted(r.decision()));
+        String del = rechazaLaBase(
+                "SET LOCAL ROLE svc_entregas; DELETE FROM entregas.verificacion_cuenta_destino WHERE id = '%s'"
+                        .formatted(rev.verificacionId()));
+        String updOwner = rechazaLaBase(
+                "UPDATE entregas.verificacion_cuenta_destino SET motivo = 'x' WHERE id = '%s'".formatted(r.decision()));
+        System.out.println("REV10-7 update=" + upd + " | delete=" + del + " | updateSinRol=" + updOwner);
+        assertThat(upd).isNotEmpty();
+        assertThat(del).isNotEmpty();
+        assertThat(updOwner).isNotEmpty();
+        assertThat(fila(r.decision())).isEqualTo(antes);
+        assertThat(decisiones(id)).isEqualTo(2);
+    }
+
+    @Test
+    void pingPongDeRevisiones() {
+        R r = rechazadaEnRevision();
+        UUID id = r.c().cuentaId();
+        ContextoSesion b = operador();
+        decidir(id, "RECHAZADA", evidencia(b, id), "pp1-" + id, b);
+        assertThat(estado(id)).isEqualTo("RECHAZADA");
+        assertThat(reRegistrar(r.c())).isEqualTo("EN_REVISION");
+        String bOtraVez = resultado(() -> decidir(id, "VERIFICADA", evidencia(b, id), "pp2-" + id, b));
+        String aRevisaLaDeB = resultado(() -> decidir(id, "VERIFICADA", evidencia(r.a(), id), "pp3-" + id, r.a()));
+        System.out.println("REV10-7 pingpong bOtraVez=" + bOtraVez + " aRevisaLaDeB=" + aRevisaLaDeB + " decisiones="
+                + decisiones(id) + " estado=" + estado(id));
+        assertThat(bOtraVez).isEqualTo("ERR:AP-CU18-15");
+    }
+
+    @Test
+    void elTitularOperadorNoRevisaSuCuenta() {
+        R r = rechazadaEnRevision();
+        UUID id = r.c().cuentaId();
+        ContextoSesion titularComoOperador = ContextoSesion.de(r.c().titularId(), "BACKOFFICE", operador().traza());
+        String res = resultado(() -> decidir(id, "VERIFICADA", evidencia(titularComoOperador, id), "tt-" + id,
+                titularComoOperador));
+        System.out.println("REV10-7 titularOperador=" + res);
+        assertThat(res).isEqualTo("ERR:AP-CU18-10");
+        assertThat(estado(id)).isEqualTo("EN_REVISION");
+    }
+
+    @Test
+    void revisadaYVerificadaNoCobraEnElActo() {
+        R r = rechazadaEnRevision();
+        UUID id = r.c().cuentaId();
+        String enRevision = dslFixtura.fetchValue("SELECT entregas.fn_des_cuenta_no_apta(?, ?)", id, UUID.randomUUID())
+                .toString();
+        ContextoSesion b = operador();
+        decidir(id, "VERIFICADA", evidencia(b, id), "en-" + id, b);
+        Object trasRevision = dslFixtura.fetchValue("SELECT entregas.fn_des_cuenta_no_apta(?, ?)", id, UUID.randomUUID());
+        Object bloqueada = dslFixtura.fetchValue(
+                "SELECT bloqueada_hasta > now() + interval '23 hours' FROM entregas.cuenta_bancaria_beneficiario WHERE id = ?", id);
+        System.out.println("REV10-7 enRevision=" + enRevision + " trasRevision=" + trasRevision + " bloqueada24h=" + bloqueada);
+        assertThat(enRevision).isEqualTo("NO_VERIFICADA");
+        assertThat(trasRevision).isEqualTo("EN_ENFRIAMIENTO");
+        assertThat(bloqueada).isEqualTo(true);
+    }
+
+    @Test
+    void mismaClaveDeRevisionConcurrenteYDeOtroOperador() throws Exception {
+        R r = rechazadaEnRevision();
+        UUID id = r.c().cuentaId();
+        ContextoSesion b = operador();
+        String eb = evidencia(b, id);
+        var res = carrera(
+                id,
+                () -> resultado(() -> decidir(id, "VERIFICADA", eb, "mk-" + id, b)),
+                () -> resultado(() -> decidir(id, "VERIFICADA", eb, "mk-" + id, b)));
+        ContextoSesion c = operador();
+        String otro = resultado(() -> decidir(id, "VERIFICADA", evidencia(c, id), "mk-" + id, c));
+        String otraDecision = resultado(() -> decidir(id, "RECHAZADA", eb, "mk-" + id, b));
+        System.out.println("REV10-7 mismaClave=" + res + " otroOperador=" + otro + " otraDecision=" + otraDecision);
+        assertThat(res).containsOnly("OK:VERIFICADA:true", "OK:VERIFICADA:false").hasSize(2);
+        assertThat(otro).isEqualTo("ERR:AP-CU18-16");
+        assertThat(otraDecision).isEqualTo("ERR:AP-CU18-16");
+        assertThat(decisiones(id)).isEqualTo(2);
+        assertThat(eventos(id, "entregas.cuenta_destino_verificada")).isEqualTo(1);
+    }
+}

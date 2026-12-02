@@ -1,0 +1,108 @@
+package bo.aportaya.entregas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.entregas.aplicacion.CU28AnularOrden;
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaRespuesta;
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaOrden;
+import bo.aportaya.plataforma.datos.Datos;
+import java.io.IOException;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/**
+ * REV-10, 7.a pasada (revisora independiente) · R10-28 con mis casos de la 6.a (codigo null y SIN_RESPUESTA → TIMEOUT y
+ * ANULACION_PENDIENTE), y el camino que la correccion no toca: el desenlace DESCONOCIDO repetido hasta agotar los
+ * intentos. Base real; el proveedor es un DOBLE declarado (regla 65, P-14).
+ */
+class CU28Rev10DesconocidoAgotadoTest extends EscenarioDeDesembolso {
+
+    static final String MOTIVO = "La cuenta destino dejo de estar verificada con la orden en vuelo";
+    FabricaDeAnulacion.ProveedorDoble proveedor;
+    CU28AnularOrden anulacionCU;
+
+    @BeforeEach
+    void armarAnulacion() {
+        proveedor = new FabricaDeAnulacion.ProveedorDoble();
+        anulacionCU = FabricaDeAnulacion.con(new Datos(dsl), stepUpEnConvivencia, proveedor);
+    }
+
+    String estadoDe(UUID ordenId) {
+        return dslFixtura.fetchValue("SELECT estado FROM entregas.orden_desembolso WHERE id = ?", ordenId).toString();
+    }
+
+    String intentos(UUID ordenId) {
+        return String.valueOf(dslFixtura.fetchValue(
+                "SELECT string_agg(numero_intento || ':' || resultado, ',' ORDER BY numero_intento) FROM entregas.intento_desembolso WHERE orden_desembolso_id = ?",
+                ordenId));
+    }
+
+    void contesta(UUID ordenId, String codigo) {
+        transaccion.execute(t -> desembolsoCU.anotarRespuesta(
+                new EntradaRespuesta(ordenId, arranco(), false, null, codigo, "respuesta del banco"), tesoreria));
+    }
+
+    String anularDesconocido(String codigo, String clave) throws IOException {
+        Caso c = caso(true, true);
+        SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, clave), tesoreria));
+        dslFixtura.execute(
+                "UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'PENDIENTE', verificada_en = NULL WHERE id = ?",
+                c.cuentaId());
+        contesta(o.ordenId(), codigo);
+        String antes = estadoDe(o.ordenId()) + "/" + intentos(o.ordenId());
+        proveedor.noSabe();
+        proveedor.claves.clear();
+        var s = anulacionCU.anular(o.ordenId(), MOTIVO, null, deOperador());
+        System.out.println("REV10-7 R28 codigo=" + codigo + " antes=" + antes + " anular->" + s.estado()
+                + " preguntasAlProveedor=" + proveedor.claves.size());
+        return s.estado();
+    }
+
+    @Test
+    void sinCodigo() throws IOException {
+        assertThat(anularDesconocido(null, "r7-null")).isEqualTo("ANULACION_PENDIENTE");
+    }
+
+    @Test
+    void codigoDesconocido() throws IOException {
+        assertThat(anularDesconocido("SIN_RESPUESTA", "r7-desc")).isEqualTo("ANULACION_PENDIENTE");
+    }
+
+    @Test
+    void codigoVacio() throws IOException {
+        assertThat(anularDesconocido("", "r7-vacio")).isEqualTo("ANULACION_PENDIENTE");
+    }
+
+    /**
+     * Desenlace desconocido tres veces (INTENTOS_MAXIMOS = 3): cada intento pudo pagarse. ¿La orden queda RECHAZADA y
+     * se anuncia "desembolso_rechazado" (que libera el saldo) y se puede emitir otra orden para la misma entrega?
+     */
+    @Test
+    void desconocidoHastaAgotarIntentos() {
+        Caso c = caso(true, true);
+        SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "r7-agota"), tesoreria));
+        contesta(o.ordenId(), null);
+        contesta(o.ordenId(), "SIN_RESPUESTA");
+        contesta(o.ordenId(), null);
+        contesta(o.ordenId(), "SIN_RESPUESTA");
+        String estado = estadoDe(o.ordenId());
+        String filas = intentos(o.ordenId());
+        Object rechazo = dslFixtura.fetchValue(
+                "SELECT payload::text FROM entregas.evento_dominio WHERE tipo = 'entregas.desembolso_rechazado' AND agregado_id = ?",
+                o.ordenId());
+        String entrega = String.valueOf(dslFixtura.fetchValue("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", c.entregaId()));
+        String segunda;
+        try {
+            SalidaOrden o2 = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "r7-agota-2"), tesoreria));
+            segunda = "OK:" + o2.estado() + ":nueva=" + o2.esNueva() + ":distinta=" + !o2.ordenId().equals(o.ordenId());
+        } catch (RuntimeException e) {
+            segunda = "ERR:" + e.getClass().getSimpleName() + ":" + e.getMessage();
+        }
+        System.out.println("REV10-7 R28-agotado orden=" + estado + " intentos=" + filas + " entrega=" + entrega
+                + " eventoRechazo=" + rechazo + " segundaOrden=" + segunda);
+        // Lo esperado de un desenlace desconocido: nunca "rechazada" sin la palabra del proveedor.
+        assertThat(estado).isNotEqualTo("RECHAZADA");
+        assertThat(segunda).startsWith("ERR:");
+    }
+}
