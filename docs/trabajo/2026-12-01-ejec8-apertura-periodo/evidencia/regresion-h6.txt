@@ -1,0 +1,23 @@
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:aportes:integrationTest :servicios:aportes:check
+> Task :servicios:aportes:integrationTest
+> Task :servicios:grupos:integrationTest
+> Task :servicios:aportes:test
+> Task :servicios:aportes:webTest
+> Task :servicios:grupos:test
+> Task :servicios:aportes:jacocoTestCoverageVerification
+> Task :servicios:aportes:spotlessJavaCheck
+> Task :servicios:aportes:testBarrido
+> Task :servicios:grupos:webTest
+> Task :servicios:grupos:jacocoTestCoverageVerification
+> Task :servicios:grupos:spotlessJavaCheck
+> Task :servicios:grupos:testBarrido
+BUILD SUCCESSFUL in 2m 54s
+rc=0
+grupos test: TOTAL tests=128 fallidos=0
+grupos integrationTest: TOTAL tests=349 fallidos=0
+grupos webTest: TOTAL tests=184 fallidos=0
+grupos testBarrido: TOTAL tests=2 fallidos=0
+aportes test: TOTAL tests=85 fallidos=0
+aportes integrationTest: TOTAL tests=186 fallidos=0
+aportes webTest: TOTAL tests=106 fallidos=0
+aportes testBarrido: TOTAL tests=4 fallidos=0

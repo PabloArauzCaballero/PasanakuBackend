@@ -10,7 +10,7 @@
 **DoD:** `yarn playwright test -c playwright.real.config.ts gobierno-completo` PASS + consultas a la base + capturas miradas.
 | ID | Microtarea | Estado |
 |---|---|---|
-| H3.M8.1 | Editar y retirar un rol de riesgo bajo | HECHO |
-| H3.M8.2 | Cuatro ojos: A propone (ALTO), A no puede aprobar (422), B aprueba con su TOTP | HECHO |
-| H3.M8.3 | Registrar y revocar una cuenta de servicio | HECHO |
-| H3.M8.4 | 12 capturas 390/834/1440 × claro/oscuro (pendiente y revocada) | HECHO |
+| H3.S8.M1 | Editar y retirar un rol de riesgo bajo | HECHO |
+| H3.S8.M2 | Cuatro ojos: A propone (ALTO), A no puede aprobar (422), B aprueba con su TOTP | HECHO |
+| H3.S8.M3 | Registrar y revocar una cuenta de servicio | HECHO |
+| H3.S8.M4 | 12 capturas 390/834/1440 × claro/oscuro (pendiente y revocada) | HECHO |

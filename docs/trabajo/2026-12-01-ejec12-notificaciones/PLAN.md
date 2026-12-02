@@ -273,6 +273,29 @@ un oyente (un `groupId`, un contenedor) por tópico, que es lo que la prueba que
 | H9.S5.M1 | Regresión `--rerun-tasks` de `comun-mensajeria` + `notificaciones` | 0 fallos | salida pegada | HECHO (`evidencia/H9-S5-M1-regresion.txt`: 271/0, tres corridas) |
 | H9.S5.M2 | Réplica de CI (`ci_pasos.sh`) | «FALLOS: ninguno» | salida pegada | HECHO (`evidencia/H9-S5-M2-ci-pasos.txt`: 1.ª roja por nombres → 2.ª «FALLOS: ninguno») |
 
+## H10 — Fusión de `origin/claude/nice-mayer-29szbv` en esta rama (integración 17 FAIL por 6 conflictos) — EJEC-12 relevo e, nube 2026-12-02
+**CA:** Dado que `git merge --no-ff` de esta rama sobre nice-mayer da CONFLICT en 6 archivos de notificaciones, cuando se
+fusiona nice-mayer DENTRO de esta rama (sin rebase) y se resuelve cada conflicto conservando el comportamiento de ambos
+lados (EJEC-9 R9-07/R9-09 y lo integrado por EJEC-13/14/16/17; y R12-18/20/21 y B-42/B-58 de esta rama), entonces el
+merge inverso (esta rama sobre nice-mayer) no tiene conflictos y la regresión queda en verde.
+**DoD:** merge commit empujado sin force; regresión `--rerun-tasks` de `notificaciones` + `comun-mensajeria` 0 fallos;
+`ColaMuertaSinAutoCreateKafkaTest` 5/5 con `--rerun-tasks`; `ci_pasos.sh` sin fallos; esquema ×2 sin deriva;
+`git merge-tree` simulado de esta rama sobre nice-mayer sin conflictos. **Estado:** EN CURSO
+
+### H10.S1 — Resolución
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H10.S1.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv`; resolver cada archivo en conflicto conservando ambos lados; `docs/trabajo/2026-12-01-mvp-ciclo-central/*` gana nice-mayer | 0 marcadores de conflicto; compila | `git diff --check` + `./gradlew :servicios:notificaciones:compileJava :servicios:notificaciones:compileTestJava :servicios:notificaciones:compileIntegrationTestJava` exit 0 | HECHO (`evidencia/H10-S1-M1-merge-y-compilacion.txt`: 0 marcadores, BUILD SUCCESSFUL) |
+| H10.S1.M2 | Merge inverso simulado: esta rama sobre nice-mayer | 0 conflictos | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` exit 0 | TODO |
+
+### H10.S2 — Verificación
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H10.S2.M1 | Regresión `notificaciones` + `comun-mensajeria` | 0 fallos | `./gradlew :plataforma:comun-mensajeria:test :servicios:notificaciones:test :servicios:notificaciones:integrationTest --rerun-tasks` | TODO |
+| H10.S2.M2 | `ColaMuertaSinAutoCreateKafkaTest` cinco veces | 5/5 verdes | bucle de 5 × `--rerun-tasks` | TODO |
+| H10.S2.M3 | Réplica de CI | «FALLOS: ninguno» | `scripts/ci_pasos.sh` | TODO |
+| H10.S2.M4 | Esquema ×2 sin deriva | 2.ª corrida sin cambios, deriva 0 | `psql -f sql/aplicar.sql` dos veces | HECHO (`evidencia/H10-S2-M4-esquema-x2.txt`: exit 0 ×2, 463 tablas) |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

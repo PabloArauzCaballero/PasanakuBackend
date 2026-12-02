@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 1.0.0
+  version: 1.1.0
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -516,8 +516,13 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDesafioDeStepUp' }
+        '403':
+          description: proposito ADMIN sin sesion de operador
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-          # AP-CU04-06 FACTOR_NO_ENROLADO
+          # AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-12 ATADURA_INVALIDA (step-up v2)
 
   /sesiones/desafios/{desafioId}/verificacion:
     post:
@@ -1221,7 +1226,12 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaAsignarRolesUsuarioInterno' }
+      # EJEC2 R2-01 (2026-12-02): RETIRADA. Cambiaba roles sin step-up; responde 410 AP-CU08-16 sin efecto. El 200 queda
+      # declarado solo por compatibilidad del contrato y de los catalogos generados hasta el retiro completo (B-05).
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU08-16 OPERACION_RETIRADA: usar asignarRolDeOperador / revocarAsignacionDeRol (con step-up)
         '200':
           description: Roles actualizados
           content:
@@ -2492,9 +2502,64 @@ components:
     EntradaDesafioDeStepUp:
       type: object
       additionalProperties: false
+      description: >-
+        Step-up v1: solo `proposito`. Step-up v2 (contrato step-up-jwt.md §v2, desde 1.1.0): una firma de
+        operador (`proposito: ADMIN`) se ata a un acto con `audiencia`, `acto`, `recurso`, `monto` y `moneda`,
+        los cinco juntos (en un acto de gobierno de identidad, `audiencia: aportaya-identidad`, sin monto ni
+        moneda y con recurso salvo en las altas); identidad los firma tal cual en la evidencia y el consumidor los compara contra su
+        pedido real. Un conjunto a medias, un acto de otra audiencia o un monto mal formado responde 422
+        AP-CU04-12. `proposito: ADMIN` exige sesion de operador (403 AP-SEG-01 en otro caso).
       required: [proposito]
+      example:
+        proposito: RETIRO
       properties:
         proposito: { type: string, enum: [RETIRO, CAMBIO_CUENTA, ADMIN] }
+        audiencia:
+          type: string
+          enum: [aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad]
+          description: El servicio que ejecuta el acto (aud de la evidencia). aportaya-identidad para los actos de gobierno de identidad (R10-15).
+        acto:
+          type: string
+          enum:
+            - AUTORIZAR_ENTREGA
+            - EMITIR_DESEMBOLSO
+            - ANULAR_DESEMBOLSO
+            - APROBAR_RETIRO
+            - RECHAZAR_RETIRO
+            - CREAR_ROL
+            - EDITAR_ROL
+            - RETIRAR_ROL
+            - APROBAR_SOLICITUD_DE_ROL
+            - RECHAZAR_SOLICITUD_DE_ROL
+            - ASIGNAR_ROL
+            - REVOCAR_ASIGNACION
+            - DAR_DE_BAJA_OPERADOR
+            - CREAR_USUARIO_INTERNO
+            - ACTUALIZAR_USUARIO_INTERNO
+            - DESBLOQUEAR_USUARIO_INTERNO
+            - REGISTRAR_CUENTA_DE_SERVICIO
+            - ROTAR_CUENTA_DE_SERVICIO
+            - REVOCAR_CUENTA_DE_SERVICIO
+            - APROBAR_RECUPERACION
+            - REVELAR_DATO_DE_PARTICIPANTE
+            - DECIDIR_MEDIDA
+            - RESOLVER_MEDIDA
+            - LIBERAR_ENTREGA_DE_MEDIDA
+          description: >-
+            AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO y ANULAR_DESEMBOLSO (recurso = la entrega, monto = el de la orden) van
+            con aportaya-entregas; APROBAR_RETIRO y RECHAZAR_RETIRO con
+            aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni
+            moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO).
+        recurso:
+          type: string
+          format: uuid
+          description: La entrega o la orden de retiro sobre la que se actua.
+        monto:
+          type: string
+          pattern: '^\d{1,12}\.\d{2}$'
+          maxLength: 15
+          description: Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega o monto del retiro).
+        moneda: { type: string, enum: [BOB, USD], description: ISO-4217. }
     SalidaInicioEnrolamientoTotp:
       type: object
       additionalProperties: false
@@ -3451,6 +3516,13 @@ components:
         expedienteId:   { type: string, format: uuid }
 
   responses:
+    Retirada:
+      description: >-
+        La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
+        reintentar). El codigo dice cual.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)
       content:

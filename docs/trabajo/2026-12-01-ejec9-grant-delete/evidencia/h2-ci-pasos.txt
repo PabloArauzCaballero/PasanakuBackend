@@ -1,5 +1,4 @@
-# Réplica de la CI (script de la orquestadora: claude/mvp-ejec7-importe-con-moneda, evidencia/ci_pasos.sh; corrido desde el scratchpad, no versionado en esta rama)
-# árbol commiteado en 280a8233 (solo sin versionar: evidencia/h2-gates-regresion.txt)
+# Réplica de la CI — árbol commiteado en b7b976ce
 $ bash ci_pasos.sh
 === 5 · generar_ddl.py deja diff vacio
 $ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/
@@ -50,7 +49,7 @@ exit=0
 
 === 6i · verificar_narrativas + catalogo de datos al dia
 $ python3 -I scripts/verificar_narrativas.py && python3 -I scripts/test_catalogo_de_datos.py && python3 -I scripts/catalogo_de_datos.py --escribir && git diff --exit-code -- docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
-Ran 13 tests in 0.122s
+Ran 13 tests in 0.130s
 
 OK
 413 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json

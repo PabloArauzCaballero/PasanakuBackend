@@ -118,27 +118,58 @@ public class EnvioRepositorio {
     }
 
     /**
-     * Reserva lo tomado: {@code intentos + 1} y {@code bloqueada_hasta}, en la misma transaccion corta que lo tomo
-     * (CU-83 paso 2). Se confirma ANTES de enviar: si el envio o el registro del resultado fallan despues, el
-     * intento ya quedo contado y la reserva vence sola. Sin esto, un fallo deshacia tambien el contador y el envio
-     * nunca llegaba a cola muerta (R9-02).
+     * Reserva el lote recien tomado: {@code bloqueada_hasta = reservaDelLote}, en la misma transaccion corta que lo
+     * tomo (CU-83 paso 2). No cuenta intentos: el intento se cuenta envio por envio, al reclamarlo justo antes de
+     * mandarlo ({@link #reclamar}). Asi un envio que el lote no llego a procesar no gasta intentos (R9-07).
+     *
+     * <p>{@code reservaDelLote} es tambien la MARCA del lote: {@link #reclamar} solo toma el envio si sigue teniendo
+     * exactamente ese valor, es decir, si ninguna otra replica lo retomo cuando la reserva vencio (R9-09). Se pasa
+     * truncada a microsegundos, que es la precision de {@code timestamptz}, para que la igualdad sea exacta.
      */
-    public void reservar(DSLContext dsl, Collection<UUID> colaIds, OffsetDateTime hasta) {
+    public void reservarLote(DSLContext dsl, Collection<UUID> colaIds, OffsetDateTime reservaDelLote) {
         if (colaIds.isEmpty()) {
             return;
         }
         dsl.update(DSL.table(DSL.name("notificaciones", "cola_envio")))
-                .set(
-                        DSL.field("intentos", Short.class),
-                        DSL.field("intentos", Short.class).plus(1))
-                .set(DSL.field("bloqueada_hasta", OffsetDateTime.class), hasta)
+                .set(DSL.field("bloqueada_hasta", OffsetDateTime.class), reservaDelLote)
                 .where(DSL.field("id", UUID.class).in(colaIds))
                 .execute();
     }
 
     /**
+     * Reclama UN envio del lote justo antes de mandarlo: {@code intentos + 1} y una reserva propia hasta {@code hasta}
+     * (que cubre el tiempo maximo del proveedor). La condicion va en la escritura (regla 96.3.2): si el envio ya no
+     * tiene la marca del lote —otra replica lo tomo porque la reserva vencio—, no se toca y no se manda.
+     *
+     * @return los intentos con este incluido, o vacio si el envio ya no es de este lote
+     */
+    public Optional<Short> reclamar(DSLContext dsl, UUID colaId, OffsetDateTime reservaDelLote, OffsetDateTime hasta) {
+        return dsl.update(DSL.table(DSL.name("notificaciones", "cola_envio")))
+                .set(DSL.field("intentos", Short.class), DSL.field("intentos", Short.class).plus(1))
+                .set(DSL.field("bloqueada_hasta", OffsetDateTime.class), hasta)
+                .where(DSL.field("id", UUID.class).eq(colaId))
+                .and(DSL.field("bloqueada_hasta", OffsetDateTime.class).eq(reservaDelLote))
+                .returning(DSL.field("intentos", Short.class))
+                .fetchOptional()
+                .map(fila -> fila.get("intentos", Short.class));
+    }
+
+    /**
+     * Envios atascados (R9-10): reclamados mas veces que su maximo y todavia en la cola viva. Solo pasa cuando ni la
+     * cola muerta los acepta; no se vuelven a mandar, pero alguien tiene que mirarlos.
+     */
+    public int contarAtascados(DSLContext dsl) {
+        return dsl.fetchCount(
+                DSL.selectOne()
+                        .from(DSL.table(DSL.name("notificaciones", "cola_envio")).as("c"))
+                        .join(DSL.table(DSL.name("notificaciones", "envio_notificacion")).as("e"))
+                        .on(DSL.field("c.envio_id", UUID.class).eq(DSL.field("e.id", UUID.class)))
+                        .where(DSL.field("c.intentos", Short.class).gt(DSL.field("e.max_intentos", Short.class))));
+    }
+
+    /**
      * Devuelve el envio a la cola sin tocar {@code envio_notificacion}: es lo que se puede hacer cuando registrar el
-     * resultado fallo, sea cual sea la causa. El intento ya esta contado (ver {@link #reservar}).
+     * resultado fallo, sea cual sea la causa. El intento ya esta contado (ver {@link #reclamar}).
      */
     public void liberar(DSLContext dsl, UUID colaId, OffsetDateTime disponibleEn) {
         dsl.update(DSL.table(DSL.name("notificaciones", "cola_envio")))
@@ -161,7 +192,7 @@ public class EnvioRepositorio {
     }
 
     public void reprogramar(DSLContext dsl, UUID colaId, UUID envioId, OffsetDateTime proximoIntento, String error) {
-        // El intento de la cola ya lo conto la reserva: aca solo se reprograma y se suelta.
+        // El intento de la cola ya lo conto el reclamo: aca solo se reprograma y se suelta.
         liberar(dsl, colaId, proximoIntento);
         dsl.update(DSL.table(DSL.name("notificaciones", "envio_notificacion")))
                 .set(DSL.field("codigo_error", String.class), error)

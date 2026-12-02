@@ -10,3 +10,8 @@ identidad       test             tests=155 skipped=0 failures=0 errors=0
 identidad       integrationTest  tests=312 skipped=0 failures=0 errors=0
 cumplimiento    test             tests=16 skipped=0 failures=0 errors=0
 cumplimiento    integrationTest  tests=336 skipped=0 failures=0 errors=0
+
+# Re-corrida tras el test de puntajeDe (árbol en b7b976ce)
+$ ./gradlew --continue --rerun-tasks :servicios:transparencia:test :servicios:transparencia:integrationTest   -> gradle EXIT=0
+transparencia   test             tests=27 skipped=0 failures=0 errors=0
+transparencia   integrationTest  tests=155 skipped=0 failures=0 errors=0
