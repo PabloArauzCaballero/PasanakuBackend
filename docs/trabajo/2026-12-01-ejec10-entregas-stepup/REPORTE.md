@@ -1,8 +1,13 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 79 / 80 — 98,8 %.** (H4.S1.M2 A MEDIAS: cliente Dart sin `dart analyze`, no hay SDK.) (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK.) **Atención:** el camino del dinero sigue CERRADO a propósito hasta que grupos publique `titularUsuarioId`, identidad emita la evidencia step-up v2 y Pablo decida el verificador de titularidad (P-25); las cuentas autodeclaradas de antes ya no cobran (R10-14). Corte del step-up: configuración, fecha de Pablo (P-18).
+> **AVANCE: 79 / 80 — 98,8 %.** (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK.) **Trabajo DETENIDO por orden del usuario (2026-12-02), sin trabajo a medias en el código.** **Atención:** el camino del dinero sigue CERRADO a propósito hasta que grupos publique `titularUsuarioId`, identidad emita la evidencia step-up v2 y Pablo decida el verificador de titularidad (P-25); las cuentas autodeclaradas de antes ya no cobran (R10-14). Corte del step-up: configuración, fecha de Pablo (P-18).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
+- **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
+  `ci_pasos.sh` «FALLOS: ninguno»; regresión `--rerun-tasks` en verde — entregas 153/62/96/2 y núcleo 528/112/119/4
+  (integración/unitarias/web/barrido), 0 fallas, 0 omitidas (`evidencia/h13-ci-regresion.txt`). Falta: H4.S1.M2 (`dart
+  analyze`, sin SDK) y lo listado en «Pendiente» (decisiones P-14/P-18/P-25, R10-22 en EJEC-13, carriles de grupos e
+  identidad, pantallas del backoffice, variables de Coolify antes de desplegar). Sin PR ni merge (los abre la orquestadora).
 - Peldaño de evidencia (regla 30), por área:
   - `entregas` (R1, R2, B1–B4, step-up, lecturas): **TESTED** — pruebas dirigidas con PostgreSQL real (Testcontainers) y el
     **rol real** `svc_entregas` (`SET LOCAL ROLE`), rojas antes y verdes después, + `check` (formato, barrido, cobertura).
