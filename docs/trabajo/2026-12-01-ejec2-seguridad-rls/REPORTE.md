@@ -1,6 +1,6 @@
 # Reporte — EJEC2: step-up con contexto RLS, barrido con el rol real, PUT de roles, aviso de acceso y AP-CU08-12
 
-> **AVANCE: 25 / 27 — 92,6 %.** 1 BLOQUEADO (`DECISION_REQUIRED`), 1 DESCARTADO en esta sesión. Sin pruebas en rojo.
+> **AVANCE: 30 / 32 — 93,8 %.** Suites de CI de identidad y notificaciones en verde (local); barrido opcional con `svc_identidad`: 48 en rojo, todos de prueba (clases A/B). 1 BLOQUEADO (`DECISION_REQUIRED`), 1 DESCARTADO en esta sesión (retiro de B-05; el riesgo R2-01 se cerró con 410).
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec2-seguridad-rls` (desde `dev` da44e755). Sin PR.
 - Peldaño de evidencia: **`TESTED`** en identidad y notificaciones (pruebas de integración contra PostgreSQL 16 real
@@ -54,7 +54,28 @@
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H2.S1.M10 | BLOQUEADO — `DECISION_REQUIRED` | Pablo decide el modelo de permisos de `rol_permiso` (DELETE o vigencia); el cambio vive en `sql/` generado, fuera de esta sesión |
-| H3.S1.M2 | DESCARTADO en esta sesión (decisión de la orquestadora: "si B-05 exige tocar apps/, registralo") | Retirar el PUT obliga a regenerar `apps/backoffice/.../operaciones.json`, `flujos.json` y `servicios/auditoria/.../catalogo-operaciones.json` (gate `ci.yml:286-296`). Lo hace una sesión con ese alcance; nadie lo llama hoy |
+| H3.S1.M2 | DESCARTADO en esta sesión (decisión de la orquestadora: "si B-05 exige tocar apps/, registralo") | Retirar el PUT obliga a regenerar `apps/backoffice/.../operaciones.json`, `flujos.json` y `servicios/auditoria/.../catalogo-operaciones.json` (gate `ci.yml:286-296`). Lo hace una sesión con ese alcance; nadie lo llama hoy. **Riesgo R2-01 cerrado aparte con 410** (no depende del retiro). Parche listo: `evidencia/b05-retiro-put-roles.patch` |
+
+## Correcciones de REV-2 (`claude/mvp-rev2-seguridad` @ c161677a, `docs/trabajo/2026-12-01-rev2-seguridad/INFORME.md`)
+
+| ID | Qué se hizo | Comando | Resultado |
+|---|---|---|---|
+| R2-01 (Alta) | `PUT /usuarios-internos/{id}/roles` responde **410 `AP-CU08-16` OPERACION_RETIRADA** sin efecto (`UsuariosInternosController.asignarRolesUsuarioInterno`, patrón `OperacionRetirada` de plataforma). Se eligió 410 y no step-up: agregar `evidenciaMfa` al DTO cambia `operaciones.json` (apps) y el catálogo de auditoría (comprobado); el 410 declarado no cambia ningún catálogo (comprobado). Contrato, Postman y CU-08 actualizados | `./gradlew :servicios:identidad:webTest --tests '*UsuariosInternosControllerWebTest'` | antes: `Status expected:<410> but was:<200>`; después: con `USUARIOS_INTERNOS_GESTIONAR` o `ACCESOS_ADMINISTRAR` → 410 sin invocar el caso de uso; `PARTICIPANTE` → 403; sin sesión → 401 (`evidencia/r2-01-put-roles-410.txt`) |
+| R2-05 (Media) | `CU04TotpConRolRealTest` y `CU69CanjeConRolRealTest` corren SIEMPRE con `svc_identidad` (modo por defecto, el de la CI) | `./gradlew :servicios:identidad:integrationTest --tests '*CU04TotpConRolRealTest' --tests '*CU69CanjeConRolRealTest'` | sin el arreglo (archivos de `dev` da44e755): 2/3 en rojo (`permission denied for table factor_mfa`; rastro `[]` en vez de `CANAL_NO_COINCIDE`); con el arreglo 3/3 (`evidencia/r2-05-ci-protege.txt`) |
+| R2-04 (Media) | Afirmación corregida en "Riesgos residuales"; brecha de plataforma (sin DLQ) registrada con archivo:línea | lectura de `ConfiguracionMensajeria.java:62-64` | no ejercitado con broker |
+| R2-07 (Baja) | Parche del retiro completo de B-05 en `evidencia/b05-retiro-put-roles.patch` (contrato, controlador, caso de uso, repositorio, `RotacionDeRolesInternos`, catálogos de apps y auditoría, Postman, ejemplo del simulador, CU-08; la prueba GU-13 pasa a la ruta vigente en `CU08RolNoAsignableTest`). **No aplicado** | `git apply --check` en esta rama; en un worktree: `check`, `webTest`, integración afectada | `git apply --check: OK`; web 226/0; integración 9/0. Limitación: el caso GU-13 del rol de GRUPO no se migró (solo el de servicio) |
+| R2-06 (Baja) | Registrada: plantilla provisional sembrada `APROBADA` con `vigente_desde 2026-01-01` (anterior a su redacción); el texto ("si no lo reconocés, avisá al oficial de cumplimiento") también llega a los oficiales. Confirmar con producto antes de desplegar (A4) | — | abierta |
+| R2-08 (Baja) | Registrada: `AvisoDeAccesoDeOperador` despacha a cualquier UUID de `destinatarios` (hasta 50) sin verificar que sea operador u oficial; mitigado por texto fijo y `accion` en lista blanca. Falta ACL de escritura del tema solo para identidad (no verificada) o validación contra identidad (regla 98.6.3) | — | abierta |
+| R2-09 (Baja) | Primera línea corregida | — | — |
+| R2-02, R2-03 | **No tocadas** por indicación de la orquestadora: brecha transversal B-08 (GRANT de DELETE en el generador de DDL), otra sesión | — | — |
+
+```text
+$ ./gradlew :servicios:identidad:spotlessCheck :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:integrationTest :servicios:identidad:jacocoTestCoverageVerification --continue
+EXIT=0
+[integrationTest] clases=64 tests=321 failures=0 errors=0 skipped=0
+[test]            clases=21 tests=155 failures=0 errors=0 skipped=0
+[webTest]         clases=35 tests=228 failures=0 errors=0 skipped=0
+```
 
 ## Seguridad (regla 90.6)
 
@@ -63,7 +84,7 @@
 | Acto con step-up que en producción responde 500 (42501) y deja al operador sin poder aprobar una recuperación / revelar / decidir una medida; o, peor, que alguien "arregle" quitando el step-up | `ReglasDeGobierno.java:46`, `CU134ConsultarParticipante.java:142`, `EfectosDeMedida.java:192`: el consumo de la evidencia va dentro de `datos.conContexto` | doble uso de la misma evidencia → AP-CU08-09 / AP-CU134-03; autoaprobación → AP-CU09-09 sin gastar evidencia (`CU09RecuperacionConRolRealTest`, `CU134StepUpConRolRealTest`) | PASS con `svc_identidad` | resolver y liberar comparten el método pero no tienen prueba propia con rol real |
 | Enrolar el TOTP imposible con el rol real (bloquea el alta del operador con factor) | `FactorTotpRepositorio.java:65`: UPDATE de la fila pendiente (pisa el secreto viejo, que deja de servir para confirmar) | `CU04TotpTest` en barrido: código incorrecto, enrolamiento ajeno, confirmación | PASS (0 fallos en barrido 3) | dos inicios concurrentes del mismo usuario pueden dejar dos filas pendientes (igual que antes con DELETE+INSERT) |
 | Intento de canje de una invitación ajena sin rastro (auditoría ciega a un ataque de enumeración de tokens) | `ConsumirInvitacion.java:53`: la búsqueda del token va con `Datos.comoSistema`; la decisión sigue con el contexto de quien canjea y no se devuelve nada de la fila | `CU69AuditoriaDeIntentosTest` (canal ajeno, código incorrecto) en barrido | PASS | `comoSistema` amplía la lectura a esa única consulta; revisión independiente recomendada |
-| Aviso de acceso duplicado o ajeno al contrato | `AvisoDeAccesoDeOperador.java:105` (`evento_consumido` por `event_id`), `:125` (clave `event_id:destinatario`), `:66` (`deV1`: versión, evento, canal); `ConsumidorDeAvisosDeAccesoKafka.java:59,100` (tipo y cabeceras) | mismo `event_id` dos veces → una notificación; v2, SMS, sin destinatarios, >50, sin `event_id`, no JSON → rechazo | PASS (`CU80AvisoDeAccesoTest` con `svc_notificaciones`, `ConsumidorDeAvisosDeAccesoTest`) | un aviso que siempre falla (p. ej. catálogo sin sembrar) se reintenta sin fin: no hay cola muerta para este consumidor |
+| Aviso de acceso duplicado o ajeno al contrato | `AvisoDeAccesoDeOperador.java:105` (`evento_consumido` por `event_id`), `:125` (clave `event_id:destinatario`), `:66` (`deV1`: versión, evento, canal); `ConsumidorDeAvisosDeAccesoKafka.java:59,100` (tipo y cabeceras) | mismo `event_id` dos veces → una notificación; v2, SMS, sin destinatarios, >50, sin `event_id`, no JSON → rechazo | PASS (`CU80AvisoDeAccesoTest` con `svc_notificaciones`, `ConsumidorDeAvisosDeAccesoTest`) | un aviso que falla siempre se descarta tras ~10 s sin cola muerta (R2-04, brecha de plataforma) |
 | Datos personales en el aviso | la carga solo trae UUID; el correo sale de `canal_vinculado`; la plantilla no nombra al afectado ni lleva enlaces | `avisoConCorreoVerificado` verifica el texto renderizado (acción legible, sin `{{`) | PASS | ver "No cubierto": hoy nada de producción llena `canal_vinculado` de los operadores |
 
 ## Datos y esquema (regla 97.7)
@@ -82,13 +103,13 @@
 - Duplicado: PASS (mismo `event_id` dos veces → una notificación por destinatario, una fila en `evento_consumido`).
 - Caída del dependido / traza con `correlationId` a través de los servicios: **no ejercitado** (sin broker).
 - Inconsistencia si falla en el medio: todo el aviso (consumo + notificaciones) es una transacción; si falla, nada queda
-  y Kafka lo reentrega.
+  y Kafka lo reentrega mientras dure la espera de la plataforma (~10 s); después se descarta (R2-04).
 
 ## Evidencia
 Índice de `evidencia/`: `h1-b03-rol-real.txt` · `h2m1-modo-barrido-apagado.txt` · `barrido-identidad.md` (+
 `barrido-1-crudo.txt`, `barrido-2-antes-de-corregir.txt`, `barrido-3-despues.txt`, `clasificar.py`, `resumen.py`) ·
 `h2m3-cu134-rol-real.txt` · `barrido-otros-servicios.md` · `b04-delete-sin-grant.txt` · `deletes.py` ·
-`b05-llamadores.txt` · `b07-ap-cu08-12.txt` · `h4m2-semilla.txt` · `h4-b06-aviso-de-acceso.txt` · `gates.txt`.
+`b05-llamadores.txt` · `r2-01-put-roles-410.txt` · `r2-05-ci-protege.txt` · `b05-retiro-put-roles.patch` · `b07-ap-cu08-12.txt` · `h4m2-semilla.txt` · `h4-b06-aviso-de-acceso.txt` · `gates.txt`.
 
 ```text
 $ ./gradlew :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:integrationTest --continue
@@ -138,7 +159,7 @@ clases=61 tests=316 failures=48   (todos de prueba: clase A 30, clase B 18; ver 
   (`REG_RECLAMO_RECIBIDO_CORREO`, `REG_DESCARGO_HABILITADO_CORREO`, `REG_TARIFARIO_MODIFICADO_CORREO`) pasan de 300 y
   van a fallar con "value too long" cuando CU-80 las use.
 - `ConsumirInvitacion` usa `Datos.comoSistema` para una lectura: merece revisión independiente.
-- El consumidor de avisos reintenta sin fin un mensaje que siempre falla (sin cola muerta).
+- **R2-04 (corrige una afirmación falsa de la versión anterior de este reporte):** el consumidor de avisos NO reintenta indefinidamente. El `DefaultErrorHandler` de la plataforma (`plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:62-64`: `ExponentialBackOff(1000, 2.0)`, `setMaxElapsedTime(10000)`, sin recuperador) reintenta ~10 s y después **descarta** el registro con un log: un aviso inválido o uno válido que falla siempre (catálogo sin sembrar, plantilla rota) **se pierde**, sin cola muerta. Brecha de PLATAFORMA (sin DLQ para ningún consumidor), no tocada: `plataforma/**` está fuera de alcance. Por lectura de la configuración; no ejercitado con broker.
 
 ## Decisiones y ambigüedades
 - A1 (B-03 ya cubierto por #556) — resuelta con evidencia. Confirmar con la orquestadora.
