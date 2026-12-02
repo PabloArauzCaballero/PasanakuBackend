@@ -1,0 +1,4 @@
+# Casos CU-14 en la corrida de regresion verde (commit 28b13bad)
+grep: TEST-*CU14*.xml: No such file or directory
+
+grep: TEST-*CU14*.xml: No such file or directory
