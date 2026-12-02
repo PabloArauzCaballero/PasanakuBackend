@@ -138,3 +138,28 @@ cuadrada contra el saldo del mayor en esa moneda; reintentar (mes, moneda) devue
 | H4.S1.M3 | Regresión de tarifas + derivados (postman/catálogos) + verificadores | todo verde | `./gradlew :servicios:tarifas:test :servicios:tarifas:webTest :servicios:tarifas:integrationTest --rerun-tasks` | HECHO (23 + 66 + 153 en verde; 6 verificadores exit 0; derivados regenerados, mismo archivo de evidencia) |
 | H4.S2.M1 | = H3.S7.M1 · R7-27 CU-14: tests de rechazo de adopción (moneda distinta, cuenta distinta, línea de más, línea de menos) | 4 PASS (o rojo que revela bug, registrado) | `:servicios:nucleo-financiero:integrationTest --tests '*CU14*'` | HECHO (`evidencia/H4-S2-M1-R7-27-cu14.txt`: CU14ContraAsientoTest 16/16; moneda, cuenta y línea de más → AP-CU14-06 sin escribir; línea de menos → la base la rechaza (R-AUD-05); 2 mutantes muertos) |
 | H4.S3.M1 | Cierre: `ci_pasos.sh`, regresión nucleo `--rerun-tasks`, REPORTE | «FALLOS: ninguno» | `evidencia/H4-*` | HECHO (`evidencia/H4-S3-cierre.txt`: ci_pasos «FALLOS: ninguno»; núcleo 109 + 113 + 533 y tarifas 23 + 66 + 153 `--rerun-tasks`) |
+
+## H5 — Tanda 7d (nube, 2026-12-02, EJEC-7 relevo d): integración sin choques + contrato productor R7-31 + bajas REV-7
+**Origen:** REV-7 sexta pasada (`origin/claude/mvp-rev7-moneda:docs/trabajo/2026-12-02-rev7-moneda/INFORME.md`, FAIL por
+R7-31 Media). El lado consumidor de R7-31 lo corrigió EJEC-11 en `origin/claude/mvp-ejec11-orden-por-calificacion`
+(`HechosRestriccionGarantiaContratoTest` + `garantia-1.5.0-restriccion-vigente.json`), en revisión.
+**CA:** Dado que esta rama se integra después de nice-mayer y junto a EJEC-11, cuando se mergea, entonces no hay
+conflictos de texto con ninguna de las dos; y el productor (garantía) tiene fijado por prueba que publica `RestriccionVigente`
+1.5.0 exactamente con las formas que el consumidor de EJEC-11 espera (con monto en una moneda, `null` con varias, `"0.00"`
+sin restricción, nunca `null` con `vigente=false`).
+**DoD:** merge de nice-mayer con cada conflicto documentado; `git merge-tree` contra EJEC-11 sin CONFLICT; prueba de contrato
+productor rojo→verde o verde con mutante muerto; regresión garantía, núcleo y tarifas `--rerun-tasks`; `ci_pasos.sh` 15/15;
+`aplicar.sql` ×2 exit 0.
+**Fuera de alcance:** `servicios/grupos/**` (EJEC-11), aportes, apps salvo derivados generados; dev/test/main/nice-mayer.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` en la rama; conflictos resueltos conservando ambos lados (en `docs/trabajo/2026-12-01-mvp-ciclo-central/*` gana nice-mayer), cada archivo documentado | merge commit sin marcadores de conflicto | `git grep -n '^<<<<<<<\|^>>>>>>>'` vacío + `git log -1 --format=%P` con 2 padres | TODO |
+| H5.S1.M2 | Derivados tras el merge (postman, catálogos) coherentes con los contratos mergeados | verificadores de derivados exit 0 | `ci_pasos.sh` paso de catálogos/postman | TODO |
+| H5.S1.M3 | Sin choque con EJEC-11 | `git merge-tree` sin CONFLICT | `git merge-tree --write-tree HEAD origin/claude/mvp-ejec11-orden-por-calificacion` | TODO |
+| H5.S2.M1 | Prueba de contrato PRODUCTOR de `RestriccionVigente` 1.5.0 en garantía: las respuestas reales del productor contra Postgres cumplen el esquema y las formas del pacto de EJEC-11 (correcto: una moneda; límite: dos monedas → `null`; sin restricción → `"0.00"`; inválido: nunca `null` con `vigente=false`, nunca suma monedas) | test verde y mutante (sumar monedas o `null`→`"0.00"`) lo pone rojo | `:servicios:garantia:integrationTest --tests '*RestriccionVigenteContratoProductor*'` | TODO |
+| H5.S3.M1 | R7-34 · `tarifas.liquidacion_descuadrada`: `agregado_id` derivado de `periodo + moneda` | BOB y USD del mismo mes dan agregados distintos | `:servicios:tarifas:integrationTest --tests '*CU35*'` | TODO |
+| H5.S3.M2 | R7-33 · el 2.º cierre concurrente del mismo (mes, moneda) responde la existente (`yaExistia`) o el 409 queda documentado en el contrato | sin 409 no declarado | dirigida de tarifas | TODO |
+| H5.S3.M3 | R7-32 · un cargo cuya moneda difiere de la de su devengo no queda fuera de las dos liquidaciones en silencio | la base o el cierre lo rechazan con código | dirigida de tarifas / psql | TODO |
+| H5.S4.M1 | Cierre: regresión garantía, núcleo y tarifas `--rerun-tasks`, `ci_pasos.sh` 15/15, `aplicar.sql` ×2, REPORTE | todo verde | `evidencia/H5-*` | TODO |
