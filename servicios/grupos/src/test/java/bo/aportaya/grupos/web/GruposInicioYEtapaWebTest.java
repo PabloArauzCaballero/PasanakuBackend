@@ -135,6 +135,18 @@ class GruposInicioYEtapaWebTest {
         }
 
         @Test
+        @DisplayName("422 AP-CU137-01 con transparencia caida: codigo estable y mensaje accionable, nunca 500")
+        void transparenciaCaida() throws Exception {
+            when(integrantes.iniciar(eq(GRUPO), any(), any()))
+                    .thenThrow(new ErrorDeNegocio(
+                            CodigoError.de(137, 1), "No pudimos consultar las calificaciones para ordenar el cobro."));
+            iniciar(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU137-01"))
+                    .andExpect(jsonPath("$.trace").doesNotExist());
+        }
+
+        @Test
         @DisplayName("422 AP-CU69-16 con el conteo en el detalle, para que la app diga «faltan N»")
         void umbralNoAlcanzado() throws Exception {
             when(integrantes.iniciar(eq(GRUPO), any(), any()))

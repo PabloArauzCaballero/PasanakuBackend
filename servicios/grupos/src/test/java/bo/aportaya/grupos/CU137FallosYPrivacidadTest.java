@@ -199,4 +199,56 @@ class CU137FallosYPrivacidadTest extends BaseDeCU137 {
         assertThat(contar("SELECT count(*) FROM grupos.turno WHERE grupo_id = ?", grupo))
                 .isEqualTo(4);
     }
+
+    @Test
+    @DisplayName("rechaza iniciar con transparencia apagada: el cliente REAL recibe conexion rechazada, el inicio falla"
+            + " con AP-CU137-01 sin cambios y la misma clave funciona cuando vuelve")
+    void rechazaConTransparenciaApagada() throws Exception {
+        UUID grupo = grupoAbierto(4, del1Al(4), Set.of());
+        int puerto;
+        try (var socket = new java.net.ServerSocket(0)) {
+            puerto = socket.getLocalPort();
+        }
+        // Nada escucha en ese puerto: es transparencia apagada, no un doble que contesta.
+        var apagada = new bo.aportaya.grupos.infraestructura.clientes.CalificacionesPorHttp(
+                org.springframework.web.client.RestClient.builder(),
+                "http://127.0.0.1:" + puerto,
+                bo.aportaya.grupos.infraestructura.clientes.ConfiguracionDeCircuito.porOmision(),
+                bo.aportaya.plataforma.web.clientes.CredencialDeServicio.fija("token-de-servicio-grupos"),
+                60);
+        var conApagada = new bo.aportaya.grupos.aplicacion.CU69IniciarGrupo(
+                new Datos(dsl),
+                new bo.aportaya.grupos.infraestructura.AdmisionRepositorio(),
+                new bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio(),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema(),
+                new bo.aportaya.plataforma.mensajeria.Outbox("grupos"),
+                75,
+                transaccion,
+                apagada,
+                new bo.aportaya.grupos.aplicacion.CU137AsignarOrdenPorCalificacion(
+                        new bo.aportaya.plataforma.mensajeria.Outbox("grupos")));
+        UUID clave = UUID.randomUUID();
+        Map<String, Object> antes = grupo(grupo);
+        long desde = System.nanoTime();
+
+        assertThatThrownBy(() -> transaccion.execute(t -> {
+                    dsl.execute("SET LOCAL ROLE svc_grupos");
+                    return conApagada.iniciar(grupo, clave, de(organizador));
+                }))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU137-01"));
+
+        assertThat(java.time.Duration.ofNanos(System.nanoTime() - desde)).isLessThan(java.time.Duration.ofSeconds(5));
+        assertThat(grupo(grupo)).isEqualTo(antes);
+        assertThat(contar("SELECT count(*) FROM grupos.turno WHERE grupo_id = ?", grupo))
+                .isZero();
+        assertThat(contar("SELECT count(*) FROM grupos.periodo WHERE grupo_id = ?", grupo))
+                .isZero();
+        assertThat(contar("SELECT count(*) FROM grupos.evento_dominio WHERE agregado_id = ?", grupo))
+                .isZero();
+        // Transparencia vuelve: la MISMA clave inicia el grupo una vez, con su orden.
+        var otra = iniciarConRolReal(grupo, clave);
+        assertThat(otra.estado()).isEqualTo("CONFORMADO");
+        assertThat(contar("SELECT count(*) FROM grupos.turno WHERE grupo_id = ?", grupo))
+                .isEqualTo(4);
+    }
 }
