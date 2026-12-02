@@ -87,7 +87,7 @@ class CU68CicloRolRealTest extends BaseDeCU68 {
     }
 
     @Test
-    @DisplayName("EJEC-6 · con svc_grupos, la persona postula y el organizador del grupo la admite")
+    @DisplayName("rls: EJEC-6 · con svc_grupos, la persona postula y el organizador del grupo la admite")
     void postularYAdmitirConElRolReal() {
         criterioVigente();
         UUID[] g = grupoConOrganizadorYCupoLibre();
@@ -120,7 +120,7 @@ class CU68CicloRolRealTest extends BaseDeCU68 {
 
     @Test
     @DisplayName(
-            "EJEC-6 · con svc_grupos, la misma persona no puede postular dos veces al mismo grupo (lee su solicitud)")
+            "rls: EJEC-6 · con svc_grupos, la misma persona no puede postular dos veces al mismo grupo (lee su solicitud)")
     void segundaPostulacionSeRechazaConElRolReal() {
         criterioVigente();
         UUID[] g = grupoConOrganizadorYCupoLibre();
