@@ -1,0 +1,193 @@
+src/app/nucleo/avisos-internos.ts(4,84): error TS2307: Cannot find module 'clientes/angular/notificaciones' or its corresponding type declarations.
+src/app/nucleo/indice-de-busqueda.ts(44,42): error TS7006: Parameter 't' implicitly has an 'any' type.
+src/app/rutas/acceso/dominio/cuenta.ts(16,8): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/configuracion/dominio/cu132-parametros.ts(4,55): error TS2307: Cannot find module 'clientes/angular/identidad/model/entradaNombresDeUsuariosInternos' or its corresponding type declarations.
+src/app/rutas/configuracion/dominio/cu132-parametros.ts(5,45): error TS2307: Cannot find module 'clientes/angular/identidad/model/nombreDeUsuarioInterno' or its corresponding type declarations.
+src/app/rutas/configuracion/dominio/cu132-parametros.ts(6,46): error TS2307: Cannot find module 'clientes/angular/tarifas/model/entradaVersionParametro' or its corresponding type declarations.
+src/app/rutas/configuracion/dominio/cu132-parametros.ts(7,42): error TS2307: Cannot find module 'clientes/angular/tarifas/model/parametroFinanciero' or its corresponding type declarations.
+src/app/rutas/configuracion/dominio/cu132-parametros.ts(8,41): error TS2307: Cannot find module 'clientes/angular/tarifas/model/versionDeParametro' or its corresponding type declarations.
+src/app/rutas/configuracion/dominio/cu34-tarifarios.ts(4,39): error TS2307: Cannot find module 'clientes/angular/tarifas/model/tarifarioEnLista' or its corresponding type declarations.
+src/app/rutas/configuracion/dominio/cu58-reportes.ts(4,49): error TS2307: Cannot find module 'clientes/angular/auditoria/model/definicionDeReporteEnLista' or its corresponding type declarations.
+src/app/rutas/configuracion/dominio/cu58-reportes.ts(5,48): error TS2307: Cannot find module 'clientes/angular/auditoria/model/ejecucionDeReporteEnLista' or its corresponding type declarations.
+src/app/rutas/configuracion/dominio/cu58-reportes.ts(6,37): error TS2307: Cannot find module 'clientes/angular/auditoria/model/entradaReporte' or its corresponding type declarations.
+src/app/rutas/configuracion/dominio/cu58-reportes.ts(7,36): error TS2307: Cannot find module 'clientes/angular/auditoria/model/salidaReporte' or its corresponding type declarations.
+src/app/rutas/configuracion/dominio/cu80-cu83-mensajeria.ts(3,35): error TS2307: Cannot find module 'clientes/angular/notificaciones/model/envioEnLista' or its corresponding type declarations.
+src/app/rutas/configuracion/dominio/cu80-cu83-mensajeria.ts(4,39): error TS2307: Cannot find module 'clientes/angular/notificaciones/model/plantillaEnLista' or its corresponding type declarations.
+src/app/rutas/configuracion/parametros/pantalla-de-parametros-financieros.ts(15,51): error TS2307: Cannot find module 'clientes/angular/tarifas/model/entradaVersionParametro' or its corresponding type declarations.
+src/app/rutas/configuracion/parametros/pantalla-de-parametros-financieros.ts(194,64): error TS2322: Type 'Tono | undefined' is not assignable to type 'Tono'.
+  Type 'undefined' is not assignable to type 'Tono'.
+src/app/rutas/configuracion/parametros/pantalla-de-parametros-financieros.ts(195,75): error TS7053: Element implicitly has an 'any' type because expression of type 'VersionDeParametro' can't be used to index type '{ PROPUESTA: string; APROBADA: string; RECHAZADA: string; }'.
+src/app/rutas/configuracion/reportes/formulario-de-ejecucion.ts(7,43): error TS2307: Cannot find module 'clientes/angular/auditoria/model/entradaReporte' or its corresponding type declarations.
+src/app/rutas/configuracion/tarifario/pantalla-de-tarifario.ts(125,5): error TS2322: Type '(Columna<TarifarioEnLista> | { clave: string | number | symbol; titulo: string; fijaDerecha: true; })[]' is not assignable to type 'Columna<TarifarioEnLista>[]'.
+  Type 'Columna<TarifarioEnLista> | { clave: string | number | symbol; titulo: string; fijaDerecha: true; }' is not assignable to type 'Columna<TarifarioEnLista>'.
+    Type '{ clave: keyof TarifarioEnLista; titulo: string; fijaDerecha: true; }' is not assignable to type 'Columna<TarifarioEnLista>'.
+      Types of property 'clave' are incompatible.
+        Type 'string | number | symbol' is not assignable to type 'string'.
+          Type 'number' is not assignable to type 'string'.
+src/app/rutas/cumplimiento/alertas/abrir-caso.ts(5,36): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/alertas/bandeja-de-alertas.ts(11,53): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/bloqueos/bandeja-de-bloqueos.ts(11,37): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/bloqueoEnLista' or its corresponding type declarations.
+src/app/rutas/cumplimiento/bloqueos/levantar-bloqueo.ts(4,37): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/bloqueoEnLista' or its corresponding type declarations.
+src/app/rutas/cumplimiento/bloqueos/levantar-bloqueo.ts(5,49): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/salidaLevantamientoBloqueo' or its corresponding type declarations.
+src/app/rutas/cumplimiento/casos/bandeja-de-casos.ts(10,59): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/casos/decidir-caso.ts(6,59): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/casos/pantalla-de-caso.ts(5,75): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/casos/resumen-de-caso.ts(4,40): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/colas/pantalla-de-actas.ts(5,34): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/colas/pantalla-de-continuidad.ts(6,76): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/colas/pantalla-de-eventos.ts(4,44): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/colas/pantalla-de-incidentes.ts(4,39): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/colas/registrar-prueba.ts(6,48): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/colas-de-lectura.ts(3,75): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts(9,8): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu02-presentacion.ts(1,94): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu02-presentacion.ts(36,130): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/app/rutas/cumplimiento/dominio/cu134-acciones.ts(3,35): error TS2307: Cannot find module 'clientes/angular/identidad/model/datoRevelado' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu134-acciones.ts(4,44): error TS2307: Cannot find module 'clientes/angular/identidad/model/entradaMedidaDeCuenta' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu134-acciones.ts(5,41): error TS2307: Cannot find module 'clientes/angular/identidad/model/expedienteDeMedida' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu134-participantes.ts(3,51): error TS2307: Cannot find module 'clientes/angular/identidad/model/entradaBusquedaParticipantes' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu134-participantes.ts(4,42): error TS2307: Cannot find module 'clientes/angular/identidad/model/fichaDeParticipante' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu134-participantes.ts(5,44): error TS2307: Cannot find module 'clientes/angular/identidad/model/paginaDeParticipantes' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu17-bloqueos.ts(4,37): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/bloqueoEnLista' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu17-bloqueos.ts(5,49): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/salidaLevantamientoBloqueo' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu43-reportes.ts(11,8): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu44-bandejas.ts(12,8): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu44-validacion.ts(1,102): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu45-requerimientos.ts(10,8): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu56-continuidad.ts(9,8): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/dominio/cu90-habilitacion.ts(4,55): error TS2307: Cannot find module 'clientes/angular/organizador/model/models' or its corresponding type declarations.
+src/app/rutas/cumplimiento/organizadores/pantalla-de-habilitacion.ts(9,55): error TS2307: Cannot find module 'clientes/angular/organizador/model/models' or its corresponding type declarations.
+src/app/rutas/cumplimiento/participantes/acciones-de-medida.ts(11,41): error TS2307: Cannot find module 'clientes/angular/identidad/model/expedienteDeMedida' or its corresponding type declarations.
+src/app/rutas/cumplimiento/participantes/acciones.pruebas.ts(5,41): error TS2307: Cannot find module 'clientes/angular/identidad/model/expedienteDeMedida' or its corresponding type declarations.
+src/app/rutas/cumplimiento/participantes/directorio-de-participantes.ts(8,51): error TS2307: Cannot find module 'clientes/angular/identidad/model/entradaBusquedaParticipantes' or its corresponding type declarations.
+src/app/rutas/cumplimiento/participantes/directorio-de-participantes.ts(9,44): error TS2307: Cannot find module 'clientes/angular/identidad/model/paginaDeParticipantes' or its corresponding type declarations.
+src/app/rutas/cumplimiento/participantes/directorio-de-participantes.ts(10,42): error TS2307: Cannot find module 'clientes/angular/identidad/model/participanteResumen' or its corresponding type declarations.
+src/app/rutas/cumplimiento/participantes/ficha-de-participante.ts(9,51): error TS2307: Cannot find module 'clientes/angular/identidad/model/fichaDeParticipante' or its corresponding type declarations.
+src/app/rutas/cumplimiento/participantes/medidas-del-participante.ts(14,41): error TS2307: Cannot find module 'clientes/angular/identidad/model/expedienteDeMedida' or its corresponding type declarations.
+src/app/rutas/cumplimiento/participantes/proponer-medida.ts(18,44): error TS2307: Cannot find module 'clientes/angular/identidad/model/entradaMedidaDeCuenta' or its corresponding type declarations.
+src/app/rutas/cumplimiento/uif/aprobar-y-enviar.ts(6,74): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/uif/bandeja-de-reportes.ts(9,74): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/uif/bandeja-de-requerimientos.ts(10,75): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/uif/preparar-reporte.ts(5,47): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/uif/registrar-requerimiento.ts(6,53): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/uif/responder-requerimiento.ts(5,75): error TS2307: Cannot find module 'clientes/angular/cumplimiento' or its corresponding type declarations.
+src/app/rutas/cumplimiento/verificaciones/decision-de-expediente.ts(5,52): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/cumplimiento/verificaciones/pantalla-de-expedientes.ts(13,43): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/cumplimiento/verificaciones/pantalla-de-expedientes.ts(153,5): error TS2322: Type '{ valor: unknown; texto: string; }[]' is not assignable to type 'readonly Opcion[]'.
+  Type '{ valor: unknown; texto: string; }' is not assignable to type 'Opcion'.
+    Types of property 'valor' are incompatible.
+      Type 'unknown' is not assignable to type 'string'.
+src/app/rutas/cumplimiento/verificaciones/tira-de-fotos.ts(3,62): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/cumplimiento/verificaciones/vencimiento-del-documento.ts(3,43): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/cumplimiento/verificaciones/vista-decision-del-expediente.ts(4,43): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/cumplimiento/verificaciones/vista-fotos-del-expediente.ts(3,43): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/cumplimiento/verificaciones/vista-resumen-del-expediente.ts(4,43): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/grupos/dominio/consulta-de-grupos.ts(3,86): error TS2307: Cannot find module 'clientes/angular/grupos/model/models' or its corresponding type declarations.
+src/app/rutas/ingreso/dominio/cu04-autenticar.ts(4,64): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/ingreso/pantalla-de-ingreso.ts(9,78): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/operacion/cierres/dominio/cu51-cierres-diarios.ts(4,42): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/cierreDiarioEnLista' or its corresponding type declarations.
+src/app/rutas/operacion/cierres/dominio/cu51-cierres-diarios.ts(5,42): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/entradaCierreDiario' or its corresponding type declarations.
+src/app/rutas/operacion/cierres/dominio/cu51-cierres-diarios.ts(6,45): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/paginaDeCierresDiarios' or its corresponding type declarations.
+src/app/rutas/operacion/cierres/dominio/cu51-cierres-diarios.ts(7,41): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/salidaCierreDiario' or its corresponding type declarations.
+src/app/rutas/operacion/custodia/dominio/cu50-conciliaciones.ts(4,42): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/conciliacionEnLista' or its corresponding type declarations.
+src/app/rutas/operacion/custodia/dominio/cu50-conciliaciones.ts(5,50): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/entradaConciliacionCustodia' or its corresponding type declarations.
+src/app/rutas/operacion/custodia/dominio/cu50-conciliaciones.ts(6,45): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/paginaDeConciliaciones' or its corresponding type declarations.
+src/app/rutas/operacion/custodia/dominio/cu50-conciliaciones.ts(7,49): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/salidaConciliacionCustodia' or its corresponding type declarations.
+src/app/rutas/operacion/desembolsos/dominio/cu28-desembolsos.ts(3,40): error TS2307: Cannot find module 'clientes/angular/entregas/model/desembolsoEnLista' or its corresponding type declarations.
+src/app/rutas/operacion/desembolsos/dominio/cu28-desembolsos.ts(4,42): error TS2307: Cannot find module 'clientes/angular/entregas/model/paginaDeDesembolsos' or its corresponding type declarations.
+src/app/rutas/operacion/dominio/cu52-reclamos.ts(4,46): error TS2307: Cannot find module 'clientes/angular/cumplimiento/model/entradaRespuestaReclamo' or its corresponding type declarations.
+src/app/rutas/operacion/dominio/cu52-reclamos.ts(5,37): error TS2307: Cannot find module 'clientes/angular/cumplimiento/model/fichaDeReclamo' or its corresponding type declarations.
+src/app/rutas/operacion/dominio/cu52-reclamos.ts(6,39): error TS2307: Cannot find module 'clientes/angular/cumplimiento/model/paginaDeReclamos' or its corresponding type declarations.
+src/app/rutas/operacion/dominio/cu52-reclamos.ts(7,67): error TS2307: Cannot find module 'clientes/angular/cumplimiento/model/reclamoEnBandeja' or its corresponding type declarations.
+src/app/rutas/operacion/dominio/cu52-reclamos.ts(8,45): error TS2307: Cannot find module 'clientes/angular/cumplimiento/model/salidaRespuestaReclamo' or its corresponding type declarations.
+src/app/rutas/operacion/entregas/dominio/cu22-cu28-mesa-de-entrega.ts(4,43): error TS2307: Cannot find module 'clientes/angular/entregas/model/entradaFondeoDelPozo' or its corresponding type declarations.
+src/app/rutas/operacion/entregas/dominio/cu22-cu28-mesa-de-entrega.ts(5,45): error TS2307: Cannot find module 'clientes/angular/entregas/model/entradaOrdenDesembolso' or its corresponding type declarations.
+src/app/rutas/operacion/entregas/dominio/cu22-cu28-mesa-de-entrega.ts(6,41): error TS2307: Cannot find module 'clientes/angular/entregas/model/salidaAutorizacion' or its corresponding type declarations.
+src/app/rutas/operacion/entregas/dominio/cu22-cu28-mesa-de-entrega.ts(7,42): error TS2307: Cannot find module 'clientes/angular/entregas/model/salidaFondeoDelPozo' or its corresponding type declarations.
+src/app/rutas/operacion/entregas/dominio/cu22-cu28-mesa-de-entrega.ts(8,44): error TS2307: Cannot find module 'clientes/angular/entregas/model/salidaOrdenDesembolso' or its corresponding type declarations.
+src/app/rutas/operacion/estado/dominio/estado-del-sistema.ts(3,45): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/operacion/estado/dominio/estado-del-sistema.ts(58,62): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/app/rutas/operacion/estado/dominio/estado-del-sistema.ts(61,70): error TS2339: Property 'estado' does not exist on type '{}'.
+src/app/rutas/operacion/estado/dominio/estado-del-sistema.ts(62,38): error TS2339: Property 'latenciaMs' does not exist on type '{}'.
+src/app/rutas/operacion/estado/dominio/estado-del-sistema.ts(62,70): error TS2339: Property 'latenciaMs' does not exist on type '{}'.
+src/app/rutas/operacion/estado/pantalla-de-estado.ts(100,26): error TS2339: Property 'error' does not exist on type 'never'.
+src/app/rutas/operacion/reclamos/bandeja-de-reclamos.ts(27,43): error TS7053: Element implicitly has an 'any' type because expression of type '`${ReclamoEnBandejaEstadoEnum}`' can't be used to index type '{ readonly INGRESADO: "Ingresado"; readonly EN_ANALISIS: "En análisis"; readonly RESPONDIDO: "Respondido"; readonly CERRADO: "Cerrado"; readonly ELEVADO: "Elevado"; }'.
+src/app/rutas/operacion/reclamos/bandeja-de-reclamos.ts(109,160): error TS7053: Element implicitly has an 'any' type because expression of type '`${ReclamoEnBandejaEstadoEnum}`' can't be used to index type '{ readonly INGRESADO: "Ingresado"; readonly EN_ANALISIS: "En análisis"; readonly RESPONDIDO: "Respondido"; readonly CERRADO: "Cerrado"; readonly ELEVADO: "Elevado"; }'.
+src/app/rutas/operacion/reclamos/respuesta-a-reclamo.ts(73,131): error TS7053: Element implicitly has an 'any' type because expression of type '`${EntradaRespuestaReclamo}`' can't be used to index type '{ readonly FAVORABLE: "Favorable"; readonly DESFAVORABLE: "Desfavorable"; readonly PARCIAL: "Parcial"; readonly DESISTIDO: "Desistido"; }'.
+src/app/rutas/operacion/retiros/dominio/cu11-retiros-en-revision.ts(3,46): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/paginaRetirosEnRevision' or its corresponding type declarations.
+src/app/rutas/operacion/retiros/dominio/cu11-retiros-en-revision.ts(4,39): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/retiroEnRevision' or its corresponding type declarations.
+src/app/rutas/operacion/reversos/dominio/cu14-reversos.ts(3,39): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/paginaDeReversos' or its corresponding type declarations.
+src/app/rutas/operacion/reversos/dominio/cu14-reversos.ts(4,37): error TS2307: Cannot find module 'clientes/angular/nucleo-financiero/model/reversoEnLista' or its corresponding type declarations.
+src/app/rutas/postulaciones/dominio/cu90-postulaciones.ts(14,8): error TS2307: Cannot find module 'clientes/angular/organizador/model/models' or its corresponding type declarations.
+src/app/rutas/publicidad/campanas/formulario-de-campana.ts(13,48): error TS2307: Cannot find module 'clientes/angular/publicidad/model/conjunto' or its corresponding type declarations.
+src/app/rutas/sistemas/dominio/base-de-datos.ts(3,85): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/sistemas/dominio/base-de-datos.ts(41,61): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/app/rutas/sistemas/dominio/base-de-datos.ts(44,67): error TS2538: Type '{}' cannot be used as an index type.
+src/app/rutas/sistemas/dominio/bitacora.ts(3,55): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/sistemas/dominio/catalogos-operativos.ts(8,8): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/sistemas/dominio/gobierno-de-accesos.ts(4,80): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/sistemas/dominio/incidentes.ts(5,71): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/sistemas/dominio/outbox.ts(3,46): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/sistemas/dominio/outbox.ts(43,32): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/app/rutas/sistemas/dominio/proveedores.ts(4,45): error TS2307: Cannot find module 'clientes/angular/aportes' or its corresponding type declarations.
+src/app/rutas/sistemas/dominio/proveedores.ts(5,51): error TS2307: Cannot find module 'clientes/angular/notificaciones' or its corresponding type declarations.
+src/app/rutas/sistemas/dominio/proveedores.ts(6,39): error TS2307: Cannot find module 'clientes/angular/tarifas' or its corresponding type declarations.
+src/app/rutas/sistemas/dominio/salud-de-servicios.ts(5,62): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/sistemas/dominio/salud-de-servicios.ts(27,32): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/app/rutas/sistemas/dominio/usuarios-internos.ts(12,8): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/sistemas/dominio/webhooks.ts(5,38): error TS2307: Cannot find module 'clientes/angular/aportes' or its corresponding type declarations.
+src/app/rutas/sistemas/dominio/webhooks.ts(6,46): error TS2307: Cannot find module 'clientes/angular/notificaciones' or its corresponding type declarations.
+src/app/rutas/sistemas/permisos-internos/pantalla-permisos-internos.ts(10,38): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/sistemas/roles-internos/columnas-de-roles.ts(3,34): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/sistemas/roles-internos/formulario-de-rol.ts(5,38): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/sistemas/roles-internos/pantalla-roles-internos.ts(11,51): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/sistemas/usuarios-internos/gestor-de-usuario-interno.ts(7,101): error TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations.
+src/app/rutas/tablero/catalogo/cajon-de-revision.ts(9,59): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/catalogo/catalogo-sintetico.ts(13,8): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/catalogo/dominio.ts(12,8): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/catalogo/dominio.ts(120,74): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/app/rutas/tablero/catalogo/dominio.ts(157,75): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/app/rutas/tablero/catalogo/dominio/guardado-de-ficha.ts(4,62): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/catalogo/dominio/guardado-de-revision.ts(4,66): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/catalogo/gobierno.ts(2,123): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/catalogo/gobierno.ts(35,88): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/app/rutas/tablero/catalogo/gobierno.ts(36,89): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/app/rutas/tablero/catalogo/pantalla-catalogo.ts(147,102): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/app/rutas/tablero/catalogo/pantalla-de-ficha-de-gobierno.ts(93,110): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/app/rutas/tablero/catalogo/revision.ts(2,139): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/catalogo/revision.ts(19,68): error TS2322: Type 'Tono | undefined' is not assignable to type 'Tono'.
+  Type 'undefined' is not assignable to type 'Tono'.
+src/app/rutas/tablero/catalogo/revision.ts(40,26): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/app/rutas/tablero/catalogo/revision.ts(64,37): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/app/rutas/tablero/catalogo/revision.ts(65,35): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/app/rutas/tablero/catalogo/revision.ts(66,35): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/app/rutas/tablero/catalogo/revision.ts(75,29): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/app/rutas/tablero/catalogo/vista-columnas.ts(8,59): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/catalogo/vista-general.ts(3,58): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/catalogo/vista-gobierno.ts(3,58): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/catalogo/vista-gobierno.ts(30,74): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/app/rutas/tablero/catalogo/vista-operaciones.ts(9,39): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/catalogo/vista-relaciones.ts(6,39): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/dominio/endpoints-del-dia.ts(3,60): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/dominio/indicadores.ts(3,47): error TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.
+src/app/rutas/tablero/dominio/indicadores.ts(61,62): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/app/rutas/tablero/dominio/indicadores.ts(65,11): error TS2339: Property 'suprimidoPorPrivacidad' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(65,39): error TS2339: Property 'valor' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(66,104): error TS2339: Property 'minimoCasos' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(68,36): error TS2339: Property 'unidad' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(69,45): error TS2339: Property 'valor' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(75,26): error TS2339: Property 'valor' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(78,26): error TS2339: Property 'unidad' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(79,59): error TS2339: Property 'valor' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(79,71): error TS2339: Property 'unidad' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(79,94): error TS2339: Property 'valor' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(79,103): error TS2339: Property 'unidad' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(80,40): error TS2339: Property 'variacionPeriodoAnterior' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(81,16): error TS2339: Property 'casos' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(135,62): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/app/rutas/tablero/dominio/indicadores.ts(138,20): error TS2339: Property 'suprimidoPorPrivacidad' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(138,48): error TS2339: Property 'valor' does not exist on type '{}'.
+src/app/rutas/tablero/dominio/indicadores.ts(138,72): error TS2339: Property 'valor' does not exist on type '{}'.
+../../clientes/angular/publicidad/model/entradaCampana.ts(10,26): error TS2307: Cannot find module './conjunto' or its corresponding type declarations.
+EXIT 2

@@ -1,0 +1,174 @@
+# Informe R4 — revisión ultra estricta de `claude/mvp-ejec4-portal-ciclo`
+
+> **VEREDICTO GLOBAL: FAIL (no se puede integrar la mesa de entregas tal como está).** Hallazgos: **Bloqueante 0 · Alta 5 · Media 7 · Baja 3** (15).
+
+- Fecha: 2026-12-02 · Rama revisada: `claude/mvp-ejec4-portal-ciclo` @ `4fb3359c` contra `origin/dev` @ `da44e755`
+- Revisora: sesión R4 (no corrige código de producto). Plan: [PLAN.md](./PLAN.md) · Reporte: [REPORTE.md](./REPORTE.md)
+- Evidencia propia: `evidencia/` (salidas `r4-*.txt`, capturas `evidencia/capturas/r4-*.png`, la prueba de reproducción usada
+  `evidencia/revision-r4.e2e.ts.txt`, que se corrió como `apps/backoffice/e2e/revision-r4.e2e.ts` y se borró después).
+- **Todo lo reproducido por esta revisora corre contra DOBLE** (`page.route`, datos sintéticos) o es lectura de código. No se
+  levantó el backend real (ver ítem 2, e2e real = BLOCKED).
+
+## Veredicto por ítem
+
+| # | Ítem | Veredicto | Resumen |
+|---|---|---|---|
+| 1 | Diff vs alcance | **PASS** | 217 archivos: todos bajo `apps/backoffice/**` o `docs/trabajo/2026-12-01-ejec4-portal-ciclo/**`. `clientes/angular` no se tocó (es generado e ignorado). `retiros/` tampoco (ver ítem 4). |
+| 2a | typecheck | **PASS** (con entorno) | `yarn typecheck` EXIT 0 — solo después de generar clientes Angular (Gradle). En checkout limpio: EXIT 2, 181 errores TS (ENVIRONMENT, R4-11). |
+| 2b | lint | **PASS** | `yarn lint` EXIT 0 («TODO OK»). |
+| 2c | unit mesa + rutas | **PASS** | 5 archivos / 29 tests (14 mesa + 11 rutas + 4 a11y). |
+| 2d | test:front completo | **PASS** (con entorno) | 203 / 1451, EXIT 0 — tras `packages/simulado` build. Antes: 10 fallos ENOENT `simulado/generado/erp.json` (ENVIRONMENT). |
+| 2e | test:a11y | **PASS** | 48 / 102, EXIT 0. |
+| 2f | e2e mesa contra doble | **PASS** | 3/3 `--retries=0`. |
+| 2g | e2e real (A/B/C, recorrido H2) | **BLOCKED** | No reproducible desde el repo: el proxy multi-servicio usado no está commiteado (`proxy.real-local.json` solo enruta a identidad :8081), y operadores `OP_*` con TOTP y `MESA_*` salen de SQL manual con secretos en el scratchpad de otra sesión. Ver R4-04. |
+| 3 | Mesa de entregas (dinero por id, confirmación, step-up, bloqueo, idempotencia, quién autorizó, separación de funciones) | **FAIL** | Confirmación y bloqueo: PASS. Idempotency-Key por contenido: PASS. Importes del fondeo: salen de la respuesta del backend, no del state ni del cliente: PASS. **Autorizar a ciegas** (R4-03), **sin step-up** (R4-12), **separación de funciones solo en la UI y en memoria** (R4-01, viola 95.6.1). «Quién autorizó»: se ve solo en la sesión que autorizó (signal en memoria), no al emitir por enlace. |
+| 4 | UX-P-01 retiros | **FAIL** (no aplicado) | Reproducido por enlace directo sin state: 0 importes, sin diálogo, 1 clic = 1 POST, sin step-up. `retiros/` no figura en el diff. UX-P-03..10 y UX-P-06: sin rastro en diff, PLAN ni REPORTE (R4-02). |
+| 5 | ≥20 capturas | **FAIL** | 20 miradas (lista abajo). Defectos: total engañoso, CON_PENDIENTE que invita a autorizar, UUID truncados sin eco en el diálogo, tipografía literal, capturas reales previas a los arreglos. |
+| 6 | e2e: locators, waits, consola/red, etiqueta del doble | **FAIL** (parcial) | Locators por rol/etiqueta: PASS. Sin `waitForTimeout`: PASS. Doble etiquetado: PASS. **Consola/red**: se filtran todos los 4xx y la red no se afirma (R4-05). |
+| 7 | Importes: decimal exacto + moneda | **PASS** | Sin `parseFloat`/`Number(`/`toFixed` en la mesa; cadena decimal + moneda al `ap-desglose-de-cobro`; total oculto si las monedas difieren (`paso-fondeo.ts:94-99`). |
+| 8 | Palabras del reporte vs evidencia | **FAIL** | «mesa `VERIFIED` contra real» sin corrida verde completa de A ni B y con código cambiado después; «A-01 `VERIFIED` contra doble»; H1.S2 en COMPLETADO con M1/M2 A MEDIAS; «sin errores de consola» con 401/422 filtrados (R4-04, R4-05). |
+
+## Salidas literales (recortadas)
+
+```text
+$ yarn typecheck            # checkout limpio, sin clientes generados  → evidencia/r4-typecheck-sin-clientes-generados.txt
+src/app/rutas/operacion/entregas/dominio/cu22-cu28-mesa-de-entrega.ts … (5 errores, 181 en total)
+EXIT 2
+$ ./gradlew -q generarClienteAngular   → EXIT 0 · 15 clientes
+$ yarn typecheck            → evidencia/r4-typecheck.txt
+EXIT 0
+$ yarn lint                 → evidencia/r4-lint.txt
+TODO OK
+EXIT 0
+$ npx ng test --include='src/app/rutas/operacion/entregas/**/*.spec.ts' --include='…/operacion.routes.spec.ts' --watch=false
+ Test Files  5 passed (5)
+      Tests  29 passed (29)
+EXIT 0
+$ yarn test:front           # antes de `packages/simulado` build → r4-test-front-sin-simulado-generado.txt
+Error: ENOENT: no such file or directory, open '…/packages/simulado/generado/erp.json'
+ Test Files  1 failed | 202 passed (203)   Tests  10 failed | 1441 passed (1451)   EXIT 1
+$ yarn test:front           # después → r4-test-front.txt
+ Test Files  203 passed (203)
+      Tests  1451 passed (1451)
+EXIT 0
+$ yarn test:a11y            → r4-test-a11y.txt
+ Test Files  48 passed (48)
+      Tests  102 passed (102)
+EXIT 0
+$ npx playwright test mesa-de-entrega --retries=0     → r4-e2e-doble.txt
+  ✓  1 correcto · fondear → autorizar → emitir …
+  ✓  2 límite · sin respuesta el botón queda bloqueado … MISMA clave
+  ✓  3 inválido · 422 del contrato va al campo y 403 …
+  3 passed (46.8s)  EXIT 0
+$ npx playwright test revision-r4 --retries=0          → r4-reproduccion.txt   [CONTRA DOBLE]
+montos visibles (Bs): 0
+dialogos al enviar: 0 · POST enviados con un solo clic: 1 {"desenlace":"AUTORIZADA"}
+  ✓  1 UX-P-01 · retiro por enlace directo: sin importes, sin confirmación, sin step-up
+dialogo de autorizar · texto: Autorizar esta entregaLa entrega queda AUTORIZADA a tu nombre y lista para que Tesorería emita la orden de desembolso. Quien autoriza no emite el pago. No se puede deshacer desde acá.Volver sin enviarAutorizar la entrega
+dialogo menciona monto/beneficiario/entrega: false
+aviso de segregación tras flujo interno: visible; botón deshabilitado = true
+aviso de segregación por enlace directo: 0
+ordenes emitidas por quien autorizó: 1
+  ✓  2 mesa · autorizar a ciegas y emitir por enlace directo tras autorizar (separación solo en memoria)
+  2 passed (28.1s)  EXIT 0
+```
+
+## Hallazgos
+
+### R4-01 · Alta · Separación de funciones (autoriza ≠ emite) solo en la UI y solo en memoria
+- Dónde: `apps/backoffice/src/app/rutas/operacion/entregas/paso-orden.ts:19-21,58,83,117` (`autorizoEstaSesion` compara contra un `signal` de `mesa-de-entrega.ts:67`); backend `servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU28EmitirDesembolso.java:85-110` solo exige estado `AUTORIZADA`, no compara emisor con autorizador (lectura de código, peldaño DISCOVERED).
+- Reproducción (doble): misma sesión (`sujeto = e2e-operador`, permisos EJECUTAR+AUTORIZAR) autoriza → aviso y botón deshabilitado; sale a `/tablero`, vuelve por `/operacion/entregas?paso=emitir&entrega=…` → **aviso 0, orden emitida 1**. Salida arriba; captura `evidencia/capturas/r4-mesa-autoriza-y-emite-misma-persona-1440-light.png`.
+- Por qué: regla 95.6.1 / 96.5.1 (la UI no es barrera), 91 (debido control en desembolsos), R-SEG-04. El contrato ya declara `AP-CU22-04 SEGREGACION_INCUMPLIDA`. El ejecutor lo declaró (R1) pero la UI lo presenta como control y el e2e «correcto» corre las tres operaciones con una sola persona.
+- Corrección: `entregas` debe rechazar con `AP-CU22-04` cuando `emisor == autorizada_por` (y fondeador == autorizador si aplica); test de API negativo. El front no se integra hasta eso; mientras, el texto `orden.segregacion` no debe sugerir que la pantalla lo impide.
+
+### R4-02 · Alta · UX-P-01 (retiros) no aplicado; UX-P-03..10 y UX-P-06 sin rastro
+- Dónde: `apps/backoffice/src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.ts:119` (importes desde `router.currentNavigation()?.extras.state` → `null` en enlace directo), `:150-169` (`enviar()` hace el POST sin paso de confirmación ni step-up). Archivos fuera del diff.
+- Reproducción (doble): `/operacion/retiros/<uuid>` sin state → 0 importes, 0 diálogos, 1 POST con un clic. Captura `evidencia/capturas/r4-retiro-autorizado-sin-confirmar-1440-light.png` («Registrando…» sin haber visto monto ni confirmado).
+- Además `entregas/dominio/envio-de-mesa.ts:30` afirma «el mismo [ciclo] de la aprobación de retiros: revisar → confirmar», falso: retiros no tiene confirmación.
+- Corrección: reusar `EnvioDeMesa` + `ap-dialogo-de-confirmacion` en retiros; mostrar los importes desde el backend por id (pedir lectura de la orden si el contrato no la tiene: DECISION_REQUIRED); step-up si el contrato lo exige. UX-P-03..10/06: el ejecutor debe declarar por ítem aplicado / no aplicado.
+
+### R4-03 · Alta · Se autoriza y se emite «a ciegas»: sin monto, beneficiario ni cuenta
+- Dónde: `paso-autorizacion.ts:171-196` (solo un campo UUID), `textos.ts:58-59` (diálogo genérico), `paso-orden.ts:36-43` (resultado sin monto ni destino). Capturas `capturas/07-autorizar-confirmacion-1440-light.png`, `capturas-doble/d4-orden-emitida-1440-dark.png`.
+- Reproducción: texto literal del diálogo arriba — no menciona monto, beneficiario ni siquiera el id.
+- Por qué: la autorización es «la firma de que alguien revisó que corresponde pagarle» (`textos.ts:53`) y la pantalla no le muestra nada que revisar (fintech-ux, 91.3). Causa raíz: el contrato no publica `GET /entregas/{id}` (R3 del ejecutor).
+- Corrección: DECISION_REQUIRED con el dueño de `entregas`: lectura por id (bruto, neto, deducciones, beneficiario enmascarado, cuenta, fondeo, autorizada_por). El front pinta eso en el paso y en el diálogo. Sin esa lectura, el paso de autorizar no debería salir a producción.
+
+### R4-04 · Alta · Peldaño sobre-afirmado y e2e real no reproducible
+- «mesa de entrega (front) `VERIFIED` contra identidad + entregas + aportes reales» (`REPORTE.md` línea 6): A solo pasó los pasos 1–9 en `h1-real-e2e-corrida1.txt` (corrida **fallida**, test con otro nombre), B nunca verde completo, C sí. Después de esas corridas se cambió código (selector a 390, estado en palabras, mapeo 409, partición del archivo) → por regla 30.4 el área real vuelve a `WRITTEN`/`TESTED` (doble). Peldaño honesto: **TESTED contra doble + corridas reales parciales**.
+- «A-01 `VERIFIED` contra doble»: contra doble el techo es `TESTED` (30.5, 65.4.1). A-01 no tiene cambios de código en el diff: son capturas de componentes existentes.
+- `H1.S2` en COMPLETADO («PASS por paso») mientras `H1.S2.M1` y `H1.S2.M2` están A MEDIAS: contradicción (20.6.4).
+- No reproducible: `apps/backoffice/proxy.real-local.json` (en `dev`) solo enruta `/api/v1` → identidad :8081; el «proxy por prefijo» usado no está en el repo; `OP_*` (TOTP) y `MESA_*` vienen de SQL manual y secretos del scratchpad de otra sesión; el PLAN no los documenta.
+- Corrección: bajar el peldaño en el REPORTE; commitear el proxy multi-servicio y un script de sembrado sintético idempotente (sin secretos) para los operadores y el turno; volver a correr A+B+C verdes en una corrida.
+
+### R4-05 · Alta · Consola y red: los 4xx se tapan y la red no se afirma
+- Dónde: `e2e/mesa-de-entrega.e2e.ts:38` (`!/status of 4\d\d/`), `e2e-real/mesa-de-entrega.real.ts:200-201,133,154` y `recorrido-del-ciclo.real.ts:51` (`!e.includes('status of 4')`); `vigilar()` (`e2e-real/apoyo.ts:71-80`) junta `malas` pero solo las imprime.
+- Evidencia del ejecutor: `h2-recorrido-real*.txt` muestra en **cada** login `401` y `422` en consola; `h1-real-e2e-C.txt`: `401 POST /api/v1/sesion/refrescar`, `422 POST /api/v1/sesiones`. El REPORTE dice «sin respuestas ≥ 400 propias ni errores de consola nuevos»: no hay explicación de esos 4xx.
+- Regla 80.3.9: 4xx/5xx inesperadas hacen fallar el test. Corrección: lista blanca explícita de los 4xx esperados por paso (p. ej. el 422 provocado) y `expect(malas).toEqual(esperadas)`; explicar o corregir el 401/422 del login.
+
+### R4-06 · Media · «Pendiente de cubrir» como total bajo líneas que no suman a él
+- Dónde: `paso-fondeo.ts:47` (`[total]="r.pendiente.monto"`) con `lineas` `:100-110`. Capturas `capturas-doble/d1-fondeo-nuevo-390-light.png` (3.000 / 2.500 / 500 / 0 → total 0,00) y `d6-…-390-dark.png`.
+- El patrón visual de `ap-desglose-de-cobro` (raya + total en negrita) se lee como suma. Corrección: pozo como cabecera, componentes y pendiente como líneas, o un total que sí cuadre (pozo = confirmado + mutual + empresa + pendiente) sin calcular en el cliente.
+
+### R4-07 · Media · Con pendiente, la pantalla invita a autorizar lo que dice que no se autoriza
+- Dónde: `paso-fondeo.ts:49` (botón primario «Seguir con la autorización» siempre), `textos.ts:43` («No se autoriza hasta resolverlo»). Captura `capturas-doble/d6-fondeo-con-pendiente-390-dark.png`.
+- Corrección: con `CON_PENDIENTE`, acción secundaria hacia donde se resuelve el faltante; no ofrecer el paso 2 como siguiente.
+
+### R4-08 · Media · Tipografía literal en vez de tokens
+- Dónde: `entregas/paso.css:1` («sin literales») y `:4` `font-size: 1.125rem`, `:6,:11` `.875rem`, `:14` `.92em`; `paso-orden.ts:67` `font-weight: 600`. Existen tokens `--t-*` en `@aportaya/tokens`. Regla 95.1.5. El lint no lo detecta (`scripts/verificar_frontend.py:102` solo px/hex). Patrón preexistente (65 `font-size: …rem` en `rutas/`), no excusa.
+
+### R4-09 · Media · Identificadores truncados y diálogos que no los repiten
+- Capturas `capturas-doble/d3-orden-formulario-768-light.png`, `d7-…-390-light.png`, `capturas/09-orden-cuenta-invalida-768-dark.png`: el UUID se corta en el campo; los diálogos (`textos.ts:38,59,82`) no repiten entrega/cuenta/proveedor. Se confirma un desembolso sin ver completa la cuenta destino. Corrección: eco de los identificadores (y, con R4-03, de los datos) en el diálogo; campo que no recorte (fuente mono + ancho completo).
+
+### R4-10 · Media · La prueba visual real es anterior a los arreglos
+- `capturas/*` (real) se tomaron antes de los arreglos y con la cabecera fija y el velo a media página (`02-…-390-dark`, `03-…-390-light`, `09-…-768-dark`, `11-orden-ya-viva-390-dark` con «3 · Emitir» fuera de la tarjeta). Las posteriores al arreglo son solo contra doble. Para el área real: `VERIFIED_FUNCTIONAL_ONLY` como máximo. Rehacer al re-correr R4-04.
+
+### R4-11 · Media · Gates que dependen de artefactos generados no declarados
+- `h4-typecheck.txt` contiene solo `TYPECHECK_EXIT=0` (sin salida). En checkout limpio: typecheck EXIT 2 (181 errores, faltan `clientes/angular/*`) y test:front 10 fallos ENOENT (`packages/simulado/generado`). El REPORTE no dice que hay que correr `./gradlew generarClienteAngular`, `packages/tokens build` y `packages/simulado build`. Clase ENVIRONMENT; corrección: declarar los prerequisitos y pegar la salida real del comando.
+
+### R4-12 · Media · Sin step-up en fondear / autorizar / emitir
+- El backend no lo exige (`entregas.yaml` no declara step-up; REPORTE «Decisiones»), y la UI no lo pide. Existe el patrón (`rutas/sistemas/dominio/paso-de-seguridad.ts`). Para una firma que libera plata, DECISION_REQUIRED con seguridad/negocio; si se exige, va en el servidor primero.
+
+### R4-13 · Baja · El e2e real consagra un mensaje equivocado
+- `e2e-real/mesa-de-entrega.real.ts:163` afirma «Aportes no respondió… probá de nuevo» para el caso «periodo sin obligaciones», donde reintentar no sirve (B1 del ejecutor). El test vuelve verde un defecto conocido; debería quedar marcado como tal o esperar el código correcto.
+
+### R4-14 · Baja · A-01 y doble con datos viejos
+- `capturas-a01/invitacion-qr.movil.light.png`, `invitacion-errores.movil.dark.png`: la leyenda «Activá tu aplicación de autenticación» pisa el borde del bloque (declarado). La invitación del doble «vence el 29 nov 2026» y se muestra activa en capturas de diciembre.
+
+### R4-15 · Baja · Preexistentes vistos en capturas (fuera de alcance, se anotan)
+- `packages/ui/src/casilla/casilla.ts:18`: la casilla marcada se dibuja como «−» (parece indeterminada) — `capturas/09`, `d3`.
+- Custodia: «Cobertura 1.000000» sin formato (`capturas-ciclo/h2-5-custodia-1440-dark.png`).
+- `e2e-real/recorrido-del-ciclo.real.ts:35` usa selector por etiqueta de componente `ap-esqueleto` (80.3.2); `e2e-real/apoyo.ts:38` espera por tiempo en bucle (ventana TOTP, justificable).
+
+## Capturas miradas (20)
+
+| Captura | Fuente | Qué se vio |
+|---|---|---|
+| `capturas/02-fondeo-errores-por-campo-390-dark` | real | errores por campo OK; selector desbordado; cabecera fija a media página; ayuda de fecha incoherente (pre-arreglo) |
+| `capturas/03-fondeo-confirmacion-390-light` | real | diálogo genérico; velo parcial (captura fullPage) |
+| `capturas/07-autorizar-confirmacion-1440-light` | real | diálogo sin datos de lo que se autoriza (R4-03) |
+| `capturas/09-orden-cuenta-invalida-768-dark` | real | error al campo OK; UUID truncado; casilla «−» |
+| `capturas/11-orden-ya-viva-390-dark` | real | 409 traducido; «3 · Emitir» fuera de la tarjeta |
+| `capturas-doble/d1-fondeo-nuevo-390-light` | doble | total engañoso (R4-06); selector en 2 filas |
+| `capturas-doble/d2-autorizada-390-dark` | doble | «Autorizada por» = UUID crudo |
+| `capturas-doble/d3-orden-formulario-768-light` | doble | UUID truncados (R4-09) |
+| `capturas-doble/d4-orden-emitida-1440-dark` | doble | sin monto ni destino (R4-03) |
+| `capturas-doble/d5-fondeo-enviando-768-dark` | doble | botón bloqueado + spinner OK |
+| `capturas-doble/d6-fondeo-con-pendiente-390-dark` | doble | invita a autorizar (R4-07) |
+| `capturas-doble/d7-fondeo-error-en-campo-390-light` | doble | 422 al campo, `aria-invalid` OK |
+| `capturas-doble/d8-autorizar-sin-acceso-1440-light` | doble | 403 en castellano OK |
+| `capturas-ciclo/h2-1-kyc-verificaciones-390-dark` | real | vacío orienta; título truncado en barra |
+| `capturas-ciclo/h2-4-grupos-390-light` | real | tabla→tarjetas OK |
+| `capturas-ciclo/h2-5-custodia-1440-dark` | real | «1.000000» sin formato |
+| `capturas-ciclo/h2-7-tablero-financiero-390-dark` | real | todo «sin datos» (mayor sin asientos) |
+| `capturas-a01/invitacion-qr.movil.light` | doble | leyenda pisa borde |
+| `capturas-a01/invitacion-errores.movil.dark` | doble | errores por campo OK; foco visible |
+| `evidencia/capturas/r4-retiro-autorizado-sin-confirmar-1440-light` (propia) | doble | UX-P-01 sin corregir |
+
+Contraste y foco: el foco visible se ve en `invitacion-errores` (anillo verde); en la mesa no hay captura con foco de teclado
+(la prueba e2e afirma foco dentro del modal y restaurado). Sin literales de color/espaciado en el diff (lint OK); sí de tipografía (R4-08).
+
+## No cubierto por esta revisión
+- Backend real: no se levantó (ver 2g). Nada de lo reproducido acá es integración real.
+- Lector de pantalla y navegación completa por teclado de la mesa (solo se leyó el e2e que lo afirma).
+- Capturas no miradas: 46 de `capturas/`, 36 de `capturas-doble/`, 35 de `capturas-ciclo/`, 16 de `capturas-a01/`.
+- Asientos del mayor / regla 91.6: la mesa no genera asientos (declarado por el ejecutor); no verificable acá.
