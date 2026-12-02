@@ -152,4 +152,37 @@ class VerificacionPorOperadorWebTest {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU18-09"));
     }
+
+    @Test
+    @DisplayName("rechaza · P-25b / R10-30 (2.9.0): quien rechazo revisa 403 AP-CU18-15 · la clave de otro pedido 409"
+            + " AP-CU18-16")
+    void codigosDeLaRevision() throws Exception {
+        when(verificacion.decidir(eq(CUENTA), any(), any(), any()))
+                .thenThrow(new CU18VerificarPorOperador.MismoOperadorQueRechazo())
+                .thenThrow(new CU18VerificarPorOperador.ClaveDeOtroPedido());
+        decidir(CUERPO, CLAVE, "BACKOFFICE", "VERIFICACION_RESOLVER")
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-CU18-15"));
+        decidir(CUERPO, CLAVE, "BACKOFFICE", "VERIFICACION_RESOLVER")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("AP-CU18-16"));
+    }
+
+    @Test
+    @DisplayName("P-25b (2.9.0) · re-registrar la misma cuenta RECHAZADA responde 200 con estado EN_REVISION (no 500)")
+    void reRegistroEnRevision() throws Exception {
+        when(cu18.registrar(any(), any()))
+                .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****6677", "EN_REVISION", false));
+        when(titular.esElMismo(any(), any(), any())).thenReturn(true);
+        mvc.perform(post("/cuentas-bancarias")
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                "{\"tipoCuenta\":\"AHORRO\",\"entidadFinanciera\":\"Banco\",\"numeroCuenta\":\"4055566677\","
+                                        + "\"titularNombre\":\"Titular Sintetico\",\"titularDocumento\":\"6100200\","
+                                        + "\"moneda\":\"BOB\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("EN_REVISION"))
+                .andExpect(jsonPath("$.esNueva").value(false));
+    }
 }
