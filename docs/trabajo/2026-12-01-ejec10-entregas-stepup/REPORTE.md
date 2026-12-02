@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 63 / 64 — 98,4 %.** (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK.) **Atención:** el camino del dinero sigue CERRADO a propósito hasta que grupos publique `titularUsuarioId`, identidad emita la evidencia step-up v2 y Pablo decida el verificador de titularidad (P-25); las cuentas autodeclaradas de antes ya no cobran (R10-14). Corte del step-up: configuración, fecha de Pablo (P-18).
+> **AVANCE: 72 / 74 — 97,3 %.** (H12.S1.M3 —regresión `--rerun-tasks` y aviso— en curso.) (H4.S1.M2 A MEDIAS: cliente Dart generado sin `dart analyze`, no hay SDK.) **Atención:** el camino del dinero sigue CERRADO a propósito hasta que grupos publique `titularUsuarioId`, identidad emita la evidencia step-up v2 y Pablo decida el verificador de titularidad (P-25); las cuentas autodeclaradas de antes ya no cobran (R10-14). Corte del step-up: configuración, fecha de Pablo (P-18).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - Peldaño de evidencia (regla 30), por área:
@@ -13,6 +13,8 @@
     titularidad (fixtura). `ci_pasos.sh` «FALLOS: ninguno»; regresión `--rerun-tasks` en verde.
   - Lote 4 (H8, REV-10 2.ª pasada): **TESTED** — corrección probada sobre una base con historia (esquema anterior +
     fila heredada) y con rol real; regresión y `ci_pasos.sh` en verde.
+  - Lote 5 (H11 R10-18 / H12 R10-20): **TESTED** — rojo→verde con rol real y base real; corrección sobre base con
+    historia (esquema `a507d7f5` + semillas + orden en vuelo hacia cuenta PENDIENTE) ×2; arranques reales sin la variable.
   - Esquema: **TESTED** — `generar_ddl.py` ×2 idéntico, `aplicar.sql` sobre base existente y nueva, semillas ×2, humo 166/0.
   - **No** `VERIFIED`: no se levantó el stack con gateway ni el backoffice; la evidencia step-up la firma un **doble
     declarado** de `identidad` (JWKS real por HTTP, regla 65), no `identidad` real.
@@ -60,6 +62,9 @@
 | H8.S3.M1 | **R10-17**: `fn_ent_usuario_beneficiario` vive en `entregas` (se retira de `aportes`); entregas no lee ni ejecuta nada del esquema de otro servicio | grep + suites | PASS (`h8-r1017.txt`) |
 | H9.S1.M1–M3 | **REV-13 M1**: autorizar y emitir exigen una sesión de OPERADOR (rol `BACKOFFICE`) y lo comprueban en el servicio ANTES de la base: un participante con permiso o con evidencia ADMIN v2 válida recibe **403 AP-CU22-22 / AP-CU28-14** (antes, 500 por la política de fila) y nada se gasta | `integrationTest --tests '*CU22ActorOperadorTest*'` + `webTest` | rojo antes (DataAccessException), PASS después; regresión entregas 135/61/91/2 (`h9-actor-operador.txt`, `h9-ci-regresion.txt`) |
 | H10.S1.M1–M3 | El mismo control en **núcleo**: aprobar y rechazar un retiro exigen sesión de OPERADOR (`BACKOFFICE`) comprobada antes de la base; un participante con permiso o evidencia ADMIN v2 válida → **403 AP-CU11-17** (antes, «AP-CU11-01 esa orden no existe» de la política de fila) | `:servicios:nucleo-financiero:integrationTest --tests '*CU11AprobacionStepUpTest*'` + `webTest` | rojo antes, PASS después; regresión núcleo 528/111/119/4 (`h10-*.txt`) |
+| H11.S1.M1–M5 | **R10-18**: una orden en vuelo cuya cuenta destino dejó de estar apta ya NO se acredita ni se reintenta: queda **RETENIDA** con incidencia del sistema (CRITICA si el proveedor informó pago), la entrega no se da por entregada y no sale `desembolso_acreditado`; la base lo impide con cualquier rol (trigger R-DES-02 también en `UPDATE OF estado`); la corrección R10-14 deja RETENIDA, con rastro y conteo, las órdenes vivas hacia las cuentas que degrada; **anulación** `POST /desembolsos/{ordenId}/anulacion` (operador, ENTREGA_EJECUTAR, step-up `ANULAR_DESEMBOLSO`, cuatro ojos también en la base, idempotente) → CANCELADA y la entrega admite otra orden; una RETENIDA con pago informado no se anula (AP-CU28-16) | `integrationTest --tests '*CU28OrdenEnVuelo*' --tests '*CU28Anulacion*'` + `webTest --tests '*AnulacionDeOrden*'` + guion de base con historia | 4/4 rojas antes; 4/4 + 7/7 + 4/4 PASS; base con historia: ENVIADA→RETENIDA, NOTICE 1→0, la base rechaza acreditar (`h11-*.txt`, 91.6 en `h11-dinero-91-6.txt`) |
+| H11.S1.M6–M7 | (descubiertas) las semillas de dev no corrían desde R10-01 (faltaba la réplica `turno_del_grupo`): sembrada desde el participante del grupo; `prueba_humo.sql` con el nombre nuevo del índice | `psql -f 61_dev/sembrar_dev.sql` ×2 + humo | rc=0 ×2, conteos iguales; humo 165 OK (`h11-base-nueva-semillas-humo.txt`) |
+| H12.S1.M1–M2 | **R10-20**: sin la variable `*_STEP_UP_EXIGIDO_DESDE` entregas y núcleo NO arrancan (ni `application.yml` ni el compose desplegado traen fecha por omisión); el comentario de `ExigenciaDeStepUp` nombra la ruta real | `test --tests '*TopeDeConvivenciaTest*'` (×2 servicios) + arranques `SpringBootTest` | rojo antes en los dos, PASS después (`h12-sin-omision.txt`) |
 
 ## A medias
 
@@ -76,6 +81,9 @@
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
+| H12.S1.M3 — regresión entregas + núcleo `--rerun-tasks`, push y aviso | EN CURSO | esta sesión |
+| **Antes de desplegar**: cargar `ENTREGAS_STEP_UP_EXIGIDO_DESDE` y `NUCLEO_STEP_UP_EXIGIDO_DESDE` en Coolify (R10-20: sin ellas los servicios no arrancan) | TODO | quien despliega |
+| Pantalla de anulación (`anularOrdenDesembolso`) y estado RETENIDA en la bandeja del backoffice | TODO (otra sesión, `apps/**`) | la sesión del backoffice |
 | Quién verifica la titularidad de una cuenta destino (R10-02 / F3.L2.M03 / **P-25**: proveedor, micro-depósito o revisión por soporte con cuatro ojos, y con qué permiso) | DECISION_REQUIRED | Pablo / Seguridad. Hasta entonces NINGUNA cuenta queda VERIFICADA (las autodeclaradas de antes volvieron a PENDIENTE, R10-14) y no hay desembolso posible (falla cerrado) |
 | Fecha del corte del step-up (**P-18**) | DECISION_REQUIRED | Pablo; se cambia por variable sin release (`docs/operacion/step-up-corte.md`) |
 | Pantalla del portal con `GET /desembolsos/estado-de-las-firmas` y `evidenciaMfa` en sus firmas | TODO (otra sesión, `apps/**`) | la sesión del portal/backoffice |
@@ -207,6 +215,13 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
 - `turnoNumero` de `mi-cobro` va siempre `null` (la réplica no guarda el número); la app debe usar `turnoId`.
 - La regla «fondeador ≠ autorizador» que sugería R4-01 «si aplica»: no se agregó (no la pidió la orquestadora); `fondeada_por`
   ya permite hacerla.
+- R10-18: la anulación NO le avisa al proveedor (no hay integración, P-14); si el proveedor paga después de anulada, la
+  orden sigue CANCELADA y se abre una incidencia CRITICA (probado), pero la plata ya salió: el recupero es manual.
+- R10-18 en TEST real: la corrección se probó sobre una base sintética (esquema `a507d7f5` + semillas); el conteo en TEST lo
+  da el NOTICE `R10-18: ordenes de desembolso en vuelo retenidas: N` de `aplicar.sql`.
+- La bóveda generada (`docs/Modelos/Entidades/**`, `scripts/generar_boveda.py`) está desfasada en TODO el repositorio
+  (identidad, grupos, transparencia…), no solo en entregas: no se regeneró (fuera de alcance; no está en CI). La nota de
+  `orden_desembolso` todavía nombra el índice viejo `uq_orden_desembolso_entrega_viva`.
 - Prueba de contrato productor de `aportes` para el 422 `AP-CU21-05` (no es mi servicio).
 
 ## Desvíos del plan
@@ -256,6 +271,9 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
   heredadas de núcleo aprobaban como participante (TEST_BUG); ahora operadores (`BaseDeBilletera.operadorDe`).
 
 ## Riesgos residuales y deuda
+- R10-18 · el estado `RETENIDA` se agrega a los enumerados de estado de orden (entregas 2.6.0): un consumidor con
+  enumerado cerrado que no regenere su cliente puede fallar al leerlo. Declarado en el changelog (9).
+- R10-20 · desplegar esta versión sin cargar las dos variables deja entregas y núcleo sin arrancar (es lo buscado, 90.3.4).
 - **Convivencia**: hasta la fecha de corte, una autorización/emisión/aprobación sin evidencia pasa (con aviso en bitácora).
   Es el estado actual del sistema, no una regresión; el corte es una variable.
 - `AP-CU28-08` está repetido desde antes (422 retenida por medida / 410 respuesta manual): anotado en el contrato, no
@@ -273,6 +291,10 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
   datos»: no expone nada, pero alguien podría inflar su propio rastro. Lectura del registro sigue reservada.
 
 ## Decisiones y ambigüedades (a confirmar)
+- A12 · R10-18: sin contra-asiento (el asiento de un desembolso solo viaja al acreditarse); RETENIDA cuenta como viva;
+  solo se anula una RETENIDA sin pago informado; anula un operador ≠ quien emitió, con step-up · Pablo / Tesorería.
+- A13 · R10-18: SLA de la incidencia `CUENTA_DESTINO_NO_VERIFICADA` = 24 h, **SINTÉTICO** (`aportaya.incidencia-cuenta-destino.sla`) · operaciones.
+- A14 · R10-20: el compose desplegado pide la variable sin omisión (`${VAR}`, como los demás secretos obligatorios) · quien despliega.
 - A1 · «saldo retenido» = fondeo `FONDEADO` de esa entrega que cubre su neto · Tesorería / dueño de núcleo.
 - A2 · Propósito `ADMIN` y audiencia de identidad para los tres actos de operador · seguridad.
 - A3 · Convivencia con fecha 2026-12-15T00:00:00Z · **decisión de Pablo**, registrada por la orquestadora (2026-12-02).
