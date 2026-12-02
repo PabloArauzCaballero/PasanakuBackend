@@ -6,6 +6,13 @@
 - Resultado observable: una cuenta suspendida o dada de baja pierde todo acceso en 15 minutos como máximo, y un importe escrito en la app llega al servidor con el valor que la persona quiso escribir.
 - Kill-test: (1) un token emitido a una cuenta que después se suspende sigue siendo aceptado por un decodificador más de 15 min después de emitido; (2) `CampoMonto.aCadenaDelContrato('12.50')` devuelve algo distinto de `12.50`.
 
+
+> Normalizado al formato de la regla 20 el 2026-12-02 (EJEC-16, ver
+> [../2026-12-02-ejec16-planes-malformados/REPORTE.md](../2026-12-02-ejec16-planes-malformados/REPORTE.md)).
+> Solo cambió la forma: IDs renumerados a `H<n>.S<n>.M<n>` (el ID original queda entre paréntesis
+> al inicio de la microtarea), encabezados de subtarea agregados y la celda de estado partida en
+> «Nota de normalización» + estado. Las tablas de 3 columnas se partieron en CA y DoD cuando el texto los traía («CA: … DoD: …»); si no, «— (no declarado en el plan original)». La fila `TOK.M1` repetida en H2 pasó a nota (se cuenta una vez). Estados: se conservan los 15 HECHO que el REPORTE.md respalda (Completado, más BLQ.M1–M5 y L1-pedido-bloqueos cerrados en su línea 60 y en la tabla de Pendiente); `F2.L2-pedido` baja de HECHO a A MEDIAS porque el REPORTE no registra su cierre. El AVANCE del REPORTE (9 / 10) contaba solo las microtareas abiertas en esa sesión; con el plan completo es 15 / 30.
+
 ## Alcance
 - IN: `servicios/identidad/**`, `servicios/cumplimiento/**`, `apps/**`, `packages/**`, `clientes/**` (solo regenerados), `docs/entidades/*.puml`, `contratos/**` y `pactos/**` de identidad y cumplimiento, esta carpeta.
 - OUT: `plataforma/**`, `.github/**`, `build.gradle*` raíz, `docs/Restricciones.md` salvo la sección propia, `docs/entidades` y `contratos` de otros servicios, `sql/` a mano. Lo que necesite esos archivos queda A MEDIAS con el cambio exacto descrito.
@@ -24,63 +31,67 @@
 **DoD:** prueba de unidad sobre el token emitido + prueba con `NimbusJwtDecoder` real que valida `exp` con su tolerancia por omisión.
 **Estado:** HECHO para el tope de 15 min; la revocación inmediata en dinero queda en F1.L4.M15 (ver REPORTE, A medias)
 
-| ID | Microtarea | CA (binario) | DoD | Estado |
-|---|---|---|---|---|
-| T2.M1 | Vida del token de acceso acotada para que vida + tolerancia del decodificador ≤ 15 min | Un token de identidad decodificado con el decodificador por omisión de Spring es rechazado al minuto 15 + 1 s | `./gradlew :servicios:identidad:test --tests '*VidaDelAcceso*'` verde | HECHO (`evidencia/t2-m1-token-vigente.txt`) |
+| ID | Microtarea | CA (binario) | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S1.M1 | (T2.M1) Vida del token de acceso acotada para que vida + tolerancia del decodificador ≤ 15 min | Un token de identidad decodificado con el decodificador por omisión de Spring es rechazado al minuto 15 + 1 s | `./gradlew :servicios:identidad:test --tests '*VidaDelAcceso*'` verde | (`evidencia/t2-m1-token-vigente.txt`) | HECHO |
 
 ### H1.S2 — F1.S4.M1 / F1.L6.M03: `CampoMonto` interpreta sin ambigüedad
 **CA:** «12.50», «12,50» y «12.5» → `12.50`; «1.250,50» → `1250.50`; «1.240.50», «1,250.50» y «-5» → rechazo con error en el campo; nunca viaja un importe 100 veces mayor.
 **DoD:** vectores compartidos en `packages/tokens/vectores/monto-escrito.json`, referencia TS con prueba (vitest), Dart y Angular reproducen los mismos vectores.
 **Estado:** HECHO (peldaño TESTED; sin prueba en dispositivo ni capturas, ver REPORTE)
 
-| ID | Microtarea | CA (binario) | DoD | Estado |
-|---|---|---|---|---|
-| T2.M2 | Referencia `interpretarMontoEscrito` (TS) + vectores | Los vectores pasan | `yarn vitest run` en `packages/tokens` | HECHO |
-| T2.M3 | Angular `aCadenaDelContrato` delega en la referencia | Spec de `packages/ui` pasa con los vectores | `yarn ng test` en `packages/ui` | HECHO |
-| T2.M4 | Dart `CampoMonto.aCadenaDelContrato` reproduce los vectores; el campo muestra el importe interpretado y el error asociado | Prueba Dart con los vectores | `flutter test` (SDK 3.50.1 en el scratchpad) | HECHO |
+| ID | Microtarea | CA (binario) | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S2.M1 | (T2.M2) Referencia `interpretarMontoEscrito` (TS) + vectores | Los vectores pasan | `yarn vitest run` en `packages/tokens` | — | HECHO |
+| H1.S2.M2 | (T2.M3) Angular `aCadenaDelContrato` delega en la referencia | Spec de `packages/ui` pasa con los vectores | `yarn ng test` en `packages/ui` | — | HECHO |
+| H1.S2.M3 | (T2.M4) Dart `CampoMonto.aCadenaDelContrato` reproduce los vectores; el campo muestra el importe interpretado y el error asociado | Prueba Dart con los vectores | `flutter test` (SDK 3.50.1 en el scratchpad) | — | HECHO |
 
 ### H1.S3 — Resto de F1 de L4 (en orden del anexo, relocalizando cada uno en `dev`)
-| ID | Microtarea | Estado |
-|---|---|---|
-| F1.L4.M03 | Arranque fail-closed de secretos. CA: sin `JWT_CLAVE_FIRMA` o con `INVITACIONES_CLAVE` corta, fuera de un entorno descartable declarado, no arranca. DoD: `RotacionDeClavesDeFirmaTest` + `SecretoDeInvitacionArranqueTest` | A MEDIAS (identidad hecho; falta el compose local y `${…:?}` en coolify, fuera de alcance) |
-| F1.L4.M05 | Diligencia PEP con cuatro ojos reales | TODO |
-| F1.L4.M06 | Caso LFT analista ≠ revisor, analista de la sesión | A MEDIAS (cambio implementado; pruebas pendientes por resolución de dependencias Gradle, ver REPORTE) |
-| F1.L4.M07 | Segregación del reporte UIF sin hueco por NULL | TODO |
-| F1.L4.M12 | OTP de correo: reintento sobre código consumido | TODO |
-| F1.L4.M18 | `VerificarTitularidad` contra KYC aprobado vigente | TODO |
-| F1.L4.M25 | `GET /licencia/alcance` no escribe ni acepta usuario del query. CA: 10 GET rechazados → outbox sin cambios; el `usuarioId` del query se ignora. DoD: `AlcanceSinEfectosTest` + `LicenciaControllerWebTest` | HECHO (`evidencia/f1-l4-m25-licencia-alcance.txt`) |
-| F1.L4.M26 | Controles regulatorios con hechos del servidor | TODO |
-| Resto (M04, M08–M11, M13–M17, M19–M24) | Ver anexo; se abren en este orden después de los anteriores | TODO |
+| ID | Microtarea | CA (binario) | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S3.M1 | (F1.L4.M03) Arranque fail-closed de secretos. | sin `JWT_CLAVE_FIRMA` o con `INVITACIONES_CLAVE` corta, fuera de un entorno descartable declarado, no arranca. | `RotacionDeClavesDeFirmaTest` + `SecretoDeInvitacionArranqueTest` | (identidad hecho; falta el compose local y `${…:?}` en coolify, fuera de alcance) | A MEDIAS |
+| H1.S3.M2 | (F1.L4.M05) Diligencia PEP con cuatro ojos reales | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H1.S3.M3 | (F1.L4.M06) Caso LFT analista ≠ revisor, analista de la sesión | — (no declarado en el plan original) | — (no declarado en el plan original) | (cambio implementado; pruebas pendientes por resolución de dependencias Gradle, ver REPORTE) | A MEDIAS |
+| H1.S3.M4 | (F1.L4.M07) Segregación del reporte UIF sin hueco por NULL | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H1.S3.M5 | (F1.L4.M12) OTP de correo: reintento sobre código consumido | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H1.S3.M6 | (F1.L4.M18) `VerificarTitularidad` contra KYC aprobado vigente | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H1.S3.M7 | (F1.L4.M25) `GET /licencia/alcance` no escribe ni acepta usuario del query. | 10 GET rechazados → outbox sin cambios; el `usuarioId` del query se ignora. | `AlcanceSinEfectosTest` + `LicenciaControllerWebTest` | (`evidencia/f1-l4-m25-licencia-alcance.txt`) | HECHO |
+| H1.S3.M8 | (F1.L4.M26) Controles regulatorios con hechos del servidor | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H1.S3.M9 | (Resto (M04, M08–M11, M13–M17, M19–M24)) Ver anexo; se abren en este orden después de los anteriores | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
 
 ### H1.S4 — Resto de F1 de L6
-| ID | Microtarea | Estado |
-|---|---|---|
-| F1.L6.M04 | Patrón de importe de `cumplimiento.yaml` válido y sin negativos. CA: «100.00» valida, «-1.00» no. DoD: `yarn vitest run` en `packages/simulado` | HECHO (`evidencia/f1-l6-m04-patron-importe.txt`) |
-| F1.L6.M12 | App: clave por intento (formulario + contenido), liberada ante 4xx, conservada ante timeout/5xx/429. CA: 422 → corregir → se procesa; timeout reintentado no duplica. DoD: `flutter test test/unidad/idempotencia_por_intento_test.dart` | HECHO (`evidencia/f1-l6-m12-idempotencia-app.txt`) |
-| TOK.M1 | (Regresión de #426, encontrada al levantar `ng serve` para una prueba visual) Vite no resolvía `./interpretar` re-exportado desde `@aportaya/tokens/dinero`; el servidor de desarrollo y el E2E f6 no arrancaban. CA: `ng serve` arranca en frío y `CampoMonto` sigue con los vectores. DoD: Playwright del backoffice arranca + vitest de tokens + `test:front` de ui | HECHO (`evidencia/tokens-interpretar-vite.txt`) |
-| F1.L6.M05 a M11 | Ver anexo L6 | TODO |
+| ID | Microtarea | CA (binario) | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S4.M1 | (F1.L6.M04) Patrón de importe de `cumplimiento.yaml` válido y sin negativos. | «100.00» valida, «-1.00» no. | `yarn vitest run` en `packages/simulado` | (`evidencia/f1-l6-m04-patron-importe.txt`) | HECHO |
+| H1.S4.M2 | (F1.L6.M12) App: clave por intento (formulario + contenido), liberada ante 4xx, conservada ante timeout/5xx/429. | 422 → corregir → se procesa; timeout reintentado no duplica. | `flutter test test/unidad/idempotencia_por_intento_test.dart` | (`evidencia/f1-l6-m12-idempotencia-app.txt`) | HECHO |
+| H1.S4.M3 | (TOK.M1) (Regresión de #426, encontrada al levantar `ng serve` para una prueba visual) Vite no resolvía `./interpretar` re-exportado desde `@aportaya/tokens/dinero`; el servidor de desarrollo y el E2E f6 no arrancaban. | `ng serve` arranca en frío y `CampoMonto` sigue con los vectores. | Playwright del backoffice arranca + vitest de tokens + `test:front` de ui | (`evidencia/tokens-interpretar-vite.txt`) | HECHO |
+| H1.S4.M4 | (F1.L6.M05 a M11) Ver anexo L6 | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
 
 ## H2 — F2 de L4 y L6
-| ID | Microtarea | Estado |
-|---|---|---|
-| F2.L4.M01 | Retirar la doble aprobación humana de retiros (parte identidad/cumplimiento/apps) | TODO |
-| F2.L4.M02 | Retirar el organizador profesional de identidad y backoffice de cumplimiento | TODO |
-| F2.L6.M13 | Shell del backoffice sin aprobaciones eliminables | TODO |
-| F2.L2-pedido | (Pedido de L2 vía coordinador) App sin subasta; mock sin éxitos de operaciones que responden 410. CA: no queda pantalla ni ruta de subasta y el simulado responde 410. DoD: `dart analyze` + `flutter test` + vitest de simulado | HECHO en PR #460 (`evidencia/f2-retiro-subasta-app-y-mock.txt`, en esa rama) |
-| L1-pedido-bloqueos | (Pedido de L1 vía coordinador) Backoffice: bandeja «Bloqueos de autoridad» en `rutas/cumplimiento/bloqueos` contra `listarBloqueosPorAutoridad` y `levantarBloqueoPorAutoridad` (contrato de nucleo-financiero 1.4.0 integrado en #488). Se parte en BLQ.M1–M5. | HECHO en #493; mergeado en `dev` y promovido a `test` por #498 |
-| BLQ.M1 | Dominio `cu17-bloqueos.ts`: cargador con cursor `antesDe`/`antesDeId` y filtro `estado`, y `levantar` con `Idempotency-Key`. CA: la 2.ª página viaja con el par del servidor; el POST lleva clave. DoD: `yarn ng test` sobre `bandeja-de-bloqueos.spec.ts` | HECHO (`evidencia/bloqueos-backoffice.txt`; servidor simulado) |
-| BLQ.M2 | Bandeja con los 4 estados (cargando, datos, vacío que orienta, error accionable con AP-CU17-06). CA: vacío y 403/422 con texto propio. DoD: ídem | HECHO (`evidencia/bloqueos-backoffice.txt`; servidor simulado) |
-| BLQ.M3 | Acción «Levantar» solo si `puedeLevantar` y la sesión tiene `BLOQUEO_AUTORIDAD_LEVANTAR`; diálogo con la consecuencia; AP-CU17-04/05 traducidos; sin doble envío. CA: quien registró no ve el botón; 422 muestra el motivo. DoD: `levantar-bloqueo.spec.ts` | HECHO (`evidencia/bloqueos-backoffice.txt`; servidor simulado) |
-| BLQ.M4 | Ruta, pestaña y sección con los códigos del contrato (`BLOQUEO_AUTORIDAD_REGISTRAR`/`_LEVANTAR`). CA: sin esos códigos no se ve ni se entra. DoD: `cumplimiento.routes.spec.ts` + `menu-y-guardias.spec.ts` (la entrada va también en `nucleo/menu.ts`) + typecheck y lint del backoffice | HECHO (`evidencia/bloqueos-backoffice.txt`; servidor simulado) |
-| BLQ.M5 | Prueba visual de la bandeja en 3 viewports × 2 temas × datos/vacío/error y el diálogo. CA: capturas revisadas, consola sin errores. DoD: `npx playwright test e2e/visual-bloqueos.e2e.ts` | HECHO (`evidencia/bloqueos-backoffice.txt`) |
-| TOK.M1 | (Encontrado en BLQ.M5; regresión de #426) `ng serve` no arrancaba: Vite no resolvía `./interpretar` re-exportado desde `@aportaya/tokens/dinero`. CA: el servidor de desarrollo arranca en frío y `CampoMonto` sigue con los vectores. DoD: visual de BLQ.M5 arranca + vitest de tokens + `test:front` de ui | HECHO (`evidencia/tokens-interpretar-vite.txt`) |
-| Retiro-FACTOR_FIJO | (Autorizado por el coordinador; archivos fuera del alcance original) Retirar `*_SERVICIO_FACTOR_FIJO`: `CredencialPorLogin.fijo` y su rama en `CredencialDeServicioConfigurada` (comun-web), `factor-fijo` de los `application.yml` de grupos, entregas e inversiones con sus `ConfiguracionDeCredencialDeServicio`, y `despliegue/ensayos/arranque/lib.sh:70-72`. CA: una cuenta de servicio solo se configura con TOTP; sin semilla no arranca. DoD: pruebas de comun-web y de los tres servicios + `generar_compose.py` sin diferencias inesperadas. | TODO (después de #481 y #482) |
-| L1-M11-app | (Pedido de L1 vía coordinador, tras #478) La app paga la cuota con saldo por `pagarCuotaConSaldo`: sin selector de canal, referencia ni monto del cliente; errores AP-CU21 con texto propio. CA: la pantalla de aportar no ofrece canal ni referencia y el pedido viaja sin cuerpo de negocio, con Idempotency-Key. DoD: `flutter test test/widget/pantalla_aportar_test.dart` + suite de la app con Flutter 3.44.8 | HECHO en #460 (`evidencia/l1-m11-pago-con-saldo-app.txt`) |
-| F2.L6.M14 | Mock, clientes y catálogo regenerados sin respaldo ni aprobaciones | TODO |
+
+### H2.S1 — Microtareas
+
+| ID | Microtarea | CA (binario) | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H2.S1.M1 | (F2.L4.M01) Retirar la doble aprobación humana de retiros (parte identidad/cumplimiento/apps) | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H2.S1.M2 | (F2.L4.M02) Retirar el organizador profesional de identidad y backoffice de cumplimiento | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H2.S1.M3 | (F2.L6.M13) Shell del backoffice sin aprobaciones eliminables | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H2.S1.M4 | (F2.L2-pedido) (Pedido de L2 vía coordinador) App sin subasta; mock sin éxitos de operaciones que responden 410. | no queda pantalla ni ruta de subasta y el simulado responde 410. | `dart analyze` + `flutter test` + vitest de simulado | Original: «HECHO en PR #460 (`evidencia/f2-retiro-subasta-app-y-mock.txt`, en esa rama)»; el archivo de evidencia existe, pero el REPORTE.md no registra el cierre | A MEDIAS |
+| H2.S1.M5 | (L1-pedido-bloqueos) (Pedido de L1 vía coordinador) Backoffice: bandeja «Bloqueos de autoridad» en `rutas/cumplimiento/bloqueos` contra `listarBloqueosPorAutoridad` y `levantarBloqueoPorAutoridad` (contrato de nucleo-financiero 1.4.0 integrado en #488). Se parte en BLQ.M1–M5. | — (no declarado en el plan original) | — (no declarado en el plan original) | en #493; mergeado en `dev` y promovido a `test` por #498 | HECHO |
+| H2.S1.M6 | (BLQ.M1) Dominio `cu17-bloqueos.ts`: cargador con cursor `antesDe`/`antesDeId` y filtro `estado`, y `levantar` con `Idempotency-Key`. | la 2.ª página viaja con el par del servidor; el POST lleva clave. | `yarn ng test` sobre `bandeja-de-bloqueos.spec.ts` | (`evidencia/bloqueos-backoffice.txt`; servidor simulado) | HECHO |
+| H2.S1.M7 | (BLQ.M2) Bandeja con los 4 estados (cargando, datos, vacío que orienta, error accionable con AP-CU17-06). | vacío y 403/422 con texto propio. | ídem | (`evidencia/bloqueos-backoffice.txt`; servidor simulado) | HECHO |
+| H2.S1.M8 | (BLQ.M3) Acción «Levantar» solo si `puedeLevantar` y la sesión tiene `BLOQUEO_AUTORIDAD_LEVANTAR`; diálogo con la consecuencia; AP-CU17-04/05 traducidos; sin doble envío. | quien registró no ve el botón; 422 muestra el motivo. | `levantar-bloqueo.spec.ts` | (`evidencia/bloqueos-backoffice.txt`; servidor simulado) | HECHO |
+| H2.S1.M9 | (BLQ.M4) Ruta, pestaña y sección con los códigos del contrato (`BLOQUEO_AUTORIDAD_REGISTRAR`/`_LEVANTAR`). | sin esos códigos no se ve ni se entra. | `cumplimiento.routes.spec.ts` + `menu-y-guardias.spec.ts` (la entrada va también en `nucleo/menu.ts`) + typecheck y lint del backoffice | (`evidencia/bloqueos-backoffice.txt`; servidor simulado) | HECHO |
+| H2.S1.M10 | (BLQ.M5) Prueba visual de la bandeja en 3 viewports × 2 temas × datos/vacío/error y el diálogo. | capturas revisadas, consola sin errores. | `npx playwright test e2e/visual-bloqueos.e2e.ts` | (`evidencia/bloqueos-backoffice.txt`) | HECHO |
+| H2.S1.M11 | (Retiro-FACTOR_FIJO) (Autorizado por el coordinador; archivos fuera del alcance original) Retirar `*_SERVICIO_FACTOR_FIJO`: `CredencialPorLogin.fijo` y su rama en `CredencialDeServicioConfigurada` (comun-web), `factor-fijo` de los `application.yml` de grupos, entregas e inversiones con sus `ConfiguracionDeCredencialDeServicio`, y `despliegue/ensayos/arranque/lib.sh:70-72`. | una cuenta de servicio solo se configura con TOTP; sin semilla no arranca. | pruebas de comun-web y de los tres servicios + `generar_compose.py` sin diferencias inesperadas. | (después de #481 y #482) | TODO |
+| H2.S1.M12 | (L1-M11-app) (Pedido de L1 vía coordinador, tras #478) La app paga la cuota con saldo por `pagarCuotaConSaldo`: sin selector de canal, referencia ni monto del cliente; errores AP-CU21 con texto propio. | la pantalla de aportar no ofrece canal ni referencia y el pedido viaja sin cuerpo de negocio, con Idempotency-Key. | `flutter test test/widget/pantalla_aportar_test.dart` + suite de la app con Flutter 3.44.8 | en #460 (`evidencia/l1-m11-pago-con-saldo-app.txt`) | HECHO |
+| H2.S1.M13 | (F2.L6.M14) Mock, clientes y catálogo regenerados sin respaldo ni aprobaciones | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+
+> Nota de normalización (EJEC-16): el original repetía aquí la fila `TOK.M1` («(Encontrado en BLQ.M5; regresión de #426) `ng serve` no arrancaba: Vite no resolvía `./interpretar` re-exportado desde `@aportaya/tokens/dinero`. CA: el servidor de desarrollo arranca en frío y `CampoMonto` sigue con los vectores. DoD: visual de BLQ.M5 arranca + vitest de tokens + `test:front` de ui» — HECHO (`evidencia/tokens-interpretar-vite.txt`)). Es la misma microtarea que la de H1.S4 (misma evidencia `evidencia/tokens-interpretar-vite.txt`); se conserva su texto en esta nota y se cuenta una sola vez.
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Sin SDK de Flutter en el contenedor | Las pruebas Dart no corren acá | Vectores compartidos probados en TS; Dart declarado NO COMPROBADO con comando listo |
-| Sin Docker | Pruebas `BaseDePrueba` no corren | Postgres local en 5433; lo de Testcontainers queda con comando para la máquina de Pablo |
-| Cambios que requieren `plataforma/**` | No se pueden cerrar en este carril | A MEDIAS con el cambio exacto en REPORTE y PR |
+| Sin SDK de Flutter en el contenedor | Las pruebas Dart no corren acá | — (no declarado en el plan original) | — (no declarado en el plan original) | Vectores compartidos probados en TS; Dart declarado NO COMPROBADO con comando listo |
+| Sin Docker | Pruebas `BaseDePrueba` no corren | — (no declarado en el plan original) | — (no declarado en el plan original) | Postgres local en 5433; lo de Testcontainers queda con comando para la máquina de Pablo |
+| Cambios que requieren `plataforma/**` | No se pueden cerrar en este carril | — (no declarado en el plan original) | — (no declarado en el plan original) | A MEDIAS con el cambio exacto en REPORTE y PR |
