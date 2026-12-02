@@ -62,6 +62,8 @@ grupo-error consola-errores: 1 no2xx: 503 GET /grupos/…/detalle               
 - Capturas a 768 re-tomadas con 5 s de espera: la primera tanda mostró la apertura de marca
   repetida (quedó como evidencia de UX-M-17).
 
+- Aviso de la orquestadora (cambio de regla: orden por calificación crediticia): se agregó al informe el inventario de menciones a «sorteo» y se marcaron UX-M-09 y UX-M-21 como superadas.
+
 ## Riesgos residuales
 - Las capturas pesan ~16 MB en la rama de docs.
 - Severidades asignadas por esta revisión; la decisión de qué entra al MVP es de negocio.
