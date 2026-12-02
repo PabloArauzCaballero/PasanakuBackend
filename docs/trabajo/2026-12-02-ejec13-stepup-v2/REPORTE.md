@@ -1,6 +1,6 @@
 # Reporte — EJEC-13 · `identidad` emite la evidencia step-up v2 (atada al acto)
 
-> **AVANCE: 20 / 20 — 100 %.**
+> **AVANCE: 26 / 26 — 100 %.**
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec13-stepup-v2` (sin PR)
 - Contrato implementado: `docs/auditoria-produccion/contratos/step-up-jwt.md §v2`, tal como está en
@@ -36,6 +36,13 @@
 | H3.S1.M3 | REV-13 B1 · invariantes en el constructor compacto de `AtaduraDeEvidencia` | `--tests "*StepUp*"` | PASS — `recordNoSeConstruyeIncoherente` (8 casos) |
 | H3.S1.M4 | REV-13 B3 · el desafío solo lo consume su dueño (`remove(id, a)` atómico) | ídem | PASS — `terceroNoQuemaElDesafio` |
 | H3.S1.M5 | Regresión + CI | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue` · `ci_pasos.sh` | BUILD SUCCESSFUL — 184 · 232 · 324 · 3 · 0 fallos · FALLOS: ninguno · `h3-ci-pasos.txt` |
+
+| H4.S1.M1 | R10-16 · `v1-hasta` es SOLO configuración (`IDENTIDAD_STEP_UP_V1_HASTA`): sin tope en código, obligatoria, ISO con zona, INFO con la fecha efectiva al arrancar; una prórroga (2027-01-31) se configura y funciona. Runbook `docs/operacion/step-up-gobierno-identidad.md` | `--tests "*EvidenciaDeStepUpJwt*"` | PASS — `configuracionDeLaConvivencia` · `evidencia/h4-pruebas.txt` |
+| H4.S1.M2 | REV-13 B2 · `monto` como número JSON → 400 (mixin `ModuloDeMontoEstricto` sobre el modelo generado); verificado también con el `ObjectMapper` del contexto real | `--tests "*SesionesStepUp*" "*ArranqueEntradaMalFormadaTest"` | PASS — `montoNumericoEs400` (4 valores), `montoNumericoEnElContextoReal` |
+| H4.S1.M3 | REV-13 B4 · cada emisión `ADMIN` deja `identidad.usuario_interno_step_up_emitido` en `identidad.evento_dominio` (outbox, misma transacción) con `desafioId`, `jti`, `contrato`, `acto`, `audiencia`, `recursoId`; sin JWT, monto ni moneda. El tema cae en el patrón del consumidor de auditoría (`bitacora_evento`). Sin cambio de `sql/` (equivalente existente) | `--tests "*CU04StepUpBitacoraTest"` (PostgreSQL real, `SET LOCAL ROLE svc_identidad`) | PASS — 2/2 · `evidencia/h4-tema-auditoria.txt` |
+| H4.S1.M4 | `CU01VerificacionCorreoTest` determinista: clave sin cifras. Causa demostrada: 42/200 000 sufijos (0,021 %) chocan; ej. sufijo `9b231607` → teléfono terminado en `2026` | `python3 -I colision_cu01.py` + `--tests "*CU01VerificacionCorreoTest"` | PASS — `evidencia/h4-causa-cu01.txt`, 2/2 |
+| H4.S1.M5 | REV-13 M1 · test negativo por cada acto: un PARTICIPANTE recibe 403 `AP-SEG-01` en los 23 actos | `--tests "*SesionesStepUp*"` | PASS — `participanteNoPideNingunActo` |
+| H4.S1.M6 | Regresión + CI | `gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue` · `ci_pasos.sh` | BUILD SUCCESSFUL — 184 · 234 · 327 · 3 · 0 fallos · FALLOS: ninguno · `evidencia/h4-ci-pasos.txt` |
 
 ### Matriz de la prueba de contrato (`StepUpV2ContratoConsumidoresTest`)
 
@@ -106,10 +113,8 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
   (2026-12-15). Desde esa fecha, si el portal no pide la v2 (`audiencia: aportaya-identidad`, su `acto` y su
   `recurso`), los actos de gobierno se rechazan (falla cerrado). Las pruebas de integración existentes usan dobles
   del puerto; el único camino v1 de punta a punta es el de convivencia.
-- **Test intermitente ajeno** (`CU01VerificacionCorreoTest.recorridoCompleto`, `TEST_BUG` preexistente): falló una
-  vez en la regresión de H2 y pasó en la corrida siguiente sin cambios. Causa demostrada por lectura de la política:
-  la clave fija `clave-fuerte-2026` choca con los 4 últimos dígitos aleatorios del teléfono o documento (~2/10 000).
-  Log: `evidencia/h2-regresion-flaky-cu01.log.txt`. No se tocó; quedó propuesta como tarea aparte.
+- **Test intermitente** (`CU01VerificacionCorreoTest.recorridoCompleto`, `TEST_BUG` preexistente): falló una vez en la
+  regresión de H2 (`evidencia/h2-regresion-flaky-cu01.log.txt`); corregido en H4 con la causa demostrada.
 
 - **Consumidores reales**: la prueba de contrato usa una copia del código de EJEC-10 @ `ced6d9ea`; si EJEC-10 cambia
   su verificador en revisión, la copia queda vieja (está marcada con el SHA). No se ejercitó entregas/núcleo
@@ -120,6 +125,9 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
 - El `Idempotency-Key` de `POST /sesiones/desafios` sigue sin efecto (comportamiento previo, no tocado).
 
 ## Desvíos del plan
+
+0. **H4 · B4 sin tocar `sql/`**: la orquestadora autorizó `sql/` solo si hacía falta; se usó el equivalente existente
+   (outbox `identidad.evento_dominio` + consumidor de auditoría ya suscripto a `usuario_interno_*`).
 
 1. **Reformateo de `CU135QuitarPermisoRolRealTest.java`** (1 línea, solo formato, por `spotlessApply`): no estaba en
    el plan. Es una violación **preexistente** en la base que hace fallar `spotlessJavaCheck` → `check` de identidad
@@ -134,17 +142,18 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
 
 ## Riesgos residuales y deuda
 
-- **REV-13 B2 (Baja, abierta)**: `monto` enviado como número JSON (`6000.00`) se acepta por la coerción escalar→cadena
-  de Jackson; sin pérdida de precisión (se toma el texto del token), pero el contrato pide cadena. Desactivarla toca la
-  configuración común del mapeador: no se hizo en este trabajo.
-- **REV-13 B4 (Baja, abierta) = A1**: sin rastro en identidad de qué evidencia v2 se emitió (requiere tabla en `sql/`).
+- REV-13 B2 y B4: cerrados en H4.
+- **Rastro de emisión (B4)**: verificado hasta `identidad.evento_dominio` con base real; el paso
+  `auditoria` → `bitacora_evento` no se ejercitó (otro servicio): solo se comprobó que el tema cumple su patrón de
+  suscripción. La evidencia de un PARTICIPANTE (RETIRO/CAMBIO_CUENTA) no deja este rastro (su consumo lo registra
+  núcleo).
 
 - **Desafíos en memoria** (heredado, ya anotado en `CU04StepUp`): con más de una réplica de identidad, un desafío
   abierto en A no se verifica en B. El "un solo uso" del desafío vale por réplica; el del `jti`, en cada consumidor.
 - **No hay registro de evidencias emitidas en identidad** (A1): no se puede auditar desde identidad qué evidencia v2
   se emitió para qué acto. Agregarlo exige tabla en `sql/` (fuera de alcance). Ver ambigüedad A1.
-- La v1 `ADMIN` (`aud=aportaya-nucleo-financiero`, sin acto) se sigue aceptando en el gobierno de identidad hasta
-  el 2026-12-15 (convivencia, A6); ya no sirve en núcleo ni en entregas. El portal tiene que migrar a la v2 de
+- La v1 `ADMIN` (`aud=aportaya-nucleo-financiero`, sin acto) se sigue aceptando en el gobierno de identidad hasta la
+  fecha configurada (A6, runbook); ya no sirve en núcleo ni en entregas. El portal tiene que migrar a la v2 de
   identidad antes de esa fecha.
 
 ## Decisiones y ambigüedades
@@ -155,7 +164,7 @@ exacta con dos decimales y un valor con 1 o 3 decimales se rechaza (`valoresMalF
 | A2 | Monto con exactamente dos decimales, sin signo, ≤ 12 dígitos enteros (`DECIMAL(14,2)`); neto `0.00` admitido. | Dueño de entregas (EJEC-10) |
 | A3 | Acto↔audiencia fijo según la tabla del §v2; la atadura exige `proposito=ADMIN`. | Dueño del contrato |
 | A4 | Vigencia de la evidencia acotada a `(0, PT5M]` al arrancar; se mantiene la misma clave de configuración. | — |
-| A6 | R10-15 · convivencia de la v1 en los actos de gobierno hasta 2026-12-15T00:00:00Z (mismo tope que entregas), porque el portal todavía la manda. | Orquestadora / Pablo |
+| A6 | R10-15 · convivencia de la v1 en los actos de gobierno; la fecha es configuración (`IDENTIDAD_STEP_UP_V1_HASTA`, valor de partida 2026-12-15T00:00:00Z) y la decide Pablo (P-18). | Pablo |
 | A7 | R10-15 · las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO) se atan solo al acto: no hay recurso previo. ASIGNAR_ROL se ata al operador destinatario. | Orquestadora |
 | A5 | El estado del §v2 en `step-up-jwt.md` sigue diciendo "PROPUESTA … identidad todavía emite v1": el doc vive en la rama de EJEC-10 y no se tocó. Tras integrar ambas ramas, su dueño debería pasarlo a "implementado en identidad 1.1.0". | Orquestadora |
 
