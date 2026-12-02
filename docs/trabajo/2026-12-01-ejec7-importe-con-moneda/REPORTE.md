@@ -1,6 +1,6 @@
 # Reporte — EJEC-7 · Importe con moneda en el contrato de nucleo-financiero (UX-P-02)
 
-> **AVANCE: 25 / 26 — 96,2 %.** B-47 (S1, dinero) corregido: el reverso de CU-14 escribe su contra-asiento en la misma transacción que el espejo, y la base impide un segundo (R-AUD-15). Regresión del servicio 744/744 con `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno» @ `678ecdac`. Peldaño `TESTED`. Pendiente de decisión de Pablo: contra-asientos retroactivos en datos reales (no verificados desde aquí).
+> **AVANCE: 30 / 31 — 96,8 %.** B-47 + R5-17: el reverso de CU-14 escribe el contra-asiento en la misma transacción que el espejo (R-AUD-15 impide un segundo), y `transaccion_reversada` lleva a `aportes` la obligación, el importe y el contra-asiento. Regresión 745/745 con `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno». Peldaño `TESTED`. Abierto, como DECISION_REQUIRED de Pablo: qué pasa con la cuota pagada y revertida en `aportes` (hoy sigue `PAGADO`, estado intermedio declarado) y los contra-asientos retroactivos en datos reales.
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec7-importe-con-moneda` (base `dev` `da44e755`)
 - Peldaño de evidencia alcanzado: backend `TESTED` (dirigidos + regresión completa del servicio contra Postgres real +
@@ -353,6 +353,14 @@ TRES_FUENTES billetera_movida=800.00 mayor_debe=800.00 mayor_haber=800.00 billet
 La obligación de la fixture está en `PENDIENTE` porque en la prueba no corre `aportes`. En el stack real de REV-5
 estaba en `PAGADO`. La prueba demuestra que nucleo **no la toca**; no demuestra la convergencia de `aportes`, que hoy no
 existe.
+
+## Cierre de H5
+
+| Verificación | Resultado | Evidencia |
+|---|---|---|
+| Regresión `--rerun-tasks` (código de `6e96effb`) | test 109, webTest 113, integrationTest 523 → **745/745** | `evidencia/H5-regresion-servicio-rerun.txt` |
+| `ci_pasos.sh` sobre `5bf84c13`, árbol limpio | **«FALLOS: ninguno»** | `evidencia/H5-ci-pasos.txt` |
+| Pacto productor / consumidor `garantia` | 2/2 · 4/4 | `evidencia/H5-tres-fuentes-y-pacto.txt` |
 
 ## DECISION_REQUIRED — Pablo (dueño de M3/aportes)
 
