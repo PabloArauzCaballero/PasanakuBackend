@@ -67,7 +67,14 @@ BUILD SUCCESSFUL in 13s        (y CUCumplimientoRolRealTest + CU03Test + CU02Tes
 BUILD SUCCESSFUL in 22s        (:servicios:transparencia:test + CUTransparenciaRolRealTest)
 ```
 
-La regresión y el push están en `evidencia/regresion.txt` y al final de esta sección.
+```text
+## Regresión única, ronda 2 (código de 1b985bda) — evidencia/regresion.txt
+$ ./gradlew --continue :servicios:{grupos,organizador,cumplimiento,transparencia}:{spotlessCheck,test,integrationTest}
+BUILD SUCCESSFUL in 2m 20s   rc=0
+grupos 125/0 · 342/0 · organizador 15/0 · 120/0 · cumplimiento 16/0 · 340/0 · transparencia 27/0 · 152/0
+## Push
+$ git push   →   842a7b16..1b985bda  claude/mvp-ejec6-rls-otros-servicios -> claude/mvp-ejec6-rls-otros-servicios
+```
 
 Índice: `politicas-pg_policy.txt`, `inventario.md`, `grupos-rol-real.txt`, `organizador-rol-real.txt`,
 `transparencia-rol-real-ANTES.txt`, `transparencia-rol-real.txt`, `cumplimiento-rol-real-ANTES.txt`,

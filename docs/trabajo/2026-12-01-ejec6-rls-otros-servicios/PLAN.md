@@ -134,8 +134,8 @@ titular hace fallar una prueba.
 ### H6.S5 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H6.S5.M1 | Regresión única de los 4 módulos (spotless + test + integrationTest) | verde | `evidencia/regresion.txt` | TODO |
-| H6.S5.M2 | Push y aviso a la orquestadora | push aceptado | salida de `git push` en el REPORTE | TODO |
+| H6.S5.M1 | Regresión única de los 4 módulos (spotless + test + integrationTest) | verde | `evidencia/regresion.txt` | HECHO |
+| H6.S5.M2 | Push y aviso a la orquestadora | push aceptado | salida de `git push` en el REPORTE | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
