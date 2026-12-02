@@ -397,6 +397,9 @@ CK_AMPLIADOS = {
     # incidencia que la acompana. Sin estas entradas la base ya aplicada no acepta los valores nuevos.
     "orden_desembolso": ["estado"],
     "incidencia_entrega": ["tipo"],
+    # 2026-12-02: EJEC10 (R10-21) — el acto ANULAR_DESEMBOLSO tambien consume su evidencia step-up; sin esta entrada la
+    # base ya aplicada rechazaba el jti con un 500.
+    "evidencia_step_up_entrega": ["acto"],
 }
 
 # CHECK de enumerado que se ESTRECHO despues de que existieran bases: un valor sale del

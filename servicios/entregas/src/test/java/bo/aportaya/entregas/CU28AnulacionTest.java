@@ -7,13 +7,10 @@ import bo.aportaya.entregas.aplicacion.CU28AnularOrden;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaRespuesta;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaOrden;
 import bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp;
-import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.EvidenciaStepUpRepositorio;
-import bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Reloj;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,12 +31,8 @@ class CU28AnulacionTest extends EscenarioDeDesembolso {
     }
 
     CU28AnularOrden conStepUp(ExigenciaDeStepUp stepUp) {
-        return new CU28AnularOrden(
-                new Datos(dsl),
-                new DesembolsoRepositorio(),
-                new RetencionDeOrdenRepositorio(),
-                stepUp,
-                Reloj.delSistema());
+        // Estas ordenes ya recibieron un fallo del proveedor (sin intento abierto): se anulan sin preguntarle.
+        return FabricaDeAnulacion.con(new Datos(dsl), stepUp, FabricaDeAnulacion.PROVEEDOR_QUE_NO_SE_LLAMA);
     }
 
     String estadoDe(UUID ordenId) {

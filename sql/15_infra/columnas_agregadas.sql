@@ -29,6 +29,8 @@ ALTER TABLE entregas.orden_desembolso ADD COLUMN IF NOT EXISTS anulada_en TIMEST
 COMMENT ON COLUMN entregas.orden_desembolso.anulada_en IS 'NULL';
 ALTER TABLE entregas.orden_desembolso ADD COLUMN IF NOT EXISTS anulada_por UUID;
 COMMENT ON COLUMN entregas.orden_desembolso.anulada_por IS 'NULL';
+ALTER TABLE entregas.orden_desembolso ADD COLUMN IF NOT EXISTS cancelacion_proveedor_ref VARCHAR(80);
+COMMENT ON COLUMN entregas.orden_desembolso.cancelacion_proveedor_ref IS 'NULL';
 ALTER TABLE entregas.orden_desembolso ADD COLUMN IF NOT EXISTS motivo_anulacion VARCHAR(300);
 COMMENT ON COLUMN entregas.orden_desembolso.motivo_anulacion IS 'NULL';
 ALTER TABLE entregas.turno_del_grupo ADD COLUMN IF NOT EXISTS titular_usuario_id UUID;

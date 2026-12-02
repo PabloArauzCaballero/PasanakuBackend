@@ -1,0 +1,143 @@
+package bo.aportaya.entregas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.entregas.aplicacion.CU28AnularOrden;
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaOrden;
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaRespuesta;
+import bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp;
+import bo.aportaya.entregas.infraestructura.EvidenciaDeStepUpJwt;
+import bo.aportaya.entregas.infraestructura.EvidenciaStepUpRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.time.OffsetDateTime;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+
+/**
+ * R10-21 (REV-10, 4.ª pasada) · anular con una evidencia step-up v2 REAL: firmada por el JWKS de prueba, validada por
+ * {@link EvidenciaDeStepUpJwt} (la de produccion) y consumida en {@code evidencia_step_up_entrega} con el rol real.
+ * Antes la base rechazaba el acto ANULAR_DESEMBOLSO con un 500. Tres niveles: correcta; reusada (limite); ausente o de
+ * otro acto (invalido).
+ */
+class CU28AnulacionStepUpTest extends BaseDeStepUp {
+
+    static final String MOTIVO = "La cuenta destino dejo de estar verificada con la orden en vuelo";
+    CU28AnularOrden anulacionCU;
+
+    @BeforeEach
+    void armarAnulacion() {
+        var validador = new EvidenciaDeStepUpJwt(
+                NimbusJwtDecoder.withJwkSetUri(emisor.jwksUri().toString()).build(), EmisorDeEvidenciaDeOperador.AUD);
+        // Fin de la convivencia ya pasado: la evidencia es obligatoria.
+        anulacionCU = FabricaDeAnulacion.con(
+                new Datos(dsl),
+                new ExigenciaDeStepUp(validador, new EvidenciaStepUpRepositorio(), "2020-01-01T00:00:00Z"),
+                FabricaDeAnulacion.PROVEEDOR_QUE_NO_SE_LLAMA);
+    }
+
+    record Retenida(UUID ordenId, UUID entregaId) {}
+
+    /** Autorizada, emitida con su segundo factor, la cuenta deja de estar apta y el proveedor contesta un fallo. */
+    Retenida retenida(ContextoSesion tesoreria) {
+        Fondeada f = fondeada();
+        ContextoSesion riesgos = operador();
+        comoServicio(() -> autorizarCU.autorizar(
+                f.entregaId(),
+                emisor.correcta(riesgos.usuarioId(), EmisorDeEvidenciaDeOperador.autorizar(f.entregaId())),
+                riesgos));
+        var orden = comoServicio(() -> emitirCU.emitir(
+                new EntradaOrden(
+                        f.entregaId(),
+                        f.proveedorId(),
+                        f.cuentaId(),
+                        "Turno 1",
+                        "anula-mfa-" + f.entregaId(),
+                        false,
+                        emisor.correcta(tesoreria.usuarioId(), EmisorDeEvidenciaDeOperador.emitir(f.entregaId()))),
+                tesoreria));
+        dslFixtura.execute(
+                """
+                UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'PENDIENTE', verificada_en = NULL
+                 WHERE id = ?""",
+                f.cuentaId());
+        comoServicio(() -> emitirCU.anotarRespuesta(
+                new EntradaRespuesta(orden.ordenId(), OffsetDateTime.now(), false, null, "TIMEOUT", "Sin respuesta"),
+                tesoreria));
+        assertThat(estadoOrden(orden.ordenId())).isEqualTo("RETENIDA");
+        return new Retenida(orden.ordenId(), f.entregaId());
+    }
+
+    String estadoOrden(UUID ordenId) {
+        return dslFixtura
+                .fetchValue("SELECT estado FROM entregas.orden_desembolso WHERE id = ?", ordenId)
+                .toString();
+    }
+
+    int consumidas(UUID entregaId) {
+        return contar(
+                "SELECT count(*) FROM entregas.evidencia_step_up_entrega WHERE entrega_id = ? AND acto = 'ANULAR_DESEMBOLSO'",
+                entregaId);
+    }
+
+    CU28AnularOrden.Salida anular(Retenida r, String evidencia, ContextoSesion quien) {
+        return comoServicio(() -> anulacionCU.anular(r.ordenId(), MOTIVO, evidencia, quien));
+    }
+
+    void rechaza(Runnable acto, String codigo) {
+        assertThatThrownBy(acto::run).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
+                        e.codigo().valor())
+                .isEqualTo(codigo));
+    }
+
+    static EmisorDeEvidenciaDeOperador.Firma anular(UUID entrega) {
+        return new EmisorDeEvidenciaDeOperador.Firma("ANULAR_DESEMBOLSO", entrega, "6000.00", "BOB");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · R10-21: pasado el corte, otro operador anula con una evidencia v2 real atada a la entrega y"
+                    + " al monto: la orden queda CANCELADA y el jti consumido con el acto ANULAR_DESEMBOLSO; reusarlo es AP-CU28-20")
+    void anulaConEvidenciaReal() {
+        ContextoSesion tesoreria = operador();
+        Retenida r = retenida(tesoreria);
+        ContextoSesion otro = operador();
+        UUID jti = UUID.randomUUID();
+        String evidencia = emisor.conJti(otro.usuarioId(), jti, anular(r.entregaId()));
+
+        var salida = anular(r, evidencia, otro);
+
+        assertThat(salida.estado()).isEqualTo("CANCELADA");
+        assertThat(estadoOrden(r.ordenId())).isEqualTo("CANCELADA");
+        assertThat(consumidas(r.entregaId())).isEqualTo(1);
+
+        // LIMITE: la misma evidencia otra vez, sobre otra orden retenida, ya no sirve.
+        Retenida otra = retenida(tesoreria);
+        rechaza(() -> anular(otra, emisor.conJti(otro.usuarioId(), jti, anular(otra.entregaId())), otro), "AP-CU28-20");
+        assertThat(estadoOrden(otra.ordenId())).isEqualTo("RETENIDA");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · R10-21: pasado el corte, anular sin evidencia es AP-CU28-19, y con la de EMITIR o atada a otra"
+                    + " entrega es AP-CU28-20; la orden sigue RETENIDA y no se consume nada")
+    void sinEvidenciaODeOtroActo() {
+        ContextoSesion tesoreria = operador();
+        Retenida r = retenida(tesoreria);
+        ContextoSesion otro = operador();
+
+        rechaza(() -> anular(r, null, otro), "AP-CU28-19");
+        rechaza(
+                () -> anular(
+                        r, emisor.correcta(otro.usuarioId(), EmisorDeEvidenciaDeOperador.emitir(r.entregaId())), otro),
+                "AP-CU28-20");
+        rechaza(() -> anular(r, emisor.correcta(otro.usuarioId(), anular(UUID.randomUUID())), otro), "AP-CU28-20");
+        assertThat(estadoOrden(r.ordenId())).isEqualTo("RETENIDA");
+        assertThat(consumidas(r.entregaId())).isZero();
+    }
+}

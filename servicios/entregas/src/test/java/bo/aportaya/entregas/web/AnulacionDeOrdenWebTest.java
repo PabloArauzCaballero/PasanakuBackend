@@ -95,6 +95,20 @@ class AnulacionDeOrdenWebTest {
     }
 
     @Test
+    @DisplayName("R10-23 · 202 con ANULACION_PENDIENTE mientras el proveedor no confirma; 409 AP-CU28-21 si la rechaza")
+    void pendiente() throws Exception {
+        when(anulacion.anular(eq(ORDEN), any(), any(), any()))
+                .thenReturn(new CU28AnularOrden.Salida(ORDEN, ENTREGA, "ANULACION_PENDIENTE", true))
+                .thenThrow(new CU28AnularOrden.NoAnulable(CodigoError.de(28, 21), "el proveedor no cancelo"));
+        anular(CUERPO, "BACKOFFICE", "ENTREGA_EJECUTAR")
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.estado").value("ANULACION_PENDIENTE"));
+        anular(CUERPO, "BACKOFFICE", "ENTREGA_EJECUTAR")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("AP-CU28-21"));
+    }
+
+    @Test
     @DisplayName("rechaza · R10-18: sesion no operador 403 AP-CU28-14 · no existe 404 AP-CU28-05 · no RETENIDA 409"
             + " AP-CU28-15 · pago informado 409 AP-CU28-16")
     void codigos() throws Exception {

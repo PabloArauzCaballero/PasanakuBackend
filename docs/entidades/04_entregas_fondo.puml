@@ -177,6 +177,7 @@ package "Desembolso" {
     DEVUELTA_POR_BANCO
     CANCELADA
     RETENIDA
+    ANULACION_PENDIENTE
   }
 
   class CuentaBancariaBeneficiario {
@@ -216,6 +217,7 @@ package "Desembolso" {
     - anuladaPor: UUID
     - anuladaEn: DateTime
     - motivoAnulacion: String
+    - cancelacionProveedorRef: String
     --
     + enviar(): IntentoDesembolso
     + consultarEstado(): EstadoDesembolso
@@ -513,6 +515,7 @@ entity "orden_desembolso" as ordendes {
   anulada_por : UUID <<NULL>>
   anulada_en : TIMESTAMPTZ <<NULL>>
   motivo_anulacion : VARCHAR(300) <<NULL>>
+  cancelacion_proveedor_ref : VARCHAR(80) <<NULL>>
 }
 
 entity "intento_desembolso" as intdes {
@@ -607,7 +610,7 @@ entity "evidencia_step_up_entrega" as evidsuent {
   jti : UUID <<UQ, la evidencia step-up de un acto de entregas se usa una sola vez>>
   # usuario_id : UUID <<FK, IDX>>
   # entrega_id : UUID <<FK, IDX>>
-  acto : VARCHAR(20) <<CK: AUTORIZAR_ENTREGA|EMITIR_DESEMBOLSO>>
+  acto : VARCHAR(20) <<CK: AUTORIZAR_ENTREGA|EMITIR_DESEMBOLSO|ANULAR_DESEMBOLSO>>
   consumida_en : TIMESTAMPTZ
   vence_en : TIMESTAMPTZ
 }

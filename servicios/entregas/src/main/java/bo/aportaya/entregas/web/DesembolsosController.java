@@ -145,7 +145,7 @@ public class DesembolsosController implements DesembolsosApi {
         return ResponseEntity.status(estado).body(respuesta);
     }
 
-    /** R10-18 · anular una orden RETENIDA: operador, ENTREGA_EJECUTAR, step-up y cuatro ojos (en el caso de uso). */
+    /** R10-18 / R10-23 · anular una RETENIDA: operador, ENTREGA_EJECUTAR, step-up, cuatro ojos y, si llego al proveedor, su confirmacion. */
     @Override
     @Permiso("ENTREGA_EJECUTAR")
     public ResponseEntity<SalidaAnulacionDesembolso> anularOrdenDesembolso(
@@ -157,7 +157,9 @@ public class DesembolsosController implements DesembolsosApi {
         respuesta.setEntregaId(salida.entregaId());
         respuesta.setEstado(SalidaAnulacionDesembolso.EstadoEnum.fromValue(salida.estado()));
         respuesta.setEsNueva(salida.esNueva());
-        return ResponseEntity.ok(respuesta);
+        // R10-23: el proveedor todavia no confirmo la cancelacion; la orden sigue viva.
+        var estado = "ANULACION_PENDIENTE".equals(salida.estado()) ? HttpStatus.ACCEPTED : HttpStatus.OK;
+        return ResponseEntity.status(estado).body(respuesta);
     }
 
     /**

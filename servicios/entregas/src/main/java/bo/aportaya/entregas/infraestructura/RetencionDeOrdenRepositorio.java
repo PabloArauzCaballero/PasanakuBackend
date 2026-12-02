@@ -69,7 +69,60 @@ public class RetencionDeOrdenRepositorio {
         return valor(dsl, UUID.class, "SELECT ejecutada_por FROM entregas.entrega_fondo WHERE id = ?", entregaId);
     }
 
-    /** La precondicion va en la escritura: solo una RETENIDA sin pago informado (regla 96.3.2). */
+    /**
+     * R10-23 · la orden llego al proveedor y su resultado no se conoce: tiene un intento PENDIENTE o TIMEOUT. Esa orden
+     * puede pagarse tarde, asi que no se anula sin que el proveedor confirme la cancelacion.
+     */
+    public boolean llegoAlProveedor(DSLContext dsl, UUID ordenId) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(DSL.table(DSL.name("entregas", "intento_desembolso")))
+                .where(DSL.field("orden_desembolso_id", UUID.class).eq(ordenId))
+                .and(DSL.field("resultado", String.class).in("PENDIENTE", "TIMEOUT")));
+    }
+
+    /** R10-23 · RETENIDA → ANULACION_PENDIENTE: sigue viva (la entrega no admite otra orden) hasta que el proveedor conteste. */
+    public boolean pedirAnulacion(DSLContext dsl, UUID ordenId, UUID anuladaPor, String motivo, OffsetDateTime ahora) {
+        return dsl.update(DSL.table(DSL.name("entregas", "orden_desembolso")))
+                        .set(DSL.field("estado", String.class), "ANULACION_PENDIENTE")
+                        .set(DSL.field("anulada_por", UUID.class), anuladaPor)
+                        .set(DSL.field("anulada_en", OffsetDateTime.class), ahora)
+                        .set(DSL.field("motivo_anulacion", String.class), motivo)
+                        .where(DSL.field("id", UUID.class).eq(ordenId))
+                        .and(DSL.field("estado", String.class).eq("RETENIDA"))
+                        .and(DSL.field("referencia_proveedor", String.class).isNull())
+                        .execute()
+                == 1;
+    }
+
+    /** R10-23 · el proveedor confirmo la cancelacion: ANULACION_PENDIENTE → CANCELADA con su referencia. */
+    public boolean confirmarAnulacion(DSLContext dsl, UUID ordenId, String referenciaCancelacion) {
+        return dsl.update(DSL.table(DSL.name("entregas", "orden_desembolso")))
+                        .set(DSL.field("estado", String.class), "CANCELADA")
+                        .set(DSL.field("cancelacion_proveedor_ref", String.class), referenciaCancelacion)
+                        .where(DSL.field("id", UUID.class).eq(ordenId))
+                        .and(DSL.field("estado", String.class).eq("ANULACION_PENDIENTE"))
+                        .and(DSL.field("referencia_proveedor", String.class).isNull())
+                        .execute()
+                == 1;
+    }
+
+    /** R10-23 · el proveedor no cancela (o informo el pago): ANULACION_PENDIENTE → RETENIDA, sin datos de anulacion. */
+    public boolean volverARetenida(DSLContext dsl, UUID ordenId) {
+        return dsl.update(DSL.table(DSL.name("entregas", "orden_desembolso")))
+                        .set(DSL.field("estado", String.class), "RETENIDA")
+                        .setNull(DSL.field("anulada_por", UUID.class))
+                        .setNull(DSL.field("anulada_en", OffsetDateTime.class))
+                        .setNull(DSL.field("motivo_anulacion", String.class))
+                        .where(DSL.field("id", UUID.class).eq(ordenId))
+                        .and(DSL.field("estado", String.class).eq("ANULACION_PENDIENTE"))
+                        .execute()
+                == 1;
+    }
+
+    /**
+     * La precondicion va en la escritura: solo una RETENIDA sin pago informado (regla 96.3.2). Sin intento abierto: la
+     * que llego al proveedor pasa por {@link #pedirAnulacion} (y la base lo exige, R-DES-07).
+     */
     public boolean anular(DSLContext dsl, UUID ordenId, UUID anuladaPor, String motivo, OffsetDateTime ahora) {
         return dsl.update(DSL.table(DSL.name("entregas", "orden_desembolso")))
                         .set(DSL.field("estado", String.class), "CANCELADA")

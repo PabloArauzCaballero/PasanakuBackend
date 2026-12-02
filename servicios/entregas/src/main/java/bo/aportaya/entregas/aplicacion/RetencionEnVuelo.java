@@ -37,7 +37,8 @@ final class RetencionEnVuelo {
     }
 
     static boolean detenida(String estado) {
-        return "RETENIDA".equals(estado) || "CANCELADA".equals(estado);
+        // R10-23: ANULACION_PENDIENTE tampoco se mueve; un pago informado ahi impide terminar la anulacion.
+        return "RETENIDA".equals(estado) || "CANCELADA".equals(estado) || "ANULACION_PENDIENTE".equals(estado);
     }
 
     Optional<String> motivoNoApta(DSLContext dsl, Orden orden) {

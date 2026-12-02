@@ -3311,6 +3311,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `anulada_por` | UUID | Atributo que representa anulada por en el modelo de `orden_desembolso`. | UUID, opcional. | NINGUNA |
 | `anulada_en` | TIMESTAMPTZ | Marca temporal o fecha de anulada en `orden_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `motivo_anulacion` | VARCHAR(300) | Atributo que representa motivo anulacion en el modelo de `orden_desembolso`. | VARCHAR(300), opcional. | NINGUNA |
+| `cancelacion_proveedor_ref` | VARCHAR(80) | Atributo que representa cancelacion proveedor ref en el modelo de `orden_desembolso`. | VARCHAR(80), opcional. | NINGUNA |
 
 ### `pedido_refondeo`
 

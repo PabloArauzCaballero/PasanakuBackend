@@ -84,6 +84,11 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
   reintenta; incidencia del sistema). Un operador distinto de quien la emitió, con su segundo factor, la anula
   (`POST /desembolsos/{ordenId}/anulacion` → `CANCELADA`) y la entrega admite otra orden. No se anula una `RETENIDA`
   con pago informado (AP-CU28-16): se resuelve por la incidencia.
+- **Anular una orden que llegó al proveedor (R10-23, nunca dos pagos).** Si la `RETENIDA` tiene un intento abierto
+  (PENDIENTE o TIMEOUT), se le pide la cancelación al proveedor fuera de la transacción: confirma → `CANCELADA` con su
+  referencia; no contesta o no se sabe → `ANULACION_PENDIENTE` (sigue viva: la entrega no admite otra orden); rechaza →
+  vuelve a `RETENIDA` con incidencia CRITICA (AP-CU28-21). La base no deja pasar a `CANCELADA` una orden con intento
+  abierto sin esa referencia.
 
 ## Postcondiciones
 
