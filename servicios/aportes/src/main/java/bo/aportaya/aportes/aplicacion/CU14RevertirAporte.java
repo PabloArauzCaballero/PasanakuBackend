@@ -100,7 +100,8 @@ public class CU14RevertirAporte {
 
     @Transactional
     public Salida procesar(TransaccionReversada e) {
-        ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
+        ContextoSesion ctx =
+                ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {

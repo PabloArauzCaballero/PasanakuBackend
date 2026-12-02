@@ -949,6 +949,26 @@ def reversa_del_aporte(prep: dict) -> None:
     B.veredicto("Reversa", "PASS" if ok else "FAIL",
                 f"{firma}; el asiento original sigue ({original})" + ("" if nuevos else
                 "; B7: reverso EJECUTADO en la billetera SIN contra-asiento en el mayor"), firma)
+    cuota_tras_reversa(tx, txr)
+
+
+def cuota_tras_reversa(tx: str, txr) -> None:
+    """P-22 (Pablo, 2026-12-02): la cuota PAGADA cuyo aporte se reversa vuelve a PENDIENTE (EN_MORA si ya vencio).
+    aportes lo hace al consumir nucleo_financiero.transaccion_reversada; se espera por condicion (Kafka)."""
+    oid = uno(f"SELECT origen_id FROM nucleo_financiero.transaccion_billetera WHERE id = '{tx}' AND origen_tipo = 'OBLIGACION_APORTE'")
+    if not oid:
+        B.veredicto("P-22·cuota", "FAIL", f"la transaccion reversada {tx} no es de una obligacion de aportes", "sin obligacion")
+        return
+    estado = esperar(f"SELECT estado FROM aportes.obligacion_aporte WHERE id = '{oid}'",
+                     lambda v: v in ("PENDIENTE", "EN_MORA"), 60)
+    reversados = uno(f"""SELECT count(*) FROM aportes.historial_estado_pago h JOIN aportes.pago p ON p.id = h.pago_id
+                          WHERE p.obligacion_id = '{oid}' AND h.estado_nuevo = 'REVERSADO'""")
+    pagado = uno(f"SELECT monto_pagado FROM aportes.obligacion_aporte WHERE id = '{oid}'")
+    marca = uno("SELECT count(*) FROM aportes.evento_consumido WHERE consumidor = 'aportes.transacciones-reversadas.original'")
+    firma = f"cuota={estado}; pagos REVERSADO={reversados}; monto_pagado={pagado}; marcas por original={marca}"
+    B.linea(f"  P-22: {firma}")
+    ok = estado in ("PENDIENTE", "EN_MORA") and reversados == "1" and Decimal(pagado or "0") == 0
+    B.veredicto("P-22·cuota", "PASS" if ok else "FAIL", firma, firma)
 
 class Detener(Exception):
     """Un paso del que dependen los siguientes no cerro: el resto queda BLOCKED con esta causa."""

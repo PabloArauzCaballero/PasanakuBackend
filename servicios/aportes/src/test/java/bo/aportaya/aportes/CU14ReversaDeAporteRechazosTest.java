@@ -38,13 +38,13 @@ class CU14ReversaDeAporteRechazosTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("invalido · un importe que no es el de ningun pago vigente (Bs 400 sobre un pago de Bs 500) no adivina:"
-            + " nada cambia")
+    @DisplayName(
+            "invalido · un importe que no es el de ningun pago vigente (Bs 400 sobre un pago de Bs 500) no adivina:"
+                    + " nada cambia")
     void importeQueNoCoincide() {
         Caso c = pagado("500.00", 10);
 
-        assertThat(revertir(reverso(c.obligacion(), "400.00")).resultado())
-                .isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
+        assertThat(revertir(reverso(c.obligacion(), "400.00")).resultado()).isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
 
         assertThat(estadoDe(c.obligacion())).isEqualTo("PAGADO");
         assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("500.00");
@@ -94,14 +94,14 @@ class CU14ReversaDeAporteRechazosTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("invalido · un pago ya compensado (aporte_no_aplicado) no se revierte otra vez: la cuota no baja de cero")
+    @DisplayName(
+            "invalido · un pago ya compensado (aporte_no_aplicado) no se revierte otra vez: la cuota no baja de cero")
     void yaCompensado() {
         Caso c = pagado("500.00", 10);
         compensar(aviso(c));
         assertThat(estadoDe(c.obligacion())).isEqualTo("PENDIENTE");
 
-        assertThat(revertir(reverso(c.obligacion(), "500.00")).resultado())
-                .isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
+        assertThat(revertir(reverso(c.obligacion(), "500.00")).resultado()).isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
 
         assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("0.00");
         assertThat(estadoDe(c.obligacion())).isEqualTo("PENDIENTE");
