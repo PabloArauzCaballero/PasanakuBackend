@@ -243,7 +243,7 @@ el listado de B-39 contesta 404 a toda participación que no sea demostradamente
 como `AP-CU21-07`.
 **DoD:** tests con rol real rojo → verde; `ci_pasos.sh` «FALLOS: ninguno»; regresión de los 5 servicios con
 `--rerun-tasks`.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
@@ -252,4 +252,4 @@ como `AP-CU21-07`.
 | H9.S2.M1 | R3-02 · el listado de B-39 falla cerrado: sin obligaciones o inexistente → 404 (pertenencia estricta solo para el listado) | inexistente, ajena sin obligaciones, ajena con obligaciones → vacío | `--tests '*CU21ObligacionesDelParticipanteTest*'` | HECHO · `evidencia/H9.S2-r302-listado.txt` |
 | H9.S3.M1 | R3-05 · test del adaptador real `HechosDeGruposPorHttp` contra un servidor simulado (200/4xx/5xx/timeout/cuerpo roto); todo lo no-200 → vacío → `AP-CU21-07` | 5xx y cuerpo roto no salen como AP-DOM-01 / 500 | `test --tests '*HechosDeGruposPorHttpTest*'` | HECHO · `evidencia/H9.S3-r305-adaptador.txt` |
 | H9.S4.M1 | R3-04 y R1-08: registrados con motivo e ID (decisión de negocio / cambio de contrato) | REPORTE lo dice | — | HECHO · `REPORTE.md § Tercera vuelta (R3-04, R1-08b, R3-02b)` |
-| H9.S5.M1 | `ci_pasos.sh`, regresión `--rerun-tasks`, push y aviso | verde | ver archivos | TODO |
+| H9.S5.M1 | `ci_pasos.sh`, regresión `--rerun-tasks`, push y aviso | verde | ver archivos | HECHO · `evidencia/H9.S5-ci-y-regresion.txt` |
