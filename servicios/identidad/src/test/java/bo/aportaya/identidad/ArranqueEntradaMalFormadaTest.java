@@ -66,6 +66,21 @@ class ArranqueEntradaMalFormadaTest {
     @Autowired
     private TestRestTemplate cliente;
 
+    @Autowired
+    private com.fasterxml.jackson.databind.ObjectMapper mapeador;
+
+    @Test
+    @DisplayName("entrada: el ObjectMapper de la aplicacion rechaza el monto del step-up v2 como numero (REV-13 B2)")
+    void montoNumericoEnElContextoReal() throws Exception {
+        var tipo = bo.aportaya.identidad.web.generado.modelo.EntradaDesafioDeStepUp.class;
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> mapeador.readValue("{\"proposito\":\"ADMIN\",\"monto\":6000.00}", tipo))
+                .isInstanceOf(com.fasterxml.jackson.databind.exc.MismatchedInputException.class);
+        assertThat(mapeador.readValue("{\"proposito\":\"ADMIN\",\"monto\":\"6000.00\"}", tipo)
+                        .getMonto())
+                .isEqualTo("6000.00");
+    }
+
     private HttpEntity<String> json(String cuerpo) {
         var cabeceras = new HttpHeaders();
         cabeceras.setContentType(MediaType.APPLICATION_JSON);

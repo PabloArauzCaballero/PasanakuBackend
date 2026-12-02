@@ -41,7 +41,7 @@ import org.springframework.test.web.servlet.MockMvc;
             "aportaya.acceso.duracion-bloqueo=PT15M",
             "aportaya.acceso.vigencia-sesion=PT15M",
         })
-@org.springframework.context.annotation.Import(CookieDeRefresco.class)
+@org.springframework.context.annotation.Import({CookieDeRefresco.class, ModuloDeMontoEstricto.class})
 class SesionesStepUpV2WebTest {
 
     private static final String ENTREGA = "eeeeeeee-0000-4000-8000-000000000022";
@@ -112,6 +112,49 @@ class SesionesStepUpV2WebTest {
                     .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
         }
         verifyNoInteractions(cu04StepUp);
+    }
+
+    @Test
+    @DisplayName("REV-13 B2 · 400: el monto como NUMERO JSON se rechaza aunque su texto cumpla el patron")
+    void montoNumericoEs400() throws Exception {
+        for (String monto : new String[] {"6000.00", "6000.10", "0", "true"}) {
+            abrir("{\"proposito\":\"ADMIN\",\"audiencia\":\"aportaya-entregas\",\"acto\":\"AUTORIZAR_ENTREGA\","
+                            + "\"recurso\":\"" + ENTREGA + "\",\"monto\":" + monto + ",\"moneda\":\"BOB\"}")
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(cu04StepUp);
+    }
+
+    @Test
+    @DisplayName("REV-13 M1 · 403 por cada acto: un PARTICIPANTE no obtiene evidencia de ninguno de los 23 actos")
+    void participanteNoPideNingunActo() throws Exception {
+        String[] entregas = {"AUTORIZAR_ENTREGA", "EMITIR_DESEMBOLSO"};
+        String[] nucleo = {"APROBAR_RETIRO", "RECHAZAR_RETIRO"};
+        int n = 0;
+        for (String acto : entregas) {
+            n += participante(cuerpo("aportaya-entregas", acto, "6000.00", "BOB"));
+        }
+        for (String acto : nucleo) {
+            n += participante(cuerpo("aportaya-nucleo-financiero", acto, "6000.00", "BOB"));
+        }
+        for (var acto : bo.aportaya.identidad.dominio.ActoDeGobierno.values()) {
+            String recurso = acto.conRecurso() ? ",\"recurso\":\"" + ENTREGA + "\"" : "";
+            n += participante("{\"proposito\":\"ADMIN\",\"audiencia\":\"aportaya-identidad\",\"acto\":\"" + acto.name()
+                    + "\"" + recurso + "}");
+        }
+        assertThat(n).isEqualTo(23);
+        verifyNoInteractions(cu04StepUp);
+    }
+
+    private int participante(String json) throws Exception {
+        mvc.perform(post("/sesiones/desafios")
+                        .with(bo.aportaya.plataforma.pruebas.web.Sesiones.como("PARTICIPANTE"))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
+        return 1;
     }
 
     @Test

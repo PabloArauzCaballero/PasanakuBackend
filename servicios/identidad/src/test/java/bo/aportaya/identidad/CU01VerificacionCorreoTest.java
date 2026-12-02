@@ -179,7 +179,12 @@ class CU01VerificacionCorreoTest {
                 DocumentoDeIdentidad.de(
                         DocumentoDeIdentidad.Tipo.CI, documento, "pimienta-de-prueba-correo", "BO", "LP"),
                 "cifrado:" + documento,
-                "clave-fuerte-2026".toCharArray(),
+                // Sin cifras A PROPOSITO (EJEC-13): PoliticaDeClave rechaza una clave que contiene los 4 ultimos
+                // caracteres del telefono o del documento, que aca salen de un sufijo aleatorio. Con "…-2026", ~2 de
+                // cada
+                // 10 000 corridas fallaban por DERIVADA_DE_DATOS_PERSONALES (causa en
+                // docs/trabajo/2026-12-02-ejec13-stepup-v2/evidencia/h4-causa-cu01.txt).
+                "clave-fuerte-sin-cifras".toCharArray(),
                 List.of(UUID.randomUUID()),
                 true,
                 "127.0.0.1",

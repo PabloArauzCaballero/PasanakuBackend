@@ -31,8 +31,9 @@ import org.springframework.stereotype.Component;
  * ({@code aud = aportaya-identidad}), para ESTE acto y, si el acto recae sobre algo, para ESTE recurso; y no lleva
  * monto. Asi la evidencia de un retiro, de una entrega o de otro acto de gobierno no sirve aca. <b>Convivencia</b>: una
  * evidencia v1 (sin {@code acto}, con la audiencia legada) se acepta solo antes de {@code
- * aportaya.step-up.gobierno.v1-hasta}, que no puede ser posterior a {@link #TOPE_DE_CONVIVENCIA} (mismo tope que
- * entregas, R10-04); despues, sin atadura no hay acto de gobierno.
+ * aportaya.step-up.gobierno.v1-hasta}; despues, sin atadura no hay acto de gobierno. La fecha es CONFIGURACION (la
+ * decide Pablo, P-18; runbook {@code docs/operacion/step-up-gobierno-identidad.md}), obligatoria y validada al arrancar;
+ * no hay fecha embebida en el codigo (mismo criterio que entregas, R10-16).
  *
  * <p>El {@code jti} se consume en {@code identidad.evidencia_step_up_consumida} con {@code UNIQUE (jti)} (decision
  * de Pablo 2026-11-24): un solo uso entre replicas y reinicios, no en memoria. El consumo va en la transaccion del
@@ -45,9 +46,6 @@ public class EvidenciaDeStepUpJwt implements EvidenciaDeStepUp {
     private static final String ISS = "aportaya-identidad";
     private static final String PROPOSITO_ADMIN = "ADMIN";
     private static final String ACR_MFA = "mfa";
-
-    /** El fin de la convivencia v1 no puede ser posterior a esta fecha, se configure lo que se configure. */
-    public static final OffsetDateTime TOPE_DE_CONVIVENCIA = OffsetDateTime.parse("2026-12-15T00:00:00Z");
 
     private final JwtDecoder decodificador;
     private final EvidenciaStepUpConsumidaRepositorio consumidas;
@@ -74,17 +72,18 @@ public class EvidenciaDeStepUpJwt implements EvidenciaDeStepUp {
         this.consumidas = consumidas;
         this.audienciaLegada = audienciaLegada;
         this.reloj = reloj;
+        if (v1Hasta == null || v1Hasta.isBlank()) {
+            // Regla 90.3.4: sin la fecha no se arranca con un valor por omision silencioso.
+            throw new IllegalStateException(
+                    "aportaya.step-up.gobierno.v1-hasta es obligatoria (IDENTIDAD_STEP_UP_V1_HASTA)");
+        }
         try {
             this.v1Hasta = OffsetDateTime.parse(v1Hasta);
-        } catch (DateTimeParseException | NullPointerException e) {
-            // Regla 90.3.4: una configuracion invalida no arranca con un valor por omision silencioso.
+        } catch (DateTimeParseException e) {
             throw new IllegalStateException(
                     "aportaya.step-up.gobierno.v1-hasta no es una fecha ISO-8601 con zona: " + v1Hasta, e);
         }
-        if (this.v1Hasta.isAfter(TOPE_DE_CONVIVENCIA)) {
-            throw new IllegalStateException("aportaya.step-up.gobierno.v1-hasta (" + v1Hasta
-                    + ") es posterior al tope de la convivencia (" + TOPE_DE_CONVIVENCIA + "): no se arranca.");
-        }
+        BITACORA.info("Step-up de gobierno: la evidencia v1 sin atadura se acepta hasta {}", this.v1Hasta);
     }
 
     @Override

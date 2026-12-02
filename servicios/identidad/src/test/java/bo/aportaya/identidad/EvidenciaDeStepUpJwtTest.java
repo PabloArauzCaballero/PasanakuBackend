@@ -139,17 +139,34 @@ class EvidenciaDeStepUpJwtTest {
     }
 
     @Test
-    @DisplayName("arranque: v1-hasta posterior al tope (2026-12-15) o ilegible no levanta")
-    void topeDeLaConvivencia() {
+    @DisplayName("arranque: v1-hasta es configuracion sin tope en codigo; vacia, nula o sin zona no levanta")
+    void configuracionDeLaConvivencia() {
         JwtDecoder nada = token -> null;
-        assertThatThrownBy(() -> new EvidenciaDeStepUpJwt(
-                        nada, new ConsumoDeEvidenciaEnMemoria(), LEGADA, "2026-12-15T00:00:01Z", EN_CONVIVENCIA))
-                .isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> new EvidenciaDeStepUpJwt(
-                        nada, new ConsumoDeEvidenciaEnMemoria(), LEGADA, "mañana", EN_CONVIVENCIA))
-                .isInstanceOf(IllegalStateException.class);
-        assertThat(new EvidenciaDeStepUpJwt(nada, new ConsumoDeEvidenciaEnMemoria(), LEGADA, V1_HASTA, EN_CONVIVENCIA))
-                .isNotNull();
+        for (String mala : new String[] {null, "", " ", "2027-01-31T00:00:00", "mañana"}) {
+            assertThatThrownBy(() -> new EvidenciaDeStepUpJwt(
+                            nada, new ConsumoDeEvidenciaEnMemoria(), LEGADA, mala, EN_CONVIVENCIA))
+                    .as("v1-hasta=%s", mala)
+                    .isInstanceOf(IllegalStateException.class);
+        }
+        // R10-16: una prorroga decidida por Pablo se configura, no choca contra una fecha del codigo.
+        var prorroga = new EvidenciaDeStepUpJwt(
+                token -> Jwt.withTokenValue(token)
+                        .header("alg", "RS256")
+                        .claim("iss", "aportaya-identidad")
+                        .audience(List.of(LEGADA))
+                        .subject(ACTOR.toString())
+                        .claim("proposito", "ADMIN")
+                        .claim("acr", "mfa")
+                        .jti(UUID.randomUUID().toString())
+                        .issuedAt(Instant.parse("2026-12-20T00:00:00Z"))
+                        .expiresAt(Instant.parse("2026-12-20T00:04:00Z"))
+                        .build(),
+                new ConsumoDeEvidenciaEnMemoria(),
+                LEGADA,
+                "2027-01-31T00:00:00-04:00",
+                Clock.fixed(Instant.parse("2026-12-20T00:01:00Z"), ZoneOffset.UTC));
+        assertThat(prorroga.consumir(ACTOR, "evidencia", ActoDeGobierno.RETIRAR_ROL, ROL))
+                .isTrue();
     }
 
     private static EvidenciaDeStepUpJwt adaptador(UnaryOperator<Jwt.Builder> ajuste, Clock reloj) {

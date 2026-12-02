@@ -76,7 +76,15 @@ class StepUpV2ReusoCruzadoTest {
                 .thenAnswer(i -> ((Function<Object, Object>) i.getArgument(1)).apply(null));
         var accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), eq(operador))).thenReturn(Optional.of("TOTP"));
-        stepUp = new CU04StepUp(datos, accesos, factor, emisor, Duration.ofMinutes(5), LEGADA, Duration.ofHours(24));
+        stepUp = new CU04StepUp(
+                datos,
+                accesos,
+                factor,
+                emisor,
+                org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
+                Duration.ofMinutes(5),
+                LEGADA,
+                Duration.ofHours(24));
     }
 
     private ContextoSesion como(UUID u) {
@@ -101,7 +109,7 @@ class StepUpV2ReusoCruzadoTest {
     }
 
     private static String convivenciaVigente() {
-        return EvidenciaDeStepUpJwt.TOPE_DE_CONVIVENCIA.toString();
+        return OffsetDateTime.now().plusDays(1).toString();
     }
 
     @Test
