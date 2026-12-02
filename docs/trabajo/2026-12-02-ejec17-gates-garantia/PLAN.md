@@ -15,7 +15,7 @@
 ## H1 — Gates de garantía en verde sin cambiar comportamiento
 **CA:** Dado la base de integración, cuando se corren `testBarrido` y `spotlessCheck` de garantía, entonces ambos pasan y la regresión conserva todos sus casos en verde.
 **DoD:** salidas antes/después pegadas en `evidencia/`; conteo de casos igual o mayor; `git diff --stat` limitado a `servicios/garantia/`.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Línea base
 **CA:** Dado la rama recién creada, cuando se corren gates y regresión, entonces queda registrado qué falla y cuántos casos pasan.
@@ -31,17 +31,17 @@
 ### H1.S2 — Correcciones
 **CA:** Dado los rojos de la línea base, cuando se aplican formato y partición, entonces cada gate pasa.
 **DoD:** gate correspondiente en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | `spotlessApply` en garantía | `spotlessCheck` verde | `./gradlew :servicios:garantia:spotlessCheck` → BUILD SUCCESSFUL | HECHO |
-| H1.S2.M2 | Partir tests >300 líneas (y lo que el barrido exija) sin perder casos | `testBarrido` verde; mismos `@Test` | `./gradlew :servicios:garantia:testBarrido` → BUILD SUCCESSFUL; `grep -c @Test` antes = después | TODO |
+| H1.S2.M2 | Partir tests >300 líneas (y lo que el barrido exija) sin perder casos | `testBarrido` verde; mismos `@Test` | `./gradlew :servicios:garantia:testBarrido` → BUILD SUCCESSFUL; `grep -c @Test` antes = después | HECHO |
 
 ### H1.S3 — Regresión después
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Gates + regresión después | ambos gates verdes, casos ≥ antes, todo verde | `./gradlew :servicios:garantia:test webTest integrationTest testBarrido spotlessCheck --continue` → `evidencia/despues-regresion.txt` | TODO |
+| H1.S3.M1 | Gates + regresión después | ambos gates verdes, casos ≥ antes, todo verde | `./gradlew :servicios:garantia:test webTest integrationTest testBarrido spotlessCheck --continue` → `evidencia/despues-regresion.txt` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
