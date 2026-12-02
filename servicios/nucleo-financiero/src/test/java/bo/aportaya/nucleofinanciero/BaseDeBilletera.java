@@ -203,6 +203,12 @@ abstract class BaseDeBilletera {
         return new DriverManagerDataSource(contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
     }
 
+    /** Una sesion de OPERADOR (rol BACKOFFICE): la unica que aprueba o rechaza un retiro (H10). */
+    protected ContextoSesion operadorDe(UUID usuarioId) {
+        return ContextoSesion.de(
+                usuarioId, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+    }
+
     protected ContextoSesion contextoDe(UUID usuarioId) {
         return ContextoSesion.de(
                 usuarioId, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
