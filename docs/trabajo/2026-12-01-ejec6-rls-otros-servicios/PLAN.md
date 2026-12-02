@@ -164,6 +164,19 @@ diligencia nunca baja; y el analista puede elevar a un PEP con una diligencia vi
 | H6.S7.M4 | R6-11: CU-02 eleva solo la diligencia vigente en curso; terminada → nueva; se elimina `elevarTipo` (sin llamadores) + ATQ permanente | rojo `R-UIF-10: falta segunda revisión` → verde | ídem | HECHO |
 | H6.S7.M5 | Regresión forzada de cumplimiento, push y aviso | verde, push aceptado | `evidencia/regresion.txt` | HECHO |
 
+### H6.S8 — REV-6 cuarta pasada (`claude/mvp-rev6-rls` @ b83125e7): R6-12
+**CA:** Dado que CU-03 o CU-02 espera el candado mientras otro abre una vigente, cuando continua, entonces cierra y abre
+sin rango invertido y la operacion no se pierde.
+**DoD:** intercalado determinista rojo con 2c178c93 (`range lower bound…`) y verde ahora; regresion forzada de cumplimiento.
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H6.S8.M1 | `instanteDeCambio` = max(reloj despues del candado, `vigente_desde`), en CU-03 y CU-02 | compila | `:servicios:cumplimiento:test` | HECHO |
+| H6.S8.M2 | Intercalado determinista con rol real para CU-03 y para CU-02 (candado tomado por fixture, espera por `pg_locks`) | rojo → verde | `--tests CU03ConcurrenciaRolRealTest` | HECHO |
+| H6.S8.M3 | Carrera real x20 CU-02 (CONTINUA) × CU-03 (PEP) que reemplaza la carrera que no escribia: declaracion nunca perdida, solo el rechazo de negocio R-UIF-10 admitido | verde (guarda) | ídem | HECHO |
+| H6.S8.M4 | Regresion forzada de cumplimiento, push y aviso | verde | `evidencia/regresion.txt` | HECHO |
+
 ## H7 — B-27: `beneficiario_final` se versiona en vez de borrarse (pedido de la orquestadora, hallazgo de EJEC-9)
 **Ampliación de alcance (declarada):** la orquestadora asigna a EJEC-6 la fuente del esquema de esta tabla:
 `docs/entidades/12_cumplimiento_asfi.puml`, `docs/Restricciones.md`, `scripts/generar_ddl.py` y el `sql/` REGENERADO

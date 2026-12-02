@@ -46,7 +46,8 @@ public class CalificacionRiesgoRepositorio {
                         DSL.field("nivel", String.class),
                         DSL.field("nivel_dd_requerido", String.class),
                         DSL.field("periodicidad_revision_meses", Short.class),
-                        DSL.field("proxima_revision", LocalDate.class))
+                        DSL.field("proxima_revision", LocalDate.class),
+                        DSL.field("vigente_desde", OffsetDateTime.class))
                 .from(DSL.table(DSL.name("cumplimiento", "calificacion_riesgo_cliente")))
                 .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
                 .and(DSL.field("vigente_hasta").isNull());
@@ -57,7 +58,8 @@ public class CalificacionRiesgoRepositorio {
                         f.get("nivel", String.class),
                         f.get("nivel_dd_requerido", String.class),
                         f.get("periodicidad_revision_meses", Short.class),
-                        f.get("proxima_revision", LocalDate.class)));
+                        f.get("proxima_revision", LocalDate.class),
+                        f.get("vigente_desde", OffsetDateTime.class)));
     }
 
     /** Cierra la vigente. Su {@code vigente_hasta} queda escrito: el pasado se conserva. */
@@ -123,5 +125,22 @@ public class CalificacionRiesgoRepositorio {
     }
 
     public record Calificacion(
-            UUID id, String nivel, String nivelDdRequerido, short periodicidadMeses, LocalDate proximaRevision) {}
+            UUID id,
+            String nivel,
+            String nivelDdRequerido,
+            short periodicidadMeses,
+            LocalDate proximaRevision,
+            OffsetDateTime vigenteDesde) {}
+
+    /**
+     * El instante con el que se cierra la vigente y se abre la siguiente, tomado DESPUES de {@link #vigenteParaCambiar}
+     * (REV-6 R6-12). Quien espera el candado no puede usar la hora a la que llego: la vigente que abrio el otro empieza
+     * despues, y cerrarla antes de su inicio viola {@code ex_calificacion_vigente} («range lower bound…», 500) y se
+     * pierde la operacion. Nunca antes del inicio de la vigente, aunque el reloj de esta replica vaya atrasado.
+     */
+    public static OffsetDateTime instanteDeCambio(OffsetDateTime reloj, Optional<Calificacion> vigente) {
+        return vigente.map(Calificacion::vigenteDesde)
+                .filter(desde -> desde != null && desde.isAfter(reloj))
+                .orElse(reloj);
+    }
 }
