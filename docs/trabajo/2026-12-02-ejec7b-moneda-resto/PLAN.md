@@ -115,7 +115,7 @@ cuadrada contra el saldo del mayor en esa moneda; reintentar (mes, moneda) devue
 **DoD:** dirigidas rojo → verde; regresión de tarifas `--rerun-tasks`; esquema `generar_ddl.py` ×2 sin diferencia +
 `aplicar.sql` ×2 exit 0; `ci_pasos.sh` «FALLOS: ninguno»; regresión de nucleo-financiero tras R7-27.
 **Fuera de alcance (no se toca):** aportes, grupos, entregas, identidad, notificaciones, `apps/*`.
-**Estado:** EN CURSO
+**Estado:** HECHO (tanda 7c)
 
 ### Diseño (decisión técnica registrada; ver REPORTE «Decisiones»)
 - `EntradaLiquidacion.moneda` (ya existía, opcional) pasa a ser **la moneda de la liquidación que se cierra**: el
@@ -137,4 +137,4 @@ cuadrada contra el saldo del mayor en esa moneda; reintentar (mes, moneda) devue
 | H4.S1.M2 | tarifas CU-35: una liquidación por moneda (P-27) — repositorio, caso de uso, controlador, contrato 1.2.0 | correcto (BOB+USD → 2 liquidaciones), límite (una moneda; moneda con importe cero; re-ejecución), inválido (sin moneda en mes mixto; moneda no ISO; costo sin moneda) | `integrationTest --tests '*CU35*'` + `webTest --tests '*TarifasMonedaWebTest*'` rojo → verde | HECHO (`evidencia/H4-S1-M2-tarifas-P27.txt`: rojo 5/16 → verde CU35* 29/29; BOB 36.00−0.40=35.60 y USD 18.00−0.25=17.75 en dos filas; 2 mutantes muertos; hallazgo NULL+BOB cerrado con `ex_liquidacion_ingresos_mes_vacio`) |
 | H4.S1.M3 | Regresión de tarifas + derivados (postman/catálogos) + verificadores | todo verde | `./gradlew :servicios:tarifas:test :servicios:tarifas:webTest :servicios:tarifas:integrationTest --rerun-tasks` | HECHO (23 + 66 + 153 en verde; 6 verificadores exit 0; derivados regenerados, mismo archivo de evidencia) |
 | H4.S2.M1 | = H3.S7.M1 · R7-27 CU-14: tests de rechazo de adopción (moneda distinta, cuenta distinta, línea de más, línea de menos) | 4 PASS (o rojo que revela bug, registrado) | `:servicios:nucleo-financiero:integrationTest --tests '*CU14*'` | HECHO (`evidencia/H4-S2-M1-R7-27-cu14.txt`: CU14ContraAsientoTest 16/16; moneda, cuenta y línea de más → AP-CU14-06 sin escribir; línea de menos → la base la rechaza (R-AUD-05); 2 mutantes muertos) |
-| H4.S3.M1 | Cierre: `ci_pasos.sh`, regresión nucleo `--rerun-tasks`, REPORTE | «FALLOS: ninguno» | `evidencia/H4-*` | TODO |
+| H4.S3.M1 | Cierre: `ci_pasos.sh`, regresión nucleo `--rerun-tasks`, REPORTE | «FALLOS: ninguno» | `evidencia/H4-*` | HECHO (`evidencia/H4-S3-cierre.txt`: ci_pasos «FALLOS: ninguno»; núcleo 109 + 113 + 533 y tarifas 23 + 66 + 153 `--rerun-tasks`) |
