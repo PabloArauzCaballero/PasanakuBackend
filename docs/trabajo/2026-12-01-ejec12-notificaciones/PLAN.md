@@ -82,56 +82,73 @@ cuando notificaciones consume ambos (en cualquier orden y aunque lleguen dos vec
 `cola_envio`; si en cambio llega `aporte_no_aplicado`, no sale ningún aviso «acreditado».
 **DoD:** tests con Postgres real (Testcontainers) y rol `svc_notificaciones` en verde; prueba de duplicado; recorrido
 en stack local o `BLOQUEADO` con evidencia; regresión `:servicios:notificaciones:test --rerun-tasks`.
-**Estado:** TODO
+**Estado:** A MEDIAS — `APORTE_ACREDITADO` HECHO de punta a punta; los demás avisos del ciclo, BLOQUEADO (DECISION_REQUIRED) en H1.S4.
 
-### H1.S1 — CU-80 completa el despacho (envío + cola)
+### H1.S1 — CU-80 completa el despacho (envío + cola) · **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Plantilla por idioma base: `es` encuentra `es-BO` (prefiere exacto) | con la semilla real `es-BO`, CU-80 encuentra `APORTE_ACREDITADO_IN_APP` | `CU80AvisosDelCicloTest#unAporteAplicado…` verde (rojo sin el fix) | HECHO (`evidencia/H1-S1-S2-cu80-avisos-del-ciclo.txt`) |
 | H1.S1.M2 | CU-80 crea `envio_notificacion` + `cola_envio` (clave = `(evento, destinatario, canal)`, partición D-2, proveedor por canal) y bandeja solo en IN_APP | un despacho IN_APP deja 1 envío PENDIENTE en `cola_envio` y 1 bandeja; uno PUSH no verificado deja 0 | `CU80AvisosDelCicloTest` + `CU80Test` verdes | HECHO (`evidencia/H1-S1-S2-cu80-avisos-del-ciclo.txt`) |
 | H1.S1.M3 | CU-80 `preparar` / `confirmar` / `cancelar` (notificación `CREADA` → `EN_COLA` o `CANCELADA`) | confirmar dos veces deja 1 envío; cancelar deja 0 envíos | `CU80AvisosDelCicloTest` verde | HECHO (`evidencia/H1-S1-S2-cu80-avisos-del-ciclo.txt`) |
 
-### H1.S2 — Consumidor del ciclo
+### H1.S2 — Consumidor del ciclo · **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | `AvisosDelCiclo` (idempotente por `event_id` con `evento_consumido`) + `ConsumidorDeAvisosDelCicloKafka` (cobrado/aplicado/no_aplicado) | mismo evento dos veces ⇒ un efecto; aplicado antes que cobrado ⇒ excepción reintentable sin marcar consumido; mal formado ⇒ rechazo | `CU80AvisosDelCicloTest` (Postgres real, rol `svc_notificaciones`) verde | HECHO (`evidencia/H1-S1-S2-cu80-avisos-del-ciclo.txt`) |
 | H1.S2.M2 | Recorrido Kafka real: producir los dos eventos a un Kafka de Testcontainers con la app de notificaciones levantada ⇒ 1 fila en `cola_envio`, consumidor con rol `svc_notificaciones` | 1 envío; duplicado no suma | `CU80AvisosDelCicloKafkaTest` verde | HECHO (`evidencia/H1-S2-M2-kafka-real-proceso.txt`) |
 | H1.S2.M3 | Pacto de consumo `aportes-notificaciones-aporte-cobrado.json` y `nucleo-financiero-notificaciones-aporte-aplicado.json` leídos por el test del consumidor | el ejemplo del pacto se consume | `ConsumidorDeAvisosDelCicloKafkaTest` (13) verde | HECHO (`evidencia/H1-S2-M3-pactos.txt`) |
-| H1.S2.M4 | Eventos sin destinatario (D-5) registrados, sin consumidor especulativo | registro en REPORTE con campos faltantes | revisión del REPORTE | TODO |
+| H1.S2.M4 | Eventos sin destinatario (D-5) registrados, sin consumidor especulativo | registro en REPORTE con campos faltantes | revisión del REPORTE | HECHO (REPORTE · Pendiente) |
 
-### H1.S3 — Recorrido en el stack local
+### H1.S4 — Los demás avisos del ciclo (agregada al cerrar el descubrimiento: no se omite lo pedido)
+**CA:** cada hecho del ciclo pedido por la orquestadora produce su aviso con plantilla del catálogo.
+**DoD:** igual que H1.S2. **Estado:** BLOQUEADO (DECISION_REQUIRED) — los eventos no traen al usuario destinatario y
+notificaciones no puede leer bases ajenas (98.1); no hay contrato que simular hasta que se decida de dónde sale el
+destinatario (campo en el evento del productor o consulta HTTP con credencial de servicio). Ver REPORTE · Pendiente.
+
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Recorrido con `ciclo_central_stack.sh` / `ciclo_central_recorrido.py` (rama ejec5): un aporte acreditado ⇒ 1 fila en `cola_envio`, traza en aportes y en notificaciones | consulta SQL = 1; log con la misma traza en dos servicios | salida pegada en `evidencia/` | TODO |
+| H1.S4.M1 | `GRUPO_COMPLETO` desde `grupos.grupo_iniciado` | un aviso por titular de cupo | test de consumo + recorrido | BLOQUEADO (DECISION_REQUIRED: `cupos[].participanteId` no es usuario; falta `fecha_sorteo`) |
+| H1.S4.M2 | `SORTEO_REALIZADO` desde `grupos.sorteo_revelado` | un aviso por participante con su turno | idem | BLOQUEADO (DECISION_REQUIRED: el evento no trae usuarios ni turnos) |
+| H1.S4.M3 | Cuota generada / `APORTE_POR_VENCER` / `APORTE_VENCIDO` | recordatorio por obligación | idem | BLOQUEADO (DECISION_REQUIRED: no hay evento «cuota generada» en el catálogo; CU-81 sin llamador, necesita las obligaciones de aportes) |
+| H1.S4.M4 | `ENTREGA_ACREDITADA` desde `entregas.desembolso_acreditado` | un aviso al beneficiario | idem | BLOQUEADO (DECISION_REQUIRED: el evento no trae beneficiario; la plantilla pide `saldo`) |
+
+### H1.S3 — Recorrido en el stack local · **Estado:** HECHO
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | Recorrido con `ciclo_central_stack.sh` / `ciclo_central_recorrido.py` (rama ejec5): un aporte acreditado ⇒ 1 fila en `cola_envio`, traza en aportes y en notificaciones | consulta SQL = 1; log con la misma traza en dos servicios | salida pegada en `evidencia/` | HECHO (`evidencia/H1-S3-stack-local.txt`) |
 
 ## H2 — La traza cruza Kafka (B-28 / B5)
 **CA:** Dado un evento con cabecera `trace_id`, cuando un `@KafkaListener` de cualquier servicio lo procesa, entonces
-su log lleva `traza=<trace_id>` (no `sin-traza`). **DoD:** test con Kafka real en `comun-mensajeria`. **Estado:** TODO
+su log lleva `traza=<trace_id>` (no `sin-traza`). **DoD:** test con Kafka real en `comun-mensajeria`. **Estado:** HECHO
+### H2.S1 — Interceptor conectado a la fábrica de listeners · **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.M1 | Demostrar la causa (test que falla antes del fix) | test rojo con MDC vacío dentro del listener | salida roja pegada | HECHO (`evidencia/H2-b28-traza-kafka.txt`) |
-| H2.M2 | Conectar el interceptor a la fábrica de listeners | mismo test verde | `:plataforma:comun-mensajeria:test` verde | HECHO (`evidencia/H2-b28-traza-kafka.txt`) |
+| H2.S1.M1 | Demostrar la causa (test que falla antes del fix) | test rojo con MDC vacío dentro del listener | salida roja pegada | HECHO (`evidencia/H2-b28-traza-kafka.txt`) |
+| H2.S1.M2 | Conectar el interceptor a la fábrica de listeners | mismo test verde | `:plataforma:comun-mensajeria:test` verde | HECHO (`evidencia/H2-b28-traza-kafka.txt`) |
 
 ## H3 — Cola muerta con backoff y tope (B-13)
 **CA:** Dado un listener que falla siempre, cuando se agotan los reintentos (backoff exponencial con tope), entonces el
 mensaje se publica en `<tópico>.DLT` con sus cabeceras (incluida `trace_id`) y no se pierde. **DoD:** test con Kafka
-real. **Estado:** TODO
+real. **Estado:** HECHO
+### H3.S1 — Manejador de errores con DLT · **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.M1 | `DeadLetterPublishingRecoverer` + backoff configurable (`aportaya.kafka.reintentos.*`) | el mensaje fallido aparece en `.DLT` | `ColaMuertaKafkaTest` verde | HECHO (`evidencia/H3-b13-cola-muerta.txt`) |
-| H3.M2 | Excepción de lectura (`IllegalArgumentException`) no reintentable: va directo a la DLT | sin reintentos para el mal formado | mismo test | HECHO (`evidencia/H3-b13-cola-muerta.txt`) |
+| H3.S1.M1 | `DeadLetterPublishingRecoverer` + backoff configurable (`aportaya.kafka.reintentos.*`) | el mensaje fallido aparece en `.DLT` | `ColaMuertaKafkaTest` verde | HECHO (`evidencia/H3-b13-cola-muerta.txt`) |
+| H3.S1.M2 | Excepción de lectura (`IllegalArgumentException`) no reintentable: va directo a la DLT | sin reintentos para el mal formado | mismo test | HECHO (`evidencia/H3-b13-cola-muerta.txt`) |
 
 ## H4 — Logs sin `%n` literal (B-41)
+### H4.S1 — Patrón de consola · **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.M1 | Reproducir el `%n` literal con logback real y corregir el patrón | la línea formateada termina en salto de línea, sin `%n` | `PatronDeLogTest` verde (rojo antes) | HECHO (`evidencia/H4-b41-patron-log.txt`) |
+| H4.S1.M1 | Reproducir el `%n` literal con logback real y corregir el patrón | la línea formateada termina en salto de línea, sin `%n` | `PatronDeLogTest` verde (rojo antes) | HECHO (`evidencia/H4-b41-patron-log.txt`) |
 
 ## H5 — Cierre
+### H5.S1 — Gates, regresión y entrega · **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.M1 | `ci_pasos.sh` de ejec7 | «FALLOS: ninguno» | salida pegada | TODO |
-| H5.M2 | Regresión con `--rerun-tasks` de los módulos tocados | verde | salida pegada | TODO |
-| H5.M3 | REPORTE.md, push, aviso a la orquestadora | push hecho | `git log origin/...` | TODO |
+| H5.S1.M1 | `ci_pasos.sh` de ejec7 | «FALLOS: ninguno» | salida pegada | HECHO (`evidencia/H5-M1-ci-pasos.txt`) |
+| H5.S1.M2 | Regresión con `--rerun-tasks` de los módulos tocados | verde | salida pegada | HECHO (`evidencia/H5-M2-regresion.txt`) |
+| H5.S1.M3 | REPORTE.md, push, aviso a la orquestadora | push hecho | `git log origin/...` | HECHO (push + send_message) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
