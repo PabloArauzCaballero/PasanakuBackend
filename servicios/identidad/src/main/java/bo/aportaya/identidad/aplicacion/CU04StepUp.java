@@ -8,10 +8,13 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.mensajeria.EventoDominio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -51,6 +54,7 @@ public class CU04StepUp {
     private final Duration vigenciaDeLaEvidencia;
     private final String audiencia;
     private final Duration enfriamientoDelFactor;
+    private final Outbox outbox;
     private final Map<UUID, Abierto> abiertos = new ConcurrentHashMap<>();
 
     public CU04StepUp(
@@ -58,10 +62,12 @@ public class CU04StepUp {
             AccesoRepositorio accesos,
             DesafioDeFactor desafio,
             EmisorDeAcceso emisor,
+            Outbox outbox,
             @Value("${aportaya.mfa.vigencia-evidencia:PT5M}") Duration vigenciaDeLaEvidencia,
             @Value("${aportaya.mfa.audiencia-evidencia:aportaya-nucleo-financiero}") String audiencia,
             @Value("${aportaya.acceso.recuperacion.enfriamiento-factor:PT24H}") Duration enfriamientoDelFactor) {
         this.enfriamientoDelFactor = enfriamientoDelFactor;
+        this.outbox = outbox;
         this.datos = datos;
         this.accesos = accesos;
         this.desafio = desafio;
@@ -111,7 +117,7 @@ public class CU04StepUp {
         return new Desafio(id, vence);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Evidencia verificar(UUID desafioId, String valor, ContextoSesion ctx) {
         // Un solo uso, acierte o no: reintentar sobre el mismo desafio es lo que la fuerza bruta necesita. REV-13 B3:
         // solo lo consume SU DUENO; otro usuario que conozca el id no lo quema (remove(id, a) es atomico).
@@ -133,7 +139,49 @@ public class CU04StepUp {
                 vigenciaDeLaEvidencia,
                 audiencia,
                 a.atadura());
-        return new Evidencia(emitida.token(), emitida.expiraEn(), jtiDe(emitida.token()));
+        UUID jti = jtiDe(emitida.token());
+        if (AtaduraDeEvidencia.PROPOSITO.equals(a.proposito())) {
+            // REV-13 B4: la emision de una evidencia de OPERADOR deja rastro, en la MISMA transaccion (outbox, regla
+            // 98.3.3). auditoria ya escucha aportaya.identidad.usuario_interno_* y lo escribe en bitacora_evento.
+            datos.conContexto(ctx, dsl -> {
+                outbox.emitir(dsl, rastroDeEmision(ctx, desafioId, jti, a, emitida.expiraEn()));
+                return null;
+            });
+        }
+        return new Evidencia(emitida.token(), emitida.expiraEn(), jti);
+    }
+
+    /** El hecho que audita la emision: solo identificadores. Nunca el JWT, el monto ni la moneda (regla 90.2.1). */
+    static final String EVENTO_EMITIDO = "identidad.usuario_interno_step_up_emitido";
+
+    private static EventoDominio rastroDeEmision(
+            ContextoSesion ctx, UUID desafioId, UUID jti, Abierto a, Instant expiraEn) {
+        Map<String, Object> carga = new LinkedHashMap<>();
+        carga.put("version", "1");
+        carga.put("accion", "STEP_UP_EMITIDO");
+        carga.put("actorId", ctx.usuarioId().toString());
+        carga.put("actorRol", ctx.rol());
+        carga.put("origen", "PANEL_ADMIN");
+        carga.put("afectadoId", ctx.usuarioId().toString());
+        carga.put("motivo", "");
+        carga.put("ocurridoEn", OffsetDateTime.now(ZoneOffset.UTC).toString());
+        carga.put("desafioId", desafioId.toString());
+        carga.put("jti", jti.toString());
+        carga.put("contrato", a.atadura() == null ? "v1" : "v2");
+        carga.put("expiraEn", expiraEn.toString());
+        if (a.atadura() != null) {
+            carga.put("acto", a.atadura().acto());
+            carga.put("audiencia", a.atadura().audiencia());
+            if (a.atadura().recurso() != null) {
+                carga.put("recursoId", a.atadura().recurso().toString());
+            }
+        }
+        return new EventoDominio(
+                EVENTO_EMITIDO,
+                "usuario",
+                ctx.usuarioId(),
+                carga,
+                UUID.fromString(ctx.traza().id()));
     }
 
     private void limpiarVencidos() {

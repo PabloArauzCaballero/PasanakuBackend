@@ -104,6 +104,27 @@ construir; un tercero que conoce un `desafioId` no lo consume.
 | H3.S1.M4 | B3 · el desafío solo se consume si quien lo presenta es su dueño | B no quema el desafío de A | `StepUpV2Test` verde | HECHO |
 | H3.S1.M5 | Regresión + CI + reporte + push + aviso | todo verde | `gradlew … --rerun-tasks`, `ci_pasos.sh` | HECHO |
 
+## H4 — Pedido de la orquestadora antes de la 2.ª pasada de REV-13 (2026-12-02)
+**CA:** (1) la fecha de fin de la v1 en el gobierno de identidad es solo configuración validada al arrancar (sin tope
+en código; patrón de EJEC-10 R10-16) y está documentada en un runbook; (2) un `monto` numérico JSON se rechaza con 400;
+(3) cada emisión de evidencia `ADMIN` deja rastro auditable sin token, sin monto y sin PII, por el mecanismo existente
+(outbox `identidad.usuario_interno_*` → `auditoria.bitacora_evento`), verificado contra base real con el rol del
+servicio; (4) `CU01VerificacionCorreoTest` deja de ser intermitente con la causa demostrada; (5) M1 con test negativo
+por cada acto.
+**DoD:** dirigidos · regresión de identidad `--rerun-tasks` · `ci_pasos.sh` FALLOS: ninguno.
+**Estado:** TODO
+- Desvío registrado: B4 no necesita tocar `sql/` (equivalente existente: `identidad.evento_dominio` + consumidor de
+  auditoría que ya escucha `aportaya.identidad.usuario_interno_*`).
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Quitar `TOPE_DE_CONVIVENCIA`; `v1-hasta` obligatoria, ISO con zona, log INFO de la fecha efectiva; runbook `docs/operacion/step-up-gobierno-identidad.md` | `2027-01-31T00:00:00Z` arranca; vacía o sin zona no | `EvidenciaDeStepUpJwtTest` verde | TODO |
+| H4.S1.M2 | B2 · `monto` solo como cadena (deserializador estricto vía mixin) | `{"monto": 6000.00}` → 400 | `SesionesStepUpV2WebTest` verde | TODO |
+| H4.S1.M3 | B4 · `CU04StepUp.verificar` emite `identidad.usuario_interno_step_up_emitido` (ids, acto, audiencia, recurso; sin token/monto) en la misma transacción | fila en `identidad.evento_dominio` con el rol `svc_identidad`, sin `evidencia`/`monto` | `CU04StepUpBitacoraTest` (base real) verde | TODO |
+| H4.S1.M4 | CU01 intermitente: causa demostrada + datos deterministas | reproducción con el sufijo colisionante y test verde | `CU01VerificacionCorreoTest` verde ×1 + evidencia de la causa | TODO |
+| H4.S1.M5 | M1 · test negativo 403 por cada acto (23) para un PARTICIPANTE | 23 × 403 | `SesionesStepUpV2WebTest` verde | TODO |
+| H4.S1.M6 | Regresión + CI + reporte + push + aviso | todo verde | `gradlew … --rerun-tasks`, `ci_pasos.sh` | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

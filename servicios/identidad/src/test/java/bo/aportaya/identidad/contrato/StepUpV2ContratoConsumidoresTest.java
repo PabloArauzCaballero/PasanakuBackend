@@ -87,6 +87,7 @@ class StepUpV2ContratoConsumidoresTest {
                 accesos,
                 factor,
                 emisor,
+                org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
                 Duration.ofMinutes(5),
                 "aportaya-nucleo-financiero",
                 Duration.ofHours(24));
@@ -214,6 +215,7 @@ class StepUpV2ContratoConsumidoresTest {
                 accesos,
                 factor,
                 emisor,
+                org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
                 Duration.ofSeconds(1),
                 "aportaya-nucleo-financiero",
                 Duration.ofHours(24));

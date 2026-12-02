@@ -69,7 +69,15 @@ class StepUpV2Test {
     }
 
     private CU04StepUp conVigencia(Duration vigencia) {
-        return new CU04StepUp(datos, accesos, factor, emisor, vigencia, NUCLEO, Duration.ofHours(24));
+        return new CU04StepUp(
+                datos,
+                accesos,
+                factor,
+                emisor,
+                org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
+                vigencia,
+                NUCLEO,
+                Duration.ofHours(24));
     }
 
     private ContextoSesion como(UUID u) {

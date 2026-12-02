@@ -70,8 +70,9 @@ aportaya:
     llaves: ${MFA_LLAVES}
     version-vigente: ${MFA_LLAVE_VIGENTE}
   # R10-15 (EJEC-13): los actos de gobierno exigen la evidencia step-up v2 atada a su acto (aud aportaya-identidad).
-  # CONVIVENCIA: hasta esta fecha tambien se acepta la v1 (el portal todavia la manda); el tope duro es
-  # 2026-12-15T00:00:00Z (mismo que entregas): un valor posterior, o invalido, no arranca (regla 90.3.4).
+  # CONVIVENCIA: hasta esta fecha tambien se acepta la v1 (el portal todavia la manda). La fecha la decide Pablo (P-18):
+  # se mueve con la VARIABLE, no con el codigo (runbook docs/operacion/step-up-gobierno-identidad.md). Valor de partida
+  # el mismo de entregas; vacia o sin zona, el servicio no arranca (regla 90.3.4).
   step-up:
     gobierno:
       v1-hasta: ${IDENTIDAD_STEP_UP_V1_HASTA:2026-12-15T00:00:00Z}
