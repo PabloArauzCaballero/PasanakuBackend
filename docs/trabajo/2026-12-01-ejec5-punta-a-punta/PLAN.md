@@ -97,6 +97,26 @@ queda corregido o registrado con su evidencia, y el recorrido sale 0 solo si tod
 | H3.S1.M9 | R5-09: diff de tablas con el comando y la normalización pegados | `rc=0` del diff | evidencia/diff-tablas.txt | HECHO |
 | H3.S1.M10 | Push y aviso a la orquestadora | SHA en remoto | `git ls-remote origin claude/mvp-ejec5-punta-a-punta` | HECHO (`3fca437f` en el remoto) |
 
+## H4 — Tercera vuelta: segunda revisión de REV-5 (rama `claude/mvp-rev5-punta-a-punta` @ 38538258, §«Segunda vuelta»)
+**CA:** Dado R5-12..R5-16 y R5-05 parcial, cuando se re-corre desde un clon limpio, entonces ninguna rotura nueva queda escondida en un
+fallo conocido (la mutación da RC≠0), un id inválido no tira 500, y `ci_pasos.sh` dice «FALLOS: ninguno».
+**DoD:** evidencia/diff-tablas.txt (normal ×2 RC 0, mutación RC 1) · evidencia/ci_pasos.txt · evidencia/stack-cuentas-sin-clave.txt.
+**Estado:** EN CURSO (falta el push y el aviso)
+
+### H4.S1 — Correcciones
+**CA:** cada R5-1x con su cambio y su prueba. **DoD:** las del hito. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | R5-12: NGINX conserva el `X-Request-Id` solo si es UUID o 32 hex (map con regex); paso «Traza·id invalido» | `rev5-no-es-uuid` → 202 sin 500 y trazaId propio | recorrido | HECHO |
+| H4.S1.M2 | R5-13: `ESPERADOS` con la firma exacta (ruta, HTTP, código, sub-resultados); `--mutar transparencia` | normal RC 0; mutación RC 1 con DESVIO de firma | recorrido ×2 + `--mutar transparencia` | HECHO |
+| H4.S1.M3 | R5-14: el guion corta si el aprovisionamiento falla o falta un `.env` | sin los `.env` → `RC=9` antes de arrancar | `stack-cuentas-sin-clave.txt` | HECHO |
+| H4.S1.M4 | R5-15: cuadre con `Decimal`, sin `float` para dinero | `grep float` solo en tiempos | lectura + recorrido | HECHO |
+| H4.S1.M5 | R5-16: (1) de Traza determinista (trazaId del rechazo de aportes); (3) espera por condición; el log queda informativo | Traza con la misma firma en dos corridas | `diff` de firmas `rc=0` | HECHO |
+| H4.S1.M6 | R5-05: cuadre solo con el mayor (`asiento_contable.grupo_id`, sin glosa) y reversa por cuatro ojos | Cuadre PASS; Reversa ejercitada | recorrido | HECHO (Reversa FAIL por B7, nuevo) |
+| H4.S1.M7 | `ci_pasos.sh` (de EJEC-7) sobre el árbol commiteado | «FALLOS: ninguno» | `bash evidencia/ci_pasos.sh` | HECHO |
+| H4.S1.M8 | Push y aviso a la orquestadora | SHA en remoto | `git ls-remote origin claude/mvp-ejec5-punta-a-punta` | TODO |
+
 ## Cambios al plan durante la ejecución (regla 20.6.7)
 - **REV-5 (segunda vuelta):** la 1.ª vuelta afirmó que el ciclo se cortaba en la apertura del periodo 1 y usó un doble para «abrirlo».
   Era falso: la cuota 1 la crea `grupo_iniciado` y se paga con el periodo `PROGRAMADO`. Se quitó el doble (H3.S1.M1).

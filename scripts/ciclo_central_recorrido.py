@@ -43,6 +43,7 @@ import urllib.error
 import urllib.request
 import uuid
 import zlib
+from decimal import Decimal
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 EVID = RAIZ / "docs/trabajo/2026-12-01-ejec5-punta-a-punta/evidencia"
@@ -58,6 +59,7 @@ OPERADORES = {
     "admin": ("OPCICLOADM", "+59100009102", "ADMIN_PLATAFORMA"),
     "riesgos": ("OPCICLORIE", "+59100009103", "RESPONSABLE_RIESGOS"),
     "tesoreria": ("OPCICLOTES", "+59100009104", "TESORERIA"),
+    "riesgos2": ("OPCICLORI2", "+59100009105", "RESPONSABLE_RIESGOS"),   # segunda persona para el reverso (cuatro ojos)
 }
 CLAVES_SENSIBLES = ("telefono", "correo", "nombre", "apellido", "documento", "numerocuenta", "numero", "titular",
                     "token", "contrasena", "credencial", "huella", "valor", "codigo_otp", "otp", "cobroqr", "contenido", "destino")
@@ -69,14 +71,20 @@ class Bitacora:
         self.ruta = ruta
         self.f = ruta.open("w", encoding="utf-8")
         self.resultados: list[tuple[str, str, str]] = []
+        self.firmas: dict[str, str] = {}
 
     def linea(self, texto: str = "") -> None:
         print(texto)
         self.f.write(texto + "\n")
         self.f.flush()
 
-    def veredicto(self, paso: str, estado: str, detalle: str) -> None:
+    def veredicto(self, paso: str, estado: str, detalle: str, firma: str | None = None) -> None:
+        """`firma`: lo que identifica EXACTAMENTE el resultado (ruta, HTTP, codigo, sub-resultados), sin ids. Es lo que se compara
+        con ESPERADOS: un fallo conocido solo pasa si falla igual."""
         self.resultados.append((paso, estado, detalle))
+        if firma is not None:
+            self.firmas[paso] = firma
+            self.linea(f"    firma: {firma}")
         self.linea(f"==> {paso}: {estado} — {detalle}")
 
 
@@ -118,6 +126,7 @@ def http(metodo: str, ruta: str, token: str | None = None, cuerpo=None, idem: st
         h["Idempotency-Key"] = idem if isinstance(idem, str) else str(uuid.uuid4())
     if cabeceras:
         h.update(cabeceras)
+        traza = h["X-Request-Id"]   # la que de verdad viaja (un caso de prueba puede mandar una invalida a proposito)
     datos = None
     if multipart:
         limite = "----ciclo" + secrets.token_hex(8)
@@ -298,6 +307,7 @@ def ingresar(tel: str, clave: str, huella: str, semilla: str | None = None, etiq
 
 # ---------------------------------------------------------------------------------------- pasos ------
 CTX: dict = {}
+MUTAR: str | None = None
 
 
 def alta(prep: dict, quien: str) -> dict:
@@ -600,6 +610,7 @@ def paso5_aportes(prep: dict) -> None:
     B.linea(f"  base: obligaciones (estado, pendiente) = {[(e[1], e[2]) for e in estados]}")
     CTX["traza_pago"] = pagos[0][2].traza if pagos else None
     CTX["pago0"] = pagos[0][2].get("pagoId") if pagos else None
+    CTX["traza_rechazo"] = (inv_canal.traza, inv_canal.get("trazaId"))   # id enviado y trazaId que devolvio aportes en el rechazo
     # Mayor: los asientos nuevos (numero > marca) con debe/haber, y el cuadre por asiento.
     esperar(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE numero > {marca_asientos}",
             lambda v: v is not None and int(v) >= len(pagos), 45)
@@ -655,18 +666,29 @@ def paso4b_sorteo(prep: dict) -> None:
     rev = http("POST", f"/grupos/{gid}/sorteo/revelacion", token=tok, idem=True, cuerpo={"sorteoId": com.get("sorteoId")}, etiqueta="CU-60 revelacion")
     rev2 = http("POST", f"/grupos/{gid}/sorteo/revelacion", token=tok, idem=True, cuerpo={"sorteoId": com.get("sorteoId")},
                 etiqueta="revelar OTRA vez (devuelve el original)")
+    if MUTAR == "transparencia":
+        # Mutacion de prueba del propio guion (--mutar transparencia): el dependido cae justo antes; el veredicto TIENE que cambiar.
+        subprocess.run(["docker", "stop", "aportaya-transparencia"], capture_output=True)
+        B.linea("  MUTACION: transparencia apagada antes de la verificacion publica")
     ver = http("GET", f"/publico/sorteos/{com.get('sorteoId')}/verificacion", etiqueta="verificacion publica (sin sesion)")
+    if MUTAR == "transparencia":
+        subprocess.run(["docker", "start", "aportaya-transparencia"], capture_output=True)
     turnos = sql(f"SELECT t.id, t.orden_asignado, t.cupo_id, t.periodo_id FROM grupos.turno t WHERE t.grupo_id = '{gid}' ORDER BY t.orden_asignado")
     est_g = uno(f"SELECT estado FROM grupos.grupo WHERE id = '{gid}'")
     B.linea(f"  base: turnos={len(turnos)} · grupo.estado={est_g}")
     CTX["turnos"] = turnos
     mismo = rev.get("cuposEnOrden") == rev2.get("cuposEnOrden")
     previo = CTX.get("inv_sorteo")
-    if not ver.get("verifica"):
-        paq = http("GET", f"/grupos/sorteos/{com.get('sorteoId')}/paquete", token=tok, etiqueta="paquete del sorteo (lo que transparencia pide a grupos)")
-        B.veredicto("P4b·verificacion publica", "FAIL", f"PRODUCT_BUG: GET /publico/sorteos/{{id}}/verificacion -> {ver.estado} verifica=false "
-                    f"metodo={((ver.get('paquete') or {}).get('metodo'))}; transparencia no obtiene el paquete: GET /grupos/sorteos/{{id}}/paquete -> "
-                    f"{paq.estado} {paq.get('codigo')} «{str(paq.get('mensaje'))[:80]}» (X-Request-Id={paq.traza})")
+    paq = http("GET", f"/grupos/sorteos/{com.get('sorteoId')}/paquete", token=tok, etiqueta="paquete del sorteo (lo que transparencia pide a grupos)")
+    firma_pub = (f"GET /publico/sorteos/{{id}}/verificacion {ver.estado} verifica={ver.get('verifica')} "
+                 f"metodo={((ver.get('paquete') or {}).get('metodo'))} ordenCoincide={ver.get('ordenCoincide')}; "
+                 f"GET /grupos/sorteos/{{id}}/paquete {paq.estado} {paq.get('codigo')}")
+    if ver.estado == 200 and ver.get("verifica") and ver.get("ordenCoincide"):
+        B.veredicto("P4b·verificacion publica", "PASS", "verifica=true, ordenCoincide=true", firma_pub)
+    else:
+        B.veredicto("P4b·verificacion publica", "FAIL", f"PRODUCT_BUG B2: GET /publico/sorteos/{{id}}/verificacion -> {ver.estado} verifica="
+                    f"{ver.get('verifica')} metodo={((ver.get('paquete') or {}).get('metodo'))}; GET /grupos/sorteos/{{id}}/paquete -> "
+                    f"{paq.estado} {paq.get('codigo')} «{str(paq.get('mensaje'))[:80]}» (trazaId={paq.get('trazaId')})", firma_pub)
     if rev.estado == 200 and rev.get("verificado") and mismo and inv.estado == 422 and turnos:
         B.veredicto("P4b", "PASS", f"compromiso {com.estado}, revelacion verificada, {len(turnos)} turnos, segunda revelacion identica; "
                     f"invalidos: sorteo inexistente {inv.estado} {inv.get('codigo')}, antes de la 1a cuota {previo.estado if previo else '-'} "
@@ -764,7 +786,8 @@ def paso6_entrega_y_desembolso(prep: dict) -> None:
     B.veredicto("P6·acreditacion", "BLOCKED", f"la orden queda {est_orden} y la entrega {entrega[0][0] if entrega else '-'}: la unica via a ACREDITADA "
                 f"(y al asiento ENTREGA del mayor) es el webhook firmado del proveedor de desembolsos (F3.L2.M02), que no existe; la respuesta "
                 f"manual esta retirada -> {resp.estado} {resp.get('codigo')}. Proveedor ACH_INTERBANCARIA activo={prov_activo} y la orden igual "
-                f"quedo ENVIADA_A_PROVEEDOR (observacion)")
+                f"quedo ENVIADA_A_PROVEEDOR (observacion)",
+                f"orden={est_orden} entrega={entrega[0][0] if entrega else '-'}; POST /desembolsos/{{id}}/respuesta {resp.estado} {resp.get('codigo')}")
     CTX["pozo"] = ((f1.get("pozo") or {}).get("monto"))
 
 
@@ -777,14 +800,13 @@ def cuadre_final(prep: dict) -> None:
     desc = uno(consulta_descuadre)
     B.linea(f"  consulta: {consulta_descuadre}\n    -> asientos descuadrados en todo el mayor = {desc}")
     gid = CTX["grupo"]
-    # El asiento del aporte no guarda el pagoId (origen_id es otro id): el unico cruce disponible es la glosa del asiento. Brecha declarada.
-    consulta = (f"SELECT coalesce(sum(m.haber), 0) FROM nucleo_financiero.asiento_contable a JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id "
-                f"JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id JOIN aportes.pago p ON a.glosa = 'Aporte cobrado, pago ' || p.id "
-                f"JOIN aportes.obligacion_aporte o ON o.id = p.obligacion_id WHERE a.origen_tipo = 'PAGO' AND c.codigo = '2.1.02' "
-                f"AND o.grupo_id = '{gid}' AND o.periodo_id = '{CTX['periodos'][0]}'")
+    # Solo el MAYOR: asientos PAGO del grupo (asiento_contable.grupo_id) en la cuenta del grupo. No se cruza con aportes ni por glosa.
+    consulta = (f"SELECT coalesce(sum(m.haber) - sum(m.debe), 0) FROM nucleo_financiero.asiento_contable a "
+                f"JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id "
+                f"WHERE a.origen_tipo = 'PAGO' AND a.grupo_id = '{gid}' AND c.codigo = '2.1.02'")
     mayor = uno(consulta)
-    esperado = f"{float(CTX['monto_aporte']) * int(CTX['cupos_ini']):.2f}"
-    B.linea(f"  consulta: {consulta}\n    -> cobrado segun el MAYOR (2.1.02, periodo 1) = {mayor}")
+    esperado = str((Decimal(CTX["monto_aporte"]) * int(CTX["cupos_ini"])).quantize(Decimal("0.01")))   # 91.1.1: nunca float
+    B.linea(f"  consulta: {consulta}\n    -> cobrado segun el MAYOR (2.1.02, asientos PAGO del grupo; solo se pago el periodo 1) = {mayor}")
     B.linea(f"    esperado por contrato = montoAporte {CTX['monto_aporte']} x cupos {CTX['cupos_ini']} = {esperado}")
     B.linea(f"    pozo que afirmo entregas (lo calcula aportes desde obligacion_aporte, no desde el mayor) = {CTX.get('pozo')}")
     ok = desc == "0" and mayor == esperado and CTX.get("pozo") == mayor
@@ -800,38 +822,99 @@ def paso7_periodo2(prep: dict) -> None:
     if g.estado == 200 and g.get("obligaciones"):
         g2 = http("POST", f"/aportes/periodos/{per2}/obligaciones", token=CTX["tok_adm"], idem=True, etiqueta="LIMITE generar otra vez")
         B.veredicto("P7·periodo 2", "PASS" if g2.get("creadas") == 0 else "FAIL",
-                    f"periodo 2 {est}: {len(g['obligaciones'])} obligaciones (creadas={g.get('creadas')}); otra vez creadas={g2.get('creadas')}")
+                    f"periodo 2 {est}: {len(g['obligaciones'])} obligaciones (creadas={g.get('creadas')}); otra vez creadas={g2.get('creadas')}",
+                    f"POST /aportes/periodos/{{id}}/obligaciones {g.estado} periodo2={est}")
     else:
         B.veredicto("P7·periodo 2", "FAIL", f"PRODUCT_BUG B1: periodo 2 queda {est} y ningun servicio lo abre; generar -> {g.estado} "
-                    f"{g.get('codigo')} (trazaId={g.get('trazaId')})")
+                    f"{g.get('codigo')} (trazaId={g.get('trazaId')})",
+                    f"POST /aportes/periodos/{{id}}/obligaciones {g.estado} {g.get('codigo')} periodo2={est}")
 
 
 def traza_de_punta_a_punta(prep: dict) -> None:
-    """98.5: el X-Request-Id que manda el cliente en el pago (1) llega al servicio que lo atiende, (2) viaja en la cabecera
-    trace_id del evento aportes.aporte_cobrado y (3) es la traza con la que nucleo-financiero registra el consumo de ESE pago.
-    El gateway no escribe log por pedido y grupos no registra la consulta de admisibilidad: esos saltos no se pueden ver por log."""
+    """98.5: el X-Request-Id del cliente (1) es la traza con la que aportes atiende el pedido (lo prueba el trazaId de su rechazo, que
+    es determinista; el log no lo es mientras el patron escriba %n literal, B6), (2) viaja como trace_id del evento aporte_cobrado y
+    (3) es la traza con la que nucleo-financiero registra el consumo de ESE pago."""
     B.linea("\n## Traza del pago (X-Request-Id del cliente de punta a punta)")
     t, pago = CTX.get("traza_pago"), CTX.get("pago0")
+    enviado, devuelto = CTX.get("traza_rechazo", (None, None))
+    ok1 = bool(enviado) and enviado == devuelto
     log_aportes = subprocess.run(["docker", "logs", "--since", "30m", "aportaya-aportes"], capture_output=True, text=True)
-    en_aportes = (log_aportes.stdout + log_aportes.stderr).count(t)
+    en_log = (log_aportes.stdout + log_aportes.stderr).count(t) if t else 0
     k = subprocess.run(["docker", "exec", "aportaya-kafka", "bash", "-c",
                         "timeout 40 kafka-console-consumer --bootstrap-server kafka:9092 --topic aportaya.aportes.aporte_cobrado --from-beginning "
                         "--property print.headers=true --timeout-ms 20000 2>/dev/null"], capture_output=True, text=True).stdout
     linea_k = next((l for l in k.splitlines() if pago and pago in l), "")
     trace_kafka = (linea_k.split("trace_id:")[1].split(",")[0] if "trace_id:" in linea_k else None)
-    log_nucleo = subprocess.run(["docker", "logs", "--since", "30m", "aportaya-nucleo-financiero"], capture_output=True, text=True)
-    consumo = next((l for l in (log_nucleo.stdout + log_nucleo.stderr).replace("%n", "\n").splitlines()
-                    if pago and f"(pago {pago})" in l), "")
-    traza_nucleo = consumo.split("traza=")[1].split(" ")[0] if "traza=" in consumo else None
+    ok2 = trace_kafka == t
+    # (3) espera por condicion a que la linea del consumo salga del buffer del log (el %n literal la retiene, B6).
+    consumo, fin = "", time.time() + 90
+    while not consumo and time.time() < fin:
+        log_nucleo = subprocess.run(["docker", "logs", "--since", "30m", "aportaya-nucleo-financiero"], capture_output=True, text=True)
+        texto = (log_nucleo.stdout + log_nucleo.stderr)
+        pos = texto.find(f"(pago {pago})") if pago else -1
+        if pos >= 0:
+            consumo = texto[max(0, pos - 400):pos + 60]
+        else:
+            time.sleep(2)
+    traza_nucleo = consumo[consumo.rfind("traza="):].split("traza=")[1].split(" ")[0] if "traza=" in consumo else None
+    n3 = "si" if traza_nucleo == t else ("no-observado" if traza_nucleo is None else ("sin-traza" if traza_nucleo == "sin-traza" else "otra"))
     B.linea(f"  X-Request-Id del pago = {t} · pagoId = {pago}")
-    B.linea(f"  (1) aportes: lineas con la traza = {en_aportes}")
+    B.linea(f"  (1) aportes: rechazo del mismo endpoint con X-Request-Id={enviado} devolvio trazaId={devuelto}; lineas de log con la traza "
+            f"del pago = {en_log} (informativo: no determinista por B6)")
     B.linea(f"  (2) kafka aportaya.aportes.aporte_cobrado de ese pago: trace_id = {trace_kafka}")
-    B.linea(f"  (3) nucleo-financiero, consumo de ese pago: traza = {traza_nucleo} · «{consumo[consumo.find('ConsumidorDe'):][:120]}»")
-    ok1, ok2, ok3 = en_aportes > 0, trace_kafka == t, traza_nucleo == t
-    det = f"aportes={'si' if ok1 else 'no'}, cabecera Kafka={'si' if ok2 else 'no'}, consumo en nucleo-financiero={'si' if ok3 else 'no (' + str(traza_nucleo) + ')'}"
-    if not ok3 and ok2:
-        det += "; B5: el evento trae trace_id pero el consumidor registra otra traza (InterceptorDeTrazaKafka no se aplica)"
-    B.veredicto("Traza", "PASS" if ok1 and ok2 and ok3 else "FAIL", det)
+    B.linea(f"  (3) nucleo-financiero, consumo de ese pago: traza = {traza_nucleo}")
+    firma = f"aportes={'si' if ok1 else 'no'} kafka={'si' if ok2 else 'no'} nucleo={n3}"
+    det = firma + ("; B5: el evento trae trace_id pero el consumidor de nucleo-financiero registra sin-traza" if n3 == "sin-traza" else "")
+    B.veredicto("Traza", "PASS" if ok1 and ok2 and n3 == "si" else "FAIL", det, firma)
+
+
+def traza_invalida(prep: dict) -> None:
+    """R5-12: un X-Request-Id que no es UUID no puede tirar 500 ni volver reflejado: NGINX lo reemplaza por uno propio."""
+    B.linea("\n## X-Request-Id invalido desde el cliente")
+    malo = "rev5-no-es-uuid"
+    a = http("POST", "/usuarios/verificaciones/correo", cuerpo={"correo": f"ciclo.{secrets.token_hex(3)}@ejemplo.invalid"}, idem=True,
+             cabeceras={"X-Request-Id": malo}, etiqueta=f"alta publica con X-Request-Id={malo}")
+    b = http("POST", "/usuarios/verificaciones/correo", cuerpo={"correo": "no-es-un-correo"}, idem=True,
+             cabeceras={"X-Request-Id": malo}, etiqueta=f"cuerpo invalido con X-Request-Id={malo} (para leer el trazaId)")
+    hexa = secrets.token_hex(16)
+    c = http("POST", "/usuarios/verificaciones/correo", cuerpo={"correo": "no-es-un-correo"}, idem=True,
+             cabeceras={"X-Request-Id": hexa}, etiqueta="cuerpo invalido con X-Request-Id de 32 hex (valido)")
+    firma = f"invalido: {a.estado}, rechazo {b.estado} trazaId_reflejado={b.get('trazaId') == malo}; 32hex: rechazo {c.estado}"
+    ok = a.estado == 202 and b.estado == 400 and b.get("trazaId") not in (None, malo) and c.estado == 400
+    B.veredicto("Traza·id invalido", "PASS" if ok else "FAIL",
+                f"X-Request-Id={malo}: alta {a.estado} (sin 500), rechazo {b.estado} con trazaId propio de NGINX; 32 hex aceptado ({c.estado} "
+                f"trazaId={'el enviado (normalizado)' if c.get('trazaId') and c.get('trazaId').replace('-', '') == hexa else c.get('trazaId')})", firma)
+
+
+def reversa_del_aporte(prep: dict) -> None:
+    """91.6.4: reversar la transaccion de un aporte por la API de cuatro ojos y ver el contra-asiento en el mayor (el original no se toca)."""
+    B.linea("\n## Reversa de un aporte (cuatro ojos)")
+    gid = CTX["grupo"]
+    tx = uno(f"SELECT a.origen_id FROM nucleo_financiero.asiento_contable a WHERE a.origen_tipo = 'PAGO' AND a.grupo_id = '{gid}' ORDER BY a.numero LIMIT 1")
+    marca = uno("SELECT coalesce(max(numero), 0) FROM nucleo_financiero.asiento_contable")
+    tok_r1, _ = ingresar(prep["ops"]["riesgos"][0], prep["clave"], prep["huella"], prep["ops"]["riesgos"][1], etiqueta="sesion RESPONSABLE_RIESGOS 1")
+    tok_r2, _ = ingresar(prep["ops"]["riesgos2"][0], prep["clave"], prep["huella"], prep["ops"]["riesgos2"][1], etiqueta="sesion RESPONSABLE_RIESGOS 2")
+    sol = http("POST", "/billetera/reversos", token=tok_r1, idem=True, cuerpo={"transaccionOriginalId": tx, "tipo": "ERROR_OPERATIVO",
+               "motivo": "Prueba de reversa del recorrido de punta a punta (datos sinteticos)"}, etiqueta="solicitar reverso")
+    sid = sol.get("solicitudId") or sol.get("id")
+    misma = http("POST", f"/billetera/reversos/{sid}/autorizacion", token=tok_r1, etiqueta="INVALIDO autoriza la misma persona")
+    aut = http("POST", f"/billetera/reversos/{sid}/autorizacion", token=tok_r2, etiqueta="autoriza OTRA persona")
+    otra = http("POST", f"/billetera/reversos/{sid}/autorizacion", token=tok_r2, etiqueta="LIMITE autorizar otra vez")
+    txr = aut.get("transaccionReversoId")
+    # El asiento puede llegar por evento: se espera por condicion (asiento cuyo origen es la transaccion del reverso).
+    esperar(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE origen_id = '{txr}'", lambda v: v not in (None, "0"), 45)
+    en_billetera = uno(f"SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE id = '{txr}'") if txr else "0"
+    estado_rev = uno(f"SELECT estado FROM nucleo_financiero.reverso_transaccion WHERE transaccion_reverso_id = '{txr}'") if txr else None
+    B.linea(f"  reverso {estado_rev}; transaccion espejo en la billetera = {en_billetera}")
+    nuevos = mayor_desde(marca, "asientos generados por la reversa")
+    original = uno(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE origen_id = '{tx}' AND origen_tipo = 'PAGO'")
+    espejo = all(d == h for _, _, _, d, h in nuevos) and len(nuevos) >= 1
+    firma = (f"solicitar {sol.estado}; misma persona {misma.estado} {misma.get('codigo')}; otra persona {aut.estado}; otra vez {otra.estado} "
+             f"{otra.get('codigo')}; reverso={estado_rev}; espejo en billetera={en_billetera}; contra-asientos en el mayor={len(nuevos)}")
+    ok = sol.estado in (200, 201, 202) and misma.estado == 422 and aut.estado in (200, 201) and otra.estado == 422 and espejo and original == "1"
+    B.veredicto("Reversa", "PASS" if ok else "FAIL",
+                f"{firma}; el asiento original sigue ({original})" + ("" if nuevos else
+                "; B7: reverso EJECUTADO en la billetera SIN contra-asiento en el mayor"), firma)
 
 class Detener(Exception):
     """Un paso del que dependen los siguientes no cerro: el resto queda BLOCKED con esta causa."""
@@ -839,15 +922,20 @@ class Detener(Exception):
 
 PASOS = [("P1", paso1_alta_y_kyc), ("P2", paso2_organizador_y_grupo), ("P3", paso3_participantes), ("P4a", paso4_inicio),
          ("P5", paso5_aportes), ("P4b", paso4b_sorteo), ("P6", paso6_entrega_y_desembolso),
-         ("Cuadre", cuadre_final), ("P7", paso7_periodo2), ("Traza", traza_de_punta_a_punta)]
+         ("Cuadre", cuadre_final), ("P7", paso7_periodo2), ("Traza", traza_de_punta_a_punta),
+         ("Traza·id invalido", traza_invalida), ("Reversa", reversa_del_aporte)]
 
 # Los veredictos que HOY no son PASS, con el defecto que los explica. El guion sale 0 si todo coincide con esto y != 0 si algo
 # cambia (una regresion, o un defecto corregido: en ese caso se actualiza esta lista y el REPORTE).
-ESPERADOS = {
-    "P4b·verificacion publica": ("FAIL", "B2 grupos /grupos/sorteos/{id}/paquete -> 422 AP-DOM-01"),
-    "P6·acreditacion": ("BLOCKED", "sin webhook firmado del proveedor de desembolsos (F3.L2.M02)"),
-    "P7·periodo 2": ("FAIL", "B1 nadie pasa un periodo a ABIERTO"),
-    "Traza": ("FAIL", "B5 el consumidor Kafka de nucleo-financiero no toma el trace_id del evento"),
+ESPERADOS = {  # paso: (estado, firma exacta, defecto que lo explica)
+    "P4b·verificacion publica": ("FAIL", "GET /publico/sorteos/{id}/verificacion 200 verifica=False metodo=NO_DISPONIBLE ordenCoincide=False; "
+                                         "GET /grupos/sorteos/{id}/paquete 422 AP-DOM-01", "B2 Consultas.paqueteDelSorteo sin transaccion"),
+    "P6·acreditacion": ("BLOCKED", "orden=ENVIADA_A_PROVEEDOR entrega=AUTORIZADA; POST /desembolsos/{id}/respuesta 410 AP-CU28-08",
+                        "sin webhook firmado del proveedor de desembolsos (F3.L2.M02)"),
+    "P7·periodo 2": ("FAIL", "POST /aportes/periodos/{id}/obligaciones 422 AP-CU21-04 periodo2=PROGRAMADO", "B1 nadie abre los periodos 2..N"),
+    "Traza": ("FAIL", "aportes=si kafka=si nucleo=sin-traza", "B5 el consumidor Kafka de nucleo-financiero no toma el trace_id"),
+    "Reversa": ("FAIL", "solicitar 201; misma persona 422 AP-CU14-02; otra persona 201; otra vez 422 AP-CU14-05; reverso=EJECUTADO; "
+                        "espejo en billetera=1; contra-asientos en el mayor=0", "B7 el reverso no genera contra-asiento en el mayor"),
 }
 
 
@@ -855,8 +943,11 @@ def main() -> int:
     global B
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--hasta", type=int, default=len(PASOS))
+    ap.add_argument("--mutar", choices=["transparencia"], help="prueba del guion: apaga ese dependido en el paso que lo usa; debe dar RC != 0")
     ap.add_argument("--evidencia", type=pathlib.Path, default=EVID, help="carpeta donde se escribe recorrido-<marca>.txt")
     a = ap.parse_args()
+    global MUTAR
+    MUTAR = a.mutar
     a.evidencia.mkdir(parents=True, exist_ok=True)
     marca = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     B = Bitacora(a.evidencia.resolve() / f"recorrido-{marca}.txt")
@@ -879,13 +970,19 @@ def main() -> int:
     for p, e, d in B.resultados:
         B.linea(f"| {p} | {e} | {d} |")
     B.linea(f"\nevidencia: {B.ruta}")
-    desvios = [(p, e, ESPERADOS.get(p, ("PASS", ""))[0]) for p, e, _ in B.resultados if e != ESPERADOS.get(p, ("PASS", ""))[0]]
+    desvios = []
+    for p, e, _ in B.resultados:
+        esp_estado, esp_firma, _bug = ESPERADOS.get(p, ("PASS", None, ""))
+        if e != esp_estado:
+            desvios.append(f"{p} dio {e} y se esperaba {esp_estado}")
+        elif esp_firma is not None and B.firmas.get(p) != esp_firma:
+            desvios.append(f"{p} dio {e} pero con OTRA firma: «{B.firmas.get(p)}» (esperada «{esp_firma}»)")
     faltan = [p for p in ESPERADOS if p not in {x for x, _, _ in B.resultados}]
-    for p, e, esp in desvios:
-        B.linea(f"DESVIO: {p} dio {e} y se esperaba {esp}")
+    for d in desvios:
+        B.linea(f"DESVIO: {d}")
     for p in faltan:
         B.linea(f"DESVIO: {p} no se ejecuto")
-    B.linea("RESULTADO: " + ("coincide con lo esperado (fallos conocidos: " + "; ".join(f"{k}={v[1]}" for k, v in ESPERADOS.items()) + ")"
+    B.linea("RESULTADO: " + ("coincide con lo esperado (fallos conocidos: " + "; ".join(f"{k}={v[2]}" for k, v in ESPERADOS.items()) + ")"
                              if not desvios and not faltan else "DISTINTO de lo esperado"))
     return 0 if not desvios and not faltan else 1
 
