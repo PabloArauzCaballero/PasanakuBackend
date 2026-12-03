@@ -27,7 +27,7 @@
 ## H1 — aportes publica periodo_recaudado
 **CA:** Dado un periodo con N cuotas periódicas, cuando se acredita la última, entonces hay exactamente 1 evento `aportes.periodo_recaudado` (motivo COMPLETO) con el payload del pacto, en la misma transacción; con cuotas faltantes, 0; ante webhook duplicado o acreditaciones concurrentes, 1.
 **DoD:** dirigidos PASS · contractTest aportes y pacto consumidor entregas PASS · regresión aportes/entregas (test, webTest, integrationTest, contractTest, sagaTest) · testBarrido · esquema ×2 · `ci_pasos.sh` 15/15 · `git merge-tree` limpio.
-**Estado:** EN CURSO — falta H1.S4 (regresión y gates)
+**Estado:** A MEDIAS — microtareas 12/12 HECHO; peldaño TESTED: falta la evidencia cruzada de la regla 98.8 (relevo→Kafka→entregas vivo, caída del dependido, traza) para VERIFIED
 
 ### H1.S1 — Emisión por outbox
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -54,8 +54,8 @@
 | H1.S4.M2 | Regresión entregas | verde | `:servicios:entregas:test webTest integrationTest contractTest sagaTest testBarrido` | HECHO (h1s4m2-regresion-entregas.log) |
 | H1.S4.M3 | Esquema ×2 (sin cambio de esquema: confirma que no hay deriva) | exit 0 ×2 | `aplicar.sql` dos veces sobre postgres limpio | HECHO (h1s4m3-esquema-x2.txt) |
 | H1.S4.M6 | (agregada en ejecución) Gates 6b/6d en rojo por los tests nuevos: SQL con `+` → text blocks; criterios gherkin de CU-21 en la bóveda con el nombre exacto de cada prueba | 6b y 6d exit 0; dirigidos re-verdes | `verificar_seguridad.py`, `verificar_criterios.py`, rerun dirigidos+contrato+barrido | HECHO (h1s4m6-rerun-tras-gates.txt) |
-| H1.S4.M4 | `ci_pasos.sh` 15/15 | 15/15 | `scripts/ci_pasos.sh` (o equivalente) | TODO |
-| H1.S4.M5 | `git merge-tree` limpio contra nice-mayer | sin conflictos | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | TODO |
+| H1.S4.M4 | `ci_pasos.sh` 15/15 | 15/15 | `scripts/ci_pasos.sh` (o equivalente) | HECHO (h1s4m4-ci-pasos.txt 15/15) |
+| H1.S4.M5 | `git merge-tree` limpio contra nice-mayer | sin conflictos | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | HECHO (h1s4m5-merge-tree.txt) |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
