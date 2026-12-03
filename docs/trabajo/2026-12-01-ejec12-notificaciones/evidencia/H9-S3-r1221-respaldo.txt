@@ -1,0 +1,24 @@
+# H9.S3.M1 (R12-21a) y H9.S3.M2 (R12-21b) · 2026-12-02T21:34:49Z · nube
+# Entorno: dockerd local; postgres:16 tomada de mirror.gcr.io/library/postgres:16 (Docker Hub dio 429) y re-etiquetada; base de jOOQ en 127.0.0.1:5433 con sql/aplicar.sql (exit 0).
+# UUID de la salida: sinteticos (aleatorios de la prueba).
+
+## CONTROL ROJO (pruebas nuevas, codigo de producto sin cambiar)
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80CanalesTest*" --rerun-tasks
+CU80CanalesTest > R12-21b traza: Dado PUSH en curso y CORREO de respaldo, preparados con la traza del cobro · Cuando CU-83 (con la traza de SU lote) manda el PUSH a la cola muerta ... FAILED
+CU80CanalesTest > R12-21a sin respaldo: Dado un hecho cuya cadena es solo PUSH · Cuando el PUSH va a la cola muerta ... FAILED
+7 tests completed, 2 failed
+BUILD FAILED in 39s
+  a) expected: "FALLIDA" but was: "EN_COLA"
+  b) Expecting actual [<traza del lote>] to contain exactly [<traza del cobro>]
+
+## VERDE (con el arreglo)
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80CanalesTest*" --rerun-tasks
+BUILD SUCCESSFUL in 23s
+JUnit: tests="7" skipped="0" failures="0" errors="0" 
+testcase name="rechaza el respaldo antes de tiempo: Dado PUSH y CORREO viables y la cadena PUSH&gt;CORREO · Cuando se confirma (y se vuelve
+testcase name="rechaza el respaldo sin canal: Dado PUSH en curso y CORREO de respaldo SIN canal verificado · Cuando el PUSH va a la cola mu
+testcase name="rechaza el respaldo innecesario: Dado PUSH en curso y CORREO de respaldo · Cuando CU-83 entrega el PUSH · Entonces CORREO q
+testcase name="R12-21b traza: Dado PUSH en curso y CORREO de respaldo, preparados con la traza del cobro · Cuando CU-83 (con la traza de SU
+testcase name="rechaza un canal sin plantilla: Dado un hecho por IN_APP y CORREO, sin plantilla aprobada para CORREO · Cuando se confirma �
+testcase name="R12-21a sin respaldo: Dado un hecho cuya cadena es solo PUSH · Cuando el PUSH va a la cola muerta · Entonces su aviso queda
+testcase name="reintento por el respaldo: Dado PUSH en curso y CORREO de respaldo · Cuando el PUSH agota sus intentos y va a la cola muerta
