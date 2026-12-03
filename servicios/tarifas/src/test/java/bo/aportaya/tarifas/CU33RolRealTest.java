@@ -38,8 +38,17 @@ class CU33RolRealTest extends BaseDeTarifas {
         UUID tarifario = fixtura.tarifarioVigente("TAR-" + corto());
         UUID hecho = fixtura.hechoGenerador("ENTREGA-" + corto());
         UUID redondeo = fixtura.politicaDeRedondeo("CENT-" + corto(), "0.01", "BANCARIO");
-        UUID concepto = fixtura.conceptoPorcentual(tarifario, hecho, redondeo, facturacion.cuentaDeIngreso(),
-                "COM-SERV", "0.0030", null, null, false, false);
+        UUID concepto = fixtura.conceptoPorcentual(
+                tarifario,
+                hecho,
+                redondeo,
+                facturacion.cuentaDeIngreso(),
+                "COM-SERV",
+                "0.0030",
+                null,
+                null,
+                false,
+                false);
         fixtura.activar(tarifario);
         UUID usuario = fixtura.usuario();
         UUID devengo = facturacion.devengoCobrado(concepto, tarifario, usuario, "18.00", "2026-08");
@@ -50,15 +59,24 @@ class CU33RolRealTest extends BaseDeTarifas {
     }
 
     private ContextoSesion responsableDeRiesgos() {
-        return ContextoSesion.de(fixtura.usuario(), "RESPONSABLE_RIESGOS", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                fixtura.usuario(),
+                "RESPONSABLE_RIESGOS",
+                new Traza(UUID.randomUUID().toString()));
     }
 
     private SalidaDevolucion devolverComoServicio(UUID devengo, ContextoSesion quien) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_tarifas");
             return devolucionCU.devolver(
-                    new EntradaDevolucion(devengo, "RECLAMO_PROCEDENTE", "Reclamo procedente",
-                            Dinero.de("18.00", Moneda.BOB), "ABONO_BILLETERA", Optional.empty(), quien.usuarioId(),
+                    new EntradaDevolucion(
+                            devengo,
+                            "RECLAMO_PROCEDENTE",
+                            "Reclamo procedente",
+                            Dinero.de("18.00", Moneda.BOB),
+                            "ABONO_BILLETERA",
+                            Optional.empty(),
+                            quien.usuarioId(),
                             "devol-rol-" + corto()),
                     quien);
         });
@@ -86,7 +104,8 @@ class CU33RolRealTest extends BaseDeTarifas {
 
         var salida = devolverComoServicio(devengo, responsableDeRiesgos());
 
-        System.out.printf("REV1-R2-01 facturado: notaCreditoId=%s devoluciones=%d notas=%d%n",
+        System.out.printf(
+                "REV1-R2-01 facturado: notaCreditoId=%s devoluciones=%d notas=%d%n",
                 salida.notaCreditoId(), devoluciones(devengo), notas(devengo));
         assertThat(salida.notaCreditoId()).isNotNull();
         assertThat(salida.cuf()).isNotBlank();
@@ -102,7 +121,8 @@ class CU33RolRealTest extends BaseDeTarifas {
 
         assertThatThrownBy(() -> devolverComoServicio(devengo, responsableDeRiesgos()))
                 .isInstanceOf(ErrorDeNegocio.class)
-                .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU33-03"));
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU33-03"));
         assertThat(devoluciones(devengo)).isZero();
         assertThat(notas(devengo)).isZero();
     }

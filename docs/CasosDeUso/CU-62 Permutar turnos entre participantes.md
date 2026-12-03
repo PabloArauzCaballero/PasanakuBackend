@@ -10,6 +10,12 @@ normas: [Transparencia, gobernanza del grupo]
 
 # CU-62 — Permutar turnos entre participantes
 
+> [!warning] **Quitado** (EJEC11 H9, decisión de Pablo del 2026-12-02; antes retirado por [[ADR-059 Orden de cobro por calificación|ADR-059]])
+> El orden de cobro es **inamovible**: lo fija la calificación al iniciar el grupo (CU-137). En DEV no hay grupos
+> viejos que conservar, así que la permuta se **quitó**: `POST /turnos/permutas` ya no existe en el contrato ni en el
+> servicio (404), y se borraron `CU62Permutar` y la tabla `solicitud_permuta` (con `turno.permutado_con_turno_id`,
+> `turno.descuento_subasta` y el estado `PERMUTADO`). Lo que sigue describe el comportamiento histórico.
+
 > **Objetivo.** Que dos personas puedan intercambiar su lugar en el calendario
 > **con acuerdo explícito de ambas y a la vista del grupo**, sin que eso rompa la
 > aritmética de la bolsa ni permita comprar el primer turno por lo bajo.
@@ -31,7 +37,7 @@ normas: [Transparencia, gobernanza del grupo]
 
 ## Flujo principal
 
-1. Se crea [[solicitud_permuta]] con `turno_origen_id`, `turno_destino_id`,
+1. Se crea `solicitud_permuta` con `turno_origen_id`, `turno_destino_id`,
    `solicitante_id`, `contraparte_id` y `motivo`, en estado `PENDIENTE`.
 2. Se notifica a la contraparte, que acepta o rechaza. Sin aceptación no hay nada.
 3. Si el reglamento exige aprobación colectiva, se abre un [[acuerdo]]
@@ -121,7 +127,7 @@ export const ErroresCU62 = {
 
 ## Evidencia que deja
 
-[[solicitud_permuta]] · [[turno]] (ambos, con `permutado_con_turno_id`) ·
+`solicitud_permuta` · [[turno]] (ambos, con `permutado_con_turno_id`) ·
 [[acuerdo]] y [[voto_participante]] si hubo votación · `evento_dominio`
 
 ## Criterios de aceptación

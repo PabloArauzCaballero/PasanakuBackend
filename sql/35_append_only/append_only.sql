@@ -33,6 +33,11 @@ CREATE TRIGGER tg_bitacora_evento_append_only
   BEFORE UPDATE OR DELETE ON comun.bitacora_evento
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_calificacion_turno_append_only ON grupos.calificacion_turno;
+CREATE TRIGGER tg_calificacion_turno_append_only
+  BEFORE UPDATE OR DELETE ON grupos.calificacion_turno
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_cierre_periodo_contable_append_only ON erp.cierre_periodo_contable;
 CREATE TRIGGER tg_cierre_periodo_contable_append_only
   BEFORE UPDATE OR DELETE ON erp.cierre_periodo_contable

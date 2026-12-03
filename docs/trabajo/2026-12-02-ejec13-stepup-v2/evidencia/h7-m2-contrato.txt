@@ -1,0 +1,19 @@
+$ ./gradlew --no-daemon :servicios:identidad:spotlessApply :servicios:identidad:test --tests "*ContratoConsumidores*" --tests "*ActosDe*" --tests "*StepUp*"
+BUILD SUCCESSFUL in 22s
+TEST-bo.aportaya.identidad.ArquitecturaTest.xml tests=5 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.identidad.EvidenciaDeStepUpJwtTest.xml tests=8 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.identidad.StepUpTest.xml tests=5 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.identidad.StepUpV2Test.xml tests=15 skipped=0 failures=0 errors=0
+   PASS R10-26 · invalido: acto desconocido, recurso vacio, ausente o no canonico, o proposito no ADMIN
+   PASS R10-26 · correcto: VERIFICAR_CUENTA_DESTINO se firma para entregas con recurso = la cuenta y SIN monto
+   PASS R10-22/R10-31 · correcto: ANULAR_DESEMBOLSO se firma para entregas (recurso = la orden, monto = el de la orden)
+   PASS R10-26 · limite: el acto sin plata CON monto o moneda se rechaza; los actos de dinero SIN monto tambien
+TEST-bo.aportaya.identidad.contrato.ActosDeDineroDeLosConsumidoresTest.xml tests=2 skipped=0 failures=0 errors=0
+   PASS R10-26 · los actos SIN plata que identidad firma son exactamente los que entregas exige sin monto (P-25)
+TEST-bo.aportaya.identidad.contrato.StepUpV2ContratoConsumidoresTest.xml tests=15 skipped=0 failures=0 errors=0
+   PASS R10-26 · correcto: entregas acepta la evidencia de P-25 (VERIFICAR_CUENTA_DESTINO, su cuenta, sin monto)
+   PASS R10-26 · contrato: el payload de P-25 es exactamente el que consume entregas (sin monto ni moneda)
+   PASS R10-22/R10-31 · correcto: entregas acepta ANULAR_DESEMBOLSO de la ORDEN y su monto, y solo para ese acto
+   PASS R10-26 · invalido: identidad no emite P-25 con monto, ni otro acto de entregas sin monto
+   PASS R10-26 · limite: la evidencia de P-25 no sirve para otra cuenta, otro acto, otro operador ni con monto
+TEST-bo.aportaya.identidad.contrato.StepUpV2ReusoCruzadoTest.xml tests=4 skipped=0 failures=0 errors=0

@@ -20,7 +20,7 @@ const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Campo, DialogoDeActo, ListaDeOpciones],
   template: `
-    <ap-dialogo-de-acto titulo="Dar de alta un usuario interno" textoDeConfirmar="Crear usuario" etiquetaDeMotivo="Por qué se da de alta" [minimoDeMotivo]="10" [maximoDeMotivo]="200" [valido]="esValido()" [accion]="accion" [abierto]="true" (abiertoChange)="!$event && cerrar.emit()" [(error)]="error" (completado)="guardado.emit()">
+    <ap-dialogo-de-acto [atadura]="{ acto: 'CREAR_USUARIO_INTERNO' }" titulo="Dar de alta un usuario interno" textoDeConfirmar="Crear usuario" etiquetaDeMotivo="Por qué se da de alta" [minimoDeMotivo]="10" [maximoDeMotivo]="200" [valido]="esValido()" [accion]="accion" [abierto]="true" (abiertoChange)="!$event && cerrar.emit()" [(error)]="error" (completado)="guardado.emit()">
       <div class="campos">
         <ap-campo etiqueta="Nombres" [(valor)]="nombres" autocompletar="given-name" [error]="errorDe('nombres')" />
         <ap-campo etiqueta="Apellidos" [(valor)]="apellidos" autocompletar="family-name" [error]="errorDe('apellidos')" />

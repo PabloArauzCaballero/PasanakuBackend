@@ -1,0 +1,17 @@
+=== f4 build backoffice
+exit=0
+Output location: /home/user/PasanakuBackend/apps/backoffice/dist/backoffice
+
+=== f4 build web
+exit=0
+Output location: /home/user/PasanakuBackend/apps/web/dist/web
+
+noindex OK
+=== f5 e2e web
+exit=0
+  36 passed (35.0s)
+=== f6 e2e backoffice
+exit=0
+[WebServer]       22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+  398 passed (11.0m)
+  398 passed (11.0m)

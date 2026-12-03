@@ -12,12 +12,10 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -220,17 +218,7 @@ public class CU14ReversarTransaccion {
                     solicitud.motivo(),
                     original.montoTotal(),
                     ahora);
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "nucleo_financiero.restitucion_requerida",
-                            "reverso_transaccion",
-                            reversoId,
-                            Map.of(
-                                    "transaccionOriginalId", original.id().toString(),
-                                    "monto", original.montoTotal().toString(),
-                                    "motivo", solicitud.motivo()),
-                            UUID.fromString(ctx.traza().id())));
+            outbox.emitir(dsl, EventosDelReverso.restitucionRequerida(original, solicitud, reversoId, ctx));
             return new SalidaReverso(reversoId, null, true);
         }
 
@@ -275,32 +263,11 @@ public class CU14ReversarTransaccion {
                 ahora);
         cargo.revertir(dsl, original, transaccionReverso, ctx);
 
-        // B-47 / R5-17: el reverso cambia TRES fuentes (billetera, mayor y, si era un aporte, la obligacion de
-        // aportes). Las
-        // dos primeras se escriben aca, en esta transaccion. La tercera es de aportes (98.1): este evento, por outbox y
-        // en
-        // la misma transaccion, le lleva lo que necesita para converger sin leer esta base (el origen de la original,
-        // que
-        // para un aporte es la obligacion, el importe y su moneda, y el contra-asiento). Campos ADITIVOS: el pacto con
-        // garantia exige solo transaccionOriginalId y transaccionReversoId. Que hace aportes con una cuota pagada y
-        // revertida es una decision de negocio pendiente (DECISION_REQUIRED, REPORTE de EJEC-7 H5).
-        Map<String, Object> carga = new LinkedHashMap<>();
-        carga.put("transaccionOriginalId", original.id().toString());
-        carga.put("transaccionReversoId", transaccionReverso.toString());
-        carga.put("tipo", solicitud.tipo());
-        carga.put("origenTipo", original.origenTipo());
-        carga.put("origenId", original.origenId().toString());
-        carga.put("monto", original.montoTotal().monto().setScale(2).toPlainString());
-        carga.put("moneda", original.montoTotal().moneda().name());
-        contraAsiento.ifPresent(id -> carga.put("asientoContraId", id.toString()));
+        // B-47 / R5-17: la tercera fuente (aportes) converge por este evento; ver EventosDelReverso.
         outbox.emitir(
                 dsl,
-                new EventoDominio(
-                        "nucleo_financiero.transaccion_reversada",
-                        "reverso_transaccion",
-                        reversoId,
-                        carga,
-                        UUID.fromString(ctx.traza().id())));
+                EventosDelReverso.transaccionReversada(
+                        original, solicitud, transaccionReverso, reversoId, contraAsiento, ctx));
 
         return new SalidaReverso(reversoId, transaccionReverso, false);
     }

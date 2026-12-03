@@ -12,7 +12,7 @@ export const textosEntregas = {
   ninguno: '—',
   /** R4-01 / R4-03 · lo que hoy no garantiza el servidor se dice en pantalla, no se simula. */
   limitesDelServidor:
-    'Antes de firmar: el contrato todavía no deja ver el beneficiario, la cuenta ni el neto de una entrega por su identificador, y el servidor no impide que quien autorizó emita la orden. Esta pantalla avisa; la separación de funciones la tiene que imponer el servidor.',
+    'Antes de firmar: la pantalla muestra el neto que devuelve el servidor, pero no el beneficiario ni la cuenta de destino, y el servidor no impide que quien autorizó emita la orden. Esta pantalla avisa; la separación de funciones la tiene que imponer el servidor.',
   pozoDelFondeo: 'Pozo fondeado (según el servidor, en esta sesión)',
   comun: {
     sinConexion: 'Estás sin conexión. Lo que escribiste se conserva; vas a poder enviarlo cuando vuelva la señal.',
@@ -23,6 +23,22 @@ export const textosEntregas = {
     uuidAyuda: 'Tiene la forma 8-4-4-4-12 (por ejemplo, 9f1c2b7e-3a54-4d0e-8a61-5b7d2c9e4f10).',
     uuidError: 'Ese identificador no tiene el formato 8-4-4-4-12.',
     sinAcceso: 'No tenés acceso a esta operación. El servidor la rechazó: pedila a quien tiene el permiso.',
+  },
+  /** B-59 · la firma con step-up v2: atada a la entrega y a su neto, leídos del servidor antes de confirmar. */
+  firma: {
+    etiqueta: 'Código de 6 dígitos de tu aplicación de autenticación',
+    ayuda: 'Tu firma queda atada a esta entrega y a su neto: el código sirve una sola vez y solo para este paso.',
+    requerido: 'Escribí el código de 6 dígitos de tu aplicación de autenticación.',
+    ataduraLocal: 'No pudimos armar la confirmación con los datos de la entrega. Volvé a revisarla; si sigue, avisá a soporte.',
+    cargando: 'Trayendo la entrega para mostrarte qué firmás…',
+    noEsta: 'No encontramos esa entrega. Revisá el identificador.',
+    noDisponible: 'Todavía no se puede mostrar esta entrega (falta confirmar a quién le pertenece el cobro). Probá en unos minutos; sin verla, no se firma.',
+    error: 'No pudimos traer la entrega para mostrarte qué firmás. Probá de nuevo; sin verla, no se firma.',
+    reintentar: 'Volver a traer la entrega',
+    neto: 'Neto que se firma',
+    netoAnteriorEtiqueta: 'Neto que se mostraba antes',
+    netoCambio: 'El neto cambió desde que lo viste: el servidor rechazó la firma y volvimos a leer la entrega. Revisá el neto de arriba antes de firmar de nuevo. Antes se mostraba',
+    servidorNoOfrece: 'Según el servidor, este paso no corresponde ahora para esta entrega. Si firmás igual, lo va a rechazar.',
   },
   fondeo: {
     titulo: 'Fondear el pozo del turno',
@@ -82,9 +98,6 @@ export const textosEntregas = {
     glosaAyuda: 'Lo que ve el banco en el movimiento. Hasta 140 caracteres.',
     glosaRequerida: 'Escribí la glosa del pago.',
     glosaLarga: 'La glosa admite hasta 140 caracteres.',
-    retenido: 'Confirmo que el saldo de esta entrega está retenido',
-    retenidoAyuda: 'Sin el saldo retenido, desembolsar sería pagar con plata que todavía puede gastarse en otra cosa.',
-    retenidoRequerido: 'Sin el saldo retenido no se emite la orden.',
     enviar: 'Revisar y emitir',
     enviando: 'Emitiendo…',
     confirmarTitulo: 'Emitir la orden de desembolso',
@@ -114,6 +127,18 @@ export const textosEntregas = {
     'AP-CU28-05': 'Esa orden no existe. Revisá la bandeja de desembolsos.',
     'AP-CU28-06': 'El proveedor rechazó el pago de forma definitiva. Revisá la cuenta de destino.',
     'AP-CU28-08': 'La entrega queda retenida: hay una medida vigente sobre la cuenta de quien cobra. Se libera desde Cumplimiento.',
+    // B-59 · step-up v2 (entregas 2.5.0, identidad 1.1.0): al campo del código
+    'AP-CU22-13': 'Autorizar necesita tu segundo factor. Escribí el código de tu aplicación de autenticación.',
+    'AP-CU22-14': 'El código no sirve para esta autorización: venció, ya se usó o era de otra entrega o monto. Escribí uno nuevo.',
+    'AP-CU28-10': 'Emitir la orden necesita tu segundo factor. Escribí el código de tu aplicación de autenticación.',
+    'AP-CU28-11': 'El código no sirve para esta orden: venció, ya se usó o era de otra entrega o monto. Escribí uno nuevo.',
+    'AP-CU04-04': 'Ese código no sirve: revisalo en tu aplicación de autenticación o esperá al siguiente.',
+    'AP-CU04-06': 'Tu segundo factor no está configurado. Configuralo antes de firmar.',
+    'AP-CU04-08': 'El código ya se usó o venció. Ingresá uno nuevo de tu aplicación.',
+    'AP-CU04-12': 'La firma no coincide con los datos de esta entrega: pudieron cambiar en el servidor. Volvimos a leerla; revisá el neto y confirmá con un código nuevo.',
+    'AP-CU22-16': 'No encontramos esa entrega. Revisá el identificador.',
+    'AP-CU22-22': 'Este paso solo lo puede firmar una sesión de operador del backoffice. Volvé a ingresar con tu usuario interno.',
+    'AP-CU28-14': 'Este paso solo lo puede firmar una sesión de operador del backoffice. Volvé a ingresar con tu usuario interno.',
     // 409 de la base (R-DES-01, una orden viva por entrega): llega al repetir el envío con OTRA clave, por ejemplo tras recargar.
     'R-DES-01': 'Esta entrega ya tiene su orden de desembolso viva: no se creó otra. Seguila en la bandeja de desembolsos.',
   } as Readonly<Record<string, string>>,

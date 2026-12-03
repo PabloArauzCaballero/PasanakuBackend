@@ -3,6 +3,7 @@ package bo.aportaya.grupos;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.grupos.aplicacion.CU137AsignarOrdenPorCalificacion;
 import bo.aportaya.grupos.aplicacion.CU68AceptarIngreso;
 import bo.aportaya.grupos.aplicacion.CU68Postular.EntradaPostulacion;
 import bo.aportaya.grupos.aplicacion.CU69Enlace;
@@ -14,6 +15,7 @@ import bo.aportaya.grupos.infraestructura.AdmisionRepositorio;
 import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
 import bo.aportaya.grupos.infraestructura.EmparejamientoRepositorio;
 import bo.aportaya.grupos.infraestructura.InvitacionRepositorio;
+import bo.aportaya.grupos.infraestructura.SorteoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -49,6 +51,7 @@ class CU69IngresoCerradoTest extends BaseDeCU68 {
     private CU69EnlaceDeGrupo enlacesDeGrupo;
     private CU68AceptarIngreso admision;
     private CU69IniciarGrupo inicio;
+    private final DobleDeCalificaciones calificaciones = new DobleDeCalificaciones();
 
     private UUID grupo;
     private UUID organizador;
@@ -79,7 +82,10 @@ class CU69IngresoCerradoTest extends BaseDeCU68 {
                 new CalendarioDelGrupoRepositorio(),
                 Reloj.delSistema(),
                 new Outbox("grupos"),
-                75);
+                75,
+                transaccion,
+                calificaciones,
+                new CU137AsignarOrdenPorCalificacion(new Outbox("grupos"), new SorteoRepositorio(), Ids.seguros()));
         criterioVigente();
         sembrarGrupoAbierto();
 
@@ -162,9 +168,9 @@ class CU69IngresoCerradoTest extends BaseDeCU68 {
         dslFixtura.execute(
                 """
                 INSERT INTO grupos.configuracion_grupo
-                  (grupo_id, permite_cupos_multiples, max_cupos_por_persona, permite_permuta_turnos,
+                  (grupo_id, permite_cupos_multiples, max_cupos_por_persona,
                    requiere_avalista, permite_ingreso_tardio, hora_limite_pago, tolerancia_monto_parcial)
-                VALUES (?, false, 1, false, false, false, TIME '23:59', 0.00)
+                VALUES (?, false, 1, false, false, TIME '23:59', 0.00)
                 """,
                 grupo);
     }

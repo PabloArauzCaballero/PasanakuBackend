@@ -15,7 +15,7 @@ import { errorDeFechaDeNacimiento } from '../dominio/fecha-de-nacimiento'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Campo, DialogoDeActo],
   template: `
-    <ap-dialogo-de-acto titulo="Completar la fecha de nacimiento" textoDeConfirmar="Guardar la fecha" etiquetaDeMotivo="Por qué se completa" [minimoDeMotivo]="10" [maximoDeMotivo]="200" [valido]="esValido()" [accion]="accion" [abierto]="true" (abiertoChange)="!$event && cerrar.emit()" [(error)]="error" (completado)="guardado.emit()">
+    <ap-dialogo-de-acto [atadura]="{ acto: 'ACTUALIZAR_USUARIO_INTERNO', recurso: usuarioId() }" titulo="Completar la fecha de nacimiento" textoDeConfirmar="Guardar la fecha" etiquetaDeMotivo="Por qué se completa" [minimoDeMotivo]="10" [maximoDeMotivo]="200" [valido]="esValido()" [accion]="accion" [abierto]="true" (abiertoChange)="!$event && cerrar.emit()" [(error)]="error" (completado)="guardado.emit()">
       <ap-campo etiqueta="Fecha de nacimiento" tipo="date" [(valor)]="fecha" autocompletar="bday" [error]="errorDeFecha()" ayuda="Se guarda una sola vez: después no se reescribe." />
     </ap-dialogo-de-acto>
   `,

@@ -2005,6 +2005,25 @@ CREATE POLICY pol_usuario_titular ON usuario
   USING (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
   WITH CHECK (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
 
+-- R-GRP-21 · la foto de la calificación con que se asignó el turno (ADR-059) la lee SOLO su titular, como el
+-- puntaje en su origen (`transparencia.puntaje_reputacion`, FORCE). No tiene usuario_id: el titular se resuelve por
+-- su participante. Escribe solo el proceso (sistema o privilegiado); la tabla además es append-only.
+ALTER TABLE grupos.calificacion_turno ENABLE ROW LEVEL SECURITY;
+ALTER TABLE grupos.calificacion_turno FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_calificacion_turno_titular ON grupos.calificacion_turno
+  FOR ALL TO rol_aplicacion
+  USING (fn_seg_es_sistema() OR COALESCE(current_setting('app.rol', true), '') = 'AUDITOR'
+         OR EXISTS (SELECT 1 FROM grupos.participante p
+                     WHERE p.id = calificacion_turno.participante_id AND p.usuario_id = fn_seg_usuario_actual()))
+  WITH CHECK (fn_seg_es_sistema());
+
+-- La foto es evidencia del orden de cobro (debido proceso, regla 91.4): la auditoría la lee, solo lectura, también
+-- con su propio rol de base. Backoffice y cumplimiento NO (no la necesitan para operar). Como toda lectura del
+-- auditor sobre datos personales, se registra en registro_acceso_datos con justificación (R-SEG-02).
+CREATE POLICY pol_calificacion_turno_auditor ON grupos.calificacion_turno
+  FOR SELECT TO rol_auditor
+  USING (true);
+
 -- Las tablas de cumplimiento que NO llevan usuario_id quedan igualmente fuera
 -- del alcance de la aplicación: sólo cumplimiento y auditoría las leen.
 DO $$
@@ -2458,7 +2477,7 @@ ALTER TABLE evaluacion_riesgo_producto
 | R-GRP-03 | Una obligación de aporte por período y cupo | Integridad | [[CU-21 Cobrar el aporte del período]] |
 | R-GRP-04 | La cuenta del grupo no tiene titular persona | RN-18 · separación | [[CU-20 Crear grupo y congelar tarifario]] |
 | R-GRP-05 | Un solo sorteo por grupo, y el compromiso no se edita | Transparencia | [[CU-60 Sortear los turnos]] |
-| R-GRP-06 | Un turno por período y un orden único por grupo | Integridad del calendario | [[CU-60 Sortear los turnos]] |
+| R-GRP-06 | Un turno por período y un orden único por grupo | Integridad del calendario | [[CU-60 Sortear los turnos]] · [[CU-137 Asignar el orden de cobro por calificación]] |
 | R-GRP-07 | Un turno cobrado o en curso no se permuta | Integridad | [[CU-62 Permutar turnos entre participantes]] |
 | R-GRP-08 | Un voto por participante y acuerdo, inmutable | Gobernanza | [[CU-63 Proponer y votar un acuerdo]] |
 | R-GRP-09 | Un acuerdo abierto por tipo y objeto | Gobernanza | [[CU-63 Proponer y votar un acuerdo]] |
@@ -2472,7 +2491,8 @@ ALTER TABLE evaluacion_riesgo_producto
 | R-GRP-17 | Las decisiones humanas de admisión se conservan íntegras, una por revisión y con motivo | Debido proceso · Evidencia oponible | [[CU-68 Postular a un grupo y ser emparejado]] |
 | R-GRP-19 | Cambiar de administrador es una decisión de backoffice conservada íntegra; el administrador saliente conserva sus cupos y obligaciones | Debido proceso · Continuidad del grupo | [[CU-68 Postular a un grupo y ser emparejado]] |
 | R-GRP-18 | El plantel, el calendario y las reglas del sorteo se congelan al comprometerlo y no se reescriben | Transparencia · Evidencia oponible | [[CU-60 Sortear los turnos]] |
-| R-GRP-20 | El sorteo se compromete solo con el grupo `CONFORMADO` —todos los cupos ocupados, o iniciado por el organizador con al menos el 75 % (`ceil(0,75 × cupos_totales)`) y achicado a los ocupados— y con el primer aporte **acreditado** en cada cupo ocupado. Plata prometida no habilita el sorteo | Confianza · Decisión del dueño 2026-10-30 | [[CU-60 Sortear los turnos]] · [[CU-21 Cobrar el aporte del período]] |
+| R-GRP-20 | El sorteo se compromete solo con el grupo `CONFORMADO` —todos los cupos ocupados, o iniciado por el organizador con al menos el 75 % (`ceil(0,75 × cupos_totales)`) y achicado a los ocupados— y con el primer aporte **acreditado** en cada cupo ocupado. Plata prometida no habilita el sorteo. *Histórica desde ADR-059 (2026-12-02): ya no hay sorteo; el orden se fija al iniciar por la calificación (R-GRP-21) y la cuota 1 nace al iniciar* | Confianza · Decisión del dueño 2026-10-30 | [[CU-60 Sortear los turnos]] · [[CU-21 Cobrar el aporte del período]] |
+| R-GRP-21 | El orden de cobro de un grupo iniciado desde 2026-12-02 sale de la calificación interna congelada al iniciar: una foto por cupo, con el puntaje usado (o sin historial) y sus factores, que no se reescribe | Transparencia · Decisión del usuario 2026-12-01/02 (ADR-059) | [[CU-137 Asignar el orden de cobro por calificación]] |
 
 ```sql
 -- R-GRP-01 · una entrega por turno y por período
@@ -2540,22 +2560,6 @@ CREATE TRIGGER tg_sorteo_compromiso_inmutable
 ALTER TABLE turno
   ADD CONSTRAINT uq_turno_periodo UNIQUE (periodo_id),
   ADD CONSTRAINT uq_turno_orden UNIQUE (grupo_id, orden_asignado);
-
--- R-GRP-07 · lo ya cobrado no se reordena
-CREATE OR REPLACE FUNCTION fn_grp_validar_permuta() RETURNS trigger AS $$
-DECLARE v_estados TEXT[];
-BEGIN
-  SELECT array_agg(estado) INTO v_estados
-    FROM turno WHERE id IN (NEW.turno_origen_id, NEW.turno_destino_id);
-  IF v_estados && ARRAY['COBRADO','EN_CURSO','ANULADO'] THEN
-    RAISE EXCEPTION 'R-GRP-07: solo se permutan turnos PROGRAMADOS';
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql;
-
-CREATE TRIGGER tg_permuta_valida
-  BEFORE INSERT ON solicitud_permuta
-  FOR EACH ROW EXECUTE FUNCTION fn_grp_validar_permuta();
 
 -- R-GRP-08 · un voto por participante y acuerdo, sin cambios
 ALTER TABLE voto_participante
@@ -2669,6 +2673,18 @@ ALTER TABLE grupos.snapshot_sorteo
   ADD CONSTRAINT ck_snapshot_sorteo_hash CHECK (length(hash_snapshot) = 64),
   ADD CONSTRAINT ck_snapshot_sorteo_roster CHECK (length(btrim(roster)) > 0),
   ADD CONSTRAINT fk_snapshot_sorteo_sorteo FOREIGN KEY (sorteo_id) REFERENCES grupos.sorteo_turnos(id);
+
+-- R-GRP-21 · la foto de la calificación con la que se asignó el orden de cobro (ADR-059)
+ALTER TABLE grupos.calificacion_turno
+  ADD CONSTRAINT ck_calificacion_turno_orden CHECK (orden_asignado >= 1),
+  ADD CONSTRAINT ck_calificacion_turno_historial CHECK (
+        (tiene_historial AND puntaje IS NOT NULL AND modelo_version IS NOT NULL AND calculado_en IS NOT NULL)
+     OR (NOT tiene_historial AND puntaje IS NULL)),
+  ADD CONSTRAINT ck_calificacion_turno_puntaje CHECK (puntaje IS NULL OR puntaje >= 0),
+  ADD CONSTRAINT ck_calificacion_turno_factores CHECK (jsonb_typeof(factores) = 'array');
+
+CREATE UNIQUE INDEX uq_calificacion_turno_grupo_cupo ON grupos.calificacion_turno (grupo_id, cupo_id);
+CREATE UNIQUE INDEX uq_calificacion_turno_grupo_orden ON grupos.calificacion_turno (grupo_id, orden_asignado);
 
 -- R-GRP-16 · calendario de días no hábiles sin duplicados ni ámbitos incompletos
 ALTER TABLE dia_no_habil
