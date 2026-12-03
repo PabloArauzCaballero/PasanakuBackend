@@ -67,6 +67,31 @@ class CalificacionesParaOrdenRepositorioTest extends BaseDeEtapas {
     }
 
     @Test
+    @DisplayName("correcto · tras un recalculo (CU-71 cierra la vigencia, no borra) se entrega el puntaje vigente con "
+            + "SUS componentes, y el anterior queda como historia")
+    void trasRecalculoElVigenteConSusComponentes() {
+        UUID ana = fixtura.usuario();
+        UUID modelo = fixtura.modeloVigente();
+        puntaje(ana, "300.00", modelo, "v1");
+        int cerrados = transaccion.execute(s -> new ReputacionRepositorio()
+                .cerrarVigencia(dsl, ana, java.time.OffsetDateTime.now().minusSeconds(1)));
+        puntaje(ana, "640.00", modelo, "v1");
+
+        var r = comoServicio(List.of(ana)).get(0);
+
+        assertThat(cerrados).isEqualTo(1);
+        assertThat(r.puntaje()).isEqualByComparingTo("640.00");
+        assertThat(r.factores().stream()
+                        .map(ConsultarCalificacionesParaOrden.Factor::contribucion)
+                        .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add))
+                .isEqualByComparingTo("640.00");
+        assertThat(dsl.fetchOne(
+                                "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", ana)
+                        .get(0, Integer.class))
+                .isEqualTo(2);
+    }
+
+    @Test
     @DisplayName("limite · sin historial no es cero; repetidos una vez y en el orden pedido; 60 personas")
     void limites() {
         UUID ana = fixtura.usuario();

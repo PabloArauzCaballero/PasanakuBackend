@@ -1,0 +1,5 @@
+# esquema x2 sobre base limpia :5433 (postgres:16), arbol 8f19fdfa9 + tests nuevos
+aplicar.sql corrida 1: rc=0
+  lineas con ERROR: 17
+aplicar.sql corrida 2: rc=0
+  lineas con ERROR: 15
