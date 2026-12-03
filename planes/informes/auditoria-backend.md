@@ -65,9 +65,9 @@ Eran diez lecturas cruzadas marcadas `INVARIANTE-11 DECLARADO`, en tres frontera
 
 | Dónde | Qué leía | Cómo se cerró |
 | --- | --- | --- |
-| `cumplimiento/LimiteRepositorio` (CU-40) | `nucleo_financiero.consumo_limite` y `cuenta_billetera` | `GET /consumos-de-limite/cuentas/{id}` de `nucleo-financiero` con `SERVICIO_CUMPLIMIENTO`, fuera de la transacción; si no responde, CU-40 **deniega** (AP-CU40-04). El bloqueo que invocaba la marca no existía en esa consulta: el acumulado que vale para mover plata lo bloquea el CU-40 de `nucleo-financiero` |
-| `erp/PeriodoRepositorio` · `erp/PresupuestoRepositorio` (CU-100, CU-106) | el libro contable | `GET /libro-contable/periodos/{id}/saldos` y `/libro-contable/cuentas` con `SERVICIO_ERP`: viajan **agregados por moneda**, no filas; si no responde, ni se cierra ni se genera (AP-CU100-06, AP-CU106-05) |
-| `publicidad/CreativaRepositorio` · `CU110AltaDeAnunciante` | `organizador.organizador` | `GET /estado-de-organizadores/{id}` de `organizador` con `SERVICIO_PUBLICIDAD`; falla cerrado (AP-CU110-05, AP-CU112-05). La FK `anunciante.organizador_id` pasó a referencia lógica en el modelo |
+| `cumplimiento/LimiteRepositorio` (CU-40) | `nucleo_financiero.consumo_limite` y `cuenta_billetera` | `GET /billetera/{id}/consumo-de-limites` de `nucleo-financiero` con `SERVICIO_CUMPLIMIENTO`, fuera de la transacción; si no responde, CU-40 **deniega** (AP-CU40-04). El bloqueo que invocaba la marca no existía en esa consulta: el acumulado que vale para mover plata lo bloquea el CU-40 de `nucleo-financiero` |
+| `erp/PeriodoRepositorio` · `erp/PresupuestoRepositorio` (CU-100, CU-106) | el libro contable | `GET /contabilidad/periodos/{id}/saldos-del-libro` y `/contabilidad/cuentas-contables` con `SERVICIO_ERP`: viajan **agregados por moneda**, no filas; si no responde, ni se cierra ni se genera (AP-CU100-06, AP-CU106-05) |
+| `publicidad/CreativaRepositorio` · `CU110AltaDeAnunciante` | `organizador.organizador` | `GET /organizadores/{id}/estado` de `organizador` con `SERVICIO_PUBLICIDAD`; falla cerrado (AP-CU110-05, AP-CU112-05). La FK `anunciante.organizador_id` pasó a referencia lógica en el modelo |
 
 `python3 scripts/auditar_backend.py` ya no lista divergencias declaradas. Quedan **fuera del código** y registradas
 como pedidos (`docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/I.md`): los roles de servicio en
