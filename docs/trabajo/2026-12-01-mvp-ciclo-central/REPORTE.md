@@ -1,4 +1,4 @@
-# Reporte — Cierre del traspaso y MVP del ciclo central (orquestación por sesiones)
+> **AVANCE: 55 / 63 — 87,3 %.**
 
 > **AVANCE: 42 / 63 — 66,7 %.** (`plan_status.py`). **CIERRE-T2 (2026-12-03): VERDE** — `origin/dev` fusionada en `claude/nice-mayer-29szbv` (`febc870f7`, sin rebase ni force) y todos los gates reproducibles en Linux en verde: ci_pasos 15/15, esquema ×2 + semillas ×2 + humo 166/0, código (spotless/check/testBarrido/criterios), regresión completa `--rerun-tasks` 5984 pruebas 0 fallos, frontend (lint, typecheck, test:front, flutter test). Lista para los PR a `dev` y `test` (los abre la orquestadora). Antes: INTEG-T2d integró toda la cola de tanda 2 (última, 34 → `5d8945b09`). Intermitentes preexistentes H3.S3.M6 (grupos CU64) y H3.S3.M9 (núcleo CU11) siguen abiertos con su dueño; en esta regresión pasaron (10/10 y 5/5). Nada fusionado a `dev` ni `test` desde esta sesión.
 
@@ -357,3 +357,18 @@ exit=1 solo por simulado (carrera de turbo: ^build reescribe generado/ mientras 
 - «MVP listo» = ciclo central demostrable de punta a punta contra el doble de pasarela. Confirmar con Pablo/Justin.
 - Monorepo canónico = PasanakuBackend; PasanakuFrontend como espejo (M-07, decide Pablo).
 - Endpoint mínimo `GET /aportes/periodos/{id}/cuotas` solo para SERVICIO_GRUPOS autorizado por la orquestadora (R8-18), y regeneración del catálogo de operaciones del portal con su generador.
+
+
+## Conciliación 2026-12-04 (orquestadora)
+
+Las ramas detrás de estas filas ya estaban integradas y en `origin/test`; el PLAN las seguía mostrando A MEDIAS con texto de antes de la integración. Se aplicó el DoD de cada fila («revisora PASS» sobre lo integrado), con evidencia en `evidencia/concilia-plan.txt`.
+
+| Fila | Antes | Ahora | Evidencia |
+|---|---|---|---|
+| H2.S1.M1, M3, M5, M6, M7, M9, M11, M13, M16, M20 | A MEDIAS | HECHO (peldaño TESTED: falta teléfono) | REV-3 vuelta 3 PASS sobre `b471a2a61`, en test |
+| H2.S1.M10 | A MEDIAS | HECHO | REV-4 pasada final `3a87419b` aprobado con observaciones, en test |
+| H2.S1.M17 | A MEDIAS | HECHO | REV-4: sin Bloqueante/Alta/Media abiertos |
+| H2.S1.M23 | A MEDIAS | HECHO | REV-10 10.ª pasada PASS sobre `087dc958`, en test |
+| H2.S1.M22 | A MEDIAS | A MEDIAS | REV-7 7.ª pasada FAIL por R7-35 (Media, orden de integración no declarado); falta 8.ª pasada |
+
+Queda abierto: H2.S1.M22 y los intermitentes H3.S3.M6 (grupos CU-64) y H3.S3.M9 (núcleo CU-11). `plan_status.py` cuenta `TODO=3` porque la fila H1.S1.M7 (HECHO) lleva «TODO OK» en su DoD; contando la columna de estado son 2 TODO y 5 DESCARTADO. El total de la primera línea no cambia: 55 HECHO de 63.
