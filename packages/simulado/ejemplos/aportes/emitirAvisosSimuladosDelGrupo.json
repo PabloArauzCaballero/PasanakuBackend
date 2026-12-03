@@ -1,0 +1,68 @@
+{
+  "servicio": "aportes",
+  "operacion": "emitirAvisosSimuladosDelGrupo",
+  "metodo": "post",
+  "ruta": "/qr/simulador/grupos/{grupoId}/avisos-de-pago",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "resultados": [
+          {
+            "pagoId": "ef8fcc45-2b85-42c7-83bf-5e17e1b159f0",
+            "estado": "PROCESADO",
+            "motivo": "motivo"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "resultados": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "resultados": [
+          {
+            "pagoId": "ef8fcc45-2b85-42c7-83bf-5e17e1b159f0",
+            "estado": "PROCESADO",
+            "motivo": "motivo"
+          }
+        ]
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "resultados": [
+          {
+            "pagoId": "ef8fcc45-2b85-42c7-83bf-5e17e1b159f0",
+            "estado": "PROCESADO",
+            "motivo": "motivo"
+          }
+        ]
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU100-13",
+        "mensaje": "La operación fue rechazada por la regla AP-CU100-13.",
+        "detalle": {},
+        "trazaId": "traza-emitirAvisosSimuladosDelGrupo-rechazo"
+      }
+    }
+  }
+}

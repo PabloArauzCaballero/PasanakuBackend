@@ -1,6 +1,6 @@
 # Reporte — Cierre del traspaso y MVP del ciclo central (orquestación por sesiones)
 
-> **AVANCE: 30 / 47 — 63,8 %.** (`plan_status.py`). **INTEG-T2c (2026-12-03): integra la cola de tanda 2 en `claude/nice-mayer-29szbv`, una rama por vez.** Integración 26 (EJEC-12) VERDE y empujada (`df6e9a058`). En curso: 27 (EJEC-7). Antes (INTEG-T2b): 22 y 23 verdes; 24 (EJEC-7) y 25 (EJEC-10) rojas, vuelven por la cola. Nada fusionado a `dev` ni `test`.
+> **AVANCE: 32 / 50 — 64,0 %.** (`plan_status.py`). **INTEG-T2d (2026-12-03, relevo de INTEG-T2c): integra la cola de tanda 2 en `claude/nice-mayer-29szbv`, una rama por vez.** Última integración: 29 VERDE y empujada (`8a37395e3`); ver tabla INTEG-T2d. Integración 27 (EJEC-7) ROJA, NO integrada: `yarn typecheck` (apps/movil vs cliente Dart regenerado) y `yarn test:front` (simulado 11/395). En curso: 30 (EJEC-10). Nada fusionado a `dev` ni `test`.
 
 CIERRE-T1: VERDE @d467b12a5
 
@@ -103,6 +103,16 @@ Notas de método (no producto): el gate de esquema es un script propio equivalen
 | n | Rama | Resultado | Evidencia |
 |---|---|---|---|
 | 26 | `origin/claude/mvp-ejec12-notificaciones` @ 75a5d4429 | VERDE → `df6e9a058` — merge sin conflictos (notificaciones, plataforma/comun-mensajeria/web/dominio, pactos, docs); ci_pasos 15/15 «FALLOS: ninguno»; esquema ×2 (463 tablas) + semillas ×2 (2.ª: 0 INSERT) + guarda dev + humo 0 FALLA; spotlessCheck/check/testBarrido exit 0; regresión `--rerun-tasks` notificaciones + comun-mensajeria + comun-web + comun-dominio 564 pruebas / 0 fallos (notificaciones 278, igual a lo declarado por EJEC-12i); front (clientes → f0d → lint → typecheck → test:front) exit 0 | `evidencia/integracion-26-*.txt` |
+
+## INTEG-T2d — relevo de INTEG-T2c (2026-12-03, sesión de nube)
+
+Base `66e4043a3`. Mismo método que INTEG-T2c (worktree `../wt-integ`, PostgreSQL 16.15 en 127.0.0.1:5433, dockerd 29.9.3 con mirror.gcr.io, Flutter 3.44.8, yarn 4.18.0). Línea base en `66e4043a3`: esquema VERDE (463 tablas, humo 166 OK / 0 FALLA). Nota de método: el gate de esquema usa ahora la consulta literal de canales del job `esquema` de `boveda-y-esquema.yml` (BANDEJA_INTERNA activo, WHATSAPP_BSP/SMS_LOCAL/VOZ_IVR inactivos) y su `PGOPTIONS` de search_path.
+
+| n | Rama | Resultado | Evidencia |
+|---|---|---|---|
+| 27 | `origin/claude/mvp-ejec7-importe-con-moneda` @ 872c7211c | **ROJO — NO integrada** (merge local descartado, nada empujado). Merge sin conflictos; ci_pasos 15/15, esquema ×2 + semillas ×2 + humo 0 FALLA, spotlessCheck/check/testBarrido exit 0, regresión `--rerun-tasks` 7 servicios 2414 / 0 fallos (`CU11ServidorRealTest.corteAntesDeLlegar` pasó: el intermitente anotado por INTEG-T2c no se reprodujo), `yarn lint` exit 0. Falla, reproducido 2 veces: `yarn typecheck` exit 3 (apps/movil no compila contra el cliente Dart regenerado: `garantia.RestriccionVigente` 1.5.0 exige `moneda` y `porMoneda`; `pantalla_mi_estado.dart:93` String?→String) y `yarn test:front` exit 1 (simulado `ejemplos-contra-esquema` 11/395: ejemplos editados a mano sin la `moneda` ahora requerida). Clase PRODUCT_BUG de contrato introducido por la rama | `evidencia/integracion-27-NO-integrada.txt`, `integracion-27-*.txt` |
+| 28 | `origin/claude/mvp-ejec18-pasarela-simulada` @ a8853ec4b | VERDE → `fc310914a` — merge sin conflictos (aportes, auditoria, apps/backoffice, apps/movil, simulado, postman, docs); ci_pasos 15/15 «FALLOS: ninguno»; esquema ×2 (463 tablas) + semillas ×2 (2.ª: 0 INSERT) + guarda dev + humo 166 OK / 0 FALLA; spotlessCheck/check/testBarrido exit 0; regresión `--rerun-tasks` aportes + auditoria 697 pruebas / 0 fallos; front (clientes → f0d → lint → typecheck → test:front) exit 0 | `evidencia/integracion-28-*.txt` |
+| 29 | `origin/claude/mvp-ejec19-p16-periodo-con-impagas` @ 14573ba61 | VERDE → `8a37395e3` — merge sin conflictos (aportes, garantia, pacto aportes-garantia-cuota-en-mora, generar_compose + docker-compose.coolify.yml, docs); ci_pasos 15/15 «FALLOS: ninguno»; esquema ×2 (463 tablas) + semillas ×2 (2.ª: 0 INSERT) + guarda dev + humo 166 OK / 0 FALLA; spotlessCheck/check/testBarrido exit 0; regresión `--rerun-tasks` aportes + garantia 719 pruebas / 0 fallos; front exit 0 | `evidencia/integracion-29-*.txt` |
 
 Pendiente de EJEC-12 tras integrar: el pacto aportes→notificaciones v2 sigue verificado contra doble hasta integrar el productor real (EJEC-8, R12-19).
 

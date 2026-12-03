@@ -1,0 +1,62 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [1.963 seconds] - 2026-12-03T05:43:42.376Z
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 /home/user/ej18c/apps/backoffice
+
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > correcto: rótulo de prueba siempre; elegir grupo lista el primer periodo; «todos» manda alcance TODOS y muestra el resultado 174ms
+ ×  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > límite: la selección manda SELECCION con los ids como arreglo; repetir muestra DUPLICADO como «no se duplicó» 62ms
+   → expected 'OperaciónCargar pagos simuladosSolo e…' to contain 'Ya tenía un aviso (no se duplicó)'
+ ×  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > vacío: grupo sin pagos con orden simulada se explica y no hay acciones 41ms
+   → expected 'OperaciónCargar pagos simuladosSolo e…' to contain 'Si aportes se reinició'
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > inválido: 404 (entorno sin pasarela simulada) ⇒ lo dice y no ofrece acciones, sin el crudo 29ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > inválido: 422 del lote ⇒ texto propio y accionable, sin el crudo del servidor 44ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > sin permiso: sin ADMIN_PLATAFORMA no hay selector ni acciones, solo la explicación (el 403 del servidor es la barrera) 10ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > correcto: con ?grupo= (enlace desde el detalle del grupo) llega preelegido y pide sus pagos sin tocar nada 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > límite: la selección manda SELECCION con los ids como arreglo; repetir muestra DUPLICADO como «no se duplicó»
+AssertionError: expected 'OperaciónCargar pagos simuladosSolo e…' to contain 'Ya tenía un aviso (no se duplicó)'
+
+Expected: "Ya tenía un aviso (no se duplicó)"
+Received: "OperaciónCargar pagos simuladosSolo en el entorno de prueba: simular que la pasarela avisa los pagos de un periodo. Cada aviso va firmado por el mismo camino que la pasarela real y repetirlo no acredita dos veces.Entorno de prueba: pagos simulados. Nada de esto mueve dinero real.GrupoElegí un grupoGrupo sintético · GRP-PRUEBAPeriodoElegí un periodoPeriodo 20000000Periodo 20000000Pagos del periodoSeleccionar todas Pago  Monto  Aviso de la pasarela Seleccionar filaPagoa0000000MontoBs 300,00Aviso de la pasarelaEsperando avisoSeleccionar filaPagob0000000MontoBs 300,00Aviso de la pasarelaEsperando avisoSimular el pago elegidoSimular todos los pendientesElegí al menos un pago, o simulá todos los pendientes.Resultado del último envíoa0000000Ya estaba confirmado (no se duplicó)"
+
+ ❯ src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts:93:22
+     91|     await contestar(f, listado(), PAGOS)
+     92|     await quieta(f)
+     93|     expect(texto(f)).toContain('Ya tenía un aviso (no se duplicó)')
+       |                      ^
+     94|   })
+     95|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL   backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > vacío: grupo sin pagos con orden simulada se explica y no hay acciones
+AssertionError: expected 'OperaciónCargar pagos simuladosSolo e…' to contain 'Si aportes se reinició'
+
+Expected: "Si aportes se reinició"
+Received: "OperaciónCargar pagos simuladosSolo en el entorno de prueba: simular que la pasarela avisa los pagos de un periodo. Cada aviso va firmado por el mismo camino que la pasarela real y repetirlo no acredita dos veces.Entorno de prueba: pagos simulados. Nada de esto mueve dinero real.GrupoElegí un grupoGrupo sintético · GRP-PRUEBAPeriodoElegí un periodoEste grupo no tiene pagos esperando a la pasarela simulada.Aparecen cuando alguien paga una cuota con la pasarela simulada activa. Las cuotas sin pago no se simulan desde acá."
+
+ ❯ src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts:101:22
+     99|     expect(texto(f)).toContain('Este grupo no tiene pagos esperando a …
+    100|     expect(texto(f)).toContain('Aparecen cuando alguien paga una cuota…
+    101|     expect(texto(f)).toContain('Si aportes se reinició')
+       |                      ^
+    102|     expect(boton(f, 'Simular todos los pendientes')).toBeUndefined()
+    103|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  05:43:42
+   Duration  1.23s (transform 175ms, setup 214ms, import 207ms, tests 396ms, environment 326ms)
+
+EXIT=1

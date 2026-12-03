@@ -75,8 +75,11 @@ void main() {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (o, h) {
-          cuerpoEnviado = o.data;
-          clave = o.headers['Idempotency-Key'] as String?;
+          // Solo el cobro: después la pantalla puede releer (EJEC-18, GET del pago simulado).
+          if (o.method == 'POST') {
+            cuerpoEnviado = o.data;
+            clave = o.headers['Idempotency-Key'] as String?;
+          }
           h.next(o);
         },
       ),
