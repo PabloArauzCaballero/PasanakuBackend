@@ -1,0 +1,38 @@
+# H3.S4.M4 — Despliegue en TEST (VPS): sin acceso desde esta sesión (2026-12-03T02:46:03Z)
+
+## Intentos
+$ ls ~/.ssh
+$ bash -c "echo > /dev/tcp/161.97.85.216/22"
+bash: connect: Connection refused
+bash: line 1: /dev/tcp/161.97.85.216/22: Connection refused
+$ curl -s -i https://api.aportaya.161.97.85.216.sslip.io/api/v1/version
+HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)
+→ BLOCKED: sin credencial SSH y el proxy de la sesión de nube no permite el host de TEST.
+
+## Comandos exactos para el orquestador (en este orden)
+
+# 0. Precondición: P-B1 aplicado por el dueño de scripts/generar_compose.py y mergeado a la rama que despliega
+git apply docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/P-B1-generar_compose.patch
+python3 scripts/generar_compose.py --coolify          # regenera docker-compose.coolify.yml con gateway = Kong
+git diff --stat docker-compose.coolify.yml            # solo cambia el bloque gateway
+
+# 1. En el VPS (161.97.85.216), en el checkout de /opt/aportaya (mismo lugar que usa construir-todo.sh):
+docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml -t aportaya/kong:test despliegue/kong
+#    APORTAYA_CORS_ORIGENES ya existe en el entorno de Coolify (la usaba el gateway Spring): Kong la reutiliza.
+#    Sin ella Kong NO arranca (guarda de inyectar.lua, igual que ConfiguracionCors).
+
+# 2. Redeploy de la aplicación aportaya-api en Coolify (o: docker compose -f docker-compose.coolify.yml up -d gateway)
+docker logs <contenedor gateway> 2>&1 | grep aportaya-kong      # no debe decir "sin claves": identidad tiene JWT_CLAVE_FIRMA fija
+
+# 3. Smoke contra el dominio de TEST
+curl -s -i https://api.aportaya.161.97.85.216.sslip.io/api/v1/version          # 200 {"servicio":"gateway","estado":"en linea"}
+curl -s -o /dev/null -w '%{http_code}\n' https://api.aportaya.161.97.85.216.sslip.io/api/v1/grupos   # 401 (Kong)
+for i in $(seq 1 12); do curl -s -o /dev/null -w '%{http_code} ' -X POST -H 'Content-Type: application/json' -d '{}' \
+  https://api.aportaya.161.97.85.216.sslip.io/api/v1/sesiones; done; echo      # 11.º y 12.º -> 429
+npx newman@6.2.1 run postman/kong/humo-kong.postman_collection.json \
+  --env-var base_url=https://api.aportaya.161.97.85.216.sslip.io \
+  --env-var origen_permitido=https://backoffice.aportaya.161.97.85.216.sslip.io \
+  --env-var token=<token real de un operador de TEST, enmascarado en la evidencia>
+#    (o con Postman CLI: postman collection run postman/kong/humo-kong.postman_collection.json --env-var ...)
+
+# 4. Rollback: volver a la imagen aportaya/gateway:test (sigue construible mientras H3.S4.M3 no se ejecute) y redeploy.
