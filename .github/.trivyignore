@@ -6,7 +6,8 @@
 # Verificado el 2026-09-21 contra aportaya/identidad:ci: hay CRITICAL/HIGH
 # reales SIN PARCHE en netty-handler, bcprov-jdk18on y spring-security-web
 # (evidencia: docs/auditoria-produccion/evidencia/H2-S4-M1-trivy-gateway.json,
-# corrida contra aportaya/gateway:local, mismo BOM que identidad:ci). No se
+# corrida contra la imagen del gateway Spring, mismo BOM que identidad:ci; ese
+# gateway se retiro con ADR-059 y el parrafo queda como registro historico). No se
 # exceptuan aca: exceptuar una CRITICAL sin parche disponible es taparla, no
 # gestionarla. Quedan registradas como hallazgo abierto en
 # docs/auditoria-produccion/carriles/PR5-ci-operacion.md — requieren decision

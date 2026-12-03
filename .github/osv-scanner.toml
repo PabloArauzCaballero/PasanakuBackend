@@ -34,10 +34,9 @@ id = "GHSA-pc63-qcmh-9cmg"
 ignoreUntil = 2026-12-21
 reason = "CVE-2026-47884: path traversal en XsltView con un mapeo /** que renderiza vistas (webmvc 6.2.0-6.2.19). El backend no usa XsltView ni resolvers de vistas (barrido). Se quita al migrar a Spring 7."
 
-[[IgnoredVulns]]
-id = "GHSA-9qf2-26p9-2q2q"
-ignoreUntil = 2026-12-21
-reason = "CVE-2026-47892: bypass de predicado de cabecera en endpoints funcionales de WebFlux desplegados bajo DispatcherServlet (webflux 6.2.0-6.2.19). El gateway tiene un endpoint funcional (Version.java) pero corre sobre Netty, sin servlet (lockfile: reactor-netty, sin spring-webmvc ni servlet); los servicios servlet no declaran endpoints funcionales (barrido). Se quita al migrar a Spring 7."
+# 2026-12-03 · Quitada la excepcion GHSA-9qf2-26p9-2q2q (CVE-2026-47892, solo spring-webflux): el unico
+# modulo con webflux era el gateway Spring, retirado por ADR-059 (Kong). Verificado: ningun gradle.lockfile
+# del repo trae org.springframework:spring-webflux, asi que la excepcion ya no tapa nada y sobra.
 
 [[IgnoredVulns]]
 id = "GHSA-vfj7-8cjw-p6xm"
