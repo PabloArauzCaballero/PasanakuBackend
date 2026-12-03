@@ -46,7 +46,8 @@ class CU28RecaudoVigenteTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dada una entrega autorizada cuyo período aportes informa recaudado completo · Cuando Tesorería emite la orden · Entonces CU-28 le pregunta el recaudo a aportes justo antes · Y la orden nace por el pozo")
+    @DisplayName(
+            "Dada una entrega autorizada cuyo período aportes informa recaudado completo · Cuando Tesorería emite la orden · Entonces CU-28 le pregunta el recaudo a aportes justo antes · Y la orden nace por el pozo")
     void recaudoCompletoEmite() {
         Caso c = caso(true, true);
         int antes = aportesDoble.consultas.get();
@@ -69,7 +70,8 @@ class CU28RecaudoVigenteTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dada una entrega autorizada cuyo período aportes informa con sobrante · Cuando Tesorería emite la orden · Entonces la orden nace")
+    @DisplayName(
+            "Dada una entrega autorizada cuyo período aportes informa con sobrante · Cuando Tesorería emite la orden · Entonces la orden nace")
     void sobranteEmite() {
         Caso c = caso(true, true);
         aportesDoble.responde(conConfirmado("6000.01"));
@@ -80,7 +82,8 @@ class CU28RecaudoVigenteTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Reintento con la misma clave tras una reversa: devuelve la MISMA orden, sin volver a preguntar ni duplicar (limite, R20-01)")
+    @DisplayName(
+            "Reintento con la misma clave tras una reversa: devuelve la MISMA orden, sin volver a preguntar ni duplicar (limite, R20-01)")
     void reintentoIdempotenteTrasReversa() {
         Caso c = caso(true, true);
         SalidaOrden primera = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "rv-idem"), tesoreria));
@@ -102,7 +105,8 @@ class CU28RecaudoVigenteTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Rechaza emitir con el recaudo de OTRO periodo: no confirma el de la entrega (invalido, R20-01, AP-CU28-24)")
+    @DisplayName(
+            "Rechaza emitir con el recaudo de OTRO periodo: no confirma el de la entrega (invalido, R20-01, AP-CU28-24)")
     void recaudoDeOtroPeriodoNoEmite() {
         Caso c = caso(true, true);
         Recaudo completo = conConfirmado("6000.00");
