@@ -81,6 +81,9 @@ def _docker_build(linea):
             etiqueta = t[2:]
         if valor_arg is not None and valor_arg.startswith("CONFIG="):
             config = valor_arg.split("=", 1)[1]
+        elif valor_arg == "CONFIG":
+            # `--build-arg CONFIG` sin valor toma el del entorno: no se sabe cual es, nunca cuenta como produccion.
+            config = "<del entorno>"
         i += 1
     return _etiqueta(etiqueta), config
 
@@ -92,13 +95,18 @@ def _builds_de_compose(datos):
     if isinstance(datos, dict):
         build = datos.get("build")
         contexto = build if isinstance(build, str) else (build or {}).get("context") if isinstance(build, dict) else None
-        if isinstance(contexto, str) and contexto.rstrip("/").endswith("kong"):
+        dockerfile = build.get("dockerfile") if isinstance(build, dict) else None
+        de_kong = isinstance(contexto, str) and contexto.rstrip("/").endswith("kong")
+        # Otro contexto con el Dockerfile de Kong (`context: .` + `dockerfile: despliegue/kong/Dockerfile`).
+        de_kong = de_kong or (isinstance(dockerfile, str) and "kong/" in dockerfile.replace("\\", "/"))
+        if de_kong:
             args = build.get("args") if isinstance(build, dict) else None
             config = None
             if isinstance(args, dict):
                 config = args.get("CONFIG")
             elif isinstance(args, list):
-                config = next((a.split("=", 1)[1] for a in args if isinstance(a, str) and a.startswith("CONFIG=")), None)
+                config = next((a.split("=", 1)[1] if "=" in a else "<del entorno>"
+                               for a in args if isinstance(a, str) and a.split("=", 1)[0] == "CONFIG"), None)
             encontrados.append((_etiqueta(datos.get("image")), config))
         for v in datos.values():
             encontrados += _builds_de_compose(v)
@@ -108,7 +116,8 @@ def _builds_de_compose(datos):
     return encontrados
 
 
-_CONTEXTO_KONG = re.compile(r"^\s*(?:context|build):\s*['\"]?\S*kong/?['\"]?\s*$", re.M)
+_CONTEXTO_KONG = re.compile(r"^\s*-?\s*(?:context|build):\s*['\"]?\S*kong/?['\"]?\s*$", re.M)
+_DOCKERFILE_KONG = re.compile(r"^\s*-?\s*dockerfile:\s*['\"]?\S*kong/\S*['\"]?\s*$", re.M)
 
 
 def _construcciones_de_kong():
@@ -140,6 +149,8 @@ def _construcciones_de_kong():
                 leidas = _builds_de_compose(gg.yaml.safe_load(texto))
             except gg.yaml.YAMLError:
                 leidas = []
+                # Sin YAML legible, un `dockerfile:` de Kong tambien es una build que nadie clasifico.
+                apariciones += len(_DOCKERFILE_KONG.findall(texto))
             builds += [(origen, etiqueta, config) for etiqueta, config in leidas]
             if apariciones > len(leidas):
                 builds.append((origen, "SIN-CLASIFICAR", f"{apariciones} apariciones, {len(leidas)} leidas"))
