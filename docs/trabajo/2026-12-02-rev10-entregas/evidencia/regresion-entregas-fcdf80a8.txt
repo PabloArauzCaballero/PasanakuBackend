@@ -1,0 +1,20 @@
+$ ./gradlew :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:integrationTest --rerun-tasks --continue  (worktree fcdf80a8, arbol commiteado, Postgres 16 via mirror.gcr.io, Testcontainers)
+--- corrida 1
+CU18VerificacionPorOperadorTest > Dada una cuenta destino PENDIENTE · Cuando un operador de backoffice que no es su titular la verifica con su segundo factor · Entonces la cuenta queda VERIFICADA con la referencia de esa decisión y no cobra hasta que pase el enfriamiento · Y la decisión queda en la bitácora y se anuncia sin datos de la cuenta FAILED
+    expected: 0
+     but was: 1
+        at app//bo.aportaya.entregas.CU18VerificacionPorOperadorTest.operadorVerifica(CU18VerificacionPorOperadorTest.java:85)
+> Task :servicios:entregas:integrationTest FAILED
+BUILD FAILED in 1m 46s
+BUILD FAILED in 1m 46s
+rc=1 · test=62/0 · webTest=102/0 · integrationTest=190 con 1 falla (CU18VerificacionPorOperadorTest.operadorVerifica:85, LIKE %6677% sobre payload con 3 UUID + timestamp: TEST_BUG intermitente preexistente, ~0,15 % por corrida)
+--- corrida 2 (sin cambios)
+BUILD SUCCESSFUL in 1m 42s
+rc=0
+test: tests=62 failures=0 errors=0 skipped=0
+webTest: tests=102 failures=0 errors=0 skipped=0
+integrationTest: tests=190 failures=0 errors=0 skipped=0
+
+$ ./gradlew :servicios:entregas:contractTest --rerun-tasks
+BUILD SUCCESSFUL in 12s
+rc=0 · contractTest: tests=4 failures=0 (StepUpVerificarCuentaDestinoContratoTest)

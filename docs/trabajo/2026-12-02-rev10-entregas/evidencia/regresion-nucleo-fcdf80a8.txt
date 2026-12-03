@@ -1,0 +1,14 @@
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest --rerun-tasks --continue  (fcdf80a8)
+--- corrida 1 (cruzo las 00:00 UTC del 2026-12-03)
+CU51Test > Dado un día con una excepción de conciliación abierta · Cuando se ejecuta el cierre · Entonces cuadrado es false FAILED
+    org.jooq.exception.IntegrityConstraintViolationException: SQL [insert into "nucleo_financiero"."saldo_diario_billetera" (id, cuenta_billetera_id, fecha, saldo_disponible, saldo_retenido, cantidad_movimientos, hash_registro, hash_anterior, cerrado_en) values (cast(? as uuid), cast(? as uuid), cast(? as date), ?, ?, ?, ?, ?, cast(? as timestamp with time zone))]; ERROR: duplicate key value violates unique constraint "uq_saldo_diario_cuenta_fecha"
+      Detail: Key (cuenta_billetera_id, fecha)=(e83ed218-535e-4071-b898-b30958427229, 2026-08-23) already exists.
+        org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint "uq_saldo_diario_cuenta_fecha"
+BUILD FAILED in 3m 7s
+rc=1 · 112/0 · 119/0 · 528 con 1 falla: CU51Test diaDe(102) despues de medianoche = diaDe(101) antes (2026-08-23) sobre la misma billetera: TEST_BUG de borde de fecha, preexistente, sin archivos de nucleo en el diff de H16
+--- corrida 2
+BUILD SUCCESSFUL in 2m 55s
+rc=0
+test: tests=112 failures=0 errors=0 skipped=0
+webTest: tests=119 failures=0 errors=0 skipped=0
+integrationTest: tests=528 failures=0 errors=0 skipped=0

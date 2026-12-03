@@ -1,0 +1,194 @@
+package bo.aportaya.entregas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.entregas.aplicacion.CU28AnularOrden;
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaRespuesta;
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaOrden;
+import bo.aportaya.plataforma.datos.Datos;
+import java.util.UUID;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** REV-10, 8.a pasada (revisora independiente, NO se commitea en la rama revisada). Proveedor = DOBLE declarado. */
+class CU28Rev10R8Test extends EscenarioDeDesembolso {
+
+    FabricaDeAnulacion.ProveedorDoble proveedor;
+    CU28AnularOrden anulacionCU;
+
+    @BeforeEach
+    void armarR8() {
+        proveedor = new FabricaDeAnulacion.ProveedorDoble();
+        anulacionCU = FabricaDeAnulacion.con(new Datos(dsl), stepUpEnConvivencia, proveedor);
+    }
+
+    String q(String sql, Object... p) { return String.valueOf(dslFixtura.fetchValue(sql, p)); }
+    String estado(UUID o) { return q("SELECT estado FROM entregas.orden_desembolso WHERE id = ?", o); }
+    String intentos(UUID o) {
+        return q("SELECT string_agg(numero_intento || ':' || resultado || ':' || coalesce(codigo_error,'-'), ',' ORDER BY numero_intento) FROM entregas.intento_desembolso WHERE orden_desembolso_id = ?", o);
+    }
+    String md5Intentos(UUID o) {
+        return q("SELECT md5(string_agg(row_to_json(i)::text, '|' ORDER BY numero_intento)) FROM entregas.intento_desembolso i WHERE orden_desembolso_id = ?", o);
+    }
+    String eventos(UUID o) {
+        return q("SELECT string_agg(tipo, ',' ORDER BY ocurrido_en, tipo) FROM entregas.evento_dominio WHERE agregado_id = ?", o);
+    }
+    String incid(UUID e) {
+        return q("SELECT string_agg(tipo || '/' || severidad || '/' || estado, ',' ORDER BY tipo, severidad) FROM entregas.incidencia_entrega WHERE entrega_id = ?", e);
+    }
+    String entrega(UUID e) { return q("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", e); }
+
+    String contesta(UUID o, String codigo) {
+        try {
+            var s = transaccion.execute(t -> desembolsoCU.anotarRespuesta(
+                    new EntradaRespuesta(o, arranco(), false, null, codigo, "respuesta del banco"), tesoreria));
+            return "OK:" + s.estado();
+        } catch (RuntimeException e) { return "ERR:" + e.getMessage(); }
+    }
+    String paga(UUID o, String ref) {
+        try {
+            var s = transaccion.execute(t -> desembolsoCU.anotarRespuesta(
+                    new EntradaRespuesta(o, arranco(), true, ref, null, "pagado"), tesoreria));
+            return "OK:" + s.estado();
+        } catch (RuntimeException e) { return "ERR:" + e.getMessage(); }
+    }
+    String otra(Caso c, String clave) {
+        try {
+            SalidaOrden o2 = transaccion.execute(t -> desembolsoCU.emitir(orden(c, clave), tesoreria));
+            return "EMITIDA:" + o2.estado() + ":nueva=" + o2.esNueva();
+        } catch (RuntimeException e) { return "FRENADA:" + e.getClass().getSimpleName() + ":" + e.getMessage(); }
+    }
+    String intenta(Supplier<String> s) {
+        try { return s.get(); } catch (RuntimeException e) { return "ERR:" + e.getClass().getSimpleName() + ":" + e.getMessage(); }
+    }
+    void log(String s) { System.out.println("REV10-8 " + s); }
+
+    UUID emitida(Caso c, String clave) {
+        return transaccion.execute(t -> desembolsoCU.emitir(orden(c, clave), tesoreria)).ordenId();
+    }
+
+    @Test
+    void a_cuatroTimeoutNoLibera() {
+        Caso c = caso(true, true);
+        UUID o = emitida(c, "r8-a");
+        String r = contesta(o, null) + "," + contesta(o, "SIN_RESPUESTA") + "," + contesta(o, null) + "," + contesta(o, "SIN_RESPUESTA");
+        String quinta = contesta(o, "SIN_RESPUESTA");
+        log("A respuestas=" + r + " quinta=" + quinta + " orden=" + estado(o) + " intentos=" + intentos(o) + " eventos=" + eventos(o)
+                + " incid=" + incid(c.entregaId()) + " entrega=" + entrega(c.entregaId()) + " segunda=" + otra(c, "r8-a-2"));
+        assertThat(estado(o)).isEqualTo("RETENIDA");
+        assertThat(eventos(o)).doesNotContain("desembolso_rechazado");
+        assertThat(otra(c, "r8-a-3")).startsWith("FRENADA");
+    }
+
+    @Test
+    void b1_timeoutLuegoDefinitivo() {
+        Caso c = caso(true, true);
+        UUID o = emitida(c, "r8-b1");
+        String r = contesta(o, null) + "," + contesta(o, "CUENTA_CERRADA");
+        log("B1 respuestas=" + r + " orden=" + estado(o) + " intentos=" + intentos(o) + " eventos=" + eventos(o) + " segunda=" + otra(c, "r8-b1-2"));
+        assertThat(estado(o)).isEqualTo("RETENIDA");
+    }
+
+    @Test
+    void b2_noEjecutadaConUnTimeoutEnElMedio() {
+        Caso c = caso(true, true);
+        UUID o = emitida(c, "r8-b2");
+        String r = contesta(o, "CUENTA_INACTIVA") + "," + contesta(o, "GATEWAY_TIMEOUT") + "," + contesta(o, "CUENTA_INACTIVA") + "," + contesta(o, "CUENTA_INACTIVA");
+        log("B2 respuestas=" + r + " orden=" + estado(o) + " intentos=" + intentos(o) + " eventos=" + eventos(o) + " segunda=" + otra(c, "r8-b2-2"));
+        assertThat(estado(o)).isEqualTo("RETENIDA");
+    }
+
+    @Test
+    void b3_codigoEnMinusculaNoEsNoEjecutada() {
+        Caso c = caso(true, true);
+        UUID o = emitida(c, "r8-b3");
+        String r = contesta(o, "cuenta_cerrada") + "," + contesta(o, "CUENTA_CERRADA");
+        log("B3 respuestas=" + r + " orden=" + estado(o) + " intentos=" + intentos(o) + " eventos=" + eventos(o));
+        assertThat(estado(o)).isEqualTo("RETENIDA");
+    }
+
+    @Test
+    void c_todosDefinitivosRechaza() {
+        Caso c = caso(true, true);
+        UUID o = emitida(c, "r8-c1");
+        String r = contesta(o, "CUENTA_INACTIVA") + "," + contesta(o, "CUENTA_INACTIVA") + "," + contesta(o, "CUENTA_INACTIVA") + "," + contesta(o, "CUENTA_INACTIVA");
+        log("C1 respuestas=" + r + " orden=" + estado(o) + " intentos=" + intentos(o) + " eventos=" + eventos(o) + " segunda=" + otra(c, "r8-c1-2"));
+        assertThat(estado(o)).isEqualTo("RECHAZADA");
+        Caso d = caso(true, true);
+        UUID o2 = emitida(d, "r8-c2");
+        String r2 = contesta(o2, "TITULAR_NO_COINCIDE");
+        log("C2 respuestas=" + r2 + " orden=" + estado(o2) + " intentos=" + intentos(o2) + " eventos=" + eventos(o2) + " segunda=" + otra(d, "r8-c2-2"));
+        assertThat(estado(o2)).isEqualTo("RECHAZADA");
+    }
+
+    @Test
+    void d_salidaPorCancelacionConfirmada() {
+        Caso c = caso(true, true);
+        UUID o = emitida(c, "r8-d");
+        for (int i = 0; i < 4; i++) contesta(o, null);
+        String md5Antes = md5Intentos(o);
+        String porEmisor = intenta(() -> anulacionCU.anular(o, "Conciliacion R8", null, tesoreria).estado());
+        proveedor.noSabe();
+        var op = deOperador();
+        String p1 = intenta(() -> anulacionCU.anular(o, "Conciliacion R8", null, op).estado());
+        String segundaPend = otra(c, "r8-d-2");
+        proveedor.rechaza();
+        String p2 = intenta(() -> anulacionCU.anular(o, "Conciliacion R8", null, op).estado());
+        String trasRechazo = estado(o);
+        proveedor.confirma("CANC-R8-1");
+        String p3 = intenta(() -> anulacionCU.anular(o, "Conciliacion R8", null, op).estado());
+        String p4 = intenta(() -> anulacionCU.anular(o, "Conciliacion R8", null, op).estado());
+        log("D porEmisor=" + porEmisor + " noSabe=" + p1 + " segundaEnPendiente=" + segundaPend + " proveedorRechaza=" + p2 + "/" + trasRechazo
+                + " confirma=" + p3 + " repetido=" + p4 + " orden=" + estado(o)
+                + " ref=" + q("SELECT coalesce(cancelacion_proveedor_ref,'?') FROM entregas.orden_desembolso WHERE id = ?", o)
+                + " anuladaPor=" + q("SELECT (anulada_por IS NOT NULL) || '/' || coalesce(motivo_anulacion,'') FROM entregas.orden_desembolso WHERE id = ?", o)
+                + " intentosIguales=" + md5Antes.equals(md5Intentos(o)) + " eventos=" + eventos(o) + " incid=" + incid(c.entregaId())
+                + " tercera=" + otra(c, "r8-d-3"));
+        assertThat(estado(o)).isEqualTo("CANCELADA");
+        assertThat(md5Intentos(o)).isEqualTo(md5Antes);
+    }
+
+    @Test
+    void e_pagoTardioSobreRetenidaPorDesenlace() {
+        Caso c = caso(true, true);
+        UUID o = emitida(c, "r8-e");
+        for (int i = 0; i < 4; i++) contesta(o, null);
+        String pago = paga(o, "PAGO-R8-1");
+        String pagoOtraVez = paga(o, "PAGO-R8-1");
+        String anular = intenta(() -> anulacionCU.anular(o, "Conciliacion R8", null, deOperador()).estado());
+        log("E pago=" + pago + " repetido=" + pagoOtraVez + " orden=" + estado(o) + " intentos=" + intentos(o) + " eventos=" + eventos(o)
+                + " incid=" + incid(c.entregaId()) + " entrega=" + entrega(c.entregaId()) + " anular=" + anular + " segunda=" + otra(c, "r8-e-2"));
+        // control: el mismo pago tardio con tres TIMEOUT (orden aun EN_PROCESO)
+        Caso d = caso(true, true);
+        UUID o2 = emitida(d, "r8-e-ctl");
+        for (int i = 0; i < 3; i++) contesta(o2, null);
+        String antes = estado(o2);
+        String pago2 = paga(o2, "PAGO-R8-2");
+        log("E-control antes=" + antes + " pago=" + pago2 + " orden=" + estado(o2) + " eventos=" + eventos(o2) + " entrega=" + entrega(d.entregaId()));
+    }
+
+    @Test
+    void f_baseComoDuenoNoRechazaConTimeout() {
+        Caso c = caso(true, true);
+        UUID o = emitida(c, "r8-f");
+        contesta(o, null);
+        String r;
+        try {
+            dslFixtura.execute("UPDATE entregas.orden_desembolso SET estado = 'RECHAZADA' WHERE id = ?", o);
+            r = "PASO";
+        } catch (RuntimeException e) { r = "ERR:" + e.getMessage().replaceAll("\\s+", " "); }
+        String upd;
+        try {
+            upd = transaccion.<String>execute(t -> {
+                dsl.execute("SET LOCAL ROLE svc_entregas");
+                String quien = String.valueOf(dsl.fetchValue("SELECT current_user"));
+                int n1 = dsl.execute("UPDATE entregas.intento_desembolso SET resultado = 'FALLIDO', codigo_error = 'CUENTA_CERRADA' WHERE orden_desembolso_id = ? AND resultado = 'TIMEOUT'", o);
+                int n2 = dsl.execute("UPDATE entregas.orden_desembolso SET estado = 'RECHAZADA' WHERE id = ?", o);
+                return "PASO como " + quien + " intentosReescritos=" + n1 + " ordenRechazada=" + n2;
+            });
+        } catch (RuntimeException e) { upd = "ERR:" + e.getMessage().replaceAll("\\s+", " "); }
+        log("F dueno->RECHAZADA=" + r + " | svc_entregas reescribe intento TIMEOUT->FALLIDO y rechaza=" + upd + " orden=" + estado(o) + " intentos=" + intentos(o));
+        assertThat(r).contains("R-DES-07");
+    }
+}

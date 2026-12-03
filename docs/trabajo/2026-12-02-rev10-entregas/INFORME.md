@@ -1,4 +1,116 @@
-# VEREDICTO: FAIL — 0 altas · 1 media (R10-33, nueva) · 3 bajas (R10-34, R10-35, R10-10) — REV10 7.ª pasada sobre `d555a895`
+# VEREDICTO: FAIL — 0 altas · 1 media (R10-37, nueva) · 4 bajas (R10-38 nueva, R10-34, R10-35, R10-10) — REV10 8.ª pasada sobre `fcdf80a8`
+
+> **8.ª PASADA (cerrada) sobre `origin/claude/mvp-ejec10-entregas-stepup` @ `fcdf80a8`** (H16, diff `d555a895..fcdf80a8`).
+> Revisora independiente: no escribí el código. Mis pruebas de ataque corrieron en un worktree local de `fcdf80a8` y se
+> borraron; su fuente queda en `evidencia/r8-ataques.java.txt` y su salida en `evidencia/r8-ataques-salida.txt`. No toqué
+> ramas revisadas ni código de producción. El proveedor de pagos es un **doble declarado** (regla 65, P-14).
+>
+> **R10-33 queda cerrado** en lo que pedí: cuatro «no sé si pagué» ya no son un «no pagué», no se libera la entrega y no
+> hay segunda orden; la base lo repite. El FAIL es por un hallazgo **nuevo** del mismo camino: cuando el desenlace
+> desconocido se resuelve como **pagado** (lo más probable tras un timeout), la orden no tiene salida (R10-37).
+
+## Pruebas que corrí yo (dockerd en la nube; Docker Hub dio 429 → `mirror.gcr.io/library/postgres:16`; Testcontainers)
+
+| Corrida | Resultado | Evidencia |
+|---|---|---|
+| Mis ataques R10-33 (`CU28Rev10R8Test`, 7 casos) + `CU28DesconocidoAgotadoTest` de EJEC-10 (5) | **12/12 corrieron, rc=0**; los hallazgos salen de la salida observada, no de una aserción roja (ver abajo) | `evidencia/r8-ataques-salida.txt` |
+| entregas `test webTest integrationTest --rerun-tasks` | Corrida 1: **1 falla** `CU18VerificacionPorOperadorTest.operadorVerifica:85` (`LIKE '%6677%'` sobre un payload de 3 UUID + timestamp: coincide por azar ~0,15 %; prueba sin cambios desde `0471dd5a`) → `TEST_BUG` intermitente preexistente. Corrida 2 sin cambios: **PASS** rc=0 · 62 / 102 / **190**, 0 fallas, 0 omitidas | `evidencia/regresion-entregas-fcdf80a8.txt` |
+| entregas `contractTest` | **PASS** rc=0 · 4/4 (`StepUpVerificarCuentaDestinoContratoTest`) | ídem |
+| núcleo `test webTest integrationTest --rerun-tasks` | Corrida 1: **1 falla** `CU51Test` (duplicado `uq_saldo_diario_cuenta_fecha` 2026-08-23): la corrida cruzó las 00:00 UTC y `diaDe(102)` después = `diaDe(101)` antes → `TEST_BUG` de borde de fecha, preexistente; H16 no toca núcleo. Corrida 2: **PASS** rc=0 · 112 / 119 / 528 | `evidencia/regresion-nucleo-fcdf80a8.txt` |
+| `ci_pasos.sh` (árbol commiteado) | **14/15** · `FALLOS: [contratos · Catalogo de operaciones sin divergencia]` — igual a la 7.ª (R10-34) | `evidencia/ci_pasos-fcdf80a8.txt` |
+| Esquema ×2: `generar_ddl.py` ×2 + `aplicar.sql` ×2 sobre base limpia (y ×2 sobre la base de jOOQ) | **PASS** · diff `sql/` = 0 líneas las dos veces; `aplicar.sql` rc=0 ×4; `fn_des_validar_cuenta_destino` con la regla R10-33 presente | `evidencia/esquema-x2-fcdf80a8.txt` |
+
+## R10-33 — veredicto: **PASS** (cerrado)
+
+| Escenario (mío salvo indicación) | Observado en `fcdf80a8` |
+|---|---|
+| **A · r7-desconocido-agotado**: cuatro `exitoso=false` con código `null`/`SIN_RESPUESTA` | `EN_PROCESO, EN_PROCESO, EN_PROCESO, RETENIDA`; intentos `1..4:TIMEOUT`; eventos solo `desembolso_ordenado` (**sin** `desembolso_rechazado`); incidencia `DESEMBOLSO_RECHAZADO/ALTA/ABIERTA`; entrega `AUTORIZADA`; **segunda orden FRENADA** (`OrdenVivaExistente`). Una 5.ª respuesta desconocida se anota (intento 5 `TIMEOUT`) y la orden sigue `RETENIDA`. |
+| **B1 · mezcla** `TIMEOUT` → `CUENTA_CERRADA` (definitivo) | `RETENIDA`, sin evento de rechazo, segunda orden FRENADA. |
+| **B2 · mezcla** `CUENTA_INACTIVA`, `GATEWAY_TIMEOUT`, `CUENTA_INACTIVA` ×2 (el desconocido en el medio) | `RETENIDA`, sin evento de rechazo, segunda orden FRENADA. |
+| **B3 · código mal escrito** `cuenta_cerrada` → `CUENTA_CERRADA` | el primero se graba `TIMEOUT` (comparación exacta, falla cerrado) → `RETENIDA`. |
+| **C · todos «no ejecutada»**: `CUENTA_INACTIVA` ×4; y `TITULAR_NO_COINCIDE` único | `RECHAZADA` + `desembolso_rechazado`, segunda orden `EMITIDA` (correcto: ahí sí se sabe que no se pagó). |
+| **D · salida por cancelación confirmada** | emisor anula → `AP-CU28-17` (cuatro ojos); otro operador con proveedor que no sabe → `ANULACION_PENDIENTE` (segunda orden FRENADA); proveedor rechaza la cancelación → vuelve a `RETENIDA` con incidencia; proveedor confirma → `CANCELADA`, `cancelacion_proveedor_ref=CANC-R8-1`, `anulada_por` y motivo grabados; repetir → `CANCELADA` (idempotente); **filas de `intento_desembolso` idénticas** (`md5` antes = después: nada se reescribe); incidencias `RESUELTA`; recién ahí la tercera orden se emite. Bitácora `CU-28 · R10-23 ...` en log; sin UPDATE/DELETE sobre el mayor (entregas no lo toca: invariante 12). |
+| **F · la base** (dueño, sin pasar por la app): `UPDATE orden_desembolso SET estado='RECHAZADA'` con un intento `TIMEOUT` | `ERROR: R-DES-07: ... tiene un intento con desenlace desconocido: no se rechaza sin conciliar`. **Pero** ver R10-38. |
+
+## No se rompió nada de R10-26..R10-30 ni P-25b
+- H16 no toca CU-18, step-up ni el verificador: el diff `d555a895..fcdf80a8` solo cambia `CU28AnularOrden`, `CU28EmitirDesembolso`,
+  `RetencionEnVuelo`, `RetencionDeOrdenRepositorio`, `entregas.yaml` (2.9.1, compatible), `restricciones.sql` (rama nueva en
+  `fn_des_validar_cuenta_destino`), docs y una prueba nueva.
+- Corren verdes en mi regresión: `CU18RevisionPorSegundoOperadorTest` 7/7 (P-25b, R10-27), `CU18VerificacionPorOperadorTest` 6/6
+  (corrida 2), `CU28DesenlaceDesconocidoTest` (R10-28), `CU28AnulacionProveedorTest` 6/6 y `CU28AnulacionTimeoutTest`
+  (R10-23/25), y `StepUpVerificarCuentaDestinoContratoTest` 4/4 (R10-26) — esta última en `contractTest`, no en las tres
+  tareas de regresión (corrijo lo que escribí en la 7.ª). Índices `uq_verificacion_cuenta_destino_{inicial,revisa_a_id,jti}`
+  siguen en el esquema aplicado.
+
+## Hallazgos nuevos
+
+### R10-37 · MEDIA (latente, como R10-33; bloqueante para habilitar el webhook del proveedor) · El desenlace desconocido que se resuelve como PAGADO no tiene salida: la plata salió y nunca se acredita
+- H16 eligió `RETENIDA` para la orden sin intentos con desenlace desconocido y documenta una sola salida: la anulación con
+  cancelación confirmada (R10-23). Falta la otra mitad de la conciliación: que el proveedor confirme que **sí pagó**.
+- Reproducción (caso **E**, `evidencia/r8-ataques-salida.txt`): orden con cuatro `TIMEOUT` → `RETENIDA`; el proveedor informa
+  el pago (`exitoso=true`, ref. `PAGO-R8-1`) → intento 5 `EXITOSO`, **orden sigue `RETENIDA`**, entrega `AUTORIZADA`, **ningún
+  `desembolso_acreditado`**, y se abre una incidencia `CUENTA_DESTINO_NO_VERIFICADA/CRITICA` («No se acreditó: confirmar con el
+  proveedor y **gestionar el recupero**», `RetencionEnVuelo.sobreDetenida`, l.111-133) aunque la cuenta destino está apta y
+  verificada. Anular → `AP-CU28-16` («se resuelve por la incidencia abierta»), pero resolver la incidencia no mueve la orden:
+  no existe ningún camino de código de `RETENIDA` a `ACREDITADA` (`DesembolsoRepositorio.java:100` es el único que escribe
+  `ACREDITADA`, desde el flujo de `anotarRespuesta` sobre una orden viva no retenida).
+- Control: el **mismo** pago tardío con tres `TIMEOUT` (orden todavía `EN_PROCESO`) → `ACREDITADA` + `desembolso_acreditado`,
+  entrega `ENTREGADA`. El desenlace depende de si el pago llega antes o después de la 4.ª respuesta.
+- Impacto: un pago real al beneficiario correcto queda sin registrar para siempre — núcleo no recibe el evento, el mayor no
+  refleja la salida (regla 91.1.5), la entrega queda abierta, y la incidencia ordena recuperar plata bien pagada. Salir de
+  ahí exige editar la base a mano (prohibido, regla 97.1.5). No hay doble pago (falla cerrado), por eso no es Alta.
+- Corrección sugerida: distinguir la retención por desenlace desconocido de la retención por cuenta no apta (motivo o
+  estado propio) y, para la primera, que un pago informado por el proveedor sobre una cuenta **apta** la lleve a `ACREDITADA`
+  con su evento (la misma transición del control), cerrando la incidencia; y que la incidencia del pago tardío no diga
+  «recupero» cuando la cuenta está apta. Con su prueba roja→verde en los tres niveles (pago tardío sobre cuenta apta,
+  pago tardío sobre cuenta que dejó de estar apta → sigue retenida, pago repetido → idempotente).
+
+### R10-38 · BAJA · La regla R10-33 en la base se esquiva reescribiendo el intento
+- `fn_des_validar_cuenta_destino` decide mirando `intento_desembolso.resultado`, pero esa tabla no tiene trigger y
+  `svc_entregas` conserva `UPDATE` (`has_table_privilege = true|false` UPDATE|DELETE, `evidencia/esquema-x2-fcdf80a8.txt`).
+- Reproducción (caso **F**, una sola transacción con `SET LOCAL ROLE svc_entregas`): `UPDATE intento_desembolso SET
+  resultado='FALLIDO', codigo_error='CUENTA_CERRADA' WHERE resultado='TIMEOUT'` → 1 fila; luego `UPDATE orden_desembolso SET
+  estado='RECHAZADA'` → 1 fila. `current_user = svc_entregas`. El historial del proveedor quedó reescrito y la orden rechazada.
+- Hoy la app solo actualiza intentos `PENDIENTE` (`cerrarIntentoPendiente`), así que exige un defecto o un script con el rol
+  de la app; pero es exactamente el caso que la regla 91.2 manda cubrir en la base. Corrección sugerida: trigger en
+  `intento_desembolso` que solo admita `PENDIENTE → {EXITOSO, FALLIDO, TIMEOUT}` y prohíba cambiar un resultado ya cerrado.
+
+### Info (R10-39)
+- La incidencia de desenlace desconocido usa el tipo `DESEMBOLSO_RECHAZADO` (catálogo existente) para algo que precisamente
+  **no** es un rechazo; la descripción lo aclara, pero un filtro por tipo en backoffice lo va a mostrar como rechazo.
+- `agotadaSinDesenlace` ignora el booleano de `retener(...)`: si la orden cambió de estado entre el `bloquear` y el `UPDATE`
+  (no debería, está bloqueada), igual devuelve `RETENIDA` y abre la incidencia.
+- `fn_des_validar_cuenta_destino` vive en el esquema `aportes` (con `search_path = entregas`), no en `entregas`: inerte, pero
+  confunde al buscarla (preexistente).
+- Pruebas intermitentes de otros: `CU18VerificacionPorOperadorTest.operadorVerifica` (`LIKE '%6677%'` sobre UUID aleatorios;
+  conviene comparar contra los valores sintéticos completos) y `CU51Test` (fechas relativas a `now()` que chocan si la corrida
+  cruza medianoche UTC). Ambas `TEST_BUG`, preexistentes, sin dueño en este carril.
+
+## R10-34 / R10-35 (otros carriles) — siguen abiertos
+- **R10-34**: `ci_pasos` 14/15, mismo paso; el diff del espejo `apps/backoffice/.../operaciones.json` es de 2 líneas
+  (`EN_REVISION` y el texto de P-25b). Restauré el archivo en mi worktree tras la corrida.
+- **R10-35**: `git grep -E "VERIFICAR_CUENTA_DESTINO|verificacion-operador|pedirRevision"` sobre `apps/` y `clientes/` de
+  `mvp-ejec15-portal-stepup-v2` (@`1f41d47e`), `mvp-ejec13-stepup-v2` (@`90d0c019`), `main` y las ramas de backoffice: solo
+  aparece en el catálogo `operaciones.json` de EJEC-13; ninguna pantalla pide la evidencia de P-25/P-25b.
+
+## Estado consolidado (8.ª pasada)
+- Cerrados: **R10-33**; antes R10-26 (contrato), R10-27, R10-28, R10-29, R10-30, R10-31, R10-21/22/23/25, B6.
+- Abiertos: **R10-37 (Media, latente)**; R10-38 (Baja); R10-34, R10-35 (Baja, otros carriles); R10-10 (Baja, de antes).
+  Info: R10-39, R10-36, R10-32, R10-12, R10-13, R10-19.
+
+## No cubierto
+- Webhook real del proveedor y trabajo de reintento automático: no existen; todo se ejercitó anotando respuestas con el caso
+  de uso contra un proveedor doble. El pago tardío de R10-37 se observó con ese mismo doble.
+- Núcleo consumiendo `desembolso_rechazado`/`desembolso_acreditado` en runtime (dos servicios levantados): no lo levanté.
+- Migración en caliente desde el esquema de `d555a895` con órdenes ya `RECHAZADA` que tenían intentos `TIMEOUT` (el trigger
+  nuevo solo mira transiciones, no corrige datos previos): solo apliqué sobre base limpia ×2 y sobre la de jOOQ ×2.
+- UI (portal/backoffice) y `dart analyze`: no corridos.
+
+---
+
+## 7.ª pasada (histórico)
+
+**Veredicto de la 7.ª pasada:** FAIL — 0 altas · 1 media (R10-33, nueva) · 3 bajas (R10-34, R10-35, R10-10) — REV10 7.ª pasada sobre `d555a895`
 
 > **7.ª PASADA (cerrada) sobre `origin/claude/mvp-ejec10-entregas-stepup` @ `d555a895`** (H15, diff `f72f4580..d555a895`), y
 > `origin/claude/mvp-ejec13-stepup-v2` @ `3dfa5aac` (H7) para el lado productor de R10-26. Revisora independiente: no escribí
