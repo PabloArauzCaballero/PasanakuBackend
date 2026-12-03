@@ -30,3 +30,10 @@
   protegen todo lo que tenga `goldens` en la ruta, y el lote dice "goldens no se tocan". Ante la duda, se conservan.
 - **Decisión que necesita**: Pablo / orquestador — ¿se borran (1,7 MB) en H1.S1.M7 o quedan? Si se borran, el
   DoD de M5 tiene que acotar el pathspec a `'*/goldens/*'`.
+
+## P-A3 — Reglas 10 y 20 todavía nombran capturas en `evidencia/`
+
+- `.claude/rules/10-ciclo-de-trabajo.md:23` (fase 6, artefacto `evidencia/`) y
+  `.claude/rules/20-plan-obligatorio.md:14` (`evidencia/ ← salidas, capturas, traces`).
+- Fuera del lote A (solo tengo 40, 95 y `visual-proof`). Propuesta: "capturas → artifact de CI o adjunto
+  del PR, enlazado desde el REPORTE (regla 40)". Lo aplica el orquestador.
