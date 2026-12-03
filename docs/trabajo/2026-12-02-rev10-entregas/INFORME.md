@@ -1,4 +1,76 @@
-# VEREDICTO: FAIL — 0 altas · 1 media (R10-40, nueva) · 6 bajas (R10-41, R10-42, R10-43 nuevas; R10-38, R10-35, R10-10 de antes) — REV10 9.ª pasada sobre `3231ac99`
+# VEREDICTO: PASS — 0 altas · 0 medias · 3 bajas (R10-44 nueva; R10-42 parte G2 y R10-38 de antes) + R10-35/R10-10 no re-verificadas — REV10 10.ª pasada sobre `087dc958`
+
+> **10.ª PASADA (cerrada) sobre `origin/claude/mvp-ejec10-entregas-stepup` @ `087dc9588`** (H19: R10-40, barrido de la
+> máquina de estados, partición de archivos, merge de nice-mayer; contrato entregas 2.11.0). Revisora independiente: no
+> escribí el código. Mis ataques corrieron en un worktree local de `087dc958` y se sacaron del árbol antes de la regresión;
+> su fuente queda en `evidencia/r10-ataques.java.txt` y su salida en `evidencia/r10-ataques-salida.txt`. No toqué ramas
+> revisadas ni código de producción. Proveedor de pagos = **doble declarado** (regla 65, P-14); el mayor, `MayorDeDoble`.
+>
+> **R10-40 queda cerrado.** El pago confirmado durante `ANULACION_PENDIENTE` sobre cuenta apta se acredita una sola vez por
+> `AcreditacionDePago` (1 evento, 1 asiento cuadrado, entrega `ENTREGADA`) y la anulación no puede deshacerlo. R10-41,
+> R10-43 y la parte principal de R10-42 también cerrados. Lo único nuevo es una Baja (R10-44) que exige que el proveedor se contradiga.
+
+## 10.ª pasada — pruebas que corrí yo (dockerd en la nube; `mirror.gcr.io/library/postgres:16`; base de jOOQ en 5433)
+
+| Corrida | Resultado | Evidencia |
+|---|---|---|
+| Mis ataques `CU28Rev10R10Test` (14 casos: los 6 de la 9.ª re-ejecutados + 8 nuevos P1–P8) | **rc=0**, BUILD SUCCESSFUL (1.ª corrida falló P1 por un nombre de columna mío — `TEST_BUG` propio, corregido a `cancelacion_proveedor_ref`) | `evidencia/r10-ataques-salida.txt` |
+| entregas `test webTest integrationTest contractTest --rerun-tasks` + `testBarrido` | **PASS** rc=0 · 62 / 102 / **212** / 4 / 2, 0 fallas, 0 omitidas | `evidencia/regresion-entregas-087dc958.txt` |
+| núcleo `test webTest integrationTest testBarrido --rerun-tasks` | **PASS** rc=0 · 112 / 120 / 544 / 4, 0 fallas | `evidencia/regresion-nucleo-087dc958.txt` |
+| `ci_pasos.sh` (árbol commiteado) | **15/15** · `FALLOS: ninguno` | `evidencia/ci_pasos-087dc958.txt` |
+| Esquema ×2: `generar_ddl.py` ×2 + `aplicar.sql` ×2 en base limpia + ×2 en la de jOOQ | **PASS** · diff `sql/` = 0 ×2; rc=0 ×4, 0 `ERROR`; `BENEFICIARIO_NO_RECIBIO` en el CHECK de tipo | `evidencia/esquema-x2-087dc958.txt` |
+| `git merge-tree` contra `origin/claude/nice-mayer-29szbv` (`0709782d`) | **limpio**, rc=0 (falta 1 commit de nice-mayer, solo docs) → **R10-41 cerrado** | `evidencia/merge-tree-y-conteos-087dc958.txt` |
+| Partición: conteo de `@Test` `3231ac99 → 087dc958` | entregas 336 → 349 (+13 = los de `CU28PagoDuranteAnulacionTest`/`CU28PagoSobreOrdenCerradaTest`; integración 199 → 212); núcleo 764 → 764 (`CU14ContraAsientoTest` 11 = 4 + `Bordes` 3 + `Duplicado` 4, los tres corrieron). Único test viejo tocado: 1 aserción de `CU28AnulacionProveedorTest` (`ANULACION_PENDIENTE` → `RETENIDA`, cuenta no apta), coherente con R10-40, no debilita | ídem |
+
+## R10-40 y estados intermedios — veredicto: **PASS**
+
+| Escenario (mío) | Observado en `087dc958` |
+|---|---|
+| **P1 · R10-40**: `RETENIDA` → anular con proveedor que no sabe → `ANULACION_PENDIENTE` → pago `PAGO-R10-P1` | `ACREDITADA nuevo=true`; repetido (sin y con monto exacto) `nuevo=false`; otra ref → `ENTREGA_DUPLICADA/CRITICA`, nada se mueve; intentos `1..4:TIMEOUT` intactos + `5:EXITOSO`; **1** `desembolso_acreditado`; asiento `POZO_GRUPO debe 6000.00 / DESEMBOLSO_CONFIRMADO haber 6000.00 BOB`, `MayorDeDoble` 1 asiento, suma 0.00; datos de anulación limpiados; incidencia de desenlace RESUELTA; entrega `ENTREGADA`; siguiente orden FRENADA. Anular después (×2) → `AP-CU28-15` (ver Info). |
+| **J / J-bis de la 9.ª** (mismo guion) | ahora `pagoEnPendiente=ACREDITADA`, reenvío `nuevo=false`, 1 asiento. Antes: `RETENIDA` sin acreditar. |
+| **P8 · carrera real**: el pago entra MIENTRAS se le pregunta al proveedor y luego éste "confirma" la cancelación | `AP-CU28-16` + `BENEFICIARIO_NO_RECIBIO/CRITICA` (una; la 2.ª anulación no la duplica); `ACREDITADA`, 1 asiento, sin `cancelacion_proveedor_ref`. Es el caso que H19 llama "cancelación confirmada después". |
+| **P3 · concurrencia** ×3: 2 pagos + 1 anulación confirmada a la vez sobre `ANULACION_PENDIENTE` | las 3 rondas: una sola `nuevo=true`, 1 acreditación, anulación rechazada, entrega `ENTREGADA`. |
+| **P2a**: pago con monto distinto en `ANULACION_PENDIENTE` | `RETENIDA` + `MONTO_NO_COINCIDE/CRITICA`, 0 acreditaciones; anular → `AP-CU28-16`; segunda orden FRENADA. Falla cerrado. |
+| **P2b**: cuenta no apta + pago en `ANULACION_PENDIENTE`; cancelación confirmada; cuenta apta y reenvío | `RETENIDA`; cancelación → `AP-CU28-16` (sigue `RETENIDA`); reenvío → `ACREDITADA`, 1 asiento, incidencia de cuenta **RESUELTA** (R10-42). |
+| **P6**: respuesta `CUENTA_CERRADA` y `TIMEOUT` sobre `ANULACION_PENDIENTE`; proveedor rechaza la cancelación y luego paga | no se mueve (sigue viva, entrega bloqueada); rechazo → `RETENIDA` + CRITICA; pago → `ACREDITADA`, 1 asiento, CRITICA RESUELTA. |
+| **P4 · RECHAZADA + pago** | sigue `RECHAZADA`, 0 acreditaciones, `ENTREGA_DUPLICADA/CRITICA` (una, repetido `nuevo=false`), orden siguiente **FRENADA `PagoSinConciliar` (AP-CU28-22)**. |
+| **P5 / J2 · CANCELADA + pago** (R10-43) | sigue `CANCELADA`, CRITICA, orden siguiente **FRENADA AP-CU28-22** → **R10-43 cerrado**. |
+| **P7**: orden viva con monto distinto; viva pagada y después rechazo | `RETENIDA` + `MONTO_NO_COINCIDE`; `ACREDITADA` no retrocede ante el rechazo, 1 asiento. |
+| **E, G1, G2, H, I, J3, K de la 9.ª** | iguales a la 9.ª (E: 1 asiento, md5 intactos; H: 4 concurrentes → 1 `nuevo=true`, 1 asiento; G2 falla cerrado). **I**: la incidencia de recupero ahora queda RESUELTA → **R10-42 cerrado en su parte principal**; la parte G2 (2.ª referencia con monto exacto bajo un `MONTO_NO_COINCIDE` abre `CUENTA_DESTINO_NO_VERIFICADA` «recupero» sobre cuenta apta) sigue igual. K: R-DES-02 sigue rechazando `→ACREDITADA` con cuenta no apta; R10-38 igual. |
+
+## Hallazgos nuevos (10.ª pasada)
+
+### R10-44 · BAJA · RECHAZADA con la segunda orden ya en vuelo: el pago tardío de la primera no frena la segunda
+- Caso **P4b**: orden A `RECHAZADA` (`CUENTA_CERRADA`, definitivo) → entrega liberada → orden B emitida (`ENVIADA_A_PROVEEDOR`)
+  → el proveedor informa `PAGO-R10-P4A` sobre A → `ENTREGA_DUPLICADA/CRITICA` abierta, pero B sigue viva y su pago se
+  acredita (`ordenB=ACREDITADA`, entrega `ENTREGADA`). AP-CU28-22 solo frena la *emisión*. El doble pago queda registrado
+  por la incidencia, no evitado. Exige que el proveedor pague una orden que rechazó como definitiva → Baja (misma clase
+  que R10-43). Sugerencia: al anotar pago sobre una RECHAZADA, retener la orden viva hermana (`VIVAS` → `RETENIDA`).
+
+### Siguen abiertos / Info
+- **R10-42 parte G2** (Baja): sin cambios (ver fila G2); la orden queda `RETENIDA` sin acreditar, así que no hay plata registrada que recuperar por error, pero el texto de la incidencia sigue diciendo «recupero» con cuenta apta.
+- **R10-38** (Baja): sin cambios — `svc_entregas` conserva `UPDATE` sobre `intento_desembolso` (caso K `n=4`).
+- **R10-35, R10-10**: no re-verificadas en esta pasada.
+- Info: con la orden ya `ACREDITADA`, anular devuelve **`AP-CU28-15`** («solo se anula una RETENIDA») sin preguntar al
+  proveedor ni abrir la CRITICA; el `AP-CU28-16` + `BENEFICIARIO_NO_RECIBIO` que declara H19 solo ocurre en la carrera (P8).
+  El comportamiento es seguro; la descripción de H19 es más fuerte que lo observado en el caso secuencial.
+- Info: la observación de la 9.ª sobre el booleano de `desembolsos.acreditar` quedó atendida (lanza y hace rollback).
+
+## Estado consolidado (10.ª pasada)
+- Cerrados: **R10-40**, **R10-41**, **R10-42** (parte principal), **R10-43**; antes R10-37, R10-34, R10-33, R10-26..R10-31, R10-21/22/23/25, B6.
+- Abiertos: R10-44 (Baja, nueva), R10-42 parte G2 (Baja), R10-38 (Baja); R10-35, R10-10 (Baja, no re-verificadas).
+
+## No cubierto (10.ª pasada)
+- Webhook real del proveedor y reintento automático: no existen; todo contra el proveedor doble.
+- Núcleo consumiendo `desembolso_acreditado` con dos servicios levantados: asiento verificado con `MayorDeDoble`.
+- Contrato entregas 2.11.0: no hice análisis de compatibilidad campo por campo (solo `contractTest` 4/4 y `ci_pasos`).
+- Migración en caliente desde `3231ac99`; UI (portal/backoffice) y `dart analyze`; el merge efectivo con nice-mayer (solo `merge-tree`).
+
+---
+
+## 9.ª pasada
+
+**Veredicto de la 9.ª pasada:** FAIL — 0 altas · 1 media (R10-40, nueva) · 6 bajas (R10-41, R10-42, R10-43 nuevas; R10-38, R10-35, R10-10 de antes) — REV10 9.ª pasada sobre `3231ac99`
 
 > **9.ª PASADA (cerrada) sobre `origin/claude/mvp-ejec10-entregas-stepup` @ `3231ac99`** (H17 merge de nice-mayer `b9548c46`,
 > H18 R10-37, contrato entregas 2.10.0). Revisora independiente: no escribí el código. Mis ataques corrieron en un worktree

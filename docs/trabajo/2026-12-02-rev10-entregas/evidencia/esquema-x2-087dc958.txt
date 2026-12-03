@@ -1,0 +1,14 @@
+$ python3 scripts/generar_ddl.py  (#1)
+sql/ generado: 366 tablas · 737 claves foráneas · 842 índices · 581 CHECK
+Sin pendientes a nivel de datos.
+exit=0 lineas_diff_sql=0 archivos_nuevos=0
+$ python3 scripts/generar_ddl.py  (#2)
+sql/ generado: 366 tablas · 737 claves foráneas · 842 índices · 581 CHECK
+Sin pendientes a nivel de datos.
+exit=0 lineas_diff_sql=0 archivos_nuevos=0
+aplicar.sql base limpia pgl1 rc=0 errores=0
+aplicar.sql base limpia pgl2 rc=0 errores=0
+aplicar.sql base jOOQ #1 rc=0 errores=0
+aplicar.sql base jOOQ #2 (reaplicada) rc=0 errores=0
+tipos incidencia CHECK con BENEFICIARIO_NO_RECIBIO: true
+intento_desembolso UPDATE svc_entregas: true

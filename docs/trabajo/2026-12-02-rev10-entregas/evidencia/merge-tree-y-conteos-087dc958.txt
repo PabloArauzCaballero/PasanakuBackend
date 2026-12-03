@@ -1,0 +1,19 @@
+$ git merge-tree --write-tree --name-only origin/claude/nice-mayer-29szbv origin/claude/mvp-ejec10-entregas-stepup
+nice-mayer=0709782d3 punta=087dc9588
+0c23987499b0e7e76b44f02060c586a0d4605e27
+rc=0
+commits de nice-mayer que faltan en la punta: 1
+0709782d3 docs(trabajo): CIERRE-T1 VERDE @d467b12a5 — PLAN H3 cerrado, REPORTE con AVANCE 27/42 y evidencia frontend 16/16
+
+$ conteo @Test (git grep) 3231ac99 -> 087dc958
+3231ac993 entregas: 336 nucleo: 764
+087dc9588 entregas: 349 nucleo: 764
+ .../entregas/CU28AnulacionProveedorTest.java       |   5 +-
+ .../entregas/CU28PagoDuranteAnulacionTest.java     | 234 ++++++++++++
+ .../entregas/CU28PagoSobreOrdenCerradaTest.java    | 122 ++++++
+ .../aportaya/entregas/EscenarioDePagoTardio.java   | 108 ++++++
+ .../nucleofinanciero/BaseDeContraAsiento.java      | 186 ++++++++++
+ .../CU14ContraAsientoBordesTest.java               | 121 ++++++
+ .../CU14ContraAsientoDuplicadoTest.java            | 149 ++++++++
+ .../nucleofinanciero/CU14ContraAsientoTest.java    | 407 +--------------------
+ 8 files changed, 926 insertions(+), 406 deletions(-)
