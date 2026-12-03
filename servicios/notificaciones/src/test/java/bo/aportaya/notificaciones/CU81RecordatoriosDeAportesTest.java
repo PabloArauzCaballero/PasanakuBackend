@@ -9,7 +9,6 @@ import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos.Grupo;
 import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos.Integrante;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -70,7 +69,7 @@ class CU81RecordatoriosDeAportesTest extends BaseDeAvisosConsultados {
 
     @Test
     @DisplayName(
-            "Dado una escalera -3/0/+2 y obligaciones que vencen en 3 dias, hoy, hace 2 dias y mañana · Cuando corre el trabajo dos veces el mismo dia · Entonces salen POR_VENCER, POR_VENCER y VENCIDO una sola vez y nada para mañana")
+            "Dado una escalera de recordatorios de menos tres, cero y más dos días y obligaciones que vencen en tres días, hoy, hace dos días y mañana · Cuando el trabajo corre dos veces el mismo día · Entonces salen APORTE_POR_VENCER, APORTE_POR_VENCER y APORTE_VENCIDO una sola vez y nada para mañana")
     void correcto() {
         escalera();
         var t = titular();
@@ -101,23 +100,29 @@ class CU81RecordatoriosDeAportesTest extends BaseDeAvisosConsultados {
 
     @Test
     @DisplayName(
-            "limite: sin escalera no se le pregunta nada a aportes ni sale nada; con 130 obligaciones se pagina de a 60 y todas se revisan")
-    void limite() {
+            "Dado que no hay escalera de recordatorios activa · Cuando corre el trabajo · Entonces no se le pregunta nada a aportes y no sale ningún aviso")
+    void sinEscalera() {
         var t = titular();
         obligacion(t, HOY);
         assertThat(correr().estado()).isEqualTo(Estado.SIN_ESCALERA);
         assertThat(aportes.pedidos).isEmpty();
+        assertThat(enviosConPrefijo("APORTE_")).isZero();
+    }
 
+    @Test
+    @DisplayName(
+            "Dado ciento treinta obligaciones abiertas que hoy no tocan ningún escalón · Cuando corre el trabajo · Entonces se revisan todas en páginas de sesenta y no sale ningún aviso")
+    void paginacion() {
         escalera();
-        aportes.obligaciones.clear();
-        List<UUID> todas = new ArrayList<>();
+        var t = titular();
         for (int i = 0; i < 130; i++) {
-            todas.add(obligacion(t, HOY.plusDays(1)));
+            obligacion(t, HOY.plusDays(1));
         }
         Resumen r = correr();
         assertThat(r.revisadas()).isEqualTo(130);
         assertThat(r.conAviso()).isZero();
         assertThat(aportes.pedidos).hasSize(3);
+        assertThat(enviosConPrefijo("APORTE_")).isZero();
     }
 
     @Test

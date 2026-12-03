@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  */
 class ClienteDelDuenoTest {
 
-    private static final String TOKEN = "token-de-servicio-notificaciones";
+    private static final String CREDENCIAL_DE_PRUEBA = "credencial-sintetica-notificaciones";
     private static final UUID CORRELACION = UUID.fromString("c0000000-0000-4000-8000-0000000000aa");
 
     private record Cuerpo(String valor) {}
@@ -44,7 +44,7 @@ class ClienteDelDuenoTest {
 
     private ClienteDelDueno cliente() {
         return cliente(
-                CredencialDeServicio.fija(TOKEN),
+                CredencialDeServicio.fija(CREDENCIAL_DE_PRUEBA),
                 new ResilienciaDeConsultas(
                         Duration.ofMillis(500), 3, Duration.ofMillis(10), 10, 50, Duration.ofSeconds(30)));
     }
@@ -62,7 +62,7 @@ class ClienteDelDuenoTest {
         var pedido = dueno.recibidos.get(0);
         assertThat(pedido.metodo()).isEqualTo("GET");
         assertThat(pedido.rutaYConsulta()).isEqualTo("/grupos/g1/destinatarios-de-avisos");
-        assertThat(pedido.autorizacion()).isEqualTo("Bearer " + TOKEN);
+        assertThat(pedido.autorizacion()).isEqualTo("Bearer " + CREDENCIAL_DE_PRUEBA);
         assertThat(pedido.traza()).isEqualTo(CORRELACION.toString());
     }
 
@@ -115,7 +115,7 @@ class ClienteDelDuenoTest {
     void tiempoMaximo() {
         dueno.tarda(1_500, "{\"valor\":\"tarde\"}");
         var corto = cliente(
-                CredencialDeServicio.fija(TOKEN),
+                CredencialDeServicio.fija(CREDENCIAL_DE_PRUEBA),
                 new ResilienciaDeConsultas(
                         Duration.ofMillis(200), 1, Duration.ofMillis(10), 10, 50, Duration.ofSeconds(30)));
 
@@ -154,7 +154,7 @@ class ClienteDelDuenoTest {
     void circuitoAbierto() {
         dueno.responde(500, "");
         var conVentanaChica = cliente(
-                CredencialDeServicio.fija(TOKEN),
+                CredencialDeServicio.fija(CREDENCIAL_DE_PRUEBA),
                 new ResilienciaDeConsultas(
                         Duration.ofMillis(500), 1, Duration.ofMillis(10), 2, 50, Duration.ofSeconds(60)));
         for (int i = 0; i < 2; i++) {

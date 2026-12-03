@@ -188,6 +188,32 @@ Entonces ve las dos con su estado de aprobación y su versión, sin cuerpo ni as
 Dadas dos versiones de plantilla
 Cuando Auditoría recorre las plantillas de a una
 Entonces ve cada versión una sola vez, de la más reciente a la más antigua, y la última página cierra sin cursor
+
+# Avisos cuyo evento no trae al destinatario (D-16, decisión técnica de la orquestadora confirmada por Pablo el 2026-12-03):
+# notificaciones consulta al servicio dueño (grupos, entregas, nucleo-financiero) por su API con credencial de servicio.
+Dado un grupo iniciado cuyo evento solo trae a los participantes
+Cuando notificaciones lo consume y grupos da los titulares y la fecha del sorteo
+Entonces cada titular tiene un aviso GRUPO_COMPLETO y el mismo evento otra vez no suma ni vuelve a consultar
+
+Dado un grupo iniciado que grupos no tiene o que todavía no tiene fecha de sorteo
+Cuando notificaciones lo consume
+Entonces no sale ningún aviso y el evento queda consumido
+
+Dado un sorteo revelado
+Cuando grupos da los turnos
+Entonces cada titular recibe SORTEO_REALIZADO con su turno, el total y la fecha de su entrega
+
+Dado un desembolso acreditado
+Cuando entregas da el beneficiario y un neto igual al monto del evento y el mayor da el saldo
+Entonces el beneficiario recibe ENTREGA_ACREDITADA una sola vez
+
+Dado un desembolso acreditado sin saldo en el mayor o cuya entrega no existe
+Cuando notificaciones lo consume
+Entonces no sale ningún aviso y el evento queda consumido
+
+Dado un desembolso acreditado de neto cero con saldo cero
+Cuando notificaciones lo consume
+Entonces el aviso sale con los importes en cero y su moneda
 ```
 
 ## Ver también
