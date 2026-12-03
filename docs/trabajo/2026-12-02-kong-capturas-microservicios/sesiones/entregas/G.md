@@ -30,6 +30,17 @@
 - `docs/Arquitectura/ADR-064 Registro de esquemas de eventos.md` (060 reservado por el lote B; 061–063 son del lote D).
 - `inventario/kafka.md`, `sesiones/pedidos/G.md`, `evidencia/H5.S1.*`.
 
+## Desvíos del lote
+
+- **Dos archivos fuera de la lista literal del lote**: `docs/Arquitectura/_Arquitectura.md` (una fila para ADR-064) y
+  `planes/00 Plan maestro.md` (cifra «57 ADR» → «58 ADR»). Motivo: la CI del PR #577 falló en
+  `scripts/verificar_boveda.py` («toda decisión está en el índice ['ADR-064']», «6 secciones», «estado válido» y
+  «dice 57 ADR, son 58»): un ADR nuevo no pasa la bóveda sin esas dos líneas. Es el mismo patrón que usó el lote D
+  para ADR-061..063. Cambio mínimo; los dos archivos los toca también el lote D, así que habrá conflicto trivial de
+  cifra al integrar (el número correcto es el que dé `verificar_boveda.py` sobre el resultado).
+- El ADR pasó a `estado: aceptada` (único estado válido para la bóveda además de rechazada/superada) con la constancia
+  de «pendiente de confirmación de Pablo», como ADR-061..063.
+
 ## Puntos de 98.8
 
 El lote no cambia ninguna llamada ni ningún mensaje entre servicios (no toca `servicios/**` ni `comun-mensajeria`):
