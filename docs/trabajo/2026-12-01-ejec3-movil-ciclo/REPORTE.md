@@ -1,9 +1,56 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 108 / 114 — 94,7 %.** Vuelta 10 (EJEC-3w, nube, 2026-12-03): **3x y 3y consolidadas** en `claude/mvp-ejec3y-cierre` por merge `--no-ff` (8104a92da), cada fila en su estado más avanzado; en la rama consolidada **`flutter analyze` sin issues, `flutter test` completo `+3070 ~1: All tests passed!`, `yarn lint` 10/10, goldens Linux 6/6**. **Sigue en rojo:** `yarn test:front` 13/14 (`@aportaya/simulado`, ejemplo de entregas de EJEC-10) y `ci_pasos.sh` 11/15 (13/15 en un merge local de prueba con EJEC-10, no empujado); **`git merge-tree` con nice-mayer NO limpio: 16 conflictos** (preexistentes en las dos ramas, por EJEC-11 en nice-mayer) → DECISION_REQUIRED. Sin cerrar: H7.S1.M5, H12.S4.M1 (BLOQUEADO, EJEC-10 sin integrar) y H13.S5.M1 (BLOQUEADO, decisión).
+> **AVANCE: 113 / 121 — 93,4 %.** Vuelta 11 (EJEC-3v → relevo EJEC-3u, nube, 2026-12-03): **nice-mayer (66e4043a3, con EJEC-11 y EJEC-12) traída por merge `--no-ff`; los 16 conflictos resueltos con los contratos del dueño**. En la rama: `flutter analyze` sin issues, **`flutter test` completo `+3137 ~1` rc=0**, goldens 6/6, `lint`+`typecheck` 23/23. **Sigue en rojo, solo por EJEC-10 sin integrar:** `test:front` 13/14 (`@aportaya/simulado`) y `ci_pasos.sh` 11/15. Sin cerrar: H7.S1.M5, H12.S4.M1, H13.S5.M1, H14.S1.M6/M7.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
+
+
+## Vuelta 11 — EJEC-3v / relevo EJEC-3u, nube (2026-12-03): nice-mayer adentro, gates de la app
+
+Rama `claude/mvp-ejec3y-cierre`. EJEC-3v hizo el merge `--no-ff` de nice-mayer (7176710c3) y clasificó los rojos (fddb676ce). EJEC-3u (relevo): toolchain del contenedor (Flutter 3.44.8 Linux, clientes con `./gradlew generateOpenApiClients` + `generar-clientes.sh`, generados NO commiteados) y gates sobre la rama. `git log origin/claude/nice-mayer-29szbv | grep -i ejec10` → solo 53d7c5f6b «integración 25 (EJEC-10) en rojo, NO integrada»; nice-mayer sigue en 66e4043a3 (ya ancestro de HEAD). La rama de EJEC-10 está en 41b38f551 «LISTO-INTEG».
+
+### Completado (vuelta 11)
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H14.S1.M1 | Merge de nice-mayer, 16 conflictos resueltos | `git merge --no-ff` + grep de marcadores | 0 marcadores ([r11/marcadores.txt](evidencia/r11/marcadores.txt)) |
+| H14.S1.M2 | analyze | `flutter analyze` | `No issues found!` ([r11/flutter-analyze.txt](evidencia/r11/flutter-analyze.txt)) |
+| H14.S1.M3 | Suite completa | `flutter test -r compact` | `07:43 +3137 ~1: All other tests passed!` rc=0 ([r11/flutter-test-completo.txt](evidencia/r11/flutter-test-completo.txt)) |
+| H14.S1.M4 | Goldens Linux | `yarn turbo run test:goldens --concurrency=1 --continue` | `Tasks: 6 successful, 6 total` ([r11/goldens.txt](evidencia/r11/goldens.txt)) |
+| H14.S1.M5 | Lint + typecheck | `yarn turbo run lint typecheck --concurrency=1 --continue` | `Tasks: 23 successful, 23 total` ([r11/lint-typecheck.txt](evidencia/r11/lint-typecheck.txt)) |
+
+### A medias (vuelta 11)
+Ninguna.
+
+### Pendiente (vuelta 11)
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H14.S1.M6 | BLOQUEADO | `test:front` 13/14: `@aportaya/simulado` `fondeadaPor must match format "uuid"` (ejemplo de `entregas.yaml` 2.4.0). Lo corrige EJEC-10 (41b38f551); falta que la orquestadora lo integre en nice-mayer. |
+| H14.S1.M7 / H7.S1.M5 / H12.S4.M1 | BLOQUEADO | `ci_pasos.sh` 11/15 (6f, Postman, catálogo, inventario): `git diff origin/nice-mayer HEAD -- contratos/` = solo `entregas.yaml`. Misma causa. |
+| H13.S5.M1 | BLOQUEADO→ se cierra con el merge-tree final | Merge-tree contra nice-mayer: nice-mayer es ancestro de HEAD; se verifica al cierre. |
+
+### Evidencia (vuelta 11)
+```text
+$ flutter test -r compact                     (apps/movil @ fddb676ce)
+07:43 +3137 ~1: All other tests passed!       rc=0
+$ yarn turbo run test:goldens --concurrency=1 --continue
+@aportaya/diseno-flutter:test:goldens: 00:05 +20: All tests passed!
+@aportaya/movil:test:goldens: 00:50 +274: All tests passed!
+ Tasks:    6 successful, 6 total              rc=0
+$ yarn turbo run lint typecheck --concurrency=1 --continue
+ Tasks:    23 successful, 23 total            rc=0
+$ yarn turbo run test:front --concurrency=1 --continue
+@aportaya/simulado:test:front: AssertionError: ok (200): data/fondeo/fondeadaPor must match format "uuid"
+ Tasks:    13 successful, 14 total  Failed: @aportaya/simulado#test:front   rc=1
+$ bash docs/trabajo/2026-12-02-pre-pr/evidencia/ci_pasos.sh
+FALLOS: [6f · verificar_pruebas_web.py] [contratos · Postman sin divergencia] [contratos · Catalogo de operaciones sin divergencia] [workflow boveda-y-esquema · inventario_endpoints --check]
+```
+
+### No cubierto (vuelta 11)
+Recorrido en navegador/dispositivo (sin cambio de pantallas en esta vuelta salvo lo del merge); stack real.
+
+### Desvíos / decisiones (vuelta 11)
+El contenedor no traía Flutter: se instaló 3.44.8 en `/root/sdk/flutter` (fuera del repo). Los `.dart` generados y el ruido de builds (`packages/simulado/ejemplos`, `registro.tsv`, catálogos regenerados por `ci_pasos.sh`) se restauraron sin commitear.
 
 
 ## Vuelta 10 — EJEC-3w, nube (2026-12-03): consolidación de 3x y 3y y corrida de cierre
