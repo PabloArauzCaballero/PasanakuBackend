@@ -1,6 +1,6 @@
-# Reporte — EJEC-20 · aportes publica `aportes.periodo_recaudado` (+ EJEC-20b: corrección del FAIL de REV-20)
+# Reporte — EJEC-20 · aportes publica `aportes.periodo_recaudado` (+ EJEC-20b: corrección del FAIL de REV-20; + EJEC-20c: relevo de la integración 31)
 
-> **AVANCE: 27 / 27 — 100 %.** H1 12/12 · H2 (EJEC-20b) 15/15 HECHO. R20-01 (Alta) corregido rojo→verde; regresión aportes/entregas/núcleo `--rerun-tasks` 0 fallos, esquema ×2, `ci_pasos.sh` 15/15, merge-tree limpio. Hito en peldaño `TESTED`, NO `VERIFIED` (falta la evidencia cruzada de la regla 98.8 con los servicios vivos).
+> **AVANCE: 36 / 36 — 100 %.** H1 12/12 · H2 (EJEC-20b) 15/15 · H3 (EJEC-20c) 9/9 HECHO. Integración 31 (ROJA) corregida: spotlessCheck y testBarrido verdes; `CU21CobrarAporte` 302→258 líneas (recargo diario a `RecargoDeLasVencidas`); regresión aportes/entregas `--rerun-tasks` 0 fallos; esquema ×2, semillas ×2, humo 0 FALLA, `ci_pasos.sh` 15/15, merge-tree limpio. Hito en peldaño `TESTED`, NO `VERIFIED` (falta la evidencia cruzada de la regla 98.8 con los servicios vivos).
 
 - Fecha: 2026-12-03 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec20-periodo-recaudado` (desde `origin/claude/nice-mayer-29szbv` @ 85c3d8e1f; + merge de `origin/claude/mvp-ejec10-entregas-stepup` @087dc9588)
 - Revisión que dio FAIL: `origin/claude/mvp-rev20-periodo-recaudado:docs/trabajo/2026-12-03-rev20-periodo-recaudado/INFORME.md` (1 Alta · 5 Baja).
@@ -36,6 +36,15 @@
 | H2.S4.M5 | `ci_pasos.sh` | `bash evidencia/ci_pasos.sh` (árbol commiteado, tras el último merge) | 15× exit=0, `FALLOS: ninguno` — `evidencia/h2s4m5-ci-pasos.txt` |
 | H2.S4.M6 | Sin conflictos con EJEC-10 (b19d7d8d0) ni nice-mayer (53d7c5f6b) | `git merge-tree --write-tree HEAD <rama>` ×2 | exit 0 ×2; ambas son ancestros de HEAD — `evidencia/h2s4m6-merge-tree.txt` |
 | H2.S4.M7 | nice-mayer 53d7c5f6b fusionado (6 conflictos heredados de EJEC-10, resueltos como la integración 25) + bóveda CU-28 correlativa 01–24 | `verificar_boveda.py`, `verificar_criterios.py` | sin FALLA, «Sin divergencias» (commit 3c5a3389f) |
+| H3.S1.M1 | Merge de `origin/claude/nice-mayer-29szbv` @4ffb760c4 (int. 28 EJEC-18, 29 EJEC-19, 30 EJEC-10); conflicto de `CU-21 Cobrar el aporte del período.md` con ambos escenarios | `grep -c '<<<<<<<'` | 0 — commit 1048f955a |
+| H3.S1.M2 | `spotlessApply` aportes: solo formato de `CU19RecaudoTrasReembolsoTest` y `CU21RecaudoTrasCompensacionTest` (7+/4−, sin cambio de aserciones) | `:servicios:aportes:spotlessCheck` | exit 0 — commit fbdd2ff3a |
+| H3.S2.M1 | `CU21CobrarAporte` 302→258 líneas: el bucle del recargo diario pasa a `RecargoDeLasVencidas` (mismo paquete, package-private); `generarRecargos` delega; API pública y records sin cambio | `:servicios:aportes:testBarrido` | exit 0, BarridoTest 2/2 — `evidencia/h3-s2m1-barrido.txt` |
+| H3.S3.M1 | Estático global | `./gradlew spotlessCheck` + `check -x test -x jacocoTestCoverageVerification -x jacocoTestReport` | exit 0 ×2 — `evidencia/h3-s3m1-estatico.txt` |
+| H3.S3.M2 | Regresión aportes `--rerun-tasks` | `:servicios:aportes:{test,webTest,integrationTest,contractTest,sagaTest}` | 97/130/271/3/sin clases, 0 fallos — `evidencia/h3-s3m2-regresion-aportes.txt` |
+| H3.S3.M3 | Regresión entregas `--rerun-tasks` | ídem entregas | 62/102/220/4/sin clases, 0 fallos — `evidencia/h3-s3m3-regresion-entregas.txt` |
+| H3.S3.M4 | Esquema ×2 + semillas ×2 + humo (base nueva) | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2, `sembrar.sql` ×2, `prueba_humo.sql` | exit 0 ×2, 0 ERROR; INSERT n>0: 126 → 0; humo 165 OK / 0 FALLA — `evidencia/h3-s3m4-esquema-x2.txt` |
+| H3.S3.M5 | `ci_pasos.sh` | `bash docs/trabajo/2026-12-02-pre-pr/evidencia/ci_pasos.sh` | 15× exit=0, FALLOS: ninguno — `evidencia/h3-s3m5-ci-pasos.txt` |
+| H3.S3.M6 | merge-tree contra nice-mayer | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | exit 0, sin conflictos — `evidencia/h3-s3m6-merge-tree.txt` |
 
 ## A medias
 ### H1 (hito) — peldaño, no microtarea
@@ -73,6 +82,7 @@ BUILD SUCCESSFUL in 12s   → EntregaAutomaticaTest 12/12 · PactosDeLaEntregaAu
 ```
 
 ## No cubierto
+- EJEC-20c: no se corrió la regresión de otros servicios ni el front (el cambio es solo de `servicios/aportes`; el merge trae lo ya integrado en nice-mayer, verificado por su integración 30). El partido de `CU21CobrarAporte` no tiene test nuevo propio: lo cubren los existentes de recargo (`CU21Test`, `CU21ZonaHorariaTest`, `CU21EventoDeAporteTest`) dentro de la regresión de aportes.
 - Relevo outbox→Kafka→`ConsumidorDePeriodoRecaudadoKafka` de punta a punta con los dos servicios vivos (el relevo es el genérico de `comun-mensajeria`, cubierto por su `OutboxE2ETest`; la entrega automática está apagada por omisión: `aportaya.entrega-automatica.habilitada`).
 - Motivo `GRACIA_VENCIDA`: no se emite (OUT: lo dispara el vencimiento de gracia → lote EJEC-19).
 - Cobertura del fondo de garantía que complete el periodo sin pago: no emite (A-2).
@@ -81,6 +91,7 @@ BUILD SUCCESSFUL in 12s   → EntregaAutomaticaTest 12/12 · PactosDeLaEntregaAu
 - EJEC-20b: CU-28 con `aportes` REAL levantado (se ejercitó contra el doble declarado; la cifra real tras CU-19/compensación se probó del lado de aportes, por separado). Caída real del contenedor de aportes (98.8.4) no ejercitada: se simuló con `seCae()`.
 
 ## Desvíos del plan
+- EJEC-20c: el contenedor no traía Postgres en 5433 ni Docker en marcha (jOOQ y Testcontainers los necesitan): se levantó el cluster 16 local en 5433 con rol/base `pasanaku` + `sql/aplicar.sql`, y `dockerd` con `postgres:16` desde `mirror.gcr.io` (Docker Hub 429). No cambia código.
 - EJEC-20b: el hook de cierre marcó `buildSrc/.kotlin/` (caché local del compilador Kotlin de Gradle) como no versionado; se agregó a `.gitignore` (1 línea) en vez de commitear un artefacto.
 - EJEC-20b: H2.S4.M7 agregada en ejecución (merge de nice-mayer con sus conflictos y la bóveda de CU-28 correlativa: el gate exige códigos 01..N seguidos y EJEC-10 había agregado 09–22 solo al OpenAPI; los nombres de 15–21 en la bóveda los derivé de los mensajes del código, porque el OpenAPI no los nombra).
 - EJEC-20b: EJEC-10 avanzó durante el turno (b19d7d8d0, su propio merge de nice-mayer); se fusionó otra vez tomando su versión del comentario de `prueba_humo.sql`.
