@@ -1,0 +1,25 @@
+# H1.S2.M3a — captura del KYC en Flutter web (PRODUCT_BUG)
+Síntoma real (recorrido h1x-paso1): pageerror 'Error' at _File.readAsBytes … main.dart.js; «Tomar foto» girando >90 s.
+Causa 1: captura_desde_archivo.dart:37 File(ruta).readAsBytes() (dart:io no existe en web). Causa 2: calidad_de_captura.dart medir() usa ImageDescriptor.width (no soportado en web).
+
+## ROJO (b471a2a61 + test nuevo)
+  Unsupported operation: _Namespace
+  Unsupported operation: _Namespace
+  Unsupported operation: _Namespace
+00:00 +0 -3: Some tests failed.
+  test/web/captura_web_test.dart: correcto: una foto 1080p en una URL blob se lee y se acepta
+  test/web/captura_web_test.dart: inválido: borrar la copia local de un blob no lanza
+  test/web/captura_web_test.dart: límite: una foto chica en blob se lee y se rechaza con motivo, sin colgar
+EXIT=1
+## ROJO intermedio (solo causa 1 arreglada)
+  Unsupported operation: ImageDescriptor.width is not supported on web.
+
+## VERDE
+$ flutter test --platform chrome test/web/captura_web_test.dart
+00:00 +3: All tests passed!
+EXIT=0
+$ flutter test test/unidad/captura_desde_archivo_test.dart test/identidad
+00:29 +148: All tests passed!
+EXIT=0
+$ flutter analyze
+No issues found! (ran in 18.6s)
