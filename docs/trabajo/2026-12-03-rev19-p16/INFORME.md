@@ -55,7 +55,7 @@ ya dejó `EN_MORA` sin aviso no lo reciben retroactivamente (R19-10), y dos supu
 | Carreras repetidas (sesión B) | parcial+vencimiento ×3, 2 parciales+vencimiento ×5, reversa+vencimiento ×3 | siempre `avisos=1 marcas=1 rastros=1`; lo pagado = los cobros confirmados (250.00, 2 pagos) |
 | Rollback si falla la publicación (outbox en la misma transacción) | Mía: compensación con el outbox de la mora apuntando a un esquema inexistente (el `INSERT` revienta en Postgres). Sesión B: reembolso y marca rota en el vencimiento. Ejecutor: reversa y parcial | Tras el fallo: cuota `PAGADO`, pago `ACREDITADO`, 500.00, 0 marcas, 0 rastros, 0 avisos; el reintento sano deja `EN_MORA` con 1 aviso |
 | Salir de la mora y volver a entrar | `reentradaPorReembolsoSinSegundoAviso`: vencimiento → aviso; pago total → `PAGADO`; compensación → `EN_MORA` | 1 aviso (decisión A7, ver R19-11) |
-| No toca importes ni el mayor; no sanciona (91.4) | `moraPorMovimientoNoTocaImportes` + sesión B (filas fuera de `aportes`/`comun` antes = después = 77) | `[500.00, 200.00, 0.00, 0.00, 0.00, 300.00, EN_MORA]`; sin `RECARGO_MORA`; aviso `montoPendiente=300.00` = saldo; eventos de la cuota: solo `aporte_cobrado` y `cuota_en_mora`. `garantia` sigue sin `@Scheduled`, el expediente nace `NOTIFICADO` sin sanción |
+| No toca importes ni el mayor; no sanciona (91.4) | `moraPorMovimientoNoTocaImportes` + sesión B (conteo real de filas de todas las tablas fuera de `aportes`/`comun`, antes = después = 21 en su corrida) | `[500.00, 200.00, 0.00, 0.00, 0.00, 300.00, EN_MORA]`; sin `RECARGO_MORA`; aviso `montoPendiente=300.00` = saldo; eventos de la cuota: solo `aporte_cobrado` y `cuota_en_mora`. `garantia` sigue sin `@Scheduled`, el expediente nace `NOTIFICADO` sin sanción |
 | Regresión | `./gradlew --continue --rerun-tasks :servicios:{aportes,garantia}:{test,integrationTest,webTest,testBarrido,check}` | `BUILD SUCCESSFUL`; aportes 95 · 267 · 121 · 4; garantia 54 · 115 · 55 · 2; 0 fallos, 0 skipped (incluye mis 11) |
 | Esquema ×2 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2, misma base | `exit=0` ×2, `ERROR: 0` |
 | `ci_pasos.sh` | Worktree limpio de `14573ba61` | 15 × `exit=0`, `FALLOS: ninguno` |
@@ -103,6 +103,31 @@ error tragado en el vencimiento diario).
 - `esquema-x2.txt`, `ci-pasos.txt`.
 - `pruebas/` — `CU21R19TerceraPasadaTest.java`, `CU21R19SegundaPasadaMoraTest.java` (adaptada), `CU25R19SegundaPasadaTest.java`.
 - `sesion-b/` — evidencia de la sesión paralela (`dirigidas.txt`, `esquema-x2.txt`, `pruebas/CU21R19TerceraPasadaCandadoTest.java`).
+
+## Adenda de la sesión B (no cambia el veredicto)
+
+Sesión paralela de esta misma revisión (`Claude-Session …N91n6kTef6Pmv9hnq`); evidencia en `tercera-pasada/sesion-b/`.
+Coincide con lo de arriba y agrega:
+
+- **Base, verificado por separado** (`sesion-b/base.txt`, base con `sql/aplicar.sql` de `14573ba61`): ninguna función,
+  trigger, vista ni regla con `EN_MORA`; extensiones `plpgsql`, `pgcrypto`, `btree_gist` (sin `pg_cron`: no hay jobs en la
+  base); solo `svc_aportes` y el dueño escriben `aportes.obligacion_aporte`. Semillas `sql/61_dev`/`62_volumen` no insertan
+  obligaciones `EN_MORA`; `despliegue/ensayos/alarmas/ensayo_alarmas.sh:105` sí, pero es un ensayo de alarmas, no un camino
+  del producto.
+- **Rollback con la falla dentro de Postgres** (trigger `BEFORE INSERT` que lanza excepción, no un doble de Java): para el
+  `INSERT` del aviso en compensación y reembolso CU-19, y para el `INSERT` de la **marca** en el vencimiento diario. En los
+  tres no queda nada; el reintento sano deja 1 aviso.
+- **Carrera por candado real** con los dos órdenes observados (`vencimiento=0` y `=1` en `CANDADO parcial+vencimiento`).
+- **Regresión limpia** (sin ningún archivo de la revisora, `git status` vacío): `BUILD SUCCESSFUL`; aportes 95 · 257 · 121 · 4;
+  garantia 54 · 114 · 55 · 2; 0 fallos (`sesion-b/regresion.txt`). Con mis pruebas agregadas, la integración también da 0
+  fallos (270 / 115); `testBarrido` y `spotless` quedan rojos **por mi archivo de prueba** (400 líneas, formato), no por el
+  código revisado. `ci_pasos.sh` 15/15 también en esta sesión (`sesion-b/ci-pasos.txt`).
+- **Precisión sobre R19-11.1 (reentrada)**: además de no avisar, la reentrada **no deja rastro** de la transición de la
+  cuota a `EN_MORA` en `comun.bitacora_evento`: `registrar` hace `continue` antes de `auditoria.registrar` cuando la marca
+  ya existe (`MoraDeCuotasVencidas.java`, bucle de `registrar`). Queda el rastro del pago revertido, no el de la cuota. Mismo
+  remedio que para `RECARGO_MORA`: el rastro debería salir siempre, se avise o no.
+- Mi primera corrida tuvo un rojo de arnés (**TEST_BUG**: esperé que el vencimiento tomara el candado de una cuota `PAGADO`,
+  que no es candidata); está en `sesion-b/dirigidas.txt` con su clasificación.
 
 ## No cubierto
 - Stack real con Kafka, relevo del outbox y `@Scheduled`/ShedLock disparado por reloj (se ejercitó la misma llamada).
