@@ -24,3 +24,7 @@ H5.S2.M1 → H5.S3.M3 del `PLAN.md`.
   `servicios/garantia/.../EfectoDeReclamosPorHttp.java`, `servicios/grupos/.../clientes/`). Probá una llamada
   sin credencial de servicio. Si pasa (no da 401), el CA falla: lo reportás y agregás al PLAN, vía
   `sesiones/pedidos/D.md`, la microtarea de token de servicio. No lo implementás vos.
+
+## Ampliación del orquestador tras REV-D (2026-12-03 05:15 UTC)
+- Se suman al alcance `docs/Arquitectura/_Arquitectura.md` y `planes/00 Plan maestro.md`, solo en las líneas que exige el gate de la bóveda para los ADR del lote.
+- Números de ADR: el lote B tiene el 059. Los ADR del lote D siguen sin chocar, y el contador queda en 060 al final.
