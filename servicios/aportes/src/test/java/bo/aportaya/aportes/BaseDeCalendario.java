@@ -2,13 +2,16 @@ package bo.aportaya.aportes;
 
 import bo.aportaya.aportes.aplicacion.CalendarioDelPeriodo;
 import bo.aportaya.aportes.aplicacion.GenerarObligacionesDelPeriodo;
+import bo.aportaya.aportes.aplicacion.MoraDeCuotasVencidas;
 import bo.aportaya.aportes.aplicacion.RegistroDelCalendario;
+import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.CalendarioDeObligacionesRepositorio;
 import bo.aportaya.aportes.infraestructura.FeriadosRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -47,6 +50,12 @@ abstract class BaseDeCalendario extends BaseDeAportes {
                         new CalendarioDeObligacionesRepositorio(),
                         new ObligacionRepositorio(),
                         new Outbox("aportes")));
+    }
+
+    /** P-16 · la mora al abrir, con el reloj que diga la prueba. */
+    protected static MoraDeCuotasVencidas mora(Reloj reloj) {
+        return new MoraDeCuotasVencidas(
+                new ObligacionRepositorio(), new AuditoriaRepositorio(), new Outbox("aportes"), reloj);
     }
 
     protected static Dinero bob(String monto) {
