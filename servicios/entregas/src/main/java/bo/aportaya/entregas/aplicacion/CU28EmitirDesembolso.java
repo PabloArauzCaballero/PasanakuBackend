@@ -151,22 +151,26 @@ public class CU28EmitirDesembolso {
                     .bloquear(dsl, entrada.ordenId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(28, 5), "Esa orden no existe."));
 
-            if ("ACREDITADA".equals(orden.estado()) || "RECHAZADA".equals(orden.estado())) {
+            if ("ACREDITADA".equals(orden.estado())) {
                 retencion.otraReferencia(dsl, orden, entrada, ahora); // R10-37: otro pago sobre una ya acreditada
                 return new SalidaIntento(null, orden.estado(), 0, null, false);
+            }
+            if ("RECHAZADA".equals(orden.estado())) {
+                return retencion.sobreRechazada(dsl, orden, entrada, ahora); // H19: el pago no se pierde en silencio
             }
             // R10-37: el monto que el proveedor dice haber pagado no es el de la orden: no se acredita, se concilia.
             if (retencion.montoDistinto(orden, entrada)) {
                 return retencion.pagoDiscrepante(dsl, orden, entrada, ahora);
             }
-            // R10-37: la RETENIDA por desenlace desconocido cuyo pago confirma el proveedor sobre una cuenta apta.
+            // R10-37 / R10-40: la RETENIDA por desenlace desconocido (o con la anulacion pedida) cuyo pago confirma el
+            // proveedor sobre una cuenta apta.
             if (retencion.conciliable(dsl, orden, entrada)) {
                 return retencion.conciliar(
                         dsl,
                         orden,
                         entrada,
                         ahora,
-                        () -> acreditacion.acreditar(dsl, orden, entrada, ctx, ahora, List.of("RETENIDA")));
+                        () -> acreditacion.acreditar(dsl, orden, entrada, ctx, ahora, RetencionEnVuelo.CONCILIABLES));
             }
             // R10-18: una orden detenida no se mueve, y la cuenta se vuelve a mirar antes de acreditar o reintentar.
             if (RetencionEnVuelo.detenida(orden.estado())) {

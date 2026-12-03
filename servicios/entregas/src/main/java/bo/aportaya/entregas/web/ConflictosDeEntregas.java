@@ -70,6 +70,13 @@ class ConflictosDeEntregas {
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
 
+    /** AP-CU28-22 · R10-43: hay un pago informado sin conciliar en una orden anterior de la entrega. */
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.PagoSinConciliar.class)
+    ResponseEntity<ErrorApi> pagoSinConciliar(bo.aportaya.entregas.aplicacion.PagoSinConciliar e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
     /** AP-CU18-04 · P-25: la cuenta que se quiere decidir no existe (o la politica de fila no la muestra). */
     @ExceptionHandler(bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.CuentaNoEncontrada.class)
     ResponseEntity<ErrorApi> cuentaNoEncontrada(

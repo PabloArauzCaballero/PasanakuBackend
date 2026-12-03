@@ -45,6 +45,27 @@ public class DesembolsoRepositorio {
                 .fetchOptional(this::aOrden);
     }
 
+    /**
+     * R10-43 · ¿hay en la entrega una orden ya liberada (CANCELADA o RECHAZADA) cuyo pago informo el proveedor y cuya
+     * incidencia sigue abierta? Mientras una persona no lo concilie, emitir otra orden puede ser pagar dos veces.
+     */
+    public boolean pagoSinConciliar(DSLContext dsl, UUID entregaId) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(DSL.table(DSL.name("entregas", "orden_desembolso")).as("o"))
+                .where(DSL.field(DSL.name("o", "entrega_id"), UUID.class).eq(entregaId))
+                .and(DSL.field(DSL.name("o", "estado"), String.class).in("CANCELADA", "RECHAZADA"))
+                .and(DSL.field(DSL.name("o", "referencia_proveedor"), String.class)
+                        .isNotNull())
+                .and(DSL.exists(DSL.selectOne()
+                        .from(DSL.table(DSL.name("entregas", "incidencia_entrega"))
+                                .as("i"))
+                        .where(DSL.field(DSL.name("i", "entrega_id"), UUID.class)
+                                .eq(entregaId))
+                        .and(DSL.field(DSL.name("i", "estado"), String.class).in("ABIERTA", "EN_GESTION", "ESCALADA"))
+                        .and(DSL.condition(
+                                "i.evidencias @> jsonb_build_array(jsonb_build_object('ordenId', o.id::text))")))));
+    }
+
     public Optional<Orden> ver(DSLContext dsl, UUID id) {
         return dsl.select(campos())
                 .from(DSL.table(DSL.name("entregas", "orden_desembolso")))
@@ -102,6 +123,11 @@ public class DesembolsoRepositorio {
                         .set(DSL.field("estado", String.class), "ACREDITADA")
                         .set(DSL.field("referencia_proveedor", String.class), referenciaProveedor)
                         .set(DSL.field("acreditada_en", OffsetDateTime.class), ahora)
+                        // R10-40: desde ANULACION_PENDIENTE la anulacion queda sin efecto
+                        // (ck_orden_desembolso_anulada).
+                        .setNull(DSL.field("anulada_por", UUID.class))
+                        .setNull(DSL.field("anulada_en", OffsetDateTime.class))
+                        .setNull(DSL.field("motivo_anulacion", String.class))
                         .where(DSL.field("id", UUID.class)
                                 .eq(id)
                                 .and(DSL.field("estado", String.class).in(desde)))

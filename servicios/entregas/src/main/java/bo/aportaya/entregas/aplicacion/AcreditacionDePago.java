@@ -20,8 +20,8 @@ import org.jooq.DSLContext;
  * {@code entregas.desembolso_acreditado} con la propuesta de asiento que escribe nucleo en el mayor (invariante 12).
  *
  * <p>Es el UNICO camino a ACREDITADA. Lo usan la orden en vuelo y, desde R10-37, la orden RETENIDA por desenlace
- * desconocido cuyo pago confirma el proveedor tarde (lo mas probable tras un timeout): misma transicion, mismo evento,
- * nada paralelo. El {@code UPDATE} lleva la precondicion de origen; repetido no vuelve a acreditar (quien llama corta
+ * desconocido cuyo pago confirma el proveedor tarde (lo mas probable tras un timeout) y, desde R10-40, la misma orden
+ * con la anulacion pedida ({@code ANULACION_PENDIENTE}): misma transicion, mismo evento, nada paralelo. El {@code UPDATE} lleva la precondicion de origen; repetido no vuelve a acreditar (quien llama corta
  * antes sobre una orden ya ACREDITADA) y {@code referencia_proveedor} es UNIQUE en la base.
  */
 final class AcreditacionDePago {
@@ -49,7 +49,11 @@ final class AcreditacionDePago {
         int numero = desembolsos
                 .cerrarIntentoPendiente(dsl, orden.id(), ahora, "EXITOSO", null, entrada.mensajeProveedor(), null)
                 .orElseGet(() -> desembolsos.intentosDe(dsl, orden.id()));
-        desembolsos.acreditar(dsl, orden.id(), entrada.referenciaProveedor(), ahora, desde);
+        if (!desembolsos.acreditar(dsl, orden.id(), entrada.referenciaProveedor(), ahora, desde)) {
+            // REV-10 Info (9.ª): la orden esta bloqueada, asi que no deberia pasar; si pasa, nada se mueve (rollback).
+            throw new IllegalStateException(
+                    "CU-28 · la orden " + orden.id() + " no estaba en " + desde + " al acreditar");
+        }
 
         var entrega = entregas.bloquear(dsl, orden.entregaId()).orElseThrow();
         entregas.cambiarEstado(
