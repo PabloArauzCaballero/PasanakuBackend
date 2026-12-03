@@ -70,7 +70,7 @@ class CU100CaidaDelLibroTest extends BaseDeErp {
 
     @Test
     @DisplayName(
-            "Dado el libro apagado · Cuando Contabilidad cierra enero · Entonces AP-CU100-06, sin constancia y el periodo sigue ABIERTO; vivo, cierra")
+            "rechaza el cierre con AP-CU100-06 si el libro de nucleo-financiero esta apagado: sin constancia y el periodo sigue ABIERTO; vivo, cierra")
     void caidaDelLibro() {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
         UUID enero = enero(ctx, ANIO.incrementAndGet());
@@ -104,7 +104,7 @@ class CU100CaidaDelLibroTest extends BaseDeErp {
 
     @Test
     @DisplayName(
-            "Dado un periodo con asientos en BOB y en USD · Cuando se cierra · Entonces AP-CU100-07: no se sella una suma de monedas")
+            "rechaza el cierre con AP-CU100-07 si el periodo tiene asientos en BOB y en USD: no se sella una suma de monedas")
     void monedasMezcladas() {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
         UUID enero = enero(ctx, ANIO.incrementAndGet());

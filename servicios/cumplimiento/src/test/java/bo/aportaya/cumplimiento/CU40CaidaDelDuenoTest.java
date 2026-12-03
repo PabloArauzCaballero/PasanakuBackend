@@ -78,7 +78,7 @@ class CU40CaidaDelDuenoTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "Dado nucleo-financiero vivo y luego apagado · Cuando se evalua el mismo retiro · Entonces vivo da el veredicto y apagado deniega con AP-CU40-04 sin rastro de permitido")
+            "rechaza con AP-CU40-04 si nucleo-financiero esta apagado, sin rastro de permitido; vivo, el mismo retiro da su veredicto")
     void caidaDelDueno() {
         UUID limite = gobiernoFixtura.limite("RETIRO", "ESTANDAR", "MES", "5000.00", null);
         String respuesta =

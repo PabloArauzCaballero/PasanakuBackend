@@ -177,7 +177,7 @@
    "tablas": 17,
    "tablasDeNegocio": 14,
    "columnas": 127,
-   "relaciones": 24,
+   "relaciones": 23,
    "appendOnly": 4,
    "conDatosPersonales": 1,
    "servicio": "publicidad"
@@ -75862,20 +75862,10 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
-     },
-     {
-      "columna": "organizador_id",
-      "tabla": "anunciante",
-      "esquema": "publicidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_anunciante_organizador_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
      }
     ]
    },
-   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian capacitacion_organizador, contrato_organizador, evaluacion_desempeno, grupos.grupo, publicidad.anunciante, sancion_organizador.",
+   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian capacitacion_organizador, contrato_organizador, evaluacion_desempeno, grupos.grupo, sancion_organizador.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -77073,12 +77063,10 @@
      "tipo": "UUID",
      "nulable": true,
      "pk": false,
-     "referencia": "organizador",
-     "negocio": "Referencia por clave foránea a la entidad organizador.",
+     "negocio": "Identificador de referencia para el concepto de organizador en anunciante.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a organizador, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "organizador"
+     "sistema": "UUID, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "socio_comercial_id",
@@ -77126,16 +77114,6 @@
    "relaciones": {
     "salientes": [
      {
-      "columna": "organizador_id",
-      "tabla": "organizador",
-      "esquema": "organizador",
-      "columnaDestino": "id",
-      "restriccion": "fk_anunciante_organizador_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
       "columna": "socio_comercial_id",
       "tabla": "socio_comercial",
       "esquema": "publicidad",
@@ -77169,7 +77147,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.organizador, socio_comercial. La referencian cuenta_publicitaria, pieza_creativa. Reglas nombradas: ck_anunciante_tipo_exclusivo.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de socio_comercial. La referencian cuenta_publicitaria, pieza_creativa. Reglas nombradas: ck_anunciante_tipo_exclusivo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

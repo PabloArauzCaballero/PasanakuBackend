@@ -62,7 +62,7 @@ class CU110CaidaDeOrganizadorTest extends EscenarioDeCampana {
 
     @Test
     @DisplayName(
-            "CU-110 · vivo HABILITADO da de alta; vivo SUSPENDIDO rechaza AP-CU110-01; apagado rechaza AP-CU110-05 sin escribir")
+            "rechaza el alta con AP-CU110-05 si organizador esta apagado, sin escribir; vivo, HABILITADO da de alta y SUSPENDIDO rechaza con AP-CU110-01")
     void altaConOrganizadorCaido() {
         UUID organizador = UUID.randomUUID();
         UUID usuario = UUID.randomUUID();
@@ -98,7 +98,7 @@ class CU110CaidaDeOrganizadorTest extends EscenarioDeCampana {
 
     @Test
     @DisplayName(
-            "CU-112 · vivo, el dueno no modera (AP-CU112-03) y otro si; apagado, nadie modera la pieza de un organizador (AP-CU112-05)")
+            "rechaza moderar con AP-CU112-05 si organizador esta apagado; vivo, el dueno no modera (AP-CU112-03) y otro si")
     void moderacionConOrganizadorCaido() {
         UUID dueno = fixtura.usuarioDelOrganizador(organizadorId);
         UUID piezaA = transaccion.execute(t -> moderacionCU.subir(
