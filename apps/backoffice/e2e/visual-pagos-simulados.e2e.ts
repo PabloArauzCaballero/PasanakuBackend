@@ -37,7 +37,7 @@ async function abrir(page: Page, v: (typeof VIEWPORTS)[number], tema: (typeof TE
   await page.setViewportSize({ width: v.width, height: v.height })
   await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
   await json(page, /\/grupos\/backoffice(\?|$)/, GRUPOS)
-  await iniciarSesionDePrueba(page, ['ADMIN_PLATAFORMA'])
+  await iniciarSesionDePrueba(page, ['ver:operacion', 'ADMIN_PLATAFORMA'])
   await navegarSinRecargar(page, `/operacion/pagos-simulados?grupo=${GRUPO}`)
   return errores
 }

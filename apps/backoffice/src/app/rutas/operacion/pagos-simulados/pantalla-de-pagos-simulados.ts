@@ -5,6 +5,7 @@ import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pa
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import type { ErrorTraducido } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
+import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
 import { ListaDeOpciones } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
 import { Monto } from '@aportaya/ui/monto/monto'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
@@ -34,7 +35,7 @@ const TONO_RESULTADO: Readonly<Record<string, Tono>> = { PROCESADO: 'ok', DUPLIC
 @Component({
   selector: 'ap-pantalla-de-pagos-simulados',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, EstadoDePantalla, ListaDeOpciones, Monto, TablaDeDatos],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, EstadoDePantalla, EstadoVacio, ListaDeOpciones, Monto, TablaDeDatos],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Operación" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -52,7 +53,7 @@ const TONO_RESULTADO: Readonly<Record<string, Tono>> = { PROCESADO: 'ok', DUPLIC
           <ap-alerta tono="info">{{ t.noDisponible }}</ap-alerta>
         } @else {
           <ap-estado-de-pantalla [recurso]="pagos" [vacio]="sinPagos" [mensajeVacio]="t.vacio" (reintentar)="pagos.reload()">
-            <ng-template #vacio><p class="vacio">{{ t.vacio }} {{ t.explicacionVacio }}</p></ng-template>
+            <ng-template #plantillaVacio let-motivo><ap-estado-vacio [motivo]="motivo" [titulo]="t.vacio" [explicacion]="t.explicacionVacio" /></ng-template>
             <ap-tabla-de-datos [titulo]="t.tabla" [columnas]="COLUMNAS" [filas]="delPeriodo()" [identidad]="identidad" [seleccionable]="true" [elegidas]="elegidos()" (elegidasChange)="elegidos.set($event)">
               <ng-template #celda let-r let-columna="columna">
                 @switch (columna.clave) {
@@ -88,7 +89,7 @@ const TONO_RESULTADO: Readonly<Record<string, Tono>> = { PROCESADO: 'ok', DUPLIC
     .filtros { display: flex; flex-wrap: wrap; gap: var(--s3); }
     .filtros ap-lista-de-opciones { flex: 1 1 calc(var(--s7) * 4); min-width: 0; }
     .acciones { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
-    .nota, .vacio { color: var(--text-2); font: var(--t-cuerpo-chico); margin: var(--s2) 0 0; }
+    .nota { color: var(--text-2); font: var(--t-cuerpo-chico); margin: var(--s2) 0 0; }
     .tarjeta { display: grid; gap: var(--s3); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
     .tarjeta h2 { margin: 0; font: var(--t-titulo-3); color: var(--text); }
     ul { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }

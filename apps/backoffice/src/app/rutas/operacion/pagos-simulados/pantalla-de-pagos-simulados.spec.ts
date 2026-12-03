@@ -97,6 +97,7 @@ describe('PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18', () => 
     const f = await abrir()
     await conPagos(f, { items: [] })
     expect(texto(f)).toContain('Este grupo no tiene pagos esperando a la pasarela simulada.')
+    expect(texto(f)).toContain('Aparecen cuando alguien paga una cuota con la pasarela simulada activa.')
     expect(boton(f, 'Simular todos los pendientes')).toBeUndefined()
   })
 

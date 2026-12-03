@@ -58,6 +58,7 @@
 | H3.S1.M1 | Dominio TS (httpResource + POST) contra el cliente generado | spec contra HTTP simulado del contrato | `yarn --cwd apps/backoffice vitest run src/app/rutas/operacion/pagos-simulados` verde | HECHO (`evidencia/H3-S1-M2-spec.txt`, 126/126) |
 | H3.S1.M2 | Pantalla + ruta `operacion/pagos-simulados` con `requierePermiso('ADMIN_PLATAFORMA')` | spec: 4 estados + selección + doble clic bloqueado | mismo comando | HECHO (`evidencia/H3-S1-M2-spec.txt` 7 casos de la pantalla; `H3-lint-backoffice.txt` TODO OK) |
 | H3.S1.M3 | Capturas 360/768/1280 claro/oscuro | archivos en `evidencia/`, mirados | playwright script | EN CURSO (EJEC-18b: `apps/backoffice/e2e/visual-pagos-simulados.e2e.ts`, backend simulado declarado) |
+| H3.S1.M4 | (EJEC-18b, PRODUCT_BUG hallado en la captura `vacio.*`) el vacío no muestra la explicación «Aparecen cuando…» (regla 95.2.2): la plantilla se llamaba `#vacio` y `EstadoDePantalla` lee `#plantillaVacio` | spec exige la explicación; rojo antes del fix, verde después; captura re-tomada | `npx ng test` del spec + `playwright test e2e/visual-pagos-simulados.e2e.ts` | EN CURSO |
 
 ## H4 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
