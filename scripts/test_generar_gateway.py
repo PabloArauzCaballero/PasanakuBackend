@@ -354,7 +354,12 @@ class GenerarGatewayTest(unittest.TestCase):
                        f"%2Fqr%2Fsimulador/pagos/{uuid}", f"%2fqr/simulador/pagos/{uuid}",
                        f"/qr/x/..;/simulador/pagos/{uuid}", f"/qr/x/%2e%2e;/simulador/pagos/{uuid}",
                        f"/qr/x/..%3B/simulador/pagos/{uuid}", f"/qr/x/..%2Fsimulador/pagos/{uuid}",
-                       f"/qr/x%2F..%2Fsimulador/pagos/{uuid}", f"/qr/x%5C..%5Csimulador/pagos/{uuid}"):
+                       f"/qr/x%2F..%2Fsimulador/pagos/{uuid}", f"/qr/x%5C..%5Csimulador/pagos/{uuid}",
+                       # REV-B5 §1 tal cual (sin sufijo) y 6 variantes propias de EJEC-B8.
+                       "%2Fqr%2Fsimulador", "%2fqr/simulador",
+                       f"/qr/x/..%5Csimulador/pagos/{uuid}", f"/qr/x/%2E%2E%2Fsimulador/pagos/{uuid}",
+                       f"/qr/x/..;jsessionid=1/simulador/pagos/{uuid}", f"/grupos/..%2F..%2Fqr/simulador/pagos/{uuid}",
+                       f"/qr/x%5c..%5csimulador/pagos/{uuid}", f"/qr/x/..%3bsimulador/pagos/{uuid}"):
             for url in (gg.PREFIJO_PUBLICO + camino, gg.PREFIJO_PUBLICO.upper() + camino):
                 servicio, r = self._ganadora(self.desplegado, url)
                 self.assertIsNone(servicio, (url, r["name"]))
