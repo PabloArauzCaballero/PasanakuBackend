@@ -1,0 +1,42 @@
+# H4.S5.M3 — linea base de publicidad ANTES del cambio de codigo
+# commit 34d10db8d (ya con la FK retirada del modelo; el codigo Java de publicidad aun lee organizador.organizador)
+$ ./gradlew :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest --console=plain
+BUILD SUCCESSFUL in 48s · exit=0
+test clases= 1 tests= 5 failures= 0 errors= 0 skipped= 0
+webTest clases= 5 tests= 21 failures= 0 errors= 0 skipped= 0
+integrationTest clases= 14 tests= 59 failures= 0 errors= 0 skipped= 0
+ name="bo.aportaya.publicidad.CU110ListadoTest"  tests="2"  failures="0"  errors="0" 
+  PASS "rechaza un filtro invalido o un cursor a medias con AP-CU110-04"
+  PASS "Dados tres anunciantes recien dados de alta · Cuando Operaciones recorre el listado de a dos · Entonces los ve del mas nuevo al mas viejo, con su cuenta y su limite, sin repetir ninguno"
+ name="bo.aportaya.publicidad.CU110RechazosTest"  tests="2"  failures="0"  errors="0" 
+  PASS "rechaza por R-PUB-01"
+  PASS "rechaza por R-PUB-02"
+ name="bo.aportaya.publicidad.CU110Test"  tests="8"  failures="0"  errors="0" 
+  PASS "concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto"
+  PASS "cuadre: la suma de debitos iguala la de creditos, al centavo"
+  PASS "evento duplicado y fuera de orden: un solo efecto"
+  PASS "compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado"
+  PASS "Dado un organizador habilitado sin cuenta publicitaria · Cuando solicita anunciar su grupo · Entonces se crea un anunciante tipo ORGANIZADOR con su cuenta_publicitaria en estado ACTIVA"
+  PASS "Dado un negocio externo nuevo · Cuando se da de alta como socio_comercial y Operaciones lo verifica · Entonces puede crearse un anunciante tipo SOCIO_COMERCIAL sobre él"
+  PASS "Dado un intento de alta de anunciante con organizador_id y socio_comercial_id a la vez · Cuando se procesa la solicitud · Entonces el sistema devuelve TIPO_Y_REFERENCIA_INCONSISTENTES"
+  PASS "reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto"
+ name="bo.aportaya.publicidad.CU112ListadoTest"  tests="2"  failures="0"  errors="0" 
+  PASS "Dada una pieza pendiente y otra ya moderada · Cuando el moderador abre su cola · Entonces solo ve la pendiente, la mas antigua primero"
+  PASS "rechaza un filtro invalido o un cursor a medias con AP-CU112-04"
+ name="bo.aportaya.publicidad.CU112RechazosTest"  tests="3"  failures="0"  errors="0" 
+  PASS "rechaza por R-PUB-04"
+  PASS "rechaza por R-PUB-05"
+  PASS "rechaza por R-SEG-04"
+ name="bo.aportaya.publicidad.CU112Test"  tests="8"  failures="0"  errors="0" 
+  PASS "concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto"
+  PASS "cuadre: la suma de debitos iguala la de creditos, al centavo"
+  PASS "evento duplicado y fuera de orden: un solo efecto"
+  PASS "compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado"
+  PASS "Dada una pieza_creativa recién subida en estado PENDIENTE · Cuando un Moderador la aprueba · Entonces pieza_creativa.estado_moderacion pasa a APROBADA y queda su revision_creativa"
+  PASS "Dada una pieza_creativa PENDIENTE · Cuando un Moderador la rechaza sin indicar motivo · Entonces el sistema devuelve MOTIVO_OBLIGATORIO_EN_RECHAZO"
+  PASS "Dada una pieza_creativa con estado_moderacion PENDIENTE · Cuando se intenta crear un anuncio que la usa · Entonces el sistema rechaza la operación"
+  PASS "reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto"
+
+$ grep -rn 'organizador\.' servicios/publicidad/src/main (SQL/DSL)
+servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU110AltaDeAnunciante.java:177:        var fila = dsl.fetchOne("SELECT estado FROM organizador.organizador WHERE id = ?", referencia.organizadorId());
+servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/CreativaRepositorio.java:94:                .join(DSL.table(DSL.name("organizador", "organizador")).as("o"))
