@@ -1,0 +1,15 @@
+H1.S1.M7 — git rm de las capturas que trajo la tanda 2 (orquestador, 2026-12-03 ~14:50 UTC)
+Rama claude/kong-a-capturas, sobre el merge de nice-mayer 012946ead (árbol final de la tanda 2). Merge, no rebase:
+la rama está publicada y el encargo prohíbe reescribirla.
+
+$ git ls-tree -r --name-only origin/claude/kong-a-capturas | <kill-test del PLAN> | wc -l
+851   (ejec4-portal-ciclo 264 · ejec3-movil-ciclo 257 · ejec15-portal-stepup-v2 156 · rediseno-bancario 120 · ejec18-pasarela-simulada 54)
+$ grep -vc '/evidencia/' lista            -> 0   (todas son evidencia)
+$ git grep -l -F -f <nombres> -- apps servicios plataforma web backoffice | grep -v /evidencia/
+apps/backoffice/e2e/visual-parametros-financieros.e2e.ts   (page.screenshot({ path: … }): las ESCRIBE, no las lee)
+$ git rm --cached + rm de las 851 ; commit 3041292a0
+kill-test: 0
+851 files changed, 0 insertions(+), 0 deletions(-)
+$ bash scripts/ci/sin_capturas.sh origin/dev
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = f42503438…
+guard exit=0

@@ -1,4 +1,4 @@
-# Reporte — Capturas fuera del repo, raíz ordenada, Kong con balanceo, inventario de microservicios y stack
+> **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H1.S1.M7)
 
 > **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4)
 
@@ -90,6 +90,7 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - **14:12 UTC:** INTEG-K2 integró la tanda 2 final (`bbf59e9fd`) en A, D e I (contractTest 20/0 en I). REV-B4 dio FAIL (22/25): la imagen de producción de Kong usaba por defecto el artefacto con simulador, y las bajas no daban 404 (el criterio del orquestador estaba mal, ver Decisiones). Se lanzó EJEC-B7 (`trig_01Tw8aHqKsJ7Diez5cyZMoLo`). EJEC-G2 entregó la ronda 2 de G (224 esquemas, 274 tipos): se lanzó REV-G2 (`trig_01BtZ4p2rF6L1dgAxz8fjk6s`). El ensayo D3 en la Mac no corrió: Docker Desktop responde 500.
 - **14:30 UTC:** el MVP cerró la tanda 2 (CIERRE-T2 verde) y mergeó el arreglo OSV en nice-mayer (`012946ead`). El orquestador lo mergeó en A (`48ff8894b`), D (`88c3848b1`) e I (`ea30f8679`) sin conflictos; `package.json` y `yarn.lock` quedan idénticos a nice-mayer. B y G lo traen en su ronda actual. PR #578 a dev hacia las 15:00 UTC.
 - **14:32 UTC:** REV-G2 dio FAIL en la ronda 2 de G (1/2). H5.S1.M2 pasa. H5.S1.M1 falla: 18 citas de emisión de `identidad` apuntan al `enum Accion` equivocado (hay dos) y `--verificar` no lo detecta. Se lanzó EJEC-G3 (`trig_016pki2ReHjq3EJHTJV1R8XJ`, 14:36). EJEC-B7 sigue en curso.
+- **14:50 UTC:** el guard de capturas de A estaba en rojo en el PR #571: la tanda 2 trajo 851 capturas (ninguna del lote). El orquestador hizo H1.S1.M7 por merge (sin rebase): `git rm` de las 851, kill-test 0, guard exit 0 (`3041292a0`). Queda A MEDIAS hasta repetirlo sobre `dev` después de #578.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
