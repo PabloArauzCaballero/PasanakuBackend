@@ -16,9 +16,19 @@ abstract final class TextosContinuarAlta {
   static const enlace = 'Continuar mi registro';
   static const avisoTitulo = 'Seguís donde lo dejaste';
   static const avisoDetalle =
-      'Escribí el mismo correo con el que empezaste. Te mandamos un código y, al '
+      'Escribí el correo con el que empezaste. Te mandamos un código y, al '
       'confirmarlo, volvés al paso donde quedaste con lo que ya habías cargado. '
-      'La contraseña la elegís de nuevo: por seguridad no la guardamos.';
+      'La contraseña la elegís al final: por seguridad no la guardamos.';
+  static const enviarCodigo = 'Enviarme el código';
+  static const cuentaExistenteTitulo = 'Ese correo ya tiene una cuenta';
+  static const cuentaExistenteDetalle =
+      'Tu registro con ese correo ya está terminado. Entrá con tu correo y tu '
+      'contraseña.';
+  static const iniciarSesion = 'Iniciar sesión';
+  static const sinBorradorTitulo = 'No encontramos un registro a medias';
+  static const sinBorradorDetalle =
+      'Tu correo ya quedó confirmado. Completá tu celular y elegí una contraseña '
+      'para seguir.';
 }
 
 /// La ruta del alta en modo continuar.
@@ -50,18 +60,25 @@ class SesionContinuarAlta extends StatelessWidget {
   }
 }
 
-/// Lo que se ve arriba del paso 1 cuando se entra a continuar: qué correo usar y por
-/// qué hay que volver a elegir la contraseña.
+/// Lo que se ve arriba del paso de continuar: qué correo usar y cuándo se elige la
+/// contraseña. Con [sinBorrador], que no había nada guardado para ese correo.
 class AvisoDeContinuarAlta extends StatelessWidget {
-  const AvisoDeContinuarAlta({super.key});
+  const AvisoDeContinuarAlta({super.key, this.sinBorrador = false});
+  final bool sinBorrador;
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.only(bottom: Espacio.s4),
-    child: Alerta(
-      tono: Tono.info,
-      titulo: TextosContinuarAlta.avisoTitulo,
-      detalle: TextosContinuarAlta.avisoDetalle,
-    ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Espacio.s4),
+    child: sinBorrador
+        ? const Alerta(
+            tono: Tono.info,
+            titulo: TextosContinuarAlta.sinBorradorTitulo,
+            detalle: TextosContinuarAlta.sinBorradorDetalle,
+          )
+        : const Alerta(
+            tono: Tono.info,
+            titulo: TextosContinuarAlta.avisoTitulo,
+            detalle: TextosContinuarAlta.avisoDetalle,
+          ),
   );
 }

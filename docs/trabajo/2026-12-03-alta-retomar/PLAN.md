@@ -20,6 +20,7 @@ Hechos (con ruta):
 - F7. Ni `ControladorPruebaDeVida` ni la pantalla de cámara del carnet manejan el ciclo de vida: no liberan ni reabren la cámara al ir/volver de segundo plano (el plugin `camera` deja eso a la app).
 - F9. `PantallaDeCamara._tomarFoto` no atrapaba el fallo de `tomarFoto()`: con el sensor soltado por el sistema, `_tomando` quedaba en `true` y el botón «Tomar foto» cargando para siempre.
 - F10. Con sesión activa, `/registro` recrea el `AltaNotifier` al hidratar y `PantallaDeRegistro.dispose` llama `abandonar()` sobre un `Ref` ya liberado (`UnmountedRefException`, visto en `evidencia/01-repro-b-rojo.txt` versión anterior). Fuera de alcance (no es el alta anónima); anotado como riesgo.
+- F11. `PantallaDeRegistro.dispose` llamaba `abandonar()` en plena reconstrucción del árbol al salir con `context.go` («Tried to modify a provider while the widget tree was building»; en release el assert no corre). Aparece con la salida «Iniciar sesión» del retomar.
 - F8. El código de correo **no es fijo** en ningún perfil: se genera con `SecureRandom` (`VerificacionCorreoRepositorio.java:91`). El `000000` del segundo factor tampoco existe desde F1.S3.M2/PR #412 (`DesafioPorTipo.java:9-16`, `despliegue/TEST.md:87`).
 
 Desconocidos:
@@ -63,8 +64,8 @@ Hipótesis descartadas: `generacionDeSesionProvider` reinicia el alta → no, co
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | `VerificacionCorreoException` conserva código y campo | Un 422 AP-CU01-03 campo correo se reconoce como «cuenta existente» | `flutter test test/identidad/retomar_alta_test.dart` → verde | HECHO (`evidencia/06-H3S1M1-excepcion.txt` `+34: All tests passed!`, incluye re-correr vigilante tras ajuste de lint) |
-| H3.S1.M2 | Paso «retomar» con solo el correo y envío automático; reusa la verificación pendiente | Test H1.S1.M2 verde; un solo pedido de código; doble toque no duplica | `flutter test test/identidad/retomar_solo_correo_test.dart` → verde | TODO |
-| H3.S1.M3 | Correo con cuenta → aviso y botón «Iniciar sesión» | Widget test: aparece el aviso y el botón lleva a `/ingreso` | mismo test → verde | TODO |
+| H3.S1.M2 | Paso «retomar» con solo el correo y envío automático; reusa la verificación pendiente | Test H1.S1.M2 verde; un solo pedido de código; doble toque no duplica | `flutter test test/identidad/retomar_solo_correo_test.dart` → verde | HECHO (`evidencia/07-H3S1M2-retomar.txt` `+9: All tests passed!`; regresión `evidencia/08-regresion-identidad.txt` `+176`) |
+| H3.S1.M3 | Correo con cuenta → aviso y botón «Iniciar sesión» | Widget test: aparece el aviso y el botón lleva a `/ingreso`. Incluye F11: salir de `/registro` con `context.go` modificaba el provider durante la reconstrucción (`abandonar()` en `dispose`); ahora se difiere un microtick y se guarda con `ref.mounted` | mismo test → verde | HECHO (mismo `evidencia/07-…`) |
 | H3.S1.M4 | Contraseña al final cuando se retomó | Widget test: en el contrato aparece el campo de clave si falta; con clave cargada no | test → verde | TODO |
 | H3.S1.M5 | Matriz: código incorrecto, sin borrador, borrador inexistente, volver de background a mitad del envío | Cada caso deja el estado recuperable y sin datos ajenos | test → verde | TODO |
 
