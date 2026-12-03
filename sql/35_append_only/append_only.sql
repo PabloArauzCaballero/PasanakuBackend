@@ -58,6 +58,11 @@ CREATE TRIGGER tg_comision_exito_append_only
   BEFORE UPDATE OR DELETE ON inversiones.comision_exito
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_componente_score_append_only ON transparencia.componente_score;
+CREATE TRIGGER tg_componente_score_append_only
+  BEFORE UPDATE OR DELETE ON transparencia.componente_score
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_comprobante_inversion_append_only ON inversiones.comprobante_inversion;
 CREATE TRIGGER tg_comprobante_inversion_append_only
   BEFORE UPDATE OR DELETE ON inversiones.comprobante_inversion
@@ -261,6 +266,11 @@ CREATE TRIGGER tg_registro_sellado_append_only
 DROP TRIGGER IF EXISTS tg_saldo_diario_billetera_append_only ON nucleo_financiero.saldo_diario_billetera;
 CREATE TRIGGER tg_saldo_diario_billetera_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.saldo_diario_billetera
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_snapshot_reputacion_append_only ON transparencia.snapshot_reputacion;
+CREATE TRIGGER tg_snapshot_reputacion_append_only
+  BEFORE UPDATE OR DELETE ON transparencia.snapshot_reputacion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_snapshot_sorteo_append_only ON grupos.snapshot_sorteo;

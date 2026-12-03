@@ -118,6 +118,7 @@ export const ErroresCU04 = {
 | `DEMASIADOS_INTENTOS` | Se agotaron los intentos del token |
 | `FACTOR_NO_ENROLADO` | El usuario tiene rol operativo y no tiene TOTP confirmado (`R-SEG-10`) |
 | `FACTOR_NO_ADMISIBLE` | Se intentó usar `SMS` o `WHATSAPP` como factor de un operador (`R-SEG-10`) |
+| `ATADURA_INVALIDA` (`AP-CU04-12`) | Step-up v2: la firma de operador pide atadura a medias, un acto de otra audiencia, un propósito que no es `ADMIN`, o un recurso, monto o moneda mal formados (`step-up-jwt.md §v2`) |
 
 ## Descomposición atómica
 
@@ -302,6 +303,10 @@ Entonces se rechaza con AP-CU04-09
 Dado un factor reinscrito dentro del enfriamiento
 Cuando abre un step-up
 Entonces se rechaza con AP-CU04-11
+
+Dado un operador con factor enrolado
+Cuando abre un step-up ADMIN atado a AUTORIZAR_ENTREGA para aportaya-nucleo-financiero
+Entonces se rechaza con AP-CU04-12 y no se abre desafío
 
 Dado un factor reinscrito hace más que el enfriamiento
 Cuando abre un step-up

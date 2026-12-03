@@ -1,0 +1,12 @@
+$ python3 scripts/generar_catalogo_operaciones.py && git diff --stat (paso de CI "catalogo sin divergencia")
+ .../src/app/rutas/sistemas/operaciones/dominio/operaciones.json       | 4 ++--
+ .../auditoria/src/main/resources/catalogo/catalogo-operaciones.json   | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+-    "explicacionNegocio": "Recaudado, conciliado, excepciones y si el dia cerro cuadrado. Los importes son cadena SIN moneda: cierre_diario no la modela (ambiguedad A-7). Cursor (fecha, id) descenden
++    "explicacionNegocio": "Recaudado, conciliado, excepciones y si el dia cerro cuadrado. Los importes son cadena decimal y su moneda viaja en `moneda` (la del recaudo del dia, guardada al cerrar; nu
+-    "explicacionNegocio": "Para Tesoreria y Auditoria: tipo, estado, quien autorizo y monto (cadena SIN moneda: reverso_transaccion no la modela, A-7). Sin estados devuelve todos. Cursor (solicitadaE
++    "explicacionNegocio": "Para Tesoreria y Auditoria: tipo, estado, quien autorizo y monto (cadena decimal) con su `moneda`, la de la transaccion original del mayor. Sin estados devuelve todos. Curs
+
+DECISION: fuera de alcance (apps/** y otro servicio). Se REVIERTEN en el arbol y se escalan a la orquestadora:
+  hay que correr `python3 scripts/generar_catalogo_operaciones.py` y commitear esos 2 archivos al integrar EJEC-7.
+(vacio = revertidos)

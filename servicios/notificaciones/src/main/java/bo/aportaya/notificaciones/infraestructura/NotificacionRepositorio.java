@@ -120,6 +120,15 @@ public class NotificacionRepositorio {
                         f.get("ventana_deduplicacion_min", Short.class)));
     }
 
+    /** El id del evento notificable ACTIVO con ese tipo (B-06: los avisos que llegan por evento nombran el tipo). */
+    public Optional<UUID> eventoPorTipo(DSLContext dsl, String tipo) {
+        return dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("notificaciones", "evento_notificable")))
+                .where(DSL.field("tipo", String.class).eq(tipo))
+                .and(DSL.field("activo", Boolean.class).isTrue())
+                .fetchOptional(DSL.field("id", UUID.class));
+    }
+
     public record Registro(UUID id, boolean esNueva) {}
 
     public record CanalDestino(UUID id, String identificador) {}

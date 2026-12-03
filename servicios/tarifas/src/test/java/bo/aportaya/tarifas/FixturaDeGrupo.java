@@ -121,8 +121,9 @@ class FixturaDeGrupo {
         dsl.execute(
                 """
                 INSERT INTO entregas.deduccion_entrega
-                    (id, entrega_id, tipo, descripcion, monto, es_obligatoria, aplicada_en)
-                VALUES (?, ?, 'COMISION_PLATAFORMA', 'Comision de la plataforma', 18.00, true, now())
+                    (id, entrega_id, tipo, descripcion, monto, es_obligatoria, aplicada_en, clave_idempotencia)
+                VALUES (?, ?, 'COMISION_PLATAFORMA', 'Comision de la plataforma', 18.00, true, now(),
+                        'fixtura-deduccion-' || gen_random_uuid())
                 """,
                 deduccion,
                 entrega);

@@ -109,3 +109,88 @@ deja de fallar y P5 pasa **sin** el doble de apertura, con el mayor cuadrado.
 - 2026-12-02 · Pedido de la orquestadora (corrección REV-5 R5-01: el periodo 1 se paga en `PROGRAMADO`; el corte real es
   2..N): se agregó H3.S1.M4 y el paso `P7` al recorrido; el guion del stack pone el cron del trabajo cada minuto solo en su
   override temporal. El diagnóstico de este trabajo ya coincidía (`evidencia/causa-raiz.txt` §6).
+
+## H5 — Observaciones de REV-8 (pedido de la orquestadora, 2026-12-02)
+Fuente: `origin/claude/mvp-rev8-apertura-periodo` @ bbdf961c, `docs/trabajo/2026-12-01-rev8-apertura-periodo/INFORME.md`.
+Alcance ampliado por la orquestadora: el **consumidor** de `periodo_abierto` en `servicios/aportes` (lo mínimo).
+**CA:** Dado un grupo iniciado, cuando `grupos` abre un periodo, entonces en la misma transacción queda un evento
+`grupos.periodo_abierto` en su outbox y `aportes` crea las obligaciones de ese periodo una sola vez aunque el mensaje llegue
+dos veces; y en el recorrido real el periodo 2 se paga sin llamar a `POST /aportes/periodos/{id}/obligaciones`.
+**DoD:** tests dirigidos de productor, pacto y consumidor (con duplicado) en verde; regresión `grupos` y `aportes` con
+`--rerun-tasks`; `ci_pasos.sh` con «FALLOS: ninguno»; recorrido real con P7 sin endpoint manual.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Pacto `contratos/pactos/grupos-aportes-periodo-abierto.json` v1 | el pacto describe tópico, campos, ejemplo y garantías | lo leen las pruebas de M2 y M3 | HECHO (lo leen `CU21PeriodoAbiertoEventoTest` y `PactoPeriodoAbiertoTest`, ambos PASS) |
+| H5.S1.M2 | Productor: `grupos.periodo_abierto` por outbox en la misma transacción de cada apertura (periodo 1 al iniciar y 2..N por fecha), con el calendario de `CalendarioDeAportesRepositorio` | un evento por apertura, ninguno si no abre; campos del pacto | `integrationTest --tests '*CU21PeriodoAbiertoEventoTest*'` | HECHO (`evidencia/h5-grupos-dirigidos.txt`) |
+| H5.S1.M3 | Consumidor en `aportes`: `ConsumidorDePeriodoAbiertoKafka` + `CU21AbrirCuotaDelPeriodo`, idempotente por `event_id` (`evento_consumido`) y reusando la validación/registro de `GenerarObligacionesDelPeriodo` | correcto 3→3; mismo mensaje 2 veces → 1 vez; otro id → 0 nuevas; inválido (no ABIERTO / sin cupos) → rechazo sin marca | `:servicios:aportes:integrationTest --tests '*CU21CuotaDelPeriodoTest*'` + `test --tests '*PeriodoAbierto*'` | HECHO (`evidencia/h5-aportes-dirigidos.txt`; 1 PRODUCT_BUG del borde hallado y corregido) |
+| H5.S1.M4 | R8-03: tope derivado (periodos `PROGRAMADO` con fecha cumplida al empezar) + timeout de transacción configurable | un repositorio que nunca deja de devolver filas corta en el tope y revierte | test «tope» en `CU21AperturaDePeriodosTest` | HECHO (test del tope PASS) |
+| H5.S1.M5 | R8-02 + R8-12: MDC `trazaId`, contadores de vueltas/aperturas/fallos y gauge de último éxito, log por vuelta sin PII; test del disparador (éxito y `catch`) | métricas y MDC observables en el test | `test --tests '*AperturaDePeriodosDiariaTest*'` | HECHO (`AperturaDePeriodosDiariaTest` 3/3) |
+| H5.S1.M6 | Bajas: R8-05 cron horario, R8-06 `reloj.hoy()` en el inicio, R8-07 `reloj.hoy()` en la apertura, R8-08 UUID de proceso propio, R8-11 doble del reloj que corre todo el calendario | compila y la regresión sigue verde | regresión de M8 | HECHO (en el código; la regresión de M8 lo cubre) |
+| H5.S1.M7 | Recorrido real: P7 paga la cuota 2 sin el endpoint manual | P7 PASS sin `POST …/obligaciones` del periodo 2 | `python3 scripts/ciclo_central_recorrido.py` ×2 | HECHO (`evidencia/recorrido-h5-{1,2,3}.txt`, `diff-tablas-h5.txt`, `h5-runtime.txt`, `h5-carrera-y-consumidores.txt`) |
+| H5.S1.M8 | Regresión + CI | `grupos` y `aportes` en verde con `--rerun-tasks`; `ci_pasos.sh` → «FALLOS: ninguno» | salidas pegadas | HECHO (`evidencia/regresion-h5.txt`, `evidencia/ci-pasos-salida.txt` «FALLOS: ninguno») |
+| H5.S1.M9 | Reporte, push y aviso | REPORTE actualizado, rama publicada | `git ls-remote` | HECHO (`git ls-remote` → 5a0bdac6) |
+
+Registrados sin cambio: R8-04 (DECISION_REQUIRED, Pablo; la orquestadora lo registra), R8-09 (plataforma, otro dueño),
+R8-10 (comentario en `CU21AbrirPrimeraCuota`, se deja a la sesión de `aportes` para no chocar).
+
+## H6 — Segunda vuelta de REV-8 (`origin/claude/mvp-rev8-apertura-periodo` @ 6b7da476)
+**CA:** Dado un periodo que `grupos` abrió y cuyo `grupos.periodo_abierto` `aportes` no llegó a procesar (el manejador de
+errores de la plataforma confirmó el offset tras agotar el backoff), cuando corre la reconciliación de `aportes`, entonces
+las cuotas del periodo se crean una sola vez, y otra vuelta no crea nada.
+**DoD:** test de integración (rol real) de la reconciliación en los tres niveles; test de la relectura contra un consumidor
+Kafka simulado (`MockConsumer`, declarado); escenario de REV-8 reproducido en el stack real (quitar el permiso, abrir,
+restaurar → 0 cuotas → reconciliación → 3 cuotas, 1 generación); `ci_pasos.sh` «FALLOS: ninguno»; regresión `--rerun-tasks`.
+**Estado:** HECHO
+
+**Decisión de diseño (registrada):** la red de seguridad vive en `aportes` (dueño de las cuotas) y **relee el tópico
+`aportaya.grupos.periodo_abierto` desde el principio** con un consumidor propio que **no confirma offsets**; todo evento sin su
+marca en `aportes.evento_consumido` pasa por el mismo `CU21AbrirCuotaDelPeriodo` (idempotente). Alternativas descartadas:
+(1) endpoint nuevo en `aportes` para que `grupos` pregunte «¿este periodo tiene cuotas?»: obliga a regenerar
+`apps/backoffice/.../operaciones.json` (prohibido tocar `apps/**` en este trabajo); (2) `aportes` le pregunta a `grupos`:
+`aportes` no tiene identidad de servicio (solo `grupos`, `entregas`, `inversiones`, `garantia`); (3) re-emitir periódicamente
+desde `grupos` todo periodo ABIERTO: sin detección, ruido sin fin. **Límite declarado:** depende de la retención del tópico
+(por omisión del broker, 7 días; `base.yml` no la cambia): si `aportes` estuviera caído más que eso, el evento ya no existe.
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | Relectura del tópico (`RelecturaDePeriodosAbiertosKafka`): desde el principio hasta los offsets finales tomados al empezar, sin confirmar, con plazo | lee todo lo publicado antes de empezar, nada después; corta con excepción si pasa el plazo | `:servicios:aportes:test --tests '*RelecturaDePeriodosAbiertos*'` (MockConsumer) | HECHO (`evidencia/h6-aportes-dirigidos.txt`: 4/4 contra MockConsumer) |
+| H6.S1.M2 | Trabajo `ReconciliacionDePeriodosAbiertos` (ShedLock, MDC, métricas, último éxito) que procesa lo releído por `CU21AbrirCuotaDelPeriodo` | evento sin marca → cuotas; con marca → nada; inválido → contado como rechazado sin cortar la vuelta | `:servicios:aportes:integrationTest --tests '*CU21ReconciliacionDePeriodosTest*'` | HECHO (reconciliación 3/3 con rol real; disparador 2/2) |
+| H6.S1.M3 | R8-14: gherkin de CU-21 reescrito en términos de producto (incluida la reconciliación) y las pruebas alineadas a él | `verificar_criterios.py` sin divergencias; sin «el reintento lo vuelve a evaluar» | `python3 scripts/verificar_criterios.py` | HECHO (`verificar_criterios.py` «Sin divergencias»; escenarios reescritos antes de alinear las pruebas) |
+| H6.S1.M4 | Bajas: R8-16 inserciones ordenadas por `cupo_id`; R8-15 reclasificado; R8-17 registrado (plataforma) | regresión verde | regresión de M6 | HECHO (R8-16 aplicado; R8-15 reclasificado y R8-17 registrado en el REPORTE) |
+| H6.S1.M5 | Escenario de REV-8 en el stack real | 0 cuotas tras el fallo; reconciliación → 3 cuotas, 1 generación; otra vuelta → igual | evidencia `h6-escenario-rev8.txt` | HECHO (`evidencia/h6-escenario-rev8.txt`, guion `h6_escenario_rev8.sh`) |
+| H6.S1.M6 | CI + regresión | «FALLOS: ninguno»; `grupos` y `aportes` en verde con `--rerun-tasks` | salidas pegadas | HECHO (`evidencia/ci-pasos-salida-h6.txt` «FALLOS: ninguno»; `evidencia/regresion-h6.txt`) |
+| H6.S1.M7 | Reporte, push y aviso | rama publicada | `git ls-remote` | HECHO (`git ls-remote` → 3c9947c5) |
+
+## H7 — Tercera pasada de REV-8 (`a5decaa0`) e integración
+**CA:** Dado un periodo ABIERTO según `grupos` que no tiene cuotas en `aportes` (aviso perdido o expirado del broker),
+cuando corre la reconciliación de `grupos`, entonces lo detecta por la API de `aportes`, lo expone en una métrica y vuelve a
+publicar `grupos.periodo_abierto`, de modo que las cuotas nacen una sola vez; si `aportes` no contesta, la vuelta queda en
+ERROR (no en OK).
+**DoD:** merge de `origin/claude/nice-mayer-29szbv` con los dos guiones combinados; tests dirigidos (rojo→verde del hueco);
+escenario con el aviso borrado del broker en el stack real; `ci_pasos.sh` «FALLOS: ninguno»; regresión `--rerun-tasks`;
+recorrido completo.
+**Estado:** HECHO (M2 DESCARTADO con motivo)
+
+**Decisión (reemplaza la de H6, a pedido de la orquestadora / R8-18):** la red de seguridad deja de releer Kafka y pasa a
+`grupos`, dueño del estado del periodo y con identidad de servicio: recorre por lotes (keyset por id, sin cargar todo en
+memoria) sus periodos `ABIERTO` con la fecha cumplida en grupos en curso, y le pregunta a `aportes` por su API ya existente
+`GET /aportes/periodos/{id}/recaudo` (200 = tiene cuotas; 422 `AP-CU21-05` = no tiene) con la identidad `SERVICIO_GRUPOS`
+(se agrega como `@PermisoAlternativo`, que no cambia catálogos generados ni `apps/**`). Si no tiene, vuelve a publicar
+`grupos.periodo_abierto` por outbox; el consumidor idempotente genera. Se excluyen los periodos con un aviso de menos de
+`margen` (por omisión 15 min) para no competir con el listener. Se retiran la relectura de Kafka y sus pruebas de `aportes`
+(H6): el mecanismo que probaban deja de existir; queda constancia acá y en el REPORTE (regla 80.5.5).
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Merge de la integración (28 + 8 bloques add/add) conservando EJEC-5 y P7 | sin marcadores; P5 de EJEC-5 + verificación de apertura; P7 de EJEC8; `ESPERADOS` sin B1 | `python3 -c ast.parse` + recorrido (M6) | HECHO (merge `9c3ef5cf`) |
+| H7.S1.M2 | `aportes`: `SERVICIO_GRUPOS` como alternativo en `consultarRecaudoDelPeriodo` + su prueba web | grupos 200/422, sin permiso 403 | `:servicios:aportes:webTest --tests '*RecaudoWebTest*'` | DESCARTADO por F1.L1.M07 (IdentidadDeServicioWebTest exige 403 para SERVICIO_GRUPOS en recaudo): reemplazado por M9 |
+| H7.S1.M3 | `grupos`: puerto + cliente HTTP `CuotasDelPeriodoPorHttp` (200/422 AP-CU21-05/otro) | tres niveles contra servidor HTTP de prueba | `:servicios:grupos:test --tests '*CuotasDelPeriodoPorHttp*'` | HECHO (cliente al endpoint `/cuotas`; `CuotasDelPeriodoPorHttpTest` 4/4) |
+| H7.S1.M4 | `grupos`: `ReconciliacionDeCuotas` (lotes, margen, plazo) + trabajo con ShedLock, MDC, métricas (`sin_cuotas` gauge, `reavisados`, `sin_respuesta`, último éxito); R8-19: sin respuesta → vuelta ERROR | hueco: periodo ABIERTO sin cuotas → re-aviso; con cuotas → nada; aportes caído → ERROR | `:servicios:grupos:integrationTest --tests '*CU21ReconciliacionDeCuotasTest*'` (rojo con la red de H6 / sin la clase → verde) | HECHO (rojo `evidencia/h7-rojo-hueco.txt` 2/4 FAIL → verde 4/4; disparador 3/3) |
+| H7.S1.M5 | Retirar la relectura de Kafka de `aportes` y ajustar CU-21 | sin clases ni pruebas de H6; `verificar_criterios` sin divergencias | `python3 scripts/verificar_criterios.py` | HECHO (5 clases/pruebas de H6 retiradas; `verificar_criterios.py` sin divergencias) |
+| H7.S1.M6 | Escenario en el stack real: permiso quitado + `kafka-delete-records` del aviso | 0 cuotas y aviso borrado → reconciliación → 3 cuotas, 1 generación | `evidencia/h7-escenario-aviso-borrado.txt` | HECHO con `/cuotas` (`evidencia/h7-escenario-aviso-borrado.txt`, `h7-r8-19-aportes-caido.txt`; las corridas con `recaudo` quedan como `*-con-recaudo.txt`) |
+| H7.S1.M7 | Recorrido completo + CI + regresión | recorrido con `ESPERADOS`; «FALLOS: ninguno»; `--rerun-tasks` verde | salidas pegadas | HECHO (recorrido final rc=0 ×2 `recorrido-h7-final.txt`, `diff-tablas-h7-final.txt`; CI «FALLOS: ninguno»; `regresion-h7.txt`) |
+| H7.S1.M9 | (decisión de la orquestadora 04:05) Endpoint mínimo `GET /aportes/periodos/{id}/cuotas` solo `SERVICIO_GRUPOS` + BOLA + versión menor del contrato; catálogos regenerados con su generador (incluye el de `apps/backoffice`, autorizado) | 200 para grupos; 403 para cualquier otro; `IdentidadDeServicioWebTest` intacto | `:servicios:aportes:webTest` + `ci_pasos.sh` | HECHO (`evidencia/h7-dirigidos-endpoint.txt`: web 27, conteo con svc_aportes, cliente, reconciliación) |
+| H7.S1.M10 | Preexistente de la integración (autorizado): `AportesController` ≤ 300 líneas y `CU21ObligacionesDelParticipanteTest` partido por responsabilidad, sin cambiar comportamiento; spotless en los 7 archivos de `aportes` | `testBarrido` y `spotlessJavaCheck` de `aportes` en verde; mismas pruebas y mismos nombres | `:servicios:aportes:check` | HECHO (`AportesController` 257 líneas + `RutasDeObligacionesDelParticipante`; prueba partida 5+6 = 11 casos con los mismos nombres; barrido y spotless de `aportes` en verde) |
+| H7.S1.M8 | Reporte, push y aviso | rama publicada | `git ls-remote` | HECHO (`git ls-remote` → 9d674359) |

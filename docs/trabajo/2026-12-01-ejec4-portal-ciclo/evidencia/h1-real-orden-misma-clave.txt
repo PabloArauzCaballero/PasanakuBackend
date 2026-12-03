@@ -1,0 +1,1 @@
+reintento con la MISMA clave de la orden emitida por la UI: 200 {'ordenId': '16679d76-7b21-4fff-a547-fcc3b24672d9', 'estado': 'ENVIADA_A_PROVEEDOR', 'esNueva': False, 'codigo': None}

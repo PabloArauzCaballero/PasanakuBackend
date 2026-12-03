@@ -1,0 +1,26 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › e2e-real/mesa-de-entrega.real.ts:52:5 › mesa de entrega contra el backend real: fondeo, orden sin autorizar, autorización por otra persona, orden emitida e idempotente (35.1s)
+
+
+  1) [chromium] › e2e-real/mesa-de-entrega.real.ts:52:5 › mesa de entrega contra el backend real: fondeo, orden sin autorizar, autorización por otra persona, orden emitida e idempotente 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 422
+
+      122 |   await p.getByRole('dialog').getByRole('button', { name: 'Emitir la orden' }).click()
+      123 |   const r1 = await primera
+    > 124 |   expect(r1.status()).toBe(201)
+          |                       ^
+      125 |   const orden = (await r1.json()) as { ordenId: string }
+      126 |   await expect(p.getByText('Orden emitida.')).toBeVisible()
+      127 |   await capturar(p, '10-orden-emitida')
+        at /home/user/PasanakuBackend/apps/backoffice/e2e-real/mesa-de-entrega.real.ts:124:23
+
+    Error Context: ../../.playwright/backoffice-real/mesa-de-entrega.real.ts-me-e7c6d-orden-emitida-e-idempotente-chromium/error-context.md
+
+  1 failed
+    [chromium] › e2e-real/mesa-de-entrega.real.ts:52:5 › mesa de entrega contra el backend real: fondeo, orden sin autorizar, autorización por otra persona, orden emitida e idempotente 

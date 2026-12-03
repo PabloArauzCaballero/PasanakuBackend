@@ -71,7 +71,7 @@ class CU33RechazosTest extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId()),
+                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(rechazaLaBase("UPDATE tarifas.devengo_comision SET estado = 'DEVUELTO' WHERE id = '%s'"
@@ -100,7 +100,7 @@ class CU33RechazosTest extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId()),
+                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(contar(
@@ -135,7 +135,7 @@ class CU33RechazosTest extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.of(reclamo),
-                        soporte.usuarioId()),
+                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(contar(
@@ -162,7 +162,7 @@ class CU33RechazosTest extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        supervisor),
+                        supervisor, "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(contar(
@@ -190,7 +190,7 @@ class CU33RechazosTest extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        soporte.usuarioId()),
+                        soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(salida.notaCreditoId()).isNotNull();
@@ -215,7 +215,7 @@ class CU33RechazosTest extends BaseDeTarifas {
                                 bob("18.01"),
                                 "ABONO_BILLETERA",
                                 Optional.empty(),
-                                soporte.usuarioId()),
+                                soporte.usuarioId(), "devol-" + UUID.randomUUID()),
                         soporte)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("excede lo cobrado");
@@ -223,9 +223,9 @@ class CU33RechazosTest extends BaseDeTarifas {
                         """
                         INSERT INTO tarifas.devolucion_comision
                             (id, devengo_id, autorizada_por, motivo, detalle, monto_devuelto, forma,
-                             estado, solicitada_en, ejecutada_en)
+                             estado, solicitada_en, ejecutada_en, clave_idempotencia)
                         VALUES (gen_random_uuid(), '%s', '%s', 'ERROR_DE_TARIFA', 'saltando la app',
-                                18.01, 'ABONO_BILLETERA', 'EJECUTADA', now(), now())
+                                18.01, 'ABONO_BILLETERA', 'EJECUTADA', now(), now(), 'rechazo-' || gen_random_uuid())
                         """
                                 .formatted(c.devengoId(), c.usuario())))
                 .contains("R-TAR-11");

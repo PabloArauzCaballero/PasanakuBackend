@@ -102,7 +102,7 @@ filas, en orden `creadoEn desc, id desc`, y el cursor trae la página siguiente 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H6.S1.M1 | Verificadores locales en 0 | todos exit 0 | `verificar_*.py`, `inventario_endpoints.py --check`, `generar_postman.py`/`generar_ddl.py` sin diff, `openapi-generator validate` | HECHO |
-| H6.S1.M1b | (agregada) `verificar_seguridad.py` acepta bloques `sql` sin `tabla` en la semilla (`b.get("tabla")`) | exit 0 | `python3 scripts/verificar_seguridad.py` | HECHO |
+| H6.S1.M3 | (agregada) `verificar_seguridad.py` acepta bloques `sql` sin `tabla` en la semilla (`b.get("tabla")`) | exit 0 | `python3 scripts/verificar_seguridad.py` | HECHO |
 | H6.S1.M2 | PR a `dev` con CI verde | checks verdes | GitHub checks | HECHO |
 
 ## Riesgos y bloqueos previstos

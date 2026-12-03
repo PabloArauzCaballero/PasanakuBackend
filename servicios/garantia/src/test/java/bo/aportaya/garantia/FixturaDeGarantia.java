@@ -199,9 +199,9 @@ class FixturaDeGarantia {
                 """
                 INSERT INTO garantia.movimiento_fondo
                     (id, fondo_id, tipo, monto, saldo_resultante, referencia_tipo, referencia_id,
-                     descripcion, fecha)
+                     descripcion, fecha, clave_idempotencia)
                 VALUES (gen_random_uuid(), ?, 'APORTE_PERIODICO', ?, ?, 'PARTICIPANTE', ?,
-                        'Aporte al fondo', now())
+                        'Aporte al fondo', now(), 'fixtura-aporte-' || gen_random_uuid())
                 """,
                 fondoId,
                 new BigDecimal(monto),

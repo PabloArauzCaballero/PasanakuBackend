@@ -1,0 +1,36 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU14ContraAsientoTest'   # ANTES del fix (HEAD 845f4682 + solo la prueba nueva). Rol: SET LOCAL ROLE svc_nucleo_financiero
+BUILD FAILED in 1m 5s
+CU14ContraAsientoTest: tests=5 failures=5 errors=0 skipped=0
+   FAIL · Dadas dos personas que autorizan el mismo reverso a la vez · Cuando las dos autorizaciones llegan juntas · Entonces una lo ejecuta, la otra se rechaza y queda un solo contra-asiento
+   FAIL · Dada una transferencia entre billeteras sin asiento en el mayor · Cuando se reversa · Entonces el espejo se escribe y no se inventa ningún asiento
+   FAIL · rechaza por R-AUD-15: un segundo contra-asiento del mismo asiento lo rechaza la base, aunque no pase por CU-14
+   FAIL · Dado un aporte con su asiento en el mayor · Cuando otra persona autoriza su reverso · Entonces el espejo en billetera y el contra-asiento en el mayor se escriben juntos y los dos libros cuadran
+   FAIL · Dado un reverso ya ejecutado · Cuando se autoriza otra vez o se pide de nuevo · Entonces se rechaza y el mayor sigue con un solo contra-asiento
+TOTAL tests=5 fallidos=5
+
+--- causa de cada FAIL (assert literal)
+            org.postgresql.util.PSQLException: ERROR: R-BIL-01: transacción bff55109-1f2a-402c-8624-afe4f3ffe0f9 sin movimientos
+        org.postgresql.util.PSQLException: ERROR: R-BIL-01: transacción b88b4d08-38c4-45cd-ab1b-5bc56853cbae sin movimientos
+        org.postgresql.util.PSQLException: ERROR: R-BIL-01: transacción df7d74d9-48a2-48fb-a742-80096e7f20cd sin movimientos
+        org.postgresql.util.PSQLException: ERROR: R-BIL-01: transacción 26154a7f-eb42-4045-99c4-4d1978df8aa4 sin movimientos
+        org.postgresql.util.PSQLException: ERROR: R-BIL-01: transacción 76a86155-5600-4ec8-b6d7-6f96948e37e9 sin movimientos
+
+=== Corrida 2 (tras clasificar TEST_BUG: contexto PARTICIPANTE -> operador BACKOFFICE, como el token real de REVERSO_AUTORIZAR). Sigue SIN el fix.
+BUILD FAILED in 19s
+CU14ContraAsientoTest: tests=5 failures=4 errors=0 skipped=0
+   FAIL · Dadas dos personas que autorizan el mismo reverso a la vez · Cuando las dos autorizaciones llegan juntas · Entonces una lo ejecuta, la otra se rechaza y queda un solo contra-asiento
+   PASS · Dada una transferencia entre billeteras sin asiento en el mayor · Cuando se reversa · Entonces el espejo se escribe y no se inventa ningún asiento
+   FAIL · rechaza por R-AUD-15: un segundo contra-asiento del mismo asiento lo rechaza la base, aunque no pase por CU-14
+   FAIL · Dado un aporte con su asiento en el mayor · Cuando otra persona autoriza su reverso · Entonces el espejo en billetera y el contra-asiento en el mayor se escriben juntos y los dos libros cuadran
+   FAIL · Dado un reverso ya ejecutado · Cuando se autoriza otra vez o se pide de nuevo · Entonces se rechaza y el mayor sigue con un solo contra-asiento
+TOTAL tests=5 fallidos=4
+
+--- causa de cada FAIL (assert literal)
+* Dadas dos personas que autorizan el mismo reverso a la vez · Cuando la
+    java.lang.AssertionError: / Expected size: 1 but was: 0 in: / []
+* rechaza por R-AUD-15: un segundo contra-asiento del mismo asiento lo r
+    java.lang.AssertionError: / Expecting actual: / "" / to contain:
+* Dado un aporte con su asiento en el mayor · Cuando otra persona autori
+    java.lang.AssertionError: / Expected size: 1 but was: 0 in: / []
+* Dado un reverso ya ejecutado · Cuando se autoriza otra vez o se pide d
+    java.lang.AssertionError: / Expected size: 1 but was: 0 in: / []

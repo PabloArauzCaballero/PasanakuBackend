@@ -1,6 +1,6 @@
 # Reporte — Lote H: pendientes de la app móvil
 
-> **AVANCE: 4 / 7 — 57,1 %.** (A MEDIAS cuentan como no hechas: H1.S1.M1 y H1.S4.M1; H1.S5.M1 pendiente de CI.)
+> **AVANCE: 5 / 7 — 71,4 %.**
 
 - Fecha: 2026-11-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/gu-h-pendientes-app` → PR a `dev`
 - Peldaño de evidencia: tour y errores `TESTED` (tests dirigidos); firma de release `WRITTEN`; grupos/detalle `DISCOVERED`.
@@ -52,3 +52,7 @@ Si el workflow de producción no existe aún, el release firmado depende de que 
 - RESPALDO-003: texto describe el objetivo de CU-23 (cobertura aún «pendiente de implementar»); si se prefiere, se puede quitar la promesa de cobertura. Fuente: `docs/CasosDeUso/CU-23…md`, `CU-22…md`.
 - APROB-001: se conservan ambos códigos mientras el servidor los emite (`application.yml:78`, tests de grupos); se retiran con F2.L3.M10.
 - `hostDeLaAppWeb` obligatorio en release: fuera de alcance.
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+H1.S5.M1 pasa a HECHO: #521 mergeado 2026-11-25 con CI de `7de86687d` ([run 45638791107](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/45638791107)) «Frontend — Flutter y Angular» y corredores success. H1.S1.M1 (firma de release sin secretos) y H1.S4.M1 (matriz de capturas de grupos/detalle) siguen A MEDIAS; registradas como F-02 y F-01 en `docs/trabajo/2026-12-01-mvp-ciclo-central/INVENTARIO.md` (F-01 asignada a EJEC-3; F-02 necesita Android SDK).

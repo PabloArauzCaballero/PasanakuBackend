@@ -198,4 +198,36 @@ class ComisionesControllerWebTest {
                 .andExpect(status().isForbidden());
         verifyNoInteractions(cu33);
     }
+
+    @Test
+    @DisplayName("CU-33 · REV1-R2-01 · el rol del token (RESPONSABLE_RIESGOS, el que tiene REVERSO_AUTORIZAR) llega"
+            + " intacto al ContextoSesion del caso de uso: de ahi sale app.rol")
+    void elRolDelTokenLlegaAlCasoDeUso() throws Exception {
+        // El Jwt lo arma spring-security-test (sin firma) pero recorre el conversor y SesionDeLaPeticion reales. Que
+        // ese rol fije app.rol y que con el la devolucion emita su nota lo prueba CU33RolRealTest contra PostgreSQL
+        // con svc_tarifas.
+        var nota = UUID.randomUUID();
+        when(cu33.devolver(any(), any()))
+                .thenReturn(new CU33DevolverComision.SalidaDevolucion(
+                        UUID.randomUUID(), nota, "CUF-PRUEBA", true, Dinero.de("0.00", Moneda.BOB)));
+
+        mvc.perform(post("/comisiones/{id}/devoluciones", DEVENGO)
+                        .with(Sesiones.como("RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR"))
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                """
+                                {"motivo":"RECLAMO_PROCEDENTE","detalle":"Reclamo procedente",
+                                 "monto":{"monto":"18.00","moneda":"BOB"},"forma":"ABONO_BILLETERA",
+                                 "autorizadaPor":"%s"}
+                                """
+                                        .formatted(Sesiones.USUARIO)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.notaCreditoId").value(nota.toString()));
+
+        var ctx = ArgumentCaptor.forClass(bo.aportaya.plataforma.dominio.ContextoSesion.class);
+        verify(cu33).devolver(any(), ctx.capture());
+        org.assertj.core.api.Assertions.assertThat(ctx.getValue().rol()).isEqualTo("RESPONSABLE_RIESGOS");
+        org.assertj.core.api.Assertions.assertThat(ctx.getValue().usuarioId()).isEqualTo(Sesiones.USUARIO);
+    }
 }

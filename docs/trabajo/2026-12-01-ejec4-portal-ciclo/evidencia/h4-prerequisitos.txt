@@ -1,0 +1,8 @@
+$ yarn workspace @aportaya/tokens build
+generado/tokens.dart · 549 lineas
+vectores/monto.json · 5006 casos
+EXIT=0
+$ node packages/simulado/scripts/contratos-a-json.mjs
+contratos convertidos desde /home/user/PasanakuBackend: aportes (16 rutas) · auditoria (22 rutas) · cumplimiento (23 rutas) · entregas (18 rutas) · erp (20 
+$ ls clientes/angular  (generados con ./gradlew :servicios:<svc>:generarClienteAngular, 15 servicios, EXIT=0 en gradle-clientes2)
+aportes auditoria cumplimiento entregas erp garantia grupos identidad inversiones notificaciones nucleo-financiero organizador publicidad tarifas transparencia 
