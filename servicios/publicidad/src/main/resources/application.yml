@@ -19,6 +19,29 @@ spring:
 
 aportaya:
   esquema: publicidad
+  servicios:
+    # H4.S5.M3: el estado del organizador lo da su dueno por contrato (regla 98.1.1).
+    organizador: ${URL_ORGANIZADOR:http://organizador:8080}
+    # Donde publicidad entra con su cuenta de servicio (ADR-024, unico emisor).
+    identidad: ${URL_IDENTIDAD:http://identidad:8080}
+  resiliencia:
+    # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
+    # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md), los mismos de garantia.
+    circuito:
+      ventana: 10                   # llamadas que se miran, y minimo para juzgar
+      umbral-de-fallos: 50          # % de fallos (red, timeout, 5xx, cuerpo ilegible) que lo abre
+      espera-abierto: PT30S         # cuanto se deja de llamar antes de probar
+      llamadas-de-prueba: 3         # llamadas de prueba en semiabierto
+  publicidad:
+    organizadores:
+      timeout: PT3S
+      # Identidad de SERVICIO con que publicidad pregunta por un organizador (rol SERVICIO_PUBLICIDAD, regla 98.6).
+      # Vacia = sin credencial: no se da de alta a un organizador ni se modera su pieza (falla cerrado). A medias el
+      # servicio NO arranca. El vacio es la ausencia de credencial, no un secreto por omision (regla 90.3.4).
+      cuenta-servicio:
+        telefono: ${PUBLICIDAD_SERVICIO_TELEFONO:}
+        clave: ${PUBLICIDAD_SERVICIO_CLAVE:}
+        factor-totp-semilla: ${PUBLICIDAD_SERVICIO_TOTP_SEMILLA:}
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:
