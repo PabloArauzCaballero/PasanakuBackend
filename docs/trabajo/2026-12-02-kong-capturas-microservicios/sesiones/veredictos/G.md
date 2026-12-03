@@ -182,7 +182,7 @@ subject de prueba `prueba-revg.aportes.periodo_recaudado-value` borrado (soft + 
 | Alcance | PASS | `git diff --name-only 012946ead HEAD` · `-- servicios plataforma apps \| wc -l` · binarios agregados · patrones de secreto en líneas `+` | 224 `contratos/esquemas-eventos/` + `base.yml`, `infra.yml`, ADR-064, `_Arquitectura.md`, `planes/00 Plan maestro.md`, `scripts/registrar_esquemas.py`, 17 en `docs/trabajo/…` (evidencia, inventario, entregas, pedidos, veredictos) · `0` · `0` · `0` | Nada en `servicios/` ni `comun-mensajeria`. |
 | Lockfiles | PASS | blob de cada lockfile versionado HEAD vs `origin/claude/nice-mayer-29szbv` | `lockfiles=19 diferentes=0` | |
 | Bóveda | PASS | `python3 scripts/verificar_boveda.py` | `TODO OK` rc=0 | |
-| CI del head `355147763` | ver nota | `gh api repos/…/commits/<head>/check-runs` | 12 `success`, 1 `skipped` (`Punta a punta financiero`); `Los cinco corredores` y `Frontend — Flutter y Angular` todavía `in_progress` al escribir (se completa en el próximo commit) | |
+| CI del head `355147763` | ver nota | `gh api repos/…/commits/<head>/check-runs` | 13 `success` (incluidos los dos OSV, Trivy, bóveda, contratos, PostgreSQL real, bootJar/docker) · 1 `skipped` (`Punta a punta financiero`) · **6 `cancelled`** (`Los cinco corredores`, `Frontend — Flutter y Angular`, `App — goldens`, `navegación iOS`, `Release iOS`, `Punta a punta — solo en main`): `completed_at` 15:09:48Z, 29 s después del push del veredicto (15:09:19Z) que abrió la corrida nueva → cancelados por concurrencia, no por fallo · 0 `failure` | Sin rojo en el head del ejecutor, pero **los 2 jobs largos no tienen conclusión** sobre `355147763`: se juzgan en la corrida del head nuevo (solo cambia este archivo). |
 
 ## Qué destraba el PASS (ronda 4)
 
