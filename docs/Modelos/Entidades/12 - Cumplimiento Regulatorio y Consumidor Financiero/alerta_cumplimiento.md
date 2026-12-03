@@ -1,10 +1,10 @@
 ---
 tags:
   - entidad
-  - modulo/09-auditoria-reportes-y-cumplimiento
+  - modulo/12-cumplimiento-regulatorio-y-consumidor-financiero
 tabla: alerta_cumplimiento
 clase: AlertaCumplimiento
-modulo: "09 — Auditoría, Reportes y Cumplimiento"
+modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 clave_primaria: [id]
 columnas: 15
 fk_salientes: 5
@@ -14,7 +14,7 @@ append_only: false
 
 # `alerta_cumplimiento`
 
-> Módulo [[09_auditoria_reportes|09 — Auditoría, Reportes y Cumplimiento]] · clase `AlertaCumplimiento`
+> Módulo [[12_cumplimiento_asfi|12 — Cumplimiento Regulatorio y Consumidor Financiero]] · clase `AlertaCumplimiento`
 
 ## Columnas
 
@@ -42,8 +42,8 @@ append_only: false
 | --- | --- | :-: | :-: | --- |
 | `analista_id` | [[usuario]] | ↗ 01 | sí | [[alerta_cumplimiento.analista_id → usuario]] |
 | `grupo_id` | [[grupo]] | ↗ 02 | sí | [[alerta_cumplimiento.grupo_id → grupo]] |
-| `regla_id` | [[regla_cumplimiento]] | 09 | no | [[alerta_cumplimiento.regla_id → regla_cumplimiento]] |
-| `reporte_sospechoso_id` | [[reporte_operacion_sospechosa]] | 09 | sí | [[alerta_cumplimiento.reporte_sospechoso_id → reporte_operacion_sospechosa]] |
+| `regla_id` | [[regla_cumplimiento]] | 12 | no | [[alerta_cumplimiento.regla_id → regla_cumplimiento]] |
+| `reporte_sospechoso_id` | [[reporte_operacion_sospechosa]] | 12 | sí | [[alerta_cumplimiento.reporte_sospechoso_id → reporte_operacion_sospechosa]] |
 | `usuario_id` | [[usuario]] | ↗ 01 | no | [[alerta_cumplimiento.usuario_id → usuario]] |
 
 ## Entidades vecinas
@@ -60,6 +60,6 @@ append_only: false
 
 ## Ver también
 
-- Justificación de negocio: [[09_auditoria_reportes]]
-- Diagramas: `docs/entidades/09_auditoria_reportes.puml`
+- Justificación de negocio: [[12_cumplimiento_asfi]]
+- Diagramas: `docs/entidades/12_cumplimiento_asfi.puml`
 - Índice: [[_Entidades]] · [[Index]]

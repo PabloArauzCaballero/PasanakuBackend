@@ -9,31 +9,6 @@
 -- saltear si ya está— es lo que hace que un ON DELETE cambiado en el
 -- modelo quede corregido al reaplicar.
 
-ALTER TABLE auditoria.alerta_cumplimiento DROP CONSTRAINT IF EXISTS fk_alerta_cumplimiento_analista_id;
-ALTER TABLE auditoria.alerta_cumplimiento
-  ADD CONSTRAINT fk_alerta_cumplimiento_analista_id
-  FOREIGN KEY (analista_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE auditoria.alerta_cumplimiento DROP CONSTRAINT IF EXISTS fk_alerta_cumplimiento_grupo_id;
-ALTER TABLE auditoria.alerta_cumplimiento
-  ADD CONSTRAINT fk_alerta_cumplimiento_grupo_id
-  FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE auditoria.alerta_cumplimiento DROP CONSTRAINT IF EXISTS fk_alerta_cumplimiento_regla_id;
-ALTER TABLE auditoria.alerta_cumplimiento
-  ADD CONSTRAINT fk_alerta_cumplimiento_regla_id
-  FOREIGN KEY (regla_id) REFERENCES auditoria.regla_cumplimiento (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE auditoria.alerta_cumplimiento DROP CONSTRAINT IF EXISTS fk_alerta_cumplimiento_reporte_sospechoso_id;
-ALTER TABLE auditoria.alerta_cumplimiento
-  ADD CONSTRAINT fk_alerta_cumplimiento_reporte_sospechoso_id
-  FOREIGN KEY (reporte_sospechoso_id) REFERENCES auditoria.reporte_operacion_sospechosa (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE auditoria.alerta_cumplimiento DROP CONSTRAINT IF EXISTS fk_alerta_cumplimiento_usuario_id;
-ALTER TABLE auditoria.alerta_cumplimiento
-  ADD CONSTRAINT fk_alerta_cumplimiento_usuario_id
-  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
 ALTER TABLE comun.bitacora_evento DROP CONSTRAINT IF EXISTS fk_bitacora_evento_actor_usuario_id;
 ALTER TABLE comun.bitacora_evento
   ADD CONSTRAINT fk_bitacora_evento_actor_usuario_id
@@ -48,21 +23,6 @@ ALTER TABLE comun.bitacora_evento DROP CONSTRAINT IF EXISTS fk_bitacora_evento_s
 ALTER TABLE comun.bitacora_evento
   ADD CONSTRAINT fk_bitacora_evento_suplantando_a_usuario_id
   FOREIGN KEY (suplantando_a_usuario_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE auditoria.coincidencia_lista DROP CONSTRAINT IF EXISTS fk_coincidencia_lista_lista_id;
-ALTER TABLE auditoria.coincidencia_lista
-  ADD CONSTRAINT fk_coincidencia_lista_lista_id
-  FOREIGN KEY (lista_id) REFERENCES auditoria.lista_restrictiva_externa (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE auditoria.coincidencia_lista DROP CONSTRAINT IF EXISTS fk_coincidencia_lista_revisada_por;
-ALTER TABLE auditoria.coincidencia_lista
-  ADD CONSTRAINT fk_coincidencia_lista_revisada_por
-  FOREIGN KEY (revisada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE auditoria.coincidencia_lista DROP CONSTRAINT IF EXISTS fk_coincidencia_lista_usuario_id;
-ALTER TABLE auditoria.coincidencia_lista
-  ADD CONSTRAINT fk_coincidencia_lista_usuario_id
-  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE auditoria.ejecucion_reporte DROP CONSTRAINT IF EXISTS fk_ejecucion_reporte_definicion_id;
 ALTER TABLE auditoria.ejecucion_reporte
@@ -118,16 +78,6 @@ ALTER TABLE comun.registro_acceso_datos DROP CONSTRAINT IF EXISTS fk_registro_ac
 ALTER TABLE comun.registro_acceso_datos
   ADD CONSTRAINT fk_registro_acceso_datos_usuario_consultor_id
   FOREIGN KEY (usuario_consultor_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE auditoria.reporte_operacion_sospechosa DROP CONSTRAINT IF EXISTS fk_reporte_operacion_sospechosa_aprobado_por;
-ALTER TABLE auditoria.reporte_operacion_sospechosa
-  ADD CONSTRAINT fk_reporte_operacion_sospechosa_aprobado_por
-  FOREIGN KEY (aprobado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE auditoria.reporte_operacion_sospechosa DROP CONSTRAINT IF EXISTS fk_reporte_operacion_sospechosa_usuario_id;
-ALTER TABLE auditoria.reporte_operacion_sospechosa
-  ADD CONSTRAINT fk_reporte_operacion_sospechosa_usuario_id
-  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE auditoria.solicitud_datos_personales DROP CONSTRAINT IF EXISTS fk_solicitud_datos_personales_atendida_por;
 ALTER TABLE auditoria.solicitud_datos_personales

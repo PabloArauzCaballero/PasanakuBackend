@@ -163,7 +163,8 @@ POR_MODULO = {
     # F3.S8.M2 · el registro de parámetros financieros vive en tarifas (módulo 11); mismo mapa que modelo.py.
     ("11", "parametro_id"): "parametro_financiero",
     ("04", "regla_id"): "regla_entrega", ("07", "regla_id"): "regla_automatizacion",
-    ("09", "regla_id"): "regla_cumplimiento",
+    # H4.S5.M6: alerta_cumplimiento se mudo del modulo 09 al 12 (esquema `cumplimiento`).
+    ("12", "regla_id"): "regla_cumplimiento",
     ("05", "evento_id"): "evento_notificable",
     ("08", "politica_id"): "politica_sancion",
     ("13", "plantilla_id"): "asiento_plantilla",

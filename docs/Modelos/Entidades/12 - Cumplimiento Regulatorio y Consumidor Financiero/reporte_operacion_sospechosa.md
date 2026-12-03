@@ -1,10 +1,10 @@
 ---
 tags:
   - entidad
-  - modulo/09-auditoria-reportes-y-cumplimiento
+  - modulo/12-cumplimiento-regulatorio-y-consumidor-financiero
 tabla: reporte_operacion_sospechosa
 clase: ReporteOperacionSospechosa
-modulo: "09 — Auditoría, Reportes y Cumplimiento"
+modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 clave_primaria: [id]
 columnas: 10
 fk_salientes: 2
@@ -14,7 +14,7 @@ append_only: false
 
 # `reporte_operacion_sospechosa`
 
-> Módulo [[09_auditoria_reportes|09 — Auditoría, Reportes y Cumplimiento]] · clase `ReporteOperacionSospechosa`
+> Módulo [[12_cumplimiento_asfi|12 — Cumplimiento Regulatorio y Consumidor Financiero]] · clase `ReporteOperacionSospechosa`
 
 ## Columnas
 
@@ -42,8 +42,8 @@ append_only: false
 
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
-| [[alerta_cumplimiento]] | `reporte_sospechoso_id` | 09 | [[alerta_cumplimiento.reporte_sospechoso_id → reporte_operacion_sospechosa]] |
-| [[caso_investigacion_lft]] | `reporte_operacion_sospechosa_id` | ↗ 12 | [[caso_investigacion_lft.reporte_operacion_sospechosa_id → reporte_operacion_sospechosa]] |
+| [[alerta_cumplimiento]] | `reporte_sospechoso_id` | 12 | [[alerta_cumplimiento.reporte_sospechoso_id → reporte_operacion_sospechosa]] |
+| [[caso_investigacion_lft]] | `reporte_operacion_sospechosa_id` | 12 | [[caso_investigacion_lft.reporte_operacion_sospechosa_id → reporte_operacion_sospechosa]] |
 
 ## Entidades vecinas
 
@@ -51,6 +51,6 @@ append_only: false
 
 ## Ver también
 
-- Justificación de negocio: [[09_auditoria_reportes]]
-- Diagramas: `docs/entidades/09_auditoria_reportes.puml`
+- Justificación de negocio: [[12_cumplimiento_asfi]]
+- Diagramas: `docs/entidades/12_cumplimiento_asfi.puml`
 - Índice: [[_Entidades]] · [[Index]]

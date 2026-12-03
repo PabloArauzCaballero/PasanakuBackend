@@ -1,0 +1,55 @@
+# H4.S5.M6.c — migrate: copia idempotente auditoria.* -> cumplimiento.* (PostgreSQL 16.15 local, efímero, puerto 5433)
+# Datos: semillas mínimas + semillas dev (sintéticas) del árbol de origin/dev, más 1 alerta sintética y 1 caso LFT
+# enlazado al ROS de dev. Sin PII: solo UUID y conteos.
+
+## Antes: base con el esquema de origin/dev (fc627d869)
+$ (cd <worktree origin/dev>/sql && psql -f aplicar.sql) ; psql -f sql/60_semillas/sembrar.sql ; psql -f sql/61_dev/sembrar_dev.sql   → exit 0 / 0 / 0
+Conteos antes (auditoria.*): regla=11 lista=5 ros=1 alerta=1 coinc=1 · casos_con_ros=1 · to_regclass(cumplimiento.regla_cumplimiento)=NULL
+
+## Aplicar esta rama, 1.ª corrida
+$ cd sql && psql -v ON_ERROR_STOP=1 -f aplicar.sql   → exit=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 regla_cumplimiento: origen=11 destino_antes=0 copiadas=11 destino_despues=11 faltan=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 lista_restrictiva_externa: origen=5 destino_antes=0 copiadas=5 destino_despues=5 faltan=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 reporte_operacion_sospechosa: origen=1 destino_antes=0 copiadas=1 destino_despues=1 faltan=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 alerta_cumplimiento: origen=1 destino_antes=0 copiadas=1 destino_despues=1 faltan=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 coincidencia_lista: origen=1 destino_antes=0 copiadas=1 destino_despues=1 faltan=0
+
+## Aplicar esta rama, 2.ª corrida (idempotencia)
+$ cd sql && psql -v ON_ERROR_STOP=1 -f aplicar.sql   → exit=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 regla_cumplimiento: origen=11 destino_antes=11 copiadas=0 destino_despues=11 faltan=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 lista_restrictiva_externa: origen=5 destino_antes=5 copiadas=0 destino_despues=5 faltan=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 reporte_operacion_sospechosa: origen=1 destino_antes=1 copiadas=0 destino_despues=1 faltan=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 alerta_cumplimiento: origen=1 destino_antes=1 copiadas=0 destino_despues=1 faltan=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 coincidencia_lista: origen=1 destino_antes=1 copiadas=0 destino_despues=1 faltan=0
+
+## Consultas de verificación (regla 97.7.4)
+filas distintas (EXCEPT en ambos sentidos) regla = 0
+filas distintas (EXCEPT en ambos sentidos) lista = 0
+filas distintas (EXCEPT en ambos sentidos) ros = 0
+filas distintas (EXCEPT en ambos sentidos) alerta = 0
+filas distintas (EXCEPT en ambos sentidos) coinc = 0
+huérfanos alerta->regla: 0
+huérfanos coinc->lista: 0
+casos LFT con ROS en cumplimiento: 1
+FK fk_alerta_cumplimiento_regla_id en auditoria.alerta_cumplimiento -> auditoria.regla_cumplimiento
+FK fk_alerta_cumplimiento_reporte_sospechoso_id en auditoria.alerta_cumplimiento -> auditoria.reporte_operacion_sospechosa
+FK fk_coincidencia_lista_lista_id en auditoria.coincidencia_lista -> auditoria.lista_restrictiva_externa
+FK fk_alerta_cumplimiento_regla_id en cumplimiento.alerta_cumplimiento -> cumplimiento.regla_cumplimiento
+FK fk_alerta_cumplimiento_reporte_sospechoso_id en cumplimiento.alerta_cumplimiento -> cumplimiento.reporte_operacion_sospechosa
+FK fk_caso_investigacion_lft_reporte_operacion_sospechosa_id en cumplimiento.caso_investigacion_lft -> cumplimiento.reporte_operacion_sospechosa
+FK fk_coincidencia_lista_lista_id en cumplimiento.coincidencia_lista -> cumplimiento.lista_restrictiva_externa
+permiso auditoria.alerta_cumplimiento: svc_auditoria SELECT=true · svc_cumplimiento SELECT,INSERT=false
+permiso cumplimiento.alerta_cumplimiento: svc_auditoria SELECT=false · svc_cumplimiento SELECT,INSERT=true
+permiso cumplimiento.regla_cumplimiento: svc_auditoria SELECT=false · svc_cumplimiento SELECT,INSERT=true
+permiso cumplimiento.reporte_operacion_sospechosa: svc_auditoria SELECT=false · svc_cumplimiento SELECT,INSERT=true
+permiso cumplimiento.lista_restrictiva_externa: svc_auditoria SELECT=false · svc_cumplimiento SELECT,INSERT=true
+permiso cumplimiento.coincidencia_lista: svc_auditoria SELECT=false · svc_cumplimiento SELECT,INSERT=true
+
+Lectura: las FK viejas siguen sobre las tablas de auditoria (se van con el contract); las nuevas apuntan a cumplimiento.
+svc_auditoria no ve las nuevas; svc_cumplimiento sí (permisos por esquema del generador, 02_esquemas/03_permisos).
+
+## Hallazgo que abre H4.S5.M6.d (ventana expand→contract)
+RLS auditoria.lista_restrictiva_externa forzada=true politicas=1
+RLS cumplimiento.lista_restrictiva_externa forzada=false politicas=0
+→ restricciones.sql nombra lista_restrictiva_externa SIN esquema (search_path: auditoria antes que cumplimiento):
+  con las dos copias vivas, la política reservada cae en la vieja y la nueva queda sin RLS.
