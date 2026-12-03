@@ -42,6 +42,34 @@ class BarraPestanas extends StatefulWidget {
   State<BarraPestanas> createState() => _BarraPestanasState();
 }
 
+/// UX-M-14: con texto grande, las etiquetas crecen todas por igual hasta donde la
+/// más larga («Movimientos») entra en su columna. Antes cada una se achicaba sola
+/// con `FittedBox` y al 200 % quedaban de tamaños distintos en la misma barra.
+double escalaDeEtiquetasDePestanas({
+  required List<String> textos,
+  required double anchoDeColumna,
+  required TextDirection direccion,
+}) {
+  var limite = double.infinity;
+  for (final texto in textos) {
+    final medida = TextPainter(
+      text: TextSpan(
+        text: texto,
+        style: Tipo.pestana.copyWith(fontWeight: FontWeight.w600),
+      ),
+      textDirection: direccion,
+      maxLines: 1,
+    )..layout();
+    if (medida.width > 0) {
+      limite = limite < anchoDeColumna / medida.width
+          ? limite
+          : anchoDeColumna / medida.width;
+    }
+    medida.dispose();
+  }
+  return limite < 1 ? 1 : limite;
+}
+
 class _BarraPestanasState extends State<BarraPestanas>
     with SingleTickerProviderStateMixin {
   /// La posición de la píldora, en **casilleros** (0 = el primero): una sola píldora que se
@@ -86,6 +114,25 @@ class _BarraPestanasState extends State<BarraPestanas>
 
   @override
   Widget build(BuildContext context) {
+    final casilleros =
+        widget.destinos.length + (widget.central == null ? 0 : 1);
+    return LayoutBuilder(
+      builder: (context, limites) {
+        if (!limites.hasBoundedWidth) return _barra(context);
+        final escala = escalaDeEtiquetasDePestanas(
+          textos: [for (final d in widget.destinos) d.texto],
+          anchoDeColumna: (limites.maxWidth - Espacio.s3 * 2) / casilleros,
+          direccion: Directionality.of(context),
+        );
+        return MediaQuery.withClampedTextScaling(
+          maxScaleFactor: escala,
+          child: Builder(builder: _barra),
+        );
+      },
+    );
+  }
+
+  Widget _barra(BuildContext context) {
     final t = Tokens.of(context);
     final destinos = widget.destinos;
     final central = widget.central;

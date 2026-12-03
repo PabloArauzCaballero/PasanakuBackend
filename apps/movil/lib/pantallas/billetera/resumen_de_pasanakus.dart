@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/texto_grande.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
@@ -83,24 +84,34 @@ class _Resumen extends ConsumerWidget {
       }
     }
     if (avisos.isEmpty) {
+      final resumen = Text(
+        sinDato
+            ? TextosBilletera.estasEnGrupos(grupos.length)
+            : TextosBilletera.todoAlDia(grupos.length),
+        style: Tipo.cuerpo.copyWith(color: t.text),
+      );
+      final verMisGrupos = Boton(
+        texto: TextosBilletera.verMisGrupos,
+        variante: BotonVariante.enlace,
+        onPressed: () => context.go('/pasanaku'),
+      );
       return Panel(
-        hijo: Row(
-          children: [
-            Expanded(
-              child: Text(
-                sinDato
-                    ? TextosBilletera.estasEnGrupos(grupos.length)
-                    : TextosBilletera.todoAlDia(grupos.length),
-                style: Tipo.cuerpo.copyWith(color: t.text),
+        // UX-M-14: con texto grande, el enlace al lado dejaba el resumen en una
+        // rendija y lo partía a mitad de palabra («Está / s en / 1 gr / upo»).
+        hijo: esTextoGrande(context)
+            ? SizedBox(
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [resumen, verMisGrupos],
+                ),
+              )
+            : Row(
+                children: [
+                  Expanded(child: resumen),
+                  verMisGrupos,
+                ],
               ),
-            ),
-            Boton(
-              texto: TextosBilletera.verMisGrupos,
-              variante: BotonVariante.enlace,
-              onPressed: () => context.go('/pasanaku'),
-            ),
-          ],
-        ),
       );
     }
     return Column(

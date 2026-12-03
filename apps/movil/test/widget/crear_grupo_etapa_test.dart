@@ -219,10 +219,13 @@ void main() {
 
     await tester.drag(lista, const Offset(0, 3000));
     await tester.pumpAndSettle();
+    // EJEC-3z2 (H12.S3.M5): `CuerpoConPie` ya no usa lista perezosa, así que el
+    // selector fuera de pantalla sigue montado (antes se desmontaba y este caso lo
+    // forzaba). Se fija esa garantía; el requisito (la etapa sobrevive) va abajo.
     expect(
       find.textContaining('Solo pueden entrar', skipOffstage: false),
-      findsNothing,
-      reason: 'el caso exige que el selector se haya desmontado',
+      findsOneWidget,
+      reason: 'el selector fuera de pantalla sigue montado (95.3.3)',
     );
 
     await _completarYCrear(tester);

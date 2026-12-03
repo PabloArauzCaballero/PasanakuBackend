@@ -1,4 +1,5 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
+import 'package:aportaya_diseno/atomos/texto_grande.dart';
 import 'package:aportaya_diseno/atomos/chip_estado.dart';
 import 'package:aportaya_diseno/atomos/colores_de_turno.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
@@ -48,6 +49,23 @@ class TarjetaDeIntegrante extends StatelessWidget {
     final t = Tokens.of(context);
     final turno = integrante.turno;
     final etapa = integrante.etapa;
+    // El turno (o el estado) a la derecha; con texto grande va debajo del nombre
+    // (UX-M-14): al lado le dejaba al nombre un tercio de la tarjeta («Inte…»).
+    final apilado = esTextoGrande(context);
+    final Widget? marca = turno != null
+        ? ExcludeSemantics(child: _Turno(numero: turno))
+        : (!_libre
+              ? ExcludeSemantics(
+                  child: ChipEstado(
+                    texto: _estado,
+                    tono:
+                        integrante.estado ==
+                            IntegranteDelGrupoEstadoEnum.FIRMADO
+                        ? Tono.ok
+                        : Tono.aviso,
+                  ),
+                )
+              : null);
     return Tarjeta(
       etiqueta: _libre
           ? '${TextosDetalleDelGrupo.cupo(integrante.numero)}, ${TextosDetalleDelGrupo.cupoLibre}'
@@ -82,7 +100,7 @@ class TarjetaDeIntegrante extends StatelessWidget {
                     style: Tipo.titulo3.copyWith(
                       color: _libre ? t.text3 : t.text,
                     ),
-                    maxLines: 1,
+                    maxLines: apilado ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -102,20 +120,14 @@ class TarjetaDeIntegrante extends StatelessWidget {
                     orden: ordenDeEtapa,
                   ),
                 ],
+                if (apilado && marca != null) ...[
+                  const SizedBox(height: Espacio.s1),
+                  marca,
+                ],
               ],
             ),
           ),
-          if (turno != null)
-            ExcludeSemantics(child: _Turno(numero: turno))
-          else if (!_libre)
-            ExcludeSemantics(
-              child: ChipEstado(
-                texto: _estado,
-                tono: integrante.estado == IntegranteDelGrupoEstadoEnum.FIRMADO
-                    ? Tono.ok
-                    : Tono.aviso,
-              ),
-            ),
+          if (!apilado && marca != null) marca,
         ],
       ),
     );
