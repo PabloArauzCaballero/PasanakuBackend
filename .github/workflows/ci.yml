@@ -1070,7 +1070,6 @@ jobs:
           name: sbom-${{ github.sha }}
           path: |
             servicios/*/build/reports/sbom/*-bom.json
-            plataforma/gateway/build/reports/sbom/*-bom.json
           if-no-files-found: error
 
   # 19c · dependencias vulnerables. Job aparte porque el workflow reusable de
