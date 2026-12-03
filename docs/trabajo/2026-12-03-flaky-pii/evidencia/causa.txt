@@ -1,0 +1,4 @@
+Simulacion (python, mismo regex que los tests) N=200000 por caso
+aportes fila 3 UUID / '437': aserción vieja falla 5220/200000 = 2.61 %  · aserción nueva falla 0/200000
+aportes fila 3 UUID / '400': aserción vieja falla 5187/200000 = 2.59 %  · aserción nueva falla 0/200000
+grupos snapshot:sha256 / '512': aserción vieja falla 3006/200000 = 1.50 %  · aserción nueva falla 0/200000

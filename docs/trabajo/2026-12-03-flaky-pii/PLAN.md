@@ -47,7 +47,7 @@ inyectado → rojo con `AssertionError`).
 ### H1.S2 — grupos
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Helper + aserción nueva en CU137DesempateSorteadoTest y test de causa | digest fijo con "512" no rompe; "512.75" inyectado sí | `./gradlew :servicios:grupos:test --tests '*CU137DesempateSorteadoTest' --rerun-tasks` verde | TODO |
+| H1.S2.M1 | Helper + aserción nueva en CU137DesempateSorteadoTest y test de causa | digest fijo con "512" no rompe; "512.75" inyectado sí | `./gradlew :servicios:grupos:test --tests '*CU137DesempateSorteadoTest' --rerun-tasks` verde | HECHO (evidencia/grupos-dirigido.txt: 8/8, corredor `integrationTest`) |
 
 ### H1.S3 — verificación
 | ID | Microtarea | CA (binario) | DoD | Estado |
