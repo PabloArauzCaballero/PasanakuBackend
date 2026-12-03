@@ -2,8 +2,6 @@ package bo.aportaya.transparencia;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.transparencia.infraestructura.SnapshotRepositorio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -57,16 +55,8 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
         UUID titular = fixtura.usuario();
         UUID foto = fotoDe(titular);
 
-        Optional<Map<String, String>> visto = comoParticipante(
-                titular,
-                () -> snapshots.disponiblesDelTitular(
-                        dsl,
-                        foto,
-                        // REV-6 R6-02: el repositorio recibe la SESION del titular, no un identificador suelto.
-                        ContextoSesion.de(
-                                titular,
-                                "PARTICIPANTE",
-                                new Traza(UUID.randomUUID().toString()))));
+        Optional<Map<String, String>> visto =
+                comoParticipante(titular, () -> snapshots.disponiblesDelTitular(dsl, foto, contextoDe(titular)));
 
         assertThat(visto).isPresent();
         assertThat(visto.get()).containsEntry("puntualidad", "0.90");
