@@ -77,7 +77,7 @@
 | H0.S1.M1 | Escribir este PLAN.md | Existe con las tres capas | `python .claude/hooks/plan_status.py` lista este plan | HECHO |
 | H0.S1.M2 | Publicar el tablero HTML de avance | URL de claude.ai accesible | `db_write` → versión 1 en https://claude.ai/artifact/Tb11gyzgdte1SDipcnQZEn (evidencia/H0.S1.M2.txt) | HECHO |
 | H0.S1.M3 | Escribir los prompts de orquestador, ejecutor, revisor y lotes A–D | Tres archivos de rol y cuatro de lote | `ls sesiones/` → ORQUESTADOR, EJECUTOR, REVISOR, lote-A..D (evidencia/H0.S1.M3.txt) | HECHO |
-| H0.S1.M4 | Pushear la rama a los dos remotos | La rama existe en ambos | `git ls-remote origin <rama>` y `git ls-remote frontend-mirror <rama>` → mismo sha | TODO |
+| H0.S1.M4 | Pushear la rama a los dos remotos | La rama existe en ambos | `git ls-remote origin <rama>` y `git ls-remote frontend-mirror <rama>` → mismo sha (evidencia/H0.S1.M4.txt: 98f5dc7b91 en ambos) | HECHO |
 | H0.S1.M5 | Lanzar ejecutores A–D en la nube | 4 triggers creados | `RemoteTrigger list` → 4 con `run_once_at` | TODO |
 
 ## H1 — Capturas fuera del repo

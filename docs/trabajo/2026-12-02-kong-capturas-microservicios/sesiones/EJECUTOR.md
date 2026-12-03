@@ -9,10 +9,11 @@ en `sesiones/lote-<X>.md`. Leé, en este orden: `CLAUDE.md`, `AGENTS.md`, `.clau
 1. **Tocás solo los archivos de tu lote.** Si necesitás uno ajeno, no lo tocás: lo anotás en
    `sesiones/pedidos/<lote>.md` y seguís con lo demás. Dos sesiones nunca escriben el mismo archivo.
 2. **Rama propia**: `claude/kong-<lote>` creada desde `origin/dev` (o desde la rama que te indique el lote).
-3. **Una microtarea a la vez**: al abrirla la marcás `EN CURSO` en tu copia del PLAN; al cerrarla corrés su
-   DoD y pegás la **salida literal** en `evidencia/<ID>.txt` (texto, **nunca capturas binarias**: las
+3. **Una microtarea a la vez.** **No editás el `PLAN.md`** (es del orquestador; cuatro ramas editándolo chocan):
+   el estado de cada microtarea vive en `sesiones/entregas/<lote>.md`, actualizado al abrirla (`EN CURSO`) y al
+   cerrarla. Al cerrarla corrés su DoD y pegás la **salida literal** en `evidencia/<ID>.txt` (texto, **nunca capturas binarias**: las
    capturas van como artifact de CI). Sin salida pegada, el estado es `A MEDIAS`, no `HECHO`.
-4. **Push tras cada microtarea** a `origin` **y** a `frontend-mirror` (`WIP:` si está a medias). El límite de
+4. **Push tras cada microtarea** a `origin` (`WIP:` si está a medias); el espejo lo sincroniza el orquestador. El límite de
    uso corta la sesión sin aviso: lo que no está pusheado no existe.
 5. **Verificá toda API de terceros** (Kong, decK, plugins, Grafana, Tempo, Loki, actions) contra la documentación
    de la versión que fijás, y citá la URL en la evidencia. Si no lo pudiste verificar, no lo escribas.
