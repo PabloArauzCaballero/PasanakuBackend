@@ -56,7 +56,11 @@ final class ArmadoDeOla3 {
 
     private ArmadoDeOla3() {}
 
-    static void armar(Datos datos, Outbox outbox) {
+    static void armar(
+            Datos datos,
+            Outbox outbox,
+            org.springframework.transaction.PlatformTransactionManager transacciones,
+            org.jooq.DSLContext dslFixtura) {
         var operaciones = new OperacionRelevanteRepositorio();
         var reportes = new ReporteRegulatorioRepositorio();
         var monitoreo = new MonitoreoLftRepositorio();
@@ -66,8 +70,17 @@ final class ArmadoDeOla3 {
         var continuidad = new ContinuidadRepositorio();
         var requerimientos = new RequerimientoRepositorio();
 
-        BaseDeCumplimiento.limiteCU =
-                new CU40EvaluarLimites(datos, new LimiteRepositorio(), outbox, Reloj.delSistema());
+        // H4.S5.M2: el consumo lo da nucleo-financiero por contrato. Aca, un DOBLE declarado que responde lo que esta
+        // en la base de prueba (las fixturas siguen escribiendo `consumo_limite`), para que CU40Test y
+        // CU40RechazosTest afirmen exactamente lo mismo que antes del cambio. El adaptador real se prueba aparte
+        // (ConsumoDeLimitesPorHttpTest) y el productor en nucleo-financiero (ConsumoDeLimitesRepositorioTest).
+        BaseDeCumplimiento.limiteCU = new CU40EvaluarLimites(
+                datos,
+                new LimiteRepositorio(),
+                new ConsumoDeLimitesDeEnsayo(dslFixtura),
+                outbox,
+                Reloj.delSistema(),
+                transacciones);
         BaseDeCumplimiento.pccCU = new CU41RegistrarPcc01(datos, operaciones, outbox, Reloj.delSistema());
         BaseDeCumplimiento.rogCU = new CU42RegistrarRog(datos, operaciones, outbox, Reloj.delSistema());
         BaseDeCumplimiento.reporteCU = new CU43RemitirReportes(
