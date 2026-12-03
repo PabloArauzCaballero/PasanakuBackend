@@ -1430,6 +1430,16 @@ components:
       properties:
         esDelUsuario:  { type: boolean }
         periodoAbierto: { type: boolean }
+        grupoNombre:
+          type: string
+          maxLength: 120
+          description: >-
+            B-58 (1.1.0, campo sumado y opcional): el nombre del grupo, para el aviso del cobro. Solo viene cuando
+            esDelUsuario es true y el periodo es del grupo de ese participante.
+        periodoNumero:
+          type: integer
+          minimum: 1
+          description: B-58 (1.1.0, campo sumado y opcional). El numero del periodo, con la misma condicion que grupoNombre.
     CupoDelCalendario:
       type: object
       additionalProperties: false

@@ -1,0 +1,8 @@
+PASS · correcto: espejo exacto (v4): espejo_exacto=True (esperado True) · original=1 asiento, contra-asiento=1; 2.1.01 BOB neto 0.00, 2.1.02 BOB neto 0.00; ESPEJO
+PASS · invalido: cuadra pero otro importe: espejo_exacto=False (esperado False) · original=1 asiento, contra-asiento=1; 2.1.01 BOB neto 10.00, 2.1.02 BOB neto -10.00; NO ES ESPEJO
+PASS · invalido: cuadra pero otras cuentas: espejo_exacto=False (esperado False) · original=1 asiento, contra-asiento=1; 1.1.01 BOB neto -100.00, 2.1.01 BOB neto 100.00, 2.1.02 BOB neto 0.00; NO ES ESPEJO
+PASS · invalido: cuadra pero mismo sentido (duplica): espejo_exacto=False (esperado False) · original=1 asiento, contra-asiento=1; 2.1.01 BOB neto 200.00, 2.1.02 BOB neto -200.00; NO ES ESPEJO
+PASS · limite: dos contra-asientos que suman el espejo: espejo_exacto=False (esperado False) · original=1 asiento, contra-asiento=2; 2.1.01 BOB neto 0.00, 2.1.02 BOB neto 0.00; NO ES ESPEJO
+PASS · limite: sin contra-asiento: espejo_exacto=False (esperado False) · original=1 asiento, contra-asiento=0; 2.1.01 BOB neto 100.00, 2.1.02 BOB neto -100.00; NO ES ESPEJO
+FALLAS: 0
+exit=0

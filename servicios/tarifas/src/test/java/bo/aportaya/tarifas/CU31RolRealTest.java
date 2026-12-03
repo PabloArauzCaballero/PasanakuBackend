@@ -49,22 +49,46 @@ class CU31RolRealTest extends BaseDeTarifas {
         String hecho = "ENTREGA-" + corto();
         UUID hechoId = fixtura.hechoGenerador(hecho);
         UUID redondeo = fixtura.politicaDeRedondeo("CENT-" + corto(), "0.01", "BANCARIO");
-        UUID concepto = fixtura.conceptoPorcentual(tarifario, hechoId, redondeo, facturacion.cuentaDeIngreso(),
-                "COM-SERV", "0.0030", "10.00", "50.00", false, false);
+        UUID concepto = fixtura.conceptoPorcentual(
+                tarifario,
+                hechoId,
+                redondeo,
+                facturacion.cuentaDeIngreso(),
+                "COM-SERV",
+                "0.0030",
+                "10.00",
+                "50.00",
+                false,
+                false);
         fixtura.activar(tarifario);
         UUID usuario = fixtura.usuario();
         ContextoSesion ctx = contextoDe(usuario);
         UUID cotizacion = transaccion
                 .execute(t -> cotizacionCU.cotizar(
-                        new EntradaCotizacion("cot-" + corto(), codigo, hecho, "ENTREGA_FONDO", UUID.randomUUID(),
-                                Dinero.de("6000.00", Moneda.BOB), Optional.empty(), Optional.empty(),
+                        new EntradaCotizacion(
+                                "cot-" + corto(),
+                                codigo,
+                                hecho,
+                                "ENTREGA_FONDO",
+                                UUID.randomUUID(),
+                                Dinero.de("6000.00", Moneda.BOB),
+                                Optional.empty(),
+                                Optional.empty(),
                                 Optional.empty()),
                         ctx))
                 .cotizacionId();
         UUID devengo = transaccion
                 .execute(t -> devengoCU.devengar(
-                        new EntradaDevengo("dev-" + corto(), cotizacion, tarifario, "ENTREGA_FONDO",
-                                UUID.randomUUID(), usuario, Optional.empty(), Dinero.de("0.00", Moneda.BOB), false),
+                        new EntradaDevengo(
+                                "dev-" + corto(),
+                                cotizacion,
+                                tarifario,
+                                "ENTREGA_FONDO",
+                                UUID.randomUUID(),
+                                usuario,
+                                Optional.empty(),
+                                Dinero.de("0.00", Moneda.BOB),
+                                false),
                         ctx))
                 .devengoId();
         return new Devengado(devengo, ctx);
@@ -127,7 +151,8 @@ class CU31RolRealTest extends BaseDeTarifas {
             hilos.shutdown();
         }
 
-        System.out.printf("EJ1-N1 cobros simultaneos: exitos=%d cobrados=%d rechazos=%s%n",
+        System.out.printf(
+                "EJ1-N1 cobros simultaneos: exitos=%d cobrados=%d rechazos=%s%n",
                 exitos,
                 cobrados(d.devengoId()),
                 rechazos.stream().map(r -> raizDe(r)).distinct().toList());

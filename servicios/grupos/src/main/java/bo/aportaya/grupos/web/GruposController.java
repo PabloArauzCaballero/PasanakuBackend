@@ -249,6 +249,7 @@ public class GruposController extends RutasAOtrosServicios {
         var salida = new AdmisibilidadDePago();
         salida.setEsDelUsuario(a.esDelUsuario());
         salida.setPeriodoAbierto(a.periodoAbierto());
+        a.rotulo().ifPresent(r -> salida.grupoNombre(r.grupoNombre()).periodoNumero(r.periodoNumero()));
         return ResponseEntity.ok(salida);
     }
 
