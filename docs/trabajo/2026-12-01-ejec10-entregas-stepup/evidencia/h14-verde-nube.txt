@@ -1,0 +1,14 @@
+# H14 verde en la NUBE (2026-12-02) — dockerd local + postgres:16 (mirror.gcr.io) para jOOQ y Testcontainers
+
+## 1.ª corrida: 19 tests, 2 fallas (TEST_BUG: CU28AnulacionTest.retenida() usaba TIMEOUT como fallo conocido = el defecto R10-23)
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CU28Anulacion*"
+19 tests completed, 2 failed
+  CU28AnulacionTest.anulaYLibera / pagoTardioSobreCancelada: AssertionError: no se le pregunta al proveedor por una orden que no llego a el (FabricaDeAnulacion.java:23)
+
+## Correccion de la fixtura (sin tocar aserciones): TIMEOUT -> CUENTA_INACTIVA (mismo cambio que CU28AnulacionStepUpTest)
+
+## 2.ª corrida: rc=0
+bo.aportaya.entregas.CU28AnulacionProveedorTest tests=6 skip=0 fail=0 err=0
+bo.aportaya.entregas.CU28AnulacionStepUpTest tests=3 skip=0 fail=0 err=0
+bo.aportaya.entregas.CU28AnulacionTest tests=7 skip=0 fail=0 err=0
+bo.aportaya.entregas.CU28AnulacionTimeoutTest tests=3 skip=0 fail=0 err=0
