@@ -33,6 +33,16 @@ export const textosRetiros = {
   confirmadaRechazada: 'Registrado: la orden quedó rechazada y el saldo retenido se libera.',
   aprobadaPor: 'Resuelta por',
   otra: 'Resolver otra orden',
+  /** B-59 · step-up v2: la firma se confirma con el código del segundo factor, atada a esta orden y a su monto. */
+  stepUp: {
+    etiqueta: 'Código de 6 dígitos de tu aplicación de autenticación',
+    ayuda: 'Tu firma queda atada a esta orden y a su monto: el código sirve una sola vez y solo para esta decisión.',
+    requerido: 'Escribí el código de 6 dígitos de tu aplicación de autenticación.',
+    falta: 'Esta decisión necesita tu segundo factor. Escribí el código de tu aplicación de autenticación.',
+    invalida: 'El código no sirve para esta decisión: venció, ya se usó o era de otra orden o monto. Escribí uno nuevo.',
+    sinSesionDeOperador: 'Esta decisión solo la puede firmar una sesión de operador del backoffice. Volvé a ingresar con tu usuario interno.',
+    ataduraLocal: 'No pudimos armar la confirmación con los datos de la orden. Volvé a buscarla; si sigue, avisá a soporte.',
+  },
   /** UX-P-01 · el detalle sale del servidor y se confirma con su monto antes de registrar. */
   detalle: {
     cargando: 'Buscando la orden en la bandeja de revisión…',

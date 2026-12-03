@@ -6,6 +6,8 @@ import { tieneAlguno } from './acceso'
 /** Cada entrada lleva los MISMOS códigos que su ruta en `cumplimiento.routes.ts`: lo que no se puede abrir, no se ofrece. */
 export const ENTRADAS_DE_CUMPLIMIENTO: readonly { ruta: string; texto: string; codigos: readonly string[] }[] = [
   { ruta: '/cumplimiento/verificaciones', texto: 'Identidad', codigos: ['VERIFICACION_RESOLVER'] },
+  // P-25 (B-59): la cuenta destino la decide un operador con el mismo permiso de la cola de identidad.
+  { ruta: '/cumplimiento/cuentas-destino', texto: 'Cuentas destino', codigos: ['VERIFICACION_RESOLVER'] },
   { ruta: '/cumplimiento/alertas', texto: 'Alertas', codigos: ['CUMPLIMIENTO_ALERTAS'] },
   { ruta: '/cumplimiento/casos', texto: 'Casos', codigos: ['CUMPLIMIENTO_CASOS'] },
   { ruta: '/cumplimiento/bloqueos', texto: 'Bloqueos de autoridad', codigos: ['BLOQUEO_AUTORIDAD_REGISTRAR', 'BLOQUEO_AUTORIDAD_LEVANTAR'] },
