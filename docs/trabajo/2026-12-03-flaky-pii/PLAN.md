@@ -54,7 +54,7 @@ inyectado → rojo con `AssertionError`).
 |---|---|---|---|---|
 | H1.S3.M1 | Demostración: versión vieja falla con UUID fijo, nueva no | salida literal en evidencia | test de causa verde + `evidencia/causa.txt` | HECHO (tests de causa verdes + evidencia/causa.txt) |
 | H1.S3.M2 | spotless + suites de aportes y grupos completas | exit 0 | `./gradlew spotlessApply` y `./gradlew :servicios:aportes:test :servicios:grupos:test --rerun-tasks` | HECHO (evidencia/suites-resumen.txt: 877 tests, 0 fallos) |
-| H1.S3.M3 | 10 corridas seguidas por clase tocada | 30/30 verde | bucle en `evidencia/diez-corridas.txt` | TODO |
+| H1.S3.M3 | 10 corridas seguidas por clase tocada | 30/30 verde | bucle en `evidencia/diez-corridas.txt` | HECHO (evidencia/diez-corridas.txt: 10/10 por clase) |
 | H1.S3.M4 | testBarrido | exit 0 | `./gradlew testBarrido` | TODO |
 | H1.S3.M5 | REPORTE.md + PR a dev | PR abierto | `gh api` POST pulls | TODO |
 
