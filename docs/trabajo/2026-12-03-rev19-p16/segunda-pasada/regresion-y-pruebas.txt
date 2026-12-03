@@ -1,0 +1,47 @@
+$ git -C ejec rev-parse HEAD
+2b5f21e56d1f9353693e8ae0b6d92b1ee5179b66
+$ ./gradlew --continue --rerun-tasks :servicios:{aportes,garantia}:{test,integrationTest,webTest,testBarrido,check}   (con las 8 pruebas de REV-19b agregadas, sin otro cambio)
+BUILD SUCCESSFUL in 2m 15s
+aportes:test tests 95 failures 0 errors 0 skipped 0
+aportes:integrationTest tests 254 failures 0 errors 0 skipped 0
+aportes:webTest tests 121 failures 0 errors 0 skipped 0
+aportes:testBarrido tests 4 failures 0 errors 0 skipped 0
+garantia:test tests 53 failures 0 errors 0 skipped 0
+garantia:integrationTest tests 115 failures 0 errors 0 skipped 0
+garantia:webTest tests 55 failures 0 errors 0 skipped 0
+garantia:testBarrido tests 2 failures 0 errors 0 skipped 0
+
+--- pruebas de la revisora (segunda pasada)
+<testsuite name="bo.aportaya.aportes.CU21R19SegundaPasadaMoraTest" tests="4" skipped="0" failures="0" errors="0"
+   testcase name="REV19b · fallo inyectado despues del UPDATE, la bitacora y el outbox del vencimiento diario: no queda nada; la corrida siguiente lo hace una vez"
+   testcase name="REV19b · el mayor y los saldos de otros servicios no se tocan: la corrida solo escribe obligacion_aporte, bitacora y outbox"
+   testcase name="REV19b · PAGADO_PARCIAL vencida pasa a EN_MORA sin tocar importes; una RECARGO_MORA vencida y una ANULADO no se tocan"
+   testcase name="REV19b · un pago tiene la fila cuando corre el vencimiento diario: el vencimiento espera, ve PAGADO y no la pasa a mora"
+<testsuite name="bo.aportaya.aportes.CU21R19SegundaPasadaOtrosCaminosTest" tests="3" skipped="0" failures="0" errors="0"
+   testcase name="REV19b · un pago PARCIAL (CU-21) sobre una cuota vencida que el trabajo diario todavia no paso la deja EN_MORA sin aviso, y el vencimiento ya no la ve"
+   testcase name="REV19b · control: la cuota vencida e impaga sin otro movimiento SI recibe su aviso del vencimiento diario"
+   testcase name="REV19b · la reversa (CU-14) del pago de una cuota ya vencida la deja EN_MORA sin aportes.cuota_en_mora, y el vencimiento diario ya no la ve"
+<testsuite name="bo.aportaya.aportes.CU21R19RevisionP16Test" tests="5" skipped="0" failures="0" errors="0"
+   testcase name="Dada una cuota del periodo 1 vencida e impaga · Cuando la mora falla DESPUES de su UPDATE dentro de la apertura del periodo 2 · Entonces no queda ni la marca del evento, ni las cuotas del 2, ni la mora, ni el aviso"
+   testcase name="Dado dos corridas del vencimiento diario a la vez (dos replicas) · Cuando las dos ven la misma cuota vencida · Entonces pasa a EN_MORA una sola vez, con un rastro y un aviso"
+   testcase name="Dado el ultimo periodo de un grupo con una cuota impaga y otra pagada · Cuando vence su gracia y no se abre ningun periodo mas · Entonces el vencimiento diario pasa la impaga a EN_MORA y la pagada no cambia"
+   testcase name="Dada una cuota vencida que se esta pagando (fila tomada por el pago) · Cuando la apertura del periodo 2 llega a la vez · Entonces espera, ve la cuota PAGADO y no la pasa a mora ni avisa"
+   testcase name="Dado el calendario real de grupos (gracia 3 dias) y la cuota del periodo 1 impaga · Cuando se abre el periodo 2 el dia en que empieza y despues vence la gracia del 1 · Entonces la apertura todavia no la toca y el vencimiento diario del dia siguiente a la gracia la pasa a EN_MORA una sola vez"
+<testsuite name="bo.aportaya.garantia.CU25R19SegundaPasadaTest" tests="1" skipped="0" failures="0" errors="0"
+   testcase name="REV19b · si falla despues de declarar, no queda ni expediente ni marca de evento; el reintento del mismo event_id abre UNO"
+<testsuite name="bo.aportaya.garantia.CU25ExpedienteAutomaticoTest" tests="6" skipped="0" failures="0" errors="0"
+   testcase name="evento duplicado: la misma cuota en mora con el mismo id de evento no abre otro expediente ni otro aviso"
+   testcase name="rechaza: sin titular resuelto no escribe nada ni marca el evento, y el reintento con el titular abre el expediente una sola vez"
+   testcase name="Dado el mismo hecho republicado con otro id de evento · Cuando garantia lo procesa · Entonces no abre otro expediente ni avisa de nuevo"
+   testcase name="concurrencia: dos avisos de la misma cuota con distinto id a la vez dejan un solo expediente, y el que perdio lo encuentra al reintentar"
+   testcase name="Dado un expediente ya declarado a mano por esa obligacion · Cuando llega la cuota en mora · Entonces no se abre otro y queda el declarado a mano"
+   testcase name="Dada una cuota en mora publicada por aportes · Cuando garantia la procesa · Entonces abre un expediente NOTIFICADO con origen AUTOMATICO_VENCIMIENTO, plazo de descargo y evidencia, marcado automatico y sin ninguna sancion"
+
+--- salidas de las pruebas de la revisora
+REV19b FALLO-INYECTADO | tras fallo: PENDIENTE x2, 0 rastros, 0 avisos | reintento: EN_MORA x2, 1 rastro y 1 aviso c/u
+REV19b ALCANCE | escrituras fuera de aportes/comun durante la corrida: 0
+REV19b IMPORTES | antes=[500.00, 200.00, 0.00, 300.00] despues=[500.00, 200.00, 0.00, 300.00] | RECARGO_MORA y ANULADO intactas
+REV19b PAGO-CONCURRENTE | vencimiento bloqueado por candado, luego enMora=0 estado=PAGADO
+REV19b PARCIAL | cuota PENDIENTE vencida + pago 200 -> EN_MORA | avisos cuota_en_mora=0
+REV19b REVERSA | cuota PAGADO -> EN_MORA | avisos cuota_en_mora=0 | vencimiento diario la ve: no
+REV19b GARANTIA-FALLO | tras fallo: 0 marcas, 0 expedientes | reintento: ABIERTO, 1 marca, 1 expediente
