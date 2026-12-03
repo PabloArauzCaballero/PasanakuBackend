@@ -1,6 +1,6 @@
 # Reporte — EJEC-18 · Botones de pasarela simulada (recibir y cargar pagos) solo en TEST/dev
 
-> **AVANCE: 17 / 17 — 100 %.** (regresión final de aportes tras el último cambio: ver «Evidencia»)
+> **AVANCE: 17 / 17 — 100 %.** Regresión final de aportes en verde (466/466), `ci_pasos.sh` 15/15, `yarn lint` OK, `merge-tree` limpio.
 
 - Fecha: 2026-12-03 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec18-pasarela-simulada` (desde `origin/claude/nice-mayer-29szbv` `0709782d3`)
 - Relevo: EJEC-18 (cortada por límite de uso) → EJEC-18b retomó desde `a408133f5`; el código venía commiteado como WIP y el PLAN/REPORTE no se habían actualizado: EJEC-18b los puso al día contra la evidencia en disco y corrió los gates de cierre.
@@ -48,7 +48,8 @@ Preexistente (no nueva, ya mapeada): `POST /api/v1/qr/simulador/avisos-de-pago` 
 ## Evidencia
 Ver `evidencia/`. Base local: PostgreSQL 16 (contenedor `ejec18-pg` de `mirror.gcr.io/library/postgres:16`, 127.0.0.1:5433, `sql/aplicar.sql` exit 0) para `generateJooq`; Testcontainers con `postgres:16` re-etiquetada desde `mirror.gcr.io`.
 - `H4-regresion-aportes.txt` (antes del fix M7): test 97/97, webTest 130/130, integrationTest 235/235, testBarrido 3/4 (ROJO por `TOPE`).
-- `H4-regresion-aportes-final.txt` (después de M7): ver resumen junit al pie del archivo.
+- `H4-regresion-aportes-final.txt` (después de M7, sobre el código final): spotlessCheck OK, test 97/97, webTest 130/130 (incluye `PasarelaSimuladaEnProduccionWebTest`), testBarrido 4/4, integrationTest 235/235, `exit=0`.
+- `H4-S1-M2-ci-pasos.txt` y `H4-S1-M3-merge-tree.txt` re-corridos sobre el código final (nice-mayer `85c3d8e1f`).
 - `H4-S1-M2-ci-pasos.txt`: 15/15, `FALLOS: ninguno`. `H4-S1-M3-merge-tree.txt`: exit 0.
 - Front: `H3-S1-M4-spec-verde.txt` (backoffice 1466/1466), `H3-lint-backoffice.txt` (TODO OK), `H2-S1-M2-widget.txt` + `H2-analyze.txt` (móvil, corrida de EJEC-18; sin cambios en `apps/movil` desde entonces).
 
@@ -70,6 +71,7 @@ Ver PLAN §«Desvíos registrados» (D1 una sola clase implementa `QrApi`; D2 `a
 - El doble guarda las órdenes en memoria: tras reiniciar aportes, los pagos viejos dejan de mostrar el botón (se informa como 404/vacío, no como error).
 
 ## Decisiones y ambigüedades
+- EJEC-18b: los derivados que `generateOpenApiClients` reescribe localmente en `clientes/dart/*` de OTROS servicios y los ejemplos de Prism de operaciones ajenas NO se commitearon (fuera de alcance; el CI los regenera). Quedaron en `git stash` y en el scratchpad de la sesión.
 - A1 (DECISION_REQUIRED, Pablo): pagar desde el backoffice una cuota SIN pago. No se implementa; el lote confirma los pagos con orden simulada abierta. Ver PLAN.
 - A2 (Pablo): en P-06 la obligación queda PAGADO por el saldo; el aviso confirma la orden. La app solo dice «confirmado por la pasarela» con aviso PROCESADO leído del servidor.
 - A3: la persona puede simular la confirmación de SU pago (BILLETERA_OPERAR + pertenencia), nunca la de otro.
