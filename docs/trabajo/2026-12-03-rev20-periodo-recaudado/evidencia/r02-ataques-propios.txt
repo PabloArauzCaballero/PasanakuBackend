@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:aportes:integrationTest --tests "*CU21Rev20AtaquesTest*" --rerun-tasks
+BUILD SUCCESSFUL in 37s
+<testsuite name="bo.aportaya.aportes.CU21Rev20AtaquesTest" tests="4" skipped="0" failures="0" errors="0"
+<testcase name="R20 atomicidad: si la transaccion del ultimo pago se revierte, no queda aviso ni pago" classname="bo.aportaya.aportes.CU21Rev20AtaquesTest" time="1.415"
+<testcase name="R20 rafaga: 6 cuotas acreditadas todas a la vez dejan exactamente UN aviso (8 periodos)" classname="bo.aportaya.aportes.CU21Rev20AtaquesTest" time="3.334"
+<testcase name="R20 reversa concurrente: reversa de una cuota a la vez que se paga la ultima; el re-pago que completa avisa siempre" classname="bo.aportaya.aportes.CU21Rev20AtaquesTest" time="2.741"
+<testcase name="R20 webhook doble concurrente: 8 envios con la MISMA clave del ultimo pago dejan 1 pago y 1 aviso" classname="bo.aportaya.aportes.CU21Rev20AtaquesTest" time="1.277"
