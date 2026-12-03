@@ -36,7 +36,7 @@ inyectado → rojo con `AssertionError`).
 ## H1 — Las tres pruebas dejan de fallar al azar sin debilitar el requisito
 **CA:** Dado un texto con un id aleatorio que contiene los dígitos, cuando corre la aserción, entonces pasa; dado el importe/puntaje presente, entonces falla.
 **DoD:** spotlessApply · `./gradlew :servicios:aportes:test :servicios:grupos:test --rerun-tasks` verde · cada clase tocada 10 veces seguidas verde · `testBarrido` verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — aportes
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -56,7 +56,7 @@ inyectado → rojo con `AssertionError`).
 | H1.S3.M2 | spotless + suites de aportes y grupos completas | exit 0 | `./gradlew spotlessApply` y `./gradlew :servicios:aportes:test :servicios:grupos:test --rerun-tasks` | HECHO (evidencia/suites-resumen.txt: 877 tests, 0 fallos) |
 | H1.S3.M3 | 10 corridas seguidas por clase tocada | 30/30 verde | bucle en `evidencia/diez-corridas.txt` | HECHO (evidencia/diez-corridas.txt: 10/10 por clase) |
 | H1.S3.M4 | testBarrido | exit 0 | `./gradlew testBarrido` | HECHO (evidencia/testBarrido.txt exit=0; primer intento rojo por 325 líneas en CU137, corregido) |
-| H1.S3.M5 | REPORTE.md + PR a dev | PR abierto | `gh api` POST pulls | TODO |
+| H1.S3.M5 | REPORTE.md + PR a dev | PR abierto | `gh api` POST pulls | HECHO (PR #582 abierto, REPORTE.md escrito) |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
