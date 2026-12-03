@@ -1,6 +1,6 @@
 # Entregas — Lote B (Kong OSS DB-less con balanceo, H3)
 
-> **AVANCE: 10 / 14 — 71,4 %.** (H3.S4.M1 A MEDIAS)
+> **AVANCE: 11 / 14 — 78,6 %.** (H3.S4.M1 A MEDIAS)
 
 - Rama: `claude/kong-b-gateway` desde `origin/pablo/plataforma/kong-capturas-microservicios`
 - Ejecutor: sesión de nube (rol `sesiones/EJECUTOR.md`). Fecha: 2026-12-03
@@ -20,7 +20,7 @@
 | H3.S3.M3 | Failover con `docker stop` real (+ `docker pause`) | HECHO | stop: UNHEALTHY t+0 s, 100/100 200 durante, 50/50 200 después · pause: UNHEALTHY t+8 s, 50/50 200 | `evidencia/H3.S3.M3.txt` | VERIFIED (1.ª corrida dio 1×500: causa y corrección registradas) |
 | H3.S3.M4 | Recuperación con `docker start` real | HECHO | `/health` → HEALTHY (t+61 s) + 20 requests: 10 a `aportes-2`; 118/118 en 200 mientras volvía | `evidencia/H3.S3.M4.txt` | VERIFIED |
 | H3.S4.M1 | Kong en `compose/base.yml` y `docker-compose.coolify.yml` | A MEDIAS | base: `config -q` exit 0 + `curl :80/api/v1/version` 200 · coolify: parche P-B1 verificado en copia (`config -q` 0, Kong healthy, 200/401, guarda CORS) | `evidencia/H3.S4.M1.txt` | base VERIFIED · coolify contra doble |
-| H3.S4.M2 | Postman smoke | TODO | `postman collection run` | | |
+| H3.S4.M2 | Colección de humo contra Kong (generada) | HECHO | `newman run postman/kong/humo-kong.postman_collection.json` → 44 requests, 102 aserciones, 0 fallos (Postman CLI no instalable: newman 6.2.1) | `evidencia/H3.S4.M2.txt` | VERIFIED (local; servicios no levantados → 503 admitido en @Publico) |
 | H3.S4.M3 | Retirar `plataforma/gateway` | TODO | `./gradlew projects` | | |
 | H3.S4.M4 | Despliegue TEST (VPS) | TODO | curl al dominio | | |
 

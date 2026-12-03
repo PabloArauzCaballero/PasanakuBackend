@@ -1,0 +1,271 @@
+# H3.S4.M2 — Colección de humo contra Kong (2026-12-03T02:44:22Z)
+# Colección: postman/kong/humo-kong.postman_collection.json, GENERADA por scripts/generar_gateway.py desde la misma config.
+# Runner: newman 6.2.1 (runner OSS de Postman, formato v2.1). 'postman collection run' (Postman CLI) NO es instalable desde
+# esta sesión: dl-cli.pstmn.io no resuelve (curl -> 000). Mismo archivo de colección; el revisor puede correrlo con el CLI.
+# Stack: Kong local -> identidad y aportes (x2) REALES; el resto de los servicios NO corre en esta sesión: sus rutas
+# @Publico responden 503 de Kong (sin upstream sano), que es lo que la prueba 'Kong no la corta' admite. Token: firmado
+# con la clave sintética de la sesión (doble declarado del paso de emisión, ver H3.S2.M3).
+
+$ newman run postman/kong/humo-kong.postman_collection.json --env-var "token=<enmascarado>" --reporters cli --color off ; echo exit=$?
+newman
+
+Kong · humo de la entrada publica (GENERADO por scripts/generar_gateway.py)
+
+❏ 1 · transversal
+↳ version -> 200 sin token, con las cabeceras del borde
+  GET http://localhost/api/v1/version [200 OK, 528B, 17ms]
+  ✓  200
+  ✓  cuerpo
+  ✓  nosniff
+  ✓  DENY
+  ✓  no-store
+  ✓  sin Server ni Via
+
+↳ X-Request-Id del cliente se devuelve igual
+  GET http://localhost/api/v1/version [200 OK, 528B, 3ms]
+  ✓  eco
+
+↳ fuera de /api/v1 (actuator) -> 404
+  GET http://localhost/actuator/health [404 Not Found, 480B, 3ms]
+  ✓  404
+
+↳ ruta inexistente bajo un prefijo parecido -> 404
+  GET http://localhost/api/v1/aportesX [404 Not Found, 480B, 2ms]
+  ✓  404
+
+↳ CORS preflight del origen permitido -> ACAO
+  OPTIONS http://localhost/api/v1/grupos [200 OK, 493B, 3ms]
+  ✓  200
+  ✓  ACAO = origen
+
+↳ CORS preflight de un origen ajeno -> sin ACAO
+  OPTIONS http://localhost/api/v1/grupos [200 OK, 441B, 2ms]
+  ✓  sin ACAO
+
+❏ 2 · sin token -> 401 (una por servicio)
+↳ aportes · /aportes sin token -> 401 de Kong
+  GET http://localhost/api/v1/aportes [401 Unauthorized, 431B, 2ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ auditoria · /auditoria sin token -> 401 de Kong
+  GET http://localhost/api/v1/auditoria [401 Unauthorized, 431B, 2ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ cumplimiento · /cumplimiento sin token -> 401 de Kong
+  GET http://localhost/api/v1/cumplimiento [401 Unauthorized, 431B, 2ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ entregas · /cuentas-bancarias sin token -> 401 de Kong
+  GET http://localhost/api/v1/cuentas-bancarias [401 Unauthorized, 431B, 2ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ erp · /erp sin token -> 401 de Kong
+  GET http://localhost/api/v1/erp [401 Unauthorized, 431B, 2ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ garantia · /cobranza sin token -> 401 de Kong
+  GET http://localhost/api/v1/cobranza [401 Unauthorized, 431B, 1ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ grupos · /acuerdos sin token -> 401 de Kong
+  GET http://localhost/api/v1/acuerdos [401 Unauthorized, 431B, 1ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ identidad · /cuenta sin token -> 401 de Kong
+  GET http://localhost/api/v1/cuenta [401 Unauthorized, 431B, 1ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ inversiones · /inversiones sin token -> 401 de Kong
+  GET http://localhost/api/v1/inversiones [401 Unauthorized, 431B, 2ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ notificaciones · /notificaciones sin token -> 401 de Kong
+  GET http://localhost/api/v1/notificaciones [401 Unauthorized, 431B, 2ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ nucleo-financiero · /billetera sin token -> 401 de Kong
+  GET http://localhost/api/v1/billetera [401 Unauthorized, 431B, 2ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ organizador · /automatizacion sin token -> 401 de Kong
+  GET http://localhost/api/v1/automatizacion [401 Unauthorized, 431B, 3ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ publicidad · /anunciantes sin token -> 401 de Kong
+  GET http://localhost/api/v1/anunciantes [401 Unauthorized, 431B, 1ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ tarifas · /comisiones sin token -> 401 de Kong
+  GET http://localhost/api/v1/comisiones [401 Unauthorized, 431B, 2ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+↳ transparencia · /publico sin token -> 401 de Kong
+  GET http://localhost/api/v1/publico [401 Unauthorized, 431B, 1ms]
+  ✓  401
+  ✓  lo corta Kong (plugin jwt), no el servicio
+  ✓  trae X-Request-Id
+
+❏ 3 · rutas @Publico: Kong no las corta
+↳ aportes · @Publico recibirWebhookPasarela (POST /pagos/webhooks/{proveedorCodigo})
+  POST http://localhost/api/v1/pagos/webhooks/00000000-0000-4000-8000-000000000000 [415 Unsupported Media Type, 728B, 19ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ cumplimiento · @Publico listarContratosVigentes (GET /cumplimiento/contratos/vigentes)
+  GET http://localhost/api/v1/cumplimiento/contratos/vigentes [503 Service Temporarily Unavailable, 644B, 2ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ grupos · @Publico consultarPaqueteDelSorteo (GET /grupos/sorteos/{sorteoId}/paquete)
+  GET http://localhost/api/v1/grupos/sorteos/00000000-0000-4000-8000-000000000000/paquete [503 Service Temporarily Unavailable, 644B, 1ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ identidad · @Publico actualizarFechaExpiracionDocumento (PUT /usuarios/{usuarioId}/documento/fecha-expiracion)
+  PUT http://localhost/api/v1/usuarios/00000000-0000-4000-8000-000000000000/documento/fecha-expiracion [400 Bad Request, 762B, 78ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ identidad · @Publico autenticar (POST /sesiones)
+  POST http://localhost/api/v1/sesiones [400 Bad Request, 755B, 17ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ identidad · @Publico completarInvitacion (POST /cuenta/invitacion/completar)
+  POST http://localhost/api/v1/cuenta/invitacion/completar [400 Bad Request, 743B, 13ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ identidad · @Publico confirmarVerificacionCorreo (POST /usuarios/verificaciones/correo/{verificacionId}/confirmacion)
+  POST http://localhost/api/v1/usuarios/verificaciones/correo/00000000-0000-4000-8000-000000000000/confirmacion [400 Bad Request, 772B, 9ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ identidad · @Publico consultarEstadoDeVerificacion (GET /usuarios/{usuarioId}/verificacion)
+  GET http://localhost/api/v1/usuarios/00000000-0000-4000-8000-000000000000/verificacion [403 Forbidden, 701B, 22ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ identidad · @Publico consultarInvitacion (POST /cuenta/invitacion/consultar)
+  POST http://localhost/api/v1/cuenta/invitacion/consultar [400 Bad Request, 743B, 8ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ identidad · @Publico guardarBorradorOnboarding (PUT /usuarios/verificaciones/correo/{verificacionId}/borrador)
+  PUT http://localhost/api/v1/usuarios/verificaciones/correo/00000000-0000-4000-8000-000000000000/borrador [422 Unprocessable Entity (WebDAV) (RFC 4918), 750B, 25ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ identidad · @Publico iniciarFactorDeInvitacion (POST /cuenta/invitacion/factor)
+  POST http://localhost/api/v1/cuenta/invitacion/factor [400 Bad Request, 743B, 5ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ identidad · @Publico pedirRecuperacion (POST /cuenta/recuperaciones)
+  POST http://localhost/api/v1/cuenta/recuperaciones [400 Bad Request, 773B, 9ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ identidad · @Publico registrarUsuario (POST /usuarios)
+  POST http://localhost/api/v1/usuarios [400 Bad Request, 712B, 5ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ identidad · @Publico renovarSesion (POST /sesion/refrescar)
+  POST http://localhost/api/v1/sesion/refrescar [400 Bad Request, 750B, 12ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ identidad · @Publico solicitarVerificacionCorreo (POST /usuarios/verificaciones/correo)
+  POST http://localhost/api/v1/usuarios/verificaciones/correo [400 Bad Request, 712B, 6ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ identidad · @Publico subirDocumento (POST /usuarios/{usuarioId}/documentos)
+  POST http://localhost/api/v1/usuarios/00000000-0000-4000-8000-000000000000/documentos [415 Unsupported Media Type, 724B, 10ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ notificaciones · @Publico procesarRespuestaEntrante (POST /notificaciones/webhooks/{proveedor})
+  POST http://localhost/api/v1/notificaciones/webhooks/00000000-0000-4000-8000-000000000000 [503 Service Temporarily Unavailable, 644B, 1ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ transparencia · @Publico listarBloques (GET /publico/grupos/{grupoId}/bloques)
+  GET http://localhost/api/v1/publico/grupos/00000000-0000-4000-8000-000000000000/bloques [503 Service Temporarily Unavailable, 644B, 1ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ transparencia · @Publico verificarCadena (GET /publico/grupos/{grupoId}/verificacion)
+  GET http://localhost/api/v1/publico/grupos/00000000-0000-4000-8000-000000000000/verificacion [503 Service Temporarily Unavailable, 644B, 4ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ transparencia · @Publico verificarCertificado (GET /verificar/{codigo})
+  GET http://localhost/api/v1/verificar/00000000-0000-4000-8000-000000000000 [503 Service Temporarily Unavailable, 644B, 2ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+↳ transparencia · @Publico verificarSorteo (GET /publico/sorteos/{sorteoId}/verificacion)
+  GET http://localhost/api/v1/publico/sorteos/00000000-0000-4000-8000-000000000000/verificacion [503 Service Temporarily Unavailable, 644B, 1ms]
+  ✓  Kong no exige token en una ruta @Publico
+  ✓  Kong la enruta (hay route)
+
+❏ 4 · con sesion ({{token}})
+↳ identidad · GET /permisos con token -> 200
+  GET http://localhost/api/v1/permisos [200 OK, 21.57kB, 11ms]
+  ✓  200
+  ✓  el servicio recibio /permisos (sin /api/v1)
+
+↳ aportes · GET /pagos/proveedores con token -> 200 (upstream balanceado)
+  GET http://localhost/api/v1/pagos/proveedores [200 OK, 1.64kB, 11ms]
+  ✓  200
+
+┌─────────────────────────┬──────────────────┬─────────────────┐
+│                         │         executed │          failed │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│              iterations │                1 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│                requests │               44 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│            test-scripts │               44 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│      prerequest-scripts │                0 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│              assertions │              102 │               0 │
+├─────────────────────────┴──────────────────┴─────────────────┤
+│ total run duration: 809ms                                    │
+├──────────────────────────────────────────────────────────────┤
+│ total data received: 25.59kB (approx)                        │
+├──────────────────────────────────────────────────────────────┤
+│ average response time: 7ms [min: 1ms, max: 78ms, s.d.: 12ms] │
+└──────────────────────────────────────────────────────────────┘
+exit=0

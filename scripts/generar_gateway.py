@@ -16,6 +16,7 @@ Lee
 Escribe
     despliegue/kong/kong.yml              maquina de desarrollo (replicas de REPLICAS_GATEWAY)
     despliegue/kong/kong.desplegado.yml   TEST/produccion (una replica por servicio)
+    postman/kong/humo-kong.postman_collection.json  humo de la entrada publica (H3.S4.M2)
 
 Lo que NO esta en estos archivos, a proposito (ADR-059 §5 y §8): la clave publica de
 `identidad` y los origenes de CORS del entorno desplegado. Los pone la imagen al arrancar
@@ -38,6 +39,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 SERVICIOS = RAIZ / "servicios"
 SALIDA_LOCAL = RAIZ / "despliegue/kong/kong.yml"
 SALIDA_DESPLEGADO = RAIZ / "despliegue/kong/kong.desplegado.yml"
+SALIDA_HUMO = RAIZ / "postman/kong/humo-kong.postman_collection.json"
 
 # El contrato declara `/api/v1` y el servicio sirve en la raiz. Cada route captura en
 # `camino` lo que va despues de `/api/v1` y el `request-transformer` global reescribe el
@@ -337,6 +339,111 @@ def configuracion(entorno: str) -> dict:
     }
 
 
+# --- Humo de Kong (H3.S4.M2) -------------------------------------------------------------
+# Sale de la MISMA configuracion: una peticion por servicio sin token (401 de Kong), una por
+# operacion @Publico (Kong no la corta), y lo transversal (version, CORS, cabeceras, 404 fuera
+# de /api/v1, correlacion). Las de `con sesion` necesitan {{token}}; sin token se saltean y
+# lo dicen. El limite por tasa no va aca: depende del reloj y ya tiene su prueba (H3.S2.M2).
+UUID_DE_PRUEBA = "00000000-0000-4000-8000-000000000000"
+ID_CLIENTE = "0b1c2d3e-0000-4000-8000-00000000beef"
+
+
+def _peticion(nombre, metodo, camino, pruebas, cabeceras=(), cuerpo=None):
+    item = {
+        "name": nombre,
+        "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": pruebas}}],
+        "request": {
+            "method": metodo,
+            "header": [{"key": k, "value": v} for k, v in cabeceras],
+            "url": {"raw": "{{base_url}}" + camino, "host": ["{{base_url}}"], "path": [s for s in camino.split("/") if s]},
+        },
+    }
+    if cuerpo is not None:
+        item["request"]["body"] = {"mode": "raw", "raw": cuerpo, "options": {"raw": {"language": "json"}}}
+    return item
+
+
+def _camino_de_ejemplo(camino: str) -> str:
+    return re.sub(r"\{[^}]+\}", UUID_DE_PRUEBA, camino)
+
+
+def coleccion_de_humo() -> dict:
+    config = configuracion("local")
+    publicas = operaciones_publicas()
+    sin_token, abiertas = [], []
+    for servicio in sorted(PREFIJOS):
+        host = anfitrion(servicio)
+        prefijo = sorted(PREFIJOS[servicio])[0]
+        sin_token.append(_peticion(
+            f"{host} · {prefijo} sin token -> 401 de Kong", "GET", f"{PREFIJO_PUBLICO}{prefijo}",
+            ["pm.test('401', () => pm.response.to.have.status(401));",
+             "pm.test('lo corta Kong (plugin jwt), no el servicio', () => pm.expect(pm.response.json().message).to.eql('Unauthorized'));",
+             "pm.test('trae X-Request-Id', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f-]{36}$/));"]))
+        for operacion, metodo, camino in publicas.get(servicio, []):
+            abiertas.append(_peticion(
+                f"{host} · @Publico {operacion} ({metodo} {camino})", metodo, f"{PREFIJO_PUBLICO}{_camino_de_ejemplo(camino)}",
+                ["pm.test('Kong no exige token en una ruta @Publico', () => pm.expect(pm.response.code).to.not.eql(401));",
+                 "pm.test('Kong la enruta (hay route)', () => pm.expect(pm.response.text()).to.not.include('no Route matched'));"],
+                cabeceras=[("Content-Type", "application/json")], cuerpo="{}" if metodo in ("POST", "PUT", "PATCH") else None))
+    con_sesion = [
+        _peticion("identidad · GET /permisos con token -> 200", "GET", f"{PREFIJO_PUBLICO}/permisos",
+                  ["if (!pm.environment.get('token') && !pm.collectionVariables.get('token')) { pm.test.skip('sin {{token}}', () => {}); return; }",
+                   "pm.test('200', () => pm.response.to.have.status(200));",
+                   "pm.test('el servicio recibio /permisos (sin /api/v1)', () => pm.expect(pm.response.json()).to.be.an('array'));"],
+                  cabeceras=[("Authorization", "Bearer {{token}}")]),
+        _peticion("aportes · GET /pagos/proveedores con token -> 200 (upstream balanceado)", "GET", f"{PREFIJO_PUBLICO}/pagos/proveedores",
+                  ["if (!pm.environment.get('token') && !pm.collectionVariables.get('token')) { pm.test.skip('sin {{token}}', () => {}); return; }",
+                   "pm.test('200', () => pm.response.to.have.status(200));"],
+                  cabeceras=[("Authorization", "Bearer {{token}}")]),
+    ]
+    transversal = [
+        _peticion("version -> 200 sin token, con las cabeceras del borde", "GET", f"{PREFIJO_PUBLICO}/version",
+                  ["pm.test('200', () => pm.response.to.have.status(200));",
+                   "pm.test('cuerpo', () => pm.expect(pm.response.json().estado).to.eql('en linea'));",
+                   "pm.test('nosniff', () => pm.expect(pm.response.headers.get('X-Content-Type-Options')).to.eql('nosniff'));",
+                   "pm.test('DENY', () => pm.expect(pm.response.headers.get('X-Frame-Options')).to.eql('DENY'));",
+                   "pm.test('no-store', () => pm.expect(pm.response.headers.get('Cache-Control')).to.eql('no-store'));",
+                   "pm.test('sin Server ni Via', () => { pm.expect(pm.response.headers.has('Server')).to.be.false; pm.expect(pm.response.headers.has('Via')).to.be.false; });"]),
+        _peticion("X-Request-Id del cliente se devuelve igual", "GET", f"{PREFIJO_PUBLICO}/version",
+                  [f"pm.test('eco', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.eql('{ID_CLIENTE}'));"],
+                  cabeceras=[("X-Request-Id", ID_CLIENTE)]),
+        _peticion("fuera de /api/v1 (actuator) -> 404", "GET", "/actuator/health",
+                  ["pm.test('404', () => pm.response.to.have.status(404));"]),
+        _peticion("ruta inexistente bajo un prefijo parecido -> 404", "GET", f"{PREFIJO_PUBLICO}/aportesX",
+                  ["pm.test('404', () => pm.response.to.have.status(404));"]),
+        _peticion("CORS preflight del origen permitido -> ACAO", "OPTIONS", f"{PREFIJO_PUBLICO}/grupos",
+                  ["pm.test('200', () => pm.response.to.have.status(200));",
+                   "pm.test('ACAO = origen', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql(pm.collectionVariables.get('origen_permitido')));"],
+                  cabeceras=[("Origin", "{{origen_permitido}}"), ("Access-Control-Request-Method", "POST")]),
+        _peticion("CORS preflight de un origen ajeno -> sin ACAO", "OPTIONS", f"{PREFIJO_PUBLICO}/grupos",
+                  ["pm.test('sin ACAO', () => pm.expect(pm.response.headers.has('Access-Control-Allow-Origin')).to.be.false);"],
+                  cabeceras=[("Origin", "https://sitio-ajeno.example"), ("Access-Control-Request-Method", "POST")]),
+    ]
+    return {
+        "info": {
+            "name": "Kong · humo de la entrada publica (GENERADO por scripts/generar_gateway.py)",
+            "description": "ADR-059 / H3.S4.M2. No editar a mano. Variables: base_url, origen_permitido, token (opcional).",
+            "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        },
+        "variable": [
+            {"key": "base_url", "value": "http://localhost"},
+            {"key": "origen_permitido", "value": CORS_LOCAL[0]},
+            {"key": "token", "value": ""},
+        ],
+        "item": [
+            {"name": "1 · transversal", "item": transversal},
+            {"name": "2 · sin token -> 401 (una por servicio)", "item": sin_token},
+            {"name": "3 · rutas @Publico: Kong no las corta", "item": abiertas},
+            {"name": "4 · con sesion ({{token}})", "item": con_sesion},
+        ],
+    }
+
+
+def emitir_humo() -> str:
+    import json
+    return json.dumps(coleccion_de_humo(), ensure_ascii=False, indent=2) + "\n"
+
+
 def emitir(entorno: str) -> str:
     return CABECERA + yaml.safe_dump(configuracion(entorno), sort_keys=False, allow_unicode=True, width=200)
 
@@ -359,6 +466,14 @@ def main() -> None:
         rutas = sum(len(s["routes"]) for s in config["services"]) + len(config["routes"])
         print(f"{salida.relative_to(RAIZ)} — {len(config['services'])} servicios, {rutas} routes, "
               f"{sum(len(u['targets']) for u in config['upstreams'])} targets")
+    humo = emitir_humo()
+    if opciones.verificar:
+        if not SALIDA_HUMO.exists() or SALIDA_HUMO.read_text(encoding="utf-8") != humo:
+            desactualizados.append(str(SALIDA_HUMO.relative_to(RAIZ)))
+    else:
+        SALIDA_HUMO.parent.mkdir(parents=True, exist_ok=True)
+        SALIDA_HUMO.write_text(humo, encoding="utf-8")
+        print(f"{SALIDA_HUMO.relative_to(RAIZ)} — humo de Kong")
     if desactualizados:
         sys.exit("desactualizado (correr python3 scripts/generar_gateway.py): " + ", ".join(desactualizados))
 
