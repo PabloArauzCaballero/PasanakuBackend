@@ -1,34 +1,41 @@
 # Inventario de Kafka — topicos, productores, consumidores y dueno (H5.S1.M1)
 
-- Fecha: 2026-12-03 · Lote G (EJEC-G) · Rama `claude/kong-g-schema-registry` desde `claude/nice-mayer-29szbv` @ `cdf551fbb`, re-verificado tras el merge de `nice-mayer` @ `9845599c6` (EJEC-20).
+- Fecha: 2026-12-03 · Lote G (EJEC-G) · Rama `claude/kong-g-schema-registry` (base `claude/nice-mayer-29szbv`, traida por
+  `git merge`). **Ronda 2**: corrige los FAIL de REV-G (`sesiones/veredictos/G.md`): faltaban 6 tipos emitidos y habia un
+  tercer fantasma.
 - Fuente de la lista: el **broker real** (`despliegue/compose/base.yml`, servicio `kafka`, `confluentinc/cp-kafka:7.7.1`)
   provisionado con `despliegue/host/crear-topicos.sh` y listado con `kafka-topics --list`
   (evidencia: `evidencia/H5.S1.M1.txt`, lista completa `evidencia/H5.S1.M1-kafka-topics-list.txt`).
-- Rastreo en el codigo: `evidencia/H5.S1.M1-inventariar.py` (reusa en solo lectura los parsers de
-  `scripts/listar_topicos.py` y agrega la linea de cada cita).
-- **Dueno** = el servicio cuyo esquema es el prefijo del tipo. El relevo publica en `"aportaya." + tipo`
-  (`plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/EnvelopeDeEvento.java:39`) y el tipo es
-  `<esquema>.<hecho>` (`.../mensajeria/EventoDominio.java:16`, `tema()` en `:35`).
-- `(emite)` = el literal esta dentro de un `new EventoDominio(`; `(literal)` = el tipo esta en una constante o enum que
-  despues se emite (p. ej. `HechoDeAcceso.java`, `AvisoDeAporteCobrado.java`).
+- **Ademas** de los tópicos del broker, una fila por cada tipo que el codigo emite por outbox (tipo literal o constante,
+  segun el extractor de `scripts/registrar_esquemas.py`) y que el broker **no** tiene: marcados `SIN TOPICO EN EL BROKER`.
+- Rastreo: `evidencia/H5.S1.M1-inventariar.py` (reusa en solo lectura `scripts/listar_topicos.py` y el extractor).
+- **Dueno** = el servicio cuyo codigo **emite** el tipo. El prefijo del tipo no siempre es el servicio (`cumplimiento`
+  emite `plan.*`, `riesgo.*` y `seguridad.*`). Sin emision encontrada: el servicio del prefijo, marcado `(por prefijo)`.
+- Marcas de cita: `(emite)` = dentro de un `new EventoDominio(`; `(literal)` = enum o helper del **mismo servicio** que
+  emite ese tipo (p. ej. `HechoDeAcceso.java`, `efectos.emitir(dsl, "<tipo>", …)`); `(metrica)` / `(prefijo)` = el literal
+  no es un evento (fila `FANTASMA`). El relevo publica en `"aportaya." + tipo`
+  (`plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/EnvelopeDeEvento.java:39`).
 
 ## Resumen
 
 | Medida | Valor |
 |---|---|
-| Topicos `aportaya.*` en el broker | 334 (internos aparte: `__consumer_offsets` y `_schemas` del registro de H5.S1.M2) |
-| Colas muertas `.DLT` | 52 (una por topico consumido; las escribe el `DefaultErrorHandler`, `ConfiguracionMensajeria.java:87`) |
-| Topicos de negocio | 282 = 279 tipos que `listar_topicos.py` lee del codigo (incluye `indicador_calculado` por servicio y los 2 fantasmas de G-2) + 2 consumidos sin productor (G-1) + `aportaya.identidad.revocacion` |
-| Topicos con al menos un consumidor | 52 |
-| Topicos sin consumidor en el codigo | 229 (+ `aportaya.identidad.revocacion`, que leen todos; se publican y nadie los lee hoy: auditoria futura / reproceso; no es un defecto por si solo) |
+| Filas | 340 = 334 tópicos `aportaya.*` del broker + 6 tipos emitidos sin tópico (G-4) |
+| Tópicos internos del broker | `__consumer_offsets`, `_schemas` (registro de H5.S1.M2) |
+| Colas muertas `.DLT` | 52 (una por tópico consumido; las escribe el `DefaultErrorHandler`, `ConfiguracionMensajeria.java:87`) |
+| Tópicos de negocio en el broker | 282, de los cuales 3 son **fantasmas** (G-2) |
+| Tipos de evento reales listados | 285 = 279 del broker + 6 sin tópico (G-4) |
+| Con al menos un consumidor | 52 · `aportaya.identidad.revocacion` lo leen todos los servicios |
+| Sin consumidor en el codigo | 235 (incluye los 3 fantasmas y los 6 sin tópico) |
 
 ## Hallazgos (se registran, no se corrigen: `servicios/**` y los scripts existentes estan fuera del lote G)
 
 | # | Hallazgo | Evidencia | Impacto |
 |---|---|---|---|
-| G-1 | **Dos topicos consumidos que ningun servicio publica**: `aportaya.entregas.derecho_cedido` y `aportaya.grupos.sorteo_revelado`. (El tercero de la primera corrida, `aportaya.aportes.periodo_recaudado`, quedo resuelto por EJEC-20: `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/AvisoDePeriodoRecaudado.java:36`.) | Consumidores: `servicios/grupos/.../ConsumidorDeCesionesKafka.java:46`, `servicios/notificaciones/.../ConsumidorDeHechosConsultadosKafka.java:53`. `grep -rn '"entregas.derecho_cedido"\|"grupos.sorteo_revelado"' servicios/*/src/main` → vacio. `derecho_cedido` no tiene pacto; `sorteo_revelado` solo aparece mencionado en `contratos/pactos/grupos-notificaciones-destinatarios-consulta.json`. | La cesion de turno y el aviso de sorteo esperan un evento que hoy no existe. Sin payload real del productor **no se registra esquema** (regla del lote: no se adivina). Pedido PG-1 en `sesiones/pedidos/G.md`. |
-| G-2 | **Dos topicos fantasma** creados por `crear-topicos.sh`: `aportaya.identidad.cuenta_servicio_` y `aportaya.identidad.usuario_interno_`. | Son prefijos de `startsWith` en `servicios/auditoria/.../ConsumidorDeCambiosDeAccesoKafka.java:121` que `scripts/listar_topicos.py` lee como tipo. | Inofensivo (el script se declara superconjunto), pero ensucia el inventario. Pedido en `sesiones/pedidos/G.md`. |
-| G-3 | `aportaya.identidad.revocacion` no pasa por el outbox ni por el envelope. | `plataforma/comun-web/.../RevocacionDeSesion.java:32` | Su payload no es `EventoDominio.carga`; queda fuera del registro de esquemas de H5.S1.M2 (declarado en el ADR). |
+| G-1 | **Dos tópicos consumidos que ningun servicio publica**: `aportaya.entregas.derecho_cedido` y `aportaya.grupos.sorteo_revelado`. (El tercero de la primera corrida, `aportaya.aportes.periodo_recaudado`, quedo resuelto por EJEC-20: `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/AvisoDePeriodoRecaudado.java:36`.) | Consumidores: `servicios/grupos/.../ConsumidorDeCesionesKafka.java:46`, `servicios/notificaciones/.../ConsumidorDeHechosConsultadosKafka.java:53`. Ningun `new EventoDominio` los emite. `derecho_cedido` no tiene pacto; `sorteo_revelado` solo aparece mencionado en `contratos/pactos/grupos-notificaciones-destinatarios-consulta.json`. | La cesion de turno y el aviso de sorteo esperan un evento que hoy no existe. Sin payload real **no se registra esquema**. Pedido PG-1. |
+| G-2 | **Tres tópicos fantasma** creados por `crear-topicos.sh`: `aportaya.identidad.cuenta_servicio_` y `aportaya.identidad.usuario_interno_` (prefijos de `startsWith` en `servicios/auditoria/.../ConsumidorDeCambiosDeAccesoKafka.java:118` y `:121`) y `aportaya.aportes.reversas` (nombre de **metrica**: `servicios/aportes/.../ConsumidorDeTransaccionesReversadasKafka.java:42`, `METRICA = "aportes.reversas"`). | `scripts/listar_topicos.py` toma todo literal `"<esquema>.<algo>"` como tipo. | Inofensivos (el script se declara superconjunto) pero ensucian el inventario. Pedido PG-2. |
+| G-3 | `aportaya.identidad.revocacion` no pasa por el outbox ni por el envelope. | `plataforma/comun-web/.../RevocacionDeSesion.java:32` | Su payload no es `EventoDominio.carga`; queda fuera del registro de esquemas (ADR-064). |
+| **G-4** | **Seis tipos que `cumplimiento` emite por outbox no tienen tópico en el broker**: `plan.vencido`, `riesgo.evento_registrado`, `seguridad.incidente_detectado`, `seguridad.incidente_reportado`, `seguridad.plazo_reporte_vencido`, `seguridad.titulares_notificados`. | Emisiones en `servicios/cumplimiento/.../CU54EscalarPlanesVencidos.java:103`, `CU54RegistrarRiesgoOperativo.java:114`, `CU55GestionarIncidente.java:114` y siguientes (ver tabla). `scripts/listar_topicos.py` solo reconoce tipos cuyo prefijo es el esquema de un servicio. `despliegue/compose/base.yml`: `KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"`. | Con auto-create apagado, el relevo publica a un tópico inexistente: el envio se bloquea hasta el timeout y el evento termina `FALLIDO` en el outbox de `cumplimiento`. Pedido PG-5 (dueño de `listar_topicos.py`/`crear-topicos.sh`) y decisión de nombre para el dueño de `cumplimiento`. Sus esquemas **si** se registraron (salen del codigo). |
 
 ## Tabla completa
 
@@ -51,7 +58,7 @@
 | `aportaya.aportes.recargo_generado` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/RecargoDeLasVencidas.java:69` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.aportes.reembolso_ejecutado` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU19ReembolsarPago.java:232` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.aportes.reembolso_solicitado` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU19ReembolsarPago.java:147` (emite) | ninguno (sin consumidor en el codigo) |
-| `aportaya.aportes.reversas` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/consumo/ConsumidorDeTransaccionesReversadasKafka.java:42` (literal) | ninguno (sin consumidor en el codigo) |
+| `aportaya.aportes.reversas` | **FANTASMA** (no es un tipo de evento) | `servicios/aportes/src/main/java/bo/aportaya/aportes/consumo/ConsumidorDeTransaccionesReversadasKafka.java:42` (metrica) | ninguno (sin consumidor en el codigo) |
 | `aportaya.auditoria.anonimizacion_planificada` | auditoria | `servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/CU07EjercerDerechos.java:129` (literal) | ninguno (sin consumidor en el codigo) |
 | `aportaya.auditoria.derecho_solicitado` | auditoria | `servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/CU07EjercerDerechos.java:106` (literal) | ninguno (sin consumidor en el codigo) |
 | `aportaya.auditoria.indicador_calculado` | auditoria | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/PublicadorDeIndicadores.java:74` (emite, tipo armado en ejecucion) | auditoria `servicios/auditoria/src/main/java/bo/aportaya/auditoria/consumo/ConsumidorDeIndicadoresKafka.java:40` |
@@ -98,7 +105,7 @@
 | `aportaya.entregas.cuenta_destino_registrada` | entregas | `servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU18RegistrarCuentaDestino.java:128` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.entregas.cuenta_destino_revision_pedida` | entregas | `servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU18RegistrarCuentaDestino.java:163` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.entregas.cuenta_destino_verificada` | entregas | `servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU18VerificarPorOperador.java:184` (emite) | ninguno (sin consumidor en el codigo) |
-| `aportaya.entregas.derecho_cedido` | entregas | **sin cita** | grupos `servicios/grupos/src/main/java/bo/aportaya/grupos/consumo/ConsumidorDeCesionesKafka.java:46` |
+| `aportaya.entregas.derecho_cedido` | entregas (por prefijo) | **sin cita** | grupos `servicios/grupos/src/main/java/bo/aportaya/grupos/consumo/ConsumidorDeCesionesKafka.java:46` |
 | `aportaya.entregas.derecho_cedido.DLT` | plataforma (DLT de `aportaya.entregas.derecho_cedido`; la escribe el `DefaultErrorHandler` del consumidor) | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: 1 |
 | `aportaya.entregas.desembolso_acreditado` | entregas | `servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/AcreditacionDePago.java:73` (emite) | notificaciones `servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeHechosConsultadosKafka.java:45,53,60`<br>nucleo-financiero `servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/consumo/ConsumidorDeAsientosKafka.java:45` |
 | `aportaya.entregas.desembolso_acreditado.DLT` | plataforma (DLT de `aportaya.entregas.desembolso_acreditado`; la escribe el `DefaultErrorHandler` del consumidor) | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: 2 |
@@ -158,7 +165,7 @@
 | `aportaya.grupos.periodo_abierto` | grupos | `servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/PublicacionDePeriodoAbierto.java:25` (literal) | aportes `servicios/aportes/src/main/java/bo/aportaya/aportes/consumo/ConsumidorDePeriodoAbiertoKafka.java:54` |
 | `aportaya.grupos.periodo_abierto.DLT` | plataforma (DLT de `aportaya.grupos.periodo_abierto`; la escribe el `DefaultErrorHandler` del consumidor) | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: 1 |
 | `aportaya.grupos.propuesta_materializada` | grupos | `servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU68Postular.java:141` (emite) | ninguno (sin consumidor en el codigo) |
-| `aportaya.grupos.sorteo_revelado` | grupos | **sin cita** | notificaciones `servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeHechosConsultadosKafka.java:45,53,60` |
+| `aportaya.grupos.sorteo_revelado` | grupos (por prefijo) | **sin cita** | notificaciones `servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeHechosConsultadosKafka.java:45,53,60` |
 | `aportaya.grupos.sorteo_revelado.DLT` | plataforma (DLT de `aportaya.grupos.sorteo_revelado`; la escribe el `DefaultErrorHandler` del consumidor) | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: 1 |
 | `aportaya.grupos.sustitucion_requerida` | grupos | `servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/SustitucionAutomatica.java:149` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.grupos.turnos_asignados` | grupos | `servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/PublicacionDeTurnos.java:19` (literal) | entregas `servicios/entregas/src/main/java/bo/aportaya/entregas/consumo/ConsumidorDeTurnosAsignadosKafka.java:36` |
@@ -167,7 +174,7 @@
 | `aportaya.identidad.aviso_de_acceso_solicitado` | identidad | `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java:71` (emite)<br>`servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:102` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.identidad.baja_solicitada` | identidad | `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU09SolicitarBaja.java:54` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.identidad.credencial_cambiada` | identidad | `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU09CambiarCredencial.java:109` (emite) | ninguno (sin consumidor en el codigo) |
-| `aportaya.identidad.cuenta_servicio_` | identidad | **sin cita** | ninguno (sin consumidor en el codigo) |
+| `aportaya.identidad.cuenta_servicio_` | **FANTASMA** (no es un tipo de evento) | `servicios/auditoria/src/main/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoKafka.java:121` (prefijo) | ninguno (sin consumidor en el codigo) |
 | `aportaya.identidad.cuenta_servicio_alta` | identidad | `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU136GobernarCuentasDeServicio.java:140` (literal) | auditoria `servicios/auditoria/src/main/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoKafka.java:76` |
 | `aportaya.identidad.cuenta_servicio_alta.DLT` | plataforma (DLT de `aportaya.identidad.cuenta_servicio_alta`; la escribe el `DefaultErrorHandler` del consumidor) | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: 1 |
 | `aportaya.identidad.cuenta_servicio_credencial_rotada` | identidad | `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU136GobernarCuentasDeServicio.java:182` (literal) | auditoria `servicios/auditoria/src/main/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoKafka.java:76` |
@@ -201,7 +208,7 @@
 | `aportaya.identidad.rol_vencido` | identidad | `servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/HechoDeAcceso.java:61` (literal) | auditoria `servicios/auditoria/src/main/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoKafka.java:76` |
 | `aportaya.identidad.rol_vencido.DLT` | plataforma (DLT de `aportaya.identidad.rol_vencido`; la escribe el `DefaultErrorHandler` del consumidor) | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: 1 |
 | `aportaya.identidad.sesion_iniciada` | identidad | `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU04Autenticar.java:221` (literal) | ninguno (sin consumidor en el codigo) |
-| `aportaya.identidad.usuario_interno_` | identidad | **sin cita** | ninguno (sin consumidor en el codigo) |
+| `aportaya.identidad.usuario_interno_` | **FANTASMA** (no es un tipo de evento) | `servicios/auditoria/src/main/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoKafka.java:118` (prefijo) | ninguno (sin consumidor en el codigo) |
 | `aportaya.identidad.usuario_interno_actualizado` | identidad | `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/GestionarUsuariosInternos.java:163` (emite) | auditoria `servicios/auditoria/src/main/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoKafka.java:76` |
 | `aportaya.identidad.usuario_interno_actualizado.DLT` | plataforma (DLT de `aportaya.identidad.usuario_interno_actualizado`; la escribe el `DefaultErrorHandler` del consumidor) | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: 1 |
 | `aportaya.identidad.usuario_interno_clave_cambiada` | identidad | `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:53` (literal) | auditoria `servicios/auditoria/src/main/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoKafka.java:76` |
@@ -323,6 +330,7 @@
 | `aportaya.organizador.tarea_completada` | organizador | `servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU96EjecutarTarea.java:187` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.organizador.tarea_fallida` | organizador | `servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU96EjecutarTarea.java:188` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.organizador.tarea_programada` | organizador | `servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU96EjecutarTarea.java:94` (emite) | ninguno (sin consumidor en el codigo) |
+| `aportaya.plan.vencido` | cumplimiento · **SIN TOPICO EN EL BROKER** | `servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU54EscalarPlanesVencidos.java:103` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.publicidad.anunciante_creado` | publicidad | `servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU110AltaDeAnunciante.java:137` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.publicidad.campana_aprobada` | publicidad | `servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU111CrearCampana.java:156` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.publicidad.campana_en_revision` | publicidad | `servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU111CrearCampana.java:107` (emite) | ninguno (sin consumidor en el codigo) |
@@ -336,6 +344,11 @@
 | `aportaya.publicidad.pieza_creativa_subida` | publicidad | `servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU112ModerarPieza.java:62` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.publicidad.socio_comercial_postulado` | publicidad | `servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU110AltaDeAnunciante.java:69` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.publicidad.socio_comercial_verificado` | publicidad | `servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU110AltaDeAnunciante.java:96` (emite) | ninguno (sin consumidor en el codigo) |
+| `aportaya.riesgo.evento_registrado` | cumplimiento · **SIN TOPICO EN EL BROKER** | `servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU54RegistrarRiesgoOperativo.java:114` (emite) | ninguno (sin consumidor en el codigo) |
+| `aportaya.seguridad.incidente_detectado` | cumplimiento · **SIN TOPICO EN EL BROKER** | `servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU55GestionarIncidente.java:114` (emite) | ninguno (sin consumidor en el codigo) |
+| `aportaya.seguridad.incidente_reportado` | cumplimiento · **SIN TOPICO EN EL BROKER** | `servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU55GestionarIncidente.java:158` (emite) | ninguno (sin consumidor en el codigo) |
+| `aportaya.seguridad.plazo_reporte_vencido` | cumplimiento · **SIN TOPICO EN EL BROKER** | `servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU55EscalarIncidentesVencidos.java:92` (emite) | ninguno (sin consumidor en el codigo) |
+| `aportaya.seguridad.titulares_notificados` | cumplimiento · **SIN TOPICO EN EL BROKER** | `servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU55GestionarIncidente.java:197` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.tarifas.comision_cobrada` | tarifas | `servicios/tarifas/src/main/java/bo/aportaya/tarifas/aplicacion/CU31DevengarComision.java:187` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.tarifas.comision_cotizada` | tarifas | `servicios/tarifas/src/main/java/bo/aportaya/tarifas/aplicacion/CU30CotizarComision.java:153` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.tarifas.comision_devengada` | tarifas | `servicios/tarifas/src/main/java/bo/aportaya/tarifas/aplicacion/CU31DevengarComision.java:130` (emite) | ninguno (sin consumidor en el codigo) |

@@ -1,74 +1,74 @@
-# H5.S1.M2 — evidencia literal (2026-12-03, rama claude/kong-g-schema-registry, codigo = merge de nice-mayer @ 9845599c6)
-# Registry: confluentinc/cp-schema-registry:7.7.1 (tirada de mirror.gcr.io, re-etiquetada). Fuente verificada: tag v7.7.1
-# de https://github.com/confluentinc/schema-registry (commit 5aa20fa51e271c95fc05ca2109ef7a32c4ae2202, 2024-09-06).
-# Registry levantado LIMPIO (topico _schemas borrado) antes de esta corrida: ver seccion 'Guardia en accion' al final.
+# H5.S1.M2 — evidencia literal (2026-12-03, rama claude/kong-g-schema-registry @ 3b0344c9c)
+# Ronda 2 (correcciones de REV-G). Registry NUEVO y vacio (contenedor recreado, _schemas nuevo en un broker nuevo).
+# Registry: confluentinc/cp-schema-registry:7.7.1 (mirror.gcr.io, re-etiquetada). Fuente verificada: tag v7.7.1 de
+# https://github.com/confluentinc/schema-registry (commit 5aa20fa51e271c95fc05ca2109ef7a32c4ae2202, 2024-09-06).
 
-$ docker compose -f despliegue/compose/base.yml --profile base --profile esquemas up -d --wait kafka schema-registry
- Container aportaya-kafka Healthy
- Container aportaya-schema-registry Healthy
-
+$ docker exec aportaya-schema-registry curl -s http://localhost:8081/subjects   # antes de registrar
+[]
 $ docker exec aportaya-schema-registry cat /usr/share/doc/schema-registry/version.txt
 v7.7.1-rc240906150813
-$ docker exec aportaya-schema-registry sed -n 1,2p /usr/share/doc/schema-registry/LICENSE-ConfluentCommunity
-                    Confluent Community License Agreement
-                                Version 1.0
 
-$ python3 scripts/registrar_esquemas.py extraer | tail -1
-extraer: 180 esquemas escritos en contratos/esquemas-eventos, 48 sin payload estable
-$ python3 scripts/registrar_esquemas.py extraer | grep -c SIN_PAYLOAD_ESTABLE   # lista en H5.S1.M2-sin-payload-estable.txt
-48
-$ python3 scripts/registrar_esquemas.py extraer --verificar
-extraer --verificar: 180 esquemas en el codigo, 180 en disco, 0 con deriva
+# ===== Extraccion: ningun descarte mudo (FAIL de la ronda 1: dos eventos con Map.of literal saltados por un comentario //)
+$ python3 scripts/registrar_esquemas.py extraer | tail -2
+extraer: 194 esquemas escritos en contratos/esquemas-eventos, 36 hallazgos sin payload estable (15 tipos nombrados + 21 sitios sin tipo literal)
+extraer: 237 sitios `new EventoDominio(` = 197 con esquema + 40 en hallazgo
+$ grep -rc "new EventoDominio(" servicios/*/src/main/java --include=*.java | awk -F: "{s+=\$2} END{print s}"   # control independiente
+237
+$ python3 -c "import json;[print(json.load(open(f))[\"properties\"]) for f in (...cuenta_destino_registrada, ...factor_enrolado)]"
+entregas.cuenta_destino_registrada ['entidad', 'numeroEnmascarado', 'usuarioId'] servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU18RegistrarCuentaDestino.java
+identidad.factor_enrolado ['usuarioId'] servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/EnrolarTotp.java
+$ python3 scripts/registrar_esquemas.py extraer --verificar; echo exit=$?
+extraer --verificar: 194 esquemas en el codigo, 194 en disco, 0 con deriva, 0 descartes sin motivo
 exit=0
+$ python3 scripts/registrar_esquemas.py extraer | grep -c SIN_PAYLOAD_ESTABLE   # lista en H5.S1.M2-sin-payload-estable.txt
+36
 
 $ docker run --rm --network aportaya-interna -v $PWD:/repo:ro -w /repo python:3.12-slim-bookworm python3 -B scripts/registrar_esquemas.py registrar --registry http://schema-registry:8081   # 1a corrida
 OK aportaya.aportes.aporte_compensado-value id=1 compat=BACKWARD
 OK aportaya.aportes.aporte_revertido-value id=2 compat=BACKWARD
 OK aportaya.aportes.conciliacion_ejecutada-value id=3 compat=BACKWARD
 ...
-registrar: 180/180 subjects registrados con BACKWARD
+registrar: 194/194 subjects registrados con BACKWARD
 $ (misma orden)   # 2a corrida: idempotencia
 OK aportaya.aportes.aporte_compensado-value id=1 compat=BACKWARD
 OK aportaya.aportes.aporte_revertido-value id=2 compat=BACKWARD
 OK aportaya.aportes.conciliacion_ejecutada-value id=3 compat=BACKWARD
 ...
-registrar: 180/180 subjects registrados con BACKWARD
+registrar: 194/194 subjects registrados con BACKWARD
 $ diff <(grep ^OK 1a) <(grep ^OK 2a) && echo "ids identicos en la 2a corrida"
 ids identicos en la 2a corrida
 
 $ docker exec aportaya-schema-registry curl -s http://localhost:8081/subjects   # cantidad y primeros 5; lista completa en H5.S1.M2-subjects.json
-180
-["aportaya.aportes.aporte_compensado-value", "aportaya.aportes.aporte_revertido-value", "aportaya.aportes.conciliacion_ejecutada-value", "aportaya.aportes.disputa_abierta-value", "aportaya.aportes.periodo_recaudado-value"]
-
-$ docker exec aportaya-schema-registry curl -s http://localhost:8081/config/aportaya.aportes.periodo_recaudado-value
+194
+["aportaya.aportes.aporte_compensado-value", "aportaya.aportes.aporte_revertido-value", "aportaya.aportes.conciliacion_ejecutada-value", "aportaya.aportes.disputa_abierta-value", "aportaya.aportes.obligaciones_generadas-value"]
+$ docker exec aportaya-schema-registry curl -s http://localhost:8081/config/aportaya.entregas.cuenta_destino_registrada-value
 {"compatibilityLevel":"BACKWARD"}
 $ docker exec aportaya-schema-registry curl -s http://localhost:8081/config
 {"compatibilityLevel":"BACKWARD"}
-$ for s in $(curl /subjects); do echo "$s $(curl /config/$s)"; done | grep -c "{\"compatibilityLevel\":\"BACKWARD\"}"; ... | grep -vc ...
-180
+$ for s in $(curl /subjects); do echo "$s $(curl /config/$s)"; done | grep -c BACKWARD ; ... | grep -vc BACKWARD
+194
 0
-
 $ docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --describe --topic _schemas | head -1
-Topic: _schemas	TopicId: nyiwFRxJRFi2LhxBqNGG6w	PartitionCount: 1	ReplicationFactor: 1	Configs: cleanup.policy=compact
+Topic: _schemas	TopicId: 11FZ-0qfTGO0fQRe4mn_1Q	PartitionCount: 1	ReplicationFactor: 1	Configs: cleanup.policy=compact
 
 # ===== Tres niveles del contrato (regla 65) — docker exec aportaya-schema-registry bash /tmp/niveles.sh (script: H5.S1.M2-niveles.sh)
 ## Subject de prueba (copia del real; se borra al final)
 $ curl -s -X PUT http://localhost:8081/config/prueba-g.cumplimiento.caso_lft_abierto-value -d @/tmp/bw.json
 {"compatibility":"BACKWARD"}  -> HTTP 200
 $ curl -s -X POST http://localhost:8081/subjects/prueba-g.cumplimiento.caso_lft_abierto-value/versions -d @/tmp/n0.json
-{"id":13}  -> HTTP 200
+{"id":16}  -> HTTP 200
 
 ## NIVEL CORRECTO — mismo esquema real otra vez: compatible y mismo id (idempotente)
 $ curl -s -X POST http://localhost:8081/compatibility/subjects/aportaya.cumplimiento.caso_lft_abierto-value/versions/latest?verbose=true -d @/tmp/n0.json
 {"is_compatible":true,"messages":[]}  -> HTTP 200
 $ curl -s -X POST http://localhost:8081/subjects/prueba-g.cumplimiento.caso_lft_abierto-value/versions -d @/tmp/n0.json
-{"id":13}  -> HTTP 200
+{"id":16}  -> HTTP 200
 
 ## NIVEL LIMITE — campo OPCIONAL nuevo (nota:string, fuera de required): compatible BACKWARD -> version 2
 $ curl -s -X POST http://localhost:8081/compatibility/subjects/aportaya.cumplimiento.caso_lft_abierto-value/versions/latest?verbose=true -d @/tmp/n1.json
 {"is_compatible":true,"messages":[]}  -> HTTP 200
 $ curl -s -X POST http://localhost:8081/subjects/prueba-g.cumplimiento.caso_lft_abierto-value/versions -d @/tmp/n1.json
-{"id":181}  -> HTTP 200
+{"id":195}  -> HTTP 200
 $ curl -s -X GET http://localhost:8081/subjects/prueba-g.cumplimiento.caso_lft_abierto-value/versions 
 [1,2]  -> HTTP 200
 
@@ -94,10 +94,8 @@ $ curl -s -X DELETE http://localhost:8081/subjects/prueba-g.cumplimiento.caso_lf
 $ curl -s -X DELETE http://localhost:8081/subjects/prueba-g.cumplimiento.caso_lft_abierto-value?permanent=true 
 [1,2]  -> HTTP 200
 
-# ===== Guardia en accion (corrida previa, mismo dia): el extractor se afino para resolver constantes `static final String`
-# y `identidad.aviso_de_acceso_solicitado` paso de canal:{} a canal:{"type":"string"}. Sobre el registry que ya tenia la v1,
-# el registro lo RECHAZO (estrechar un tipo no es BACKWARD). Se reinicio el registry efimero y se registro limpio (arriba).
-$ ... registrar_esquemas.py registrar   # sobre el registry con la v1 anterior
+# ===== Guardia en accion (ronda 1): afinar un campo sin tipo ({}) a "string" sobre un subject ya registrado
+# (identidad.aviso_de_acceso_solicitado) fue RECHAZADO por el registro. Por eso esta ronda registra sobre un registry limpio.
 FALLO registro aportaya.identidad.aviso_de_acceso_solicitado-value: HTTP 409 {'error_code': 409, 'message': 'Schema being registered is incompatible with an earlier schema for subject "aportaya.identidad.aviso_de_acceso_solicitado-value", details: [{errorType:"TYPE_CHANGED", description:"A type at path \'#/properties/canal\' is 
 registrar: 179/180 subjects registrados con BACKWARD
 
@@ -105,7 +103,9 @@ registrar: 179/180 subjects registrados con BACKWARD
 $ python3 scripts/generar_compose.py --coolify && python3 scripts/auditoria/verificar_limites_compose.py && git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/
 Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
 exit=0
-$ python3 scripts/generar_k8s.py >/dev/null; echo exit=$?; git status --short despliegue/k8s
+$ python3 scripts/generar_k8s.py >/dev/null; echo exit=$?
 exit=0
+$ python3 scripts/verificar_boveda.py | tail -1
+TODO OK
 $ docker compose -f despliegue/compose/base.yml --profile base --profile esquemas config --quiet; echo exit=$?
 exit=0
