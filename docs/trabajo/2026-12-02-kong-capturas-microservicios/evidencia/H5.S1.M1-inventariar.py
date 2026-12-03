@@ -19,7 +19,8 @@ NO tiene (`SIN TOPICO EN EL BROKER`). Topicos del broker sin emision: consumidos
 el motivo que se ve en el codigo (constante de metrica, prefijo de `startsWith`).
 
 `--verificar` cruza el rastreo contra la tabla del inventario y sale 1 si: falta la fila de un tipo emitido, la fila no
-cita ningun sitio real de emision, una fila declara productor sin que haya emision, o un FANTASMA si se emite.
+cita ningun sitio real de emision, ALGUNA de sus citas de emision (o su «literal en») no es un sitio que emite ese tipo
+(REV-G2 ronda 2), una fila declara productor sin que haya emision, o un FANTASMA si se emite.
 Salida: markdown en stdout. No escribe nada.
 """
 import pathlib
@@ -158,6 +159,27 @@ def generar(lista_broker: pathlib.Path) -> int:
     return 1 if descartes else 0
 
 
+def _citas_ajenas(t: str, columna: str, lista: list[dict]) -> list[str]:
+    """TODA cita de emision de la fila tiene que ser un sitio que emite ese tipo, y su «literal en» el origen de ese
+    sitio para ese tipo (REV-G2 ronda 2: con `any` alcanzaba que UNA cita fuera real; 18 filas de `identidad` citaban
+    ademas un sitio que no emite el tipo)."""
+    reales = {e["cita"] for e in lista}
+    origenes = {(e["cita"], e["origen"]) for e in lista}
+    fallos = []
+    for segmento in columna.split("<br>"):
+        m = re.match(r"\s*`(servicios/[^`]+:\d+)`", segmento)
+        if not m:
+            continue
+        cita = m.group(1)
+        if cita not in reales:
+            fallos.append(f"{t}: cita `{cita}` y ese sitio no emite el tipo (sitios reales: {', '.join(sorted(reales))})")
+            continue
+        literal = re.search(r"literal en `([^`]+)`", segmento)
+        if literal and (cita, literal.group(1)) not in origenes:
+            fallos.append(f"{t}: `{cita}` cita el literal en `{literal.group(1)}`, que no es el origen de ese tipo en ese sitio")
+    return fallos
+
+
 def verificar(inventario: pathlib.Path) -> int:
     filas = {}
     for l in inventario.read_text(encoding="utf-8").splitlines():
@@ -175,6 +197,8 @@ def verificar(inventario: pathlib.Path) -> int:
             fallos.append(f"{t} se emite ({lista[0]['cita']}) pero la fila dice «{filas[t][0]}»")
         elif not any(e["cita"] in filas[t][1] for e in lista):
             fallos.append(f"{t}: la fila no cita ningun sitio real de emision ({lista[0]['cita']} …)")
+        else:
+            fallos += _citas_ajenas(t, filas[t][1], lista)
     for t, (dueno, _) in sorted(filas.items()):
         tipo = t[len("aportaya."):]
         if t.endswith(SUF) or t == REVOCACION or tipo in indicadores:
