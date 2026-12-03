@@ -117,6 +117,17 @@ DE_DESARROLLO = {
     "GARANTIA_SERVICIO_TELEFONO": "",
     "GARANTIA_SERVICIO_CLAVE": "",
     "GARANTIA_SERVICIO_TOTP_SEMILLA": "",
+    # Cuentas de servicio de cumplimiento, erp y publicidad en identidad (lote I): mismo patron que garantia.
+    # Vacias en local: sin cuenta, la llamada al servicio dependido falla cerrada.
+    "CUMPLIMIENTO_SERVICIO_TELEFONO": "",
+    "CUMPLIMIENTO_SERVICIO_CLAVE": "",
+    "CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA": "",
+    "ERP_SERVICIO_TELEFONO": "",
+    "ERP_SERVICIO_CLAVE": "",
+    "ERP_SERVICIO_TOTP_SEMILLA": "",
+    "PUBLICIDAD_SERVICIO_TELEFONO": "",
+    "PUBLICIDAD_SERVICIO_CLAVE": "",
+    "PUBLICIDAD_SERVICIO_TOTP_SEMILLA": "",
     "NUCLEO_FINANCIERO_URL": "http://nucleo-financiero:8080",
     # El mismo literal que application-local.yml (en local el perfil lo ignora).
     "APORTAYA_CORS_ORIGENES": "http://localhost:4200",
@@ -268,6 +279,17 @@ DE_ENTORNO = {
     "GARANTIA_SERVICIO_TELEFONO": "${GARANTIA_SERVICIO_TELEFONO:-}",
     "GARANTIA_SERVICIO_CLAVE": "${GARANTIA_SERVICIO_CLAVE:-}",
     "GARANTIA_SERVICIO_TOTP_SEMILLA": "${GARANTIA_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuentas de servicio de cumplimiento, erp y publicidad en identidad (lote I): se cargan en Coolify, mismo
+    # patron que garantia (`${X:-}`, nunca un valor literal). Vacias = sin cuenta, falla cerrado.
+    "CUMPLIMIENTO_SERVICIO_TELEFONO": "${CUMPLIMIENTO_SERVICIO_TELEFONO:-}",
+    "CUMPLIMIENTO_SERVICIO_CLAVE": "${CUMPLIMIENTO_SERVICIO_CLAVE:-}",
+    "CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA": "${CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA:-}",
+    "ERP_SERVICIO_TELEFONO": "${ERP_SERVICIO_TELEFONO:-}",
+    "ERP_SERVICIO_CLAVE": "${ERP_SERVICIO_CLAVE:-}",
+    "ERP_SERVICIO_TOTP_SEMILLA": "${ERP_SERVICIO_TOTP_SEMILLA:-}",
+    "PUBLICIDAD_SERVICIO_TELEFONO": "${PUBLICIDAD_SERVICIO_TELEFONO:-}",
+    "PUBLICIDAD_SERVICIO_CLAVE": "${PUBLICIDAD_SERVICIO_CLAVE:-}",
+    "PUBLICIDAD_SERVICIO_TOTP_SEMILLA": "${PUBLICIDAD_SERVICIO_TOTP_SEMILLA:-}",
     "NUCLEO_FINANCIERO_URL": "http://nucleo-financiero:8080",
     # Solo la leen staging/production (application-<perfil>.yml): sin valor por omision y nunca
     # `*`; el servicio no arranca si falta. Con el perfil `local` no tiene efecto. No es un secreto.
