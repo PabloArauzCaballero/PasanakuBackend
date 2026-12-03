@@ -1,0 +1,26 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › e2e-real/mesa-de-entrega.real.ts:130:5 › B · orden emitida a la cuenta verificada y repetida sin duplicar (22.0s)
+
+
+  1) [chromium] › e2e-real/mesa-de-entrega.real.ts:130:5 › B · orden emitida a la cuenta verificada y repetida sin duplicar 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 409
+
+      145 |   await emitir(p, E('MESA_ENTREGA'), E('MESA_CUENTA'))
+      146 |   const r2 = await segunda
+    > 147 |   expect(r2.status()).toBe(200)
+          |                       ^
+      148 |   expect(((await r2.json()) as { ordenId: string }).ordenId).toBe(orden.ordenId)
+      149 |   await expect(p.getByText('Esta entrega ya tenía su orden')).toBeVisible()
+      150 |   await capturar(p, '11-orden-repetida')
+        at /home/user/PasanakuBackend/apps/backoffice/e2e-real/mesa-de-entrega.real.ts:147:23
+
+    Error Context: ../../.playwright/backoffice-real/mesa-de-entrega.real.ts-B--8d51e-ada-y-repetida-sin-duplicar-chromium/error-context.md
+
+  1 failed
+    [chromium] › e2e-real/mesa-de-entrega.real.ts:130:5 › B · orden emitida a la cuenta verificada y repetida sin duplicar 

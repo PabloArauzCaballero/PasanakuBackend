@@ -556,7 +556,7 @@ entity "evento_reputacion" as evtrep {
 entity "puntaje_reputacion" as puntaje {
   * id : UUID <<PK>>
   --
-  # usuario_id : UUID <<FK, UQ>>
+  # usuario_id : UUID <<FK, IDX>>
   # modelo_id : UUID <<FK>>
   puntaje : DECIMAL(6,2) <<IDX>>
   nivel_confianza : VARCHAR(20) <<CK, IDX>>

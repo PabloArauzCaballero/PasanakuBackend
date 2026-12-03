@@ -45,6 +45,7 @@ class CU04EnfriamientoDelFactorTest {
                 accesos,
                 factor,
                 new EmisorDeAcceso("", ""),
+                org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
                 Duration.ofMinutes(5),
                 "aportaya-nucleo-financiero",
                 Duration.ofHours(24));

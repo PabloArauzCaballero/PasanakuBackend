@@ -80,7 +80,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 1.3.0
+  version: 1.3.1
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -157,6 +157,11 @@ paths:
       description: >-
         Quien resuelve no puede ser el imputado. Aceptarlo cierra el expediente como
         SUBSANADO y NO habilita la cobertura del fondo.
+
+        Lo resuelve CUMPLIMIENTO desde el backoffice (P-12, 1.3.1): exige el permiso
+        `INCUMPLIMIENTO_RESOLVER`. El organizador del grupo no resuelve descargos
+        (antes pedia `GRUPO_ADMINISTRAR`). Solo se resuelve un descargo presentado, y
+        una sola vez; la resolucion queda en el historial del expediente con quien la tomo.
       parameters:
         - name: expedienteId
           in: path
@@ -173,6 +178,10 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaResolucionDescargo' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin permiso INCUMPLIMIENTO_RESOLVER (el organizador tampoco lo tiene)
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /incumplimientos/{expedienteId}/cobertura:

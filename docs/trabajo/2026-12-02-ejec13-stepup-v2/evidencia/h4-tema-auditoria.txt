@@ -1,0 +1,2 @@
+PATRON de ConsumidorDeCambiosDeAccesoKafka: aportaya\.identidad\.(usuario_interno|rol|asignacion_rol|cuenta_servicio)_[a-z_]+
+aportaya.identidad.usuario_interno_step_up_emitido -> True

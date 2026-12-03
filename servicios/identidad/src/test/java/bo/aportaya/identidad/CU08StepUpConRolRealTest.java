@@ -21,7 +21,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -48,10 +47,10 @@ class CU08StepUpConRolRealTest {
         DataSource fuente = new DriverManagerDataSource(
                 contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         fixtura = new FixturaDeIdentidad(dsl);
         var consumidas = new EvidenciaStepUpConsumidaRepositorio(dsl);
-        EvidenciaDeStepUp firmaDoble = (actor, evidencia) -> consumidas.consumir(
+        EvidenciaDeStepUp firmaDoble = (actor, evidencia, acto, recurso) -> consumidas.consumir(
                 UUID.fromString(evidencia),
                 actor,
                 "ADMIN",
@@ -90,7 +89,9 @@ class CU08StepUpConRolRealTest {
             reglas.exigirStepUp(
                     ContextoSesion.de(
                             operador, "BACKOFFICE", new Traza(UUID.randomUUID().toString())),
-                    jti.toString());
+                    jti.toString(),
+                    bo.aportaya.identidad.dominio.ActoDeGobierno.DAR_DE_BAJA_OPERADOR,
+                    UUID.randomUUID());
             return null;
         });
     }

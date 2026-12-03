@@ -1,23 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core'
 import { Router } from '@angular/router'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { GrupoRadio, type OpcionDeRadio } from '@aportaya/ui/grupo-radio/grupo-radio'
-import { Monto } from '@aportaya/ui/monto/monto'
+import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { senalDeRed } from '../../../nucleo/senal-de-red'
 import { Sesion } from '../../../nucleo/sesion'
-import {
-  crearAprobarRetiro,
-  MOTIVO_MAXIMO_RETIRO,
-  type DesenlaceDeRetiro,
-  type EntradaAprobacionRetiro,
-  type SalidaAprobacionRetiro,
-} from './dominio/cu11-aprobacion-de-retiro'
-import type { RetiroEnRevision } from './dominio/cu11-retiros-en-revision'
+import { crearAprobarRetiro, mensajeDeRechazoDeRetiro, MOTIVO_MAXIMO_RETIRO, type DesenlaceDeRetiro, type EntradaAprobacionRetiro, type SalidaAprobacionRetiro } from './dominio/cu11-aprobacion-de-retiro'
+import { BusquedaDeRetiro } from './dominio/cu11-retiros-en-revision'
+import { montoComoSeVe } from '../comun/como-se-ve'
+import { ResumenDeRetiro } from './resumen-de-retiro'
 import { textosRetiros } from './textos'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -30,22 +26,21 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
 @Component({
   selector: 'ap-pantalla-de-aprobacion-de-retiro',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, Campo, GrupoRadio, Monto],
+  imports: [Alerta, Boton, CabeceraDePagina, Campo, DialogoDeConfirmacion, GrupoRadio, ResumenDeRetiro],
   template: `
     <section class="pantalla" aria-labelledby="titulo-retiro">
       <ap-cabecera-de-pagina id="titulo-retiro" eyebrow="Operación" [titulo]="t.titulo" [descripcion]="t.proposito">
         <ap-boton acciones variante="secundario" icono="flechaIzquierda" (pulsado)="volver()">{{ t.volverABandeja }}</ap-boton>
       </ap-cabecera-de-pagina>
-      @if (!resumen) { <p class="aviso">{{ t.sinListado }}</p> }
-      <div class="cuerpo" [class.con-resumen]="!!resumen">
-      @if (resumen; as r) {
-        <dl class="resumen tarjeta" [attr.aria-label]="t.resumen">
-          <dt>{{ t.bandeja.columnas.solicitado }}</dt><dd><ap-monto [monto]="r.solicitado.monto" [moneda]="r.solicitado.moneda" /></dd>
-          <dt>{{ t.bandeja.columnas.costo }}</dt><dd><ap-monto [monto]="r.costo.monto" [moneda]="r.costo.moneda" /></dd>
-          <dt>{{ t.bandeja.columnas.neto }}</dt><dd><ap-monto [monto]="r.neto.monto" [moneda]="r.neto.moneda" /></dd>
-        </dl>
+      @if (!ordenId()) { <p class="aviso">{{ t.sinListado }}</p> }
+      <div class="cuerpo" [class.con-resumen]="busqueda() !== 'inactiva'">
+      @switch (busqueda()) {
+        @case ('cargando') { <p class="tarjeta" role="status">{{ d.cargando }}</p> }
+        @case ('noEsta') { <ap-alerta class="tarjeta" tono="aviso">{{ d.noEsta }}</ap-alerta> }
+        @case ('sinUbicar') { <div class="tarjeta"><ap-alerta tono="aviso">{{ d.sinUbicar }}</ap-alerta><ap-boton variante="secundario" (pulsado)="buscar()">{{ d.reintentar }}</ap-boton></div> }
+        @case ('error') { <div class="tarjeta"><ap-alerta tono="error">{{ d.error }}</ap-alerta><ap-boton variante="secundario" (pulsado)="buscar()">{{ d.reintentar }}</ap-boton></div> }
+        @case ('hallada') { @if (resumen(); as r) { <ap-resumen-de-retiro class="tarjeta" [retiro]="r" [attr.aria-label]="t.resumen" /> } }
       }
-
       <div class="tarjeta">
       @if (resultado(); as r) {
         <ap-alerta [tono]="r.estado === 'AUTORIZADA' ? 'ok' : 'info'">
@@ -68,7 +63,7 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
           <ap-alerta tono="error">{{ mensaje }}</ap-alerta>
         }
 
-        <form (submit)="$event.preventDefault(); enviar()" novalidate>
+        <form (submit)="$event.preventDefault(); revisar()" novalidate>
           <ap-campo [etiqueta]="t.ordenEtiqueta" [ayuda]="t.ordenAyuda" [error]="errorOrden()" [deshabilitado]="bloqueado() || !!ordenId()" [(valor)]="ordenEscrita" />
           <fieldset class="bloque" [disabled]="bloqueado()">
             <ap-grupo-radio [etiqueta]="t.desenlaceEtiqueta" [opciones]="opciones" [(elegido)]="desenlace" />
@@ -83,7 +78,8 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
           }
           <ap-campo [etiqueta]="t.motivoEtiqueta" [ayuda]="t.motivoAyuda" [error]="errorMotivo()" [deshabilitado]="bloqueado()" [(valor)]="motivo" />
           <div class="acciones">
-            <ap-boton variante="primario" tipo="submit" icono="enviar" [cargando]="envio() === 'enviando'" [deshabilitado]="bloqueado()">
+            @if (propia()) { <p class="advertencia" role="status">{{ t.bandeja.propia }}</p> }
+            <ap-boton variante="primario" tipo="submit" icono="enviar" [cargando]="envio() === 'enviando'" [deshabilitado]="bloqueado() || propia()">
               {{ envio() === 'sinConfirmar' ? t.reintentar : envio() === 'enviando' ? t.resolviendo : t.resolver }}
             </ap-boton>
           </div>
@@ -91,22 +87,10 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
       }
       </div>
       </div>
+      <ap-dialogo-de-confirmacion [titulo]="desenlace() === 'RECHAZADA' ? d.confirmarRechazar : d.confirmarAutorizar" [descripcion]="textoDeConfirmacion()" [textoDeConfirmar]="desenlace() === 'RECHAZADA' ? t.rechazar : t.autorizar" [textoDeCancelar]="d.cancelar" [destructivo]="desenlace() === 'RECHAZADA'" [cargando]="bloqueado()" [abierto]="confirmando()" (abiertoChange)="$event || confirmando.set(false)" (confirmar)="enviar()" />
     </section>
   `,
-  styles: `
-    .pantalla { display: flex; flex-direction: column; gap: var(--s5); min-width: 0; }
-    .cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); align-items: start; }
-    @media (min-width: 64rem) { .cuerpo.con-resumen { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
-    .tarjeta { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
-    .pantalla > * { margin: 0; }
-    .aviso, .advertencia { color: var(--text-2); }
-    .traza { display: block; margin-top: var(--s1); font-size: .875rem; overflow-wrap: anywhere; }
-    form { display: flex; flex-direction: column; gap: var(--s4); }
-    .bloque { border: 0; margin: 0; padding: 0; min-width: 0; }
-    .error-campo { margin: 0; color: var(--err-texto); font-size: .875rem; }
-    .acciones { display: flex; gap: var(--s2); flex-wrap: wrap; }
-    .resumen { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s3); margin: 0; } dd { margin: 0; text-align: right; }
-  `,
+  styleUrl: './pantalla-de-aprobacion-de-retiro.css',
 })
 export class PantallaDeAprobacionDeRetiro {
   protected readonly t = textosRetiros
@@ -115,8 +99,17 @@ export class PantallaDeAprobacionDeRetiro {
   private readonly router = inject(Router)
   /** `retiros/:ordenId` (enlace profundo o fila de la bandeja): la orden llega fijada por la ruta. */
   readonly ordenId = input<string | undefined>(undefined)
-  /** La fila de la bandeja, si se llegó desde ahí; en un enlace profundo no hay (el contrato no consulta la orden). */
-  protected readonly resumen = (this.router.currentNavigation()?.extras.state?.['retiro'] ?? null) as RetiroEnRevision | null
+  /** UX-P-01 · la orden que se decide, del SERVIDOR (nunca del estado de navegación: un enlace directo no lo trae). */
+  protected readonly d = textosRetiros.detalle
+  private readonly orden = new BusquedaDeRetiro()
+  protected readonly resumen = this.orden.retiro
+  protected readonly busqueda = this.orden.estado
+  protected readonly confirmando = signal(false)
+  protected readonly propia = computed(() => this.resumen()?.puedeDecidir === false) // R4-16: la pidió quien mira (el servidor: AP-CU11-10)
+  protected readonly textoDeConfirmacion = computed(() => {
+    const neto = montoComoSeVe(this.resumen()?.neto)
+    return (this.desenlace() === 'RECHAZADA' ? this.d.textoRechazar : this.d.textoAutorizar).replace('{neto}', neto)
+  })
 
   protected readonly opciones: OpcionDeRadio[] = [
     { valor: 'AUTORIZADA', texto: this.t.autorizar },
@@ -139,7 +132,8 @@ export class PantallaDeAprobacionDeRetiro {
     inject(ExplicadorDeVista).fijar(this.t.proposito)
     effect(() => {
       const orden = this.ordenId()
-      if (orden) this.ordenEscrita.set(orden)
+      // Solo `ordenId` dispara: la búsqueda lee otras señales y no debe re-disparar el efecto.
+      if (orden) untracked(() => (this.ordenEscrita.set(orden), void this.buscar()))
     })
   }
 
@@ -147,16 +141,22 @@ export class PantallaDeAprobacionDeRetiro {
     void this.router.navigateByUrl('/operacion/retiros')
   }
 
-  protected enviar(): void {
-    if (this.bloqueado()) return
-    const orden = this.ordenEscrita().trim().toLowerCase()
-    const desenlace = this.desenlace() as DesenlaceDeRetiro | null
-    const motivo = this.motivo().trim()
-    this.errorOrden.set(UUID.test(orden) ? '' : this.t.ordenError)
-    this.errorDesenlace.set(desenlace ? '' : this.t.desenlaceRequerido)
-    this.errorMotivo.set(motivo.length > MOTIVO_MAXIMO_RETIRO ? this.t.motivoLargo : '')
-    if (this.errorOrden() || !desenlace || this.errorMotivo()) return
+  /** Trae la orden escrita desde la bandeja del servidor; sin encontrarla no hay nada que decidir. */
+  protected buscar(): Promise<boolean> {
+    return this.orden.buscar(this.ordenEscrita().trim().toLowerCase())
+  }
 
+  /** Submit: valida, muestra lo que se decide (leído del servidor) y pide confirmación con el monto neto. */
+  protected async revisar(): Promise<void> {
+    if (this.bloqueado() || !this.validar()) return
+    if (await this.buscar()) this.confirmando.set(true)
+  }
+
+  protected enviar(): void {
+    if (this.bloqueado() || !this.validar()) return
+    const orden = this.ordenEscrita().trim().toLowerCase()
+    const desenlace = this.desenlace() as DesenlaceDeRetiro
+    const motivo = this.motivo().trim()
     // Sin `motivo` vacío: el contrato lo admite ausente y el servidor rechaza campos que no declara.
     const entrada: EntradaAprobacionRetiro = motivo ? { desenlace, motivo } : { desenlace }
     this.envio.set('enviando')
@@ -165,27 +165,29 @@ export class PantallaDeAprobacionDeRetiro {
       next: (r) => {
         this.resultado.set(r)
         this.envio.set('confirmado')
+        this.confirmando.set(false)
       },
       error: (e: ErrorTraducido) => this.alFallar(e),
     })
   }
 
+  private validar(): boolean {
+    this.errorOrden.set(UUID.test(this.ordenEscrita().trim()) ? '' : this.t.ordenError)
+    this.errorDesenlace.set(this.desenlace() ? '' : this.t.desenlaceRequerido)
+    this.errorMotivo.set(this.motivo().trim().length > MOTIVO_MAXIMO_RETIRO ? this.t.motivoLargo : '')
+    return !this.errorOrden() && !this.errorDesenlace() && !this.errorMotivo()
+  }
+
   /** Sin respuesta NO es «no pasó»: pudo registrarse. Todo lo escrito se conserva. */
   private alFallar(e: ErrorTraducido): void {
+    this.confirmando.set(false)
     const estado = e.estado ?? 0
     if (e.sinConexion || e.tiempoAgotado || estado === 0 || estado >= 500) {
       this.envio.set('sinConfirmar')
       return
     }
     this.envio.set('rechazado')
-    this.avisoDelServidor.set(this.mensajeDeRechazo(e))
-  }
-
-  private mensajeDeRechazo(e: ErrorTraducido): string {
-    if (e.codigo === 'AP-CU11-10') return this.t.autoaprobacion
-    if (e.estado === 409 || e.codigo === 'AP-CU11-11') return this.t.yaResuelta
-    if (e.estado === 404) return this.t.noExiste
-    return e.mensaje
+    this.avisoDelServidor.set(mensajeDeRechazoDeRetiro(e))
   }
 
   protected otra(): void {

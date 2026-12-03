@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS transparencia.puntaje_reputacion (
 
 COMMENT ON TABLE transparencia.puntaje_reputacion IS 'Módulo 06 — Transparencia y Reputación. El puntaje vigente del usuario, con las métricas que lo componen.';
 COMMENT ON COLUMN transparencia.puntaje_reputacion.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
-COMMENT ON COLUMN transparencia.puntaje_reputacion.usuario_id IS 'FK, UQ';
+COMMENT ON COLUMN transparencia.puntaje_reputacion.usuario_id IS 'FK, IDX';
 COMMENT ON COLUMN transparencia.puntaje_reputacion.modelo_id IS 'FK';
 COMMENT ON COLUMN transparencia.puntaje_reputacion.puntaje IS 'IDX';
 COMMENT ON COLUMN transparencia.puntaje_reputacion.nivel_confianza IS 'CK, IDX';

@@ -131,41 +131,7 @@ public class CU21CobrarAporte {
             }
 
             // El movimiento de dinero lo hace nucleo-financiero, no este servicio.
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "aportes.aporte_cobrado",
-                            "obligacion_aporte",
-                            obligacion.id(),
-                            Map.of(
-                                    "pagoId", pagoId.toString(),
-                                    "grupoId", obligacion.grupoId().toString(),
-                                    // Sin el participante, cumplimiento no puede
-                                    // registrar a nombre de quien se supero el umbral
-                                    // (R-UIF-02): el control queda apagado sin que se note.
-                                    "participanteId",
-                                            obligacion.participanteId().toString(),
-                                    "monto", entrada.monto().toString(),
-                                    "estado", estadoNuevo,
-                                    // Carril I: lo que nucleo-financiero necesita para mover el dinero SIN adivinar. Se
-                                    // SUMAN
-                                    // campos (los consumidores previos los ignoran). `monto` nunca viajo sin moneda en
-                                    // la
-                                    // base, pero si en el evento (regla 91.1.2). `usuarioId` es quien paga: el
-                                    // controlador
-                                    // ya comprobo que es el titular de la obligacion (AP-CU21-06), y `participanteId`
-                                    // es el
-                                    // de `grupos`, no una billetera.
-                                    "obligacionId", obligacion.id().toString(),
-                                    "moneda", entrada.monto().moneda().name(),
-                                    "canal", entrada.canal(),
-                                    "usuarioId", ctx.usuarioId().toString(),
-                                    // Tableros (H1.S2): sin el tipo, nucleo-financiero asienta TODO cobro al
-                                    // pozo del grupo, y un RECARGO_MORA terminaria repartido en vez de en el
-                                    // fondo de garantia. Campo sumado: los consumidores previos lo ignoran.
-                                    // Es el decimo par: Map.of no admite mas; el proximo campo pide Map.ofEntries.
-                                    "tipo", obligacion.tipo()),
-                            UUID.fromString(ctx.traza().id())));
+            outbox.emitir(dsl, AvisoDeAporteCobrado.de(pagoId, obligacion, entrada, estadoNuevo, ctx));
 
             // Regla 90.2.1: solo identificadores; el importe es atribuible a una persona.
             BITACORA.info(
@@ -275,7 +241,33 @@ public class CU21CobrarAporte {
             String referenciaProveedor,
             Optional<UUID> proveedorId,
             boolean esManual,
-            boolean periodoAbierto) {}
+            boolean periodoAbierto,
+            Optional<HechosDeGrupos.Rotulo> rotulo) {
+
+        /** Sin rotulo del periodo (B-58): el aviso del cobro sale sin {@code grupoNombre} ni {@code periodoNumero}. */
+        public EntradaCobro(
+                String claveIdempotencia,
+                UUID obligacionId,
+                Dinero monto,
+                Dinero comision,
+                String canal,
+                String referenciaProveedor,
+                Optional<UUID> proveedorId,
+                boolean esManual,
+                boolean periodoAbierto) {
+            this(
+                    claveIdempotencia,
+                    obligacionId,
+                    monto,
+                    comision,
+                    canal,
+                    referenciaProveedor,
+                    proveedorId,
+                    esManual,
+                    periodoAbierto,
+                    Optional.empty());
+        }
+    }
 
     public record SalidaCobro(
             UUID pagoId, UUID obligacionId, String estadoObligacion, Dinero pendiente, boolean esNuevo) {}

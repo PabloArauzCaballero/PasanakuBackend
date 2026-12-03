@@ -1,0 +1,63 @@
+$ psql -U pasanaku -d pasanaku -f grant.sql   # PostgreSQL 16 local con sql/aplicar.sql de dev da44e755
+### A) Estado de dev: privilegios de los roles de servicio sobre las tablas que el codigo BORRA
+              tabla               |      grantee      |     privilegios      
+----------------------------------+-------------------+----------------------
+ cumplimiento.beneficiario_final  | svc_cumplimiento  | INSERT,SELECT,UPDATE
+ transparencia.componente_score   | svc_transparencia | INSERT,SELECT,UPDATE
+ transparencia.puntaje_reputacion | svc_transparencia | INSERT,SELECT,UPDATE
+(3 rows)
+
+### B) CU-71 hoy: svc_transparencia con sesion BACKOFFICE borra el puntaje vigente
+BEGIN
+SET
+ ctx | rol 
+-----+-----
+ t   | t
+(1 row)
+
+psql:/tmp/g.sql:11: ERROR:  permission denied for table componente_score
+ROLLBACK
+### C) CU-03 hoy (volver a declarar con beneficiarios previos): svc_cumplimiento con rol de sistema
+BEGIN
+SET
+ rol 
+-----
+ t
+(1 row)
+
+psql:/tmp/g.sql:17: ERROR:  permission denied for table beneficiario_final
+ROLLBACK
+### D) PROPUESTA (no aplicada en sql/): GRANT DELETE acotado a esas tres tablas; se prueba y se revierte
+BEGIN
+GRANT
+GRANT
+SET
+ rol 
+-----
+ t
+(1 row)
+
+DELETE 0
+DELETE 0
+RESET
+SET
+ rol 
+-----
+ t
+(1 row)
+
+DELETE 0
+### D2) con el GRANT, la politica de fila sigue mandando: sesion PARTICIPANTE sin titularidad no borra nada ajeno
+ rol 
+-----
+ t
+(1 row)
+
+DELETE 0
+ROLLBACK
+### E) despues del ROLLBACK, los privilegios quedan como en A
+ grants_delete_svc 
+-------------------
+                 0
+(1 row)
+
