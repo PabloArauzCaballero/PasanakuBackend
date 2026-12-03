@@ -20,7 +20,13 @@ import '../tokens/tokens.dart';
 /// El `MediaQuery` se reescribe a proposito. Sin eso, la app de adentro seguiria
 /// creyendo que la pantalla mide lo que mide el monitor, y todo lo que decide por ancho
 /// disponible tomaria la decision equivocada dentro de un marco angosto.
-class ComoEnUnTelefono extends StatelessWidget {
+///
+/// UX-M-17: al cruzar los 600 px (rotar una tableta, partir la ventana) el árbol pasa de
+/// `child` suelto a `child` dentro del marco. Sin una llave global, Flutter tiraba todo
+/// el estado de la app y lo creaba de nuevo: se repetía la apertura de marca y se perdía
+/// lo que la persona estaba escribiendo. Con la llave, la app se MUEVE de lugar y
+/// conserva su estado.
+class ComoEnUnTelefono extends StatefulWidget {
   const ComoEnUnTelefono({super.key, required this.child});
 
   final Widget child;
@@ -44,7 +50,21 @@ class ComoEnUnTelefono extends StatelessWidget {
   static const double _escalaMaxima = 1.8;
 
   @override
+  State<ComoEnUnTelefono> createState() => _ComoEnUnTelefonoState();
+}
+
+class _ComoEnUnTelefonoState extends State<ComoEnUnTelefono> {
+  final _llave = GlobalKey(debugLabel: 'como-en-un-telefono');
+
+  static const _anchoDeTelefono = ComoEnUnTelefono._anchoDeTelefono;
+  static const _desdeAca = ComoEnUnTelefono._desdeAca;
+  static const _altoDeTelefono = ComoEnUnTelefono._altoDeTelefono;
+  static const _margen = ComoEnUnTelefono._margen;
+  static const _escalaMaxima = ComoEnUnTelefono._escalaMaxima;
+
+  @override
   Widget build(BuildContext context) {
+    final child = KeyedSubtree(key: _llave, child: widget.child);
     if (!kIsWeb) return child;
 
     final medios = MediaQuery.of(context);

@@ -97,3 +97,6 @@ clientes/dart/*/pubspec_overrides.yaml
 **/evidencia/**/*.[Ww][Ee][Bb][Mm]
 **/evidencia/**/*.[Mm][Pp]4
 apps/web/capturas/
+
+# Cache de sesion del compilador Kotlin de Gradle (buildSrc): artefacto local, no fuente (EJEC-20b).
+buildSrc/.kotlin/

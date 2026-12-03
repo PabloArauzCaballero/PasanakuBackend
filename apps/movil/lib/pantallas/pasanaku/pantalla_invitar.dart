@@ -5,6 +5,7 @@ import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/selector_segmentado.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
 import 'package:aportaya_diseno/moleculas/pregunta.dart';
@@ -82,74 +83,69 @@ class _PantallaInvitarState extends ConsumerState<PantallaInvitar> {
     );
   }
 
-  Widget _formulario(AsyncValue<SalidaInvitacion?> estado) => Column(
-    children: [
-      Expanded(
-        child: ListView(
-          padding: const EdgeInsets.all(Espacio.s4),
-          children: [
-            const IntroDePantalla(
-              icono: IconosDeMarca.enviar,
-              titulo: TextosDeConversion.invitarNumeroTitulo,
-              explicacion: TextosDeConversion.invitarNumeroExplicacion,
-            ),
-            Pregunta(
-              etiqueta: TextosInvitacion.telefonoInvitado,
-              control: Campo(
-                etiqueta: '',
-                prefijo: _prefijo,
-                tipoDeTeclado: TextInputType.phone,
-                onChanged: (v) => setState(() => _digitos = v.trim()),
-              ),
-            ),
-            const SizedBox(height: Espacio.s5),
-            Pregunta(
-              etiqueta: TextosInvitacion.nombreSugerido,
-              control: Campo(
-                etiqueta: '',
-                onChanged: (v) => setState(() => _nombre = v),
-              ),
-            ),
-            const SizedBox(height: Espacio.s5),
-            Pregunta(
-              etiqueta: TextosInvitacion.canalInvitacion,
-              control: SelectorSegmentado<String>(
-                opciones: _canales,
-                valor: _canal,
-                onChanged: (v) => setState(() => _canal = v),
-              ),
-            ),
-            if (estado.hasError) ...[
-              const SizedBox(height: Espacio.s4),
-              EstadoError(
-                error: estado.error!,
-                reintentar: () => ref.invalidate(invitarAlGrupoProvider),
-              ),
-            ],
-          ],
+  // UX-M-14: con texto > 1,3× el pie entra al desplazamiento.
+  Widget _formulario(AsyncValue<SalidaInvitacion?> estado) => CuerpoConPie(
+    relleno: const EdgeInsets.all(Espacio.s4),
+    cuerpo: [
+      const IntroDePantalla(
+        icono: IconosDeMarca.enviar,
+        titulo: TextosDeConversion.invitarNumeroTitulo,
+        explicacion: TextosDeConversion.invitarNumeroExplicacion,
+      ),
+      Pregunta(
+        etiqueta: TextosInvitacion.telefonoInvitado,
+        control: Campo(
+          etiqueta: '',
+          prefijo: _prefijo,
+          tipoDeTeclado: TextInputType.phone,
+          onChanged: (v) => setState(() => _digitos = v.trim()),
         ),
       ),
-      BarraDeAccion(
-        hijo: Boton(
-          texto: TextosInvitacion.enviarInvitacion,
-          variante: BotonVariante.primario,
-          expandido: true,
-          cargando: estado.isLoading,
-          motivoDeBloqueo: _telefonoValido
-              ? null
-              : TextosDeConversion.telefonoBloqueado,
-          onPressed: _telefonoValido
-              ? () => ref
-                    .read(invitarAlGrupoProvider.notifier)
-                    .enviar(
-                      grupoId: widget.grupoId,
-                      telefonoInvitado: _telefono,
-                      canal: EntradaInvitacionCanalEnum.values.byName(_canal),
-                      nombreSugerido: _nombre.isEmpty ? null : _nombre,
-                    )
-              : null,
+      const SizedBox(height: Espacio.s5),
+      Pregunta(
+        etiqueta: TextosInvitacion.nombreSugerido,
+        control: Campo(
+          etiqueta: '',
+          onChanged: (v) => setState(() => _nombre = v),
         ),
       ),
+      const SizedBox(height: Espacio.s5),
+      Pregunta(
+        etiqueta: TextosInvitacion.canalInvitacion,
+        control: SelectorSegmentado<String>(
+          opciones: _canales,
+          valor: _canal,
+          onChanged: (v) => setState(() => _canal = v),
+        ),
+      ),
+      if (estado.hasError) ...[
+        const SizedBox(height: Espacio.s4),
+        EstadoError(
+          error: estado.error!,
+          reintentar: () => ref.invalidate(invitarAlGrupoProvider),
+        ),
+      ],
     ],
+    pie: BarraDeAccion(
+      hijo: Boton(
+        texto: TextosInvitacion.enviarInvitacion,
+        variante: BotonVariante.primario,
+        expandido: true,
+        cargando: estado.isLoading,
+        motivoDeBloqueo: _telefonoValido
+            ? null
+            : TextosDeConversion.telefonoBloqueado,
+        onPressed: _telefonoValido
+            ? () => ref
+                  .read(invitarAlGrupoProvider.notifier)
+                  .enviar(
+                    grupoId: widget.grupoId,
+                    telefonoInvitado: _telefono,
+                    canal: EntradaInvitacionCanalEnum.values.byName(_canal),
+                    nombreSugerido: _nombre.isEmpty ? null : _nombre,
+                  )
+            : null,
+      ),
+    ),
   );
 }

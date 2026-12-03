@@ -1,0 +1,13 @@
+# MERGE LOCAL DE PRUEBA, NO EMPUJADO: ba4d62208 = 0df4c9f9a (rama) + origin/claude/mvp-ejec10-entregas-stepup 41b38f551; conflictos solo en entregas.yaml y cliente dart de entregas, tomados de EJEC-10 (dueño)
+$ yarn turbo run test:front --concurrency=1 --continue --force
+@aportaya/dominio-cliente:test:front:  Test Files  4 passed (4)
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/ui:test:front:  Test Files  40 passed (40)
+@aportaya/diseno-flutter:test:front: 00:34 +191: All tests passed!
+@aportaya/simulado:test:front:  Test Files  6 passed (6)
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/movil:test:front: 03:33 +1109: All tests passed!
+@aportaya/backoffice:test:front:  Test Files  211 passed (211)
+@aportaya/web:test:front:  Test Files  16 passed (16)
+ Tasks:    14 successful, 14 total
+rc=0

@@ -36,6 +36,8 @@ class Captura {
 }
 
 Future<void> eliminarRutaLocal(String ruta) async {
+  // En la web la captura es una URL `blob:` sin archivo que borrar, y `File` no existe.
+  if (kIsWeb) return;
   try {
     final archivo = File(ruta);
     if (await archivo.exists()) await archivo.delete();

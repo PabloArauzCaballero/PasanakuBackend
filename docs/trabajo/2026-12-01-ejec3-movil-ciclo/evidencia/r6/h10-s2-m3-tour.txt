@@ -1,0 +1,4 @@
+$ flutter test test/goldens/h10_tour_visual_test.dart test/goldens/h8_tour_oscuro_test.dart --update-goldens
+00:05 +25: All tests passed!  (reescribió 6 PNG de la lámina 3; mirados h8 360 oscuro y h10 600 claro)
+$ (sin update) flutter test test/goldens/h10_tour_visual_test.dart test/goldens/h8_tour_oscuro_test.dart
+00:05 +25: All tests passed!

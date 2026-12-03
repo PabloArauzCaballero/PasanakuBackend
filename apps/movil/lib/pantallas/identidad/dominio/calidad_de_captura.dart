@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 /// El chequeo de calidad que Atlas aplica al carnet antes de subirlo (no a las
 /// selfies: una selfie no tiene una proporción fija que comprobar).
 ///
@@ -26,6 +28,19 @@ const _toleranciaProporcion = 0.12;
 /// entera — una foto de carnet pesa varios megapíxeles y no hace falta cargarlos
 /// en memoria solo para medir el lado.
 Future<DimensionesDeImagen> medir(Uint8List bytes) async {
+  if (kIsWeb) {
+    // En la web `ImageDescriptor.width` no existe (lanza `Unsupported operation` y la
+    // captura quedaba girando, EJEC-3x): se decodifica el primer cuadro y se mide.
+    final codec = await ui.instantiateImageCodec(bytes);
+    final cuadro = await codec.getNextFrame();
+    final dimensiones = DimensionesDeImagen(
+      cuadro.image.width,
+      cuadro.image.height,
+    );
+    cuadro.image.dispose();
+    codec.dispose();
+    return dimensiones;
+  }
   final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
   final descriptor = await ui.ImageDescriptor.encoded(buffer);
   final dimensiones = DimensionesDeImagen(descriptor.width, descriptor.height);

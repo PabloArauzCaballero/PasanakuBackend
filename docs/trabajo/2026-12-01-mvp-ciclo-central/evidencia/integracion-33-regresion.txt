@@ -1,0 +1,2 @@
+Integración 33 · regresión Gradle por servicio: N/A (el merge no toca servicios/ ni plataforma/)
+rc=0

@@ -10,6 +10,7 @@ import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
@@ -53,102 +54,98 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
   Widget build(BuildContext context) {
     final estado = ref.watch(solicitarRetiroProvider);
     final resultado = estado.value;
+    final motivoCorto = _motivo.text.trim().length < 10;
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
       // La acción, anclada abajo como en pedir cupo: dentro del cuerpo, para que
       // suba con el teclado mientras se escribe.
-      body: Column(
-        children: [
-          Expanded(
-            child: PantallaConCabecera(
-              titulo: TextosPasanaku.tituloRetiro,
-              cuerpo: SafeArea(
-                top: false,
-                child: Padding(
+      body: PantallaConCabecera(
+        titulo: TextosPasanaku.tituloRetiro,
+        // El pie (`BarraDeAccion`) respeta el área segura de abajo por su cuenta.
+        cuerpo: SafeArea(
+          top: false,
+          bottom: resultado != null,
+          child: resultado != null
+              ? Padding(
                   padding: const EdgeInsets.all(Espacio.s4),
-                  child: resultado != null
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ChipEstado(
-                              texto: TextosDeTramitesDelGrupo.posicionDeRetiro(
-                                resultado.posicion.name,
-                              ),
-                              tono: resultado.posicion.name == 'DEUDORA'
-                                  ? Tono.aviso
-                                  : Tono.ok,
-                            ),
-                            const SizedBox(height: Espacio.s3),
-                            Text(_textoPosicion(resultado.posicion.name)),
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const IntroDePantalla(
-                              icono: IconosDeMarca.sale,
-                              titulo: TextosDeTramitesDelGrupo.retiroTitulo,
-                              explicacion:
-                                  TextosDeTramitesDelGrupo.retiroExplicacion,
-                              peligro: true,
-                            ),
-                            Tarjeta(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Campo(
-                                    etiqueta: TextosPasanaku.motivoRetiro,
-                                    controlador: _motivo,
-                                    lineas: 3,
-                                    onChanged: (_) => setState(() {}),
-                                  ),
-                                  const SizedBox(height: Espacio.s3),
-                                  Casilla(
-                                    etiqueta: TextosPasanaku.aceptoPlanDePago,
-                                    valor: _aceptaPlan,
-                                    onChanged: (v) =>
-                                        setState(() => _aceptaPlan = v),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: Espacio.s4),
-                            if (estado.hasError)
-                              EstadoError(
-                                error: estado.error!,
-                                reintentar: () =>
-                                    ref.invalidate(solicitarRetiroProvider),
-                              ),
-                          ],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ChipEstado(
+                        texto: TextosDeTramitesDelGrupo.posicionDeRetiro(
+                          resultado.posicion.name,
                         ),
-                ),
-              ),
-            ),
-          ),
-          if (resultado == null)
-            BarraDeAccion(
-              hijo: Boton(
-                texto: TextosPasanaku.pedirRetiro,
-                variante: BotonVariante.peligro,
-                expandido: true,
-                cargando: estado.isLoading,
-                motivoDeBloqueo: _motivo.text.trim().length < 10
-                    ? TextosDeTramitesDelGrupo.motivoCorto
-                    : null,
-                onPressed: _motivo.text.trim().length < 10
-                    ? null
-                    : () => ref
-                          .read(solicitarRetiroProvider.notifier)
-                          .enviar(
-                            grupoId: widget.grupoId,
-                            participanteId: widget.participanteId,
-                            motivo: _motivo.text.trim(),
-                            aceptaPlanDePago: _aceptaPlan,
+                        tono: resultado.posicion.name == 'DEUDORA'
+                            ? Tono.aviso
+                            : Tono.ok,
+                      ),
+                      const SizedBox(height: Espacio.s3),
+                      Text(_textoPosicion(resultado.posicion.name)),
+                    ],
+                  ),
+                )
+              // UX-M-14: con texto > 1,3× el pie entra al desplazamiento. Antes el
+              // formulario no se desplazaba y al 200 % se salía de la pantalla.
+              : CuerpoConPie(
+                  relleno: const EdgeInsets.all(Espacio.s4),
+                  cuerpo: [
+                    const IntroDePantalla(
+                      icono: IconosDeMarca.sale,
+                      titulo: TextosDeTramitesDelGrupo.retiroTitulo,
+                      explicacion: TextosDeTramitesDelGrupo.retiroExplicacion,
+                      peligro: true,
+                    ),
+                    Tarjeta(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Campo(
+                            etiqueta: TextosPasanaku.motivoRetiro,
+                            controlador: _motivo,
+                            lineas: 3,
+                            onChanged: (_) => setState(() {}),
                           ),
-              ),
-            ),
-        ],
+                          const SizedBox(height: Espacio.s3),
+                          Casilla(
+                            etiqueta: TextosPasanaku.aceptoPlanDePago,
+                            valor: _aceptaPlan,
+                            onChanged: (v) => setState(() => _aceptaPlan = v),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: Espacio.s4),
+                    if (estado.hasError)
+                      EstadoError(
+                        error: estado.error!,
+                        reintentar: () =>
+                            ref.invalidate(solicitarRetiroProvider),
+                      ),
+                  ],
+                  pie: BarraDeAccion(
+                    hijo: Boton(
+                      texto: TextosPasanaku.pedirRetiro,
+                      variante: BotonVariante.peligro,
+                      expandido: true,
+                      cargando: estado.isLoading,
+                      motivoDeBloqueo: motivoCorto
+                          ? TextosDeTramitesDelGrupo.motivoCorto
+                          : null,
+                      onPressed: motivoCorto
+                          ? null
+                          : () => ref
+                                .read(solicitarRetiroProvider.notifier)
+                                .enviar(
+                                  grupoId: widget.grupoId,
+                                  participanteId: widget.participanteId,
+                                  motivo: _motivo.text.trim(),
+                                  aceptaPlanDePago: _aceptaPlan,
+                                ),
+                    ),
+                  ),
+                ),
+        ),
       ),
     );
   }

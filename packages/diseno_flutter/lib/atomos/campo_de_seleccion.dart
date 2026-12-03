@@ -23,6 +23,7 @@ class CampoDeSeleccion<T> extends StatelessWidget {
     this.textoVacio,
     this.foco,
     this.tecladoDeBusqueda = TextInputType.text,
+    this.etiquetaSemantica,
   });
 
   final String etiqueta;
@@ -41,6 +42,16 @@ class CampoDeSeleccion<T> extends StatelessWidget {
   final FocusNode? foco;
   final TextInputType tecladoDeBusqueda;
 
+  /// El nombre que oye el lector cuando no hay [etiqueta] visible propia: las
+  /// partes de una fecha se llaman «Día», «Mes» y «Año» aunque la etiqueta sea la
+  /// de la fecha entera.
+  final String? etiquetaSemantica;
+
+  String get _nombreAccesible {
+    final propio = etiquetaSemantica?.trim();
+    return (propio != null && propio.isNotEmpty) ? propio : etiqueta;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
@@ -51,12 +62,17 @@ class CampoDeSeleccion<T> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (etiqueta.isNotEmpty) ...[
-            Text(etiqueta, style: estilo.labelLarge?.copyWith(color: t.text2)),
+            ExcludeSemantics(
+              child: Text(
+                etiqueta,
+                style: estilo.labelLarge?.copyWith(color: t.text2),
+              ),
+            ),
             const SizedBox(height: Espacio.s1),
           ],
           Semantics(
             container: true,
-            label: '$etiqueta: ${unica.texto}',
+            label: '$_nombreAccesible: ${unica.texto}',
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: Espacio.s2),
               child: Text(
@@ -79,8 +95,14 @@ class CampoDeSeleccion<T> extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // La etiqueta visible no se lee aparte: ya es el nombre del botón.
         if (etiqueta.isNotEmpty) ...[
-          Text(etiqueta, style: estilo.labelLarge?.copyWith(color: t.text2)),
+          ExcludeSemantics(
+            child: Text(
+              etiqueta,
+              style: estilo.labelLarge?.copyWith(color: t.text2),
+            ),
+          ),
           const SizedBox(height: Espacio.s1),
         ],
         _CampoQueAbreLaHoja<T>(campo: this),
@@ -127,14 +149,21 @@ class _CampoQueAbreLaHoja<T> extends StatelessWidget {
     final nombre = vacio
         ? (campo.textoVacio ?? 'Elegí una opción')
         : elegida.first.texto;
+    final error = campo.error?.trim();
+    final conError = error != null && error.isNotEmpty;
     return HundidoAlTocar(
       activo: campo.habilitado,
       child: Semantics(
         button: true,
         enabled: campo.habilitado,
-        label: campo.etiqueta,
+        label: campo._nombreAccesible,
         value: vacio ? null : elegida.first.texto,
-        hint: vacio ? 'Tocá para elegir' : 'Tocá para cambiar',
+        // `excludeSemantics` tapa el `errorText` del decorador: el error se dice acá,
+        // primero, para que el lector lo anuncie junto al campo (R3-11).
+        hint: [
+          if (conError) error,
+          vacio ? 'Tocá para elegir' : 'Tocá para cambiar',
+        ].join('. '),
         excludeSemantics: true,
         child: InkWell(
           focusNode: campo.foco,

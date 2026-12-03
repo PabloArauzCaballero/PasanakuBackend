@@ -46,7 +46,7 @@ class TextosDelAlta {
   static const origenFalta = 'Elegí de dónde salen tus fondos.';
   static const origenDetalle = 'Contanos de dónde';
   static const origenDetalleAyuda =
-      'Una línea alcanza: «venta de mi moto», «premio de un sorteo».';
+      'Una línea alcanza: «venta de mi moto», «premio de una rifa».';
   static const origenDetalleFalta = 'Escribí de dónde salen tus fondos.';
   static const actividadEconomica = 'Actividad económica';
   static const actividadEconomicaAyuda = 'A qué te dedicás hoy.';
