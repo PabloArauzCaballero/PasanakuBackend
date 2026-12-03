@@ -88,6 +88,26 @@ la operación lleva `evidenciaMfa`.
 |---|---|---|---|---|
 | H6.S1.M1 | Al integrar EJEC-13 (merge de nice-mayer `8a1a6ba4f`), el cliente generado de identidad trae los campos v2: se borra el espejo `ContratoV2Pendiente` y el cuerpo usa los enums generados | typecheck exit 0 y spec del step-up v2 verde | `yarn typecheck` · `ng test --include=src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts` | HECHO (`evidencia/h6-cliente-real-identidad.txt`: typecheck EXIT=0, 16/16) |
 
+## H7 — Relevo f: correcciones de REV-15 (FAIL @51ae83386) e integración de nice-mayer (agregado al plan, regla 20.6.6)
+**CA:** Dada la rama sincronizada con nice-mayer, cuando se corren `yarn lint`, `yarn test:front`, los E2E del portal y
+`ci_pasos.sh`, entonces todo está en verde; la mesa de entrega, tras un rechazo de la firma, vuelve a leer la entrega y
+muestra el neto vigente antes de pedir otra firma; P-25 firma un acto que está en el enum REAL de identidad 1.2.0.
+**DoD:** salidas pegadas en `evidencia/h7-*.txt`; capturas de lo que cambie (390/768/1440 × claro/oscuro) inspeccionadas.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Merge `--no-ff` de `origin/claude/nice-mayer-29szbv`; en `docs/trabajo/2026-12-01-mvp-ciclo-central/*` gana nice-mayer | merge sin conflictos abiertos, typecheck exit 0 | `git merge --no-ff origin/claude/nice-mayer-29szbv` · `yarn typecheck` | TODO |
+| H7.S1.M2 | B2: cliente de identidad 1.2.0 regenerado con el generador oficial; `VERIFICAR_CUENTA_DESTINO` pasa de `ACTOS_PENDIENTES_DE_IDENTIDAD` a la tabla real | el enum generado trae el acto; spec step-up v2 + P-25 verdes | `./gradlew generateOpenApiClients` · `ng test --include` step-up v2 y cuentas-destino | TODO |
+| H7.S1.M3 | A1: `nucleo/menu.ts` ≤ 200 líneas sin cambiar el menú (lateral fijo, todas con ícono, sin «Inicio») | `menu.spec` verde sin tocar sus aserciones; `yarn lint` del backoffice «TODO OK» | `ng test --include=src/app/nucleo/menu*.spec.ts` · `yarn workspace @aportaya/backoffice lint` | TODO |
+| H7.S1.M4 | M1: tras un rechazo firmado, la mesa invalida la consulta, vuelve a leer la entrega y muestra el neto vigente antes de pedir otra firma | test que reproduce el bucle (neto cambiado en el servidor → 2.º GET y el neto nuevo en la confirmación y en la atadura) en verde; antes del fix en rojo | `ng test --include='src/app/rutas/operacion/entregas/**/*.spec.ts'` | TODO |
+| H7.S1.M5 | B1: retiro y mesa bloquean desenlace/motivo/entrega mientras hay evidencia pendiente (como P-25) | spec: con evidencia pendiente los controles están deshabilitados | `ng test --include` retiros y entregas | TODO |
+| H7.S1.M6 | B3: AP-CU04-12 (atadura distinta) no se manda al campo del código sino a un aviso que no culpa al código | spec de `envio-de-mesa` verde | `ng test --include=src/app/rutas/operacion/entregas/dominio/*.spec.ts` | TODO |
+| H7.S1.M7 | B4: `paso-orden` deja de exigir `saldoRetenido` (deprecated e ignorado desde entregas 2.3.0) | spec: se emite sin la casilla | `ng test --include='src/app/rutas/operacion/entregas/**/*.spec.ts'` | TODO |
+| H7.S1.M8 | B5: dobles citan entregas 2.10.0 / núcleo 1.8.0 y el fixture `vista()` completa los `required` de `VistaDeEntrega` | specs de la mesa verdes | ídem | TODO |
+| H7.S1.M9 | B6: rótulo de P-12 corregido (falta contrato de lectura del expediente en garantía + R14-03), no `DECISION_REQUIRED` | PLAN y REPORTE con el rótulo nuevo | revisión del texto | TODO |
+| H7.S2.M1 | Gates: `yarn lint`, `yarn test:front` (serie), E2E del portal, `ci_pasos.sh` 15/15, prueba visual de lo que cambió | todo verde; capturas mirada | comandos en `evidencia/h7-gates.txt` | TODO |
+
 ## Desvíos registrados
 - Relevo e · H5.S1.M5: la pantalla de P-25 vive en `cumplimiento/cuentas-destino` (no en `operacion/`): `VERIFICACION_RESOLVER` abre Cumplimiento. En el menú lateral se agrupó con «Verificación de identidad» bajo «Verificaciones» para no pasar el tope de 8 pestañas (`menu.spec`).
 - Relevo e · H5.S1.M3: se cambió la expectativa de una fila del spec viejo del step-up v2 (`CREAR_ROL` con monto: motivo `monto` en lugar de `acto`), porque los actos de gobierno pasaron a ser válidos; se agregó un acto desconocido para seguir cubriendo `acto`.
