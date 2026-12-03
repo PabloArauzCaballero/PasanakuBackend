@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 109 / 115 — 94,8 %.** (EJEC-10 relevo f, NUBE, 2026-12-03, **H17 = merge de `nice-mayer` DENTRO de la rama, EN CURSO**: 10 conflictos resueltos, generados regenerados con su generador, `git merge-tree` de la rama sobre nice-mayer **limpio** (rc=0); `ci_pasos.sh` **15/15**; esquema ×2 sin deriva y humo 165/0 (corregida la cifra R-AUD-01 que nice-mayer dejaba en «57 de 55»). Colisiones de identidad resueltas y registradas: `R-DES-07` de deducción → `R-DES-09` (A21) y doble `1.6.0` de OpenAPI núcleo → `1.8.0` (A22). Falta: regresión Gradle entregas + núcleo y contrato de núcleo.) — anterior: **AVANCE: 104 / 106 — 98,1 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: **R10-33 CORREGIDO, peldaño TESTED** — una orden sin siguiente intento con algún intento TIMEOUT/PENDIENTE queda RETENIDA (no RECHAZADA, sin `desembolso_rechazado`, sin segunda orden) y se libera solo por la anulación de R10-23 con cancelación confirmada; también en la base (R-DES-07). Regresión `--rerun-tasks` entregas 62/102/190/4/2 y núcleo 112/119/528/4, 0 fallas. `ci_pasos.sh` **14/15**: el único rojo sigue siendo R10-34 (espejo `apps/backoffice`, fuera del lote) → H16 y H15.S4.M2 A MEDIAS por ese gate. Sigue A MEDIAS H4.S1.M2 (`dart analyze`).)
+> **AVANCE: 111 / 115 — 96,5 %.** (EJEC-10 relevo f, NUBE, 2026-12-03, **H17 = merge de `nice-mayer` DENTRO de la rama: el merge inverso queda LIMPIO** (`git merge-tree` rc=0 contra `d89dcaed` y contra el tip nuevo `98f0edc1`). 10 conflictos resueltos; generados regenerados con su generador; `ci_pasos.sh` **15/15**; esquema ×2 sin deriva, humo 165/0. Regresión: entregas 62/102/191/4/2 **verde**; núcleo 112/120/544/12 verde **pero `testBarrido` ROJO (1)** por dos archivos de CU-14 que llegan idénticos desde nice-mayer (313 y 595 líneas): preexistente allí, EXTERNAL, no lo introdujo el merge. Colisiones registradas: `R-DES-07` deducción → `R-DES-09` (A21), doble `1.6.0` núcleo → `1.8.0` (A22).) — anterior: **AVANCE: 104 / 106 — 98,1 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: **R10-33 CORREGIDO, peldaño TESTED** — una orden sin siguiente intento con algún intento TIMEOUT/PENDIENTE queda RETENIDA (no RECHAZADA, sin `desembolso_rechazado`, sin segunda orden) y se libera solo por la anulación de R10-23 con cancelación confirmada; también en la base (R-DES-07). Regresión `--rerun-tasks` entregas 62/102/190/4/2 y núcleo 112/119/528/4, 0 fallas. `ci_pasos.sh` **14/15**: el único rojo sigue siendo R10-34 (espejo `apps/backoffice`, fuera del lote) → H16 y H15.S4.M2 A MEDIAS por ese gate. Sigue A MEDIAS H4.S1.M2 (`dart analyze`).)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
@@ -51,7 +51,14 @@
   (`evidencia/h17-esquema.txt`): `aplicar.sql` de `fcdf80a8` sobre base → merge ×2 sobre esa base rc=0/rc=0; base nueva ×2
   rc=0/rc=0; `pg_dump --schema-only` base actualizada vs nueva: única diferencia, la **posición** de
   `cierre_diario.moneda` (ALTER sobre base existente vs CREATE en base nueva; mismo tipo, nulabilidad y comentario);
-  humo en base nueva **OK=165 FALLA=0**. Regresión Gradle: ver H17.S3.M2.
+  humo en base nueva **OK=165 FALLA=0**. Regresión Gradle `--rerun-tasks` (`evidencia/h17-regresion.txt`): entregas
+  62/102/191/4/2, 0 fallas (191 = 190 + `rechazaRDES09` de nice-mayer); núcleo 112/120/544/12 (contrato 12/0), **`testBarrido`
+  1 falla** — `CU14ReversarTransaccion.java` 313 y `CU14ContraAsientoTest.java` 595 líneas: idénticos a nice-mayer (EJEC-7), en
+  `fcdf80a8` eran 270 / inexistente → EXTERNAL preexistente, no se toca (fuera del lote; partir un caso de uso de reverso de
+  dinero es trabajo de su dueño). `ci_pasos.sh` final sobre HEAD 15/15 (`evidencia/h17-ci-pasos-final.txt`).
+- H15.S4.M2 / R10-34: el merge dejó el espejo `apps/backoffice/.../operaciones.json` regenerado por
+  `generar_catalogo_operaciones.py` (archivo GENERADO, no editado a mano) y el paso de `ci_pasos` pasa; la microtarea se deja
+  A MEDIAS porque su alcance (`apps/*`) lo decide la orquestadora.
 - `git pull --rebase` del pedido: se usó `git pull --ff-only` (rebasar un commit de merge lo aplanaría, y el rebase está prohibido).
 
 ## H16 — 2026-12-02 (NUBE, EJEC-10 relevo e): REV-10 7.ª pasada (FAIL @d555a895) — R10-33
@@ -271,6 +278,15 @@ eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda c
 | H14.S4.M1 | Regresión de la rama | `./gradlew :servicios:{entregas,nucleo-financiero}:{check,webTest,integrationTest,testBarrido} --rerun-tasks` | entregas 62/100/169/2, núcleo 112/119/528/4, 0 fallas/omitidas; `ci_pasos.sh` final «FALLOS: ninguno» (`h14-regresion.txt`) |
 
 ## A medias
+
+### H17.S3.M2 — regresión tras el merge de nice-mayer
+- Qué anda: entregas `check webTest integrationTest contractTest testBarrido --rerun-tasks` verde (62/102/191/4/2); núcleo
+  test 112, webTest 120, integrationTest 544, contractTest 12, todas 0 fallas; esquema ×2 sin deriva; humo 165/0; `ci_pasos` 15/15.
+- Qué no anda: `:servicios:nucleo-financiero:testBarrido` 1 falla (tamaño de archivo) en `CU14ReversarTransaccion.java` (313) y
+  `CU14ContraAsientoTest.java` (595).
+- Qué falta exactamente: que el dueño de CU-14 (EJEC-7 / nice-mayer) parta esas dos clases por debajo de 300 líneas en
+  nice-mayer; llega solo a esta rama con el próximo merge. No se corrige acá (fuera del lote; nice-mayer ya está rojo igual).
+- Dónde quedó: `claude/mvp-ejec10-entregas-stepup`, compila; los dos archivos son byte a byte los de nice-mayer.
 
 ### H16 (hito) — gate `ci_pasos` por R10-34
 - Qué anda: las 5 microtareas de H16 HECHO (R10-33 corregido y TESTED, regresión verde).
@@ -568,6 +584,9 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
   `emitirOrdenDesembolso`, y el portal de retiros sigue funcionando durante la convivencia (regla 96.4.1, 98.1.3).
 
 ## Recursos
+
+- H17 (2026-12-03): `dockerd`, contenedor `ejec10-pg` (127.0.0.1:5433) y daemon de Gradle levantados por esta sesión; se
+  bajan al cerrar (`./gradlew --stop`, `docker rm -f ejec10-pg`, `dockerd` detenido).
 - Al cerrar: contenedor `pg-ejec10` (Postgres para jOOQ) y `dockerd` levantados por esta sesión → se bajan antes de
   terminar (ver el mensaje de cierre).
 - Nube (2026-12-02): `dockerd` levantado en el contenedor, Postgres `ejec10-pg` (127.0.0.1:5433) para jOOQ y
