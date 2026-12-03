@@ -34,7 +34,7 @@ H3.S4.M5 (rebase tras #562 y tanda 2) queda fuera de esta sesión por diseño de
 | P-B8.M2 | `README.md:80` apunta a `despliegue/kong/inyectar.lua` | el enlace existe | `test -f` del archivo citado | HECHO | `evidencia/P-B8.txt` §2 |
 | P-B8.M3 | `despliegue/infra.yml:75` con la imagen de Kong | `imagen: aportaya/kong` | `git grep` + parse YAML | HECHO | `evidencia/P-B8.txt` §3 |
 | P-B8.M4 | `.trivyignore` / `osv-scanner.toml` sin entradas del gateway que ya no aplican | cada entrada que queda está justificada sin citar al gateway | grep de lockfiles + diff | HECHO (escáner real en CI) | `evidencia/P-B8.txt` §4 |
-| P-B8.M5 | `libs.versions.toml` sin entradas sin uso | ninguna entrada quitada tiene consumidor | `./gradlew projects` + `./gradlew build -x test` exit 0 | TODO | §5 |
+| P-B8.M5 | `libs.versions.toml` sin entradas sin uso | ninguna entrada quitada tiene consumidor | `./gradlew projects` + `./gradlew build -x test` exit 0 | HECHO (`build -x test` literal: rojo PREEXISTENTE en jacoco de comun-web, demostrado) | `evidencia/P-B8.txt` §5 |
 | P-B8.M6 | `TEST.md:542` sin `aportaya/gateway` | texto con Kong | `git grep` | HECHO | `evidencia/P-B8.txt` §6 |
 | P-B8.M7 | ADR-050 «superado por ADR-059» | estado `superada por ADR-059` con el formato de la bóveda | `python3 scripts/verificar_boveda.py` | HECHO | `evidencia/P-B8.txt` §7 |
 | P-B8.M8 | `despliegue/nginx/aportaya.conf` | borrado si nada lo usa | `git grep -n 'nginx/aportaya.conf'` | HECHO | `evidencia/P-B8.txt` §8 |

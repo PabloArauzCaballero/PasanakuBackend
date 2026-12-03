@@ -175,3 +175,42 @@ $ git grep -n 'nginx/aportaya.conf' -- . ':!docs' ':!evidencia'
 Solo lo citan documentos: ADR-059 (contexto y la tabla de equivalencias de AMB-3, que es justamente su retiro) y
 docs/auditoria-* (auditorías fechadas). → BORRADO con `git rm` (la carpeta despliegue/nginx queda vacía y desaparece).
 Veredicto: PASS.
+
+## §5 P-B8.M5 — gradle/libs.versions.toml
+Quitadas (sin consumidor; solo las usaba plataforma/gateway, borrado en P-B7):
+- [versions] spring-cloud = "2025.0.3"
+- [libraries] spring-boot-redis (starter-data-redis-reactive, «para el RequestRateLimiter del gateway»)
+- [libraries] spring-cloud-bom, spring-cloud-gateway
+$ for a in spring.boot.redis spring.cloud.gateway spring.cloud.bom 'libs.versions.spring.cloud' ; do git grep -nE "$a" -- '*.kts' '*.gradle' buildSrc; done
+(vacío para las cuatro; buildSrc solo usa findVersion("jooq") y findVersion("spring-boot"))
+Base de jOOQ: Postgres 16 efímero en 127.0.0.1:5433 con sql/aplicar.sql (como el paso 0 del CI) → 463 tablas.
+
+$ ./gradlew --no-daemon -q projects      (con el catálogo nuevo)
+projects exit=0 · 24 proyectos · grep -i gateway → vacío
+
+$ ./gradlew --no-daemon build -x test    (con el catálogo nuevo)
+> Task :plataforma:comun-web:jacocoTestCoverageVerification FAILED
+   > Rule violated for bundle comun-web: lines covered ratio is 0.39, but expected minimum is 0.57
+     Rule violated for bundle comun-web: branches covered ratio is 0.35, but expected minimum is 0.47
+BUILD FAILED in 1m 32s
+Clasificación (regla 80.4), con reproducción:
+- Kill-test con el catálogo ORIGINAL (HEAD, sin el cambio de M5):
+  $ ./gradlew --no-daemon :plataforma:comun-web:build -x test
+  > Task :plataforma:comun-web:jacocoTestCoverageVerification FAILED
+  Rule violated for bundle comun-web: lines covered ratio is 0.39, but expected minimum is 0.57 (idéntico)
+  BUILD FAILED in 1m 8s
+- Con los tests:
+  $ ./gradlew --no-daemon :plataforma:comun-web:build
+  > Task :plataforma:comun-web:test
+  > Task :plataforma:comun-web:jacocoTestCoverageVerification
+  BUILD SUCCESSFUL in 18s
+→ PREEXISTENTE y ajeno a P-B8: `-x test` saca la tarea que produce los datos de cobertura pero no la verificación
+  que los lee (solo quedan los de testBarrido). Clase TEST_BUG/config de build de comun-web (fuera de lote, no se
+  toca; ver No cubierto de entregas/B.md). El catálogo de versiones no participa.
+
+$ ./gradlew --no-daemon build -x test -x jacocoTestCoverageVerification    (catálogo nuevo; árbol completo)
+BUILD SUCCESSFUL in 4m 40s
+305 actionable tasks: 228 executed, 4 from cache, 73 up-to-date
+bootJar de servicios ejecutados: 15
+Veredicto M5: PASS (compilación + análisis estático + empaquetado del árbol completo con el catálogo nuevo);
+el DoD literal `build -x test` queda en rojo por la causa preexistente de arriba, demostrada.
