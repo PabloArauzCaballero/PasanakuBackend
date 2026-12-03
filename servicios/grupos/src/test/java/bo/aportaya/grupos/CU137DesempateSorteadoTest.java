@@ -1,6 +1,7 @@
 package bo.aportaya.grupos;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.grupos.dominio.DesempateSorteado;
 import bo.aportaya.grupos.dominio.SnapshotDeSorteo;
@@ -10,6 +11,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -189,8 +191,47 @@ class CU137DesempateSorteadoTest extends BaseDeCU137 {
                         paquete.semillaRevelada(), paquete.cuposEnOrdenOriginal()))
                 .isEqualTo(paquete.ordenPublicado());
         assertThat(paquete.cuposEnOrdenOriginal()).containsExactly("1", "2", "3", "4");
-        assertThat(String.join("|", paquete.entropias()) + paquete.ordenPublicado())
+        // La entropia es "snapshot:<sha256 hex>": el puntaje se busca fuera de los digests (un hash con "512" la
+        // tumbaba al azar, ~1,5 % de las corridas).
+        assertThat(sinIdsAleatorios(String.join("|", paquete.entropias()) + paquete.ordenPublicado()))
                 .doesNotContain("512");
+    }
+
+    /**
+     * Un UUID canonico o un digest hexadecimal (32 o mas): identificadores aleatorios que no transportan un puntaje,
+     * pero cuyos digitos pueden coincidir con uno corto ("512") y volver flaky un {@code doesNotContain}.
+     */
+    private static final Pattern ID_ALEATORIO = Pattern.compile(
+            "\\b(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{32,})\\b");
+
+    /** El texto con cada id aleatorio reemplazado por {@code <id>}: lo que queda es todo lo que podria traer un puntaje. */
+    static String sinIdsAleatorios(String texto) {
+        return ID_ALEATORIO.matcher(texto).replaceAll("<id>");
+    }
+
+    @Test
+    @DisplayName("causa del flaky · un digest con los digitos del puntaje tumbaba el doesNotContain crudo; la asercion"
+            + " nueva lo tolera y sigue fallando si el puntaje aparece en el paquete")
+    void laAsercionDistingueUnDigestDeUnPuntaje() {
+        // El paquete tal como se publica, con un digest FIJO que trae "512" (la forma real: "snapshot:" + 64 hex).
+        String publicado = "snapshot:" + "0f3a5129".repeat(8) + "[3, 1, 4, 2]";
+
+        // La version vieja: falla sin que haya puntaje (falso positivo, el rojo al azar del CI).
+        assertThatThrownBy(() -> assertThat(publicado).doesNotContain("512")).isInstanceOf(AssertionError.class);
+
+        // La nueva: sin puntaje, verde.
+        assertThat(sinIdsAleatorios(publicado)).doesNotContain("512");
+
+        // La nueva SI falla si el puntaje se filtra, en cualquier forma que no sea un digest.
+        for (String filtrado : List.of(
+                publicado.replace("[", "|puntaje:512.75["),
+                publicado.replace("[", "|512.75["),
+                publicado.replace("[", "|51275["),
+                publicado.replace("[3,", "[512,"))) {
+            assertThatThrownBy(() -> assertThat(sinIdsAleatorios(filtrado)).doesNotContain("512"))
+                    .as(filtrado)
+                    .isInstanceOf(AssertionError.class);
+        }
     }
 
     // ---- el paquete publicado, leido como lo leeria quien verifica desde afuera ----
