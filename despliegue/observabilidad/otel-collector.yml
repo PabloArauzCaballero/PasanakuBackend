@@ -66,13 +66,20 @@ processors:
   # digitos), telefono movil boliviano (8 digitos que empiezan en 6 o 7, con +591 opcional) y documento de identidad
   # (CI de 5 a 9 digitos con complemento opcional). Los bordes excluyen hexadecimales y guiones para no romper UUID
   # ni trace id: el trazaId es la llave de busqueda. RE2 no tiene lookahead y el borde consume un caracter, por eso
-  # telefono y documento corren dos veces (dos numeros separados por un solo espacio). `$$` es `$` en este archivo.
+  # cuenta, telefono y documento corren dos veces (numeros separados por un solo espacio; medido en H5.S2.M3: con una
+  # sola pasada se filtraba uno de cada dos). Efecto aceptado: tambien se tapan fracciones de segundo largas de
+  # timestamps dentro del cuerpo (Loki guarda su propio timestamp). `$$` es `$` en este archivo.
   transform/redaccion_logs:
     error_mode: ignore
     log_statements:
       - context: log
         statements:
-          - replace_pattern(body, "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "[email]")
+          # `*` incluido: EnmascaradorPii deja `a***@dominio.com`, que todavia dice el dominio de la persona.
+          - replace_pattern(body, "[A-Za-z0-9._%+*-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "[email]")
+          # Payload de QR EMVCo (abre con `000201` + `0102` punto de iniciacion): se tapa el token entero, va primero
+          # porque un payload numerico largo tambien parece una cuenta.
+          - replace_pattern(body, "0002010102[0-9A-Za-z.:/_-]*", "[qr]")
+          - replace_pattern(body, "(^|[^0-9A-Fa-f-])[0-9]{10,20}([^0-9A-Fa-f-]|$$)", "$${1}[cuenta]$${2}")
           - replace_pattern(body, "(^|[^0-9A-Fa-f-])[0-9]{10,20}([^0-9A-Fa-f-]|$$)", "$${1}[cuenta]$${2}")
           - replace_pattern(body, "(^|[^0-9A-Fa-f-])(\\+?591[ -]?)?[67][0-9]{7}([^0-9A-Fa-f-]|$$)", "$${1}[telefono]$${3}")
           - replace_pattern(body, "(^|[^0-9A-Fa-f-])(\\+?591[ -]?)?[67][0-9]{7}([^0-9A-Fa-f-]|$$)", "$${1}[telefono]$${3}")
