@@ -1,0 +1,5 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CU28Rev20*" --rerun-tasks
+BUILD SUCCESSFUL in 25s
+<testsuite name="bo.aportaya.entregas.CU28Rev20ReversaTrasFondeoTest" tests="1" skipped="0" failures="0" errors="0"
+<testcase name="R20 hallazgo: tras fondeo y autorizacion, aportes informa faltante 500 (reversa) y CU-28 igual emite la orden sin consultar a aportes"
+(la prueba AFIRMA el comportamiento observado: orden nueva por 6000.00 con aportes informando faltante 500 y 0 consultas nuevas a aportes)
