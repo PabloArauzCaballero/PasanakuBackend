@@ -16,3 +16,13 @@ transparencia integrationTest tests=166 fallidos=0
 transparencia test tests=27 fallidos=0
 transparencia testBarrido tests=2 fallidos=0
 transparencia webTest tests=55 fallidos=0
+
+## corrida 4 (segundo merge, 940cdf695): BUILD SUCCESSFUL in 3m 12s
+grupos integrationTest tests=366 fallidos=0
+grupos test tests=141 fallidos=0
+grupos testBarrido tests=2 fallidos=0
+grupos webTest tests=180 fallidos=0
+transparencia integrationTest tests=166 fallidos=0
+transparencia test tests=27 fallidos=0
+transparencia testBarrido tests=2 fallidos=0
+transparencia webTest tests=55 fallidos=0

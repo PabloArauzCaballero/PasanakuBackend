@@ -3,3 +3,7 @@ aplicar.sql corrida 1: rc=0
   lineas con ERROR: 17
 aplicar.sql corrida 2: rc=0
   lineas con ERROR: 15
+
+# segundo merge b4c51e966: base limpia nueva
+aplicar.sql corrida 1: rc=0
+aplicar.sql corrida 2: rc=0
