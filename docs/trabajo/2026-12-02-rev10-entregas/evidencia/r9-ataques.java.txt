@@ -1,0 +1,217 @@
+package bo.aportaya.entregas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.entregas.aplicacion.CU28AnularOrden;
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaRespuesta;
+import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaOrden;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** REV-10, 9.a pasada (revisora independiente, NO se commitea en la rama revisada). Proveedor = DOBLE declarado. */
+class CU28Rev10R9Test extends EscenarioDeDesembolso {
+
+    FabricaDeAnulacion.ProveedorDoble proveedor;
+    CU28AnularOrden anulacionCU;
+
+    @BeforeEach
+    void armarR9() {
+        proveedor = new FabricaDeAnulacion.ProveedorDoble();
+        anulacionCU = FabricaDeAnulacion.con(new Datos(dsl), stepUpEnConvivencia, proveedor);
+    }
+
+    String q(String sql, Object... p) { return String.valueOf(dslFixtura.fetchValue(sql, p)); }
+    String estado(UUID o) { return q("SELECT estado FROM entregas.orden_desembolso WHERE id = ?", o); }
+    String intentos(UUID o) {
+        return q("SELECT string_agg(numero_intento || ':' || resultado || ':' || coalesce(codigo_error,'-'), ',' ORDER BY numero_intento) FROM entregas.intento_desembolso WHERE orden_desembolso_id = ?", o);
+    }
+    String md5Primeros(UUID o, int n) {
+        return q("SELECT md5(string_agg(row_to_json(i)::text, '|' ORDER BY numero_intento)) FROM entregas.intento_desembolso i WHERE orden_desembolso_id = ? AND numero_intento <= ?", o, n);
+    }
+    String eventos(UUID o) {
+        return q("SELECT string_agg(tipo, ',' ORDER BY ocurrido_en, tipo) FROM entregas.evento_dominio WHERE agregado_id = ?", o);
+    }
+    String incid(UUID e) {
+        return q("SELECT string_agg(tipo || '/' || severidad || '/' || estado, ',' ORDER BY tipo, severidad, estado) FROM entregas.incidencia_entrega WHERE entrega_id = ?", e);
+    }
+    String entrega(UUID e) { return q("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", e); }
+    String ref(UUID o) { return q("SELECT coalesce(referencia_proveedor,'-') FROM entregas.orden_desembolso WHERE id = ?", o); }
+    String asiento(UUID o) {
+        return q("SELECT coalesce(string_agg((payload->'asiento'->'partidas')::text, ' | '),'-') FROM entregas.evento_dominio WHERE agregado_id = ? AND tipo = 'entregas.desembolso_acreditado'", o);
+    }
+    String mayor(UUID o) {
+        var m = new MayorDeDoble();
+        try { m.consumirOutbox(dslFixtura, o); return "asientos=" + m.asientos() + " sumaSaldos=" + m.sumaDeSaldos(); }
+        catch (RuntimeException e) { return "ERR:" + e.getMessage(); }
+    }
+
+    String contesta(UUID o, String codigo) {
+        try {
+            var s = transaccion.execute(t -> desembolsoCU.anotarRespuesta(
+                    new EntradaRespuesta(o, arranco(), false, null, codigo, "respuesta del banco"), tesoreria));
+            return "OK:" + s.estado();
+        } catch (RuntimeException e) { return "ERR:" + e.getMessage(); }
+    }
+    String paga(UUID o, String ref, Dinero monto) {
+        try {
+            var s = transaccion.execute(t -> desembolsoCU.anotarRespuesta(
+                    new EntradaRespuesta(o, arranco(), true, ref, null, "pagado", monto), tesoreria));
+            return "OK:" + s.estado() + ":nuevo=" + s.esNuevo();
+        } catch (RuntimeException e) { return "ERR:" + e.getClass().getSimpleName() + ":" + e.getMessage(); }
+    }
+    String paga(UUID o, String ref) { return paga(o, ref, null); }
+    String otra(Caso c, String clave) {
+        try {
+            SalidaOrden o2 = transaccion.execute(t -> desembolsoCU.emitir(orden(c, clave), tesoreria));
+            return "EMITIDA:" + o2.estado() + ":nueva=" + o2.esNueva();
+        } catch (RuntimeException e) { return "FRENADA:" + e.getClass().getSimpleName() + ":" + e.getMessage(); }
+    }
+    String intenta(Supplier<String> s) {
+        try { return s.get(); } catch (RuntimeException e) { return "ERR:" + e.getClass().getSimpleName() + ":" + e.getMessage(); }
+    }
+    void log(String s) { System.out.println("REV10-9 " + s); }
+
+    UUID emitida(Caso c, String clave) {
+        return transaccion.execute(t -> desembolsoCU.emitir(orden(c, clave), tesoreria)).ordenId();
+    }
+    UUID retenida(Caso c, String clave) {
+        UUID o = emitida(c, clave);
+        for (int i = 0; i < 4; i++) contesta(o, i % 2 == 0 ? null : "SIN_RESPUESTA");
+        return o;
+    }
+    String monto(UUID o) { return q("SELECT monto::text FROM entregas.orden_desembolso WHERE id = ?", o); }
+
+    @Test
+    void e_casoDelInforme() {
+        Caso c = caso(true, true);
+        UUID o = retenida(c, "r9-e");
+        String antes = estado(o) + " incid=" + incid(c.entregaId());
+        String md5 = md5Primeros(o, 4);
+        String p1 = paga(o, "PAGO-R9-E");
+        String p2 = paga(o, "PAGO-R9-E");
+        String p3 = paga(o, "PAGO-R9-E", Dinero.de(monto(o), Moneda.BOB));
+        String anular = intenta(() -> anulacionCU.anular(o, "Conciliacion R9", null, deOperador()).estado());
+        log("E antes=" + antes + " pago=" + p1 + " repetido=" + p2 + " repetidoConMonto=" + p3 + " orden=" + estado(o) + " ref=" + ref(o)
+                + " intentos=" + intentos(o) + " primeros4Intactos=" + md5.equals(md5Primeros(o, 4)) + " eventos=" + eventos(o)
+                + " incid=" + incid(c.entregaId()) + " entrega=" + entrega(c.entregaId()) + " anularTrasAcreditar=" + anular
+                + " segunda=" + otra(c, "r9-e-2") + " asiento=" + asiento(o) + " mayor=" + mayor(o) + " montoOrden=" + monto(o));
+        assertThat(estado(o)).isEqualTo("ACREDITADA");
+    }
+
+    @Test
+    void g_otraReferenciaYMontoDistinto() {
+        Caso c = caso(true, true);
+        UUID o = retenida(c, "r9-g");
+        String p1 = paga(o, "PAGO-R9-G1");
+        String p2 = paga(o, "PAGO-R9-G2");
+        String p3 = paga(o, "PAGO-R9-G2");
+        String p4 = paga(o, "PAGO-R9-G3", Dinero.de("1.00", Moneda.BOB));
+        log("G1 retenida->G1=" + p1 + " otraRef=" + p2 + " otraRefRepetida=" + p3 + " otraRefConMontoDistinto=" + p4 + " orden=" + estado(o)
+                + " ref=" + ref(o) + " eventos=" + eventos(o) + " incid=" + incid(c.entregaId()) + " mayor=" + mayor(o));
+        Caso d = caso(true, true);
+        UUID o2 = retenida(d, "r9-g2");
+        String m1 = paga(o2, "PAGO-R9-M", Dinero.de("1.00", Moneda.BOB));
+        String m2 = paga(o2, "PAGO-R9-M", Dinero.de(monto(o2), Moneda.BOB));
+        String m3 = paga(o2, "PAGO-R9-M2", Dinero.de(monto(o2), Moneda.BOB));
+        String m4 = paga(o2, "PAGO-R9-M3", Dinero.de(monto(o2), Moneda.USD));
+        log("G2 montoDistinto=" + m1 + " mismaRefMontoExacto=" + m2 + " otraRefMontoExacto=" + m3 + " otraMoneda=" + m4 + " orden=" + estado(o2)
+                + " eventos=" + eventos(o2) + " incid=" + incid(d.entregaId()) + " entrega=" + entrega(d.entregaId()) + " segunda=" + otra(d, "r9-g2-2"));
+        assertThat(eventos(o)).doesNotContain("desembolso_acreditado,entregas.desembolso_acreditado");
+    }
+
+    @Test
+    void h_concurrencia() throws Exception {
+        Caso c = caso(true, true);
+        UUID o = retenida(c, "r9-h");
+        var pool = Executors.newFixedThreadPool(4);
+        var listo = new CountDownLatch(1);
+        List<Future<String>> fs = new ArrayList<>();
+        String[] refs = {"PAGO-R9-H", "PAGO-R9-H", "PAGO-R9-H2", "PAGO-R9-H"};
+        for (String r : refs) fs.add(pool.submit(() -> { listo.await(); return paga(o, r); }));
+        listo.countDown();
+        List<String> res = new ArrayList<>();
+        for (var f : fs) res.add(f.get());
+        pool.shutdown();
+        log("H concurrentes=" + res + " orden=" + estado(o) + " ref=" + ref(o) + " eventos=" + eventos(o) + " incid=" + incid(c.entregaId())
+                + " mayor=" + mayor(o) + " entrega=" + entrega(c.entregaId()));
+        assertThat(q("SELECT count(*) FROM entregas.evento_dominio WHERE agregado_id = ? AND tipo = 'entregas.desembolso_acreditado'", o)).isEqualTo("1");
+    }
+
+    @Test
+    void i_cuentaNoAptaYLuegoAptaOtraVez() {
+        Caso c = caso(true, true);
+        UUID o = retenida(c, "r9-i");
+        dslFixtura.execute("UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'PENDIENTE', verificada_en = NULL WHERE id = ?", c.cuentaId());
+        String p1 = paga(o, "PAGO-R9-I");
+        String trasNoApta = estado(o) + " incid=" + incid(c.entregaId());
+        dslFixtura.execute("UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'VERIFICADA', verificada_en = now() WHERE id = ?", c.cuentaId());
+        String p2 = paga(o, "PAGO-R9-I");
+        String p3 = paga(o, "PAGO-R9-I2");
+        log("I noApta=" + p1 + " -> " + trasNoApta + " | aptaOtraVezMismaRef=" + p2 + " otraRef=" + p3 + " orden=" + estado(o) + " ref=" + ref(o)
+                + " eventos=" + eventos(o) + " incid=" + incid(c.entregaId()) + " entrega=" + entrega(c.entregaId()));
+    }
+
+    @Test
+    void j_anulacionYPagoDespues() {
+        Caso c = caso(true, true);
+        UUID o = retenida(c, "r9-j");
+        var op = deOperador();
+        proveedor.noSabe();
+        String a1 = intenta(() -> anulacionCU.anular(o, "Conciliacion R9", null, op).estado());
+        String pEnPendiente = paga(o, "PAGO-R9-J");
+        String trasPago = estado(o);
+        proveedor.confirma("CANC-R9-1");
+        String a2 = intenta(() -> anulacionCU.anular(o, "Conciliacion R9", null, op).estado());
+        String trasNoAnulable = estado(o) + " incid=" + incid(c.entregaId()) + " eventos=" + eventos(o);
+        String reenvio = paga(o, "PAGO-R9-J");
+        log("J-bis trasNoAnulable=" + trasNoAnulable + " | reenvioMismoPago=" + reenvio + " orden=" + estado(o) + " incid=" + incid(c.entregaId())
+                + " entrega=" + entrega(c.entregaId()) + " mayor=" + mayor(o));
+        log("J noSabe=" + a1 + " pagoEnPendiente=" + pEnPendiente + "/" + trasPago + " confirmaCancelacion=" + a2 + " orden=" + estado(o)
+                + " eventos=" + eventos(o) + " incid=" + incid(c.entregaId()) + " entrega=" + entrega(c.entregaId()) + " siguiente=" + otra(c, "r9-j-2"));
+        // R10-23 tal cual la 8.a: cancelacion confirmada y despues un pago tardio
+        Caso d = caso(true, true);
+        UUID o2 = retenida(d, "r9-j2");
+        proveedor.confirma("CANC-R9-2");
+        String a3 = intenta(() -> anulacionCU.anular(o2, "Conciliacion R9", null, op).estado());
+        String a4 = intenta(() -> anulacionCU.anular(o2, "Conciliacion R9", null, op).estado());
+        String pTarde = paga(o2, "PAGO-R9-J2");
+        log("J2 cancelacion=" + a3 + " repetida=" + a4 + " pagoTrasCancelada=" + pTarde + " orden=" + estado(o2) + " eventos=" + eventos(o2)
+                + " incid=" + incid(d.entregaId()) + " entrega=" + entrega(d.entregaId()) + " siguiente=" + otra(d, "r9-j2-2"));
+        // R10-33 sigue: 4 TIMEOUT no liberan
+        Caso e = caso(true, true);
+        UUID o3 = retenida(e, "r9-j3");
+        log("J3 r10-33 orden=" + estado(o3) + " eventos=" + eventos(o3) + " segunda=" + otra(e, "r9-j3-2"));
+        assertThat(estado(o3)).isEqualTo("RETENIDA");
+    }
+
+    @Test
+    void k_baseDirecta() {
+        Caso c = caso(true, true);
+        UUID o = retenida(c, "r9-k");
+        dslFixtura.execute("UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'PENDIENTE', verificada_en = NULL WHERE id = ?", c.cuentaId());
+        String r;
+        try {
+            dslFixtura.execute("UPDATE entregas.orden_desembolso SET estado = 'ACREDITADA', referencia_proveedor='X-R9', acreditada_en=now() WHERE id = ?", o);
+            r = "PASO";
+        } catch (RuntimeException e) { r = "ERR:" + e.getMessage().replaceAll("\\s+", " "); }
+        String upd;
+        try {
+            upd = transaccion.<String>execute(t -> {
+                dsl.execute("SET LOCAL ROLE svc_entregas");
+                int n = dsl.execute("UPDATE entregas.intento_desembolso SET resultado = 'FALLIDO', codigo_error = 'CUENTA_CERRADA' WHERE orden_desembolso_id = ? AND resultado = 'TIMEOUT'", o);
+                return "PASO n=" + n;
+            });
+        } catch (RuntimeException e) { upd = "ERR:" + e.getMessage().replaceAll("\\s+", " "); }
+        log("K duenoRetenida->ACREDITADA con cuenta no apta=" + r + " | R10-38 reescribir intento=" + upd + " orden=" + estado(o));
+    }
+}

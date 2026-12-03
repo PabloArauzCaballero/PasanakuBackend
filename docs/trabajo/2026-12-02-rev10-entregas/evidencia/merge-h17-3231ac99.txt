@@ -1,0 +1,74 @@
+## Merge H17 b9548c462 = fcdf80a8 (entregas) + d89dcaed1 (nice-mayer); base da44e755c
+$ git merge-tree --write-tree --name-only fcdf80a8 d89dcaed1   (re-hago el merge para ver los conflictos que resolvio)
+8de9fe344087ebd24cdbf6b2fd6f14f5c2838c8b
+docs/Restricciones.md
+docs/Seguridad.md
+planes/00 Plan maestro.md
+"planes/05 Fases 12 a 16 \302\267 Plataforma, reputaci\303\263n y cumplimiento.md"
+"planes/06 Fase 17 \302\267 Endurecimiento, E2E y despliegue.md"
+scripts/generar_ddl.py
+scripts/metadata_enriquecida.json
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml
+sql/15_infra/columnas_agregadas.sql
+
+$ lineas agregadas por cada lado (vs base) que NO estan en el resultado del merge, por archivo en conflicto (perdidas.sh)
+docs/Restricciones.md [P1] agregadas=159 perdidas=0
+docs/Restricciones.md [P2] agregadas=201 perdidas=2
+     - -- R-DES-07 · una deducción por entrega y clave. Hoy ningún caso de uso escribe deduccion_entrega
+     - | R-DES-07 | Una deducción por entrega y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-22 Liquidar y entregar el fondo]] |
+docs/Seguridad.md [P1] agregadas=1 perdidas=1
+     - psql -f sql/aplicar.sql                    # el esquema y las 196 restricciones aplican en limpio
+docs/Seguridad.md [P2] agregadas=1 perdidas=1
+     - psql -f sql/aplicar.sql                    # el esquema y las 202 restricciones aplican en limpio
+planes/00 Plan maestro.md [P1] agregadas=2 perdidas=2
+     - Total vigente: **196 restricciones definidas**, todas citadas por al menos un caso.
+     - | `docs/` — bóveda | **Completa**: 115 casos de uso, 341 entidades, 665 relaciones, 196 restricciones, 56 ADR |
+planes/00 Plan maestro.md [P2] agregadas=2 perdidas=2
+     - Total vigente: **202 restricciones definidas**, todas citadas por al menos un caso.
+     - | `docs/` — bóveda | **Completa**: 115 casos de uso, 341 entidades, 665 relaciones, 202 restricciones, 56 ADR |
+planes/05 Fases 12 a 16 · Plataforma, reputación y cumplimiento.md [P1] agregadas=1 perdidas=1
+     - **366 tablas** tienen código que las escribe y las **196 restricciones** tienen prueba
+planes/05 Fases 12 a 16 · Plataforma, reputación y cumplimiento.md [P2] agregadas=1 perdidas=1
+     - **363 tablas** tienen código que las escribe y las **202 restricciones** tienen prueba
+planes/06 Fase 17 · Endurecimiento, E2E y despliegue.md [P1] agregadas=2 perdidas=1
+     - - [ ] Las **196 restricciones** con prueba de rechazo
+planes/06 Fase 17 · Endurecimiento, E2E y despliegue.md [P2] agregadas=1 perdidas=1
+     - - [ ] Las **202 restricciones** con prueba de rechazo
+scripts/generar_ddl.py [P1] agregadas=108 perdidas=0
+scripts/generar_ddl.py [P2] agregadas=64 perdidas=1
+     -     # actuales la escriben (CU-33, IngresoAlFondo, CU-29) y R-TAR-18, R-GAR-14/15 y R-DES-07 la hacen unica.
+scripts/metadata_enriquecida.json [P1] agregadas=1 perdidas=1
+     -   "columnas_explicadas": 3989
+scripts/metadata_enriquecida.json [P2] agregadas=1 perdidas=1
+     -   "columnas_explicadas": 3966
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json [P1] agregadas=184 perdidas=1
+     -    "columnas": 265,
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json [P2] agregadas=54 perdidas=1
+     -    "columnas": 237,
+servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml [P1] agregadas=97 perdidas=1
+     -   version: 1.7.0
+servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml [P2] agregadas=25 perdidas=1
+     -   version: 1.6.0
+sql/15_infra/columnas_agregadas.sql [P1] agregadas=16 perdidas=0
+sql/15_infra/columnas_agregadas.sql [P2] agregadas=12 perdidas=0
+-> todas las 'perdidas' son cifras reemplazadas por la cifra unida (196/202 -> 204 restricciones; 1.6.0/1.7.0 -> 1.8.0; columnas) o el R-DES-07 de nice-mayer renumerado a R-DES-09 (deduccion por entrega y clave).
+
+$ IDs R-XXX-nn de docs/Restricciones.md: fcdf80a8 \ merge, d89dcaed1 \ merge, nice-mayer actual \ merge
+faltan de entregas: 0 · faltan de nice-mayer: 0 · nice-mayer actual: 0
+$ git grep R-DES-07 3231ac993 (fuera de docs/trabajo) que hable de deduccion: 0 lineas; CU22PozoYMercadoRechazosTest.rechazaRDES09 renombrado en el merge (git show --cc)
+$ nucleo-financiero.yaml: fcdf80a8 1.7.0 · d89dcaed1 1.6.0 · merge 1.8.0 (changelog conserva los dos 1.6.0 y el 1.7.0); CierreDiarioEnLista y ReversoEnLista tienen moneda (EJEC-7) y EntradaAprobacionRetiro evidenciaMfa (EJEC10)
+
+## Generados regenerados por mi en 3231ac99
+ci_pasos 15/15 exit=0: generar_ddl (sql/), catalogo_de_datos (docs + catalogo-datos.json), generar_compose --coolify, generar_postman, generar_catalogo_operaciones -> diff vacio (ver ci_pasos-3231ac99.txt)
+$ python3 scripts/generar_gateway.py && python3 scripts/generar_semillas.py -> sin diff fuera de docs/Modelos
+$ python3 scripts/generar_boveda.py -> diff en docs/Modelos + docs/Index.md (44 archivos). PREEXISTENTE, no del merge:
+   d89dcaed1 (nice-mayer al mergear): 40 files changed · fcdf80a8 (entregas antes del merge): 27 files changed · nice-mayer 4108b853 (al empezar esta pasada): 41 files changed. El paso no esta en ci_pasos.
+
+## Entrada a nice-mayer actual
+$ git merge-tree --write-tree --name-only origin/claude/nice-mayer-29szbv(=b5d216f85) origin/claude/mvp-ejec10-entregas-stepup(=3231ac993)   rc=1
+4e8b5840ff87df3c3b222e79fc9a7a4b829233c1
+scripts/metadata_enriquecida.json
+sql/50_verificacion/prueba_humo.sql
+nice-mayer avanzo 46 commits despues del merge de H17 (ultimos: d467b12a5 'la prueba de humo espera 57 tablas selladas', b5d216f85 CIERRE-T1).
+Conflictos: prueba_humo.sql (nice-mayer 57 tablas selladas vs rama 61 con la cuenta de las 4 de entregas) y metadata_enriquecida.json ("columnas_explicadas" 3968 vs 3995: cifra generada).
