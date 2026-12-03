@@ -1,4 +1,5 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
+import 'package:aportaya_diseno/atomos/texto_grande.dart';
 import 'package:aportaya_diseno/atomos/chip_estado.dart';
 import 'package:aportaya_diseno/atomos/colores_de_turno.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
@@ -48,6 +49,23 @@ class TarjetaDeIntegrante extends StatelessWidget {
     final t = Tokens.of(context);
     final turno = integrante.turno;
     final etapa = integrante.etapa;
+    // El turno (o el estado) a la derecha; con texto grande va debajo del nombre
+    // (UX-M-14): al lado le dejaba al nombre un tercio de la tarjeta («Inte…»).
+    final apilado = esTextoGrande(context);
+    final Widget? marca = turno != null
+        ? ExcludeSemantics(child: _Turno(numero: turno))
+        : (!_libre
+              ? ExcludeSemantics(
+                  child: ChipEstado(
+                    texto: _estado,
+                    tono:
+                        integrante.estado ==
+                            IntegranteDelGrupoEstadoEnum.FIRMADO
+                        ? Tono.ok
+                        : Tono.aviso,
+                  ),
+                )
+              : null);
     return Tarjeta(
       etiqueta: _libre
           ? '${TextosDetalleDelGrupo.cupo(integrante.numero)}, ${TextosDetalleDelGrupo.cupoLibre}'
@@ -62,19 +80,29 @@ class TarjetaDeIntegrante extends StatelessWidget {
               child: Icon(Icons.person_add_alt_1_outlined, color: t.text3),
             )
           else
-            AvatarDelIntegrante(nombre: _nombre, soyYo: integrante.soyYo),
+            // R3-21: nombre, estado y turno ya van en la etiqueta de la tarjeta; sin
+            // esto el lector anunciaba el nombre tres veces.
+            ExcludeSemantics(
+              child: AvatarDelIntegrante(
+                nombre: _nombre,
+                soyYo: integrante.soyYo,
+              ),
+            ),
           const SizedBox(width: Espacio.s3),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  _libre ? TextosDetalleDelGrupo.cupoLibre : _nombre,
-                  style: Tipo.titulo3.copyWith(
-                    color: _libre ? t.text3 : t.text,
+                ExcludeSemantics(
+                  excluding: !_libre,
+                  child: Text(
+                    _libre ? TextosDetalleDelGrupo.cupoLibre : _nombre,
+                    style: Tipo.titulo3.copyWith(
+                      color: _libre ? t.text3 : t.text,
+                    ),
+                    maxLines: apilado ? 2 : 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   [
@@ -92,18 +120,14 @@ class TarjetaDeIntegrante extends StatelessWidget {
                     orden: ordenDeEtapa,
                   ),
                 ],
+                if (apilado && marca != null) ...[
+                  const SizedBox(height: Espacio.s1),
+                  marca,
+                ],
               ],
             ),
           ),
-          if (turno != null)
-            _Turno(numero: turno)
-          else if (!_libre)
-            ChipEstado(
-              texto: _estado,
-              tono: integrante.estado == IntegranteDelGrupoEstadoEnum.FIRMADO
-                  ? Tono.ok
-                  : Tono.aviso,
-            ),
+          if (!apilado && marca != null) marca,
         ],
       ),
     );
@@ -131,24 +155,45 @@ class TarjetaDeIntegrante extends StatelessWidget {
   }
 }
 
-/// El turno con el color de esa posición en la rueda: el mismo que ve en la ruleta.
+/// El turno sobre una superficie neutra con el texto del tema (UX-M-07): el color de
+/// esa posición queda como punto de acento. Así el número se lee ≥4,5:1 en los diez
+/// colores y en los dos temas.
 class _Turno extends StatelessWidget {
   const _Turno({required this.numero});
   final int numero;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: Espacio.s3,
-      vertical: Espacio.s1,
-    ),
-    decoration: BoxDecoration(
-      color: ColoresDeTurno.de(numero - 1),
-      borderRadius: BorderRadius.circular(Radios.lg),
-    ),
-    child: Text(
-      TextosDetalleDelGrupo.turno(numero),
-      style: Tipo.etiqueta.copyWith(color: Paleta.ink),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final t = Tokens.of(context);
+    return Container(
+      key: ValueKey('turno-$numero'),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Espacio.s3,
+        vertical: Espacio.s1,
+      ),
+      decoration: BoxDecoration(
+        color: t.surface2,
+        border: Border.all(color: t.border, width: Borde.fino),
+        borderRadius: BorderRadius.circular(Radios.lg),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: Espacio.s2,
+            height: Espacio.s2,
+            decoration: BoxDecoration(
+              color: ColoresDeTurno.de(numero - 1),
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: Espacio.s1),
+          Text(
+            TextosDetalleDelGrupo.turno(numero),
+            style: Tipo.etiqueta.copyWith(color: t.text),
+          ),
+        ],
+      ),
+    );
+  }
 }

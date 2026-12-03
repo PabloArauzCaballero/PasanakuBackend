@@ -1,4 +1,5 @@
-/// Textos del grupo por dentro (2026-10-20): resumen, integrantes, firma y sorteo.
+/// Textos del grupo por dentro (2026-10-20): resumen, integrantes y firma. Los del orden
+/// de cobro viven en `textos_del_orden_de_cobro.dart`.
 class TextosDetalleDelGrupo {
   TextosDetalleDelGrupo._();
 
@@ -7,14 +8,28 @@ class TextosDetalleDelGrupo {
       '$ocupados de $totales cupos ocupados';
   static String aporte(String monto, String periodicidad) =>
       'Aporte de $monto · ${periodicidad.toLowerCase()}';
+
+  /// UX-M-04: el bruto que se junta en cada periodo, antes de cualquier descuento.
+  static String pozo(String monto, int cupos) =>
+      'Pozo por periodo: $monto entre $cupos cupos';
+  static const fechasPendientes =
+      'Las fechas de cobro y de tu turno todavía no están disponibles en la app.';
+
+  /// UX-M-19: solo mientras no llegó el nombre del servidor ni el de la ruta.
+  static const tituloPorDefecto = 'Grupo';
   static String estado(String estado) => switch (estado) {
     'BORRADOR' => 'Abriéndose',
     'ABIERTO_A_INSCRIPCION' => 'Recibiendo integrantes',
-    'CONFORMADO' => 'Completo, listo para el sorteo',
+    'CONFORMADO' => 'Completo, listo para empezar',
     'EN_CURSO' || 'ACTIVO' => 'En curso',
     'FINALIZADO' => 'Terminado',
-    _ => estado,
+    'SUSPENDIDO' => 'Suspendido',
+    'CANCELADO' => 'Cancelado',
+    'DISUELTO_ANTICIPADAMENTE' => 'Terminó antes de tiempo',
+    // UX-M-20: nunca el código crudo del catálogo.
+    _ => estadoNoDisponible,
   };
+  static const estadoNoDisponible = 'Estado no disponible';
 
   // Integrantes
   static const integrantes = 'Integrantes';
@@ -32,12 +47,12 @@ class TextosDetalleDelGrupo {
   static String etiquetaDeTarjeta(String nombre, String estado, int? turno) =>
       turno == null ? '$nombre, $estado' : '$nombre, $estado, turno $turno';
   static const queEs =
-      'Cada cupo aporta en cada periodo y cobra una vez, en el turno que salga en el sorteo.';
+      'Cada cupo aporta en cada periodo y cobra una vez, en su turno del orden de cobro.';
 
   // Firma
   static const debesFirmar = 'Te falta firmar el reglamento';
   static const debesFirmarDetalle =
-      'Leelo y firmalo para ocupar tu cupo. El sorteo se hace cuando todos firmaron.';
+      'Leelo y firmalo para ocupar tu cupo. Después, quien organiza inicia el grupo.';
   static const firmarReglamento = 'Leer y firmar el reglamento';
   static const tituloFirma = 'Reglamento del grupo';
   static const firmar = 'Firmar el reglamento';

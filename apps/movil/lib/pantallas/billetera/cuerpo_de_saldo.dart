@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'acciones_de_saldo.dart';
+import 'explicacion_del_retenido.dart';
 import 'lista_de_movimientos.dart';
 import 'resumen_de_pasanakus.dart';
 import 'textos.dart';
@@ -51,6 +52,7 @@ class CuerpoDeSaldo extends StatelessWidget {
             ),
           ),
         ),
+        ExplicacionDelRetenido(monto: saldo.retenido.monto),
         const SizedBox(height: Espacio.s5),
         const TituloDeSeccion(titulo: TextosBilletera.tusPasanakus),
         const ResumenDePasanakus(),
