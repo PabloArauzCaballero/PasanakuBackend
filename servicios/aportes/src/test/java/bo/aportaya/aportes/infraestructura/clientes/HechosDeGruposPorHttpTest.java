@@ -3,6 +3,7 @@ package bo.aportaya.aportes.infraestructura.clientes;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
+import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos.Admisibilidad;
 import bo.aportaya.plataforma.pruebas.DependidoDeEnsayo;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
@@ -45,6 +46,32 @@ class HechosDeGruposPorHttpTest {
         try (var grupos = new DependidoDeEnsayo().responder(200, "{\"esDelUsuario\":true,\"periodoAbierto\":true}")) {
             assertThat(contra(grupos).admisibilidad(PARTICIPANTE, PERIODO)).contains(new Admisibilidad(true, true));
             assertThat(grupos.peticionesRecibidas()).isEqualTo(1);
+        }
+    }
+
+    @Test
+    @DisplayName("CORRECTO · B-58: con grupos 1.1.0 el 200 trae el rotulo del periodo y se lee tal cual")
+    void correctoConRotulo() {
+        try (var grupos = new DependidoDeEnsayo()
+                .responder(
+                        200,
+                        "{\"esDelUsuario\":true,\"periodoAbierto\":true,\"grupoNombre\":\"Pasanaku B58\",\"periodoNumero\":2}")) {
+            assertThat(contra(grupos).admisibilidad(PARTICIPANTE, PERIODO))
+                    .contains(new Admisibilidad(
+                            true, true, java.util.Optional.of(new HechosDeGrupos.Rotulo("Pasanaku B58", 2))));
+        }
+    }
+
+    @Test
+    @DisplayName("LIMITE · B-58: un rotulo a medias (sin numero, numero 0 o nombre vacio) no se completa: sin rotulo")
+    void rotuloAMediasSeOmite() {
+        for (String cuerpo : java.util.List.of(
+                "{\"esDelUsuario\":true,\"periodoAbierto\":true,\"grupoNombre\":\"Pasanaku B58\"}",
+                "{\"esDelUsuario\":true,\"periodoAbierto\":true,\"grupoNombre\":\"Pasanaku B58\",\"periodoNumero\":0}",
+                "{\"esDelUsuario\":true,\"periodoAbierto\":true,\"grupoNombre\":\" \",\"periodoNumero\":2}")) {
+            try (var grupos = new DependidoDeEnsayo().responder(200, cuerpo)) {
+                assertThat(contra(grupos).admisibilidad(PARTICIPANTE, PERIODO)).contains(new Admisibilidad(true, true));
+            }
         }
     }
 

@@ -1,8 +1,8 @@
 part of 'rutas.dart';
 
-/// Retiro, traspaso del cupo, transparencia, estado, puntaje, aporte y reclamo. El
-/// orden de cobro por azar y sus rutas (permuta, verificación, turno) se retiraron con el
-/// contrato grupos 2.0.0 (ADR-059): el orden lo fija la calificación al iniciar.
+/// Retiro, traspaso del cupo, verificación del sorteo, transparencia, estado, puntaje, turno,
+/// aporte y reclamo. El orden de cobro lo fija la calificación al iniciar (grupos 2.0.0,
+/// ADR-059); el sorteo solo desempata (P-19) y se verifica (CU-61), no se inicia desde la app.
 /// Vive aparte solo por tamaño: `rutasPasanaku` la inserta en el mismo lugar, así el orden no cambia.
 final List<RouteBase> _rutasDeOperacion = [
   GoRoute(
@@ -21,6 +21,12 @@ final List<RouteBase> _rutasDeOperacion = [
       cupoId: state.pathParameters['cupoId']!,
       acuerdoId: state.uri.queryParameters['acuerdo'],
     ),
+  ),
+  GoRoute(
+    path: '/pasanaku/sorteos/:sorteoId/verificar',
+    name: 'pasanaku.verificarSorteo',
+    builder: (context, state) =>
+        PantallaVerificarSorteo(sorteoId: state.pathParameters['sorteoId']!),
   ),
   GoRoute(
     path: '/pasanaku/grupos/:grupoId/transparencia',
@@ -44,6 +50,19 @@ final List<RouteBase> _rutasDeOperacion = [
     builder: (context, state) => PantallaMiPuntaje(
       usuarioId: state.uri.queryParameters['usuario'] ?? '',
     ),
+  ),
+  GoRoute(
+    path: '/pasanaku/sorteos/:sorteoId/turno',
+    name: 'pasanaku.turno',
+    builder: (context, state) {
+      final q = state.uri.queryParameters;
+      return PantallaTurno(
+        sorteoId: state.pathParameters['sorteoId']!,
+        total: int.parse(q['total'] ?? '0'),
+        miTurno: int.parse(q['mio'] ?? '0'),
+        turnoActual: int.parse(q['actual'] ?? '0'),
+      );
+    },
   ),
   GoRoute(
     path: '/pasanaku/obligaciones/:obligacionId/aportar',

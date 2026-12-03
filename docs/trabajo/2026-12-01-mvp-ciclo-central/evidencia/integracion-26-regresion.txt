@@ -1,0 +1,19 @@
+Integración 26 · regresión de los proyectos tocados @ df6e9a058 · PostgreSQL 16 127.0.0.1:5433 (base pasanaku), dockerd, TESTCONTAINERS_RYUK_DISABLED=true. Datos sintéticos.
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:notificaciones:check :servicios:notificaciones:test :servicios:notificaciones:webTest :servicios:notificaciones:integrationTest :servicios:notificaciones:contractTest :servicios:notificaciones:sagaTest :servicios:notificaciones:jacocoTestCoverageVerification :servicios:notificaciones:spotlessCheck :servicios:notificaciones:testBarrido :plataforma:comun-mensajeria:check :plataforma:comun-mensajeria:test :plataforma:comun-mensajeria:webTest :plataforma:comun-mensajeria:integrationTest :plataforma:comun-mensajeria:contractTest :plataforma:comun-mensajeria:sagaTest :plataforma:comun-mensajeria:jacocoTestCoverageVerification :plataforma:comun-mensajeria:spotlessCheck :plataforma:comun-mensajeria:testBarrido :plataforma:comun-web:check :plataforma:comun-web:test :plataforma:comun-web:webTest :plataforma:comun-web:integrationTest :plataforma:comun-web:contractTest :plataforma:comun-web:sagaTest :plataforma:comun-web:jacocoTestCoverageVerification :plataforma:comun-web:spotlessCheck :plataforma:comun-web:testBarrido :plataforma:comun-dominio:check :plataforma:comun-dominio:test :plataforma:comun-dominio:webTest :plataforma:comun-dominio:integrationTest :plataforma:comun-dominio:contractTest :plataforma:comun-dominio:sagaTest :plataforma:comun-dominio:jacocoTestCoverageVerification :plataforma:comun-dominio:spotlessCheck :plataforma:comun-dominio:testBarrido
+BUILD SUCCESSFUL in 2m 52s
+70 actionable tasks: 70 executed
+rc=0
+Resultados JUnit (build/test-results):
+notificaciones integrationTest: clases=28 tests=140 skipped=0 failures=0 errors=0
+notificaciones test: clases=11 tests=89 skipped=0 failures=0 errors=0
+notificaciones testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+notificaciones webTest: clases=9 tests=47 skipped=0 failures=0 errors=0
+comun-mensajeria integrationTest: clases=5 tests=19 skipped=0 failures=0 errors=0
+comun-mensajeria test: clases=10 tests=32 skipped=0 failures=0 errors=0
+comun-mensajeria testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+comun-web contractTest: clases=1 tests=9 skipped=0 failures=0 errors=0
+comun-web integrationTest: clases=2 tests=10 skipped=0 failures=0 errors=0
+comun-web test: clases=12 tests=52 skipped=0 failures=0 errors=0
+comun-web testBarrido: clases=1 tests=3 skipped=0 failures=0 errors=0
+comun-web webTest: clases=9 tests=68 skipped=0 failures=0 errors=0
+comun-dominio test: clases=16 tests=93 skipped=0 failures=0 errors=0

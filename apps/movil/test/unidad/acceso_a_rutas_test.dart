@@ -16,6 +16,7 @@ void main() {
     '/pasanaku/grupos/demo/pedir-cupo',
     '/pasanaku/grupos/demo/invitar',
     '/pasanaku/grupos/demo/retiro',
+    '/pasanaku/sorteos/demo/verificar',
     '/pasanaku/grupos/demo/transparencia',
     '/pasanaku/mi-estado',
     '/pasanaku/mi-puntaje',
@@ -48,8 +49,7 @@ void main() {
   test(
     'todas las rutas inventariadas tienen acceso predeterminado explícito',
     () {
-      // 42 → 39: se retiraron /turnos/permuta, /sorteos/:id/verificar y /sorteos/:id/turno (REV-3).
-      expect(rutas, hasLength(39));
+      expect(rutas, hasLength(41));
       for (final ruta in privadas) {
         expect(accesoDe(ruta), AccesoDeRuta.privada, reason: ruta);
       }

@@ -56,7 +56,7 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
         UUID foto = fotoDe(titular);
 
         Optional<Map<String, String>> visto =
-                comoParticipante(titular, () -> snapshots.disponiblesDelTitular(dsl, foto, titular));
+                comoParticipante(titular, () -> snapshots.disponiblesDelTitular(dsl, foto, contextoDe(titular)));
 
         assertThat(visto).isPresent();
         assertThat(visto.get()).containsEntry("puntualidad", "0.90");
@@ -71,8 +71,8 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
         UUID otro = fixtura.usuario();
         UUID foto = fotoDe(titular);
 
-        Integer filas = comoParticipante(otro, () -> (Integer) dsl.fetchValue(
-                "SELECT count(*)::int FROM transparencia.snapshot_reputacion WHERE id = ?", foto));
+        Integer filas = comoParticipante(otro, () -> (Integer)
+                dsl.fetchValue("SELECT count(*)::int FROM transparencia.snapshot_reputacion WHERE id = ?", foto));
 
         assertThat(filas).isZero();
     }
@@ -123,12 +123,6 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
 
     private UUID fotoDeEnLaMismaTransaccion(UUID titular) {
         return snapshots.tomarSnapshot(
-                dsl,
-                titular,
-                new BigDecimal("99.00"),
-                "ALTO",
-                "{}",
-                "AUDITORIA",
-                OffsetDateTime.now(ZoneOffset.UTC));
+                dsl, titular, new BigDecimal("99.00"), "ALTO", "{}", "AUDITORIA", OffsetDateTime.now(ZoneOffset.UTC));
     }
 }

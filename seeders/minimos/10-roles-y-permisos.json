@@ -94,7 +94,7 @@
           "ambito": "GLOBAL",
           "es_sistema": true,
           "departamento": "SISTEMAS",
-          "descripcion": "Identidad de servicio: grupos consulta la etapa de quien entra a un grupo, nunca el puntaje"
+          "descripcion": "Identidad de servicio: grupos consulta la etapa de quien entra a un grupo y, al iniciarlo, la calificacion de cada integrante para fijar el orden de cobro (ADR-059); solo la muestra a su titular"
         },
         {
           "codigo": "SERVICIO_GARANTIA",
@@ -2353,7 +2353,7 @@
         {
           "rol_id": {
             "$ref": "rol",
-            "codigo": "OPERATIONS_MANAGER"
+            "codigo": "OFICIAL_CUMPLIMIENTO"
           },
           "permiso_id": {
             "$ref": "permiso",
@@ -2363,7 +2363,7 @@
         {
           "rol_id": {
             "$ref": "rol",
-            "codigo": "COLLECTIONS_MANAGER"
+            "codigo": "ANALISTA_CUMPLIMIENTO"
           },
           "permiso_id": {
             "$ref": "permiso",
@@ -2775,6 +2775,10 @@
     {
       "comentario": "P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).",
       "sql": "DELETE FROM rol_permiso\n WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO')\n   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'BLOQUEO_AUTORIDAD_LEVANTAR');\nDELETE FROM rol_permiso\n WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'OPERADOR_PUBLICIDAD')\n   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_APROBAR_CAMPANA');"
+    },
+    {
+      "comentario": "P-12 (decisión de Pablo, 2026-12-02): el descargo de un incumplimiento (CU-25) lo resuelve CUMPLIMIENTO desde el backoffice; ni el organizador ni operaciones ni cobranza. Cobranza resolviendo la defensa contra su propia gestión de cobro es un conflicto de funciones. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).",
+      "sql": "DELETE FROM rol_permiso\n WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'OPERATIONS_MANAGER')\n   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');\nDELETE FROM rol_permiso\n WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'COLLECTIONS_MANAGER')\n   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');"
     }
   ]
 }

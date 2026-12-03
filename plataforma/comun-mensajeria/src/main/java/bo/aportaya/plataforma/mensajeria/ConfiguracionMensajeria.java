@@ -52,17 +52,95 @@ public class ConfiguracionMensajeria {
     }
 
     /**
-     * Manejo resiliente de errores en consumidores de Kafka con backoff exponencial.
-     * Evita que un fallo transitorio descarte eventos y desincronice las bases de datos.
+     * B-13 · manejo de errores de los consumidores de Kafka: reintento con espera exponencial y TOPE, y al agotarse
+     * el mensaje va a la cola muerta {@code <topico>.DLT} en vez de descartarse.
+     *
+     * <p>Antes: {@code ExponentialBackOff(1000, 2.0)} con {@code maxElapsedTime=10s} y sin recuperador — a los diez
+     * segundos el contenedor solo dejaba una linea de log y seguia: un aporte cuyo consumidor fallaba se perdia en
+     * silencio. Ahora el mensaje fallido se republica, con sus cabeceras (incluida {@code trace_id}) y las del motivo
+     * que agrega Spring ({@code kafka_dlt-*}), en un topico donde alguien puede mirarlo y reprocesarlo.
+     *
+     * <ul>
+     *   <li><b>Tope</b>: {@code aportaya.kafka.reintentos.maximo} reintentos (6 por omision), espera inicial
+     *       {@code espera-inicial} (1 s), multiplicador 2 y techo por espera {@code espera-maxima} (30 s): unos 61 s en
+     *       total, bastante menos que {@code max.poll.interval.ms} (300 s) para no expulsar al consumidor del grupo.
+     *   <li><b>Lo ilegible no se reintenta</b>: los consumidores de la casa rechazan un mensaje mal formado con
+     *       {@link IllegalArgumentException}; reintentarlo seis veces no lo arregla, va directo a la DLT.
+     *   <li><b>Particion de la DLT</b>: -1, la elige el productor. La DLT nace con una sola particion si el broker la
+     *       crea solo; copiar la particion de origen fallaria en un topico con mas de una.
+     * </ul>
      */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnBean(KafkaTemplate.class)
-    public org.springframework.kafka.listener.CommonErrorHandler manejadorDeErroresKafka() {
-        var backoff = new org.springframework.util.backoff.ExponentialBackOff(1000L, 2.0);
-        backoff.setMaxElapsedTime(10000L);
-        return new org.springframework.kafka.listener.DefaultErrorHandler(backoff);
+    public org.springframework.kafka.listener.CommonErrorHandler manejadorDeErroresKafka(
+            // <?, ?> y no <Object, Object>: Spring inyecta por tipo GENERICO, y una plantilla declarada con otros
+            // tipos (la de un servicio, la de una prueba) no casaria. El recuperador solo reenvia el registro tal cual.
+            KafkaTemplate<?, ?> kafka,
+            org.springframework.beans.factory.ObjectProvider<MeterRegistry> metricas,
+            @Value("${aportaya.kafka.reintentos.maximo:6}") int maximo,
+            @Value("${aportaya.kafka.reintentos.espera-inicial:PT1S}") Duration esperaInicial,
+            @Value("${aportaya.kafka.reintentos.espera-maxima:PT30S}") Duration esperaMaxima) {
+        var colaMuerta = new org.springframework.kafka.listener.DeadLetterPublishingRecoverer(
+                kafka,
+                (registro, error) ->
+                        new org.apache.kafka.common.TopicPartition(registro.topic() + SUFIJO_COLA_MUERTA, -1));
+        var espera = new org.springframework.kafka.support.ExponentialBackOffWithMaxRetries(maximo);
+        espera.setInitialInterval(esperaInicial.toMillis());
+        espera.setMultiplier(2.0);
+        espera.setMaxInterval(esperaMaxima.toMillis());
+        var manejador = new org.springframework.kafka.listener.DefaultErrorHandler(
+                new AvisoDeColaMuerta(colaMuerta, metricas.getIfAvailable()), espera);
+        manejador.addNotRetryableExceptions(IllegalArgumentException.class);
+        return manejador;
     }
+
+    /**
+     * B-13 · lo que queda en la cola muerta se puede reprocesar ({@link ReprocesoDeColaMuerta}): lo invoca operaciones
+     * cuando la causa ya se corrigio. Sin esto, la DLT era un lugar donde mirar, no de donde volver.
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    @ConditionalOnBean({KafkaTemplate.class, org.springframework.kafka.core.ConsumerFactory.class})
+    public ReprocesoDeColaMuerta reprocesoDeColaMuerta(
+            KafkaTemplate<?, ?> kafka,
+            org.springframework.kafka.core.ConsumerFactory<?, ?> consumidores,
+            org.springframework.beans.factory.ObjectProvider<MeterRegistry> metricas,
+            @Value("${aportaya.kafka.reproceso.tope:3}") int tope) {
+        return new ReprocesoDeColaMuerta(kafka, consumidores, tope, metricas.getIfAvailable());
+    }
+
+    /** R12-02 · el reproceso como proceso de una vez ({@link ReprocesoPorArranque}); solo con la propiedad. */
+    @Bean
+    @ConditionalOnBean(ReprocesoDeColaMuerta.class)
+    @ConditionalOnProperty(name = "aportaya.kafka.reproceso.topico")
+    public ReprocesoPorArranque reprocesoPorArranque(
+            ReprocesoDeColaMuerta reproceso,
+            @Value("${aportaya.kafka.reproceso.topico}") String topico,
+            @Value("${aportaya.kafka.reproceso.tiempo:PT2M}") Duration tope,
+            @Value("${aportaya.kafka.reproceso.salir:true}") boolean salir,
+            org.springframework.context.ConfigurableApplicationContext contexto) {
+        return new ReprocesoPorArranque(reproceso, topico, tope, salir, contexto);
+    }
+
+    /**
+     * R12-01 · al arrancar, cada topico que escucha el servicio tiene que tener su {@code <topico>.DLT}: con
+     * {@code auto.create=false} (TEST, ensayo) un fallo sin DLT detiene el oyente entero, todos sus topicos (R12-20). Si falta, ERROR + metrica.
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    @ConditionalOnBean(org.springframework.kafka.core.KafkaAdmin.class)
+    public VerificadorDeColasMuertas verificadorDeColasMuertas(
+            org.springframework.kafka.core.KafkaAdmin admin,
+            org.springframework.beans.factory.ObjectProvider<
+                            org.springframework.kafka.config.KafkaListenerEndpointRegistry>
+                    oyentes,
+            org.springframework.beans.factory.ObjectProvider<MeterRegistry> metricas) {
+        return new VerificadorDeColasMuertas(admin, oyentes, metricas.getIfAvailable());
+    }
+
+    /** El sufijo de la cola muerta de cada topico (convencion de Spring Kafka). */
+    public static final String SUFIJO_COLA_MUERTA = ".DLT";
 
     /**
      * Una tabla {@code shedlock} por esquema (ya generada en {@code sql/15_infra/mensajeria.sql},

@@ -1,0 +1,80 @@
+Integración 16 @ 548d68842 · yarn test:front. Node 22.23.5; yarn 4.18.0 vía corepack desde registry.npmjs.org (COREPACK_NPM_REGISTRY; repo.yarnpkg.com da 403 en el proxy del entorno), NODE_USE_ENV_PROXY=1
+
+== Paso A · tal cual pide el turno, sin preparar nada
+$ yarn install --immutable
+➤ YN0004: │ @parcel/watcher@npm:2.6.0 lists build scripts, but all build scripts have been disabled.
+➤ YN0004: │ esbuild@npm:0.28.2 lists build scripts, but all build scripts have been disabled.
+➤ YN0004: │ lmdb@npm:3.5.6 lists build scripts, but all build scripts have been disabled.
+➤ YN0004: │ msgpackr-extract@npm:3.0.4 lists build scripts, but all build scripts have been disabled.
+➤ YN0000: └ Completed in 7s 647ms
+➤ YN0000: · Done with warnings in 19s 509ms
+exit=0
+$ yarn test:front --continue
+@aportaya/diseno-flutter:test:front: command not found: flutter
+@aportaya/diseno-flutter:build: command not found: dart
+@aportaya/movil:test:front: command not found: flutter
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/dominio-cliente:test:front:  Test Files  4 passed (4)
+@aportaya/simulado:test:front: Error: ENOENT: no such file or directory, open '/home/user/nm/packages/simulado/generado/nucleo-financiero.json'
+@aportaya/simulado:test:front:  Test Files  1 failed | 4 passed (5)
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/web:test:front: ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/tarifas' or its corresponding type declarations. [plugin angular-compiler]
+@aportaya/web:test:front: ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/transparencia' or its corresponding type declarations. [plugin angular-compiler]
+@aportaya/web:test:front: ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/grupos' or its corresponding type declarations. [plugin angular-compiler]
+@aportaya/ui:test:front:  Test Files  40 passed (40)
+@aportaya/backoffice:test:front: ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations. [plugin angular-compiler]
+@aportaya/backoffice:test:front: ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/notificaciones' or its corresponding type declarations. [plugin angular-compiler]
+@aportaya/backoffice:test:front: ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/identidad' or its corresponding type declarations. [plugin angular-compiler]
+@aportaya/backoffice:test:front: ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/cumplimiento/model/entradaRespuestaReclamo' or its corresponding type declarations. [plugin angular-compiler]
+@aportaya/backoffice:test:front: ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/cumplimiento/model/fichaDeReclamo' or its corresponding type declarations. [plugin angular-compiler]
+@aportaya/backoffice:test:front: ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/cumplimiento/model/paginaDeReclamos' or its corresponding type declarations. [plugin angular-compiler]
+@aportaya/backoffice:test:front: ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/cumplimiento/model/reclamoEnBandeja' or its corresponding type declarations. [plugin angular-compiler]
+@aportaya/backoffice:test:front: ✘ [ERROR] TS2307: Cannot find module 'clientes/angular/cumplimiento/model/salidaRespuestaReclamo' or its corresponding type declarations. [plugin angular-compiler]
+exit=127
+Clasificación A: ENVIRONMENT. (1) flutter/dart no están instalados → diseno-flutter y movil salen 127 sin correr ninguna prueba. (2) web y backoffice no compilan porque clientes/angular/* (gitignored) no existe: en CI lo genera el job «contratos» (./gradlew generateOpenApiClients) antes de f2. (3) simulado: generado/ (gitignored) ausente.
+
+== Paso B · réplica del orden de .github/workflows/ci.yml (paso 12 + f0d + f2), sin Flutter
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache
+39 actionable tasks: 30 executed, 9 up-to-date
+exit=0 · test -s clientes/angular/identidad/index.ts → OK
+$ yarn workspace @aportaya/tokens build
+(Use `node --trace-warnings ...` to show where the warning was created)
+vectores/monto.json · 5006 casos
+exit=0
+$ yarn workspace @aportaya/simulado build
+(Use `node --trace-warnings ...` to show where the warning was created)
+simulado: 1973 ejemplos inyectados · 365 rutas en generado/prism/todos.yaml
+exit=0
+$ yarn turbo run test:front --continue --filter=!@aportaya/movil --filter=!@aportaya/diseno-flutter   (Flutter/Dart no instalados en el entorno)
+exit=1
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/tokens:test:front:       Tests  52 passed (52)
+@aportaya/dominio-cliente:test:front:  Test Files  4 passed (4)
+@aportaya/dominio-cliente:test:front:       Tests  44 passed (44)
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/simulado:test:front:  FAIL  pruebas/qr-interno-vs-interoperable.spec.ts [ pruebas/qr-interno-vs-interoperable.spec.ts ]
+@aportaya/simulado:test:front: SyntaxError: Unexpected end of JSON input
+@aportaya/simulado:test:front:  Test Files  1 failed | 4 passed (5)
+@aportaya/simulado:test:front:       Tests  421 passed (421)
+@aportaya/web:test:front:  Test Files  16 passed (16)
+@aportaya/web:test:front:       Tests  74 passed (74)
+@aportaya/ui:test:front:  Test Files  40 passed (40)
+@aportaya/ui:test:front:       Tests  233 passed (233)
+@aportaya/backoffice:test:front:  Test Files  204 passed (204)
+@aportaya/backoffice:test:front:       Tests  1459 passed (1459)
+ Tasks:    10 successful, 11 total
+Failed:    @aportaya/simulado#test:front
+
+== Paso C · simulado aislado (reproducción del único rojo de B)
+$ node -e "JSON.parse(readFileSync(packages/simulado/generado/nucleo-financiero.json))"  → json-ok
+$ yarn workspace @aportaya/simulado test:front
+ Test Files  5 passed (5)
+      Tests  430 passed (430)
+exit=0
+
+Clasificación del rojo de B: TEST/pipeline preexistente, no del merge. En turbo.json, web#test:front y backoffice#test:front dependen de ^build, que relanza simulado#build (reescribe generado/*.json) mientras simulado#test:front (que NO depende de su propio build) lee generado/nucleo-financiero.json → «Unexpected end of JSON input» a mitad de escritura. Aislado: 5/5 archivos, 430/430. EJEC-14 no toca packages/simulado ni apps/web; en apps/ solo cambia 1 línea del catálogo backoffice operaciones.json (generado, verificado sin divergencia por ci_pasos).
+
+Resultado vitest (B + C): tokens 52 · dominio-cliente 44 · tutoriales 9 · simulado 430 · web 74 · ui 233 · backoffice 1459 → 2301 pruebas, 0 fallidas.
+No cubierto: flutter test de packages/diseno_flutter y apps/movil (Flutter 3.44.8 no instalado).
+Limpieza: generateOpenApiClients y simulado#build reescribieron 6 clientes Dart versionados (+1 ejemplo de simulado y 4 ejemplos nuevos). La deriva es PREVIA al merge (p.ej. DineroEntrada ya está en garantia.yaml de e0ef261f7); se restauraron con git restore / rm y no se commitean.

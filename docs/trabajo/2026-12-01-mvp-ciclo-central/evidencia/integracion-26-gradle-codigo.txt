@@ -1,0 +1,10 @@
+Integración 26 @ df6e9a058 · gate de código (forma CIERRE-T1; cobertura en regresiones por servicio)
+=== ./gradlew spotlessCheck
+BUILD SUCCESSFUL in 5s
+exit=0
+=== ./gradlew check -x test -x jacocoTestCoverageVerification -x jacocoTestReport
+BUILD SUCCESSFUL in 3m 55s
+exit=0
+=== ./gradlew testBarrido
+BUILD SUCCESSFUL in 7s
+exit=0

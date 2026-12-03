@@ -1,0 +1,28 @@
+# regresión: ./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check (+ transparencia), Postgres 16 real, TESTCONTAINERS_RYUK_DISABLED=true
+## corrida 1 (8f19fdfa9): BUILD FAILED — compileTestJava: CU69CicloRolRealTest (API de firma/sorteo retirada por ADR-059) y CU71SnapshotTitularRolRealTest (firma de R6-02, roto ya en nice-mayer) -> adaptados
+## corrida 2 (f6fe66919): grupos BUILD verde; transparencia: TEST_BUG en mi test (cierre 1 s antes de vigente_desde), barrido 303 líneas en ReputacionRepositorio, spotless -> corregidos
+CalificacionesParaOrdenRepositorioTest > correcto · tras un recalculo (CU-71 cierra la vigencia, no borra) se entrega el puntaje vigente con SUS componentes, y el anterior queda como historia FAILED
+    org.jooq.exception.DataException: SQL [update "transparencia"."puntaje_reputacion" set vigente_hasta = cast(? as timestamp with time zone) where (usuario_id = cast(? as uuid) and vigente_hasta is null)]; ERROR: range lower bound must be less than or equal to range upper bound
+        org.postgresql.util.PSQLException: ERROR: range lower bound must be less than or equal to range upper bound
+> Task :servicios:transparencia:integrationTest FAILED
+> Task :servicios:transparencia:spotlessJavaCheck FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+grupos integrationTest tests=359 fallidos=0 skipped=0
+grupos test tests=141 fallidos=0 skipped=0
+grupos testBarrido tests=2 fallidos=0 skipped=0
+grupos webTest tests=180 fallidos=0 skipped=0
+## corrida 3 transparencia (b7a5dae1a + spotless = 62227bccd): BUILD SUCCESSFUL in 1m 57s
+transparencia integrationTest tests=166 fallidos=0
+transparencia test tests=27 fallidos=0
+transparencia testBarrido tests=2 fallidos=0
+transparencia webTest tests=55 fallidos=0
+
+## corrida 4 (segundo merge, 940cdf695): BUILD SUCCESSFUL in 3m 12s
+grupos integrationTest tests=366 fallidos=0
+grupos test tests=141 fallidos=0
+grupos testBarrido tests=2 fallidos=0
+grupos webTest tests=180 fallidos=0
+transparencia integrationTest tests=166 fallidos=0
+transparencia test tests=27 fallidos=0
+transparencia testBarrido tests=2 fallidos=0
+transparencia webTest tests=55 fallidos=0

@@ -1,0 +1,129 @@
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins
+> Task :buildSrc:generateScriptPluginAdapters
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:compilePluginsBlocks
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors
+> Task :buildSrc:compileKotlin
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+> Task :plataforma:comun-archivos:processResources
+> Task :plataforma:comun-datos:processResources
+> Task :plataforma:comun-mensajeria:processResources
+> Task :plataforma:comun-pruebas:processResources
+
+> Task :plataforma:comun-web:erroresCatalogo
+catalogo de errores: 311 restricciones -> 166 reglas · errores-restricciones.properties
+mensajes de regla: 198 · errores-reglas.properties
+  AVISO: 4 reglas con restriccion y sin fila en la boveda: R-BIL-21, R-BIL-22, R-SEG-17, R-UIF-13
+
+> Task :plataforma:comun-web:processResources
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-dominio:compileJava
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes
+> Task :plataforma:comun-dominio:jar
+
+> Task :servicios:auditoria:generarServidorOpenApi
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+Failed to get the schema name: null
+
+> Task :plataforma:comun-datos:compileJava
+> Task :plataforma:comun-datos:classes
+> Task :plataforma:comun-datos:jar
+
+> Task :servicios:identidad:generarServidorOpenApi
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+
+> Task :plataforma:comun-archivos:compileJava
+> Task :plataforma:comun-archivos:classes
+> Task :plataforma:comun-archivos:jar
+> Task :plataforma:comun-pruebas:compileJava
+> Task :plataforma:comun-pruebas:classes
+> Task :plataforma:comun-pruebas:jar
+> Task :plataforma:comun-mensajeria:compileJava
+> Task :plataforma:comun-mensajeria:classes
+> Task :plataforma:comun-mensajeria:jar
+
+> Task :servicios:auditoria:generarServidorOpenApi
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+
+> Task :plataforma:comun-web:compileJava
+> Task :plataforma:comun-web:classes
+
+> Task :servicios:identidad:generarServidorOpenApi
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+
+> Task :plataforma:comun-web:jar
+> Task :plataforma:comun-web:compileTestFixturesJava
+> Task :plataforma:comun-web:testFixturesClasses
+> Task :plataforma:comun-web:testFixturesJar
+
+> Task :servicios:auditoria:generarServidorOpenApi
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a1be625635a751b9d/servicios/auditoria/build/generated/openapi
+
+> Task :servicios:auditoria:generateJooq
+Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+
+> Task :servicios:identidad:generarServidorOpenApi
+No application/json content media type found in response. Response examples can currently only be generated for application/json media type.
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a1be625635a751b9d/servicios/identidad/build/generated/openapi
+
+> Task :servicios:identidad:generateJooq
+Ambiguous key name       : The one-to-many key identidad.fk_token_verificacion_rotado_de_id generates an inbound key method name tokenVerificacion on table identidad.token_verificacion which conflicts with the previously generated key method name for key identidad.fk_token_verificacion_rotado_de_id. Use a custom generator strategy to disambiguate the method names for ForeignKeyDefinition, InverseForeignKeyDefinition, and/or ManyToManyKeyDefinition, or simply turn off the feature. More information here:
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-generatorstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-matcherstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-implicit-join-paths/
+
+> Task :servicios:auditoria:compileJava
+> Task :servicios:auditoria:processResources
+> Task :servicios:auditoria:classes
+> Task :servicios:auditoria:compileTestJava
+> Task :servicios:auditoria:processTestResources
+> Task :servicios:auditoria:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :servicios:identidad:compileJava
+> Task :servicios:identidad:processResources
+> Task :servicios:identidad:classes
+> Task :servicios:identidad:compileTestJava
+> Task :servicios:identidad:processTestResources
+> Task :servicios:identidad:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :servicios:auditoria:test
+> Task :servicios:identidad:integrationTest
+
+2026-12-02 14:44:27.116 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete%n2026-12-02 14:44:27.117 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Consumer clientId=identidad-revocaciones-c12e369e-4c10-46d8-a43c-e0d5d92a967d, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.%n2026-12-02 14:44:27.117 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Consumer clientId=identidad-revocaciones-c12e369e-4c10-46d8-a43c-e0d5d92a967d, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected%n2026-12-02 14:44:27.120 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Graceful shutdown complete%n2026-12-02 14:44:27.136 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-2 - Shutdown initiated...%n2026-12-02 14:44:27.139 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-2 - Shutdown completed.%n2026-12-02 14:44:27.445 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Consumer clientId=identidad-revocaciones-d4d4d28c-a737-4cb2-8693-203356382b65, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.%n2026-12-02 14:44:27.446 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Consumer clientId=identidad-revocaciones-d4d4d28c-a737-4cb2-8693-203356382b65, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected%n2026-12-02 14:44:27.458 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Consumer clientId=identidad-revocaciones-0aec9f3b-f231-42bc-a432-c7ddf0ff4004, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.%n2026-12-02 14:44:27.458 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Consumer clientId=identidad-revocaciones-0aec9f3b-f231-42bc-a432-c7ddf0ff4004, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected%n2026-12-02 14:44:27.808 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete%n2026-12-02 14:44:27.808 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Consumer clientId=identidad-revocaciones-d4d4d28c-a737-4cb2-8693-203356382b65, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.%n2026-12-02 14:44:27.808 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Consumer clientId=identidad-revocaciones-d4d4d28c-a737-4cb2-8693-203356382b65, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected%n2026-12-02 14:44:27.810 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Graceful shutdown complete%n2026-12-02 14:44:27.823 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-3 - Shutdown initiated...%n2026-12-02 14:44:27.839 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-3 - Shutdown completed.%n2026-12-02 14:44:27.864 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete%n2026-12-02 14:44:27.871 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Graceful shutdown complete%n2026-12-02 14:44:27.886 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-4 - Shutdown initiated...%n2026-12-02 14:44:27.889 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-4 - Shutdown completed.%n2026-12-02 14:44:27.920 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-5 - Shutdown initiated...%n2026-12-02 14:44:27.923 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-5 - Shutdown completed.%n
+BUILD SUCCESSFUL in 2m 7s
+43 actionable tasks: 43 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+name="bo.aportaya.identidad.ArranqueEntradaMalFormadaTest" tests="6" skipped="0" failures="0" errors="0"
+name="bo.aportaya.identidad.ArranquePuertaDeEntradaTest" tests="4" skipped="0" failures="0" errors="0"
+name="bo.aportaya.identidad.ArranqueSinV1HastaTest" tests="2" skipped="0" failures="0" errors="0"
+name="bo.aportaya.identidad.ArranqueTest" tests="1" skipped="0" failures="0" errors="0"
+name="bo.aportaya.identidad.CU01VerificacionCorreoTest" tests="2" skipped="0" failures="0" errors="0"
+name="bo.aportaya.identidad.CU04StepUpBitacoraTest" tests="2" skipped="0" failures="0" errors="0"
+name="bo.aportaya.auditoria.consumo.ConsumidorDeCambiosDeAccesoTest" tests="8" skipped="0" failures="0" errors="0"
+testcase name="invalido: sin event_id, sin clave, con carga que no es objeto o con un actor que no es UUID se rechaza" classname="bo.aportaya.auditoria.consumo.ConsumidorDeCambiosDeAccesoTest
+testcase name="correcto: los seis tipos que identidad publica hoy caen en la entidad y la accion del catalogo" classname="bo.aportaya.auditoria.consumo.ConsumidorDeCambiosDeAccesoTest
+testcase name="correcto: la emision de un step-up es INICIO_SESION del operador, no ACTUALIZACION (REV-13 B5)" classname="bo.aportaya.auditoria.consumo.ConsumidorDeCambiosDeAccesoTest
+testcase name="el patron no escucha la revocacion de sesiones ni eventos ajenos" classname="bo.aportaya.auditoria.consumo.ConsumidorDeCambiosDeAccesoTest
+testcase name="limite: datos de contacto o secretos que llegaran en la carga no se copian a la bitacora" classname="bo.aportaya.auditoria.consumo.ConsumidorDeCambiosDeAccesoTest
+testcase name="GU-16/GU-18: la definicion de un rol es del rol, la cuenta de servicio es suya, y el patron las escucha" classname="bo.aportaya.auditoria.consumo.ConsumidorDeCambiosDeAccesoTest
+testcase name="limite: un tipo nuevo de CU-08 y campos que no conoce entran igual; actor y origen se leen si vienen" classname="bo.aportaya.auditoria.consumo.ConsumidorDeCambiosDeAccesoTest
+testcase name="correcto: lee motivo, correlacion, fecha del hecho y la carga; sin actor declarado queda nulo" classname="bo.aportaya.auditoria.consumo.ConsumidorDeCambiosDeAccesoTest
+testcase name="arranque: sin IDENTIDAD_STEP_UP_V1_HASTA el contexto no levanta y nombra la variable" classname="bo.aportaya.identidad.ArranqueSinV1Hasta
+testcase name="control: con los MISMOS argumentos mas IDENTIDAD_STEP_UP_V1_HASTA el contexto levanta" classname="bo.aportaya.identidad.ArranqueSinV1Hasta

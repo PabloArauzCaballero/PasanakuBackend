@@ -103,7 +103,8 @@ class CU33IdempotenciaTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("reintento en serie: la misma clave dos veces devuelve el mismo devolucionId, una fila, una nota y un evento")
+    @DisplayName(
+            "reintento en serie: la misma clave dos veces devuelve el mismo devolucionId, una fila, una nota y un evento")
     void reintentoEnSerie() {
         UUID devengo = devengoCobrado();
         ContextoSesion soporte = contextoDe(fixtura.usuario());
@@ -173,7 +174,8 @@ class CU33IdempotenciaTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("rechaza la misma clave con otro monto o con otra persona (AP-CU33-01): no es un reintento y no crea nada")
+    @DisplayName(
+            "rechaza la misma clave con otro monto o con otra persona (AP-CU33-01): no es un reintento y no crea nada")
     void rechazaLaClaveConOtraPeticion() {
         UUID devengo = devengoCobrado();
         ContextoSesion soporte = contextoDe(fixtura.usuario());
@@ -183,7 +185,8 @@ class CU33IdempotenciaTest extends BaseDeTarifas {
         assertThatThrownBy(() -> devolver(entrada(devengo, "3.00", soporte.usuarioId(), clave), soporte))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("ya identifica otra devolucion")
-                .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU33-01"));
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU33-01"));
         UUID otraPersona = fixtura.usuario();
         assertThatThrownBy(() -> devolver(entrada(devengo, "10.00", otraPersona, clave), soporte))
                 .isInstanceOf(ErrorDeNegocio.class)
@@ -202,14 +205,42 @@ class CU33IdempotenciaTest extends BaseDeTarifas {
         devolver(original, soporte);
 
         var variantes = List.of(
-                new EntradaDevolucion(devengo, "ERROR_DE_TARIFA", original.detalle(), original.monto(),
-                        original.forma(), original.reclamoId(), original.autorizadaPor(), clave),
-                new EntradaDevolucion(devengo, original.motivo(), original.detalle(), original.monto(),
-                        "NOTA_CREDITO", original.reclamoId(), original.autorizadaPor(), clave),
-                new EntradaDevolucion(devengo, original.motivo(), "Otro detalle", original.monto(),
-                        original.forma(), original.reclamoId(), original.autorizadaPor(), clave),
-                new EntradaDevolucion(devengo, original.motivo(), original.detalle(), original.monto(),
-                        original.forma(), Optional.of(UUID.randomUUID()), original.autorizadaPor(), clave));
+                new EntradaDevolucion(
+                        devengo,
+                        "ERROR_DE_TARIFA",
+                        original.detalle(),
+                        original.monto(),
+                        original.forma(),
+                        original.reclamoId(),
+                        original.autorizadaPor(),
+                        clave),
+                new EntradaDevolucion(
+                        devengo,
+                        original.motivo(),
+                        original.detalle(),
+                        original.monto(),
+                        "NOTA_CREDITO",
+                        original.reclamoId(),
+                        original.autorizadaPor(),
+                        clave),
+                new EntradaDevolucion(
+                        devengo,
+                        original.motivo(),
+                        "Otro detalle",
+                        original.monto(),
+                        original.forma(),
+                        original.reclamoId(),
+                        original.autorizadaPor(),
+                        clave),
+                new EntradaDevolucion(
+                        devengo,
+                        original.motivo(),
+                        original.detalle(),
+                        original.monto(),
+                        original.forma(),
+                        Optional.of(UUID.randomUUID()),
+                        original.autorizadaPor(),
+                        clave));
         for (var otra : variantes) {
             assertThatThrownBy(() -> devolver(otra, soporte))
                     .isInstanceOf(ErrorDeNegocio.class)

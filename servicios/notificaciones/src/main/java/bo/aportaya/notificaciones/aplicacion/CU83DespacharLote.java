@@ -9,28 +9,20 @@ import bo.aportaya.notificaciones.infraestructura.ProveedorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Function;
 import org.jooq.DSLContext;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -73,16 +65,17 @@ public class CU83DespacharLote {
     private final Datos datos;
     private final EnvioRepositorio envios;
     private final ProveedorRepositorio proveedores;
-    private final Outbox outbox;
     private final Reloj reloj;
     private final int umbralDeSalud;
     private final java.time.Duration techoDeEspera;
     private final java.time.Duration reserva;
-    private final java.time.Duration tiempoMaximoDelProveedor;
-    private final AdaptadorMensajeria adaptador;
-    /** Donde corre la llamada al proveedor, para poder cortarla al tiempo maximo (hilos virtuales, ADR-015). */
-    private static final ExecutorService LLAMADAS = Executors.newVirtualThreadPerTaskExecutor();
+    /** Paso 2: la llamada al proveedor, con su tiempo maximo. */
+    private final LlamadaAlProveedor llamada;
+    /** Paso 3: marcar el resultado de un envio, dentro de su transaccion (y resolver su respaldo, R12-15). */
+    private final MarcadoDelEnvio marcado;
+
     private final TransactionTemplate transaccion;
+    private final RespaldoAlResolver respaldo;
 
     public CU83DespacharLote(
             Datos datos,
@@ -95,24 +88,45 @@ public class CU83DespacharLote {
             @Value("${aportaya.envios.reserva}") java.time.Duration reserva,
             @Value("${aportaya.envios.tiempo-maximo-del-proveedor}") java.time.Duration tiempoMaximoDelProveedor,
             AdaptadorMensajeria adaptador,
-            PlatformTransactionManager gestor) {
+            PlatformTransactionManager gestor,
+            RespaldoAlResolver respaldo) {
         this.datos = datos;
         this.envios = envios;
         this.proveedores = proveedores;
-        this.outbox = outbox;
         this.reloj = reloj;
         this.umbralDeSalud = umbralDeSalud;
         this.techoDeEspera = techoDeEspera;
         this.reserva = reserva;
-        this.tiempoMaximoDelProveedor = tiempoMaximoDelProveedor;
         if (!tiempoMaximoDelProveedor.isPositive() || reserva.compareTo(tiempoMaximoDelProveedor) <= 0) {
             // Configuracion que permite el doble envio: se falla al arrancar, no en produccion (regla 90.3.4).
             throw new IllegalStateException("aportaya.envios.reserva (" + reserva + ") debe superar"
                     + " aportaya.envios.tiempo-maximo-del-proveedor (" + tiempoMaximoDelProveedor + "), que debe ser"
                     + " positivo: si no, la reserva de un envio vence mientras el proveedor todavia lo procesa");
         }
-        this.adaptador = adaptador;
+        this.llamada = new LlamadaAlProveedor(adaptador, tiempoMaximoDelProveedor);
+        this.marcado = new MarcadoDelEnvio(envios, proveedores, outbox, techoDeEspera, respaldo);
         this.transaccion = new TransactionTemplate(gestor);
+        this.respaldo = respaldo;
+    }
+
+    /**
+     * R12-15: el respaldo de un aviso se decide al ENTREGAR. Cuando el envio externo elegido de un hecho se resuelve,
+     * en la MISMA transaccion que lo marca: si salio, los respaldos que esperaban sobran; si fue a la cola muerta, se
+     * confirma el siguiente de {@code cadena_respaldo}. Lo implementa {@code RespaldoDeCanales}.
+     */
+    public interface RespaldoAlResolver {
+        void entregado(DSLContext dsl, EnCola envio, ContextoSesion ctx);
+
+        void fallido(DSLContext dsl, EnCola envio, ContextoSesion ctx);
+
+        /** Sin respaldos (pruebas de CU-83 que no los ejercitan). */
+        RespaldoAlResolver NINGUNO = new RespaldoAlResolver() {
+            @Override
+            public void entregado(DSLContext dsl, EnCola envio, ContextoSesion ctx) {}
+
+            @Override
+            public void fallido(DSLContext dsl, EnCola envio, ContextoSesion ctx) {}
+        };
     }
 
     /**
@@ -174,14 +188,16 @@ public class CU83DespacharLote {
     }
 
     private Detalle despacharUno(
-            EnCola item, List<EleccionDeProveedor.Candidato> candidatos, ContextoSesion ctx,
+            EnCola item,
+            List<EleccionDeProveedor.Candidato> candidatos,
+            ContextoSesion ctx,
             OffsetDateTime reservaDelLote) {
         OffsetDateTime ahora = ahora();
 
         // Reclamar ESTE envio justo antes de mandarlo: cuenta el intento y le da una reserva propia. Si otra replica
         // lo tomo (la reserva del lote vencio), no es de este lote y no se manda.
-        Optional<Short> reclamado = enTransaccion(ctx,
-                dsl -> envios.reclamar(dsl, item.colaId(), reservaDelLote, ahora.plus(reserva)));
+        Optional<Short> reclamado =
+                enTransaccion(ctx, dsl -> envios.reclamar(dsl, item.colaId(), reservaDelLote, ahora.plus(reserva)));
         if (reclamado.isEmpty()) {
             return new Detalle(item.envioId(), null, "TOMADO_POR_OTRA_REPLICA", item.intentos());
         }
@@ -190,8 +206,12 @@ public class CU83DespacharLote {
         if (intento > item.maxIntentos()) {
             // Ya se gastaron todos sin que ninguno quedara registrado (marcas fallidas, caidas del proceso): no se
             // manda otra vez, se deja donde alguien mira.
-            return registrar(item, intento, ahora, ctx,
-                    dsl -> aColaMuerta(dsl, item, null, "AGOTADOS_LOS_REINTENTOS", intento, ahora, ctx));
+            return registrar(
+                    item,
+                    intento,
+                    ahora,
+                    ctx,
+                    dsl -> marcado.aColaMuerta(dsl, item, null, "AGOTADOS_LOS_REINTENTOS", intento, ahora, ctx));
         }
 
         // Quien ya fallo para este envio no se vuelve a intentar en la misma
@@ -203,40 +223,18 @@ public class CU83DespacharLote {
             // registrado.
             return registrar(item, intento, ahora, ctx, dsl -> {
                 envios.aColaMuerta(dsl, item.colaId(), item.envioId(), "SIN_PROVEEDOR_PARA_CANAL", "{}", ahora);
+                respaldo.fallido(dsl, item, ctx);
                 return new Detalle(item.envioId(), null, "COLA_MUERTA", intento);
             });
         }
         String proveedor = elegido.get().codigo();
 
         // 2) Enviar, fuera de la base y con tiempo maximo.
-        AdaptadorMensajeria.Resultado acuse = enviarConTiempoMaximo(proveedor, item);
+        AdaptadorMensajeria.Resultado acuse = llamada.enviarConTiempoMaximo(proveedor, item);
 
         // 3) Marcar, en la transaccion de ESTE envio.
-        return registrar(item, intento, ahora, ctx, dsl -> marcar(dsl, item, proveedor, acuse, intento, ahora, ctx));
-    }
-
-    /**
-     * La llamada al proveedor, cortada a {@code tiempoMaximoDelProveedor}. Lo que no contesta a tiempo, o revienta,
-     * cuenta como no aceptado: se reprograma con la MISMA clave, y si el proveedor si lo habia aceptado, lo reconoce.
-     */
-    private AdaptadorMensajeria.Resultado enviarConTiempoMaximo(String proveedor, EnCola item) {
-        CompletableFuture<AdaptadorMensajeria.Resultado> llamada = CompletableFuture.supplyAsync(
-                () -> adaptador.enviar(
-                        proveedor, item.canal(), item.destinatario(), item.envioId(), item.claveIdempotencia()),
-                LLAMADAS);
-        try {
-            return llamada.get(tiempoMaximoDelProveedor.toMillis(), TimeUnit.MILLISECONDS);
-        } catch (TimeoutException sinRespuesta) {
-            llamada.cancel(true);
-            return new AdaptadorMensajeria.Resultado(false, null, "TIEMPO_AGOTADO");
-        } catch (ExecutionException caido) {
-            // El adaptador que revienta es un proveedor que no acepto: mismo camino que un rechazo.
-            return new AdaptadorMensajeria.Resultado(false, null, "ERROR_DEL_ADAPTADOR");
-        } catch (InterruptedException interrumpido) {
-            Thread.currentThread().interrupt();
-            llamada.cancel(true);
-            return new AdaptadorMensajeria.Resultado(false, null, "INTERRUMPIDO");
-        }
+        return registrar(
+                item, intento, ahora, ctx, dsl -> marcado.marcar(dsl, item, proveedor, acuse, intento, ahora, ctx));
     }
 
     /**
@@ -249,9 +247,13 @@ public class CU83DespacharLote {
         try {
             return enTransaccion(ctx, paso);
         } catch (RuntimeException alRegistrar) {
-            LOG.warn("CU-83: no se pudo registrar el envio {} (intento {}); vuelve a la cola",
-                    item.envioId(), intento, alRegistrar);
-            OffsetDateTime proximo = ahora.plus(EsperaDeReintento.para(item.envioId().toString(), intento, techoDeEspera));
+            LOG.warn(
+                    "CU-83: no se pudo registrar el envio {} (intento {}); vuelve a la cola",
+                    item.envioId(),
+                    intento,
+                    alRegistrar);
+            OffsetDateTime proximo =
+                    ahora.plus(EsperaDeReintento.para(item.envioId().toString(), intento, techoDeEspera));
             try {
                 enTransaccion(ctx, dsl -> {
                     envios.liberar(dsl, item.colaId(), proximo);
@@ -263,61 +265,6 @@ public class CU83DespacharLote {
             }
             return new Detalle(item.envioId(), null, "ERROR_AL_REGISTRAR", intento);
         }
-    }
-
-    private Detalle marcar(
-            DSLContext dsl,
-            EnCola item,
-            String proveedor,
-            AdaptadorMensajeria.Resultado resultado,
-            short intento,
-            OffsetDateTime ahora,
-            ContextoSesion ctx) {
-        proveedores.registrarResultado(dsl, proveedor, resultado.aceptado());
-
-        if (resultado.aceptado()) {
-            envios.marcarEnviado(dsl, item.envioId(), resultado.idMensajeProveedor(), ahora);
-            envios.sacarDeLaCola(dsl, item.colaId());
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "notificaciones.notificacion_enviada",
-                            "envio_notificacion",
-                            item.envioId(),
-                            Map.of("proveedor", proveedor, "canal", item.canal().name()),
-                            UUID.fromString(ctx.traza().id())));
-            return new Detalle(item.envioId(), proveedor, "ENVIADO", intento);
-        }
-
-        if (intento >= item.maxIntentos()) {
-            // AP-CU83-05. Cola muerta, con aviso: un mensaje que nadie va a
-            // mirar es lo mismo que un mensaje perdido.
-            return aColaMuerta(dsl, item, proveedor, "AGOTADOS_LOS_REINTENTOS", intento, ahora, ctx);
-        }
-        OffsetDateTime proximo =
-                ahora.plus(EsperaDeReintento.para(item.envioId().toString(), intento, techoDeEspera));
-        envios.reprogramar(dsl, item.colaId(), item.envioId(), proximo, resultado.codigoError());
-        return new Detalle(item.envioId(), proveedor, "EN_COLA", intento);
-    }
-
-    private Detalle aColaMuerta(
-            DSLContext dsl,
-            EnCola item,
-            String proveedor,
-            String motivo,
-            short intentos,
-            OffsetDateTime ahora,
-            ContextoSesion ctx) {
-        envios.aColaMuerta(dsl, item.colaId(), item.envioId(), motivo, "{}", ahora);
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        "notificaciones.notificacion_fallida",
-                        "envio_notificacion",
-                        item.envioId(),
-                        Map.of("motivo", motivo),
-                        UUID.fromString(ctx.traza().id())));
-        return new Detalle(item.envioId(), proveedor, "COLA_MUERTA", intentos);
     }
 
     /** Un paso, en su transaccion (o en la de quien llama, si ya hay una), con el contexto de la sesion. */

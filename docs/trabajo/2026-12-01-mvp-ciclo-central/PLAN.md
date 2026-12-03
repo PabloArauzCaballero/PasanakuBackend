@@ -31,7 +31,7 @@
 | ID | Paso | Superficie | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|---|---|
 | H1.S2.M1 | Documentos | Docs | D-01 reportes «esperando CI» ya mergeados | estado real con PR y run | `plan_status.py --json` sin esos ítems | HECHO |
-| H1.S2.M2 | Documentos | Docs | D-02 planes malformados | 0 malformados de 2026-11-2x | `plan_status.py --json` | A MEDIAS |
+| H1.S2.M2 | Documentos | Docs | D-02 planes malformados | 0 malformados de 2026-11-2x | `plan_status.py --json` | HECHO |
 | H1.S2.M3 | Documentos | Docs | D-03/D-04 PENDIENTES.md y TRASPASO en esta rama | archivos al día | `git diff` | HECHO |
 ## H2 — Ciclo central demostrable en móvil y portal admin
 **CA:** Dado el stack local con semillas, cuando una persona recorre el ciclo en la app y el portal, entonces cada paso persiste en la base y se ve en capturas (3 anchos, claro/oscuro).
@@ -57,7 +57,7 @@
 | H2.S1.M15 | Calidad | Backend | B-04b RLS con rol real en grupos, organizador, cumplimiento, transparencia | caminos del ciclo OK con `svc_*` | revisora PASS EJEC-6 | HECHO |
 | H2.S1.M16 | Calidad | Móvil | Revisión UX anticipada de la app (REV-UX-1) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-3 | A MEDIAS |
 | H2.S1.M17 | Calidad | Portal admin | Revisión UX anticipada del portal (REV-UX-2) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-4 | A MEDIAS |
-| H2.S1.M24 | 5 Aporte QR | Backend | B-15 apertura de los periodos 2..N (el periodo 1 ya paga en real) | aportes reales en periodo 1 y 2 en el recorrido | revisora PASS EJEC-8 | HECHO |
+| H2.S1.M24 | 5 Aporte QR | Backend | B-15 apertura de los periodos 2..N (el periodo 1 ya paga en real) | aportes reales en periodo 1 y 2 en el recorrido | revisora PASS EJEC-8 · integrado en nice-mayer `278ce7db8` (integración 20, `evidencia/integracion-20-*.txt`) | HECHO |
 | H2.S1.M23 | 6 Entrega | Backend | B-12 + B-20 entregas: separación autorizar/emitir, saldo retenido del servidor, step-up en el servidor, GET de entregas y retiros | defectos corregidos con test de rol real | revisora PASS EJEC-10 | A MEDIAS |
 | H2.S1.M22 | Dinero | Backend | B-10 los 15 importes sin moneda en otros servicios (EJEC-7b: cumplimiento, garantía, organizador, tarifas; aportes y grupos después) | ningún importe sin moneda en contratos | revisora PASS | A MEDIAS |
 | H2.S1.M21 | Seguridad | Backend | B-08 GRANT de DELETE faltante en tablas no append-only (generador de DDL) | CU-135/CU-71/CU-03 pasan con rol real | revisora PASS EJEC-9 | HECHO |
@@ -65,6 +65,44 @@
 | H2.S1.M19 | 4 Orden por calificación | Backend | R-01 asignar orden por puntaje interno al iniciar (reemplaza sorteo CU-60) | orden congelado, mejor primero, empate por ingreso, sin historial al final | revisora PASS EJEC-9 | HECHO |
 | H2.S1.M20 | 4 Orden por calificación | Móvil | R-02 retirar sorteo de la app y mostrar el criterio del orden | sin «sorteo» en la app | revisora PASS EJEC-3 | A MEDIAS |
 | H2.S1.M12 | Calidad | Portal admin | A-01 invitación: errores por campo, QR TOTP, carga | capturas miradas | revisora PASS EJEC-4 | HECHO |
+## H3 — Tanda 1 lista para PR a dev y test
+**CA:** igual que H3.S1. **DoD:** igual que H3.S1. **Estado:** HECHO (gates reproducibles en Linux; ver «No cubierto» del REPORTE)
+
+### H3.S1 — CIERRE-T1: CI completa en verde en nice-mayer para los PR de tanda 1 (2026-12-03)
+**CA:** Dado `claude/nice-mayer-29szbv`, cuando corren todos los pasos de `ci.yml` y `boveda-y-esquema.yml` reproducibles en Linux, entonces ninguno falla y la rama queda lista para los PR a `dev` y `test`.
+**DoD:** salidas en `evidencia/cierre-t1-*.txt`, exit 0 en cada paso; push sin force.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Merge `origin/claude/mvp-pre-pr` (spotless + partición) | una sola partición de CU14, mismos @Test | `grep -c @Test CU14ContraAsiento*Test.java` = 11 = original; `spotlessCheck testBarrido` exit 0 | HECHO (`evidencia/cierre-t1-gradle-codigo.txt`) |
+| H3.S1.M2 | Fallo 1: CU71SnapshotTitularRolRealTest compila con `ContextoSesion` | sin aserciones cambiadas | `:servicios:transparencia:integrationTest` verde | HECHO (CU71 4/4, `cierre-t1-gradle-pruebas.txt`) |
+| H3.S1.M3 | Fallo 2: ámbito de `listarMisObligacionesAbiertas` declarado (control ya en código) | `MatrizDeAutorizacionContratoTest` verde | `./gradlew contractTest` exit 0 | HECHO (Matriz 8/8, contractTest 72/0) |
+| H3.S1.M4 | Fallo 3: humo espera 57 selladas (R9-08 + R9-04 intencionales) | humo sin FALLA | `psql -f prueba_humo.sql` → «las 57 … selladas» | HECHO (`cierre-t1-base.txt`, `cierre-t1-esquema.txt`) |
+| H3.S1.M5 | Integrar `origin/claude/mvp-ejec3-movil-ciclo` si no hay conflicto de código | merge limpio o tanda 2 | `git merge-tree --write-tree` | DESCARTADO en tanda 1: conflicto de contrato en `servicios/grupos/.../grupos.yaml` (version 1.1.0 vs 2.0.0 ADR-059); por mandato CIERRE-T1 pasa a tanda 2 |
+| H3.S1.M6 | Regresión CI completa | todos exit 0 | `evidencia/cierre-t1-*.txt` | HECHO (base, esquema, ci_pasos 15/15, codigo 5/5, pruebas 6/6, frontend 16/16) |
+
+### H3.S2 — INTEG-T2b: integración de tanda 2 en nice-mayer, una rama por vez (2026-12-03)
+**CA:** Dado `claude/nice-mayer-29szbv` @ `85c3d8e1f`, cuando se integra cada rama con `merge --no-ff` en el orden 11 → 15 → 7 → 10, entonces solo se empuja la que deja en verde generados, spotless, check, testBarrido, regresión de los servicios tocados, esquema ×2 + humo + semillas ×2, `ci_pasos.sh` 15/15 y, si toca front, `yarn lint` y `yarn test:front`.
+**DoD:** `evidencia/integracion-<n>-*.txt` por integración (n = 22..25), push sin force tras cada una verde.
+**Estado:** A MEDIAS — entraron 22 (EJEC-11) y 23 (EJEC-15); 24 (EJEC-7) y 25 (EJEC-10) quedaron en rojo y se descartaron con diagnóstico
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | Integración 22: `origin/claude/mvp-ejec11-orden-por-calificacion` (REV-11 PASS) | merge sin conflictos y gates verdes | `evidencia/integracion-22-*.txt` (ci-pasos 15/15, esquema-x2, gradle-codigo, regresion grupos/transparencia/auditoria 1184/0, front 8/8 exit 0) | HECHO |
+| H3.S2.M2 | Integración 23: `origin/claude/mvp-ejec15-portal-stepup-v2` (REV-15 2.ª pasada PASS) | merge y gates verdes | `evidencia/integracion-23-*.txt` (sin conflictos; solo apps/backoffice + docs: ci-pasos 15/15, esquema-x2, gradle-codigo, front 8/8 exit 0; regresión Gradle por servicio N/A: no toca servicios) | HECHO |
+| H3.S2.M3 | Integración 24: `origin/claude/mvp-ejec7-importe-con-moneda` (REV-7 FAIL solo R7-35 = orden; va después de EJEC-11) + R7-31 demostrado cerrado en el árbol integrado | conflictos resueltos (generado regenerado, CU14 con R7-18 y R7-27) · productor garantía y consumidor grupos verdes sobre el mismo payload con y sin `montoQueLaLevanta` | `evidencia/integracion-24-NO-integrada.txt` | DESCARTADO en esta pasada (consigna INTEG-T2b: rama en rojo no se empuja). Rojo: nucleo-financiero no compila (`import java.util.Map` perdido en el merge de CU14ReversarTransaccion), testBarrido 300 líneas en 10 archivos de EJEC-7 en 5 servicios, spotless tarifas. R7-31 SÍ demostrado cerrado en el árbol integrado (productor 6/6, consumidor 7/7, mismo payload). Destraba: relevo de EJEC-7 sobre nice-mayer |
+| H3.S2.M4 | Integración 25: `origin/claude/mvp-ejec10-entregas-stepup` (REV-10 10.ª pasada PASS) | merge y gates verdes | `evidencia/integracion-25-NO-integrada.txt` | DESCARTADO en esta pasada (consigna INTEG-T2b: rama en rojo no se empuja). Todo verde salvo `yarn test:front` de simulado: ejemplo `entregas/consultarEntrega` con uuid inválido por bug de `uuidDe` (`hex(h1 ^ h2)` sin `>>> 0`) en packages/simulado/src/muestra.ts. Destraba: relevo de EJEC-10 o dueño de simulado |
+
+### H3.S3 — INTEG-T2c: integración de la cola de tanda 2 en nice-mayer (2026-12-03)
+**CA:** Dado `claude/nice-mayer-29szbv` @ `53d7c5f6b` y la cola `origin/claude/mvp-integ-cola:COLA.md`, cuando se integra cada `LISTA <rama> <sha>` en orden con `merge --no-ff`, entonces solo se empuja la que deja en verde ci_pasos 15/15, esquema ×2 + semillas ×2 + humo, spotlessCheck/check/testBarrido, regresión `--rerun-tasks` de los proyectos tocados, `yarn lint`, `yarn typecheck` y `yarn test:front` completo.
+**DoD:** `evidencia/integracion-<n>-*.txt` por integración (n = 26…), push sin force tras cada una verde; las rojas con `integracion-<n>-NO-integrada.txt`.
+**Estado:** EN CURSO — bucle sobre la cola hasta `FIN` o 5 h
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S3.M1 | Integración 26: `origin/claude/mvp-ejec12-notificaciones` @ 75a5d4429 (cola) | merge y gates verdes, push | `evidencia/integracion-26-*.txt` (sin conflictos; ci-pasos 15/15; esquema-x2 VERDE; gradle-codigo exit 0 ×3; regresión notificaciones+comun-mensajeria/web/dominio 564/0; front 9/9 exit 0) → `df6e9a058` | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
