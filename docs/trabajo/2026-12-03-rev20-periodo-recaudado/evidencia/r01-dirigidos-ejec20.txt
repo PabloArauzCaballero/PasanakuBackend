@@ -1,0 +1,13 @@
+$ ./gradlew :servicios:aportes:integrationTest --tests "*CU21PeriodoRecaudadoTest*" :servicios:aportes:contractTest --rerun-tasks
+BUILD SUCCESSFUL in 1m 2s
+<testsuite name="bo.aportaya.aportes.PeriodoRecaudadoPactoContratoTest" tests="3" skipped="0" failures="0" errors="0"
+<testcase name="correcto: el evento producido tiene EXACTAMENTE los campos del pacto, su tipo, su topico y su agregado"
+<testcase name="invalido: el evento no lleva importes, moneda ni identificadores de personas (el pacto lo prohibe)"
+<testcase name="limite: el motivo producido esta dentro del enumerado del pacto"
+<testsuite name="bo.aportaya.aportes.CU21PeriodoRecaudadoTest" tests="6" skipped="0" failures="0" errors="0"
+<testcase name="Dado un período con tres cuotas periódicas de Bs 500 y dos ya pagadas · Cuando se acredita la última · Entonces queda un único aviso periodo_recaudado COMPLETO del período, sin importes"
+<testcase name="Dado el pago que completó el período · Cuando el mismo pago llega otra vez con la misma clave · Entonces sigue habiendo un solo aviso periodo_recaudado"
+<testcase name="concurrencia: las dos ultimas cuotas acreditadas a la vez dejan exactamente UN aviso (10 periodos)"
+<testcase name="Dado un período con una cuota pendiente · Cuando se acreditan las demás y la última se paga a medias · Entonces no queda ningún aviso periodo_recaudado"
+<testcase name="Dado un período recaudado y avisado · Cuando una reversa devuelve una cuota a PENDIENTE · Entonces el aviso no se retracta y el recaudo vuelve a informar faltante · Y el nuevo pago de esa cuota avisa otra vez"
+<testcase name="Dado un período ya recaudado · Cuando se paga un recargo de mora del período · Entonces no queda otro aviso periodo_recaudado"
