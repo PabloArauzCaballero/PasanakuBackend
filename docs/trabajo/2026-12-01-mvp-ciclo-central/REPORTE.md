@@ -84,7 +84,24 @@ No cubierto (CIERRE-T1):
 - Peldaño: `TESTED` (todos los gates reproducibles en Linux en verde sobre el árbol integrado; no `REGRESSION_VERIFIED` por lo de «No cubierto»).
 - Entorno: PostgreSQL 16 en 127.0.0.1:5433 (contenedor), dockerd 29.9.3, `TESTCONTAINERS_RYUK_DISABLED=true`, Flutter 3.44.8, yarn 4.18.0 vía corepack. Un build de Gradle a la vez. Datos sintéticos.
 
-### Completado
+### ORQUESTADORA — tanda 2 a `dev` y `test`, y TestFlight 2 (2026-12-03, Mac)
+
+| Paso | Resultado | Evidencia |
+|---|---|---|
+| Arreglo OSV (22 avisos HIGH/CRITICAL en `yarn.lock`: cross-spawn 7.0.6, ws 8.21.3, tar 7.5.22) | rama `claude/mvp-osv-t2` (`1be5c9a18`): cross-spawn 7.1.2 y ws 8.23.1 con `yarn up -R`; tar forzado a 8.0.2 por `resolutions` (solo lo trae `node-gyp@latest`, con los build scripts desactivados; 8.1.0 rechazado por la cuarentena de yarn). Mergeado en nice-mayer `012946ead` | Mac: `yarn install --immutable` exit 0, `yarn lint` exit 0; CI del #578: job «Dependencias vulnerables (OSV-Scanner)» **pass** |
+| PR #578 `claude/nice-mayer-29szbv` → `dev` | **MERGEADO** (`fc627d869`) con 17 chequeos en verde (formato/compilación, contratos, esquema, base efímera, bóveda, OSV, Trivy, docker, cinco corredores, frontend, goldens Linux). Se mergeó con «navegación en simulador iOS» y «Release iOS» todavía corriendo; el primero terminó en **pass** después | `gh pr checks 578` |
+| Promoción a `test` | #579 (cabeza `dev`) **cerrado**: los merges de Kong a `dev` le reiniciaban el CI. Reemplazado por #580 desde `claude/promo-t2-test` (= `dev` fijo en `fc627d869`) | `gh pr view 580` |
+| TestFlight 2 | build **202612031525** subido (`Upload succeeded`, `EXPORT SUCCEEDED`), desde el árbol `308379cef` = `origin/test` + `claude/promo-t2-test` (lo mismo que deja el #580), con `API`, `HOSTS_PERMITIDOS` y `PAGOS_DE_PRUEBA=true` | `tf-t2-upload.log` en el scratchpad de la Mac (no versionado) |
+
+**Defecto del TestFlight 1 (build 202612030501), clase `ENVIRONMENT` del build, no del producto:** en el teléfono de Pablo la app abrió «AportaYa no puede arrancar — configuración no válida». Causa: el build se hizo solo con `--dart-define=API=…`; en release `lib/dominio/cliente.dart` exige además `HOSTS_PERMITIDOS` (sin él, `validarGateway` invalida y `main.dart` muestra la pantalla de bloqueo sin llamar a ningún servidor, que es el comportamiento pedido). TestFlight 2 usa los defines de `.github/workflows/apk-de-prueba.yml`. Queda pendiente que Pablo confirme en el teléfono que el build 202612031525 arranca.
+
+**Precompilado del ipa:** `generateOpenApiClients` en paralelo mezcló en la Mac los modelos de `grupos` dentro del cliente de `nucleo-financiero` («Type 'SalidaRecarga' not found»); con `--no-parallel --no-build-cache` y `clientes/` limpio compiló. Es el mismo síntoma ya registrado en TEST (memoria `aportaya-test-contabo`).
+
+**Abierto al cierre de esta sección:**
+- #580 → `test`: CI en curso (frontend, cinco corredores, goldens, iOS). Se mergea al quedar en verde; después, verificar que el temporizador de autodespliegue de TEST reconstruyó las imágenes.
+- FLAKY-PII (sesión de nube, `claude/mvp-flaky-pii`): pruebas «sin PII» con `doesNotContain("<número corto>")` sobre texto con UUID aleatorios (aportes `CU14ReversaConReembolsoSolicitadoTest:149` «437», grupos `CU137DesempateSorteadoTest:193` «512»), clase `TEST_BUG`, detectadas por la sesión Kong en el job «Los cinco corredores». Arreglo sin debilitar la aserción; PR a `dev`.
+
+## Completado
 | ID | Gate | Comando | Resultado |
 |---|---|---|---|
 | H3.S4.M1 | Merge de dev | `git merge --no-ff origin/dev` | PASS → `febc870f7` |
@@ -236,7 +253,7 @@ Todas las ramas quedaron empujadas sin force; cada una tiene su REPORTE.md/INFOR
 | P-01..P-16, P-18, P-20, P-21, P-23..P-28 | DECISION_REQUIRED (Pablo) | Ver INVENTARIO.md; P-12 urgente (nadie resuelve descargos), P-25 (verificador de cuentas: sin él nadie cobra) |
 | B-59 | TODO | Portal migra a step-up v2 tras integrar EJEC-10/13 |
 | B-60 | TODO | Hallazgos fuera de alcance de EJEC-7b (sin asignar) |
-| PR a `dev` y a `test` + TestFlight | TODO | Confirmado por Pablo el 2026-12-02; se ejecuta cuando las revisiones pasen e integre |
+| PR a `dev` y a `test` + TestFlight | A MEDIAS | Tanda 1: en `dev` (#562) y `test` (#561), TestFlight 202612030501 (no arranca: faltó `HOSTS_PERMITIDOS`). Tanda 2: en `dev` (#578), `test` pendiente del CI del #580, TestFlight 202612031525 subido. Falta: merge del #580, verificar TEST y que Pablo confirme el arranque en el teléfono |
 
 ## Evidencia
 ```text
