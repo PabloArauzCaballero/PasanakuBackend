@@ -1,0 +1,99 @@
+# Observabilidad de AportaYa (H5.S2.M1, lote D): Tempo (trazas), Loki (logs) y Grafana (las dos cosas en un lugar).
+# Se COMBINA con compose/base.yml, que declara la red `interna`, el OTel Collector y Prometheus:
+#
+#   docker compose -f despliegue/compose/base.yml -f despliegue/observabilidad/compose.yml \
+#     --profile observabilidad up -d --wait
+#
+# Rutas relativas a compose/ (el primer -f fija el directorio del proyecto), igual que base.yml. Versiones fijadas y verificadas contra el repositorio oficial de cada una (la URL
+# va en evidencia/H5.S2.M1.txt): grafana/grafana 13.3.1, grafana/tempo 3.1.1, grafana/loki 3.7.10.
+# Ningun puerto publico: Grafana escucha solo en 127.0.0.1 de la maquina (tunel SSH en TEST). Tempo y Loki solo
+# reciben del Collector por la red interna.
+name: aportaya
+
+networks:
+  interna:
+    name: aportaya-interna
+
+volumes:
+  datos_tempo:
+    name: aportaya-datos-tempo
+  datos_loki:
+    name: aportaya-datos-loki
+  datos_grafana:
+    name: aportaya-datos-grafana
+
+services:
+  # El Collector lo declara base.yml; aca solo se le suma la lectura de los logs de los contenedores (receptor
+  # `filelog/contenedores` de otel-collector.yml). Corre como root porque el json-file de Docker es 0640 root:root;
+  # el montaje es de SOLO LECTURA y el contenedor no publica nada. Riesgo declarado en sesiones/entregas/D.md.
+  otel-collector:
+    user: "0:0"
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    depends_on:
+      tempo:
+        condition: service_healthy
+      loki:
+        condition: service_started
+
+  tempo:
+    image: grafana/tempo:3.1.1
+    container_name: aportaya-tempo
+    profiles: [observabilidad, todo]
+    networks: [interna]
+    command: ["-target=all", "-config.file=/etc/tempo/tempo.yml"]
+    volumes:
+      - ../observabilidad/tempo.yml:/etc/tempo/tempo.yml:ro
+      - datos_tempo:/var/tempo
+    mem_limit: 512m
+    healthcheck:
+      # Imagen sin shell: el binario trae su propio chequeo contra /ready (`tempo -help`: -health).
+      test: ["CMD", "/tempo", "-health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  loki:
+    image: grafana/loki:3.7.10
+    container_name: aportaya-loki
+    profiles: [observabilidad, todo]
+    networks: [interna]
+    command: ["-config.file=/etc/loki/loki.yml"]
+    volumes:
+      - ../observabilidad/loki.yml:/etc/loki/loki.yml:ro
+      - datos_loki:/loki
+    mem_limit: 512m
+    # Imagen sin shell ni chequeo propio (`loki -help` no trae -health): su /ready lo verifica el healthcheck de Grafana,
+    # que no arranca sano si Loki no esta listo.
+
+  grafana:
+    image: grafana/grafana:13.3.1
+    container_name: aportaya-grafana
+    profiles: [observabilidad, todo]
+    networks: [interna]
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      # Sin valor por omision (regla 90.3.4): si falta, compose no arranca.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?definir GRAFANA_ADMIN_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ../observabilidad/grafana/aprovisionamiento:/etc/grafana/provisioning:ro
+      - datos_grafana:/var/lib/grafana
+    # 256m no alcanza: Grafana 13.3.1 murio por OOM al arrancar (OOMKilled=true, exit 137; evidencia H5.S2.M1).
+    mem_limit: 512m
+    depends_on:
+      tempo:
+        condition: service_healthy
+      loki:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health && wget -q -O /dev/null http://loki:3100/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 20s

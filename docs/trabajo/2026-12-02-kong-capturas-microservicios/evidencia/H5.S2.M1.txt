@@ -1,0 +1,74 @@
+# H5.S2.M1 — Tempo + Loki + Grafana y exporters del OTel Collector
+# Fecha: 2026-12-03T02:06:18Z · rama claude/kong-d-observabilidad · máquina: sesión de nube (dockerd local)
+
+## Versiones fijadas y fuente oficial verificada (grafana.com no resuelve desde esta sesión: se usó el repo oficial en el tag exacto)
+- grafana/tempo:3.1.1  → https://raw.githubusercontent.com/grafana/tempo/v3.1.1/example/docker-compose/single-binary/tempo.yaml (+ docker-compose.yaml del mismo dir: '-target=all -config.file')
+- grafana/loki:3.7.10  → https://raw.githubusercontent.com/grafana/loki/v3.7.10/cmd/loki/loki-local-config.yaml ; OTLP: https://raw.githubusercontent.com/grafana/loki/v3.7.10/docs/sources/shared/otel.md
+- grafana/grafana:13.3.1 → https://raw.githubusercontent.com/grafana/grafana/v13.3.1/docs/sources/datasources/tempo/configure-tempo-data-source/provision.md
+- otel collector contrib 0.115.1 (ya fijado en base.yml) → componentes en https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/v0.115.0/ (filelogreceiver, stanza container/regex_parser/move, ottlfuncs replace_pattern)
+- Fechas de publicación en Docker Hub (tag_last_pushed): grafana 13.3.1=2026-11-10, tempo 3.1.1=2026-10-21, loki 3.7.10=2026-11-13
+
+$ docker run --rm grafana/tempo:3.1.1 -version | head -1 ; docker run --rm grafana/loki:3.7.10 -version | head -1
+tempo, version v3.1.1 (branch: HEAD, revision: 9db7df79d)
+loki, version 3.7.10 (branch: release-3.7.x, revision: c792f585)
+
+$ docker run --rm -v .../otel-collector.yml:/c.yml:ro otel/opentelemetry-collector-contrib:0.115.1 validate --config=/c.yml
+exit=0
+
+## Intento previo (FAIL, corregido): grafana con mem_limit 256m
+docker inspect aportaya-grafana → OOMKilled=true ExitCode=137 → mem_limit 512m
+
+$ docker compose -f despliegue/compose/base.yml -f despliegue/observabilidad/compose.yml --profile observabilidad ps
+NAME                      IMAGE                                          STATUS
+aportaya-grafana          grafana/grafana:13.3.1                         Up 49 seconds (healthy)
+aportaya-loki             grafana/loki:3.7.10                            Up About a minute
+aportaya-otel-collector   otel/opentelemetry-collector-contrib:0.115.1   Up About a minute
+aportaya-prometheus       prom/prometheus:v3.1.0                         Up About a minute (healthy)
+aportaya-tempo            grafana/tempo:3.1.1                            Up About a minute (healthy)
+
+## Ready (desde la red interna, curl del contenedor de Grafana)
+$ curl -s -w ' HTTP %{http_code}' http://tempo:3200/ready
+ready
+ HTTP 200
+$ curl -s -w ' HTTP %{http_code}' http://loki:3100/ready
+ready
+ HTTP 200
+$ curl -s -w ' HTTP %{http_code}' http://127.0.0.1:3000/api/health
+{
+  "database": "ok",
+  "version": "13.3.1",
+  "commit": "da3aa3ff574e7dbbf808c66b6daa744defed0441"
+} HTTP 200
+
+## Datasources aprovisionados y su chequeo (API de Grafana, admin; contraseña por variable, no se pega)
+$ curl -s -u admin:*** http://127.0.0.1:3000/api/datasources/uid/tempo/health
+{"message":"Data source is working","status":"OK"}
+$ curl -s -u admin:*** http://127.0.0.1:3000/api/datasources/uid/loki/health
+{"message":"Data source successfully connected.","status":"OK"}
+$ curl -s -u admin:*** http://127.0.0.1:3000/api/datasources/uid/prometheus/health
+{"details":{"application":"Prometheus","features":{"rulerApiEnabled":false}},"message":"Successfully queried the Prometheus API.","status":"OK"}
+
+## Pipeline de trazas Collector → Tempo (span sintético por OTLP/HTTP al Collector; trace id aleatorio f730d061c8061dc6a3fdce755d30d613)
+$ curl -s -X POST http://otel-collector:4318/v1/traces -H "Content-Type: application/json" -d <span sintético>
+{"partialSuccess":{}} HTTP 200
+$ curl -s http://tempo:3200/api/v2/traces/f730d061c8061dc6a3fdce755d30d613   (resumen: servicios y spans)
+servicios: ['prueba-h5s2m1']
+spans: ['GET /prueba']
+HTTP 200
+
+## Pipeline de logs: json-file de Docker → filelog/contenedores → transform/redaccion_logs → Loki
+# Un contenedor efímero imprime una línea con el patrón CONSOLA de logback (servicio sintético, trazaId abc74951-acc0-4005-95f5-26ec882f1ac2)
+$ docker run --rm --entrypoint echo grafana/grafana:13.3.1 '2026-12-03 02:10:00.000 [main] INFO  bo.aportaya.Prueba [app=prueba-h5s2m1 traza=abc74951-acc0-4005-95f5-26ec882f1ac2 cu= usr=] - linea de prueba de la canalizacion'
+2026-12-03 02:10:00.000 [main] INFO  bo.aportaya.Prueba [app=prueba-h5s2m1 traza=abc74951-acc0-4005-95f5-26ec882f1ac2 cu= usr=] - linea de prueba de la canalizacion
+$ curl -sG http://loki:3100/loki/api/v1/query_range --data-urlencode 'query={service_name="prueba-h5s2m1"} | trazaId="abc74951-acc0-4005-95f5-26ec882f1ac2"' --data-urlencode since=10m
+stream: {'log_iostream': 'stdout', 'service_name': 'prueba-h5s2m1', 'trazaId': 'abc74951-acc0-4005-95f5-26ec882f1ac2'}
+  linea: 2026-12-03 02:10:00.000 [main] INFO  bo.aportaya.Prueba [app=prueba-h5s2m1 traza=abc74951-acc0-4005-95f5-26ec882f1ac2 cu= usr=] - linea de prueba de la canalizacion
+
+resultados: 1 HTTP 200
+
+$ docker logs aportaya-otel-collector 2>&1 | grep -ciE "error|fail"
+0
+
+## Veredicto: PASS
+- Qué demuestra: Tempo (healthy, /ready 200), Loki (/ready 200; sin healthcheck propio porque la imagen no trae shell ni -health, lo cubre el healthcheck de Grafana), Grafana (healthy, /api/health 200) arriba con datasources Tempo/Loki/Prometheus OK; el Collector exporta trazas a Tempo y logs (json-file de Docker) a Loki, con 0 líneas de error en su log.
+- No cubierto: trazas de servicios reales y span de Kong (H5.S2.M2); PII sobre logs reales (H5.S2.M3); arranque en el VPS TEST (no hay acceso desde esta sesión); el enlace traza→logs en Grafana necesita que el log lleve el trace id de OTel (hoy lleva el trazaId/X-Request-Id): pedido en sesiones/pedidos/D.md.

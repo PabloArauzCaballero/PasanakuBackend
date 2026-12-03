@@ -1,0 +1,46 @@
+# Loki de AportaYa (H5.S2.M1, lote D): almacen de logs detras del OTel Collector.
+# Monolito con filesystem e indice TSDB v13. Forma tomada del config local oficial de la version fijada:
+#   https://raw.githubusercontent.com/grafana/loki/v3.7.10/cmd/loki/loki-local-config.yaml
+# Ingesta por OTLP nativo (`/otlp`, exportador `otlphttp` del Collector):
+#   https://raw.githubusercontent.com/grafana/loki/v3.7.10/docs/sources/shared/otel.md
+# Los logs llegan YA redactados por el Collector (regla 90.2.1); Loki no es el lugar de limpiar.
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  grpc_listen_port: 9096
+  log_level: info
+
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: /loki
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+
+schema_config:
+  configs:
+    - from: 2026-12-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+limits_config:
+  allow_structured_metadata: true
+  retention_period: 168h
+
+compactor:
+  working_directory: /loki/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
+
+analytics:
+  reporting_enabled: false
