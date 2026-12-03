@@ -46,7 +46,7 @@ aportaya:
       # credencial, y su efecto es negar (regla 90.3.4). La cuenta la pide sesiones/pedidos/I.md (P-I-2, P-I-3).
       cuenta-servicio:
         telefono: ${CUMPLIMIENTO_SERVICIO_TELEFONO:}
-        clave: ${CUMPLIMIENTO_SERVICIO_CLAVE:}
+        clave: ${CUMPLIMIENTO_SERVICIO_CLAVE}
         factor-totp-semilla: ${CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA:}
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit

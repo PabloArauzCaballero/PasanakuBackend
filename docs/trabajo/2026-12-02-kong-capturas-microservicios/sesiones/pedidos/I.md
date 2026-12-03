@@ -56,3 +56,16 @@
   cumplimiento: una línea de cabecera que documenta `AP-CU40-04`. Pido confirmar y que el bump de versión lo haga quien
   integre después de EJEC-7.
 - Rol `SERVICIO_PUBLICIDAD` y variables `PUBLICIDAD_SERVICIO_*` / `URL_ORGANIZADOR`: igual que P-I-2/P-I-3.
+
+## P-I-3 (ampliado, BLOQUEA CI 6h) · `scripts/generar_compose.py`
+
+`generar_compose.py --coolify` exige que toda `${VAR}` de un `application.yml` esté declarada en sus tablas, y falla
+(exit 1) con las nueve variables nuevas. La clave ya no tiene valor por omisión (regla 90.3.4, gate
+`SecretosSinDefaultBarridoTest`), igual que garantia. Agregar, junto a `GARANTIA_SERVICIO_*`:
+
+- tabla local: `"CUMPLIMIENTO_SERVICIO_TELEFONO": ""`, `"CUMPLIMIENTO_SERVICIO_CLAVE": ""`,
+  `"CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA": ""` y lo mismo con `ERP_` y `PUBLICIDAD_`;
+- tabla Coolify: `"<X>_SERVICIO_<Y>": "${<X>_SERVICIO_<Y>:-}"` para las mismas nueve;
+- regenerar `docker-compose.coolify.yml` y `despliegue/coolify/`.
+
+No lo edité: lo cambia EJEC-10 y el ejecutor no toca archivos compartidos (el intento quedó denegado).

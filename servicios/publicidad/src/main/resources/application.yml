@@ -40,7 +40,7 @@ aportaya:
       # servicio NO arranca. El vacio es la ausencia de credencial, no un secreto por omision (regla 90.3.4).
       cuenta-servicio:
         telefono: ${PUBLICIDAD_SERVICIO_TELEFONO:}
-        clave: ${PUBLICIDAD_SERVICIO_CLAVE:}
+        clave: ${PUBLICIDAD_SERVICIO_CLAVE}
         factor-totp-semilla: ${PUBLICIDAD_SERVICIO_TOTP_SEMILLA:}
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit

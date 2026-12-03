@@ -23,7 +23,7 @@ class ConfiguracionDeCredencialDeServicio {
             @Value("${aportaya.servicios.identidad}") URI identidad,
             @Value("${aportaya.cumplimiento.nucleo-financiero.timeout:PT3S}") Duration timeout,
             @Value("${aportaya.cumplimiento.nucleo-financiero.cuenta-servicio.telefono:}") String telefono,
-            @Value("${aportaya.cumplimiento.nucleo-financiero.cuenta-servicio.clave:}") String clave,
+            @Value("${aportaya.cumplimiento.nucleo-financiero.cuenta-servicio.clave}") String clave,
             @Value("${aportaya.cumplimiento.nucleo-financiero.cuenta-servicio.factor-totp-semilla:}") String semilla) {
         return CredencialDeServicioConfigurada.de(
                 "cumplimiento", "CUMPLIMIENTO", identidad, timeout, "", telefono, clave, semilla);
