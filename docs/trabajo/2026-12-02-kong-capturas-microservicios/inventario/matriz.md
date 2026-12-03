@@ -13,7 +13,7 @@
 | Dato | Fuente | Cómo |
 |---|---|---|
 | Tablas del modelo | `docs/entidades/*.puml` (15 módulos) | `scripts/modelo.py:602` `cargar()` + `esquema_de()` `scripts/modelo.py:185` (las mismas funciones que usa `generar_ddl.py`) |
-| Infra inyectada por esquema | `scripts/modelo.py:157` `INFRA_MENSAJERIA` y `:167` `INFRA_ORQUESTADOR` | `tablas_infra_de()` `scripts/modelo.py:177` |
+| Infra inyectada por esquema | `scripts/modelo.py:157` `INFRA_MENSAJERIA` y `:167` `INFRA_ORQUESTADOR`; además la que emite `scripts/generar_ddl.py` en sus funciones `escribir_infra_*` (hoy solo `escribir_infra_borradores`, `:1295`) | `tablas_infra_de()` `scripts/modelo.py:177` + lectura del texto del generador (corrección ronda 2, F4) |
 | Tablas aplicadas | `sql/**/*.sql` | `CREATE TABLE <esquema>.<tabla>`, excluyendo `PARTITION OF` |
 | Dueño de una tabla | `aportaya { esquema.set(...) }` de cada `build.gradle.kts` + ADR-017 | el servicio cuyo jOOQ genera ese esquema (`servicios/aportes/build.gradle.kts:55`, igual en los 15) |
 | Endpoints | `servicios/*/src/main/resources/openapi/*.yaml` | cada `paths.<ruta>.<verbo>` |
@@ -36,7 +36,7 @@
 | erp | 18 | 3 | 21 | 21 |
 | garantia | 39 | 4 | 43 | 43 |
 | grupos | 26 | 3 | 29 | 29 |
-| identidad | 36 | 3 | 39 | **40** |
+| identidad | 36 | 4 | 40 | 40 |
 | inversiones | 14 | 3 | 17 | 17 |
 | notificaciones | 16 | 3 | 19 | 19 |
 | nucleo_financiero | 31 | 3 | 34 | 34 |
@@ -44,14 +44,23 @@
 | publicidad | 14 | 3 | 17 | 17 |
 | tarifas | 28 | 4 | 32 | 32 |
 | transparencia | 18 | 3 | 21 | 21 |
-| **TOTAL** | **363** | **49** | **412** | **413** |
+| **TOTAL** | **363** | **50** | **413** | **413** |
 
-**Resultado del DoD:** las 412 tablas del modelo (363 de dominio + 49 de infraestructura) tienen exactamente un dueño en
-esta matriz y existen en `sql/`. Las 413 tablas de `sql/` tienen dueño. **Diferencia listada (1):**
+**Resultado del DoD:** las 413 tablas esperadas (363 de dominio + 50 de infraestructura) tienen exactamente un dueño en
+esta matriz y existen en `sql/`; las 413 de `sql/` tienen dueño. **Diferencias: ninguna** (recolector `exit=0`,
+`evidencia/H4.S1.M1.txt`).
 
-| Tabla | Dónde | Qué es | Veredicto |
-|---|---|---|---|
-| `identidad.borrador_onboarding` | `sql/15_infra/borradores.sql:5` | borrador del alta incompleta; el comentario dice "Generado por `scripts/generar_ddl.py`" (`sql/15_infra/borradores.sql:1`) pero **no está en ningún `.puml`** | **Deriva modelo → sql** (regla 97.1.1 / 97.2). Guarda datos personales (documento, fecha de nacimiento, origen de fondos) y `monto_mensual_estimado TEXT` (`:19`), que choca con 91.1.1 si es un importe. No es de este lote corregirlo: se registra para el dueño de `identidad`. |
+**Corrección de la ronda 2 (F4 del veredicto):** en la primera entrega `identidad.borrador_onboarding` figuraba como
+"deriva modelo → sql". **No es deriva:** `scripts/generar_ddl.py:1295` (`escribir_infra_borradores`) la emite a propósito
+— "Infraestructura del servicio, como la mensajeria: no es una entidad del modelo" (`:1297-1298`) — con sus columnas en
+`BORRADOR_COLUMNAS` (`:1270`), y la invoca el flujo principal (`:715`). La diferencia 412 vs 413 era una omisión del
+recolector, que contaba `modelo.INFRA_*` pero no la infraestructura del generador; ya la cuenta.
+
+Lo que sigue siendo cierto de esa tabla (observación para el dueño de `identidad`, no deriva): guarda datos personales del
+alta a medio llenar (`numero_documento`, `fecha_nacimiento`, origen de fondos; `scripts/generar_ddl.py:1271-1285`) y
+`monto_mensual_estimado` es `TEXT` (`:1284`; el generador explica que el contrato `BorradorOnboarding` no fija longitud).
+HIPÓTESIS: si ese valor se usa alguna vez como importe, `TEXT` sin moneda choca con 91.1.1/91.1.2; hoy es un dato
+declarado del alta, no un importe del mayor.
 
 Particiones excluidas del conteo (son almacenamiento de la tabla padre, `scripts/modelo.py:358` `PARTICIONADAS`):
 `comun.bitacora_evento_desborde` (`sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql:34`), `comun.bitacora_evento_YYYYMM`
@@ -183,6 +192,10 @@ Permitidos y declarados: lectura de `catalogo` (ADR-029) y `INSERT` en `comun` (
 confirmaría ejecutándolas en TEST. Sea cual sea el resultado, violan 98.1.1.
 
 ## 7. Qué agrega el MVP en curso (`origin/claude/nice-mayer-29szbv`, recolector corrido sobre esa rama)
+
+Re-corrido en la ronda 2 sobre `85c3d8e1f` (antes `0709782d3`), anexo de `evidencia/H4.S1.M1.txt` generado por
+`evidencia/H4.S1.M1-generar.sh`: 399 operaciones (+3) y 281 tipos de evento (+5), de los que 48 tienen consumidor; mismo
+conteo de tablas (413/413) y la misma lista de consumidos sin productor. Las filas de abajo coinciden con ese anexo.
 
 | Servicio | Agrega | Choque con una división |
 |---|---|---|

@@ -8,6 +8,15 @@
 - No se tocó código. Archivos escritos: `inventario/matriz.md`, `inventario/propuesta.md`, `evidencia/H4.S1.M1.txt`,
   `evidencia/H4.S1.M1-recolector.py`, `evidencia/H4.S1.M2.txt` y este archivo. El `PLAN.md` no se editó.
 
+## Ronda 2 — corrección del veredicto FAIL (`sesiones/veredictos/C.md`) · EJEC-C2 · 2026-12-03
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1-R1 | F4 + etiqueta del anexo: el recolector cuenta la infraestructura que emite `generar_ddl.py` (`escribir_infra_*`) y rotula cada `REFERENCIA A OTRO ESQUEMA` con su servicio | 413/413 sin diferencias; el anexo MVP atribuye cada línea a su servicio | `sh evidencia/H4.S1.M1-generar.sh` → recolector `exit=0` | HECHO — `evidencia/H4.S1.M1.txt:23-24,955`: `TOTAL 363 50 413 413` · `diferencias: ninguna` · `exit=0`; anexo MVP rotulado por servicio (`:957-1000`) |
+| H4.S1.M2-R1 | F1, F2, F3 y observaciones del veredicto corregidas en `propuesta.md` y `matriz.md` | cada bloqueante con su cita nueva y su comando en `evidencia/H4.S1.M2-auditoria.txt` | `sh evidencia/H4.S1.M2-auditoria.sh` sin `FALLA` | EN CURSO |
+| H4.S1.M2-R2 | Recorrido de cada afirmación HECHO de `propuesta.md` y `matriz.md` contra el código; lo no verificado se degrada a HIPÓTESIS | 0 afirmaciones HECHO sin comando | ídem (`H4.S1.M2-auditoria.txt`) | TODO |
+| H4.S1.M2-R3 | Scripts de los DoD pegados como archivo (chequeo por sección, co-cambio) | el comando literal existe y reproduce | `python3 -I evidencia/H4.S1.M2-chequeo.py` `exit=0`; `python3 -I evidencia/H4.S1.M2-cocambio.py` | TODO |
+
 ## Completado
 
 | ID | Qué se logró | Comando de verificación (DoD) | Resultado |

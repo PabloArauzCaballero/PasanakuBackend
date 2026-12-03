@@ -10,7 +10,8 @@ No escribe nada: imprime a stdout. Cruza:
   3. por servicio: descriptor.yml (nivel ADR-037), build.gradle.kts (esquema jOOQ), openapi/*.yaml
      (operaciones), literales de evento `<esquema>.<hecho>` (productor), @KafkaListener (consumidor),
      clientes `*PorHttp*` (llamadas sincronicas salientes) y casos de uso por modulo (tag del CU).
-Sale 1 si el conteo de tablas del modelo (+ infraestructura inyectada) no es igual al del SQL.
+Sale 1 si el conteo de tablas del modelo (+ infraestructura inyectada por modelo.INFRA_* y por las funciones
+escribir_infra_* de scripts/generar_ddl.py) no es igual al del SQL.
 """
 import collections
 import pathlib
@@ -44,6 +45,21 @@ for k, d in mods.items():
         t = d["entidades"][alias]["tabla"]
         modelo_por_esquema[modelo.esquema_de(t, k)].append((t, k))
 infra_por_esquema = {e: sorted(modelo.tablas_infra_de(e)) for e in modelo.esquemas_de_servicio()}
+# Infraestructura que emite scripts/generar_ddl.py fuera de modelo.INFRA_* (p. ej. escribir_infra_borradores:
+# "Infraestructura del servicio, como la mensajeria: no es una entidad del modelo"). Se lee el texto del generador
+# (no se importa: importar generar_ddl no es de solo lectura garantizada) y se toma el nombre calificado de cada
+# funcion escribir_infra_*. Se reporta aparte para que no se confunda con deriva.
+_gen = (RAIZ / "scripts" / "generar_ddl.py").read_text(encoding="utf-8")
+infra_generador = {}
+for _m in re.finditer(r"^def (escribir_infra_[a-z_]+)\(\):\n(.*?)(?=^def )", _gen, re.S | re.M):
+    for _q in re.findall(r'"([a-z_]+)\.([a-z_0-9]+)"', _m.group(2)):
+        if _q[0] in modelo.esquemas_de_servicio():
+            _ln = _gen[: _m.start()].count("\n") + 1
+            infra_generador.setdefault(_q, f"scripts/generar_ddl.py:{_ln} {_m.group(1)}")
+for (_e, _t) in infra_generador:
+    infra_por_esquema.setdefault(_e, [])
+    if _t not in infra_por_esquema[_e]:
+        infra_por_esquema[_e] = sorted(infra_por_esquema[_e] + [_t])
 
 # ---------------------------------------------------------------- 2. sql
 sql_por_esquema = collections.defaultdict(dict)
@@ -82,6 +98,8 @@ print("\n".join(difs))
 n_modelo = sum(len(d["entidades"]) for d in mods.values())
 print(f"tablas de dominio en los .puml: {n_modelo} (15 modulos)")
 print(f"particiones excluidas del conteo ({len(particiones)}): " + "; ".join(particiones))
+print(f"infra emitida por el generador fuera de modelo.INFRA_* ({len(infra_generador)}): "
+      + ("; ".join(f"{e}.{t} ({w})" for (e, t), w in sorted(infra_generador.items())) or "ninguna"))
 
 # ---------------------------------------------------------------- 3. por servicio
 print("\n== 2. POR SERVICIO ==")
@@ -203,7 +221,7 @@ for s in sorted(p for p in SERV.iterdir() if p.is_dir()):
     print(f"{s.name}: tablas de dominio {len(propias)} · usadas en main {len(propias & usadas)} · sin uso {len(sin_uso)}")
     print(f"  sin uso: {sin_uso}")
     for k, v in sorted(ajenas.items()):
-        print(f"  REFERENCIA A OTRO ESQUEMA {k}: {sorted(v)[:3]}{' ...' if len(v) > 3 else ''}")
+        print(f"  [{s.name}] REFERENCIA A OTRO ESQUEMA {k}: {sorted(v)[:3]}{' ...' if len(v) > 3 else ''}")
 
 print("\n== 3. TABLAS DE CATALOGO / COMUN (sin servicio dueño de dominio) ==")
 for e in ("catalogo", "comun"):
