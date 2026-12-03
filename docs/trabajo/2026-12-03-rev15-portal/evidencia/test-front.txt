@@ -1,0 +1,19 @@
+@aportaya/diseno-flutter:build: command not found: dart
+@aportaya/diseno-flutter:test:front: command not found: flutter
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/tokens:test:front:       Tests  52 passed (52)
+@aportaya/dominio-cliente:test:front:  Test Files  4 passed (4)
+@aportaya/dominio-cliente:test:front:       Tests  44 passed (44)
+@aportaya/simulado:test:front:  Test Files  5 passed (5)
+@aportaya/simulado:test:front:       Tests  430 passed (430)
+@aportaya/ui:test:front:  Test Files  40 passed (40)
+@aportaya/ui:test:front:       Tests  233 passed (233)
+@aportaya/movil:test:front: command not found: flutter
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/backoffice:test:front:  Test Files  211 passed (211)
+@aportaya/backoffice:test:front:       Tests  1545 passed (1545)
+@aportaya/web:test:front:  Test Files  16 passed (16)
+@aportaya/web:test:front:       Tests  74 passed (74)
+Failed:    @aportaya/diseno-flutter#build, @aportaya/diseno-flutter#test:front, @aportaya/movil#test:front
+EXIT=127

@@ -1,0 +1,8 @@
+REV15 GETs en la segunda revision = 0 · neto mostrado = Bs 1.180,00 · estado = rechazado
+REV15 texto contiene 1.180 = true
+ ×  backoffice  src/app/rutas/operacion/entregas/zz-rev15-repro.spec.ts > REV-15 repro · neto cacheado tras rechazo > tras AP-CU22-14 la segunda revisión vuelve a consultar GET /entregas/{id} 124ms
+   → expected +0 to be 1 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected +0 to be 1 // Object.is equality
+     35|     console.log('REV15 texto contiene 1.180 =', texto(f).includes('1.1…
+      Tests  1 failed (1)
