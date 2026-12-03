@@ -15,11 +15,11 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| M1 | Lectura de D-15 (DespachoDeAviso, NotificacionRepositorio, CU80PuertasTest) | hallazgos con ruta:línea | INFORME §D-15 | TODO |
-| M2 | Lectura de D-16 (ClienteDelDueno, AvisosConsultados, adaptadores, consumidor) | idem | INFORME §D-16 | TODO |
-| M3 | Regresión notificaciones `--rerun-tasks` (incl. testBarrido) | 0 rojas | `gradlew :servicios:notificaciones:{test,webTest,integrationTest,testBarrido} --rerun-tasks` | TODO |
-| M4 | Idempotencia de bandeja propia (reintento + entrega doble) | 1 fila | prueba temporal de la revisora | TODO |
-| M5 | CU80PuertasTest: control con la aserción vieja | la vieja cae con el código nuevo y la nueva cae con el viejo | corrida | TODO |
-| M6 | Regresión comun-web + aportes + entregas + identidad `--rerun-tasks` | 0 rojas | gradle | TODO |
-| M7 | `ci_pasos.sh` | 15/15 exit 0 | `bash docs/.../ci_pasos.sh` | TODO |
-| M8 | INFORME + REPORTE | veredicto en 1.ª línea | archivo | TODO |
+| M1 | Lectura de D-15 (DespachoDeAviso, NotificacionRepositorio, CU80PuertasTest) | hallazgos con ruta:línea | INFORME §D-15 | HECHO |
+| M2 | Lectura de D-16 (ClienteDelDueno, AvisosConsultados, adaptadores, consumidor) | idem | INFORME §D-16 | HECHO |
+| M3 | Regresión notificaciones `--rerun-tasks` (incl. testBarrido) | 0 rojas | `gradlew :servicios:notificaciones:{test,webTest,integrationTest,testBarrido} --rerun-tasks` | HECHO |
+| M4 | Idempotencia de bandeja propia (reintento + entrega doble) | 1 fila | prueba temporal de la revisora | HECHO |
+| M5 | CU80PuertasTest: control con la aserción vieja | la vieja cae con el código nuevo y la nueva cae con el viejo | corrida | HECHO |
+| M6 | Regresión comun-web + aportes + entregas + identidad `--rerun-tasks` | 0 rojas | gradle | HECHO |
+| M7 | `ci_pasos.sh` | 15/15 exit 0 | `bash docs/.../ci_pasos.sh` | HECHO |
+| M8 | INFORME + REPORTE | veredicto en 1.ª línea | archivo | HECHO |
