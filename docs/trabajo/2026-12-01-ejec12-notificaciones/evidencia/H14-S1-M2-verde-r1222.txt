@@ -1,0 +1,11 @@
+H14.S1.M2 · R12-22/R12-23 corregidos: AvisosConsultados.avisar y RecordatoriosDeAportes.avisar usan prepararEn por canal + confirmarEn del hecho (mismo camino que AvisosDelCiclo) — nube 2026-12-03 (relevo i). PostgreSQL 16 real, rol svc_notificaciones, catálogo real. Datos sintéticos.
+Nota (TEST_BUG propio, corregido sin debilitar): el caso 'PUSH a la cola muerta' corría el lote en las particiones TRANSACCIONAL/NORMAL; GRUPO_COMPLETO es COMERCIAL (ParticionDeEnvio). Con el código previo pasaba sin ejercitar nada; ahora corre la partición real y exige que el CORREO salga.
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80CadenaDeRespaldoD16Test*" --rerun-tasks
+BUILD SUCCESSFUL in 24s
+exit=0
+tests="5" skipped="0" failures="0" errors="0"
+testcase name="Dado un titular con PUSH y CORREO verificados y una obligación que vence hoy · Cuando el trabajo de recordatorios corre dos veces · Entonces sale UN externo (PUSH) y UNA fila de bandeja, la del IN_APP"
+testcase name="Dado un integrante con PUSH y CORREO verificados y proveedores activos · Cuando llega GRUPO_COMPLETO, otra vez el mismo evento y una re-publicación del hecho · Entonces sale UN externo (PUSH, primero de la cadena), el CORREO queda de respaldo en CREADA y hay UNA fila de bandeja, la del IN_APP"
+testcase name="límite · Dado un GRUPO_COMPLETO que salió por PUSH con el CORREO de respaldo · Cuando el envío PUSH va a la cola muerta · Entonces sale el CORREO y la bandeja sigue con UNA fila"
+testcase name="límite · Dado un integrante SIN push verificado y con CORREO verificado · Cuando llega GRUPO_COMPLETO · Entonces el hecho cae al siguiente de la cadena y sale por CORREO (un solo externo)"
+testcase name="inválido · Dado un integrante sin ningún canal externo verificado · Cuando llega GRUPO_COMPLETO · Entonces sale solo por la bandeja (IN_APP) y ningún externo"

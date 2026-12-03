@@ -191,13 +191,18 @@ public class AvisosConsultados {
                     .evento(dsl, evento)
                     .map(NotificacionRepositorio.Evento::canalesPermitidos)
                     .orElse(List.of());
+            // R12-22: el mismo camino que AvisosDelCiclo. Se prepara un aviso por canal permitido y se confirma el
+            // HECHO de cada destinatario: IN_APP (bandeja, D-15) primero y despues SOLO el primer externo viable de la
+            // `cadena_respaldo`; los demas quedan en CREADA como respaldo (CU-83 los suprime o los confirma). Un
+            // despacho por canal mandaba el mismo hecho por PUSH y por CORREO. Idempotente: preparar dos veces
+            // devuelve la misma notificacion y confirmar solo toca las CREADA.
             int registrados = 0;
             for (Destino destino : destinos) {
                 for (Canal canal : CANALES) {
                     if (!permitidos.contains(canal.name())) {
                         continue;
                     }
-                    var salida = cu80.despacharEn(
+                    cu80.prepararEn(
                             dsl,
                             new EntradaDespacho(
                                     evento,
@@ -208,6 +213,8 @@ public class AvisosConsultados {
                                     false,
                                     destino.prefijo() + canal.name()),
                             ctx);
+                }
+                for (var salida : cu80.confirmarEn(dsl, destino.prefijo(), ctx)) {
                     if (salida.envioId() != null) {
                         registrados++;
                     }

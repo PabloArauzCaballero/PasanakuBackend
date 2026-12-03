@@ -155,9 +155,13 @@ public class RecordatoriosDeAportes {
                     .orElse(List.of());
             var variables = VariablesDelAviso.recordatorioDeAporte(
                     obligacion.saldoPendiente(), obligacion.moneda(), grupo, obligacion.fechaLimitePago());
+            // R12-22: un aviso por canal permitido, preparado, y el hecho confirmado una vez: IN_APP (bandeja, D-15) y
+            // SOLO el primer externo viable de la `cadena_respaldo`; los demas quedan de respaldo (como
+            // AvisosDelCiclo).
+            String hecho = tipo + ":" + obligacion.obligacionId() + ":" + escalon.get() + ":";
             for (Canal canal : CANALES) {
                 if (permitidos.contains(canal.name())) {
-                    cu80.despacharEn(
+                    cu80.prepararEn(
                             dsl,
                             new EntradaDespacho(
                                     evento,
@@ -166,10 +170,11 @@ public class RecordatoriosDeAportes {
                                     tipo + "_" + canal.name(),
                                     variables,
                                     false,
-                                    tipo + ":" + obligacion.obligacionId() + ":" + escalon.get() + ":" + canal.name()),
+                                    hecho + canal.name()),
                             ctx);
                 }
             }
+            cu80.confirmarEn(dsl, hecho, ctx);
             return true;
         });
     }
