@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.aporte_aplicado",
+  "description": "Carga de aportaya.nucleo_financiero.aporte_aplicado. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/ConsumoDeAportes.java",
+  "type": "object",
+  "properties": {
+    "asientoId": {
+      "type": "string"
+    },
+    "destino": {
+      "type": "string"
+    },
+    "grupoId": {
+      "type": "string"
+    },
+    "moneda": {},
+    "monto": {
+      "type": "string"
+    },
+    "obligacionId": {
+      "type": "string"
+    },
+    "pagoId": {
+      "type": "string"
+    },
+    "transaccionId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "asientoId",
+    "destino",
+    "grupoId",
+    "moneda",
+    "monto",
+    "obligacionId",
+    "pagoId",
+    "transaccionId"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "inversiones.distribucion_con_discrepancia",
+  "description": "Carga de aportaya.inversiones.distribucion_con_discrepancia. Extraido de: servicios/inversiones/src/main/java/bo/aportaya/inversiones/aplicacion/CU126DistribuirIntereses.java",
+  "type": "object",
+  "properties": {
+    "rescateId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "rescateId"
+  ],
+  "additionalProperties": false
+}

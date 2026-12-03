@@ -1,0 +1,2 @@
+sitios `new EventoDominio(` leidos=237 · resueltos=237 · descartes=0 · tipos sin payload estable=50
+extraer --verificar: 224 esquemas en el codigo, 224 en disco, 0 con deriva

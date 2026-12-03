@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "notificaciones.remitente_desconocido",
+  "description": "Carga de aportaya.notificaciones.remitente_desconocido. Extraido de: servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/CU82ProcesarRespuesta.java",
+  "type": "object",
+  "properties": {
+    "canal": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "canal"
+  ],
+  "additionalProperties": false
+}

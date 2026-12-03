@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "tarifas.contingencia_abierta",
+  "description": "Carga de aportaya.tarifas.contingencia_abierta. Extraido de: servicios/tarifas/src/main/java/bo/aportaya/tarifas/aplicacion/CU32EmitirFactura.java",
+  "type": "object",
+  "properties": {
+    "plazoRegistro": {
+      "type": "string"
+    },
+    "puntoVenta": {}
+  },
+  "required": [
+    "plazoRegistro",
+    "puntoVenta"
+  ],
+  "additionalProperties": false
+}

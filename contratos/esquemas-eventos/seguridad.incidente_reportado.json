@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "seguridad.incidente_reportado",
+  "description": "Carga de aportaya.seguridad.incidente_reportado. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU55GestionarIncidente.java",
+  "type": "object",
+  "properties": {
+    "codigo": {},
+    "enPlazo": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "codigo",
+    "enPlazo"
+  ],
+  "additionalProperties": false
+}

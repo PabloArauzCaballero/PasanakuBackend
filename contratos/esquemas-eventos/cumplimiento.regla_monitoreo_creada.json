@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.regla_monitoreo_creada",
+  "description": "Carga de aportaya.cumplimiento.regla_monitoreo_creada. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU48CalibrarReglas.java",
+  "type": "object",
+  "properties": {
+    "activa": {
+      "type": "string"
+    },
+    "codigo": {},
+    "severidad": {}
+  },
+  "required": [
+    "activa",
+    "codigo",
+    "severidad"
+  ],
+  "additionalProperties": false
+}

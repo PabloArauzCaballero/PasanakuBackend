@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.cierre_solicitado",
+  "description": "Carga de aportaya.nucleo_financiero.cierre_solicitado. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU16CerrarBilletera.java",
+  "type": "object",
+  "properties": {
+    "cuentaBilleteraId": {
+      "type": "string"
+    },
+    "saldo": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cuentaBilleteraId",
+    "saldo"
+  ],
+  "additionalProperties": false
+}

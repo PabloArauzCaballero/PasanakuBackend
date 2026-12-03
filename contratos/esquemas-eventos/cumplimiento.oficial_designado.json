@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.oficial_designado",
+  "description": "Carga de aportaya.cumplimiento.oficial_designado. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU49DesignarOficial.java",
+  "type": "object",
+  "properties": {
+    "acta": {},
+    "plazoComunicacionHasta": {
+      "type": "string"
+    },
+    "tipo": {}
+  },
+  "required": [
+    "acta",
+    "plazoComunicacionHasta",
+    "tipo"
+  ],
+  "additionalProperties": false
+}

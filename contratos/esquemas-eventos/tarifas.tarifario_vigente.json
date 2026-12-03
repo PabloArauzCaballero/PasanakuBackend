@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "tarifas.tarifario_vigente",
+  "description": "Carga de aportaya.tarifas.tarifario_vigente. Extraido de: servicios/tarifas/src/main/java/bo/aportaya/tarifas/aplicacion/CU34PublicarTarifario.java",
+  "type": "object",
+  "properties": {
+    "codigo": {},
+    "desde": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "codigo",
+    "desde"
+  ],
+  "additionalProperties": false
+}

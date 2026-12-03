@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "grupos.propuesta_materializada",
+  "description": "Carga de aportaya.grupos.propuesta_materializada. Extraido de: servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU68Postular.java",
+  "type": "object",
+  "properties": {
+    "grupoId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "grupoId"
+  ],
+  "additionalProperties": false
+}

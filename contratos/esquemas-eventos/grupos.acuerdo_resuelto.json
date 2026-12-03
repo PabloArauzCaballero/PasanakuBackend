@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "grupos.acuerdo_resuelto",
+  "description": "Carga de aportaya.grupos.acuerdo_resuelto. Extraido de: servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU63Acordar.java",
+  "type": "object",
+  "properties": {
+    "estado": {},
+    "grupoId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "estado",
+    "grupoId"
+  ],
+  "additionalProperties": false
+}
