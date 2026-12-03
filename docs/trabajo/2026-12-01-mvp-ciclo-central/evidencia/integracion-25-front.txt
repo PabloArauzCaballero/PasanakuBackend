@@ -1,0 +1,46 @@
+Integración 25 @ ad7f468fb · front en serie, orden de ci.yml (12 generateOpenApiClients → f0d → f1 → f2). Flutter 3.44.8, Node 22, yarn 4.18.0.
+=== $ ./gradlew --no-daemon generateOpenApiClients --no-parallel --no-build-cache
+BUILD SUCCESSFUL in 18s
+exit=0
+=== $ yarn workspace @aportaya/tokens build
+exit=0
+=== $ yarn workspace @aportaya/simulado build
+exit=0
+=== $ yarn workspace @aportaya/diseno-flutter build
+exit=0
+=== $ yarn workspace @aportaya/movil build
+exit=0
+=== $ yarn lint
+ Tasks:    10 successful, 10 total
+exit=0
+=== $ yarn typecheck
+ Tasks:    14 successful, 14 total
+exit=0
+=== $ yarn test:front
+@aportaya/diseno-flutter:test:front: 00:39 +152: All tests passed!
+@aportaya/dominio-cliente:test:front:  Test Files  4 passed (4)
+@aportaya/dominio-cliente:test:front:       Tests  44 passed (44)
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/tokens:test:front:       Tests  52 passed (52)
+@aportaya/movil:test:front: 02:58 +959: All tests passed!
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/simulado:test:front:  Test Files  1 failed | 4 passed (5)
+@aportaya/simulado:test:front:       Tests  1 failed | 432 passed (433)
+ Tasks:    10 successful, 14 total
+Failed:    @aportaya/simulado#test:front
+exit=1
+Generados tras regenerar (deriva, no gateada por ci.yml):
+   M clientes/dart/aportes/lib/aportaya_cliente_aportes.dart
+   M clientes/dart/cumplimiento/lib/aportaya_cliente_cumplimiento.dart
+   M clientes/dart/garantia/lib/aportaya_cliente_garantia.dart
+   M clientes/dart/identidad/lib/aportaya_cliente_identidad.dart
+   M clientes/dart/notificaciones/lib/aportaya_cliente_notificaciones.dart
+   M clientes/dart/tarifas/lib/aportaya_cliente_tarifas.dart
+   M packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json
+  ?? packages/simulado/ejemplos/aportes/consultarCuotasDelPeriodo.json
+  ?? packages/simulado/ejemplos/aportes/consultarMiObligacion.json
+  ?? packages/simulado/ejemplos/aportes/emitirAvisoDePagoSimulado.json
+  ?? packages/simulado/ejemplos/aportes/listarMisObligacionesAbiertas.json
+  ?? packages/simulado/ejemplos/entregas/verificarCuentaPorOperador.json
+RESULTADO: ROJO
