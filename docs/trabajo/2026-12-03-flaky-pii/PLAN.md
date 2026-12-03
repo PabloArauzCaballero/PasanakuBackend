@@ -55,7 +55,7 @@ inyectado → rojo con `AssertionError`).
 | H1.S3.M1 | Demostración: versión vieja falla con UUID fijo, nueva no | salida literal en evidencia | test de causa verde + `evidencia/causa.txt` | HECHO (tests de causa verdes + evidencia/causa.txt) |
 | H1.S3.M2 | spotless + suites de aportes y grupos completas | exit 0 | `./gradlew spotlessApply` y `./gradlew :servicios:aportes:test :servicios:grupos:test --rerun-tasks` | HECHO (evidencia/suites-resumen.txt: 877 tests, 0 fallos) |
 | H1.S3.M3 | 10 corridas seguidas por clase tocada | 30/30 verde | bucle en `evidencia/diez-corridas.txt` | HECHO (evidencia/diez-corridas.txt: 10/10 por clase) |
-| H1.S3.M4 | testBarrido | exit 0 | `./gradlew testBarrido` | TODO |
+| H1.S3.M4 | testBarrido | exit 0 | `./gradlew testBarrido` | HECHO (evidencia/testBarrido.txt exit=0; primer intento rojo por 325 líneas en CU137, corregido) |
 | H1.S3.M5 | REPORTE.md + PR a dev | PR abierto | `gh api` POST pulls | TODO |
 
 ## Riesgos
@@ -66,3 +66,6 @@ inyectado → rojo con `AssertionError`).
 ## Desvíos registrados
 - Las clases `CU*Test` están excluidas de `test` y corren en `integrationTest` (`buildSrc/src/main/kotlin/aportaya.base.gradle.kts:122-123`). Los DoD usan `integrationTest`; `test` se corre igual porque lo pide el encargo.
 - El helper de aportes va en `BaseDeReversaDeAporte` (clase base común de ambos CU14) en vez de duplicarse.
+- `testBarrido` (regla de 300 líneas) puso en rojo CU137DesempateSorteadoTest (325 líneas). El helper pasó a
+  `servicios/grupos/src/test/java/bo/aportaya/grupos/IdsAleatorios.java` y el test de causa a `IdsAleatoriosTest`
+  (unitario, corredor `test`). Se re-corrieron suite de grupos y las 10 corridas (la evidencia previa venció).
