@@ -219,7 +219,8 @@ class TarifasMonedaWebTest {
     }
 
     @Test
-    @DisplayName("CU-35 · 422 AP-CU35-06 cuando el pedido llega sin moneda y el mes trae mas de una (P-27: una liquidacion por moneda)")
+    @DisplayName(
+            "CU-35 · 422 AP-CU35-06 cuando el pedido llega sin moneda y el mes trae mas de una (P-27: una liquidacion por moneda)")
     @ExtendWith(OutputCaptureExtension.class)
     void mesConDosMonedas(CapturedOutput salida) throws Exception {
         // R7-22: el rechazo le dice al operador QUE monedas encontro (detalle del contrato, sin datos de personas) y

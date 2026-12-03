@@ -215,7 +215,8 @@ public class TarifasController implements TarifasApi {
                         cuerpo.getDiasSinCerrar(),
                         cuerpo.getExcepcionesAbiertas(),
                         new BigDecimal(cuerpo.getSaldoDeLaCuentaDeIngresos()),
-                        // Opcional (contrato 1.1.0); desde 1.2.0 (P-27) elige la liquidacion de esa moneda. Fuera de las
+                        // Opcional (contrato 1.1.0); desde 1.2.0 (P-27) elige la liquidacion de esa moneda. Fuera de
+                        // las
                         // monedas del mes, 400 AP-VAL-01; ausente en un mes con varias, 422 AP-CU35-06.
                         cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue()),
                 sesion.actual());

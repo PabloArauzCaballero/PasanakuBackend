@@ -1,7 +1,5 @@
 package bo.aportaya.inversiones.web;
 
-import static org.hamcrest.Matchers.hasKey;
-import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -9,12 +7,10 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.inversiones.aplicacion.CU127ComisionPorResultado;
-import bo.aportaya.inversiones.aplicacion.CU128ReporteFiscal;
 import bo.aportaya.inversiones.aplicacion.CU129SimularCaja;
 import bo.aportaya.inversiones.aplicacion.VistaCorrida;
 import bo.aportaya.inversiones.aplicacion.VistaDistribucion;
@@ -42,7 +38,8 @@ import org.springframework.http.MediaType;
 /**
  * El contrato HTTP de lo que {@code /inversiones} ofrece para entender y operar una inversion sin
  * moverla: devengo, reintento de instrucciones, corridas, un producto, los intereses repartidos,
- * la comision estimada, el reporte de comprobantes y la simulacion de caja.
+ * la comision estimada y la simulacion de caja. El reporte de comprobantes esta en
+ * {@link InversionesReporteFiscalWebTest}.
  */
 @PruebaWeb(InversionesController.class)
 @Import({OperacionesDeLaInversion.class, AnalisisDeLaInversion.class})
@@ -248,96 +245,6 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU127-01"));
-    }
-
-    @Test
-    @DisplayName("CU-128 · el reporte exige las dos fechas, rechaza un periodo invalido y el CSV sale como text/csv")
-    void reporteFiscal() throws Exception {
-        mvc.perform(get("/inversiones/reportes/fiscal")
-                        .param("desde", "2026-01-01")
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
-                .andExpect(status().isBadRequest());
-        when(cu128.reporte(eq(LocalDate.of(2026, 12, 31)), eq(LocalDate.of(2026, 1, 1)), any()))
-                .thenThrow(new ErrorDeNegocio(CodigoError.de(128, 1), "El periodo es invalido."));
-        mvc.perform(get("/inversiones/reportes/fiscal")
-                        .param("desde", "2026-12-31")
-                        .param("hasta", "2026-01-01")
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU128-01"));
-
-        when(cu128.exportarCsv(any(), any(), any())).thenReturn("fecha,comprobante\n");
-        mvc.perform(get("/inversiones/reportes/fiscal/exportacion")
-                        .param("desde", "2026-01-01")
-                        .param("hasta", "2026-12-31")
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
-                .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith("text/csv"))
-                .andExpect(content().string("fecha,comprobante\n"));
-        mvc.perform(get("/inversiones/reportes/fiscal")
-                        .param("desde", "2026-01-01")
-                        .param("hasta", "2026-12-31")
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
-                .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @DisplayName(
-            "CU-128 · con comprobantes en BOB y en USD, totales y montos de conciliacion viajan null y totalesPorMoneda trae un renglon por moneda con su Dinero")
-    void reporteFiscalDosMonedas() throws Exception {
-        var cero = new BigDecimal("0.00");
-        var bob = new CU128ReporteFiscal.Totales(new BigDecimal("20000.00"), cero, cero, cero, cero, cero, cero);
-        var usd = new CU128ReporteFiscal.Totales(
-                cero,
-                new BigDecimal("10000.00"),
-                new BigDecimal("197.26"),
-                new BigDecimal("19.73"),
-                cero,
-                cero,
-                new BigDecimal("10177.53"));
-        when(cu128.reporte(any(), any(), any()))
-                .thenReturn(new CU128ReporteFiscal.Reporte(
-                        LocalDate.of(2026, 1, 1),
-                        LocalDate.of(2026, 12, 31),
-                        List.of(),
-                        null,
-                        List.of(
-                                new CU128ReporteFiscal.TotalesPorMoneda(
-                                        "BOB", bob, new BigDecimal("20000.00"), new BigDecimal("20000.00"), cero, cero),
-                                new CU128ReporteFiscal.TotalesPorMoneda(
-                                        "USD",
-                                        usd,
-                                        cero,
-                                        cero,
-                                        new BigDecimal("10177.53"),
-                                        new BigDecimal("10177.53"))),
-                        new CU128ReporteFiscal.Conciliacion(null, null, null, null, 0, 0, 0, true),
-                        OrigenDatos.SINTETICO,
-                        false,
-                        "nota"));
-
-        mvc.perform(get("/inversiones/reportes/fiscal")
-                        .param("desde", "2026-01-01")
-                        .param("hasta", "2026-12-31")
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasKey("totales")))
-                .andExpect(jsonPath("$.totales").value(nullValue()))
-                .andExpect(jsonPath("$.conciliacion", hasKey("debitadoEnLibro")))
-                .andExpect(jsonPath("$.conciliacion.debitadoEnLibro").value(nullValue()))
-                .andExpect(jsonPath("$.conciliacion.cuadra").value(true))
-                .andExpect(jsonPath("$.totalesPorMoneda[0].moneda").value("BOB"))
-                .andExpect(jsonPath("$.totalesPorMoneda[0].totales.principalSuscrito.monto")
-                        .value("20000.00"))
-                .andExpect(jsonPath("$.totalesPorMoneda[0].totales.principalSuscrito.moneda")
-                        .value("BOB"))
-                .andExpect(jsonPath("$.totalesPorMoneda[1].moneda").value("USD"))
-                .andExpect(jsonPath("$.totalesPorMoneda[1].totales.netoAcreditado.monto")
-                        .value("10177.53"))
-                .andExpect(jsonPath("$.totalesPorMoneda[1].totales.netoAcreditado.moneda")
-                        .value("USD"))
-                .andExpect(jsonPath("$.totalesPorMoneda[1].acreditadoEnLibro.moneda")
-                        .value("USD"));
     }
 
     @Test

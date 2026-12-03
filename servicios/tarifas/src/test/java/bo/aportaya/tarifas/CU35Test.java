@@ -175,8 +175,7 @@ class CU35Test extends BaseDeTarifas {
                 """;
         assertThat(rechazaLaBase(duplicado.formatted(periodo, "'BOB'")))
                 .contains("uq_liquidacion_ingresos_moneda_periodo");
-        assertThat(rechazaLaBase(duplicado.formatted(periodo, "NULL")))
-                .contains("ex_liquidacion_ingresos_mes_vacio");
+        assertThat(rechazaLaBase(duplicado.formatted(periodo, "NULL"))).contains("ex_liquidacion_ingresos_mes_vacio");
     }
 
     @Test
