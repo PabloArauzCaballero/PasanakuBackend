@@ -42,15 +42,19 @@ class CU21R19MoraPorOtrosCaminosRollbackTest extends BaseDeReversaDeAporte {
 
     private int marcasDelAviso(UUID obligacion) {
         return contar(
-                "SELECT count(*)::int FROM aportes.evento_consumido WHERE consumidor = 'aportes.cuota_en_mora.emitido'"
-                        + " AND id_evento = ?",
+                """
+                SELECT count(*)::int FROM aportes.evento_consumido WHERE consumidor = 'aportes.cuota_en_mora.emitido'
+                AND id_evento = ?
+                """,
                 MoraDeCuotasVencidas.claveDelAviso(obligacion));
     }
 
     private int rastrosDeMora(UUID obligacion) {
         return contar(
-                "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'obligacion_aporte' AND entidad_id = ?"
-                        + " AND accion = 'CAMBIO_ESTADO' AND valor_nuevo::text LIKE '%EN_MORA%'",
+                """
+                SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'obligacion_aporte' AND entidad_id = ?
+                AND accion = 'CAMBIO_ESTADO' AND valor_nuevo::text LIKE '%EN_MORA%'
+                """,
                 obligacion);
     }
 
@@ -127,8 +131,10 @@ class CU21R19MoraPorOtrosCaminosRollbackTest extends BaseDeReversaDeAporte {
         assertThat(rastrosDeMora(o.id())).isZero();
         assertThat(eventos(AVISO, o.id())).isZero();
         assertThat(contar(
-                        "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'"
-                                + " AND payload::text LIKE '%' || ? || '%'",
+                        """
+                        SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'
+                        AND payload::text LIKE '%' || ? || '%'
+                        """,
                         o.id().toString()))
                 .isZero();
     }
