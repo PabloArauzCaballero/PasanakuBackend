@@ -113,6 +113,20 @@
 | H3.S3.M10 | Integración 33: `origin/claude/mvp-ejec3y-cierre` @ a62b8de24 (cola; INTEG-T2d) | merge y gates verdes, push | `evidencia/integracion-33-*.txt` (app movil; 1 conflicto en pantalla_mi_estado_montos_test.dart resuelto con ambos lados + 3 RestriccionVigente de tests de EJEC-3y adaptados al contrato garantía 1.5.0 (moneda: null, porMoneda: const [], sin tocar aserciones); ci-pasos 15/15; esquema-x2 VERDE; gradle-codigo exit 0 ×3; regresión Gradle N/A (no toca servicios); front 9/9 exit 0 (movil test:front +1116 All tests passed)) → `d2ef5bfd4` | HECHO |
 | H3.S3.M11 | Integración 34: `origin/claude/mvp-ejec20-periodo-recaudado` @ 8ae371fe4 (cola; INTEG-T2d) | merge y gates verdes, push | `evidencia/integracion-34-*.txt` (relevo EJEC-20c de la 31; sin conflictos; ci-pasos 15/15; esquema-x2 VERDE, humo 166/0; gradle-codigo exit 0 ×3 (CU21CobrarAporte 258 líneas); regresión aportes+entregas 895/0; front 9/9 exit 0) → `5d8945b09` | HECHO |
 
+### H3.S4 — CIERRE-T2: nice-mayer lista para los PR de tanda 2 a dev y test (2026-12-03)
+**CA:** Dado `claude/nice-mayer-29szbv` @ `9845599c6` (cola de tanda 2 en FIN), cuando se fusiona `origin/dev` con `merge --no-ff` (sin rebase ni force) y corren todos los gates reproducibles en Linux, entonces ninguno falla y la rama queda lista para los PR a `dev` y `test`.
+**DoD:** `evidencia/cierre-t2-*.txt` con salida literal y exit 0 por gate; push sin force después de cada gate.
+**Estado:** HECHO (código verificado @ `febc870f7`; ver «No cubierto» del REPORTE)
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S4.M1 | `git merge --no-ff origin/dev` (#573, #576 gitleaks) y push | merge sin conflictos, sin reescribir historial | `git merge --no-ff origin/dev` → `febc870f7`; `git push` sin force | HECHO |
+| H3.S4.M2 | Gate ci_pasos | 15/15 exit 0 | `ci_pasos.sh` → «FALLOS: ninguno» (`evidencia/cierre-t2-ci_pasos.txt`) | HECHO |
+| H3.S4.M3 | Gate esquema ×2 + semillas ×2 + humo | humo 0 FALLA, 2.ª siembra 0 INSERT | `cierre-t2-esquema.sh` → «RESULTADO: VERDE» (466 tablas, humo 166/0, 62 append-only selladas) (`evidencia/cierre-t2-esquema.txt`) | HECHO |
+| H3.S4.M4 | Gate de código | spotlessCheck, check, testBarrido (300 líneas), compileJava, erroresCatalogo, verificar_criterios exit 0 | `evidencia/cierre-t2-gradle-codigo.txt` → «FALLOS: ninguno» | HECHO |
+| H3.S4.M5 | Regresión COMPLETA `--rerun-tasks` | 0 fallos en todos los corredores, jacoco verde | `./gradlew --continue --rerun-tasks test webTest integrationTest contractTest sagaTest jacocoTestCoverageVerification` → BUILD SUCCESSFUL; 1193+1406+3282+95+8 pruebas, 0 fallos (`evidencia/cierre-t2-gradle-pruebas.txt`) | HECHO |
+| H3.S4.M6 | Gate frontend | install inmutable, lint, typecheck, test:front y flutter test exit 0 | `cierre-t2-frontend.sh` → «FALLOS: ninguno» (`evidencia/cierre-t2-frontend.txt`) | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
