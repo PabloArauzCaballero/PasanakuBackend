@@ -71,12 +71,12 @@ testBarrido, check) verde; `sql/aplicar.sql` ×2 exit 0; `ci_pasos.sh` 15/15; `g
 ### H1.S2 — Implementación
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `ObligacionRepositorio.pasarAMoraLasVencidas` (UPDATE … WHERE estado IN (PENDIENTE,PAGADO_PARCIAL) AND gracia < hoy … RETURNING) + `MoraDeCuotasVencidas` (bitácora + outbox) + llamada en `CU21AbrirCuotaDelPeriodo.procesar` | Compila y el test de M1 pasa | `./gradlew :servicios:aportes:integrationTest --tests '*P16*' --tests '*CU21CuotaDelPeriodo*'` → BUILD SUCCESSFUL | TODO |
+| H1.S2.M1 | `ObligacionRepositorio.pasarAMoraLasVencidas` (UPDATE … WHERE estado IN (PENDIENTE,PAGADO_PARCIAL) AND gracia < hoy … RETURNING) + `MoraDeCuotasVencidas` (bitácora + outbox; `Salida` suma `enMora`) + llamada en `CU21AbrirCuotaDelPeriodo.procesar` | Compila y el test de M1 pasa | `./gradlew :servicios:aportes:integrationTest --tests '*P16*' --tests '*CU21CuotaDelPeriodo*'` → BUILD SUCCESSFUL | HECHO (`evidencia/dirigidos-1.txt`: P16 11/11, CU21CuotaDelPeriodo 5/5) |
 
 ### H1.S3 — Tests de los casos pedidos (tres niveles)
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Casos: todos al día · una impaga · todas impagas · parcial · gracia no vencida (límite) · reintento mismo evento · reapertura con otro event_id · dos aperturas concurrentes · grupo sin turnos/periodo inválido | Todos verdes; cada uno afirma estado, bitácora y eventos `cuota_en_mora` | `./gradlew :servicios:aportes:integrationTest --tests '*P16*'` → BUILD SUCCESSFUL (`evidencia/m-dirigidos.txt`) | TODO |
+| H1.S3.M1 | Casos: todos al día · una impaga · todas impagas · parcial · gracia no vencida (límite) · reintento mismo evento · reapertura con otro event_id · dos aperturas concurrentes · grupo sin turnos/periodo inválido | Todos verdes; cada uno afirma estado, bitácora y eventos `cuota_en_mora` | `./gradlew :servicios:aportes:integrationTest --tests '*P16*'` → BUILD SUCCESSFUL | HECHO (`evidencia/dirigidos-1.txt`, 11 tests, 0 fallos) |
 
 ### H1.S4 — Regresión y gates
 | ID | Microtarea | CA (binario) | DoD | Estado |
