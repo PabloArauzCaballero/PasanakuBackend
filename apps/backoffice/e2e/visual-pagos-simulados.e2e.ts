@@ -1,0 +1,82 @@
+import { expect, test, type Page } from '@playwright/test'
+import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
+
+/**
+ * EJEC-18 · prueba visual de «Cargar pagos simulados» (Operación → Pagos simulados) en 3 viewports × 2 temas,
+ * animaciones off: con pagos (y el resultado de un envío), vacío que orienta, y entorno sin pasarela simulada (404).
+ * **Backend simulado, declarado**: las respuestas se sirven con `page.route` y datos SINTÉTICOS con la forma de
+ * aportes.yaml / grupos.yaml. Prueba diseño, estados y consola; no el comportamiento del servicio (eso lo prueban
+ * `PagosSimuladosWebTest` y `CU100SimularPagosDePasarelaTest`).
+ */
+const VIEWPORTS = [
+  { nombre: 'movil', width: 360, height: 800 },
+  { nombre: 'tablet', width: 768, height: 1024 },
+  { nombre: 'escritorio', width: 1280, height: 900 },
+] as const
+const TEMAS = ['light', 'dark'] as const
+const GRUPO = '0e180000-0000-4000-8000-0000000000a1'
+const PERIODO = '0e180000-0000-4000-8000-0000000000b1'
+const pago = (n: number, estadoAviso: string) => ({
+  pagoId: `0e180000-0000-4000-8000-0000000000c${n}`,
+  obligacionId: `0e180000-0000-4000-8000-0000000000d${n}`,
+  periodoId: PERIODO,
+  monto: { monto: '250.00', moneda: 'BOB' },
+  estadoAviso,
+})
+const PAGOS = { items: [pago(1, 'SIN_AVISO'), pago(2, 'SIN_AVISO'), pago(3, 'PROCESADO')] }
+const GRUPOS = [{ grupoId: GRUPO, nombre: 'Grupo sintético', codigo: 'GRP-E18', estado: 'ACTIVO' }]
+const DIR = '../../.playwright/backoffice/visual/pagos-simulados'
+const json = (page: Page, patron: RegExp, cuerpo: unknown, status = 200) =>
+  page.route(patron, (r) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(cuerpo) }))
+
+async function abrir(page: Page, v: (typeof VIEWPORTS)[number], tema: (typeof TEMAS)[number]): Promise<string[]> {
+  const errores: string[] = []
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/40[0-9]|50[0-9]|Failed to load resource/.test(m.text())) errores.push(m.text())
+  })
+  await page.setViewportSize({ width: v.width, height: v.height })
+  await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
+  await json(page, /\/grupos\/backoffice(\?|$)/, GRUPOS)
+  await iniciarSesionDePrueba(page, ['ADMIN_PLATAFORMA'])
+  await navegarSinRecargar(page, `/operacion/pagos-simulados?grupo=${GRUPO}`)
+  return errores
+}
+
+for (const v of VIEWPORTS) {
+  for (const tema of TEMAS) {
+    test(`con pagos y resultado del envío — ${v.nombre} × ${tema}`, async ({ page }) => {
+      await json(page, new RegExp(`/qr/simulador/grupos/${GRUPO}/pagos$`), PAGOS)
+      await json(page, new RegExp(`/qr/simulador/grupos/${GRUPO}/avisos-de-pago$`), {
+        resultados: [
+          { pagoId: PAGOS.items[0].pagoId, estado: 'PROCESADO' },
+          { pagoId: PAGOS.items[1].pagoId, estado: 'DUPLICADO' },
+        ],
+      })
+      const errores = await abrir(page, v, tema)
+      await expect(page.getByText('Entorno de prueba: pagos simulados.')).toBeVisible()
+      await expect(page.getByText('Esperando aviso').first()).toBeVisible()
+      await page.screenshot({ path: `${DIR}/con-pagos.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
+      await page.getByRole('button', { name: 'Simular todos los pendientes' }).click()
+      await expect(page.getByText('Ya estaba confirmado (no se duplicó)')).toBeVisible()
+      await page.screenshot({ path: `${DIR}/resultado.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
+      expect(errores, 'consola sin errores inesperados').toEqual([])
+    })
+
+    test(`vacío que orienta — ${v.nombre} × ${tema}`, async ({ page }) => {
+      await json(page, new RegExp(`/qr/simulador/grupos/${GRUPO}/pagos$`), { items: [] })
+      const errores = await abrir(page, v, tema)
+      await expect(page.getByText('Este grupo no tiene pagos esperando a la pasarela simulada.').first()).toBeVisible()
+      await page.screenshot({ path: `${DIR}/vacio.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
+      expect(errores, 'consola sin errores inesperados').toEqual([])
+    })
+
+    test(`entorno sin pasarela simulada (404) — ${v.nombre} × ${tema}`, async ({ page }) => {
+      await json(page, new RegExp(`/qr/simulador/grupos/${GRUPO}/pagos$`), { codigo: 'AP-GEN-404', mensaje: 'no encontrado', trazaId: 'tz-e18' }, 404)
+      const errores = await abrir(page, v, tema)
+      await expect(page.getByText('Este entorno no tiene pasarela simulada')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Simular todos los pendientes' })).toHaveCount(0)
+      await page.screenshot({ path: `${DIR}/no-disponible.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
+      expect(errores, 'consola sin errores inesperados').toEqual([])
+    })
+  }
+}

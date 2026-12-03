@@ -35,6 +35,7 @@
 | H1.S1.M4 | `PasarelaSimuladaPerfilTest` cubre los controladores y el caso de uso nuevos | production/staging/sin perfil/modo real → ningún bean | `./gradlew :servicios:aportes:test --tests '*PasarelaSimuladaPerfil*'` verde | HECHO (`evidencia/H1-S1-M4-perfil.txt`) |
 | H1.S1.M5 | Derivados regenerados por generador (postman, catálogo de operaciones, inventario, clientes Dart/TS) | `ci_pasos.sh` pasos de contratos sin divergencia | `bash evidencia/ci_pasos.sh` 15/15 | HECHO (`evidencia/H4-S1-M2-ci-pasos.txt`, pasos de contratos exit 0) |
 | H1.S1.M6 | (EJEC-18b) Prueba HTTP del 404: con perfil `production` las 5 rutas `/qr/simulador/**` responden 404 por MockMvc (no solo «no hay bean») | las 5 rutas → 404 | `./gradlew :servicios:aportes:webTest --tests '*PasarelaSimuladaEnProduccionWebTest*'` verde | EN CURSO |
+| H1.S1.M7 | (EJEC-18b, PRODUCT_BUG hallado por testBarrido) `PagosSimuladosRepositorio.TOPE = 500` viola `sin-umbral-literal`: renombrar a `FILAS` (tope de filas = `maxItems` del contrato, patrón de `ConsultarGruposDeBackoffice.FILAS`) | `BarridoTest` verde | `./gradlew :servicios:aportes:testBarrido` verde | EN CURSO |
 
 ## H2 — App móvil: «Simular pago recibido»
 **CA:** Dado un pago cuya orden está en la pasarela simulada, cuando la persona ve el aporte registrado, entonces ve el rótulo de entorno de prueba y el botón; al tocarlo ve el estado releído del servidor. Si el servidor responde 404 (prod), no aparece nada.
@@ -56,7 +57,7 @@
 |---|---|---|---|---|
 | H3.S1.M1 | Dominio TS (httpResource + POST) contra el cliente generado | spec contra HTTP simulado del contrato | `yarn --cwd apps/backoffice vitest run src/app/rutas/operacion/pagos-simulados` verde | HECHO (`evidencia/H3-S1-M2-spec.txt`, 126/126) |
 | H3.S1.M2 | Pantalla + ruta `operacion/pagos-simulados` con `requierePermiso('ADMIN_PLATAFORMA')` | spec: 4 estados + selección + doble clic bloqueado | mismo comando | HECHO (`evidencia/H3-S1-M2-spec.txt` 7 casos de la pantalla; `H3-lint-backoffice.txt` TODO OK) |
-| H3.S1.M3 | Capturas 360/768/1280 claro/oscuro | archivos en `evidencia/`, mirados | playwright script | TODO |
+| H3.S1.M3 | Capturas 360/768/1280 claro/oscuro | archivos en `evidencia/`, mirados | playwright script | EN CURSO (EJEC-18b: `apps/backoffice/e2e/visual-pagos-simulados.e2e.ts`, backend simulado declarado) |
 
 ## H4 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
