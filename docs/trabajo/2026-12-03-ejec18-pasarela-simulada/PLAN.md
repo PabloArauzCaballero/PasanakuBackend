@@ -86,7 +86,7 @@ capturas 360/768/1280 claro/oscuro con y sin simulador, miradas · `ci_pasos.sh`
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H5.S1.M1 | Spec R18-01 (el de la revisora, invertido): sonda 404 ⇒ sin enlace; sonda 200 ⇒ enlace; sonda 500 ⇒ sin enlace | ROJO contra el código actual | `npx vitest run …/rev18-enlace-simulador.spec.ts` con fallas | HECHO (`evidencia/H5-S1-M1-spec-rojo.txt`: 3 failed | 1 passed, «Expected one matching request … found none») |
-| H5.S1.M2 | `simuladorDisponible(grupoId)` (sonda sobre la consulta existente) + el enlace del detalle depende de ella | el spec de M1 en VERDE | mismo comando, 0 fallas | TODO |
+| H5.S1.M2 | Sonda sobre la consulta existente (`pagosSimuladosDelGrupo` en el detalle; `crearSondaDelSimulador` para la guarda) + el enlace del detalle depende de ella | el spec de M1 en VERDE | mismo comando, 0 fallas | HECHO (`evidencia/H5-S1-M2-spec-verde.txt` 4/4) |
 | H5.S1.M3 | `canMatch` de `pagos-simulados` con la sonda + ruta hermana «no encontrado» (sin rótulo de prueba) | spec de rutas: prod ⇒ «no encontrado»; TEST ⇒ pantalla; sin permiso ⇒ tablero. Rojo antes, verde después | `npx vitest run …/operacion.routes.spec.ts` | TODO |
 | H5.S1.M4 | Bajas baratas del front: R18-04 (el vacío menciona el reinicio de aportes en TEST) y R18-03 (DUPLICADO dice «ya tenía aviso», no «ya estaba confirmado») | spec de textos de la pantalla verde | `npx vitest run …/pagos-simulados` | TODO |
 | H5.S1.M5 | `yarn lint` + `yarn test:front` | TODO OK / 0 fallas | `yarn lint`, `yarn test:front` | TODO |

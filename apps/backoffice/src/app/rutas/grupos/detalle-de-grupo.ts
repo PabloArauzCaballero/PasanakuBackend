@@ -9,6 +9,7 @@ import { Icono } from '@aportaya/ui/icono/icono'
 import { SeccionClaveValor, type ClaveValor } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
 import { ExplicadorDeVista } from '../../nucleo/explicador-de-vista'
 import { Sesion } from '../../nucleo/sesion'
+import { pagosSimuladosDelGrupo } from '../operacion/pagos-simulados/dominio/pagos-simulados'
 import { grupoDeBackoffice } from './dominio/consulta-de-grupos'
 import { tonoDeGrupo } from './listado-de-grupos'
 import { textosGrupos } from './textos'
@@ -26,7 +27,7 @@ import { textosGrupos } from './textos'
       <ap-cabecera-de-pagina [titulo]="titulo()" [descripcion]="t.detalleProposito" />
       <a class="volver" routerLink="/grupos"><ap-icono nombre="flechaIzquierda" tamano="s4" />{{ t.volver }}</a>
       @if (puedeSimular()) {
-        <!-- EJEC-18 · fuera de los entornos de prueba la pantalla de destino lo dice (el servidor responde 404). -->
+        <!-- EJEC-18c · R18-01: solo si el servidor tiene el simulador (la sonda respondió 200); en producción no existe. -->
         <a class="volver" routerLink="/operacion/pagos-simulados" [queryParams]="{ grupo: grupoId() }"><ap-icono nombre="qr" tamano="s4" />{{ t.cargarPagosSimulados }}</a>
       }
       <ap-estado-de-pantalla [recurso]="detalle" [mensajeVacio]="t.sinCupos" [etiquetaDeCarga]="t.cargandoDetalle" (reintentar)="detalle.reload()">
@@ -78,7 +79,9 @@ export class DetalleDeGrupo {
 
   protected readonly detalle = grupoDeBackoffice(this.grupoId)
   private readonly sesion = inject(Sesion)
-  protected readonly puedeSimular = computed(() => this.sesion.puede('ADMIN_PLATAFORMA'))
+  /** R18-01 · solo ADMIN_PLATAFORMA sondea, y el enlace aparece solo si el servidor respondió 200 (perfil local/test). */
+  private readonly sondaDelSimulador = pagosSimuladosDelGrupo(computed(() => (this.sesion.puede('ADMIN_PLATAFORMA') ? this.grupoId() : '')))
+  protected readonly puedeSimular = computed(() => this.sondaDelSimulador.hasValue())
   private readonly grupo = computed(() => (this.detalle.hasValue() ? this.detalle.value()?.grupo : undefined))
   protected readonly titulo = computed(() => this.grupo()?.nombre ?? this.t.titulo)
 
