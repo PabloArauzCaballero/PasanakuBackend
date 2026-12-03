@@ -1,0 +1,8 @@
+$ flutter test test/widget/cuerpo_con_pie_test.dart test/widget/casilla_en_tarjeta_test.dart  (paquete, con el arreglo)
+00:01 +7: All tests passed!
+rc=0
+
+Contraprueba (código anterior restaurado temporalmente con git stash / git show):
+- cuerpo_con_pie_test con la molécula ListView anterior: `Found 0 widgets with text "Bs 150"` → `+4 -1: Some tests failed.`
+- casilla_en_tarjeta_test sin el Material transparente: `ListTile background color or ink splashes may be invisible.` → `+0 -2: Some tests failed.`
+- retiro con pantalla_retiro.dart de HEAD (4c0f7770f): la misma aserción de tinta → PRODUCT_BUG preexistente.

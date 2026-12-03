@@ -22,4 +22,19 @@ class RetiroDeOperaciones {
         return ResponseEntity.status(HttpStatus.GONE)
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
+
+    /** AP-CU11-16 · la orden de retiro no existe (o la politica de fila no la deja ver): 404 del contrato 1.6.0. */
+    @ExceptionHandler(bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro.RetiroNoEncontrado.class)
+    ResponseEntity<ErrorApi> retiroNoEncontrado(
+            bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro.RetiroNoEncontrado e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
+    /** AP-CU11-17 · H10: la sesion no es de operador; 403 antes de tocar la base. */
+    @ExceptionHandler(bo.aportaya.nucleofinanciero.aplicacion.ActoDeOperador.SoloOperador.class)
+    ResponseEntity<ErrorApi> soloOperador(bo.aportaya.nucleofinanciero.aplicacion.ActoDeOperador.SoloOperador e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
 }

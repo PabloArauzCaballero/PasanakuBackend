@@ -1,0 +1,18 @@
+# Configuración de gitleaks: las reglas por defecto, más una excepción acotada.
+#
+# Las salidas de recorridos y pruebas de docs/trabajo/**/evidencia registran la cabecera
+# `Idempotency-Key=<UUID>` de cada operación de dinero (regla 91.1.4). El UUID es una clave de
+# idempotencia generada por el cliente, no un secreto: no autentica nada ni se puede reusar
+# contra otra operación. La regla generic-api-key la confunde con una clave de API (676 hallazgos
+# en EJEC-8, PR #573; 65 en EJEC-12; otros en ejec3/5/8/12, rev* y auditorías).
+# La excepción exige el nombre de la cabecera Y un UUID completo: cualquier otro valor que
+# parezca secreto sigue saltando.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Idempotency-Key con UUID en evidencias de recorridos (no es secreto)"
+regexTarget = "match"
+regexes = [
+  '''Idempotency-Key[=:]\s*"?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}''',
+]

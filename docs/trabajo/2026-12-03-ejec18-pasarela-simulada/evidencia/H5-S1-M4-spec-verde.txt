@@ -1,0 +1,29 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [5.030 seconds] - 2026-12-03T05:43:54.824Z
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 /home/user/ej18c/apps/backoffice
+
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > correcto: rótulo de prueba siempre; elegir grupo lista el primer periodo; «todos» manda alcance TODOS y muestra el resultado 159ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > límite: la selección manda SELECCION con los ids como arreglo; repetir muestra DUPLICADO como «no se duplicó» 56ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > vacío: grupo sin pagos con orden simulada se explica y no hay acciones 34ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > inválido: 404 (entorno sin pasarela simulada) ⇒ lo dice y no ofrece acciones, sin el crudo 28ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > inválido: 422 del lote ⇒ texto propio y accionable, sin el crudo del servidor 38ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > sin permiso: sin ADMIN_PLATAFORMA no hay selector ni acciones, solo la explicación (el 403 del servidor es la barrera) 9ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > correcto: con ?grupo= (enlace desde el detalle del grupo) llega preelegido y pide sus pagos sin tocar nada 35ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > producción (404): la ruta lleva a «no encontrado», sin rótulo de prueba 28ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > producción sin grupo en la URL: sondea con el UUID nulo y también lleva a «no encontrado» 13ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > TEST (200): la ruta monta la pantalla del simulador 16ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > sin ADMIN_PLATAFORMA: al tablero, sin preguntar al simulador 7ms
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  05:43:55
+   Duration  1.31s (transform 197ms, setup 209ms, import 235ms, tests 424ms, environment 335ms)
+
+EXIT=0

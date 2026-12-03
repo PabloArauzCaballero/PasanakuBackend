@@ -74,6 +74,57 @@
             "moneda": "BOB"
           }
         },
+        "totalesPorMoneda": [
+          {
+            "moneda": "BOB",
+            "totales": {
+              "principalSuscrito": {
+                "monto": "10000.00",
+                "moneda": "BOB"
+              },
+              "principalDevuelto": {
+                "monto": "0.00",
+                "moneda": "BOB"
+              },
+              "interes": {
+                "monto": "0.00",
+                "moneda": "BOB"
+              },
+              "impuesto": {
+                "monto": "0.00",
+                "moneda": "BOB"
+              },
+              "comision": {
+                "monto": "0.00",
+                "moneda": "BOB"
+              },
+              "perdidaRealizada": {
+                "monto": "0.00",
+                "moneda": "BOB"
+              },
+              "netoAcreditado": {
+                "monto": "0.00",
+                "moneda": "BOB"
+              }
+            },
+            "debitadoSegunComprobantes": {
+              "monto": "10000.00",
+              "moneda": "BOB"
+            },
+            "debitadoEnLibro": {
+              "monto": "10000.00",
+              "moneda": "BOB"
+            },
+            "acreditadoSegunComprobantes": {
+              "monto": "0.00",
+              "moneda": "BOB"
+            },
+            "acreditadoEnLibro": {
+              "monto": "0.00",
+              "moneda": "BOB"
+            }
+          }
+        ],
         "conciliacion": {
           "debitadoSegunComprobantes": {
             "monto": "10000.00",
@@ -137,6 +188,7 @@
             "moneda": "BOB"
           }
         },
+        "totalesPorMoneda": [],
         "conciliacion": {
           "debitadoSegunComprobantes": {
             "monto": "0.00",
@@ -234,6 +286,57 @@
             "moneda": "BOB"
           }
         },
+        "totalesPorMoneda": [
+          {
+            "moneda": "BOB",
+            "totales": {
+              "principalSuscrito": {
+                "monto": "10000.00",
+                "moneda": "BOB"
+              },
+              "principalDevuelto": {
+                "monto": "0.00",
+                "moneda": "BOB"
+              },
+              "interes": {
+                "monto": "0.00",
+                "moneda": "BOB"
+              },
+              "impuesto": {
+                "monto": "0.00",
+                "moneda": "BOB"
+              },
+              "comision": {
+                "monto": "0.00",
+                "moneda": "BOB"
+              },
+              "perdidaRealizada": {
+                "monto": "0.00",
+                "moneda": "BOB"
+              },
+              "netoAcreditado": {
+                "monto": "0.00",
+                "moneda": "BOB"
+              }
+            },
+            "debitadoSegunComprobantes": {
+              "monto": "10000.00",
+              "moneda": "BOB"
+            },
+            "debitadoEnLibro": {
+              "monto": "10000.00",
+              "moneda": "BOB"
+            },
+            "acreditadoSegunComprobantes": {
+              "monto": "0.00",
+              "moneda": "BOB"
+            },
+            "acreditadoEnLibro": {
+              "monto": "0.00",
+              "moneda": "BOB"
+            }
+          }
+        ],
         "conciliacion": {
           "debitadoSegunComprobantes": {
             "monto": "10000.00",

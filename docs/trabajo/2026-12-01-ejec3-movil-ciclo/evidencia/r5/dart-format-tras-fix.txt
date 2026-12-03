@@ -1,0 +1,3 @@
+   We strongly recommend running the flutter tool without superuser privileges.
+Formatted 710 files (0 changed) in 1.86 seconds.
+rc=0

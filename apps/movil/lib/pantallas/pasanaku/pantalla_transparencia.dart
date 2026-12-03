@@ -32,7 +32,9 @@ class PantallaTransparencia extends ConsumerWidget {
         titulo: TextosPasanaku.tituloTransparencia,
         cuerpo: SafeArea(
           top: false,
-          child: Padding(
+          // UX-M-14: el desplazamiento envuelve todos los estados, no solo el
+          // resultado: al 200 % el vacío desbordaba 124 px a 360.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(Espacio.s4),
             child: EstadoDePantalla<SalidaVerificacionCadena>(
               valor: verificacion,
@@ -61,49 +63,48 @@ class _Resultado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fallido = v.componenteFallido;
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const IntroDePantalla(
-            icono: IconosDeMarca.custodia,
-            titulo: TextosDeVerificacionDelGrupo.transparenciaTitulo,
-            explicacion: TextosDeVerificacionDelGrupo.transparenciaExplicacion,
+    // Sin desplazamiento propio: lo pone la pantalla, para todos los estados.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const IntroDePantalla(
+          icono: IconosDeMarca.custodia,
+          titulo: TextosDeVerificacionDelGrupo.transparenciaTitulo,
+          explicacion: TextosDeVerificacionDelGrupo.transparenciaExplicacion,
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ChipEstado(
+            texto: v.integra
+                ? TextosPasanaku.cadenaVerificada
+                : TextosPasanaku.cadenaRota,
+            tono: v.integra ? Tono.ok : Tono.error,
+            icono: v.integra ? Icons.verified : Icons.error_outline,
           ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: ChipEstado(
-              texto: v.integra
-                  ? TextosPasanaku.cadenaVerificada
-                  : TextosPasanaku.cadenaRota,
-              tono: v.integra ? Tono.ok : Tono.error,
-              icono: v.integra ? Icons.verified : Icons.error_outline,
-            ),
-          ),
-          const SizedBox(height: Espacio.s4),
-          Tarjeta(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+        ),
+        const SizedBox(height: Espacio.s4),
+        Tarjeta(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilaDeDato(
+                etiqueta: TextosDeVerificacionDelGrupo.bloquesVerificados,
+                valor: '${v.bloquesVerificados}',
+              ),
+              if (!v.integra && v.primerBloqueFallido != null)
                 FilaDeDato(
-                  etiqueta: TextosDeVerificacionDelGrupo.bloquesVerificados,
-                  valor: '${v.bloquesVerificados}',
-                ),
-                if (!v.integra && v.primerBloqueFallido != null)
-                  FilaDeDato(
-                    etiqueta: TextosDeVerificacionDelGrupo.fallaEn,
-                    valor: TextosDeVerificacionDelGrupo.desdeBloque(
-                      v.primerBloqueFallido!,
-                      TextosDeVerificacionDelGrupo.componente(
-                        fallido?.name ?? '',
-                      ),
+                  etiqueta: TextosDeVerificacionDelGrupo.fallaEn,
+                  valor: TextosDeVerificacionDelGrupo.desdeBloque(
+                    v.primerBloqueFallido!,
+                    TextosDeVerificacionDelGrupo.componente(
+                      fallido?.name ?? '',
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

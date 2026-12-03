@@ -42,6 +42,7 @@ class CU21ZonaHorariaTest extends BaseDeAportes {
                 new ObligacionRepositorio(),
                 new PagoRepositorio(),
                 new Outbox("aportes"),
+                BaseDeCalendario.mora(Reloj.fijo(instante)),
                 Reloj.fijo(instante));
     }
 

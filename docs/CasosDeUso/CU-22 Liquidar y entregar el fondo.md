@@ -140,7 +140,7 @@ Un código retirado queda retirado: no se reusa.
 
 ## Restricciones aplicables
 
-`R-GRP-01` · `R-GRP-02` · `R-DES-03` · `R-DES-04` · `R-DES-05` · `R-DES-06` · `R-DES-07`
+`R-GRP-01` · `R-GRP-02` · `R-DES-03` · `R-DES-04` · `R-DES-05` · `R-DES-06` · `R-DES-09`
 
 - `R-GRP-01` · **una entrega por turno**: dos entregas del mismo turno es pagar dos veces el mismo premio.
 - `R-GRP-02` · **el neto es la bolsa menos las deducciones, y nunca negativo** (`ck_entrega_neto`,
@@ -176,6 +176,42 @@ Y la base sigue rechazando una segunda entrega del turno (R-GRP-01)
 Dado un pozo de Bs 6.000 con Bs 5.000 confirmados y nadie que cubra el faltante
 Cuando se fondea el turno
 Entonces la entrega queda BLOQUEADA con el pozo completo como principal y Bs 1.000 de deuda conservada
+
+# Lo que ve el beneficiario, el refondeo y el segundo factor de quien autoriza (EJEC10)
+Dado un beneficiario con su entrega de Bs 6.000 programada y su cuenta destino verificada
+Cuando consulta su cobro en el grupo
+Entonces ve el estado, el bruto, las deducciones, el neto, la moneda y la fecha prevista
+Y su cuenta aparece solo enmascarada
+Y la lectura queda registrada a su nombre
+
+Dado otro integrante del mismo grupo
+Cuando consulta su cobro
+Entonces no ve la entrega ni la cuenta del beneficiario
+
+Dada una persona que no integra el grupo
+Cuando consulta su cobro en ese grupo
+Entonces se rechaza con AP-CU22-19 y no se lee nada
+
+Dado un turno fondeado con faltante
+Cuando se repite el pedido de fondeo
+Entonces las cifras no se reescriben y la entrega sigue bloqueada
+
+Dado un turno bloqueado al que ya le llegaron los aportes que faltaban
+Cuando un operador pide el refondeo
+Entonces la entrega se destraba con el pozo completo
+Y queda registrado quién lo pidió
+
+Dada una entrega ya autorizada
+Cuando se pide el refondeo
+Entonces se rechaza con AP-CU22-17 y el monto autorizado no cambia
+
+Dada una entrega fondeada
+Cuando Riesgos la autoriza con su segundo factor
+Entonces queda AUTORIZADA y ese segundo factor ya no sirve otra vez
+
+Dada una entrega fondeada y vencida la convivencia del segundo factor
+Cuando Riesgos la autoriza sin segundo factor
+Entonces se rechaza con AP-CU22-13 y la entrega sigue PROGRAMADA
 ```
 
 ## Ver también

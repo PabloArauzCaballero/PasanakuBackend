@@ -4,7 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import bo.aportaya.aportes.aplicacion.CU100EmitirAvisoDePagoSimulado;
+import bo.aportaya.aportes.aplicacion.CU100SimularPagosDePasarela;
+import bo.aportaya.aportes.aplicacion.PertenenciaDelParticipante;
+import bo.aportaya.aportes.dominio.PasarelaDePagos;
+import bo.aportaya.aportes.infraestructura.PagosSimuladosRepositorio;
 import bo.aportaya.aportes.web.PasarelaSimuladaController;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,8 +23,21 @@ class PasarelaSimuladaPerfilTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withBean(CU100EmitirAvisoDePagoSimulado.class, () -> mock(CU100EmitirAvisoDePagoSimulado.class))
+            .withBean(CU100SimularPagosDePasarela.class, () -> mock(CU100SimularPagosDePasarela.class))
             .withBean(SesionDeLaPeticion.class, () -> mock(SesionDeLaPeticion.class))
             .withUserConfiguration(PasarelaSimuladaController.class);
+
+    /**
+     * EJEC-18 · el caso de uso de los botones (app y backoffice) tampoco existe fuera de local/test: sin el, aunque
+     * alguien registrara otro controlador, no habria con que avisar.
+     */
+    private final ApplicationContextRunner casoDeUso = new ApplicationContextRunner()
+            .withBean(Datos.class, () -> mock(Datos.class))
+            .withBean(PagosSimuladosRepositorio.class, () -> mock(PagosSimuladosRepositorio.class))
+            .withBean(PasarelaDePagos.class, () -> mock(PasarelaDePagos.class))
+            .withBean(CU100EmitirAvisoDePagoSimulado.class, () -> mock(CU100EmitirAvisoDePagoSimulado.class))
+            .withBean(PertenenciaDelParticipante.class, () -> mock(PertenenciaDelParticipante.class))
+            .withUserConfiguration(CU100SimularPagosDePasarela.class);
 
     @Test
     @DisplayName("correcto: local y test con modo simulada (o sin modo) registran el controlador")
@@ -46,5 +64,26 @@ class PasarelaSimuladaPerfilTest {
     void noExisteConModoReal() {
         runner.withPropertyValues("spring.profiles.active=local", "aportaya.aportes.pasarela.modo=real")
                 .run(ctx -> assertThat(ctx).doesNotHaveBean(PasarelaSimuladaController.class));
+    }
+
+    @Test
+    @DisplayName("EJEC-18 correcto: en test con modo simulada existe el caso de uso de los botones")
+    void casoDeUsoEnTest() {
+        casoDeUso.withPropertyValues("spring.profiles.active=test").run(ctx -> assertThat(ctx)
+                .hasSingleBean(CU100SimularPagosDePasarela.class));
+    }
+
+    @Test
+    @DisplayName(
+            "EJEC-18 invalido: production, staging, sin perfil o modo real -> el caso de uso de los botones no existe")
+    void casoDeUsoNoExisteFueraDeLocalNiTest() {
+        for (String perfil : new String[] {"production", "staging"}) {
+            casoDeUso.withPropertyValues("spring.profiles.active=" + perfil).run(ctx -> assertThat(ctx)
+                    .doesNotHaveBean(CU100SimularPagosDePasarela.class));
+        }
+        casoDeUso.run(ctx -> assertThat(ctx).doesNotHaveBean(CU100SimularPagosDePasarela.class));
+        casoDeUso
+                .withPropertyValues("spring.profiles.active=local", "aportaya.aportes.pasarela.modo=real")
+                .run(ctx -> assertThat(ctx).doesNotHaveBean(CU100SimularPagosDePasarela.class));
     }
 }

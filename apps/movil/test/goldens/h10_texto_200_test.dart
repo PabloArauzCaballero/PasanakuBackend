@@ -42,7 +42,9 @@ void main() {
     await asentar(tester);
 
     comprobarEscala200(tester);
-    expect(find.text('Ingresar'), findsOneWidget);
+    // UX-M-14 (H12.S3.M4): al 200 % el pie entra al final del desplazamiento, así
+    // que «Ingresar» existe pero se alcanza desplazando (se comprueba abajo).
+    expect(find.text('Ingresar', skipOffstage: false), findsOneWidget);
     expect(find.text('Mínimo 8 caracteres'), findsOneWidget);
     await expectLater(
       find.byType(PantallaDeSesion),
@@ -53,14 +55,18 @@ void main() {
       alignment: 0.3,
       duration: Duration.zero,
     );
-    await tester.drag(find.byType(ListView).first, const Offset(0, 48));
-    await tester.drag(find.byType(ListView).first, const Offset(0, -32));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 48));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -32));
     await tester.pumpAndSettle();
     comprobarEscala200(tester);
     await expectLater(
       find.byType(PantallaDeSesion),
       matchesGoldenFile('$_evidencia/ingreso-360-200-desplazado.png'),
     );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -4000));
+    await tester.pumpAndSettle();
+    expect(find.text('Ingresar').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('alta · sistema al 200 %', (tester) async {

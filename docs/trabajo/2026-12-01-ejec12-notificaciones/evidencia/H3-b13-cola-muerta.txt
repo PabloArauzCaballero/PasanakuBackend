@@ -1,0 +1,14 @@
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaKafkaTest*"   (ANTES: ConfiguracionMensajeria de HEAD, broker real)
+tests="2" failures="2"
+elMensajeFallidoLlegaALaColaMuerta: Expected size: 1 but was: 0 in: []   (la DLT queda vacia: el mensaje se descarto)
+loIlegibleNoSeReintenta:            Expected size: 1 but was: 0 in: []
+
+# 2a corrida: TEST_BUG del arnes (ApplicationContextRunner sin ApplicationConversionService):
+Caused by: ... Error creating bean with name 'manejadorDeErroresKafka' ... Failed to convert value of type 'java.lang.String' to required type 'java.time.Duration'
+-> se registra ApplicationConversionService en el runner (lo que SpringApplication hace en cada servicio).
+
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaKafkaTest*" --tests "*TrazaKafka*"   (DESPUES)
+exit=0
+ColaMuertaKafkaTest         tests="2" failures="0" errors="0"
+InterceptorDeTrazaKafkaTest tests="2" failures="0" errors="0"
+TrazaKafkaTest              tests="1" failures="0" errors="0"

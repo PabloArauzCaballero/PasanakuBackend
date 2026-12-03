@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:crypto/crypto.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 
 import 'calidad_de_captura.dart' as calidad;
 import 'capturas_del_expediente.dart';
@@ -34,7 +33,9 @@ Future<EvaluacionDeCaptura> evaluarCapturaDesdeArchivo(
   String ruta, {
   required bool recortadaAlCarnet,
 }) async {
-  final bytes = await File(ruta).readAsBytes();
+  // `XFile` y no `File`: en la web la cámara y la galería devuelven una URL `blob:`
+  // y `dart:io` lanza `Unsupported operation` (la captura quedaba girando, EJEC-3x).
+  final bytes = await XFile(ruta).readAsBytes();
   final dimensiones = await calidad.medir(bytes);
   final motivo = calidad.evaluarCalidad(
     ancho: dimensiones.ancho,

@@ -14,8 +14,8 @@ import '../comun.dart';
 /// Hallazgo del carril H (prueba en emulador): «Crear grupo» no se habilitaba nunca,
 /// porque `completo` exigía una fecha de inicio que el formulario no pregunta y que solo
 /// se completaba al apretar el propio botón. Estas pruebas fijan que con nombre y monto
-/// el botón se habilita, que envía una sola petición con la fecha por omisión, y que sin
-/// monto sigue apagado.
+/// el botón se habilita (la fecha ya viene elegida con el valor sugerido, UX-M-03), que
+/// envía una sola petición, y que sin monto sigue apagado.
 void main() {
   Boton boton(WidgetTester tester) =>
       tester.widget<Boton>(find.widgetWithText(Boton, 'Crear grupo'));

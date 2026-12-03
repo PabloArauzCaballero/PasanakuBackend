@@ -34,6 +34,35 @@ class CU127Test extends BaseDeAnalisis {
 
     @Test
     @DisplayName(
+            "Dada una posicion de fondo en USD · Cuando se estima la comision · Entonces los precios por cuota llevan la moneda de la posicion")
+    void preciosEnLaMonedaDeLaPosicion() {
+        conSaldo("20000.00");
+        UUID posicion = fondo("11000.00", "110.000000");
+        // Fixtura: el fondo y la posicion pasan a USD antes de publicar, asi el valor de cuota es USD (R7-23).
+        dslFixtura.execute("update inversiones.producto_inversion set moneda = 'USD' where codigo = ?", productoFondo);
+        dslFixtura.execute("update inversiones.posicion_inversion set moneda = 'USD' where id = ?", posicion);
+        publicar("112.000000");
+
+        var v = cu127.estimar(posicion, ctx);
+
+        assertThat(v.moneda()).isEqualTo("USD");
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una posicion de fondo en USD y un valor de cuota publicado en BOB · Cuando se estima la comision · Entonces AP-CU127-02: no se estima con un precio en otra moneda")
+    void valorEnOtraMonedaNoEstima() {
+        conSaldo("20000.00");
+        UUID posicion = fondo("11000.00", "110.000000");
+        publicar("112.000000"); // el fondo es BOB: el valor queda en BOB
+        dslFixtura.execute("update inversiones.posicion_inversion set moneda = 'USD' where id = ?", posicion);
+
+        assertThatThrownBy(() -> cu127.estimar(posicion, ctx))
+                .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU127-02"));
+    }
+
+    @Test
+    @DisplayName(
             "Dado el ejemplo sintetico del plan: 100 cuotas, marca 110, valor 112 y 10 % · Cuando se estima · Entonces la base elegible es Bs 200,00, la comision Bs 20,00 y la cuota neta 111,80")
     void ejemploDelPlan() {
         conSaldo("20000.00");

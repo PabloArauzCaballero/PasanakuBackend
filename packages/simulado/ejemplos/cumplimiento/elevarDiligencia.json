@@ -16,6 +16,7 @@
           {
             "concepto": "concepto",
             "monto": "15000.00",
+            "moneda": "BOB",
             "ventana": "ventana"
           }
         ]
@@ -42,6 +43,7 @@
           {
             "concepto": "concepto",
             "monto": "15000.00",
+            "moneda": "BOB",
             "ventana": "ventana"
           }
         ]
@@ -59,6 +61,7 @@
           {
             "concepto": "concepto",
             "monto": "15000.00",
+            "moneda": "BOB",
             "ventana": "ventana"
           }
         ]
