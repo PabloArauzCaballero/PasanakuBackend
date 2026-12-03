@@ -62,7 +62,7 @@ Hipótesis descartadas: `generacionDeSesionProvider` reinicia el alta → no, co
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | `VerificacionCorreoException` conserva código y campo | Un 422 AP-CU01-03 campo correo se reconoce como «cuenta existente» | test unitario → verde | TODO |
+| H3.S1.M1 | `VerificacionCorreoException` conserva código y campo | Un 422 AP-CU01-03 campo correo se reconoce como «cuenta existente» | `flutter test test/identidad/retomar_alta_test.dart` → verde | HECHO (`evidencia/06-H3S1M1-excepcion.txt` `+34: All tests passed!`, incluye re-correr vigilante tras ajuste de lint) |
 | H3.S1.M2 | Paso «retomar» con solo el correo y envío automático; reusa la verificación pendiente | Test H1.S1.M2 verde; un solo pedido de código; doble toque no duplica | `flutter test test/identidad/retomar_solo_correo_test.dart` → verde | TODO |
 | H3.S1.M3 | Correo con cuenta → aviso y botón «Iniciar sesión» | Widget test: aparece el aviso y el botón lleva a `/ingreso` | mismo test → verde | TODO |
 | H3.S1.M4 | Contraseña al final cuando se retomó | Widget test: en el contrato aparece el campo de clave si falta; con clave cargada no | test → verde | TODO |

@@ -76,3 +76,24 @@ class VerificacionGuardada {
     );
   }
 }
+
+/// El rechazo del servidor al pedir o confirmar el código, ya en palabras para la
+/// persona. Conserva el código y el campo para que el alta distinga los casos que
+/// tienen salida propia.
+class VerificacionCorreoException implements Exception {
+  const VerificacionCorreoException(
+    this.mensaje, [
+    this.trazaId,
+    this.codigo,
+    this.campo,
+  ]);
+  final String mensaje;
+  final String? trazaId;
+  final String? codigo;
+  final String? campo;
+
+  /// AP-CU01-03 sobre el correo: ese correo ya tiene una cuenta que no es un alta a
+  /// medias (activa, en revisión, bloqueada…). Lo que corresponde es iniciar
+  /// sesión, no retomar (`SolicitarVerificacionCorreo` en el servidor).
+  bool get cuentaExistente => codigo == 'AP-CU01-03' && campo == 'correo';
+}
