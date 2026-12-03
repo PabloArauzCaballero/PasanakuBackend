@@ -389,3 +389,54 @@ git checkout -q dev
 corre "10a" env BEFORE_SHA=0000000000000000000000000000000000000000 bash "$G"
 corre "10b" env BEFORE_SHA="$BASE_SHA" bash "$G"
 ```
+
+## 12. CI REAL sobre el head nuevo — run 47042278268 (PR #571, event pull_request)
+# https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47042278268
+$ gh api repos/.../actions/runs/47042278268 --jq '[.head_sha,.status,.conclusion]'
+46eaf5515722cad852e1c6cbf801a9cc0fa5833e	completed	success
+$ gh api repos/.../pulls/571 --jq .base.sha   # base.sha CONGELADO del evento (dev ya está adelantado: 74849bee9)
+da44e755c820b4773456c4eb114ea45db50356ff
+$ gh api repos/.../actions/runs/47042278268/jobs --jq '.jobs[]|[.name,.conclusion]'
+Detectar impacto del cambio	success
+La boveda y el esquema no divergen	success
+Base efimera, semillas y permisos	success
+Formato, reglas propias y compilacion	success
+Dependencias, secretos e imagen	success
+Contratos y clientes generados	success
+Dependencias vulnerables (OSV-Scanner)	skipped
+Frontend — Flutter y Angular (ADR-044)	success
+Los cinco corredores	success
+bootJar y docker build, multietapa y sin root	success
+Punta a punta financiero — nucleo-financiero y outbox	skipped
+Punta a punta — solo en main	skipped
+App — goldens (Linux)	skipped
+App — navegación en simulador iOS (macOS)	skipped
+Release iOS (macOS)	skipped
+$ gh api repos/.../actions/jobs/144033513503 --jq '.steps[]|[.name,.conclusion]'   # job 'Detectar impacto del cambio'
+Set up job	success
+Run actions/checkout@v4	success
+Run actions/setup-python@v5	success
+Dependencia del mapa de impacto	success
+Clasificar rutas	success
+Sin capturas nuevas en el repo	success
+Post Run actions/setup-python@v5	success
+Post Run actions/checkout@v4	success
+Complete job	success
+$ gh api repos/.../actions/jobs/144033513503/logs   # checkout y paso del guard (recortado; env de BD de CI omitido)
+HEAD is now at 726fa0805 Merge 46eaf5515722cad852e1c6cbf801a9cc0fa5833e into 74849bee944b1b54d23182ec0e88ac52cc6fcc63
+##[group]Run bash scripts/ci/sin_capturas.sh
+  BASE_REF: dev
+  BEFORE_SHA: cce36e4de208720b059d9490c580731f1c2d270c
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 74849bee944b1b54d23182ec0e88ac52cc6fcc63.
+$ gh api repos/.../actions/runs/47042278268/artifacts
+catalogo-capturas	3887277	false
+clientes-openapi-726fa08055de22c9f13b2ef60326b5169c9eb33e	2556842	false
+trivy-results-726fa08055de22c9f13b2ef60326b5169c9eb33e	24750	false
+backoffice-capturas-726fa08055de22c9f13b2ef60326b5169c9eb33e	116147099	false
+clientes-dart-726fa08055de22c9f13b2ef60326b5169c9eb33e	2556842	false
+sbom-726fa08055de22c9f13b2ef60326b5169c9eb33e	1603695	false
+gitleaks-results.sarif	6792	false
+
+# Resultado: el merge commit 726fa0805 (padres 74849bee9 = punta ACTUAL de dev, 46eaf5515 = punta del PR) se evalúa contra
+# merge-base(HEAD, origin/dev) = 74849bee9, no contra base.sha da44e755c: caso 'dev adelantado respecto de base.sha' en CI real -> success.
+# Run completo: conclusion=success. Peldaño de M4: VERIFIED (ejercitado en CI real + 13 casos locales).
