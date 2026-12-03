@@ -7,8 +7,10 @@ import 'package:aportaya_diseno/atomos/fecha.dart';
 import 'package:aportaya_diseno/moleculas/campo_de_fecha.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/crear_grupo_plan.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_crear_grupo.dart';
+import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
@@ -25,6 +27,7 @@ void main() {
     WidgetTester tester, {
     int estado = 201,
     Map<String, dynamic>? respuesta,
+    List<Override> extra = const [],
   }) async {
     tester.view.physicalSize = const Size(1080, 7000);
     tester.view.devicePixelRatio = 1;
@@ -55,7 +58,9 @@ void main() {
       ),
       data: Matchers.any,
     );
-    await tester.pumpWidget(conApp(const PantallaCrearGrupo(), dio: dio));
+    await tester.pumpWidget(
+      conApp(const PantallaCrearGrupo(), dio: dio, extra: extra),
+    );
     await asentar(tester);
     await tester.pump();
     final campos = find.byType(EditableText);
@@ -247,4 +252,26 @@ void main() {
     );
     expect(find.textContaining('Tu etapa permite aportes'), findsNothing);
   });
+
+  testWidgets(
+    'R3-33: el inicio sugerido sale del reloj de la sesión, no del reloj del sistema',
+    (tester) async {
+      // Una fecha que no puede coincidir con el día en que corre la prueba.
+      final hoy = DateTime(2030, 1, 31, 10);
+      await montar(
+        tester,
+        extra: [relojDeSesionProvider.overrideWithValue(() => hoy)],
+      );
+      final esperado = DateTime(2030, 2, 7);
+      expect(
+        find.textContaining('empieza el ${Fecha.formatearDia(esperado)}'),
+        findsOneWidget,
+      );
+      await crear(tester);
+      expect(
+        cuerpos.single['fechaDeInicio'] as String,
+        startsWith('2030-02-07'),
+      );
+    },
+  );
 }

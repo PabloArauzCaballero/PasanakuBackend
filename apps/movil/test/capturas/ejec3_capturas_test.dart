@@ -279,6 +279,8 @@ void main() {
           dio,
           brillo,
           ancho == '360' ? const Size(360, 2600) : const Size(1280, 1900),
+          // R3-33: la fecha sugerida (hoy + 7) sale del reloj de la sesión, fijo acá.
+          extra: [relojDeSesionProvider.overrideWithValue(() => _ahora)],
         );
         await asentar(t);
         await fotoDeCaptura(

@@ -28,6 +28,7 @@ class PlanDelGrupo extends StatelessWidget {
     required this.onCupos,
     required this.onDiaCobro,
     required this.onInicio,
+    required this.hoy,
     this.errorCupos,
   });
 
@@ -39,9 +40,13 @@ class PlanDelGrupo extends StatelessWidget {
   final ValueChanged<DateTime?> onInicio;
   final String? errorCupos;
 
+  /// El día de hoy según el reloj de la sesión (`relojDeSesionProvider`), no el del
+  /// sistema: con `DateTime.now()` acá la fecha sugerida y el rango del calendario
+  /// cambiaban según el día en que se mirara (R3-33).
+  final DateTime hoy;
+
   @override
   Widget build(BuildContext context) {
-    final hoy = DateTime.now();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

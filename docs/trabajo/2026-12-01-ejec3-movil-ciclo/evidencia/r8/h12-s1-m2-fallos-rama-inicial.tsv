@@ -1,0 +1,73 @@
+test/capturas/continuar_alta_captura_test.dart	login · claro	error
+test/capturas/continuar_alta_captura_test.dart	login · oscuro	error
+test/capturas/continuar_alta_captura_test.dart	paso1-continuar · claro	error
+test/capturas/continuar_alta_captura_test.dart	paso1-continuar · oscuro	error
+test/capturas/ejec3_capturas_test.dart	crear grupo 1280 dark	error
+test/capturas/ejec3_capturas_test.dart	crear grupo 1280 light	error
+test/capturas/ejec3_capturas_test.dart	crear grupo 360 dark	error
+test/capturas/ejec3_capturas_test.dart	crear grupo 360 light	error
+test/capturas/h17_billetera_acciones_test.dart	acciones del saldo · 360 px · texto 1.0x · claro	error
+test/capturas/h17_billetera_acciones_test.dart	acciones del saldo · 360 px · texto 1.0x · oscuro	error
+test/capturas/h17_billetera_acciones_test.dart	acciones del saldo · 360 px · texto 1.3x · claro	error
+test/capturas/h17_billetera_acciones_test.dart	acciones del saldo · 360 px · texto 1.3x · oscuro	error
+test/capturas/h17_billetera_acciones_test.dart	acciones del saldo · 360 px · texto 2.0x · claro	error
+test/capturas/h17_billetera_acciones_test.dart	acciones del saldo · 360 px · texto 2.0x · oscuro	error
+test/capturas/h17_capturas_test.dart	billetera con saldo · escritorio-claro	error
+test/capturas/h17_capturas_test.dart	billetera con saldo · escritorio-oscuro	error
+test/capturas/h17_capturas_test.dart	billetera con saldo · movil-claro	error
+test/capturas/h17_capturas_test.dart	billetera con saldo · movil-oscuro	error
+test/capturas/h17_capturas_test.dart	billetera con saldo · tablet-claro	error
+test/capturas/h17_capturas_test.dart	billetera con saldo · tablet-oscuro	error
+test/capturas/h17_capturas_test.dart	billetera todavia no activa (AP-CU13-01) · escritorio-claro	error
+test/capturas/h17_capturas_test.dart	billetera todavia no activa (AP-CU13-01) · escritorio-oscuro	error
+test/capturas/h17_capturas_test.dart	billetera todavia no activa (AP-CU13-01) · movil-claro	error
+test/capturas/h17_capturas_test.dart	billetera todavia no activa (AP-CU13-01) · movil-oscuro	error
+test/capturas/h17_capturas_test.dart	billetera todavia no activa (AP-CU13-01) · tablet-claro	error
+test/capturas/h17_capturas_test.dart	billetera todavia no activa (AP-CU13-01) · tablet-oscuro	error
+test/capturas/h17_capturas_test.dart	segundo factor · inicial y rechazo · escritorio-claro	error
+test/capturas/h17_capturas_test.dart	segundo factor · inicial y rechazo · escritorio-oscuro	error
+test/capturas/h17_capturas_test.dart	segundo factor · inicial y rechazo · movil-claro	error
+test/capturas/h17_capturas_test.dart	segundo factor · inicial y rechazo · movil-oscuro	error
+test/capturas/h17_capturas_test.dart	segundo factor · inicial y rechazo · tablet-claro	error
+test/capturas/h17_capturas_test.dart	segundo factor · inicial y rechazo · tablet-oscuro	error
+test/capturas/h17_capturas_test.dart	selector de fecha en español (telefono en ingles) · escritorio-claro	error
+test/capturas/h17_capturas_test.dart	selector de fecha en español (telefono en ingles) · escritorio-oscuro	error
+test/capturas/h17_capturas_test.dart	selector de fecha en español (telefono en ingles) · movil-claro	error
+test/capturas/h17_capturas_test.dart	selector de fecha en español (telefono en ingles) · movil-oscuro	error
+test/capturas/h17_capturas_test.dart	selector de fecha en español (telefono en ingles) · tablet-claro	error
+test/capturas/h17_capturas_test.dart	selector de fecha en español (telefono en ingles) · tablet-oscuro	error
+test/capturas/movimiento/barra_de_pestanas_test.dart	píldora de la barra · claro	error
+test/capturas/movimiento/barra_de_pestanas_test.dart	píldora de la barra · claro · reducido	error
+test/capturas/movimiento/barra_de_pestanas_test.dart	píldora de la barra · oscuro	error
+test/capturas/movimiento/barra_de_pestanas_test.dart	píldora de la barra · oscuro · reducido	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · cargando · 360 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · cargando · 360 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · cargando · 412 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · cargando · 412 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · cargando · 600 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · cargando · 600 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · datos · 360 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · datos · 360 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · datos · 412 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · datos · 412 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · datos · 600 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · datos · 600 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · error · 360 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · error · 360 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · error · 412 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · error · 412 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · error · 600 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · error · 600 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · peorCaso · 360 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · peorCaso · 360 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · peorCaso · 412 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · peorCaso · 412 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · peorCaso · 600 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · peorCaso · 600 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · vacio · 360 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · vacio · 360 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · vacio · 412 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · vacio · 412 · oscuro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · vacio · 600 · claro	error
+test/capturas/rediseno/capturas_test.dart	grupos/traspaso · vacio · 600 · oscuro	error
+test/capturas/rediseno/inventario_test.dart	el inventario de capturas cubre todas las rutas registradas	failure

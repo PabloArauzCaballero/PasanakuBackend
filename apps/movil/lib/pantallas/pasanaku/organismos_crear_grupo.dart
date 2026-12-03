@@ -124,6 +124,7 @@ class FormularioCrearGrupo extends StatelessWidget {
                     cupos: controles.cupos,
                     diaCobro: controles.diaCobro,
                     inicio: controles.fechaDeInicio,
+                    hoy: controles.hoy,
                     errorCupos: enCampo.cupos,
                     onCupos: (v) => setState(() => controles.cupos = v),
                     onDiaCobro: (v) => setState(() => controles.diaCobro = v),
