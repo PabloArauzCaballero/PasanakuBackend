@@ -1,17 +1,96 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 99 / 104 — 95,2 %.** Vuelta 10 (EJEC-3w, nube, 2026-12-03): **merge `--no-ff` de `claude/mvp-ejec3x-recorrido` en `claude/mvp-ejec3y-cierre`** (EN CURSO: corrida de cierre en la rama consolidada pendiente). Las dos vueltas 9 quedan abajo, una después de la otra. Sin cerrar: H7.S1.M5 y H12.S4.M1 (BLOQUEADO, EJEC-10 sin integrar en `nice-mayer`).
+> **AVANCE: 108 / 114 — 94,7 %.** Vuelta 10 (EJEC-3w, nube, 2026-12-03): **3x y 3y consolidadas** en `claude/mvp-ejec3y-cierre` por merge `--no-ff` (8104a92da), cada fila en su estado más avanzado; en la rama consolidada **`flutter analyze` sin issues, `flutter test` completo `+3070 ~1: All tests passed!`, `yarn lint` 10/10, goldens Linux 6/6**. **Sigue en rojo:** `yarn test:front` 13/14 (`@aportaya/simulado`, ejemplo de entregas de EJEC-10) y `ci_pasos.sh` 11/15 (13/15 en un merge local de prueba con EJEC-10, no empujado); **`git merge-tree` con nice-mayer NO limpio: 16 conflictos** (preexistentes en las dos ramas, por EJEC-11 en nice-mayer) → DECISION_REQUIRED. Sin cerrar: H7.S1.M5, H12.S4.M1 (BLOQUEADO, EJEC-10 sin integrar) y H13.S5.M1 (BLOQUEADO, decisión).
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
 
 
-## Vuelta 10 — EJEC-3w, nube (2026-12-03): consolidación de 3x y 3y
+## Vuelta 10 — EJEC-3w, nube (2026-12-03): consolidación de 3x y 3y y corrida de cierre
 
-Rama `claude/mvp-ejec3y-cierre`. Merge `--no-ff` de `origin/claude/mvp-ejec3x-recorrido` (f1b0bd4ac) sobre 743308e92. Conflicto solo en este REPORTE (se conservan las dos vueltas 9 y las dos vueltas 8, cada una con su evidencia); `PLAN.md` se fusionó solo y quedó, fila por fila, con el estado más avanzado (H1.S1.* HECHO por la evidencia de H1.S2 de 3x; H8/H9/H10/H12 HECHO por la corrida de 3y/3z2). Código: los dos lados conservados (3x trae `camara_web`, `captura_web`, `inicio_confirmacion_texto`; 3y/3z2 trae UX-M-14).
+Rama `claude/mvp-ejec3y-cierre` (única sesión que escribe). Merge `--no-ff` de `origin/claude/mvp-ejec3x-recorrido` (f1b0bd4ac) sobre 743308e92 → 8104a92da. Conflicto solo en este REPORTE: se conservan las dos vueltas 9 y las dos vueltas 8, cada una con su evidencia (abajo, primero 3z2/3y y después 3x2/3x). `PLAN.md` se fusionó solo y quedó, fila por fila, en el estado más avanzado: H1.S1.* HECHO con la evidencia de H1.S2 (3x); H8/H9/H10/H12 HECHO con la corrida de 3y/3z2. Código de los dos lados conservado. Peldaño por área: app `TESTED` (suite completa + goldens en Linux, sin recorrido nuevo en navegador); integración `BLOQUEADO`. Peldaño del trabajo: **`TESTED`**.
 
-(EN CURSO — se completa con la corrida de cierre.)
+### Completado (vuelta 10)
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H13.S1.M1 | Consolidación sin perder filas ni evidencia | `git merge --no-ff` · `python3 .claude/hooks/plan_status.py --path …/PLAN.md` | 85/95 + 78/88 → 99/104 sin A MEDIAS; con H13: 108/114 |
+| H13.S1.M2 | analyze en la rama consolidada | `flutter analyze` | `No issues found!` rc=0 ([r10/flutter-analyze.txt](evidencia/r10/flutter-analyze.txt)) |
+| H13.S1.M3 | Suite completa | `flutter test` | `07:08 +3070 ~1: All tests passed!` rc=0 ([r10/flutter-test-completo.txt](evidencia/r10/flutter-test-completo.txt)) |
+| H13.S1.M4 | Lint | `yarn turbo run lint --concurrency=1 --continue` | `Tasks: 10 successful, 10 total` rc=0 ([r10/lint.txt](evidencia/r10/lint.txt)) |
+| H13.S1.M5 | Goldens Linux 3.44.8 | `yarn turbo run test:goldens --concurrency=1 --continue` | `+20` y `+274: All tests passed!`, 6/6 rc=0 ([r10/goldens.txt](evidencia/r10/goldens.txt)) |
+| H13.S1.M6 | test:front corrido y rojo clasificado | `yarn turbo run test:front --concurrency=1 --continue` | 13/14; único rojo EXTERNAL (`simulado`, ejemplo de EJEC-10) ([r10/test-front.txt](evidencia/r10/test-front.txt)) |
+| H13.S2.M1 | Filas contra decisión de diseño | lectura de filas y evidencias | M10 DESCARTADO, M6 HECHO, M11 HECHO + DECISION_REQUIRED (abajo) |
+| H13.S3.M1 | EJEC-10: no integrado; merge local de prueba | `ci_pasos.sh` en worktree | 13/15 ([r10/ci_pasos-prueba-ejec10.txt](evidencia/r10/ci_pasos-prueba-ejec10.txt)) |
+| H13.S4.M1 | Hallazgos para otros dueños | (abajo) | 6 hallazgos con evidencia |
 
+### A medias (vuelta 10)
+Ninguna.
+
+### Pendiente (vuelta 10)
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H7.S1.M5 / H12.S4.M1 | BLOQUEADO | (1) EJEC-10 corrige su ejemplo `consultarEntrega.json` (UUID inválido) y la orquestadora integra EJEC-10 en nice-mayer; (2) esta rama trae nice-mayer y corre `ci_pasos.sh` 15/15 y `test:front` 14/14. Simulado en tres niveles contra dobles (vuelta 8). |
+| H13.S5.M1 | BLOQUEADO (DECISION_REQUIRED) | Respuesta de la orquestadora/Pablo a la pregunta de abajo («¿se trae nice-mayer ahora?»). |
+
+### Evidencia (vuelta 10)
+```text
+$ flutter analyze                       (apps/movil @ 8104a92da)
+No issues found! (ran in 6.2s)          rc=0
+$ flutter test
+07:08 +3070 ~1: All tests passed!       rc=0
+$ yarn turbo run lint --concurrency=1 --continue
+ Tasks:    10 successful, 10 total      rc=0
+$ yarn turbo run test:goldens --concurrency=1 --continue
+@aportaya/diseno-flutter:test:goldens: 00:04 +20: All tests passed!
+@aportaya/movil:test:goldens: 00:51 +274: All tests passed!
+ Tasks:    6 successful, 6 total        rc=0
+$ yarn turbo run test:front --concurrency=1 --continue
+@aportaya/movil:test:front: 02:32 +1102: All tests passed!
+@aportaya/simulado:test:front: FAIL entregas/consultarEntrega: data/fondeo/fondeadaPor must match format "uuid"
+ Tasks:    13 successful, 14 total      rc=1
+$ bash evidencia/r8/ci_pasos.sh         (rama consolidada)
+FALLOS: [6f · verificar_pruebas_web.py] [contratos · Postman sin divergencia] [contratos · Catalogo de operaciones sin divergencia] [workflow boveda-y-esquema · inventario_endpoints --check]
+$ bash evidencia/r8/ci_pasos.sh         (merge LOCAL de prueba con stepup 087dc9588 = a5e103754, NO empujado)
+FALLOS: [contratos · Postman sin divergencia] [contratos · Catalogo de operaciones sin divergencia]
+$ yarn workspace @aportaya/simulado test:front   (mismo merge de prueba)
+ FAIL  … entregas/consultarEntrega   ·   Tests  1 failed | 437 passed (438)
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD   (nice-mayer @ 53d7c5f6b)
+16 × CONFLICT (apps/movil: acceso_a_rutas, detalle_del_grupo, opciones_de_grupo, organismos_crear_grupo, pantalla_crear_grupo, pantalla_turno [modify/delete], rutas, rutas_operacion, seccion_del_grupo, textos_detalle_del_grupo, 5 tests; servicios/grupos/…/grupos.yaml)   rc=1
+$ git merge-tree … 743308e92 → 16 CONFLICT · … f1b0bd4ac → 16 CONFLICT   (ya estaban antes de consolidar)
+```
+
+### Hallazgos para otros dueños (registrados, NO corregidos: fuera del lote)
+Severidad propuesta por esta sesión; la confirma el dueño.
+
+| # | Severidad | Dueño | Qué | Evidencia |
+|---|---|---|---|---|
+| 1 | **Alta** (91.1.5: el saldo sale del mayor) | nucleo-financiero (CU-10/CU-11 vs CU-24) | Las recargas confirmadas no dejan asiento: 3 órdenes ACREDITADAS (`saldoDespues 150.00`), marca del mayor 25 antes y 25 después; `asiento_contable` BILLETERA = 12 (solo semilla). Los aportes sí asientan. Matiz: la confirmación vino por el doble de pasarela de dev del producto (`/recargas-de-prueba`); falta ver si el camino del webhook real asienta. | `evidencia/h1x-paso5.txt` líneas 7 y 87 |
+| 2 | **Alta** (90.2: dato identificatorio en claro) | entregas (CU-18) | `cuenta_bancaria_beneficiario.titular_documento` se guarda en claro; el número de cuenta va cifrado + hash, e identidad cifra el documento. Confirmar con Pablo si es intencional. | `evidencia/h1x-paso6.txt` línea 38 |
+| 3 | Media (98.5: trazabilidad) | nucleo-financiero (consumidor CU-24) | El asiento del aporte se registra con `traza=sin-traza`: el correlationId no viaja en el evento. | `evidencia/h1x-paso5.txt` líneas 88–89 |
+| 4 | Media (consistencia del agregado) | grupos | Tras iniciar 3/4, queda 1 cupo LIBRE con `cupos_totales=3`, y la firma N+1 responde `grupoConformado=false` con `estadoDelGrupo=CONFORMADO`. | `evidencia/h1x-paso4.txt` líneas 6–12 |
+| 5 | Baja (rompe un gate de CI) | EJEC-10 (entregas) | `packages/simulado/ejemplos/entregas/consultarEntrega.json` (cc723908e) trae `fondeadaPor: "93473614-6c08-4774-8-b0-6ea0ff4fdd88"`, UUID inválido: `simulado` falla aun con EJEC-10 integrado. | `evidencia/r10/simulado-prueba-ejec10.txt` |
+| 6 | Media (coordinación) | orquestadora | 16 conflictos entre nice-mayer (EJEC-11, 884be0080) y EJEC-3 (e19d67a38) en `apps/movil` y `grupos.yaml`: los dos retiraron sorteo/permuta por separado. | `evidencia/r10/merge-tree.txt` |
+
+### No cubierto (vuelta 10)
+- Sin recorrido nuevo en navegador ni stack real en esta vuelta: la evidencia de recorrido es la de 3x (vueltas 8–9).
+- `ci_pasos.sh` 15/15 y `test:front` 14/14 no se alcanzaron en ninguna variante (rama ni merge de prueba).
+- Los 16 conflictos con nice-mayer no se resolvieron, ni siquiera en un merge de prueba: no se sabe si la app compila y pasa con EJEC-11.
+- El merge de prueba con EJEC-10 no corrió `flutter test` (solo `ci_pasos.sh` y `simulado`).
+
+### Desvíos del plan (vuelta 10)
+- `git pull --rebase` antes del primer push intentó linealizar el merge (rebase sin `--rebase-merges`) y paró en un conflicto: se abortó con `git rebase --abort` sin cambios; el push fue fast-forward de 8104a92da. Los siguientes `pull` se hicieron con la rama ya publicada.
+- El contenedor no traía Flutter ni clientes: Flutter 3.44.8 clonado del tag, `corepack` 4.18 por registro npm, `./gradlew generateOpenApiClients` + `yarn workspace … build` (igual que la CI). El ruido que dejan (`clientes/dart/**`, `packages/simulado/ejemplos/**`, `postman/**`, catálogos, `registro.tsv`, `gradlew.bat`) se descartó sin commitear.
+- Se agregó el hito H13 (esta vuelta) con sus microtareas.
+
+### Riesgos residuales (vuelta 10)
+- Al integrar nice-mayer hay que resolver a mano 16 archivos de la app contra EJEC-11; sin eso, esta rama no se puede integrar.
+- El HECHO de H8.S2.M11 depende de una decisión que Pablo no confirmó (abajo).
+
+### Decisiones y ambigüedades (vuelta 10)
+- **DECISION_REQUIRED (orquestadora/Pablo) — H13.S5.M1:** «¿Se trae `nice-mayer` (con EJEC-11 integrado, sin EJEC-10) a `claude/mvp-ejec3y-cierre` ahora para resolver los 16 conflictos de `apps/movil`, o se espera a que EJEC-10 esté integrado?» Esta sesión no lo hizo porque el encargo autoriza el merge de nice-mayer solo con EJEC-10 integrado.
+- **DECISION_REQUIRED (Pablo) — H8.S2.M11 / UX-M-26:** la vuelta 8 activó `GoRouter.optionURLReflectsImperativeAPIs = true` (la URL refleja `push` en web), revirtiendo la decisión provisional de la vuelta 4 «no activar, pendiente de Pablo». Pregunta exacta: «¿En la versión web, la barra de direcciones debe mostrar la pantalla empujada (enlace directo, protegido por el test de acceso), o solo la ruta base como antes?» La fila queda HECHO por su evidencia; si Pablo dice que no, vuelve a DESCARTADO y se quita `url_en_web.dart`.
+- H8.S2.M10 (UX-M-18) queda DESCARTADO por la decisión escrita de Pablo (`como_en_un_telefono.dart:8-16`, 9c2518d5a).
+- Resolución del merge de prueba (no empujado): `entregas.yaml` del lado EJEC-10, `grupos.yaml` con `version: 2.0.0` de EJEC-11.
 
 ## Vuelta 9 — EJEC-3z2, nube (2026-12-03): UX-M-14 completo y corrida final
 

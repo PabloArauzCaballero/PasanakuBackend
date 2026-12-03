@@ -1,0 +1,85 @@
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD   # nice-mayer @ 53d7c5f6b, HEAD @ 657e7ecd3
+c650b3b9c923e6c5c5ee94c0eee2567d69a1ab18
+100644 4954a8415ac7c38fe654ed5328295bd5ae6c0742 1	apps/movil/lib/navegacion/acceso_a_rutas.dart
+100644 de00ec8593ed7ed3cd4528bf90ec29e53e5ed6e2 2	apps/movil/lib/navegacion/acceso_a_rutas.dart
+100644 40b3ae0b9c297ebf336069b88d3ba5d3f30b892b 3	apps/movil/lib/navegacion/acceso_a_rutas.dart
+100644 78d8ef9e6626ae154bcd3cb197bf7043715ee3ea 1	apps/movil/lib/pantallas/pasanaku/dominio/detalle_del_grupo.dart
+100644 bf462cb204f76eb549b715b71012f7c6024d50aa 2	apps/movil/lib/pantallas/pasanaku/dominio/detalle_del_grupo.dart
+100644 ee55ee41d713ac4a90e1b161e921b1c805a2093a 3	apps/movil/lib/pantallas/pasanaku/dominio/detalle_del_grupo.dart
+100644 73d6855d47c0add0b41afb02a1789c9784335059 1	apps/movil/lib/pantallas/pasanaku/opciones_de_grupo.dart
+100644 af0c2280ec4f100214dd1c16be8ad505bd9564ac 2	apps/movil/lib/pantallas/pasanaku/opciones_de_grupo.dart
+100644 2b37b6eecda6d95ae6cdda3f2e5654914ed023bd 3	apps/movil/lib/pantallas/pasanaku/opciones_de_grupo.dart
+100644 58e39fd91b248293d0581027b8c11dbd71c8c423 1	apps/movil/lib/pantallas/pasanaku/organismos_crear_grupo.dart
+100644 f9424a2a211bd216fd3e2fd137d57be173ca4001 2	apps/movil/lib/pantallas/pasanaku/organismos_crear_grupo.dart
+100644 776bb5d39062eba9003df0fc8118b8a6715b2e1a 3	apps/movil/lib/pantallas/pasanaku/organismos_crear_grupo.dart
+100644 484bbb9ffd4488a63e456cee872fdbc197f72188 1	apps/movil/lib/pantallas/pasanaku/pantalla_crear_grupo.dart
+100644 ebf94f951a1ce031b80bebf88f1178a9c0a50f31 2	apps/movil/lib/pantallas/pasanaku/pantalla_crear_grupo.dart
+100644 027a4f787b0868c7a97574a1d0cc69c612b77d49 3	apps/movil/lib/pantallas/pasanaku/pantalla_crear_grupo.dart
+100644 9a9ca63e78def128cdc79a2803e0e7101ea8ef63 1	apps/movil/lib/pantallas/pasanaku/pantalla_turno.dart
+100644 624a11bb6951f23f05a20323b623c2c03f0797ee 2	apps/movil/lib/pantallas/pasanaku/pantalla_turno.dart
+100644 d9fd82d3206cc4bbd43f2abec7bf9eab1f768dfb 1	apps/movil/lib/pantallas/pasanaku/rutas.dart
+100644 e611520aff762378f31cf899dc30b5701adc0905 2	apps/movil/lib/pantallas/pasanaku/rutas.dart
+100644 0b9a9ce73509ccfcba08d15ca351c7549a09f64a 3	apps/movil/lib/pantallas/pasanaku/rutas.dart
+100644 57aecdcf0fbf228493c1c169e0239b0c4161e357 1	apps/movil/lib/pantallas/pasanaku/rutas_operacion.dart
+100644 ef0e4a33462e51a0b5748307e3a1642b9fc685bd 2	apps/movil/lib/pantallas/pasanaku/rutas_operacion.dart
+100644 3c7f9a9252be90c51c974bc2075c93275b158715 3	apps/movil/lib/pantallas/pasanaku/rutas_operacion.dart
+100644 61b081e572e90055a4c13fe3b704db28ea3e7230 1	apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
+100644 003ef3c2541c7beccf95269446df71ace6f82029 2	apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
+100644 64b2d66c2aea35da9370ef23d3179e7c572fef5d 3	apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
+100644 ffdac7edcf8ada00bba1b0c850910da428f23ca2 1	apps/movil/lib/pantallas/pasanaku/textos_detalle_del_grupo.dart
+100644 b946e4f6e71c876ea06b1420df9d53fb03be5c71 2	apps/movil/lib/pantallas/pasanaku/textos_detalle_del_grupo.dart
+100644 c8fe01e5621373090cdb4ae0eae4d5dc403ab0e6 3	apps/movil/lib/pantallas/pasanaku/textos_detalle_del_grupo.dart
+100644 4c73ae941fc2a02e656c984b33e0531f05f24d23 1	apps/movil/test/capturas/rediseno/inventario.dart
+100644 9a44f94b799bc54f7b8dcce41f0480582c4989ae 2	apps/movil/test/capturas/rediseno/inventario.dart
+100644 afc7d64feba4144cc1f33740d648edeb0e9da38f 3	apps/movil/test/capturas/rediseno/inventario.dart
+100644 d76623210de927101138e1392960a394ceb0b2cf 1	apps/movil/test/navegacion/exige_identidad_test.dart
+100644 b53423593659785a6aea1e977f53dc70e1831984 2	apps/movil/test/navegacion/exige_identidad_test.dart
+100644 c3d8855b6e806c90751c353bf391c811bbeb82ef 3	apps/movil/test/navegacion/exige_identidad_test.dart
+100644 43f2d9166d5a59d327c06e28bec717fe4ed9efba 1	apps/movil/test/pasanaku/detalle_del_grupo_test.dart
+100644 a07b4da86bc4da264d530b326163034b4c24af93 2	apps/movil/test/pasanaku/detalle_del_grupo_test.dart
+100644 350df512b65a5fb367f569c4e573394f8338fa6b 3	apps/movil/test/pasanaku/detalle_del_grupo_test.dart
+100644 eaaef768941f7388e2213bdce90cfdcab5eda082 1	apps/movil/test/unidad/acceso_a_rutas_test.dart
+100644 70823230f27366797fd296b660e9d521a29d3acd 2	apps/movil/test/unidad/acceso_a_rutas_test.dart
+100644 c98f5c5190e18856febc6ae11d74d9bd6ff76a5a 3	apps/movil/test/unidad/acceso_a_rutas_test.dart
+100644 a87d6c972c7471873fad4137c1795670d1595911 1	apps/movil/test/widget/crear_grupo_etapa_test.dart
+100644 a688c80a5f37605fa0144392c127aeb0a82c860c 2	apps/movil/test/widget/crear_grupo_etapa_test.dart
+100644 09be9d7a99600b252a745c97e04c030141463fba 3	apps/movil/test/widget/crear_grupo_etapa_test.dart
+100644 b6cb182797d404ee46d3355cd9a6e936dcade949 1	servicios/grupos/src/main/resources/openapi/grupos.yaml
+100644 14298a6838a95acea00c23021473589c10d26f7b 2	servicios/grupos/src/main/resources/openapi/grupos.yaml
+100644 cca75914bc410b8588e70f127285f5f90f802966 3	servicios/grupos/src/main/resources/openapi/grupos.yaml
+
+Auto-merging apps/movil/lib/navegacion/acceso_a_rutas.dart
+CONFLICT (content): Merge conflict in apps/movil/lib/navegacion/acceso_a_rutas.dart
+Auto-merging apps/movil/lib/pantallas/pasanaku/dominio/cu20_crear_grupo.dart
+Auto-merging apps/movil/lib/pantallas/pasanaku/dominio/detalle_del_grupo.dart
+CONFLICT (content): Merge conflict in apps/movil/lib/pantallas/pasanaku/dominio/detalle_del_grupo.dart
+Auto-merging apps/movil/lib/pantallas/pasanaku/opciones_de_grupo.dart
+CONFLICT (content): Merge conflict in apps/movil/lib/pantallas/pasanaku/opciones_de_grupo.dart
+Auto-merging apps/movil/lib/pantallas/pasanaku/organismos_crear_grupo.dart
+CONFLICT (content): Merge conflict in apps/movil/lib/pantallas/pasanaku/organismos_crear_grupo.dart
+Auto-merging apps/movil/lib/pantallas/pasanaku/pantalla_crear_grupo.dart
+CONFLICT (content): Merge conflict in apps/movil/lib/pantallas/pasanaku/pantalla_crear_grupo.dart
+CONFLICT (modify/delete): apps/movil/lib/pantallas/pasanaku/pantalla_turno.dart deleted in HEAD and modified in origin/claude/nice-mayer-29szbv.  Version origin/claude/nice-mayer-29szbv of apps/movil/lib/pantallas/pasanaku/pantalla_turno.dart left in tree.
+Auto-merging apps/movil/lib/pantallas/pasanaku/rutas.dart
+CONFLICT (content): Merge conflict in apps/movil/lib/pantallas/pasanaku/rutas.dart
+Auto-merging apps/movil/lib/pantallas/pasanaku/rutas_operacion.dart
+CONFLICT (content): Merge conflict in apps/movil/lib/pantallas/pasanaku/rutas_operacion.dart
+Auto-merging apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
+CONFLICT (content): Merge conflict in apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
+Auto-merging apps/movil/lib/pantallas/pasanaku/textos.dart
+Auto-merging apps/movil/lib/pantallas/pasanaku/textos_detalle_del_grupo.dart
+CONFLICT (content): Merge conflict in apps/movil/lib/pantallas/pasanaku/textos_detalle_del_grupo.dart
+Auto-merging apps/movil/test/capturas/rediseno/inventario.dart
+CONFLICT (content): Merge conflict in apps/movil/test/capturas/rediseno/inventario.dart
+Auto-merging apps/movil/test/navegacion/exige_identidad_test.dart
+CONFLICT (content): Merge conflict in apps/movil/test/navegacion/exige_identidad_test.dart
+Auto-merging apps/movil/test/pasanaku/detalle_del_grupo_test.dart
+CONFLICT (content): Merge conflict in apps/movil/test/pasanaku/detalle_del_grupo_test.dart
+Auto-merging apps/movil/test/unidad/acceso_a_rutas_test.dart
+CONFLICT (content): Merge conflict in apps/movil/test/unidad/acceso_a_rutas_test.dart
+Auto-merging apps/movil/test/widget/crear_grupo_etapa_test.dart
+CONFLICT (content): Merge conflict in apps/movil/test/widget/crear_grupo_etapa_test.dart
+Auto-merging clientes/dart/grupos/lib/aportaya_cliente_grupos.dart
+Auto-merging servicios/grupos/src/main/resources/openapi/grupos.yaml
+CONFLICT (content): Merge conflict in servicios/grupos/src/main/resources/openapi/grupos.yaml
+rc=1
