@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
-import org.jooq.Record;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
@@ -27,7 +26,7 @@ public class OrganizadorRepositorio {
                 .where(DSL.field("usuario_id", UUID.class)
                         .eq(usuarioId)
                         .and(DSL.field("estado", String.class).in("PENDIENTE", "EN_REVISION")))
-                .fetchOptional(this::aSolicitud);
+                .fetchOptional(FilasDeOrganizador::aSolicitud);
     }
 
     public Optional<Solicitud> verSolicitud(DSLContext dsl, UUID id) {
@@ -38,7 +37,7 @@ public class OrganizadorRepositorio {
                         DSL.field("puntaje_reputacion_al_solicitar", BigDecimal.class))
                 .from(DSL.table(DSL.name("organizador", "solicitud_organizador")))
                 .where(DSL.field("id", UUID.class).eq(id))
-                .fetchOptional(this::aSolicitud);
+                .fetchOptional(FilasDeOrganizador::aSolicitud);
     }
 
     public UUID postular(
@@ -138,26 +137,26 @@ public class OrganizadorRepositorio {
     }
 
     public Optional<Organizador> porUsuario(DSLContext dsl, UUID usuarioId) {
-        return dsl.select(campos())
+        return dsl.select(FilasDeOrganizador.campos())
                 .from(DSL.table(DSL.name("organizador", "organizador")))
                 .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
-                .fetchOptional(this::aOrganizador);
+                .fetchOptional(FilasDeOrganizador::aOrganizador);
     }
 
     public Optional<Organizador> ver(DSLContext dsl, UUID id) {
-        return dsl.select(campos())
+        return dsl.select(FilasDeOrganizador.campos())
                 .from(DSL.table(DSL.name("organizador", "organizador")))
                 .where(DSL.field("id", UUID.class).eq(id))
-                .fetchOptional(this::aOrganizador);
+                .fetchOptional(FilasDeOrganizador::aOrganizador);
     }
 
     /** Con candado: lo que impide que dos evaluaciones muevan el nivel a la vez. */
     public Optional<Organizador> bloquear(DSLContext dsl, UUID id) {
-        return dsl.select(campos())
+        return dsl.select(FilasDeOrganizador.campos())
                 .from(DSL.table(DSL.name("organizador", "organizador")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .forUpdate()
-                .fetchOptional(this::aOrganizador);
+                .fetchOptional(FilasDeOrganizador::aOrganizador);
     }
 
     public UUID crear(
@@ -248,42 +247,6 @@ public class OrganizadorRepositorio {
                                 .isNull()
                                 .or(DSL.field("vigente_hasta", java.time.LocalDate.class)
                                         .ge(hoy))));
-    }
-
-    private List<org.jooq.Field<?>> campos() {
-        return List.of(
-                DSL.field("id", UUID.class),
-                DSL.field("usuario_id", UUID.class),
-                DSL.field("estado", String.class),
-                DSL.field("nivel", String.class),
-                DSL.field("limite_grupos_simultaneos", Short.class),
-                DSL.field("limite_monto_administrado", BigDecimal.class),
-                DSL.field("moneda", String.class),
-                DSL.field("grupos_activos", Short.class),
-                DSL.field("monto_administrado_actual", BigDecimal.class),
-                DSL.field("version", Integer.class));
-    }
-
-    private Solicitud aSolicitud(Record f) {
-        return new Solicitud(
-                f.get("id", UUID.class),
-                f.get("usuario_id", UUID.class),
-                f.get("estado", String.class),
-                f.get("puntaje_reputacion_al_solicitar", BigDecimal.class));
-    }
-
-    private Organizador aOrganizador(Record f) {
-        return new Organizador(
-                f.get("id", UUID.class),
-                f.get("usuario_id", UUID.class),
-                f.get("estado", String.class),
-                f.get("nivel", String.class),
-                f.get("limite_grupos_simultaneos", Short.class),
-                f.get("limite_monto_administrado", BigDecimal.class),
-                f.get("moneda", String.class),
-                f.get("grupos_activos", Short.class),
-                f.get("monto_administrado_actual", BigDecimal.class),
-                f.get("version", Integer.class));
     }
 
     public record Solicitud(UUID id, UUID usuarioId, String estado, BigDecimal reputacionAlSolicitar) {}
