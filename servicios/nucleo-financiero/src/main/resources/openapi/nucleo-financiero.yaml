@@ -1085,6 +1085,68 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
 
 
+  /libro-contable/periodos/{periodoId}/saldos:
+    get:
+      operationId: consultarSaldosDelPeriodo   # CU-100 / CU-106 de erp · lectura de servicio (H4.S5.M1, lote I)
+      summary: Totales por moneda y saldo por cuenta del libro de un periodo contable
+      description: >-
+        Lectura de SOLO servicio para `erp` (cierre del periodo CU-100 y estado financiero CU-106), que antes sumaba
+        `asiento_contable` y `movimiento_contable` leyendo esta base (regla 98.1.1). Viajan AGREGADOS, no filas:
+        el debe y el haber totales por moneda (nunca se suman monedas distintas, regla 91.1.2) y el saldo de cada
+        cuenta con el signo que le da su naturaleza (DEUDORA: debe - haber; el resto: haber - debe). Un periodo
+        sin asientos devuelve listas vacias. Exige la identidad de servicio SERVICIO_ERP (ADR-024).
+      parameters:
+        - name: periodoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Totales y saldos del periodo (vacios si no tiene asientos)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SaldosDelPeriodo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_ERP
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU100-08 SOLO_SERVICIO · defensa en profundidad: el caso de uso repite el chequeo de la ruta
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /libro-contable/cuentas:
+    get:
+      operationId: consultarCuentasContables   # CU-106 de erp · lectura de servicio (H4.S5.M1, lote I)
+      summary: Si cada cuenta contable pedida es de movimiento o sumarizadora
+      description: >-
+        Lectura de SOLO servicio para `erp` (validar una plantilla de asiento, CU-106, R-CTB-02), que antes cruzaba
+        `cuenta_contable` de esta base. Devuelve solo las cuentas que existen; las que no, no aparecen.
+        Exige SERVICIO_ERP.
+      parameters:
+        - name: ids
+          in: query
+          required: true
+          schema:
+            type: array
+            items: { type: string, format: uuid }
+            minItems: 1
+            maxItems: 100
+          style: form
+          explode: false
+      responses:
+        '200':
+          description: Las cuentas encontradas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentasContables' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_ERP
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU100-08 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   # CU-51 Ejecutar el cierre diario tampoco tiene endpoint: lo dispara el trabajo de
   # medianoche. Sus codigos viven aca —y no en openapi/aportes.yaml, como dice la
   # cabecera del caso de uso— porque `cierre_diario`, `asiento_contable` y
@@ -1747,6 +1809,52 @@ components:
         ventanaFin: { type: string, format: date-time }
         montoAcumulado: { $ref: '#/components/schemas/Dinero' }
         cantidadAcumulada: { type: integer, minimum: 0 }
+    SaldosDelPeriodo:
+      type: object
+      additionalProperties: false
+      required: [periodoId, totales, saldos]
+      properties:
+        periodoId: { type: string, format: uuid }
+        totales:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/TotalDelPeriodo' }
+        saldos:
+          type: array
+          maxItems: 5000
+          items: { $ref: '#/components/schemas/SaldoDeCuentaContable' }
+    TotalDelPeriodo:
+      type: object
+      additionalProperties: false
+      required: [debe, haber]
+      properties:
+        debe: { $ref: '#/components/schemas/Dinero' }
+        haber: { $ref: '#/components/schemas/Dinero' }
+    SaldoDeCuentaContable:
+      type: object
+      additionalProperties: false
+      required: [codigo, tipo, saldo]
+      properties:
+        codigo: { type: string, maxLength: 20 }
+        tipo: { type: string, maxLength: 15 }
+        saldo: { $ref: '#/components/schemas/Dinero' }
+    CuentasContables:
+      type: object
+      additionalProperties: false
+      required: [cuentas]
+      properties:
+        cuentas:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/CuentaContableResumida' }
+    CuentaContableResumida:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, esCuentaDeMovimiento]
+      properties:
+        id: { type: string, format: uuid }
+        codigo: { type: string, maxLength: 20 }
+        esCuentaDeMovimiento: { type: boolean }
   responses:
     Retirada:
       description: >-
