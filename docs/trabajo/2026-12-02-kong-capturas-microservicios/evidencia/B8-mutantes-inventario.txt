@@ -1,0 +1,30 @@
+# B8 — mutantes del inventario de construcciones (H3.S2.M6, punto 3 de REV-B5). 2026-12-03T16:00:29Z
+## Con el test endurecido (EJEC-B8)
+$ python3 evidencia/banco-b8/mutantes.py <worktree de HEAD + test de B8>
+control sin mutar: exit 0 OK
+MUERE     exit 1 FAILED (failures=1)    R5-1 compose prod :1.4.0 + CONFIG test, dockerfile entre context y args
+MUERE     exit 1 FAILED (failures=1)    R5-2 compose prod con args en lista
+MUERE     exit 1 FAILED (failures=1)    R5-3 docker build --build-arg=CONFIG=kong.test.yml -t :1.4.0
+MUERE     exit 1 FAILED (failures=1)    R5-4 base.yml con args vacio
+MUERE     exit 1 FAILED (failures=1)    B8-1 --build-arg CONFIG sin valor (del entorno) con etiqueta de produccion
+MUERE     exit 1 FAILED (failures=1)    B8-2 compose prod con args lista `- CONFIG` (del entorno)
+MUERE     exit 1 FAILED (failures=1)    B8-3 context . + dockerfile de Kong + CONFIG test, image de produccion
+MUERE     exit 1 FAILED (failures=1)    B8-4 compose que no parsea con una build de Kong
+sobrevivientes: 0/8
+
+## Control: el mismo banco con el test del WIP B7 (3dda0b49)
+control sin mutar: exit 0 OK
+MUERE     exit 1 FAILED (failures=1)    R5-1 compose prod :1.4.0 + CONFIG test, dockerfile entre context y args
+MUERE     exit 1 FAILED (failures=1)    R5-2 compose prod con args en lista
+MUERE     exit 1 FAILED (failures=1)    R5-3 docker build --build-arg=CONFIG=kong.test.yml -t :1.4.0
+MUERE     exit 1 FAILED (failures=1)    R5-4 base.yml con args vacio
+SOBREVIVE exit 0 OK                     B8-1 --build-arg CONFIG sin valor (del entorno) con etiqueta de produccion
+SOBREVIVE exit 0 OK                     B8-2 compose prod con args lista `- CONFIG` (del entorno)
+SOBREVIVE exit 0 OK                     B8-3 context . + dockerfile de Kong + CONFIG test, image de produccion
+MUERE     exit 1 FAILED (failures=1)    B8-4 compose que no parsea con una build de Kong
+sobrevivientes: 3/8
+
+$ python3 -I scripts/test_generar_gateway.py
+Ran 24 tests in 17.672s
+
+OK
