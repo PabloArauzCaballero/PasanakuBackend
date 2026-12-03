@@ -1,0 +1,50 @@
+{
+  "consumidor": "notificaciones",
+  "productor": "aportes",
+  "version": 1,
+  "estado": "PROPUESTO (endpoint faltante en aportes)",
+  "descripcion": "D-16 (decision TECNICA de la orquestadora, 2026-12-03, a confirmar por Pablo): notificaciones no cambia los eventos de otros servicios; resuelve destinatario y datos del aviso PREGUNTANDOLE al dueño con la credencial de servicio SERVICIO_NOTIFICACIONES (ese rol tampoco esta sembrado todavia en identidad). Pacto PROPUESTO por el consumidor: el endpoint NO EXISTE del lado productor; el consumidor (adaptador real AportesParaAvisosPorHttp) esta verificado contra un servidor HTTP doble que sirve este ejemplo (GruposYAportesParaAvisosPorHttpTest). Toda respuesta fuera del pacto se rechaza (cola muerta reprocesable); red/5xx/401/403 se reintentan. Falta: que el productor publique la operacion en su OpenAPI con @Permiso(\"SERVICIO_NOTIFICACIONES\") y corra la prueba del lado productor. No hay evento 'cuota generada': el trabajo RecordatoriosDeAportes de notificaciones lee esta consulta una vez por dia.",
+  "identidades": {
+    "SERVICIO_NOTIFICACIONES": "idem"
+  },
+  "interacciones": [
+    {
+      "id": "abiertas",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/obligaciones/abiertas-por-vencimiento?desde=AAAA-MM-DD&hasta=AAAA-MM-DD&limite=1..60[&despuesDe=AAAA-MM-DD&despuesDeId=uuid]",
+        "identidad": "SERVICIO_NOTIFICACIONES"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "obligaciones[].obligacionId",
+          "obligaciones[].grupoId",
+          "obligaciones[].participanteId",
+          "obligaciones[].saldoPendiente.monto (cadena decimal >= 0, 2 decimales)",
+          "obligaciones[].saldoPendiente.moneda (ISO-4217)",
+          "obligaciones[].fechaLimitePago (dentro de [desde, hasta])",
+          "proximoDespuesDe / proximoDespuesDeId (los dos o ninguno)"
+        ],
+        "abiertas": "PENDIENTE, PROGRAMADO, PAGADO_PARCIAL, VENCIDO, EN_MORA (la definicion de listarMisObligacionesAbiertas)",
+        "orden": "(fechaLimitePago, obligacionId) ascendente",
+        "ejemplo": {
+          "obligaciones": [
+            {
+              "obligacionId": "e0000000-0000-4000-8000-000000000041",
+              "grupoId": "e0000000-0000-4000-8000-000000000001",
+              "participanteId": "e0000000-0000-4000-8000-000000000021",
+              "saldoPendiente": {
+                "monto": "500.00",
+                "moneda": "BOB"
+              },
+              "fechaLimitePago": "2026-12-05"
+            }
+          ],
+          "proximoDespuesDe": null,
+          "proximoDespuesDeId": null
+        }
+      }
+    }
+  ]
+}
