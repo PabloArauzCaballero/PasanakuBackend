@@ -57,7 +57,7 @@
 | H2.S1.M15 | Calidad | Backend | B-04b RLS con rol real en grupos, organizador, cumplimiento, transparencia | caminos del ciclo OK con `svc_*` | revisora PASS EJEC-6 | HECHO |
 | H2.S1.M16 | Calidad | Móvil | Revisión UX anticipada de la app (REV-UX-1) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-3 | A MEDIAS |
 | H2.S1.M17 | Calidad | Portal admin | Revisión UX anticipada del portal (REV-UX-2) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-4 | A MEDIAS |
-| H2.S1.M24 | 5 Aporte QR | Backend | B-15 apertura de los periodos 2..N (el periodo 1 ya paga en real) | aportes reales en periodo 1 y 2 en el recorrido | revisora PASS EJEC-8 | HECHO |
+| H2.S1.M24 | 5 Aporte QR | Backend | B-15 apertura de los periodos 2..N (el periodo 1 ya paga en real) | aportes reales en periodo 1 y 2 en el recorrido | revisora PASS EJEC-8 · integrado en nice-mayer `278ce7db8` (integración 20, `evidencia/integracion-20-*.txt`) | HECHO |
 | H2.S1.M23 | 6 Entrega | Backend | B-12 + B-20 entregas: separación autorizar/emitir, saldo retenido del servidor, step-up en el servidor, GET de entregas y retiros | defectos corregidos con test de rol real | revisora PASS EJEC-10 | A MEDIAS |
 | H2.S1.M22 | Dinero | Backend | B-10 los 15 importes sin moneda en otros servicios (EJEC-7b: cumplimiento, garantía, organizador, tarifas; aportes y grupos después) | ningún importe sin moneda en contratos | revisora PASS | A MEDIAS |
 | H2.S1.M21 | Seguridad | Backend | B-08 GRANT de DELETE faltante en tablas no append-only (generador de DDL) | CU-135/CU-71/CU-03 pasan con rol real | revisora PASS EJEC-9 | HECHO |
