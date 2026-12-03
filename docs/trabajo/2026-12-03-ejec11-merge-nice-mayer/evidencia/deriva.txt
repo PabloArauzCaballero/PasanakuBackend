@@ -16,3 +16,6 @@ ck_turno_estado: CHECK (((estado)::text = ANY ((ARRAY['ANULADO'::character varyi
 ck_acuerdo_tipo sin PERMUTA_TURNOS (H10, R11H9-05): True
 DERIVA: ninguna
 rc=0
+
+# segundo merge b4c51e966
+DERIVA: ninguna
