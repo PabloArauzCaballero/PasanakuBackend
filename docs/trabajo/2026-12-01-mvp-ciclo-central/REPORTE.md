@@ -97,9 +97,16 @@ No cubierto (CIERRE-T1):
 
 **Precompilado del ipa:** `generateOpenApiClients` en paralelo mezcló en la Mac los modelos de `grupos` dentro del cliente de `nucleo-financiero` («Type 'SalidaRecarga' not found»); con `--no-parallel --no-build-cache` y `clientes/` limpio compiló. Es el mismo síntoma ya registrado en TEST (memoria `aportaya-test-contabo`).
 
-**Abierto al cierre de esta sección:**
-- #580 → `test`: CI en curso (frontend, cinco corredores, goldens, iOS). Se mergea al quedar en verde; después, verificar que el temporizador de autodespliegue de TEST reconstruyó las imágenes.
-- FLAKY-PII (sesión de nube, `claude/mvp-flaky-pii`): pruebas «sin PII» con `doesNotContain("<número corto>")` sobre texto con UUID aleatorios (aportes `CU14ReversaConReembolsoSolicitadoTest:149` «437», grupos `CU137DesempateSorteadoTest:193` «512»), clase `TEST_BUG`, detectadas por la sesión Kong en el job «Los cinco corredores». Arreglo sin debilitar la aserción; PR a `dev`.
+**Cerrado después (2026-12-03, 16:00–18:05 UTC):**
+- #580 → `test` **MERGEADO** `67b079c3e`; árbol de `origin/test` = `308379cef`, el mismo con que se compiló TestFlight 2. Kong (pasanaku-17) promovió después A, D, I y FLAKY-PII con #583 (`d6d41123c`); `dev` y `test` sin diferencias. Kong no toca `apps/movil` ni `clientes/dart` (`git diff --name-only 67b079c3e d6d41123c -- apps/movil clientes/dart` → 0), así que TestFlight 2 sigue siendo el build vigente.
+- FLAKY-PII → `dev` **MERGEADO** (#582, `1ba3122ef`; CI 10 pass, 8 skipping): las aserciones «sin PII» neutralizan UUID/digest antes del `doesNotContain` y conservan una prueba que demuestra que la aserción vieja fallaba.
+- **TEST estuvo dos días sin base de datos.** `aportaya-postgres` quedó `Exited (255)` tras el reinicio del VPS del 2026-12-01 y no volvió: al arrancar, `garantia` había tomado su IP fija `172.28.0.10` («Address already in use»). Con autorización de Pablo: `docker network disconnect` de `garantia`, `docker start aportaya-postgres`, `docker network connect` de `garantia` (ningún dato tocado). Causa probable de que la app no tuviera backend útil. Riesgo residual: el siguiente reinicio del VPS puede repetirlo mientras los servicios de Coolify compitan por IP con la base (pendiente: reservar la IP o fijar el orden de arranque; dueño: infraestructura).
+- El autodespliegue había marcado `67b079c` como fallido (14 construcciones con «Connection to 172.28.0.10:5432 refused» en `generateJooq`) y no lo reintentaba: marca movida a `/opt/aportaya/ultimo-fallido.67b079c-sin-base`. Segunda corrida: 15 imágenes sin falla, `listo en 67b079c` (13:41:30 hora del VPS); Coolify reemplazó los contenedores; a las 18:03 UTC 16 `Up` + `esquema` `Exited (0)`, `GET /api/v1/version` → 200. Acto seguido el temporizador tomó `d6d4112` (Kong) y reconstruye.
+- Espejo PasanakuFrontend sincronizado sin force (`commit-tree` con el árbol de origin y ambos padres): `dev` `d98c9341f`, `test` `a749cd6ab`, árboles iguales a origin.
+
+**Abierto:**
+- Que Pablo confirme que TestFlight 202612031525 arranca y llega al backend de TEST.
+- Verificar el despliegue de `d6d4112` en TEST cuando termine.
 
 ## Completado
 | ID | Gate | Comando | Resultado |
@@ -253,7 +260,7 @@ Todas las ramas quedaron empujadas sin force; cada una tiene su REPORTE.md/INFOR
 | P-01..P-16, P-18, P-20, P-21, P-23..P-28 | DECISION_REQUIRED (Pablo) | Ver INVENTARIO.md; P-12 urgente (nadie resuelve descargos), P-25 (verificador de cuentas: sin él nadie cobra) |
 | B-59 | TODO | Portal migra a step-up v2 tras integrar EJEC-10/13 |
 | B-60 | TODO | Hallazgos fuera de alcance de EJEC-7b (sin asignar) |
-| PR a `dev` y a `test` + TestFlight | A MEDIAS | Tanda 1: en `dev` (#562) y `test` (#561), TestFlight 202612030501 (no arranca: faltó `HOSTS_PERMITIDOS`). Tanda 2: en `dev` (#578), `test` pendiente del CI del #580, TestFlight 202612031525 subido. Falta: merge del #580, verificar TEST y que Pablo confirme el arranque en el teléfono |
+| PR a `dev` y a `test` + TestFlight | A MEDIAS | Tanda 1: `dev` (#562) y `test` (#561), TestFlight 202612030501 inválido (faltó `HOSTS_PERMITIDOS`). Tanda 2: `dev` (#578) y `test` (#580 `67b079c3e`), desplegada en TEST, TestFlight 202612031525 subido. Falta: confirmación de Pablo de que el build arranca en su teléfono (sin eso no es VERIFIED). |
 
 ## Evidencia
 ```text
