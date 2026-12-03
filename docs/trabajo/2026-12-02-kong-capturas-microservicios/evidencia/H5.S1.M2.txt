@@ -1,111 +1,92 @@
-# H5.S1.M2 — evidencia literal (2026-12-03, rama claude/kong-g-schema-registry @ 3b0344c9c)
-# Ronda 2 (correcciones de REV-G). Registry NUEVO y vacio (contenedor recreado, _schemas nuevo en un broker nuevo).
-# Registry: confluentinc/cp-schema-registry:7.7.1 (mirror.gcr.io, re-etiquetada). Fuente verificada: tag v7.7.1 de
-# https://github.com/confluentinc/schema-registry (commit 5aa20fa51e271c95fc05ca2109ef7a32c4ae2202, 2024-09-06).
+# H5.S1.M2 — evidencia (ronda 2, EJEC-G2, 2026-12-03, rama claude/kong-g-schema-registry)
+# Supera la corrida de 194 esquemas de b65b9b324 (sigue en el historial). Registry real: compose despliegue/compose/base.yml,
+# confluentinc/cp-schema-registry:7.7.1 (de mirror.gcr.io, re-etiquetada), dockerd 29.9.3. R = IP del contenedor en aportaya-interna.
 
-$ docker exec aportaya-schema-registry curl -s http://localhost:8081/subjects   # antes de registrar
+$ docker compose -f despliegue/compose/base.yml --profile base --profile esquemas up -d --wait kafka schema-registry
+ Container aportaya-kafka Healthy 
+ Container aportaya-schema-registry Healthy 
+$ curl -s $R/subjects   # antes de registrar
 []
-$ docker exec aportaya-schema-registry cat /usr/share/doc/schema-registry/version.txt
-v7.7.1-rc240906150813
 
-# ===== Extraccion: ningun descarte mudo (FAIL de la ronda 1: dos eventos con Map.of literal saltados por un comentario //)
+## extraer y extraer --verificar
 $ python3 scripts/registrar_esquemas.py extraer | tail -2
-extraer: 194 esquemas escritos en contratos/esquemas-eventos, 36 hallazgos sin payload estable (15 tipos nombrados + 21 sitios sin tipo literal)
-extraer: 237 sitios `new EventoDominio(` = 197 con esquema + 40 en hallazgo
-$ grep -rc "new EventoDominio(" servicios/*/src/main/java --include=*.java | awk -F: "{s+=\$2} END{print s}"   # control independiente
-237
-$ python3 -c "import json;[print(json.load(open(f))[\"properties\"]) for f in (...cuenta_destino_registrada, ...factor_enrolado)]"
-entregas.cuenta_destino_registrada ['entidad', 'numeroEnmascarado', 'usuarioId'] servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU18RegistrarCuentaDestino.java
-identidad.factor_enrolado ['usuarioId'] servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/EnrolarTotp.java
-$ python3 scripts/registrar_esquemas.py extraer --verificar; echo exit=$?
-extraer --verificar: 194 esquemas en el codigo, 194 en disco, 0 con deriva, 0 descartes sin motivo
+sitios `new EventoDominio(` leidos=237 · resueltos=237 · descartes=0 · tipos sin payload estable=50
+extraer: 224 esquemas escritos en contratos/esquemas-eventos, 50 tipos sin payload estable
 exit=0
-$ python3 scripts/registrar_esquemas.py extraer | grep -c SIN_PAYLOAD_ESTABLE   # lista en H5.S1.M2-sin-payload-estable.txt
-36
+$ python3 scripts/registrar_esquemas.py extraer --verificar
+sitios `new EventoDominio(` leidos=237 · resueltos=237 · descartes=0 · tipos sin payload estable=50
+extraer --verificar: 224 esquemas en el codigo, 224 en disco, 0 con deriva
+exit=0
 
-$ docker run --rm --network aportaya-interna -v $PWD:/repo:ro -w /repo python:3.12-slim-bookworm python3 -B scripts/registrar_esquemas.py registrar --registry http://schema-registry:8081   # 1a corrida
+## registrar x2 (idempotencia)
+$ python3 scripts/registrar_esquemas.py registrar --registry $R   # 1a
 OK aportaya.aportes.aporte_compensado-value id=1 compat=BACKWARD
 OK aportaya.aportes.aporte_revertido-value id=2 compat=BACKWARD
 OK aportaya.aportes.conciliacion_ejecutada-value id=3 compat=BACKWARD
 ...
-registrar: 194/194 subjects registrados con BACKWARD
-$ (misma orden)   # 2a corrida: idempotencia
-OK aportaya.aportes.aporte_compensado-value id=1 compat=BACKWARD
-OK aportaya.aportes.aporte_revertido-value id=2 compat=BACKWARD
-OK aportaya.aportes.conciliacion_ejecutada-value id=3 compat=BACKWARD
-...
-registrar: 194/194 subjects registrados con BACKWARD
-$ diff <(grep ^OK 1a) <(grep ^OK 2a) && echo "ids identicos en la 2a corrida"
-ids identicos en la 2a corrida
+registrar: 224/224 subjects registrados con BACKWARD
+exit=0
+$ python3 scripts/registrar_esquemas.py registrar --registry $R   # 2a
+registrar: 224/224 subjects registrados con BACKWARD
+exit=0
+$ diff <(grep ^OK 1a) <(grep ^OK 2a) && echo IDS_IDENTICOS
+IDS_IDENTICOS
 
-$ docker exec aportaya-schema-registry curl -s http://localhost:8081/subjects   # cantidad y primeros 5; lista completa en H5.S1.M2-subjects.json
-194
-["aportaya.aportes.aporte_compensado-value", "aportaya.aportes.aporte_revertido-value", "aportaya.aportes.conciliacion_ejecutada-value", "aportaya.aportes.disputa_abierta-value", "aportaya.aportes.obligaciones_generadas-value"]
-$ docker exec aportaya-schema-registry curl -s http://localhost:8081/config/aportaya.entregas.cuenta_destino_registrada-value
+## estado del registro
+$ curl $R/subjects | wc ; comparacion con contratos/esquemas-eventos/*.json
+224 subjects · subjects == esquemas en disco: True (lista en H5.S1.M2-subjects.json)
+$ for s in subjects: curl $R/config/$s
+BACKWARD=224 otros=0
+$ curl $R/config
 {"compatibilityLevel":"BACKWARD"}
-$ docker exec aportaya-schema-registry curl -s http://localhost:8081/config
-{"compatibilityLevel":"BACKWARD"}
-$ for s in $(curl /subjects); do echo "$s $(curl /config/$s)"; done | grep -c BACKWARD ; ... | grep -vc BACKWARD
-194
-0
-$ docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --describe --topic _schemas | head -1
-Topic: _schemas	TopicId: 11FZ-0qfTGO0fQRe4mn_1Q	PartitionCount: 1	ReplicationFactor: 1	Configs: cleanup.policy=compact
 
-# ===== Tres niveles del contrato (regla 65) — docker exec aportaya-schema-registry bash /tmp/niveles.sh (script: H5.S1.M2-niveles.sh)
-## Subject de prueba (copia del real; se borra al final)
-$ curl -s -X PUT http://localhost:8081/config/prueba-g.cumplimiento.caso_lft_abierto-value -d @/tmp/bw.json
-{"compatibility":"BACKWARD"}  -> HTTP 200
-$ curl -s -X POST http://localhost:8081/subjects/prueba-g.cumplimiento.caso_lft_abierto-value/versions -d @/tmp/n0.json
-{"id":16}  -> HTTP 200
+## tres niveles: R=$R bash evidencia/H5.S1.M2-niveles.sh  (tipo: entregas.cuenta_destino_registrada, recuperado en esta ronda)
+# variantes: limite = +observacionG2 (opcional) · invalido a = sin «entidad» (obligatorio) · invalido b = «usuarioId» string->integer
+## Subject real: aportaya.entregas.cuenta_destino_registrada-value (registrado por scripts/registrar_esquemas.py registrar)
+$ curl -X GET $R/subjects/aportaya.entregas.cuenta_destino_registrada-value/versions
+[1]  -> HTTP 200
+$ curl -X GET $R/config/aportaya.entregas.cuenta_destino_registrada-value
+{"compatibilityLevel":"BACKWARD"}  -> HTTP 200
 
-## NIVEL CORRECTO — mismo esquema real otra vez: compatible y mismo id (idempotente)
-$ curl -s -X POST http://localhost:8081/compatibility/subjects/aportaya.cumplimiento.caso_lft_abierto-value/versions/latest?verbose=true -d @/tmp/n0.json
+## NIVEL CORRECTO — el mismo esquema otra vez: compatible y MISMO id (idempotente), sin version nueva
+$ curl -X POST $R/compatibility/subjects/aportaya.entregas.cuenta_destino_registrada-value/versions/latest?verbose=true -d @n0.json
 {"is_compatible":true,"messages":[]}  -> HTTP 200
-$ curl -s -X POST http://localhost:8081/subjects/prueba-g.cumplimiento.caso_lft_abierto-value/versions -d @/tmp/n0.json
-{"id":16}  -> HTTP 200
-
-## NIVEL LIMITE — campo OPCIONAL nuevo (nota:string, fuera de required): compatible BACKWARD -> version 2
-$ curl -s -X POST http://localhost:8081/compatibility/subjects/aportaya.cumplimiento.caso_lft_abierto-value/versions/latest?verbose=true -d @/tmp/n1.json
-{"is_compatible":true,"messages":[]}  -> HTTP 200
-$ curl -s -X POST http://localhost:8081/subjects/prueba-g.cumplimiento.caso_lft_abierto-value/versions -d @/tmp/n1.json
-{"id":195}  -> HTTP 200
-$ curl -s -X GET http://localhost:8081/subjects/prueba-g.cumplimiento.caso_lft_abierto-value/versions 
-[1,2]  -> HTTP 200
-
-## NIVEL INVALIDO a — campo OBLIGATORIO quitado (origen): 409
-$ curl -s -X POST http://localhost:8081/compatibility/subjects/aportaya.cumplimiento.caso_lft_abierto-value/versions/latest?verbose=true -d @/tmp/n2a.json
-{"is_compatible":false,"messages":["{errorType:\"PROPERTY_REMOVED_FROM_CLOSED_CONTENT_MODEL\", description:\"The new has a closed content model and is missing a property or item present at path '#/properties/origen' in the old schema'}","{oldSchemaVersion: 1}","{oldSchema: '{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"cumplimiento.caso_lft_abierto\",\"description\":\"Carga de aportaya.cumplimiento.caso_lft_abierto. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU03DeclararPep.java\",\"type\":\"object\",\"properties\":{\"origen\":{\"type\":\"string\"},\"usuarioId\":{\"type\":\"string\"}},\"required\":[\"origen\",\"usuarioId\"],\"additionalProperties\":false}'}","{validateFields: 'false', compatibility: 'BACKWARD'}"]}  -> HTTP 200
-$ curl -s -X POST http://localhost:8081/subjects/aportaya.cumplimiento.caso_lft_abierto-value/versions -d @/tmp/n2a.json
-{"error_code":409,"message":"Schema being registered is incompatible with an earlier schema for subject \"aportaya.cumplimiento.caso_lft_abierto-value\", details: [{errorType:\"PROPERTY_REMOVED_FROM_CLOSED_CONTENT_MODEL\", description:\"The new has a closed content model and is missing a property or item present at path '#/properties/origen' in the old schema'}, {oldSchemaVersion: 1}, {oldSchema: '{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"cumplimiento.caso_lft_abierto\",\"description\":\"Carga de aportaya.cumplimiento.caso_lft_abierto. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU03DeclararPep.java\",\"type\":\"object\",\"properties\":{\"origen\":{\"type\":\"string\"},\"usuarioId\":{\"type\":\"string\"}},\"required\":[\"origen\",\"usuarioId\"],\"additionalProperties\":false}'}, {validateFields: 'false', compatibility: 'BACKWARD'}]"}  -> HTTP 409
-
-## NIVEL INVALIDO b — tipo cambiado (usuarioId string -> integer): 409
-$ curl -s -X POST http://localhost:8081/compatibility/subjects/aportaya.cumplimiento.caso_lft_abierto-value/versions/latest?verbose=true -d @/tmp/n2b.json
-{"is_compatible":false,"messages":["{errorType:\"TYPE_CHANGED\", description:\"A type at path '#/properties/usuarioId' is different between the new schema and the old schema'}","{oldSchemaVersion: 1}","{oldSchema: '{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"cumplimiento.caso_lft_abierto\",\"description\":\"Carga de aportaya.cumplimiento.caso_lft_abierto. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU03DeclararPep.java\",\"type\":\"object\",\"properties\":{\"origen\":{\"type\":\"string\"},\"usuarioId\":{\"type\":\"string\"}},\"required\":[\"origen\",\"usuarioId\"],\"additionalProperties\":false}'}","{validateFields: 'false', compatibility: 'BACKWARD'}"]}  -> HTTP 200
-$ curl -s -X POST http://localhost:8081/subjects/aportaya.cumplimiento.caso_lft_abierto-value/versions -d @/tmp/n2b.json
-{"error_code":409,"message":"Schema being registered is incompatible with an earlier schema for subject \"aportaya.cumplimiento.caso_lft_abierto-value\", details: [{errorType:\"TYPE_CHANGED\", description:\"A type at path '#/properties/usuarioId' is different between the new schema and the old schema'}, {oldSchemaVersion: 1}, {oldSchema: '{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"cumplimiento.caso_lft_abierto\",\"description\":\"Carga de aportaya.cumplimiento.caso_lft_abierto. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU03DeclararPep.java\",\"type\":\"object\",\"properties\":{\"origen\":{\"type\":\"string\"},\"usuarioId\":{\"type\":\"string\"}},\"required\":[\"origen\",\"usuarioId\"],\"additionalProperties\":false}'}, {validateFields: 'false', compatibility: 'BACKWARD'}]"}  -> HTTP 409
-
-## El subject real quedo intacto
-$ curl -s -X GET http://localhost:8081/subjects/aportaya.cumplimiento.caso_lft_abierto-value/versions 
+$ curl -X POST $R/subjects/aportaya.entregas.cuenta_destino_registrada-value/versions -d @n0.json
+{"id":49}  -> HTTP 200
+$ curl -X GET $R/subjects/aportaya.entregas.cuenta_destino_registrada-value/versions
 [1]  -> HTTP 200
 
-## Limpieza del subject de prueba (soft + hard delete)
-$ curl -s -X DELETE http://localhost:8081/subjects/prueba-g.cumplimiento.caso_lft_abierto-value 
-[1,2]  -> HTTP 200
-$ curl -s -X DELETE http://localhost:8081/subjects/prueba-g.cumplimiento.caso_lft_abierto-value?permanent=true 
+## NIVEL LIMITE — campo OPCIONAL nuevo: compatible BACKWARD -> version 2 (en una copia: el real no se ensucia)
+$ curl -X PUT $R/config/prueba-g2.entregas.cuenta_destino_registrada-value -d @bw.json
+{"compatibility":"BACKWARD"}  -> HTTP 200
+$ curl -X POST $R/subjects/prueba-g2.entregas.cuenta_destino_registrada-value/versions -d @n0.json
+{"id":49}  -> HTTP 200
+$ curl -X POST $R/compatibility/subjects/aportaya.entregas.cuenta_destino_registrada-value/versions/latest?verbose=true -d @n1.json
+{"is_compatible":true,"messages":[]}  -> HTTP 200
+$ curl -X POST $R/subjects/prueba-g2.entregas.cuenta_destino_registrada-value/versions -d @n1.json
+{"id":225}  -> HTTP 200
+$ curl -X GET $R/subjects/prueba-g2.entregas.cuenta_destino_registrada-value/versions
 [1,2]  -> HTTP 200
 
-# ===== Guardia en accion (ronda 1): afinar un campo sin tipo ({}) a "string" sobre un subject ya registrado
-# (identidad.aviso_de_acceso_solicitado) fue RECHAZADO por el registro. Por eso esta ronda registra sobre un registry limpio.
-FALLO registro aportaya.identidad.aviso_de_acceso_solicitado-value: HTTP 409 {'error_code': 409, 'message': 'Schema being registered is incompatible with an earlier schema for subject "aportaya.identidad.aviso_de_acceso_solicitado-value", details: [{errorType:"TYPE_CHANGED", description:"A type at path \'#/properties/canal\' is 
-registrar: 179/180 subjects registrados con BACKWARD
+## NIVEL INVALIDO a — campo OBLIGATORIO quitado: 409
+$ curl -X POST $R/compatibility/subjects/aportaya.entregas.cuenta_destino_registrada-value/versions/latest?verbose=true -d @n2a.json
+{"is_compatible":false,"messages":["{errorType:\"PROPERTY_REMOVED_FROM_CLOSED_CONTENT_MODEL\", description:\"The new has a closed content model and is missing a property or item present at path '#/properties/entidad' in the old schema'}","{oldSchemaVersion: 1}","{oldSchema: '{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"entregas.cuenta_destino_registrada\",\"description\":\"Carga de aportaya.entregas.cuenta_destino_registrada. Extraido de: servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU18RegistrarCuentaDestino.java\",\"type\":\"object\",\"properties\":{\"entidad\":{},\"numeroEnmascarado\":{},\"usuarioId\":{\"type\":\"string\"}},\"required\":[\"entidad\",\"numeroEnmascarado\",\"usuarioId\"],\"additionalProperties\":false}'}","{validateFields: 'false', compatibility: 'BACKWARD'}"]}  -> HTTP 200
+$ curl -X POST $R/subjects/aportaya.entregas.cuenta_destino_registrada-value/versions -d @n2a.json
+{"error_code":409,"message":"Schema being registered is incompatible with an earlier schema for subject \"aportaya.entregas.cuenta_destino_registrada-value\", details: [{errorType:\"PROPERTY_REMOVED_FROM_CLOSED_CONTENT_MODEL\", description:\"The new has a closed content model and is missing a property or item present at path '#/properties/entidad' in the old schema'}, {oldSchemaVersion: 1}, {oldSchema: '{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"entregas.cuenta_destino_registrada\",\"description\":\"Carga de aportaya.entregas.cuenta_destino_registrada. Extraido de: servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU18RegistrarCuentaDestino.java\",\"type\":\"object\",\"properties\":{\"entidad\":{},\"numeroEnmascarado\":{},\"usuarioId\":{\"type\":\"string\"}},\"required\":[\"entidad\",\"numeroEnmascarado\",\"usuarioId\"],\"additionalProperties\":false}'}, {validateFields: 'false', compatibility: 'BACKWARD'}]"}  -> HTTP 409
 
-# ===== No regresion de la infra tocada
-$ python3 scripts/generar_compose.py --coolify && python3 scripts/auditoria/verificar_limites_compose.py && git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/
-Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
-exit=0
-$ python3 scripts/generar_k8s.py >/dev/null; echo exit=$?
-exit=0
-$ python3 scripts/verificar_boveda.py | tail -1
-TODO OK
-$ docker compose -f despliegue/compose/base.yml --profile base --profile esquemas config --quiet; echo exit=$?
+## NIVEL INVALIDO b — tipo cambiado (string -> integer): 409
+$ curl -X POST $R/compatibility/subjects/aportaya.entregas.cuenta_destino_registrada-value/versions/latest?verbose=true -d @n2b.json
+{"is_compatible":false,"messages":["{errorType:\"TYPE_CHANGED\", description:\"A type at path '#/properties/usuarioId' is different between the new schema and the old schema'}","{oldSchemaVersion: 1}","{oldSchema: '{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"entregas.cuenta_destino_registrada\",\"description\":\"Carga de aportaya.entregas.cuenta_destino_registrada. Extraido de: servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU18RegistrarCuentaDestino.java\",\"type\":\"object\",\"properties\":{\"entidad\":{},\"numeroEnmascarado\":{},\"usuarioId\":{\"type\":\"string\"}},\"required\":[\"entidad\",\"numeroEnmascarado\",\"usuarioId\"],\"additionalProperties\":false}'}","{validateFields: 'false', compatibility: 'BACKWARD'}"]}  -> HTTP 200
+$ curl -X POST $R/subjects/aportaya.entregas.cuenta_destino_registrada-value/versions -d @n2b.json
+{"error_code":409,"message":"Schema being registered is incompatible with an earlier schema for subject \"aportaya.entregas.cuenta_destino_registrada-value\", details: [{errorType:\"TYPE_CHANGED\", description:\"A type at path '#/properties/usuarioId' is different between the new schema and the old schema'}, {oldSchemaVersion: 1}, {oldSchema: '{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"entregas.cuenta_destino_registrada\",\"description\":\"Carga de aportaya.entregas.cuenta_destino_registrada. Extraido de: servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU18RegistrarCuentaDestino.java\",\"type\":\"object\",\"properties\":{\"entidad\":{},\"numeroEnmascarado\":{},\"usuarioId\":{\"type\":\"string\"}},\"required\":[\"entidad\",\"numeroEnmascarado\",\"usuarioId\"],\"additionalProperties\":false}'}, {validateFields: 'false', compatibility: 'BACKWARD'}]"}  -> HTTP 409
+
+## El subject real quedo intacto
+$ curl -X GET $R/subjects/aportaya.entregas.cuenta_destino_registrada-value/versions
+[1]  -> HTTP 200
+
+## Limpieza de la copia (soft + hard delete)
+$ curl -X DELETE $R/subjects/prueba-g2.entregas.cuenta_destino_registrada-value
+[1,2]  -> HTTP 200
+$ curl -X DELETE $R/subjects/prueba-g2.entregas.cuenta_destino_registrada-value?permanent=true
+[1,2]  -> HTTP 200
 exit=0
