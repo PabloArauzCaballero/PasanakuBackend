@@ -1,0 +1,24 @@
+=== app · dart format
+📎
+Formatted 672 files (0 changed) in 1.16 seconds.
+exit=0
+=== app · typecheck (analyze --fatal-infos)
+exit=0
+📎
+Analyzing movil...
+No issues found!
+=== test:a11y (todos)
+exit=0
+@aportaya/diseno-flutter:test:a11y: 00:02 +16: All tests passed!
+@aportaya/movil:test:a11y: 00:02 +6: All tests passed!
+ Tasks:    14 successful, 14 total
+=== goldens diseno-flutter
+exit=0
+00:04 +18: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Reputación · etapas · claro
+00:04 +19: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Reputación · etapas · oscuro
+00:04 +20: All tests passed!
+=== goldens movil
+exit=0
+00:56 +273: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+00:56 +274: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: (tearDownAll)
+00:56 +274: All tests passed!
