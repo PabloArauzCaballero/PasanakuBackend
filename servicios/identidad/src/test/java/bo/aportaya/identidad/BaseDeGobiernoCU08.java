@@ -33,7 +33,6 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -52,10 +51,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 abstract class BaseDeGobiernoCU08 {
 
     protected static final String EVIDENCIA = "evidencia-step-up-valida-de-prueba";
-    protected static final EvidenciaDeStepUp DOBLE_DE_STEP_UP = (actor, evidencia) -> EVIDENCIA.equals(evidencia);
+    protected static final EvidenciaDeStepUp DOBLE_DE_STEP_UP =
+            (actor, evidencia, acto, recurso) -> EVIDENCIA.equals(evidencia);
 
     protected static DSLContext dsl;
     protected static TransactionTemplate transaccion;
+    /** B-04: semillas y lecturas de verificacion como el dueno aun dentro de la transaccion (modo barrido). */
+    protected static DSLContext semilla;
+
     protected static FixturaDeIdentidad fixtura;
     protected static AccesosRepositorio accesos;
     protected static GobiernoDeAccesos gobierno;
@@ -70,8 +73,9 @@ abstract class BaseDeGobiernoCU08 {
         DataSource fuente = new DriverManagerDataSource(
                 contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         fixtura = new FixturaDeIdentidad(dsl);
+        semilla = TransaccionesDePrueba.comoDueno(dsl);
 
         Datos datos = new Datos(dsl);
         accesos = new AccesosRepositorio();
@@ -118,7 +122,7 @@ abstract class BaseDeGobiernoCU08 {
 
     /** Dentro de la transaccion del escenario: nadie mas tiene accesos vivos. Se deshace con todo lo demas. */
     private static void aislar() {
-        dsl.execute(
+        semilla.execute(
                 """
                 UPDATE identidad.asignacion_rol
                    SET revocada_en = now(), motivo_revocacion = 'aislamiento de la prueba'
@@ -134,7 +138,7 @@ abstract class BaseDeGobiernoCU08 {
     /** Un operador sintetico: usuario ACTIVO con perfil interno. */
     protected static UUID operador() {
         UUID usuario = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
-        dsl.execute(
+        semilla.execute(
                 """
                 INSERT INTO identidad.usuario_interno (id, usuario_id, departamento, cargo)
                 VALUES (gen_random_uuid(), ?, 'SISTEMAS', 'Analista de prueba')
@@ -154,20 +158,20 @@ abstract class BaseDeGobiernoCU08 {
 
     /** El rol con ese codigo (se crea dentro de la transaccion si la base de pruebas no lo tiene). */
     protected static UUID rolLlamado(String codigo) {
-        return Optional.ofNullable(dsl.fetchValue("SELECT id FROM identidad.rol WHERE codigo = ?", codigo))
+        return Optional.ofNullable(semilla.fetchValue("SELECT id FROM identidad.rol WHERE codigo = ?", codigo))
                 .map(UUID.class::cast)
                 .orElseGet(() -> fixtura.rolGlobal(codigo));
     }
 
     private static UUID permiso(String codigo) {
-        dsl.execute(
+        semilla.execute(
                 """
                 INSERT INTO identidad.permiso (id, codigo, descripcion, recurso, accion, nivel_riesgo, requiere_mfa)
                 VALUES (gen_random_uuid(), ?, 'permiso de prueba', 'accesos', 'ADMINISTRAR', 'ALTO', true)
                 ON CONFLICT (codigo) DO NOTHING
                 """,
                 codigo);
-        return (UUID) dsl.fetchValue("SELECT id FROM identidad.permiso WHERE codigo = ?", codigo);
+        return (UUID) semilla.fetchValue("SELECT id FROM identidad.permiso WHERE codigo = ?", codigo);
     }
 
     protected static ResultadoDeAsignacion asignar(UUID actor, UUID destinatario, UUID rol) {
@@ -184,17 +188,17 @@ abstract class BaseDeGobiernoCU08 {
     }
 
     protected static int eventos(String tipo, UUID agregado) {
-        return dsl.fetchCount(
+        return semilla.fetchCount(
                 DSL.table("identidad.evento_dominio"),
                 DSL.field("tipo").eq(tipo).and(DSL.field("agregado_id").eq(agregado)));
     }
 
     protected static Object columna(String sql, Object... parametros) {
-        return dsl.fetchValue(sql, parametros);
+        return semilla.fetchValue(sql, parametros);
     }
 
     protected static int sesionesVivas(UUID usuario) {
-        return dsl.fetchCount(
+        return semilla.fetchCount(
                 DSL.table("identidad.sesion"),
                 DSL.field("usuario_id").eq(usuario).and(DSL.field("revocada_en").isNull()));
     }

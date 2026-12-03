@@ -1,5 +1,6 @@
 -- snapshot_reputacion · módulo 06 — Transparencia y Reputación
 -- clase de dominio: SnapshotReputacion
+-- APPEND-ONLY: sin UPDATE ni DELETE (ver sql/40_reglas)
 -- Generado por scripts/generar_ddl.py — no editar a mano.
 
 CREATE TABLE IF NOT EXISTS transparencia.snapshot_reputacion (
@@ -14,7 +15,7 @@ CREATE TABLE IF NOT EXISTS transparencia.snapshot_reputacion (
   CONSTRAINT ck_snapshot_reputacion_motivo CHECK (motivo IN ('AUDITORIA', 'CIERRE_DE_GRUPO', 'INGRESO_A_GRUPO', 'PERIODICO'))
 );
 
-COMMENT ON TABLE transparencia.snapshot_reputacion IS 'Módulo 06 — Transparencia y Reputación. Una fotografía del puntaje en un momento concreto, con el detalle de sus factores.';
+COMMENT ON TABLE transparencia.snapshot_reputacion IS 'Módulo 06 — Transparencia y Reputación. [append-only] Una fotografía del puntaje en un momento concreto, con el detalle de sus factores.';
 COMMENT ON COLUMN transparencia.snapshot_reputacion.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN transparencia.snapshot_reputacion.usuario_id IS 'FK, IDX';
 COMMENT ON COLUMN transparencia.snapshot_reputacion.motivo IS 'CK';

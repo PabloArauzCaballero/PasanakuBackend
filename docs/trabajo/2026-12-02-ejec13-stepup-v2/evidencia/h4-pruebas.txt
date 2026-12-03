@@ -1,0 +1,41 @@
+$ ./gradlew :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:integrationTest --tests "*StepUp*" --tests "*EvidenciaDeStepUpJwt*" --tests "*CU01VerificacionCorreoTest" --tests "*ArranqueEntradaMalFormadaTest" --rerun-tasks
+BUILD SUCCESSFUL in 1m 35s
+<testsuite name="bo.aportaya.identidad.EvidenciaDeStepUpJwtTest" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.StepUpTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.StepUpV2Test" tests="11" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.contrato.StepUpV2ContratoConsumidoresTest" tests="10" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.contrato.StepUpV2ReusoCruzadoTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.web.SesionesStepUpV2WebTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.web.SesionesStepUpWebTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.ArranqueEntradaMalFormadaTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.CU01VerificacionCorreoTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.CU04StepUpAtadoTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.CU04StepUpBitacoraTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.CU08StepUpConRolRealTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.CU134StepUpConRolRealTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.EvidenciaStepUpConsumidaRepositorioTest" tests="4" skipped="0" failures="0" errors="0"
+# casos H4
+<testcase name="REV-13 B1 · invalido: el record no se construye incoherente (sin pasar por de)"
+<testcase name="REV-13 B2 · 400: el monto como NUMERO JSON se rechaza aunque su texto cumpla el patron"
+<testcase name="REV-13 B3 · un tercero que conoce el desafioId no lo quema: su duenio lo sigue verificando"
+<testcase name="REV-13 M1 · 403 por cada acto: un PARTICIPANTE no obtiene evidencia de ninguno de los 23 actos"
+<testcase name="REV-13 M1 · 403: un PARTICIPANTE no obtiene evidencia de operador (ADMIN), atada o no"
+<testcase name="arranque: v1-hasta es configuracion sin tope en codigo; vacia, nula o sin zona no levanta"
+<testcase name="entrada: el ObjectMapper de la aplicacion rechaza el monto del step-up v2 como numero (REV-13 B2)"
+<testcase name="rls: con el rol real, emitir una evidencia v2 de operador deja su rastro sin token ni monto"
+<testcase name="rls: con el rol real, la v1 de operador tambien deja rastro; la de un participante (RETIRO) no"
+
+$ ./gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue
+BUILD SUCCESSFUL in 1m 52s
+test: clases=24 tests=184 skipped=0 failures=0 errors=0
+webTest: clases=36 tests=234 skipped=0 failures=0 errors=0
+integrationTest: clases=67 tests=327 skipped=0 failures=0 errors=0
+testBarrido: clases=1 tests=3 skipped=0 failures=0 errors=0
+
+# Tras reescribir el SQL de CU04StepUpBitacoraTest con text blocks (verificar_seguridad prohibicion 2):
+$ ./gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue
+BUILD SUCCESSFUL in 1m 45s
+test: clases=24 tests=184 skipped=0 failures=0 errors=0
+webTest: clases=36 tests=234 skipped=0 failures=0 errors=0
+integrationTest: clases=67 tests=327 skipped=0 failures=0 errors=0
+testBarrido: clases=1 tests=3 skipped=0 failures=0 errors=0

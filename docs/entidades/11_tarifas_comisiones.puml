@@ -962,6 +962,7 @@ entity "devolucion_comision" as devol {
   estado : VARCHAR(15) <<CK, IDX>>
   solicitada_en : TIMESTAMPTZ
   ejecutada_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "cuenta_por_cobrar_comision" as cxc {

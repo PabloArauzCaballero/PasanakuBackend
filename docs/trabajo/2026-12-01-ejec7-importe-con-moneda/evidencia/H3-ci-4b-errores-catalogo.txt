@@ -1,0 +1,6 @@
+$ (paso CI 4b) ./gradlew erroresCatalogo
+exit=0
+BUILD SUCCESSFUL in 1s
+(sin archivos versionados nuevos modificados)
+22:ck_cierre_diario_moneda=R-BIL-29
+147:ck_reembolso_moneda=R-BIL-29

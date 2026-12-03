@@ -1,0 +1,58 @@
+## Corrida ROJA (kill-test): tests nuevos contra el src/main de garantia de dev (git stash push -- servicios/garantia/src/main)
+$ ./gradlew :servicios:garantia:integrationTest --tests "*CUIngresoAlFondoTest*"
+86:BUILD FAILED in 16s
+88:exit=1
+PASS  CUIngresoAlFondoTest :: compatibilidad: un aporte al pozo del grupo (destino GRUPO) no toca el fondo ni marca el evento  (0.733s)
+PASS  CUIngresoAlFondoTest :: compensa: el reverso de un recargo anotado le resta los Bs 25 al fondo con un AJUSTE_CONTABLE que referencia el reverso, y el saldo vuelve a 200  (0.556s)
+FAIL  CUIngresoAlFondoTest :: B-02 · R-GAR-14 concurrencia: cuatro eventos distintos del mismo recargo a la vez suman UNA vez  (0.161s)
+PASS  CUIngresoAlFondoTest :: rechaza anotar en un grupo sin fondo propio: no marca el evento, el reproceso lo aplica cuando exista  (0.096s)
+PASS  CUIngresoAlFondoTest :: cuadre: un recargo de Bs 25 suma 25 al saldo disponible del fondo del grupo, deja un movimiento RECARGO_MORA con el saldo resultante, y NO cuenta como aporte del participante  (0.165s)
+PASS  CUIngresoAlFondoTest :: rechaza un ingreso en otra moneda: no se suman dólares a un fondo en bolivianos sin tipo de cambio  (0.126s)
+FAIL  CUIngresoAlFondoTest :: B-02 · R-GAR-14: el mismo recargo republicado con OTRO eventoId suma UNA vez y deja un solo movimiento, con la clave del hecho  (0.139s)
+PASS  CUIngresoAlFondoTest :: compatibilidad: el reverso de una transacción que no es un recargo anotado no toca ningún fondo ni marca el evento  (0.022s)
+PASS  CUIngresoAlFondoTest :: evento duplicado: el mismo reverso dos veces resta UNA vez  (0.174s)
+FAIL  CUIngresoAlFondoTest :: B-02 · R-GAR-14: el mismo reverso republicado con OTRO eventoId resta UNA vez  (0.148s)
+PASS  CUIngresoAlFondoTest :: evento duplicado: el mismo aporte_aplicado dos veces suma UNA vez  (0.154s)
+TOTAL: 11 · PASS 8 · FAIL 3 · SKIP 0
+    org.opentest4j.AssertionFailedError: 
+    expected: DUPLICADO
+     but was: ANOTADO
+        at app//bo.aportaya.garantia.CUIngresoAlFondoTest.mismoHechoOtroEvento(CUIngresoAlFondoTest.java:122)
+--
+    org.opentest4j.AssertionFailedError: 
+    expected: DUPLICADO
+     but was: REVERTIDO
+
+## Corrida VERDE: con el cambio (git stash pop)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:garantia:integrationTest --tests "*CUIngresoAlFondoTest*" --tests "*CU29*"
+51:BUILD SUCCESSFUL in 2s
+54:exit=0
+# PostgreSQL real: Testcontainers postgres:16 con sql/aplicar.sql de esta rama
+PASS  CU29RechazosTest :: rechaza por R-AUD-01  (1.39s)
+PASS  CU29RechazosTest :: rechaza por R-AUD-05  (0.251s)
+PASS  CU29RechazosTest :: rechaza por R-BIL-01  (0.236s)
+PASS  CU29RechazosTest :: rechaza por R-BIL-02  (0.207s)
+PASS  CU29RechazosTest :: rechaza por R-BIL-06  (0.22s)
+PASS  CU29RechazosTest :: rechaza por R-GAR-06  (0.201s)
+PASS  CU29RechazosTest :: rechaza por R-GRP-13  (0.271s)
+PASS  CU29Test :: concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto  (0.22s)
+PASS  CU29Test :: cuadre: la suma de debitos iguala la de creditos, al centavo  (0.092s)
+PASS  CU29Test :: compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado  (0.229s)
+PASS  CU29Test :: Dado un participante que aportó Bs 300 al fondo y consumió Bs 100 en coberturas · Cuando se cierra el fondo · Entonces su monto_a_devolver es 200  (0.237s)
+PASS  CU29Test :: Dado un participante que consumió más de lo que aportó · Cuando se calcula su devolución · Entonces monto_a_devolver es 0 · Y la diferencia queda como deuda_participante  (0.279s)
+PASS  CU29Test :: Dado un fondo cuyo reparto no coincide con su saldo · Cuando se intenta ejecutar la devolución · Entonces la transacción no confirma y se abre un descuadre  (0.268s)
+PASS  CU29Test :: Dado un fondo con una cobertura todavía abierta · Cuando se intenta cerrarlo · Entonces se rechaza con COBERTURA_EN_CURSO  (0.213s)
+PASS  CU29Test :: evento duplicado y fuera de orden: un solo efecto  (0.101s)
+PASS  CU29Test :: reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto  (0.214s)
+PASS  CUIngresoAlFondoTest :: compatibilidad: un aporte al pozo del grupo (destino GRUPO) no toca el fondo ni marca el evento  (0.101s)
+PASS  CUIngresoAlFondoTest :: compensa: el reverso de un recargo anotado le resta los Bs 25 al fondo con un AJUSTE_CONTABLE que referencia el reverso, y el saldo vuelve a 200  (0.153s)
+PASS  CUIngresoAlFondoTest :: B-02 · R-GAR-14 concurrencia: cuatro eventos distintos del mismo recargo a la vez suman UNA vez  (0.134s)
+PASS  CUIngresoAlFondoTest :: rechaza anotar en un grupo sin fondo propio: no marca el evento, el reproceso lo aplica cuando exista  (0.078s)
+PASS  CUIngresoAlFondoTest :: cuadre: un recargo de Bs 25 suma 25 al saldo disponible del fondo del grupo, deja un movimiento RECARGO_MORA con el saldo resultante, y NO cuenta como aporte del participante  (0.137s)
+PASS  CUIngresoAlFondoTest :: rechaza un ingreso en otra moneda: no se suman dólares a un fondo en bolivianos sin tipo de cambio  (0.104s)
+PASS  CUIngresoAlFondoTest :: B-02 · R-GAR-14: el mismo recargo republicado con OTRO eventoId suma UNA vez y deja un solo movimiento, con la clave del hecho  (0.14s)
+PASS  CUIngresoAlFondoTest :: compatibilidad: el reverso de una transacción que no es un recargo anotado no toca ningún fondo ni marca el evento  (0.021s)
+PASS  CUIngresoAlFondoTest :: evento duplicado: el mismo reverso dos veces resta UNA vez  (0.15s)
+PASS  CUIngresoAlFondoTest :: B-02 · R-GAR-14: el mismo reverso republicado con OTRO eventoId resta UNA vez  (0.155s)
+PASS  CUIngresoAlFondoTest :: evento duplicado: el mismo aporte_aplicado dos veces suma UNA vez  (0.126s)
+TOTAL: 27 · PASS 27 · FAIL 0 · SKIP 0

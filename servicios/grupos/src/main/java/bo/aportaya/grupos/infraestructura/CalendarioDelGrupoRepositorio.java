@@ -3,6 +3,7 @@ package bo.aportaya.grupos.infraestructura;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -65,16 +66,17 @@ public class CalendarioDelGrupoRepositorio {
      * {@code fecha_inicio} sea futura. La precondicion va en la escritura: solo un periodo 1 {@code PROGRAMADO} pasa a
      * {@code ABIERTO}; otra vez no cambia nada.
      *
-     * @return {@code true} si este llamado hizo la transicion.
+     * @return el periodo 1 si este llamado hizo la transicion; vacio si ya estaba abierto (o no existe).
      */
-    public boolean abrirElPrimero(DSLContext dsl, UUID grupoId) {
-        return dsl.execute(
+    public Optional<UUID> abrirElPrimero(DSLContext dsl, UUID grupoId) {
+        return dsl.fetchOptional(
                         """
                         UPDATE grupos.periodo SET estado = 'ABIERTO'
                          WHERE grupo_id = ? AND numero = 1 AND estado = 'PROGRAMADO'
+                        RETURNING id
                         """,
                         grupoId)
-                == 1;
+                .map(f -> f.get(0, UUID.class));
     }
 
     /**
@@ -100,6 +102,54 @@ public class CalendarioDelGrupoRepositorio {
                         """,
                         hoy)
                 .map(f -> f.get(0, UUID.class));
+    }
+
+    /**
+     * Cuantos periodos podria abrir, como mucho, una vuelta con esta fecha: los {@code PROGRAMADO} con la fecha cumplida en
+     * grupos en curso. Es el tope de pasadas de {@link #abrirLosQueLlegaron} (R8-03): cada pasada abre al menos uno de
+     * estos, asi que mas pasadas que esto significan que el {@code UPDATE} devuelve filas que no saca de {@code PROGRAMADO}.
+     */
+    public int porAbrir(DSLContext dsl, LocalDate hoy) {
+        return dsl.fetchOne(
+                        """
+                        SELECT count(*)::int FROM grupos.periodo p
+                         WHERE p.estado = 'PROGRAMADO' AND p.fecha_inicio <= ?
+                           AND EXISTS (SELECT 1 FROM grupos.grupo g
+                                        WHERE g.id = p.grupo_id AND g.estado IN ('CONFORMADO', 'ACTIVO', 'EN_CURSO'))
+                        """,
+                        hoy)
+                .get(0, Integer.class);
+    }
+
+    /**
+     * R8-18 · un lote de periodos {@code ABIERTO} de grupos en curso para la reconciliacion de cuotas, en orden de id y desde
+     * {@code desde} (keyset: cada lote empieza donde termino el anterior, nunca se carga todo). Se saltean los que tienen un
+     * {@code grupos.periodo_abierto} de hace menos de {@code margenSegundos}: a esos todavia los esta atendiendo el listener.
+     */
+    public List<UUID> abiertosParaReconciliar(DSLContext dsl, UUID desde, int lote, long margenSegundos) {
+        return dsl.fetch(
+                        """
+                        SELECT p.id FROM grupos.periodo p
+                         WHERE p.estado = 'ABIERTO' AND p.id > ?
+                           AND EXISTS (SELECT 1 FROM grupos.grupo g
+                                        WHERE g.id = p.grupo_id AND g.estado IN ('CONFORMADO', 'ACTIVO', 'EN_CURSO'))
+                           AND NOT EXISTS (SELECT 1 FROM grupos.evento_dominio e
+                                            WHERE e.agregado_id = p.id AND e.tipo = 'grupos.periodo_abierto'
+                                              AND e.ocurrido_en > now() - make_interval(secs => ?))
+                         ORDER BY p.id
+                         LIMIT ?
+                        """,
+                        desde,
+                        margenSegundos,
+                        lote)
+                .map(f -> f.get(0, UUID.class));
+    }
+
+    /** Si el periodo sigue {@code ABIERTO}: se lee con la fila tomada, para que el re-aviso no salga de uno que se cerro. */
+    public boolean sigueAbierto(DSLContext dsl, UUID periodoId) {
+        return dsl.fetchOptional(
+                        "SELECT 1 FROM grupos.periodo WHERE id = ? AND estado = 'ABIERTO' FOR UPDATE", periodoId)
+                .isPresent();
     }
 
     private static LocalDate sumar(LocalDate desde, String periodicidad, int pasos) {

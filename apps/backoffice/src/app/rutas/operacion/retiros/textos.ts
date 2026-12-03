@@ -33,6 +33,22 @@ export const textosRetiros = {
   confirmadaRechazada: 'Registrado: la orden quedó rechazada y el saldo retenido se libera.',
   aprobadaPor: 'Resuelta por',
   otra: 'Resolver otra orden',
+  /** UX-P-01 · el detalle sale del servidor y se confirma con su monto antes de registrar. */
+  detalle: {
+    cargando: 'Buscando la orden en la bandeja de revisión…',
+    noEsta: 'Esta orden no está esperando una segunda firma: ya se resolvió, no existe o no la necesita. No hay nada que decidir.',
+    sinUbicar: 'No pudimos ubicar esta orden en las primeras 1000 de la bandeja de revisión. No sabemos si sigue esperando: no la decidas a ciegas. Volvé a buscarla o abrila desde la bandeja.',
+    error: 'No pudimos traer la orden para mostrarte qué estás decidiendo. Probá de nuevo; sin verla, no se decide.',
+    reintentar: 'Volver a buscar la orden',
+    solicitadaPor: 'Pedido por',
+    billetera: 'Billetera de origen',
+    sinCuentaDestino: 'La bandeja no publica la cuenta bancaria de destino ni su titular: revisalos en el expediente de la persona antes de autorizar.',
+    confirmarAutorizar: 'Autorizar este retiro',
+    confirmarRechazar: 'Rechazar este retiro',
+    textoAutorizar: 'Se autoriza el pago neto de {neto} y la orden va al proveedor de pagos. No se puede deshacer desde acá.',
+    textoRechazar: 'Se rechaza el retiro de {neto} y el saldo retenido se libera. No se puede deshacer desde acá.',
+    cancelar: 'Volver sin decidir',
+  },
   bandeja: {
     titulo: 'Retiros en revisión',
     proposito: 'Los retiros que superan el umbral esperan una segunda firma. Van del más antiguo al más nuevo; quien pidió un retiro no lo decide.',

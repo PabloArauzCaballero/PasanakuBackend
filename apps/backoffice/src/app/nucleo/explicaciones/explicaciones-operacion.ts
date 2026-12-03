@@ -67,6 +67,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'Registro de pagos que tuvieron que devolverse. Si un banco rechazó una transferencia o un usuario pagó dos veces por error, aquí se comprueba que el dinero haya sido devuelto íntegramente a su legítimo dueño sin cobrar comisiones indebidas.',
     },
+    '/operacion/entregas': {
+      sistemas:
+        'Mesa de entrega (CU-22 y CU-28). Fondea el pozo del turno con lo que aportes confirmó (`POST /entregas/pozo-completo`), autoriza la entrega con otro permiso (`ENTREGA_AUTORIZAR`) y emite la orden de desembolso con clave de idempotencia (`POST /desembolsos`). La entrega se cierra sola al acreditarse el pago.',
+      negocio:
+        'El momento en que el pozo del turno se le paga a quien le toca cobrar. Una persona prepara el pago, otra lo autoriza y Tesorería emite la orden: nadie solo puede sacar el fondo de un grupo.',
+    },
     '/operacion/desembolsos': {
       sistemas:
         'Monitorea la cola de órdenes de pago hacia bancos y pasarelas QR (CU-28). Cada desembolso cuenta con un identificador único que impide transferir dos veces aunque la red bancaria sufra timeouts o microcortes.',

@@ -78,6 +78,10 @@ COLUMNAS_AGREGADAS = {
     ("conciliacion", "moneda"),
     ("excepcion_conciliacion", "moneda"),
     ("extracto_bancario", "moneda"),
+    # 2026-12-01 · EJEC-7 (UX-P-02, cierra A-7 para cierres): la moneda del recaudo del dia
+    # (regla 91.1.2). NULL en los cierres de antes y en un dia sin recaudo; CU-51 la copia
+    # del recaudo que informa aportes en todo cierre nuevo. No se supone BOB.
+    ("cierre_diario", "moneda"),
     # 2026-11-21 · F1.L1.M09: la clave del alta de proveedor (CU-99). NULL solo en las
     # filas de antes; R-BIL-31 la hace unica.
     ("proveedor_pago", "clave_idempotencia"),
@@ -87,6 +91,16 @@ COLUMNAS_AGREGADAS = {
     # 2026-11-21 · F3.L2.M01: quien abrio la incidencia, PERSONA o SISTEMA. NULL solo en las
     # filas de antes (todas de persona); R-DES-06 exige autor salvo que la abra el sistema.
     ("incidencia_entrega", "origen"),
+    # 2026-12-02 · B-27 (EJEC-6): la estructura de control declarada no se borra (R-AUD-08, Ley 393, 10 anios):
+    # re-declarar marca las filas anteriores como sustituidas. NULL = vigente; las filas de antes nacen vigentes.
+    ("beneficiario_final", "sustituido_en"),
+    # 2026-12-01 · B-02 (EJEC1): la clave de idempotencia de las tablas de dinero que no la tenian
+    # (regla 91.1.4). NULL solo en las filas de antes y en las semillas de dev/volumen; los escritores
+    # actuales la escriben (CU-33, IngresoAlFondo, CU-29) y R-TAR-18, R-GAR-14/15 y R-DES-07 la hacen unica.
+    ("devolucion_comision", "clave_idempotencia"),
+    ("movimiento_fondo", "clave_idempotencia"),
+    ("abono_recuperacion", "clave_idempotencia"),
+    ("deduccion_entrega", "clave_idempotencia"),
 }
 COMENTARIO_AGREGADA = {}
 
@@ -906,6 +920,59 @@ BEGIN
 END $desarrollo$;
 """
 
+# B-08 · DELETE por tabla, con dueño y motivo. Por defecto un svc_* NO borra (SELECT/INSERT/UPDATE de
+# arriba): el DELETE se da tabla por tabla y solo cuando la fila no es un registro que haya que conservar.
+#   - cola técnica o tabla de enlace sin datos propios -> entra acá;
+#   - append-only, auditoría (regla 91.1.3), documento con plazo de conservación (R-AUD-08) o historia que explica
+#     una decisión (puntaje) -> NUNCA: se rediseña con vigencia o contra-asiento. El generador aborta si una tabla
+#     de acá está en APPEND_ONLY o en NO_BORRABLES.
+# identidad.borrador_onboarding ya recibe su DELETE junto a su DDL (escribir_infra_borradores).
+#
+# NO_BORRABLES: lo que NUNCA entra en BORRABLES aunque no sea append-only, porque hay que conservarlo o porque su
+# borrado destruye una explicación (R9-03). El guardia lo verifica junto con APPEND_ONLY. Cada una con su motivo
+# (docs/trabajo/2026-12-01-ejec9-grant-delete/REPORTE.md).
+NO_BORRABLES = {
+    "beneficiario_final": "declaración de debida diligencia: R-AUD-08 (Ley 393, 10 años); se rediseña con vigencia",
+    "declaracion_pep": "declaración de debida diligencia: R-AUD-08",
+    "factor_mfa": "factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código)",
+    "puntaje_reputacion": "R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro",
+}
+BORRABLES = {
+    # tabla: (esquema, quién la borra, por qué no hay nada que conservar)
+    "cola_envio": ("notificaciones", "EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83)",
+                   "cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta"),
+    "rol_permiso": ("identidad", "RolesPersonalizadosRepositorio.quitarPermisos (CU-135)",
+                    "tabla de enlace sin datos propios: los permisos quitados quedan en el evento de bitácora de "
+                    "CU-135 (EventosDeRoles.detalleDeEdicion, por outbox) y, con cuatro ojos, en la solicitud"),
+}
+
+
+def _grants_de_borrado():
+    """GRANT DELETE de BORRABLES. Aborta si una tabla es append-only o no está en el modelo."""
+    L = ["-- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:",
+         "--   el generador lo verifica. RLS sigue mandando donde la tabla la tiene."]
+    for tabla in sorted(NO_BORRABLES):
+        if tabla not in TABLA_ESQUEMA:
+            raise SystemExit(f"NO_BORRABLES: {tabla} no existe en el modelo")
+    # Explícito y no solo «por omisión»: una base que alguna vez recibió el DELETE lo pierde al reaplicar.
+    L.append("-- NO_BORRABLES: el DELETE se revoca de forma explícita (converge una base que lo tuvo).")
+    for tabla, motivo in sorted(NO_BORRABLES.items()):
+        e = TABLA_ESQUEMA[tabla]
+        L.append(f"REVOKE DELETE ON {e}.{tabla} FROM {rol_de(e)};  -- {motivo}")
+    for tabla, (esquema, quien, motivo) in sorted(BORRABLES.items()):
+        if tabla in APPEND_ONLY:
+            raise SystemExit(f"BORRABLES: {tabla} es append-only (regla 91.1.3): no se le da DELETE")
+        if tabla in NO_BORRABLES:
+            raise SystemExit(f"BORRABLES: {tabla} no se borra nunca ({NO_BORRABLES[tabla]})")
+        if TABLA_ESQUEMA.get(tabla) != esquema:
+            raise SystemExit(f"BORRABLES: {esquema}.{tabla} no existe en el modelo "
+                             f"(esquema real: {TABLA_ESQUEMA.get(tabla)})")
+        L.append(f"-- {quien}: {motivo}.")
+        L.append(f"GRANT DELETE ON {esquema}.{tabla} TO {rol_de(esquema)};")
+    L.append("")
+    return L
+
+
 def escribir_permisos_finales():
     """GRANT sobre las tablas YA creadas.
 
@@ -949,6 +1016,7 @@ def escribir_permisos_finales():
         else:
             L.append(f"REVOKE UPDATE, DELETE ON {e}.{tabla} FROM {rol_de(e)};")
     L.append("")
+    L += _grants_de_borrado()
     L.append("-- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero")
     L.append("--   la escritura en caliente la tiene solo el servicio dueño del ciclo")
     L.append("--   administrativo. El resto de svc_* no puede cambiar un parametro.")
