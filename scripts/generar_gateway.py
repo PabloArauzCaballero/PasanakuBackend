@@ -280,13 +280,21 @@ def _regex_bloqueo(prefijo: str) -> str:
     return f"~/(?i){PREFIJO_PUBLICO.lstrip('/')}(?<camino>{cuerpo}(?:[^a-z0-9_-].*)?)$"
 
 
+def _regex_doble_codificacion(prefijo: str) -> str:
+    """`%25` (un `%` codificado) despues del primer segmento del simulador: `/qr/%2573imulador` (doble
+    codificacion de `s`) Kong no lo decodifica y llegaria a aportes por el prefijo `/qr`. Ningun camino
+    legitimo de `/qr` lleva `%25` (sus parametros son UUID): se corta entero (probado contra Kong real)."""
+    primero = re.escape(prefijo.strip("/").split("/")[0])
+    return f"~/(?i){PREFIJO_PUBLICO.lstrip('/')}(?<camino>(?:/|%2f)+{primero}(?:/|%2f)+[^/]*%25.*)$"
+
+
 def _bloqueo_del_simulador() -> dict:
     """Produccion: `/api/v1/qr/simulador/**` (y sus variantes de mayusculas y codificacion) no llega a
     ningun servicio (H3.S2.M6). Es la UNICA aparicion del texto `/qr/simulador` en kong.desplegado.yml:
     una route sin service que solo responde 404 (cumplimiento por intencion, ADR-060)."""
     return {
         "name": "gateway--simulador-fuera-de-produccion",
-        "paths": [_regex_bloqueo(SIMULADOR_PREFIJO)],
+        "paths": [_regex_bloqueo(SIMULADOR_PREFIJO), _regex_doble_codificacion(SIMULADOR_PREFIJO)],
         "regex_priority": PRIORIDAD_BLOQUEO,
         "plugins": [{
             "name": "request-termination",

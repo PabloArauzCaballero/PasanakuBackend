@@ -17,6 +17,7 @@ variantes=(
   "/api/v1/qr//simulador/pagos/$U"           "/api/v1/qr/./simulador/pagos/$U"
   "/api/v1/qr/x/../simulador/pagos/$U"       "/api/v1/qr/simulador;x=1/pagos/$U"
   "/api/v1/qr/simulador.json"                "/api/v1/qr/%2573imulador/pagos/$U"
+  "/api/v1/qr/%2553IMULADOR/pagos/$U"        "/api/v1/qr%252Fsimulador/pagos/$U"
   "/api/v1/qr/ordenes"                       "/api/v1/qr/simuladores"
 )
 for puerto in 8000 8001 8002; do
@@ -27,6 +28,7 @@ for puerto in 8000 8001 8002; do
     estado=$(printf '%s' "$con" | tail -c 3)
     eco=$(printf '%s' "$con" | awk -F': ' 'tolower($1)=="x-eco"{print $2}')
     llego=$(python3 -c "import json,sys; print(json.load(open('/tmp/b7-cuerpo')).get('path',''))" 2>/dev/null)
-    printf '%-58s sin=%s con=%s %s\n' "$v" "$sin" "$estado" "${eco:+upstream=$eco path=$llego}${eco:-kong: $(head -c 60 /tmp/b7-cuerpo)}"
+    if [ -n "$eco" ]; then quien="upstream=$eco path=$llego"; else quien="kong: $(tr -d '\n ' < /tmp/b7-cuerpo | head -c 50)"; fi
+    printf '%-58s sin=%s con=%s %s\n' "$v" "$sin" "$estado" "$quien"
   done
 done
