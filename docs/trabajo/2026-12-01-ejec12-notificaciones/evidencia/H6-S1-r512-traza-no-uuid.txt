@@ -1,0 +1,9 @@
+$ ./gradlew :plataforma:comun-web:webTest --tests "*TrazaWebTest*"   (ANTES del fix; ruta de ensayo que hace UUID.fromString(Traza.actual()) como los casos de uso)
+tests="10" failures="8"
+«abc», «no-es-un-uuid-pero-tiene-guiones», «d0000000-...-00000000000g», «...0000000000011», «<script>…», «…abcdeZ»: Status expected:<200> but was:<500>
+«1-1-1-1-1»: se propagaba tal cual (UUID.fromString lo acepta laxo)
+«85CBA161-…» (mayusculas): se propagaba sin normalizar
+
+$ ./gradlew :plataforma:comun-web:webTest --tests "*TrazaWebTest*"   (DESPUES: Traza.normalizar exige UUID canonico; lo demas -> UUID nuevo)
+exit=0
+tests="10" skipped="0" failures="0" errors="0"

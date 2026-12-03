@@ -1,0 +1,57 @@
+{
+  "servicio": "aportes",
+  "operacion": "listarPagosSimuladosDelGrupo",
+  "metodo": "get",
+  "ruta": "/qr/simulador/grupos/{grupoId}/pagos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "pagoId": "b9b5fe05-77d9-4edf-8319-3df26318fdce",
+            "obligacionId": "ee7c9ec7-daee-46cd-8492-d80ac96ae594",
+            "periodoId": "89e80934-8f52-4d68-86ba-945c193aa69c",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estadoAviso": "SIN_AVISO"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "pagoId": "b9b5fe05-77d9-4edf-8319-3df26318fdce",
+            "obligacionId": "ee7c9ec7-daee-46cd-8492-d80ac96ae594",
+            "periodoId": "89e80934-8f52-4d68-86ba-945c193aa69c",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estadoAviso": "SIN_AVISO"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU100-11",
+        "mensaje": "La operación fue rechazada por la regla AP-CU100-11.",
+        "detalle": {},
+        "trazaId": "traza-listarPagosSimuladosDelGrupo-rechazo"
+      }
+    }
+  }
+}

@@ -26,7 +26,9 @@ class PantallaReclamoPendiente extends StatelessWidget {
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
       body: PantallaConCabecera(
         titulo: TextosPasanaku.tituloReclamo,
-        cuerpo: Padding(
+        // UX-M-14: sin desplazamiento propio, al 200 % desbordaba 124 px a 360 (y la
+        // cabecera no se compactaba).
+        cuerpo: SingleChildScrollView(
           padding: const EdgeInsets.all(Espacio.s4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

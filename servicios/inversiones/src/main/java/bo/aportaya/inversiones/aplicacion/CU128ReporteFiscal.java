@@ -18,6 +18,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -74,6 +75,19 @@ public class CU128ReporteFiscal {
             BigDecimal perdidaRealizada,
             BigDecimal netoAcreditado) {}
 
+    /**
+     * Los totales y los montos de conciliacion de UNA moneda (regla 91.1.2): cada comprobante suma solo en el renglon
+     * de su {@code moneda}. Orden por moneda, para que el reporte y el CSV sean deterministas.
+     */
+    public record TotalesPorMoneda(
+            String moneda,
+            Totales totales,
+            BigDecimal debitadoSegunComprobantes,
+            BigDecimal debitadoEnLibro,
+            BigDecimal acreditadoSegunComprobantes,
+            BigDecimal acreditadoEnLibro) {}
+
+    /** Los cuatro montos son null si el periodo tiene comprobantes en mas de una moneda: ver {@link TotalesPorMoneda}. */
     public record Conciliacion(
             BigDecimal debitadoSegunComprobantes,
             BigDecimal debitadoEnLibro,
@@ -88,7 +102,9 @@ public class CU128ReporteFiscal {
             LocalDate desde,
             LocalDate hasta,
             List<Linea> lineas,
+            // null si hay comprobantes en mas de una moneda (contrato 1.2.0): ver totalesPorMoneda.
             Totales totales,
+            List<TotalesPorMoneda> totalesPorMoneda,
             Conciliacion conciliacion,
             OrigenDatos origen,
             boolean aptoProduccion,
@@ -194,6 +210,46 @@ public class CU128ReporteFiscal {
             List<Comprobante> lista,
             Map<UUID, Instruccion> delLibro,
             int discrepancias) {
+        Map<String, List<Comprobante>> porMoneda =
+                new TreeMap<>(lista.stream().collect(Collectors.groupingBy(Comprobante::moneda)));
+        List<TotalesPorMoneda> totales = porMoneda.entrySet().stream()
+                .map(e -> sumar(e.getKey(), e.getValue(), delLibro))
+                .toList();
+        // Un periodo sin comprobantes no tiene moneda de la que hablar; se informa en cero como antes (la capa web lo
+        // etiqueta BOB, que es la unica moneda en que hoy se constituyen posiciones).
+        TotalesPorMoneda unico =
+                totales.size() == 1 ? totales.get(0) : totales.isEmpty() ? sumar(null, List.of(), delLibro) : null;
+        int pendientes = (int) lineas.stream()
+                .filter(l -> PENDIENTE_EN_LIBRO.equals(l.estadoEnLibro()))
+                .count();
+        int diferencias = (int) lineas.stream()
+                .filter(l -> DIFERENCIA.equals(l.estadoEnLibro()) || SIN_INSTRUCCION.equals(l.estadoEnLibro()))
+                .count();
+        boolean cuadra = pendientes == 0 && diferencias == 0 && discrepancias == 0;
+        boolean sintetico = lineas.stream().anyMatch(l -> l.origen() == OrigenDatos.SINTETICO);
+        return new Reporte(
+                desde,
+                hasta,
+                lineas,
+                unico == null ? null : unico.totales(),
+                totales,
+                new Conciliacion(
+                        unico == null ? null : unico.debitadoSegunComprobantes(),
+                        unico == null ? null : unico.debitadoEnLibro(),
+                        unico == null ? null : unico.acreditadoSegunComprobantes(),
+                        unico == null ? null : unico.acreditadoEnLibro(),
+                        pendientes,
+                        diferencias,
+                        discrepancias,
+                        cuadra),
+                sintetico || lineas.isEmpty() ? OrigenDatos.SINTETICO : OrigenDatos.VERIFICADO,
+                false,
+                NOTA_FISCAL);
+    }
+
+    /** Los totales de comprobantes de UNA sola moneda: quien llama ya los agrupo. */
+    private static TotalesPorMoneda sumar(
+            String moneda, List<Comprobante> deUnaMoneda, Map<UUID, Instruccion> delLibro) {
         BigDecimal cero = BigDecimal.ZERO.setScale(2);
         BigDecimal suscrito = cero;
         BigDecimal devuelto = cero;
@@ -204,7 +260,7 @@ public class CU128ReporteFiscal {
         BigDecimal acreditado = cero;
         BigDecimal debitadoEnLibro = cero;
         BigDecimal acreditadoEnLibro = cero;
-        for (Comprobante c : lista) {
+        for (Comprobante c : deUnaMoneda) {
             var d = c.d();
             Instruccion i = delLibro.get(c.origenId());
             boolean aplicada = i != null && "APLICADA".equals(i.estado());
@@ -221,31 +277,13 @@ public class CU128ReporteFiscal {
                 acreditadoEnLibro = aplicada ? acreditadoEnLibro.add(i.monto()) : acreditadoEnLibro;
             }
         }
-        int pendientes = (int) lineas.stream()
-                .filter(l -> PENDIENTE_EN_LIBRO.equals(l.estadoEnLibro()))
-                .count();
-        int diferencias = (int) lineas.stream()
-                .filter(l -> DIFERENCIA.equals(l.estadoEnLibro()) || SIN_INSTRUCCION.equals(l.estadoEnLibro()))
-                .count();
-        boolean cuadra = pendientes == 0 && diferencias == 0 && discrepancias == 0;
-        boolean sintetico = lineas.stream().anyMatch(l -> l.origen() == OrigenDatos.SINTETICO);
-        return new Reporte(
-                desde,
-                hasta,
-                lineas,
+        return new TotalesPorMoneda(
+                moneda,
                 new Totales(suscrito, devuelto, interes, impuesto, comision, perdida, acreditado),
-                new Conciliacion(
-                        suscrito,
-                        debitadoEnLibro,
-                        acreditado,
-                        acreditadoEnLibro,
-                        pendientes,
-                        diferencias,
-                        discrepancias,
-                        cuadra),
-                sintetico || lineas.isEmpty() ? OrigenDatos.SINTETICO : OrigenDatos.VERIFICADO,
-                false,
-                NOTA_FISCAL);
+                suscrito,
+                debitadoEnLibro,
+                acreditado,
+                acreditadoEnLibro);
     }
 
     private static void validar(LocalDate desde, LocalDate hasta) {

@@ -40,9 +40,15 @@ import org.springframework.test.web.servlet.MockMvc;
 @PruebaWeb(ReputacionController.class)
 @MockitoBean(
         types = {
-            CU70RegistrarEventoReputacion.class, CU71RecalcularPuntaje.class, CU72SellarBloque.class,
-            CU74EvaluarInsignias.class, CU75EmitirCertificado.class, CU76PublicarResena.class,
-            CU97EvaluarRiesgo.class, ConsultarPerfilEnGrupo.class
+            CU70RegistrarEventoReputacion.class,
+            CU71RecalcularPuntaje.class,
+            CU72SellarBloque.class,
+            CU74EvaluarInsignias.class,
+            CU75EmitirCertificado.class,
+            CU76PublicarResena.class,
+            CU97EvaluarRiesgo.class,
+            ConsultarPerfilEnGrupo.class,
+            bo.aportaya.transparencia.aplicacion.ConsultarCalificacionesParaOrden.class
         })
 @DisplayName("Privacidad del puntaje y lectura de etapas (2026-10-30, regla 90.2.8)")
 class PrivacidadDelPuntajeWebTest {

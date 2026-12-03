@@ -2,11 +2,8 @@ import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
-import 'package:aportaya_diseno/dinero/formatear.dart';
-import 'package:aportaya_diseno/errores.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
-import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +13,10 @@ import 'package:go_router/go_router.dart';
 import '../../navegacion/acceso_a_rutas.dart';
 import '../../proveedores/sesion.dart';
 import 'dominio/enlace_del_grupo.dart';
+import 'dominio/enlace_para_compartir.dart';
 import 'dominio/mis_grupos.dart';
+import 'enlace_que_ya_no_sirve.dart';
+import 'enlace_resumen_del_grupo.dart';
 import 'textos_de_conversion.dart';
 import 'textos_enlace_del_grupo.dart';
 
@@ -35,6 +35,7 @@ class PantallaUnirseAlGrupo extends ConsumerStatefulWidget {
 class _PantallaUnirseAlGrupoState extends ConsumerState<PantallaUnirseAlGrupo> {
   bool _pidiendo = false;
   bool _pedido = false;
+  bool _enlaceVencido = false;
   String? _error;
 
   Future<void> _pedir() async {
@@ -49,11 +50,11 @@ class _PantallaUnirseAlGrupoState extends ConsumerState<PantallaUnirseAlGrupo> {
       if (mounted) setState(() => _pedido = true);
     } on Object catch (e) {
       if (mounted) {
-        setState(
-          () => _error = e is ErrorPresentable
-              ? e.mensaje
-              : 'No pudimos enviar tu pedido. Probá de nuevo.',
-        );
+        setState(() {
+          // Venció mientras la persona leía: el mismo estado que al abrirlo vencido.
+          _enlaceVencido = esEnlaceQueYaNoSirve(e);
+          _error = textoDelPedidoRechazado(e);
+        });
       }
     } finally {
       if (mounted) setState(() => _pidiendo = false);
@@ -62,73 +63,85 @@ class _PantallaUnirseAlGrupoState extends ConsumerState<PantallaUnirseAlGrupo> {
 
   @override
   Widget build(BuildContext context) {
+    // Un código con otra forma no se consulta: el servidor diría lo mismo (UX-M-05).
+    if (_enlaceVencido || !esCodigoDeEnlaceDelGrupo(widget.codigo)) {
+      return _conMarco(const [EnlaceQueYaNoSirve()]);
+    }
     final detalle = ref.watch(detalleDelEnlaceProvider(widget.codigo));
     final requiereVerificacion = ref.watch(sesionProvider).requiereVerificacion;
     final error = _error;
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
-          children: [
-            const CabeceraDeSeccion(titulo: TextosEnlaceDelGrupo.tituloUnirse),
-            if (_pedido)
-              ..._pedidoEnviado(context)
-            else
-              EstadoDePantalla<DetalleEnlaceDelGrupo>(
-                valor: detalle,
-                mensajeVacio: '',
-                reintentar: () =>
-                    ref.invalidate(detalleDelEnlaceProvider(widget.codigo)),
-                exito: (d) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _TarjetaDelGrupo(detalle: d),
-                    const SizedBox(height: Espacio.s4),
-                    if (error != null) ...[
-                      Alerta(titulo: error, tono: Tono.error),
-                      const SizedBox(height: Espacio.s3),
-                    ],
-                    if (d.cuposLibres == 0)
-                      const Alerta(
-                        titulo: TextosEnlaceDelGrupo.grupoLleno,
-                        tono: Tono.aviso,
-                      )
-                    else if (requiereVerificacion) ...[
-                      const Alerta(
-                        titulo: TextosEnlaceDelGrupo.verificarPrimero,
-                        tono: Tono.info,
-                      ),
-                      const SizedBox(height: Espacio.s3),
-                      Boton(
-                        texto: TextosEnlaceDelGrupo.verificarMiIdentidad,
-                        variante: BotonVariante.primario,
-                        expandido: true,
-                        onPressed: () => context.push(rutaDeVerificarIdentidad),
-                      ),
-                    ] else ...[
-                      const Alerta(
-                        titulo: TextosDeConversion.alPedirTitulo,
-                        detalle: TextosEnlaceDelGrupo.avisoDeDatos,
-                        tono: Tono.info,
-                      ),
-                      const SizedBox(height: Espacio.s3),
-                      Boton(
-                        key: const ValueKey('pedir-unirme'),
-                        texto: TextosEnlaceDelGrupo.pedirUnirme,
-                        variante: BotonVariante.primario,
-                        expandido: true,
-                        cargando: _pidiendo,
-                        onPressed: _pedir,
-                      ),
-                    ],
-                  ],
+    // Vencido o anulado al abrirlo: sin «Volver a intentar». Un 5xx sí lo ofrece.
+    if (esEnlaceQueYaNoSirve(detalle.error)) {
+      return _conMarco(const [EnlaceQueYaNoSirve()]);
+    }
+    return _conMarco([
+      if (_pedido)
+        ..._pedidoEnviado(context)
+      else
+        EstadoDePantalla<DetalleEnlaceDelGrupo>(
+          valor: detalle,
+          mensajeVacio: '',
+          reintentar: () =>
+              ref.invalidate(detalleDelEnlaceProvider(widget.codigo)),
+          exito: (d) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ResumenDelEnlace(detalle: d),
+              const SizedBox(height: Espacio.s4),
+              if (error != null) ...[
+                Alerta(titulo: error, tono: Tono.error),
+                const SizedBox(height: Espacio.s3),
+              ],
+              if (d.cuposLibres == 0)
+                const Alerta(
+                  titulo: TextosEnlaceDelGrupo.grupoLleno,
+                  tono: Tono.aviso,
+                )
+              else if (requiereVerificacion) ...[
+                const Alerta(
+                  titulo: TextosEnlaceDelGrupo.verificarPrimero,
+                  tono: Tono.info,
                 ),
-              ),
-          ],
+                const SizedBox(height: Espacio.s3),
+                Boton(
+                  texto: TextosEnlaceDelGrupo.verificarMiIdentidad,
+                  variante: BotonVariante.primario,
+                  expandido: true,
+                  onPressed: () => context.push(rutaDeVerificarIdentidad),
+                ),
+              ] else ...[
+                const Alerta(
+                  titulo: TextosDeConversion.alPedirTitulo,
+                  detalle: TextosEnlaceDelGrupo.avisoDeDatos,
+                  tono: Tono.info,
+                ),
+                const SizedBox(height: Espacio.s3),
+                Boton(
+                  key: const ValueKey('pedir-unirme'),
+                  texto: TextosEnlaceDelGrupo.pedirUnirme,
+                  variante: BotonVariante.primario,
+                  expandido: true,
+                  cargando: _pidiendo,
+                  onPressed: _pedir,
+                ),
+              ],
+            ],
+          ),
         ),
-      ),
-    );
+    ]);
   }
+
+  Widget _conMarco(List<Widget> hijos) => Scaffold(
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
+        children: [
+          const CabeceraDeSeccion(titulo: TextosEnlaceDelGrupo.tituloUnirse),
+          ...hijos,
+        ],
+      ),
+    ),
+  );
 
   List<Widget> _pedidoEnviado(BuildContext context) => [
     const Alerta(
@@ -144,37 +157,4 @@ class _PantallaUnirseAlGrupoState extends ConsumerState<PantallaUnirseAlGrupo> {
       onPressed: () => context.go('/pasanaku/mi-estado'),
     ),
   ];
-}
-
-class _TarjetaDelGrupo extends StatelessWidget {
-  const _TarjetaDelGrupo({required this.detalle});
-  final DetalleEnlaceDelGrupo detalle;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Tokens.of(context);
-    final monto = formatearMonto(
-      monto: detalle.montoAporte,
-      moneda: detalle.moneda,
-    );
-    return Tarjeta(
-      etiqueta: 'Grupo ${detalle.nombre}',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(detalle.nombre, style: Tipo.titulo2.copyWith(color: t.text)),
-          const SizedBox(height: Espacio.s2),
-          Text(
-            TextosEnlaceDelGrupo.aporte(monto, detalle.periodicidad),
-            style: Tipo.cuerpo.copyWith(color: t.text2),
-          ),
-          const SizedBox(height: Espacio.s1),
-          Text(
-            TextosEnlaceDelGrupo.cuposLibres(detalle.cuposLibres),
-            style: Tipo.cuerpoChico.copyWith(color: t.text3),
-          ),
-        ],
-      ),
-    );
-  }
 }

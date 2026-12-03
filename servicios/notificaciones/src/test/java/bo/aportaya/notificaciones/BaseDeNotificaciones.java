@@ -1,10 +1,14 @@
 package bo.aportaya.notificaciones;
 
+import bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo;
 import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion;
 import bo.aportaya.notificaciones.aplicacion.CU81ProgramarRecordatorios;
 import bo.aportaya.notificaciones.aplicacion.CU82ProcesarRespuesta;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.AdaptadorMensajeria;
+import bo.aportaya.notificaciones.aplicacion.DespachoDeAviso;
+import bo.aportaya.notificaciones.aplicacion.EncoladoDeEnvio;
+import bo.aportaya.notificaciones.aplicacion.RespaldoDeCanales;
 import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.dominio.VentanaDeEnvio;
 import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio;
@@ -41,6 +45,7 @@ abstract class BaseDeNotificaciones {
 
     protected static final String SECRETO_WEBHOOK = "secreto-de-prueba-solo-para-pruebas";
     protected static final int UMBRAL_DE_SALUD = 70;
+    protected static final int MAX_INTENTOS = 5;
 
     protected static DSLContext dsl;
     protected static DSLContext dslFixtura;
@@ -49,6 +54,8 @@ abstract class BaseDeNotificaciones {
     protected static Consumidos consumidos;
 
     protected static CU80DespacharNotificacion despachoCU;
+    protected static DespachoDeAviso despachoDeAviso;
+    protected static AvisosDelCiclo avisosDelCiclo;
     protected static CU81ProgramarRecordatorios recordatoriosCU;
     protected static CU82ProcesarRespuesta respuestaCU;
     protected static CU83DespacharLote loteCU;
@@ -102,17 +109,23 @@ abstract class BaseDeNotificaciones {
         var notificaciones = new NotificacionRepositorio();
         var supresiones = new SupresionRepositorio();
 
-        despachoCU = new CU80DespacharNotificacion(
-                datos,
+        // Los tres encendidos por omision. WhatsApp y SMS quedan apagados:
+        // encenderlos aca seria hacer en una prueba lo que el contrato prohibe.
+        despachoDeAviso = new DespachoDeAviso(
                 notificaciones,
                 new PlantillaRepositorio(),
                 supresiones,
+                new EncoladoDeEnvio(new EnvioRepositorio(), new ProveedorRepositorio(), UMBRAL_DE_SALUD, MAX_INTENTOS),
                 outbox,
+                Set.of(Canal.IN_APP, Canal.CORREO, Canal.PUSH));
+        despachoCU = new CU80DespacharNotificacion(
+                datos,
+                notificaciones,
+                supresiones,
+                despachoDeAviso,
                 Reloj.delSistema(),
-                // Los tres encendidos por omision. WhatsApp y SMS quedan apagados:
-                // encenderlos aca seria hacer en una prueba lo que el contrato prohibe.
-                Set.of(Canal.IN_APP, Canal.CORREO, Canal.PUSH),
                 new VentanaDeEnvio(LocalTime.of(0, 0), LocalTime.of(23, 59)));
+        avisosDelCiclo = new AvisosDelCiclo(datos, notificaciones, despachoCU, "notificaciones");
 
         recordatoriosCU =
                 new CU81ProgramarRecordatorios(datos, new ProgramacionRepositorio(), outbox, Reloj.delSistema());
@@ -138,7 +151,8 @@ abstract class BaseDeNotificaciones {
                 java.time.Duration.ofMinutes(2),
                 java.time.Duration.ofSeconds(2),
                 adaptador,
-                new DataSourceTransactionManager(fuente));
+                new DataSourceTransactionManager(fuente),
+                new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()));
     }
 
     protected ContextoSesion contexto() {

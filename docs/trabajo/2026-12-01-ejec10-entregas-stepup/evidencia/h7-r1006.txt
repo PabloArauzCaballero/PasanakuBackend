@@ -1,0 +1,11 @@
+## R10-06 VERDE · integrationTest entregas completo: {'tests': 130, 'fallos': 0}
+tests="6" skipped="0" failures="0" errors="0"
+  PASS | rls · INVALIDO · bandeja y estados juntos, estado desconocido, bandeja desconocida o cursor a medias: AP-CU22-15
+  PASS | rls · LIMITE · R10-06: sin titular confirmado no se muestra: detalle AP-CU22-20, bandeja la omite y la cuenta
+  PASS | rls · INVALIDO · una entrega que no existe: AP-CU22-16
+  PASS | rls · LIMITE · bandejas POR_AUTORIZAR y POR_EMITIR, cursor de a 2 sin solapes y orden determinista
+  PASS | rls · CORRECTO · R10-06: leer una entrega y la bandeja deja rastro de quien leyo y a quien pertenece el cobro
+  PASS | rls · CORRECTO · la entrega por id trae bolsa, neto, moneda, fondeo con quien fondeo, autorizacion y orden viva
+## R10-06 ROJO con la escritura del rastro apagada (= 66a6bcc7: GET /entregas* sin rastro)
+tests="6" skipped="0" failures="1" errors="0"
+  FAIL org.opentest4j.AssertionFailedError:  expected: 2  but was: 0 | rls · CORRECTO · R10-06: leer una entrega y la bandeja deja rastro de quien leyo y a quien pertenece el cobro

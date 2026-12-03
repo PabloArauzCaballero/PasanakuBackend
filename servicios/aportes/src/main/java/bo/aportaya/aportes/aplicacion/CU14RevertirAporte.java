@@ -92,6 +92,7 @@ public class CU14RevertirAporte {
     private final Consumidos consumidos;
     private final AuditoriaRepositorio auditoria;
     private final Outbox outbox;
+    private final MoraDeCuotasVencidas mora;
     private final Reloj reloj;
 
     public CU14RevertirAporte(
@@ -102,6 +103,7 @@ public class CU14RevertirAporte {
             Consumidos consumidos,
             AuditoriaRepositorio auditoria,
             Outbox outbox,
+            MoraDeCuotasVencidas mora,
             Reloj reloj) {
         this.datos = datos;
         this.pagos = pagos;
@@ -110,6 +112,7 @@ public class CU14RevertirAporte {
         this.consumidos = consumidos;
         this.auditoria = auditoria;
         this.outbox = outbox;
+        this.mora = mora;
         this.reloj = reloj;
     }
 
@@ -163,15 +166,19 @@ public class CU14RevertirAporte {
                     o.saldo().pagado().menos(e.monto()),
                     o.saldo().condonado(),
                     o.saldo().cubiertoPorGarantia());
-            boolean vencida = o.finDeGracia().isBefore(reloj.hoy());
-            String estadoNuevo = SaldoDeLaObligacion.estadoSegunSaldo(saldoDespues, vencida);
-            if (!reversas.revertirPagoSiSigue(dsl, o.id(), e.monto(), estadoNuevo, o.version())) {
+            String estadoSinMora = SaldoDeLaObligacion.estadoSinMora(saldoDespues);
+            if (!reversas.revertirPagoSiSigue(dsl, o.id(), e.monto(), estadoSinMora, o.version())) {
                 // Con el candado tomado esto no ocurre en el camino normal; si ocurre, nada se escribe a medias: se
                 // aborta la transaccion (pago,
                 // marcas y cuota) y el evento se reintenta.
                 throw new IllegalStateException(
                         "P-22: la obligacion " + o.id() + " cambio despues del candado; reversa abortada");
             }
+
+            // R19-07 · si la gracia ya vencio, la cuota vuelve a EN_MORA por el unico punto que avisa (una vez por
+            // cuota).
+            String estadoNuevo = mora.alMoverElSaldo(
+                    dsl, o.id(), estadoSinMora, MoraDeCuotasVencidas.POR_REVERSA, e.correlationId());
 
             // Rastro append-only de una correccion automatica sobre dinero (regla 90.2.7): sin actor persona.
             auditoria.registrar(

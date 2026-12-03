@@ -17,6 +17,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/cierre_diario_en_lis
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cobro_qr_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/conciliacion_en_lista.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cuenta_de_la_sesion.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/destino_de_retiro.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/dinero.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_acreditacion_rescate.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_aprobacion_retiro.dart';
@@ -69,4 +70,5 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_retiro.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_solicitud_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_transferencia.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/vista_de_retiro.dart';
 

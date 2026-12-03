@@ -10,13 +10,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'dominio/cu60_sortear_turnos.dart';
+import 'dominio/paquete_del_sorteo.dart';
 import 'textos.dart';
 import 'textos_de_verificacion_del_grupo.dart';
 
-/// CU-60/61 · el turno del grupo, con el sorteo verificable desde la app (gate
-/// propio de F5). El paquete del sorteo trae la semilla revelada solo después de
-/// `revelarSorteo`; antes viaja nula.
+/// CU-61 · el turno del grupo, con el sorteo de desempate verificable desde la app
+/// (gate propio de F5, P-19).
 ///
 /// Esta pantalla no reproduce el orden: por eso no dice que coincide. La comprobación
 /// está en la verificación pública, a un toque (ADR-053).

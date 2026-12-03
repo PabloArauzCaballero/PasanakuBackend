@@ -1,0 +1,9 @@
+Successfully generated code to /home/user/PasanakuBackend/clientes/angular/entregas
+Successfully generated code to /home/user/PasanakuBackend/clientes/angular/nucleo-financiero
+Successfully generated code to /home/user/PasanakuBackend/clientes/dart/nucleo-financiero
+Successfully generated code to /home/user/PasanakuBackend/clientes/dart/entregas
+postman+catalogo rc=0
+SEGUNDA CORRIDA IDENTICA
+catalogo de datos rc=0
+ Tasks:    4 successful, 4 total
+backoffice typecheck EXIT 0

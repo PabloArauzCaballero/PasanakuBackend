@@ -28,6 +28,7 @@
     "typescript": "~5.9.2"
   },
   "resolutions": {
+    "tar@npm:^7.5.4": "8.0.2",
     "@hono/node-server@npm:2.1.1": "2.1.11",
     "@modelcontextprotocol/server@npm:2.0.0": "2.3.0",
     "@scalar/json-magic/undici": "7.30.1",

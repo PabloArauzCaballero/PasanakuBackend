@@ -38,16 +38,20 @@ class GrupoRadio<T> extends StatelessWidget {
     return RadioGroup<T>(
       groupValue: valor,
       onChanged: onChanged,
-      child: Column(
-        children: [
-          for (final e in opciones.entries)
-            RadioListTile<T>(
-              value: e.key,
-              title: Text(e.value),
-              activeColor: t.verdeSolido,
-              contentPadding: EdgeInsets.zero,
-            ),
-        ],
+      // Como en `Casilla`: la tinta del toque, visible también dentro de una `Tarjeta`.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+            for (final e in opciones.entries)
+              RadioListTile<T>(
+                value: e.key,
+                title: Text(e.value),
+                activeColor: t.verdeSolido,
+                contentPadding: EdgeInsets.zero,
+              ),
+          ],
+        ),
       ),
     );
   }

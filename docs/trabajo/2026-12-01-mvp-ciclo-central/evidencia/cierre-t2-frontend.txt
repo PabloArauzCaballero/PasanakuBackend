@@ -1,0 +1,97 @@
+CIERRE-T2 @ 4541b37d2 · front como ci.yml (Flutter 3.44.8, yarn 4.18.0 vía corepack)
+=== $ corepack yarn install --immutable
+➤ YN0004: │ @parcel/watcher@npm:2.6.0 lists build scripts, but all build scripts have been disabled.
+➤ YN0004: │ esbuild@npm:0.28.2 lists build scripts, but all build scripts have been disabled.
+➤ YN0004: │ lmdb@npm:3.5.6 lists build scripts, but all build scripts have been disabled.
+➤ YN0004: │ msgpackr-extract@npm:3.0.4 lists build scripts, but all build scripts have been disabled.
+➤ YN0000: └ Completed in 8s 315ms
+➤ YN0000: · Done with warnings in 20s 518ms
+exit=0 (21s)
+
+=== $ ./gradlew --no-daemon generateOpenApiClients --no-parallel --no-build-cache --console=plain
+> Task :servicios:transparencia:generarClienteDart UP-TO-DATE
+> Task :servicios:transparencia:generarClientes UP-TO-DATE
+> Task :generateOpenApiClients UP-TO-DATE
+BUILD SUCCESSFUL in 11s
+39 actionable tasks: 39 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0 (13s)
+
+=== $ corepack yarn workspace @aportaya/tokens build
+generado/tokens.css · 464 lineas
+generado/tokens.dart · 549 lineas
+vectores/monto.json · 5006 casos
+exit=0 (1s)
+
+=== $ corepack yarn workspace @aportaya/simulado build
+contratos convertidos desde /home/user/PasanakuBackend: aportes (23 rutas) · auditoria (22 rutas) · cumplimiento (23 rutas) · entregas (24 rutas) · erp (20 rutas) · garantia (20 rutas) · grupos (37 rutas) · identidad (68 rutas) · inversiones (20 rutas) · notificaciones (10 rutas) · nucleo-financiero (29 rutas) · organizador (23 rutas) · publicidad (14 rutas) · tarifas (16 rutas) · transparencia (22 rutas)
+ejemplos: 5 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 400 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+simulado: 2003 ejemplos inyectados · 371 rutas en generado/prism/todos.yaml
+exit=0 (2s)
+
+=== $ corepack yarn workspace @aportaya/diseno-flutter build
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+17 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+exit=0 (1s)
+
+=== $ corepack yarn workspace @aportaya/movil build
+W json_serializable on lib/src/model/acta_en_lista.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  3s json_serializable on 120 inputs: 55 output, 65 no-op; spent 2s sdk
+  0s source_gen:combining_builder on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+  0s source_gen:combining_builder on 120 inputs: 55 output, 65 no-op
+  Built with build_runner/aot in 46s; wrote 110 outputs.
+exit=0 (583s)
+
+=== $ corepack yarn lint
+@aportaya/backoffice:lint:   OK    · sin literal de diseño en @aportaya/ui 
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: TODO OK
+ Tasks:    10 successful, 10 total
+Cached:    0 cached, 10 total
+  Time:    15.92s 
+exit=0 (16s)
+
+=== $ corepack yarn typecheck
+@aportaya/movil:typecheck: No issues found!
+ Tasks:    14 successful, 14 total
+Cached:    1 cached, 14 total
+  Time:    45.834s 
+ WARNING  no output files found for task @aportaya/diseno-flutter#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @aportaya/ui#build. Please check your `outputs` key in `turbo.json`
+exit=0 (46s)
+
+=== $ corepack yarn test:front --concurrency=1
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/seo/servicio-meta.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/web:test:front: Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/verificadores/calculadora-de-plazo.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 449[2mms[22m[39m
+@aportaya/web:test:front: 
+@aportaya/web:test:front: [2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+@aportaya/web:test:front: [2m      Tests [22m [1m[32m74 passed[39m[22m[90m (74)[39m
+@aportaya/web:test:front: [2m   Start at [22m 14:17:18
+@aportaya/web:test:front: [2m   Duration [22m 1.94s[2m (transform 695ms, setup 1.05s, import 1.15s, tests 1.27s, environment 8.13s)[22m
+@aportaya/web:test:front: 
+ Tasks:    14 successful, 14 total
+Cached:    5 cached, 14 total
+  Time:    6m26.67s 
+exit=0 (387s)
+
+=== $ cd apps/movil && flutter test
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-05 traza=traza-refirma
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-05 traza=traza-refirma
+09:11 +3160 ~1: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento inválido: AP-CU69-13 dice que no hay nada que firmar, sin texto ajeno
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-13 traza=t-13
+09:11 +3161 ~1: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento sin nada que firmar el botón queda apagado
+09:11 +3162 ~1: All tests passed!
+exit=0 (558s)
+
+FALLOS: ninguno
+
+--- notas
+· Intento 1 (ENVIRONMENT, /tmp/claude-0/-home-user-PasanakuBackend/f1d0d1bd-cdb4-57b5-b087-27210647e406/scratchpad no versionado): corepack no resolvió repo.yarnpkg.com (getaddrinfo ENOTFOUND) → 8 pasos de yarn exit=1 y flutter test sin codegen. Fix de entorno sin tocar código: COREPACK_NPM_REGISTRY=https://registry.npmjs.org (mismo yarn 4.18.0). Re-corrida completa arriba.
+· flutter test «~1»: el skip condicional preexistente de test/e2e_local/cliente_refresco_backend_test.dart:93 (sin backend vivo); no se agregó ni tocó ningún skip.
+· La corrida regenera ejemplos de simulado (5 nuevos + identidad/asignarRolesUsuarioInterno.json) y docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/registro.tsv: deriva ya registrada en cierres anteriores (la CI no la compara); guardada en stash, no commiteada.

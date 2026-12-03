@@ -1,0 +1,5 @@
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD
+bb05143b13d358914f1a2de62a0c8785a1aa39d8
+merge-tree exit=0
+HEAD=5536dd6a0 nice-mayer=b54455d7e
+nice-mayer NO es ancestro de HEAD

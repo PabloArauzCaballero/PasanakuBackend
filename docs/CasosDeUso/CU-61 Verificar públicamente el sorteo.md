@@ -11,6 +11,13 @@ normas: [Transparencia con el consumidor]
 
 # CU-61 — Verificar públicamente el sorteo
 
+> [!note] **Alcance desde ADR-059 y la decisión P-19** (2026-12-02)
+> El orden de cobro se asigna por la calificación al iniciar el grupo
+> ([[CU-137 Asignar el orden de cobro por calificación]]). Esta verificación sirve a los **sorteos históricos** y al
+> **sorteo de desempate** que deja cada inicio: entre quienes no tienen historial manda ese sorteo (P-19). El paquete
+> baraja el plantel completo y no trae puntajes; el puntaje lo verifica cada integrante con su propia foto en el
+> detalle del grupo (regla 90.2.8).
+
 > **Objetivo.** Que la frase *"el sorteo fue limpio"* deje de ser una afirmación de
 > la plataforma y pase a ser algo que **cualquiera comprueba por su cuenta**, sin
 > pedirnos permiso y sin confiar en nosotros.
@@ -137,4 +144,4 @@ Entonces se responde SORTEO_NO_REVELADO con la fecha de revelado
 
 ## Ver también
 
-[[CU-60 Sortear los turnos]] · [[CU-73 Verificar la cadena de transparencia]]
+[[CU-60 Sortear los turnos]] · [[CU-73 Verificar la cadena de transparencia]] · [[CU-137 Asignar el orden de cobro por calificación]]

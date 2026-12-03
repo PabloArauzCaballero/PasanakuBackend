@@ -48,7 +48,7 @@ class CU68MotorTest extends BaseDeCU68 {
     private UUID grupoAbierto() {
         UUID g = grupoConCupoLibre();
         dslFixtura.execute("UPDATE grupos.grupo SET estado='ABIERTO_A_INSCRIPCION' WHERE id=?", g);
-        new CreacionRepositorio().configurar(dslFixtura, g, false);
+        new CreacionRepositorio().configurar(dslFixtura, g);
         return g;
     }
 

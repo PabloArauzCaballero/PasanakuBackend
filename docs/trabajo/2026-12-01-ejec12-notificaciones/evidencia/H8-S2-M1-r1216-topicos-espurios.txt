@@ -1,0 +1,32 @@
+H8.S2.M1 · R12-16 (Baja) · listar_topicos.py ya no saca tópicos de nombres de consumidor ni de marcas — nube, 2026-12-02
+
+Decisión: NO se limitó a `new EventoDominio("…")` literal (lo que sugería REV-12): 78 tipos reales se emiten por
+constante, enum (`tipoDeEvento()`) o tiempo de ejecución (`indicador_calculado`) y se perderían (con auto.create=false
+eso bloquea el relevo). Se restan, en cambio, los literales que nombran a un consumidor o una marca de
+`evento_consumido` (constantes CONSUMIDOR*/MARCA* o 3.er argumento literal de registrar/pagoVisto), salvo que el
+mismo literal también se emita con `new EventoDominio("…")`.
+
+$ python3 -I scripts/listar_topicos.py --sin-dlt | wc -l   (antes → después)
+280 → 276
+$ diff antes después
+167,169d166
+< aportaya.notificaciones.aporte_aplicado
+< aportaya.notificaciones.aporte_cobrado
+< aportaya.notificaciones.aporte_no_aplicado
+176d172
+< aportaya.notificaciones.pago_cobrado_visto
+
+$ python3 -I scripts/test_listar_topicos.py        (CONTROL: filtro desactivado temporalmente)
+@KafkaListener: 19 · consumidos: 48 · DLT: 48 · total: 328
+FALLA · aportaya.notificaciones.aporte_aplicado: es un nombre de consumidor/marca y sale como topico
+FALLA · aportaya.notificaciones.aporte_cobrado: es un nombre de consumidor/marca y sale como topico
+FALLA · aportaya.notificaciones.aporte_no_aplicado: es un nombre de consumidor/marca y sale como topico
+FALLA · aportaya.notificaciones.pago_cobrado_visto: es un nombre de consumidor/marca y sale como topico
+4 FALLAS   (exit=1)
+
+$ python3 -I scripts/test_listar_topicos.py        (con el filtro)
+@KafkaListener: 19 · consumidos: 48 · DLT: 48 · total: 324
+OK   (exit=0)
+$ python3 -I scripts/listar_topicos.py | grep -c '^aportaya.notificaciones.pago_cobrado_visto'
+0
+No cubierto: no se corrió crear-topicos.sh contra un broker (la lista solo se achica en 4 tópicos que nadie publica).

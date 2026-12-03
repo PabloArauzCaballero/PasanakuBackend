@@ -12,6 +12,7 @@ export 'package:aportaya_cliente_cumplimiento/src/auth/oauth.dart';
 export 'package:aportaya_cliente_cumplimiento/src/api/default_api.dart';
 
 export 'package:aportaya_cliente_cumplimiento/src/model/acta_en_lista.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/alerta_de_origen_lft.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/alerta_en_bandeja.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/caso_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/caso_en_bandeja.dart';
@@ -35,6 +36,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/entrada_respuesta_requer
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_riesgo_operativo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/error.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/evento_de_riesgo_en_lista.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/ficha_de_caso_lft.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/ficha_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/incidente_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_actas.dart';

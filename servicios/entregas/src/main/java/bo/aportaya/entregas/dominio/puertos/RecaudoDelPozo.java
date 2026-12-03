@@ -27,5 +27,20 @@ public interface RecaudoDelPozo {
         }
     }
 
+    /**
+     * Vacio si {@code aportes} no respondio (red, 5xx, circuito abierto, cualquier 4xx que no sea el de abajo).
+     *
+     * @throws PeriodoSinObligaciones si {@code aportes} respondio que el periodo no tiene obligaciones (AP-CU21-05):
+     *     es una respuesta, no una caida, y reintentar no la cambia (B1, EJEC10)
+     */
     Optional<Recaudo> consultar(UUID periodoId);
+
+    /** {@code aportes} afirma que el periodo no tiene obligaciones de aporte: no hay pozo que fondear. */
+    final class PeriodoSinObligaciones extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        public PeriodoSinObligaciones(UUID periodoId) {
+            super("El periodo " + periodoId + " no tiene obligaciones de aporte");
+        }
+    }
 }

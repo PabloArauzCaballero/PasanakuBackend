@@ -1,0 +1,32 @@
+$ dart format --output=none --set-exit-if-changed lib test
+Formatted 712 files (0 changed) in 1.36 seconds.
+EXIT=0
+$ yarn workspace @aportaya/movil typecheck
+Analyzing movil...
+No issues found!
+EXIT=0
+$ python3 scripts/verificar_frontend.py movil
+
+TODO OK
+EXIT=0
+$ yarn workspace @aportaya/movil test:goldens
+Pixel test failed, 24.14%, 64317px diff detected.
+00:48 +234 -1: /home/user/ejec3/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado cargando · oscuro · 360 px · texto 130 % [E]
+00:49 +234 -2: /home/user/ejec3/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado error permite reintentar · oscuro · 360 px · texto 130 % [E]
+Pixel test failed, 24.13%, 64290px diff detected.
+00:51 +242 -3: /home/user/ejec3/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · claro · 360 dp · texto 130 % [E]
+00:51 +242 -4: /home/user/ejec3/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · claro · 360 dp · texto 130 % [E]
+Pixel test failed, 20.71%, 72515px diff detected.
+00:51 +245 -5: /home/user/ejec3/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · claro · 412 dp · texto 130 % [E]
+00:52 +246 -6: /home/user/ejec3/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · claro · 412 dp · texto 130 % [E]
+Pixel test failed, 20.71%, 72542px diff detected.
+00:52 +250 -7: /home/user/ejec3/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · oscuro · 412 dp · texto 130 % [E]
+00:52 +251 -8: /home/user/ejec3/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · oscuro · 412 dp · texto 130 % [E]
+Pixel test failed, 17.79%, 102488px diff detected.
+00:53 +254 -9: /home/user/ejec3/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · claro · 600 dp · texto 130 % [E]
+00:53 +254 -10: /home/user/ejec3/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · claro · 600 dp · texto 130 % [E]
+Pixel test failed, 17.80%, 102515px diff detected.
+00:53 +256 -11: /home/user/ejec3/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · oscuro · 600 dp · texto 130 % [E]
+00:53 +256 -12: /home/user/ejec3/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · oscuro · 600 dp · texto 130 % [E]
+00:55 +262 -12: Some tests failed.
+EXIT=1
