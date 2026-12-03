@@ -240,6 +240,27 @@ Cuando se acredita el pago parcial
 Entonces la obligación no está vencida
 Y a la medianoche de La Paz sí lo está
 
+Dado un período con tres cuotas periódicas de Bs 500 y dos ya pagadas
+Cuando se acredita la última
+Entonces queda un único aviso periodo_recaudado COMPLETO del período, sin importes
+
+Dado un período con una cuota pendiente
+Cuando se acreditan las demás y la última se paga a medias
+Entonces no queda ningún aviso periodo_recaudado
+
+Dado el pago que completó el período
+Cuando el mismo pago llega otra vez con la misma clave
+Entonces sigue habiendo un solo aviso periodo_recaudado
+
+Dado un período recaudado y avisado
+Cuando una reversa devuelve una cuota a PENDIENTE
+Entonces el aviso no se retracta y el recaudo vuelve a informar faltante
+Y el nuevo pago de esa cuota avisa otra vez
+
+Dado un período ya recaudado
+Cuando se paga un recargo de mora del período
+Entonces no queda otro aviso periodo_recaudado
+
 Dadas las obligaciones generadas de un período con pagos acreditados y un extracto del banco
 Cuando se concilia el lote
 Entonces lo conciliado coincide con el recaudo confirmado del período
@@ -310,6 +331,10 @@ Entonces el aviso trae el nombre del grupo y el número del período, además de
 Dado el pago de una cuota cuyo nombre de grupo y número de período grupos no informó
 Cuando aportes avisa que el aporte se cobró
 Entonces el aviso sale como antes, sin nombre de grupo ni número de período supuestos
+
+Dado un período recaudado completo con un aporte de Bs 500 pagado con saldo
+Cuando nucleo-financiero avisa que no lo pudo aplicar y se compensa
+Entonces el recaudo que consulta entregas vuelve a informar faltante de Bs 500
 
 Dado un grupo con todas las cuotas del periodo 1 pagadas
 Cuando se abre el periodo 2

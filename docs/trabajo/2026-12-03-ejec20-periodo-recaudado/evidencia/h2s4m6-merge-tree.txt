@@ -1,0 +1,8 @@
+$ git merge-tree --write-tree HEAD origin/claude/mvp-ejec10-entregas-stepup  (b19d7d8d0)
+629d15e5ce07be7036a1584adcbe3a78d6b3cc51
+exit=0
+(origin/claude/mvp-ejec10-entregas-stepup es ancestro de HEAD: nada pendiente de unir)
+$ git merge-tree --write-tree HEAD origin/claude/nice-mayer-29szbv  (53d7c5f6b)
+629d15e5ce07be7036a1584adcbe3a78d6b3cc51
+exit=0
+(origin/claude/nice-mayer-29szbv es ancestro de HEAD: nada pendiente de unir)
