@@ -93,7 +93,7 @@ la operación lleva `evidenciaMfa`.
 `ci_pasos.sh`, entonces todo está en verde; la mesa de entrega, tras un rechazo de la firma, vuelve a leer la entrega y
 muestra el neto vigente antes de pedir otra firma; P-25 firma un acto que está en el enum REAL de identidad 1.2.0.
 **DoD:** salidas pegadas en `evidencia/h7-*.txt`; capturas de lo que cambie (390/768/1440 × claro/oscuro) inspeccionadas.
-**Estado:** EN CURSO
+**Estado:** HECHO contra dobles de entregas/núcleo (EJEC-10 sin integrar); identidad 1.2.0 real en el cliente generado
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -106,9 +106,11 @@ muestra el neto vigente antes de pedir otra firma; P-25 firma un acto que está 
 | H7.S1.M7 | B4: `paso-orden` deja de exigir `saldoRetenido` (deprecated e ignorado desde entregas 2.3.0) | spec: se emite sin la casilla | `ng test --include='src/app/rutas/operacion/entregas/**/*.spec.ts'` | HECHO (`evidencia/h7-m7-b4.txt`: sin casilla ni campo en el cuerpo, `Omit<…, saldoRetenido>`; typecheck EXIT=0; mesa 41/41). E2E en H7.S2.M1 |
 | H7.S1.M8 | B5: dobles citan entregas 2.10.0 / núcleo 1.8.0 y el fixture `vista()` completa los `required` de `VistaDeEntrega` | specs de la mesa verdes | ídem | HECHO (`evidencia/h7-m8-b5.txt`: fixture con los 16 `required` y estado del enum (`LISTA_PARA_ENTREGA`, antes `LIQUIDADA` fuera de contrato); citas actualizadas en 14 archivos; operación+cuentas-destino 254/254) |
 | H7.S1.M9 | B6: rótulo de P-12 corregido (falta contrato de lectura del expediente en garantía + R14-03), no `DECISION_REQUIRED` | PLAN y REPORTE con el rótulo nuevo | revisión del texto | HECHO (PLAN H5.S1.M2 y A5, REPORTE §Pendiente: «BLOQUEADO · falta contrato de lectura del expediente en garantía + R14-03», sin `DECISION_REQUIRED`) |
-| H7.S2.M1 | Gates: `yarn lint`, `yarn test:front` (serie), E2E del portal, `ci_pasos.sh` 15/15, prueba visual de lo que cambió | todo verde; capturas mirada | comandos en `evidencia/h7-gates.txt` | TODO |
+| H7.S2.M1 | Gates: `yarn lint`, `yarn test:front` (serie), E2E del portal, `ci_pasos.sh` 15/15, prueba visual de lo que cambió | todo verde; capturas mirada | comandos en `evidencia/h7-gates.txt` | HECHO (`evidencia/h7-gates.txt`: lint JS TODO OK; test:front backoffice 1551/1551 + ui/web/tokens/simulado/dominio/tutoriales verdes; a11y 105/105; E2E portal 13/13; ci_pasos 15/15 «FALLOS: ninguno» (`h7-ci-pasos.txt`); capturas d11 y d3 inspeccionadas. Flutter/dart ausentes: ENVIRONMENT, fuera del diff) |
 
 ## Desvíos registrados
+- Relevo f: el primer `git pull --rebase` tras el merge de nice-mayer intentó linealizar el merge (rebase prohibido); se abortó al instante (`git rebase --abort`), la rama remota quedó con el merge intacto (`186e5c579`). Desde ahí: `git fetch` y push solo si el remoto es ancestro; si no, `git pull --rebase=merges`.
+- Relevo f · H7.S1.M7 (B4): la casilla `saldoRetenido` se retiró de la UI y del cuerpo; contra entregas 2.2.0 (integrado, donde es `required`) daría 400, igual que `evidenciaMfa` hoy: no agrega riesgo al orden de despliegue A3.
 - Relevo e · H5.S1.M5: la pantalla de P-25 vive en `cumplimiento/cuentas-destino` (no en `operacion/`): `VERIFICACION_RESOLVER` abre Cumplimiento. En el menú lateral se agrupó con «Verificación de identidad» bajo «Verificaciones» para no pasar el tope de 8 pestañas (`menu.spec`).
 - Relevo e · H5.S1.M3: se cambió la expectativa de una fila del spec viejo del step-up v2 (`CREAR_ROL` con monto: motivo `monto` en lugar de `acto`), porque los actos de gobierno pasaron a ser válidos; se agregó un acto desconocido para seguir cubriendo `acto`.
 - Relevo e · H5.S1.M4: fixtures de 4 specs pasaron a uuid sintéticos (el contrato declara `format: uuid`) y el helper `verificarPasoDeSeguridad` exige ahora la atadura completa.

@@ -1,8 +1,9 @@
 # Reporte — EJEC-15 · portal backoffice al step-up v2 (B-59)
 
-> **AVANCE: 23 / 25 — 92,0 %.** Relevo f en curso: A1 (lint), M1 (relectura tras rechazo) y B1–B6 corregidos; faltan los gates finales. P-12 BLOQUEADO por falta de contrato (lectura del expediente en garantía) + R14-03 de EJEC-14.
+> **AVANCE: 24 / 25 — 96,0 %.** A1 (lint) y M1 (la mesa relee la entrega tras un rechazo y firma sobre el neto vigente) de REV-15 corregidos, más B1–B6; rama sincronizada con nice-mayer (identidad 1.2.0). Gates: test:front 1551/1551, a11y 105/105, E2E portal 13/13, ci_pasos 15/15. Contra dobles de EJEC-10 (sin integrar). Falta solo H5.S1.M2 (P-12): BLOQUEADO por falta de contrato de lectura del expediente en garantía + R14-03.
 
 - Fecha: 2026-12-02 (relevo e: 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec15-portal-stepup-v2`
+- Peldaño relevo f: correcciones de REV-15 `VERIFIED` **contra doble** (unit + E2E con red/consola vigiladas + capturas inspeccionadas), regresión del backoffice 1551/1551, E2E portal 13/13, ci_pasos 15/15. No `REGRESSION_VERIFIED` contra servicios integrados (EJEC-10 sin integrar).
 - Peldaño de evidencia alcanzado (relevo e): actos de gobierno `TESTED` contra el contrato real de identidad 1.1.0 (sin servicio corriendo, sin E2E: el diálogo no cambia de forma); P-25, retiro y mesa `VERIFIED` **contra doble** (E2E con navegador, red y consola vigiladas, capturas 3 anchos × 2 temas inspeccionadas) sin integración real con EJEC-10. No es `REGRESSION_VERIFIED`: falta la corrida contra los servicios integrados.
 
 ## Completado
@@ -30,6 +31,7 @@
 | H7.S1.M8 | B5 de REV-15: el doble `vista()` de la mesa (spec y E2E) es una `VistaDeEntrega` válida de entregas 2.10.0 (16 `required`, estado del enum, bruto − deducción = neto en centavos enteros); los dobles citan entregas 2.10.0, núcleo 1.8.0 e identidad 1.2.0 | `yarn typecheck` · `yarn ng test` operación + cuentas-destino | EXIT=0 · 254/254 · `evidencia/h7-m8-b5.txt` |
 | H7.S1.M5 | B1 de REV-15: retiro (orden, desenlace, motivo) y mesa (entrega; proveedor, cuenta, glosa) se bloquean mientras hay evidencia pendiente de un envío sin respuesta, como P-25; un rechazo los libera | `yarn ng test` retiros + entregas · typecheck · lint | ROJO sin fix → 88/88 · EXIT=0 · TODO OK · `evidencia/h7-m5-b1.txt` |
 | H7.S1.M9 | B6 de REV-15: P-12 rotulado como BLOQUEADO por falta de contrato (lectura del expediente/descargo en `garantia.yaml`) + deuda R14-03, no como decisión de negocio | `grep -c DECISION_REQUIRED REPORTE.md` · candado `blocker_gate` | 0 · este plan sin hallazgos |
+| H7.S2.M1 | Gates del relevo f + prueba visual del aviso de neto cambiado (d11) y del formulario de orden sin casilla (d3) | `yarn lint` · `yarn test:front` · `test:a11y` · E2E portal · `ci_pasos.sh` | TODO OK (JS) · 1551/1551 · 105/105 · 13/13 · 15/15 · `evidencia/h7-gates.txt` |
 
 ## A medias
 ninguna
@@ -40,6 +42,7 @@ ninguna
 | H5.S1.M2 | BLOQUEADO (falta contrato, no decisión de negocio; B6 de REV-15) | P-12: `garantia.yaml` 1.3.1 integrado tiene `POST /incumplimientos/{id}/descargo/resolucion` pero **ninguna lectura** del expediente ni del descargo (sin `GET`, `IncumplimientosController.java` sin `@GetMapping`); resolver sin leerlo decide a ciegas (91.4) e inventar el GET viola 00.1.3. Más la deuda **R14-03** de EJEC-14 (la resolución no exige step-up v2; sin acto en identidad 1.2.0). Lo destraba EJEC-14: publicar el `GET` del expediente con su descargo y cerrar R14-03 → coordinadora. Con eso la pantalla reusa `ap-dialogo-de-acto` o `FirmaAtada` |
 
 ## Evidencia
+- **Relevo f (2026-12-03):** `evidencia/h7-m2-identidad-120.txt`, `h7-m3-menu-lint.txt`, `h7-m4-mesa-relee.txt` (rojo antes del fix), `h7-m5-b1.txt` (rojo sin fix), `h7-m6-b3.txt`, `h7-m7-b4.txt`, `h7-m8-b5.txt`, `h7-gates.txt`, `h7-e2e-portal.txt`, `h7-ci-pasos.txt`; capturas `capturas-b59-mesa/d11-*` (6) y `d3-*` re-capturadas. Entorno: yarn 4.18.0 del registro npm en el scratchpad; `generateOpenApiClients` EXIT=0 (clientes Dart y ejemplos de simulado colaterales revertidos, fuera de alcance); Flutter/dart ausentes (ENVIRONMENT).
 - **Relevo e (2026-12-03):** `evidencia/h6-cliente-real-identidad.txt`, `h5-m3-gobierno-dominio.txt`, `h5-m4-gobierno-dialogo.txt`,
   `h5-m1-p25-dominio.txt`, `h5-m5-p25-pantalla.txt`, `h5-m6-p25-e2e-visual.txt`, `capturas-b59-cuenta-destino/` (42) y
   `relevo-e-gates.txt`: `test:front` 1545/1545, `test:a11y` 105/105, E2E retiro+mesa+P-25 12/12, `ci_pasos.sh` 15/15 «FALLOS: ninguno».
@@ -69,6 +72,7 @@ ninguna
   resuelve `repo.yarnpkg.com` desde la nube: `getaddrinfo ENOTFOUND repo.yarnpkg.com`).
 
 ## No cubierto
+- Relevo f: la relectura tras rechazo (M1) y el bloqueo con evidencia pendiente (B1) se probaron contra dobles (HttpTestingController y `page.route`), no contra entregas/núcleo corriendo. Lint y test:front de Flutter no corridos (sin `dart`/`flutter`). E2E de gobierno (127 en REV-15) no re-corridos: el relevo f no tocó `ap-dialogo-de-acto` (solo la tabla de audiencias de `paso-de-seguridad-v2`, cubierta por 56/56 y test:front).
 - **Integración real** con núcleo y entregas (EJEC-10 sin integrar): retiro, mesa y P-25 corren contra dobles (`page.route`,
   `HttpTestingController`). Pendiente: repetir `retiro-aprobacion.e2e.ts`, `mesa-de-entrega.e2e.ts` y
   `verificacion-cuenta-destino.e2e.ts` contra los servicios cuando EJEC-10 se integre.
