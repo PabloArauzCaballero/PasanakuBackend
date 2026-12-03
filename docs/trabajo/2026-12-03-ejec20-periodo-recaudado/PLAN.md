@@ -53,6 +53,7 @@
 | H1.S4.M1 | Regresión aportes | verde | `:servicios:aportes:test webTest integrationTest contractTest sagaTest testBarrido` | HECHO (h1s4m1-regresion-aportes.log) |
 | H1.S4.M2 | Regresión entregas | verde | `:servicios:entregas:test webTest integrationTest contractTest sagaTest testBarrido` | HECHO (h1s4m2-regresion-entregas.log) |
 | H1.S4.M3 | Esquema ×2 (sin cambio de esquema: confirma que no hay deriva) | exit 0 ×2 | `aplicar.sql` dos veces sobre postgres limpio | HECHO (h1s4m3-esquema-x2.txt) |
+| H1.S4.M6 | (agregada en ejecución) Gates 6b/6d en rojo por los tests nuevos: SQL con `+` → text blocks; criterios gherkin de CU-21 en la bóveda con el nombre exacto de cada prueba | 6b y 6d exit 0; dirigidos re-verdes | `verificar_seguridad.py`, `verificar_criterios.py`, rerun dirigidos+contrato+barrido | HECHO (h1s4m6-rerun-tras-gates.txt) |
 | H1.S4.M4 | `ci_pasos.sh` 15/15 | 15/15 | `scripts/ci_pasos.sh` (o equivalente) | TODO |
 | H1.S4.M5 | `git merge-tree` limpio contra nice-mayer | sin conflictos | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | TODO |
 

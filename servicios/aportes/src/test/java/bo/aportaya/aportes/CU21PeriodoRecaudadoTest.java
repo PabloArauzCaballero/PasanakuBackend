@@ -25,7 +25,8 @@ class CU21PeriodoRecaudadoTest extends BaseDePeriodoRecaudado {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     @Test
-    @DisplayName("correcto: el pago de la ultima cuota deja UN aviso COMPLETO del periodo, sin importes")
+    @DisplayName(
+            "Dado un período con tres cuotas periódicas de Bs 500 y dos ya pagadas · Cuando se acredita la última · Entonces queda un único aviso periodo_recaudado COMPLETO del período, sin importes")
     void periodoCompletoPublicaUno() throws Exception {
         var p = periodoCon(3);
         for (UUID o : p.obligaciones()) {
@@ -39,14 +40,17 @@ class CU21PeriodoRecaudadoTest extends BaseDePeriodoRecaudado {
         assertThat(cuerpo.get("motivo").asText()).isEqualTo("COMPLETO");
         assertThat(cuerpo.has("monto")).isFalse();
         assertThat(contar(
-                        "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = ? AND agregado = 'periodo'"
-                                + " AND estado = 'PENDIENTE'",
+                        """
+                        SELECT count(*)::int FROM aportes.evento_dominio
+                         WHERE tipo = ? AND agregado = 'periodo' AND estado = 'PENDIENTE'
+                        """,
                         TIPO))
                 .isEqualTo(1);
     }
 
     @Test
-    @DisplayName("limite: con una cuota pendiente o pagada a medias no sale ningun aviso")
+    @DisplayName(
+            "Dado un período con una cuota pendiente · Cuando se acreditan las demás y la última se paga a medias · Entonces no queda ningún aviso periodo_recaudado")
     void periodoIncompletoNoPublica() {
         var p = periodoCon(3);
         pagar(p.obligaciones().get(0), p.ctx(), "500.00");
@@ -61,7 +65,8 @@ class CU21PeriodoRecaudadoTest extends BaseDePeriodoRecaudado {
     }
 
     @Test
-    @DisplayName("invalido: el ultimo pago repetido (webhook doble, misma clave) no repite el aviso")
+    @DisplayName(
+            "Dado el pago que completó el período · Cuando el mismo pago llega otra vez con la misma clave · Entonces sigue habiendo un solo aviso periodo_recaudado")
     void ultimoPagoDuplicadoSigueUno() {
         var p = periodoCon(2);
         pagar(p.obligaciones().get(0), p.ctx(), "500.00");
@@ -100,7 +105,7 @@ class CU21PeriodoRecaudadoTest extends BaseDePeriodoRecaudado {
 
     @Test
     @DisplayName(
-            "reversa: el aviso emitido no se retracta; el recaudo vuelve a faltar y un nuevo pago es otra transicion")
+            "Dado un período recaudado y avisado · Cuando una reversa devuelve una cuota a PENDIENTE · Entonces el aviso no se retracta y el recaudo vuelve a informar faltante · Y el nuevo pago de esa cuota avisa otra vez")
     void reversaNoRetractaYElRePagoAvisaDeNuevo() {
         var p = periodoCon(2);
         for (UUID o : p.obligaciones()) {
@@ -122,7 +127,8 @@ class CU21PeriodoRecaudadoTest extends BaseDePeriodoRecaudado {
     }
 
     @Test
-    @DisplayName("limite: pagar un recargo de un periodo ya completo no repite el aviso")
+    @DisplayName(
+            "Dado un período ya recaudado · Cuando se paga un recargo de mora del período · Entonces no queda otro aviso periodo_recaudado")
     void recargoNoAvisa() {
         var p = periodoCon(1);
         pagar(p.obligaciones().get(0), p.ctx(), "500.00");

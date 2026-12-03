@@ -46,8 +46,10 @@ class PeriodoRecaudadoPactoContratoTest extends BaseDePeriodoRecaudado {
 
     private Record filaDelAviso(UUID periodo) {
         return dsl.fetchOne(
-                "SELECT id, tipo, agregado, agregado_id, payload::text AS cuerpo, correlation_id"
-                        + " FROM aportes.evento_dominio WHERE tipo = ? AND agregado_id = ?",
+                """
+                SELECT id, tipo, agregado, agregado_id, payload::text AS cuerpo, correlation_id
+                  FROM aportes.evento_dominio WHERE tipo = ? AND agregado_id = ?
+                """,
                 TIPO,
                 periodo);
     }
