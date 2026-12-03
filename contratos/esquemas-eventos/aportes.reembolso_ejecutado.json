@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aportes.reembolso_ejecutado",
+  "description": "Carga de aportaya.aportes.reembolso_ejecutado. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU19ReembolsarPago.java",
+  "type": "object",
+  "properties": {
+    "monto": {
+      "type": "string"
+    },
+    "obligacionId": {
+      "type": "string"
+    },
+    "pagoId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "monto",
+    "obligacionId",
+    "pagoId"
+  ],
+  "additionalProperties": false
+}

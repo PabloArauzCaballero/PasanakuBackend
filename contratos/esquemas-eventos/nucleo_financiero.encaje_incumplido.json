@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.encaje_incumplido",
+  "description": "Carga de aportaya.nucleo_financiero.encaje_incumplido. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU50ConciliarCustodia.java",
+  "type": "object",
+  "properties": {
+    "diferencia": {
+      "type": "string"
+    },
+    "fecha": {
+      "type": "string"
+    },
+    "ratio": {}
+  },
+  "required": [
+    "diferencia",
+    "fecha",
+    "ratio"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.instancia_resuelta",
+  "description": "Carga de aportaya.cumplimiento.instancia_resuelta. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU53ElevarReclamo.java",
+  "type": "object",
+  "properties": {
+    "montoResarcido": {},
+    "transaccionResarcimiento": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "montoResarcido",
+    "transaccionResarcimiento"
+  ],
+  "additionalProperties": false
+}

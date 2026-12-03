@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aportes.aporte_revertido",
+  "description": "Carga de aportaya.aportes.aporte_revertido. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU14RevertirAporte.java",
+  "type": "object",
+  "properties": {
+    "estadoDeLaObligacion": {},
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {
+      "type": "string"
+    },
+    "obligacionId": {
+      "type": "string"
+    },
+    "pagoId": {
+      "type": "string"
+    },
+    "transaccionOriginalId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "estadoDeLaObligacion",
+    "moneda",
+    "monto",
+    "obligacionId",
+    "pagoId",
+    "transaccionOriginalId"
+  ],
+  "additionalProperties": false
+}

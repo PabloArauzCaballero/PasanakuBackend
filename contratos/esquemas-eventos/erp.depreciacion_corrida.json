@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "erp.depreciacion_corrida",
+  "description": "Carga de aportaya.erp.depreciacion_corrida. Extraido de: servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/CU105DepreciarActivo.java",
+  "type": "object",
+  "properties": {
+    "activosDepreciados": {},
+    "totalDepreciado": {},
+    "totalmenteDepreciados": {},
+    "yaCorridos": {}
+  },
+  "required": [
+    "activosDepreciados",
+    "totalDepreciado",
+    "totalmenteDepreciados",
+    "yaCorridos"
+  ],
+  "additionalProperties": false
+}
