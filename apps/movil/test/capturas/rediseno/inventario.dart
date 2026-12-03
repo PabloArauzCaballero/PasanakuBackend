@@ -193,6 +193,27 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/pasanaku/grupos/$_grupo/cupos/$_cupo/traspaso',
     patron: '/pasanaku/grupos/:grupoId/cupos/:cupoId/traspaso',
   ),
+  // H12.S2.M2 (EJEC-3y): las tres rutas que `inventario_test` daba sin captura.
+  PantallaDeCaptura(
+    'grupos',
+    'reglamento',
+    '/pasanaku/grupos/$_grupo/reglamento',
+    patron: '/pasanaku/grupos/:grupoId/reglamento',
+  ),
+  // Los datos del integrante llegan por la URL, como desde la lista del grupo
+  // (nombre sintético).
+  PantallaDeCaptura(
+    'grupos',
+    'integrante',
+    '/pasanaku/grupos/$_grupo/integrante/$_cupo'
+        '?nombre=Integrante%20de%20prueba&numero=3&turno=3&estado=FIRMADO',
+    patron: '/pasanaku/grupos/:grupoId/integrante/:cupoId',
+  ),
+  PantallaDeCaptura(
+    'grupos',
+    'unirse-a-un-grupo',
+    '/pasanaku/unirse-a-un-grupo',
+  ),
   PantallaDeCaptura(
     'grupos',
     'aportar',
