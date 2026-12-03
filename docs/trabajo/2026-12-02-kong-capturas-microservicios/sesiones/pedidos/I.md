@@ -24,3 +24,9 @@
 - **Qué necesito:** las variables vacías `CUMPLIMIENTO_SERVICIO_TELEFONO`, `CUMPLIMIENTO_SERVICIO_CLAVE`,
   `CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA` y `URL_NUCLEO_FINANCIERO` para `cumplimiento` (mismo patrón que
   `GARANTIA_SERVICIO_*`, líneas ~97-112). No lo toqué; `application.yml` de `cumplimiento` ya las lee con default vacío.
+
+## P-I-4 · Rol `SERVICIO_ERP` (mismos archivos que P-I-2 y P-I-3)
+
+- Igual que P-I-2/P-I-3 pero para `erp` → `nucleo-financiero` (H4.S5.M1): rol `SERVICIO_ERP` en semillas y variables
+  `ERP_SERVICIO_TELEFONO`, `ERP_SERVICIO_CLAVE`, `ERP_SERVICIO_TOTP_SEMILLA`, `URL_NUCLEO_FINANCIERO` para `erp` en el
+  compose. Sin ellas, CU-100 no cierra y CU-106 no genera (falla cerrado, AP-CU100-06 / AP-CU106-05).

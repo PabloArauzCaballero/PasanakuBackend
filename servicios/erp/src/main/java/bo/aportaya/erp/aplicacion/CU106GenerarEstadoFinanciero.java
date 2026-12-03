@@ -1,6 +1,7 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.CuadreContable;
+import bo.aportaya.erp.dominio.LibroContable;
 import bo.aportaya.erp.dominio.DocumentoDeEstadoFinanciero;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
@@ -16,7 +17,8 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-106 · Generar el estado financiero del periodo.
@@ -37,23 +39,47 @@ public class CU106GenerarEstadoFinanciero {
     private final Datos datos;
     private final PresupuestoRepositorio presupuestos;
     private final PeriodoRepositorio periodos;
+    private final LibroContable libro;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final TransactionTemplate transaccion;
 
     public CU106GenerarEstadoFinanciero(
-            Datos datos, PresupuestoRepositorio presupuestos, PeriodoRepositorio periodos, Outbox outbox, Reloj reloj) {
+            Datos datos,
+            PresupuestoRepositorio presupuestos,
+            PeriodoRepositorio periodos,
+            LibroContable libro,
+            Outbox outbox,
+            Reloj reloj,
+            PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.presupuestos = presupuestos;
         this.periodos = periodos;
+        this.libro = libro;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.transaccion = new TransactionTemplate(transacciones);
     }
 
-    @Transactional
+    /**
+     * Los saldos son del libro de {@code nucleo-financiero} y se le preguntan por contrato ANTES y FUERA de la
+     * transaccion (H4.S5.M1, regla 98.1.1, invariante 6). Sin respuesta no se genera (AP-CU106-05); con mas de una
+     * moneda tampoco, porque un balance no suma BOB con USD (AP-CU106-06, regla 91.1.2).
+     */
     public SalidaEstado generar(UUID periodoId, String tipo, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        var delLibro = libro.saldosDelPeriodo(periodoId)
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(106, 5),
+                        "No se pudo leer el libro del periodo en el nucleo financiero: el estado no se genera hasta"
+                                + " poder leerlo entero."));
+        if (delLibro.monedas() > 1) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(106, 6),
+                    "El periodo tiene saldos en mas de una moneda: un estado financiero no suma monedas distintas.");
+        }
 
-        return datos.conContexto(ctx, dsl -> {
+        return transaccion.execute(estadoDeLaTransaccion -> datos.conContexto(ctx, dsl -> {
             var periodo = periodos.periodoPorId(dsl, periodoId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(106, 2), "Ese periodo no existe."));
 
@@ -67,7 +93,7 @@ public class CU106GenerarEstadoFinanciero {
                         Map.of("estadoId", yaGenerado.get().toString()));
             }
 
-            var saldos = presupuestos.saldosDelPeriodo(dsl, periodoId).stream()
+            var saldos = delLibro.saldos().stream()
                     .map(s -> new CuadreContable.SaldoDeCuenta(s.codigo(), s.tipo(), s.saldo()))
                     .toList();
 
@@ -105,7 +131,7 @@ public class CU106GenerarEstadoFinanciero {
                             UUID.fromString(ctx.traza().id())));
 
             return new SalidaEstado(id, tipo, estado, hash, ahora);
-        });
+        }));
     }
 
     /**
@@ -119,35 +145,52 @@ public class CU106GenerarEstadoFinanciero {
      * <p>Y las lineas tienen que estar **balanceadas**: al menos un debe y al menos un
      * haber. Una plantilla con dos debes no puede producir un asiento cuadrado.
      */
-    @Transactional
     public Plantilla validarPlantilla(UUID plantillaId, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> {
-            var lineas = presupuestos.lineasDePlantilla(dsl, plantillaId);
-            if (lineas.isEmpty()) {
-                throw new ErrorDeNegocio(CodigoError.de(106, 2), "Esa plantilla no tiene lineas.");
-            }
-            var sumarizadoras = lineas.stream()
-                    .filter(l -> !l.esCuentaDeMovimiento())
-                    .map(l -> "orden " + l.orden())
-                    .toList();
-            if (!sumarizadoras.isEmpty()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(106, 2),
-                        "La plantilla apunta a cuentas sumarizadoras en " + String.join(", ", sumarizadoras)
-                                + " (R-CTB-02).");
-            }
-            long debes = lineas.stream()
-                    .filter(l -> "DEBE".equals(l.tipoMovimiento()))
-                    .count();
-            long haberes = lineas.size() - debes;
-            if (debes == 0 || haberes == 0) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(106, 2),
-                        "La plantilla no esta balanceada: %d debe y %d haber.".formatted(debes, haberes));
-            }
-            return new Plantilla(plantillaId, lineas.size(), (int) debes, (int) haberes);
-        });
+        // Las lineas son de este esquema; si cada cuenta es de movimiento lo dice el libro, por contrato y fuera de la
+        // transaccion (H4.S5.M1). Una linea cuya cuenta el libro no conoce se descarta, como lo hacia el JOIN.
+        var propias = transaccion.execute(
+                estadoDeLaTransaccion -> datos.conContexto(ctx, dsl -> presupuestos.lineasDePlantilla(dsl, plantillaId)));
+        var marcas = libro.cuentasDeMovimiento(propias.stream()
+                        .map(PresupuestoRepositorio.LineaDePlantilla::cuentaId)
+                        .toList())
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(106, 5),
+                        "No se pudo confirmar con el nucleo financiero que las cuentas de la plantilla sean de"
+                                + " movimiento: no se valida a ciegas."));
+        var lineas = propias.stream()
+                .filter(l -> marcas.containsKey(l.cuentaId()))
+                .map(l -> new LineaPlantilla(l.orden(), l.cuentaId(), l.tipoMovimiento(), marcas.get(l.cuentaId())))
+                .toList();
+        if (lineas.isEmpty()) {
+            throw new ErrorDeNegocio(CodigoError.de(106, 2), "Esa plantilla no tiene lineas.");
+        }
+        var sumarizadoras = lineas.stream()
+                .filter(l -> !l.esCuentaDeMovimiento())
+                .map(l -> "orden " + l.orden())
+                .toList();
+        if (!sumarizadoras.isEmpty()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(106, 2),
+                    "La plantilla apunta a cuentas sumarizadoras en " + String.join(", ", sumarizadoras)
+                            + " (R-CTB-02).");
+        }
+        long debes = lineas.stream()
+                .filter(l -> "DEBE".equals(l.tipoMovimiento()))
+                .count();
+        long haberes = lineas.size() - debes;
+        if (debes == 0 || haberes == 0) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(106, 2),
+                    "La plantilla no esta balanceada: %d debe y %d haber.".formatted(debes, haberes));
+        }
+        return new Plantilla(plantillaId, lineas.size(), (int) debes, (int) haberes);
     }
+
+    /**
+     * @param esCuentaDeMovimiento si es falso, la plantilla apunta a una sumarizadora y el asiento se rechazaria:
+     *     mejor decirlo al aplicarla que al escribirla
+     */
+    public record LineaPlantilla(int orden, UUID cuentaId, String tipoMovimiento, boolean esCuentaDeMovimiento) {}
 
     public record Plantilla(UUID plantillaId, int lineas, int debes, int haberes) {}
 

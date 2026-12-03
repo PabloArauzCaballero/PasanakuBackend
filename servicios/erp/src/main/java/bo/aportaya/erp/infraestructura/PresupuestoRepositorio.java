@@ -118,44 +118,6 @@ public class PresupuestoRepositorio {
                         f.get("monto_ejecutado", BigDecimal.class)));
     }
 
-    /**
-     * Los saldos por cuenta de un periodo, desde los movimientos contables.
-     *
-     * <p>**El signo lo da la naturaleza de la cuenta**, no la resta cruda. Una cuenta
-     * deudora suma por el debe y una acreedora por el haber; calcularlas todas igual
-     * dejaria pasivo y patrimonio en negativo y la ecuacion contable no cerraria nunca —
-     * que es exactamente el error que hace que un balance parezca roto cuando no lo esta.
-     */
-    public List<Saldo> saldosDelPeriodo(DSLContext dsl, UUID periodoId) {
-        // INVARIANTE-11 DECLARADO · el libro contable vive en `nucleo_financiero`.
-        // Misma razon que en `PeriodoRepositorio`: la ejecucion presupuestaria se calcula
-        // sumando el libro del periodo, y traerlo por la red seria decenas de miles de
-        // filas dentro de la transaccion. Solo lectura: el invariante 12 queda intacto.
-        var a = DSL.table(DSL.name("nucleo_financiero", "asiento_contable")).as("a");
-        var m = DSL.table(DSL.name("nucleo_financiero", "movimiento_contable")).as("m");
-        var c = DSL.table(DSL.name("nucleo_financiero", "cuenta_contable")).as("c");
-        return dsl.select(
-                        DSL.field("c.codigo", String.class).as("codigo"),
-                        DSL.field("c.tipo", String.class).as("tipo"),
-                        DSL.sum(DSL.when(
-                                                DSL.field("c.naturaleza", String.class)
-                                                        .eq("DEUDORA"),
-                                                DSL.field("m.debe", BigDecimal.class)
-                                                        .minus(DSL.field("m.haber", BigDecimal.class)))
-                                        .otherwise(DSL.field("m.haber", BigDecimal.class)
-                                                .minus(DSL.field("m.debe", BigDecimal.class))))
-                                .as("saldo"))
-                .from(m)
-                .join(a)
-                .on(DSL.field("a.id", UUID.class).eq(DSL.field("m.asiento_id", UUID.class)))
-                .join(c)
-                .on(DSL.field("c.id", UUID.class).eq(DSL.field("m.cuenta_id", UUID.class)))
-                .where(DSL.field("a.periodo_contable_id", UUID.class).eq(periodoId))
-                .groupBy(DSL.field("c.codigo"), DSL.field("c.tipo"), DSL.field("c.naturaleza"))
-                .fetch(f -> new Saldo(
-                        f.get("codigo", String.class), f.get("tipo", String.class), f.get("saldo", BigDecimal.class)));
-    }
-
     public Optional<UUID> estadoDe(DSLContext dsl, UUID periodoId, String tipo) {
         return dsl.select(DSL.field("id", UUID.class))
                 .from(DSL.table(DSL.name("erp", "estado_financiero_generado")))
@@ -187,34 +149,27 @@ public class PresupuestoRepositorio {
         return id;
     }
 
-    /** Las lineas de una plantilla de asiento, en su orden. */
-    public List<LineaPlantilla> lineasDePlantilla(DSLContext dsl, UUID plantillaId) {
-        var l = DSL.table(DSL.name("erp", "linea_plantilla_asiento")).as("l");
-        var c = DSL.table(DSL.name("nucleo_financiero", "cuenta_contable")).as("c");
+    /**
+     * Las lineas de una plantilla de asiento, en su orden. Solo del esquema propio: si cada cuenta es de movimiento lo
+     * dice el libro de {@code nucleo-financiero} por contrato ({@code LibroContable}, H4.S5.M1, regla 98.1.1).
+     */
+    public List<LineaDePlantilla> lineasDePlantilla(DSLContext dsl, UUID plantillaId) {
         return dsl.select(
-                        DSL.field("l.orden", Short.class).as("orden"),
-                        DSL.field("l.cuenta_contable_id", UUID.class).as("cuenta"),
-                        DSL.field("l.tipo_movimiento", String.class).as("tipo"),
-                        DSL.field("c.es_cuenta_de_movimiento", Boolean.class).as("movimiento"))
-                .from(l)
-                .join(c)
-                .on(DSL.field("c.id", UUID.class).eq(DSL.field("l.cuenta_contable_id", UUID.class)))
-                .where(DSL.field("l.plantilla_id", UUID.class).eq(plantillaId))
-                .orderBy(DSL.field("l.orden").asc())
-                .fetch(f -> new LineaPlantilla(
+                        DSL.field("orden", Short.class),
+                        DSL.field("cuenta_contable_id", UUID.class),
+                        DSL.field("tipo_movimiento", String.class))
+                .from(DSL.table(DSL.name("erp", "linea_plantilla_asiento")))
+                .where(DSL.field("plantilla_id", UUID.class).eq(plantillaId))
+                .orderBy(DSL.field("orden").asc())
+                .fetch(f -> new LineaDePlantilla(
                         f.get("orden", Short.class).intValue(),
-                        f.get("cuenta", UUID.class),
-                        f.get("tipo", String.class),
-                        f.get("movimiento", Boolean.class)));
+                        f.get("cuenta_contable_id", UUID.class),
+                        f.get("tipo_movimiento", String.class)));
     }
 
-    /**
-     * @param esCuentaDeMovimiento si es falso, la plantilla apunta a una sumarizadora y
-     *     el asiento se rechazaria: mejor decirlo al aplicarla que al escribirla
-     */
-    public record LineaPlantilla(int orden, UUID cuentaId, String tipoMovimiento, boolean esCuentaDeMovimiento) {}
+    public record LineaDePlantilla(int orden, UUID cuentaId, String tipoMovimiento) {}
+
 
     public record Partida(UUID id, UUID cuentaId, UUID periodoId, BigDecimal presupuestado, BigDecimal ejecutado) {}
 
-    public record Saldo(String codigo, String tipo, BigDecimal saldo) {}
 }
