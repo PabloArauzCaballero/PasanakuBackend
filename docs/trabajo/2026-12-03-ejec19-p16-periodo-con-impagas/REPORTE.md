@@ -1,4 +1,4 @@
-> **AVANCE: 12 / 19 — 63,2 %.** EJEC-19b (correcciones de REV-19, FAIL) EN CURSO. **R19-01 corregido a nivel TESTED**: la cuota impaga pasa a `EN_MORA` el día siguiente al fin de su gracia por un trabajo diario, sin depender de otra apertura (también la del último periodo); R19-03 (`FOR NO KEY UPDATE`) aplicado. Pendiente: R19-02 (expediente CU-25 en `garantia`), R19-05 (pacto), regresiones y gates de H2.
+> **AVANCE: 14 / 20 — 70,0 %.** EJEC-19b EN CURSO. **R19-01** corregido (TESTED): la cuota impaga pasa a `EN_MORA` el día siguiente al fin de su gracia por un trabajo diario, sin depender de otra apertura. **R19-02** (TESTED contra un doble del titular): `garantia` abre el expediente CU-25 con origen `AUTOMATICO_VENCIMIENTO` y su plazo de descargo, sin sanción; **apagado por omisión** hasta que `grupos` exponga el titular del participante (H2.S2.M4 TODO). R19-03 y R19-05 hechos. Faltan regresiones y gates de H2.
 
 # Reporte — EJEC19 · P-16: abrir el periodo N con cuotas del N-1 impagas
 
@@ -38,6 +38,8 @@ R19-03..06 Baja). Peldaño de H2 hasta ahora: **TESTED** en `aportes`.
 | H2.S1.M2 | `MoraPorVencimiento` + `MoraPorVencimientoDiaria` (01:15 La Paz, ShedLock) + `UPDATE` global con precondición y `FOR NO KEY UPDATE` (R19-03); el gancho de la apertura se conserva | `./gradlew :servicios:aportes:integrationTest --tests '*CU21R19*' --tests '*P16*' --tests '*ArranqueTest*' --tests '*CU21RecargosDiarios*'` | PASS: R19 5/5 · P16 6+5 · Arranque 3 · Recargos 3 — `evidencia/h2-m2-verde.txt` |
 | H2.S1.M3 | 5 criterios gherkin en CU-21 + fila del evento corregida | `python3 -I scripts/verificar_criterios.py --servicio aportes` | «Sin divergencias entre la boveda y el codigo.» |
 | H2.S2.M1 | R19-05: pacto `contratos/pactos/aportes-garantia-cuota-en-mora.json` y prueba del productor; de paso, `@BeforeEach` con el feriado del año (las pruebas R19 dependían del orden) | `./gradlew :servicios:aportes:integrationTest --tests '*CU21PactoCuotaEnMora*' --tests '*CU21R19*' --tests '*P16*'` | PASS 1 + 5 + 6 + 5 — `evidencia/h2-r1905-pacto.txt` |
+| H2.S2.M2 | Rojo de R19-02: con el camino existente de CU-25, el sistema como declarante rompe `fk_registro_incumplimiento_reportado_por` | `./gradlew :servicios:garantia:integrationTest --tests '*CU25ExpedienteAutomatico*'` (CU-25 sin ajuste) | FAIL esperado 5/6 — `evidencia/h2-r1902-rojo.txt` |
+| H2.S2.M3 | `ConsumidorDeCuotasEnMoraKafka` → `ExpedientePorCuotaEnMora` (titular fuera de la transacción) → `AperturaAutomaticaDelExpediente` (marca del evento + `CU25DeclararIncumplimiento.declarar`, actor sistema = vacío y `es_automatico`) | `./gradlew :servicios:garantia:integrationTest --tests '*CU25*' :servicios:garantia:test --tests '*ConsumidorDeCuotasEnMora*'` | PASS: automático 6/6 (rol real `svc_garantia`), resto CU-25 21/21, borde Kafka 12/12; criterios garantia sin divergencias — `evidencia/h2-r1902-verde.txt` |
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
