@@ -1,0 +1,45 @@
+# H3.S2.M1 — generar_gateway.py emite despliegue/kong/kong.yml (2026-12-03T02:10:24Z)
+
+$ python3 scripts/generar_gateway.py
+despliegue/kong/kong.yml — 15 servicios, 72 routes, 16 targets
+despliegue/kong/kong.desplegado.yml — 15 servicios, 72 routes, 15 targets
+
+$ python3 scripts/generar_gateway.py --verificar ; echo exit=$?
+exit=0
+
+$ docker run --rm -v $PWD/despliegue/kong:/k:ro -e KONG_DATABASE=off kong:3.9.1 kong config parse /k/kong.yml ; echo exit=$?
+parse successful
+exit=0
+$ ... kong config parse /k/kong.desplegado.yml ; echo exit=$?
+parse successful
+exit=0
+
+# Conteo: prefijos reales en modelo.py vs routes generales en kong.yml
+prefijos PREFIJOS = 48 | sub-prefijos sensibles nuevos = 2
+routes generales en kong.yml (name sin --publico-- ni gateway--) = 50 | publicas (@Publico) = 21
+
+$ python3 -I scripts/test_generar_gateway.py
+test_cors_local_y_desplegado_sin_origenes_fijos (__main__.GenerarGatewayTest.test_cors_local_y_desplegado_sin_origenes_fijos) ... ok
+test_el_camino_se_reescribe_como_strip_prefix_2 (__main__.GenerarGatewayTest.test_el_camino_se_reescribe_como_strip_prefix_2) ... ok
+test_el_sub_prefijo_sensible_gana_al_prefijo (__main__.GenerarGatewayTest.test_el_sub_prefijo_sensible_gana_al_prefijo) ... ok
+test_es_deterministico (__main__.GenerarGatewayTest.test_es_deterministico) ... ok
+test_la_clave_publica_no_se_versiona (__main__.GenerarGatewayTest.test_la_clave_publica_no_se_versiona) ... ok
+test_las_publicas_salen_de_publico_y_no_llevan_jwt (__main__.GenerarGatewayTest.test_las_publicas_salen_de_publico_y_no_llevan_jwt) ... ok
+test_las_rutas_protegidas_llevan_jwt_por_kid_sin_query_ni_cookie (__main__.GenerarGatewayTest.test_las_rutas_protegidas_llevan_jwt_por_kid_sin_query_ni_cookie) ... ok
+test_lo_versionado_esta_al_dia (__main__.GenerarGatewayTest.test_lo_versionado_esta_al_dia) ... ok
+test_rate_limit_en_toda_route_bajo_rutas_sensibles (__main__.GenerarGatewayTest.test_rate_limit_en_toda_route_bajo_rutas_sensibles) ... ok
+test_replicas_solo_en_local (__main__.GenerarGatewayTest.test_replicas_solo_en_local) ... ok
+test_un_service_y_un_upstream_por_servicio (__main__.GenerarGatewayTest.test_un_service_y_un_upstream_por_servicio) ... ok
+test_una_route_por_prefijo_real_y_nada_mas (__main__.GenerarGatewayTest.test_una_route_por_prefijo_real_y_nada_mas) ... ok
+test_upstreams_con_salud_activa_y_pasiva (__main__.GenerarGatewayTest.test_upstreams_con_salud_activa_y_pasiva) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 6.239s
+
+OK
+
+Fuente de las opciones: evidencia/H3.fuentes-kong-3.9.1.txt (schemas del tag 3.9.1).
+Comprobación empírica previa: el lookahead (?=/|$) en paths hace fallar el arranque de Kong 3.9.1:
+  'error: look-around, including look-ahead and look-behind, is not supported' (init.lua:731).
+Con captura nombrada + request-transformer replace.uri, contra un eco real:
+  GET /api/v1/aportes -> /aportes · /api/v1/aportes/123/b?q=1&z=%20 -> /aportes/123/b?q=1&z=%20 · /api/v1/aportesX -> 404 (no Route matched)
