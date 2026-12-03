@@ -1,6 +1,6 @@
 # Reporte — EJEC-15 · portal backoffice al step-up v2 (B-59)
 
-> **AVANCE: 14 / 15 — 93,3 %.** Falta solo H5.S1.M2 (P-12), `DECISION_REQUIRED`: el contrato de garantía no publica cómo leer el descargo. Actos de gobierno (18 con pantalla) en step-up v2 contra el contrato REAL de identidad 1.1.0; P-25, retiro y mesa **contra dobles** de EJEC-10 (y el acto de P-25 que falta en identidad). Gates: test:front 1545/1545, a11y 105/105, E2E 12/12, ci_pasos 15/15.
+> **AVANCE: 16 / 25 — 64,0 %.** Relevo f en curso: correcciones del FAIL de REV-15 (A1 lint, M1 neto viejo tras rechazo, bajas) y merge de nice-mayer (identidad 1.2.0). P-12 sigue abierto por falta de contrato de lectura del expediente en garantía (+R14-03).
 
 - Fecha: 2026-12-02 (relevo e: 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec15-portal-stepup-v2`
 - Peldaño de evidencia alcanzado (relevo e): actos de gobierno `TESTED` contra el contrato real de identidad 1.1.0 (sin servicio corriendo, sin E2E: el diálogo no cambia de forma); P-25, retiro y mesa `VERIFIED` **contra doble** (E2E con navegador, red y consola vigiladas, capturas 3 anchos × 2 temas inspeccionadas) sin integración real con EJEC-10. No es `REGRESSION_VERIFIED`: falta la corrida contra los servicios integrados.
@@ -22,6 +22,7 @@
 | H5.S1.M5 | P-25 pantalla `/cumplimiento/cuentas-destino` (guardia y pestaña con `VERIFICACION_RESOLVER`): cuenta, decisión, motivo, código; confirmación con lo que provoca; sin doble envío; sin respuesta conserva todo y reusa evidencia; AP-CU18-* a su campo sin texto crudo; aviso sin permiso. **Contra doble** | `yarn ng test --include='src/app/rutas/cumplimiento/cuentas-destino/**/*.spec.ts'` · regresión `cumplimiento/**` + `nucleo/**` · typecheck · lint | PASS 28/28 · 622/622 · EXIT=0 · `evidencia/h5-m5-p25-pantalla.txt` |
 | H5.S1.M6 | P-25 E2E dirigido + prueba visual **contra doble**: verificar (con Escape que no registra), 503 → reintento con misma clave y evidencia → «ya estaba registrada», 422 AP-CU18-09 al código; 42 capturas (7 estados × 3 anchos × 2 temas) inspeccionadas; 3 defectos visuales propios corregidos | `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers CI=1 yarn playwright test e2e/verificacion-cuenta-destino.e2e.ts --trace off --retries 0` | 3/3 · `evidencia/h5-m6-p25-e2e-visual.txt`, `capturas-b59-cuenta-destino/` |
 | H4.S2.M1 | E2E dirigido + prueba visual: retiro (falta código, confirmación con neto, registrada, evidencia rechazada) y mesa (confirmación con neto, orden emitida, evidencia rechazada, entrega no disponible) | `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers CI=1 yarn playwright test e2e/mesa-de-entrega.e2e.ts e2e/retiro-aprobacion.e2e.ts --trace off --retries 0` | 9/9 con `afirmarRed` (sin 4xx/5xx ni errores de consola no declarados) · `evidencia/h5-e2e-retiro-y-mesa.txt` · capturas inspeccionadas en `capturas-b59-retiro/` y `capturas-b59-mesa/` |
+| H7.S1.M1 + M2 | Rama sincronizada con nice-mayer (merge `21c4a9f8a`, sin conflictos); identidad 1.2.0 regenerada con `generateOpenApiClients`: `VERIFICAR_CUENTA_DESTINO` pasa de doble a la tabla real (`ACTOS_DE_DINERO_SIN_MONTO`, tipado contra el enum generado) | `./gradlew generateOpenApiClients` · `yarn typecheck` · `yarn ng test --include=…paso-de-seguridad-v2*… --include=…cuentas-destino/**…` | EXIT=0 · EXIT=0 · 56/56 · `evidencia/h7-m2-identidad-120.txt` |
 
 ## A medias
 ninguna
@@ -64,9 +65,8 @@ ninguna
 - **Integración real** con núcleo y entregas (EJEC-10 sin integrar): retiro, mesa y P-25 corren contra dobles (`page.route`,
   `HttpTestingController`). Pendiente: repetir `retiro-aprobacion.e2e.ts`, `mesa-de-entrega.e2e.ts` y
   `verificacion-cuenta-destino.e2e.ts` contra los servicios cuando EJEC-10 se integre.
-- **P-25 contra identidad real:** el acto `VERIFICAR_CUENTA_DESTINO` no está en el enum de `identidad.yaml` 1.1.0 integrado:
-  hoy identidad real lo rechazaría (422 AP-CU04-12 / 400). Falta que EJEC-13 lo agregue; entonces se mueve de
-  `ACTOS_PENDIENTES_DE_IDENTIDAD` a `AUDIENCIA_SIN_MONTO` en `paso-de-seguridad-v2.ts`.
+- **P-25 contra identidad corriendo:** desde el relevo f el acto `VERIFICAR_CUENTA_DESTINO` es del enum REAL de identidad
+  1.2.0 (cliente regenerado), pero no se ejercitó con identidad levantada; entregas sigue en 2.2.0 en nice-mayer (EJEC-10 sin integrar).
 - **Actos de gobierno (H5.S1.M3/M4):** contrato REAL de identidad 1.1.0, pero probados con `HttpTestingController`, no con
   identidad corriendo; los E2E de sistemas/cumplimiento no se corrieron. `APROBAR_RECUPERACION` no tiene pantalla en el portal.
 - La suite `e2e-real/` y el resto de los E2E del backoffice no se corrieron (solo los tres dirigidos).

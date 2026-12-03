@@ -5,7 +5,7 @@ import { iniciarSesionDePrueba } from './apoyo/sesion-e2e'
 /**
  * P-25 · un operador con VERIFICACION_RESOLVER decide la cuenta destino · **UI contra DOBLE** (`page.route`, datos
  * SINTÉTICOS): `verificarCuentaPorOperador` de `entregas.yaml` 2.9.1 (EJEC-10, sin integrar) y el acto step-up v2
- * `VERIFICAR_CUENTA_DESTINO`, que identidad 1.1.0 integrada todavía no tiene en su enum (regla 65). Tres niveles.
+ * `VERIFICAR_CUENTA_DESTINO` del enum real de identidad 1.2.0 (integrada) (regla 65). Tres niveles.
  */
 const CUENTA = 'c0ffee00-1111-4222-8333-444455556666'
 const CAPTURAS = '../../docs/trabajo/2026-12-02-ejec15-portal-stepup-v2/evidencia/capturas-b59-cuenta-destino'
