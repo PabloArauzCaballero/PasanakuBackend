@@ -26,7 +26,7 @@ import org.springframework.stereotype.Component;
  * (separada solo por tamaño: la regla de las 300 lineas); no abre transacciones, corre en la de quien la llama.
  *
  * <p>Cinco puertas antes de escribir, en este orden: canal encendido, canal verificado, destinatario no suprimido,
- * proveedor activo para el canal y plantilla aprobada. Pasadas: la bandeja (solo {@code IN_APP}), el envio con su
+ * proveedor activo para el canal y plantilla aprobada. Pasadas: la bandeja (por todo canal, una por hecho: D-15), el envio con su
  * lugar en {@code cola_envio} ({@link EncoladoDeEnvio}, CU-80 paso 5) y el evento del outbox.
  */
 @Component
@@ -111,8 +111,15 @@ public class DespachoDeAviso {
             ContextoSesion ctx,
             OffsetDateTime ahora) {
         OffsetDateTime disponible = cuando.ahora() ? ahora : cuando.reprogramadaPara();
-        if (paso.canal() == Canal.IN_APP) {
-            // La bandeja recibe SIEMPRE el aviso IN_APP: es el expediente aunque el telefono este apagado.
+        // D-15 (Pablo, 2026-12-03, «siempre en bandeja»): todo aviso que sale deja su fila en la bandeja, por CUALQUIER
+        // canal: la bandeja es el expediente aunque el telefono este apagado o el correo no se lea. Una por hecho: si
+        // otro canal del mismo hecho (IN_APP primero, o el externo antes de un respaldo) ya la dejo, no se repite. El
+        // reintento del mismo aviso ni llega aca (AP-CU80-04 / `pasar` desde CREADA) y la base sostiene una fila por
+        // notificacion (`uq_bandeja_entrada_notificacion_id`).
+        boolean yaEnBandeja = hechoDe(entrada.claveDeduplicacion(), paso.canal())
+                .map(prefijo -> notificaciones.hayBandejaDelHecho(dsl, entrada.destinatarioId(), prefijo))
+                .orElse(false);
+        if (!yaEnBandeja) {
             notificaciones.guardarEnBandeja(
                     dsl,
                     entrada.destinatarioId(),
@@ -152,6 +159,20 @@ public class DespachoDeAviso {
                         UUID.fromString(ctx.traza().id())));
         return new SalidaDespacho(
                 notificacionId, envioId, cuando.ahora() ? "ENCOLADA" : "REPROGRAMADA", null, cuando.reprogramadaPara());
+    }
+
+    /**
+     * El hecho de un aviso multicanal: los que despachan un hecho por varios canales arman la clave como
+     * {@code <hecho><CANAL>} (AvisosDelCiclo, AvisosConsultados, RecordatoriosDeAportes). Una clave que no termina en
+     * su canal es un aviso suelto: su unica fila de bandeja la sostiene la notificacion misma.
+     */
+    static Optional<String> hechoDe(String clave, Canal canal) {
+        if (clave == null
+                || !clave.endsWith(canal.name())
+                || clave.length() == canal.name().length()) {
+            return Optional.empty();
+        }
+        return Optional.of(clave.substring(0, clave.length() - canal.name().length()));
     }
 
     NotificacionRepositorio.Evento eventoDe(DSLContext dsl, EntradaDespacho entrada) {
