@@ -7,6 +7,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.publicidad.dominio.Organizadores;
 import bo.aportaya.publicidad.dominio.ReferenciaDelAnunciante;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import java.math.BigDecimal;
@@ -16,7 +17,9 @@ import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-110 · Dar de alta un anunciante y su cuenta publicitaria.
@@ -35,14 +38,24 @@ public class CU110AltaDeAnunciante {
 
     private final Datos datos;
     private final AnuncianteRepositorio anunciantes;
+    private final Organizadores organizadores;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final TransactionTemplate transaccion;
 
-    public CU110AltaDeAnunciante(Datos datos, AnuncianteRepositorio anunciantes, Outbox outbox, Reloj reloj) {
+    public CU110AltaDeAnunciante(
+            Datos datos,
+            AnuncianteRepositorio anunciantes,
+            Organizadores organizadores,
+            Outbox outbox,
+            Reloj reloj,
+            PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.anunciantes = anunciantes;
+        this.organizadores = organizadores;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.transaccion = new TransactionTemplate(transacciones);
     }
 
     /** Postula un negocio externo. Queda POSTULADO hasta que Operaciones lo verifique. */
@@ -103,7 +116,6 @@ public class CU110AltaDeAnunciante {
         });
     }
 
-    @Transactional
     public Salida darDeAlta(EntradaAnunciante entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         var referencia =
@@ -118,8 +130,14 @@ public class CU110AltaDeAnunciante {
                             .formatted(entrada.tipo(), referencia.veredicto()));
         }
 
-        return datos.conContexto(ctx, dsl -> {
-            comprobarReferencia(dsl, referencia);
+        // El organizador es de otro servicio: se le pregunta ANTES y FUERA de la transaccion (regla 98.1.1,
+        // invariante 6, H4.S5.M3).
+        if (!ReferenciaDelAnunciante.SOCIO_COMERCIAL.equals(referencia.tipo())) {
+            comprobarOrganizador(referencia.organizadorId());
+        }
+
+        return transaccion.execute(estado -> datos.conContexto(ctx, dsl -> {
+            comprobarSocio(dsl, referencia);
 
             UUID anuncianteId = anunciantes.altaDeAnunciante(
                     dsl,
@@ -143,39 +161,44 @@ public class CU110AltaDeAnunciante {
                             UUID.fromString(ctx.traza().id())));
 
             return new Salida(anuncianteId, cuentaId);
-        });
+        }));
     }
 
     /**
-     * Que la referencia exista y este en condiciones.
-     *
-     * <p>Para un socio comercial la comprobacion es local. Para un organizador hay que
-     * mirar el esquema de otro servicio, y esta declarado como hueco del carril: el
-     * modelo pone la clave foranea del lado de publicidad, asi que no hay forma de
-     * cerrarlo sin una llamada de red — que dentro de la transaccion prohibe el
-     * invariante 6.
+     * Que el socio comercial exista y este ACTIVO: es de este esquema y se comprueba en la transaccion del alta.
      */
-    // INVARIANTE-11 DECLARADO · para un organizador hay que mirar el esquema de
-    // `organizador`. La clave foranea la pone el modelo del lado de publicidad
-    // (`anunciante.organizador_id`), asi que resolverlo sin ese JOIN exige una llamada
-    // de red dentro de la transaccion (invariante 6) o mover la columna, que es tocar
-    // `sql/`. Ya estaba escrito como hueco del carril; queda marcado para que la
-    // auditoria lo cuente como divergencia declarada y no como descuido.
-    private void comprobarReferencia(DSLContext dsl, ReferenciaDelAnunciante referencia) {
-        if (ReferenciaDelAnunciante.SOCIO_COMERCIAL.equals(referencia.tipo())) {
-            var socio = anunciantes
-                    .socio(dsl, referencia.socioComercialId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(110, 3), "Ese socio comercial no existe."));
-            // AP-CU110-03: sin verificar, no hay anunciante.
-            if (!"ACTIVO".equals(socio.estado())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(110, 3),
-                        "El socio comercial esta " + socio.estado() + ": todavia no puede anunciar.");
-            }
+    private void comprobarSocio(DSLContext dsl, ReferenciaDelAnunciante referencia) {
+        if (!ReferenciaDelAnunciante.SOCIO_COMERCIAL.equals(referencia.tipo())) {
             return;
         }
-        var fila = dsl.fetchOne("SELECT estado FROM organizador.organizador WHERE id = ?", referencia.organizadorId());
-        String estado = fila == null ? null : fila.get(0, String.class);
+        var socio = anunciantes
+                .socio(dsl, referencia.socioComercialId())
+                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(110, 3), "Ese socio comercial no existe."));
+        // AP-CU110-03: sin verificar, no hay anunciante.
+        if (!"ACTIVO".equals(socio.estado())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(110, 3),
+                    "El socio comercial esta " + socio.estado() + ": todavia no puede anunciar.");
+        }
+    }
+
+    /**
+     * Que el organizador exista y este HABILITADO, segun su dueno ({@link Organizadores}, H4.S5.M3).
+     *
+     * <p>Si {@code organizador} no responde, el alta NO se hace (AP-CU110-05): «no se pudo saber» nunca se lee como
+     * «esta habilitado» (falla cerrado).
+     */
+    private void comprobarOrganizador(UUID organizadorId) {
+        var respuesta = organizadores.consultar(organizadorId);
+        if (respuesta.estado() == Organizadores.Estado.NO_DISPONIBLE) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(110, 5),
+                    "No se pudo confirmar con organizador que el organizador este habilitado: no se da de alta hasta"
+                            + " poder verificarlo.");
+        }
+        String estado = respuesta.estado() == Organizadores.Estado.INEXISTENTE
+                ? null
+                : respuesta.organizador().estado();
         // AP-CU110-01: un organizador suspendido no compra visibilidad.
         if (!"HABILITADO".equals(estado)) {
             throw new ErrorDeNegocio(

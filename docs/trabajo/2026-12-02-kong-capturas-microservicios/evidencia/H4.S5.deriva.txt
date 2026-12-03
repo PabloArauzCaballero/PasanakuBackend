@@ -1,0 +1,55 @@
+# H4.S5.M3 / I.X.2 — modelo: anunciante.organizador_id pasa de FK cruzada a referencia logica, y verificacion de deriva
+# 2026-12-03 · fuente de verdad docs/entidades/14_publicidad_campanas.puml → scripts/generar_ddl.py → sql/ (regla 97.1)
+
+## Cambio en la fuente de verdad
+-  # organizador_id : UUID <<FK, NULL, IDX, M7>>
++  organizador_id : UUID <<NULL, IDX, M7>>
+-  jamas quien cobra (RN-18).
++  jamas quien cobra (RN-18). REFERENCIA LOGICA, sin
++  clave foranea (H4.S5.M3, regla 98.1.1): organizador es
++  otro servicio y su estado se pregunta por contrato.
+
+## Generacion (antes del cambio el generador no producia diferencias sobre HEAD: git status vacio)
+$ python3 scripts/generar_ddl.py
+sql/ generado: 363 tablas · 728 claves foráneas · 832 índices · 579 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+$ git diff --stat sql/
+ sql/10_tablas/14_publicidad_campanas/anunciante.sql | 2 +-
+ sql/20_claves/14_publicidad_campanas.sql            | 5 -----
+ sql/60_semillas/24-metadata-comentarios.sql         | 2 +-
+ 3 files changed, 2 insertions(+), 7 deletions(-)
+-COMMENT ON COLUMN publicidad.anunciante.organizador_id IS 'FK, NULL, IDX, M7';
++COMMENT ON COLUMN publicidad.anunciante.organizador_id IS 'NULL, IDX, M7';
+-ALTER TABLE publicidad.anunciante DROP CONSTRAINT IF EXISTS fk_anunciante_organizador_id;
+-ALTER TABLE publicidad.anunciante
+-  ADD CONSTRAINT fk_anunciante_organizador_id
+-  FOREIGN KEY (organizador_id) REFERENCES organizador.organizador (id) ON DELETE SET NULL ON UPDATE CASCADE;
+-
+-COMMENT ON COLUMN publicidad.anunciante.organizador_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `organizador`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `organizador`, con índice B-tree.';
++COMMENT ON COLUMN publicidad.anunciante.organizador_id IS '[NEGOCIO] Identificador de referencia para el concepto de organizador en `anunciante`. [SISTEMA] uuid, opcional, con índice B-tree.';
+
+## Merge de lo generado con las ramas MVP que tocan 24-metadata-comentarios.sql (git merge-file)
+mvp-ejec7 conflictos=0 · mvp-ejec10 conflictos=0 · mvp-ejec11 conflictos=0
+
+## Deriva: base NUEVA con el sql generado (PostgreSQL 16, contenedor aportaya-postgres)
+$ psql -d deriva_lote_i -f sql/aplicar.sql → exit=0, 0 ERROR
+$ select conname from pg_constraint where conname='fk_anunciante_organizador_id' → (vacio)
+$ columnas publicidad.anunciante (base) vs modelo:
+  base:   id uuid NO
+  base:   tipo character varying NO
+  base:   organizador_id uuid YES
+  base:   socio_comercial_id uuid YES
+  base:   razon_social_facturacion character varying NO
+  base:   estado character varying NO
+  base:   creado_en timestamp with time zone NO
+  modelo: id UUID NOT NULL · tipo VARCHAR(15) NOT NULL · organizador_id UUID NULL (sin FK) · socio_comercial_id UUID NULL FK · razon_social_facturacion VARCHAR(150) NOT NULL · estado VARCHAR(15) NOT NULL · creado_en TIMESTAMPTZ NOT NULL
+  → tabla presente, 7/7 columnas, nulabilidad igual, sin columna obligatoria sin mapear: SIN DERIVA
+
+## Base EXISTENTE (provista con el sql de HEAD) y re-aplicacion del sql nuevo
+antes: 861 FK, fk_anunciante_organizador_id presente · despues de re-aplicar: 861 FK, fk_anunciante_organizador_id SIGUE
+→ el generador no sabe retirar una FK en un entorno ya provisto. NO se escribio DDL a mano (97.1.3): pedido P-I-5.
+
+## Boveda
+$ python3 scripts/generar_boveda.py → exit=0. Se conservan solo las 6 notas que cambian por esta FK (anunciante, _Entidades 14, _Relaciones 14, la relacion borrada, organizador, _Entidades 07); el resto de lo regenerado era deriva PREEXISTENTE de la boveda (p. ej. Index.md 345→349 entidades) y se restauro: fuera de alcance.
+$ python3 scripts/verificar_boveda.py → exit=1, 2 FALLAS preexistentes no relacionadas (p. ej. 'planes/00 Plan maestro.md: dice 341 entidades, son 349').

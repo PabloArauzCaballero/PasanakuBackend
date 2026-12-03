@@ -3,18 +3,17 @@ tags:
   - moc
   - modulo/14-publicidad-y-campanas
 modulo: "14 — Publicidad y Campañas"
-relaciones_fk: 24
+relaciones_fk: 23
 ---
 
 # 14 — Publicidad y Campañas · relaciones
 
-Las **24 claves foráneas** que salen de las tablas de este módulo.
+Las **23 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
 | Relación | Destino | Cruza | Opcional |
 | --- | --- | :-: | :-: |
-| [[anunciante.organizador_id → organizador]] | [[organizador]] | ↗ 07 | sí |
 | [[anunciante.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | sí |
 | [[anuncio.conjunto_anuncios_id → conjunto_anuncios]] | [[conjunto_anuncios]] | — | no |
 | [[anuncio.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
