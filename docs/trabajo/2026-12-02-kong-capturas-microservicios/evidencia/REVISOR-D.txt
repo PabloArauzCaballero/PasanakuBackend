@@ -1,0 +1,103 @@
+# Evidencia del REVISOR independiente — Lote D (PR #572) a 6c1c2737a
+# Fecha: 2026-12-03 ~04:40–05:00 UTC · sesión de nube, dockerd local de la sesión · todos los valores de PII son SINTÉTICOS
+# Imágenes: grafana/tempo:3.1.1, grafana/loki:3.7.10, grafana/grafana:13.3.1 (Docker Hub, pull OK);
+#           prom/prometheus:v3.1.0, otel/opentelemetry-collector-contrib:0.115.1, kong:3.9.1 (Docker Hub 429 → mirror.gcr.io)
+
+## H5.S2.M1 — stack de observabilidad levantado de verdad
+$ GRAFANA_ADMIN_PASSWORD=<aleatoria, no se pega> docker compose -f despliegue/compose/base.yml -f despliegue/observabilidad/compose.yml --profile observabilidad up -d --wait
+ Container aportaya-loki Healthy / aportaya-otel-collector Healthy / aportaya-tempo Healthy / aportaya-prometheus Healthy / aportaya-grafana Healthy
+exit=0
+$ ... ps
+aportaya-grafana          grafana/grafana:13.3.1                         Up 30 seconds (healthy)
+aportaya-loki             grafana/loki:3.7.10                            Up 36 seconds
+aportaya-otel-collector   otel/opentelemetry-collector-contrib:0.115.1   Up 30 seconds
+aportaya-prometheus       prom/prometheus:v3.1.0                         Up 36 seconds (healthy)
+aportaya-tempo            grafana/tempo:3.1.1                            Up 36 seconds (healthy)
+$ (desde aportaya-grafana) wget tempo:3200/ready → ready · loki:3100/ready → ready · 127.0.0.1:3000/api/health → "database":"ok","version":"13.3.1"
+$ /api/datasources/uid/tempo/health      → {"message":"Data source is working","status":"OK"}
+$ /api/datasources/uid/loki/health       → {"message":"Data source successfully connected.","status":"OK"}
+$ /api/datasources/uid/prometheus/health → {"message":"Successfully queried the Prometheus API.","status":"OK"}
+$ curl (anónimo) http://127.0.0.1:3000/api/datasources → HTTP 401
+### Traza real hasta Tempo (span OTLP/HTTP al Collector, con atributo enduser.id que la redacción debe borrar)
+$ POST otel-collector:4318/v1/traces (trace dc2c88bfedea833cfe90f18ed6d05188, service.name=revisor-d) → {"partialSuccess":{}}
+$ GET tempo:3200/api/v2/traces/dc2c88bfedea833cfe90f18ed6d05188
+{"trace":{"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"revisor-d"}}]},"scopeSpans":[{"scope":{},"spans":[{... "name":"GET /revisor","kind":"SPAN_KIND_SERVER", ... "status":{}}]}]}]}}
+  (sin atributo enduser.id: la redacción de atributos se aplicó)
+### Log real hasta Loki
+- Reproducción LITERAL del comando de la entrega (`docker run --rm --entrypoint echo ...`): 0 resultados en Loki (label service_name solo "unknown_service").
+  Causa probable: `--rm` borra el json-file antes de que filelog (start_at: end, sondeo) lo descubra. El comando de la evidencia no es reproducible de forma fiable.
+- Con el contenedor vivo 5 s (`sh -c "sleep 2; echo '<línea CONSOLA sintética>'; sleep 3"`):
+$ query_range {service_name="revisor-d"} | trazaId="a4a8e880-49f1-40c1-9f80-322a6437f391"
+resultados: 1
+stream: {'detected_level': 'info', 'log_iostream': 'stdout', 'service_name': 'revisor-d', 'trazaId': 'a4a8e880-...'}
+  linea: ... [app=revisor-d traza=a4a8e880-49f1-40c1-9f80-322a6437f391 cu= usr=] - linea del revisor correo [email] cuenta [cuenta] tel [telefono] ci [documento] qr [qr] fin
+
+## H5.S2.M3 — doble del formato de log, tres niveles (re-ejecutados por el revisor)
+Correcto: la línea de arriba (correo, cuenta, teléfono +591, CI con complemento, QR EMVCo → todos tapados; trazaId intacto).
+Límite:
+  linea: ... - LIMITE tels=[telefono] [telefono] cuentas={[cuenta] [cuenta] [cuenta]} ci=[documento] ci2=[documento] parcial=[email] uuid=7c21ea0a-8b5b-4026-b830-5904380bad1c traceId=7a1b2c3d4e5f60718293a4b5c6d7e8f9 monto=150.00 anio=2026 nueve=[documento] cuatro=1234
+  (números contiguos tapados; UUID, trace id hex, monto y año intactos; 4 dígitos no se tapa)
+Inválido (sin patrón app/traza):
+  service_name= unknown_service trazaId= None
+  linea: INVALIDO-REV sin patron 7c21ea0a-... qr=[qr] tel=[telefono] mail=[email]
+Grep de PII sobre todo Loki (ventana 30 min, limit 5000; mismos patrones que la entrega + valores sintéticos del revisor):
+lineas en Loki: 2300
+  email 0 · telefono_bo 0 · cuenta 0 · documento_ci 0 · qr_emvco 0 · sinteticos_revisor 0
+
+## H5.S2.M2 — Kong REAL 3.9.1 (versión del lote B) con el bloque `opentelemetry` LITERAL de
+## origin/claude/kong-b-gateway:despliegue/kong/kong.yml (líneas 1550–1562) y KONG_TRACING_INSTRUMENTATIONS=request como en su base.yml.
+## Upstream instrumentado: un Grafana 13.3.1 con tracing OTLP → Collector, W3C (no es un servicio de AportaYa: doble del servicio aguas abajo).
+$ (lote B) resource_attributes: service.name: gateway  ← NO "kong"
+Correcto:
+$ GET kong-rev:8080/api/v1/prueba ×3 → HTTP/1.1 200 OK; Kong log: "[otel] exporter sent 1 spans to http://otel-collector:4318/v1/traces"
+$ TraceQL {resource.service.name="kong"}                                       → trazas: 0
+$ TraceQL {resource.service.name="gateway"} && {resource.service.name="upstream-rev"} → trazas: 3
+  805c12e07dc45f24cbd3c173446db22 raiz= gateway {'gateway': 1, 'upstream-rev': 110}
+  → el comando de repetición de evidencia/H5.S2.M2.txt y PED-D3 buscan service.name="kong": contra la config REAL del lote B devuelven 0.
+Límite (traceparent entrante):
+$ traceparent 00-935c19f5b3928a6922991f0509cea29c-...-01 → 200; Tempo: ['gateway', 'upstream-rev'] (continúa la traza del cliente)
+$ traceparent 00-edf667ff7687c48dd5a69cd3c87f7a61-...-00 → 200; Tempo: traza no encontrada
+  → con `inject: preserve` un cliente externo puede apagar la traza enviando sampled=00 en el borde público.
+Inválido:
+$ traceparent "basura-no-w3c" → 200; Kong: "[opentelemetry] invalid W3C traceparent header; ignoring."
+$ docker stop aportaya-otel-collector; GET → HTTP/1.1 200 OK; Kong: "[otel] failed to send request: timeout" (degrada sin cortar el pedido)
+$ docker start aportaya-otel-collector; GET → 200; Kong: "[otel] exporter sent 1 spans" (se recupera)
+No cubierto por el revisor: Kong → identidad (no se compilaron ni levantaron los jars de servicios).
+
+## H5.S3.M1 — prueba del outbox (re-ejecutada)
+$ ./gradlew --no-daemon -q :plataforma:comun-mensajeria:e2eTest --tests 'bo.aportaya.plataforma.mensajeria.OutboxE2ETest'
+exit=0
+<testsuite name="bo.aportaya.plataforma.mensajeria.OutboxE2ETest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T04:46:47.977Z" ... time="31.693">
+<testcase name="fila PENDIENTE -&gt; Kafka real -&gt; consumidor recibe las 8 cabeceras -&gt; PUBLICADO" .../>
+Afirmaciones del ADR-061 contrastadas: Relevo.java:152-153 .forUpdate().skipLocked() · Outbox.java:36 metadatos trace_id · Consumidos.java (clave única) ·
+`grep -rn "wal_level\|REPLICATION" sql/ | wc -l` → 0 · ADR-018 existe.
+Observación: evidencia/H5.S3.M1.txt pega `estado: propuesta`; el archivo hoy dice `estado: aceptada` (no se re-ejecutó tras el cambio, regla 30.4).
+
+## H5.S3.M2 — ADR-062 (afirmaciones contrastadas)
+docs/operacion/rotacion-de-secretos-ensayada.md existe · despliegue/TEST.md existe · RotacionDeSecretosContratoTest existe (plataforma/comun-pruebas)
+`grep -c '${VAR' docker-compose.coolify.yml`: JWT_CLAVE_FIRMA 2 · SEGURIDAD_PIMIENTA 2 · MFA_LLAVES 1 · BD_CLAVE 18 · APORTES_WEBHOOK_SECRETO 1 ·
+ENTREGAS_LLAVE_CIFRADO_CUENTAS 1 · GARANTIA/ENTREGAS/GRUPOS/INVERSIONES_SERVICIO_CLAVE 1 c/u · JWT_CLAVE_FIRMA_ANTERIOR 1 ; ningún secreto con valor literal.
+
+## H5.S3.M3 — ADR-063: «AutorizacionNegativaTest existe en 3 servicios» contado por el revisor
+$ git ls-files | grep -i AutorizacionNegativa
+servicios/aportes/.../AutorizacionNegativaTest.java
+servicios/auditoria/.../AutorizacionNegativaTest.java
+servicios/cumplimiento/.../web/AutorizacionNegativaWebTest.java
+servicios/identidad/.../web/UsuariosAutorizacionNegativaWebTest.java
+servicios/notificaciones/.../web/AutorizacionNegativaWebTest.java
+servicios/nucleo-financiero/.../AutorizacionNegativaTest.java
+→ con ese nombre EXACTO son 3 (aportes, auditoria, nucleo-financiero): cierto. Pero la frase siguiente del ADR,
+  «los demás servicios no tienen todavía una matriz equivalente en su suite», es FALSA: cumplimiento, notificaciones e
+  identidad tienen matrices de autorización negativa (401 sin token / 403 otro rol) y 14 de 15 servicios tienen tests con isUnauthorized():
+$ git grep -l "isUnauthorized()" -- 'servicios/*/src/test/*' | cut -d/ -f2 | sort | uniq -c
+ 10 aportes · 3 auditoria · 6 cumplimiento · 3 entregas · 4 erp · 2 garantia · 13 grupos · 21 identidad · 4 notificaciones ·
+ 11 nucleo-financiero · 3 organizador · 1 publicidad · 3 tarifas · 3 transparencia   (falta solo inversiones)
+
+## Alcance, ADRs y gates
+$ git diff --name-status origin/pablo/plataforma/kong-capturas-microservicios...HEAD   (base real de la rama; contra origin/dev aparecen además los archivos de planificación del base)
+ fuera de lote-D.md: M docs/Arquitectura/_Arquitectura.md · M planes/00 Plan maestro.md
+$ git diff origin/dev...origin/claude/kong-b-gateway -- 'planes/00 Plan maestro.md'  → misma línea: 56 → 57 ADR (lote B) vs 56 → 59 (lote D): conflicto de merge seguro; el valor correcto tras ambos es 60.
+Números de ADR: origin/dev máx ADR-058 · lote B ADR-059 · lote D ADR-061..063 · ninguna rama remota repite 060–063 → sin duplicados.
+$ python3 scripts/verificar_boveda.py → "TODO OK" (exit 0)
+Binarios de captura agregados: 0 · diff de tests (*Test*/*test*) en el lote: 0 líneas · secretos: solo ${GRAFANA_ADMIN_PASSWORD:?...} (obligatorio, sin valor)
+PII en la evidencia del lote: solo +591 70000001 y persona.sintetica@ejemplo.invalid, declarados sintéticos.
