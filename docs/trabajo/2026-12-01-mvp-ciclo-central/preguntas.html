@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pasanaku MVP — avance</title>
+<style>
+:root{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--panel:#f5f5f7;--borde:#d2d2d7;--ok:#1a7f37;--curso:#9a6700;--mal:#cf222e;--pista:#e5e5ea}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#f5f5f7;--mut:#a1a1a6;--panel:#1c1c1e;--borde:#3a3a3c;--ok:#3fb950;--curso:#d29922;--mal:#f85149;--pista:#2c2c2e}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+h1{font-size:26px;margin:0} h2{font-size:17px;margin:0 0 10px}
+.sub{color:var(--mut);margin:4px 0 0}
+h1{overflow-wrap:anywhere} .card{min-width:0;background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:16px}
+.grande{font-size:44px;font-weight:600;font-variant-numeric:tabular-nums}
+.pista{height:14px;background:var(--pista);border-radius:7px;overflow:hidden}
+.lleno{height:100%;background:var(--ok);border-radius:7px}
+.fila{display:grid;grid-template-columns:minmax(9em,15em) 1fr auto;gap:10px;align-items:center;margin:8px 0}
+.num{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+.chips span{display:inline-block;margin:4px 8px 0 0;padding:2px 10px;border-radius:999px;border:1px solid var(--borde)}
+.tabla{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--borde);vertical-align:top}
+.est{font-weight:600;white-space:nowrap} .ok{color:var(--ok)} .curso{color:var(--curso)} .mal{color:var(--mal)} .todo{color:var(--mut)}
+@media (max-width:560px){.fila{grid-template-columns:1fr auto}.fila .pista{grid-column:1/-1;grid-row:2}}
+
+.q{border-top:1px solid var(--borde);padding:12px 0} .q:first-of-type{border-top:0}
+.q h3{margin:0 0 4px;font-size:15px} .q ol{margin:6px 0 0;padding-left:20px} .tag{font-size:12px;color:var(--mut)}
+code{font-size:13px;overflow-wrap:anywhere} td{overflow-wrap:anywhere;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--borde)} table{border-collapse:collapse;width:100%}
+</style></head><body><main>
+<header><h1>Preguntas abiertas y avance</h1><p class="sub">2026-12-02 · rama <code>claude/nice-mayer-29szbv</code> · nada se integra a dev sin tu confirmación</p></header>
+<section class="card"><h2>Avance</h2><div class="grande">20 / 36 — 55,6 %</div><div class="pista"><div class="lleno" style="width:55.6%"></div></div>
+<div class="fila"><span>Backend</span><div class="pista"><div class="lleno" style="width:82%"></div></div><span class="num">14/17</span></div>
+<div class="fila"><span>Docs</span><div class="pista"><div class="lleno" style="width:67%"></div></div><span class="num">2/3</span></div>
+<div class="fila"><span>Móvil</span><div class="pista"><div class="lleno" style="width:0%"></div></div><span class="num">0/10</span></div>
+<div class="fila"><span>Portal admin</span><div class="pista"><div class="lleno" style="width:67%"></div></div><span class="num">4/6</span></div>
+<p class="sub">Microtareas HECHO / total del PLAN.md. Las EN CURSO están en sesiones ejecutoras o esperando revisora; el móvil 0/10 es porque la app (EJEC-3) se cierra al final, sobre la integración.</p></section>
+<section class="card"><h2>Para vos — bloquean integrar el orden por calificación y la reversa</h2>
+<div class="q"><h3>P-19 · Organizador en grupos nuevos sin historial</h3><div>Si nadie tiene historial, el desempate por fecha de ingreso hace que el organizador cobre primero (entra antes y tiene el cupo 1). Choca con «sin posición especial».</div><ol style="list-style:none;padding-left:0"><li>a) Aceptarlo así</li><li>b) Entre quienes no tienen historial, sorteo verificable / al azar</li><li>c) El organizador va último entre los empatados</li></ol></div>
+<div class="q"><h3>P-19b · Quienes no tienen historial (supuesto sin confirmar)</h3><div>Hoy van al final y entre ellos se ordenan por fecha de ingreso al grupo. ¿Lo confirmás? (depende de P-19).</div><ol style="list-style:none;padding-left:0"><li>a) Sí, por fecha de ingreso</li><li>b) Otro criterio (decime cuál)</li></ol></div>
+<div class="q"><h3>P-17.1 · Permutas y subastas en grupos YA sorteados</h3><div>En los grupos nuevos el orden es inamovible. ¿También se prohíben permutas/subastas en los grupos viejos que conservan su orden de sorteo?</div><ol style="list-style:none;padding-left:0"><li>a) Sí, prohibidas también</li><li>b) No, en esos se siguen permitiendo</li></ol></div>
+<div class="q"><h3>P-17.2 · Traspaso de cupo (CU-64)</h3><div>Quien recibe un cupo por traspaso hereda el turno del cupo (puede ser temprano aunque tenga mal puntaje).</div><ol style="list-style:none;padding-left:0"><li>a) Aceptarlo (hereda el turno)</li><li>b) Recalcular su lugar por su puntaje</li><li>c) Prohibir traspasos una vez iniciado el grupo</li></ol></div>
+<div class="q"><h3>P-17.3 · Cuándo queda conformado el grupo</h3><div>La última firma ya no conforma el grupo; solo el inicio (/inicio) fija el orden y arranca.</div><ol style="list-style:none;padding-left:0"><li>a) Correcto así</li><li>b) La última firma debe seguir conformando</li></ol></div>
+<div class="q"><h3>P-17.4 · Grupos CONFORMADOS que nunca se sortearon</h3><div>Quedaron en el medio: sin sorteo (ya no existe) y sin orden.</div><ol style="list-style:none;padding-left:0"><li>a) Se les aplica el orden por calificación al iniciar</li><li>b) Otro (decime)</li></ol></div>
+<div class="q"><h3>P-22 · Cuota PAGADA cuyo aporte se reversa (CU-14)</h3><div>Hoy la cuota sigue PAGADA aunque la plata ya se devolvió (estado intermedio declarado).</div><ol style="list-style:none;padding-left:0"><li>1) Vuelve a pendiente / EN_MORA</li><li>2) Estado REVERTIDO sin mora</li><li>3) Prohibir reversar aportes; usar la devolución CU-19</li></ol></div>
+<p class="sub">Respondé tipo «P-19 b, P-19b a, P-17.1 a, …».</p></section>
+<section class="card"><h2>Para Pablo (o quien él designe)</h2><div class="tabla"><table><tr><td><b>ID</b></td><td><b>Pregunta</b></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-01</td><td>Informe del agente del VPS; correr <code>despliegue/ensayos/proveedor_qr_test.sh</code> en TEST (segunda corrida <code>cambios: 0</code>)<div class="tag">acceso a TEST</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-02</td><td>TOTP del operador, dispositivo real, keystore de Android<div class="tag">credenciales/hardware</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-03</td><td>Dependabot #552, #553, #554, #560 (backend) y #60–#63 (frontend)<div class="tag">decisión</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-04</td><td>Proveedor de pasarela real (P-15); cadena <code>orden_cobro → intento_pago</code> en CU21<div class="tag">DECISION_REQUIRED</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-05</td><td>Fecha real de operadores dados de alta con <code>1990-01-01</code> (A8); bitácora de la corrección<div class="tag">DECISION_REQUIRED</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-06</td><td><code>GET /sesion/validez/{id}</code> además del fallo cerrado; gateway consume revocación (ADR-030 §3/§5)<div class="tag">DECISION_REQUIRED</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-07</td><td>Promoción #561 dev → test (CI verde, esperando merge)<div class="tag">decisión</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-08</td><td>Pruebas con rostros reales (H6.S2.M3), goldens canónicos en macOS (H10.S1.M6/M7)<div class="tag">personas/hardware</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-09</td><td>Backfill de la moneda de los cierres diarios anteriores (hoy null)<div class="tag">decisión</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-10</td><td>Confirmar el criterio conservador de CU-03: una autodeclaración PEP nunca baja la calificación de riesgo vigente (aplicado por EJEC-6 tras R6-01)<div class="tag">cumplimiento</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-11</td><td>Código de error de titularidad en el contrato de CU-03 (R6-04)<div class="tag">contrato</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-12</td><td><b>URGENTE: hoy NINGÚN rol puede usar <code>resolverDescargo</code> en producción (solo ORGANIZADOR tiene GRUPO_ADMINISTRAR y la RLS no le deja ver el expediente ni el descargo).</b> ¿Quién resuelve un descargo de incumplimiento (CU-25)? La RLS de <code>registro_incumplimiento</code> solo deja verlo a BACKOFFICE/CUMPLIMIENTO/AUDITOR, pero el endpoint pide <code>GRUPO_ADMINISTRAR</code>: si lo resuelve un organizador recibe «expediente no existe» (EJ1-N2; regla 91.4 debido proceso, RN-18)<div class="tag">DECISION_REQUIRED</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-13</td><td>Confirmar el rediseño de <code>beneficiario_final</code>: versionar con <code>sustituido_en</code> en vez de borrar (B-27); por retención legal no se borra<div class="tag">cumplimiento</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-14</td><td><code>tg_ddd_pep</code> exige EXACTAMENTE diligencia REFORZADA a un PEP y rechaza CONTINUA: ¿una diligencia más exigente que REFORZADA debería aceptarse?<div class="tag">cumplimiento</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-15</td><td><code>movimiento_fondo</code>: el CHECK de clave no se puede validar sobre filas viejas (R-AUD-01 impide el UPDATE): se recomienda dejarlo NOT VALID<div class="tag">decisión</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-16</td><td>¿Se puede abrir el periodo N con cuotas del N-1 impagas? ¿Y en un grupo CONFORMADO (todavía sin turnos)? No hay regla escrita (REV-8, R8-04)<div class="tag">DECISION_REQUIRED</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-18</td><td>Fecha de corte de la convivencia del step-up para operadores (hoy <code>2026-12-15T00:00:00Z</code>: sin evidencia pasa con aviso hasta esa fecha); y si la retención debe leerse del mayor de nucleo-financiero (A1 de EJEC-10)<div class="tag">DECISION_REQUIRED</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-20</td><td>Rastro de lectura del OPERADOR en <code>GET /entregas*</code>: <code>registro_acceso_datos.usuario_afectado</code> es NOT NULL y <code>entregas</code> no conoce participante→usuario. Opciones en <code>docs/trabajo/2026-12-01-ejec10-entregas-stepup/REPORTE.md</code><div class="tag">técnica/cumplimiento</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-21</td><td>Reversas ya ejecutadas sin contra-asiento en datos reales (TEST): correr la consulta de detección y el plan de contra-asiento retroactivo de <code>docs/trabajo/2026-12-01-ejec7-importe-con-moneda/REPORTE.md</code> y el chequeo de duplicados ANTES de aplicar R-AUD-15<div class="tag">DECISION_REQUIRED / acceso a TEST</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-23</td><td>Alerta de la cola muerta de Kafka (umbral, responsable y canal) y disparador del reproceso (endpoint o runbook): hoy hay métrica <code>aportaya.kafka.cola_muerta{topico}</code> y reproceso por código, sin alerta configurada<div class="tag">operaciones</div></td></tr>
+<tr><td style="white-space:nowrap;overflow-wrap:normal">P-24</td><td>¿Se permite reversar un REVERSO (deshacer una reversa)? Hoy se permite y cuadra<div class="tag">negocio</div></td></tr>
+</table></div><p class="sub">P-12 es urgente: hoy nadie puede resolver un descargo de incumplimiento en producción.</p></section></main></body></html>

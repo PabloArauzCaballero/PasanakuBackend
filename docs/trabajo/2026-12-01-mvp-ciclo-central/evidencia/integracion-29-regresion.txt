@@ -1,0 +1,14 @@
+Integración 29 · regresión de los proyectos tocados @ 8a37395e3 · PostgreSQL 16 127.0.0.1:5433 (base pasanaku), dockerd, TESTCONTAINERS_RYUK_DISABLED=true. Datos sintéticos.
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:aportes:check :servicios:aportes:test :servicios:aportes:webTest :servicios:aportes:integrationTest :servicios:aportes:contractTest :servicios:aportes:sagaTest :servicios:aportes:jacocoTestCoverageVerification :servicios:aportes:spotlessCheck :servicios:aportes:testBarrido :servicios:garantia:check :servicios:garantia:test :servicios:garantia:webTest :servicios:garantia:integrationTest :servicios:garantia:contractTest :servicios:garantia:sagaTest :servicios:garantia:jacocoTestCoverageVerification :servicios:garantia:spotlessCheck :servicios:garantia:testBarrido
+BUILD SUCCESSFUL in 2m 30s
+60 actionable tasks: 60 executed
+rc=0
+Resultados JUnit (build/test-results):
+aportes integrationTest: clases=51 tests=263 skipped=0 failures=0 errors=0
+aportes test: clases=19 tests=97 skipped=0 failures=0 errors=0
+aportes testBarrido: clases=2 tests=4 skipped=0 failures=0 errors=0
+aportes webTest: clases=20 tests=130 skipped=0 failures=0 errors=0
+garantia integrationTest: clases=20 tests=114 skipped=0 failures=0 errors=0
+garantia test: clases=8 tests=54 skipped=0 failures=0 errors=0
+garantia testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+garantia webTest: clases=12 tests=55 skipped=0 failures=0 errors=0

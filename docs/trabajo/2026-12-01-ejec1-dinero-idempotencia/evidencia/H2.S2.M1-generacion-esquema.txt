@@ -1,0 +1,115 @@
+$ python3 scripts/generar_ddl.py
+total: 7719 filas de semilla · validadas contra el modelo
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4416 líneas, 363 tablas, 3964 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+sql/ generado: 363 tablas · 729 claves foráneas · 832 índices · 579 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+$ python3 scripts/extraer_sql.py
+sql/40_reglas/restricciones.sql: 20 bloques SQL, 198 restricciones · sql/50_verificacion/verificaciones.sql: 1 bloque(s) de control
+exit=0
+
+# segunda corrida de ambos generadores y comparacion del diff
+generar_ddl 2a exit=0
+extraer_sql 2a exit=0
+diff tras 2a corrida IDENTICO a la 1a (generacion determinista, sin residuo)
+
+$ git diff --stat -- sql/ docs/entidades docs/Restricciones.md scripts/generar_ddl.py
+ docs/Restricciones.md                              | 39 ++++++++++++++++++++++
+ docs/entidades/04_entregas_fondo.puml              |  1 +
+ docs/entidades/08_garantia_incumplimiento.puml     |  2 ++
+ docs/entidades/11_tarifas_comisiones.puml          |  1 +
+ scripts/generar_ddl.py                             |  7 ++++
+ .../04_entregas_fondo/deduccion_entrega.sql        |  1 +
+ .../abono_recuperacion.sql                         |  1 +
+ .../movimiento_fondo.sql                           |  1 +
+ .../11_tarifas_comisiones/devolucion_comision.sql  |  1 +
+ sql/15_infra/columnas_agregadas.sql                |  8 +++++
+ sql/15_infra/nulabilidad.sql                       |  4 +++
+ sql/40_reglas/restricciones.sql                    | 35 +++++++++++++++++++
+ sql/60_semillas/24-metadata-comentarios.sql        |  4 +++
+ 13 files changed, 105 insertions(+)
+
+$ git diff -- sql/15_infra/columnas_agregadas.sql sql/40_reglas/restricciones.sql (recortado a lo nuevo)
+diff --git a/sql/10_tablas/04_entregas_fondo/deduccion_entrega.sql b/sql/10_tablas/04_entregas_fondo/deduccion_entrega.sql
+index 3140c6a6..6f237e93 100644
+--- a/sql/10_tablas/04_entregas_fondo/deduccion_entrega.sql
++++ b/sql/10_tablas/04_entregas_fondo/deduccion_entrega.sql
+@@ -14,0 +15 @@ CREATE TABLE IF NOT EXISTS entregas.deduccion_entrega (
++  clave_idempotencia                 VARCHAR(100),
+diff --git a/sql/10_tablas/08_garantia_incumplimiento/abono_recuperacion.sql b/sql/10_tablas/08_garantia_incumplimiento/abono_recuperacion.sql
+index 02da2d1e..1ae64734 100644
+--- a/sql/10_tablas/08_garantia_incumplimiento/abono_recuperacion.sql
++++ b/sql/10_tablas/08_garantia_incumplimiento/abono_recuperacion.sql
+@@ -19,0 +20 @@ CREATE TABLE IF NOT EXISTS garantia.abono_recuperacion (
++  clave_idempotencia                 VARCHAR(100),
+diff --git a/sql/10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql b/sql/10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
+index 8790f3eb..3df241ae 100644
+--- a/sql/10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
++++ b/sql/10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
+@@ -17,0 +18 @@ CREATE TABLE IF NOT EXISTS garantia.movimiento_fondo (
++  clave_idempotencia                 VARCHAR(100),
+diff --git a/sql/10_tablas/11_tarifas_comisiones/devolucion_comision.sql b/sql/10_tablas/11_tarifas_comisiones/devolucion_comision.sql
+index ebaf9053..d78165d4 100644
+--- a/sql/10_tablas/11_tarifas_comisiones/devolucion_comision.sql
++++ b/sql/10_tablas/11_tarifas_comisiones/devolucion_comision.sql
+@@ -17,0 +18 @@ CREATE TABLE IF NOT EXISTS tarifas.devolucion_comision (
++  clave_idempotencia                 VARCHAR(100),
+diff --git a/sql/15_infra/columnas_agregadas.sql b/sql/15_infra/columnas_agregadas.sql
+index f2072a87..f25c6a8d 100644
+--- a/sql/15_infra/columnas_agregadas.sql
++++ b/sql/15_infra/columnas_agregadas.sql
+@@ -21,0 +22,2 @@ COMMENT ON COLUMN aportes.reembolso.moneda IS 'Moneda ISO-4217 del importe de la
++ALTER TABLE entregas.deduccion_entrega ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
++COMMENT ON COLUMN entregas.deduccion_entrega.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+@@ -23,0 +26,4 @@ COMMENT ON COLUMN entregas.incidencia_entrega.origen IS 'CK: PERSONA|SISTEMA, NU
++ALTER TABLE garantia.abono_recuperacion ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
++COMMENT ON COLUMN garantia.abono_recuperacion.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
++ALTER TABLE garantia.movimiento_fondo ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
++COMMENT ON COLUMN garantia.movimiento_fondo.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+@@ -27,0 +34,2 @@ COMMENT ON COLUMN nucleo_financiero.bloqueo_saldo.registrado_por IS 'FK, NULL';
++ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
++COMMENT ON COLUMN tarifas.devolucion_comision.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+diff --git a/sql/40_reglas/restricciones.sql b/sql/40_reglas/restricciones.sql
+index 7ed89d07..90fe483c 100644
+--- a/sql/40_reglas/restricciones.sql
++++ b/sql/40_reglas/restricciones.sql
+@@ -1097,0 +1098,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_parametro_congelado_grupo
++-- R-TAR-18 · una devolución por devengo y clave (CU-33 la recibe de la Idempotency-Key).
++-- Parcial porque las filas de antes (y las semillas de dev/volumen) no tienen clave; todo escritor
++-- nuevo la escribe. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado
++-- (regla 91.2.4). B-02 · EJEC1 2026-12-01.
++CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_comision_clave
++  ON devolucion_comision (devengo_id, clave_idempotencia)
++  WHERE clave_idempotencia IS NOT NULL;
++
+@@ -2877,0 +2886,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_contingencia_vivo
++-- R-GAR-14 · un movimiento por fondo y clave. La clave se deriva del hecho disparador (tipo, referencia),
++-- no del id del evento: el mismo hecho publicado dos veces con ids distintos sigue siendo uno.
++-- Parcial porque las filas de antes (y las semillas de dev/volumen) no tienen clave; todo escritor
++-- nuevo la escribe. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado
++-- (regla 91.2.4). B-02 · EJEC1 2026-12-01.
++CREATE UNIQUE INDEX IF NOT EXISTS uq_movimiento_fondo_clave
++  ON movimiento_fondo (fondo_id, clave_idempotencia)
++  WHERE clave_idempotencia IS NOT NULL;
++
++-- R-GAR-15 · un abono por deuda y clave. Hoy ningún caso de uso escribe abono_recuperacion: el índice
++-- deja el lugar para la clave del escritor futuro.
++-- Parcial porque las filas de antes (y las semillas de dev/volumen) no tienen clave; todo escritor
++-- nuevo la escribe. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado
++-- (regla 91.2.4). B-02 · EJEC1 2026-12-01.
++CREATE UNIQUE INDEX IF NOT EXISTS uq_abono_recuperacion_clave
++  ON abono_recuperacion (deuda_id, clave_idempotencia)
++  WHERE clave_idempotencia IS NOT NULL;
++
+@@ -2977,0 +3004,9 @@ ALTER TABLE incidencia_entrega
++-- R-DES-07 · una deducción por entrega y clave. Hoy ningún caso de uso escribe deduccion_entrega
++-- (ambigüedad A6: la entrega sale sin deducciones sobre el principal).
++-- Parcial porque las filas de antes (y las semillas de dev/volumen) no tienen clave; todo escritor
++-- nuevo la escribe. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado
++-- (regla 91.2.4). B-02 · EJEC1 2026-12-01.
++CREATE UNIQUE INDEX IF NOT EXISTS uq_deduccion_entrega_clave
++  ON deduccion_entrega (entrega_id, clave_idempotencia)
++  WHERE clave_idempotencia IS NOT NULL;
++

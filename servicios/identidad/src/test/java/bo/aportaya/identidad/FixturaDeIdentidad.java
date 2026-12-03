@@ -17,7 +17,8 @@ final class FixturaDeIdentidad {
     private final DSLContext dsl;
 
     FixturaDeIdentidad(DSLContext dsl) {
-        this.dsl = dsl;
+        // B-04: en modo barrido la semilla se escribe como el dueno aunque vaya dentro de la transaccion.
+        this.dsl = TransaccionesDePrueba.comoDueno(dsl);
     }
 
     UUID usuario(String telefono) {

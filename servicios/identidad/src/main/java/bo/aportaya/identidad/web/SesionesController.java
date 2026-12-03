@@ -4,6 +4,7 @@ import bo.aportaya.identidad.aplicacion.CU04Autenticar;
 import bo.aportaya.identidad.aplicacion.EmitirAcceso;
 import bo.aportaya.identidad.aplicacion.EntradaAutenticacion;
 import bo.aportaya.identidad.aplicacion.RenovarSesion;
+import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
 import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
 import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.identidad.web.generado.SesionesApi;
@@ -130,7 +131,25 @@ public class SesionesController implements SesionesApi {
     public ResponseEntity<bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp> abrirDesafioDeStepUp(
             java.util.UUID idempotencyKey, bo.aportaya.identidad.web.generado.modelo.EntradaDesafioDeStepUp cuerpo) {
         Traza.marcarCasoDeUso("CU-04", cuerpo.getProposito().getValue());
-        var d = stepUp.abrir(cuerpo.getProposito().getValue(), sesion.actual());
+        String proposito = cuerpo.getProposito().getValue();
+        // REV-13 M1: la evidencia ADMIN es de OPERADOR (contrato step-up-jwt.md §v2). La ruta admite participantes
+        // (RETIRO, CAMBIO_CUENTA), asi que la funcion se valida aca, en el servidor: un participante no obtiene una
+        // evidencia firmada de operador, ni con atadura ni sin ella (regla 90.1.4). 403 sin detalle, como siempre.
+        if (AtaduraDeEvidencia.PROPOSITO.equals(proposito)
+                && !ROL_DE_OPERADOR.equals(sesion.actual().rol())) {
+            throw new org.springframework.security.access.AccessDeniedException("step-up ADMIN sin rol de operador");
+        }
+        // Step-up v2 (R10-03): los cinco campos de atadura, o ninguno (v1). Se validan en el dominio, todo-o-nada.
+        var atadura = AtaduraDeEvidencia.de(
+                proposito,
+                cuerpo.getAudiencia() != null ? cuerpo.getAudiencia().getValue() : null,
+                cuerpo.getActo() != null ? cuerpo.getActo().getValue() : null,
+                cuerpo.getRecurso() != null ? cuerpo.getRecurso().toString() : null,
+                cuerpo.getMonto(),
+                cuerpo.getMoneda() != null ? cuerpo.getMoneda().getValue() : null);
+        var d = atadura.isPresent()
+                ? stepUp.abrir(proposito, atadura, sesion.actual())
+                : stepUp.abrir(proposito, sesion.actual());
         var salida = new bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp();
         salida.setDesafioId(d.id());
         salida.setExpiraEn(d.expiraEn().atOffset(java.time.ZoneOffset.UTC));

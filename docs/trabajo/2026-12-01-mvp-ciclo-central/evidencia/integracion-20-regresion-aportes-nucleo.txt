@@ -1,0 +1,27 @@
+Integración 20 @ 278ce7db8 (merge de EJEC-8 e3b1d1e68 sobre 3d79c636c) · regresión de aportes y núcleo. PostgreSQL 16 en 127.0.0.1:5433 (sql/aplicar.sql exit=0, base pasanaku para generateJooq); dockerd 29.9.3, postgres:16 de Docker Hub (sin 429), TESTCONTAINERS_RYUK_DISABLED=true. Datos sintéticos.
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:aportes:check :servicios:aportes:integrationTest :servicios:nucleo-financiero:check :servicios:nucleo-financiero:integrationTest
+> Task :servicios:aportes:integrationTest
+> Task :servicios:nucleo-financiero:integrationTest
+> Task :servicios:aportes:test
+> Task :servicios:aportes:webTest
+> Task :servicios:aportes:jacocoTestCoverageVerification
+> Task :servicios:aportes:spotlessCheck
+> Task :servicios:aportes:testBarrido
+> Task :servicios:nucleo-financiero:test
+> Task :servicios:nucleo-financiero:webTest
+> Task :servicios:nucleo-financiero:jacocoTestCoverageVerification
+> Task :servicios:nucleo-financiero:spotlessCheck
+> Task :servicios:nucleo-financiero:testBarrido
+BUILD SUCCESSFUL in 4m 4s
+59 actionable tasks: 59 executed
+rc=0
+
+Resultados JUnit (build/test-results):
+aportes test: clases=19 tests=95 skipped=0 failures=0 errors=0
+aportes webTest: clases=18 tests=121 skipped=0 failures=0 errors=0
+aportes integrationTest: clases=44 tests=229 skipped=0 failures=0 errors=0
+aportes testBarrido: clases=2 tests=4 skipped=0 failures=0 errors=0
+nucleo-financiero test: clases=24 tests=109 skipped=0 failures=0 errors=0
+nucleo-financiero webTest: clases=19 tests=113 skipped=0 failures=0 errors=0
+nucleo-financiero integrationTest: clases=98 tests=528 skipped=0 failures=0 errors=0
+nucleo-financiero testBarrido: clases=2 tests=4 skipped=0 failures=0 errors=0

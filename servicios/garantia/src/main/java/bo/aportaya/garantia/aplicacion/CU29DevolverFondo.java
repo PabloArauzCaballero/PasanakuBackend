@@ -114,17 +114,30 @@ public class CU29DevolverFondo {
                     fondo.version())) {
                 throw new ErrorDeNegocio(CodigoError.de(29, 1), "Otro proceso movio el fondo primero: reintenta.");
             }
-            fondos.registrarMovimiento(
-                    dsl,
-                    fondo.id(),
-                    "DEVOLUCION_A_PARTICIPANTES",
-                    devuelto,
-                    saldoDespues,
-                    "DEVOLUCION",
-                    fondo.id(),
-                    "Devolucion del fondo al cerrar el grupo",
-                    ctx.usuarioId(),
-                    ahora);
+            // B-02 · R-GAR-14: un solo movimiento de devolucion por fondo (clave DEVOLUCION_A_PARTICIPANTES|DEVOLUCION|
+            // fondoId). Antes de llegar aca ya lo impiden el saldo en cero y uq_devolucion_fondo_participante; si aun
+            // asi la clave estuviera, se aborta todo: el saldo de arriba ya se movio y no puede quedar sin movimiento.
+            if (fondos.registrarMovimiento(
+                            dsl,
+                            fondo.id(),
+                            "DEVOLUCION_A_PARTICIPANTES",
+                            devuelto,
+                            saldoDespues,
+                            "DEVOLUCION",
+                            fondo.id(),
+                            "Devolucion del fondo al cerrar el grupo",
+                            ctx.usuarioId(),
+                            // Un fondo se devuelve una sola vez: el hecho es el fondo.
+                            "DEVOLUCION_A_PARTICIPANTES|DEVOLUCION|" + fondo.id(),
+                            ahora)
+                    .isEmpty()) {
+                // R1-08: el codigo AP-CU29-01 tambien significa "reintenta"; el motivo estable dice que esto es
+                // definitivo.
+                throw new ErrorDeNegocio(
+                        CodigoError.de(29, 1),
+                        "El fondo ya se devolvio: no se reparte dos veces.",
+                        Map.of("motivo", "FONDO_YA_DEVUELTO"));
+            }
 
             outbox.emitir(
                     dsl,

@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.FechaDeNacimientoDelOperador;
 import bo.aportaya.identidad.dominio.HechoDeAcceso;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
@@ -78,7 +79,7 @@ public class GestionarUsuariosInternos {
     @Transactional
     public UsuarioInternoDetalle crear(EntradaAltaUsuarioInterno entrada, ContextoSesion ctx) {
         String motivo = motivoExigido(entrada.getMotivo());
-        reglas.exigirStepUp(ctx, entrada.getEvidenciaMfa());
+        reglas.exigirStepUp(ctx, entrada.getEvidenciaMfa(), ActoDeGobierno.CREAR_USUARIO_INTERNO, null);
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         FechaDeNacimientoDelOperador.exigirReal(entrada.getFechaNacimiento(), ahora.toLocalDate());
         return datos.conContexto(ctx, dsl -> {
@@ -111,7 +112,7 @@ public class GestionarUsuariosInternos {
         boolean cambiaEstado = entrada.getEstado() != null;
         boolean completaFecha = entrada.getFechaNacimiento() != null;
         if (cambiaEstado || completaFecha) {
-            reglas.exigirStepUp(ctx, entrada.getEvidenciaMfa());
+            reglas.exigirStepUp(ctx, entrada.getEvidenciaMfa(), ActoDeGobierno.ACTUALIZAR_USUARIO_INTERNO, id);
         }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
@@ -207,7 +208,7 @@ public class GestionarUsuariosInternos {
 
     @Transactional
     public UsuarioInternoDetalle desbloquear(UUID id, String motivo, String evidenciaMfa, ContextoSesion ctx) {
-        reglas.exigirStepUp(ctx, evidenciaMfa);
+        reglas.exigirStepUp(ctx, evidenciaMfa, ActoDeGobierno.DESBLOQUEAR_USUARIO_INTERNO, id);
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             UUID usuario = gobierno.operador(dsl, id).orElseThrow(GobiernoDeAccesos::noHabilitado);

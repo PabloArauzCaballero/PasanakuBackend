@@ -11,9 +11,7 @@ class TextosPasanaku {
   static const periodicidad = 'Cada cuánto se aporta';
   static const cupos = 'Cuántos cupos tiene';
   static const diaCobro = 'Día del mes en que se cobra';
-  static const modalidadTurnos = 'Cómo se ordenan los turnos';
   static const fechaDeInicio = 'Cuándo empieza';
-  static const permitePermutas = 'Permite intercambiar turnos entre socios';
   static const crearGrupoBoton = 'Crear grupo';
   static const creandoGrupo = 'Creando el grupo…';
   static const grupoCreadoTitulo = 'Grupo creado';
@@ -49,17 +47,6 @@ class TextosPasanaku {
   static const cupoNoOcupadoAviso =
       'El organizador ve tu pedido y decide. Pedir no ocupa el cupo: el grupo aparece en tu lista recién cuando te acepte.';
   static const puntajeTitulo = 'Por qué te propusimos este puntaje';
-
-  // Permuta de turnos (CU-62)
-  static const tituloPermuta = 'Cambiar turno con otro socio';
-  static const turnoPropio = 'Tu turno';
-  static const turnoDeseado = 'El turno que querés';
-  static const contraparte = 'Con quién';
-  static const motivoPermuta = 'Por qué (obligatorio)';
-  static const pedirPermuta = 'Proponer el cambio';
-  static const enviandoPermuta = 'Enviando la propuesta…';
-  static const permutaPendiente =
-      'Propuesta enviada. Queda pendiente hasta que la otra persona la acepte.';
 
   // Retiro (CU-65)
   static const tituloRetiro = 'Retirarme del grupo';
@@ -147,6 +134,8 @@ class TextosPasanaku {
   static const tituloRestriccion = 'Tenés una restricción vigente';
   static String levantaRestriccion(String monto) =>
       'Se levanta pagando $monto.';
+  static const restriccionSinMonto =
+      'No figura un monto pendiente para levantarla.';
   static const tituloMiPuntaje = 'Tu puntaje de reputación';
   static const tituloSinHistorial = 'Recién empezás';
   static const etiquetaPuntaje = 'Tu puntaje';

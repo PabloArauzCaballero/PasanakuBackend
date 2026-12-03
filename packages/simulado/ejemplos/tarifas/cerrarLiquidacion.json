@@ -9,6 +9,7 @@
       "cuerpo": {
         "liquidacionId": "d4e5d245-3c17-4fc7-8170-d227e10fce20",
         "periodo": "4444-05",
+        "moneda": "BOB",
         "totalCobrado": "4.44",
         "ingresoNeto": "4.44",
         "cuadraContraMayor": true,
@@ -20,6 +21,7 @@
       "cuerpo": {
         "liquidacionId": "d4e5d245-3c17-4fc7-8170-d227e10fce20",
         "periodo": "0000-01",
+        "moneda": null,
         "totalCobrado": "0.00",
         "ingresoNeto": "0.00",
         "cuadraContraMayor": false,
@@ -31,6 +33,7 @@
       "cuerpo": {
         "liquidacionId": "d4e5d245-3c17-4fc7-8170-d227e10fce20",
         "periodo": "4444-05",
+        "moneda": "BOB",
         "totalCobrado": "4.44",
         "ingresoNeto": "4.44",
         "cuadraContraMayor": true,
@@ -42,6 +45,7 @@
       "cuerpo": {
         "liquidacionId": "d4e5d245-3c17-4fc7-8170-d227e10fce20",
         "periodo": "4444-05",
+        "moneda": "BOB",
         "totalCobrado": "4.44",
         "ingresoNeto": "4.44",
         "cuadraContraMayor": true,

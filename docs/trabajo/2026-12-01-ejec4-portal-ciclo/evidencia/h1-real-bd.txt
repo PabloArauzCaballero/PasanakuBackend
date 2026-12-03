@@ -1,0 +1,32 @@
+-- entrega del turno 2 (sinteticos de dev): estado, importes, quien autorizo (enmascarado: solo si hay)
+                  id                  |   estado   | monto_bolsa_bruto | total_deducciones | monto_neto_a_entregar | moneda | autorizada | con_fecha 
+--------------------------------------+------------+-------------------+-------------------+-----------------------+--------+------------+-----------
+ 7b6e5d56-23a4-4798-a4f4-82d5124373b0 | AUTORIZADA |           3000.00 |              0.00 |               3000.00 | BOB    | t          | t
+(1 row)
+
+-- fondeos registrados
+              entrega_id              |    estado     | fondeos_por_entrega 
+--------------------------------------+---------------+---------------------
+ 7b6e5d56-23a4-4798-a4f4-82d5124373b0 | FONDEADO      |                   1
+ e0d46e14-798b-448b-9ad6-6d7b60333403 | CON_PENDIENTE |                   1
+(2 rows)
+
+-- ordenes de desembolso por entrega (debe ser 1)
+              entrega_id              | ordenes |         min         
+--------------------------------------+---------+---------------------
+ 7b6e5d56-23a4-4798-a4f4-82d5124373b0 |       1 | ENVIADA_A_PROVEEDOR
+(1 row)
+
+-- historial de estados
+ estado_anterior | estado_nuevo 
+-----------------+--------------
+-- outbox de entregas ligado a la entrega o su orden (tipo, estado de publicacion)
+             tipo             |  estado   | count 
+------------------------------+-----------+-------
+ entregas.desembolso_ordenado | PUBLICADO |     1
+ entregas.entrega_autorizada  | PUBLICADO |     1
+-- asientos del mayor originados por la entrega o su orden (nucleo_financiero), con su cuadre
+ origen_tipo | estado | debe | haber 
+-------------+--------+------+-------
+(0 rows)
+

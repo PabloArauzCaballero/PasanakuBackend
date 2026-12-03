@@ -146,6 +146,10 @@ export const ErroresCU20 = {
 ## Criterios de aceptación
 
 ```gherkin
+Dado un organizador que crea un grupo
+Cuando el grupo se guarda
+Entonces su orden de cobro queda por calificacion (modalidad POR_REPUTACION) y no por sorteo
+
 Dado un tarifario vigente versión 3
 Cuando se crea un grupo
 Entonces existe tarifa_congelada_grupo con tarifario_id de la versión 3 y hash_snapshot

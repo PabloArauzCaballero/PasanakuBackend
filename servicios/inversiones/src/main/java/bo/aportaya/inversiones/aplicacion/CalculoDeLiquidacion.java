@@ -93,7 +93,7 @@ public class CalculoDeLiquidacion {
         if (coincide && op.fechaValor().isPresent()) {
             // Si ya tenemos el valor publicado de ese dia, tiene que ser el mismo.
             coincide = catalogo.valorDelDia(dsl, p.productoId(), op.fechaValor().get())
-                    .map(v -> v.valor().compareTo(valor) == 0)
+                    .map(v -> v.moneda().equals(p.moneda()) && v.valor().compareTo(valor) == 0)
                     .orElse(true);
         }
         if (!coincide) {

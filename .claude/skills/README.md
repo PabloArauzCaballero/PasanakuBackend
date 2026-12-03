@@ -356,6 +356,7 @@ de marketing; imponen reglas absurdas, como cuerpo de texto rojo en extra negrit
 ## Marketing y redacción de terceros (rediseño bancario, 2026-10-21)
 
 Diez skills de `coreyhaines31/marketingskills` (MIT), instaladas para el rediseño
+(más ocho de criterio UX/UI el 2026-12-01, `docs/trabajo/2026-12-01-skills-marketing-ux`)
 (`docs/trabajo/2026-10-21-rediseno-bancario`, commit `579ddeac`), también en `.agents/skills/`.
 Son **oficio**: si chocan con las reglas, el `CLAUDE.md` o los tokens de AportaYa, ganan esos.
 El commit de instalación no registró el SHA de origen; queda declarado acá en vez de inventarlo.
@@ -372,3 +373,11 @@ El commit de instalación no registró el SHA de origen; queda declarado acá en
 | `product-marketing` | When the user wants to create or update their product marketing context document. | github.com/coreyhaines31/marketingskills · MIT · SHA no registrado al instalar |
 | `referrals` | When the user wants to create, optimize, or analyze a referral program, affiliate program, or word-of-mouth strategy. | github.com/coreyhaines31/marketingskills · MIT · SHA no registrado al instalar |
 | `signup` | When the user wants to optimize signup, registration, account creation, or trial activation flows. | github.com/coreyhaines31/marketingskills · MIT · SHA no registrado al instalar |
+| `popups` | When the user wants to create or improve popups, modals, slide-ins, sticky bars, and banners, or asks whether one will help or annoy and when to show it: exit intent, email capture, scroll and time triggers, announcements. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `paywalls` | When the user wants to create or improve in-app paywalls and upgrade moments, or asks when or how hard to ask free users to pay (after they've seen value): upgrade screens, upsell modals, feature gates, limit-reached and trial-expired screens, mobile subscription paywalls. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `pricing` | When the user wants to set pricing and packaging, or asks what to charge, whether to raise prices, or how to move existing customers: tiers, value metrics, per-seat vs usage, freemium and trials, willingness to pay, pricing pages. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `site-architecture` | When the user wants to plan or restructure a website, or asks which pages they need or where something belongs: hierarchy, navigation, URL structure, internal linking, website builders and migrations. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `ab-testing` | When the user wants to plan, run, or read A/B tests, or asks a judgement call on one: is the result real, can we stop, which version won, is this worth testing at all: sample size, duration, significance, hypotheses, and experiment backlogs. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `customer-research` | When the user wants to run or synthesize customer research, or asks what customer quotes, reviews, or feedback really mean, what is safe to conclude, and what to ask next: interviews, surveys, voice of customer, personas, JTBD, mining Reddit and reviews. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `churn-prevention` | When the user wants to reduce churn, or asks why customers cancel, whether to offer a discount or pause: cancellation flows, exit surveys, save offers, dunning and failed-payment recovery. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `offers` | When the user wants to design or improve the offer itself, or asks why it isn't selling or how to add urgency honestly: value stacking, bonuses, guarantees, scarcity, payment plans, upsells. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |

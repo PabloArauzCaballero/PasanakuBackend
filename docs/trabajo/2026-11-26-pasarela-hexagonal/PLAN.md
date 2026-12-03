@@ -56,8 +56,7 @@ mutado a propósito para verlo fallar · tests de los 3 niveles · doc en `docs/
 | H1.S2.M2 | `InterpreteDeWebhookJson` (mueve el parseo de CU100) | Mismo contrato JSON que hoy | `InterpreteDeWebhookJsonTest` | HECHO |
 | H1.S2.M3 | Guardia `!local & !test` + `real/` fail-closed + `application.yml` | production+simulada no arranca | `PasarelaConfiguracionTest` (ApplicationContextRunner) | HECHO |
 | H1.S2.M4 | CU100 usa `InterpreteDeWebhook`; tests existentes adaptados | `CU100WebhookTest` sigue verde | `./gradlew :servicios:aportes:test --tests '*CU100*'` | HECHO |
-| H1.S2.M5 | `ArranqueTest` con `@ActiveProfiles("test")` | Contexto levanta | `ArranqueTest` | A MEDIAS |
-
+| H1.S2.M5 | `ArranqueTest` con `@ActiveProfiles("test")` | Contexto levanta | `ArranqueTest` | HECHO |
 ### H1.S3 — Pruebas de integración y arquitectura
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
@@ -68,8 +67,7 @@ mutado a propósito para verlo fallar · tests de los 3 niveles · doc en `docs/
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S4.M1 | `docs/operacion/pasarela-real-como-enchufar.md` | Dice qué interfaces, config y verificaciones; qué quedó solo contra el doble | lectura + enlace desde REPORTE | HECHO |
-| H1.S4.M2 | spotless, push, PR contra `dev`, CI verde, REPORTE | CI verde y PR fuera de borrador | `gh`/MCP checks | A MEDIAS |
-
+| H1.S4.M2 | spotless, push, PR contra `dev`, CI verde, REPORTE | CI verde y PR fuera de borrador | `gh`/MCP checks | HECHO |
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

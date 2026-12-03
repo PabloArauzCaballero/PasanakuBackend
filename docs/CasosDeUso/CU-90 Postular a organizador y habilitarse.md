@@ -269,7 +269,17 @@ Entonces se rechaza para que lea la vigente
 Dado un organizador suspendido
 Cuando acepta el contrato Aprendiz
 Entonces se rechaza y sigue suspendido
+
+# Moneda del límite de monto inicial (EJEC-7b, B-10, regla 91.1.2; contrato 1.1.0)
+Dado un participante que acepta el contrato Aprendiz
+Cuando se consulta su habilitación recién creada
+Entonces el límite de monto inicial no trae moneda supuesta: la moneda está vacía en la ficha y en la habilitación
 ```
+
+> **Moneda del límite inicial (2026-12-02, DECISION_REQUIRED).** `Habilitacion.moneda` es
+> requerida y nullable. El límite inicial del Aprendiz sale de configuración sin moneda con
+> procedencia, así que la ficha nace con `moneda` NULL hasta que una evaluación (CU-92) la declare
+> junto al límite del nivel. En qué moneda se expresa el límite inicial lo decide negocio (Pablo).
 
 > **Vía básica (2026-10-17).** Además de la postulación con bandeja, un participante con KYC
 > aprobado puede habilitarse como **Aprendiz** aceptando y firmando el contrato de organizador

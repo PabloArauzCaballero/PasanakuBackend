@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Produce ejemplos/<servicio>/<operationId>.json desde el esquema de cada operacion.
 //
-// Un archivo por caso de uso, un escenario por clave. Se GENERA la primera vez y
-// despues se conserva: los valores de negocio (nombres, importes, codigos de error)
+// Un archivo por caso de uso, un escenario por clave. Los de operaciones que el contrato
+// ya no tiene se borran. Se GENERA la primera vez y despues se conserva: los valores de negocio (nombres, importes, codigos de error)
 // se editan a mano, la forma no. Si el contrato cambia y el ejemplo deja de validar,
 // la prueba de contrato lo dice — no este script.
 //
 //   yarn workspace @aportaya/simulado ejemplos          (solo crea los que faltan)
 //   yarn workspace @aportaya/simulado ejemplos --forzar (rehace todos)
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -110,10 +110,21 @@ function alinearRechazo(destino, servicio, operationId, documento, operacion) {
 }
 let conservados = 0
 let reescritosPorRetiro = 0
+let borrados = 0
 for (const archivo of readdirSync(GENERADO).filter((a) => a.endsWith('.json'))) {
   const servicio = archivo.replace(/\.json$/, '')
   const documento = JSON.parse(readFileSync(join(GENERADO, archivo), 'utf8'))
   mkdirSync(join(EJEMPLOS, servicio), { recursive: true })
+  // Un ejemplo de una operacion que el contrato ya no tiene (quitada, no retirada con 410) se BORRA:
+  // conservarlo deja al simulado sirviendo una ruta que el servidor no tiene y rompe la prueba de contrato.
+  const vigentes = new Set()
+  for (const operaciones of Object.values(documento.paths ?? {})) {
+    for (const metodo of METODOS) if (operaciones[metodo]?.operationId) vigentes.add(`${operaciones[metodo].operationId}.json`)
+  }
+  for (const sobrante of readdirSync(join(EJEMPLOS, servicio)).filter((a) => a.endsWith('.json') && !vigentes.has(a))) {
+    rmSync(join(EJEMPLOS, servicio, sobrante))
+    borrados += 1
+  }
   for (const [ruta, operaciones] of Object.entries(documento.paths ?? {})) {
     for (const metodo of METODOS) {
       const operacion = operaciones[metodo]
@@ -163,4 +174,4 @@ for (const archivo of readdirSync(GENERADO).filter((a) => a.endsWith('.json'))) 
     }
   }
 }
-console.log(`ejemplos: ${creados} creados · ${reescritosPorRetiro} reescritos por retiro (410) · ${conservados} conservados (editados a mano, no se pisan) · ${alineados} rechazos alineados al catalogo de errores`)
+console.log(`ejemplos: ${creados} creados · ${borrados} borrados (operacion quitada del contrato) · ${reescritosPorRetiro} reescritos por retiro (410) · ${conservados} conservados (editados a mano, no se pisan) · ${alineados} rechazos alineados al catalogo de errores`)

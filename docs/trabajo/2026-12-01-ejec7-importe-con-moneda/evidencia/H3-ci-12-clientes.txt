@@ -1,0 +1,14 @@
+$ (paso CI 12) ./gradlew generateOpenApiClients --no-parallel --no-build-cache + 3 tests -s
+exit=0
+BUILD SUCCESSFUL in 16s
+angular identidad OK
+dart identidad OK
+dart 3.8 OK
+$ git status --short clientes/
+ M clientes/dart/aportes/lib/aportaya_cliente_aportes.dart
+ M clientes/dart/cumplimiento/lib/aportaya_cliente_cumplimiento.dart
+ M clientes/dart/garantia/lib/aportaya_cliente_garantia.dart
+ M clientes/dart/identidad/lib/aportaya_cliente_identidad.dart
+ M clientes/dart/notificaciones/lib/aportaya_cliente_notificaciones.dart
+ M clientes/dart/tarifas/lib/aportaya_cliente_tarifas.dart
+(revertidos: barriles ajenos desfasados en dev, fuera de alcance)

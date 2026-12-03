@@ -8,13 +8,11 @@ import 'pantalla_invitar.dart';
 import 'pantalla_solicitudes_del_grupo.dart';
 import 'pantalla_del_grupo.dart';
 import 'pantalla_firmar_reglamento.dart';
-import 'pantalla_sorteo.dart';
 import 'pantalla_unirse_a_un_grupo.dart';
 import 'pantalla_unirse_al_grupo.dart';
 import 'pantalla_mi_estado.dart';
 import 'pantalla_mi_puntaje.dart';
 import 'pantalla_pedir_cupo.dart';
-import 'pantalla_permuta.dart';
 import 'pantalla_reclamo_pendiente.dart';
 import 'pantalla_retiro.dart';
 import 'pantalla_transparencia.dart';
@@ -74,12 +72,6 @@ final List<RouteBase> rutasPasanaku = [
     name: 'pasanaku.firmarReglamento',
     builder: (context, state) =>
         PantallaFirmarReglamento(grupoId: state.pathParameters['grupoId']!),
-  ),
-  GoRoute(
-    path: '/pasanaku/grupos/:grupoId/sorteo',
-    name: 'pasanaku.sorteo',
-    builder: (context, state) =>
-        PantallaSorteo(grupoId: state.pathParameters['grupoId']!),
   ),
   GoRoute(
     path: '/pasanaku/grupos/:grupoId',

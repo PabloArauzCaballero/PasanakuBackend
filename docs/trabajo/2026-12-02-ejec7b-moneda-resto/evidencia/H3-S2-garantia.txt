@@ -1,0 +1,78 @@
+# H3.S2.M1 · R7-20 + R7-21 · garantia — evidencia (2026-12-02)
+# Rama claude/mvp-ejec7-importe-con-moneda, sin commit. Base: pg-ejec7 127.0.0.1:5433 (jOOQ) + Testcontainers.
+
+## 1. ROJO (tests corregidos ANTES de tocar main)
+$ ./gradlew :servicios:garantia:integrationTest --tests "*CU27ConsultarRestriccionTest" --tests "*CUIndicadoresDeGarantiaTest" :servicios:garantia:webTest --tests "*CobranzaControllerWebTest" --continue --offline
+(1.a corrida descartada: TEST_BUG de mi fixtura, 'column fecha is of type timestamp with time zone but expression is of type character varying'; se agrego ::timestamptz)
+CU27ConsultarRestriccionTest > Dado un restringido con deudas vivas en BOB y en USD · Entonces moneda vacia, montoQueLaLevanta null y una suma correcta por moneda; la deuda PAGADA no cuenta FAILED
+    expected: null
+     but was: 745.50
+CUIndicadoresDeGarantiaTest > cuadre: BOB y USD el mismo día no se suman: impagos, recuperado y las dos tasas quedan sin valor FAILED
+    expected: null
+     but was: 570.00
+    expected: null
+     but was: 120.00
+    expected: null
+     but was: 7.64
+    expected: null
+     but was: 17.2414
+CUIndicadoresDeGarantiaTest > cuadre: con todo en USD, impagos cubiertos y recuperado del día viajan en USD, nunca en BOB FAILED
+    expected: USD
+     but was: BOB
+11 tests completed, 3 failed
+> Task :servicios:garantia:integrationTest FAILED
+CobranzaControllerWebTest > B-10 · deudas en BOB y USD: moneda null, montoQueLaLevanta null y una suma correcta por moneda en porMoneda FAILED
+10 tests completed, 1 failed
+> Task :servicios:garantia:webTest FAILED
+BUILD FAILED in 24s
+
+## 2. VERDE (misma orden, despues de implementar)
+BUILD SUCCESSFUL in 25s
+CU27ConsultarRestriccionTest tests=5 failures=0 errors=0 skipped=0
+CUIndicadoresDeGarantiaTest tests=7 failures=0 errors=0 skipped=0 (3 nuevos: una sola USD, BOB+USD sin valor, desglose por moneda)
+CobranzaControllerWebTest tests=10 failures=0 errors=0 skipped=0
+
+## 3. MUTANTES (aplicados uno a uno y restaurados desde copia)
+A · repositorio: cubierto sin GROUP BY (SUM de todas las monedas, etiquetado MIN(moneda))
+CUIndicadoresDeGarantiaTest > cuadre: BOB y USD el mismo día no se suman: impagos, recuperado y las dos tasas quedan sin valor FAILED
+CUIndicadoresDeGarantiaTest > cuadre: el desglose por moneda del día suma cada moneda por separado, en la moneda de su fila FAILED
+7 tests completed, 2 failed
+> Task :servicios:garantia:integrationTest FAILED
+BUILD FAILED in 16s
+B · IndicadoresDeGarantia.dinero vuelve a Moneda.BOB fijo  +  C · ConsultarRestriccion.montoQueLaLevanta vuelve a la suma mezclada
+CUIndicadoresDeGarantiaTest > cuadre: con todo en USD, impagos cubiertos y recuperado del día viajan en USD, nunca en BOB FAILED
+     but was: BOB
+CU27ConsultarRestriccionTest > Dado un restringido con deudas vivas en BOB y en USD · Entonces moneda vacia, montoQueLaLevanta null y una suma correcta por moneda; la deuda PAGADA no cuenta FAILED
+     but was: 745.50
+12 tests completed, 2 failed
+> Task :servicios:garantia:integrationTest FAILED
+BUILD FAILED in 18s
+
+## 4. Consumidor grupos con una sola moneda (sin tocar grupos)
+$ ./gradlew :servicios:grupos:test --tests "*HechosPorHttpTest*" --offline --rerun-tasks
+BUILD SUCCESSFUL in 45s
+HechosPorHttpTest tests=10 skipped=0 failures=0 errors=0
+
+## 5. REGRESION garantia
+$ ./gradlew :servicios:garantia:test :servicios:garantia:webTest :servicios:garantia:integrationTest --continue --rerun-tasks --offline   -> exit=0
+BUILD SUCCESSFUL in 1m 29s
+test: tests=41 failures=0 errors=0 skipped=0
+webTest: tests=52 failures=0 errors=0 skipped=0
+integrationTest: tests=112 failures=0 errors=0 skipped=0
+
+## 6. VERIFICADORES (todos exit 0)
+$ python3 scripts/verificar_criterios.py -> exit=0
+Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_boveda.py -> exit=0
+TODO OK
+$ python3 scripts/verificar_seguridad.py -> exit=0
+TODO OK · 7 aviso(s)
+$ python3 scripts/verificar_contratos_limites.py -> exit=0
+Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+$ python3 scripts/verificar_pruebas_web.py -> exit=0
+La capa web esta cubierta segun ADR-043.
+
+## No cubierto
+- packages/simulado/generado/garantia.yaml (derivado) NO regenerado: fuera de este lote.
+- grupos con monedas mezcladas: no ejercitado (fuera de alcance); por lectura, new BigDecimal(null) -> NPE en HechosPorHttp.java:223.
+- Publicacion real del evento indicador_calculado hacia auditoria con monedas mezcladas: no ejercitada (el calculador devuelve sinValor, probado; que PublicadorDeIndicadores no emita un valor null es por lectura de su codigo).

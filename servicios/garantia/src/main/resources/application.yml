@@ -66,6 +66,13 @@ aportaya:
     # los sirve el registro central cuando exista (F3.S8.M2).
     habilitado: ${MODELO_A_HABILITADO:false}
 
+  expediente-automatico:
+    # R19-02 (EJEC-19b): abrir solo el expediente de CU-25 cuando aportes publica aportes.cuota_en_mora. Apagado hasta
+    # que grupos exponga el titular (usuario) de un participante: encendido sin un adaptador de TitularDelParticipante,
+    # garantia NO ARRANCA (falta el bean). Al encenderlo, el grupo de consumo nuevo debe leer desde el principio del
+    # topico para no perder las cuotas que pasaron a mora mientras estuvo apagado (ver REPORTE de EJEC-19b).
+    habilitado: ${EXPEDIENTE_AUTOMATICO_HABILITADO:false}
+
 management:
   endpoint:
     health:

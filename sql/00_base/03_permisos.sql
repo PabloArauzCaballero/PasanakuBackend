@@ -123,10 +123,12 @@ REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_organizador;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON grupos.calificacion_turno FROM svc_grupos;
 REVOKE UPDATE, DELETE ON erp.cierre_periodo_contable FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.clic_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.cobro_cuenta_por_cobrar FROM svc_erp;
 REVOKE UPDATE, DELETE ON inversiones.comision_exito FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON transparencia.componente_score FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON inversiones.comprobante_inversion FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.conciliacion_interes FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.consentimiento_inversion FROM svc_inversiones;
@@ -145,8 +147,10 @@ REVOKE UPDATE, DELETE ON cumplimiento.evento_riesgo_operativo FROM svc_cumplimie
 REVOKE UPDATE, DELETE ON identidad.evidencia_medida_cuenta FROM svc_identidad;
 REVOKE UPDATE, DELETE ON nucleo_financiero.evidencia_mfa_consumida FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON identidad.evidencia_step_up_consumida FROM svc_identidad;
+REVOKE UPDATE, DELETE ON entregas.evidencia_step_up_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON erp.factura_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.factura_publicidad FROM svc_publicidad;
+REVOKE UPDATE, DELETE ON entregas.historial_estado_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON garantia.historial_estado_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON identidad.historial_estado_medida_cuenta FROM svc_identidad;
 REVOKE UPDATE, DELETE ON aportes.historial_estado_pago FROM svc_aportes;
@@ -161,6 +165,7 @@ REVOKE UPDATE, DELETE ON garantia.movimiento_reserva FROM svc_garantia;
 REVOKE UPDATE, DELETE ON aportes.pago FROM svc_aportes;
 REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON tarifas.parametro_congelado_grupo FROM svc_tarifas;
+REVOKE UPDATE, DELETE ON entregas.pedido_refondeo FROM svc_entregas;
 REVOKE UPDATE, DELETE ON garantia.recuperacion_respaldo FROM svc_garantia;
 REVOKE UPDATE, DELETE ON aportes.reembolso FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_aportes;
@@ -182,11 +187,25 @@ REVOKE UPDATE, DELETE ON garantia.registro_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON cumplimiento.registro_operacion_relevante FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON transparencia.registro_sellado FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.saldo_diario_billetera FROM svc_nucleo_financiero;
+REVOKE UPDATE, DELETE ON transparencia.snapshot_reputacion FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON grupos.snapshot_sorteo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON grupos.sustitucion_administrador FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.transaccion_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON inversiones.valor_cuota FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON entregas.verificacion_cuenta_destino FROM svc_entregas;
 REVOKE UPDATE, DELETE ON inversiones.version_condiciones FROM svc_inversiones;
+
+-- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:
+--   el generador lo verifica. RLS sigue mandando donde la tabla la tiene.
+-- NO_BORRABLES: el DELETE se revoca de forma explícita (converge una base que lo tuvo).
+REVOKE DELETE ON cumplimiento.beneficiario_final FROM svc_cumplimiento;  -- declaración de debida diligencia: R-AUD-08 (Ley 393, 10 años); se rediseña con vigencia
+REVOKE DELETE ON cumplimiento.declaracion_pep FROM svc_cumplimiento;  -- declaración de debida diligencia: R-AUD-08
+REVOKE DELETE ON identidad.factor_mfa FROM svc_identidad;  -- factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código)
+REVOKE DELETE ON transparencia.puntaje_reputacion FROM svc_transparencia;  -- R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro
+-- EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83): cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta.
+GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
+-- RolesPersonalizadosRepositorio.quitarPermisos (CU-135): tabla de enlace sin datos propios: los permisos quitados quedan en el evento de bitácora de CU-135 (EventosDeRoles.detalleDeEdicion, por outbox) y, con cuatro ojos, en la solicitud.
+GRANT DELETE ON identidad.rol_permiso TO svc_identidad;
 
 -- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero
 --   la escritura en caliente la tiene solo el servicio dueño del ciclo

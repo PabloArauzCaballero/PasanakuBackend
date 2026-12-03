@@ -25,7 +25,8 @@ public class ReversoRepositorio {
                         DSL.field("moneda", String.class),
                         DSL.field("monto_total", BigDecimal.class),
                         DSL.field("origen_tipo", String.class),
-                        DSL.field("origen_id", UUID.class))
+                        DSL.field("origen_id", UUID.class),
+                        DSL.field("asiento_contable_id", UUID.class))
                 .from(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera")))
                 .where(DSL.field("id", UUID.class).eq(transaccionId))
                 .fetchOne();
@@ -55,7 +56,40 @@ public class ReversoRepositorio {
                 Dinero.de(cabecera.get("monto_total", BigDecimal.class), moneda),
                 patas,
                 cabecera.get("origen_tipo", String.class),
-                cabecera.get("origen_id", UUID.class)));
+                cabecera.get("origen_id", UUID.class),
+                Optional.ofNullable(cabecera.get("asiento_contable_id", UUID.class))));
+    }
+
+    /**
+     * El contra-asiento que ya tiene un asiento, si alguien lo reverso por otro camino (CU-24 directo, un evento
+     * {@code *_reversada}). R-AUD-15 garantiza que hay a lo sumo uno.
+     */
+    public Optional<UUID> contraAsientoDe(DSLContext dsl, UUID asientoId) {
+        return dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("nucleo_financiero", "asiento_contable")))
+                .where(DSL.field("asiento_reversa_id", UUID.class).eq(asientoId))
+                .fetchOptional(r -> r.value1());
+    }
+
+    /**
+     * Las lineas de un asiento, normalizadas para comparar (R7-18): cuenta, debe y haber con dos decimales, y moneda.
+     * Ordenadas, para que la comparacion no dependa del orden de insercion.
+     */
+    public List<String> lineasDe(DSLContext dsl, UUID asientoId) {
+        return dsl
+                .select(
+                        DSL.field("cuenta_id", UUID.class),
+                        DSL.field("debe", BigDecimal.class),
+                        DSL.field("haber", BigDecimal.class),
+                        DSL.field("moneda", String.class))
+                .from(DSL.table(DSL.name("nucleo_financiero", "movimiento_contable")))
+                .where(DSL.field("asiento_id", UUID.class).eq(asientoId))
+                .fetch(r -> r.value1() + "|" + r.value2().setScale(2).toPlainString() + "|"
+                        + r.value3().setScale(2).toPlainString() + "|"
+                        + r.value4().trim())
+                .stream()
+                .sorted()
+                .toList();
     }
 
     /**
@@ -155,7 +189,10 @@ public class ReversoRepositorio {
             Dinero montoTotal,
             List<Movimiento> patas,
             String origenTipo,
-            UUID origenId) {
+            UUID origenId,
+            // B-47: el asiento del mayor que la transaccion lleva enlazado, si lo tiene. Su reverso deja el
+            // contra-asiento.
+            Optional<UUID> asientoId) {
 
         /** Solo se reversa lo aplicado: lo rechazado o ya reversado no tiene efecto que deshacer. */
         public boolean esReversable() {

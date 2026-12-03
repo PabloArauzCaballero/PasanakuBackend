@@ -962,6 +962,7 @@ entity "devolucion_comision" as devol {
   estado : VARCHAR(15) <<CK, IDX>>
   solicitada_en : TIMESTAMPTZ
   ejecutada_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "cuenta_por_cobrar_comision" as cxc {
@@ -1092,7 +1093,7 @@ entity "nota_credito_debito" as notacd {
 entity "liquidacion_ingresos" as liqing {
   * id : UUID <<PK>>
   --
-  periodo : CHAR(7) <<UQ>>
+  periodo : CHAR(7) <<UQ+moneda>>
   fecha_inicio : DATE
   fecha_fin : DATE
   total_devengado : DECIMAL(16,2)
@@ -1103,6 +1104,7 @@ entity "liquidacion_ingresos" as liqing {
   total_impuestos : DECIMAL(16,2)
   total_costo_proveedores : DECIMAL(16,2)
   ingreso_neto : DECIMAL(16,2) <<GENERATED>>
+  moneda : CHAR(3) <<NULL>>
   cantidad_operaciones : INTEGER
   estado : VARCHAR(15) <<CK, IDX>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>

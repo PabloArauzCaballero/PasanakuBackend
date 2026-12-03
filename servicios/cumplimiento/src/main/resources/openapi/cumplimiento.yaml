@@ -115,10 +115,27 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 1.0.0
+  version: 1.1.1
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.1.1 (2026-12-02) · EJEC-7b (REV-7 R7-24): solo descripcion, sin cambio de forma. `ReclamoEnBandeja.moneda`
+    se lee de reclamo_cliente.moneda, pero HOY ningun camino de produccion ingresa reclamos: CU-52 `ingresar`
+    no tiene llamador HTTP ni consumidor de eventos (el controlador solo expone `responder`). Hasta que exista el
+    ingreso, la columna solo la escriben las pruebas; un reclamo cargado por otra via llega con `moneda` null.
+
+
+    1.1.0 (2026-12-02) · EJEC-7b (B-10, regla 91.1.2): `moneda` al lado de los importes que viajaban sin ella
+    (ADITIVO: no se quita ni renombra nada). `SalidaDiligencia.limitesNuevos[].moneda` (requerida) es la del
+    tope en catalogo.limite_operativo_billetera. `SalidaAlcance.limitesSandbox.moneda` (requerida, null mientras
+    cumplimiento no cargue la moneda del entorno de prueba con procedencia: dato regulatorio, no se supone).
+    `ReclamoEnBandeja.moneda` (requerida, null en los reclamos de antes y en un monto declarado sin moneda).
+    `ReporteRegulatorioEnLista.moneda` (requerida, null en los reportes de antes): la de lo que suma `montoTotal`,
+    `registro_operacion_relevante.monto_equivalente_usd`, o sea USD. `EntradaPruebaDeContinuidad.moneda` es
+    OPCIONAL y viaja en el evento `cumplimiento.prueba_continuidad_registrada` junto a `perdidaBruta`.
+    No se supone BOB.
 
 servers:
   - url: /api/v1
@@ -477,8 +494,10 @@ paths:
         la hora del servidor.
 
         Respuesta minima: no viaja el texto del reclamo ni la persona que reclama; eso esta en la
-        ficha, con otro permiso. `montoReclamado` es cadena decimal SIN moneda porque
-        reclamo_cliente no la modela (ambiguedad A-7 del carril A): no se supone BOB.
+        ficha, con otro permiso. `montoReclamado` es cadena decimal y viaja con `moneda` (desde 1.1.0):
+        la de reclamo_cliente.moneda, que escribe CU-52 al ingresar; null en los reclamos de antes y en
+        un monto declarado sin moneda (ambiguedad A-7 del carril A): no se supone BOB. Desde 1.1.1: el
+        ingreso de CU-52 todavia no tiene camino de produccion (sin endpoint ni consumidor).
 
         Sin `estados` devuelve los abiertos (INGRESADO, EN_ANALISIS). Exige RECLAMO_VER.
       parameters:
@@ -747,7 +766,7 @@ paths:
       operationId: listarReportesRegulatorios   # CU-43 (backoffice carril A · H9)
       summary: Reportes regulatorios, del corte mas reciente al mas antiguo
       description: >-
-        Estado, plazo y conteo de cada reporte; el monto total va como cadena SIN moneda (reporte_regulatorio no la modela). Cursor descendente con desempate por id. Exige CUMPLIMIENTO_REPORTAR o AUDITORIA_LEER.
+        Estado, plazo y conteo de cada reporte; el monto total va como cadena con `moneda` (desde 1.1.0): la de lo que suma, `monto_equivalente_usd`, que es USD; null en los reportes generados antes de 1.1.0. Cursor descendente con desempate por id. Exige CUMPLIMIENTO_REPORTAR o AUDITORIA_LEER.
       parameters:
         - name: estados
           in: query
@@ -1272,10 +1291,16 @@ components:
           items:
             type: object
             additionalProperties: false
-            required: [concepto, ventana]
+            required: [concepto, ventana, moneda]
             properties:
               concepto: { type: string }
               monto:    { type: string, pattern: '^\d+\.\d{2}$' }   # 91.2.2: sin negativos
+              moneda:
+                type: string
+                enum: [BOB, USD]
+                description: >-
+                  ISO-4217 de `monto` (desde 1.1.0): la del tope en catalogo.limite_operativo_billetera,
+                  no un supuesto.
               ventana:  { type: string }
     EntradaPep:
       type: object
@@ -1360,10 +1385,16 @@ components:
           type: object
           nullable: true
           additionalProperties: false
-          required: [usuarios, montoOperacion]
+          required: [usuarios, montoOperacion, moneda]
           properties:
             usuarios:       { type: integer }
             montoOperacion: { type: string, pattern: '^\d+\.\d{2}$' }   # 91.2.2: sin negativos
+            moneda:
+              type: [string, 'null']
+              enum: [BOB, USD, null]
+              description: >-
+                ISO-4217 de `montoOperacion` (desde 1.1.0), de entorno_prueba_regulado.moneda. null mientras
+                cumplimiento no la cargue con procedencia: es dato del catalogo regulatorio y no se supone BOB.
         motivo: { type: string, nullable: true }
     EntradaCasoLft:
       type: object
@@ -1521,7 +1552,14 @@ components:
         montoReclamado:
           type: [string, 'null']
           pattern: '^\d+\.\d{2}$'
-          description: Cadena decimal. La moneda no esta modelada en reclamo_cliente (A-7).
+          description: Cadena decimal, en la moneda de `moneda`.
+        moneda:
+          type: [string, 'null']
+          enum: [BOB, USD, null]
+          description: >-
+            ISO-4217 de `montoReclamado` (desde 1.1.0): la de reclamo_cliente.moneda, que escribe CU-52 al
+            ingresar. null en los reclamos de antes y en un monto declarado sin moneda (A-7): no se supone BOB.
+            1.1.1: el ingreso de CU-52 no tiene camino de produccion todavia (R7-24).
         estado:        { type: string, enum: [INGRESADO, EN_ANALISIS, RESPONDIDO, CERRADO, ELEVADO] }
         fechaIngreso:  { type: string, format: date-time }
         plazoRespuesta: { type: string, format: date-time }
@@ -1579,7 +1617,7 @@ components:
     ReporteRegulatorioEnLista:
       type: object
       additionalProperties: false
-      required: [reporteId, catalogoReporteId, periodo, fechaCorte, fechaLimite, estado, cantidadRegistros, reporteEnCero, montoTotal]
+      required: [reporteId, catalogoReporteId, periodo, fechaCorte, fechaLimite, estado, cantidadRegistros, reporteEnCero, montoTotal, moneda]
       properties:
         reporteId: { type: string, format: uuid }
         catalogoReporteId: { type: string, format: uuid }
@@ -1589,7 +1627,13 @@ components:
         estado: { type: string, enum: [PENDIENTE, GENERADO, REVISADO, APROBADO, ENVIADO, OBSERVADO, RECHAZADO] }
         cantidadRegistros: { type: integer }
         reporteEnCero: { type: boolean }
-        montoTotal: { type: string, pattern: '^-?\d+\.\d{2}$' }
+        montoTotal: { type: string, pattern: '^-?\d+\.\d{2}$', description: 'En la moneda de `moneda`.' }
+        moneda:
+          type: [string, 'null']
+          enum: [BOB, USD, null]
+          description: >-
+            ISO-4217 de `montoTotal` (desde 1.1.0): CU-43 la guarda al generar con la de lo que suma
+            (registro_operacion_relevante.monto_equivalente_usd: USD). null en los reportes de antes.
         generadoEn: { type: string, format: date-time }
         aprobadoPor: { type: string, format: uuid }
     PaginaDeRequerimientos:
@@ -1785,6 +1829,13 @@ components:
         evidenciaUrl: { type: string, maxLength: 255 }
         impactoEnClientes: { type: boolean }
         perdidaCuantificada: { type: string, pattern: '^\d+\.\d{2}$' }
+        moneda:
+          type: string
+          enum: [BOB, USD]
+          description: >-
+            OPCIONAL (desde 1.1.0). ISO-4217 de `perdidaCuantificada`; viaja en el evento
+            `cumplimiento.prueba_continuidad_registrada` como `moneda`, junto a `perdidaBruta`. Ausente, el
+            evento no lleva moneda: no se supone BOB.
     SalidaPruebaDeContinuidad:
       type: object
       additionalProperties: false

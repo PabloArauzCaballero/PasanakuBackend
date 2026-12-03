@@ -1,0 +1,33 @@
+$ flutter test test/pasanaku/pantalla_mi_estado_montos_test.dart test/goldens/h8_grupos_mi_estado_oscuro_test.dart test/goldens/h10_grupos_mi_estado_visual_test.dart
+test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado al día · oscuro · 360 px · texto 130 %
+test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado cargando · oscuro · 360 px · texto 130 %
+test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado error permite reintentar · oscuro · 360 px · texto 130 %
+test/goldens/h8_grupos_mi_estado_oscuro_test.dart: (tearDownAll)
+test/goldens/h10_grupos_mi_estado_visual_test.dart: (setUpAll)
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · claro · 360 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-al-dia · claro · 360 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · claro · 360 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · claro · 360 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · claro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-al-dia · claro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · claro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · claro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · oscuro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-al-dia · oscuro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · oscuro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · oscuro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · claro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-al-dia · claro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · claro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · claro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · oscuro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-al-dia · oscuro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · oscuro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · oscuro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart: (tearDownAll)
+00:04 +27: All tests passed!
+exit=0
+goldens PNG: sin cambios (git status test/goldens/**.png vacío): 0 archivos

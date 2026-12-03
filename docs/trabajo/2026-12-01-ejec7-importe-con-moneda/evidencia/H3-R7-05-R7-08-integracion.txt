@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU51RechazosTest" --tests "*CU51CierreDesdeContabilidadTest"
+BUILD SUCCESSFUL in 21s
+CU51CierreDesdeContabilidadTest: tests=9 failures=0 errors=0 skipped=0
+CU51RechazosTest: tests=5 failures=0 errors=0 skipped=0
+   PASS · invalido EJEC-7: la base rechaza una moneda fuera de dominio en cierre_diario (ck_cierre_diario_moneda, R-BIL-29)
+   PASS · invalido EJEC-7: un cierre con importes y sin moneda no se puede ni construir (regla 91.1.2)
+   PASS · rechaza por R-AUD-05
+   PASS · rechaza por R-AUD-07
+   PASS · rechaza por R-BIL-12
+TOTAL tests=14 fallidos=0

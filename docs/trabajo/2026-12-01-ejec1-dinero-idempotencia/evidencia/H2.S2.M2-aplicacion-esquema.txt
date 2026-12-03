@@ -1,0 +1,46 @@
+# Postgres 16 real (docker postgres:16, puerto 5433). Base ARMADA con el esquema de dev @ da44e755 y despues migrada con el de esta rama.
+$ psql -c "ALTER DATABASE pasanaku SET search_path TO ..."
+exit=0
+$ psql -v ON_ERROR_STOP=1 -q -f <dev>/sql/aplicar.sql
+ fn_seg_aplicar_rls 
+--------------------
+ 
+(1 row)
+
+exit=0
+$ psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # 1a aplicacion de esta rama sobre la base de dev
+exit=0
+psql:sql/15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:275: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:364: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+$ psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # 2a aplicacion (re-ejecutable)
+exit=0
+psql:sql/15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:275: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:364: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+
+$ columnas e indices nuevos
+ table_schema |     table_name      |    column_name     |     data_type     | character_maximum_length | is_nullable 
+--------------+---------------------+--------------------+-------------------+--------------------------+-------------
+ aportes      | reembolso           | clave_idempotencia | character varying |                      100 | YES
+ entregas     | deduccion_entrega   | clave_idempotencia | character varying |                      100 | YES
+ garantia     | abono_recuperacion  | clave_idempotencia | character varying |                      100 | YES
+ garantia     | movimiento_fondo    | clave_idempotencia | character varying |                      100 | YES
+ tarifas      | devengo_comision    | clave_idempotencia | character varying |                      100 | NO
+ tarifas      | devolucion_comision | clave_idempotencia | character varying |                      100 | YES
+(6 rows)
+
+ schemaname |      tablename      |          indexname           |                                                                              indexdef                                                                               
+------------+---------------------+------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ garantia   | abono_recuperacion  | uq_abono_recuperacion_clave  | CREATE UNIQUE INDEX uq_abono_recuperacion_clave ON garantia.abono_recuperacion USING btree (deuda_id, clave_idempotencia) WHERE (clave_idempotencia IS NOT NULL)
+ entregas   | deduccion_entrega   | uq_deduccion_entrega_clave   | CREATE UNIQUE INDEX uq_deduccion_entrega_clave ON entregas.deduccion_entrega USING btree (entrega_id, clave_idempotencia) WHERE (clave_idempotencia IS NOT NULL)
+ tarifas    | devengo_comision    | uq_devengo_idem              | CREATE UNIQUE INDEX uq_devengo_idem ON tarifas.devengo_comision USING btree (COALESCE(grupo_id, '00000000-0000-0000-0000-000000000000'::uuid), clave_idempotencia)
+ tarifas    | devolucion_comision | uq_devolucion_comision_clave | CREATE UNIQUE INDEX uq_devolucion_comision_clave ON tarifas.devolucion_comision USING btree (devengo_id, clave_idempotencia) WHERE (clave_idempotencia IS NOT NULL)
+ garantia   | movimiento_fondo    | uq_movimiento_fondo_clave    | CREATE UNIQUE INDEX uq_movimiento_fondo_clave ON garantia.movimiento_fondo USING btree (fondo_id, clave_idempotencia) WHERE (clave_idempotencia IS NOT NULL)
+ aportes    | reembolso           | uq_reembolso_clave           | CREATE UNIQUE INDEX uq_reembolso_clave ON aportes.reembolso USING btree (pago_id, clave_idempotencia) WHERE (clave_idempotencia IS NOT NULL)
+(6 rows)
+
