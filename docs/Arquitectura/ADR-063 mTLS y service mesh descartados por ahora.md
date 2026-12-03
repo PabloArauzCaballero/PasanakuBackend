@@ -5,7 +5,7 @@ tags:
   - seguridad
   - microservicios
 titulo: "ADR-063 — mTLS y service mesh descartados por ahora: la llamada entre servicios se autentica con JWT"
-estado: propuesta
+estado: aceptada
 fecha: 2026-12-03
 ---
 
@@ -20,7 +20,7 @@ fecha: 2026-12-03
 
 > **Constancia (veraz).** Redactado por el ejecutor del lote D (H5.S3.M3 del trabajo
 > [`2026-12-02-kong-capturas-microservicios`](../trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md)).
-> **Pendiente de la confirmación de Pablo** en el PR del lote D.
+> **Pendiente de la confirmación de Pablo** en el PR del lote D (#572); hasta entonces rige como la decisión tomada en el plan.
 
 ## Contexto
 
@@ -43,7 +43,7 @@ Lo que existe (con ruta):
 del usuario), validado por cada destino. Las llamadas nuevas entre servicios que no actúan en nombre de una persona
 usan **cuenta de servicio con alcance acotado**, no el token del usuario.
 
-## Por qué
+## Motivo
 
 1. **98.6.3 ya se cumple por la vía del token.** El destino no confía en la red: sin token válido, 401 (medido).
 2. **Un solo host, sin orquestador.** Un mesh necesita sidecars y un plano de control (Kubernetes en la práctica);
@@ -70,10 +70,17 @@ usan **cuenta de servicio con alcance acotado**, no el token del usuario.
 3. Un incidente de token capturado dentro de la red interna.
 4. Más de un equipo operando servicios con distinto nivel de confianza.
 
-## Alternativas consideradas
+## Alternativas descartadas
 
 | Alternativa | Por qué no ahora |
 |---|---|
 | Service mesh (Istio/Linkerd) | Requiere orquestador y plano de control; costo operativo alto para un VPS |
 | mTLS con CA interna propia | Emisión y rotación de certificados por servicio sin dueño; no agrega autenticación que el JWT no dé hoy |
 | Confiar en la red interna (sin token entre servicios) | Prohibido por 98.6.3 |
+
+## Cómo se verifica
+
+- Matriz de autorización entre servicios: 7 endpoints internos × {sin credencial, token basura, JWT con firma ajena,
+  identidad en cabecera sin firmar} → 401; token de persona sin rol de servicio → 403
+  (`docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M3.txt`).
+- Los tests de autorización negativa de cada servicio (`AutorizacionNegativaTest`) siguen siendo el control continuo.

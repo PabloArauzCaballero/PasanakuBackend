@@ -5,7 +5,7 @@ tags:
   - mensajeria
   - kafka
 titulo: "ADR-061 — Debezium (CDC) descartado: el outbox con relevo ya cubre la publicación de eventos"
-estado: propuesta
+estado: aceptada
 fecha: 2026-12-03
 ---
 
@@ -18,7 +18,7 @@ fecha: 2026-12-03
 
 > **Constancia (veraz).** Redactado por el ejecutor del lote D (H5.S3.M1 del trabajo
 > [`2026-12-02-kong-capturas-microservicios`](../trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md)), a partir
-> de la tabla «Decisiones técnicas tomadas» de ese plan. **Pendiente de la confirmación de Pablo** en el PR del lote D.
+> de la tabla «Decisiones técnicas tomadas» de ese plan. **Pendiente de la confirmación de Pablo** en el PR del lote D (#572); hasta entonces rige como la decisión tomada en el plan.
 > Número elegido 061 para no chocar con ADR-059 (existe en otra rama) ni con el ADR de Kong que agrega el lote B.
 
 ## Contexto
@@ -41,7 +41,7 @@ Lo que ya existe en el repositorio (verificado el 2026-12-03 en la rama del lote
 
 **No se adopta Debezium.** El outbox con relevo es el único camino para publicar eventos de dominio.
 
-## Por qué
+## Motivo
 
 1. **El problema ya está resuelto y probado.** La atomicidad hecho + evento y la entrega al menos una vez existen y
    tienen una prueba contra Kafka real en verde. Debezium resolvería el mismo problema por otra vía.
@@ -74,10 +74,17 @@ Se reabre este ADR si ocurre **cualquiera** de estos, medido y no supuesto:
 3. Se necesita publicar cambios de tablas que **no** pasan por un caso de uso propio (por ejemplo, integración con un
    sistema heredado que escribe directo en la base).
 
-## Alternativas consideradas
+## Alternativas descartadas
 
 | Alternativa | Por qué no |
 |---|---|
 | Debezium + *outbox event router* | Mismo resultado que hoy con una pieza con estado más y permisos de replicación (arriba) |
 | Publicar a Kafka dentro de la transacción | Prohibido por 98.3.3: anuncia hechos que pueden revertirse |
 | Publicar después del commit sin outbox | Pierde el evento si el proceso muere entre el commit y el envío |
+
+## Cómo se verifica
+
+- `./gradlew :plataforma:comun-mensajeria:e2eTest --tests 'bo.aportaya.plataforma.mensajeria.OutboxE2ETest'` en verde
+  (salida en `docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M1.txt`).
+- `grep -rn "wal_level\|REPLICATION" sql/` vacío: ningún rol tiene privilegio de replicación.
+- La métrica `aportaya.outbox.edad_mas_viejo_segundos` en Prometheus alimenta el disparador 1.
