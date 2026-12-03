@@ -1,9 +1,97 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 64 / 79 — 81,0 %.** Vuelta 7 (relevo d, nube, 2026-12-02/03), Flutter 3.44.8: **R3-27 (Media de REV-3 vuelta 2) corregida**: en «mi estado» «Volver a intentar» y deslizar para recargar vuelven a pedir la cuota, y «Pagar mi cuota» refleja el estado real (buscando / error con su propio reintento / «Aportar …»); test de widget que reproduce la sonda de REV-3 rojo en a2edfe87b y verde ahora. Gates de la CI de la app en verde (`test:front` +1075, `test:a11y` +6, `test:goldens` +274, `diseno_flutter` +20); 6 goldens «cargando» regenerados (cambio intencional). Las 4 Bajas (R3-28..31) quedan fuera del lote `apps/movil`, anotadas. **`flutter test` completo NO se corrió en esta vuelta** (en la base ya da 69 rojos en `test/capturas`). Vueltas 1–6 abajo.
+> **AVANCE: 76 / 89 — 85,4 %.** Vuelta 8 (EJEC-3y, nube, 2026-12-03), Flutter 3.44.8 en Linux: **`flutter test` completo de `apps/movil` en verde por primera vez: `+2905 ~1: All tests passed!`** (eran 73 rojos: 69 de base en `test/capturas` + 4 de reloj R3-33, clasificados y corregidos sin debilitar aserciones). Cerradas: UX-M-24 (nota de custodia, test +18), UX-M-26 (URL refleja `push` en web, +5 VM y Chrome), UX-M-18 DESCARTADO por decisión de Pablo, H8.S4.M1, H9.S1.M4, H10.S3.M1. **Sigue en rojo, por integración y no por la app:** `ci_pasos.sh` 11/15 y `yarn test:front` 13/14 (`@aportaya/simulado`), ambos por los contratos `entregas` 2.4.0 / `grupos` 2.0.0 copiados sin la implementación de EJEC-10/EJEC-11 (BLOQUEADO hasta que la orquestadora los integre). UX-M-14 A MEDIAS. Vueltas 1–7 abajo.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
+
+
+## Vuelta 8 — EJEC-3y, nube (2026-12-03): filas A MEDIAS de H7–H10
+
+Rama `claude/mvp-ejec3y-cierre` (nueva, desde `origin/claude/mvp-ejec3-movil-ciclo` @ b471a2a61…). En paralelo con EJEC-3x (filas H1.S1.*, no tocadas acá). Peldaño por área: suite Flutter de la app y UX-M-24/26 `TESTED` (VM; UX-M-26 también en Chrome real); integración de contratos `BLOQUEADO`. Peldaño de la vuelta: **`TESTED`**.
+
+### Completado (vuelta 8)
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H12.S1.M1 | Preparación igual a la CI | `flutter analyze` | `No issues found!` rc=0 ([r8/h12-s1-m1-prep-analyze.txt](evidencia/r8/h12-s1-m1-prep-analyze.txt)) |
+| H12.S1.M2 | Línea base clasificada | `flutter test --file-reporter json` | `+2718 ~1 -73: Some tests failed.` 73 = 69 base + 4 reloj ([r8/h12-s1-m2-fallos-rama-inicial.tsv](evidencia/r8/h12-s1-m2-fallos-rama-inicial.tsv)) |
+| H12.S2.M1 | R3-33: inicio sugerido de crear grupo desde `relojDeSesionProvider` | `flutter test test/pasanaku/crear_grupo_plan_test.dart` + `test/capturas/ejec3_capturas_test.dart` | rojo sin arreglo (`Found 0 widgets with text containing empieza el 7 feb 2030`), verde con él `+7`; capturas `+78` ([r8/h12-s2-m1-reloj.txt](evidencia/r8/h12-s2-m1-reloj.txt)) |
+| H12.S2.M2 | Los 69 de base, por grupo | `flutter test test/capturas` | `05:15 +1526: All tests passed!` ([r8/h12-s2-m2-*.txt](evidencia/r8/)) |
+| H12.S3.M1 | UX-M-18 → DESCARTADO | `git log` de `como_en_un_telefono.dart` | decisión de Pablo Arauz Caballero, 9c2518d5a (2026-09-17) |
+| H12.S3.M2 | UX-M-24: la nota de custodia nunca queda tapada por el pie | `flutter test test/identidad/nota_de_custodia_visible_test.dart` | `+18: All tests passed!`; capturas 360/768/1280 × claro/oscuro miradas ([r8/h12-s3-m2-custodia.txt](evidencia/r8/h12-s3-m2-custodia.txt), [r8/capturas/](evidencia/r8/capturas/)) |
+| H12.S3.M3 | UX-M-26: URL refleja `push` en web | `flutter test test/unidad/url_refleja_push_test.dart` (+ `--platform chrome`) | `+5: All tests passed!` en VM y Chrome ([r8/h12-s3-m3-url.txt](evidencia/r8/h12-s3-m3-url.txt)) |
+| H8.S4.M1 · H9.S1.M4 · H10.S3.M1 | Suite completa y gates de la app | `flutter analyze`, `flutter test`, `test:front` app, `test:a11y`, `dart format` | No issues · `+2905 ~1: All tests passed!` · +1099 · +6 / +16 · 0 changed ([r8/h12-s5-m1-*.txt](evidencia/r8/)) |
+
+**Clasificación de los 73 (regla 80.4).** Ningún fallo era desborde ni excepción de la app; todos eran comparación de imagen, PNG inexistente o cobertura del inventario.
+
+| Grupo | N | Clase | Causa demostrada | Corrección |
+|---|---|---|---|---|
+| `ejec3_capturas_test` crear grupo | 4 | PRODUCT_BUG menor + TEST_BUG | `crear_grupo_plan.dart` usaba `DateTime.now()`; la captura dependía del día | `hoy` inyectado desde `relojDeSesionProvider`; captura con reloj fijo; 4 PNG regenerados (miran «8 Diciembre 2026» = 1-dic + 7) |
+| `rediseno/capturas_test` traspaso | 30 | DATA | PNG «antes» nunca generado (`Could not be compared against non-existent file`) | generados y mirados |
+| `rediseno/inventario_test` | 1 | TEST_BUG (cobertura) | reglamento, integrante y unirse-a-un-grupo sin captura | agregadas a la matriz (+90 capturas, todas `sin-excepcion` en `registro.tsv`) |
+| `h17_capturas_test` + `h17_billetera_acciones_test` | 30 | TEST_BUG | la billetera lee `/grupos/participaciones` desde el rediseño y el doble no contestaba: la captura nueva habría fijado un error de red | doble declarado con lista vacía (como `h8_break_ui_test`) y capturas del diseño actual; aserciones M7 (`textoCortado=false`, tres acciones) intactas |
+| `continuar_alta_captura_test` | 4 | TEST_BUG (referencia vieja) | 1,7–3,1 % de diferencia: suavizado y franja de la build de prueba | regenerados y mirados |
+| `movimiento/barra_de_pestanas_test` | 4 (28 cuadros) | TEST_BUG (referencia vieja) | íconos Lucide (ADR-053) y suavizado | regenerados y mirados |
+
+Todo PNG se regeneró en Linux con Flutter 3.44.8 (el mismo tag de la CI), solo con filtros por archivo o por nombre, y se miró al menos una muestra por grupo.
+
+### A medias (vuelta 8)
+#### H12.S3.M4 / H8.S2.M9 — UX-M-14 (texto 200 %)
+- Qué anda: `CuerpoConPie` (`packages/diseno_flutter/lib/moleculas/cuerpo_con_pie.dart`) deja el pie fijo hasta 1,3× y lo pasa al final del desplazamiento con más; `cuerpo_con_pie_test` `+3` (1,0× fijo, 1,3× exacto fijo, 2,0× dentro). Aplicado al ingreso y a crear grupo; goldens `ingreso-360-200{,-desplazado}` regenerados y mirados; `test/identidad` + crear grupo + `h10_texto_200` `+175`.
+- Qué no anda: recarga (otro armado, `SingleChildScrollView`), la fila «Estás en 1…» de la billetera, el chip «Turno 1», la etiqueta «Movimientos» de la barra, y «Aportar Recargar» que quedan pegados al 200 % (visto en `m7-despues-movil-texto2.0x-*`).
+- Qué falta exactamente: aplicar `CuerpoConPie` a recarga; decidir el tratamiento de la fila, el chip y la barra con texto 200 % (diseño); test de texto 200 % por cada una y capturas.
+- Dónde quedó: rama `claude/mvp-ejec3y-cierre`, compila (`flutter analyze` No issues), suite completa en verde.
+
+#### H12.S5.M1 — Corrida final
+- Qué anda: `flutter analyze`, `dart format`, `flutter test` completo `+2905 ~1`, `yarn lint` 10/10, `test:a11y` +6/+16, `test:front` de 13 de 14 paquetes.
+- Qué no anda: `yarn test:front` falla en `@aportaya/simulado` (1 test: `entregas/consultarEntrega … fondeadaPor must match format "uuid"`) y `ci_pasos.sh` da 11/15.
+- Qué falta exactamente: integrar EJEC-10 y EJEC-11 (ver H12.S4.M1) y volver a correr los dos.
+- Dónde quedó: [r8/h12-s5-m1-test-front.txt](evidencia/r8/h12-s5-m1-test-front.txt), [r8/h12-s5-m1-ci_pasos.txt](evidencia/r8/h12-s5-m1-ci_pasos.txt).
+
+### Pendiente (vuelta 8)
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H12.S4.M1 / H7.S1.M5 | BLOQUEADO | La orquestadora integra EJEC-10 (`claude/mvp-ejec10-entregas-stepup`, entregas 2.10.0 con `consultarMiCobro` implementado y sus ejemplos) y EJEC-11 en `nice-mayer`; esta rama se actualiza desde ahí. Experimento: con EJEC-10 mergeado en un worktree descartable, ci_pasos pasa a 13/15 (quedan los 2 de grupos) ([r8/ci_pasos-experimento-con-ejec10.txt](evidencia/r8/ci_pasos-experimento-con-ejec10.txt)); el merge da 2 conflictos (contrato y cliente Dart de entregas) que se resuelven con la versión de EJEC-10. EJEC-11 da conflictos en `apps/movil` (vi los 10 primeros; REV-3 contó 16). La app ya está probada contra dobles del contrato en tres niveles (aceptado, límite, inválido). |
+| Filas H1.S1.* | fuera de esta sesión | EJEC-3x |
+
+### Evidencia (vuelta 8)
+```text
+$ flutter test   (apps/movil, rama 9b9b001d2)
+06:11 +2905 ~1: All tests passed!
+rc=0
+$ yarn turbo run test:front --concurrency=1 --continue
+@aportaya/movil:test:front: 02:15 +1099: All tests passed!
+@aportaya/diseno-flutter:test:front: 00:22 +177: All tests passed!
+@aportaya/simulado:test:front:  Tests  1 failed | 433 passed (434)
+ Tasks:    13 successful, 14 total
+$ yarn turbo run lint --concurrency=1 --continue
+ Tasks:    10 successful, 10 total
+$ bash evidencia/r8/ci_pasos.sh
+FALLOS: [6f · verificar_pruebas_web.py] [contratos · Postman sin divergencia] [contratos · Catalogo de operaciones sin divergencia] [workflow boveda-y-esquema · inventario_endpoints --check]
+```
+
+### No cubierto (vuelta 8)
+- Sin backend real ni stack: todo contra dobles declarados (sintéticos).
+- `url_en_web.dart` se llama en `app.dart`; el test ejercita la función y el enrutador real, no el arranque completo de `AppAportaYa`. No hubo recorrido manual en un navegador con la app servida.
+- UX-M-14: recarga, fila de grupos, chip de turno y barra (arriba).
+- El `~1` de la suite es `e2e_local/cliente_refresco_backend_test` (skip condicional preexistente: «requiere backend identidad local»).
+- Una corrida completa de `test/capturas` reescribe `docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/registro.tsv` (+1110 renglones por el `tearDownAll` que acumula): comportamiento preexistente; se descartó ese cambio salvo las 120 líneas de las pantallas nuevas.
+
+### Desvíos del plan (vuelta 8)
+- `yarn` 4.18 por `COREPACK_NPM_REGISTRY=https://registry.npmjs.org` (repo.yarnpkg.com no resuelve en la nube).
+- `yarn test:front` y `yarn lint` corridos con `turbo --concurrency=1` (regla 70: un runner a la vez); en paralelo `diseno-flutter` falló por un archivo temporal de `flutter_tools` borrado por otra corrida.
+- UX-M-26: se activa `optionURLReflectsImperativeAPIs`, revirtiendo la decisión provisional de la vuelta 4 («no activar», pendiente de Pablo): el CA pedía que la URL refleje `push` y el riesgo que advierte go_router se cubre con el test de enlace directo protegido.
+- `h10_texto_200_test` (ingreso): «Ingresar a la vista» pasó a «Ingresar existe y al final del desplazamiento se ve y se toca», porque UX-M-14 cambió el requisito (pie dentro del scroll a 200 %).
+
+### Riesgos residuales (vuelta 8)
+- Las capturas regeneradas de otros trabajos (H17, continuar alta, barra, rediseño) reemplazan su evidencia histórica por el diseño actual; la versión anterior queda en el historial de git.
+- Observación en capturas nuevas (no son defectos de layout): con los ejemplos `ok` del contrato, traspaso se ve vacío, el reglamento muestra «texto» y el integrante, el candado.
+- El build deja modificados `packages/simulado/ejemplos/**` y `clientes/dart/aportes/**` (R3-31): no se commitearon.
+
+### Decisiones y ambigüedades (vuelta 8)
+- UX-M-18 DESCARTADO por la decisión escrita de Pablo (web «dentro de un teléfono»). Una tablet nativa con ancho de lectura sería decisión nueva: Pablo.
+- UX-M-26 activado (ver desvíos): confirmar con Pablo.
+- Umbral del pie desplazable = 1,3×, el mismo de `SelectorSegmentado` (R3-30 lo cuestiona): confirmar con diseño.
 
 ## Vuelta 7 — relevo d, nube (2026-12-02/03): R3-27 de REV-3 vuelta 2
 
