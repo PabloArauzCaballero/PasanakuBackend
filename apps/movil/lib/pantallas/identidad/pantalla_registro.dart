@@ -91,6 +91,7 @@ class _PantallaDeRegistroState extends ConsumerState<PantallaDeRegistro>
     };
 
     final t = Tokens.of(context);
+    final retomando = widget.continuar && !estado.codigoConfirmado;
     final errorArriba = estado.error ?? estado.errorCodigo;
     return Scaffold(
       appBar: AppBar(
@@ -118,7 +119,8 @@ class _PantallaDeRegistroState extends ConsumerState<PantallaDeRegistro>
                   ),
                   // La advertencia va en el primer paso y no en todos: es sobre estos
                   // campos, y repetirla ocho veces la vuelve ruido.
-                  if (estado.paso == PasoAlta.cuenta)
+                  // Al retomar no: ahí la contraseña va al final y lo dice el aviso.
+                  if (estado.paso == PasoAlta.cuenta && !retomando)
                     Padding(
                       padding: const EdgeInsets.only(top: Espacio.s3),
                       child: Text(
