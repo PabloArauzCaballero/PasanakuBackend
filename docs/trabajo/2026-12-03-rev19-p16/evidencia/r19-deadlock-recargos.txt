@@ -1,0 +1,37 @@
+# Reproduccion minima (base descartable rev19-pg, esquema r19 creado y borrado). A = trabajo de recargos (INSERT con FK -> KEY SHARE sobre el origen, sin ORDER BY). B = mora al abrir (mismo SQL que MoraAlAbrirRepositorio: CTE ... ORDER BY id FOR UPDATE).
+## Corrida 1: FOR UPDATE (como esta en la rama)
+--- A
+         ?column?          
+---------------------------
+ A tiene KEY SHARE sobre 2
+(1 row)
+
+--- B
+ERROR:  deadlock detected
+DETAIL:  Process 102 waits for ShareLock on transaction 763; blocked by process 103.
+Process 103 waits for ShareLock on transaction 764; blocked by process 102.
+HINT:  See server log for query details.
+CONTEXT:  while locking tuple (0,2) in relation "o"
+
+## Corrida 2: FOR NO KEY UPDATE (alternativa)
+--- A
+         ?column?          
+---------------------------
+ A tiene KEY SHARE sobre 2
+(1 row)
+
+ id  |  estado   
+-----+-----------
+   1 | EN_MORA
+   2 | EN_MORA
+ 101 | PENDIENTE
+ 102 | PENDIENTE
+(4 rows)
+
+--- B
+ id 
+----
+  1
+  2
+(2 rows)
+
