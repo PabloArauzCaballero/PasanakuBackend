@@ -41,8 +41,10 @@ class CU21R19MoraPorOtrosCaminosTest extends BaseDeReversaDeAporte {
 
     private int rastrosDeMora(UUID obligacion) {
         return contar(
-                "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'obligacion_aporte' AND entidad_id = ?"
-                        + " AND accion = 'CAMBIO_ESTADO' AND valor_nuevo::text LIKE '%EN_MORA%'",
+                """
+                SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'obligacion_aporte' AND entidad_id = ?
+                AND accion = 'CAMBIO_ESTADO' AND valor_nuevo::text LIKE '%EN_MORA%'
+                """,
                 obligacion);
     }
 
