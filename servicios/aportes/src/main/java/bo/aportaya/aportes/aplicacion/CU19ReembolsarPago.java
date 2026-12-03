@@ -2,7 +2,6 @@ package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.MotivoDeReembolso;
 import bo.aportaya.aportes.dominio.PagoReembolsable;
-import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
 import bo.aportaya.aportes.dominio.TipoDeDisputa;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.DisputaPagoRepositorio;
@@ -46,6 +45,7 @@ public class CU19ReembolsarPago {
     private final Consumidos consumidos;
     private final Outbox outbox;
     private final AuditoriaRepositorio auditoria;
+    private final DevolucionDeUnPago devolucion;
     private final Reloj reloj;
     private final Duration plazoDeDisputa;
 
@@ -57,6 +57,7 @@ public class CU19ReembolsarPago {
             Consumidos consumidos,
             Outbox outbox,
             AuditoriaRepositorio auditoria,
+            DevolucionDeUnPago devolucion,
             Reloj reloj,
             @Value("${aportaya.reembolso.plazo-de-disputa}") Duration plazoDeDisputa) {
         this.datos = datos;
@@ -66,6 +67,7 @@ public class CU19ReembolsarPago {
         this.consumidos = consumidos;
         this.outbox = outbox;
         this.auditoria = auditoria;
+        this.devolucion = devolucion;
         this.reloj = reloj;
         this.plazoDeDisputa = plazoDeDisputa;
     }
@@ -175,6 +177,7 @@ public class CU19ReembolsarPago {
     @Transactional
     public SalidaEjecucion aprobar(UUID reembolsoId, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        UUID correlacion = UUID.fromString(ctx.traza().id());
 
         return datos.conContexto(ctx, dsl -> {
             var reembolso = pagos.verReembolso(dsl, reembolsoId)
@@ -203,14 +206,9 @@ public class CU19ReembolsarPago {
 
             // La obligacion vuelve a estar pendiente por ese importe: si quedara dada
             // por pagada, el faltante lo absorben los demas del grupo sin enterarse.
-            var saldoDespues = new SaldoDeLaObligacion.Estado(
-                    obligacion.saldo().esperado(),
-                    obligacion.saldo().pagado().menos(reembolso.monto()),
-                    obligacion.saldo().condonado(),
-                    obligacion.saldo().cubiertoPorGarantia());
-            boolean vencida = obligacion.finDeGracia().isBefore(reloj.hoy());
-            String estadoNuevo = SaldoDeLaObligacion.estadoSegunSaldo(saldoDespues, vencida);
-            obligaciones.revertirPago(dsl, obligacion.id(), reembolso.monto(), estadoNuevo);
+            // R19-07 · vencida la gracia, queda EN_MORA por el unico punto que avisa (una vez por cuota).
+            String estadoNuevo = devolucion.quitar(
+                    dsl, obligacion, reembolso.monto(), MoraDeCuotasVencidas.POR_REEMBOLSO, correlacion);
 
             // H5/H7.S6 (PR4-seguridad): operacion critica — rastro append-only con quien aprobo, sobre que reembolso y
             // el estado nuevo. Sin montos de terceros ni tokens: solo lo que un auditor necesita.
@@ -221,7 +219,7 @@ public class CU19ReembolsarPago {
                     "APROBACION",
                     ctx.usuarioId(),
                     ctx.rol(),
-                    UUID.fromString(ctx.traza().id()),
+                    correlacion,
                     null,
                     "{\"estado\":\"EJECUTADO\",\"obligacionId\":\"%s\"}".formatted(obligacion.id()),
                     null,
@@ -238,7 +236,7 @@ public class CU19ReembolsarPago {
                                     "pagoId", pago.id().toString(),
                                     "obligacionId", obligacion.id().toString(),
                                     "monto", reembolso.monto().toString()),
-                            UUID.fromString(ctx.traza().id())));
+                            correlacion));
 
             return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), estadoNuevo);
         });
