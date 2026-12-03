@@ -48,3 +48,11 @@
   trigger fallaría. Desde H4.S5.M3 la aplicación verifica R-PUB-05 preguntándole a `organizador` (falla cerrado).
 - **Qué pido:** retirar el `JOIN organizador` del trigger (dejar la regla para socios comerciales, o retirar el trigger) en
   la fuente `docs/Restricciones.md`, cuando no choque con el MVP. No lo toqué.
+
+## P-I-7 · `servicios/organizador/src/main/resources/openapi/organizador.yaml` y `cumplimiento.yaml` (los cambia EJEC-7)
+
+- Mismo supuesto que P-I-1: hunks solo aditivos, merge comprobado con `git merge-file` contra EJEC-7 → 0 conflictos
+  (`evidencia/H4.S5.M3-productor.txt`). organizador: ruta `consultarEstadoDeOrganizador` + esquema `EstadoDeOrganizador`.
+  cumplimiento: una línea de cabecera que documenta `AP-CU40-04`. Pido confirmar y que el bump de versión lo haga quien
+  integre después de EJEC-7.
+- Rol `SERVICIO_PUBLICIDAD` y variables `PUBLICIDAD_SERVICIO_*` / `URL_ORGANIZADOR`: igual que P-I-2/P-I-3.
