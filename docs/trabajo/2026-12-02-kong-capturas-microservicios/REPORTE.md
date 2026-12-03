@@ -1,6 +1,6 @@
 # Reporte — Capturas fuera del repo, raíz ordenada, Kong con balanceo, inventario de microservicios y stack
 
-> **AVANCE: 21 / 85 — 24,7 %.** (más 14 DESCARTADO con motivo, que no suman)
+> **AVANCE: 23 / 85 — 27,1 %.** (más 14 DESCARTADO con motivo, que no suman)
 
 - Fecha: 2026-12-02 (UTC 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `pablo/plataforma/kong-capturas-microservicios` (en `origin` y `frontend-mirror`)
 - Peldaño de evidencia alcanzado: H0 (orquestación) `VERIFIED` con evidencia en `evidencia/H0.*`. H1 a H6 en `UNKNOWN`: ningún cambio de producto escrito todavía en esta rama.
@@ -12,6 +12,7 @@
 |---|---|---|---|
 | H1.S1.M1–M6, H1.S2.M1–M2 | Capturas fuera del árbol (5.883 borradas, 0 protegidas), .gitignore, guard por merge-base en CI y artifact de CI | REV-A3 re-ejecutó cada DoD | PASS 8/8: `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`, PR #571); run de CI 47042278268 con el guard en verde |
 | H5.S2.M1–M3, H5.S3.M1–M3 | Grafana + Tempo + Loki con trazas reales de Kong (correcto, límite e inválido, Collector apagado) y ADRs de Debezium, Vault y mesh | REV-D2 re-ejecutó cada DoD | PASS: `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`, PR #572) |
+| H4.S1.M1–M2 | Inventario de microservicios (matriz y propuesta 98.7) | REV-C2 re-verificó las citas y el recolector | PASS: `sesiones/veredictos/C.md` ronda 2 (rama `claude/kong-c-inventario`, PR #570) |
 | H0.S1.M1 | PLAN con hitos, subtareas y microtareas, CA y DoD | `python3 .claude/hooks/plan_status.py` | PASS: 58 microtareas reconocidas (56 iniciales + H1.S1.M7 y H3.S4.M5 de la coordinación con el MVP), sin filas ignoradas |
 | H0.S1.M2 | Tablero de avance publicado | `db_write` sobre el artifact | PASS: `evidencia/H0.S1.M2.txt` |
 | H0.S1.M3 | Prompts de orquestador, ejecutor, revisor y lotes A–D | `ls sesiones/` | PASS: `evidencia/H0.S1.M3.txt` |
@@ -30,11 +31,9 @@ ninguna
 |---|---|---|
 | H1.S1.M7 | TODO | Tanda 2 del MVP → rebase, repetir el `git rm` y merge del PR #571 |
 | H3 | TODO (lote B corriendo) | Entrega del ejecutor B + revisor. **Merge recién después de #562 y la tanda 2 del MVP**, y luego H3.S4.M5 |
-| H4.S1.M1, M2 | TODO (lote C corriendo) | Entrega del ejecutor C |
 | H4.S2 (`pagos`) | DESCARTADO (Pablo, 2026-12-03) | — (se reevalúa con un segundo proveedor de pagos) |
 | H4.S3 (`kyc`) | TODO | Tanda 2 del MVP + lote B + lote I (M1–M3, M6) |
 | H4.S5.M1–M3 | EN CURSO (lote I, `trig_01NCX1yCobM5Xe8tpT3jhY78`, 04:57 UTC) | Entrega + revisor. Las lecturas eran una «divergencia aceptada» (`INVARIANTE-11 DECLARADO`, `planes/informes/auditoria-backend.md:73`); Pablo aprobó cortarlas. No mergea hasta la tanda 2 (EJEC-10 cambia `nucleo-financiero`) |
-| H4.S1.M1–M2 | Ronda 2 entregada (04:49 UTC, PR #570) | REV-C2 en el próximo cupo |
 | H4.S5.M4–M5 | DESCARTADO acá: transferidas al MVP | `periodo_recaudado`: defecto confirmado (la entrega automática nunca se dispara); lo corrige el MVP. `derecho_cedido`: alcance retirado por P-17.1; el MVP retira el consumidor muerto |
 | H4.S5.M6 | TODO | Merge de EJEC-7 (#566), que cambia `12_cumplimiento_asfi.puml` |
 | H4.S4.M1–M5 | DESCARTADO | Motivo escrito en el PLAN (reclamos, emparejamiento, contabilidad, sorteo, frameworks distintos) |
@@ -68,6 +67,7 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - **05:52 UTC, tercera ronda:** REV-B dio FAIL solo por el retiro incompleto del gateway viejo (13/14 PASS al re-ejecutarlas). Se autorizó P-B8 completo, incluida la línea 75 de `despliegue/infra.yml`, y se lanzó EJEC-B3 (`trig_01GerzFgFx944tyyjdqFLkbA`). D entregó la ronda 2 y se lanzó REV-D2 (`trig_01CSutwge8xr3rKqeyBcnhZh`).
 - **06:12 UTC:** A entregó la ronda 2 con el guard en verde en CI (run 47042278268) y se lanzó REV-A3 (`trig_01BZ5ZSQPXFqAWoHqCtxiEay`). El lote I abrió el PR #575 con un solo rojo en CI (las 9 variables nuevas sin declarar en `generar_compose.py`). Se autorizó un agregado aditivo y se lanzó EJEC-I2 (`trig_016tBJ8eDUm124fBpa62B2Zv`). REV-C2 sigue esperando un cupo.
 - **06:33 UTC:** A y D dieron PASS (14 microtareas a HECHO). Se lanzaron REV-B2 (`trig_013zhL74ZnikqSo8FeJr3sNc`) y REV-C2 (`trig_0182C4DoWQrgaM3Z821y2Zso`). En el PR #575 (lote I), gitleaks marca 26 commits que no son del PR, con valores de `Idempotency-Key` en evidencias de otros trabajos: se avisó a la sesión del MVP.
+- **06:52 UTC:** C dio PASS en la ronda 2 (H4.S1.M1–M2 a HECHO). Hay dos cupos libres sin lote habilitado: E espera los merges de A, B y D; F espera la tanda 2; G espera el merge de EJEC-12 (#565) a dev; H va al final. El MVP abrió el PR #576 con la excepción de gitleaks, que destraba la CI del #575.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
