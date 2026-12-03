@@ -1,6 +1,6 @@
 # Reporte — Cierre del traspaso y MVP del ciclo central (orquestación por sesiones)
 
-> **AVANCE: 27 / 42 — 64,3 %.** (`plan_status.py`). **CIERRE-T1 (2026-12-03): CI completa en verde en `claude/nice-mayer-29szbv` para los PR de tanda 1** — integrado `claude/mvp-pre-pr` (spotless + partición) y corregidos los 3 fallos abiertos (CU71 compila con `ContextoSesion`; ámbito declarado de `listarMisObligacionesAbiertas`; humo 55 → 57 selladas). **`claude/mvp-ejec3-movil-ciclo` NO integrada: conflicto de contrato en `grupos.yaml` (1.1.0 vs 2.0.0 ADR-059) → tanda 2.** EJEC-12 y EJEC-11 siguen en tanda 2; nada fusionado a `dev` ni `test`.
+> **AVANCE: 28 / 46 — 60,9 %.** (`plan_status.py`). **INTEG-T2b (2026-12-03): tanda 2 en `claude/nice-mayer-29szbv`, una rama por vez.** Integración 22 (EJEC-11) VERDE y empujada; 23 (EJEC-15), 24 (EJEC-7) y 25 (EJEC-10) en curso, ver sección INTEG-T2b. Nada fusionado a `dev` ni `test`.
 
 CIERRE-T1: VERDE @d467b12a5
 
@@ -76,6 +76,20 @@ No cubierto (CIERRE-T1):
 - Jobs que este contenedor no puede correr: `app-integracion` y `release-ios` (macOS), `imagenes` (docker build + Trivy), `dependencias` (OSV), gitleaks/Trivy de `seguridad`, `e2e` (solo en main), `e2e-financiero`, f7 humo Postman (la CI lo saltea sin backend vivo).
 - Testcontainers con Ryuk deshabilitado e imágenes desde `mirror.gcr.io` retaggeadas a su nombre de Docker Hub (mismo contenido).
 - La corrida regenera capturas PNG y cabeceras `clientes/dart/*` (deriva ya registrada en el reporte pre-PR, la CI no la compara): se restauraron, no se commitearon.
+
+## INTEG-T2b — integración de tanda 2 en nice-mayer (2026-12-03, sesión de nube)
+
+Relevo de INTEG-T2a (cortada sin push). Base `85c3d8e1f`. Worktree aparte (`gradlew.bat` del checkout con CRLF, intacto).
+Entorno: Postgres 16 local en 5433, dockerd 29.9.3, TESTCONTAINERS_RYUK_DISABLED=true, Flutter 3.44.8, yarn 4.18.0.
+
+| n | Rama | Resultado | Evidencia |
+|---|---|---|---|
+| 22 | `origin/claude/mvp-ejec11-orden-por-calificacion` @ e3449afbf | VERDE — merge sin conflictos; ci_pasos 15/15; esquema ×2 (463 tablas) + semillas ×2 (2.ª: 0 INSERT) + humo 166 OK / 0 FALLA; spotlessCheck/check/testBarrido exit 0; regresión grupos+transparencia+auditoria `--rerun-tasks` con cobertura 1184 tests / 0 fallos; front (generateOpenApiClients → f0d → lint → typecheck → test:front) exit 0 | `evidencia/integracion-22-*.txt` |
+
+Hallazgos de entorno (no producto), registrados en la evidencia de la 22:
+- `./gradlew check` suelto falla `jacocoTestCoverageVerification` en **todos** los módulos (incluidos no tocados) porque la cobertura suma corredores que `check` no ejecuta; se verifica cobertura en la regresión por servicio (verde).
+- `yarn test:front`/`typecheck` exigen antes `generateOpenApiClients` y los `build` de f0d, como en ci.yml.
+- Deriva previa (no gateada por CI) en `clientes/dart/*` e `identidad/asignarRolesUsuarioInterno.json` tras regenerar: no se commitea.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
