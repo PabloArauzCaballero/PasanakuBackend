@@ -51,7 +51,7 @@ class OrganizadoresPorHttpTest {
             throws IOException {
         apagar();
         servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-        servidor.createContext("/estado-de-organizadores/", intercambio -> {
+        servidor.createContext("/organizadores/", intercambio -> {
             peticiones.incrementAndGet();
             autorizacion.set(intercambio.getRequestHeaders().getFirst("Authorization"));
             try {

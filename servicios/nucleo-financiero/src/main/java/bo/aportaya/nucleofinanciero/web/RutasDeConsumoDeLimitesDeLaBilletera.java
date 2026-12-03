@@ -1,7 +1,7 @@
 package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarConsumoDeLimites;
-import bo.aportaya.nucleofinanciero.web.generado.ConsumosDeLimiteApi;
+import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ConsumoDeLimite;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ConsumoDeLimites;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
@@ -9,35 +9,39 @@ import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
 
 /**
- * CU-40 · la lectura de servicio que {@code cumplimiento} hace del consumo de limites (H4.S5.M2). Antes la hacia
- * leyendo esta base; ahora pregunta por contrato con la identidad {@code SERVICIO_CUMPLIMIENTO} (ADR-024). Un usuario
- * final recibe 403: el consumo de otra persona no es una consulta de la app.
+ * CU-40 · la lectura de servicio que {@code cumplimiento} hace del consumo de limites de una billetera (H4.S5.M2), aparte
+ * de {@link BilleteraController} (al limite de largo del barrido). Antes {@code cumplimiento} la hacia leyendo esta base;
+ * ahora pregunta por contrato con la identidad {@code SERVICIO_CUMPLIMIENTO} (ADR-024). Un usuario final recibe 403: el
+ * consumo de otra persona no es una consulta de la app. Solo identificadores en la traza (regla 90.2.1).
  *
- * <p>Solo identificadores en la traza (regla 90.2.1): la cuenta, nunca los importes.
+ * <p>Por setter y con {@link ObjectProvider}: el constructor de {@link BilleteraController} no cambia, y las pruebas de
+ * la capa web que cargan ese controlador por otras rutas no tienen que declarar este caso de uso.
  */
-@RestController
-public class ConsumoDeLimitesController implements ConsumosDeLimiteApi {
+abstract class RutasDeConsumoDeLimitesDeLaBilletera implements BilleteraApi {
 
     private static final String SERVICIO = "SERVICIO_CUMPLIMIENTO";
 
-    private final ConsultarConsumoDeLimites consumos;
-    private final SesionDeLaPeticion sesion;
+    private SesionDeLaPeticion sesionDelConsumo;
+    private ObjectProvider<ConsultarConsumoDeLimites> consumos;
 
-    public ConsumoDeLimitesController(ConsultarConsumoDeLimites consumos, SesionDeLaPeticion sesion) {
+    @Autowired
+    void conConsumoDeLimites(SesionDeLaPeticion sesion, ObjectProvider<ConsultarConsumoDeLimites> consumos) {
+        this.sesionDelConsumo = sesion;
         this.consumos = consumos;
-        this.sesion = sesion;
     }
 
     @Override
     @Permiso(SERVICIO)
     public ResponseEntity<ConsumoDeLimites> consultarConsumoDeLimites(UUID cuentaId) {
         Traza.marcarCasoDeUso("CU-40", cuentaId.toString());
-        return consumos.ejecutar(cuentaId, IdentidadDeServicio.como(sesion, SERVICIO))
-                .map(ConsumoDeLimitesController::respuesta)
+        return consumos.getObject()
+                .ejecutar(cuentaId, IdentidadDeServicio.como(sesionDelConsumo, SERVICIO))
+                .map(RutasDeConsumoDeLimitesDeLaBilletera::respuesta)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

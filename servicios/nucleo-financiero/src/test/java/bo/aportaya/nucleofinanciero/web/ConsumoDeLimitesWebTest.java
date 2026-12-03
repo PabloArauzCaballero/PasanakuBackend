@@ -29,8 +29,35 @@ import org.springframework.test.web.servlet.MockMvc;
  * {@code cumplimiento} ({@code ConsumoDeLimitesPorHttp}) y la matriz negativa de autorizacion — un usuario final, otro
  * servicio y una sesion sin permisos reciben 403 y el caso de uso nunca se invoca; sin token, 401.
  */
-@PruebaWeb(ConsumoDeLimitesController.class)
-@MockitoBean(types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
+@PruebaWeb(
+        value = BilleteraController.class,
+        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
+@MockitoBean(
+        types = {
+            bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class,
+            bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor.class
+        })
+// Las dependencias de BilleteraController, las mismas que declara InversionesWebTest.
+@MockitoBean(
+        types = {
+            bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldo.class,
+            bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo.class,
+            bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo.class,
+            bo.aportaya.nucleofinanciero.aplicacion.ConsultarMovimientosBilletera.class,
+            bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.class,
+            bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.class,
+            bo.aportaya.nucleofinanciero.aplicacion.CU15EmitirExtracto.class,
+            bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad.class,
+            MovimientosDeLaBilletera.class,
+            bo.aportaya.nucleofinanciero.dominio.puertos.CotizadorDeComision.class,
+            bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor.class,
+            bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRetiros.class,
+            bo.aportaya.nucleofinanciero.aplicacion.CotizarOperacion.class,
+            bo.aportaya.nucleofinanciero.aplicacion.CuentaPropia.class,
+            bo.aportaya.nucleofinanciero.aplicacion.OrdenesExistentes.class,
+            QrDeLaBilletera.class
+        })
 class ConsumoDeLimitesWebTest {
 
     private static final UUID CUENTA = UUID.fromString("eeeeeeee-0000-4000-8000-000000000041");
@@ -54,7 +81,7 @@ class ConsumoDeLimitesWebTest {
                         List.of(new ConsultarConsumoDeLimites.Consumo(
                                 LIMITE, INICIO, INICIO.plusMonths(1), Dinero.de("4200.00", Moneda.BOB), 8)))));
 
-        mvc.perform(get("/consumos-de-limite/cuentas/{id}", CUENTA).with(Sesiones.como("SERVICIO_CUMPLIMIENTO")))
+        mvc.perform(get("/billetera/{id}/consumo-de-limites", CUENTA).with(Sesiones.como("SERVICIO_CUMPLIMIENTO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.cuentaId").value(CUENTA.toString()))
                 .andExpect(jsonPath("$.nivelDebidaDiligencia").value("ESTANDAR"))
@@ -71,7 +98,7 @@ class ConsumoDeLimitesWebTest {
                 .thenReturn(
                         Optional.of(new ConsultarConsumoDeLimites.Salida(CUENTA, "SIMPLIFICADA", INICIO, List.of())));
 
-        mvc.perform(get("/consumos-de-limite/cuentas/{id}", CUENTA).with(Sesiones.como("SERVICIO_CUMPLIMIENTO")))
+        mvc.perform(get("/billetera/{id}/consumo-de-limites", CUENTA).with(Sesiones.como("SERVICIO_CUMPLIMIENTO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.consumos").isEmpty());
     }
@@ -81,7 +108,7 @@ class ConsumoDeLimitesWebTest {
     void cuentaInexistente() throws Exception {
         when(consumos.ejecutar(eq(CUENTA), any())).thenReturn(Optional.empty());
 
-        mvc.perform(get("/consumos-de-limite/cuentas/{id}", CUENTA).with(Sesiones.como("SERVICIO_CUMPLIMIENTO")))
+        mvc.perform(get("/billetera/{id}/consumo-de-limites", CUENTA).with(Sesiones.como("SERVICIO_CUMPLIMIENTO")))
                 .andExpect(status().isNotFound());
     }
 
@@ -94,7 +121,7 @@ class ConsumoDeLimitesWebTest {
                 Sesiones.como("SERVICIO_ENTREGAS"),
                 Sesiones.como("CUMPLIMIENTO"),
                 Sesiones.sinPermisos())) {
-            mvc.perform(get("/consumos-de-limite/cuentas/{id}", CUENTA).with(sesion))
+            mvc.perform(get("/billetera/{id}/consumo-de-limites", CUENTA).with(sesion))
                     .andExpect(status().isForbidden());
         }
         verifyNoInteractions(consumos);
@@ -103,14 +130,15 @@ class ConsumoDeLimitesWebTest {
     @Test
     @DisplayName("401: sin token")
     void sinToken() throws Exception {
-        mvc.perform(get("/consumos-de-limite/cuentas/{id}", CUENTA)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/billetera/{id}/consumo-de-limites", CUENTA)).andExpect(status().isUnauthorized());
         verifyNoInteractions(consumos);
     }
 
     @Test
     @DisplayName("400: un identificador que no es UUID no llega al caso de uso")
     void idInvalido() throws Exception {
-        mvc.perform(get("/consumos-de-limite/cuentas/{id}", "no-es-uuid").with(Sesiones.como("SERVICIO_CUMPLIMIENTO")))
+        mvc.perform(get("/billetera/{id}/consumo-de-limites", "no-es-uuid")
+                        .with(Sesiones.como("SERVICIO_CUMPLIMIENTO")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(consumos);
     }

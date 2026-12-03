@@ -63,7 +63,7 @@ class ConsumoDeLimitesPorHttpTest {
             throws IOException {
         apagar();
         servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-        servidor.createContext("/consumos-de-limite/cuentas/" + CUENTA, intercambio -> {
+        servidor.createContext("/billetera/" + CUENTA + "/consumo-de-limites", intercambio -> {
             peticiones.incrementAndGet();
             autorizacion.set(intercambio.getRequestHeaders().getFirst("Authorization"));
             try {

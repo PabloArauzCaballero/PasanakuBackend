@@ -64,7 +64,7 @@ public class LibroContablePorHttp implements LibroContable {
 
     @Override
     public Optional<SaldosDelPeriodo> saldosDelPeriodo(UUID periodoId) {
-        return pedir(rest -> rest.get().uri("/libro-contable/periodos/{id}/saldos", periodoId))
+        return pedir(rest -> rest.get().uri("/contabilidad/periodos/{id}/saldos-del-libro", periodoId))
                 .flatMap(cuerpo -> leerSaldos(cuerpo, periodoId));
     }
 
@@ -74,7 +74,7 @@ public class LibroContablePorHttp implements LibroContable {
             return Optional.of(Map.of());
         }
         String ids = cuentaIds.stream().distinct().map(UUID::toString).collect(Collectors.joining(","));
-        return pedir(rest -> rest.get().uri(u -> u.path("/libro-contable/cuentas")
+        return pedir(rest -> rest.get().uri(u -> u.path("/contabilidad/cuentas-contables")
                         .queryParam("ids", ids)
                         .build()))
                 .flatMap(LibroContablePorHttp::leerCuentas);

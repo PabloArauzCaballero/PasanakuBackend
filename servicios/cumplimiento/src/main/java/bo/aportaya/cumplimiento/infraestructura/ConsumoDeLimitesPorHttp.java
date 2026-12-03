@@ -18,7 +18,7 @@ import org.springframework.web.client.RestClient;
 
 /**
  * El consumo de limites de una billetera, preguntado a {@code nucleo-financiero} por su contrato
- * ({@code GET /consumos-de-limite/cuentas/{cuentaId}}, H4.S5.M2) en vez de leer su base (regla 98.1.1).
+ * ({@code GET /billetera/{cuentaId}/consumo-de-limites}, H4.S5.M2) en vez de leer su base (regla 98.1.1).
  *
  * <p>Con la identidad de SERVICIO de cumplimiento ({@code SERVICIO_CUMPLIMIENTO}, ADR-024), nunca con el token de una
  * sesion (regla 98.6). Tiempo maximo y circuit breaker ({@link ClienteConCircuito}); sin reintento: la lectura se
@@ -67,7 +67,7 @@ public class ConsumoDeLimitesPorHttp implements ConsumoDeLimites {
         JsonNode cuerpo;
         try {
             cuerpo = cliente.ejecutar(rest -> rest.get()
-                    .uri("/consumos-de-limite/cuentas/{id}", cuentaBilleteraId)
+                    .uri("/billetera/{id}/consumo-de-limites", cuentaBilleteraId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
                     .retrieve()
                     .body(JsonNode.class));

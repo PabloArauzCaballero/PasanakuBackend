@@ -4,6 +4,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.LibroDelPeriodoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -35,17 +36,32 @@ public class ConsultarLibroDelPeriodo {
     public Saldos saldos(UUID periodoId, ContextoSesion ctx) {
         ReglasDeEjecucion.exigirServicio(ctx, SERVICIO_ERP, CodigoError.de(100, 8));
         return datos.conContexto(
-                ctx, dsl -> new Saldos(periodoId, libro.totales(dsl, periodoId), libro.saldos(dsl, periodoId)));
+                ctx,
+                dsl -> new Saldos(
+                        periodoId,
+                        libro.totales(dsl, periodoId).stream()
+                                .map(t -> new Total(t.moneda(), t.debe(), t.haber()))
+                                .toList(),
+                        libro.saldos(dsl, periodoId).stream()
+                                .map(x -> new Saldo(x.codigo(), x.tipo(), x.moneda(), x.saldo()))
+                                .toList()));
     }
 
     @Transactional(readOnly = true)
-    public List<LibroDelPeriodoRepositorio.Cuenta> cuentas(Collection<UUID> ids, ContextoSesion ctx) {
+    public List<Cuenta> cuentas(Collection<UUID> ids, ContextoSesion ctx) {
         ReglasDeEjecucion.exigirServicio(ctx, SERVICIO_ERP, CodigoError.de(100, 8));
-        return datos.conContexto(ctx, dsl -> libro.cuentas(dsl, ids));
+        return datos.conContexto(ctx, dsl -> libro.cuentas(dsl, ids).stream()
+                .map(c -> new Cuenta(c.id(), c.codigo(), c.esCuentaDeMovimiento()))
+                .toList());
     }
 
-    public record Saldos(
-            UUID periodoId,
-            List<LibroDelPeriodoRepositorio.Total> totales,
-            List<LibroDelPeriodoRepositorio.Saldo> saldos) {}
+    public record Saldos(UUID periodoId, List<Total> totales, List<Saldo> saldos) {}
+
+    /** Debe y haber del periodo en UNA moneda. */
+    public record Total(String moneda, BigDecimal debe, BigDecimal haber) {}
+
+    /** Saldo de una cuenta, con el signo de su naturaleza, en su moneda. */
+    public record Saldo(String codigo, String tipo, String moneda, BigDecimal saldo) {}
+
+    public record Cuenta(UUID id, String codigo, boolean esCuentaDeMovimiento) {}
 }

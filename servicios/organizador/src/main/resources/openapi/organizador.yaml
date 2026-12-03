@@ -624,7 +624,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaEjecucion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
-  /estado-de-organizadores/{organizadorId}:
+  /organizadores/{organizadorId}/estado:
     get:
       operationId: consultarEstadoDeOrganizador   # CU-110 / CU-112 de publicidad · lectura de servicio (H4.S5.M3, lote I)
       summary: Estado y usuario titular de un organizador, para otro servicio
@@ -632,9 +632,8 @@ paths:
         Lectura de SOLO servicio para `publicidad`, que antes leia `organizador.organizador` de esta base (regla
         98.1.1): CU-110 necesita saber si el organizador esta HABILITADO para darlo de alta como anunciante, y CU-112
         necesita su usuario titular para que nadie modere su propia pieza (R-PUB-05). Devuelve solo eso: id, usuario
-        titular y estado (respuesta minima, 96.5.3). Exige la identidad de servicio SERVICIO_PUBLICIDAD (ADR-024).
-        Prefijo FUERA de los reservados del gateway a proposito: es una ruta interna entre servicios, no se publica
-        (98.6.4). Aditiva: ningun consumidor existente cambia.
+        titular y estado (respuesta minima, 96.5.3). Exige la identidad de servicio SERVICIO_PUBLICIDAD (ADR-024):
+        un usuario final o backoffice recibe 403. Aditiva: ningun consumidor existente cambia.
       parameters:
         - name: organizadorId
           in: path

@@ -25,7 +25,20 @@ import org.springframework.test.web.servlet.MockMvc;
  * {@code OrganizadoresPorHttp} de publicidad y la matriz negativa (403 para el organizador, backoffice y otros
  * servicios; 401 sin token; el caso de uso no corre).
  */
-@PruebaWeb(EstadoDeOrganizadoresController.class)
+@PruebaWeb(OrganizadoresController.class)
+// Las dependencias de OrganizadoresController, las mismas que declara OrganizadoresControllerWebTest.
+@MockitoBean(
+        types = {
+            bo.aportaya.organizador.aplicacion.ConsultarHabilitacion.class,
+            bo.aportaya.organizador.aplicacion.CU90PostularOrganizador.class,
+            bo.aportaya.organizador.aplicacion.CU91FirmarContrato.class,
+            bo.aportaya.organizador.aplicacion.CU92EvaluarDesempeno.class,
+            bo.aportaya.organizador.aplicacion.CU93SancionarOrganizador.class,
+            bo.aportaya.organizador.aplicacion.ReclamosEnCurso.class,
+            bo.aportaya.organizador.aplicacion.CU90ResolverHabilitacion.class,
+            bo.aportaya.organizador.aplicacion.CU90ConsultarBandeja.class,
+            bo.aportaya.organizador.aplicacion.CU90HabilitacionBasica.class
+        })
 class EstadoDeOrganizadoresWebTest {
 
     private static final UUID ORGANIZADOR = UUID.fromString("b8000000-0000-4000-8000-0000000000a1");
@@ -43,7 +56,7 @@ class EstadoDeOrganizadoresWebTest {
         when(estados.ejecutar(eq(ORGANIZADOR), any()))
                 .thenReturn(Optional.of(new ConsultarEstadoDeOrganizador.Estado(ORGANIZADOR, USUARIO, "SUSPENDIDO")));
 
-        mvc.perform(get("/estado-de-organizadores/{id}", ORGANIZADOR).with(Sesiones.como("SERVICIO_PUBLICIDAD")))
+        mvc.perform(get("/organizadores/{id}/estado", ORGANIZADOR).with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.organizadorId").value(ORGANIZADOR.toString()))
                 .andExpect(jsonPath("$.usuarioId").value(USUARIO.toString()))
@@ -56,7 +69,7 @@ class EstadoDeOrganizadoresWebTest {
     void inexistente() throws Exception {
         when(estados.ejecutar(eq(ORGANIZADOR), any())).thenReturn(Optional.empty());
 
-        mvc.perform(get("/estado-de-organizadores/{id}", ORGANIZADOR).with(Sesiones.como("SERVICIO_PUBLICIDAD")))
+        mvc.perform(get("/organizadores/{id}/estado", ORGANIZADOR).with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isNotFound());
     }
 
@@ -69,7 +82,7 @@ class EstadoDeOrganizadoresWebTest {
                 Sesiones.como("ADMIN_PLATAFORMA"),
                 Sesiones.como("SERVICIO_GRUPOS"),
                 Sesiones.sinPermisos())) {
-            mvc.perform(get("/estado-de-organizadores/{id}", ORGANIZADOR).with(sesion))
+            mvc.perform(get("/organizadores/{id}/estado", ORGANIZADOR).with(sesion))
                     .andExpect(status().isForbidden());
         }
         verifyNoInteractions(estados);
@@ -78,8 +91,8 @@ class EstadoDeOrganizadoresWebTest {
     @Test
     @DisplayName("401: sin token; 400: id que no es UUID")
     void sinTokenYMalFormado() throws Exception {
-        mvc.perform(get("/estado-de-organizadores/{id}", ORGANIZADOR)).andExpect(status().isUnauthorized());
-        mvc.perform(get("/estado-de-organizadores/{id}", "no-es-uuid").with(Sesiones.como("SERVICIO_PUBLICIDAD")))
+        mvc.perform(get("/organizadores/{id}/estado", ORGANIZADOR)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/organizadores/{id}/estado", "no-es-uuid").with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(estados);
     }

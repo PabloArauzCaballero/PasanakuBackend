@@ -111,7 +111,7 @@ class LibroDelPeriodoRepositorioTest extends BaseDeBilletera {
         });
         assertThat(salida.saldos())
                 .extracting(
-                        LibroDelPeriodoRepositorio.Saldo::codigo, s -> s.saldo().toPlainString())
+                        ConsultarLibroDelPeriodo.Saldo::codigo, s -> s.saldo().toPlainString())
                 .containsExactlyInAnyOrder(
                         org.assertj.core.groups.Tuple.tuple(caja, "1750.50"),
                         org.assertj.core.groups.Tuple.tuple(aportes, "1750.50"));
@@ -134,7 +134,7 @@ class LibroDelPeriodoRepositorioTest extends BaseDeBilletera {
         var dos = transaccion.execute(t -> consulta.saldos(periodo, erp()));
         assertThat(dos.totales())
                 .extracting(
-                        LibroDelPeriodoRepositorio.Total::moneda, t -> t.debe().toPlainString())
+                        ConsultarLibroDelPeriodo.Total::moneda, t -> t.debe().toPlainString())
                 .containsExactly(
                         org.assertj.core.groups.Tuple.tuple("BOB", "700.00"),
                         org.assertj.core.groups.Tuple.tuple("USD", "100.00"));
@@ -160,8 +160,7 @@ class LibroDelPeriodoRepositorioTest extends BaseDeBilletera {
         var cuentas =
                 transaccion.execute(t -> consulta.cuentas(List.of(movimiento, sumarizadora, UUID.randomUUID()), erp()));
         assertThat(cuentas)
-                .extracting(
-                        LibroDelPeriodoRepositorio.Cuenta::id, LibroDelPeriodoRepositorio.Cuenta::esCuentaDeMovimiento)
+                .extracting(ConsultarLibroDelPeriodo.Cuenta::id, ConsultarLibroDelPeriodo.Cuenta::esCuentaDeMovimiento)
                 .containsExactlyInAnyOrder(
                         org.assertj.core.groups.Tuple.tuple(movimiento, true),
                         org.assertj.core.groups.Tuple.tuple(sumarizadora, false));

@@ -14,7 +14,7 @@ import org.springframework.web.client.RestClient;
 
 /**
  * El estado de un organizador preguntado a {@code organizador} por su contrato
- * ({@code GET /estado-de-organizadores/{organizadorId}}, H4.S5.M3) en vez de leer su base (regla 98.1.1).
+ * ({@code GET /organizadores/{organizadorId}/estado}, H4.S5.M3) en vez de leer su base (regla 98.1.1).
  *
  * <p>Con la identidad de SERVICIO de publicidad ({@code SERVICIO_PUBLICIDAD}, ADR-024), nunca con el token de la sesion
  * (regla 98.6): quien da de alta anunciantes o modera no tiene por que poder leer organizadores. Tiempo maximo y
@@ -64,7 +64,7 @@ public class OrganizadoresPorHttp implements Organizadores {
         JsonNode cuerpo;
         try {
             cuerpo = cliente.ejecutar(rest -> rest.get()
-                    .uri("/estado-de-organizadores/{id}", organizadorId)
+                    .uri("/organizadores/{id}/estado", organizadorId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
                     .retrieve()
                     .body(JsonNode.class));
