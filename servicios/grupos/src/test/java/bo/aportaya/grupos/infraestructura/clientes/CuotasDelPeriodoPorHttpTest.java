@@ -2,7 +2,6 @@ package bo.aportaya.grupos.infraestructura.clientes;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.grupos.dominio.puertos.CuotasDelPeriodo.Estado;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -74,22 +73,22 @@ class CuotasDelPeriodoPorHttpTest {
     }
 
     @Test
-    @DisplayName("Correcto: 200 con conteo positivo es «con cuotas», y se pregunta con el token de servicio de grupos")
+    @DisplayName("Correcto: 200 con un conteo devuelve ese conteo, y se pregunta con el token de servicio de grupos")
     void conCuotas() {
         estado = 200;
         cuerpo = "{\"periodoId\":\"" + PERIODO + "\",\"generadas\":3}";
 
-        assertThat(cliente().delPeriodo(PERIODO)).contains(Estado.CON_CUOTAS);
+        assertThat(cliente().generadas(PERIODO)).contains(3);
         assertThat(pedidos).containsExactly("/aportes/periodos/" + PERIODO + "/cuotas Bearer " + TOKEN_DE_SERVICIO);
     }
 
     @Test
-    @DisplayName("Correcto: 200 con cero es «sin cuotas»")
+    @DisplayName("Limite: 200 con cero devuelve cero (no se confunde con «sin respuesta»)")
     void sinCuotas() {
         estado = 200;
         cuerpo = "{\"periodoId\":\"" + PERIODO + "\",\"generadas\":0}";
 
-        assertThat(cliente().delPeriodo(PERIODO)).contains(Estado.SIN_CUOTAS);
+        assertThat(cliente().generadas(PERIODO)).contains(0);
     }
 
     @Test
@@ -97,25 +96,25 @@ class CuotasDelPeriodoPorHttpTest {
     void respuestasQueNoDicenNada() {
         estado = 200;
         cuerpo = "{\"periodoId\":\"" + UUID.randomUUID() + "\",\"generadas\":0}";
-        assertThat(cliente().delPeriodo(PERIODO)).isEmpty();
+        assertThat(cliente().generadas(PERIODO)).isEmpty();
         cuerpo = "{\"periodoId\":\"" + PERIODO + "\"}";
-        assertThat(cliente().delPeriodo(PERIODO)).isEmpty();
+        assertThat(cliente().generadas(PERIODO)).isEmpty();
         estado = 403;
         cuerpo = "{\"codigo\":\"AP-SEG-01\"}";
-        assertThat(cliente().delPeriodo(PERIODO)).isEmpty();
+        assertThat(cliente().generadas(PERIODO)).isEmpty();
         estado = 500;
         cuerpo = "{}";
-        assertThat(cliente().delPeriodo(PERIODO)).isEmpty();
+        assertThat(cliente().generadas(PERIODO)).isEmpty();
     }
 
     @Test
     @DisplayName("Limite: aportes tarda mas que el tiempo maximo, o grupos no tiene credencial de servicio: vacio")
     void limites() {
         demoraMs = 900;
-        assertThat(cliente().delPeriodo(PERIODO)).isEmpty();
+        assertThat(cliente().generadas(PERIODO)).isEmpty();
         demoraMs = 0;
         pedidos.clear();
-        assertThat(new CuotasDelPeriodoPorHttp(constructor, url, CredencialDeServicio.ninguna()).delPeriodo(PERIODO))
+        assertThat(new CuotasDelPeriodoPorHttp(constructor, url, CredencialDeServicio.ninguna()).generadas(PERIODO))
                 .isEmpty();
         assertThat(pedidos).isEmpty();
     }

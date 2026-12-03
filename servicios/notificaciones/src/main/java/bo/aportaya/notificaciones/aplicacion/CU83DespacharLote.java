@@ -69,8 +69,10 @@ public class CU83DespacharLote {
     private final int umbralDeSalud;
     private final java.time.Duration techoDeEspera;
     private final java.time.Duration reserva;
+    /** Paso 2: la llamada al proveedor, con su tiempo maximo. */
     private final LlamadaAlProveedor llamada;
-    private final ResultadoDelEnvio resultado;
+    /** Paso 3: marcar el resultado de un envio, dentro de su transaccion (y resolver su respaldo, R12-15). */
+    private final MarcadoDelEnvio marcado;
 
     private final TransactionTemplate transaccion;
     private final RespaldoAlResolver respaldo;
@@ -102,7 +104,7 @@ public class CU83DespacharLote {
                     + " positivo: si no, la reserva de un envio vence mientras el proveedor todavia lo procesa");
         }
         this.llamada = new LlamadaAlProveedor(adaptador, tiempoMaximoDelProveedor);
-        this.resultado = new ResultadoDelEnvio(envios, proveedores, outbox, techoDeEspera, respaldo);
+        this.marcado = new MarcadoDelEnvio(envios, proveedores, outbox, techoDeEspera, respaldo);
         this.transaccion = new TransactionTemplate(gestor);
         this.respaldo = respaldo;
     }
@@ -209,7 +211,7 @@ public class CU83DespacharLote {
                     intento,
                     ahora,
                     ctx,
-                    dsl -> resultado.aColaMuerta(dsl, item, null, "AGOTADOS_LOS_REINTENTOS", intento, ahora, ctx));
+                    dsl -> marcado.aColaMuerta(dsl, item, null, "AGOTADOS_LOS_REINTENTOS", intento, ahora, ctx));
         }
 
         // Quien ya fallo para este envio no se vuelve a intentar en la misma
@@ -228,11 +230,11 @@ public class CU83DespacharLote {
         String proveedor = elegido.get().codigo();
 
         // 2) Enviar, fuera de la base y con tiempo maximo.
-        AdaptadorMensajeria.Resultado acuse = llamada.enviar(proveedor, item);
+        AdaptadorMensajeria.Resultado acuse = llamada.enviarConTiempoMaximo(proveedor, item);
 
         // 3) Marcar, en la transaccion de ESTE envio.
         return registrar(
-                item, intento, ahora, ctx, dsl -> resultado.marcar(dsl, item, proveedor, acuse, intento, ahora, ctx));
+                item, intento, ahora, ctx, dsl -> marcado.marcar(dsl, item, proveedor, acuse, intento, ahora, ctx));
     }
 
     /**

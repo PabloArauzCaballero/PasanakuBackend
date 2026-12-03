@@ -1,0 +1,45 @@
+# P-22 · re-entrega REAL por Kafka del evento nucleo_financiero.transaccion_reversada (stack ciclo_central_stack.sh, 16/16 sanos)
+# mensaje original (cabeceras, clave y cuerpo, tal como estaban en el topico):
+occurred_at:2026-12-02T19:20:30.750031Z,,trace_id:77f29b56-ebdd-463b-b404-110de8d2d245,,event_id:314fcb79-27ef-4277-95c6-4dd943947b6f,,producer:nucleo_financiero,,correlation_id:77f29b56-ebdd-463b-b404-110de8d2d245,,type:nucleo_financiero.transaccion_reversada,,version:1,,spring_json_header_types:{"occurred_at":"java.lang.String","trace_id":"java.lang.String","event_id":"java.lang.String","producer":"java.lang.String","correlation_id":"java.lang.String","type":"java.lang.String","version":"java.lang.String"}|K|c1c7cbe2-5116-4024-83f1-ab3590c4fcc7|K|{"tipo": "ERROR_OPERATIVO", "monto": "100.00", "moneda": "BOB", "origenId": "7b4ac186-37ec-4a6f-9f9f-526028c04dc8", "origenTipo": "OBLIGACION_APORTE", "asientoContraId": "f0886fa7-35a0-40fa-a949-ff307483efb6", "transaccionReversoId": "6999f1da-1652-4168-b9f0-5d4c945ec8d9", "transaccionOriginalId": "a5a84631-90d4-4f5f-80db-4aa6213cc719"}
+
+# ESTADO ANTES (estado.sql):
+SELECT 'obligacion' AS que, estado, monto_pagado::text, version::text FROM aportes.obligacion_aporte WHERE id='7b4ac186-37ec-4a6f-9f9f-526028c04dc8'
+UNION ALL SELECT 'historial REVERSADO', count(*)::text, NULL, NULL FROM aportes.historial_estado_pago h JOIN aportes.pago p ON p.id=h.pago_id WHERE p.obligacion_id='7b4ac186-37ec-4a6f-9f9f-526028c04dc8' AND h.estado_nuevo='REVERSADO'
+UNION ALL SELECT 'consumidos '||consumidor, count(*)::text, NULL, NULL FROM aportes.evento_consumido WHERE consumidor LIKE 'aportes.transacciones-reversadas%' GROUP BY consumidor
+UNION ALL SELECT 'bitacora pago CAMBIO_ESTADO P-22', count(*)::text, NULL, NULL FROM comun.bitacora_evento WHERE motivo LIKE 'Reversa CU-14%';
+que | estado | monto_pagado | version
+obligacion | PENDIENTE | 0.00 | 2
+historial REVERSADO | 1 |  | 
+consumidos aportes.transacciones-reversadas | 1 |  | 
+consumidos aportes.transacciones-reversadas.original | 1 |  | 
+bitacora pago CAMBIO_ESTADO P-22 | 1 |  | 
+(5 rows)
+
+$ kafka-console-producer --topic aportaya.nucleo_financiero.transaccion_reversada --property parse.headers=true --property parse.key=true  < reentrega.txt   # 2 lineas: (a) mismo event_id 314fcb79… (b) mismo cuerpo con event_id 3aaeeb70…
+prod=0
+
+# log de aportes:
+2026-12-02 19:20:31.692 [kafka-2] INFO  b.a.a.c.ConsumidorDeTransaccionesReversadasKafka [app=aportes traza=sin-traza cu= usr=] - reverso 314fcb79-27ef-4277-95c6-4dd943947b6f (original a5a84631-90d4-4f5f-80db-4aa6213cc719) -> REVERTIDO
+2026-12-02 19:23:59.364 [kafka-2] INFO  b.a.a.c.ConsumidorDeTransaccionesReversadasKafka [app=aportes traza=sin-traza cu= usr=] - reverso 314fcb79-27ef-4277-95c6-4dd943947b6f (original a5a84631-90d4-4f5f-80db-4aa6213cc719) -> DUPLICADO
+2026-12-02 19:23:59.374 [kafka-2] INFO  b.a.a.c.ConsumidorDeTransaccionesReversadasKafka [app=aportes traza=sin-traza cu= usr=] - reverso 3aaeeb70-84ce-4eb1-85af-500ac743f7e9 (original a5a84631-90d4-4f5f-80db-4aa6213cc719) -> YA_REVERTIDO
+
+# ESTADO DESPUES:
+que | estado | monto_pagado | version
+obligacion | PENDIENTE | 0.00 | 2
+historial REVERSADO | 1 |  | 
+consumidos aportes.transacciones-reversadas | 2 |  | 
+consumidos aportes.transacciones-reversadas.original | 1 |  | 
+bitacora pago CAMBIO_ESTADO P-22 | 1 |  | 
+(5 rows)
+
+$ diff antes despues
+4c4
+< consumidos aportes.transacciones-reversadas | 1 |  | 
+---
+> consumidos aportes.transacciones-reversadas | 2 |  | 
+# unica diferencia: la marca por evento del (b) (esperada: cada event_id se marca). Cuota, pago, version, marca por original y bitacora: iguales.
+
+# mayor (nucleo_financiero), contra-asientos de la original a5a84631… tras la re-entrega:
+contra_asientos | debe | haber
+1 | 100.00 | 100.00
+(1 row)

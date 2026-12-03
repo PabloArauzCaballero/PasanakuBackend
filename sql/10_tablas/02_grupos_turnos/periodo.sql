@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS grupos.periodo (
   monto_objetivo                     NUMERIC(14,2) DEFAULT 0 NOT NULL,
   monto_recaudado                    NUMERIC(14,2) DEFAULT 0 NOT NULL,
   cupos_morosos                      SMALLINT NOT NULL,
+  cuotas_confirmadas                 SMALLINT,
+  cuotas_confirmadas_en              TIMESTAMPTZ,
   CONSTRAINT pk_periodo PRIMARY KEY (id),
   CONSTRAINT ck_periodo_estado CHECK (estado IN ('ABIERTO', 'CANCELADO', 'CERRADO', 'EN_GRACIA', 'LIQUIDADO', 'PROGRAMADO'))
 );

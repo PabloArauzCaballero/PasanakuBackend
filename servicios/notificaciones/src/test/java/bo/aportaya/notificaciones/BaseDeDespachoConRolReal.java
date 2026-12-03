@@ -30,17 +30,11 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /**
- * B-24 / R9-02 · CU-83 con un envio «veneno», con el rol de produccion y SIN transaccion de afuera: asi lo llama el
- * trabajo programado ({@code DespachoDeLaCola}).
- *
- * <p>El veneno es un envio cuyo registro no se puede escribir (un disparador de prueba rechaza cualquier UPDATE de su
- * fila en {@code envio_notificacion}): representa cualquier error al marcar. Antes, ese envio deshacia el lote entero
- * —tambien el contador y la cola muerta— y cada lote volvia a mandar los mensajes ya aceptados, sin fin.
- *
- * <p>Base comun de {@link CU83VenenoRolRealTest} y {@link CU83ReplicasRolRealTest}: se partio la clase original (fusion
- * con nice-mayer, 2026-12-02) por el tope de 300 lineas del barrido, sin quitar ni cambiar ninguna prueba.
+ * El armado de las pruebas de CU-83 con el rol de produccion y SIN transaccion de afuera, como lo llama el trabajo
+ * programado ({@code DespachoDeLaCola}): un despacho por conexion con {@code SET ROLE svc_notificaciones}, un
+ * proveedor que anota lo que recibio, la cola armada a mano y el envio «veneno» (ver {@link CU83VenenoRolRealTest}).
  */
-abstract class BaseDeVenenoRolReal extends BaseDeNotificaciones {
+abstract class BaseDeDespachoConRolReal extends BaseDeNotificaciones {
 
     protected static final BigDecimal GRATIS = new BigDecimal("0.00");
 
@@ -51,10 +45,10 @@ abstract class BaseDeVenenoRolReal extends BaseDeNotificaciones {
 
     protected CU83DespacharLote despacho;
     protected final SimpleMeterRegistry metricas = new SimpleMeterRegistry();
-    protected final List<String> disparadores = new ArrayList<>();
+    private final List<String> disparadores = new ArrayList<>();
 
     /** Cada conexion nueva entra ya con el rol del servicio: no hay transaccion de afuera donde hacer SET LOCAL. */
-    protected static DataSource comoServicio() {
+    private static DataSource comoServicio() {
         var c = BaseDePrueba.contenedor();
         return new DelegatingDataSource(new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword())) {
             @Override
@@ -187,5 +181,14 @@ abstract class BaseDeVenenoRolReal extends BaseDeNotificaciones {
 
     protected long vecesQueSalio(UUID envio) {
         return recibidos.stream().filter(r -> r.startsWith(envio + "|")).count();
+    }
+
+    /** La latencia del proveedor simulado: no es una espera de la prueba, es lo que tarda el doble. */
+    protected static void dormir(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

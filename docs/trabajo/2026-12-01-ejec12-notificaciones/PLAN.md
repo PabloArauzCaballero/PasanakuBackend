@@ -298,6 +298,24 @@ merge inverso (esta rama sobre nice-mayer) no tiene conflictos y la regresión q
 | H10.S2.M3 | Réplica de CI | «FALLOS: ninguno» | `scripts/ci_pasos.sh` | HECHO (`evidencia/H10-S2-M3-ci-pasos.txt`: 15/15 exit 0, «FALLOS: ninguno») |
 | H10.S2.M4 | Esquema ×2 sin deriva | 2.ª corrida sin cambios, deriva 0 | `psql -f sql/aplicar.sql` dos veces | HECHO (`evidencia/H10-S2-M4-esquema-x2.txt`: exit 0 ×2, 463 tablas) |
 
+## H11 — 2.º merge de `origin/claude/nice-mayer-29szbv` (EJEC-8 aportes + CIERRE-T1) y B-58 contra el productor real — EJEC-12 relevo f, nube 2026-12-03
+**CA:** Dado que nice-mayer avanzó (EJEC-8 apertura de periodos/aportes, partición de barrido `5109a2b59`, CIERRE-T1), cuando
+se fusiona otra vez DENTRO de esta rama (sin rebase) conservando ambos lados (en `docs/trabajo/2026-12-01-mvp-ciclo-central/*`
+gana nice-mayer), entonces compila, el merge inverso entra limpio en nice-mayer, y el consumidor de notificaciones acepta el
+payload REAL que emite aportes (no el doble). **DoD:** merge empujado sin force; prueba de contrato contra el emisor real con
+salida pegada; regresión `--rerun-tasks` de notificaciones + comun-mensajeria; ColaMuerta ×5; `ci_pasos.sh` 15/15; esquema ×2;
+`git merge-tree` exit 0. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H11.S1.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv`; 4 conflictos de CU-83 (dos particiones paralelas del barrido: la mía de H10.S1.M3 y la de nice-mayer `5109a2b59`). Se adopta la estructura de nice-mayer (`LlamadaAlProveedor.enviarConTiempoMaximo`, `MarcadoDelEnvio`, `BaseDeDespachoConRolReal`, `CU83ReservaRolRealTest`) y se re-aplica R12-15 (`RespaldoAlResolver`); se borran mis duplicados (`ResultadoDelEnvio`, `BaseDeVenenoRolReal`, `CU83ReplicasRolRealTest`) tras comprobar que los 6 casos son los mismos | 0 marcadores; compila; spotless | `grep` marcadores + `./gradlew :servicios:notificaciones:spotlessCheck compileJava compileTestJava` exit 0 | HECHO (`evidencia/H11-S1-M1-merge-y-compilacion.txt`: 0 marcadores, BUILD SUCCESSFUL) |
+| H11.S1.M2 | Merge inverso simulado sobre la punta actual de nice-mayer | 0 conflictos | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` exit 0 | TODO |
+| H11.S2.M1 | B-58: el consumidor de notificaciones lee el `aportes.aporte_cobrado` que construye el código REAL de aportes (EJEC-8), no el ejemplo del pacto | el payload real (con `grupoNombre`/`periodoNumero`) se acepta y produce el rótulo; un real v1 sin rótulo no se avisa | prueba dirigida, salida pegada | TODO |
+| H11.S3.M1 | Regresión notificaciones + comun-mensajeria (10 corredores, `--rerun-tasks`) | 0 fallos salvo D-15 (DECISION_REQUIRED, sin debilitar) | `./gradlew {…}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue` | TODO |
+| H11.S3.M2 | `ColaMuertaSinAutoCreateKafkaTest` ×5 `--rerun-tasks` | 5/5 | bucle | TODO |
+| H11.S3.M3 | `ci_pasos.sh` | 15/15 «FALLOS: ninguno» | `bash ci_pasos.sh` | TODO |
+| H11.S3.M4 | Esquema ×2 | exit 0 ×2 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | HECHO (`evidencia/H11-S3-M4-esquema-x2.txt`: exit 0 ×2, 463 tablas) |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

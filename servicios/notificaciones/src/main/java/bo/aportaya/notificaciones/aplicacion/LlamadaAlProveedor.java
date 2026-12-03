@@ -11,9 +11,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * CU-83 paso 2: la llamada al proveedor, cortada a {@code tiempoMaximoDelProveedor} (R9-09). Lo que no contesta a
- * tiempo, o revienta, cuenta como no aceptado: se reprograma con la MISMA clave, y si el proveedor si lo habia aceptado,
- * lo reconoce. Separada de {@link CU83DespacharLote} sin cambiar comportamiento (tope de 300 lineas del barrido).
+ * CU-83, paso 2: la llamada al proveedor, FUERA de toda transaccion de la base y cortada a
+ * {@code tiempoMaximoDelProveedor} (R9-09). Pieza de {@link CU83DespacharLote}, no un bean.
  */
 final class LlamadaAlProveedor {
 
@@ -28,7 +27,11 @@ final class LlamadaAlProveedor {
         this.tiempoMaximoDelProveedor = tiempoMaximoDelProveedor;
     }
 
-    AdaptadorMensajeria.Resultado enviar(String proveedor, EnCola item) {
+    /**
+     * La llamada al proveedor, cortada a {@code tiempoMaximoDelProveedor}. Lo que no contesta a tiempo, o revienta,
+     * cuenta como no aceptado: se reprograma con la MISMA clave, y si el proveedor si lo habia aceptado, lo reconoce.
+     */
+    AdaptadorMensajeria.Resultado enviarConTiempoMaximo(String proveedor, EnCola item) {
         CompletableFuture<AdaptadorMensajeria.Resultado> llamada = CompletableFuture.supplyAsync(
                 () -> adaptador.enviar(
                         proveedor, item.canal(), item.destinatario(), item.envioId(), item.claveIdempotencia()),
