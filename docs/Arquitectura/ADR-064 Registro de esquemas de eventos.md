@@ -1,0 +1,99 @@
+---
+tags:
+  - arquitectura
+  - adr
+  - mensajeria
+  - kafka
+  - contratos
+titulo: "ADR-064 — Registro de esquemas de los eventos: Confluent Schema Registry 7.7.1, JSON Schema, BACKWARD por subject"
+estado: propuesta
+fecha: 2026-12-03
+---
+
+# ADR-064 — Registro de esquemas de los eventos de dominio
+
+> Los eventos que el relevo del outbox publica en `aportaya.<tipo>` tienen su esquema **versionado** en un registro,
+> con compatibilidad **BACKWARD por subject**. El registro es `confluentinc/cp-schema-registry:7.7.1`, la misma
+> línea de plataforma que el broker (`cp-kafka:7.7.1`). Los esquemas son **JSON Schema** extraídos del código
+> (`contratos/esquemas-eventos/`), nunca escritos a mano.
+
+> **Constancia (veraz).** Redactado por el ejecutor del lote G (H5.S1 del trabajo
+> [`2026-12-02-kong-capturas-microservicios`](../trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/G.md)).
+> **Pendiente de la confirmación de Pablo** en el PR `[kong-G]`: la elección de registro tiene una ambigüedad de
+> licencia registrada abajo. Número 064 para no chocar con 060 (reservado por el lote B) ni 061–063 (lote D).
+
+## Contexto
+
+- El cuerpo de cada mensaje es `evento_dominio.payload`, el JSON de `EventoDominio.carga` (un `Map<String,Object>`)
+  serializado por Jackson (`plataforma/comun-mensajeria/.../Outbox.java:59` y `:70`). No hay clases de payload: el
+  contrato real está en los `Map.of(...)` de cada emisión.
+- El inventario del broker real (`inventario/kafka.md`, H5.S1.M1) da 334 tópicos `aportaya.*`: 282 de negocio y 52
+  colas muertas.
+- Ya existen pactos dirigidos por el consumidor en `contratos/pactos/` (24): describen lo que cada consumidor exige,
+  no el esquema completo del productor. El registro no los reemplaza; los complementa del lado productor.
+
+## Decisión
+
+1. **Registro**: `confluentinc/cp-schema-registry:7.7.1`, servicio `schema-registry` en
+   `despliegue/compose/base.yml` (perfil `esquemas` y `todo`, sin puerto publicado, ADR-025) y bloque
+   `mensajeria.schema_registry` en `despliegue/infra.yml` para qa/prod (2 réplicas, `_schemas` con RF 3).
+2. **Formato**: JSON Schema draft-07 (`schemaType: JSON`), porque el cuerpo ya es JSON y cambiarlo a Avro/Protobuf
+   tocaría `comun-mensajeria` y los 15 servicios (fuera de alcance, y de EJEC-12).
+3. **Subject**: `aportaya.<tipo>-value` (TopicNameStrategy, el default del serializador).
+4. **Compatibilidad**: `BACKWARD` fijada **en cada subject** (`PUT /config/<subject>`), además del global.
+5. **Fuente de verdad**: el código. `scripts/registrar_esquemas.py extraer` arma un esquema por cada tipo cuyo payload
+   es un `Map.of(...)` literal: claves = `properties` y `required` (`Map.of` no admite nulos: la clave siempre está);
+   tipo solo si el código lo dice sin ambigüedad (`toString()`, `name()`, `String.valueOf`, literal); el resto queda
+   sin restricción de tipo; `additionalProperties: false`. `extraer --verificar` detecta deriva código ↔ esquemas.
+   Los tipos sin payload estable (49 hoy) **no** se registran: quedan como hallazgo
+   (`evidencia/H5.S1.M2-sin-payload-estable.txt`).
+6. **Fuera del registro**: `aportaya.identidad.revocacion` (no pasa por el outbox, GU-15) y las `.DLT` (copian el
+   mensaje original con cabeceras de error).
+
+### Qué significa BACKWARD con modelo cerrado (verificado contra el registro real)
+
+| Cambio | Resultado | Evidencia |
+|---|---|---|
+| Mismo esquema | compatible, mismo id | `evidencia/H5.S1.M2.txt` nivel correcto |
+| Campo **opcional** nuevo | compatible → versión 2 | nivel límite |
+| Campo obligatorio quitado | **409** `PROPERTY_REMOVED_FROM_CLOSED_CONTENT_MODEL` | nivel inválido a |
+| Tipo cambiado | **409** `TYPE_CHANGED` | nivel inválido b |
+
+Consecuencia operativa: quitar un campo de un evento exige primero dejar de leerlo en los consumidores y luego un
+subject nuevo o un cambio de compatibilidad registrado (expandir → migrar → contraer, regla 97.3.5).
+
+## Alternativas consideradas
+
+| Opción | Licencia | Por qué no (por ahora) |
+|---|---|---|
+| **Karapace 6.2.4** (`ghcr.io/aiven-open/karapace`) | Apache-2.0 (verificado en `LICENSE` del tag) | Es la opción **open source** estricta y es compatible con la API de Confluent en `:8081`. No se pudo **ejecutar** en la sesión del ejecutor: los blobs de `ghcr.io` están bloqueados por la red de la sesión y la construcción desde la fuente exigía rodear ese bloqueo. Sin ejecutarla no se adopta (regla 00 §1.3). Es el reemplazo directo si Pablo descarta la licencia de Confluent: mismo endpoint, mismos subjects; hay que repetir los tres niveles contra ella. |
+| Apicurio Registry | Apache-2.0 | API compatible bajo `/apis/ccompat/v7`, no en `/subjects`; más pieza de la necesaria. |
+| Sin registro (solo pactos) | — | Los pactos cubren al consumidor que existe; no detienen un cambio incompatible del productor antes del deploy. |
+
+## Licencia — ambigüedad registrada
+
+El registro de Confluent se distribuye bajo **Confluent Community License 1.0** (texto en la imagen:
+`/usr/share/doc/schema-registry/LICENSE-ConfluentCommunity`; README del tag v7.7.1: «licensed under the Confluent
+Community License, except for the client-* and avro-* libs»). Permite usarlo y modificarlo; excluye ofrecerlo como
+SaaS que compita con Confluent («Excluded Purpose», §1). **No es una licencia OSI.** El lote pedía «open source» y a
+la vez nombraba esta opción: se registra como ambigüedad para **Pablo**. Supuesto tomado: el uso interno de AportaYa
+no cae en el «Excluded Purpose». Si no se acepta, se cambia a Karapace (fila de arriba).
+
+## Fuentes (versión fijada)
+
+- Fuente: https://github.com/confluentinc/schema-registry/tree/v7.7.1 (commit `5aa20fa51e27`, 2024-09-06):
+  `core/src/main/java/io/confluent/kafka/schemaregistry/rest/SchemaRegistryConfig.java` (`host.name`,
+  `kafkastore.bootstrap.servers`, `kafkastore.topic`, `kafkastore.topic.replication.factor` default 3,
+  `schema.compatibility.level` default `backward`, `leader.eligibility`).
+- Mapeo de variables: `/etc/confluent/docker/configure` y `schema-registry.properties.template` dentro de la imagen
+  (`env_to_props('SCHEMA_REGISTRY_', '')`, exige `SCHEMA_REGISTRY_HOST_NAME` y bootstrap).
+- `docs.confluent.io` no fue alcanzable desde la sesión del ejecutor; la verificación se hizo contra la fuente y la
+  imagen. Karapace: https://github.com/Aiven-Open/karapace/tree/6.2.4 (README, `container/compose.yml`).
+- `Map.of` sin nulos: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#unmodifiable
+
+## Disparadores de revisión
+
+- Pablo no acepta la Confluent Community License → Karapace.
+- Un servicio empieza a serializar con el serializador de Confluent (validación en el productor) → revisar subject
+  strategy y el `version: "1"` fijo del envelope (`EnvelopeDeEvento.java:44`).
+- Los 49 tipos sin payload estable pasan a `Map.of` literal o a records → se registran solos en la próxima corrida.
