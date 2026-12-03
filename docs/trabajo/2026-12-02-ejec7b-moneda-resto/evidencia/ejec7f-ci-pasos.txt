@@ -1,17 +1,17 @@
-HEAD 09519b9ac
+HEAD c66f371d5
 $ bash docs/trabajo/2026-12-02-pre-pr/evidencia/ci_pasos.sh
 === 5 · generar_ddl.py deja diff vacio
 $ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/
 Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
 Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
-sql/ generado: 363 tablas · 727 claves foráneas · 832 índices · 578 CHECK
+sql/ generado: 366 tablas · 735 claves foráneas · 842 índices · 580 CHECK
 Sin pendientes a nivel de datos.
 exit=0
 
 === 6 · verificar_boveda.py
 $ python3 scripts/verificar_boveda.py
   OK    · ninguna cifra desfasada en los planes 
-          cifras vigentes: 116 casos de uso · 363 tablas · 341 entidades · 204 restricciones · 57 ADR
+          cifras vigentes: 116 casos de uso · 366 tablas · 341 entidades · 206 restricciones · 57 ADR
 
 TODO OK
 exit=0
@@ -19,9 +19,9 @@ exit=0
 === 6b · verificar_seguridad.py
 $ python3 scripts/verificar_seguridad.py
   AVISO · servicios/inversiones/src/main/java/bo/aportaya/inversiones/infraestructura/Sql.java:20 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
-  (1217 archivos revisados; 0 bloquean, 6 son aviso)
+  (1254 archivos revisados; 0 bloquean, 10 son aviso)
 
-TODO OK · 7 aviso(s)
+TODO OK · 11 aviso(s)
 exit=0
 
 === 6c · verificar_carriles.py
@@ -49,16 +49,16 @@ exit=0
 
 === 6i · verificar_narrativas + catalogo de datos al dia
 $ python3 -I scripts/verificar_narrativas.py && python3 -I scripts/test_catalogo_de_datos.py && python3 -I scripts/catalogo_de_datos.py --escribir && git diff --exit-code -- docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
-Ran 13 tests in 0.161s
+Ran 13 tests in 0.146s
 
 OK
-413 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+416 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
 exit=0
 
 === 6f · verificar_pruebas_web.py
 $ python3 scripts/verificar_pruebas_web.py
 controladores: 44 · con matriz propia: 44 · en deuda: 0
-operaciones con el estado HTTP fuera de su contrato: 25
+operaciones con el estado HTTP fuera de su contrato: 23
 servicios con sabana de seguridad: 15
 La capa web esta cubierta segun ADR-043.
 exit=0
@@ -89,10 +89,10 @@ exit=0
 
 === contratos · Postman sin divergencia
 $ python3 scripts/generar_postman.py && git diff --exit-code -- postman/
-
 AVISO · operaciones sin @Permiso hallado en el codigo:
   identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
   cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite
+  nucleo-financiero: consultarRetiro
 exit=0
 
 === contratos · Catalogo de operaciones sin divergencia
@@ -101,7 +101,7 @@ exit=0
 
 === workflow boveda-y-esquema · inventario_endpoints --check
 $ python3 scripts/inventario_endpoints.py --check
-endpoints relevados: 398 · hallazgos: 0
+endpoints relevados: 406 · hallazgos: 0
 El inventario esta alineado: todo lo implementado tiene contrato y viceversa.
 exit=0
 
