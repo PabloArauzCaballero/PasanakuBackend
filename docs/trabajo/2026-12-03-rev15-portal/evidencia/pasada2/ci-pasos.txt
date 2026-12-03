@@ -1,0 +1,114 @@
+=== 5 · generar_ddl.py deja diff vacio
+$ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /tmp/claude-0/wt/scripts/metadata_enriquecida.json
+sql/ generado: 363 tablas · 729 claves foráneas · 832 índices · 579 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+
+=== 6 · verificar_boveda.py
+$ python3 scripts/verificar_boveda.py
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 115 casos de uso · 363 tablas · 341 entidades · 202 restricciones · 56 ADR
+
+TODO OK
+exit=0
+
+=== 6b · verificar_seguridad.py
+$ python3 scripts/verificar_seguridad.py
+  AVISO · servicios/inversiones/src/main/java/bo/aportaya/inversiones/infraestructura/Sql.java:20 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  (1170 archivos revisados; 0 bloquean, 6 son aviso)
+
+TODO OK · 7 aviso(s)
+exit=0
+
+=== 6c · verificar_carriles.py
+$ python3 scripts/verificar_carriles.py
+
+AVISO · tramos con un puesto cargando 4x o más que otro: T5 4x, T7 4x. Se corrige moviendo una deuda declarada, no partiendo un carril (planes/19 §11)
+AVISO · servicio sin ficha de carril: inversiones — M18 Inversion no tiene ficha en planes/18 ni en planes/21; dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)
+TODO OK (con avisos)
+exit=0
+
+=== 6g · verificar_maqueta.py
+$ python3 scripts/verificar_maqueta.py
+=== 4 · SIN RESTOS DEL STACK ANTERIOR ===
+  OK    · ningún plan de frontend nombra el stack anterior fuera de la transición 
+
+TODO OK
+exit=0
+
+=== 6d · verificar_criterios.py
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 110
+pendientes de implementar (5): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero)
+Sin divergencias entre la boveda y el codigo.
+exit=0
+
+=== 6i · verificar_narrativas + catalogo de datos al dia
+$ python3 -I scripts/verificar_narrativas.py && python3 -I scripts/test_catalogo_de_datos.py && python3 -I scripts/catalogo_de_datos.py --escribir && git diff --exit-code -- docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+Ran 13 tests in 0.152s
+
+OK
+413 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+exit=0
+
+=== 6f · verificar_pruebas_web.py
+$ python3 scripts/verificar_pruebas_web.py
+controladores: 45 · con matriz propia: 45 · en deuda: 0
+operaciones con el estado HTTP fuera de su contrato: 25
+servicios con sabana de seguridad: 15
+La capa web esta cubierta segun ADR-043.
+exit=0
+
+=== 6j · validar_flujos.py
+$ python3 scripts/validar_flujos.py
+  OK    · recarga-y-retiro.yaml: 6 pasos, 3 validos, 5 limite, 6 invalidos
+  AVISO · recarga-y-retiro.yaml: paso `instruir-pago` SIN CABLEAR — H8-01 · Ningún trabajo, endpoint ni consumidor llama a RetirosConProveedor.despachar ni a CU11RetirarSaldo.instruirPago en producción; el evento nucleo_financiero.retiro_autorizado se publica y nadie lo consume. Una orden AUTORIZADA queda retenida sin instruirse. Decisión tomada (P-09, ADR-055 E9): instrucción automática con controles; falta el código (F3.S5.M2).
+
+Sin fallas.
+exit=0
+
+=== 6e · generar_k8s.py
+$ python3 scripts/generar_k8s.py
+qa    → despliegue/k8s/generado/qa: 15 servicios · 30 procesos en reposo · 82 en el pico
+prod  → despliegue/k8s/generado/prod: 15 servicios · 43 procesos en reposo · 82 en el pico
+conexiones en el pico: 700 de 1000 que acepta PgBouncer
+total: 36 archivos generados · reglas de ADR-037 verificadas
+exit=0
+
+=== 6h · limites Compose
+$ python3 scripts/generar_compose.py --coolify && python3 scripts/auditoria/verificar_limites_compose.py && git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/
+  front backoffice -> despliegue/coolify/backoffice.yml
+  front web -> despliegue/coolify/web.yml
+  front movil -> despliegue/coolify/movil.yml
+Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
+exit=0
+
+=== contratos · Postman sin divergencia
+$ python3 scripts/generar_postman.py && git diff --exit-code -- postman/
+
+AVISO · operaciones sin @Permiso hallado en el codigo:
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite
+exit=0
+
+=== contratos · Catalogo de operaciones sin divergencia
+$ python3 scripts/generar_catalogo_operaciones.py > /dev/null && git diff --exit-code --stat -- servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+exit=0
+
+=== workflow boveda-y-esquema · inventario_endpoints --check
+$ python3 scripts/inventario_endpoints.py --check
+endpoints relevados: 399 · hallazgos: 0
+El inventario esta alineado: todo lo implementado tiene contrato y viceversa.
+exit=0
+
+=== workflow boveda-y-esquema · verificar_contratos_limites
+$ python3 scripts/verificar_contratos_limites.py
+  - transparencia · openapi/*.yaml#/components/schemas/Medicion/valorNormalizado: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/valor: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/umbral: sin limite (`maxLength`/`maximum`/`maxItems`)
+Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+exit=0
+
+FALLOS: ninguno

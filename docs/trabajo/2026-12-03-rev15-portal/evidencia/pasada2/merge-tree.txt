@@ -1,0 +1,5 @@
+git merge-tree --write-tree 02a607498 f1c206a595fe7b9c544e0d0cd044b3026f4f98db
+71cba0fff033271030f8307098ba78fb5831c888
+exit=0
+commits de nice-mayer que faltan en la rama: 1 (f1c206a59 docs(trabajo): CIERRE-T1 evidencia job pruebas (6/6 exit 0, conteos y dirigidos))
+merge 21c4a9f8a (padres bd92f6fe6 + b5d216f85): archivos que difieren de nice-mayer y que EJEC-15 no tocaba desde la base 8a1a6ba4f = 0; archivos tocados por ambos lados = 0
