@@ -94,6 +94,16 @@
 | H3.S2.M3 | Integración 24: `origin/claude/mvp-ejec7-importe-con-moneda` (REV-7 FAIL solo R7-35 = orden; va después de EJEC-11) + R7-31 demostrado cerrado en el árbol integrado | conflictos resueltos (generado regenerado, CU14 con R7-18 y R7-27) · productor garantía y consumidor grupos verdes sobre el mismo payload con y sin `montoQueLaLevanta` | `evidencia/integracion-24-NO-integrada.txt` | DESCARTADO en esta pasada (consigna INTEG-T2b: rama en rojo no se empuja). Rojo: nucleo-financiero no compila (`import java.util.Map` perdido en el merge de CU14ReversarTransaccion), testBarrido 300 líneas en 10 archivos de EJEC-7 en 5 servicios, spotless tarifas. R7-31 SÍ demostrado cerrado en el árbol integrado (productor 6/6, consumidor 7/7, mismo payload). Destraba: relevo de EJEC-7 sobre nice-mayer |
 | H3.S2.M4 | Integración 25: `origin/claude/mvp-ejec10-entregas-stepup` (REV-10 10.ª pasada PASS) | merge y gates verdes | `evidencia/integracion-25-NO-integrada.txt` | DESCARTADO en esta pasada (consigna INTEG-T2b: rama en rojo no se empuja). Todo verde salvo `yarn test:front` de simulado: ejemplo `entregas/consultarEntrega` con uuid inválido por bug de `uuidDe` (`hex(h1 ^ h2)` sin `>>> 0`) en packages/simulado/src/muestra.ts. Destraba: relevo de EJEC-10 o dueño de simulado |
 
+### H3.S3 — INTEG-T2c: integración de la cola de tanda 2 en nice-mayer (2026-12-03)
+**CA:** Dado `claude/nice-mayer-29szbv` @ `53d7c5f6b` y la cola `origin/claude/mvp-integ-cola:COLA.md`, cuando se integra cada `LISTA <rama> <sha>` en orden con `merge --no-ff`, entonces solo se empuja la que deja en verde ci_pasos 15/15, esquema ×2 + semillas ×2 + humo, spotlessCheck/check/testBarrido, regresión `--rerun-tasks` de los proyectos tocados, `yarn lint`, `yarn typecheck` y `yarn test:front` completo.
+**DoD:** `evidencia/integracion-<n>-*.txt` por integración (n = 26…), push sin force tras cada una verde; las rojas con `integracion-<n>-NO-integrada.txt`.
+**Estado:** EN CURSO — bucle sobre la cola hasta `FIN` o 5 h
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S3.M1 | Integración 26: `origin/claude/mvp-ejec12-notificaciones` @ 75a5d4429 (cola) | merge y gates verdes, push | `evidencia/integracion-26-*.txt` (sin conflictos; ci-pasos 15/15; esquema-x2 VERDE; gradle-codigo exit 0 ×3; regresión notificaciones+comun-mensajeria/web/dominio 564/0; front 9/9 exit 0) → `df6e9a058` | HECHO |
+| H3.S3.M2 | Integración 27: `origin/claude/mvp-ejec7-importe-con-moneda` @ 872c7211c (cola; INTEG-T2d) | merge y gates verdes, push | `evidencia/integracion-27-NO-integrada.txt` | DESCARTADO en esta pasada (consigna: rama en rojo reproducible no se empuja). Verdes: ci-pasos 15/15, esquema-x2, gradle-codigo, regresión 7 servicios 2414/0, lint. Rojo: `yarn typecheck` (apps/movil no compila contra el cliente Dart regenerado: `RestriccionVigente` garantía 1.5.0 exige `moneda`/`porMoneda`) y `yarn test:front` (simulado: 11/395 ejemplos sin `moneda`). Destraba: relevo de EJEC-7 que actualice movil y los 11 ejemplos |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

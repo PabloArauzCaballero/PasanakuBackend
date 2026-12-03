@@ -140,6 +140,20 @@ Entonces queda pospuesto para el día siguiente
 Dado el mismo trabajo diario ejecutado dos veces
 Cuando corre la segunda vez
 Entonces no se duplica ningún envío
+
+# Recordatorios sin evento «cuota generada» (D-16): un trabajo diario consulta a aportes las obligaciones abiertas y a
+# grupos el titular, y aplica esta misma escalera.
+Dado una escalera de recordatorios de menos tres, cero y más dos días y obligaciones que vencen en tres días, hoy, hace dos días y mañana
+Cuando el trabajo corre dos veces el mismo día
+Entonces salen APORTE_POR_VENCER, APORTE_POR_VENCER y APORTE_VENCIDO una sola vez y nada para mañana
+
+Dado que no hay escalera de recordatorios activa
+Cuando corre el trabajo
+Entonces no se le pregunta nada a aportes y no sale ningún aviso
+
+Dado ciento treinta obligaciones abiertas que hoy no tocan ningún escalón
+Cuando corre el trabajo
+Entonces se revisan todas en páginas de sesenta y no sale ningún aviso
 ```
 
 ## Ver también

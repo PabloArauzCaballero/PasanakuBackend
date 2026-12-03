@@ -31,12 +31,11 @@ public final class Outbox {
     public void emitir(DSLContext dsl, EventoDominio evento) {
         java.util.Map<String, Object> metadatos = new java.util.HashMap<>();
         metadatos.put("tema", evento.tema());
-        String trazaId = org.slf4j.MDC.get("trazaId");
-        if (trazaId != null && !trazaId.isBlank() && !"sin-traza".equals(trazaId)) {
-            metadatos.put("trace_id", trazaId);
-        } else {
-            metadatos.put("trace_id", evento.correlationId().toString());
-        }
+        // R12-03: solo una traza valida (Traza.canonico) se persiste y se reenvia; si no, la del correlation_id.
+        metadatos.put(
+                "trace_id",
+                bo.aportaya.plataforma.dominio.Traza.canonico(org.slf4j.MDC.get("trazaId"))
+                        .orElse(evento.correlationId().toString()));
 
         dsl.insertInto(DSL.table(DSL.name(esquema, "evento_dominio")))
                 .columns(

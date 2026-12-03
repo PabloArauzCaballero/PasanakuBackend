@@ -1,0 +1,28 @@
+H14.S1.M1 · prueba dirigida ROJA con el código previo (fcb6d6b0d) — nube 2026-12-03 (relevo i). PostgreSQL 16 real (Testcontainers, imagen de mirror.gcr.io), rol svc_notificaciones, catálogo real (cadena PUSH>CORREO). Datos sintéticos.
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80CadenaDeRespaldoD16Test*" --rerun-tasks
+exit=1
+CU80CadenaDeRespaldoD16Test > Dado un titular con PUSH y CORREO verificados y una obligación que vence hoy · Cuando el trabajo de recordatorios corre dos veces · Entonces sale UN externo (PUSH) y UNA fila de bandeja, la del IN_APP FAILED
+    org.opentest4j.AssertionFailedError: 
+    Expecting actual:
+      ["CORREO", "PUSH"]
+    to contain exactly (and in same order):
+CU80CadenaDeRespaldoD16Test > Dado un integrante con PUSH y CORREO verificados y proveedores activos · Cuando llega GRUPO_COMPLETO, otra vez el mismo evento y una re-publicación del hecho · Entonces sale UN externo (PUSH, primero de la cadena), el CORREO queda de respaldo en CREADA y hay UNA fila de bandeja, la del IN_APP FAILED
+    org.opentest4j.AssertionFailedError: 
+    Expecting actual:
+      ["CORREO", "PUSH"]
+    to contain exactly (and in same order):
+CU80CadenaDeRespaldoD16Test > límite · Dado un integrante SIN push verificado y con CORREO verificado · Cuando llega GRUPO_COMPLETO · Entonces el hecho cae al siguiente de la cadena y sale por CORREO (un solo externo) FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: "IN_APP"
+     but was: "CORREO"
+5 tests completed, 3 failed
+
+> Task :servicios:notificaciones:integrationTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+BUILD FAILED in 25s
+33 actionable tasks: 33 executed
+
+Lectura: R12-22 reproducido para GRUPO_COMPLETO y para el recordatorio (2 externos del mismo hecho); R12-23 reproducido (la fila de bandeja es la del CORREO, no la del IN_APP). Las otras 2 (sin externos; PUSH a cola muerta) pasan también con el código previo: cubren que la corrección no rompa el respaldo.

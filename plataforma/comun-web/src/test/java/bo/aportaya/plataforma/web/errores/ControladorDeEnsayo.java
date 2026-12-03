@@ -73,6 +73,18 @@ public class ControladorDeEnsayo {
         return Map.of("estado", "abierto");
     }
 
+    /**
+     * R5-12 · lo que hace media docena de casos de uso: guardar la traza como UUID ({@code UUID.fromString}). Con un
+     * {@code X-Request-Id} de cliente que no era UUID, esto era un 500 AP-INT-01.
+     */
+    @GetMapping("/ensayo/traza-como-uuid")
+    @Publico("prueba del filtro de traza: no lee ni escribe nada")
+    public Map<String, String> trazaComoUuid() {
+        return Map.of(
+                "traza",
+                UUID.fromString(bo.aportaya.plataforma.web.traza.Traza.actual()).toString());
+    }
+
     @GetMapping("/ensayo/solo-rol")
     @Permiso("ORGANIZADOR")
     public Map<String, String> soloRol() {

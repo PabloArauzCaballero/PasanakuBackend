@@ -1,6 +1,6 @@
 # Reporte — Cierre del traspaso y MVP del ciclo central (orquestación por sesiones)
 
-> **AVANCE: 29 / 46 — 63,0 %.** (`plan_status.py`). **INTEG-T2b (2026-12-03): tanda 2 en `claude/nice-mayer-29szbv`, una rama por vez.** Integraciones 22 (EJEC-11) y 23 (EJEC-15) VERDES y empujadas; **24 (EJEC-7) EN ROJO, no integrada** (no compila núcleo tras el merge + 10 archivos ≥300 líneas; R7-31 sí cerrado); **25 (EJEC-10) EN ROJO, no integrada** (simulado: uuid inválido por bug de `uuidDe`; todo lo demás verde). SHA final nice-mayer: ver commit de cierre INTEG-T2b, ver sección INTEG-T2b. Nada fusionado a `dev` ni `test`.
+> **AVANCE: 30 / 48 — 62,5 %.** (`plan_status.py`). **INTEG-T2d (2026-12-03, relevo de INTEG-T2c): integra la cola de tanda 2 en `claude/nice-mayer-29szbv`, una rama por vez.** Integración 27 (EJEC-7) **ROJA, NO integrada**: `yarn typecheck` (apps/movil vs cliente Dart regenerado) y `yarn test:front` (simulado 11/395) — resto de gates verde. Última integrada: 26 (EJEC-12) → nice-mayer @ `66e4043a3`. Nada fusionado a `dev` ni `test`.
 
 CIERRE-T1: VERDE @d467b12a5
 
@@ -94,6 +94,26 @@ Hallazgos de entorno (no producto), registrados en la evidencia de la 22:
 - `yarn test:front`/`typecheck` exigen antes `generateOpenApiClients` y los `build` de f0d, como en ci.yml.
 - Deriva previa (no gateada por CI) en `clientes/dart/*` e `identidad/asignarRolesUsuarioInterno.json` tras regenerar: no se commitea.
 
+## INTEG-T2c — integración de la cola de tanda 2 en nice-mayer (2026-12-03, sesión de nube)
+
+Base `53d7c5f6b`. Worktree aparte `../wt-integ` (`gradlew.bat` del checkout principal con CRLF, intacto y sin commitear). Cola: `origin/claude/mvp-integ-cola:COLA.md`.
+Entorno: PostgreSQL 16.15 local en 127.0.0.1:5433 (rol `pasanaku`, base `pasanaku` para jOOQ; una base nueva `integ<n>` por gate de esquema), dockerd 29.9.3, TESTCONTAINERS_RYUK_DISABLED=true, Flutter 3.44.8, yarn 4.18.0 por corepack (`COREPACK_NPM_REGISTRY=https://registry.npmjs.org`: repo.yarnpkg.com no resuelve). Línea base en `53d7c5f6b` antes de integrar: esquema VERDE, gate de código exit 0 ×3, front VERDE.
+Notas de método (no producto): el gate de esquema es un script propio equivalente al de INTEG-T2b; la prueba de humo cuenta 165 líneas `OK` ya en la base `53d7c5f6b` (INTEG-T2b anotó 166 con otro conteo); el criterio de gate es `0 FALLA`. «Canales incoherentes» se define acá como canales de las cuentas dev USR000090/91 de tipo WhatsApp/SMS (adaptadores apagados) o no verificados (esperado 0). Tras `generateOpenApiClients` queda la deriva conocida de `clientes/dart/*` y ejemplos de simulado: se restaura, no se commitea.
+
+| n | Rama | Resultado | Evidencia |
+|---|---|---|---|
+| 26 | `origin/claude/mvp-ejec12-notificaciones` @ 75a5d4429 | VERDE → `df6e9a058` — merge sin conflictos (notificaciones, plataforma/comun-mensajeria/web/dominio, pactos, docs); ci_pasos 15/15 «FALLOS: ninguno»; esquema ×2 (463 tablas) + semillas ×2 (2.ª: 0 INSERT) + guarda dev + humo 0 FALLA; spotlessCheck/check/testBarrido exit 0; regresión `--rerun-tasks` notificaciones + comun-mensajeria + comun-web + comun-dominio 564 pruebas / 0 fallos (notificaciones 278, igual a lo declarado por EJEC-12i); front (clientes → f0d → lint → typecheck → test:front) exit 0 | `evidencia/integracion-26-*.txt` |
+
+## INTEG-T2d — relevo de INTEG-T2c (2026-12-03, sesión de nube)
+
+Base `66e4043a3`. Mismo método que INTEG-T2c (worktree `../wt-integ`, PostgreSQL 16.15 en 127.0.0.1:5433, dockerd 29.9.3 con mirror.gcr.io, Flutter 3.44.8, yarn 4.18.0). Línea base en `66e4043a3`: esquema VERDE (463 tablas, humo 166 OK / 0 FALLA). Nota de método: el gate de esquema usa ahora la consulta literal de canales del job `esquema` de `boveda-y-esquema.yml` (BANDEJA_INTERNA activo, WHATSAPP_BSP/SMS_LOCAL/VOZ_IVR inactivos) y su `PGOPTIONS` de search_path.
+
+| n | Rama | Resultado | Evidencia |
+|---|---|---|---|
+| 27 | `origin/claude/mvp-ejec7-importe-con-moneda` @ 872c7211c | **ROJO — NO integrada** (merge local descartado, nada empujado). Merge sin conflictos; ci_pasos 15/15, esquema ×2 + semillas ×2 + humo 0 FALLA, spotlessCheck/check/testBarrido exit 0, regresión `--rerun-tasks` 7 servicios 2414 / 0 fallos (`CU11ServidorRealTest.corteAntesDeLlegar` pasó: el intermitente anotado por INTEG-T2c no se reprodujo), `yarn lint` exit 0. Falla, reproducido 2 veces: `yarn typecheck` exit 3 (apps/movil no compila contra el cliente Dart regenerado: `garantia.RestriccionVigente` 1.5.0 exige `moneda` y `porMoneda`; `pantalla_mi_estado.dart:93` String?→String) y `yarn test:front` exit 1 (simulado `ejemplos-contra-esquema` 11/395: ejemplos editados a mano sin la `moneda` ahora requerida). Clase PRODUCT_BUG de contrato introducido por la rama | `evidencia/integracion-27-NO-integrada.txt`, `integracion-27-*.txt` |
+
+Pendiente de EJEC-12 tras integrar: el pacto aportes→notificaciones v2 sigue verificado contra doble hasta integrar el productor real (EJEC-8, R12-19).
+
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
@@ -130,7 +150,7 @@ Todas las ramas quedaron empujadas sin force; cada una tiene su REPORTE.md/INFOR
 - Qué falta exactamente: integrar EJEC-10 (espera veredicto REV-10) para que el camino del dinero use step-up v2; B-59 (portal migra a step-up v2).
 - Dónde quedó: integrada en `claude/nice-mayer-29szbv`; compila y pasa la réplica de CI.
 
-### EJEC-12 — notificaciones del ciclo y plataforma Kafka (B-42, B-53) · `claude/mvp-ejec12-notificaciones`
+### EJEC-12 — notificaciones del ciclo y plataforma Kafka (B-42, B-53) · `claude/mvp-ejec12-notificaciones` — INTEGRADA (integración 26, 2026-12-03, `df6e9a058`)
 - Qué anda: los 13 hallazgos de REV-12 1.ª pasada cerrados y reproducidos con broker real sin auto-create (DLT, tope de reproceso, traza canónica, tipos de cobro).
 - Qué no anda: REV-12 2.ª pasada FAIL por 1 rojo de regresión (R12-17 TEST_BUG) + R12-14/15 Media, R12-16 Baja; correcciones en curso al detenerse.
 - Qué falta exactamente: cerrar R12-14..17, 3.ª pasada de REV-12; avisos del ciclo apagados hasta B-58 (aportes publique grupoNombre/periodoNumero).
