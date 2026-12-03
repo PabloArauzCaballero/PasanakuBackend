@@ -1,9 +1,73 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 64 / 79 — 81,0 %.** Vuelta 7 (relevo d, nube, 2026-12-02/03), Flutter 3.44.8: **R3-27 (Media de REV-3 vuelta 2) corregida**: en «mi estado» «Volver a intentar» y deslizar para recargar vuelven a pedir la cuota, y «Pagar mi cuota» refleja el estado real (buscando / error con su propio reintento / «Aportar …»); test de widget que reproduce la sonda de REV-3 rojo en a2edfe87b y verde ahora. Gates de la CI de la app en verde (`test:front` +1075, `test:a11y` +6, `test:goldens` +274, `diseno_flutter` +20); 6 goldens «cargando» regenerados (cambio intencional). Las 4 Bajas (R3-28..31) quedan fuera del lote `apps/movil`, anotadas. **`flutter test` completo NO se corrió en esta vuelta** (en la base ya da 69 rojos en `test/capturas`). Vueltas 1–6 abajo.
+> **AVANCE: 78 / 88 — 88,6 %.** Vuelta 9 (EJEC-3x2, nube, 2026-12-03): **H1 recorrido real de punta a punta por la UI web cerrado (H1.S2 completa)**: inicio del grupo por la UI (CONFORMADO), **aporte real con el código actual** (la app lee la cuota y paga: 3 × 201 PAGADO; duplicado con la misma Idempotency-Key = mismo pagoId; mayor Σ 300 = 300), **cuenta bancaria real 201** y la lectura `GET /entregas/mi-cobro` contra **doble declarado en 3 niveles** (2.4.0 sin integrar). 1 bug de la app destapado y corregido (H1.S2.M9, texto). **Hallazgos para otros dueños**: las recargas no asientan en el mayor; `titular_documento` en claro en entregas; CU-24 sin traza. Siguen A MEDIAS 8 microtareas de vueltas anteriores (H7/H8/H9/H10), ninguna de H1.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
+
+## Vuelta 9 — EJEC-3x2, nube (2026-12-03): cierre del recorrido real H1 (relevo de EJEC-3x), rama `claude/mvp-ejec3x-recorrido`
+
+Peldaño por área: recorrido de la app contra el stack real **`VERIFIED`** en pasos 1–5 (UI real + persistencia real + consola y red revisadas + capturas miradas), paso 6 **`VERIFIED` en el registro de la cuenta y contra doble en la lectura de la entrega** (regla 65); H1.S2.M9 **`VERIFIED`** (test rojo→verde + capturas en 4 viewports y 2 temas). Peldaño del trabajo: sigue **`TESTED`** (las A MEDIAS de vueltas anteriores).
+
+### Completado (vuelta 9)
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S2.M8 | Entorno re-creado (contenedor NUEVO): stack 16/16, Flutter 3.44.8, clientes, build web; estado de P1–P3 re-creado por API con el guion existente | `ciclo_central_stack.sh` · `flutter build web` · `stack/arnes/preparar_estado.py` | 16/16, 1849=1849, rc=0, P1/P2/P3 PASS ([h1x-entorno-v9.txt](evidencia/h1x-entorno-v9.txt)) |
+| H1.S2.M5b | Paso 4 por la UI: «Iniciar el grupo» → «Sí, iniciar» → CONFORMADO 3 cupos/3 periodos; 3 firmas N+1 por la UI; aportes crea las 3 cuotas; la app muestra «Aportar Bs 100,00 · vence el 16 dic 2026» | `node stack/arnes/paso4.js` | `POST /inicio` 200 CONFORMADO; periodo 1 ABIERTO; 3 obligaciones PENDIENTE 100.00 ([h1x-paso4.txt](evidencia/h1x-paso4.txt)) |
+| H1.S2.M6 | Paso 5 por la UI con el código actual: lectura de la cuota y pago con saldo de las 3 integrantes; doble toque = 1 POST | `node stack/arnes/paso5.js` + `python3 stack/arnes/paso5.py post` | 3 × `pago-con-saldo` 201 PAGADO; duplicado 200 mismo pagoId esNuevo=false, 1 fila; cuota ajena 422 AP-CU21-06; sin clave 400; mayor 3 asientos 100/100, Σ 300.00 = 300.00 ([h1x-paso5.txt](evidencia/h1x-paso5.txt)) |
+| H1.S2.M7 | Paso 6 por la UI: cuenta bancaria REAL (carnet ajeno 422 AP-CU18-01 en el campo; propio 201 PENDIENTE; misma cuenta otra vez 200 esNueva=false; disponibilidad ajena 422) + `GET /entregas/mi-cobro` contra doble de red en límite/correcto/inválido (503 y sin `neto`) | `ESC=… node stack/arnes/paso6.js` + `python3 stack/arnes/paso6.py` | todo como el contrato; capturas miradas ([h1x-paso6.txt](evidencia/h1x-paso6.txt)) |
+| H1.S2.M9 | (bug destapado) «Los 1 cupos libres se cierran» → «El cupo libre se cierra» | `flutter test test/pasanaku/inicio_confirmacion_texto_test.dart` | rojo `+2 -1` → `+3: All tests passed!`; `test/pasanaku`+`iniciar_grupo_test` `+224`; analyze No issues; capturas 390/360/768/1280 ([h1x-m9-texto-inicio.txt](evidencia/h1x-m9-texto-inicio.txt)) |
+| H1.S1.M1–M3, M5 | Cerradas con la evidencia de H1.S2 (M3, M4, M5, M6) | ver filas | ver PLAN |
+| H1.S1.M6 | Cerrada contra doble declarado en la lectura (registro real) | H1.S2.M7 | ver PLAN |
+
+### A medias (vuelta 9)
+Ninguna de H1. Siguen A MEDIAS, sin cambio en esta vuelta: H7.S1.M5, H8.S2.M6, H8.S2.M9, H8.S2.M10, H8.S2.M11, H8.S4.M1, H9.S1.M4, H10.S3.M1 (detalle en sus vueltas, abajo).
+
+### Pendiente (vuelta 9)
+| ID / tema | Estado | Qué lo destraba |
+|---|---|---|
+| H1.S1.M2 / H1.S2.M4 contra lo real sin adaptador | cerrado con adaptador declarado | integrar grupos 2.0.0 (EJEC-11) y repetir el paso 2 sin el adaptador |
+| H1.S1.M6 / H1.S2.M7 lectura real | cerrado contra doble | integrar entregas 2.4.0 (EJEC-10: `GET /entregas/mi-cobro`) y repetir los 3 niveles sin `page.route` |
+
+### Hallazgos para otros dueños (registrados, NO corregidos: fuera del lote `apps/movil`)
+| # | Dónde | Qué | Evidencia |
+|---|---|---|---|
+| 1 | nucleo-financiero (CU-10/11 vs CU-24) | **Las recargas confirmadas no dejan asiento en el mayor**: 3 órdenes ACREDITADAS (saldo 150.00 cada una) y la marca del mayor siguió en 25; `asiento_contable` BILLETERA = 12 (las de la semilla). Choca con 91.1.5 (el saldo sale del mayor). | h1x-paso5.txt |
+| 2 | entregas (CU-18) | `cuenta_bancaria_beneficiario.titular_documento` se guarda **en claro** (el número de cuenta va cifrado + hash). A confirmar con Pablo si es intencional (90.2). | h1x-paso6.txt |
+| 3 | nucleo-financiero (consumidor) | CU-24 registra los asientos del aporte con `traza=sin-traza`: el correlationId no llega por el evento (98.5). | h1x-paso5.txt |
+| 4 | grupos | Tras iniciar 3/4, la base deja 1 cupo en LIBRE con `cupos_totales=3`; la firma N+1 responde `grupoConformado=false` con el grupo CONFORMADO. | h1x-paso4.txt |
+| 5 | app (UX, para EJEC-3z2) | (a) participante sin grupos propios: el nombre accesible de la tarjeta del grupo empieza con «Todavía no organizás ningún grupo.»; (b) segunda «manija» de hoja dibujada fuera de la hoja de confirmación; (c) «Tu aporte quedó registrado» sin acción para volver; (d) disponibilidad `false` con `restanteSegundos=0` se muestra como «Espera de seguridad · Vencido» sin el motivo del servidor. | h1x-paso4/5/6, h1x-m9 |
+
+### Evidencia (vuelta 9)
+`evidencia/h1x-entorno-v9.txt`, `h1x-paso4.txt`, `h1x-paso5.txt`, `h1x-paso6.txt`, `h1x-m9-texto-inicio.txt`; capturas en `evidencia/capturas/h1x/` (`h1x-paso4-*`, `h1x-paso5-*`, `h1x-paso6-*`, `m9/`); arnés en `evidencia/stack/arnes/` (`preparar_estado.py`, `paso4.js`, `paso5.js`/`.py`, `paso6.js`/`.py`).
+```text
+$ flutter test test/pasanaku/inicio_confirmacion_texto_test.dart
+00:00 +3: All tests passed!
+$ flutter test test/widget/iniciar_grupo_test.dart test/pasanaku
+00:47 +224: All tests passed!
+DUPLICADO (LIMITE): 200 pagoId igual=True esNuevo=False · filas aportes.pago de esa obligacion=1
+total del tramo: Σdebe=300.00 Σhaber=300.00
+POST /api/v1/cuentas-bancarias -> 201 {"cuentaId":"cecfe0b7-…","numeroEnmascarado":"***","estado":"PENDIENTE","esNueva":true}
+```
+
+### No cubierto (vuelta 9)
+- Pasos 1–3 NO se repitieron por la UI en esta vuelta (el contenedor era nuevo): su estado se re-creó por API con el guion existente; la evidencia por la UI es la de la vuelta 8 (h1x-paso1..3).
+- Almacén: en esta vuelta, doble s3mock del guion (MinIO real ya probado en la vuelta 8); solo sirvió para re-crear el estado.
+- Saldo previo al aporte: recarga por API con el «QR de PRUEBA» (doble de la pasarela de dev del producto), no por la UI de la billetera.
+- Reversa del aporte (contra-asiento), conciliación con la pasarela real, verificación de la cuenta por AportaYa, espera de seguridad real y desembolso: no ejercitados.
+- «Misma clave con otro cuerpo» en `pago-con-saldo`: no se puede ejercitar (cuerpo vacío; el 400 es por la lista blanca).
+- Prueba visual de pasos 4–6 solo en 390×844 claro (M9 sí en 4 viewports y 2 temas). Sin lector de pantalla.
+- `flutter test` completo no se corrió (solo los dirigidos).
+
+### Desvíos del plan (vuelta 9)
+- Se agregaron H1.S2.M5b (paso 4 por la UI, el «resto» de M5), H1.S2.M8 (re-crear el entorno: el contenedor se reinició) y H1.S2.M9 (bug destapado).
+- Los jars de entregas/grupos se construyeron con los dos yaml de `e41918a62^` en el árbol de trabajo solo durante `bootJar` (mismo desvío de M1); restaurados con `git checkout HEAD` y no commiteados.
+- `clientes/dart/aportes/lib/aportaya_cliente_aportes.dart` queda modificado por el generador (R3-31, de otro dueño): no se commiteó.
+
+### Decisiones y ambigüedades (vuelta 9)
+- El duplicado se probó repitiendo por API el pedido EXACTO que mandó la app (URL, cuerpo y la Idempotency-Key capturada del navegador): es la misma operación, no una sintética.
+- El doble de `mi-cobro` se puso a nivel de red del navegador (no con `COBRO_SIMULADO`) para que el registro de la cuenta y la disponibilidad sigan siendo reales. A confirmar con EJEC-10 que los cuerpos sintéticos coinciden con su 2.4.0.
+- `titular_documento` en claro: se registra como hallazgo, no se decide (Pablo).
 
 ## Vuelta 8 — EJEC-3x, nube (2026-12-03): recorrido real de punta a punta (H1.S2), rama `claude/mvp-ejec3x-recorrido`
 
@@ -15,10 +79,10 @@ Estado por fila (se actualiza tras cada paso): ver tabla H1.S2 del PLAN.
 | H1.S2.M1 | Stack real 16/16 + MinIO real compilado del código oficial (quay.io, Docker Hub y mirror.gcr.io sin la imagen) | `bash despliegue/ensayos/ciclo_central_stack.sh --sin-build` + `mc version info` | 16/16 healthy, nginx 200, bucket versionado y privado ([h1x-entorno.txt](evidencia/h1x-entorno.txt)) |
 
 ### A medias (vuelta 8)
-En curso; se completa al cerrar la vuelta.
+Cerradas en la vuelta 9 (ver arriba).
 
 ### Pendiente (vuelta 8)
-H1.S2.M2–M7 (ver PLAN).
+Ninguna: H1.S2.M2–M5 se cerraron en la vuelta 8 y M5b–M9 en la vuelta 9 (ver PLAN y arriba).
 
 **Desvío:** `servicios/entregas` y `servicios/grupos` NO compilan en esta rama (e41918a62 trajo solo los OpenAPI de EJEC-10/11). Sus jars se construyeron en un worktree descartable con esos dos yaml en `e41918a62^`; nada de `servicios/**` se commiteó.
 
