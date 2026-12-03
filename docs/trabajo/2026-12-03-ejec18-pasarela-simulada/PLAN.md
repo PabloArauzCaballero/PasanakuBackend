@@ -33,7 +33,7 @@
 | H1.S1.M2 | `PagosSimuladosRepositorio` (lectura) + `SimularPagosDePasarela` (caso de uso que reusa CU100EmitirAvisoDePagoSimulado; idempotencia por orden) | tests de caso de uso: correcto (PROCESADO), límite (repetido → DUPLICADO, una fila), inválido (pago ajeno al periodo, pago sin orden simulada) | `./gradlew :servicios:aportes:test --tests '*SimularPagosDePasarela*'` verde | HECHO (`evidencia/H1-S1-M2-integracion.txt`) |
 | H1.S1.M3 | Controladores `MisPagosSimuladosController` y `PagosSimuladosDelGrupoController` con perfil y propiedad iguales a `PasarelaSimuladaController` | webTest: 200 dueño, 404 ajeno, 401 sin sesión, 403 sin ADMIN en el lote; lote dos veces → DUPLICADO | `./gradlew :servicios:aportes:webTest --tests '*PagosSimulados*'` verde | HECHO (`evidencia/H1-S1-M3-webTest.txt`) |
 | H1.S1.M4 | `PasarelaSimuladaPerfilTest` cubre los controladores y el caso de uso nuevos | production/staging/sin perfil/modo real → ningún bean | `./gradlew :servicios:aportes:test --tests '*PasarelaSimuladaPerfil*'` verde | HECHO (`evidencia/H1-S1-M4-perfil.txt`) |
-| H1.S1.M5 | Derivados regenerados por generador (postman, catálogo de operaciones, inventario, clientes Dart/TS) | `ci_pasos.sh` pasos de contratos sin divergencia | `bash evidencia/ci_pasos.sh` 15/15 | TODO |
+| H1.S1.M5 | Derivados regenerados por generador (postman, catálogo de operaciones, inventario, clientes Dart/TS) | `ci_pasos.sh` pasos de contratos sin divergencia | `bash evidencia/ci_pasos.sh` 15/15 | HECHO (`evidencia/H4-S1-M2-ci-pasos.txt`, pasos de contratos exit 0) |
 
 ## H2 — App móvil: «Simular pago recibido»
 **CA:** Dado un pago cuya orden está en la pasarela simulada, cuando la persona ve el aporte registrado, entonces ve el rótulo de entorno de prueba y el botón; al tocarlo ve el estado releído del servidor. Si el servidor responde 404 (prod), no aparece nada.
@@ -42,9 +42,9 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Caso de uso Dart (provider) que lee `consultarMiPagoSimulado` (404 → oculto) y dispara `simularAvisoDeMiPago`, releyendo después | test de provider: 404 → null; 200 → datos; aviso → relectura | `flutter test test/pantallas/pasanaku/pago_simulado_test.dart` verde | TODO |
-| H2.S1.M2 | Widget `PanelDePagoSimulado` (rótulo, estado, botón bloqueado mientras viaja, error accionable) + enganche en el aporte registrado | widget test de los estados | mismo comando | TODO |
-| H2.S1.M3 | Goldens/capturas 360/768/1280 claro y oscuro | archivos generados en Linux, mirados | `flutter test --update-goldens <test>` + inspección | TODO |
+| H2.S1.M1 | Caso de uso Dart (provider) que lee `consultarMiPagoSimulado` (404 → oculto) y dispara `simularAvisoDeMiPago`, releyendo después | test de provider: 404 → null; 200 → datos; aviso → relectura | `flutter test test/pantallas/pasanaku/pago_simulado_test.dart` verde | HECHO (cubierto por `panel_de_pago_simulado_test.dart` contra HTTP simulado: 404→oculto, 200→datos, aviso→relectura; ver D4; `evidencia/H2-S1-M2-widget.txt`) |
+| H2.S1.M2 | Widget `PanelDePagoSimulado` (rótulo, estado, botón bloqueado mientras viaja, error accionable) + enganche en el aporte registrado | widget test de los estados | mismo comando | HECHO (`evidencia/H2-S1-M2-widget.txt` All tests passed; `H2-analyze.txt` No issues found) |
+| H2.S1.M3 | Goldens/capturas 360/768/1280 claro y oscuro | archivos generados en Linux, mirados | `flutter test --update-goldens <test>` + inspección | HECHO (`evidencia/movil/` 18 capturas 3 estados × 3 viewports × 2 temas; inspeccionadas por EJEC-18b: esperando-móvil-claro, error-tablet-oscuro, confirmado-escritorio-claro) |
 
 ## H3 — Backoffice: «Cargar pagos simulados»
 **CA:** Dado un operador con `ADMIN_PLATAFORMA`, cuando elige grupo y periodo, entonces ve los pagos con orden simulada y su estado de aviso, puede confirmar uno, varios o todos con el botón bloqueado mientras viaja, y ve el resultado por pago; sin datos: vacío que orienta; 404 del servidor: «no disponible en este entorno».
@@ -53,20 +53,22 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Dominio TS (httpResource + POST) contra el cliente generado | spec contra HTTP simulado del contrato | `yarn --cwd apps/backoffice vitest run src/app/rutas/operacion/pagos-simulados` verde | TODO |
-| H3.S1.M2 | Pantalla + ruta `operacion/pagos-simulados` con `requierePermiso('ADMIN_PLATAFORMA')` | spec: 4 estados + selección + doble clic bloqueado | mismo comando | TODO |
+| H3.S1.M1 | Dominio TS (httpResource + POST) contra el cliente generado | spec contra HTTP simulado del contrato | `yarn --cwd apps/backoffice vitest run src/app/rutas/operacion/pagos-simulados` verde | HECHO (`evidencia/H3-S1-M2-spec.txt`, 126/126) |
+| H3.S1.M2 | Pantalla + ruta `operacion/pagos-simulados` con `requierePermiso('ADMIN_PLATAFORMA')` | spec: 4 estados + selección + doble clic bloqueado | mismo comando | HECHO (`evidencia/H3-S1-M2-spec.txt` 7 casos de la pantalla; `H3-lint-backoffice.txt` TODO OK) |
 | H3.S1.M3 | Capturas 360/768/1280 claro/oscuro | archivos en `evidencia/`, mirados | playwright script | TODO |
 
 ## H4 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Asientos del mayor de un pago simulado cuadrados | consulta debe=haber pegada | ver REPORTE | TODO |
-| H4.S1.M2 | `ci_pasos.sh` 15/15 | FALLOS: ninguno | `bash docs/trabajo/2026-12-03-ejec18-pasarela-simulada/evidencia/ci_pasos.sh` | TODO |
-| H4.S1.M3 | `git merge-tree` contra `origin/claude/nice-mayer-29szbv` sin conflictos | sin `<<<<<<<` | `git merge-tree --write-tree HEAD origin/claude/nice-mayer-29szbv` exit 0 | TODO |
+| H4.S1.M1 | Asientos del mayor de un pago simulado cuadrados | consulta debe=haber pegada | ver REPORTE | HECHO (`evidencia/H4-S1-M1-mayor.txt` CUConsumoDeAportesTest 6/6, cuadre debe=haber; ver nota en REPORTE) |
+| H4.S1.M2 | `ci_pasos.sh` 15/15 | FALLOS: ninguno | `bash docs/trabajo/2026-12-03-ejec18-pasarela-simulada/evidencia/ci_pasos.sh` | HECHO (`evidencia/H4-S1-M2-ci-pasos.txt` FALLOS: ninguno, 15/15) |
+| H4.S1.M3 | `git merge-tree` contra `origin/claude/nice-mayer-29szbv` sin conflictos | sin `<<<<<<<` | `git merge-tree --write-tree HEAD origin/claude/nice-mayer-29szbv` exit 0 | HECHO (`evidencia/H4-S1-M3-merge-tree.txt` exit=0) |
 
 ## Desvíos registrados durante la ejecución
 - D1 (H1.S1, microtarea M3): el generador produce UNA interfaz `QrApi` para todo `/qr/...`; una segunda clase que la implemente duplica los mapeos. Las 4 operaciones nuevas viven en el `PasarelaSimuladaController` existente (mismo `@Profile` y `@ConditionalOnProperty`), delegando en `CU100SimularPagosDePasarela`. No hay controladores nuevos.
 - D2 (H1.S1, microtarea M3): el generador inicializa `pagoIds` como conjunto vacío aunque no venga; «ausente = todos» quedaba imposible de distinguir de «vacío». El contrato pasó a `alcance: TODOS|SELECCION` explícito, con 422 `AP-CU100-13` si no concuerda (una lista vacía nunca significa «todos»).
+- D4 (H2.S1, microtarea M1, EJEC-18b): el caso de uso Dart (`dominio/pago_simulado.dart`) se probó a través del widget contra HTTP simulado en vez de un test de provider aparte; los tres niveles (404/200/aviso→relectura, 422, 500) están en `panel_de_pago_simulado_test.dart`.
+- D5 (H3, EJEC-18b): el enlace al backoffice vive en el detalle del grupo (`detalle-de-grupo.ts`) y no en el menú: `menu.ts` está en el tope de 200 líneas.
 - D3 (H1.S1, microtarea M2): la vista que sale a la web es un record del caso de uso (ArchUnit prohíbe `web → infraestructura`).
 
 ## Riesgos y bloqueos previstos
