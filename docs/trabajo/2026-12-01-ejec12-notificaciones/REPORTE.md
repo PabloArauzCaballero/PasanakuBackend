@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 59 / 75 — 78,7 %.** (relevo g, nube 2026-12-03, EN CURSO: +8 microtareas de H12 y H1.S4.M1–M4 reabiertas por la decisión técnica de la orquestadora; H6.S2.M4 DESCARTADO con cita.) **QA con 1 ROJA heredada: `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` (D-15, DECISION_REQUIRED de Pablo, B-06 × B-42) — no se tocó ni se debilitó.**
+> **AVANCE: 60 / 75 — 80,0 %.** (relevo g, nube 2026-12-03, EN CURSO: +8 microtareas de H12 y H1.S4.M1–M4 reabiertas por la decisión técnica de la orquestadora; H6.S2.M4 DESCARTADO con cita.) **QA con 1 ROJA heredada: `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` (D-15, DECISION_REQUIRED de Pablo, B-06 × B-42) — no se tocó ni se debilitó.**
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -36,6 +36,7 @@ declarada (98.2). Donde la API no existe, doble del contrato en 3 niveles (regla
   `evaluar_alarmas.py:78-84` solo acepta SQL o `@outbox_detenido*`; `prometheus.yml` sin `rule_files`. Evidencia
   `evidencia/H12-H6-S2-M4-descartado.txt`.
 - Descubrimiento: ninguna de las consultas necesarias existe para una credencial de servicio (detalle en PLAN · H12).
+- H12.S1.M1 **HECHO**: `ClienteDelDueno` (credencial de servicio, tiempo máximo explícito, reintento solo GET con backoff+jitter, circuit breaker, degradación declarada) — 9/9 contra el doble `DuenoDeEnsayo` (`evidencia/H12-S1-M1-cliente-del-dueno.txt`). Peldaño TESTED contra doble.
 
 ## H11 — 2.º merge de nice-mayer y B-58 contra el productor real (relevo f, nube 2026-12-03)
 
