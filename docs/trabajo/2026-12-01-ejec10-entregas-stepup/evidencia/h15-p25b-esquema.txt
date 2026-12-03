@@ -1,0 +1,26 @@
+$ python3 scripts/generar_ddl.py   (corrida 1 y 2; diff -r entre ambas)
+sql/ generado: 366 tablas · 737 claves foráneas · 842 índices · 581 CHECK
+Sin pendientes a nivel de datos.
+rc=0 ×3; diff -r sql <corrida anterior> → IDENTICO x2
+
+$ psql -f aplicar.sql   (base EXISTENTE con el esquema f72f4580, dos veces)
+aplicar #1 rc=0
+aplicar #2 rc=0
+$ SELECT indexname FROM pg_indexes WHERE tablename=verificacion_cuenta_destino
+ix_verificacion_cuenta_destino_cuenta_destino_id
+ix_verificacion_cuenta_destino_verificada_por
+pk_verificacion_cuenta_destino
+uq_verificacion_cuenta_destino_clave_idempotencia
+uq_verificacion_cuenta_destino_inicial
+uq_verificacion_cuenta_destino_jti
+uq_verificacion_cuenta_destino_revisa_a_id
+CREATE UNIQUE INDEX uq_verificacion_cuenta_destino_inicial ON entregas.verificacion_cuenta_destino USING btree (cuenta_destino_id) WHERE (revisa_a_id IS NULL)
+CHECK (((estado_verificacion)::text = ANY ((ARRAY['EN_REVISION'::character varying, 'PENDIENTE'::character varying, 'RECHAZADA'::character varying, 'VERIFICADA'::character varying])::text[])))
+
+$ psql -f 50_verificacion/prueba_humo.sql
+rc=0 · OK=165 FALLA=0
+
+$ python3 scripts/verificar_boveda.py
+          cifras vigentes: 115 casos de uso · 366 tablas · 341 entidades · 196 restricciones · 56 ADR
+
+TODO OK

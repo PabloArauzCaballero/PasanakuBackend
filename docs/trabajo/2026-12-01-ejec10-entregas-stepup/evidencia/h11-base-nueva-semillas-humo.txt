@@ -1,0 +1,14 @@
+# A) Base NUEVA (arbol de trabajo): esquema + semillas + semillas de dev, dos veces; humo sobre la base limpia
+corrida 1 · aplicar.sql rc=0
+corrida 1 · 60_semillas/sembrar.sql rc=0
+corrida 1 · 61_dev/sembrar_dev.sql rc=0
+ordenes=1 turnos_replica=1 intentos=2
+corrida 2 · aplicar.sql rc=0
+corrida 2 · 60_semillas/sembrar.sql rc=0
+corrida 2 · 61_dev/sembrar_dev.sql rc=0
+ordenes=1 turnos_replica=1 intentos=2
+(la 2.ª corrida de semillas no agrega filas: conteos iguales)
+humo sobre base recien aplicada rc=0
+psql:50_verificacion/prueba_humo.sql:99: ERROR:  R-BIL-01: transacción 33333333-3333-3333-3333-333333333333 descuadrada (D=0.00, C=100.00)
+CONTEXT:  PL/pgSQL function fn_bil_transaccion_cuadrada() line 9 at RAISE
+lineas OK: 165
