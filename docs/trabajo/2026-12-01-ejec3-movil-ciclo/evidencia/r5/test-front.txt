@@ -1,0 +1,3 @@
+02:50 +1067: /home/user/wt-ejec3/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: con la cuenta ya habilitada no consulta nada
+02:50 +1068: All tests passed!
+rc=0

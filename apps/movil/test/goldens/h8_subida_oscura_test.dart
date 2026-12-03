@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:aportaya_movil/dominio/errores.dart';
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/identidad/dominio/capturas_del_expediente.dart';
@@ -319,7 +320,17 @@ void main() {
     expect(
       tester
           .getRect(repetirFoto)
-          .overlaps(tester.getRect(find.byType(ListView))),
+          // El área desplazable de `CuerpoConPie` (antes un `ListView`, EJEC-3z2).
+          .overlaps(
+            tester.getRect(
+              find
+                  .descendant(
+                    of: find.byType(CuerpoConPie),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            ),
+          ),
       isTrue,
     );
     expect(tester.takeException(), isNull);

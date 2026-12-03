@@ -1,0 +1,54 @@
+$ dart format --output=none --set-exit-if-changed lib test   (apps/movil)
+Formatted 718 files (0 changed) in 1.77 seconds.
+rc=0
+$ flutter analyze   (apps/movil)
+No issues found! (ran in 2.8s)
+rc=0
+$ dart format --output=none --set-exit-if-changed lib test   (diseno_flutter)
+Formatted 219 files (0 changed) in 0.64 seconds.
+rc=0
+$ dart analyze --fatal-infos   (diseno_flutter)
+No issues found!
+rc=0
+
+$ flutter test   (apps/movil, completo)
+08:16 +3067 ~1: All tests passed!
+rc=0
+$ flutter test test/unidad test/widget --timeout 60s   (diseno_flutter)
+00:30 +191: All tests passed!
+rc=0
+$ flutter test test/goldens --timeout 60s   (diseno_flutter)
+00:04 +20: All tests passed!
+rc=0
+$ flutter test test/a11y --timeout 60s   (diseno_flutter)
+00:02 +16: All tests passed!
+rc=0
+
+$ yarn turbo run lint --concurrency=1 --continue
+ Tasks:    9 successful, 10 total
+Failed:    @aportaya/diseno-flutter#lint
+rc=1
+  (rojo: verificar_frontend «ningún archivo de más de 200 líneas» — barra_pestanas.dart 221 por este trabajo; corregido moviendo la escala a barra_pestanas_escala.dart)
+$ yarn turbo run lint --concurrency=1 --continue   (2.ª corrida)
+ Tasks:    10 successful, 10 total
+rc=0
+
+$ yarn turbo run test:front --concurrency=1 --continue
+@aportaya/dominio-cliente:test:front: [2m      Tests [22m [1m[32m44 passed[39m[22m[90m (44)[39m
+@aportaya/tokens:test:front: [2m      Tests [22m [1m[32m52 passed[39m[22m[90m (52)[39m
+@aportaya/diseno-flutter:test:front: 00:29 +191: All tests passed!
+@aportaya/ui:test:front: [2m      Tests [22m [1m[32m233 passed[39m[22m[90m (233)[39m
+@aportaya/simulado:test:front: [2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m433 passed[39m[22m[90m (434)[39m
+@aportaya/tutoriales:test:front: [2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+@aportaya/movil:test:front: 02:49 +1099: All tests passed!
+@aportaya/backoffice:test:front: [2m      Tests [22m [1m[32m1459 passed[39m[22m[90m (1459)[39m
+@aportaya/web:test:front: [2m      Tests [22m [1m[32m74 passed[39m[22m[90m (74)[39m
+ Tasks:    13 successful, 14 total
+Failed:    @aportaya/simulado#test:front
+rc=1
+@aportaya/simulado:test:front:  FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > entregas/consultarEntrega
+@aportaya/simulado:test:front: AssertionError: ok (200): data/fondeo/fondeadaPor must match format "uuid": expected false to be true // Object.is equality
+
+$ yarn workspace @aportaya/movil test:a11y
+00:02 +6: All tests passed!
+rc=0

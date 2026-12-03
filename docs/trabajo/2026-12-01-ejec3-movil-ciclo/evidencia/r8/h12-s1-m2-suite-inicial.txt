@@ -1,0 +1,2 @@
+06:44 +2717 ~1 -73: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento sin nada que firmar el botón queda apagado
+06:44 +2718 ~1 -73: Some tests failed.

@@ -1,0 +1,12 @@
+$ flutter test test/capturas/h17_capturas_test.dart test/capturas/h17_billetera_acciones_test.dart --update-goldens
+M7 despues texto 1.0x claro -> textoCortado=false
+M7 despues texto 1.0x oscuro -> textoCortado=false
+M7 despues texto 1.3x claro -> textoCortado=false
+M7 despues texto 1.3x oscuro -> textoCortado=false
+M7 despues texto 2.0x claro -> textoCortado=false
+M7 despues texto 2.0x oscuro -> textoCortado=false
+00:05 +30: All tests passed!
+rc=0
+$ flutter test test/capturas/h17_capturas_test.dart test/capturas/h17_billetera_acciones_test.dart
+00:05 +30: All tests passed!
+rc=0

@@ -1,0 +1,46 @@
+
+BUILD SUCCESSFUL in 17s
+98 actionable tasks: 84 executed, 14 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+spotlessCheck exit=0
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+Failed to get the schema name: null
+Successfully generated code to /home/user/PasanakuBackend/servicios/auditoria/build/generated/openapi
+Failed to get the schema name: null
+Successfully generated code to /home/user/PasanakuBackend/servicios/cumplimiento/build/generated/openapi
+Failed to get the schema name: null
+Successfully generated code to /home/user/PasanakuBackend/servicios/entregas/build/generated/openapi
+Failed to get the schema name: null
+Successfully generated code to /home/user/PasanakuBackend/servicios/erp/build/generated/openapi
+Failed to get the schema name: null
+Successfully generated code to /home/user/PasanakuBackend/servicios/garantia/build/generated/openapi
+Failed to get the schema name: null
+Successfully generated code to /home/user/PasanakuBackend/servicios/grupos/build/generated/openapi
+Successfully generated code to /home/user/PasanakuBackend/servicios/identidad/build/generated/openapi
+Successfully generated code to /home/user/PasanakuBackend/servicios/inversiones/build/generated/openapi
+Failed to get the schema name: null
+Successfully generated code to /home/user/PasanakuBackend/servicios/notificaciones/build/generated/openapi
+Failed to get the schema name: null
+Successfully generated code to /home/user/PasanakuBackend/servicios/nucleo-financiero/build/generated/openapi
+Failed to get the schema name: null
+Successfully generated code to /home/user/PasanakuBackend/servicios/organizador/build/generated/openapi
+Successfully generated code to /home/user/PasanakuBackend/servicios/publicidad/build/generated/openapi
+Successfully generated code to /home/user/PasanakuBackend/servicios/tarifas/build/generated/openapi
+Failed to get the schema name: null
+Successfully generated code to /home/user/PasanakuBackend/servicios/transparencia/build/generated/openapi
+BUILD SUCCESSFUL in 4m 53s
+268 actionable tasks: 146 executed, 122 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+check exit=0

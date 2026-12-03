@@ -8,3 +8,6 @@ const periodicidades = {
   'MENSUAL': (nombre: 'Mensual', alAno: '12 al año'),
   'BIMENSUAL': (nombre: 'Bimensual', alAno: '6 al año'),
 };
+
+// El orden de cobro no se elige al crear (grupos 2.0.0, ADR-059): lo fija el servidor
+// con la calificación de cada integrante al iniciar el grupo (CU-137).
