@@ -269,5 +269,24 @@ public class ConsultasRepositorio {
                 .get("si", Boolean.class));
     }
 
+    /**
+     * B-58 · el nombre del grupo y el numero del periodo, SOLO si el periodo es del grupo de ese participante: quien pregunta
+     * con su propio participante no se entera del nombre de un grupo ajeno cambiando el periodo.
+     */
+    public Optional<RotuloDelPeriodo> rotuloDelPeriodo(DSLContext dsl, UUID periodoId, UUID participanteId) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT g.nombre, p.numero FROM grupos.periodo p
+                          JOIN grupos.grupo g ON g.id = p.grupo_id
+                          JOIN grupos.participante pa ON pa.grupo_id = p.grupo_id
+                         WHERE p.id = ? AND pa.id = ?
+                        """,
+                        periodoId,
+                        participanteId)
+                .map(f -> new RotuloDelPeriodo(f.get(0, String.class), f.get(1, Integer.class)));
+    }
+
+    public record RotuloDelPeriodo(String grupoNombre, int periodoNumero) {}
+
     public record Politica(String kycMinimo, int reputacionMinima, java.math.BigDecimal quorum, int cuposLibres) {}
 }

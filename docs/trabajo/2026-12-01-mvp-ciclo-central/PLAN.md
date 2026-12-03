@@ -57,7 +57,7 @@
 | H2.S1.M15 | Calidad | Backend | B-04b RLS con rol real en grupos, organizador, cumplimiento, transparencia | caminos del ciclo OK con `svc_*` | revisora PASS EJEC-6 | HECHO |
 | H2.S1.M16 | Calidad | Móvil | Revisión UX anticipada de la app (REV-UX-1) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-3 | A MEDIAS |
 | H2.S1.M17 | Calidad | Portal admin | Revisión UX anticipada del portal (REV-UX-2) y hallazgos aplicados | hallazgos Bloqueante/Alta resueltos o registrados | informe + revisora PASS EJEC-4 | A MEDIAS |
-| H2.S1.M24 | 5 Aporte QR | Backend | B-15 apertura de los periodos 2..N (el periodo 1 ya paga en real) | aportes reales en periodo 1 y 2 en el recorrido | revisora PASS EJEC-8 | HECHO |
+| H2.S1.M24 | 5 Aporte QR | Backend | B-15 apertura de los periodos 2..N (el periodo 1 ya paga en real) | aportes reales en periodo 1 y 2 en el recorrido | revisora PASS EJEC-8 · integrado en nice-mayer `278ce7db8` (integración 20, `evidencia/integracion-20-*.txt`) | HECHO |
 | H2.S1.M23 | 6 Entrega | Backend | B-12 + B-20 entregas: separación autorizar/emitir, saldo retenido del servidor, step-up en el servidor, GET de entregas y retiros | defectos corregidos con test de rol real | revisora PASS EJEC-10 | A MEDIAS |
 | H2.S1.M22 | Dinero | Backend | B-10 los 15 importes sin moneda en otros servicios (EJEC-7b: cumplimiento, garantía, organizador, tarifas; aportes y grupos después) | ningún importe sin moneda en contratos | revisora PASS | A MEDIAS |
 | H2.S1.M21 | Seguridad | Backend | B-08 GRANT de DELETE faltante en tablas no append-only (generador de DDL) | CU-135/CU-71/CU-03 pasan con rol real | revisora PASS EJEC-9 | HECHO |
@@ -65,6 +65,23 @@
 | H2.S1.M19 | 4 Orden por calificación | Backend | R-01 asignar orden por puntaje interno al iniciar (reemplaza sorteo CU-60) | orden congelado, mejor primero, empate por ingreso, sin historial al final | revisora PASS EJEC-9 | HECHO |
 | H2.S1.M20 | 4 Orden por calificación | Móvil | R-02 retirar sorteo de la app y mostrar el criterio del orden | sin «sorteo» en la app | revisora PASS EJEC-3 | A MEDIAS |
 | H2.S1.M12 | Calidad | Portal admin | A-01 invitación: errores por campo, QR TOTP, carga | capturas miradas | revisora PASS EJEC-4 | HECHO |
+## H3 — Tanda 1 lista para PR a dev y test
+**CA:** igual que H3.S1. **DoD:** igual que H3.S1. **Estado:** EN CURSO
+
+### H3.S1 — CIERRE-T1: CI completa en verde en nice-mayer para los PR de tanda 1 (2026-12-03)
+**CA:** Dado `claude/nice-mayer-29szbv`, cuando corren todos los pasos de `ci.yml` y `boveda-y-esquema.yml` reproducibles en Linux, entonces ninguno falla y la rama queda lista para los PR a `dev` y `test`.
+**DoD:** salidas en `evidencia/cierre-t1-*.txt`, exit 0 en cada paso; push sin force.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Merge `origin/claude/mvp-pre-pr` (spotless + partición) | una sola partición de CU14, mismos @Test | `grep -c @Test CU14ContraAsiento*Test.java` = 11 = original; `spotlessCheck testBarrido` exit 0 | EN CURSO |
+| H3.S1.M2 | Fallo 1: CU71SnapshotTitularRolRealTest compila con `ContextoSesion` | sin aserciones cambiadas | `:servicios:transparencia:integrationTest` verde | EN CURSO |
+| H3.S1.M3 | Fallo 2: ámbito de `listarMisObligacionesAbiertas` declarado (control ya en código) | `MatrizDeAutorizacionContratoTest` verde | `./gradlew contractTest` exit 0 | EN CURSO |
+| H3.S1.M4 | Fallo 3: humo espera 57 selladas (R9-08 + R9-04 intencionales) | humo sin FALLA | `psql -f prueba_humo.sql` → «las 57 … selladas» | EN CURSO |
+| H3.S1.M5 | Integrar `origin/claude/mvp-ejec3-movil-ciclo` si no hay conflicto de código | merge limpio o tanda 2 | `git merge-tree --write-tree` | EN CURSO |
+| H3.S1.M6 | Regresión CI completa | todos exit 0 | `evidencia/cierre-t1-*.txt` | EN CURSO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

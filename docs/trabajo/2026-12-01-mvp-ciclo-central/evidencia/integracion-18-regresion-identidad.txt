@@ -1,0 +1,16 @@
+Integración 18 @ 2bad446c6 · regresión de identidad. PostgreSQL 16 en 127.0.0.1:5433 con sql/aplicar.sql exit=0 (base pasanaku, para generateJooq); dockerd 29.9.3 para Testcontainers, postgres:16 desde mirror.gcr.io (Docker Hub 429), TESTCONTAINERS_RYUK_DISABLED=true. Datos sintéticos.
+$ ./gradlew --no-daemon :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue
+BUILD SUCCESSFUL in 7m 13s
+rc=0
+  > Task :servicios:identidad:integrationTest
+  > Task :servicios:identidad:test
+  > Task :servicios:identidad:webTest
+  > Task :servicios:identidad:spotlessCheck
+  > Task :servicios:identidad:jacocoTestCoverageVerification
+  > Task :servicios:identidad:testBarrido
+Resultados JUnit (build/test-results):
+test: clases=27 tests=195 skipped=0 failures=0 errors=0
+webTest: clases=36 tests=237 skipped=0 failures=0 errors=0
+integrationTest: clases=68 tests=329 skipped=0 failures=0 errors=0
+testBarrido: clases=1 tests=3 skipped=0 failures=0 errors=0
+Incluye StepUpV2SinDineroTest y contrato.StepUpV2ContratoVerificarCuentaTest (H7).

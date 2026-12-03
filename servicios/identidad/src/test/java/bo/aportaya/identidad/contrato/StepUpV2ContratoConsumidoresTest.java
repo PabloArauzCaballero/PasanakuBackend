@@ -134,15 +134,15 @@ class StepUpV2ContratoConsumidoresTest {
 
     @Test
     @DisplayName(
-            "R10-22 · correcto: entregas acepta ANULAR_DESEMBOLSO de su entrega y el monto de la orden, y solo para ese acto")
+            "R10-22/R10-31 · correcto: entregas acepta ANULAR_DESEMBOLSO de la ORDEN y su monto, y solo para ese acto")
     void entregasAceptaAnular() {
-        String anular = evidencia("aportaya-entregas", "ANULAR_DESEMBOLSO", entrega, "1500.00", "BOB");
-        assertThat(entregas.validar(operador, anular, pedido("ANULAR_DESEMBOLSO", entrega, "1500.00", "BOB")))
-                .isPresent();
-        assertThat(entregas.validar(operador, anular, pedido("EMITIR_DESEMBOLSO", entrega, "1500.00", "BOB")))
-                .isEmpty();
+        String anular = evidencia("aportaya-entregas", "ANULAR_DESEMBOLSO", orden, "1500.00", "BOB");
         assertThat(entregas.validar(operador, anular, pedido("ANULAR_DESEMBOLSO", orden, "1500.00", "BOB")))
-                .as("el recurso es la entrega, no la orden")
+                .isPresent();
+        assertThat(entregas.validar(operador, anular, pedido("EMITIR_DESEMBOLSO", orden, "1500.00", "BOB")))
+                .isEmpty();
+        assertThat(entregas.validar(operador, anular, pedido("ANULAR_DESEMBOLSO", entrega, "1500.00", "BOB")))
+                .as("REV-13 B6: el recurso es la orden, no la entrega")
                 .isEmpty();
     }
 

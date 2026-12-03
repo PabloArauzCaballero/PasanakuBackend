@@ -1,0 +1,21 @@
+=== ./gradlew test --continue  exit=1  (230s)
+> Task :servicios:transparencia:compileTestJava FAILED
+BUILD FAILED in 3m 49s
+=== ./gradlew webTest --continue  exit=1  (197s)
+> Task :servicios:transparencia:compileTestJava FAILED
+BUILD FAILED in 3m 16s
+=== ./gradlew integrationTest --continue  exit=1  (640s)
+> Task :servicios:transparencia:compileTestJava FAILED
+BUILD FAILED in 10m 40s
+=== ./gradlew contractTest --continue  exit=1  (29s)
+> Task :servicios:transparencia:compileTestJava FAILED
+> Task :plataforma:comun-pruebas:contractTest FAILED
+MatrizDeAutorizacionContratoTest > rechaza: toda operacion de participante que nombra a una persona declara como no cruza a otra FAILED
+20 tests completed, 1 failed
+BUILD FAILED in 28s
+=== ./gradlew sagaTest --continue  exit=1  (21s)
+> Task :servicios:transparencia:compileTestJava FAILED
+BUILD FAILED in 20s
+=== ./gradlew jacocoTestCoverageVerification --continue  exit=1  (8s)
+> Task :servicios:transparencia:compileTestJava FAILED
+BUILD FAILED in 7s

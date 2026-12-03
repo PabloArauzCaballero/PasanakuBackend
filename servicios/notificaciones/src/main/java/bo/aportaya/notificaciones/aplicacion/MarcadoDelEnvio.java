@@ -17,11 +17,11 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 
 /**
- * CU-83 paso 3: lo que se escribe con el acuse de UN envio, en la transaccion de ese envio (R9-02): enviado, reprogramado
- * o a la cola muerta, con su evento de outbox y la resolucion del respaldo de canales (R12-15). Separado de
- * {@link CU83DespacharLote} sin cambiar comportamiento (tope de 300 lineas del barrido).
+ * CU-83, paso 3: marcar el resultado de UN envio, dentro de la transaccion de ese envio que abre
+ * {@link CU83DespacharLote}: enviado, reprogramado o a la cola muerta, con su evento de outbox y la resolucion del
+ * respaldo de canales (R12-15). Pieza del caso de uso, no un bean: no abre transacciones propias.
  */
-final class ResultadoDelEnvio {
+final class MarcadoDelEnvio {
 
     private final EnvioRepositorio envios;
     private final ProveedorRepositorio proveedores;
@@ -29,7 +29,7 @@ final class ResultadoDelEnvio {
     private final Duration techoDeEspera;
     private final RespaldoAlResolver respaldo;
 
-    ResultadoDelEnvio(
+    MarcadoDelEnvio(
             EnvioRepositorio envios,
             ProveedorRepositorio proveedores,
             Outbox outbox,

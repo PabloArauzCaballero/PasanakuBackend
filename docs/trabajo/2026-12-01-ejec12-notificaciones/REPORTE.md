@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 53 / 60 — 88,3 %.** (H10 — relevo e, nube 2026-12-02/03: `origin/claude/nice-mayer-29szbv` fusionada DENTRO de esta rama (`f6ab71e5d`, sin rebase ni force); los 6 conflictos resueltos conservando ambos lados; el merge inverso sobre nice-mayer (también sobre su punta nueva `d89dcaed1`) da 0 conflictos. **Regresión 283 pruebas, 1 ROJA**: `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` (B-06) contradice a `CU80PuertasTest` (B-42) sobre la bandeja de un aviso de un solo canal externo — D-15, DECISION_REQUIRED, ninguna aserción debilitada. `ColaMuertaSinAutoCreateKafkaTest` 5/5, `ci_pasos.sh` 15/15 «FALLOS: ninguno», esquema ×2 exit 0 (463 tablas). Las 6 restantes: `BLOQUEADO (DECISION_REQUIRED)`.)
+> **AVANCE: 55 / 67 — 82,1 %.** (H11 — relevo f, nube 2026-12-03, EN CURSO: 2.º merge de `origin/claude/nice-mayer-29szbv` (`b5d216f85`, EJEC-8 + CIERRE-T1) DENTRO de la rama; 4 conflictos de CU-83 (dos particiones paralelas del barrido) resueltos adoptando la de nice-mayer + R12-15; compila; esquema ×2 exit 0. Pendiente en este relevo: B-58 contra el productor real, regresión, ColaMuerta ×5, ci_pasos, merge-tree. H10 sigue A MEDIAS 6/8 por D-15 (DECISION_REQUIRED).)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -25,6 +25,21 @@
 - **Alcance real de B-42:** solo `APORTE_ACREDITADO` produce avisos. Grupo iniciado/sorteo, cuota por vencer/vencida y
   entrega acreditada **no** se pueden avisar sin cambios en los productores (sus eventos no traen al usuario
   destinatario): quedan `BLOQUEADO (DECISION_REQUIRED)`, ver Pendiente y D-5.
+
+## H11 — 2.º merge de nice-mayer y B-58 contra el productor real (relevo f, nube 2026-12-03)
+
+`git merge --no-ff origin/claude/nice-mayer-29szbv` (punta `b5d216f85`) dentro de la rama (sin rebase ni force). nice-mayer
+no trae semántica nueva en notificaciones: solo `8a65f4579` (formato) y `5109a2b59` (partición del barrido de tamaño del
+MISMO CU-83 que yo había partido en H10.S1.M3). Por eso los 4 conflictos:
+
+| Archivo | Resolución |
+|---|---|
+| `CU83DespacharLote.java` | Mi lado (con `RespaldoAlResolver` R12-15) con los nombres de nice-mayer: campo `marcado` de tipo `MarcadoDelEnvio`, `llamada.enviarConTiempoMaximo(...)` |
+| `LlamadaAlProveedor.java` (add/add) | nice-mayer (misma lógica; solo cambia el nombre del método y el javadoc) |
+| `MarcadoDelEnvio.java` (nuevo de nice-mayer) + `ResultadoDelEnvio.java` (mío) | Uno solo: `MarcadoDelEnvio` con las dos llamadas `respaldo.entregado`/`respaldo.fallido` de R12-15; `ResultadoDelEnvio` borrado (era el mismo código) |
+| `CU83VenenoRolRealTest.java`, `CU83DespachoDeLaColaTest.java` | Pruebas de nice-mayer (`CU83VenenoRolRealTest` 3 + `CU83ReservaRolRealTest` 3 sobre `BaseDeDespachoConRolReal`), con el parámetro `RespaldoAlResolver.NINGUNO` en el constructor. Mis `BaseDeVenenoRolReal` y `CU83ReplicasRolRealTest` borrados: los 6 `@Test` y sus cuerpos son los mismos (comparación en la evidencia). Ninguna aserción tocada |
+
+`docs/trabajo/2026-12-01-mvp-ciclo-central/*`: idéntico a nice-mayer (diff vacío).
 
 ## H10 — Fusión de `origin/claude/nice-mayer-29szbv` en esta rama (relevo e, nube 2026-12-02)
 
@@ -75,6 +90,8 @@ por REV-12 ×4 y alineada con la skill). Camino que la skill sugiere y que está
 
 | ID | Qué se logró (observable) | Comando de verificación | Resultado |
 |---|---|---|---|
+| H11.S1.M1 | 2.º merge de nice-mayer (`b5d216f85`) con los 4 conflictos de CU-83 resueltos (tabla H11) | `grep` de marcadores + `./gradlew :servicios:notificaciones:spotlessCheck compileJava compileTestJava :plataforma:comun-mensajeria:compileTestJava` | PASS → `evidencia/H11-S1-M1-merge-y-compilacion.txt` |
+| H11.S3.M4 | Esquema ×2 sobre el árbol del 2.º merge | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | PASS exit 0 ×2, 463 tablas → `evidencia/H11-S3-M4-esquema-x2.txt` |
 | H10.S1.M1 | Merge de nice-mayer en la rama con los 6 conflictos resueltos (tabla H10) | `grep` de marcadores + `git diff --check` + `compileJava compileTestJava` | PASS → `evidencia/H10-S1-M1-merge-y-compilacion.txt` |
 | H10.S1.M2 | El merge inverso (rama sobre nice-mayer) no tiene conflictos, también con la punta nueva `d89dcaed1` | `git merge-tree --write-tree` | PASS exit 0 → `evidencia/H10-S1-M2-merge-inverso.txt` |
 | H10.S1.M3 | Barrido de tamaño en verde tras partir CU-83 y su prueba sin cambiar comportamiento | `./gradlew :servicios:notificaciones:testBarrido --rerun-tasks` | PASS → `evidencia/H10-S1-M3-barrido.txt` |
