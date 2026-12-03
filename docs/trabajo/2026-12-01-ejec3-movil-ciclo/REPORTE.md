@@ -1,10 +1,87 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 80 / 94 — 85,1 %.** Vuelta 9 (EJEC-3z2, nube, 2026-12-03) EN CURSO: UX-M-14 pie desplazable en las 11 pantallas restantes (test 200 % +132, 66 capturas miradas) y arreglo de tinta en `Casilla`/`GrupoRadio`; faltan los truncados (fila, chip, barra, acciones) y la corrida final. Vuelta 8 y anteriores abajo.
+> **AVANCE: 85 / 95 — 89,5 %.** Vuelta 9 (EJEC-3z2, nube, 2026-12-03), Flutter 3.44.8 en Linux: **UX-M-14 cerrado** (H8.S2.M9 y H12.S3.M4 HECHO): pie dentro del desplazamiento con texto > 1,3× en las 11 pantallas restantes, truncados de barra/acciones/fila/chip y 3 desbordes que halló un barrido, todo con test rojo-antes/verde-después y capturas 360/768/1280 × claro/oscuro miradas. **`flutter test` completo `+3067 ~1: All tests passed!`**, `flutter analyze` sin issues, `yarn lint` 10/10. **Sigue en rojo, por integración y no por este lote:** `yarn test:front` 13/14 (`@aportaya/simulado`) y `ci_pasos.sh` 11/15 (H12.S4.M1 BLOQUEADO hasta que la orquestadora integre EJEC-10/EJEC-11). Vuelta 8 y anteriores abajo.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
 
+
+## Vuelta 9 — EJEC-3z2, nube (2026-12-03): UX-M-14 completo y corrida final
+
+Relevo de EJEC-3z (cortada por límite de uso; no había dejado commits). Rama `claude/mvp-ejec3y-cierre`, commits 83a134ba5 → 47818db6d → 15c8a83d6 → el de cierre. Lote: `apps/movil` y `packages/diseno_flutter` (+ esta carpeta y las capturas de evidencia que los tests reescriben). Filas H1 no tocadas (EJEC-3x). Peldaño por área: UX-M-14 `TESTED` con prueba visual (capturas miradas en 3 anchos × 2 temas); no llega a `VERIFIED` porque no hubo recorrido en dispositivo ni navegador real; integración `BLOQUEADO`. Peldaño de la vuelta: **`TESTED`**.
+
+### Completado (vuelta 9)
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H12.S3.M5 | `CuerpoConPie` en contraseña, MFA, verificación profunda, subida del expediente, pedir cupo, unirse, invitar, retiro (antes no se desplazaba), traspaso, recarga y contrato de organizador; la molécula deja la lista perezosa para no perder lo escrito al bajar hasta el pie (95.3.3) | `flutter test test/widget/cuerpo_con_pie_test.dart` (paquete) | `+5`; el caso nuevo es rojo con la molécula anterior (`Found 0 widgets with text "Bs 150"`) ([r9/h12-s3-m5-m9-paquete.txt](evidencia/r9/h12-s3-m5-m9-paquete.txt)) |
+| H12.S3.M6 | Test de texto 200 % por pantalla: a 2,0× el pie está dentro del desplazamiento y al final se ve y se toca; a 1,0× queda fijo; sin desborde | `flutter test test/capturas/pie_desplazable_200_test.dart` | `+132: All tests passed!` (11 pantallas × 3 anchos × 2 temas × 100/200 %) ([r9/h12-s3-m6-pie-200.txt](evidencia/r9/h12-s3-m6-pie-200.txt)) |
+| H12.S3.M7 | Truncados al 200 %: barra con escala común (antes solo «Movimientos» se achicaba), acciones del saldo apiladas (se tocaban), fila «Estás en 1 grupo» apilada (se partía a mitad de palabra), chip de turno debajo del nombre (le dejaba un tercio de la tarjeta) | tests de barra, acciones y `truncados_200_test` | `+7`, `+3`, `+12`; los tres rojos sin el arreglo ([r9/h12-s3-m7-truncados.txt](evidencia/r9/h12-s3-m7-truncados.txt)) |
+| H12.S3.M8 | Capturas 360/768/1280 × claro/oscuro con texto 200 % de todo lo tocado, miradas en hojas de contacto | los tres tests de capturas con `--update-goldens` en Linux 3.44.8 | 66 + 12 + 18 PNG en [r9/capturas/](evidencia/r9/capturas/) |
+| H12.S3.M9 | `Casilla` y `GrupoRadio` dentro de una `Tarjeta`: la tinta del toque quedaba tapada (aserción de Flutter; preexistente, reproducida con el retiro de la rama inicial) | `flutter test test/widget/casilla_en_tarjeta_test.dart` (paquete) | `+2`; sin arreglo `+0 -2` |
+| H12.S3.M10 | Desbordes al 200 % hallados por barrido de todas las rutas: tour 174 px, transparencia y reclamo 124 px | `flutter test test/capturas/desbordes_200_test.dart` | `+18`; sin arreglo `-6` (`overflowed by 174` / `111 pixels`) ([r9/h12-s3-m10-desbordes.txt](evidencia/r9/h12-s3-m10-desbordes.txt)) |
+| H12.S3.M4 · H8.S2.M9 | UX-M-14 completo | suma de las anteriores + suite completa | ver H12.S5.M1 |
+| H12.S5.M1 | Corrida final (excepción declarada en su CA) | `dart format`, `flutter analyze`, `dart analyze --fatal-infos`, `flutter test`, paquete unidad/widget/goldens/a11y, `test:a11y`, `yarn lint`, `yarn test:front`, `ci_pasos.sh` | 0 changed · No issues · No issues · **`+3067 ~1: All tests passed!`** · +191/+20/+16 · +6 · 10/10 · 13/14 · 11/15 ([r9/h12-s5-m1-final.txt](evidencia/r9/h12-s5-m1-final.txt), [r9/h12-s5-m1-ci_pasos.txt](evidencia/r9/h12-s5-m1-ci_pasos.txt)) |
+
+**Clasificación de los rojos que aparecieron en la suite completa (regla 80.4)** — 8 en la primera corrida, todos causados por este trabajo y ninguno desborde:
+
+| Test | Clase | Causa demostrada | Corrección |
+|---|---|---|---|
+| `h17_billetera_acciones` 2.0x ×2, `h10_texto_200` billetera, `h8_break_ui` billetera ×2 | cambio esperado | las acciones del saldo se apilan al 200 % | PNG regenerados en Linux 3.44.8 y mirados |
+| `h10_texto_200` ingreso desplazado | cambio esperado | mismo contenido, 20 px de corrimiento tras el arrastre fijo del test (la molécula ya no es `ListView`) | PNG regenerado y mirado |
+| `h8_subida_oscura` 320 × 200 % | cambio esperado | «Continuar» entró al desplazamiento (UX-M-14) | PNG regenerado y mirado; el localizador `find.byType(ListView)` pasó al `Scrollable` de `CuerpoConPie` (misma aserción) |
+| `crear_grupo_etapa` «sobrevive a que el selector salga de pantalla» | TEST_BUG por requisito cambiado | la precondición exigía que el selector se desmontara; con la molécula nueva nada se desmonta, que es la garantía buscada | la precondición fija ahora que sigue montado; la aserción del requisito (`etapaMinima == INICIAL`) intacta |
+| `h8_break_ui` «Todavía no estás en ningún pasanaku» (aparecía tras regenerar) | cambio esperado | con las acciones apiladas el vacío queda debajo de la primera vista | se baja hasta él con `dragUntilVisible` (el test ya lo hace para los movimientos) y se exige igual |
+| `yarn lint` `@aportaya/diseno-flutter` | PRODUCT_BUG de este trabajo | `barra_pestanas.dart` llegó a 221 líneas (regla de 200) | la escala pasó a `barra_pestanas_escala.dart` (parte de la misma biblioteca); 10/10 |
+
+### A medias (vuelta 9)
+Ninguna de este lote.
+
+### Pendiente (vuelta 9)
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H12.S4.M1 / H7.S1.M5 | BLOQUEADO | Igual que en la vuelta 8: la orquestadora integra EJEC-10 y EJEC-11 en `nice-mayer` (rama compartida, prohibida para esta sesión) y esta rama se actualiza desde ahí. Simulado en tres niveles contra dobles (ver vuelta 8). `test:front` (`@aportaya/simulado`, `entregas/consultarEntrega … fondeadaPor must match format "uuid"`) y `ci_pasos.sh` (mismos 4 FALLOS) siguen rojos por esto. |
+| Filas H1.S1.* | fuera de esta sesión | EJEC-3x |
+
+### Evidencia (vuelta 9)
+```text
+$ flutter test   (apps/movil, rama con los cambios de la vuelta 9)
+08:16 +3067 ~1: All tests passed!
+rc=0
+$ flutter analyze
+No issues found! (ran in 2.8s)
+$ yarn turbo run lint --concurrency=1 --continue   (2.ª corrida)
+ Tasks:    10 successful, 10 total
+$ yarn turbo run test:front --concurrency=1 --continue
+@aportaya/diseno-flutter:test:front: 00:29 +191: All tests passed!
+@aportaya/movil:test:front: 02:49 +1099: All tests passed!
+@aportaya/simulado:test:front:  Tests  1 failed | 433 passed (434)
+ Tasks:    13 successful, 14 total
+$ bash evidencia/r8/ci_pasos.sh
+FALLOS: [6f · verificar_pruebas_web.py] [contratos · Postman sin divergencia] [contratos · Catalogo de operaciones sin divergencia] [workflow boveda-y-esquema · inventario_endpoints --check]
+```
+
+### No cubierto (vuelta 9)
+- Sin dispositivo ni navegador real: todo es `flutter test` (VM) con fuentes reales cargadas; no hubo recorrido manual con el texto del sistema al 200 %.
+- **Las capturas montadas con `montarRuta` (las de `pie_desplazable_200_test`, `desbordes_200_test` y las del rediseño) no se comparan**: pasan incluso contra una imagen negra (comprobado; con `montarParaCaptura` sí se compara: `Pixel test failed, 100.00%`). Es preexistente (lo mismo en `rediseno/capturas_test`) y la causa no quedó determinada. Lo que verifica en esos tests son las aserciones funcionales; las PNG son evidencia para mirar.
+- Los títulos chicos de la cabecera compacta salen con «…» al 200 % en varias pantallas (p. ej. «Traspasar mi c…»): es el título que aparece al compactarse; el grande, que es el que se lee, baja de renglón. No se tocó.
+- `packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart` da `-16` (fuera de la CI); igual en el commit de partida 4c0f7770f (`+0 -16`): preexistente.
+- El barrido de rutas fue a 360 × 200 % con el ejemplo `ok`; los estados vacío/error/peor caso de cada ruta al 200 % no se barrieron.
+
+### Desvíos del plan (vuelta 9)
+- El checkout principal dejaba `gradlew.bat` modificado (fin de línea) e impedía cambiar de rama: se trabajó en un worktree (`/home/user/wt-ejec3`); el cambio de `gradlew.bat` quedó en un `stash` del checkout principal, sin commitear.
+- `CuerpoConPie` pasó de `ListView`/`CustomScrollView` a `SingleChildScrollView` + `Column` (mismo dibujo). No estaba pedido; se hizo porque con el pie al final del desplazamiento la lista perezosa desmontaba los campos de arriba (regla 95.3.3), con test rojo-antes/verde-después.
+- Se agregaron H12.S3.M9 (tinta en `Tarjeta`) y H12.S3.M10 (desbordes del barrido): aparecieron en el camino, cada una con su CA y DoD.
+- Umbral 1,3× centralizado en `atomos/texto_grande.dart` para las piezas nuevas; `SelectorSegmentado` conserva su literal (no se refactorizó).
+
+### Riesgos residuales (vuelta 9)
+- Con texto > 1,3× las acciones del saldo ocupan tres renglones: el inicio de la billetera es más largo y «Tus pasanakus» queda debajo de la primera vista a 360.
+- La barra limita la escala de sus etiquetas a la que deja entrar «Movimientos» (a 360 ≈ 1,0×): crecen igual entre sí pero no hasta el 200 %. Es el compromiso de una barra de 5 casilleros; los íconos y la descripción accesible no cambian.
+- `ci_pasos.sh` regenera `postman/**`, `servicios/auditoria/**/catalogo-operaciones.json` y `apps/backoffice/**/operaciones.json`, y una corrida de `test/capturas` reescribe `docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/registro.tsv`: quedaron modificados sin commitear (fuera del lote).
+
+### Decisiones y ambigüedades (vuelta 9)
+- Con texto grande se apila (acciones, fila de grupos, chip de turno) en lugar de achicar la letra: el mismo criterio que ya usaban `SelectorSegmentado` y `CuerpoConPie`. Confirmar con diseño.
+- Barra: escala común limitada por la etiqueta más larga (ver riesgos). Alternativa no tomada: abreviar «Movimientos». Confirmar con diseño (Pablo).
+- H12.S5.M1 se cierra como HECHO porque su CA dice «todos rc=0 salvo lo declarado» y los dos rojos son los de H12.S4.M1; si se lee el CA sin esa excepción, vuelve a A MEDIAS. Confirmar con la orquestadora.
 
 ## Vuelta 8 — EJEC-3y, nube (2026-12-03): filas A MEDIAS de H7–H10
 
