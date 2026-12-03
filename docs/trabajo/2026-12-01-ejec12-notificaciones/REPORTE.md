@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 66 / 75 — 88,0 %.** (relevo g, nube 2026-12-03, EN CURSO: +8 microtareas de H12 y H1.S4.M1–M4 reabiertas por la decisión técnica de la orquestadora; H6.S2.M4 DESCARTADO con cita.) **QA con 1 ROJA heredada: `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` (D-15, DECISION_REQUIRED de Pablo, B-06 × B-42) — no se tocó ni se debilitó.**
+> **AVANCE: 67 / 75 — 89,3 %.** (relevo g, nube 2026-12-03, EN CURSO: +8 microtareas de H12 y H1.S4.M1–M4 reabiertas por la decisión técnica de la orquestadora; H6.S2.M4 DESCARTADO con cita.) **QA con 1 ROJA heredada: `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` (D-15, DECISION_REQUIRED de Pablo, B-06 × B-42) — no se tocó ni se debilitó.**
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -28,7 +28,7 @@
 
 ## H12 — Avisos con destinatario consultado al servicio dueño (relevo g, nube 2026-12-03) — EN CURSO
 
-**Decisión D-16 (tomada por la ORQUESTADORA, técnica, no de negocio; a confirmar por Pablo):** no se cambian los eventos de
+**Decisión D-16 (tomada por la ORQUESTADORA, técnica, no de negocio; CONFIRMADA por Pablo el 2026-12-03 — REPORTE del ciclo central en nice-mayer `85c3d8e1f`: «Destinatarios de avisos: notificaciones consulta por API al servicio dueño (grupos, aportes, entregas); no se cambian eventos ajenos (EJEC-12g)»):** no se cambian los eventos de
 otros servicios; notificaciones consulta la API del dueño con tiempo máximo, reintento solo idempotente y degradación
 declarada (98.2). Donde la API no existe, doble del contrato en 3 niveles (regla 65) y se anota el endpoint faltante.
 
@@ -39,6 +39,7 @@ declarada (98.2). Donde la API no existe, doble del contrato en 3 niveles (regla
 - H12.S1.M1 **HECHO**: `ClienteDelDueno` (credencial de servicio, tiempo máximo explícito, reintento solo GET con backoff+jitter, circuit breaker, degradación declarada) — 9/9 contra el doble `DuenoDeEnsayo` (`evidencia/H12-S1-M1-cliente-del-dueno.txt`). Peldaño TESTED contra doble.
 - H12.S1.M2 **HECHO**: 4 adaptadores + 4 pactos PROPUESTOS en `contratos/pactos/` (grupos `destinatarios-de-avisos`, aportes `abiertas-por-vencimiento`, entregas `aviso`, nucleo-financiero `saldo-disponible`) — 9/9 contra el doble en 3 niveles (`evidencia/H12-S1-M2-adaptadores.txt`).
 - H1.S4.M1 `GRUPO_COMPLETO`, M2 `SORTEO_REALIZADO`, M4 `ENTREGA_ACREDITADA` (`AvisosConsultados`) y M3 `APORTE_POR_VENCER`/`APORTE_VENCIDO` (`RecordatoriosDeAportes`, trabajo diario con ShedLock y la escalera de CU-81): **HECHO contra DOBLE** — 8/8 + 3/3 con PostgreSQL real y rol `svc_notificaciones` (`evidencia/H1-S4-avisos-consultados.txt`). Consulta al dueño FUERA de la transacción; marca de consumido + avisos en UNA transacción; dueño caído ⇒ reintentable sin marcar; dueño que contradice al evento ⇒ cola muerta; dato que la plantilla exige y falta ⇒ no sale (sin «(sin dato)»). Consumidor y trabajo **APAGADOS por omisión** hasta que existan los endpoints.
+- H12.S3.M1 **HECHO**: merge `--no-ff` de nice-mayer `85c3d8e1f` sin conflictos (`evidencia/H12-S3-M1-merge.txt`). Trae la decisión de Pablo sobre **D-15** («todo aviso deja fila en la bandeja… se implementa en EJEC-12 (tanda 2)»): por instrucción de este relevo **no se tocó**; la roja `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` sigue hasta la tanda 2.
 - H12.S2.M1 **HECHO**: `ConsumidorDeHechosConsultadosKafka` lee los eventos tal como los emiten HOY grupos (CU-69/CU-60) y entregas (CU-28) — 3/3 (`evidencia/H12-S2-M1-borde-kafka.txt`); las `.DLT` de los 3 tópicos ya las crea `crear-topicos.sh` vía `listar_topicos.py`.
 
 ## H11 — 2.º merge de nice-mayer y B-58 contra el productor real (relevo f, nube 2026-12-03)
