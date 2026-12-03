@@ -19,6 +19,6 @@
 | R.M1 | Reproducir dirigidos + contrato productor de EJEC-20 | verdes | `integrationTest --tests '*CU21PeriodoRecaudadoTest*' contractTest --rerun-tasks` | HECHO (evidencia/r01) |
 | R.M2 | Ataques propios: atomicidad (rollback), ráfaga N concurrentes, webhook doble concurrente, reversa concurrente | cada ataque con resultado | `integrationTest --tests '*Rev20AtaquesTest*'` | HECHO (evidencia/r02) |
 | R.M3 | Productor→sobre→consumidor real (E2E Kafka si se puede) | el consumidor de entregas lee lo que aportes publica | e2e propio | TODO |
-| R.M4 | Regresión aportes y entregas `--rerun-tasks` + testBarrido | verde | gradle | TODO |
+| R.M4 | Regresión aportes y entregas `--rerun-tasks` + testBarrido | verde | gradle | HECHO (evidencia/r04; r05 hallazgo desembolso) |
 | R.M5 | `ci_pasos.sh` 15/15 | 15/15 | bash | TODO |
 | R.M6 | INFORME.md | escrito | archivo | TODO |
