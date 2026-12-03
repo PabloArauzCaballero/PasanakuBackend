@@ -1,0 +1,52 @@
+<testsuite name="bo.aportaya.aportes.ArranqueRev18ProduccionTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.aportes.CU100Rev18AtaquePasarelaSimuladaTest" tests="3" skipped="0" failures="0" errors="0"
+REV18 production/defecto:
+BeanCreationException: Error creating bean with name 'guardiaDePasarelaSimulada' defined in file [/home/user/rev18/servicios/aportes/build/classes/java/main/bo/aportaya/aportes/infraestructura/pasarela/simulada/GuardiaDePasarelaSimulada.class]: Failed to instantiate [bo.aportaya.aportes.infraestruct
+BeanInstantiationException: Failed to instantiate [bo.aportaya.aportes.infraestructura.pasarela.simulada.GuardiaDePasarelaSimulada]: Constructor threw exception
+IllegalStateException: aportaya.aportes.pasarela.modo=simulada fuera de los perfiles local/test: la pasarela simulada no cobra dinero real. Use aportaya.aportes.pasarela.modo=real (adaptador en infraestructura/pasarela/real) o ejecute con el perfil local/test.
+--
+REV18 production/real:
+UnsatisfiedDependencyException: Error creating bean with name 'CU100RecibirWebhookPasarela' defined in file [/home/user/rev18/servicios/aportes/build/classes/java/main/bo/aportaya/aportes/aplicacion/CU100RecibirWebhookPasarela.class]: Unsatisfied dependency expressed through constructor parameter 6:
+NoSuchBeanDefinitionException: No qualifying bean of type 'bo.aportaya.aportes.dominio.InterpreteDeWebhook' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+
+--
+REV18 staging/simulada:
+BeanCreationException: Error creating bean with name 'guardiaDePasarelaSimulada' defined in file [/home/user/rev18/servicios/aportes/build/classes/java/main/bo/aportaya/aportes/infraestructura/pasarela/simulada/GuardiaDePasarelaSimulada.class]: Failed to instantiate [bo.aportaya.aportes.infraestruct
+BeanInstantiationException: Failed to instantiate [bo.aportaya.aportes.infraestructura.pasarela.simulada.GuardiaDePasarelaSimulada]: Constructor threw exception
+IllegalStateException: aportaya.aportes.pasarela.modo=simulada fuera de los perfiles local/test: la pasarela simulada no cobra dinero real. Use aportaya.aportes.pasarela.modo=real (adaptador en infraestructura/pasarela/real) o ejecute con el perfil local/test.
+--
+REV18 lote [ResultadoDelLote[pagoId=7f71c71f-c83c-4a97-a64d-c0e320185f65, estado=PROCESADO, motivo=null], ResultadoDelLote[pagoId=cd483b22-9fc4-4d8b-a2d1-0e0b4855278a, estado=PROCESADO, motivo=null]]
+REV18 lote EXCEPCION:IntegrityConstraintViolationException
+{"timestamp":"2026-12-03T05:22:54.203Z","servicio":"aportes","nivel":"WARN","hilo":"Test worker","logger":"bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimulada","trazaId":"","cu":"","usuarioId":"","mensaje":"PASARELA SIMULADA activa (doble, regla 65): las ordenes no se pagan en nin
+{"timestamp":"2026-12-03T05:22:54.304Z","servicio":"aportes","nivel":"INFO","hilo":"Test worker","logger":"bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimulada","trazaId":"","cu":"","usuarioId":"","mensaje":"pasarela simulada: orden de cobro SIM-262FD31B363FEF35","excepcion":""}
+{"timestamp":"2026-12-03T05:22:54.326Z","servicio":"aportes","nivel":"INFO","hilo":"Test worker","logger":"bo.aportaya.aportes.aplicacion.CU21CobrarAporte","trazaId":"","cu":"","usuarioId":"","mensaje":"CU-21 · Aporte cobrado registrado: pago=cb7190bb-4e3d-417c-b32d-f288bf64ceca, obligacion=708d849
+--
+REV18 vuelta 0 estados=[EXCEPCION:IntegrityConstraintViolationException, PROCESADO]
+{"timestamp":"2026-12-03T05:22:54.585Z","servicio":"aportes","nivel":"INFO","hilo":"Test worker","logger":"bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimulada","trazaId":"","cu":"","usuarioId":"","mensaje":"pasarela simulada: orden de cobro SIM-EAB80446AE9E33F4","excepcion":""}
+{"timestamp":"2026-12-03T05:22:54.600Z","servicio":"aportes","nivel":"INFO","hilo":"Test worker","logger":"bo.aportaya.aportes.aplicacion.CU21CobrarAporte","trazaId":"","cu":"","usuarioId":"","mensaje":"CU-21 · Aporte cobrado registrado: pago=ccd8179b-f985-424f-9bc8-2cfd0e8efb10, obligacion=131a896
+{"timestamp":"2026-12-03T05:22:54.668Z","servicio":"aportes","nivel":"INFO","hilo":"pool-10-thread-1","logger":"bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimulada","trazaId":"","cu":"","usuarioId":"","mensaje":"pasarela simulada: aviso de pago emitido para SIM-EAB80446AE9E33F4","
+--
+REV18 vuelta 1 estados=[PROCESADO, EXCEPCION:IntegrityConstraintViolationException]
+{"timestamp":"2026-12-03T05:22:54.806Z","servicio":"aportes","nivel":"INFO","hilo":"Test worker","logger":"bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimulada","trazaId":"","cu":"","usuarioId":"","mensaje":"pasarela simulada: orden de cobro SIM-4AFF49789FDAA57C","excepcion":""}
+{"timestamp":"2026-12-03T05:22:54.828Z","servicio":"aportes","nivel":"INFO","hilo":"Test worker","logger":"bo.aportaya.aportes.aplicacion.CU21CobrarAporte","trazaId":"","cu":"","usuarioId":"","mensaje":"CU-21 · Aporte cobrado registrado: pago=deee274c-b481-4f7b-b90c-051447ce9ddf, obligacion=c372379
+{"timestamp":"2026-12-03T05:22:54.890Z","servicio":"aportes","nivel":"INFO","hilo":"pool-11-thread-1","logger":"bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimulada","trazaId":"","cu":"","usuarioId":"","mensaje":"pasarela simulada: aviso de pago emitido para SIM-4AFF49789FDAA57C","
+--
+REV18 vuelta 2 estados=[PROCESADO, EXCEPCION:IntegrityConstraintViolationException]
+{"timestamp":"2026-12-03T05:22:55.020Z","servicio":"aportes","nivel":"INFO","hilo":"Test worker","logger":"bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimulada","trazaId":"","cu":"","usuarioId":"","mensaje":"pasarela simulada: orden de cobro SIM-6B61CDC3A817E748","excepcion":""}
+{"timestamp":"2026-12-03T05:22:55.034Z","servicio":"aportes","nivel":"INFO","hilo":"Test worker","logger":"bo.aportaya.aportes.aplicacion.CU21CobrarAporte","trazaId":"","cu":"","usuarioId":"","mensaje":"CU-21 · Aporte cobrado registrado: pago=95ef03e8-7f30-4522-9a81-43e69ee00038, obligacion=8c05eb8
+{"timestamp":"2026-12-03T05:22:55.103Z","servicio":"aportes","nivel":"INFO","hilo":"pool-12-thread-1","logger":"bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimulada","trazaId":"","cu":"","usuarioId":"","mensaje":"pasarela simulada: aviso de pago emitido para SIM-6B61CDC3A817E748","
+--
+REV18 vuelta 3 estados=[PROCESADO, EXCEPCION:IntegrityConstraintViolationException]
+{"timestamp":"2026-12-03T05:22:55.248Z","servicio":"aportes","nivel":"INFO","hilo":"Test worker","logger":"bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimulada","trazaId":"","cu":"","usuarioId":"","mensaje":"pasarela simulada: orden de cobro SIM-B11A487E732872C4","excepcion":""}
+{"timestamp":"2026-12-03T05:22:55.262Z","servicio":"aportes","nivel":"INFO","hilo":"Test worker","logger":"bo.aportaya.aportes.aplicacion.CU21CobrarAporte","trazaId":"","cu":"","usuarioId":"","mensaje":"CU-21 · Aporte cobrado registrado: pago=385310fa-3540-464d-9298-45b916d4611e, obligacion=1a1df82
+{"timestamp":"2026-12-03T05:22:55.322Z","servicio":"aportes","nivel":"INFO","hilo":"pool-13-thread-1","logger":"bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimulada","trazaId":"","cu":"","usuarioId":"","mensaje":"pasarela simulada: aviso de pago emitido para SIM-B11A487E732872C4","
+--
+REV18 vuelta 4 estados=[PROCESADO, EXCEPCION:IntegrityConstraintViolationException]
+{"timestamp":"2026-12-03T05:22:55.544Z","servicio":"aportes","nivel":"WARN","hilo":"Test worker","logger":"bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimulada","trazaId":"","cu":"","usuarioId":"","mensaje":"PASARELA SIMULADA activa (doble, regla 65): las ordenes no se pagan en nin
+{"timestamp":"2026-12-03T05:22:55.619Z","servicio":"aportes","nivel":"INFO","hilo":"Test worker","logger":"bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimulada","trazaId":"","cu":"","usuarioId":"","mensaje":"pasarela simulada: orden de cobro SIM-6795784059F19727","excepcion":""}
+{"timestamp":"2026-12-03T05:22:55.627Z","servicio":"aportes","nivel":"INFO","hilo":"Test worker","logger":"bo.aportaya.aportes.aplicacion.CU21CobrarAporte","trazaId":"","cu":"","usuarioId":"","mensaje":"CU-21 · Aporte cobrado registrado: pago=95205f34-ee3e-4223-bfc9-02f5084546f7, obligacion=28ef741
+--
+REV18 descartado: primer aviso=DESCARTADO antes=DESCARTADO lote=[ResultadoDelLote[pagoId=95205f34-ee3e-4223-bfc9-02f5084546f7, estado=DUPLICADO, motivo=null]] despues=DESCARTADO
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

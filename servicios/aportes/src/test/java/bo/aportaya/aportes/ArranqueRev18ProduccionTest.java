@@ -18,7 +18,7 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
  * en produccion no hay proceso que exponga el simulador.
  */
 @Timeout(180)
-class Rev18ArranqueProduccionTest {
+class ArranqueRev18ProduccionTest {
 
     private static Throwable arrancar(String perfil, String modo) {
         var contenedor = BaseDePrueba.contenedor();
