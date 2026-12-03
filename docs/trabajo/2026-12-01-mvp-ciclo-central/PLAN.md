@@ -103,6 +103,7 @@
 |---|---|---|---|---|
 | H3.S3.M1 | Integración 26: `origin/claude/mvp-ejec12-notificaciones` @ 75a5d4429 (cola) | merge y gates verdes, push | `evidencia/integracion-26-*.txt` (sin conflictos; ci-pasos 15/15; esquema-x2 VERDE; gradle-codigo exit 0 ×3; regresión notificaciones+comun-mensajeria/web/dominio 564/0; front 9/9 exit 0) → `df6e9a058` | HECHO |
 | H3.S3.M2 | Integración 27: `origin/claude/mvp-ejec7-importe-con-moneda` @ 872c7211c (cola; INTEG-T2d) | merge y gates verdes, push | `evidencia/integracion-27-NO-integrada.txt` | DESCARTADO en esta pasada (consigna: rama en rojo reproducible no se empuja). Verdes: ci-pasos 15/15, esquema-x2, gradle-codigo, regresión 7 servicios 2414/0, lint. Rojo: `yarn typecheck` (apps/movil no compila contra el cliente Dart regenerado: `RestriccionVigente` garantía 1.5.0 exige `moneda`/`porMoneda`) y `yarn test:front` (simulado: 11/395 ejemplos sin `moneda`). Destraba: relevo de EJEC-7 que actualice movil y los 11 ejemplos |
+| H3.S3.M3 | Integración 28: `origin/claude/mvp-ejec18-pasarela-simulada` @ a8853ec4b (cola; INTEG-T2d) | merge y gates verdes, push | `evidencia/integracion-28-*.txt` (sin conflictos; ci-pasos 15/15; esquema-x2 VERDE 463 tablas, humo 166/0; gradle-codigo exit 0 ×3; regresión aportes+auditoria 697/0; front 9/9 exit 0) → `fc310914a` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
