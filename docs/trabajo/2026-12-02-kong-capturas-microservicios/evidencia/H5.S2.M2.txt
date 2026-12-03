@@ -1,3 +1,120 @@
+# H5.S2.M2 — Traza de punta a punta (Kong → identidad) en Tempo — RONDA 2 (tras REV-D FAIL)
+# Fecha: 2026-12-03 ~05:24–05:34 UTC · rama claude/kong-d-observabilidad · dockerd local de la sesión
+# Todos los valores de entrada son SINTÉTICOS (teléfono +59170000001 ficticio, credencial "sintetica-no-real").
+
+## Montaje — contra lo REAL del lote B, sin doble de Kong
+- Código y config del lote B: `origin/claude/kong-b-gateway` @ 50279262d (incluye 52d6154e «opentelemetry con
+  service.name=kong hacia el Collector del lote D (PED-D3)»). Worktree desacoplado de solo lectura; no se editó ningún
+  archivo del lote B. Encima se copió `despliegue/observabilidad/` de ESTA rama (lo que queda tras mergear B y D).
+- Kong: imagen `aportaya/kong:local` construida con el Dockerfile del lote B (`FROM kong:3.9.1`,
+  `--build-arg CONFIG=kong.yml`) → image sha256:191ce7d0cb4b; levantada con el servicio `gateway` de SU
+  `despliegue/compose/base.yml` (env literal: KONG_TRACING_INSTRUMENTATIONS=request, KONG_TRACING_SAMPLING_RATE=1.0).
+  $ docker compose -f despliegue/compose/base.yml -f despliegue/observabilidad/compose.yml --profile base --profile observabilidad up -d --wait --no-deps --no-build gateway
+   Container aportaya-gateway Healthy · exit=0
+  $ docker exec aportaya-gateway kong version → 3.9.1
+  $ docker exec aportaya-gateway sh -c 'grep -n -A10 "name: opentelemetry" /opt/aportaya/kong.yml'
+  1550:- name: opentelemetry
+  1552-    traces_endpoint: http://otel-collector:4318/v1/traces
+  1554-      service.name: kong
+  1556-      extract: [w3c]   1558-      inject: [preserve]   1560-      default_format: w3c
+  Admin API (resty dentro del contenedor): opentelemetry enabled=true global, tracing_instrumentations=["request"], tracing_sampling_rate=1
+- Servicio aguas abajo REAL: identidad (`./gradlew :servicios:identidad:bootJar -x test` del árbol del lote B → exit=0),
+  imagen runtime del Dockerfile (eclipse-temurin@sha256:7739f0ff…), env de `servicios.yml` generado por
+  `scripts/generar_compose.py`; `/actuator/health/readiness` → {"status":"UP"}. Esquema: `psql -f /repo/sql/aplicar.sql` → psql_exit=0.
+  Kong lo enruta por `identidad--publico--autenticar` (POST ~/api/v1/sesiones). identidad responde 400 a la entrada sintética: el pedido cruza igual.
+- Infra: postgres, pgbouncer, redis, kafka, otel-collector 0.115.1, prometheus, tempo 3.1.1, loki 3.7.10, grafana 13.3.1 → `up -d --wait` exit=0.
+  MinIO no se levantó (quay.io bloqueado por el proxy de la sesión); identidad arranca sin él.
+- Doc de la versión fijada (Kong 3.9.1):
+  https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/plugins/opentelemetry/schema.lua (traces_endpoint, resource_attributes, sampling_rate, propagation)
+  https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/observability/tracing/propagation/schema.lua
+    («The value `preserve` will use the same header format as the incoming request»; default_format cuando no hay cabecera)
+- Sonda: /tmp/claude-0/sonda_m2.py (POST por Kong en 127.0.0.1:80 y consulta a Tempo; espera por condición con tope 45 s,
+  y para el nivel «correcto» filtra trazas con inicio >= hora del pedido, así la traza mostrada es la del pedido y no una anterior).
+  Nota: la primera corrida esperó 8 s fijos y dio 0 trazas; un diagnóstico con un gemelo del mismo Kong en log_level=debug
+  mostró «[otel] exporter sent 1 spans»; la causa era la latencia de búsqueda de Tempo, no Kong. Gemelo borrado después.
+
+## Nivel CORRECTO — pedido sin traceparent: Kong origina la traza y la propaga a identidad
+[correcto] POST /api/v1/sesiones traceparent=None X-Request-Id=a89948e5-5d51-4b01-bfbe-0af90310fbbb -> HTTP 400
+  TraceQL {resource.service.name="kong"} && {resource.service.name="identidad"} con inicio >= hora del pedido -> trazas: 1
+  Tempo /api/v2/traces/90894db8288d502a4b45a15cb21779f3 -> servicios ['identidad', 'kong']; spans {'kong': 1, 'identidad': 5}
+    kong       span=tDZDPxk8zvo= padre=-              SPAN_KIND_SERVER     'kong' status=400
+    identidad  span=H2wvjJEMSr4= padre=+80xQ/01Cv8=   SPAN_KIND_INTERNAL   'security filterchain after' status=-
+    identidad  span=+J1PfSgXR38= padre=+80xQ/01Cv8=   SPAN_KIND_INTERNAL   'secured request' status=-
+    identidad  span=m92Z4CuogXw= padre=3ngC/YfECMo=   SPAN_KIND_INTERNAL   'authorize request' status=-
+    identidad  span=+80xQ/01Cv8= padre=tDZDPxk8zvo=   SPAN_KIND_SERVER     'http post /sesiones' status=-
+    identidad  span=3ngC/YfECMo= padre=+80xQ/01Cv8=   SPAN_KIND_INTERNAL   'security filterchain before' status=-
+    90894db8288d502a4b45a15cb21779f3 raiz=kong 'kong' {'identidad': 5, 'kong': 1}
+→ La RAÍZ es el span SERVER de Kong (tDZDPxk8zvo=) y es el PADRE del span SERVER de identidad: propagación W3C Kong → servicio.
+  Con service.name=kong el TraceQL de PED-D3 y del comando de repetición ahora SÍ devuelve trazas.
+
+## Nivel LÍMITE — traceparent entrante del cliente con sampled=01 y sampled=00
+[limite-sampled01] POST /api/v1/sesiones traceparent='00-9ae287acacecfe5b64fc720fb0740284-fa459efed17aabe7-01' X-Request-Id=a422ed69-2fc6-4c54-b9a4-8d76275dd0e8 -> HTTP 400
+  Tempo /api/v2/traces/9ae287acacecfe5b64fc720fb0740284 -> servicios ['identidad', 'kong']; spans {'identidad': 5, 'kong': 1}
+    identidad  span=gqwQuaA3R4A= padre=d+9CuPLUhII=   SPAN_KIND_SERVER     'http post /sesiones' status=-
+    identidad  span=v0OCd5cbgCQ= padre=gqwQuaA3R4A=   SPAN_KIND_INTERNAL   'security filterchain before' status=-
+    identidad  span=sZ2NXVf04vw= padre=v0OCd5cbgCQ=   SPAN_KIND_INTERNAL   'authorize request' status=-
+    identidad  span=0aLCJ5HwzPE= padre=gqwQuaA3R4A=   SPAN_KIND_INTERNAL   'secured request' status=-
+    identidad  span=VHlIl8MSLrM= padre=gqwQuaA3R4A=   SPAN_KIND_INTERNAL   'security filterchain after' status=-
+    kong       span=d+9CuPLUhII= padre=+kWe/tF6q+c=   SPAN_KIND_SERVER     'kong' status=400
+[limite-sampled00] POST /api/v1/sesiones traceparent='00-9d40117e2f52500c6b0ae960b3ead1ae-48b3cd1d8c35b857-00' X-Request-Id=c6d83f17-6fa6-4575-9e70-4700bf45cfff -> HTTP 400
+  Tempo /api/v2/traces/9d40117e2f52500c6b0ae960b3ead1ae -> sin spans tras 45 s (traza NO registrada)
+→ sampled=01: Kong CONTINÚA la traza del cliente (mismo trace id; el padre del span de Kong, +kWe/tF6q+c= en base64, es fa459efed17aabe7 = el span id que mandó el cliente) y identidad cuelga de Kong.
+→ sampled=00: no queda NI UN span (ni de Kong ni de identidad) tras 45 s. Hallazgo para el lote B (registrado en PED-D6):
+  con `inject: preserve` y extracción w3c, un cliente externo APAGA la traza de su pedido mandando sampled=00 en el borde público.
+
+## Nivel INVÁLIDO 1 — traceparent basura
+[invalido-basura] POST /api/v1/sesiones traceparent='basura-no-w3c' X-Request-Id=16490436-8748-4c1f-897c-6e681cff2c8a -> HTTP 400
+  TraceQL {resource.service.name="kong"} && {resource.service.name="identidad"} con inicio >= hora del pedido -> trazas: 1
+  Tempo /api/v2/traces/d0010aad59b148b2dc6d5c84bd0a8efe -> servicios ['identidad', 'kong']; spans {'kong': 1, 'identidad': 5}
+    kong       span=BxrrQ4/doQw= padre=-              SPAN_KIND_SERVER     'kong' status=400
+    identidad  span=7rn2OvOpjxQ= padre=vQZU6KZyt40=   SPAN_KIND_INTERNAL   'security filterchain before' status=-
+    identidad  span=vQZU6KZyt40= padre=BxrrQ4/doQw=   SPAN_KIND_SERVER     'http post /sesiones' status=-
+    identidad  span=PPRQ7wcypaU= padre=vQZU6KZyt40=   SPAN_KIND_INTERNAL   'security filterchain after' status=-
+    identidad  span=j2DNg9RBjkg= padre=7rn2OvOpjxQ=   SPAN_KIND_INTERNAL   'authorize request' status=-
+    identidad  span=U/qR8UdTdnw= padre=vQZU6KZyt40=   SPAN_KIND_INTERNAL   'secured request' status=-
+    d0010aad59b148b2dc6d5c84bd0a8efe raiz=kong 'kong' {'identidad': 5, 'kong': 1}
+  kong log: 2026/12/03 05:31:39 [warn] 1415#0: *3846 [kong] w3c.lua:28 [opentelemetry] invalid W3C traceparent header; ignoring., client: 172.18.0.1, server: kong, request: "POST /api/v1/sesiones HTTP/1.1", host: "127.0.0.1:80", req
+→ Kong ignora la cabecera inválida (warn), responde igual y ORIGINA una traza nueva que llega a identidad.
+
+## Nivel INVÁLIDO 2 — Collector apagado DE VERDAD (docker stop) y recuperación
+$ docker stop aportaya-otel-collector
+aportaya-otel-collector
+estado: Exited (0) Less than a second ago
+  POST /api/v1/sesiones (Collector caido) -> HTTP 400 t=0.012334s
+  POST /api/v1/sesiones (Collector caido) -> HTTP 400 t=0.010930s
+  POST /api/v1/sesiones (Collector caido) -> HTTP 400 t=0.010350s
+  kong log: 2026/12/03 05:33:20 [error] 1415#0: *1819 [lua] traces.lua:139: [otel] failed to send request: timeout, context: ngx.timer
+  kong log: 2026/12/03 05:33:20 [warn] 1415#0: *1819 [kong] queue.lua:279 [opentelemetry plugin 9a289925-c208-5c43-bbb1-0a4a5d3af666] queue 9a289925-c208-5c43-bbb1-0a4a5d3af666:traces: handler could not process entries: failed to send request
+  kong log: 2026/12/03 05:33:20 [error] 1415#0: *1819 [lua] traces.lua:139: [otel] failed to send request: [cosocket] DNS resolution failed: dns server error: 3 name error. Tried: ["(short)otel-collector:(na) - cache-hit/stale","otel-collecto
+$ docker start aportaya-otel-collector
+[invalido-recuperacion] POST /api/v1/sesiones traceparent=None X-Request-Id=bcffae5e-07ce-4d17-b2b5-560f4b6356fd -> HTTP 400
+  TraceQL {resource.service.name="kong"} && {resource.service.name="identidad"} con inicio >= hora del pedido -> trazas: 1
+  Tempo /api/v2/traces/2ebe5c9204fc0df06d77ff1b1f672ac7 -> servicios ['identidad', 'kong']; spans {'identidad': 5, 'kong': 1}
+    identidad  span=Yv4kWktE8kY= padre=LPm5u4G+xkk=   SPAN_KIND_INTERNAL   'authorize request' status=-
+    identidad  span=LPm5u4G+xkk= padre=CuPZWdRQvgU=   SPAN_KIND_INTERNAL   'security filterchain before' status=-
+    identidad  span=P033sMpB2Uc= padre=CuPZWdRQvgU=   SPAN_KIND_INTERNAL   'secured request' status=-
+    identidad  span=CuPZWdRQvgU= padre=15yiT4qYscs=   SPAN_KIND_SERVER     'http post /sesiones' status=-
+    identidad  span=/bmqDBE4Yh4= padre=CuPZWdRQvgU=   SPAN_KIND_INTERNAL   'security filterchain after' status=-
+    kong       span=15yiT4qYscs= padre=-              SPAN_KIND_SERVER     'kong' status=400
+    2ebe5c9204fc0df06d77ff1b1f672ac7 raiz=kong 'kong' {'identidad': 5, 'kong': 1}
+→ Con el Collector caído el pedido NO se corta ni se demora (400 de identidad en ~11 ms); Kong registra el error de envío y
+  descarta los spans. Al volver el Collector, la traza siguiente vuelve a llegar a Tempo con Kong de raíz.
+  (Tras `docker start` la sonda esperó por el puerto 13133, que este Collector no expone —no tiene la extensión
+  health_check—; la recuperación se demuestra con la traza de arriba, no con ese puerto.)
+
+## Veredicto del ejecutor: PASS en los tres niveles, contra el Kong REAL del lote B (sin doble de Kong)
+- Qué demuestra: Tempo devuelve una traza con raíz `kong` (service.name que emite el kong.yml del lote B @50279262d) que
+  incluye identidad real (≥ 2 servicios); el límite y el inválido se comportan como arriba.
+- No cubierto: un segundo salto servicio → servicio en la misma traza; el kong.desplegado.yml de TEST (no se levantó);
+  la traza no lleva el trazaId/X-Request-Id (PED-D1); el VPS TEST.
+
+################################################################################################################
+## RONDA 1 — SUPERADA (se conserva como historia; el revisor la rechazó con razón)
+## Corrección: la frase «el lote B no tiene rama remota» de abajo era FALSA: el propio `git ls-remote` lista
+## `claude/kong-b-gateway`, y su kong.yml con el plugin opentelemetry existía desde 7e5ce0524 (02:10 UTC).
+## El doble de la ronda 1 (Kong 3.9.3, service.name=kong, instrumentations=all) no respetaba el contrato de B de ese
+## momento (3.9.1, service.name=gateway, request) y solo cubría el nivel correcto. Reemplazado por la ronda 2.
+################################################################################################################
 # H5.S2.M2 — Traza de punta a punta (Kong → servicios) en Tempo
 # Fecha: 2026-12-03T02:17:42Z · rama claude/kong-d-observabilidad · stack: base.yml + observabilidad/compose.yml en dockerd local
 

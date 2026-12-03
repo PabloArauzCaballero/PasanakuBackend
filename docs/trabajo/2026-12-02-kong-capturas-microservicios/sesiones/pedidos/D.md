@@ -20,10 +20,10 @@
   (`|= "<trazaId>"`) pero la etiqueta extraída es solo la del primer evento de la línea.
 - Pedido: microtarea en el carril de comun-web para corregir el patrón (y `class=` en vez de `converterClass=`).
 
-## PED-D3 — Plugin `opentelemetry` de Kong al Collector (dueño: lote B)
-- Para cerrar H5.S2.M2 hace falta que Kong envíe sus spans a `http://otel-collector:4318/v1/traces` (misma red
-  `aportaya-interna`) con `service.name=kong` y propagación W3C. Cuando B mergee, el comando de repetición está en
-  `evidencia/H5.S2.M2.txt`.
+## PED-D3 — Plugin `opentelemetry` de Kong al Collector (dueño: lote B) — ATENDIDO por B (52d6154e)
+- B cambió `service.name` a `kong` y el plugin envía a `http://otel-collector:4318/v1/traces`. Verificado por D en la
+  ronda 2 contra `origin/claude/kong-b-gateway` @50279262d (Kong 3.9.1 real + identidad real): traza con raíz `kong`
+  que incluye identidad, en `evidencia/H5.S2.M2.txt`. Nada más que pedir acá.
 
 ## PED-D4 — El gateway actual no exporta trazas (dueño: lote B / plataforma/gateway)
 - `plataforma/gateway` no toma `DefaultsDeObservabilidad` (es de comun-web): sin endpoint OTLP y con muestreo 0.1. El
@@ -42,5 +42,25 @@
   cumplimiento responde con el permiso de SERVICIO_GARANTIA y no con el de la persona · DoD: test de adaptador +
   matriz de autorización negativa.
 
+## PED-D6 — Un cliente externo apaga la traza con `sampled=00` (dueño: lote B, `despliegue/kong/`)
+- Hecho (ronda 2, `evidencia/H5.S2.M2.txt`, nivel límite; antes lo vio el revisor en `REVISOR-D.txt`): con
+  `propagation.extract: [w3c]` + `inject: [preserve]`, un pedido que entra por el borde PÚBLICO con
+  `traceparent: 00-<id>-<span>-00` no deja ningún span ni en Kong ni en identidad. Cualquiera puede ocultar sus pedidos
+  de Tempo, y un cliente mal configurado borra la observabilidad de su tráfico sin que nadie lo note.
+- Pedido: decidir y aplicar en el borde una de estas: (a) no confiar el contexto del cliente: `propagation.extract: []`
+  (la doc 3.9.1 dice: «If left empty, Kong will not extract any tracing context … and generate a trace with no parent
+  and a new trace ID») con `inject: [w3c]` en vez de `preserve`, porque con `extract` vacío no hay formato que
+  preservar —a verificar por B corriendo la sonda—; (b) dejarlo así y registrarlo como riesgo aceptado en el ADR-059.
+  No es una corrección del lote D: el kong.yml es de B. Costo de (a): se pierde la continuidad de la traza de un
+  cliente propio (app/web) que ya mande traceparent.
+- Microtarea propuesta: `Kong no acepta sampled=00 de clientes externos` · CA: dado un pedido público con
+  `traceparent …-00`, cuando entra por Kong, entonces Tempo tiene su traza con raíz `kong` · DoD: la sonda
+  de `evidencia/H5.S2.M2.txt` (nivel límite sampled=00) devuelve la traza.
+- Verificado contra la doc de la versión fijada:
+  https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/observability/tracing/propagation/schema.lua (`extract`, `clear`, `inject`, `default_format`).
+
 ## Reserva de números de ADR
-- El lote D usó ADR-061, ADR-062 y ADR-063 (ADR-059 ya existe en otra rama; ADR-060 queda libre para el ADR de Kong del lote B).
+- El lote D usa ADR-061, ADR-062 y ADR-063. El lote B tiene el ADR-059. Por decisión del orquestador (lote-D.md,
+  «Ampliación … tras REV-D»), el contador de `planes/00 Plan maestro.md` queda en **60** con los dos lotes mergeados;
+  esta rama ya lo escribe en 60 para que el merge de B (57) y D no deje un valor intermedio. Si B mergea primero, el
+  conflicto en esa línea se resuelve a 60.
