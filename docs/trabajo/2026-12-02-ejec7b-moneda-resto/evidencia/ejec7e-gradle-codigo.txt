@@ -5,3 +5,6 @@ exit=0
 === ./gradlew testBarrido
 BUILD SUCCESSFUL in 1m 43s
 exit=0
+=== ./gradlew check -x test -x jacocoTestCoverageVerification -x jacocoTestReport
+BUILD SUCCESSFUL in 2m 41s
+exit=0
