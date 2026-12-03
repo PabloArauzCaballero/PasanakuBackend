@@ -523,3 +523,43 @@ y esta rama además `1.7.0`. Decisión: se conservan las tres entradas tal cual 
 | H17.S3.M1 | Commit del merge + `ci_pasos.sh` 15/15 | FALLOS: ninguno | `bash .../evidencia/ci_pasos.sh` | HECHO (`evidencia/h17-ci-pasos.txt`: 15/15, «FALLOS: ninguno») |
 | H17.S3.M2 | Regresión entregas + núcleo; esquema ×2 sin deriva | 0 fallas | gradle `check integrationTest contractTest ...` | A MEDIAS — entregas 62/102/191/4/2 verde; núcleo test/web/integration/contract 112/120/544/12 verde, `testBarrido` 1 falla PREEXISTENTE en nice-mayer (`CU14ReversarTransaccion.java` 313 y `CU14ContraAsientoTest.java` 595 líneas, idénticos a nice-mayer: EXTERNAL, de EJEC-7); esquema ×2 sin deriva |
 | H17.S3.M3 | Merge de prueba en nice-mayer limpio + REPORTE + push sin force | 0 conflictos | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | HECHO (`git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` rc=0 contra d89dcaed y contra el tip nuevo 98f0edc1; push sin force) |
+
+## H18 — REV-10 8.ª pasada (FAIL @fcdf80a8): R10-37 · el desenlace desconocido que se resuelve como PAGADO · 2026-12-03 (NUBE, EJEC-10 relevo g)
+Fuente: `origin/claude/mvp-rev10-entregas:docs/trabajo/2026-12-02-rev10-entregas/INFORME.md` (0 altas, 1 media R10-37, bajas R10-38/34/35/10).
+Resultado observable: una orden RETENIDA por desenlace desconocido (R10-33) cuyo proveedor después confirma el pago sobre una
+cuenta APTA pasa a `ACREDITADA`, la entrega a `ENTREGADA`, sale `entregas.desembolso_acreditado` UNA sola vez (con la propuesta
+de asiento para el mayor de núcleo) y la incidencia de desenlace queda RESUELTA, sin abrir la incidencia «recupero».
+Kill-test: caso E del informe (4 TIMEOUT → RETENIDA → `exitoso=true`) deja la orden RETENIDA o sin evento → no está hecho.
+Alcance IN: `servicios/entregas` (CU28EmitirDesembolso, RetencionEnVuelo, RetencionDeOrdenRepositorio, DesembolsoRepositorio,
+una clase nueva `AcreditacionDePago` que EXTRAE el camino de éxito existente —no un camino paralelo—, pruebas) y su OpenAPI.
+OUT: núcleo (consume el evento tal como hoy), `apps/*`, R10-38 (trigger de `intento_desembolso`: Baja, se registra), R10-34/35.
+
+**Diseño (reusa, no inventa estado ni columna):** el trigger ya admite `RETENIDA → ACREDITADA` si la cuenta está apta (rama
+`ACREDITADA` de `fn_des_validar_cuenta_destino`), así que no hay cambio de esquema. La «retenida por desenlace» se distingue por
+su incidencia `DESEMBOLSO_RECHAZADO` con `evidencias @> [{ordenId}]` (la abre solo `agotadaSinDesenlace`). La transición la hace
+el MISMO código del éxito en vuelo (cerrar intento → `acreditar` → entrega `ENTREGADA` → outbox `desembolso_acreditado` con
+`AsientoDeEntrega`), extraído a `AcreditacionDePago` y llamado desde los dos lugares; para la retenida, el `acreditar` admite
+`RETENIDA` como origen y además se resuelve su incidencia de desenlace. Idempotencia: la segunda confirmación encuentra
+`ACREDITADA` y no hace nada (`esNuevo=false`); `referencia_proveedor` es `UNIQUE` en la base. Monto: `EntradaRespuesta` suma
+`montoAcreditado` opcional (contrato 2.10.0, compatible); si viene y difiere del monto de la orden, NO se acredita: la orden
+queda/pasa a RETENIDA con el pago anotado e incidencia CRITICA «monto distinto: conciliar». Referencia distinta sobre una orden
+ya ACREDITADA: no se mueve nada, incidencia CRITICA «posible doble pago» (una sola por referencia).
+Ambigüedad registrada: P-14 sigue abierta (no existe el contrato real del proveedor); la confirmación se ejercita con el doble
+declarado de siempre (regla 65), en tres niveles.
+
+**CA:** (E) 4 TIMEOUT → RETENIDA → pago `PAGO-1` sobre cuenta apta → ACREDITADA, entrega ENTREGADA, 1 `desembolso_acreditado`
+con asiento que cuadra, incidencia de desenlace RESUELTA, 0 incidencias `CUENTA_DESTINO_NO_VERIFICADA`. (límite) la misma
+confirmación dos veces → 1 evento; pago sobre retenida cuya cuenta dejó de estar apta → sigue RETENIDA (CRITICA, como hoy).
+(inválido) monto distinto → no acredita, RETENIDA + CRITICA; otra referencia sobre ACREDITADA → 1 evento, CRITICA. R10-23
+(anulación con cancelación confirmada) sin cambios.
+**DoD:** prueba roja antes / verde después (Testcontainers, rol real `svc_entregas`); `*CU28*` verdes; regresión entregas y núcleo
+`--rerun-tasks`; `ci_pasos.sh` 15/15; esquema ×2 sin deriva.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H18.S1.M1 | Prueba `CU28PagoTardioRetenidaTest` (caso E, repetida, cuenta no apta, monto distinto, otra referencia) roja con `1e3fa68c` | roja en E | `integrationTest --tests '*CU28PagoTardioRetenidaTest*'` | TODO |
+| H18.S1.M2 | Extraer el éxito a `AcreditacionDePago` y llamarlo para la RETENIDA por desenlace con cuenta apta | verde + `*CU28*` verdes | ídem + `--tests '*CU28*'` | TODO |
+| H18.S1.M3 | Monto distinto y referencia distinta → incidencia CRITICA sin mover plata | casos inválidos verdes | ídem | TODO |
+| H18.S2.M1 | OpenAPI 2.10.0: `montoAcreditado` opcional + changelog (14) R10-37 | contrato y `ci_pasos` sin divergencia | `bash evidencia/ci_pasos.sh` 15/15 | TODO |
+| H18.S3.M1 | Regresión entregas + núcleo `--rerun-tasks`, esquema ×2, REPORTE, push sin force | 0 fallas nuevas | gradle + ci_pasos | TODO |
