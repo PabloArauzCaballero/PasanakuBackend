@@ -1,6 +1,6 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 113 / 121 — 93,4 %.** Vuelta 11 (EJEC-3v → relevo EJEC-3u, nube, 2026-12-03): **nice-mayer (66e4043a3, con EJEC-11 y EJEC-12) traída por merge `--no-ff`; los 16 conflictos resueltos con los contratos del dueño**. En la rama: `flutter analyze` sin issues, **`flutter test` completo `+3137 ~1` rc=0**, goldens 6/6, `lint`+`typecheck` 23/23. **Sigue en rojo, solo por EJEC-10 sin integrar:** `test:front` 13/14 (`@aportaya/simulado`) y `ci_pasos.sh` 11/15. Sin cerrar: H7.S1.M5, H12.S4.M1, H13.S5.M1, H14.S1.M6/M7.
+> **AVANCE: 114 / 125 — 91,2 %.** Vuelta 11 (EJEC-3v → relevo EJEC-3u, nube, 2026-12-03): **nice-mayer (66e4043a3, con EJEC-11 y EJEC-12) traída por merge `--no-ff`; los 16 conflictos resueltos con los contratos del dueño**. En la rama: `flutter analyze` sin issues, **`flutter test` completo `+3137 ~1` rc=0**, goldens 6/6, `lint`+`typecheck` 23/23. **Sigue en rojo, solo por EJEC-10 sin integrar:** `test:front` 13/14 (`@aportaya/simulado`) y `ci_pasos.sh` 11/15. Sin cerrar: H7.S1.M5, H12.S4.M1, H13.S5.M1, H14.S1.M6/M7.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
