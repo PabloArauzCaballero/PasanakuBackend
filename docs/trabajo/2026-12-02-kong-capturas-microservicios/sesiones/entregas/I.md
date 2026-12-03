@@ -98,6 +98,16 @@ solo el salto de red y el apagado del proceso.
   - **OSV-Scanner** — `EXTERNAL`: 22 avisos en `yarn.lock` (`tar` 7.5.22, `cross-spawn` 7.0.6) del frontend; el lote I
     no toca `yarn.lock` ni `package.json`. Lo dueña quien mantiene las dependencias del front.
 
+## CI tras I.X.4 (EJEC-I4, 2026-12-03)
+- Run 47057661579 (a8cec4379): «Los cinco corredores» rojo por `MatrizDeAutorizacionContratoTest.todoPermisoExisteEnElCatalogo` —
+  `PRODUCT_BUG` del lote: `@Permiso(CONSTANTE)` se lee como «» (el mapa lee el texto de la anotación) y los roles de servicio no estaban sembrados.
+  Corregido en 9cf7fba3a (literal + 3 roles; Postman regenerado por otra sesión en 70c756c9c).
+- Run 47077871020 (7e0116f00): Frontend rojo, `matriz-de-roles.spec.ts` esperaba 34 roles — `PRODUCT_BUG` de I.X.4; corregido en 8b945b8f1 (37, aserción exacta).
+- **Run 47080603036 (8b945b8f1): `success`.** Verdes: Detectar impacto, Base efímera/semillas/permisos, Formato/reglas/compilación,
+  Contratos y clientes generados, Dependencias/secretos/imagen (gitleaks), Bóveda y esquema, Frontend, Los cinco corredores, bootJar y docker.
+  Omitidos por la propia CI: OSV-Scanner, punta a punta financiero, punta a punta (solo main), goldens, iOS. «Bóveda, esquema, semillas y despliegue»: success.
+  PR #575 `mergeable_state: clean`, sigue en draft.
+
 ## No cubierto
 - Apagar el **proceso real** de nucleo-financiero / organizador (98.8.4): se apagó un servidor HTTP real que habla el
   contrato. Pendiente con el stack (perfil dinero) cuando existan las cuentas de servicio.
@@ -114,3 +124,4 @@ solo el salto de red y el apagado del proceso.
 
 ## Procesos
 - Levanté `dockerd` y el contenedor `aportaya-postgres` (compose base) para `generateJooq` y las pruebas; se detienen al cerrar.
+- EJEC-I4 los volvió a levantar (imagen desde mirror.gcr.io por 429 de Docker Hub) y los detuvo al cerrar.
