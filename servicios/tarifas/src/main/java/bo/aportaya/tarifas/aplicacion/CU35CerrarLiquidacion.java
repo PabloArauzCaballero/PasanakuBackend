@@ -128,8 +128,7 @@ public class CU35CerrarLiquidacion {
                         new EventoDominio(
                                 "tarifas.liquidacion_descuadrada",
                                 "liquidacion_ingresos",
-                                UUID.nameUUIDFromBytes(
-                                        periodo.valor().getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                                agregadoDelDescuadre(periodo.valor(), consolidado.moneda()),
                                 conMoneda(
                                         Map.of(
                                                 "periodo", periodo.valor(),
@@ -145,7 +144,11 @@ public class CU35CerrarLiquidacion {
                                 + entrada.saldoDeLaCuentaDeIngresos() + ".");
             }
 
-            UUID liquidacionId = liquidaciones.cerrar(
+            // R7-33: dos cierres concurrentes del mismo (mes, moneda) leen los dos «no existe» arriba. La base decide
+            // quien entra (uq_liquidacion_ingresos_moneda_periodo / ex_liquidacion_ingresos_mes_vacio) y el segundo no
+            // inserta nada: recibe la liquidacion del primero, como un reintento (AP-CU35-04), sin otro evento y sin un
+            // 409 que el contrato no declara.
+            var cerrada = liquidaciones.cerrar(
                     dsl,
                     periodo.valor(),
                     periodo.primerDia(),
@@ -154,6 +157,22 @@ public class CU35CerrarLiquidacion {
                     "CERRADA",
                     ctx.usuarioId(),
                     ahora);
+            if (cerrada.isEmpty()) {
+                var ganadora = liquidaciones
+                        .delPeriodo(dsl, periodo.valor(), consolidado.moneda())
+                        .orElseThrow(() -> new IllegalStateException("La base rechazo el cierre de " + periodo.valor()
+                                + " y no hay liquidacion que lo explique."));
+                return new SalidaLiquidacion(
+                        ganadora.id(),
+                        periodo.valor(),
+                        ganadora.totalCobrado(),
+                        ganadora.ingresoNeto(),
+                        ganadora.moneda(),
+                        true,
+                        true,
+                        null);
+            }
+            UUID liquidacionId = cerrada.get();
 
             outbox.emitir(
                     dsl,
@@ -194,6 +213,15 @@ public class CU35CerrarLiquidacion {
      * Regla 91.1.2: el evento que lleva importes lleva su moneda. Se agrega la clave (aditivo para el consumidor) solo
      * si el mes tuvo movimientos; en un mes vacio no hay moneda que decir y no se inventa.
      */
+    /**
+     * R7-34: el agregado del evento de descuadre. Desde P-27 hay una liquidacion por (mes, moneda): BOB y USD del
+     * mismo mes son agregados distintos. Sin moneda (mes vacio o pedido viejo) se conserva el del periodo solo.
+     */
+    public static UUID agregadoDelDescuadre(String periodo, String moneda) {
+        String clave = moneda == null ? periodo : periodo + "|" + moneda;
+        return UUID.nameUUIDFromBytes(clave.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
     private static Map<String, Object> conMoneda(Map<String, Object> carga, String moneda) {
         if (moneda == null) {
             return carga;
