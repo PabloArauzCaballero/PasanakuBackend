@@ -1,0 +1,26 @@
+# Regla 91.6 · evidencia de dinero del lote H7 (desembolso y refondeo), 2026-12-02
+# Datos SINTETICOS de prueba (fixtura); ningun dato real de personas.
+
+1. Asientos generados: NINGUNO por las operaciones tocadas. Emitir la orden de desembolso escribe
+   entregas.orden_desembolso + intento_desembolso y NO el mayor: el asiento ENTREGA nace al acreditarse el desembolso
+   (webhook del proveedor, P-14), fuera de este lote. El refondeo reescribe fondeo_entrega (cifras afirmadas por aportes)
+   y no toca el mayor. Lo que cambio es A QUIEN se paga (R10-01) y QUE confirma la firma (R10-03), no importes.
+
+2. Idempotencia ejecutada (rol real svc_entregas):
+   - Refondeo, misma Idempotency-Key dos veces -> 1 evento entregas.pozo_refondeado, 1 fila en pedido_refondeo,
+     monto_confirmado 5500.00 sin re-medir (aportes ya decia 5800.00): CU22RefondeoIdempotenteTest.mismaClave PASS.
+     Con el control apagado (= 66a6bcc7): "expected: 1 but was: 2" (evidencia/h7-r1005.txt).
+   - Misma clave sobre otra entrega -> AP-CU22-21, 0 eventos, cifras intactas (5000.00): mismaClaveOtraEntrega PASS.
+   - Orden de desembolso, misma clave -> misma orden, esNueva=false (CU28Test «reintento», CU28StepUpTest, ya en verde).
+   - Evidencia step-up: un solo uso por jti (CU22StepUpTest.reusoDelJti, CU11AprobacionStepUpTest.reusoDelJti).
+
+3. Cuadre: el monto de la orden es el neto de la entrega (6000.00 BOB; CU22LecturaDeEntregasTest.detalleCompleto:
+   ordenMonto = neto = 6000.00) y la evidencia step-up confirma ESE neto con su moneda (otro monto o moneda ->
+   AP-CU22-14 / AP-CU11-07: CU22StepUpAtaduraTest.otroMonto, CU11AprobacionStepUpTest.evidenciaAtada).
+
+4. Reversa: no hay asiento que revertir. La base impide el desvio aunque el servidor falle: el INSERT directo de una
+   orden a una cuenta ajena se rechaza con "R-DES-02 ... no es del beneficiario" y no queda orden
+   (CU28TitularDelDestinoTest.laBaseLoImpide PASS). pedido_refondeo es append-only (UPDATE/DELETE revocados a
+   svc_entregas, evidencia/h7-esquema.txt).
+
+5. Redondeo: no se divide ni se redondea nada; los montos se comparan con BigDecimal.compareTo (sin float).

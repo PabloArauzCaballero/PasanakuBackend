@@ -1,0 +1,84 @@
+# H2.S5 · organizador · regresion: moneda del limite de monto (contrato organizador 1.1.0, B-10) — 2026-12-02
+
+$ ./gradlew :servicios:organizador:spotlessApply :servicios:organizador:compileJava :servicios:organizador:compileTestJava -q
+exit=0   (spotlessApply no reformateo archivos ajenos: git status solo muestra los del alcance)
+
+$ ./gradlew :servicios:organizador:integrationTest --tests "*CU90MonedaTest" --tests "*CU92MonedaTest" :servicios:organizador:webTest --tests "*OrganizadorMonedaWebTest"   # dirigidos
+BUILD SUCCESSFUL in 20s
+exit=0
+
+$ ./gradlew :servicios:organizador:test :servicios:organizador:webTest :servicios:organizador:integrationTest --continue --rerun-tasks
+BUILD SUCCESSFUL in 1m 11s
+exit=0
+# resumen desde servicios/organizador/build/test-results/<tarea>/*.xml
+test: clases=2 tests=15 failures=0 errors=0 skipped=0
+webTest: clases=10 tests=51 failures=0 errors=0 skipped=0
+integrationTest: clases=20 tests=124 failures=0 errors=0 skipped=0
+
+# tests nuevos (nombre exacto · resultado), desde los XML de la regresion
+bo.aportaya.organizador.CU90MonedaTest: tests=1 failures=0 errors=0 skipped=0
+  PASS · Dado un participante que acepta el contrato Aprendiz · Cuando se consulta su habilitación recién creada · Entonces el límite de monto inicial no trae moneda supuesta: la moneda está vacía en la ficha y en la habilitación
+bo.aportaya.organizador.CU92MonedaTest: tests=3 failures=0 errors=0 skipped=0
+  PASS · Dado un organizador con su límite en USD · Cuando una evaluación lo baja de nivel sin indicar moneda · Entonces se guarda el límite nuevo y la moneda guardada no cambia
+  PASS · Dado un organizador sin moneda declarada · Cuando una evaluación lo baja de nivel con el límite de monto en USD · Entonces queda guardado el límite nuevo con su moneda USD y la habilitación devuelve USD
+  PASS · Dado un organizador con su límite en USD · Cuando una evaluación trae el límite del nivel en BOB · Entonces se rechaza la moneda y no se escribe nada
+bo.aportaya.organizador.web.OrganizadorMonedaWebTest: tests=8 failures=0 errors=0 skipped=0
+  PASS · CU-92 · 400 AP-VAL-01 en el campo moneda cuando contradice la guardada del organizador
+  PASS · CU-92 · sin moneda la evaluación es la de 1.0.0: al caso de uso llega null
+  PASS · CU-90 · una habilitación sin moneda declarada trae moneda null, presente y no inventada
+  PASS · BOB
+  PASS · USD
+  PASS · CU-92 · 400: una moneda que el contrato no enumera no llega al caso de uso
+  PASS · BOB
+  PASS · USD
+
+# mutantes (integrationTest dirigido CU90MonedaTest + CU92MonedaTest; cada uno restaurado con cmp contra la copia)
+== M1 moneda descartada en cambiarNivel (CU-92)
+exit=1
+4 tests completed, 1 failed
+BUILD FAILED in 14s
+== M2 moneda fija BOB en ConsultarHabilitacion
+exit=1
+4 tests completed, 2 failed
+BUILD FAILED in 14s
+== M3 sin rechazo de moneda contradictoria (CU-92)
+exit=1
+4 tests completed, 1 failed
+BUILD FAILED in 13s
+RESTAURADOS
+
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 110
+pendientes de implementar (5): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero)
+Sin divergencias entre la boveda y el codigo.
+exit=0
+
+$ python3 scripts/verificar_boveda.py
+          cifras vigentes: 115 casos de uso · 363 tablas · 341 entidades · 202 restricciones · 56 ADR
+
+TODO OK
+exit=0
+
+$ python3 scripts/verificar_seguridad.py
+  (1151 archivos revisados; 0 bloquean, 6 son aviso)
+
+TODO OK · 7 aviso(s)
+exit=0
+
+$ python3 scripts/verificar_contratos_limites.py
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/valor: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/umbral: sin limite (`maxLength`/`maximum`/`maxItems`)
+Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+exit=0
+
+$ python3 scripts/verificar_pruebas_web.py
+operaciones con el estado HTTP fuera de su contrato: 25
+servicios con sabana de seguridad: 15
+La capa web esta cubierta segun ADR-043.
+exit=0
+
+$ python3 -I scripts/verificar_narrativas.py
+  OK    · columnas con explicación de negocio: 4007/4380 (piso 3734)
+
+Sin fallas.
+exit=0

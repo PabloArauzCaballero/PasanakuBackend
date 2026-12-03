@@ -1,0 +1,63 @@
+EJEC-7f · regresión --rerun-tasks de los 7 servicios @ 9f6da8f2d (tras merge nice-mayer @ 4ffb760c4) · Postgres 16 :5433, dockerd, TESTCONTAINERS_RYUK_DISABLED=true. Datos sintéticos.
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:cumplimiento:check :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest :servicios:cumplimiento:contractTest :servicios:cumplimiento:sagaTest :servicios:cumplimiento:jacocoTestCoverageVerification :servicios:cumplimiento:spotlessCheck :servicios:cumplimiento:testBarrido :servicios:tarifas:check :servicios:tarifas:test :servicios:tarifas:webTest :servicios:tarifas:integrationTest :servicios:tarifas:contractTest :servicios:tarifas:sagaTest :servicios:tarifas:jacocoTestCoverageVerification :servicios:tarifas:spotlessCheck :servicios:tarifas:testBarrido :servicios:inversiones:check :servicios:inversiones:test :servicios:inversiones:webTest :servicios:inversiones:integrationTest :servicios:inversiones:contractTest :servicios:inversiones:sagaTest :servicios:inversiones:jacocoTestCoverageVerification :servicios:inversiones:spotlessCheck :servicios:inversiones:testBarrido :servicios:organizador:check :servicios:organizador:test :servicios:organizador:webTest :servicios:organizador:integrationTest :servicios:organizador:contractTest :servicios:organizador:sagaTest :servicios:organizador:jacocoTestCoverageVerification :servicios:organizador:spotlessCheck :servicios:organizador:testBarrido :servicios:garantia:check :servicios:garantia:test :servicios:garantia:webTest :servicios:garantia:integrationTest :servicios:garantia:contractTest :servicios:garantia:sagaTest :servicios:garantia:jacocoTestCoverageVerification :servicios:garantia:spotlessCheck :servicios:garantia:testBarrido :servicios:nucleo-financiero:check :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:contractTest :servicios:nucleo-financiero:sagaTest :servicios:nucleo-financiero:jacocoTestCoverageVerification :servicios:nucleo-financiero:spotlessCheck :servicios:nucleo-financiero:testBarrido :servicios:auditoria:check :servicios:auditoria:test :servicios:auditoria:webTest :servicios:auditoria:integrationTest :servicios:auditoria:contractTest :servicios:auditoria:sagaTest :servicios:auditoria:jacocoTestCoverageVerification :servicios:auditoria:spotlessCheck :servicios:auditoria:testBarrido
+CU10ServidorRealTest > Dada una recarga pendiente en el proveedor real · Cuando se intenta confirmar antes de que el proveedor resuelva · Entonces no acredita · Y cuando el proveedor confirma se acredita una sola vez y repetir devuelve lo mismo FAILED
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+BUILD FAILED in 11m 10s
+142 actionable tasks: 142 executed
+rc=1
+cumplimiento integrationTest: clases=64 tests=366 skipped=0 failures=0 errors=0
+cumplimiento test: clases=3 tests=16 skipped=0 failures=0 errors=0
+cumplimiento testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+cumplimiento webTest: clases=12 tests=99 skipped=0 failures=0 errors=0
+tarifas integrationTest: clases=30 tests=158 skipped=0 failures=0 errors=0
+tarifas test: clases=4 tests=23 skipped=0 failures=0 errors=0
+tarifas testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+tarifas webTest: clases=12 tests=66 skipped=0 failures=0 errors=0
+inversiones contractTest: clases=5 tests=23 skipped=0 failures=0 errors=0
+inversiones integrationTest: clases=23 tests=157 skipped=0 failures=0 errors=0
+inversiones sagaTest: clases=2 tests=8 skipped=0 failures=0 errors=0
+inversiones test: clases=4 tests=36 skipped=0 failures=0 errors=0
+inversiones testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+inversiones webTest: clases=5 tests=38 skipped=0 failures=0 errors=0
+organizador integrationTest: clases=20 tests=125 skipped=0 failures=0 errors=0
+organizador test: clases=2 tests=15 skipped=0 failures=0 errors=0
+organizador testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+organizador webTest: clases=10 tests=51 skipped=0 failures=0 errors=0
+garantia contractTest: clases=1 tests=6 skipped=0 failures=0 errors=0
+garantia integrationTest: clases=21 tests=122 skipped=0 failures=0 errors=0
+garantia test: clases=8 tests=54 skipped=0 failures=0 errors=0
+garantia testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+garantia webTest: clases=12 tests=58 skipped=0 failures=0 errors=0
+nucleo-financiero contractTest: clases=2 tests=12 skipped=0 failures=0 errors=0
+nucleo-financiero integrationTest: clases=101 tests=549 skipped=0 failures=1 errors=0
+nucleo-financiero test: clases=25 tests=112 skipped=0 failures=0 errors=0
+nucleo-financiero testBarrido: clases=2 tests=4 skipped=0 failures=0 errors=0
+nucleo-financiero webTest: clases=20 tests=120 skipped=0 failures=0 errors=0
+auditoria integrationTest: clases=17 tests=81 skipped=0 failures=0 errors=0
+auditoria test: clases=14 tests=66 skipped=0 failures=0 errors=0
+auditoria testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+auditoria webTest: clases=15 tests=82 skipped=0 failures=0 errors=0
+TOTAL tests=2459 failures=1 errors=0
+
+ROJO de la corrida completa (no se oculta): 1 falla en nucleo-financiero integrationTest
+  CU10ServidorRealTest.cicloCompletoContraElProcesoReal
+  java.io.IOException: HTTP/1.1 header parser received no bytes
+    at bo.aportaya.nucleofinanciero.ProveedorPythonLocal.control(ProveedorPythonLocal.java:101)
+    at bo.aportaya.nucleofinanciero.CU10ServidorRealTest.cicloCompletoContraElProcesoReal(CU10ServidorRealTest.java:100)
+  = el POST de control al proceso Python del proveedor ficticio (herramientas/proveedor_simulado) no devolvió bytes.
+
+Reproducción (rule 80.4, sin reintentos ni timeouts tocados):
+$ for i in 1 2 3; do ./gradlew --no-daemon :servicios:nucleo-financiero:integrationTest --rerun-tasks --tests '*CU10ServidorRealTest*'; done
+corrida 1 rc=0 tests="8" skipped="0" failures="0"
+corrida 2 rc=0 tests="8" skipped="0" failures="0"
+corrida 3 rc=0 tests="8" skipped="0" failures="0"
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:nucleo-financiero:{test,webTest,integrationTest,contractTest,sagaTest}
+rc=0 · BUILD SUCCESSFUL in 5m 13s · test 112/0 · webTest 120/0 · integrationTest 549/0 · contractTest 12/0
+$ git diff --stat 872c7211c HEAD -- ProveedorPythonLocal.java CU10ServidorRealTest.java herramientas/proveedor_simulado
+(vacío: ni esta rama ni los merges tocan el test, el doble ni el servidor Python)
+
+Clasificación: intermitente PREEXISTENTE, sin causa demostrada (no se declara ENVIRONMENT sin acotarlo). Misma familia que
+CU11ServidorRealTest.corteAntesDeLlegar, que INTEG-T2c ya registró (*ServidorRealTest contra el proceso Python).
+Hipótesis falsable, sin probar: bajo la carga de la regresión de 7 servicios, la conexión HTTP del HttpClient compartido
+al ThreadingHTTPServer del doble se corta antes de responder. Para destrabarlo: correr CU10/CU11 con el proveedor.log del
+directorio temporal conservado y ver si el servidor registró la petición.

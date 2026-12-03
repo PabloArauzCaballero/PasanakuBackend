@@ -1,0 +1,119 @@
+Integración 30 @ 1dcb1cca3 · front como ci.yml (Flutter 3.44.8, yarn 4.18.0 vía corepack)
+=== $ yarn install --immutable
+➤ YN0000: ┌ Post-resolution validation
+➤ YN0002: │ @aportaya/tutoriales@workspace:packages/tutoriales doesn't provide @angular/platform-browser (p7b6c36), requested by @angular/router.
+➤ YN0002: │ @aportaya/ui@workspace:packages/ui [ef9e4] doesn't provide @angular/forms (p3273b1), requested by @angular/cdk.
+➤ YN0002: │ @aportaya/ui@workspace:packages/ui doesn't provide @angular/forms (p2c0ff9), requested by @angular/cdk.
+➤ YN0086: │ Some peer dependencies are incorrectly met by your project; run yarn explain peer-requirements <hash> for details, where <hash> is the six-letter p-prefixed code.
+➤ YN0086: │ Some peer dependencies are incorrectly met by dependencies; run yarn explain peer-requirements for details.
+➤ YN0000: └ Completed
+➤ YN0000: ┌ Fetch step
+➤ YN0000: └ Completed in 0s 721ms
+➤ YN0000: ┌ Link step
+➤ YN0000: └ Completed in 0s 236ms
+➤ YN0000: · Done with warnings in 1s 217ms
+exit=0
+
+=== $ ./gradlew --no-daemon generateOpenApiClients --no-parallel --no-build-cache
+############################################################################################
+Successfully generated code to /home/user/wt-integ/clientes/dart/tarifas
+
+> Task :servicios:tarifas:generarClientes
+> Task :servicios:transparencia:generarClienteAngular UP-TO-DATE
+> Task :servicios:transparencia:generarClienteDart UP-TO-DATE
+> Task :servicios:transparencia:generarClientes UP-TO-DATE
+> Task :generateOpenApiClients
+
+BUILD SUCCESSFUL in 12s
+39 actionable tasks: 9 executed, 30 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0
+
+=== $ yarn workspace @aportaya/tokens build
+generado/tokens.css · 464 lineas
+generado/tokens.dart · 549 lineas
+vectores/monto.json · 5006 casos
+exit=0
+
+=== $ yarn workspace @aportaya/simulado build
+contratos convertidos desde /home/user/wt-integ: aportes (23 rutas) · auditoria (22 rutas) · cumplimiento (23 rutas) · entregas (24 rutas) · erp (20 rutas) · garantia (20 rutas) · grupos (37 rutas) · identidad (68 rutas) · inversiones (20 rutas) · notificaciones (10 rutas) · nucleo-financiero (29 rutas) · organizador (23 rutas) · publicidad (14 rutas) · tarifas (16 rutas) · transparencia (22 rutas)
+ejemplos: 5 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 400 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+simulado: 2003 ejemplos inyectados · 371 rutas en generado/prism/todos.yaml
+exit=0
+
+=== $ yarn workspace @aportaya/diseno-flutter build
+  qr 3.0.2 (4.0.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+17 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+exit=0
+
+=== $ yarn workspace @aportaya/movil build
+10 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+  0s json_serializable on 120 inputs: 120 skipped
+  0s source_gen:combining_builder on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+  0s source_gen:combining_builder on 120 inputs: 120 skipped
+  Built with build_runner/aot in 0s; wrote 0 outputs.
+exit=0
+
+=== $ yarn lint
+@aportaya/backoffice:lint:   OK    · sin red fuera del puerto 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño 
+@aportaya/backoffice:lint:   OK    · sin console 
+@aportaya/backoffice:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño en @aportaya/ui 
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: TODO OK
+
+ Tasks:    10 successful, 10 total
+Cached:    8 cached, 10 total
+  Time:    6.361s 
+
+exit=0
+
+=== $ yarn typecheck
+@aportaya/ui:build: cache miss, executing f0103d96d12ec854
+@aportaya/ui:typecheck: cache miss, executing 0525cd4ef1456f21
+@aportaya/ui:build: ui: se consume por alias de tsconfig; `ng build` empaqueta con ng-packagr cuando haga falta publicar
+@aportaya/tutoriales:typecheck: cache miss, executing 1d108b52e567b308
+@aportaya/web:typecheck: cache miss, executing 3eed2bf46441ba17
+@aportaya/backoffice:typecheck: cache miss, executing cf6b2ec5f4b72a28
+
+ Tasks:    14 successful, 14 total
+Cached:    7 cached, 14 total
+  Time:    25.323s 
+
+ WARNING  no output files found for task @aportaya/ui#build. Please check your `outputs` key in `turbo.json`
+exit=0
+
+=== $ yarn test:front
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/compartido/cifras.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front: [2m Test Files [22m [1m[32m214 passed[39m[22m[90m (214)[39m
+@aportaya/backoffice:test:front: [2m      Tests [22m [1m[32m1566 passed[39m[22m[90m (1566)[39m
+@aportaya/backoffice:test:front: [2m   Start at [22m 10:23:53
+@aportaya/backoffice:test:front: [2m   Duration [22m 38.06s[2m (transform 3.56s, setup 687ms, import 1.84s, tests 34.68s, environment 344ms)[22m
+@aportaya/backoffice:test:front: 
+
+ Tasks:    14 successful, 14 total
+Cached:    9 cached, 14 total
+  Time:    1m6.602s 
+
+exit=0
+
+FRONT: VERDE

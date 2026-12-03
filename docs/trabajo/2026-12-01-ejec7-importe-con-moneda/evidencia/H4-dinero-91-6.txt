@@ -1,0 +1,5 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU14ContraAsientoTest'  -> system-out de reversaSimpleDejaContraAsiento
+tests=5 failures=0 errors=0  (Testcontainers postgres:16; rol SET LOCAL ROLE svc_nucleo_financiero; datos 100% sinteticos)
+ASIENTO 1a7de9f0-2554-4d00-b35a-e1d025274160 | CONFIRMADO | reversa_de=- | debe=500.00 | haber=500.00 | lineas=[SG.BOB.804daf|0.00|500.00|BOB, SU.BOB.804daf|500.00|0.00|BOB]
+ASIENTO 27293c31-1d1b-4e9d-94fa-766a03bfe319 | REVERSADO | reversa_de=1a7de9f0-2554-4d00-b35a-e1d025274160 | debe=500.00 | haber=500.00 | lineas=[SG.BOB.804daf|500.00|0.00|BOB, SU.BOB.804daf|0.00|500.00|BOB]
+CUADRE 1000.00,1000.00,1000.00,0,0  (billetera_movida, mayor_debe, mayor_haber, billeteras_sin_volver_a_cero, cuentas_del_mayor_sin_volver_a_cero)

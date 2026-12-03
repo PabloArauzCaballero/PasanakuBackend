@@ -1,0 +1,35 @@
+H13.S1.M2 · D-15 pruebas dirigidas — nube 2026-12-03 (relevo h). PostgreSQL real (Testcontainers postgres:16 vía mirror.gcr.io).
+
+$ ./gradlew :servicios:notificaciones:integrationTest --tests '*CU80PuertasTest*' --tests '*CU80BandejaSiempreTest*' --rerun-tasks -q
+exit=0
+name="bo.aportaya.notificaciones.CU80PuertasTest" tests="6" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80BandejaSiempreTest" tests="5" failures="0" errors="0"
+
+Ajuste de CU80PuertasTest#pushVerificadoConProveedor (requisito decidido, D-15): antes exigía 0 filas de bandeja para un
+aviso solo PUSH («la bandeja es solo del canal IN_APP», regla de B-42); D-15 la reemplaza. Ahora exige 1 fila Y que sea
+la de ESA notificación y ESE usuario (más estricta que el conteo global). No se quitó ninguna otra aserción.
+
+CU80BandejaSiempreTest (nueva, 3 niveles):
+ correcto  · hecho IN_APP+PUSH (cadena PUSH>CORREO) ⇒ 2 envíos, 1 fila (la del IN_APP)
+ límite    · hecho cuyo IN_APP no tiene plantilla, sale solo por CORREO ⇒ 1 fila, texto aprobado «Hola Ana.»
+ límite    · hecho sin IN_APP, PUSH a cola muerta, sale CORREO de respaldo ⇒ sigue 1 fila (la del PUSH)
+ reintento · hecho despachado canal por canal (como AvisosConsultados) dos veces ⇒ 2.ª vez SUPRIMIDA×2, 1 fila, 2 envíos
+ inválido  · clave con comodín de LIKE ('_') ⇒ el prefijo se compara literal: cada hecho su fila
+
+== CONTROL 1: DespachoDeAviso del commit anterior (8635dd8e4, sin D-15) ==
+exit=1
+CU80PuertasTest tests="6" failures="1"   · rls: PUSH verificado… expected: 1 but was: 0
+CU80BandejaSiempreTest tests="5" failures="3" · solo por CORREO expected 1 but was 0 · respaldo expected 1 but was 0 · comodín expected 2 but was 1
+CU80AvisoDeAccesoTest tests="4" failures="1" · avisoConCorreoVerificado: Expecting actual not to be null (la roja original de D-15)
+
+== CONTROL 2 (mutante): `.like(prefijo + "%")` en vez de `.startsWith(prefijo)` en hayBandejaDelHecho ==
+(1.er intento no aplicó el mutante: spotless había partido la línea; repetido sobre la línea 106)
+-                        .startsWith(prefijo)));
++                        .like(prefijo + "%")));
+exit=1 · CU80BandejaSiempreTest tests="5" failures="1" · invalido (comodín LIKE) expected: 2 but was: 1
+
+== CONTROL 3 (mutante): sin dedupe por hecho (`.orElse(false) && false`) ==
+exit=1 · CU80BandejaSiempreTest tests="5" failures="3" · multicanal expected 1 but was 2 · reintento expected 1 but was 2 · respaldo expected 1 but was 2
+(CU80PuertasTest 6/6 y CU80AvisoDeAccesoTest 4/4 siguen verdes: el dedupe solo lo ejercita la prueba nueva)
+
+Código restaurado tras cada control (git diff --stat HEAD vacío para DespachoDeAviso y NotificacionRepositorio).

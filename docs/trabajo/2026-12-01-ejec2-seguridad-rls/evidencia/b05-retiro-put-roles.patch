@@ -1,0 +1,1736 @@
+diff --git a/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json b/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+index 3d8a1297..e5ef9d61 100644
+--- a/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
++++ b/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+@@ -28645,254 +28645,6 @@
+       ]
+     }
+   },
+-  {
+-    "id": "src-asignarRolesUsuarioInterno",
+-    "servicio": "src",
+-    "metodo": "PUT",
+-    "ruta": "/usuarios-internos/{id}/roles",
+-    "operationId": "asignarRolesUsuarioInterno",
+-    "modulo": "src",
+-    "cu": "CU-08",
+-    "proposito": "Actualizar roles de un usuario interno con motivo (CU-08) — DEPRECADO",
+-    "explicacionNegocio": "DEPRECADO desde 2026-11-24 (GU-05): reemplazado por asignarRolDeOperador y revocarAsignacionDeRol, que llevan ambito, vigencia, justificacion y step-up. Se mantiene compatible mientras el backoffice migra (lote D); se retira cuando ningun cliente lo llame. Desde GU-06 aplica la DIFERENCIA: los roles que siguen conservan quien y cuando los otorgo, solo se revocan los que salen (con el motivo) y solo se asignan como GLOBAL los que entran; las sesiones se cierran solo si se quito algun rol. Nadie cambia sus propios roles y nunca deja la plataforma sin administrador de accesos.",
+-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+-    "permiso": "REQUIERE_SESION",
+-    "riesgo": "CRITICO",
+-    "sensible": true,
+-    "pideSesion": true,
+-    "idempotencia": false,
+-    "tablasImpactadas": [
+-      {
+-        "esquema": "src",
+-        "tabla": "outbox_evento",
+-        "operacion": "INSERT",
+-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+-        "principal": false,
+-        "auditoria": true
+-      }
+-    ],
+-    "dtoEntrada": {
+-      "nombre": "EntradaAsignarRolesUsuarioInterno",
+-      "campos": [
+-        {
+-          "nombre": "roles",
+-          "tipo": "array",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo roles de la operación"
+-        },
+-        {
+-          "nombre": "motivo",
+-          "tipo": "string",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido; Máx: 200",
+-          "descripcion": "Campo motivo de la operación"
+-        }
+-      ]
+-    },
+-    "dtoSalida": {
+-      "nombre": "UsuarioInternoDetalle",
+-      "campos": [
+-        {
+-          "nombre": "id",
+-          "tipo": "string (uuid)",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo id de la operación"
+-        },
+-        {
+-          "nombre": "usuarioId",
+-          "tipo": "string (uuid)",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo usuarioId de la operación"
+-        },
+-        {
+-          "nombre": "codigoPublico",
+-          "tipo": "string",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "Campo codigoPublico de la operación"
+-        },
+-        {
+-          "nombre": "nombres",
+-          "tipo": "string",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo nombres de la operación"
+-        },
+-        {
+-          "nombre": "apellidos",
+-          "tipo": "string",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo apellidos de la operación"
+-        },
+-        {
+-          "nombre": "correo",
+-          "tipo": "string (email)",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo correo de la operación"
+-        },
+-        {
+-          "nombre": "telefono",
+-          "tipo": "string",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "Campo telefono de la operación"
+-        },
+-        {
+-          "nombre": "departamento",
+-          "tipo": "string",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo departamento de la operación"
+-        },
+-        {
+-          "nombre": "cargo",
+-          "tipo": "string",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo cargo de la operación"
+-        },
+-        {
+-          "nombre": "estado",
+-          "tipo": "string",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo estado de la operación"
+-        },
+-        {
+-          "nombre": "fechaNacimientoPendiente",
+-          "tipo": "boolean",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "true cuando la persona esta «sin dato» de fecha de nacimiento (GU-17, A8): se dio de alta antes de que el alta la pidiera. El backoffice pide completarla con `PATCH /usuarios-internos/{id}`."
+-        },
+-        {
+-          "nombre": "debeCambiarContrasena",
+-          "tipo": "boolean",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo debeCambiarContrasena de la operación"
+-        },
+-        {
+-          "nombre": "tieneSegundoFactor",
+-          "tipo": "boolean",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Tiene un factor activo y confirmado. Uno a medio enrolar no cuenta (GU-17)."
+-        },
+-        {
+-          "nombre": "bloqueadoHasta",
+-          "tipo": "string (date-time)",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "Fin del bloqueo de acceso vigente (`bloqueo_cuenta`, el que lee el ingreso). Nulo sin bloqueo o con un bloqueo indefinido: en ese caso `motivoBloqueo` viene informado (GU-10)."
+-        },
+-        {
+-          "nombre": "motivoBloqueo",
+-          "tipo": "string",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "Motivo del bloqueo vigente (INTENTOS_FALLIDOS, FRAUDE, ORDEN_ADMIN, SOLICITUD_USUARIO); nulo si no hay."
+-        },
+-        {
+-          "nombre": "roles",
+-          "tipo": "array",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo roles de la operación"
+-        },
+-        {
+-          "nombre": "permisosEfectivos",
+-          "tipo": "array",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo permisosEfectivos de la operación"
+-        },
+-        {
+-          "nombre": "creadoEn",
+-          "tipo": "string (date-time)",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "Campo creadoEn de la operación"
+-        },
+-        {
+-          "nombre": "actualizadoEn",
+-          "tipo": "string (date-time)",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "Campo actualizadoEn de la operación"
+-        }
+-      ]
+-    },
+-    "payloadEjemplo": {
+-      "roles": [
+-        "Ejemplo de texto"
+-      ],
+-      "motivo": "Ejemplo de texto"
+-    },
+-    "payloadRespuesta": {
+-      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+-      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+-      "codigoPublico": "Ejemplo de texto",
+-      "nombres": "Ejemplo de texto",
+-      "apellidos": "Ejemplo de texto",
+-      "correo": "Ejemplo de texto",
+-      "telefono": "Ejemplo de texto",
+-      "departamento": "Ejemplo de texto",
+-      "cargo": "Ejemplo de texto",
+-      "estado": "Ejemplo de texto",
+-      "fechaNacimientoPendiente": true,
+-      "debeCambiarContrasena": true,
+-      "tieneSegundoFactor": true,
+-      "bloqueadoHasta": "2026-10-20T14:30:00Z",
+-      "motivoBloqueo": "Ejemplo de texto",
+-      "roles": [
+-        "Ejemplo de texto"
+-      ],
+-      "permisosEfectivos": [
+-        "Ejemplo de texto"
+-      ],
+-      "creadoEn": "2026-10-20T14:30:00Z",
+-      "actualizadoEn": "2026-10-20T14:30:00Z"
+-    },
+-    "flujo": {
+-      "id": "administracion-usuarios-y-permisos",
+-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+-      "paso": "Paso operativo `asignarRolesUsuarioInterno`",
+-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+-      "decisiones": [
+-        {
+-          "codigo": "EXITO",
+-          "http": 200,
+-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+-        },
+-        {
+-          "codigo": "AP-CU-08-01",
+-          "http": 422,
+-          "condicion": "Violación de regla de negocio o estado no válido.",
+-          "siguiente": "Rechazo controlado con mensaje explicativo."
+-        },
+-        {
+-          "codigo": "NO_AUTORIZADO",
+-          "http": 401,
+-          "condicion": "Token ausente, vencido o firma inválida.",
+-          "siguiente": "Exige reautenticación en pantalla de ingreso."
+-        },
+-        {
+-          "codigo": "ACCESO_DENEGADO",
+-          "http": 403,
+-          "condicion": "Rol o permiso insuficiente para esta operación.",
+-          "siguiente": "Bloqueo por seguridad RBAC."
+-        }
+-      ]
+-    }
+-  },
+   {
+     "id": "src-desbloquearUsuarioInterno",
+     "servicio": "src",
+diff --git a/docs/CasosDeUso/CU-08 Asignar y revocar roles de operador.md b/docs/CasosDeUso/CU-08 Asignar y revocar roles de operador.md
+index beab00c0..84c2482a 100644
+--- a/docs/CasosDeUso/CU-08 Asignar y revocar roles de operador.md	
++++ b/docs/CasosDeUso/CU-08 Asignar y revocar roles de operador.md	
+@@ -78,7 +78,7 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
+ | 1a | El rol es de ámbito `GRUPO` y no se indica `ambito_id` | Rechazo `AMBITO_INCOMPLETO`: un rol de grupo sin grupo sería un rol de plataforma disfrazado |
+ | 3a | La combinación de roles rompe la segregación de funciones | Rechazo `INCOMPATIBILIDAD_DE_FUNCIONES`: nadie autoriza y ejecuta el mismo tipo de operación (`R-SEG-04`). Pares cerrados (P-3, decisión de Pablo 2026-11-24): `ENTREGA_AUTORIZAR`↔`ENTREGA_EJECUTAR`; `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`↔`CONTABILIDAD_ERP_PAGAR`; `BLOQUEO_AUTORIDAD_REGISTRAR`↔`BLOQUEO_AUTORIDAD_LEVANTAR`; `PUBLICIDAD_ANUNCIANTES`↔`PUBLICIDAD_APROBAR_CAMPANA`↔`PUBLICIDAD_MODERAR` (tres personas) |
+ | 3b | El rol es `GLOBAL` y el usuario no tiene TOTP | La asignación **se crea y es válida** —[[asignacion_rol]] no tiene columna de estado y no se inventa una—, pero el usuario no abre sesión hasta enrolar el factor (`R-SEG-10`). La respuesta lo dice con `SIN_MFA_CONFIGURADO` y deriva al enrolamiento |
+-| 5a | Se revoca el último rol con permiso de administración | Rechazo `ULTIMO_ADMINISTRADOR`: la plataforma nunca queda sin quien administre accesos. Se cuentan **personas** con la cuenta `ACTIVO` y una asignación **vigente** (sin revocar, ya otorgada, sin vencer) de `ACCESOS_ADMINISTRAR`, no filas: un segundo administrador suspendido o vencido no cuenta. Vale para revocar, suspender, dar de baja y el reemplazo deprecado |
++| 5a | Se revoca el último rol con permiso de administración | Rechazo `ULTIMO_ADMINISTRADOR`: la plataforma nunca queda sin quien administre accesos. Se cuentan **personas** con la cuenta `ACTIVO` y una asignación **vigente** (sin revocar, ya otorgada, sin vencer) de `ACCESOS_ADMINISTRAR`, no filas: un segundo administrador suspendido o vencido no cuenta. Vale para revocar, suspender y dar de baja |
+ | — | Sin step-up válido de quien actúa | Rechazo `STEP_UP_REQUERIDO`. Vale para asignar, revocar, alta, suspensión, reactivación, baja y desbloqueo (GU-11). Editar departamento o cargo no es un acto de gobierno y no lo pide |
+ | — | Quien actúa es el afectado | Rechazo `AUTOASIGNACION`: nadie se asigna, se revoca, se suspende, se reactiva, se da de baja ni se desbloquea a sí mismo |
+ | — | El destinatario no es un operador con la cuenta `ACTIVO` | Rechazo `DESTINATARIO_NO_HABILITADO` (precondición 3) |
+@@ -88,7 +88,6 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
+ | — | Suspensión del operador | Suspender revoca **todas** sus asignaciones vivas (motivo `SUSPENSION: …`) y cierra sus sesiones. **Reactivar devuelve la cuenta sin roles**: se vuelven a otorgar uno por uno, con su justificación. Así ningún rol queda vivo esperando una reactivación sin revisión (GU-14; decidido por Pablo el 2026-11-24: se reasignan a cuatro ojos) |
+ | 6a | Una asignación vencida todavía sin revocar al reasignar el mismo rol | Se la cierra como vencida (`revocada_en = vigente_hasta`) y se escribe la nueva |
+ | — | El listado del personal interno (`GET /usuarios-internos`, GU-17) llega con el cursor a medias: `antesDe` sin `antesDeId`, o `antesDeId` sin `antesDe` | Rechazo `FILTRO_DE_LISTADO_INVALIDO` (`AP-CU08-12`, HTTP 422) **antes de consultar la base**: una sola mitad del cursor no identifica la última fila vista, y tomarla por la siguiente repetiría o saltearía operadores sin aviso. El cursor va completo (las dos mitades de la última fila de la página anterior) o no va (primera página) |
+-| — | Llega el reemplazo deprecado `PUT /usuarios-internos/{id}/roles` | Rechazo `OPERACION_RETIRADA` (`AP-CU08-16`, HTTP 410) sin tocar nada: el reemplazo no pedía step-up y ningún cliente lo usa (2026-12-02, R2-01). Los roles se asignan y revocan de a uno, con su justificación y step-up |
+ | — | Acceso de emergencia fuera de horario | Se otorga con `vigente_hasta` de horas y queda marcado para revisión obligatoria del oficial de cumplimiento |
+ 
+ ## Postcondiciones
+@@ -155,7 +154,6 @@ export const ErroresCU08 = {
+   FECHA_DE_NACIMIENTO_INVALIDA: 'AP-CU08-13',
+   OPERADOR_MENOR_DE_EDAD:       'AP-CU08-14',
+   FECHA_YA_DECLARADA:           'AP-CU08-15',
+-  OPERACION_RETIRADA:           'AP-CU08-16',
+ } as const
+ ```
+ 
+@@ -176,7 +174,6 @@ export const ErroresCU08 = {
+ | `FECHA_DE_NACIMIENTO_INVALIDA` | `AP-CU08-13` · el alta de un operador llega sin fecha de nacimiento o con una futura (GU-17: la declara quien da el alta, sin valor por omisión) |
+ | `OPERADOR_MENOR_DE_EDAD` | `AP-CU08-14` · el alta de un operador con menos de 18 años cumplidos hoy (A9, decisión de Pablo 2026-11-26); cumplirlos hoy mismo alcanza |
+ | `FECHA_YA_DECLARADA` | `AP-CU08-15` · se intenta completar la fecha de nacimiento de un operador que ya tiene una (GU-17/A8: solo se completa a quien está «sin dato»; no se reescribe) |
+-| `OPERACION_RETIRADA` | `AP-CU08-16` · HTTP 410 · el reemplazo deprecado `PUT /usuarios-internos/{id}/roles` (GU-05) fue retirado: cambiaba roles sin step-up (R2-01). Responde sin efecto a quien tiene el permiso; sin permiso, 403 |
+ 
+ ### Contrato de eventos (bitácora y aviso) · forma v1
+ 
+@@ -393,10 +390,6 @@ Dado un administrador de accesos que pide la segunda página del personal intern
+ Cuando manda antesDe y antesDeId de la última fila de la primera página
+ Entonces recibe las filas siguientes sin repetir ninguna
+ 
+-Dado un operador con dos roles por el reemplazo deprecado
+-Cuando se reemplazan conservando uno
+-Entonces el que sigue conserva quién y cuándo lo otorgó
+-Y solo se revoca el que sale
+ ```
+ 
+ ## Ver también
+diff --git a/packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json b/packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json
+deleted file mode 100644
+index 533caf60..00000000
+--- a/packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json
++++ /dev/null
+@@ -1,130 +0,0 @@
+-{
+-  "servicio": "identidad",
+-  "operacion": "asignarRolesUsuarioInterno",
+-  "metodo": "put",
+-  "ruta": "/usuarios-internos/{id}/roles",
+-  "escenarios": {
+-    "ok": {
+-      "estado": 200,
+-      "cuerpo": {
+-        "id": "31cb74d5-f6cb-4141-838f-fda6c2896c61",
+-        "usuarioId": "c983bf15-6da6-4cc7-85bd-a7c2e3729fbd",
+-        "codigoPublico": "codigoPublico",
+-        "nombres": "nombres",
+-        "apellidos": "apellidos",
+-        "correo": "persona@ejemplo.bo",
+-        "telefono": "telefono",
+-        "departamento": "departamento",
+-        "cargo": "cargo",
+-        "estado": "estado",
+-        "debeCambiarContrasena": true,
+-        "tieneSegundoFactor": true,
+-        "bloqueadoHasta": "2026-01-15T10:30:00Z",
+-        "motivoBloqueo": "motivoBloqueo",
+-        "roles": [
+-          "roles[0]"
+-        ],
+-        "permisosEfectivos": [
+-          "permisosEfectivos[0]"
+-        ],
+-        "creadoEn": "2026-01-15T10:30:00Z",
+-        "actualizadoEn": "2026-01-15T10:30:00Z"
+-      }
+-    },
+-    "vacio": {
+-      "estado": 200,
+-      "cuerpo": {
+-        "id": "31cb74d5-f6cb-4141-838f-fda6c2896c61",
+-        "usuarioId": "c983bf15-6da6-4cc7-85bd-a7c2e3729fbd",
+-        "codigoPublico": "codigoPublico",
+-        "nombres": "nombres",
+-        "apellidos": "apellidos",
+-        "correo": "persona@ejemplo.bo",
+-        "telefono": "telefono",
+-        "departamento": "departamento",
+-        "cargo": "cargo",
+-        "estado": "estado",
+-        "debeCambiarContrasena": false,
+-        "tieneSegundoFactor": false,
+-        "bloqueadoHasta": "2026-01-15T10:30:00Z",
+-        "motivoBloqueo": "motivoBloqueo",
+-        "roles": [],
+-        "permisosEfectivos": [],
+-        "creadoEn": "2026-01-15T10:30:00Z",
+-        "actualizadoEn": "2026-01-15T10:30:00Z"
+-      }
+-    },
+-    "adverso": {
+-      "estado": 200,
+-      "cuerpo": {
+-        "id": "31cb74d5-f6cb-4141-838f-fda6c2896c61",
+-        "usuarioId": "c983bf15-6da6-4cc7-85bd-a7c2e3729fbd",
+-        "codigoPublico": "codigoPublico",
+-        "nombres": "nombres",
+-        "apellidos": "apellidos",
+-        "correo": "persona@ejemplo.bo",
+-        "telefono": "telefono",
+-        "departamento": "departamento",
+-        "cargo": "cargo",
+-        "estado": "estado",
+-        "debeCambiarContrasena": true,
+-        "tieneSegundoFactor": true,
+-        "bloqueadoHasta": "2026-01-15T10:30:00Z",
+-        "motivoBloqueo": "motivoBloqueo",
+-        "roles": [
+-          "roles[0]"
+-        ],
+-        "permisosEfectivos": [
+-          "permisosEfectivos[0]"
+-        ],
+-        "creadoEn": "2026-01-15T10:30:00Z",
+-        "actualizadoEn": "2026-01-15T10:30:00Z"
+-      }
+-    },
+-    "aceptado": {
+-      "estado": 202,
+-      "cuerpo": {
+-        "id": "31cb74d5-f6cb-4141-838f-fda6c2896c61",
+-        "usuarioId": "c983bf15-6da6-4cc7-85bd-a7c2e3729fbd",
+-        "codigoPublico": "codigoPublico",
+-        "nombres": "nombres",
+-        "apellidos": "apellidos",
+-        "correo": "persona@ejemplo.bo",
+-        "telefono": "telefono",
+-        "departamento": "departamento",
+-        "cargo": "cargo",
+-        "estado": "estado",
+-        "debeCambiarContrasena": true,
+-        "tieneSegundoFactor": true,
+-        "bloqueadoHasta": "2026-01-15T10:30:00Z",
+-        "motivoBloqueo": "motivoBloqueo",
+-        "roles": [
+-          "roles[0]"
+-        ],
+-        "permisosEfectivos": [
+-          "permisosEfectivos[0]"
+-        ],
+-        "creadoEn": "2026-01-15T10:30:00Z",
+-        "actualizadoEn": "2026-01-15T10:30:00Z"
+-      }
+-    },
+-    "intermitente": {
+-      "estado": 503,
+-      "cuerpo": {
+-        "codigo": "AP-GW-503",
+-        "mensaje": "El servicio no respondió",
+-        "trazaId": "traza-intermitente"
+-      },
+-      "luego": "ok"
+-    },
+-    "rechazo": {
+-      "estado": 422,
+-      "cuerpo": {
+-        "codigo": "AP-CU08-08",
+-        "mensaje": "Rol no asignable",
+-        "detalle": {},
+-        "trazaId": "traza-asignarRolesUsuarioInterno-rechazo"
+-      }
+-    }
+-  }
+-}
+diff --git a/postman/coleccion/identidad.postman_collection.json b/postman/coleccion/identidad.postman_collection.json
+index 7bb9d3ac..6a1cac3f 100644
+--- a/postman/coleccion/identidad.postman_collection.json
++++ b/postman/coleccion/identidad.postman_collection.json
+@@ -1,7 +1,7 @@
+ {
+   "info": {
+     "name": "AportaYa · identidad",
+-    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**75 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
++    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**74 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+   },
+   "item": [
+@@ -3519,92 +3519,6 @@
+         }
+       ]
+     },
+-    {
+-      "name": "asignarRolesUsuarioInterno · Actualizar roles de un usuario interno con motivo (CU-08) — DEPRECADO",
+-      "request": {
+-        "method": "PUT",
+-        "header": [
+-          {
+-            "key": "Content-Type",
+-            "value": "application/json"
+-          },
+-          {
+-            "key": "Authorization",
+-            "value": "Bearer {{token}}"
+-          }
+-        ],
+-        "url": {
+-          "raw": "{{base_url}}{{prefijo_api}}/usuarios-internos/:id/roles",
+-          "host": [
+-            "{{base_url}}{{prefijo_api}}"
+-          ],
+-          "path": [
+-            "usuarios-internos",
+-            ":id",
+-            "roles"
+-          ],
+-          "variable": [
+-            {
+-              "key": "id",
+-              "value": "{{id}}",
+-              "description": "Identificador; se encadena desde una peticion anterior."
+-            }
+-          ]
+-        },
+-        "description": "## Actualizar roles de un usuario interno con motivo (CU-08) — DEPRECADO\n\nDEPRECADO desde 2026-11-24 (GU-05): reemplazado por asignarRolDeOperador y revocarAsignacionDeRol, que llevan ambito, vigencia, justificacion y step-up. Se mantiene compatible mientras el backoffice migra (lote D); se retira cuando ningun cliente lo llame. Desde GU-06 aplica la DIFERENCIA: los roles que siguen conservan quien y cuando los otorgo, solo se revocan los que salen (con el motivo) y solo se asignan como GLOBAL los que entran; las sesiones se cierran solo si se quito algun rol. Nadie cambia sus propios roles y nunca deja la plataforma sin administrador de accesos.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `asignarRolesUsuarioInterno` |\n| **Ruta** | `PUT /api/v1/usuarios-internos/{id}/roles` |\n| **Permiso** | `USUARIOS_INTERNOS_GESTIONAR` |\n| **Respuestas** | `410`, `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU08-16` | Operacion retirada |\n| `AP-CU08-08` | Rol no asignable |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+-        "body": {
+-          "mode": "raw",
+-          "raw": "{\n  \"roles\": [\n    \"roles-de-prueba\"\n  ],\n  \"motivo\": \"motivo-de-prueba\"\n}",
+-          "options": {
+-            "raw": {
+-              "language": "json"
+-            }
+-          }
+-        }
+-      },
+-      "response": [],
+-      "event": [
+-        {
+-          "listen": "test",
+-          "script": {
+-            "type": "text/javascript",
+-            "exec": [
+-              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+-              "const esperadas = [200, 410, 422];",
+-              "",
+-              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+-              "    pm.expect(esperadas).to.include(pm.response.code);",
+-              "});",
+-              "",
+-              "pm.test(\"no filtra la traza al cliente\", () => {",
+-              "    const cuerpo = pm.response.text();",
+-              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+-              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+-              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+-              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+-              "});",
+-              "",
+-              "if (pm.response.code === 422) {",
+-              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+-              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+-              "    });",
+-              "}",
+-              "",
+-              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+-              "if (pm.response.code < 300) {",
+-              "    const cuerpo = pm.response.json();",
+-              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+-              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+-              "            pm.collectionVariables.set(clave, valor);",
+-              "        }",
+-              "    }",
+-              "}",
+-              ""
+-            ]
+-          }
+-        }
+-      ]
+-    },
+     {
+       "name": "desbloquearUsuarioInterno · Desbloquear usuario interno con motivo",
+       "request": {
+diff --git a/postman/humo/identidad.humo.postman_collection.json b/postman/humo/identidad.humo.postman_collection.json
+index 82bff0d0..b3e31f37 100644
+--- a/postman/humo/identidad.humo.postman_collection.json
++++ b/postman/humo/identidad.humo.postman_collection.json
+@@ -1,7 +1,7 @@
+ {
+   "info": {
+     "name": "Humo · identidad",
+-    "description": "# Humo · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**75 operaciones × tres preguntas.**\n\n| Caso | Que pregunta |\n| --- | --- |\n| `1 · valido` | Hace lo que promete cuando todo esta bien, y devuelve los campos obligatorios |\n| `2 · limite` | Que hace en el borde exacto: el umbral, el largo maximo, el minimo del rango |\n| `3 · error · sin sesion` | Deniega por omision: sin token no se pasa, y el 401 no cuenta de mas |\n| `4 · error · cuerpo invalido` | Rechaza lo que no valida, sin filtrar la traza |\n\nSe corre con `newman`:\n\n```\nnewman run postman/humo/identidad.humo.postman_collection.json \\\n  -e postman/entornos/ensayo-local.postman_environment.json\n```\n",
++    "description": "# Humo · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**74 operaciones × tres preguntas.**\n\n| Caso | Que pregunta |\n| --- | --- |\n| `1 · valido` | Hace lo que promete cuando todo esta bien, y devuelve los campos obligatorios |\n| `2 · limite` | Que hace en el borde exacto: el umbral, el largo maximo, el minimo del rango |\n| `3 · error · sin sesion` | Deniega por omision: sin token no se pasa, y el 401 no cuenta de mas |\n| `4 · error · cuerpo invalido` | Rechaza lo que no valida, sin filtrar la traza |\n\nSe corre con `newman`:\n\n```\nnewman run postman/humo/identidad.humo.postman_collection.json \\\n  -e postman/entornos/ensayo-local.postman_environment.json\n```\n",
+     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+   },
+   "item": [
+@@ -10657,313 +10657,6 @@
+       ],
+       "description": "Humo de `actualizarUsuarioInterno`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+     },
+-    {
+-      "name": "asignarRolesUsuarioInterno · Actualizar roles de un usuario interno con motivo (CU-08) — DEPRECADO",
+-      "item": [
+-        {
+-          "name": "1 · valido",
+-          "request": {
+-            "method": "PUT",
+-            "header": [
+-              {
+-                "key": "Content-Type",
+-                "value": "application/json"
+-              },
+-              {
+-                "key": "Authorization",
+-                "value": "Bearer {{token}}"
+-              }
+-            ],
+-            "url": {
+-              "raw": "{{base_url}}{{prefijo_api}}/usuarios-internos/:id/roles",
+-              "host": [
+-                "{{base_url}}{{prefijo_api}}"
+-              ],
+-              "path": [
+-                "usuarios-internos",
+-                ":id",
+-                "roles"
+-              ],
+-              "variable": [
+-                {
+-                  "key": "id",
+-                  "value": "{{id}}",
+-                  "description": "Identificador; se encadena desde una peticion anterior."
+-                }
+-              ]
+-            },
+-            "body": {
+-              "mode": "raw",
+-              "raw": "{\n  \"roles\": [\n    \"roles-de-prueba\"\n  ],\n  \"motivo\": \"motivo-de-prueba\"\n}",
+-              "options": {
+-                "raw": {
+-                  "language": "json"
+-                }
+-              }
+-            }
+-          },
+-          "response": [],
+-          "event": [
+-            {
+-              "listen": "test",
+-              "script": {
+-                "type": "text/javascript",
+-                "exec": [
+-                  "// CASO VALIDO — todo bien formado, sesion valida, cuerpo completo.",
+-                  "pm.test(\"acepta el caso valido\", () => {",
+-                  "    pm.expect(pm.response.code, \"esperaba \" + [200] + \", vino \" + pm.response.code",
+-                  "        + \" · \" + pm.response.text().slice(0, 300)).to.be.oneOf([200]);",
+-                  "});",
+-                  "",
+-                  "pm.test(\"responde JSON\", () => {",
+-                  "    if (pm.response.code !== 204) {",
+-                  "        pm.response.to.have.header(\"Content-Type\");",
+-                  "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\");",
+-                  "    }",
+-                  "});",
+-                  "",
+-                  "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
+-                  "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
+-                  "    const cuerpo = pm.response.json();",
+-                  "    for (const campo of [\"id\", \"usuarioId\", \"nombres\", \"apellidos\", \"correo\", \"departamento\", \"cargo\", \"estado\", \"debeCambiarContrasena\", \"tieneSegundoFactor\", \"roles\", \"permisosEfectivos\"]) {",
+-                  "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
+-                  "    }",
+-                  "});",
+-                  "",
+-                  "pm.test(\"los importes son cadena, no numero\", () => {",
+-                  "    if (pm.response.code >= 300) return;",
+-                  "    const revisar = (nodo) => {",
+-                  "        if (nodo === null || typeof nodo !== \"object\") return;",
+-                  "        if (\"monto\" in nodo && \"moneda\" in nodo) {",
+-                  "            // Un `number` de JSON es un doble. Dos decimales exactos, como cadena.",
+-                  "            pm.expect(nodo.monto, \"el importe viajo como numero\").to.be.a(\"string\");",
+-                  "            pm.expect(nodo.monto).to.match(/^-?\\d+\\.\\d{2}$/);",
+-                  "        }",
+-                  "        Object.values(nodo).forEach(revisar);",
+-                  "    };",
+-                  "    revisar(pm.response.json());",
+-                  "});",
+-                  "",
+-                  "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+-                  "if (pm.response.code < 300) {",
+-                  "    const cuerpo = pm.response.json();",
+-                  "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+-                  "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+-                  "            pm.collectionVariables.set(clave, valor);",
+-                  "        }",
+-                  "    }",
+-                  "}",
+-                  ""
+-                ]
+-              }
+-            }
+-          ]
+-        },
+-        {
+-          "name": "2 · limite",
+-          "request": {
+-            "method": "PUT",
+-            "header": [
+-              {
+-                "key": "Content-Type",
+-                "value": "application/json"
+-              },
+-              {
+-                "key": "Authorization",
+-                "value": "Bearer {{token}}"
+-              }
+-            ],
+-            "url": {
+-              "raw": "{{base_url}}{{prefijo_api}}/usuarios-internos/:id/roles",
+-              "host": [
+-                "{{base_url}}{{prefijo_api}}"
+-              ],
+-              "path": [
+-                "usuarios-internos",
+-                ":id",
+-                "roles"
+-              ],
+-              "variable": [
+-                {
+-                  "key": "id",
+-                  "value": "{{id}}",
+-                  "description": "Identificador; se encadena desde una peticion anterior."
+-                }
+-              ]
+-            },
+-            "body": {
+-              "mode": "raw",
+-              "raw": "{\n  \"roles\": [\n    \"x\"\n  ],\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
+-              "options": {
+-                "raw": {
+-                  "language": "json"
+-                }
+-              }
+-            }
+-          },
+-          "response": [],
+-          "event": [
+-            {
+-              "listen": "test",
+-              "script": {
+-                "type": "text/javascript",
+-                "exec": [
+-                  "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
+-                  "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
+-                  "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
+-                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 404, 409, 410, 422]);",
+-                  "});",
+-                  "",
+-                  "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
+-                  "    pm.expect(pm.response.code, \"un borde nunca es un error del servidor\").to.be.below(500);",
+-                  "});",
+-                  "",
+-                  "pm.test(\"no devuelve un importe con mas de dos decimales\", () => {",
+-                  "    const cuerpo = pm.response.text();",
+-                  "    pm.expect(cuerpo).to.not.match(/\"monto\"\\s*:\\s*\"-?\\d+\\.\\d{3,}\"/);",
+-                  "});",
+-                  ""
+-                ]
+-              }
+-            }
+-          ]
+-        },
+-        {
+-          "name": "3 · error · sin sesion",
+-          "request": {
+-            "method": "PUT",
+-            "header": [
+-              {
+-                "key": "Content-Type",
+-                "value": "application/json"
+-              }
+-            ],
+-            "url": {
+-              "raw": "{{base_url}}{{prefijo_api}}/usuarios-internos/:id/roles",
+-              "host": [
+-                "{{base_url}}{{prefijo_api}}"
+-              ],
+-              "path": [
+-                "usuarios-internos",
+-                ":id",
+-                "roles"
+-              ],
+-              "variable": [
+-                {
+-                  "key": "id",
+-                  "value": "{{id}}",
+-                  "description": "Identificador; se encadena desde una peticion anterior."
+-                }
+-              ]
+-            },
+-            "body": {
+-              "mode": "raw",
+-              "raw": "{\n  \"roles\": [\n    \"roles-de-prueba\"\n  ],\n  \"motivo\": \"motivo-de-prueba\"\n}",
+-              "options": {
+-                "raw": {
+-                  "language": "json"
+-                }
+-              }
+-            }
+-          },
+-          "response": [],
+-          "event": [
+-            {
+-              "listen": "test",
+-              "script": {
+-                "type": "text/javascript",
+-                "exec": [
+-                  "// CASO DE ERROR — la misma peticion, SIN token.",
+-                  "// Denegar por omision (invariante 9): una ruta que contesta sin sesion es una ruta",
+-                  "// abierta, y no hay ninguna abierta fuera de /publico y /verificar de transparencia.",
+-                  "pm.test(\"sin sesion no se pasa\", () => {",
+-                  "    pm.expect(pm.response.code, \"una ruta con permiso contesto sin token\")",
+-                  "        .to.be.oneOf([401, 403]);",
+-                  "});",
+-                  "",
+-                  "pm.test(\"el 401 no cuenta de mas\", () => {",
+-                  "    const cuerpo = pm.response.text();",
+-                  "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
+-                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+-                  "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+-                  "});",
+-                  ""
+-                ]
+-              }
+-            }
+-          ]
+-        },
+-        {
+-          "name": "4 · error · cuerpo invalido",
+-          "request": {
+-            "method": "PUT",
+-            "header": [
+-              {
+-                "key": "Content-Type",
+-                "value": "application/json"
+-              },
+-              {
+-                "key": "Authorization",
+-                "value": "Bearer {{token}}"
+-              }
+-            ],
+-            "url": {
+-              "raw": "{{base_url}}{{prefijo_api}}/usuarios-internos/:id/roles",
+-              "host": [
+-                "{{base_url}}{{prefijo_api}}"
+-              ],
+-              "path": [
+-                "usuarios-internos",
+-                ":id",
+-                "roles"
+-              ],
+-              "variable": [
+-                {
+-                  "key": "id",
+-                  "value": "{{id}}",
+-                  "description": "Identificador; se encadena desde una peticion anterior."
+-                }
+-              ]
+-            },
+-            "body": {
+-              "mode": "raw",
+-              "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+-              "options": {
+-                "raw": {
+-                  "language": "json"
+-                }
+-              }
+-            }
+-          },
+-          "response": [],
+-          "event": [
+-            {
+-              "listen": "test",
+-              "script": {
+-                "type": "text/javascript",
+-                "exec": [
+-                  "// CASO DE ERROR — cuerpo invalido: falta un campo obligatorio y sobra uno que el",
+-                  "// esquema prohibe (`additionalProperties: false`).",
+-                  "pm.test(\"rechaza el cuerpo invalido\", () => {",
+-                  "    pm.expect(pm.response.code, \"acepto un cuerpo que no valida contra su esquema\")",
+-                  "        .to.be.oneOf([400, 422]);",
+-                  "});",
+-                  "",
+-                  "pm.test(\"dice que esta mal sin exponer como esta hecho por dentro\", () => {",
+-                  "    const cuerpo = pm.response.text();",
+-                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+-                  "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+-                  "    pm.expect(cuerpo).to.not.include(\"org.jooq\");",
+-                  "});",
+-                  ""
+-                ]
+-              }
+-            }
+-          ]
+-        }
+-      ],
+-      "description": "Humo de `asignarRolesUsuarioInterno`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
+-    },
+     {
+       "name": "desbloquearUsuarioInterno · Desbloquear usuario interno con motivo",
+       "item": [
+diff --git a/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json b/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+index 3d8a1297..e5ef9d61 100644
+--- a/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
++++ b/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+@@ -28645,254 +28645,6 @@
+       ]
+     }
+   },
+-  {
+-    "id": "src-asignarRolesUsuarioInterno",
+-    "servicio": "src",
+-    "metodo": "PUT",
+-    "ruta": "/usuarios-internos/{id}/roles",
+-    "operationId": "asignarRolesUsuarioInterno",
+-    "modulo": "src",
+-    "cu": "CU-08",
+-    "proposito": "Actualizar roles de un usuario interno con motivo (CU-08) — DEPRECADO",
+-    "explicacionNegocio": "DEPRECADO desde 2026-11-24 (GU-05): reemplazado por asignarRolDeOperador y revocarAsignacionDeRol, que llevan ambito, vigencia, justificacion y step-up. Se mantiene compatible mientras el backoffice migra (lote D); se retira cuando ningun cliente lo llame. Desde GU-06 aplica la DIFERENCIA: los roles que siguen conservan quien y cuando los otorgo, solo se revocan los que salen (con el motivo) y solo se asignan como GLOBAL los que entran; las sesiones se cierran solo si se quito algun rol. Nadie cambia sus propios roles y nunca deja la plataforma sin administrador de accesos.",
+-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+-    "permiso": "REQUIERE_SESION",
+-    "riesgo": "CRITICO",
+-    "sensible": true,
+-    "pideSesion": true,
+-    "idempotencia": false,
+-    "tablasImpactadas": [
+-      {
+-        "esquema": "src",
+-        "tabla": "outbox_evento",
+-        "operacion": "INSERT",
+-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+-        "principal": false,
+-        "auditoria": true
+-      }
+-    ],
+-    "dtoEntrada": {
+-      "nombre": "EntradaAsignarRolesUsuarioInterno",
+-      "campos": [
+-        {
+-          "nombre": "roles",
+-          "tipo": "array",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo roles de la operación"
+-        },
+-        {
+-          "nombre": "motivo",
+-          "tipo": "string",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido; Máx: 200",
+-          "descripcion": "Campo motivo de la operación"
+-        }
+-      ]
+-    },
+-    "dtoSalida": {
+-      "nombre": "UsuarioInternoDetalle",
+-      "campos": [
+-        {
+-          "nombre": "id",
+-          "tipo": "string (uuid)",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo id de la operación"
+-        },
+-        {
+-          "nombre": "usuarioId",
+-          "tipo": "string (uuid)",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo usuarioId de la operación"
+-        },
+-        {
+-          "nombre": "codigoPublico",
+-          "tipo": "string",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "Campo codigoPublico de la operación"
+-        },
+-        {
+-          "nombre": "nombres",
+-          "tipo": "string",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo nombres de la operación"
+-        },
+-        {
+-          "nombre": "apellidos",
+-          "tipo": "string",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo apellidos de la operación"
+-        },
+-        {
+-          "nombre": "correo",
+-          "tipo": "string (email)",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo correo de la operación"
+-        },
+-        {
+-          "nombre": "telefono",
+-          "tipo": "string",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "Campo telefono de la operación"
+-        },
+-        {
+-          "nombre": "departamento",
+-          "tipo": "string",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo departamento de la operación"
+-        },
+-        {
+-          "nombre": "cargo",
+-          "tipo": "string",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo cargo de la operación"
+-        },
+-        {
+-          "nombre": "estado",
+-          "tipo": "string",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo estado de la operación"
+-        },
+-        {
+-          "nombre": "fechaNacimientoPendiente",
+-          "tipo": "boolean",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "true cuando la persona esta «sin dato» de fecha de nacimiento (GU-17, A8): se dio de alta antes de que el alta la pidiera. El backoffice pide completarla con `PATCH /usuarios-internos/{id}`."
+-        },
+-        {
+-          "nombre": "debeCambiarContrasena",
+-          "tipo": "boolean",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo debeCambiarContrasena de la operación"
+-        },
+-        {
+-          "nombre": "tieneSegundoFactor",
+-          "tipo": "boolean",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Tiene un factor activo y confirmado. Uno a medio enrolar no cuenta (GU-17)."
+-        },
+-        {
+-          "nombre": "bloqueadoHasta",
+-          "tipo": "string (date-time)",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "Fin del bloqueo de acceso vigente (`bloqueo_cuenta`, el que lee el ingreso). Nulo sin bloqueo o con un bloqueo indefinido: en ese caso `motivoBloqueo` viene informado (GU-10)."
+-        },
+-        {
+-          "nombre": "motivoBloqueo",
+-          "tipo": "string",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "Motivo del bloqueo vigente (INTENTOS_FALLIDOS, FRAUDE, ORDEN_ADMIN, SOLICITUD_USUARIO); nulo si no hay."
+-        },
+-        {
+-          "nombre": "roles",
+-          "tipo": "array",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo roles de la operación"
+-        },
+-        {
+-          "nombre": "permisosEfectivos",
+-          "tipo": "array",
+-          "requerido": true,
+-          "validacion": "@NotNull / Requerido",
+-          "descripcion": "Campo permisosEfectivos de la operación"
+-        },
+-        {
+-          "nombre": "creadoEn",
+-          "tipo": "string (date-time)",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "Campo creadoEn de la operación"
+-        },
+-        {
+-          "nombre": "actualizadoEn",
+-          "tipo": "string (date-time)",
+-          "requerido": false,
+-          "validacion": "Validación estándar de tipo",
+-          "descripcion": "Campo actualizadoEn de la operación"
+-        }
+-      ]
+-    },
+-    "payloadEjemplo": {
+-      "roles": [
+-        "Ejemplo de texto"
+-      ],
+-      "motivo": "Ejemplo de texto"
+-    },
+-    "payloadRespuesta": {
+-      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+-      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+-      "codigoPublico": "Ejemplo de texto",
+-      "nombres": "Ejemplo de texto",
+-      "apellidos": "Ejemplo de texto",
+-      "correo": "Ejemplo de texto",
+-      "telefono": "Ejemplo de texto",
+-      "departamento": "Ejemplo de texto",
+-      "cargo": "Ejemplo de texto",
+-      "estado": "Ejemplo de texto",
+-      "fechaNacimientoPendiente": true,
+-      "debeCambiarContrasena": true,
+-      "tieneSegundoFactor": true,
+-      "bloqueadoHasta": "2026-10-20T14:30:00Z",
+-      "motivoBloqueo": "Ejemplo de texto",
+-      "roles": [
+-        "Ejemplo de texto"
+-      ],
+-      "permisosEfectivos": [
+-        "Ejemplo de texto"
+-      ],
+-      "creadoEn": "2026-10-20T14:30:00Z",
+-      "actualizadoEn": "2026-10-20T14:30:00Z"
+-    },
+-    "flujo": {
+-      "id": "administracion-usuarios-y-permisos",
+-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+-      "paso": "Paso operativo `asignarRolesUsuarioInterno`",
+-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+-      "decisiones": [
+-        {
+-          "codigo": "EXITO",
+-          "http": 200,
+-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+-        },
+-        {
+-          "codigo": "AP-CU-08-01",
+-          "http": 422,
+-          "condicion": "Violación de regla de negocio o estado no válido.",
+-          "siguiente": "Rechazo controlado con mensaje explicativo."
+-        },
+-        {
+-          "codigo": "NO_AUTORIZADO",
+-          "http": 401,
+-          "condicion": "Token ausente, vencido o firma inválida.",
+-          "siguiente": "Exige reautenticación en pantalla de ingreso."
+-        },
+-        {
+-          "codigo": "ACCESO_DENEGADO",
+-          "http": 403,
+-          "condicion": "Rol o permiso insuficiente para esta operación.",
+-          "siguiente": "Bloqueo por seguridad RBAC."
+-        }
+-      ]
+-    }
+-  },
+   {
+     "id": "src-desbloquearUsuarioInterno",
+     "servicio": "src",
+diff --git a/servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/GestionarUsuariosInternos.java b/servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/GestionarUsuariosInternos.java
+index bc956f8d..c3fae69c 100644
+--- a/servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/GestionarUsuariosInternos.java
++++ b/servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/GestionarUsuariosInternos.java
+@@ -4,12 +4,10 @@ import bo.aportaya.identidad.dominio.FechaDeNacimientoDelOperador;
+ import bo.aportaya.identidad.dominio.HechoDeAcceso;
+ import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+ import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
+-import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio.Asignacion;
+ import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
+ import bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio;
+ import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;
+ import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
+-import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
+ import bo.aportaya.identidad.web.generado.modelo.PermisoCatalogo;
+ import bo.aportaya.identidad.web.generado.modelo.RolCatalogo;
+ import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
+@@ -22,7 +20,6 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
+ import bo.aportaya.plataforma.mensajeria.Outbox;
+ import java.time.OffsetDateTime;
+ import java.time.ZoneOffset;
+-import java.util.LinkedHashMap;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.Optional;
+@@ -177,34 +174,6 @@ public class GestionarUsuariosInternos {
+         });
+     }
+ 
+-    /**
+-     * DEPRECADO (GU-05): el reemplazo completo de roles. Se mantiene compatible mientras el backoffice migra a
+-     * {@link GobiernoDeAccesos}; desde GU-06 aplica la diferencia y deja en la bitacora cada rol que entra o sale.
+-     */
+-    @Transactional
+-    public UsuarioInternoDetalle asignarRoles(UUID id, EntradaAsignarRolesUsuarioInterno entrada, ContextoSesion ctx) {
+-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+-        return datos.conContexto(ctx, dsl -> {
+-            Map<UUID, Asignacion> antes = porId(gobierno.operador(dsl, id)
+-                    .map(u -> gobierno.sinRevocarDe(dsl, u))
+-                    .orElse(List.of()));
+-            UsuarioInternoDetalle detalle = repositorio.asignarRoles(dsl, id, entrada, ctx.usuarioId(), ahora);
+-            Map<UUID, Asignacion> despues = porId(gobierno.sinRevocarDe(dsl, detalle.getUsuarioId()));
+-            String motivo = entrada.getMotivo();
+-            for (Asignacion entra : despues.values()) {
+-                if (!antes.containsKey(entra.id())) {
+-                    registrarRol(dsl, HechoDeAcceso.Accion.ROL_ASIGNADO, entra, motivo, ctx, ahora);
+-                }
+-            }
+-            for (Asignacion sale : antes.values()) {
+-                if (!despues.containsKey(sale.id())) {
+-                    registrarRol(dsl, HechoDeAcceso.Accion.ROL_REVOCADO, sale, motivo, ctx, ahora);
+-                }
+-            }
+-            return detalle;
+-        });
+-    }
+-
+     @Transactional
+     public UsuarioInternoDetalle desbloquear(UUID id, String motivo, String evidenciaMfa, ContextoSesion ctx) {
+         reglas.exigirStepUp(ctx, evidenciaMfa);
+@@ -260,30 +229,4 @@ public class GestionarUsuariosInternos {
+                 afectado,
+                 ctx);
+     }
+-
+-    private void registrarRol(
+-            DSLContext dsl,
+-            HechoDeAcceso.Accion accion,
+-            Asignacion asignacion,
+-            String motivo,
+-            ContextoSesion ctx,
+-            OffsetDateTime ahora) {
+-        Map<String, Object> detalle = Map.of(
+-                "asignacionId", asignacion.id().toString(),
+-                "rolId", asignacion.rolId().toString(),
+-                "rolCodigo", asignacion.rolCodigo(),
+-                "ambito", asignacion.ambito(),
+-                "origen", "PUT /usuarios-internos/{id}/roles");
+-        bitacora.registrar(
+-                dsl,
+-                new HechoDeAcceso(accion, Optional.of(ctx.usuarioId()), asignacion.usuarioId(), motivo, ahora, detalle),
+-                asignacion.id(),
+-                ctx);
+-    }
+-
+-    private static Map<UUID, Asignacion> porId(List<Asignacion> asignaciones) {
+-        Map<UUID, Asignacion> mapa = new LinkedHashMap<>();
+-        asignaciones.forEach(a -> mapa.put(a.id(), a));
+-        return mapa;
+-    }
+ }
+diff --git a/servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RotacionDeRolesInternos.java b/servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RotacionDeRolesInternos.java
+deleted file mode 100644
+index 1744d580..00000000
+--- a/servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RotacionDeRolesInternos.java
++++ /dev/null
+@@ -1,102 +0,0 @@
+-package bo.aportaya.identidad.infraestructura;
+-
+-import static bo.aportaya.identidad.generado.Tables.ROL;
+-
+-import bo.aportaya.identidad.dominio.ContinuidadDeAdministracion;
+-import bo.aportaya.identidad.dominio.SegregacionDeFunciones;
+-import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio.Asignacion;
+-import bo.aportaya.plataforma.dominio.CodigoError;
+-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+-import java.time.OffsetDateTime;
+-import java.util.ArrayList;
+-import java.util.LinkedHashSet;
+-import java.util.List;
+-import java.util.Map;
+-import java.util.Optional;
+-import java.util.Set;
+-import java.util.TreeSet;
+-import java.util.UUID;
+-import org.jooq.DSLContext;
+-
+-/**
+- * Lleva los roles de un usuario interno al conjunto pedido por {@code PUT /usuarios-internos/{id}/roles}
+- * (DEPRECADO desde GU-05; sacado de {@link UsuariosInternosRepositorio} por el limite de tamano de archivo).
+- *
+- * <p>Desde GU-06 aplica la DIFERENCIA, no un reemplazo: los roles que siguen conservan su asignacion (y con ella
+- * quien y cuando los otorgo), solo se revocan los que salen y solo se escriben los que entran. Las sesiones se
+- * cierran solo si se quito algun rol vigente: agregar un rol no echa a nadie. La plataforma nunca queda sin una
+- * persona ACTIVA con {@code ACCESOS_ADMINISTRAR} vigente (GU-11).
+- */
+-final class RotacionDeRolesInternos {
+-
+-    private RotacionDeRolesInternos() {}
+-
+-    static void rotar(
+-            AccesosRepositorio accesos,
+-            DSLContext dsl,
+-            UUID uId,
+-            List<String> roles,
+-            String motivo,
+-            UUID operadorId,
+-            OffsetDateTime ahora) {
+-        Map<String, UUID> mapaRoles = dsl.select(ROL.CODIGO, ROL.ID)
+-                .from(ROL)
+-                .where(ROL.CODIGO.in(roles))
+-                .fetchMap(ROL.CODIGO, ROL.ID);
+-        Set<UUID> pedidos = new LinkedHashSet<>();
+-        Set<String> resultantes = new TreeSet<>();
+-        for (String codRol : roles) {
+-            UUID rId = mapaRoles.get(codRol);
+-            if (rId == null) {
+-                throw new ErrorDeNegocio(CodigoError.de(8, 1), "El rol " + codRol + " no existe.");
+-            }
+-            pedidos.add(rId);
+-            resultantes.addAll(accesos.permisosDelRol(dsl, rId));
+-        }
+-        SegregacionDeFunciones.conflicto(resultantes).ifPresent(par -> {
+-            throw new ErrorDeNegocio(
+-                    CodigoError.de(8, 3),
+-                    "Nadie autoriza y ejecuta la misma operacion.",
+-                    Map.of("parIncompatible", par));
+-        });
+-
+-        // Se conserva la asignacion vigente de cada rol pedido; sale toda la que no se pidio o ya vencio.
+-        Set<UUID> conservados = new LinkedHashSet<>();
+-        List<Asignacion> vencidas = new ArrayList<>();
+-        List<UUID> quitar = new ArrayList<>();
+-        for (Asignacion a : new GobiernoDeAccesosRepositorio().sinRevocarDe(dsl, uId)) {
+-            if (!a.vigenteEn(ahora)) {
+-                vencidas.add(a);
+-            } else if (pedidos.contains(a.rolId()) && !conservados.contains(a.rolId())) {
+-                conservados.add(a.rolId());
+-            } else {
+-                quitar.add(a.id());
+-            }
+-        }
+-
+-        // Las vencidas se cierran primero: no cuentan como acceso y liberan uq_asignacion_vigente.
+-        for (Asignacion vencida : vencidas) {
+-            accesos.revocar(dsl, vencida.id(), "VENCIMIENTO: vigente_hasta cumplido", ahora);
+-        }
+-        for (UUID rId : pedidos) {
+-            if (!conservados.contains(rId)) {
+-                accesos.asignar(dsl, uId, rId, "GLOBAL", Optional.empty(), operadorId, Optional.empty(), ahora);
+-            }
+-        }
+-
+-        int antes = accesos.titularesVigentesDelPermiso(
+-                dsl, ContinuidadDeAdministracion.PERMISO, List.of(), Optional.empty(), ahora);
+-        int despues = accesos.titularesVigentesDelPermiso(
+-                dsl, ContinuidadDeAdministracion.PERMISO, quitar, Optional.empty(), ahora);
+-        if (ContinuidadDeAdministracion.laDejaSinAdministrador(antes, despues)) {
+-            throw new ErrorDeNegocio(
+-                    CodigoError.de(8, 6), "La plataforma no puede quedarse sin quien administre accesos.");
+-        }
+-        for (UUID asignacion : quitar) {
+-            accesos.revocar(dsl, asignacion, motivo, ahora);
+-        }
+-        if (!quitar.isEmpty()) {
+-            accesos.cerrarSesionesDe(dsl, uId, motivo, ahora);
+-        }
+-    }
+-}
+diff --git a/servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuariosInternosRepositorio.java b/servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuariosInternosRepositorio.java
+index 21f35ddc..36e1289d 100644
+--- a/servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuariosInternosRepositorio.java
++++ b/servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuariosInternosRepositorio.java
+@@ -5,11 +5,9 @@ import static bo.aportaya.identidad.generado.Tables.ROL;
+ import static bo.aportaya.identidad.generado.Tables.USUARIO;
+ import static bo.aportaya.identidad.generado.Tables.USUARIO_INTERNO;
+ 
+-import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
+ import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
+ import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;
+ import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
+-import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
+ import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
+ import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoResumen;
+ import bo.aportaya.plataforma.dominio.CodigoError;
+@@ -18,7 +16,6 @@ import java.security.SecureRandom;
+ import java.time.LocalDate;
+ import java.time.OffsetDateTime;
+ import java.util.List;
+-import java.util.Map;
+ import java.util.Optional;
+ import java.util.UUID;
+ import org.jooq.DSLContext;
+@@ -166,30 +163,6 @@ public class UsuariosInternosRepositorio {
+                 == 1;
+     }
+ 
+-    public UsuarioInternoDetalle asignarRoles(
+-            DSLContext dsl,
+-            UUID usuarioId,
+-            EntradaAsignarRolesUsuarioInterno entrada,
+-            UUID operadorId,
+-            OffsetDateTime ahora) {
+-        UUID uId = resolverUsuarioId(dsl, usuarioId);
+-
+-        if (uId.equals(operadorId)) {
+-            throw new ErrorDeNegocio(CodigoError.de(8, 4), "Nadie se amplia sus propios permisos.");
+-        }
+-        List<String> ajenos = rolesYPermisos.noAsignablesAPersonalInterno(dsl, entrada.getRoles());
+-        if (!ajenos.isEmpty()) {
+-            throw new ErrorDeNegocio(
+-                    RolesParaPersonalInterno.ROL_NO_ASIGNABLE,
+-                    "Esos roles no se otorgan a personal interno.",
+-                    Map.of("roles", ajenos));
+-        }
+-
+-        RotacionDeRolesInternos.rotar(accesos, dsl, uId, entrada.getRoles(), entrada.getMotivo(), operadorId, ahora);
+-
+-        return consultar(dsl, uId, ahora).orElseThrow();
+-    }
+-
+     public UsuarioInternoDetalle desbloquear(
+             DSLContext dsl, UUID usuarioId, String motivo, UUID operadorId, OffsetDateTime ahora) {
+         UUID uId = resolverUsuarioId(dsl, usuarioId);
+diff --git a/servicios/identidad/src/main/java/bo/aportaya/identidad/web/UsuariosInternosController.java b/servicios/identidad/src/main/java/bo/aportaya/identidad/web/UsuariosInternosController.java
+index f15faa46..0a68f802 100644
+--- a/servicios/identidad/src/main/java/bo/aportaya/identidad/web/UsuariosInternosController.java
++++ b/servicios/identidad/src/main/java/bo/aportaya/identidad/web/UsuariosInternosController.java
+@@ -8,15 +8,12 @@ import bo.aportaya.identidad.aplicacion.ListarUsuariosInternos;
+ import bo.aportaya.identidad.aplicacion.ResolverNombresDeUsuariosInternos;
+ import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;
+ import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
+-import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
+ import bo.aportaya.identidad.web.generado.modelo.EntradaDesbloqueoUsuarioInterno;
+ import bo.aportaya.identidad.web.generado.modelo.EntradaNombresDeUsuariosInternos;
+ import bo.aportaya.identidad.web.generado.modelo.NombreDeUsuarioInterno;
+ import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
+ import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoResumen;
+-import bo.aportaya.plataforma.dominio.CodigoError;
+ import bo.aportaya.plataforma.dominio.ContextoSesion;
+-import bo.aportaya.plataforma.dominio.OperacionRetirada;
+ import bo.aportaya.plataforma.web.seguridad.Permiso;
+ import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
+@@ -30,9 +27,6 @@ import org.springframework.web.bind.annotation.RestController;
+ @RestController
+ public class UsuariosInternosController extends RutasDeAccesos {
+ 
+-    /** AP-CU08-16: el reemplazo deprecado de roles (PUT .../roles) fue retirado (R2-01). */
+-    static final CodigoError OPERACION_RETIRADA = CodigoError.de(8, 16);
+-
+     private final GestionarUsuariosInternos casoDeUso;
+     private final ListarUsuariosInternos listado;
+     private final ResolverNombresDeUsuariosInternos nombres;
+@@ -90,24 +84,6 @@ public class UsuariosInternosController extends RutasDeAccesos {
+         return ResponseEntity.ok(casoDeUso.actualizar(id, entrada, ctx));
+     }
+ 
+-    /**
+-     * RETIRADA (EJEC2 R2-01, 2026-12-02): el reemplazo deprecado de GU-05 asignaba y quitaba roles de otro operador SIN
+-     * step-up, y ningun cliente lo llama (docs/trabajo/2026-12-01-ejec2-seguridad-rls/evidencia/b05-llamadores.txt).
+-     * Responde 410 AP-CU08-16 sin efecto (regla 98.1.3) hasta el retiro completo del contrato, que exige regenerar los
+-     * catalogos de operaciones. El permiso se sigue exigiendo para no contarle a un anonimo que existio. Las rutas
+-     * vigentes son asignarRolDeOperador y revocarAsignacionDeRol, con step-up.
+-     */
+-    @Deprecated
+-    @Override
+-    @Permiso("USUARIOS_INTERNOS_GESTIONAR")
+-    @PermisoAlternativo("ACCESOS_ADMINISTRAR")
+-    public ResponseEntity<UsuarioInternoDetalle> asignarRolesUsuarioInterno(
+-            UUID id, EntradaAsignarRolesUsuarioInterno entrada) {
+-        throw new OperacionRetirada(
+-                OPERACION_RETIRADA,
+-                "Esta operacion se retiro: asigna o revoca cada rol por separado, con tu segundo factor.");
+-    }
+-
+     @Override
+     @Permiso("USUARIOS_INTERNOS_GESTIONAR")
+     @PermisoAlternativo("ACCESOS_ADMINISTRAR")
+diff --git a/servicios/identidad/src/main/resources/openapi/identidad.yaml b/servicios/identidad/src/main/resources/openapi/identidad.yaml
+index 4f187027..c5b72fff 100644
+--- a/servicios/identidad/src/main/resources/openapi/identidad.yaml
++++ b/servicios/identidad/src/main/resources/openapi/identidad.yaml
+@@ -1199,43 +1199,6 @@ paths:
+               schema: { $ref: '#/components/schemas/UsuarioInternoDetalle' }
+         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+ 
+-  /usuarios-internos/{id}/roles:
+-    put:
+-      operationId: asignarRolesUsuarioInterno
+-      summary: Actualizar roles de un usuario interno con motivo (CU-08) — DEPRECADO
+-      deprecated: true
+-      description: >-
+-        DEPRECADO desde 2026-11-24 (GU-05): reemplazado por asignarRolDeOperador y revocarAsignacionDeRol,
+-        que llevan ambito, vigencia, justificacion y step-up. Se mantiene compatible mientras el backoffice
+-        migra (lote D); se retira cuando ningun cliente lo llame. Desde GU-06 aplica la DIFERENCIA: los roles
+-        que siguen conservan quien y cuando los otorgo, solo se revocan los que salen (con el motivo) y solo
+-        se asignan como GLOBAL los que entran; las sesiones se cierran solo si se quito algun rol. Nadie
+-        cambia sus propios roles y nunca deja la plataforma sin administrador de accesos.
+-      parameters:
+-        - name: id
+-          in: path
+-          required: true
+-          schema: { type: string, format: uuid }
+-      requestBody:
+-        required: true
+-        content:
+-          application/json:
+-            schema: { $ref: '#/components/schemas/EntradaAsignarRolesUsuarioInterno' }
+-      # EJEC2 R2-01 (2026-12-02): RETIRADA. Cambiaba roles sin step-up; responde 410 AP-CU08-16 sin efecto. El 200 queda
+-      # declarado solo por compatibilidad del contrato y de los catalogos generados hasta el retiro completo (B-05).
+-      responses:
+-        '410':
+-          $ref: '#/components/responses/Retirada'
+-          # AP-CU08-16 OPERACION_RETIRADA: usar asignarRolDeOperador / revocarAsignacionDeRol (con step-up)
+-        '200':
+-          description: Roles actualizados
+-          content:
+-            application/json:
+-              schema: { $ref: '#/components/schemas/UsuarioInternoDetalle' }
+-        '422':
+-          $ref: '#/components/responses/ReglaDeNegocio'
+-          # AP-CU08-08 ROL_NO_ASIGNABLE: rol de participante, de grupo, de anunciante o de servicio (GU-13)
+-
+   /usuarios-internos/{id}/desbloquear:
+     post:
+       operationId: desbloquearUsuarioInterno
+@@ -2976,17 +2939,6 @@ components:
+             gobierno (GU-11): alta, cambio de estado (suspender/reactivar) y desbloqueo. Opcional en el
+             contrato para no romper a los clientes que solo editan departamento o cargo.
+ 
+-    EntradaAsignarRolesUsuarioInterno:
+-      type: object
+-      additionalProperties: false
+-      required: [roles, motivo]
+-      properties:
+-        roles:
+-          type: array
+-          minItems: 1
+-          items: { type: string }
+-        motivo: { type: string, minLength: 5, maxLength: 200 }
+-
+     EntradaDesbloqueoUsuarioInterno:
+       type: object
+       additionalProperties: false
+@@ -3456,13 +3408,6 @@ components:
+         expedienteId:   { type: string, format: uuid }
+ 
+   responses:
+-    Retirada:
+-      description: >-
+-        La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
+-        reintentar). El codigo dice cual.
+-      content:
+-        application/json:
+-          schema: { $ref: '#/components/schemas/Error' }
+     ReglaDeNegocio:
+       description: Regla de negocio de la aplicacion (422, no 400)
+       content:
+diff --git a/servicios/identidad/src/test/java/bo/aportaya/identidad/CU08BajaYVencimientoTest.java b/servicios/identidad/src/test/java/bo/aportaya/identidad/CU08BajaYVencimientoTest.java
+index d46a6997..e122189b 100644
+--- a/servicios/identidad/src/test/java/bo/aportaya/identidad/CU08BajaYVencimientoTest.java
++++ b/servicios/identidad/src/test/java/bo/aportaya/identidad/CU08BajaYVencimientoTest.java
+@@ -4,11 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
+ 
+ import bo.aportaya.identidad.aplicacion.CU08DarDeBaja.ResultadoDeBaja;
+ import bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos.Pagina;
+-import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.ResultadoDeAsignacion;
+ import bo.aportaya.identidad.dominio.InformeDeAccesos.Fila;
+ import bo.aportaya.identidad.dominio.InformeDeAccesos.Seccion;
+ import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;
+-import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
+ import bo.aportaya.plataforma.dominio.ContextoSesion;
+ import bo.aportaya.plataforma.dominio.Traza;
+ import java.time.OffsetDateTime;
+@@ -150,37 +148,6 @@ class CU08BajaYVencimientoTest extends BaseDeGobiernoCU08 {
+         });
+     }
+ 
+-    @Test
+-    @DisplayName(
+-            "Dado un operador con dos roles por el reemplazo deprecado · Cuando se reemplazan conservando uno · Entonces el que sigue conserva quién y cuándo lo otorgó · Y solo se revoca el que sale")
+-    void reemplazoPorDiferencia() {
+-        enTransaccionQueSeDeshace(() -> {
+-            UUID administrador = operador();
+-            UUID operador = operador();
+-            UUID sigue = rol("GU_B_LEER_A");
+-            UUID sale = rol("GU_B_LEER_B");
+-            ResultadoDeAsignacion queSigue = asignar(administrador, operador, sigue);
+-            ResultadoDeAsignacion queSale = asignar(administrador, operador, sale);
+-            UUID otro = operador();
+-
+-            var entrada = new EntradaAsignarRolesUsuarioInterno();
+-            entrada.setRoles(List.of(codigoDe(sigue)));
+-            entrada.setMotivo("Ajuste de funciones aprobado");
+-            gestion.asignarRoles(operador, entrada, como(otro));
+-
+-            assertThat(columna(
+-                            "SELECT otorgada_por FROM identidad.asignacion_rol WHERE id = ?", queSigue.asignacionId()))
+-                    .isEqualTo(administrador);
+-            assertThat(columna(
+-                            "SELECT revocada_en FROM identidad.asignacion_rol WHERE id = ?", queSigue.asignacionId()))
+-                    .isNull();
+-            assertThat(columna("SELECT revocada_en FROM identidad.asignacion_rol WHERE id = ?", queSale.asignacionId()))
+-                    .isNotNull();
+-            assertThat(eventos("identidad.rol_revocado", queSale.asignacionId()))
+-                    .isEqualTo(1);
+-        });
+-    }
+-
+     private static EntradaActualizarUsuarioInterno cambioDeEstado(EntradaActualizarUsuarioInterno.EstadoEnum estado) {
+         var entrada = new EntradaActualizarUsuarioInterno();
+         entrada.setEstado(estado);
+diff --git a/servicios/identidad/src/test/java/bo/aportaya/identidad/CU08RolNoAsignableTest.java b/servicios/identidad/src/test/java/bo/aportaya/identidad/CU08RolNoAsignableTest.java
+new file mode 100644
+index 00000000..e26c0656
+--- /dev/null
++++ b/servicios/identidad/src/test/java/bo/aportaya/identidad/CU08RolNoAsignableTest.java
+@@ -0,0 +1,37 @@
++package bo.aportaya.identidad;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++
++import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
++import java.util.UUID;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++
++/**
++ * GU-13 por la ruta vigente (GU-05, con step-up): un rol de servicio no se otorga a personal interno. Antes lo cubria
++ * {@code UsuariosInternosLecturaRepositorioTest} por el reemplazo deprecado {@code PUT /usuarios-internos/{id}/roles},
++ * retirado con B-05. Datos sinteticos.
++ */
++class CU08RolNoAsignableTest extends BaseDeGobiernoCU08 {
++
++    @Test
++    @DisplayName("rechaza asignar a un operador un rol de servicio con AP-CU08-08 (GU-13) y no escribe nada")
++    void rechazaElRolDeServicio() {
++        enTransaccionQueSeDeshace(() -> {
++            UUID administrador = operador();
++            UUID destinatario = operador();
++            UUID deServicio = fixtura.rolGlobal(
++                    "SERVICIO_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
++
++            assertThatThrownBy(() -> asignar(administrador, destinatario, deServicio))
++                    .isInstanceOfSatisfying(
++                            ErrorDeNegocio.class,
++                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU08-08"));
++            assertThat(semilla.fetchCount(
++                            org.jooq.impl.DSL.table("identidad.asignacion_rol"),
++                            org.jooq.impl.DSL.field("usuario_id").eq(destinatario)))
++                    .isZero();
++        });
++    }
++}
+diff --git a/servicios/identidad/src/test/java/bo/aportaya/identidad/UsuariosInternosLecturaRepositorioTest.java b/servicios/identidad/src/test/java/bo/aportaya/identidad/UsuariosInternosLecturaRepositorioTest.java
+index ba8aa9cf..f47858f0 100644
+--- a/servicios/identidad/src/test/java/bo/aportaya/identidad/UsuariosInternosLecturaRepositorioTest.java
++++ b/servicios/identidad/src/test/java/bo/aportaya/identidad/UsuariosInternosLecturaRepositorioTest.java
+@@ -1,7 +1,6 @@
+ package bo.aportaya.identidad;
+ 
+ import static org.assertj.core.api.Assertions.assertThat;
+-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+ 
+ import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+ import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
+@@ -9,10 +8,8 @@ import bo.aportaya.identidad.infraestructura.FiltroDeUsuariosInternos;
+ import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
+ import bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio;
+ import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
+-import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
+ import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
+ import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoResumen;
+-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+ import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+ import java.time.OffsetDateTime;
+ import java.util.ArrayList;
+@@ -133,34 +130,6 @@ class UsuariosInternosLecturaRepositorioTest {
+         assertThat(primera).allSatisfy(u -> assertThat(u.getCreadoEn()).isEqualTo(AHORA));
+     }
+ 
+-    @Test
+-    @DisplayName(
+-            "GU-13 · asignar a un operador un rol de servicio o de grupo se rechaza con AP-CU08-08 y no cambia nada")
+-    void losRolesAjenosNoSeAsignan() {
+-        String propio = rolNuevo();
+-        UUID operador = alta(propio).getUsuarioId();
+-        UUID administrador = fixtura.usuario(telefonoUnico());
+-        String deServicio = "SERVICIO_" + sufijo().toUpperCase(Locale.ROOT);
+-        fixtura.rolGlobal(deServicio);
+-        String deGrupo = "GRUPO_" + sufijo().toUpperCase(Locale.ROOT);
+-        dsl.execute(
+-                "INSERT INTO identidad.rol (id, codigo, nombre, ambito, es_sistema) VALUES (?, ?, ?, 'GRUPO', false)",
+-                UUID.randomUUID(),
+-                deGrupo,
+-                deGrupo);
+-
+-        for (String ajeno : List.of(deServicio, deGrupo)) {
+-            var entrada = new EntradaAsignarRolesUsuarioInterno(List.of(propio, ajeno), "motivo de prueba sintetico");
+-            assertThatThrownBy(() ->
+-                            tx.execute(s -> repositorio.asignarRoles(dsl, operador, entrada, administrador, AHORA)))
+-                    .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
+-                        assertThat(e.codigo().valor()).isEqualTo("AP-CU08-08");
+-                        assertThat(e.detalle()).containsEntry("roles", List.of(ajeno));
+-                    });
+-        }
+-        assertThat(consultar(operador).getRoles()).containsExactly(propio);
+-    }
+-
+     private static FiltroDeUsuariosInternos filtro(String rol, int limite, OffsetDateTime antesDe, UUID antesDeId) {
+         return new FiltroDeUsuariosInternos(null, rol, null, limite, antesDe, antesDeId);
+     }
+diff --git a/servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosInternosControllerWebTest.java b/servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosInternosControllerWebTest.java
+index 85a15add..1ffab198 100644
+--- a/servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosInternosControllerWebTest.java
++++ b/servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosInternosControllerWebTest.java
+@@ -6,7 +6,6 @@ import static org.mockito.Mockito.when;
+ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+ 
+@@ -196,44 +195,6 @@ class UsuariosInternosControllerWebTest {
+                 .andExpect(jsonPath("$.cargo").value("Líder de Riesgo"));
+     }
+ 
+-    @Test
+-    @DisplayName(
+-            "asignarRoles (PUT deprecado, R2-01): 410 AP-CU08-16 sin efecto aun con el permiso: cambiaba roles sin step-up")
+-    void asignarRolesRetirada() throws Exception {
+-        String json =
+-                """
+-                {
+-                  "roles": ["RISK_ANALYST", "FRAUD_ANALYST"],
+-                  "motivo": "Asignacion de funciones de monitoreo antifraude"
+-                }
+-                """;
+-
+-        for (String permiso : List.of("USUARIOS_INTERNOS_GESTIONAR", "ACCESOS_ADMINISTRAR")) {
+-            mvc.perform(put("/usuarios-internos/{id}/roles", PERFIL_ID)
+-                            .with(Sesiones.como("SISTEMAS_ADMIN", permiso))
+-                            .contentType(MediaType.APPLICATION_JSON)
+-                            .content(json))
+-                    .andExpect(status().isGone())
+-                    .andExpect(jsonPath("$.codigo").value("AP-CU08-16"));
+-        }
+-        verifyNoInteractions(casoDeUso);
+-    }
+-
+-    @Test
+-    @DisplayName("asignarRoles (PUT deprecado): sin el permiso responde 403, no 410: no le cuenta a nadie que existio")
+-    void asignarRolesSinPermiso() throws Exception {
+-        mvc.perform(put("/usuarios-internos/{id}/roles", PERFIL_ID)
+-                        .with(Sesiones.como("PARTICIPANTE"))
+-                        .contentType(MediaType.APPLICATION_JSON)
+-                        .content("{\"roles\":[\"X\"],\"motivo\":\"motivo valido\"}"))
+-                .andExpect(status().isForbidden());
+-        mvc.perform(put("/usuarios-internos/{id}/roles", PERFIL_ID)
+-                        .contentType(MediaType.APPLICATION_JSON)
+-                        .content("{\"roles\":[\"X\"],\"motivo\":\"motivo valido\"}"))
+-                .andExpect(status().isUnauthorized());
+-        verifyNoInteractions(casoDeUso);
+-    }
+-
+     @Test
+     @DisplayName("desbloquear: 200 con motivo formal")
+     void desbloquearOk() throws Exception {

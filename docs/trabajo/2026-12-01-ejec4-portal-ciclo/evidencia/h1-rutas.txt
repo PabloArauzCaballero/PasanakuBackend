@@ -1,0 +1,13 @@
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > retiros monta con RETIRO_APROBAR 14ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > retiros/:ordenId monta con RETIRO_APROBAR 3ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > custodia monta con AUDITORIA_LEER 2ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > cierres-diarios monta con AUDITORIA_LEER 2ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > reversos monta con AUDITORIA_LEER 2ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > desembolsos monta con AUDITORIA_LEER 2ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > desembolsos monta con ENTREGA_EJECUTAR 1ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > entregas monta con ENTREGA_EJECUTAR 1ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > entregas monta con ENTREGA_AUTORIZAR 2ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > sin el permiso no monta: redirige al tablero 6ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > la mesa de entrega no monta solo con lectura de auditoría (no es una bandeja: escribe) 2ms
+ Test Files  1 passed (1)
+      Tests  11 passed (11)

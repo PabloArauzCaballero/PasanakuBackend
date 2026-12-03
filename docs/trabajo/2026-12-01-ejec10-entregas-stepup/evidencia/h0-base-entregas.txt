@@ -1,0 +1,4 @@
+test: tests=49 failures=0 errors=0 skipped=0
+webTest: tests=65 failures=0 errors=0 skipped=0
+integrationTest: tests=76 failures=0 errors=0 skipped=0
+BUILD SUCCESSFUL (./gradlew :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:integrationTest) en dev, antes de cualquier cambio

@@ -1,0 +1,21 @@
+H11.S3.M2 · ColaMuertaSinAutoCreateKafkaTest ×5 --rerun-tasks — nube 2026-12-03, HEAD 72ec238c6
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks   (corrida 1)
+BUILD SUCCESSFUL in 25s
+tests=1 failures=0 errors=0 skipped=0 time=15.05s
+exit=0 (26 s)
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks   (corrida 2)
+BUILD SUCCESSFUL in 23s
+tests=1 failures=0 errors=0 skipped=0 time=14.967s
+exit=0 (24 s)
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks   (corrida 3)
+BUILD SUCCESSFUL in 23s
+tests=1 failures=0 errors=0 skipped=0 time=14.739s
+exit=0 (23 s)
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks   (corrida 4)
+BUILD SUCCESSFUL in 23s
+tests=1 failures=0 errors=0 skipped=0 time=15.054s
+exit=0 (24 s)
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks   (corrida 5)
+BUILD SUCCESSFUL in 24s
+tests=1 failures=0 errors=0 skipped=0 time=15.284s
+exit=0 (25 s)

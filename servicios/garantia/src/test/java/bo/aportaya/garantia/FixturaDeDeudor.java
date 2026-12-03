@@ -1,6 +1,8 @@
 package bo.aportaya.garantia;
 
+import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
@@ -20,6 +22,15 @@ class FixturaDeDeudor {
      * {@code aplicada=false} queda solo el intento RECHAZADO, sin deuda ni transicion.
      */
     UUID cubiertoPorElFondo(UUID expedienteId, String monto, UUID ejecutadoPor, boolean aplicada) {
+        return cubiertoPorElFondo(expedienteId, monto, ejecutadoPor, aplicada, null);
+    }
+
+    /**
+     * Igual, con la cobertura aplicada en un instante dado ({@code null} = ahora): los tableros miden por dia, y una
+     * prueba que necesita un dia propio no puede compartir el de hoy con el resto del contenedor.
+     */
+    UUID cubiertoPorElFondo(
+            UUID expedienteId, String monto, UUID ejecutadoPor, boolean aplicada, OffsetDateTime aplicadaEn) {
         var r = dsl.fetchOne(
                 """
                 SELECT r.usuario_id, r.participante_id, r.grupo_id, r.periodo_id, r.obligacion_id, f.id, f.moneda,
@@ -38,7 +49,8 @@ class FixturaDeDeudor {
                 INSERT INTO garantia.cobertura_incumplimiento
                     (id, fondo_id, registro_id, obligacion_id, periodo_id, monto_solicitado, monto_cubierto,
                      porcentaje_cobertura, estado, requirio_aprobacion_manual, solicitada_en, aplicada_en)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, false, now(), CASE WHEN ?::boolean THEN now() END)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, false, now(),
+                        CASE WHEN ?::boolean THEN COALESCE(?::timestamptz, now()) END)
                 """,
                 cobertura,
                 r.get(5, UUID.class),
@@ -49,7 +61,8 @@ class FixturaDeDeudor {
                 aplicada ? importe : BigDecimal.ZERO,
                 aplicada ? 100 : 0,
                 aplicada ? "APLICADA" : "RECHAZADA",
-                aplicada);
+                aplicada,
+                aplicadaEn);
         if (!aplicada) {
             return cobertura;
         }
@@ -83,5 +96,37 @@ class FixturaDeDeudor {
                 importe,
                 ejecutadoPor);
         return cobertura;
+    }
+    /**
+     * Una deuda del deudor de un expediente, en la moneda y el estado que pide la prueba, sin cobertura detras.
+     *
+     * <p>Para la consulta de restriccion (B-10) lo que importa es la fila de {@code deuda_participante}: su saldo, su
+     * moneda y su estado. Datos sinteticos de prueba; la moneda es la de la fila, no la del grupo del escenario.
+     */
+    UUID deuda(UUID expedienteId, String saldo, Moneda moneda, String estado) {
+        var r = dsl.fetchOne(
+                "SELECT usuario_id, participante_id, grupo_id FROM garantia.registro_incumplimiento WHERE id = ?",
+                expedienteId);
+        UUID id = UUID.randomUUID();
+        BigDecimal importe = new BigDecimal(saldo);
+        dsl.execute(
+                """
+                INSERT INTO garantia.deuda_participante
+                    (id, usuario_id, participante_id, grupo_id, registro_id, cobertura_id, acreedor, capital_original,
+                     recargos_acumulados, total_abonado, saldo_actual, moneda, estado, es_subrogada,
+                     fecha_exigibilidad, fecha_prescripcion, dias_vencida, version)
+                VALUES (?, ?, ?, ?, ?, NULL, 'FONDO_GARANTIA', ?, 0, 0, ?, ?, ?, false,
+                        current_date + 30, (current_date + interval '5 years')::date, 0, 0)
+                """,
+                id,
+                r.get(0, UUID.class),
+                r.get(1, UUID.class),
+                r.get(2, UUID.class),
+                expedienteId,
+                importe,
+                importe,
+                moneda.name(),
+                estado);
+        return id;
     }
 }

@@ -1,0 +1,22 @@
+diff --git a/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json b/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+index 2503c7a31..b364e2a39 100644
+--- a/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
++++ b/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+@@ -9166,7 +9166,7 @@
+           "nombre": "estado",
+           "tipo": "string",
+           "requerido": true,
+-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, VERIFICADA, RECHAZADA",
++          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, VERIFICADA, RECHAZADA, EN_REVISION",
+           "descripcion": "Campo estado de la operación"
+         },
+         {
+@@ -9349,7 +9349,7 @@
+     "modulo": "src",
+     "cu": null,
+     "proposito": "Un operador de backoffice decide la titularidad de una cuenta destino",
+-    "explicacionNegocio": "Decision de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un OPERADOR de backoffice (sesion BACKOFFICE, permiso VERIFICACION_RESOLVER) que NO es su titular (R-DES-08, tambien en la base), con segundo factor (`evidenciaMfa`: JWT step-up v2, acto VERIFICAR_CUENTA_DESTINO, `recurso` = la cuenta, SIN monto ni moneda; obligatorio, sin convivencia) y `Idempotency-Key`. Solo se decide una cuenta PENDIENTE, una sola vez: VERIFICADA (con `verificacion_ref` = la decision y el fin del enfriamiento guardado: no recibe un desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA (no se reabre: el titular registra otra). Deja una fila append-only de la decision, una en la bitacora y el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento con la misma clave devuelve la decision guardada (200, esNueva=false) sin pedir otra evidencia.",
++    "explicacionNegocio": "Decision de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un OPERADOR de backoffice (sesion BACKOFFICE, permiso VERIFICACION_RESOLVER) que NO es su titular (R-DES-08, tambien en la base), con segundo factor (`evidenciaMfa`: JWT step-up v2, acto VERIFICAR_CUENTA_DESTINO, `recurso` = la cuenta, SIN monto ni moneda; obligatorio, sin convivencia) y `Idempotency-Key`. Solo se decide una cuenta PENDIENTE, una sola vez: VERIFICADA (con `verificacion_ref` = la decision y el fin del enfriamiento guardado: no recibe un desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA. P-25b (2.9.0): una RECHAZADA cuyo titular pidio revision (EN_REVISION) la decide de nuevo un SEGUNDO operador, distinto del que rechazo (403 AP-CU18-15) y del titular, con el mismo acto step-up; la decision nueva es otra fila con la anterior intacta, y dos revisiones a la vez dejan una sola (409 AP-CU18-12 al otro). Deja una fila append-only de la decision, una en la bitacora y el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento del MISMO operador con la misma clave y la misma decision devuelve la decision guardada (200, esNueva=false) sin pedir otra evidencia, tambien si llega mientras el primero se procesa (R10-29); con otro operador u otra decision, 409 AP-CU18-16 (R10-30).",
+     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+     "permiso": "REQUIERE_SESION",
+     "riesgo": "CRITICO",

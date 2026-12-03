@@ -1,0 +1,13 @@
+NOTICE:  database "integ29" does not exist, skipping
+Postgres 16 local (puerto 5433), base nueva integ29 @ 8a37395e3
+$ psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql  (1.ª) exit=0  ERROR:0
+$ psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql  (2.ª) exit=0  ERROR:0
+tablas=463
+$ psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql  (1.ª) exit=0  sentencias INSERT con n>0: 126
+$ psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql  (2.ª) exit=0  sentencias INSERT con n>0: 0
+guarda dev: rechazó la siembra en base sin marcar (correcto)
+sembrar_dev exit=0
+prueba de humo: 166 OK, 0 FALLA
+cuentas dev (USR000090/91) con argon2id: 2 (esperado 2)
+canales incoherentes (consulta literal del job esquema): 0 (esperado 0)
+RESULTADO: VERDE

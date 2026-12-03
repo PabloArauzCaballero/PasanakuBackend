@@ -22,7 +22,11 @@ public final class HabilitacionDeServicio {
         NINGUNA
     }
 
-    public record LimitesSandbox(int usuarios, BigDecimal montoOperacion) {}
+    /**
+     * @param moneda ISO-4217 de {@code montoOperacion}, o null mientras cumplimiento no la cargue con procedencia en
+     *     {@code entorno_prueba_regulado.moneda}: es dato regulatorio y no se supone (EJEC-7b, B-10)
+     */
+    public record LimitesSandbox(int usuarios, BigDecimal montoOperacion, String moneda) {}
 
     public record Decision(boolean habilitado, Via via, Optional<LimitesSandbox> limites, Optional<String> motivo) {
 
@@ -75,7 +79,8 @@ public final class HabilitacionDeServicio {
                 return Decision.negada("El entorno de prueba de " + servicio + " llego a su tope de "
                         + caja.limiteUsuarios() + " usuarios.");
             }
-            return Decision.porSandbox(new LimitesSandbox(caja.limiteUsuarios(), caja.limiteMontoOperacion()));
+            return Decision.porSandbox(
+                    new LimitesSandbox(caja.limiteUsuarios(), caja.limiteMontoOperacion(), caja.moneda()));
         }
 
         return Decision.negada(motivoFueraDeAlcance(estado, servicio));
@@ -93,6 +98,7 @@ public final class HabilitacionDeServicio {
             boolean activoHoy,
             int limiteUsuarios,
             BigDecimal limiteMontoOperacion,
+            String moneda,
             int usuariosRegistrados) {
 
         boolean cubre(String servicio) {

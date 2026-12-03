@@ -1,6 +1,6 @@
 # Reporte — Contrato: alerta de origen y titular del caso (CU-44) y quién propuso/aprobó (CU-132)
 
-> **AVANCE: 7 / 8 — 87,5 %.** Java escrito y formateado, pero sin compilar ni testear acá (Gradle local: 429 de Maven Central); lo verifica CI.
+> **AVANCE: 8 / 8 — 100 %.**
 
 - Fecha: 2026-11-24 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/contrato-caso-parametros-20261124` (sin push)
 - Peldaño: contratos `RUNS` (validate + verificadores); backend Java `WRITTEN`; backoffice `TESTED` + E2E contra el simulado con prueba visual (`VERIFIED_FUNCTIONAL_ONLY` respecto del backend real, que no corrió).
@@ -51,3 +51,7 @@
 - A2: titular = `****` + últimos 4 hex del `usuario_id`. Cumplimiento no tiene nombre ni documento (viven en identidad, regla 98.1). No se agregó rastro de lectura propio: no es un dato personal en claro; confirmar con cumplimiento.
 - A3: «alerta de origen» = la más antigua enlazada al caso, y se publica el total de enlazadas.
 - No se commitearon ejemplos del simulado de operaciones que ya faltaban antes (p. ej. `listarParametrosFinancieros`): no son de este cambio.
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+H1.S2.M2 pasa a HECHO: los commits `576770ad`/`424db313` entraron en #510 (mergeado 2026-11-24). CI de la cabeza `e6d1ab11a` ([run 45341460187](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/45341460187)): «Los cinco corredores» (test, webTest, integrationTest, contractTest, sagaTest) success, «Formato, reglas propias y compilacion» success, «Frontend — Flutter y Angular» success.

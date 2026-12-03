@@ -1,0 +1,33 @@
+# H3.S6.M1 · R7-24 cumplimiento — reclamo_cliente.moneda no tiene camino de produccion: se declara en el contrato (1.1.1)
+# HEAD de partida be4ec45a
+
+## DESCUBRIMIENTO: llamadores de CU52AtenderReclamo.ingresar en src/main
+$ grep -rn "ingresar(" servicios/cumplimiento/src/main --include=*.java
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/ReclamoRepositorio.java:35:    public UUID ingresar(
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU52AtenderReclamo.java:77:    public SalidaReclamo ingresar(EntradaReclamo entrada, ContextoSesion ctx) {
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU52AtenderReclamo.java:94:            UUID id = reclamos.ingresar(
+$ grep -rn "cu52\." servicios/cumplimiento/src/main --include=*.java
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/web/ReclamosController.java:80:        var salida = cu52.responder(
+=> solo las definiciones; el controlador invoca unicamente responder. Ningun consumidor de eventos lo llama.
+
+## CAMBIO: openapi/cumplimiento.yaml 1.1.0 -> 1.1.1 (solo descripcion: changelog + ReclamoEnBandeja.moneda + GET bandeja)
+ .../sistemas/operaciones/dominio/operaciones.json      |  2 +-
+ postman/coleccion/cumplimiento.postman_collection.json |  2 +-
+ .../main/resources/catalogo/catalogo-operaciones.json  |  2 +-
+ .../src/main/resources/openapi/cumplimiento.yaml       | 18 +++++++++++++-----
+ 4 files changed, 16 insertions(+), 8 deletions(-)
+
+$ python3 scripts/generar_postman.py && python3 scripts/generar_catalogo_operaciones.py  -> exit 0, derivados regenerados (solo descripcion/version)
+$ python3 scripts/verificar_contratos_limites.py
+Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+$ python3 scripts/inventario_endpoints.py --check
+El inventario esta alineado: todo lo implementado tiene contrato y viceversa.
+$ python3 scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo.
+
+## REGRESION
+$ ./gradlew :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest --rerun-tasks
+BUILD SUCCESSFUL in 1m 22s
+test 16/0 fallas · webTest 99/0 · integrationTest 366/0 (0 skipped)
+
+No cubierto: no se agrego el ingreso de reclamos (seria un endpoint nuevo: decision de producto, fuera de R7-24).

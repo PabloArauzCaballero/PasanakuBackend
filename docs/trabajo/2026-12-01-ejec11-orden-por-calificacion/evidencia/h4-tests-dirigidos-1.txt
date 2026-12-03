@@ -1,0 +1,46 @@
+$ ./gradlew --continue :servicios:grupos:test :servicios:grupos:webTest :servicios:grupos:integrationTest   (1.ª corrida, antes de adaptar los tests del comportamiento retirado)
+66:GruposSubastaWebTest > El titular ve si su cupo es subastable, con el aporte como cadena decimal y su moneda FAILED
+74:GruposSubastaWebTest > Pujar con la etapa minima alcanzada pasa el control de etapa FAILED
+82:GruposSubastaWebTest > Pujar exige la etapa minima: quien no la alcanza no es elegible (antes de retener la plata) FAILED
+90:GruposSubastaWebTest > Con la identidad de servicio de entregas: 200 con el traspaso y el participante que entra FAILED
+98:GruposSubastaWebTest > La elegibilidad dice el motivo cuando no alcanza el KYC del grupo FAILED
+106:TurnosControllerWebTest > CU-62 · 422: quien no participa del grupo del turno no puede pedir la permuta FAILED
+114:TurnosControllerWebTest > CU-62 · se le pregunta a `aportes` por LOS DOS: por quien pide y por la contraparte FAILED
+122:TurnosControllerWebTest > CU-62 · los tres hechos los resuelve el servicio, NO el cuerpo de la petición FAILED
+130:TurnosControllerWebTest > CU-62 · 201 y la permuta nace PENDIENTE: la contraparte todavía no aceptó FAILED
+138:184 tests completed, 9 failed
+140:> Task :servicios:grupos:webTest FAILED
+147:CU69AceptacionDelReglamentoTest > Dado un grupo recien iniciado con 8 integrantes y la version 2 del reglamento vigente · Cuando la aceptan 7 y despues el octavo · Entonces con 7 el organizador todavia no puede sortear y con los 8 si FAILED
+152:CU69FirmaYSorteoTest > Dado un grupo con todos sus cupos reservados · Cuando firma el ultimo integrante · Entonces el grupo queda CONFORMADO con un periodo por cupo y el organizador puede sortear FAILED
+157:CU69FirmaYSorteoTest > Dado un grupo conformado por las firmas · Cuando el organizador compromete y revela el sorteo · Entonces cada integrante tiene un turno distinto en el detalle FAILED
+169:357 tests completed, 3 failed
+171:> Task :servicios:grupos:integrationTest FAILED
+195:BUILD FAILED in 1m 41s
+
+== dirigidos
+testsuite name="bo.aportaya.grupos.CU137AsignarOrdenPorCalificacionTest" tests="12" skipped="0" failures="0" errors="0"
+  PASS "Dado integrantes sin historial · Cuando se inicia el grupo · Entonces van al final, entre ellos por fecha de ingreso"
+  PASS "Dado el organizador con el peor puntaje · Cuando inicia el grupo · Entonces cobra al final como cualquier integrante"
+  PASS "Dado dos integrantes con el mismo puntaje · Cuando se inicia el grupo · Entonces cobra antes quien ingreso primero al grupo"
+  PASS "Dado transparencia sin responder · Cuando el organizador inicia el grupo · Entonces falla con AP-CU137-01 y el grupo queda sin cambios"
+  PASS "Dado un integrante sin calificacion en la respuesta · Cuando se inicia el grupo · Entonces falla con AP-CU137-02 y el grupo queda sin cambios"
+  PASS "rechaza publicar puntajes en los eventos del inicio: grupo_iniciado y turnos_asignados sin calificaciones"
+  PASS "Dado un grupo listo para iniciar con puntajes distintos · Cuando el organizador lo inicia · Entonces el mejor puntaje cobra primero y cada turno queda con criterio REPUTACION"
+  PASS "Dado un grupo iniciado · Cuando se intenta modificar la foto de la calificacion · Entonces la base lo rechaza y la foto conserva el puntaje usado"
+  PASS "Dado un grupo iniciado por calificacion · Cuando un integrante consulta el detalle · Entonces ve el orden de todos y solo su propia calificacion"
+  PASS "Dado un grupo ya iniciado · Cuando se reintenta el inicio con la misma clave · Entonces no se reordena ni se vuelve a consultar la calificacion"
+  PASS "rechaza un segundo inicio con otra clave: el orden ya fijado no se rehace (R-GRP-21)"
+  PASS "Dado un grupo sorteado antes de la regla · Cuando se consulta su orden · Entonces conserva sus turnos de sorteo intactos"
+testsuite name="bo.aportaya.grupos.dominio.OrdenPorCalificacionTest" tests="5" skipped="0" failures="0" errors="0"
+  PASS "sin historial va despues de cualquier puntaje, incluso cero; empate por ingreso y despues por numero"
+  PASS "mejor puntaje primero, con los ordenes 1..N sin huecos"
+  PASS "rechaza ordenar con un hueco: un ocupante sin calificacion no se supone sin historial"
+  PASS "rechaza una calificacion con historial sin puntaje, y una sin historial nunca guarda puntaje"
+  PASS "el mismo plantel con las mismas calificaciones da siempre el mismo orden, venga en el orden que venga"
+testsuite name="bo.aportaya.grupos.infraestructura.clientes.CalificacionesPorHttpTest" tests="6" skipped="0" failures="0" errors="0"
+  PASS "invalido · sin credencial de servicio no sale ninguna peticion"
+  PASS "invalido · cuerpo ilegible, puntaje que no es decimal o con historial sin puntaje es vacio"
+  PASS "invalido · 403 (no somos SERVICIO_GRUPOS) y 503 son vacio"
+  PASS "limite · una demora mayor que el tiempo maximo de lectura es vacio, no una espera colgada"
+  PASS "correcto · con y sin historial, factores, por la ruta de servicio con el token de servicio"
+  PASS "invalido · una respuesta sin alguien pedido, o con alguien que no se pidio, es vacio (nunca a medias)"

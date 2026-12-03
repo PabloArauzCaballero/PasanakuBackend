@@ -1,4 +1,4 @@
-> **AVANCE: 2 / 3 — 66,7 %.**
+> **AVANCE: 3 / 3 — 100 %.**
 
 # Reporte — Regenerar catalogo-operaciones.json y operaciones.json
 
@@ -38,3 +38,9 @@ Ninguno.
 
 ## Decisiones y ambigüedades
 - Se aceptó todo el cambio porque cada diferencia corresponde a una operación o texto vigente en los OpenAPI; no se descartó ningún bloque.
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+Los IDs del PLAN.md pasaron de `H<n>.M<n>` a `H<n>.S1.M<n>` (y `H3.M8.<n>` a `H3.S8.M<n>`) para que `plan_status.py` los cuente (regla 20: tres capas). Mismo contenido, mismo orden.
+
+H1.M3 → HECHO: #550 mergeado 2026-11-27 con CI de `7c10f8c30` ([run 45931790827](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/45931790827)) verde, frontend incluido.

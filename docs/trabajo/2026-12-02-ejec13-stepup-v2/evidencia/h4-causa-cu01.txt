@@ -1,0 +1,4 @@
+sufijos aleatorios: 200000 · rechazados por DERIVADA_DE_DATOS_PERSONALES: 42 (0.02100%)
+ejemplo (sufijo, telefono, documento): ('9b231607', '+59173112026', '1234531120')
+ultimos 4 tel/doc: 2026 1120 -> clave contiene '2026': True
+con la clave corregida sin cifras, rechazos: 0

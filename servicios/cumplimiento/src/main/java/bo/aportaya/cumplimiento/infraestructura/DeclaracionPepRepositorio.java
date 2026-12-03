@@ -39,13 +39,31 @@ public class DeclaracionPepRepositorio {
     /**
      * Los beneficiarios finales del titular.
      *
-     * <p>Se borran y se reinsertan porque la estructura de control es una foto
-     * completa, no una lista incremental: si alguien dejo de ser beneficiario, su
-     * fila tiene que desaparecer, y un INSERT por encima la dejaria viva.
+     * <p>La estructura de control es una foto completa, no una lista incremental: re-declarar reemplaza la foto. Pero
+     * la foto anterior NO se borra (B-27): es evidencia de debida diligencia y R-AUD-08 (Ley 393, 10 anios) prohibe
+     * depurarla. Las filas vigentes se marcan {@code sustituido_en} y se insertan las nuevas; vigente es
+     * {@code sustituido_en IS NULL} (indice {@code ix_beneficiario_final_vigentes}), y una fila sustituida no se puede
+     * modificar (trigger {@code tg_beneficiario_sustituido_inmutable}). El rol del servicio no tiene ni necesita DELETE.
      */
     public void reemplazarBeneficiarios(DSLContext dsl, UUID usuarioId, List<BeneficiarioFinal> beneficiarios) {
-        dsl.deleteFrom(DSL.table(DSL.name("cumplimiento", "beneficiario_final")))
+        // Dos declaraciones simultaneas de la misma persona dejarian dos fotos vigentes (REV-6 R6-07): una a la vez.
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "beneficiario_final:" + usuarioId);
+        // ck_beneficiario_final_sustitucion exige sustituido_en >= registrado_en. Ni el reloj de la aplicacion ni now()
+        // (= INICIO de esta transaccion) sirven: si otra re-declaracion empezo despues, tomo el candado antes y dejo
+        // sus
+        // filas con un registrado_en posterior a nuestro now(), sustituirlas con now() viola el CHECK (500 y
+        // declaracion
+        // perdida, REV-6 R6-13). clock_timestamp() es la hora real DESPUES del candado, y GREATEST cubre un reloj de
+        // base
+        // que no avance.
+        dsl.update(DSL.table(DSL.name("cumplimiento", "beneficiario_final")))
+                .set(
+                        DSL.field("sustituido_en", OffsetDateTime.class),
+                        DSL.greatest(
+                                DSL.field("clock_timestamp()", OffsetDateTime.class),
+                                DSL.field("registrado_en", OffsetDateTime.class)))
                 .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
+                .and(DSL.field("sustituido_en").isNull())
                 .execute();
 
         for (BeneficiarioFinal beneficiario : beneficiarios) {

@@ -1,0 +1,18 @@
+$ ./gradlew --no-daemon :servicios:identidad:spotlessApply :servicios:identidad:test --tests "*StepUpV2Test*"
+BUILD SUCCESSFUL in 35s
+TEST-bo.aportaya.identidad.StepUpV2Test.xml tests=15 skipped=0 failures=0 errors=0
+  PASS R10-26 · invalido: acto desconocido, recurso vacio, ausente o no canonico, o proposito no ADMIN
+  PASS R10-26 · correcto: VERIFICAR_CUENTA_DESTINO se firma para entregas con recurso = la cuenta y SIN monto
+  PASS limite: neto cero se firma; un pedido v1 sale sin claims de atadura y con la audiencia de siempre
+  PASS R10-22/R10-31 · correcto: ANULAR_DESEMBOLSO se firma para entregas (recurso = la orden, monto = el de la orden)
+  PASS limite: la vigencia en el tope del contrato (PT5M) arranca; PT5M1S, cero o negativa no
+  PASS invalido: atadura a medias, acto de otra audiencia u otro proposito responden AP-CU04-12
+  PASS correcto: la evidencia v2 lleva la audiencia del servicio del acto y acto, recurso, monto y moneda
+  PASS R10-15 · correcto: la v2 de gobierno lleva aud de identidad, su acto y su recurso, sin monto; un alta sin recurso
+  PASS invalido: el caso de uso tampoco abre un desafio atado con un proposito que no es ADMIN
+  PASS R10-26 · limite: el acto sin plata CON monto o moneda se rechaza; los actos de dinero SIN monto tambien
+  PASS REV-13 B3 · un tercero que conoce el desafioId no lo quema: su duenio lo sigue verificando
+  PASS R10-15 · invalido: gobierno con monto, sin recurso, alta con recurso o acto de dinero con aud identidad
+  PASS REV-13 B1 · invalido: el record no se construye incoherente (sin pasar por de)
+  PASS correcto: cada evidencia v2 tiene un jti nuevo, aun para el mismo acto y recurso
+  PASS invalido: monto con signo, sin dos decimales, en notacion cientifica, recurso o moneda ajenos

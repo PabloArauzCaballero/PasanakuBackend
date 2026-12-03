@@ -85,6 +85,42 @@ class CU14ReversosTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
+            "Dado un reverso de una transaccion en USD · Cuando Auditoría lista los reversos · Entonces el monto viaja con moneda USD, la de la transacción original del mayor")
+    void monedaDelMayor() {
+        // EJEC-7 (UX-P-02, regla 91.1.2). USD a proposito: un BOB supuesto en el codigo haria fallar esta prueba.
+        UUID enDolares = new FixturaDeSistema(dslFixtura, fixtura)
+                .billeteraEn(fixtura.usuario(), "USD", new BigDecimal("75.00"));
+        UUID original = dsl.fetchOne(
+                        """
+                        SELECT t.id FROM nucleo_financiero.transaccion_billetera t
+                          JOIN nucleo_financiero.movimiento_billetera m ON m.transaccion_id = t.id
+                         WHERE m.cuenta_billetera_id = ?
+                        """,
+                        enDolares)
+                .get(0, UUID.class);
+        UUID solicitado = UUID.randomUUID();
+        dsl.execute(
+                """
+                INSERT INTO nucleo_financiero.reverso_transaccion
+                    (id, transaccion_original_id, autorizada_por, tipo, motivo,
+                     monto_reversado, estado, solicitada_en)
+                VALUES (?, ?, ?, 'ANULACION', 'pendiente de ejecutar', 75.00, 'SOLICITADO', now())
+                """,
+                solicitado,
+                original,
+                fixtura.usuario());
+
+        assertThat(todos(List.of("SOLICITADO"), operador(fixtura.usuario())))
+                .filteredOn(r -> r.reversoId().equals(solicitado))
+                .singleElement()
+                .satisfies(r -> {
+                    assertThat(r.montoReversado()).isEqualByComparingTo("75.00");
+                    assertThat(r.moneda()).isEqualTo(Moneda.USD);
+                });
+    }
+
+    @Test
+    @DisplayName(
             "Dados reversos en estado SOLICITADO y EJECUTADO · Cuando Auditoría lista los reversos filtrando por EJECUTADO · Entonces solo recibe los ejecutados, con el monto y quien lo autorizó")
     void filtraPorEstado() {
         // El catalogo una sola vez: el limite tiene exclusion por vigencia.
@@ -120,6 +156,8 @@ class CU14ReversosTest extends BaseDeBilletera {
                 .singleElement()
                 .satisfies(r -> {
                     assertThat(r.montoReversado()).isEqualByComparingTo("300.00");
+                    // EJEC-7: la moneda es la de la transaccion original del mayor, no un literal.
+                    assertThat(r.moneda()).isEqualTo(Moneda.BOB);
                     assertThat(r.autorizadaPor()).isEqualTo(autoriza);
                     assertThat(r.transaccionOriginalId()).isEqualTo(original);
                     assertThat(r.transaccionReversoId()).isPresent();

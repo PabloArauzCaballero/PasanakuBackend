@@ -9,14 +9,10 @@ import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.AdmisibilidadDePago;
-import bo.aportaya.grupos.web.generado.modelo.CompromisoDeSorteo;
-import bo.aportaya.grupos.web.generado.modelo.EntradaCompromiso;
 import bo.aportaya.grupos.web.generado.modelo.EntradaGrupo;
 import bo.aportaya.grupos.web.generado.modelo.EntradaPostulacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaRetiro;
-import bo.aportaya.grupos.web.generado.modelo.EntradaRevelacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaTraspaso;
-import bo.aportaya.grupos.web.generado.modelo.RevelacionDeSorteo;
 import bo.aportaya.grupos.web.generado.modelo.SalidaGrupo;
 import bo.aportaya.grupos.web.generado.modelo.SalidaPlazoHabil;
 import bo.aportaya.grupos.web.generado.modelo.SalidaPostulacion;
@@ -63,7 +59,6 @@ public class GruposController extends RutasAOtrosServicios {
     private final String codigoTarifario;
     private final String servicioDeLicencia;
     private final java.math.BigDecimal afinidadNeutra;
-    private final SorteoDelGrupo sorteo;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     public GruposController(
@@ -82,7 +77,6 @@ public class GruposController extends RutasAOtrosServicios {
             @Value("${aportaya.grupo.servicio-de-licencia}") String servicioDeLicencia,
             @Value("${aportaya.grupo.afinidad-neutra}") java.math.BigDecimal afinidadNeutra,
             RespuestasAOtrosServicios respuestas,
-            SorteoDelGrupo sorteo,
             AdmisionDelGrupo admision,
             bo.aportaya.grupos.aplicacion.CanjearInvitacion canjes,
             bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo enlace) {
@@ -109,7 +103,6 @@ public class GruposController extends RutasAOtrosServicios {
         this.codigoTarifario = codigoTarifario;
         this.servicioDeLicencia = servicioDeLicencia;
         this.afinidadNeutra = afinidadNeutra;
-        this.sorteo = sorteo;
     }
 
     @Override
@@ -159,22 +152,6 @@ public class GruposController extends RutasAOtrosServicios {
                 sesion.actual());
 
         return ResponseEntity.ok(MapeoDeGrupos.vencimiento(salida));
-    }
-
-    @Override
-    @Permiso("GRUPO_ADMINISTRAR")
-    public ResponseEntity<CompromisoDeSorteo> comprometerSorteo(
-            UUID grupoId, UUID idempotencyKey, EntradaCompromiso cuerpo) {
-        Traza.marcarCasoDeUso("CU-60", grupoId.toString());
-        return sorteo.comprometer(grupoId, cuerpo, sesion.actual());
-    }
-
-    @Override
-    @Permiso("GRUPO_ADMINISTRAR")
-    public ResponseEntity<RevelacionDeSorteo> revelarSorteo(
-            UUID grupoId, UUID idempotencyKey, EntradaRevelacion cuerpo) {
-        Traza.marcarCasoDeUso("CU-60", grupoId.toString());
-        return sorteo.revelar(grupoId, cuerpo, sesion.actual());
     }
 
     @Override
@@ -272,6 +249,7 @@ public class GruposController extends RutasAOtrosServicios {
         var salida = new AdmisibilidadDePago();
         salida.setEsDelUsuario(a.esDelUsuario());
         salida.setPeriodoAbierto(a.periodoAbierto());
+        a.rotulo().ifPresent(r -> salida.grupoNombre(r.grupoNombre()).periodoNumero(r.periodoNumero()));
         return ResponseEntity.ok(salida);
     }
 

@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'aporte_registrado.dart';
 import 'dominio/cu21_pagar_cuota_con_saldo.dart';
+import 'panel_de_pago_simulado.dart';
 import 'tarjeta_del_monto_del_periodo.dart';
 import '../../proveedores/haptica.dart';
 import 'textos.dart';
@@ -54,7 +55,20 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
               const CabeceraDeSeccion(titulo: TextosPasanaku.tituloAportar),
               Expanded(
                 child: resultado != null
-                    ? Center(child: AporteRegistrado(resultado: resultado))
+                    ? Center(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              AporteRegistrado(resultado: resultado),
+                              const SizedBox(height: Espacio.s4),
+                              // EJEC-18: solo existe si el servidor tiene pasarela simulada.
+                              PanelDePagoSimulado(pagoId: resultado.pagoId),
+                            ],
+                          ),
+                        ),
+                      )
                     : SingleChildScrollView(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,

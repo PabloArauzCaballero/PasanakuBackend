@@ -1,0 +1,12 @@
+# H9.S2.M1 · R12-20 · 2026-12-02T21:31:16Z
+$ ./gradlew :plataforma:comun-mensajeria:compileJava :plataforma:comun-mensajeria:compileTestJava :plataforma:comun-mensajeria:spotlessCheck -q
+EXIT=0 (corrido arriba en la sesión)
+$ grep -rn "particion queda detenida\|DETIENE su\|detiene la particion" plataforma/comun-mensajeria/src
+exit=1 (1 = sin coincidencias)
+$ grep -rn "oyente entero\|oyente queda detenido" plataforma/comun-mensajeria/src
+plataforma/comun-mensajeria/src/test/java/bo/aportaya/plataforma/mensajeria/ColaMuertaSinAutoCreateKafkaTest.java:188:                    // Sin DLT: su oyente queda detenido, pero se VE: el contador 
+plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/VerificadorDeColasMuertas.java:85:                                + " oyente entero (todos sus topicos). Crearlas con despli
+plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/AvisoDeColaMuerta.java:42:            // oyente entero (todos sus topicos), no solo esta particion. No se pierde el mensaje,
+plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/AvisoDeColaMuerta.java:45:                    "cola muerta: NO se pudo publicar en {}{} (particion {} offset {}; el oyente q
+plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/AvisoDeColaMuerta.java:76:                                    : "Intentos fallidos de publicar en <topico>.DLT: el oyente qu
+plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:128:     * {@code auto.create=false} (TEST, ensayo) un fallo sin DLT detiene el oyente entero, 
