@@ -21,17 +21,8 @@ SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/publicidad/src/main/java/bo/aport
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU76PublicarResena.java:178: tipo no literal
 SIN_PAYLOAD_ESTABLE aportes.aporte_cobrado: carga no literal (Map.copyOf(carga)) en servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/AvisoDeAporteCobrado.java:52
 SIN_PAYLOAD_ESTABLE aportes.cuota_en_mora: carga no literal (carga) en servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/MoraDeCuotasVencidas.java:187
-SIN_PAYLOAD_ESTABLE aportes.obligaciones_generadas: Map.of impar en servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/RegistroDelCalendario.java:117
-SIN_PAYLOAD_ESTABLE cumplimiento.caso_abierto: clave no literal en servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU44InvestigarYReportar.java:128
-SIN_PAYLOAD_ESTABLE cumplimiento.caso_decidido: clave no literal en servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU44DecidirComoRevisor.java:97
 SIN_PAYLOAD_ESTABLE cumplimiento.prueba_continuidad_registrada: carga no literal (Map.copyOf(payload)) en servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU56EjecutarPruebaDeContinuidad.java:142
-SIN_PAYLOAD_ESTABLE cumplimiento.requerimiento_recibido: Map.of impar en servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU45AtenderRequerimiento.java:107
 SIN_PAYLOAD_ESTABLE cumplimiento.uif_umbral_alcanzado: claves distintas segun el sitio: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU41RegistrarPcc01.java:109; servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU41RegistrarPcc01.java:155
-SIN_PAYLOAD_ESTABLE entregas.cuenta_destino_revision_pedida: carga no literal (// Solo identificadores: ni numero ni ti) en servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU18RegistrarCuentaDestino.java:162
-SIN_PAYLOAD_ESTABLE entregas.desembolso_acreditado: clave no literal en servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/AcreditacionDePago.java:72
-SIN_PAYLOAD_ESTABLE erp.tercero_dado_de_alta: carga no literal (// El documento no viaja a los consumido) en servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/CU102AltaDeTercero.java:71
-SIN_PAYLOAD_ESTABLE garantia.reemplazo_propuesto: clave no literal en servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/CU66ReemplazarParticipante.java:107
-SIN_PAYLOAD_ESTABLE garantia.usuario_restringido: clave no literal en servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/CU27RestringirDeudor.java:111
 SIN_PAYLOAD_ESTABLE grupos.cupo_traspasado: claves distintas segun el sitio: servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/AplicarCesionDeDerecho.java:134; servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU64TraspasarCupo.java:207
 SIN_PAYLOAD_ESTABLE grupos.grupo_iniciado: carga no literal (carga) en servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/EventoDeInicio.java:96
 SIN_PAYLOAD_ESTABLE grupos.ingreso_solicitado: carga no literal (Map.ofEntries(
@@ -39,10 +30,7 @@ SIN_PAYLOAD_ESTABLE grupos.invitacion_aceptada: claves distintas segun el sitio:
 SIN_PAYLOAD_ESTABLE grupos.periodo_abierto: carga no literal (carga) en servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/PublicacionDePeriodoAbierto.java:57
 SIN_PAYLOAD_ESTABLE grupos.turnos_asignados: carga no literal (TurnoAsignado.carga(grupoId, turnos)) en servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/PublicacionDeTurnos.java:42
 SIN_PAYLOAD_ESTABLE identidad.usuario_interno_step_up_emitido: carga no literal (carga) en servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU04StepUp.java:179
-SIN_PAYLOAD_ESTABLE nucleo_financiero.aporte_aplicado: clave no literal en servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/ConsumoDeAportes.java:228
 SIN_PAYLOAD_ESTABLE nucleo_financiero.cargo_a_revertir: carga no literal (carga) en servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CargoDelReverso.java:43
 SIN_PAYLOAD_ESTABLE nucleo_financiero.transaccion_reversada: carga no literal (carga) en servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/EventosDelReverso.java:58
-SIN_PAYLOAD_ESTABLE publicidad.socio_comercial_postulado: carga no literal (// El documento del socio no viaja a los) en servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU110AltaDeAnunciante.java:68
 SIN_PAYLOAD_ESTABLE tarifas.liquidacion_cerrada: carga no literal (conMoneda(
 SIN_PAYLOAD_ESTABLE tarifas.liquidacion_descuadrada: carga no literal (conMoneda(
-SIN_PAYLOAD_ESTABLE transparencia.alerta_temprana_generada: Map.of impar en servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU97EvaluarRiesgo.java:145

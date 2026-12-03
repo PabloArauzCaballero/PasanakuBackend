@@ -19,8 +19,8 @@ fecha: 2026-12-03
 
 > **Constancia (veraz).** Redactado por el ejecutor del lote G (H5.S1 del trabajo
 > [`2026-12-02-kong-capturas-microservicios`](../trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/G.md)).
-> Rige como la decisión tomada en el lote; **pendiente de la confirmación de Pablo** en el PR `[kong-G]` (#577): la elección de registro tiene una ambigüedad de
-> licencia registrada abajo. Número 064 para no chocar con 060 (reservado por el lote B) ni 061–063 (lote D).
+> **Decisión de Pablo del 2026-12-03 13:20 UTC** (`sesiones/lote-G.md`, rama del orquestador): Confluent Schema
+> Registry 7.7.1, uso interno permitido por su licencia; Karapace queda documentado como reemplazo. Número 064 para no chocar con 060 (reservado por el lote B) ni 061–063 (lote D).
 
 ## Contexto
 
@@ -44,9 +44,11 @@ fecha: 2026-12-03
 5. **Fuente de verdad**: el código. `scripts/registrar_esquemas.py extraer` arma un esquema por cada tipo cuyo payload
    es un `Map.of(...)` literal: claves = `properties` y `required` (`Map.of` no admite nulos: la clave siempre está);
    tipo solo si el código lo dice sin ambigüedad (`toString()`, `name()`, `String.valueOf`, literal); el resto queda
-   sin restricción de tipo; `additionalProperties: false`. `extraer --verificar` detecta deriva código ↔ esquemas.
-   Los tipos sin payload estable (48 hoy) **no** se registran: quedan como hallazgo
-   (`evidencia/H5.S1.M2-sin-payload-estable.txt`).
+   sin restricción de tipo; `additionalProperties: false`. Los comentarios `//` y `/* */` dentro de la llamada se
+   ignoran. `extraer --verificar` falla ante deriva código ↔ esquemas **y** ante cualquier descarte mudo: cada sitio
+   `new EventoDominio(` termina en un esquema o en un hallazgo con su cita (hoy 237 sitios = 197 con esquema + 40 en
+   hallazgo). Lo que no tiene payload estable **no** se registra: 36 hallazgos = 15 tipos nombrados (carga en variable o
+   método) + 21 sitios con tipo no literal, cuyos tipos no se enumeran (`evidencia/H5.S1.M2-sin-payload-estable.txt`).
 6. **Fuera del registro**: `aportaya.identidad.revocacion` (no pasa por el outbox, GU-15) y las `.DLT` (copian el
    mensaje original con cabeceras de error).
 
@@ -74,20 +76,21 @@ subject nuevo o un cambio de compatibilidad registrado (expandir → migrar → 
 
 ## Alternativas descartadas
 
-| Opción | Licencia | Por qué no (por ahora) |
+| Opción | Licencia | Por qué no |
 |---|---|---|
-| **Karapace 6.2.4** (`ghcr.io/aiven-open/karapace`) | Apache-2.0 (verificado en `LICENSE` del tag) | Es la opción **open source** estricta y es compatible con la API de Confluent en `:8081`. No se pudo **ejecutar** en la sesión del ejecutor: los blobs de `ghcr.io` están bloqueados por la red de la sesión y la construcción desde la fuente exigía rodear ese bloqueo. Sin ejecutarla no se adopta (regla 00 §1.3). Es el reemplazo directo si Pablo descarta la licencia de Confluent: mismo endpoint, mismos subjects; hay que repetir los tres niveles contra ella. |
+| **Karapace 6.2.4** (`ghcr.io/aiven-open/karapace`) | Apache-2.0 (verificado en `LICENSE` del tag) | Es la opción **open source** estricta y es compatible con la API de Confluent en `:8081`. No se pudo **ejecutar** en la sesión del ejecutor: los blobs de `ghcr.io` están bloqueados por la red de la sesión y la construcción desde la fuente exigía rodear ese bloqueo. Sin ejecutarla no se adopta (regla 00 §1.3). **Reemplazo documentado** (decisión de Pablo): según su README, «compatible with Schema Registry 6.1.1 on API level», con JSON Schema y BACKWARD — cubre las tres llamadas de `registrar_esquemas.py`. Los textos de error (`PROPERTY_REMOVED_FROM_CLOSED_CONTENT_MODEL`, `TYPE_CHANGED`) son de Confluent y **no** se asumen en Karapace: si se cambia, se repiten los tres niveles contra ella. |
 | Apicurio Registry | Apache-2.0 | API compatible bajo `/apis/ccompat/v7`, no en `/subjects`; más pieza de la necesaria. |
 | Sin registro (solo pactos) | — | Los pactos cubren al consumidor que existe; no detienen un cambio incompatible del productor antes del deploy. |
 
-## Licencia — ambigüedad registrada
+## Licencia — decisión tomada
 
 El registro de Confluent se distribuye bajo **Confluent Community License 1.0** (texto en la imagen:
 `/usr/share/doc/schema-registry/LICENSE-ConfluentCommunity`; README del tag v7.7.1: «licensed under the Confluent
 Community License, except for the client-* and avro-* libs»). Permite usarlo y modificarlo; excluye ofrecerlo como
 SaaS que compita con Confluent («Excluded Purpose», §1). **No es una licencia OSI.** El lote pedía «open source» y a
-la vez nombraba esta opción: se registra como ambigüedad para **Pablo**. Supuesto tomado: el uso interno de AportaYa
-no cae en el «Excluded Purpose». Si no se acepta, se cambia a Karapace (fila de arriba).
+la vez nombraba esta opción; la ambigüedad la resolvió **Pablo el 2026-12-03 13:20 UTC**: se usa Confluent 7.7.1
+porque el uso interno de AportaYa (el registro no se ofrece como servicio a terceros) no cae en el «Excluded Purpose».
+Karapace queda como reemplazo documentado.
 
 ## Consecuencias
 
@@ -98,7 +101,7 @@ no cae en el «Excluded Purpose». Si no se acepta, se cambia a Karapace (fila d
   del primer registro en un entorno compartido.
 - Los productores **no** validan contra el registro al publicar: la protección existe solo si `extraer --verificar`
   y `registrar` corren en la CI (pedido PG-3 del lote G).
-- 48 tipos sin payload estable, 2 tópicos consumidos sin productor, `aportaya.identidad.revocacion` y las `.DLT`
+- 36 hallazgos sin payload estable (15 tipos + 21 sitios con tipo no literal), 2 tópicos consumidos sin productor, `aportaya.identidad.revocacion` y las `.DLT`
   quedan fuera del registro hasta que su emisión se vuelva literal.
 - Un registro caído no afecta el camino de usuario: ningún servicio lo consulta para publicar ni consumir.
 
@@ -108,7 +111,7 @@ no cae en el «Excluded Purpose». Si no se acepta, se cambia a Karapace (fila d
 docker compose -f despliegue/compose/base.yml --profile base --profile esquemas up -d --wait kafka schema-registry
 python3 scripts/registrar_esquemas.py extraer --verificar      # 0 con deriva
 python3 scripts/registrar_esquemas.py registrar --registry http://schema-registry:8081   # desde la red interna
-curl -s http://schema-registry:8081/subjects                    # 180 subjects
+curl -s http://schema-registry:8081/subjects                    # 194 subjects
 curl -s http://schema-registry:8081/config/<subject>            # {"compatibilityLevel":"BACKWARD"}
 ```
 
@@ -131,4 +134,4 @@ Evidencia literal, con los tres niveles del contrato: `docs/trabajo/2026-12-02-k
 - Pablo no acepta la Confluent Community License → Karapace.
 - Un servicio empieza a serializar con el serializador de Confluent (validación en el productor) → revisar subject
   strategy y el `version: "1"` fijo del envelope (`EnvelopeDeEvento.java:44`).
-- Los 48 tipos sin payload estable pasan a `Map.of` literal o a records → se registran solos en la próxima corrida.
+- Los 36 hallazgos sin payload estable pasan a `Map.of` literal o a records → se registran solos en la próxima corrida.

@@ -64,7 +64,7 @@ mensajeria:
     replication_factor: 3
     min_insync_replicas: 2
     acks: all
-  # Registro de esquemas de los eventos (H5.S1, ADR-060). Hoy es INFORMATIVO para generar_k8s.py (no lo lee):
+  # Registro de esquemas de los eventos (H5.S1, ADR-064). Hoy es INFORMATIVO para generar_k8s.py (no lo lee):
   # fija la version, la compatibilidad y la replicacion del topico de esquemas para qa/prod.
   schema_registry:
     imagen: confluentinc/cp-schema-registry:7.7.1   # misma linea de plataforma que el broker (cp-kafka:7.7.1)
