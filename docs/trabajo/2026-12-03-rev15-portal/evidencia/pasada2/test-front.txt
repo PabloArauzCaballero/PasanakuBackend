@@ -1,0 +1,434 @@
+• turbo 2.10.11
+
+   • Packages in scope: @aportaya/backoffice, @aportaya/diseno-flutter, @aportaya/dominio-cliente, @aportaya/movil, @aportaya/simulado, @aportaya/tokens, @aportaya/tutoriales, @aportaya/ui, @aportaya/web
+   • Running test:front in 9 packages
+   • Remote caching disabled, using shared worktree cache
+
+@aportaya/tokens:build: cache miss, executing 3525b37bba8f0db8
+@aportaya/tokens:build: generado/tokens.css · 464 lineas
+@aportaya/tokens:build: generado/tokens.dart · 549 lineas
+@aportaya/tokens:build: vectores/monto.json · 5006 casos
+@aportaya/simulado:build: cache miss, executing 58c5740df806eaa8
+@aportaya/simulado:build: contratos convertidos desde /tmp/claude-0/wt: aportes (19 rutas) · auditoria (22 rutas) · cumplimiento (23 rutas) · entregas (18 rutas) · erp (20 rutas) · garantia (20 rutas) · grupos (43 rutas) · identidad (68 rutas) · inversiones (20 rutas) · notificaciones (10 rutas) · nucleo-financiero (28 rutas) · organizador (23 rutas) · publicidad (14 rutas) · tarifas (16 rutas) · transparencia (21 rutas)
+@aportaya/simulado:build: ejemplos: 4 creados · 1 reescritos por retiro (410) · 394 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+@aportaya/simulado:build: simulado: 1973 ejemplos inyectados · 365 rutas en generado/prism/todos.yaml
+@aportaya/web:contenido: cache hit, replaying logs 1a2a2b825ca643e0
+@aportaya/web:contenido: contenido: 10 páginas · 10 indexables · robots.txt, sitemap.xml, llms.txt y llms-full.txt generados
+@aportaya/dominio-cliente:test:front: cache miss, executing a344ce20f47d7c8d
+@aportaya/dominio-cliente:test:front: 
+@aportaya/dominio-cliente:test:front:  RUN  v4.1.11 /tmp/claude-0/wt/packages/dominio-cliente
+@aportaya/dominio-cliente:test:front: 
+@aportaya/dominio-cliente:test:front:  ✓ src/configuracion.spec.ts (19 tests) 6ms
+@aportaya/dominio-cliente:test:front:  ✓ src/posiciones.spec.ts (10 tests) 7ms
+@aportaya/dominio-cliente:test:front:  ✓ src/cadena.spec.ts (7 tests) 11ms
+@aportaya/dominio-cliente:test:front:  ✓ src/sorteo.spec.ts (8 tests) 13ms
+@aportaya/dominio-cliente:test:front: 
+@aportaya/dominio-cliente:test:front:  Test Files  4 passed (4)
+@aportaya/dominio-cliente:test:front:       Tests  44 passed (44)
+@aportaya/dominio-cliente:test:front:    Start at  01:38:50
+@aportaya/dominio-cliente:test:front:    Duration  301ms (transform 133ms, setup 0ms, import 202ms, tests 38ms, environment 0ms)
+@aportaya/dominio-cliente:test:front: 
+@aportaya/diseno-flutter:build: cache miss, executing 1849efd3ed975965
+@aportaya/diseno-flutter:build: command not found: dart
+@aportaya/diseno-flutter#build:  WARNING  command finished with error, but continuing...
+@aportaya/diseno-flutter:test:front: cache miss, executing 6e501f9d59fbd258
+@aportaya/diseno-flutter:test:front: command not found: flutter
+@aportaya/diseno-flutter#test:front:  WARNING  command finished with error, but continuing...
+@aportaya/simulado:test:front: cache miss, executing 33de7ea27c892955
+@aportaya/simulado:test:front: 
+@aportaya/simulado:test:front:  RUN  v4.1.11 /tmp/claude-0/wt/packages/simulado
+@aportaya/simulado:test:front: 
+@aportaya/simulado:test:front:  ✓ pruebas/qr-interno-vs-interoperable.spec.ts (9 tests) 8ms
+@aportaya/simulado:test:front:  ✓ pruebas/catalogo-de-errores.spec.ts (4 tests) 7ms
+@aportaya/simulado:test:front:  ✓ pruebas/patrones-de-importe.spec.ts (4 tests) 51ms
+@aportaya/simulado:test:front:  ✓ src/backoffice-sistemas/adaptador.spec.ts (13 tests) 372ms
+@aportaya/simulado:test:front:  ✓ pruebas/ejemplos-contra-esquema.spec.ts (400 tests) 2838ms
+@aportaya/simulado:test:front: 
+@aportaya/simulado:test:front:  Test Files  5 passed (5)
+@aportaya/simulado:test:front:       Tests  430 passed (430)
+@aportaya/simulado:test:front:    Start at  01:38:51
+@aportaya/simulado:test:front:    Duration  3.09s (transform 185ms, setup 0ms, import 429ms, tests 3.28s, environment 0ms)
+@aportaya/simulado:test:front: 
+@aportaya/tokens:test:front: cache miss, executing 68e70b8e34909c16
+@aportaya/tokens:test:front: 
+@aportaya/tokens:test:front:  RUN  v4.1.11 /tmp/claude-0/wt/packages/tokens
+@aportaya/tokens:test:front: 
+@aportaya/tokens:test:front:  ✓ pruebas/tokens-contra-boveda.spec.ts (9 tests) 10ms
+@aportaya/tokens:test:front:  ✓ pruebas/generados-coinciden.spec.ts (3 tests) 9ms
+@aportaya/tokens:test:front:  ✓ pruebas/interpretar-monto.spec.ts (37 tests) 7ms
+@aportaya/tokens:test:front:  ✓ pruebas/formatear-monto.spec.ts (3 tests) 116ms
+@aportaya/tokens:test:front: 
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/tokens:test:front:       Tests  52 passed (52)
+@aportaya/tokens:test:front:    Start at  01:38:55
+@aportaya/tokens:test:front:    Duration  539ms (transform 443ms, setup 0ms, import 578ms, tests 141ms, environment 0ms)
+@aportaya/tokens:test:front: 
+@aportaya/ui:build: cache miss, executing 78534f30854da5b6
+@aportaya/ui:build: ui: se consume por alias de tsconfig; `ng build` empaqueta con ng-packagr cuando haga falta publicar
+@aportaya/ui:test:front: cache miss, executing 31dd12525ff133b4
+@aportaya/ui:test:front: Automatically searching for and using Vitest configuration file.
+@aportaya/ui:test:front: ❯ Building...
+@aportaya/ui:test:front: ✔ Building...
+@aportaya/ui:test:front: Application bundle generation complete. [4.972 seconds] - 2026-12-03T01:39:02.402Z
+@aportaya/ui:test:front: 
+@aportaya/ui:test:front: 
+@aportaya/ui:test:front:  RUN  v4.1.11 /tmp/claude-0/wt/packages/ui
+@aportaya/ui:test:front: 
+@aportaya/ui:test:front:  ✓  ui  src/tabla-de-datos/tabla-de-datos.spec.ts (15 tests) 220ms
+@aportaya/ui:test:front:  ✓  ui  src/estado-de-pantalla/estado-de-pantalla.frontend.spec.ts (12 tests) 163ms
+@aportaya/ui:test:front:  ✓  ui  src/dialogo/dialogo.spec.ts (13 tests) 107ms
+@aportaya/ui:test:front:  ✓  ui  src/estado-de-pantalla/estado-de-pantalla.spec.ts (9 tests) 75ms
+@aportaya/ui:test:front:  ✓  ui  src/dialogo/dialogo.frontend.spec.ts (10 tests) 65ms
+@aportaya/ui:test:front:  ✓  ui  src/listado/listado.spec.ts (8 tests) 399ms
+@aportaya/ui:test:front:  ✓  ui  src/posiciones-de-saldo/posiciones-de-saldo.spec.ts (6 tests) 62ms
+@aportaya/ui:test:front:  ✓  ui  src/listado/crear-listado.spec.ts (13 tests) 4ms
+@aportaya/ui:test:front:  ✓  ui  src/estado-de-error/estado-de-error.spec.ts (5 tests) 39ms
+@aportaya/ui:test:front:  ✓  ui  src/area-de-texto/area-de-texto.spec.ts (3 tests) 26ms
+@aportaya/ui:test:front:  ✓  ui  src/seccion-clave-valor/seccion-clave-valor.spec.ts (3 tests) 27ms
+@aportaya/ui:test:front:  ✓  ui  src/barra-de-filtros/barra-de-filtros.spec.ts (4 tests) 51ms
+@aportaya/ui:test:front:  ✓  ui  src/exportar-listado/exportar.spec.ts (7 tests) 2ms
+@aportaya/ui:test:front:  ✓  ui  src/dialogo-de-confirmacion/dialogo-de-confirmacion.spec.ts (3 tests) 26ms
+@aportaya/ui:test:front:  ✓  ui  src/catalogo/catalogo.spec.ts (3 tests) 234ms
+@aportaya/ui:test:front:  ✓  ui  src/globo-de-tutorial/ubicacion.spec.ts (10 tests) 2ms
+@aportaya/ui:test:front:  ✓  ui  src/cabecera-de-pagina/cabecera-de-pagina.spec.ts (3 tests) 16ms
+@aportaya/ui:test:front:  ✓  ui  src/lista-de-opciones/lista-de-opciones.spec.ts (3 tests) 14ms
+@aportaya/ui:test:front:  ✓  ui  src/cajon-lateral/cajon-lateral.spec.ts (2 tests) 12ms
+@aportaya/ui:test:front:  ✓  ui  src/estado-de-pantalla/estado-de-pantalla.exhaustividad.spec.ts (2 tests) 1ms
+@aportaya/ui:test:front:  ✓  ui  src/nota-de-vista/nota-de-vista.spec.ts (4 tests) 17ms
+@aportaya/ui:test:front:  ✓  ui  src/estado-vacio/estado-vacio.spec.ts (5 tests) 17ms
+@aportaya/ui:test:front:  ✓  ui  src/tooltip/tooltip.spec.ts (2 tests) 7ms
+@aportaya/ui:test:front:  ✓  ui  src/paginacion/paginacion.spec.ts (4 tests) 16ms
+@aportaya/ui:test:front:  ✓  ui  src/error-de-envio/error-de-envio.spec.ts (4 tests) 185ms
+@aportaya/ui:test:front:  ✓  ui  src/dialogo/dialogo.foco.spec.ts (1 test) 9ms
+@aportaya/ui:test:front:  ✓  ui  src/migas/migas.spec.ts (3 tests) 19ms
+@aportaya/ui:test:front:  ✓  ui  src/grupo-radio/grupo-radio.spec.ts (2 tests) 10ms
+@aportaya/ui:test:front:  ✓  ui  src/monto/monto.spec.ts (2 tests) 40ms
+@aportaya/ui:test:front:  ✓  ui  src/tarjeta-de-solicitud/tarjeta-de-solicitud.spec.ts (1 test) 14ms
+@aportaya/ui:test:front:  ✓  ui  src/selector-segmentado/selector-segmentado.spec.ts (1 test) 7ms
+@aportaya/ui:test:front:  ✓  ui  src/listado/singular.spec.ts (4 tests) 1ms
+@aportaya/ui:test:front:  ✓  ui  src/chips-de-filtro/chips-de-filtro.spec.ts (1 test) 7ms
+@aportaya/ui:test:front:  ✓  ui  src/fecha/fecha.spec.ts (5 tests) 1ms
+@aportaya/ui:test:front:  ✓  ui  src/campo-monto/campo-monto.spec.ts (45 tests) 4ms
+@aportaya/ui:test:front:  ✓  ui  src/lista-de-movimientos/lista-de-movimientos.spec.ts (4 tests) 1ms
+@aportaya/ui:test:front:  ✓  ui  src/reloj-de-plazo/reloj-de-plazo.spec.ts (5 tests) 1ms
+@aportaya/ui:test:front:  ✓  ui  src/fila-de-cotejo/fila-de-cotejo.spec.ts (2 tests) 0ms
+@aportaya/ui:test:front:  ✓  ui  src/avatar/avatar.spec.ts (3 tests) 0ms
+@aportaya/ui:test:front:  ✓  ui  src/cuenta-enmascarada/cuenta-enmascarada.spec.ts (1 test) 0ms
+@aportaya/ui:test:front: 
+@aportaya/ui:test:front:  Test Files  40 passed (40)
+@aportaya/ui:test:front:       Tests  233 passed (233)
+@aportaya/ui:test:front:    Start at  01:39:02
+@aportaya/ui:test:front:    Duration  3.77s (transform 739ms, setup 337ms, import 980ms, tests 1.90s, environment 372ms)
+@aportaya/ui:test:front: 
+@aportaya/movil:test:front: cache miss, executing 91092ad9686c22e1
+@aportaya/movil:test:front: command not found: flutter
+@aportaya/movil#test:front:  WARNING  command finished with error, but continuing...
+@aportaya/tutoriales:test:front: cache miss, executing 35835906f66a1c65
+@aportaya/tutoriales:test:front: 
+@aportaya/tutoriales:test:front:  RUN  v4.1.11 /tmp/claude-0/wt/packages/tutoriales
+@aportaya/tutoriales:test:front: 
+@aportaya/tutoriales:test:front:  ✓ src/validacion.spec.ts (9 tests) 6ms
+@aportaya/tutoriales:test:front: 
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/tutoriales:test:front:    Start at  01:39:07
+@aportaya/tutoriales:test:front:    Duration  154ms (transform 29ms, setup 0ms, import 41ms, tests 6ms, environment 0ms)
+@aportaya/tutoriales:test:front: 
+@aportaya/web:test:front: cache miss, executing 3008f5d20ea27868
+@aportaya/web:test:front: ❯ Building...
+@aportaya/web:test:front: ✔ Building...
+@aportaya/web:test:front: Application bundle generation complete. [5.045 seconds] - 2026-12-03T01:39:13.908Z
+@aportaya/web:test:front: 
+@aportaya/web:test:front: 
+@aportaya/web:test:front:  RUN  v4.1.11 /tmp/claude-0/wt/apps/web
+@aportaya/web:test:front: 
+@aportaya/web:test:front:  ✓  web  src/app/paginas/invitacion/invitacion.spec.ts (6 tests) 128ms
+@aportaya/web:test:front:  ✓  web  src/app/nucleo/gateway.spec.ts (6 tests) 8ms
+@aportaya/web:test:front:  ✓  web  src/app/rutas-de-servidor.spec.ts (4 tests) 1ms
+@aportaya/web:test:front:  ✓  web  src/app/tutoriales/catalogo/catalogo.spec.ts (5 tests) 6ms
+@aportaya/web:test:front:  ✓  web  src/app/geo/llms.spec.ts (6 tests) 1ms
+@aportaya/web:test:front:  ✓  web  src/app/sin-acciones-ajenas.spec.ts (4 tests) 5ms
+@aportaya/web:test:front:  ✓  web  src/app/tutoriales/guia-del-sitio.spec.ts (6 tests) 394ms
+@aportaya/web:test:front:  ✓  web  src/app/paginas/invitacion/token-de-invitacion.spec.ts (12 tests) 4ms
+@aportaya/web:test:front:  ✓  web  src/app/seo/sitemap.spec.ts (6 tests) 1ms
+@aportaya/web:test:front:  ✓  web  src/app/seo/json-ld.spec.ts (4 tests) 1ms
+@aportaya/web:test:front:  ✓  web  src/app/nucleo/timeout.interceptor.spec.ts (3 tests) 13ms
+@aportaya/web:test:front: Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+@aportaya/web:test:front:  ✓  web  src/app/paginas/preguntas/preguntas.spec.ts (1 test) 40ms
+@aportaya/web:test:front:  ✓  web  src/app/enchufe-de-paginas.spec.ts (2 tests) 89ms
+@aportaya/web:test:front:  ✓  web  src/app/geo/robots.spec.ts (3 tests) 1ms
+@aportaya/web:test:front:  ✓  web  src/app/seo/servicio-meta.spec.ts (2 tests) 1ms
+@aportaya/web:test:front:  ✓  web  src/app/verificadores/calculadora-de-plazo.spec.ts (4 tests) 438ms
+@aportaya/web:test:front: 
+@aportaya/web:test:front:  Test Files  16 passed (16)
+@aportaya/web:test:front:       Tests  74 passed (74)
+@aportaya/web:test:front:    Start at  01:39:14
+@aportaya/web:test:front:    Duration  1.56s (transform 690ms, setup 864ms, import 1.03s, tests 1.13s, environment 6.32s)
+@aportaya/web:test:front: 
+@aportaya/backoffice:test:front: cache miss, executing 529b37cbc592afd2
+@aportaya/backoffice:test:front: Automatically searching for and using Vitest configuration file.
+@aportaya/backoffice:test:front: ❯ Building...
+@aportaya/backoffice:test:front: ✔ Building...
+@aportaya/backoffice:test:front: Application bundle generation complete. [26.495 seconds] - 2026-12-03T01:39:43.196Z
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front: ▲ [WARNING] NG8113: Campo is not used within the template of AbrirCaso [plugin angular-compiler]
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front:     /tmp/claude-0/wt/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+@aportaya/backoffice:test:front:       22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+@aportaya/backoffice:test:front:          ╵                      ~~~~~
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front: (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+@aportaya/backoffice:test:front:   - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+@aportaya/backoffice:test:front: Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front:  RUN  v4.1.11 /tmp/claude-0/wt/apps/backoffice
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/gobierno-de-accesos.spec.ts (11 tests) 42ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/admisiones/pantalla-de-admision.spec.ts (12 tests) 393ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/usuarios-internos/pantalla-usuarios-internos.mutaciones.spec.ts (8 tests) 658ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/verificaciones/pantalla-de-expedientes.spec.ts (10 tests) 361ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/entrada-estricta.spec.ts (10 tests) 73ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/listado/tabla-por-cursor.spec.ts (13 tests) 608ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/configuracion/parametros/pantalla-de-parametros-financieros.spec.ts (9 tests) 240ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/verificaciones/ficha-de-expediente.spec.ts (9 tests) 251ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/alertas/bandeja-de-alertas.spec.ts (12 tests) 362ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/matriz-de-roles.spec.ts (45 tests) 9ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/publicidad/anunciantes/pantalla-de-anunciantes.spec.ts (10 tests) 1380ms
+@aportaya/backoffice:test:front:      ✓ aceptado · pide el primer lote de 100, pagina de a 10 y busca sin acentos  495ms
+@aportaya/backoffice:test:front:      ✓ límite · vacío sin datos orienta; búsqueda sin coincidencias ofrece «Quitar filtros» y lo restablece  481ms
+@aportaya/backoffice:test:front: Not implemented: Window's confirm() method
+@aportaya/backoffice:test:front: Not implemented: Window's confirm() method
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/cobros/ficha-de-cobro.spec.ts (11 tests) 136ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/compartido/dialogo-de-acto.spec.ts (6 tests) 78ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/tablero/tablero.spec.ts (12 tests) 189ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/admisiones/formulario-de-resolucion.spec.ts (10 tests) 98ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/casos/pantalla-de-caso.spec.ts (7 tests) 275ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/compras/tablas-de-compras.spec.ts (11 tests) 335ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.detalle.spec.ts (6 tests) 180ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts (11 tests) 191ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/estado/pantalla-de-estado.spec.ts (9 tests) 781ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/usuarios-internos/pantalla-usuario-interno-detalle.spec.ts (6 tests) 159ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/postulaciones/pantalla-de-postulacion.spec.ts (8 tests) 170ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.spec.ts (10 tests) 135ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.step-up.spec.ts (7 tests) 117ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/configuracion/tarifario/pantalla-de-tarifario.spec.ts (7 tests) 200ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts (8 tests) 130ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts (17 tests) 25ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts (15 tests) 24ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/sesion.interceptor.spec.ts (6 tests) 11ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/periodo/pantalla-de-periodo.spec.ts (14 tests) 219ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/layout/campana-de-notificaciones.spec.ts (7 tests) 69ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/compras/ficha-de-factura.spec.ts (9 tests) 112ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/tablero/dominio/indicadores.spec.ts (14 tests) 6ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/bloqueos/bandeja-de-bloqueos.spec.ts (9 tests) 249ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/publicidad/campanas/panel-de-aprobacion.spec.ts (7 tests) 79ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/publicidad/campanas/pantalla-de-campanas.spec.ts (8 tests) 724ms
+@aportaya/backoffice:test:front:      ✓ aceptado · «Todos» pide los seis estados explícitos (sin estados el contrato devuelve solo EN_REVISION)  458ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/casos/formulario-de-caso.spec.ts (8 tests) 51ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/tablero/catalogo/vista-columnas.spec.ts (4 tests) 140ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts (17 tests) 26ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/colas/colas-de-lectura.spec.ts (11 tests) 209ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/configuracion/parametros/pantalla-de-parametros-financieros.operadores.spec.ts (4 tests) 88ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts (9 tests) 227ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/cobros/ficha-de-cobro.frontend.spec.ts (6 tests) 51ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/menu.spec.ts (9 tests) 7ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/estados/pantalla-de-estados-financieros.spec.ts (7 tests) 72ms
+@aportaya/backoffice:test:front: Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+@aportaya/backoffice:test:front: Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/participantes/participantes.spec.ts (6 tests) 735ms
+@aportaya/backoffice:test:front:      ✓ con datos: pinta la fila con su marca y enlaza a la ficha; manda la justificación en el cuerpo  426ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/admisiones/entrada-de-admision.spec.ts (5 tests) 162ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/bitacora/pantalla-bitacora.cursor.spec.ts (5 tests) 401ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.spec.ts (8 tests) 150ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/periodo/pantalla-de-periodo.vigente.spec.ts (9 tests) 113ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/cadena-de-red.spec.ts (7 tests) 18ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/configuracion/mensajeria/pantalla-de-mensajeria.spec.ts (5 tests) 153ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/configuracion/reportes/formulario-de-ejecucion.spec.ts (5 tests) 61ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/layout/tutoriales/anfitrion-de-tutorial.spec.ts (9 tests) 108ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/tablero/catalogo/ficha-de-tabla.spec.ts (6 tests) 126ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/dominio/cu100-periodos.spec.ts (14 tests) 4ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/reclamos/bandeja-de-reclamos.spec.ts (6 tests) 196ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/reclamos/respuesta-a-reclamo.spec.ts (5 tests) 47ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/tablero/catalogo/pantalla-de-ficha-de-gobierno.spec.ts (3 tests) 76ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/comun/listado-por-cursor.spec.ts (8 tests) 25ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/dominio/listados-erp.spec.ts (28 tests) 25ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/layout/menu-lateral.spec.ts (7 tests) 415ms
+@aportaya/backoffice:test:front:      ✓ accesibilidad: sin violaciones serias con el menú completo de sistemas  342ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts (7 tests) 76ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/ayuda/pantalla-centro-de-ayuda.spec.ts (10 tests) 136ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2-gobierno.spec.ts (11 tests) 14ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/catalogos-operativos/pantalla-catalogo-operativo-detalle.spec.ts (3 tests) 80ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/custodia/formulario-de-conciliacion.spec.ts (6 tests) 63ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/publicidad/moderacion/cola-de-moderacion.spec.ts (7 tests) 1090ms
+@aportaya/backoffice:test:front:      ✓ aceptado · el estado consulta al servidor (lo ya resuelto) y la búsqueda cubre el texto de la pieza  859ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/usuarios-internos/modal-alta-usuario-interno.spec.ts (4 tests) 59ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts (8 tests) 103ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/presupuesto/pantalla-de-presupuesto.spec.ts (8 tests) 204ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/casos/bandeja-de-casos.spec.ts (8 tests) 185ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/uif/acciones-de-reportes.spec.ts (7 tests) 82ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/tabla/tabla-de-datos-virtualizada.spec.ts (7 tests) 78ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/uif/acciones-de-requerimientos.spec.ts (6 tests) 85ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.posiciones.spec.ts (6 tests) 114ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/ingreso/pantalla-de-ingreso.spec.ts (5 tests) 83ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/tablero/tablero-por-rol.spec.ts (5 tests) 111ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/cobros/pantalla-de-cobros.spec.ts (6 tests) 200ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/cobros/ficha-de-cobro.error.spec.ts (3 tests) 42ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/retiros/bandeja-de-retiros.spec.ts (7 tests) 177ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/configuracion/reportes/pantalla-de-reportes.spec.ts (4 tests) 116ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/tablero/catalogo/vista-operaciones.spec.ts (6 tests) 36ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/tablero/catalogo/pantalla-catalogo.spec.ts (6 tests) 167ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/tablero/tabla-endpoints-del-dia.spec.ts (7 tests) 100ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/participantes/acciones-de-medida.spec.ts (5 tests) 87ms
+@aportaya/backoffice:test:front: Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/base-datos/pantalla-base-datos.spec.ts (7 tests) 752ms
+@aportaya/backoffice:test:front:      ✓ accesibilidad: sin violaciones serias con datos  673ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/accesos/pantalla-accesos.spec.ts (5 tests) 138ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/organizadores/pantalla-de-habilitacion.spec.ts (4 tests) 64ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/catalogos-operativos/pantalla-catalogo-operativo-detalle.estado.spec.ts (2 tests) 78ms
+@aportaya/backoffice:test:front: stderr | src/app/nucleo/tutoriales/motor.spec.ts
+@aportaya/backoffice:test:front: NG0912: Component ID generation collision detected. Components '_PantallaDePrueba' and '_OtraPantallaDePrueba' with selector 'ng-component' generated the same component ID. To fix this, you can change the selector of one of those components or add an extra host attribute to force a different ID. Find more at https://v22.angular.dev/errors/NG0912
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/tutoriales/motor.spec.ts (12 tests) 35ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/guardia-rol-sistemas.spec.ts (11 tests) 18ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/verificaciones/decision-de-expediente.spec.ts (8 tests) 82ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/publicidad/dominio/listados-publicidad.spec.ts (16 tests) 21ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/layout/shell-financiero.spec.ts (5 tests) 83ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts (101 tests) 11540ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/dominio/cu101-presupuestos.spec.ts (13 tests) 4ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/registro-de-acceso.interceptor.spec.ts (5 tests) 11ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/casos/decidir-caso.spec.ts (6 tests) 109ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/activos/pantalla-de-activos.spec.ts (5 tests) 174ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/postulaciones/bandeja-de-postulaciones.spec.ts (5 tests) 82ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/custodia/pantalla-de-conciliaciones.spec.ts (5 tests) 156ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/catalogos-operativos/pantalla-catalogos-operativos.spec.ts (6 tests) 313ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/reversos/listado-de-reversos.spec.ts (6 tests) 215ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/cierres/pantalla-de-cierres.spec.ts (5 tests) 169ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/colas/pantalla-de-continuidad.spec.ts (7 tests) 109ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/auth-bootstrap.spec.ts (5 tests) 10ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/tablero/dominio/bandejas.spec.ts (10 tests) 7ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/usuarios-internos/pantalla-usuarios-internos.spec.ts (4 tests) 140ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/bitacora/pantalla-bitacora.spec.ts (3 tests) 134ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/uif/bandeja-de-reportes.spec.ts (7 tests) 205ms
+@aportaya/backoffice:test:front: stderr | src/app/nucleo/tutoriales/vigilar-accion.spec.ts
+@aportaya/backoffice:test:front: NG0912: Component ID generation collision detected. Components '_A' and '_B' with selector 'ng-component' generated the same component ID. To fix this, you can change the selector of one of those components or add an extra host attribute to force a different ID. Find more at https://v22.angular.dev/errors/NG0912
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/tutoriales/vigilar-accion.spec.ts (8 tests) 161ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/restaurando-sesion.spec.ts (6 tests) 32ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/roles-internos/pantalla-roles-internos.spec.ts (5 tests) 299ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/cierres/formulario-de-cierre.spec.ts (4 tests) 45ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/compartido/bandeja-por-cursor.spec.ts (5 tests) 11ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/participantes/revelar-y-proponer.spec.ts (3 tests) 33ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/despliegues/pantalla-despliegues.spec.ts (10 tests) 375ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/dominio/cu52-reclamos.spec.ts (5 tests) 6ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/produccion-honesta.spec.ts (9 tests) 20ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/uif/bandeja-de-requerimientos.spec.ts (6 tests) 129ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/conformidad-516.spec.ts (3 tests) 2ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/permisos.spec.ts (6 tests) 19ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/ayuda/vista-de-tutoriales.spec.ts (9 tests) 3ms
+@aportaya/backoffice:test:front: Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/outbox/pantalla-outbox.spec.ts (5 tests) 749ms
+@aportaya/backoffice:test:front:      ✓ accesibilidad: sin violaciones serias con datos  652ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/tutoriales/avance.spec.ts (9 tests) 2ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/dominio/cu103-facturas.spec.ts (12 tests) 2ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/alertas/abrir-caso.spec.ts (5 tests) 57ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/inactividad.spec.ts (7 tests) 20ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/desembolsos/bandeja-de-desembolsos.spec.ts (5 tests) 161ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/tutoriales/registro.spec.ts (8 tests) 10ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/salud-de-servicios.spec.ts (5 tests) 4ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/proveedores.spec.ts (3 tests) 3ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/tablero/catalogo/dominio.spec.ts (9 tests) 3ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/tutoriales/motor-salida.spec.ts (7 tests) 74ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/layout/buscador-global.spec.ts (4 tests) 19ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/tutoriales/validacion.spec.ts (13 tests) 2ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/dominio/cu02-expedientes.spec.ts (8 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/precarga-segun-sesion.spec.ts (4 tests) 115ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/gateway.spec.ts (9 tests) 9ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/listado/estado-de-listado.spec.ts (9 tests) 9ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/layout/shell-financiero.inactividad.spec.ts (2 tests) 45ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/explicaciones/index.spec.ts (7 tests) 2ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/avisos-internos.spec.ts (3 tests) 4ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/configuracion/dominio/cu34-tarifarios.spec.ts (3 tests) 4ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/layout/dominio/cerrar-sesion.spec.ts (2 tests) 23ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/configuracion/configuracion.routes.spec.ts (9 tests) 29ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro.spec.ts (10 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/explicador-de-vista.component.spec.ts (4 tests) 39ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/webhooks.spec.ts (3 tests) 3ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/publicidad/dominio/cu112-moderacion.spec.ts (3 tests) 4ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/layout/pestanas-de-seccion.spec.ts (4 tests) 29ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/tutoriales/almacen-local.spec.ts (7 tests) 8ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/tabla/cursor.spec.ts (8 tests) 2ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/cuentas-de-servicio/pantalla-cuentas-de-servicio.spec.ts (4 tests) 70ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/publicidad/liquidacion/pantalla-de-liquidacion.spec.ts (3 tests) 92ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/ayuda/catalogo/catalogo.spec.ts (6 tests) 23ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/compartido/acceso.spec.ts (4 tests) 6ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/incidentes.spec.ts (3 tests) 2ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/secciones.spec.ts (9 tests) 3ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/dominio/paginas.spec.ts (4 tests) 16ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/bloqueos/levantar-bloqueo.spec.ts (4 tests) 32ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/permisos-internos/pantalla-permisos-internos.spec.ts (4 tests) 199ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/servicios/pantalla-servicios.spec.ts (10 tests) 290ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/actas/pantalla-de-acta.spec.ts (3 tests) 21ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/custodia/formulario-de-conciliacion-vista.spec.ts (5 tests) 41ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/publicidad/desempeno/pantalla-de-desempeno.spec.ts (3 tests) 71ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/solicitudes-escaladas/cola-de-solicitudes-escaladas.spec.ts (4 tests) 32ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/cumplimiento.routes.spec.ts (10 tests) 22ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/custodia/recibo-de-conciliacion.spec.ts (4 tests) 21ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/dominio/cu02-presentacion.spec.ts (4 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/matriz-de-roles-personal.spec.ts (4 tests) 4ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/dominio/cu106-estados-financieros.spec.ts (7 tests) 2ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/reclamos/pantalla-de-reclamo.spec.ts (2 tests) 27ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/admisiones/formulario-de-resolucion-vista.spec.ts (5 tests) 34ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/proveedor-fuentes.spec.ts (3 tests) 4ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/cadena-de-red.timeout.spec.ts (4 tests) 8ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/custodia/confirmacion-de-conciliacion.spec.ts (4 tests) 25ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/cierres/comprobante-de-cierre.spec.ts (3 tests) 14ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/filtros/barra-de-filtros.spec.ts (2 tests) 19ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/bitacora/paginador-por-cursor.spec.ts (5 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/errores.spec.ts (22 tests) 2ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/configuracion/dominio/cu58-reportes.spec.ts (3 tests) 4ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/layout/nota-de-la-vista.spec.ts (3 tests) 23ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/configuracion/dominio/cu80-cu83-mensajeria.spec.ts (3 tests) 4ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/enchufe-de-rutas.spec.ts (2 tests) 37ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/tablero/catalogo/revision.spec.ts (3 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts (11 tests) 10ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/cierres/formulario-de-cierre-vista.spec.ts (5 tests) 29ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/sesion.spec.ts (8 tests) 7ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/verificaciones/vencimiento-del-documento.spec.ts (3 tests) 7ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/alertas/pantalla-de-alertas.spec.ts (2 tests) 7ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/tablero/catalogo/gobierno.spec.ts (2 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/tutoriales/objetivo.spec.ts (5 tests) 39ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/cumplimiento/compartido/contenedores.spec.ts (3 tests) 16ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/ingreso/pantalla-de-ingreso.inactividad.spec.ts (2 tests) 33ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/compartido/carga.spec.ts (3 tests) 11ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/datos-simulados.spec.ts (7 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/publicidad/dominio/cu113-cu114-consumo.spec.ts (2 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/sin-simulado-en-pantallas.spec.ts (10 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/publicidad/publicidad.routes.spec.ts (3 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/proveedor-fuentes.demo.spec.ts (2 tests) 4ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/ingreso/dominio/identificador.spec.ts (6 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/tabla/navegacion-por-teclado.spec.ts (5 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/compartido/cifras.spec.ts (3 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/incidentes/pantalla-incidentes.spec.ts (6 tests) 256ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/proveedores/pantalla-proveedores.spec.ts (6 tests) 223ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/respaldos/pantalla-respaldos.spec.ts (6 tests) 219ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/webhooks/pantalla-webhooks.spec.ts (6 tests) 203ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/sistemas/dominio/adaptador-fuente-no-disponible.spec.ts (7 tests) 1ms
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/operacion/dominio/cu13.contrato.spec.ts (3 tests) 1ms
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front:  Test Files  211 passed (211)
+@aportaya/backoffice:test:front:       Tests  1551 passed (1551)
+@aportaya/backoffice:test:front:    Start at  01:39:43
+@aportaya/backoffice:test:front:    Duration  41.78s (transform 3.76s, setup 810ms, import 4.25s, tests 35.69s, environment 431ms)
+@aportaya/backoffice:test:front: 
+@aportaya/diseno-flutter#build:  ERROR  command (/tmp/claude-0/wt/packages/diseno_flutter) /tmp/xfs-30e39911/yarn run build exited (127)
+@aportaya/diseno-flutter#test:front:  ERROR  command (/tmp/claude-0/wt/packages/diseno_flutter) /tmp/xfs-30e39911/yarn run test:front exited (127)
+@aportaya/movil#test:front:  ERROR  command (/tmp/claude-0/wt/apps/movil) /tmp/xfs-30e39911/yarn run test:front exited (127)
+
+ Tasks:    11 successful, 14 total
+Cached:    1 cached, 14 total
+  Time:    1m38.086s 
+Failed:    @aportaya/diseno-flutter#build, @aportaya/diseno-flutter#test:front, @aportaya/movil#test:front
+
+ WARNING  no output files found for task @aportaya/ui#build. Please check your `outputs` key in `turbo.json`
+ ERROR  run failed: command  exited (127)

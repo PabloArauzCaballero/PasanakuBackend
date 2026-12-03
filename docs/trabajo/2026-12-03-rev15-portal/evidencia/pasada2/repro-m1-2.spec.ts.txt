@@ -1,0 +1,61 @@
+import { HttpTestingController } from '@angular/common/http/testing'
+import { TestBed } from '@angular/core/testing'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { asentar, CODIGO, ENTREGA, firmarEntrega, GW, prepararMesa, rechazo, texto, vista } from './mesa.apoyo'
+import { PasoAutorizacion } from './paso-autorizacion'
+
+// REV-15 2.ª pasada · reproducción propia y temporal (no se commitea en la rama revisada)
+describe('REV-15 repro2 · M1 neto vigente tras rechazo', () => {
+  let http: HttpTestingController
+  beforeEach(() => {
+    ;({ http } = prepararMesa())
+  })
+  async function primeraFirmaRechazada() {
+    const f = TestBed.createComponent(PasoAutorizacion)
+    f.componentRef.setInput('entregaInicial', ENTREGA)
+    f.detectChanges()
+    const c = f.componentInstance as any
+    c.firma.codigo.set(CODIGO)
+    const r1 = c.revisar()
+    http.expectOne((r) => r.method === 'GET' && r.url === `${GW}/entregas/${ENTREGA}`).flush(vista('1180.00'))
+    await r1
+    await asentar(f)
+    c.autorizar()
+    firmarEntrega(http, 'AUTORIZAR_ENTREGA', '1180.00')
+    rechazo(http.expectOne(`${GW}/entregas/${ENTREGA}/autorizacion`), 422, 'AP-CU22-14')
+    f.detectChanges()
+    return { f, c }
+  }
+  it('correcto: el rechazo relee la entrega y la segunda firma va sobre el neto vigente', async () => {
+    const { f, c } = await primeraFirmaRechazada()
+    const gets = http.match((r) => r.method === 'GET' && r.url === `${GW}/entregas/${ENTREGA}`)
+    console.log('REV15-2 GETs tras el rechazo =', gets.length, '· estado =', c.envio.estado())
+    expect(gets.length).toBe(1)
+    gets[0]!.flush(vista('1100.00'))
+    await asentar(f)
+    console.log('REV15-2 aviso neto anterior visible =', texto(f).includes('1.180'), '· neto vigente visible =', texto(f).includes('1.100'))
+    expect(texto(f)).toContain('1.100')
+    c.firma.codigo.set(CODIGO)
+    const r2 = c.revisar()
+    http.match((r) => r.method === 'GET').forEach((g) => g.flush(vista('1100.00')))
+    await r2
+    await asentar(f)
+    c.autorizar()
+    firmarEntrega(http, 'AUTORIZAR_ENTREGA', '1100.00') // falla si firma sobre 1180.00
+    http.expectOne(`${GW}/entregas/${ENTREGA}/autorizacion`).flush({})
+    console.log('REV15-2 segunda firma con monto 1100.00 = OK')
+  })
+  it('límite: la relectura devuelve el mismo neto → sin aviso de cambio', async () => {
+    const { f } = await primeraFirmaRechazada()
+    http.expectOne((r) => r.method === 'GET').flush(vista('1180.00'))
+    await asentar(f)
+    expect((f.componentInstance as any).consulta.netoAnterior()).toBeNull()
+  })
+  it('inválido: la relectura da 503 → no queda el neto viejo para firmar', async () => {
+    const { f, c } = await primeraFirmaRechazada()
+    rechazo(http.expectOne((r) => r.method === 'GET'), 503, 'AP-CU22-20')
+    await asentar(f)
+    console.log('REV15-2 tras 503: vista =', c.consulta.vista(), '· estado consulta =', c.consulta.estado())
+    expect(c.consulta.vista()).toBeNull()
+  })
+})

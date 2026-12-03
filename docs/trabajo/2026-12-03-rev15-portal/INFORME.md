@@ -1,4 +1,4 @@
-# VEREDICTO REV-15: **FAIL** — 1 alta, 1 media, 6 bajas
+# VEREDICTO REV-15 (2.ª pasada): **PASS** — 0 altas, 0 medias, 0 bajas nuevas · rama `claude/mvp-ejec15-portal-stepup-v2` @ `02a607498`
 
 > Revisión independiente de `origin/claude/mvp-ejec15-portal-stepup-v2` @ `51ae83386` contra
 > `origin/claude/nice-mayer-29szbv` @ `4108b8530` (base común `8a1a6ba4f`). Revisora: REV-15, que no escribió el código.
@@ -80,3 +80,63 @@ Entorno: yarn 4.18.0 desde el registro npm (corepack no llega a `repo.yarnpkg.co
 1. A1: bajar `menu.ts` a ≤ 200 líneas (p. ej. extraer el grupo de Cumplimiento) y re-correr `yarn lint`.
 2. M1: invalidar la consulta (`consulta.olvidar()`) ante cualquier rechazo firmado y volver a leer la entrega antes de confirmar; test de regresión con neto cambiado.
 3. Recomendado: sincronizar con nice-mayer (identidad 1.2.0) y resolver B1–B5.
+
+
+---
+
+## 2.ª pasada (2026-12-03) — **PASS**
+
+> Revisión de `origin/claude/mvp-ejec15-portal-stepup-v2` desde `51ae83386` hasta la punta **`02a607498`** (13 commits:
+> merge de nice-mayer `21c4a9f8a` + H7.S1.M2–M9 + gates). La 1.ª pasada (FAIL) queda arriba como historia; su primera línea
+> se reemplazó por el veredicto vigente. Evidencia nueva en [`evidencia/pasada2/`](./evidencia/pasada2/). No se tocó la rama
+> revisada ni código de producción (el spec de reproducción se corrió en un worktree descartable y se borró).
+
+### Hallazgos de la 1.ª pasada, verificados
+
+| # | Estado | Prueba propia |
+|---|---|---|
+| A1 | **CERRADO** | `yarn lint`: `@aportaya/backoffice:lint: TODO OK` (`menu.ts` delega el grupo en `menu-cumplimiento.ts`). Solo fallan movil y diseno-flutter por `dart: command not found` (ENVIRONMENT, igual que en la 1.ª pasada, fuera del diff). `pasada2/lint.txt` |
+| M1 | **CERRADO** | Spec propio (`pasada2/repro-m1-2.spec.ts.txt`), 3 niveles, **3/3**: **correcto** — tras 422 AP-CU22-14 sale **1** `GET /entregas/{id}` sin que la operadora toque nada; con el neto nuevo (1100.00) la pantalla muestra Bs 1.100 y la segunda firma pide el desafío con `monto: '1100.00'` (el doble `firmarEntrega` compara el cuerpo exacto: con 1180.00 fallaba); **límite** — relectura con el mismo neto → `netoAnterior` nulo, sin aviso; **inválido** — la relectura responde 503 → `vista()` queda nula, no hay neto viejo para firmar. `pasada2/repro-m1-2.txt`. Mismo cableado en `paso-orden.ts` (`alRechazar → consulta.releer()`). |
+| B1 | CERRADO | Retiro (orden, fieldset de desenlace, motivo) y mesa (entrega, campos de la orden, glosa) se deshabilitan con `firma.conEvidencia()`. |
+| B2 | CERRADO | `ACTOS_PENDIENTES_DE_IDENTIDAD` → `ACTOS_DE_DINERO_SIN_MONTO` tipado contra el enum real del cliente generado (`satisfies Partial<Record<Acto, Audiencia>>`). Regeneré el cliente con el generador oficial (`./gradlew generarClienteAngular --rerun-tasks`, exit 0): `entradaDesafioDeStepUp.ts` trae `VerificarCuentaDestino = 'VERIFICAR_CUENTA_DESTINO'`, contrato identidad `version: 1.2.0`. El cliente Angular está en `.gitignore`: no hay cliente versionado que pudiera divergir. |
+| B3 | CERRADO | AP-CU04-12 sale de `CAMPO_DE`: va como aviso de la tarjeta y dispara la relectura (test `firma-de-mesa.spec.ts`). |
+| B4 | CERRADO | `EntradaOrdenDesembolso = Omit<…, 'saldoRetenido'>`; casilla, validación y AP-CU28-04 retirados. Captura `d3-orden-formulario-1440-dark` sin la casilla. |
+| B5 | CERRADO | `vista()` trae los 16 `required` de `VistaDeEntrega` 2.10.0, bruto − deducción = neto con aritmética entera (`bigint`). |
+| B6 | CERRADO | P-12 rotulado como falta de contrato (GET del expediente) + R14-03; sigue BLOQUEADO legítimamente. |
+
+### Diff nuevo y merge de nice-mayer
+
+- **Merge `21c4a9f8a`** (padres `bd92f6fe6` + `b5d216f85`): ningún archivo difiere de nice-mayer salvo los que EJEC-15 tocó
+  desde la base, y ningún archivo fue tocado por ambos lados → **nada perdido**.
+- **`git merge-tree --write-tree` contra `origin/claude/nice-mayer-29szbv` @ `f1c206a59`: limpio (exit 0).** nice-mayer
+  avanzó 1 commit (solo `docs/trabajo` de CIERRE-T1). `pasada2/merge-tree.txt`.
+- Código nuevo revisado: `consulta-de-entrega.ts` (`releer`, `netoAnterior`), `envio-de-mesa.ts` (`alRechazar` solo en el
+  camino de rechazo, no en «sin confirmar»: correcto, una respuesta perdida no invalida la lectura), `entrega-a-firmar.ts`
+  (aviso con `ap-alerta`/`ap-monto`, componentes existentes, sin literales), retiro, paso-orden, paso-autorización. Sin
+  `console.*`, `localStorage`, `innerHTML` ni datos en URL nuevos. Dinero en cadena decimal y `bigint`, nunca float.
+
+### Gates corridos por REV-15 (worktree en `02a607498`, yarn 4.18.0)
+
+| Gate | Resultado | Evidencia |
+|---|---|---|
+| `yarn lint --continue` | backoffice, ui, web, tutoriales **TODO OK**; flutter ENVIRONMENT (`dart` ausente) | `pasada2/lint.txt` |
+| `yarn test:front --concurrency=1` | backoffice **1551/1551** (211 archivos), ui 233, web 74, simulado 430, tokens 52, dominio-cliente 44, tutoriales 9; flutter ENVIRONMENT | `pasada2/test-front.txt` |
+| `test:a11y` backoffice | **105/105** | `pasada2/test-a11y.txt` |
+| E2E portal (mesa, retiro, P-25), 1 worker | **13/13** (incluye «M1 de REV-15 · … la nueva firma va sobre el vigente») | `pasada2/e2e-portal.txt` |
+| Reproducción M1 propia | **3/3** (correcto, límite, inválido) | `pasada2/repro-m1-2.*` |
+| `ci_pasos.sh` (ejec5) | 15/15, «FALLOS: ninguno» | `pasada2/ci-pasos.txt` |
+
+### Capturas inspeccionadas
+
+`d11-neto-vigente-tras-rechazo` 1440 claro y 390 oscuro (regeneradas por mi corrida): el neto vigente (Bs 2.930,00) arriba,
+aviso «El neto cambió desde que lo viste… Antes se mostraba Bs 2.950,00» en tono aviso con icono (no solo color), error de
+código asociado al campo, sin desborde en 390. `d3-orden-formulario-1440-dark`: sin la casilla de saldo retenido. Bien en
+ambos temas.
+
+### No cubierto (2.ª pasada)
+
+- Integración real con entregas/núcleo/identidad corriendo: todo contra dobles; entregas 2.10.0 sigue sin integrar en nice-mayer.
+- Lint/tests de Flutter (sin `dart`/`flutter` en el contenedor), cross-browser, lector de pantalla.
+- Solo se miraron las capturas d11 (2 de 6) y d3; el resto de las regeneradas no.
+- E2E de gobierno (127 de la 1.ª pasada) no se re-corrieron: el diff nuevo no toca `ap-dialogo-de-acto`.
+- P-12 sigue BLOQUEADO por contrato de garantía (no es hallazgo de EJEC-15).
