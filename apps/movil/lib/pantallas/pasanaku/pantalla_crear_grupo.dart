@@ -5,6 +5,7 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../proveedores/sesion.dart';
 import 'contrato_de_organizador.dart';
 import 'crear_grupo_plan.dart';
 import 'dominio/cu20_crear_grupo.dart';
@@ -24,6 +25,7 @@ abstract class PantallaCrearGrupoControles {
   abstract int cupos;
   abstract int diaCobro;
   abstract DateTime? fechaDeInicio;
+  DateTime get hoy;
   bool get completo;
 }
 
@@ -54,8 +56,13 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
   int cupos = cuposSugeridos;
   @override
   int diaCobro = diaDeCobroSugerido;
+
+  /// Se lee una vez, del reloj de la sesión (R3-33): la fecha sugerida no salta si
+  /// la pantalla se reconstruye pasada la medianoche.
   @override
-  DateTime? fechaDeInicio = inicioSugerido();
+  late final DateTime hoy = ref.read(relojDeSesionProvider)();
+  @override
+  late DateTime? fechaDeInicio = inicioSugerido(hoy);
 
   @override
   void dispose() {
