@@ -22,3 +22,21 @@
 | R.M4 | Regresión aportes y entregas `--rerun-tasks` + testBarrido | verde | gradle | HECHO (evidencia/r04; r05 hallazgo desembolso) |
 | R.M5 | `ci_pasos.sh` 15/15 | 15/15 | bash | HECHO (evidencia/r06) |
 | R.M6 | INFORME.md | escrito | archivo | HECHO (INFORME.md) |
+
+## H2 — Segunda pasada (tras EJEC-20b, `origin/claude/mvp-ejec20-periodo-recaudado` @ 5bcc340d2)
+- Alcance: SOLO lo de EJEC-20/20b (`git diff origin/claude/mvp-ejec10-entregas-stepup...origin/claude/mvp-ejec20-periodo-recaudado`). La rama revisada no se modifica; esta rama se sigue sin force.
+- Kill-test: una orden de desembolso que nace con el periodo con faltante según `aportes`, o con `aportes` caído.
+
+**CA:** Dado el fix de R20-01/R20-06, cuando se ejecutan ataques propios contra PostgreSQL real, entonces cada afirmación del INFORME tiene salida literal.
+**DoD:** salidas en `evidencia/s2-*`, INFORME.md con la segunda pasada arriba y primera línea de veredicto.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| R2.M1 | Esquema ×2 + humo sobre base vacía | exit 0 ×2, humo 0 FALLA | `psql -f sql/aplicar.sql` ×2 | TODO |
+| R2.M2 | Dirigidos de EJEC-20b (CU28RecaudoVigente, CU28Rev20 invertido, CU19/CU21 recaudo) | verdes | `integrationTest --tests …` | TODO |
+| R2.M3 | Ataques propios: carrera reversa↔desembolso real, reversa entre lectura y escritura, idempotencia, aportes caído/excepción, asientos | cada ataque con resultado | `integrationTest --tests '*Rev20b*'` | TODO |
+| R2.M4 | Contrato: productor (aportes contractTest) y consumidor (entregas adaptador/contrato), openapi aditivo | verdes + diff aditivo | gradle + diff | TODO |
+| R2.M5 | Regresión aportes+entregas+núcleo `--rerun-tasks` + testBarrido | 0 fallos | gradle | TODO |
+| R2.M6 | `ci_pasos.sh` 15/15 sobre la rama revisada | 15/15 | bash | TODO |
+| R2.M7 | INFORME.md segunda pasada | escrito | archivo | TODO |
