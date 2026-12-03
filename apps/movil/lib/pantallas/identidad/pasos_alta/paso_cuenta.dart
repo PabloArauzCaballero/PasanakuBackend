@@ -144,11 +144,11 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
     if (_errorClave != null) return;
     final notifier = ref.read(altaProvider.notifier);
     notifier.elegirContrasena(_clave.text);
-    // Continuar siempre pide un código: confirmarlo es lo que trae el borrador.
-    final enviado = await notifier.solicitarCodigoCorreo(
-      nuevo: widget.continuar,
-    );
-    if (enviado) notifier.siguiente();
+    final enviado = await notifier.solicitarCodigoCorreo();
+    if (!enviado) return;
+    notifier.siguiente();
+    // Llegó desde «continuar» con el correo ya confirmado: no repite ese paso.
+    if (ref.read(altaProvider).codigoConfirmado) notifier.siguiente();
   }
 
   @override
@@ -159,7 +159,7 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (widget.continuar) const AvisoDeContinuarAlta(),
+          if (widget.continuar) const AvisoDeContinuarAlta(sinBorrador: true),
           BloqueContactoDeCuenta(
             telefono: _telefono,
             correo: _correo,

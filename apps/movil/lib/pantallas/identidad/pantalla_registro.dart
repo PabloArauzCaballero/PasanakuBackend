@@ -19,11 +19,14 @@ import 'pasos_alta/paso_correo.dart';
 import 'pasos_alta/paso_documento.dart';
 import 'pasos_alta/paso_datos.dart';
 import 'pasos_alta/paso_perfil_transaccional.dart';
+import 'pasos_alta/paso_retomar_alta.dart';
 import 'pasos_alta/transicion_de_paso_alta.dart';
 import 'mostrar_celebracion_de_alta.dart';
 import 'textos.dart';
 import '../../navegacion/retorno_de_invitacion.dart';
 import '../../proveedores/haptica.dart';
+
+part 'pantalla_registro_cierre.dart';
 
 /// CU-01, el alta en seis pasos y cuatro fases (D-1 de la maqueta). Un solo `Notifier`
 /// (`AltaNotifier`) sabe en qué paso está; esta pantalla solo elige qué organismo
@@ -52,9 +55,9 @@ class _PantallaDeRegistroState extends ConsumerState<PantallaDeRegistro>
 
   @override
   void dispose() {
-    if (!_capturasTransferidas) {
-      unawaited(_alta.abandonar());
-    }
+    // Diferido: al salir con `context.go` (p. ej. «Iniciar sesión» del retomar) el
+    // `dispose` corre durante la reconstrucción, y ahí no se puede tocar un provider.
+    if (!_capturasTransferidas) unawaited(Future.microtask(_alta.abandonar));
     super.dispose();
   }
 
@@ -65,59 +68,19 @@ class _PantallaDeRegistroState extends ConsumerState<PantallaDeRegistro>
     ref.listen(altaProvider, alCambiarEstadoDelAlta);
 
     Widget cuerpo() => switch (estado.paso) {
-      PasoAlta.cuenta => PasoCuenta(continuar: widget.continuar),
+      // Continuar: primero solo el correo y el código; si no había nada guardado,
+      // el paso 1 de siempre, con el correo ya confirmado.
+      PasoAlta.cuenta =>
+        widget.continuar && !estado.codigoConfirmado
+            ? const PasoRetomarAlta()
+            : PasoCuenta(continuar: widget.continuar),
       PasoAlta.correo => const PasoCorreo(),
       PasoAlta.documento => const PasoDocumento(),
       PasoAlta.datos => const PasoDatos(),
       PasoAlta.actividad => const PasoActividad(),
       PasoAlta.contrato => PasoContratoDeAlta(
         enviando: estado.enviando,
-        onIrAlContrato: () async {
-          final aceptado = await context.push<bool>('/identidad/contrato');
-          if (aceptado != true || !context.mounted) return;
-
-          // Crea la cuenta con el contrato aceptado y la contraseña del paso 2.
-          final resultado = await notifier.enviarAlServidor();
-          if (!context.mounted) return;
-          // Si falló, reintentar conserva la misma clave de idempotencia.
-          final usuarioId = resultado.usuarioId;
-          if (resultado.error != null || usuarioId == null) return;
-          unawaited(
-            ref.read(hapticaProvider).exito().catchError((Object _) {}),
-          );
-          await mostrarCelebracionDeAlta(context);
-          if (!context.mounted) return;
-
-          final retorno = retornoDeInvitacion(
-            GoRouterState.of(context).uri.queryParameters['volver'],
-          );
-          // Quien saltó la verificación no tiene fotos que subir: entra directo, y la
-          // verificación se le pide cuando quiera mover dinero o entrar a un grupo.
-          // Si no la saltó, las cinco fotos se suben con este `usuarioId` antes del
-          // login (el alta no abre sesión). Se copian ANTES de `reiniciar()`, que las vacía.
-          final sinVerificacion = ref.read(altaProvider).sinVerificacion;
-          if (!sinVerificacion) {
-            ref
-                .read(seguimientoDelAltaProvider.notifier)
-                .fijar(
-                  usuarioId,
-                  ref.read(altaProvider).capturas,
-                  tokenDeAlta: resultado.tokenDeAlta,
-                );
-          }
-          _capturasTransferidas = true;
-          notifier.reiniciar();
-          ref.read(contratoProvider.notifier).reiniciar();
-          final destino = sinVerificacion
-              ? '/ingreso'
-              : '/registro/subida?usuario=$usuarioId';
-          final unir = destino.contains('?') ? '&' : '?';
-          context.go(
-            retorno == null
-                ? destino
-                : '$destino${unir}volver=${Uri.encodeComponent(retorno)}',
-          );
-        },
+        onIrAlContrato: _irAlContratoYCrearLaCuenta,
       ),
     };
 
