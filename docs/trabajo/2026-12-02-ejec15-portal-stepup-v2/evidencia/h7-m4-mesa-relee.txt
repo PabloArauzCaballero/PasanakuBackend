@@ -1,0 +1,57 @@
+# H7.S1.M4 — M1 de REV-15: la mesa relee la entrega tras un rechazo firmado
+## ANTES del fix (spec nuevo de regresión, corrida en rojo)
+$ yarn ng test --include=src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL   backoffice  src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 2 · autorizar > regresión M1 de REV-15: tras un rechazo firmado vuelve a leer la entrega, muestra el neto vigente y firma sobre él
+Error: Expected one matching request for criteria "Match by function: ", found none.
+      Tests  1 failed | 6 passed (7)
+## DESPUÉS
+$ yarn ng test --include='src/app/rutas/operacion/entregas/**/*.spec.ts' --reporters=verbose
+ ✓  backoffice  src/app/rutas/operacion/entregas/mesa-de-entrega.a11y.spec.ts > Mesa de entrega · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones en la mesa recién abierta (paso 1) 765ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/mesa-de-entrega.a11y.spec.ts > Mesa de entrega · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones con los errores por campo del fondeo 381ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/mesa-de-entrega.a11y.spec.ts > Mesa de entrega · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones con el detalle del fondeo 221ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/mesa-de-entrega.a11y.spec.ts > Mesa de entrega · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones en la orden con el aviso de separación de funciones 276ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > correcto: trae la entrega, firma sobre su neto y manda el cuerpo exacto con Idempotency-Key; muestra la orden con enlace a la bandeja 45ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > límite: la orden repetida (esNueva=false) no se presenta como otra; glosa de 141 caracteres se marca 32ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > inválido: quien autorizó en esta sesión no puede emitir (separación de funciones) y no sale nada 30ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > inválido: sin saldo retenido no se pide; 422 AP-CU28-02 va al campo de la cuenta, traducido 35ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > límite real: repetir con OTRA clave (409 R-DES-01, una orden viva por entrega) se explica sin mostrar el error crudo 36ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > regresión M1 de REV-15: un rechazo firmado relee la entrega; con el neto cambiado la nueva firma va sobre el vigente 34ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > límite M1: si el servidor devuelve el mismo neto al releer, no hay aviso de cambio; sin respuesta (503) no se relee 31ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > correcto: revisar abre la confirmación SIN pedir nada; confirmar manda solo identificadores con Idempotency-Key y muestra el detalle en decimal exacto 24ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > límite: CON_PENDIENTE avisa la deuda conservada y el reintento idempotente (esNuevo=false) no se presenta como nuevo 23ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > límite: sin respuesta (0) no es «no pasó» — se conserva lo escrito y el reintento sale con la MISMA clave 20ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > inválido: identificadores, método y fecha mal formados se marcan en su campo y no sale nada 16ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > inválido: 422 AP-CU22-07 va al campo «Periodo», traducido, y lo escrito se conserva 15ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > inválido: importes en monedas distintas no se dibujan como un desglose engañoso 22ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > R4-18: al corregir un campo su error local desaparece; el resto sigue marcado 16ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > R4-17: «volver a fondear» con faltante es una escritura: pide confirmación y dice qué cambia, sin pedir nada antes 23ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 2 · autorizar > correcto: trae la entrega, firma sobre su neto y autoriza con solo { evidenciaMfa }, sin Idempotency-Key; dice quién autorizó 19ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 2 · autorizar > límite: autorizar de nuevo (422 AP-CU22-03) se explica en el campo de la entrega 13ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 2 · autorizar > inválido: sin el permiso se avisa sin ocultar; el 403 del servidor se dice en castellano 18ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 2 · autorizar > inválido (B-59): sin código no se consulta ni se firma; el error va junto al campo del código 12ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 2 · autorizar > inválido (B-59): la entrega no se puede traer (503 AP-CU22-20): lo dice, no confirma ni firma 17ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 2 · autorizar > inválido (B-59, AP-CU22-14 evidencia de otra entrega o monto): el error va al código y se pide uno nuevo 18ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 2 · autorizar > regresión M1 de REV-15: tras un rechazo firmado vuelve a leer la entrega, muestra el neto vigente y firma sobre él 22ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > correcto > la atadura es la entrega y su NETO 2ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > correcto > consulta GET /entregas/{id} y autoriza con { evidenciaMfa } firmado sobre ese neto 3ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > límite > neto en el borde del contrato (999999999999.99) se firma tal cual 1ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > límite > respuesta perdida: la evidencia se conserva y el reintento no abre otro desafío 2ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > límite > desafío vencido (AP-CU04-08) → al campo del código, sin autorizar 2ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > consulta con 404 → noEsta y sin entrega no hay firma 2ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > consulta con 503 → noDisponible y sin entrega no hay firma 1ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > consulta con 500 → error y sin entrega no hay firma 1ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > consulta con 403 → error y sin entrega no hay firma 2ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > AP-CU22-14 (evidencia ausente o de otro acto/entrega/monto) → al código, código borrado 2ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > AP-CU28-11 (evidencia ausente o de otro acto/entrega/monto) → al código, código borrado 2ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > AP-CU22-13 (evidencia ausente o de otro acto/entrega/monto) → al código, código borrado 2ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > 403 AP-CU22-22 (no es sesión de operador) → aviso accionable, nunca el crudo 2ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > neto mal formado del servidor → rechazo local con aviso, sin desafío 2ms
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+EXIT=0
+$ yarn typecheck
+EXIT=0
+$ yarn lint
+TODO OK
+EXIT=0

@@ -36,6 +36,8 @@ export const textosEntregas = {
     error: 'No pudimos traer la entrega para mostrarte qué firmás. Probá de nuevo; sin verla, no se firma.',
     reintentar: 'Volver a traer la entrega',
     neto: 'Neto que se firma',
+    netoAnteriorEtiqueta: 'Neto que se mostraba antes',
+    netoCambio: 'El neto cambió desde que lo viste: el servidor rechazó la firma y volvimos a leer la entrega. Revisá el neto de arriba antes de firmar de nuevo. Antes se mostraba',
     servidorNoOfrece: 'Según el servidor, este paso no corresponde ahora para esta entrega. Si firmás igual, lo va a rechazar.',
   },
   fondeo: {

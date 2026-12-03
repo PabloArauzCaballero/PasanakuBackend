@@ -166,6 +166,6 @@ export class PasoOrden {
       glosa: this.glosa().trim(),
       saldoRetenido: this.retenido(),
     }
-    this.envio.enviarFirmado(this.firma, ataduraDeEntrega(vista, 'EMITIR_DESEMBOLSO'), (evidenciaMfa) => this.mesa.emitir({ ...entrada, evidenciaMfa }), this.f.ataduraLocal)
+    this.envio.enviarFirmado(this.firma, ataduraDeEntrega(vista, 'EMITIR_DESEMBOLSO'), (evidenciaMfa) => this.mesa.emitir({ ...entrada, evidenciaMfa }), this.f.ataduraLocal, () => void this.consulta.releer())
   }
 }

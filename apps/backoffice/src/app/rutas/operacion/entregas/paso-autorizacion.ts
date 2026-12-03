@@ -108,6 +108,6 @@ export class PasoAutorizacion {
   protected autorizar(): void {
     const v = this.consulta.vista()
     if (!v) return
-    this.envio.enviarFirmado(this.firma, ataduraDeEntrega(v, 'AUTORIZAR_ENTREGA'), (e) => this.mesa.autorizar(v.entregaId, e), this.f.ataduraLocal)
+    this.envio.enviarFirmado(this.firma, ataduraDeEntrega(v, 'AUTORIZAR_ENTREGA'), (e) => this.mesa.autorizar(v.entregaId, e), this.f.ataduraLocal, () => void this.consulta.releer())
   }
 }
