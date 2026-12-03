@@ -2,6 +2,7 @@ package bo.aportaya.transparencia.aplicacion;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.transparencia.infraestructura.ComponentesDelPuntaje;
 import bo.aportaya.transparencia.infraestructura.ReputacionRepositorio;
 import jakarta.validation.ConstraintViolationException;
 import java.math.BigDecimal;
@@ -64,7 +65,7 @@ public class ConsultarCalificacionesParaOrden {
                 var p = puntaje.get();
                 // La politica de fila de componente_score deniega por omision, como la del puntaje: misma lectura
                 // de sistema, acotada a los componentes de ESTE puntaje.
-                var factores = Datos.comoSistema(dsl, () -> reputaciones.componentesDe(dsl, p.id())).stream()
+                var factores = Datos.comoSistema(dsl, () -> ComponentesDelPuntaje.de(dsl, p.id())).stream()
                         .map(c -> new Factor(c.codigo(), c.contribucion()))
                         .toList();
                 salida.add(new Calificacion(usuario, true, p.puntaje(), p.modeloVersion(), p.calculadoEn(), factores));
