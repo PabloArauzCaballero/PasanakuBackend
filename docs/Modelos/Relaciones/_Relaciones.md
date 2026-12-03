@@ -3,12 +3,12 @@ tags:
   - moc
   - indice
 relaciones_fk: 663
-cross_modulo: 349
+cross_modulo: 348
 ---
 
 # Índice de relaciones (claves foráneas)
 
-Las **663 claves foráneas** del modelo. **349** cruzan módulos.
+Las **663 claves foráneas** del modelo. **348** cruzan módulos.
 
 [[Index|← Índice general]] · [[_Entidades|Entidades →]]
 
@@ -187,21 +187,14 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[sancion]] | `usuario_id` | [[usuario]] | 08 → 01 | no | [[sancion.usuario_id → usuario\|ver]] |
 | [[score_riesgo_incumplimiento]] | `grupo_id` | [[grupo]] | 08 → 02 | sí | [[score_riesgo_incumplimiento.grupo_id → grupo\|ver]] |
 | [[score_riesgo_incumplimiento]] | `usuario_id` | [[usuario]] | 08 → 01 | no | [[score_riesgo_incumplimiento.usuario_id → usuario\|ver]] |
-| [[alerta_cumplimiento]] | `analista_id` | [[usuario]] | 09 → 01 | sí | [[alerta_cumplimiento.analista_id → usuario\|ver]] |
-| [[alerta_cumplimiento]] | `grupo_id` | [[grupo]] | 09 → 02 | sí | [[alerta_cumplimiento.grupo_id → grupo\|ver]] |
-| [[alerta_cumplimiento]] | `usuario_id` | [[usuario]] | 09 → 01 | no | [[alerta_cumplimiento.usuario_id → usuario\|ver]] |
 | [[bitacora_evento]] | `actor_usuario_id` | [[usuario]] | 09 → 01 | sí | [[bitacora_evento.actor_usuario_id → usuario\|ver]] |
 | [[bitacora_evento]] | `grupo_id` | [[grupo]] | 09 → 02 | sí | [[bitacora_evento.grupo_id → grupo\|ver]] |
 | [[bitacora_evento]] | `suplantando_a_usuario_id` | [[usuario]] | 09 → 01 | sí | [[bitacora_evento.suplantando_a_usuario_id → usuario\|ver]] |
-| [[coincidencia_lista]] | `revisada_por` | [[usuario]] | 09 → 01 | sí | [[coincidencia_lista.revisada_por → usuario\|ver]] |
-| [[coincidencia_lista]] | `usuario_id` | [[usuario]] | 09 → 01 | no | [[coincidencia_lista.usuario_id → usuario\|ver]] |
 | [[ejecucion_reporte]] | `grupo_id` | [[grupo]] | 09 → 02 | sí | [[ejecucion_reporte.grupo_id → grupo\|ver]] |
 | [[ejecucion_reporte]] | `solicitado_por` | [[usuario]] | 09 → 01 | no | [[ejecucion_reporte.solicitado_por → usuario\|ver]] |
 | [[proceso_anonimizacion]] | `usuario_id` | [[usuario]] | 09 → 01 | no | [[proceso_anonimizacion.usuario_id → usuario\|ver]] |
 | [[registro_acceso_datos]] | `usuario_afectado_id` | [[usuario]] | 09 → 01 | no | [[registro_acceso_datos.usuario_afectado_id → usuario\|ver]] |
 | [[registro_acceso_datos]] | `usuario_consultor_id` | [[usuario]] | 09 → 01 | no | [[registro_acceso_datos.usuario_consultor_id → usuario\|ver]] |
-| [[reporte_operacion_sospechosa]] | `aprobado_por` | [[usuario]] | 09 → 01 | sí | [[reporte_operacion_sospechosa.aprobado_por → usuario\|ver]] |
-| [[reporte_operacion_sospechosa]] | `usuario_id` | [[usuario]] | 09 → 01 | no | [[reporte_operacion_sospechosa.usuario_id → usuario\|ver]] |
 | [[solicitud_datos_personales]] | `atendida_por` | [[usuario]] | 09 → 01 | sí | [[solicitud_datos_personales.atendida_por → usuario\|ver]] |
 | [[solicitud_datos_personales]] | `usuario_id` | [[usuario]] | 09 → 01 | no | [[solicitud_datos_personales.usuario_id → usuario\|ver]] |
 | [[ticket_soporte]] | `asignado_a` | [[usuario]] | 09 → 01 | sí | [[ticket_soporte.asignado_a → usuario\|ver]] |
@@ -276,6 +269,9 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[acta_comite]] | `elaborada_por` | [[usuario]] | 12 → 01 | sí | [[acta_comite.elaborada_por → usuario\|ver]] |
 | [[activo_informacion]] | `custodio_id` | [[usuario]] | 12 → 01 | sí | [[activo_informacion.custodio_id → usuario\|ver]] |
 | [[activo_informacion]] | `propietario_id` | [[usuario]] | 12 → 01 | sí | [[activo_informacion.propietario_id → usuario\|ver]] |
+| [[alerta_cumplimiento]] | `analista_id` | [[usuario]] | 12 → 01 | sí | [[alerta_cumplimiento.analista_id → usuario\|ver]] |
+| [[alerta_cumplimiento]] | `grupo_id` | [[grupo]] | 12 → 02 | sí | [[alerta_cumplimiento.grupo_id → grupo\|ver]] |
+| [[alerta_cumplimiento]] | `usuario_id` | [[usuario]] | 12 → 01 | no | [[alerta_cumplimiento.usuario_id → usuario\|ver]] |
 | [[alerta_monitoreo_lft]] | `asignada_a` | [[usuario]] | 12 → 01 | sí | [[alerta_monitoreo_lft.asignada_a → usuario\|ver]] |
 | [[alerta_monitoreo_lft]] | `cuenta_billetera_id` | [[cuenta_billetera]] | 12 → 10 | sí | [[alerta_monitoreo_lft.cuenta_billetera_id → cuenta_billetera\|ver]] |
 | [[alerta_monitoreo_lft]] | `transaccion_id` | [[transaccion_billetera]] | 12 → 10 | sí | [[alerta_monitoreo_lft.transaccion_id → transaccion_billetera\|ver]] |
@@ -285,9 +281,10 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[calificacion_riesgo_cliente]] | `usuario_id` | [[usuario]] | 12 → 01 | no | [[calificacion_riesgo_cliente.usuario_id → usuario\|ver]] |
 | [[capacitacion_cumplimiento]] | `usuario_id` | [[usuario]] | 12 → 01 | no | [[capacitacion_cumplimiento.usuario_id → usuario\|ver]] |
 | [[caso_investigacion_lft]] | `analista_id` | [[usuario]] | 12 → 01 | no | [[caso_investigacion_lft.analista_id → usuario\|ver]] |
-| [[caso_investigacion_lft]] | `reporte_operacion_sospechosa_id` | [[reporte_operacion_sospechosa]] | 12 → 09 | sí | [[caso_investigacion_lft.reporte_operacion_sospechosa_id → reporte_operacion_sospechosa\|ver]] |
 | [[caso_investigacion_lft]] | `revisado_por` | [[usuario]] | 12 → 01 | sí | [[caso_investigacion_lft.revisado_por → usuario\|ver]] |
 | [[caso_investigacion_lft]] | `usuario_id` | [[usuario]] | 12 → 01 | no | [[caso_investigacion_lft.usuario_id → usuario\|ver]] |
+| [[coincidencia_lista]] | `revisada_por` | [[usuario]] | 12 → 01 | sí | [[coincidencia_lista.revisada_por → usuario\|ver]] |
+| [[coincidencia_lista]] | `usuario_id` | [[usuario]] | 12 → 01 | no | [[coincidencia_lista.usuario_id → usuario\|ver]] |
 | [[contrato_adhesion]] | `aprobado_por` | [[usuario]] | 12 → 01 | sí | [[contrato_adhesion.aprobado_por → usuario\|ver]] |
 | [[contrato_tercero]] | `responsable_id` | [[usuario]] | 12 → 01 | sí | [[contrato_tercero.responsable_id → usuario\|ver]] |
 | [[control_interno]] | `responsable_id` | [[usuario]] | 12 → 01 | sí | [[control_interno.responsable_id → usuario\|ver]] |
@@ -332,6 +329,8 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[registro_operacion_relevante]] | `transaccion_id` | [[transaccion_billetera]] | 12 → 10 | no | [[registro_operacion_relevante.transaccion_id → transaccion_billetera\|ver]] |
 | [[registro_operacion_relevante]] | `usuario_id` | [[usuario]] | 12 → 01 | no | [[registro_operacion_relevante.usuario_id → usuario\|ver]] |
 | [[regla_monitoreo_lft]] | `aprobada_por` | [[usuario]] | 12 → 01 | sí | [[regla_monitoreo_lft.aprobada_por → usuario\|ver]] |
+| [[reporte_operacion_sospechosa]] | `aprobado_por` | [[usuario]] | 12 → 01 | sí | [[reporte_operacion_sospechosa.aprobado_por → usuario\|ver]] |
+| [[reporte_operacion_sospechosa]] | `usuario_id` | [[usuario]] | 12 → 01 | no | [[reporte_operacion_sospechosa.usuario_id → usuario\|ver]] |
 | [[reporte_regulatorio]] | `aprobado_por` | [[usuario]] | 12 → 01 | sí | [[reporte_regulatorio.aprobado_por → usuario\|ver]] |
 | [[reporte_regulatorio]] | `generado_por` | [[usuario]] | 12 → 01 | sí | [[reporte_regulatorio.generado_por → usuario\|ver]] |
 | [[reporte_regulatorio]] | `revisado_por` | [[usuario]] | 12 → 01 | sí | [[reporte_regulatorio.revisado_por → usuario\|ver]] |
@@ -771,17 +770,9 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 
 | Relación | Destino | Cruza | Opcional |
 | --- | --- | :-: | :-: |
-| [[alerta_cumplimiento.analista_id → usuario]] | [[usuario]] | ↗ | sí |
-| [[alerta_cumplimiento.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
-| [[alerta_cumplimiento.regla_id → regla_cumplimiento]] | [[regla_cumplimiento]] | — | no |
-| [[alerta_cumplimiento.reporte_sospechoso_id → reporte_operacion_sospechosa]] | [[reporte_operacion_sospechosa]] | — | sí |
-| [[alerta_cumplimiento.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[bitacora_evento.actor_usuario_id → usuario]] | [[usuario]] | ↗ | sí |
 | [[bitacora_evento.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
 | [[bitacora_evento.suplantando_a_usuario_id → usuario]] | [[usuario]] | ↗ | sí |
-| [[coincidencia_lista.lista_id → lista_restrictiva_externa]] | [[lista_restrictiva_externa]] | — | no |
-| [[coincidencia_lista.revisada_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[coincidencia_lista.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[ejecucion_reporte.definicion_id → definicion_reporte]] | [[definicion_reporte]] | — | no |
 | [[ejecucion_reporte.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
 | [[ejecucion_reporte.solicitado_por → usuario]] | [[usuario]] | ↗ | no |
@@ -793,8 +784,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[programacion_reporte.definicion_id → definicion_reporte]] | [[definicion_reporte]] | — | no |
 | [[registro_acceso_datos.usuario_afectado_id → usuario]] | [[usuario]] | ↗ | no |
 | [[registro_acceso_datos.usuario_consultor_id → usuario]] | [[usuario]] | ↗ | no |
-| [[reporte_operacion_sospechosa.aprobado_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[reporte_operacion_sospechosa.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[solicitud_datos_personales.atendida_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[solicitud_datos_personales.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[ticket_soporte.asignado_a → usuario]] | [[usuario]] | ↗ | sí |
@@ -958,6 +947,11 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[activo_informacion.contrato_tercero_id → contrato_tercero]] | [[contrato_tercero]] | — | sí |
 | [[activo_informacion.custodio_id → usuario]] | [[usuario]] | ↗ | sí |
 | [[activo_informacion.propietario_id → usuario]] | [[usuario]] | ↗ | sí |
+| [[alerta_cumplimiento.analista_id → usuario]] | [[usuario]] | ↗ | sí |
+| [[alerta_cumplimiento.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
+| [[alerta_cumplimiento.regla_id → regla_cumplimiento]] | [[regla_cumplimiento]] | — | no |
+| [[alerta_cumplimiento.reporte_sospechoso_id → reporte_operacion_sospechosa]] | [[reporte_operacion_sospechosa]] | — | sí |
+| [[alerta_cumplimiento.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[alerta_monitoreo_lft.asignada_a → usuario]] | [[usuario]] | ↗ | sí |
 | [[alerta_monitoreo_lft.caso_id → caso_investigacion_lft]] | [[caso_investigacion_lft]] | — | sí |
 | [[alerta_monitoreo_lft.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | ↗ | sí |
@@ -970,9 +964,12 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[calificacion_riesgo_cliente.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[capacitacion_cumplimiento.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[caso_investigacion_lft.analista_id → usuario]] | [[usuario]] | ↗ | no |
-| [[caso_investigacion_lft.reporte_operacion_sospechosa_id → reporte_operacion_sospechosa]] | [[reporte_operacion_sospechosa]] | ↗ | sí |
+| [[caso_investigacion_lft.reporte_operacion_sospechosa_id → reporte_operacion_sospechosa]] | [[reporte_operacion_sospechosa]] | — | sí |
 | [[caso_investigacion_lft.revisado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[caso_investigacion_lft.usuario_id → usuario]] | [[usuario]] | ↗ | no |
+| [[coincidencia_lista.lista_id → lista_restrictiva_externa]] | [[lista_restrictiva_externa]] | — | no |
+| [[coincidencia_lista.revisada_por → usuario]] | [[usuario]] | ↗ | sí |
+| [[coincidencia_lista.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[contrato_adhesion.aprobado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[contrato_tercero.responsable_id → usuario]] | [[usuario]] | ↗ | sí |
 | [[control_interno.responsable_id → usuario]] | [[usuario]] | ↗ | sí |
@@ -1041,6 +1038,8 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[registro_operacion_relevante.umbral_reporte_id → umbral_reporte_uif]] | [[umbral_reporte_uif]] | — | no |
 | [[registro_operacion_relevante.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[regla_monitoreo_lft.aprobada_por → usuario]] | [[usuario]] | ↗ | sí |
+| [[reporte_operacion_sospechosa.aprobado_por → usuario]] | [[usuario]] | ↗ | sí |
+| [[reporte_operacion_sospechosa.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[reporte_regulatorio.aprobado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[reporte_regulatorio.catalogo_reporte_id → catalogo_reporte_regulatorio]] | [[catalogo_reporte_regulatorio]] | — | no |
 | [[reporte_regulatorio.generado_por → usuario]] | [[usuario]] | ↗ | sí |

@@ -2,12 +2,12 @@
 tags:
   - relacion
   - fk
-  - modulo/09-auditoria-reportes-y-cumplimiento
+  - modulo/12-cumplimiento-regulatorio-y-consumidor-financiero
   - cross-modulo
 origen: alerta_cumplimiento
 columna: usuario_id
 destino: usuario
-modulo_origen: "09"
+modulo_origen: "12"
 modulo_destino: "01"
 cross_modulo: true
 opcional: false
@@ -20,7 +20,7 @@ cardinalidad: "no declarada en el diagrama"
 
 | | |
 | --- | --- |
-| Entidad origen | [[alerta_cumplimiento]] (módulo 09) |
+| Entidad origen | [[alerta_cumplimiento]] (módulo 12) |
 | Entidad destino | [[usuario]] (módulo 01) |
 | Columna | `usuario_id` — UUID |
 | Cardinalidad | no declarada en el diagrama |
@@ -29,10 +29,10 @@ cardinalidad: "no declarada en el diagrama"
 | Cruza módulos | sí ↗ |
 
 > [!info] Referencia entre módulos
-> Esta FK conecta el módulo 09 con el 01. En los diagramas se documenta en notas al pie y, cuando es polimórfica, se valida por aplicación o trigger en lugar de con una FK física.
+> Esta FK conecta el módulo 12 con el 01. En los diagramas se documenta en notas al pie y, cuando es polimórfica, se valida por aplicación o trigger en lugar de con una FK física.
 
 ## Ver también
 
-- [[09_auditoria_reportes]] — justificación de negocio del origen
+- [[12_cumplimiento_asfi]] — justificación de negocio del origen
 - [[01_identidad_usuarios]] — justificación de negocio del destino
 - [[_Relaciones]] · [[Index]]

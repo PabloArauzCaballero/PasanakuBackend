@@ -33,10 +33,10 @@
   {
    "nombre": "auditoria",
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
-   "tablas": 22,
-   "tablasDeNegocio": 19,
-   "columnas": 221,
-   "relaciones": 23,
+   "tablas": 17,
+   "tablasDeNegocio": 14,
+   "columnas": 173,
+   "relaciones": 13,
    "appendOnly": 1,
    "conDatosPersonales": 0,
    "servicio": "auditoria"
@@ -64,10 +64,10 @@
   {
    "nombre": "cumplimiento",
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
-   "tablas": 48,
-   "tablasDeNegocio": 45,
-   "columnas": 564,
-   "relaciones": 101,
+   "tablas": 53,
+   "tablasDeNegocio": 50,
+   "columnas": 612,
+   "relaciones": 111,
    "appendOnly": 3,
    "conDatosPersonales": 12,
    "servicio": "cumplimiento"
@@ -5566,464 +5566,6 @@
    ]
   },
   {
-   "tabla": "alerta_cumplimiento",
-   "esquema": "auditoria",
-   "tipo": "NEGOCIO",
-   "modulo": "09",
-   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
-   "servicio": "auditoria",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "Cada detección concreta, con su evidencia y su análisis.",
-    "negocio": "Es la unidad de trabajo del oficial de cumplimiento. El flujo ABIERTA → EN_ANALISIS → DESCARTADA | ESCALADA | REPORTADA con conclusion obligatoria hace que cada alerta se cierre con una decisión fundamentada. Eso importa por dos razones: la mayoría de las alertas son falsos positivos (y descartarlas sin fundamento sería negligencia), y ante una inspección hay que poder mostrar el criterio con que se descartaron.\n\ndetalleDeteccion guarda por qué saltó: qué operaciones, qué montos, qué ventana.\n\nLas tipologías relevantes en un pasanaku digital, según la nota del modelo: fraccionamiento de aportes para evitar umbrales, grupos con participantes ficticios, una misma cuenta destino para varios usuarios (detectado en M4 con hash_numero_cuenta), y retiro inmediato tras cobrar el turno.",
-    "porQue": "Sin alertas gestionadas, la detección genera ruido que nadie procesa — que a efectos regulatorios es igual que no detectar."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "regla_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "regla_cumplimiento",
-     "negocio": "Referencia por clave foránea a la entidad regla_cumplimiento.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a regla_cumplimiento, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "auditoria"
-    },
-    {
-     "nombre": "usuario_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "usuario",
-     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "grupo_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "grupo",
-     "negocio": "Referencia al grupo de pasanaku en el que se enmarca esta operación.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a grupo.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "grupos"
-    },
-    {
-     "nombre": "analista_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "usuario",
-     "negocio": "Referencia por clave foránea a la entidad usuario.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a usuario.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "reporte_sospechoso_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "reporte_operacion_sospechosa",
-     "negocio": "Referencia por clave foránea a la entidad reporte_operacion_sospechosa.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a reporte_operacion_sospechosa.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "auditoria"
-    },
-    {
-     "nombre": "operacion_tipo",
-     "tipo": "VARCHAR(30)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa operacion tipo en el modelo de alerta_cumplimiento.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(30), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "operacion_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Identificador de referencia para el concepto de operacion en alerta_cumplimiento.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, índice b-tree.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "monto_involucrado",
-     "tipo": "DECIMAL(16,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Importe monetario correspondiente a involucrado en alerta_cumplimiento.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(16,2), obligatoria, sensibilidad financiero.",
-     "sensibilidad": "FINANCIERO"
-    },
-    {
-     "nombre": "detalle_deteccion",
-     "tipo": "JSONB",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa detalle deteccion en el modelo de alerta_cumplimiento.",
-     "origenNegocio": "convencion",
-     "sistema": "JSONB, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "severidad",
-     "tipo": "VARCHAR(10)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Nivel de gravedad o criticidad asignado al incidente, alerta o evento.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(10), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "estado",
-     "tipo": "VARCHAR(15)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(15), obligatoria, índice b-tree.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "conclusion",
-     "tipo": "VARCHAR(500)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Atributo que representa conclusion en el modelo de alerta_cumplimiento.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(500), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "detectada_en",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de detectada en alerta_cumplimiento.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, obligatoria, índice b-tree.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "resuelta_en",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de resuelta en alerta_cumplimiento.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, opcional.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [
-     {
-      "columna": "regla_id",
-      "tabla": "regla_cumplimiento",
-      "esquema": "auditoria",
-      "columnaDestino": "id",
-      "restriccion": "fk_alerta_cumplimiento_regla_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "usuario_id",
-      "tabla": "usuario",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_alerta_cumplimiento_usuario_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "grupo_id",
-      "tabla": "grupo",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_alerta_cumplimiento_grupo_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "analista_id",
-      "tabla": "usuario",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_alerta_cumplimiento_analista_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "reporte_sospechoso_id",
-      "tabla": "reporte_operacion_sospechosa",
-      "esquema": "auditoria",
-      "columnaDestino": "id",
-      "restriccion": "fk_alerta_cumplimiento_reporte_sospechoso_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     }
-    ],
-    "entrantes": []
-   },
-   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo, identidad.usuario, regla_cumplimiento, reporte_operacion_sospechosa.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 1,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-48",
-     "titulo": "Calibrar reglas de cumplimiento y triar sus alertas",
-     "endpoints": []
-    }
-   ]
-  },
-  {
-   "tabla": "coincidencia_lista",
-   "esquema": "auditoria",
-   "tipo": "NEGOCIO",
-   "modulo": "09",
-   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
-   "servicio": "auditoria",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "Las listas de personas restringidas (PEP, OFAC, ONU, locales) y las coincidencias detectadas contra usuarios.",
-    "negocio": "El chequeo contra listas es requisito normativo básico al dar de alta a un usuario y periódicamente después.\n\npuntajeSimilitud y el estado FALSO_POSITIVO reconocen el problema real de estas listas: los nombres coinciden con frecuencia y la mayoría son falsos positivos. \"Juan Pérez\" va a coincidir con alguien. Sin gestión de falsos positivos, o se bloquea a gente inocente o se ignoran todas las coincidencias — ambos extremos son inaceptables.\n\nrevisadaPor deja constancia de quién decidió que era falso positivo, que es la decisión que un inspector revisará.\n\nversion de la lista importa: hay que poder demostrar contra qué versión se verificó a un usuario en su fecha de alta.",
-    "porQue": "Es requisito regulatorio, y sin gestión de coincidencias el requisito se cumple mal en cualquiera de las dos direcciones."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "lista_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "lista_restrictiva_externa",
-     "negocio": "Referencia por clave foránea a la entidad lista_restrictiva_externa.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a lista_restrictiva_externa, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "auditoria"
-    },
-    {
-     "nombre": "usuario_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "usuario",
-     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "revisada_por",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "usuario",
-     "negocio": "Referencia por clave foránea a la entidad usuario.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a usuario.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "nombre_coincidente",
-     "tipo": "VARCHAR(150)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa nombre coincidente en el modelo de coincidencia_lista.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(150), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "puntaje_similitud",
-     "tipo": "DECIMAL(5,4)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa puntaje similitud en el modelo de coincidencia_lista.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(5,4), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "estado",
-     "tipo": "VARCHAR(20)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(20), obligatoria, índice b-tree.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "revisada_en",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de revisada en coincidencia_lista.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, opcional.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [
-     {
-      "columna": "lista_id",
-      "tabla": "lista_restrictiva_externa",
-      "esquema": "auditoria",
-      "columnaDestino": "id",
-      "restriccion": "fk_coincidencia_lista_lista_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "usuario_id",
-      "tabla": "usuario",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_coincidencia_lista_usuario_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "revisada_por",
-      "tabla": "usuario",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_coincidencia_lista_revisada_por",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     }
-    ],
-    "entrantes": []
-   },
-   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, lista_restrictiva_externa.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 0,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-01",
-     "titulo": "Registro y apertura de billetera",
-     "endpoints": [
-      {
-       "servicio": "cumplimiento",
-       "metodo": "GET",
-       "ruta": "/cumplimiento/contratos/vigentes",
-       "operationId": "listarContratosVigentes"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios",
-       "operationId": "registrarUsuario"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/verificaciones/correo",
-       "operationId": "solicitarVerificacionCorreo"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "PUT",
-       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/borrador",
-       "operationId": "guardarBorradorOnboarding"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/confirmacion",
-       "operationId": "confirmarVerificacionCorreo"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/titularidad/verificacion",
-       "operationId": "verificarTitularidad"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-02",
-     "titulo": "Elevar nivel de debida diligencia",
-     "endpoints": [
-      {
-       "servicio": "identidad",
-       "metodo": "GET",
-       "ruta": "/usuarios/{usuarioId}/verificacion",
-       "operationId": "consultarEstadoDeVerificacion"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/verificacion",
-       "operationId": "iniciarVerificacion"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-03",
-     "titulo": "Declaración PEP y beneficiario final",
-     "endpoints": []
-    }
-   ]
-  },
-  {
    "tabla": "definicion_indicador",
    "esquema": "auditoria",
    "tipo": "NEGOCIO",
@@ -7816,144 +7358,6 @@
    ]
   },
   {
-   "tabla": "lista_restrictiva_externa",
-   "esquema": "auditoria",
-   "tipo": "NEGOCIO",
-   "modulo": "09",
-   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
-   "servicio": "auditoria",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "Las listas de personas restringidas (PEP, OFAC, ONU, locales) y las coincidencias detectadas contra usuarios.",
-    "negocio": "El chequeo contra listas es requisito normativo básico al dar de alta a un usuario y periódicamente después.\n\npuntajeSimilitud y el estado FALSO_POSITIVO reconocen el problema real de estas listas: los nombres coinciden con frecuencia y la mayoría son falsos positivos. \"Juan Pérez\" va a coincidir con alguien. Sin gestión de falsos positivos, o se bloquea a gente inocente o se ignoran todas las coincidencias — ambos extremos son inaceptables.\n\nrevisadaPor deja constancia de quién decidió que era falso positivo, que es la decisión que un inspector revisará.\n\nversion de la lista importa: hay que poder demostrar contra qué versión se verificó a un usuario en su fecha de alta.",
-    "porQue": "Es requisito regulatorio, y sin gestión de coincidencias el requisito se cumple mal en cualquiera de las dos direcciones."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "nombre_lista",
-     "tipo": "VARCHAR(30)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa nombre lista en el modelo de lista_restrictiva_externa.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(30), obligatoria, restricción única.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "version",
-     "tipo": "VARCHAR(20)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Número de versión para control de concurrencia optimista y auditoría de modificaciones.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(20), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "fecha_actualizacion",
-     "tipo": "DATE",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de actualizacion en lista_restrictiva_externa.",
-     "origenNegocio": "convencion",
-     "sistema": "DATE, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "registros",
-     "tipo": "INTEGER",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa registros en el modelo de lista_restrictiva_externa.",
-     "origenNegocio": "convencion",
-     "sistema": "INTEGER, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [],
-    "entrantes": [
-     {
-      "columna": "lista_id",
-      "tabla": "coincidencia_lista",
-      "esquema": "auditoria",
-      "columnaDestino": "id",
-      "restriccion": "fk_coincidencia_lista_lista_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     }
-    ]
-   },
-   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian coincidencia_lista.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 0,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-01",
-     "titulo": "Registro y apertura de billetera",
-     "endpoints": [
-      {
-       "servicio": "cumplimiento",
-       "metodo": "GET",
-       "ruta": "/cumplimiento/contratos/vigentes",
-       "operationId": "listarContratosVigentes"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios",
-       "operationId": "registrarUsuario"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/verificaciones/correo",
-       "operationId": "solicitarVerificacionCorreo"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "PUT",
-       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/borrador",
-       "operationId": "guardarBorradorOnboarding"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/confirmacion",
-       "operationId": "confirmarVerificacionCorreo"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/titularidad/verificacion",
-       "operationId": "verificarTitularidad"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-03",
-     "titulo": "Declaración PEP y beneficiario final",
-     "endpoints": []
-    }
-   ]
-  },
-  {
    "tabla": "politica_retencion",
    "esquema": "auditoria",
    "tipo": "NEGOCIO",
@@ -8447,365 +7851,6 @@
        "metodo": "POST",
        "ruta": "/reportes/{definicionId}/ejecuciones",
        "operationId": "ejecutarReporte"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "tabla": "regla_cumplimiento",
-   "esquema": "auditoria",
-   "tipo": "NEGOCIO",
-   "modulo": "09",
-   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
-   "servicio": "auditoria",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "Las reglas de detección de operaciones sospechosas, con su umbral, ventana y acción automática.",
-    "negocio": "Las cinco categorías corresponden a tipologías reales:\n- UMBRAL_MONTO: operaciones sobre el límite reportable.\n- FRACCIONAMIENTO: la más importante. Alguien divide un monto grande en varios chicos para no gatillar el umbral. Se detecta con ventanaHoras + suma acumulada, nunca operación por operación.\n- VELOCIDAD: mucho movimiento en poco tiempo.\n- RED_SOSPECHOSA: varias cuentas conectadas entre sí (misma cuenta bancaria destino, mismo dispositivo, mismo pagador).\n- LISTA_RESTRICTIVA: coincidencia con listas de PEP, OFAC, ONU.\n\naccionAutomatica gradúa la respuesta: ALERTAR (revisar después), RETENER_OPERACION (frenar hasta revisar), BLOQUEAR_USUARIO (casos graves). Retener una operación tiene costo para un usuario legítimo, así que la proporcionalidad importa.",
-    "porQue": "Con reglas hardcodeadas no se pueden ajustar umbrales cuando cambia la normativa ni agregar tipologías nuevas cuando aparece un patrón de abuso."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "codigo",
-     "tipo": "VARCHAR(40)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Código mnemotécnico o identificador legible para operadores y personas usuarias.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(40), obligatoria, restricción única.",
-     "sensibilidad": "NINGUNA",
-     "unica": true
-    },
-    {
-     "nombre": "descripcion",
-     "tipo": "VARCHAR(300)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Detalle descriptivo que explica el contenido, propósito o contexto de la entidad.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(300), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "categoria",
-     "tipo": "VARCHAR(25)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa categoria en el modelo de regla_cumplimiento.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(25), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "expresion",
-     "tipo": "VARCHAR(400)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa expresion en el modelo de regla_cumplimiento.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(400), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "umbral",
-     "tipo": "DECIMAL(16,2)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Atributo que representa umbral en el modelo de regla_cumplimiento.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(16,2), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "ventana_horas",
-     "tipo": "SMALLINT",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Atributo que representa ventana horas en el modelo de regla_cumplimiento.",
-     "origenNegocio": "convencion",
-     "sistema": "SMALLINT, opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "severidad",
-     "tipo": "VARCHAR(10)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Nivel de gravedad o criticidad asignado al incidente, alerta o evento.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(10), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "accion_automatica",
-     "tipo": "VARCHAR(20)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa accion automatica en el modelo de regla_cumplimiento.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(20), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "activa",
-     "tipo": "BOOLEAN",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Indicador booleano que determina si la entidad se encuentra actualmente operativa.",
-     "origenNegocio": "convencion",
-     "sistema": "BOOLEAN, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [],
-    "entrantes": [
-     {
-      "columna": "regla_id",
-      "tabla": "alerta_cumplimiento",
-      "esquema": "auditoria",
-      "columnaDestino": "id",
-      "restriccion": "fk_alerta_cumplimiento_regla_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     }
-    ]
-   },
-   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian alerta_cumplimiento.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 0,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-47",
-     "titulo": "Evaluar el riesgo del producto antes de lanzarlo",
-     "endpoints": []
-    },
-    {
-     "casoDeUso": "CU-48",
-     "titulo": "Calibrar reglas de cumplimiento y triar sus alertas",
-     "endpoints": []
-    }
-   ]
-  },
-  {
-   "tabla": "reporte_operacion_sospechosa",
-   "esquema": "auditoria",
-   "tipo": "NEGOCIO",
-   "modulo": "09",
-   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
-   "servicio": "auditoria",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "El reporte formal a la autoridad competente (UIF), consolidando varias alertas.",
-    "negocio": "Es una obligación legal, no una opción. Y la consolidación importa: no se reporta cada alerta por separado, se reporta un caso —un usuario, un período, una tipología, una narrativa que explica el patrón—.\n\nnarrativa es el corazón del reporte: hay que contar la historia de por qué esas operaciones son sospechosas. Los datos crudos no constituyen un reporte.\n\naprobadoPor (oficial de cumplimiento) y numeroRadicado cierran el circuito formal.",
-    "porQue": "No reportar cuando corresponde tiene consecuencias legales directas para la plataforma y sus responsables. Y el reporte tiene que quedar registrado, con fecha y radicado, para poder probar que se cumplió."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "usuario_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "usuario",
-     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "aprobado_por",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "usuario",
-     "negocio": "Identificador del usuario con facultades que autorizó la operación.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a usuario.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "tipologia",
-     "tipo": "VARCHAR(60)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa tipologia en el modelo de reporte_operacion_sospechosa.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(60), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "monto_total",
-     "tipo": "DECIMAL(16,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Importe monetario correspondiente a total en reporte_operacion_sospechosa.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(16,2), obligatoria, sensibilidad financiero.",
-     "sensibilidad": "FINANCIERO"
-    },
-    {
-     "nombre": "periodo_analizado",
-     "tipo": "VARCHAR(20)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa periodo analizado en el modelo de reporte_operacion_sospechosa.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(20), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "narrativa",
-     "tipo": "TEXT",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa narrativa en el modelo de reporte_operacion_sospechosa.",
-     "origenNegocio": "convencion",
-     "sistema": "TEXT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "estado",
-     "tipo": "VARCHAR(15)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(15), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "numero_radicado",
-     "tipo": "VARCHAR(40)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Numeración secuencial o identificador numérico de radicado.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(40), opcional, restricción única.",
-     "sensibilidad": "NINGUNA",
-     "unica": true
-    },
-    {
-     "nombre": "enviado_en",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de enviado en reporte_operacion_sospechosa.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, opcional.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [
-     {
-      "columna": "usuario_id",
-      "tabla": "usuario",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_reporte_operacion_sospechosa_usuario_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "aprobado_por",
-      "tabla": "usuario",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_reporte_operacion_sospechosa_aprobado_por",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     }
-    ],
-    "entrantes": [
-     {
-      "columna": "reporte_sospechoso_id",
-      "tabla": "alerta_cumplimiento",
-      "esquema": "auditoria",
-      "columnaDestino": "id",
-      "restriccion": "fk_alerta_cumplimiento_reporte_sospechoso_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "reporte_operacion_sospechosa_id",
-      "tabla": "caso_investigacion_lft",
-      "esquema": "cumplimiento",
-      "columnaDestino": "id",
-      "restriccion": "fk_caso_investigacion_lft_reporte_operacion_sospechosa_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     }
-    ]
-   },
-   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian alerta_cumplimiento, cumplimiento.caso_investigacion_lft.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 1,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-44",
-     "titulo": "De alerta de monitoreo a reporte de operación sospechosa",
-     "endpoints": [
-      {
-       "servicio": "cumplimiento",
-       "metodo": "GET",
-       "ruta": "/cumplimiento/alertas",
-       "operationId": "listarBandejaDeAlertas"
-      },
-      {
-       "servicio": "cumplimiento",
-       "metodo": "GET",
-       "ruta": "/cumplimiento/casos",
-       "operationId": "listarBandejaDeCasos"
-      },
-      {
-       "servicio": "cumplimiento",
-       "metodo": "POST",
-       "ruta": "/cumplimiento/casos",
-       "operationId": "abrirCasoLft"
-      },
-      {
-       "servicio": "cumplimiento",
-       "metodo": "POST",
-       "ruta": "/cumplimiento/casos/{casoId}/decision",
-       "operationId": "decidirCasoLft"
       }
      ]
     }
@@ -12946,6 +11991,252 @@
    ]
   },
   {
+   "tabla": "alerta_cumplimiento",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Cada detección concreta, con su evidencia y su análisis.",
+    "negocio": "Es la unidad de trabajo del oficial de cumplimiento. El flujo ABIERTA → EN_ANALISIS → DESCARTADA | ESCALADA | REPORTADA con conclusion obligatoria hace que cada alerta se cierre con una decisión fundamentada. Eso importa por dos razones: la mayoría de las alertas son falsos positivos (y descartarlas sin fundamento sería negligencia), y ante una inspección hay que poder mostrar el criterio con que se descartaron.\n\ndetalleDeteccion guarda por qué saltó: qué operaciones, qué montos, qué ventana.\n\nLas tipologías relevantes en un pasanaku digital, según la nota del modelo: fraccionamiento de aportes para evitar umbrales, grupos con participantes ficticios, una misma cuenta destino para varios usuarios (detectado en M4 con hash_numero_cuenta), y retiro inmediato tras cobrar el turno.",
+    "porQue": "Sin alertas gestionadas, la detección genera ruido que nadie procesa — que a efectos regulatorios es igual que no detectar."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "regla_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "regla_cumplimiento",
+     "negocio": "Referencia por clave foránea a la entidad regla_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a regla_cumplimiento, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "cumplimiento"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "grupo_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "grupo",
+     "negocio": "Referencia al grupo de pasanaku en el que se enmarca esta operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a grupo.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "grupos"
+    },
+    {
+     "nombre": "analista_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "reporte_sospechoso_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "reporte_operacion_sospechosa",
+     "negocio": "Referencia por clave foránea a la entidad reporte_operacion_sospechosa.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a reporte_operacion_sospechosa.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "cumplimiento"
+    },
+    {
+     "nombre": "operacion_tipo",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa operacion tipo en el modelo de alerta_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "operacion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de operacion en alerta_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto_involucrado",
+     "tipo": "DECIMAL(16,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Importe monetario correspondiente a involucrado en alerta_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(16,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "detalle_deteccion",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa detalle deteccion en el modelo de alerta_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "severidad",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Nivel de gravedad o criticidad asignado al incidente, alerta o evento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "conclusion",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa conclusion en el modelo de alerta_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "detectada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de detectada en alerta_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de resuelta en alerta_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "regla_id",
+      "tabla": "regla_cumplimiento",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_alerta_cumplimiento_regla_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "usuario_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_alerta_cumplimiento_usuario_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "grupo_id",
+      "tabla": "grupo",
+      "esquema": "grupos",
+      "columnaDestino": "id",
+      "restriccion": "fk_alerta_cumplimiento_grupo_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "analista_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_alerta_cumplimiento_analista_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "reporte_sospechoso_id",
+      "tabla": "reporte_operacion_sospechosa",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_alerta_cumplimiento_reporte_sospechoso_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo, identidad.usuario, regla_cumplimiento, reporte_operacion_sospechosa.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 1,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-48",
+     "titulo": "Calibrar reglas de cumplimiento y triar sus alertas",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "alerta_monitoreo_lft",
    "esquema": "cumplimiento",
    "tipo": "NEGOCIO",
@@ -13948,7 +13239,7 @@
      "origenNegocio": "convencion",
      "sistema": "UUID, opcional, referencia a reporte_operacion_sospechosa.",
      "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "auditoria"
+     "esquemaReferencia": "cumplimiento"
     },
     {
      "nombre": "origen",
@@ -14076,7 +13367,7 @@
      {
       "columna": "reporte_operacion_sospechosa_id",
       "tabla": "reporte_operacion_sospechosa",
-      "esquema": "auditoria",
+      "esquema": "cumplimiento",
       "columnaDestino": "id",
       "restriccion": "fk_caso_investigacion_lft_reporte_operacion_sospechosa_id",
       "alBorrar": "SET NULL",
@@ -14097,7 +13388,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de auditoria.reporte_operacion_sospechosa, identidad.usuario. La referencian alerta_monitoreo_lft. Reglas nombradas: ck_caso_plazo, ck_caso_revision, ck_caso_reporte, ix_caso_vencidos.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, reporte_operacion_sospechosa. La referencian alerta_monitoreo_lft. Reglas nombradas: ck_caso_plazo, ck_caso_revision, ck_caso_reporte, ix_caso_vencidos.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -14367,6 +13658,218 @@
     {
      "casoDeUso": "CU-43",
      "titulo": "Remitir los reportes mensuales a la UIF",
+     "endpoints": []
+    }
+   ]
+  },
+  {
+   "tabla": "coincidencia_lista",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Las listas de personas restringidas (PEP, OFAC, ONU, locales) y las coincidencias detectadas contra usuarios.",
+    "negocio": "El chequeo contra listas es requisito normativo básico al dar de alta a un usuario y periódicamente después.\n\npuntajeSimilitud y el estado FALSO_POSITIVO reconocen el problema real de estas listas: los nombres coinciden con frecuencia y la mayoría son falsos positivos. \"Juan Pérez\" va a coincidir con alguien. Sin gestión de falsos positivos, o se bloquea a gente inocente o se ignoran todas las coincidencias — ambos extremos son inaceptables.\n\nrevisadaPor deja constancia de quién decidió que era falso positivo, que es la decisión que un inspector revisará.\n\nversion de la lista importa: hay que poder demostrar contra qué versión se verificó a un usuario en su fecha de alta.",
+    "porQue": "Es requisito regulatorio, y sin gestión de coincidencias el requisito se cumple mal en cualquiera de las dos direcciones."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "lista_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "lista_restrictiva_externa",
+     "negocio": "Referencia por clave foránea a la entidad lista_restrictiva_externa.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a lista_restrictiva_externa, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "cumplimiento"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "revisada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "nombre_coincidente",
+     "tipo": "VARCHAR(150)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa nombre coincidente en el modelo de coincidencia_lista.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(150), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "puntaje_similitud",
+     "tipo": "DECIMAL(5,4)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa puntaje similitud en el modelo de coincidencia_lista.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(5,4), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "revisada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de revisada en coincidencia_lista.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "lista_id",
+      "tabla": "lista_restrictiva_externa",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_coincidencia_lista_lista_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "usuario_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_coincidencia_lista_usuario_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "revisada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_coincidencia_lista_revisada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, lista_restrictiva_externa.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-01",
+     "titulo": "Registro y apertura de billetera",
+     "endpoints": [
+      {
+       "servicio": "cumplimiento",
+       "metodo": "GET",
+       "ruta": "/cumplimiento/contratos/vigentes",
+       "operationId": "listarContratosVigentes"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios",
+       "operationId": "registrarUsuario"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo",
+       "operationId": "solicitarVerificacionCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "PUT",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/borrador",
+       "operationId": "guardarBorradorOnboarding"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/confirmacion",
+       "operationId": "confirmarVerificacionCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/{usuarioId}/titularidad/verificacion",
+       "operationId": "verificarTitularidad"
+      }
+     ]
+    },
+    {
+     "casoDeUso": "CU-02",
+     "titulo": "Elevar nivel de debida diligencia",
+     "endpoints": [
+      {
+       "servicio": "identidad",
+       "metodo": "GET",
+       "ruta": "/usuarios/{usuarioId}/verificacion",
+       "operationId": "consultarEstadoDeVerificacion"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/{usuarioId}/verificacion",
+       "operationId": "iniciarVerificacion"
+      }
+     ]
+    },
+    {
+     "casoDeUso": "CU-03",
+     "titulo": "Declaración PEP y beneficiario final",
      "endpoints": []
     }
    ]
@@ -19323,6 +18826,144 @@
    ]
   },
   {
+   "tabla": "lista_restrictiva_externa",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Las listas de personas restringidas (PEP, OFAC, ONU, locales) y las coincidencias detectadas contra usuarios.",
+    "negocio": "El chequeo contra listas es requisito normativo básico al dar de alta a un usuario y periódicamente después.\n\npuntajeSimilitud y el estado FALSO_POSITIVO reconocen el problema real de estas listas: los nombres coinciden con frecuencia y la mayoría son falsos positivos. \"Juan Pérez\" va a coincidir con alguien. Sin gestión de falsos positivos, o se bloquea a gente inocente o se ignoran todas las coincidencias — ambos extremos son inaceptables.\n\nrevisadaPor deja constancia de quién decidió que era falso positivo, que es la decisión que un inspector revisará.\n\nversion de la lista importa: hay que poder demostrar contra qué versión se verificó a un usuario en su fecha de alta.",
+    "porQue": "Es requisito regulatorio, y sin gestión de coincidencias el requisito se cumple mal en cualquiera de las dos direcciones."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "nombre_lista",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa nombre lista en el modelo de lista_restrictiva_externa.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Número de versión para control de concurrencia optimista y auditoría de modificaciones.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "fecha_actualizacion",
+     "tipo": "DATE",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de actualizacion en lista_restrictiva_externa.",
+     "origenNegocio": "convencion",
+     "sistema": "DATE, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registros",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa registros en el modelo de lista_restrictiva_externa.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": [
+     {
+      "columna": "lista_id",
+      "tabla": "coincidencia_lista",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_coincidencia_lista_lista_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian coincidencia_lista.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-01",
+     "titulo": "Registro y apertura de billetera",
+     "endpoints": [
+      {
+       "servicio": "cumplimiento",
+       "metodo": "GET",
+       "ruta": "/cumplimiento/contratos/vigentes",
+       "operationId": "listarContratosVigentes"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios",
+       "operationId": "registrarUsuario"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo",
+       "operationId": "solicitarVerificacionCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "PUT",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/borrador",
+       "operationId": "guardarBorradorOnboarding"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/confirmacion",
+       "operationId": "confirmarVerificacionCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/{usuarioId}/titularidad/verificacion",
+       "operationId": "verificarTitularidad"
+      }
+     ]
+    },
+    {
+     "casoDeUso": "CU-03",
+     "titulo": "Declaración PEP y beneficiario final",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "matriz_riesgo_lft",
    "esquema": "cumplimiento",
    "tipo": "NEGOCIO",
@@ -22180,6 +21821,158 @@
    ]
   },
   {
+   "tabla": "regla_cumplimiento",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Las reglas de detección de operaciones sospechosas, con su umbral, ventana y acción automática.",
+    "negocio": "Las cinco categorías corresponden a tipologías reales:\n- UMBRAL_MONTO: operaciones sobre el límite reportable.\n- FRACCIONAMIENTO: la más importante. Alguien divide un monto grande en varios chicos para no gatillar el umbral. Se detecta con ventanaHoras + suma acumulada, nunca operación por operación.\n- VELOCIDAD: mucho movimiento en poco tiempo.\n- RED_SOSPECHOSA: varias cuentas conectadas entre sí (misma cuenta bancaria destino, mismo dispositivo, mismo pagador).\n- LISTA_RESTRICTIVA: coincidencia con listas de PEP, OFAC, ONU.\n\naccionAutomatica gradúa la respuesta: ALERTAR (revisar después), RETENER_OPERACION (frenar hasta revisar), BLOQUEAR_USUARIO (casos graves). Retener una operación tiene costo para un usuario legítimo, así que la proporcionalidad importa.",
+    "porQue": "Con reglas hardcodeadas no se pueden ajustar umbrales cuando cambia la normativa ni agregar tipologías nuevas cuando aparece un patrón de abuso."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Código mnemotécnico o identificador legible para operadores y personas usuarias.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "descripcion",
+     "tipo": "VARCHAR(300)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Detalle descriptivo que explica el contenido, propósito o contexto de la entidad.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "categoria",
+     "tipo": "VARCHAR(25)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa categoria en el modelo de regla_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(25), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "expresion",
+     "tipo": "VARCHAR(400)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa expresion en el modelo de regla_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(400), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "umbral",
+     "tipo": "DECIMAL(16,2)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa umbral en el modelo de regla_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(16,2), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ventana_horas",
+     "tipo": "SMALLINT",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa ventana horas en el modelo de regla_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "severidad",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Nivel de gravedad o criticidad asignado al incidente, alerta o evento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "accion_automatica",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa accion automatica en el modelo de regla_cumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "activa",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Indicador booleano que determina si la entidad se encuentra actualmente operativa.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": [
+     {
+      "columna": "regla_id",
+      "tabla": "alerta_cumplimiento",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_alerta_cumplimiento_regla_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian alerta_cumplimiento.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-47",
+     "titulo": "Evaluar el riesgo del producto antes de lanzarlo",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-48",
+     "titulo": "Calibrar reglas de cumplimiento y triar sus alertas",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "regla_monitoreo_lft",
    "esquema": "cumplimiento",
    "tipo": "NEGOCIO",
@@ -22411,6 +22204,213 @@
      "casoDeUso": "CU-47",
      "titulo": "Evaluar el riesgo del producto antes de lanzarlo",
      "endpoints": []
+    }
+   ]
+  },
+  {
+   "tabla": "reporte_operacion_sospechosa",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "El reporte formal a la autoridad competente (UIF), consolidando varias alertas.",
+    "negocio": "Es una obligación legal, no una opción. Y la consolidación importa: no se reporta cada alerta por separado, se reporta un caso —un usuario, un período, una tipología, una narrativa que explica el patrón—.\n\nnarrativa es el corazón del reporte: hay que contar la historia de por qué esas operaciones son sospechosas. Los datos crudos no constituyen un reporte.\n\naprobadoPor (oficial de cumplimiento) y numeroRadicado cierran el circuito formal.",
+    "porQue": "No reportar cuando corresponde tiene consecuencias legales directas para la plataforma y sus responsables. Y el reporte tiene que quedar registrado, con fecha y radicado, para poder probar que se cumplió."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "aprobado_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Identificador del usuario con facultades que autorizó la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "tipologia",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa tipologia en el modelo de reporte_operacion_sospechosa.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(60), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto_total",
+     "tipo": "DECIMAL(16,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Importe monetario correspondiente a total en reporte_operacion_sospechosa.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(16,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "periodo_analizado",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa periodo analizado en el modelo de reporte_operacion_sospechosa.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "narrativa",
+     "tipo": "TEXT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa narrativa en el modelo de reporte_operacion_sospechosa.",
+     "origenNegocio": "convencion",
+     "sistema": "TEXT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "numero_radicado",
+     "tipo": "VARCHAR(40)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Numeración secuencial o identificador numérico de radicado.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), opcional, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "enviado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de enviado en reporte_operacion_sospechosa.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "usuario_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_reporte_operacion_sospechosa_usuario_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "aprobado_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_reporte_operacion_sospechosa_aprobado_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": [
+     {
+      "columna": "reporte_operacion_sospechosa_id",
+      "tabla": "caso_investigacion_lft",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_caso_investigacion_lft_reporte_operacion_sospechosa_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "reporte_sospechoso_id",
+      "tabla": "alerta_cumplimiento",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_alerta_cumplimiento_reporte_sospechoso_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian alerta_cumplimiento, caso_investigacion_lft.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 1,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-44",
+     "titulo": "De alerta de monitoreo a reporte de operación sospechosa",
+     "endpoints": [
+      {
+       "servicio": "cumplimiento",
+       "metodo": "GET",
+       "ruta": "/cumplimiento/alertas",
+       "operationId": "listarBandejaDeAlertas"
+      },
+      {
+       "servicio": "cumplimiento",
+       "metodo": "GET",
+       "ruta": "/cumplimiento/casos",
+       "operationId": "listarBandejaDeCasos"
+      },
+      {
+       "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/cumplimiento/casos",
+       "operationId": "abrirCasoLft"
+      },
+      {
+       "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/cumplimiento/casos/{casoId}/decision",
+       "operationId": "decidirCasoLft"
+      }
+     ]
     }
    ]
   },
@@ -44210,16 +44210,6 @@
      },
      {
       "columna": "grupo_id",
-      "tabla": "alerta_cumplimiento",
-      "esquema": "auditoria",
-      "columnaDestino": "id",
-      "restriccion": "fk_alerta_cumplimiento_grupo_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "grupo_id",
       "tabla": "cuenta_billetera",
       "esquema": "nucleo_financiero",
       "columnaDestino": "id",
@@ -44287,10 +44277,20 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
+     },
+     {
+      "columna": "grupo_id",
+      "tabla": "alerta_cumplimiento",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_alerta_cumplimiento_grupo_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.organizador. La referencian acuerdo, aportes.obligacion_aporte, aportes.politica_mora, auditoria.alerta_cumplimiento, auditoria.ejecucion_reporte, calificacion_turno, catalogo.dia_no_habil, comun.bitacora_evento, configuracion_grupo, cupo, enlace_grupo, entregas.entrega_fondo, entregas.oferta_turno, entregas.subasta_cupo, garantia.alerta_temprana, garantia.aval_participante, garantia.cobertura_respaldo, garantia.deuda_participante, garantia.disolucion_anticipada, garantia.fondo_garantia, garantia.plan_contingencia, garantia.politica_cobertura, garantia.politica_sancion, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.reserva_respaldo, garantia.score_riesgo_incumplimiento, historial_estado_grupo, invitacion, notificaciones.programacion_recordatorio, nucleo_financiero.asiento_contable, nucleo_financiero.cuenta_billetera, nucleo_financiero.cuenta_contable, nucleo_financiero.transaccion_billetera, nucleo_financiero.transferencia_p2p, organizador.tarea_automatizada, participante, periodo, propuesta_grupo, reglamento_grupo, solicitud_ingreso, sorteo_turnos, tarifas.asignacion_tarifario, tarifas.devengo_comision, tarifas.exencion_comision, tarifas.tarifa_congelada_grupo, transparencia.bloque_transparencia, transparencia.evento_reputacion, transparencia.metrica_grupo, transparencia.resena_participante, turno.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.organizador. La referencian acuerdo, aportes.obligacion_aporte, aportes.politica_mora, auditoria.ejecucion_reporte, calificacion_turno, catalogo.dia_no_habil, comun.bitacora_evento, configuracion_grupo, cumplimiento.alerta_cumplimiento, cupo, enlace_grupo, entregas.entrega_fondo, entregas.oferta_turno, entregas.subasta_cupo, garantia.alerta_temprana, garantia.aval_participante, garantia.cobertura_respaldo, garantia.deuda_participante, garantia.disolucion_anticipada, garantia.fondo_garantia, garantia.plan_contingencia, garantia.politica_cobertura, garantia.politica_sancion, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.reserva_respaldo, garantia.score_riesgo_incumplimiento, historial_estado_grupo, invitacion, notificaciones.programacion_recordatorio, nucleo_financiero.asiento_contable, nucleo_financiero.cuenta_billetera, nucleo_financiero.cuenta_contable, nucleo_financiero.transaccion_billetera, nucleo_financiero.transferencia_p2p, organizador.tarea_automatizada, participante, periodo, propuesta_grupo, reglamento_grupo, solicitud_ingreso, sorteo_turnos, tarifas.asignacion_tarifario, tarifas.devengo_comision, tarifas.exencion_comision, tarifas.tarifa_congelada_grupo, transparencia.bloque_transparencia, transparencia.evento_reputacion, transparencia.metrica_grupo, transparencia.resena_participante, turno.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -57340,66 +57340,6 @@
      },
      {
       "columna": "usuario_id",
-      "tabla": "alerta_cumplimiento",
-      "esquema": "auditoria",
-      "columnaDestino": "id",
-      "restriccion": "fk_alerta_cumplimiento_usuario_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "analista_id",
-      "tabla": "alerta_cumplimiento",
-      "esquema": "auditoria",
-      "columnaDestino": "id",
-      "restriccion": "fk_alerta_cumplimiento_analista_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "usuario_id",
-      "tabla": "reporte_operacion_sospechosa",
-      "esquema": "auditoria",
-      "columnaDestino": "id",
-      "restriccion": "fk_reporte_operacion_sospechosa_usuario_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "aprobado_por",
-      "tabla": "reporte_operacion_sospechosa",
-      "esquema": "auditoria",
-      "columnaDestino": "id",
-      "restriccion": "fk_reporte_operacion_sospechosa_aprobado_por",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "usuario_id",
-      "tabla": "coincidencia_lista",
-      "esquema": "auditoria",
-      "columnaDestino": "id",
-      "restriccion": "fk_coincidencia_lista_usuario_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "revisada_por",
-      "tabla": "coincidencia_lista",
-      "esquema": "auditoria",
-      "columnaDestino": "id",
-      "restriccion": "fk_coincidencia_lista_revisada_por",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "usuario_id",
       "tabla": "solicitud_datos_personales",
       "esquema": "auditoria",
       "columnaDestino": "id",
@@ -58369,6 +58309,66 @@
       "obligatoria": true
      },
      {
+      "columna": "usuario_id",
+      "tabla": "alerta_cumplimiento",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_alerta_cumplimiento_usuario_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "analista_id",
+      "tabla": "alerta_cumplimiento",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_alerta_cumplimiento_analista_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "usuario_id",
+      "tabla": "reporte_operacion_sospechosa",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_reporte_operacion_sospechosa_usuario_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "aprobado_por",
+      "tabla": "reporte_operacion_sospechosa",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_reporte_operacion_sospechosa_aprobado_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "usuario_id",
+      "tabla": "coincidencia_lista",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_coincidencia_lista_usuario_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "revisada_por",
+      "tabla": "coincidencia_lista",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_coincidencia_lista_revisada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "cerrado_por",
       "tabla": "ejercicio_fiscal",
       "esquema": "erp",
@@ -58510,7 +58510,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.comprobante_manual, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.alerta_cumplimiento, auditoria.coincidencia_lista, auditoria.ejecucion_reporte, auditoria.proceso_anonimizacion, auditoria.reporte_operacion_sospechosa, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, direccion_usuario, dispositivo, documento_identidad, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.presupuesto, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.aval_participante, garantia.candidato_reemplazo, garantia.capacidad_respaldo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.cobertura_respaldo, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.movimiento_reserva, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.reserva_respaldo, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.canal_vinculado, notificaciones.notificacion, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, organizador.solicitud_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.impresion_anuncio, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.exencion_comision, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno, verificacion_kyc.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.comprobante_manual, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, direccion_usuario, dispositivo, documento_identidad, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.presupuesto, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.aval_participante, garantia.candidato_reemplazo, garantia.capacidad_respaldo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.cobertura_respaldo, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.movimiento_reserva, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.reserva_respaldo, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.canal_vinculado, notificaciones.notificacion, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, organizador.solicitud_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.impresion_anuncio, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.exencion_comision, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno, verificacion_kyc.",
    "clasificacion": {
     "personales": 6,
     "financieros": 0,
