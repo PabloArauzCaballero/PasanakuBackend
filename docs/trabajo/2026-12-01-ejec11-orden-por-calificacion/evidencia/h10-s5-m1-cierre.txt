@@ -1,0 +1,68 @@
+# H10.S5.M1 — regresion de grupos, replica de CI, yarn test:front, esquema y deriva (arbol 901d2599e + este cierre)
+
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check
+1.a: BUILD FAILED · compileTestJava (DisplayName de CU68Test roto por mi regex) -> corregido
+2.a: BUILD FAILED · testBarrido 'tamano-archivo': HechosPorHttp.java 325 y CUCesionDeDerechoTest.java 345 lineas (limite 300) -> RestriccionDeGarantia.java y CUCesionRepublicaElTurnoTest.java separados (sin cambiar comportamiento)
+3.a: BUILD SUCCESSFUL in 2m 44s
+test: tests=134 skipped=0 fallidos=0
+webTest: tests=180 skipped=0 fallidos=0
+integrationTest: tests=341 skipped=0 fallidos=0
+contractTest: tests=10 skipped=0 fallidos=0
+testBarrido: tests=2 skipped=0 fallidos=0
+
+$ bash ci_pasos.sh   (15 pasos de ci.yml, reconstruido por REV-11)
+=== 5 · generar_ddl.py deja diff vacio -> exit=0
+=== 6 · verificar_boveda.py -> === CASOS DE USO ===
+=== COBERTURA DEL MODELO === -> === RESTRICCIONES ===
+=== ÍNDICES === -> === ARQUITECTURA ===
+=== ESQUEMAS POR SERVICIO === -> === ENLACES ===
+=== CIFRAS CITADAS === -> exit=0
+=== 6b · verificar_seguridad.py -> === 1 · EL ESTÁNDAR ES COHERENTE ===
+=== 2 · ACCESO ADMINISTRATIVO === -> === 3 · PATRONES PROHIBIDOS ===
+=== 3b · RUTAS ABIERTAS, ENUMERADAS === -> === 4 · SECRETOS ===
+=== 5 · EL CICLO ESTÁ CABLEADO === -> === 6 · CATÁLOGO COHERENTE CON LA ESPECIFICACIÓN ===
+=== 7 · SQL CON ENTRADA DINÁMICA (SQL-SEGURO) === -> exit=0
+=== 6c · verificar_carriles.py -> === COBERTURA DE SKILLS ===
+=== FICHAS Y MATRIZ === -> === ALINEACIÓN planes/17 ↔ planes/18 ===
+=== BALANCE DE CARGA === -> === SERVICIOS Y SUS DUEÑOS ===
+exit=0 -> === 6g · verificar_maqueta.py
+=== 1 · PANTALLAS DE LA MAQUETA EN planes/22 === -> === 2 · PIEZAS ===
+=== 3 · MUNDOS === -> === 4 · SIN RESTOS DEL STACK ANTERIOR ===
+exit=0 -> === 6d · verificar_criterios.py
+exit=0 -> === 6i · narrativas + catalogo de datos
+exit=0 -> === 6f · verificar_pruebas_web.py
+exit=0 -> === 6j · validar_flujos.py
+exit=0 -> === 6e · generar_k8s.py
+exit=0 -> === 6h · limites Compose
+exit=0 -> === contratos · Postman
+exit=0 -> === contratos · Catalogo de operaciones
+exit=0 -> === inventario_endpoints --check
+exit=0 -> === verificar_contratos_limites
+exit=0 -> 
+PASOS 15 · FALLOS: ninguno
+
+$ yarn test:front   (job f2)
+1.a: FAIL simulado ejemplos-contra-esquema grupos/consultarDetalleDelGrupo: data/sorteo/estado (PRODUCT_BUG mio: el enum de H10.S4.M1 dejo invalido el ejemplo) -> ejemplo regenerado, 391/391
+2.a: FAIL simulado patrones-de-importe 'Unexpected end of JSON input' leyendo generado/*.json -> ENVIRONMENT, reproducido y acotado: aislado 'yarn workspace @aportaya/simulado test:front' 422/422 dos veces; turbo corre simulado#build (reescribe generado/) en paralelo con simulado#test:front por el ^build de los paquetes que dependen del simulado. Preexistente, no lo introduce H10.
+3.a: yarn test:front --concurrency=1 -> rc=0
+@aportaya/simulado:test:front:       Tests  421 passed (421)
+@aportaya/diseno-flutter:test:front: 00:23 +152: All tests passed!
+@aportaya/ui:test:front:       Tests  233 passed (233)
+@aportaya/dominio-cliente:test:front:       Tests  44 passed (44)
+@aportaya/tokens:test:front:       Tests  52 passed (52)
+@aportaya/movil:test:front: 02:19 +959: All tests passed!
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/web:test:front:       Tests  74 passed (74)
+@aportaya/backoffice:test:front:       Tests  1434 passed (1434)
+ Tasks:    14 successful, 14 total
+
+$ base limpia :5433 · aplicar.sql x2 + humo + seeds x2 (ver evidencia/h10-s2-m1-seeds.txt)
+aplicar.sql corrida 1: rc=0
+aplicar.sql corrida 2: rc=0
+humo rc=0
+humo OK: 165 · FALLA: 0
+
+$ python3 evidencia/h10-deriva.py
+ck_turno_estado: CHECK (((estado)::text = ANY ((ARRAY['ANULADO'::character varying, 'COBRADO'::character varying, 'CONFIRMADO'::character varying, 'DIFERIDO'::character varying, 'EN_CURSO'::character varying, 'PROGRAMADO'::character varying])::text[])))
+ck_acuerdo_tipo sin PERMUTA_TURNOS (H10, R11H9-05): True
+DERIVA: ninguna

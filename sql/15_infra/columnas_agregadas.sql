@@ -37,6 +37,10 @@ ALTER TABLE garantia.movimiento_fondo ADD COLUMN IF NOT EXISTS clave_idempotenci
 COMMENT ON COLUMN garantia.movimiento_fondo.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE grupos.acuerdo ADD COLUMN IF NOT EXISTS entrante_participante_id UUID;
 COMMENT ON COLUMN grupos.acuerdo.entrante_participante_id IS 'NULL';
+ALTER TABLE grupos.periodo ADD COLUMN IF NOT EXISTS cuotas_confirmadas SMALLINT;
+COMMENT ON COLUMN grupos.periodo.cuotas_confirmadas IS 'NULL';
+ALTER TABLE grupos.periodo ADD COLUMN IF NOT EXISTS cuotas_confirmadas_en TIMESTAMPTZ;
+COMMENT ON COLUMN grupos.periodo.cuotas_confirmadas_en IS 'NULL';
 ALTER TABLE nucleo_financiero.bloqueo_saldo ADD COLUMN IF NOT EXISTS registrado_por UUID;
 COMMENT ON COLUMN nucleo_financiero.bloqueo_saldo.registrado_por IS 'FK, NULL';
 ALTER TABLE nucleo_financiero.cierre_diario ADD COLUMN IF NOT EXISTS moneda CHAR(3);

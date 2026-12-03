@@ -14,8 +14,8 @@ import org.springframework.web.client.RestClient;
  * {@code consultarCuotasDelPeriodo}, solo {@code SERVICIO_GRUPOS}) con la identidad de SERVICIO de grupos (regla 98.6),
  * tiempo maximo y circuit breaker ({@link ClienteConCircuito}).
  *
- * <p>200 con {@code generadas > 0} = {@code CON_CUOTAS}; 200 con {@code generadas = 0} = {@code SIN_CUOTAS}. Cualquier otra
- * respuesta (4xx, 5xx, cuerpo sin el conteo, red caida, circuito abierto, sin credencial) es {@code empty}: la reconciliacion
+ * <p>200 con {@code generadas >= 0} para el MISMO periodo = ese conteo (R8-20: lo compara con los cupos quien pregunta).
+ * Cualquier otra respuesta (4xx, 5xx, cuerpo sin el conteo, red caida, circuito abierto, sin credencial) es {@code empty}: la reconciliacion
  * la cuenta como «sin respuesta» y su vuelta queda en ERROR, nunca como «tiene» ni como «no tiene».
  */
 @Component
@@ -40,7 +40,7 @@ public class CuotasDelPeriodoPorHttp implements CuotasDelPeriodo {
     }
 
     @Override
-    public Optional<Estado> delPeriodo(UUID periodoId) {
+    public Optional<Integer> generadas(UUID periodoId) {
         var token = servicio.vigente();
         if (token.isEmpty()) {
             return Optional.empty();
@@ -49,7 +49,7 @@ public class CuotasDelPeriodoPorHttp implements CuotasDelPeriodo {
             return aportes.consultarComoServicio(
                             "/aportes/periodos/" + periodoId + "/cuotas", Respuesta.class, token.get())
                     .filter(r -> periodoId.equals(r.periodoId()) && r.generadas() != null && r.generadas() >= 0)
-                    .map(r -> r.generadas() > 0 ? Estado.CON_CUOTAS : Estado.SIN_CUOTAS);
+                    .map(Respuesta::generadas);
         } catch (RuntimeException noContesto) {
             // 5xx o cuerpo ilegible: no se sabe.
             return Optional.empty();
