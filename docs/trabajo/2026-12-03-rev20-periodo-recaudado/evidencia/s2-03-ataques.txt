@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests *CU28Rev20bAtaquesTest* --rerun-tasks -i   (rama REV-20 = 5bcc340d2 + ataques)
+exit=0 · tests=6 failures=0 errors=0 skipped=0
+A2 · rondas=16 nacidas=4 rechazadas=12 nacidas_con_reversa_confirmada_antes_del_fin_de_la_escritura=4
+A5 · orden por 6000.00 con aportes confirmando 5500.00 de un pozo de 5500.00
+A1 · orden nacida=ef14e849-74a3-4dc1-80df-14fb3c4971ba con aportes informando ahora faltante=500.00
+A6 · [AP-CU28-09, NUEVA, AP-CU28-09, AP-CU28-09, AP-CU28-09, AP-CU28-09, AP-CU28-09, AP-CU28-09]
+
+Primera corrida (antes de quitar una asercion por marca de tiempo, invalida: la foto del SELECT precede a su retorno):
+  A2 ronda 14: leido=6000 (invariante OK) pero revertidoEn<leidoEn -> se quito esa asercion, el invariante es el VALOR leido
