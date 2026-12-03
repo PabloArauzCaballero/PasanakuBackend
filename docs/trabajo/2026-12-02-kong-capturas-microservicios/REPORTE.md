@@ -1,4 +1,4 @@
-> **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H1.S1.M7)
+> **AVANCE: 40 / 85 — 47,1 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H1.S1.M7)
 
 > **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4)
 
@@ -96,6 +96,7 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - **15:13 UTC:** EJEC-B7 subió las correcciones de la ronda 5. H3.S2.M6 falla cerrado: 23/23 variantes del simulador dan 404. H3.S4.M5: las 6 bajas dan 404 de `grupos` real (36/36). No dejó el comentario de cierre. El orquestador mergeó dev en B (`137e34591`, sin conflictos, lockfiles = dev, arregla el OSV) y lanzó REV-B5 (`trig_01Wx2V2P8ShbEappAEUR1o4w`). El MVP lanzó FLAKY-PII para sus tests con `doesNotContain` de números cortos; hasta que entre, un rojo de esos se re-corre y se anota como flaky del MVP.
 - **15:26 UTC:** se cumplió el gate de H4.S5.M6 (EJEC-7 entró a dev con #578). Se escribió su encargo en `sesiones/lote-I.md` y se lanzó EJEC-I6 (`trig_01SDkFkMKDzzaAHppiLbikcF`, 15:33); se avisó al MVP. A, D e I con la CI corriendo.
 - **15:45 UTC — error del orquestador:** el `git rm` de H1.S1.M7 borró 6 capturas que `nota_de_custodia_visible_test.dart` usa como golden. La búsqueda de referencias fue por nombre y el test arma la ruta en ejecución, así que no las vio. La CI del #571 dio 6 fallos en Flutter. Se restauraron las 6 (`831815329`) como golden-en-evidencia (excepción P-A1, deuda DT-A1). D (#572) quedó con la CI verde.
+- **15:44 UTC:** REV-B5 dio FAIL solo en H3.S2.M6. La falla cerrada del Dockerfile pasa. Fallan tres cosas: `/api/v1%2Fqr%2Fsimulador` da 500 (pasa por el `request-transformer` global); 6 variantes de recorrido de directorios (`..;`, `..%2F`) llegan al upstream; y el test del inventario de construcciones tiene 4 mutantes vivos. H3.S4.M5 pasó y queda HECHO. Se lanzó EJEC-B8 (`trig_01L1xQApuZDRuGFKxvruj2Xh`, 15:55).
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
