@@ -1,0 +1,109 @@
+# REV-D2 — Revisión ronda 2 del lote D (PR #572) — salidas literales recortadas
+# Revisor independiente (sesión de nube), 2026-12-03. Rama revisada: claude/kong-d-observabilidad @ bc59ca3cf.
+# Valores de entrada sintéticos; la contraseña de Grafana fue aleatoria de la sesión y no se pega.
+
+## (3) Alcance — base del lote = merge-base con origin/pablo/plataforma/kong-capturas-microservicios = f8ed5943f
+$ git diff --name-only f8ed5943...HEAD
+despliegue/observabilidad/compose.yml
+despliegue/observabilidad/grafana/aprovisionamiento/datasources/datasources.yml
+despliegue/observabilidad/loki.yml
+despliegue/observabilidad/otel-collector.yml
+despliegue/observabilidad/tempo.yml
+docs/Arquitectura/ADR-061 Debezium descartado.md
+docs/Arquitectura/ADR-062 Vault descartado por ahora.md
+docs/Arquitectura/ADR-063 mTLS y service mesh descartados por ahora.md
+docs/Arquitectura/_Arquitectura.md
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S2.M1.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S2.M2.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S2.M3.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.ADR-contador.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M1.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M2.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M3.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/REVISOR-D.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/D.md
+docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/lote-D.md
+docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/D.md
+docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/D.md
+planes/00 Plan maestro.md
+$ git diff 5287f2773 HEAD -- sesiones/lote-D.md   (copia de la ampliación del orquestador)
+0
+$ git diff f8ed5943...HEAD -- "planes/00 Plan maestro.md" | grep "^[-+]|"
+-| `docs/` — bóveda | **Completa**: 115 casos de uso, 341 entidades, 665 relaciones, 194 restricciones, 56 ADR |
++| `docs/` — bóveda | **Completa**: 115 casos de uso, 341 entidades, 665 relaciones, 194 restricciones, 59 ADR |
+$ git diff f8ed5943...HEAD -- docs/Arquitectura/_Arquitectura.md | grep -c "^+|"
+3
+$ git diff f8ed5943...HEAD -- "*Test*" "*test*" | wc -l
+0
+$ git diff --name-only --diff-filter=A f8ed5943...HEAD | grep -ciE "\.(png|jpe?g|webp|gif|webm|mp4)$"
+0
+
+## (3b) Contador de ADR — gate en D sola y simulación de merge con origin/claude/kong-b-gateway @ e9eba890f
+$ python3 scripts/verificar_boveda.py (rama D)
+          cifras vigentes: 115 casos de uso · 363 tablas · 341 entidades · 194 restricciones · 59 ADR
+
+TODO OK
+$ git merge origin/claude/kong-b-gateway (worktree desechable) -> CONFLICT en _Arquitectura.md y planes/00 Plan maestro.md (esperado)
+# resuelto: las 4 filas (059, 061, 062, 063) y "60 ADR"
+          cifras vigentes: 115 casos de uso · 363 tablas · 341 entidades · 194 restricciones · 60 ADR
+
+TODO OK
+exit=0
+# contraprueba: mismo merge con "59 ADR"
+  FALLA · ninguna cifra desfasada en los planes ['planes/00 Plan maestro.md: dice 59 ADR, son 60']
+1 FALLAS
+exit=1
+
+## (2) Conteo del ADR-063
+$ git ls-files | grep -iE "AutorizacionNegativa[A-Za-z]*Test\.java$"
+servicios/aportes/src/test/java/bo/aportaya/aportes/AutorizacionNegativaTest.java
+servicios/auditoria/src/test/java/bo/aportaya/auditoria/AutorizacionNegativaTest.java
+servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/web/AutorizacionNegativaWebTest.java
+servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosAutorizacionNegativaWebTest.java
+servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/web/AutorizacionNegativaWebTest.java
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/AutorizacionNegativaTest.java
+$ for s in servicios/*: git grep -l "isUnauthorized()" -- servicios/$s/src/test/* | wc -l
+aportes=10 auditoria=3 cumplimiento=6 entregas=3 erp=4 garantia=2 grupos=13 identidad=21 inversiones=0 notificaciones=4 nucleo-financiero=11 organizador=3 publicidad=1 tarifas=3 transparencia=3 
+con 401: 14 de 15
+$ grep -n "no tienen\|hoy en aportes" ADR-063
+0
+$ sed -n 86,95p ADR-063
+- El control continuo son las matrices de autorización negativa de cada suite. Contadas el 2026-12-03
+  (`git ls-files | grep -iE "AutorizacionNegativa[A-Za-z]*Test\.java$"`) son **6**:
+  - **3** con el nombre exacto `AutorizacionNegativaTest` — `servicios/aportes/…/AutorizacionNegativaTest.java`,
+    `servicios/auditoria/…/AutorizacionNegativaTest.java` y `servicios/nucleo-financiero/…/AutorizacionNegativaTest.java` —,
+    que prueban la pertenencia del recurso (nivel de objeto: otro usuario u otro grupo → falso);
+  - **3** web — `servicios/cumplimiento/…/web/AutorizacionNegativaWebTest.java`,
+    `servicios/notificaciones/…/web/AutorizacionNegativaWebTest.java` e
+    `servicios/identidad/…/web/UsuariosAutorizacionNegativaWebTest.java` —, que prueban 401 sin token y 403 con otro rol.
+  Además, 14 de los 15 servicios tienen al menos un test con `isUnauthorized()`
+  (`git grep -l "isUnauthorized()" -- 'servicios/*/src/test/*'`); el único sin ninguno es `inversiones`.
+
+## (5) Comentario de datasources.yml
+$ sed -n 4,7p despliegue/observabilidad/grafana/aprovisionamiento/datasources/datasources.yml
+# tracesToLogsV2 → Loki filtra los logs por el trace id de OTel. HOY ESE ENLACE NO DEVUELVE NADA: el
+# log de los servicios lleva `trazaId` (= X-Request-Id), no el trace id de OTel. Queda condicionado a
+# PED-D1 (sesiones/pedidos/D.md): cuando comun-web imprima el trace id en el log, el salto funciona.
+# Mientras tanto, la búsqueda por correlación es en Loki: {service_name="…"} |= "<trazaId>".
+
+## (4a) H5.S2.M1 — script de log de la evidencia (líneas 102-121 de H5.S2.M1.txt, literal), 3 corridas
+# Stack: worktree de origin/claude/kong-b-gateway @ e9eba890f + despliegue/observabilidad/ de la rama D encima;
+$ docker compose -f base.yml -f ../observabilidad/compose.yml --profile base --profile observabilidad up -d --wait --no-build postgres pgbouncer redis kafka otel-collector prometheus tempo loki grafana gateway
+exit=0 (gateway, tempo, loki, grafana, prometheus, kafka, postgres, pgbouncer, redis Healthy/Up). Imágenes de Docker Hub vía mirror.gcr.io (429), mismas etiquetas.
+stream: {'log_iostream': 'stdout', 'service_name': 'prueba-h5s2m1', 'trazaId': 'bc92505b-b50f-410e-8885-eaa1bdf85b4b'}
+resultados: 1 (intento 3)
+exit=0
+stream: {'log_iostream': 'stdout', 'service_name': 'prueba-h5s2m1', 'trazaId': 'fe9865e2-3311-417c-b88e-9deab61f22ad'}
+resultados: 1 (intento 3)
+exit=0
+stream: {'log_iostream': 'stdout', 'service_name': 'prueba-h5s2m1', 'trazaId': 'd2162c40-60ee-401c-bc22-143c7fd10a66'}
+resultados: 1 (intento 3)
+exit=0
+uid/tempo: {"message":"Data source is working","status":"OK"}
+uid/loki: {"message":"Data source successfully connected.","status":"OK"}
+uid/prometheus: {"details":{"application":"Prometheus","features":{"rulerApiEnabled":false}},"message":"Successfully queried the Prometh
+
+## (4b) H5.S3.M1 — OutboxE2ETest sobre el ADR-061 vigente (estado: aceptada)
+$ ./gradlew --no-daemon -q :plataforma:comun-mensajeria:e2eTest --tests 'bo.aportaya.plataforma.mensajeria.OutboxE2ETest'
+exit=0
+<testsuite name="bo.aportaya.plataforma.mensajeria.OutboxE2ETest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:03:48.668Z" time="18.982">
