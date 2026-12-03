@@ -60,12 +60,17 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 
 ## Desvíos del plan
 
+- **2026-12-03 04:29 UTC, relanzamiento:** el revisor A quedó cortado por el límite de uso de 5 horas (03:04 UTC) sin escribir su veredicto. El revisor C dio FAIL (F1–F4). Se lanzaron REV-A2 (`trig_018FtFAW4e1S6CnyFhbBvG8b`), EJEC-C2 (`trig_01HqhEoe6akkaEfFqArWN2ik`), EJEC-B2 (`trig_01D9irEFWCrdxfqZUm7Douyw`) y REV-D (`trig_01HLQNHa7xQSgKeHEoou3sui`). **El alcance del lote B se amplió** a sus pedidos P-B1, P-B6, P-B7 y PED-D3, para que el lote cierre entero sin esperar a otros dueños. P-B3 y P-B4 pasan al MVP (EJEC-12 ya toca `Traza` y logback).
+- El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
+
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
 
 - El ejecutor ya no edita el `PLAN.md` (estado en `sesiones/entregas/<lote>.md`) y no pushea al espejo; el espejo lo sincroniza el orquestador. Motivo: cuatro ramas editando el mismo archivo chocan, y no está verificado que las sesiones de nube tengan permiso de escritura sobre PasanakuFrontend.
 - Las ramas de los lotes salen de esta rama, no de `origin/dev`, para que tengan el plan y los prompts.
 
 ## Riesgos residuales
+
+- **Elevar la debida diligencia no cambia los topes de la billetera** (hallazgo del revisor del lote C, F2): `nucleo_financiero.cuenta_billetera.nivel_debida_diligencia` se escribe fijo en `SIMPLIFICADA` al abrir la cuenta y ningún consumidor escucha `diligencia_elevada`. Afecta a `kyc` (H4.S3); decisión de Pablo.
 
 - **La entrega automática nunca se dispara**: `aportes` no publica `periodo_recaudado` (confirmado por el MVP en `origin/dev`), así que hoy la entrega sale por la mesa del operador. Además, una reversa no retracta ese evento. Es del MVP; acá queda como riesgo hasta que lo cierren.
 

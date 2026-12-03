@@ -6,7 +6,7 @@ Fuente: `inventario/propuesta.md` de la rama `claude/kong-c-inventario` (PR #570
 | Separación aprobada | Veredicto del lote C | Contraste | Resultado |
 |---|---|---|---|
 | `kyc` (de `identidad`) | **Propone `kyc`** (C1), criterios 98.7 (a)+(b)+(c), y unificar lo que hoy está partido entre `identidad` y `cumplimiento`. Lo ubica último en su lista: riesgo alto, después del MVP y de las correcciones 1, 2 y 4 | **Confirma** | Sigue, con el orden que propone C |
-| `pagos` (de `aportes`) | **No conviene** (C4): obligación y pago se escriben en la misma transacción; separarlos vuelve saga una operación de dinero. El ingreso de webhooks ya está en una biblioteca común (ADR-058 RM-04). `qr_cobro`, `orden_cobro`, `intento_pago` y `extracto_bancario` no se usan en `main` | **Contradice** | Vuelve a Pablo (regla de H4) |
+| `pagos` (de `aportes`) | **No conviene** (C4): obligación y pago se escriben en la misma transacción; separarlos vuelve saga una operación de dinero. ~~El ingreso de webhooks ya está en una biblioteca común (ADR-058 RM-04).~~ **Corrección (2026-12-03, revisor del lote C, F1):** ADR-058 lo *pide*, pero no existe: `plataforma/comun-web` tiene 0 archivos con «webhook»; el webhook vive en `servicios/aportes`. La conclusión sigue en pie por la transacción única, no por la biblioteca. `qr_cobro`, `orden_cobro`, `intento_pago` y `extracto_bancario` no se usan en `main` | **Contradice** | Vuelve a Pablo (regla de H4) |
 
 ## Verificación propia del orquestador
 
