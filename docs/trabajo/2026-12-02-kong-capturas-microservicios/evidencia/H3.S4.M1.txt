@@ -1,0 +1,43 @@
+# H3.S4.M1 — Kong en compose/base.yml y docker-compose.coolify.yml (2026-12-03T02:41:57Z)
+
+## A. despliegue/compose/base.yml (archivo del lote, cambiado)
+$ docker compose -f despliegue/compose/base.yml --profile base config -q ; echo exit=$?
+exit=0
+$ docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml -f despliegue/kong/replicas.yml --profile todo config -q ; echo exit=$?
+exit=0
+$ docker compose -f despliegue/compose/base.yml --profile base ps gateway
+aportaya-gateway aportaya/kong:local Up 6 minutes (healthy) 8000-8001/tcp, 8443-8444/tcp, 0.0.0.0:80->8080/tcp
+$ curl -s -i http://localhost/api/v1/version   (puerto 80 publicado -> Kong 8080)
+HTTP/1.1 200 OK
+X-RateLimit-Remaining-Second: 99
+X-RateLimit-Limit-Second: 100
+X-Request-Id: ca1be039-a5b0-428e-9281-7097c49a213b
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Cache-Control: no-store
+{"servicio":"gateway","estado":"en linea"}
+$ curl -s -i http://localhost/actuator/health   (N-09: fuera de /api/v1 no hay route)
+HTTP/1.1 404 Not Found
+{
+  "message":"no Route matched with those values",
+
+## B. docker-compose.coolify.yml — GENERADO por scripts/generar_compose.py (no es de este lote)
+# CI exige que el archivo coincida con el generador (.github/workflows/ci.yml:194-196: generar_compose.py --coolify
+# + git diff --exit-code). Editarlo a mano rompe CI. El cambio va como pedido P-B1 con su parche:
+#   sesiones/pedidos/P-B1-generar_compose.patch
+# Verificación CONTRA EL DOBLE (regla 65): copia del repo en el scratchpad con el parche aplicado.
+$ (copia) python3 scripts/generar_compose.py --coolify && docker compose -f docker-compose.coolify.yml config -q ; echo exit=$?
+exit=0
+### Correcto: el servicio gateway de ESE compose, arriba (se baja el de base.yml para no duplicar el alias 'gateway')
+ Container aportaya-coolify-prueba-gateway-1 Healthy 
+$ (red aportaya-interna) wget -S http://gateway:8080/api/v1/version
+  HTTP/1.1 200 OK
+{"servicio":"gateway","estado":"en linea"}
+$ (red aportaya-interna) GET /api/v1/permisos con token válido / sin token
+200
+wget: server returned error: HTTP/1.1 401 Unauthorized
+### Límite/inválido: sin APORTAYA_CORS_ORIGENES en production -> no arranca
+[aportaya-kong] sin origenes de CORS en el entorno 'production': falta APORTAYA_CORS_ORIGENES
+estado=restarting restarts=6
+(se volvió a levantar el gateway de base.yml: healthy)
