@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import static bo.aportaya.identidad.dominio.ReglasDeRolPersonalizado.*;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.ReglasDeRolPersonalizado;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
@@ -92,7 +93,7 @@ public class CU135GobernarRoles {
     @Transactional
     public Resultado crear(PedidoDeCreacion p, ContextoSesion ctx) {
         ReglasDeGobiernoDeRoles.validarForma(p.codigo(), p.nombre(), p.descripcion(), p.permisos(), p.motivo());
-        reglas.exigirStepUp(ctx, p.evidencia());
+        reglas.exigirStepUp(ctx, p.evidencia(), ActoDeGobierno.CREAR_ROL, null);
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             if (roles.existeCodigo(dsl, p.codigo())) {
@@ -135,7 +136,7 @@ public class CU135GobernarRoles {
     @Transactional
     public Resultado editar(UUID rolId, PedidoDeEdicion p, ContextoSesion ctx) {
         ReglasDeGobiernoDeRoles.validarForma("ROL_EXISTENTE", p.nombre(), p.descripcion(), p.permisos(), p.motivo());
-        reglas.exigirStepUp(ctx, p.evidencia());
+        reglas.exigirStepUp(ctx, p.evidencia(), ActoDeGobierno.EDITAR_ROL, rolId);
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             FilaDeRol rol = reglas.editable(dsl, rolId);
@@ -182,7 +183,7 @@ public class CU135GobernarRoles {
         if (!motivoValido(motivo)) {
             throw new ErrorDeNegocio(MOTIVO_REQUERIDO, "Escribi el motivo (hasta 160 caracteres).");
         }
-        reglas.exigirStepUp(ctx, evidencia);
+        reglas.exigirStepUp(ctx, evidencia, ActoDeGobierno.RETIRAR_ROL, rolId);
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             FilaDeRol rol = reglas.editable(dsl, rolId);
@@ -212,7 +213,7 @@ public class CU135GobernarRoles {
         if (!motivoValido(motivo)) {
             throw new ErrorDeNegocio(MOTIVO_REQUERIDO, "Escribi el motivo (hasta 160 caracteres).");
         }
-        reglas.exigirStepUp(ctx, evidencia);
+        reglas.exigirStepUp(ctx, evidencia, ActoDeGobierno.APROBAR_SOLICITUD_DE_ROL, solicitudId);
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             FilaDeSolicitud fila = reglas.pendiente(dsl, solicitudId, ctx);
@@ -260,7 +261,7 @@ public class CU135GobernarRoles {
         if (!motivoValido(motivo)) {
             throw new ErrorDeNegocio(MOTIVO_REQUERIDO, "Escribi el motivo (hasta 160 caracteres).");
         }
-        reglas.exigirStepUp(ctx, evidencia);
+        reglas.exigirStepUp(ctx, evidencia, ActoDeGobierno.RECHAZAR_SOLICITUD_DE_ROL, solicitudId);
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             FilaDeSolicitud fila = reglas.pendiente(dsl, solicitudId, ctx);

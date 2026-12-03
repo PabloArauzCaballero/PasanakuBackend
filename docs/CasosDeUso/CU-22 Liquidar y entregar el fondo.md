@@ -140,7 +140,7 @@ Un código retirado queda retirado: no se reusa.
 
 ## Restricciones aplicables
 
-`R-GRP-01` · `R-GRP-02` · `R-DES-03` · `R-DES-04` · `R-DES-05` · `R-DES-06`
+`R-GRP-01` · `R-GRP-02` · `R-DES-03` · `R-DES-04` · `R-DES-05` · `R-DES-06` · `R-DES-09`
 
 - `R-GRP-01` · **una entrega por turno**: dos entregas del mismo turno es pagar dos veces el mismo premio.
 - `R-GRP-02` · **el neto es la bolsa menos las deducciones, y nunca negativo** (`ck_entrega_neto`,

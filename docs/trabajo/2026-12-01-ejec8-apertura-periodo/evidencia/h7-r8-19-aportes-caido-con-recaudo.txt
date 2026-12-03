@@ -1,0 +1,6 @@
+## R8-19 en runtime: aportes apagado (docker stop) durante una vuelta de la reconciliacion
+[03:57:12] docker stop aportaya-aportes
+2026-12-02 03:57:45.015 [scheduling-33] WARN  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=bc28a8e8-c412-4585-b166-3d6d14ceddee cu= usr=] - R8-18 · reconciliacion de cuotas en ERROR: 9 revisados, 0 sin cuotas, 0 re-avisados, 9 sin respuesta de a
+[03:58:02] docker start aportaya-aportes
+aportes: healthy
+2026-12-02 03:58:45.320 [scheduling-35] INFO  b.a.g.t.ReconciliacionDeCuotasDePeriodos [app=grupos traza=4c0b213c-c79c-4445-b71b-9f53882c8121 cu= usr=] - R8-18 · reconciliacion de cuotas OK: 9 revisados, 0 sin cuotas, 0 re-avisados, 0 sin respuesta de aportes

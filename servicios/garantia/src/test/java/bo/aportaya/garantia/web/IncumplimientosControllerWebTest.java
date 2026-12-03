@@ -35,9 +35,10 @@ import org.springframework.test.web.servlet.MockMvc;
  * afectado <b>descarga</b>, otro resuelve, y recién después vienen la cobertura y la
  * restricción. Lo que la capa web fija de ese patrón:
  *
- * <p><b>Presentar el descargo es del PARTICIPANTE, resolverlo es del organizador.</b> Si
- * el mismo permiso sirviera para los dos, quien declara el incumplimiento podría
- * escribir el descargo y rechazarlo — que es el patrón sin debido proceso.
+ * <p><b>Presentar el descargo es del PARTICIPANTE, resolverlo es de CUMPLIMIENTO</b> (P-12, decisión de Pablo del
+ * 2026-12-02: {@code INCUMPLIMIENTO_RESOLVER} desde el backoffice). Si el mismo permiso sirviera para los dos, o si
+ * resolviera el organizador que declaró, quien declara el incumplimiento podría escribir el descargo y rechazarlo —
+ * que es el patrón sin debido proceso.
  *
  * <p><b>La declaración devuelve hasta cuándo se puede descargar.</b> Un plazo que el
  * afectado no ve es un plazo que se le vence sin enterarse.
@@ -182,7 +183,7 @@ class IncumplimientosControllerWebTest {
         }
 
         @Test
-        @DisplayName("CU-25 · RESOLVER el descargo es de quien administra, no del que lo presentó")
+        @DisplayName("CU-25 · RESOLVER el descargo no es del que lo presentó")
         void elParticipanteNoResuelveSuPropioDescargo() throws Exception {
             mvc.perform(post("/incumplimientos/{id}/descargo/resolucion", EXPEDIENTE)
                             .with(Sesiones.como("PARTICIPANTE"))
@@ -200,7 +201,7 @@ class IncumplimientosControllerWebTest {
                             DESCARGO, "ACEPTADO", "CERRADO_SIN_SANCION"));
 
             mvc.perform(post("/incumplimientos/{id}/descargo/resolucion", EXPEDIENTE)
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("BACKOFFICE", "INCUMPLIMIENTO_RESOLVER"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"aceptado\":true,\"resolucion\":\"El comprobante coincide\"}"))
                     .andExpect(status().isOk())

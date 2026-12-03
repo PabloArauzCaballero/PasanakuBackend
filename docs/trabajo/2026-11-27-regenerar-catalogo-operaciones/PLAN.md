@@ -20,6 +20,6 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | Investigar por qué el diff es grande | causa demostrada | `evidencia/analisis-del-diff.txt` | HECHO |
-| H1.M2 | Regenerar con el generador (sin ediciones) | determinista, copias iguales | `cmp` | HECHO |
-| H1.M3 | Push, PR contra `dev`, CI verde (frontend incluido), aviso | PR verde | checks del PR | A MEDIAS |
+| H1.S1.M1 | Investigar por qué el diff es grande | causa demostrada | `evidencia/analisis-del-diff.txt` | HECHO |
+| H1.S1.M2 | Regenerar con el generador (sin ediciones) | determinista, copias iguales | `cmp` | HECHO |
+| H1.S1.M3 | Push, PR contra `dev`, CI verde (frontend incluido), aviso | PR verde | checks del PR | HECHO |

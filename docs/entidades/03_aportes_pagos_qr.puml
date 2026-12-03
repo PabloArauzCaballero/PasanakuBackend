@@ -1027,6 +1027,7 @@ entity "cierre_diario" as cierre {
   total_recaudado : DECIMAL(16,2)
   total_conciliado : DECIMAL(16,2)
   total_excepciones : DECIMAL(16,2)
+  moneda : CHAR(3) <<NULL>>
   cantidad_pagos : INTEGER
   cuadrado : BOOLEAN
   # cerrado_por : UUID <<FK>>

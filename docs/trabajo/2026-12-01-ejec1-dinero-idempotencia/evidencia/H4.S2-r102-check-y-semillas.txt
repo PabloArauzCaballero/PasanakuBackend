@@ -1,0 +1,91 @@
+# H4.S2 · R1-02 · base limpia "semillas" en postgres:16 (5433)
+$ psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # aplicar.sql
+exit=0
+psql:sql/15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+$ psql -v ON_ERROR_STOP=1 -q -f sql/60_semillas/sembrar.sql   # sembrar minimos 1a
+exit=0
+$ psql -v ON_ERROR_STOP=1 -q -f sql/60_semillas/sembrar.sql   # sembrar minimos 2a
+exit=0
+$ psql -v ON_ERROR_STOP=1 -q -f sql/61_dev/sembrar_dev.sql   # sembrar dev 1a
+exit=0
+$ psql -v ON_ERROR_STOP=1 -q -f sql/61_dev/sembrar_dev.sql   # sembrar dev 2a
+exit=0
+$ psql -v ON_ERROR_STOP=1 -q -f sql/62_volumen/sembrar_volumen.sql   # sembrar volumen 1a
+exit=0
+$ psql -v ON_ERROR_STOP=1 -q -f sql/62_volumen/sembrar_volumen.sql   # sembrar volumen 2a
+exit=0
+
+$ filas por tabla: total, con clave, sin clave, claves duplicadas
+         t         | total | con_clave | sin_clave | dup 
+-------------------+-------+-----------+-----------+-----
+ deduccion_entrega |    13 |        13 |         0 |   0
+ movimiento_fondo  |    91 |        91 |         0 |   0
+(2 rows)
+
+$ restricciones nuevas (convalidated = f: NOT VALID)
+      conrelid       |           conname            | convalidated 
+---------------------+------------------------------+--------------
+ abono_recuperacion  | ck_abono_recuperacion_clave  | f
+ deduccion_entrega   | ck_deduccion_entrega_clave   | f
+ devolucion_comision | ck_devolucion_comision_clave | f
+ movimiento_fondo    | ck_movimiento_fondo_clave    | f
+(4 rows)
+
+
+$ psql -d semillas -f sinclave.sql
+\set VERBOSITY terse
+BEGIN; SET LOCAL ROLE svc_garantia;
+INSERT INTO garantia.movimiento_fondo (fondo_id, tipo, monto, saldo_resultante, referencia_tipo, referencia_id, descripcion, fecha)
+SELECT id, 'RECARGO_MORA', 1.00, 1.00, 'TRANSACCION_BILLETERA', gen_random_uuid(), 'sin clave', now() FROM garantia.fondo_garantia LIMIT 1;
+ROLLBACK;
+BEGIN; SET LOCAL ROLE svc_garantia;
+INSERT INTO garantia.movimiento_fondo (fondo_id, tipo, monto, saldo_resultante, referencia_tipo, referencia_id, descripcion, fecha, clave_idempotencia)
+SELECT id, 'RECARGO_MORA', 1.00, 1.00, 'TRANSACCION_BILLETERA', gen_random_uuid(), 'con clave', now(), 'prueba-r102' FROM garantia.fondo_garantia LIMIT 1;
+ROLLBACK;
+BEGIN; SET LOCAL session_replication_role = replica;
+INSERT INTO tarifas.devolucion_comision (devengo_id, autorizada_por, motivo, detalle, monto_devuelto, forma, estado) VALUES (gen_random_uuid(), gen_random_uuid(), 'RECLAMO_PROCEDENTE', 'x', 1.00, 'ABONO_BILLETERA', 'EJECUTADA');
+ROLLBACK;
+BEGIN; SET LOCAL session_replication_role = replica;
+INSERT INTO entregas.deduccion_entrega (entrega_id, tipo, descripcion, monto) VALUES (gen_random_uuid(), 'COSTO_TRANSFERENCIA', 'x', 1.00);
+ROLLBACK;
+BEGIN; SET LOCAL session_replication_role = replica;
+INSERT INTO garantia.abono_recuperacion (deuda_id, monto, origen, aplicado_a_capital, aplicado_a_recargos, saldo_resultante, fecha) VALUES (gen_random_uuid(), 1.00, 'PAGO_VOLUNTARIO', 1.00, 0, 0, now());
+ROLLBACK;
+BEGIN;
+ALTER TABLE garantia.movimiento_fondo VALIDATE CONSTRAINT ck_movimiento_fondo_clave;
+ALTER TABLE entregas.deduccion_entrega VALIDATE CONSTRAINT ck_deduccion_entrega_clave;
+SELECT conname, convalidated FROM pg_constraint WHERE conname IN ('ck_movimiento_fondo_clave','ck_deduccion_entrega_clave');
+ROLLBACK;
+--- salida ---
+BEGIN
+SET
+psql:/tmp/claude-0/sinclave.sql:5: ERROR:  new row for relation "movimiento_fondo" violates check constraint "ck_movimiento_fondo_clave"
+ROLLBACK
+BEGIN
+SET
+INSERT 0 1
+ROLLBACK
+BEGIN
+SET
+psql:/tmp/claude-0/sinclave.sql:14: ERROR:  new row for relation "devolucion_comision" violates check constraint "ck_devolucion_comision_clave"
+ROLLBACK
+BEGIN
+SET
+psql:/tmp/claude-0/sinclave.sql:17: ERROR:  new row for relation "deduccion_entrega" violates check constraint "ck_deduccion_entrega_clave"
+ROLLBACK
+BEGIN
+SET
+psql:/tmp/claude-0/sinclave.sql:20: ERROR:  new row for relation "abono_recuperacion" violates check constraint "ck_abono_recuperacion_clave"
+ROLLBACK
+BEGIN
+ALTER TABLE
+ALTER TABLE
+          conname           | convalidated 
+----------------------------+--------------
+ ck_deduccion_entrega_clave | t
+ ck_movimiento_fondo_clave  | t
+(2 rows)
+
+ROLLBACK

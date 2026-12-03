@@ -1,0 +1,25 @@
+# Re-aplicación tras ATQ-7 (snapshot_reputacion en lectura_por_titular)
+$ psql -d pasanaku -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # corrida 1
+EXIT=0
+$ psql -d pasanaku -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # corrida 2
+EXIT=0
+pasanaku: pol_snapshot_reputacion_titular USING(((usuario_id = aportes.fn_seg_usuario_actual()) OR aportes.fn_seg_rol_privilegiado() OR aportes.fn_seg_es_sistema())) CHECK((aportes.fn_seg_rol_privilegiado() OR aportes.fn_seg_es_sistema()))
+pasanaku: GRANT DELETE svc_*=5
+$ psql -d pasanaku_nueva -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # corrida 1
+EXIT=0
+$ psql -d pasanaku_nueva -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # corrida 2
+EXIT=0
+pasanaku_nueva: pol_snapshot_reputacion_titular USING(((usuario_id = aportes.fn_seg_usuario_actual()) OR aportes.fn_seg_rol_privilegiado() OR aportes.fn_seg_es_sistema())) CHECK((aportes.fn_seg_rol_privilegiado() OR aportes.fn_seg_es_sistema()))
+pasanaku_nueva: GRANT DELETE svc_*=5
+
+# deriva: dos regeneraciones, misma huella de sql/
+EXIT=0 huella=65d55411ddb669f6
+EXIT=0 huella=65d55411ddb669f6
+ M sql/40_reglas/restricciones.sql
+
+$ python3 scripts/verificar_boveda.py
+TODO OK
+EXIT=0
+$ python3 scripts/verificar_seguridad.py
+TODO OK · 7 aviso(s)
+EXIT=0

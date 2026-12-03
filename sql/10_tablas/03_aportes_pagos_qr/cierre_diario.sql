@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.cierre_diario (
   total_recaudado                    NUMERIC(16,2) DEFAULT 0 NOT NULL,
   total_conciliado                   NUMERIC(16,2) DEFAULT 0 NOT NULL,
   total_excepciones                  NUMERIC(16,2) DEFAULT 0 NOT NULL,
+  moneda                             CHAR(3),
   cantidad_pagos                     INTEGER DEFAULT 0 NOT NULL,
   cuadrado                           BOOLEAN DEFAULT FALSE NOT NULL,
   cerrado_por                        UUID NOT NULL,

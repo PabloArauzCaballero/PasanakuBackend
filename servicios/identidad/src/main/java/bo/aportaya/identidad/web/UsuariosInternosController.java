@@ -14,7 +14,9 @@ import bo.aportaya.identidad.web.generado.modelo.EntradaNombresDeUsuariosInterno
 import bo.aportaya.identidad.web.generado.modelo.NombreDeUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoResumen;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -27,6 +29,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class UsuariosInternosController extends RutasDeAccesos {
+
+    /** AP-CU08-16: el reemplazo deprecado de roles (PUT .../roles) fue retirado (R2-01). */
+    static final CodigoError OPERACION_RETIRADA = CodigoError.de(8, 16);
 
     private final GestionarUsuariosInternos casoDeUso;
     private final ListarUsuariosInternos listado;
@@ -85,15 +90,22 @@ public class UsuariosInternosController extends RutasDeAccesos {
         return ResponseEntity.ok(casoDeUso.actualizar(id, entrada, ctx));
     }
 
-    /** DEPRECADO (GU-05): reemplazado por {@code RutasDeAccesos}; compatible mientras el backoffice migra. */
+    /**
+     * RETIRADA (EJEC2 R2-01, 2026-12-02): el reemplazo deprecado de GU-05 asignaba y quitaba roles de otro operador SIN
+     * step-up, y ningun cliente lo llama (docs/trabajo/2026-12-01-ejec2-seguridad-rls/evidencia/b05-llamadores.txt).
+     * Responde 410 AP-CU08-16 sin efecto (regla 98.1.3) hasta el retiro completo del contrato, que exige regenerar los
+     * catalogos de operaciones. El permiso se sigue exigiendo para no contarle a un anonimo que existio. Las rutas
+     * vigentes son asignarRolDeOperador y revocarAsignacionDeRol, con step-up.
+     */
     @Deprecated
     @Override
     @Permiso("USUARIOS_INTERNOS_GESTIONAR")
     @PermisoAlternativo("ACCESOS_ADMINISTRAR")
     public ResponseEntity<UsuarioInternoDetalle> asignarRolesUsuarioInterno(
             UUID id, EntradaAsignarRolesUsuarioInterno entrada) {
-        ContextoSesion ctx = sesion.actual();
-        return ResponseEntity.ok(casoDeUso.asignarRoles(id, entrada, ctx));
+        throw new OperacionRetirada(
+                OPERACION_RETIRADA,
+                "Esta operacion se retiro: asigna o revoca cada rol por separado, con tu segundo factor.");
     }
 
     @Override

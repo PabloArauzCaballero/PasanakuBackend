@@ -138,6 +138,15 @@ Y no se crea ninguna declaracion_pep
 Dado un beneficiario_final declarado que es PEP extranjero
 Cuando se guarda la estructura de control
 Entonces la debida_diligencia del titular queda en REFORZADA
+
+Dado un usuario con beneficiarios finales ya declarados
+Cuando vuelve a declarar su estructura de control
+Entonces los beneficiarios anteriores quedan sustituidos y se conservan
+Y solo los nuevos quedan vigentes
+
+Dado un beneficiario_final ya sustituido
+Cuando alguien intenta modificarlo o borrarlo
+Entonces la base lo rechaza y la fila se conserva
 ```
 
 ## Ver también

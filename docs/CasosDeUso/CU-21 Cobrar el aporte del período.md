@@ -39,6 +39,13 @@ normas: [ASFI conciliación y contabilidad, UIF]
    OCUPADOS, importe de cada uno, turno y fechas del reglamento; permiso `ADMIN_PLATAFORMA`, cuyo token viaja en la
    llamada; un periodo inexistente responde `AP-CU21-08`). `aportes` lo consume con tiempo máximo y *circuit breaker*, y
    si no contesta rechaza (flujo alternativo 1a).
+   **Disparo automático (B-15):** `grupos` abre cada período (el 1 al iniciar el grupo; los siguientes el día de su
+   `fecha_inicio`) y en la misma transacción publica el aviso `grupos.periodo_abierto` con ese mismo calendario; al recibirlo,
+   `aportes` genera las obligaciones con las mismas reglas, sin que operaciones las pida. Si el aviso no se llegó a procesar
+   (por ejemplo, `aportes` o su base estuvieron caídos, o el broker ya no lo retiene), la **reconciliación de cuotas** de
+   `grupos` lo detecta cada hora contra la fuente de verdad: por cada período `ABIERTO` le pregunta a `aportes` si ya tiene
+   obligaciones y, si no tiene, vuelve a publicar el aviso; `aportes` las genera una sola vez. La cantidad de períodos
+   abiertos sin obligaciones queda a la vista para alertar.
 2. El participante elige medio de pago:
    - **saldo** → [[CU-12 Transferir saldo entre billeteras]] hacia la cuenta del grupo;
    - **QR / pasarela** → se emite [[orden_cobro]] con `clave_idempotencia` y
@@ -269,6 +276,32 @@ Entonces se rechaza entero: ningún cupo queda con obligación
 Dado un evento cuyo período no es el 1
 Cuando se procesa
 Entonces se rechaza: el inicio del grupo abre la cuota 1 y ninguna otra
+
+Dado un período que se abre con tres cupos ocupados
+Cuando aportes recibe el aviso de apertura del período
+Entonces cada cupo tiene su obligación del período PENDIENTE por el aporte pactado
+Y se avisa una sola vez que las obligaciones se generaron
+
+Dado un aviso de apertura que llega dos veces
+Cuando se procesa el segundo
+Entonces no se crea ninguna obligación nueva ni se repite el aviso de generación
+
+Dado un período cuyas obligaciones ya existen, aunque las haya creado otro camino
+Cuando llega otro aviso de apertura del mismo período
+Entonces no se crea ninguna obligación nueva ni se repite el aviso de generación
+
+Dado un aviso de apertura de un período que no está abierto
+Cuando se procesa
+Entonces se rechaza por PERIODO_CERRADO sin crear obligaciones ni darlo por procesado
+
+Dado un aviso de apertura sin cupos
+Cuando se procesa
+Entonces se rechaza sin crear obligaciones ni darlo por procesado
+
+Dado un período con tres obligaciones vigentes y otro sin ninguna
+Cuando grupos pregunta cuántas cuotas tiene cada período
+Entonces recibe tres y cero, sin datos de personas ni importes
+
 ```
 
 ## Ver también
