@@ -1,0 +1,264 @@
+REV-12 · pasada sobre EJEC-12i · I2 · prueba TEMPORAL de la revisora para intentar romper R12-22 (no commiteada en la rama revisada; worktree aparte /tmp/claude-0/rev12w @ 75a5d4429, borrada al cerrar)
+Datos sinteticos (UUID aleatorios, @ejemplo.invalid, 'Pasanaku sintetico'). PostgreSQL 16 real, rol svc_notificaciones (comoRolReal), catalogo real (sql/60_semillas).
+Concurrencia: 2 hilos con CyclicBarrier, cada uno con su conexion y su transaccion (DriverManagerDataSource), 15 rondas alternando mismo event_id / otro event_id del mismo hecho.
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CURev12iRompeD16Test*" --rerun-tasks -i
+--- 1.a corrida: 4/5; sorteoYEntregaUnSoloExterno rojo por MI asercion (esperaba PUSH): SORTEO_REALIZADO sale por CORREO porque no existe plantilla SORTEO_REALIZADO_PUSH (-> R12-26). Asercion cambiada a 'un solo externo'; ENTREGA_ACREDITADA tiene cadena CORREO>PUSH -> se espera CORREO.
+--- 2.a corrida:
+REV12I recordatorio_antes_lote externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I recordatorio_push_fallido externos=[CORREO, PUSH] estados=[CORREO=EN_COLA, IN_APP=EN_COLA, PUSH=FALLIDA] bandeja=1 canal_bandeja=IN_APP
+REV12I push_entregado externos=[PUSH] estados=[CORREO=SUPRIMIDA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I push_entregado_republicado externos=[PUSH] estados=[CORREO=SUPRIMIDA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#0(otro event_id) res=AVISADO/AVISADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#1(mismo event_id) res=YA_PROCESADO/AVISADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#2(otro event_id) res=AVISADO/AVISADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#3(mismo event_id) res=YA_PROCESADO/AVISADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#4(otro event_id) res=AVISADO/AVISADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#5(mismo event_id) res=AVISADO/YA_PROCESADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#6(otro event_id) res=AVISADO/AVISADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#7(mismo event_id) res=YA_PROCESADO/AVISADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#8(otro event_id) res=AVISADO/AVISADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#9(mismo event_id) res=AVISADO/YA_PROCESADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#10(otro event_id) res=AVISADO/AVISADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#11(mismo event_id) res=AVISADO/YA_PROCESADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#12(otro event_id) res=AVISADO/AVISADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#13(mismo event_id) res=AVISADO/YA_PROCESADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia#14(otro event_id) res=AVISADO/AVISADO externos=[PUSH] estados=[CORREO=CREADA, IN_APP=EN_COLA, PUSH=EN_COLA] bandeja=1 canal_bandeja=IN_APP
+REV12I concurrencia buenos=15/15 fallas=[]
+REV12I ambos_fallan externos=[CORREO, PUSH] estados=[CORREO=FALLIDA, IN_APP=EN_COLA, PUSH=FALLIDA] bandeja=1 canal_bandeja=IN_APP
+REV12I sorteo externos=[CORREO] estados=[CORREO=EN_COLA, IN_APP=EN_COLA, PUSH=SUPRIMIDA] bandeja=1 canal_bandeja=IN_APP
+REV12I entrega externos=[CORREO] estados=[CORREO=EN_COLA, IN_APP=EN_COLA, PUSH=CREADA] bandeja=1 canal_bandeja=IN_APP
+BUILD SUCCESSFUL in 31s
+exit=0
+
+--- fuente de la prueba temporal ---
+package bo.aportaya.notificaciones;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.DesembolsoAcreditado;
+import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.GrupoIniciado;
+import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.Resultado;
+import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.SorteoRevelado;
+import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.EntradaLote;
+import bo.aportaya.notificaciones.dominio.puertos.AportesParaAvisos.Obligacion;
+import bo.aportaya.notificaciones.dominio.puertos.EntregasParaAvisos.Entrega;
+import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos.Grupo;
+import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos.Integrante;
+import bo.aportaya.notificaciones.dominio.puertos.SaldoDelMayor.Saldo;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** REV-12 pasada sobre EJEC-12i: prueba TEMPORAL de la revisora (no se commitea en la rama revisada). Datos sinteticos. */
+class CURev12iRompeD16Test extends BaseDeAvisosConsultados {
+
+    private static final LocalDate HOY = LocalDate.parse("2026-12-10");
+
+    @BeforeEach
+    void limpiarAdaptador() {
+        adaptador.reiniciar();
+    }
+
+    private void ambos(UUID u) {
+        fixtura.canalVerificado(u, "CORREO", "sintetico-" + u.toString().substring(0, 6) + "@ejemplo.invalid");
+        fixtura.canalVerificado(u, "PUSH", "token-push-sintetico-" + u.toString().substring(0, 6));
+    }
+
+    private void proveedores() {
+        fixtura.proveedor("R12I_PUSH", "PUSH", 1, BigDecimal.ZERO, 100, true);
+        fixtura.proveedor("R12I_CORREO", "CORREO", 1, new BigDecimal("0.0200"), 100, true);
+    }
+
+    private List<String> externos(UUID u) {
+        return dslFixtura.fetch("""
+                SELECT e.canal FROM notificaciones.envio_notificacion e
+                  JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
+                 WHERE n.usuario_id = ? AND e.canal <> 'IN_APP' ORDER BY e.canal""", u).getValues(0, String.class);
+    }
+
+    private List<String> estados(UUID u) {
+        return dslFixtura.fetch("""
+                SELECT (contexto->>'canal') || '=' || estado FROM notificaciones.notificacion
+                 WHERE usuario_id = ? ORDER BY clave_deduplicacion""", u).getValues(0, String.class);
+    }
+
+    private int bandeja(UUID u) {
+        return contar("SELECT count(*)::int FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", u);
+    }
+
+    private String canalBandeja(UUID u) {
+        return String.valueOf(dslFixtura.fetchValue("""
+                SELECT string_agg(n.contexto->>'canal', ',') FROM notificaciones.bandeja_entrada b
+                  JOIN notificaciones.notificacion n ON n.id = b.notificacion_id WHERE b.usuario_id = ?""", u));
+    }
+
+    private void log(String caso, UUID u) {
+        System.out.println("REV12I " + caso + " externos=" + externos(u) + " estados=" + estados(u)
+                + " bandeja=" + bandeja(u) + " canal_bandeja=" + canalBandeja(u));
+    }
+
+    private void lotes() {
+        for (Object cat : dslFixtura.fetch("SELECT DISTINCT categoria::text FROM notificaciones.evento_notificable").getValues(0)) {
+            loteCU.ejecutar(new EntradaLote(String.valueOf(cat), 50), contextoDe(fixtura.usuario()));
+        }
+    }
+
+    private UUID grupo(UUID u, UUID p, Integer turno) {
+        UUID g = UUID.randomUUID();
+        grupos.grupos.put(g, new Grupo(g, "Pasanaku sintetico", 1, HOY,
+                List.of(new Integrante(p, u, turno, turno == null ? null : HOY))));
+        return g;
+    }
+
+    @Test
+    void concurrenciaDosRepublicacionesALaVez() throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        List<String> fallas = new ArrayList<>();
+        int buenos = 0;
+        for (int i = 0; i < 15; i++) {
+            UUID u = fixtura.usuario();
+            UUID p = UUID.randomUUID();
+            ambos(u);
+            if (i == 0) {
+                proveedores();
+            }
+            UUID g = grupo(u, p, null);
+            boolean mismoEvento = i % 2 == 1;
+            UUID ev = UUID.randomUUID();
+            CyclicBarrier barrera = new CyclicBarrier(2);
+            List<Future<String>> fs = new ArrayList<>();
+            for (int t = 0; t < 2; t++) {
+                UUID evento = mismoEvento ? ev : UUID.randomUUID();
+                Callable<String> c = () -> {
+                    barrera.await();
+                    try {
+                        return String.valueOf(comoRolReal(() -> avisos.alIniciarGrupo(
+                                new GrupoIniciado(evento, g, 1, List.of(p)), sistema())));
+                    } catch (RuntimeException e) {
+                        return "EXC:" + e.getClass().getSimpleName() + ":" + String.valueOf(e.getMessage()).split("\n")[0];
+                    }
+                };
+                fs.add(pool.submit(c));
+            }
+            String r = fs.get(0).get() + "/" + fs.get(1).get();
+            log("concurrencia#" + i + (mismoEvento ? "(mismo event_id)" : "(otro event_id)") + " res=" + r, u);
+            if (externos(u).equals(List.of("PUSH")) && bandeja(u) == 1) {
+                buenos++;
+            } else {
+                fallas.add("#" + i + " " + r + " " + externos(u) + " bandeja=" + bandeja(u));
+            }
+        }
+        pool.shutdown();
+        System.out.println("REV12I concurrencia buenos=" + buenos + "/15 fallas=" + fallas);
+        assertThat(fallas).isEmpty();
+    }
+
+    @Test
+    void pushEntregadoSuprimeElCorreo() {
+        UUID u = fixtura.usuario();
+        UUID p = UUID.randomUUID();
+        ambos(u);
+        proveedores();
+        UUID g = grupo(u, p, null);
+        comoRolReal(() -> avisos.alIniciarGrupo(new GrupoIniciado(UUID.randomUUID(), g, 1, List.of(p)), sistema()));
+        lotes();
+        log("push_entregado", u);
+        assertThat(externos(u)).containsExactly("PUSH");
+        assertThat(estados(u)).contains("CORREO=SUPRIMIDA");
+        assertThat(bandeja(u)).isEqualTo(1);
+        // segunda pasada de lotes y re-publicacion: no reabre el correo
+        comoRolReal(() -> avisos.alIniciarGrupo(new GrupoIniciado(UUID.randomUUID(), g, 1, List.of(p)), sistema()));
+        lotes();
+        log("push_entregado_republicado", u);
+        assertThat(externos(u)).containsExactly("PUSH");
+        assertThat(bandeja(u)).isEqualTo(1);
+    }
+
+    @Test
+    void ambosFallanNoHayTercero() {
+        UUID u = fixtura.usuario();
+        UUID p = UUID.randomUUID();
+        ambos(u);
+        proveedores();
+        UUID g = grupo(u, p, null);
+        comoRolReal(() -> avisos.alIniciarGrupo(new GrupoIniciado(UUID.randomUUID(), g, 1, List.of(p)), sistema()));
+        dslFixtura.execute("UPDATE notificaciones.envio_notificacion SET max_intentos = 1 WHERE canal IN ('PUSH','CORREO')");
+        adaptador.proveedoresQueFallan = Set.of("R12I_PUSH", "R12I_CORREO");
+        lotes();
+        dslFixtura.execute("UPDATE notificaciones.envio_notificacion SET max_intentos = 1 WHERE canal IN ('PUSH','CORREO')");
+        lotes();
+        lotes();
+        log("ambos_fallan", u);
+        assertThat(externos(u)).containsExactly("CORREO", "PUSH");
+        assertThat(bandeja(u)).isEqualTo(1);
+        assertThat(canalBandeja(u)).isEqualTo("IN_APP");
+    }
+
+    @Test
+    void sorteoYEntregaUnSoloExterno() {
+        UUID u = fixtura.usuario();
+        UUID p = UUID.randomUUID();
+        ambos(u);
+        proveedores();
+        UUID g = grupo(u, p, 1);
+        assertThat(comoRolReal(() -> avisos.alRevelarSorteo(new SorteoRevelado(UUID.randomUUID(), g), sistema())))
+                .isEqualTo(Resultado.AVISADO);
+        log("sorteo", u);
+        assertThat(externos(u)).hasSize(1);
+        assertThat(bandeja(u)).isEqualTo(1);
+
+        UUID u2 = fixtura.usuario();
+        ambos(u2);
+        UUID g2 = grupo(u2, UUID.randomUUID(), 1);
+        UUID entrega = UUID.randomUUID();
+        entregas.entregas.put(entrega, new Entrega(entrega, g2, u2, 1, new BigDecimal("1200.00"), "BOB"));
+        mayor.saldos.put(u2, new Saldo(new BigDecimal("1200.00"), "BOB"));
+        assertThat(comoRolReal(() -> avisos.alAcreditarDesembolso(
+                new DesembolsoAcreditado(UUID.randomUUID(), entrega, new BigDecimal("1200.0"), "BOB"), sistema())))
+                .isEqualTo(Resultado.AVISADO);
+        comoRolReal(() -> avisos.alAcreditarDesembolso(
+                new DesembolsoAcreditado(UUID.randomUUID(), entrega, new BigDecimal("1200.00"), "BOB"), sistema()));
+        log("entrega", u2);
+        assertThat(externos(u2)).containsExactly("CORREO");
+        assertThat(bandeja(u2)).isEqualTo(1);
+        assertThat(canalBandeja(u2)).isEqualTo("IN_APP");
+    }
+
+    @Test
+    void recordatorioPushFallidoCaeAlCorreo() {
+        dslFixtura.execute("""
+                INSERT INTO notificaciones.programacion_recordatorio
+                    (id, grupo_id, evento_id, desfase_dias, hora_envio, max_repeticiones, condicion, activa)
+                VALUES (gen_random_uuid(), NULL,
+                        (SELECT id FROM notificaciones.evento_notificable WHERE tipo = 'APORTE_POR_VENCER'),
+                        0, TIME '09:00', 1, 'SIEMPRE', true)""");
+        UUID u = fixtura.usuario();
+        UUID p = UUID.randomUUID();
+        ambos(u);
+        proveedores();
+        UUID g = UUID.randomUUID();
+        grupos.grupos.put(g, new Grupo(g, "Pasanaku sintetico", 2, null, List.of(new Integrante(p, u, null, null))));
+        aportes.obligaciones.add(new Obligacion(UUID.randomUUID(), g, p, new BigDecimal("500.00"), "BOB", HOY));
+        comoRolReal(() -> recordatorios.ejecutar(HOY, sistema()));
+        log("recordatorio_antes_lote", u);
+        assertThat(externos(u)).containsExactly("PUSH");
+        dslFixtura.execute("UPDATE notificaciones.envio_notificacion SET max_intentos = 1 WHERE canal = 'PUSH'");
+        adaptador.proveedoresQueFallan = Set.of("R12I_PUSH");
+        lotes();
+        comoRolReal(() -> recordatorios.ejecutar(HOY, sistema()));
+        log("recordatorio_push_fallido", u);
+        assertThat(externos(u)).containsExactly("CORREO", "PUSH");
+        assertThat(bandeja(u)).isEqualTo(1);
+        assertThat(canalBandeja(u)).isEqualTo("IN_APP");
+    }
+}
