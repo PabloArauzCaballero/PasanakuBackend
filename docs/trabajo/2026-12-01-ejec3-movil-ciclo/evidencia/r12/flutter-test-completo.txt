@@ -1,0 +1,5 @@
+$ cd apps/movil && flutter test --reporter expanded  (Flutter 3.44.8, Linux, HEAD fddb676ce)
+0
+  Skip: requiere backend identidad local y JWT sintético vencido
+09:17 +3137 ~1: All tests passed!
+rc=0

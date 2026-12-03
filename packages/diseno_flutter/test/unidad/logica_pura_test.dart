@@ -86,6 +86,18 @@ void main() {
     expect(RelojDePlazo.restante(DateTime(2026, 9, 8), ahora), 'Vencido');
   });
 
+  test('RelojDePlazo concuerda en singular: «Falta 1 día» (R3-22)', () {
+    final ahora = DateTime(2026, 9, 9, 10);
+    expect(
+      RelojDePlazo.restante(DateTime(2026, 9, 10, 12), ahora),
+      'Falta 1 día',
+    );
+    expect(
+      RelojDePlazo.restante(DateTime(2026, 9, 9, 11, 30), ahora),
+      'Falta 1 h',
+    );
+  });
+
   group('ListaDeMovimientos.neto', () {
     test('suma cadenas del contrato sin pasar por double', () {
       expect(ListaDeMovimientos.neto(['500.00', '-250.00', '10.00']), '260.00');

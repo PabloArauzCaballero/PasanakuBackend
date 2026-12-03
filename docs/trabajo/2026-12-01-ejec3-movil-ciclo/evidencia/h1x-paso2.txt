@@ -1,0 +1,40 @@
+# H1.S2.M4 — Paso 2: habilitarse como organizadora y crear el grupo por la UI web REAL (EJEC-3x)
+Persona: la del paso 1 (sintética). Arnés: stack/arnes/paso2.js.
+
+## 1) Sin adaptador: el servidor integrado rechaza el pedido de la app (hallazgo de integración, NO bug de la app)
+La app manda el contrato grupos 2.0.0 de esta rama (modalidadTurnos opcional, «el servidor lo ignora», ADR-059).
+El servidor que corre es grupos 1.0.0 (la implementación de 2.0.0 vive en EJEC-11, sin integrar; ver h1x-entorno.txt).
+GET /api/v1/organizadores/yo/habilitacion-basica -> 200 {"version":"APR-PROV-TEST-2610","titulo":"Contrato de organizador (nivel Aprendiz) — PROVISIONAL DE PRUEBA, no válido para producción","obligaciones":"1. Administrás el grupo según su reglamento y lo que aceptó cada participante.\n2. No recibís ni guardás dinero de
+POST /api/v1/grupos -> 400 {"codigo":"***","mensaje":"Revisa los datos del formulario.","detalle":{"modalidadTurnos":"no debe ser nulo"},"trazaId":"9fd80542-0694-a981-7c5a-b1cae93e8fa3"}
+UI: «Algo salió mal de nuestro lado… Código de seguimiento» (400 de contrato: correcto no culpar a la persona).
+
+## 2) Con adaptador DECLARADO (regla 65; ADAPTADOR_GRUPOS_2=1 en paso2.js): solo agrega modalidadTurnos=SORTEO_ALEATORIO, que 2.0.0 ignora
+POST /api/v1/sesiones -> 200 {"sesionId":"aacb8f83-5755-4e4d-b57c-a780164d1c14","expiraEn":"2026-12-03T10:40:45.386677Z","requiereFactorAdicional":false,"dispositivoConfiable":false,"tokenAcceso":"***","tokenRefresco":"***"}
+GET /api/v1/billetera/cuentas/propia?moneda=BOB -> 200 {"cuentaId":"ae2e739e-9e38-4f8b-a468-0a56932630e2","moneda":"BOB","estado":"ACTIVA"}
+GET /api/v1/billetera/ae2e739e-9e38-4f8b-a468-0a56932630e2/saldo -> 200 {"cuentaId":"ae2e739e-9e38-4f8b-a468-0a56932630e2","disponible":{"monto":"0.00","moneda":"BOB"},"retenido":{"monto":"0.00","moneda":"BOB"},"alCorteDe":"2026-12-03T02:40:46.169348Z","titularId":"***","comprometidoEnPozos":{"monto":"0.00","moneda":"BOB"}}
+GET /api/v1/grupos/participaciones -> 200 []
+GET /api/v1/billetera/ae2e739e-9e38-4f8b-a468-0a56932630e2/movimientos?limite=100 -> 200 {"cuentaId":"ae2e739e-9e38-4f8b-a468-0a56932630e2","movimientos":[]}
+GET /api/v1/organizadores/yo/habilitacion-basica -> 200 {"version":"APR-PROV-TEST-2610","titulo":"Contrato de organizador (nivel Aprendiz) — PROVISIONAL DE PRUEBA, no válido para producción","obligaciones":"1. Administrás el grupo según su reglamento y lo que aceptó cada participante.\n2. No recibís ni guardás dinero de
+POST /api/v1/grupos -> 202 {"grupoId":"604c2a09-916b-4ada-b1ff-cead87b5f371","fondoPorPeriodo":"400.00"}
+
+## 3) Verificación (python3 grupo_verif.py <grupoId>; base SOLO lectura)
+base: grupo.estado = ABIERTO_A_INSCRIPCION   (saga grupo_creado -> tarifas cerrada)
+base: cupos = 4 · monto = 100.00 BOB
+LIMITE misma Idempotency-Key: 202 202 mismo grupoId: True
+INVALIDO cupos=2 -> 400 AP-VAL-01
+
+## Tres niveles del adaptador (regla 65)
+- correcto: con el campo ignorado, 202 real y grupo ABIERTO_A_INSCRIPCION.
+- límite: misma Idempotency-Key dos veces -> mismo grupoId (sin duplicar).
+- inválido: sin el campo -> 400 AP-VAL-01 real (sección 1); cupos=2 -> 400 AP-VAL-01.
+Pendiente contra lo real: integrar grupos 2.0.0 (EJEC-11) y repetir SIN adaptador: tiene que dar 202.
+
+## Observación de accesibilidad (fuera del lote: hoja de selección del paquete de diseño)
+En «Cuántas personas», tras filtrar, las cajas de semántica quedan desfasadas del dibujo («4 personas»: semántica y=505, dibujo y≈193).
+Un toque por semántica selecciona otra opción (se eligió «11 personas» en una corrida). El arnés toca donde se dibuja. Impacto: lector de pantalla/Switch Access.
+
+## Capturas
+h1x-paso2-01-crear-390-light.png
+h1x-paso2-02-formulario-390-light.png
+h1x-paso2-03-formulario-lleno-390-light.png
+h1x-paso2-04-grupo-creado-390-light.png

@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'acciones_de_grupo.dart';
+import 'aporte/acceso_al_aporte.dart';
+import 'aporte/dominio/proveedores_de_obligaciones.dart';
 import 'pantalla_mis_grupos.dart';
 import 'tarjeta_de_aporte.dart';
 import 'dominio/estado_de_mora.dart';
@@ -44,6 +46,14 @@ class PantallaMiEstado extends ConsumerWidget {
     final estado = ref.watch(estadoDelParticipanteProvider(participanteId));
     final restriccion = ref.watch(restriccionVigenteProvider(usuarioId));
     final nombre = nombreDelGrupo;
+    // R3-14: mientras «Aportar» puede ser la acción principal (cargando, con cuota o apagado
+    // con motivo), «Invitar» va como secundario; solo sin cuotas vuelve a ser el primario.
+    final sinCuotas =
+        participanteId.isEmpty ||
+        switch (ref.watch(obligacionesAbiertasProvider(participanteId))) {
+          AsyncData(value: final l) => l.isEmpty,
+          _ => false,
+        };
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
       body: PantallaConCabecera(
@@ -52,14 +62,22 @@ class PantallaMiEstado extends ConsumerWidget {
             : nombre,
         cuerpo: SafeArea(
           top: false,
-          // Deslizar hacia abajo vuelve a pedir el estado del aporte y la restricción.
+          // Deslizar hacia abajo vuelve a pedir el estado del aporte, la restricción y la
+          // cuota (R3-27: sin la cuota, «Pagar mi cuota» seguía apagado tras recargar).
           child: RefreshIndicator(
             onRefresh: () async {
               ref.invalidate(estadoDelParticipanteProvider(participanteId));
               ref.invalidate(restriccionVigenteProvider(usuarioId));
-              await ref
-                  .read(estadoDelParticipanteProvider(participanteId).future)
-                  .then((_) {}, onError: (Object _) {});
+              _volverAPedirLaCuota(ref);
+              await Future.wait<void>([
+                ref
+                    .read(estadoDelParticipanteProvider(participanteId).future)
+                    .then((_) {}, onError: (Object _) {}),
+                if (participanteId.isNotEmpty)
+                  ref
+                      .read(obligacionesAbiertasProvider(participanteId).future)
+                      .then((_) {}, onError: (Object _) {}),
+              ]);
             },
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -73,13 +91,26 @@ class PantallaMiEstado extends ConsumerWidget {
                       valor: estado,
                       etiquetaDeCarga: TextosPasanaku.cargando,
                       mensajeVacio: TextosPasanaku.alDia,
-                      reintentar: () => ref.invalidate(
-                        estadoDelParticipanteProvider(participanteId),
-                      ),
+                      // R3-27: el estado y la cuota caen juntos cuando cae `aportes`;
+                      // reintentar uno solo dejaba «Pagar mi cuota» apagado.
+                      reintentar: () {
+                        ref.invalidate(
+                          estadoDelParticipanteProvider(participanteId),
+                        );
+                        _volverAPedirLaCuota(ref);
+                      },
                       exito: (e) => TarjetaDeAporte(e: e),
                     ),
                   ),
-                  const SizedBox(height: Espacio.s5),
+                  const SizedBox(height: Espacio.s4),
+                  // UX-M-01/M-10: pagar es la acción principal cuando hay cuota.
+                  AccesoAlAporte(
+                    participanteId: participanteId,
+                    // Con el estado caído, su «Volver a intentar» ya vuelve a pedir la
+                    // cuota (R3-27): no se repite el botón.
+                    conReintentoPropio: !estado.hasError,
+                  ),
+                  const SizedBox(height: Espacio.s2),
                   EstadoDePantalla(
                     valor: restriccion,
                     etiquetaDeCarga: TextosPasanaku.cargando,
@@ -99,7 +130,10 @@ class PantallaMiEstado extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: Espacio.s5),
-                  AccionesDeGrupo(grupoId: grupoId),
+                  AccionesDeGrupo(
+                    grupoId: grupoId,
+                    hayAccionPrincipal: !sinCuotas,
+                  ),
                 ],
               ),
             ),
@@ -107,6 +141,11 @@ class PantallaMiEstado extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  void _volverAPedirLaCuota(WidgetRef ref) {
+    if (participanteId.isEmpty) return;
+    ref.invalidate(obligacionesAbiertasProvider(participanteId));
   }
 }
 

@@ -90,7 +90,7 @@ void main() {
     await tester.pumpWidget(conApp(const PantallaDePerfil(), dio: dio));
     await asentar(tester);
 
-    expect(_avatar(tester).backgroundImage, isNull);
+    expect(_avatar(tester).foregroundImage, isNull);
     expect(find.text('AM'), findsOneWidget);
     expect(find.text('Agregar foto'), findsOneWidget);
   });
@@ -127,7 +127,7 @@ void main() {
     );
     await _dejarSubir(tester);
 
-    expect(_avatar(tester).backgroundImage, isA<MemoryImage>());
+    expect(_avatar(tester).foregroundImage, isA<MemoryImage>());
     expect(find.text('Cambiar foto'), findsOneWidget);
     expect(find.byKey(const ValueKey('foto-perfil-error')), findsNothing);
   });
@@ -161,7 +161,7 @@ void main() {
     await _dejarSubir(tester);
 
     expect(find.byKey(const ValueKey('foto-perfil-error')), findsOneWidget);
-    expect(_avatar(tester).backgroundImage, isNull);
+    expect(_avatar(tester).foregroundImage, isNull);
     expect(find.text('Agregar foto'), findsOneWidget);
   });
 
