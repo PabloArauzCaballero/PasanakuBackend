@@ -16,7 +16,6 @@ const CAMPO_DE: Readonly<Record<string, string>> = {
   'AP-CU22-07': 'periodoId',
   'AP-CU28-01': 'entregaId',
   'AP-CU28-02': 'cuentaDestinoId',
-  'AP-CU28-04': 'saldoRetenido',
   'AP-CU28-05': 'entregaId',
   'AP-CU28-08': 'cuentaDestinoId',
   'AP-CU22-16': 'entregaId',

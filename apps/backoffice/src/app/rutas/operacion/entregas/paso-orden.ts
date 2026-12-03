@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { Campo } from '@aportaya/ui/campo/campo'
-import { Casilla } from '@aportaya/ui/casilla/casilla'
 import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
 import { senalDeRed } from '../../../nucleo/senal-de-red'
 import { Sesion } from '../../../nucleo/sesion'
@@ -29,7 +28,7 @@ type Id = (typeof IDS)[number]
 @Component({
   selector: 'ap-paso-orden',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, Campo, CampoDeFirma, Casilla, DialogoDeConfirmacion, EntregaAFirmar, RouterLink],
+  imports: [Alerta, Boton, Campo, CampoDeFirma, DialogoDeConfirmacion, EntregaAFirmar, RouterLink],
   template: `
     <h2 class="titulo">{{ t.titulo }}</h2>
     <p class="ayuda">{{ t.ayuda }}</p>
@@ -56,11 +55,6 @@ type Id = (typeof IDS)[number]
           }
         </div>
         <ap-campo [etiqueta]="t.glosa" [ayuda]="t.glosaAyuda" [error]="errorDe('glosa')" [deshabilitado]="envio.bloqueado()" [valor]="glosa()" (valorChange)="escribirGlosa($event)" />
-        <div>
-          <ap-casilla [deshabilitada]="envio.bloqueado()" [marcada]="retenido()" (marcadaChange)="marcar($event)">{{ t.retenido }}</ap-casilla>
-          <p class="nota">{{ t.retenidoAyuda }}</p>
-          @if (errorDe('saldoRetenido'); as e) { <p class="error-campo" role="alert">{{ e }}</p> }
-        </div>
         <ap-entrega-a-firmar [consulta]="consulta" paso="emitir" (reintentar)="revisar()" />
         <ap-campo-de-firma [firma]="firma" [etiqueta]="f.etiqueta" [ayuda]="f.ayuda" [deshabilitado]="envio.bloqueado()" />
         <div class="acciones">
@@ -98,7 +92,6 @@ export class PasoOrden {
   protected readonly glosa = signal('')
   /** R4-09 · el diálogo repite completos la entrega, el proveedor y la cuenta de destino que se van a mandar. */
   protected readonly textoDeConfirmacion = computed(() => `${this.t.confirmarTexto} ${IDS.map((id) => `${this.t.campos[id]}: ${this.valores[id]().trim().toLowerCase()}`).join(' · ')} · ${this.f.neto}: ${montoComoSeVe(this.consulta.vista()?.neto)}.`)
-  protected readonly retenido = signal(false)
   private readonly erroresLocales = signal<Readonly<Record<string, string>>>({})
 
   constructor() {
@@ -125,11 +118,6 @@ export class PasoOrden {
     if (id === 'entregaId') this.consulta.olvidar()
   }
 
-  protected marcar(valor: boolean): void {
-    this.retenido.set(valor)
-    this.olvidar('saldoRetenido')
-  }
-
   protected escribirGlosa(valor: string): void {
     this.glosa.set(valor)
     this.olvidar('glosa')
@@ -148,7 +136,6 @@ export class PasoOrden {
     const glosa = this.glosa().trim()
     if (!glosa) errores['glosa'] = this.t.glosaRequerida
     else if (glosa.length > GLOSA_MAXIMA) errores['glosa'] = this.t.glosaLarga
-    if (!this.retenido()) errores['saldoRetenido'] = this.t.retenidoRequerido
     this.erroresLocales.set(errores)
     const codigoOk = this.firma.validar(this.f.requerido)
     if (Object.keys(errores).length || !codigoOk) return
@@ -164,7 +151,6 @@ export class PasoOrden {
       proveedorId: v('proveedorId'),
       cuentaDestinoId: v('cuentaDestinoId'),
       glosa: this.glosa().trim(),
-      saldoRetenido: this.retenido(),
     }
     this.envio.enviarFirmado(this.firma, ataduraDeEntrega(vista, 'EMITIR_DESEMBOLSO'), (evidenciaMfa) => this.mesa.emitir({ ...entrada, evidenciaMfa }), this.f.ataduraLocal, () => void this.consulta.releer())
   }
