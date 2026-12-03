@@ -64,3 +64,29 @@ No es el TEST_BUG conocido (doesNotContain de número corto). Es la carrera R11H
 (docs/trabajo/2026-12-01-ejec11-orden-por-calificacion/REPORTE.md: «sin el arreglo 6/7 fallan con [TRASPASADO,TRASPASADO]»),
 reapareciendo en la rama CU-66 «sin titular que comprobar». Intermitente: el MISMO código pasó en 0ca9df559.
 No se re-corrió el job: re-correr un rojo intermitente para verlo verde está prohibido (regla 80.5.3).
+
+# Corrida sobre 03e1f9c8b (solo docs respecto de c9c140beb): TODO verde
+| App — goldens (Linux) | skipped |
+| App — navegación en simulador iOS (macOS) | skipped |
+| Base efimera, semillas y permisos | success |
+| Bóveda, seguridad, carriles y despliegue coherentes | success |
+| Contratos y clientes generados | success |
+| Dependencias vulnerables (OSV-Scanner) | skipped |
+| Dependencias, secretos e imagen | success |
+| Detectar impacto del cambio | success |
+| Esquema, semillas y prueba de humo sobre PostgreSQL real | success |
+| Formato, reglas propias y compilacion | success |
+| Frontend — Flutter y Angular (ADR-044) | success |
+| La boveda y el esquema no divergen | success |
+| Los cinco corredores | success |
+| Punta a punta financiero — nucleo-financiero y outbox | skipped |
+| Punta a punta — solo en main | skipped |
+| Release iOS (macOS) | skipped |
+| Trivy | success |
+| bootJar y docker build, multietapa y sin root | success |
+
+«Los cinco corredores» (incluye grupos CU64) en verde con el mismo código: el rojo de c9c140beb fue intermitente.
+Queda registrado como riesgo AJENO de grupos (carrera R11H9-02 en la rama CU-66), no de esta rama.
+
+# Merge de origin/dev (3f6d9028c) → d6ffd51e1: conflicto solo en docs/Modelos/Relaciones/_Relaciones.md (contadores).
+Resuelto 667 FK / 347 cruzadas (= filas de la tabla). generar_ddl + generar_semillas + catalogo_de_datos sin diff; verificar_boveda TODO OK; 0 referencias auditoria.<tabla mudada>.
