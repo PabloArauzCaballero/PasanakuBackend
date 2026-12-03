@@ -232,7 +232,7 @@
 | H4.S1.M1 | Matriz contextos × servicios: tablas, endpoints, eventos Kafka y dependencias sincrónicas por servicio, contrastados contra `docs/CasosDeUso`, `docs/Modelos` y `docs/entidades` | Cada tabla y cada endpoint tiene un dueño | `inventario/matriz.md` + conteo de tablas = conteo de tablas del modelo | TODO |
 | H4.S1.M2 | Propuesta (justificación 98.7) incluida la evaluación de fusiones (`organizador`+`grupos`, `publicidad`, `erp`, `notificaciones`, `garantia`), **solo como evaluación** | Cada propuesta y cada fusión con veredicto y evidencia | `inventario/propuesta.md` | TODO |
 | H4.S1.M3 | Decisión de Pablo registrada | Decisión citada en el plan | cita textual arriba (2026-12-02) | HECHO |
-| H4.S1.M4 | Contrastar la decisión con la matriz del lote C: confirma o contradice `pagos` y `kyc` | Veredicto por servicio; si contradice, consulta a Pablo antes de H4.S2/H4.S3 | `inventario/contraste-decision.md` | TODO |
+| H4.S1.M4 | Contrastar la decisión con la matriz del lote C: confirma o contradice `pagos` y `kyc` | Veredicto por servicio; si contradice, consulta a Pablo antes de H4.S2/H4.S3 | `inventario/contraste-decision.md`: `kyc` confirmado; `pagos` **contradicho** (misma transacción, `CU21CobrarAporte` `@Transactional`) → consulta a Pablo 2026-12-03 | HECHO |
 
 ### H4.S2 — Servicio `pagos` (sale de `aportes`) — lote F
 **Por qué (98.7, perfil de riesgo):** integración con un tercero externo, firma de webhook y conciliación con el proveedor. Hoy vive en `aportes` (`PasarelaDePagos`, `VerificadorDeFirmaWebhook`, `InterpreteDeWebhook`, `ConciliacionTripartita`, `CU100RecibirWebhookPasarela`, `CU99EnrutarProveedor`) y la necesitan también las recargas de billetera y los desembolsos.
