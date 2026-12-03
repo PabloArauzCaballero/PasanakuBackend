@@ -36,10 +36,50 @@ def _camino_ejemplo(camino):
 def _camino(route, url):
     """Lo que el regex de la route le deja al servicio, o None si no matchea."""
     for patron in route["paths"]:
-        m = re.match(patron[1:].replace("(?<camino>", "(?P<camino>"), url)
+        # Kong (PCRE/Rust) acepta `(?i)` despues de `~/`; el `re` de Python solo al principio: se pasa a flag.
+        regex = patron[1:].replace("(?<camino>", "(?P<camino>")
+        flags = re.IGNORECASE if "(?i)" in regex else 0
+        m = re.match(regex.replace("(?i)", ""), url, flags)
         if m:
             return m.group("camino")
     return None
+
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+_FUENTES_DE_DESPLIEGUE = ("despliegue", "scripts", ".github/workflows", "docker-compose.coolify.yml", "docker-compose.yml")
+
+
+def _construcciones_de_kong():
+    """(archivo, etiqueta, CONFIG o None) de cada `docker build` de despliegue/kong y cada `build:` de compose
+    que apunte a ../kong. Comentarios incluidos: son los comandos que la gente copia."""
+    archivos = []
+    for fuente in _FUENTES_DE_DESPLIEGUE:
+        ruta = RAIZ / fuente
+        if ruta.is_file():
+            archivos.append(ruta)
+        elif ruta.is_dir():
+            archivos += [a for a in sorted(ruta.rglob("*")) if a.is_file() and a.suffix in (".sh", ".py", ".yml", ".yaml", ".md", "")]
+    builds = []
+    for archivo in archivos:
+        if archivo.name == "test_generar_gateway.py":
+            continue
+        texto = archivo.read_text(encoding="utf-8", errors="replace")
+        # Une las continuaciones de linea (`\` al final, con o sin `#` de comentario en la siguiente).
+        texto = re.sub(r"\\\n\s*#?\s*", " ", texto)
+        origen = str(archivo.relative_to(RAIZ))
+        for linea in texto.splitlines():
+            if "docker build" in linea and "despliegue/kong" in linea:
+                etiqueta = re.search(r"-t\s+\S*aportaya/kong:(\S+)", linea)
+                config = re.search(r"--build-arg\s+CONFIG=(\S+)", linea)
+                builds.append((origen, etiqueta.group(1) if etiqueta else "?", config.group(1) if config else None))
+        if archivo.suffix in (".yml", ".yaml") and re.search(r"context:\s*\S*kong\s*$", texto, re.M):
+            for bloque in re.finditer(r"build:\s*\n\s*context:\s*\S*kong\s*\n(?:\s+args:\s*\n\s+CONFIG:\s*(\S+)\s*\n)?\s*image:\s*\S*aportaya/kong:(\S+)", texto):
+                builds.append((origen, bloque.group(2), bloque.group(1)))
+    # construir_produccion.sh construye con una variable: se lee aparte.
+    produccion = (RAIZ / "despliegue/kong/construir_produccion.sh").read_text(encoding="utf-8")
+    config = re.search(r"--build-arg CONFIG=(\S+) -t \"\$IMAGEN\"", produccion)
+    builds.append(("despliegue/kong/construir_produccion.sh", "<version>", config.group(1) if config else None))
+    return builds
 
 
 class GenerarGatewayTest(unittest.TestCase):
@@ -225,6 +265,52 @@ class GenerarGatewayTest(unittest.TestCase):
         servicio, r = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + "/qr/ordenes")
         self.assertEqual(servicio, "aportes")
         self.assertIn("jwt", _plugins(r))
+
+    def test_el_bloqueo_de_produccion_cubre_mayusculas_y_variantes_codificadas(self):
+        # Ronda 5 (H3.S2.M6): el bloqueo no depende de como escriba el camino el cliente. `%73` y los demas
+        # no reservados los decodifica Kong antes de rutear (probado contra Kong real, B7-bloqueo-produccion.txt).
+        uuid = "00000000-0000-4000-8000-000000000000"
+        for camino in (f"/qr/SIMULADOR/pagos/{uuid}", f"/qr/Simulador/pagos/{uuid}/aviso", "/QR/SIMULADOR",
+                       f"/qr%2Fsimulador/pagos/{uuid}", f"/qr%2fsimulador/grupos/{uuid}/pagos",
+                       f"/qr/simulador%2Fpagos%2F{uuid}", f"/qr/SIMULADOR%2fpagos/{uuid}", "/qr//simulador/x",
+                       "/qr/simulador;x=1/pagos", "/qr/simulador.json", "/qr/simulador"):
+            for url in (gg.PREFIJO_PUBLICO + camino, gg.PREFIJO_PUBLICO.upper() + camino):
+                servicio, r = self._ganadora(self.desplegado, url)
+                self.assertIsNone(servicio, (url, r["name"]))
+                self.assertEqual(_plugins(r)["request-termination"]["status_code"], 404, url)
+        # Lo que no es el simulador sigue en aportes: el bloqueo no se come el prefijo /qr.
+        for camino in ("/qr/ordenes", "/qr/simuladores", f"/qr/ordenes/{uuid}"):
+            servicio, _ = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + camino)
+            self.assertEqual(servicio, "aportes", camino)
+
+    def test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador(self):
+        # H3.S2.M6, ronda 5: falla CERRADO. (1) El default del Dockerfile es el artefacto de produccion.
+        dockerfile = (RAIZ / "despliegue/kong/Dockerfile").read_text(encoding="utf-8")
+        default = re.search(r"^ARG CONFIG=(\S+)$", dockerfile, re.M)
+        self.assertIsNotNone(default, "el Dockerfile de Kong tiene que declarar ARG CONFIG con default")
+        self.assertEqual(default.group(1), gg.SALIDA_DESPLEGADO.name)
+        # (2) Ese artefacto no reenvia nada del simulador (ninguna route de un service lo menciona).
+        desplegado = gg.yaml.safe_load((RAIZ / "despliegue/kong" / default.group(1)).read_text(encoding="utf-8"))
+        for s in desplegado["services"]:
+            for r in s["routes"]:
+                self.assertFalse(any("simulador" in p.lower() for p in r["paths"]), r["name"])
+        # (3) Cada construccion de la imagen en el repo: TEST y local pasan su CONFIG de forma explicita;
+        # cualquier otra etiqueta (produccion) solo con kong.desplegado.yml o el default.
+        permitida = {"test": "kong.test.yml", "local": "kong.yml"}
+        builds = _construcciones_de_kong()
+        self.assertGreaterEqual(len(builds), 4, builds)
+        etiquetas = set()
+        for origen, etiqueta, config in builds:
+            etiquetas.add(etiqueta)
+            if etiqueta in permitida:
+                self.assertEqual(config, permitida[etiqueta], (origen, etiqueta, "TEST/local: CONFIG explicita"))
+            else:
+                self.assertIn(config, (None, gg.SALIDA_DESPLEGADO.name), (origen, etiqueta, "produccion"))
+        # (4) La imagen que referencia el manifiesto de produccion (aportaya/kong:${VERSION}) tiene quien la
+        # construya con el artefacto de produccion: construir_produccion.sh.
+        self.assertTrue(any(e not in permitida for e in etiquetas), ("nadie construye la imagen de produccion", builds))
+        manifiesto = (RAIZ / "scripts/generar_k8s.py").read_text(encoding="utf-8")
+        self.assertIn("${{VERSION}}", manifiesto)
 
     def test_test_y_local_tienen_el_simulador_con_jwt(self):
         for config in (self.local, self.test):
