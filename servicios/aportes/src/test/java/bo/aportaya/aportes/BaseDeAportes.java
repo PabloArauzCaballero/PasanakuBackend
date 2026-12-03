@@ -83,7 +83,8 @@ abstract class BaseDeAportes {
         var obligaciones = new ObligacionRepositorio();
         var pagos = new PagoRepositorio();
 
-        cobroCU = new CU21CobrarAporte(datos, obligaciones, pagos, outbox, Reloj.delSistema());
+        cobroCU = new CU21CobrarAporte(
+                datos, obligaciones, pagos, outbox, BaseDeCalendario.mora(Reloj.delSistema()), Reloj.delSistema());
         reembolsoCU = new CU19ReembolsarPago(
                 datos,
                 pagos,
@@ -92,6 +93,7 @@ abstract class BaseDeAportes {
                 consumidos,
                 outbox,
                 new AuditoriaRepositorio(),
+                BaseDeCalendario.mora(Reloj.delSistema()),
                 Reloj.delSistema(),
                 Duration.ofDays(7));
         proveedorCU = new CU99EnrutarProveedor(

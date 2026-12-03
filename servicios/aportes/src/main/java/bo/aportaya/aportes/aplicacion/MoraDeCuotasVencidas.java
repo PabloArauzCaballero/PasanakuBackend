@@ -4,8 +4,10 @@ import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.MoraAlAbrirRepositorio;
 import bo.aportaya.aportes.infraestructura.MoraAlAbrirRepositorio.PasadaAMora;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -29,6 +31,13 @@ import org.springframework.stereotype.Component;
  * append-only en {@code comun.bitacora_evento} y publica por outbox {@code aportes.cuota_en_mora}, que {@code garantia}
  * consume para abrir el expediente de CU-25 con su plazo de descargo (R19-02).
  *
+ * <p><b>Un unico punto de transicion</b> (R19-07): los caminos que mueven el saldo de una cuota (pago parcial CU-21, reversa
+ * CU-14, reembolso CU-19, compensacion CU-21) escriben su estado SIN mora y llaman a {@link #alMoverElSaldo}; nadie mas
+ * escribe {@code EN_MORA}. El rastro y el aviso salen de un solo lugar ({@code registrar}) y <b>una sola vez por cuota en
+ * toda su vida</b>: la marca {@code (claveDelAviso(obligacionId), MARCA_DEL_AVISO)} en {@code aportes.evento_consumido}
+ * (clave primaria real, {@code INSERT ... ON CONFLICT DO NOTHING}) decide; dos caminos sobre la misma cuota, o una cuota que
+ * sale de la mora y vuelve a entrar, no emiten un segundo aviso. Si el outbox falla, la marca se va con el rollback.
+ *
  * <p><b>No sanciona</b> (regla 91.4): no genera recargo, no toca importes ni el mayor, no restringe a nadie. Idempotente:
  * otra corrida o el otro disparador no encuentra filas que cumplan la precondicion y no escribe ni emite nada.
  */
@@ -43,17 +52,65 @@ public class MoraDeCuotasVencidas {
 
     public static final String POR_VENCIMIENTO = "VENCIMIENTO_DE_GRACIA";
 
+    /** R19-07 · los movimientos de saldo que pueden dejar una cuota vencida impaga. */
+    public static final String POR_COBRO_PARCIAL = "COBRO_PARCIAL";
+
+    public static final String POR_REVERSA = "REVERSA_DE_APORTE";
+
+    public static final String POR_REEMBOLSO = "REEMBOLSO";
+
+    public static final String POR_COMPENSACION = "COMPENSACION";
+
+    /** R19-07 · consumidor de la marca de «ya se aviso esta cuota» en {@code aportes.evento_consumido}. */
+    static final String MARCA_DEL_AVISO = "aportes.cuota_en_mora.emitido";
+
     private final MoraAlAbrirRepositorio obligaciones;
     private final AuditoriaRepositorio auditoria;
     private final Outbox outbox;
+    private final Consumidos marcas;
     private final Reloj reloj;
 
     public MoraDeCuotasVencidas(
-            MoraAlAbrirRepositorio obligaciones, AuditoriaRepositorio auditoria, Outbox outbox, Reloj reloj) {
+            MoraAlAbrirRepositorio obligaciones,
+            AuditoriaRepositorio auditoria,
+            Outbox outbox,
+            Consumidos marcas,
+            Reloj reloj) {
         this.obligaciones = obligaciones;
         this.auditoria = auditoria;
         this.outbox = outbox;
+        this.marcas = marcas;
         this.reloj = reloj;
+    }
+
+    /** R19-07 · la clave estable del aviso de una cuota: la misma en cualquier camino, corrida o reintento. */
+    public static UUID claveDelAviso(UUID obligacionId) {
+        return UUID.nameUUIDFromBytes(("aportes.cuota_en_mora:" + obligacionId).getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * R19-07 · despues de que un movimiento escribio el estado sin mora de la cuota ({@code estadoEscrito}): si quedo
+     * impaga con la gracia vencida la pasa a {@code EN_MORA} en esta misma transaccion y, si es la primera vez para esa
+     * cuota, deja el rastro y publica {@code aportes.cuota_en_mora}. Devuelve el estado con el que quedo la cuota.
+     */
+    public String alMoverElSaldo(
+            DSLContext dsl, UUID obligacionId, String estadoEscrito, String disparador, UUID correlationId) {
+        LocalDate hoy = reloj.hoy();
+        var pasada = obligaciones.pasarAMoraSiVencio(dsl, obligacionId, hoy);
+        if (pasada.isEmpty()) {
+            return estadoEscrito;
+        }
+        if (pasada.get().avisa()) {
+            registrar(
+                    dsl,
+                    List.of(pasada.get().cuota()),
+                    hoy,
+                    disparador,
+                    null,
+                    "P-16: la cuota quedo vencida e impaga despues de un movimiento (" + disparador + ")",
+                    correlationId);
+        }
+        return "EN_MORA";
     }
 
     /** Las cuotas que esta apertura paso a {@code EN_MORA}; vacia si no habia ninguna o ya lo estaban. */
@@ -95,6 +152,9 @@ public class MoraDeCuotasVencidas {
                 : "{\"estado\":\"EN_MORA\",\"disparador\":\"%s\",\"periodoAbiertoId\":\"%s\"}"
                         .formatted(disparador, periodoAbiertoId);
         for (var c : pasadas) {
+            if (!marcas.registrar(dsl, claveDelAviso(c.obligacionId()), MARCA_DEL_AVISO)) {
+                continue; // esta cuota ya tuvo su aviso (y su rastro): uno por cuota, no uno por entrada a la mora
+            }
             // Rastro de un cambio de estado automatico sobre una deuda (regla 90.2.7): sin actor persona, sin importes.
             auditoria.registrar(
                     dsl,

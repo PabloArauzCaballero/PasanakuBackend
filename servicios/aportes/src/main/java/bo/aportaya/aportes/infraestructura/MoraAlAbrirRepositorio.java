@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -13,9 +14,10 @@ import org.springframework.stereotype.Component;
 
 /**
  * P-16 · la escritura de la mora de cuotas vencidas sobre {@code aportes.obligacion_aporte}. Separada de
- * {@link ObligacionRepositorio} (que ya llegaba al limite del barrido de tamano). Dos disparadores, la misma transicion:
- * la apertura de un periodo ({@link #pasarAMoraLasVencidas}) y el vencimiento diario de la gracia
- * ({@link #pasarAMoraPorVencimiento}, R19-01).
+ * {@link ObligacionRepositorio} (que ya llegaba al limite del barrido de tamano). Tres disparadores, la misma transicion,
+ * y el unico lugar que escribe {@code EN_MORA}: la apertura de un periodo ({@link #pasarAMoraLasVencidas}), el vencimiento
+ * diario de la gracia ({@link #pasarAMoraPorVencimiento}, R19-01) y un movimiento sobre el saldo de una cuota
+ * ({@link #pasarAMoraSiVencio}, R19-07).
  *
  * <p><b>La precondicion va en la escritura</b>: el {@code UPDATE} solo toca filas que siguen {@code PENDIENTE} o
  * {@code PAGADO_PARCIAL} con saldo y la gracia vencida ({@code fecha_fin_gracia < hoy}, la misma definicion que CU-14 y
@@ -86,6 +88,34 @@ public class MoraAlAbrirRepositorio {
                 hoy));
     }
 
+    /**
+     * R19-07 · el tercer disparador, la misma transicion: un movimiento sobre el saldo de UNA cuota (pago parcial CU-21,
+     * reversa CU-14, reembolso CU-19, compensacion CU-21) acaba de escribir su estado sin mora; si quedo impaga con la
+     * gracia vencida, pasa aca a {@code EN_MORA}. Misma precondicion en la escritura; sin filtro de tipo, porque esos
+     * caminos ya dejaban en mora cualquier obligacion vencida (un {@code RECARGO_MORA} incluido) y eso no cambia: quien
+     * decide si avisa es {@link PasadaPorMovimiento#avisa()}. Quien llama ya tiene el candado de la fila.
+     */
+    public Optional<PasadaPorMovimiento> pasarAMoraSiVencio(DSLContext dsl, UUID obligacionId, LocalDate hoy) {
+        Result<Record> filas = dsl.fetch(
+                """
+                UPDATE aportes.obligacion_aporte o
+                   SET estado = 'EN_MORA', version = o.version + 1
+                 WHERE o.id = ?
+                   AND o.estado IN ('PENDIENTE', 'PAGADO_PARCIAL')
+                   AND o.fecha_fin_gracia < ?
+                   AND o.saldo_pendiente > 0
+                RETURNING o.id, o.grupo_id, o.periodo_id, o.cupo_id, o.participante_id, o.saldo_pendiente, o.moneda,
+                          o.fecha_fin_gracia, o.tipo
+                """,
+                obligacionId,
+                hoy);
+        if (filas.isEmpty()) {
+            return Optional.empty();
+        }
+        boolean avisa = "APORTE_PERIODICO".equals(filas.get(0).get("tipo", String.class));
+        return Optional.of(new PasadaPorMovimiento(leer(filas).get(0), avisa));
+    }
+
     private static List<PasadaAMora> leer(Result<Record> filas) {
         return filas.map(f -> new PasadaAMora(
                 f.get("id", UUID.class),
@@ -108,4 +138,10 @@ public class MoraAlAbrirRepositorio {
             UUID participanteId,
             Dinero saldoPendiente,
             LocalDate finDeGracia) {}
+
+    /**
+     * R19-07 · la cuota que un movimiento acaba de pasar a {@code EN_MORA}; {@code avisa} solo para
+     * {@code APORTE_PERIODICO}, el mismo alcance que el trabajo diario y la apertura.
+     */
+    public record PasadaPorMovimiento(PasadaAMora cuota, boolean avisa) {}
 }

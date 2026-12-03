@@ -46,6 +46,7 @@ public class CU19ReembolsarPago {
     private final Consumidos consumidos;
     private final Outbox outbox;
     private final AuditoriaRepositorio auditoria;
+    private final MoraDeCuotasVencidas mora;
     private final Reloj reloj;
     private final Duration plazoDeDisputa;
 
@@ -57,6 +58,7 @@ public class CU19ReembolsarPago {
             Consumidos consumidos,
             Outbox outbox,
             AuditoriaRepositorio auditoria,
+            MoraDeCuotasVencidas mora,
             Reloj reloj,
             @Value("${aportaya.reembolso.plazo-de-disputa}") Duration plazoDeDisputa) {
         this.datos = datos;
@@ -66,6 +68,7 @@ public class CU19ReembolsarPago {
         this.consumidos = consumidos;
         this.outbox = outbox;
         this.auditoria = auditoria;
+        this.mora = mora;
         this.reloj = reloj;
         this.plazoDeDisputa = plazoDeDisputa;
     }
@@ -208,9 +211,15 @@ public class CU19ReembolsarPago {
                     obligacion.saldo().pagado().menos(reembolso.monto()),
                     obligacion.saldo().condonado(),
                     obligacion.saldo().cubiertoPorGarantia());
-            boolean vencida = obligacion.finDeGracia().isBefore(reloj.hoy());
-            String estadoNuevo = SaldoDeLaObligacion.estadoSegunSaldo(saldoDespues, vencida);
-            obligaciones.revertirPago(dsl, obligacion.id(), reembolso.monto(), estadoNuevo);
+            String estadoSinMora = SaldoDeLaObligacion.estadoSinMora(saldoDespues);
+            obligaciones.revertirPago(dsl, obligacion.id(), reembolso.monto(), estadoSinMora);
+            // R19-07 · vencida la gracia, la cuota queda EN_MORA por el unico punto que avisa (una vez por cuota).
+            String estadoNuevo = mora.alMoverElSaldo(
+                    dsl,
+                    obligacion.id(),
+                    estadoSinMora,
+                    MoraDeCuotasVencidas.POR_REEMBOLSO,
+                    UUID.fromString(ctx.traza().id()));
 
             // H5/H7.S6 (PR4-seguridad): operacion critica — rastro append-only con quien aprobo, sobre que reembolso y
             // el estado nuevo. Sin montos de terceros ni tokens: solo lo que un auditor necesita.

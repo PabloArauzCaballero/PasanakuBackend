@@ -56,7 +56,11 @@ abstract class BaseDeCalendario extends BaseDeAportes {
     /** P-16 · la mora al abrir, con el reloj que diga la prueba. */
     protected static MoraDeCuotasVencidas mora(Reloj reloj) {
         return new MoraDeCuotasVencidas(
-                new MoraAlAbrirRepositorio(), new AuditoriaRepositorio(), new Outbox("aportes"), reloj);
+                new MoraAlAbrirRepositorio(),
+                new AuditoriaRepositorio(),
+                new Outbox("aportes"),
+                new bo.aportaya.plataforma.mensajeria.Consumidos("aportes"),
+                reloj);
     }
 
     protected static Dinero bob(String monto) {

@@ -160,7 +160,11 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
         var e = evento(g.dos());
         var rompe =
                 new MoraDeCuotasVencidas(
-                        new MoraAlAbrirRepositorio(), new AuditoriaRepositorio(), new Outbox("aportes"), el(HOY)) {
+                        new MoraAlAbrirRepositorio(),
+                        new AuditoriaRepositorio(),
+                        new Outbox("aportes"),
+                        consumidos,
+                        el(HOY)) {
                     @Override
                     public List<PasadaAMora> alAbrir(DSLContext d, CalendarioDelPeriodo.Periodo abierto, UUID corr) {
                         var pasadas = super.alAbrir(d, abierto, corr);
