@@ -364,7 +364,7 @@ class GenerarGatewayTest(unittest.TestCase):
             self.assertIn("request-transformer", _plugins(r), r["name"])
             self.assertEqual(_plugins(r)["request-transformer"], {}, r["name"])
         # Y el corte de separadores alcanza a cualquier servicio, no solo al simulador; lo legitimo sigue pasando.
-        for camino in ("/grupos/x%2F..%2Fadmin", "/billetera;x/retiros", "/cuenta%5Cx", "/entregas/a%3Bb"):
+        for camino in ("/grupos/x%2F..%2Fadmin", "/billetera;x/retiros", "/cuenta%5Cx", "/cuenta\\x", "/entregas/a%3Bb"):
             servicio, r = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + camino)
             self.assertIsNone(servicio, camino)
             self.assertEqual(r["name"], "gateway--separadores-codificados-fuera-de-produccion", camino)
