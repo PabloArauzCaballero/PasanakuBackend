@@ -127,6 +127,49 @@ Decisiones de esta etapa (registradas):
 | H2.S3.M4 | `ci_pasos.sh` | 15/15 | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | HECHO (15 × exit=0, `FALLOS: ninguno`, tras agregar `EXPEDIENTE_AUTOMATICO_HABILITADO` al generador de Compose; `evidencia/h2-ci-pasos.txt`) |
 | H2.S3.M5 | Merge limpio | exit 0 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | HECHO (exit=0 contra nice-mayer `b54455d7e`; `evidencia/h2-merge-tree.txt`) |
 
+## H3 — Correcciones de la segunda pasada de REV-19 (INFORME FAIL: 0 Alta · 1 Media · 4 Baja)
+
+Fuente: `git show origin/claude/mvp-rev19-p16:docs/trabajo/2026-12-03-rev19-p16/INFORME.md` (segunda pasada).
+
+**Hallazgo (lectura, fase 1):** `SaldoDeLaObligacion.estadoSegunSaldo(…, vencida=true)` devuelve `EN_MORA`, y cuatro casos de
+uso lo escriben directamente sin pasar por `MoraDeCuotasVencidas`: `CU21CobrarAporte.acreditar` (pago parcial),
+`CU14RevertirAporte.procesar` (reversa), `CU19ReembolsarPago.aprobar` (reembolso) y `CU21CompensarAporte.procesar`
+(aporte no aplicado). Como el trabajo diario solo toma `PENDIENTE`/`PAGADO_PARCIAL`, esas cuotas nunca emiten
+`aportes.cuota_en_mora` (R19-07).
+
+**Diseño (un único punto de transición):** los cuatro caminos escriben el estado *sin mora* (`PENDIENTE`/`PAGADO_PARCIAL`/
+`PAGADO`) y llaman a `MoraDeCuotasVencidas.alMoverElSaldo(dsl, obligacionId, …)`, que hace la MISMA transición que el
+trabajo diario y la apertura (`UPDATE … SET estado='EN_MORA'` con la precondición en la escritura, ahora por id) en la misma
+transacción. El rastro y el aviso salen de un solo método (`registrar`) y **una sola vez por cuota en toda su vida**: la
+marca `INSERT … ON CONFLICT DO NOTHING` en `aportes.evento_consumido` con clave estable
+`UUID.nameUUIDFromBytes("aportes.cuota_en_mora:" + obligacionId)` (índice único real, regla 91.2.4; sin cambio de esquema,
+mismo mecanismo que `CU14RevertirAporte.porOriginal`). Solo `APORTE_PERIODICO` avisa (igual que el trabajo diario); un
+`RECARGO_MORA` vencido sigue quedando `EN_MORA` como hoy, sin aviso.
+
+**CA:** Dada una cuota `APORTE_PERIODICO` con la gracia vencida, cuando cualquiera de los cuatro caminos (o el trabajo diario,
+o la apertura) la deja impaga, entonces queda `EN_MORA` y existe exactamente UN `aportes.cuota_en_mora` para ella, emitido en
+la misma transacción; si dos caminos la tocan, sigue habiendo uno; si la publicación falla, no queda ni el movimiento, ni la
+mora, ni la marca, ni el aviso.
+**DoD:** dirigidos rojo→verde · regresión `aportes` `--rerun-tasks` (test, webTest, integrationTest, contractTest, sagaTest)
+· testBarrido · esquema ×2 · `ci_pasos.sh` 15/15 · `git merge-tree` limpio contra nice-mayer.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Rojo R19-07: `CU21R19MoraPorOtrosCaminosTest` (adopta las dos de la revisora como criterio + reembolso + compensación; límite: dos caminos sobre la misma cuota y pago parcial de una cuota ya avisada → UN aviso; inválido: la publicación falla → rollback total) | Con el código de hoy los 4 caminos dejan 0 avisos → FAIL | `./gradlew :servicios:aportes:integrationTest --tests '*CU21R19MoraPorOtrosCaminos*'` → FAILED (`evidencia/h3-m1-rojo.txt`) | HECHO (5 de 8 FAILED `expected: 1 but was: 0` en reversa, parcial, reembolso, compensacion y dos parciales; los 3 controles pasan: hoy el vencimiento+reversa ya deja 1 aviso por el diario) |
+| H3.S1.M2 | Verde R19-07: `MoraDeCuotasVencidas.alMoverElSaldo` + marca estable por cuota en `registrar` + los 4 caminos escriben el estado sin mora y llaman al punto único | Dirigidos R19-07, R19, P16, CU14/CU19/CU21 en verde | `./gradlew :servicios:aportes:integrationTest --tests '*CU21R19*' --tests '*P16*' --tests '*CU14*' --tests '*CU19*' --tests '*CU21Compensa*' --tests '*CU21ZonaHoraria*'` → BUILD SUCCESSFUL (`evidencia/h3-m2-verde.txt`) | TODO |
+| H3.S1.M3 | Pacto (`disparador` admite los 4 nuevos, «una vez por cuota»), README de aportes y criterios gherkin de CU-21 | Prueba del pacto verde; verificador sin divergencias | `./gradlew :servicios:aportes:integrationTest --tests '*Pacto*Mora*'` + `python3 scripts/verificar_criterios.py --servicio aportes` → exit 0 | TODO |
+| H3.S2.M1 | Baja R19-02r: el listener `garantia-cuotas-en-mora` arranca en `earliest` (`@KafkaListener(properties = "auto.offset.reset=earliest")`) | Prueba unitaria que lee la anotación | `./gradlew :servicios:garantia:test --tests '*ConsumidorDeCuotasEnMora*'` → PASS | TODO |
+| H3.S3.M1 | Regresión `aportes` `--rerun-tasks` | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:aportes:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido}` (las que existan) | TODO |
+| H3.S3.M2 | Regresión `garantia` (por H3.S2.M1) | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:garantia:{test,integrationTest}` | TODO |
+| H3.S3.M3 | Esquema ×2 | exit 0 ×2 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | TODO |
+| H3.S3.M4 | `ci_pasos.sh` | 15/15 | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | TODO |
+| H3.S3.M5 | Merge limpio | exit 0 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | TODO |
+
+Bajas que **no** se tocan en H3 (no baratas o no son de ejecución): R19-04 (de `grupos`, REV-8 pregunta 2), R19-08
+(DECISION_REQUIRED de Pablo: relajar la precondición 3 de CU-25 o esperar el último aviso de CU-81), R19-09 (lotes por grupo
++ último éxito visible: rediseño del trabajo diario, se registra como deuda).
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
