@@ -5,6 +5,23 @@
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
 
+## Vuelta 8 — EJEC-3x, nube (2026-12-03): recorrido real de punta a punta (H1.S2), rama `claude/mvp-ejec3x-recorrido`
+
+Estado por fila (se actualiza tras cada paso): ver tabla H1.S2 del PLAN.
+
+### Completado (vuelta 8)
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S2.M1 | Stack real 16/16 + MinIO real compilado del código oficial (quay.io, Docker Hub y mirror.gcr.io sin la imagen) | `bash despliegue/ensayos/ciclo_central_stack.sh --sin-build` + `mc version info` | 16/16 healthy, nginx 200, bucket versionado y privado ([h1x-entorno.txt](evidencia/h1x-entorno.txt)) |
+
+### A medias (vuelta 8)
+En curso; se completa al cerrar la vuelta.
+
+### Pendiente (vuelta 8)
+H1.S2.M2–M7 (ver PLAN).
+
+**Desvío:** `servicios/entregas` y `servicios/grupos` NO compilan en esta rama (e41918a62 trajo solo los OpenAPI de EJEC-10/11). Sus jars se construyeron en un worktree descartable con esos dos yaml en `e41918a62^`; nada de `servicios/**` se commiteó.
+
 ## Vuelta 7 — relevo d, nube (2026-12-02/03): R3-27 de REV-3 vuelta 2
 
 Informe: `origin/claude/mvp-rev3-movil:docs/trabajo/2026-12-02-rev3-movil/INFORME.md` (FAIL: 1 Media R3-27, 4 Bajas). Peldaño del área «acceso al aporte en mi estado y en el grupo»: **`TESTED`** contra doble declarado (proveedores sobreescritos con datos sintéticos, `cuotasDeGolden`); sin `aportes` real.
