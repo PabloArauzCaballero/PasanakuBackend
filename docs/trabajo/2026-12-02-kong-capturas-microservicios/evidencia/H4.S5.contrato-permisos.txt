@@ -35,3 +35,14 @@ BUILD FAILED in 2m 16s
 <testsuite name="bo.aportaya.plataforma.pruebas.seguridad.AlarmasContratoTest" tests="7" skipped="0" failures="0" errors="0"
 <testsuite name="bo.aportaya.plataforma.pruebas.seguridad.MatrizDeAutorizacionContratoTest" tests="8" skipped="0" failures="0" errors="0"
 <testsuite name="bo.aportaya.plataforma.pruebas.seguridad.RotacionDeSecretosContratoTest" tests="2" skipped="0" failures="0" errors="0"
+
+## Servicios tocados (una build): ./gradlew :servicios:{nucleo-financiero,organizador}:{spotlessCheck,test,webTest}
+Entorno: dockerd + aportaya-postgres (imagen postgres:16 desde mirror.gcr.io: Docker Hub respondió 429) + sql/aplicar.sql (como ci.yml:105) para generateJooq.
+91:BUILD SUCCESSFUL in 46s
+nucleo-financiero:test 109/0 fallos · webTest 123/0 · organizador:test 15/0 · webTest 47/0
+Incluye ConsumoDeLimitesWebTest, LibroContableWebTest, EstadoDeOrganizadoresWebTest (401 sin token, 403 titular/otro servicio/sin permisos).
+
+## python3 scripts/auditar_backend.py → exit=0, sin cambios en el árbol
+
+No cubierto: integrationTest de los dos servicios (el cambio es solo el texto de la anotación web y una fila de rol sembrada);
+spec del backoffice matriz-de-roles.spec.ts no corrido local (sin node_modules): lo valida la CI.

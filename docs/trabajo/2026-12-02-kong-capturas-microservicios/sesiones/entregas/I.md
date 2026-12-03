@@ -1,6 +1,6 @@
 # Entrega — Lote I (H4.S5.M1–M3): fronteras sin servicio nuevo
 
-> **AVANCE: 10 / 12 — 83,3 %.** No hechas: I.X.4 (`EN CURSO`) e I.M2.5 (`A MEDIAS`, caída del proceso real del dueño). (microtareas de ejecución del lote; se actualiza al abrir y cerrar cada una)
+> **AVANCE: 11 / 12 — 91,7 %.** Única no hecha: I.M2.5 (`A MEDIAS`, caída del proceso real del dueño). (microtareas de ejecución del lote; se actualiza al abrir y cerrar cada una)
 
 - Peldaño (regla 30): `TESTED` en los cinco servicios, con caída del dueño simulada con un servidor HTTP real que se apaga. No llega a `VERIFIED`: falta el stack real con las cuentas de servicio.
 - Rama: `claude/kong-i-fronteras` (desde `origin/pablo/plataforma/kong-capturas-microservicios`)
@@ -98,7 +98,7 @@ solo el salto de red y el apagado del proceso.
 ## No cubierto
 - Apagar el **proceso real** de nucleo-financiero / organizador (98.8.4): se apagó un servidor HTTP real que habla el
   contrato. Pendiente con el stack (perfil dinero) cuando existan las cuentas de servicio.
-- Cuentas y roles `SERVICIO_CUMPLIMIENTO`, `SERVICIO_ERP`, `SERVICIO_PUBLICIDAD` (P-I-2/4/7); las variables del compose
+- Cuentas de usuario que portan los roles `SERVICIO_CUMPLIMIENTO`, `SERVICIO_ERP`, `SERVICIO_PUBLICIDAD` (P-I-2/4/7; los ROLES ya están en el catálogo desde I.X.4, las cuentas y sus claves se aprovisionan en el entorno); las variables del compose
   (P-I-3) ya están declaradas (ver «CI paso 6h») pero sin valor cargado en Coolify:
   sin ellas, en un entorno real las tres funciones **deniegan** (falla cerrado), no autorizan.
 - FK `fk_anunciante_organizador_id` en bases ya provistas (P-I-5) y trigger R-PUB-05 que cruza a organizador en la base (P-I-6).
