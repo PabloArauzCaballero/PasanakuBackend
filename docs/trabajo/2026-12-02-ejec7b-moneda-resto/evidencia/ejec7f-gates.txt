@@ -1,12 +1,12 @@
-Gates de la integradora, EJEC-7f, HEAD 09519b9ac (tras re-merge de nice-mayer @ 4e00e352a), 2026-12-03T10:43:06Z
+Gates de la integradora, EJEC-7f, HEAD c66f371d5 (tras merge de nice-mayer @ 4ffb760c4), 2026-12-03T11:01:43Z
 
 $ ./gradlew --no-daemon generateOpenApiClients
-BUILD SUCCESSFUL in 13s
-39 actionable tasks: 7 executed, 32 up-to-date
+BUILD SUCCESSFUL in 48s
+39 actionable tasks: 9 executed, 30 up-to-date
 exit=0
 
 $ yarn install --immutable
-➤ YN0000: · Done with warnings in 1s 628ms
+➤ YN0000: · Done with warnings in 1s 537ms
 exit=0
 
 $ yarn workspace @aportaya/tokens build
@@ -16,8 +16,8 @@ vectores/monto.json · 5006 casos
 exit=0
 
 $ yarn workspace @aportaya/simulado build
-ejemplos: 4 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 393 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
-simulado: 1965 ejemplos inyectados · 364 rutas en generado/prism/todos.yaml
+ejemplos: 5 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 400 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+simulado: 2003 ejemplos inyectados · 371 rutas en generado/prism/todos.yaml
 exit=0
 
 $ yarn workspace @aportaya/diseno-flutter build
@@ -25,7 +25,6 @@ Got dependencies!
 exit=0
 
 $ yarn workspace @aportaya/movil build
-Got dependencies!
   Built with build_runner/aot in 0s; wrote 0 outputs.
 Got dependencies!
   Built with build_runner/aot in 0s; wrote 0 outputs.
@@ -38,19 +37,17 @@ $ yarn lint
 exit=0
 
 $ yarn typecheck
-@aportaya/tokens:build: generado/tokens.dart · 549 lineas
 @aportaya/tokens:build: vectores/monto.json · 5006 casos
 @aportaya/diseno-flutter:build: Got dependencies!
-@aportaya/simulado:build: ejemplos: 0 creados · 0 borrados (operacion quitada del contrato) · 0 reescritos por retiro (410) · 398 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
-@aportaya/simulado:build: simulado: 1965 ejemplos inyectados · 364 rutas en generado/prism/todos.yaml
+@aportaya/simulado:build: ejemplos: 0 creados · 0 borrados (operacion quitada del contrato) · 0 reescritos por retiro (410) · 406 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+@aportaya/simulado:build: simulado: 2003 ejemplos inyectados · 371 rutas en generado/prism/todos.yaml
  Tasks:    14 successful, 14 total
 exit=0
 
 $ yarn test:front
-@aportaya/movil:test:front: 02:30 +895: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantallas_enlace_del_grupo_test.dart: unirse a un grupo con el QR o el enlace límite: cerrar la galería sin elegir no muestra error
-@aportaya/movil:test:front: 02:31 +899: /home/user/PasanakuBackend/apps/movil/test/pasanaku/aceptar_contrato_de_organizador_test.dart: inválido: si la firma falla llega el error con su traza y no se renueva la sesión
-@aportaya/movil:test:front: 02:41 +944: /home/user/PasanakuBackend/apps/movil/test/billetera/recargar_inicio_test.dart: inválido: con error del servidor también se puede reintentar deslizando
-@aportaya/movil:test:front: 02:43 +964: /home/user/PasanakuBackend/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: inválido: un error de programación no se traga, se informa (PARCHE-001)
-@aportaya/movil:test:front: 02:43 +966: All tests passed!
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/casos/pantalla-de-caso.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 285[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/casos/bandeja-de-casos.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 197[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/casos/decidir-caso.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 80[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/casos/formulario-de-caso.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 67[2mms[22m[39m
  Tasks:    14 successful, 14 total
 exit=0
