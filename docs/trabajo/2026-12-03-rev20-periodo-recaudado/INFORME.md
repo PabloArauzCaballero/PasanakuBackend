@@ -1,4 +1,81 @@
-VEREDICTO: FAIL — 1 Alta · 0 Media · 5 Baja
+VEREDICTO: PASS — 0 Alta · 0 Media · 6 Baja
+
+# REV-20 · Segunda pasada sobre EJEC-20b (`aportes.periodo_recaudado` + relectura del recaudo en CU-28)
+
+> **AVANCE: 13 / 13 — 100 %** microtareas de la revisión (6 de la primera pasada + 7 de esta; ver [PLAN.md](./PLAN.md)). El veredicto es sobre la rama revisada, no sobre la revisión.
+
+- Fecha: 2026-12-03 · Revisora: REV-20 (no escribió el código revisado)
+- Revisado: `origin/claude/mvp-ejec20-periodo-recaudado` @ `5bcc340d2`, SOLO lo de EJEC-20/20b: `git diff origin/claude/mvp-ejec10-entregas-stepup...origin/claude/mvp-ejec20-periodo-recaudado` (49 archivos). **No se modificó** la rama revisada.
+- Esta rama (`claude/mvp-rev20-periodo-recaudado`) incorpora por merge `5bcc340d2` (conflicto único: `CU28Rev20ReversaTrasFondeoTest`, se tomó la versión invertida de EJEC-20b) + el ataque nuevo `CU28Rev20bAtaquesTest`. No es mergeable tal cual (pruebas R20 sin criterio en la bóveda).
+- Peldaño alcanzado por la rama revisada en lo revisado: `TESTED` + carrera real contra PostgreSQL; `VERIFIED` no, porque `aportes` es un doble en entregas (ver «No cubierto»).
+- Datos: sintéticos. Sin PII en la evidencia.
+
+## Resumen
+
+**R20-01 (Alta) queda cerrado.** CU-28 dejó de ser `@Transactional`: lee el periodo de la entrega, le pregunta el recaudo a
+`aportes` FUERA de toda transacción (`RecaudoAntesDeEmitir`) y escribe la orden en otra transacción con ese recaudo como
+precondición (`CondicionesDeEmision.exigirRecaudoVigente`): con faltante → 422 AP-CU28-23; sin respuesta o con el periodo
+de otro → 422 AP-CU28-24. Lo reproduje y lo intenté romper con ejecución propia contra PostgreSQL real; el invariante
+«nunca nace una orden habiendo leído faltante» resistió todos los ataques. **R20-06 cerrado**: CU-19 y la compensación de
+núcleo (por su consumidor real) bajan el mismo recaudo que CU-28 relee. **R20-03 cerrado** (pacto `VIGENTE`).
+Quedan seis Bajas: tres viejas (R20-02/04/05, registradas como riesgo o DECISION_REQUIRED) y tres nuevas.
+
+## Estado de los hallazgos de la primera pasada
+| ID | Sev. | Estado | Evidencia propia |
+|---|---|---|---|
+| R20-01 | Alta | **CERRADO** | `CU28Rev20ReversaTrasFondeoTest` invertido 1/1 (AP-CU28-23, 0 órdenes, consultas a aportes +1); `CU28RecaudoVigenteTest` 7/7; ataques A3, A4, A6 y el invariante de A2 (s2-02, s2-03) |
+| R20-06 | Baja | **CERRADO** | `CU19RecaudoTrasReembolsoTest` 1/1 y `CU21RecaudoTrasCompensacionTest` 1/1 (CU-19 aprobado y el consumidor real de `aporte_no_aplicado` dejan faltante 500 en `GET …/recaudo`) (s2-02) |
+| R20-03 | Baja | **CERRADO** | pacto y javadoc del consumidor al día (s2-06) |
+| R20-02 | Baja | abierto, registrado como riesgo (REPORTE EJEC-20b:99) | — |
+| R20-04 | Baja | abierto, decisión técnica diferida al dueño de entregas (REPORTE:109) | — |
+| R20-05 | Baja | abierto, DECISION_REQUIRED (REPORTE:110) | — |
+
+## Hallazgos nuevos (segunda pasada)
+
+### R20b-01 · Baja · Ventana residual entre la relectura y la escritura de la orden (declarada)
+- **Dónde:** `CU28EmitirDesembolso.emitir` (lectura en `RecaudoAntesDeEmitir.leer`, escritura en otra transacción).
+- **Ejecutado:** A1 (determinista): el doble contesta «completo» y la reversa cae apenas contestó → la orden nace por 6000.00 con aportes informando faltante 500. A2 (carrera real): un hilo revierte una fila REAL de PostgreSQL en su propia transacción con demoras de 0–14 ms mientras otro emite sin transacción exterior (como `DesembolsosController`): 16 rondas → 4 nacidas / 12 rechazadas en la 1.ª corrida y 1 / 15 en la 2.ª. **En todas las nacidas se había leído 6000.00** (el invariante se cumple) y en todas la reversa se confirmó antes de terminar la escritura (la ventana existe). Ninguna rechazada dejó orden ni evento.
+- **Por qué Baja:** sin 2PC (regla 98.3.1) la ventana es inevitable sin un protocolo de reserva en `aportes`; pasó de días a milisegundos; EJEC-20b la declaró (REPORTE:97 y :104) y su consecuencia es la misma que «reversa después del desembolso», ya DECISION_REQUIRED (REPORTE:108). Recomendación para esa decisión: que la respuesta incluya retener una orden `ENVIADA_A_PROVEEDOR` todavía no acreditada cuando el periodo deja de estar recaudado (hoy no hay retractación que lo dispare).
+
+### R20b-02 · Baja · La relectura solo mira el faltante, no que lo confirmado cubra el neto de la entrega
+- **Dónde:** `CondicionesDeEmision.exigirRecaudoVigente` (compara `faltante` de hoy con el pendiente del fondeo; nunca `confirmado + cubiertoMutual ≥ entrega.neto`).
+- **Ejecutado (A5):** aportes informa pozo 5500 / confirmado 5500 (faltante 0) para una entrega fondeada por 6000 → la orden nace por **6000.00**.
+- **Por qué Baja:** hoy no hay camino vivo que achique el pozo (`RecaudoRepositorio` solo excluye `ANULADO` y nadie escribe `ANULADO`; misma familia que R20-02). Recomendación: exigir además `confirmado + cubiertoMutual ≥ neto` en la misma moneda (una línea, test A5 invertido).
+
+### R20b-03 · Baja · El backoffice no explica AP-CU28-23/24: muestra «Algo salió mal de nuestro lado. Probá de nuevo»
+- **Dónde:** `apps/backoffice/src/app/rutas/operacion/entregas/textos.ts` (sin las dos claves) → `textoDeRechazo` cae a `mensajeDe(422)` de `nucleo/errores.ts`. `grep -rn "AP-CU28-2[34]" apps/backoffice/src` → 0 resultados.
+- **Qué pasa:** el contrato es aditivo y no rompe (el consumidor tiene fallback), pero para AP-CU28-23 (reversa: reintentar NO lo cambia) el texto invita a reintentar y culpa al sistema; regla 95.2.3 (error accionable). Fail-closed: no mueve plata.
+
+## Lo que resistió (segunda pasada, ejecución propia)
+| Verificación | Resultado | Evidencia |
+|---|---|---|
+| Esquema ×2 sobre base vacía + humo | exit 0 ×2, 0 errores; humo OK=165 FALLA=0, 62 append-only selladas; 466 tablas | `evidencia/s2-01-esquema-x2.txt` |
+| Dirigidos EJEC-20b: `CU28RecaudoVigenteTest` 7/7, `CU28Rev20ReversaTrasFondeoTest` 1/1, `CU19RecaudoTrasReembolsoTest` 1/1, `CU21RecaudoTrasCompensacionTest` 1/1, `CU21PeriodoRecaudadoTest` 6/6, contrato productor 3/3 | PASS | `evidencia/s2-02-dirigidos-ejec20b.txt` |
+| A2 carrera reversa↔desembolso contra PostgreSQL real (sin tx exterior) ×16 ×2 corridas | invariante PASS: 0 órdenes con faltante leído; rechazadas = AP-CU28-23 con 0 órdenes y 0 eventos | `evidencia/s2-03-ataques.txt` |
+| A3 aportes caído → AP-CU28-24, 0 órdenes, 0 eventos `desembolso_ordenado`; vuelve → MISMA clave emite 1 orden y 1 evento (monto 6000.00); repetir → misma orden, `esNueva=false` | PASS (falla cerrado + idempotencia) | idem |
+| A4 aportes responde «periodo sin obligaciones» (422 AP-CU21-05) | no nace orden ni evento | idem |
+| A6 8 emisiones concurrentes con claves distintas | 1 NUEVA + 7 AP-CU28-09; 1 orden, 1 evento | idem |
+| Asientos y cuadre del mayor | EJEC-20b no genera asientos ni toca `nucleo-financiero`/`sql/` (diff vacío); `desembolso_ordenado` no lo consume núcleo; el rechazo no deja evento (A3). Cuadre cubierto por la regresión de núcleo (integrationTest 544/0) | `evidencia/s2-04-regresion.txt` |
+| Contrato aditivo: entregas.yaml 2.11.0→2.12.0 solo agrega AP-CU28-23/24 (422); pacto solo cambia estado/descripción. Productor `contractTest` aportes 3/3; consumidor entregas `contractTest` 4/4 + `PactosDeLaEntregaAutomaticaTest` y `AdaptadoresDelPozoTest` (adaptador HTTP real) en la regresión | PASS (UI: ver R20b-03) | `evidencia/s2-06-contrato.txt` |
+| Regresión `--rerun-tasks`: aportes test 95 · webTest 121 · integrationTest 242 (237 + 5 R20) · contractTest 3 · testBarrido 4; entregas (árbol revisado limpio) 62 · 102 · 220 · 4 · 2; núcleo 112 · 120 · 544 · 12 · 4 | 0 fallas del código revisado (los 3 rojos de la 1.ª corrida eran pruebas PROPIAS de REV-20: Kafka no levantado → levantado y 1/1; volcado de Kafka ausente; mi archivo en 300 líneas → 295 y barrido 2/0) | `evidencia/s2-04-regresion.txt` |
+| `ci_pasos.sh` sobre el árbol limpio de la rama revisada | 15/15 exit=0, `FALLOS: ninguno` | `evidencia/s2-05-ci-pasos.txt` |
+
+## No cubierto
+- `aportes` real detrás de CU-28: en entregas siempre es un doble (el declarado o el respaldado por una fila real de PostgreSQL en A2). El contrato HTTP del adaptador lo cubre `AdaptadoresDelPozoTest`; no se levantaron los dos servicios juntos.
+- Caída REAL del dependido (apagar el contenedor de `aportes`) y traza con `correlationId` cruzando servicios (98.8 puntos 4–5).
+- Reintentos de un intento de desembolso fallido (orden `EN_PROCESO` días después): no releen el recaudo; hoy no hay integración con proveedor que los ejecute (`anotarRespuesta` sin orquestador vivo), queda dentro de la DECISION_REQUIRED de R20b-01.
+- Respuesta HTTP 422 de AP-CU28-23/24 por la capa web: no hay `webTest` que la afirme; se verificó a nivel de caso de uso (`ErrorDeNegocio`, que el manejador común mapea a 422).
+- Las suites corren con el usuario dueño de la base, no con `svc_entregas`/`svc_aportes`.
+- R20-04 y R20-05 siguen solo por lectura de código.
+
+## Recomendación
+PASS: 0 Alta y 0 Media. Antes de prender la entrega automática en un entorno con plata: decidir la reversa post-orden (R20b-01, con retención de la orden viva), endurecer la relectura con `confirmado + mutual ≥ neto` (R20b-02) y agregar los textos AP-CU28-23/24 en el backoffice (R20b-03).
+
+---
+
+# Primera pasada (histórico, sobre `af1a51cfa`)
+
+> Veredicto de la primera pasada: FAIL — 1 Alta · 0 Media · 5 Baja (R20-01 Alta; ver arriba su cierre).
 
 # REV-20 · Revisión independiente de EJEC-20 (`aportes.periodo_recaudado`)
 

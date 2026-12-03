@@ -1,0 +1,20 @@
+REGRESION --rerun-tasks (Testcontainers postgres:16 via mirror.gcr.io)
+
+## aportes — en la rama REV-20 (= 5bcc340d2 + pruebas R20 de la primera pasada)
+$ ./gradlew :servicios:aportes:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks --continue
+exit=1 · test 95/0 · webTest 121/0 · integrationTest 242/1 · contractTest 3/0 · testBarrido 4/0
+  unica falla: CU21Rev20KafkaE2ETest (prueba PROPIA de REV-20, no del codigo revisado) -> KafkaException: Send failed: no habia Kafka en 127.0.0.1:9092 (ENVIRONMENT)
+$ docker run -d -p 127.0.0.1:9092:9092 mirror.gcr.io/apache/kafka:3.8.1 && ./gradlew :servicios:aportes:integrationTest --tests *CU21Rev20KafkaE2ETest* --rerun-tasks
+exit=0 · tests=1 failures=0
+=> 242 = 237 de la rama revisada + 5 de REV-20; 0 fallas del codigo revisado
+
+## entregas — en el arbol LIMPIO de la rama revisada @5bcc340d2
+$ ./gradlew :servicios:entregas:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks --continue
+BUILD SUCCESSFUL in 3m 40s
+test 62/0 · webTest 102/0 · integrationTest 220/0 · contractTest 4/0 · testBarrido 2/0 (sagaTest sin clases)
+(en la rama REV-20 la misma corrida dio 2 rojos PROPIOS: Rev20RegistroRealDeKafkaTest saltada sin el volcado de Kafka, y testBarrido por CU28Rev20bAtaquesTest=300 lineas -> se ajusto a 295 y testBarrido 2/0)
+
+## nucleo-financiero — arbol limpio de la rama revisada @5bcc340d2
+$ ./gradlew :servicios:nucleo-financiero:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks --continue
+BUILD SUCCESSFUL in 5m 38s
+test 112/0 · webTest 120/0 · integrationTest 544/0 · contractTest 12/0 · testBarrido 4/0
