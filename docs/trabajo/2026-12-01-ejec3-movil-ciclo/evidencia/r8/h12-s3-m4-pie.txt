@@ -1,0 +1,5 @@
+$ (packages/diseno_flutter) flutter test test/widget/cuerpo_con_pie_test.dart
+00:00 +3: All tests passed!
+$ flutter test test/goldens/h10_texto_200_test.dart test/identidad/nota_de_custodia_visible_test.dart test/pasanaku/crear_grupo_plan_test.dart test/pasanaku/pantalla_crear_grupo_test.dart test/identidad
+00:28 +175: All tests passed!
+rc=0
