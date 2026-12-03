@@ -1,12 +1,43 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 41 / 41 — 100,0 %.** Tanda 7e (nube, 2026-12-03) cerrada: la integración 24 quedó en rojo y esta rama la destraba — merge `--no-ff` de nice-mayer con los 3 conflictos resueltos como la integradora, `import java.util.Map` restituido, los 10 archivos ≥300 líneas partidos por responsabilidad (0 tests borrados ni debilitados) y spotless de tarifas aplicado. spotlessCheck/check/testBarrido exit 0; regresión `--rerun-tasks` de 7 servicios 0 fallos; esquema ×2 + semillas ×2 + humo 165 OK/0 FALLA; ci_pasos 15/15; `git merge-tree` contra nice-mayer @ 53d7c5f6b sin CONFLICT. Peldaño `TESTED`. **Lista para reintentar la integración.**
+> **AVANCE: 47 / 48 — 97,9 %.** Tanda 7f (nube, 2026-12-03) en curso: la integración 27 quedó roja por el front (typecheck movil contra garantía 1.5.0 y 11 ejemplos del simulado sin moneda); arreglado sin debilitar tests. Falta cerrar H7.S4.M2 (regresión de los 7 servicios tras el re-merge).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
   (ver Desvíos).
 - Peldaño: `TESTED` por servicio (dirigidos + regresión completa de cada servicio contra Postgres real, con
   `--rerun-tasks`, más mutantes). Sin E2E de UI ni despliegue.
+
+## Tanda 7f (H7, nube, 2026-12-03) — relevo tras la integración 27 en rojo (front)
+
+Origen: `origin/claude/nice-mayer-29szbv:docs/trabajo/2026-12-01-mvp-ciclo-central/evidencia/integracion-27-NO-integrada.txt`.
+Clase del rojo: `PRODUCT_BUG` (contrato): EJEC-7 hizo requeridas las propiedades de moneda en los contratos y no actualizó
+a sus consumidores del front.
+
+### Completado (H7)
+| ID | Qué se logró | Verificación | Evidencia |
+|---|---|---|---|
+| H7.S1.M1 | Merge `--no-ff` de nice-mayer @ cc635d562 → `284a2bb0f`, sin conflictos | `git grep '^<<<<<<<'` vacío | historial git |
+| H7.S1.M2 | Re-merge de nice-mayer @ 4e00e352a (integraciones 28 y 29) → `3d3608c77`, sin conflictos; gates repetidos sobre la combinación | ídem | historial git, `ejec7f-gates.txt` |
+| H7.S2.M1 | `pantalla_mi_estado.dart` deja el literal `'BOB'` y arma «lo que la levanta» desde `RestriccionVigente.porMoneda`, una suma por moneda unida con «y», sin sumar monedas (91.1.2). Con `porMoneda` vacío y restricción vigente muestra «No figura un monto pendiente para levantarla.» (no inventa monto ni moneda). `AvisoDeRestriccion.montoQueLaLevanta` pasa a `String?` | `dart analyze --fatal-infos`: No issues found | `ejec7f-gates.txt` (`yarn typecheck` 14/14) |
+| H7.S2.M2 | Tests h8, h10 y `pantalla_mi_estado_montos_test` con `moneda`/`porMoneda` sintéticos BOB coherentes (vigente: `[Dinero('1240.50', BOB)]`; no vigente: `moneda: null`, `porMoneda: []`), aserciones intactas; +2 casos nuevos (dos monedas sin sumar; vigente sin deudas vivas sin monto inventado). Goldens **sin regenerar**: lo que se ve no cambió y pasan | `flutter test` de los 3 archivos 27/27; 0 PNG modificados | `ejec7f-movil-dirigidos.txt` |
+| H7.S3.M1 | Los 11 ejemplos del simulado con los campos requeridos (BOB sintética; `null` solo donde el contrato lo prevé: restricción no vigente, liquidación sin movimientos; `simulacion.moneda` = `monedaBase` del tarifario; `totalesPorMoneda` desde `totales` + `conciliacion` del mismo ejemplo). Solo esos 11 archivos se commitearon | `yarn workspace @aportaya/simulado test:front` 425/425 | `ejec7f-simulado.txt` |
+| H7.S4.M1 | Gates exactos de la integradora en orden, sobre HEAD tras el re-merge: `generateOpenApiClients`, `yarn install --immutable`, builds tokens/simulado/diseno-flutter/movil, `yarn lint` (10/10), `yarn typecheck` (14/14), `yarn test:front` (14/14; movil +966, diseno-flutter +152), `ci_pasos.sh` 15/15 «FALLOS: ninguno», spotlessCheck / `check -x test -x jacocoTestCoverageVerification -x jacocoTestReport` / testBarrido exit 0, `aplicar.sql` ×2 + semillas ×2 (126 → 0), `git merge-tree` limpio | todos exit 0 | `ejec7f-gates.txt`, `ejec7f-ci-pasos.txt`, `ejec7f-gradle-codigo.txt`, `ejec7f-esquema.txt`, `ejec7f-merge-tree.txt` |
+
+### A medias (H7)
+REGRESION_PENDIENTE
+
+### Pendiente (H7)
+ninguna
+
+### No cubierto (H7)
+- Sin captura en dispositivo: la prueba visual son los goldens existentes (h8/h10, claro/oscuro, 3 anchos), que siguen verdes sin regenerar. El caso «dos monedas» y «vigente sin deudas» solo tienen test de widget, no golden.
+- Los clientes Dart regenerados (`clientes/`) y los ejemplos que el build del simulado crea o reescribe (4 de aportes, 1 de identidad) no se commitean, por consigna; la integradora los regenera.
+
+### Riesgos y hallazgos fuera de alcance (H7)
+- `./gradlew check` **completo** (con `test` y jacoco) falla en `:plataforma:comun-datos:jacocoTestCoverageVerification` (líneas 0.16 < 0.38). Esta rama no toca `plataforma/comun-datos`; la integradora excluye test/jacoco de `check`. Anotado, no arreglado.
+- El texto «No figura un monto pendiente para levantarla.» es microcopy nuevo: confirmar con Pablo/UX.
+- Entorno: Postgres 16 local en `:5433` (jOOQ) y `dockerd` con `mirror.gcr.io` (Testcontainers, Ryuk desactivado).
 
 ## Tanda 7e (H6, nube, 2026-12-03) — relevo tras la integración 24 en rojo
 
