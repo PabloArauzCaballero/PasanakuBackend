@@ -1,6 +1,122 @@
-VEREDICTO: FAIL — 0 Alta · 1 Media · 4 Baja
+VEREDICTO: PASS — 0 Alta · 0 Media · 6 Baja
+
+# REV-19 · Tercera pasada — EJEC-19c (R19-07 y R19-02r)
+
+> **AVANCE de la revisión: 6 / 6 microtareas — 100 %** ([plan](tercera-pasada/PLAN.md)). Peldaño que esta revisión le
+> reconoce a P-16: **TESTED** en `aportes` y `garantia` (contra doble del titular). **No VERIFIED**: sin stack con Kafka ni
+> `grupos` real.
+
+- Fecha: 2026-12-03 · Revisora: REV-19 (no escribió el código revisado) · Modo nube, sin interacción.
+- Revisado: `origin/claude/mvp-ejec19-p16-periodo-con-impagas` @ `14573ba61` (re-fetch al cierre: sin commits nuevos). La
+  rama revisada **no se modificó**; no se tocaron `dev`/`test`/`main`/nice-mayer; sin PR.
+- Pruebas propias en `tercera-pasada/pruebas/` (copiadas a un worktree local de `14573ba61` para correrlas, sin commitear
+  allí). Una segunda sesión de esta misma revisión trabajó en paralelo y dejó su evidencia en `tercera-pasada/sesion-b/`;
+  sus resultados se consolidan acá y coinciden con los míos.
+
+## Resumen para quien no vio la sesión
+
+**R19-07 (Media) quedó cerrada.** Ya no hay ningún camino que escriba `EN_MORA` sin publicar `aportes.cuota_en_mora`: los
+cuatro movimientos de saldo (pago parcial CU-21, reversa CU-14, reembolso CU-19, compensación CU-21) escriben un estado
+«sin mora» y llaman a `MoraDeCuotasVencidas.alMoverElSaldo`, que hace la transición con el mismo `UPDATE` con precondición
+que usan el trabajo diario y la apertura, deja el rastro y publica el aviso por outbox **en la misma transacción**. Un aviso
+por cuota lo garantiza una marca con clave primaria real (`aportes.evento_consumido`, `ON CONFLICT DO NOTHING`).
+Lo intenté romper contra Postgres 16 real con el rol `svc_aportes`: carreras de dos y tres transacciones sobre la misma
+cuota en los dos órdenes de candado, publicación rota en compensación y reembolso, salir y volver a entrar en mora,
+inventario de funciones/triggers de la base. **No se rompió.** R19-01 y R19-02 siguen cerradas (sus pruebas, verdes), y
+**R19-02r** también: el listener de `garantia` arranca en `earliest`.
+
+Queda solo deuda **Baja**, toda declarada por el ejecutor o de otro servicio: las cuotas que el código actual de `dev`/`main`
+ya dejó `EN_MORA` sin aviso no lo reciben retroactivamente (R19-10), y dos supuestos de alcance para que Pablo confirme
+(R19-11: «un aviso por cuota en su vida» y `RECARGO_MORA` sin aviso ni rastro).
+
+## Estado de los hallazgos
+
+| ID | 2.ª pasada | 3.ª pasada | Evidencia |
+|---|---|---|---|
+| R19-01 | Cerrada | **Sigue cerrada** | `CU21R19RevisionP16Test` 5/5, `CU21R19SegundaPasadaMoraTest` 4/4 (mía, adaptada a la firma nueva) |
+| R19-02 | Baja residual | Baja residual (sin cambio) | `CU25ExpedienteAutomaticoTest` 6/6, `CU25R19SegundaPasadaTest` 1/1; sigue apagado hasta que `grupos` exponga participante → usuario |
+| R19-02r | Baja | **Cerrada** | `ConsumidorDeCuotasEnMoraKafka.java`: `properties = "auto.offset.reset=earliest"`; `ConsumidorDeCuotasEnMoraKafkaTest` 13/13. Lo ya vencido de la retención del tópico sigue exigiendo re-emisión (declarado) |
+| R19-04 | Baja | Baja (de `grupos`, sin cambio) | — |
+| **R19-07** | **Media** | **Cerrada** | Ver abajo. Mi caracterización de la 2.ª pasada (`CU21R19SegundaPasadaOtrosCaminosTest`, afirmaba 0 avisos) ahora **falla** en `:42` y `:58`: hay 1 aviso por camino |
+| R19-08 | Baja | Baja (DECISION_REQUIRED, sin cambio) | — |
+| R19-09 | Baja | Baja (deuda declarada, sin cambio) | — |
+| R19-10 | — | **Baja (nueva, declarada)** | Ver abajo |
+| R19-11 | — | **Baja (nueva, supuestos A7/A8)** | Ver abajo |
+
+## R19-07 · lo que se verificó (PASS)
+
+| Qué | Cómo (ejecución propia, Postgres 16 real, rol `svc_aportes`, datos sintéticos) | Resultado |
+|---|---|---|
+| Ningún otro camino escribe `EN_MORA` en código | `grep` de `EN_MORA`, `estadoSegunSaldo`, `.set("estado"…)`, `UPDATE aportes.obligacion_aporte` en `servicios/*/src/main` y `sql/` | Las únicas escrituras de `estado` en `obligacion_aporte` son `ObligacionRepositorio.acreditar`/`revertirPago` y `ReversaDePagoRepositorio.revertirPagoSiSigue` (reciben siempre `estadoSinMora`) y los tres `UPDATE` de `MoraAlAbrirRepositorio`. `estadoSegunSaldo(…, true)` ya no se llama. El alta (`CalendarioDeObligacionesRepositorio.crear`) inserta `PENDIENTE`. Ningún otro servicio escribe la tabla. `EN_MORA` en `sql/` solo en CHECK y semillas de otras tablas |
+| …ni en la base | `sinOtraViaEnLaBase`: `pg_proc.prosrc ILIKE '%EN_MORA%'`, `pg_trigger` sobre `obligacion_aporte`, grants de escritura de `svc_aportes` fuera de `aportes`/`comun` | `funciones=[] · triggers=[] · escrituras ajenas=[]` |
+| Cada camino avisa una vez | Pruebas del ejecutor `CU21R19MoraPorOtrosCaminosTest` 8/8 (re-ejecutadas) | PASS |
+| Concurrencia: pago parcial con la fila tomada (ya `EN_MORA` + aviso, sin commit) y vencimiento diario esperando el candado | `parcialPrimeroVencimientoDespues` (espera por condición en `pg_stat_activity`) | `estado=EN_MORA avisos=1 marcas=1 rastros=1` |
+| Concurrencia en el orden inverso: vencimiento con la fila, pago parcial esperando | `vencimientoPrimeroParcialDespues` | `pago=EN_MORA pagado=200.00 pagos=1 avisos=1 marcas=1` |
+| Carreras repetidas (sesión B) | parcial+vencimiento ×3, 2 parciales+vencimiento ×5, reversa+vencimiento ×3 | siempre `avisos=1 marcas=1 rastros=1`; lo pagado = los cobros confirmados (250.00, 2 pagos) |
+| Rollback si falla la publicación (outbox en la misma transacción) | Mía: compensación con el outbox de la mora apuntando a un esquema inexistente (el `INSERT` revienta en Postgres). Sesión B: reembolso y marca rota en el vencimiento. Ejecutor: reversa y parcial | Tras el fallo: cuota `PAGADO`, pago `ACREDITADO`, 500.00, 0 marcas, 0 rastros, 0 avisos; el reintento sano deja `EN_MORA` con 1 aviso |
+| Salir de la mora y volver a entrar | `reentradaPorReembolsoSinSegundoAviso`: vencimiento → aviso; pago total → `PAGADO`; compensación → `EN_MORA` | 1 aviso (decisión A7, ver R19-11) |
+| No toca importes ni el mayor; no sanciona (91.4) | `moraPorMovimientoNoTocaImportes` + sesión B (filas fuera de `aportes`/`comun` antes = después = 77) | `[500.00, 200.00, 0.00, 0.00, 0.00, 300.00, EN_MORA]`; sin `RECARGO_MORA`; aviso `montoPendiente=300.00` = saldo; eventos de la cuota: solo `aporte_cobrado` y `cuota_en_mora`. `garantia` sigue sin `@Scheduled`, el expediente nace `NOTIFICADO` sin sanción |
+| Regresión | `./gradlew --continue --rerun-tasks :servicios:{aportes,garantia}:{test,integrationTest,webTest,testBarrido,check}` | `BUILD SUCCESSFUL`; aportes 95 · 267 · 121 · 4; garantia 54 · 115 · 55 · 2; 0 fallos, 0 skipped (incluye mis 11) |
+| Esquema ×2 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2, misma base | `exit=0` ×2, `ERROR: 0` |
+| `ci_pasos.sh` | Worktree limpio de `14573ba61` | 15 × `exit=0`, `FALLOS: ninguno` |
+
+## Hallazgos que quedan (todos Baja)
+
+### R19-10 · Baja — `EN_MORA` históricas sin aviso
+`dev` y `main` **ya** escriben `EN_MORA` sin aviso por los cuatro caminos (`git grep "estadoSegunSaldo(saldoDespues, vencida)"`
+en `origin/dev`: CU-14, CU-19, CU-21 cobro y compensación). Al desplegar esta rama, esas cuotas no reciben aviso: el
+vencimiento diario no las ve (precondición `PENDIENTE`/`PAGADO_PARCIAL`) — caracterizado por la sesión B
+(`HISTORICA EN_MORA sin marca: tras el vencimiento diario avisos=0`). Solo lo reciben si un movimiento posterior las saca
+y vuelve a meter. Declarado en el REPORTE del ejecutor como decisión operativa. Recomendación: re-emisión por lote en el
+despliegue (consulta de `EN_MORA` sin marca → `alMoverElSaldo`-equivalente), o confirmar que ningún entorno con datos
+reales tiene esas filas.
+
+### R19-11 · Baja — dos supuestos de alcance sin confirmar (A7, A8)
+1. **«Un aviso por cuota en toda su vida» (A7).** Si el expediente de una cuota se cerró `SUBSANADO` (descargo aceptado) y
+   después la cuota vuelve a la mora (pago revertido), queda `EN_MORA` sin debido proceso nuevo. Coherente con la unicidad
+   de `garantia` por obligación, pero P-16 dice «sigue el debido proceso». Decisión de Pablo.
+2. **`RECARGO_MORA` (A8).** Un recargo vencido con pago parcial queda `EN_MORA` sin aviso **ni rastro** de la transición
+   (sesión B: `avisos=0 marcas=0 rastros=0`). Igual que antes de P-16, pero la regla 90.2.7 pide rastro de los cambios de
+   estado sobre una deuda. Confirmar alcance; al menos el rastro debería salir siempre.
+
+### Arrastradas sin cambio
+R19-02 (residual, contra doble), R19-04 (`grupos`), R19-08 (DECISION_REQUIRED), R19-09 (deuda: una transacción global y
+error tragado en el vencimiento diario).
+
+## Observaciones fuera de alcance (anotadas, no son hallazgos de P-16)
+- `RecargosDeMoraDiarios` (01:30, preexistente desde `8e5ffdfeb`) genera `RECARGO_MORA` automáticamente sobre cuotas
+  `PENDIENTE`/`PAGADO_PARCIAL`/`EN_MORA` vencidas según la política del grupo. **No depende** de la transición a
+  `EN_MORA` de P-16 (también toma `PENDIENTE`), así que P-16 no lo agrava; pero conviene que quien custodie la regla 91.4
+  confirme que un recargo pactado en la política no cuenta como sanción sin expediente.
+- `saldo_pendiente` (base) incluye `monto_recargo`; `SaldoDeLaObligacion.pendiente()` (Java) no. Hoy `monto_recargo` de un
+  aporte es 0 (el recargo va en otra obligación), así que no diverge; es una doble definición frágil.
+
+## Completado / A medias / Pendiente (de esta revisión)
+- **Completado**: H1.M1–M6 del [plan](tercera-pasada/PLAN.md), con salida en `tercera-pasada/`.
+- **A medias**: ninguna.
+- **Pendiente**: ninguna de la revisión. Del producto: lo listado arriba (Bajas) y H2.S2.M4 del ejecutor (titular real).
+
+## Evidencia (en `tercera-pasada/`)
+- `pruebas-propias.txt` — 6/6 de `CU21R19TerceraPasadaTest` con salidas, y la caracterización R19-07 de la 2.ª pasada
+  re-ejecutada (2 fallos esperados: ahora hay aviso).
+- `regresion.txt` — regresión con conteos por tarea y suites dirigidas R19-01/02/07.
+- `esquema-x2.txt`, `ci-pasos.txt`.
+- `pruebas/` — `CU21R19TerceraPasadaTest.java`, `CU21R19SegundaPasadaMoraTest.java` (adaptada), `CU25R19SegundaPasadaTest.java`.
+- `sesion-b/` — evidencia de la sesión paralela (`dirigidas.txt`, `esquema-x2.txt`, `pruebas/CU21R19TerceraPasadaCandadoTest.java`).
+
+## No cubierto
+- Stack real con Kafka, relevo del outbox y `@Scheduled`/ShedLock disparado por reloj (se ejercitó la misma llamada).
+- `grupos` real como titular; caída del dependido (98.8.4) y traza cruzada (98.8.5).
+- El encendido real del expediente automático con mensajes retenidos en el tópico (`earliest` verificado por lectura y por
+  la prueba del ejecutor, no con un broker con historial).
+- Re-emisión de las `EN_MORA` históricas (no existe; R19-10).
+
+---
+
 
 # REV-19 · Segunda pasada — EJEC-19b (correcciones de P-16)
+
+Veredicto de la segunda pasada: FAIL — 0 Alta · 1 Media · 4 Baja
 
 - Fecha: 2026-12-03 · Revisora: REV-19 (no escribió el código revisado) · Modo nube, sin interacción.
 - Revisado: `origin/claude/mvp-ejec19-p16-periodo-con-impagas` @ `2b5f21e56` (último commit sin `WIP:`; re-fetch al
