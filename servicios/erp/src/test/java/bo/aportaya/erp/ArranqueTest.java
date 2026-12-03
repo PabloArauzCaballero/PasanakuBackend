@@ -35,6 +35,8 @@ class ArranqueTest {
         registro.add("spring.datasource.username", contenedor::getUsername);
         registro.add("spring.datasource.password", contenedor::getPassword);
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
+        // H4.S5: la clave de la cuenta de servicio no tiene valor por omision (regla 90.3.4); vacia = sin cuenta.
+        registro.add("ERP_SERVICIO_CLAVE", () -> "");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
     }

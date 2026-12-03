@@ -1,0 +1,15 @@
+# H4.S5.M2 — adaptador de cumplimiento hacia nucleo-financiero, 3 niveles (I.M2.3)
+# 2026-12-03 · servidor HTTP real en loopback (com.sun.net.httpserver) que responde el JSON del contrato y se apaga
+$ ./gradlew :servicios:cumplimiento:test --tests '*ConsumoDeLimitesPorHttpTest' --console=plain
+BUILD SUCCESSFUL · exit=0
+ name="bo.aportaya.cumplimiento.infraestructura.ConsumoDeLimitesPorHttpTest"  tests="8"  skipped="0"  failures="0"  errors="0" 
+  PASS "INVALIDO · 500, 503, 401, 403, JSON roto o incompleto → NO_DISPONIBLE (deniega)"
+  PASS "INVALIDO · sin credencial de servicio no sale la peticion → NO_DISPONIBLE"
+  PASS "INVALIDO · tarda mas que el timeout → NO_DISPONIBLE sin colgar el hilo"
+  PASS "LIMITE · 404 es la unica respuesta que significa «la cuenta no existe»"
+  PASS "CORRECTO · la respuesta del contrato se lee con nivel, limite, importe exacto, moneda y cantidad"
+  PASS "CAIDA · con el dueno apagado (nadie escucha el puerto) → NO_DISPONIBLE; tras la ventana el circuito abre y no llama"
+  PASS "LIMITE · sin consumo vigente la lista llega vacia; consumo 0.00 y cantidad 0 se aceptan"
+  PASS "INVALIDO · importe negativo, sin decimales, moneda ajena, cantidad negativa u otra cuenta → NO_DISPONIBLE"
+
+Niveles: CORRECTO=correcto · LIMITE=limites, inexistente(404) · INVALIDO=respuestasMalas(500/503/401/403/JSON roto/incompleto), contenidoInvalido(negativo, sin decimales, number, EUR, cantidad<0, limiteId no UUID, nivel vacio, otra cuenta), timeout(1500ms>400ms, <1200ms), sinCredencial(0 peticiones) · CAIDA=caidaDelDueno(socket cerrado, circuito OPEN)

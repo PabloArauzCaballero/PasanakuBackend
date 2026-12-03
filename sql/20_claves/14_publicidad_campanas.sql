@@ -9,11 +9,6 @@
 -- saltear si ya está— es lo que hace que un ON DELETE cambiado en el
 -- modelo quede corregido al reaplicar.
 
-ALTER TABLE publicidad.anunciante DROP CONSTRAINT IF EXISTS fk_anunciante_organizador_id;
-ALTER TABLE publicidad.anunciante
-  ADD CONSTRAINT fk_anunciante_organizador_id
-  FOREIGN KEY (organizador_id) REFERENCES organizador.organizador (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
 ALTER TABLE publicidad.anunciante DROP CONSTRAINT IF EXISTS fk_anunciante_socio_comercial_id;
 ALTER TABLE publicidad.anunciante
   ADD CONSTRAINT fk_anunciante_socio_comercial_id

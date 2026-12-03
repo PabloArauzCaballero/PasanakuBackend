@@ -1,0 +1,19 @@
+# H4.S5.M2 — productor: nucleo-financiero expone GET /consumos-de-limite/cuentas/{cuentaId} (I.M2.2)
+# 2026-12-03 · PostgreSQL 16 real via Testcontainers (integrationTest) + MockMvc (webTest)
+$ ./gradlew :servicios:nucleo-financiero:webTest --tests '*ConsumoDeLimitesWebTest' :servicios:nucleo-financiero:integrationTest --tests '*ConsumoDeLimitesRepositorioTest' --console=plain
+BUILD SUCCESSFUL in 29s
+exit=0
+ name="bo.aportaya.nucleofinanciero.ConsumoDeLimitesRepositorioTest"  tests="3"  skipped="0"  failures="0"  errors="0" 
+  PASS "invalido: cuenta inexistente da vacio (404); un titular o la cuenta de otro servicio no leen"
+  PASS "correcto: lo que el CU-40 acumulo al aplicar es lo que lee el servicio, con moneda y nivel"
+  PASS "limite: sin consumo la lista va vacia, y una ventana ya cerrada no cuenta"
+ name="bo.aportaya.nucleofinanciero.web.ConsumoDeLimitesWebTest"  tests="6"  skipped="0"  failures="0"  errors="0" 
+  PASS "200: SERVICIO_CUMPLIMIENTO recibe el nivel y el acumulado como cadena con moneda"
+  PASS "403: el titular con BILLETERA_VER, otro servicio y una sesion sin permisos no leen; el caso de uso no corre"
+  PASS "200 con lista vacia: una cuenta que no consumio nada en sus ventanas vigentes"
+  PASS "404: la cuenta no existe"
+  PASS "401: sin token"
+  PASS "400: un identificador que no es UUID no llega al caso de uso"
+
+# Merge con EJEC-10 (misma yaml): git merge-file ours base theirs
+conflictos=0 (base = merge-base con origin/claude/mvp-ejec10-entregas-stepup; nuestro hunk: +62 lineas, solo agregado)
