@@ -1,0 +1,8 @@
+$ docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --list   # ANTES de provisionar
+
+exit=0
+
+$ bash despliegue/host/crear-topicos.sh aportaya-kafka
+crear-topicos: 333 topicos en aportaya-kafka (kafka:9092), 3 a la vez
+crear-topicos: rc=0, topicos aportaya.* existentes: 334 de 334
+exit=0
