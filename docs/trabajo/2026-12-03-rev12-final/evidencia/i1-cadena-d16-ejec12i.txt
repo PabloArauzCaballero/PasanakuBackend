@@ -1,0 +1,5 @@
+REV-12 · pasada sobre EJEC-12i · I1 · CU80CadenaDeRespaldoD16Test (de EJEC-12i) re-ejecutada por la revisora
+worktree aparte /tmp/claude-0/rev12w @ 75a5d4429 (detached). PostgreSQL 16 (mirror.gcr.io) con sql/aplicar.sql como la CI.
+$ BD_URL_ADMIN=jdbc:postgresql://localhost:5432/pasanaku ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80CadenaDeRespaldoD16Test*" --rerun-tasks -q
+exit=0
+testsuite CU80CadenaDeRespaldoD16Test: tests=5 skipped=0 failures=0 errors=0 (se reconfirma dentro de la regresión, i3)
