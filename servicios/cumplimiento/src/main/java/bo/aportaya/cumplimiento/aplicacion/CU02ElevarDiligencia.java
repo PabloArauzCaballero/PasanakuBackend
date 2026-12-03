@@ -153,6 +153,8 @@ public class CU02ElevarDiligencia {
                     .map(t -> new TopeNuevo(
                             t.concepto(),
                             t.montoMaximo() == null ? null : t.montoMaximo().toPlainString(),
+                            // EJEC-7b (B-10, regla 91.1.2): la moneda del tope sale del catalogo, no se supone.
+                            t.moneda(),
                             t.ventana()))
                     .toList();
 
@@ -200,5 +202,6 @@ public class CU02ElevarDiligencia {
     public record SalidaDiligencia(
             UUID diligenciaId, String estado, List<String> faltantes, List<TopeNuevo> limitesNuevos) {}
 
-    public record TopeNuevo(String concepto, String monto, String ventana) {}
+    /** @param moneda ISO-4217 de {@code monto}, la de {@code catalogo.limite_operativo_billetera} (NOT NULL) */
+    public record TopeNuevo(String concepto, String monto, String moneda, String ventana) {}
 }

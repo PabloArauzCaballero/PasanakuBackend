@@ -32,7 +32,7 @@ describe('CU-134 · revelar un dato y proponer una medida', () => {
     escribirCodigoDePrueba(d);
     await estabilizar(f);
     pulsar(d, 'Revelar');
-    verificarPasoDeSeguridad(http, GW);
+    verificarPasoDeSeguridad(http, GW, { acto: 'REVELAR_DATO_DE_PARTICIPANTE', recurso: USUARIO });
     const req = http.expectOne(`${GW}/identidad/participantes/${USUARIO}/revelaciones`);
     expect(req.request.body).toEqual({
       campo: 'TELEFONO',

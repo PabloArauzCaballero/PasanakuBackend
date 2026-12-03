@@ -1,0 +1,8 @@
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache -q  → EXIT=0 (clientes Dart colaterales revertidos)
+$ grep VerificarCuentaDestino clientes/angular/identidad/model/entradaDesafioDeStepUp.ts
+52:    VerificarCuentaDestino = 'VERIFICAR_CUENTA_DESTINO',
+$ yarn typecheck → EXIT=0
+$ yarn ng test --include='src/app/rutas/sistemas/dominio/paso-de-seguridad-v2*.spec.ts' --include='src/app/rutas/cumplimiento/cuentas-destino/**/*.spec.ts'
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m56 passed[39m[22m[90m (56)[39m
+EXIT=0

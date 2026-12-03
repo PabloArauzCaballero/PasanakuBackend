@@ -1,0 +1,14 @@
+# Regla 91.6 · R10-21 / R10-23 (anular una orden de desembolso) · 2026-12-02
+## 1) Asientos generados: NINGUNO. Anular (directo o con confirmacion del proveedor) nunca emite entregas.desembolso_acreditado,
+   el unico evento que lleva asiento a nucleo. CU28AnulacionProveedorTest.pagoTardioNuncaDosPagos cuenta 0 eventos de acreditacion.
+## 2) Idempotencia ejecutada
+- cancelacion pedida al proveedor con clave por orden: "anulacion-<ordenId>"; repetir la anulacion repite la MISMA clave
+  (proveedorNoSabe: claves = [anulacion-X, anulacion-X]) y no consume otra evidencia.
+- jti de la evidencia v2 consumido una vez con acto ANULAR_DESEMBOLSO; reusarlo -> AP-CU28-20 (CU28AnulacionStepUpTest).
+## 3) Cuadre / nunca dos pagos: una orden que llego al proveedor no libera la entrega sin cancelacion confirmada;
+   ANULACION_PENDIENTE y RETENIDA cuentan como vivas (uq_orden_desembolso_viva_por_entrega): con pago tardio queda 1 sola
+   orden para la entrega y la emision de otra devuelve OrdenVivaExistente (pagoTardioNuncaDosPagos, PASS).
+   Barrera en la base: CANCELADA con intento PENDIENTE/TIMEOUT sin cancelacion_proveedor_ref -> R-DES-07 (laBaseExigeLaConfirmacion).
+## 4) Reversa: ANULACION_PENDIENTE -> RETENIDA cuando el proveedor rechaza (AP-CU28-21, incidencia CRITICA) o informa el pago
+   (AP-CU28-16). No hay contra-asiento porque no hubo asiento.
+## 5) Redondeo: no aplica (no se calcula ningun importe).

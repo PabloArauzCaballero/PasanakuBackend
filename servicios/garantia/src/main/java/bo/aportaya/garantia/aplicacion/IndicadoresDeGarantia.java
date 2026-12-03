@@ -1,12 +1,13 @@
 package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.infraestructura.IndicadoresDeGarantiaRepositorio;
+import bo.aportaya.garantia.infraestructura.IndicadoresDeGarantiaRepositorio.Suma;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Indicador;
 import bo.aportaya.plataforma.dominio.Indicador.Definicion;
 import bo.aportaya.plataforma.dominio.Indicador.Medicion;
+import bo.aportaya.plataforma.dominio.Indicador.Motivo;
 import bo.aportaya.plataforma.dominio.Indicador.Unidad;
-import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
 import java.math.BigDecimal;
@@ -17,8 +18,13 @@ import org.springframework.stereotype.Component;
 
 /**
  * Tableros · impagos cubiertos y recuperado en el periodo (flujos), y la recuperacion acumulada y la cobertura del
- * fondo al cierre (saldos, reconstruibles a cualquier fecha porque cada movimiento guarda su resultante). En BOB: los
- * fondos sembrados y el plan minimo son en bolivianos.
+ * fondo al cierre (saldos, reconstruibles a cualquier fecha porque cada movimiento guarda su resultante).
+ *
+ * <p>R7-21: la moneda de cada indicador es la de sus filas, nunca un literal. El evento {@code indicador_calculado}
+ * lleva UN valor con UNA unidad por codigo y periodo (pacto con auditoria), asi que con filas de mas de una moneda no
+ * hay un numero honesto que publicar: el indicador sale sin valor ({@link Motivo#NO_IMPLEMENTADO}: publicar el desglose
+ * por moneda exige una dimension que el pacto no tiene), y CU-98 lo muestra ausente. Nunca se suman monedas
+ * distintas (regla 91.1.2), ni en un importe ni en una tasa.
  */
 @Component
 public class IndicadoresDeGarantia implements CalculadorDeIndicadores {
@@ -41,35 +47,68 @@ public class IndicadoresDeGarantia implements CalculadorDeIndicadores {
         var cubiertoAcumulado = repositorio.cubierto(dsl, ORIGEN, hasta);
         var recuperadoAcumulado = repositorio.recuperado(dsl, ORIGEN, hasta);
         var fondos = repositorio.saldoDeLosFondos(dsl, hasta);
-        BigDecimal pendiente = cubiertoAcumulado.total().subtract(recuperadoAcumulado.total());
 
         return List.of(
                 dinero("IMPAGOS_CUBIERTOS", "Impagos cubiertos", cubiertoEnPeriodo),
                 dinero("PENDIENTES_COBRADOS_RECUPERADO", "Recuperado de lo cubierto", recuperadoEnPeriodo),
-                new Calculado(
-                        Indicador.publicar(
-                                new Definicion("RECUPERACION_CUBIERTO", Unidad.PORCENTAJE, 0, false),
-                                new Medicion(
-                                        recuperadoAcumulado.total(),
-                                        cubiertoAcumulado.total(),
-                                        null,
-                                        cubiertoAcumulado.casos()),
-                                null),
-                        "Recuperación de lo cubierto"),
-                new Calculado(
-                        Indicador.publicar(
-                                new Definicion("COBERTURA_FONDO", Unidad.RAZON, 0, false),
-                                new Medicion(fondos.total(), pendiente, null, cubiertoAcumulado.casos()),
-                                null),
-                        "Cobertura del fondo"));
+                recuperacion(cubiertoAcumulado, recuperadoAcumulado),
+                cobertura(fondos, cubiertoAcumulado, recuperadoAcumulado));
     }
 
-    private static Calculado dinero(String codigo, String nombre, IndicadoresDeGarantiaRepositorio.Suma s) {
+    private static Calculado dinero(String codigo, String nombre, List<Suma> sumas) {
+        var definicion = new Definicion(codigo, Unidad.DINERO, 0, false);
+        if (sumas.isEmpty()) {
+            return new Calculado(Indicador.sinValor(definicion, Motivo.SIN_DATOS), nombre);
+        }
+        if (sumas.size() > 1) {
+            return new Calculado(Indicador.sinValor(definicion, Motivo.NO_IMPLEMENTADO), nombre);
+        }
+        Suma s = sumas.get(0);
+        return new Calculado(
+                Indicador.publicar(definicion, Medicion.de(Dinero.de(s.total(), s.moneda()), s.casos()), null), nombre);
+    }
+
+    /** Recuperado acumulado sobre cubierto acumulado: una tasa, solo si los dos son de la misma moneda. */
+    private static Calculado recuperacion(List<Suma> cubierto, List<Suma> recuperado) {
+        var definicion = new Definicion("RECUPERACION_CUBIERTO", Unidad.PORCENTAJE, 0, false);
+        String nombre = "Recuperación de lo cubierto";
+        if (variasMonedas(List.of(cubierto, recuperado))) {
+            return new Calculado(Indicador.sinValor(definicion, Motivo.NO_IMPLEMENTADO), nombre);
+        }
         return new Calculado(
                 Indicador.publicar(
-                        new Definicion(codigo, Unidad.DINERO, 0, false),
-                        Medicion.de(Dinero.de(s.total(), Moneda.BOB), s.casos()),
-                        null),
+                        definicion, new Medicion(total(recuperado), total(cubierto), null, casos(cubierto)), null),
                 nombre);
+    }
+
+    /** Saldo de los fondos sobre lo pendiente (cubierto - recuperado): solo si los tres son de la misma moneda. */
+    private static Calculado cobertura(List<Suma> fondos, List<Suma> cubierto, List<Suma> recuperado) {
+        var definicion = new Definicion("COBERTURA_FONDO", Unidad.RAZON, 0, false);
+        String nombre = "Cobertura del fondo";
+        if (variasMonedas(List.of(fondos, cubierto, recuperado))) {
+            return new Calculado(Indicador.sinValor(definicion, Motivo.NO_IMPLEMENTADO), nombre);
+        }
+        BigDecimal pendiente = total(cubierto).subtract(total(recuperado));
+        return new Calculado(
+                Indicador.publicar(definicion, new Medicion(total(fondos), pendiente, null, casos(cubierto)), null),
+                nombre);
+    }
+
+    private static boolean variasMonedas(List<List<Suma>> listas) {
+        return listas.stream()
+                        .flatMap(List::stream)
+                        .map(Suma::moneda)
+                        .distinct()
+                        .count()
+                > 1;
+    }
+
+    /** El total de una lista de una sola moneda (o vacia, cero). Solo se llama despues de {@link #variasMonedas}. */
+    private static BigDecimal total(List<Suma> sumas) {
+        return sumas.stream().map(Suma::total).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private static long casos(List<Suma> sumas) {
+        return sumas.stream().mapToLong(Suma::casos).sum();
     }
 }

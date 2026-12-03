@@ -1,0 +1,93 @@
+# H2.S4 · cumplimiento · B-10: moneda al lado de 5 importes (contrato 1.1.0) · regresion (2026-12-02)
+
+$ ./gradlew :servicios:cumplimiento:spotlessApply :servicios:cumplimiento:compileJava :servicios:cumplimiento:compileTestJava
+BUILD SUCCESSFUL in 2s
+EXIT=0   (spotless reformateaba CU03BeneficiarioFinalRolRealTest.java, que no se toco: revertido con git checkout)
+
+## Dirigidos (webTest e integrationTest, clases tocadas) — todos PASS
+webTest   LicenciaControllerWebTest, ReclamosBandejaWebTest, UifControllerWebTest, AccionesDeCumplimientoWebTest, CumplimientoControllerWebTest: 49 tests, 0 fallas
+          (primera corrida: 2 rojos 403 en los 2 tests nuevos de /uif/reportes -> TEST_BUG: faltaba el permiso CUMPLIMIENTO_REPORTAR en la sesion de prueba; corregido el test, no el requisito)
+integrationTest CU02MonedaTest 1/1, CU46MonedaTest 2/2, CU52MonedaTest 3/3, CU56MonedaTest 2/2, CU43Test 9/9, CU43ColaTest 3/3: 0 fallas
+
+## Mutantes (luego restaurados; grep MUTANTE sin resultados)
+M1 ConsultarBandejaDeReclamos: Optional.ofNullable(f.moneda()) -> Optional.of("BOB")  => CU52MonedaTest 3/3 FAILED
+M2 CU02ElevarDiligencia: t.moneda() -> "BOB"                                          => CU02MonedaTest FAILED
+M3 SandboxRepositorio: moneda descartada (null)                                       => CU46MonedaTest «...con su moneda USD» FAILED
+   (corrida M1-M3: "6 tests completed, 5 failed", BUILD FAILED, EXIT=1)
+M4 CU43RemitirReportes: MONEDA_DEL_EQUIVALENTE = Moneda.BOB                          => CU43Test «...el equivalente en USD» FAILED
+M5 CU56: payload.put("moneda", ...) eliminado                                         => CU56MonedaTest «...junto a su moneda USD» FAILED
+   (corrida M4-M5: "11 tests completed, 2 failed", BUILD FAILED, EXIT=1)
+
+## Regresion corrida 1 (inmediatamente despues de los mutantes)
+$ ./gradlew :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest --continue --rerun-tasks
+CU52BandejaTest > Dado un reclamo ya respondido · Cuando se consulta la bandeja sin filtro · Entonces no aparece; con el filtro CERRADO si FAILED
+CU52BandejaTest > Dados tres reclamos abiertos, uno con prorroga · Cuando el operador recorre la bandeja de a dos · Entonces los ve una sola vez, el que vence antes primero, y el prorrogado al final FAILED
+CU52BandejaTest > rechaza un filtro invalido: estado desconocido o cursor a medias son AP-CU52-07 FAILED
+CU52BandejaTest > Dada una bandeja sin reclamos abiertos · Cuando el operador la consulta · Entonces recibe una pagina vacia y sin cursor, nunca un error FAILED
+CU52BandejaTest > rechaza la ficha de un reclamo inexistente: AP-CU52-05, no un 500 FAILED
+CU52BandejaTest > Dado un reclamo ingresado · Cuando quien lo atiende abre su ficha · Entonces ve el texto del reclamo y todavia ninguna respuesta FAILED
+CU52BandejaTest > Dado un reclamo abierto cuyo limite guardado ya paso · Cuando se consulta la bandeja · Entonces aparece vencido, sin que su plazo cambie FAILED
+> Task :servicios:cumplimiento:integrationTest FAILED
+BUILD FAILED in 1m 31s
+EXIT=1
+causa (XML): org.jooq.exception.DataAccessException: SQL [delete from "cumplimiento"."acta_comite"]; ERROR: R-AUD-01: acta_comite es append-only
+   at FixturaDeUif.limpiar(FixturaDeUif.java:261) at CU52BandejaTest.escenario(CU52BandejaTest.java:48)
+clasificacion: TEST_BUG preexistente de orden (regla 80.3.7). Gradle corre primero las clases que fallaron la vez anterior
+   (los mutantes hicieron fallar CU43Test y CU56MonedaTest); el orden por timestamp del XML fue
+   ['CU43Test', 'CU56MonedaTest', 'ArranqueTest', ...,'CU52BandejaTest']. CU56MonedaTest (igual que CU56Test, CU56RechazosTest y CU94ColaTest,
+   que ya existian) crea un acta_comite; CU52BandejaTest llama uif.limpiar(), que intenta DELETE sobre esa tabla append-only.
+   Cualquier clase que cree un acta antes de CU52BandejaTest lo rompe; no lo causa el cambio de moneda. No se toco (fuera de alcance): queda reportado.
+
+## Regresion corrida 2 (orden natural)
+$ ./gradlew :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest --continue --rerun-tasks
+BUILD SUCCESSFUL in 1m 32s
+35 actionable tasks: 35 executed
+EXIT=0
+(resumen desde servicios/cumplimiento/build/test-results/<tarea>/TEST-*.xml)
+test: tests=16 failures=0 errors=0 skipped=0 clases=3
+webTest: tests=99 failures=0 errors=0 skipped=0 clases=12
+integrationTest: tests=366 failures=0 errors=0 skipped=0 clases=62
+  orden (primeras 5): ['CU52BandejaTest', 'ArranqueTest', 'CU02MonedaTest', 'CU02RechazosTest', 'CU02Test']
+
+## Verificadores
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 110
+pendientes de implementar (5): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero)
+Sin divergencias entre la boveda y el codigo.
+exit=0
+
+$ python3 scripts/verificar_boveda.py
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 115 casos de uso · 363 tablas · 341 entidades · 202 restricciones · 56 ADR
+
+TODO OK
+exit=0
+
+$ python3 scripts/verificar_seguridad.py
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:57 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  (1149 archivos revisados; 0 bloquean, 6 son aviso)
+
+TODO OK · 7 aviso(s)
+exit=0
+
+$ python3 scripts/verificar_contratos_limites.py
+  - transparencia · openapi/*.yaml#/components/schemas/Medicion/valorNormalizado: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/valor: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/umbral: sin limite (`maxLength`/`maximum`/`maxItems`)
+Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+exit=0
+
+$ python3 scripts/verificar_pruebas_web.py
+controladores: 45 · con matriz propia: 45 · en deuda: 0
+operaciones con el estado HTTP fuera de su contrato: 25
+servicios con sabana de seguridad: 15
+La capa web esta cubierta segun ADR-043.
+exit=0
+
+$ python3 -I scripts/verificar_narrativas.py
+  OK    · tablas con ficha: 413/413
+  OK    · columnas con explicación de negocio: 4006/4379 (piso 3734)
+
+Sin fallas.
+exit=0
+

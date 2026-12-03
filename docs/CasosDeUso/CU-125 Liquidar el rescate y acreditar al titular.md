@@ -206,6 +206,10 @@ Dado un valor del aliado distinto del que ya tenemos publicado para esa fecha
 Cuando el aliado confirma el rescate
 Entonces AP-CU125-02
 
+Dado un valor publicado para esa fecha en otra moneda que la posicion
+Cuando el aliado confirma el rescate con el mismo numero
+Entonces AP-CU125-02
+
 Dado un rescate demorado
 Cuando el aliado confirma mas tarde
 Entonces estuvo PENDIENTE hasta confirmar, despues liquida, descuenta las cuotas y acredita una sola vez

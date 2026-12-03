@@ -317,7 +317,7 @@
         "description": "Paso 6 del recorrido. Servicio `grupos`, operacion `crearGrupo`.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"montoAporte\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"periodicidad\": \"SEMANAL\",\n  \"cupos\": 3,\n  \"diaCobro\": 1,\n  \"modalidadTurnos\": \"SORTEO_ALEATORIO\",\n  \"fechaDeInicio\": \"{{fecha_hoy}}\",\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"permitePermutaDeTurnos\": true,\n  \"etapaMinima\": \"AA\"\n}",
+          "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"montoAporte\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"periodicidad\": \"SEMANAL\",\n  \"cupos\": 3,\n  \"diaCobro\": 1,\n  \"fechaDeInicio\": \"{{fecha_hoy}}\",\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"etapaMinima\": \"AA\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -342,76 +342,7 @@
       ]
     },
     {
-      "name": "07 · grupos · comprometerSorteo",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}",
-            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/sorteo",
-          "host": [
-            "{{base_url}}{{prefijo_api}}"
-          ],
-          "path": [
-            "grupos",
-            ":grupoId",
-            "sorteo"
-          ],
-          "variable": [
-            {
-              "key": "grupoId",
-              "value": "{{grupoId}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
-            }
-          ]
-        },
-        "description": "Paso 7 del recorrido. Servicio `grupos`, operacion `comprometerSorteo`.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"entropias\": [\n    \"entropias-de-prueba\"\n  ]\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"el compromiso publica el HASH, nunca la semilla\", () => {",
-              "    pm.expect(pm.response.code).to.eql(201);",
-              "    const cuerpo = pm.response.json();",
-              "    pm.expect(cuerpo).to.have.property(\"hashSemilla\");",
-              "    // Si la semilla saliera aca, cualquiera podria calcular el orden antes del",
-              "    // revelado, y comprometer no serviria para nada.",
-              "    pm.expect(cuerpo, \"la semilla no puede viajar en el compromiso\").to.not.have.property(\"semilla\");",
-              "});",
-              "pm.collectionVariables.set(\"sorteoId\", pm.response.json().sorteoId);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "08 · transparencia · verificarSorteo · SIN SESION",
+      "name": "07 · transparencia · verificarSorteo · SIN SESION",
       "request": {
         "method": "GET",
         "header": [],
@@ -434,7 +365,7 @@
             }
           ]
         },
-        "description": "Paso 8 del recorrido. Servicio `transparencia`, operacion `verificarSorteo`."
+        "description": "Paso 7 del recorrido. Servicio `transparencia`, operacion `verificarSorteo`."
       },
       "response": [],
       "event": [
@@ -444,7 +375,8 @@
             "type": "text/javascript",
             "exec": [
               "// La prueba que le da sentido a todo lo anterior: un tercero SIN cuenta comprobando",
-              "// que el sorteo fue limpio. Se dispara adrede sin `Authorization`.",
+              "// que el sorteo de desempate del inicio (P-19) fue limpio. `sorteoId` es `detalle.sorteo.sorteoId`",
+              "// de un grupo ya iniciado (el sorteo suelto de CU-60 se quito en EJEC11 H9). Se dispara adrede sin `Authorization`.",
               "pm.test(\"la ruta publica contesta sin token\", () => {",
               "    pm.expect(pm.response.code, \"una ruta de /publico pidio sesion\").to.eql(200);",
               "});",
@@ -503,10 +435,6 @@
     },
     {
       "key": "fecha_hoy",
-      "value": ""
-    },
-    {
-      "key": "grupoId",
       "value": ""
     },
     {

@@ -166,7 +166,7 @@ class CU46Test extends BaseDeCumplimiento {
     void cuadre() {
         // CU-46 no mueve dinero: lo que tiene que cuadrar es el tope del sandbox
         // contra el monto, y el borde exacto pertenece al lado permitido.
-        var caja = new HabilitacionDeServicio.Sandbox("RECARGA", true, 10, new BigDecimal("1000.00"), 0);
+        var caja = new HabilitacionDeServicio.Sandbox("RECARGA", true, 10, new BigDecimal("1000.00"), null, 0);
 
         assertThat(caja.admiteMonto(new BigDecimal("999.99"))).isTrue();
         assertThat(caja.admiteMonto(new BigDecimal("1000.00"))).isTrue();

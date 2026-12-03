@@ -56,7 +56,7 @@ class CU68AdmisionConcurrenteTest extends BaseDeCU68 {
                 new Datos(dsl), new AdmisionRepositorio(), new Outbox("grupos"), Reloj.delSistema());
         UUID grupo = grupoConCupoLibre();
         dslFixtura.execute("UPDATE grupos.grupo SET estado='ABIERTO_A_INSCRIPCION' WHERE id=?", grupo);
-        new CreacionRepositorio().configurar(dslFixtura, grupo, false);
+        new CreacionRepositorio().configurar(dslFixtura, grupo);
         var existente = dslFixtura.fetchOne(
                 "SELECT id, usuario_id FROM grupos.participante WHERE grupo_id=? ORDER BY id LIMIT 1", grupo);
         dslFixtura.execute(

@@ -1,0 +1,13 @@
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU21R19*'   (con MoraDeCuotasVencidas.alVencer como esqueleto vacio)
+CU21R19RevisionP16Test > R19-01 · Dado dos corridas del vencimiento diario a la vez (dos replicas) · Cuando las dos ven la misma cuota vencida · Entonces pasa a EN_MORA una sola vez, con un rastro y un aviso FAILED
+    expected: 3
+     but was: 0
+CU21R19RevisionP16Test > R19-01 · Dado el ultimo periodo de un grupo con una cuota impaga y otra pagada · Cuando vence su gracia y no se abre ningun periodo mas · Entonces el vencimiento diario pasa la impaga a EN_MORA y la pagada no cambia FAILED
+    expected: 1
+     but was: 0
+CU21R19RevisionP16Test > R19-01 · Dado el calendario real de grupos (gracia 3 dias) y la cuota del periodo 1 impaga · Cuando se abre el periodo 2 el dia en que empieza y despues vence la gracia del 1 · Entonces la apertura todavia no la toca y el vencimiento diario del dia siguiente a la gracia la pasa a EN_MORA una sola vez FAILED
+    expected: 1
+     but was: 0
+5 tests completed, 3 failed
+> Task :servicios:aportes:integrationTest FAILED
+BUILD FAILED in 45s

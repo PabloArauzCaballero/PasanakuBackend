@@ -1,0 +1,119 @@
+Integración 27 @ 53360fe92 · front como ci.yml (Flutter 3.44.8, yarn 4.18.0 vía corepack)
+=== $ yarn install --immutable
+➤ YN0086: │ Some peer dependencies are incorrectly met by dependencies; run yarn explain peer-requirements for details.
+➤ YN0000: └ Completed
+➤ YN0000: ┌ Fetch step
+➤ YN0013: │ 680 packages were added to the project (+ 835.41 MiB).
+➤ YN0000: └ Completed in 10s 579ms
+➤ YN0000: ┌ Link step
+➤ YN0004: │ @parcel/watcher@npm:2.6.0 lists build scripts, but all build scripts have been disabled.
+➤ YN0004: │ esbuild@npm:0.28.2 lists build scripts, but all build scripts have been disabled.
+➤ YN0004: │ lmdb@npm:3.5.6 lists build scripts, but all build scripts have been disabled.
+➤ YN0004: │ msgpackr-extract@npm:3.0.4 lists build scripts, but all build scripts have been disabled.
+➤ YN0000: └ Completed in 7s 82ms
+➤ YN0000: · Done with warnings in 18s 48ms
+exit=0
+
+=== $ ./gradlew --no-daemon generateOpenApiClients --no-parallel --no-build-cache
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/wt-integ/clientes/dart/transparencia
+
+> Task :servicios:transparencia:generarClientes
+> Task :generateOpenApiClients
+
+BUILD SUCCESSFUL in 17s
+39 actionable tasks: 30 executed, 9 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0
+
+=== $ yarn workspace @aportaya/tokens build
+generado/tokens.css · 464 lineas
+generado/tokens.dart · 549 lineas
+vectores/monto.json · 5006 casos
+exit=0
+
+=== $ yarn workspace @aportaya/simulado build
+contratos convertidos desde /home/user/wt-integ: aportes (19 rutas) · auditoria (22 rutas) · cumplimiento (23 rutas) · entregas (18 rutas) · erp (20 rutas) · garantia (20 rutas) · grupos (37 rutas) · identidad (68 rutas) · inversiones (20 rutas) · notificaciones (10 rutas) · nucleo-financiero (28 rutas) · organizador (23 rutas) · publicidad (14 rutas) · tarifas (16 rutas) · transparencia (22 rutas)
+ejemplos: 4 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 389 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+simulado: 1945 ejemplos inyectados · 360 rutas en generado/prism/todos.yaml
+exit=0
+
+=== $ yarn workspace @aportaya/diseno-flutter build
+  qr 3.0.2 (4.0.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+17 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+exit=0
+
+=== $ yarn workspace @aportaya/movil build
+📎
+  compiling builders/aot
+  28s compiling builders/aot
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+  2s json_serializable on 120 inputs: 1 no-op; spent 2s sdk; lib/src/api.dart
+W json_serializable on lib/src/model/acta_en_lista.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  3s json_serializable on 120 inputs: 55 output, 65 no-op; spent 2s sdk
+  0s source_gen:combining_builder on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+  0s source_gen:combining_builder on 120 inputs: 55 output, 65 no-op
+  Built with build_runner/aot in 31s; wrote 110 outputs.
+exit=0
+
+=== $ yarn lint
+@aportaya/backoffice:lint:   OK    · sin red fuera del puerto 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño 
+@aportaya/backoffice:lint:   OK    · sin console 
+@aportaya/backoffice:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño en @aportaya/ui 
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: TODO OK
+
+ Tasks:    10 successful, 10 total
+Cached:    0 cached, 10 total
+  Time:    11.282s 
+
+exit=0
+
+=== $ yarn typecheck
+@aportaya/movil:typecheck: 
+@aportaya/movil:typecheck: 12 issues found.
+@aportaya/movil#typecheck:  ERROR  command (/home/user/wt-integ/apps/movil) /tmp/xfs-8c053ab9/yarn run typecheck exited (3)
+
+ Tasks:    12 successful, 14 total
+Cached:    1 cached, 14 total
+  Time:    31.08s 
+Failed:    @aportaya/movil#typecheck
+
+ WARNING  no output files found for task @aportaya/diseno-flutter#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @aportaya/ui#build. Please check your `outputs` key in `turbo.json`
+ ERROR  run failed: command  exited (3)
+exit=3
+
+=== $ yarn test:front
+@aportaya/simulado:test:front: 
+@aportaya/ui:test:front: ⊘ Building...
+@aportaya/backoffice:test:front: ⊘ Building...
+@aportaya/web:test:front: ⊘ Building...
+@aportaya/simulado#test:front:  ERROR  command (/home/user/wt-integ/packages/simulado) /tmp/xfs-4b3ef770/yarn run test:front exited (1)
+
+ Tasks:    8 successful, 14 total
+Cached:    5 cached, 14 total
+  Time:    10.102s 
+Failed:    @aportaya/simulado#test:front
+
+ ERROR  run failed: command  exited (1)
+exit=1
+
+FRONT: ROJO

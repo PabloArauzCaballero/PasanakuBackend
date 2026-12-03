@@ -1,5 +1,8 @@
 import { computed, signal } from '@angular/core'
+import type { Observable } from 'rxjs'
 import type { ErrorTraducido } from '../../../../nucleo/errores'
+import type { FirmaAtada } from '../../../sistemas/dominio/firma-atada'
+import { AtaduraInvalida, type AtaduraDeDinero } from '../../../sistemas/dominio/paso-de-seguridad-v2'
 import { textosEntregas } from '../textos'
 
 export type EstadoDeEnvio = 'inactivo' | 'confirmando' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazado'
@@ -13,9 +16,18 @@ const CAMPO_DE: Readonly<Record<string, string>> = {
   'AP-CU22-07': 'periodoId',
   'AP-CU28-01': 'entregaId',
   'AP-CU28-02': 'cuentaDestinoId',
-  'AP-CU28-04': 'saldoRetenido',
   'AP-CU28-05': 'entregaId',
   'AP-CU28-08': 'cuentaDestinoId',
+  'AP-CU22-16': 'entregaId',
+  // B-59 · rechazos del segundo factor (step-up v2): al campo del código, que vive en `FirmaAtada`
+  'AP-CU22-13': 'codigo',
+  'AP-CU22-14': 'codigo',
+  'AP-CU28-10': 'codigo',
+  'AP-CU28-11': 'codigo',
+  'AP-CU04-04': 'codigo',
+  'AP-CU04-06': 'codigo',
+  'AP-CU04-08': 'codigo',
+  // AP-CU04-12 (B3 de REV-15) NO va al código: la culpa es de los datos atados (acto, entrega, neto), no del código.
 }
 
 /** El texto que ve la persona para un rechazo: el del catálogo de entregas, o el genérico del estado HTTP ya traducido. */
@@ -49,18 +61,47 @@ export class EnvioDeMesa<R> {
   }
 
   /** Doble envío imposible: mientras hay uno en curso, no sale otro. */
-  enviar(llamada: () => { subscribe: (o: { next: (r: R) => void; error: (e: ErrorTraducido) => void }) => unknown }): void {
+  enviar(llamada: () => { subscribe: (o: { next: (r: R) => void; error: (e: ErrorTraducido) => void }) => unknown }, firma?: FirmaAtada): void {
     if (this.bloqueado()) return
     this.estado.set('enviando')
     this.aviso.set('')
     this.erroresDelServidor.set({})
     llamada().subscribe({
       next: (r) => {
+        firma?.confirmada()
         this.resultado.set(r)
         this.estado.set('confirmado')
       },
-      error: (e) => this.alFallar(e),
+      error: (e) => (firma ? this.alFallarFirmado(e, firma) : this.alFallar(e)),
     })
+  }
+
+  /**
+   * B-59 · `enviar`, firmando antes con step-up v2 (evidencia atada al acto, la entrega y su neto). Sin respuesta, la
+   * evidencia se conserva para reintentar lo mismo; un rechazo la descarta y su error del segundo factor va al código.
+   */
+  enviarFirmado(firma: FirmaAtada, atadura: AtaduraDeDinero, operacion: (evidenciaMfa: string) => Observable<R>, ataduraLocal: string, alRechazar?: () => void): void {
+    this.ataduraLocal = ataduraLocal
+    this.alRechazar = alRechazar
+    this.enviar(() => firma.firmar(atadura, operacion), firma)
+  }
+
+  private ataduraLocal = ''
+  /** M1 (REV-15) · lo que hay que releer tras un rechazo del servidor (la entrega y su neto), antes de pedir otra firma. */
+  private alRechazar?: () => void
+
+  private alFallarFirmado(e: unknown, firma: FirmaAtada): void {
+    if (e instanceof AtaduraInvalida) {
+      this.estado.set('rechazado')
+      this.aviso.set(this.ataduraLocal)
+      return
+    }
+    this.alFallar(e as ErrorTraducido)
+    if (this.estado() === 'sinConfirmar') return firma.sinRespuesta()
+    const { codigo, ...resto } = this.erroresDelServidor()
+    this.erroresDelServidor.set(resto)
+    firma.rechazada(codigo)
+    this.alRechazar?.()
   }
 
   private alFallar(e: ErrorTraducido): void {

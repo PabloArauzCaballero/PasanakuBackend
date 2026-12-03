@@ -1,0 +1,11 @@
+$ ./gradlew :servicios:garantia:integrationTest --tests '*CU25ExpedienteAutomatico*'   (CU25DeclararIncumplimiento SIN el ajuste de actor de sistema)
+CU25ExpedienteAutomaticoTest > evento duplicado: la misma cuota en mora con el mismo id de evento no abre otro expediente ni otro aviso FAILED
+CU25ExpedienteAutomaticoTest > rechaza: sin titular resuelto no escribe nada ni marca el evento, y el reintento con el titular abre el expediente una sola vez FAILED
+CU25ExpedienteAutomaticoTest > Dado el mismo hecho republicado con otro id de evento · Cuando garantia lo procesa · Entonces no abre otro expediente ni avisa de nuevo FAILED
+CU25ExpedienteAutomaticoTest > concurrencia: dos avisos de la misma cuota con distinto id a la vez dejan un solo expediente, y el que perdio lo encuentra al reintentar FAILED
+CU25ExpedienteAutomaticoTest > Dada una cuota en mora publicada por aportes · Cuando garantia la procesa · Entonces abre un expediente NOTIFICADO con origen AUTOMATICO_VENCIMIENTO, plazo de descargo y evidencia, marcado automatico y sin ninguna sancion FAILED
+6 tests completed, 5 failed
+> Task :servicios:garantia:integrationTest FAILED
+BUILD FAILED in 22s
+      12 violates foreign key constraint "fk_registro_incumplimiento_reportado_por" (Key is not present in table "usuario": el actor de sistema no es una fila de identidad.usuario)
+(el que pasa es expedienteManualPrevio: con expediente previo CU-25 devuelve el existente sin escribir)

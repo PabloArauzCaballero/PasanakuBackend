@@ -556,7 +556,7 @@
             }
           ]
         },
-        "description": "## Tarifarios y sus versiones, del mas reciente al mas antiguo\n\nCada version con su estado, vigencia, dias de preaviso, el expediente del cambio que la publico y la ultima simulacion de impacto. Sin filtro trae todos los estados. Cursor (vigenteDesde, id) descendente. El delta de la simulacion viaja SIN moneda porque simulacion_tarifa no la modela. Exige TARIFARIO_PUBLICAR o AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `listarTarifarios` |\n| **Ruta** | `GET /api/v1/tarifas/tarifarios` |\n| **Permiso** | `TARIFARIO_PUBLICAR` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Tarifarios y sus versiones, del mas reciente al mas antiguo\n\nCada version con su estado, vigencia, dias de preaviso, el expediente del cambio que la publico y la ultima simulacion de impacto. Sin filtro trae todos los estados. Cursor (vigenteDesde, id) descendente. El delta de la simulacion viaja con `moneda` (desde 1.1.0): simulacion_tarifa no la modela, y es la monedaBase del tarifario simulado. Exige TARIFARIO_PUBLICAR o AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `listarTarifarios` |\n| **Ruta** | `GET /api/v1/tarifas/tarifarios` |\n| **Permiso** | `TARIFARIO_PUBLICAR` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -626,10 +626,10 @@
           ],
           "variable": []
         },
-        "description": "## Publicar la version siguiente de un tarifario\n\nUn incremento no entra sin preaviso cumplido (R-TAR-08). El anterior no se borra: queda SUSTITUIDO con su vigencia cerrada, porque poder decir que se cobraba en una fecha pasada es lo unico que responde un reclamo viejo.\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `publicarTarifario` |\n| **Ruta** | `POST /api/v1/tarifas/tarifarios` |\n| **Permiso** | `TARIFARIO_PUBLICAR` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Publicar la version siguiente de un tarifario\n\nUn incremento no entra sin preaviso cumplido (R-TAR-08). El anterior no se borra: queda SUSTITUIDO con su vigencia cerrada, porque poder decir que se cobraba en una fecha pasada es lo unico que responde un reclamo viejo.\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `publicarTarifario` |\n| **Ruta** | `POST /api/v1/tarifas/tarifarios` |\n| **Permiso** | `TARIFARIO_PUBLICAR` |\n| **Respuestas** | `201`, `400`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"tarifarioBaseId\": \"{{tarifarioBaseId}}\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipoCambio\": \"INCREMENTO\",\n  \"diasPreaviso\": 0,\n  \"aprobadoPor\": \"{{aprobadoPor}}\",\n  \"actaComite\": \"actaComite-de-prueba\",\n  \"urlPublicacion\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"hashDocumento\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"canalAviso\": \"canalAviso-de-prueba\",\n  \"permiteRescisionSinCosto\": true,\n  \"deltaIngresoEstimado\": \"100.00\",\n  \"usuariosImpactados\": 0\n}",
+          "raw": "{\n  \"tarifarioBaseId\": \"{{tarifarioBaseId}}\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipoCambio\": \"INCREMENTO\",\n  \"diasPreaviso\": 0,\n  \"aprobadoPor\": \"{{aprobadoPor}}\",\n  \"actaComite\": \"actaComite-de-prueba\",\n  \"urlPublicacion\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"hashDocumento\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"canalAviso\": \"canalAviso-de-prueba\",\n  \"permiteRescisionSinCosto\": true,\n  \"deltaIngresoEstimado\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"usuariosImpactados\": 0\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -645,7 +645,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 400, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -787,10 +787,10 @@
             }
           ]
         },
-        "description": "## Cerrar el mes de ingresos\n\nUn resultado mensual reproducible desde los devengos, no desde una planilla aparte. Los dias sin cerrar, las excepciones abiertas y el saldo del mayor llegan como entrada: viven en otros esquemas y este servicio no los lee (invariante 11).\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `cerrarLiquidacion` |\n| **Ruta** | `POST /api/v1/tarifas/liquidaciones/{periodo}/cierre` |\n| **Permiso** | `CONTABILIDAD` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Cerrar el mes de ingresos\n\nUn resultado mensual reproducible desde los devengos, no desde una planilla aparte. Los dias sin cerrar, las excepciones abiertas y el saldo del mayor llegan como entrada: viven en otros esquemas y este servicio no los lee (invariante 11).\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `cerrarLiquidacion` |\n| **Ruta** | `POST /api/v1/tarifas/liquidaciones/{periodo}/cierre` |\n| **Permiso** | `CONTABILIDAD` |\n| **Respuestas** | `200`, `400`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU35-01` | Dias sin cerrar |\n| `AP-CU35-02` | Excepciones abiertas |\n| `AP-CU35-03` | No cuadra contra mayor |\n| `AP-CU35-06` | Monedas mezcladas |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"diasSinCerrar\": 0,\n  \"excepcionesAbiertas\": 0,\n  \"saldoDeLaCuentaDeIngresos\": \"100.00\"\n}",
+          "raw": "{\n  \"diasSinCerrar\": 0,\n  \"excepcionesAbiertas\": 0,\n  \"saldoDeLaCuentaDeIngresos\": \"100.00\",\n  \"moneda\": \"BOB\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -806,7 +806,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 400, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

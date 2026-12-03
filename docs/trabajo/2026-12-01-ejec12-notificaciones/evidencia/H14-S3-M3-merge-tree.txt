@@ -1,0 +1,8 @@
+H14.S3.M3 · merge-tree contra nice-mayer — nube 2026-12-03 (relevo i), HEAD a312e20c1
+$ git fetch origin claude/nice-mayer-29szbv && git rev-parse --short origin/claude/nice-mayer-29szbv
+6cda1983c
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD
+481134a9755b7b313a660a6b78fdeb101934b63b
+exit=0 (sin conflictos)
+$ git merge-base --is-ancestor origin/claude/nice-mayer-29szbv HEAD
+exit=1 (nice-mayer avanzó desde 85c3d8e1f; ya no es ancestro, pero la fusión es limpia)

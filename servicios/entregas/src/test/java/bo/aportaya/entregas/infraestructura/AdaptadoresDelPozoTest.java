@@ -91,6 +91,36 @@ class AdaptadoresDelPozoTest {
     // ---------------------------------------------------------------- aportes (recaudo)
 
     @Test
+    @DisplayName("RECAUDO · B1 · 422 AP-CU21-05 es una RESPUESTA («sin obligaciones»), no una caida: no es vacio")
+    void periodoSinObligaciones() throws Exception {
+        String url = levantar(
+                "/aportes/periodos/" + PERIODO + "/recaudo",
+                422,
+                "{\"codigo\":\"AP-CU21-05\",\"mensaje\":\"Ese periodo no tiene obligaciones de aporte.\",\"trazaId\":\"t\"}",
+                0);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> new RecaudoPorHttp(conTiempos(), url, SERVICIO).consultar(PERIODO))
+                .isInstanceOf(bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo.PeriodoSinObligaciones.class);
+    }
+
+    @Test
+    @DisplayName("RECAUDO · B1 · LIMITE · otro 422 de aportes (AP-CU21-04) o un 422 ilegible siguen siendo vacio")
+    void otro422SigueSiendoVacio() throws Exception {
+        String url = levantar(
+                "/aportes/periodos/" + PERIODO + "/recaudo",
+                422,
+                "{\"codigo\":\"AP-CU21-04\",\"mensaje\":\"no ABIERTO\",\"trazaId\":\"t\"}",
+                0);
+        assertThat(new RecaudoPorHttp(conTiempos(), url, SERVICIO).consultar(PERIODO))
+                .isEmpty();
+        apagar();
+        String roto = levantar("/aportes/periodos/" + PERIODO + "/recaudo", 422, "AP-CU21-05 pero no es JSON", 0);
+        assertThat(new RecaudoPorHttp(conTiempos(), roto, SERVICIO).consultar(PERIODO))
+                .isEmpty();
+    }
+
+    @Test
     @DisplayName("RECAUDO · F1.L1.M07 · la pregunta viaja con el token de la identidad de servicio de entregas")
     void recaudoConIdentidadDeServicio() throws Exception {
         String url = levantar("/aportes/periodos/" + PERIODO + "/recaudo", 200, RECAUDO, 0);

@@ -79,7 +79,7 @@ public class CU127ComisionPorResultado {
             if (p.cuotas() == null || p.cuotas().signum() == 0) {
                 throw Errores.de(127, 3, "La posicion no tiene cuotas abiertas: ya no hay comision por estimar.");
             }
-            ValorGuardado v = catalogo.ultimoValor(dsl, p.productoId())
+            ValorGuardado v = catalogo.ultimoValor(dsl, p.productoId(), p.moneda())
                     .orElseThrow(() -> Errores.de(
                             127, 2, "Todavia no hay un valor de cuota publicado: no se inventa una estimacion."));
             BigDecimal tasa = c.tasaComisionExito().get();

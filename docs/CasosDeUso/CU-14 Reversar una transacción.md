@@ -60,6 +60,7 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 | 2a | No hay segundo aprobador | La reversa no se ejecuta: la solicitud queda `SOLICITADA` |
 | 2b | Quien pidió intenta autorizar su propia solicitud | `AP-CU14-02`; nada se mueve (`R-BIL-27`) |
 | 2c | Se autoriza dos veces la misma solicitud | `AP-CU14-05`; el reverso existe una sola vez |
+| 2d | El asiento ya tiene un contra-asiento que no es su inverso exacto | `AP-CU14-06`; nada se escribe |
 | 1a | Se intenta reversar dos veces | Rechazo por unicidad (`R-BIL-15`) |
 | — | Se reversa un débito de inversión, un rescate o el pago de una compra del mercado | Es el mismo espejo: cada pata vuelve en sentido contrario (la custodia de inversión o el vendedor devuelven lo recibido), la original queda íntegra y, si la contraparte ya gastó, se genera la obligación de restitución. Probado en `CU13InversionTest`, `CU13MercadoTest` y `CU12RescateTest` (casos `compensa`) |
 | — | Contracargo del proveedor | Además del reverso, se abre disputa y se evalúa cargo al usuario según contrato |
@@ -96,6 +97,7 @@ export const ErroresCU14 = {
   SALDO_INSUFICIENTE_PARA_REVERSO: 'AP-CU14-03',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU14-04',
   SOLICITUD_NO_PENDIENTE: 'AP-CU14-05',
+  CONTRA_ASIENTO_NO_INVERSO: 'AP-CU14-06',
 } as const
 ```
 
@@ -106,6 +108,7 @@ export const ErroresCU14 = {
 | `SALDO_INSUFICIENTE_PARA_REVERSO` | Se generó obligación de restitución en su lugar |
 | `FILTRO_DE_LISTADO_INVALIDO` | El listado recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
 | `SOLICITUD_NO_PENDIENTE` | La solicitud no existe o ya fue resuelta: autorizarla de nuevo no ejecuta otra vez |
+| `CONTRA_ASIENTO_NO_INVERSO` | El asiento ya tiene un contra-asiento (escrito por otro camino) que no es su inverso exacto: no se adopta, nada se escribe y la solicitud sigue pendiente hasta que se corrija el mayor (R7-18) |
 
 **Listado de reversos (backoffice carril A · H8).** `GET /contabilidad/reversos` (`listarReversos`,
 `AUDITORIA_LEER`) filtra por `estados` (sin filtro: todos) y pagina por `(solicitadaEn, id)` del más
@@ -222,6 +225,19 @@ Entonces billetera y mayor cuadran y el evento lleva a aportes la obligación, e
 Dado un asiento que ya fue reversado por otro camino
 Cuando se autoriza el reverso de su transacción
 Entonces se adopta ese contra-asiento, el reverso queda ejecutado y el mayor sigue con uno solo
+
+Dado un asiento con un contra-asiento escrito por fuera que no es su inverso
+Cuando se autoriza el reverso
+Entonces se rechaza con AP-CU14-06 y no se escribe nada
+
+# R7-27 (EJEC-7c, 2026-12-02): las formas de «casi inverso» que tampoco se adoptan
+Dado un asiento con un contra-asiento escrito por fuera que cuadra pero difiere del inverso en la moneda, en una cuenta o en una línea de más
+Cuando se autoriza el reverso
+Entonces se rechaza con AP-CU14-06, no se escribe nada y la solicitud sigue pendiente
+
+Dado un asiento de dos líneas
+Cuando por fuera se escribe un contra-asiento con una línea de menos
+Entonces la base lo rechaza por descuadrado y el reverso autorizado escribe su propio inverso exacto
 
 Dado un aporte en dólares con su asiento
 Cuando se reversa

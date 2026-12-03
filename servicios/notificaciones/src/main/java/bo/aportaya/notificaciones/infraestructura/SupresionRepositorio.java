@@ -27,6 +27,24 @@ public class SupresionRepositorio {
                 > 0;
     }
 
+    /**
+     * ¿Algun canal del usuario esta dado de baja para la categoria (o para TODAS)?
+     *
+     * <p>Es la misma pregunta que hace {@code tg_notificacion_supresion} antes de insertar la notificacion: hacerla
+     * aca primero deja el motivo como rastro en vez de una excepcion de la base que tumba la transaccion entera.
+     */
+    public boolean estaSuprimidoElUsuario(DSLContext dsl, UUID usuarioId, String categoria) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from(DSL.table(DSL.name("notificaciones", "lista_supresion")).as("s"))
+                .join(DSL.table(DSL.name("notificaciones", "canal_vinculado")).as("c"))
+                .on(DSL.field("c.identificador").eq(DSL.field("s.identificador")))
+                .where(DSL.field("c.usuario_id", UUID.class).eq(usuarioId))
+                .and(DSL.field("s.activa", Boolean.class).isTrue())
+                .and(DSL.field("s.categoria")
+                        .eq(categoria)
+                        .or(DSL.field("s.categoria").eq("TODAS"))));
+    }
+
     public UUID suprimir(
             DSLContext dsl,
             String identificador,

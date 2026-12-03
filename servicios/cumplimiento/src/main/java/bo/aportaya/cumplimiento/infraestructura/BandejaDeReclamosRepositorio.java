@@ -21,7 +21,7 @@ public class BandejaDeReclamosRepositorio {
 
     private static final String COLUMNAS =
             """
-        SELECT r.id, r.codigo, r.categoria, r.producto, r.canal_ingreso, r.monto_reclamado, r.estado,
+        SELECT r.id, r.codigo, r.categoria, r.producto, r.canal_ingreso, r.monto_reclamado, r.moneda, r.estado,
                r.fecha_ingreso, r.plazo_respuesta, r.plazo_prorrogado_hasta, r.dias_habiles_plazo,
                COALESCE(r.plazo_prorrogado_hasta, r.plazo_respuesta) AS limite_vigente, r.responsable_id
         """;
@@ -69,6 +69,7 @@ public class BandejaDeReclamosRepositorio {
                 f.get("producto", String.class),
                 f.get("canal_ingreso", String.class),
                 f.get("monto_reclamado", BigDecimal.class),
+                f.get("moneda", String.class),
                 f.get("estado", String.class),
                 f.get("fecha_ingreso", OffsetDateTime.class),
                 f.get("plazo_respuesta", OffsetDateTime.class),
@@ -86,6 +87,7 @@ public class BandejaDeReclamosRepositorio {
             String producto,
             String canalIngreso,
             BigDecimal montoReclamado,
+            String moneda,
             String estado,
             OffsetDateTime fechaIngreso,
             OffsetDateTime plazoRespuesta,
