@@ -1,6 +1,5 @@
 package bo.aportaya.aportes.aplicacion;
 
-import bo.aportaya.aportes.dominio.RecargoDeMora;
 import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
@@ -11,15 +10,11 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -48,6 +43,7 @@ public class CU21CobrarAporte {
     private final MoraDeCuotasVencidas mora;
     private final Reloj reloj;
     private final AvisoDePeriodoRecaudado periodoRecaudado;
+    private final RecargoDeLasVencidas recargos;
 
     public CU21CobrarAporte(
             Datos datos,
@@ -63,6 +59,7 @@ public class CU21CobrarAporte {
         this.outbox = outbox;
         this.reloj = reloj;
         this.periodoRecaudado = new AvisoDePeriodoRecaudado(new RecaudoRepositorio(), outbox);
+        this.recargos = new RecargoDeLasVencidas(obligaciones, outbox);
     }
 
     @Transactional
@@ -201,49 +198,8 @@ public class CU21CobrarAporte {
         LocalDate hoy = reloj.hoy();
 
         return datos.conContexto(ctx, dsl -> {
-            List<UUID> generados = new ArrayList<>();
-            for (UUID obligacionId : obligaciones.vencidasSinRecargo(dsl, hoy)) {
-                var obligacion = obligaciones.ver(dsl, obligacionId).orElseThrow();
-                var politica = obligaciones.politicaDe(dsl, Optional.of(obligacion.grupoId()));
-                if (politica.isEmpty()) {
-                    // Sin politica no se inventa un recargo: cobrar sin regla escrita
-                    // es exactamente lo que la persona va a reclamar, con razon.
-                    continue;
-                }
-                var p = politica.get();
-                int atraso = (int) ChronoUnit.DAYS.between(obligacion.finDeGracia(), hoy);
-                var calculo = RecargoDeMora.calcular(
-                        obligacion.saldo().pendiente(),
-                        atraso,
-                        new RecargoDeMora.Politica(
-                                0,
-                                RecargoDeMora.Tipo.valueOf(p.tipoRecargo()),
-                                p.valorRecargo(),
-                                Dinero.de(
-                                        p.topeRecargo(),
-                                        obligacion.saldo().esperado().moneda()),
-                                p.diasParaMoraGrave(),
-                                p.diasParaIncumplimiento()));
-
-                if (calculo.recargo().esCero()) {
-                    continue;
-                }
-                UUID recargoId = obligaciones.crearRecargo(
-                        dsl, obligacion, calculo.recargo(), calculo.diasDeMora(), hoy.plusDays(1));
-                generados.add(recargoId);
-
-                outbox.emitir(
-                        dsl,
-                        new EventoDominio(
-                                "aportes.recargo_generado",
-                                "obligacion_aporte",
-                                recargoId,
-                                Map.of(
-                                        "obligacionOrigenId", obligacion.id().toString(),
-                                        "monto", calculo.recargo().toString(),
-                                        "severidad", calculo.severidad()),
-                                UUID.fromString(ctx.traza().id())));
-            }
+            List<UUID> generados =
+                    recargos.generar(dsl, hoy, UUID.fromString(ctx.traza().id()));
             return new SalidaRecargos(generados.size(), generados);
         });
     }
