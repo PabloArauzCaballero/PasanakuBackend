@@ -1,6 +1,6 @@
 # Entregas — Lote D (observabilidad y decisiones registradas)
 
-> **AVANCE: 4 / 6 — 66,7 %.**
+> **AVANCE: 5 / 6 — 83,3 %.**
 
 - Rama: `claude/kong-d-observabilidad` (desde `origin/pablo/plataforma/kong-capturas-microservicios`)
 - Sesión: ejecutor de nube, 2026-12-03
@@ -12,7 +12,7 @@
 | H5.S2.M3 | Logs sin PII en Loki | HECHO (contra doble del formato de log, regla 65) | consulta Loki por `correlationId` + grep PII = 0 | `evidencia/H5.S2.M3.txt` | VERIFIED contra doble |
 | H5.S3.M1 | ADR Debezium descartado | HECHO | archivo (`docs/Arquitectura/ADR-061 Debezium descartado.md`) + `OutboxE2ETest` en verde | `evidencia/H5.S3.M1.txt` | TESTED |
 | H5.S3.M2 | ADR Vault descartado por ahora | HECHO | archivo (`docs/Arquitectura/ADR-062 Vault descartado por ahora.md`) | `evidencia/H5.S3.M2.txt` | WRITTEN (documento; sin superficie ejecutable) |
-| H5.S3.M3 | Autenticación entre servicios + ADR mTLS/mesh | EN CURSO | llamada sin credencial → 401 | `evidencia/H5.S3.M3.txt` | UNKNOWN |
+| H5.S3.M3 | Autenticación entre servicios + ADR mTLS/mesh | HECHO | matriz de 7 endpoints internos × 4 credenciales → 401 (+ token de participante → 403) y `docs/Arquitectura/ADR-063 mTLS y service mesh descartados por ahora.md` | `evidencia/H5.S3.M3.txt` | VERIFIED (servicios reales, 4 de 15) |
 
 ## No cubierto
 (se completa al cerrar)
