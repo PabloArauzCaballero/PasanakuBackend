@@ -218,3 +218,77 @@ subject de prueba `prueba-revg.aportes.periodo_recaudado-value` borrado (soft + 
 `docker compose … --profile base --profile esquemas down -v` (red `aportaya-interna` removida, `docker ps` → 0);
 subject `prueba-revg3.nucleo_financiero.retencion_ejecutada-value` borrado (soft + `permanent=true`, `200`); `dockerd`
 de la sesión detenido al cerrar. El worktree del revisor (`/home/user/wt-g`) es local a la sesión.
+
+---
+
+# Ronda 4 — REV-G4
+
+> **VEREDICTO: FAIL — 1 / 2 microtareas en PASS.** H5.S1.M2 **PASS** (regresión reproducida contra un registry real
+> nuevo). H5.S1.M1 **FAIL**: el inventario ahora es **correcto** (mi rastreo independiente: 0 faltantes, 0 citas falsas en
+> emisión y en consumo, `aviso_de_acceso_solicitado` con su consumidor, G-5) y los 8 mutantes r1…r8 mueren, pero
+> `--verificar` **todavía no es el contrato pedido**: **7 de mis 16 mutantes nuevos quedan vivos** (exit 0) — filas
+> duplicadas que el markdown sí muestra, citas `servicios/…:N` a un archivo no `.java`, con «…» en la ruta o con lista
+> `57, 65`. Además la **CI del head tiene un job en rojo** (`Dependencias, secretos e imagen`, gitleaks).
+
+- Fecha: 2026-12-03 · Rama revisada: `claude/kong-g-schema-registry` @ `3da3dd548` (último commit 15:26 UTC; revisión
+  arrancada 16:10 UTC, >10 min sin commits) · PR #577 (draft, sin cambiar).
+- Entorno: `dockerd` 29.9.3 local; `cp-schema-registry:7.7.1` de Docker Hub; `cp-kafka:7.7.1` de `mirror.gcr.io`
+  (Docker Hub → 429) re-etiquetado; compose real `despliegue/compose/base.yml --profile base --profile esquemas`.
+  Registry **vacío** al empezar (`[]`).
+- No se tocó código de producto, scripts del ejecutor ni el inventario. Mis scripts (`revg4_mutantes.py`,
+  `revg4_rastreo.py`, `revg4_niveles.py`) viven en el scratch de la sesión; abajo se describe cada mutación con su
+  texto exacto para reproducirla.
+
+## Tabla
+
+| ID | Veredicto | Comando (revisor) | Salida recortada | Motivo |
+|---|---|---|---|---|
+| R3-1 consumidores por listener | PASS | `grep` de las 6 filas · `revg4_rastreo.py` (propio, no importa nada del ejecutor) | `aporte_cobrado` → `ConsumidorDeAvisosDelCicloKafka.java:57` + `ConsumidorDeAportesKafka.java:52`; `grupo_iniciado` → `ConsumidorDeHechosConsultadosKafka.java:45` + `ConsumidorDeGrupoIniciadoKafka.java:50`; resto igual; rastreo: 0 «NO escucha el topico», 0 «FALTA consumidor» | Cerrado. |
+| R3-2 `aviso_de_acceso_solicitado` · G-5 · cifras | PASS | rastreo propio (resuelve `TEMA = "aportaya." + AvisoDeAccesoDeOperador.TIPO_DEL_EVENTO`) · `grep G-5 inventario/kafka.md` | fila → `notificaciones …/ConsumidorDeAvisosDeAccesoKafka.java:42`; `topicos consumidos=53 · DLT en broker=52 · consumidos sin DLT=['aportaya.identidad.aviso_de_acceso_solicitado']`; G-5 presente; resumen `52 para 53` | Cerrado. |
+| R3-3 `--verificar` — mutantes r1…r8 (REV-G3, reconstruidos por mí desde la descripción de la ronda 3, independientes del `.sh` del ejecutor) | PASS | `python3 -I revg4_mutantes.py` (copia temporal; `--verificar <copia>`) | `r1` 2ª cita falsa tras `; ` → 1 · `r2` falsa sin backticks tras `<br>` → 1 · `r3` dup falsa antes → 1 (`fila REPETIDA`) · `r4` dup después → 1 · `r5` `PublicadorDeIndicadores.java:74→75` → 1 · `r6` `BitacoraDeAccesos.java:57→58` → 1 · `r7` consumidor `:39→:12` → 1 · `r8` dueño `aportes→entregas` → 1 | Los 6 vivos de la ronda 3 mueren. |
+| R3-3 mutantes del ejecutor | PASS | `bash evidencia/H5.S1.M1-mutantes-verificar.sh` | `casos=26 (24 mutantes + 2 controles) vivos=0 invalidos=0` | Reproduce. |
+| **R3-3 `--verificar` — 16 mutantes NUEVOS de REV-G4** | **FAIL** | `python3 -I revg4_mutantes.py` | **vivos (exit 0, esperado 1):** `n1` en `aporte_cobrado` `ConsumidorDeAvisosDelCicloKafka.java:57` → `…:57, 65` (65 escucha `aporte_aplicado`) · `n2` emisión de `aporte_cobrado` + `<br>\`servicios/aportes/src/main/resources/application.yml:12\` (literal)` · `n3` fila duplicada de `rol_asignado` con la cita falsa `BitacoraDeCuenta.java:94`, escrita `\|\`aportaya…` (sin espacio tras el pipe) · `n4` la misma con 2 espacios de sangría · `n5` la misma con el tópico sin backticks `\| aportaya.identidad.rol_asignado \|` · `n6` emisión de `rol_asignado` + `<br>\`servicios/identidad/…/BitacoraDeCuenta.java:94\` (enum)` (elipsis U+2026) · `n7` emisión de `rol_asignado` + `<br>\`…/BitacoraDeAccesos.java:57\` (literal)` (sitio real repetido con vía falsa: el chequeo de vía mira solo la 1ª ocurrencia). **muertos (exit 1):** `n8` cita en la columna dueño · `n9` listener en la columna emisión · `n10` sitio de emisión en consumidores · `n11` `LectorDeRevocaciones.java:139` en otra fila · `n12` «literal en» falso tras `; ` · `n13` `ConsumidorDeHechosConsultadosKafka.java:45,60` en `grupo_iniciado` · `n14` `ConsumidorDeAvisosDeAccesoKafka.java:42→41` · `n15` cita en fila SIN PRODUCTOR (`entregas.derecho_cedido`) · `n16` cita de listener en la celda de una `.DLT` · control `c1` (`<br>` → `, ` en consumidores) → 0 OK · `casos=25 vivos=7` | Causa, leída en `H5.S1.M1-inventariar.py`: (a) `_filas` solo reconoce líneas que empiezan **exactamente** con `` | `aportaya. `` — en GFM `\|x\|`, una sangría ≤3 o un tópico sin backticks siguen siendo filas de la tabla, así que una fila duplicada con citas falsas pasa (`n3`–`n5`); (b) `CITA` exige `[\w./-]+?\.java:` — una cita `servicios/…:N` a un archivo no `.java` o con un carácter fuera de esa clase en la ruta no se lee y por lo tanto no se verifica (`n2`, `n6`); (c) la lista `a,b,c` no admite espacio tras la coma (`n1`: el 65 se ignora); (d) la vía se valida con `re.search` sobre la 1ª aparición de la cita (`n7`). El contrato pedido: «toda cita `servicios/…:N` o `plataforma/…:N` de cada celda, con cualquier separador… y las filas duplicadas son error». |
+| M1 rastreo propio — productores | PASS | `python3 -I revg4_rastreo.py`: blanqueo de comentarios propio, todo `new EventoDominio(` de `servicios/*/src/main` + `plataforma/*/src/main`; cruce con cada cita de emisión | `sitios new EventoDominio = 238` (237 + `PublicadorDeIndicadores.java:74`) · `sitios citados=238/238` · `literal en OK=73/73` · fantasmas `aportes.reversas`, `identidad.cuenta_servicio_`, `identidad.usuario_interno_` | 0 faltantes, 0 citas falsas. Las 14 marcas de mi script son artefactos propios revisados a mano: 4 ternarios (`"EXITO".equals(…) ? "organizador.tarea_completada"` en `CU96EjecutarTarea.java:185-187`, `"RECHAZADA".equals(…)` en `CU76PublicarResena.java:178-181`: el inventario está bien) y 8 `indicador_calculado` cuyo sitio está en `comun-mensajeria` (dueño = módulo del calculador, declarado). |
+| M1 rastreo propio — consumidores | PASS | mismo script: los 26 `@KafkaListener` con `topics`/`topicPattern` resueltos (literales, constantes, `X.CONST`, `{…}`); otros mecanismos buscados: solo `LectorDeRevocaciones` (`KafkaConsumer` de `comun-web`) | `CONSUMIDORES @KafkaListener = 26` · patrones `ConsumidorDeCambiosDeAccesoKafka.java:76` e `ConsumidorDeIndicadoresKafka.java:40` · 0 citas de consumidor que no escuchan su tópico · 0 faltantes | Cerrado. |
+| M1 generación reproducible | PASS | `python3 evidencia/H5.S1.M1-inventariar.py evidencia/H5.S1.M1-kafka-topics-list.txt` · `diff` de las filas con `inventario/kafka.md` | `… listeners=26 · topicos consumidos=53 · consumidos sin DLT=1 · descartes=0 · filas=340` · `TABLA_IDENTICA` | |
+| R3-4 O-1 / O-2 (no bloqueaban) | PASS | `python3 evidencia/H5.S1.M1-enum-receptor.py` · rastreo propio | `PASS import_tapa_toplevel` · `casos=4 fallos=0` · `literal en OK=73/73` | Cerrados. |
+| M2 `extraer --verificar` | PASS | `python3 scripts/registrar_esquemas.py extraer --verificar; echo $?` | `leidos=237 · resueltos=237 · descartes=0 · tipos sin payload estable=50` · `224 esquemas en el codigo, 224 en disco, 0 con deriva` · `rc=0`; árbol limpio | |
+| M2 registro ×2 | PASS | `no_proxy='*' python3 scripts/registrar_esquemas.py registrar --registry http://172.18.0.3:8081` dos veces | `rc1=0` `rc2=0` · `registrar: 224/224 subjects registrados con BACKWARD` ×2 · `diff` de las líneas `OK` → `IDS_IDENTICOS` | Idempotente. |
+| M2 config | PASS | `curl $R/subjects` · `$R/config` · `$R/config/<s>` ×224 | `224` · `{"compatibilityLevel":"BACKWARD"}` · `BACKWARD=224 otros=0` | |
+| M2 3 niveles | PASS | `revg4_niveles.py` sobre un subject **no usado en rondas previas**: `auditoria.reporte_denegado` (`{reporte, solicitadoPor}`), copia `prueba-revg4.…` | correcto: mismo esquema al real → `{'id': 13}`, versiones `[1]` · límite (`nota_revg4` opcional): `is_compatible: True`, `id 225`, `[1, 2]` · inválido a (quitar `solicitadoPor`) → `409 PROPERTY_REMOVED_FROM_…` · inválido b (`solicitadoPor`→integer) → `409 TYPE_CHANGED` · real después `[1]` · copia borrada `200 200` | |
+| Merge de dev | PASS | `git merge-base --is-ancestor fc627d869 HEAD` · `… origin/dev HEAD` | `ANCESTRO_fc627` · `DEV_HEAD_MERGEADO` (origin/dev = `fc627d869`) | |
+| Alcance | PASS | `git diff --name-only origin/dev...HEAD` · `-- servicios plataforma apps \| wc -l` · binarios de captura añadidos · tests tocados · patrones de secreto en `+` | 224 `contratos/esquemas-eventos/` + `base.yml`, `infra.yml`, ADR-064, `_Arquitectura.md`, `planes/00 Plan maestro.md`, `scripts/registrar_esquemas.py`, 19 en `docs/trabajo/…` · `0` · `0` · `0` · `0` | Igual que las rondas previas. |
+| Lockfiles | PASS | blob de cada lockfile versionado HEAD vs `origin/dev` | `lockfiles=19 diferentes=0` | |
+| Bóveda | PASS | `python3 scripts/verificar_boveda.py` | `TODO OK` rc=0 | |
+| **CI del head `3da3dd548`** | **FAIL** | `gh api …/commits/3da3dd548/check-runs` · `gh api …/actions/jobs/144368779574` y su log | 10 `success` (incl. **`Los cinco corredores`** 16:09Z, Trivy, bootJar/docker, bóveda, PostgreSQL real) · 8 `skipped` · **1 `failure`: `Dependencias, secretos e imagen`**, paso `19b · escaneo de secretos`: gitleaks `leaks found: 1`, `RuleID generic-api-key`, `File .gitleaksignore`, `Line 786`, `Commit 504d5e960` | Clase `ENVIRONMENT`/historia, no contenido del lote: `504d5e960` es la **copia linealizada** (por el `git pull --rebase` de la ronda 2, ver «Desvíos» de la entrega) del commit de dev `534da43a3`; el valor es una fixture **sintética** de `PatronDeLogTest` en un comentario (ya retirado en `67d7af120`); `.gitleaksignore` de dev ignora la huella de `534da43a3:.gitleaksignore:generic-api-key:786` (línea 790), no la de la copia. `git diff origin/dev HEAD -- .gitleaksignore` → 0. En los heads `355147763` y `7b3cc1de5` ese job dio `success`; aparece ahora porque el rango que escanea gitleaks (`649247d0e^..8b92cd4c7`) cambió con el merge de dev. Igual es rojo en el PR y bloquea el merge. No se re-corrió (determinista). |
+
+## Qué destraba el PASS (ronda 5)
+
+1. **`_filas`** reconoce toda línea que GFM muestra como fila de la tabla de tópicos (pipe inicial con o sin espacio,
+   sangría ≤3, tópico con o sin backticks) y, si es de un `aportaya.*` ya visto, `fila REPETIDA`. Kill-tests: `n3`, `n4`,
+   `n5` → exit 1.
+2. **`CITA`**: toda ocurrencia que empiece con `servicios/` o `plataforma/` y termine en `:N` es una cita a verificar,
+   cualquiera sea la extensión o los caracteres de la ruta; una cita que no resuelve a un archivo real del repo (o no
+   es `.java`) es fallo. Lista `a,b,c` con o sin espacios tras la coma. Kill-tests: `n1`, `n2`, `n6` → exit 1.
+3. **Vía**: validar la vía de **cada** aparición de una cita de emisión, no la primera. Kill-test: `n7` → exit 1.
+4. Los mutantes `n1`–`n7` (texto exacto en la tabla) al `.sh` de mutantes, más un control que no sea mentira → exit 0.
+5. **CI**: dejar verde `Dependencias, secretos e imagen` sin reescribir historia publicada — p. ej. agregar a
+   `.gitleaksignore` la huella `504d5e960be4ecf4bb25928a7c9a31f69b853416:.gitleaksignore:generic-api-key:786` con su
+   comentario (copia linealizada de `534da43a3`, fixture sintética). `.gitleaksignore` está fuera de la lista literal
+   del lote: decisión del orquestador (o el mismo cambio en dev).
+6. El inventario y M2 **no** necesitan cambios: no regenerar salvo que cambie el código.
+
+## No cubierto por el revisor
+
+- Karapace en runtime y FAQ de `confluent.io` (mismos bloqueos de red que rondas previas; no se reintentó).
+- Los 50 `SIN_PAYLOAD_ESTABLE` se contaron (`extraer`), no se revisaron uno por uno.
+- Mi rastreo de tipos lee solo el primer argumento literal; los 26 sitios no literales (ternarios, enum, parámetro,
+  constante) se validan por «literal en» (73/73) y por el rastreo del ejecutor, no por un parser propio completo.
+- No se verificó si gitleaks queda verde con la huella propuesta (no se puede correr el `pull_request` desde acá).
+- Las citas de las tablas de hallazgos (G-1…G-5) fuera de la tabla de tópicos no las verifica `--verificar` ni se les
+  exigió; las de G-5 (`ConsumidorDeAvisosDeAccesoKafka.java:42`) y G-2 (`:121`, `:42`) se revisaron a mano: correctas.
+
+## Limpieza
+
+`docker compose … --profile base --profile esquemas down -v` (red `aportaya-interna` removida, `docker ps -q` → 0);
+subject `prueba-revg4.auditoria.reporte_denegado-value` borrado (soft + `permanent=true`, `200 200`).
