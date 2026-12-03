@@ -146,6 +146,15 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(cors(self.desplegado)["origins"], [])
         self.assertFalse(cors(self.local)["credentials"])
 
+    def test_opentelemetry_al_collector_como_kong_con_w3c(self):
+        # PED-D3: el Collector del lote D (despliegue/observabilidad) recibe OTLP/HTTP en otel-collector:4318.
+        for config in (self.local, self.desplegado):
+            otel = next(p for p in config["plugins"] if p["name"] == "opentelemetry")["config"]
+            self.assertEqual(otel["traces_endpoint"], "http://otel-collector:4318/v1/traces")
+            self.assertEqual(otel["resource_attributes"], {"service.name": "kong"})
+            self.assertEqual(otel["propagation"]["extract"], ["w3c"])
+            self.assertEqual(otel["propagation"]["default_format"], "w3c")
+
     def test_la_clave_publica_no_se_versiona(self):
         for config in (self.local, self.desplegado):
             for consumidor in config["consumers"]:

@@ -330,7 +330,8 @@ def configuracion(entorno: str) -> dict:
                 "name": "opentelemetry",
                 "config": {
                     "traces_endpoint": "http://otel-collector:4318/v1/traces",
-                    "resource_attributes": {"service.name": "gateway"},
+                    # PED-D3 (lote D): Tempo busca el borde por `service.name="kong"`.
+                    "resource_attributes": {"service.name": "kong"},
                     # `header_type` esta deprecado en 3.9 (schema.lua): se usa `propagation`.
                     "propagation": {"extract": ["w3c"], "inject": ["preserve"], "default_format": "w3c"},
                 },
