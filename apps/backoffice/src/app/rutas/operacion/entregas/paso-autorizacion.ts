@@ -44,7 +44,7 @@ import { textosEntregas } from './textos'
       <div class="acciones"><ap-boton variante="primario" icono="flechaDerecha" (pulsado)="autorizada.emit(r)">{{ t.seguir }}</ap-boton></div>
     } @else {
       <form (submit)="$event.preventDefault(); revisar()" novalidate>
-        <ap-campo [etiqueta]="t.entrega" [ayuda]="c.uuidAyuda" [error]="errorEntrega()" [deshabilitado]="envio.bloqueado()" [valor]="entrega()" (valorChange)="escribir($event)" autocompletar="off" />
+        <ap-campo [etiqueta]="t.entrega" [ayuda]="c.uuidAyuda" [error]="errorEntrega()" [deshabilitado]="envio.bloqueado() || firma.conEvidencia()" [valor]="entrega()" (valorChange)="escribir($event)" autocompletar="off" />
         <ap-entrega-a-firmar [consulta]="consulta" paso="autorizar" (reintentar)="revisar()" />
         <ap-campo-de-firma [firma]="firma" [etiqueta]="f.etiqueta" [ayuda]="f.ayuda" [deshabilitado]="envio.bloqueado()" />
         <div class="acciones">

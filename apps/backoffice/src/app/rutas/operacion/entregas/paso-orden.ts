@@ -51,10 +51,10 @@ type Id = (typeof IDS)[number]
       <form (submit)="$event.preventDefault(); revisar()" novalidate>
         <div class="rejilla">
           @for (id of IDS; track id) {
-            <ap-campo [etiqueta]="t.campos[id]" [ayuda]="c.uuidAyuda" [error]="errorDe(id)" [deshabilitado]="envio.bloqueado()" [valor]="valores[id]()" (valorChange)="escribir(id, $event)" autocompletar="off" />
+            <ap-campo [etiqueta]="t.campos[id]" [ayuda]="c.uuidAyuda" [error]="errorDe(id)" [deshabilitado]="envio.bloqueado() || firma.conEvidencia()" [valor]="valores[id]()" (valorChange)="escribir(id, $event)" autocompletar="off" />
           }
         </div>
-        <ap-campo [etiqueta]="t.glosa" [ayuda]="t.glosaAyuda" [error]="errorDe('glosa')" [deshabilitado]="envio.bloqueado()" [valor]="glosa()" (valorChange)="escribirGlosa($event)" />
+        <ap-campo [etiqueta]="t.glosa" [ayuda]="t.glosaAyuda" [error]="errorDe('glosa')" [deshabilitado]="envio.bloqueado() || firma.conEvidencia()" [valor]="glosa()" (valorChange)="escribirGlosa($event)" />
         <ap-entrega-a-firmar [consulta]="consulta" paso="emitir" (reintentar)="revisar()" />
         <ap-campo-de-firma [firma]="firma" [etiqueta]="f.etiqueta" [ayuda]="f.ayuda" [deshabilitado]="envio.bloqueado()" />
         <div class="acciones">

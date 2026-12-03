@@ -21,7 +21,7 @@ const GW = 'http://gw/api/v1'
 const URL = `${GW}/billetera/retiros/${ORDEN}/aprobacion`
 const OK = ejemploDe('nucleo-financiero', 'aprobarRetiro', 'ok').cuerpo as { ordenRetiroId: string; estado: string; aprobadaPor: string }
 
-describe('PantallaDeAprobacionDeRetiro · B-59 · step-up v2 [UI contra doble de identidad 1.2.0 y nucleo 1.7.0]', () => {
+describe('PantallaDeAprobacionDeRetiro · B-59 · step-up v2 [UI contra doble de identidad 1.2.0 y nucleo 1.8.0]', () => {
   let http: HttpTestingController
   beforeEach(() => {
     olvidarIntentos()
@@ -70,6 +70,23 @@ describe('PantallaDeAprobacionDeRetiro · B-59 · step-up v2 [UI contra doble de
     segunda.flush(OK)
     f.detectChanges()
     expect(texto(f)).toContain('quedó autorizada')
+  })
+
+  it('B1 de REV-15: con evidencia pendiente (respuesta perdida) orden, desenlace y motivo quedan bloqueados; un rechazo los libera', () => {
+    const f = montar()
+    const controles = () => [...(f.nativeElement as HTMLElement).querySelectorAll('input, textarea')]
+    cargar(f, ORDEN, 'AUTORIZADA', 'Todo en orden')
+    expect(controles().some((c) => !c.matches(':disabled'))).toBe(true)
+    f.componentInstance['enviar']()
+    firmar()
+    sinRespuesta(http.expectOne(URL))
+    f.detectChanges()
+    expect(controles().length).toBeGreaterThan(0)
+    expect(controles().every((c) => c.matches(':disabled'))).toBe(true)
+    f.componentInstance['enviar']()
+    http.expectOne(URL).flush({ codigo: 'AP-CU11-07', mensaje: 'x' }, { status: 422, statusText: 'x' })
+    f.detectChanges()
+    expect(controles().some((c) => !c.matches(':disabled'))).toBe(true)
   })
 
   it('sin código: error junto al campo del código y ninguna petición (ni desafío ni aprobación)', () => {
