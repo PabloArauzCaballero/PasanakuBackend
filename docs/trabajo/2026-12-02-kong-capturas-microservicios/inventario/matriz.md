@@ -20,7 +20,7 @@
 | Eventos producidos | literales `"<esquema>.<hecho>"` en `src/main/java` (misma regla que `scripts/listar_topicos.py:30`) | tema = `aportaya.<tipo>` |
 | Eventos consumidos | `@KafkaListener(topics|topicPattern)` | — |
 | Llamadas sincrónicas | clases `*PorHttp*` y su `${aportaya.servicios.<destino>}` | — |
-| Nivel | `servicios/*/descriptor.yml:9` (`nivel:`) contra el cuadro de `docs/Arquitectura/ADR-037 Alta disponibilidad y balanceo.md:43-45` | — |
+| Nivel | `servicios/<s>/descriptor.yml` línea 9 (`nivel:`) contra el cuadro de `docs/Arquitectura/ADR-037 Alta disponibilidad y balanceo.md:43-45` | — |
 | Casos de uso | tag `modulo/NN-…` del frontmatter de `docs/CasosDeUso/CU-*.md` (116 archivos) | — |
 
 ## 1. Conteo de tablas — DoD de H4.S1.M1
@@ -95,7 +95,7 @@ están dentro de los reservados en `scripts/modelo.py:199` `PREFIJOS` (evidencia
 | `publicidad` | N3 | 14 · 5 | 8 / 14 | `publicidad.yaml` 1.0.0 · 17 | 13 | — | — |
 | `inversiones` | N3 | 15 · 10 | 3 / 14 | `inversiones.yaml` 1.0.0 · 20 | 14 | — | `nucleo-financiero` |
 
-Referencias: nivel en `servicios/<s>/descriptor.yml:9` (los 15). Consumidores: `servicios/aportes/.../consumo/ConsumidorDeAportesNoAplicadosKafka.java:44`,
+Referencias: nivel en `servicios/<s>/descriptor.yml`, línea 9 (los 15). Consumidores: `servicios/aportes/.../consumo/ConsumidorDeAportesNoAplicadosKafka.java:44`,
 `ConsumidorDeGrupoIniciadoKafka.java:50`; `servicios/entregas/.../consumo/ConsumidorDePeriodoRecaudadoKafka.java:39`,
 `ConsumidorDeTurnosAsignadosKafka.java:36`; `servicios/garantia/.../consumo/ConsumidorDeAportesAplicadosKafka.java:45`,
 `ConsumidorDeReversosKafka.java:38`; `servicios/grupos/.../consumo/ConsumidorDeCesionesKafka.java:46`,
@@ -118,15 +118,15 @@ Tablas de dominio **sin ninguna referencia en `src/main`** (HECHO estático; pue
 
 | Contexto | Dónde vive (tablas) | Observación | Tipo |
 |---|---|---|---|
-| Autenticación, sesión, roles, permisos | `identidad`: `usuario`, `sesion`, `factor_mfa`, `dispositivo`, `rol`, `permiso`, `asignacion_rol`, `cuenta_servicio`, `token_verificacion`… | Es el servicio con más cambios (139 de 372 commits con código `main` desde 2026-09-23, evidencia de co-cambio en `evidencia/H4.S1.M2.txt`) y más operaciones (75) | HECHO |
-| **KYC / debida diligencia** | **partido**: `identidad` (`documento_identidad`, `verificacion_kyc`, `perfil_financiero`, `referencia_personal`, `borrador_onboarding`) y `cumplimiento` (`debida_diligencia`, `declaracion_pep`, `beneficiario_final`, `declaracion_origen_fondos`, `revision_periodica_kyc`, `expediente_cliente`, `calificacion_riesgo_cliente`) | El mismo cliente tiene su expediente de conocimiento en dos esquemas | HECHO |
+| Autenticación, sesión, roles, permisos | `identidad`: `usuario`, `sesion`, `factor_mfa`, `dispositivo`, `rol`, `permiso`, `asignacion_rol`, `cuenta_servicio`, `token_verificacion`… | Es el servicio con más cambios (139 de 372 commits con código `main`, `evidencia/H4.S1.M2-cocambio.py`; clon **superficial**: el 2026-09-23 es el corte del clon, no el primer commit) y más operaciones (75) | HECHO |
+| **KYC / debida diligencia** | **partido**: `identidad` (`documento_identidad`, `verificacion_kyc`, `perfil_financiero`, `referencia_personal`; más `borrador_onboarding`, infraestructura de `generar_ddl.py`) y `cumplimiento` (`debida_diligencia`, `declaracion_pep`, `beneficiario_final`, `declaracion_origen_fondos`, `revision_periodica_kyc`, `expediente_cliente`, `calificacion_riesgo_cliente`) | El mismo cliente tiene su expediente de conocimiento en dos esquemas. El nivel que decide los topes (`nucleo_financiero.cuenta_billetera.nivel_debida_diligencia`) **no se actualiza nunca** después de la apertura (propuesta, hallazgo 6) | HECHO |
 | **Listas, AML/LFT y ROS** | **partido**: `auditoria` (`lista_restrictiva_externa`, `coincidencia_lista`, `reporte_operacion_sospechosa`, `regla_cumplimiento`, `alerta_cumplimiento`, `solicitud_datos_personales`) y `cumplimiento` (`regla_monitoreo_lft`, `alerta_monitoreo_lft`, `caso_investigacion_lft`, `registro_operacion_relevante`, `reporte_regulatorio`) | Las tablas AML de `auditoria` no tienen uso en `main`; las de `cumplimiento` sí | HECHO |
-| **Debido proceso / sanción** | **en tres servicios**: `identidad` (`politica_medida_cuenta`, `expediente_medida_cuenta`, `evidencia_…`, `historial_estado_…`, `apelacion_medida_cuenta`), `garantia` (`politica_sancion`, `matriz_sancion`, `sancion`, `apelacion_sancion`, `descargo_participante`, `lista_restriccion_interna`), `organizador` (`sancion_organizador`, `apelacion_sancion_org`) | Cada expediente tiene un sujeto distinto (cuenta, deuda, organizador) | HECHO |
+| **Debido proceso / sanción** | **en tres servicios**: `identidad` (`politica_medida_cuenta`, `expediente_medida_cuenta`, `evidencia_…`, `historial_estado_…`, `apelacion_medida_cuenta`), `garantia` (`politica_sancion`, `matriz_sancion`, `sancion`, `apelacion_sancion`, `descargo_participante`, `lista_restriccion_interna`), `organizador` (`sancion_organizador`, `apelacion_sancion_org`) | Cada expediente tiene un sujeto distinto. En uso: `garantia.descargo_participante` (`servicios/garantia/.../ExpedienteRepositorio.java:188`) y `organizador.sancion_organizador`/`apelacion_sancion_org` (`DesempenoRepositorio.java:93,138,163`); el de `identidad` sin uso | HECHO |
 | Reputación | `transparencia` (`puntaje_reputacion`, `evento_reputacion`, `modelo_scoring`…) + proyección `identidad.reputacion_usuario` | ADR-040 §2 (`docs/Arquitectura/ADR-040 …:50-54`) dice que la proyección se alimenta del evento `reputacion.recalculada`; ver §5 | HECHO |
-| **Sorteo / orden de cobro** | **partido**: `grupos` (`turno`, `sorteo_turnos`, `snapshot_sorteo`, `solicitud_permuta`) y `entregas` (`turno_del_grupo`, `oferta_turno`, `cesion_derecho`, `subasta_cupo`, `puja_subasta`) | El mercado de turnos (oferta/cesión/subasta) está en `entregas` y sin uso en `main` | HECHO |
-| Cobro: pasarela, QR, webhooks | `aportes` (`proveedor_pago`, `orden_cobro`, `qr_cobro`, `intento_pago`, `pago`, `webhook_pasarela`) + `nucleo_financiero` (`orden_recarga`, `qr_transferencia`, `discrepancia_proveedor`) | ADR-058 RM-04 pone el ingreso común de webhooks en `plataforma/comun-web` (`docs/Arquitectura/ADR-058 …:78`) | HECHO |
+| **Sorteo / orden de cobro** | **partido**: `grupos` (`turno`, `sorteo_turnos`, `snapshot_sorteo`, `solicitud_permuta`) y `entregas` (`turno_del_grupo`, `oferta_turno`, `cesion_derecho`, `subasta_cupo`, `puja_subasta`) | El mercado de turnos está en `entregas`: `oferta_turno`, `subasta_cupo`, `puja_subasta` sin uso en `main`; `cesion_derecho` solo se lee (`CesionRepositorio.java:22`). Es alcance retirado (P-17.1, según el PLAN H4.S5.M5) | HECHO |
+| Cobro: pasarela, QR, webhooks | `aportes` (`proveedor_pago`, `orden_cobro`, `qr_cobro`, `intento_pago`, `pago`, `webhook_pasarela`) + `nucleo_financiero` (`orden_recarga`, `qr_transferencia`, `discrepancia_proveedor`) | ADR-058 RM-04 **pide** un ingreso común de webhooks en `plataforma/comun-web` (`docs/Arquitectura/ADR-058 …:78`), pero **no existe**: 0 archivos con "webhook" en `plataforma/comun-web` (HEAD, `origin/dev`, MVP). El webhook de la pasarela vive en `aportes` (`CU100RecibirWebhookPasarela.java`, `VerificadorDeFirmaWebhook.java`, `WebhookRepositorio.java`) — corrección F1 | HECHO |
 | Conciliación bancaria | `aportes` (`extracto_bancario`, `movimiento_bancario`, `conciliacion`, `excepcion_conciliacion`) + `nucleo_financiero` (`conciliacion_custodia`, `descuadre_custodia`) | — | HECHO |
-| **Disputas y reclamos** | **partido**: `aportes` (`disputa_pago`, `reembolso`) y `cumplimiento` (`punto_reclamo`, `reclamo_cliente`, `instancia_reclamo`) | `garantia` y `organizador` consultan el efecto de un reclamo por HTTP a `cumplimiento` (§4) | HECHO |
+| **Disputas y reclamos** | **partido**: `aportes` (`disputa_pago`, `reembolso`) y `cumplimiento` (`punto_reclamo`, `reclamo_cliente`, `instancia_reclamo`) | `disputa_pago` **en uso** (`DisputaPagoRepositorio.java:18,42`, `CU19ReembolsarPago.java:258`). `garantia` y `organizador` consultan el efecto de un reclamo por HTTP a `cumplimiento` (§4) | HECHO |
 | Libro contable (partida doble) | `nucleo_financiero` (excepción ADR-014) | `erp` lo lee directo (§6) | HECHO |
 | Contabilidad de gestión (ERP) | `erp` | — | HECHO |
 | Facturación electrónica SIN | `tarifas` (`datos_facturacion`, `lote_envio_sin`, `evento_significativo_sin`, `factura_electronica`, `nota_credito_debito`) | Vive en un servicio N1 | HECHO |
@@ -143,10 +143,10 @@ Tablas de dominio **sin ninguna referencia en `src/main`** (HECHO estático; pue
 | `nucleo-financiero` (N1) | `tarifas` (N1) | `servicios/nucleo-financiero/.../infraestructura/CotizadorPorHttp.java:60` | `/comisiones/cotizaciones` | no |
 | `identidad` (N1) | `grupos` (N2), `organizador` (N2) | `servicios/identidad/.../clientes/GruposPorHttp.java:23`, `OrganizadorPorHttp.java:23` | `/grupos/…/comparte`, `/organizadores/yo/habilitacion-basica` | **Sí** |
 | `grupos` (N2) | 8 servicios: `organizador`, `tarifas`, `cumplimiento` (N3), `aportes`, `transparencia` (N3), `garantia`, `notificaciones`, `identidad` | `servicios/grupos/.../clientes/HechosPorHttp.java:46-53` (+ `EtapasPorHttp`, `PersonasPorHttp`, `TokensDeInvitacionPorHttp`, `PrimerAportePorHttp.java:32`) | ver evidencia | **Sí** (→ N3) |
-| `entregas` (N2) | `identidad` (N1), `aportes` (N1) | `servicios/entregas/.../infraestructura/TitularPorHttp.java:45`, `MedidaDeCuentaPorHttp.java:33`, `RecaudoPorHttp.java:38` | `/usuarios/{id}/titularidad/verificacion`, `/identidad/participantes/{id}/medida-vigente`, `/aportes/periodos/{id}/recaudo` | no |
-| `garantia` (N2) | `cumplimiento` (N3), `aportes` (N1) | `servicios/garantia/.../infraestructura/EfectoDeReclamosPorHttp.java:33`, `RecaudoPorHttp.java:36` | `/reclamos/usuarios/…/efecto`, `/aportes/periodos/{id}/recaudo` | **Sí** (→ N3) |
+| `entregas` (N2) | `identidad` (N1), `aportes` (N1) | `servicios/entregas/.../infraestructura/TitularPorHttp.java:45`, `MedidaDeCuentaPorHttp.java:33`, `servicios/entregas/.../infraestructura/RecaudoPorHttp.java:38` | `/usuarios/{id}/titularidad/verificacion`, `/identidad/participantes/{id}/medida-vigente`, `/aportes/periodos/{id}/recaudo` | no |
+| `garantia` (N2) | `cumplimiento` (N3), `aportes` (N1) | `servicios/garantia/.../infraestructura/EfectoDeReclamosPorHttp.java:33`, `servicios/garantia/.../infraestructura/RecaudoPorHttp.java:36` | `/reclamos/usuarios/…/efecto`, `/aportes/periodos/{id}/recaudo` | **Sí** (→ N3) |
 | `organizador` (N2) | `cumplimiento` (N3) | `servicios/organizador/.../infraestructura/EfectoDeReclamosPorHttp.java:32` | `/reclamos/usuarios/…/efecto` | **Sí** (→ N3) |
-| `transparencia` (N3) | `grupos`, `identidad` | `servicios/transparencia/.../clientes/PaquetePorHttp.java:25`, `GruposPorHttp.java:22`, `IdentidadPorHttp.java:27` | `/grupos/sorteos/…/paquete`, `/usuarios/…/kyc` | no |
+| `transparencia` (N3) | `grupos`, `identidad` | `servicios/transparencia/.../clientes/PaquetePorHttp.java:25`, `servicios/transparencia/.../clientes/GruposPorHttp.java:22`, `IdentidadPorHttp.java:27` | `/grupos/sorteos/…/paquete`, `/usuarios/…/kyc` | no |
 | `inversiones` (N3) | `nucleo-financiero` (N1) | `servicios/inversiones/.../clientes/LibroPorHttp.java:79` | `/billetera/inversiones/…`, `/billetera/retenciones` | no |
 
 **Ciclos sincrónicos (HECHO: existen clientes en ambos sentidos):** `aportes ⇄ grupos`, `identidad ⇄ grupos`,
@@ -164,12 +164,17 @@ para dinero eso se rechaza"), así que en ese caso **es** camino de dinero. Quie
   nadie todavía (HECHO estático; puede ser alcance futuro).
 - **Consumidores sin productor (HECHO estático, se buscó con `grep`, evidencia al final):**
   - `entregas` escucha `aportaya.aportes.periodo_recaudado` (`servicios/entregas/.../consumo/ConsumidorDePeriodoRecaudadoKafka.java:40`)
-    para la **entrega automática** (`EntregaAutomatica.java:19`), pero **`aportes` no publica ese evento** (ni en `dev`-kong ni en
-    `nice-mayer`). HIPÓTESIS: la entrega automática por evento nunca se dispara.
+    para la **entrega automática** (`EntregaAutomatica.java:19`), pero **`aportes` no publica ese evento** (ni en esta rama ni en
+    `nice-mayer`). El repo ya lo declara: el consumo está **APAGADO por omisión** porque "los productores no existen todavia"
+    (`servicios/entregas/src/main/resources/application.yml:57-59`). Según el PLAN (H4.S5.M4) es un **defecto** que corrige el MVP.
   - `grupos` escucha `aportaya.entregas.derecho_cedido` (`servicios/grupos/.../consumo/ConsumidorDeCesionesKafka.java:46`), pero
-    `entregas` no lo publica (y `cesion_derecho` no tiene uso en `main`).
-- **ADR-040 declara eventos que no existen en el código:** `reputacion.recalculada` → `identidad` (`ADR-040 …:50-54`),
-  `restriccion.aplicada/levantada` → `identidad` (`:86-95`) y `sorteo.revelado` → `transparencia` (`:56-60`). Hoy `grupos`
+    `entregas` no lo publica (`cesion_derecho` solo se lee, `CesionRepositorio.java:22`; nadie la escribe en `main`). Este consumidor está **encendido** por omisión
+    (`servicios/grupos/src/main/resources/application.yml:115-118`). Según el PLAN (H4.S5.M5) es alcance retirado (P-17.1) y el
+    MVP lo retira.
+- **ADR-040 declara eventos que el código no cumple:** `reputacion.recalculada` → `identidad` (`ADR-040 …:50-54`) no existe;
+  `restriccion.aplicada/levantada` → `identidad` (`:86-95`): `garantia` publica **`garantia.restriccion_levantada`**
+  (`servicios/garantia/.../aplicacion/CU27RestringirDeudor.java:146`) sin consumidor — la primera entrega decía que no existía
+  (corrección de la ronda 2) —; y `sorteo.revelado` → `transparencia` (`:56-60`). Hoy `grupos`
   publica `grupos.sorteo_revelado` (`servicios/grupos/.../aplicacion/CU60Sortear.java:220`) **sin consumidor**, y
   `transparencia` pide el paquete **por HTTP** a `grupos` (`servicios/transparencia/.../clientes/PaquetePorHttp.java:14-25`), lo
   que ADR-040 §3 prohíbe explícitamente ("La ruta pública de verificación no llama a `grupos`").
@@ -208,6 +213,8 @@ conteo de tablas (413/413) y la misma lista de consumidos sin productor. Las fil
 | Esquema | **ninguna tabla nueva** (mismo conteo 412/413); modifica `.puml` 02, 03, 04, 06, 08, 11, 12 y `scripts/modelo.py` | Cualquier mudanza de tablas debe esperar al merge |
 
 ## 8. No cubierto
+
+- El clon es **superficial** (`git rev-parse --is-shallow-repository` → `true`): las métricas de co-cambio están truncadas.
 
 - Nada se ejecutó en runtime: ni las consultas a esquema ajeno, ni las cadenas de llamadas, ni los eventos huérfanos.
 - El recolector lee eventos por literal; un tipo de evento armado en tiempo de ejecución (fuera de `indicador_calculado`, que sí

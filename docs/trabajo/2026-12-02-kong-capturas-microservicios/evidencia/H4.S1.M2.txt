@@ -2,6 +2,9 @@
 
 ## Co-cambio entre servicios (criterio 98.7 'siempre cambian juntos')
 Jaccard = commits que tocan ambos / commits que tocan alguno. Solo archivos de servicios/*/src/main/. Desde el primer commit: 2026-09-23
+[ronda 2, corrección R-14: el clon es SUPERFICIAL; 2026-09-23 es el corte del clon para código de servicios, no el primer commit del repo.
+ Los dos bloques de abajo se reproducen con el script pegado como archivo: python3 -I docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S1.M2-cocambio.py ba21d557
+ (salida de la ronda 2 al final de este archivo). El chequeo del DoD es evidencia/H4.S1.M2-chequeo.py.]
 
 $ git log --no-merges --name-only --format='@@%h' -- servicios | <co-cambio sin excluir barridos>
 commits contados: 372 · excluidos por tocar >= 99 servicios (barridos): 0
@@ -105,3 +108,74 @@ candidatos: 10 · servicios nuevos propuestos: ['C1 — KYC / debida diligencia 
   C1 contiene 'saga': True
 lista corta final presente: True
 exit=0
+
+## Ronda 2 (EJEC-C2, 2026-12-03T04:47:31Z) — comandos literales
+$ python3 -I docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S1.M2-cocambio.py ba21d557
+ref: ba21d557 (ba21d557c) · clon superficial: true
+commits con código main de servicios: 372 · más viejo contado: 2026-09-23 · más nuevo: 2026-11-30
+(si el clon es superficial, 'más viejo contado' es el corte del clon, no el primer commit del repo)
+
+== sin excluir barridos ==
+commits contados: 372 · excluidos: 0
+commits por servicio: {'identidad': 139, 'grupos': 72, 'auditoria': 71, 'nucleo-financiero': 58, 'aportes': 42, 'entregas': 42, 'cumplimiento': 22, 'garantia': 21, 'tarifas': 15, 'notificaciones': 15, 'erp': 14, 'organizador': 10, 'inversiones': 9, 'transparencia': 9, 'publicidad': 7}
+  erp+publicidad: juntos=6 jaccard=0.40 (a=14 b=7)
+  organizador+publicidad: juntos=4 jaccard=0.31 (a=10 b=7)
+  garantia+inversiones: juntos=7 jaccard=0.30 (a=21 b=9)
+  aportes+nucleo-financiero: juntos=21 jaccard=0.27 (a=42 b=58)
+  inversiones+organizador: juntos=4 jaccard=0.27 (a=9 b=10)
+  entregas+nucleo-financiero: juntos=20 jaccard=0.25 (a=42 b=58)
+  aportes+entregas: juntos=16 jaccard=0.24 (a=42 b=42)
+  garantia+organizador: juntos=6 jaccard=0.24 (a=21 b=10)
+  entregas+garantia: juntos=11 jaccard=0.21 (a=42 b=21)
+  erp+organizador: juntos=4 jaccard=0.20 (a=14 b=10)
+  notificaciones+tarifas: juntos=5 jaccard=0.20 (a=15 b=15)
+  aportes+garantia: juntos=9 jaccard=0.17 (a=42 b=21)
+
+== excluyendo commits que tocan >= 4 servicios ==
+commits contados: 356 · excluidos: 16
+commits por servicio: {'identidad': 129, 'auditoria': 66, 'grupos': 59, 'nucleo-financiero': 45, 'entregas': 28, 'aportes': 27, 'cumplimiento': 18, 'tarifas': 11, 'garantia': 11, 'notificaciones': 10, 'erp': 9, 'transparencia': 7, 'organizador': 4, 'publicidad': 3, 'inversiones': 2}
+  erp+publicidad: juntos=2 jaccard=0.20 (a=9 b=3)
+  aportes+nucleo-financiero: juntos=8 jaccard=0.12 (a=27 b=45)
+  entregas+nucleo-financiero: juntos=8 jaccard=0.12 (a=28 b=45)
+  notificaciones+tarifas: juntos=2 jaccard=0.11 (a=10 b=11)
+  aportes+auditoria: juntos=5 jaccard=0.06 (a=27 b=66)
+  aportes+entregas: juntos=3 jaccard=0.06 (a=27 b=28)
+  cumplimiento+inversiones: juntos=1 jaccard=0.05 (a=18 b=2)
+  cumplimiento+publicidad: juntos=1 jaccard=0.05 (a=18 b=3)
+  garantia+notificaciones: juntos=1 jaccard=0.05 (a=11 b=10)
+  grupos+transparencia: juntos=3 jaccard=0.05 (a=59 b=7)
+  auditoria+identidad: juntos=8 jaccard=0.04 (a=66 b=129)
+  auditoria+nucleo-financiero: juntos=4 jaccard=0.04 (a=66 b=45)
+exit=0
+
+$ python3 -I docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S1.M2-chequeo.py
+OK    C1 — KYC / debida diligencia → **servicio nuevo `kyc`** (PROPUESTO)  (98.7=True, veredicto=True)
+OK    C2 — Listas, AML/LFT y ROS → **mudar a `cumplimiento`** (sin servicio nuevo)  (98.7=True, veredicto=True)
+OK    C3 — Sorteo u orden de cobro → **no conviene un servicio**  (98.7=True, veredicto=True)
+OK    C4 — Cobros, pagos QR y conciliación → **no conviene** (Pablo: `pagos` **DESCARTADO**, 2026-12-03)  (98.7=True, veredicto=True)
+OK    C5 — Reputación y debido proceso → **no conviene un servicio**  (98.7=True, veredicto=True)
+OK    C6 — Disputas y reclamos → **no conviene**  (98.7=True, veredicto=True)
+OK    C7 — Contabilidad → **no conviene separar más**  (98.7=True, veredicto=True)
+OK    C8 — Archivos → **no conviene**  (98.7=True, veredicto=True)
+OK    C9 — Facturación electrónica SIN (en `tarifas`) → **no conviene hoy**  (98.7=True, veredicto=True)
+OK    F — Veredicto inverso: fusiones → **ninguna**  (98.7=True, veredicto=True)
+  C1 contiene 'Framework': True
+  C1 contiene 'Nivel ADR-037': True
+  C1 contiene 'Contrato OpenAPI': True
+  C1 contiene 'Eventos': True
+  C1 contiene 'Dependencias sincrónicas': True
+  C1 contiene 'expand': True
+  C1 contiene 'Kong': True
+  C1 contiene 'saga': True
+lista corta final presente: True
+guardas ronda 2 (deben ser False):
+  F1 webhook 'ya aislado en comun-web' como hecho: False
+  F2 nivel 'ya replicado': False
+  F3 disputa_pago 'sin uso': False
+  C3/C5 tablas en uso dadas 'sin uso' (cesion_derecho, descargo_participante, sancion_organizador): False
+  F4 borrador_onboarding como 'Deriva modelo': False
+  número de usos sin respaldo ('9 usos' / '6 usos'): False
+candidatos: 10
+exit=0
+
+Auditoría de citas: evidencia/H4.S1.M2-auditoria.txt
