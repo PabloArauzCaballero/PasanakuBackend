@@ -178,9 +178,14 @@ final class CondicionesDeEmision {
         if (faltante.moneda() != pendienteDelFondeo.moneda() || faltante.esMayorQue(pendienteDelFondeo)) {
             throw new ErrorDeNegocio(
                     CodigoError.de(28, 23),
-                    "El periodo de esta entrega ya no esta recaudado: segun aportes faltan " + faltante + " " + faltante.moneda()
+                    "El periodo de esta entrega ya no esta recaudado: segun aportes faltan " + faltante + " "
+                            + faltante.moneda()
                             + " (una reversa o un reembolso devolvio cuotas a pendiente). No se ordena el pago.",
-                    java.util.Map.of("faltante", faltante.monto().toPlainString(), "moneda", faltante.moneda().name()));
+                    java.util.Map.of(
+                            "faltante",
+                            faltante.monto().toPlainString(),
+                            "moneda",
+                            faltante.moneda().name()));
         }
     }
 

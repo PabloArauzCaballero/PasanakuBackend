@@ -52,7 +52,8 @@ public class CU28EmitirDesembolso {
     private final RetencionEnVuelo retencion;
     private final PagoSobreOrdenCerrada cerrada;
     private final AcreditacionDePago acreditacion;
-    private final RecaudoDelPozo recaudos;
+    private final RecaudoAntesDeEmitir recaudoAntes;
+    private final EscrituraDeLaOrden escritura;
     private final TransactionOperations transaccion;
 
     public CU28EmitirDesembolso(
@@ -82,27 +83,20 @@ public class CU28EmitirDesembolso {
         this.retencion = new RetencionEnVuelo(desembolsos, retenciones, (int) slaDeLaRetencion.toHours());
         this.cerrada = new PagoSobreOrdenCerrada(retenciones, retencion, (int) slaDeLaRetencion.toHours());
         this.acreditacion = new AcreditacionDePago(desembolsos, entregas, outbox);
-        this.recaudos = recaudos;
+        this.escritura = new EscrituraDeLaOrden(desembolsos, outbox);
+        this.recaudoAntes = new RecaudoAntesDeEmitir(datos, desembolsos, entregas, recaudos, transaccion);
         this.transaccion = transaccion;
     }
 
     /**
      * Emite la orden. NO es {@code @Transactional} a proposito (EJEC-20b, R20-01): justo antes de que salga la plata se le
-     * vuelve a preguntar el recaudo del periodo a su dueño, {@code aportes} (regla 98.4.2), y esa pregunta va FUERA de
-     * toda transaccion (invariante 6). Tres pasos: (1) lectura corta del periodo de la entrega; (2) la
-     * consulta remota; (3) la escritura, en su propia transaccion, con el recaudo recien leido como precondicion
-     * ({@link CondicionesDeEmision}). Llamado dentro de una transaccion ajena, los pasos 1 y 3 se unen a ella.
+     * vuelve a preguntar el recaudo del periodo a su dueño, FUERA de toda transaccion ({@link RecaudoAntesDeEmitir}), y
+     * se escribe en otra con ese recaudo como precondicion ({@link CondicionesDeEmision}). Dentro de una transaccion
+     * ajena, ambas se unen a ella.
      */
     public SalidaOrden emitir(EntradaOrden entrada, ContextoSesion ctx) {
         ActoDeOperador.exigir(ctx, CodigoError.de(28, 14)); // H9: antes de la base
-        var periodo = transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
-            // El reintento idempotente no vuelve a preguntar: devuelve la orden que ya existe (paso 3).
-            if (desembolsos.porClave(dsl, entrada.entregaId(), entrada.claveIdempotencia()).isPresent()) {
-                return java.util.Optional.<UUID>empty();
-            }
-            return entregas.ver(dsl, entrada.entregaId()).map(EntregaRepositorio.Entrega::periodoId);
-        }));
-        java.util.Optional<RecaudoDelPozo.Recaudo> recaudo = periodo.flatMap(recaudos::consultar);
+        var recaudo = recaudoAntes.leer(entrada, ctx);
         return transaccion.execute(t -> emitirConRecaudo(entrada, recaudo, ctx));
     }
 
@@ -130,38 +124,7 @@ public class CU28EmitirDesembolso {
                         CodigoError.de(28, 1), "La entrega cambio mientras se emitia la orden: volve a intentarlo.");
             }
 
-            UUID ordenId;
-            try {
-                ordenId = desembolsos.emitir(
-                        dsl,
-                        entrada.entregaId(),
-                        entrada.proveedorId(),
-                        entrada.cuentaDestinoId(),
-                        entrega.neto(),
-                        entrada.glosa(),
-                        entrada.claveIdempotencia());
-            } catch (org.jooq.exception.DataAccessException rechazo) {
-                throw CondicionesDeEmision.traducir(rechazo);
-            }
-
-            UUID intentoId = desembolsos.registrarIntento(dsl, ordenId, 1, ahora, null, "PENDIENTE", null, null, null);
-            desembolsos.cambiarEstado(dsl, ordenId, List.of("CREADA"), "ENVIADA_A_PROVEEDOR");
-
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "entregas.desembolso_ordenado",
-                            "orden_desembolso",
-                            ordenId,
-                            Map.of(
-                                    "entregaId", entrada.entregaId().toString(),
-                                    "monto", entrega.neto().toString(),
-                                    "cuentaEnmascarada", cuenta.enmascarado(),
-                                    "intentoId", intentoId.toString()),
-                            UUID.fromString(ctx.traza().id())));
-
-            BITACORA.info("CU-28 · Orden de desembolso emitida: orden={}, entrega={}", ordenId, entrada.entregaId());
-            return new SalidaOrden(ordenId, "ENVIADA_A_PROVEEDOR", entrada.claveIdempotencia(), 1, true);
+            return escritura.escribir(dsl, entrada, entrega, cuenta, ctx, ahora);
         });
     }
 

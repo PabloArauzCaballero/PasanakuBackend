@@ -21,7 +21,8 @@ import org.junit.jupiter.api.Test;
 class CU28Rev20ReversaTrasFondeoTest extends EscenarioDeDesembolso {
 
     @Test
-    @DisplayName("Rechaza emitir tras una reversa posterior al fondeo: aportes informa faltante 500, CU-28 relee al dueño y no nace la orden (R20-01, AP-CU28-23)")
+    @DisplayName(
+            "Rechaza emitir tras una reversa posterior al fondeo: aportes informa faltante 500, CU-28 relee al dueño y no nace la orden (R20-01, AP-CU28-23)")
     void noDesembolsaUnPeriodoQueYaNoEstaRecaudado() {
         Caso c = caso(true, true);
         Recaudo antes = aportesDoble.consultar(UUID.randomUUID()).orElseThrow();
@@ -36,8 +37,8 @@ class CU28Rev20ReversaTrasFondeoTest extends EscenarioDeDesembolso {
                 Dinero.de("0.00", Moneda.BOB)));
         int consultas = aportesDoble.consultas.get();
 
-        assertThatThrownBy(() ->
-                        transaccion.execute(t -> desembolsoCU.emitir(orden(c, "rev20-tras-reversa"), tesoreria)))
+        assertThatThrownBy(
+                        () -> transaccion.execute(t -> desembolsoCU.emitir(orden(c, "rev20-tras-reversa"), tesoreria)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("500.00")
                 .extracting(e -> ((ErrorDeNegocio) e).codigo().valor())
@@ -49,6 +50,8 @@ class CU28Rev20ReversaTrasFondeoTest extends EscenarioDeDesembolso {
         Integer ordenes = dsl.fetchOne(
                         "SELECT count(*) FROM entregas.orden_desembolso WHERE entrega_id = ?", c.entregaId())
                 .get(0, Integer.class);
-        assertThat(ordenes).as("ninguna orden de desembolso nace con el periodo sin recaudar").isZero();
+        assertThat(ordenes)
+                .as("ninguna orden de desembolso nace con el periodo sin recaudar")
+                .isZero();
     }
 }
