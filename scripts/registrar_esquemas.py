@@ -327,10 +327,13 @@ class _Rastreo:
         elif externa:
             elegidos = [c for c in candidatos if c[0].archivo.stem == simple]
         else:
+            # Orden de Java (JLS 6.4.1): el del propio archivo, despues el import de tipo simple, y recien despues el
+            # archivo homonimo del paquete (REV-G3 O-1: con el homonimo antes, `import X.Accion;` + `Accion.java`
+            # elegia en silencio el top-level).
             elegidos = ([c for c in candidatos if c[0] is f]
-                        or [c for c in candidatos if c[0].archivo.stem == simple]
                         or [c for c in candidatos
-                            if re.search(rf"\bimport\s+[\w.]*\b{re.escape(c[0].archivo.stem)}\.{re.escape(simple)}\s*;", f.texto)])
+                            if re.search(rf"\bimport\s+[\w.]*\b{re.escape(c[0].archivo.stem)}\.{re.escape(simple)}\s*;", f.texto)]
+                        or [c for c in candidatos if c[0].archivo.stem == simple])
         if len(elegidos) != 1:
             return [], "", (f"`{receptor}` es `{tipo}`: {len(elegidos)} de {len(candidatos)} enums con `String {metodo}()` "
                             f"en el servicio (se exige exactamente 1)")

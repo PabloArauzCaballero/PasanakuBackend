@@ -168,3 +168,32 @@ rc=0
 
 $ literal en: cada cita «literal en `archivo:N`» del inventario contiene "<tipo>" en la linea N
 literal_en=73 con_el_literal_en_la_linea=73 llamada_en=0
+
+# ---- Punto 4 (O-1 y O-2), despues del cambio en scripts/registrar_esquemas.py (_metodo_de_enum: import antes que homonimo)
+$ python3 evidencia/H5.S1.M1-enum-receptor.py   # ANTES del fix (caso nuevo import_tapa_toplevel)
+FAIL import_tapa_toplevel: resueltos={'EmisorE.java:3': ['svc.top_cuatro'], 'EmisorF.java:2': ['svc.top_cuatro']} descartes=[]
+casos=4 fallos=1
+rc=1
+$ python3 evidencia/H5.S1.M1-enum-receptor.py   # DESPUES del fix
+PASS correcto: resueltos={'EmisorA.java:2': ['svc.a_dos', 'svc.a_uno'], 'EmisorB.java:4': ['svc.b_tres']} descartes=[]
+PASS limite: resueltos={'EmisorC.java:3': ['svc.a_dos', 'svc.a_uno']} descartes=[]
+PASS invalido: resueltos={} descartes=['EmisorD.java:2', 'EmisorD.java:4']
+     DESCARTE EmisorD.java:2: tipo no resuelto: `accion` es `Accion`: 0 de 2 enums con `String tipoDeEvento()` en el servicio (se exige exactamente 1)
+     DESCARTE EmisorD.java:4: tipo no resuelto: tipo declarado de `accion` no legible en servicios/svc/src/main/java/bo/x/EmisorD.java:4 (`accion.tipoDeEvento()`)
+PASS import_tapa_toplevel: resueltos={'EmisorE.java:3': ['svc.a_dos', 'svc.a_uno'], 'EmisorF.java:2': ['svc.top_cuatro']} descartes=[]
+casos=4 fallos=0
+rc=0
+$ python3 scripts/registrar_esquemas.py extraer --verificar ; git status --porcelain contratos/ | wc -l
+sitios `new EventoDominio(` leidos=237 · resueltos=237 · descartes=0 · tipos sin payload estable=50
+extraer --verificar: 224 esquemas en el codigo, 224 en disco, 0 con deriva
+rc=0
+0
+$ diff <(tipos antes del fix) <(tipos despues del fix)
+TIPOS_IDENTICOS 289
+$ python3 evidencia/H5.S1.M1-inventariar.py --verificar inventario/kafka.md   # despues del fix
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=0
+rc=0
+$ diff <(filas del inventario) <(filas del generador)
+TABLA_IDENTICA_AL_GENERADOR 340
+$ python3 scripts/verificar_boveda.py | tail -1
+TODO OK
