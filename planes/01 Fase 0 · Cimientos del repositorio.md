@@ -319,7 +319,7 @@ Solo el piso. Sin lógica de negocio.
 plataforma/comun-datos/     conContexto() con SET LOCAL · DataSource · pool declarado
 plataforma/comun-web/       manejador global de errores · idempotencia · guardia · traza
 plataforma/comun-mensajeria/ outbox · relevo a Kafka · consumidor idempotente
-plataforma/gateway/         enrutado por prefijo · TLS · límite de tasa · x-request-id
+plataforma/gateway/         [histórico: REEMPLAZADO por Kong, despliegue/kong/ + scripts/generar_gateway.py — ADR-059] enrutado por prefijo · TLS · límite de tasa · x-request-id
 ```
 
 - `/actuator/health/liveness` responde sin tocar la base.
