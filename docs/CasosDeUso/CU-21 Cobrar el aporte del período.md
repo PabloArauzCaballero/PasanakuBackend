@@ -157,7 +157,7 @@ export const ErroresCU21 = {
 | `aporte.confirmado` | Reputación, tablero del grupo y cancelación de recordatorios | `BILLETERA_OPERAR` |
 | `aporte.vencido` | Recargo y, superado el umbral, incumplimiento | — |
 | `aporte_compensado` | Aviso a la persona de que su aporte no se aplicó por falta de saldo | — (consume `nucleo_financiero.aporte_no_aplicado`) |
-| `aportes.cuota_en_mora` | **P-16** (Pablo, 2026-12-03): al abrir el periodo N, cada cuota anterior del grupo vencida e impaga pasa a `EN_MORA` (una vez) y este hecho alimenta el expediente de [[CU-25 Declarar el incumplimiento con descargo y evidencia]] (origen `AUTOMATICO_VENCIMIENTO`); quién lo abre es DECISION_REQUIRED. No sanciona ni toca importes | — (consume `grupos.periodo_abierto`) |
+| `aportes.cuota_en_mora` | **P-16** (Pablo, 2026-12-03): cada cuota impaga pasa a `EN_MORA` (una vez) el día siguiente al fin de su gracia (trabajo diario, `disparador = VENCIMIENTO_DE_GRACIA`, R19-01) o al abrir un periodo posterior si ya estaba vencida (`APERTURA_DE_PERIODO`). Este hecho abre el expediente de [[CU-25 Declarar el incumplimiento con descargo y evidencia]] en `garantia` (origen `AUTOMATICO_VENCIMIENTO`, con su plazo de descargo; R19-02). Pacto: `contratos/pactos/aportes-garantia-cuota-en-mora.json`. No sanciona ni toca importes | — (trabajo diario y `grupos.periodo_abierto`) |
 
 > **Cómo se mueve el dinero (carril I).** `aportes` no escribe el libro (invariante 12): al acreditar emite
 > `aportes.aporte_cobrado` (`pagoId`, `obligacionId`, `grupoId`, `participanteId`, `usuarioId`, `monto`, `moneda`, `canal`, `tipo` y, desde B-58, `grupoNombre` y `periodoNumero` cuando grupos los informa en la admisibilidad) por outbox y
@@ -354,6 +354,26 @@ Entonces la cuota del otro grupo no se toca
 Dado una apertura del periodo 2 que llega sin cupos
 Cuando se procesa
 Entonces se rechaza entera: la cuota impaga del periodo 1 sigue PENDIENTE y no queda aviso de mora
+
+Dado el calendario real de grupos (gracia 3 dias) y la cuota del periodo 1 impaga
+Cuando se abre el periodo 2 el dia en que empieza y despues vence la gracia del 1
+Entonces la apertura todavia no la toca y el vencimiento diario del dia siguiente a la gracia la pasa a EN_MORA una sola vez
+
+Dado el ultimo periodo de un grupo con una cuota impaga y otra pagada
+Cuando vence su gracia y no se abre ningun periodo mas
+Entonces el vencimiento diario pasa la impaga a EN_MORA y la pagada no cambia
+
+Dado dos corridas del vencimiento diario a la vez (dos replicas)
+Cuando las dos ven la misma cuota vencida
+Entonces pasa a EN_MORA una sola vez, con un rastro y un aviso
+
+Dada una cuota del periodo 1 vencida e impaga
+Cuando la mora falla DESPUES de su UPDATE dentro de la apertura del periodo 2
+Entonces no queda ni la marca del evento, ni las cuotas del 2, ni la mora, ni el aviso
+
+Dada una cuota vencida que se esta pagando (fila tomada por el pago)
+Cuando la apertura del periodo 2 llega a la vez
+Entonces espera, ve la cuota PAGADO y no la pasa a mora ni avisa
 
 ```
 

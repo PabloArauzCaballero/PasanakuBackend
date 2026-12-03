@@ -75,4 +75,11 @@ class ArranqueTest {
         assertThat(contexto.getBeansOfType(bo.aportaya.aportes.trabajos.RecargosDeMoraDiarios.class))
                 .hasSize(1);
     }
+
+    @Test
+    @DisplayName("arranque: el trabajo diario de mora por vencimiento existe (R19-01: sin el bean, la cuota del ultimo periodo nunca pasa a EN_MORA)")
+    void elTrabajoDeMoraPorVencimientoEstaCableado() {
+        assertThat(contexto.getBeansOfType(bo.aportaya.aportes.trabajos.MoraPorVencimientoDiaria.class))
+                .hasSize(1);
+    }
 }

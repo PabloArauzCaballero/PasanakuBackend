@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 8 — 100 %.** P-16 implementado en `aportes` a nivel **TESTED**: la apertura del periodo N procede y las cuotas anteriores vencidas e impagas pasan a `EN_MORA` una sola vez (dirigidos 11/11; regresión `aportes` 95+240+121+4, 0 fallos; `ci_pasos.sh` 15/15 `FALLOS: ninguno`; `merge-tree` limpio). **No VERIFIED**: no se corrió el stack real con Kafka, y el expediente de CU-25 **no se abre solo** — falta el consumidor en `garantia`, que es DECISION_REQUIRED (Pablo). Sin endpoint nuevo.
+> **AVANCE: 11 / 19 — 57,9 %.** EJEC-19b (correcciones de REV-19, FAIL) EN CURSO. **R19-01 corregido a nivel TESTED**: la cuota impaga pasa a `EN_MORA` el día siguiente al fin de su gracia por un trabajo diario, sin depender de otra apertura (también la del último periodo); R19-03 (`FOR NO KEY UPDATE`) aplicado. Pendiente: R19-02 (expediente CU-25 en `garantia`), R19-05 (pacto), regresiones y gates de H2.
 
 # Reporte — EJEC19 · P-16: abrir el periodo N con cuotas del N-1 impagas
 
@@ -26,6 +26,17 @@
    `EstadoDelParticipanteRepositorio` (`obligaciones_en_mora`) y el trabajo de recargos existente.
 
 **Endpoint nuevo: ninguno** (nada para la sesión de Kong).
+
+## EJEC-19b — correcciones de REV-19 (H2 del PLAN)
+
+Revisión: `origin/claude/mvp-rev19-p16`, `docs/trabajo/2026-12-03-rev19-p16/INFORME.md` (FAIL: R19-01 Alta, R19-02 Media,
+R19-03..06 Baja). Peldaño de H2 hasta ahora: **TESTED** en `aportes`.
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H2.S1.M1 | Rojo de R19-01 con las pruebas de la revisora adoptadas (`CU21R19RevisionP16Test`; la de caracterización se reescribió como criterio) | `./gradlew :servicios:aportes:integrationTest --tests '*CU21R19*'` | FAIL esperado 3/5 `expected: 1 but was: 0` — `evidencia/h2-m1-rojo.txt` |
+| H2.S1.M2 | `MoraPorVencimiento` + `MoraPorVencimientoDiaria` (01:15 La Paz, ShedLock) + `UPDATE` global con precondición y `FOR NO KEY UPDATE` (R19-03); el gancho de la apertura se conserva | `./gradlew :servicios:aportes:integrationTest --tests '*CU21R19*' --tests '*P16*' --tests '*ArranqueTest*' --tests '*CU21RecargosDiarios*'` | PASS: R19 5/5 · P16 6+5 · Arranque 3 · Recargos 3 — `evidencia/h2-m2-verde.txt` |
+| H2.S1.M3 | 5 criterios gherkin en CU-21 + fila del evento corregida | `python3 -I scripts/verificar_criterios.py --servicio aportes` | «Sin divergencias entre la boveda y el codigo.» |
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
