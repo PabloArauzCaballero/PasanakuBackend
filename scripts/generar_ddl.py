@@ -44,7 +44,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     INFRA_MENSAJERIA, INFRA_ORQUESTADOR, ESQUEMAS_ORQUESTADORES,
                     esquemas_de_servicio, tablas_infra_de,
                     esquema_de, rol_de,
-                    MUDANZA_H4S5M6, MUDANZA_H4S5M6_ORIGEN,
+                    MUDANZA_H4S5M6, MUDANZA_H4S5M6_ORIGEN, CONTRAER_H4S5M6,
                     cargar, resolver_fk, clase_de, a_camel)
 from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
 
@@ -1493,6 +1493,48 @@ def escribir_migracion_h4s5m6():
     d = OUT / "15_infra"
     d.mkdir(parents=True, exist_ok=True)
     (d / "migracion_h4s5m6_aml_a_cumplimiento.sql").write_text("\n".join(L), encoding="utf-8")
+    contract = d / "contract_h4s5m6_aml_auditoria.sql"
+    if not CONTRAER_H4S5M6:
+        if contract.exists():
+            contract.unlink()
+        return
+    lista_inv = ", ".join(f"'{t}'" for t in reversed(MUDANZA_H4S5M6))
+    C = ["-- H4.S5.M6 · CONTRACT: quita las tablas AML, listas y ROS del esquema `auditoria`.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_H4S5M6 (scripts/modelo.py),",
+         "-- y solo despues del conteo en TEST. Corre DESPUES de la migracion: vuelve a contar faltantes y, si hay uno,",
+         "-- aborta todo aplicar.sql sin borrar nada. DROP sin CASCADE, hijas antes que padres.",
+         "-- REVERSA: restaurar las tablas desde el respaldo previo (pg_dump -t auditoria.<tabla>) y apagar la bandera.",
+         "",
+         "DO $h4s5m6c$",
+         "DECLARE",
+         "  t TEXT;",
+         "  n_faltan BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         "  -- 1.a pasada: se cuentan las cinco ANTES de borrar ninguna. Una sola con faltantes aborta todo.",
+         f"  FOREACH t IN ARRAY ARRAY[{lista_inv}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{origen}.%I', t)) IS NULL;",
+         f"    EXECUTE format('SELECT count(*) FROM {origen}.%1$I o '",
+         f"                   'WHERE NOT EXISTS (SELECT 1 FROM {destino}.%1$I d WHERE d.id = o.id)', t) INTO n_faltan;",
+         "    IF n_faltan > 0 THEN",
+         f"      RAISE EXCEPTION 'H4.S5.M6 contract %: % filas de {origen}.% no estan en {destino}.%; no se borra nada',",
+         "        t, n_faltan, t, t;",
+         "    END IF;",
+         "  END LOOP;",
+         "  -- 2.a pasada: hijas antes que padres, sin CASCADE.",
+         f"  FOREACH t IN ARRAY ARRAY[{lista_inv}] LOOP",
+         f"    IF to_regclass(format('{origen}.%I', t)) IS NULL THEN",
+         f"      RAISE NOTICE 'H4.S5.M6 contract %: {origen}.% ya no existe', t, t;",
+         "      CONTINUE;",
+         "    END IF;",
+         f"    EXECUTE format('DROP TABLE {origen}.%I', t);",
+         f"    RAISE NOTICE 'H4.S5.M6 contract %: {origen}.% eliminada (0 faltantes)', t, t;",
+         "  END LOOP;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $h4s5m6c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
 
 
 def escribir_convergencia(opcionales):
@@ -1647,6 +1689,9 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql"]
     L += ["", "-- 2c\'\'\') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).",
           "\\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql"]
+    if CONTRAER_H4S5M6:
+        L += ["", "-- 2c\'\'\'\') H4.S5.M6: contract — quita las tablas de auditoria (encendido tras el conteo en TEST).",
+              "\\ir 15_infra/contract_h4s5m6_aml_auditoria.sql"]
     L += ["", "-- 2d) Borradores de onboarding incompleto.",
           "\\ir 15_infra/borradores.sql"]
     L += ["", "-- 3) Claves foráneas (después de todas las tablas)"]
