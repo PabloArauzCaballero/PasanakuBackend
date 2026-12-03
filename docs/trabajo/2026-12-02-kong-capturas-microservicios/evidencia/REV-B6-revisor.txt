@@ -312,3 +312,34 @@ docker stop r6-aportes-2 -> exit 0
 salud: [('aportes:8080', 'HEALTHY'), ('aportes-2:8080', 'DNS_ERROR')]
 HEALTHY de nuevo a t+45 s
 log de Kong en la corrida: 5xx=0 binaryheap=0
+
+### R6-4 y R6-5 contra el otro control del lote (despliegue/kong/construir_produccion.sh, el paso 6k de la CI):
+R6-4 con construir_produccion.sh (paso 6k): exit=1 · FALLA: aportaya/kong:r6m4ci no trae kong.desplegado.yml; se borro la etiqueta
+R6-5 con construir_produccion.sh (paso 6k): exit=0 · OK: aportaya/kong:r6m5ci trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) — pero la imagen SIN args (aportaya/kong:r6m5, §6) trae kong.test.yml
+
+## 10. CI del head (codigo e165fb2b1; 6ca2f11ac solo docs, sin run)
+$ gh api -X POST …/actions/runs/47148947536/rerun-failed-jobs   (17:07:38Z)
+intento 2: completed failure
+Detectar impacto del cambio | success
+Frontend — Flutter y Angular (ADR-044) | failure
+La boveda y el esquema no divergen | success
+Punta a punta financiero — nucleo-financiero y outbox | skipped
+Dependencias vulnerables (OSV-Scanner) / osv-scan | success
+bootJar y docker build, multietapa y sin root | success
+Punta a punta — solo en main | skipped
+Los cinco corredores | success
+Dependencias, secretos e imagen | success
+Base efimera, semillas y permisos | success
+Contratos y clientes generados | success
+Formato, reglas propias y compilacion | success
+Release iOS (macOS) | skipped
+App — goldens (Linux) | skipped
+App — navegación en simulador iOS (macOS) | skipped
+Frontend, intento 2:
+  ✘   35 [chromium] › e2e/catalogo-gobierno.e2e.ts:143:5 › columnas: revisar desde el cajón exige motivo al rechazar y guarda con la versión leída (1.3s)
+  ✘   36 [chromium] › e2e/catalogo-gobierno.e2e.ts:143:5 › columnas: revisar desde el cajón exige motivo al rechazar y guarda con la versión leída (retry #1) (1.4
+  1) [chromium] › e2e/catalogo-gobierno.e2e.ts:143:5 › columnas: revisar desde el cajón exige motivo al rechazar y guarda con la versión leída 
+    Error: page.evaluate: AbortError: The user aborted a request.
+        at /home/runner/work/PasanakuBackend/PasanakuBackend/apps/backoffice/e2e/catalogo-gobierno.e2e.ts:151:14
+  1 failed
+$ git diff --name-only origin/dev...HEAD -- apps packages | wc -l -> 0
