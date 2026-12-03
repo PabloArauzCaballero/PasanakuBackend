@@ -162,11 +162,14 @@ $q$);
 -- 51 → 52 al sellar parametro_congelado_grupo, la copia de los parámetros
 -- financieros de cada grupo, R-TAR-17, F3.S8.M2a; 52 → 53 al sellar
 -- evidencia_step_up_consumida, el jti del step-up de gobierno de accesos, GU-11;
--- 55 → 56 al sellar calificacion_turno, la foto de la calificación que fija el orden de
--- cobro al iniciar el grupo, R-GRP-21, ADR-059).
-SELECT CASE WHEN count(*) = 56
-            THEN 'OK    · R-AUD-01 las 56 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 56 tablas selladas' END
+-- 55 → 57 al sellar transparencia.componente_score, R9-08 (9a9075748), y
+-- transparencia.snapshot_reputacion, R9-04 (7d240746e): la historia del puntaje
+-- y la foto que respalda un certificado no se reescriben; 57 → 58 al sellar
+-- calificacion_turno, la foto de la calificación que fija el orden de cobro al
+-- iniciar el grupo, R-GRP-21, ADR-059).
+SELECT CASE WHEN count(*) = 58
+            THEN 'OK    · R-AUD-01 las 58 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 58 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
