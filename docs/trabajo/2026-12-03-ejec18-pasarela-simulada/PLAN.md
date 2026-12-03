@@ -29,10 +29,10 @@
 ### H1.S1 — Contrato y caso de uso
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Contrato: `consultarMiPagoSimulado`, `simularAvisoDeMiPago`, `listarPagosSimuladosDelGrupo`, `emitirAvisosSimuladosDelGrupo` + esquemas, todos «solo local/test» | el generador produce las interfaces y compila | `./gradlew :servicios:aportes:compileJava` exit 0 | TODO |
-| H1.S1.M2 | `PagosSimuladosRepositorio` (lectura) + `SimularPagosDePasarela` (caso de uso que reusa CU100EmitirAvisoDePagoSimulado; idempotencia por orden) | tests de caso de uso: correcto (PROCESADO), límite (repetido → DUPLICADO, una fila), inválido (pago ajeno al periodo, pago sin orden simulada) | `./gradlew :servicios:aportes:test --tests '*SimularPagosDePasarela*'` verde | TODO |
-| H1.S1.M3 | Controladores `MisPagosSimuladosController` y `PagosSimuladosDelGrupoController` con perfil y propiedad iguales a `PasarelaSimuladaController` | webTest: 200 dueño, 404 ajeno, 401 sin sesión, 403 sin ADMIN en el lote; lote dos veces → DUPLICADO | `./gradlew :servicios:aportes:webTest --tests '*PagosSimulados*'` verde | TODO |
-| H1.S1.M4 | `PasarelaSimuladaPerfilTest` cubre los controladores y el caso de uso nuevos | production/staging/sin perfil/modo real → ningún bean | `./gradlew :servicios:aportes:test --tests '*PasarelaSimuladaPerfil*'` verde | TODO |
+| H1.S1.M1 | Contrato: `consultarMiPagoSimulado`, `simularAvisoDeMiPago`, `listarPagosSimuladosDelGrupo`, `emitirAvisosSimuladosDelGrupo` + esquemas, todos «solo local/test» | el generador produce las interfaces y compila | `./gradlew :servicios:aportes:compileJava` exit 0 | HECHO (`evidencia/H1-S1-M2-dirigidos.txt`) |
+| H1.S1.M2 | `PagosSimuladosRepositorio` (lectura) + `SimularPagosDePasarela` (caso de uso que reusa CU100EmitirAvisoDePagoSimulado; idempotencia por orden) | tests de caso de uso: correcto (PROCESADO), límite (repetido → DUPLICADO, una fila), inválido (pago ajeno al periodo, pago sin orden simulada) | `./gradlew :servicios:aportes:test --tests '*SimularPagosDePasarela*'` verde | HECHO (`evidencia/H1-S1-M2-integracion.txt`) |
+| H1.S1.M3 | Controladores `MisPagosSimuladosController` y `PagosSimuladosDelGrupoController` con perfil y propiedad iguales a `PasarelaSimuladaController` | webTest: 200 dueño, 404 ajeno, 401 sin sesión, 403 sin ADMIN en el lote; lote dos veces → DUPLICADO | `./gradlew :servicios:aportes:webTest --tests '*PagosSimulados*'` verde | HECHO (`evidencia/H1-S1-M3-webTest.txt`) |
+| H1.S1.M4 | `PasarelaSimuladaPerfilTest` cubre los controladores y el caso de uso nuevos | production/staging/sin perfil/modo real → ningún bean | `./gradlew :servicios:aportes:test --tests '*PasarelaSimuladaPerfil*'` verde | HECHO (`evidencia/H1-S1-M4-perfil.txt`) |
 | H1.S1.M5 | Derivados regenerados por generador (postman, catálogo de operaciones, inventario, clientes Dart/TS) | `ci_pasos.sh` pasos de contratos sin divergencia | `bash evidencia/ci_pasos.sh` 15/15 | TODO |
 
 ## H2 — App móvil: «Simular pago recibido»
@@ -63,6 +63,11 @@
 | H4.S1.M1 | Asientos del mayor de un pago simulado cuadrados | consulta debe=haber pegada | ver REPORTE | TODO |
 | H4.S1.M2 | `ci_pasos.sh` 15/15 | FALLOS: ninguno | `bash docs/trabajo/2026-12-03-ejec18-pasarela-simulada/evidencia/ci_pasos.sh` | TODO |
 | H4.S1.M3 | `git merge-tree` contra `origin/claude/nice-mayer-29szbv` sin conflictos | sin `<<<<<<<` | `git merge-tree --write-tree HEAD origin/claude/nice-mayer-29szbv` exit 0 | TODO |
+
+## Desvíos registrados durante la ejecución
+- D1 (H1.S1, microtarea M3): el generador produce UNA interfaz `QrApi` para todo `/qr/...`; una segunda clase que la implemente duplica los mapeos. Las 4 operaciones nuevas viven en el `PasarelaSimuladaController` existente (mismo `@Profile` y `@ConditionalOnProperty`), delegando en `CU100SimularPagosDePasarela`. No hay controladores nuevos.
+- D2 (H1.S1, microtarea M3): el generador inicializa `pagoIds` como conjunto vacío aunque no venga; «ausente = todos» quedaba imposible de distinguir de «vacío». El contrato pasó a `alcance: TODOS|SELECCION` explícito, con 422 `AP-CU100-13` si no concuerda (una lista vacía nunca significa «todos»).
+- D3 (H1.S1, microtarea M2): la vista que sale a la web es un record del caso de uso (ArchUnit prohíbe `web → infraestructura`).
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
