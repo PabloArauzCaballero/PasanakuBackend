@@ -38,6 +38,14 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('BILLETERA_VER_TERCEROS')],
   },
   {
+    // EJEC-18 · solo sirve donde aportes tiene la pasarela SIMULADA (local/test); en otro entorno la pantalla lo dice
+    // porque el servidor responde 404, y no ofrece ninguna acción.
+    path: 'pagos-simulados',
+    loadComponent: () => import('./pagos-simulados/pantalla-de-pagos-simulados').then((m) => m.PantallaDePagosSimulados),
+    title: 'Pagos simulados · AportaYa',
+    canMatch: [requierePermiso('ADMIN_PLATAFORMA')],
+  },
+  {
     path: 'reclamos',
     loadComponent: () => import('./reclamos/bandeja-de-reclamos').then((m) => m.BandejaDeReclamos),
     title: 'Reclamos · AportaYa',

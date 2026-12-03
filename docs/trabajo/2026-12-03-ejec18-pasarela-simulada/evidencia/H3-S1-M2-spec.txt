@@ -1,0 +1,8 @@
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > correcto: rótulo de prueba siempre; elegir grupo lista el primer periodo; «todos» manda alcance TODOS y muestra el resultado 199ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > límite: la selección manda SELECCION con los ids como arreglo; repetir muestra DUPLICADO como «no se duplicó» 69ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > vacío: grupo sin pagos con orden simulada se explica y no hay acciones 52ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > inválido: 404 (entorno sin pasarela simulada) ⇒ lo dice y no ofrece acciones, sin el crudo 34ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > inválido: 422 del lote ⇒ texto propio y accionable, sin el crudo del servidor 43ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > sin permiso: sin ADMIN_PLATAFORMA no hay selector ni acciones, solo la explicación (el 403 del servidor es la barrera) 10ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
