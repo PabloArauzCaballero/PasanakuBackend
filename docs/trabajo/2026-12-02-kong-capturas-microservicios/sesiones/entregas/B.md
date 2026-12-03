@@ -1,6 +1,6 @@
 # Entregas — Lote B (Kong OSS DB-less con balanceo, H3)
 
-> **AVANCE: 7 / 14 — 50,0 %.**
+> **AVANCE: 8 / 14 — 57,1 %.**
 
 - Rama: `claude/kong-b-gateway` desde `origin/pablo/plataforma/kong-capturas-microservicios`
 - Ejecutor: sesión de nube (rol `sesiones/EJECUTOR.md`). Fecha: 2026-12-03
@@ -16,7 +16,7 @@
 | H3.S2.M4 | `correlation-id` + `opentelemetry` | HECHO | grep del mismo `X-Request-Id` en log de Kong y de identidad + span `kong` padre del span de identidad (misma Trace ID) | `evidencia/H3.S2.M4.txt` | VERIFIED (collector de la sesión con exportador debug) |
 | H3.S2.M5 | `cors` (orígenes como regex anclada; guarda de arranque) | HECHO | preflight backoffice 200 + ACAO · origen ajeno y `:42000` sin ACAO · sin orígenes/`*` en production → exit 2 | `evidencia/H3.S2.M5.txt` | VERIFIED |
 | H3.S3.M1 | Upstreams (least-connections) + healthchecks activos y pasivos | HECHO | `wget 127.0.0.1:8001/upstreams/aportes.upstream/health` → 2 targets HEALTHY; Kong reporta algoritmo y healthchecks | `evidencia/H3.S3.M1.txt` | VERIFIED |
-| H3.S3.M2 | 2 réplicas de aportes | TODO | conteo por host | | |
+| H3.S3.M2 | 2 réplicas reales de aportes como targets | HECHO | 20× `GET /api/v1/pagos/proveedores` → 20×200; log de Kong `arriba=` 10 / 10 | `evidencia/H3.S3.M2.txt` | VERIFIED |
 | H3.S3.M3 | Failover `docker stop` real | TODO | bucle 50 + UNHEALTHY | | |
 | H3.S3.M4 | Recuperación `docker start` | TODO | HEALTHY + conteo | | |
 | H3.S4.M1 | Kong en compose | TODO | `docker compose config -q` + curl | | |
