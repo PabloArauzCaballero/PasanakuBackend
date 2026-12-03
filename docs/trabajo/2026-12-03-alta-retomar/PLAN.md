@@ -39,7 +39,7 @@ Hipótesis descartadas: `generacionDeSesionProvider` reinicia el alta → no, co
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Test que reproduce (b): app anónima vuelve tras 61 s / 5 min | El test falla con la capa bloqueada | `flutter test test/widget/alta_no_se_bloquea_test.dart` → rojo | TODO |
+| H1.S1.M1 | Test que reproduce (b): app anónima vuelve tras 61 s / 5 min | El test falla con la capa bloqueada | `flutter test test/widget/alta_no_se_bloquea_test.dart` → rojo | HECHO (`evidencia/01-repro-b-rojo.txt`: `Expected: false  Actual: <true>` ×2) |
 | H1.S1.M2 | Test que reproduce (a): continuar con solo el correo | El test falla: no sale el pedido de código | `flutter test test/identidad/retomar_solo_correo_test.dart` → rojo | TODO |
 
 ## H2 — Volver de segundo plano no traba el alta
