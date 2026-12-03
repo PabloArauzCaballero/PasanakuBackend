@@ -1,0 +1,15 @@
+# H7.S1.M5 — B1 de REV-15: retiro y mesa bloquean sus campos con evidencia pendiente (como P-25)
+## SIN el fix (specs nuevos en rojo)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL   backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > B1 de REV-15: con evidencia pendiente (503 sin respuesta) los campos de la orden quedan bloqueados para que el reintento sea idéntico
+ FAIL   backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.step-up.spec.ts > PantallaDeAprobacionDeRetiro · B-59 · step-up v2 [UI contra doble de identidad 1.2.0 y nucleo 1.8.0] > B1 de REV-15: con evidencia pendiente (respuesta perdida) orden, desenlace y motivo quedan bloqueados; un rechazo los libera
+      Tests  2 failed | 13 passed (15)
+## CON el fix
+$ yarn ng test --include='src/app/rutas/operacion/entregas/**/*.spec.ts' --include='src/app/rutas/operacion/retiros/**/*.spec.ts'
+ Test Files  11 passed (11)
+      Tests  88 passed (88)
+EXIT=0
+$ yarn typecheck
+EXIT=0
+$ yarn lint
+TODO OK

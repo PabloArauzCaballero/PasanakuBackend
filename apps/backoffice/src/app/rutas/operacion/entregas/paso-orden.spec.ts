@@ -147,4 +147,19 @@ describe('Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la or
     expect(texto(f)).toContain('Neto que se firma')
     expect(texto(f)).not.toContain('El neto cambió')
   })
+
+  it('B1 de REV-15: con evidencia pendiente (503 sin respuesta) los campos de la orden quedan bloqueados para que el reintento sea idéntico', () => {
+    const { f, c, llenar, conEntrega } = montar()
+    llenar()
+    conEntrega()
+    f.detectChanges()
+    const campos = () => [...(f.nativeElement as HTMLElement).querySelectorAll('form input:not([inputmode="numeric"]), form textarea')]
+    expect(campos().some((e) => !e.matches(':disabled'))).toBe(true)
+    c['emitir']()
+    firmarEntrega(http, 'EMITIR_DESEMBOLSO')
+    rechazo(http.expectOne(`${GW}/desembolsos`), 503, 'AP-CU28-99')
+    f.detectChanges()
+    expect(campos().length).toBeGreaterThan(0)
+    expect(campos().every((e) => e.matches(':disabled'))).toBe(true)
+  })
 })

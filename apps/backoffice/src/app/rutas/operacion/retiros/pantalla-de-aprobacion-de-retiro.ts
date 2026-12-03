@@ -63,8 +63,8 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
         }
 
         <form (submit)="$event.preventDefault(); revisar()" novalidate>
-          <ap-campo [etiqueta]="t.ordenEtiqueta" [ayuda]="t.ordenAyuda" [error]="errorOrden()" [deshabilitado]="bloqueado() || !!ordenId()" [(valor)]="ordenEscrita" />
-          <fieldset class="bloque" [disabled]="bloqueado()">
+          <ap-campo [etiqueta]="t.ordenEtiqueta" [ayuda]="t.ordenAyuda" [error]="errorOrden()" [deshabilitado]="bloqueado() || !!ordenId() || firma.conEvidencia()" [(valor)]="ordenEscrita" />
+          <fieldset class="bloque" [disabled]="bloqueado() || firma.conEvidencia()">
             <ap-grupo-radio [etiqueta]="t.desenlaceEtiqueta" [opciones]="opciones" [(elegido)]="desenlace" />
           </fieldset>
           @if (errorDesenlace()) {
@@ -75,7 +75,7 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
           } @else if (desenlace() === 'RECHAZADA') {
             <p class="advertencia">{{ t.advertenciaRechazar }}</p>
           }
-          <ap-campo [etiqueta]="t.motivoEtiqueta" [ayuda]="t.motivoAyuda" [error]="errorMotivo()" [deshabilitado]="bloqueado()" [(valor)]="motivo" />
+          <ap-campo [etiqueta]="t.motivoEtiqueta" [ayuda]="t.motivoAyuda" [error]="errorMotivo()" [deshabilitado]="bloqueado() || firma.conEvidencia()" [(valor)]="motivo" />
           <ap-campo-de-firma [firma]="firma" [etiqueta]="t.stepUp.etiqueta" [ayuda]="t.stepUp.ayuda" [deshabilitado]="bloqueado()" />
           <div class="acciones">
             @if (propia()) { <p class="advertencia" role="status">{{ t.bandeja.propia }}</p> }
