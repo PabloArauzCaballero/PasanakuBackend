@@ -1,6 +1,6 @@
 # Reporte — Capturas fuera del repo, raíz ordenada, Kong con balanceo, inventario de microservicios y stack
 
-> **AVANCE: 23 / 85 — 27,1 %.** (más 14 DESCARTADO con motivo, que no suman)
+> **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4)
 
 - Fecha: 2026-12-02 (UTC 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `pablo/plataforma/kong-capturas-microservicios` (en `origin` y `frontend-mirror`)
 - Peldaño de evidencia alcanzado: H0 (orquestación) `VERIFIED` con evidencia en `evidencia/H0.*`. H1 a H6 en `UNKNOWN`: ningún cambio de producto escrito todavía en esta rama.
@@ -13,6 +13,8 @@
 | H1.S1.M1–M6, H1.S2.M1–M2 | Capturas fuera del árbol (5.883 borradas, 0 protegidas), .gitignore, guard por merge-base en CI y artifact de CI | REV-A3 re-ejecutó cada DoD | PASS 8/8: `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`, PR #571); run de CI 47042278268 con el guard en verde |
 | H5.S2.M1–M3, H5.S3.M1–M3 | Grafana + Tempo + Loki con trazas reales de Kong (correcto, límite e inválido, Collector apagado) y ADRs de Debezium, Vault y mesh | REV-D2 re-ejecutó cada DoD | PASS: `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`, PR #572) |
 | H4.S1.M1–M2 | Inventario de microservicios (matriz y propuesta 98.7) | REV-C2 re-verificó las citas y el recolector | PASS: `sesiones/veredictos/C.md` ronda 2 (rama `claude/kong-c-inventario`, PR #570) |
+| H3.S1.M1, H3.S2.M1–M5, H3.S3.M1–M4, H3.S4.M1–M3 | Kong OSS DB-less generado, JWT RS256, rate limit, balanceo round-robin con healthchecks y failover sin 5xx, gateway viejo retirado | REV-B (ronda 1) y REV-B3 (ronda 3) re-ejecutaron cada DoD | PASS: `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`, PR #574) |
+| H4.S5.M1–M3 | erp, cumplimiento y publicidad dejan de leer esquemas ajenos; endpoints de servicio con permiso y timeout | REV-I re-ejecutó greps, contractTest y suites | PASS: `sesiones/veredictos/I.md` (rama `claude/kong-i-fronteras`, PR #575) |
 | H0.S1.M1 | PLAN con hitos, subtareas y microtareas, CA y DoD | `python3 .claude/hooks/plan_status.py` | PASS: 58 microtareas reconocidas (56 iniciales + H1.S1.M7 y H3.S4.M5 de la coordinación con el MVP), sin filas ignoradas |
 | H0.S1.M2 | Tablero de avance publicado | `db_write` sobre el artifact | PASS: `evidencia/H0.S1.M2.txt` |
 | H0.S1.M3 | Prompts de orquestador, ejecutor, revisor y lotes A–D | `ls sesiones/` | PASS: `evidencia/H0.S1.M3.txt` |
@@ -22,6 +24,12 @@
 | H4.S1.M3 | Decisión de Pablo sobre microservicios registrada | cita textual en el PLAN (H4) | PASS: separar `pagos` y `kyc`; el resto descartado o solo evaluado |
 
 ## A medias
+
+### H3.S4.M4 — Kong en el VPS de TEST
+- Qué anda: el procedimiento (build de la imagen, redeploy, curl y smoke de Postman) está escrito con el comando exacto en `evidencia/H3.S4.M4.txt`, y REV-B3 lo validó.
+- Qué no anda: no se ejecutó contra el VPS de TEST; las sesiones de la nube no tienen acceso.
+- Qué falta exactamente: después del merge de B a test, correr esos pasos desde la Mac con acceso al VPS y pegar la salida.
+- Dónde quedó: rama `claude/kong-b-gateway`, PR #574 (draft, compila).
 
 ninguna
 
@@ -72,6 +80,7 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - **09:23 UTC:** EJEC-B4, EJEC-I2 y EJEC-I3 se cortaron por el límite de uso a las 07:27 (último push de B: WIP 1044d9c4e, round-robin; de I: merge de dev a8cec4379, gitleaks ya en verde). Con el límite reiniciado se lanzaron los relevos EJEC-B5 (`trig_01DR63GRxv56aUu2yNE1mJ85`) y EJEC-I4 (`trig_01Hp2jYhRkGnTeEWvHgeq2y7`), 09:26. Rojo nuevo de I, clase `PRODUCT_BUG` del lote: `MatrizDeAutorizacionContratoTest` detecta 4 endpoints nuevos (3 de nucleo-financiero, 1 de organizador) con permiso vacío; EJEC-I4 los alinea al patrón de llamadas entre servicios.
 - **10:12 UTC:** EJEC-B5 entregó B para la ronda 3 (22/23; failover con round-robin sin 5xx según el ejecutor, P-B11 aplicado). Se lanzó REV-B3 (`trig_01J7BLEAJW7vE9gkpL9boszD`, 10:15). En I, EJEC-I4 corrigió los permisos (contractTest 20/20, 294 tests de nucleo-financiero y organizador en verde) y la CI de la rama sigue corriendo; EJEC-I4 también editó `PLAN.md` en su rama (marca SIMULACION-65 en H4.S5.M1–M3), que el orquestador reconcilia al integrar.
 - **10:32 UTC:** EJEC-I4 cerró el lote I con la CI en verde (run 47080603036) y comentó «listo para revisión» en el PR #575. Se lanzó REV-I (`trig_01LQ8pUSSMvE8eD9DRg2uN7A`, 10:35). REV-B3 sigue con el failover.
+- **11:45 UTC:** REV-B3 dio PASS en la ronda 3 del lote B y REV-I dio PASS en el lote I: 16 microtareas a HECHO. H3.S2.M6 (pasarela simulada solo fuera de producción) no tiene veredicto y queda TODO, ligada a EJEC-18 del MVP. Sin sesiones corriendo: E, F y G esperan los merges de la tanda 2.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.

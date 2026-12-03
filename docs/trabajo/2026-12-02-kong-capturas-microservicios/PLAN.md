@@ -173,8 +173,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | ADR "Kong OSS DB-less reemplaza a Spring Cloud Gateway" con la tabla de equivalencias y la resolución de AMB-3 (nginx) | Ninguna función queda sin equivalente o sin decisión | archivo ADR + `grep -c` de filas = filtros/rutas de `rutas.yml` y de `application.yml` | TODO |
-
+| H3.S1.M1 | ADR "Kong OSS DB-less reemplaza a Spring Cloud Gateway" con la tabla de equivalencias y la resolución de AMB-3 (nginx) | Ninguna función queda sin equivalente o sin decisión | archivo ADR + `grep -c` de filas = filtros/rutas de `rutas.yml` y de `application.yml` | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
 ### H3.S2 — Configuración generada
 **CA:** `kong.yml` sale del generador y cubre rutas, plugins y upstreams.
 **DoD:** validación de la config + matriz de pruebas.
@@ -182,11 +181,11 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S2.M1 | `generar_gateway.py` emite `despliegue/kong/kong.yml` (services, routes, upstreams, targets) desde `scripts/modelo.py` | Una ruta por prefijo real y nada más | `kong config parse kong.yml` exit 0 + test del generador | TODO |
-| H3.S2.M2 | `rate-limiting` (policy redis) en `RUTAS_SENSIBLES` | El request 11 de `/api/v1/sesiones` en 1 s → 429 | salida de curl en bucle | TODO |
-| H3.S2.M3 | Plugin `jwt` con la clave pública de `identidad` | Sin token → 401, vencido → 401, válido → 200 | salida de los tres curl (token enmascarado) | TODO |
-| H3.S2.M4 | `correlation-id` + `opentelemetry` | El mismo id aparece en el log de Kong y en el del servicio | grep del id en ambos logs | TODO |
-| H3.S2.M5 | `cors` con los orígenes actuales | Preflight del backoffice → 200 con los headers; un origen ajeno no recibe `Access-Control-Allow-Origin` | curl -X OPTIONS de los dos casos | TODO |
+| H3.S2.M1 | `generar_gateway.py` emite `despliegue/kong/kong.yml` (services, routes, upstreams, targets) desde `scripts/modelo.py` | Una ruta por prefijo real y nada más | `kong config parse kong.yml` exit 0 + test del generador | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S2.M2 | `rate-limiting` (policy redis) en `RUTAS_SENSIBLES` | El request 11 de `/api/v1/sesiones` en 1 s → 429 | salida de curl en bucle | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S2.M3 | Plugin `jwt` con la clave pública de `identidad` | Sin token → 401, vencido → 401, válido → 200 | salida de los tres curl (token enmascarado) | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S2.M4 | `correlation-id` + `opentelemetry` | El mismo id aparece en el log de Kong y en el del servicio | grep del id en ambos logs | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S2.M5 | `cors` con los orígenes actuales | Preflight del backoffice → 200 con los headers; un origen ajeno no recibe `Access-Control-Allow-Origin` | curl -X OPTIONS de los dos casos | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
 | H3.S2.M6 | Las rutas de la pasarela SIMULADA (`PasarelaSimuladaController`, y la que sume EJEC-18) solo se generan en `kong.yml` de entornos no productivos; en producción no existen | El generador con perfil prod no emite la ruta; con perfil test sí | test del generador por perfil + `grep` sobre los dos `kong.yml` | TODO |
 
 ### H3.S3 — Balanceo de carga
@@ -196,11 +195,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S3.M1 | Upstream por servicio con algoritmo declarado y healthchecks activos (`/actuator/health/readiness`) y pasivos | La config los contiene y Kong los reporta | `curl :8001/upstreams/<u>/health` (admin, local) → targets HEALTHY | TODO |
-| H3.S3.M2 | 2 réplicas de `aportes` en compose como targets | 20 requests se reparten entre las dos | conteo por host en los logs | TODO |
-| H3.S3.M3 | Failover: `docker stop` de una réplica | Tras el healthcheck, 0 respuestas 5xx en 50 requests | salida del bucle + `/health` → UNHEALTHY | TODO |
-| H3.S3.M4 | Recuperación: `docker start` | La réplica vuelve a recibir tráfico | `/health` → HEALTHY + conteo | TODO |
-
+| H3.S3.M1 | Upstream por servicio con algoritmo declarado y healthchecks activos (`/actuator/health/readiness`) y pasivos | La config los contiene y Kong los reporta | `curl :8001/upstreams/<u>/health` (admin, local) → targets HEALTHY | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S3.M2 | 2 réplicas de `aportes` en compose como targets | 20 requests se reparten entre las dos | conteo por host en los logs | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S3.M3 | Failover: `docker stop` de una réplica | Tras el healthcheck, 0 respuestas 5xx en 50 requests | salida del bucle + `/health` → UNHEALTHY | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S3.M4 | Recuperación: `docker start` | La réplica vuelve a recibir tráfico | `/health` → HEALTHY + conteo | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
 ### H3.S4 — Despliegue y retiro del gateway viejo
 **CA:** Kong corre en local y en TEST; `plataforma/gateway` deja de existir sin romper nada.
 **DoD:** compose valida; smoke Postman contra Kong; `./gradlew projects` sin gateway; smoke en el VPS.
@@ -208,10 +206,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S4.M1 | Kong en `compose/base.yml` y `docker-compose.coolify.yml` | Compose válido y Kong arriba | `docker compose config -q` exit 0 + `curl :8000` → respuesta de Kong | TODO |
-| H3.S4.M2 | Colección Postman de smoke contra Kong | Todos los requests pasan | salida de `postman collection run` | TODO |
-| H3.S4.M3 | Quitar `plataforma/gateway` de `settings.gradle.kts` y del repo | Gradle configura sin el módulo | `./gradlew projects` exit 0 | TODO |
-| H3.S4.M4 | Despliegue en TEST (VPS) | Smoke en verde en el VPS | curl al dominio de TEST con las salidas | TODO |
+| H3.S4.M1 | Kong en `compose/base.yml` y `docker-compose.coolify.yml` | Compose válido y Kong arriba | `docker compose config -q` exit 0 + `curl :8000` → respuesta de Kong | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S4.M2 | Colección Postman de smoke contra Kong | Todos los requests pasan | salida de `postman collection run` | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S4.M3 | Quitar `plataforma/gateway` de `settings.gradle.kts` y del repo | Gradle configura sin el módulo | `./gradlew projects` exit 0 | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S4.M4 | Despliegue en TEST (VPS) | Smoke en verde en el VPS | curl al dominio de TEST con las salidas | A MEDIAS — qué anda: build, redeploy y smoke con el comando exacto en `evidencia/H3.S4.M4.txt` (REV-B3 lo validó); qué no anda: no se ejecutó en el VPS de TEST; qué falta: correr esos pasos desde la Mac con acceso al VPS; dónde quedó: rama `claude/kong-b-gateway` |
 | H3.S4.M5 | Tras el merge de #562 y la tanda 2 del MVP: rebase de `claude/kong-b-gateway` sobre `dev`, resolver `despliegue/nginx/aportaya.conf`, `scripts/modelo.py` y `docker-compose.coolify.yml`, y regenerar `kong.yml` con los endpoints nuevos del MVP (entregas 2.10.0, step-up v2 de identidad 1.2.0, aportes, garantía) | Toda ruta de `modelo.py` del `dev` nuevo existe en Kong | test del generador + `kong config parse` + smoke Postman sobre la rama rebasada | TODO |
 
 ## H4 — Inventario y división de microservicios (solo lo justificado)
@@ -274,9 +272,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S5.M1 | `erp` deja de leer el libro de `nucleo-financiero`: API o proyección por evento | 0 consultas de `erp` al esquema ajeno | `grep` de `nucleo_financiero.` en `servicios/erp/src/main` → 0 + test de integración de `erp` en verde | EN CURSO — lote I en la nube desde 2026-12-03 ~05:00 UTC |
-| H4.S5.M2 | `cumplimiento` deja de leer `nucleo_financiero.consumo_limite` y `cuenta_billetera` (`LimiteRepositorio.java:84,116`) | 0 consultas al esquema ajeno; la evaluación de límites da el mismo resultado | grep → 0 + test de CU40 contra base real, antes y después | EN CURSO — lote I en la nube desde 2026-12-03 ~05:00 UTC |
-| H4.S5.M3 | `publicidad` deja de leer `organizador.organizador` (`CU110AltaDeAnunciante.java:177`, `CreativaRepositorio.java:94`) | 0 consultas al esquema ajeno | grep → 0 + test de CU110 en verde | EN CURSO — lote I en la nube desde 2026-12-03 ~05:00 UTC |
+| H4.S5.M1 | `erp` deja de leer el libro de `nucleo-financiero`: API o proyección por evento | 0 consultas de `erp` al esquema ajeno | `grep` de `nucleo_financiero.` en `servicios/erp/src/main` → 0 + test de integración de `erp` en verde | HECHO — REV-I PASS (sin lecturas cruzadas, permisos de servicio, timeouts; I.M2.5 A MEDIAS aceptado por regla 65), `sesiones/veredictos/I.md` (rama `claude/kong-i-fronteras`), PR #575 |
+| H4.S5.M2 | `cumplimiento` deja de leer `nucleo_financiero.consumo_limite` y `cuenta_billetera` (`LimiteRepositorio.java:84,116`) | 0 consultas al esquema ajeno; la evaluación de límites da el mismo resultado | grep → 0 + test de CU40 contra base real, antes y después | HECHO — REV-I PASS (sin lecturas cruzadas, permisos de servicio, timeouts; I.M2.5 A MEDIAS aceptado por regla 65), `sesiones/veredictos/I.md` (rama `claude/kong-i-fronteras`), PR #575 |
+| H4.S5.M3 | `publicidad` deja de leer `organizador.organizador` (`CU110AltaDeAnunciante.java:177`, `CreativaRepositorio.java:94`) | 0 consultas al esquema ajeno | grep → 0 + test de CU110 en verde | HECHO — REV-I PASS (sin lecturas cruzadas, permisos de servicio, timeouts; I.M2.5 A MEDIAS aceptado por regla 65), `sesiones/veredictos/I.md` (rama `claude/kong-i-fronteras`), PR #575 |
 | H4.S5.M4 | `aportes.periodo_recaudado`: confirmar con el dueño si es un defecto (AMB-C4) y conectar el productor o retirar el consumidor. **Después de la tanda 2 del MVP** (toca `aportes` y `entregas`) | El evento se produce y la entrega automática se dispara, o el consumidor se retira con decisión escrita | test de integración: evento producido → consumido | DESCARTADO — transferida al MVP: pasanaku-c2 confirmó en `origin/dev` que es un **defecto** del ciclo central (`entregas` consume con `ConsumidorDePeriodoRecaudadoKafka` y existe el pacto `contratos/pactos/aportes-entregas-periodo-recaudado.json`, pero `aportes` no lo publica; además, una reversa no lo retracta, según el REPORTE de EJEC-8). Lo corrige el MVP en su carril de aportes + entregas; acá solo se sigue |
 | H4.S5.M5 | `entregas.derecho_cedido`: lo mismo. **Después de la tanda 2** | Ídem | ídem | DESCARTADO — no es un defecto: es alcance retirado. Pablo prohibió permutas y subastas de turno (P-17.1, 2026-12-02), así que `ConsumidorDeCesionesKafka` en `grupos` es código muerto, y lo retira el MVP en el carril de EJEC-11 / tanda 2 |
 | H4.S5.M6 | Mudar las tablas AML/listas/ROS de `auditoria` (09) a `cumplimiento` (12), expand → contract, con conteo en TEST antes del contract. **Después del merge de EJEC-7** (#566 cambia `12_cumplimiento_asfi.puml` y sus tablas) | Un solo dueño; sin deriva | deriva en verde + conteos antes y después | TODO |
