@@ -1,16 +1,19 @@
-$ ./gradlew --no-daemon generateOpenApiClients
-> Task :generateOpenApiClients
+Gates de la integradora, EJEC-7f, HEAD 428ece346, 2026-12-03T10:14:51Z
 
-BUILD SUCCESSFUL in 2m 1s
-39 actionable tasks: 39 executed
+$ ./gradlew --no-daemon generateOpenApiClients
+> Task :generateOpenApiClients UP-TO-DATE
+
+BUILD SUCCESSFUL in 11s
+39 actionable tasks: 39 up-to-date
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
 exit=0
 
 $ yarn install --immutable
-➤ YN0004: │ lmdb@npm:3.5.6 lists build scripts, but all build scripts have been disabled.
-➤ YN0004: │ msgpackr-extract@npm:3.0.4 lists build scripts, but all build scripts have been disabled.
-➤ YN0000: └ Completed in 8s 345ms
-➤ YN0000: · Done with warnings in 20s 557ms
+➤ YN0000: ┌ Fetch step
+➤ YN0000: └ Completed in 0s 821ms
+➤ YN0000: ┌ Link step
+➤ YN0000: └ Completed in 0s 290ms
+➤ YN0000: · Done with warnings in 1s 393ms
 exit=0
 
 $ yarn workspace @aportaya/tokens build
@@ -21,11 +24,12 @@ exit=0
 
 $ yarn workspace @aportaya/simulado build
 contratos convertidos desde /home/user/PasanakuBackend: aportes (19 rutas) · auditoria (22 rutas) · cumplimiento (23 rutas) · entregas (18 rutas) · erp (20 rutas) · garantia (20 rutas) · grupos (37 rutas) · identidad (68 rutas) · inversiones (20 rutas) · notificaciones (10 rutas) · nucleo-financiero (28 rutas) · organizador (23 rutas) · publicidad (14 rutas) · tarifas (16 rutas) · transparencia (22 rutas)
-ejemplos: 4 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 389 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+ejemplos: 0 creados · 0 borrados (operacion quitada del contrato) · 0 reescritos por retiro (410) · 394 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
 simulado: 1945 ejemplos inyectados · 360 rutas en generado/prism/todos.yaml
 exit=0
 
 $ yarn workspace @aportaya/diseno-flutter build
+  vm_service 15.3.0 (15.4.0 available)
   web 1.1.1 (1.1.2 available)
 Got dependencies!
 17 packages have newer versions incompatible with dependency constraints.
@@ -33,8 +37,31 @@ Try `flutter pub outdated` for more information.
 exit=0
 
 $ yarn workspace @aportaya/movil build
-  3s json_serializable on 120 inputs: 55 output, 65 no-op; spent 2s sdk
+  0s json_serializable on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+  0s json_serializable on 120 inputs: 120 skipped
   0s source_gen:combining_builder on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
-  0s source_gen:combining_builder on 120 inputs: 55 output, 65 no-op
-  Built with build_runner/aot in 39s; wrote 110 outputs.
+  0s source_gen:combining_builder on 120 inputs: 120 skipped
+  Built with build_runner/aot in 0s; wrote 0 outputs.
+exit=0
+
+$ yarn lint
+
+ Tasks:    10 successful, 10 total
+Cached:    0 cached, 10 total
+  Time:    12.673s 
+
+exit=0
+
+$ yarn typecheck
+Cached:    1 cached, 14 total
+  Time:    35.67s 
+
+ WARNING  no output files found for task @aportaya/diseno-flutter#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @aportaya/ui#build. Please check your `outputs` key in `turbo.json`
+exit=0
+
+$ yarn test:front
+@aportaya/diseno-flutter:test:front: 00:41 +152: All tests passed!
+@aportaya/movil:test:front: 02:59 +961: All tests passed!
+ Tasks:    14 successful, 14 total
 exit=0

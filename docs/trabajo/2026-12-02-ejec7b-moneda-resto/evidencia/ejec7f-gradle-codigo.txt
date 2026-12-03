@@ -1,0 +1,45 @@
+EJEC-7f @ 428ece346 · gate de código (Postgres local :5433 con aplicar.sql, ver ejec7f-esquema.txt)
+=== ./gradlew --no-daemon spotlessCheck
+BUILD SUCCESSFUL in 13s
+98 actionable tasks: 98 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0
+=== ./gradlew --no-daemon testBarrido
+BUILD SUCCESSFUL in 1m 51s
+147 actionable tasks: 110 executed, 37 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0
+=== ./gradlew --no-daemon check
+> A failure occurred while executing org.gradle.internal.jacoco.AntJacocoCheck
+* What went wrong:
+Execution failed for task ':plataforma:comun-mensajeria:test'.
+> There were failing tests. See the report at: file:///home/user/PasanakuBackend/plataforma/comun-mensajeria/build/reports/tests/test/index.html
+BUILD FAILED in 44s
+75 actionable tasks: 7 executed, 68 up-to-date
+exit=1
+=== ./gradlew --no-daemon check   (dockerd local, imágenes vía mirror.gcr.io, TESTCONTAINERS_RYUK_DISABLED=true)
+> Task :plataforma:comun-datos:jacocoTestCoverageVerification FAILED
+[ant:jacocoReport] Rule violated for bundle comun-datos: lines covered ratio is 0.16, but expected minimum is 0.38
+[ant:jacocoReport] Rule violated for bundle comun-datos: branches covered ratio is 0.12, but expected minimum is 0.31
+* What went wrong:
+Execution failed for task ':plataforma:comun-datos:jacocoTestCoverageVerification' (registered by plugin 'org.gradle.jacoco').
+> A failure occurred while executing org.gradle.internal.jacoco.AntJacocoCheck
+BUILD FAILED in 53s
+86 actionable tasks: 5 executed, 81 up-to-date
+exit=1
+=== ./gradlew --no-daemon check --rerun-tasks   (la corrida anterior reutilizó resultados de test hechos sin Docker: tests con disabledWithoutDocker no corrieron y jacoco midió 0.16)
+> Task :plataforma:comun-datos:jacocoTestCoverageVerification FAILED
+[ant:jacocoReport] Rule violated for bundle comun-datos: lines covered ratio is 0.16, but expected minimum is 0.38
+[ant:jacocoReport] Rule violated for bundle comun-datos: branches covered ratio is 0.12, but expected minimum is 0.31
+* What went wrong:
+Execution failed for task ':plataforma:comun-datos:jacocoTestCoverageVerification' (registered by plugin 'org.gradle.jacoco').
+> A failure occurred while executing org.gradle.internal.jacoco.AntJacocoCheck
+BUILD FAILED in 1m 30s
+74 actionable tasks: 74 executed
+exit=1
+
+=== ./gradlew --no-daemon check -x test -x jacocoTestCoverageVerification -x jacocoTestReport   (forma EXACTA de la integradora, integracion-27-gradle-codigo.txt)
+BUILD SUCCESSFUL in 2m 34s
+268 actionable tasks: 31 executed, 237 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0
