@@ -1,6 +1,6 @@
 # Entrega — Lote I (H4.S5.M1–M3): fronteras sin servicio nuevo
 
-> **AVANCE: 2 / 10 — 20 %.** (microtareas de ejecución del lote; se actualiza al abrir y cerrar cada una)
+> **AVANCE: 4 / 10 — 40 %.** (microtareas de ejecución del lote; se actualiza al abrir y cerrar cada una)
 
 - Rama: `claude/kong-i-fronteras` (desde `origin/pablo/plataforma/kong-capturas-microservicios`)
 - Ejecutor: EJEC-I (sesión de nube) · Fecha: 2026-12-03
@@ -29,10 +29,10 @@
 |---|---|---|---|---|---|
 | I.M2.1 | Línea base de CU-40 (`cumplimiento`) ANTES del cambio | CU40Test + CU40RechazosTest en verde contra PostgreSQL real | `./gradlew :servicios:cumplimiento:integrationTest --tests '*CU40*'` | HECHO (12/12 PASS) | `evidencia/H4.S5.M2-antes.txt` |
 | I.M2.2 | `nucleo-financiero`: lectura `GET /billetera/{cuentaId}/limites/consumo` (contrato + controlador nuevo + consulta nueva) | 200 con nivel y consumos vigentes; 403 sin `SERVICIO_CUMPLIMIENTO`; 404 cuenta inexistente | web test + integration test de la consulta | HECHO (web 6/6, integración 3/3) | `evidencia/H4.S5.M2-productor.txt` |
-| I.M2.3 | `cumplimiento`: puerto + adaptador HTTP con timeout, circuito y credencial de servicio; falla cerrado | 3 niveles: correcto, límite (consumo 0, ventana sin fila), inválido (caído, 5xx, 403, cuerpo ilegible, otra cuenta) → deniega | `./gradlew :servicios:cumplimiento:test --tests '*ConsumoDeLimites*'` | EN CURSO | `evidencia/H4.S5.M2-adaptador.txt` |
-| I.M2.4 | `CU40` de `cumplimiento` usa el puerto; `LimiteRepositorio` deja de leer `nucleo_financiero` | grep → 0; CU40Test/RechazosTest con el mismo resultado que I.M2.1 | grep + `integrationTest --tests '*CU40*'` | TODO | `evidencia/H4.S5.M2-despues.txt` |
-| I.M2.5 | Caída del dueño de verdad | Con `nucleo-financiero` apagado, CU-40 deniega (no autoriza) | prueba con el proceso detenido | TODO | `evidencia/H4.S5.M2-caida.txt` |
-| I.M1.1 | `erp` deja de leer el libro | grep `nucleo_financiero` en `servicios/erp/src/main` → 0 | grep + tests de erp | TODO | `evidencia/H4.S5.M1.txt` |
+| I.M2.3 | `cumplimiento`: puerto + adaptador HTTP con timeout, circuito y credencial de servicio; falla cerrado | 3 niveles: correcto, límite (consumo 0, ventana sin fila), inválido (caído, 5xx, 403, cuerpo ilegible, otra cuenta) → deniega | `./gradlew :servicios:cumplimiento:test --tests '*ConsumoDeLimites*'` | HECHO (8/8) | `evidencia/H4.S5.M2-adaptador.txt` |
+| I.M2.4 | `CU40` de `cumplimiento` usa el puerto; `LimiteRepositorio` deja de leer `nucleo_financiero` | grep → 0; CU40Test/RechazosTest con el mismo resultado que I.M2.1 | grep + `integrationTest --tests '*CU40*'` | HECHO (grep 0; 12/12 sin tocar los tests; regresión cumplimiento 24+92+335 verde) | `evidencia/H4.S5.M2-despues.txt` |
+| I.M2.5 | Caída del dueño de verdad | Con `nucleo-financiero` apagado, CU-40 deniega (no autoriza) | prueba con el proceso detenido | A MEDIAS — falla cerrado verificado con servidor HTTP real apagado (doble del contrato); falta con el proceso real de `nucleo-financiero` | `evidencia/H4.S5.M2-caida.txt` |
+| I.M1.1 | `erp` deja de leer el libro | grep `nucleo_financiero` en `servicios/erp/src/main` → 0 | grep + tests de erp | EN CURSO | `evidencia/H4.S5.M1.txt` |
 | I.M3.1 | `publicidad` CU-110 pregunta la habilitación a `organizador` por API | grep `organizador.` SQL en CU110 → 0; CU110 test verde | grep + test | TODO | `evidencia/H4.S5.M3.txt` |
 | I.M3.2 | `publicidad` CU-112 deja el JOIN a `organizador.organizador` | grep en `CreativaRepositorio` → 0; CU112 test verde | grep + test | TODO | `evidencia/H4.S5.M3.txt` |
 | I.X.1 | Auditoría: quitar marcadores y actualizar `auditoria-backend.md` | `python3 scripts/auditar_backend.py` no lista las tres | salida del script | TODO | `evidencia/H4.S5.auditoria.txt` |

@@ -141,7 +141,7 @@ abstract class BaseDeCumplimiento {
         gobiernoFixtura = new FixturaDeGobierno(dslFixtura);
         // Los doce de la ola 3 se cablean aparte: no caben en este metodo sin que deje
         // de verse cual es cual.
-        ArmadoDeOla3.armar(new Datos(dsl), new Outbox("cumplimiento"));
+        ArmadoDeOla3.armar(new Datos(dsl), new Outbox("cumplimiento"), new DataSourceTransactionManager(fuente), dslFixtura);
         consumidos = new Consumidos("cumplimiento");
         alcanceCU = new CU46VerificarAlcance(
                 new Datos(dsl),
