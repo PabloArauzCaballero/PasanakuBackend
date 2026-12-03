@@ -51,6 +51,7 @@ class PantallaDeCaptura {
 // Ids sintéticos: los ejemplos del contrato los aceptan todos (el adaptador matchea por patrón).
 const _grupo = 'ed65a0cc-a1e4-425c-8c81-b2908f49b328';
 const _participante = '55555555-5555-4555-8555-555555555555';
+const _sorteo = '22222222-2222-4222-8222-222222222222';
 const _cupo = 'b2fd19a1-1568-4d7f-8586-a1b22c866172';
 const _obligacion = '33333333-3333-4333-8333-333333333333';
 const _codigo =
@@ -192,6 +193,18 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     'traspaso',
     '/pasanaku/grupos/$_grupo/cupos/$_cupo/traspaso',
     patron: '/pasanaku/grupos/:grupoId/cupos/:cupoId/traspaso',
+  ),
+  PantallaDeCaptura(
+    'grupos',
+    'sorteo-turno',
+    '/pasanaku/sorteos/$_sorteo/turno',
+    patron: '/pasanaku/sorteos/:sorteoId/turno',
+  ),
+  PantallaDeCaptura(
+    'grupos',
+    'sorteo-verificar',
+    '/pasanaku/sorteos/$_sorteo/verificar',
+    patron: '/pasanaku/sorteos/:sorteoId/verificar',
   ),
   // H12.S2.M2 (EJEC-3y): las tres rutas que `inventario_test` daba sin captura.
   PantallaDeCaptura(
