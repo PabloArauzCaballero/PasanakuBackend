@@ -130,6 +130,21 @@ export const ErroresCU28 = {
   RECHAZO_DEFINITIVO:     'AP-CU28-06',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU28-07',
   ENTREGA_RETENIDA_POR_MEDIDA: 'AP-CU28-08',
+  // 09–22: los declaro EJEC-10 en openapi/entregas.yaml; EJEC-20b los suma aca para que la bóveda siga correlativa
+  ORDEN_VIVA_EXISTENTE: 'AP-CU28-09',
+  STEP_UP_REQUERIDO: 'AP-CU28-10',
+  STEP_UP_INVALIDO: 'AP-CU28-11',
+  CUENTA_NO_ES_DEL_BENEFICIARIO: 'AP-CU28-12',
+  TITULAR_NO_CONFIRMADO: 'AP-CU28-13',
+  SOLO_OPERADOR: 'AP-CU28-14',
+  ORDEN_NO_RETENIDA: 'AP-CU28-15',
+  ORDEN_PAGADA_NO_SE_ANULA: 'AP-CU28-16',
+  EMISOR_NO_ANULA: 'AP-CU28-17',
+  MOTIVO_DE_ANULACION_INVALIDO: 'AP-CU28-18',
+  STEP_UP_ANULACION_REQUERIDO: 'AP-CU28-19',
+  STEP_UP_ANULACION_INVALIDO: 'AP-CU28-20',
+  CANCELACION_RECHAZADA: 'AP-CU28-21',
+  PAGO_SIN_CONCILIAR: 'AP-CU28-22',
   PERIODO_NO_RECAUDADO:   'AP-CU28-23',
   RECAUDO_NO_CONFIRMADO:  'AP-CU28-24',
 } as const
@@ -145,6 +160,20 @@ export const ErroresCU28 = {
 | `RECHAZO_DEFINITIVO` | El proveedor rechazó por un motivo que no se reintenta |
 | `FILTRO_DE_LISTADO_INVALIDO` | La bandeja recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
 | `ENTREGA_RETENIDA_POR_MEDIDA` | El beneficiario tiene una medida vigente sobre su cuenta, o identidad no pudo confirmar que no la tenga: la entrega queda AUTORIZADA con su saldo retenido y se desembolsa al levantarse la medida ([[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]], D-11) |
+| `ORDEN_VIVA_EXISTENTE` | 409: la entrega ya tiene una orden viva y el pedido trae OTRA clave (R-DES-01) |
+| `STEP_UP_REQUERIDO` | Emitir sin `evidenciaMfa` (obligatoria desde el fin de la convivencia) |
+| `STEP_UP_INVALIDO` | `evidenciaMfa` ajena, vencida, ya usada, o de otro acto, entrega o monto |
+| `CUENTA_NO_ES_DEL_BENEFICIARIO` | La cuenta destino no es del beneficiario de la entrega (R10-01) |
+| `TITULAR_NO_CONFIRMADO` | No se puede confirmar el usuario titular del cobro: no se paga (R10-01) |
+| `SOLO_OPERADOR` | 403: emitir o anular desde una sesión que no es de operador (H9) |
+| `ORDEN_NO_RETENIDA` | Anular una orden que no está RETENIDA, o que cambió mientras se anulaba |
+| `ORDEN_PAGADA_NO_SE_ANULA` | El proveedor informó que la orden se pagó: no se anula (habilitaría un segundo pago) |
+| `EMISOR_NO_ANULA` | Quien emitió la orden no la anula (R-SEG-04) |
+| `MOTIVO_DE_ANULACION_INVALIDO` | Motivo de anulación vacío o fuera de largo |
+| `STEP_UP_ANULACION_REQUERIDO` | Anular sin `evidenciaMfa` (fin de la convivencia) |
+| `STEP_UP_ANULACION_INVALIDO` | `evidenciaMfa` de anulación inválida, ya usada o atada a otro recurso que la orden |
+| `CANCELACION_RECHAZADA` | 409: el proveedor no canceló la orden (puede haberla pagado): sigue RETENIDA con incidencia CRITICA |
+| `PAGO_SIN_CONCILIAR` | 409: una orden anterior CANCELADA o RECHAZADA tiene un pago informado sin conciliar (R10-43) |
 | `PERIODO_NO_RECAUDADO` | `aportes` informa HOY un faltante del período mayor que el pendiente del fondeo (una reversa, un reembolso o una compensación devolvió cuotas a pendiente después del fondeo): no sale la plata (R20-01) |
 | `RECAUDO_NO_CONFIRMADO` | `aportes` no respondió, o respondió el recaudo de otro período: denegar por omisión; reintentar con la misma clave |
 

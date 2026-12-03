@@ -22,7 +22,7 @@ import org.springframework.security.access.AccessDeniedException;
  * y vive en su propia clase, como {@link RutasDePerfilEnGrupo}, para no sumarle otra
  * responsabilidad a {@link ReputacionController}.
  */
-abstract class RutasDeEtapas extends RutasDePerfilEnGrupo {
+abstract class RutasDeEtapas extends RutasDeCalificaciones {
 
     private final SesionDeLaPeticion sesion;
     private final ConsultarPuntaje puntajes;

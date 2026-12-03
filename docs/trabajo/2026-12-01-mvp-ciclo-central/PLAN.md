@@ -82,6 +82,18 @@
 | H3.S1.M5 | Integrar `origin/claude/mvp-ejec3-movil-ciclo` si no hay conflicto de código | merge limpio o tanda 2 | `git merge-tree --write-tree` | DESCARTADO en tanda 1: conflicto de contrato en `servicios/grupos/.../grupos.yaml` (version 1.1.0 vs 2.0.0 ADR-059); por mandato CIERRE-T1 pasa a tanda 2 |
 | H3.S1.M6 | Regresión CI completa | todos exit 0 | `evidencia/cierre-t1-*.txt` | HECHO (base, esquema, ci_pasos 15/15, codigo 5/5, pruebas 6/6, frontend 16/16) |
 
+### H3.S2 — INTEG-T2b: integración de tanda 2 en nice-mayer, una rama por vez (2026-12-03)
+**CA:** Dado `claude/nice-mayer-29szbv` @ `85c3d8e1f`, cuando se integra cada rama con `merge --no-ff` en el orden 11 → 15 → 7 → 10, entonces solo se empuja la que deja en verde generados, spotless, check, testBarrido, regresión de los servicios tocados, esquema ×2 + humo + semillas ×2, `ci_pasos.sh` 15/15 y, si toca front, `yarn lint` y `yarn test:front`.
+**DoD:** `evidencia/integracion-<n>-*.txt` por integración (n = 22..25), push sin force tras cada una verde.
+**Estado:** A MEDIAS — entraron 22 (EJEC-11) y 23 (EJEC-15); 24 (EJEC-7) y 25 (EJEC-10) quedaron en rojo y se descartaron con diagnóstico
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | Integración 22: `origin/claude/mvp-ejec11-orden-por-calificacion` (REV-11 PASS) | merge sin conflictos y gates verdes | `evidencia/integracion-22-*.txt` (ci-pasos 15/15, esquema-x2, gradle-codigo, regresion grupos/transparencia/auditoria 1184/0, front 8/8 exit 0) | HECHO |
+| H3.S2.M2 | Integración 23: `origin/claude/mvp-ejec15-portal-stepup-v2` (REV-15 2.ª pasada PASS) | merge y gates verdes | `evidencia/integracion-23-*.txt` (sin conflictos; solo apps/backoffice + docs: ci-pasos 15/15, esquema-x2, gradle-codigo, front 8/8 exit 0; regresión Gradle por servicio N/A: no toca servicios) | HECHO |
+| H3.S2.M3 | Integración 24: `origin/claude/mvp-ejec7-importe-con-moneda` (REV-7 FAIL solo R7-35 = orden; va después de EJEC-11) + R7-31 demostrado cerrado en el árbol integrado | conflictos resueltos (generado regenerado, CU14 con R7-18 y R7-27) · productor garantía y consumidor grupos verdes sobre el mismo payload con y sin `montoQueLaLevanta` | `evidencia/integracion-24-NO-integrada.txt` | DESCARTADO en esta pasada (consigna INTEG-T2b: rama en rojo no se empuja). Rojo: nucleo-financiero no compila (`import java.util.Map` perdido en el merge de CU14ReversarTransaccion), testBarrido 300 líneas en 10 archivos de EJEC-7 en 5 servicios, spotless tarifas. R7-31 SÍ demostrado cerrado en el árbol integrado (productor 6/6, consumidor 7/7, mismo payload). Destraba: relevo de EJEC-7 sobre nice-mayer |
+| H3.S2.M4 | Integración 25: `origin/claude/mvp-ejec10-entregas-stepup` (REV-10 10.ª pasada PASS) | merge y gates verdes | `evidencia/integracion-25-NO-integrada.txt` | DESCARTADO en esta pasada (consigna INTEG-T2b: rama en rojo no se empuja). Todo verde salvo `yarn test:front` de simulado: ejemplo `entregas/consultarEntrega` con uuid inválido por bug de `uuidDe` (`hex(h1 ^ h2)` sin `>>> 0`) en packages/simulado/src/muestra.ts. Destraba: relevo de EJEC-10 o dueño de simulado |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

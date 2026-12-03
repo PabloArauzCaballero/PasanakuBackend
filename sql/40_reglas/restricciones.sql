@@ -1821,6 +1821,27 @@ CREATE POLICY pol_usuario_titular ON usuario
   USING (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
   WITH CHECK (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
 
+-- R-GRP-21 · la foto de la calificación con que se asignó el turno (ADR-059) la lee SOLO su titular, como el
+-- puntaje en su origen (`transparencia.puntaje_reputacion`, FORCE). No tiene usuario_id: el titular se resuelve por
+-- su participante. Escribe solo el proceso (sistema o privilegiado); la tabla además es append-only.
+ALTER TABLE grupos.calificacion_turno ENABLE ROW LEVEL SECURITY;
+ALTER TABLE grupos.calificacion_turno FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_calificacion_turno_titular ON grupos.calificacion_turno;
+CREATE POLICY pol_calificacion_turno_titular ON grupos.calificacion_turno
+  FOR ALL TO rol_aplicacion
+  USING (fn_seg_es_sistema() OR COALESCE(current_setting('app.rol', true), '') = 'AUDITOR'
+         OR EXISTS (SELECT 1 FROM grupos.participante p
+                     WHERE p.id = calificacion_turno.participante_id AND p.usuario_id = fn_seg_usuario_actual()))
+  WITH CHECK (fn_seg_es_sistema());
+
+-- La foto es evidencia del orden de cobro (debido proceso, regla 91.4): la auditoría la lee, solo lectura, también
+-- con su propio rol de base. Backoffice y cumplimiento NO (no la necesitan para operar). Como toda lectura del
+-- auditor sobre datos personales, se registra en registro_acceso_datos con justificación (R-SEG-02).
+DROP POLICY IF EXISTS pol_calificacion_turno_auditor ON grupos.calificacion_turno;
+CREATE POLICY pol_calificacion_turno_auditor ON grupos.calificacion_turno
+  FOR SELECT TO rol_auditor
+  USING (true);
+
 -- Las tablas de cumplimiento que NO llevan usuario_id quedan igualmente fuera
 -- del alcance de la aplicación: sólo cumplimiento y auditoría las leen.
 DO $$
@@ -2382,23 +2403,6 @@ ALTER TABLE turno
   ADD CONSTRAINT uq_turno_periodo UNIQUE (periodo_id),
   ADD CONSTRAINT uq_turno_orden UNIQUE (grupo_id, orden_asignado);
 
--- R-GRP-07 · lo ya cobrado no se reordena
-CREATE OR REPLACE FUNCTION fn_grp_validar_permuta() RETURNS trigger AS $$
-DECLARE v_estados TEXT[];
-BEGIN
-  SELECT array_agg(estado) INTO v_estados
-    FROM turno WHERE id IN (NEW.turno_origen_id, NEW.turno_destino_id);
-  IF v_estados && ARRAY['COBRADO','EN_CURSO','ANULADO'] THEN
-    RAISE EXCEPTION 'R-GRP-07: solo se permutan turnos PROGRAMADOS';
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS tg_permuta_valida ON solicitud_permuta;
-CREATE TRIGGER tg_permuta_valida
-  BEFORE INSERT ON solicitud_permuta
-  FOR EACH ROW EXECUTE FUNCTION fn_grp_validar_permuta();
-
 -- R-GRP-08 · un voto por participante y acuerdo, sin cambios
 ALTER TABLE voto_participante DROP CONSTRAINT IF EXISTS uq_voto_acuerdo_participante;
 ALTER TABLE voto_participante
@@ -2536,6 +2540,22 @@ ALTER TABLE grupos.snapshot_sorteo
   ADD CONSTRAINT ck_snapshot_sorteo_hash CHECK (length(hash_snapshot) = 64),
   ADD CONSTRAINT ck_snapshot_sorteo_roster CHECK (length(btrim(roster)) > 0),
   ADD CONSTRAINT fk_snapshot_sorteo_sorteo FOREIGN KEY (sorteo_id) REFERENCES grupos.sorteo_turnos(id);
+
+-- R-GRP-21 · la foto de la calificación con la que se asignó el orden de cobro (ADR-059)
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS ck_calificacion_turno_orden;
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS ck_calificacion_turno_historial;
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS ck_calificacion_turno_puntaje;
+ALTER TABLE grupos.calificacion_turno DROP CONSTRAINT IF EXISTS ck_calificacion_turno_factores;
+ALTER TABLE grupos.calificacion_turno
+  ADD CONSTRAINT ck_calificacion_turno_orden CHECK (orden_asignado >= 1),
+  ADD CONSTRAINT ck_calificacion_turno_historial CHECK (
+        (tiene_historial AND puntaje IS NOT NULL AND modelo_version IS NOT NULL AND calculado_en IS NOT NULL)
+     OR (NOT tiene_historial AND puntaje IS NULL)),
+  ADD CONSTRAINT ck_calificacion_turno_puntaje CHECK (puntaje IS NULL OR puntaje >= 0),
+  ADD CONSTRAINT ck_calificacion_turno_factores CHECK (jsonb_typeof(factores) = 'array');
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_calificacion_turno_grupo_cupo ON grupos.calificacion_turno (grupo_id, cupo_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_calificacion_turno_grupo_orden ON grupos.calificacion_turno (grupo_id, orden_asignado);
 
 -- R-GRP-16 · calendario de días no hábiles sin duplicados ni ámbitos incompletos
 ALTER TABLE dia_no_habil DROP CONSTRAINT IF EXISTS ck_dia_no_habil_ambito;

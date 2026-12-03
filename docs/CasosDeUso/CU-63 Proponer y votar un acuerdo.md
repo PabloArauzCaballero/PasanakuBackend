@@ -28,8 +28,9 @@ normas: [Gobernanza del grupo, debido proceso]
 
 ## Flujo principal
 
-1. Se crea [[acuerdo]] con `tipo` (`CONDONACION`, `EXPULSION`, `PERMUTA`,
-   `TRASPASO_CUPO`, `CAMBIO_REGLAMENTO`, `DISOLUCION`, `REPETIR_SORTEO`),
+1. Se crea [[acuerdo]] con `tipo` (`CONDONACION`, `EXPULSION`, `TRASPASO_CUPO`,
+   `CAMBIO_REGLAMENTO`, `DISOLUCION`). `PERMUTA` y `REPETIR_SORTEO` se retiraron (2026-12-02, ADR-059): el orden
+   de cobro sale solo de la calificación al iniciar, no se sortea ni se permuta,
    `referencia_afectada_id`, `descripcion`, `quorum_requerido` copiado del grupo y
    `fecha_limite_votacion`. Estado `EN_VOTACION`.
 2. Se notifica a todos los participantes con el plazo.
@@ -66,8 +67,8 @@ normas: [Gobernanza del grupo, debido proceso]
 export const EntradaCU63 = z.object({
   claveIdempotencia: z.string().uuid(),
   grupoId:  z.string().uuid(),
-  tipo:     z.enum(['CONDONACION','EXPULSION','PERMUTA','TRASPASO_CUPO',
-                    'CAMBIO_REGLAMENTO','DISOLUCION','REPETIR_SORTEO']),
+  tipo:     z.enum(['CONDONACION','EXPULSION','TRASPASO_CUPO',
+                    'CAMBIO_REGLAMENTO','DISOLUCION']),
   referenciaAfectadaId: z.string().uuid().optional(),
   descripcion: z.string().min(20).max(1000),
   diasVotacion: z.number().int().min(1).max(15).default(5),
