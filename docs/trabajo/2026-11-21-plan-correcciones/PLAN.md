@@ -8,6 +8,13 @@
 - Resultado observable: un participante paga su cuota por QR y, sin que ninguna persona apruebe nada, el pago queda cobrado, asentado en el mayor y aplicado al pozo. Cuando el pozo está completo, se le entrega a quien tiene el turno en su cuenta verificada. Si alguien no paga, el fondo del grupo cubre la cuota y esa persona queda debiéndole al fondo. Al cerrar el ciclo, cada participante recupera su aporte al fondo, y la plata de la empresa no participa en ningún momento.
 - Kill-test: cualquiera de estos cuatro hechos demuestra que el plan no está cumplido. (1) Un `curl` sin firma al webhook que cambie el estado de una cuota. (2) Un `POST` con un aprobador inventado en el cuerpo que logre un efecto. (3) Una fila nueva en `movimiento_contable` contra las cuentas 9.x. (4) Un `UPDATE` sobre `movimiento_contable` que la base no rechace.
 
+
+> Normalizado al formato de la regla 20 el 2026-12-02 (EJEC-16, ver
+> [../2026-12-02-ejec16-planes-malformados/REPORTE.md](../2026-12-02-ejec16-planes-malformados/REPORTE.md)).
+> Solo cambió la forma: IDs renumerados a `H<n>.S<n>.M<n>` (el ID original queda entre paréntesis
+> al inicio de la microtarea), encabezados de subtarea agregados y la celda de estado partida en
+> «Nota de normalización» + estado. Las 7 filas con estado DECISION_REQUIRED (que no es uno de los seis estados de la regla 20) pasan a BLOQUEADO con DECISION_REQUIRED en la nota, como pide la regla 65. Los 63 TODO quedan en TODO: este plan maestro no tiene REPORTE.md propio. El avance real de sus microtareas se registra en los planes de las tandas (por ejemplo, ../2026-11-21-tanda2-l1/PLAN.md), que conservan los IDs originales F<n>.…; por eso los IDs originales se conservan entre paréntesis.
+
 ## Alcance
 
 - **IN:** los 474 hallazgos de L1–L6, las decisiones de `DECISIONES.md`, los ADR que esas decisiones cambian, las pruebas que demuestran cada arreglo y los textos de la web y la app.
@@ -50,14 +57,16 @@ Se mide contra estos estándares, pero no se declara conformidad formal. La conf
 **DoD:** las salidas de M1 a M6 en `evidencia/F0/`.
 **Estado:** TODO
 
-| ID | Microtarea | CA (binario) | DoD | Estado |
-|---|---|---|---|---|
-| F0.M1 | Marcar `DESCARTADO` las 9 microtareas viejas que traban `blocker_gate`, con el motivo «reemplazadas por el plan de correcciones del 2026-11-21» | `blocker_gate.py` no bloquea una sesión sin trabajo activo | `python .claude/hooks/blocker_gate.py --self-test` y la corrida en el repo con su salida | TODO |
-| F0.M2 | Entorno de integración en la máquina de Pablo: `docker compose` del stack local (Postgres, Kafka y los servicios), sin datos reales | Todos los servicios pasan su healthcheck | `docker compose ps` + `curl` a `/actuator/health` de cada servicio | TODO |
-| F0.M3 | ADR-055 «Sin aprobaciones en el circuito: el pago por QR mueve el flujo». Reemplaza las partes correspondientes de ADR-049 y ADR-054 | El ADR existe y ADR-049 y ADR-054 quedan marcados «reemplazado parcialmente por ADR-055» | `scripts/validar_flujos.py` + revisión de Pablo | TODO |
-| F0.M4 | ADR-056 «Tu garantía vuelve y la puntualidad vale plata» (modelo A + D). Reemplaza a ADR-051: sin respaldo empresarial, sin aval, con fondo del grupo segregado, recargo al perjudicado y orden de turnos por nivel | El ADR existe y ADR-051 queda marcado «reemplazado» | Revisión de Pablo | TODO |
-| F0.M5 | Catálogo de flujos actualizado: `aporte-mora-cobertura.yaml` y `entrega-del-turno.yaml` sin `cubrir-faltante` ni `recuperar-respaldo`, con los pasos del modelo A | `scripts/validar_flujos.py` en verde con el catálogo nuevo | Salida del script | TODO |
-| F0.M6 | Línea base de verificadores: correr una vez `scripts/verificar_*.py`, `yarn lint`, `yarn typecheck`, Gradle `test` por servicio y `flutter analyze` en la máquina de Pablo y guardar la salida | Existe la línea base contra la que se mide cada fase | Salidas en `evidencia/F0/linea-base/` | TODO |
+### H0.S1 — Microtareas
+
+| ID | Microtarea | CA (binario) | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H0.S1.M1 | (F0.M1) Marcar `DESCARTADO` las 9 microtareas viejas que traban `blocker_gate`, con el motivo «reemplazadas por el plan de correcciones del 2026-11-21» | `blocker_gate.py` no bloquea una sesión sin trabajo activo | `python .claude/hooks/blocker_gate.py --self-test` y la corrida en el repo con su salida | — | TODO |
+| H0.S1.M2 | (F0.M2) Entorno de integración en la máquina de Pablo: `docker compose` del stack local (Postgres, Kafka y los servicios), sin datos reales | Todos los servicios pasan su healthcheck | `docker compose ps` + `curl` a `/actuator/health` de cada servicio | — | TODO |
+| H0.S1.M3 | (F0.M3) ADR-055 «Sin aprobaciones en el circuito: el pago por QR mueve el flujo». Reemplaza las partes correspondientes de ADR-049 y ADR-054 | El ADR existe y ADR-049 y ADR-054 quedan marcados «reemplazado parcialmente por ADR-055» | `scripts/validar_flujos.py` + revisión de Pablo | — | TODO |
+| H0.S1.M4 | (F0.M4) ADR-056 «Tu garantía vuelve y la puntualidad vale plata» (modelo A + D). Reemplaza a ADR-051: sin respaldo empresarial, sin aval, con fondo del grupo segregado, recargo al perjudicado y orden de turnos por nivel | El ADR existe y ADR-051 queda marcado «reemplazado» | Revisión de Pablo | — | TODO |
+| H0.S1.M5 | (F0.M5) Catálogo de flujos actualizado: `aporte-mora-cobertura.yaml` y `entrega-del-turno.yaml` sin `cubrir-faltante` ni `recuperar-respaldo`, con los pasos del modelo A | `scripts/validar_flujos.py` en verde con el catálogo nuevo | Salida del script | — | TODO |
+| H0.S1.M6 | (F0.M6) Línea base de verificadores: correr una vez `scripts/verificar_*.py`, `yarn lint`, `yarn typecheck`, Gradle `test` por servicio y `flutter analyze` en la máquina de Pablo y guardar la salida | Existe la línea base contra la que se mide cada fase | Salidas en `evidencia/F0/linea-base/` | — | TODO |
 
 ---
 
@@ -69,34 +78,34 @@ Se mide contra estos estándares, pero no se declara conformidad formal. La conf
 
 ### H1.S1 — El mayor es inviolable
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F1.S1.M1 | Trigger diferido de cuadre por asiento (`SUM(debe) = SUM(haber)`) y bloqueo de líneas nuevas en asientos confirmados (TYA-DINERO-001) | Un `INSERT` tardío o negativo sobre un asiento confirmado falla en la base | Prueba de integración que reproduce el caso de L5 y ahora falla con el error esperado | TODO |
-| F1.S1.M2 | `REVOKE UPDATE, DELETE` sobre todas las tablas *append-only* para el rol de la aplicación (`sql/35_append_only`), verificado tabla por tabla | `UPDATE` y `DELETE` sobre esas tablas devuelven `permission denied` | Script que recorre la lista e intenta ambas operaciones | TODO |
-| F1.S1.M3 | `CHECK monto >= 0` en cada importe de aporte, deducción, reembolso y movimiento, con su moneda al lado (L1 DINERO-001) | Un reembolso negativo falla en la base y en la API (422) | Prueba de integración + prueba de API | TODO |
-| F1.S1.M4 | Índice `UNIQUE` sobre `clave_idempotencia` en toda tabla de operación de dinero que no lo tenga, y captura de la violación como respuesta idempotente (200 con el mismo `id`) | La misma operación enviada dos veces deja un solo efecto | Prueba de doble envío por cada operación | TODO |
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S1.M1 | (F1.S1.M1) Trigger diferido de cuadre por asiento (`SUM(debe) = SUM(haber)`) y bloqueo de líneas nuevas en asientos confirmados (TYA-DINERO-001) | Un `INSERT` tardío o negativo sobre un asiento confirmado falla en la base | Prueba de integración que reproduce el caso de L5 y ahora falla con el error esperado | — | TODO |
+| H1.S1.M2 | (F1.S1.M2) `REVOKE UPDATE, DELETE` sobre todas las tablas *append-only* para el rol de la aplicación (`sql/35_append_only`), verificado tabla por tabla | `UPDATE` y `DELETE` sobre esas tablas devuelven `permission denied` | Script que recorre la lista e intenta ambas operaciones | — | TODO |
+| H1.S1.M3 | (F1.S1.M3) `CHECK monto >= 0` en cada importe de aporte, deducción, reembolso y movimiento, con su moneda al lado (L1 DINERO-001) | Un reembolso negativo falla en la base y en la API (422) | Prueba de integración + prueba de API | — | TODO |
+| H1.S1.M4 | (F1.S1.M4) Índice `UNIQUE` sobre `clave_idempotencia` en toda tabla de operación de dinero que no lo tenga, y captura de la violación como respuesta idempotente (200 con el mismo `id`) | La misma operación enviada dos veces deja un solo efecto | Prueba de doble envío por cada operación | — | TODO |
 
 ### H1.S2 — La identidad sale del token, nunca del cuerpo
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F1.S2.M1 | Componente único en `plataforma/comun-web` que entrega el actor autenticado y su segundo actor (cuatro ojos reales: dos tokens distintos). Se elimina todo campo `aprobadoPor`, `autorizador`, `revisor` o similar de los DTO (L1 SEG-005, L2 SEG-003, L4 SEG-119, L5 DINERO-002) | Un cuerpo que trae un aprobador se rechaza con 422 por campo no declarado | Prueba de contrato + prueba de API con el campo inventado | TODO |
-| F1.S2.M2 | Los datos de negocio se leen de su dueño, no del cliente: `grupoCerrado`, `deudasVivas`, días de mora, bruto y recaudado, monto de la entrega, `numeroCifrado`, descuentos (L2 SEG-004, DINERO-001, DINERO-003, SEG-007; L5 SEG-001) | Ninguno de esos campos existe en los DTO de entrada | Diff de los OpenAPI + pruebas de API | TODO |
-| F1.S2.M3 | Política de autorización por propiedad del recurso en cada endpoint (BOLA): el organizador o miembro pertenece al grupo, la cuenta destino es del beneficiario, quien pide un retiro es el titular del cupo, la comisión es del usuario (L2 SEG-002, SEG-006; L3 SEG-001; L5 APROB-001) | Otro usuario u otro grupo recibe 403 o 404 | Matriz negativa automatizada (`scripts/verificar_seguridad.py`, ampliado) | TODO |
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S2.M1 | (F1.S2.M1) Componente único en `plataforma/comun-web` que entrega el actor autenticado y su segundo actor (cuatro ojos reales: dos tokens distintos). Se elimina todo campo `aprobadoPor`, `autorizador`, `revisor` o similar de los DTO (L1 SEG-005, L2 SEG-003, L4 SEG-119, L5 DINERO-002) | Un cuerpo que trae un aprobador se rechaza con 422 por campo no declarado | Prueba de contrato + prueba de API con el campo inventado | — | TODO |
+| H1.S2.M2 | (F1.S2.M2) Los datos de negocio se leen de su dueño, no del cliente: `grupoCerrado`, `deudasVivas`, días de mora, bruto y recaudado, monto de la entrega, `numeroCifrado`, descuentos (L2 SEG-004, DINERO-001, DINERO-003, SEG-007; L5 SEG-001) | Ninguno de esos campos existe en los DTO de entrada | Diff de los OpenAPI + pruebas de API | — | TODO |
+| H1.S2.M3 | (F1.S2.M3) Política de autorización por propiedad del recurso en cada endpoint (BOLA): el organizador o miembro pertenece al grupo, la cuenta destino es del beneficiario, quien pide un retiro es el titular del cupo, la comisión es del usuario (L2 SEG-002, SEG-006; L3 SEG-001; L5 APROB-001) | Otro usuario u otro grupo recibe 403 o 404 | Matriz negativa automatizada (`scripts/verificar_seguridad.py`, ampliado) | — | TODO |
 
 ### H1.S3 — Acceso
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F1.S3.M1 | El inicio de sesión y la renovación del token verifican `usuario.estado`; suspender o dar de baja revoca las sesiones activas (L4 SEG-075) | Un usuario suspendido no obtiene ni renueva token, y su token vigente deja de servir | Prueba de integración: suspender, intentar entrar y renovar | TODO |
-| F1.S3.M2 | Segundo factor real para operadores (TOTP con enrolamiento, secreto guardado como hash con *pepper*), sin código fijo en ningún entorno (L4 HUECO-077) | `000000` falla en todos los entornos | Prueba de enrolamiento y de verificación | TODO |
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S3.M1 | (F1.S3.M1) El inicio de sesión y la renovación del token verifican `usuario.estado`; suspender o dar de baja revoca las sesiones activas (L4 SEG-075) | Un usuario suspendido no obtiene ni renueva token, y su token vigente deja de servir | Prueba de integración: suspender, intentar entrar y renovar | — | TODO |
+| H1.S3.M2 | (F1.S3.M2) Segundo factor real para operadores (TOTP con enrolamiento, secreto guardado como hash con *pepper*), sin código fijo en ningún entorno (L4 HUECO-077) | `000000` falla en todos los entornos | Prueba de enrolamiento y de verificación | — | TODO |
 
 ### H1.S4 — Importes en la interfaz
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F1.S4.M1 | `CampoMonto` (Flutter) analiza el separador decimal según el formato regional y nunca borra todos los puntos; el importe viaja como decimal exacto (L6 DINERO-002) | «12.50» se envía como `12.50`; «1.250,50» se envía como `1250.50` | Pruebas unitarias con casos límite + golden + prueba en dispositivo | TODO |
-| F1.S4.M2 | El destino de una transferencia se resuelve por identificador único, no por alias visible con `LIMIT 1` (L3 DINERO-002) | Dos usuarios con el mismo alias no pueden recibir una transferencia ajena | Prueba de integración con alias duplicado | TODO |
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S4.M1 | (F1.S4.M1) `CampoMonto` (Flutter) analiza el separador decimal según el formato regional y nunca borra todos los puntos; el importe viaja como decimal exacto (L6 DINERO-002) | «12.50» se envía como `12.50`; «1.250,50» se envía como `1250.50` | Pruebas unitarias con casos límite + golden + prueba en dispositivo | — | TODO |
+| H1.S4.M2 | (F1.S4.M2) El destino de una transferencia se resuelve por identificador único, no por alias visible con `LIMIT 1` (L3 DINERO-002) | Dos usuarios con el mismo alias no pueden recibir una transferencia ajena | Prueba de integración con alias duplicado | — | TODO |
 
 El resto de los hallazgos de F1 (S2 a S4 de seguridad, dinero y trazabilidad) está en los anexos, con prefijo `F1.<LOTE>`.
 
@@ -108,17 +117,19 @@ El resto de los hallazgos de F1 (S2 a S4 de seguridad, dinero y trazabilidad) es
 **DoD:** `grep` de control sin resultados (patrones del kill-test, en `evidencia/F2/`) + suites de los servicios tocados en verde + `scripts/verificar_contratos_limites.py` en verde.
 **Estado:** TODO
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F2.M1 | Eliminar el respaldo empresarial en `garantia` y `entregas`: los `CU23*Respaldo*`, `RespaldoPorHttp`, `CoberturaAplicable` (empresa), `ContingenciaDeCaja`, `PlanDeContingencia`, endpoints `/garantia/respaldo/*`, la ruta del gateway, los eventos `respaldo_*` y `cobertura_empresarial_*` y sus pruebas | Ningún símbolo, ruta ni evento de respaldo existe | `grep -rniE 'respaldo|cubiertoEmpresa|cobertura_empresarial'` sin resultados en `servicios/` y `plataforma/` | TODO |
-| F2.M2 | Eliminar el consumidor de asientos de respaldo y cobertura en `nucleo-financiero` y su configuración en `docker-compose.coolify.yml` (L1 RESPALDO-003, RS-04) | El consumidor no existe y el *topic* no se suscribe | `scripts/listar_topicos.py` sin `respaldo` | TODO |
-| F2.M3 | Esquema: migración que elimina las tablas `*_respaldo*`, `movimiento_reserva`, `plan_contingencia`, `fondeo_entrega.monto_cubierto_empresa`, R-GAR-08..13 y R-DES-03, y las cuentas 9.x de las semillas. Antes verifica que no haya asientos en esas cuentas en ningún entorno; si los hubiera, los cierra con contra-asiento | La base no tiene esas tablas ni cuentas; la verificación de deriva queda en verde | Salida de la migración + verificación de deriva (regla 97.2) + consulta de asientos 9.x en TEST antes de migrar | TODO |
-| F2.M4 | Contratos, pactos, clientes generados (`clientes/*`) y mocks (`packages/simulado`) sin respaldo, regenerados desde el OpenAPI | `cubiertoEmpresa` y `RespaldoApi` no existen | Regeneración + `yarn typecheck` + `flutter analyze` | TODO |
-| F2.M5 | Eliminar el aval entre participantes (`CU26EjecutarAval`, `aval_participante`, `referencia_personal.acepta_ser_avalista`, pruebas y textos) | No existe | `grep` + suites | TODO |
-| F2.M6 | Eliminar el organizador profesional: postulaciones, habilitación (básica y profesional), contrato, evaluación de desempeño, CU-90, rol `ORGANIZADOR` y sus pantallas de backoffice y app. El servicio `organizador` se reduce a lo que sobreviva (automatización) o se retira con ADR (regla 98.7) | No hay camino que exija ser organizador para crear un grupo | Prueba: un participante con KYC crea un grupo | TODO |
-| F2.M7 | Eliminar el comprobante manual y los canales manuales (`comprobante_manual`, `pago.es_manual`, `EFECTIVO_AL_ORGANIZADOR`, transferencia declarada, `REPORTADO_POR_USUARIO`, `EN_VERIFICACION`, la pantalla «declarar aporte» y `POST /aportes/obligaciones/{id}/pagos` declarado) | El único camino que cambia una cuota a cobrada es el webhook firmado o el débito de saldo (F3) | Prueba: el endpoint viejo devuelve 404 o 410 | TODO |
-| F2.M8 | Eliminar las aprobaciones ELIMINABLES: admisión humana, cuatro ojos de la entrega, ejecución y fondeo manual de la entrega, confirmación manual del desembolso, doble aprobación de retiros, cobro de comisión marcado a mano, retiro voluntario `PENDIENTE` sin aprobador, R-ORG-06 para entrega, cobro y cobertura. Se conservan, de forma real (F1.S2.M1): reembolsos, reversos, cierre de billetera, PEP, LFT, UIF, requerimientos y sanciones | El inventario de aprobaciones del consolidado §5 queda con cada fila resuelta | Tabla del §5 actualizada con el estado de cada fila | TODO |
-| F2.M9 | Eliminar la «cobertura del fondo» vieja (fondo mutual actual sin asiento, canal `FONDO_GARANTIA`, `monto_cubierto_garantia`, `politica_cobertura` vieja), que se reemplaza por el modelo A de F3 | No queda código del fondo viejo | `grep` + suites | TODO |
+### H2.S1 — Microtareas
+
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H2.S1.M1 | (F2.M1) Eliminar el respaldo empresarial en `garantia` y `entregas`: los `CU23*Respaldo*`, `RespaldoPorHttp`, `CoberturaAplicable` (empresa), `ContingenciaDeCaja`, `PlanDeContingencia`, endpoints `/garantia/respaldo/*`, la ruta del gateway, los eventos `respaldo_*` y `cobertura_empresarial_*` y sus pruebas | Ningún símbolo, ruta ni evento de respaldo existe | `grep -rniE 'respaldo | cubiertoEmpresa | cobertura_empresarial'` sin resultados en `servicios/` y `plataforma/` | — | TODO |
+| H2.S1.M2 | (F2.M2) Eliminar el consumidor de asientos de respaldo y cobertura en `nucleo-financiero` y su configuración en `docker-compose.coolify.yml` (L1 RESPALDO-003, RS-04) | El consumidor no existe y el *topic* no se suscribe | `scripts/listar_topicos.py` sin `respaldo` | — | TODO |
+| H2.S1.M3 | (F2.M3) Esquema: migración que elimina las tablas `*_respaldo*`, `movimiento_reserva`, `plan_contingencia`, `fondeo_entrega.monto_cubierto_empresa`, R-GAR-08..13 y R-DES-03, y las cuentas 9.x de las semillas. Antes verifica que no haya asientos en esas cuentas en ningún entorno; si los hubiera, los cierra con contra-asiento | La base no tiene esas tablas ni cuentas; la verificación de deriva queda en verde | Salida de la migración + verificación de deriva (regla 97.2) + consulta de asientos 9.x en TEST antes de migrar | — | TODO |
+| H2.S1.M4 | (F2.M4) Contratos, pactos, clientes generados (`clientes/*`) y mocks (`packages/simulado`) sin respaldo, regenerados desde el OpenAPI | `cubiertoEmpresa` y `RespaldoApi` no existen | Regeneración + `yarn typecheck` + `flutter analyze` | — | TODO |
+| H2.S1.M5 | (F2.M5) Eliminar el aval entre participantes (`CU26EjecutarAval`, `aval_participante`, `referencia_personal.acepta_ser_avalista`, pruebas y textos) | No existe | `grep` + suites | — | TODO |
+| H2.S1.M6 | (F2.M6) Eliminar el organizador profesional: postulaciones, habilitación (básica y profesional), contrato, evaluación de desempeño, CU-90, rol `ORGANIZADOR` y sus pantallas de backoffice y app. El servicio `organizador` se reduce a lo que sobreviva (automatización) o se retira con ADR (regla 98.7) | No hay camino que exija ser organizador para crear un grupo | Prueba: un participante con KYC crea un grupo | — | TODO |
+| H2.S1.M7 | (F2.M7) Eliminar el comprobante manual y los canales manuales (`comprobante_manual`, `pago.es_manual`, `EFECTIVO_AL_ORGANIZADOR`, transferencia declarada, `REPORTADO_POR_USUARIO`, `EN_VERIFICACION`, la pantalla «declarar aporte» y `POST /aportes/obligaciones/{id}/pagos` declarado) | El único camino que cambia una cuota a cobrada es el webhook firmado o el débito de saldo (F3) | Prueba: el endpoint viejo devuelve 404 o 410 | — | TODO |
+| H2.S1.M8 | (F2.M8) Eliminar las aprobaciones ELIMINABLES: admisión humana, cuatro ojos de la entrega, ejecución y fondeo manual de la entrega, confirmación manual del desembolso, doble aprobación de retiros, cobro de comisión marcado a mano, retiro voluntario `PENDIENTE` sin aprobador, R-ORG-06 para entrega, cobro y cobertura. Se conservan, de forma real (F1.S2.M1): reembolsos, reversos, cierre de billetera, PEP, LFT, UIF, requerimientos y sanciones | El inventario de aprobaciones del consolidado §5 queda con cada fila resuelta | Tabla del §5 actualizada con el estado de cada fila | — | TODO |
+| H2.S1.M9 | (F2.M9) Eliminar la «cobertura del fondo» vieja (fondo mutual actual sin asiento, canal `FONDO_GARANTIA`, `monto_cubierto_garantia`, `politica_cobertura` vieja), que se reemplaza por el modelo A de F3 | No queda código del fondo viejo | `grep` + suites | — | TODO |
 
 ---
 
@@ -132,30 +143,30 @@ El resto de los hallazgos de F1 (S2 a S4 de seguridad, dinero y trazabilidad) es
 
 Diseño: un puerto `Pasarela` con el adaptador real (cuando se contrate) y un doble declarado con firma HMAC real (regla 65). El webhook (`CU100RecibirWebhookPasarela`) verifica la firma **siempre**, también en desarrollo, y valida la ventana de tiempo, la orden existente y vigente, el monto y la moneda exactos y la idempotencia por id de evento de la pasarela. Si todo está bien, publica `aporte_cobrado` por outbox. `nucleo-financiero` lo asienta y lo aplica al pozo.
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F3.S1.M1 | Orden de cobro con QR, vencimiento y `clave_idempotencia` | Una orden vencida no acepta pagos | Pruebas de unidad e integración | TODO |
-| F3.S1.M2 | Webhook con firma verificada y los casos límite | Correcto: cobra una vez. Límite: el mismo evento dos veces cobra una sola vez; un evento al borde de la ventana se acepta. Inválido: firma mala, monto distinto, orden inexistente o vencida, todos rechazados y sin efecto | Prueba de los tres niveles contra el doble (regla 65) | TODO |
-| F3.S1.M3 | `aporte_cobrado` por outbox; consumidor idempotente en `nucleo-financiero`; compensación si no puede aplicarse; DLT configurado | El mensaje duplicado se aplica una vez; el fallo termina en compensación, no en silencio | Prueba de duplicado + prueba de caída de `nucleo-financiero` | TODO |
-| F3.S1.M4 | Pago de la cuota con saldo de billetera (recargado por QR) y pago automático opcional | Débito y crédito en un solo asiento, idempotente | Asientos pegados + prueba de doble envío | TODO |
-| F3.S1.M5 | El «confirmado» del pozo se lee del mayor, no de `monto_pagado` (L1 FLUJO-QR-003) | El recaudo coincide con el mayor | Consulta de cuadre pegada | TODO |
-| F3.S1.M6 | Pago que llega después del corte: se aplica a la deuda con el fondo (H3.S3) si la hay; si no, a la cuota pendiente | Nunca queda dinero sin aplicar | Prueba de pago tardío | TODO |
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H3.S1.M1 | (F3.S1.M1) Orden de cobro con QR, vencimiento y `clave_idempotencia` | Una orden vencida no acepta pagos | Pruebas de unidad e integración | — | TODO |
+| H3.S1.M2 | (F3.S1.M2) Webhook con firma verificada y los casos límite | Correcto: cobra una vez. Límite: el mismo evento dos veces cobra una sola vez; un evento al borde de la ventana se acepta. Inválido: firma mala, monto distinto, orden inexistente o vencida, todos rechazados y sin efecto | Prueba de los tres niveles contra el doble (regla 65) | — | TODO |
+| H3.S1.M3 | (F3.S1.M3) `aporte_cobrado` por outbox; consumidor idempotente en `nucleo-financiero`; compensación si no puede aplicarse; DLT configurado | El mensaje duplicado se aplica una vez; el fallo termina en compensación, no en silencio | Prueba de duplicado + prueba de caída de `nucleo-financiero` | — | TODO |
+| H3.S1.M4 | (F3.S1.M4) Pago de la cuota con saldo de billetera (recargado por QR) y pago automático opcional | Débito y crédito en un solo asiento, idempotente | Asientos pegados + prueba de doble envío | — | TODO |
+| H3.S1.M5 | (F3.S1.M5) El «confirmado» del pozo se lee del mayor, no de `monto_pagado` (L1 FLUJO-QR-003) | El recaudo coincide con el mayor | Consulta de cuadre pegada | — | TODO |
+| H3.S1.M6 | (F3.S1.M6) Pago que llega después del corte: se aplica a la deuda con el fondo (H3.S3) si la hay; si no, a la cuota pendiente | Nunca queda dinero sin aplicar | Prueba de pago tardío | — | TODO |
 
 ### H3.S2 — Entrega automática (servicio `entregas`)
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F3.S2.M1 | Máquina de estados de la entrega sin pasos humanos: pozo completo (cobrado más cubierto por el fondo) → orden de desembolso → enviada → acreditada por webhook firmado del proveedor | Ningún endpoint mueve la entrega de estado a mano | Prueba de saga | TODO |
-| F3.S2.M2 | Puerto `ProveedorDeDesembolso` + doble con firma real en tres niveles | Igual que F3.S1.M2, para el desembolso | Prueba de los tres niveles | TODO |
-| F3.S2.M3 | Desembolso solo a una cuenta verificada del beneficiario, con enfriamiento tras un cambio de cuenta (parámetro obligatorio) | Una cuenta cambiada dentro del enfriamiento bloquea el desembolso con un motivo visible | Prueba de integración | TODO |
-| F3.S2.M4 | Deducciones línea por línea; suma de deducciones ≤ bruto garantizada en la base | La entrega neta explica cada línea | Asientos pegados | TODO |
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H3.S2.M1 | (F3.S2.M1) Máquina de estados de la entrega sin pasos humanos: pozo completo (cobrado más cubierto por el fondo) → orden de desembolso → enviada → acreditada por webhook firmado del proveedor | Ningún endpoint mueve la entrega de estado a mano | Prueba de saga | — | TODO |
+| H3.S2.M2 | (F3.S2.M2) Puerto `ProveedorDeDesembolso` + doble con firma real en tres niveles | Igual que F3.S1.M2, para el desembolso | Prueba de los tres niveles | — | TODO |
+| H3.S2.M3 | (F3.S2.M3) Desembolso solo a una cuenta verificada del beneficiario, con enfriamiento tras un cambio de cuenta (parámetro obligatorio) | Una cuenta cambiada dentro del enfriamiento bloquea el desembolso con un motivo visible | Prueba de integración | — | TODO |
+| H3.S2.M4 | (F3.S2.M4) Deducciones línea por línea; suma de deducciones ≤ bruto garantizada en la base | La entrega neta explica cada línea | Asientos pegados | — | TODO |
 
 ### H3.S3 — Modelo A «Tu garantía vuelve» (servicio `garantia`)
 
 Diseño de cuentas, a validar con el contador antes de implementar (`DECISION_REQUIRED` sobre los nombres del plan de cuentas):
 
 | Hecho | Debe | Haber |
-|---|---|---|
+|---|---|---|---|---|---|
 | Aporte al fondo con la cuota | Caja custodia por liquidar | Fondo del grupo (pasivo con el participante) |
 | Cobertura de una cuota impaga | Fondo del grupo | Pozo del grupo |
 | Nace la deuda del moroso | Cuenta por cobrar al moroso (a favor del fondo) | Fondo del grupo: cobertura por recuperar |
@@ -163,62 +174,62 @@ Diseño de cuentas, a validar con el contador antes de implementar (`DECISION_RE
 | Devolución al cierre | Fondo del grupo | Caja custodia → desembolso a cada participante |
 | Incobrable al cierre | Fondo del grupo (reparto en partes iguales) | Cuenta por cobrar al moroso (castigo, que no borra la deuda) |
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F3.S3.M1 | Fondo del grupo en cuenta segregada, porcentaje parametrizado por nivel de puntualidad, saldo leído del mayor | Ningún asiento del fondo toca cuentas de la empresa | Asientos pegados | TODO |
-| F3.S3.M2 | Cobertura automática al vencer el plazo de gracia, idempotente por obligación, con límite igual al saldo del fondo verificado dentro de la transacción y bloqueo | Dos coberturas simultáneas de la misma obligación dejan un solo efecto; sin saldo, no se cubre y la entrega espera con el motivo visible | Prueba de concurrencia real | TODO |
-| F3.S3.M3 | Subrogación: el moroso queda debiéndole al fondo; lo que paga se imputa primero a esa deuda | La deuda existe y se ve | Prueba de integración | TODO |
-| F3.S3.M4 | Recargo por mora automático al vencer el plazo de gracia, anulable con contra-asiento si prospera el descargo, acreditado **al perjudicado** | El recargo nunca llega a cuentas de la empresa | Asientos pegados + prueba de reversa | TODO |
-| F3.S3.M8 | Residuo de redondeo en las devoluciones y en el reparto de lo incobrable: de a un centavo, empezando por el de mayor nivel de puntualidad, con desempate por el sorteo del grupo | La suma repartida es igual al total y nunca se pierde un centavo | Prueba con divisiones inexactas | TODO |
-| F3.S3.M5 | Cierre del ciclo: devolución a cada uno de su aporte menos su parte del incobrable, calculada desde el mayor; cada devolución es un desembolso con las reglas de F3.S2 | El fondo queda en cero y cuadra | Consulta de cuadre + asientos | TODO |
-| F3.S3.M6 | Métrica de solvencia del fondo por grupo, con alerta | Hay alerta cuando el saldo baja del umbral (parámetro) | Prueba de la alerta | TODO |
-| F3.S3.M7 | Opinión de Cumplimiento sobre el fondo segregado (captación) y sobre la cobertura con subrogación sin expediente | Respuesta escrita archivada | Documento en `evidencia/F3/` | DECISION_REQUIRED |
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H3.S3.M1 | (F3.S3.M1) Fondo del grupo en cuenta segregada, porcentaje parametrizado por nivel de puntualidad, saldo leído del mayor | Ningún asiento del fondo toca cuentas de la empresa | Asientos pegados | — | TODO |
+| H3.S3.M2 | (F3.S3.M2) Cobertura automática al vencer el plazo de gracia, idempotente por obligación, con límite igual al saldo del fondo verificado dentro de la transacción y bloqueo | Dos coberturas simultáneas de la misma obligación dejan un solo efecto; sin saldo, no se cubre y la entrega espera con el motivo visible | Prueba de concurrencia real | — | TODO |
+| H3.S3.M3 | (F3.S3.M3) Subrogación: el moroso queda debiéndole al fondo; lo que paga se imputa primero a esa deuda | La deuda existe y se ve | Prueba de integración | — | TODO |
+| H3.S3.M4 | (F3.S3.M4) Recargo por mora automático al vencer el plazo de gracia, anulable con contra-asiento si prospera el descargo, acreditado **al perjudicado** | El recargo nunca llega a cuentas de la empresa | Asientos pegados + prueba de reversa | — | TODO |
+| H3.S3.M5 | (F3.S3.M8) Residuo de redondeo en las devoluciones y en el reparto de lo incobrable: de a un centavo, empezando por el de mayor nivel de puntualidad, con desempate por el sorteo del grupo | La suma repartida es igual al total y nunca se pierde un centavo | Prueba con divisiones inexactas | — | TODO |
+| H3.S3.M6 | (F3.S3.M5) Cierre del ciclo: devolución a cada uno de su aporte menos su parte del incobrable, calculada desde el mayor; cada devolución es un desembolso con las reglas de F3.S2 | El fondo queda en cero y cuadra | Consulta de cuadre + asientos | — | TODO |
+| H3.S3.M7 | (F3.S3.M6) Métrica de solvencia del fondo por grupo, con alerta | Hay alerta cuando el saldo baja del umbral (parámetro) | Prueba de la alerta | — | TODO |
+| H3.S3.M8 | (F3.S3.M7) Opinión de Cumplimiento sobre el fondo segregado (captación) y sobre la cobertura con subrogación sin expediente | Respuesta escrita archivada | Documento en `evidencia/F3/` | DECISION_REQUIRED (estado original, decisión de negocio pendiente) | BLOQUEADO |
 
 ### H3.S4 — Grupos: invitación, inicio y sorteo automáticos (servicio `grupos`)
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F3.S4.M1 | Ingreso solo por enlace de invitación de un miembro, con token de propósito único y vencimiento; requisitos verificados en el servidor (KYC aprobado, reglamento aceptado en su versión exacta, sin deudas vivas) | Sin invitación válida no se entra; con requisitos incompletos, 422 con el motivo | Pruebas de API, incluido el token reutilizado | TODO |
-| F3.S4.M2 | Trabajo programado (ShedLock, timeout y reintento) que inicia el grupo al completarse los cupos | El grupo arranca sin intervención humana | Prueba de integración del trabajo | TODO |
-| F3.S4.M3 | Sorteo con compromiso y revelación; orden por nivel de puntualidad (el nivel más alto elige primero; dentro del mismo nivel, sorteo); lista congelada; herramienta de verificación pública | Cualquier participante recalcula el orden y le da igual | Salida de la herramienta (skill `rosca-group-lifecycle` §3) | TODO |
-| F3.S4.M4 | Retiro voluntario: quien no cobró recupera lo aportado (cuotas y fondo) al cierre del ciclo; quien ya cobró no se retira sin resolver su deuda | No queda en `PENDIENTE` para siempre | Prueba | TODO |
-| F3.S4.M5 | Votaciones del grupo, solo para el reemplazo por invitación (el entrante toma el cupo con su turno y sus obligaciones) y la disolución (liquidación desde el mayor); quórum según el reglamento aceptado; nunca se aprueba por silencio | Sin quórum no se aprueba; el reemplazo no mueve el calendario | Prueba | TODO |
-| F3.S4.M6 | Eliminar la subasta y la cesión de turno, la permuta y la condonación por voto | No existen | `grep` + suites | TODO |
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H3.S4.M1 | (F3.S4.M1) Ingreso solo por enlace de invitación de un miembro, con token de propósito único y vencimiento; requisitos verificados en el servidor (KYC aprobado, reglamento aceptado en su versión exacta, sin deudas vivas) | Sin invitación válida no se entra; con requisitos incompletos, 422 con el motivo | Pruebas de API, incluido el token reutilizado | — | TODO |
+| H3.S4.M2 | (F3.S4.M2) Trabajo programado (ShedLock, timeout y reintento) que inicia el grupo al completarse los cupos | El grupo arranca sin intervención humana | Prueba de integración del trabajo | — | TODO |
+| H3.S4.M3 | (F3.S4.M3) Sorteo con compromiso y revelación; orden por nivel de puntualidad (el nivel más alto elige primero; dentro del mismo nivel, sorteo); lista congelada; herramienta de verificación pública | Cualquier participante recalcula el orden y le da igual | Salida de la herramienta (skill `rosca-group-lifecycle` §3) | — | TODO |
+| H3.S4.M4 | (F3.S4.M4) Retiro voluntario: quien no cobró recupera lo aportado (cuotas y fondo) al cierre del ciclo; quien ya cobró no se retira sin resolver su deuda | No queda en `PENDIENTE` para siempre | Prueba | — | TODO |
+| H3.S4.M5 | (F3.S4.M5) Votaciones del grupo, solo para el reemplazo por invitación (el entrante toma el cupo con su turno y sus obligaciones) y la disolución (liquidación desde el mayor); quórum según el reglamento aceptado; nunca se aprueba por silencio | Sin quórum no se aprueba; el reemplazo no mueve el calendario | Prueba | — | TODO |
+| H3.S4.M6 | (F3.S4.M6) Eliminar la subasta y la cesión de turno, la permuta y la condonación por voto | No existen | `grep` + suites | — | TODO |
 
 ### H3.S5 — Identidad y cumplimiento
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F3.S5.M1 | Puerto `VerificadorDeIdentidad` (proveedor automático, sin contratar todavía: doble en tres niveles); solo las excepciones y los PEP van a la bandeja de Cumplimiento; la app deja de consultar cada 30 s y escucha el estado | Un KYC claro se aprueba sin persona; uno dudoso va a la bandeja | Prueba de los tres niveles | TODO |
-| F3.S5.M2 | Retiros automáticos con controles: segundo factor, cuenta verificada, enfriamiento, monitoreo UIF; solo las alertas van a Cumplimiento; ADR-049 reemplazado | Un retiro normal sale sin persona; uno con alerta queda retenido con su motivo | Prueba de integración + prueba de alerta | TODO |
-| F3.S5.M3 | Detección UIF disparada de verdad (hoy los reportes salen en cero), consumidores de los eventos de cumplimiento, bloqueo por autoridad efectivo (L4 FLUJO-FALTANTE-117, 118, 123) | Un caso sintético genera alerta, caso y reporte | E2E de cumplimiento | TODO |
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H3.S5.M1 | (F3.S5.M1) Puerto `VerificadorDeIdentidad` (proveedor automático, sin contratar todavía: doble en tres niveles); solo las excepciones y los PEP van a la bandeja de Cumplimiento; la app deja de consultar cada 30 s y escucha el estado | Un KYC claro se aprueba sin persona; uno dudoso va a la bandeja | Prueba de los tres niveles | — | TODO |
+| H3.S5.M2 | (F3.S5.M2) Retiros automáticos con controles: segundo factor, cuenta verificada, enfriamiento, monitoreo UIF; solo las alertas van a Cumplimiento; ADR-049 reemplazado | Un retiro normal sale sin persona; uno con alerta queda retenido con su motivo | Prueba de integración + prueba de alerta | — | TODO |
+| H3.S5.M3 | (F3.S5.M3) Detección UIF disparada de verdad (hoy los reportes salen en cero), consumidores de los eventos de cumplimiento, bloqueo por autoridad efectivo (L4 FLUJO-FALTANTE-117, 118, 123) | Un caso sintético genera alerta, caso y reporte | E2E de cumplimiento | — | TODO |
 
 ### H3.S6 — Debido proceso
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F3.S6.M1 | El sistema declara el incumplimiento al vencer el plazo de gracia y abre un expediente con plazo de descargo (parámetro) | No se baja la reputación ni se sanciona antes de que el expediente quede `FIRME` | Prueba con reloj controlado | TODO |
-| F3.S6.M2 | Soporte o Riesgos resuelve el descargo; la apelación la resuelve otra persona (cuatro ojos reales, F1.S2.M1); el reclamo abierto suspende los efectos | Quien resolvió no puede resolver la apelación | Prueba de autorización negativa | TODO |
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H3.S6.M1 | (F3.S6.M1) El sistema declara el incumplimiento al vencer el plazo de gracia y abre un expediente con plazo de descargo (parámetro) | No se baja la reputación ni se sanciona antes de que el expediente quede `FIRME` | Prueba con reloj controlado | — | TODO |
+| H3.S6.M2 | (F3.S6.M2) Soporte o Riesgos resuelve el descargo; la apelación la resuelve otra persona (cuatro ojos reales, F1.S2.M1); el reclamo abierto suspende los efectos | Quien resolvió no puede resolver la apelación | Prueba de autorización negativa | — | TODO |
 
 ### H3.S7 — Calificación y gamificación (servicio `transparencia`, pieza D)
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F3.S7.M1 | La calificación se calcula solo con hechos: pagos confirmados por QR y su fecha, ciclos completos, expedientes firmes. Sin calificaciones entre personas. Se puede reclamar un error | Dos personas con los mismos hechos tienen la misma calificación | Pruebas de unidad del cálculo | TODO |
-| F3.S7.M2 | Niveles con beneficios concretos (porcentaje menor de aporte al fondo, prioridad de turno); los nombres y umbrales son parámetros | Subir de nivel cambia el porcentaje del fondo en el ciclo siguiente | Prueba | TODO |
-| F3.S7.M3 | Rachas (recuperables por debido proceso), insignias y logro de grupo «Grupo perfecto» (el fondo se devuelve antes y suben todos) | El logro se otorga una vez por ciclo y es idempotente | Prueba | TODO |
-| F3.S7.M4 | Pantallas de nivel, racha y avance del grupo («8 de 10 pagaron») con los cuatro estados, WCAG 2.2 AA, movimiento reducido y modo claro y oscuro; quién falta se ve según el reglamento aceptado | Capturas en 3 *viewports* y 2 temas | Prueba visual (regla 95.7) | TODO |
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H3.S7.M1 | (F3.S7.M1) La calificación se calcula solo con hechos: pagos confirmados por QR y su fecha, ciclos completos, expedientes firmes. Sin calificaciones entre personas. Se puede reclamar un error | Dos personas con los mismos hechos tienen la misma calificación | Pruebas de unidad del cálculo | — | TODO |
+| H3.S7.M2 | (F3.S7.M2) Niveles con beneficios concretos (porcentaje menor de aporte al fondo, prioridad de turno); los nombres y umbrales son parámetros | Subir de nivel cambia el porcentaje del fondo en el ciclo siguiente | Prueba | — | TODO |
+| H3.S7.M3 | (F3.S7.M3) Rachas (recuperables por debido proceso), insignias y logro de grupo «Grupo perfecto» (el fondo se devuelve antes y suben todos) | El logro se otorga una vez por ciclo y es idempotente | Prueba | — | TODO |
+| H3.S7.M4 | (F3.S7.M4) Pantallas de nivel, racha y avance del grupo («8 de 10 pagaron») con los cuatro estados, WCAG 2.2 AA, movimiento reducido y modo claro y oscuro; quién falta se ve según el reglamento aceptado | Capturas en 3 *viewports* y 2 temas | Prueba visual (regla 95.7) | — | TODO |
 
 ### H3.S8 — Textos y parámetros
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F3.S8.M1 | Textos nuevos de la web pública, el FAQ, el JSON-LD, el tour de la app, los errores y las plantillas: sin «el fondo cubre la entrega» ni «una persona revisa tu ingreso»; explican el modelo A + D. Los redacta Claude y los aprueba Pablo | Pablo aprueba cada texto | `grep` de frases prohibidas sin resultados + aprobación registrada | TODO |
-| F3.S8.M2 | Registro central de parámetros financieros, **editable desde el backoffice**: versionado y con fecha de vigencia, con bitácora de quién cambió qué. Ningún parámetro queda fijo en el código ni en un `.yml`. Mientras no esté cargado, la operación que lo usa falla con un error explícito | Un parámetro sin cargar bloquea la operación y nombra lo que falta; un cambio queda auditado | Prueba de integración + prueba de autorización negativa sobre la pantalla | TODO |
-| F3.S8.M5 | Comisión: porcentaje único sobre la cuota, cobrado en el mismo QR como línea aparte; nunca sale del pozo; sin descuentos ni exenciones | La línea de comisión se ve y se asienta aparte | Asientos pegados | TODO |
-| F3.S8.M6 | Los parámetros se congelan al iniciar cada grupo; un cambio rige solo para grupos nuevos y necesita dos personas distintas (quien propone ≠ quien aprueba, ambas del token) | Un grupo en curso no cambia | Prueba de integración + autorización negativa | TODO |
-| F3.S8.M4 | Pantalla de parámetros en el backoffice: los cuatro estados, formulario con error por campo, historial de versiones y vista de «qué grupos afecta» | Capturas en 3 *viewports* y 2 temas | Prueba visual + E2E | TODO |
-| F3.S8.M3 | Pablo y Cumplimiento fijan los valores de los parámetros, con procedencia registrada | Valores con fuente y fecha | Documento firmado | DECISION_REQUIRED |
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H3.S8.M1 | (F3.S8.M1) Textos nuevos de la web pública, el FAQ, el JSON-LD, el tour de la app, los errores y las plantillas: sin «el fondo cubre la entrega» ni «una persona revisa tu ingreso»; explican el modelo A + D. Los redacta Claude y los aprueba Pablo | Pablo aprueba cada texto | `grep` de frases prohibidas sin resultados + aprobación registrada | — | TODO |
+| H3.S8.M2 | (F3.S8.M2) Registro central de parámetros financieros, **editable desde el backoffice**: versionado y con fecha de vigencia, con bitácora de quién cambió qué. Ningún parámetro queda fijo en el código ni en un `.yml`. Mientras no esté cargado, la operación que lo usa falla con un error explícito | Un parámetro sin cargar bloquea la operación y nombra lo que falta; un cambio queda auditado | Prueba de integración + prueba de autorización negativa sobre la pantalla | — | TODO |
+| H3.S8.M3 | (F3.S8.M5) Comisión: porcentaje único sobre la cuota, cobrado en el mismo QR como línea aparte; nunca sale del pozo; sin descuentos ni exenciones | La línea de comisión se ve y se asienta aparte | Asientos pegados | — | TODO |
+| H3.S8.M4 | (F3.S8.M6) Los parámetros se congelan al iniciar cada grupo; un cambio rige solo para grupos nuevos y necesita dos personas distintas (quien propone ≠ quien aprueba, ambas del token) | Un grupo en curso no cambia | Prueba de integración + autorización negativa | — | TODO |
+| H3.S8.M5 | (F3.S8.M4) Pantalla de parámetros en el backoffice: los cuatro estados, formulario con error por campo, historial de versiones y vista de «qué grupos afecta» | Capturas en 3 *viewports* y 2 temas | Prueba visual + E2E | — | TODO |
+| H3.S8.M6 | (F3.S8.M3) Pablo y Cumplimiento fijan los valores de los parámetros, con procedencia registrada | Valores con fuente y fecha | Documento firmado | DECISION_REQUIRED (estado original, decisión de negocio pendiente) | BLOQUEADO |
 
 ---
 
@@ -249,13 +260,15 @@ Contenido, agrupado por clase:
 
 **Ya, en paralelo a F1–F3:** el diseño (ADR-057, contrato tipo con comercios, pantallas). **Condición para empezar el código:** la opinión legal sobre la clasificación ante ASFI y la garantía sobre bienes, y al menos un comercio firmado. Sin esas dos, la fase queda en `DECISION_REQUIRED`.
 
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F5.M1 | Comercio verificado: alta de la empresa (KYB), cuenta verificada, contrato con descuento y precio congelado durante el ciclo | Un comercio sin verificar no aparece | Prueba | DECISION_REQUIRED |
-| F5.M2 | Grupo con meta asociada a un producto del catálogo curado (3 a 5 comercios, 1 o 2 categorías) | El precio queda congelado al crear el grupo | Prueba | DECISION_REQUIRED |
-| F5.M3 | El pozo pasa a ser «saldo de compra»: canje con QR que escanea el comercio al entregar el producto, y la app le paga en ese momento; la opción de efectivo existe siempre | Si el comercio no entrega, no cobra | E2E | DECISION_REQUIRED |
-| F5.M4 | Turno temprano para personas sin historial solo pagando cuotas por adelantado | Baja la exposición sin cobrar interés | Prueba | DECISION_REQUIRED |
-| F5.M5 | Comisión al comercio por venta | Nunca se cobra al ahorrista | Asientos pegados | DECISION_REQUIRED |
+### H5.S1 — Microtareas
+
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H5.S1.M1 | (F5.M1) Comercio verificado: alta de la empresa (KYB), cuenta verificada, contrato con descuento y precio congelado durante el ciclo | Un comercio sin verificar no aparece | Prueba | DECISION_REQUIRED (estado original, decisión de negocio pendiente) | BLOQUEADO |
+| H5.S1.M2 | (F5.M2) Grupo con meta asociada a un producto del catálogo curado (3 a 5 comercios, 1 o 2 categorías) | El precio queda congelado al crear el grupo | Prueba | DECISION_REQUIRED (estado original, decisión de negocio pendiente) | BLOQUEADO |
+| H5.S1.M3 | (F5.M3) El pozo pasa a ser «saldo de compra»: canje con QR que escanea el comercio al entregar el producto, y la app le paga en ese momento; la opción de efectivo existe siempre | Si el comercio no entrega, no cobra | E2E | DECISION_REQUIRED (estado original, decisión de negocio pendiente) | BLOQUEADO |
+| H5.S1.M4 | (F5.M4) Turno temprano para personas sin historial solo pagando cuotas por adelantado | Baja la exposición sin cobrar interés | Prueba | DECISION_REQUIRED (estado original, decisión de negocio pendiente) | BLOQUEADO |
+| H5.S1.M5 | (F5.M5) Comisión al comercio por venta | Nunca se cobra al ahorrista | Asientos pegados | DECISION_REQUIRED (estado original, decisión de negocio pendiente) | BLOQUEADO |
 
 ## Criterio para pedir la habilitación de producción (entrada al dossier H15)
 

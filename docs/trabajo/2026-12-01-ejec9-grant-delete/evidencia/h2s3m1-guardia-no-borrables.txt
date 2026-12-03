@@ -1,0 +1,15 @@
+# H2.S3.M1 (R9-03) — guardia con NO_BORRABLES: cada tabla protegida, parcheada en memoria dentro de BORRABLES
+$ BORRABLES.update({"beneficiario_final": ("cumplimiento","x","y")})
+abortó: BORRABLES: beneficiario_final no se borra nunca (declaración de debida diligencia: R-AUD-08 (Ley 393, 10 años); se rediseña con vigencia)
+$ BORRABLES.update({"declaracion_pep": ("cumplimiento","x","y")})
+abortó: BORRABLES: declaracion_pep no se borra nunca (declaración de debida diligencia: R-AUD-08)
+$ BORRABLES.update({"factor_mfa": ("identidad","x","y")})
+abortó: BORRABLES: factor_mfa no se borra nunca (factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código))
+$ BORRABLES.update({"puntaje_reputacion": ("transparencia","x","y")})
+abortó: BORRABLES: puntaje_reputacion no se borra nunca (R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro)
+$ BORRABLES.update({"componente_score": ("transparencia","x","y")})
+abortó: BORRABLES: componente_score no se borra nunca (desglose del puntaje: única copia de las mediciones del cálculo (CU-71))
+$ BORRABLES.update({"snapshot_reputacion": ("transparencia","x","y")})
+abortó: BORRABLES: snapshot_reputacion es append-only (regla 91.1.3): no se le da DELETE
+$ NO_BORRABLES con una tabla inexistente
+abortó: NO_BORRABLES: no_existe no existe en el modelo

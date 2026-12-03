@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:identidad:integrationTest   # dev da44e755, superusuario (línea base)
+clases=59 tests=310 failures=0 errors=0 skipped=0
+
+$ ./gradlew :servicios:identidad:spotlessApply :servicios:identidad:integrationTest   # con TransaccionesDePrueba, SIN -Paportaya.pruebas.rol
+EXIT=0
+clases=59 tests=310 failures=0 errors=0 skipped=0

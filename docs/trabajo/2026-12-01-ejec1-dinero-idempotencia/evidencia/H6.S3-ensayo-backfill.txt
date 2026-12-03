@@ -1,0 +1,55 @@
+$ psql -d resembrar -f evidencia/H6.S3-ensayo-backfill.sql
+          conname           | convalidated 
+----------------------------+--------------
+ ck_deduccion_entrega_clave | f
+ ck_movimiento_fondo_clave  | f
+(2 rows)
+
+psql:docs/trabajo/2026-12-01-ejec1-dinero-idempotencia/evidencia/H6.S3-ensayo-backfill.sql:6: ERROR:  check constraint "ck_deduccion_entrega_clave" of relation "deduccion_entrega" is violated by some row
+BEGIN
+UPDATE 1
+ALTER TABLE
+          conname           | convalidated 
+----------------------------+--------------
+ ck_deduccion_entrega_clave | t
+(1 row)
+
+COMMIT
+BEGIN
+psql:docs/trabajo/2026-12-01-ejec1-dinero-idempotencia/evidencia/H6.S3-ensayo-backfill.sql:15: ERROR:  R-AUD-01: movimiento_fondo es append-only; corrija con el movimiento inverso
+ROLLBACK
+
+$ psql -d resembrar -f sql/aplicar.sql   # re-aplicar la rama despues de validar
+exit=0
+          conname           | convalidated 
+----------------------------+--------------
+ ck_deduccion_entrega_clave | f
+(1 row)
+
+
+## Con el CHECK escrito como "agregar solo si no existe" (Restricciones.md -> extraer_sql.py)
+$ psql -d resembrar -f sql/aplicar.sql
+exit=0
+$ VALIDATE de deduccion_entrega (filas viejas ya migradas arriba) y re-aplicar la rama dos veces
+validate exit=0
+aplicar 1a exit=0
+aplicar 2a exit=0
+           conname            | convalidated 
+------------------------------+--------------
+ ck_abono_recuperacion_clave  | f
+ ck_deduccion_entrega_clave   | t
+ ck_devolucion_comision_clave | f
+ ck_movimiento_fondo_clave    | f
+(4 rows)
+
+$ base NUEVA: los cuatro CHECK se crean (NOT VALID)
+NOTICE:  database "limpia" does not exist, skipping
+aplicar limpia exit=0
+           conname            | convalidated 
+------------------------------+--------------
+ ck_abono_recuperacion_clave  | f
+ ck_deduccion_entrega_clave   | f
+ ck_devolucion_comision_clave | f
+ ck_movimiento_fondo_clave    | f
+(4 rows)
+

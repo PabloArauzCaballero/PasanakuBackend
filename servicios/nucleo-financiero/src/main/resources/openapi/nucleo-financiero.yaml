@@ -34,7 +34,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 1.5.0
+  version: 1.6.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -48,6 +48,12 @@ info:
 
     1.2.0 (2026-11-21) · F1.L1.M10: nueva `levantarBloqueoPorAutoridad` (aditiva). El registro del bloqueo
     pasa a exigir BLOQUEO_AUTORIDAD_REGISTRAR en vez de DATOS_SENSIBLES_LEER (permiso propio de la accion).
+
+
+    1.6.0 (2026-12-01) · EJEC-7 (UX-P-02, regla 91.1.2): `CierreDiarioEnLista` y `ReversoEnLista` suman
+    `moneda` al lado de sus importes (ADITIVO: no se quita ni renombra nada). La del reverso sale de la
+    transaccion original del mayor; la del cierre, del recaudo que informo aportes al cerrar (null en los
+    cierres anteriores a esta version y en un dia sin recaudo). No se supone BOB.
 
 servers:
   - url: /api/v1
@@ -963,7 +969,7 @@ paths:
       operationId: listarCierresDiarios             # CU-51 (backoffice carril A · H8)
       summary: Cierres diarios, del mas reciente al mas antiguo
       description: >-
-        Recaudado, conciliado, excepciones y si el dia cerro cuadrado. Los importes son cadena SIN moneda: cierre_diario no la modela (ambiguedad A-7). Cursor (fecha, id) descendente. Exige AUDITORIA_LEER.
+        Recaudado, conciliado, excepciones y si el dia cerro cuadrado. Los importes son cadena decimal y su moneda viaja en `moneda` (la del recaudo del dia, guardada al cerrar; null si el cierre es anterior a 1.6.0 o el dia no tuvo recaudo: «moneda no registrada», nunca BOB supuesto). Cursor (fecha, id) descendente. Exige AUDITORIA_LEER.
       parameters:
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
         - { name: antesDe, in: query, required: false, schema: { type: string, format: date } }
@@ -1020,7 +1026,7 @@ paths:
       operationId: listarReversos             # CU-14 (backoffice carril A · H8)
       summary: Reversos de transacciones, del mas reciente al mas antiguo
       description: >-
-        Para Tesoreria y Auditoria: tipo, estado, quien autorizo y monto (cadena SIN moneda: reverso_transaccion no la modela, A-7). Sin estados devuelve todos. Cursor (solicitadaEn, id) descendente. Exige AUDITORIA_LEER.
+        Para Tesoreria y Auditoria: tipo, estado, quien autorizo y monto (cadena decimal) con su `moneda`, la de la transaccion original del mayor. Sin estados devuelve todos. Cursor (solicitadaEn, id) descendente. Exige AUDITORIA_LEER.
       parameters:
         - name: estados
           in: query
@@ -1158,7 +1164,7 @@ paths:
   #   AP-CU51-03 ASIENTOS_SIN_CONFIRMAR · queda un asiento en BORRADOR con esa fecha
   #   AP-CU51-05 FILTRO_DE_LISTADO_INVALIDO · cursor a medias en el listado de cierres
   #   AP-CU51-06 DIA_NO_TERMINADO       · se pide cerrar hoy o un dia futuro (zona America/La_Paz)
-  #   AP-CU51-07 MONEDAS_MEZCLADAS      · el recaudo del dia trae mas de una moneda; cierre_diario no la modela
+  #   AP-CU51-07 MONEDAS_MEZCLADAS      · el recaudo del dia trae mas de una moneda; cierre_diario guarda UNA
   #   AP-CU51-08 RECAUDO_NO_DISPONIBLE  · aportes no informo el recaudo: no se cierra a ciegas
   #   AP-CU51-04 DIA_YA_CERRADO         · reintento sobre un dia ya cerrado
 
@@ -1434,13 +1440,20 @@ components:
     CierreDiarioEnLista:
       type: object
       additionalProperties: false
-      required: [cierreId, fecha, totalRecaudado, totalConciliado, totalExcepciones, cantidadPagos, cuadrado, cerradoPor, cerradoEn]
+      required: [cierreId, fecha, totalRecaudado, totalConciliado, totalExcepciones, moneda, cantidadPagos, cuadrado, cerradoPor, cerradoEn]
       properties:
         cierreId: { type: string, format: uuid }
         fecha: { type: string, format: date }
-        totalRecaudado: { type: string, pattern: '^-?\d+\.\d{2}$', description: Sin moneda (A-7). }
-        totalConciliado: { type: string, pattern: '^-?\d+\.\d{2}$' }
-        totalExcepciones: { type: string, pattern: '^-?\d+\.\d{2}$' }
+        totalRecaudado: { type: string, pattern: '^-?\d+\.\d{2}$', description: En la moneda de `moneda`. }
+        totalConciliado: { type: string, pattern: '^-?\d+\.\d{2}$', description: En la moneda de `moneda`. }
+        totalExcepciones: { type: string, pattern: '^-?\d+\.\d{2}$', description: En la moneda de `moneda`. }
+        moneda:
+          type: [string, 'null']
+          enum: [BOB, USD, null]
+          description: >-
+            1.6.0 · ISO-4217 de los tres totales: la del recaudo del dia que informo aportes al cerrar. null cuando
+            el cierre es anterior a 1.6.0 (cierre_diario no la guardaba) o el dia no tuvo recaudo: la UI muestra
+            «moneda no registrada» y no supone BOB.
         cantidadPagos: { type: integer }
         cuadrado: { type: boolean }
         cerradoPor: { type: string, format: uuid }
@@ -1457,7 +1470,7 @@ components:
     ReversoEnLista:
       type: object
       additionalProperties: false
-      required: [reversoId, transaccionOriginalId, autorizadaPor, tipo, motivo, montoReversado, estado, solicitadaEn]
+      required: [reversoId, transaccionOriginalId, autorizadaPor, tipo, motivo, montoReversado, moneda, estado, solicitadaEn]
       properties:
         reversoId: { type: string, format: uuid }
         transaccionOriginalId: { type: string, format: uuid }
@@ -1465,7 +1478,11 @@ components:
         autorizadaPor: { type: string, format: uuid }
         tipo: { type: string, enum: [ANULACION, CONTRACARGO, ERROR_OPERATIVO, ORDEN_AUTORIDAD] }
         motivo: { type: string }
-        montoReversado: { type: string, pattern: '^-?\d+\.\d{2}$', description: Sin moneda (A-7). }
+        montoReversado: { type: string, pattern: '^-?\d+\.\d{2}$', description: En la moneda de `moneda`. }
+        moneda:
+          type: string
+          enum: [BOB, USD]
+          description: 1.6.0 · ISO-4217 del monto, la de la transaccion original del mayor (transaccion_billetera.moneda).
         estado: { type: string, enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO] }
         solicitadaEn: { type: string, format: date-time }
         ejecutadaEn: { type: [string, 'null'], format: date-time }

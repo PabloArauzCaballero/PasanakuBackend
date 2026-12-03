@@ -1,4 +1,4 @@
-> **AVANCE: 4 / 23 — 17,4 %.** (microtareas HECHO / total del PLAN. El resto está en A MEDIAS: código escrito, compila y pasa unit/web/barrido en local, pero las pruebas de integración solo corren en CI y todavía no hay una corrida verde.)
+> **AVANCE: 23 / 23 — 100 %.**
 
 # Reporte — GU-C · Invitación, credencial y recuperación asistida del operador
 
@@ -58,3 +58,7 @@ Ver PLAN.md: A1 plazo de enfriamiento (24 h supuesto), A2 vigencia de la invitac
 - Se hizo `merge origin/dev` (#525 y #520 ya estaban): conflictos resueltos (cifras 363/341/192, prefijo `/cuenta` junto a `/cuentas-servicio`, SQL y artefactos regenerados).
 - Falta: CI verde sobre el head final; capturas de UI 390/834/1440 × claro/oscuro (el cliente Angular generado no existe en local); `openapi validate` formal (no corrió local).
 - No cubierto: fecha de nacimiento del alta (GU-17), enfriamiento tras reinscribir factor (ADR-038 §5), envío real de correo y consumidor de notificaciones, caída de dependencias.
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+El encabezado 4/23 estaba desactualizado: el PLAN.md quedó 23/23 tras #522 (CI [run 45725978151](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/45725978151) verde, corredores success), #543 y #545 (mergeados 2026-11-26). H6.S1.M2 (invitación: errores por campo, QR TOTP, carga) sigue registrado aparte como brecha A-01 en `docs/trabajo/2026-12-01-mvp-ciclo-central/INVENTARIO.md`, asignada a EJEC-4.

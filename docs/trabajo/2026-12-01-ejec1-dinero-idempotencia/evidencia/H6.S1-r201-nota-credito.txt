@@ -1,0 +1,48 @@
+# H6.S1 · REV1-R2-01 · CU-33 con svc_tarifas y app.rol = RESPONSABLE_RIESGOS (unico rol con REVERSO_AUTORIZAR en las semillas)
+## ROJO con 8f47afcd (factura leida con el contexto del operador -> RLS la oculta)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:tarifas:integrationTest --tests "*CU33RolRealTest*"
+82:BUILD FAILED in 57s
+84:exit=1
+FAIL  CU33RolRealTest :: rls: ... emite su nota de credito ...  -> Expecting actual not to be null (notaCreditoId)
+FAIL  CU33RolRealTest :: rechaza devolver una comision sin factura (AP-CU33-03) ...  -> Expecting code to raise a throwable
+REV1-R2-01 facturado: notaCreditoId=null devoluciones=1 notas=0
+
+## VERDE: facturaDe como sistema acotado al devengo; sin factura -> AP-CU33-03 sin escribir
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:tarifas:integrationTest --tests "*CU33*" :servicios:tarifas:webTest --tests "*ComisionesControllerWebTest*" --continue
+60:BUILD SUCCESSFUL in 30s
+63:exit=0
+PASS  CU33IdempotenciaTest :: reintento: la misma clave sobre OTRO devengo no es un reintento, es otra devolucion (R-TAR-18)  (1.424s)
+PASS  CU33IdempotenciaTest :: rechaza una devolucion sin clave de idempotencia antes de abrir nada (R1-02)  (0.264s)
+PASS  CU33IdempotenciaTest :: rechaza la misma clave con otro motivo, forma, detalle o reclamo (AP-CU33-01, R1-05): no es el mismo pedido  (0.343s)
+PASS  CU33IdempotenciaTest :: rechaza la misma clave con otro monto o con otra persona (AP-CU33-01): no es un reintento y no crea nada  (0.33s)
+PASS  CU33IdempotenciaTest :: reintento: la devolucion TOTAL reintentada sigue siendo total y no choca con el tope de lo cobrado  (0.349s)
+PASS  CU33IdempotenciaTest :: concurrencia: ocho envios simultaneos con la misma clave dejan una sola devolucion y un solo id  (0.388s)
+PASS  CU33IdempotenciaTest :: reintento en serie: la misma clave dos veces devuelve el mismo devolucionId, una fila, una nota y un evento  (0.294s)
+PASS  CU33RechazosTest :: rechaza por R-AUD-01  (0.293s)
+PASS  CU33RechazosTest :: rechaza por R-AUD-06  (0.288s)
+PASS  CU33RechazosTest :: rechaza por R-CON-04  (0.281s)
+PASS  CU33RechazosTest :: rechaza por R-SEG-04  (0.271s)
+PASS  CU33RechazosTest :: rechaza por R-TAR-10  (0.236s)
+PASS  CU33RechazosTest :: rechaza por R-TAR-11  (0.233s)
+PASS  CU33RolRealTest :: rechaza devolver una comision sin factura (AP-CU33-03): nunca sale la plata sin el papel, y no se escribe nada (REV1-R2-01)  (0.224s)
+PASS  CU33RolRealTest :: rls: con svc_tarifas y RESPONSABLE_RIESGOS la devolucion de una comision facturada emite su nota de credito en la misma transaccion (REV1-R2-01, R-TAR-10)  (0.261s)
+PASS  CU33Test :: concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto  (0.244s)
+PASS  CU33Test :: cuadre: la suma de debitos iguala la de creditos, al centavo  (0.304s)
+PASS  CU33Test :: compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado  (0.244s)
+PASS  CU33Test :: Dado un devengo cobrado por Bs 18 · Cuando se devuelven Bs 18 por reclamo procedente · Entonces el devengo queda DEVUELTO · Y existe una nota de crédito con cuf único enlazada a la devolución  (0.271s)
+PASS  CU33Test :: Dado un intento de devolver Bs 25 sobre un cobro de Bs 18 · Cuando se ejecuta · Entonces la operación se rechaza  (0.236s)
+PASS  CU33Test :: Dado un reclamo con resultado FAVORABLE y monto reclamado · Cuando se intenta cerrarlo sin devolución asociada · Entonces el cierre se rechaza (R-CON-04)  (0.254s)
+PASS  CU33Test :: evento duplicado y fuera de orden: un solo efecto  (0.116s)
+PASS  CU33Test :: reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto  (0.249s)
+PASS  CU33TopeConcurrenteTest :: concurrencia: ocho devoluciones de Bs 18 con claves distintas sobre un cobro de Bs 18 devuelven Bs 18 una sola vez (R-TAR-11, por el caso de uso)  (0.303s)
+PASS  CU33TopeConcurrenteTest :: concurrencia: ocho INSERT directos de Bs 18 sobre un cobro de Bs 18, salteando la aplicacion: la base sola sostiene el tope (R-TAR-11)  (0.288s)
+PASS  ComisionesControllerWebTest$Cotizar :: CU-30 · 400: sin monto base no hay nada que cotizar  (0.059s)
+PASS  ComisionesControllerWebTest$Cotizar :: CU-30 · aceptar la cotización contesta si quedó aceptada  (0.016s)
+PASS  ComisionesControllerWebTest$Cotizar :: CU-30 · 201 con comisión, impuesto y total SEPARADOS, y el desglose en llano  (0.034s)
+PASS  ComisionesControllerWebTest$Cotizar :: CU-30 · 400: un tipo de referencia que el contrato no enumera  (0.012s)
+PASS  ComisionesControllerWebTest$Cotizar :: CU-30 · la clave de la CABECERA y el monto base llegan intactos al cálculo  (0.013s)
+PASS  ComisionesControllerWebTest$Cotizar :: CU-30 · 200 cuando el reintento devuelve la cotización que ya existía  (0.01s)
+PASS  ComisionesControllerWebTest :: CU-33 · REV1-R2-01 · el rol del token (RESPONSABLE_RIESGOS, el que tiene REVERSO_AUTORIZAR) llega intacto al ContextoSesion del caso de uso: de ahi sale app.rol  (0.633s)
+PASS  ComisionesControllerWebTest :: CU-33 · devolver una comisión exige REVERSO_AUTORIZAR: cobrarla no alcanza  (0.031s)
+TOTAL: 33 · PASS 33 · FAIL 0 · SKIP 0
+REV1-R2-01 facturado: notaCreditoId=02e40ba2-52ee-407f-b32b-317aa345ff1c devoluciones=1 notas=1

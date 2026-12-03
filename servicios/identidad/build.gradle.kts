@@ -48,3 +48,9 @@ dependencies {
 // JPA esta PROHIBIDO (ADR-016): compite con sql/ por la propiedad del esquema y
 // su dirty checking es incompatible con append-only. La convencion falla el build
 // si alguien lo agrega, pero dejarlo escrito acá ahorra la discusion.
+
+// B-04 (2026-12-01): modo barrido. `-Paportaya.pruebas.rol=svc_identidad` corre cada transaccion de las pruebas de
+// integracion con el rol real del servicio (RLS forzada) en vez del superusuario. Ver TransaccionesDePrueba.
+tasks.named<Test>("integrationTest") {
+    providers.gradleProperty("aportaya.pruebas.rol").orNull?.let { systemProperty("aportaya.pruebas.rol", it) }
+}

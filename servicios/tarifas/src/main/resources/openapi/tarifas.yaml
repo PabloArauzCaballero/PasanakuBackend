@@ -195,6 +195,9 @@ paths:
       description: >-
         La plata y el papel van atados. La factura NUNCA se edita (R-TAR-10): se emite
         una nota de credito con su propio CUF. El limite se mide contra lo ya devuelto.
+        B-02 · R-TAR-18: la Idempotency-Key se persiste con la devolucion. Reintentar con la misma clave sobre el
+        mismo devengo devuelve la MISMA devolucion (mismo devolucionId y nota, disponibleRestante de hoy) sin devolver
+        ni emitir nada otra vez; la misma clave con otro monto u otra persona es 422 AP-CU33-01.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
         - name: devengoId

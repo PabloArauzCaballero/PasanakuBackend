@@ -1,0 +1,30 @@
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests CUCumplimientoRolRealTest   # con el arreglo de RLS, SIN el de DELETE
+CUCumplimientoRolRealTest > EJEC-6 · con svc_cumplimiento, la persona declara ser PEP nacional (CU-03) y su diligencia sube a REFORZADA FAILED
+        org.postgresql.util.PSQLException: ERROR: permission denied for table beneficiario_final
+CUCumplimientoRolRealTest > EJEC-6 · con svc_cumplimiento, la persona declara que no es PEP (CU-03) y queda su calificacion FAILED
+        org.postgresql.util.PSQLException: ERROR: permission denied for table beneficiario_final
+3 tests completed, 2 failed
+> Task :servicios:cumplimiento:integrationTest FAILED
+BUILD FAILED in 13s
+
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests CUCumplimientoRolRealTest --tests CU03Test   # con los dos arreglos
+BUILD SUCCESSFUL in 15s
+name="bo.aportaya.cumplimiento.CU03Test" tests="13" failures="0" errors="0" 
+  PASS "concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto"
+  PASS "cuadre: la suma de debitos iguala la de creditos, al centavo"
+  PASS "compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado"
+  PASS "Dado un usuario que declara ser PEP nacional · Cuando se guarda la declaración · Entonces su debida_diligencia queda en tipo REFORZADA · Y su calificacion_riesgo_cliente vigente tiene nivel ALTO"
+  PASS "Dado un usuario que declaró no ser PEP · Y existe una coincidencia_lista confirmada con su nombre · Cuando se evalúa su perfil · Entonces se abre un caso_investigacion_lft"
+  PASS "Dado un usuario que declara ser PEP sin informar cargo ni institución · Cuando intenta guardar la declaración · Entonces se rechaza con DECLARACION_INCOMPLETA · Y no se crea ninguna declaracion_pep"
+  PASS "Dado un beneficiario_final declarado que es PEP extranjero · Cuando se guarda la estructura de control · Entonces la debida_diligencia del titular queda en REFORZADA"
+  PASS "evento duplicado y fuera de orden: un solo efecto"
+  PASS "rechaza por R-AUD-08"
+  PASS "rechaza por R-SEG-04"
+  PASS "rechaza por R-UIF-10"
+  PASS "rechaza por R-UIF-11"
+  PASS "reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto"
+name="bo.aportaya.cumplimiento.CUCumplimientoRolRealTest" tests="4" failures="0" errors="0" 
+  PASS "EJEC-6 · con svc_cumplimiento, la persona declara ser PEP nacional (CU-03) y su diligencia sube a REFORZADA"
+  PASS "EJEC-6 · con svc_cumplimiento, la persona declara que no es PEP (CU-03) y queda su calificacion"
+  PASS "EJEC-6 · con svc_cumplimiento, la persona acepta el contrato de adhesion vigente (CU-05)"
+  PASS "EJEC-6 · con svc_cumplimiento, nadie declara PEP POR OTRA persona: la politica de fila lo rechaza"

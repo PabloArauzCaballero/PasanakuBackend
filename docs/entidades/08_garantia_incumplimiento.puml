@@ -986,6 +986,7 @@ entity "movimiento_fondo" as movfondo {
   descripcion : VARCHAR(200)
   fecha : TIMESTAMPTZ <<IDX>>
   # registrado_por : UUID <<FK, NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "devolucion_fondo" as devfondo {
@@ -1277,6 +1278,7 @@ entity "abono_recuperacion" as abono {
   fecha : TIMESTAMPTZ <<IDX>>
   # registrado_por : UUID <<FK, NULL>>
   revertido_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "castigo_deuda" as castigo {

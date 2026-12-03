@@ -1,0 +1,15 @@
+# H4.M2 — semilla FINAL, base nueva (CREATE DATABASE semilla_b06 + sql/aplicar.sql), aplicada dos veces
+$ psql -d semilla_b06 -v ON_ERROR_STOP=1 -f sql/60_semillas/15-eventos-y-plantillas.sql (search_path notificaciones)   # corrida 1
+EXIT=0
+ eventos | plantillas | versiones | acceso_version_ok 
+---------+------------+-----------+-------------------
+      38 |        123 |       123 |                 1
+(1 row)
+
+$ psql -d semilla_b06 -v ON_ERROR_STOP=1 -f sql/60_semillas/15-eventos-y-plantillas.sql (search_path notificaciones)   # corrida 2
+EXIT=0
+ eventos | plantillas | versiones | acceso_version_ok 
+---------+------------+-----------+-------------------
+      38 |        123 |       123 |                 1
+(1 row)
+

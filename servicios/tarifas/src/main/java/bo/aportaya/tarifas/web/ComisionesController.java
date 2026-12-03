@@ -172,7 +172,9 @@ public class ComisionesController implements ComisionesApi {
                         MapeoDeTarifas.dinero(cuerpo.getMonto()),
                         cuerpo.getForma().getValue(),
                         Optional.ofNullable(cuerpo.getReclamoId()),
-                        cuerpo.getAutorizadaPor()),
+                        cuerpo.getAutorizadaPor(),
+                        // B-02 · R-TAR-18: antes la clave llegaba y se descartaba.
+                        idempotencyKey.toString()),
                 sesion.actual());
 
         var respuesta = new SalidaDevolucion();
