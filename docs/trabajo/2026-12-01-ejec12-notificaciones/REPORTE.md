@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 67 / 75 — 89,3 %.** (relevo g, nube 2026-12-03, EN CURSO: +8 microtareas de H12 y H1.S4.M1–M4 reabiertas por la decisión técnica de la orquestadora; H6.S2.M4 DESCARTADO con cita.) **QA con 1 ROJA heredada: `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` (D-15, DECISION_REQUIRED de Pablo, B-06 × B-42) — no se tocó ni se debilitó.**
+> **AVANCE: 70 / 75 — 93,3 %.** **QA con 1 ROJA heredada: `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` (D-15; Pablo la DECIDIÓ el 2026-12-03 y la agendó para EJEC-12 tanda 2 — por instrucción de este relevo no se tocó ni se debilitó).** (H12 — relevo g, nube 2026-12-03: GRUPO_COMPLETO, SORTEO_REALIZADO, ENTREGA_ACREDITADA y APORTE_POR_VENCER/VENCIDO se avisan CONSULTANDO AL DUEÑO (D-16, confirmada por Pablo) — **HECHO contra DOBLES**: los 4 endpoints que consultan NO existen todavía en grupos/aportes/entregas/nucleo-financiero, y consumidor y trabajo quedan APAGADOS por omisión; H6.S2.M4 DESCARTADO con cita; merge de nice-mayer `85c3d8e1f`; regresión 322/1 (D-15); ColaMuerta ×5 5/5; `ci_pasos.sh` 15/15; `merge-tree` exit 0.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -26,7 +26,7 @@
   entrega acreditada **no** se pueden avisar sin cambios en los productores (sus eventos no traen al usuario
   destinatario): quedan `BLOQUEADO (DECISION_REQUIRED)`, ver Pendiente y D-5.
 
-## H12 — Avisos con destinatario consultado al servicio dueño (relevo g, nube 2026-12-03) — EN CURSO
+## H12 — Avisos con destinatario consultado al servicio dueño (relevo g, nube 2026-12-03) — A MEDIAS 7/8 (la regresión arrastra D-15)
 
 **Decisión D-16 (tomada por la ORQUESTADORA, técnica, no de negocio; CONFIRMADA por Pablo el 2026-12-03 — REPORTE del ciclo central en nice-mayer `85c3d8e1f`: «Destinatarios de avisos: notificaciones consulta por API al servicio dueño (grupos, aportes, entregas); no se cambian eventos ajenos (EJEC-12g)»):** no se cambian los eventos de
 otros servicios; notificaciones consulta la API del dueño con tiempo máximo, reintento solo idempotente y degradación
@@ -39,6 +39,10 @@ declarada (98.2). Donde la API no existe, doble del contrato en 3 niveles (regla
 - H12.S1.M1 **HECHO**: `ClienteDelDueno` (credencial de servicio, tiempo máximo explícito, reintento solo GET con backoff+jitter, circuit breaker, degradación declarada) — 9/9 contra el doble `DuenoDeEnsayo` (`evidencia/H12-S1-M1-cliente-del-dueno.txt`). Peldaño TESTED contra doble.
 - H12.S1.M2 **HECHO**: 4 adaptadores + 4 pactos PROPUESTOS en `contratos/pactos/` (grupos `destinatarios-de-avisos`, aportes `abiertas-por-vencimiento`, entregas `aviso`, nucleo-financiero `saldo-disponible`) — 9/9 contra el doble en 3 niveles (`evidencia/H12-S1-M2-adaptadores.txt`).
 - H1.S4.M1 `GRUPO_COMPLETO`, M2 `SORTEO_REALIZADO`, M4 `ENTREGA_ACREDITADA` (`AvisosConsultados`) y M3 `APORTE_POR_VENCER`/`APORTE_VENCIDO` (`RecordatoriosDeAportes`, trabajo diario con ShedLock y la escalera de CU-81): **HECHO contra DOBLE** — 8/8 + 3/3 con PostgreSQL real y rol `svc_notificaciones` (`evidencia/H1-S4-avisos-consultados.txt`). Consulta al dueño FUERA de la transacción; marca de consumido + avisos en UNA transacción; dueño caído ⇒ reintentable sin marcar; dueño que contradice al evento ⇒ cola muerta; dato que la plantilla exige y falta ⇒ no sale (sin «(sin dato)»). Consumidor y trabajo **APAGADOS por omisión** hasta que existan los endpoints.
+- H12.S3.M2 **A MEDIAS**: regresión 322 pruebas, 1 roja = D-15 (`evidencia/H12-S3-M2-regresion.txt`); las 35 nuevas en verde.
+- H12.S3.M3 **HECHO**: ColaMuerta ×5 5/5 (`evidencia/H12-S3-M3-colamuerta-cinco.txt`).
+- H12.S3.M4 **HECHO**: `ci_pasos.sh` 15/15 «FALLOS: ninguno» (`evidencia/H12-S3-M4-ci-pasos.txt`); la 1.ª corrida dio 12/15 por tres fallas de este relevo (constante `TOKEN` leída como secreto; 7 pruebas sin criterio en la bóveda; variables de la cuenta de servicio sin valor en `generar_compose.py`), corregidas: criterios Gherkin en `docs/CasosDeUso/CU-80`/`CU-81` (patrón B-06), pruebas partidas, variables fuera del yml, `docker-compose.coolify.yml` regenerado con el generador oficial (+5 `URL_*`).
+- H12.S3.M5 **HECHO**: `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` exit 0 (`evidencia/H12-S3-M5-merge-tree.txt`).
 - H12.S3.M1 **HECHO**: merge `--no-ff` de nice-mayer `85c3d8e1f` sin conflictos (`evidencia/H12-S3-M1-merge.txt`). Trae la decisión de Pablo sobre **D-15** («todo aviso deja fila en la bandeja… se implementa en EJEC-12 (tanda 2)»): por instrucción de este relevo **no se tocó**; la roja `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` sigue hasta la tanda 2.
   - **Desvío (error propio, corregido sin force):** el `git pull --rebase` previo al push LINEALIZÓ el primer merge: los 3 commits de nice-mayer quedaron COPIADOS (`f65294e1b`, `2e900a9ea`, `0c136919e`, contenido idéntico) y nice-mayer dejó de ser ancestro. Se corrigió con un segundo `git merge --no-ff origin/claude/nice-mayer-29szbv` (diff vacío, solo devuelve la ascendencia). Las copias quedan en la historia (quitarlas exigiría force). Desde acá, antes de empujar un merge se hace `git fetch` + `merge-base --is-ancestor` (fast-forward) en vez de `pull --rebase`.
 - H12.S2.M1 **HECHO**: `ConsumidorDeHechosConsultadosKafka` lee los eventos tal como los emiten HOY grupos (CU-69/CU-60) y entregas (CU-28) — 3/3 (`evidencia/H12-S2-M1-borde-kafka.txt`); las `.DLT` de los 3 tópicos ya las crea `crear-topicos.sh` vía `listar_topicos.py`.
@@ -165,8 +169,27 @@ por REV-12 ×4 y alineada con la skill). Camino que la skill sugiere y que está
 | H8.S4.M2 | B-58/D-1: el aviso «aporte registrado» lleva el grupo y el periodo del evento (nunca «(sin dato)»); un cobro v1 sin rótulo no se avisa y su aplicado no se reintenta; el consumidor queda ENCENDIDO por omisión (D-14). **Contra el doble** del pacto v2 | `./gradlew :servicios:notificaciones:test :servicios:notificaciones:integrationTest --tests "*CU80*"` | PASS (unit 60/60, CU80* 36/36 con 3 clases de Kafka real) → `evidencia/H8-S4-M2-avisos-con-rotulo.txt` |
 | H8.S5.M1 | R12-15: el respaldo de `cadena_respaldo` se decide al ENTREGAR: CU-80 encola el primer externo y deja el resto `CREADA`; CU-83, en la transacción que marca el envío, suprime el respaldo si el externo salió o confirma el siguiente si fue a la cola muerta (`RespaldoDeCanales`) | `./gradlew :servicios:notificaciones:integrationTest --tests "*CU80Canales*"` (+ `*CU80*`, `*CU83*`) | PASS 5/5 (y 15 clases CU80/CU83 verdes) → `evidencia/H8-S5-M1-r1215-respaldo-al-entregar.txt` |
 | H8.S6.M1 | Regresión de los módulos tocados: 1.ª corrida roja por `BarridoTest` (`CU80AvisosDelCicloTest` 308 líneas, TEST_BUG de estructura) → partida en `BaseDeAvisosDelCiclo` + `CU80AvisosConRotuloTest` sin quitar pruebas; 2.ª verde | `./gradlew {comun-mensajeria,notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue` | PASS: 269 pruebas, 0 fallos → `evidencia/H8-S6-M1-regresion.txt` |
+| H12.S1.M1 | `ClienteDelDueno`: credencial de servicio, tiempo máximo explícito, reintento solo GET con backoff+jitter, circuit breaker, degradación declarada | `./gradlew :servicios:notificaciones:test --tests '*ClienteDelDuenoTest'` | PASS 9/9 contra doble — `evidencia/H12-S1-M1-cliente-del-dueno.txt` |
+| H12.S1.M2 | 4 adaptadores + 4 pactos PROPUESTOS (grupos, aportes, entregas, nucleo-financiero) | `--tests '*ParaAvisosPorHttpTest'` | PASS 9/9 contra doble — `evidencia/H12-S1-M2-adaptadores.txt` |
+| H1.S4.M1/M2/M4 | `GRUPO_COMPLETO`, `SORTEO_REALIZADO`, `ENTREGA_ACREDITADA` consultando al dueño (D-16) | `./gradlew :servicios:notificaciones:integrationTest --tests '*CU80AvisosConsultadosTest'` | PASS 10/10 contra DOBLE (Postgres real, rol real) — `evidencia/H1-S4-avisos-consultados.txt`, re-verificado en `evidencia/H12-S3-M4-reverificacion.txt` |
+| H1.S4.M3 | `APORTE_POR_VENCER`/`APORTE_VENCIDO` por trabajo diario con la escalera de CU-81 | `--tests '*CU81RecordatoriosDeAportesTest'` | PASS 4/4 contra DOBLE — ídem |
+| H12.S2.M1 | Borde Kafka de los 3 eventos tal como se emiten hoy | `--tests '*ConsumidorDeHechosConsultadosKafkaTest'` | PASS 3/3 — `evidencia/H12-S2-M1-borde-kafka.txt` |
+| H6.S2.M4 | DESCARTADO (no suma): `reglas.yml` no admite un detector de métrica | citas en `evidencia/H12-H6-S2-M4-descartado.txt` | DESCARTADO |
+| H12.S3.M1/M3/M4/M5 | merge nice-mayer · ColaMuerta ×5 · `ci_pasos.sh` 15/15 · `merge-tree` exit 0 | ver H12 | PASS |
 
 ## A medias
+
+### H12.S3.M2 — Regresión del relevo g: 322 pruebas, 1 roja (D-15)
+- **Qué anda:** 321/322 con `--rerun-tasks` en los 10 corredores de `comun-mensajeria` + `notificaciones` (spotless, barrido, cobertura, `check`), incluidas las 35 nuevas de H12 y `ArranqueTest` con la configuración nueva.
+- **Qué no anda:** la misma roja heredada `CU80AvisoDeAccesoTest#avisoConCorreoVerificado:68` (D-15).
+- **Qué falta exactamente:** implementar la decisión de Pablo sobre D-15 («todo aviso deja fila en la bandeja de la app, salga por correo, push o ambos»), agendada para EJEC-12 tanda 2 (`CU80PuertasTest:69-71` + `DespachoDeAviso.materializar`, opción (b) de H10.S2.M1); con eso, re-correr la regresión.
+- **Dónde quedó:** `claude/mvp-ejec12-notificaciones`, compila; evidencia `evidencia/H12-S3-M2-regresion.txt`.
+
+### H1 / H1.S4 contra los productores REALES
+- **Qué anda:** los cuatro avisos funcionan contra DOBLES de los dueños en los 3 niveles, con Postgres real y rol real.
+- **Qué no anda:** nada sale en un despliegue: consumidor (`avisos-consultados`) y trabajo (`recordatorios-de-aportes`) APAGADOS por omisión porque los endpoints que consultan no existen.
+- **Qué falta exactamente:** los 6 puntos de «Endpoints FALTANTES» de H12 (productores + rol + escalera + compose); luego encender y correr el recorrido del stack con los productores reales.
+- **Dónde quedó:** mismo lugar; las microtareas H1.S4.M1–M4 están HECHO **contra doble** (regla 65: el doble sustituye la espera, no la verificación final).
 
 ### H11.S3.M1 — Regresión tras el 2.º merge: 287 pruebas, 1 roja (D-15)
 - **Qué anda:** 286/287 con `--rerun-tasks` en los 10 corredores de `comun-mensajeria` + `notificaciones` (spotless,
@@ -214,19 +237,23 @@ por REV-12 ×4 y alineada con la skill). Camino que la skill sugiere y que está
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H10.S1.M4 · D-15 bandeja de un aviso de un solo canal externo (B-06 × B-42) | BLOQUEADO (DECISION_REQUIRED, D-15) | Decisión del dueño de CU-80 / Pablo; opciones (a) y (b) en «A medias · H10.S2.M1». |
-| B-42 · `GRUPO_COMPLETO` (grupo iniciado) | BLOQUEADO (DECISION_REQUIRED, D-5) | `grupos.grupo_iniciado` trae `cupos[].participanteId` (= `grupos.participante.id`), no el usuario. Decisión de los dueños de grupos/notificaciones: agregar `cupos[].usuarioId` al evento (cambio en grupos) o consulta HTTP con credencial de servicio. La plantilla además pide `fecha_sorteo`, que el evento no trae. |
-| B-42 · `SORTEO_REALIZADO` | BLOQUEADO (DECISION_REQUIRED, D-5) | `grupos.sorteo_revelado` trae `grupoId` y `semilla`; faltan usuario, turno, total y fecha de turno. |
-| B-42 · cuota generada / `APORTE_POR_VENCER` / `APORTE_VENCIDO` | BLOQUEADO (DECISION_REQUIRED, D-5) | No existe evento notificable «cuota generada» en el catálogo (no se inventa). `aportes.obligaciones_generadas` no trae obligaciones ni usuarios. Los recordatorios son CU-81 (`notificaciones.recordatorio_debido` sí trae `usuarioId`), pero CU-81 no tiene llamador: necesita que aportes le entregue las obligaciones del periodo (monto, vencimiento, usuario). |
-| B-42 · `ENTREGA_ACREDITADA` | BLOQUEADO (DECISION_REQUIRED, D-5) | `entregas.entrega_autorizada` y `entregas.desembolso_acreditado` traen `entregaId`/importe, no el beneficiario. La plantilla pide además `turno` y `saldo` (el saldo no se puede poner en un aviso sin leer el mayor). |
+| B-42 · `GRUPO_COMPLETO` (grupo iniciado) | HECHO contra DOBLE (relevo g, D-16); real PENDIENTE | Que el productor publique su endpoint de consulta (H12 · «Endpoints FALTANTES») y se encienda `aportaya.notificaciones.avisos-consultados` / `recordatorios-de-aportes`. |
+| B-42 · `SORTEO_REALIZADO` | HECHO contra DOBLE (relevo g, D-16); real PENDIENTE | Que el productor publique su endpoint de consulta (H12 · «Endpoints FALTANTES») y se encienda `aportaya.notificaciones.avisos-consultados` / `recordatorios-de-aportes`. |
+| B-42 · cuota generada / `APORTE_POR_VENCER` / `APORTE_VENCIDO` | HECHO contra DOBLE (relevo g, D-16); real PENDIENTE | Que el productor publique su endpoint de consulta (H12 · «Endpoints FALTANTES») y se encienda `aportaya.notificaciones.avisos-consultados` / `recordatorios-de-aportes`. |
+| B-42 · `ENTREGA_ACREDITADA` | HECHO contra DOBLE (relevo g, D-16); real PENDIENTE | Que el productor publique su endpoint de consulta (H12 · «Endpoints FALTANTES») y se encienda `aportaya.notificaciones.avisos-consultados` / `recordatorios-de-aportes`. |
 | D-1 | **Resuelta con B-58 (pacto v2):** el grupo y el periodo vienen en `aportes.aporte_cobrado`; sin ellos NO se avisa (antes: «(sin dato)»). `comprobante` = `pagoId`; `monto` = importe + moneda | Pablo / dueño de aportes |
-| H6.S2.M4 · alerta sobre la cola muerta | BLOQUEADO (DECISION_REQUIRED) | La métrica `aportaya_kafka_cola_muerta_total{topico}` ya se exporta. `despliegue/alertas/reglas.yml` solo admite detectores SQL con un evento del catálogo, y `despliegue/observabilidad/prometheus.yml` no tiene `rule_files`. Operaciones decide umbral (¿> 0 en 5 min?), responsable y canal; con eso es una regla de Prometheus o un detector nuevo. |
+| H6.S2.M4 · alerta sobre la cola muerta | DESCARTADO (relevo g, instrucción de la orquestadora) | `reglas.yml:3` solo admite detectores SQL; `evaluar_alarmas.py:78-84`; `prometheus.yml` sin `rule_files`. Una alerta sobre `aportaya_kafka_cola_muerta_total` necesita otro evaluador (decisión de operaciones). |
 | R12-10 | TODO | Avisos `CREADA` cuyo `aporte_aplicado` nunca llega quedan para siempre con el importe en `contexto`. Falta un barrido que los pase a `CANCELADA` tras un plazo y limpie `contexto` (el plazo es decisión del dueño de CU-80). |
 | R12-19 (REV-12 3.ª, Baja) | TODO (fuera del lote: es de aportes) | El pacto `contratos/pactos/aportes-notificaciones-aporte-cobrado.json` v2 no tiene prueba del lado PRODUCTOR (regla 98.1.4): `CU21EventoDeAporteTest` (rama EJEC-8) valida contra el pacto de núcleo. Hoy los ejemplos coinciden salvo `tipo`. Lo destraba: EJEC-8 (dueño de aportes) agrega la prueba productora contra ESTE pacto, o se hace al integrar EJEC-8 en dev. Este lote no toca `servicios/aportes`. |
+| D-16 · endpoints de consulta | TODO (productores: grupos, aportes, entregas, nucleo-financiero; identidad para el rol) | Ver H12 · «Endpoints FALTANTES»: cada productor publica la operación del pacto propuesto con su prueba del lado productor. |
+| `test_listar_topicos.py` | TODO (preexistente, no se tocó) | FALLA sobre `ConsumidorDeAvisosDeAccesoKafka` (B-06, `fcb7e6168`): «@KafkaListener sin tópico ni patrón legible». No es parte de `ci_pasos.sh`. Dueño de B-06. |
 | D-13 | DECISION_REQUIRED | R12-14: corte por antigüedad del cobro al encender tras un apagado largo (plazo N). Dueño de CU-80. |
 | D-1 / R12-09 | Hecho (D-14) | El consumidor de avisos quedó ENCENDIDO por omisión; sin rótulo no sale nada. Confirmar D-14 con el dueño de CU-80. |
 | Plataforma | TODO (fuera de alcance) | `buildSrc/.../aportaya.servicio.gradle.kts` fija `commons-compress:1.26.0`, cuyo `TarArchiveOutputStream` necesita `commons-codec`; ningún servicio (salvo identidad) puede arrancar un `KafkaContainer` en sus pruebas. Subir la restricción a ≥ 1.26.1 o agregar `commons-codec`. Aquí se resolvió solo para notificaciones (test). |
 
 ## Evidencia
+
+**Relevo g (H12):** `evidencia/H12-H6-S2-M4-descartado.txt` · `H12-S1-M1-cliente-del-dueno.txt` · `H12-S1-M2-adaptadores.txt` · `H1-S4-avisos-consultados.txt` · `H12-S2-M1-borde-kafka.txt` · `H12-S3-M1-merge.txt` · `H12-S3-M2-regresion.txt` · `H12-S3-M3-colamuerta-cinco.txt` · `H12-S3-M4-ci-pasos.txt` · `H12-S3-M4-reverificacion.txt` · `H12-S3-M5-merge-tree.txt`.
 
 H10 (relevo e): `evidencia/H10-S1-M1-merge-y-compilacion.txt` · `H10-S1-M2-merge-inverso.txt` · `H10-S1-M3-barrido.txt` ·
 `H10-S2-M1-regresion.txt` (3 corridas, la 3.ª 283/1) · `H10-S2-M2-colamuerta-cinco.txt` · `H10-S2-M3-ci-pasos.txt` ·
@@ -277,6 +304,8 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 ## Saltos (regla 98.8.1)
 
+**Relevo g (D-16), apagados por omisión:** (1) grupos → Kafka `grupo_iniciado`/`sorteo_revelado` → notificaciones; (2) notificaciones → HTTP `GET` a grupos (`destinatarios-de-avisos`) fuera de la transacción; (3) entregas → Kafka `desembolso_acreditado` → notificaciones → HTTP a entregas (`aviso`) y a nucleo-financiero (`saldo-disponible`); (4) trabajo diario de notificaciones → HTTP a aportes (`abiertas-por-vencimiento`) y a grupos. Ninguna cadena sincrónica supera dos saltos desde el consumidor; ninguna llamada mueve dinero (solo lecturas). Si falla en el medio: nada queda a medias (la marca de consumido y los avisos se confirman juntos después de las consultas).
+
 1. aportes `CU21CobrarAporte` → outbox → `aportaya.aportes.aporte_cobrado` (ya existía; lo consumen nucleo-financiero y,
    ahora, notificaciones).
 2. notificaciones `ConsumidorDeAvisosDelCicloKafka.alCobrarAporte` → `AvisosDelCiclo` → CU-80 `preparar`: 3
@@ -288,6 +317,16 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 5. notificaciones `DespachoDeLaCola` (CU-83, encendido por despliegue) toma de `cola_envio`.
 
 ## No cubierto
+
+**Relevo g (H12 / D-16):**
+- Ningún productor REAL: los 4 endpoints de consulta no existen; todo lo de H12 está verificado contra dobles (HTTP del JDK para los adaptadores, puertos en memoria para los casos de uso). Peldaño: **TESTED contra doble**.
+- Kafka real para `grupo_iniciado`/`sorteo_revelado`/`desembolso_acreditado` con el consumidor encendido (solo el borde con `ConsumerRecord` y el caso de uso con Postgres real).
+- El arranque con `avisos-consultados`/`recordatorios-de-aportes`/`consultas` ENCENDIDOS (con la cuenta de servicio y el login TOTP real contra identidad): solo se probó el arranque apagado.
+- Las consultas al dueño FUERA de la transacción: en las pruebas el caso de uso corre dentro de la transacción de la prueba (para fijar el rol `svc_notificaciones`); el código usa `TransactionTemplate` corto, pero no hay prueba que mida que la llamada ocurra sin transacción abierta.
+- Caída del dueño con el contenedor apagado (98.8.4): se simuló con el doble (`caido=true`, 500, tiempo máximo, circuito), no apagando un servicio real.
+- Traza con `correlationId` cruzando servicios: el cliente manda `X-Request-Id` = `correlation_id` del evento (probado contra el doble), sin traza real de punta a punta.
+- Escalera real de recordatorios: no hay `programacion_recordatorio` sembrada; la de la prueba es sintética.
+- Prueba de control rojo (revertir el fix y ver la prueba fallar): no se hizo para H12.
 
 - **(H11) B-58 en Kafka con los dos procesos vivos:** el consumidor se verificó contra lo que aportes REAL escribe en su
   outbox (que el relevo publica tal cual); el salto real aportes → Kafka → notificaciones en un stack con ambos procesos
@@ -335,6 +374,13 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 - **Los scripts del stack y el ajuste de NGINX** son de la rama ejec5 y se usaron como copias temporales, sin commitear: el resultado del recorrido vale para esa combinación.
 
 ## Desvíos del plan
+
+**Relevo g:**
+- `git pull --rebase` (pedido antes de cada push) LINEALIZÓ el primer merge de nice-mayer: copió sus 3 commits (`f65294e1b`, `2e900a9ea`, `0c136919e`) en vez de conservar el merge. Corregido sin force con un 2.º `git merge --no-ff` (diff vacío, devuelve la ascendencia). Las copias quedan en la historia. Para empujar merges se usa `git fetch` + `merge-base --is-ancestor`.
+- La 1.ª tanda de ColaMuerta ×5 usó el corredor equivocado (`integrationTest`: «No tests found»); se repitió con `test`.
+- `RecordatoriosDeAportesTest` se renombró `CU81RecordatoriosDeAportesTest` (con base, va en `integrationTest`, no en el corredor atómico de 5 s); varias pruebas se partieron (una conducta por prueba) para que cada nombre sea un criterio de la bóveda.
+- Fuera del lote estricto, mínimo y declarado: criterios Gherkin en `docs/CasosDeUso/CU-80` y `CU-81` (exigidos por `verificar_criterios.py`), `docker-compose.coolify.yml` REGENERADO con `scripts/generar_compose.py --coolify` (no editado a mano), 4 pactos nuevos en `contratos/pactos/`.
+- Los IDs H12.S2.M1–M4 del primer borrador del plan se fusionaron con H1.S4.M1–M4 (los mismos avisos) para no contar dos veces.
 
 - **(H11) `git pull --rebase` reemplazado por `git fetch` + `git merge-base --is-ancestor`** antes de cada push: con
   el merge local sin empujar, `pull --rebase` intentó linealizar la historia de nice-mayer (se abortó en el acto, sin
@@ -393,6 +439,13 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 ## Riesgos residuales y deuda
 
+**Relevo g:**
+- Al encender `avisos-consultados`, el grupo de consumo nuevo lee desde el principio (R12-14): avisaría grupos iniciados, sorteos y desembolsos viejos. El corte por antigüedad es D-13 (dueño de CU-80).
+- El trabajo de recordatorios consulta a grupos una vez por grupo y vuelta; con grupos caído reintenta en cada obligación del mismo grupo hasta que el circuito abre (acotado por el circuit breaker).
+- Parámetros de resiliencia (`tiempo-maximo` PT2S, 3 intentos, espera 0,2 s, circuito 10/50 %/30 s) y el `cron` 08:15 son SINTÉTICOS.
+- El saldo del aviso de entrega se muestra tal como lo da el mayor (sin redondear ni formatear: `0` y no `0.00` si así viene).
+- Fechas en `dd/MM/aaaa` (convención boliviana) elegidas por este relevo para las plantillas con `date`: confirmar con el dueño de las plantillas.
+
 - **(H10) Avisos de acceso de B-06 en producción:** con B-42 CU-80 no escribe un aviso sin proveedor activo del canal; la
   semilla deja `CORREO_SMTP` inactivo, así que hasta que operaciones lo encienda los avisos de acceso de operador quedan
   `SUPRIMIDA` con rastro `notificacion_suprimida` en el outbox (antes, con nice-mayer, se escribían y CU-83 los mandaba a
@@ -422,6 +475,13 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 ## Decisiones y ambigüedades
 
+**Relevo g:**
+- **D-16** — tomada por la ORQUESTADORA (técnica, no de negocio) y **CONFIRMADA por Pablo** el 2026-12-03 (REPORTE del ciclo central en nice-mayer `85c3d8e1f`): no se cambian eventos ajenos; notificaciones consulta la API del dueño. Implementada contra dobles; los productores deben publicar los endpoints.
+- **D-15** — Pablo decidió el 2026-12-03: «todo aviso deja fila en la bandeja de la app, salga por correo, push o ambos», a implementar en EJEC-12 tanda 2. Por instrucción de este relevo NO se tocó.
+- **D-17 (supuesto de este relevo, confirmar con el dueño de CU-80):** si falta un dato que la plantilla aprobada exige (fecha de sorteo, saldo, grupo inexistente), el evento se marca consumido y NO sale aviso (mismo criterio que B-58, sin «(sin dato)»); si el dueño contradice al evento (cupos, titular sin turno, neto ≠ monto), cola muerta sin reintento.
+- **D-18 (supuesto, confirmar con el dueño de CU-81):** tipo de recordatorio por escalón de CU-81: PREVIO/VENCIMIENTO → `APORTE_POR_VENCER`; GRACIA/POST_GRACIA → `APORTE_VENCIDO`; un aviso por obligación, escalón y canal. Sin escalera sembrada no sale nada.
+- **D-19 (supuesto):** 401/403/429 del dueño se tratan como «no disponible» (reintentable → cola muerta reprocesable), no como «no existe»: una credencial mal configurada no debe silenciar avisos.
+
 | # | Decisión tomada (supuesto) | Confirmar con |
 |---|---|---|
 | D-1 | (R12-09: el consumidor quedó APAGADO por omisión hasta resolver esto.) Variables que el evento no trae (`grupo`, `periodo`) → «(sin dato)», en un solo lugar (`VariablesDelAviso`); `comprobante` = `pagoId`; `monto` = importe + moneda | Pablo / dueño de aportes |
@@ -444,6 +504,8 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 | D-16 | R12-21b: el respaldo resuelto desde CU-83 actúa con el MISMO actor del lote pero con la traza (`correlation_id`) de la notificación; si la fila no la tiene, la del lote. | Dueño de CU-83 / observabilidad |
 
 ## Gate de seguridad y datos (regla 90.6)
+
+**Relevo g (D-16):** amenaza: que un consumidor sin persona detrás lea datos ajenos o que un dueño caído/malicioso haga avisar algo falso. Controles: credencial de SERVICIO (`SERVICIO_NOTIFICACIONES`) sin la cual no sale ninguna consulta (`ClienteDelDueno.java`, prueba `sinCredencial`); respuesta mínima en los pactos (sin teléfono, correo ni documento); validación estricta de lo que contesta el dueño (`LecturaDelPacto`, `*ParaAvisosPorHttp`: importes ≥ 0 con 2 decimales y moneda operada, ids que coinciden con lo pedido, neto = monto del evento); logs solo con identificadores, destino, ruta sin valores y estado HTTP (nunca cuerpo ni token; prueba `cincoCientosPersistente`); sin secretos con valor por omisión (la cuenta de servicio no está en el yml y su ausencia con las consultas encendidas impide arrancar). Pruebas: `ClienteDelDuenoTest` 9/9, `GruposYAportes…` 6/6, `EntregasYSaldo…` 3/3, `CU80AvisosConsultadosTest` 10/10. Riesgo residual: los productores todavía no existen (su autorización por función y objeto la prueban ellos); el rol `SERVICIO_NOTIFICACIONES` no está sembrado.
 
 - **Amenaza:** un aviso «acreditado» de un pago que el mayor rechazó (promesa sin cobro); duplicados por reentrega;
   datos personales en logs/payload; avisos a un canal no verificado.
