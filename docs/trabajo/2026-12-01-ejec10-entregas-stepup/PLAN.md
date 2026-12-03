@@ -565,3 +565,54 @@ falta repetir contra el aviso firmado real y la 9.ª pasada de REV-10.
 | H18.S1.M3 | Monto distinto y referencia distinta → incidencia CRITICA sin mover plata | casos inválidos verdes | ídem | HECHO (`evidencia/h18-r37-verde.txt`: `CU28PagoTardioRetenidaTest` 8/8 — monto distinto en retenida y en vuelo → RETENIDA + `MONTO_NO_COINCIDE` una vez; otra referencia → `ENTREGA_DUPLICADA` una vez, 1 solo evento) |
 | H18.S2.M1 | OpenAPI 2.10.0: `montoAcreditado` opcional + changelog (14) R10-37 | contrato y `ci_pasos` sin divergencia | `bash evidencia/ci_pasos.sh` 15/15 | HECHO (`evidencia/h18-ci-pasos.txt`: 15/15, «FALLOS: ninguno»; postman y catálogo de operaciones regenerados con su generador; 5 criterios nuevos de CU-28 en la bóveda — la 1.ª corrida dio 6d rojo por eso) |
 | H18.S3.M1 | Regresión entregas + núcleo `--rerun-tasks`, esquema ×2, REPORTE, push sin force | 0 fallas nuevas | gradle + ci_pasos | HECHO (`evidencia/h18-regresion.txt`: entregas 62/102/199/4/2, 0 fallas; núcleo 112/120/544/12 verde y `testBarrido` 1 falla PREEXISTENTE de CU-14 (H17, EXTERNAL; H18 no toca núcleo, diff 0); `evidencia/h18-esquema.txt`: generar_ddl ×2 sin diff, aplicar ×2 en base nueva y existente rc=0, humo sin FALLA) |
+
+## H19 — REV-10 9.ª pasada (FAIL @3231ac99): R10-40 · pago confirmado durante `ANULACION_PENDIENTE` + barrido de estados + R10-41/42/43 · 2026-12-03 (NUBE, EJEC-10 relevo h)
+Fuente: `origin/claude/mvp-rev10-entregas:docs/trabajo/2026-12-02-rev10-entregas/INFORME.md` (9.ª pasada: 0 altas, 1 media R10-40,
+bajas R10-41/42/43 nuevas; R10-38/35/10 de antes) y su ataque `evidencia/r9-ataques.java.txt` (caso J).
+Resultado observable: una orden en `ANULACION_PENDIENTE` (RETENIDA por desenlace, anulación pedida, proveedor «no sabe») cuyo pago
+el proveedor confirma sobre una cuenta APTA pasa a `ACREDITADA` por `AcreditacionDePago` (mismo camino que R10-37: un evento
+`desembolso_acreditado` con asiento que cuadra, idempotente), la anulación pendiente queda sin efecto (datos de anulación limpios,
+incidencia de desenlace RESUELTA) y una confirmación de cancelación que llega DESPUÉS no la mueve: 409 AP-CU28-16 + incidencia CRITICA
+«el proveedor se contradice».
+Kill-test: el caso J de REV-10 deja la orden `RETENIDA` (o `ANULACION_PENDIENTE`) sin `desembolso_acreditado` → no está hecho.
+Alcance IN: `servicios/entregas` (RetencionEnVuelo, CU28AnularOrden, CU28EmitirDesembolso, AcreditacionDePago, DesembolsoRepositorio,
+RetencionDeOrdenRepositorio, CondicionesDeEmision, ConflictosDeEntregas, pruebas) y su OpenAPI + changelog; merge de nice-mayer.
+OUT: núcleo, `apps/*` (salvo generados que regenere `ci_pasos`), esquema (no hace falta: el trigger ya admite
+`ANULACION_PENDIENTE → ACREDITADA` con cuenta apta y el CHECK de anulación se cumple limpiando los datos al acreditar), R10-38
+(trigger de `intento_desembolso`, Baja, preexistente: se registra), R10-35/R10-10 (otros carriles).
+
+**Barrido de la máquina de estados de `orden_desembolso`** (CHECK: CREADA, ENVIADA_A_PROVEEDOR, EN_PROCESO, ACREDITADA, RECHAZADA,
+DEVUELTA_POR_BANCO, CANCELADA, RETENIDA, ANULACION_PENDIENTE) frente a «pago confirmado por el proveedor»:
+| Estado | Hoy (3231ac99) | Patrón R10-37/40 (pago real sin salida) | Decisión |
+|---|---|---|---|
+| vivas (CREADA/ENVIADA/EN_PROCESO) | acredita, o RETENIDA si cuenta no apta / monto distinto | no | sin cambio |
+| RETENIDA por desenlace, cuenta apta | acredita (R10-37) | cerrado | sin cambio; además resuelve la incidencia «recupero» de ESA orden (R10-42 I) |
+| **ANULACION_PENDIENTE**, cuenta apta | anota pago, sigue pendiente, luego vuelve a RETENIDA trabada | **sí (R10-40)** | acreditar por `AcreditacionDePago` desde `ANULACION_PENDIENTE` |
+| ANULACION_PENDIENTE, cuenta no apta / monto distinto | anota pago, sigue pendiente | parcial: la anulación queda colgada | vuelve a RETENIDA en el mismo paso (como R10-18/R10-37), sin datos de anulación |
+| **RECHAZADA** | `nuevo=false`, **nada anotado** (pago real perdido en silencio) | **sí** (mismo patrón, sin rastro) | anota la referencia + incidencia CRITICA `ENTREGA_DUPLICADA` (posible doble pago) una vez; no acredita (la entrega ya se liberó) |
+| CANCELADA | anota + CRITICA, la orden siguiente se emite (R10-43) | sí (doble pago con evidencia) | la emisión se frena con 409 AP-CU28-22 mientras haya un pago informado sin conciliar en la entrega |
+| ACREDITADA | otra ref → `ENTREGA_DUPLICADA` | no | sin cambio |
+| DEVUELTA_POR_BANCO | ningún código la escribe (solo se consulta) | n/a | registrado, sin cambio |
+| RETENIDA por cuenta no apta o monto distinto, con pago | anota + CRITICA, sin camino de operador a ACREDITADA | decisión de negocio | **DECISION_REQUIRED** (qué hace una persona con plata pagada a una cuenta que dejó de ser apta / por otro monto): se registra, a Pablo/negocio |
+
+**CA (H19.S1):** (correcto) caso J: `ANULACION_PENDIENTE` + `PAGO-J` sobre cuenta apta → `ACREDITADA`, `nuevo=true`, entrega
+`ENTREGADA`, 1 `desembolso_acreditado`, `MayorDeDoble` 1 asiento suma 0, incidencia de desenlace RESUELTA, ninguna `CUENTA_DESTINO_NO_VERIFICADA`
+ABIERTA, `anulada_por` NULL. (límite) la misma confirmación repetida → `nuevo=false`, 1 evento; la confirmación de la cancelación llega
+después → 409 AP-CU28-16, orden ACREDITADA, incidencia CRITICA de contradicción; anular otra vez → AP-CU28-15. (inválido) monto distinto
+durante `ANULACION_PENDIENTE` → RETENIDA + `MONTO_NO_COINCIDE`, 0 acreditaciones; otra referencia después → `ENTREGA_DUPLICADA`; cuenta no
+apta durante `ANULACION_PENDIENTE` → RETENIDA con el pago anotado, 0 acreditaciones. RECHAZADA + pago → referencia anotada + 1 CRITICA.
+**DoD:** prueba roja antes / verde después (Testcontainers, rol real); `*CU28*` verdes; regresión entregas y núcleo `--rerun-tasks`;
+`ci_pasos.sh` 15/15; esquema ×2; `git merge-tree` limpio contra nice-mayer.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H19.S1.M1 | Prueba `CU28PagoDuranteAnulacionTest` (caso J y sus límites/inválidos, RECHAZADA + pago) roja con `3231ac99` | roja en J | `integrationTest --tests '*CU28PagoDuranteAnulacionTest*'` | TODO |
+| H19.S1.M2 | Acreditar desde `ANULACION_PENDIENTE` por `AcreditacionDePago` (limpia datos de anulación; el booleano del `UPDATE` ya no se ignora) | J verde | ídem + `*CU28*` | TODO |
+| H19.S1.M3 | Anulación que se resuelve después del pago: 409 AP-CU28-16 + CRITICA si el proveedor confirma la cancelación; cuenta no apta / monto distinto en `ANULACION_PENDIENTE` → RETENIDA | límites e inválidos verdes | ídem | TODO |
+| H19.S1.M4 | RECHAZADA + pago: referencia anotada + `ENTREGA_DUPLICADA` CRITICA una vez | verde | ídem | TODO |
+| H19.S2.M1 | R10-42: la conciliación resuelve la incidencia «recupero» de ESA orden; sin «recupero» en el texto cuando la cuenta está apta | casos I y G2 verdes | `*CU28PagoTardioRetenidaTest*` + nuevo | TODO |
+| H19.S2.M2 | R10-43: emitir se frena (409 AP-CU28-22) con un pago informado sin conciliar en la entrega | J2 verde | ídem + `*CU28*` | TODO |
+| H19.S2.M3 | OpenAPI 2.11.0 + changelog (15) + criterios CU-28 + generados | `ci_pasos.sh` 15/15 | `bash evidencia/ci_pasos.sh` | TODO |
+| H19.S3.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` (R10-41; en `docs/trabajo/2026-12-01-mvp-ciclo-central/*` gana nice-mayer; generados regenerados) | merge commit, generadores sin diff | `git merge-tree` limpio + generadores | TODO |
+| H19.S3.M2 | Regresión entregas + núcleo `--rerun-tasks`, `ci_pasos` 15/15, esquema ×2, `merge-tree` contra nice-mayer, REPORTE, push | 0 fallas nuevas | gradle + ci_pasos + merge-tree | TODO |
