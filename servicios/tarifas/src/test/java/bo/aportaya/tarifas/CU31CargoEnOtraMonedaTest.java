@@ -84,7 +84,8 @@ class CU31CargoEnOtraMonedaTest extends BaseDeTarifas {
         // Correcto: en la moneda del devengo entra.
         dslFixtura.execute(cargo.formatted(d, "BOB", "COBRADO"));
         // Límite: cambiarle la moneda después tampoco.
-        assertThat(rechazaLaBase("UPDATE tarifas.cargo_comision SET moneda = 'USD' WHERE devengo_id = '%s'".formatted(d)))
+        assertThat(rechazaLaBase(
+                        "UPDATE tarifas.cargo_comision SET moneda = 'USD' WHERE devengo_id = '%s'".formatted(d)))
                 .contains("R-TAR-20");
 
         // El cobro queda en la liquidación de su moneda y el mes no tiene USD: nada queda afuera de las dos.

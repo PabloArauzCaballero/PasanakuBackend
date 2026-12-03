@@ -178,7 +178,8 @@ class CU35CarreraMismaMonedaTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("cuadre · R7-34 · el agregado del descuadre distingue BOB de USD del mismo mes; sin moneda, el del periodo")
+    @DisplayName(
+            "cuadre · R7-34 · el agregado del descuadre distingue BOB de USD del mismo mes; sin moneda, el del periodo")
     void agregadoDelDescuadrePorMoneda() {
         UUID bob = CU35CerrarLiquidacion.agregadoDelDescuadre("2241-04", "BOB");
         UUID usd = CU35CerrarLiquidacion.agregadoDelDescuadre("2241-04", "USD");
