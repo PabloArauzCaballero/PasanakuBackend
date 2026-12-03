@@ -76,6 +76,12 @@ jobs:
           else
             python3 scripts/auditoria/detectar_cambios.py --all --output "$GITHUB_OUTPUT"
           fi
+      # H1.S1.M4 (trabajo 2026-12-02-kong-capturas-microservicios): el repo no versiona capturas.
+      # Falla solo si el cambio AGREGA una imagen/video fuera de goldens e íconos; las preexistentes no.
+      - name: Sin capturas nuevas en el repo
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bash scripts/ci/sin_capturas.sh
 
   # ------------------------------------------------------------------ codigo --
   codigo:
