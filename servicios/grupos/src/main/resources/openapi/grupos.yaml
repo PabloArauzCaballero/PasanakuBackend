@@ -8,10 +8,22 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 1.0.0
+  version: 2.0.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    2.0.0 (2026-12-02, ADR-059) es INCOMPATIBLE (reglas 96.4.1 y 98.1.3): el orden de cobro lo fija la calificacion
+    al iniciar el grupo (CU-137) y es inamovible. Por decision de Pablo (2026-12-02: estamos en DEV y no hay grupos
+    viejos que conservar) se QUITAN del contrato, sin periodo de convivencia, las seis operaciones del modelo de
+    sorteo — comprometerSorteo, revelarSorteo, solicitarPermuta, consultarSubastabilidadDelCupo,
+    consultarElegibilidadParaSubasta y traspasarCupoPorSubasta — y la ultima firma ya no conforma el grupo: solo
+    iniciarGrupo fija el orden y arranca (P-17.3). Lo agregado (ordenDeCobro, AP-CU137-01/02) es compatible. La app y
+    el portal deben dejar de llamar esas rutas antes de desplegar (regla 96.4.3; inventario en el REPORTE de EJEC11).
+
+    Decision P-19 (2026-12-02, compatible): entre quienes no tienen historial el orden sale de un sorteo verificable
+    que el inicio deja REVELADO; `DetalleDelGrupo.sorteo` lo trae en los grupos por calificacion y
+    consultarPaqueteDelSorteo deja de estar deprecada.
 
 servers:
   - url: /api/v1
@@ -336,8 +348,20 @@ paths:
         Reglamento al achicar (decision del dueño 2026-10-30): en la misma transaccion se publica
         una version NUEVA del reglamento (`version` + 1 en `reglamento_grupo`, con su hash) con los
         numeros reales del grupo achicado. Nadie la tiene aceptada al nacer: cada integrante la
-        acepta con `POST /grupos/{grupoId}/reglamento/firma` antes del sorteo, y el detalle le dice
-        a cada uno si le falta (`reglamentoPendienteDeAceptar`).
+        acepta con `POST /grupos/{grupoId}/reglamento/firma`, y el detalle le dice a cada uno si le
+        falta (`reglamentoPendienteDeAceptar`).
+
+        Orden de cobro por la calificacion (CU-137, ADR-059, 2026-12-02): en la MISMA transaccion se
+        crean los turnos ordenados por el puntaje interno de reputacion de cada ocupante (mejor puntaje
+        cobra primero; sin historial al final; empate por fecha de ingreso al grupo y despues por numero
+        de cupo), con `criterio_asignacion = REPUTACION` y una foto inmutable de la calificacion usada.
+        El organizador no tiene posicion especial. El sorteo ya no existe y el orden es inamovible. Las
+        calificaciones se le piden a `transparencia` antes de abrir la transaccion (1 s de conexion, 3 s
+        de lectura, circuit breaker); si no contesta, 422 `AP-CU137-01` y el grupo queda exactamente
+        como estaba, para reintentar con la misma clave. Ninguna respuesta ni evento lleva puntajes.
+
+        Es el UNICO paso a CONFORMADO: la ultima firma con todos los cupos ocupados ya no conforma el
+        grupo; queda ABIERTO_A_INSCRIPCION con `puedoIniciar` y lo inicia quien organiza.
 
         Idempotente por clave: repetir con la misma `Idempotency-Key` devuelve el resultado
         original; una clave nueva sobre un grupo ya iniciado responde `AP-CU69-17`.
@@ -358,71 +382,8 @@ paths:
           # AP-CU69-16 UMBRAL_DE_INICIO_NO_ALCANZADO (detalle.ocupados, detalle.minimoRequerido, detalle.cuposTotales)
           # AP-CU69-17 GRUPO_YA_INICIADO        · AP-CU69-19 FIRMAS_PENDIENTES (detalle.reservados)
           # AP-CU69-07 EMISOR_NO_HABILITADO (no organiza el grupo) · AP-CU69-12 GRUPO_TODAVIA_NO_ABIERTO
-
-  /grupos/{grupoId}/sorteo:
-    post:
-      operationId: comprometerSorteo           # CU-60 fase 1
-      summary: Publicar el compromiso del sorteo
-      description: >-
-        Publica SOLO el hash de la semilla. Sin esa separacion, quien ejecuta el
-        sorteo podria probar semillas hasta que salga el orden que le conviene: el
-        compromiso es lo que convierte «confia en nosotros» en «verificalo vos».
-      parameters:
-        - name: grupoId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaCompromiso' }
-      responses:
-        '201':
-          description: Compromiso publicado
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/CompromisoDeSorteo' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU60-01 GRUPO_NO_CONFORMADO · AP-CU60-02 SORTEO_YA_EXISTE
-          # AP-CU60-05 REGLAMENTO_SIN_FIRMAR (version vigente del reglamento)
-          # AP-CU60-11 PRIMER_APORTE_PENDIENTE · AP-CU60-12 APORTES_SIN_RESPUESTA (R-GRP-20: la cuota 1 la afirma
-          # `aportes` por GET /aportes/grupos/{grupoId}/primera-cuota; sin respuesta se deniega, no se supone)
-
-  /grupos/{grupoId}/sorteo/revelacion:
-    post:
-      operationId: revelarSorteo               # CU-60 fase 2
-      summary: Revelar la semilla y crear los turnos
-      description: >-
-        Verifica que SHA256(semilla || entropias || snapshot) sea el hash publicado y recien
-        entonces crea los turnos, todo en una transaccion: o hay turnos completos o
-        no hay ninguno. Hay UN solo resultado vigente: revelar de nuevo devuelve el original
-        y no sortea otra vez. Si el plantel o el calendario cambiaron desde el compromiso no
-        se sortea sobre otra cosa (AP-CU60-06). Exige ser administrador del grupo de la ruta.
-      parameters:
-        - name: grupoId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaRevelacion' }
-      responses:
-        '200':
-          description: Turnos creados, con el orden y la semilla publicada
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/RevelacionDeSorteo' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU60-03 FECHA_DE_REVELADO_FUTURA · AP-CU60-04 HASH_NO_VERIFICA
-          # AP-CU60-06 PLANTEL_O_CALENDARIO_CAMBIO · AP-CU60-07 YA_REVELADO (el reintento HTTP devuelve el original)
-          # AP-CU60-08 SORTEO_ANULADO · AP-CU60-09 CALENDARIO_AUSENTE · AP-CU60-10 NO_ADMINISTRA_EL_GRUPO
+          # AP-CU137-01 CALIFICACIONES_SIN_RESPUESTA (transparencia no contesto; nada cambio, reintentar)
+          # AP-CU137-02 PLANTEL_CAMBIO_DURANTE_EL_INICIO (entro alguien sin calificacion; reintentar)
 
   /acuerdos:
     get:
@@ -440,7 +401,7 @@ paths:
         - name: tipo
           in: query
           required: false
-          schema: { type: string, enum: [CONDONACION, EXPULSION, PERMUTA, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION, REPETIR_SORTEO] }
+          schema: { type: string, enum: [CONDONACION, EXPULSION, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION] }
         - name: estado
           in: query
           required: false
@@ -517,33 +478,6 @@ paths:
           # AP-CU63-03 VOTO_YA_EMITIDO · AP-CU63-04 VOTACION_CERRADA
           # AP-CU63-05 PARTE_INTERESADA
 
-  /turnos/permutas:
-    post:
-      operationId: solicitarPermuta            # CU-62
-      summary: Solicitar la permuta de dos turnos
-      description: >-
-        Sin aceptacion de la contraparte no hay nada: la solicitud nace PENDIENTE.
-        Si alguna parte tiene deuda no se permuta — adelantar el cobro de un moroso
-        lo paga el grupo entero.
-      parameters:
-        - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaPermuta' }
-      responses:
-        '201':
-          description: Solicitud creada, a la espera de la contraparte
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaPermuta' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU62-01 TURNO_NO_PERMUTABLE  · AP-CU62-02 SOLICITANTE_EN_MORA
-          # AP-CU62-03 CONTRAPARTE_EN_MORA  · AP-CU62-04 REGLAMENTO_NO_PERMITE
-          # AP-CU62-05 ACUERDO_SIN_QUORUM
-
   /grupos/{grupoId}/retiros:
     post:
       operationId: solicitarRetiro             # CU-65
@@ -593,7 +527,7 @@ paths:
 
         El TURNO no se toca: la posicion en el calendario es del cupo, no de la
         persona. Si se moviera, traspasar seria una forma de adelantar el propio
-        turno y el sorteo dejaria de significar nada.
+        turno y el orden por calificacion dejaria de significar nada.
 
         Y la deuda no viaja con el cupo: las obligaciones vencidas se quedan con
         quien las genero. Sin eso, un cupo seria una forma de venderle a alguien la
@@ -630,93 +564,6 @@ paths:
           # La etapa del entrante es de OTRA persona: grupos la lee con su identidad de servicio
           # (`GET /reputacion/etapas/de-personas` de transparencia), nunca con el puntaje exacto.
           # El traspaso NO es un ingreso nuevo: AP-CU69-17 no aplica (el cupo ya existe y sigue ocupado).
-
-  /grupos/{grupoId}/cupos/{cupoId}/subastabilidad:
-    get:
-      operationId: consultarSubastabilidadDelCupo   # CU-64 por subasta
-      summary: Si quien llama puede poner su cupo en subasta, y lo que entregas necesita saber
-      description: >-
-        Lo pregunta `entregas` ANTES de abrir una subasta, con el token de quien subasta. Solo
-        contesta al titular del cupo (AP-CU64-06 a cualquier otro). `subastable` es falso con su
-        `motivo` cuando el cupo no esta OCUPADO, su turno ya se cobro o el titular tiene deuda
-        vencida: la deuda no viaja con el cupo (R-GRP-11).
-      parameters:
-        - name: grupoId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: cupoId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Los hechos del cupo, sin datos de nadie mas
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SubastabilidadDelCupo' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU64-01 el cupo no es de ese grupo · AP-CU64-06 NO_ES_TITULAR
-
-  /grupos/{grupoId}/elegibilidad-para-subasta:
-    get:
-      operationId: consultarElegibilidadParaSubasta   # CU-64 por subasta
-      summary: Si quien llama puede pujar por un cupo de ese grupo
-      description: >-
-        Lo pregunta `entregas` antes de aceptar una puja, con el token de quien puja. Mira lo
-        mismo que una postulacion (restriccion vigente, KYC minimo del grupo, reputacion minima
-        si hay historial, maximo de grupos) y nada del grupo que no sea su politica.
-      parameters:
-        - name: grupoId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Elegible o no, con el motivo
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ElegibilidadParaSubasta' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU68-04 el grupo no existe
-
-  /grupos/{grupoId}/cupos/{cupoId}/traspasos-por-subasta:
-    post:
-      operationId: traspasarCupoPorSubasta   # CU-64 por subasta
-      summary: El cupo pasa al ganador de una subasta cerrada
-      description: >-
-        [CONTRATO · SOLO SERVICIO] Lo pide `entregas` (`SERVICIO_ENTREGAS`) al cerrar la subasta,
-        ANTES de pagarle al saliente: lo compensable va primero (regla 98.3.5). En una sola
-        transaccion da de alta al ganador como participante ACTIVO (si no lo era), le pasa el cupo
-        y deja al saliente RETIRADO. Sin votacion (decision del dueno, 2026-10-30). El turno no se
-        mueve y la deuda vencida se queda con el saliente. Idempotente: si el cupo ya es del
-        ganador, devuelve ese mismo traspaso. Si el cupo ya no es del saliente, AP-CU64-01.
-      parameters:
-        - name: grupoId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: cupoId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaTraspasoPorSubasta' }
-      responses:
-        '200':
-          description: Cupo traspasado (o el mismo traspaso si se repite)
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaTraspasoPorSubasta' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU64-01 CUPO_NO_TRASPASABLE (ya no es del saliente, no esta OCUPADO o su turno se cobro)
 
   /grupos/{grupoId}/invitaciones:
     post:
@@ -1007,9 +854,9 @@ paths:
       summary: El grupo visto por uno de sus integrantes
       description: >-
         Resumen del grupo y una fila por cupo: quien lo ocupa (nombre visible), si ya firmo el
-        reglamento y su turno cuando hubo sorteo. Solo para integrantes del grupo. No lleva telefono
-        ni correo de nadie (decision del dueño 2026-10-20). Dice ademas si quien consulta tiene que
-        firmar y si puede iniciar el sorteo.
+        reglamento y su turno cuando el grupo ya se inicio. Solo para integrantes del grupo. No lleva
+        telefono ni correo de nadie (decision del dueño 2026-10-20). Dice ademas si quien consulta
+        tiene que firmar y si puede iniciar el grupo.
 
         Etapa de cada ocupante (decision del dueño 2026-10-30): solo la etapa (codigo y nombre),
         nunca el puntaje, y solo a quien integra el grupo (la misma barrera de `AP-CU69-14`). Grupos
@@ -1066,9 +913,12 @@ paths:
       summary: Firmar el reglamento y ocupar el cupo reservado
       description: >-
         Quien fue aceptado (o el organizador) firma el texto EXACTO del reglamento, identificado por
-        su hash: queda ACTIVO y su cupo pasa de RESERVADO a OCUPADO. Con la ultima firma, si todos los
-        cupos estan ocupados, el grupo pasa a CONFORMADO y se arma su calendario de periodos, que es lo
-        que el sorteo necesita. Firmar otra vez no repite nada.
+        su hash: queda ACTIVO y su cupo pasa de RESERVADO a OCUPADO. Firmar otra vez no repite nada.
+
+        Desde 2.0.0 (ADR-059, 2026-12-02) la ultima firma YA NO conforma el grupo: con todos los cupos
+        ocupados queda ABIERTO_A_INSCRIPCION y listo para iniciar (`puedoIniciar`); el unico paso a
+        CONFORMADO es `iniciarGrupo`, que arma el calendario, abre la cuota 1 y fija el orden de cobro
+        por la calificacion (P-17.3).
 
         Version nueva (2026-10-30): la misma operacion acepta la version vigente cuando quien ya es
         integrante ACTIVO no la tiene aceptada (la que publica `iniciarGrupo` al achicar). Manda el
@@ -1263,6 +1113,10 @@ paths:
       operationId: consultarPaqueteDelSorteo
       summary: El paquete publicado de un sorteo, para poder recomputarlo
       description: >-
+        Sirve a los sorteos historicos y, desde la decision P-19 (2026-12-02), al sorteo de desempate
+        que deja cada inicio de un grupo por calificacion. Baraja el plantel completo: el paquete no
+        dice quien tiene historial ni trae puntajes.
+
         La pregunta `transparencia` para CU-61. Trae lo que hace falta para rehacer el
         sorteo desde afuera: el hash comprometido, la semilla revelada, las entropias,
         el metodo y el orden publicado.
@@ -1343,16 +1197,13 @@ components:
     EntradaGrupo:
       type: object
       additionalProperties: false
-      required: [nombre, montoAporte, periodicidad, cupos, diaCobro, modalidadTurnos, fechaDeInicio]
+      required: [nombre, montoAporte, periodicidad, cupos, diaCobro, fechaDeInicio]
       properties:
         nombre:       { type: string, minLength: 3, maxLength: 80 }
         montoAporte:  { $ref: '#/components/schemas/Dinero' }
         periodicidad: { type: string, enum: [SEMANAL, QUINCENAL, MENSUAL, BIMENSUAL] }
         cupos:        { type: integer, minimum: 3, maximum: 40 }
         diaCobro:     { type: integer, minimum: 1, maximum: 28 }
-        modalidadTurnos:
-          type: string
-          enum: [SORTEO_ALEATORIO, ORDEN_DE_INGRESO, ACUERDO_MANUAL]
         fechaDeInicio: { type: string, format: date }
         organizadorId:
           type: [string, 'null']
@@ -1361,7 +1212,6 @@ components:
             Quien lo administra, cuando lo administra alguien. Un grupo sin
             organizador lo lleva la plataforma, y entonces nadie cobra por administrarlo
             (RN-18).
-        permitePermutaDeTurnos: { type: boolean, default: false }
         etapaMinima:
           type: [string, 'null']
           pattern: '^[A-Z][A-Z_]{1,29}$'
@@ -1377,32 +1227,6 @@ components:
       properties:
         grupoId:         { type: string, format: uuid }
         fondoPorPeriodo: { type: string, pattern: '^-?\d+\.\d{2}$' }
-    EntradaCompromiso:
-      type: object
-      additionalProperties: false
-      properties:
-        entropias:
-          type: array
-          items: { type: string, maxLength: 120 }
-          description: >-
-            Lo que aportan los participantes al azar del sorteo. Cuantas mas manos
-            distintas, menos posible es que una sola elija el resultado.
-    EntradaRevelacion:
-      type: object
-      additionalProperties: false
-      required: [sorteoId]
-      properties:
-        sorteoId: { type: string, format: uuid }
-        semilla:
-          type: string
-          description: >-
-            Obsoleta: ya no se usa y se ignora: la semilla queda sellada en el servidor junto con el
-            snapshot del plantel, el calendario y las reglas, y se publica al revelar. Ningun
-            cliente la conoce, asi que nadie puede probar semillas hasta que salga el orden
-            que le conviene.
-        entropias:
-          type: array
-          items: { type: string, maxLength: 120 }
     EntradaAcuerdo:
       type: object
       additionalProperties: false
@@ -1411,7 +1235,7 @@ components:
         grupoId: { type: string, format: uuid }
         tipo:
           type: string
-          enum: [CONDONACION, EXPULSION, PERMUTA, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION, REPETIR_SORTEO]
+          enum: [CONDONACION, EXPULSION, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION]
         descripcion:          { type: string, minLength: 20, maxLength: 1000 }
         referenciaAfectadaId: { type: [string, 'null'], format: uuid }
         usuarioEntranteId:
@@ -1446,22 +1270,6 @@ components:
       properties:
         acuerdoId: { type: string, format: uuid }
         estado:    { type: string }
-    EntradaPermuta:
-      type: object
-      additionalProperties: false
-      required: [turnoOrigenId, turnoDestinoId, contraparteId, motivo]
-      properties:
-        turnoOrigenId:  { type: string, format: uuid }
-        turnoDestinoId: { type: string, format: uuid }
-        contraparteId:  { type: string, format: uuid }
-        motivo:         { type: string, minLength: 10, maxLength: 300 }
-    SalidaPermuta:
-      type: object
-      additionalProperties: false
-      required: [solicitudId, estado]
-      properties:
-        solicitudId: { type: string, format: uuid }
-        estado:      { type: string, enum: [PENDIENTE, ACEPTADA, RECHAZADA, EJECUTADA] }
     EntradaRetiro:
       type: object
       additionalProperties: false
@@ -1497,45 +1305,6 @@ components:
       required: [traspasoId]
       properties:
         traspasoId: { type: string, format: uuid }
-    SubastabilidadDelCupo:
-      type: object
-      additionalProperties: false
-      required: [grupoId, cupoId, participanteId, subastable, montoAporte, nombreDelGrupo, periodicidad]
-      properties:
-        grupoId:        { type: string, format: uuid }
-        nombreDelGrupo: { type: string, maxLength: 120 }
-        periodicidad:   { type: string, maxLength: 15 }
-        cupoId:         { type: string, format: uuid }
-        participanteId: { type: string, format: uuid }
-        subastable:     { type: boolean }
-        motivo:
-          type: [string, 'null']
-          enum: [CUPO_NO_TRASPASABLE, SALIENTE_CON_DEUDA, null]
-        montoAporte:    { $ref: '#/components/schemas/Dinero' }
-    ElegibilidadParaSubasta:
-      type: object
-      additionalProperties: false
-      required: [elegible]
-      properties:
-        elegible: { type: boolean }
-        motivo:
-          type: [string, 'null']
-          enum: [RESTRICCION_VIGENTE, KYC_INSUFICIENTE, REPUTACION_INSUFICIENTE, MAXIMO_DE_GRUPOS, null]
-    EntradaTraspasoPorSubasta:
-      type: object
-      additionalProperties: false
-      required: [subastaId, ganadorUsuarioId, salienteParticipanteId]
-      properties:
-        subastaId:              { type: string, format: uuid }
-        ganadorUsuarioId:       { type: string, format: uuid }
-        salienteParticipanteId: { type: string, format: uuid }
-    SalidaTraspasoPorSubasta:
-      type: object
-      additionalProperties: false
-      required: [traspasoId, participanteEntranteId]
-      properties:
-        traspasoId:             { type: string, format: uuid }
-        participanteEntranteId: { type: string, format: uuid }
     EntradaInvitacion:
       type: object
       additionalProperties: false
@@ -1661,6 +1430,16 @@ components:
       properties:
         esDelUsuario:  { type: boolean }
         periodoAbierto: { type: boolean }
+        grupoNombre:
+          type: string
+          maxLength: 120
+          description: >-
+            B-58 (1.1.0, campo sumado y opcional): el nombre del grupo, para el aviso del cobro. Solo viene cuando
+            esDelUsuario es true y el periodo es del grupo de ese participante.
+        periodoNumero:
+          type: integer
+          minimum: 1
+          description: B-58 (1.1.0, campo sumado y opcional). El numero del periodo, con la misma condicion que grupoNombre.
     CupoDelCalendario:
       type: object
       additionalProperties: false
@@ -1743,7 +1522,7 @@ components:
       type: object
       additionalProperties: false
       required: [grupoId, nombre, estado, montoAporte, moneda, periodicidad, cuposTotales, cuposOcupados,
-                 soyOrganizador, debeFirmar, puedeSortear, integrantes]
+                 soyOrganizador, debeFirmar, integrantes]
       properties:
         grupoId:        { type: string, format: uuid }
         nombre:         { type: string, maxLength: 120 }
@@ -1757,11 +1536,6 @@ components:
         debeFirmar:
           type: boolean
           description: Quien consulta fue aceptado y todavia no firmo el reglamento
-        puedeSortear:
-          type: boolean
-          description: >-
-            Quien consulta organiza el grupo, todos firmaron, todos aceptaron la version vigente del
-            reglamento y todavia no hubo sorteo
         reglamentoPendienteDeAceptar:
           type: boolean
           default: false
@@ -1788,7 +1562,16 @@ components:
         reglamento:
           $ref: '#/components/schemas/ReglamentoParaFirmar'
           description: La version vigente; viene cuando debeFirmar o reglamentoPendienteDeAceptar
-        sorteo:     { $ref: '#/components/schemas/SorteoDelDetalle' }
+        sorteo:
+          $ref: '#/components/schemas/SorteoDelDetalle'
+          description: >-
+            El sorteo verificable que el inicio deja REVELADO (ADR-059, decision P-19) y que ordena SOLO
+            a quienes no tienen historial; se verifica con el paquete y CU-61. Ausente antes de iniciar.
+        ordenDeCobro:
+          $ref: '#/components/schemas/OrdenDeCobro'
+          description: >-
+            Como se decidio el orden de cobro. Ausente mientras el grupo no tiene turnos (antes de
+            iniciarlo). El turno de cada integrante va en `integrantes[].turno`.
         integrantes:
           type: array
           maxItems: 60
@@ -1810,13 +1593,64 @@ components:
         texto:   { type: string }
         hash:    { type: string, pattern: '^[0-9a-f]{64}$' }
         version: { type: integer, minimum: 0, description: La version vigente en `reglamento_grupo` }
+    OrdenDeCobro:
+      type: object
+      additionalProperties: false
+      required: [criterio]
+      description: >-
+        CU-137 · ADR-059. Todos los integrantes ven el orden (`integrantes[].turno`) y que el criterio
+        fue la calificacion; cada uno ve SOLO su propia calificacion (`miCalificacion`). El puntaje de
+        otra persona no viaja en ninguna respuesta (regla 90.2.8).
+      properties:
+        criterio:
+          type: string
+          enum: [CALIFICACION]
+          description: >-
+            CALIFICACION: el puntaje interno congelado al iniciar el grupo (mejor primero; entre quienes no
+            tienen historial, el orden del sorteo verificable del inicio, P-19). Es el unico criterio: no hay
+            grupos con orden por sorteo (decision de Pablo, 2026-12-02).
+        asignadoEn:
+          type: [string, 'null']
+          format: date-time
+          description: Cuando se congelo la calificacion (el inicio del grupo)
+        miCalificacion:
+          $ref: '#/components/schemas/MiCalificacion'
+          description: >-
+            La de quien consulta. Ausente si quien consulta no es el titular con que se inicio el grupo
+            (por ejemplo, recibio el cupo por traspaso despues: hereda el turno, P-17.2, pero la foto de la
+            calificacion es del titular de entonces).
+    MiCalificacion:
+      type: object
+      additionalProperties: false
+      required: [turno, tieneHistorial, factores]
+      properties:
+        turno:          { type: integer, minimum: 1, description: Mi lugar en el orden de cobro }
+        tieneHistorial: { type: boolean }
+        puntaje:
+          type: [string, 'null']
+          pattern: '^\d+\.\d{2}$'
+          description: El puntaje congelado al iniciar; nulo sin historial (no es cero, y por eso fui al final)
+        modeloVersion:  { type: [string, 'null'], maxLength: 20 }
+        calculadoEn:    { type: [string, 'null'], format: date-time }
+        factores:
+          type: array
+          maxItems: 20
+          description: Los factores del modelo que explican mi puntaje, congelados al iniciar
+          items: { $ref: '#/components/schemas/FactorDeMiCalificacion' }
+    FactorDeMiCalificacion:
+      type: object
+      additionalProperties: false
+      required: [codigo, contribucion]
+      properties:
+        codigo:       { type: string, maxLength: 40 }
+        contribucion: { type: string, pattern: '^-?\d+\.\d{2}$' }
     SorteoDelDetalle:
       type: object
       additionalProperties: false
       required: [sorteoId, estado]
       properties:
         sorteoId: { type: string, format: uuid }
-        estado:   { type: string, enum: [COMPROMETIDO, REVELADO] }
+        estado:   { type: string, enum: [REVELADO] }
     PertenenciaCompartida:
       type: object
       additionalProperties: false
@@ -1858,11 +1692,10 @@ components:
     SalidaFirmaDeReglamento:
       type: object
       additionalProperties: false
-      required: [participanteId, estadoDelGrupo, grupoConformado]
+      required: [participanteId, estadoDelGrupo]
       properties:
         participanteId:  { type: string, format: uuid }
         estadoDelGrupo:  { type: string }
-        grupoConformado: { type: boolean }
     EntradaDecisionDeIngreso:
       type: object
       additionalProperties: false
@@ -1954,29 +1787,6 @@ components:
         ordenPublicado:
           type: array
           items: { type: integer }
-    CompromisoDeSorteo:
-      type: object
-      additionalProperties: false
-      description: >-
-        Se publica SOLO el hash. La semilla queda sellada en el servidor, junto al snapshot del
-        plantel, el calendario y las reglas, hasta que se revela: devolverla aqui dejaria a quien
-        dispara el sorteo precalcular el orden y abandonar o reintentar si no le conviene.
-      required: [sorteoId, hashSemilla, algoritmo]
-      properties:
-        sorteoId:    { type: string, format: uuid }
-        hashSemilla: { type: string, minLength: 64, maxLength: 64 }
-        algoritmo:   { type: string, enum: [FISHER_YATES_SHA256] }
-    RevelacionDeSorteo:
-      type: object
-      additionalProperties: false
-      required: [sorteoId, verificado, cuposEnOrden]
-      properties:
-        sorteoId:   { type: string, format: uuid }
-        verificado: { type: boolean }
-        semilla:    { type: string }
-        cuposEnOrden:
-          type: array
-          items: { type: string, format: uuid }
     DiaSalteado:
       type: object
       additionalProperties: false

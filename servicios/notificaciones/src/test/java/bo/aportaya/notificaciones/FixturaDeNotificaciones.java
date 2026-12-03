@@ -86,7 +86,7 @@ final class FixturaDeNotificaciones {
                 """
                 INSERT INTO notificaciones.version_plantilla
                     (id, plantilla_id, version, idioma, asunto, cuerpo, variables, vigente_desde)
-                VALUES (?, ?, 1, 'es', 'Aviso de prueba', ?, '[]'::jsonb, now() - interval '1 day')
+                VALUES (?, ?, 1, 'es-BO', 'Aviso de prueba', ?, '[]'::jsonb, now() - interval '1 day')
                 """,
                 versionId,
                 plantillaId,

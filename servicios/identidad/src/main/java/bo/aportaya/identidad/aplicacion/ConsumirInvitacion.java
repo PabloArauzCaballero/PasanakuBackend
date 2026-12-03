@@ -46,14 +46,20 @@ public class ConsumirInvitacion {
         if (tokenId == null || grupoId == null || clave == null || token == null || !token.matches("[0-9a-f]{64}"))
             return Optional.empty();
         return datos.conContexto(ctx, dsl -> {
-            var fila = dsl.fetchOne(
-                    """
+            // B-04: la invitacion de OTRA persona no es visible para quien canjea (politica de fila de
+            // token_verificacion), y sin verla el intento CANAL_NO_COINCIDE no dejaba rastro con el rol real del
+            // servicio (CU-69: todo intento sobre un token existente se audita). Se la lee como sistema; lo que se
+            // decide y se devuelve sigue siendo de quien canjea, y nada de la fila sale si el canal no coincide.
+            var fila = Datos.comoSistema(
+                    dsl,
+                    () -> dsl.fetchOne(
+                            """
                 SELECT t.*, a.grupo_destino_id, a.telefono_destino, a.clave_consumo,a.consumidor_id
                 FROM identidad.token_verificacion t JOIN identidad.alcance_invitacion a ON a.token_id=t.id
                 WHERE t.id=? AND a.grupo_destino_id=? FOR UPDATE OF t,a
                 """,
-                    tokenId,
-                    grupoId);
+                            tokenId,
+                            grupoId));
             var ahora = reloj.ahora().atOffset(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
             if (fila == null) {
                 BITACORA.warn("canje de invitacion sobre token inexistente o de otro grupo tokenId={}", tokenId);

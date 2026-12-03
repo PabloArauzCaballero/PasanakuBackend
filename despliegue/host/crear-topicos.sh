@@ -9,6 +9,10 @@
 # productor y el evento termina FALLIDO, asi que NINGUN evento llegaba a ningun consumidor (garantia -> nucleo, organizador
 # -> grupos). La lista sale del codigo (scripts/listar_topicos.py): un evento nuevo entra solo en la proxima corrida.
 #
+# R12-01 (REV-12): la lista incluye la cola muerta `<topico>.DLT` de cada topico que algun @KafkaListener consume. Sin
+# ella, con auto.create=false, el primer mensaje que agota sus reintentos DETIENE la particion de ese consumidor
+# (scripts/test_listar_topicos.py vigila que no falte ninguna).
+#
 # Ejecutarlo en el host de TEST despues de levantar Kafka y antes de desplegar (o despues de agregar un evento).
 # Una variante equivalente es dejar KAFKA_AUTO_CREATE_TOPICS_ENABLE=true en el broker; es una decision de operacion.
 set -uo pipefail

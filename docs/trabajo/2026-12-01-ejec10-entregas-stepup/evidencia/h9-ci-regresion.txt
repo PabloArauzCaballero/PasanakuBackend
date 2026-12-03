@@ -1,0 +1,6 @@
+# H9 · ci_pasos.sh sobre 92777320: FALLOS: ninguno
+# Regresion --rerun-tasks entregas (1.a corrida: ENVIRONMENT, generateJooq sin la base de dev en 5433; se levanto y se repitio):
+BUILD SUCCESSFUL in 1m 29s
+rc=0
+entregas: integrationTest 135 · test 61 · webTest 91 · testBarrido 2 · failures 0 · errors 0 · skipped 0
+nucleo-financiero: sin cambios desde h8-regresion.txt (527/111/118/4)

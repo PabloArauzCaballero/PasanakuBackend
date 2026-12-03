@@ -10,6 +10,13 @@
   `POST /cuentas-bancarias` con `numeroCifrado` en el cuerpo se acepta; (3) `grep -rn 'class SubastaDelCupo' servicios`
   encuentra algo; (4) el piso de ramas de `entregas` (0.71) se baja para que el CI pase.
 
+
+> Normalizado al formato de la regla 20 el 2026-12-02 (EJEC-16, ver
+> [../2026-12-02-ejec16-planes-malformados/REPORTE.md](../2026-12-02-ejec16-planes-malformados/REPORTE.md)).
+> Solo cambió la forma: IDs renumerados a `H<n>.S<n>.M<n>` (el ID original queda entre paréntesis
+> al inicio de la microtarea), encabezados de subtarea agregados y la celda de estado partida en
+> «Nota de normalización» + estado. Ningún estado cambió: los 12 HECHO coinciden con «Completado» del REPORTE.md (AVANCE 12 / 22). La fila H1.S2.M8 agrupa siete IDs del anexo como en el original; no se partió para no alterar el conteo del REPORTE (ver deuda en el reporte de EJEC-16).
+
 ## Alcance
 
 - IN: `servicios/garantia/**`, `servicios/entregas/**`; `docs/entidades/*.puml`, `contratos/**`, `pactos/**` solo
@@ -37,34 +44,34 @@
 con código estable y no se escribe nada. **DoD:** `webTest` + `test` de entregas en verde; CI del PR en verde con
 los pisos de cobertura sin cambios. **Estado:** A MEDIAS
 
-| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
-|---|---|---|---|---|
-| L2.S1.M1 | Retirar subasta (CU-64 por subasta) y mercado de ofertas (CU-130): casos de uso, repositorios, adaptadores, trabajo programado, configuración y pruebas; las operaciones quedan `deprecated` y responden 410 | Las 10 operaciones responden 410 `AP-ENT-RETIRADA`; `grep -rln 'SubastaDelCupo\|GestionDeOfertas' servicios/entregas/src` vacío | `./gradlew :servicios:entregas:test :servicios:entregas:webTest` + grep | HECHO (evidencia/L2.S1.M1-retiro-cesion.txt; `integrationTest` lo corre el CI) |
-| L2.S1.M2 | Contracción del contrato y del modelo (borrar las operaciones del OpenAPI y las tablas `subasta_cupo`, `puja_subasta`, `oferta_turno`, `cesion_derecho`) | Las operaciones y tablas no existen | Regeneración DDL + deriva | TODO (app #460 y consumidor de nucleo-financiero #461 integrados; falta ejecutar y verificar la contracción) |
+| ID | Microtarea | CA (binario) | DoD (comando) | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S1.M1 | (L2.S1.M1) Retirar subasta (CU-64 por subasta) y mercado de ofertas (CU-130): casos de uso, repositorios, adaptadores, trabajo programado, configuración y pruebas; las operaciones quedan `deprecated` y responden 410 | Las 10 operaciones responden 410 `AP-ENT-RETIRADA`; `grep -rln 'SubastaDelCupo\ | GestionDeOfertas' servicios/entregas/src` vacío | `./gradlew :servicios:entregas:test :servicios:entregas:webTest` + grep | (evidencia/L2.S1.M1-retiro-cesion.txt; `integrationTest` lo corre el CI) | HECHO |
+| H1.S1.M2 | (L2.S1.M2) Contracción del contrato y del modelo (borrar las operaciones del OpenAPI y las tablas `subasta_cupo`, `puja_subasta`, `oferta_turno`, `cesion_derecho`) | Las operaciones y tablas no existen | Regeneración DDL + deriva | (app #460 y consumidor de nucleo-financiero #461 integrados; falta ejecutar y verificar la contracción) | TODO |
 
 ### H1.S2 — Seguridad (F1.L2)
 
-| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
-|---|---|---|---|---|
-| F1.L2.M07 | `numeroCifrado` fuera del contrato de entrada; cifrado solo en servidor con clave propia | Un cuerpo con `numeroCifrado` → 400; ida y vuelta del cifrado coincide | `webTest` del rechazo + unitaria de ida y vuelta + arranque sin llave | HECHO (#421 + #463; evidencia/F1.L2.M07-llave-cifrado.txt) |
-| F1.L2.M05 | Retirar `POST /desembolsos/{id}/respuesta` (acreditación humana) | 410 y sin `desembolso_acreditado` | `webTest` | HECHO (evidencia/F1.L2.M05-desembolso-sin-humano.txt) |
-| F1.L2.M09 | Retirar `POST /entregas` legacy y `EFECTIVO_ORGANIZADOR` | 410; el método no existe en contrato ni modelo ni en bases existentes | `webTest` + psql | HECHO (#424 + #463; evidencia/punto2-check-estrechado.txt) |
-| F1.L2.M02 | Retirar la cobertura manual del fondo con datos del cuerpo | 410, sin escritura | `webTest` garantía | A MEDIAS (endpoint 410 y código retirado #472; `SOLICITADA` fuera del CHECK #477, evidencia/F1.L2.M02-check-estrechado.txt; falta `aprobadaPor`/`EntradaCobertura` del contrato y la tabla `politica_cobertura`, que es DECISION_REQUIRED: destructiva sobre datos compartidos, la eleva el coordinador) |
-| F1.L2.M03 | Devolución del fondo sin `grupoCerrado`/`deudasVivas` del cuerpo | La API no decide con esos campos | `webTest` | A MEDIAS (endpoint 410; disparo por el sistema en F3.L2.M06) |
-| F1.L2.M10 | `saldoRetenido` fuera de la entrada del desembolso | Campo fuera del contrato | `webTest` | TODO (diseño en REPORTE; falta la operación de L1) |
-| F1.L2.M04 | Importes de entrada sin signo; disolución y reemplazo con cifras de sus dueños | Un negativo → 400; los totales salen de sus dueños | `webTest` | A MEDIAS (sin signo HECHO; cifras de sus dueños pendiente) |
-| F1.L2.M01, M06, M08, M11–M14 | Ver anexo; dependen de plataforma (token de servicio, cliente único) o del rediseño | — | — | TODO |
+| ID | Microtarea | CA (binario) | DoD (comando) | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S2.M1 | (F1.L2.M07) `numeroCifrado` fuera del contrato de entrada; cifrado solo en servidor con clave propia | Un cuerpo con `numeroCifrado` → 400; ida y vuelta del cifrado coincide | `webTest` del rechazo + unitaria de ida y vuelta + arranque sin llave | (#421 + #463; evidencia/F1.L2.M07-llave-cifrado.txt) | HECHO |
+| H1.S2.M2 | (F1.L2.M05) Retirar `POST /desembolsos/{id}/respuesta` (acreditación humana) | 410 y sin `desembolso_acreditado` | `webTest` | (evidencia/F1.L2.M05-desembolso-sin-humano.txt) | HECHO |
+| H1.S2.M3 | (F1.L2.M09) Retirar `POST /entregas` legacy y `EFECTIVO_ORGANIZADOR` | 410; el método no existe en contrato ni modelo ni en bases existentes | `webTest` + psql | (#424 + #463; evidencia/punto2-check-estrechado.txt) | HECHO |
+| H1.S2.M4 | (F1.L2.M02) Retirar la cobertura manual del fondo con datos del cuerpo | 410, sin escritura | `webTest` garantía | (endpoint 410 y código retirado #472; `SOLICITADA` fuera del CHECK #477, evidencia/F1.L2.M02-check-estrechado.txt; falta `aprobadaPor`/`EntradaCobertura` del contrato y la tabla `politica_cobertura`, que es DECISION_REQUIRED: destructiva sobre datos compartidos, la eleva el coordinador) | A MEDIAS |
+| H1.S2.M5 | (F1.L2.M03) Devolución del fondo sin `grupoCerrado`/`deudasVivas` del cuerpo | La API no decide con esos campos | `webTest` | (endpoint 410; disparo por el sistema en F3.L2.M06) | A MEDIAS |
+| H1.S2.M6 | (F1.L2.M10) `saldoRetenido` fuera de la entrada del desembolso | Campo fuera del contrato | `webTest` | (diseño en REPORTE; falta la operación de L1) | TODO |
+| H1.S2.M7 | (F1.L2.M04) Importes de entrada sin signo; disolución y reemplazo con cifras de sus dueños | Un negativo → 400; los totales salen de sus dueños | `webTest` | (sin signo HECHO; cifras de sus dueños pendiente) | A MEDIAS |
+| H1.S2.M8 | (F1.L2.M01, M06, M08, M11–M14) Ver anexo; dependen de plataforma (token de servicio, cliente único) o del rediseño | — | — | — | TODO |
 
 ### H1.S3 — Retiro (F2.L2)
 
-| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
-|---|---|---|---|---|
-| P3.M1 | CU-22: la entrega nace solo del fondeo; retiro de `CU22LiquidarEntrega.liquidar/ejecutar`, `LiquidacionDeEntrega` y la ficha CU-22 reescrita | `grep -rn "liquidar(\|LiquidacionDeEntrega" servicios/entregas/src` vacío; los 3 escenarios de CU-22 con su prueba | `test` + `webTest` + verificadores locales; `integrationTest` en el CI del PR | HECHO (#471 mergeado con CI verde, incluidos «Los cinco corredores»; evidencia/punto3-cu22-sin-liquidacion.txt) |
-| F3.L2.M14 | Parámetros del modelo A obligatorios y sin valor por defecto (parte de garantía) | Con el modelo A encendido, falta un parámetro → no arranca y el error lo nombra; apagado, arranca como hoy | `ParametrosDelModeloATest` + semillas en base nueva | A MEDIAS (garantía/semilla y productor de `tarifas` (#486/#492) integrados y promovidos por #498; sigue pendiente la integración específica de entregas indicada por F3.L2.M05/M07, y los valores financieros requieren aprobación antes de habilitar el modelo A) |
-| F2.L2.M09 | Mercado de ofertas | Se resuelve con L2.S1.M1 | — | HECHO (con L2.S1.M1) |
-| F2.L2.M01 | Respaldo empresarial en entregas | `grep -rn Respaldo servicios/entregas/src` vacío | suites | A MEDIAS (local verde, evidencia/F2.L2.M01-sin-respaldo-entregas.txt; integración NO COMPROBADO local, la valida el CI del PR) |
-| F2.L2.M02 | Respaldo empresarial en garantía | Rutas `/garantia/respaldo/*` 410 | suites | A MEDIAS (local verde, evidencia/F2.L2.M02-sin-respaldo-garantia.txt; integración NO COMPROBADO local; precondición en TEST: evidencia/F2.L2.M02-vigentes-respaldo.sql) |
-| F2.L2.M04 | Aval entre participantes | 410 y sin código | suites | A MEDIAS (código retirado y CU-26 marcado RETIRADO, evidencia/F2.L2.M04-cu26-retirado.txt; faltan las tablas) |
+| ID | Microtarea | CA (binario) | DoD (comando) | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S3.M1 | (P3.M1) CU-22: la entrega nace solo del fondeo; retiro de `CU22LiquidarEntrega.liquidar/ejecutar`, `LiquidacionDeEntrega` y la ficha CU-22 reescrita | `grep -rn "liquidar(\ | LiquidacionDeEntrega" servicios/entregas/src` vacío; los 3 escenarios de CU-22 con su prueba | `test` + `webTest` + verificadores locales; `integrationTest` en el CI del PR | (#471 mergeado con CI verde, incluidos «Los cinco corredores»; evidencia/punto3-cu22-sin-liquidacion.txt) | HECHO |
+| H1.S3.M2 | (F3.L2.M14) Parámetros del modelo A obligatorios y sin valor por defecto (parte de garantía) | Con el modelo A encendido, falta un parámetro → no arranca y el error lo nombra; apagado, arranca como hoy | `ParametrosDelModeloATest` + semillas en base nueva | (garantía/semilla y productor de `tarifas` (#486/#492) integrados y promovidos por #498; sigue pendiente la integración específica de entregas indicada por F3.L2.M05/M07, y los valores financieros requieren aprobación antes de habilitar el modelo A) | A MEDIAS |
+| H1.S3.M3 | (F2.L2.M09) Mercado de ofertas | Se resuelve con L2.S1.M1 | — | (con L2.S1.M1) | HECHO |
+| H1.S3.M4 | (F2.L2.M01) Respaldo empresarial en entregas | `grep -rn Respaldo servicios/entregas/src` vacío | suites | (local verde, evidencia/F2.L2.M01-sin-respaldo-entregas.txt; integración NO COMPROBADO local, la valida el CI del PR) | A MEDIAS |
+| H1.S3.M5 | (F2.L2.M02) Respaldo empresarial en garantía | Rutas `/garantia/respaldo/*` 410 | suites | (local verde, evidencia/F2.L2.M02-sin-respaldo-garantia.txt; integración NO COMPROBADO local; precondición en TEST: evidencia/F2.L2.M02-vigentes-respaldo.sql) | A MEDIAS |
+| H1.S3.M6 | (F2.L2.M04) Aval entre participantes | 410 y sin código | suites | (código retirado y CU-26 marcado RETIRADO, evidencia/F2.L2.M04-cu26-retirado.txt; faltan las tablas) | A MEDIAS |
 
 ### H1.S4 — Entrega automática al cobrarse el turno (F3.L2.M01)
 
@@ -75,14 +82,14 @@ real en el CI del PR + DDL regenerado sin deriva. **Estado:** A MEDIAS (las cinc
 [evidencia/F3.L2.M01-diseno-entrega-automatica.md](evidencia/F3.L2.M01-diseno-entrega-automatica.md). Los productores
 (`aportes.periodo_recaudado`, `grupos.turnos_asignados`) no existen: se trabaja contra dobles de sus pactos.
 
-| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
-|---|---|---|---|---|
-| F3.L2.M01.a | Tabla `entregas.turno_del_grupo` en el modelo y DDL regenerado | La tabla existe con `periodo_id` único y sin FK a otro esquema | `generar_ddl.py` + aplicar en psql 5433 + deriva | HECHO (evidencia/F3.L2.M01.a-turno-del-grupo.txt; `verificar_boveda` TODO OK; el README y los planes pasan a 351 tablas porque `verificar_boveda` lo exige) |
-| F3.L2.M01.b | Copia de turnos: aplica `grupos.turnos_asignados` una vez por evento y solo con versión mayor | Duplicado y versión vieja no escriben | `test` (unitaria) + `integrationTest` (local contra Postgres real; el CI lo repite con Testcontainers) | HECHO (`AplicarTurnosAsignadosTest` 2/2 y `CU133EntregaAutomaticaTest.versionesDeTurnos`; evidencia/F3.L2.M01-integracion-local.txt y F3.L2.M01.bc-sql-saga-y-copia.txt) |
-| F3.L2.M01.c | Fondeo automático al consumir `aportes.periodo_recaudado` (clave `fondeo-auto-<periodoId>`; saga en `entregas.estado_saga`; sin turno conocido o aportes caído → el barrido reintenta) | Correcto, duplicado, fuera de orden y aportes caído dan un solo fondeo | `test` (unitaria, tres niveles) + `integrationTest` (local contra Postgres real; el CI lo repite) | HECHO (`EntregaAutomaticaTest` 11/11, `CU133EntregaAutomaticaTest` 6/6; evidencia/F3.L2.M01-integracion-local.txt) |
-| F3.L2.M01.d | Bordes Kafka de los dos eventos, apagados por omisión hasta la decisión del método de desembolso | Un mensaje sin cabecera o campo se rechaza; la lectura del pacto coincide | `test` de los consumidores con los ejemplos de los pactos | HECHO (`PactosDeLaEntregaAutomaticaTest` 5/5; evidencia/F3.L2.M01-suites.txt) |
-| F3.L2.M01.e | (no previsto, apareció en la integración) `incidencia_entrega.reportada_por` admite NULL: la incidencia que abre el sistema no tiene persona | Un fondeo automático con faltante abre su incidencia sin violar la FK | `CU133EntregaAutomaticaTest.graciaVencidaYDespuesCompleto` contra Postgres real + DDL regenerado | HECHO (falló con `fk_incidencia_entrega_reportada_por` antes del cambio y pasa después; evidencia/F3.L2.M01-integracion-local.txt y F3.L2.M01-boveda-y-esquema.txt) |
-| F3.L2.M01.f | (pedido del coordinador sobre M01.e) La incidencia guarda su `origen` (`PERSONA`\|`SISTEMA`) y R-DES-06 exige autor salvo origen SISTEMA | Persona sin autor, sistema con autor y fila vieja sin autor se rechazan; sistema sin autor y persona con autor se aceptan | psql de los seis casos + `CU22PozoYMercadoRechazosTest.rechazaRDES06` + integración | HECHO (evidencia/F3.L2.M01.f-rdes06-origen.txt; F3.L2.M01-integracion-local.txt) |
+| ID | Microtarea | CA (binario) | DoD (comando) | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S4.M1 | (F3.L2.M01.a) Tabla `entregas.turno_del_grupo` en el modelo y DDL regenerado | La tabla existe con `periodo_id` único y sin FK a otro esquema | `generar_ddl.py` + aplicar en psql 5433 + deriva | (evidencia/F3.L2.M01.a-turno-del-grupo.txt; `verificar_boveda` TODO OK; el README y los planes pasan a 351 tablas porque `verificar_boveda` lo exige) | HECHO |
+| H1.S4.M2 | (F3.L2.M01.b) Copia de turnos: aplica `grupos.turnos_asignados` una vez por evento y solo con versión mayor | Duplicado y versión vieja no escriben | `test` (unitaria) + `integrationTest` (local contra Postgres real; el CI lo repite con Testcontainers) | (`AplicarTurnosAsignadosTest` 2/2 y `CU133EntregaAutomaticaTest.versionesDeTurnos`; evidencia/F3.L2.M01-integracion-local.txt y F3.L2.M01.bc-sql-saga-y-copia.txt) | HECHO |
+| H1.S4.M3 | (F3.L2.M01.c) Fondeo automático al consumir `aportes.periodo_recaudado` (clave `fondeo-auto-<periodoId>`; saga en `entregas.estado_saga`; sin turno conocido o aportes caído → el barrido reintenta) | Correcto, duplicado, fuera de orden y aportes caído dan un solo fondeo | `test` (unitaria, tres niveles) + `integrationTest` (local contra Postgres real; el CI lo repite) | (`EntregaAutomaticaTest` 11/11, `CU133EntregaAutomaticaTest` 6/6; evidencia/F3.L2.M01-integracion-local.txt) | HECHO |
+| H1.S4.M4 | (F3.L2.M01.d) Bordes Kafka de los dos eventos, apagados por omisión hasta la decisión del método de desembolso | Un mensaje sin cabecera o campo se rechaza; la lectura del pacto coincide | `test` de los consumidores con los ejemplos de los pactos | (`PactosDeLaEntregaAutomaticaTest` 5/5; evidencia/F3.L2.M01-suites.txt) | HECHO |
+| H1.S4.M5 | (F3.L2.M01.e) (no previsto, apareció en la integración) `incidencia_entrega.reportada_por` admite NULL: la incidencia que abre el sistema no tiene persona | Un fondeo automático con faltante abre su incidencia sin violar la FK | `CU133EntregaAutomaticaTest.graciaVencidaYDespuesCompleto` contra Postgres real + DDL regenerado | (falló con `fk_incidencia_entrega_reportada_por` antes del cambio y pasa después; evidencia/F3.L2.M01-integracion-local.txt y F3.L2.M01-boveda-y-esquema.txt) | HECHO |
+| H1.S4.M6 | (F3.L2.M01.f) (pedido del coordinador sobre M01.e) La incidencia guarda su `origen` (`PERSONA`\ | `SISTEMA`) y R-DES-06 exige autor salvo origen SISTEMA | Persona sin autor, sistema con autor y fila vieja sin autor se rechazan; sistema sin autor y persona con autor se aceptan | psql de los seis casos + `CU22PozoYMercadoRechazosTest.rechazaRDES06` + integración | (evidencia/F3.L2.M01.f-rdes06-origen.txt; F3.L2.M01-integracion-local.txt) | HECHO |
 
 ## Riesgos y bloqueos previstos
 

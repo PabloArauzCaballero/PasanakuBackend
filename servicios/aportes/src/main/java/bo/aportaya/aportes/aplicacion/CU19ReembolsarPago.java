@@ -1,12 +1,13 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.MotivoDeReembolso;
-import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
+import bo.aportaya.aportes.dominio.PagoReembolsable;
 import bo.aportaya.aportes.dominio.TipoDeDisputa;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.DisputaPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
+import bo.aportaya.aportes.infraestructura.ReversaDePagoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -28,13 +29,11 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-19 · Reembolsar un pago y atender una disputa.
  *
- * <p>Devolver plata exige **cuatro ojos**: quien aprueba no puede ser quien solicita.
- * Un reembolso es la via mas corta para sacar dinero del sistema con una excusa
- * verosimil, y por eso la separacion de funciones no es formalismo.
+ * <p>Devolver plata exige **cuatro ojos**: quien aprueba no puede ser quien solicita. Un reembolso es la via mas corta
+ * para sacar dinero del sistema con una excusa verosimil, y por eso la separacion de funciones no es formalismo.
  *
- * <p>Al reembolsar, la obligacion **vuelve a estar pendiente por ese importe**. Es lo
- * que hace que el grupo no pierda: si la cuota queda dada por pagada, el faltante lo
- * absorben los demas participantes sin enterarse.
+ * <p>Al reembolsar, la obligacion **vuelve a estar pendiente por ese importe**. Es lo que hace que el grupo no pierda:
+ * si la cuota queda dada por pagada, el faltante lo absorben los demas participantes sin enterarse.
  */
 @Service
 public class CU19ReembolsarPago {
@@ -46,6 +45,7 @@ public class CU19ReembolsarPago {
     private final Consumidos consumidos;
     private final Outbox outbox;
     private final AuditoriaRepositorio auditoria;
+    private final DevolucionDeUnPago devolucion;
     private final Reloj reloj;
     private final Duration plazoDeDisputa;
 
@@ -57,6 +57,7 @@ public class CU19ReembolsarPago {
             Consumidos consumidos,
             Outbox outbox,
             AuditoriaRepositorio auditoria,
+            DevolucionDeUnPago devolucion,
             Reloj reloj,
             @Value("${aportaya.reembolso.plazo-de-disputa}") Duration plazoDeDisputa) {
         this.datos = datos;
@@ -66,6 +67,7 @@ public class CU19ReembolsarPago {
         this.consumidos = consumidos;
         this.outbox = outbox;
         this.auditoria = auditoria;
+        this.devolucion = devolucion;
         this.reloj = reloj;
         this.plazoDeDisputa = plazoDeDisputa;
     }
@@ -91,6 +93,12 @@ public class CU19ReembolsarPago {
         // El motivo se valida antes de abrir nada: la base solo admite cuatro, y
         // enterarse en el INSERT convierte una regla de negocio en un error 500.
         String motivo = MotivoDeReembolso.exigir(entrada.motivo());
+        // B-01 · regla 91.2.2: el contrato (`Importe`) ya corta el negativo con 400, pero `0.00` lo pasa y llegaba
+        // a ck_reembolso_monto como un 422 generico de base. Un reembolso de cero no devuelve nada: es un error del
+        // pedido y se dice con el codigo del caso de uso, antes de abrir la transaccion.
+        if (entrada.monto().esCero() || entrada.monto().esNegativo()) {
+            throw new ErrorDeNegocio(CodigoError.de(19, 2), "El monto a reembolsar tiene que ser mayor que cero.");
+        }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
@@ -102,15 +110,14 @@ public class CU19ReembolsarPago {
                 return repetido(dsl, previo.get(), entrada, ctx);
             }
 
-            var pago = pagos.ver(dsl, entrada.pagoId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(19, 1), "Ese pago no existe."));
+            var obligacionDelPago = pagos.ver(dsl, entrada.pagoId())
+                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(19, 1), "Ese pago no existe."))
+                    .obligacionId();
+            // R8-23 · el MISMO candado que CU-14 y la compensacion; el estado del pago se lee DESPUES de tomarlo.
+            obligaciones.bloquear(dsl, obligacionDelPago);
+            var pago = pagos.ver(dsl, entrada.pagoId()).orElseThrow();
 
-            // AP-CU19-01: no se reembolsa lo que todavia no entro. Devolver contra un
-            // pago sin conciliar es regalar plata que quiza nunca llegue.
-            if (!"ACREDITADO".equals(pago.estado()) && !"CONCILIADO".equals(pago.estado())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(19, 1), "Ese pago esta " + pago.estado() + ": todavia no se puede reembolsar.");
-            }
+            PagoReembolsable.exigir(pago.estado());
 
             // F1.L1.M12 · AP-CU19-02: se devuelve en la moneda en que se pago, sin conversion implicita.
             if (entrada.monto().moneda() != pago.monto().moneda()) {
@@ -130,8 +137,9 @@ public class CU19ReembolsarPago {
                         Map.of("pagado", pago.monto().toString(), "yaReembolsado", yaDevuelto.toString()));
             }
 
-            UUID reembolsoId = pagos.solicitarReembolso(
+            var escrito = pagos.solicitarReembolso(
                     dsl, pago.id(), entrada.monto(), motivo, ctx.usuarioId(), entrada.claveIdempotencia(), ahora);
+            UUID reembolsoId = escrito.orElseThrow(PagoReembolsable::reversado);
 
             outbox.emitir(
                     dsl,
@@ -169,6 +177,7 @@ public class CU19ReembolsarPago {
     @Transactional
     public SalidaEjecucion aprobar(UUID reembolsoId, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        UUID correlacion = UUID.fromString(ctx.traza().id());
 
         return datos.conContexto(ctx, dsl -> {
             var reembolso = pagos.verReembolso(dsl, reembolsoId)
@@ -179,34 +188,30 @@ public class CU19ReembolsarPago {
                 throw new ErrorDeNegocio(
                         CodigoError.de(19, 4), "Quien aprueba un reembolso no puede ser quien lo solicito.");
             }
+            // R8-23 · candado de la obligacion ANTES de ejecutar; la ejecucion exige el pago vigente en su escritura.
+            var pago = pagos.ver(dsl, reembolso.pagoId()).orElseThrow();
+            var obligacion = obligaciones.bloquear(dsl, pago.obligacionId()).orElseThrow();
             if (!pagos.ejecutarReembolso(dsl, reembolsoId, ctx.usuarioId(), ahora)) {
                 // F1.L1.M09 · el reintento de quien ya lo aprobo recibe la misma respuesta, sin volver a mover nada.
                 if (ctx.usuarioId().equals(pagos.ejecutadoPor(dsl, reembolsoId).orElse(null))) {
-                    var pago = pagos.ver(dsl, reembolso.pagoId()).orElseThrow();
-                    var obligacion = obligaciones.ver(dsl, pago.obligacionId()).orElseThrow();
                     return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), obligacion.estado());
+                }
+                PagoReembolsable.exigir(
+                        pagos.ver(dsl, reembolso.pagoId()).orElseThrow().estado());
+                if (ReversaDePagoRepositorio.conReversaNoAplicada(dsl, reembolso.pagoId())) {
+                    throw PagoReembolsable.devueltoEnLaBilletera(); // R8-27
                 }
                 throw new ErrorDeNegocio(CodigoError.de(19, 3), "Ese reembolso ya no esta solicitado.");
             }
 
-            var pago = pagos.ver(dsl, reembolso.pagoId()).orElseThrow();
-            var obligacion = obligaciones.bloquear(dsl, pago.obligacionId()).orElseThrow();
-
             // La obligacion vuelve a estar pendiente por ese importe: si quedara dada
             // por pagada, el faltante lo absorben los demas del grupo sin enterarse.
-            var saldoDespues = new SaldoDeLaObligacion.Estado(
-                    obligacion.saldo().esperado(),
-                    obligacion.saldo().pagado().menos(reembolso.monto()),
-                    obligacion.saldo().condonado(),
-                    obligacion.saldo().cubiertoPorGarantia());
-            boolean vencida = obligacion.finDeGracia().isBefore(reloj.hoy());
-            String estadoNuevo = SaldoDeLaObligacion.estadoSegunSaldo(saldoDespues, vencida);
-            obligaciones.revertirPago(dsl, obligacion.id(), reembolso.monto(), estadoNuevo);
+            // R19-07 · vencida la gracia, queda EN_MORA por el unico punto que avisa (una vez por cuota).
+            String estadoNuevo = devolucion.quitar(
+                    dsl, obligacion, reembolso.monto(), MoraDeCuotasVencidas.POR_REEMBOLSO, correlacion);
 
-            // H5/H7.S6 (carril PR4-seguridad): la aprobacion de un reembolso es una
-            // operacion critica — deja rastro append-only con quien aprobo, sobre que
-            // reembolso, y el estado nuevo. Sin montos de terceros ni tokens: solo lo
-            // que un auditor necesita para reconstruir el hecho.
+            // H5/H7.S6 (PR4-seguridad): operacion critica — rastro append-only con quien aprobo, sobre que reembolso y
+            // el estado nuevo. Sin montos de terceros ni tokens: solo lo que un auditor necesita.
             auditoria.registrar(
                     dsl,
                     "reembolso",
@@ -214,7 +219,7 @@ public class CU19ReembolsarPago {
                     "APROBACION",
                     ctx.usuarioId(),
                     ctx.rol(),
-                    UUID.fromString(ctx.traza().id()),
+                    correlacion,
                     null,
                     "{\"estado\":\"EJECUTADO\",\"obligacionId\":\"%s\"}".formatted(obligacion.id()),
                     null,
@@ -231,7 +236,7 @@ public class CU19ReembolsarPago {
                                     "pagoId", pago.id().toString(),
                                     "obligacionId", obligacion.id().toString(),
                                     "monto", reembolso.monto().toString()),
-                            UUID.fromString(ctx.traza().id())));
+                            correlacion));
 
             return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), estadoNuevo);
         });

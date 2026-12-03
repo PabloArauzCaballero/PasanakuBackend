@@ -50,6 +50,7 @@ public class CU123Posiciones {
     public record Valoracion(
             BigDecimal cuotas,
             BigDecimal valorCuota,
+            String moneda,
             LocalDate fechaValor,
             long antiguedadDias,
             boolean desactualizado,
@@ -176,7 +177,7 @@ public class CU123Posiciones {
         if (p.cuotas() == null || p.cuotas().signum() == 0) {
             return Optional.empty();
         }
-        return catalogo.ultimoValor(dsl, p.productoId()).map(v -> {
+        return catalogo.ultimoValor(dsl, p.productoId(), p.moneda()).map(v -> {
             var val = ValoracionDeCuotas.de(p.cuotas(), v.valor(), costoBase, v.fecha(), reloj.hoy(), toleranciaDias);
             BigDecimal comision = c.tasaComisionExito()
                     .map(tasa -> ComisionDeExito.calcular(p.cuotas(), v.valor(), p.marcaMaxima(), tasa)
@@ -185,6 +186,7 @@ public class CU123Posiciones {
             return new Valoracion(
                     p.cuotas(),
                     v.valor(),
+                    v.moneda(), // la de valor_cuota, que el filtro de arriba hace igual a la de la posicion
                     v.fecha(),
                     val.antiguedadDias(),
                     val.desactualizado(),
@@ -260,6 +262,7 @@ public class CU123Posiciones {
                 fondo.id(),
                 v.fecha(),
                 v.valor(),
+                fondo.moneda(),
                 c.fuente(),
                 c.origen(),
                 v.publicadoEn().atOffset(ZoneOffset.UTC),
@@ -267,7 +270,7 @@ public class CU123Posiciones {
         if (!nuevo) {
             ValorGuardado previo =
                     catalogo.valorDelDia(dsl, fondo.id(), v.fecha()).orElseThrow();
-            if (previo.valor().compareTo(v.valor()) != 0) {
+            if (previo.valor().compareTo(v.valor()) != 0 || !previo.moneda().equals(fondo.moneda())) {
                 throw Errores.de(
                         123,
                         2,

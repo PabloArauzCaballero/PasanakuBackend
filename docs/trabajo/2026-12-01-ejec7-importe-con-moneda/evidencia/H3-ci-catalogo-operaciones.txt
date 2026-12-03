@@ -1,0 +1,1 @@
+$ (paso CI) python3 scripts/generar_catalogo_operaciones.py && git diff --exit-code --stat -- <3 catalogos>   [despues de commitear lo regenerado]

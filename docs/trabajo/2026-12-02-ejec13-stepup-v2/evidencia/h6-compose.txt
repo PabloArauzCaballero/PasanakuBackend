@@ -1,0 +1,25 @@
+H6.S1.M2 — REV-13 B7, despliegue (2026-12-02)
+
+$ python3 scripts/generar_compose.py --coolify; echo exit=$?
+compose desplegado (Coolify): 15 servicios -> docker-compose.coolify.yml
+  front backoffice -> despliegue/coolify/backoffice.yml
+  front web -> despliegue/coolify/web.yml
+  front movil -> despliegue/coolify/movil.yml
+exit=0
+
+$ git diff 47d4683d -- docker-compose.coolify.yml      (unico cambio del compose desplegado)
+@@ -447,6 +447,7 @@ services:
+       GMAIL_CLIENT_SECRET: ${GMAIL_CLIENT_SECRET}
+       GMAIL_FROM_EMAIL: ${GMAIL_FROM_EMAIL}
+       GMAIL_REFRESH_TOKEN: ${GMAIL_REFRESH_TOKEN}
++      IDENTIDAD_STEP_UP_V1_HASTA: ${IDENTIDAD_STEP_UP_V1_HASTA}
+       INDICADORES_RELLENO_DIAS: ${INDICADORES_RELLENO_DIAS:-35}
+
+$ grep -rhoE '\$\{[A-Z_]*[0-9][A-Z0-9_]*[:}]' servicios/*/src/main/resources/application*.yml
+${IDENTIDAD_STEP_UP_V1_HASTA:          <- (antes del cambio; hoy ${IDENTIDAD_STEP_UP_V1_HASTA})
+=> la unica variable con digitos del repositorio: ampliar el regex a [A-Z][A-Z0-9_]* no cambia
+   ninguna otra variable de ningun otro servicio (confirmado por el diff de una sola linea).
+
+Hallazgo: con el regex anterior [A-Z_]+ la variable NUNCA se declaraba en el compose, asi que TEST
+corria con el valor por omision 2026-12-15T00:00:00Z de application.yml. Tras este cambio, si
+IDENTIDAD_STEP_UP_V1_HASTA no esta cargada en Coolify, identidad NO arranca (fallo cerrado, 90.3.4).

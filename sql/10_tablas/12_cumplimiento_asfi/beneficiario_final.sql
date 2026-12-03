@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.beneficiario_final (
   tipo_control                       VARCHAR(30) NOT NULL,
   verificado                         BOOLEAN DEFAULT FALSE NOT NULL,
   registrado_en                      TIMESTAMPTZ DEFAULT now() NOT NULL,
+  sustituido_en                      TIMESTAMPTZ,
   CONSTRAINT pk_beneficiario_final PRIMARY KEY (id),
   CONSTRAINT ck_beneficiario_final_tipo_control CHECK (tipo_control IN ('CONTROL_EFECTIVO', 'OTRO', 'PARTICIPACION_ACCIONARIA', 'REPRESENTACION_LEGAL'))
 );

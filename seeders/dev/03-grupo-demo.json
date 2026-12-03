@@ -186,7 +186,7 @@
           },
           "estado": "EN_CURSO",
           "tipo_conformacion": "MANUAL_POR_INVITACION",
-          "modalidad_turnos": "SORTEO_ALEATORIO",
+          "modalidad_turnos": "POR_REPUTACION",
           "visibilidad": "PRIVADO",
           "requiere_kyc_minimo": "BASICO",
           "reputacion_minima": 0,
@@ -222,12 +222,11 @@
             "$sql": "(SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1)"
           },
           "permite_cupos_multiples": true,
-          "permite_permuta_turnos": true,
           "requiere_avalista": false,
           "permite_ingreso_tardio": false
         }
       ],
-      "comentario": "Los booleanos van explícitos y no por omisión: este grupo aplica recargo por mora y usa fondo de garantía, permite hasta 2 cupos por persona y permuta de turnos, y no admite ingresos con el ciclo empezado."
+      "comentario": "Los booleanos van explícitos y no por omisión: este grupo aplica recargo por mora y usa fondo de garantía, permite hasta 2 cupos por persona, y no admite ingresos con el ciclo empezado."
     },
     {
       "tabla": "reglamento_grupo",
@@ -239,7 +238,7 @@
             "codigo_publico": "GRP-DEMO-01"
           },
           "version": 1,
-          "contenido": "Reglamento del grupo demo. Aporte mensual de Bs 500 con vencimiento el día 10. Tres días de gracia. Recargo del 2 % sobre el aporte, con tope del 100 %. El fondo de garantía se constituye con Bs 100 por participante al inicio y cubre el aporte impago a partir del quinto día de mora, generando una deuda a nombre de quien no pagó. El orden de turnos se define por sorteo con semilla verificable.",
+          "contenido": "Reglamento del grupo demo. Aporte mensual de Bs 500 con vencimiento el día 10. Tres días de gracia. Recargo del 2 % sobre el aporte, con tope del 100 %. El fondo de garantía se constituye con Bs 100 por participante al inicio y cubre el aporte impago a partir del quinto día de mora, generando una deuda a nombre de quien no pagó. El orden de cobro lo fija la calificación de cada integrante al iniciar el grupo; si hay empate entre quienes no tienen historial, lo resuelve un sorteo verificable.",
           "hash_contenido": {
             "$sql": "encode(digest('reglamento-grupo-demo-v1', 'sha256'), 'hex')"
           },
@@ -552,60 +551,6 @@
               "$ref": "usuario",
               "codigo_publico": "USR000006"
             }
-          }
-        }
-      ]
-    },
-    {
-      "tabla": "sorteo_turnos",
-      "conflicto": [],
-      "comentario": "Sorteo con compromiso y revelado: la semilla previa se publica antes, la del servidor después, y cualquiera puede recalcular el resultado (CU de transparencia).",
-      "filas": [
-        {
-          "grupo_id": {
-            "$ref": "grupo",
-            "codigo_publico": "GRP-DEMO-01"
-          },
-          "algoritmo": "FISHER_YATES_HMAC",
-          "estado": "REVELADO",
-          "hash_semilla_previo": {
-            "$sql": "encode(digest('semilla-servidor-demo-grupo-01', 'sha256'), 'hex')"
-          },
-          "aportes_entropia": {
-            "participantes": [
-              "USR000001",
-              "USR000002",
-              "USR000003",
-              "USR000004",
-              "USR000005",
-              "USR000006"
-            ],
-            "bloque_referencia": "cierre-2026-01"
-          },
-          "fecha_compromiso": {
-            "$sql": "now() - interval '46 days'"
-          },
-          "fecha_revelado_prevista": {
-            "$sql": "now() - interval '45 days'"
-          },
-          "semilla_servidor": "semilla-servidor-demo-grupo-01",
-          "semilla_publica": "entropia-publica-demo-grupo-01",
-          "resultado": {
-            "orden": [
-              1,
-              2,
-              3,
-              4,
-              5,
-              6
-            ]
-          },
-          "ejecutado_por": {
-            "$ref": "usuario",
-            "codigo_publico": "USR000001"
-          },
-          "fecha_ejecucion": {
-            "$sql": "now() - interval '45 days'"
           }
         }
       ]
@@ -927,7 +872,7 @@
           },
           "orden_asignado": 1,
           "estado": "COBRADO",
-          "criterio_asignacion": "SORTEO",
+          "criterio_asignacion": "REPUTACION",
           "monto_estimado_cobro": 3000,
           "confirmado_en": {
             "$sql": "now() - interval '30 days'"
@@ -956,7 +901,7 @@
           },
           "orden_asignado": 2,
           "estado": "EN_CURSO",
-          "criterio_asignacion": "SORTEO",
+          "criterio_asignacion": "REPUTACION",
           "monto_estimado_cobro": 3000
         },
         {
@@ -982,7 +927,7 @@
           },
           "orden_asignado": 3,
           "estado": "PROGRAMADO",
-          "criterio_asignacion": "SORTEO",
+          "criterio_asignacion": "REPUTACION",
           "monto_estimado_cobro": 3000
         },
         {
@@ -1008,7 +953,7 @@
           },
           "orden_asignado": 4,
           "estado": "PROGRAMADO",
-          "criterio_asignacion": "SORTEO",
+          "criterio_asignacion": "REPUTACION",
           "monto_estimado_cobro": 3000
         },
         {
@@ -1034,7 +979,7 @@
           },
           "orden_asignado": 5,
           "estado": "PROGRAMADO",
-          "criterio_asignacion": "SORTEO",
+          "criterio_asignacion": "REPUTACION",
           "monto_estimado_cobro": 3000
         },
         {
@@ -1060,8 +1005,333 @@
           },
           "orden_asignado": 6,
           "estado": "PROGRAMADO",
-          "criterio_asignacion": "SORTEO",
+          "criterio_asignacion": "REPUTACION",
           "monto_estimado_cobro": 3000
+        }
+      ]
+    },
+    {
+      "tabla": "calificacion_turno",
+      "conflicto": [],
+      "comentario": "ADR-059 / CU-137: la foto de la calificación con la que /inicio fijó el orden de cobro, congelada al iniciar (hace 45 días). Valores SINTÉTICOS: puntaje = base 500 del modelo v1 + la suma de los factores. Los seis tienen historial y puntajes distintos: el orden 1..6 sale entero de la calificación. No se siembra sorteo_turnos: un sorteo de desempate (P-19) armado a mano no se podría verificar con DesempateSorteado (FISHER_YATES_SHA256 + snapshot), y el del modelo viejo (FISHER_YATES_HMAC, orden por número de cupo) presentaba como sorteado lo que no lo era (R11H9-04).",
+      "filas": [
+        {
+          "grupo_id": {
+            "$ref": "grupo",
+            "codigo_publico": "GRP-DEMO-01"
+          },
+          "cupo_id": {
+            "$ref": "cupo",
+            "grupo_id": {
+              "$ref": "grupo",
+              "codigo_publico": "GRP-DEMO-01"
+            },
+            "numero": 1
+          },
+          "participante_id": {
+            "$ref": "participante",
+            "grupo_id": {
+              "$ref": "grupo",
+              "codigo_publico": "GRP-DEMO-01"
+            },
+            "usuario_id": {
+              "$ref": "usuario",
+              "codigo_publico": "USR000001"
+            }
+          },
+          "orden_asignado": 1,
+          "tiene_historial": true,
+          "puntaje": 812.4,
+          "modelo_version": "v1",
+          "calculado_en": {
+            "$sql": "now() - interval '46 days'"
+          },
+          "factores": [
+            {
+              "codigo": "PUNTUALIDAD_DE_APORTE",
+              "contribucion": "230.00"
+            },
+            {
+              "codigo": "CICLOS_COMPLETADOS",
+              "contribucion": "60.00"
+            },
+            {
+              "codigo": "ANTIGUEDAD_EN_PLATAFORMA",
+              "contribucion": "22.40"
+            }
+          ],
+          "fecha_ingreso": {
+            "$sql": "now() - interval '45 days'"
+          },
+          "congelado_en": {
+            "$sql": "now() - interval '45 days'"
+          },
+          "correlacion_id": "c1370000-0000-4000-8000-0000000de301"
+        },
+        {
+          "grupo_id": {
+            "$ref": "grupo",
+            "codigo_publico": "GRP-DEMO-01"
+          },
+          "cupo_id": {
+            "$ref": "cupo",
+            "grupo_id": {
+              "$ref": "grupo",
+              "codigo_publico": "GRP-DEMO-01"
+            },
+            "numero": 2
+          },
+          "participante_id": {
+            "$ref": "participante",
+            "grupo_id": {
+              "$ref": "grupo",
+              "codigo_publico": "GRP-DEMO-01"
+            },
+            "usuario_id": {
+              "$ref": "usuario",
+              "codigo_publico": "USR000002"
+            }
+          },
+          "orden_asignado": 2,
+          "tiene_historial": true,
+          "puntaje": 790.1,
+          "modelo_version": "v1",
+          "calculado_en": {
+            "$sql": "now() - interval '46 days'"
+          },
+          "factores": [
+            {
+              "codigo": "PUNTUALIDAD_DE_APORTE",
+              "contribucion": "220.00"
+            },
+            {
+              "codigo": "CICLOS_COMPLETADOS",
+              "contribucion": "48.00"
+            },
+            {
+              "codigo": "ANTIGUEDAD_EN_PLATAFORMA",
+              "contribucion": "22.10"
+            }
+          ],
+          "fecha_ingreso": {
+            "$sql": "now() - interval '45 days'"
+          },
+          "congelado_en": {
+            "$sql": "now() - interval '45 days'"
+          },
+          "correlacion_id": "c1370000-0000-4000-8000-0000000de301"
+        },
+        {
+          "grupo_id": {
+            "$ref": "grupo",
+            "codigo_publico": "GRP-DEMO-01"
+          },
+          "cupo_id": {
+            "$ref": "cupo",
+            "grupo_id": {
+              "$ref": "grupo",
+              "codigo_publico": "GRP-DEMO-01"
+            },
+            "numero": 3
+          },
+          "participante_id": {
+            "$ref": "participante",
+            "grupo_id": {
+              "$ref": "grupo",
+              "codigo_publico": "GRP-DEMO-01"
+            },
+            "usuario_id": {
+              "$ref": "usuario",
+              "codigo_publico": "USR000003"
+            }
+          },
+          "orden_asignado": 3,
+          "tiene_historial": true,
+          "puntaje": 761.75,
+          "modelo_version": "v1",
+          "calculado_en": {
+            "$sql": "now() - interval '46 days'"
+          },
+          "factores": [
+            {
+              "codigo": "PUNTUALIDAD_DE_APORTE",
+              "contribucion": "205.00"
+            },
+            {
+              "codigo": "CICLOS_COMPLETADOS",
+              "contribucion": "36.00"
+            },
+            {
+              "codigo": "ANTIGUEDAD_EN_PLATAFORMA",
+              "contribucion": "20.75"
+            }
+          ],
+          "fecha_ingreso": {
+            "$sql": "now() - interval '45 days'"
+          },
+          "congelado_en": {
+            "$sql": "now() - interval '45 days'"
+          },
+          "correlacion_id": "c1370000-0000-4000-8000-0000000de301"
+        },
+        {
+          "grupo_id": {
+            "$ref": "grupo",
+            "codigo_publico": "GRP-DEMO-01"
+          },
+          "cupo_id": {
+            "$ref": "cupo",
+            "grupo_id": {
+              "$ref": "grupo",
+              "codigo_publico": "GRP-DEMO-01"
+            },
+            "numero": 4
+          },
+          "participante_id": {
+            "$ref": "participante",
+            "grupo_id": {
+              "$ref": "grupo",
+              "codigo_publico": "GRP-DEMO-01"
+            },
+            "usuario_id": {
+              "$ref": "usuario",
+              "codigo_publico": "USR000004"
+            }
+          },
+          "orden_asignado": 4,
+          "tiene_historial": true,
+          "puntaje": 742.0,
+          "modelo_version": "v1",
+          "calculado_en": {
+            "$sql": "now() - interval '46 days'"
+          },
+          "factores": [
+            {
+              "codigo": "PUNTUALIDAD_DE_APORTE",
+              "contribucion": "195.00"
+            },
+            {
+              "codigo": "CICLOS_COMPLETADOS",
+              "contribucion": "30.00"
+            },
+            {
+              "codigo": "ANTIGUEDAD_EN_PLATAFORMA",
+              "contribucion": "17.00"
+            }
+          ],
+          "fecha_ingreso": {
+            "$sql": "now() - interval '45 days'"
+          },
+          "congelado_en": {
+            "$sql": "now() - interval '45 days'"
+          },
+          "correlacion_id": "c1370000-0000-4000-8000-0000000de301"
+        },
+        {
+          "grupo_id": {
+            "$ref": "grupo",
+            "codigo_publico": "GRP-DEMO-01"
+          },
+          "cupo_id": {
+            "$ref": "cupo",
+            "grupo_id": {
+              "$ref": "grupo",
+              "codigo_publico": "GRP-DEMO-01"
+            },
+            "numero": 5
+          },
+          "participante_id": {
+            "$ref": "participante",
+            "grupo_id": {
+              "$ref": "grupo",
+              "codigo_publico": "GRP-DEMO-01"
+            },
+            "usuario_id": {
+              "$ref": "usuario",
+              "codigo_publico": "USR000005"
+            }
+          },
+          "orden_asignado": 5,
+          "tiene_historial": true,
+          "puntaje": 718.3,
+          "modelo_version": "v1",
+          "calculado_en": {
+            "$sql": "now() - interval '46 days'"
+          },
+          "factores": [
+            {
+              "codigo": "PUNTUALIDAD_DE_APORTE",
+              "contribucion": "180.00"
+            },
+            {
+              "codigo": "CICLOS_COMPLETADOS",
+              "contribucion": "24.00"
+            },
+            {
+              "codigo": "ANTIGUEDAD_EN_PLATAFORMA",
+              "contribucion": "14.30"
+            }
+          ],
+          "fecha_ingreso": {
+            "$sql": "now() - interval '45 days'"
+          },
+          "congelado_en": {
+            "$sql": "now() - interval '45 days'"
+          },
+          "correlacion_id": "c1370000-0000-4000-8000-0000000de301"
+        },
+        {
+          "grupo_id": {
+            "$ref": "grupo",
+            "codigo_publico": "GRP-DEMO-01"
+          },
+          "cupo_id": {
+            "$ref": "cupo",
+            "grupo_id": {
+              "$ref": "grupo",
+              "codigo_publico": "GRP-DEMO-01"
+            },
+            "numero": 6
+          },
+          "participante_id": {
+            "$ref": "participante",
+            "grupo_id": {
+              "$ref": "grupo",
+              "codigo_publico": "GRP-DEMO-01"
+            },
+            "usuario_id": {
+              "$ref": "usuario",
+              "codigo_publico": "USR000006"
+            }
+          },
+          "orden_asignado": 6,
+          "tiene_historial": true,
+          "puntaje": 703.65,
+          "modelo_version": "v1",
+          "calculado_en": {
+            "$sql": "now() - interval '46 days'"
+          },
+          "factores": [
+            {
+              "codigo": "PUNTUALIDAD_DE_APORTE",
+              "contribucion": "175.00"
+            },
+            {
+              "codigo": "CICLOS_COMPLETADOS",
+              "contribucion": "12.00"
+            },
+            {
+              "codigo": "ANTIGUEDAD_EN_PLATAFORMA",
+              "contribucion": "16.65"
+            }
+          ],
+          "fecha_ingreso": {
+            "$sql": "now() - interval '45 days'"
+          },
+          "congelado_en": {
+            "$sql": "now() - interval '45 days'"
+          },
+          "correlacion_id": "c1370000-0000-4000-8000-0000000de301"
         }
       ]
     },

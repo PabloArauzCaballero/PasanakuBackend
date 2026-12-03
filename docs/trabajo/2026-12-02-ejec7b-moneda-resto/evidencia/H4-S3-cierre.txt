@@ -1,0 +1,53 @@
+# H4.S3.M1 · cierre tanda 7c sobre HEAD=703a7ab95 (arbol commiteado) · 2026-12-02
+
+## ci_pasos.sh (replica de los jobs boveda y contratos de ci.yml)
+$ bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh
+=== 5 · generar_ddl.py deja diff vacio
+exit=0
+=== 6 · verificar_boveda.py
+exit=0
+=== 6b · verificar_seguridad.py
+exit=0
+=== 6c · verificar_carriles.py
+exit=0
+=== 6g · verificar_maqueta.py
+=== 4 · SIN RESTOS DEL STACK ANTERIOR ===
+exit=0
+=== 6d · verificar_criterios.py
+exit=0
+=== 6i · verificar_narrativas + catalogo de datos al dia
+exit=0
+=== 6f · verificar_pruebas_web.py
+exit=0
+=== 6j · validar_flujos.py
+exit=0
+=== 6e · generar_k8s.py
+exit=0
+=== 6h · limites Compose
+exit=0
+=== contratos · Postman sin divergencia
+exit=0
+=== contratos · Catalogo de operaciones sin divergencia
+exit=0
+=== workflow boveda-y-esquema · inventario_endpoints --check
+exit=0
+=== workflow boveda-y-esquema · verificar_contratos_limites
+exit=0
+FALLOS: ninguno
+
+## Regresion nucleo-financiero --rerun-tasks (Testcontainers postgres:16, dockerd local)
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest --rerun-tasks --no-parallel --continue
+nucleo exit=0
+BUILD SUCCESSFUL in 4m 27s
+nucleo-financiero test             clases 24 tests 109 skipped 0 failures 0 errors 0
+nucleo-financiero webTest          clases 19 tests 113 skipped 0 failures 0 errors 0
+nucleo-financiero integrationTest  clases 96 tests 533 skipped 0 failures 0 errors 0
+tarifas exit=0
+BUILD SUCCESSFUL in 1m 32s
+tarifas test             clases 4 tests 23 skipped 0 failures 0 errors 0
+tarifas webTest          clases 12 tests 66 skipped 0 failures 0 errors 0
+tarifas integrationTest  clases 26 tests 153 skipped 0 failures 0 errors 0
+
+(nucleo: 529 -> 533 integrationTest = +4 de R7-27; tarifas: 146 -> 153 integrationTest, 63 -> 66 webTest)
+
+## Esquema: generar_ddl x2 sha igual; aplicar.sql previo + nuevo x2 (sin y con la exclusion) exit 0, 0 ERROR (ver H4-S1-M1 y H4-S1-M2)

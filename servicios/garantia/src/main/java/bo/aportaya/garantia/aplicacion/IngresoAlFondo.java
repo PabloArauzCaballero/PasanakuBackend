@@ -65,6 +65,19 @@ public class IngresoAlFondo {
         this.reloj = reloj;
     }
 
+    /**
+     * B-02 · R-GAR-14 · la clave del recargo es la transaccion de billetera que lo cobro: una transaccion, un recargo.
+     * No es el id del evento: el mismo recargo republicado con otro {@code eventoId} es el mismo hecho.
+     */
+    static String claveDelRecargo(UUID transaccionId) {
+        return "RECARGO_MORA|TRANSACCION_BILLETERA|" + transaccionId;
+    }
+
+    /** La del reverso: la transaccion espejo, unica por original ({@code uq_reverso_original}). */
+    static String claveDelReverso(UUID transaccionReversoId) {
+        return "AJUSTE_CONTABLE|REVERSO_TRANSACCION|" + transaccionReversoId;
+    }
+
     @Transactional
     public Resultado anotar(AporteAplicado e) {
         if (!"FONDO_GARANTIA".equals(e.destino())) {
@@ -87,12 +100,11 @@ public class IngresoAlFondo {
                         + fondo.moneda() + ": no se suma sin tipo de cambio (regla 91.1.2).");
             }
             Dinero saldoDespues = fondo.saldoDisponible().mas(e.monto());
-            if (!fondos.moverSaldo(dsl, fondo.id(), e.monto(), Dinero.cero(fondo.moneda()), fondo.version())) {
-                // Imposible con el candado de arriba; si pasa, que se reintente entero y no a medias.
-                throw new IllegalStateException("El fondo " + fondo.id() + " cambio de version bajo candado.");
-            }
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-            fondos.registrarMovimiento(
+            // B-02 · R-GAR-14: el movimiento va PRIMERO. Su clave es la transaccion de billetera, no el evento: si el
+            // mismo recargo llega con otro eventoId (republicacion del outbox), el INSERT no escribe y el saldo no se
+            // toca. Moverlo antes dejaria la cabecera sumada dos veces sin movimiento que la explique.
+            var movimiento = fondos.registrarMovimiento(
                     dsl,
                     fondo.id(),
                     "RECARGO_MORA",
@@ -102,7 +114,15 @@ public class IngresoAlFondo {
                     e.transaccionId(),
                     "Recargo por mora cobrado",
                     null,
+                    claveDelRecargo(e.transaccionId()),
                     ahora);
+            if (movimiento.isEmpty()) {
+                return Resultado.DUPLICADO;
+            }
+            if (!fondos.moverSaldo(dsl, fondo.id(), e.monto(), Dinero.cero(fondo.moneda()), fondo.version())) {
+                // Imposible con el candado de arriba; si pasa, que se reintente entero y no a medias.
+                throw new IllegalStateException("El fondo " + fondo.id() + " cambio de version bajo candado.");
+            }
             return Resultado.ANOTADO;
         });
     }
@@ -127,15 +147,8 @@ public class IngresoAlFondo {
             var fondo = fondos.bloquear(dsl, anotado.get().fondoId()).orElseThrow();
             Dinero monto = Dinero.de(anotado.get().monto(), fondo.moneda());
             Dinero saldoDespues = fondo.saldoDisponible().menos(monto);
-            if (!fondos.moverSaldo(
-                    dsl,
-                    fondo.id(),
-                    Dinero.cero(fondo.moneda()).menos(monto),
-                    Dinero.cero(fondo.moneda()),
-                    fondo.version())) {
-                throw new IllegalStateException("El fondo " + fondo.id() + " cambio de version bajo candado.");
-            }
-            fondos.registrarMovimiento(
+            // B-02 · R-GAR-14: igual que al anotar, el movimiento primero y con la clave del reverso.
+            var movimiento = fondos.registrarMovimiento(
                     dsl,
                     fondo.id(),
                     "AJUSTE_CONTABLE",
@@ -145,7 +158,19 @@ public class IngresoAlFondo {
                     e.transaccionReversoId(),
                     "Reverso de un recargo por mora",
                     null,
+                    claveDelReverso(e.transaccionReversoId()),
                     reloj.ahora().atOffset(ZoneOffset.UTC));
+            if (movimiento.isEmpty()) {
+                return Resultado.DUPLICADO;
+            }
+            if (!fondos.moverSaldo(
+                    dsl,
+                    fondo.id(),
+                    Dinero.cero(fondo.moneda()).menos(monto),
+                    Dinero.cero(fondo.moneda()),
+                    fondo.version())) {
+                throw new IllegalStateException("El fondo " + fondo.id() + " cambio de version bajo candado.");
+            }
             return Resultado.REVERTIDO;
         });
     }

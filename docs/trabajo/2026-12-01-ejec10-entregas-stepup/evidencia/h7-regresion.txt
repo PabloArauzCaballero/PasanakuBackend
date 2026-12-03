@@ -1,0 +1,12 @@
+# Regresion --rerun-tasks del lote H7 (2026-12-02)
+# Primera corrida: testBarrido ROJO en los dos servicios (4 archivos >= 300 lineas por los cambios de H7:
+#   RegistroDelFondeo 312, EntregasController 305, ResolucionDeRetiro 317, BaseDeBilletera 302) -> se separaron
+#   PedidoDeRefondeo, MapeoDeEntregas.refondeo, ReciboDeAprobacion y StepUpYaConfirmado. Segunda corrida:
+$ ./gradlew :servicios:entregas:check webTest integrationTest testBarrido --rerun-tasks --continue
+BUILD SUCCESSFUL in 1m 26s
+rc=0
+entregas: integrationTest 130 · test 61 · webTest 87 · testBarrido 2 · failures 0 · errors 0 · skipped 0
+$ ./gradlew :servicios:nucleo-financiero:check webTest integrationTest testBarrido --rerun-tasks --continue
+BUILD SUCCESSFUL in 2m 59s
+rc=0
+nucleo-financiero: integrationTest 527 · test 111 · webTest 118 · testBarrido 4 · failures 0 · errors 0 · skipped 0

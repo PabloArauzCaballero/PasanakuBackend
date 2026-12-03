@@ -1,0 +1,30 @@
+Re-verificacion tras corregir 6b/6d/6h de ci_pasos (relevo g): pruebas tocadas + arranque
+$ ./gradlew :servicios:notificaciones:spotlessApply :servicios:notificaciones:test --tests "*ClienteDelDuenoTest" :servicios:notificaciones:integrationTest --tests "*CU80AvisosConsultadosTest" --tests "*CU81RecordatoriosDeAportesTest" --tests "*ArranqueTest"  (exit 0)
+test ClienteDelDuenoTest tests 9 failures 0 errors 0 skipped 0
+  PASS rechaza sin credencial de servicio: no sale ningun pedido y la falla es reintentable (DuenoNoDisponible)
+  PASS rechaza cuerpo ilegible o vacio: fuera de contrato, sin reintentar
+  PASS correcto: Dado un dueño que contesta 200 · Cuando se consulta · Entonces vuelve el cuerpo y el pedido fue un GET con la credencial de SERVICIO y la traza del evento
+  PASS rechaza tiempo maximo: un dueño que tarda mas que el tiempo maximo es DuenoNoDisponible
+  PASS limite: Dado un dueño que responde 404 · Cuando se consulta · Entonces es vacio y no se reintenta
+  PASS rechaza con circuito abierto: tras una ventana de fallos no sale la llamada y la falla es DuenoNoDisponible
+  PASS limite: Dado un dueño que da 503 dos veces y despues 200 · Cuando se consulta · Entonces el GET se reintenta y vuelve el cuerpo (3 pedidos)
+  PASS rechaza 500 persistente: se agotan los 3 intentos y la falla es DuenoNoDisponible (reintentable, no cola muerta directa)
+  PASS rechaza 403 (credencial sin el permiso): reintentable y sin reintento HTTP; 400: fuera de contrato (cola muerta)
+integrationTest CU80AvisosConsultadosTest tests 10 failures 0 errors 0 skipped 0
+  PASS Dado un desembolso acreditado de neto cero con saldo cero · Cuando notificaciones lo consume · Entonces el aviso sale con los importes en cero y su moneda
+  PASS Dado un grupo iniciado cuyo evento solo trae a los participantes · Cuando notificaciones lo consume y grupos da los titulares y la fecha del sorteo · Entonces cada titular tiene un aviso GRUPO_COMPLETO y el mismo evento otra vez no suma ni vuelve a consultar
+  PASS rechaza grupos que contradice al evento (otros cupos, o falta un titular del evento): fuera de contrato, cola muerta sin reintento, nada sale
+  PASS Dado un grupo iniciado que grupos no tiene o que todavía no tiene fecha de sorteo · Cuando notificaciones lo consume · Entonces no sale ningún aviso y el evento queda consumido
+  PASS Dado un desembolso acreditado · Cuando entregas da el beneficiario y un neto igual al monto del evento y el mayor da el saldo · Entonces el beneficiario recibe ENTREGA_ACREDITADA una sola vez
+  PASS Dado un sorteo revelado · Cuando grupos da los turnos · Entonces cada titular recibe SORTEO_REALIZADO con su turno, el total y la fecha de su entrega
+  PASS rechaza grupos caido: falla reintentable SIN marcar consumido; cuando grupos vuelve, el mismo evento avisa una vez
+  PASS rechaza un sorteo revelado con un titular sin turno: grupos contradice al evento (cola muerta), nada sale
+  PASS Dado un desembolso acreditado sin saldo en el mayor o cuya entrega no existe · Cuando notificaciones lo consume · Entonces no sale ningún aviso y el evento queda consumido
+  PASS rechaza dos fuentes que no coinciden: neto de entregas distinto del monto del evento, u otra moneda; y entregas caido es reintentable
+integrationTest CU81RecordatoriosDeAportesTest tests 4 failures 0 errors 0 skipped 0
+  PASS Dado una escalera de recordatorios de menos tres, cero y más dos días y obligaciones que vencen en tres días, hoy, hace dos días y mañana · Cuando el trabajo corre dos veces el mismo día · Entonces salen APORTE_POR_VENCER, APORTE_POR_VENCER y APORTE_VENCIDO una sola vez y nada para mañana
+  PASS rechaza dueños que fallan: aportes caido corta la vuelta sin avisar; grupos caido deja sus obligaciones para la proxima; titular que grupos no da no se avisa
+  PASS Dado que no hay escalera de recordatorios activa · Cuando corre el trabajo · Entonces no se le pregunta nada a aportes y no sale ningún aviso
+  PASS Dado ciento treinta obligaciones abiertas que hoy no tocan ningún escalón · Cuando corre el trabajo · Entonces se revisan todas en páginas de sesenta y no sale ningún aviso
+integrationTest ArranqueTest tests 1 failures 0 errors 0 skipped 0
+  PASS arranque: el contexto levanta y toda ruta del producto cae en un prefijo reservado

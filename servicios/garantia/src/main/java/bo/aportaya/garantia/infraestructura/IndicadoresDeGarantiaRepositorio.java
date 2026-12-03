@@ -1,7 +1,9 @@
 package bo.aportaya.garantia.infraestructura;
 
+import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.stereotype.Repository;
@@ -10,48 +12,66 @@ import org.springframework.stereotype.Repository;
  * Tableros · los numeros de RIESGO y FINANZAS cuyo dueño es {@code garantia}. El saldo del fondo sale de la cadena de
  * {@code movimiento_fondo} (el ultimo {@code saldo_resultante} de cada fondo a la fecha), no de la cabecera de
  * {@code fondo_garantia}, que es cache. Fechas en hora de La Paz.
+ *
+ * <p>R7-21: cada suma va POR MONEDA, nunca mezclada (regla 91.1.2). {@code cobertura_incumplimiento},
+ * {@code abono_recuperacion} y {@code movimiento_fondo} no tienen columna {@code moneda}: la de cada fila es la de la
+ * fila a la que apunta por FK y de la que sale su importe ({@code fondo_garantia.moneda} para la cobertura y el
+ * movimiento, {@code deuda_participante.moneda} para el abono). Sin filas, la lista es vacia: no hay un cero inventado.
  */
 @Repository
 public class IndicadoresDeGarantiaRepositorio {
 
-    public record Suma(BigDecimal total, long casos) {}
+    /** La suma de una moneda y cuantas filas la sostienen. */
+    public record Suma(Moneda moneda, BigDecimal total, long casos) {}
 
     /** Lo cubierto por el fondo en el rango: coberturas aplicadas que no se rechazaron ni se reversaron. */
-    public Suma cubierto(DSLContext dsl, LocalDate desde, LocalDate hasta) {
-        return suma(dsl.fetchOne(
+    public List<Suma> cubierto(DSLContext dsl, LocalDate desde, LocalDate hasta) {
+        return sumas(dsl.fetch(
                 """
-                SELECT COALESCE(SUM(monto_cubierto), 0), count(*) FROM garantia.cobertura_incumplimiento
-                 WHERE aplicada_en IS NOT NULL AND estado NOT IN ('RECHAZADA', 'REVERSADA')
-                   AND (aplicada_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+                SELECT f.moneda, SUM(c.monto_cubierto), count(*)
+                  FROM garantia.cobertura_incumplimiento c
+                  JOIN garantia.fondo_garantia f ON f.id = c.fondo_id
+                 WHERE c.aplicada_en IS NOT NULL AND c.estado NOT IN ('RECHAZADA', 'REVERSADA')
+                   AND (c.aplicada_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+                 GROUP BY f.moneda ORDER BY f.moneda
                 """,
                 desde,
                 hasta));
     }
 
-    /** Lo recuperado de deudas cubiertas en el rango: abonos no revertidos. */
-    public Suma recuperado(DSLContext dsl, LocalDate desde, LocalDate hasta) {
-        return suma(dsl.fetchOne(
+    /** Lo recuperado de deudas cubiertas en el rango: abonos no revertidos, en la moneda de su deuda. */
+    public List<Suma> recuperado(DSLContext dsl, LocalDate desde, LocalDate hasta) {
+        return sumas(dsl.fetch(
                 """
-                SELECT COALESCE(SUM(monto), 0), count(*) FROM garantia.abono_recuperacion
-                 WHERE revertido_en IS NULL AND (fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+                SELECT d.moneda, SUM(a.monto), count(*)
+                  FROM garantia.abono_recuperacion a
+                  JOIN garantia.deuda_participante d ON d.id = a.deuda_id
+                 WHERE a.revertido_en IS NULL AND (a.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+                 GROUP BY d.moneda ORDER BY d.moneda
                 """,
                 desde,
                 hasta));
     }
 
-    /** El saldo de todos los fondos al cierre del dia: el ultimo resultante de cada uno. */
-    public Suma saldoDeLosFondos(DSLContext dsl, LocalDate al) {
-        return suma(dsl.fetchOne(
+    /** El saldo de todos los fondos al cierre del dia: el ultimo resultante de cada uno, por la moneda del fondo. */
+    public List<Suma> saldoDeLosFondos(DSLContext dsl, LocalDate al) {
+        return sumas(dsl.fetch(
                 """
-                SELECT COALESCE(SUM(u.saldo_resultante), 0), count(*) FROM (
-                    SELECT DISTINCT ON (fondo_id) saldo_resultante FROM garantia.movimiento_fondo
-                     WHERE (fecha AT TIME ZONE 'America/La_Paz')::date <= ?
-                     ORDER BY fondo_id, fecha DESC, id DESC) u
+                SELECT u.moneda, SUM(u.saldo_resultante), count(*) FROM (
+                    SELECT DISTINCT ON (m.fondo_id) f.moneda, m.saldo_resultante
+                      FROM garantia.movimiento_fondo m
+                      JOIN garantia.fondo_garantia f ON f.id = m.fondo_id
+                     WHERE (m.fecha AT TIME ZONE 'America/La_Paz')::date <= ?
+                     ORDER BY m.fondo_id, m.fecha DESC, m.id DESC) u
+                 GROUP BY u.moneda ORDER BY u.moneda
                 """,
                 al));
     }
 
-    private static Suma suma(Record r) {
-        return new Suma(r.get(0, BigDecimal.class), r.get(1, Long.class));
+    private static List<Suma> sumas(List<? extends Record> filas) {
+        return filas.stream()
+                .map(r -> new Suma(
+                        Moneda.valueOf(r.get(0, String.class)), r.get(1, BigDecimal.class), r.get(2, Long.class)))
+                .toList();
     }
 }

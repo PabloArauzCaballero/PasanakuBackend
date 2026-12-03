@@ -75,6 +75,12 @@ class FixturaDeFacturacion {
 
     /** Un devengo cobrado: el punto de partida de la factura y de la devolucion. */
     UUID devengoCobrado(UUID conceptoId, UUID tarifarioId, UUID usuarioId, String monto, String periodo) {
+        return devengoCobrado(conceptoId, tarifarioId, usuarioId, monto, periodo, "BOB");
+    }
+
+    /** Con su moneda: el devengo y su cargo van en la misma (las pruebas de B-10 corren en BOB y en USD). */
+    UUID devengoCobrado(
+            UUID conceptoId, UUID tarifarioId, UUID usuarioId, String monto, String periodo, String moneda) {
         UUID devengoId = UUID.randomUUID();
         dsl.execute(
                 """
@@ -83,7 +89,7 @@ class FixturaDeFacturacion {
                      referencia_id, monto_base, monto_comision, monto_descuento, monto_impuesto,
                      monto_total, moneda, estado, fecha_devengo, periodo_contable, clave_idempotencia)
                 VALUES (?, ?, ?, ?, 'ENTREGA_FONDO', gen_random_uuid(), 1000.00, ?, 0, 0,
-                        ?, 'BOB', 'COBRADO', now(), ?, ?)
+                        ?, ?, 'COBRADO', now(), ?, ?)
                 """,
                 devengoId,
                 conceptoId,
@@ -91,16 +97,18 @@ class FixturaDeFacturacion {
                 usuarioId,
                 new BigDecimal(monto),
                 new BigDecimal(monto),
+                moneda,
                 periodo,
                 "dev-" + devengoId);
         dsl.execute(
                 """
                 INSERT INTO tarifas.cargo_comision
                     (id, devengo_id, forma_cobro, monto_cobrado, moneda, estado, intentos, cobrado_en)
-                VALUES (gen_random_uuid(), ?, 'DEDUCCION_DE_ENTREGA', ?, 'BOB', 'COBRADO', 1, now())
+                VALUES (gen_random_uuid(), ?, 'DEDUCCION_DE_ENTREGA', ?, ?, 'COBRADO', 1, now())
                 """,
                 devengoId,
-                new BigDecimal(monto));
+                new BigDecimal(monto),
+                moneda);
         return devengoId;
     }
 

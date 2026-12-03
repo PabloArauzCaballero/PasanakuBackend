@@ -25,7 +25,8 @@ public class MensajeriaSimulada implements AdaptadorMensajeria {
     private static final Logger LOG = LoggerFactory.getLogger(MensajeriaSimulada.class);
 
     @Override
-    public Resultado enviar(String proveedorCodigo, Canal canal, String destinatario, UUID envioId) {
+    public Resultado enviar(
+            String proveedorCodigo, Canal canal, String destinatario, UUID envioId, String claveIdempotencia) {
         LOG.info("envio simulado · proveedor={} canal={} envio={}", proveedorCodigo, canal, envioId);
         return new Resultado(true, "SIM-" + envioId, null);
     }

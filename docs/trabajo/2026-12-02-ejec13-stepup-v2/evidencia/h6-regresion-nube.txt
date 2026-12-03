@@ -1,0 +1,40 @@
+# H6.S3.M1 — regresion en la NUBE (2026-12-02). PostgreSQL 16 en 5433 (sql/aplicar.sql exit=0) + dockerd.
+
+## 1) Corrida 1 (la del DoD del plan)
+$ ./gradlew --no-daemon :servicios:identidad:check :servicios:identidad:integrationTest :servicios:auditoria:check --rerun-tasks --continue
+> Task :servicios:identidad:integrationTest
+> Task :servicios:auditoria:jacocoTestCoverageVerification FAILED
+[ant:jacocoReport] Rule violated for bundle auditoria: lines covered ratio is 0.41, but expected minimum is 0.89
+[ant:jacocoReport] Rule violated for bundle auditoria: branches covered ratio is 0.4, but expected minimum is 0.7
+> Task :servicios:identidad:test
+> Task :servicios:identidad:webTest
+> Task :servicios:identidad:jacocoTestCoverageVerification
+> Task :servicios:identidad:spotlessCheck
+> Task :servicios:identidad:testBarrido
+   > Rule violated for bundle auditoria: lines covered ratio is 0.41, but expected minimum is 0.89
+     Rule violated for bundle auditoria: branches covered ratio is 0.4, but expected minimum is 0.7
+BUILD FAILED in 3m 11s
+exit=1
+identidad test: clases=25 tests=187 skipped=0 failures=0 errors=0
+identidad webTest: clases=36 tests=234 skipped=0 failures=0 errors=0
+identidad integrationTest: clases=68 tests=329 skipped=0 failures=0 errors=0
+identidad testBarrido: clases=1 tests=3 skipped=0 failures=0 errors=0
+
+## Clasificacion del rojo (regla 80.4): TEST_BUG del comando de replica, no PRODUCT_BUG.
+# buildSrc/src/main/kotlin/aportaya.base.gradle.kts:362-364: jacocoTestCoverageVerification dependsOn("test") y usa los .exec que existan.
+# El comando del DoD no pedia auditoria:webTest/integrationTest; CI (ci.yml:822-843) corre test, webTest, integrationTest, contractTest, sagaTest y DESPUES la cobertura.
+
+## 2) Auditoria con la secuencia de CI
+$ ./gradlew --no-daemon :servicios:auditoria:check :servicios:auditoria:webTest :servicios:auditoria:integrationTest :servicios:auditoria:contractTest :servicios:auditoria:sagaTest --rerun-tasks --continue
+> Task :servicios:auditoria:integrationTest
+> Task :servicios:auditoria:webTest
+> Task :servicios:auditoria:jacocoTestCoverageVerification
+> Task :servicios:auditoria:spotlessCheck
+BUILD SUCCESSFUL in 1m 50s
+exit=0
+auditoria test: clases=14 tests=66 skipped=0 failures=0 errors=0
+auditoria webTest: clases=15 tests=82 skipped=0 failures=0 errors=0
+auditoria integrationTest: clases=17 tests=81 skipped=0 failures=0 errors=0
+auditoria contractTest: clases=0 tests=0 skipped=0 failures=0 errors=0
+auditoria sagaTest: clases=0 tests=0 skipped=0 failures=0 errors=0
+auditoria testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0

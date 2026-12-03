@@ -1,0 +1,9 @@
+# H3 — regresión con --rerun-tasks, módulo por módulo, en serie (árbol en 91442aad)
+$ for m in transparencia notificaciones; do ./gradlew --no-daemon --continue --rerun-tasks :servicios:$m:test :servicios:$m:integrationTest; done
+transparencia gradle EXIT=0
+notificaciones gradle EXIT=0
+transparencia   test             tests=27 skipped=0 failures=0 errors=0
+transparencia   integrationTest  tests=156 skipped=0 failures=0 errors=0
+notificaciones  test             tests=27 skipped=0 failures=0 errors=0
+notificaciones  integrationTest  tests=88 skipped=0 failures=0 errors=0
+identidad y cumplimiento no se re-corrieron en H3: el cambio de esquema de H3 solo toca objetos de transparencia (componente_score, puntaje_reputacion) y el de código solo notificaciones; su última corrida con --rerun-tasks (H2, 280a8233) dio 155+312 y 16+336, 0 fallos.

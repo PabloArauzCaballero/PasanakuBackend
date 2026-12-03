@@ -56,3 +56,7 @@ Ver [evidencia/pruebas.txt](./evidencia/pruebas.txt) (conteos y salidas recortad
 - Código de proveedor del doble: se reusa `QR_INTEROP` (sembrado) por configuración, sin inventar un catálogo nuevo. Confirmar con Pablo.
 - Firma: se mantiene HMAC-SHA256 sobre `timestamp.cuerpo` (Q-02); un proveedor real con otro esquema exigiría decisión.
 - Secreto: el doble firma con el secreto del entorno (`APORTES_WEBHOOK_SECRETO`); no existe secreto de pasarela real ni se inventó uno.
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+H1.S2.M5 y H1.S4.M2 → HECHO. La CI de #540 (`c4e274a8f`, run 45809158785) quedó cancelada al mergear, pero `c4e274a8f` es ancestro de la cabeza de #547 (`b9e4b424e`), cuya CI ([run 45863240195](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/45863240195)) corrió «Los cinco corredores» (incluye `servicios/aportes/.../ArranqueTest`) y formato en success.

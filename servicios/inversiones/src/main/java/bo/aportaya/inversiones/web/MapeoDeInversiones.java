@@ -122,6 +122,7 @@ final class MapeoDeInversiones {
         var v = new Valoracion();
         v.setCuotas(seis(x.cuotas()));
         v.setValorCuota(seis(x.valorCuota()));
+        v.setMoneda(Valoracion.MonedaEnum.fromValue(x.moneda()));
         v.setFechaValor(x.fechaValor());
         v.setAntiguedadDias((int) x.antiguedadDias());
         v.setDesactualizado(x.desactualizado());

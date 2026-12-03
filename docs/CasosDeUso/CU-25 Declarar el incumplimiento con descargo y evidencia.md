@@ -20,6 +20,11 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
   organizador según [[politica_sancion]].
 - **Disparadores:** vencido el plazo de gracia de una [[obligacion_aporte]];
   devolución de un débito autorizado; reincidencia dentro de la ventana.
+- **Detección automática (P-16, REV-19 R19-02):** `aportes` publica `aportes.cuota_en_mora` el día siguiente al fin de
+  la gracia (pacto `contratos/pactos/aportes-garantia-cuota-en-mora.json`) y `garantia` abre el expediente por este mismo
+  caso de uso, con origen `AUTOMATICO_VENCIMIENTO`, actor sistema (`es_automatico`) y su plazo de descargo. Un expediente
+  por obligación. Se habilita con `aportaya.garantia.expediente-automatico.habilitado` cuando `grupos` exponga el
+  titular del participante; hasta entonces está verificado contra un doble (ver EJEC-19b).
 
 ## Precondiciones
 
@@ -153,7 +158,7 @@ export const ErroresCU25 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-CON-01`
+`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-CON-01`
 
 ## Evidencia que deja
 
@@ -181,6 +186,18 @@ Y no se habilita la cobertura del fondo
 Dado un registro confirmado
 Cuando se intenta modificar una evidencia ya cargada
 Entonces la base lo rechaza por append-only
+
+Dada una cuota en mora publicada por aportes
+Cuando garantia la procesa
+Entonces abre un expediente NOTIFICADO con origen AUTOMATICO_VENCIMIENTO, plazo de descargo y evidencia, marcado automatico y sin ninguna sancion
+
+Dado el mismo hecho republicado con otro id de evento
+Cuando garantia lo procesa
+Entonces no abre otro expediente ni avisa de nuevo
+
+Dado un expediente ya declarado a mano por esa obligacion
+Cuando llega la cuota en mora
+Entonces no se abre otro y queda el declarado a mano
 ```
 
 ## Ver también

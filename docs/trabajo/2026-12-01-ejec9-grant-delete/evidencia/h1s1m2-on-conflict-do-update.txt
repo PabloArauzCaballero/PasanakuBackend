@@ -1,0 +1,21 @@
+$ grep ON CONFLICT DO UPDATE / .doUpdate() en servicios/*/src/main (8 sitios) + privilegio UPDATE del svc_* dueño y pertenencia a APPEND_ONLY
+servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/DisponibilidadRepositorio.java:41:                        on conflict (dia, servicio) do update set
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/RevisionKycRepositorio.java:101:                .doUpdate()
+servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/SagaDeEntregaAutomaticaRepositorio.java:40:                ON CONFLICT (tipo_saga, clave_negocio) DO UPDATE
+servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/TurnoDelGrupoRepositorio.java:32:                        ON CONFLICT (turno_id) DO UPDATE
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java:107:                ON CONFLICT (correo) DO UPDATE
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/LimiteRepositorio.java:111:                    .doUpdate()
+servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/RiesgoRepositorio.java:98:                .doUpdate()
+servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/CadenaRepositorio.java:174:                .doUpdate()
+
+tabla | rol | update_tabla
+identidad.borrador_onboarding | svc_identidad | t
+auditoria.disponibilidad_servicio_dia | svc_auditoria | t
+entregas.estado_saga | svc_entregas | t
+entregas.turno_del_grupo | svc_entregas | t
+cumplimiento.desvio_perfil | svc_cumplimiento | t
+nucleo_financiero.consumo_limite | svc_nucleo_financiero | t
+transparencia.metrica_grupo | svc_transparencia | t
+transparencia.verificacion_publica | svc_transparencia | t
+(8 rows)
+en APPEND_ONLY: ninguna

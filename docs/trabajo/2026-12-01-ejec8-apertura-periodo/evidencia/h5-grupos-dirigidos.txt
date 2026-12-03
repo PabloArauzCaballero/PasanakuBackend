@@ -1,0 +1,20 @@
+$ ./gradlew -q --continue :servicios:grupos:integrationTest --tests "*CU21AperturaDePeriodosTest*" --tests "*CU21PeriodoAbiertoEventoTest*" --tests "*CU69*" :servicios:grupos:test --tests "*AperturaDePeriodosDiariaTest*"  -> rc=0
+  PASS CU21AperturaDePeriodosTest · Dado un grupo que se quedo atras (llego la fecha del 2 y del 3) · Cuando corre la apertura · Entonces se pone al dia en una sola vuelta
+  PASS CU21AperturaDePeriodosTest · Dado un grupo SUSPENDIDO con la fecha del periodo 2 cumplida · Cuando corre la apertura · Entonces no abre nada
+  PASS CU21AperturaDePeriodosTest · Dado un grupo con fecha de inicio dentro de una semana · Cuando el organizador lo inicia con el rol real · Entonces el periodo 1 queda ABIERTO y el 2 
+  PASS CU21AperturaDePeriodosTest · Dado un grupo ya iniciado · Cuando llega el reintento del inicio con la misma clave · Entonces devuelve lo mismo y los periodos no cambian (un inicio,
+  PASS CU21AperturaDePeriodosTest · Dado un grupo iniciado · Cuando la apertura corre el dia en que empieza el periodo 2 · Entonces abre el 2 y solo el 2; y una segunda vuelta el mismo d
+  PASS CU21AperturaDePeriodosTest · Dado un repositorio roto cuyo UPDATE devuelve siempre el mismo periodo sin sacarlo de PROGRAMADO · Cuando corre la apertura · Entonces corta en el top
+  PASS CU21AperturaDePeriodosTest · Dado un grupo con el periodo 2 por abrir · Cuando dos vueltas corren a la vez (dos hilos y dos transacciones, sin ShedLock) · Entonces el periodo 2 se
+  PASS CU21AperturaDePeriodosTest · Dado un grupo iniciado · Cuando la apertura corre el dia anterior al periodo 2 · Entonces no abre nada de ese grupo
+  PASS CU21AperturaDePeriodosTest · Dado un periodo 2 todavia PROGRAMADO con fecha futura y un periodo 3 con fecha cumplida · Cuando corre la apertura · Entonces el 3 no se abre antes qu
+  PASS CU21PeriodoAbiertoEventoTest · Dado el caso correcto de un grupo de 4 cupos con 3 ocupados · Cuando el organizador lo inicia · Entonces se emite un solo grupos.periodo_abierto del p
+  PASS CU21PeriodoAbiertoEventoTest · Dado el caso invalido de un periodo 2 cuya fecha no llego · Cuando corre la apertura · Entonces no se abre ni se emite nada para el
+  PASS CU21PeriodoAbiertoEventoTest · Dado un grupo iniciado · Cuando la apertura corre el dia del periodo 2 y otra vez el mismo dia · Entonces queda un solo grupos.periodo_abierto del per
+TOTAL tests=12 fallidos=0
+  PASS AperturaDePeriodosDiariaTest · Dada una vuelta que falla · Cuando corre · Entonces no propaga la excepcion, cuenta una vuelta con error, no fija el ultimo exito y limpia el MDC
+  PASS AperturaDePeriodosDiariaTest · Dada una vuelta que no abre nada · Cuando corre · Entonces igual cuenta como vuelta ok y fija el ultimo exito
+  PASS AperturaDePeriodosDiariaTest · Dada una vuelta que abre dos periodos · Cuando corre · Entonces la traza esta en el MDC durante la vuelta y se limpia despues, suma una vuelta ok, dos
+TOTAL tests=3 fallidos=0
+(los CU69* del mismo comando:)
+TOTAL tests=92 fallidos=0

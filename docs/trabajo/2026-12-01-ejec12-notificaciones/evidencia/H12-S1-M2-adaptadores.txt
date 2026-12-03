@@ -1,0 +1,14 @@
+H12.S1.M2 · 4 adaptadores contra el doble que sirve el ejemplo de los pactos PROPUESTOS (contratos/pactos/*-notificaciones-*-consulta.json) — relevo g, 2026-12-03
+$ ./gradlew :servicios:notificaciones:spotlessApply :servicios:notificaciones:test --tests "*ParaAvisosPorHttpTest"  (exit 0)
+test EntregasYSaldoParaAvisosPorHttpTest tests 3 failures 0 errors 0 skipped 0
+  PASS limite: neto cero y saldo cero se leen; 404 de entregas y de nucleo son vacio
+  PASS correcto: el ejemplo de entregas da beneficiario, turno y neto con moneda; el de nucleo da el saldo del mayor en la moneda pedida
+  PASS rechaza fuera del pacto: otra entrega, turno 0, neto negativo, sin beneficiario; saldo de otra persona u otra moneda
+test GruposYAportesParaAvisosPorHttpTest tests 6 failures 0 errors 0 skipped 0
+  PASS correcto: Dado el ejemplo del pacto de grupos · Cuando se consulta el grupo · Entonces vuelven nombre, cupos, fecha de sorteo y cada titular con su usuario y su turno
+  PASS limite: lista vacia; vencimiento en el borde del rango; cursor de la pagina siguiente viaja en la consulta
+  PASS rechaza grupos fuera del pacto: otro grupo, sin usuario, turno fuera de rango, turno sin fecha, participante repetido, sin nombre
+  PASS correcto: Dado el ejemplo del pacto de aportes · Cuando se piden las abiertas de diciembre · Entonces vuelve la obligacion con su saldo y su moneda, y la consulta lleva el rango y el limite
+  PASS rechaza aportes fuera del pacto: saldo negativo, tres decimales, moneda que no se opera, fuera del rango, cursor a medias, mas que el limite, 404
+  PASS limite: antes del sorteo (sin fecha de sorteo, sin turnos) se lee igual; 404 es vacio; un campo de mas se tolera
+NO CUBIERTO: el productor real (los 4 endpoints no existen; SERVICIO_NOTIFICACIONES no esta sembrado en identidad).

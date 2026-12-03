@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.entorno_prueba_regulado (
   alcance                            JSONB NOT NULL,
   limite_usuarios                    INTEGER,
   limite_monto_operacion             NUMERIC(16,2),
+  moneda                             CHAR(3),
   garantia_constituida               NUMERIC(16,2),
   fecha_inicio                       DATE NOT NULL,
   fecha_fin                          DATE NOT NULL,
