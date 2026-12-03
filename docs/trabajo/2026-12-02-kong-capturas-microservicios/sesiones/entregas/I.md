@@ -79,7 +79,20 @@ solo el salto de red y el apagado del proceso.
 - Antes `exit=1` (las nueve sin declarar); después generador `exit=0`, `verificar_limites_compose.py` `exit=0`,
   `docker compose -f docker-compose.coolify.yml config -q` `exit=0`. Salida: `evidencia/H4.S5.compose-6h.txt`.
 - Diff aditivo y mínimo: el lote B y EJEC-10 tocan el mismo archivo; se concilia en el rebase posterior a la tanda 2.
-- Resultado de la CI del PR #575: ver comentario «EJECUTOR: listo para revisión» en el PR.
+- CI disparada por `workflow_dispatch` (run 47050239278, sha 7311a5ac) porque la PR está en conflicto con `dev`
+  (`postman/coleccion/nucleo-financiero.postman_collection.json`) y en ese estado GitHub no corre `pull_request`; no
+  se mergea (lo prohíbe el encargo; se concilia en el rebase posterior a la tanda 2). Paso 6h: **verde**.
+- Rojos de ese run, clasificados (regla 80.4):
+  - **Paso 3, `erp` `BarridoTest` tamaño-archivo** — `PRODUCT_BUG` del lote I: `CU100AbrirCerrarPeriodo.java` llegó a
+    300 líneas con I.M1.1. Corregido en `44f1d755` (otra sesión pusheó el mismo arreglo antes; el de esta sesión se
+    descartó en el rebase): la lectura del libro pasa a `aplicacion/TotalesDelLibro.java` (282 + 40 líneas). Re-verificado
+    sobre ese código. Barrido, spotless y CU-100 (20/20 contra PostgreSQL real) en verde:
+    `evidencia/H4.S5.erp-barrido-300.txt`.
+  - **19b, escaneo de secretos** — `ENVIRONMENT`: en `workflow_dispatch` gitleaks barre toda la historia (3057
+    commits) y no solo el rango del PR; ninguno de los archivos señalados está en el diff del lote I contra `dev`
+    (todos `docs/trabajo/2026-12-0{1,3}-*` de otros trabajos y un test de plataforma). No es del lote.
+  - **OSV-Scanner** — `EXTERNAL`: 22 avisos en `yarn.lock` (`tar` 7.5.22, `cross-spawn` 7.0.6) del frontend; el lote I
+    no toca `yarn.lock` ni `package.json`. Lo dueña quien mantiene las dependencias del front.
 
 ## No cubierto
 - Apagar el **proceso real** de nucleo-financiero / organizador (98.8.4): se apagó un servidor HTTP real que habla el
