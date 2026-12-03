@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.recarga_solicitada",
+  "description": "Carga de aportaya.nucleo_financiero.recarga_solicitada. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU10RecargarSaldo.java",
+  "type": "object",
+  "properties": {
+    "cuentaBilleteraId": {
+      "type": "string"
+    },
+    "medio": {},
+    "monto": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cuentaBilleteraId",
+    "medio",
+    "monto"
+  ],
+  "additionalProperties": false
+}

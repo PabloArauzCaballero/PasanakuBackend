@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "identidad.usuario_registrado",
+  "description": "Carga de aportaya.identidad.usuario_registrado. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU01RegistrarUsuario.java",
+  "type": "object",
+  "properties": {
+    "nivelSolicitado": {},
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "nivelSolicitado",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

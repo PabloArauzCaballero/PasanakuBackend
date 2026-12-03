@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aportes.disputa_abierta",
+  "description": "Carga de aportaya.aportes.disputa_abierta. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU19ReembolsarPago.java",
+  "type": "object",
+  "properties": {
+    "fechaLimiteRespuesta": {
+      "type": "string"
+    },
+    "pagoId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "fechaLimiteRespuesta",
+    "pagoId"
+  ],
+  "additionalProperties": false
+}

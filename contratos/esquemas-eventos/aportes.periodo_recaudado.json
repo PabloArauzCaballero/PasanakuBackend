@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aportes.periodo_recaudado",
+  "description": "Carga de aportaya.aportes.periodo_recaudado. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/AvisoDePeriodoRecaudado.java",
+  "type": "object",
+  "properties": {
+    "grupoId": {
+      "type": "string"
+    },
+    "motivo": {
+      "type": "string"
+    },
+    "ocurridoEn": {},
+    "periodoId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "grupoId",
+    "motivo",
+    "ocurridoEn",
+    "periodoId"
+  ],
+  "additionalProperties": false
+}

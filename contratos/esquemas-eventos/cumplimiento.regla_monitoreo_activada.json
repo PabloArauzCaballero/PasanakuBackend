@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.regla_monitoreo_activada",
+  "description": "Carga de aportaya.cumplimiento.regla_monitoreo_activada. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU48CalibrarReglas.java",
+  "type": "object",
+  "properties": {
+    "aprobadaPor": {
+      "type": "string"
+    },
+    "porcentajeTrafico": {}
+  },
+  "required": [
+    "aprobadaPor",
+    "porcentajeTrafico"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,7 @@
+PASS correcto: resueltos={'EmisorA.java:2': ['svc.a_dos', 'svc.a_uno'], 'EmisorB.java:4': ['svc.b_tres']} descartes=[]
+PASS limite: resueltos={'EmisorC.java:3': ['svc.a_dos', 'svc.a_uno']} descartes=[]
+PASS invalido: resueltos={} descartes=['EmisorD.java:2', 'EmisorD.java:4']
+     DESCARTE EmisorD.java:2: tipo no resuelto: `accion` es `Accion`: 0 de 2 enums con `String tipoDeEvento()` en el servicio (se exige exactamente 1)
+     DESCARTE EmisorD.java:4: tipo no resuelto: tipo declarado de `accion` no legible en servicios/svc/src/main/java/bo/x/EmisorD.java:4 (`accion.tipoDeEvento()`)
+PASS import_tapa_toplevel: resueltos={'EmisorE.java:3': ['svc.a_dos', 'svc.a_uno'], 'EmisorF.java:2': ['svc.top_cuatro']} descartes=[]
+casos=4 fallos=0
