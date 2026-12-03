@@ -5,7 +5,7 @@
 - Rama: `claude/kong-a-capturas` (desde `origin/pablo/plataforma/kong-capturas-microservicios`, `f8ed5943f`)
 - Rol: `sesiones/EJECUTOR.md` · Alcance: `sesiones/lote-A.md`
 - PR: https://github.com/PabloArauzCaballero/PasanakuBackend/pull/571 (draft) · CI run 47018181669: success.
-- Peldaño del lote: `WRITTEN` para H1.S1.M2 (A MEDIAS); el resto `TESTED` (guard y artifact ejercitados en CI real). Por área: inventario, `git rm`, `.gitignore`, guard y goldens intactos `TESTED`/observados localmente con salida pegada; reglas y plantilla `WRITTEN` (documentación, sin superficie ejecutable más allá del grep)
+- Peldaño del lote: `WRITTEN` para H1.S1.M2 (A MEDIAS); el resto `TESTED` (guard y artifact ejercitados en CI real). Por área: inventario, `.gitignore`, guard y goldens intactos `TESTED`/observados localmente con salida pegada; reglas y plantilla `WRITTEN` (documentación, sin superficie ejecutable más allá del grep)
 
 | ID | Microtarea | Estado | Comando del DoD | Evidencia |
 |---|---|---|---|---|
