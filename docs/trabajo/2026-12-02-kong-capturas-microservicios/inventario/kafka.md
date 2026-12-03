@@ -33,9 +33,10 @@
   `indicador_calculado`, `identidad.revocacion`, `.DLT` y FANTASMA no citan su sitio localizado en el codigo; una cita
   de consumidor no es un `@KafkaListener` de **ese** topico, falta uno que lo escucha o el servicio rotulado no es el
   suyo; un topico consumido sin `.DLT` no esta en G-5; o hay descartes. Ultima corrida: `fallos=0`
-  (`H5.S1.M1-ronda4-verificar.txt`); 24 mutantes (los 8 de REV-G3 + 4 de la ronda 3 + 12 propios) -> exit 1, 0 vivos; 2 controles
-  que solo cambian el separador -> exit 0
-  (`H5.S1.M1-mutantes-verificar.sh`).
+  (`H5.S1.M1-ronda5-verificar.txt`); 44 mutantes (8 de REV-G3 + 4 de la ronda 3 + 12 de la ronda 4 + 7 de REV-G4 + 13
+  de la ronda 5: filas GFM raras, HTML, rutas y extensiones invalidas, listas, via por aparicion) -> exit 1, 0 vivos; 4
+  controles que solo cambian el formato -> exit 0 (`H5.S1.M1-mutantes-verificar.sh`). Ronda 5: esta tabla habia perdido
+  su linea separadora `|---|` en la ronda 4 (GFM no la mostraba como tabla); se repuso, igual a la salida del generador.
 
 ## Resumen
 
@@ -60,6 +61,7 @@
 ## Tabla completa
 
 | Topico | Dueno (productor) | Emision `archivo:linea` | Consumidores `archivo:linea` |
+|---|---|---|---|
 | `aportaya.aportes.aporte_cobrado` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/AvisoDeAporteCobrado.java:52` (constante) | notificaciones `servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeAvisosDelCicloKafka.java:57`<br>nucleo-financiero `servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/consumo/ConsumidorDeAportesKafka.java:52` |
 | `aportaya.aportes.aporte_cobrado.DLT` | plataforma (DLT de `aportaya.aportes.aporte_cobrado`; la escribe el `DefaultErrorHandler` del consumidor) | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: 2 |
 | `aportaya.aportes.aporte_compensado` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU21CompensarAporte.java:149` (literal) | ninguno (sin consumidor en el codigo) |
