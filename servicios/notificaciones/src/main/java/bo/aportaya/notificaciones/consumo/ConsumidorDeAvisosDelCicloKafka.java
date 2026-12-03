@@ -162,7 +162,7 @@ public class ConsumidorDeAvisosDelCicloKafka {
         return UUID.fromString(texto(cuerpo, campo));
     }
 
-    private static String cabecera(ConsumerRecord<String, String> registro, String nombre) {
+    static String cabecera(ConsumerRecord<String, String> registro, String nombre) {
         Header h = registro.headers().lastHeader(nombre);
         if (h == null || h.value() == null) {
             throw new IllegalArgumentException("Falta la cabecera " + nombre);

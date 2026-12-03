@@ -30,4 +30,56 @@ public final class VariablesDelAviso {
                 "comprobante",
                 pagoId.toString());
     }
+
+    /** D-16: las fechas de los avisos, como se leen en Bolivia ({@code dd/MM/aaaa}). */
+    private static final java.time.format.DateTimeFormatter FECHA =
+            java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    /** El importe CON su moneda (regla 91.1.2), sin redondear: tal como lo dijo el dueño. */
+    public static String importe(BigDecimal monto, String moneda) {
+        return monto.toPlainString() + " " + moneda;
+    }
+
+    public static String fecha(java.time.LocalDate dia) {
+        return FECHA.format(dia);
+    }
+
+    /** {@code GRUPO_COMPLETO_*}: {@code grupo, cupos, fecha_sorteo} (D-16: consultados a grupos). */
+    public static Map<String, String> grupoCompleto(String grupo, int cupos, java.time.LocalDate fechaSorteo) {
+        return Map.of("grupo", grupo, "cupos", Integer.toString(cupos), "fecha_sorteo", fecha(fechaSorteo));
+    }
+
+    /** {@code SORTEO_REALIZADO_*}: {@code grupo, turno, total, fecha_turno}. */
+    public static Map<String, String> sorteoRealizado(
+            String grupo, int turno, int total, java.time.LocalDate fechaTurno) {
+        return Map.of(
+                "grupo",
+                grupo,
+                "turno",
+                Integer.toString(turno),
+                "total",
+                Integer.toString(total),
+                "fecha_turno",
+                fecha(fechaTurno));
+    }
+
+    /** {@code ENTREGA_ACREDITADA_*}: {@code monto, grupo, turno, saldo} (neto de entregas, saldo del mayor). */
+    public static Map<String, String> entregaAcreditada(
+            BigDecimal neto, String moneda, String grupo, int turno, BigDecimal saldo) {
+        return Map.of(
+                "monto",
+                importe(neto, moneda),
+                "grupo",
+                grupo,
+                "turno",
+                Integer.toString(turno),
+                "saldo",
+                importe(saldo, moneda));
+    }
+
+    /** {@code APORTE_POR_VENCER_*} / {@code APORTE_VENCIDO_*}: {@code monto, grupo, fecha_limite}. */
+    public static Map<String, String> recordatorioDeAporte(
+            BigDecimal saldoPendiente, String moneda, String grupo, java.time.LocalDate fechaLimite) {
+        return Map.of("monto", importe(saldoPendiente, moneda), "grupo", grupo, "fecha_limite", fecha(fechaLimite));
+    }
 }
