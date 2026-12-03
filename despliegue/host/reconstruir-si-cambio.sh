@@ -128,17 +128,18 @@ if TODO_O '^(sql/|despliegue/aplicar-esquema.sh|despliegue/Dockerfile.esquema)' 
 fi
 
 # Lo troncal (plataforma, esquema, gradle) obliga a rehacer los quince servicios.
-# `plataforma/gateway/` es SOLO el gateway; el resto de plataforma/ lo comparten los
-# catorce servicios y obliga a rehacerlos.
 TRONCAL='^(plataforma/(comun-|$)|buildSrc/|gradle|settings.gradle|build.gradle|despliegue/Dockerfile$)'
 if [ "$CAMBIOS" = "TODO" ] || echo "$CAMBIOS" | grep -qE "$TRONCAL"; then
   SERVICIOS=$(ls -d servicios/*/ | xargs -n1 basename)
-  construir /opt/aportaya/bin/construir.sh gateway plataforma
 else
   SERVICIOS=$(echo "$CAMBIOS" | grep -oE '^servicios/[^/]+' | cut -d/ -f2 | sort -u)
-  echo "$CAMBIOS" | grep -q '^plataforma/gateway/' && construir /opt/aportaya/bin/construir.sh gateway plataforma
 fi
-falta aportaya/gateway:test && construir /opt/aportaya/bin/construir.sh gateway plataforma
+# El gateway es Kong (ADR-059), sin modulo Gradle: su imagen es la config GENERADA de despliegue/kong/
+# sobre kong:3.9.1. Se rehace cuando cambia esa carpeta o cuando falta en el host.
+if TODO_O '^despliegue/kong/' || falta aportaya/kong:test; then
+  construir docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml \
+    -t aportaya/kong:test despliegue/kong
+fi
 for s in $(ls -d servicios/*/ | xargs -n1 basename); do
   falta "aportaya/$s:test" && SERVICIOS="${SERVICIOS:-} $s"
 done
@@ -194,7 +195,7 @@ verificar_imagen() {
 { TODO_O "^apps/backoffice/|$FRONT_ANGULAR|$CONTRATO" || [ $FALTA_BACKOFFICE = 1 ]; } && verificar_imagen aportaya/backoffice:test
 { TODO_O "^apps/web/|$FRONT_ANGULAR|$CONTRATO" || [ $FALTA_WEB = 1 ]; } && verificar_imagen aportaya/web:test
 # Y antes de desplegar, que esten TODAS: una que falta tira su servicio aunque el resto este bien.
-for imagen in aportaya/gateway:test aportaya/esquema:test aportaya/backoffice:test aportaya/web:test \
+for imagen in aportaya/kong:test aportaya/esquema:test aportaya/backoffice:test aportaya/web:test \
               aportaya/movil-web:test $(ls -d servicios/*/ | xargs -n1 basename | sed 's|.*|aportaya/&:test|'); do
   if falta "$imagen"; then
     marca "FALLA $imagen no esta en el host"
