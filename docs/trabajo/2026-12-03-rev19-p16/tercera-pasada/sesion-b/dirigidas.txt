@@ -1,0 +1,75 @@
+$ git -C ejec rev-parse HEAD
+14573ba6194b01f4f88ad13d3a2d7acbe338b9b4
+
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU21R19TerceraPasada*'   (1.a corrida, arnes con un error de diseño)
+94:CU21R19TerceraPasadaTest > REV19c · la reversa CU-14 y el vencimiento diario esperan el MISMO candado de una cuota vencida PAGADA y se sueltan juntos: EN_MORA con UN aviso, UNA marca y UN rastro (x3) FAILED
+95:    java.lang.AssertionError: no se llego a 2 sesiones esperando candado
+99:8 tests completed, 1 failed
+101:> Task :servicios:aportes:integrationTest FAILED
+112:BUILD FAILED in 3m 30s
+Clasificacion: TEST_BUG — el vencimiento diario no espera el candado de una cuota PAGADO: no es candidata (la precondicion del CTE la filtra antes de bloquear). Se rehizo la prueba con la carrera real (parcial + vencimiento sobre una cuota vencida PENDIENTE).
+
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU21R19TerceraPasada*'   (2.a corrida)
+BUILD SUCCESSFUL in 25s
+<testsuite name="bo.aportaya.aportes.CU21R19TerceraPasadaTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:27:15.
+   testcase name="REV19c · la reversa CU-14 espera el candado de una cuota vencida PAGADA mientras corre el vencimiento diario (x3): EN_MORA con UN aviso; el vencimiento no la toca (no es candidata: PAGADO)"
+   testcase name="REV19c · un pago PARCIAL y el vencimiento diario esperan el MISMO candado de una cuota vencida PENDIENTE y se sueltan juntos: EN_MORA con UN aviso, UNA marca y UN rastro (x3)"
+   testcase name="REV19c · caracterizacion: una cuota APORTE_PERIODICO que YA estaba EN_MORA sin marca (escrita por el codigo anterior a EJEC-19c) no recibe aviso del vencimiento diario; solo si un movimiento la saca y la vuelve a meter"
+   testcase name="REV19c · dos pagos PARCIALES y el vencimiento diario a la vez sobre la misma cuota vencida PENDIENTE (x5): EN_MORA con UN aviso; lo pagado = los cobros que se confirmaron"
+   testcase name="REV19c · aprobacion de un reembolso CU-19 de una cuota vencida PAGADA con el INSERT del aviso roto en Postgres: el reembolso sigue sin ejecutar y la cuota PAGADO; sano, EN_MORA con UN aviso"
+   testcase name="REV19c · compensacion CU-21 de una cuota vencida PAGADA con el INSERT del aviso roto en Postgres: no queda nada (pago, cuota, marca, rastro, aviso, aporte_compensado); sano, UN aviso"
+   testcase name="REV19c · la mora por reversa no sanciona: solo cambia lo pagado por el importe revertido; sin RECARGO_MORA, sin filas nuevas fuera de aportes/comun (el mayor incluido), aviso con montoPendiente = saldo"
+   testcase name="REV19c · caracterizacion: un RECARGO_MORA vencido con pago parcial queda EN_MORA sin aviso NI rastro de la transicion"
+   testcase name="REV19c · el vencimiento diario con la MARCA del aviso rota en Postgres: no queda ninguna cuota EN_MORA, ni rastro, ni aviso; sano, una vez"
+
+--- salidas (datos sinteticos)
+REV19c CANDADO reversa+vencimiento vuelta=0 estado=EN_MORA avisos=1 marcas=1 rastros=1
+REV19c CANDADO reversa+vencimiento vuelta=1 estado=EN_MORA avisos=1 marcas=1 rastros=1
+REV19c CANDADO reversa+vencimiento vuelta=2 estado=EN_MORA avisos=1 marcas=1 rastros=1
+REV19c CANDADO parcial+vencimiento vuelta=0 pago=EN_MORA vencimiento=0 estado=EN_MORA pagado=200.00 avisos=1 marcas=1 rastros=1
+REV19c CANDADO parcial+vencimiento vuelta=1 pago=EN_MORA vencimiento=1 estado=EN_MORA pagado=200.00 avisos=1 marcas=1 rastros=1
+REV19c CANDADO parcial+vencimiento vuelta=2 pago=EN_MORA vencimiento=0 estado=EN_MORA pagado=200.00 avisos=1 marcas=1 rastros=1
+REV19c HISTORICA EN_MORA sin marca: tras el vencimiento diario avisos=0
+REV19c HISTORICA EN_MORA sin marca: tras vencimiento y parcial estado=EN_MORA avisos=1 marcas=1
+REV19c CONCURRENCIA 2 parciales+vencimiento vuelta=0 resultados=[EN_MORA, EN_MORA, 0] estado=EN_MORA pagado=250.00 pagos=2 avisos=1 marcas=1 rastros=1
+REV19c CONCURRENCIA 2 parciales+vencimiento vuelta=1 resultados=[EN_MORA, EN_MORA, 0] estado=EN_MORA pagado=250.00 pagos=2 avisos=1 marcas=1 rastros=1
+REV19c CONCURRENCIA 2 parciales+vencimiento vuelta=2 resultados=[EN_MORA, EN_MORA, 1] estado=EN_MORA pagado=250.00 pagos=2 avisos=1 marcas=1 rastros=1
+REV19c CONCURRENCIA 2 parciales+vencimiento vuelta=3 resultados=[EN_MORA, EN_MORA, 1] estado=EN_MORA pagado=250.00 pagos=2 avisos=1 marcas=1 rastros=1
+REV19c CONCURRENCIA 2 parciales+vencimiento vuelta=4 resultados=[EN_MORA, EN_MORA, 0] estado=EN_MORA pagado=250.00 pagos=2 avisos=1 marcas=1 rastros=1
+REV19c ROLLBACK reembolso: estado=PAGADO pagado=500.00 marcas=0 rastros=0 avisos=0
+REV19c ROLLBACK compensacion: estado=PAGADO pago=ACREDITADO pagado=500.00 marcas=0 rastros=0 avisos=0
+REV19c 91.4 importes antes=500.00|500.00|0.00|0.00|0.00|0.00 despues=500.00|0.00|0.00|0.00|0.00|500.00 | filas fuera de aportes/comun antes=77 despues=77 | carga={"cupoId": "0119019e-dbfe-485d-93b2-0623a8c0ef28", "moneda": "BOB", "grupoId": "b44a73d5-bd57-4afb-936c-80727fb40f66", "diasMora": 10, "periodoId": "fcb2f02a-b841-47da-b34e-7dfe45fd3775", "disparador": "REVERSA_DE_APORTE", "obligacionId": "8d6c2421-1ac9-43e1-98b9-6f1dbeef178d", "montoPendiente": "500.00", "participanteId": "315758a6-4d8b-4d90-a53f-86ba68eac3c6", "origenDeteccion": "AUTOMATICO_VENCIMIENTO"}
+REV19c RECARGO_MORA parcial vencido: estado=EN_MORA avisos=0 marcas=0 rastros=0
+REV19c ROLLBACK marca vencimiento: tras sanar estado=EN_MORA avisos=1
+
+$ ./gradlew --continue :servicios:aportes:integrationTest --tests '*CU21R19*' --tests '*P16*' :servicios:garantia:integrationTest --tests '*CU25*'   (con las pruebas de la 2.a pasada copiadas; MoraTest adaptado a la firma nueva de MoraDeCuotasVencidas)
+CU21R19SegundaPasadaOtrosCaminosTest > REV19b · un pago PARCIAL (CU-21) sobre una cuota vencida que el trabajo diario todavia no paso la deja EN_MORA sin aviso, y el vencimiento ya no la ve FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: 0
+     but was: 1
+        at app//bo.aportaya.aportes.CU21R19SegundaPasadaOtrosCaminosTest.pagoParcialSobreVencidaQuedaEnMoraSinAviso(CU21R19SegundaPasadaOtrosCaminosTest.java:58)
+
+CU21R19SegundaPasadaOtrosCaminosTest > REV19b · la reversa (CU-14) del pago de una cuota ya vencida la deja EN_MORA sin aportes.cuota_en_mora, y el vencimiento diario ya no la ve FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: 0
+     but was: 1
+        at app//bo.aportaya.aportes.CU21R19SegundaPasadaOtrosCaminosTest.reversaDeVencidaQuedaEnMoraSinAviso(CU21R19SegundaPasadaOtrosCaminosTest.java:42)
+
+42 tests completed, 2 failed
+BUILD FAILED in 39s
+Lectura: los 2 rojos son la CARACTERIZACION del defecto R19-07 (afirmaba 0 avisos); ahora hay 1 aviso => R19-07 corregido en esos caminos.
+aportes.CU21P16AperturaRepetidaTest" tests="6" skipped="0" failures="0" errors="0"
+aportes.CU21P16PeriodoConImpagasTest" tests="5" skipped="0" failures="0" errors="0"
+aportes.CU21R19MoraPorOtrosCaminosRollbackTest" tests="2" skipped="0" failures="0" errors="0"
+aportes.CU21R19MoraPorOtrosCaminosTest" tests="8" skipped="0" failures="0" errors="0"
+aportes.CU21R19RevisionP16Test" tests="5" skipped="0" failures="0" errors="0"
+aportes.CU21R19SegundaPasadaMoraTest" tests="4" skipped="0" failures="0" errors="0"
+aportes.CU21R19SegundaPasadaOtrosCaminosTest" tests="3" skipped="0" failures="2" errors="0"
+aportes.CU21R19TerceraPasadaTest" tests="9" skipped="0" failures="0" errors="0"
+garantia.CU25DescargoRolRealTest" tests="6" skipped="0" failures="0" errors="0"
+garantia.CU25ExpedienteAutomaticoTest" tests="6" skipped="0" failures="0" errors="0"
+garantia.CU25R19SegundaPasadaTest" tests="1" skipped="0" failures="0" errors="0"
+garantia.CU25RechazosTest" tests="5" skipped="0" failures="0" errors="0"
+garantia.CU25ResolucionPorCumplimientoTest" tests="4" skipped="0" failures="0" errors="0"
+garantia.CU25RolRealTest" tests="3" skipped="0" failures="0" errors="0"
+garantia.CU25Test" tests="9" skipped="0" failures="0" errors="0"

@@ -1,0 +1,6 @@
+$ PGPASSWORD=*** psql -h 127.0.0.1 -p 5433 -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (corrida 1, misma base)
+exit=0
+lineas con "error": 17
+$ PGPASSWORD=*** psql -h 127.0.0.1 -p 5433 -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (corrida 2, misma base)
+exit=0
+lineas con "error": 15
