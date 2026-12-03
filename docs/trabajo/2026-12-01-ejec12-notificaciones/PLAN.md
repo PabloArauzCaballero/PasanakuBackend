@@ -336,7 +336,7 @@ aviso por destinatario y canal (idempotente por clave), y si el dueño no respon
 reintenta y termina en la cola muerta reprocesable (o el trabajo lo deja para la próxima vuelta).
 **Los cuatro avisos son las microtareas H1.S4.M1–M4** (no se duplican acá; su fila se actualiza en H1.S4).
 **DoD:** pruebas del cliente contra servidor HTTP doble (correcto/límite/inválido) + pruebas de los casos de uso con
-Postgres real y rol `svc_notificaciones` contra el doble del puerto (3 niveles) + regresión. **Estado:** EN CURSO
+Postgres real y rol `svc_notificaciones` contra el doble del puerto (3 niveles) + regresión. **Estado:** A MEDIAS (7/8 HECHO; H12.S3.M2 regresión 322/1 por D-15, la misma roja heredada). Los cuatro avisos (H1.S4) HECHO contra DOBLE; contra los productores reales, pendiente de que publiquen sus endpoints (ver REPORTE · Pendiente)
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -344,10 +344,10 @@ Postgres real y rol `svc_notificaciones` contra el doble del puerto (3 niveles) 
 | H12.S1.M2 | 4 adaptadores (`GruposParaAvisosPorHttp`, `AportesParaAvisosPorHttp`, `EntregasParaAvisosPorHttp`, `SaldoDelMayorPorHttp`) + 4 pactos de consumo propuestos | cada adaptador traduce el ejemplo del pacto (correcto), el borde (listas vacías, nulos permitidos) y rechaza el cuerpo que viola el pacto (inválido) | `--tests '*ParaAvisosPorHttpTest'` (`GruposYAportes…` + `EntregasYSaldo…`) | HECHO (`evidencia/H12-S1-M2-adaptadores.txt`: 9/9 contra el doble; productor real NO cubierto) |
 | H12.S2.M1 | Bordes de Kafka de los tres hechos (`ConsumidorDeHechosConsultadosKafka`, apagado por omisión) | evento mal formado ⇒ `IllegalArgumentException` (cola muerta sin reintento) | `--tests '*ConsumidorDeHechosConsultadosKafkaTest'` | HECHO (`evidencia/H12-S2-M1-borde-kafka.txt`: 3/3 con el ejemplo del pacto real de grupo_iniciado y las cargas de CU-60/CU-28; las 3 `.DLT` salen de `listar_topicos.py`) |
 | H12.S3.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` (en `docs/trabajo/2026-12-01-mvp-ciclo-central/*` gana nice-mayer) | 0 marcadores, compila | `grep` + `compileJava compileTestJava` | HECHO (`evidencia/H12-S3-M1-merge.txt`: punta 85c3d8e1f, sin conflictos, docs del ciclo central = nice-mayer, compila) |
-| H12.S3.M2 | Regresión notificaciones + comun-mensajeria `--rerun-tasks` | 0 rojas salvo D-15 | gradle | A MEDIAS (`evidencia/H12-S3-M2-regresion.txt`: 319 pruebas, 1 roja = D-15, la misma de H10/H11 — decidida por Pablo, agendada para la tanda 2 y no tocada por instrucción; las 32 nuevas de H12 en verde; spotless, barrido y cobertura pasan) |
+| H12.S3.M2 | Regresión notificaciones + comun-mensajeria `--rerun-tasks` | 0 rojas salvo D-15 | gradle | A MEDIAS (`evidencia/H12-S3-M2-regresion.txt`: 2.ª corrida tras las correcciones de CI, 322 pruebas, 1 roja = D-15 — decidida por Pablo, agendada para la tanda 2, no tocada por instrucción; las 35 nuevas de H12 en verde; spotless, barrido y cobertura pasan) |
 | H12.S3.M3 | `ColaMuertaSinAutoCreateKafkaTest` ×5 | 5/5 | bucle | HECHO (`evidencia/H12-S3-M3-colamuerta-cinco.txt`: 5/5 exit 0, ~25 s cada una) |
-| H12.S3.M4 | `ci_pasos.sh` | 15/15 | script | TODO |
-| H12.S3.M5 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | exit 0 | git | TODO |
+| H12.S3.M4 | `ci_pasos.sh` | 15/15 | script | HECHO (`evidencia/H12-S3-M4-ci-pasos.txt`: 15/15 «FALLOS: ninguno» sobre el árbol commiteado; 1.ª corrida 12/15 por 6b/6d/6h de este relevo, corregidas y re-verificadas en `evidencia/H12-S3-M4-reverificacion.txt`) |
+| H12.S3.M5 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | exit 0 | git | HECHO (`evidencia/H12-S3-M5-merge-tree.txt`: exit 0 contra nice-mayer 85c3d8e1f; nice-mayer es ancestro) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
