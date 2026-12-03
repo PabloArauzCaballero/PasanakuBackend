@@ -53,13 +53,14 @@ class CU19RecaudoTrasReembolsoTest extends BaseDeAportes {
                         false,
                         true),
                 ctx));
-        UUID periodo = dsl.fetchOne(
-                        "SELECT periodo_id FROM aportes.obligacion_aporte WHERE id = ?", obligacion.id())
+        UUID periodo = dsl.fetchOne("SELECT periodo_id FROM aportes.obligacion_aporte WHERE id = ?", obligacion.id())
                 .get(0, UUID.class);
         var consulta = new ConsultarRecaudoDelPeriodo(new Datos(dsl), new RecaudoRepositorio(), Reloj.delSistema());
 
         var antes = transaccion.execute(t -> consulta.ejecutar(periodo, ctx));
-        assertThat(antes.recaudo().faltante()).as("antes del reembolso el periodo esta recaudado").isEqualTo(bob("0.00"));
+        assertThat(antes.recaudo().faltante())
+                .as("antes del reembolso el periodo esta recaudado")
+                .isEqualTo(bob("0.00"));
 
         ContextoSesion soporte = contextoDe(fixtura.usuario());
         var solicitud = transaccion.execute(t -> reembolsoCU.solicitar(
