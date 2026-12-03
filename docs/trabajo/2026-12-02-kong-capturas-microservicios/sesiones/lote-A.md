@@ -21,3 +21,6 @@ H1.S1.M1 … H1.S1.M6 y H1.S2.M1 … H1.S2.M2 del `PLAN.md`, con sus CA y DoD li
 - M6: la evidencia visual pasa a ser un artifact de CI o un adjunto del PR, enlazado desde el REPORTE.
   Las reglas siguen exigiendo **mirar** las capturas (95.7.2): solo cambia dónde viven.
 - S2.M1: verificá la versión vigente de `actions/upload-artifact` en su repositorio oficial antes de escribirla.
+
+## Acuerdo con el MVP (posterior al lanzamiento; lo aplica el revisor)
+El guard rechaza solo capturas **nuevas respecto de la base del PR** (`git diff --name-only --diff-filter=A <base>...HEAD`), nunca las preexistentes. El PR no mergea hasta la tanda 2 del MVP; después va H1.S1.M7 (rebase + repetir el `git rm`).

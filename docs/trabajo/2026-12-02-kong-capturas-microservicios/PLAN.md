@@ -51,8 +51,8 @@
 
 | Lote | Hitos | Archivos (dueño exclusivo) | Cuándo |
 |---|---|---|---|
-| A — capturas | H1.S1, H1.S2 | binarios de evidencia, `.gitignore`, `.github/workflows/*` (solo el paso de artifact y el guard), `.claude/rules/40*`, `.claude/rules/95*`, skill `visual-proof` | ya |
-| B — Kong | H3 | `scripts/generar_gateway.py`, `despliegue/kong/**`, `despliegue/compose/base.yml`, `docker-compose.coolify.yml`, `despliegue/nginx/**`, `plataforma/gateway/**`, `settings.gradle.kts`, `postman/**` | ya |
+| A — capturas | H1.S1, H1.S2 | binarios de evidencia, `.gitignore`, `.github/workflows/*` (solo el paso de artifact y el guard), `.claude/rules/40*`, `.claude/rules/95*`, skill `visual-proof` | corre ya; **merge recién después de la tanda 2 del MVP** (H1.S1.M7) |
+| B — Kong | H3 | `scripts/generar_gateway.py`, `despliegue/kong/**`, `despliegue/compose/base.yml`, `docker-compose.coolify.yml`, `despliegue/nginx/**`, `plataforma/gateway/**`, `settings.gradle.kts`, `postman/**` | corre ya; **merge recién después de #562 y la tanda 2 del MVP** (H3.S4.M5) |
 | C — inventario | H4.S1 | `docs/trabajo/2026-12-02-kong-capturas-microservicios/inventario/**` (solo lectura del resto) | ya |
 | D — observabilidad | H5.S2, H5.S3 | `despliegue/observabilidad/**` (nuevo), config del OTel Collector, `docs/Arquitectura/adr/*` nuevos | ya |
 | E — carpetas | H2 | movimientos de la raíz + referencias | **después** de mergear #562 y los lotes A, B y D |
@@ -95,9 +95,10 @@
 | H1.S1.M1 | Inventariar los binarios versionados clasificados (captura / golden / asset) | Cada binario cae en una clase | `inventario/binarios.tsv` con conteos por clase; total = `git ls-files` de binarios (6024 al 2026-12-02) | TODO |
 | H1.S1.M2 | `git rm` de las capturas de evidencia | Ninguna captura en el árbol | kill-test → vacío | TODO |
 | H1.S1.M3 | Patrones en `.gitignore` para la evidencia binaria | Una captura nueva en `docs/trabajo/x/evidencia/` aparece como ignorada | `git check-ignore -v docs/trabajo/x/evidencia/a.png` → regla | TODO |
-| H1.S1.M4 | Guard de CI que falla si entra una captura fuera de la lista permitida | El job falla con captura y pasa sin ella | script del guard: exit 1 con fixture y exit 0 sin ella (pegar ambas salidas) | TODO |
+| H1.S1.M4 | Guard de CI que falla si el PR **agrega** una captura respecto de su base (las existentes no lo hacen fallar; acordado con la sesión del MVP) | El job falla con una captura nueva y pasa con capturas preexistentes | script del guard: exit 1 con fixture y exit 0 sin ella (pegar ambas salidas) | TODO |
 | H1.S1.M5 | Goldens y assets intactos | Sin diff en goldens e íconos | `git diff --stat origin/dev -- '*goldens*' '*AppIcon*' '*mipmap*'` → vacío | TODO |
 | H1.S1.M6 | Reglas 40 y 95.7 y la skill `visual-proof` dicen "artifact de CI", no "evidencia/ en el repo" | No queda ninguna instrucción de versionar capturas | `grep -rn 'png' .claude/rules/40* .claude/rules/95* .claude/skills/visual-proof` sin la instrucción vieja | TODO |
+| H1.S1.M7 | Tras el merge de la tanda 2 del MVP: rebase de `claude/kong-a-capturas` sobre `dev` y repetir el `git rm` sobre las capturas que el MVP agregó (264 a 478 por rama, según su orquestadora) | Kill-test en 0 sobre el `dev` rebasado | kill-test sobre la rama rebasada → vacío | TODO |
 
 ### H1.S2 — Capturas como artifact de CI
 **CA:** Un run que produce capturas las publica como artifact descargable y el REPORTE puede enlazarlo.
@@ -210,6 +211,7 @@
 | H3.S4.M2 | Colección Postman de smoke contra Kong | Todos los requests pasan | salida de `postman collection run` | TODO |
 | H3.S4.M3 | Quitar `plataforma/gateway` de `settings.gradle.kts` y del repo | Gradle configura sin el módulo | `./gradlew projects` exit 0 | TODO |
 | H3.S4.M4 | Despliegue en TEST (VPS) | Smoke en verde en el VPS | curl al dominio de TEST con las salidas | TODO |
+| H3.S4.M5 | Tras el merge de #562 y la tanda 2 del MVP: rebase de `claude/kong-b-gateway` sobre `dev`, resolver `despliegue/nginx/aportaya.conf`, `scripts/modelo.py` y `docker-compose.coolify.yml`, y regenerar `kong.yml` con los endpoints nuevos del MVP (entregas 2.10.0, step-up v2 de identidad 1.2.0, aportes, garantía) | Toda ruta de `modelo.py` del `dev` nuevo existe en Kong | test del generador + `kong config parse` + smoke Postman sobre la rama rebasada | TODO |
 
 ## H4 — Inventario y división de microservicios
 **CA:** Dado el inventario, cuando Pablo lo lee, entonces ve qué bounded context vive en qué servicio hoy, qué se propone separar y por qué (98.7), con qué framework, contrato y eventos; y nada se crea sin su aprobación.
@@ -289,6 +291,14 @@
 | H6.S1.M2 | Regresión completa + `yarn lint` por lote | Verde | salidas | TODO |
 | H6.S1.M3 | PRs a `dev` y `test`, mergeados; espejo sincronizado | Sin diferencias entre ramas ni remotos | `rev-list --count` = 0 en ambos sentidos | TODO |
 | H6.S1.M4 | REPORTE.md | Con las tres secciones y el avance primero | `report_gate.py` no bloquea | TODO |
+
+## Coordinación con el MVP (pasanaku-c2, 2026-12-03 ~02:00 UTC)
+
+Datos de su orquestadora, medidos con `git diff origin/dev...rama`:
+- Todas las ramas EJEC y `nice-mayer` cambian `despliegue/nginx/aportaya.conf` y `scripts/modelo.py`, y casi todas `docker-compose.coolify.yml`. Ninguna toca `plataforma/gateway`, `rutas.yml`, `generar_gateway.py` ni `compose/base.yml`.
+- `nice-mayer` agrega 264 capturas en `docs/trabajo/*/evidencia`, y la tanda 2 entre 264 y 478 por rama (evidencia que las reglas 30/95 les exigen hoy).
+- Estimación de ellos, sin garantía: #562 a dev en ~20–40 min; tanda 2, incluida #565, en 2–4 h o más (EJEC-12 tiene 5 microtareas bloqueadas por decisión).
+- Acuerdos: lote A y lote B mergean después de la tanda 2 (B también después de #562); el guard rechaza solo capturas nuevas; Schema Registry, la raíz y filter-repo esperan; el force-push solo con 0 PRs vivos y el OK de Pablo. Ellos avisan por este canal cuando mergeen.
 
 ## Riesgos y bloqueos previstos
 
