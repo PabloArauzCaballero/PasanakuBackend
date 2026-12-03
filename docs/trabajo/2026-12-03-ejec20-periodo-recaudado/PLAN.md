@@ -68,7 +68,7 @@
 
 **CA:** Dado un turno fondeado y autorizado, cuando `aportes` informa un faltante (por reversa, reembolso o compensación) o no responde, entonces CU-28 no emite la orden (422 AP-CU28-23 / AP-CU28-24) y la consulta al dueño ocurrió; con el recaudo completo, emite como antes.
 **DoD:** dirigidos rojo→verde · regresión aportes, entregas y núcleo (test, webTest, integrationTest, contractTest, sagaTest) `--rerun-tasks` 0 fallos · testBarrido · esquema ×2 · `ci_pasos.sh` 15/15 · merge-tree limpio contra EJEC-10 y nice-mayer.
-**Estado:** EN CURSO
+**Estado:** HECHO a nivel microtareas (15/15); peldaño TESTED — VERIFIED pendiente de la evidencia cruzada 98.8 (dos servicios vivos)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -84,9 +84,9 @@
 | H2.S4.M2 | Regresión entregas `--rerun-tasks` | 0 fallos | ídem entregas + spotlessCheck | HECHO (evidencia/h2s4m2-regresion-entregas.txt: 62/102/220/4/0/2, 0 fallos; 1.ª corrida rojo por tamaño de CU-28, corregido) |
 | H2.S4.M3 | Regresión núcleo `--rerun-tasks` | 0 fallos | ídem nucleo-financiero | HECHO (evidencia/h2s4m3-regresion-nucleo.txt: 112/120/544/12/0/4, 0 fallos) |
 | H2.S4.M4 | Esquema ×2 | exit 0 ×2 | `aplicar.sql` dos veces | HECHO (evidencia/h2s4m4-esquema-x2.txt: exit 0 ×2, humo 165 OK / 0 FALLA, 62 selladas) |
-| H2.S4.M5 | `ci_pasos.sh` 15/15 | 15/15 | `evidencia/ci_pasos.sh` | TODO |
-| H2.S4.M6 | merge-tree contra EJEC-10 y nice-mayer | sin conflictos | `git merge-tree --write-tree` ×2 | TODO |
-| H2.S4.M7 | (agregada en ejecución) Fusionar nice-mayer 53d7c5f6b: 6 conflictos heredados de EJEC-10 (los mismos que registró la integración 25) + bóveda CU-28 correlativa 01–24 (el gate de la bóveda exige códigos correlativos y EJEC-10 no había anotado 09–22) | `verificar_boveda.py` y `verificar_criterios.py` exit 0 | `git merge --no-ff origin/claude/nice-mayer-29szbv` + gates | HECHO (commit 3c5a3389f; boveda «TODO OK», criterios «Sin divergencias») |
+| H2.S4.M5 | `ci_pasos.sh` 15/15 | 15/15 | `evidencia/ci_pasos.sh` | HECHO (evidencia/h2s4m5-ci-pasos.txt: 15× exit=0, FALLOS: ninguno) |
+| H2.S4.M6 | merge-tree contra EJEC-10 y nice-mayer | sin conflictos | `git merge-tree --write-tree` ×2 | HECHO (evidencia/h2s4m6-merge-tree.txt: exit 0 ×2; EJEC-10 avanzó a b19d7d8d0 y chocó en el comentario de prueba_humo.sql: fusionado tomando su resolución, ambos son ancestros de HEAD) |
+| H2.S4.M7 | (agregada en ejecución) Fusionar nice-mayer 53d7c5f6b: 6 conflictos heredados de EJEC-10 (los mismos que registró la integración 25) + bóveda CU-28 correlativa 01–24 (el gate de la bóveda exige códigos correlativos y EJEC-10 no había anotado 09–22) | `verificar_boveda.py` y `verificar_criterios.py` exit 0 | `git merge --no-ff origin/claude/nice-mayer-29szbv` + gates | HECHO (commit 3c5a3389f; boveda sin FALLA, criterios «Sin divergencias») |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

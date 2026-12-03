@@ -1,6 +1,6 @@
 # Reporte — EJEC-20 · aportes publica `aportes.periodo_recaudado` (+ EJEC-20b: corrección del FAIL de REV-20)
 
-> **AVANCE: 20 / 26 — 76,9 %.** H1 12/12 HECHO; H2 (EJEC-20b) 8/14 HECHO — faltan regresión aportes/entregas/núcleo, esquema ×2, `ci_pasos.sh` y merge-tree (H2.S4). R20-01 (Alta) corregido y probado rojo→verde.
+> **AVANCE: 27 / 27 — 100 %.** H1 12/12 · H2 (EJEC-20b) 15/15 HECHO. R20-01 (Alta) corregido rojo→verde; regresión aportes/entregas/núcleo `--rerun-tasks` 0 fallos, esquema ×2, `ci_pasos.sh` 15/15, merge-tree limpio. Hito en peldaño `TESTED`, NO `VERIFIED` (falta la evidencia cruzada de la regla 98.8 con los servicios vivos).
 
 - Fecha: 2026-12-03 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec20-periodo-recaudado` (desde `origin/claude/nice-mayer-29szbv` @ 85c3d8e1f; + merge de `origin/claude/mvp-ejec10-entregas-stepup` @087dc9588)
 - Revisión que dio FAIL: `origin/claude/mvp-rev20-periodo-recaudado:docs/trabajo/2026-12-03-rev20-periodo-recaudado/INFORME.md` (1 Alta · 5 Baja).
@@ -29,6 +29,13 @@
 | H2.S2.M1 | R20-06: CU-19 (reembolso aprobado) y la compensación de núcleo (CU-21) bajan el recaudo que informa `aportes` → CU-28 los frena igual que a CU-14 | `:servicios:aportes:integrationTest --tests '*CU19RecaudoTrasReembolso*' --tests '*CU21RecaudoTrasCompensacion*'` | 1/1 + 1/1 PASS (faltante 0 → 500) — `evidencia/h2s2m1-recaudo-cu19-compensacion.txt` |
 | H2.S3.M1 | R20-03: pacto `VIGENTE` (productor existe, sin retractación: CU-28 relee) y javadoc del consumidor al día | `:servicios:aportes:contractTest` + `PactosDeLaEntregaAutomaticaTest` | 3/3 y 6/6 PASS — `evidencia/h2s3m1-pacto.txt` |
 | H2.S3.M2 | R20-04 y R20-05 documentados (decisión / DECISION_REQUIRED) y decisión de la reversa CORREGIDA en este reporte | revisión del diff de `REPORTE.md` | ver «Decisiones y ambigüedades» |
+| H2.S4.M1 | Regresión aportes | `./gradlew :servicios:aportes:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks` | BUILD SUCCESSFUL: 95 · 121 · 237 · 3 · 0 · 4, 0 fallos — `evidencia/h2s4m1-regresion-aportes.txt` |
+| H2.S4.M2 | Regresión entregas (+ spotlessCheck) | ídem entregas | BUILD SUCCESSFUL: 62 · 102 · 220 · 4 · 0 · 2, 0 fallos (1.ª corrida: testBarrido rojo, CU-28 en 325 líneas → extraídas `RecaudoAntesDeEmitir` y `EscrituraDeLaOrden` sin cambio de comportamiento) — `evidencia/h2s4m2-regresion-entregas.txt` |
+| H2.S4.M3 | Regresión núcleo | ídem nucleo-financiero | BUILD SUCCESSFUL: 112 · 120 · 544 · 12 · 0 · 4, 0 fallos — `evidencia/h2s4m3-regresion-nucleo.txt` |
+| H2.S4.M4 | Esquema ×2 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 sobre base vacía + humo | exit 0 ×2, 0 ERROR; humo 165 OK / 0 FALLA, 62 selladas; `generar_ddl.py` sin diff — `evidencia/h2s4m4-esquema-x2.txt` |
+| H2.S4.M5 | `ci_pasos.sh` | `bash evidencia/ci_pasos.sh` (árbol commiteado, tras el último merge) | 15× exit=0, `FALLOS: ninguno` — `evidencia/h2s4m5-ci-pasos.txt` |
+| H2.S4.M6 | Sin conflictos con EJEC-10 (b19d7d8d0) ni nice-mayer (53d7c5f6b) | `git merge-tree --write-tree HEAD <rama>` ×2 | exit 0 ×2; ambas son ancestros de HEAD — `evidencia/h2s4m6-merge-tree.txt` |
+| H2.S4.M7 | nice-mayer 53d7c5f6b fusionado (6 conflictos heredados de EJEC-10, resueltos como la integración 25) + bóveda CU-28 correlativa 01–24 | `verificar_boveda.py`, `verificar_criterios.py` | sin FALLA, «Sin divergencias» (commit 3c5a3389f) |
 
 ## A medias
 ### H1 (hito) — peldaño, no microtarea
@@ -37,11 +44,11 @@
 - Qué falta exactamente: levantar compose con Kafka, `aportes` y `entregas` con `aportaya.entrega-automatica.habilitada=true` y un `MetodoDeDesembolso` (hoy DECISION_REQUIRED), pagar un periodo completo y observar `entregas.estado_saga`; apagar `entregas`, pagar, volver a prender.
 - Dónde quedó: rama `claude/mvp-ejec20-periodo-recaudado`, compila, todo verde.
 
-### H2 (hito EJEC-20b) — gates de cierre
-- Qué anda: R20-01/R20-06 corregidos y probados (rojo→verde, tres niveles, CU-19 y compensación), contrato 2.12.0, pacto al día, gates 6b/6d verdes.
-- Qué no anda / no se probó todavía: regresión completa `--rerun-tasks` de aportes, entregas y núcleo; esquema ×2; `ci_pasos.sh`; merge-tree contra EJEC-10 y nice-mayer.
-- Qué falta exactamente: H2.S4.M1–M6 (ver PLAN).
-- Dónde quedó: rama `claude/mvp-ejec20-periodo-recaudado`, compila, dirigidos verdes.
+### H2 (hito EJEC-20b) — peldaño, no microtarea
+- Qué anda: CU-28 relee el recaudo del dueño fuera de la transacción y no emite con faltante (AP-CU28-23) ni sin respuesta (AP-CU28-24); probado rojo→verde y en tres niveles contra el doble de `aportes`; del lado de `aportes`, CU-19 y la compensación de núcleo bajan el recaudo que se relee (PostgreSQL real). Regresión de los tres servicios, esquema, `ci_pasos` y merge-tree en verde.
+- Qué no anda / no se probó: CU-28 contra `aportes` REAL levantado; caída real del contenedor de `aportes` (regla 98.8.4); traza con `correlationId` cruzando servicios.
+- Qué falta exactamente: levantar `aportes` + `entregas`, fondear y autorizar un turno, revertir una cuota en `aportes` (CU-14/CU-19) y pedir la orden por HTTP → esperar 422 AP-CU28-23; apagar `aportes` y repetir → 422 AP-CU28-24.
+- Dónde quedó: rama `claude/mvp-ejec20-periodo-recaudado`, compila, todo verde.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -74,6 +81,9 @@ BUILD SUCCESSFUL in 12s   → EntregaAutomaticaTest 12/12 · PactosDeLaEntregaAu
 - EJEC-20b: CU-28 con `aportes` REAL levantado (se ejercitó contra el doble declarado; la cifra real tras CU-19/compensación se probó del lado de aportes, por separado). Caída real del contenedor de aportes (98.8.4) no ejercitada: se simuló con `seCae()`.
 
 ## Desvíos del plan
+- EJEC-20b: el hook de cierre marcó `buildSrc/.kotlin/` (caché local del compilador Kotlin de Gradle) como no versionado; se agregó a `.gitignore` (1 línea) en vez de commitear un artefacto.
+- EJEC-20b: H2.S4.M7 agregada en ejecución (merge de nice-mayer con sus conflictos y la bóveda de CU-28 correlativa: el gate exige códigos 01..N seguidos y EJEC-10 había agregado 09–22 solo al OpenAPI; los nombres de 15–21 en la bóveda los derivé de los mensajes del código, porque el OpenAPI no los nombra).
+- EJEC-20b: EJEC-10 avanzó durante el turno (b19d7d8d0, su propio merge de nice-mayer); se fusionó otra vez tomando su versión del comentario de `prueba_humo.sql`.
 - H1.S1.M2 se verificó con los dirigidos (que ejercitan CU-21 entero) en vez de `*CU21Test*`; `CU21Test` corre en la regresión H1.S4.M1.
 - Sin cambio de esquema (D-1): no se tocó `generar_ddl.py` ni `sql/`.
 - Se agregó H1.S4.M6: la 1ª corrida de `ci_pasos.sh` dio 13/15 (6b: SQL concatenado con `+` en dos tests nuevos; 6d: pruebas `CU21*` sin criterio en la bóveda). Clase `TEST_BUG`. Se pasaron a text blocks y se agregaron 5 escenarios gherkin a `docs/CasosDeUso/CU-21 Cobrar el aporte del período.md` con el nombre exacto de cada prueba (el de concurrencia usa el prefijo admitido `concurrencia:`). El escenario de la reversa codifica la ambigüedad A-1: si Pablo decide otra cosa, cambia ese criterio y su prueba.
@@ -89,6 +99,9 @@ BUILD SUCCESSFUL in 12s   → EntregaAutomaticaTest 12/12 · PactosDeLaEntregaAu
 - R20-02 (Baja): la completitud solo se detecta en CU-21; hoy ningún otro código escribe `monto_cubierto_garantia` ni pasa obligaciones a `ANULADO`, pero no hay guarda que lo impida. Queda como riesgo, sin test centinela en este turno.
 - El doble de `aportes` (`DoblesDelPozo.Aportes`) ignora el periodo que se le pregunta; el adaptador real (`RecaudoPorHttp`) se cubre en `AdaptadoresDelPozoTest`, no con `aportes` vivo.
 - La unicidad descansa en el candado transaccional y la transición medida dentro de la transacción, no en un índice UNIQUE (D-1). Toda escritura que mueva `monto_pagado` de cuotas periódicas fuera de CU-21 (hoy solo CU-14 lo baja) debería pasar por el mismo candado si algún día pudiera completar un periodo.
+
+- **Heredado de EJEC-10, fuera de alcance:** la integración 25 (nice-mayer 53d7c5f6b) dejó a EJEC-10 en ROJO por `yarn test:front` (`@aportaya/simulado`, ejemplo `entregas/consultarEntrega` con `fondeadaPor` no-uuid por un bug de `uuidDe()` en `packages/simulado/src/muestra.ts`). Como esta rama contiene EJEC-10, ese gate de front también estaría en rojo acá: no se corrió ni se tocó (otro paquete; lo destraba el relevo de EJEC-10). Integrar EJEC-20b depende de que EJEC-10 se integre antes o junto.
+- Ventana de milisegundos entre la relectura del recaudo y la escritura de la orden (ver arriba).
 
 ## Decisiones y ambigüedades
 - **Reversa — decisión CORREGIDA en EJEC-20b (REV-20 R20-01).** La decisión original de EJEC-20 («basta la verificación contra el dueño al fondear; un evento retractación no cambiaría nada: entregas nunca confía en la cifra del evento») era **falsa para el tramo fondeo → autorización → desembolso**: la relectura ocurría solo al fondear y CU-28 emitía por el pozo de la foto vieja (REV-20 lo ejecutó: orden por 6000.00 con faltante 500, 0 consultas a aportes). Decisión vigente: sigue sin evento compensatorio, pero la verificación contra el dueño (regla 98.4.2) se hace **también donde sale la plata**: `CU28EmitirDesembolso.emitir` deja de ser `@Transactional`, lee el periodo de la entrega, pregunta `GET /aportes/periodos/{id}/recaudo` FUERA de toda transacción (invariante 6, mismo patrón que `CU28AnularOrden`) y escribe en otra transacción con el recaudo como precondición (`CondicionesDeEmision.exigirRecaudoVigente`): faltante de hoy > pendiente del fondeo → 422 AP-CU28-23; sin respuesta o periodo ajeno → 422 AP-CU28-24 (denegar por omisión). Cubre las tres vías que devuelven cuotas a pendiente: CU-14, CU-19 y la compensación de núcleo (R20-06). El reintento con la misma clave devuelve la orden existente sin volver a preguntar (idempotencia, regla 91.1.4). No se agregó la barrera a la autorización: la plata sale en CU-28, y la autorización puede ocurrir días antes.
