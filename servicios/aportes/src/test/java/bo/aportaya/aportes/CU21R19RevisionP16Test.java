@@ -61,7 +61,7 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
 
     @Test
     @DisplayName(
-            "R19-01 · Dado el calendario real de grupos (gracia 3 dias) y la cuota del periodo 1 impaga · Cuando se abre "
+            "Dado el calendario real de grupos (gracia 3 dias) y la cuota del periodo 1 impaga · Cuando se abre "
                     + "el periodo 2 el dia en que empieza y despues vence la gracia del 1 · Entonces la apertura todavia no la "
                     + "toca y el vencimiento diario del dia siguiente a la gracia la pasa a EN_MORA una sola vez")
     void calendarioRealLaMoraLlegaAlVencerLaGracia() {
@@ -106,7 +106,7 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
 
     @Test
     @DisplayName(
-            "R19-01 · Dado el ultimo periodo de un grupo con una cuota impaga y otra pagada · Cuando vence su gracia y no "
+            "Dado el ultimo periodo de un grupo con una cuota impaga y otra pagada · Cuando vence su gracia y no "
                     + "se abre ningun periodo mas · Entonces el vencimiento diario pasa la impaga a EN_MORA y la pagada no cambia")
     void ultimoPeriodoTambienPasaAMora() {
         var p = fixtura.periodoAbierto(2, R_LIMITE_1, R_GRACIA_1);
@@ -133,7 +133,7 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
 
     @Test
     @DisplayName(
-            "R19-01 · Dado dos corridas del vencimiento diario a la vez (dos replicas) · Cuando las dos ven la misma cuota "
+            "Dado dos corridas del vencimiento diario a la vez (dos replicas) · Cuando las dos ven la misma cuota "
                     + "vencida · Entonces pasa a EN_MORA una sola vez, con un rastro y un aviso")
     void dosVencimientosALaVez() throws Exception {
         var p = fixtura.periodoAbierto(3, R_LIMITE_1, R_GRACIA_1);
