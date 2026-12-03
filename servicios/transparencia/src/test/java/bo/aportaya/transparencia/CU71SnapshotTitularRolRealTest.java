@@ -56,7 +56,7 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
         UUID foto = fotoDe(titular);
 
         Optional<Map<String, String>> visto =
-                comoParticipante(titular, () -> snapshots.disponiblesDelTitular(dsl, foto, titular));
+                comoParticipante(titular, () -> snapshots.disponiblesDelTitular(dsl, foto, contextoDe(titular)));
 
         assertThat(visto).isPresent();
         assertThat(visto.get()).containsEntry("puntualidad", "0.90");
