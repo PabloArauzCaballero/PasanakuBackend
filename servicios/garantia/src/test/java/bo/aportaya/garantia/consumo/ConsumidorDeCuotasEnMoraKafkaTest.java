@@ -16,6 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.kafka.annotation.KafkaListener;
 
 /** R19-02 · el borde con Kafka de {@code aportes.cuota_en_mora}: lee el pacto y rechaza lo que no puede leer. */
 class ConsumidorDeCuotasEnMoraKafkaTest {
@@ -102,5 +103,16 @@ class ConsumidorDeCuotasEnMoraKafkaTest {
                 "clave",
                 pacto().path("ejemplo").toString());
         assertThatThrownBy(() -> ConsumidorDeCuotasEnMoraKafka.leer(r)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName(
+            "R19-02r · el grupo nuevo arranca en earliest: lo que paso a mora mientras el expediente automatico estuvo apagado no se pierde")
+    void arrancaEnEarliest() throws NoSuchMethodException {
+        KafkaListener escucha = ConsumidorDeCuotasEnMoraKafka.class
+                .getMethod("alRecibir", ConsumerRecord.class)
+                .getAnnotation(KafkaListener.class);
+
+        assertThat(escucha.properties()).contains("auto.offset.reset=earliest");
     }
 }

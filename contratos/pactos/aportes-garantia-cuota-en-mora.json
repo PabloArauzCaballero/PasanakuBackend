@@ -2,7 +2,7 @@
   "productor": "aportes",
   "consumidor": "garantia",
   "version": 1,
-  "descripcion": "P-16 / REV-19 R19-05 y R19-02. Cada cuota APORTE_PERIODICO con la gracia vencida e impaga pasa a EN_MORA UNA vez y aportes publica por su outbox, en la MISMA transaccion del UPDATE, aportes.cuota_en_mora. Disparadores: el trabajo diario MoraPorVencimientoDiaria (VENCIMIENTO_DE_GRACIA, el real) y la apertura de un periodo posterior (APERTURA_DE_PERIODO). Consumidor: ExpedientePorCuotaEnMora (garantia) via ConsumidorDeCuotasEnMoraKafka abre el expediente de CU-25 con origen AUTOMATICO_VENCIMIENTO y su plazo de descargo; no sanciona. Lo comparten CU21PactoCuotaEnMoraTest (aportes, el productor emite al menos estos campos) y ConsumidorDeCuotasEnMoraKafkaTest#pactoConAportes (garantia, el consumidor lee este ejemplo).",
+  "descripcion": "P-16 / REV-19 R19-05 y R19-02. Cada cuota APORTE_PERIODICO con la gracia vencida e impaga pasa a EN_MORA UNA vez y aportes publica por su outbox, en la MISMA transaccion del UPDATE, aportes.cuota_en_mora. Disparadores: el trabajo diario MoraPorVencimientoDiaria (VENCIMIENTO_DE_GRACIA, el real), la apertura de un periodo posterior (APERTURA_DE_PERIODO) y, R19-07, un movimiento de saldo que deja impaga una cuota vencida (COBRO_PARCIAL, REVERSA_DE_APORTE, REEMBOLSO, COMPENSACION) por el mismo punto unico (MoraDeCuotasVencidas). Un aviso por cuota en toda su vida (marca estable en aportes.evento_consumido). Consumidor: ExpedientePorCuotaEnMora (garantia) via ConsumidorDeCuotasEnMoraKafka abre el expediente de CU-25 con origen AUTOMATICO_VENCIMIENTO y su plazo de descargo; no sanciona. Lo comparten CU21PactoCuotaEnMoraTest (aportes, el productor emite al menos estos campos) y ConsumidorDeCuotasEnMoraKafkaTest#pactoConAportes (garantia, el consumidor lee este ejemplo).",
   "topico": "aportaya.aportes.cuota_en_mora",
   "tipo": "aportes.cuota_en_mora",
   "agregado": "obligacion_aporte",
@@ -17,7 +17,7 @@
     "moneda": "ISO-4217 del saldo (regla 91.1.2)",
     "diasMora": "entero >= 1: dias desde el fin de la gracia",
     "origenDeteccion": "siempre AUTOMATICO_VENCIMIENTO (ck_registro_incumplimiento_origen_deteccion)",
-    "disparador": "VENCIMIENTO_DE_GRACIA | APERTURA_DE_PERIODO"
+    "disparador": "VENCIMIENTO_DE_GRACIA | APERTURA_DE_PERIODO | COBRO_PARCIAL | REVERSA_DE_APORTE | REEMBOLSO | COMPENSACION (informativo: el consumidor no lo exige)"
   },
   "camposOpcionales": {
     "periodoAbiertoId": "uuid del periodo cuya apertura la paso a mora; solo con disparador APERTURA_DE_PERIODO"
@@ -36,7 +36,7 @@
     "disparador": "VENCIMIENTO_DE_GRACIA"
   },
   "garantias": [
-    "aportes emite UN evento por transicion a EN_MORA, en la misma transaccion del UPDATE (outbox, regla 98.3.3); otra corrida, un reintento o el otro disparador no emiten nada (precondicion en la escritura)",
+    "aportes emite UN evento por cuota, en la misma transaccion del UPDATE a EN_MORA (outbox, regla 98.3.3); otra corrida, un reintento, otro disparador o una nueva entrada a la mora de la misma cuota no emiten nada (precondicion en la escritura + marca (claveDelAviso(obligacionId), aportes.cuota_en_mora.emitido) en aportes.evento_consumido)",
     "garantia procesa cada event_id UNA vez (evento_consumido) y abre UN expediente por obligacion (porObligacion): el mismo hecho republicado con otro event_id no abre otro",
     "garantia rechaza sin escribir ni marcar consumido un evento sin los campos exigidos, con monto no positivo o con diasMora < 1",
     "si garantia no puede resolver el titular (usuario) del participante, no escribe ni marca consumido: lanza para que el broker reintente",

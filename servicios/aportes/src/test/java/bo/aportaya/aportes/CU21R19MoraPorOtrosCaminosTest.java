@@ -59,7 +59,7 @@ class CU21R19MoraPorOtrosCaminosTest extends BaseDeReversaDeAporte {
 
     @Test
     @DisplayName(
-            "R19-07 · Dada una cuota vencida y PAGADA · Cuando la reversa CU-14 le quita el pago · Entonces queda EN_MORA con UN aviso cuota_en_mora y su rastro, y el vencimiento diario no emite otro")
+            "Dada una cuota vencida y PAGADA · Cuando la reversa CU-14 le quita el pago · Entonces queda EN_MORA con UN aviso cuota_en_mora y su rastro, y el vencimiento diario no emite otro")
     void reversaDeVencidaAvisa() {
         Caso c = pagado("500.00", -10);
         assertThat(estadoDe(c.obligacion())).isEqualTo("PAGADO");
@@ -76,7 +76,7 @@ class CU21R19MoraPorOtrosCaminosTest extends BaseDeReversaDeAporte {
 
     @Test
     @DisplayName(
-            "R19-07 · Dada una cuota vencida que el trabajo diario todavia no paso · Cuando entra un pago PARCIAL (CU-21) · Entonces queda EN_MORA con UN aviso y el vencimiento diario no emite otro")
+            "Dada una cuota vencida que el trabajo diario todavia no paso · Cuando entra un pago PARCIAL (CU-21) · Entonces queda EN_MORA con UN aviso y el vencimiento diario no emite otro")
     void pagoParcialSobreVencidaAvisa() {
         UUID usuario = fixtura.usuario();
         var o = fixtura.obligacion(usuario, "500.00", -10);
@@ -94,7 +94,7 @@ class CU21R19MoraPorOtrosCaminosTest extends BaseDeReversaDeAporte {
 
     @Test
     @DisplayName(
-            "R19-07 · Dada una cuota vencida y PAGADA · Cuando se aprueba el reembolso CU-19 de ese pago · Entonces queda EN_MORA con UN aviso")
+            "Dada una cuota vencida y PAGADA · Cuando se aprueba el reembolso CU-19 de ese pago · Entonces queda EN_MORA con UN aviso")
     void reembolsoDeVencidaAvisa() {
         Caso c = pagado("500.00", -10);
 
@@ -108,7 +108,7 @@ class CU21R19MoraPorOtrosCaminosTest extends BaseDeReversaDeAporte {
 
     @Test
     @DisplayName(
-            "R19-07 · Dada una cuota vencida y PAGADA · Cuando nucleo avisa que el aporte no se aplico (compensacion CU-21) · Entonces queda EN_MORA con UN aviso")
+            "Dada una cuota vencida y PAGADA · Cuando nucleo avisa que el aporte no se aplico (compensacion CU-21) · Entonces queda EN_MORA con UN aviso")
     void compensacionDeVencidaAvisa() {
         Caso c = pagado("500.00", -10);
 
@@ -125,7 +125,7 @@ class CU21R19MoraPorOtrosCaminosTest extends BaseDeReversaDeAporte {
 
     @Test
     @DisplayName(
-            "R19-07 limite · Dada una cuota que el vencimiento diario ya paso a EN_MORA y aviso · Cuando se paga entera y despues se revierte el pago · Entonces vuelve a EN_MORA y sigue habiendo UN solo aviso")
+            "Dada una cuota que el vencimiento diario ya paso a EN_MORA y aviso · Cuando se paga entera y despues se revierte el pago · Entonces vuelve a EN_MORA y sigue habiendo UN solo aviso")
     void vencimientoPagoYReversaUnSoloAviso() {
         UUID usuario = fixtura.usuario();
         var o = fixtura.obligacion(usuario, "500.00", -10);
@@ -143,7 +143,7 @@ class CU21R19MoraPorOtrosCaminosTest extends BaseDeReversaDeAporte {
 
     @Test
     @DisplayName(
-            "R19-07 limite · Dada una cuota vencida · Cuando entran dos pagos PARCIALES seguidos y despues corre el vencimiento · Entonces queda EN_MORA con UN solo aviso")
+            "Dada una cuota vencida · Cuando entran dos pagos PARCIALES seguidos y despues corre el vencimiento · Entonces queda EN_MORA con UN solo aviso")
     void dosParcialesUnSoloAviso() {
         UUID usuario = fixtura.usuario();
         var o = fixtura.obligacion(usuario, "500.00", -10);
@@ -159,7 +159,7 @@ class CU21R19MoraPorOtrosCaminosTest extends BaseDeReversaDeAporte {
 
     @Test
     @DisplayName(
-            "R19-07 limite · Dada una cuota NO vencida · Cuando entra un pago parcial · Entonces queda PAGADO_PARCIAL y sin aviso (la gracia no termino)")
+            "Dada una cuota NO vencida · Cuando entra un pago parcial · Entonces queda PAGADO_PARCIAL y sin aviso (la gracia no termino)")
     void parcialSinVencerNoAvisa() {
         UUID usuario = fixtura.usuario();
         var o = fixtura.obligacion(usuario, "500.00", 10);
@@ -171,7 +171,7 @@ class CU21R19MoraPorOtrosCaminosTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("R19-07 limite · Dada una cuota vencida · Cuando se paga entera · Entonces queda PAGADO y sin aviso")
+    @DisplayName("Dada una cuota vencida · Cuando se paga entera · Entonces queda PAGADO y sin aviso")
     void pagoTotalDeVencidaNoAvisa() {
         UUID usuario = fixtura.usuario();
         var o = fixtura.obligacion(usuario, "500.00", -10);

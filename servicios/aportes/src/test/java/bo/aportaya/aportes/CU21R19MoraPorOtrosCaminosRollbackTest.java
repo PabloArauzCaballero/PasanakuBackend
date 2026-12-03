@@ -56,7 +56,7 @@ class CU21R19MoraPorOtrosCaminosRollbackTest extends BaseDeReversaDeAporte {
 
     @Test
     @DisplayName(
-            "R19-07 invalido · Dada una cuota vencida y PAGADA · Cuando la reversa CU-14 la deja impaga y el aviso no se puede publicar · Entonces se revierte todo (pago ACREDITADO, cuota PAGADO, sin marca, sin rastro, sin aviso) y el reintento sano deja EN_MORA con UN aviso")
+            "Dada una cuota vencida y PAGADA · Cuando la reversa CU-14 la deja impaga y el aviso no se puede publicar · Entonces se revierte todo (pago ACREDITADO, cuota PAGADO, sin marca, sin rastro, sin aviso) y el reintento sano deja EN_MORA con UN aviso")
     void reversaConPublicacionRotaRevierteTodo() {
         Caso c = pagado("500.00", -10);
         var reverso = reverso(c.obligacion(), "500.00");
@@ -94,7 +94,7 @@ class CU21R19MoraPorOtrosCaminosRollbackTest extends BaseDeReversaDeAporte {
 
     @Test
     @DisplayName(
-            "R19-07 invalido · Dada una cuota vencida · Cuando un pago parcial la deja EN_MORA y el aviso no se puede publicar · Entonces no queda ni el pago, ni la mora, ni la marca, ni el aviso")
+            "Dada una cuota vencida · Cuando un pago parcial la deja EN_MORA y el aviso no se puede publicar · Entonces no queda ni el pago, ni la mora, ni la marca, ni el aviso")
     void parcialConPublicacionRotaRevierteTodo() {
         UUID usuario = fixtura.usuario();
         var o = fixtura.obligacion(usuario, "500.00", -10);

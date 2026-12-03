@@ -36,7 +36,13 @@ public class ConsumidorDeCuotasEnMoraKafka {
         this.expedientes = expedientes;
     }
 
-    @KafkaListener(topics = "aportaya.aportes.cuota_en_mora", groupId = "${spring.application.name}-cuotas-en-mora")
+    // R19-02r · el grupo nace apagado (aportaya.garantia.expediente-automatico.habilitado=false): sin `earliest`, al
+    // encenderlo arrancaria en `latest` (omision de Kafka) y las cuotas que pasaron a mora mientras tanto quedarian sin
+    // expediente. Releer lo retenido es seguro: el consumidor es idempotente por event_id y por obligacion.
+    @KafkaListener(
+            topics = "aportaya.aportes.cuota_en_mora",
+            groupId = "${spring.application.name}-cuotas-en-mora",
+            properties = "auto.offset.reset=earliest")
     public void alRecibir(ConsumerRecord<String, String> registro) {
         CuotaEnMora cuota = leer(registro);
         var resultado = expedientes.procesar(cuota);
