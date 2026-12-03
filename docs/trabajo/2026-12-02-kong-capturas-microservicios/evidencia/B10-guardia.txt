@@ -36,3 +36,52 @@ $ python3 -I scripts/test_generar_gateway.py
 Ran 24 tests ... OK
 $ python3 scripts/generar_gateway.py --verificar  -> exit 0
 $ kong config parse x3 -> parse successful x3
+
+## Paso 6k literal (cuerpo de ci.yml) sobre el HEAD final 42f780bfe, worktree limpio
+Ran 24 tests ... OK · --verificar exit=0 · parse successful x3 · PASO 6k exit=0
+== correcto
+PASS  produccion sin simulador (entorno=produccion, exit 3)
+PASS  produccion sin simulador, sin la variable (entorno=AUSENTE, exit 3)
+PASS  contenedor produccion sin simulador (entorno=produccion, estado=running version=200 simulador=404)
+== limite
+PASS  config de TEST sin la variable (entorno=AUSENTE, exit 4)
+PASS  config de TEST con la variable vacia (entorno=VACIO, exit 4)
+PASS  config de TEST en test (entorno=test, exit 3)
+PASS  config de TEST en local (entorno=local, exit 3)
+PASS  config local en local (entorno=local, exit 3)
+PASS  contenedor config de TEST sin la variable (entorno=AUSENTE, estado=exited exit=4)
+PASS  contenedor config de TEST en test (entorno=test, estado=running version=200 simulador=401)
+== invalido
+PASS  config de TEST (entorno=produccion, exit 4)
+PASS  config de TEST (entorno=staging, exit 4)
+PASS  config de TEST (entorno=Local, exit 4)
+PASS  config de TEST (entorno=TEST, exit 4)
+PASS  config local (entorno=produccion, exit 4)
+PASS  variante con-methods (entorno=produccion, exit 4)
+PASS  variante prefijo-plano (entorno=produccion, exit 4)
+PASS  variante regex-ofuscada-prioridad-mayor (entorno=produccion, exit 4)
+PASS  variante service-con-path (entorno=produccion, exit 4)
+PASS  variante sin-terminadora (entorno=produccion, exit 4)
+PASS  variante terminadora-con-trigger (entorno=produccion, exit 4)
+PASS  variante terminadora-por-debajo-de-qr (entorno=produccion, exit 4)
+PASS  variante terminadora-sin-termination (entorno=produccion, exit 4)
+PASS  contenedor config de TEST en produccion (entorno=produccion, estado=exited exit=4)
+GUARDIA OK: aportaya/kong:ci no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:ci trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+
+## Control D-1 (ARG CONFIG=kong.test.yml en el Dockerfile) -> construir_produccion.sh ci exit=1
+FALLA: aportaya/kong:ci no trae kong.desplegado.yml; se borro la etiqueta
+(restaurado con git checkout: 0 archivos modificados)
+
+## Todo lo que LEVANTA Kong declara APORTAYA_ENTORNO (git grep sobre el arbol, sin docs/trabajo)
+$ git grep -n "APORTAYA_ENTORNO" -- despliegue docker-compose.coolify.yml scripts/generar_compose.py
+despliegue/compose/base.yml:282:      APORTAYA_ENTORNO: local
+docker-compose.coolify.yml:79:      APORTAYA_ENTORNO: ${PERFIL_SPRING}
+scripts/generar_compose.py:505:      APORTAYA_ENTORNO: ${PERFIL_SPRING}
+scripts/generar_compose.py:742:    "identidad": {"APORTAYA_ENTORNO_DESCARTABLE": "\"true\""},
+$ git grep -n "APORTAYA_ENTORNO=" -- docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/banco-*/ (bancos que arrancan Kong)
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/banco-b10/mutantes-arranque.sh:20:  [ "$2" = AUSENTE ] || env+=(-e "APORTAYA_ENTORNO=$2")
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/banco-b7/banco.sh:48:      -e APORTAYA_ENTORNO="$4" -e APORTAYA_CORS_ORIGENES=https://web.ejemplo
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/banco-r6/banco.sh:25:      -e APORTAYA_ENTORNO="$4" -e APORTAYA_CORS_ORIGENES=https://web.ejemplo
+Arrancan Kong y NO estan en el lote: ensayo D3 (usa el compose de Coolify: APORTAYA_ENTORNO=${PERFIL_SPRING}) -> pedido P-B12.
+Construyen pero no arrancan: reconstruir-si-cambio.sh, construir_imagenes.sh, la CI (kong config parse con --entrypoint del parse, sin arrancar.sh).
