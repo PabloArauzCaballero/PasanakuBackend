@@ -12,7 +12,7 @@
 ## H1 — Revisión
 **CA:** Dado el diff de EJEC-20, cuando se ejecutan ataques propios y la regresión, entonces cada hallazgo tiene evidencia literal.
 **DoD:** salidas en `evidencia/`, `INFORME.md` con primera línea de veredicto.
-**Estado:** EN CURSO
+**Estado:** HECHO (revisión); veredicto FAIL
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
@@ -20,5 +20,5 @@
 | R.M2 | Ataques propios: atomicidad (rollback), ráfaga N concurrentes, webhook doble concurrente, reversa concurrente | cada ataque con resultado | `integrationTest --tests '*Rev20AtaquesTest*'` | HECHO (evidencia/r02) |
 | R.M3 | Productor→sobre→consumidor real (E2E Kafka si se puede) | el consumidor de entregas lee lo que aportes publica | e2e propio | HECHO (evidencia/r03; consumidor solo el lector, no la saga viva) |
 | R.M4 | Regresión aportes y entregas `--rerun-tasks` + testBarrido | verde | gradle | HECHO (evidencia/r04; r05 hallazgo desembolso) |
-| R.M5 | `ci_pasos.sh` 15/15 | 15/15 | bash | TODO |
-| R.M6 | INFORME.md | escrito | archivo | TODO |
+| R.M5 | `ci_pasos.sh` 15/15 | 15/15 | bash | HECHO (evidencia/r06) |
+| R.M6 | INFORME.md | escrito | archivo | HECHO (INFORME.md) |
