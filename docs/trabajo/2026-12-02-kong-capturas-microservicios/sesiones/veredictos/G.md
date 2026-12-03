@@ -80,3 +80,66 @@
 
 Contenedores `aportaya-kafka` y `aportaya-schema-registry` bajados con `docker compose … down -v` al cerrar; el
 subject de prueba `prueba-revg.aportes.periodo_recaudado-value` borrado (soft + `permanent=true`, `[1,2] HTTP 200`).
+
+---
+
+# Ronda 2 — REV-G2
+
+> **VEREDICTO: FAIL — 1 / 2 microtareas en PASS.** H5.S1.M2 **PASS** · H5.S1.M1 **FAIL**: el inventario le cita a
+> **18 filas** de `identidad` un sitio de emisión que **no emite ese tipo** (el rastreo por enum mezcla dos `enum Accion`
+> distintos), y `--verificar` no lo detecta porque solo exige que *alguna* cita sea real. Todo lo demás de «Qué destraba
+> el PASS» quedó cerrado y reproduce.
+
+- Fecha: 2026-12-03 · Rama revisada: `claude/kong-g-schema-registry` @ `9958139c1` (último commit 13:51 UTC; revisión
+  arrancada 14:19 UTC, >10 min sin commits) · PR #577 (draft, sin cambiar).
+- Entorno: `dockerd` 29.9.3 local; `cp-kafka:7.7.1` y `cp-schema-registry:7.7.1`; compose real
+  `despliegue/compose/base.yml` (`--profile base --profile esquemas`). Registry **vacío** al empezar (`[]`).
+- No se tocó código de producto ni scripts del ejecutor. Las copias instrumentadas y el rastreo propio viven en el
+  scratch de la sesión (no se suben).
+
+## Tabla
+
+| ID | Veredicto | Comando (revisor) | Salida recortada | Motivo |
+|---|---|---|---|---|
+| R1-1 (6 filas `cumplimiento`, G-4) | PASS | `grep` de las 6 filas en `inventario/kafka.md` · cuenta de marcas en la columna dueño | `6 SIN TOPICO EN EL BROKER** (G-4)`; dueño `cumplimiento`; G-4 y PG-5 presentes | Cerrado. |
+| R1-2 (`aportes.reversas` fantasma) | PASS | `grep` de la fila · `sed -n 42p ConsumidorDeTransaccionesReversadasKafka.java` | fila `FANTASMA` con el motivo «nombre de metrica»; `3 FANTASMA`, `2 SIN PRODUCTOR` | Cerrado. |
+| R1-3 (sin `continue` mudo; comentarios) | PASS | copia instrumentada de `registrar_esquemas.py` con un `print(SILENCIO …)` en **cada** `continue` de rastreo/extracción (L286, L293, L309, L338–349, L385–388) | `leidos=237 · resueltos=237 · descartes=0`; silencios: `10 L286 decl-skip` (todas declaraciones `private … evento(`/`void emitir(`), `8 L293 aridad` (todas `outbox.emitir(dsl, e)` de 2 args, `retenciones.cerrar(5)`, `movimientos.cerrar(2)`, `cu91.emitir(2)`: **otros métodos**), `360 L309` (archivos sin enum: filtro), L338–349 = 0, L385/L388 = 45+5 reportados como `SIN_PAYLOAD_ESTABLE` | Ningún sitio real se pierde sin reporte. `CU18RegistrarCuentaDestino` e `EnrolarTotp` salen con esquema. |
+| R1-4 («48 tipos») | PASS | `python3 scripts/registrar_esquemas.py extraer \| grep -c ^SIN_PAYLOAD` · `wc` de `H5.S1.M2-sin-payload-estable.txt` | `50` y `50`; 274 = 224 + 50 | Cifra corregida y consistente. |
+| R1-5 (ADR-064 licencia; `ADR-060`) | PASS | `grep -n 'Pablo\|Licencia' ADR-064` · `grep -n ADR-06 infra.yml base.yml` | `:22 Decisión de Pablo del 2026-12-03 13:20 UTC` · `:90 ## Licencia — decisión tomada` · Karapace como reemplazo (`:139-140`) · `infra.yml:67 … ADR-064` | Cerrado. |
+| H5.S1.M1 rastreo propio (237 sitios) | PASS | tokenizador propio (textos, caracteres, bloques `"""`, comentarios) sobre `servicios/*/src/main/**/*.java`, `new\s+EventoDominio\s*\(` en varias líneas | `sitios 237 · literales 210 · no_literales 27`; los 27 (6 constantes, 10 ternarios, 9 parámetros, 2 enum) revisados a mano: cada literal de origen de los 9 «parametro» es argumento de la llamada correcta (35 orígenes, 0 errados) | Mismo conjunto de sitios que el extractor. Fuera de `servicios/` solo emite `PublicadorDeIndicadores.java:74` (declarado). |
+| H5.S1.M1 barrido de literales | PASS | todo `"<modulo>.<x>"` de `servicios/*/src/main` (sin comentarios) con prefijo de un módulo emisor y que **no** está en los 274 tipos | 16 sobrantes: tablas SQL (`grupos.turno`, `identidad.usuario`…), métricas (`aportes.reversas`, `inversiones.corridas`), nombres de consumidor (`notificaciones.*`), prefijos `startsWith` (`identidad.cuenta_servicio_`, `usuario_interno_`); 0 emisiones. Concatenaciones `"x." +`: 0 de tipo de evento | **0 faltantes**. |
+| H5.S1.M1 kill-test `--verificar` | PASS | `python3 evidencia/H5.S1.M1-inventariar.py --verificar <inventario sin la fila X>` para X = `seguridad.titulares_notificados`, `aportes.aporte_compensado`, `identidad.rol_asignado` | completo: `274 tipos · 340 filas · faltantes=0 · fallos=0` exit 0 · cada uno sin su fila: `FALLO FALTA la fila de aportaya.<X> …` `faltantes=1` **exit 1** | La verificación automática falla si se quita una fila. |
+| **H5.S1.M1 citas de emisión** | **FAIL** | `grep -n 'tipoDeEvento\|enum Accion'` en `servicios/identidad` · `grep` de las filas en `inventario/kafka.md` | Hay **dos** `enum Accion` con `String tipoDeEvento()`: `dominio/HechoDeAcceso.java` (9 tipos: `rol_asignado/revocado/vencido`, `usuario_interno_creado/suspendido/…`) usado en `BitacoraDeAccesos.java:57`, y `aplicacion/BitacoraDeCuenta.java:44` (9 tipos: `usuario_interno_invitacion_*`, `recuperacion_*`, `clave_*`, `factor_reinscrito`) usado en `BitacoraDeCuenta.java:94`. `_metodo_de_enum` toma **la unión de todos** los enums del servicio → ambos sitios salen con los 18 tipos. Inventario: `grep -cE 'BitacoraDeAccesos.java:57.*BitacoraDeCuenta.java:94'` → **18** filas; p. ej. `aportaya.identidad.rol_asignado` cita `BitacoraDeCuenta.java:94 (enum; literal en …HechoDeAcceso.java:59)` — ese sitio **no puede** emitir `rol_asignado` | 18 citas de productor inexistentes (la mitad de cada fila), sin marcar. `--verificar` no lo ve: exige `any(cita real)`, no que **todas** las citas lo sean. Dueño correcto (`identidad`) e impacto en esquemas nulo (los 18 tipos ya son `SIN_PAYLOAD_ESTABLE`: carga no literal), pero M1 pide cita `archivo:línea` correcta por fila. |
+| H5.S1.M1 broker | PASS | `bash despliegue/host/crear-topicos.sh aportaya-kafka` · `kafka-topics --bootstrap-server kafka:9092 --list` · `diff` con `H5.S1.M1-kafka-topics-list.txt` · `grep -c` de los tópicos G-4 | `crear-topicos: rc=0, topicos aportaya.* existentes: 334 de 334` · `336` líneas · `IDENTICO` · `aportaya.plan.vencido`/`riesgo.evento_registrado`/`seguridad.incidente_detectado` → `0` | Reproduce byte a byte; G-4 confirmado (sin tópico). |
+| H5.S1.M2 deriva | PASS | `python3 scripts/registrar_esquemas.py extraer --verificar; echo $?` | `leidos=237 · resueltos=237 · descartes=0 · tipos sin payload estable=50` · `224 esquemas en el codigo, 224 en disco, 0 con deriva` · `0`; `extraer` sin `--verificar` → `git status` vacío (determinista) | |
+| H5.S1.M2 registro ×2 | PASS | `no_proxy='*' python3 scripts/registrar_esquemas.py registrar --registry http://<ip-contenedor>:8081` dos veces | `rc1=0 registrar: 224/224 …` · `rc2=0 registrar: 224/224 …` · `diff <(grep ^OK 1) <(grep ^OK 2)` → `IDS_IDENTICOS` | Idempotente. |
+| H5.S1.M2 config | PASS | `curl $R/subjects` · `curl $R/config` · `curl $R/config/<s>` ×224 | `224` · `{"compatibilityLevel":"BACKWARD"}` · `BACKWARD=224` · registry == disco `True`, == `H5.S1.M2-subjects.json` `True` | |
+| H5.S1.M2 3 niveles | PASS | script propio sobre **otro** subject que el ejecutor: `identidad.factor_enrolado` (uno de los recuperados del comentario), copia `prueba-revg2.…` | correcto: real `POST` mismo esquema → `{'id': 97}`, versiones `[1]` · límite: `is_compatible: True`, copia → `{'id': 225}`, `[1, 2]` · inválido a (quitar `usuarioId`) → `409 PROPERTY_REMOVED_FROM_CLOSED_CONTENT_MODEL` · inválido b (`usuarioId` string→integer) → `409 TYPE_CHANGED` · real después `[1]` · copia borrada (soft + `permanent=true`, `200`) | |
+| H5.S1.M2 muestreo (11 nuevos/cambiados desde `7f4a04440`) | PASS | esquema vs `new EventoDominio(… Map.of(…))` del sitio | `entregas.cuenta_destino_registrada` {entidad *, numeroEnmascarado *, usuarioId string} = `CU18…:127`; `identidad.medida_cuenta_revocada` {usuarioId} = `EfectosDeMedida:180`; `nucleo_financiero.retencion_ejecutada` {cuentaBilleteraId, monto} = `CU13RetenerSaldo:244`; `inversiones.saldo_reservado` {id}; `auditoria.reporte_denegado` {reporte *, solicitadoPor}; `identidad.sesion_iniciada` {usuarioId}; `organizador.tarea_fallida` 4 claves `*` (`Integer.toString` → `{}` conservador); `nucleo_financiero.retiro_autorizado` 3 claves string; `cumplimiento.caso_abierto` 4 claves; `transparencia.resena_publicada` 3; `nucleo_financiero.dia_cerrado_con_observaciones` 3 | 11/11 claves idénticas; todo `string` sale de `.toString()`/constante; nada inventado. `retiro_rechazado` y `orden_rechazada` correctamente en `SIN_PAYLOAD_ESTABLE` (claves distintas por sitio). Diff de esquemas `7f4a04440..HEAD`: 45 A, 1 D, 1 R → 180+45−1 = 224. |
+| Alcance | PASS | `git diff --name-only $(git merge-base HEAD origin/claude/nice-mayer-29szbv) HEAD` | 224 en `contratos/esquemas-eventos/` + `base.yml`, `infra.yml`, ADR-064, `_Arquitectura.md`, `planes/00 Plan maestro.md`, `scripts/registrar_esquemas.py`, `evidencia/H5.S1.*` (8), `inventario/kafka.md`, `entregas/`, `pedidos/`, `veredictos/G.md`; `-- plataforma servicios apps` → `0`; binarios de captura → `0`; patrones de secreto añadidos → 0 (solo el texto de la ronda 1) | Igual que la ronda 1. |
+| Lockfiles | PASS | blob de cada lockfile (19: `yarn.lock`, `gradle.lockfile`, `pubspec.lock`, `requirements*.txt`) HEAD vs `origin/claude/nice-mayer-29szbv` | `diferentes=0` | |
+| Bóveda | PASS | `python3 scripts/verificar_boveda.py` | `TODO OK` rc=0 | |
+
+## Qué destraba el PASS (ronda 3)
+
+1. `scripts/registrar_esquemas.py` `_metodo_de_enum`: resolver el enum **del tipo del receptor** (`HechoDeAcceso.Accion`
+   en `BitacoraDeAccesos.java:57`, `BitacoraDeCuenta.Accion` en `BitacoraDeCuenta.java:94`), no la unión de todos los
+   enums del servicio con `String tipoDeEvento()`. Si no se puede determinar, `DESCARTE`, no la unión.
+2. Regenerar `inventario/kafka.md`: cada una de las 18 filas `identidad.rol_*` / `identidad.usuario_interno_*` con **un**
+   sitio, el correcto.
+3. `--verificar` del inventario: fallar si **alguna** cita de emisión de una fila no es un sitio que emite ese tipo
+   (hoy basta con una). Kill-test: agregar a `aportaya.identidad.rol_asignado` la cita `BitacoraDeCuenta.java:94` → exit 1.
+4. Re-correr `extraer --verificar` (debe seguir 224/0 deriva: los 18 tipos no tienen esquema) y pegar la evidencia.
+
+## No cubierto por el revisor
+
+- Karapace en runtime y FAQ de `confluent.io` (mismos bloqueos de red que la ronda 1).
+- Los 50 `SIN_PAYLOAD_ESTABLE` se contaron, no se revisaron uno por uno contra el código.
+- Columna de **consumidores** del inventario: no se re-muestreó en esta ronda (en la ronda 1, 26/26 OK; el ejecutor no
+  la cambió de método).
+- Tipos con `{}` que el código produce como `String` (`Integer.toString`, `toPlainString`): conservador, sin re-afinar.
+
+## Limpieza
+
+`docker compose … --profile base --profile esquemas down -v` al cerrar; subject de prueba
+`prueba-revg2.identidad.factor_enrolado-value` borrado (soft + `permanent=true`, `200`). No queda nada corriendo.
