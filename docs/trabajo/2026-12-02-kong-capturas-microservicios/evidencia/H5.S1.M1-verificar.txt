@@ -1,0 +1,13 @@
+$ python3 evidencia/H5.S1.M1-inventariar.py --verificar inventario/kafka.md
+verificar inventario: 274 tipos emitidos por `new EventoDominio(` · 340 filas · faltantes=0 · fallos=0
+exit=0
+
+# Kill-test 1: copia sin la fila de aportaya.plan.vencido
+FALLO FALTA la fila de aportaya.plan.vencido (emitido en servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU54EscalarPlanesVencidos.java:102)
+verificar inventario: 274 tipos emitidos por `new EventoDominio(` · 339 filas · faltantes=1 · fallos=1
+exit=1
+
+# Kill-test 2: copia que vuelve a atribuir productor a aportaya.aportes.reversas
+FALLO aportaya.aportes.reversas declara productor «aportes» y el rastreo no encuentra ninguna emision
+verificar inventario: 274 tipos emitidos por `new EventoDominio(` · 340 filas · faltantes=0 · fallos=1
+exit=1

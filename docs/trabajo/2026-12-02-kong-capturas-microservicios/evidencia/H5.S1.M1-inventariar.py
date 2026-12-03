@@ -2,11 +2,24 @@
 """H5.S1.M1 — inventario de topicos de Kafka con productor, consumidores y dueno, citando archivo:linea.
 
     python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-inventariar.py <lista-del-broker.txt>
+    python3 .../H5.S1.M1-inventariar.py --verificar <inventario/kafka.md>
 
-La lista de topicos sale del BROKER (`kafka-topics --list` contra el compose real), no del codigo. El rastreo reutiliza
-los parsers de `scripts/listar_topicos.py` (solo lectura) y agrega la linea de cada cita. Dueno = servicio cuyo esquema
-es el prefijo del tipo (`aportaya.<esquema>.<hecho>`): el relevo publica en `"aportaya." + tipo` y el tipo es
-`<esquema>.<hecho>` (`plataforma/comun-mensajeria/.../EnvelopeDeEvento.java`, `EventoDominio.tema()`).
+Fuentes (todas de solo lectura):
+- la lista de topicos sale del BROKER (`kafka-topics --list` contra el compose real), no del codigo;
+- los PRODUCTORES salen del rastreo de `scripts/registrar_esquemas.py` (`sitios()`): TODO `new EventoDominio(` de
+  `servicios/*/src/main` resuelto a sus tipos (literal, constante, ternario, switch, variable local, parametro de un
+  metodo emisor, enum), con 0 descartes. Ya no se buscan literales por prefijo de servicio: asi se perdian los tipos cuyo
+  prefijo no es un servicio (`cumplimiento` emite `plan.*`, `riesgo.*`, `seguridad.*`; REV-G);
+- los consumidores, de los `@KafkaListener` que lee `scripts/listar_topicos.py`.
+Dos productores no pasan por `new EventoDominio(` en `servicios/`: `aportaya.identidad.revocacion` (`kafka.send` directo,
+GU-15) y `<esquema>.indicador_calculado` (`PublicadorDeIndicadores`, tipo armado en ejecucion): se citan aparte.
+
+Dueno = el servicio donde esta el sitio que EMITE (no el prefijo del tipo). Filas extra: los tipos emitidos que el broker
+NO tiene (`SIN TOPICO EN EL BROKER`). Topicos del broker sin emision: consumidos -> G-1; no consumidos -> `FANTASMA`, con
+el motivo que se ve en el codigo (constante de metrica, prefijo de `startsWith`).
+
+`--verificar` cruza el rastreo contra la tabla del inventario y sale 1 si: falta la fila de un tipo emitido, la fila no
+cita ningun sitio real de emision, una fila declara productor sin que haya emision, o un FANTASMA si se emite.
 Salida: markdown en stdout. No escribe nada.
 """
 import pathlib
@@ -15,43 +28,62 @@ import sys
 
 R = pathlib.Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(R / "scripts"))
-import listar_topicos as lt
+import listar_topicos as lt  # noqa: E402
+import registrar_esquemas as rx  # noqa: E402
 
 SUF = ".DLT"
+REVOCACION = "aportaya.identidad.revocacion"
+CITA_REVOCACION = ("`servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VigiaDeRevocaciones.java:177` "
+                   "(`kafka.send(RevocacionDeSesion.TEMA, …)`, fuera del outbox, GU-15)")
+CITA_INDICADOR = ("`plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/PublicadorDeIndicadores.java:74` "
+                  "(emite `<modulo>.indicador_calculado`, tipo armado en ejecucion)")
 
 
 def lineas(archivo: pathlib.Path):
     return archivo.read_text(encoding="utf-8", errors="replace").splitlines()
 
 
-def fuentes(raiz: pathlib.Path):
-    for a in sorted(raiz.rglob("*.java")):
-        if "/src/main/" in a.as_posix():
-            yield a
+def emisiones() -> tuple[dict[str, list[dict]], list[dict]]:
+    """{tipo: [{cita, via, origen, servicio}]} desde el rastreo de `registrar_esquemas.sitios()`, y los descartes."""
+    resueltos, descartes, _ = rx.sitios()
+    por_tipo: dict[str, list[dict]] = {}
+    for s in resueltos:
+        for tipo, origen in s["tipos"]:
+            por_tipo.setdefault(tipo, []).append(
+                {"cita": s["cita"], "via": s["via"], "origen": origen, "servicio": s["cita"].split("/")[1]})
+    return por_tipo, descartes
 
 
-def citas_productor(tipo: str) -> list[str]:
-    """Literales `"<tipo>"` en src/main de servicios y plataforma; marca `emite` si un `new EventoDominio(` esta cerca."""
-    esquema = tipo.split(".")[0]
-    servicio = R / "servicios" / esquema.replace("_", "-")
+def calculadores() -> set[str]:
+    """Tipos `<esquema>.indicador_calculado` de los servicios que declaran un `CalculadorDeIndicadores`."""
+    out = set()
+    for servicio in sorted((R / "servicios").iterdir()):
+        main = servicio / "src" / "main" / "java"
+        if main.is_dir() and any("implements CalculadorDeIndicadores" in a.read_text(encoding="utf-8", errors="replace")
+                                 for a in main.rglob("*.java")):
+            out.add(servicio.name.replace("-", "_") + ".indicador_calculado")
+    return out
+
+
+def por_que_fantasma(tipo: str) -> str:
+    """Lo que el codigo muestra de un literal que no es un tipo emitido (para explicar el FANTASMA)."""
     lit = f'"{tipo}"'
-    citas = []
-    for raiz in [servicio] if servicio.is_dir() else []:
-        for a in fuentes(raiz):
-            ls = lineas(a)
-            for i, l in enumerate(ls):
-                if lit in l:
-                    ventana = "\n".join(ls[max(0, i - 3): i + 1])
-                    marca = "emite" if "new EventoDominio(" in ventana else "literal"
-                    citas.append(f"`{a.relative_to(R).as_posix()}:{i + 1}` ({marca})")
-    return citas
+    for a in sorted((R / "servicios").glob("*/src/main/java/**/*.java")):
+        for i, l in enumerate(lineas(a)):
+            if lit in l:
+                cita = f"`{a.relative_to(R).as_posix()}:{i + 1}`"
+                if re.search(r"\bMETRICA[A-Z0-9_]*\s*=", l):
+                    return f"nombre de metrica en {cita}"
+                if "startsWith(" + lit in l:
+                    return f"prefijo de `startsWith` en {cita}"
+                return f"literal sin emision en {cita}"
+    return "ningun literal en el codigo"
 
 
 def oyentes_con_linea():
     res = []
     for o in lt.oyentes():
-        a = R / o["archivo"]
-        ls = lineas(a)
+        ls = lineas(R / o["archivo"])
         nums = [i + 1 for i, l in enumerate(ls) if "@KafkaListener(" in l and not l.strip().startswith("//")]
         res.append({**o, "lineas": nums})
     return res
@@ -61,52 +93,104 @@ def consumidores_de(topico: str, oys) -> list[str]:
     out = []
     for o in oys:
         if topico in o["topicos"] or any(re.fullmatch(p, topico) for p in o["patrones"]):
-            servicio = o["archivo"].split("/")[1]
-            out.append(f"{servicio} `{o['archivo']}:{','.join(map(str, o['lineas']))}`")
+            out.append(f"{o['archivo'].split('/')[1]} `{o['archivo']}:{','.join(map(str, o['lineas']))}`")
     return out
 
 
-def main() -> int:
-    broker = [t.strip() for t in pathlib.Path(sys.argv[1]).read_text().splitlines() if t.strip()]
-    aportaya = sorted(t for t in broker if t.startswith("aportaya."))
+def _cita_emision(e: dict) -> str:
+    extra = "" if e["via"] in ("literal", "constante") else f"; literal en `{e['origen']}`"
+    return f"`{e['cita']}` ({e['via']}{extra})"
+
+
+def generar(lista_broker: pathlib.Path) -> int:
+    broker = {t.strip() for t in lista_broker.read_text().splitlines() if t.strip()}
     internos = sorted(t for t in broker if not t.startswith("aportaya."))
+    emis, descartes = emisiones()
+    indicadores = calculadores()
     oys = oyentes_con_linea()
-    tipos_publicados = lt.tipos_de_evento()
+    emitidos = set(emis) | indicadores | {REVOCACION[len("aportaya."):]}
+    sin_topico = sorted("aportaya." + t for t in emitidos if "aportaya." + t not in broker)
+    topicos = sorted({t for t in broker if t.startswith("aportaya.")} | set(sin_topico))
     print("| Topico | Dueno (productor) | Emision `archivo:linea` | Consumidores `archivo:linea` |")
     print("|---|---|---|---|")
-    sin_cita = []
-    for t in aportaya:
+    fantasmas, sin_productor = [], []
+    for t in topicos:
         base = t.removesuffix(SUF)
         tipo = base[len("aportaya."):]
-        dueno = tipo.split(".")[0].replace("_", "-")
         if t.endswith(SUF):
-            cons = consumidores_de(base, oys)
             print(f"| `{t}` | plataforma (DLT de `{base}`; la escribe el `DefaultErrorHandler` del consumidor) | "
                   f"`plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | "
-                  f"reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: {len(cons)} |")
+                  f"reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: {len(consumidores_de(base, oys))} |")
             continue
-        if t == "aportaya.identidad.revocacion":
-            emis = ["`plataforma/comun-web/src/main/java/bo/aportaya/plataforma/web/seguridad/RevocacionDeSesion.java:32` (TEMA, fuera del outbox, GU-15)"]
-        elif tipo.endswith(".indicador_calculado"):
-            emis = ["`plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/PublicadorDeIndicadores.java:74` (emite, tipo armado en ejecucion)"]
-        else:
-            emis = citas_productor(tipo)
-        if not emis:
-            sin_cita.append(t)
         cons = consumidores_de(t, oys)
-        if t == "aportaya.identidad.revocacion":
+        if t == REVOCACION:
+            dueno, cita = "identidad", CITA_REVOCACION
             cons = ["todos los servicios (`RevocacionDeSesion`, relectura al arrancar)"]
-        print(f"| `{t}` | {dueno} | {'<br>'.join(emis[:3]) + (f' (+{len(emis) - 3})' if len(emis) > 3 else '') or '**sin cita**'} | "
-              f"{'<br>'.join(cons) if cons else 'ninguno (sin consumidor en el codigo)'} |")
+        elif tipo in emis:
+            lista = emis[tipo]
+            dueno = ", ".join(sorted({e["servicio"] for e in lista}))
+            cita = "<br>".join(_cita_emision(e) for e in lista[:3]) + (f" (+{len(lista) - 3})" if len(lista) > 3 else "")
+        elif tipo in indicadores:
+            dueno, cita = tipo.split(".")[0].replace("_", "-"), CITA_INDICADOR
+        elif cons:
+            sin_productor.append(t)
+            dueno, cita = "**SIN PRODUCTOR** (G-1)", "ninguna: se consume y nadie lo emite"
+        else:
+            fantasmas.append(t)
+            dueno, cita = "**FANTASMA** (no es un tipo de evento; G-2)", por_que_fantasma(tipo)
+        if t in sin_topico:
+            dueno += " · **SIN TOPICO EN EL BROKER** (G-4)"
+        print(f"| `{t}` | {dueno} | {cita} | {'<br>'.join(cons) if cons else 'ninguno (sin consumidor en el codigo)'} |")
     print()
     print(f"Topicos internos del broker: {', '.join(f'`{t}`' for t in internos) or 'ninguno'}")
-    print(f"TOTAL aportaya.*={len(aportaya)} · DLT={sum(t.endswith(SUF) for t in aportaya)} · "
-          f"con consumidor={sum(1 for t in aportaya if not t.endswith(SUF) and consumidores_de(t, oys))} · "
-          f"sin cita de productor={len(sin_cita)} · tipos en el codigo={len(tipos_publicados)}")
-    for t in sin_cita:
-        print(f"SIN_CITA {t}")
-    return 0
+    print(f"TOTAL broker aportaya.*={sum(t.startswith('aportaya.') for t in broker)} · DLT={sum(t.endswith(SUF) for t in broker)} · "
+          f"tipos emitidos={len(emitidos)} (rastreo {len(emis)} + indicadores {len(indicadores)} + revocacion 1) · "
+          f"emitidos sin topico={len(sin_topico)} · sin productor={len(sin_productor)} · fantasmas={len(fantasmas)} · "
+          f"descartes del rastreo={len(descartes)} · filas={len(topicos)}")
+    for t in sin_topico:
+        print(f"SIN_TOPICO {t}")
+    for t in sin_productor:
+        print(f"SIN_PRODUCTOR {t}")
+    for t in fantasmas:
+        print(f"FANTASMA {t}")
+    for d in descartes:
+        print(f"DESCARTE {d['cita']}: {d['motivo']}")
+    return 1 if descartes else 0
+
+
+def verificar(inventario: pathlib.Path) -> int:
+    filas = {}
+    for l in inventario.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^\| `(aportaya\.[^`]+)` \| ([^|]*) \| ([^|]*) \|", l)
+        if m:
+            filas[m.group(1)] = (m.group(2), m.group(3))
+    emis, descartes = emisiones()
+    indicadores = calculadores()
+    fallos = []
+    for tipo, lista in sorted(emis.items()):
+        t = "aportaya." + tipo
+        if t not in filas:
+            fallos.append(f"FALTA la fila de {t} (emitido en {lista[0]['cita']})")
+        elif "FANTASMA" in filas[t][0] or "SIN PRODUCTOR" in filas[t][0]:
+            fallos.append(f"{t} se emite ({lista[0]['cita']}) pero la fila dice «{filas[t][0]}»")
+        elif not any(e["cita"] in filas[t][1] for e in lista):
+            fallos.append(f"{t}: la fila no cita ningun sitio real de emision ({lista[0]['cita']} …)")
+    for t, (dueno, _) in sorted(filas.items()):
+        tipo = t[len("aportaya."):]
+        if t.endswith(SUF) or t == REVOCACION or tipo in indicadores:
+            continue
+        if tipo not in emis and not ("FANTASMA" in dueno or "SIN PRODUCTOR" in dueno):
+            fallos.append(f"{t} declara productor «{dueno}» y el rastreo no encuentra ninguna emision")
+    for d in descartes:
+        fallos.append(f"DESCARTE del rastreo {d['cita']}: {d['motivo']}")
+    for f in fallos:
+        print(f"FALLO {f}")
+    print(f"verificar inventario: {len(emis)} tipos emitidos por `new EventoDominio(` · {len(filas)} filas · "
+          f"faltantes={sum(f.startswith('FALTA') for f in fallos)} · fallos={len(fallos)}")
+    return 1 if fallos else 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    if len(sys.argv) == 3 and sys.argv[1] == "--verificar":
+        raise SystemExit(verificar(pathlib.Path(sys.argv[2])))
+    raise SystemExit(generar(pathlib.Path(sys.argv[1])))
