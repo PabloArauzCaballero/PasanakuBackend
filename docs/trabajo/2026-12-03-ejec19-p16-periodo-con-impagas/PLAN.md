@@ -35,8 +35,9 @@
 
 ## Alcance
 
-- IN: `servicios/aportes` — `CU21AbrirCuotaDelPeriodo` (llamada), clase nueva `MoraDeCuotasVencidas` (aplicación),
-  `ObligacionRepositorio` (UPDATE con precondición), tests de integración nuevos, README de `aportes` (evento nuevo), este
+- IN: `servicios/aportes` — `CU21AbrirCuotaDelPeriodo` (llamada), clases nuevas `MoraDeCuotasVencidas` (aplicación) y
+  `MoraAlAbrirRepositorio` (UPDATE con precondición; separado de `ObligacionRepositorio` por el barrido de 300 líneas),
+  los criterios gherkin de `docs/CasosDeUso/CU-21 …md`, tests de integración nuevos, README de `aportes` (evento nuevo), este
   directorio.
 - OUT: `servicios/grupos` (sin cambio: P-16 dice que la apertura procede), `servicios/garantia` (consumidor automático del
   expediente: ver ambigüedad A1), infraestructura/pasarela (EJEC-18), `sql/**` (no hace falta columna nueva), importes, mayor,
@@ -61,7 +62,7 @@ entonces las cuotas de 2 se generan, cada cuota impaga vencida de 1 queda `EN_MO
 `aportes.cuota_en_mora`, las pagadas no cambian, y repetir o reintentar la apertura (o dos a la vez) no duplica nada.
 **DoD:** dirigidos verdes contra Postgres real con `svc_aportes`; regresión `aportes` (test, integrationTest, webTest,
 testBarrido, check) verde; `sql/aplicar.sql` ×2 exit 0; `ci_pasos.sh` 15/15; `git merge-tree` limpio contra nice-mayer.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS — 8/8 microtareas HECHO a nivel TESTED; falta el ejercicio en el stack real (Kafka) y el consumidor del expediente (A1, DECISION_REQUIRED)
 
 ### H1.S1 — Descubrimiento con test (comportamiento de hoy)
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -81,11 +82,11 @@ testBarrido, check) verde; `sql/aplicar.sql` ×2 exit 0; `ci_pasos.sh` 15/15; `g
 ### H1.S4 — Regresión y gates
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Regresión `aportes` | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:aportes:{test,integrationTest,webTest,testBarrido,check}` → BUILD SUCCESSFUL | TODO |
-| H1.S4.M2 | Esquema ×2 | `sql/aplicar.sql` exit 0 dos veces sobre la misma base | `psql -f sql/aplicar.sql` ×2 (`evidencia/esquema-x2.txt`) | TODO |
-| H1.S4.M3 | `ci_pasos.sh` | 15/15 `FALLOS: ninguno` | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | TODO |
-| H1.S4.M4 | Merge limpio | sin conflictos contra nice-mayer | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` → exit 0 | TODO |
-| H1.S4.M5 | README de aportes + REPORTE | evento documentado | `grep -n cuota_en_mora servicios/aportes/README.md` | TODO |
+| H1.S4.M1 | Regresión `aportes` | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:aportes:{test,integrationTest,webTest,testBarrido,check}` → BUILD SUCCESSFUL | HECHO (95+240+121+4, 0 fallos; `evidencia/regresion-aportes.txt`) |
+| H1.S4.M2 | Esquema ×2 | `sql/aplicar.sql` exit 0 dos veces sobre la misma base | `psql -f sql/aplicar.sql` ×2 (`evidencia/esquema-x2.txt`) | HECHO (exit=0 ×2) |
+| H1.S4.M3 | `ci_pasos.sh` | 15/15 `FALLOS: ninguno` | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | HECHO (15 `exit=0`, `FALLOS: ninguno`; `evidencia/ci-pasos.txt`) |
+| H1.S4.M4 | Merge limpio | sin conflictos contra nice-mayer | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` → exit 0 | HECHO (`evidencia/merge-tree.txt`) |
+| H1.S4.M5 | README de aportes + REPORTE | evento documentado | `grep -n cuota_en_mora servicios/aportes/README.md` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
