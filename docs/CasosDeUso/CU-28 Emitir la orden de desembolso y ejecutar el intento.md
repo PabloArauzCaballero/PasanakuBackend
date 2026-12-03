@@ -313,6 +313,60 @@ Entonces sigue RETENIDA: la decide una persona
 Dada una orden RETENIDA por desenlace
 Cuando el proveedor confirma el pago con el monto exacto de la orden
 Entonces se acredita una vez
+
+
+# El pago confirmado durante la anulación pendiente, y el barrido de estados (EJEC10, R10-40, R10-42, R10-43)
+Dada una orden en ANULACION_PENDIENTE
+Cuando el proveedor confirma el pago sobre una cuenta apta
+Entonces queda ACREDITADA una vez, la entrega ENTREGADA, el asiento cuadra y la anulacion queda sin efecto
+
+Dada la orden acreditada durante la anulacion
+Cuando el proveedor repite la confirmacion (con y sin monto)
+Entonces no se acredita otra vez
+
+Dada una anulacion en curso
+Cuando el pago se confirma mientras se le pide la cancelacion al proveedor y este despues CONFIRMA la cancelacion
+Entonces la orden sigue ACREDITADA, 409 AP-CU28-16 y una incidencia CRITICA por la contradiccion
+
+Dada la orden acreditada durante la anulacion
+Cuando el operador vuelve a anular con la cancelacion confirmada
+Entonces 409 AP-CU28-15 y nada se mueve
+
+Dada una orden en ANULACION_PENDIENTE
+Cuando llegan cuatro confirmaciones a la vez (dos referencias)
+Entonces se acredita una sola vez y la otra referencia abre ENTREGA_DUPLICADA
+
+Dada la orden acreditada durante la anulacion
+Cuando el proveedor informa OTRA referencia (con monto distinto)
+Entonces nada se mueve y se abre ENTREGA_DUPLICADA una vez
+
+Dada una orden en ANULACION_PENDIENTE
+Cuando el proveedor informa un monto distinto
+Entonces vuelve a RETENIDA con MONTO_NO_COINCIDE, sin acreditar ni datos de anulacion colgados
+
+Dada una orden en ANULACION_PENDIENTE
+Cuando el pago llega sobre una cuenta que dejo de estar apta
+Entonces vuelve a RETENIDA con el pago anotado e incidencia CRITICA, sin acreditar
+
+Dada una orden RECHAZADA (fallo definitivo)
+Cuando el proveedor informa despues que pago
+Entonces queda anotado con una incidencia CRITICA de posible doble pago (una sola), sin acreditar
+
+Dada una orden CANCELADA con la cancelacion confirmada
+Cuando el proveedor informa despues un pago
+Entonces la orden siguiente se frena con 409 AP-CU28-22
+
+Dada una orden CANCELADA sin pago informado
+Cuando se emite otra
+Entonces se emite (control R10-23)
+
+Dada una RETENIDA por desenlace con un pago retenido por cuenta no apta
+Cuando la cuenta vuelve a estar apta y el proveedor reenvia el pago
+Entonces se acredita y la incidencia de recupero se resuelve
+
+Dada una RETENIDA con monto en discusion sobre cuenta apta
+Cuando llega otra referencia
+Entonces la incidencia no manda «gestionar el recupero»
 ```
 
 ## Ver también
