@@ -30,3 +30,21 @@
 - Igual que P-I-2/P-I-3 pero para `erp` → `nucleo-financiero` (H4.S5.M1): rol `SERVICIO_ERP` en semillas y variables
   `ERP_SERVICIO_TELEFONO`, `ERP_SERVICIO_CLAVE`, `ERP_SERVICIO_TOTP_SEMILLA`, `URL_NUCLEO_FINANCIERO` para `erp` en el
   compose. Sin ellas, CU-100 no cierra y CU-106 no genera (falla cerrado, AP-CU100-06 / AP-CU106-05).
+
+## P-I-5 · `scripts/generar_ddl.py` (lo cambian EJEC-7, EJEC-10 y EJEC-11): retirar una FK en entornos ya provistos
+
+- **Qué pasa:** H4.S5.M3 cambió `anunciante.organizador_id` de FK cruzada a referencia lógica en el modelo
+  (`docs/entidades/14_publicidad_campanas.puml`). El sql regenerado ya no crea `fk_anunciante_organizador_id`, pero en una
+  base ya provista la FK **sigue** al re-aplicar (`evidencia/H4.S5.deriva.txt`): el generador emite
+  `DROP CONSTRAINT IF EXISTS` solo para las FK que siguen en el modelo. No escribí DDL a mano (97.1.3).
+- **Qué pido:** que `generar_ddl.py` emita `DROP CONSTRAINT IF EXISTS` para las FK retiradas (una lista de retiradas por
+  módulo, o comparando contra el catálogo), y aplicarlo en TEST/PROD con su backup (97.3.6).
+
+## P-I-6 · `docs/Restricciones.md` → `sql/40_reglas/restricciones.sql` (los cambian EJEC-7, EJEC-10 y EJEC-11)
+
+- **Qué pasa:** el trigger `fn_pub_moderador_distinto` (R-PUB-05) hace `JOIN organizador` desde el esquema de publicidad
+  (`Restricciones.md:3498`). Es la misma lectura cruzada, pero en la base. Además corre con los permisos de
+  `svc_publicidad`, que no tiene `SELECT` sobre `organizador` (`sql/00_base/03_permisos.sql:67-71`): con el rol real, el
+  trigger fallaría. Desde H4.S5.M3 la aplicación verifica R-PUB-05 preguntándole a `organizador` (falla cerrado).
+- **Qué pido:** retirar el `JOIN organizador` del trigger (dejar la regla para socios comerciales, o retirar el trigger) en
+  la fuente `docs/Restricciones.md`, cuando no choque con el MVP. No lo toqué.
