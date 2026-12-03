@@ -37,9 +37,11 @@ def lote_de(mid: str) -> str:
 def main(plan: Path, out: Path) -> None:
     texto = plan.read_text(encoding="utf-8")
     hitos = dict(re.findall(r"^## (H\d+) — (.+)$", texto, re.M))
-    fila = re.compile(r"^\| (H\d+\.S\d+\.M\d+) \| (.+?) \|.*\| ([A-Z ]+?) \|\s*$", re.M)
+    fila = re.compile(r"^\| (H\d+\.S\d+\.M\d+) \| (.+?) \|.*\| ([^|]+?) \|\s*$", re.M)
+    estados = ("EN CURSO", "A MEDIAS", "HECHO", "BLOQUEADO", "DESCARTADO", "TODO")
     rows = []
-    for mid, micro, estado in fila.findall(texto):
+    for mid, micro, celda in fila.findall(texto):
+        estado = next((e for e in estados if celda.strip().startswith(e)), celda.strip())
         h = mid.split(".")[0]
         lote = lote_de(mid)
         rows.append({
