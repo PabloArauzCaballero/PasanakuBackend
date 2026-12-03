@@ -7,7 +7,7 @@ import { PasoAutorizacion } from './paso-autorizacion'
 
 /**
  * CU-22 autorización [UI contra HTTP simulado]: correcto, límite e inválido del contrato. B-59: firma con step-up v2
- * atado a la entrega y a su neto, **contra doble** de entregas 2.5 e identidad 1.1.0 (regla 65).
+ * atado a la entrega y a su neto, **contra doble** de entregas 2.10.0 e identidad 1.2.0 (regla 65).
  */
 describe('Mesa de entrega · [UI contra HTTP simulado] · paso 2 · autorizar', () => {
   let http: HttpTestingController

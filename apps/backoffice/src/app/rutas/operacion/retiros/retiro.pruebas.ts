@@ -3,7 +3,7 @@ import { expect } from 'vitest'
 import type { RetiroEnRevision } from './dominio/cu11-retiros-en-revision'
 
 /**
- * Ayudantes de prueba del retiro con step-up v2 (B-59), **contra doble** de identidad 1.1.0 y nucleo-financiero 1.7.0
+ * Ayudantes de prueba del retiro con step-up v2 (B-59), **contra doble** de identidad 1.2.0 y nucleo-financiero 1.8.0
  * (EJEC-13/EJEC-10, no integrados en esta rama; regla 65). Datos SINTÉTICOS.
  */
 export const CODIGO = '123456'

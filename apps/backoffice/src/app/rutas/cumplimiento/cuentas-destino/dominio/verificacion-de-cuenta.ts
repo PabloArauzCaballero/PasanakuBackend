@@ -13,7 +13,7 @@ import { textosCuentaDestino } from '../textos'
  * es del titular: `verificarCuentaPorOperador`, `POST /cuentas-bancarias/{cuentaId}/verificacion-operador`, con step-up v2
  * (`VERIFICAR_CUENTA_DESTINO`, recurso = la cuenta, SIN monto) e `Idempotency-Key`.
  *
- * DOBLE DECLARADO (regla 65): el contrato es `entregas.yaml` 2.9.1 de EJEC-10 (rama `claude/mvp-ejec10-entregas-stepup`,
+ * DOBLE DECLARADO (regla 65): el contrato es `entregas.yaml` 2.10.0 de EJEC-10 (rama `claude/mvp-ejec10-entregas-stepup`,
  * sin integrar; el cliente generado de esta rama es 2.2.0 y no tiene la operación). Los tipos de abajo son el espejo de
  * `EntradaVerificacionOperador` / `SalidaVerificacionOperador` sin un campo de más; se reemplazan por los generados al
  * integrar EJEC-10. El contrato no publica un listado de cuentas por verificar: la pantalla trabaja con el identificador.
@@ -58,7 +58,7 @@ export function crearVerificarCuenta(): (cuentaId: string, entrada: EntradaVerif
 export type RechazoDeCuenta = { mensaje: string; campo?: 'codigo' | 'cuentaId' | 'motivo' | 'decision' }
 
 const T = textosCuentaDestino.errores
-/** Los códigos AP-CU18-* de `verificarCuentaPorOperador` (entregas 2.9.1) y el campo al que pertenecen (regla 95.3). */
+/** Los códigos AP-CU18-* de `verificarCuentaPorOperador` (entregas 2.10.0) y el campo al que pertenecen (regla 95.3). */
 const POR_CODIGO: Readonly<Record<string, RechazoDeCuenta>> = {
   'AP-CU18-04': { mensaje: T.noExiste, campo: 'cuentaId' },
   'AP-CU18-08': { mensaje: T.codigoFalta, campo: 'codigo' },

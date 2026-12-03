@@ -5,8 +5,8 @@ import { iniciarSesionDePrueba } from './apoyo/sesion-e2e'
 /**
  * UX-P-01 · aprobación de un retiro por enlace directo · **UI contra DOBLE** (`page.route`, datos SINTÉTICOS): la orden se
  * lee de la bandeja del servidor (no del estado de navegación) y la decisión se confirma con el neto antes de enviarse.
- * B-59: la firma va con step-up v2 —desafío atado a acto + orden + lo solicitado— **contra doble** de identidad 1.1.0 y
- * nucleo-financiero 1.7.0 (EJEC-13/EJEC-10, no integrados en esta rama; regla 65).
+ * B-59: la firma va con step-up v2 —desafío atado a acto + orden + lo solicitado— **contra doble** de identidad 1.2.0 y
+ * nucleo-financiero 1.8.0 (EJEC-13/EJEC-10, no integrados en esta rama; regla 65).
  */
 const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const ORDEN = U(1)

@@ -6,7 +6,7 @@ import { PasoOrden } from './paso-orden'
 
 /**
  * CU-28 orden de desembolso [UI contra HTTP simulado]: correcto, límite e inválido del contrato. B-59: la orden se firma
- * con step-up v2 atado a la entrega y a su neto, **contra doble** de entregas 2.5 e identidad 1.1.0 (regla 65).
+ * con step-up v2 atado a la entrega y a su neto, **contra doble** de entregas 2.10.0 e identidad 1.2.0 (regla 65).
  */
 describe('Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso', () => {
   let http: HttpTestingController

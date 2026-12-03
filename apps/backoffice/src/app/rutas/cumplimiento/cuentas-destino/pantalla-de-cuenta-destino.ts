@@ -18,7 +18,7 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
 
 /**
  * P-25 · un operador con `VERIFICACION_RESOLVER` decide si la cuenta destino es del titular, con step-up v2 atado a la
- * cuenta (`VERIFICAR_CUENTA_DESTINO`, sin monto). Contra DOBLE de entregas 2.9.1 (EJEC-10) hasta integrarlo.
+ * cuenta (`VERIFICAR_CUENTA_DESTINO`, sin monto). Contra DOBLE de entregas 2.10.0 (EJEC-10) hasta integrarlo.
  */
 @Component({
   selector: 'ap-pantalla-de-cuenta-destino',

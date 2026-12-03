@@ -11,7 +11,7 @@ import { boton, CODIGO, CUENTA, EVIDENCIA, firmarCuenta, GW, llenar, MOTIVO, URL
 import { PantallaDeCuentaDestino } from './pantalla-de-cuenta-destino'
 import { textosCuentaDestino as T } from './textos'
 
-/** P-25 · la pantalla **[UI contra HTTP simulado: doble de entregas 2.9.1 e identidad]**. Tres niveles. */
+/** P-25 · la pantalla **[UI contra HTTP simulado: doble de entregas 2.10.0 e identidad]**. Tres niveles. */
 describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
   let http: HttpTestingController
   beforeEach(() => {

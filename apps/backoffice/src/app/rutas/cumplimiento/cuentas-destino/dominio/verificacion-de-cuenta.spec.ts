@@ -13,7 +13,7 @@ import { textosCuentaDestino } from '../textos'
 import { ataduraDeCuenta, crearVerificarCuenta, problemaDeEntrada, rechazoDeCuenta, rechazoParaFirma, type SalidaVerificacionOperador } from './verificacion-de-cuenta'
 
 /**
- * P-25 **contra DOBLE** (regla 65): el contrato es `entregas.yaml` 2.9.1 de EJEC-10 (`verificarCuentaPorOperador`, sin
+ * P-25 **contra DOBLE** (regla 65): el contrato es `entregas.yaml` 2.10.0 de EJEC-10 (`verificarCuentaPorOperador`, sin
  * integrar) y el acto `VERIFICAR_CUENTA_DESTINO` del enum REAL de identidad 1.2.0 (integrada). El doble es
  * `HttpTestingController` respondiendo lo que ese contrato promete. Tres niveles: correcto, límite, inválido. No prueba la
  * integración con entregas ni identidad corriendo: queda pendiente hasta integrar EJEC-10.
@@ -26,7 +26,7 @@ const MOTIVO = 'Extracto del banco a nombre del titular'
 const T = textosCuentaDestino.errores
 const decidida = (esNueva: boolean): SalidaVerificacionOperador => ({ cuentaId: CUENTA.toLowerCase(), verificacionId: '9a000000-0000-4000-8000-000000000001', estado: 'VERIFICADA', disponibleDesde: '2026-12-04T10:00:00Z', esNueva })
 
-describe('P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad]', () => {
+describe('P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.10.0 e identidad]', () => {
   let http: HttpTestingController
   beforeEach(() => {
     olvidarIntentos()
