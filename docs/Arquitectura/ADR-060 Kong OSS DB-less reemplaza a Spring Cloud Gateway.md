@@ -123,6 +123,26 @@ trabajo `2026-12-02-kong-capturas-microservicios`, tabla «Decisiones de Pablo»
     `request-termination` 404 y prioridad 400 la corta en el borde, porque el prefijo `/qr` la
     alcanzaría y el router no admite look-around. El test del generador falla si producción reenvía
     algún camino del simulador.
+    - **Bloqueo endurecido** (ronda 5): la route de bloqueo es insensible a mayúsculas (`(?i)`, puesto
+      después de `~/` porque Kong exige que el regex empiece así) y admite `%2F`/`%2f` en lugar de cada
+      `/` y cualquier carácter no alfanumérico después del nombre (`simulador%2F…`, `simulador;x`,
+      `simulador.json`). `%73` y demás no reservados los decodifica Kong antes de rutear; un segundo
+      path corta la doble codificación (`%25` en el segmento siguiente a `/qr`). Probado contra Kong
+      3.9.1 real: 23 de 23 variantes → 404 sin llegar a ningún upstream, y `/qr/ordenes` sigue en aportes.
+    - **Cumplimiento por intención**: el texto `/qr/simulador` aparece en `kong.desplegado.yml` **solo**
+      en esa route de bloqueo, que no tiene service y nunca reenvía. Se acepta así (decisión del
+      orquestador, ronda 5): el criterio «producción sin rutas del simulador» se lee como «ninguna route
+      de producción reenvía el simulador», no como ausencia literal del texto. Eliminar el texto exigiría
+      cortar el prefijo `/qr` entero o un mecanismo fuera del router.
+    - **Falla cerrado**: el `ARG CONFIG` por defecto del `Dockerfile` de Kong es `kong.desplegado.yml`.
+      TEST y la máquina de desarrollo construyen con el suyo de forma explícita (`compose/base.yml`,
+      `construir_imagenes.sh`, `reconstruir-si-cambio.sh`, el compose de Coolify). La imagen de
+      producción (`aportaya/kong:<versión>`, la que nombra el manifiesto de `generar_k8s.py`) la construye
+      `despliegue/kong/construir_produccion.sh`, que además compara la config de adentro con
+      `kong.desplegado.yml` y borra la etiqueta si no coincide; la CI lo corre en el paso 6k.
+      `test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador` falla si algún
+      `docker build` del repo arma una etiqueta que no sea `:test`/`:local` con otro artefacto, o si
+      TEST/local construyen sin su `CONFIG` explícita.
 
 ## Tabla de equivalencias (sin huecos)
 
