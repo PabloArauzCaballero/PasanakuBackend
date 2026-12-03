@@ -54,7 +54,8 @@ public class ConsumidorDeCuotasEnMoraKafka {
             if (monto.signum() <= 0 || monto.scale() > 2) {
                 throw new IllegalArgumentException("montoPendiente no es un importe positivo con dos decimales");
             }
-            if (!cuerpo.path("diasMora").canConvertToInt() || cuerpo.path("diasMora").asInt() < 1) {
+            if (!cuerpo.path("diasMora").canConvertToInt()
+                    || cuerpo.path("diasMora").asInt() < 1) {
                 throw new IllegalArgumentException("diasMora no es un entero >= 1");
             }
             return new CuotaEnMora(

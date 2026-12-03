@@ -39,7 +39,8 @@ public class MoraPorVencimientoDiaria {
     @SchedulerLock(name = "aportes-mora-por-vencimiento", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void correr() {
         try {
-            int enMora = mora.correr(ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString())));
+            int enMora = mora.correr(ContextoSesion.deSistema(
+                    PROCESO, new Traza(UUID.randomUUID().toString())));
             if (enMora > 0) {
                 // Solo el conteo: nunca montos ni personas (regla 90.2.1).
                 LOG.info("P-16 · {} cuota(s) vencida(s) pasaron a EN_MORA", enMora);

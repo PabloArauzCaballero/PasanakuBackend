@@ -60,10 +60,9 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
     }
 
     @Test
-    @DisplayName(
-            "Dado el calendario real de grupos (gracia 3 dias) y la cuota del periodo 1 impaga · Cuando se abre "
-                    + "el periodo 2 el dia en que empieza y despues vence la gracia del 1 · Entonces la apertura todavia no la "
-                    + "toca y el vencimiento diario del dia siguiente a la gracia la pasa a EN_MORA una sola vez")
+    @DisplayName("Dado el calendario real de grupos (gracia 3 dias) y la cuota del periodo 1 impaga · Cuando se abre "
+            + "el periodo 2 el dia en que empieza y despues vence la gracia del 1 · Entonces la apertura todavia no la "
+            + "toca y el vencimiento diario del dia siguiente a la gracia la pasa a EN_MORA una sola vez")
     void calendarioRealLaMoraLlegaAlVencerLaGracia() {
         var p = fixtura.periodoAbierto(1, R_LIMITE_1, R_GRACIA_1);
         procesar(evento(periodo(p, p.periodoId(), 1, R_LIMITE_1, R_GRACIA_1)), el(R_LIMITE_1.minusDays(29)));
@@ -72,7 +71,8 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
         UUID p2 = periodoEnGrupos(p.grupoId(), 2, R_INICIO_2, R_LIMITE_2, R_GRACIA_2, 1);
         UUID p3 = periodoEnGrupos(p.grupoId(), 3, R_INICIO_3, R_LIMITE_3, R_GRACIA_3, 1);
 
-        // Apertura del periodo 2 el dia de su fecha_inicio (AperturaDePeriodos.abrirLosDeHoy): la gracia del 1 no vencio.
+        // Apertura del periodo 2 el dia de su fecha_inicio (AperturaDePeriodos.abrirLosDeHoy): la gracia del 1 no
+        // vencio.
         var salida2 = procesar(evento(periodo(p, p2, 2, R_LIMITE_2, R_GRACIA_2)), el(R_INICIO_2));
         assertThat(salida2.creadas()).isEqualTo(1);
         assertThat(salida2.enMora()).isZero();
@@ -95,10 +95,12 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
                         .get(0, Integer.class))
                 .isEqualTo(1);
 
-        // Idempotente: otra corrida del mismo dia, la del dia siguiente y la apertura del 3 no vuelven a pasarla ni avisan.
+        // Idempotente: otra corrida del mismo dia, la del dia siguiente y la apertura del 3 no vuelven a pasarla ni
+        // avisan.
         assertThat(vencer(el(R_GRACIA_1.plusDays(1)))).isZero();
         assertThat(vencer(el(R_GRACIA_1.plusDays(2)))).isZero();
-        assertThat(procesar(evento(periodo(p, p3, 3, R_LIMITE_3, R_GRACIA_3)), el(R_INICIO_3)).enMora())
+        assertThat(procesar(evento(periodo(p, p3, 3, R_LIMITE_3, R_GRACIA_3)), el(R_INICIO_3))
+                        .enMora())
                 .isZero();
         assertThat(rastros(cuota1)).isEqualTo(1);
         assertThat(avisosDeMora(cuota1)).isEqualTo(1);
@@ -112,8 +114,7 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
         var p = fixtura.periodoAbierto(2, R_LIMITE_1, R_GRACIA_1);
         procesar(evento(periodo(p, p.periodoId(), 1, R_LIMITE_1, R_GRACIA_1)), el(R_LIMITE_1.minusDays(29)));
         var ids = dsl.fetch(
-                        "SELECT id FROM aportes.obligacion_aporte WHERE periodo_id = ? ORDER BY cupo_id",
-                        p.periodoId())
+                        "SELECT id FROM aportes.obligacion_aporte WHERE periodo_id = ? ORDER BY cupo_id", p.periodoId())
                 .getValues(0, UUID.class);
         pagada(ids.get(1));
 
@@ -132,9 +133,8 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
     }
 
     @Test
-    @DisplayName(
-            "Dado dos corridas del vencimiento diario a la vez (dos replicas) · Cuando las dos ven la misma cuota "
-                    + "vencida · Entonces pasa a EN_MORA una sola vez, con un rastro y un aviso")
+    @DisplayName("Dado dos corridas del vencimiento diario a la vez (dos replicas) · Cuando las dos ven la misma cuota "
+            + "vencida · Entonces pasa a EN_MORA una sola vez, con un rastro y un aviso")
     void dosVencimientosALaVez() throws Exception {
         var p = fixtura.periodoAbierto(3, R_LIMITE_1, R_GRACIA_1);
         procesar(evento(periodo(p, p.periodoId(), 1, R_LIMITE_1, R_GRACIA_1)), el(R_LIMITE_1.minusDays(29)));
@@ -142,7 +142,8 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
         try {
             var a = hilos.submit(() -> vencer(el(R_GRACIA_1.plusDays(1))));
             var b = hilos.submit(() -> vencer(el(R_GRACIA_1.plusDays(1))));
-            assertThat(a.get(30, TimeUnit.SECONDS) + b.get(30, TimeUnit.SECONDS)).isEqualTo(3);
+            assertThat(a.get(30, TimeUnit.SECONDS) + b.get(30, TimeUnit.SECONDS))
+                    .isEqualTo(3);
         } finally {
             hilos.shutdownNow();
         }

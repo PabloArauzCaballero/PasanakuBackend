@@ -76,7 +76,8 @@ public class MoraDeCuotasVencidas {
     public List<PasadaAMora> alVencer(DSLContext dsl, UUID correlationId) {
         LocalDate hoy = reloj.hoy();
         List<PasadaAMora> pasadas = obligaciones.pasarAMoraPorVencimiento(dsl, hoy);
-        registrar(dsl, pasadas, hoy, POR_VENCIMIENTO, null, "P-16: vencio la gracia con la cuota impaga", correlationId);
+        registrar(
+                dsl, pasadas, hoy, POR_VENCIMIENTO, null, "P-16: vencio la gracia con la cuota impaga", correlationId);
         return pasadas;
     }
 
@@ -96,8 +97,17 @@ public class MoraDeCuotasVencidas {
         for (var c : pasadas) {
             // Rastro de un cambio de estado automatico sobre una deuda (regla 90.2.7): sin actor persona, sin importes.
             auditoria.registrar(
-                    dsl, "obligacion_aporte", c.obligacionId(), "CAMBIO_ESTADO", null, "SISTEMA", correlationId, null,
-                    valorNuevo, motivo, ahora);
+                    dsl,
+                    "obligacion_aporte",
+                    c.obligacionId(),
+                    "CAMBIO_ESTADO",
+                    null,
+                    "SISTEMA",
+                    correlationId,
+                    null,
+                    valorNuevo,
+                    motivo,
+                    ahora);
             Map<String, Object> carga = new LinkedHashMap<>();
             carga.put("obligacionId", c.obligacionId().toString());
             carga.put("grupoId", c.grupoId().toString());

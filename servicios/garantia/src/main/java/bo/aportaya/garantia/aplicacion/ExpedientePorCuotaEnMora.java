@@ -37,7 +37,8 @@ public class ExpedientePorCuotaEnMora {
     /** No se sabe de quien es el participante: se reintenta, no se adivina. Lleva el id, nunca datos de la persona. */
     public static final class TitularNoResuelto extends IllegalStateException {
         public TitularNoResuelto(String participanteId) {
-            super("No se pudo resolver el titular del participante " + participanteId + ": el expediente queda para el reintento.");
+            super("No se pudo resolver el titular del participante " + participanteId
+                    + ": el expediente queda para el reintento.");
         }
     }
 }
