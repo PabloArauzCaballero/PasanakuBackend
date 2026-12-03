@@ -889,6 +889,28 @@ def traza_invalida(prep: dict) -> None:
                 f"trazaId={'el enviado (normalizado)' if c.get('trazaId') and c.get('trazaId').replace('-', '') == hexa else c.get('trazaId')})", firma)
 
 
+def espejo_exacto(tx: str) -> tuple:
+    """R8-22: el contra-asiento de la transaccion `tx` es el espejo exacto de su asiento «Aporte cobrado»: (ok, detalle)."""
+    def lineas(glosa: str) -> tuple:
+        filas = sql(f"""SELECT a.id, c.codigo, m.moneda, m.debe, m.haber FROM nucleo_financiero.asiento_contable a
+                          JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id
+                          JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id
+                         WHERE a.origen_id = '{tx}' AND a.glosa LIKE '{glosa}' ORDER BY c.codigo""")
+        asientos = {f[0] for f in filas}
+        por_cuenta = {}
+        for _, codigo, moneda, debe, haber in filas:
+            d, h = por_cuenta.get((codigo, moneda), (Decimal("0"), Decimal("0")))
+            por_cuenta[(codigo, moneda)] = (d + Decimal(debe), h + Decimal(haber))
+        return len(asientos), por_cuenta
+    n_orig, orig = lineas("Aporte cobrado,%")
+    n_rev, rev = lineas("Reversa:%")
+    invertido = {k: (h, d) for k, (d, h) in orig.items()}
+    ok = n_orig == 1 and n_rev == 1 and bool(orig) and rev == invertido
+    neto = ", ".join(f"{c} {m} neto {orig.get((c, m), (0, 0))[0] - orig.get((c, m), (0, 0))[1] + rev.get((c, m), (0, 0))[0] - rev.get((c, m), (0, 0))[1]}"
+                     for c, m in sorted(set(orig) | set(rev)))
+    return ok, f"original={n_orig} asiento, contra-asiento={n_rev}; {neto}; {'ESPEJO' if ok else 'NO ES ESPEJO'}"
+
+
 def reversa_del_aporte(prep: dict) -> None:
     """91.6.4: reversar la transaccion de un aporte por la API de cuatro ojos y ver el contra-asiento en el mayor (el original no se toca)."""
     B.linea("\n## Reversa de un aporte (cuatro ojos)")
@@ -904,8 +926,10 @@ def reversa_del_aporte(prep: dict) -> None:
     aut = http("POST", f"/billetera/reversos/{sid}/autorizacion", token=tok_r2, etiqueta="autoriza OTRA persona")
     otra = http("POST", f"/billetera/reversos/{sid}/autorizacion", token=tok_r2, etiqueta="LIMITE autorizar otra vez")
     txr = aut.get("transaccionReversoId")
-    # El asiento puede llegar por evento: se espera por condicion (asiento cuyo origen es la transaccion del reverso).
-    esperar(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE origen_id = '{txr}'", lambda v: v not in (None, "0"), 45)
+    # El asiento puede llegar por evento: se espera por condicion. Desde B-47 el contra-asiento lleva origen_id = la
+    # transaccion REVERSADA (tx) y glosa «Reversa: ...»; esperar por origen_id = txr no se cumplia nunca (R8-22 a).
+    esperar(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE origen_id = '{tx}' AND glosa LIKE 'Reversa:%'",
+            lambda v: v not in (None, "0"), 45)
     en_billetera = uno(f"SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE id = '{txr}'") if txr else "0"
     estado_rev = uno(f"SELECT estado FROM nucleo_financiero.reverso_transaccion WHERE transaccion_reverso_id = '{txr}'") if txr else None
     B.linea(f"  reverso {estado_rev}; transaccion espejo en la billetera = {en_billetera}")
@@ -914,13 +938,37 @@ def reversa_del_aporte(prep: dict) -> None:
     # transaccion reversada), asi que contar por origen_id a secas cuenta tambien el contra-asiento (EJEC8, TEST_BUG del guion).
     original = uno(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE origen_id = '{tx}' AND origen_tipo = 'PAGO' "
                    f"AND glosa LIKE 'Aporte cobrado,%'")
-    espejo = all(d == h for _, _, _, d, h in nuevos) and len(nuevos) >= 1
+    # R8-22 b: no alcanza con que el asiento nuevo cuadre. Tiene que ser el ESPEJO EXACTO del original: un solo
+    # contra-asiento, mismas cuentas y moneda, y el debe de uno es el haber del otro (neto 0 por cuenta).
+    espejo, detalle_espejo = espejo_exacto(tx)
+    B.linea(f"  espejo exacto del asiento original: {detalle_espejo}")
     firma = (f"solicitar {sol.estado}; misma persona {misma.estado} {misma.get('codigo')}; otra persona {aut.estado}; otra vez {otra.estado} "
-             f"{otra.get('codigo')}; reverso={estado_rev}; espejo en billetera={en_billetera}; contra-asientos en el mayor={len(nuevos)}")
+             f"{otra.get('codigo')}; reverso={estado_rev}; espejo en billetera={en_billetera}; contra-asientos en el mayor={len(nuevos)}; "
+             f"espejo exacto={espejo}")
     ok = sol.estado in (200, 201, 202) and misma.estado == 422 and aut.estado in (200, 201) and otra.estado == 422 and espejo and original == "1"
     B.veredicto("Reversa", "PASS" if ok else "FAIL",
                 f"{firma}; el asiento original sigue ({original})" + ("" if nuevos else
                 "; B7: reverso EJECUTADO en la billetera SIN contra-asiento en el mayor"), firma)
+    cuota_tras_reversa(tx, txr)
+
+
+def cuota_tras_reversa(tx: str, txr) -> None:
+    """P-22 (Pablo, 2026-12-02): la cuota PAGADA cuyo aporte se reversa vuelve a PENDIENTE (EN_MORA si ya vencio).
+    aportes lo hace al consumir nucleo_financiero.transaccion_reversada; se espera por condicion (Kafka)."""
+    oid = uno(f"SELECT origen_id FROM nucleo_financiero.transaccion_billetera WHERE id = '{tx}' AND origen_tipo = 'OBLIGACION_APORTE'")
+    if not oid:
+        B.veredicto("P-22·cuota", "FAIL", f"la transaccion reversada {tx} no es de una obligacion de aportes", "sin obligacion")
+        return
+    estado = esperar(f"SELECT estado FROM aportes.obligacion_aporte WHERE id = '{oid}'",
+                     lambda v: v in ("PENDIENTE", "EN_MORA"), 60)
+    reversados = uno(f"""SELECT count(*) FROM aportes.historial_estado_pago h JOIN aportes.pago p ON p.id = h.pago_id
+                          WHERE p.obligacion_id = '{oid}' AND h.estado_nuevo = 'REVERSADO'""")
+    pagado = uno(f"SELECT monto_pagado FROM aportes.obligacion_aporte WHERE id = '{oid}'")
+    marca = uno("SELECT count(*) FROM aportes.evento_consumido WHERE consumidor = 'aportes.transacciones-reversadas.original'")
+    firma = f"cuota={estado}; pagos REVERSADO={reversados}; monto_pagado={pagado}; marcas por original={marca}"
+    B.linea(f"  P-22: {firma}")
+    ok = estado in ("PENDIENTE", "EN_MORA") and reversados == "1" and Decimal(pagado or "0") == 0
+    B.veredicto("P-22·cuota", "PASS" if ok else "FAIL", firma, firma)
 
 class Detener(Exception):
     """Un paso del que dependen los siguientes no cerro: el resto queda BLOCKED con esta causa."""
@@ -1027,10 +1075,36 @@ def paso7_periodo2(prep: dict) -> None:
                 f"[CONTRA DOBLE solo del reloj: calendario corrido entero]")
 
 
+def rotulo_del_cobro(prep: dict) -> None:
+    """B-58: cada aportes.aporte_cobrado del grupo lleva grupoNombre y periodoNumero, y son los de grupos (nombre del grupo
+    y numero del periodo de la obligacion cobrada). Se lee el evento real del outbox de aportes; el cruce con grupos es del
+    guion (verificacion), no del servicio."""
+    B.linea("\n## B-58 · rotulo del periodo en aporte_cobrado")
+    gid = CTX["grupo"]
+    filas = sql(f"""SELECT p.numero, count(*),
+                           count(*) FILTER (WHERE e.payload->>'grupoNombre' = g.nombre
+                                              AND (e.payload->>'periodoNumero')::int = p.numero),
+                           count(*) FILTER (WHERE e.payload ? 'grupoNombre')
+                      FROM aportes.evento_dominio e
+                      JOIN aportes.obligacion_aporte o ON o.id = e.agregado_id
+                      JOIN grupos.periodo p ON p.id = o.periodo_id
+                      JOIN grupos.grupo g ON g.id = p.grupo_id
+                     WHERE e.tipo = 'aportes.aporte_cobrado' AND o.grupo_id = '{gid}'
+                     GROUP BY p.numero ORDER BY p.numero""")
+    for f in filas:
+        B.linea(f"  periodo {f[0]}: {f[1]} avisos de cobro, {f[2]} con el rotulo de grupos, {f[3]} con grupoNombre")
+    periodos = [int(f[0]) for f in filas]
+    total = sum(int(f[1]) for f in filas)
+    coinciden = sum(int(f[2]) for f in filas)
+    firma = f"periodos {periodos}: {coinciden}/{total} avisos de cobro con grupoNombre y periodoNumero de grupos"
+    ok = total > 0 and coinciden == total and {1, 2} <= set(periodos)
+    B.veredicto("B-58·rotulo", "PASS" if ok else "FAIL", firma, firma)
+
+
 PASOS = [("P1", paso1_alta_y_kyc), ("P2", paso2_organizador_y_grupo), ("P3", paso3_participantes), ("P4a", paso4_inicio),
          ("P5", paso5_aportes), ("P4b", paso4b_sorteo), ("P6", paso6_entrega_y_desembolso),
          ("Cuadre", cuadre_final), ("P7", paso7_periodo2), ("Traza", traza_de_punta_a_punta),
-         ("Traza·id invalido", traza_invalida), ("Reversa", reversa_del_aporte)]
+         ("Traza·id invalido", traza_invalida), ("Reversa", reversa_del_aporte), ("B-58", rotulo_del_cobro)]
 
 # Los veredictos que HOY no son PASS, con el defecto que los explica. El guion sale 0 si todo coincide con esto y != 0 si algo
 # cambia (una regresion, o un defecto corregido: en ese caso se actualiza esta lista y el REPORTE).

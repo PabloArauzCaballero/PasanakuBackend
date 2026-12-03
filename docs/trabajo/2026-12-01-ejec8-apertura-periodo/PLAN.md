@@ -194,3 +194,163 @@ memoria) sus periodos `ABIERTO` con la fecha cumplida en grupos en curso, y le p
 | H7.S1.M9 | (decisión de la orquestadora 04:05) Endpoint mínimo `GET /aportes/periodos/{id}/cuotas` solo `SERVICIO_GRUPOS` + BOLA + versión menor del contrato; catálogos regenerados con su generador (incluye el de `apps/backoffice`, autorizado) | 200 para grupos; 403 para cualquier otro; `IdentidadDeServicioWebTest` intacto | `:servicios:aportes:webTest` + `ci_pasos.sh` | HECHO (`evidencia/h7-dirigidos-endpoint.txt`: web 27, conteo con svc_aportes, cliente, reconciliación) |
 | H7.S1.M10 | Preexistente de la integración (autorizado): `AportesController` ≤ 300 líneas y `CU21ObligacionesDelParticipanteTest` partido por responsabilidad, sin cambiar comportamiento; spotless en los 7 archivos de `aportes` | `testBarrido` y `spotlessJavaCheck` de `aportes` en verde; mismas pruebas y mismos nombres | `:servicios:aportes:check` | HECHO (`AportesController` 257 líneas + `RutasDeObligacionesDelParticipante`; prueba partida 5+6 = 11 casos con los mismos nombres; barrido y spotless de `aportes` en verde) |
 | H7.S1.M8 | Reporte, push y aviso | rama publicada | `git ls-remote` | HECHO (`git ls-remote` → 9d674359) |
+
+## H8 — Cuarta pasada de REV-8 (R8-20, R8-21, R8-22) y B-58
+
+Pedido de la orquestadora (2026-12-02, tras integrar `98cced6a` en `claude/nice-mayer-29szbv` @ `f172dcdc`).
+Merge de la integración hecho al abrir (`f172dcdc`, sin conflictos).
+
+**CA:** Dado un periodo ABIERTO con menos cuotas que cupos ocupados, cuando corre la reconciliación, entonces `grupos` lo
+re-avisa y las cuotas faltantes nacen una sola vez; dado un periodo ya confirmado con todas sus cuotas, la vuelta siguiente
+NO vuelve a preguntar por él (salvo que cambie la cantidad de cupos ocupados). Dado un cobro de aporte, cuando `aportes`
+publica `aporte_cobrado`, entonces el evento trae `grupoNombre` y `periodoNumero` (campos sumados, compatibles). El guion
+exige que la reversa sea el espejo exacto del asiento original.
+**DoD:** dirigidos rojo→verde; `ci_pasos.sh` «FALLOS: ninguno»; regresión grupos/aportes `--rerun-tasks`; recorrido real;
+deriva del esquema en verde (columnas nuevas).
+**Estado:** A MEDIAS (detenido por pedido de la cuenta, 2026-12-02)
+
+**Decisiones de diseño (H8):**
+- R8-20: la respuesta de `aportes` se compara con los cupos `OCUPADO` con titular que `grupos` conoce (los mismos que viajan
+  en `periodo_abierto`); `generadas < esperados` → re-aviso (idempotente por la unicidad periodo + cupo, genera solo las que
+  faltan). La regla de negocio para un cupo que entra a mitad de periodo no está escrita: con esto ese cupo recibe la cuota
+  del periodo en curso en la vuelta siguiente — se registra como ambigüedad `DECISION_REQUIRED` (Pablo), no se adivina más.
+- R8-21: marca local durable en `grupos.periodo` (`cuotas_confirmadas SMALLINT NULL`, `cuotas_confirmadas_en TIMESTAMPTZ NULL`,
+  por `COLUMNAS_AGREGADAS` del generador). La vuelta solo pregunta por periodos sin marca o cuya marca difiere de los cupos
+  ocupados actuales; régimen estable = cero llamadas. La vuelta se mide (temporizador) y corta ordenadamente antes del
+  plazo, dejando el resto para la siguiente en vez de fallar.
+- B-58: `aportes` no guarda el nombre del grupo ni el número del periodo. Se suman (opcionales) a la respuesta de
+  `GET /grupos/obligaciones/admisibilidad` que `aportes` ya consulta antes de todo cobro, y viajan a `aporte_cobrado`.
+  D-5: el destinatario ya se publica como `usuarioId` (titular verificado, AP-CU21-06) — se declara, no se duplica.
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | Esquema: `cuotas_confirmadas` y `cuotas_confirmadas_en` en `grupos.periodo` (puml + generador) | columnas en `sql/` y en la base; deriva en verde | `python3 scripts/generar_ddl.py` + aplicar dos veces + deriva | HECHO (`evidencia/h8-esquema-x2.txt`: HEAD→nueva ×2 exit 0, deriva «ninguna» 26 tablas, jOOQ con las 2 columnas) |
+| H8.S1.M2 | R8-20: cliente devuelve `generadas`; reconciliación compara con cupos esperados y re-avisa la cobertura parcial | 1 cuota / 3 cupos → re-aviso → 3 | `:servicios:grupos:integrationTest --tests '*CU21ReconciliacionDeCuotasTest*'` (rojo→verde) | HECHO (`evidencia/h8-dirigidos-grupos.txt`: CU21Reconciliacion 7/7 con «1 cuota para tres cupos → re-aviso»; rojo = hallazgo del revisor `v4-r8-18-hueco-intento1-cobertura-parcial.txt`, la prueba nueva no se corrió contra el código viejo porque cambió el puerto) |
+| H8.S1.M3 | R8-21: marca de reconciliado, candidatos solo sin marca o con marca desactualizada, vuelta medida y acotada por plazo | 2.ª vuelta = 0 consultas; cupo nuevo → vuelve a preguntar | mismo test + `ReconciliacionDeCuotasDePeriodosTest` | HECHO (mismo archivo: «confirmado no se vuelve a preguntar» + «plazo agotado corta ordenado»; disparador 4/4 ×3 tras el arreglo del gauge NaN) |
+| H8.S2.M1 | R8-22: el guion espera la reversa por `origen_id = tx AND glosa LIKE 'Reversa:%'` y exige neto 0 por cuenta | chequeo falla con un asiento no espejo | recorrido real | HECHO (corrido en el stack real en H9.S2.M3: `evidencia/h9-recorrido.txt` «espejo exacto del asiento original: … 2.1.01 BOB neto 0.00, 2.1.02 BOB neto 0.00; ESPEJO», Reversa PASS) |
+| H8.S3.M1 | B-58 grupos: `AdmisibilidadDePago` suma `grupoNombre` y `periodoNumero` (opcionales, versión menor) solo al titular | titular los recibe; ajeno no | `:servicios:grupos:*Test --tests '*Admisibilidad*'` | HECHO (`evidencia/h8-dirigidos-grupos.txt`: `CU21RotuloDelPeriodoTest` 3/3 — titular, periodo ajeno y no titular; contrato grupos 1.1.0) |
+| H8.S3.M2 | B-58 aportes: `aporte_cobrado` suma `grupoNombre` y `periodoNumero`; pacto v2 compatible | evento con los dos campos; consumidor previo sigue leyendo | `CU21EventoDeAporteTest` + `ConsumidorDeAportesKafkaTest` (nucleo) | HECHO (`evidencia/h8-dirigidos-aportes.txt`: `CU21EventoDeAporteTest` 6/6 con rotulo y sin rotulo (v1), cliente 11/11, web 35/35; consumidor de núcleo 4/4 leyendo el ejemplo v2) |
+| H8.S4.M1 | CI + regresión + recorrido + reporte + push + aviso | «FALLOS: ninguno»; `--rerun-tasks` verde; recorrido rc=0 | salidas pegadas | HECHO (nube 2026-12-02: regresión `h9-regresion-2.txt` BUILD SUCCESSFUL; `h9-ci-pasos.txt` «FALLOS: ninguno»; recorrido rc=0 `h9-recorrido.txt` con Reversa espejo exacto y B-58·rotulo PASS; escenario `h8-escenario-cobertura-parcial.txt` exit=0: 2 de 3 → re-aviso → 3 cuotas, confirmadas=3, vueltas siguientes 0 consultas; aviso = mensaje de cierre con SHA) |
+
+## H9 — P-22: la cuota PAGADA cuyo aporte se reversa (CU-14) vuelve a PENDIENTE / EN_MORA
+
+Pedido de la orquestadora (2026-12-02, reanudación EJEC-8). Decisión vinculante de Pablo P-22 (REPORTE de
+`claude/nice-mayer-29szbv`, «Decisiones de Pablo del 2026-12-02»): la cuota **vuelve a PENDIENTE**, o a **EN_MORA** si ya venció.
+
+**Descubrimiento (hechos con ruta):**
+- La cuota es `aportes.obligacion_aporte` (servicio `aportes`). La reversa es de `nucleo-financiero`
+  (`CU14ReversarTransaccion.java:281-305`): escribe billetera + contra-asiento del mayor (B-47) y publica por outbox
+  `nucleo_financiero.transaccion_reversada` con `origenTipo`, `origenId` (= la obligación, para un aporte), `monto`, `moneda`
+  y `asientoContraId` (campos sumados por EJEC-7 justamente para que `aportes` converja sin leer su base).
+- `aportes` no consume ese evento (git grep vacío). El contra-asiento del mayor ya lo hace `nucleo` en la misma tx de la
+  reversa: `aportes` NO escribe asientos (no es dueño del mayor); 91.1.3 queda cubierta en el productor.
+- Patrón existente a copiar: `CU21CompensarAporte` + `ConsumidorDeAportesNoAplicadosKafka` (misma transición
+  PAGADO→PENDIENTE/EN_MORA vía `SaldoDeLaObligacion.estadoSegunSaldo`, `pagos.reversar` con precondición en la escritura
+  y `uq_historial_estado_pago_salida`, candado de la obligación, `evento_consumido` en la misma tx, auditoría, outbox).
+- El evento NO trae `pagoId` (la clave del libro `aporte-cobrado:<pagoId>` vive en `nucleo`). Agregarlo es tocar `nucleo`
+  (fuera del lote). Se resuelve en `aportes` con lo que el contrato da (obligación + importe + moneda).
+
+**Ambigüedad registrada (a confirmar con Pablo / REV-8):** A9-1. Si la obligación tiene **varios pagos vigentes del mismo
+importe**, el evento no dice cuál se reversó. Supuesto: se marca `REVERSADO` el más reciente (orden determinista
+`fecha_hora_acreditacion DESC, id DESC`). El estado y el saldo de la cuota quedan iguales con cualquiera de ellos; lo que
+cambia es qué pago queda disponible para un reembolso CU-19 posterior. Arreglo de fondo: `pagoId` aditivo en
+`transaccion_reversada` (lote de `nucleo-financiero`).
+
+**CA:** Dado un aporte PAGADO cuya transacción de billetera se reversa por CU-14, cuando `aportes` consume
+`transaccion_reversada`, entonces el pago queda `REVERSADO` y la cuota vuelve a `PENDIENTE` (o `EN_MORA` si su fin de gracia
+ya pasó), una sola vez aunque el evento llegue repetido o con otro id; un evento de otro origen no toca nada; un evento
+incoherente (importe/moneda que no corresponde a ningún pago vigente) no cambia nada y queda visible.
+**DoD:** dirigidos `:servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` verde contra Postgres real con
+`svc_aportes`; consumidor + pacto; regresión `aportes` `--rerun-tasks`; `ci_pasos.sh`; recorrido real (o NO COMPROBADO con
+el error literal).
+**Estado:** HECHO a nivel de microtareas (6/6, nube 2026-12-02); pendiente la revisión independiente de REV-8 (no autoaprobado)
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H9.S1.M1 | Caso de uso `CU14RevertirAporte` (aportes): ubica el pago, lo reversa con precondición en la escritura, recalcula el estado con `estadoSegunSaldo`, idempotente por evento y por transacción original y auditoría (sin evento nuevo: no hay consumidor que lo pida; ver riesgos) | correcto (PENDIENTE), límite (repetido, otro evento misma original, justo al vencimiento → PENDIENTE, vencida → EN_MORA, dos pagos), inválido (otro origen, importe sin pago, moneda distinta, con reembolso) | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` | HECHO (nube 2026-12-02, `evidencia/h9-dirigidos-nube-1.txt` 8/8 + 7/7; re-corrido tras H9.S1.M3 en `evidencia/h9-dirigidos-nube-2.txt` 8/8 + 8/8) |
+| H9.S1.M2 | Borde Kafka `ConsumidorDeTransaccionesReversadasKafka` + pacto `nucleo-financiero-aportes-transaccion-reversada.json` | lee el ejemplo del pacto; sin cabecera/campo → rechaza | `./gradlew :servicios:aportes:test --tests '*ConsumidorDeTransaccionesReversadas*'` | HECHO (mismo archivo: 3/3) |
+| H9.S1.M3 | Precondición en el UPDATE de la cuota (pedido EJEC-8 nube): `revertirPagoSiSigue` con `version` esperada y `monto_pagado >= monto` en el WHERE; si no afecta 1 fila, se aborta la tx (el pago tampoco queda REVERSADO) | UPDATE con 0 filas → excepción y rollback; caminos existentes sin cambio | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` con caso nuevo «versión cambiada → nada cambia» | HECHO (rojo con el CU14 de HEAD `evidencia/h9-m3-rojo.txt`: «Expecting code to raise a throwable», 8 tests/1 failed; verde `evidencia/h9-dirigidos-nube-2.txt`: 8/8 + 8/8 + consumidor 3/3) |
+| H9.S2.M1 | Regresión `aportes` + `grupos` `--rerun-tasks` (incluye `integrationTest` y `check`) | BUILD SUCCESSFUL | `./gradlew --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:aportes:integrationTest :servicios:aportes:check` | HECHO (1.ª corrida `evidencia/h9-regresion-1.txt` FAIL: `testBarrido` tamaño de archivo, `ObligacionRepositorio.java` 305 líneas por H9.S1.M3 → PRODUCT_BUG propio, método movido a `ReversaDePagoRepositorio`; 2.ª corrida `evidencia/h9-regresion-2.txt` BUILD SUCCESSFUL, aportes 213+95+4+121, grupos 368+132+2+184, 0 fallos) |
+| H9.S2.M2 | Réplica `ci_pasos.sh` | «FALLOS: ninguno» | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | HECHO (1.ª corrida FAIL `6b verificar_seguridad`: `CU14ReversaDeAporteTest.java:55 — SQL concatenado` (TEST_BUG, spotless partió el literal) → bloque de texto; dirigidos re-corridos `h9-dirigidos-nube-3.txt` 8/8+8/8+3/3; 2.ª corrida `h9-ci-pasos.txt` «FALLOS: ninguno») |
+| H9.S2.M3 | Recorrido del ciclo en el stack real (incluye Reversa espejo exacto H8.S2.M1 y la cuota que vuelve a PENDIENTE) | recorrido rc=0 con Reversa PASS | `bash despliegue/ensayos/ciclo_central_stack.sh` + `python3 scripts/ciclo_central_recorrido.py` | HECHO (nube: stack 16/16 + nginx 200 `h9-stack-arranque.txt`; recorrido rc=0 `h9-recorrido.txt`: Reversa PASS espejo exacto, **P-22·cuota PASS** cuota=PENDIENTE, 1 pago REVERSADO, monto_pagado 0.00; re-entrega real por Kafka DUPLICADO / YA_REVERTIDO sin cambios `h9-stack-idempotencia.txt`) |
+
+## H10 — Quinta pasada de REV-8 (`origin/claude/mvp-rev8-apertura-periodo`, INFORME FAIL: R8-23, R8-24 Media; R8-25, R8-26 Baja)
+
+Relevo c de EJEC-8, sesión de nube 2026-12-02, sin interlocutor. Lote: solo `servicios/aportes` (+ su contrato y `sql/` de
+aportes si hiciera falta; no hizo falta tocar esquema).
+
+**Descubrimiento (hechos con ruta):**
+- CU-19 `solicitar` toma un advisory lock (pago+clave) y lee el estado del pago sin el candado de la obligación
+  (`CU19ReembolsarPago.java:105-119`); el INSERT de `reembolso` no tiene precondición (`PagoRepositorio.solicitarReembolso`).
+  `aprobar` ejecuta el reembolso (`ejecutarReembolso`) antes de bloquear la obligación y no vuelve a mirar el pago (`:188-199`).
+- CU-14 escribe la marca por transacción original antes de decidir (`CU14RevertirAporte.java:114`) y, si no aplica
+  (`OBLIGACION_INEXISTENTE`, `SIN_PAGO_QUE_COINCIDA`, `NO_REVERTIBLE`), solo queda un `WARN` en el consumidor
+  (`ConsumidorDeTransaccionesReversadasKafka.java:60-66`).
+- `comun.bitacora_evento` es append-only, encadenada por hash, con índices por `entidad`, `entidad_id` y `accion`
+  (`sql/30_indices/09_auditoria_reportes.sql:7-14`), y `accion` admite `RECHAZO` (`bitacora_evento.sql:30`). Sirve de rastro
+  durable y consultable sin tocar esquema. `aportes` ya tiene Micrometer (`build.gradle.kts:72`).
+
+**Decisión técnica (registrada):** R8-24 se registra en la bitácora (`entidad='transaccion_reversada'`,
+`entidad_id=transaccionOriginalId`, `accion='RECHAZO'`, `valor_nuevo` con `resultado`, `obligacionId`, `pagoId`, `eventoId`,
+`requiereRevision:true`), una sola vez por original (marca `aportes.transacciones-reversadas.no-aplicada`), sin importes ni
+datos de personas; más el contador `aportes.reversas{resultado}`. La marca por original pasa a escribirse **solo cuando la
+reversa se aplica**; la comprobación previa es de lectura bajo el candado de la obligación. Así un reverso no aplicado se puede
+reprocesar cuando operaciones destrabe la causa (p. ej., rechazar el reembolso).
+
+**CA:** Dado un pago ACREDITADO, cuando un reembolso CU-19 y una reversa CU-14 compiten, entonces gana exactamente uno: o el
+reembolso queda SOLICITADO y la reversa no se aplica (y queda registrada), o el pago queda REVERSADO y el reembolso se rechaza
+con AP-CU19-01; ninguna aprobación ejecuta un reembolso sobre un pago REVERSADO. Dado un reverso que no se aplica, entonces
+queda una fila consultable en la bitácora y nada más cambia; el mismo mensaje dos veces deja una sola fila.
+**DoD:** dirigidos `:servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*' --tests '*CU19*'` verdes contra
+Postgres real con `svc_aportes`; test de carrera real (dos transacciones, latches) rojo antes / verde después; regresión
+`aportes` `--rerun-tasks`; `ci_pasos.sh` «FALLOS: ninguno».
+**Estado:** HECHO a nivel de microtareas (7/7, nube 2026-12-02); pendiente la revisión independiente de REV-8 (no autoaprobado)
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H10.S1.M1 | Test de carrera R8-23 (dos transacciones con latches, en los dos órdenes) — rojo contra el código actual | el test falla en HEAD reproduciendo el reembolso sobre pago REVERSADO | `./gradlew :servicios:aportes:integrationTest --tests '*CU19CarreraConReversa*'` → FAIL en HEAD | HECHO (rojo en HEAD `evidencia/h10-r8-23-rojo.txt`: solicitudPrimero «expected NO_REVERTIBLE but was REVERTIDO», reversaPrimero y aprobarSobrePagoReversado «Expecting code to raise a throwable»; 3 tests/3 failed. Corridas descartadas: Docker Hub 429 y base reusada → DATA, ver REPORTE) |
+| H10.S1.M2 | CU-19 `solicitar` bajo el candado de la obligación + INSERT con precondición del estado del pago; `aprobar` bloquea la obligación antes de ejecutar y el INSERT de ejecución exige pago vigente | carrera: solo uno gana en los dos órdenes; caminos CU-19 existentes sin cambio | mismo comando + `--tests '*CU19*'` → verde | HECHO (`evidencia/h10-r8-23-verde.txt`: BUILD SUCCESSFUL; CU19CarreraConReversa 3/3, CU19* + CU14ReversaDeAporte* + AppendOnly + CU21Compensa* 68 tests, 0 fallos) |
+| H10.S2.M1 | CU-14: marca por original solo al aplicar; no aplicada → fila en bitácora (una por original) + contador | correcto (REVERTIDO deja marca), límite (mismo mensaje ×2 → 1 fila; otro evento misma original no aplicada → 1 fila; reproceso tras destrabar → REVERTIDO), inválido (SIN_PAGO, NO_REVERTIBLE, OBLIGACION_INEXISTENTE → fila y nada más) | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaDeAporte*'` → verde | HECHO (`evidencia/h10-r8-24-dirigidos.txt`: BUILD SUCCESSFUL; CU14ReversaNoAplicada 6/6, CU14* + CU19* + CU21Compensa* + consumidor sin fallos. 1.ª corrida: TEST_BUG del doble de datos, faltaba `ejecutado_por`) |
+| H10.S3.M1 | R8-25 (Baja): emitir `aportes.aporte_revertido` por outbox en la reversa aplicada (sin consumidor; si avisa o recarga es DECISION_REQUIRED de Pablo) | REVERTIDO deja 1 fila en outbox; no aplicada, 0 | `--tests '*CU14ReversaDeAporte*'` → verde | HECHO (`evidencia/h10-r8-25-dirigidos.txt`: BUILD SUCCESSFUL, CU14* 22 + CU19Carrera 3, 0 fallos; `aplicadaNoDejaFila` y `reprocesoTrasDestrabar` exigen 1 `aporte_revertido`, `sinPagoDejaFila` 0) |
+| H10.S3.M2 | R8-26 (Baja): el productor verifica también el pacto `aportes-notificaciones-aporte-cobrado.json`. **Plan corregido**: el pacto se trae byte a byte desde EJEC-12 (`b58cccfc5`, `cmp` idéntico) en vez de descartarlo | el cobro con rótulo publica todo lo que notificaciones exige y el rótulo v2 bien tipado | `./gradlew :servicios:aportes:integrationTest --tests '*CU21EventoDeAporte*'` | HECHO (`evidencia/h10-r8-26-pacto.txt`: BUILD SUCCESSFUL, CU21EventoDeAporteTest 7/7 con `cumpleElPactoConNotificaciones`) |
+| H10.S4.M1 | Regresión `aportes` `--rerun-tasks` (test, integrationTest, webTest, testBarrido, check) | BUILD SUCCESSFUL | `./gradlew --continue --rerun-tasks :servicios:aportes:check :servicios:aportes:integrationTest` | HECHO (1.ª corrida `evidencia/h10-regresion-aportes-1.txt` FAIL: barrido `CU19ReembolsarPago.java` 314 y `PagoRepositorio.java` 301 líneas + `spotlessJavaCheck` → PRODUCT_BUG propio: regla a `dominio/PagoReembolsable`, comentarios compactados, `spotlessApply`; 2.ª corrida `evidencia/h10-regresion-aportes-2.txt` BUILD SUCCESSFUL: test 95, integrationTest 223, webTest 121, testBarrido 4, 0 fallos) |
+| H10.S4.M2 | Réplica `ci_pasos.sh` | «FALLOS: ninguno» | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | HECHO (1.ª corrida `evidencia/h10-ci-pasos-1.txt` FAIL `6d verificar_criterios`: prueba CU-19 sin prefijo admitido → TEST_BUG de convención, renombrada a «rechaza · …» (misma aserción; `CU19CarreraConReversa` re-corrido BUILD SUCCESSFUL); 2.ª corrida `evidencia/h10-ci-pasos-2.txt` «FALLOS: ninguno») |
+
+## H11 — Sexta pasada de REV-8 (INFORME FAIL solo por R8-27 Media; R8-28 Baja)
+
+Relevo d de EJEC-8, sesión de nube 2026-12-02, sin interlocutor. Lote: solo `servicios/aportes` (+ contrato y `sql/` de
+aportes si hiciera falta). INFORME: `origin/claude/mvp-rev8-apertura-periodo:docs/trabajo/2026-12-02-rev8-aportes/INFORME.md`.
+
+**Descubrimiento (hechos con ruta):**
+- CU-14 decide NO_REVERTIBLE si `reembolsadoDe` no es cero (`CU14RevertirAporte.java:145-148`), y `reembolsadoDe` cuenta todo
+  lo que no está RECHAZADO, SOLICITADO incluido (`PagoRepositorio.java:162-171`). En ese caso el pago sigue ACREDITADO aunque
+  la plata ya volvió a la billetera en `nucleo`.
+- `aprobar` (`CU19ReembolsarPago.java:188-199`) toma el candado de la obligación y `ejecutarReembolso` exige solo reembolso
+  SOLICITADO + pago ACREDITADO/CONCILIADO: nada mira la reversa no aplicada → ataque A3 de REV-8 ejecuta el reembolso.
+- `historial_estado_reembolso.ejecutado_por` es NOT NULL con FK a `usuario` (`sql/10_tablas/03_aportes_pagos_qr/
+  historial_estado_reembolso.sql:11`): el sistema no puede rechazar un reembolso solo sin un usuario → la variante «la reversa
+  aplicada rechaza el reembolso pendiente» exigiría esquema nuevo. `aportes.evento_consumido` es de `aportes`, INSERT-only para
+  `svc_aportes` (`sql/00_base/03_permisos.sql:220`).
+- Límite de 300 líneas por archivo (`BarridoTest`): `CU19ReembolsarPago.java` 299, `PagoRepositorio.java` 297.
+
+**Decisión técnica (registrada):** se mantiene la decisión vigente «un pago con reembolso solicitado no se revierte solo»
+(tests `conReembolso`, `solicitudPrimero`, `reprocesoTrasDestrabar` sin cambio) y la defensa va en `aprobar`, segunda opción del
+INFORME: cuando CU-14 queda NO_REVERTIBLE escribe, en la misma transacción y bajo el candado de la obligación, una marca durable
+del **pago** en `aportes.evento_consumido` (`id_evento = pagoId`, consumidor `aportes.transacciones-reversadas.pago-no-aplicado`,
+append-only). La escritura de ejecución del reembolso exige `NOT EXISTS` de esa marca (precondición en la escritura, 96.3.2).
+Sin esquema nuevo. Ambigüedad: si el negocio prefiere que SOLICITADO no bloquee la reversa — confirmar con Pablo.
+
+**CA:** Dado un pago con un reembolso SOLICITADO, cuando llega la reversa de su transacción y queda NO_REVERTIBLE, entonces la
+aprobación posterior se rechaza con AP-CU19-01, no escribe historial EJECUTADO, no emite `reembolso_ejecutado` y no baja lo
+pagado de la cuota. Los ataques A1, A2, A4 y los dirigidos CU-14/CU-19 siguen verdes.
+**DoD:** test A3 rojo en HEAD / verde después; `--tests '*CU14*' --tests '*CU19*'`; regresión `aportes` `--rerun-tasks`;
+`ci_pasos.sh` «FALLOS: ninguno».
+**Estado:** HECHO a nivel de microtareas (5/5, nube 2026-12-02); pendiente la revisión independiente de REV-8 (no autoaprobado)
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H11.S1.M1 | Test A3 (secuencial) + A1/A2/A4 de REV-8 como tests del producto (`CU14ReversaConReembolsoSolicitadoTest`) — rojo en HEAD | A3 falla mostrando el reembolso ejecutado | `./gradlew :servicios:aportes:integrationTest --tests '*CU14ReversaConReembolsoSolicitado*'` → FAIL solo A3 | HECHO (`evidencia/h11-r8-27-rojo.txt` en HEAD `8d185b3cb`: 6 tests, 2 failed — A3 y «segundo reembolso» «Expecting code to raise a throwable»; A1, A2, A4 y el control de otro pago verdes) |
+| H11.S1.M2 | Marca por pago en NO_REVERTIBLE + `NOT EXISTS` en `ejecutarReembolso` + mensaje AP-CU19-01 | A3 verde (límite: reproceso tras destrabar; inválido: aprobar tras NO_REVERTIBLE) | mismo comando + `--tests '*CU14*' --tests '*CU19*'` → verde | HECHO (`evidencia/h11-r8-27-verde.txt`: BUILD SUCCESSFUL; CU14* + CU19* 61 tests, 0 fallos; `CU14ReversaConReembolsoSolicitadoTest` 6/6) |
+| H11.S2.M1 | R8-28 (Baja): declarar el destrabe como manual en el javadoc de CU-14 y el REPORTE (sin herramienta nueva) | comentario y reporte dicen que no hay reproceso automático | `grep -n "manual" CU14RevertirAporte.java` | HECHO (`evidencia/h11-r8-28-grep.txt`: `CU14RevertirAporte.java:135` «R8-28 · el destrabe es MANUAL: no hay caso de uso de reproceso»; declarado en el REPORTE) |
+| H11.S3.M1 | Regresión `aportes` `--rerun-tasks` | BUILD SUCCESSFUL | `./gradlew --continue --rerun-tasks :servicios:aportes:check :servicios:aportes:integrationTest` | HECHO (`evidencia/h11-regresion-aportes.txt`: BUILD SUCCESSFUL; test 95, integrationTest 229, webTest 121, testBarrido 4, 0 fallos) |
+| H11.S3.M2 | Réplica `ci_pasos.sh` | «FALLOS: ninguno» | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | HECHO (`evidencia/h11-ci-pasos.txt`: 15 pasos exit=0, «FALLOS: ninguno», árbol limpio) |

@@ -38,7 +38,8 @@ class CU83RolRealTest extends BaseDeNotificaciones {
 
     /** El trabajador que despacha la cola no es una persona: corre con el contexto de sistema. */
     private static ContextoSesion sistema() {
-        return ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
     }
 
     /** Un lote, en una transaccion propia, con el rol del servicio. */
