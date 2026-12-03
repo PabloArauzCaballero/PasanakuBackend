@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 class CU28Rev20ReversaTrasFondeoTest extends EscenarioDeDesembolso {
 
     @Test
-    @DisplayName("R20-01: tras fondeo y autorizacion, aportes informa faltante 500 (reversa) y CU-28 relee al dueño y no emite la orden")
+    @DisplayName("Rechaza emitir tras una reversa posterior al fondeo: aportes informa faltante 500, CU-28 relee al dueño y no nace la orden (R20-01, AP-CU28-23)")
     void noDesembolsaUnPeriodoQueYaNoEstaRecaudado() {
         Caso c = caso(true, true);
         Recaudo antes = aportesDoble.consultar(UUID.randomUUID()).orElseThrow();

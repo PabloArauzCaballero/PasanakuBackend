@@ -76,7 +76,7 @@
 | H2.S1.M1 | Invertir `CU28Rev20ReversaTrasFondeoTest` (traído de la rama de la revisora) y verlo ROJO | rojo con la causa esperada (nace la orden) | `:servicios:entregas:integrationTest --tests '*CU28Rev20*'` FAIL | HECHO (evidencia/h2s1m1-rojo.txt) |
 | H2.S1.M2 | Barrera en CU-28: relectura del recaudo fuera de la tx + AP-CU28-23/24 en `CondicionesDeEmision` | test invertido VERDE | mismo comando PASS | HECHO (evidencia/h2s1m2-verde.txt; CU28Test 10/10 sigue verde) |
 | H2.S1.M3 | Tres niveles del contrato (regla 65): correcto (recaudo completo emite), límite (faltante 0.01; periodo ajeno; recaudo con sobrante), inválido (aportes caído) | 7 casos PASS | `--tests '*CU28RecaudoVigenteTest*'` | HECHO (evidencia/h2s1m3-tres-niveles.txt, 7/7) |
-| H2.S1.M4 | Contrato entregas 2.12.0 (códigos aditivos) + CU-28 en la bóveda con criterios | gates 6b/6d exit 0 | `verificar_criterios.py`, contractTest entregas | TODO |
+| H2.S1.M4 | Contrato entregas 2.12.0 (códigos aditivos) + CU-28 en la bóveda con criterios | gates 6b/6d exit 0 | `verificar_criterios.py`, contractTest entregas | HECHO (evidencia/h2s1m4-contrato-y-gates.txt) |
 | H2.S2.M1 | aportes: CU-19 (reembolso) y compensación de núcleo bajan el recaudo que lee el dueño (lo que entregas consulta) | 2 casos PASS | `:servicios:aportes:integrationTest --tests '*RecaudoTrasReversa*'` | TODO |
 | H2.S3.M1 | R20-03: pacto y consumidor dicen que el productor existe | pacto válido, pruebas de pacto verdes | `contractTest` aportes + `PactosDeLaEntregaAutomaticaTest` | TODO |
 | H2.S3.M2 | R20-04 / R20-05 documentados como DECISION_REQUIRED con supuesto y dueño; decisión del REPORTE corregida | texto en REPORTE | revisión del diff del REPORTE | TODO |

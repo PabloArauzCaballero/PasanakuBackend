@@ -33,6 +33,12 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
    operativo suficiente en la cuenta de custodia.
 4. El monto está **retenido** ([[retencion_saldo]]): no se ordena un desembolso
    contra saldo que otra operación puede gastar mientras tanto.
+5. El período de la entrega **sigue recaudado según su dueño** (EJEC-20b, R20-01, reglas 98.4.2 y 91.3): justo
+   antes de emitir, fuera de toda transacción, CU-28 vuelve a preguntar `GET /aportes/periodos/{id}/recaudo`. El
+   fondeo es una foto: entre el fondeo y el desembolso una reversa (CU-14), un reembolso (CU-19) o la compensación de
+   núcleo (CU-21) pueden devolver cuotas a pendiente. Con faltante mayor que el pendiente del fondeo → `AP-CU28-23`;
+   sin respuesta de `aportes` (o con el recaudo de otro período) → `AP-CU28-24`. El reintento con la misma clave
+   devuelve la orden existente sin volver a preguntar.
 
 ## Flujo principal
 
@@ -124,6 +130,8 @@ export const ErroresCU28 = {
   RECHAZO_DEFINITIVO:     'AP-CU28-06',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU28-07',
   ENTREGA_RETENIDA_POR_MEDIDA: 'AP-CU28-08',
+  PERIODO_NO_RECAUDADO:   'AP-CU28-23',
+  RECAUDO_NO_CONFIRMADO:  'AP-CU28-24',
 } as const
 ```
 
@@ -137,6 +145,8 @@ export const ErroresCU28 = {
 | `RECHAZO_DEFINITIVO` | El proveedor rechazó por un motivo que no se reintenta |
 | `FILTRO_DE_LISTADO_INVALIDO` | La bandeja recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
 | `ENTREGA_RETENIDA_POR_MEDIDA` | El beneficiario tiene una medida vigente sobre su cuenta, o identidad no pudo confirmar que no la tenga: la entrega queda AUTORIZADA con su saldo retenido y se desembolsa al levantarse la medida ([[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]], D-11) |
+| `PERIODO_NO_RECAUDADO` | `aportes` informa HOY un faltante del período mayor que el pendiente del fondeo (una reversa, un reembolso o una compensación devolvió cuotas a pendiente después del fondeo): no sale la plata (R20-01) |
+| `RECAUDO_NO_CONFIRMADO` | `aportes` no respondió, o respondió el recaudo de otro período: denegar por omisión; reintentar con la misma clave |
 
 **Bandeja de desembolsos (backoffice carril A · H8).** `GET /desembolsos` (`listarDesembolsos`,
 `ENTREGA_EJECUTAR` o `AUDITORIA_LEER`) muestra por omisión las excepciones que esperan a una persona
@@ -367,6 +377,15 @@ Entonces se acredita y la incidencia de recupero se resuelve
 Dada una RETENIDA con monto en discusion sobre cuenta apta
 Cuando llega otra referencia
 Entonces la incidencia no manda «gestionar el recupero»
+
+Dada una entrega autorizada cuyo período aportes informa recaudado completo
+Cuando Tesorería emite la orden
+Entonces CU-28 le pregunta el recaudo a aportes justo antes
+Y la orden nace por el pozo
+
+Dada una entrega autorizada cuyo período aportes informa con sobrante
+Cuando Tesorería emite la orden
+Entonces la orden nace
 ```
 
 ## Ver también
