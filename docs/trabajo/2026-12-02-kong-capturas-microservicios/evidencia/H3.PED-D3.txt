@@ -1,0 +1,53 @@
+# PED-D3 (lote D) — plugin opentelemetry de Kong al Collector — 2026-12-03T04:55:14Z
+# Contrato pedido (sesiones/pedidos/D.md de claude/kong-d-observabilidad @ b75c09e3): spans a http://otel-collector:4318/v1/traces
+#   en aportaya-interna, service.name=kong, propagación W3C. Cambio: generar_gateway.py service.name gateway -> kong; test nuevo
+#   test_opentelemetry_al_collector_como_kong_con_w3c; kong.yml y kong.desplegado.yml regenerados.
+# API verificada contra el código del tag 3.9.1 (kong/plugins/opentelemetry/schema.lua: traces_endpoint, resource_attributes, propagation) —
+#   ver evidencia/H3.fuentes-kong-3.9.1.txt; el lote D verificó lo mismo en 3.9.3: https://raw.githubusercontent.com/Kong/kong/3.9.3/kong/plugins/opentelemetry/schema.lua
+$ python3 -I scripts/test_generar_gateway.py   (antes de regenerar: 1 falla = lo versionado desactualizado; después:)
+Ran 16 tests in 12.476s
+
+OK
+$ python3 scripts/generar_gateway.py --verificar
+exit=0
+$ kong config parse (las dos)
+parse successful
+parse successful
+
+## Runtime: Collector, Tempo y Loki con la config del LOTE D (git show origin/claude/kong-d-observabilidad:despliegue/observabilidad/{otel-collector,tempo,loki}.yml,
+##   imágenes de su compose: otel-collector-contrib 0.115.1, tempo 3.1.1, loki 3.7.10, vía mirror.gcr.io) en aportaya-interna.
+## Kong: aportaya/kong:test (CONFIG=kong.desplegado.yml) levantado con docker-compose.coolify.yml + override de la sesión con el puerto
+##   y KONG_TRACING_SAMPLING_RATE=1.0 (en TEST el compose fija 0.1). identidad = doble declarado (sin OTel): devuelve el traceparent recibido.
+--- correcto: GET /api/v1/permisos con token válido (sin traceparent del cliente)
+{"doble": "identidad", "camino": "/permisos", "traceparent": "00-129cc69fb61ea379db62e03477ab4b1a-d018bbf5e853042f-01"}
+HTTP 200
+--- límite: el cliente manda traceparent W3C sampled (trace id 4bf92f3577b34da6a3ce929d0e0e4736)
+{"doble": "identidad", "camino": "/permisos", "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-9a421f17f3ec7cfc-01"}
+HTTP 200
+trazas: 0
+--- Tempo: GET /api/traces/129cc69fb61ea379db62e03477ab4b1a (correcto)
+service.name=kong version=3.9.1 span=kong kind=SPAN_KIND_SERVER parent=- attrs=['http.client_ip', 'http.flavor', 'http.host', 'http.method', 'http.route', 'http.scheme', 'http.status_code', 'kong.request.id', 'net.peer.ip']
+--- Tempo: GET /api/traces/4bf92f3577b34da6a3ce929d0e0e4736 (límite: trace id del cliente conservado; parent = span del cliente 00f067aa0ba902b7)
+service.name=kong version=3.9.1 span=kong kind=SPAN_KIND_SERVER parent=00f067aa0ba902b7 attrs=['http.client_ip', 'http.flavor', 'http.host', 'http.method', 'http.route', 'http.scheme', 'http.status_code', 'kong.request.id', 'net.peer.ip']
+--- Tempo: TraceQL {resource.service.name="kong"}
+trazas: 2
+4bf92f3577b34da6a3ce929d0e0e4736 <root span not yet received> None
+129cc69fb61ea379db62e03477ab4b1a kong kong
+# La primera búsqueda TraceQL sin rango (inmediata) dio 0: el span tarda unos segundos en ser buscable; por ID ya estaba.
+--- inválido: Collector apagado (docker stop aportaya-otel-collector real)
+aportaya-otel-collector Exited (0) Less than a second ago
+200 200 200 200 200 
+log de Kong (error del exportador, sin datos del pedido):
+2026/12/03 04:54:51 [error] 1415#0: *1162 [lua] traces.lua:139: [otel] failed to send request: [cosocket] DNS resolution failed: dns server error: 3 name error. Tried: ["(short)otel-collector:(na) - cache-hit/stale","otel-collector:1 - cache-hit/dns server error: 3 name error","otel-collector:33 - cache-hit/dns server error: 3 name error","otel-collector:5 - cache-hit/dns server error: 3 name error"], context: ngx.timer
+2026/12/03 04:54:51 [warn] 1415#0: *1162 [kong] queue.lua:279 [opentelemetry plugin 9a289925-c208-5c43-bbb1-0a4a5d3af666] queue 9a289925-c208-5c43-bbb1-0a4a5d3af666:traces: handler could not process entries: failed to send request: [cosocket] DNS resolution failed: dns server error: 3 name error. Tried: ["(short)otel-collector:(na) - cache-hit/stale","otel-collector:1 - cache-hit/dns server error: 3 name error","otel-collector:33 - cache-hit/dns server error: 3 name error","otel-collector:5 - cache-hit/dns server error: 3 name error"], context: ngx.timer
+--- Collector de nuevo arriba:
+200
+aportaya-otel-collector Up 4 seconds
+
+## Hallazgo (privacidad, regla 90.2): el span de Kong trae http.client_ip y net.peer.ip. attributes/redaccion del Collector del lote D
+##   borra client.address, net.sock.peer.addr y network.peer.address, NO estas dos: la IP del cliente llega a Tempo. Pedido P-B9 al lote D.
+
+## No cubierto
+# - Traza Kong -> servicio real instrumentado (identidad real con OTel): el upstream fue un doble; la propagación se ve en el traceparent
+#   que recibió (mismo trace id, nuevo span id). Repetición con identidad real: comando de evidencia/H5.S2.M2.txt del lote D.
+# - Muestreo 0.1 de TEST: no se ejercitó (se usó 1.0).
