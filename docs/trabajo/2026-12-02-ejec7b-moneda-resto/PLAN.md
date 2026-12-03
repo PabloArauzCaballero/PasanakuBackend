@@ -187,3 +187,24 @@ semillas ×2 + humo; `ci_pasos.sh` 15/15; `git merge-tree --write-tree origin/cl
 | H6.S3.M2 | Regresión `--rerun-tasks` de los 7 servicios | 0 fallos | `evidencia/ejec7e-regresion.txt` | HECHO (BUILD SUCCESSFUL, 143 tareas ejecutadas, 0 failures/0 errors en las 33 suites) |
 | H6.S3.M3 | Esquema ×2 + semillas ×2 + humo; `ci_pasos.sh` 15/15 | exit 0 / «FALLOS: ninguno» | `evidencia/ejec7e-esquema.txt`, `evidencia/ejec7e-ci-pasos.txt` | HECHO (aplicar ×2 exit 0, 463 tablas; semillas 126 → 0; guarda dev OK; humo 165 OK / 0 FALLA; verificaciones 0 filas; ci_pasos 15/15 «FALLOS: ninguno») |
 | H6.S3.M4 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` limpio (re-merge si avanzó) | sin CONFLICT | salida pegada en `evidencia/ejec7e-merge-tree.txt` | HECHO (re-merge de nice-mayer @ 53d7c5f6b, solo docs; merge-tree = solo el árbol, exit 0, sin CONFLICT) |
+
+## H7 — Tanda 7f (nube, 2026-12-03, EJEC-7 relevo f): integración 27 en rojo (front) → rama lista para integrar
+**Origen:** `origin/claude/nice-mayer-29szbv:docs/trabajo/2026-12-01-mvp-ciclo-central/evidencia/integracion-27-NO-integrada.txt`
+(INTEG-T2d, @ 872c7211c): backend verde; `yarn typecheck` rojo en `@aportaya/movil` (cliente Dart de garantía 1.5.0:
+`RestriccionVigente` exige `moneda`/`porMoneda`; `pantalla_mi_estado.dart:93` recibe `String?`) y `yarn test:front` rojo en
+`@aportaya/simulado` (11 ejemplos sin los campos de moneda requeridos).
+**CA:** Dado el merge de nice-mayer en esta rama, cuando se corren los gates exactos de la integradora, entonces typecheck y
+test:front quedan verdes con la app mostrando la moneda real del dato (por moneda si el contrato no da una única), los tests
+actualizados con datos sintéticos coherentes (`BOB`) sin debilitar aserciones, y el resto de los gates sigue verde.
+**DoD:** `generateOpenApiClients`, `yarn install --immutable`, builds de tokens/simulado/diseno-flutter/movil, `yarn lint`,
+`yarn typecheck`, `yarn test:front` 14/14, `ci_pasos.sh` 15/15, spotlessCheck/check/testBarrido, `git merge-tree` limpio.
+**Fuera de alcance:** cambiar contratos; backend salvo que el merge lo afecte; dev/test/main/nice-mayer.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` | 2 padres, sin marcadores | `git grep '^<<<<<<<'` vacío | HECHO (merge `284a2bb0f`, sin conflictos) |
+| H7.S2.M1 | `pantalla_mi_estado.dart` usa la moneda real de `RestriccionVigente` (o el desglose `porMoneda`) | `flutter analyze` sin errores en movil | `yarn typecheck` (movil) | HECHO (`dart analyze --fatal-infos`: No issues found; ver `evidencia/ejec7f-gates.txt`) |
+| H7.S2.M2 | Tests h8/h10/montos con `moneda`/`porMoneda` sintéticos BOB, aserciones intactas; goldens solo si cambió lo visible | tests verdes | `flutter test` de los 3 archivos | HECHO (`evidencia/ejec7f-movil-dirigidos.txt`: 27/27, +2 casos nuevos «dos monedas sin sumar» y «vigente sin deudas: sin monto inventado»; goldens verdes sin regenerar) |
+| H7.S3.M1 | 11 ejemplos del simulado completos con moneda BOB sintética | 425/425 | `yarn workspace @aportaya/simulado test:front` | TODO |
+| H7.S4.M1 | Gates exactos de la integradora en orden | todos exit 0 / 14/14 / 15/15 / sin CONFLICT | `evidencia/ejec7f-*.txt` | TODO |

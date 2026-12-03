@@ -1,0 +1,40 @@
+$ ./gradlew --no-daemon generateOpenApiClients
+> Task :generateOpenApiClients
+
+BUILD SUCCESSFUL in 2m 1s
+39 actionable tasks: 39 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0
+
+$ yarn install --immutable
+➤ YN0004: │ lmdb@npm:3.5.6 lists build scripts, but all build scripts have been disabled.
+➤ YN0004: │ msgpackr-extract@npm:3.0.4 lists build scripts, but all build scripts have been disabled.
+➤ YN0000: └ Completed in 8s 345ms
+➤ YN0000: · Done with warnings in 20s 557ms
+exit=0
+
+$ yarn workspace @aportaya/tokens build
+generado/tokens.css · 464 lineas
+generado/tokens.dart · 549 lineas
+vectores/monto.json · 5006 casos
+exit=0
+
+$ yarn workspace @aportaya/simulado build
+contratos convertidos desde /home/user/PasanakuBackend: aportes (19 rutas) · auditoria (22 rutas) · cumplimiento (23 rutas) · entregas (18 rutas) · erp (20 rutas) · garantia (20 rutas) · grupos (37 rutas) · identidad (68 rutas) · inversiones (20 rutas) · notificaciones (10 rutas) · nucleo-financiero (28 rutas) · organizador (23 rutas) · publicidad (14 rutas) · tarifas (16 rutas) · transparencia (22 rutas)
+ejemplos: 4 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 389 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+simulado: 1945 ejemplos inyectados · 360 rutas en generado/prism/todos.yaml
+exit=0
+
+$ yarn workspace @aportaya/diseno-flutter build
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+17 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+exit=0
+
+$ yarn workspace @aportaya/movil build
+  3s json_serializable on 120 inputs: 55 output, 65 no-op; spent 2s sdk
+  0s source_gen:combining_builder on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+  0s source_gen:combining_builder on 120 inputs: 55 output, 65 no-op
+  Built with build_runner/aot in 39s; wrote 110 outputs.
+exit=0

@@ -17,7 +17,7 @@ import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 /// `EstadoDelParticipante` ni `RestriccionVigente` traen días de mora ni fecha
 /// límite por persona (huecos declarados: `planes/informes/carril-M3.md`); esta
 /// pantalla nunca inventa un número de días — muestra `alDia`, `deudaVigente` y
-/// `montoQueLaLevanta` tal como el backend los guarda. Cumple el gate propio de F5:
+/// lo que la levanta (`porMoneda`) tal como el backend los guarda. Cumple el gate propio de F5:
 /// la mora se comunica en hechos, nunca en probabilidad.
 /// El importe con espacio sin corte entre la moneda y la cifra: en una frase, «Bs» no puede
 /// quedar solo al final de una línea y «4,44» en la siguiente.
@@ -88,9 +88,14 @@ class PantallaMiEstado extends ConsumerWidget {
                         ref.invalidate(restriccionVigenteProvider(usuarioId)),
                     exito: (r) => AvisoDeRestriccion(
                       vigente: r.vigente,
-                      // La restricción no trae moneda y la app opera solo en bolivianos
-                      // (`Dinero`: BOB).
-                      montoQueLaLevanta: _importe(r.montoQueLaLevanta, 'BOB'),
+                      // Garantía 1.5.0: lo que la levanta viene por moneda, cada suma con la
+                      // suya; nunca se suman monedas distintas (regla 91.1.2). Vacío: no hay
+                      // deudas vivas, y la pantalla no inventa un monto ni una moneda.
+                      montoQueLaLevanta: r.porMoneda.isEmpty
+                          ? null
+                          : r.porMoneda
+                                .map((d) => _importe(d.monto, d.moneda.value))
+                                .join(' y '),
                     ),
                   ),
                   const SizedBox(height: Espacio.s5),

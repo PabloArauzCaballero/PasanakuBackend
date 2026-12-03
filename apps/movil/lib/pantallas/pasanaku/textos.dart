@@ -134,6 +134,8 @@ class TextosPasanaku {
   static const tituloRestriccion = 'Tenés una restricción vigente';
   static String levantaRestriccion(String monto) =>
       'Se levanta pagando $monto.';
+  static const restriccionSinMonto =
+      'No figura un monto pendiente para levantarla.';
   static const tituloMiPuntaje = 'Tu puntaje de reputación';
   static const tituloSinHistorial = 'Recién empezás';
   static const etiquetaPuntaje = 'Tu puntaje';
