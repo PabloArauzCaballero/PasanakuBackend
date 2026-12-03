@@ -28,13 +28,19 @@ const Map<String, String> _porCodigo = {
 String? mensajeDeEtapaOInicio(Object error) =>
     error is ErrorDeApi ? _porCodigo[error.codigo] : null;
 
-/// El rechazo de iniciar el grupo ya traducido, con la traza para soporte.
-({String mensaje, String? traza}) rechazoAlIniciar(Object error) {
+/// El rechazo de iniciar el grupo ya traducido, con la traza para soporte y si se puede
+/// volver a intentar tal cual: `AP-CU137-0n` (no se pudo calcular el orden de cobro; el
+/// grupo quedó como estaba).
+({String mensaje, String? traza, bool reintentable}) rechazoAlIniciar(
+  Object error,
+) {
   final traza = error is ErrorPresentable ? error.trazaId : null;
+  final reintentable =
+      error is ErrorDeApi && error.codigo.startsWith('AP-CU137-');
   final mensaje =
       mensajeDeEtapaOInicio(error) ??
       (error is ErrorPresentable
           ? error.mensaje
           : 'No pudimos iniciar el grupo. Probá de nuevo en un momento.');
-  return (mensaje: mensaje, traza: traza);
+  return (mensaje: mensaje, traza: traza, reintentable: reintentable);
 }

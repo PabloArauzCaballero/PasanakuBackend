@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.reclamo_cliente (
   categoria                          VARCHAR(30) NOT NULL,
   producto                           VARCHAR(30) NOT NULL,
   monto_reclamado                    NUMERIC(14,2),
+  moneda                             CHAR(3),
   descripcion                        TEXT NOT NULL,
   canal_ingreso                      VARCHAR(15) NOT NULL,
   estado                             VARCHAR(15) NOT NULL,

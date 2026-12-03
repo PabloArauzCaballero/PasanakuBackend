@@ -37,6 +37,11 @@ dependencies {
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.spring.boot.jdbc)
     testImplementation(libs.bundles.pruebas)   // JUnit 5, AssertJ, Testcontainers, ArchUnit
+    // EJEC-12 (B-42): la prueba de punta a punta con Kafka real (CU80AvisosDelCicloKafkaTest) arranca un KafkaContainer,
+    // que copia un archivo al contenedor con commons-compress. La restriccion de seguridad de buildSrc lo fija en 1.26.0,
+    // version cuyo TarArchiveOutputStream usa org.apache.commons.codec.Charsets sin traer commons-codec: sin esto,
+    // NoClassDefFoundError al arrancar el broker. Solo en pruebas; la version la administra el BOM de Spring Boot.
+    testRuntimeOnly("commons-codec:commons-codec")
 }
 
 // JPA esta PROHIBIDO (ADR-016): compite con sql/ por la propiedad del esquema y

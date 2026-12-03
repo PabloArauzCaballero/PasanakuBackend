@@ -1,9 +1,11 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_cliente_organizador/aportaya_cliente_organizador.dart'
     as org;
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/cliente.dart';
+import '../../../dominio/errores.dart';
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart';
 import 'etapa_minima.dart';
@@ -31,10 +33,8 @@ class CrearGrupo extends AsyncNotifier<SalidaGrupo?> {
     required EntradaGrupoPeriodicidadEnum periodicidad,
     required int cupos,
     required int diaCobro,
-    required EntradaGrupoModalidadTurnosEnum modalidadTurnos,
     required DateTime fechaDeInicio,
     String? organizadorId,
-    bool permitePermutaDeTurnos = false,
   }) async {
     if (state.isLoading) return;
     state = const AsyncLoading<SalidaGrupo?>();
@@ -51,10 +51,8 @@ class CrearGrupo extends AsyncNotifier<SalidaGrupo?> {
           periodicidad: periodicidad,
           cupos: cupos,
           diaCobro: diaCobro,
-          modalidadTurnos: modalidadTurnos,
           fechaDeInicio: fechaDeInicio,
           organizadorId: organizadorId,
-          permitePermutaDeTurnos: permitePermutaDeTurnos,
           etapaMinima: etapaMinima,
         ),
       );
@@ -63,9 +61,44 @@ class CrearGrupo extends AsyncNotifier<SalidaGrupo?> {
       state = AsyncData(r.data);
     } catch (e) {
       if (!ref.mounted) return;
-      state = AsyncError(errorDeDominio(e), StackTrace.current);
+      state = AsyncError(rechazoDeCrear(e), StackTrace.current);
     }
   }
+}
+
+/// AP-CU20-07 (cupos o aporte por encima de lo que desbloquea la etapa) con los topes que
+/// manda el servidor en `detalle.cuposMax` y `detalle.aporteMax` (`grupos.yaml`). Con
+/// ellos la pantalla señala el campo que se pasó, en vez de un aviso genérico al pie.
+class ExcesoDeEtapa extends ErrorDeApi {
+  ExcesoDeEtapa(ErrorDeApi base, {this.cuposMax, this.aporteMax})
+    : super(
+        codigo: base.codigo,
+        trazaId: base.trazaId,
+        estado: base.estado,
+        contexto: base.contexto,
+        campoDelServidor: base.campoDelServidor,
+      );
+
+  final int? cuposMax;
+
+  /// En la forma del contrato (`500.00`), nunca un `double`.
+  final String? aporteMax;
+}
+
+/// Desenvuelve el rechazo como [errorDeDominio], y al AP-CU20-07 le suma sus topes.
+Object rechazoDeCrear(Object e) {
+  final base = errorDeDominio(e);
+  if (base is! ErrorDeApi || base.codigo != 'AP-CU20-07') return base;
+  final cuerpo = e is DioException ? e.response?.data : null;
+  final detalle = cuerpo is Map ? cuerpo['detalle'] : null;
+  if (detalle is! Map) return base;
+  final cupos = detalle['cuposMax'];
+  final aporte = detalle['aporteMax'];
+  return ExcesoDeEtapa(
+    base,
+    cuposMax: cupos is int ? cupos : null,
+    aporteMax: aporte is String ? aporte : null,
+  );
 }
 
 /// `autoDispose` (2026-10-20): al salir de la pantalla el resultado se olvida. Antes era

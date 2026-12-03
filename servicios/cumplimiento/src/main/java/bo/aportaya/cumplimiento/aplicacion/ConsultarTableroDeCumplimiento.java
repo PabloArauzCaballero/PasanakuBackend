@@ -53,6 +53,8 @@ public class ConsultarTableroDeCumplimiento {
             int cantidadRegistros,
             boolean reporteEnCero,
             BigDecimal montoTotal,
+            // EJEC-7b (B-10): la de lo que suma montoTotal (USD); vacia en los reportes de antes de la columna.
+            Optional<String> moneda,
             Optional<OffsetDateTime> generadoEn,
             Optional<UUID> aprobadoPor) {}
 
@@ -133,6 +135,7 @@ public class ConsultarTableroDeCumplimiento {
                         r.cantidadRegistros(),
                         r.reporteEnCero(),
                         r.montoTotal(),
+                        Optional.ofNullable(r.moneda()),
                         Optional.ofNullable(r.generadoEn()),
                         Optional.ofNullable(r.aprobadoPor())))
                 .toList();

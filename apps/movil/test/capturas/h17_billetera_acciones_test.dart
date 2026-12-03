@@ -54,6 +54,12 @@ void main() {
             'cuentaId': _propia,
           }),
         );
+        // H12.S2.M2: la billetera ahora también lista «Tus pasanakus»; doble
+        // declarado sin grupos (si no, la captura fija un error de red).
+        adaptador.onGet(
+          '/grupos/participaciones',
+          (s) => s.reply(200, <Object>[]),
+        );
         await montarParaCaptura(
           t,
           const PantallaDeSaldo(),

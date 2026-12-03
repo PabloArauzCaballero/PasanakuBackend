@@ -1,0 +1,90 @@
+import 'package:aportaya_diseno/atomos/chip_estado.dart';
+import 'package:aportaya_diseno/atomos/fecha.dart';
+import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/moleculas/alerta.dart';
+import 'package:aportaya_diseno/moleculas/barra_de_pasos.dart';
+import 'package:aportaya_diseno/moleculas/desglose_de_cobro.dart';
+import 'package:aportaya_diseno/moleculas/tarjeta.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:flutter/material.dart';
+
+import 'dominio/mi_cobro.dart';
+import 'textos_del_cobro.dart';
+
+/// `0`, `0.0`, `0.00`: el neto es cero. Comparación de TEXTO, sin pasar por double (91.1.1).
+bool esCero(String monto) => RegExp(r'^0+(\.0+)?$').hasMatch(monto.trim());
+
+/// La entrega del turno: en qué paso va y, línea por línea, de dónde sale lo que te llega
+/// (regla 91.3.4). El bruto, cada descuento y el neto son los del servidor: no se recalculan.
+class TarjetaDeEntrega extends StatelessWidget {
+  const TarjetaDeEntrega({super.key, required this.entrega});
+  final MiEntrega entrega;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Tokens.of(context);
+    final e = entrega;
+    final desvio = e.desvio;
+    final paso = e.etapa.index;
+    final fecha = e.fechaProgramada;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Tarjeta(
+          etiqueta: TextosDelCobro.tuEntrega,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ChipEstado(
+                texto: desvio == null
+                    ? TextosDelCobro.pasos[paso]
+                    : TextosDelCobro.desvioTitulo(desvio),
+                tono: desvio != null
+                    ? Tono.aviso
+                    : (e.etapa == EtapaDeEntrega.entregada
+                          ? Tono.ok
+                          : Tono.info),
+              ),
+              const SizedBox(height: Espacio.s3),
+              BarraDePasos(
+                total: TextosDelCobro.pasos.length,
+                actual: paso + 1,
+                nombre: TextosDelCobro.pasos[paso],
+              ),
+              if (fecha != null) ...[
+                const SizedBox(height: Espacio.s2),
+                Text(
+                  // Fecha de calendario sin hora: `formatear` la correría un día (zona).
+                  TextosDelCobro.programadaPara(Fecha.formatearDia(fecha)),
+                  style: Tipo.cuerpoChico.copyWith(color: t.text2),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (desvio != null) ...[
+          const SizedBox(height: Espacio.s3),
+          Alerta(
+            titulo: TextosDelCobro.desvioTitulo(desvio),
+            detalle: TextosDelCobro.desvioDetalle(desvio),
+            tono: Tono.aviso,
+          ),
+        ],
+        const SizedBox(height: Espacio.s3),
+        DesgloseDeCobro(
+          // Una sola moneda: el mapeo ya rechazó un desglose mezclado (R3-26).
+          moneda: e.moneda,
+          neto: e.neto.monto,
+          lineas: [
+            (concepto: TextosDelCobro.pozo, monto: e.bruto.monto),
+            for (final d in e.deducciones)
+              (concepto: d.descripcion, monto: '-${d.monto.monto}'),
+          ],
+          nota: e.deducciones.isEmpty
+              ? TextosDelCobro.sinDescuentos
+              : (esCero(e.neto.monto) ? TextosDelCobro.netoCero : null),
+        ),
+      ],
+    );
+  }
+}

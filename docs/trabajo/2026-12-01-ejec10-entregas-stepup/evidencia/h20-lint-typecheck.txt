@@ -1,0 +1,9 @@
+$ yarn lint --concurrency=1
+@aportaya/simulado:lint: cache miss, executing 3788986ba1253ba9
+ Tasks:    10 successful, 10 total
+rc=0
+
+$ yarn typecheck --concurrency=1
+@aportaya/simulado:typecheck: cache miss, executing 96b9b1796aa541fc
+ Tasks:    14 successful, 14 total
+rc=0

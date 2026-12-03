@@ -2,7 +2,6 @@ package bo.aportaya.grupos.web;
 
 import bo.aportaya.grupos.aplicacion.CU20CrearGrupo;
 import bo.aportaya.grupos.aplicacion.CU59CalcularPlazo;
-import bo.aportaya.grupos.aplicacion.CU62Permutar;
 import bo.aportaya.grupos.aplicacion.CU63Acordar;
 import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo;
 import bo.aportaya.grupos.aplicacion.CU65Retirarse;
@@ -34,7 +33,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             "aportaya.tarifas.codigo-tarifario=TAR-2026",
         })
 @MockitoBean(types = bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo.class)
-@MockitoBean(types = bo.aportaya.grupos.aplicacion.CU64TraspasoPorSubasta.class)
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
@@ -45,9 +43,6 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private CU59CalcularPlazo cu59CalcularPlazo;
-
-    @MockitoBean
-    private CU62Permutar cu62Permutar;
 
     @MockitoBean
     private CU63Acordar cu63Acordar;
@@ -81,9 +76,6 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private RespuestasAOtrosServicios respuestasAOtrosServicios;
-
-    @MockitoBean
-    private SorteoDelGrupo sorteoDelGrupo;
 
     @MockitoBean
     private IntegrantesDelGrupo integrantesDelGrupo;

@@ -1,0 +1,36 @@
+# H1.S2.M8 — entorno re-creado (EJEC-3x2, 2026-12-03, rama claude/mvp-ejec3x-recorrido @ 1947002d5)
+Contenedor de nube NUEVO: sin docker en marcha, sin stack ni Flutter. Todo se rehízo.
+
+## Stack: bash despliegue/ensayos/ciclo_central_stack.sh (con build)
+Desvío ya declarado en M1: los yaml de entregas/grupos de e41918a62^ SOLO en el árbol mientras corrió bootJar; restaurados con git checkout HEAD (no commiteados).
+[ciclo 04:29:43] infra: postgres pgbouncer redis kafka
+[ciclo 04:30:00] kafka: faltan 276 topicos
+crear-topicos: rc=0, topicos aportaya.* existentes: 277 de 277
+[ciclo 04:32:22] doble S3 (adobe/s3mock) arriba como 'minio:9000' con el bucket aportaya-archivos
+[ciclo 04:32:26] sql vuelta 1: aplicar.sql rc=0
+[ciclo 04:32:26] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 04:32:27] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 04:32:29] sql vuelta 2: aplicar.sql rc=0
+[ciclo 04:32:30] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 04:32:30] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 04:32:30] semillas: filas antes de la vuelta 2 = 1849 · despues = 1849
+[ciclo 04:32:31] tablas: 463
+[ciclo 04:32:31] gradle bootJar (15 servicios + gateway)
+[ciclo 04:36:43] imagenes: 16
+[ciclo 04:37:07] arrancando 15 servicios + gateway + nginx
+[ciclo 04:38:07] servicios healthy: 16/16
+[ciclo 04:38:07] nginx /nginx-vivo -> 200
+Almacén: doble S3 (adobe/s3mock) del guion, alias 'minio' — MinIO real ya probado en M1/M3; acá solo hace falta para re-crear el estado.
+
+## App
+flutter --version: Flutter 3.44.8 • channel stable • https://github.com/flutter/flutter.git
+tokens (node scripts a-css/a-dart/vectores) rc=0 · ./gradlew generateOpenApiClients rc=0 · apps/movil/scripts/generar-clientes.sh rc=0
+$ flutter build web --profile --no-web-resources-cdn --dart-define=API=http://localhost:4200/api/v1
+✓ Built build/web
+rc=0
+proxy de mismo origen :4200 -> nginx: GET /api/v1/version -> 200
+
+## Estado de los pasos 1-3 RE-CREADO por API (stack/arnes/preparar_estado.py = P1-P3 del guion existente, celular sintético +5917000xxxx)
+==> P1: PASS — [real; buzon y S3 contra doble] alta ea431289… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver
+==> P2: PASS — [real; la persona viene de P1] organizador habilitado (rol True), grupo 2060f051… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400
+==> P3: PASS — [real; altas con buzon y S3 contra doble] cupos ocupados 3/4 (>= 75 %); invalido iniciar con menos -> 422 AP-CU69-16

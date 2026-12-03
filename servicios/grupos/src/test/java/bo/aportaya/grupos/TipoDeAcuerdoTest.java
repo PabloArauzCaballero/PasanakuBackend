@@ -16,7 +16,6 @@ class TipoDeAcuerdoTest {
         assertThat(TipoDeAcuerdo.deContrato("TRASPASO_CUPO")).isEqualTo(TipoDeAcuerdo.ADMISION_REEMPLAZO);
         assertThat(TipoDeAcuerdo.deContrato("CONDONACION")).isEqualTo(TipoDeAcuerdo.CONDONACION_MORA);
         assertThat(TipoDeAcuerdo.deContrato("EXPULSION")).isEqualTo(TipoDeAcuerdo.EXPULSION_PARTICIPANTE);
-        assertThat(TipoDeAcuerdo.deContrato("PERMUTA")).isEqualTo(TipoDeAcuerdo.PERMUTA_TURNOS);
         assertThat(TipoDeAcuerdo.deContrato("DISOLUCION")).isEqualTo(TipoDeAcuerdo.DISOLUCION_ANTICIPADA);
     }
 
@@ -24,13 +23,21 @@ class TipoDeAcuerdoTest {
     @DisplayName("Un valor que coincide con el modelo pasa tal cual")
     void aceptaLosDelModelo() {
         assertThat(TipoDeAcuerdo.deContrato("CAMBIO_REGLAMENTO")).isEqualTo(TipoDeAcuerdo.CAMBIO_REGLAMENTO);
-        assertThat(TipoDeAcuerdo.deContrato("PERMUTA_TURNOS")).isEqualTo(TipoDeAcuerdo.PERMUTA_TURNOS);
     }
 
     @Test
     @DisplayName("REPETIR_SORTEO no existe en el modelo: no se inventa un tipo para aceptarlo")
     void repetirSorteoNoExiste() {
         assertThatThrownBy(() -> TipoDeAcuerdo.deContrato("REPETIR_SORTEO"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("R11H9-05 · la permuta de turnos se retiró del modelo único: ni el nombre del contrato ni el del "
+            + "modelo se traducen a un tipo")
+    void permutaYaNoExiste() {
+        assertThatThrownBy(() -> TipoDeAcuerdo.deContrato("PERMUTA")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> TipoDeAcuerdo.deContrato("PERMUTA_TURNOS"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

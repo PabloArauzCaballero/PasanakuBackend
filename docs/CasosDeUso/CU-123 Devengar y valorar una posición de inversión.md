@@ -260,6 +260,16 @@ Entonces devenga la fecha de hoy una sola vez y deja su corrida PROGRAMADO visib
 Dado el aliado caido
 Cuando corren las sincronizaciones programadas
 Entonces las corridas quedan FALLIDAS con su codigo y los trabajos no se caen, y al volver el aliado se retoman con la misma clave
+
+# Moneda de los precios por cuota (B-10, regla 91.1.2)
+Dada una posicion de fondo en USD
+Cuando se valora
+Entonces el valor de cuota lleva la moneda de la posicion, no BOB
+
+# Un precio en otra moneda no valora (REV-7 R7-23)
+Dada una posicion de fondo en USD y un valor de cuota publicado en BOB
+Cuando se valora
+Entonces no hay valoracion: no se mezclan monedas
 ```
 
 Además, las pruebas de cuadre (los 180 devengos diarios de un DPF suman exactamente

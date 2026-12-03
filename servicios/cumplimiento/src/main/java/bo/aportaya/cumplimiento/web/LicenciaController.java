@@ -49,6 +49,11 @@ public class LicenciaController implements LicenciaApi {
             var limites = new SalidaAlcanceLimitesSandbox();
             limites.setUsuarios(salida.limitesSandbox().usuarios());
             limites.setMontoOperacion(salida.limitesSandbox().montoOperacion());
+            limites.setMoneda(
+                    salida.limitesSandbox().moneda() == null
+                            ? null
+                            : SalidaAlcanceLimitesSandbox.MonedaEnum.fromValue(
+                                    salida.limitesSandbox().moneda()));
             respuesta.setLimitesSandbox(limites);
         }
         return ResponseEntity.ok(respuesta);

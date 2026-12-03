@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.reporte_regulatorio (
   cantidad_registros                 INTEGER DEFAULT 0 NOT NULL,
   reporte_en_cero                    BOOLEAN DEFAULT FALSE NOT NULL,
   monto_total                        NUMERIC(18,2) DEFAULT 0 NOT NULL,
+  moneda                             CHAR(3),
   url_archivo                        VARCHAR(255),
   hash_archivo                       VARCHAR(64),
   fecha_limite                       DATE NOT NULL,

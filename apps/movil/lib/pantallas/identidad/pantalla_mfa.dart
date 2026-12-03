@@ -3,6 +3,7 @@ import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,68 +69,62 @@ class _PantallaDeMfaState extends ConsumerState<PantallaDeMfa> {
     final t = Tokens.of(context);
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
-                children: [
-                  const CabeceraDeSeccion(titulo: TextosIdentidad.tituloMfa),
-                  const SizedBox(height: Espacio.s3),
-                  Text(
-                    // Solo dice «te mandamos al correo» si el servidor lo confirmó.
-                    estado.correoMfaEnviado
-                        ? TextosIdentidad.explicacionMfaCorreo
-                        : TextosIdentidad.explicacionMfa,
-                    style: Tipo.cuerpo.copyWith(color: t.text2),
-                  ),
-                  const SizedBox(height: Espacio.s5),
-                  CampoOTP(
-                    etiqueta: TextosIdentidad.etiquetaCodigoMfa,
-                    ejemplo: TextosDelAlta.ejemploCodigo,
-                    error: estado.error,
-                    habilitado: !estado.enviando,
-                    onCambio: (c) => setState(() => _codigo = c),
-                    onCompleto: _confirmar,
-                  ),
-                  const SizedBox(height: Espacio.s4),
-                  Text(
-                    TextosIdentidad.mfaSinCodigoAyuda,
-                    style: Tipo.cuerpoChico.copyWith(color: t.text2),
-                  ),
-                  const SizedBox(height: Espacio.s2),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      onPressed: estado.enviando ? null : _reenviar,
-                      child: const Text(TextosIdentidad.mfaReenviar),
-                    ),
-                  ),
-                  if (_avisoReenvio != null)
-                    Text(
-                      _avisoReenvio!,
-                      style: Tipo.cuerpoChico.copyWith(color: t.text2),
-                    ),
-                ],
+        // UX-M-14: con texto > 1,3× el pie entra al desplazamiento.
+        child: CuerpoConPie(
+          relleno: const EdgeInsets.symmetric(horizontal: Espacio.s4),
+          cuerpo: [
+            const CabeceraDeSeccion(titulo: TextosIdentidad.tituloMfa),
+            const SizedBox(height: Espacio.s3),
+            Text(
+              // Solo dice «te mandamos al correo» si el servidor lo confirmó.
+              estado.correoMfaEnviado
+                  ? TextosIdentidad.explicacionMfaCorreo
+                  : TextosIdentidad.explicacionMfa,
+              style: Tipo.cuerpo.copyWith(color: t.text2),
+            ),
+            const SizedBox(height: Espacio.s5),
+            CampoOTP(
+              etiqueta: TextosIdentidad.etiquetaCodigoMfa,
+              ejemplo: TextosDelAlta.ejemploCodigo,
+              error: estado.error,
+              habilitado: !estado.enviando,
+              onCambio: (c) => setState(() => _codigo = c),
+              onCompleto: _confirmar,
+            ),
+            const SizedBox(height: Espacio.s4),
+            Text(
+              TextosIdentidad.mfaSinCodigoAyuda,
+              style: Tipo.cuerpoChico.copyWith(color: t.text2),
+            ),
+            const SizedBox(height: Espacio.s2),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: estado.enviando ? null : _reenviar,
+                child: const Text(TextosIdentidad.mfaReenviar),
               ),
             ),
-            BarraDeAccion(
-              hijo: Boton(
-                // Mientras se verifica, el botón dice qué está pasando (0922bade; se
-                // había perdido en el merge 6f88a950).
-                texto: estado.enviando
-                    ? TextosIdentidad.verificandoCodigo
-                    : TextosIdentidad.confirmarMfa,
-                variante: BotonVariante.primario,
-                expandido: true,
-                cargando: estado.enviando,
-                onPressed: _codigo.length == 6 && !estado.enviando
-                    ? () => _confirmar(_codigo)
-                    : null,
+            if (_avisoReenvio != null)
+              Text(
+                _avisoReenvio!,
+                style: Tipo.cuerpoChico.copyWith(color: t.text2),
               ),
-            ),
           ],
+          pie: BarraDeAccion(
+            hijo: Boton(
+              // Mientras se verifica, el botón dice qué está pasando (0922bade; se
+              // había perdido en el merge 6f88a950).
+              texto: estado.enviando
+                  ? TextosIdentidad.verificandoCodigo
+                  : TextosIdentidad.confirmarMfa,
+              variante: BotonVariante.primario,
+              expandido: true,
+              cargando: estado.enviando,
+              onPressed: _codigo.length == 6 && !estado.enviando
+                  ? () => _confirmar(_codigo)
+                  : null,
+            ),
+          ),
         ),
       ),
     );

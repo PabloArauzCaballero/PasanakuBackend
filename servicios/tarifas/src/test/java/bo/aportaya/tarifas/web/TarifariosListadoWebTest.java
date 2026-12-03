@@ -70,13 +70,18 @@ class TarifariosListadoWebTest {
     private CU36ResolverPrecio cu36;
 
     private static ConsultarTarifarios.Pagina unaEnPreaviso(boolean llena) {
+        return unaEnPreaviso(llena, "BOB");
+    }
+
+    /** La simulacion lleva la moneda del tarifario simulado: la misma {@code monedaBase} de la fila. */
+    private static ConsultarTarifarios.Pagina unaEnPreaviso(boolean llena, String moneda) {
         var t = new ConsultarTarifarios.Tarifario(
                 NUEVO,
                 "TAR-BASE",
                 2,
                 "Version nueva",
                 "EN_PREAVISO",
-                "BOB",
+                moneda,
                 DESDE,
                 Optional.empty(),
                 30,
@@ -93,7 +98,8 @@ class TarifariosListadoWebTest {
                         Optional.of("CORREO"),
                         340,
                         false)),
-                Optional.of(new ConsultarTarifarios.Simulacion(new BigDecimal("1200.5"), 340, DESDE.minusDays(31))));
+                Optional.of(new ConsultarTarifarios.Simulacion(
+                        new BigDecimal("1200.5"), moneda, 340, DESDE.minusDays(31))));
         return new ConsultarTarifarios.Pagina(
                 List.of(t),
                 llena ? Optional.of(DESDE) : Optional.empty(),
@@ -102,7 +108,7 @@ class TarifariosListadoWebTest {
 
     @Test
     @DisplayName(
-            "200: TARIFARIO_PUBLICAR ve la version con su preaviso, su cambio, la simulacion sin moneda y el cursor")
+            "200: TARIFARIO_PUBLICAR ve la version con su preaviso, su cambio, la simulacion con su moneda y el cursor")
     void plataformaVe() throws Exception {
         when(historial.listar(any(), any(), any(), any(), eq(1), any())).thenReturn(unaEnPreaviso(true));
 
@@ -120,10 +126,25 @@ class TarifariosListadoWebTest {
                 .andExpect(jsonPath("$.items[0].cambio.requierePreaviso").value(true))
                 .andExpect(
                         jsonPath("$.items[0].simulacion.deltaIngresoEstimado").value("1200.50"))
-                .andExpect(jsonPath("$.items[0].simulacion.moneda").doesNotExist())
+                .andExpect(jsonPath("$.items[0].simulacion.moneda").value("BOB"))
                 .andExpect(jsonPath("$.proximoAntesDeId").value(NUEVO.toString()));
         verify(historial)
                 .listar(eq(Optional.of("TAR-BASE")), any(), eq(Optional.empty()), eq(Optional.empty()), eq(1), any());
+    }
+
+    @Test
+    @DisplayName("200: la simulacion de un tarifario en USD viaja con moneda USD, no con un BOB supuesto")
+    void simulacionEnDolares() throws Exception {
+        when(historial.listar(any(), any(), any(), any(), eq(1), any())).thenReturn(unaEnPreaviso(true, "USD"));
+
+        mvc.perform(get("/tarifas/tarifarios")
+                        .param("limite", "1")
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].monedaBase").value("USD"))
+                .andExpect(
+                        jsonPath("$.items[0].simulacion.deltaIngresoEstimado").value("1200.50"))
+                .andExpect(jsonPath("$.items[0].simulacion.moneda").value("USD"));
     }
 
     @Test

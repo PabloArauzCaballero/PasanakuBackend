@@ -6,9 +6,9 @@ tabla: turno
 clase: Turno
 modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
 clave_primaria: [id]
-columnas: 11
-fk_salientes: 4
-fk_entrantes: 8
+columnas: 9
+fk_salientes: 3
+fk_entrantes: 5
 append_only: false
 ---
 
@@ -28,8 +28,6 @@ append_only: false
 | `estado` | VARCHAR(15) | — | no | CK |
 | `criterio_asignacion` | VARCHAR(25) | — | no | — |
 | `monto_estimado_cobro` | DECIMAL(14,2) | — | no | — |
-| `descuento_subasta` | DECIMAL(14,2) | — | sí | NULL |
-| `permutado_con_turno_id` | UUID | FK | sí | FK, NULL |
 | `confirmado_en` | TIMESTAMPTZ | — | sí | NULL |
 
 ## Reglas del catálogo
@@ -48,7 +46,6 @@ append_only: false
 | `cupo_id` | [[cupo]] | 02 | no | [[turno.cupo_id → cupo]] |
 | `grupo_id` | [[grupo]] | 02 | no | [[turno.grupo_id → grupo]] |
 | `periodo_id` | [[periodo]] | 02 | no | [[turno.periodo_id → periodo]] |
-| `permutado_con_turno_id` | [[turno]] | 02 | sí | [[turno.permutado_con_turno_id → turno]] |
 
 ## Referenciada por
 
@@ -59,13 +56,10 @@ append_only: false
 | [[entrega_fondo]] | `turno_id` | ↗ 04 | [[entrega_fondo.turno_id → turno]] |
 | [[fondeo_entrega]] | `turno_id` | ↗ 04 | [[fondeo_entrega.turno_id → turno]] |
 | [[oferta_turno]] | `turno_id` | ↗ 04 | [[oferta_turno.turno_id → turno]] |
-| [[solicitud_permuta]] | `turno_destino_id` | 02 | [[solicitud_permuta.turno_destino_id → turno]] |
-| [[solicitud_permuta]] | `turno_origen_id` | 02 | [[solicitud_permuta.turno_origen_id → turno]] |
-| [[turno]] | `permutado_con_turno_id` | 02 | [[turno.permutado_con_turno_id → turno]] |
 
 ## Entidades vecinas
 
-[[cesion_derecho]] · [[cobertura_respaldo]] · [[cupo]] · [[entrega_fondo]] · [[fondeo_entrega]] · [[grupo]] · [[oferta_turno]] · [[periodo]] · [[solicitud_permuta]] · [[turno]]
+[[cesion_derecho]] · [[cobertura_respaldo]] · [[cupo]] · [[entrega_fondo]] · [[fondeo_entrega]] · [[grupo]] · [[oferta_turno]] · [[periodo]]
 
 ## Notas del modelo
 
