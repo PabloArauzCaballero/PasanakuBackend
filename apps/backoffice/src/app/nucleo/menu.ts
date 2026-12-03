@@ -87,8 +87,6 @@ export const MENU: readonly Grupo[] = [
               { ruta: '/grupos', texto: 'Grupos', icono: 'grupo', requiere: [p('ver:grupos')] },
           ] },
           { ruta: '/operacion/solicitudes-escaladas', texto: 'Solicitudes escaladas', icono: 'bandera', requiere: [OPERACION, p('SOLICITUD_INGRESO_VER')] },
-          // EJEC-18 · solo entornos de prueba: sin pasarela simulada el servidor responde 404 y la pantalla no ofrece acciones.
-          { ruta: '/operacion/pagos-simulados', texto: 'Pagos simulados', icono: 'qr', requiere: [OPERACION, p('ADMIN_PLATAFORMA')] },
         ],
       },
       {

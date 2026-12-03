@@ -1,8 +1,129 @@
- ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > correcto: rótulo de prueba siempre; elegir grupo lista el primer periodo; «todos» manda alcance TODOS y muestra el resultado 199ms
- ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > límite: la selección manda SELECCION con los ids como arreglo; repetir muestra DUPLICADO como «no se duplicó» 69ms
- ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > vacío: grupo sin pagos con orden simulada se explica y no hay acciones 52ms
- ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > inválido: 404 (entorno sin pasarela simulada) ⇒ lo dice y no ofrece acciones, sin el crudo 34ms
+      22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > correcto: rótulo de prueba siempre; elegir grupo lista el primer periodo; «todos» manda alcance TODOS y muestra el resultado 173ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > límite: la selección manda SELECCION con los ids como arreglo; repetir muestra DUPLICADO como «no se duplicó» 60ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > vacío: grupo sin pagos con orden simulada se explica y no hay acciones 29ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > inválido: 404 (entorno sin pasarela simulada) ⇒ lo dice y no ofrece acciones, sin el crudo 29ms
  ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > inválido: 422 del lote ⇒ texto propio y accionable, sin el crudo del servidor 43ms
  ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > sin permiso: sin ADMIN_PLATAFORMA no hay selector ni acciones, solo la explicación (el 403 del servidor es la barrera) 10ms
- Test Files  1 passed (1)
-      Tests  6 passed (6)
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > correcto: con ?grupo= (enlace desde el detalle del grupo) llega preelegido y pide sus pagos sin tocar nada 36ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > listado > cargando: avisa que está trayendo los grupos 35ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > listado > con datos: estado legible, ocupación y aporte formateado desde el decimal en texto 50ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > listado > vacío: dice que no hay grupos con ese estado 27ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > listado > búsqueda: filtra por nombre o código en el cliente, y sin coincidencias orienta 62ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > listado > filtro: un estado del esquema viaja al servidor; uno desconocido no se manda 41ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > listado > error: mensaje accionable, sin el texto crudo del backend 22ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > detalle > con datos: el nombre del grupo como título, sus datos y cada cupo con alias, libre y quién organiza 20ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > detalle > vacío: un grupo sin cupos lo dice 20ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > detalle > error: un grupo inexistente (AP-CU64-01) no muestra el texto crudo 16ms
+ ✓  backoffice  src/app/nucleo/menu.spec.ts > menú del backoffice > correcto: siete entradas de primer nivel (sin «Inicio»: se vuelve con el logo, 2026-10-28), ninguna sección con más de ocho pestañas, todas con ícono y ruta absoluta 3ms
+ ✓  backoffice  src/app/nucleo/menu.spec.ts > menú del backoffice > correcto: ninguna pantalla aparece dos veces (sin duplicados entre secciones) 0ms
+ ✓  backoffice  src/app/nucleo/menu.spec.ts > menú del backoffice > correcto (F1): con todos los permisos y rol PLATAFORMA, Sistemas aparece y lleva a /sistemas/servicios 1ms
+ ✓  backoffice  src/app/nucleo/menu.spec.ts > menú del backoffice > límite (F1): con el permiso de sistemas pero rol oficial, Sistemas no aparece (la guardia de rol lo rebotaría) 0ms
+ ✓  backoffice  src/app/nucleo/menu.spec.ts > menú del backoffice > límite: la entrada lleva a la primera pestaña que la sesión puede abrir, no a una fija 0ms
+ ✓  backoffice  src/app/nucleo/menu.spec.ts > menú del backoffice > inválido: una sección cuyas pestañas no puede abrir ninguna no se dibuja, aunque tenga el permiso de sección 0ms
+ ✓  backoffice  src/app/nucleo/menu.spec.ts > menú del backoffice > correcto: la entrada de una URL es la de prefijo o pestaña más larga que la contiene 1ms
+ ✓  backoffice  src/app/nucleo/menu.spec.ts > menú del backoffice > migas: Inicio › Sección › [Grupo ›] Pantalla; una ficha agrega el título; el inicio no tiene migas 1ms
+ ✓  backoffice  src/app/nucleo/menu.spec.ts > menú del backoffice > migas: con credenciales, el enlace de la sección va a lo que la sesión puede abrir; una URL fuera de las pestañas usa el título 0ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > hay 53 pantallas en el menú y 100 sesiones en la matriz 3ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'todos · PLATAFORMA': lo visible abre sin rebote y lo oculto rebota 302ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'todos · oficial': lo visible abre sin rebote y lo oculto rebota 292ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'ninguno': lo visible abre sin rebote y lo oculto rebota 105ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'RETIRO_APROBAR · oficial': lo visible abre sin rebote y lo oculto rebota 109ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'RETIRO_APROBAR · rol RETIRO_APROBAR': lo visible abre sin rebote y lo oculto rebota 106ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'ENTREGA_EJECUTAR · oficial': lo visible abre sin rebote y lo oculto rebota 112ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'ENTREGA_EJECUTAR · rol ENTREGA_EJECUT…': lo visible abre sin rebote y lo oculto rebota 111ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'ENTREGA_AUTORIZAR · oficial': lo visible abre sin rebote y lo oculto rebota 105ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'ENTREGA_AUTORIZAR · rol ENTREGA_AUTOR…': lo visible abre sin rebote y lo oculto rebota 108ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'AUDITORIA_LEER · oficial': lo visible abre sin rebote y lo oculto rebota 111ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'AUDITORIA_LEER · rol AUDITORIA_LEER': lo visible abre sin rebote y lo oculto rebota 110ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'RECLAMO_VER · oficial': lo visible abre sin rebote y lo oculto rebota 119ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'RECLAMO_VER · rol RECLAMO_VER': lo visible abre sin rebote y lo oculto rebota 122ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'SOLICITUD_INGRESO_VER · oficial': lo visible abre sin rebote y lo oculto rebota 120ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'SOLICITUD_INGRESO_VER · rol SOLICITUD…': lo visible abre sin rebote y lo oculto rebota 100ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'VERIFICACION_RESOLVER · oficial': lo visible abre sin rebote y lo oculto rebota 102ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'VERIFICACION_RESOLVER · rol VERIFICAC…': lo visible abre sin rebote y lo oculto rebota 104ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CUMPLIMIENTO_ALERTAS · oficial': lo visible abre sin rebote y lo oculto rebota 106ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CUMPLIMIENTO_ALERTAS · rol CUMPLIMIEN…': lo visible abre sin rebote y lo oculto rebota 91ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CUMPLIMIENTO_CASOS · oficial': lo visible abre sin rebote y lo oculto rebota 109ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CUMPLIMIENTO_CASOS · rol CUMPLIMIENTO…': lo visible abre sin rebote y lo oculto rebota 100ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'BLOQUEO_AUTORIDAD_REGISTRAR · oficial': lo visible abre sin rebote y lo oculto rebota 112ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'BLOQUEO_AUTORIDAD_REGISTRAR · rol BLO…': lo visible abre sin rebote y lo oculto rebota 105ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'BLOQUEO_AUTORIDAD_LEVANTAR · oficial': lo visible abre sin rebote y lo oculto rebota 106ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'BLOQUEO_AUTORIDAD_LEVANTAR · rol BLOQ…': lo visible abre sin rebote y lo oculto rebota 93ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CUMPLIMIENTO_REPORTAR · oficial': lo visible abre sin rebote y lo oculto rebota 101ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CUMPLIMIENTO_REPORTAR · rol CUMPLIMIE…': lo visible abre sin rebote y lo oculto rebota 106ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'OFICIAL_CUMPLIMIENTO · oficial': lo visible abre sin rebote y lo oculto rebota 111ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'OFICIAL_CUMPLIMIENTO · rol OFICIAL_CU…': lo visible abre sin rebote y lo oculto rebota 104ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'RESPONSABLE_RIESGOS · oficial': lo visible abre sin rebote y lo oculto rebota 98ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'RESPONSABLE_RIESGOS · rol RESPONSABLE…': lo visible abre sin rebote y lo oculto rebota 100ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'RESPONSABLE_SEGURIDAD · oficial': lo visible abre sin rebote y lo oculto rebota 97ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'RESPONSABLE_SEGURIDAD · rol RESPONSAB…': lo visible abre sin rebote y lo oculto rebota 97ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PARTICIPANTES_LEER · oficial': lo visible abre sin rebote y lo oculto rebota 99ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PARTICIPANTES_LEER · rol PARTICIPANTE…': lo visible abre sin rebote y lo oculto rebota 93ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_PRESUPUESTO · oficial': lo visible abre sin rebote y lo oculto rebota 97ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_PRESUPUESTO · rol CO…': lo visible abre sin rebote y lo oculto rebota 91ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_COMPRAS · oficial': lo visible abre sin rebote y lo oculto rebota 98ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_COMPRAS · rol CONTAB…': lo visible abre sin rebote y lo oculto rebota 99ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_COBRAR · oficial': lo visible abre sin rebote y lo oculto rebota 103ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_COBRAR · rol CONTABI…': lo visible abre sin rebote y lo oculto rebota 108ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PUBLICIDAD_ANUNCIANTES · oficial': lo visible abre sin rebote y lo oculto rebota 103ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PUBLICIDAD_ANUNCIANTES · rol PUBLICID…': lo visible abre sin rebote y lo oculto rebota 99ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PUBLICIDAD_MODERAR · oficial': lo visible abre sin rebote y lo oculto rebota 90ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PUBLICIDAD_MODERAR · rol PUBLICIDAD_M…': lo visible abre sin rebote y lo oculto rebota 99ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'ADMIN_PLATAFORMA · oficial': lo visible abre sin rebote y lo oculto rebota 102ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'ADMIN_PLATAFORMA · rol ADMIN_PLATAFOR…': lo visible abre sin rebote y lo oculto rebota 106ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PLATAFORMA · oficial': lo visible abre sin rebote y lo oculto rebota 92ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PLATAFORMA · rol PLATAFORMA': lo visible abre sin rebote y lo oculto rebota 85ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'SEGURIDAD · oficial': lo visible abre sin rebote y lo oculto rebota 89ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'SEGURIDAD · rol SEGURIDAD': lo visible abre sin rebote y lo oculto rebota 86ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'USUARIOS_INTERNOS_LEER · oficial': lo visible abre sin rebote y lo oculto rebota 120ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'USUARIOS_INTERNOS_LEER · rol USUARIOS…': lo visible abre sin rebote y lo oculto rebota 119ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'ACCESOS_ADMINISTRAR · oficial': lo visible abre sin rebote y lo oculto rebota 116ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'ACCESOS_ADMINISTRAR · rol ACCESOS_ADM…': lo visible abre sin rebote y lo oculto rebota 120ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'ROLES_INTERNOS_LEER · oficial': lo visible abre sin rebote y lo oculto rebota 123ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'ROLES_INTERNOS_LEER · rol ROLES_INTER…': lo visible abre sin rebote y lo oculto rebota 124ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PERMISOS_INTERNOS_LEER · oficial': lo visible abre sin rebote y lo oculto rebota 122ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PERMISOS_INTERNOS_LEER · rol PERMISOS…': lo visible abre sin rebote y lo oculto rebota 123ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'TARIFARIO_PUBLICAR · oficial': lo visible abre sin rebote y lo oculto rebota 94ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'TARIFARIO_PUBLICAR · rol TARIFARIO_PU…': lo visible abre sin rebote y lo oculto rebota 88ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'TARIFARIO_ADMINISTRAR · oficial': lo visible abre sin rebote y lo oculto rebota 90ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'TARIFARIO_ADMINISTRAR · rol TARIFARIO…': lo visible abre sin rebote y lo oculto rebota 88ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'SEGURIDAD_ACCESO_RESTABLECER · oficial': lo visible abre sin rebote y lo oculto rebota 113ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'SEGURIDAD_ACCESO_RESTABLECER · rol SE…': lo visible abre sin rebote y lo oculto rebota 112ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'TABLERO_SISTEMAS_VER · oficial': lo visible abre sin rebote y lo oculto rebota 88ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'TABLERO_SISTEMAS_VER · rol TABLERO_SI…': lo visible abre sin rebote y lo oculto rebota 98ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'BILLETERA_VER_TERCEROS · oficial': lo visible abre sin rebote y lo oculto rebota 97ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'BILLETERA_VER_TERCEROS · rol BILLETER…': lo visible abre sin rebote y lo oculto rebota 88ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'RECLAMO_ATENDER · oficial': lo visible abre sin rebote y lo oculto rebota 96ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'RECLAMO_ATENDER · rol RECLAMO_ATENDER': lo visible abre sin rebote y lo oculto rebota 86ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'SOLICITUD_INGRESO_RESOLVER · oficial': lo visible abre sin rebote y lo oculto rebota 88ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'SOLICITUD_INGRESO_RESOLVER · rol SOLI…': lo visible abre sin rebote y lo oculto rebota 93ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'REVERSO_AUTORIZAR · oficial': lo visible abre sin rebote y lo oculto rebota 91ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'REVERSO_AUTORIZAR · rol REVERSO_AUTOR…': lo visible abre sin rebote y lo oculto rebota 100ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'TESORERIA · oficial': lo visible abre sin rebote y lo oculto rebota 95ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'TESORERIA · rol TESORERIA': lo visible abre sin rebote y lo oculto rebota 88ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD · oficial': lo visible abre sin rebote y lo oculto rebota 92ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD · rol CONTABILIDAD': lo visible abre sin rebote y lo oculto rebota 86ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'AUDITOR_INTERNO · oficial': lo visible abre sin rebote y lo oculto rebota 89ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'AUDITOR_INTERNO · rol AUDITOR_INTERNO': lo visible abre sin rebote y lo oculto rebota 85ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'SEGURIDAD_FACTOR_REINSCRIBIR · oficial': lo visible abre sin rebote y lo oculto rebota 110ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'SEGURIDAD_FACTOR_REINSCRIBIR · rol SE…': lo visible abre sin rebote y lo oculto rebota 114ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CATALOGO_EDITAR · oficial': lo visible abre sin rebote y lo oculto rebota 112ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CATALOGO_EDITAR · rol CATALOGO_EDITAR': lo visible abre sin rebote y lo oculto rebota 112ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_CERRAR · oficial': lo visible abre sin rebote y lo oculto rebota 90ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_CERRAR · rol CONTABI…': lo visible abre sin rebote y lo oculto rebota 94ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR · …': lo visible abre sin rebote y lo oculto rebota 97ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR · …': lo visible abre sin rebote y lo oculto rebota 99ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_PAGAR · oficial': lo visible abre sin rebote y lo oculto rebota 99ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_PAGAR · rol CONTABIL…': lo visible abre sin rebote y lo oculto rebota 101ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_ACTIVOS_FIJOS · ofic…': lo visible abre sin rebote y lo oculto rebota 91ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_ACTIVOS_FIJOS · rol …': lo visible abre sin rebote y lo oculto rebota 90ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_REPORTES · oficial': lo visible abre sin rebote y lo oculto rebota 89ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'CONTABILIDAD_ERP_REPORTES · rol CONTA…': lo visible abre sin rebote y lo oculto rebota 99ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PUBLICIDAD_APROBAR_CAMPANA · oficial': lo visible abre sin rebote y lo oculto rebota 88ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PUBLICIDAD_APROBAR_CAMPANA · rol PUBL…': lo visible abre sin rebote y lo oculto rebota 85ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PUBLICIDAD_LIQUIDAR · oficial': lo visible abre sin rebote y lo oculto rebota 84ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'PUBLICIDAD_LIQUIDAR · rol PUBLICIDAD_…': lo visible abre sin rebote y lo oculto rebota 85ms
+ ✓  backoffice  src/app/nucleo/menu-y-guardias.spec.ts > menú ⇔ guardias de las rutas > 'ACCESOS_ADMINISTRAR · SEGURIDAD': lo visible abre sin rebote y lo oculto rebota 133ms
+ Test Files  4 passed (4)
+      Tests  126 passed (126)

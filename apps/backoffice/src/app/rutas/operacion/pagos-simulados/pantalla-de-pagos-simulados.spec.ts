@@ -125,4 +125,15 @@ describe('PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18', () => 
     expect(boton(f, 'Simular todos los pendientes')).toBeUndefined()
     http.expectNone(`${GW}/qr/simulador/grupos/${GRUPO}/pagos`)
   })
+
+  it('correcto: con ?grupo= (enlace desde el detalle del grupo) llega preelegido y pide sus pagos sin tocar nada', async () => {
+    TestBed.inject(Sesion).abrir('t', ['ver:operacion', 'ADMIN_PLATAFORMA'], 'r')
+    const f = TestBed.createComponent(PantallaDePagosSimulados)
+    f.componentRef.setInput('grupo', GRUPO)
+    f.detectChanges()
+    await contestar(f, grupos(), GRUPOS)
+    await contestar(f, listado(), PAGOS)
+    await quieta(f)
+    expect(filasDe<PagoSimulado>(f)?.map((p) => p.pagoId)).toEqual([A, B])
+  })
 })
