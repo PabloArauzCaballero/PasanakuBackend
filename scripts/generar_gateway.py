@@ -82,12 +82,16 @@ SALUD = {
             "http_statuses": [429, 404, 500, 501, 502, 503, 504, 505],
         },
     },
+    # Pasivo: UN fallo de TCP (connect rechazado o vencido) saca a la replica. Con 3, tras un
+    # `docker stop` real el reintento de least-connections volvia a elegir la replica caida
+    # (tiene 0 conexiones activas) y un cliente vio un 500 (evidencia H3.S3.M3). El activo la
+    # devuelve cuando /actuator/health/readiness vuelve a dar 200.
     "passive": {
         "type": "http",
         "healthy": {"successes": 5},
         "unhealthy": {
             "http_failures": 3,
-            "tcp_failures": 3,
+            "tcp_failures": 1,
             "timeouts": 3,
             "http_statuses": [500, 502, 503, 504],
         },

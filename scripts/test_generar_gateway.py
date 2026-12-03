@@ -136,7 +136,7 @@ class GenerarGatewayTest(unittest.TestCase):
             self.assertEqual(activa["http_path"], "/actuator/health/readiness")
             self.assertGreater(activa["healthy"]["interval"], 0)
             self.assertGreater(activa["unhealthy"]["interval"], 0)
-            self.assertGreater(u["healthchecks"]["passive"]["unhealthy"]["tcp_failures"], 0)
+            self.assertEqual(u["healthchecks"]["passive"]["unhealthy"]["tcp_failures"], 1)
 
     def test_cors_local_y_desplegado_sin_origenes_fijos(self):
         cors = lambda c: next(p for p in c["plugins"] if p["name"] == "cors")["config"]  # noqa: E731

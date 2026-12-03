@@ -85,7 +85,7 @@ reemplaza_parcialmente: "ADR-050 (el mecanismo; la decisión de cortar por tasa 
    réplica (`<svc>:8080`, `<svc>-2:8080`…; réplicas declaradas en `modelo.py → REPLICAS_GATEWAY`).
    `healthchecks.active` `GET /actuator/health/readiness` (healthy cada 5 s / 2 éxitos;
    unhealthy cada 2 s / 2 fallos http, 2 tcp, 2 timeouts) y `healthchecks.passive`
-   (unhealthy con 3 fallos tcp, 3 timeouts o 3 respuestas 500/502/503/504).
+   (unhealthy con **1** fallo tcp —medido: con 3, tras un `docker stop` un cliente vio un 500—, 3 timeouts o 3 respuestas 500/502/503/504).
    `retries: 2` en el service (equivale a `proxy_next_upstream` de NGINX).
 10. **`GET /api/v1/version`**: route propia con `request-termination` (200, el mismo cuerpo).
 11. **AMB-3 — NGINX de borde**: se **retira**. Verificado leyendo `aportaya.conf`: no termina TLS
