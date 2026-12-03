@@ -1,6 +1,6 @@
 # Reporte — EJEC-15 · portal backoffice al step-up v2 (B-59)
 
-> **AVANCE: 16 / 25 — 64,0 %.** Relevo f en curso: correcciones del FAIL de REV-15 (A1 lint, M1 neto viejo tras rechazo, bajas) y merge de nice-mayer (identidad 1.2.0). P-12 sigue abierto por falta de contrato de lectura del expediente en garantía (+R14-03).
+> **AVANCE: 17 / 25 — 68,0 %.** Relevo f en curso: correcciones del FAIL de REV-15 (A1 lint ya verde; M1 neto viejo tras rechazo; bajas) y merge de nice-mayer (identidad 1.2.0). P-12 sigue abierto por falta de contrato de lectura del expediente en garantía (+R14-03).
 
 - Fecha: 2026-12-02 (relevo e: 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec15-portal-stepup-v2`
 - Peldaño de evidencia alcanzado (relevo e): actos de gobierno `TESTED` contra el contrato real de identidad 1.1.0 (sin servicio corriendo, sin E2E: el diálogo no cambia de forma); P-25, retiro y mesa `VERIFIED` **contra doble** (E2E con navegador, red y consola vigiladas, capturas 3 anchos × 2 temas inspeccionadas) sin integración real con EJEC-10. No es `REGRESSION_VERIFIED`: falta la corrida contra los servicios integrados.
@@ -23,6 +23,7 @@
 | H5.S1.M6 | P-25 E2E dirigido + prueba visual **contra doble**: verificar (con Escape que no registra), 503 → reintento con misma clave y evidencia → «ya estaba registrada», 422 AP-CU18-09 al código; 42 capturas (7 estados × 3 anchos × 2 temas) inspeccionadas; 3 defectos visuales propios corregidos | `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers CI=1 yarn playwright test e2e/verificacion-cuenta-destino.e2e.ts --trace off --retries 0` | 3/3 · `evidencia/h5-m6-p25-e2e-visual.txt`, `capturas-b59-cuenta-destino/` |
 | H4.S2.M1 | E2E dirigido + prueba visual: retiro (falta código, confirmación con neto, registrada, evidencia rechazada) y mesa (confirmación con neto, orden emitida, evidencia rechazada, entrega no disponible) | `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers CI=1 yarn playwright test e2e/mesa-de-entrega.e2e.ts e2e/retiro-aprobacion.e2e.ts --trace off --retries 0` | 9/9 con `afirmarRed` (sin 4xx/5xx ni errores de consola no declarados) · `evidencia/h5-e2e-retiro-y-mesa.txt` · capturas inspeccionadas en `capturas-b59-retiro/` y `capturas-b59-mesa/` |
 | H7.S1.M1 + M2 | Rama sincronizada con nice-mayer (merge `21c4a9f8a`, sin conflictos); identidad 1.2.0 regenerada con `generateOpenApiClients`: `VERIFICAR_CUENTA_DESTINO` pasa de doble a la tabla real (`ACTOS_DE_DINERO_SIN_MONTO`, tipado contra el enum generado) | `./gradlew generateOpenApiClients` · `yarn typecheck` · `yarn ng test --include=…paso-de-seguridad-v2*… --include=…cuentas-destino/**…` | EXIT=0 · EXIT=0 · 56/56 · `evidencia/h7-m2-identidad-120.txt` |
+| H7.S1.M3 | A1 de REV-15: `nucleo/menu.ts` 207 → 171 líneas extrayendo la entrada Cumplimiento a `menu-cumplimiento.ts` (44); el menú es byte a byte el mismo (lateral fijo, todas con ícono, sin «Inicio») | spec temporal que vuelca `MENU` antes/después + `cmp` · `yarn ng test` menú/matriz/layout · `yarn lint` | MENU_IDENTICO · 205/205 · TODO OK · `evidencia/h7-m3-menu-lint.txt` |
 
 ## A medias
 ninguna
