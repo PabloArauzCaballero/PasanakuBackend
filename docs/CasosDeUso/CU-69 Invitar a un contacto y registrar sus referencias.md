@@ -246,6 +246,14 @@ Dado un grupo con todas las firmas
 Cuando el organizador lo inicia
 Entonces cada integrante tiene un turno distinto en el detalle y el criterio es la calificacion
 
+Dado un grupo listo con puntajes distintos
+Cuando el organizador lo inicia
+Entonces hay un solo grupos.periodo_abierto del periodo 1, un grupos.grupo_iniciado, y el orden y su foto por calificacion
+
+Dado transparencia sin responder
+Cuando el organizador inicia el grupo
+Entonces falla con AP-CU137-01 y tampoco queda el grupos.periodo_abierto: se revierte junto con todo el inicio
+
 Dado el organizador de un grupo viejo, pendiente de firma y sin cupo
 Cuando firma
 Entonces ocupa el primer cupo libre, figura FIRMADO y el grupo cuenta dos cupos ocupados
