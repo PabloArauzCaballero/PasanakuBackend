@@ -95,7 +95,7 @@ una sola vez, con rastro y `aportes.cuota_en_mora`; y ese hecho abre en `garanti
 `AUTOMATICO_VENCIMIENTO` y su plazo de descargo, una sola vez por cuota, sin sanción automática.
 **DoD:** dirigidos rojos antes / verdes después (salida pegada); regresión `aportes` y `garantia` `--rerun-tasks` 0 fallos;
 `testBarrido`; `sql/aplicar.sql` ×2; `ci_pasos.sh` 15/15; `git merge-tree` limpio contra nice-mayer.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS — 11/12 HECHO a nivel TESTED; H2.S2.M4 (titular real desde `grupos`) TODO: el expediente automático queda apagado por omisión
 
 Decisiones de esta etapa (registradas):
 - **R19-01**: el disparador real es el **vencimiento de la gracia**: trabajo diario (ShedLock, como recargos) que llama a la
@@ -106,6 +106,11 @@ Decisiones de esta etapa (registradas):
   proceso». El expediente se abre solo, `NOTIFICADO` con su plazo (el único estado de apertura que CU-25 implementa);
   ninguna sanción, cobertura ni reputación se ejecuta sin el resto del proceso (91.4).
 - **A3 se cierra**: ya no queda cuota vencida sin pasar a mora.
+- **Titular del participante**: el expediente exige `usuario_id` (NOT NULL, FK a `identidad.usuario`) y ni `aportes` ni
+  `garantia` lo conocen; lo afirma `grupos`, que no expone la operación. Regla 65: puerto `TitularDelParticipante`,
+  simulado en tres niveles; consumidor apagado por omisión (`aportaya.garantia.expediente-automatico.habilitado=false`).
+- **Actor sistema en CU-25**: `declarar` con contexto de sistema deja `reportado_por`/`aportada_por`/`ejecutado_por` vacíos
+  (nullable) y `es_automatico = true`; el camino del organizador no cambia.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -116,11 +121,11 @@ Decisiones de esta etapa (registradas):
 | H2.S2.M2 | Rojo R19-02: prueba de `garantia` que procesa `cuota_en_mora` y espera expediente | Sin consumidor → FAIL | `./gradlew :servicios:garantia:integrationTest --tests '*CuotaEnMora*'` → FAILED (`evidencia/h2-r1902-rojo.txt`) | HECHO (5/6 FAILED: `fk_registro_incumplimiento_reportado_por` — el sistema como declarante rompía la FK; `evidencia/h2-r1902-rojo.txt`) |
 | H2.S2.M3 | Verde R19-02: consumidor + caso de uso en `garantia` que abre el expediente CU-25 (origen `AUTOMATICO_VENCIMIENTO`), idempotente (evento y obligación), tres niveles (correcto, límite: duplicado/otro event_id, inválido: payload sin campos / titular no resuelto) | Dirigidos verdes | `./gradlew :servicios:garantia:integrationTest --tests '*CuotaEnMora*'` → PASS (`evidencia/h2-r1902-verde.txt`) | HECHO contra doble del titular (CU25ExpedienteAutomatico 6/6, consumidor 12/12, CU25* 27/27; `evidencia/h2-r1902-verde.txt`) |
 | H2.S2.M4 | Adaptador real de `TitularDelParticipante` (participante → usuario) contra una operación de `grupos` y encendido de `aportaya.garantia.expediente-automatico.habilitado` | Con `grupos` real, la cuota en mora abre el expediente sin doble | Pacto consumidor + prueba contra `grupos` real + arranque con la propiedad en `true` | TODO — exige un endpoint nuevo en `grupos` (sesión de Kong / fuera del lote); contrato nombrado y simulado en tres niveles (regla 65) |
-| H2.S3.M1 | Regresión `aportes` `--rerun-tasks` | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:aportes:{test,integrationTest,webTest,testBarrido,check}` | TODO |
-| H2.S3.M2 | Regresión `garantia` `--rerun-tasks` | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:garantia:{test,integrationTest,check}` (+ tareas que existan) | TODO |
-| H2.S3.M3 | Esquema ×2 | exit 0 ×2 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | TODO |
-| H2.S3.M4 | `ci_pasos.sh` | 15/15 | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | TODO |
-| H2.S3.M5 | Merge limpio | exit 0 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | TODO |
+| H2.S3.M1 | Regresión `aportes` `--rerun-tasks` | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:aportes:{test,integrationTest,webTest,testBarrido,check}` | HECHO (95 · 247 · 121 · 4, 0 fallos; `evidencia/h2-regresion.txt`) |
+| H2.S3.M2 | Regresión `garantia` `--rerun-tasks` | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:garantia:{test,integrationTest,check}` (+ tareas que existan) | HECHO (test 53 · integrationTest 114 · webTest 55 · testBarrido 2, 0 fallos; `evidencia/h2-regresion.txt`) |
+| H2.S3.M3 | Esquema ×2 | exit 0 ×2 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | HECHO (exit=0 ×2; `evidencia/h2-esquema-x2.txt`; sin cambios en `sql/`) |
+| H2.S3.M4 | `ci_pasos.sh` | 15/15 | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | HECHO (15 × exit=0, `FALLOS: ninguno`, tras agregar `EXPEDIENTE_AUTOMATICO_HABILITADO` al generador de Compose; `evidencia/h2-ci-pasos.txt`) |
+| H2.S3.M5 | Merge limpio | exit 0 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | HECHO (exit=0 contra nice-mayer `b54455d7e`; `evidencia/h2-merge-tree.txt`) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

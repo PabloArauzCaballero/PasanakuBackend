@@ -1,4 +1,4 @@
-> **AVANCE: 14 / 20 — 70,0 %.** EJEC-19b EN CURSO. **R19-01** corregido (TESTED): la cuota impaga pasa a `EN_MORA` el día siguiente al fin de su gracia por un trabajo diario, sin depender de otra apertura. **R19-02** (TESTED contra un doble del titular): `garantia` abre el expediente CU-25 con origen `AUTOMATICO_VENCIMIENTO` y su plazo de descargo, sin sanción; **apagado por omisión** hasta que `grupos` exponga el titular del participante (H2.S2.M4 TODO). R19-03 y R19-05 hechos. Faltan regresiones y gates de H2.
+> **AVANCE: 19 / 20 — 95,0 %.** EJEC-19b: **R19-01 corregido (TESTED)** — la cuota impaga pasa a `EN_MORA` el día siguiente al fin de su gracia por un trabajo diario, sin depender de otra apertura (también la del último periodo). **R19-02 a medias**: `garantia` abre el expediente CU-25 (origen `AUTOMATICO_VENCIMIENTO`, plazo de descargo, sin sanción), TESTED **contra un doble del titular** y **apagado por omisión** hasta que `grupos` exponga participante → usuario (H2.S2.M4 TODO). R19-03, R19-05 y R19-06 resueltos. Regresión `aportes` y `garantia` 0 fallos, `ci_pasos.sh` 15/15, `merge-tree` limpio. **No VERIFIED**: sin stack real con Kafka.
 
 # Reporte — EJEC19 · P-16: abrir el periodo N con cuotas del N-1 impagas
 
@@ -30,7 +30,18 @@
 ## EJEC-19b — correcciones de REV-19 (H2 del PLAN)
 
 Revisión: `origin/claude/mvp-rev19-p16`, `docs/trabajo/2026-12-03-rev19-p16/INFORME.md` (FAIL: R19-01 Alta, R19-02 Media,
-R19-03..06 Baja). Peldaño de H2 hasta ahora: **TESTED** en `aportes`.
+R19-03..06 Baja). Peldaño por área: `aportes` (mora por vencimiento) **TESTED**; `garantia` (expediente automático)
+**TESTED contra un doble** del titular; integración con `grupos` para el titular **UNKNOWN / no construida**. Peldaño de H2:
+el más bajo en alcance.
+
+| Hallazgo | Estado |
+|---|---|
+| R19-01 Alta | Corregido: `MoraPorVencimiento` + `MoraPorVencimientoDiaria`; pruebas con el calendario real de `grupos` y el último periodo |
+| R19-02 Media | A medias: consumidor y caso de uso en `garantia` por el camino existente de CU-25, contra doble del titular; apagado por omisión |
+| R19-03 Baja | Corregido: `FOR NO KEY UPDATE` en los dos disparadores |
+| R19-04 Baja | Sin cambio (alcance de `grupos`, REV-8 pregunta 2 sigue abierta) |
+| R19-05 Baja | Corregido: `contratos/pactos/aportes-garantia-cuota-en-mora.json` + prueba productor y consumidor |
+| R19-06 Baja | Resuelto por R19-01: el trabajo diario pasa a mora lo vencido sin importar por qué camino nació la cuota (no se tocó el endpoint) |
 
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
@@ -40,6 +51,11 @@ R19-03..06 Baja). Peldaño de H2 hasta ahora: **TESTED** en `aportes`.
 | H2.S2.M1 | R19-05: pacto `contratos/pactos/aportes-garantia-cuota-en-mora.json` y prueba del productor; de paso, `@BeforeEach` con el feriado del año (las pruebas R19 dependían del orden) | `./gradlew :servicios:aportes:integrationTest --tests '*CU21PactoCuotaEnMora*' --tests '*CU21R19*' --tests '*P16*'` | PASS 1 + 5 + 6 + 5 — `evidencia/h2-r1905-pacto.txt` |
 | H2.S2.M2 | Rojo de R19-02: con el camino existente de CU-25, el sistema como declarante rompe `fk_registro_incumplimiento_reportado_por` | `./gradlew :servicios:garantia:integrationTest --tests '*CU25ExpedienteAutomatico*'` (CU-25 sin ajuste) | FAIL esperado 5/6 — `evidencia/h2-r1902-rojo.txt` |
 | H2.S2.M3 | `ConsumidorDeCuotasEnMoraKafka` → `ExpedientePorCuotaEnMora` (titular fuera de la transacción) → `AperturaAutomaticaDelExpediente` (marca del evento + `CU25DeclararIncumplimiento.declarar`, actor sistema = vacío y `es_automatico`) | `./gradlew :servicios:garantia:integrationTest --tests '*CU25*' :servicios:garantia:test --tests '*ConsumidorDeCuotasEnMora*'` | PASS: automático 6/6 (rol real `svc_garantia`), resto CU-25 21/21, borde Kafka 12/12; criterios garantia sin divergencias — `evidencia/h2-r1902-verde.txt` |
+| H2.S3.M1 | Regresión `aportes` | `./gradlew --continue --rerun-tasks :servicios:aportes:{test,integrationTest,webTest,testBarrido,check}` | `BUILD SUCCESSFUL`; 95 · 247 · 121 · 4, 0 fallos — `evidencia/h2-regresion.txt` |
+| H2.S3.M2 | Regresión `garantia` | `./gradlew --continue --rerun-tasks :servicios:garantia:{test,integrationTest,webTest,testBarrido,check}` | `BUILD SUCCESSFUL`; 53 · 114 · 55 · 2, 0 fallos — `evidencia/h2-regresion.txt` |
+| H2.S3.M3 | Esquema ×2 (sin cambios en `sql/`) | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | `exit=0` ×2 — `evidencia/h2-esquema-x2.txt` |
+| H2.S3.M4 | `ci_pasos.sh` | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | 15 × `exit=0`, `FALLOS: ninguno` — `evidencia/h2-ci-pasos.txt` |
+| H2.S3.M5 | Merge limpio | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | `exit=0` contra `b54455d7e` — `evidencia/h2-merge-tree.txt` |
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -69,22 +85,51 @@ R19-03..06 Baja). Peldaño de H2 hasta ahora: **TESTED** en `aportes`.
 | Grupo CONFORMADO sin turnos | `grupoConformadoSinTurnos` | **`aportes` genera y pasa a mora igual**: no ve el estado del grupo. Que un grupo `CONFORMADO` sin sorteo no abra periodos lo tiene que decidir/impedir `grupos` (pregunta 2 de REV-8, sigue abierta) |
 
 ## A medias
-Ninguna microtarea. El **hito H1** queda en TESTED, no VERIFIED:
-- Qué anda: el cambio de estado, el rastro y el evento, idempotentes y atómicos, demostrados contra Postgres real.
-- Qué no anda: el expediente de CU-25 no se abre a partir del evento (no hay consumidor en `garantia`).
-- Qué falta exactamente: (1) decisión A1 de Pablo; (2) si es «automático», un consumidor de `aportaya.aportes.cuota_en_mora`
-  en `garantia` que llame a `CU25DeclararIncumplimiento.declarar` con origen `AUTOMATICO_VENCIMIENTO` y resuelva el
-  `usuarioId` del participante (el evento no lo trae), más su pacto en `contratos/pactos/`; (3) recorrido en el stack real
-  (NGINX→gateway→servicios→Postgres/Kafka) con un periodo 2 abierto por el trabajo de `grupos`.
-- Dónde quedó: rama `claude/mvp-ejec19-p16-periodo-con-impagas`, compila, regresión en verde.
+### H2.S2.M3 / R19-02 — el expediente automático existe pero está apagado
+- Qué anda: `ConsumidorDeCuotasEnMoraKafka` lee el pacto y rechaza lo ilegible (12/12); `ExpedientePorCuotaEnMora` +
+  `AperturaAutomaticaDelExpediente` abren UN expediente CU-25 `NOTIFICADO`, origen `AUTOMATICO_VENCIMIENTO`, plazo de
+  descargo de 5 días guardado, evidencia inmutable, historial `es_automatico`, sin sanción/restricción/cobertura;
+  idempotente por evento y por obligación; sin titular no escribe ni marca (6/6 con el rol real `svc_garantia`).
+- Qué no anda: en producción nadie resuelve participante → usuario: el consumidor y el caso de uso solo existen con
+  `aportaya.garantia.expediente-automatico.habilitado=true`, que hoy es `false` (encendido sin adaptador, no arranca).
+- Qué falta exactamente: (1) una operación de `grupos` que devuelva el `usuarioId` de un participante a la identidad de
+  servicio `SERVICIO_GARANTIA` (endpoint nuevo → sesión de Kong); (2) su adaptador `TitularDelParticipantePorHttp` con
+  timeout y circuit breaker (patrón `RecaudoPorHttp`) y su pacto consumidor; (3) al encender, el grupo de consumo
+  `garantia-cuotas-en-mora` debe leer desde el principio del tópico (o `aportes` re-emitir) para no perder las cuotas que
+  pasaron a mora mientras estuvo apagado; (4) stack real con Kafka.
+- Dónde quedó: rama `claude/mvp-ejec19-p16-periodo-con-impagas`, compila, regresión `garantia` en verde.
+
+### H1 — sigue en TESTED, no VERIFIED
+- Qué anda: el cambio de estado, el rastro y el evento, idempotentes y atómicos, demostrados contra Postgres real, ahora
+  también por vencimiento diario.
+- Qué no anda / falta: recorrido en el stack real (Kafka, relevo del outbox, trabajo programado con ShedLock).
+- Dónde quedó: misma rama, compila.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Consumidor del expediente en `garantia` | DECISION_REQUIRED | Pablo (A1). No es un bloqueo de ejecución: el contrato del evento existe y está probado del lado productor |
-| Recorrido en el stack real con Kafka | TODO (fuera de este turno) | Levantar el stack completo; no se hizo |
+| H2.S2.M4 · titular real desde `grupos` + encendido del expediente automático | TODO | Endpoint nuevo en `grupos` (sesión de Kong / Pablo). Contrato nombrado y simulado en tres niveles (regla 65) |
+| Recorrido en el stack real con Kafka | TODO | Levantar el stack completo; no se hizo |
+| R19-04 grupo `CONFORMADO` sin turnos | sin cambio | `grupos` (REV-8 pregunta 2) |
 
 ## Evidencia
+EJEC-19b (en `evidencia/`): `h2-m1-rojo.txt`, `h2-m2-verde.txt`, `h2-r1905-pacto.txt`, `h2-r1902-rojo.txt`,
+`h2-r1902-verde.txt`, `h2-regresion.txt`, `h2-esquema-x2.txt`, `h2-ci-pasos.txt`, `h2-merge-tree.txt`.
+
+```text
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU21R19*'          (antes del cambio)
+5 tests completed, 3 failed   ·   expected: 1  but was: 0
+$ ./gradlew :servicios:garantia:integrationTest --tests '*CU25ExpedienteAutomatico*'   (CU-25 sin ajuste de actor)
+6 tests completed, 5 failed   ·   violates foreign key constraint "fk_registro_incumplimiento_reportado_por"
+$ ./gradlew --continue --rerun-tasks :servicios:{aportes,garantia}:{test,integrationTest,webTest,testBarrido,check}
+BUILD SUCCESSFUL in 2m 37s
+aportes 95 · 247 · 121 · 4 — garantia 53 · 114 · 55 · 2 — 0 fallos, 0 skipped
+$ bash .../ci_pasos.sh
+15 × exit=0 · FALLOS: ninguno
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD
+merge-tree exit=0
+```
+
 ```text
 $ ./gradlew :servicios:aportes:integrationTest --tests '*P16*'        (HEAD sin la implementación)
 CU21P16PeriodoConImpagasTest > HOY: abrir el periodo 2 deja la cuota vencida e impaga del 1 en PENDIENTE ... FAILED
@@ -135,6 +180,13 @@ Datos de prueba sintéticos; ninguna salida contiene datos de personas.
 - Riesgo residual: el evento lleva `montoPendiente` (como `aporte_cobrado` lleva `monto`), por Kafka interno.
 
 ## No cubierto
+- EJEC-19b: el `@Scheduled`/ShedLock de `MoraPorVencimientoDiaria` no se disparó por reloj; se probó `MoraPorVencimiento`
+  (la misma llamada, contexto de sistema, rol real) y que el bean existe (`ArranqueTest`).
+- EJEC-19b: el expediente automático se probó contra un DOBLE del titular; nunca contra `grupos`. El `@KafkaListener` de
+  `garantia` no se ejercitó con un broker; sí su `leer` (pacto) y el caso de uso contra Postgres real.
+- EJEC-19b: precondición 3 de CU-25 (avisos de CU-81 agotados) no se verifica: la escalera de CU-81 tiene un escalón
+  `POST_GRACIA` que puede salir después de abrir el expediente (ver Decisiones, A6). Tampoco lo verifica el camino manual.
+- 98.8.4 (caída del dependido) y 98.8.5 (traza cruzando servicios) no se hicieron: el dependido real no existe aún.
 - Stack real con Kafka: el `@KafkaListener` y el relevo del outbox no se ejercitaron en este turno; solo el caso de uso con
   su transacción, contra Postgres real.
 - El endpoint de operaciones `POST /aportes/periodos/{id}/obligaciones` **no** pasa a mora (no es «la apertura»). Si se
@@ -144,6 +196,15 @@ Datos de prueba sintéticos; ninguna salida contiene datos de personas.
 - Prueba de caída del dependido (98.8.4) y traza con `correlationId` cruzando servicios: no aplican sin consumidor; no hechas.
 
 ## Desvíos del plan
+- EJEC-19b: la prueba de caracterización de REV-19 (afirmaba el defecto) se reescribió como criterio, con el prefijo
+  `R19-01 ·` quitado del nombre porque `verificar_criterios.py` exige que empiece por Dado.
+- EJEC-19b: `BaseDeMoraAlAbrir` carga el feriado del año en `@BeforeEach`: las pruebas que no usaban el armado del grupo
+  dependían del orden (falló `CU21PactoCuotaEnMoraTest` corriendo solo: «No hay calendario de feriados cargado para 2026»).
+- EJEC-19b: no planificado, necesario para `ci_pasos.sh` (6h): `EXPEDIENTE_AUTOMATICO_HABILITADO=false` en
+  `scripts/generar_compose.py` y en el `docker-compose.coolify.yml` regenerado.
+- EJEC-19b: H2.S2.M4 se agregó al plan al descubrir que el expediente exige `usuario_id` y nadie lo provee.
+- EJEC-19b: el `gradlew.bat` con diff fantasma volvió a aparecer en el checkout; se descartó (`git switch -f`), no se
+  commiteó.
 - Los tests se llaman `CU21P16…Test`: el filtro de `integrationTest` solo incluye `CU*Test`.
 - El `UPDATE` vive en una clase nueva `MoraAlAbrirRepositorio` y no en `ObligacionRepositorio`: el barrido de tamaño (300
   líneas) bloqueó la primera regresión (`ObligacionRepositorio.java 338 lineas`). `ObligacionRepositorio` quedó idéntico a
@@ -157,18 +218,30 @@ Datos de prueba sintéticos; ninguna salida contiene datos de personas.
 - El daemon de Docker no estaba corriendo: se levantó `dockerd` en el contenedor.
 
 ## Riesgos residuales y deuda
-- **Mora que vence después de abrir N**: si la gracia de una cuota del N-1 vence después de que se abrió N, nadie la pasa a
-  `EN_MORA` hasta que se abra N+1 (no hay trabajo de vencimiento diario). El trabajo de recargos sí la ve como vencida.
-- Sin consumidor de `aportes.cuota_en_mora`: los eventos se publican y nadie los lee todavía.
+- ~~Mora que vence después de abrir N~~: resuelto por R19-01 (trabajo diario).
+- Mientras el expediente automático esté apagado, `aportes.cuota_en_mora` se publica y nadie lo consume: al encenderlo, sin
+  leer desde el principio del tópico, se pierden las detecciones anteriores (retención del tópico).
+- `EN_MORA` hace `alDia = false` en `aportes` y `grupos` niega permuta/traspaso/subasta (señalado por REV-19, R19-02): ahora
+  ocurre el día siguiente a la gracia y no un periodo tarde. Es la precondición vigente de esos casos de uso, no una sanción.
+- El expediente nace `NOTIFICADO` porque es el único estado de apertura que implementa CU-25 (append-only: `notificado_en`
+  no se puede escribir después); no hay consumidor de `garantia.incumplimiento_declarado` que haga llegar el aviso. Es
+  deuda previa de CU-25 (igual en el camino manual).
+- Dos `cuota_en_mora` de la misma obligación a la vez: uno pierde por la unicidad y se reintenta (probado); con el reintento
+  del contenedor de Kafka acotado a 10 s, un perdedor podría descartarse, sin daño (el expediente ya existe).
 - `dias_mora` de la fila no se actualiza (nadie lo mantiene hoy); el atraso viaja en el evento.
 
 ## Decisiones y ambigüedades (a confirmar con Pablo)
-- **A1 (DECISION_REQUIRED)**: ¿el expediente CU-25 se abre solo con origen `AUTOMATICO_VENCIMIENTO`, o lo declara el
-  organizador con su evidencia? 91.4: «el sistema no castiga solo»; CU-25 exige evidencia y `usuarioId`.
+- **A1 (cerrada por EJEC-19b, R19-02)**: el expediente CU-25 se abre solo, porque CU-25 «Actores y disparador» ya define al
+  sistema como detector «vencido el plazo de gracia» y P-16 pide «sigue el debido proceso». Abrirlo no sanciona.
+- **A5 (supuesto, EJEC-19b)**: el expediente automático nace `APORTE_IMPAGO`, severidad `LEVE`, `afecto_a_la_entrega=false`,
+  evidencia `LOG_SISTEMA`. La gravedad y si afecta la entrega las define la política de sanción; confirmar con Pablo.
+- **A6 (DECISION_REQUIRED, Pablo)**: precondición 3 de CU-25 «avisos de CU-81 agotados»: la escalera tiene un escalón
+  `POST_GRACIA` configurable. ¿El expediente se abre el día siguiente a la gracia (implementado) o después del último
+  recordatorio post-gracia?
 - **A2 (supuesto tomado)**: «cuotas del N-1» = cuotas de cualquier periodo anterior a N del grupo, vencidas e impagas (incluye
   una N-2 que hubiera quedado `PENDIENTE`). Confirmar si debe ser solo N-1.
 - **A3 (supuesto tomado)**: «vencida» = `fecha_fin_gracia < hoy` (La Paz), la definición que ya usan CU-14 y los recargos.
 - **A4**: grupo `CONFORMADO` sin turnos — `aportes` no lo frena (test `grupoConformadoSinTurnos`); es de `grupos`.
 
 ## Procesos que quedan corriendo
-Ninguno: contenedor `ejec19-pg` eliminado, `dockerd` detenido, daemon de Gradle detenido (`./gradlew --stop`).
+EJEC-19b: ninguno — contenedor `ejec19b-pg` eliminado, `dockerd` detenido, daemon de Gradle detenido (`./gradlew --stop`).
