@@ -1,0 +1,420 @@
+(node:4564) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4575) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+• turbo 2.10.11
+
+   • Packages in scope: @aportaya/backoffice, @aportaya/dominio-cliente, @aportaya/simulado, @aportaya/tokens, @aportaya/tutoriales, @aportaya/ui, @aportaya/web
+   • Running test:front in 7 packages
+   • Remote caching disabled, using shared worktree cache
+
+@aportaya/simulado:build: cache miss, executing 706a82a935f6cb50
+@aportaya/simulado:build: contratos convertidos desde /home/user/rev18: aportes (23 rutas) · auditoria (22 rutas) · cumplimiento (23 rutas) · entregas (18 rutas) · erp (20 rutas) · garantia (20 rutas) · grupos (43 rutas) · identidad (68 rutas) · inversiones (20 rutas) · notificaciones (10 rutas) · nucleo-financiero (28 rutas) · organizador (23 rutas) · publicidad (14 rutas) · tarifas (16 rutas) · transparencia (21 rutas)
+@aportaya/simulado:build: ejemplos: 4 creados · 1 reescritos por retiro (410) · 398 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+@aportaya/simulado:build: simulado: 1993 ejemplos inyectados · 369 rutas en generado/prism/todos.yaml
+@aportaya/tokens:build: cache miss, executing 3525b37bba8f0db8
+@aportaya/tokens:build: generado/tokens.css · 464 lineas
+@aportaya/tokens:build: generado/tokens.dart · 549 lineas
+@aportaya/tokens:build: vectores/monto.json · 5006 casos
+@aportaya/web:contenido: cache hit, replaying logs 1a2a2b825ca643e0
+@aportaya/web:contenido: contenido: 10 páginas · 10 indexables · robots.txt, sitemap.xml, llms.txt y llms-full.txt generados
+@aportaya/tokens:test:front: cache miss, executing 68e70b8e34909c16
+@aportaya/tokens:test:front: 
+@aportaya/tokens:test:front: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/user/rev18/packages/tokens[39m
+@aportaya/tokens:test:front: 
+@aportaya/tokens:test:front:  [32m✓[39m pruebas/tokens-contra-boveda.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+@aportaya/tokens:test:front:  [32m✓[39m pruebas/generados-coinciden.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+@aportaya/tokens:test:front:  [32m✓[39m pruebas/formatear-monto.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 90[2mms[22m[39m
+@aportaya/tokens:test:front:  [32m✓[39m pruebas/interpretar-monto.spec.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+@aportaya/tokens:test:front: 
+@aportaya/tokens:test:front: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+@aportaya/tokens:test:front: [2m      Tests [22m [1m[32m52 passed[39m[22m[90m (52)[39m
+@aportaya/tokens:test:front: [2m   Start at [22m 04:59:03
+@aportaya/tokens:test:front: [2m   Duration [22m 468ms[2m (transform 299ms, setup 0ms, import 460ms, tests 120ms, environment 0ms)[22m
+@aportaya/tokens:test:front: 
+@aportaya/dominio-cliente:test:front: cache miss, executing a344ce20f47d7c8d
+@aportaya/dominio-cliente:test:front: 
+@aportaya/dominio-cliente:test:front: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/user/rev18/packages/dominio-cliente[39m
+@aportaya/dominio-cliente:test:front: 
+@aportaya/dominio-cliente:test:front:  [32m✓[39m src/configuracion.spec.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+@aportaya/dominio-cliente:test:front:  [32m✓[39m src/posiciones.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+@aportaya/dominio-cliente:test:front:  [32m✓[39m src/cadena.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+@aportaya/dominio-cliente:test:front:  [32m✓[39m src/sorteo.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+@aportaya/dominio-cliente:test:front: 
+@aportaya/dominio-cliente:test:front: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+@aportaya/dominio-cliente:test:front: [2m      Tests [22m [1m[32m44 passed[39m[22m[90m (44)[39m
+@aportaya/dominio-cliente:test:front: [2m   Start at [22m 04:59:04
+@aportaya/dominio-cliente:test:front: [2m   Duration [22m 314ms[2m (transform 170ms, setup 0ms, import 230ms, tests 41ms, environment 0ms)[22m
+@aportaya/dominio-cliente:test:front: 
+@aportaya/ui:build: cache miss, executing 8699f59c0e9b9415
+@aportaya/ui:build: ui: se consume por alias de tsconfig; `ng build` empaqueta con ng-packagr cuando haga falta publicar
+@aportaya/simulado:test:front: cache miss, executing e1cce8bd722373a0
+@aportaya/simulado:test:front: 
+@aportaya/simulado:test:front: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/user/rev18/packages/simulado[39m
+@aportaya/simulado:test:front: 
+@aportaya/simulado:test:front:  [32m✓[39m pruebas/qr-interno-vs-interoperable.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+@aportaya/simulado:test:front:  [32m✓[39m pruebas/catalogo-de-errores.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+@aportaya/simulado:test:front:  [32m✓[39m pruebas/patrones-de-importe.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+@aportaya/simulado:test:front:  [32m✓[39m src/backoffice-sistemas/adaptador.spec.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 377[2mms[22m[39m
+@aportaya/simulado:test:front:  [32m✓[39m pruebas/ejemplos-contra-esquema.spec.ts [2m([22m[2m404 tests[22m[2m)[22m[33m 3162[2mms[22m[39m
+@aportaya/simulado:test:front: 
+@aportaya/simulado:test:front: [2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+@aportaya/simulado:test:front: [2m      Tests [22m [1m[32m434 passed[39m[22m[90m (434)[39m
+@aportaya/simulado:test:front: [2m   Start at [22m 04:59:05
+@aportaya/simulado:test:front: [2m   Duration [22m 3.44s[2m (transform 170ms, setup 0ms, import 454ms, tests 3.64s, environment 0ms)[22m
+@aportaya/simulado:test:front: 
+@aportaya/ui:test:front: cache miss, executing 5347c4dad19f1761
+@aportaya/ui:test:front: Automatically searching for and using Vitest configuration file.
+@aportaya/ui:test:front: ❯ Building...
+@aportaya/ui:test:front: ✔ Building...
+@aportaya/ui:test:front: Application bundle generation complete. [4.953 seconds] - 2026-12-03T04:59:14.968Z
+@aportaya/ui:test:front: 
+@aportaya/ui:test:front: 
+@aportaya/ui:test:front: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/user/rev18/packages/ui[39m
+@aportaya/ui:test:front: 
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/tabla-de-datos/tabla-de-datos.spec.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 189[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/estado-de-pantalla/estado-de-pantalla.frontend.spec.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 116[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/dialogo/dialogo.spec.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 89[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/estado-de-pantalla/estado-de-pantalla.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/dialogo/dialogo.frontend.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/listado/listado.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 312[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/posiciones-de-saldo/posiciones-de-saldo.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/listado/crear-listado.spec.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/estado-de-error/estado-de-error.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/area-de-texto/area-de-texto.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/seccion-clave-valor/seccion-clave-valor.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/barra-de-filtros/barra-de-filtros.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/exportar-listado/exportar.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/dialogo-de-confirmacion/dialogo-de-confirmacion.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/catalogo/catalogo.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 287[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/globo-de-tutorial/ubicacion.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/cabecera-de-pagina/cabecera-de-pagina.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/lista-de-opciones/lista-de-opciones.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/cajon-lateral/cajon-lateral.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/estado-de-pantalla/estado-de-pantalla.exhaustividad.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/nota-de-vista/nota-de-vista.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/estado-vacio/estado-vacio.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/tooltip/tooltip.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/paginacion/paginacion.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/error-de-envio/error-de-envio.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 226[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/dialogo/dialogo.foco.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 7[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/migas/migas.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/grupo-radio/grupo-radio.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/monto/monto.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/tarjeta-de-solicitud/tarjeta-de-solicitud.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 14[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/selector-segmentado/selector-segmentado.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 9[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/listado/singular.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/chips-de-filtro/chips-de-filtro.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 7[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/fecha/fecha.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/campo-monto/campo-monto.spec.ts [2m([22m[2m45 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/lista-de-movimientos/lista-de-movimientos.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/reloj-de-plazo/reloj-de-plazo.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 0[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/fila-de-cotejo/fila-de-cotejo.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 0[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/avatar/avatar.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 0[2mms[22m[39m
+@aportaya/ui:test:front:  [32m✓[39m [30m[45m ui [49m[39m src/cuenta-enmascarada/cuenta-enmascarada.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 0[2mms[22m[39m
+@aportaya/ui:test:front: 
+@aportaya/ui:test:front: [2m Test Files [22m [1m[32m40 passed[39m[22m[90m (40)[39m
+@aportaya/ui:test:front: [2m      Tests [22m [1m[32m233 passed[39m[22m[90m (233)[39m
+@aportaya/ui:test:front: [2m   Start at [22m 04:59:15
+@aportaya/ui:test:front: [2m   Duration [22m 3.55s[2m (transform 730ms, setup 274ms, import 1.02s, tests 1.73s, environment 338ms)[22m
+@aportaya/ui:test:front: 
+@aportaya/tutoriales:test:front: cache miss, executing d2f25c21ca8557c7
+@aportaya/tutoriales:test:front: 
+@aportaya/tutoriales:test:front: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/user/rev18/packages/tutoriales[39m
+@aportaya/tutoriales:test:front: 
+@aportaya/tutoriales:test:front:  [32m✓[39m src/validacion.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+@aportaya/tutoriales:test:front: 
+@aportaya/tutoriales:test:front: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+@aportaya/tutoriales:test:front: [2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+@aportaya/tutoriales:test:front: [2m   Start at [22m 04:59:19
+@aportaya/tutoriales:test:front: [2m   Duration [22m 165ms[2m (transform 25ms, setup 0ms, import 37ms, tests 6ms, environment 0ms)[22m
+@aportaya/tutoriales:test:front: 
+@aportaya/backoffice:test:front: cache miss, executing 2b46371f8779cfa0
+@aportaya/backoffice:test:front: Automatically searching for and using Vitest configuration file.
+@aportaya/backoffice:test:front: ❯ Building...
+@aportaya/backoffice:test:front: ✔ Building...
+@aportaya/backoffice:test:front: Application bundle generation complete. [29.158 seconds] - 2026-12-03T04:59:49.480Z
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front: [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: Campo is not used within the template of AbrirCaso[0m [1m[35m[plugin angular-compiler][0m
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front:     /home/user/rev18/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+@aportaya/backoffice:test:front: [37m      22 │   imports: [Dialogo, [32mCampo[37m, AreaDeTexto, ErrorDeEnvio],
+@aportaya/backoffice:test:front:          ╵                      [32m~~~~~[0m
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front: (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+@aportaya/backoffice:test:front:   - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+@aportaya/backoffice:test:front: Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/user/rev18/apps/backoffice[39m
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/gobierno-de-accesos.spec.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/admisiones/pantalla-de-admision.spec.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 385[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/verificaciones/pantalla-de-expedientes.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 410[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/entrada-estricta.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/listado/tabla-por-cursor.spec.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 706[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/usuarios-internos/pantalla-usuarios-internos.mutaciones.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 472[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/configuracion/parametros/pantalla-de-parametros-financieros.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 173[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/verificaciones/ficha-de-expediente.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 266[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/alertas/bandeja-de-alertas.spec.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 310[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/matriz-de-roles.spec.ts [2m([22m[2m45 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/publicidad/anunciantes/pantalla-de-anunciantes.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 1260[2mms[22m[39m
+@aportaya/backoffice:test:front:      [33m[2m✓[22m[39m aceptado · pide el primer lote de 100, pagina de a 10 y busca sin acentos [33m 474[2mms[22m[39m
+@aportaya/backoffice:test:front:      [33m[2m✓[22m[39m límite · vacío sin datos orienta; búsqueda sin coincidencias ofrece «Quitar filtros» y lo restablece [33m 473[2mms[22m[39m
+@aportaya/backoffice:test:front: Not implemented: Window's confirm() method
+@aportaya/backoffice:test:front: Not implemented: Window's confirm() method
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/cobros/ficha-de-cobro.spec.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 119[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/tablero/tablero.spec.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 172[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/admisiones/formulario-de-resolucion.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/casos/pantalla-de-caso.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 244[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 148[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/compras/tablas-de-compras.spec.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 298[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/estado/pantalla-de-estado.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 653[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.detalle.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 134[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/postulaciones/pantalla-de-postulacion.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 164[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/billetera/pantalla-de-billetera.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 134[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/configuracion/tarifario/pantalla-de-tarifario.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 170[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/compartido/dialogo-de-acto.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 84[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 136[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/usuarios-internos/pantalla-usuario-interno-detalle.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 113[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/sesion.interceptor.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/periodo/pantalla-de-periodo.spec.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 189[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/layout/campana-de-notificaciones.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/compras/ficha-de-factura.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 81[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/tablero/dominio/indicadores.spec.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/bloqueos/bandeja-de-bloqueos.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 205[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/publicidad/campanas/panel-de-aprobacion.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 80[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/publicidad/campanas/pantalla-de-campanas.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 700[2mms[22m[39m
+@aportaya/backoffice:test:front:      [33m[2m✓[22m[39m aceptado · «Todos» pide los seis estados explícitos (sin estados el contrato devuelve solo EN_REVISION) [33m 459[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/casos/formulario-de-caso.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/tablero/catalogo/vista-columnas.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 144[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/colas/colas-de-lectura.spec.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 155[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/configuracion/parametros/pantalla-de-parametros-financieros.operadores.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/grupos/grupos.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 162[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/cobros/ficha-de-cobro.frontend.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/menu.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/estados/pantalla-de-estados-financieros.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 76[2mms[22m[39m
+@aportaya/backoffice:test:front: Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+@aportaya/backoffice:test:front: Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/participantes/participantes.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 539[2mms[22m[39m
+@aportaya/backoffice:test:front:      [33m[2m✓[22m[39m con datos: pinta la fila con su marca y enlaza a la ficha; manda la justificación en el cuerpo [33m 317[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/admisiones/entrada-de-admision.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 137[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/bitacora/pantalla-bitacora.cursor.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 366[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/periodo/pantalla-de-periodo.vigente.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 93[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/cadena-de-red.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/configuracion/mensajeria/pantalla-de-mensajeria.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 126[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/configuracion/reportes/formulario-de-ejecucion.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/layout/tutoriales/anfitrion-de-tutorial.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 94[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/tablero/catalogo/ficha-de-tabla.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 106[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/dominio/cu100-periodos.spec.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/reclamos/bandeja-de-reclamos.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 231[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/reclamos/respuesta-a-reclamo.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/tablero/catalogo/pantalla-de-ficha-de-gobierno.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 104[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/comun/listado-por-cursor.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/dominio/listados-erp.spec.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/layout/menu-lateral.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 372[2mms[22m[39m
+@aportaya/backoffice:test:front:      [33m[2m✓[22m[39m accesibilidad: sin violaciones serias con el menú completo de sistemas [33m 315[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/ayuda/pantalla-centro-de-ayuda.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 108[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/catalogos-operativos/pantalla-catalogo-operativo-detalle.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 61[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/custodia/formulario-de-conciliacion.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/publicidad/moderacion/cola-de-moderacion.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1075[2mms[22m[39m
+@aportaya/backoffice:test:front:      [33m[2m✓[22m[39m aceptado · el estado consulta al servidor (lo ya resuelto) y la búsqueda cubre el texto de la pieza [33m 861[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/entregas/paso-fondeo.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 89[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/usuarios-internos/modal-alta-usuario-interno.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/presupuesto/pantalla-de-presupuesto.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 183[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/casos/bandeja-de-casos.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 144[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/uif/acciones-de-reportes.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/tabla/tabla-de-datos-virtualizada.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 61[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/uif/acciones-de-requerimientos.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/billetera/pantalla-de-billetera.posiciones.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 110[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/ingreso/pantalla-de-ingreso.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/tablero/tablero-por-rol.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/cobros/pantalla-de-cobros.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 194[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/cobros/ficha-de-cobro.error.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/retiros/bandeja-de-retiros.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 152[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/configuracion/reportes/pantalla-de-reportes.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 103[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/tablero/catalogo/vista-operaciones.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/tablero/catalogo/pantalla-catalogo.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 176[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/tablero/tabla-endpoints-del-dia.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 94[2mms[22m[39m
+@aportaya/backoffice:test:front: Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/base-datos/pantalla-base-datos.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 856[2mms[22m[39m
+@aportaya/backoffice:test:front:      [33m[2m✓[22m[39m accesibilidad: sin violaciones serias con datos [33m 781[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/organizadores/pantalla-de-habilitacion.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/catalogos-operativos/pantalla-catalogo-operativo-detalle.estado.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 89[2mms[22m[39m
+@aportaya/backoffice:test:front: [90mstderr[2m | src/app/nucleo/tutoriales/motor.spec.ts
+@aportaya/backoffice:test:front: [22m[39mNG0912: Component ID generation collision detected. Components '_PantallaDePrueba' and '_OtraPantallaDePrueba' with selector 'ng-component' generated the same component ID. To fix this, you can change the selector of one of those components or add an extra host attribute to force a different ID. Find more at https://v22.angular.dev/errors/NG0912
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/tutoriales/motor.spec.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/participantes/acciones-de-medida.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 98[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/accesos/pantalla-accesos.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 112[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/guardia-rol-sistemas.spec.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/verificaciones/decision-de-expediente.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 62[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/publicidad/dominio/listados-publicidad.spec.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/layout/shell-financiero.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 62[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/menu-y-guardias.spec.ts [2m([22m[2m101 tests[22m[2m)[22m[33m 11114[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/dominio/cu101-presupuestos.spec.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/registro-de-acceso.interceptor.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/casos/decidir-caso.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/activos/pantalla-de-activos.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 174[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/postulaciones/bandeja-de-postulaciones.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 102[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/custodia/pantalla-de-conciliaciones.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 182[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/catalogos-operativos/pantalla-catalogos-operativos.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 429[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/reversos/listado-de-reversos.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 188[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/cierres/pantalla-de-cierres.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 170[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/colas/pantalla-de-continuidad.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 139[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/auth-bootstrap.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/tablero/dominio/bandejas.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/usuarios-internos/pantalla-usuarios-internos.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 139[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/bitacora/pantalla-bitacora.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 135[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/uif/bandeja-de-reportes.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 244[2mms[22m[39m
+@aportaya/backoffice:test:front: [90mstderr[2m | src/app/nucleo/tutoriales/vigilar-accion.spec.ts
+@aportaya/backoffice:test:front: [22m[39mNG0912: Component ID generation collision detected. Components '_A' and '_B' with selector 'ng-component' generated the same component ID. To fix this, you can change the selector of one of those components or add an extra host attribute to force a different ID. Find more at https://v22.angular.dev/errors/NG0912
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/tutoriales/vigilar-accion.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 162[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/restaurando-sesion.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/roles-internos/pantalla-roles-internos.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 339[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/cierres/formulario-de-cierre.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/compartido/bandeja-por-cursor.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/despliegues/pantalla-despliegues.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 510[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/dominio/cu52-reclamos.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/produccion-honesta.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/participantes/revelar-y-proponer.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/uif/bandeja-de-requerimientos.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 195[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/conformidad-516.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/permisos.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/ayuda/vista-de-tutoriales.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/entregas/paso-orden.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 84[2mms[22m[39m
+@aportaya/backoffice:test:front: Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/outbox/pantalla-outbox.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 779[2mms[22m[39m
+@aportaya/backoffice:test:front:      [33m[2m✓[22m[39m accesibilidad: sin violaciones serias con datos [33m 694[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/tutoriales/avance.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/dominio/cu103-facturas.spec.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/alertas/abrir-caso.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/inactividad.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/desembolsos/bandeja-de-desembolsos.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 136[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/tutoriales/registro.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/salud-de-servicios.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/proveedores.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/tablero/catalogo/dominio.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/tutoriales/motor-salida.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 75[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/layout/buscador-global.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/tutoriales/validacion.spec.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/dominio/cu02-expedientes.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/precarga-segun-sesion.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/gateway.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/listado/estado-de-listado.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/layout/shell-financiero.inactividad.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/explicaciones/index.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/avisos-internos.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/configuracion/dominio/cu34-tarifarios.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/layout/dominio/cerrar-sesion.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/configuracion/configuracion.routes.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/explicador-de-vista.component.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/webhooks.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/publicidad/dominio/cu112-moderacion.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/layout/pestanas-de-seccion.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/tutoriales/almacen-local.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/tabla/cursor.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/cuentas-de-servicio/pantalla-cuentas-de-servicio.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/publicidad/liquidacion/pantalla-de-liquidacion.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/ayuda/catalogo/catalogo.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/compartido/acceso.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/incidentes.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/secciones.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/dominio/paginas.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/bloqueos/levantar-bloqueo.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/permisos-internos/pantalla-permisos-internos.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 210[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/servicios/pantalla-servicios.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 277[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/actas/pantalla-de-acta.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/custodia/formulario-de-conciliacion-vista.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/publicidad/desempeno/pantalla-de-desempeno.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 81[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/solicitudes-escaladas/cola-de-solicitudes-escaladas.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/cumplimiento.routes.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/custodia/recibo-de-conciliacion.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/dominio/cu02-presentacion.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/matriz-de-roles-personal.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/contabilidad/dominio/cu106-estados-financieros.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/reclamos/pantalla-de-reclamo.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/admisiones/formulario-de-resolucion-vista.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/proveedor-fuentes.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/cadena-de-red.timeout.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/grupos/rev18-enlace-simulador.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 12[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/custodia/confirmacion-de-conciliacion.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/cierres/comprobante-de-cierre.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/filtros/barra-de-filtros.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/bitacora/paginador-por-cursor.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/errores.spec.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/configuracion/dominio/cu58-reportes.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/layout/nota-de-la-vista.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/configuracion/dominio/cu80-cu83-mensajeria.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/enchufe-de-rutas.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/tablero/catalogo/revision.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/operacion.routes.spec.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/cierres/formulario-de-cierre-vista.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/sesion.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/verificaciones/vencimiento-del-documento.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/alertas/pantalla-de-alertas.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/tablero/catalogo/gobierno.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/tutoriales/objetivo.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/cumplimiento/compartido/contenedores.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/ingreso/pantalla-de-ingreso.inactividad.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/compartido/carga.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/datos-simulados.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/publicidad/dominio/cu113-cu114-consumo.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/sin-simulado-en-pantallas.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/publicidad/publicidad.routes.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/proveedor-fuentes.demo.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/ingreso/dominio/identificador.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/tabla/navegacion-por-teclado.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/compartido/cifras.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/incidentes/pantalla-incidentes.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 307[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/proveedores/pantalla-proveedores.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/respaldos/pantalla-respaldos.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 197[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/webhooks/pantalla-webhooks.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 190[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/adaptador-fuente-no-disponible.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/dominio/cu13.contrato.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front: [2m Test Files [22m [1m[32m206 passed[39m[22m[90m (206)[39m
+@aportaya/backoffice:test:front: [2m      Tests [22m [1m[32m1467 passed[39m[22m[90m (1467)[39m
+@aportaya/backoffice:test:front: [2m   Start at [22m 04:59:49
+@aportaya/backoffice:test:front: [2m   Duration [22m 39.22s[2m (transform 3.32s, setup 648ms, import 3.67s, tests 33.91s, environment 377ms)[22m
+@aportaya/backoffice:test:front: 
+@aportaya/web:test:front: cache miss, executing 0fe91b0efa4a1059
+@aportaya/web:test:front: ❯ Building...
+@aportaya/web:test:front: ✔ Building...
+@aportaya/web:test:front: Application bundle generation complete. [4.494 seconds] - 2026-12-03T05:00:34.665Z
+@aportaya/web:test:front: 
+@aportaya/web:test:front: 
+@aportaya/web:test:front: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/user/rev18/apps/web[39m
+@aportaya/web:test:front: 
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/paginas/invitacion/invitacion.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 99[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/nucleo/gateway.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/rutas-de-servidor.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/tutoriales/catalogo/catalogo.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/geo/llms.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/sin-acciones-ajenas.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/paginas/invitacion/token-de-invitacion.spec.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/nucleo/timeout.interceptor.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/seo/sitemap.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/seo/json-ld.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/tutoriales/guia-del-sitio.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 401[2mms[22m[39m
+@aportaya/web:test:front: Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/paginas/preguntas/preguntas.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 48[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/verificadores/calculadora-de-plazo.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 421[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/geo/robots.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/enchufe-de-paginas.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 106[2mms[22m[39m
+@aportaya/web:test:front:  [32m✓[39m [30m[46m web [49m[39m src/app/seo/servicio-meta.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/web:test:front: 
+@aportaya/web:test:front: [2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+@aportaya/web:test:front: [2m      Tests [22m [1m[32m74 passed[39m[22m[90m (74)[39m
+@aportaya/web:test:front: [2m   Start at [22m 05:00:34
+@aportaya/web:test:front: [2m   Duration [22m 1.51s[2m (transform 520ms, setup 832ms, import 892ms, tests 1.14s, environment 6.80s)[22m
+@aportaya/web:test:front: 
+
+ Tasks:    11 successful, 11 total
+Cached:    1 cached, 11 total
+  Time:    1m35.582s 
+
+ WARNING  no output files found for task @aportaya/ui#build. Please check your `outputs` key in `turbo.json`
+EXIT=0
