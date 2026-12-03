@@ -214,3 +214,30 @@ test('inválido (B-59) · la evidencia no sirve (422 AP-CU22-14): el error va al
     { estado: 503, metodo: 'GET', ruta: /\/entregas\/[0-9a-f-]{36}$/, codigo: 'AP-CU22-20', motivo: 'doble: la entrega no se puede mostrar todavía (nivel inválido, regla 65)' },
   ])
 })
+
+test('M1 de REV-15 · tras un rechazo firmado la mesa relee la entrega, avisa que el neto cambió y la nueva firma va sobre el vigente', async ({ page }) => {
+  let autorizaciones = 0
+  await page.route(/\/entregas\/[^/]+\/autorizacion$/, (r) =>
+    ++autorizaciones === 1 ? json(r, 422, { codigo: 'AP-CU22-14', mensaje: 'CRUDO-DEL-SERVIDOR', trazaId: 't' }) : json(r, 200, { entregaId: ENTREGA, estado: 'AUTORIZADA', autorizadaPor: U(7) }),
+  )
+  const desafios = await dobleDeFirma(page)
+  let lecturas = 0
+  await page.unroute(/\/entregas\/[0-9a-f-]{36}$/)
+  // El servidor cambió el neto entre la primera lectura y la firma (otra deducción): 2950 → 2930.
+  await page.route(/\/entregas\/[0-9a-f-]{36}$/, (r) => json(r, 200, ++lecturas === 1 ? VISTA : { ...VISTA, deducciones: [...VISTA.deducciones, { ...VISTA.deducciones[0], monto: d('20.00') }], totalDeducciones: d('40.00'), neto: d('2930.00') }))
+  const red = await abrir(page, `/operacion/entregas?paso=autorizar&entrega=${ENTREGA}`)
+  await escribirCodigo(page)
+  await page.getByRole('button', { name: 'Revisar y autorizar' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Autorizar la entrega' }).click()
+  await expect(page.getByText('El neto cambió desde que lo viste')).toBeVisible()
+  await expect(page.getByText('Bs 2.930,00', { exact: true })).toBeVisible()
+  expect(lecturas).toBe(2)
+  await capturar(page, 'd11-neto-vigente-tras-rechazo')
+  await escribirCodigo(page)
+  await page.getByRole('button', { name: 'Revisar y autorizar' }).click()
+  await expect(page.getByRole('dialog')).toContainText('Bs 2.930,00')
+  await page.getByRole('dialog').getByRole('button', { name: 'Autorizar la entrega' }).click()
+  await expect(page.getByText('Registrado: la entrega quedó autorizada.')).toBeVisible()
+  expect(desafios.map((x) => (x as { monto: string }).monto)).toEqual(['2950.00', '2930.00'])
+  await afirmarRed(red, [{ estado: 422, metodo: 'POST', ruta: /\/entregas\/[^/]+\/autorizacion$/, codigo: 'AP-CU22-14', motivo: 'doble: el neto cambió en el servidor y la firma vieja no sirve (nivel inválido, regla 65)' }])
+})
