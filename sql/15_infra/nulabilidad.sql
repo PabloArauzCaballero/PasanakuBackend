@@ -467,6 +467,8 @@ ALTER TABLE grupos.participante ALTER COLUMN alias DROP NOT NULL;
 ALTER TABLE grupos.participante ALTER COLUMN fecha_salida DROP NOT NULL;
 ALTER TABLE grupos.participante ALTER COLUMN invitado_por_id DROP NOT NULL;
 ALTER TABLE grupos.participante ALTER COLUMN motivo_salida DROP NOT NULL;
+ALTER TABLE grupos.periodo ALTER COLUMN cuotas_confirmadas DROP NOT NULL;
+ALTER TABLE grupos.periodo ALTER COLUMN cuotas_confirmadas_en DROP NOT NULL;
 ALTER TABLE grupos.propuesta_grupo ALTER COLUMN grupo_materializado_id DROP NOT NULL;
 ALTER TABLE grupos.propuesta_postulacion ALTER COLUMN respondido_en DROP NOT NULL;
 ALTER TABLE grupos.reglamento_grupo ALTER COLUMN vigente_hasta DROP NOT NULL;
