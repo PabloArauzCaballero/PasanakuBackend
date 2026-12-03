@@ -15,13 +15,28 @@ enum MotivoDeBloqueo { arranque, segundoPlano, inactividad }
 class Vigilante {
   Vigilante({
     required this.ahora,
-    required this.bloquear,
+    required void Function(MotivoDeBloqueo) bloquear,
     required this.bloqueada,
-  }) : _ultimaInteraccion = ahora();
+    bool Function()? haySesion,
+  }) : _bloquear = bloquear,
+       _haySesion = haySesion ?? _siempre,
+       _ultimaInteraccion = ahora();
 
   final DateTime Function() ahora;
-  final void Function(MotivoDeBloqueo) bloquear;
+  final void Function(MotivoDeBloqueo) _bloquear;
   final bool Function() bloqueada;
+
+  /// El candado cuida una cuenta abierta. Sin sesión —el alta, la portada, el
+  /// login— no hay nada que cuidar, y bloquear ahí dejaba a la persona frente a un
+  /// candado que nadie podía levantar: «Ingresar de nuevo» cierra la sesión, y una
+  /// sesión anónima no tiene nada que cerrar (alta trabada al volver, 2026-12-03).
+  final bool Function() _haySesion;
+
+  static bool _siempre() => true;
+
+  void bloquear(MotivoDeBloqueo motivo) {
+    if (_haySesion()) _bloquear(motivo);
+  }
 
   DateTime? _salidaEn;
   DateTime _ultimaInteraccion;
