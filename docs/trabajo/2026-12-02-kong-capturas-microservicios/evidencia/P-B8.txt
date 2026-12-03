@@ -124,3 +124,26 @@ despliegue/TEST.md:543:`docker build -f despliegue/kong/Dockerfile --build-arg C
 «el timer lo hace»: despliegue/host/reconstruir-si-cambio.sh:139-141 construye aportaya/kong:test (P-B7).
 El comando de la etapa se ejecutó de verdad en §1 (vía construir_imagenes.sh kong): exit 0.
 Veredicto: PASS.
+
+## §4 P-B8.M4 — .github/osv-scanner.toml y .github/.trivyignore
+Criterio: una excepción se quita solo si ya no aplica.
+$ git ls-files '*gradle.lockfile' | wc -l
+15            (14 servicios + settings-gradle.lockfile; el de plataforma/gateway se borró en P-B7)
+$ git grep -c 'org.springframework:spring-webflux' -- '*gradle.lockfile'
+(vacío: ningún lockfile trae webflux)
+$ git grep -c 'org.springframework:spring-webmvc' -- '*gradle.lockfile' | wc -l
+14
+$ git show origin/dev:plataforma/gateway/gradle.lockfile | grep -c 'spring-webflux'
+1             (el único que lo traía era el gateway retirado)
+Decisión por entrada:
+- osv GHSA-9qf2-26p9-2q2q (CVE-2026-47892, solo webflux): QUITADA, con comentario fechado que lo justifica.
+- osv GHSA-j9f9-w8pj-32f8 (CVE-2026-47890, webmvc y webflux) y GHSA-pc63-qcmh-9cmg (CVE-2026-47884, webmvc):
+  SIGUEN (webmvc 6.2.x está en 14 lockfiles). No citan al gateway.
+- osv GHSA-vfj7-8cjw-p6xm (braces, frontend): sigue, ajena.
+- trivyignore CVE-2026-47884 y CVE-2026-47890 (webmvc): siguen. El párrafo de 2026-09-21 que nombraba la imagen
+  `aportaya/gateway:local` queda marcado como registro histórico (gateway retirado por ADR-059).
+$ python3 -c "import tomllib;d=tomllib.load(open('.github/osv-scanner.toml','rb'));print('toml ok', [v['id'] for v in d['IgnoredVulns']])"
+toml ok ['GHSA-j9f9-w8pj-32f8', 'GHSA-pc63-qcmh-9cmg', 'GHSA-vfj7-8cjw-p6xm']
+No cubierto: correr OSV-Scanner y Trivy reales (descargar el binario de osv-scanner fue denegado por la política de
+la sesión). Lo ejercita el job `dependencias` de ci.yml (osv-scanner-action v2.6.0, --recursive) en el PR #574.
+Veredicto: PASS (decisión verificada contra los lockfiles); escáner real: BLOCKED en la sesión → CI.
