@@ -35,12 +35,12 @@ Hipótesis descartadas: `generacionDeSesionProvider` reinicia el alta → no, co
 ## H1 — Reproducción con evidencia (fase 5)
 **CA:** Dado el código actual, cuando se ejercitan los dos fallos, entonces hay un test en rojo por cada uno que muestra el síntoma.
 **DoD:** salida roja pegada en `evidencia/`.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Test que reproduce (b): app anónima vuelve tras 61 s / 5 min | El test falla con la capa bloqueada | `flutter test test/widget/alta_no_se_bloquea_test.dart` → rojo | HECHO (`evidencia/01-repro-b-rojo.txt`: `Expected: false  Actual: <true>` ×2) |
-| H1.S1.M2 | Test que reproduce (a): continuar con solo el correo | El test falla: no sale el pedido de código | `flutter test test/identidad/retomar_solo_correo_test.dart` → rojo | TODO |
+| H1.S1.M2 | Test que reproduce (a): continuar con solo el correo | El test falla: no sale el pedido de código | `flutter test test/identidad/retomar_solo_correo_test.dart` → rojo | HECHO (`evidencia/02-repro-a-rojo.txt`: `Expected: <1> Actual: <0>`) |
 
 ## H2 — Volver de segundo plano no traba el alta
 **CA:** Dado un alta a medias sin sesión, cuando la persona sale de la app y vuelve (cualquier tiempo), entonces sigue en el mismo paso, con lo cargado, y puede continuar.
