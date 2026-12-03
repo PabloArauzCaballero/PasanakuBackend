@@ -385,7 +385,7 @@ entity "anunciante" as anunc {
   * id : UUID <<PK>>
   --
   tipo : VARCHAR(15) <<CK, IDX>>
-  # organizador_id : UUID <<FK, NULL, IDX, M7>>
+  organizador_id : UUID <<NULL, IDX, M7>>
   # socio_comercial_id : UUID <<FK, NULL, IDX>>
   razon_social_facturacion : VARCHAR(150)
   estado : VARCHAR(15) <<CK, IDX>>
@@ -548,7 +548,9 @@ note top of anunc
   (tipo = 'SOCIO_COMERCIAL' AND socio_comercial_id IS NOT NULL
    AND organizador_id IS NULL).
   organizador_id -> organizador.id (M7): quien paga,
-  jamas quien cobra (RN-18).
+  jamas quien cobra (RN-18). REFERENCIA LOGICA, sin
+  clave foranea (H4.S5.M3, regla 98.1.1): organizador es
+  otro servicio y su estado se pregunta por contrato.
 end note
 
 note bottom of conjanun

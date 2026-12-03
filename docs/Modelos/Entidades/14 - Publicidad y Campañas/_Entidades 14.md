@@ -15,7 +15,7 @@ Las **14 tablas** de este módulo. Justificación de negocio en [[14_publicidad_
 | Tabla | Columnas | FK sal. | FK ent. |
 | --- | --: | --: | --: |
 | [[socio_comercial]] | 9 | 1 | 1 |
-| [[anunciante]] | 7 | 2 | 2 |
+| [[anunciante]] | 7 | 1 | 2 |
 | [[cuenta_publicitaria]] | 7 | 1 | 2 |
 | [[campana_publicitaria]] | 11 | 2 | 1 |
 | [[segmento_audiencia]] | 6 | 1 | 1 |

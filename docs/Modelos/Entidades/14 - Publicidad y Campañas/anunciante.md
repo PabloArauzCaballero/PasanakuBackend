@@ -8,7 +8,7 @@ modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 7
-fk_salientes: 2
+fk_salientes: 1
 fk_entrantes: 2
 append_only: false
 ---
@@ -23,7 +23,7 @@ append_only: false
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
 | `tipo` | VARCHAR(15) | IDX | no | CK, IDX |
-| `organizador_id` | UUID | FK IDX | sí | FK, NULL, IDX, M7 |
+| `organizador_id` | UUID | IDX | sí | NULL, IDX, M7 |
 | `socio_comercial_id` | UUID | FK IDX | sí | FK, NULL, IDX |
 | `razon_social_facturacion` | VARCHAR(150) | — | no | — |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
@@ -41,7 +41,6 @@ append_only: false
 
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
-| `organizador_id` | [[organizador]] | ↗ 07 | sí | [[anunciante.organizador_id → organizador]] |
 | `socio_comercial_id` | [[socio_comercial]] | 14 | sí | [[anunciante.socio_comercial_id → socio_comercial]] |
 
 ## Referenciada por
@@ -53,7 +52,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[cuenta_publicitaria]] · [[organizador]] · [[pieza_creativa]] · [[socio_comercial]]
+[[cuenta_publicitaria]] · [[pieza_creativa]] · [[socio_comercial]]
 
 ## Notas del modelo
 
@@ -63,7 +62,9 @@ append_only: false
 > (tipo = 'SOCIO_COMERCIAL' AND socio_comercial_id IS NOT NULL
 > AND organizador_id IS NULL).
 > organizador_id -> organizador.id (M7): quien paga,
-> jamas quien cobra (RN-18).
+> jamas quien cobra (RN-18). REFERENCIA LOGICA, sin
+> clave foranea (H4.S5.M3, regla 98.1.1): organizador es
+> otro servicio y su estado se pregunta por contrato.
 
 ## Ver también
 
