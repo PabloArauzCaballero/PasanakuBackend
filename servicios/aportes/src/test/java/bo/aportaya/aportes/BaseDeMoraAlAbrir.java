@@ -4,7 +4,9 @@ import bo.aportaya.aportes.aplicacion.CU21AbrirCuotaDelPeriodo;
 import bo.aportaya.aportes.aplicacion.CU21AbrirCuotaDelPeriodo.PeriodoAbierto;
 import bo.aportaya.aportes.aplicacion.CalendarioDelPeriodo;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +34,19 @@ abstract class BaseDeMoraAlAbrir extends BaseDeCalendario {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_aportes");
             return new CU21AbrirCuotaDelPeriodo(new Datos(dsl), consumidos, generador(), mora(reloj)).procesar(e);
+        });
+    }
+
+    /**
+     * R19-01 · una corrida del vencimiento diario con el reloj dado, como la hace el trabajo: contexto de sistema, rol de
+     * produccion, su propia transaccion. Devuelve cuantas cuotas paso a {@code EN_MORA}.
+     */
+    int vencer(Reloj reloj) {
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_aportes");
+            var ctx = ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+            return new Datos(dsl).conContexto(ctx, d -> mora(reloj).alVencer(d, UUID.randomUUID()))
+                    .size();
         });
     }
 
