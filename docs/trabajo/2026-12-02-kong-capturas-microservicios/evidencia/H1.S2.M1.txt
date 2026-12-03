@@ -1,0 +1,122 @@
+# H1.S2.M1 — Paso actions/upload-artifact en los workflows que generan capturas
+# Fecha: 2026-12-03T02:12:45Z · Base: 9d6e89f3a
+
+## 1. Versión vigente verificada en el repositorio oficial (la API de GitHub de ese repo no está habilitada en esta sesión; se usó git)
+$ git ls-remote --tags https://github.com/actions/upload-artifact.git | ... | sort -V | tail -4
+v7
+v7.0.0
+v7.0.1
+v7.0.2
+$ git clone --depth 1 --branch v7.0.2 https://github.com/actions/upload-artifact.git ; git log -1 ; grep using action.yml ; grep -E "^  [a-z-]+:$" action.yml
+cf430e030ddbb5b0abf93d22962f4752f3646cd9 2026-10-07
+74:  using: 'node24'
+5:  name:
+8:  path:
+11:  if-no-files-found:
+20:  retention-days:
+26:  compression-level:
+37:  overwrite:
+43:  include-hidden-files:
+48:  archive:
+56:  artifact-id:
+61:  artifact-url:
+70:  artifact-digest:
+# README v7: exclusiones con '!' en path, include-hidden-files para carpetas que empiezan con '.' (sección 'Upload using Multiple Paths and Exclusions' y 'Uploading Hidden Files').
+# URL: https://github.com/actions/upload-artifact/tree/v7.0.2
+
+## 2. Qué workflows generan capturas y qué se sube
+# - ci.yml/frontend f5 (catálogo web -> apps/web/capturas/*.png): YA se subía como 'catalogo-capturas' (v4, sin cambio: upgrade no pedido).
+# - ci.yml/frontend f6 (E2E backoffice -> evidencia/, docs/trabajo/**/evidencia/, .playwright/backoffice/visual/): solo subía .playwright si fallaba.
+#   -> paso nuevo 'f6b' con if: always().
+# - ci.yml/app-goldens: sube diferencias si falla (ya existía). apps/movil/test/capturas no corre en CI.
+$ git grep -nE "screenshot\(\{ *path|CAPTURAS_DIR|const (DIR|EVIDENCIA)" -- apps/backoffice/e2e   (destinos de captura)
+apps/backoffice/e2e/admisiones.e2e.ts:86:  await page.path.join(CAPTURAS, `bo-${nombre}-${viewport}-${tema}.png`), fullPage: true })
+apps/backoffice/e2e/apoyo/capturas-f2.ts:56:  await page.path.join(CAPTURAS, `${prefijo}-${nombre}-${viewport}-${tema}.png`), fullPage: true })
+apps/backoffice/e2e/caso-de-cumplimiento.e2e.ts:97:      await resumen.`${CONTRATO}/caso-resumen-alerta-titular.${vp.nombre}.${tema}.png`, animations: 'disabled
+apps/backoffice/e2e/caso-de-cumplimiento.e2e.ts:134:    await page.'../../evidencia/visual-caso-movil-claro-etapas-desplegadas.png', fullPage: true, animations:
+apps/backoffice/e2e/caso-de-cumplimiento.e2e.ts:157:        await page.`../../evidencia/visual-caso-${vp.nombre}-${tema}-inicial.png` })
+apps/backoffice/e2e/caso-de-cumplimiento.e2e.ts:166:        await page.`../../evidencia/visual-caso-${vp.nombre}-${tema}-con-causal.png`, fullPage: true, animat
+apps/backoffice/e2e/inactividad-visual.e2e.ts:16:const EVIDENCIA = '../../docs/trabajo/2026-11-24-gu-e/evidencia'
+apps/backoffice/e2e/inactividad-visual.e2e.ts:46:        await page.`${EVIDENCIA}/visual-inactividad-aviso-${vp.nombre}-${tema}.png` })
+apps/backoffice/e2e/inactividad-visual.e2e.ts:54:        await page.`${EVIDENCIA}/visual-inactividad-ingreso-${vp.nombre}-${tema}.png` })
+apps/backoffice/e2e/restaurar-sesion-visual.e2e.ts:40:        await page.`../../evidencia/visual-restaurando-${vp.nombre}-${tema}.png` })
+apps/backoffice/e2e/restaurar-sesion-visual.e2e.ts:50:        await page.`../../evidencia/visual-error-restauracion-${vp.nombre}-${tema}.png` })
+apps/backoffice/e2e/verificacion-de-identidad.e2e.ts:23:const DIR = '../../docs/trabajo/2026-10-28-verificacion-tabla-ficha-y-menu/evidencia/capturas'
+apps/backoffice/e2e/verificacion-de-identidad.e2e.ts:105:      await page.`${DIR}/bandeja.${v.nombre}.${tema}.png`, fullPage: true })
+apps/backoffice/e2e/verificacion-de-identidad.e2e.ts:114:        await page.`${DIR}/ficha-${vista}.${v.nombre}.${tema}.png`, fullPage: true })
+apps/backoffice/e2e/visual-bloqueos.e2e.ts:52:        await page.`../../.playwright/backoffice/visual/bloqueos/${estado.nombre}.${viewport.nombre}.${tema}.png`,
+apps/backoffice/e2e/visual-bloqueos.e2e.ts:68:  await page.'../../.playwright/backoffice/visual/bloqueos/dialogo.escritorio.light.png', fullPage: true })
+apps/backoffice/e2e/visual-carril-b.e2e.ts:39:        await page.`../../.playwright/backoffice/visual/carril-b/${p.nombre}.${viewport.nombre}.${tema}.png`, full
+apps/backoffice/e2e/visual-cuenta.e2e.ts:16:const DIR = '../../.playwright/backoffice/visual/cuenta'
+apps/backoffice/e2e/visual-cuenta.e2e.ts:33:  await page.`${DIR}/${nombre}.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
+apps/backoffice/e2e/visual-fecha-operador.e2e.ts:22:const DIR = '../../.playwright/backoffice/visual/fecha-operador'
+apps/backoffice/e2e/visual-fecha-operador.e2e.ts:43:      await page.`${DIR}/detalle-sin-dato.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' }
+apps/backoffice/e2e/visual-fecha-operador.e2e.ts:54:      await page.`${DIR}/completar-fecha-error.${v.nombre}.${tema}.png`, animations: 'disabled' })
+apps/backoffice/e2e/visual-fecha-operador.e2e.ts:65:      await page.`${DIR}/alta-menor-de-edad.${v.nombre}.${tema}.png`, animations: 'disabled' })
+apps/backoffice/e2e/visual-parametros-financieros.e2e.ts:52:      await page.`../../.playwright/backoffice/visual/parametros/${viewport.nombre}.${tema}.png`, fu
+apps/backoffice/e2e/visual-parametros-financieros.e2e.ts:75:  await page.`${CAPTURAS}/estado-vacio.movil.light.png`, fullPage: true })
+apps/backoffice/e2e/visual-parametros-financieros.e2e.ts:84:  await page.`${CAPTURAS}/estado-error.escritorio.dark.png`, fullPage: true })
+apps/backoffice/e2e/visual-parametros-financieros.e2e.ts:93:  await page.`${CAPTURAS}/propuesta-con-errores.tablet.light.png`, fullPage: true })
+apps/backoffice/e2e/visual-parametros-financieros.e2e.ts:114:    await page.`${CONTRATO}/parametros-propuso-aprobo.${viewport.nombre}.${tema}.png`, fullPage: tr
+apps/backoffice/e2e/visual-parametros-financieros.e2e.ts:135:    await page.`${NOMBRE_OPERADOR}/parametros-nombre-operador.${viewport.nombre}.${tema}.png`, full
+apps/backoffice/e2e/visual-parametros-financieros.e2e.ts:150:  await page.`${NOMBRE_OPERADOR}/parametros-nombre-no-disponible.escritorio.light.png`, fullPage: t
+apps/backoffice/e2e/visual-participantes.e2e.ts:48:const DIR = '../../.playwright/backoffice/visual/participantes'
+apps/backoffice/e2e/visual-participantes.e2e.ts:61:        await page.`${DIR}/directorio-${estado.nombre}.${viewport.nombre}.${tema}.png`, fullPage: true })
+apps/backoffice/e2e/visual-participantes.e2e.ts:74:      await page.`${DIR}/ficha.${viewport.nombre}.${tema}.png`, fullPage: true })
+apps/backoffice/e2e/visual-participantes.e2e.ts:93:      await page.`${DIR}/actos-ficha.${viewport.nombre}.${tema}.png`, fullPage: true })
+apps/backoffice/e2e/visual-participantes.e2e.ts:98:      await page.`${DIR}/actos-confirmar.${viewport.nombre}.${tema}.png` })
+apps/backoffice/e2e/visual-participantes.e2e.ts:102:      await page.`${DIR}/actos-proponer.${viewport.nombre}.${tema}.png` })
+apps/backoffice/e2e/visual-personal-y-accesos.e2e.ts:59:        await page.`../../.playwright/backoffice/visual/personal-y-accesos/usuarios-${estado.nombre}-${v
+apps/backoffice/e2e/visual-personal-y-accesos.e2e.ts:68:      await page.`../../.playwright/backoffice/visual/personal-y-accesos/accesos-${viewport.nombre}-${te
+apps/backoffice/e2e/visual-personal-y-accesos.e2e.ts:83:      await page.`../../.playwright/backoffice/visual/personal-y-accesos/dialogo-suspender-${viewport.no
+apps/backoffice/e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:48:  page.`../../.playwright/backoffice/visual/roles-y-cuentas/${nombre}-${viewport.nombre}-${tema
+apps/backoffice/e2e/visual-tabla-de-datos.e2e.ts:33:      await page.`../../.playwright/backoffice/visual/operacion-estado.${viewport.nombre}.${tema}.png`, full
+apps/backoffice/e2e/visual-tabla-de-datos.e2e.ts:47:      await page.`../../.playwright/backoffice/visual/publicidad-anunciantes-error.${viewport.nombre}.${tema
+apps/backoffice/e2e/visual-tabla-de-datos.e2e.ts:67:  await page.'../../.playwright/backoffice/visual/publicidad-anunciantes-con-datos.escritorio.light.png', fu
+
+## 3. Validación estática del paso
+$ python3 -c "yaml.safe_load(ci.yml) -> paso f6b del job frontend"
+{'name': 'f6b · capturas del backoffice como artifact (no van al repo)', 'if': 'always()', 'uses': 'actions/upload-artifact@v7', 'with': {'name': 'backoffice-capturas-${{ github.sha }}', 'path': 'evidencia/**/*.png\ndocs/trabajo/**/evidencia/**/*.png\n.playwright/backoffice/visual/**/*.png\n!docs/trabajo/2026-10-11-alta-atlas-sesion-premium/**\n', 'include-hidden-files': True, 'if-no-files-found': 'warn'}}
+$ python3 scripts/auditoria/detectar_cambios.py --base origin/dev --head <rama>   # ¿el PR corre el job frontend?
+backend=true
+frontend=true
+base=true
+contracts=false
+mobile=false
+images=true
+security=true
+dependencies=false
+categories=backend-core,docs,frontend-web,infra
+
+$ git diff -- .github/workflows/ci.yml   (solo el paso nuevo)
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index f2e3fd6cf..7d4dc530b 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -415,6 +415,24 @@ jobs:
+         with:
+           name: backoffice-e2e-reporte
+           path: .playwright/backoffice/**
++      # H1.S2.M1 (trabajo 2026-12-02-kong-capturas-microservicios): las capturas no se versionan.
++      # Los E2E del backoffice las escriben en evidencia/, docs/trabajo/**/evidencia/ y
++      # .playwright/backoffice/visual/ (oculta: de ahí include-hidden-files) y el REPORTE enlaza este
++      # artifact. Se excluye la carpeta cuyas PNG son referencias golden versionadas (pedido P-A1).
++      # actions/upload-artifact v7.0.2 verificado en su repo oficial (action.yml: node24; inputs name,
++      # path con exclusiones '!', include-hidden-files, if-no-files-found) el 2026-12-03.
++      - name: f6b · capturas del backoffice como artifact (no van al repo)
++        if: always()
++        uses: actions/upload-artifact@v7
++        with:
++          name: backoffice-capturas-${{ github.sha }}
++          path: |
++            evidencia/**/*.png
++            docs/trabajo/**/evidencia/**/*.png
++            .playwright/backoffice/visual/**/*.png
++            !docs/trabajo/2026-10-11-alta-atlas-sesion-premium/**
++          include-hidden-files: true
++          if-no-files-found: warn
+ 
+       # H4.S1.M3 -- el humo (`postman/humo/`, contra un backend real en
+       # `localhost:8080`) todavia no tiene, en NINGUN job de este workflow, un
+
+## 4. DoD real: run de CI con el artifact — PENDIENTE hasta que corra el CI del PR (ver sección 5 cuando exista)
