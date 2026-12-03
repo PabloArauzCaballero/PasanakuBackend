@@ -1,0 +1,38 @@
+import { HttpTestingController } from '@angular/common/http/testing'
+import { TestBed } from '@angular/core/testing'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { asentar, CODIGO, ENTREGA, firmarEntrega, GW, prepararMesa, rechazo, texto, vista } from './mesa.apoyo'
+import { PasoAutorizacion } from './paso-autorizacion'
+
+// REV-15 · reproducción temporal (no se commitea): tras un rechazo AP-CU22-14 por neto cambiado, ¿se vuelve a leer la entrega?
+describe('REV-15 repro · neto cacheado tras rechazo', () => {
+  let http: HttpTestingController
+  beforeEach(() => {
+    ;({ http } = prepararMesa())
+  })
+  it('tras AP-CU22-14 la segunda revisión vuelve a consultar GET /entregas/{id}', async () => {
+    const f = TestBed.createComponent(PasoAutorizacion)
+    f.componentRef.setInput('entregaInicial', ENTREGA)
+    f.detectChanges()
+    const c = f.componentInstance
+    c['firma'].codigo.set(CODIGO)
+    const r1 = c['revisar']()
+    http.expectOne((r) => r.method === 'GET' && r.url === `${GW}/entregas/${ENTREGA}`).flush(vista('1180.00'))
+    await r1
+    await asentar(f)
+    c['autorizar']()
+    firmarEntrega(http, 'AUTORIZAR_ENTREGA', '1180.00')
+    // el servidor rechaza: el neto real ya es otro (p. ej. se aplicó una deducción)
+    rechazo(http.expectOne(`${GW}/entregas/${ENTREGA}/autorizacion`), 422, 'AP-CU22-14')
+    f.detectChanges()
+    c['firma'].codigo.set(CODIGO)
+    const r2 = c['revisar']()
+    const gets = http.match((r) => r.method === 'GET' && r.url === `${GW}/entregas/${ENTREGA}`)
+    console.log('REV15 GETs en la segunda revision =', gets.length, '· neto mostrado =', c['neto'](), '· estado =', c['envio'].estado())
+    gets.forEach((g) => g.flush(vista('1100.00')))
+    await r2
+    await asentar(f)
+    console.log('REV15 texto contiene 1.180 =', texto(f).includes('1.180') || texto(f).includes('1180'))
+    expect(gets.length).toBe(1)
+  })
+})

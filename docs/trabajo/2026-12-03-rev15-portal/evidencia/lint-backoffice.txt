@@ -1,0 +1,21 @@
+@aportaya/backoffice:lint: All files pass linting.
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: === apps/backoffice (Angular) ===
+@aportaya/backoffice:lint:   OK    · sin red en vista 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño 
+@aportaya/backoffice:lint:   OK    · sin formato de dinero 
+@aportaya/backoffice:lint:   OK    · sin console 
+@aportaya/backoffice:lint:   FALLA · ningún archivo de más de 200 líneas ['apps/backoffice/src/app/nucleo/menu.ts (207)']
+@aportaya/backoffice:lint: === packages/tutoriales (Angular) ===
+@aportaya/backoffice:lint:   OK    · sin red fuera del puerto 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño 
+@aportaya/backoffice:lint:   OK    · sin console 
+@aportaya/backoffice:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño en @aportaya/ui 
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: 1 FALLAS
+@aportaya/diseno-flutter:lint: command not found: dart
+@aportaya/movil:lint: command not found: dart
+ Tasks:    7 successful, 10 total
+Failed:    @aportaya/backoffice#lint, @aportaya/diseno-flutter#lint, @aportaya/movil#lint
+EXIT=127
