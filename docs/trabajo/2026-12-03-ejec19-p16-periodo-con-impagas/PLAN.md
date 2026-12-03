@@ -152,7 +152,7 @@ la misma transacción; si dos caminos la tocan, sigue habiendo uno; si la public
 mora, ni la marca, ni el aviso.
 **DoD:** dirigidos rojo→verde · regresión `aportes` `--rerun-tasks` (test, webTest, integrationTest, contractTest, sagaTest)
 · testBarrido · esquema ×2 · `ci_pasos.sh` 15/15 · `git merge-tree` limpio contra nice-mayer.
-**Estado:** EN CURSO
+**Estado:** HECHO (TESTED; ver REPORTE: sin stack real con Kafka)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -161,11 +161,11 @@ mora, ni la marca, ni el aviso.
 | H3.S1.M3 | Pacto (`disparador` admite los 4 nuevos, «una vez por cuota»), README de aportes y criterios gherkin de CU-21 | Prueba del pacto verde; verificador sin divergencias | `./gradlew :servicios:aportes:integrationTest --tests '*Pacto*Mora*'` + `python3 scripts/verificar_criterios.py --servicio aportes` → exit 0 | HECHO (BUILD SUCCESSFUL; «Sin divergencias»; 10 escenarios gherkin nuevos en CU-21 = los 10 `@DisplayName` de R19-07; `evidencia/h3-m3-pacto-criterios.txt`) |
 | H3.S1.M4 | (Descubierta en la regresion: `testBarrido` FAIL, `CU19ReembolsarPago.java 308 lineas (limite 300)`; ya estaba en 299.) Separar «quitar un pago de la cuota y delegar la mora» en `DevolucionDeUnPago`, usada por CU-19 y la compensacion (las dos copias iguales) | CU-19 bajo 300 lineas sin cambiar comportamiento | `./gradlew --rerun-tasks :servicios:aportes:testBarrido` → 4/4 + dirigidos de H3.S1.M2 verdes | HECHO (CU-19 297 lineas; testBarrido 4/4, dirigidos 100/100; `evidencia/h3-m4-barrido-y-dirigidos.txt`) |
 | H3.S2.M1 | Baja R19-02r: el listener `garantia-cuotas-en-mora` arranca en `earliest` (`@KafkaListener(properties = "auto.offset.reset=earliest")`) | Prueba unitaria que lee la anotación | `./gradlew :servicios:garantia:test --tests '*ConsumidorDeCuotasEnMora*'` → PASS | HECHO (rojo `Expecting String[] to contain` → verde 13/13; `evidencia/h3-r1902r-rojo.txt`, `h3-r1902r-verde.txt`) |
-| H3.S3.M1 | Regresión `aportes` `--rerun-tasks` | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:aportes:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido}` (las que existan) | TODO |
-| H3.S3.M2 | Regresión `garantia` (por H3.S2.M1) | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:garantia:{test,integrationTest}` | TODO |
-| H3.S3.M3 | Esquema ×2 | exit 0 ×2 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | TODO |
-| H3.S3.M4 | `ci_pasos.sh` | 15/15 | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | TODO |
-| H3.S3.M5 | Merge limpio | exit 0 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | TODO |
+| H3.S3.M1 | Regresión `aportes` `--rerun-tasks` | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:aportes:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido}` (las que existan) | HECHO (95 · 121 · 257 · 4; contractTest y sagaTest NO-SOURCE; 0 fallos; `evidencia/h3-regresion.txt`; las 2 clases R19-07 re-ejecutadas tras el SQL en bloques de texto: 10/10 + barrido 4/4, `evidencia/h3-sql-texto.txt`) |
+| H3.S3.M2 | Regresión `garantia` (por H3.S2.M1) | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:garantia:{test,integrationTest}` | HECHO (test 54 · webTest 55 · integrationTest 114 · testBarrido 2, 0 fallos; `evidencia/h3-regresion.txt`) |
+| H3.S3.M3 | Esquema ×2 | exit 0 ×2 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | HECHO (exit=0 ×2; sin cambios en `sql/`; `evidencia/h3-esquema-x2.txt`) |
+| H3.S3.M4 | `ci_pasos.sh` | 15/15 | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | HECHO (15 × exit=0, `FALLOS: ninguno`, tras corregir el SQL concatenado de las pruebas nuevas que `verificar_seguridad.py` marco; `evidencia/h3-ci-pasos.txt`) |
+| H3.S3.M5 | Merge limpio | exit 0 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | HECHO (exit=0 contra nice-mayer `53d7c5f6b`; `evidencia/h3-merge-tree.txt`) |
 
 Bajas que **no** se tocan en H3 (no baratas o no son de ejecución): R19-04 (de `grupos`, REV-8 pregunta 2), R19-08
 (DECISION_REQUIRED de Pablo: relajar la precondición 3 de CU-25 o esperar el último aviso de CU-81), R19-09 (lotes por grupo
