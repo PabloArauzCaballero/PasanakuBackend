@@ -193,13 +193,13 @@ services:
       retries: 20
       start_period: 30s
 
-  # Registro de esquemas de los eventos (H5.S1, ADR-060). Misma version de plataforma que el broker (7.7.1). Perfil
+  # Registro de esquemas de los eventos (H5.S1, ADR-064). Misma version de plataforma que el broker (7.7.1). Perfil
   # propio: ningun servicio lo consulta para publicar ni consumir; lo usan `scripts/registrar_esquemas.py` y la CI de
   # contratos. Sin puerto publicado (ADR-025): se consulta por la red interna en http://schema-registry:8081.
   # Se levanta JUNTO con el broker (`--profile esquemas` solo no alcanza: compose rechaza la dependencia a `kafka`):
   #   docker compose -f despliegue/compose/base.yml --profile base --profile esquemas up -d --wait kafka schema-registry
   # Claves verificadas en la fuente del tag v7.7.1 (SchemaRegistryConfig.java) y en /etc/confluent/docker/configure
-  # de la imagen: SCHEMA_REGISTRY_<clave con _ por .>. Licencia: Confluent Community License 1.0 (ver ADR-060).
+  # de la imagen: SCHEMA_REGISTRY_<clave con _ por .>. Licencia: Confluent Community License 1.0 (ver ADR-064).
   schema-registry:
     image: confluentinc/cp-schema-registry:7.7.1
     container_name: aportaya-schema-registry

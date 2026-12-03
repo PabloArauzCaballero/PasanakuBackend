@@ -1,10 +1,13 @@
-# H5.S1.M1 — evidencia literal (2026-12-03, rama claude/kong-g-schema-registry @ f74033276 = merge de nice-mayer @ 9845599c6)
-# Primera corrida sobre cdf551fbb en el commit 649247d0e; esta es la re-verificacion tras el merge (regla 30.4).
+# H5.S1.M1 — evidencia literal (2026-12-03, rama claude/kong-g-schema-registry @ 3b0344c9c)
+# Ronda 2 (correcciones de REV-G, sesiones/veredictos/G.md). Broker NUEVO (contenedor y volumen recreados).
 
-$ docker compose -f despliegue/compose/base.yml --profile base up -d --wait kafka
- Container aportaya-kafka Healthy   (confluentinc/cp-kafka:7.7.1, tirada de mirror.gcr.io y re-etiquetada)
+$ docker compose -f despliegue/compose/base.yml --profile base --profile esquemas up -d --wait kafka schema-registry
+ Container aportaya-kafka Healthy
+ Container aportaya-schema-registry Healthy
+$ docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --list | wc -l   # antes de provisionar
+2
 
-$ bash despliegue/host/crear-topicos.sh aportaya-kafka   # tras el merge de nice-mayer @ 9845599c6
+$ bash despliegue/host/crear-topicos.sh aportaya-kafka
 crear-topicos: 333 topicos en aportaya-kafka (kafka:9092), 3 a la vez
 crear-topicos: rc=0, topicos aportaya.* existentes: 334 de 334
 exit=0
@@ -16,13 +19,25 @@ $ grep -v "^aportaya\." H5.S1.M1-kafka-topics-list.txt
 __consumer_offsets
 _schemas
 
-$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-inventariar.py docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-kafka-topics-list.txt | tail -6
-Topicos internos del broker: `__consumer_offsets`, `_schemas`
-TOTAL aportaya.*=334 · DLT=52 · con consumidor=52 · sin cita de productor=4 · tipos en el codigo=279
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-inventariar.py docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-kafka-topics-list.txt | sed -n '/^TOTAL/,$p'
+TOTAL aportaya.*=334 · DLT=52 · con consumidor=52 · sin cita de productor=2 · tipos en el codigo=279 · emitidos sin topico=6 · fantasmas=3
 SIN_CITA aportaya.entregas.derecho_cedido
 SIN_CITA aportaya.grupos.sorteo_revelado
-SIN_CITA aportaya.identidad.cuenta_servicio_
-SIN_CITA aportaya.identidad.usuario_interno_
+SIN_TOPICO aportaya.plan.vencido
+SIN_TOPICO aportaya.riesgo.evento_registrado
+SIN_TOPICO aportaya.seguridad.incidente_detectado
+SIN_TOPICO aportaya.seguridad.incidente_reportado
+SIN_TOPICO aportaya.seguridad.plazo_reporte_vencido
+SIN_TOPICO aportaya.seguridad.titulares_notificados
+FANTASMA aportaya.aportes.reversas
+FANTASMA aportaya.identidad.cuenta_servicio_
+FANTASMA aportaya.identidad.usuario_interno_
 
-$ grep -c "^| `aportaya" inventario/kafka.md   # una fila por topico del broker, cada una con duenio
-334
+# Completitud (la prueba que hizo fallar la ronda 1): todo tipo que el codigo emite por outbox con tipo literal o
+# constante tiene fila en el inventario.
+$ python3 -c "...registrar_esquemas.extraer(); emitidos - filas de inventario/kafka.md"
+emitidos=209 sin_fila=[]
+$ grep -c "^| \`aportaya" inventario/kafka.md   # 334 del broker + 6 emitidos sin topico
+340
+$ diff <(python3 evidencia/H5.S1.M1-inventariar.py evidencia/H5.S1.M1-kafka-topics-list.txt | sed "/^Topicos internos/,$d") <(sed -n "/^## Tabla completa/,$p" inventario/kafka.md | sed 1,2d) && echo "tabla = salida del script"
+tabla = salida del script
