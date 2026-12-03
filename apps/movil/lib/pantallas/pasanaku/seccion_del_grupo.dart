@@ -94,13 +94,9 @@ class VistaDelGrupo extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Espacio.s3),
-        ] else if (d.soyOrganizador && completo) ...[
-          Text(
-            TextosDetalleDelGrupo.esperandoFirmas,
-            style: Tipo.cuerpoChico.copyWith(color: t.text2),
-          ),
-          const SizedBox(height: Espacio.s3),
         ],
+        // Sin «vas a poder iniciar el sorteo» (merge EJEC-3v): antes de iniciar lo explica
+        // `InicioDelGrupo`, y ya iniciado ese aviso contradecía al estado (ADR-059).
         if (d.soyOrganizador && !completo) ...[
           Boton(
             texto: TextosInvitacion.accionInvitar,

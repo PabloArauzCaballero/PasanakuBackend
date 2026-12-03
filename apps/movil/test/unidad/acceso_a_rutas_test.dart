@@ -17,6 +17,7 @@ void main() {
     '/pasanaku/grupos/demo/invitar',
     '/pasanaku/grupos/demo/retiro',
     '/pasanaku/sorteos/demo/verificar',
+    '/pasanaku/sorteos/demo/turno',
     '/pasanaku/grupos/demo/transparencia',
     '/pasanaku/mi-estado',
     '/pasanaku/mi-puntaje',

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
@@ -237,6 +238,20 @@ void main() {
         expect(find.text('Invitar a alguien a mi grupo'), findsNothing);
         expect(find.text('Ver el orden de cobro'), findsNothing);
         expect(find.text('Iniciar sorteo'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'límite: iniciado sin sorteo, quien organiza no ve un aviso de «iniciar el sorteo»',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(200, _detalle(estado: 'CONFORMADO', ocupados: 3)),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.textContaining('iniciar el sorteo'), findsNothing);
+        expect(find.text('Ver el orden de cobro'), findsNothing);
       },
     );
 
@@ -521,8 +536,34 @@ void main() {
       },
     );
 
+    // grupos 2.0.0 de nice-mayer (decisión de Pablo, 2026-12-02): `criterio` es solo
+    // CALIFICACION, no hay grupos con orden por sorteo. El límite que antes se probaba
+    // con SORTEO (sin fecha y sin mi calificación) se prueba dentro del contrato, y
+    // SORTEO pasa a ser un valor inválido.
     testWidgets(
-      'límite: orden anterior conservado y sin mi calificación: se ve el orden, no la tarjeta',
+      'límite: sin fecha y sin mi calificación: se ve el orden, no la tarjeta',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({'criterio': 'CALIFICACION', 'asignadoEn': null}),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Orden de cobro'), findsOneWidget);
+        expect(
+          find.textContaining('calificación de cada integrante'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Fijado el'), findsNothing);
+        expect(find.text('Mi calificación'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'inválido: un criterio fuera del contrato (SORTEO) no se pinta como orden: error accionable',
       (tester) async {
         final (:dio, :adaptador) = dioSimulado();
         adaptador.onGet(
@@ -533,9 +574,9 @@ void main() {
           ),
         );
         await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
-        expect(find.text('Orden de cobro'), findsOneWidget);
-        expect(find.textContaining('reglas anteriores'), findsOneWidget);
-        expect(find.textContaining('Fijado el'), findsNothing);
+        expect(find.byType(EstadoError), findsOneWidget);
+        expect(find.text('Orden de cobro'), findsNothing);
+        expect(find.textContaining('reglas anteriores'), findsNothing);
         expect(find.text('Mi calificación'), findsNothing);
       },
     );
