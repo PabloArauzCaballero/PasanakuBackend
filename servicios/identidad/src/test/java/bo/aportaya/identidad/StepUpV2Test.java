@@ -43,6 +43,7 @@ class StepUpV2Test {
 
     private final UUID operador = UUID.randomUUID();
     private final UUID entrega = UUID.randomUUID();
+    private final UUID orden = UUID.randomUUID();
     private CU04StepUp stepUp;
     private Datos datos;
     private AccesoRepositorio accesos;
@@ -115,14 +116,14 @@ class StepUpV2Test {
 
     @Test
     @DisplayName(
-            "R10-22 · correcto: ANULAR_DESEMBOLSO se firma para entregas (recurso = la entrega, monto = el de la orden)")
+            "R10-22/R10-31 · correcto: ANULAR_DESEMBOLSO se firma para entregas (recurso = la orden, monto = el de la orden)")
     void anularDesembolso() throws Exception {
-        var c = emitir(atadura("ADMIN", ENTREGAS, "ANULAR_DESEMBOLSO", entrega.toString(), "1500.00", "BOB"), "ADMIN");
+        var c = emitir(atadura("ADMIN", ENTREGAS, "ANULAR_DESEMBOLSO", orden.toString(), "1500.00", "BOB"), "ADMIN");
         assertThat(c.getAudience()).containsExactly(ENTREGAS);
         assertThat(c.getStringClaim("acto")).isEqualTo("ANULAR_DESEMBOLSO");
-        assertThat(c.getStringClaim("recurso")).isEqualTo(entrega.toString());
+        assertThat(c.getStringClaim("recurso")).isEqualTo(orden.toString());
         assertThat(c.getStringClaim("monto")).isEqualTo("1500.00");
-        assertThatThrownBy(() -> atadura("ADMIN", NUCLEO, "ANULAR_DESEMBOLSO", entrega.toString(), "1500.00", "BOB"))
+        assertThatThrownBy(() -> atadura("ADMIN", NUCLEO, "ANULAR_DESEMBOLSO", orden.toString(), "1500.00", "BOB"))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .extracting(e -> ((ErrorDeNegocio) e).codigo())
                 .isEqualTo(AtaduraDeEvidencia.ATADURA_INVALIDA);

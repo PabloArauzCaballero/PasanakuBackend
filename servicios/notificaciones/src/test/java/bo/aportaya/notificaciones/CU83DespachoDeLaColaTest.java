@@ -20,14 +20,14 @@ import org.springframework.scheduling.annotation.Scheduled;
 class CU83DespachoDeLaColaTest extends BaseDeNotificaciones {
 
     @Test
-    @DisplayName("concurrencia: el trabajo de despacho es programado, con un solo dueño entre réplicas (ShedLock) y apagado salvo que se encienda")
+    @DisplayName(
+            "concurrencia: el trabajo de despacho es programado, con un solo dueño entre réplicas (ShedLock) y apagado salvo que se encienda")
     void esUnTrabajoProgramadoConCandado() throws NoSuchMethodException {
         Method despachar = DespachoDeLaCola.class.getMethod("despachar");
 
         assertThat(despachar.getAnnotation(Scheduled.class).fixedDelayString())
                 .isEqualTo("${aportaya.envios.despacho.intervalo}");
-        assertThat(despachar.getAnnotation(SchedulerLock.class).name())
-                .isEqualTo("notificaciones.cola-envio.despacho");
+        assertThat(despachar.getAnnotation(SchedulerLock.class).name()).isEqualTo("notificaciones.cola-envio.despacho");
         assertThat(despachar.getAnnotation(SchedulerLock.class).lockAtMostFor()).isEqualTo("PT5M");
         ConditionalOnProperty encendido = DespachoDeLaCola.class.getAnnotation(ConditionalOnProperty.class);
         assertThat(encendido.name()).containsExactly("aportaya.envios.despacho.habilitado");
@@ -42,15 +42,26 @@ class CU83DespachoDeLaColaTest extends BaseDeNotificaciones {
         // La de application.yml: 4 × 30 × 2 s = 240 s < PT5M y 30 × 2 s < PT2M.
         new DespachoDeLaCola(loteCU, 30, Duration.ofSeconds(2), Duration.ofMinutes(2), new SimpleMeterRegistry());
 
-        assertThatThrownBy(() -> new DespachoDeLaCola(loteCU, 50, Duration.ofSeconds(2), Duration.ofMinutes(2), new SimpleMeterRegistry()))
+        assertThatThrownBy(() -> new DespachoDeLaCola(
+                        loteCU, 50, Duration.ofSeconds(2), Duration.ofMinutes(2), new SimpleMeterRegistry()))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("candado PT5M");
-        assertThatThrownBy(() -> new DespachoDeLaCola(loteCU, 30, Duration.ofSeconds(2), Duration.ofSeconds(30), new SimpleMeterRegistry()))
+        assertThatThrownBy(() -> new DespachoDeLaCola(
+                        loteCU, 30, Duration.ofSeconds(2), Duration.ofSeconds(30), new SimpleMeterRegistry()))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("reserva PT30S");
         assertThatThrownBy(() -> new bo.aportaya.notificaciones.aplicacion.CU83DespacharLote(
-                        null, null, null, null, null, UMBRAL_DE_SALUD, Duration.ofMinutes(60), Duration.ofSeconds(2),
-                        Duration.ofSeconds(2), adaptador, new org.springframework.jdbc.support.JdbcTransactionManager()))
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        UMBRAL_DE_SALUD,
+                        Duration.ofMinutes(60),
+                        Duration.ofSeconds(2),
+                        Duration.ofSeconds(2),
+                        adaptador,
+                        new org.springframework.jdbc.support.JdbcTransactionManager()))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("debe superar");
     }

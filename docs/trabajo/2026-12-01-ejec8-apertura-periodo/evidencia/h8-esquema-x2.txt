@@ -1,0 +1,24 @@
+Postgres 16 local · base h8 · antes: sql/ de HEAD (f172dcdc) · después: sql/ con R8-21
+$ psql -f <HEAD>/sql/aplicar.sql
+exit=0
+filas periodo (semillas) = 0
+$ psql -f sql/aplicar.sql (1.ª, nueva)
+exit=0
+$ psql -f sql/aplicar.sql (2.ª, nueva)
+exit=0
+$ columnas de grupos.periodo agregadas
+      column_name      |        data_type         | is_nullable 
+-----------------------+--------------------------+-------------
+ cuotas_confirmadas    | smallint                 | YES
+ cuotas_confirmadas_en | timestamp with time zone | YES
+(2 rows)
+
+
+$ python3 deriva.py grupos h8   (modelo sql/10_tablas generado del .puml <-> base viva)
+esquema grupos: 26 tablas del modelo, 287 columnas comparadas
+DERIVA: ninguna
+exit=0
+
+$ BD_URL_ADMIN=…/h8 ./gradlew :servicios:grupos:generateJooq --rerun-tasks ; grep CUOTAS_CONFIRMADAS Periodo.java
+public final TableField<PeriodoRecord, Short> CUOTAS_CONFIRMADAS = createField(DSL.name("cuotas_confirmadas"), SQLDataType.SMALLINT, this, "NULL");
+public final TableField<PeriodoRecord, OffsetDateTime> CUOTAS_CONFIRMADAS_EN = createField(DSL.name("cuotas_confirmadas_en"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "NULL");
