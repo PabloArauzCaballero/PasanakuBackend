@@ -57,9 +57,40 @@
 | H1.S4.M4 | `ci_pasos.sh` 15/15 | 15/15 | `scripts/ci_pasos.sh` (o equivalente) | HECHO (h1s4m4-ci-pasos.txt 15/15) |
 | H1.S4.M5 | `git merge-tree` limpio contra nice-mayer | sin conflictos | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | HECHO (h1s4m5-merge-tree.txt) |
 
+## H2 — EJEC-20b · corrección del FAIL de REV-20 (R20-01 Alta, R20-06, R20-03, R20-04, R20-05)
+- Fuente: `origin/claude/mvp-rev20-periodo-recaudado:docs/trabajo/2026-12-03-rev20-periodo-recaudado/INFORME.md` (FAIL: 1 Alta, 5 Baja).
+- Resultado observable: un periodo que dejó de estar recaudado (reversa CU-14, reembolso CU-19 o compensación de núcleo en CU-21) **no se desembolsa**: CU-28 relee `GET /aportes/periodos/{id}/recaudo` (dueño, regla 98.4.2) FUERA de la transacción de escritura, justo antes de emitir, y responde 422 AP-CU28-23 con el faltante; con `aportes` caído, 422 AP-CU28-24 (denegar por omisión). Ninguna orden nace.
+- Kill-test: `CU28Rev20ReversaTrasFondeoTest` invertido — con el doble de aportes informando faltante 500 tras la autorización, si nace una orden o el contador de consultas a aportes no sube, NO está hecho.
+- Alcance IN: CU-28 (`CU28EmitirDesembolso`, `CondicionesDeEmision`), contrato entregas (códigos aditivos 2.12.0), tests dirigidos de entregas (3 niveles, regla 65), tests de aportes que muestran que CU-19 y la compensación de núcleo bajan el recaudo que lee el dueño, pacto (R20-03), decisiones R20-04/R20-05, REPORTE.
+- Alcance OUT: evento compensatorio `periodo_no_recaudado` (no hace falta: la barrera está donde sale la plata); qué hacer si la reversa llega DESPUÉS del desembolso (DECISION_REQUIRED, Tesorería/Pablo); R20-02 (sin camino vivo, queda como riesgo).
+- Decisión D-2 (patrón existente, regla 00.1.4): misma forma que la medida de CU-134 (`titularDeLaCuenta` readOnly → consulta remota → `emitir`), pero DENTRO de `CU28EmitirDesembolso.emitir` para que no haya camino que la saltee: `emitir` deja de ser `@Transactional`; lee el periodo en una transacción de solo lectura, pregunta a `aportes` sin transacción (invariante 6) y escribe en otra (`TransactionTemplate`). Llamado dentro de una transacción ajena (pruebas), se une a ella.
+- Desvío D-3: EJEC-10 todavía NO está en nice-mayer (`git log origin/claude/nice-mayer-29szbv | grep -i ejec10` vacío) y reescribió CU-28 por completo (`CondicionesDeEmision`, `EntradaOrden` nueva): el conflicto era seguro, así que se fusionó `origin/claude/mvp-ejec10-entregas-stepup` @087dc9588 (REV-10 10.ª pasada PASS) ANTES de tocar CU-28, como manda la tarea en caso de conflicto. Fusión sin conflictos.
+
+**CA:** Dado un turno fondeado y autorizado, cuando `aportes` informa un faltante (por reversa, reembolso o compensación) o no responde, entonces CU-28 no emite la orden (422 AP-CU28-23 / AP-CU28-24) y la consulta al dueño ocurrió; con el recaudo completo, emite como antes.
+**DoD:** dirigidos rojo→verde · regresión aportes, entregas y núcleo (test, webTest, integrationTest, contractTest, sagaTest) `--rerun-tasks` 0 fallos · testBarrido · esquema ×2 · `ci_pasos.sh` 15/15 · merge-tree limpio contra EJEC-10 y nice-mayer.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S0.M1 | Fusionar EJEC-10 (087dc9588) antes de tocar CU-28 | merge sin conflicto | `git merge --no-ff origin/claude/mvp-ejec10-entregas-stepup` exit 0 + compila entregas | HECHO (evidencia/h2s0m1-merge-ejec10.txt) |
+| H2.S1.M1 | Invertir `CU28Rev20ReversaTrasFondeoTest` (traído de la rama de la revisora) y verlo ROJO | rojo con la causa esperada (nace la orden) | `:servicios:entregas:integrationTest --tests '*CU28Rev20*'` FAIL | TODO |
+| H2.S1.M2 | Barrera en CU-28: relectura del recaudo fuera de la tx + AP-CU28-23/24 en `CondicionesDeEmision` | test invertido VERDE | mismo comando PASS | TODO |
+| H2.S1.M3 | Tres niveles del contrato (regla 65): correcto (recaudo completo emite), límite (faltante 0.01; periodo ajeno; recaudo con sobrante), inválido (aportes caído) | 5 casos PASS | `--tests '*CU28RecaudoVigenteTest*'` | TODO |
+| H2.S1.M4 | Contrato entregas 2.12.0 (códigos aditivos) + CU-28 en la bóveda con criterios | gates 6b/6d exit 0 | `verificar_criterios.py`, contractTest entregas | TODO |
+| H2.S2.M1 | aportes: CU-19 (reembolso) y compensación de núcleo bajan el recaudo que lee el dueño (lo que entregas consulta) | 2 casos PASS | `:servicios:aportes:integrationTest --tests '*RecaudoTrasReversa*'` | TODO |
+| H2.S3.M1 | R20-03: pacto y consumidor dicen que el productor existe | pacto válido, pruebas de pacto verdes | `contractTest` aportes + `PactosDeLaEntregaAutomaticaTest` | TODO |
+| H2.S3.M2 | R20-04 / R20-05 documentados como DECISION_REQUIRED con supuesto y dueño; decisión del REPORTE corregida | texto en REPORTE | revisión del diff del REPORTE | TODO |
+| H2.S4.M1 | Regresión aportes `--rerun-tasks` | 0 fallos | `:servicios:aportes:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido}` | TODO |
+| H2.S4.M2 | Regresión entregas `--rerun-tasks` | 0 fallos | ídem entregas | TODO |
+| H2.S4.M3 | Regresión núcleo `--rerun-tasks` | 0 fallos | ídem nucleo-financiero | TODO |
+| H2.S4.M4 | Esquema ×2 | exit 0 ×2 | `aplicar.sql` dos veces | TODO |
+| H2.S4.M5 | `ci_pasos.sh` 15/15 | 15/15 | `evidencia/ci_pasos.sh` | TODO |
+| H2.S4.M6 | merge-tree contra EJEC-10 y nice-mayer | sin conflictos | `git merge-tree --write-tree` ×2 | TODO |
+
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | Deadlock fila-obligación ↔ candado de periodo | pago abortado | orden fijo: fila primero, periodo después; nadie toma fila tras el candado |
 | Sin candado, dos últimos pagos concurrentes ven al otro pendiente → 0 eventos | entrega nunca sale | test de concurrencia real |
-| Reversa después del fondeo | plata ya entregada | fuera del evento: DECISION_REQUIRED (Pablo) |
+| Reversa después del fondeo | ~~plata ya entregada~~ | H2: CU-28 relee al dueño antes de emitir; queda solo la reversa DESPUÉS del desembolso: DECISION_REQUIRED (Pablo/Tesorería) |
+| Ventana entre la relectura y la escritura (ms) | una reversa en ese instante pasa | riesgo residual declarado; la ventana bajó de días a milisegundos |
