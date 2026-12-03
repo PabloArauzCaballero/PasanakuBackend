@@ -148,8 +148,20 @@ export function uuidDe(semilla: string): string {
     h1 = Math.imul(h1 ^ semilla.charCodeAt(i), 0x01000193) >>> 0
     h2 = Math.imul(h2 + semilla.charCodeAt(i), 0x85ebca6b) >>> 0
   }
-  const hex = (n: number) => n.toString(16).padStart(8, '0')
-  const crudo = `${hex(h1)}${hex(h2)}${hex(h1 ^ h2)}${hex((h1 + h2) >>> 0)}`
+  return uuidDePalabras(h1, h2)
+}
+
+/**
+ * Arma el UUID con las dos palabras de 32 bits del hash de la semilla. Separado
+ * de `uuidDe` para poder probar los bordes del hash (0 y 2^32-1), que ninguna
+ * semilla razonable alcanza a proposito.
+ */
+export function uuidDePalabras(h1: number, h2: number): string {
+  // `>>> 0` antes de pasar a hex: el XOR (y cualquier operacion de bits) de JS
+  // devuelve un int32 CON signo, y `toString(16)` de un negativo mete un «-» en
+  // el crudo (EJEC10 H20: `fondeadaPor` = "93473614-6c08-4774-8-b0-…").
+  const hex = (n: number) => (n >>> 0).toString(16).padStart(8, '0')
+  const crudo = `${hex(h1)}${hex(h2)}${hex(h1 ^ h2)}${hex(h1 + h2)}`
   // Version 4 y variante 8: un UUID que no lo sea seria rechazado por el
   // validador de formato del contrato.
   return [

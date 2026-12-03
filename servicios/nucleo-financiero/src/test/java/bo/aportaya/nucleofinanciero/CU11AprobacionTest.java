@@ -71,7 +71,7 @@ class CU11AprobacionTest extends BaseDeBilletera {
     void aprueba() {
         Escenario e = escenarioGrande();
         SalidaRetiro salida = pedirGrande(e, "ret-grande-2");
-        ContextoSesion aprobador = contextoDe(fixtura.usuario());
+        ContextoSesion aprobador = operadorDe(fixtura.usuario());
 
         SalidaAprobacion resultado = transaccion.execute(t -> retiroCU.aprobar(salida.ordenRetiroId(), aprobador));
 
@@ -92,7 +92,7 @@ class CU11AprobacionTest extends BaseDeBilletera {
     void rechaza() {
         Escenario e = escenarioGrande();
         SalidaRetiro salida = pedirGrande(e, "ret-grande-3");
-        ContextoSesion aprobador = contextoDe(fixtura.usuario());
+        ContextoSesion aprobador = operadorDe(fixtura.usuario());
 
         SalidaAprobacion resultado =
                 transaccion.execute(t -> retiroCU.rechazarRevision(salida.ordenRetiroId(), aprobador));
@@ -117,7 +117,8 @@ class CU11AprobacionTest extends BaseDeBilletera {
         Escenario e = escenarioGrande();
         SalidaRetiro salida = pedirGrande(e, "ret-grande-4");
 
-        assertThatThrownBy(() -> transaccion.execute(t -> retiroCU.aprobar(salida.ordenRetiroId(), e.ctxSolicitante())))
+        assertThatThrownBy(() ->
+                        transaccion.execute(t -> retiroCU.aprobar(salida.ordenRetiroId(), operadorDe(e.solicitante()))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("propia solicitud");
         assertThat(contar(
@@ -133,7 +134,7 @@ class CU11AprobacionTest extends BaseDeBilletera {
     @DisplayName("rechaza por orden inexistente: 404 de negocio")
     void ordenInexistente() {
         assertThatThrownBy(() ->
-                        transaccion.execute(t -> retiroCU.aprobar(UUID.randomUUID(), contextoDe(fixtura.usuario()))))
+                        transaccion.execute(t -> retiroCU.aprobar(UUID.randomUUID(), operadorDe(fixtura.usuario()))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no existe");
     }
@@ -143,8 +144,8 @@ class CU11AprobacionTest extends BaseDeBilletera {
     void yaResuelta() {
         Escenario e = escenarioGrande();
         SalidaRetiro salida = pedirGrande(e, "ret-grande-5");
-        ContextoSesion primerAprobador = contextoDe(fixtura.usuario());
-        ContextoSesion segundoAprobador = contextoDe(fixtura.usuario());
+        ContextoSesion primerAprobador = operadorDe(fixtura.usuario());
+        ContextoSesion segundoAprobador = operadorDe(fixtura.usuario());
 
         transaccion.execute(t -> retiroCU.aprobar(salida.ordenRetiroId(), primerAprobador));
 
@@ -164,7 +165,7 @@ class CU11AprobacionTest extends BaseDeBilletera {
     void reintentoNoDuplica() {
         Escenario e = escenarioGrande();
         SalidaRetiro salida = pedirGrande(e, "ret-grande-6");
-        ContextoSesion aprobador = contextoDe(fixtura.usuario());
+        ContextoSesion aprobador = operadorDe(fixtura.usuario());
 
         transaccion.execute(t -> retiroCU.aprobar(salida.ordenRetiroId(), aprobador));
 

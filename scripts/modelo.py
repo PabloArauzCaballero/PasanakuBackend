@@ -329,6 +329,14 @@ APPEND_ONLY = {
     # GU-11 (lote B): el jti de la evidencia step-up de los actos de gobierno de accesos, una sola vez
     # entre replicas y reinicios (decision de Pablo 2026-11-24); un UPDATE o DELETE lo volveria reusable.
     "evidencia_step_up_consumida",
+    # EJEC10 (B-20): el jti de la evidencia step-up de autorizar una entrega o emitir su orden de desembolso.
+    "evidencia_step_up_entrega",
+    # EJEC10 (R10-05): cada pedido de refondeo con su Idempotency-Key; un reintento no vuelve a escribir.
+    "pedido_refondeo",
+    # EJEC10 (P-25): la decision del operador sobre la titularidad de una cuenta destino; se corrige con otra cuenta.
+    "verificacion_cuenta_destino",
+    # EJEC10 (B-12, B3): cada transicion de una entrega es un hecho; se corrige con otra fila, nunca con UPDATE.
+    "historial_estado_entrega",
     "registro_operacion_relevante", "evento_riesgo_operativo",
     "acta_comite",
     # --- M13: contabilidad financiera y ERP ---
@@ -396,6 +404,16 @@ CK_AMPLIADOS = {
     # ficha del participante y el correo como datos cuya lectura deja rastro.
     "bloqueo_cuenta": ["motivo"],
     "registro_acceso_datos": ["tipo_dato"],
+    # 2026-12-02: EJEC10 (R10-18) — RETENIDA, la orden en vuelo cuya cuenta destino dejo de estar apta, y la
+    # incidencia que la acompana. Sin estas entradas la base ya aplicada no acepta los valores nuevos.
+    "orden_desembolso": ["estado"],
+    "incidencia_entrega": ["tipo"],
+    # 2026-12-02: EJEC10 (R10-21) — el acto ANULAR_DESEMBOLSO tambien consume su evidencia step-up; sin esta entrada la
+    # base ya aplicada rechazaba el jti con un 500.
+    "evidencia_step_up_entrega": ["acto"],
+    # 2026-12-02: EJEC10 (R10-27, P-25b) — EN_REVISION, la cuenta RECHAZADA cuyo titular pidio revision. Sin esta entrada
+    # la base ya aplicada no acepta el estado nuevo.
+    "cuenta_bancaria_beneficiario": ["estado_verificacion"],
 }
 
 # CHECK de enumerado que se ESTRECHO despues de que existieran bases: un valor sale del
@@ -429,6 +447,7 @@ OVERRIDES = {
     "asiento_contable_id": "asiento_contable", "asiento_reversa_id": "asiento_contable",
     "cuenta_id": "cuenta_contable", "cuenta_contable_id": "cuenta_contable",
     "cuenta_destino_id": "cuenta_bancaria_beneficiario",
+    "revisa_a_id": "verificacion_cuenta_destino",
     "extracto_id": "extracto_bancario", "documento_id": "documento_identidad",
     "kyc_reforzado_id": "verificacion_kyc", "rotado_de_id": "token_verificacion",
     "token_id": "token_verificacion", "token_firma_id": "token_verificacion",
