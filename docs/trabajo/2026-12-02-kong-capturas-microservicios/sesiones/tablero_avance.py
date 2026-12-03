@@ -15,7 +15,7 @@ LOTES = {
     "C": ("C · Inventario de microservicios", "Corre ya; termina en tu aprobación"),
     "D": ("D · Observabilidad + ADRs", "Corre ya"),
     "E": ("E · Orden de carpetas", "Espera el merge de #562 y de los lotes A, B y D"),
-    "F": ("F · Servicios nuevos", "Espera tu aprobación del inventario y el lote B"),
+    "F": ("F · pagos y kyc", "Espera la tanda 2 del MVP, el lote B y el contraste con el inventario"),
     "G": ("G · Schema Registry", "Espera el merge de EJEC-12 (#565)"),
     "H": ("H · Reescritura del historial", "Al final: 0 PRs vivos + tu OK en el momento"),
 }
@@ -28,7 +28,7 @@ def lote_de(mid: str) -> str:
     return {
         "H1.S1": "A", "H1.S2": "A", "H1.S3": "H",
         "H2.S1": "E", "H2.S2": "E", "H2.S3": "E",
-        "H4.S1": "C", "H4.S2": "F",
+        "H4.S1": "C", "H4.S2": "F", "H4.S3": "F", "H4.S4": "C",
         "H5.S1": "G", "H5.S2": "D", "H5.S3": "D",
     }.get(s, "B" if h == "H3" else "O")
 
