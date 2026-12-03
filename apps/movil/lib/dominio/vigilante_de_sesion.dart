@@ -17,11 +17,25 @@ class Vigilante {
     required this.ahora,
     required this.bloquear,
     required this.bloqueada,
-  }) : _ultimaInteraccion = ahora();
+    bool Function()? haySesion,
+  }) : _haySesion = haySesion ?? _siempre,
+       _ultimaInteraccion = ahora();
 
   final DateTime Function() ahora;
   final void Function(MotivoDeBloqueo) bloquear;
   final bool Function() bloqueada;
+
+  /// El candado cuida una cuenta abierta. Sin sesión —el alta, la portada, el
+  /// login— no hay nada que cuidar, y bloquear ahí dejaba a la persona frente a un
+  /// candado que nadie podía levantar: «Ingresar de nuevo» cierra la sesión, y una
+  /// sesión anónima no tiene nada que cerrar (alta trabada al volver, 2026-12-03).
+  final bool Function() _haySesion;
+
+  static bool _siempre() => true;
+
+  void _bloquearSiHaySesion(MotivoDeBloqueo motivo) {
+    if (_haySesion()) bloquear(motivo);
+  }
 
   DateTime? _salidaEn;
   DateTime _ultimaInteraccion;
@@ -51,11 +65,13 @@ class Vigilante {
         if (salida != null) {
           final fuera = instante.difference(salida);
           if (fuera.isNegative || fuera > salidaCorta) {
-            bloquear(MotivoDeBloqueo.segundoPlano);
+            _bloquearSiHaySesion(MotivoDeBloqueo.segundoPlano);
             return;
           }
         }
-        if (_inactivaDemasiado(instante)) bloquear(MotivoDeBloqueo.inactividad);
+        if (_inactivaDemasiado(instante)) {
+          _bloquearSiHaySesion(MotivoDeBloqueo.inactividad);
+        }
     }
   }
 
@@ -63,7 +79,9 @@ class Vigilante {
 
   void revisar() {
     if (_salidaEn != null || bloqueada()) return;
-    if (_inactivaDemasiado(ahora())) bloquear(MotivoDeBloqueo.inactividad);
+    if (_inactivaDemasiado(ahora())) {
+      _bloquearSiHaySesion(MotivoDeBloqueo.inactividad);
+    }
   }
 
   void desbloqueado() => _ultimaInteraccion = ahora();
