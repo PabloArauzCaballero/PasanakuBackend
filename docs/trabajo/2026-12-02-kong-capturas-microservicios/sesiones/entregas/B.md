@@ -1,6 +1,6 @@
 # Entregas — Lote B (Kong OSS DB-less con balanceo, H3)
 
-> **AVANCE: 3 / 14 — 21,4 %.**
+> **AVANCE: 4 / 14 — 28,6 %.**
 
 - Rama: `claude/kong-b-gateway` desde `origin/pablo/plataforma/kong-capturas-microservicios`
 - Ejecutor: sesión de nube (rol `sesiones/EJECUTOR.md`). Fecha: 2026-12-03
@@ -12,7 +12,7 @@
 | H3.S1.M1 | ADR-059 Kong reemplaza a SCG + AMB-3 (NGINX se retira) | HECHO | `grep -c` filas R/A/J/N vs fuentes (20/22/7/17) | `evidencia/H3.S1.M1.txt` | WRITTEN (documento; sin superficie de runtime) |
 | H3.S2.M1 | Generador → `despliegue/kong/kong.yml` (+ `kong.desplegado.yml`) | HECHO | `kong config parse` exit 0 (las dos) + `python3 -I scripts/test_generar_gateway.py` 13/13 | `evidencia/H3.S2.M1.txt` | TESTED |
 | H3.S2.M2 | `rate-limiting` redis en sensibles | HECHO | `bash rl.sh` (12 POST en 1 s) → 11.º y 12.º 429 + `Retry-After`; Redis apagado → 500 (fail closed) | `evidencia/H3.S2.M2.txt` | VERIFIED (contra identidad real) |
-| H3.S2.M3 | Plugin `jwt` RS256 | TODO | 3 curl | | |
+| H3.S2.M3 | Plugin `jwt` RS256 (clave del JWKS de identidad, re-sync en caliente) | HECHO | curl sin token 401 · vencido 401 · válido 200 (+ kid ajeno, firma ajena, token en query: 401) | `evidencia/H3.S2.M3.txt` | VERIFIED (emisión contra doble declarado: clave sintética) |
 | H3.S2.M4 | `correlation-id` + `opentelemetry` | TODO | grep del id | | |
 | H3.S2.M5 | `cors` | TODO | 2 preflight | | |
 | H3.S3.M1 | Upstreams + healthchecks | TODO | `/upstreams/<u>/health` | | |

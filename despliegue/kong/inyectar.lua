@@ -7,7 +7,7 @@
 -- Salida: 0 = con al menos una clave · 3 = sin claves (Kong arranca igual y TODA route
 -- protegida responde 401: fail closed) · 2 = configuracion invalida (no se arranca).
 -- Con `recargar`, si hay claves, entrega el resultado al Admin API LOCAL (POST /config
--- con check_hash=1: si nada cambio, Kong no recarga).
+-- solo si cambio la huella de las claves (y con check_hash=1).
 --
 -- Solo usa lo que trae la imagen kong:3.9.1: lyaml, cjson, resty.http y resty.openssl
 -- (pkey.new acepta JWK y exporta PEM).
@@ -113,7 +113,29 @@ if #secretos == 0 then
   os.exit(3)
 end
 
-if modo == "recargar" then
+-- Huella de lo unico que cambia en caliente: las claves. cjson no serializa en orden
+-- estable, asi que el texto (y el hash que Kong calcula) cambia en cada corrida aunque las
+-- claves sean las mismas: sin esto Kong recargaba cada KONG_JWKS_INTERVALO (observado).
+table.sort(secretos, function(a, b) return a.key < b.key end)
+local partes = {}
+for _, s in ipairs(secretos) do partes[#partes + 1] = s.key .. "\n" .. s.rsa_public_key end
+local huella = ngx.md5(table.concat(partes, "\n"))
+local ruta_huella = salida:match("^(.*)/[^/]*$") .. "/claves.huella"
+local previa = io.open(ruta_huella, "r")
+local aplicada = previa and previa:read("*a") or ""
+if previa then previa:close() end
+
+local function guardar_huella()
+  local h = io.open(ruta_huella, "w")
+  if h then h:write(huella) h:close() end
+end
+
+if modo ~= "recargar" then
+  guardar_huella()
+  os.exit(0)
+end
+
+if huella ~= aplicada then
   local cliente = http.new()
   cliente:set_timeout(5000)
   local res, e = cliente:request_uri("http://127.0.0.1:8001/config?check_hash=1", {
@@ -122,9 +144,10 @@ if modo == "recargar" then
     headers = { ["Content-Type"] = "application/json" },
   })
   if not res then morir("POST /config: ", e) end
-  if res.status == 201 then
+  if res.status == 201 or res.status == 200 then
+    guardar_huella()
     aviso("configuracion recargada: ", #secretos, " clave(s) de identidad")
-  elseif res.status ~= 304 and res.status ~= 200 then
+  elseif res.status ~= 304 then
     morir("POST /config respondio ", res.status)
   end
 end
