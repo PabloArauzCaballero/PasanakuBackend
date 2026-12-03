@@ -15,7 +15,7 @@ import { CODIGO, EVIDENCIA, firmarRetiro, ordenEnRevision } from './retiro.prueb
  * **Prueba de UI contra HTTP simulado** (F5 · retiro con doble aprobación, CU-11): no prueba integración con
  * `nucleo-financiero`. Cubre la entrada estricta (sin campos de más), la idempotencia por contenido, el éxito no
  * confirmado (en `.step-up.spec.ts`) y cada rechazo del contrato (422 autoaprobación, 409 ya resuelta, 404, 403). Desde B-59 cada envío se firma
- * con step-up v2 atado (acto + orden + lo solicitado), **contra doble** de identidad 1.1.0 y nucleo 1.7.0 (regla 65).
+ * con step-up v2 atado (acto + orden + lo solicitado), **contra doble** de identidad 1.2.0 y nucleo 1.7.0 (regla 65).
  */
 const ORDEN = '2e4c38bf-2985-4b9d-87c9-332257d1445c'
 const GW = 'http://gw/api/v1'

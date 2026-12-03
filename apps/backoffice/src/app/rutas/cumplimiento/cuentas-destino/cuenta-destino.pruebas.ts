@@ -3,7 +3,7 @@ import type { ComponentFixture } from '@angular/core/testing'
 import { expect } from 'vitest'
 
 /**
- * Ayudantes de prueba de P-25 **contra doble** de entregas 2.9.1 (EJEC-10, sin integrar) e identidad (el acto
+ * Ayudantes de prueba de P-25 **contra doble** de entregas 2.10.0 (EJEC-10, sin integrar) e identidad (el acto
  * `VERIFICAR_CUENTA_DESTINO` todavía no está en el enum integrado). Datos SINTÉTICOS (regla 97.6).
  */
 export const GW = 'http://gw/api/v1'

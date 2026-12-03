@@ -12,7 +12,7 @@ import { PantallaDeAprobacionDeRetiro } from './pantalla-de-aprobacion-de-retiro
 import { CODIGO, EVIDENCIA, firmarRetiro, ordenEnRevision } from './retiro.pruebas'
 
 /**
- * B-59 · la firma del retiro con step-up v2, **contra doble** de identidad 1.1.0 y nucleo-financiero 1.7.0 (EJEC-13 y
+ * B-59 · la firma del retiro con step-up v2, **contra doble** de identidad 1.2.0 y nucleo-financiero 1.8.0 (EJEC-13 y
  * EJEC-10, no integrados en esta rama; regla 65): tres niveles —correcto (en el spec principal), límite (desafío
  * vencido) e inválido (sin código, sin orden del servidor, evidencia rechazada, sesión que no es de operador)—.
  */
@@ -21,7 +21,7 @@ const GW = 'http://gw/api/v1'
 const URL = `${GW}/billetera/retiros/${ORDEN}/aprobacion`
 const OK = ejemploDe('nucleo-financiero', 'aprobarRetiro', 'ok').cuerpo as { ordenRetiroId: string; estado: string; aprobadaPor: string }
 
-describe('PantallaDeAprobacionDeRetiro · B-59 · step-up v2 [UI contra doble de identidad 1.1.0 y nucleo 1.7.0]', () => {
+describe('PantallaDeAprobacionDeRetiro · B-59 · step-up v2 [UI contra doble de identidad 1.2.0 y nucleo 1.7.0]', () => {
   let http: HttpTestingController
   beforeEach(() => {
     olvidarIntentos()

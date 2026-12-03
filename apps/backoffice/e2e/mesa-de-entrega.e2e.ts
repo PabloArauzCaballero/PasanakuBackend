@@ -8,7 +8,7 @@ import { iniciarSesionDePrueba } from './apoyo/sesion-e2e'
  * contrato en el navegador real (correcto, límite, inválido) y deja las capturas de los estados que el real no puede
  * repetir sobre el mismo turno (fondeo nuevo, autorizada, orden emitida) con el arreglo del selector a 390 px.
  * B-59: autorizar y emitir se firman con step-up v2 atado a la entrega y a su neto (`consultarEntrega`), **contra doble**
- * de entregas 2.5 e identidad 1.1.0 (EJEC-10/EJEC-13, no integrados en esta rama; regla 65).
+ * de entregas 2.10.0 e identidad 1.2.0 (EJEC-10/EJEC-13, no integrados en esta rama; regla 65).
  */
 const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const ENTREGA = U(99)
@@ -17,7 +17,13 @@ const FONDEO = { entregaId: ENTREGA, fondeoId: U(98), estado: 'FONDEADO', pozo: 
 const CAPTURAS = '../../docs/trabajo/2026-12-02-ejec15-portal-stepup-v2/evidencia/capturas-b59-mesa'
 const CODIGO = '123456'
 const EVIDENCIA = 'v2.'.padEnd(40, 'e')
-const VISTA = { entregaId: ENTREGA, estado: 'LIQUIDADA', neto: d('2950.00'), moneda: 'BOB', puedoAutorizar: true, puedoEmitir: true }
+/** `VistaDeEntrega` de entregas 2.10.0 con sus 16 `required` (B5 de REV-15); bruto − deducción = neto. */
+const VISTA = {
+  entregaId: ENTREGA, estado: 'LISTA_PARA_ENTREGA', grupoId: U(10), periodoId: U(11), turnoId: U(12), cupoId: U(13), beneficiarioId: U(14),
+  fechaProgramada: '2026-12-15', metodoDesembolso: 'TRANSFERENCIA_BANCARIA', bruto: d('2970.00'),
+  deducciones: [{ tipo: 'COBERTURA', descripcion: 'Devolución de cobertura (sintético)', monto: d('20.00'), esObligatoria: true }],
+  totalDeducciones: d('20.00'), neto: d('2950.00'), moneda: 'BOB', puedoAutorizar: true, puedoEmitir: true,
+}
 const VISTAS = [
   { nombre: '390', width: 390, height: 844 },
   { nombre: '768', width: 768, height: 1024 },

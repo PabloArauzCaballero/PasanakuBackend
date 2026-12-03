@@ -5,7 +5,7 @@ import { ataduraDeRetiro, rechazoDeRetiro } from './cu11-aprobacion-de-retiro'
 import type { RetiroEnRevision } from './cu11-retiros-en-revision'
 
 /**
- * CU-11 · la firma de un retiro atada (step-up v2). **Contra el contrato-espejo** de nucleo-financiero 1.7.0 (EJEC-10,
+ * CU-11 · la firma de un retiro atada (step-up v2). **Contra el contrato-espejo** de nucleo-financiero 1.8.0 (EJEC-10,
  * no integrado): `monto`/`moneda` = lo solicitado; AP-CU11-02/07 son rechazos del segundo factor (regla 65, tres niveles).
  */
 const ORDEN = '2e4c38bf-2985-4b9d-87c9-332257d1445c'

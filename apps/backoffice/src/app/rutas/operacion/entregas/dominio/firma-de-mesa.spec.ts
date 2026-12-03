@@ -9,10 +9,10 @@ import { ataduraDeEntrega, crearMesaDeEntrega, type VistaDeEntregaParaFirmar } f
 import { EnvioDeMesa } from './envio-de-mesa'
 
 /**
- * B-59 · la firma de la mesa con step-up v2, **contra doble** de `entregas.yaml` 2.5 (EJEC-10) e `identidad.yaml` 1.1.0
+ * B-59 · la firma de la mesa con step-up v2, **contra doble** de `entregas.yaml` 2.10.0 (EJEC-10) e `identidad.yaml` 1.2.0
  * (EJEC-13), no integrados en esta rama (regla 65). Tres niveles: correcto, límite, inválido.
  */
-describe('Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0]', () => {
+describe('Mesa de entrega · firma atada [contra doble de entregas 2.10.0 e identidad 1.2.0]', () => {
   let http: HttpTestingController
   beforeEach(() => {
     ;({ http } = prepararMesa())
