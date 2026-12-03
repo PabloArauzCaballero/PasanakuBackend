@@ -56,7 +56,7 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
           </form>
         }
       </div>
-      <ap-dialogo-de-confirmacion [titulo]="textoDeConfirmar() + '?'" [descripcion]="descripcionDeConfirmacion()" [textoDeConfirmar]="textoDeConfirmar()" [textoDeCancelar]="t.confirmacion.cancelar" [destructivo]="decision() === 'RECHAZADA'" [cargando]="bloqueado()" [abierto]="confirmando()" (abiertoChange)="$event || confirmando.set(false)" (confirmar)="enviar()" />
+      <ap-dialogo-de-confirmacion [titulo]="decision() === 'RECHAZADA' ? t.pregunta.RECHAZADA : t.pregunta.VERIFICADA" [descripcion]="descripcionDeConfirmacion()" [textoDeConfirmar]="textoDeConfirmar()" [textoDeCancelar]="t.confirmacion.cancelar" [destructivo]="decision() === 'RECHAZADA'" [cargando]="bloqueado()" [abierto]="confirmando()" (abiertoChange)="$event || confirmando.set(false)" (confirmar)="enviar()" />
     </section>
   `,
   styleUrl: './pantalla-de-cuenta-destino.css',

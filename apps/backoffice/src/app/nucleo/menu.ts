@@ -94,7 +94,14 @@ export const MENU: readonly Grupo[] = [
         texto: 'Cumplimiento',
         prefijos: ['/cumplimiento'],
         pantallas: [
-          cum('verificaciones', 'Verificación de identidad', 'verificado'),
+          {
+            // P-25 (B-59): la cuenta destino la decide el mismo permiso que la cola de identidad; se agrupa para no pasar
+            // de ocho pestañas (A1, 2026-10-26).
+            ruta: '/cumplimiento/verificaciones',
+            texto: 'Verificaciones',
+            icono: 'verificado',
+            grupo: [cum('verificaciones', 'Verificación de identidad', 'verificado'), cum('cuentas-destino', 'Cuentas destino', 'banco')],
+          },
           cum('alertas', 'Alertas de monitoreo', 'alerta'),
           cum('casos', 'Casos de investigación', 'carpeta'),
           cum('bloqueos', 'Bloqueos de autoridad', 'candado'),
