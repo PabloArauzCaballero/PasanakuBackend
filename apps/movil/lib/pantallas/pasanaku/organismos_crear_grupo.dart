@@ -2,7 +2,6 @@ import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/atomos/campo_monto.dart';
-import 'package:aportaya_diseno/atomos/casilla.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
@@ -99,31 +98,7 @@ class FormularioCrearGrupo extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: Espacio.s5),
-                  Pregunta(
-                    etiqueta: TextosPasanaku.modalidadTurnos,
-                    control: GrillaDeOpciones(
-                      columnas: 1,
-                      opciones: [
-                        for (final e in modalidades.entries)
-                          (
-                            clave: e.key,
-                            titulo: e.value.nombre,
-                            detalle: e.value.detalle,
-                          ),
-                      ],
-                      elegida: controles.modalidad,
-                      onElegir: (v) => setState(() => controles.modalidad = v),
-                    ),
-                  ),
-                  const SizedBox(height: Espacio.s5),
                   const SelectorDeEtapaMinima(),
-                  const SizedBox(height: Espacio.s5),
-                  Casilla(
-                    etiqueta: TextosPasanaku.permitePermutas,
-                    valor: controles.permitePermutas,
-                    onChanged: (v) =>
-                        setState(() => controles.permitePermutas = v),
-                  ),
                 ],
               ),
             ),

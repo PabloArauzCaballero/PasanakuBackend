@@ -1,0 +1,15 @@
+$ PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers CI=1 yarn playwright test e2e/mesa-de-entrega.e2e.ts e2e/retiro-aprobacion.e2e.ts --trace off --retries 0
+
+Running 9 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/mesa-de-entrega.e2e.ts:67:5 › correcto · fondear → autorizar → emitir, con confirmación, clave de idempotencia y sin paso de ejecutar (5.5s)
+  ✓  2 [chromium] › e2e/mesa-de-entrega.e2e.ts:126:5 › límite · sin respuesta el botón queda bloqueado durante el envío, se conserva lo escrito y el reintento lleva la MISMA clave (3.2s)
+  ✓  3 [chromium] › e2e/mesa-de-entrega.e2e.ts:156:5 › inválido · 422 del contrato va al campo y 403 se dice en castellano, nunca el error crudo (3.1s)
+  ✓  4 [chromium] › e2e/mesa-de-entrega.e2e.ts:184:5 › inválido (B-59) · la evidencia no sirve (422 AP-CU22-14): el error va al código y se pide uno nuevo; la entrega no disponible (503) no se firma (2.8s)
+  ✓  5 [chromium] › e2e/retiro-aprobacion.e2e.ts:62:5 › correcto: por enlace directo se ve lo que se decide y se confirma con el neto antes de registrar (3.9s)
+  ✓  6 [chromium] › e2e/retiro-aprobacion.e2e.ts:95:5 › inválido (B-59): la evidencia no sirve (422 AP-CU11-07): el error va al código y se conserva la decisión (2.3s)
+  ✓  7 [chromium] › e2e/retiro-aprobacion.e2e.ts:110:5 › inválido: una orden que ya no está en revisión no se puede decidir (2.1s)
+  ✓  8 [chromium] › e2e/retiro-aprobacion.e2e.ts:123:5 › límite: la orden en la última página se encuentra siguiendo el cursor (1.5s)
+  ✓  9 [chromium] › e2e/retiro-aprobacion.e2e.ts:130:5 › límite: una bandeja que no termina dentro del tope (10 páginas) no se da por inexistente: «no se pudo ubicar» (2.0s)
+
+  9 passed (1.1m)

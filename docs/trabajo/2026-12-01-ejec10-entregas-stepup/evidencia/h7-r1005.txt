@@ -1,0 +1,7 @@
+## R10-05 ROJO con el control de la clave apagado (= 66a6bcc7: la Idempotency-Key se ignoraba)
+tests="3" skipped="0" failures="2" errors="0"
+  FAIL java.lang.AssertionError:  Expecting code to raise a throwable. | rls · INVALIDO · la misma clave sobre OTRA entrega: AP-CU22-21 y nada se escribe
+  PASS | rls · CORRECTO · otra clave es otro pedido: vuelve a medir y deja su propio evento
+  FAIL org.opentest4j.AssertionFailedError:  expected: 1  but was: 2 | rls · LIMITE · dos disparos con la MISMA clave: un refondeo, un evento, el mismo resultado
+## R10-05 VERDE (control restaurado) · entregas completo: test 61 · webTest 86 · integrationTest 128 · 0 fallos
+tests="3" skipped="0" failures="0" errors="0"

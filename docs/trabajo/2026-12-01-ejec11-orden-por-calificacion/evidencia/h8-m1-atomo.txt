@@ -1,0 +1,29 @@
+H8.S1.M1 · P-19 · átomo del orden y sorteo de desempate (2026-12-02, máquina local, Postgres 16 en contenedor 127.0.0.1:5433 solo para generateJooq)
+
+$ ./gradlew --no-daemon :servicios:grupos:test --tests '*OrdenPorCalificacionTest*' --tests '*DesempateSorteadoTest*'
+BUILD SUCCESSFUL in 49s
+<testsuite name="bo.aportaya.grupos.dominio.OrdenPorCalificacionTest" tests="9" skipped="0" failures="0" errors="0"
+  testcase name="P-19 correcto: todos sin historial, el orden es el del sorteo, no el de ingreso ni el del cupo"
+  testcase name="P-19 limite: uno solo sin historial va al final aunque el sorteo lo ponga primero"
+  testcase name="P-19 limite: mezcla, con historial por puntaje (un 0.00 incluido) y despues los sin historial por sorteo"
+  testcase name="P-19 limite: todos con historial, el sorteo no cambia nada; el empate de puntaje sigue por ingreso"
+  testcase name="P-19 invalido: sin sorteo, o con uno que no tiene a alguien sin historial o lo repite, no se ordena"
+  testcase name="mejor puntaje primero, con los ordenes 1..N sin huecos"
+  testcase name="rechaza ordenar con un hueco: un ocupante sin calificacion no se supone sin historial"
+  testcase name="rechaza una calificacion con historial sin puntaje, y una sin historial nunca guarda puntaje"
+  testcase name="el mismo plantel con las mismas calificaciones y el mismo sorteo da el mismo orden, venga como venga"
+<testsuite name="bo.aportaya.grupos.dominio.DesempateSorteadoTest" tests="5" skipped="0" failures="0" errors="0"
+  testcase name="reproducible: la misma semilla con el mismo plantel da siempre el mismo resultado"
+  testcase name="limite: un plantel de un solo cupo se sortea a si mismo y verifica"
+  testcase name="correcto: el compromiso ata semilla y snapshot, y la permutacion es la de SorteoVerificable"
+  testcase name="invalido: sin semilla no se sortea ni se verifica"
+  testcase name="invalido: una semilla, un snapshot o un resultado manipulados no verifican"
+
+Primera corrida (vector fijo todavía sin cargar, falla esperada que fija el vector):
+  DesempateSorteadoTest > reproducible ... FAILED
+  actual [..31, ..33, ..32, ..34]  (C1 C3 C2 C4)
+
+Recomputación independiente, fuera de la JVM (protocolo público de SorteoVerificable / CU-61):
+$ python3 -I recomputar.py semilla-sintetica-de-prueba-p19 C1 C2 C3 C4
+C1 C3 C2 C4
+(recomputar.py: Fisher-Yates desde el final, índice = int(SHA-256(semilla + ":" + paso)) mod (paso+1))

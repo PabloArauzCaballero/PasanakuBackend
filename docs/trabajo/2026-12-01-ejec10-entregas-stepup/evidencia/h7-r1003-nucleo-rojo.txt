@@ -1,0 +1,10 @@
+## R10-03 nucleo ROJO con la atadura vaciada (= validacion de 66a6bcc7)
+tests="8" skipped="0" failures="1" errors="0"
+  PASS | rls · LIMITE · la misma evidencia en una segunda orden: AP-CU11-07 (un solo uso)
+  PASS | Dado un retiro en revisión y vencida la convivencia del segundo factor · Cuando el aprobador lo aprueba sin segundo factor · Entonces se rechaza con AP-CU11-02 y el retiro sigue en revisión
+  PASS | rls · INVALIDO · el solicitante no se aprueba aunque traiga evidencia valida: AP-CU11-10, nada se gasta
+  PASS | rls · CORRECTO · rechazar tambien es una firma: con evidencia valida, RECHAZADA
+  PASS | rls · INVALIDO · evidencia de RETIRO, de otro, firma ajena, otra audiencia o sin MFA: AP-CU11-07
+  FAIL java.lang.AssertionError:  Expecting code to raise a throwable. | rls · INVALIDO · R10-03: evidencia de otra orden, otro monto, otro acto, sin atadura (v1) o de entregas: AP-CU11-07
+  PASS | Dado un retiro en revisión · Cuando el aprobador lo aprueba con su segundo factor de operador · Entonces queda AUTORIZADA y ese segundo factor ya no sirve otra vez
+  PASS | rls · LIMITE · reintento con la MISMA clave y sin evidencia nueva: el recibo, sin pedir otra firma

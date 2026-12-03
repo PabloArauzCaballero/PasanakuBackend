@@ -331,6 +331,9 @@ Dado el pago de una cuota cuyo nombre de grupo y número de período grupos no i
 Cuando aportes avisa que el aporte se cobró
 Entonces el aviso sale como antes, sin nombre de grupo ni número de período supuestos
 
+Dado un período recaudado completo con un aporte de Bs 500 pagado con saldo
+Cuando nucleo-financiero avisa que no lo pudo aplicar y se compensa
+Entonces el recaudo que consulta entregas vuelve a informar faltante de Bs 500
 ```
 
 ## Ver también

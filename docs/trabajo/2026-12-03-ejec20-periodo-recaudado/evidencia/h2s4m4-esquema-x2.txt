@@ -1,0 +1,10 @@
+Esquema x2 sobre base vacia (DROP/CREATE pasanaku + despliegue/compose/init/00-arranque.sql), arbol @3c5a3389f (incluye EJEC-10 y nice-mayer 53d7c5f6b)
+$ psql -q -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (x2)
+corrida 1: exit=0 errores=0
+corrida 2: exit=0 errores=0
+$ psql -f sql/50_verificacion/prueba_humo.sql   (base limpia, una corrida)
+OK=165 FALLA=0 · OK    · R-AUD-01 las 62 tablas append-only están selladas
+tablas (sin catalogos del motor): 466
+$ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/
+exit=0 (sin deriva entre el modelo y sql/)
+EJEC-20b no cambia el esquema: diff de sql/ y docs/entidades/ propio = solo la resolucion del conflicto de prueba_humo.sql (62 selladas)
