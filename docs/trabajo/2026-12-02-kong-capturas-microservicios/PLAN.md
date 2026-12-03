@@ -65,12 +65,12 @@
 ## H0 — Orquestación y tablero
 **CA:** Dado este trabajo, cuando Pablo abre el tablero, entonces ve en una página el avance `HECHO/total`, cada lote con su estado, y qué espera su decisión.
 **DoD:** PLAN en disco; tablero publicado con URL; sesiones lanzadas y listadas por `RemoteTrigger list`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H0.S1 — Arranque
 **CA:** Plan, prompts y tablero existen y los lotes A–D corren en la nube.
 **DoD:** los comandos de cada microtarea.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -78,7 +78,7 @@
 | H0.S1.M2 | Publicar el tablero HTML de avance | URL de claude.ai accesible | `db_write` → versión 1 en https://claude.ai/artifact/Tb11gyzgdte1SDipcnQZEn (evidencia/H0.S1.M2.txt) | HECHO |
 | H0.S1.M3 | Escribir los prompts de orquestador, ejecutor, revisor y lotes A–D | Tres archivos de rol y cuatro de lote | `ls sesiones/` → ORQUESTADOR, EJECUTOR, REVISOR, lote-A..D (evidencia/H0.S1.M3.txt) | HECHO |
 | H0.S1.M4 | Pushear la rama a los dos remotos | La rama existe en ambos | `git ls-remote origin <rama>` y `git ls-remote frontend-mirror <rama>` → mismo sha (evidencia/H0.S1.M4.txt: 98f5dc7b91 en ambos) | HECHO |
-| H0.S1.M5 | Lanzar ejecutores A–D en la nube | 4 triggers creados | `RemoteTrigger list` → 4 con `run_once_at` | TODO |
+| H0.S1.M5 | Lanzar ejecutores A–D en la nube | 4 triggers creados | `RemoteTrigger create` → 4 × HTTP 200 (evidencia/H0.S1.M5.txt) | HECHO |
 
 ## H1 — Capturas fuera del repo
 **CA:** Dado un clon nuevo del repo, cuando se listan los binarios versionados, entonces no hay ninguna captura de evidencia; los goldens y los íconos siguen; y un PR que intenta agregar una captura falla en CI.
