@@ -138,7 +138,7 @@ export const textosEntregas = {
     'AP-CU04-04': 'Ese código no sirve: revisalo en tu aplicación de autenticación o esperá al siguiente.',
     'AP-CU04-06': 'Tu segundo factor no está configurado. Configuralo antes de firmar.',
     'AP-CU04-08': 'El código ya se usó o venció. Ingresá uno nuevo de tu aplicación.',
-    'AP-CU04-12': 'La confirmación no coincide con esta entrega. Volvé a revisarla y confirmá con un código nuevo.',
+    'AP-CU04-12': 'La firma no coincide con los datos de esta entrega: pudieron cambiar en el servidor. Volvimos a leerla; revisá el neto y confirmá con un código nuevo.',
     'AP-CU22-16': 'No encontramos esa entrega. Revisá el identificador.',
     'AP-CU22-22': 'Este paso solo lo puede firmar una sesión de operador del backoffice. Volvé a ingresar con tu usuario interno.',
     'AP-CU28-14': 'Este paso solo lo puede firmar una sesión de operador del backoffice. Volvé a ingresar con tu usuario interno.',
