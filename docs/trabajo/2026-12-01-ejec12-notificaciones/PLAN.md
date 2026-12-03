@@ -381,7 +381,7 @@ de la cadena; los demás quedan en `CREADA` como respaldo que CU-83 (`RespaldoDe
 recordatorio de aporte), entonces sale **un** envío externo (PUSH, primero de la cadena) + IN_APP, la fila de bandeja es
 la del IN_APP, y la entrega doble o la re-publicación no agregan envíos ni filas.
 **DoD:** prueba dirigida roja antes / verde después (PostgreSQL real, rol `svc_notificaciones`) + regresión notificaciones
-`--rerun-tasks` 0 fallos + `testBarrido` + `ci_pasos.sh` 15/15 + `git merge-tree` exit 0. **Estado:** EN CURSO
+`--rerun-tasks` 0 fallos + `testBarrido` + `ci_pasos.sh` 15/15 + `git merge-tree` exit 0. **Estado:** HECHO (6/6)
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -389,8 +389,8 @@ la del IN_APP, y la entrega doble o la re-publicación no agregan envíos ni fil
 | H14.S1.M2 | `AvisosConsultados.avisar` y `RecordatoriosDeAportes.avisar` usan `prepararEn` + `confirmarEn` por hecho | H14.S1.M1 verde sin tocar la prueba | mismo comando | HECHO (`evidencia/H14-S1-M2-verde-r1222.txt`: 5/5 sin debilitar aserciones; 1 TEST_BUG propio de partición corregido y declarado) |
 | H14.S2.M1 | R12-24 (frase del PLAN H13.S1.M1 «candado de transacción por hecho») y R12-25 (comentario vencido en `application.yml:43`) | texto corregido | `grep -n "a confirmar por Pablo" application.yml` → vacío; `grep -n "candado de transacción por hecho" PLAN.md` → solo esta fila | HECHO (`evidencia/H14-S2-M1-bajas.txt`) |
 | H14.S3.M1 | Regresión notificaciones (test, webTest, integrationTest, contractTest, sagaTest, testBarrido) `--rerun-tasks` | 0 fallos | gradle | HECHO (`evidencia/H14-S3-M1-regresion.txt`: 278/0 — test 89, webTest 47, integrationTest 140, testBarrido 2) |
-| H14.S3.M2 | `ci_pasos.sh` sobre el árbol commiteado | 15/15 | script | TODO |
-| H14.S3.M3 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | exit 0 | git | TODO |
+| H14.S3.M2 | `ci_pasos.sh` sobre el árbol commiteado | 15/15 | script | HECHO (`evidencia/H14-S3-M2-ci-pasos.txt`: «FALLOS: ninguno» sobre a312e20c1; 1.ª corrida roja en 6d por criterios faltantes, corregida) |
+| H14.S3.M3 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | exit 0 | git | HECHO (`evidencia/H14-S3-M3-merge-tree.txt`: exit 0 contra nice-mayer 6cda1983c) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

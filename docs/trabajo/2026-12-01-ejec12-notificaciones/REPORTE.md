@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 79 / 80 — 98,8 % (1 DESCARTADO con motivo: H6.S2.M4; 0 sin cerrar).** **QA en VERDE: 0 rojas.** (relevo h, nube 2026-12-03: D-15 «siempre en bandeja» implementada — la roja `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` en verde SIN tocar la prueba; `CU80PuertasTest` ajustada al requisito decidido; regresión notificaciones 273/0 + comun-mensajeria 54/0 con `check` y cobertura; `ci_pasos.sh` 15/15; `merge-tree` exit 0. Los avisos de H1.S4 siguen HECHO contra DOBLES: real pendiente de los endpoints de los productores.)
+> **AVANCE: 85 / 86 — 98,8 % (1 DESCARTADO con motivo: H6.S2.M4; 0 sin cerrar).** **QA en VERDE: 0 rojas.** (relevo i, nube 2026-12-03: REV-12 final FAIL por **R12-22** (Media) corregido — los avisos de D-16 (`AvisosConsultados`, `RecordatoriosDeAportes`) respetan la `cadena_respaldo` `PUSH>CORREO`: salen por IN_APP + el PRIMER externo viable, el siguiente queda de respaldo; reproducido en ROJO 3/5 y en verde 5/5 sin debilitar; R12-23/R12-24/R12-25 (Bajas) cerrados; regresión notificaciones 278/0 `--rerun-tasks`; `ci_pasos.sh` 15/15; `merge-tree` exit 0 contra nice-mayer 6cda1983c. Los avisos de D-16 siguen HECHO contra DOBLES y apagados por omisión.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -25,6 +25,24 @@
 - **Alcance real de B-42:** solo `APORTE_ACREDITADO` produce avisos. Grupo iniciado/sorteo, cuota por vencer/vencida y
   entrega acreditada **no** se pueden avisar sin cambios en los productores (sus eventos no traen al usuario
   destinatario): quedan `BLOQUEADO (DECISION_REQUIRED)`, ver Pendiente y D-5.
+
+## H14 — REV-12 final: R12-22 (Media) y Bajas (relevo i, nube 2026-12-03) — HECHO 6/6 (peldaño TESTED)
+
+- **Qué pasaba (R12-22):** `AvisosConsultados.avisar` y `RecordatoriosDeAportes.avisar` llamaban `cu80.despacharEn` por
+  CADA canal encendido y permitido. Con PUSH y CORREO verificados y proveedor activo, el mismo hecho salía por los dos
+  (la cadena `PUSH>CORREO` de `sql/60_semillas/15-eventos-y-plantillas.sql:31,54` se ignoraba). Reproducido en rojo con
+  `CU80CadenaDeRespaldoD16Test` (base: prueba temporal de la revisora, m4): externos `[CORREO, PUSH]` en GRUPO_COMPLETO
+  y en el recordatorio; la fila de bandeja era la del CORREO (R12-23).
+- **Corrección:** el mismo camino que `AvisosDelCiclo`: `prepararEn` por canal permitido + `confirmarEn(prefijoDelHecho)`
+  en la MISMA transacción (`AvisosConsultados.java` ~l.196-222, `RecordatoriosDeAportes.java` ~l.158-176). `confirmarEn`
+  ordena IN_APP primero y luego la cadena, y sale por el PRIMER externo que pasa las puertas; los demás quedan en `CREADA`
+  y `RespaldoDeCanales` (CU-83) los suprime si el elegido se entrega o confirma el siguiente si va a la cola muerta.
+  Idempotente: `prepararEn` devuelve la misma notificación por clave y `confirmarEn` solo toca `CREADA` (`FOR UPDATE`).
+- **Tres niveles:** correcto (PUSH+CORREO ⇒ 1 externo PUSH, CORREO en `CREADA`; mismo evento ×2 y re-publicación sin
+  efectos nuevos; recordatorio ×2 ⇒ 1 externo), límite (sin PUSH ⇒ sale CORREO; PUSH a la cola muerta ⇒ sale el CORREO
+  de respaldo, bandeja 1 fila), inválido (sin externos ⇒ solo IN_APP).
+- **Bajas:** R12-23 cerrado con R12-22 (fila de bandeja = IN_APP); R12-24: frase del PLAN H13.S1.M1 corregida (no hay
+  candado propio; ver Riesgos); R12-25: comentario de `application.yml:43` dice ahora «CONFIRMADA por Pablo».
 
 ## H13 — D-15 «siempre en bandeja» (relevo h, nube 2026-12-03) — HECHO 5/5 (peldaño TESTED)
 
@@ -143,6 +161,12 @@ por REV-12 ×4 y alineada con la skill). Camino que la skill sugiere y que está
 
 | ID | Qué se logró (observable) | Comando de verificación | Resultado |
 |---|---|---|---|
+| H14.S1.M1 | R12-22/R12-23 reproducidos en rojo (3/5: externos `[CORREO, PUSH]`, bandeja en CORREO) | `./gradlew :servicios:notificaciones:integrationTest --tests '*CU80CadenaDeRespaldoD16Test*' --rerun-tasks` (código previo) | PASS (rojo esperado) → `evidencia/H14-S1-M1-rojo-r1222.txt` |
+| H14.S1.M2 | Avisos de D-16 salen por IN_APP + el primer externo de la cadena; respaldo al fallar; idempotente | mismo comando | PASS 5/5 → `evidencia/H14-S1-M2-verde-r1222.txt` |
+| H14.S2.M1 | R12-24 y R12-25 corregidos | `grep` | PASS → `evidencia/H14-S2-M1-bajas.txt` |
+| H14.S3.M1 | Regresión notificaciones sin rojas | `./gradlew :servicios:notificaciones:{spotlessCheck,test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks --continue` | PASS 278/0 → `evidencia/H14-S3-M1-regresion.txt` |
+| H14.S3.M2 | Réplica de CI sobre `a312e20c1` | `ci_pasos.sh` | PASS 15/15 «FALLOS: ninguno» → `evidencia/H14-S3-M2-ci-pasos.txt` |
+| H14.S3.M3 | Sin conflictos contra nice-mayer `6cda1983c` | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | PASS exit 0 → `evidencia/H14-S3-M3-merge-tree.txt` |
 | H13.S1.M1 | D-15: un aviso que sale solo por CORREO deja su fila en la bandeja (la roja de B-06 en verde, prueba sin tocar) | `./gradlew :servicios:notificaciones:integrationTest --tests '*CU80AvisoDeAccesoTest*' --rerun-tasks` | PASS 4/4 → `evidencia/H13-S1-M1-bandeja-siempre.txt` |
 | H13.S1.M2 | D-15: una fila por hecho (multicanal, respaldo, reintento) y prefijo literal; `CU80PuertasTest` ajustada al requisito decidido | `--tests '*CU80PuertasTest*' --tests '*CU80BandejaSiempreTest*'` + control rojo + 2 mutantes | PASS 6/6 + 5/5; control rojo cae; mutantes muertos → `evidencia/H13-S1-M2-pruebas-d15.txt` |
 | H13.S2.M1 | Regresión completa sin rojas (y H10.S2.M1, H11.S3.M1, H12.S3.M2, H10.S1.M4 cerradas) | `./gradlew :servicios:notificaciones:{spotlessCheck,test,webTest,integrationTest,contractTest,sagaTest,testBarrido}` + DoD de 10 corredores de comun-mensajeria `--rerun-tasks` | PASS 273/0 + 54/0, cobertura y check → `evidencia/H13-S2-M1-regresion.txt` |
@@ -359,6 +383,12 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 ## No cubierto
 
+**Relevo i (R12-22):** D-16 sigue contra los DOBLES de los dueños y apagado por omisión (los endpoints no existen); sin
+recorrido en el stack. La regresión 278/0 corrió sobre `bc02ee45b`; después solo cambiaron el `DisplayName` de las 5
+pruebas nuevas y la bóveda de CU-80 (re-corrida dirigida 5/5 y `verificar_criterios` en verde, sin cambio de código de
+producción). SORTEO_REALIZADO y ENTREGA_ACREDITADA usan el mismo `avisar` que GRUPO_COMPLETO; no tienen un caso
+PUSH+CORREO propio. Concurrencia real de dos réplicas sobre el mismo hecho: no ejercitada.
+
 **Relevo h (D-15):** sin recorrido en el stack ni en TEST (peldaño TESTED con PostgreSQL real y rol `svc_notificaciones`);
 sin prueba visual: no hay cambio de UI ni de contrato (la app lee la misma `bandeja_entrada`), pero no se observó la
 bandeja con entradas de correo/push en el front; los avisos enviados ANTES de D-15 por un solo canal externo no tienen
@@ -422,6 +452,14 @@ concurrente dirigida.
 - **Los scripts del stack y el ajuste de NGINX** son de la rama ejec5 y se usaron como copias temporales, sin commitear: el resultado del recorrido vale para esa combinación.
 
 ## Desvíos del plan
+
+- **Relevo i:** (1) TEST_BUG propio: el caso «PUSH a la cola muerta» corría el lote en particiones TRANSACCIONAL/NORMAL;
+  GRUPO_COMPLETO es COMERCIAL (`ParticionDeEnvio`) — con la partición mal pasaba sin ejercitar nada; se corrigió para
+  correr la real. (2) 1.ª corrida de `ci_pasos.sh` roja en 6d (`verificar_criterios`: 4 pruebas sin criterio en la bóveda):
+  se agregaron los 5 criterios a `docs/CasosDeUso/CU-80` y se quitaron los prefijos «límite ·/inválido ·» de los nombres
+  (aserciones intactas). (3) El repo principal mostraba `gradlew.bat` modificado por normalización de fin de línea
+  (`text=auto`) e impedía `git switch`; se trabajó en un worktree aparte (`/home/user/ejec12`) y el `gradlew.bat` quedó
+  guardado en un `stash` del worktree principal, sin commitear.
 
 - **Relevo h:** (1) se agregaron 5 microtareas (H13) para D-15; (2) dos corridas de gradle se pisaron por un `--stop` y un
   relanzamiento míos y dieron fallos de contexto en webTest (ENVIRONMENT, causado por mí): se descartó esa corrida y se
@@ -492,6 +530,12 @@ concurrente dirigida.
 - Para correr la regresión y el build se levantó una PostgreSQL efímera en `127.0.0.1:5433` (la que jOOQ introspecciona, como en la CI), y se bajó para el stack, que usa ese puerto.
 
 ## Riesgos residuales y deuda
+
+- **Relevo i (R12-24):** «una fila de bandeja por hecho» y «un externo por hecho» se sostienen con un `SELECT` previo
+  (`hayBandejaDelHecho`, `externoEnCurso`) dentro de la transacción del hecho + el `FOR UPDATE` de `pendientesDe` sobre
+  las `CREADA` + la clave de deduplicación única; NO hay restricción en la base. Si D-20 («una por hecho») se confirma,
+  conviene un índice o candado que la sostenga. `pendientesDe`/`externoEnCurso` usan `LIKE prefijo%` sin escapar (`_` de
+  `GRUPO_COMPLETO`/`APORTE_POR_VENCER` actúa de comodín): colisión solo con otra clave de igual forma; no reproducida.
 
 - **Relevo h:** el dedupe por hecho depende de la convención de clave `<hecho><CANAL>`. Un despachador multicanal nuevo
   con otra forma de clave dejaría una fila por canal (no se pierde nada, se duplica la entrada). Mitigación: javadoc de
