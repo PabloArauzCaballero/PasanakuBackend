@@ -21,7 +21,7 @@
 | H3.S3.M4 | Recuperación con `docker start` real | HECHO | `/health` → HEALTHY (t+61 s) + 20 requests: 10 a `aportes-2`; 118/118 en 200 mientras volvía | `evidencia/H3.S3.M4.txt` | VERIFIED |
 | H3.S4.M1 | Kong en `compose/base.yml` y `docker-compose.coolify.yml` | A MEDIAS | base: `config -q` exit 0 + `curl :80/api/v1/version` 200 · coolify: parche P-B1 verificado en copia (`config -q` 0, Kong healthy, 200/401, guarda CORS) | `evidencia/H3.S4.M1.txt` | base VERIFIED · coolify contra doble |
 | H3.S4.M2 | Colección de humo contra Kong (generada) | HECHO | `newman run postman/kong/humo-kong.postman_collection.json` → 44 requests, 102 aserciones, 0 fallos (Postman CLI no instalable: newman 6.2.1) | `evidencia/H3.S4.M2.txt` | VERIFIED (local; servicios no levantados → 503 admitido en @Publico) |
-| H3.S4.M3 | Retirar `plataforma/gateway` | TODO | `./gradlew projects` | | |
+| H3.S4.M3 | Retirar `plataforma/gateway` | TODO (precondición: H3.S4.M1 en HECHO; depende de P-B1) | simulado en worktree: `./gradlew projects` exit 0 sin el módulo; parche P-B7 | `evidencia/H3.S4.M3.txt` | — (no ejecutado en la rama) |
 | H3.S4.M4 | Despliegue TEST (VPS) | TODO | curl al dominio | | |
 
 H3.S4.M5 (rebase tras #562 y tanda 2) queda fuera de esta sesión por diseño del plan.
