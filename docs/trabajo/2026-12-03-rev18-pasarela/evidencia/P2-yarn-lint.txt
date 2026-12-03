@@ -1,0 +1,127 @@
+(node:10782) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10793) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+• turbo 2.10.11
+
+   • Packages in scope: @aportaya/backoffice, @aportaya/diseno-flutter, @aportaya/dominio-cliente, @aportaya/movil, @aportaya/simulado, @aportaya/tokens, @aportaya/tutoriales, @aportaya/ui, @aportaya/web
+   • Running lint in 9 packages
+   • Remote caching disabled, using shared worktree cache
+
+@aportaya/web:contenido: cache bypass, force executing 1a2a2b825ca643e0
+@aportaya/dominio-cliente:lint: cache bypass, force executing 74d3ef0356e7b38f
+@aportaya/movil:lint: cache bypass, force executing 34919f62334fade1
+@aportaya/ui:lint: cache bypass, force executing 1eb6f918b5d66c82
+@aportaya/simulado:lint: cache bypass, force executing e1c19447c6ecc32a
+@aportaya/backoffice:lint: cache bypass, force executing f14cd2c72e15751b
+@aportaya/diseno-flutter:lint: cache bypass, force executing 26b43a1435d0f5cb
+@aportaya/tutoriales:lint: cache bypass, force executing bc415310f7b2c665
+@aportaya/tokens:lint: cache bypass, force executing e40d6a5aed877ebc
+@aportaya/web:contenido: contenido: 10 páginas · 10 indexables · robots.txt, sitemap.xml, llms.txt y llms-full.txt generados
+@aportaya/diseno-flutter:lint:    Woah! You appear to be trying to run flutter as root.
+@aportaya/diseno-flutter:lint:    We strongly recommend running the flutter tool without superuser privileges.
+@aportaya/diseno-flutter:lint:   /
+@aportaya/diseno-flutter:lint: 📎
+@aportaya/movil:lint:    Woah! You appear to be trying to run flutter as root.
+@aportaya/movil:lint:    We strongly recommend running the flutter tool without superuser privileges.
+@aportaya/movil:lint:   /
+@aportaya/movil:lint: 📎
+@aportaya/web:lint: cache bypass, force executing 7f5de32a3c3637af
+@aportaya/diseno-flutter:lint: Formatted 207 files (0 changed) in 1.17 seconds.
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: Linting "backoffice"...
+@aportaya/diseno-flutter:lint: === packages/diseno_flutter (Flutter) ===
+@aportaya/diseno-flutter:lint:   OK    · sin red en el sistema de diseño 
+@aportaya/diseno-flutter:lint:   OK    · sin literal de diseño 
+@aportaya/diseno-flutter:lint:   OK    · sin formato de dinero 
+@aportaya/diseno-flutter:lint:   OK    · sin plataforma 
+@aportaya/diseno-flutter:lint:   OK    · sin print 
+@aportaya/diseno-flutter:lint:   OK    · ningún archivo de más de 200 líneas (catalogo/ es datos y queda fuera) 
+@aportaya/diseno-flutter:lint: 
+@aportaya/diseno-flutter:lint: TODO OK
+@aportaya/ui:lint: 
+@aportaya/ui:lint: Linting "ui"...
+@aportaya/backoffice:lint: (node:11003) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/rev18b/apps/backoffice/eslint.config.js?mtime=1796277229934 is not specified and it doesn't parse as CommonJS.
+@aportaya/backoffice:lint: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+@aportaya/backoffice:lint: To eliminate this warning, add "type": "module" to /home/user/rev18b/apps/backoffice/package.json.
+@aportaya/backoffice:lint: (Use `node --trace-warnings ...` to show where the warning was created)
+@aportaya/web:lint: 
+@aportaya/web:lint: Linting "web"...
+@aportaya/tutoriales:lint: === packages/tutoriales (Angular) ===
+@aportaya/tutoriales:lint:   OK    · sin red fuera del puerto 
+@aportaya/tutoriales:lint:   OK    · sin literal de diseño 
+@aportaya/tutoriales:lint:   OK    · sin console 
+@aportaya/tutoriales:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/tutoriales:lint: 
+@aportaya/tutoriales:lint: TODO OK
+@aportaya/web:lint: (node:11122) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/rev18b/apps/web/eslint.config.js?mtime=1796277230038 is not specified and it doesn't parse as CommonJS.
+@aportaya/web:lint: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+@aportaya/web:lint: To eliminate this warning, add "type": "module" to /home/user/rev18b/apps/web/package.json.
+@aportaya/web:lint: (Use `node --trace-warnings ...` to show where the warning was created)
+@aportaya/movil:lint: Formatted 677 files (0 changed) in 2.65 seconds.
+@aportaya/movil:lint: === apps/movil (Flutter) ===
+@aportaya/movil:lint:   OK    · sin red en vista 
+@aportaya/movil:lint:   OK    · sin literal de diseño 
+@aportaya/movil:lint:   OK    · sin formato de dinero 
+@aportaya/movil:lint:   OK    · sin plataforma en vista 
+@aportaya/movil:lint:   OK    · sin print 
+@aportaya/movil:lint:   OK    · selects y fechas solo con el sistema de diseño 
+@aportaya/movil:lint:   OK    · selects con hoja también en diseno_flutter 
+@aportaya/movil:lint:   OK    · ningún archivo de más de 200 líneas (texto_del_contrato.dart es dato y queda fuera) 
+@aportaya/movil:lint:   OK    · el shell tiene navegacion/rutas.dart
+@aportaya/movil:lint:   OK    · el shell tiene dominio/cliente.dart
+@aportaya/movil:lint:   OK    · el shell tiene proveedores/sesion.dart
+@aportaya/movil:lint: 
+@aportaya/movil:lint: TODO OK
+@aportaya/web:lint: 
+@aportaya/web:lint: All files pass linting.
+@aportaya/web:lint: 
+@aportaya/web:lint: === apps/web (Angular) ===
+@aportaya/web:lint:   OK    · sin red en vista 
+@aportaya/web:lint:   OK    · sin literal de diseño 
+@aportaya/web:lint:   OK    · sin formato de dinero 
+@aportaya/web:lint:   OK    · sin console 
+@aportaya/web:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/web:lint: === packages/tutoriales (Angular) ===
+@aportaya/web:lint:   OK    · sin red fuera del puerto 
+@aportaya/web:lint:   OK    · sin literal de diseño 
+@aportaya/web:lint:   OK    · sin console 
+@aportaya/web:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/web:lint:   OK    · sin literal de diseño en @aportaya/ui 
+@aportaya/web:lint: 
+@aportaya/web:lint: TODO OK
+@aportaya/ui:lint: 
+@aportaya/ui:lint: All files pass linting.
+@aportaya/ui:lint: 
+@aportaya/ui:lint: === packages/ui (Angular) ===
+@aportaya/ui:lint:   OK    · sin red en el sistema de diseño 
+@aportaya/ui:lint:   OK    · sin literal de diseño 
+@aportaya/ui:lint:   OK    · sin formato de dinero 
+@aportaya/ui:lint:   OK    · sin console 
+@aportaya/ui:lint:   OK    · ningún archivo de más de 200 líneas (catalogo/ es datos y queda fuera) 
+@aportaya/ui:lint:   OK    · cada pieza tiene su archivo con el mismo nombre 
+@aportaya/ui:lint: 
+@aportaya/ui:lint: TODO OK
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: All files pass linting.
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: === apps/backoffice (Angular) ===
+@aportaya/backoffice:lint:   OK    · sin red en vista 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño 
+@aportaya/backoffice:lint:   OK    · sin formato de dinero 
+@aportaya/backoffice:lint:   OK    · sin console 
+@aportaya/backoffice:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/backoffice:lint: === packages/tutoriales (Angular) ===
+@aportaya/backoffice:lint:   OK    · sin red fuera del puerto 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño 
+@aportaya/backoffice:lint:   OK    · sin console 
+@aportaya/backoffice:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño en @aportaya/ui 
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: TODO OK
+
+ Tasks:    10 successful, 10 total
+Cached:    0 cached, 10 total
+  Time:    11.748s 
+
+EXIT=0
