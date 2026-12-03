@@ -1,6 +1,56 @@
+# Reporte — REV-12 · pasada sobre EJEC-12i · EJEC-12 @ `75a5d4429`
+
+> **AVANCE: 6 / 6 — 100 %.** Veredicto de la revisión: **PASS — 0 Alta · 0 Media · 2 Baja** (R12-26, R12-27; ver [INFORME.md](./INFORME.md)).
+
+- Fecha: 2026-12-03 · Plan: [PLAN.md](./PLAN.md) (sección «Pasada sobre EJEC-12i») · Rama: `claude/mvp-rev12-final` (solo `docs/`)
+- Peldaño de evidencia de la revisión: **TESTED** (pruebas propias y regresión con PostgreSQL real, rol de producción y
+  concurrencia real de dos conexiones; D-16 contra dobles de los dueños, sin stack).
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| I1 | `CU80CadenaDeRespaldoD16Test` reproducida | `gradlew :servicios:notificaciones:integrationTest --tests "*CU80CadenaDeRespaldoD16Test*" --rerun-tasks` | PASS 5/5 → `evidencia/i1-…txt` |
+| I2 | Intento de romper R12-22 | `--tests "*CURev12iRompeD16Test*"` (temporal, borrada) | PASS 5/5 tras corregir MI aserción del sorteo; concurrencia 15/15; R12-26 → `evidencia/i2-…txt` |
+| I3 | Regresión notificaciones | `gradlew :servicios:notificaciones:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks --continue` | PASS 278/0 → `evidencia/i3-…txt` |
+| I4 | Traza y máscara de PII | `gradlew :plataforma:comun-web:test --tests "*EnmascaradorPiiTest*" --tests "*PatronDeLogTest*"` + `git diff` | PASS 4/4 y 6/6; diff de plataforma vacío → `evidencia/i4-…txt` |
+| I5 | `ci_pasos.sh` | `bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | 15/15, «FALLOS: ninguno» → `evidencia/i5-…txt` |
+| I6 | INFORME + REPORTE | archivo | este documento |
+
+## A medias
+Ninguna.
+
+## Pendiente
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| R12-26 (Baja) | TODO para EJEC-12 | Plantilla `SORTEO_REALIZADO_PUSH` (o mapear a `GRP_SORTEO_REALIZADO_PUSH`) |
+| R12-27 (Baja) | TODO para EJEC-12 | Escapar el prefijo en `pendientesDe`/`externoEnCurso` |
+
+## Evidencia
+`evidencia/i1` … `i5` (esta pasada); `m3` … `m7` (pasada anterior).
+
+## No cubierto
+D-16 contra los dueños reales y en el stack; entrega real por proveedor; dos réplicas con el consumidor Kafka (se probó
+con dos conexiones sobre el caso de uso); regresión de otros servicios (EJEC-12i no los toca; diff vacío).
+
+## Desvíos del plan
+- La prueba temporal se llamó primero `Rev12i…Test` y el patrón de `integrationTest` exige `CU*Test`: se renombró.
+- En la 1.ª corrida de I2 la aserción del sorteo esperaba PUSH; el código cae a CORREO por falta de plantilla PUSH
+  (R12-26). Se cambió MI aserción a «un solo externo», que es lo que pide R12-22.
+
+## Riesgos residuales
+R12-26: el aviso de sorteo cuesta un correo por persona aunque tenga PUSH. R12-27: sin impacto reproducible hoy.
+
+## Decisiones y ambigüedades
+- Las Bajas nuevas no bloquean el PASS (criterio del pedido: PASS con 0 Alta y 0 Media).
+- «P-B3/P-B4 traza y máscara de PII en logs» no aparece con esos IDs en el repo; se tomó como `EnmascaradorPiiTest` +
+  `PatronDeLogTest` (comun-web) más el barrido de PII de las salidas. A confirmar con quien pidió la revisión.
+
+---
+
+# Pasada anterior
 # Reporte — REV-12 final · EJEC-12 @ `fcb6d6b0d`
 
-> **AVANCE: 8 / 8 — 100 %.** Veredicto de la revisión: **FAIL — 0 Alta · 1 Media (R12-22) · 3 Baja** (ver [INFORME.md](./INFORME.md)).
+> Avance de esa pasada: 8 / 8 — 100 %. Veredicto de la revisión: **FAIL — 0 Alta · 1 Media (R12-22) · 3 Baja** (ver [INFORME.md](./INFORME.md)).
 
 - Fecha: 2026-12-03 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-rev12-final` (solo `docs/`)
 - Peldaño de evidencia de la revisión: **TESTED** (regresiones y pruebas temporales con PostgreSQL/Kafka reales y rol de

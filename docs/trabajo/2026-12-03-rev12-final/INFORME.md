@@ -1,4 +1,77 @@
-VEREDICTO: FAIL — 0 Alta · 1 Media · 3 Baja
+VEREDICTO: PASS — 0 Alta · 0 Media · 2 Baja
+
+# INFORME — REV-12 · pasada sobre EJEC-12i · EJEC-12 @ `75a5d4429`
+
+> **R12-22 (Media) quedó cerrado y no se pudo romper.** Con PUSH y CORREO verificados y proveedores activos, los avisos
+> de D-16 (`AvisosConsultados`, `RecordatoriosDeAportes`) salen por **un solo** externo, el primero viable de la
+> `cadena_respaldo`; el siguiente queda en `CREADA` y **solo** sale si el anterior va a la cola muerta; si el anterior
+> se entrega, el respaldo pasa a `SUPRIMIDA`; si fallan los dos, no hay tercero. La bandeja (D-15) tiene **siempre una
+> fila**, la del `IN_APP` (R12-23 cerrado). Reproducido con **PostgreSQL 16 real**, rol `svc_notificaciones` y catálogo
+> real, incluida **concurrencia real** (2 conexiones con barrera, 15/15 rondas: mismo `event_id` ⇒ `AVISADO/YA_PROCESADO`;
+> re-publicación ⇒ `AVISADO/AVISADO` sin segundo envío). Regresión notificaciones **278/0** `--rerun-tasks`, traza y
+> máscara de PII en logs en verde, `ci_pasos.sh` **15/15**. Quedan dos Bajas nuevas, ninguna en el camino de R12-22.
+
+- Fecha: 2026-12-03 · Revisora: REV-12 (sesión de nube, sin intervención; no escribió el código) · Plan: [PLAN.md](./PLAN.md) ·
+  Reporte: [REPORTE.md](./REPORTE.md)
+- Rama revisada: `origin/claude/mvp-ejec12-notificaciones` @ `75a5d4429` (relevo i, `fcb6d6b0d..75a5d4429`; `fcb6d6b0d`
+  es ancestro). Pasada anterior: la sección «Pasada anterior» de este mismo archivo (FAIL, R12-22).
+- Método: nada se tomó del REPORTE de EJEC-12i sin reproducirlo. Worktree aparte `75a5d4429` detached; la prueba temporal
+  de la revisora se corrió ahí y se **borró**. La rama revisada no se tocó. Esta rama solo agrega `docs/`.
+- Entorno: `dockerd` a mano; PostgreSQL 16 (`mirror.gcr.io/library/postgres:16`) en `localhost:5432` con `sql/aplicar.sql`
+  como la CI; Testcontainers (Kafka 3.8.1, Redis 7.4.2) con imágenes de `mirror.gcr.io` reetiquetadas.
+- Datos: sintéticos (UUID aleatorios, `@ejemplo.invalid`, «Pasanaku sintetico»).
+
+## Hallazgos de esta pasada
+
+| ID | Sev. | Dónde | Qué | Evidencia | Corrección sugerida |
+|---|---|---|---|---|---|
+| R12-26 | Baja | `AvisosConsultados.java:211` (plantilla `tipo + "_" + canal`); `sql/60_semillas/15-eventos-y-plantillas.sql:80,172-173` | Para `SORTEO_REALIZADO` el código busca `SORTEO_REALIZADO_PUSH`, que **no existe**: la plantilla PUSH aprobada del catálogo es `GRP_SORTEO_REALIZADO_PUSH` (con otras variables: `numero_turno`, `total_turnos`, `semilla`). El PUSH se suprime por «sin plantilla» (R12-05) y el hecho cae **siempre** al CORREO (0,02 por mensaje) aunque la persona tenga PUSH. La cadena se respeta (un solo externo), así que no es R12-22; es un hueco de catálogo que existe desde el relevo g. | [i2](./evidencia/i2-rompe-d16.txt): `sorteo externos=[CORREO] estados=[CORREO=EN_COLA, IN_APP=EN_COLA, PUSH=SUPRIMIDA]`; `grep` de la semilla | Agregar `SORTEO_REALIZADO_PUSH` con las variables que arma `VariablesDelAviso.sorteoRealizado`, o mapear a la plantilla existente; prueba de sorteo con PUSH viable que exija `PUSH`. |
+| R12-27 | Baja | `NotificacionRepositorio.java:190,211,241` (`like(prefijo + "%")`) frente a `:106` (`startsWith`, que escapa) | `pendientesDe`/`externoEnCurso` arman el prefijo del hecho con `LIKE` sin escapar, y los prefijos llevan `_` (`GRUPO_COMPLETO`, `APORTE_POR_VENCER`), que en `LIKE` es comodín. Con los formatos actuales (tipos fijos + UUID) no se encontró colisión reproducible; es una inconsistencia con `hayBandejaDelHecho`, que sí escapa. Preexistente (camino del ciclo, R12-08/R12-15). | lectura | Usar `startsWith` (o `like(..., '\\')` con escape) en los tres. |
+
+Sin Altas ni Medias. Ningún hallazgo toca importes, PII ni autorización.
+
+## Veredicto por ítem pedido
+
+| # | Ítem | Veredicto | Evidencia |
+|---|---|---|---|
+| 1 | R12-22: con PUSH y CORREO activos el hecho sale por UN externo según la cadena | **PASS** | `CU80CadenaDeRespaldoD16Test` 5/5 re-ejecutada ([i1](./evidencia/i1-cadena-d16-ejec12i.txt), [i3](./evidencia/i3-regresion-notificaciones.txt)); prueba propia [i2](./evidencia/i2-rompe-d16.txt): GRUPO_COMPLETO ⇒ `externos=[PUSH]`, `CORREO=CREADA`; ENTREGA_ACREDITADA (cadena `CORREO>PUSH`) ⇒ `externos=[CORREO]`, `PUSH=CREADA`; recordatorio ⇒ `externos=[PUSH]` |
+| 2 | Cae al siguiente **solo** si el anterior falla | **PASS** | i2: PUSH a la cola muerta ⇒ `PUSH=FALLIDA`, `CORREO=EN_COLA` (GRUPO_COMPLETO y recordatorio); PUSH entregado ⇒ `CORREO=SUPRIMIDA` y re-publicación + nuevo lote no lo reabre; ambos fallan ⇒ `CORREO=FALLIDA, PUSH=FALLIDA`, sin tercero |
+| 3 | Bandeja D-15 siempre | **PASS** | En todos los casos de i2 `bandeja=1 canal_bandeja=IN_APP` (R12-23 cerrado); `CU80BandejaSiempreTest` 5/5 y `CU80PuertasTest` 6/6 en i3 |
+| 4 | Idempotencia contra Postgres real | **PASS** | i2/i1: mismo evento ⇒ `YA_PROCESADO`; otro `event_id` del mismo hecho ⇒ `AVISADO` sin envío nuevo; recordatorios ×2 ⇒ 1 externo; desembolso re-publicado (1200.0 vs 1200.00) ⇒ 1 externo |
+| 5 | Concurrencia contra Postgres real | **PASS** | i2: 15/15 rondas con 2 conexiones simultáneas (barrera), alternando mismo/otro `event_id`: siempre `externos=[PUSH]`, `bandeja=1`, sin excepciones. Lo sostiene `pendientesDe … FOR UPDATE` + `externoEnCurso` en otra sentencia (READ COMMITTED). Cierra el «No cubierto» de la pasada anterior. |
+| 6 | No se rompió D-15, D-16, traza y máscara de PII en logs | **PASS** | `git diff fcb6d6b0d 75a5d4429 -- plataforma/ sql/ logback*` vacío; ninguna línea de prueba borrada; `CU80AvisosConsultadosTest` 10/10; `EnmascaradorPiiTest` 4/4, `PatronDeLogTest` 6/6 ([i4](./evidencia/i4-traza-pii.txt)); 0 correos no sintéticos y 0 teléfonos `+591…` en las salidas XML |
+| 7 | Regresión notificaciones `--rerun-tasks` | **PASS** 278/0 (test 89, webTest 47, integrationTest 140, testBarrido 2; contractTest/sagaTest NO-SOURCE) | i3 |
+| 8 | `testBarrido` | **PASS** 2/0 | i3 |
+| 9 | `ci_pasos.sh` 15/15 | **PASS** — «FALLOS: ninguno», árbol limpio | [i5](./evidencia/i5-ci-pasos.txt) |
+
+## Cierre de lo señalado en la pasada anterior
+
+| ID | Sev. | Hoy | Cómo se verificó |
+|---|---|---|---|
+| R12-22 | Media | **Cerrado** | i1, i2, i3 (arriba) |
+| R12-23 | Baja | **Cerrado**: la fila de bandeja es la del `IN_APP` en todos los caminos D-16 | i2 `canal_bandeja=IN_APP` |
+| R12-24 | Baja | **Cerrado** (frase del PLAN corregida: no hay candado propio; la invariante se sostiene por la transacción única y `FOR UPDATE`) y además ejercitado con concurrencia real | `PLAN.md:366` de EJEC-12; i2 concurrencia 15/15 |
+| R12-25 | Baja | **Cerrado** | `application.yml:43` dice «CONFIRMADA por Pablo»; `grep "a confirmar por Pablo"` vacío |
+
+## No cubierto
+
+- D-16 contra los servicios dueños **reales** y en el stack: sus endpoints siguen sin existir; todo contra los dobles.
+- La entrega real por proveedor: el adaptador de mensajería es el espía de las pruebas.
+- Concurrencia de dos réplicas **con el consumidor Kafka** de por medio (se ejercitó el caso de uso con dos conexiones,
+  no dos procesos consumiendo la partición).
+- Regresión de los demás servicios: EJEC-12i no toca `plataforma/` ni otros servicios (diff vacío); no se re-corrieron
+  comun-web completa, aportes, entregas ni identidad (sí en la pasada anterior, 1552/0).
+- Frontend: sin cambios de UI.
+
+## Notificación
+
+Se notificó a Pablo con el veredicto.
+
+---
+
+# Pasada anterior (EJEC-12 @ `fcb6d6b0d`)
+
+Veredicto de esa pasada: FAIL — 0 Alta · 1 Media · 3 Baja
 
 # INFORME — REV-12 final · EJEC-12 @ `fcb6d6b0d` (relevos g y h: D-16 y D-15)
 
