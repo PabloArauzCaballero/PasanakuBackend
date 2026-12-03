@@ -50,7 +50,6 @@ abstract class BaseDeDetalleYFirmaWeb {
                 2,
                 false,
                 true,
-                false,
                 "Reglamento de prueba.",
                 HASH,
                 null,

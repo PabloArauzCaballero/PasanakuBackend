@@ -1,0 +1,11 @@
+$ python3 scripts/generar_ddl.py (x2) && git diff --stat -- sql/
+corrida 1 rc=0 diff_sql_lineas=0
+corrida 2 rc=0 diff_sql_lineas=0
+base nueva: aplicar.sql corrida 1 rc=0
+base nueva: aplicar.sql corrida 2 rc=0
+base existente (jOOQ :5433): aplicar.sql corrida 1 rc=0
+base existente (jOOQ :5433): aplicar.sql corrida 2 rc=0
+$ psql -f 50_verificacion/prueba_humo.sql (base nueva)
+    166 OK
+$ trigger RETENIDA->ACREDITADA: rama ACREDITADA de fn_des_validar_cuenta_destino presente
+t

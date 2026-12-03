@@ -10,6 +10,7 @@ import { idempotenciaInterceptor, olvidarIntentos } from '../../../nucleo/idempo
 import { Sesion } from '../../../nucleo/sesion'
 import type { RetiroEnRevision } from './dominio/cu11-retiros-en-revision'
 import { PantallaDeAprobacionDeRetiro } from './pantalla-de-aprobacion-de-retiro'
+import { CODIGO, EVIDENCIA, firmarRetiro } from './retiro.pruebas'
 
 /**
  * UX-P-01 · **UI contra HTTP simulado** (datos SINTÉTICOS): la orden que se decide sale del servidor (bandeja
@@ -58,13 +59,19 @@ describe('PantallaDeAprobacionDeRetiro · UX-P-01 · detalle del servidor y conf
     expect(texto(f)).toContain(U(60))
     expect(texto(f)).toContain('no publica la cuenta bancaria de destino')
     f.componentInstance['desenlace'].set('AUTORIZADA')
+    f.componentInstance['firma'].codigo.set(CODIGO)
     await f.componentInstance['revisar']()
     f.detectChanges()
     http.expectNone(APROBAR)
+    http.expectNone(`${GW}/sesiones/desafios`)
     expect(f.componentInstance['confirmando']()).toBe(true)
     expect(f.componentInstance['textoDeConfirmacion']()).toContain('Bs 1.496,50')
     f.componentInstance['enviar']()
-    await responder(f, http.expectOne(APROBAR), { ordenRetiroId: ORDEN, estado: 'AUTORIZADA', aprobadaPor: 'tes-1' })
+    // B-59: la firma va atada a la orden y a lo SOLICITADO (1500.00), no al neto que se mostró.
+    firmarRetiro(http, GW, 'APROBAR_RETIRO', ORDEN, '1500.00')
+    const aprobar = http.expectOne(APROBAR)
+    expect(aprobar.request.body).toEqual({ desenlace: 'AUTORIZADA', evidenciaMfa: EVIDENCIA })
+    await responder(f, aprobar, { ordenRetiroId: ORDEN, estado: 'AUTORIZADA', aprobadaPor: 'tes-1' })
     expect(f.componentInstance['confirmando']()).toBe(false)
   })
 
@@ -82,6 +89,7 @@ describe('PantallaDeAprobacionDeRetiro · UX-P-01 · detalle del servidor y conf
     await responder(f, http.expectOne(esLista), { items: [fila(U(9))], proximoFecha: null, proximoId: null })
     expect(texto(f)).toContain('no está esperando una segunda firma')
     f.componentInstance['desenlace'].set('AUTORIZADA')
+    f.componentInstance['firma'].codigo.set(CODIGO)
     // Revisar vuelve a preguntar al servidor (pudo entrar en revisión después); sigue sin estar → no hay confirmación.
     const otraVez = f.componentInstance['revisar']()
     await responder(f, http.expectOne(esLista), { items: [], proximoFecha: null, proximoId: null })
@@ -121,6 +129,7 @@ describe('PantallaDeAprobacionDeRetiro · UX-P-01 · detalle del servidor y conf
     expect(texto(f)).toContain('No pudimos ubicar esta orden')
     expect(texto(f)).not.toContain('no está esperando una segunda firma')
     f.componentInstance['desenlace'].set('AUTORIZADA')
+    f.componentInstance['firma'].codigo.set(CODIGO)
     const revision = f.componentInstance['revisar']()
     await paginasSinLaOrden(f, 10)
     await revision

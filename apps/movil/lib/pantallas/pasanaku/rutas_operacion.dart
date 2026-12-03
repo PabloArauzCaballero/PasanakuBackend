@@ -21,15 +21,6 @@ final List<RouteBase> _rutasDeOperacion = [
     ),
   ),
   GoRoute(
-    path: '/pasanaku/turnos/permuta',
-    name: 'pasanaku.permuta',
-    builder: (context, state) => PantallaPermuta(
-      turnoOrigenId: state.uri.queryParameters['origen'] ?? '',
-      turnoDestinoId: state.uri.queryParameters['destino'] ?? '',
-      contraparteId: state.uri.queryParameters['contraparte'] ?? '',
-    ),
-  ),
-  GoRoute(
     path: '/pasanaku/sorteos/:sorteoId/verificar',
     name: 'pasanaku.verificarSorteo',
     builder: (context, state) =>

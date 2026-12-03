@@ -60,6 +60,9 @@ class FondeoDeLaBilletera {
     private final BandejaDeRetiros bandeja;
     private final BigDecimal desdeCuandoSonDosFirmas;
 
+    private final bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiro;
+    private final jakarta.servlet.http.HttpServletRequest peticion;
+
     @SuppressWarnings("checkstyle:ParameterNumber")
     FondeoDeLaBilletera(
             RecargasConProveedor recargas,
@@ -69,7 +72,11 @@ class FondeoDeLaBilletera {
             OrdenesExistentes existentes,
             SegundoFactor segundoFactor,
             BandejaDeRetiros bandeja,
-            @Value("${aportaya.retiro.doble-aprobacion-desde}") BigDecimal desdeCuandoSonDosFirmas) {
+            @Value("${aportaya.retiro.doble-aprobacion-desde}") BigDecimal desdeCuandoSonDosFirmas,
+            bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiro,
+            jakarta.servlet.http.HttpServletRequest peticion) {
+        this.consultarRetiro = consultarRetiro;
+        this.peticion = peticion;
         this.recargas = recargas;
         this.cu11 = cu11;
         this.cotizaciones = cotizaciones;
@@ -236,14 +243,23 @@ class FondeoDeLaBilletera {
     ResponseEntity<SalidaAprobacionRetiro> aprobarRetiro(
             UUID ordenId, UUID clave, EntradaAprobacionRetiro cuerpo, ContextoSesion ctx) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-11", ordenId.toString());
+        // B-20 (EJEC10): la evidencia step-up del aprobador la valida y la consume el caso de uso, en su transaccion.
         var salida = cuerpo.getDesenlace() == EntradaAprobacionRetiro.DesenlaceEnum.AUTORIZADA
-                ? cu11.aprobar(ordenId, clave.toString(), ctx)
-                : cu11.rechazarRevision(ordenId, cuerpo.getMotivo(), clave.toString(), ctx);
+                ? cu11.aprobar(ordenId, clave.toString(), cuerpo.getEvidenciaMfa(), ctx)
+                : cu11.rechazarRevision(ordenId, cuerpo.getMotivo(), clave.toString(), cuerpo.getEvidenciaMfa(), ctx);
 
         var respuesta = new SalidaAprobacionRetiro();
         respuesta.setOrdenRetiroId(salida.ordenRetiroId());
         respuesta.setEstado(SalidaAprobacionRetiro.EstadoEnum.fromValue(salida.estado()));
         respuesta.setAprobadaPor(salida.aprobadaPor());
         return ResponseEntity.ok(respuesta);
+    }
+
+    /** EJEC10 · la orden de retiro por id, con su destino enmascarado; la IP va al rastro de la lectura (90.2.7). */
+    ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRetiro> consultarRetiro(
+            UUID ordenId, boolean puedeAprobar, ContextoSesion ctx) {
+        bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-11", ordenId.toString());
+        return ResponseEntity.ok(
+                MapeoDeBilletera.retiro(consultarRetiro.ver(ordenId, puedeAprobar, peticion.getRemoteAddr(), ctx)));
     }
 }

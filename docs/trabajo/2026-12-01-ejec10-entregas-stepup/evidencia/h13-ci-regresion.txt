@@ -1,0 +1,12 @@
+# H13 · ci_pasos sobre 64c1774f: FALLOS: ninguno
+$ ./gradlew :servicios:{entregas,nucleo-financiero}:{check,webTest,integrationTest,testBarrido} --rerun-tasks --continue  (sobre 64c1774f)
+BUILD SUCCESSFUL in 3m 29s
+rc=0
+entregas integrationTest casos=153 fallas=0 errores=0 omitidas=0
+entregas test casos=62 fallas=0 errores=0 omitidas=0
+entregas webTest casos=96 fallas=0 errores=0 omitidas=0
+entregas testBarrido casos=2 fallas=0 errores=0 omitidas=0
+nucleo-financiero integrationTest casos=528 fallas=0 errores=0 omitidas=0
+nucleo-financiero test casos=112 fallas=0 errores=0 omitidas=0
+nucleo-financiero webTest casos=119 fallas=0 errores=0 omitidas=0
+nucleo-financiero testBarrido casos=4 fallas=0 errores=0 omitidas=0

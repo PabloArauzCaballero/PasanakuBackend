@@ -1,0 +1,30 @@
+# H10.S2.M1 — R11H9-04 seeds DEV coherentes con el orden por calificacion
+
+## Cambio (por el mecanismo declarado: JSON de seeders -> generar_semillas.py -> sql/61_dev y sql/62_volumen; sin DELETE ni UPDATE manual)
+- seeders/dev/03-grupo-demo.json: fuera el bloque sorteo_turnos del modelo viejo (FISHER_YATES_HMAC, orden = numero de cupo); nuevo bloque calificacion_turno (6 fotos SINTETICAS, puntaje = 500 + factores, descendente con el orden 1..6); reglamento sin 'se define por sorteo'; comentario de configuracion sin 'permuta'.
+- seeders/dev/16-campania-cu-principales.json: textos (nota, CU-60 -> CU-137, reglamento, comentario de periodos).
+- seeders/volumen/volumen-01..12.json: SOLO esos bloques, tomados de la salida de scripts/generar_volumen_dev.py (faker 40.43.0, semilla 20261016).
+  Desvio declarado: el generador regenerado sobre HEAD SIN este cambio ya produce '12 files changed, 348 insertions(+), 72 deletions(-)' (deriva preexistente de otras sesiones, p. ej. 'solo_si_vacia' en el fondo de garantia). No se arrastra a este commit; queda anotada en el REPORTE.
+$ python3 scripts/generar_semillas.py -> rc=0 (x2, la segunda sin diff)
+
+## Base limpia :5433: aplicar.sql x2 + humo + minimos + dev/volumen x2 + verificacion
+aplicar.sql corrida 1: rc=0
+aplicar.sql corrida 2: rc=0
+humo rc=0
+humo OK: 165 · FALLA: 0
+sembrar.sql (minimos): rc=0
+sembrar_dev corrida 1: rc=0
+sembrar_volumen corrida 1: rc=0
+conteos (grupos|turnos|sorteos|fotos|turnos REPUTACION): 15|78|0|78|78
+sembrar_dev corrida 2: rc=0
+sembrar_volumen corrida 2: rc=0
+conteos (grupos|turnos|sorteos|fotos|turnos REPUTACION): 15|78|0|78|78
+-- verificacion R11H9-04
+grupos con turnos REPUTACION y sin foto: 0
+sorteos FISHER_YATES_HMAC (modelo viejo): 0
+fotos cuyo orden no coincide con el turno: 0
+fotos cuyo participante no es el titular del cupo: 0
+grupos donde el orden NO es puntaje descendente: 0
+fotos con puntaje <> 500 + suma de factores: 0
+reglamentos que dicen sorteo con semilla verificable como orden: 0
+fotos duplicadas por cupo: 0

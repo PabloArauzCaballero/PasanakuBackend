@@ -94,7 +94,7 @@
           "ambito": "GLOBAL",
           "es_sistema": true,
           "departamento": "SISTEMAS",
-          "descripcion": "Identidad de servicio: grupos consulta la etapa de quien entra a un grupo, nunca el puntaje"
+          "descripcion": "Identidad de servicio: grupos consulta la etapa de quien entra a un grupo y, al iniciarlo, la calificacion de cada integrante para fijar el orden de cobro (ADR-059); solo la muestra a su titular"
         },
         {
           "codigo": "SERVICIO_GARANTIA",

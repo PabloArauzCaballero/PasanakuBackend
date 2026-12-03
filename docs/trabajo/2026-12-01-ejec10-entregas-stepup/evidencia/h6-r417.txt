@@ -1,0 +1,36 @@
+## R4-17 ANTES (registrar con el comportamiento de dev: repetir completa): ./gradlew :servicios:entregas:integrationTest --tests "*CU22RefondeoTest*"
+CU22RefondeoTest > rls · R4-17 · repetir el pedido de fondeo con faltante NO reescribe las cifras ni destraba la entrega FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: 5000.00
+     but was: 6000.00
+5 tests completed, 1 failed
+
+
+FAILURE: Build failed with an exception.
+
+EXIT 1
+
+## R4-17 DESPUES: ./gradlew :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:integrationTest
+test: tests=54 failures+errors=0
+webTest: tests=82 failures+errors=0
+integrationTest: tests=106 failures+errors=0
+RefondeoWebTest > R4-17 · sin token 401; con ENTREGA_AUTORIZAR (no ejecuta) 403; sin Idempotency-Key 400; nada llega PASSED
+RefondeoWebTest > R4-17 · con ENTREGA_EJECUTAR responde 200 con el fondeo resultante PASSED
+RefondeoWebTest > R4-17 · entrega ya autorizada: 422 AP-CU22-17 sin esconderlo PASSED
+PactosDeLaEntregaAutomaticaTest > correcto: el ejemplo de periodo_recaudado se lee entero, con el sobre PASSED
+PactosDeLaEntregaAutomaticaTest > correcto: el ejemplo de turnos_asignados se lee con su turno, su periodo, su titular y su version PASSED
+EntregaAutomaticaTest > correcto: el aviso nuevo se registra y fondea en el mismo paso PASSED
+EntregaAutomaticaTest > correcto: con el turno conocido y el pozo en caja, fondea con la clave del periodo y cierra la saga PASSED
+CU133PozoCompletoTest > Dado que los aportes tardios completan el pozo · Cuando se pide el REFONDEO de la entrega (R4-17: repetir el pedido ya no escribe) · Entonces se completa el mismo fondeo, la entrega se destraba y la incidencia queda RESUELTA PASSED
+CU133EntregaAutomaticaTest > limite: gracia vencida con faltante y despues completo terminan en el MISMO fondeo, destrabado PASSED
+CU133EntregaAutomaticaTest > limite: el aviso antes que los turnos espera, y el barrido fondea una sola vez cuando llegan PASSED
+CU133EntregaAutomaticaTest > limite: la copia de turnos aplica una version mayor y descarta una vieja o repetida PASSED
+CU133EntregaAutomaticaTest > invalido: con aportes caido no se escribe nada, y el reintento fondea cuando vuelve PASSED
+CU133EntregaAutomaticaTest > correcto: con el turno conocido, el aviso de recaudo fondea una entrega sin pedido manual PASSED
+CU133EntregaAutomaticaTest > limite: el mismo aviso dos veces deja una sola entrega y no vuelve a preguntar a aportes PASSED
+CU22RefondeoTest > rls · R4-17 · repetir el pedido de fondeo con faltante NO reescribe las cifras ni destraba la entrega PASSED
+CU22RefondeoTest > rls · R4-17 · refondear una entrega que no existe: AP-CU22-16 PASSED
+CU22RefondeoTest > rls · R4-17 · refondear de nuevo un fondeo completo devuelve el mismo y no escribe otra vez PASSED
+CU22RefondeoTest > rls · R4-17 · refondear una entrega ya autorizada: AP-CU22-17 y el monto firmado no cambia PASSED
+CU22RefondeoTest > rls · R4-17 · el refondeo explicito completa, destraba con su historial y deja el evento con quien lo pidio PASSED
+BUILD SUCCESSFUL · EXIT 0

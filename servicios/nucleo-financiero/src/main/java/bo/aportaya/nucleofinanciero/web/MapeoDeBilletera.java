@@ -174,4 +174,40 @@ final class MapeoDeBilletera {
         respuesta.setSaldoDisponible(dinero(salida.saldoDisponible()));
         return respuesta;
     }
+
+    /** EJEC10 · la orden de retiro para la segunda firma; el destino sale enmascarado de la base. */
+    static bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRetiro retiro(
+            bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro.Vista v) {
+        var o = v.orden();
+        var moneda = bo.aportaya.plataforma.dominio.Moneda.valueOf(o.moneda());
+        var salida = new bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRetiro();
+        salida.setOrdenRetiroId(o.ordenRetiroId());
+        salida.setEstado(o.estado());
+        salida.setCuentaBilleteraId(o.cuentaBilleteraId());
+        salida.setSolicitadaPor(o.solicitadaPor());
+        salida.setSolicitado(dinero(bo.aportaya.plataforma.dominio.Dinero.de(o.solicitado(), moneda)));
+        salida.setCosto(dinero(bo.aportaya.plataforma.dominio.Dinero.de(o.costo(), moneda)));
+        salida.setNeto(dinero(bo.aportaya.plataforma.dominio.Dinero.de(o.neto(), moneda)));
+        salida.setMfaVerificado(o.mfaVerificado());
+        salida.setRequiereDobleAprobacion(o.requiereDobleAprobacion());
+        salida.setSolicitadaEn(o.solicitadaEn());
+        salida.setVentanaEnfriamientoHasta(o.ventanaEnfriamientoHasta());
+        salida.setAprobadaPor(o.aprobadaPor());
+        var destino = new bo.aportaya.nucleofinanciero.web.generado.modelo.DestinoDeRetiro();
+        destino.setTipo(o.destinoTipo());
+        destino.setEntidadFinanciera(o.destinoEntidad());
+        destino.setEnmascarado(o.destinoEnmascarado());
+        destino.setTitularNombre(o.titularNombre());
+        destino.setTitularCoincide(o.titularCoincide());
+        destino.setMoneda(o.destinoMoneda());
+        destino.setUltimoCambioEn(o.destinoVerificadoEn());
+        destino.setBloqueadoHasta(o.destinoBloqueadoHasta());
+        destino.setEnfriamiento(
+                v.enfriamientoVigente()
+                        ? bo.aportaya.nucleofinanciero.web.generado.modelo.DestinoDeRetiro.EnfriamientoEnum.VIGENTE
+                        : bo.aportaya.nucleofinanciero.web.generado.modelo.DestinoDeRetiro.EnfriamientoEnum.CUMPLIDO);
+        salida.setDestino(destino);
+        salida.setPuedeDecidir(v.puedeDecidir());
+        return salida;
+    }
 }

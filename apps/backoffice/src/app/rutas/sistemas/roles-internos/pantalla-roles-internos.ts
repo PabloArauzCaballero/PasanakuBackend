@@ -18,6 +18,7 @@ import type { ErrorDeGobierno } from '../dominio/errores-de-gobierno'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { textosSistemas } from '../textos'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
+import type { AtaduraSinMonto } from '../dominio/paso-de-seguridad-v2'
 import { COLUMNAS, EXPORTABLES, origenDe } from './columnas-de-roles'
 import { FormularioDeRol } from './formulario-de-rol'
 import { PanelDeSolicitudesDeRol } from './panel-de-solicitudes-de-rol'
@@ -68,12 +69,12 @@ import { PanelDeSolicitudesDeRol } from './panel-de-solicitudes-de-rol'
       </ap-cajon-lateral>
 
       @if (formulario(); as modo) {
-        <ap-dialogo-de-acto [titulo]="modo === 'crear' ? 'Nuevo rol personalizado' : 'Editar ' + (editando()?.nombre ?? 'rol')" textoDeConfirmar="Guardar rol" [valido]="formularioValido()" [maximoDeMotivo]="160" [efecto]="efectoDelFormulario()" [accion]="guardar" [(error)]="errorDelFormulario" [abierto]="true" (abiertoChange)="!$event && formulario.set(null)" (completado)="alGuardar($event)">
+        <ap-dialogo-de-acto [atadura]="ataduraDelFormulario()" [titulo]="modo === 'crear' ? 'Nuevo rol personalizado' : 'Editar ' + (editando()?.nombre ?? 'rol')" textoDeConfirmar="Guardar rol" [valido]="formularioValido()" [maximoDeMotivo]="160" [efecto]="efectoDelFormulario()" [accion]="guardar" [(error)]="errorDelFormulario" [abierto]="true" (abiertoChange)="!$event && formulario.set(null)" (completado)="alGuardar($event)">
           <ap-formulario-de-rol [modo]="modo" [catalogo]="catalogoDePermisos()" [error]="errorDelFormulario()" [(codigo)]="codigo" [(nombre)]="nombre" [(descripcion)]="descripcion" [(seleccion)]="seleccion" />
         </ap-dialogo-de-acto>
       }
       @if (paraRetirar(); as r) {
-        <ap-dialogo-de-acto [titulo]="'Retirar ' + r.nombre" textoDeConfirmar="Retirar rol" [destructivo]="true" [maximoDeMotivo]="160" efecto="El rol deja de ofrecerse y no se puede asignar más. Si todavía tiene personas asignadas, primero hay que revocarlas." [accion]="retirar" [abierto]="true" (abiertoChange)="!$event && paraRetirar.set(null)" (completado)="alGuardar($event)">
+        <ap-dialogo-de-acto [atadura]="{ acto: 'RETIRAR_ROL', recurso: r.id }" [titulo]="'Retirar ' + r.nombre" textoDeConfirmar="Retirar rol" [destructivo]="true" [maximoDeMotivo]="160" efecto="El rol deja de ofrecerse y no se puede asignar más. Si todavía tiene personas asignadas, primero hay que revocarlas." [accion]="retirar" [abierto]="true" (abiertoChange)="!$event && paraRetirar.set(null)" (completado)="alGuardar($event)">
           <p>{{ r.nombre }} · <code>{{ r.codigo }}</code></p>
         </ap-dialogo-de-acto>
       }
@@ -170,6 +171,11 @@ export class PantallaRolesInternos {
     this.seleccion.set(seleccion)
     this.errorDelFormulario.set(null)
   }
+  /** Crear no tiene recurso previo; editar firma sobre el rol que se edita. */
+  protected readonly ataduraDelFormulario = computed<AtaduraSinMonto>(() => {
+    const rol = this.editando()
+    return rol ? { acto: 'EDITAR_ROL', recurso: rol.id } : { acto: 'CREAR_ROL' }
+  })
   protected readonly guardar = (evidenciaMfa: string, motivo: string) => {
     const comun = { nombre: this.nombre().trim(), descripcion: this.descripcion().trim() || null, permisos: this.seleccion(), motivo, evidenciaMfa }
     const rol = this.editando()

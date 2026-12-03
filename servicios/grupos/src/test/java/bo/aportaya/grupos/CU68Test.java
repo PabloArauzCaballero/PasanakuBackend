@@ -3,6 +3,7 @@ package bo.aportaya.grupos;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.grupos.aplicacion.CU68Postular.EntradaPostulacion;
 import bo.aportaya.grupos.aplicacion.CU68Postular.EstadoPropuesta;
 import bo.aportaya.grupos.aplicacion.CU68Postular.SalidaPostulacion;
 import bo.aportaya.grupos.dominio.CriterioDeEmparejamiento;
@@ -40,6 +41,36 @@ class CU68Test extends BaseDeCU68 {
         assertThatThrownBy(() -> postular(grupo, true, true, 100, 0))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .satisfies(e -> assertThat(((ErrorDeNegocio) e).detalle()).containsKey("montoQueLaLevanta"));
+    }
+
+    @Test
+    @DisplayName("rechaza con AP-CU68-01 a un usuario restringido cuyo monto garantia no puede sumar (R7-31: deudas en"
+            + " BOB y USD, garantia 1.5.0 manda null), sin NPE ni monto inventado")
+    void restriccionSinMonto() {
+        UUID grupo = grupoConCupoLibre();
+        criterioVigente();
+
+        assertThatThrownBy(() -> transaccion.execute(e -> postularCU.postular(
+                        new EntradaPostulacion(
+                                grupo,
+                                (short) 1,
+                                "quiero entrar",
+                                true,
+                                null,
+                                true,
+                                100,
+                                0,
+                                new BigDecimal("0.80"),
+                                new BigDecimal("0.90"),
+                                new BigDecimal("0.70"),
+                                new BigDecimal("0.10"),
+                                false),
+                        contexto())))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(e -> {
+                    assertThat(((ErrorDeNegocio) e).codigo().toString()).isEqualTo("AP-CU68-01");
+                    assertThat(((ErrorDeNegocio) e).detalle()).doesNotContainKey("montoQueLaLevanta");
+                });
     }
 
     @Test

@@ -44,6 +44,7 @@ const NOMBRE: Record<CampoRevelable, string> = { TELEFONO: 'teléfono', CORREO: 
         [minimoDeMotivo]="10"
         [maximoDeMotivo]="300"
         [accion]="accion(c)"
+        [atadura]="{ acto: 'REVELAR_DATO_DE_PARTICIPANTE', recurso: usuarioId() }"
         [abierto]="true"
         (abiertoChange)="!$event && campo.set(null)"
       />

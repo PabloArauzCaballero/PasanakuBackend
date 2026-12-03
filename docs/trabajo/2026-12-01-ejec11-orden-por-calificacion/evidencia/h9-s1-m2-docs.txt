@@ -1,0 +1,12 @@
+# H9.S1.M2 — P-17.2 y P-17.3 en documentacion
+
+Cambios: CU-64 (aviso P-17.2, escenarios gherkin del traspaso que hereda el turno, sin la subasta ni AP-CU64-07), ADR-059 (Consecuencias: modelo unico, P-17.2, P-17.3), javadoc de CU64TraspasarCupo / TurnosAsignadosRepositorio / PublicacionDeTurnos.
+Pacto contratos/pactos/grupos-entregas-turnos-asignados.json: SIN cambios (copia identica a la del consumidor, EJEC-10). Su garantia 'un cambio de titular se republica con el turno afectado y una version mayor' es la que ahora cumple CU-64; su descripcion todavia nombra CU60Sortear como emisor: lo corrige el duenio del pacto (registrado en el REPORTE).
+
+$ python3 scripts/verificar_boveda.py
+TODO OK
+$ python3 scripts/verificar_criterios.py ; echo rc=$?
+casos de uso implementados y verificados: 109
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+rc=0

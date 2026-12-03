@@ -97,7 +97,6 @@ abstract class BaseDeCU20 {
                 true,
                 conTarifario ? Optional.of(tarifario) : Optional.empty(),
                 conLicencia,
-                true,
                 UUID.randomUUID(),
                 limiteDeGrupos,
                 "Rosa Quispe");

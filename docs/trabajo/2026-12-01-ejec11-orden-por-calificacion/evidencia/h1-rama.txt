@@ -1,0 +1,2 @@
+rc=0
+54cfb980 EJEC8: avance 15/15 tras verificar el push

@@ -1,0 +1,63 @@
+# H7.S2.M1 — gates del relevo f (en serie, un worker)
+
+$ yarn lint --continue --concurrency=1   (EXIT=127 solo por dart ausente: ENVIRONMENT, fuera del diff)
+@aportaya/backoffice:lint: TODO OK
+@aportaya/ui:lint: TODO OK
+@aportaya/diseno-flutter:lint: command not found: dart
+@aportaya/tutoriales:lint: TODO OK
+@aportaya/movil:lint: command not found: dart
+@aportaya/web:lint: TODO OK
+ Tasks:    8 successful, 10 total
+Failed:    @aportaya/diseno-flutter#lint, @aportaya/movil#lint
+
+$ yarn test:front --continue --concurrency=1   (EXIT=127 solo por dart/flutter ausentes: ENVIRONMENT)
+@aportaya/diseno-flutter:build: command not found: dart
+@aportaya/simulado:test:front:  Test Files  5 passed (5)
+@aportaya/simulado:test:front:       Tests  430 passed (430)
+@aportaya/ui:test:front:  Test Files  40 passed (40)
+@aportaya/ui:test:front:       Tests  233 passed (233)
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/tokens:test:front:       Tests  52 passed (52)
+@aportaya/dominio-cliente:test:front:  Test Files  4 passed (4)
+@aportaya/dominio-cliente:test:front:       Tests  44 passed (44)
+@aportaya/diseno-flutter:test:front: command not found: flutter
+@aportaya/movil:test:front: command not found: flutter
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/web:test:front:  Test Files  16 passed (16)
+@aportaya/web:test:front:       Tests  74 passed (74)
+@aportaya/backoffice:test:front:  Test Files  211 passed (211)
+@aportaya/backoffice:test:front:       Tests  1551 passed (1551)
+ Tasks:    11 successful, 14 total
+Failed:    @aportaya/diseno-flutter#build, @aportaya/diseno-flutter#test:front, @aportaya/movil#test:front
+
+$ yarn workspace @aportaya/backoffice test:a11y
+ Test Files  49 passed (49)
+      Tests  105 passed (105)
+EXIT=0
+
+$ PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers CI=1 yarn playwright test e2e/mesa-de-entrega.e2e.ts e2e/retiro-aprobacion.e2e.ts e2e/verificacion-cuenta-destino.e2e.ts --trace off --retries 0 --workers 1
+  ✓   1 [chromium] › e2e/mesa-de-entrega.e2e.ts:73:5 › correcto · fondear → autorizar → emitir, con confirmación, clave de idempotencia y sin paso de ejecutar (5.4s)
+  ✓   2 [chromium] › e2e/mesa-de-entrega.e2e.ts:132:5 › límite · sin respuesta el botón queda bloqueado durante el envío, se conserva lo escrito y el reintento lleva la MISMA clave (3.4s)
+  ✓   3 [chromium] › e2e/mesa-de-entrega.e2e.ts:162:5 › inválido · 422 del contrato va al campo y 403 se dice en castellano, nunca el error crudo (3.3s)
+  ✓   4 [chromium] › e2e/mesa-de-entrega.e2e.ts:190:5 › inválido (B-59) · la evidencia no sirve (422 AP-CU22-14): el error va al código y se pide uno nuevo; la entrega no disponible (503) no se firma (2.9s)
+  ✓   5 [chromium] › e2e/mesa-de-entrega.e2e.ts:218:5 › M1 de REV-15 · tras un rechazo firmado la mesa relee la entrega, avisa que el neto cambió y la nueva firma va sobre el vigente (2.5s)
+  ✓   6 [chromium] › e2e/retiro-aprobacion.e2e.ts:62:5 › correcto: por enlace directo se ve lo que se decide y se confirma con el neto antes de registrar (4.0s)
+  ✓   7 [chromium] › e2e/retiro-aprobacion.e2e.ts:95:5 › inválido (B-59): la evidencia no sirve (422 AP-CU11-07): el error va al código y se conserva la decisión (2.3s)
+  ✓   8 [chromium] › e2e/retiro-aprobacion.e2e.ts:110:5 › inválido: una orden que ya no está en revisión no se puede decidir (2.2s)
+  ✓   9 [chromium] › e2e/retiro-aprobacion.e2e.ts:123:5 › límite: la orden en la última página se encuentra siguiendo el cursor (1.6s)
+  ✓  10 [chromium] › e2e/retiro-aprobacion.e2e.ts:130:5 › límite: una bandeja que no termina dentro del tope (10 páginas) no se da por inexistente: «no se pudo ubicar» (2.1s)
+  ✓  11 [chromium] › e2e/verificacion-cuenta-destino.e2e.ts:64:5 › correcto: verifica con la firma atada a la cuenta, confirma antes de registrar y dice desde cuándo cobra (3.6s)
+  ✓  12 [chromium] › e2e/verificacion-cuenta-destino.e2e.ts:92:5 › límite: sin respuesta (503) conserva todo; el reintento reusa evidencia y clave y el servidor devuelve lo ya registrado (2.7s)
+  ✓  13 [chromium] › e2e/verificacion-cuenta-destino.e2e.ts:109:5 › inválido: la evidencia no sirve (422 AP-CU18-09): el error va al código, sin texto crudo, y se conserva lo escrito (2.2s)
+  13 passed (1.4m)
+EXIT=0 (primera corrida: 1 TEST_BUG en el E2E nuevo, localizador `Bs 2.930,00` ambiguo con la descripción del diálogo cerrado; corregido con exact:true, sin debilitar)
+
+$ COLA=3 bash docs/trabajo/2026-12-01-ejec5-punta-a-punta/evidencia/ci_pasos.sh
+pasos con exit=0: 15
+FALLOS: ninguno
+(detalle en h7-ci-pasos.txt)
+
+## Prueba visual
+capturas-b59-mesa/d11-neto-vigente-tras-rechazo-{390,768,1440}-{light,dark}.png (nuevas) y d3-orden-formulario-* (sin casilla) re-capturadas.
+Inspeccionadas: d11-390-light, d11-1440-dark, d3-768-dark: aviso legible en ambos temas, neto vigente arriba y el anterior en el aviso, sin recortes ni desborde a 390; formulario de orden sin la casilla de saldo retenido.

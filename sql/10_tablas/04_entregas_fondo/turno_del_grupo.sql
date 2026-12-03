@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS entregas.turno_del_grupo (
   periodo_id                         UUID NOT NULL,
   cupo_id                            UUID NOT NULL,
   titular_participante_id            UUID NOT NULL,
+  titular_usuario_id                 UUID,
   version                            INTEGER DEFAULT 0 NOT NULL,
   recibido_en                        TIMESTAMPTZ DEFAULT now() NOT NULL,
   CONSTRAINT pk_turno_del_grupo PRIMARY KEY (turno_id),

@@ -90,7 +90,7 @@ class CU69ReglamentoAlIniciarTest extends BaseDeReglamentoAlIniciar {
     @DisplayName("Dado un grupo recien iniciado con la version 2 del reglamento sin aceptar · "
             + "Cuando un integrante y el organizador abren el detalle · "
             + "Entonces al integrante le dice que le falta aceptar la version vigente sin pedirle la primera firma · "
-            + "Y al organizador le dice que el grupo esta CONFORMADO pero todavia no puede sortear")
+            + "Y al organizador le dice que el grupo esta CONFORMADO")
     void elDetalleMuestraLaAceptacionPendiente() {
         UUID grupo = grupoConVersion1();
         iniciarConElRolDelServicio(grupo, UUID.randomUUID());
@@ -103,9 +103,6 @@ class CU69ReglamentoAlIniciarTest extends BaseDeReglamentoAlIniciar {
 
         var delOrganizador = detalleDe(grupo, organizador);
         assertThat(delOrganizador.estado()).isEqualTo("CONFORMADO");
-        assertThat(delOrganizador.puedeSortear())
-                .as("nadie acepto la version 2")
-                .isFalse();
     }
 
     @Test

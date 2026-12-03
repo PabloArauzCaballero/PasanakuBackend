@@ -1,0 +1,27 @@
+$ python3 scripts/generar_ddl.py   (corrida 1 y 2; diff -r entre ambas)
+sql/ generado: 366 tablas · 737 claves foráneas · 842 índices · 581 CHECK
+rc=0 x2; diff -r sql <corrida 1> → IDENTICO x2
+
+$ diff -r sql(antes) sql(despues)
+diff -r /tmp/claude-0/sql-antes/40_reglas/restricciones.sql sql/40_reglas/restricciones.sql
+2996c2996,2997
+< -- proveedor confirmo, ni con un pago informado: nunca dos pagos.
+---
+> -- proveedor confirmo, ni con un pago informado: nunca dos pagos. R10-33: tampoco pasa a RECHAZADA (que libera la
+> -- entrega y deja emitir otra orden): con un intento PENDIENTE o TIMEOUT la orden queda RETENIDA hasta conciliar.
+3001a3003,3007
+>   END IF;
+>   IF TG_OP = 'UPDATE' AND NEW.estado = 'RECHAZADA'
+>      AND EXISTS (SELECT 1 FROM intento_desembolso i
+>                   WHERE i.orden_desembolso_id = NEW.id AND i.resultado IN ('PENDIENTE', 'TIMEOUT')) THEN
+>     RAISE EXCEPTION 'R-DES-07: la orden % tiene un intento con desenlace desconocido: no se rechaza sin conciliar', NEW.id;
+
+$ psql -f aplicar.sql (base EXISTENTE con el esquema de d555a895) #1 rc=0
+$ psql -f aplicar.sql (base EXISTENTE con el esquema de d555a895) #2 rc=0
+$ psql -f 50_verificacion/prueba_humo.sql rc=0
+lineas OK: 165
+
+$ python3 scripts/verificar_boveda.py
+          cifras vigentes: 115 casos de uso · 366 tablas · 341 entidades · 196 restricciones · 56 ADR
+
+TODO OK

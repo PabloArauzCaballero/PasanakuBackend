@@ -70,7 +70,7 @@ class CU11AprobacionConcurrenciaTest extends BaseDeBilletera {
         UUID ordenId = ordenEnRevision("ret-aprob-carrera-1");
         List<ContextoSesion> aprobadores = new ArrayList<>();
         for (int i = 0; i < APROBADORES; i++) {
-            aprobadores.add(contextoDe(fixtura.usuario()));
+            aprobadores.add(operadorDe(fixtura.usuario()));
         }
 
         CountDownLatch preparados = new CountDownLatch(APROBADORES);
@@ -127,8 +127,8 @@ class CU11AprobacionConcurrenciaTest extends BaseDeBilletera {
             "concurrencia: un aprobador aprueba y otro rechaza a la vez, gana el primero que llega y nunca los dos")
     void aprobarYRechazarALaVezGanaUnoSolo() throws Exception {
         UUID ordenId = ordenEnRevision("ret-aprob-carrera-2");
-        ContextoSesion queAprueba = contextoDe(fixtura.usuario());
-        ContextoSesion queRechaza = contextoDe(fixtura.usuario());
+        ContextoSesion queAprueba = operadorDe(fixtura.usuario());
+        ContextoSesion queRechaza = operadorDe(fixtura.usuario());
 
         CountDownLatch preparados = new CountDownLatch(2);
         CountDownLatch salida = new CountDownLatch(1);

@@ -1,0 +1,23 @@
+# H10.S3.M1 — R11H9-01a packages/simulado sin las operaciones quitadas
+
+## Antes (reproduccion, arbol 6d3bfd398)
+$ cd packages/simulado && node scripts/contratos-a-json.mjs && npx vitest run pruebas/ejemplos-contra-esquema.spec.ts
+Tests  8 failed | 388 passed (396)
+
+## Cambio
+- scripts/generar-ejemplos.mjs borra los ejemplos de operaciones que el contrato ya no tiene
+$ node scripts/generar-ejemplos.mjs
+ejemplos: 2 creados · 6 borrados (operacion quitada del contrato) · 0 reescritos por retiro (410) · 389 conservados ...
+  borrados: grupos/{comprometerSorteo,revelarSorteo,solicitarPermuta,consultarSubastabilidadDelCupo,consultarElegibilidadParaSubasta,traspasarCupoPorSubasta}.json
+  creados: transparencia/consultarCalificacionesParaOrden.json (operacion de H3 de este trabajo, sin ejemplo) y aportes/emitirAvisoDePagoSimulado.json (ajena: NO se commitea; la CI la genera en f0d)
+- consultarDetalleDelGrupo.json y firmarReglamentoDelGrupo.json regenerados (borrados y vueltos a generar): 0 apariciones de puedeSortear/grupoConformado
+- 2.a corrida del generador: 0 borrados (idempotente)
+
+## Despues
+$ npx vitest run pruebas/ejemplos-contra-esquema.spec.ts
+ Test Files  1 passed (1)
+      Tests  391 passed (391)
+$ yarn workspace @aportaya/simulado test:front
+ Test Files  5 passed (5)
+      Tests  421 passed (421)
+$ yarn workspace @aportaya/simulado lint -> rc=0

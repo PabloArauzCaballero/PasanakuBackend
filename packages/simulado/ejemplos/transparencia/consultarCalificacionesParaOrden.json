@@ -1,0 +1,57 @@
+{
+  "servicio": "transparencia",
+  "operacion": "consultarCalificacionesParaOrden",
+  "metodo": "get",
+  "ruta": "/reputacion/calificaciones/de-personas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "usuarioId": "07349ed8-c159-4ca0-8399-21d88c88e1b7",
+          "tieneHistorial": true,
+          "puntaje": "4.44",
+          "modeloVersion": "modeloVersion",
+          "calculadoEn": "2026-01-15T10:30:00Z",
+          "factores": [
+            {
+              "codigo": "codigo",
+              "contribucion": "4.44"
+            }
+          ]
+        }
+      ]
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": []
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "usuarioId": "07349ed8-c159-4ca0-8399-21d88c88e1b7",
+          "tieneHistorial": true,
+          "puntaje": "4.44",
+          "modeloVersion": "modeloVersion",
+          "calculadoEn": "2026-01-15T10:30:00Z",
+          "factores": [
+            {
+              "codigo": "codigo",
+              "contribucion": "4.44"
+            }
+          ]
+        }
+      ]
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU137-01",
+        "mensaje": "Calificaciones sin respuesta",
+        "detalle": {},
+        "trazaId": "traza-consultarCalificacionesParaOrden-rechazo"
+      }
+    }
+  }
+}

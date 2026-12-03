@@ -1,0 +1,20 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests '*CU28PagoTardioRetenidaTest*'   (codigo 1e3fa68c + test nuevo, ANTES de la correccion; proveedor = doble declarado)
+CU28PagoTardioRetenidaTest > Dada una orden RETENIDA por desenlace desconocido · Cuando el proveedor confirma el pago sobre una cuenta apta · Entonces la orden queda ACREDITADA, la entrega ENTREGADA, sale un desembolso_acreditado cuyo asiento cuadra y la incidencia de desenlace queda resuelta, sin incidencia de recupero FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: "ACREDITADA"
+     but was: "RETENIDA"
+CU28PagoTardioRetenidaTest > rechaza · Dada una orden ya acreditada por el pago tardío · Cuando el proveedor informa OTRA referencia · Entonces no se mueve nada y se abre una sola incidencia CRITICA de posible doble pago FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: "ACREDITADA"
+     but was: "RETENIDA"
+CU28PagoTardioRetenidaTest > Dada una orden RETENIDA acreditada por el pago tardío · Cuando el proveedor repite la misma confirmación · Entonces no se acredita dos veces ni sale un segundo evento FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: "ACREDITADA"
+     but was: "RETENIDA"
+5 tests completed, 3 failed
+
+> Task :servicios:entregas:integrationTest FAILED
+
+
+BUILD FAILED in 31s
+33 actionable tasks: 14 executed, 19 up-to-date

@@ -40,7 +40,7 @@ class CU28DesembolsosTest extends EscenarioDeDesembolso {
     private UUID ordenContestada(boolean exitosa) {
         Caso c = caso(true, true);
         UUID orden = transaccion
-                .execute(t -> desembolsoCU.emitir(orden(c, "des-" + UUID.randomUUID()), c.ctx()))
+                .execute(t -> desembolsoCU.emitir(orden(c, "des-" + UUID.randomUUID()), tesoreria))
                 .ordenId();
         transaccion.execute(t -> desembolsoCU.anotarRespuesta(
                 exitosa

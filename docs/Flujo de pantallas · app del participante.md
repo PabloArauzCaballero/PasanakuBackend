@@ -361,6 +361,12 @@ Sirve RF-03, RF-05, RF-06, RF-10, RF-13. CU 20–29, 60, 61, 68–76, 90.
   vigente se **congela** al crear). **Estados:** los cuatro. **Endpoint:** `POST /grupos`.
 
 ### 5.6 · `pasanaku/sorteo` — Sorteo y orden de turnos (RF-10 · [[CU-60 Sortear los turnos]] · [[CU-61 Verificar públicamente el sorteo]])
+> [!warning] **A reemplazar** ([[ADR-059 Orden de cobro por calificación|ADR-059]], 2026-12-02)
+> El sorteo se retiró (410). Esta pantalla pasa a **«Orden de cobro»**: el orden de todos desde
+> `GET /grupos/{grupoId}/detalle` (`integrantes[].turno`), la leyenda «ordenado por calificación»
+> (`ordenDeCobro.criterio`) y la tarjeta **«Mi calificación»** (`ordenDeCobro.miCalificacion`: puntaje congelado y
+> factores; sin historial, «vas al final»). Sin semilla, sin ruleta y sin verificación pública. La adapta la sesión
+> de la app ([[CU-137 Asignar el orden de cobro por calificación]]).
 - **Compone:** organismo `PanelSorteo` (semilla y prueba de verificación; `ListaTurnos` con el
   orden sellado; enlace a la verificación pública en `apps/web`). **Estados:** cargando ·
   vacío (aún no sorteado) · éxito. **Endpoint:** `GET /grupos/{codigo}/sorteo`.

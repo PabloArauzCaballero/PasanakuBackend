@@ -1,14 +1,24 @@
 -- Los controles que rodean a la salida de dinero: cuenta bancaria verificada, desembolso que el banco rechazó, retiro retenido en ventana de enfriamiento, evaluación antifraude, bloqueo por orden de autoridad y una transferencia entre billeteras.
 -- GENERADO desde seeders/dev/12-retiro-y-controles.json — no editar a mano.
 
--- Cuentas de destino verificadas por microdepósito. `ck_cuenta_bancaria_sin_claro` rechaza cualquier fila cuyo enmascarado contenga 9 dígitos seguidos o cuyo hash no mida 64 caracteres. `version_llave` dice con qué versión de la llave maestra se cifró el dato: rotar la llave es cifrar de nuevo y subir el número, no perder el acceso a lo viejo.
+-- Cuentas de destino verificadas por microdepósito (datos de demostración SINTÉTICOS; `verificacion_ref` es una referencia ficticia del verificador, R10-14: sin ella la base no acepta VERIFICADA). `ck_cuenta_bancaria_sin_claro` rechaza cualquier fila cuyo enmascarado contenga 9 dígitos seguidos o cuyo hash no mida 64 caracteres. `version_llave` dice con qué versión de la llave maestra se cifró el dato: rotar la llave es cifrar de nuevo y subir el número, no perder el acceso a lo viejo.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO cuenta_bancaria_beneficiario (usuario_id, tipo_cuenta, entidad_financiera, numero_cuenta_cifrado, hash_numero_cuenta, numero_enmascarado, titular_nombre, titular_documento, moneda, es_principal, estado_verificacion, metodo_verificacion, verificada_en, bloqueada_hasta, version_llave) VALUES
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000001'), 'AHORRO', 'BANCO DEMO S.A.', 'enc:v1:demo-cuenta-01', encode(digest('cuenta-beneficiario-01', 'sha256'), 'hex'), '****4001', 'María Elena Quispe Mamani', '9000001', 'BOB', TRUE, 'VERIFICADA', 'MICRODEPOSITO', now() - interval '40 days', NULL, 1),
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000005'), 'AHORRO', 'BANCO DEMO S.A.', 'enc:v1:demo-cuenta-05', encode(digest('cuenta-beneficiario-05', 'sha256'), 'hex'), '****4005', 'Rosa Condori Apaza', '9000005', 'BOB', TRUE, 'VERIFICADA', 'MICRODEPOSITO', now() - interval '38 days', NULL, 1),
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000002'), 'CORRIENTE', 'BANCO DEMO S.A.', 'enc:v1:demo-cuenta-02', encode(digest('cuenta-beneficiario-02', 'sha256'), 'hex'), '****4002', 'Juan Carlos Rojas Vargas', '9000002', 'BOB', TRUE, 'PENDIENTE', NULL, NULL, NULL, 1)
+    INSERT INTO cuenta_bancaria_beneficiario (usuario_id, tipo_cuenta, entidad_financiera, numero_cuenta_cifrado, hash_numero_cuenta, numero_enmascarado, titular_nombre, titular_documento, moneda, es_principal, estado_verificacion, metodo_verificacion, verificada_en, verificacion_ref, bloqueada_hasta, version_llave) VALUES
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000001'), 'AHORRO', 'BANCO DEMO S.A.', 'enc:v1:demo-cuenta-01', encode(digest('cuenta-beneficiario-01', 'sha256'), 'hex'), '****4001', 'María Elena Quispe Mamani', '9000001', 'BOB', TRUE, 'VERIFICADA', 'MICRODEPOSITO', now() - interval '40 days', 'DEMO-SINTETICO-VERIFICADOR-01', NULL, 1),
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000005'), 'AHORRO', 'BANCO DEMO S.A.', 'enc:v1:demo-cuenta-05', encode(digest('cuenta-beneficiario-05', 'sha256'), 'hex'), '****4005', 'Rosa Condori Apaza', '9000005', 'BOB', TRUE, 'VERIFICADA', 'MICRODEPOSITO', now() - interval '38 days', 'DEMO-SINTETICO-VERIFICADOR-05', NULL, 1),
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000002'), 'CORRIENTE', 'BANCO DEMO S.A.', 'enc:v1:demo-cuenta-02', encode(digest('cuenta-beneficiario-02', 'sha256'), 'hex'), '****4002', 'Juan Carlos Rojas Vargas', '9000002', 'BOB', TRUE, 'PENDIENTE', NULL, NULL, NULL, NULL, 1)
+    ON CONFLICT DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- Réplica en entregas del turno que publica grupos (pacto turnos-asignados v2), con el usuario del titular: sin ella la base no sabe a quién se le paga y R-DES-02 (R10-01) rechaza la orden. El titular sale del participante del grupo, el mismo dato que publicaría grupos. Datos de demostración SINTÉTICOS.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO turno_del_grupo (turno_id, grupo_id, periodo_id, cupo_id, titular_participante_id, titular_usuario_id) VALUES
+      ((SELECT e.turno_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1), (SELECT e.grupo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1), (SELECT e.periodo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1), (SELECT e.cupo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1), (SELECT e.beneficiario_participante_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1), (SELECT p.usuario_id FROM participante p WHERE p.id = (SELECT e.beneficiario_participante_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1)))
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;

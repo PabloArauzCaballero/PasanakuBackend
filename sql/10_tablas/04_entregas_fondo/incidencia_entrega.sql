@@ -19,11 +19,15 @@ CREATE TABLE IF NOT EXISTS entregas.incidencia_entrega (
   abierta_en                         TIMESTAMPTZ DEFAULT now() NOT NULL,
   resuelta_en                        TIMESTAMPTZ,
   CONSTRAINT pk_incidencia_entrega PRIMARY KEY (id),
-  CONSTRAINT ck_incidencia_entrega_tipo CHECK (tipo IN ('BENEFICIARIO_NO_RECIBIO', 'DATOS_BANCARIOS_ERRONEOS', 'DESEMBOLSO_RECHAZADO', 'ENTREGA_DUPLICADA', 'FONDO_INCOMPLETO', 'MONTO_NO_COINCIDE', 'RECLAMO_DE_TERCERO', 'SOSPECHA_FRAUDE')),
+  CONSTRAINT ck_incidencia_entrega_tipo CHECK (tipo IN ('BENEFICIARIO_NO_RECIBIO', 'CUENTA_DESTINO_NO_VERIFICADA', 'DATOS_BANCARIOS_ERRONEOS', 'DESEMBOLSO_RECHAZADO', 'ENTREGA_DUPLICADA', 'FONDO_INCOMPLETO', 'MONTO_NO_COINCIDE', 'RECLAMO_DE_TERCERO', 'SOSPECHA_FRAUDE')),
   CONSTRAINT ck_incidencia_entrega_severidad CHECK (severidad IN ('ALTA', 'BAJA', 'CRITICA', 'MEDIA')),
   CONSTRAINT ck_incidencia_entrega_origen CHECK (origen IN ('PERSONA', 'SISTEMA')),
   CONSTRAINT ck_incidencia_entrega_estado CHECK (estado IN ('ABIERTA', 'CERRADA', 'EN_GESTION', 'ESCALADA', 'RESUELTA'))
 );
+
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE entregas.incidencia_entrega DROP CONSTRAINT IF EXISTS ck_incidencia_entrega_tipo;
+ALTER TABLE entregas.incidencia_entrega ADD CONSTRAINT ck_incidencia_entrega_tipo CHECK (tipo IN ('BENEFICIARIO_NO_RECIBIO', 'CUENTA_DESTINO_NO_VERIFICADA', 'DATOS_BANCARIOS_ERRONEOS', 'DESEMBOLSO_RECHAZADO', 'ENTREGA_DUPLICADA', 'FONDO_INCOMPLETO', 'MONTO_NO_COINCIDE', 'RECLAMO_DE_TERCERO', 'SOSPECHA_FRAUDE'));
 
 COMMENT ON TABLE entregas.incidencia_entrega IS 'Módulo 04 — Entregas de Fondo. Cualquier problema con una entrega, tipificado, con severidad, responsable y SLA.';
 COMMENT ON COLUMN entregas.incidencia_entrega.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';

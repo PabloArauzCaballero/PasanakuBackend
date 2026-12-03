@@ -1,0 +1,15 @@
+$ ./gradlew -q :servicios:entregas:integrationTest --tests '*CU28Rev20*' --tests '*CU28Test*'   (DESPUES de la correccion)
+exit=0
+TEST-bo.aportaya.entregas.CU28Rev20ReversaTrasFondeoTest.xml: tests="1" skipped="0" failures="0" errors="0"
+testcase name="R20-01: tras fondeo y autorizacion, aportes informa faltante 500 (reversa) y CU-28 relee al dueño y no emite la orden"
+TEST-bo.aportaya.entregas.CU28Test.xml: tests="10" skipped="0" failures="0" errors="0"
+testcase name="concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto"
+testcase name="cuadre: la suma de debitos iguala la de creditos, al centavo"
+testcase name="compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado"
+testcase name="Dado un beneficiario con una medida vigente sobre su cuenta · Cuando se emite la orden de desembolso · Entonces se rechaza con ENTREGA_RETENIDA_POR_MEDIDA · Y la entrega sigue AUTORIZADA sin ninguna orden_desembolso"
+testcase name="Dada una entrega autorizada con cuenta destino verificada · Cuando se emite la orden de desembolso · Entonces existe una orden_desembolso con clave_idempotencia · Y un intento_desembolso número 1"
+testcase name="Dada una orden ya emitida · Cuando el trabajo se ejecuta de nuevo con la misma clave · Entonces se devuelve la orden existente y no se crea una segunda"
+testcase name="Dado un proveedor que responde cuenta inexistente · Cuando se procesa la respuesta · Entonces la orden queda RECHAZADA sin programar reintento · Y el saldo vuelve a estar disponible para el beneficiario"
+testcase name="Dada una orden acreditada que no cruza con el extracto bancario · Cuando se intenta cerrar el día · Entonces el cierre no puede marcarse cuadrado"
+testcase name="evento duplicado y fuera de orden: un solo efecto"
+testcase name="reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto"

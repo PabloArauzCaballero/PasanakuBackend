@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/02-grupos-cupos-turnos-y-gobernanza
 modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
-relaciones_fk: 52
+relaciones_fk: 50
 ---
 
 # 02 — Grupos, Cupos, Turnos y Gobernanza · relaciones
 
-Las **52 claves foráneas** que salen de las tablas de este módulo.
+Las **50 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -19,6 +19,9 @@ Las **52 claves foráneas** que salen de las tablas de este módulo.
 | [[aceptacion_reglamento.token_firma_id → token_verificacion]] | [[token_verificacion]] | ↗ 01 | sí |
 | [[acuerdo.grupo_id → grupo]] | [[grupo]] | — | no |
 | [[acuerdo.propuesto_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[calificacion_turno.cupo_id → cupo]] | [[cupo]] | — | no |
+| [[calificacion_turno.grupo_id → grupo]] | [[grupo]] | — | no |
+| [[calificacion_turno.participante_id → participante]] | [[participante]] | — | no |
 | [[configuracion_grupo.grupo_id → grupo]] | [[grupo]] | — | no |
 | [[configuracion_grupo.politica_mora_id → politica_mora]] | [[politica_mora]] | ↗ 03 | sí |
 | [[configuracion_grupo.politica_sancion_id → politica_sancion]] | [[politica_sancion]] | ↗ 08 | sí |
@@ -48,10 +51,6 @@ Las **52 claves foráneas** que salen de las tablas de este módulo.
 | [[solicitud_ingreso.grupo_id → grupo]] | [[grupo]] | — | no |
 | [[solicitud_ingreso.revisada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[solicitud_ingreso.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
-| [[solicitud_permuta.contraparte_id → participante]] | [[participante]] | — | no |
-| [[solicitud_permuta.solicitante_id → participante]] | [[participante]] | — | no |
-| [[solicitud_permuta.turno_destino_id → turno]] | [[turno]] | — | no |
-| [[solicitud_permuta.turno_origen_id → turno]] | [[turno]] | — | no |
 | [[solicitud_retiro.participante_id → participante]] | [[participante]] | — | no |
 | [[solicitud_retiro.plan_regularizacion_id → plan_regularizacion]] | [[plan_regularizacion]] | ↗ 03 | sí |
 | [[sorteo_turnos.ejecutado_por → usuario]] | [[usuario]] | ↗ 01 | no |
@@ -63,6 +62,5 @@ Las **52 claves foráneas** que salen de las tablas de este módulo.
 | [[turno.cupo_id → cupo]] | [[cupo]] | — | no |
 | [[turno.grupo_id → grupo]] | [[grupo]] | — | no |
 | [[turno.periodo_id → periodo]] | [[periodo]] | — | no |
-| [[turno.permutado_con_turno_id → turno]] | [[turno]] | — | sí |
 | [[voto_participante.acuerdo_id → acuerdo]] | [[acuerdo]] | — | no |
 | [[voto_participante.participante_id → participante]] | [[participante]] | — | no |

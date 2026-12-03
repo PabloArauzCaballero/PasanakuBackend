@@ -36,8 +36,9 @@ import org.springframework.transaction.annotation.Transactional;
  *       participante ACTIVO de ESE grupo; si no, se rechaza (el dinero ya se movio en {@code entregas}: se ve, no se oculta).
  * </ul>
  *
- * <p>Solo cambia el titular del cupo y queda el traspaso ({@code motivo=VENTA}, deuda transferida 0: la deuda no viaja con
- * el cupo, R-GRP-11). El turno no se mueve. Los estados de los participantes no se tocan. <b>Pendiente de negocio:</b> que
+ * <p>Cambia el titular del cupo y queda el traspaso ({@code motivo=VENTA}, deuda transferida 0: la deuda no viaja con
+ * el cupo, R-GRP-11). El turno no se mueve: el comprador lo hereda y, si el grupo ya tiene turnos, se republica en
+ * {@code grupos.turnos_asignados} con su titular y una version mayor (P-17.2, como CU-64). Los estados de los participantes no se tocan. <b>Pendiente de negocio:</b> que
  * pasa con las obligaciones futuras ya generadas a nombre del vendedor (hoy se quedan con quien las genero) y si un
  * comprador con otro cupo en el mismo grupo requiere {@code permite_cupos_multiples}.
  */
@@ -120,6 +121,11 @@ public class AplicarCesionDeDerecho {
                         Optional.empty(),
                         reloj.ahora().atOffset(ZoneOffset.UTC));
                 traspasos.reasignarCupo(dsl, cesion.cupoId(), cesion.participanteDestinoId());
+                // P-17.2 (R11H9-03): el comprador hereda el turno del cupo, igual que en CU-64. Si el grupo ya tiene
+                // turnos, se republica el del cupo con el titular nuevo y una version mayor (esta fila de traspaso_cupo
+                // suma), en la MISMA transaccion y por outbox, para que entregas le pague al comprador.
+                PublicacionDeTurnos.emitirDelCupo(
+                        dsl, outbox, cesion.grupoId(), cesion.cupoId(), cesion.correlationId());
                 return registrado;
             });
 

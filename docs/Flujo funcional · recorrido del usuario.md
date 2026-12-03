@@ -144,13 +144,17 @@ dinero. Sin límite vigente a la fecha, la operación se **rechaza**.
 
 ## 5 · Turno y transparencia
 
-### RF-10 · Sortear el turno
-- **Actor:** organizador / sistema. **Disparador:** el grupo llega al momento del sorteo.
-- **Implementa:** [[CU-60 Sortear los turnos]] — sorteo determinista y **verificable**: el
-  orden de cobro queda sellado y cualquiera puede reproducir el resultado
-  ([[CU-61 Verificar públicamente el sorteo]]).
-- **Estado que deja:** orden de turnos fijado y publicado, sin que nadie tenga que “creerle”
-  al organizador.
+### RF-10 · Asignar el orden de cobro por calificación
+- **Actor:** organizador (inicia el grupo) / sistema. **Disparador:** el organizador inicia el grupo
+  (`POST /grupos/{id}/inicio`); la última firma ya no lo conforma sola.
+- **Implementa:** [[CU-137 Asignar el orden de cobro por calificación]] ([[ADR-059 Orden de cobro por calificación|ADR-059]],
+  2026-12-02) — en la misma transacción del inicio, el orden sale de la calificación interna de cada integrante:
+  **mejor puntaje cobra primero**, quien no tiene historial va al final, empates por fecha de ingreso. El organizador
+  no tiene lugar especial. Queda una foto inmutable de la calificación usada.
+- **Estado que deja:** orden de turnos fijado e **inamovible** (sin permutas ni subastas). Cada integrante ve el
+  orden de todos y que el criterio fue la calificación, y **solo su** puntaje con los factores que lo explican.
+- **Antes (retirado):** sorteo verificable ([[CU-60 Sortear los turnos]], 410). Los grupos ya sorteados conservan
+  su orden y su verificación ([[CU-61 Verificar públicamente el sorteo]], deprecado).
 
 ---
 

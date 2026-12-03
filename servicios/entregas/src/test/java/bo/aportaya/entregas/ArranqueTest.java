@@ -41,6 +41,8 @@ class ArranqueTest {
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
+        // R10-20: sin omision en el application.yml; la prueba declara el corte como lo haria el entorno.
+        registro.add("ENTREGAS_STEP_UP_EXIGIDO_DESDE", () -> "2026-12-15T00:00:00Z");
         registro.add("ENTREGAS_LLAVE_CIFRADO_CUENTAS", () -> "llave-de-cifrado-de-prueba");
     }
 

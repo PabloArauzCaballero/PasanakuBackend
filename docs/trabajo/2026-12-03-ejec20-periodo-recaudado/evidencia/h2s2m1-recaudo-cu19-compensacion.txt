@@ -1,0 +1,10 @@
+$ ./gradlew -q :servicios:aportes:integrationTest --tests '*CU19RecaudoTrasReembolso*' --tests '*CU21RecaudoTrasCompensacion*'
+exit=0
+TEST-bo.aportaya.aportes.CU19RecaudoTrasReembolsoTest.xml: tests="1" skipped="0" failures="0" errors="0"
+testcase name="Dado un período recaudado completo con un pago de Bs 500 · Cuando se ejecuta un reembolso aprobado de ese pago · Entonces el recaudo que consulta entregas vuelve a informar faltante de Bs 500"
+TEST-bo.aportaya.aportes.CU21RecaudoTrasCompensacionTest.xml: tests="1" skipped="0" failures="0" errors="0"
+testcase name="Dado un período recaudado completo con un aporte de Bs 500 pagado con saldo · Cuando nucleo-financiero avisa que no lo pudo aplicar y se compensa · Entonces el recaudo que consulta entregas vuelve a informar faltante de Bs 500"
+
+$ python3 scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo.
+exit=0

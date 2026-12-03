@@ -9510,7 +9510,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, VERIFICADA, RECHAZADA",
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, VERIFICADA, RECHAZADA, EN_REVISION",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -9577,9 +9577,9 @@
     "ruta": "/cuentas-bancarias/{cuentaId}/verificacion",
     "operationId": "verificarCuentaDestino",
     "modulo": "src",
-    "cu": null,
-    "proposito": "Verificar la titularidad de la cuenta",
-    "explicacionNegocio": "Verificada no es utilizable: empieza la ventana de enfriamiento y su fin se GUARDA. Si alguien toma una cuenta ajena, lo primero que hace es cambiar el destino y retirar; la ventana le da al titular real el tiempo de enterarse.",
+    "cu": "CU-18",
+    "proposito": "Pedir la verificacion de la titularidad de la cuenta",
+    "explicacionNegocio": "CAMBIO DE SEMANTICA (2.5.0, R10-02 de REV-10): el titular PIDE la verificacion por uno de los metodos de CU-18 y la cuenta SIGUE `PENDIENTE`. Una autodeclaracion nunca verifica (regla 91.3.3): `VERIFICADA` la deja solo el verificador de titularidad (proveedor, micro-deposito informado o comprobante revisado por soporte), que todavia no existe (F3.L2.M03, DECISION_REQUIRED). Hasta entonces la cuenta no recibe desembolsos. Antes de 2.5.0 esta operacion dejaba la cuenta VERIFICADA con cualquier texto: era el habilitante del desvio de R10-01. Verificada no es utilizable de inmediato: empieza la ventana de enfriamiento y su fin se GUARDA.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -9603,7 +9603,7 @@
           "nombre": "metodo",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 20",
+          "validacion": "@NotNull / Requerido; Valores: MICRODEPOSITO, CONSULTA_PROVEEDOR, COMPROBANTE",
           "descripcion": "Campo metodo de la operación"
         }
       ]
@@ -9642,7 +9642,7 @@
       ]
     },
     "payloadEjemplo": {
-      "metodo": "Ejemplo de texto"
+      "metodo": "MICRODEPOSITO"
     },
     "payloadRespuesta": {
       "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -9651,9 +9651,147 @@
       "esNueva": true
     },
     "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recarga de billetera, custodia y desembolso de retiro bancario",
+      "paso": "Paso operativo `verificarCuentaDestino`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-18-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-verificarCuentaPorOperador",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/cuentas-bancarias/{cuentaId}/verificacion-operador",
+    "operationId": "verificarCuentaPorOperador",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Un operador de backoffice decide la titularidad de una cuenta destino",
+    "explicacionNegocio": "Decision de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un OPERADOR de backoffice (sesion BACKOFFICE, permiso VERIFICACION_RESOLVER) que NO es su titular (R-DES-08, tambien en la base), con segundo factor (`evidenciaMfa`: JWT step-up v2, acto VERIFICAR_CUENTA_DESTINO, `recurso` = la cuenta, SIN monto ni moneda; obligatorio, sin convivencia) y `Idempotency-Key`. Solo se decide una cuenta PENDIENTE, una sola vez: VERIFICADA (con `verificacion_ref` = la decision y el fin del enfriamiento guardado: no recibe un desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA. P-25b (2.9.0): una RECHAZADA cuyo titular pidio revision (EN_REVISION) la decide de nuevo un SEGUNDO operador, distinto del que rechazo (403 AP-CU18-15) y del titular, con el mismo acto step-up; la decision nueva es otra fila con la anterior intacta, y dos revisiones a la vez dejan una sola (409 AP-CU18-12 al otro). Deja una fila append-only de la decision, una en la bitacora y el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento del MISMO operador con la misma clave y la misma decision devuelve la decision guardada (200, esNueva=false) sin pedir otra evidencia, tambien si llega mientras el primero se procesa (R10-29); con otro operador u otra decision, 409 AP-CU18-16 (R10-30).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaVerificacionOperador",
+      "campos": [
+        {
+          "nombre": "decision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: VERIFICADA, RECHAZADA",
+          "descripcion": "Campo decision de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Que se reviso para decidir. Sin el numero de la cuenta ni datos del titular."
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "JWT step-up v2 del operador (acto VERIFICAR_CUENTA_DESTINO, recurso = cuentaId, sin monto)"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaVerificacionOperador",
+      "campos": [
+        {
+          "nombre": "cuentaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaId de la operación"
+        },
+        {
+          "nombre": "verificacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "la decision guardada; es la verificacion_ref de la cuenta"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: VERIFICADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "disponibleDesde",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "fin del enfriamiento (solo VERIFICADA); antes no recibe un desembolso"
+        },
+        {
+          "nombre": "esNueva",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo esNueva de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "decision": "VERIFICADA",
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "VERIFICADA",
+      "disponibleDesde": "2026-10-20T14:30:00Z",
+      "esNueva": true
+    },
+    "flujo": {
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `verificarCuentaDestino`",
+      "paso": "Paso operativo `verificarCuentaPorOperador`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [
@@ -9847,6 +9985,145 @@
         {
           "codigo": "EXITO",
           "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarEntregas",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/entregas",
+    "operationId": "listarEntregas",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Bandeja de entregas del backoffice, por vencer primero",
+    "explicacionNegocio": "`bandeja=POR_AUTORIZAR` son las PROGRAMADA y LISTA_PARA_ENTREGA; `bandeja=POR_EMITIR` las AUTORIZADA sin orden viva. Sin `bandeja`, `estados` filtra por estado (lista blanca); sin ninguno, todas. `bandeja` y `estados` no van juntos. Orden determinista (fechaProgramada, entregaId) ascendente; cursor `despuesDeFecha` + `despuesDeId` (juntos o ninguno). Respuesta minima: identificadores e importes, sin cuenta ni datos personales. Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarEntregas",
+      "campos": [
+        {
+          "nombre": "bandeja",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro bandeja"
+        },
+        {
+          "nombre": "estados",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro estados"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDeFecha",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeFecha"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeEntregas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoFecha",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoFecha de la operación"
+        },
+        {
+          "nombre": "proximoId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoId de la operación"
+        },
+        {
+          "nombre": "omitidasSinTitular",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "2.5.0 (R10-06): del mismo filtro, cuantas entregas NO se muestran porque todavia no se sabe a quien pertenece su cobro y la lectura no se podria registrar (regla 90.2.7). Se dice cuantas, no cuales."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "bandeja": "1",
+      "estados": "1",
+      "limite": "1",
+      "despuesDeFecha": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoFecha": "2026-10-20",
+      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "omitidasSinTitular": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarEntregas`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
           "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },
@@ -10083,6 +10360,394 @@
     }
   },
   {
+    "id": "src-consultarMiCobro",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/entregas/mi-cobro",
+    "operationId": "consultarMiCobro",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Mi turno, mi cuenta destino y mi entrega en un grupo",
+    "explicacionNegocio": "Solo lo de QUIEN CONSULTA: el beneficiario sale del token, nunca de un parametro; la participacion en el grupo la confirma `grupos` (`GET /grupos/participaciones`, con el token de quien consulta). Sin datos de otros integrantes. Respuesta minima (90.1.8): la cuenta solo enmascarada, sin titular ni documento. Importes como cadena decimal con su moneda. «No tengo entrega todavia» es 200 con `entrega` nula, no 404. La lectura queda en `comun.registro_acceso_datos` (90.2.7). Exige BILLETERA_OPERAR.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarMiCobro",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "MiCobro",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "turnoId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo turnoId de la operación"
+        },
+        {
+          "nombre": "turnoNumero",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "siempre nulo en 2.4.0 (la copia de turnos de entregas no guarda el numero; lo publica grupos)"
+        },
+        {
+          "nombre": "cuentaDestino",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cuentaDestino de la operación"
+        },
+        {
+          "nombre": "entrega",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo entrega de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "turnoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "turnoNumero": "valor",
+      "cuentaDestino": "valor",
+      "entrega": "valor"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarMiCobro`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarEntrega",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/entregas/{entregaId}",
+    "operationId": "consultarEntrega",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Una entrega, con lo necesario para autorizarla o emitir su orden",
+    "explicacionNegocio": "Beneficiario, grupo, turno, bolsa bruta, deducciones linea por linea, neto, moneda, el fondeo del pozo (quien y cuando), quien autorizo y la orden viva. `puedoAutorizar` y `puedoEmitir` son una ayuda para no ofrecer un boton muerto: el servidor vuelve a decidir al autorizar o emitir. Sin cuenta destino ni datos personales (respuesta minima). Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER. 2.5.0 (R10-06): cada lectura queda en `comun.registro_acceso_datos` con quien lee y a quien pertenece el cobro; si eso no se sabe todavia, 503 AP-CU22-20 y no se muestra.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarEntrega",
+      "campos": [
+        {
+          "nombre": "entregaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro entregaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VistaDeEntrega",
+      "campos": [
+        {
+          "nombre": "entregaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo entregaId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeEntrega",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ANULADA, AUTORIZADA, BLOQUEADA_POR_FONDO_INCOMPLETO, BLOQUEADA_POR_VALIDACION",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "periodoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoId de la operación"
+        },
+        {
+          "nombre": "turnoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo turnoId de la operación"
+        },
+        {
+          "nombre": "cupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cupoId de la operación"
+        },
+        {
+          "nombre": "beneficiarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "participante beneficiario (grupos)"
+        },
+        {
+          "nombre": "fechaProgramada",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fechaProgramada de la operación"
+        },
+        {
+          "nombre": "metodoDesembolso",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo metodoDesembolso de la operación"
+        },
+        {
+          "nombre": "bruto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bruto de la operación"
+        },
+        {
+          "nombre": "deducciones",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "linea por linea; vacia cuando no hay deducciones (el neto es el pozo)"
+        },
+        {
+          "nombre": "totalDeducciones",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo totalDeducciones de la operación"
+        },
+        {
+          "nombre": "neto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo neto de la operación"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "fondeo",
+          "tipo": "FondeoDeLaEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fondeo de la operación"
+        },
+        {
+          "nombre": "autorizadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo autorizadaPor de la operación"
+        },
+        {
+          "nombre": "autorizadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo autorizadaEn de la operación"
+        },
+        {
+          "nombre": "ejecutadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "quien emitio la orden de desembolso"
+        },
+        {
+          "nombre": "ordenViva",
+          "tipo": "OrdenVivaDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ordenViva de la operación"
+        },
+        {
+          "nombre": "puedoAutorizar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puedoAutorizar de la operación"
+        },
+        {
+          "nombre": "puedoEmitir",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puedoEmitir de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "entregaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "entregaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "ANULADA",
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "turnoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "beneficiarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "fechaProgramada": "2026-10-20",
+      "metodoDesembolso": "Ejemplo de texto",
+      "bruto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "deducciones": [
+        {}
+      ],
+      "totalDeducciones": {
+        "monto": {},
+        "moneda": {}
+      },
+      "neto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "moneda": "BOB",
+      "fondeo": {
+        "estado": {},
+        "pozo": {},
+        "confirmado": {},
+        "cubiertoMutual": {},
+        "cubiertoEmpresa": {},
+        "pendiente": {},
+        "fondeadaPor": {},
+        "fondeadaEn": {}
+      },
+      "autorizadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "autorizadaEn": "2026-10-20T14:30:00Z",
+      "ejecutadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ordenViva": {
+        "ordenId": {},
+        "estado": {},
+        "monto": {},
+        "creadaEn": {}
+      },
+      "puedoAutorizar": true,
+      "puedoEmitir": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarEntrega`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-autorizarEntrega",
     "servicio": "src",
     "metodo": "POST",
@@ -10091,7 +10756,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Autorizar la entrega",
-    "explicacionNegocio": "Una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la entrega» es como se entrega mal.",
+    "explicacionNegocio": "Una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la entrega» es como se entrega mal. Exige ENTREGA_AUTORIZAR y, desde 2.3.0, la evidencia step-up de quien autoriza (`evidenciaMfa`, ver la convivencia en la descripcion del contrato).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -10109,14 +10774,14 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "Parametros_autorizarEntrega",
+      "nombre": "EntradaAutorizacionEntrega",
       "campos": [
         {
-          "nombre": "entregaId",
+          "nombre": "evidenciaMfa",
           "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro entregaId"
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "JWT de step-up de quien autoriza (identidad, proposito ADMIN), de un solo uso. Opcional durante la convivencia; obligatorio desde `aportaya.step-up.operadores.exigido-desde`."
         }
       ]
     },
@@ -10147,7 +10812,7 @@
       ]
     },
     "payloadEjemplo": {
-      "entregaId": "ejemplo-uuid"
+      "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "entregaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -10432,7 +11097,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Emitir la orden de desembolso",
-    "explicacionNegocio": "Una orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar (R-DES-02). Dos ordenes de la misma entrega es pagar dos veces, y no se descubre hasta que alguien concilia el extracto.",
+    "explicacionNegocio": "Una orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar (R-DES-02). Dos ordenes de la misma entrega es pagar dos veces, y no se descubre hasta que alguien concilia el extracto. Quien autorizo la entrega no emite su orden (R-SEG-04, AP-CU22-04). El saldo retenido lo decide el servidor desde el fondeo del pozo (2.3.0). Exige ENTREGA_EJECUTAR y, desde 2.3.0, la evidencia step-up de quien emite (`evidenciaMfa`).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -10483,9 +11148,16 @@
         {
           "nombre": "saldoRetenido",
           "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "sin el saldo retenido, desembolsar seria pagar con plata que todavia puede gastarse en otra cosa"
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "IGNORADO desde 2.3.0 (R2): el servidor decide si el saldo esta retenido desde el fondeo del pozo de la entrega; afirmarlo desde el cliente no cambia nada. Se acepta hasta la contraccion para no romper clientes que todavia lo mandan."
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "JWT de step-up de quien emite (identidad, proposito ADMIN), de un solo uso. Opcional durante la convivencia; obligatorio desde `aportaya.step-up.operadores.exigido-desde`."
         }
       ]
     },
@@ -10534,7 +11206,8 @@
       "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "cuentaDestinoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "glosa": "Ejemplo de texto",
-      "saldoRetenido": true
+      "saldoRetenido": true,
+      "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -10547,6 +11220,228 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `emitirOrdenDesembolso`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarEstadoDeLasFirmas",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/desembolsos/estado-de-las-firmas",
+    "operationId": "consultarEstadoDeLasFirmas",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Si hoy se puede autorizar y emitir, y por que no",
+    "explicacionNegocio": "Para que el portal muestre un estado honesto en vez de una caida sin aviso (R10-16): desde cuando el segundo factor es obligatorio (`aportaya.step-up.operadores.exigido-desde`, configuracion que decide Pablo, P-18), si la convivencia sigue, que evidencia se exige (la v2, atada al acto, la entrega y el neto), cuantas entregas vivas no se pueden pagar ni mostrar porque grupos todavia no confirmo a su titular, y si existe el verificador de titularidad de cuentas (hoy no: P-25). Solo cifras y fechas, sin datos de personas. Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "EstadoDeLasFirmas",
+      "campos": [
+        {
+          "nombre": "stepUpExigidoDesde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Desde cuando el segundo factor es obligatorio"
+        },
+        {
+          "nombre": "convivenciaVigente",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Si todavia se acepta firmar sin evidencia"
+        },
+        {
+          "nombre": "evidenciaExigida",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: STEP_UP_V2",
+          "descripcion": "La evidencia que se valida (aud aportaya-entregas, acto, recurso y monto); identidad todavia emite v1"
+        },
+        {
+          "nombre": "entregasSinTitularConfirmado",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Entregas vivas que no se pagan ni se muestran hasta que grupos publique el usuario del titular"
+        },
+        {
+          "nombre": "verificadorDeCuentas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Si existe un verificador de titularidad; sin el ninguna cuenta queda VERIFICADA (P-25)"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "stepUpExigidoDesde": "2026-10-20T14:30:00Z",
+      "convivenciaVigente": true,
+      "evidenciaExigida": "STEP_UP_V2",
+      "entregasSinTitularConfirmado": 0,
+      "verificadorDeCuentas": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarEstadoDeLasFirmas`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-anularOrdenDesembolso",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/desembolsos/{ordenId}/anulacion",
+    "operationId": "anularOrdenDesembolso",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Anular una orden RETENIDA para que la entrega admita otra",
+    "explicacionNegocio": "Una orden queda RETENIDA cuando su cuenta destino dejo de estar apta (no verificada, sin referencia del verificador, en enfriamiento o de otro titular) con la orden en vuelo: no se acredita ni se reintenta, y traba la entrega (una orden viva por entrega, R-DES-01). Anularla la pasa a CANCELADA y libera la entrega. Acto de OPERADOR con ENTREGA_EJECUTAR, segundo factor (`evidenciaMfa`, acto ANULAR_DESEMBOLSO, atado a la ORDEN —2.8.0, REV-13 B6: `recurso` = `ordenId`; antes, la entrega— y al monto de la orden; opcional durante la convivencia de `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien en la base). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla habilitaria un segundo pago; se resuelve por la incidencia. 2.7.0 (R10-23): si la orden LLEGO al proveedor (intento PENDIENTE o TIMEOUT) se le pide la cancelacion; sin su confirmacion la orden queda ANULACION_PENDIENTE (202) y la entrega no admite otra orden, y si la rechaza sigue RETENIDA (409 AP-CU28-21). Idempotente: repetir la anulacion de la misma persona devuelve la orden anulada (200, esNueva=false) o vuelve a preguntarle al proveedor si sigue pendiente. No genera asiento: el de un desembolso solo viaja al acreditarse.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAnulacionDesembolso",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Por que se anula (queda en la orden y resuelve la incidencia). Sin datos de la cuenta."
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "JWT step-up v2 de quien anula (acto ANULAR_DESEMBOLSO, recurso = el ordenId desde 2.8.0)"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAnulacionDesembolso",
+      "campos": [
+        {
+          "nombre": "ordenId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenId de la operación"
+        },
+        {
+          "nombre": "entregaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo entregaId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CANCELADA, ANULACION_PENDIENTE",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "esNueva",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo esNueva de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "entregaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "CANCELADA",
+      "esNueva": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `anularOrdenDesembolso`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [
@@ -10649,6 +11544,13 @@
           "requerido": false,
           "validacion": "Máx: 255",
           "descripcion": "Campo mensajeProveedor de la operación"
+        },
+        {
+          "nombre": "montoAcreditado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "lo que el proveedor dice haber pagado (2.10.0, R10-37). Si viene y no es el monto de la orden, no se acredita: la orden queda RETENIDA con incidencia MONTO_NO_COINCIDE"
         }
       ]
     },
@@ -10697,7 +11599,8 @@
       "exitoso": true,
       "referenciaProveedor": "valor",
       "codigoError": "valor",
-      "mensajeProveedor": "valor"
+      "mensajeProveedor": "valor",
+      "montoAcreditado": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -10749,7 +11652,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Fondear el pozo completo del turno",
-    "explicacionNegocio": "Recibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores: el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente, y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La empresa no cubre nada (F2.L2.M01): `cubiertoEmpresa` responde siempre cero. Reintentar con la misma clave completa el mismo fondeo; nunca crea otra entrega.",
+    "explicacionNegocio": "Recibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores: el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente, y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La empresa no cubre nada (F2.L2.M01): `cubiertoEmpresa` responde siempre cero. Desde 2.4.0 (R4-17) repetir este pedido sobre un turno ya fondeado DEVUELVE el fondeo guardado (200, esNuevo=false) y NO reescribe nada; completar un fondeo con faltante es `refondearPozo`.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -10927,6 +11830,183 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `fondearPozo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-refondearPozo",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/entregas/{entregaId}/refondeo",
+    "operationId": "refondearPozo",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Volver a medir el pozo de una entrega con faltante",
+    "explicacionNegocio": "Escritura EXPLICITA, separada de la lectura (`consultarEntrega` lee el fondeo sin efectos). Vuelve a preguntarle a `aportes` y, si el fondeo tenia faltante, lo completa (la entrega se destraba con su fila de historial) o actualiza las cifras si sigue faltando. Sobre un fondeo ya completo devuelve el guardado sin cambiarlo. Sobre una entrega AUTORIZADA o mas alla responde AP-CU22-17: el monto ya firmado no se rehace. Deja el evento `entregas.pozo_refondeado` con las cifras de antes y despues y quien lo pidio. Idempotente por estado: repetirlo con o sin la misma clave no escribe dos veces. Exige ENTREGA_EJECUTAR.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_refondearPozo",
+      "campos": [
+        {
+          "nombre": "entregaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro entregaId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaFondeoDelPozo",
+      "campos": [
+        {
+          "nombre": "entregaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo entregaId de la operación"
+        },
+        {
+          "nombre": "fondeoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fondeoId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: FONDEADO, CON_PENDIENTE",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pozo",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pozo de la operación"
+        },
+        {
+          "nombre": "confirmado",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo confirmado de la operación"
+        },
+        {
+          "nombre": "cubiertoMutual",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cubiertoMutual de la operación"
+        },
+        {
+          "nombre": "cubiertoEmpresa",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cubiertoEmpresa de la operación"
+        },
+        {
+          "nombre": "pendiente",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pendiente de la operación"
+        },
+        {
+          "nombre": "esNuevo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo esNuevo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "entregaId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "entregaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "fondeoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "FONDEADO",
+      "pozo": {
+        "monto": {},
+        "moneda": {}
+      },
+      "confirmado": {
+        "monto": {},
+        "moneda": {}
+      },
+      "cubiertoMutual": {
+        "monto": {},
+        "moneda": {}
+      },
+      "cubiertoEmpresa": {
+        "monto": {},
+        "moneda": {}
+      },
+      "pendiente": {
+        "monto": {},
+        "moneda": {}
+      },
+      "esNuevo": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `refondearPozo`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [
@@ -19529,9 +20609,9 @@
     "ruta": "/grupos/{grupoId}/inicio",
     "operationId": "iniciarGrupo",
     "modulo": "src",
-    "cu": null,
+    "cu": "CU-137",
     "proposito": "El organizador inicia el grupo con al menos el 75 % de los cupos ocupados",
-    "explicacionNegocio": "Transicion ABIERTO_A_INSCRIPCION → CONFORMADO pedida por quien organiza el grupo, con su renglon en el historial de estados. Se puede iniciar con ceil(0,75 × cuposTotales) cupos OCUPADO (reglamento firmado) o mas; antes responde 422 `AP-CU69-16` con el conteo. La precondicion va en la escritura: el UPDATE exige el estado ABIERTO_A_INSCRIPCION y el conteo, asi dos inicios a la vez no achican dos veces.\nAl iniciar, el grupo SE ACHICA: los cupos LIBRE dejan de existir para el ciclo y `cuposTotales` y `numPeriodos` pasan a ser los ocupados (nunca menos de 3). Desde ese momento no entra nadie mas por ningun camino (`AP-CU69-17`). Con cupos RESERVADO (alguien aceptado que todavia no firmo) no se inicia (`AP-CU69-19`): achicar le quitaria el lugar a quien ya fue aceptado.\nReglamento al achicar (decision del dueño 2026-10-30): en la misma transaccion se publica una version NUEVA del reglamento (`version` + 1 en `reglamento_grupo`, con su hash) con los numeros reales del grupo achicado. Nadie la tiene aceptada al nacer: cada integrante la acepta con `POST /grupos/{grupoId}/reglamento/firma` antes del sorteo, y el detalle le dice a cada uno si le falta (`reglamentoPendienteDeAceptar`).\nIdempotente por clave: repetir con la misma `Idempotency-Key` devuelve el resultado original; una clave nueva sobre un grupo ya iniciado responde `AP-CU69-17`.",
+    "explicacionNegocio": "Transicion ABIERTO_A_INSCRIPCION → CONFORMADO pedida por quien organiza el grupo, con su renglon en el historial de estados. Se puede iniciar con ceil(0,75 × cuposTotales) cupos OCUPADO (reglamento firmado) o mas; antes responde 422 `AP-CU69-16` con el conteo. La precondicion va en la escritura: el UPDATE exige el estado ABIERTO_A_INSCRIPCION y el conteo, asi dos inicios a la vez no achican dos veces.\nAl iniciar, el grupo SE ACHICA: los cupos LIBRE dejan de existir para el ciclo y `cuposTotales` y `numPeriodos` pasan a ser los ocupados (nunca menos de 3). Desde ese momento no entra nadie mas por ningun camino (`AP-CU69-17`). Con cupos RESERVADO (alguien aceptado que todavia no firmo) no se inicia (`AP-CU69-19`): achicar le quitaria el lugar a quien ya fue aceptado.\nReglamento al achicar (decision del dueño 2026-10-30): en la misma transaccion se publica una version NUEVA del reglamento (`version` + 1 en `reglamento_grupo`, con su hash) con los numeros reales del grupo achicado. Nadie la tiene aceptada al nacer: cada integrante la acepta con `POST /grupos/{grupoId}/reglamento/firma`, y el detalle le dice a cada uno si le falta (`reglamentoPendienteDeAceptar`).\nOrden de cobro por la calificacion (CU-137, ADR-059, 2026-12-02): en la MISMA transaccion se crean los turnos ordenados por el puntaje interno de reputacion de cada ocupante (mejor puntaje cobra primero; sin historial al final; empate por fecha de ingreso al grupo y despues por numero de cupo), con `criterio_asignacion = REPUTACION` y una foto inmutable de la calificacion usada. El organizador no tiene posicion especial. El sorteo ya no existe y el orden es inamovible. Las calificaciones se le piden a `transparencia` antes de abrir la transaccion (1 s de conexion, 3 s de lectura, circuit breaker); si no contesta, 422 `AP-CU137-01` y el grupo queda exactamente como estaba, para reintentar con la misma clave. Ninguna respuesta ni evento lleva puntajes.\nEs el UNICO paso a CONFORMADO: la ultima firma con todos los cupos ocupados ya no conforma el grupo; queda ABIERTO_A_INSCRIPCION con `puedoIniciar` y lo inicia quien organiza.\nIdempotente por clave: repetir con la misma `Idempotency-Key` devuelve el resultado original; una clave nueva sobre un grupo ya iniciado responde `AP-CU69-17`.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -19624,249 +20704,7 @@
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },
         {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-comprometerSorteo",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/grupos/{grupoId}/sorteo",
-    "operationId": "comprometerSorteo",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Publicar el compromiso del sorteo",
-    "explicacionNegocio": "Publica SOLO el hash de la semilla. Sin esa separacion, quien ejecuta el sorteo podria probar semillas hasta que salga el orden que le conviene: el compromiso es lo que convierte «confia en nosotros» en «verificalo vos».",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "MEDIO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": true,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaCompromiso",
-      "campos": [
-        {
-          "nombre": "entropias",
-          "tipo": "array",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Lo que aportan los participantes al azar del sorteo. Cuantas mas manos distintas, menos posible es que una sola elija el resultado."
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "CompromisoDeSorteo",
-      "campos": [
-        {
-          "nombre": "sorteoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo sorteoId de la operación"
-        },
-        {
-          "nombre": "hashSemilla",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 64",
-          "descripcion": "Campo hashSemilla de la operación"
-        },
-        {
-          "nombre": "algoritmo",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: FISHER_YATES_SHA256",
-          "descripcion": "Campo algoritmo de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "entropias": [
-        "Ejemplo de texto"
-      ]
-    },
-    "payloadRespuesta": {
-      "sorteoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "hashSemilla": "Ejemplo de texto",
-      "algoritmo": "FISHER_YATES_SHA256"
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `comprometerSorteo`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-revelarSorteo",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/grupos/{grupoId}/sorteo/revelacion",
-    "operationId": "revelarSorteo",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Revelar la semilla y crear los turnos",
-    "explicacionNegocio": "Verifica que SHA256(semilla || entropias || snapshot) sea el hash publicado y recien entonces crea los turnos, todo en una transaccion: o hay turnos completos o no hay ninguno. Hay UN solo resultado vigente: revelar de nuevo devuelve el original y no sortea otra vez. Si el plantel o el calendario cambiaron desde el compromiso no se sortea sobre otra cosa (AP-CU60-06). Exige ser administrador del grupo de la ruta.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "MEDIO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": true,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaRevelacion",
-      "campos": [
-        {
-          "nombre": "sorteoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo sorteoId de la operación"
-        },
-        {
-          "nombre": "semilla",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Obsoleta: ya no se usa y se ignora: la semilla queda sellada en el servidor junto con el snapshot del plantel, el calendario y las reglas, y se publica al revelar. Ningun cliente la conoce, asi que nadie puede probar semillas hasta que salga el orden que le conviene."
-        },
-        {
-          "nombre": "entropias",
-          "tipo": "array",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo entropias de la operación"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "RevelacionDeSorteo",
-      "campos": [
-        {
-          "nombre": "sorteoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo sorteoId de la operación"
-        },
-        {
-          "nombre": "verificado",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo verificado de la operación"
-        },
-        {
-          "nombre": "semilla",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo semilla de la operación"
-        },
-        {
-          "nombre": "cuposEnOrden",
-          "tipo": "array",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo cuposEnOrden de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "sorteoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "semilla": "Ejemplo de texto",
-      "entropias": [
-        "Ejemplo de texto"
-      ]
-    },
-    "payloadRespuesta": {
-      "sorteoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "verificado": true,
-      "semilla": "Ejemplo de texto",
-      "cuposEnOrden": [
-        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-      ]
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `revelarSorteo`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
+          "codigo": "AP-CU-137-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."
@@ -20031,7 +20869,7 @@
           "nombre": "tipo",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: CONDONACION, EXPULSION, PERMUTA, TRASPASO_CUPO",
+          "validacion": "@NotNull / Requerido; Valores: CONDONACION, EXPULSION, TRASPASO_CUPO, CAMBIO_REGLAMENTO",
           "descripcion": "Campo tipo de la operación"
         },
         {
@@ -20228,128 +21066,6 @@
     }
   },
   {
-    "id": "src-solicitarPermuta",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/turnos/permutas",
-    "operationId": "solicitarPermuta",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Solicitar la permuta de dos turnos",
-    "explicacionNegocio": "Sin aceptacion de la contraparte no hay nada: la solicitud nace PENDIENTE. Si alguna parte tiene deuda no se permuta — adelantar el cobro de un moroso lo paga el grupo entero.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "MEDIO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": true,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaPermuta",
-      "campos": [
-        {
-          "nombre": "turnoOrigenId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo turnoOrigenId de la operación"
-        },
-        {
-          "nombre": "turnoDestinoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo turnoDestinoId de la operación"
-        },
-        {
-          "nombre": "contraparteId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo contraparteId de la operación"
-        },
-        {
-          "nombre": "motivo",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 300",
-          "descripcion": "Campo motivo de la operación"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaPermuta",
-      "campos": [
-        {
-          "nombre": "solicitudId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo solicitudId de la operación"
-        },
-        {
-          "nombre": "estado",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, ACEPTADA, RECHAZADA, EJECUTADA",
-          "descripcion": "Campo estado de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "turnoOrigenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "turnoDestinoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "contraparteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "motivo": "Ejemplo de texto"
-    },
-    "payloadRespuesta": {
-      "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estado": "PENDIENTE"
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `solicitarPermuta`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
     "id": "src-solicitarRetiro",
     "servicio": "src",
     "metodo": "POST",
@@ -20472,7 +21188,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Traspasar un cupo a otro participante",
-    "explicacionNegocio": "Lo ejecuta quien tiene el cupo, con la votacion del grupo APROBADA sobre ese cupo (acuerdo TRASPASO_CUPO con referenciaAfectadaId = cupoId; siempre se exige, decision 2026-10-30). El acuerdo se usa una sola vez.\nEl TURNO no se toca: la posicion en el calendario es del cupo, no de la persona. Si se moviera, traspasar seria una forma de adelantar el propio turno y el sorteo dejaria de significar nada.\nY la deuda no viaja con el cupo: las obligaciones vencidas se quedan con quien las genero. Sin eso, un cupo seria una forma de venderle a alguien la deuda de otro.",
+    "explicacionNegocio": "Lo ejecuta quien tiene el cupo, con la votacion del grupo APROBADA sobre ese cupo (acuerdo TRASPASO_CUPO con referenciaAfectadaId = cupoId; siempre se exige, decision 2026-10-30). El acuerdo se usa una sola vez.\nEl TURNO no se toca: la posicion en el calendario es del cupo, no de la persona. Si se moviera, traspasar seria una forma de adelantar el propio turno y el orden por calificacion dejaria de significar nada.\nY la deuda no viaja con el cupo: las obligaciones vencidas se quedan con quien las genero. Sin eso, un cupo seria una forma de venderle a alguien la deuda de otro.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -20539,363 +21255,6 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `traspasarCupo`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-consultarSubastabilidadDelCupo",
-    "servicio": "src",
-    "metodo": "GET",
-    "ruta": "/grupos/{grupoId}/cupos/{cupoId}/subastabilidad",
-    "operationId": "consultarSubastabilidadDelCupo",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Si quien llama puede poner su cupo en subasta, y lo que entregas necesita saber",
-    "explicacionNegocio": "Lo pregunta `entregas` ANTES de abrir una subasta, con el token de quien subasta. Solo contesta al titular del cupo (AP-CU64-06 a cualquier otro). `subastable` es falso con su `motivo` cuando el cupo no esta OCUPADO, su turno ya se cobro o el titular tiene deuda vencida: la deuda no viaja con el cupo (R-GRP-11).",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "BAJO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [],
-    "dtoEntrada": {
-      "nombre": "Parametros_consultarSubastabilidadDelCupo",
-      "campos": [
-        {
-          "nombre": "grupoId",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro grupoId"
-        },
-        {
-          "nombre": "cupoId",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro cupoId"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SubastabilidadDelCupo",
-      "campos": [
-        {
-          "nombre": "grupoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo grupoId de la operación"
-        },
-        {
-          "nombre": "nombreDelGrupo",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 120",
-          "descripcion": "Campo nombreDelGrupo de la operación"
-        },
-        {
-          "nombre": "periodicidad",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 15",
-          "descripcion": "Campo periodicidad de la operación"
-        },
-        {
-          "nombre": "cupoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo cupoId de la operación"
-        },
-        {
-          "nombre": "participanteId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo participanteId de la operación"
-        },
-        {
-          "nombre": "subastable",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo subastable de la operación"
-        },
-        {
-          "nombre": "motivo",
-          "tipo": [
-            "string",
-            "null"
-          ],
-          "requerido": false,
-          "validacion": "Valores: CUPO_NO_TRASPASABLE, SALIENTE_CON_DEUDA, None",
-          "descripcion": "Campo motivo de la operación"
-        },
-        {
-          "nombre": "montoAporte",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo montoAporte de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "grupoId": "ejemplo-uuid",
-      "cupoId": "ejemplo-uuid"
-    },
-    "payloadRespuesta": {
-      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "nombreDelGrupo": "Ejemplo de texto",
-      "periodicidad": "Ejemplo de texto",
-      "cupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "subastable": true,
-      "motivo": "CUPO_NO_TRASPASABLE",
-      "montoAporte": {
-        "monto": {},
-        "moneda": {}
-      }
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `consultarSubastabilidadDelCupo`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 200,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-consultarElegibilidadParaSubasta",
-    "servicio": "src",
-    "metodo": "GET",
-    "ruta": "/grupos/{grupoId}/elegibilidad-para-subasta",
-    "operationId": "consultarElegibilidadParaSubasta",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Si quien llama puede pujar por un cupo de ese grupo",
-    "explicacionNegocio": "Lo pregunta `entregas` antes de aceptar una puja, con el token de quien puja. Mira lo mismo que una postulacion (restriccion vigente, KYC minimo del grupo, reputacion minima si hay historial, maximo de grupos) y nada del grupo que no sea su politica.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "BAJO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [],
-    "dtoEntrada": {
-      "nombre": "Parametros_consultarElegibilidadParaSubasta",
-      "campos": [
-        {
-          "nombre": "grupoId",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro grupoId"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "ElegibilidadParaSubasta",
-      "campos": [
-        {
-          "nombre": "elegible",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo elegible de la operación"
-        },
-        {
-          "nombre": "motivo",
-          "tipo": [
-            "string",
-            "null"
-          ],
-          "requerido": false,
-          "validacion": "Valores: RESTRICCION_VIGENTE, KYC_INSUFICIENTE, REPUTACION_INSUFICIENTE, MAXIMO_DE_GRUPOS",
-          "descripcion": "Campo motivo de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "grupoId": "ejemplo-uuid"
-    },
-    "payloadRespuesta": {
-      "elegible": true,
-      "motivo": "RESTRICCION_VIGENTE"
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `consultarElegibilidadParaSubasta`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 200,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-traspasarCupoPorSubasta",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/grupos/{grupoId}/cupos/{cupoId}/traspasos-por-subasta",
-    "operationId": "traspasarCupoPorSubasta",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "El cupo pasa al ganador de una subasta cerrada",
-    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `entregas` (`SERVICIO_ENTREGAS`) al cerrar la subasta, ANTES de pagarle al saliente: lo compensable va primero (regla 98.3.5). En una sola transaccion da de alta al ganador como participante ACTIVO (si no lo era), le pasa el cupo y deja al saliente RETIRADO. Sin votacion (decision del dueno, 2026-10-30). El turno no se mueve y la deuda vencida se queda con el saliente. Idempotente: si el cupo ya es del ganador, devuelve ese mismo traspaso. Si el cupo ya no es del saliente, AP-CU64-01.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "MEDIO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": true,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaTraspasoPorSubasta",
-      "campos": [
-        {
-          "nombre": "subastaId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo subastaId de la operación"
-        },
-        {
-          "nombre": "ganadorUsuarioId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo ganadorUsuarioId de la operación"
-        },
-        {
-          "nombre": "salienteParticipanteId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo salienteParticipanteId de la operación"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaTraspasoPorSubasta",
-      "campos": [
-        {
-          "nombre": "traspasoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo traspasoId de la operación"
-        },
-        {
-          "nombre": "participanteEntranteId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo participanteEntranteId de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "subastaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "ganadorUsuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "salienteParticipanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-    },
-    "payloadRespuesta": {
-      "traspasoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "participanteEntranteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `traspasarCupoPorSubasta`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [
@@ -22283,7 +22642,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "El grupo visto por uno de sus integrantes",
-    "explicacionNegocio": "Resumen del grupo y una fila por cupo: quien lo ocupa (nombre visible), si ya firmo el reglamento y su turno cuando hubo sorteo. Solo para integrantes del grupo. No lleva telefono ni correo de nadie (decision del dueño 2026-10-20). Dice ademas si quien consulta tiene que firmar y si puede iniciar el sorteo.\nEtapa de cada ocupante (decision del dueño 2026-10-30): solo la etapa (codigo y nombre), nunca el puntaje, y solo a quien integra el grupo (la misma barrera de `AP-CU69-14`). Grupos la lee de `transparencia` con su identidad de servicio `SERVICIO_GRUPOS` (`GET /reputacion/etapas/de-personas`); ya no usa `GET /reputacion/{usuarioId}/puntaje` para otra persona, que ahora responde 403. Si transparencia no contesta, el detalle sale igual sin `etapa` en cada integrante (la etapa aca es informativa; para decidir un ingreso se falla cerrado).",
+    "explicacionNegocio": "Resumen del grupo y una fila por cupo: quien lo ocupa (nombre visible), si ya firmo el reglamento y su turno cuando el grupo ya se inicio. Solo para integrantes del grupo. No lleva telefono ni correo de nadie (decision del dueño 2026-10-20). Dice ademas si quien consulta tiene que firmar y si puede iniciar el grupo.\nEtapa de cada ocupante (decision del dueño 2026-10-30): solo la etapa (codigo y nombre), nunca el puntaje, y solo a quien integra el grupo (la misma barrera de `AP-CU69-14`). Grupos la lee de `transparencia` con su identidad de servicio `SERVICIO_GRUPOS` (`GET /reputacion/etapas/de-personas`); ya no usa `GET /reputacion/{usuarioId}/puntaje` para otra persona, que ahora responde 403. Si transparencia no contesta, el detalle sale igual sin `etapa` en cada integrante (la etapa aca es informativa; para decidir un ingreso se falla cerrado).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -22377,13 +22736,6 @@
           "descripcion": "Quien consulta fue aceptado y todavia no firmo el reglamento"
         },
         {
-          "nombre": "puedeSortear",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Quien consulta organiza el grupo, todos firmaron, todos aceptaron la version vigente del reglamento y todavia no hubo sorteo"
-        },
-        {
           "nombre": "reglamentoPendienteDeAceptar",
           "tipo": "boolean",
           "requerido": false,
@@ -22429,6 +22781,13 @@
           "descripcion": "Campo sorteo de la operación"
         },
         {
+          "nombre": "ordenDeCobro",
+          "tipo": "OrdenDeCobro",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "CU-137 · ADR-059. Todos los integrantes ven el orden (`integrantes[].turno`) y que el criterio fue la calificacion; cada uno ve SOLO su propia calificacion (`miCalificacion`). El puntaje de otra persona no viaja en ninguna respuesta (regla 90.2.8)."
+        },
+        {
           "nombre": "integrantes",
           "tipo": "array",
           "requerido": true,
@@ -22451,7 +22810,6 @@
       "cuposOcupados": 0,
       "soyOrganizador": true,
       "debeFirmar": true,
-      "puedeSortear": true,
       "reglamentoPendienteDeAceptar": true,
       "etapaMinima": "valor",
       "minimoParaIniciar": 1,
@@ -22464,6 +22822,11 @@
       "sorteo": {
         "sorteoId": {},
         "estado": {}
+      },
+      "ordenDeCobro": {
+        "criterio": {},
+        "asignadoEn": {},
+        "miCalificacion": {}
       },
       "integrantes": [
         {}
@@ -22601,7 +22964,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Firmar el reglamento y ocupar el cupo reservado",
-    "explicacionNegocio": "Quien fue aceptado (o el organizador) firma el texto EXACTO del reglamento, identificado por su hash: queda ACTIVO y su cupo pasa de RESERVADO a OCUPADO. Con la ultima firma, si todos los cupos estan ocupados, el grupo pasa a CONFORMADO y se arma su calendario de periodos, que es lo que el sorteo necesita. Firmar otra vez no repite nada.\nVersion nueva (2026-10-30): la misma operacion acepta la version vigente cuando quien ya es integrante ACTIVO no la tiene aceptada (la que publica `iniciarGrupo` al achicar). Manda el hash de esa version (`DetalleDelGrupo.reglamento.hash`): se registra su aceptacion para esa version y el cupo no cambia. Un hash que no es el de la version vigente responde `AP-CU69-05`. Con la version vigente ya aceptada es un reintento: devuelve lo mismo, sin otra aceptacion. `AP-CU69-13` queda para quien no integra el grupo, o lo integra y no tiene nada que firmar ni aceptar.",
+    "explicacionNegocio": "Quien fue aceptado (o el organizador) firma el texto EXACTO del reglamento, identificado por su hash: queda ACTIVO y su cupo pasa de RESERVADO a OCUPADO. Firmar otra vez no repite nada.\nDesde 2.0.0 (ADR-059, 2026-12-02) la ultima firma YA NO conforma el grupo: con todos los cupos ocupados queda ABIERTO_A_INSCRIPCION y listo para iniciar (`puedoIniciar`); el unico paso a CONFORMADO es `iniciarGrupo`, que arma el calendario, abre la cuota 1 y fija el orden de cobro por la calificacion (P-17.3).\nVersion nueva (2026-10-30): la misma operacion acepta la version vigente cuando quien ya es integrante ACTIVO no la tiene aceptada (la que publica `iniciarGrupo` al achicar). Manda el hash de esa version (`DetalleDelGrupo.reglamento.hash`): se registra su aceptacion para esa version y el cupo no cambia. Un hash que no es el de la version vigente responde `AP-CU69-05`. Con la version vigente ya aceptada es un reintento: devuelve lo mismo, sin otra aceptacion. `AP-CU69-13` queda para quien no integra el grupo, o lo integra y no tiene nada que firmar ni aceptar.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -22653,13 +23016,6 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo estadoDelGrupo de la operación"
-        },
-        {
-          "nombre": "grupoConformado",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo grupoConformado de la operación"
         }
       ]
     },
@@ -22669,8 +23025,7 @@
     },
     "payloadRespuesta": {
       "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estadoDelGrupo": "Ejemplo de texto",
-      "grupoConformado": true
+      "estadoDelGrupo": "Ejemplo de texto"
     },
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
@@ -23015,13 +23370,6 @@
           "descripcion": "Campo diaCobro de la operación"
         },
         {
-          "nombre": "modalidadTurnos",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: SORTEO_ALEATORIO, ORDEN_DE_INGRESO, ACUERDO_MANUAL",
-          "descripcion": "Campo modalidadTurnos de la operación"
-        },
-        {
           "nombre": "fechaDeInicio",
           "tipo": "string (date)",
           "requerido": true,
@@ -23034,13 +23382,6 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Quien lo administra, cuando lo administra alguien. Un grupo sin organizador lo lleva la plataforma, y entonces nadie cobra por administrarlo (RN-18)."
-        },
-        {
-          "nombre": "permitePermutaDeTurnos",
-          "tipo": "boolean",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo permitePermutaDeTurnos de la operación"
         },
         {
           "nombre": "etapaMinima",
@@ -23064,10 +23405,8 @@
       "periodicidad": "SEMANAL",
       "cupos": 3,
       "diaCobro": 1,
-      "modalidadTurnos": "SORTEO_ALEATORIO",
       "fechaDeInicio": "2026-10-20",
       "organizadorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "permitePermutaDeTurnos": true,
       "etapaMinima": "valor"
     },
     "payloadRespuesta": null,
@@ -23284,7 +23623,7 @@
     "modulo": "src",
     "cu": "CU-61",
     "proposito": "El paquete publicado de un sorteo, para poder recomputarlo",
-    "explicacionNegocio": "La pregunta `transparencia` para CU-61. Trae lo que hace falta para rehacer el sorteo desde afuera: el hash comprometido, la semilla revelada, las entropias, el metodo y el orden publicado.\nAntes del revelado la semilla viaja nula, y ese es el punto: comprometer y revelar existen para que nadie —nosotros incluidos— pueda elegir el resultado despues de conocerlo.",
+    "explicacionNegocio": "Sirve a los sorteos historicos y, desde la decision P-19 (2026-12-02), al sorteo de desempate que deja cada inicio de un grupo por calificacion. Baraja el plantel completo: el paquete no dice quien tiene historial ni trae puntajes.\nLa pregunta `transparencia` para CU-61. Trae lo que hace falta para rehacer el sorteo desde afuera: el hash comprometido, la semilla revelada, las entropias, el metodo y el orden publicado.\nAntes del revelado la semilla viaja nula, y ese es el punto: comprometer y revelar existen para que nadie —nosotros incluidos— pueda elegir el resultado despues de conocerlo.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -39990,6 +40329,210 @@
     }
   },
   {
+    "id": "src-consultarRetiro",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/billetera/retiros/{ordenId}",
+    "operationId": "consultarRetiro",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Una orden de retiro, con lo necesario para dar la segunda firma",
+    "explicacionNegocio": "Lo que la bandeja no trae: el destino ENMASCARADO (nunca el numero), el nombre del titular y si coincide con quien retira, cuando se verifico la cuenta de destino por ultima vez (el ultimo cambio de cuenta) y si su ventana de enfriamiento sigue corriendo (regla 91.3.3: cambio de cuenta + retiro inmediato es el fraude mas barato). Exige RETIRO_APROBAR o AUDITORIA_LEER. Cada lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). `puedeDecidir` es false para quien solicito la orden o si ya no esta EN_REVISION: es una ayuda, aprobarRetiro lo vuelve a decidir.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarRetiro",
+      "campos": [
+        {
+          "nombre": "ordenId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro ordenId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VistaDeRetiro",
+      "campos": [
+        {
+          "nombre": "ordenRetiroId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenRetiroId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "cuentaBilleteraId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaBilleteraId de la operación"
+        },
+        {
+          "nombre": "solicitadaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadaPor de la operación"
+        },
+        {
+          "nombre": "solicitado",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitado de la operación"
+        },
+        {
+          "nombre": "costo",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo costo de la operación"
+        },
+        {
+          "nombre": "neto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo neto de la operación"
+        },
+        {
+          "nombre": "mfaVerificado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "si quien SOLICITO presento segundo factor"
+        },
+        {
+          "nombre": "requiereDobleAprobacion",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo requiereDobleAprobacion de la operación"
+        },
+        {
+          "nombre": "solicitadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadaEn de la operación"
+        },
+        {
+          "nombre": "ventanaEnfriamientoHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ventanaEnfriamientoHasta de la operación"
+        },
+        {
+          "nombre": "aprobadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo aprobadaPor de la operación"
+        },
+        {
+          "nombre": "destino",
+          "tipo": "DestinoDeRetiro",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo destino de la operación"
+        },
+        {
+          "nombre": "puedeDecidir",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puedeDecidir de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "ordenId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "ordenRetiroId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "Ejemplo de texto",
+      "cuentaBilleteraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "solicitadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "solicitado": {
+        "monto": {},
+        "moneda": {}
+      },
+      "costo": {
+        "monto": {},
+        "moneda": {}
+      },
+      "neto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "mfaVerificado": true,
+      "requiereDobleAprobacion": true,
+      "solicitadaEn": "2026-10-20T14:30:00Z",
+      "ventanaEnfriamientoHasta": "2026-10-20T14:30:00Z",
+      "aprobadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "destino": {
+        "tipo": {},
+        "entidadFinanciera": {},
+        "enmascarado": {},
+        "titularNombre": {},
+        "titularCoincide": {},
+        "moneda": {},
+        "ultimoCambioEn": {},
+        "bloqueadoHasta": {},
+        "enfriamiento": {}
+      },
+      "puedeDecidir": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarRetiro`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-aprobarRetiro",
     "servicio": "src",
     "metodo": "POST",
@@ -40031,6 +40574,13 @@
           "requerido": false,
           "validacion": "Máx: 500",
           "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "JWT de step-up del aprobador (identidad, proposito ADMIN), de un solo uso. Opcional durante la convivencia; obligatorio desde `aportaya.step-up.operadores.exigido-desde` (1.6.0)."
         }
       ]
     },
@@ -40062,7 +40612,8 @@
     },
     "payloadEjemplo": {
       "desenlace": "AUTORIZADA",
-      "motivo": "Ejemplo de texto"
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "ordenRetiroId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -50016,9 +50567,9 @@
     "ruta": "/publico/sorteos/{sorteoId}/verificacion",
     "operationId": "verificarSorteo",
     "modulo": "src",
-    "cu": "CU-60",
+    "cu": "CU-137",
     "proposito": "Verificar publicamente el sorteo",
-    "explicacionNegocio": "Ruta PUBLICA, sin sesion. Recomputa el compromiso y el barajado con el mismo atomo que uso CU-60 para sortear: una sola implementacion para generar y para verificar. Antes del revelado no hay nada que verificar, y ese es el punto.",
+    "explicacionNegocio": "Desde ADR-059 el orden de cobro se asigna por la calificacion al iniciar el grupo (CU-137); entre quienes no tienen historial lo decide un sorteo verificable (decision P-19, 2026-12-02) que esta ruta verifica igual que los sorteos historicos. Nunca expone puntajes.\nRuta PUBLICA, sin sesion. Recomputa el compromiso y el barajado con el mismo atomo que uso CU-60 para sortear: una sola implementacion para generar y para verificar. Antes del revelado no hay nada que verificar, y ese es el punto.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -50122,7 +50673,7 @@
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },
         {
-          "codigo": "AP-CU-60-01",
+          "codigo": "AP-CU-137-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."
@@ -52604,6 +53155,88 @@
         },
         {
           "codigo": "AP-CU-68-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarCalificacionesParaOrden",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/reputacion/calificaciones/de-personas",
+    "operationId": "consultarCalificacionesParaOrden",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "El puntaje vigente y sus factores de varias personas, para ordenar el cobro (solo servicio grupos)",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `grupos` UNA vez, al iniciar un grupo, para fijar el orden de cobro por la calificacion interna (ADR-059, decision del usuario 2026-12-01/02): mejor puntaje cobra primero, sin historial al final. Exige la identidad de servicio `SERVICIO_GRUPOS`; una sesion de persona —aunque comparta el grupo— recibe 403, y el resto de los servicios tambien.\nEs la UNICA ruta que entrega el puntaje exacto de alguien que no es quien pregunta, y por eso es de servicio: `grupos` lo copia a su foto inmutable (`grupos.calificacion_turno`) y solo se lo muestra a su DUEÑO (`miCalificacion` del detalle del grupo). Nunca se expone el puntaje ajeno (regla 90.2.8).\nSin historial NO es cero: `tieneHistorial=false`, `puntaje`, `modeloVersion` y `calculadoEn` nulos y `factores` vacio. Cada `usuarioId` repetido se responde una vez, en el orden de la peticion; una persona sin cuenta en este servicio viaja igual que sin historial. Lectura pura: sin efecto.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarCalificacionesParaOrden",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro usuarioId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "usuarioId": "1"
+    },
+    "payloadRespuesta": [
+      {
+        "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "tieneHistorial": true,
+        "puntaje": "valor",
+        "modeloVersion": "valor",
+        "calculadoEn": "2026-10-20T14:30:00Z",
+        "factores": [
+          {}
+        ]
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarCalificacionesParaOrden`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."

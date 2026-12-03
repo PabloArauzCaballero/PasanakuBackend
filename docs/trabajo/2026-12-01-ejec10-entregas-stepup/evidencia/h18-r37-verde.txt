@@ -1,0 +1,32 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests '*CU28*'   (correccion R10-37 aplicada; proveedor = doble declarado; base real Testcontainers, rol svc_entregas)
+BUILD SUCCESSFUL in 40s
+33 actionable tasks: 3 executed, 30 up-to-date
+
+# conteo de los XML de resultados (servicios/entregas/build/test-results/integrationTest/TEST-*CU28*.xml)
+testsuite name="bo.aportaya.entregas.CU28AnulacionProveedorTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28AnulacionStepUpTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28AnulacionTest" tests="7" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28AnulacionTimeoutTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28BitacoraSinDatosTest" tests="1" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28CuentaHeredadaTest" tests="2" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28DesconocidoAgotadoTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28DesembolsosTest" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28DesenlaceDesconocidoTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28OrdenEnVueloTest" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28PagoTardioRetenidaTest" tests="8" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28RechazosTest" tests="9" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28RetencionPorMedidaTest" tests="1" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28SeparacionYRetencionTest" tests="9" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28StepUpTest" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28Test" tests="10" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28TitularDelDestinoTest" tests="6" skipped="0" failures="0" errors="0"
+
+# casos de CU28PagoTardioRetenidaTest
+testcase name="Dada una orden RETENIDA por desenlace desconocido · Cuando el proveedor confirma el pago sobre una cuenta apta · Entonces la orden queda ACREDITADA, la entrega ENTREGADA, sale un desembolso_acreditado cuyo asiento cuadra y la incidencia de desenlace queda resuelta, sin incidencia de recupero"
+testcase name="rechaza · Dada una orden RETENIDA por desenlace · Cuando el proveedor confirma un pago por un monto distinto · Entonces no se acredita, queda RETENIDA con una incidencia MONTO_NO_COINCIDE · Y repetir la misma referencia (con o sin monto) no la acredita ni duplica la incidencia"
+testcase name="Dada una orden RETENIDA porque su cuenta dejó de estar apta (R10-18, no por desenlace) · Cuando la cuenta vuelve a estar apta y el proveedor informa un pago · Entonces sigue RETENIDA: la decide una persona"
+testcase name="rechaza · Dada una orden en vuelo · Cuando el proveedor confirma un pago por un monto distinto · Entonces no se acredita: queda RETENIDA con una incidencia MONTO_NO_COINCIDE"
+testcase name="Dada una orden RETENIDA por desenlace cuya cuenta destino dejó de estar apta · Cuando el proveedor confirma el pago · Entonces sigue RETENIDA, sin acreditar, con incidencia CRITICA"
+testcase name="rechaza · Dada una orden ya acreditada por el pago tardío · Cuando el proveedor informa OTRA referencia · Entonces no se mueve nada y se abre una sola incidencia CRITICA de posible doble pago"
+testcase name="Dada una orden RETENIDA por desenlace · Cuando el proveedor confirma el pago con el monto exacto de la orden · Entonces se acredita una vez"
+testcase name="Dada una orden RETENIDA acreditada por el pago tardío · Cuando el proveedor repite la misma confirmación · Entonces no se acredita dos veces ni sale un segundo evento"

@@ -132,7 +132,8 @@ abstract class BaseDeBilletera {
                 Reloj.delSistema(),
                 puente,
                 proveedorDeRetiro,
-                metricas);
+                metricas,
+                new StepUpYaConfirmado());
         reconciliacionCU =
                 new bo.aportaya.nucleofinanciero.trabajos.ReconciliacionDeRetiros(proveedorDeRetiro, retiroCU);
         transferenciaCU = new CU12TransferirSaldo(
@@ -206,6 +207,12 @@ abstract class BaseDeBilletera {
         }
         var contenedor = BaseDePrueba.contenedor();
         return new DriverManagerDataSource(contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+    }
+
+    /** Una sesion de OPERADOR (rol BACKOFFICE): la unica que aprueba o rechaza un retiro (H10). */
+    protected ContextoSesion operadorDe(UUID usuarioId) {
+        return ContextoSesion.de(
+                usuarioId, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

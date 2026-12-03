@@ -1,0 +1,44 @@
+$ yarn ng test --include='src/app/rutas/cumplimiento/cuentas-destino/**/*.spec.ts' --reporters=verbose
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.a11y.spec.ts > PantallaDeCuentaDestino · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones en el formulario inicial 678ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.a11y.spec.ts > PantallaDeCuentaDestino · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones con los errores de campo a la vista 345ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.a11y.spec.ts > PantallaDeCuentaDestino · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones con la decisión registrada 172ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.spec.ts > PantallaDeCuentaDestino · P-25 con step-up v2 > correcto: verifica con la firma atada a la cuenta y la evidencia en el cuerpo; dice desde cuándo puede cobrar 42ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.spec.ts > PantallaDeCuentaDestino · P-25 con step-up v2 > límite: sin respuesta conserva todo y la evidencia; el reintento no pide otro código y el servidor devuelve lo ya registrado 47ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.spec.ts > PantallaDeCuentaDestino · P-25 con step-up v2 > inválido: sin datos marca cada campo y no toca la red 24ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.spec.ts > PantallaDeCuentaDestino · P-25 con step-up v2 > inválido: 422 AP-CU18-09 se muestra traducido donde corresponde y conserva lo escrito 31ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.spec.ts > PantallaDeCuentaDestino · P-25 con step-up v2 > inválido: 422 AP-CU18-13 se muestra traducido donde corresponde y conserva lo escrito 27ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.spec.ts > PantallaDeCuentaDestino · P-25 con step-up v2 > inválido: 404 AP-CU18-04 se muestra traducido donde corresponde y conserva lo escrito 29ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.spec.ts > PantallaDeCuentaDestino · P-25 con step-up v2 > inválido: 403 AP-CU18-15 se muestra traducido donde corresponde y conserva lo escrito 26ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/pantalla-de-cuenta-destino.spec.ts > PantallaDeCuentaDestino · P-25 con step-up v2 > sin VERIFICACION_RESOLVER lo dice (el servidor igual decide) 18ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > correcto > firma VERIFICAR_CUENTA_DESTINO sobre la cuenta, sin monto, y manda la decisión con la evidencia y una Idempotency-Key 4ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > límite > motivo de 10 y de 300 caracteres pasan; la cuenta en mayúsculas o con espacios se normaliza 1ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > límite > sin respuesta, el reintento reusa la evidencia y la MISMA clave; el servidor devuelve la decisión guardada (200, esNueva=false) 3ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > entrada con cuentaId fuera de contrato se detecta antes de la red 1ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > entrada con decision fuera de contrato se detecta antes de la red 1ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > entrada con motivo fuera de contrato se detecta antes de la red 1ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > entrada con motivo fuera de contrato se detecta antes de la red 1ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > el servidor responde 422 AP-CU18-09 → rechazo traducido a su campo, evidencia descartada 2ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > el servidor responde 422 AP-CU18-08 → rechazo traducido a su campo, evidencia descartada 2ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > el servidor responde 422 AP-CU18-13 → rechazo traducido a su campo, evidencia descartada 2ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > el servidor responde 422 AP-CU18-10 → rechazo traducido a su campo, evidencia descartada 2ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > el servidor responde 404 AP-CU18-04 → rechazo traducido a su campo, evidencia descartada 2ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > el servidor responde 403 AP-CU18-15 → rechazo traducido a su campo, evidencia descartada 2ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > el servidor responde 403 AP-CU18-11 → rechazo traducido a su campo, evidencia descartada 2ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > el servidor responde 409 AP-CU18-16 → rechazo traducido a su campo, evidencia descartada 2ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > el servidor responde 409 AP-CU18-12 → rechazo traducido a su campo, evidencia descartada 2ms
+ ✓ |backoffice| src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.spec.ts > P-25 · verificación de cuenta destino por operador · [contra doble de entregas 2.9.1 e identidad] > inválido > identidad rechaza la atadura (422 AP-CU04-12, p. ej. mientras el acto no esté en su enum) → no llega a entregas 1ms
+ Test Files  3 passed (3)
+      Tests  28 passed (28)
+EXIT=0
+
+$ yarn ng test --include='src/app/rutas/cumplimiento/**/*.spec.ts' --include='src/app/nucleo/**/*.spec.ts'   (regresión de la sección y del núcleo: rutas, menú, guardias)
+ Test Files  80 passed (80)
+      Tests  622 passed (622)
+(primera corrida: 10 rojos en nucleo/entrada-estricta.spec.ts por ENOENT packages/simulado/generado/*.json — ENVIRONMENT: worktree nuevo sin el artefacto; resuelto con 'yarn workspace @aportaya/simulado build')
+$ yarn typecheck
+EXIT=0
+$ yarn lint
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+EXIT=0

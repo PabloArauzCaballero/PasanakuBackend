@@ -81,6 +81,7 @@ OVERRIDES = {
     "asiento_contable_id": "asiento_contable", "asiento_reversa_id": "asiento_contable",
     "cuenta_id": "cuenta_contable", "cuenta_contable_id": "cuenta_contable",
     "cuenta_destino_id": "cuenta_bancaria_beneficiario",
+    "revisa_a_id": "verificacion_cuenta_destino",
     "extracto_id": "extracto_bancario", "documento_id": "documento_identidad",
     "kyc_reforzado_id": "verificacion_kyc", "rotado_de_id": "token_verificacion",
     "token_id": "token_verificacion", "token_firma_id": "token_verificacion",

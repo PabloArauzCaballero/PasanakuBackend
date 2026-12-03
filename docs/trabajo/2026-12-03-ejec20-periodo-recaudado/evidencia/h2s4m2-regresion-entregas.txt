@@ -1,0 +1,11 @@
+$ ./gradlew :servicios:entregas:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido,spotlessCheck} --rerun-tasks --continue   @90535de8b
+BUILD SUCCESSFUL in 2m 54s
+exit=0
+test: tests=62 failures=0 errors=0 skipped=0
+webTest: tests=102 failures=0 errors=0 skipped=0
+integrationTest: tests=220 failures=0 errors=0 skipped=0
+contractTest: tests=4 failures=0 errors=0 skipped=0
+sagaTest: tests=0 failures=0 errors=0 skipped=0
+testBarrido: tests=2 failures=0 errors=0 skipped=0
+(sagaTest: entregas no tiene clases de saga en ese source set)
+1.a corrida (antes del fix): testBarrido 1 FALLA «CU28EmitirDesembolso.java 325 lineas (limite 300)» -> clase PRODUCT (tamano), corregido extrayendo RecaudoAntesDeEmitir y EscrituraDeLaOrden; el resto 62/102/220/4 verde ya entonces

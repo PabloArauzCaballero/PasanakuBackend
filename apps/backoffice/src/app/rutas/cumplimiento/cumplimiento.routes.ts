@@ -41,6 +41,13 @@ export const rutasCumplimiento: Routes = [
     title: 'Expediente de identidad · AportaYa',
   },
   {
+    // P-25 · verificación de la cuenta destino por operador (step-up v2 atado a la cuenta). Contra doble de entregas 2.9.1.
+    path: 'cuentas-destino',
+    canMatch: [guardiaDe('cuentas-destino')],
+    loadComponent: () => import('./cuentas-destino/pantalla-de-cuenta-destino').then((m) => m.PantallaDeCuentaDestino),
+    title: 'Cuenta destino · AportaYa',
+  },
+  {
     path: 'alertas',
     // `full`: si no, su `canMatch` corre por prefijo sobre `alertas/:id` y redirige antes de probar la ruta del detalle.
     pathMatch: 'full',

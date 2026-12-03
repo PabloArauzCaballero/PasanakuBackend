@@ -9,7 +9,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.grupos.aplicacion.CU20CrearGrupo;
 import bo.aportaya.grupos.aplicacion.CU59CalcularPlazo;
-import bo.aportaya.grupos.aplicacion.CU62Permutar;
 import bo.aportaya.grupos.aplicacion.CU63Acordar;
 import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo;
 import bo.aportaya.grupos.aplicacion.CU65Retirarse;
@@ -49,7 +48,6 @@ import org.springframework.test.web.servlet.MockMvc;
             "aportaya.grupo.tope-de-reenvios-de-invitacion=3",
         })
 @MockitoBean(types = bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo.class)
-@MockitoBean(types = bo.aportaya.grupos.aplicacion.CU64TraspasoPorSubasta.class)
 class GruposHistorialAdmisionWebTest {
 
     private static final UUID SOLICITUD = UUID.fromString("c6a00000-0000-4000-8000-000000000002");
@@ -66,9 +64,6 @@ class GruposHistorialAdmisionWebTest {
 
     @MockitoBean
     private CU59CalcularPlazo cu59;
-
-    @MockitoBean
-    private CU62Permutar cu62;
 
     @MockitoBean
     private CU63Acordar cu63;
@@ -102,9 +97,6 @@ class GruposHistorialAdmisionWebTest {
 
     @MockitoBean
     private RespuestasAOtrosServicios respuestas;
-
-    @MockitoBean
-    private SorteoDelGrupo sorteo;
 
     @MockitoBean
     private IntegrantesDelGrupo integrantesDelGrupo;

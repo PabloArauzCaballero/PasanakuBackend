@@ -3,17 +3,20 @@ package bo.aportaya.grupos;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.grupos.aplicacion.CU137AsignarOrdenPorCalificacion;
 import bo.aportaya.grupos.aplicacion.CU69FirmarReglamento;
+import bo.aportaya.grupos.aplicacion.CU69IniciarGrupo;
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
+import bo.aportaya.grupos.infraestructura.AdmisionRepositorio;
 import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -35,7 +38,7 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
 
     @BeforeEach
     void preparar() {
-        firma = new CU69FirmarReglamento(new Datos(dsl), new CalendarioDelGrupoRepositorio(), Reloj.delSistema());
+        firma = new CU69FirmarReglamento(new Datos(dsl), Reloj.delSistema());
         detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
         grupo = fixtura.grupoConformado(3);
         dsl.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION' WHERE id = ?", grupo);
@@ -98,7 +101,7 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
     void firmarDejaActivoYOcupado() {
         var f = firmar(usuarios.get(1));
 
-        assertThat(f.grupoConformado()).isFalse();
+        assertThat(f.estadoDelGrupo()).isEqualTo("ABIERTO_A_INSCRIPCION");
         var d = transaccion.execute(e -> detalle.consultar(grupo, de(usuarios.get(1))));
         assertThat(d.integrantes())
                 .extracting(ConsultarDetalleDelGrupo.Integrante::estado)
@@ -107,25 +110,27 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
                 .extracting(ConsultarDetalleDelGrupo.Integrante::nombre)
                 .containsExactly("Rosa Quispe", "Juan Mamani", "Ana Choque");
         assertThat(d.debeFirmar()).isFalse();
-        assertThat(d.puedeSortear()).isFalse();
     }
 
     @Test
     @DisplayName("Dado un grupo con todos sus cupos reservados · Cuando firma el ultimo integrante · "
-            + "Entonces el grupo queda CONFORMADO con un periodo por cupo y el organizador puede sortear")
-    void laUltimaFirmaConformaYArmaElCalendario() {
+            + "Entonces el grupo sigue ABIERTO_A_INSCRIPCION sin periodos ni turnos y queda listo para que el "
+            + "organizador lo inicie")
+    void laUltimaFirmaDejaElGrupoListoParaIniciar() {
         firmar(usuarios.get(1));
         firmar(usuarios.get(2));
         var ultima = firmar(usuarios.get(0));
 
-        assertThat(ultima.grupoConformado()).isTrue();
-        assertThat(ultima.estadoDelGrupo()).isEqualTo("CONFORMADO");
-        assertThat(periodos()).isEqualTo(3);
+        // ADR-059: firmar no conforma; el unico paso a CONFORMADO es el inicio, que fija el orden por calificacion.
+        assertThat(ultima.estadoDelGrupo()).isEqualTo("ABIERTO_A_INSCRIPCION");
+        assertThat(periodos()).isZero();
+        assertThat(turnosDe(grupo)).isZero();
         var d = transaccion.execute(e -> detalle.consultar(grupo, de(organizador)));
-        assertThat(d.puedeSortear()).isTrue();
-        // Repetir la firma no repite nada: ni otra aceptacion ni otro calendario.
+        assertThat(d.ordenDeCobro()).as("sin turnos hasta /inicio").isNull();
+        assertThat(d.inicio().firmados()).isEqualTo(3);
+        assertThat(d.inicio().reservados()).isZero();
+        // Repetir la firma no repite nada.
         firmar(usuarios.get(0));
-        assertThat(periodos()).isEqualTo(3);
         assertThat(dsl.fetchOne(
                                 "SELECT count(*)::int FROM grupos.aceptacion_reglamento a JOIN grupos.participante p ON p.id = a.participante_id WHERE p.grupo_id = ?",
                                 grupo)
@@ -134,24 +139,44 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
     }
 
     @Test
-    @DisplayName("Dado un grupo conformado por las firmas · Cuando el organizador compromete y revela el sorteo · "
-            + "Entonces cada integrante tiene un turno distinto en el detalle")
-    void sorteoDePuntaAPunta() {
+    @DisplayName("Dado un grupo con todas las firmas · Cuando el organizador lo inicia · "
+            + "Entonces cada integrante tiene un turno distinto en el detalle y el criterio es la calificacion")
+    void elInicioAsignaLosTurnos() {
         firmar(usuarios.get(0));
         firmar(usuarios.get(1));
         firmar(usuarios.get(2));
+        var inicio = new CU69IniciarGrupo(
+                new Datos(dsl),
+                new AdmisionRepositorio(),
+                new CalendarioDelGrupoRepositorio(),
+                Reloj.delSistema(),
+                new Outbox("grupos"),
+                75,
+                transaccion,
+                new DobleDeCalificaciones(),
+                new CU137AsignarOrdenPorCalificacion(
+                        new Outbox("grupos"),
+                        new bo.aportaya.grupos.infraestructura.SorteoRepositorio(),
+                        bo.aportaya.plataforma.dominio.Ids.seguros()));
 
-        var compromiso = transaccion.execute(e -> sortear.comprometer(grupo, List.of(), Optional.empty(), contexto()));
-        transaccion.execute(
-                e -> sortear.revelar(compromiso.sorteoId(), null, null, List.of(), null, Optional.empty(), contexto()));
+        transaccion.execute(e -> inicio.iniciar(
+                grupo,
+                UUID.randomUUID(),
+                ContextoSesion.de(
+                        organizador, "ORGANIZADOR", new Traza(UUID.randomUUID().toString()))));
 
         assertThat(turnosDe(grupo)).isEqualTo(3);
         var d = transaccion.execute(e -> detalle.consultar(grupo, de(usuarios.get(2))));
         assertThat(d.integrantes())
                 .extracting(ConsultarDetalleDelGrupo.Integrante::turno)
                 .containsExactlyInAnyOrder(1, 2, 3);
+        assertThat(d.ordenDeCobro().criterio()).isEqualTo("CALIFICACION");
+        // P-19: el inicio deja revelado el sorteo verificable que desempata a quienes no tienen historial.
+        assertThat(d.sorteoId())
+                .isEqualTo(dsl.fetchOne(
+                                "SELECT id FROM grupos.sorteo_turnos WHERE grupo_id = ? AND estado = 'REVELADO'", grupo)
+                        .get(0, UUID.class));
         assertThat(d.sorteoEstado()).isEqualTo("REVELADO");
-        assertThat(d.puedeSortear()).isFalse();
     }
 
     @Test

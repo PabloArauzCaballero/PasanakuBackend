@@ -1,0 +1,5 @@
+## R10-02 ROJO (codigo de c642b6ce: el titular marca su cuenta VERIFICADA)
+tests="3" skipped="0" failures="3" errors="0"
+  FAIL java.lang.AssertionError:  Expecting code to raise a throwable. | rls · INVALIDO · un metodo que CU-18 no define (DECLARACION_TITULAR): AP-CU18-07 y nada cambia
+  FAIL org.opentest4j.AssertionFailedError:  expected: "PENDIENTE"  but was: "VERIFICADA" | rls · INVALIDO · el titular declara su cuenta (cualquier metodo): queda PENDIENTE, sin evento de verificada
+  FAIL org.opentest4j.AssertionFailedError:  expected: "PENDIENTE"  but was: "VERIFICADA" | rls · LIMITE · pedir dos veces: el pedido se registra una vez (esNueva false) y la cuenta sigue PENDIENTE

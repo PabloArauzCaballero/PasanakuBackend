@@ -27,4 +27,19 @@ final class PublicacionDeTurnos {
         outbox.emitir(
                 dsl, new EventoDominio(TIPO, "grupo", grupoId, TurnoAsignado.carga(grupoId, turnos), correlationId));
     }
+
+    /**
+     * P-17.2 · Tras un traspaso (CU-64), el turno del cupo con su titular nuevo y una versión mayor (pacto: «un cambio de
+     * titular se republica con el turno afectado»). Antes del inicio el cupo no tiene turno y no sale nada: el inicio
+     * publica todos con el titular de ese momento. Devuelve si emitió.
+     */
+    static boolean emitirDelCupo(DSLContext dsl, Outbox outbox, UUID grupoId, UUID cupoId, UUID correlationId) {
+        var turnos = TURNOS.delCupo(dsl, cupoId);
+        if (turnos.isEmpty()) {
+            return false;
+        }
+        outbox.emitir(
+                dsl, new EventoDominio(TIPO, "grupo", grupoId, TurnoAsignado.carga(grupoId, turnos), correlationId));
+        return true;
+    }
 }

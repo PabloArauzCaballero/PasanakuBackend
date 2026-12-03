@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:entregas:check webTest integrationTest contractTest testBarrido --rerun-tasks
+BUILD SUCCESSFUL in 2m 12s
+rc=0
+test: tests=62 skipped=0 failures=0 errors=0
+webTest: tests=102 skipped=0 failures=0 errors=0
+integrationTest: tests=185 skipped=0 failures=0 errors=0
+contractTest: tests=4 skipped=0 failures=0 errors=0
+testBarrido: tests=2 skipped=0 failures=0 errors=0
+(antes de H15: unit 62 / web 100 / integracion 169 / barrido 2)

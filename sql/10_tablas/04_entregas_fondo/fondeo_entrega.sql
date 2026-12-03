@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS entregas.fondeo_entrega (
   estado                             VARCHAR(15) NOT NULL,
   corte_en                           TIMESTAMPTZ NOT NULL,
   fondeada_en                        TIMESTAMPTZ,
+  fondeada_por                       UUID,
   clave_idempotencia                 VARCHAR(80) NOT NULL,
   version                            INTEGER DEFAULT 0 NOT NULL,
   CONSTRAINT pk_fondeo_entrega PRIMARY KEY (id),

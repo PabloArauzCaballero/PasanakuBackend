@@ -11,6 +11,7 @@ import { accionesDeAccesos } from '../dominio/gobierno-de-accesos'
 import { DEPARTAMENTOS_INTERNOS, actualizadorUsuarioInterno, desbloqueadorUsuarioInterno } from '../dominio/usuarios-internos'
 import { textosSistemas } from '../textos'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
+import type { AtaduraSinMonto } from '../dominio/paso-de-seguridad-v2'
 
 type Modo = 'editar' | 'estado' | 'desbloqueo' | 'baja'
 const MOTIVO_MINIMO = 5
@@ -45,7 +46,7 @@ type ResultadoDeBaja = { asignacionesRevocadas?: number; sesionesCerradas?: numb
           <ap-error-de-envio [error]="error()" />
         </ap-dialogo>
       } @else {
-        <ap-dialogo-de-acto [titulo]="titulo()" [textoDeConfirmar]="textoDeConfirmar()" [destructivo]="destructivo()" [efecto]="efecto()" [minimoDeMotivo]="minimoDeMotivo()" [maximoDeMotivo]="maximoDeMotivo()" [accion]="accion()" [(abierto)]="abiertoActo" (completado)="alCompletar($event)">
+        <ap-dialogo-de-acto [atadura]="atadura()" [titulo]="titulo()" [textoDeConfirmar]="textoDeConfirmar()" [destructivo]="destructivo()" [efecto]="efecto()" [minimoDeMotivo]="minimoDeMotivo()" [maximoDeMotivo]="maximoDeMotivo()" [accion]="accion()" [(abierto)]="abiertoActo" (completado)="alCompletar($event)">
           <p class="quien">{{ u.nombres }} {{ u.apellidos }} · {{ u.correo }}</p>
         </ap-dialogo-de-acto>
       }
@@ -109,6 +110,12 @@ export class GestorDeUsuarioInterno {
   })
   protected readonly valido = computed(() => this.motivo().trim().length >= MOTIVO_MINIMO && this.cargo().trim().length >= 2 && this.departamento() !== '')
 
+  /** Qué firma el segundo factor (step-up v2): el acto elegido sobre este usuario. Suspender o reactivar es actualizarlo. */
+  protected readonly atadura = computed<AtaduraSinMonto>(() => {
+    const m = this.modo()
+    const acto = m === 'desbloqueo' ? 'DESBLOQUEAR_USUARIO_INTERNO' : m === 'baja' ? 'DAR_DE_BAJA_OPERADOR' : 'ACTUALIZAR_USUARIO_INTERNO'
+    return { acto, recurso: this.usuario()?.id ?? '' }
+  })
   /** Lo que se hace con la evidencia del segundo factor, según el acto elegido. */
   protected readonly accion = computed<(evidencia: string, motivo: string) => Observable<unknown>>(() => {
     const u = this.usuario()

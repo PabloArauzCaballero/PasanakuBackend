@@ -95,7 +95,7 @@ class CU18Test extends BaseDeEntregas {
         ContextoSesion ctx = contextoDe(usuario);
         SalidaRegistro cuenta =
                 transaccion.execute(t -> cuentaCU.registrar(registro(numero(), NOMBRE, DOCUMENTO), ctx));
-        transaccion.execute(t -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", ctx));
+        fixtura.verificadaPorElVerificador(cuenta.cuentaId()); // doble declarado del verificador (R10-02)
 
         var disponibilidad = transaccion.execute(t -> cuentaCU.disponibilidad(cuenta.cuentaId(), ctx));
 
@@ -153,9 +153,8 @@ class CU18Test extends BaseDeEntregas {
     @Test
     @DisplayName("concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto")
     void concurrencia() {
-        // Dos verificaciones de la misma cuenta: la segunda no vuelve a mover la
-        // ventana de enfriamiento. Si lo hiciera, reverificar seria una forma de
-        // reiniciar el reloj a voluntad.
+        // Dos pedidos de verificacion de la misma cuenta (R10-02): el segundo no registra otro ni cambia nada, y
+        // ninguno verifica. Si pedir de nuevo moviera algo, repetir seria una forma de forzar el estado.
         UUID usuario = fixtura.usuario();
         ContextoSesion ctx = contextoDe(usuario);
         SalidaRegistro cuenta =
@@ -166,7 +165,8 @@ class CU18Test extends BaseDeEntregas {
 
         assertThat(primera.esNueva()).isTrue();
         assertThat(segunda.esNueva()).isFalse();
-        assertThat(segunda.disponibleDesde()).isEqualTo(primera.disponibleDesde());
+        assertThat(segunda.estado()).isEqualTo("PENDIENTE");
+        assertThat(segunda.disponibleDesde()).isNull();
     }
 
     @Test

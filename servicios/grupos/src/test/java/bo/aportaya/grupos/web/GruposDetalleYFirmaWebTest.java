@@ -49,7 +49,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             CU20CrearGrupo.class,
             CU59CalcularPlazo.class,
             CU64TraspasarCupo.class,
-            bo.aportaya.grupos.aplicacion.CU64TraspasoPorSubasta.class,
             CU65Retirarse.class,
             CU68Postular.class,
             CU68AceptarIngreso.class,
@@ -57,7 +56,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             AdmisionDelGrupo.class,
             CU69Invitar.class,
             RespuestasAOtrosServicios.class,
-            SorteoDelGrupo.class,
             CU69EnlaceDeGrupo.class,
             Consultas.class,
             GruposDeBackoffice.class,
@@ -95,7 +93,6 @@ class GruposDetalleYFirmaWebTest extends BaseDeDetalleYFirmaWeb {
                 10,
                 firmados + reservados,
                 true,
-                false,
                 false,
                 d.reglamentoTexto(),
                 d.reglamentoHash(),
@@ -161,7 +158,6 @@ class GruposDetalleYFirmaWebTest extends BaseDeDetalleYFirmaWeb {
                 2,
                 false,
                 false,
-                false,
                 d.reglamentoTexto(),
                 d.reglamentoHash(),
                 null,
@@ -175,7 +171,8 @@ class GruposDetalleYFirmaWebTest extends BaseDeDetalleYFirmaWeb {
                                 3, UUID.randomUUID(), null, null, "LIBRE", false, false, null)),
                 null,
                 2,
-                pendiente);
+                pendiente,
+                null);
     }
 
     @Test

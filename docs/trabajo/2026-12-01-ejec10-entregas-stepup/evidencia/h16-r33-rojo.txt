@@ -1,0 +1,12 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests '*CU28DesconocidoAgotadoTest*'   (codigo d555a895 + test nuevo, ANTES de la correccion; proveedor = doble declarado)
+CU28DesconocidoAgotadoTest > Dada una orden emitida · Cuando el proveedor contesta cuatro veces sin saber si pagó · Entonces la orden queda RETENIDA, no sale desembolso_rechazado, hay incidencia y la entrega no admite otra orden FAILED
+    expected: "RETENIDA"
+     but was: "RECHAZADA"
+CU28DesconocidoAgotadoTest > rechaza · R10-33 · en la base: con un intento TIMEOUT la orden no pasa a RECHAZADA (rol svc_entregas) FAILED
+    Expecting code to raise a throwable.
+CU28DesconocidoAgotadoTest > limite · R10-33 · un desconocido y después un definitivo: el primero pudo pagarse, la orden queda RETENIDA y no se anuncia el rechazo FAILED
+    expected: "RETENIDA"
+     but was: "RECHAZADA"
+5 tests completed, 3 failed
+> Task :servicios:entregas:integrationTest FAILED
+BUILD FAILED in 41s

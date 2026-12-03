@@ -1,0 +1,11 @@
+$ DROP/CREATE DATABASE + psql -f sql/aplicar.sql (SQL final de la rama)
+aplicar rc=0
+FALLA en verificaciones.sql: 0
+humo: 165 OK, 0 FALLA
+OK    · R-AUD-01 las 56 tablas append-only están selladas
+
+== deriva calificacion_turno: modelo (puml) vs base vs jOOQ
+columnas modelo/base/jooq: 13 13 13
+ausentes en base: ninguna
+ausentes en jOOQ: ninguna
+nulabilidad divergente: ninguna

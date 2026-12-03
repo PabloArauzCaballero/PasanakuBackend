@@ -240,11 +240,19 @@ Entonces queda ACTIVO, su cupo OCUPADO y el detalle lo muestra FIRMADO
 
 Dado un grupo con todos sus cupos reservados
 Cuando firma el ultimo integrante
-Entonces el grupo queda CONFORMADO con un periodo por cupo y el organizador puede sortear
+Entonces el grupo sigue ABIERTO_A_INSCRIPCION sin periodos ni turnos y queda listo para que el organizador lo inicie
 
-Dado un grupo conformado por las firmas
-Cuando el organizador compromete y revela el sorteo
-Entonces cada integrante tiene un turno distinto en el detalle
+Dado un grupo con todas las firmas
+Cuando el organizador lo inicia
+Entonces cada integrante tiene un turno distinto en el detalle y el criterio es la calificacion
+
+Dado un grupo listo con puntajes distintos
+Cuando el organizador lo inicia
+Entonces hay un solo grupos.periodo_abierto del periodo 1, un grupos.grupo_iniciado, y el orden y su foto por calificacion
+
+Dado transparencia sin responder
+Cuando el organizador inicia el grupo
+Entonces falla con AP-CU137-01 y tampoco queda el grupos.periodo_abierto: se revierte junto con todo el inicio
 
 Dado el organizador de un grupo viejo, pendiente de firma y sin cupo
 Cuando firma
@@ -387,7 +395,7 @@ Entonces se publica la version 1 del reglamento
 Dado un grupo recien iniciado con la version 2 del reglamento sin aceptar
 Cuando un integrante y el organizador abren el detalle
 Entonces al integrante le dice que le falta aceptar la version vigente sin pedirle la primera firma
-Y al organizador le dice que el grupo esta CONFORMADO pero todavia no puede sortear
+Y al organizador le dice que el grupo esta CONFORMADO
 
 Dada una persona que no integra el grupo
 Cuando pide el detalle o intenta aceptar el reglamento vigente
@@ -439,12 +447,7 @@ Entonces recibe AP-CU69-05 y no queda ninguna aceptacion de la version 2
 
 Dado un grupo recien iniciado con 8 integrantes y la version 2 del reglamento vigente
 Cuando la aceptan 7 y despues el octavo
-Entonces con 7 el organizador todavia no puede sortear y con los 8 si
-
-Dado un grupo recien iniciado donde todos tienen la version 1 y solo 7 de 8 aceptaron la version 2
-Cuando el organizador compromete el sorteo
-Entonces el servidor responde AP-CU60-05 y no hay sorteo
-Y con los 8 aceptados el sorteo se compromete
+Entonces con 7 el detalle todavia se la pide al octavo y con los 8 a nadie
 
 Dado un grupo con 8 de 10 cupos ocupados
 Cuando se piden dos inicios a la vez con claves distintas
@@ -473,4 +476,4 @@ Entonces el ingreso se rechaza
 
 ## Ver también
 
-[[CU-01 Registro y apertura de billetera]] · [[CU-26 Ejecutar el aval y subrogar la deuda]] · [[CU-68 Postular a un grupo y ser emparejado]] · [[CU-80 Despachar una notificación]]
+[[CU-01 Registro y apertura de billetera]] · [[CU-26 Ejecutar el aval y subrogar la deuda]] · [[CU-68 Postular a un grupo y ser emparejado]] · [[CU-80 Despachar una notificación]] · [[CU-137 Asignar el orden de cobro por calificación]]

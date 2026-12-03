@@ -1,0 +1,81 @@
+{
+  "servicio": "entregas",
+  "operacion": "listarEntregas",
+  "metodo": "get",
+  "ruta": "/entregas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "entregaId": "2bacb73e-b72a-4058-8637-9489ae2d6b79",
+            "estado": "ANULADA",
+            "grupoId": "4027a5c7-8772-4977-838a-ab350c79a8f3",
+            "periodoId": "fe20bb44-e930-4136-8710-5a72e7519c7a",
+            "turnoId": "772b0882-b9b0-4be6-8316-44c9c30dbc46",
+            "beneficiarioId": "f29a2c66-9934-49bc-8bae-e5da8bcef622",
+            "bruto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "neto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "fechaProgramada": "2026-01-15",
+            "autorizadaPor": "c96f7e22-2d0e-40ca-81b9-e9118f67d8ee",
+            "tieneOrdenViva": true
+          }
+        ],
+        "proximoFecha": "2026-01-15",
+        "proximoId": "e3db1788-c843-43e0-8b98-f468ac1efb68"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoFecha": "2026-01-15",
+        "proximoId": "e3db1788-c843-43e0-8b98-f468ac1efb68"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "entregaId": "2bacb73e-b72a-4058-8637-9489ae2d6b79",
+            "estado": "ANULADA",
+            "grupoId": "4027a5c7-8772-4977-838a-ab350c79a8f3",
+            "periodoId": "fe20bb44-e930-4136-8710-5a72e7519c7a",
+            "turnoId": "772b0882-b9b0-4be6-8316-44c9c30dbc46",
+            "beneficiarioId": "f29a2c66-9934-49bc-8bae-e5da8bcef622",
+            "bruto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "neto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "fechaProgramada": "2026-01-15",
+            "autorizadaPor": "c96f7e22-2d0e-40ca-81b9-e9118f67d8ee",
+            "tieneOrdenViva": true
+          }
+        ],
+        "proximoFecha": "2026-01-15",
+        "proximoId": "e3db1788-c843-43e0-8b98-f468ac1efb68"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU22-15",
+        "mensaje": "La operación fue rechazada por la regla AP-CU22-15.",
+        "detalle": {},
+        "trazaId": "traza-listarEntregas-rechazo"
+      }
+    }
+  }
+}

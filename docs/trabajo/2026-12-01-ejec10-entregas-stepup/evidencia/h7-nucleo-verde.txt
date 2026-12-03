@@ -1,0 +1,4 @@
+## R10-03/04/07/08 nucleo VERDE (control restaurado) · suites completas: test 111 · webTest 118 · integrationTest 526 · 0 fallos
+name="bo.aportaya.nucleofinanciero.CU11AprobacionStepUpTest" tests="8" skipped="0" failures="0" errors="0"
+name="bo.aportaya.nucleofinanciero.ArranqueTest" tests="2" skipped="0" failures="0" errors="0"
+name="bo.aportaya.nucleofinanciero.aplicacion.TopeDeConvivenciaTest" tests="2" skipped="0" failures="0" errors="0"

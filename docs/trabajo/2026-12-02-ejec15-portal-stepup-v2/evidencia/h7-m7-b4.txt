@@ -1,0 +1,10 @@
+# H7.S1.M7 — B4 de REV-15: saldoRetenido (deprecated, ignorado desde entregas 2.3.0) ni se pide ni se manda
+$ yarn typecheck
+EXIT=0
+$ yarn ng test --include='src/app/rutas/operacion/entregas/**/*.spec.ts' --reporters=verbose
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > correcto: trae la entrega, firma sobre su neto y manda el cuerpo exacto con Idempotency-Key; muestra la orden con enlace a la bandeja 34ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > B4 de REV-15: no hay casilla de saldo retenido (ignorado desde 2.3.0) ni se manda; 422 AP-CU28-02 va al campo de la cuenta 20ms
+ Test Files  5 passed (5)
+      Tests  41 passed (41)
+EXIT=0
+(E2E mesa-de-entrega.e2e.ts actualizado: sin casilla y cuerpo sin saldoRetenido; se corre en H7.S2.M1)

@@ -1,0 +1,24 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests '*CU28*'   (con la correccion de aplicacion H16.S1.M2; la regla de base H16.S2.M1 aun no)
+CU28DesconocidoAgotadoTest > rechaza · R10-33 · en la base: con un intento TIMEOUT la orden no pasa a RECHAZADA (rol svc_entregas) FAILED
+    Expecting code to raise a throwable.
+79 tests completed, 1 failed
+> Task :servicios:entregas:integrationTest FAILED
+BUILD FAILED in 46s
+
+# por clase (resultados XML):
+testsuite name="bo.aportaya.entregas.CU28AnulacionProveedorTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28AnulacionStepUpTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28AnulacionTest" tests="7" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28AnulacionTimeoutTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28BitacoraSinDatosTest" tests="1" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28CuentaHeredadaTest" tests="2" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28DesconocidoAgotadoTest" tests="5" skipped="0" failures="1" errors="0"
+testsuite name="bo.aportaya.entregas.CU28DesembolsosTest" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28DesenlaceDesconocidoTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28OrdenEnVueloTest" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28RechazosTest" tests="9" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28RetencionPorMedidaTest" tests="1" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28SeparacionYRetencionTest" tests="9" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28StepUpTest" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28Test" tests="10" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU28TitularDelDestinoTest" tests="6" skipped="0" failures="0" errors="0"

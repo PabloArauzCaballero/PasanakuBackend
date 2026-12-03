@@ -1,0 +1,36 @@
+Integración 22 @ efece497d · front en serie, mismo orden que ci.yml (ci 12 generateOpenApiClients → frontend f0d → f1 → f2). Flutter 3.44.8, Node 22, yarn 4.18.0. (Una corrida anterior sin el paso 12 falló en @aportaya/web por clientes/angular ausente: ENVIRONMENT, no producto.)
+=== $ ./gradlew --no-daemon generateOpenApiClients --no-parallel --no-build-cache
+BUILD SUCCESSFUL in 22s
+exit=0
+=== $ yarn workspace @aportaya/tokens build
+exit=0
+=== $ yarn workspace @aportaya/simulado build
+exit=0
+=== $ yarn workspace @aportaya/diseno-flutter build
+exit=0
+=== $ yarn workspace @aportaya/movil build
+exit=0
+=== $ yarn lint
+ Tasks:    10 successful, 10 total
+exit=0
+=== $ yarn typecheck
+ Tasks:    14 successful, 14 total
+exit=0
+=== $ yarn test:front
+@aportaya/dominio-cliente:test:front:       Tests  44 passed (44)
+@aportaya/simulado:test:front:  Test Files  5 passed (5)
+@aportaya/simulado:test:front:       Tests  425 passed (425)
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/web:test:front:  Test Files  16 passed (16)
+@aportaya/web:test:front:       Tests  74 passed (74)
+@aportaya/ui:test:front:  Test Files  40 passed (40)
+@aportaya/ui:test:front:       Tests  233 passed (233)
+@aportaya/diseno-flutter:test:front: 00:39 +152: All tests passed!
+@aportaya/backoffice:test:front:  Test Files  204 passed (204)
+@aportaya/backoffice:test:front:       Tests  1459 passed (1459)
+@aportaya/movil:test:front: 02:58 +959: All tests passed!
+ Tasks:    14 successful, 14 total
+exit=0
+
+Nota (no gate): tras generateOpenApiClients y simulado build quedan diffs en archivos versionados ajenos a este merge (clientes/dart/{aportes,cumplimiento,garantia,identidad,notificaciones,tarifas}/lib/*.dart: exports nuevos; packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json). Contratos no tocados por EJEC-11 ⇒ deriva previa de la base 85c3d8e1f. ci.yml no los compara (clientes/dart/ está en .gitignore). Se descartaron con git checkout; no se commitean (fuera de alcance, regla 00 §3).

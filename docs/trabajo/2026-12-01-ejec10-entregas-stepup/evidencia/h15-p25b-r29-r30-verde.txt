@@ -1,0 +1,22 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CU18*"   (rol real svc_entregas, Postgres 16 Testcontainers)
+1.a corrida: 40 tests, 1 failed — TEST_BUG: la asercion de PII miraba TODOS los eventos de la cuenta y el de registro original lleva el enmascarado por diseno; se acoto al evento de revision (sin debilitar: se agrego 'Sintetico').
+2.a corrida:
+BUILD SUCCESSFUL in 24s
+testsuite name="bo.aportaya.entregas.CU18RechazosTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU18RevisionPorSegundoOperadorTest" tests="7" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU18Test" tests="9" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU18VerificacionDeclaradaTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU18VerificacionIdempotenciaTest" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU18VerificacionPorOperadorRechazosTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.CU18VerificacionPorOperadorTest" tests="6" skipped="0" failures="0" errors="0"
+testcase name="Dada una cuenta RECHAZADA por el operador A · Cuando el titular la vuelve a registrar · Entonces es la MISMA cuenta, queda EN_REVISION, el pedido queda en la bitacora y se anuncia sin datos de la cuenta"
+testcase name="rechaza · P-25b · INVALIDO · R-DES-08 en la base: el que rechazo no se inserta como revisor, ni se revisa una decision ajena, por ningun camino"
+testcase name="rechaza · P-25b · INVALIDO · la revision sin step-up es AP-CU18-08 y la cuenta sigue EN_REVISION"
+testcase name="rechaza · P-25b · LIMITE · el operador que rechazo no revisa su propia decision: 403 AP-CU18-15 sin efecto ni gasto de evidencia"
+testcase name="rechaza · P-25b · INVALIDO · no se revisa una cuenta no rechazada (VERIFICADA) ni una RECHAZADA sin pedido de revision: 409 AP-CU18-12; re-registrar una VERIFICADA no la cambia"
+testcase name="rechaza · P-25b · LIMITE · dos operadores revisan a la vez: una sola decision gana, el otro recibe 409 AP-CU18-12"
+testcase name="Dada una cuenta EN_REVISION que rechazo A · Cuando el operador B la verifica con su segundo factor · Entonces queda VERIFICADA con enfriamiento, hay DOS decisiones y la de A sigue intacta (append-only)"
+testcase name="rechaza · R10-30 · la misma clave del mismo operador con OTRA decision es 409 AP-CU18-16: no se contesta «VERIFICADA» a quien pidio RECHAZADA"
+testcase name="Limite · dos operadores con claves distintas sobre una PENDIENTE a la vez: una decision, el otro 409 AP-CU18-12"
+testcase name="reintento · R10-29 · el mismo pedido con la misma clave, dos veces a la vez, recibe la decision las dos veces (una nueva, una repetida) y queda una sola decision, una bitacora y un evento"
+testcase name="rechaza · R10-30 · la misma clave usada por OTRO operador (aun sin evidencia) es 409 AP-CU18-16 y no le devuelve la decision ajena"

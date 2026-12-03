@@ -1,0 +1,8 @@
+# H14.S3.M1 P-25 esquema — base EXISTENTE (aplicar.sql de 3cd3e6cc ya aplicado) en postgres:16 local
+aplicar.sql corrida 1: rc=0
+aplicar.sql corrida 2: rc=0
+prueba_humo rc=0
+OK: 165 · FALLA: 0
+OK    · R-AUD-01 las 59 tablas append-only están selladas
+
+(R-DES-08 y la barrera de unicidad se ejercitan con el rol real svc_entregas en CU18VerificacionPorOperadorTest, H14.S3.M3)

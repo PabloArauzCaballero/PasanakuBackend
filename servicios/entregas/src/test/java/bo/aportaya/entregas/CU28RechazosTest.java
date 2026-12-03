@@ -49,7 +49,7 @@ class CU28RechazosTest extends BaseDeEntregas {
                 new EntradaRegistro("AHORRO", "Banco", "4098765432", NOMBRE, DOCUMENTO, NOMBRE, DOCUMENTO, "BOB"),
                 ctx));
         if (verificada) {
-            transaccion.execute(t -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", ctx));
+            fixtura.verificadaPorElVerificador(cuenta.cuentaId());
             if (fueraDeEnfriamiento) {
                 dsl.execute(
                         """
@@ -59,14 +59,14 @@ class CU28RechazosTest extends BaseDeEntregas {
             }
         }
         UUID entregaId = entregaFondeada(escenario, "TRANSFERENCIA_BANCARIA", ctx);
-        transaccion.execute(t -> entregaCU.autorizar(entregaId, contextoDe(fixtura.usuario())));
+        transaccion.execute(t -> entregaCU.autorizar(entregaId, null, deOperador()));
         return new Caso(usuario, entregaId, cuenta.cuentaId(), fixtura.proveedor(), ctx);
     }
 
     private SalidaOrden emitir(Caso c, String clave) {
         return transaccion.execute(t -> desembolsoCU.emitir(
-                new EntradaOrden(c.entregaId(), c.proveedorId(), c.cuentaId(), "Turno 1", clave, true, false),
-                c.ctx()));
+                new EntradaOrden(c.entregaId(), c.proveedorId(), c.cuentaId(), "Turno 1", clave, false, null),
+                deOperador())); // H9: emite un operador (Tesoreria), no el beneficiario
     }
 
     @Test
@@ -217,7 +217,7 @@ class CU28RechazosTest extends BaseDeEntregas {
                                 'des-01-otra')
                         """
                                 .formatted(c.entregaId(), c.proveedorId(), c.cuentaId())))
-                .contains("uq_orden_desembolso_entrega_viva");
+                .contains("uq_orden_desembolso_viva_por_entrega");
     }
 
     @Test

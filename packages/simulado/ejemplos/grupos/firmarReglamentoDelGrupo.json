@@ -8,32 +8,28 @@
       "estado": 200,
       "cuerpo": {
         "participanteId": "0e354169-0e47-48e3-8072-198a1c7c9a4c",
-        "estadoDelGrupo": "estadoDelGrupo",
-        "grupoConformado": true
+        "estadoDelGrupo": "estadoDelGrupo"
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
         "participanteId": "0e354169-0e47-48e3-8072-198a1c7c9a4c",
-        "estadoDelGrupo": "estadoDelGrupo",
-        "grupoConformado": false
+        "estadoDelGrupo": "estadoDelGrupo"
       }
     },
     "adverso": {
       "estado": 200,
       "cuerpo": {
         "participanteId": "0e354169-0e47-48e3-8072-198a1c7c9a4c",
-        "estadoDelGrupo": "estadoDelGrupo",
-        "grupoConformado": true
+        "estadoDelGrupo": "estadoDelGrupo"
       }
     },
     "aceptado": {
       "estado": 202,
       "cuerpo": {
         "participanteId": "0e354169-0e47-48e3-8072-198a1c7c9a4c",
-        "estadoDelGrupo": "estadoDelGrupo",
-        "grupoConformado": true
+        "estadoDelGrupo": "estadoDelGrupo"
       }
     },
     "intermitente": {
@@ -49,7 +45,7 @@
       "estado": 422,
       "cuerpo": {
         "codigo": "AP-CU69-05",
-        "mensaje": "Reglamento cambio",
+        "mensaje": "Token invalido",
         "detalle": {},
         "trazaId": "traza-firmarReglamentoDelGrupo-rechazo"
       }

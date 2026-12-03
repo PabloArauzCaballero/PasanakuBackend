@@ -30,7 +30,7 @@ export function finDelDia(fecha: string): string | null {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Campo, DialogoDeActo, Esqueleto, ListaDeOpciones],
   template: `
-    <ap-dialogo-de-acto titulo="Asignar un rol" textoDeConfirmar="Asignar rol" etiquetaDeMotivo="Justificación" [minimoDeMotivo]="10" [maximoDeMotivo]="200" [valido]="esValido()" [accion]="accion" [abierto]="true" (abiertoChange)="!$event && cerrar.emit()" [(error)]="error" (completado)="alCompletar($event)">
+    <ap-dialogo-de-acto [atadura]="{ acto: 'ASIGNAR_ROL', recurso: usuarioId() }" titulo="Asignar un rol" textoDeConfirmar="Asignar rol" etiquetaDeMotivo="Justificación" [minimoDeMotivo]="10" [maximoDeMotivo]="200" [valido]="esValido()" [accion]="accion" [abierto]="true" (abiertoChange)="!$event && cerrar.emit()" [(error)]="error" (completado)="alCompletar($event)">
       @if (roles.isLoading()) {
         <ap-esqueleto [lineas]="3" etiqueta="Cargando los roles que se pueden asignar" />
       } @else if (roles.error()) {

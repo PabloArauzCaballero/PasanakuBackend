@@ -1,0 +1,22 @@
+# H10.S1.M4 — R7-31 grupos acepta montoQueLaLevanta null de garantia 1.5.0 y falla cerrado (AP-CU68-01) sin NPE
+Contrato leido: origin/claude/mvp-ejec7-importe-con-moneda @ 581ca50ba, garantia.yaml version 1.5.0, RestriccionVigente (required vigente, montoQueLaLevanta [string,null] deprecated, moneda, porMoneda).
+Doble de contrato declarado: servicios/grupos/src/test/resources/contratos/garantia-1.5.0-restriccion-vigente.json
+
+$ ./gradlew -q :servicios:grupos:contractTest  -> rc=0
+TEST-bo.aportaya.grupos.infraestructura.clientes.CalificacionesPorHttpPactoContratoTest.xml tests=3 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.grupos.infraestructura.clientes.HechosRestriccionGarantiaContratoTest.xml tests=7 skipped=0 failures=0 errors=0
+
+$ ./gradlew -q :servicios:grupos:test --tests *HechosPorHttpTest* :servicios:grupos:integrationTest --tests *CU68*  -> rc=0
+TEST-bo.aportaya.grupos.infraestructura.clientes.HechosPorHttpTest.xml tests=10 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.grupos.CU68AceptarIngresoTest.xml tests=10 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.grupos.CU68AdmisionConcurrenteTest.xml tests=1 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.grupos.CU68AdmisionTest.xml tests=11 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.grupos.CU68MotorTest.xml tests=8 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.grupos.CU68SustitucionAutomaticaTest.xml tests=7 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.grupos.CU68SustitucionTest.xml tests=10 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.grupos.CU68Test.xml tests=17 skipped=0 failures=0 errors=0
+(CU68Test 17/17 incluye restriccionSinMonto: AP-CU68-01 sin montoQueLaLevanta en el detalle)
+
+## Kill-test: HechosRestriccionGarantiaContratoTest SIN el arreglo (stash de src/main): rc=1, 7 tests completed, 3 failed
+java.lang.NullPointerException: Cannot invoke "String.toCharArray()" because "val" is null   (x2: null con varias monedas, null incoherente)
+java.lang.NumberFormatException: Character c is neither a decimal digit number ...   (monto ilegible)

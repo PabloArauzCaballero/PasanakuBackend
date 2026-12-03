@@ -1,0 +1,10 @@
+Integración 25 @ ad7f468fb · gate de código (forma CIERRE-T1; cobertura en la regresión por servicio). Base pasanaku re-aplicada con sql/ del árbol integrado.
+=== ./gradlew spotlessCheck
+BUILD SUCCESSFUL in 21s
+exit=0
+=== ./gradlew check -x test -x jacocoTestCoverageVerification -x jacocoTestReport
+BUILD SUCCESSFUL in 3m 56s
+exit=0
+=== ./gradlew testBarrido
+BUILD SUCCESSFUL in 20s
+exit=0

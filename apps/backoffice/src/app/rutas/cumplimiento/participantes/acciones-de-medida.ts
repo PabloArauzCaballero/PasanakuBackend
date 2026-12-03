@@ -12,6 +12,7 @@ import type { ExpedienteDeMedida } from 'clientes/angular/identidad/model/expedi
 import type { Observable } from 'rxjs';
 import { Sesion } from '../../../nucleo/sesion';
 import { DialogoDeActo } from '../../sistemas/compartido/dialogo-de-acto';
+import type { AtaduraSinMonto } from '../../sistemas/dominio/paso-de-seguridad-v2';
 import { tieneAlguno } from '../compartido/acceso';
 import {
   accionesDeParticipantes,
@@ -32,6 +33,8 @@ type Acto = {
   minimo: number;
   maximo: number;
   destructivo: boolean;
+  /** Qué firma el segundo factor (step-up v2): el acto sobre este expediente. */
+  atadura: AtaduraSinMonto;
   accion: (evidencia: string, motivo: string) => Observable<unknown>;
 };
 
@@ -62,6 +65,7 @@ type Acto = {
         [minimoDeMotivo]="a.minimo"
         [maximoDeMotivo]="a.maximo"
         [accion]="a.accion"
+        [atadura]="a.atadura"
         [abierto]="true"
         (abiertoChange)="!$event && acto.set(null)"
         (completado)="cambio.emit()"
@@ -113,6 +117,7 @@ export class AccionesDeMedida {
           minimo: 20,
           maximo: 2000,
           destructivo: false,
+          atadura: { acto: 'LIBERAR_ENTREGA_DE_MEDIDA', recurso: id },
           accion: (evidencia, motivo) => this.api.liberar(id, motivo, evidencia),
         },
       });
@@ -130,6 +135,7 @@ export class AccionesDeMedida {
       minimo: 50,
       maximo: 4000,
       destructivo: confirma,
+      atadura: { acto: 'DECIDIR_MEDIDA', recurso: id },
       accion: (evidencia, motivo) => this.api.decidir(id, resultado, motivo, evidencia),
     };
   }
@@ -144,6 +150,7 @@ export class AccionesDeMedida {
       minimo: 50,
       maximo: 4000,
       destructivo: !acepta,
+      atadura: { acto: 'RESOLVER_MEDIDA', recurso: id },
       accion: (evidencia, motivo) => this.api.resolver(id, resultado, motivo, evidencia),
     };
   }

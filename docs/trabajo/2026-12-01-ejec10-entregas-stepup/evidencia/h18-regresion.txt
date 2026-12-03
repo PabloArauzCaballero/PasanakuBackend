@@ -1,0 +1,21 @@
+$ ./gradlew :servicios:entregas:check :servicios:entregas:webTest :servicios:entregas:integrationTest :servicios:entregas:contractTest :servicios:entregas:testBarrido --rerun-tasks   (H18 @ 6b1037b00)
+BUILD SUCCESSFUL in 1m 56s
+test 62 fallas 0 omitidas 0
+webTest 102 fallas 0 omitidas 0
+integrationTest 199 fallas 0 omitidas 0
+contractTest 4 fallas 0 omitidas 0
+testBarrido 2 fallas 0 omitidas 0
+   (integrationTest 199 = 191 de H17 + 8 de CU28PagoTardioRetenidaTest)
+
+$ ./gradlew --continue :servicios:nucleo-financiero:check :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:contractTest :servicios:nucleo-financiero:testBarrido --rerun-tasks
+BUILD FAILED in 3m 22s
+test 112 fallas 0 omitidas 0
+webTest 120 fallas 0 omitidas 0
+integrationTest 544 fallas 0 omitidas 0
+contractTest 12 fallas 0 omitidas 0
+testBarrido 4 fallas 1 omitidas 0
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+    java.lang.AssertionError: [tamano-archivo: 300 lineas o mas bloquean — son varias piezas que nadie separo] 
+    Expecting empty but was: ["main/java/bo/aportaya/nucleofinanciero/aplicacion/CU14ReversarTransaccion.java  313 lineas (limite 300)",
+        "test/java/bo/aportaya/nucleofinanciero/CU14ContraAsientoTest.java  595 lineas (limite 300)"]
+   (preexistente desde el merge de nice-mayer, H17: EXTERNAL de EJEC-7. H18 no toca nucleo: git diff 1e3fa68c..HEAD -- servicios/nucleo-financiero = 0 lineas)

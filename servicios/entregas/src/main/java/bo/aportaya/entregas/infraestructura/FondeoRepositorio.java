@@ -33,6 +33,18 @@ public class FondeoRepositorio {
     }
 
     public Optional<Fondeo> delTurno(DSLContext dsl, UUID turnoId) {
+        return leer(dsl, DSL.field("turno_id", UUID.class).eq(turnoId));
+    }
+
+    /**
+     * El fondeo de una entrega, con candado. Es la fuente propia de que el pozo de esa entrega esta cobrado y
+     * reservado para ella (R2, EJEC10): CU-28 lo consulta en vez de creerle al cliente.
+     */
+    public Optional<Fondeo> deLaEntrega(DSLContext dsl, UUID entregaId) {
+        return leer(dsl, DSL.field("entrega_id", UUID.class).eq(entregaId));
+    }
+
+    private Optional<Fondeo> leer(DSLContext dsl, org.jooq.Condition condicion) {
         return dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("entrega_id", UUID.class),
@@ -47,7 +59,7 @@ public class FondeoRepositorio {
                         DSL.field("monto_pendiente", BigDecimal.class),
                         DSL.field("version", Integer.class))
                 .from(DSL.table(DSL.name("entregas", "fondeo_entrega")))
-                .where(DSL.field("turno_id", UUID.class).eq(turnoId))
+                .where(condicion)
                 .forUpdate()
                 .fetchOptional(f -> {
                     Moneda m = Moneda.valueOf(f.get("moneda", String.class));
@@ -86,7 +98,8 @@ public class FondeoRepositorio {
             FondeoDelPozo.Resultado c,
             String clave,
             OffsetDateTime corte,
-            OffsetDateTime ahora) {
+            OffsetDateTime ahora,
+            UUID fondeadaPor) {
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("entregas", "fondeo_entrega")))
                 .set(DSL.field("id", UUID.class), id)
@@ -110,6 +123,7 @@ public class FondeoRepositorio {
                 .set(DSL.field("estado", String.class), c.completo() ? "FONDEADO" : "CON_PENDIENTE")
                 .set(DSL.field("corte_en", OffsetDateTime.class), corte)
                 .set(DSL.field("fondeada_en", OffsetDateTime.class), c.completo() ? ahora : null)
+                .set(DSL.field("fondeada_por", UUID.class), c.completo() ? fondeadaPor : null)
                 .set(DSL.field("clave_idempotencia", String.class), clave)
                 .set(DSL.field("version", Integer.class), 0)
                 .execute();
@@ -118,7 +132,12 @@ public class FondeoRepositorio {
 
     /** Reintento de un fondeo con pendiente: la version de lectura es la precondicion de la escritura. */
     public boolean completar(
-            DSLContext dsl, Fondeo previo, FondeoDelPozo.Resultado c, OffsetDateTime corte, OffsetDateTime ahora) {
+            DSLContext dsl,
+            Fondeo previo,
+            FondeoDelPozo.Resultado c,
+            OffsetDateTime corte,
+            OffsetDateTime ahora,
+            UUID fondeadaPor) {
         return dsl.update(DSL.table(DSL.name("entregas", "fondeo_entrega")))
                         .set(
                                 DSL.field("monto_confirmado", BigDecimal.class),
@@ -138,6 +157,9 @@ public class FondeoRepositorio {
                         .set(DSL.field("estado", String.class), c.completo() ? "FONDEADO" : "CON_PENDIENTE")
                         .set(DSL.field("corte_en", OffsetDateTime.class), corte)
                         .set(DSL.field("fondeada_en", OffsetDateTime.class), c.completo() ? ahora : null)
+                        // Quien completa el pozo es quien lo deja FONDEADO; mientras siga con pendiente, nadie lo
+                        // fondeo.
+                        .set(DSL.field("fondeada_por", UUID.class), c.completo() ? fondeadaPor : null)
                         .set(DSL.field("version", Integer.class), previo.version() + 1)
                         .where(DSL.field("id", UUID.class).eq(previo.id()))
                         .and(DSL.field("version", Integer.class).eq(previo.version()))
@@ -183,5 +205,28 @@ public class FondeoRepositorio {
                 .set(DSL.field("resuelta_en", OffsetDateTime.class), ahora)
                 .where(DSL.field("id", UUID.class).eq(incidenciaId))
                 .execute();
+    }
+
+    /**
+     * R10-05 · registra el pedido de refondeo con su clave. Vacio si el pedido es NUEVO; si la clave ya existia, la
+     * entrega de ese pedido anterior. La barrera es el indice unico, no un SELECT previo (regla 91.2.4).
+     */
+    public Optional<UUID> pedidoDeRefondeoPrevio(
+            DSLContext dsl, String clave, UUID entregaId, UUID pedidoPor, OffsetDateTime ahora) {
+        int nuevo = dsl.execute(
+                """
+                INSERT INTO entregas.pedido_refondeo (clave_idempotencia, entrega_id, pedido_por, pedido_en)
+                VALUES (?, ?, ?, CAST(? AS timestamptz))
+                ON CONFLICT (clave_idempotencia) DO NOTHING""",
+                clave,
+                entregaId,
+                pedidoPor,
+                ahora);
+        if (nuevo == 1) {
+            return Optional.empty();
+        }
+        return Optional.of(
+                dsl.fetchOne("SELECT entrega_id FROM entregas.pedido_refondeo WHERE clave_idempotencia = ?", clave)
+                        .get(0, UUID.class));
     }
 }

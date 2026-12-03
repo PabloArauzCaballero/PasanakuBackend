@@ -1,6 +1,6 @@
 # Reporte — Cierre del traspaso y MVP del ciclo central (orquestación por sesiones)
 
-> **AVANCE: 27 / 42 — 64,3 %.** (`plan_status.py`). **CIERRE-T1 (2026-12-03): CI completa en verde en `claude/nice-mayer-29szbv` para los PR de tanda 1** — integrado `claude/mvp-pre-pr` (spotless + partición) y corregidos los 3 fallos abiertos (CU71 compila con `ContextoSesion`; ámbito declarado de `listarMisObligacionesAbiertas`; humo 55 → 57 selladas). **`claude/mvp-ejec3-movil-ciclo` NO integrada: conflicto de contrato en `grupos.yaml` (1.1.0 vs 2.0.0 ADR-059) → tanda 2.** EJEC-12 y EJEC-11 siguen en tanda 2; nada fusionado a `dev` ni `test`.
+> **AVANCE: 29 / 46 — 63,0 %.** (`plan_status.py`). **INTEG-T2b (2026-12-03): tanda 2 en `claude/nice-mayer-29szbv`, una rama por vez.** Integraciones 22 (EJEC-11) y 23 (EJEC-15) VERDES y empujadas; **24 (EJEC-7) EN ROJO, no integrada** (no compila núcleo tras el merge + 10 archivos ≥300 líneas; R7-31 sí cerrado); **25 (EJEC-10) EN ROJO, no integrada** (simulado: uuid inválido por bug de `uuidDe`; todo lo demás verde). SHA final nice-mayer: ver commit de cierre INTEG-T2b, ver sección INTEG-T2b. Nada fusionado a `dev` ni `test`.
 
 CIERRE-T1: VERDE @d467b12a5
 
@@ -76,6 +76,23 @@ No cubierto (CIERRE-T1):
 - Jobs que este contenedor no puede correr: `app-integracion` y `release-ios` (macOS), `imagenes` (docker build + Trivy), `dependencias` (OSV), gitleaks/Trivy de `seguridad`, `e2e` (solo en main), `e2e-financiero`, f7 humo Postman (la CI lo saltea sin backend vivo).
 - Testcontainers con Ryuk deshabilitado e imágenes desde `mirror.gcr.io` retaggeadas a su nombre de Docker Hub (mismo contenido).
 - La corrida regenera capturas PNG y cabeceras `clientes/dart/*` (deriva ya registrada en el reporte pre-PR, la CI no la compara): se restauraron, no se commitearon.
+
+## INTEG-T2b — integración de tanda 2 en nice-mayer (2026-12-03, sesión de nube)
+
+Relevo de INTEG-T2a (cortada sin push). Base `85c3d8e1f`. Worktree aparte (`gradlew.bat` del checkout con CRLF, intacto).
+Entorno: Postgres 16 local en 5433, dockerd 29.9.3, TESTCONTAINERS_RYUK_DISABLED=true, Flutter 3.44.8, yarn 4.18.0.
+
+| n | Rama | Resultado | Evidencia |
+|---|---|---|---|
+| 22 | `origin/claude/mvp-ejec11-orden-por-calificacion` @ e3449afbf | VERDE — merge sin conflictos; ci_pasos 15/15; esquema ×2 (463 tablas) + semillas ×2 (2.ª: 0 INSERT) + humo 166 OK / 0 FALLA; spotlessCheck/check/testBarrido exit 0; regresión grupos+transparencia+auditoria `--rerun-tasks` con cobertura 1184 tests / 0 fallos; front (generateOpenApiClients → f0d → lint → typecheck → test:front) exit 0 | `evidencia/integracion-22-*.txt` |
+| 23 | `origin/claude/mvp-ejec15-portal-stepup-v2` @ 02a607498 | VERDE — merge sin conflictos (solo `apps/backoffice` y docs); ci_pasos 15/15; esquema ×2 + semillas ×2 + humo 0 FALLA; spotlessCheck/check/testBarrido exit 0; front 8/8 exit 0. Regresión Gradle por servicio: N/A (no toca servicios) | `evidencia/integracion-23-*.txt` |
+| 24 | `origin/claude/mvp-ejec7-importe-con-moneda` @ 2ee5ba7ff | **ROJO — NO integrada** (merge local descartado, nada empujado). 3 conflictos resueltos (CU14 → partición `CU14ContraAsientoAdopcionTest`; metadata regenerada; plan maestro) + cifras 204 restricciones; ci_pasos 15/15 y esquema verdes; falla `nucleo-financiero:compileJava` (`Map` sin import, perdido en el merge), testBarrido 300 líneas en 10 archivos de EJEC-7 (cumplimiento, garantía, organizador, inversiones, tarifas) y spotless de tarifas. R7-31: productor garantía 6/6 y consumidor grupos 7/7 sobre el mismo pacto (sha256 idéntico), con y sin `montoQueLaLevanta` | `evidencia/integracion-24-NO-integrada.txt` |
+| 25 | `origin/claude/mvp-ejec10-entregas-stepup` @ 087dc9588 | **ROJO — NO integrada** (merge local descartado, nada empujado). 6 conflictos resueltos (humo 62 selladas; metadata regenerada; cifras 205 restricciones/366 tablas); ci_pasos 15/15, esquema ×2 + humo, gate de código, regresión entregas+nucleo+auditoria 1409/0, lint, typecheck: verdes. Falla `yarn test:front` simulado 1/433: `entregas/consultarEntrega` `fondeadaPor` no es uuid — causa raíz `uuidDe` (`hex(h1 ^ h2)` con signo) en `packages/simulado/src/muestra.ts` | `evidencia/integracion-25-NO-integrada.txt` |
+
+Hallazgos de entorno (no producto), registrados en la evidencia de la 22:
+- `./gradlew check` suelto falla `jacocoTestCoverageVerification` en **todos** los módulos (incluidos no tocados) porque la cobertura suma corredores que `check` no ejecuta; se verifica cobertura en la regresión por servicio (verde).
+- `yarn test:front`/`typecheck` exigen antes `generateOpenApiClients` y los `build` de f0d, como en ci.yml.
+- Deriva previa (no gateada por CI) en `clientes/dart/*` e `identidad/asignarRolesUsuarioInterno.json` tras regenerar: no se commitea.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |

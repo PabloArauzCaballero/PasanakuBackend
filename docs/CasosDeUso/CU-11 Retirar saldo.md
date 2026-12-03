@@ -307,6 +307,15 @@ Dada una orden despachada que el proveedor real rechaza
 Cuando se resuelve la orden
 Entonces el dinero vuelve a estar disponible y no queda nada retenido
 Y el libro no registra ningún débito
+
+# Segundo factor del aprobador (EJEC10)
+Dado un retiro en revisión
+Cuando el aprobador lo aprueba con su segundo factor de operador
+Entonces queda AUTORIZADA y ese segundo factor ya no sirve otra vez
+
+Dado un retiro en revisión y vencida la convivencia del segundo factor
+Cuando el aprobador lo aprueba sin segundo factor
+Entonces se rechaza con AP-CU11-02 y el retiro sigue en revisión
 ```
 
 ## Ver también

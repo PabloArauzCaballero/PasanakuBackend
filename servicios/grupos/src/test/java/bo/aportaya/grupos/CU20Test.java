@@ -46,7 +46,6 @@ class CU20Test extends BaseDeCU20 {
                 true,
                 pedido.tarifarioVigenteId(),
                 true,
-                true,
                 UUID.randomUUID(),
                 100,
                 null);
@@ -73,13 +72,19 @@ class CU20Test extends BaseDeCU20 {
         dobles.publicarTarifario(tarifa);
         var pedido = entrada(tarifa, true, true);
         transaccion.execute(tx -> crearGrupo.ejecutar(pedido, contexto()));
+        var otroGrupo = new bo.aportaya.grupos.dominio.GrupoNuevo(
+                pedido.datos().nombre() + " (otro)",
+                pedido.datos().montoDelAporte(),
+                pedido.datos().periodicidad(),
+                pedido.datos().diaDeCobro(),
+                pedido.datos().cupos(),
+                pedido.datos().fechaDeInicio());
         var diferente = new bo.aportaya.grupos.aplicacion.CU20CrearGrupo.EntradaCreacion(
-                pedido.datos(),
+                otroGrupo,
                 pedido.organizador(),
                 true,
                 pedido.tarifarioVigenteId(),
                 true,
-                false,
                 pedido.claveIdempotencia(),
                 100,
                 null);

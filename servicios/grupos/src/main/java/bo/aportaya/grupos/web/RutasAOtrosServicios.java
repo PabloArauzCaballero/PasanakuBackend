@@ -21,7 +21,7 @@ import org.springframework.http.ResponseEntity;
  * Lo que este servicio le contesta a los demas para que ellos tampoco tengan que leer su esquema: no son casos de uso.
  * Salio de {@link GruposController} (limite de 300 lineas) sin cambiar ninguna ruta.
  */
-abstract class RutasAOtrosServicios extends RutasDeSubastaDelCupo {
+abstract class RutasAOtrosServicios extends RutasDelGrupo {
 
     /** El proceso que atiende lo publico: fijo, para poder leerlo en la bitacora. */
     private static final UUID PROCESO_PUBLICO = UUID.fromString("00000000-0000-0000-0000-0000000000f1");
@@ -71,7 +71,9 @@ abstract class RutasAOtrosServicios extends RutasDeSubastaDelCupo {
         return respuestas.consultarActividad(usuarioId, sesion.actual());
     }
 
+    /** Deprecada (ADR-059): solo sirve a los sorteos historicos, que conservan su orden. */
     @Override
+    @Deprecated(since = "2026-12-02")
     @Publico("CU-61: el paquete del sorteo es publico por diseno; poder recomputarlo desde afuera es su sentido")
     public ResponseEntity<PaqueteDelSorteo> consultarPaqueteDelSorteo(UUID sorteoId) {
         Traza.marcarCasoDeUso("CU-61", sorteoId.toString());

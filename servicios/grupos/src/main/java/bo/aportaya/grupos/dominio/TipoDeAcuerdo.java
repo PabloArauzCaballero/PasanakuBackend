@@ -4,11 +4,14 @@ package bo.aportaya.grupos.dominio;
  * Los tipos que el modelo admite, y solo esos.
  *
  * <p><b>Divergencia declarada con el caso de uso.</b> CU-63 nombra
- * {@code CONDONACION}, {@code EXPULSION}, {@code PERMUTA}, {@code TRASPASO_CUPO},
- * {@code DISOLUCION} y {@code REPETIR_SORTEO}. El {@code .puml} —que manda sobre el
- * flujo, contrato §1— dice otra cosa: los cuatro primeros llevan sufijo y los dos
- * ultimos no existen. Se usan los del modelo; renombrarlos seria inventar un enum
- * que la base rechaza.
+ * {@code CONDONACION}, {@code EXPULSION}, {@code TRASPASO_CUPO} y {@code DISOLUCION}. El
+ * {@code .puml} —que manda sobre el flujo, contrato §1— dice otra cosa: llevan sufijo, y
+ * el traspaso no tiene tipo propio. Se usan los del modelo; renombrarlos seria inventar un
+ * enum que la base rechaza.
+ *
+ * <p>{@code PERMUTA_TURNOS} y {@code REPETIR_SORTEO} se retiraron (R11H9-05, 2026-12-02): en el
+ * modelo unico el orden de cobro sale de la calificacion al iniciar (ADR-059) y nada ejecuta una
+ * permuta ni un sorteo repetido. Votarlos era aprobar algo que no pasa.
  */
 public enum TipoDeAcuerdo {
     ADMISION_REEMPLAZO,
@@ -17,8 +20,7 @@ public enum TipoDeAcuerdo {
     CAMBIO_REGLAMENTO,
     CONDONACION_MORA,
     DISOLUCION_ANTICIPADA,
-    EXPULSION_PARTICIPANTE,
-    PERMUTA_TURNOS;
+    EXPULSION_PARTICIPANTE;
 
     /**
      * El tipo del modelo para un valor del contrato OpenAPI.
@@ -32,7 +34,6 @@ public enum TipoDeAcuerdo {
         return switch (valor) {
             case "CONDONACION" -> CONDONACION_MORA;
             case "EXPULSION" -> EXPULSION_PARTICIPANTE;
-            case "PERMUTA" -> PERMUTA_TURNOS;
             case "TRASPASO_CUPO" -> ADMISION_REEMPLAZO;
             case "DISOLUCION" -> DISOLUCION_ANTICIPADA;
             default -> valueOf(valor);
@@ -55,7 +56,6 @@ public enum TipoDeAcuerdo {
         return switch (this) {
             case CONDONACION_MORA -> "CONDONACION";
             case EXPULSION_PARTICIPANTE -> "EXPULSION";
-            case PERMUTA_TURNOS -> "PERMUTA";
             case ADMISION_REEMPLAZO -> "TRASPASO_CUPO";
             case DISOLUCION_ANTICIPADA -> "DISOLUCION";
             default -> name();

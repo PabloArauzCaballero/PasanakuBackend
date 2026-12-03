@@ -1,0 +1,50 @@
+{
+  "consumidor": "grupos",
+  "productor": "transparencia",
+  "version": 1,
+  "descripcion": "Pacto dirigido por el consumidor (2026-12-02, ADR-059, CU-137): al iniciar un grupo, grupos le pide a transparencia la calificacion vigente de cada titular para fijar el orden de cobro (mejor puntaje primero, sin historial al final). El consumidor es el cliente REAL CalificacionesPorHttp; el productor publica la operacion como consultarCalificacionesParaOrden en transparencia.yaml, solo para la identidad de servicio SERVICIO_GRUPOS. La prueba del consumidor (CalificacionesPorHttpPactoContratoTest, grupos) usa este archivo contra un servidor HTTP del JDK y compara el archivo con el OpenAPI REAL de transparencia; la del productor (CalificacionesParaOrdenWebTest, transparencia) comprueba que la ruta real responde los campos del pacto. Cualquier respuesta que no sea un 200 completo y legible es SIN DATO: el inicio falla limpio con AP-CU137-01. NO existe todavia una prueba contra el proceso real de transparencia.",
+  "identidades": {
+    "SERVICIO_GRUPOS": "Authorization: Bearer <token de la cuenta de servicio de grupos, emitido por identidad (ADR-024)>; nunca el de la sesion del organizador"
+  },
+  "interacciones": [
+    {
+      "id": "con-y-sin-historial",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/reputacion/calificaciones/de-personas?usuarioId={ana}&usuarioId={beto}",
+        "identidad": "SERVICIO_GRUPOS"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": ["usuarioId", "tieneHistorial", "puntaje", "modeloVersion", "calculadoEn", "factores"],
+        "ejemplo": [
+          {
+            "usuarioId": "{ana}",
+            "tieneHistorial": true,
+            "puntaje": "712.40",
+            "modeloVersion": "v1",
+            "calculadoEn": "2026-11-30T12:00:00Z",
+            "factores": [{"codigo": "PUNTUALIDAD_DE_APORTE", "contribucion": "712.40"}]
+          },
+          {
+            "usuarioId": "{beto}",
+            "tieneHistorial": false,
+            "factores": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sesion-de-persona",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/reputacion/calificaciones/de-personas?usuarioId={ana}",
+        "identidad": "PARTICIPANTE"
+      },
+      "respuesta": {
+        "estado": 403,
+        "consecuencia": "grupos trata el 403 como sin dato y el inicio falla con AP-CU137-01, sin cambios"
+      }
+    }
+  ]
+}

@@ -108,17 +108,17 @@ class VistaDelGrupo extends StatelessWidget {
         ],
         // Versión nueva del reglamento tras iniciar (H1.S7.M4): aceptarla, no ocupar.
         if (AvisoDeRefirma.aplica(d)) AvisoDeRefirma(detalle: d),
-        if (d.puedeSortear || d.sorteo != null) ...[
+        // El orden lo fija `/inicio` por calificación (ADR-059); el sorteo de desempate
+        // (P-19) se comprueba en la verificación pública, no se inicia desde la app.
+        if (d.sorteo != null) ...[
           Boton(
-            key: const ValueKey('iniciar-sorteo'),
-            texto: d.puedeSortear
-                ? TextosDetalleDelGrupo.iniciarSorteo
-                : TextosDetalleDelGrupo.verSorteo,
-            variante: d.puedeSortear
-                ? BotonVariante.primario
-                : BotonVariante.secundario,
+            key: const ValueKey('ver-sorteo'),
+            texto: TextosDetalleDelGrupo.verSorteo,
+            variante: BotonVariante.secundario,
             expandido: true,
-            onPressed: () => context.push('/pasanaku/grupos/$id/sorteo'),
+            onPressed: () => context.push(
+              '/pasanaku/sorteos/${d.sorteo!.sorteoId}/verificar',
+            ),
           ),
           const SizedBox(height: Espacio.s3),
         ] else if (d.soyOrganizador && completo) ...[

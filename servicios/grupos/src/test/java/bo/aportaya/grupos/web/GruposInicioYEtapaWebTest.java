@@ -59,7 +59,6 @@ import org.springframework.test.web.servlet.ResultActions;
         })
 @MockitoBean(
         types = {
-            bo.aportaya.grupos.aplicacion.CU64TraspasoPorSubasta.class,
             CanjearInvitacion.class,
             CU59CalcularPlazo.class,
             CU64TraspasarCupo.class,
@@ -70,7 +69,6 @@ import org.springframework.test.web.servlet.ResultActions;
             AdmisionDelGrupo.class,
             CU69Invitar.class,
             RespuestasAOtrosServicios.class,
-            SorteoDelGrupo.class,
             CU69EnlaceDeGrupo.class,
             Consultas.class,
             GruposDeBackoffice.class
@@ -136,6 +134,18 @@ class GruposInicioYEtapaWebTest {
         }
 
         @Test
+        @DisplayName("422 AP-CU137-01 con transparencia caida: codigo estable y mensaje accionable, nunca 500")
+        void transparenciaCaida() throws Exception {
+            when(integrantes.iniciar(eq(GRUPO), any(), any()))
+                    .thenThrow(new ErrorDeNegocio(
+                            CodigoError.de(137, 1), "No pudimos consultar las calificaciones para ordenar el cobro."));
+            iniciar(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU137-01"))
+                    .andExpect(jsonPath("$.trace").doesNotExist());
+        }
+
+        @Test
         @DisplayName("422 AP-CU69-16 con el conteo en el detalle, para que la app diga «faltan N»")
         void umbralNoAlcanzado() throws Exception {
             when(integrantes.iniciar(eq(GRUPO), any(), any()))
@@ -175,7 +185,7 @@ class GruposInicioYEtapaWebTest {
                             """
                             {"nombre":"Pasanaku del barrio","montoAporte":{"monto":"%s","moneda":"BOB"},
                              "periodicidad":"MENSUAL","cupos":%d,"diaCobro":5,
-                             "modalidadTurnos":"SORTEO_ALEATORIO","fechaDeInicio":"2026-12-01"%s}
+                             "fechaDeInicio":"2026-12-01"%s}
                             """
                                     .formatted(aporte, cupos, etapa)));
         }

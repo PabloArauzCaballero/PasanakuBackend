@@ -17,14 +17,35 @@
         "cuposOcupados": 0,
         "soyOrganizador": true,
         "debeFirmar": true,
-        "puedeSortear": true,
+        "reglamentoPendienteDeAceptar": true,
+        "etapaMinima": "MNNNNNNNNNNNNNNN",
+        "minimoParaIniciar": 1,
+        "puedoIniciar": true,
         "reglamento": {
           "texto": "texto",
-          "hash": "7777777777777777777777777777777777777777777777777777777777777777"
+          "hash": "7777777777777777777777777777777777777777777777777777777777777777",
+          "version": 0
         },
         "sorteo": {
           "sorteoId": "3cb61c00-252a-4dc4-899c-e1c461e119c4",
-          "estado": "COMPROMETIDO"
+          "estado": "REVELADO"
+        },
+        "ordenDeCobro": {
+          "criterio": "CALIFICACION",
+          "asignadoEn": "2026-01-15T10:30:00Z",
+          "miCalificacion": {
+            "turno": 1,
+            "tieneHistorial": true,
+            "puntaje": "4.44",
+            "modeloVersion": "modeloVersion",
+            "calculadoEn": "2026-01-15T10:30:00Z",
+            "factores": [
+              {
+                "codigo": "codigo",
+                "contribucion": "4.44"
+              }
+            ]
+          }
         },
         "integrantes": [
           {
@@ -35,7 +56,11 @@
             "estado": "LIBRE",
             "esOrganizador": true,
             "soyYo": true,
-            "turno": 1
+            "turno": 1,
+            "etapa": {
+              "codigo": "MNNNNNNNNNNNNNNN",
+              "nombre": "nombre"
+            }
           }
         ]
       }
@@ -53,14 +78,30 @@
         "cuposOcupados": 0,
         "soyOrganizador": false,
         "debeFirmar": false,
-        "puedeSortear": false,
+        "reglamentoPendienteDeAceptar": false,
+        "etapaMinima": "AA",
+        "minimoParaIniciar": 1,
+        "puedoIniciar": false,
         "reglamento": {
           "texto": "texto",
-          "hash": "0000000000000000000000000000000000000000000000000000000000000000"
+          "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "version": 0
         },
         "sorteo": {
           "sorteoId": "3cb61c00-252a-4dc4-899c-e1c461e119c4",
-          "estado": "COMPROMETIDO"
+          "estado": "REVELADO"
+        },
+        "ordenDeCobro": {
+          "criterio": "CALIFICACION",
+          "asignadoEn": "2026-01-15T10:30:00Z",
+          "miCalificacion": {
+            "turno": 1,
+            "tieneHistorial": false,
+            "puntaje": "0.00",
+            "modeloVersion": "modeloVersion",
+            "calculadoEn": "2026-01-15T10:30:00Z",
+            "factores": []
+          }
         },
         "integrantes": []
       }
@@ -78,14 +119,35 @@
         "cuposOcupados": 0,
         "soyOrganizador": true,
         "debeFirmar": true,
-        "puedeSortear": true,
+        "reglamentoPendienteDeAceptar": true,
+        "etapaMinima": "MNNNNNNNNNNNNNNN",
+        "minimoParaIniciar": 1,
+        "puedoIniciar": true,
         "reglamento": {
           "texto": "texto",
-          "hash": "7777777777777777777777777777777777777777777777777777777777777777"
+          "hash": "7777777777777777777777777777777777777777777777777777777777777777",
+          "version": 0
         },
         "sorteo": {
           "sorteoId": "3cb61c00-252a-4dc4-899c-e1c461e119c4",
-          "estado": "COMPROMETIDO"
+          "estado": "REVELADO"
+        },
+        "ordenDeCobro": {
+          "criterio": "CALIFICACION",
+          "asignadoEn": "2026-01-15T10:30:00Z",
+          "miCalificacion": {
+            "turno": 1,
+            "tieneHistorial": true,
+            "puntaje": "4.44",
+            "modeloVersion": "modeloVersion",
+            "calculadoEn": "2026-01-15T10:30:00Z",
+            "factores": [
+              {
+                "codigo": "codigo",
+                "contribucion": "4.44"
+              }
+            ]
+          }
         },
         "integrantes": [
           {
@@ -96,7 +158,11 @@
             "estado": "LIBRE",
             "esOrganizador": true,
             "soyYo": true,
-            "turno": 1
+            "turno": 1,
+            "etapa": {
+              "codigo": "MNNNNNNNNNNNNNNN",
+              "nombre": "nombre"
+            }
           }
         ]
       }

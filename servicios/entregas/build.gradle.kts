@@ -29,6 +29,9 @@ dependencies {
     implementation(libs.spring.boot.web)
     implementation(libs.spring.boot.actuator)
     implementation(libs.spring.boot.validation)
+    // B-20 (EJEC10): valida la evidencia step-up (JWT de identidad) con el JwtDecoder comun. Mismo modulo que
+    // nucleo-financiero; ya llegaba en tiempo de ejecucion por comun-web, ahora tambien al compilar.
+    implementation(libs.spring.boot.oauth2)
     implementation(libs.jooq)
     implementation(libs.kafka)
     implementation(libs.shedlock)

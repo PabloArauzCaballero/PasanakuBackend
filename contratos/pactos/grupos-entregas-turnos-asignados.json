@@ -1,13 +1,16 @@
 {
   "productor": "grupos",
   "consumidor": "entregas",
-  "version": 1,
-  "estado": "PROPUESTA DEL CONSUMIDOR (F3.L2.M01): el productor todavia no lo emite; lo implementa el duenio de grupos",
+  "version": 2,
+  "estado": "PROPUESTA DEL CONSUMIDOR (F3.L2.M01; v2 EJEC10 R10-01, 2026-12-02): el productor todavia no lo emite; lo implementa el duenio de grupos",
   "descripcion": "Los turnos que asigno el sorteo, con su periodo, su cupo y el titular del cupo: entregas guarda una copia de lectura para saber a quien entregar el pozo de cada periodo sin llamar a grupos en el camino del dinero (regla 98.2.5). Se emite por el outbox de grupos cuando el sorteo se revela (CU60Sortear) y otra vez, con el turno afectado, cada vez que cambia el titular de un cupo (reemplazo votado, retiro con reemplazo). El evento lleva la version del turno: entregas aplica solo una version mayor a la que ya tiene (orden). Consumidor: entregas (ConsumidorDeTurnosAsignadosKafka), idempotente por event_id.",
   "topico": "aportaya.grupos.turnos_asignados",
   "tipo": "grupos.turnos_asignados",
   "agregado": "grupo",
-  "cabeceras": ["event_id", "correlation_id"],
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
   "campos": {
     "grupoId": "uuid del grupo (clave del mensaje)",
     "turnos[].turnoId": "uuid de grupos.turno",
@@ -15,9 +18,17 @@
     "turnos[].periodoId": "uuid de grupos.periodo cuyo pozo recibe ese turno",
     "turnos[].cupoId": "uuid del cupo",
     "turnos[].titularParticipanteId": "uuid del participante titular del cupo AL emitir",
-    "turnos[].version": "entero creciente por turno: el consumidor descarta una version vieja"
+    "turnos[].version": "entero creciente por turno: el consumidor descarta una version vieja",
+    "turnos[].titularUsuarioId": "uuid del USUARIO del participante titular (v2, opcional para el consumidor). entregas solo ordena el desembolso de un turno a una cuenta de ese usuario (R-DES-02); si falta, la emision se rechaza (AP-CU28-13, falla cerrado). Es un identificador, no un dato personal"
   },
-  "consumidorExige": ["grupoId", "turnos[].turnoId", "turnos[].periodoId", "turnos[].cupoId", "turnos[].titularParticipanteId", "turnos[].version"],
+  "consumidorExige": [
+    "grupoId",
+    "turnos[].turnoId",
+    "turnos[].periodoId",
+    "turnos[].cupoId",
+    "turnos[].titularParticipanteId",
+    "turnos[].version"
+  ],
   "ejemplo": {
     "grupoId": "e2000000-0000-4000-8000-000000000001",
     "turnos": [
@@ -27,13 +38,15 @@
         "periodoId": "e2000000-0000-4000-8000-000000000021",
         "cupoId": "e2000000-0000-4000-8000-000000000031",
         "titularParticipanteId": "e2000000-0000-4000-8000-000000000041",
-        "version": 1
+        "version": 1,
+        "titularUsuarioId": "e2000000-0000-4000-8000-000000000051"
       }
     ]
   },
   "garantias": [
     "grupos publica todos los turnos al revelar el sorteo, en la misma transaccion que los crea",
     "un cambio de titular se republica con el turno afectado y una version mayor",
-    "sin datos personales: solo identificadores (regla 90.2)"
+    "sin datos personales: solo identificadores (regla 90.2)",
+    "v2: un cambio de titular republica tambien titularUsuarioId; v1 sin el campo sigue siendo legible (la emision queda cerrada)"
   ]
 }

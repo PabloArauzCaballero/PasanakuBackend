@@ -188,6 +188,10 @@ Y aparece en el tablero ordenada por plazo restante
 Dado un reembolso ya ejecutado
 Cuando el webhook del proveedor llega dos veces
 Entonces el saldo se debita una sola vez
+
+Dado un período recaudado completo con un pago de Bs 500
+Cuando se ejecuta un reembolso aprobado de ese pago
+Entonces el recaudo que consulta entregas vuelve a informar faltante de Bs 500
 ```
 
 ## Ver también

@@ -42,11 +42,8 @@ class TextosDetalleDelGrupo {
   static const tituloFirma = 'Reglamento del grupo';
   static const firmar = 'Firmar el reglamento';
   static const firmado = 'Listo, firmaste el reglamento.';
-  static const firmadoYCompleto =
-      '¡Listo! Con tu firma el grupo quedó completo.';
 
   // Sorteo
-  static const iniciarSorteo = 'Iniciar sorteo';
   static const verSorteo = 'Ver el orden de cobro';
   static const esperandoFirmas =
       'Cuando todos los cupos estén ocupados y firmados vas a poder iniciar el sorteo.';

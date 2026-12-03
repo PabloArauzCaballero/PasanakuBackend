@@ -1,0 +1,32 @@
+{
+  "procedencia": "Doble de CONTRATO (regla 65). Ejemplos armados a mano contra el esquema RestriccionVigente de servicios/garantia/src/main/resources/openapi/garantia.yaml version 1.5.0, rama origin/claude/mvp-ejec7-importe-con-moneda @ 581ca50ba (2026-12-02), todavia sin integrar. Datos sinteticos.",
+  "esquema": {
+    "required": ["vigente", "montoQueLaLevanta", "moneda", "porMoneda"],
+    "montoQueLaLevanta": "[string, null] · deprecated · pattern ^-?\\d+\\.\\d{2}$ · null con deudas vivas en mas de una moneda",
+    "moneda": "[string, null] enum [BOB, USD, null]",
+    "porMoneda": "array de Dinero {monto, moneda}"
+  },
+  "ejemplos": {
+    "conMontoUnaMoneda": {
+      "vigente": true, "nivel": "SIN_GRUPOS_NUEVOS", "montoQueLaLevanta": "450.00", "moneda": "BOB",
+      "porMoneda": [{"monto": "450.00", "moneda": "BOB"}]
+    },
+    "nullConVariasMonedas": {
+      "vigente": true, "nivel": "SIN_GRUPOS_NUEVOS", "montoQueLaLevanta": null, "moneda": null,
+      "porMoneda": [{"monto": "450.00", "moneda": "BOB"}, {"monto": "30.00", "moneda": "USD"}]
+    },
+    "sinRestriccion": {
+      "vigente": false, "nivel": null, "montoQueLaLevanta": "0.00", "moneda": null, "porMoneda": []
+    },
+    "nullSinVigenteNiDeudas": {
+      "vigente": false, "nivel": null, "montoQueLaLevanta": null, "moneda": null, "porMoneda": []
+    },
+    "montoIlegible": {
+      "vigente": true, "nivel": "SIN_GRUPOS_NUEVOS", "montoQueLaLevanta": "cuatrocientos", "moneda": "BOB",
+      "porMoneda": []
+    },
+    "anterior14SinCamposNuevos": {
+      "vigente": true, "montoQueLaLevanta": "120.50"
+    }
+  }
+}

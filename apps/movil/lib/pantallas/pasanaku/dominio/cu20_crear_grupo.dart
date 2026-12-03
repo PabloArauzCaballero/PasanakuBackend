@@ -31,10 +31,8 @@ class CrearGrupo extends AsyncNotifier<SalidaGrupo?> {
     required EntradaGrupoPeriodicidadEnum periodicidad,
     required int cupos,
     required int diaCobro,
-    required EntradaGrupoModalidadTurnosEnum modalidadTurnos,
     required DateTime fechaDeInicio,
     String? organizadorId,
-    bool permitePermutaDeTurnos = false,
   }) async {
     if (state.isLoading) return;
     state = const AsyncLoading<SalidaGrupo?>();
@@ -51,10 +49,8 @@ class CrearGrupo extends AsyncNotifier<SalidaGrupo?> {
           periodicidad: periodicidad,
           cupos: cupos,
           diaCobro: diaCobro,
-          modalidadTurnos: modalidadTurnos,
           fechaDeInicio: fechaDeInicio,
           organizadorId: organizadorId,
-          permitePermutaDeTurnos: permitePermutaDeTurnos,
           etapaMinima: etapaMinima,
         ),
       );

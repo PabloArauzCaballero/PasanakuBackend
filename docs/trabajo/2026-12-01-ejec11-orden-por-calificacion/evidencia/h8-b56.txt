@@ -1,0 +1,14 @@
+# H8.S2.M1 — B-56 titularUsuarioId en grupos.turnos_asignados (pacto v2 copiado byte a byte de origin/claude/mvp-ejec10-entregas-stepup @37ee8d09)
+
+$ ./gradlew --no-daemon :servicios:grupos:spotlessApply :servicios:grupos:test --tests "*TurnoAsignadoTest*" :servicios:grupos:integrationTest --tests "*TurnosAsignadosRepositorioTest*" --tests "*CU137*" :servicios:entregas:test --tests "*PactosDeLaEntregaAutomaticaTest*"
+BUILD SUCCESSFUL in 52s
+testsuite name="bo.aportaya.grupos.dominio.TurnoAsignadoTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.TurnosAsignadosRepositorioTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU137AsignarOrdenPorCalificacionTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU137AutorizacionYFotoTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU137DesempateSorteadoTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU137FallosYPrivacidadTest" tests="8" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.entregas.consumo.PactosDeLaEntregaAutomaticaTest" tests="5" skipped="0" failures="0" errors="0"
+
+$ cmp contratos/pactos/grupos-entregas-turnos-asignados.json <(git show origin/claude/mvp-ejec10-entregas-stepup:contratos/pactos/grupos-entregas-turnos-asignados.json)
+identicos (rc=0)

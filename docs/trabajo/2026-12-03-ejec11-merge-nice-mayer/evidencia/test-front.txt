@@ -1,0 +1,14 @@
+# yarn test:front --concurrency=1 (yarn 4.18.0, Flutter 3.44.8) sobre 57401b98c, tras ci.yml paso 12 (generateOpenApiClients) y f0d (builds de tokens, simulado, diseno-flutter, movil)
+@aportaya/tokens:test:front: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+@aportaya/simulado:test:front: [2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+@aportaya/dominio-cliente:test:front: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+@aportaya/diseno-flutter:test:front: 00:29 +152: All tests passed!
+@aportaya/ui:test:front: [2m Test Files [22m [1m[32m40 passed[39m[22m[90m (40)[39m
+@aportaya/movil:test:front: 02:29 +959: All tests passed!
+@aportaya/tutoriales:test:front: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+@aportaya/web:test:front: [2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+@aportaya/backoffice:test:front: [2m Test Files [22m [1m[32m204 passed[39m[22m[90m (204)[39m
+ Tasks:    14 successful, 14 total
+Cached:    11 cached, 14 total
+  Time:    3m54.298s 
+rc=0

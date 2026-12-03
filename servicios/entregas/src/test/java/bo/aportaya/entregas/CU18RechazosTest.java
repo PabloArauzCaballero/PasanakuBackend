@@ -45,7 +45,7 @@ class CU18RechazosTest extends BaseDeEntregas {
         UUID usuario = fixtura.usuario();
         ContextoSesion ctx = contextoDe(usuario);
         SalidaRegistro cuenta = registrar(ctx);
-        transaccion.execute(t -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", ctx));
+        fixtura.verificadaPorElVerificador(cuenta.cuentaId());
 
         assertThat(contar(
                         """
@@ -88,7 +88,7 @@ class CU18RechazosTest extends BaseDeEntregas {
         assertThat(sinVerificar.disponible()).isFalse();
         assertThat(sinVerificar.motivo()).contains("todavia no esta verificada");
 
-        transaccion.execute(t -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", ctx));
+        fixtura.verificadaPorElVerificador(cuenta.cuentaId());
         var enfriando = transaccion.execute(t -> cuentaCU.disponibilidad(cuenta.cuentaId(), ctx));
         assertThat(enfriando.disponible()).isFalse();
         assertThat(enfriando.restante()).isPositive();

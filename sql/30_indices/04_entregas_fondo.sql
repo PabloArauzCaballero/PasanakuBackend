@@ -70,6 +70,21 @@ CREATE INDEX IF NOT EXISTS ix_fondeo_entrega_estado
 CREATE UNIQUE INDEX IF NOT EXISTS uq_fondeo_entrega_clave_idempotencia
   ON entregas.fondeo_entrega (clave_idempotencia);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_evidencia_step_up_entrega_jti
+  ON entregas.evidencia_step_up_entrega (jti);
+
+CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_entrega_usuario_id
+  ON entregas.evidencia_step_up_entrega (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_entrega_entrega_id
+  ON entregas.evidencia_step_up_entrega (entrega_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pedido_refondeo_clave_idempotencia
+  ON entregas.pedido_refondeo (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_pedido_refondeo_entrega_id
+  ON entregas.pedido_refondeo (entrega_id);
+
 CREATE INDEX IF NOT EXISTS ix_turno_del_grupo_grupo_id
   ON entregas.turno_del_grupo (grupo_id);
 
@@ -138,3 +153,18 @@ CREATE INDEX IF NOT EXISTS ix_puja_subasta_estado
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_puja_subasta_clave_idempotencia
   ON entregas.puja_subasta (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_verificacion_cuenta_destino_cuenta_destino_id
+  ON entregas.verificacion_cuenta_destino (cuenta_destino_id);
+
+CREATE INDEX IF NOT EXISTS ix_verificacion_cuenta_destino_verificada_por
+  ON entregas.verificacion_cuenta_destino (verificada_por);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_revisa_a_id
+  ON entregas.verificacion_cuenta_destino (revisa_a_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_jti
+  ON entregas.verificacion_cuenta_destino (jti);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_clave_idempotencia
+  ON entregas.verificacion_cuenta_destino (clave_idempotencia);

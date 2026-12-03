@@ -1,0 +1,57 @@
+# H8.S3.M1 — regresion final (sesion de nube, 2026-12-02)
+
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check   (1.a corrida, arbol ba0e90d0)
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+> Task :servicios:grupos:testBarrido FAILED
+BUILD FAILED in 2m 43s
+    Expecting empty but was: ["test/java/bo/aportaya/grupos/CU69IngresoCerradoTest.java  301 lineas (limite 300)"]
+Causa: CU69IngresoCerradoTest 301 lineas (constructor de CU-137 ampliado en H8.S1.M1). Fix: imports en vez de nombres calificados (299 lineas), sin tocar aserciones. Commit 78103273.
+
+$ (2.a corrida, mismo comando, arbol 78103273)
+BUILD SUCCESSFUL in 2m 47s
+grupos test: tests=141 skipped=0 failures=0 errors=0
+grupos webTest: tests=181 skipped=0 failures=0 errors=0
+grupos integrationTest: tests=371 skipped=0 failures=0 errors=0
+grupos testBarrido: tests=2 skipped=0 failures=0 errors=0
+transparencia test: tests=27 skipped=0 failures=0 errors=0
+transparencia webTest: tests=55 skipped=0 failures=0 errors=0
+transparencia integrationTest: tests=150 skipped=0 failures=0 errors=0
+transparencia testBarrido: tests=2 skipped=0 failures=0 errors=0
+
+$ ./gradlew --no-daemon --continue :servicios:grupos:contractTest :servicios:transparencia:contractTest :servicios:entregas:test
+BUILD SUCCESSFUL in 29s
+grupos contractTest 3/3 · transparencia contractTest 4/4 · entregas test 49/49
+
+$ bash ci_pasos.sh   (arbol commiteado 78103273)
+=== 5 · generar_ddl.py deja diff vacio
+exit=0
+=== 6 · verificar_boveda.py
+exit=0
+=== 6b · verificar_seguridad.py
+exit=0
+=== 6c · verificar_carriles.py
+exit=0
+=== 6g · verificar_maqueta.py
+=== 4 · SIN RESTOS DEL STACK ANTERIOR ===
+exit=0
+=== 6d · verificar_criterios.py
+exit=0
+=== 6i · verificar_narrativas + catalogo de datos al dia
+exit=0
+=== 6f · verificar_pruebas_web.py
+exit=0
+=== 6j · validar_flujos.py
+exit=0
+=== 6e · generar_k8s.py
+exit=0
+=== 6h · limites Compose
+exit=0
+=== contratos · Postman sin divergencia
+exit=0
+=== contratos · Catalogo de operaciones sin divergencia
+exit=0
+=== workflow boveda-y-esquema · inventario_endpoints --check
+exit=0
+=== workflow boveda-y-esquema · verificar_contratos_limites
+exit=0
+FALLOS: ninguno

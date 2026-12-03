@@ -63,6 +63,8 @@ const POR_CODIGO: Readonly<Record<string, { mensaje: string; campo?: CampoDeGobi
   'AP-CU04-04': { mensaje: 'Ese código no sirve: revisalo en tu aplicación de autenticación o esperá al siguiente.', campo: 'codigo' },
   'AP-CU04-06': { mensaje: 'Tu segundo factor no está configurado. Configuralo antes de hacer cambios de acceso.', campo: 'codigo' },
   'AP-CU04-08': { mensaje: 'El código ya se usó o venció. Ingresá uno nuevo de tu aplicación.', campo: 'codigo' },
+  // step-up v2 (identidad 1.1.0, EJEC-13): la confirmación se ata al acto, al recurso y al monto
+  'AP-CU04-12': { mensaje: 'La confirmación no coincide con esta operación. Volvé a cargarla y confirmá con un código nuevo.', campo: 'codigo' },
 }
 
 /** Lo que trae el rechazo ya pasado por el interceptor de errores (`ErrorTraducido`), o un error cualquiera. */

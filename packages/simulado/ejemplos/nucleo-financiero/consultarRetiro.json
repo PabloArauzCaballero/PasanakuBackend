@@ -1,0 +1,131 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarRetiro",
+  "metodo": "get",
+  "ruta": "/billetera/retiros/{ordenId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenRetiroId": "cf04417f-4587-4d9b-8757-c331c148bcf1",
+        "estado": "estado",
+        "cuentaBilleteraId": "a046e52c-57eb-4ac0-8852-3014f8320fec",
+        "solicitadaPor": "7001550d-8045-4aab-8fbb-805af0467fb8",
+        "solicitado": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "costo": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "neto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "mfaVerificado": true,
+        "requiereDobleAprobacion": true,
+        "solicitadaEn": "2026-01-15T10:30:00Z",
+        "ventanaEnfriamientoHasta": "2026-01-15T10:30:00Z",
+        "aprobadaPor": "748bdec2-78cb-4546-8c40-0b84ed57b408",
+        "destino": {
+          "tipo": "tipo",
+          "entidadFinanciera": "entidadFinanciera",
+          "enmascarado": "enmascarado",
+          "titularNombre": "titularNombre",
+          "titularCoincide": true,
+          "moneda": "moneda",
+          "ultimoCambioEn": "2026-01-15T10:30:00Z",
+          "bloqueadoHasta": "2026-01-15T10:30:00Z",
+          "enfriamiento": "VIGENTE"
+        },
+        "puedeDecidir": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenRetiroId": "cf04417f-4587-4d9b-8757-c331c148bcf1",
+        "estado": "estado",
+        "cuentaBilleteraId": "a046e52c-57eb-4ac0-8852-3014f8320fec",
+        "solicitadaPor": "7001550d-8045-4aab-8fbb-805af0467fb8",
+        "solicitado": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "costo": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "neto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "mfaVerificado": false,
+        "requiereDobleAprobacion": false,
+        "solicitadaEn": "2026-01-15T10:30:00Z",
+        "ventanaEnfriamientoHasta": "2026-01-15T10:30:00Z",
+        "aprobadaPor": "748bdec2-78cb-4546-8c40-0b84ed57b408",
+        "destino": {
+          "tipo": "tipo",
+          "entidadFinanciera": "entidadFinanciera",
+          "enmascarado": "enmascarado",
+          "titularNombre": "titularNombre",
+          "titularCoincide": false,
+          "moneda": "moneda",
+          "ultimoCambioEn": "2026-01-15T10:30:00Z",
+          "bloqueadoHasta": "2026-01-15T10:30:00Z",
+          "enfriamiento": "VIGENTE"
+        },
+        "puedeDecidir": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenRetiroId": "cf04417f-4587-4d9b-8757-c331c148bcf1",
+        "estado": "estado",
+        "cuentaBilleteraId": "a046e52c-57eb-4ac0-8852-3014f8320fec",
+        "solicitadaPor": "7001550d-8045-4aab-8fbb-805af0467fb8",
+        "solicitado": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "costo": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "neto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "mfaVerificado": true,
+        "requiereDobleAprobacion": true,
+        "solicitadaEn": "2026-01-15T10:30:00Z",
+        "ventanaEnfriamientoHasta": "2026-01-15T10:30:00Z",
+        "aprobadaPor": "748bdec2-78cb-4546-8c40-0b84ed57b408",
+        "destino": {
+          "tipo": "tipo",
+          "entidadFinanciera": "entidadFinanciera",
+          "enmascarado": "enmascarado",
+          "titularNombre": "titularNombre",
+          "titularCoincide": true,
+          "moneda": "moneda",
+          "ultimoCambioEn": "2026-01-15T10:30:00Z",
+          "bloqueadoHasta": "2026-01-15T10:30:00Z",
+          "enfriamiento": "VIGENTE"
+        },
+        "puedeDecidir": true
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU11-16",
+        "mensaje": "Retiro no encontrado",
+        "detalle": {},
+        "trazaId": "traza-consultarRetiro-rechazo"
+      }
+    }
+  }
+}

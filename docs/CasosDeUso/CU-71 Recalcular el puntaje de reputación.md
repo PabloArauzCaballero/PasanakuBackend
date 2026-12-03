@@ -140,4 +140,4 @@ Y el anterior conserva su modelo_id original
 
 ## Ver también
 
-[[CU-70 Registrar un evento de reputación]] · [[CU-72 Sellar el bloque de transparencia]] · [[CU-74 Otorgar y revocar una insignia]] · [[CU-75 Emitir un certificado de reputación verificable]] · [[CU-76 Reseñar a un participante y moderar la reseña]]
+[[CU-70 Registrar un evento de reputación]] · [[CU-72 Sellar el bloque de transparencia]] · [[CU-74 Otorgar y revocar una insignia]] · [[CU-75 Emitir un certificado de reputación verificable]] · [[CU-76 Reseñar a un participante y moderar la reseña]] · [[CU-137 Asignar el orden de cobro por calificación]]

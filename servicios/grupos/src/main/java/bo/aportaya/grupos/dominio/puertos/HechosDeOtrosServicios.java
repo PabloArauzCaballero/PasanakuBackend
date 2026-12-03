@@ -160,5 +160,9 @@ public interface HechosDeOtrosServicios {
     /** El puntaje, y si hay historial detras. Sin historial NO es puntaje cero. */
     record Reputacion(boolean tieneHistorial, BigDecimal puntaje) {}
 
+    /**
+     * {@code montoQueLaLevanta} es {@code null} cuando garantia (1.5.0) no puede dar una sola suma: hay deudas vivas en
+     * mas de una moneda. En ese caso {@code vigente} es siempre {@code true} (R7-31).
+     */
     record Restriccion(boolean vigente, BigDecimal montoQueLaLevanta) {}
 }

@@ -63,6 +63,14 @@ class EntregasControllerWebTest {
     @Autowired
     private MockMvc mvc;
 
+    // EJEC10: las lecturas de entregas tienen su propia prueba (LecturaDeEntregasWebTest).
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarMiCobro consultarMiCobro;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarEntregas consultasDeEntregas;
+
     @MockitoBean
     private CU22LiquidarEntrega cu22;
 
@@ -143,7 +151,7 @@ class EntregasControllerWebTest {
             mvc.perform(post("/entregas/{id}/autorizacion", ENTREGA)
                             .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR")))
                     .andExpect(status().isForbidden());
-            verify(cu22, never()).autorizar(any(), any());
+            verify(cu22, never()).autorizar(any(), any(), any());
         }
 
         @Test
@@ -158,9 +166,22 @@ class EntregasControllerWebTest {
         }
 
         @Test
+        @DisplayName("H9 · una sesion PARTICIPANTE con ENTREGA_AUTORIZAR recibe 403 AP-CU22-22 del servicio, no un 500")
+        void soloOperador() throws Exception {
+            when(cu22.autorizar(eq(ENTREGA), any(), any()))
+                    .thenThrow(new bo.aportaya.entregas.aplicacion.ActoDeOperador.SoloOperador(
+                            bo.aportaya.plataforma.dominio.CodigoError.de(22, 22)));
+
+            mvc.perform(post("/entregas/{id}/autorizacion", ENTREGA)
+                            .with(Sesiones.como("PARTICIPANTE", "ENTREGA_AUTORIZAR")))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU22-22"));
+        }
+
+        @Test
         @DisplayName("con el permiso correcto, autorizar responde 200 y dice quien autorizo")
         void autorizarConSuPermiso() throws Exception {
-            when(cu22.autorizar(eq(ENTREGA), any()))
+            when(cu22.autorizar(eq(ENTREGA), any(), any()))
                     .thenReturn(new CU22LiquidarEntrega.SalidaAutorizacion(ENTREGA, "AUTORIZADA", Sesiones.USUARIO));
 
             mvc.perform(post("/entregas/{id}/autorizacion", ENTREGA)
@@ -168,6 +189,40 @@ class EntregasControllerWebTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.estado").value("AUTORIZADA"))
                     .andExpect(jsonPath("$.autorizadaPor").value(Sesiones.USUARIO.toString()));
+            // Sin cuerpo (clientes de 2.2.0): el caso de uso recibe evidencia nula y decide segun la convivencia.
+            verify(cu22).autorizar(eq(ENTREGA), org.mockito.ArgumentMatchers.isNull(), any());
+        }
+
+        @Test
+        @DisplayName("B-20 · con cuerpo {evidenciaMfa}, la evidencia viaja entera al caso de uso")
+        void autorizarConEvidencia() throws Exception {
+            when(cu22.autorizar(eq(ENTREGA), any(), any()))
+                    .thenReturn(new CU22LiquidarEntrega.SalidaAutorizacion(ENTREGA, "AUTORIZADA", Sesiones.USUARIO));
+
+            mvc.perform(post("/entregas/{id}/autorizacion", ENTREGA)
+                            .with(Sesiones.como("ORGANIZADOR", "ENTREGA_AUTORIZAR"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"evidenciaMfa\":\"aaa.bbb.ccc\"}"))
+                    .andExpect(status().isOk());
+            verify(cu22).autorizar(eq(ENTREGA), eq("aaa.bbb.ccc"), any());
+        }
+
+        @Test
+        @DisplayName("B-20 · un campo no declarado en el cuerpo de autorizar es 400 (lista blanca, regla 96.2.2)")
+        void autorizarConCampoDeMas() throws Exception {
+            mvc.perform(post("/entregas/{id}/autorizacion", ENTREGA)
+                            .with(Sesiones.como("ORGANIZADOR", "ENTREGA_AUTORIZAR"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"evidenciaMfa\":\"x\",\"autorizadaPor\":\"otro\"}"))
+                    .andExpect(status().isBadRequest());
+            verifyNoInteractions(cu22);
+        }
+
+        @Test
+        @DisplayName("B-20 · sin token, autorizar es 401 y no llega al caso de uso")
+        void autorizarSinToken() throws Exception {
+            mvc.perform(post("/entregas/{id}/autorizacion", ENTREGA)).andExpect(status().isUnauthorized());
+            verifyNoInteractions(cu22);
         }
 
         @Test

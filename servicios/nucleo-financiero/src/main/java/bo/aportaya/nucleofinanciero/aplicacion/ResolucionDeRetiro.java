@@ -15,10 +15,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.Counter;
-import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -28,13 +25,12 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 
 final class ResolucionDeRetiro {
+    private final StepUpDeAprobacion stepUp;
     private final Datos datos;
     private final CuentaBilleteraRepositorio cuentas;
     private final OrdenRetiroRepositorio ordenes;
     /** Operacion bajo la que se guarda la clave del aprobador en {@code respuesta_idempotente}. */
     static final String OPERACION_APROBAR = "aprobarRetiro";
-
-    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final AprobacionDeRetiroRepositorio aprobaciones = new AprobacionDeRetiroRepositorio();
     private final RegistroDeIdempotencia idempotencia = new RegistroDeIdempotencia();
@@ -57,7 +53,9 @@ final class ResolucionDeRetiro {
             Reloj reloj,
             UUID cuentaPuenteDeCustodia,
             Counter retirosAutorizados,
-            Counter retirosRechazados) {
+            Counter retirosRechazados,
+            StepUpDeAprobacion stepUp) {
+        this.stepUp = stepUp;
         this.datos = datos;
         this.cuentas = cuentas;
         this.ordenes = ordenes;
@@ -201,45 +199,55 @@ final class ResolucionDeRetiro {
      * otra decision (u otra orden) es AP-CU11-13. Patron de {@code CU13RetenerSaldo}: candado por
      * (aprobador, operacion, clave) y recibo guardado en la misma transaccion que la transicion.
      */
+    /** Con la evidencia step-up del aprobador (B-20): se exige despues del reintento y antes de resolver. */
     public CU11RetirarSaldo.SalidaAprobacion resolverConClave(
-            UUID ordenId, String motivo, String clave, ContextoSesion ctx, boolean autorizar) {
+            UUID ordenId, String motivo, String clave, String evidenciaMfa, ContextoSesion ctx, boolean autorizar) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             String huella = HuellaDePeticion.de(ordenId, autorizar ? "AUTORIZADA" : "RECHAZADA", motivo);
             var previa =
                     idempotencia.buscar(dsl, ctx.usuarioId(), OPERACION_APROBAR, clave, huella, CodigoError.de(11, 13));
             if (previa.isPresent()) {
-                return leerRecibo(previa.get());
+                return ReciboDeAprobacion.leer(previa.get());
             }
+            exigirStepUp(dsl, ctx, ordenId, autorizar, evidenciaMfa, ahora);
             var salida = resolverDentroDe(dsl, ordenId, ctx, autorizar);
             idempotencia.guardar(
-                    dsl, ctx.usuarioId(), OPERACION_APROBAR, clave, huella, 200, escribirRecibo(salida), ahora);
+                    dsl,
+                    ctx.usuarioId(),
+                    OPERACION_APROBAR,
+                    clave,
+                    huella,
+                    200,
+                    ReciboDeAprobacion.escribir(salida),
+                    ahora);
             return salida;
         });
     }
 
-    private static String escribirRecibo(CU11RetirarSaldo.SalidaAprobacion salida) {
-        return JSON.createObjectNode()
-                .put("ordenRetiroId", salida.ordenRetiroId().toString())
-                .put("estado", salida.estado())
-                .put("aprobadaPor", salida.aprobadaPor().toString())
-                .toString();
-    }
-
-    private static CU11RetirarSaldo.SalidaAprobacion leerRecibo(String guardado) {
-        try {
-            JsonNode nodo = JSON.readTree(guardado);
-            return new CU11RetirarSaldo.SalidaAprobacion(
-                    UUID.fromString(nodo.path("ordenRetiroId").asText()),
-                    nodo.path("estado").asText(),
-                    UUID.fromString(nodo.path("aprobadaPor").asText()));
-        } catch (IOException | IllegalArgumentException ilegible) {
-            throw new IllegalStateException("El recibo guardado de la aprobacion no se puede leer", ilegible);
-        }
-    }
-
+    /**
+     * R10-08: el camino sin clave tambien pasa por el step-up (sin evidencia: convivencia hasta el tope, despues
+     * AP-CU11-02). Antes no lo llamaba nunca.
+     */
     private CU11RetirarSaldo.SalidaAprobacion resolverAprobacion(UUID ordenId, ContextoSesion ctx, boolean autorizar) {
-        return datos.conContexto(ctx, dsl -> resolverDentroDe(dsl, ordenId, ctx, autorizar));
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx, dsl -> {
+            exigirStepUp(dsl, ctx, ordenId, autorizar, null, ahora);
+            return resolverDentroDe(dsl, ordenId, ctx, autorizar);
+        });
+    }
+
+    /** R10-03: la evidencia se ata a ESTA orden y a su monto, que se leen antes de validarla. */
+    private void exigirStepUp(
+            DSLContext dsl,
+            ContextoSesion ctx,
+            UUID ordenId,
+            boolean autorizar,
+            String evidencia,
+            OffsetDateTime ahora) {
+        var orden = ordenes.ver(dsl, ordenId)
+                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(11, 1), "Esa orden no existe."));
+        stepUp.exigir(dsl, ctx, ordenId, autorizar, orden.solicitado(), evidencia, ahora);
     }
 
     private CU11RetirarSaldo.SalidaAprobacion resolverDentroDe(

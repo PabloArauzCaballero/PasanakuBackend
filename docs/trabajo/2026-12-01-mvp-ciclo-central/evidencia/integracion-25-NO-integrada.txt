@@ -1,0 +1,41 @@
+Integración 25 (INTEG-T2b, 2026-12-03) — EJEC-10 (origin/claude/mvp-ejec10-entregas-stepup @ 087dc9588) NO integrada: ROJO en el front.
+Merge local ad7f468fb sobre 6cda1983c, DESCARTADO con git reset --hard 6cda1983c. Nunca se empujó.
+Los demás integracion-25-*.txt son de ese árbol descartado (citan ad7f468fb).
+
+--- Conflictos y resolución (6)
+- sql/50_verificacion/prueba_humo.sql: selladas = 57 + calificacion_turno (EJEC-11) + 4 de entregas (EJEC-10) = 62 → humo «OK · las 62 tablas append-only están selladas».
+- scripts/metadata_enriquecida.json: regenerado (generar_ddl.py → generar_semillas.py → inyectar_metadata). sql/ sin diff.
+- planes 00/05/06 y docs/Seguridad.md: cifras de verificar_boveda.py/verificar_seguridad.py (116 CU, 366 tablas, 205 restricciones, 57 ADR).
+
+--- Gates en VERDE sobre el árbol integrado
+ci_pasos 15/15 · esquema ×2 (466 tablas) + semillas ×2 (2.ª: 0 INSERT) + humo 166 OK / 0 FALLA · spotlessCheck/check/testBarrido exit 0 ·
+regresión --rerun-tasks con cobertura de entregas, nucleo-financiero, auditoria: BUILD SUCCESSFUL, 1409 tests, 0 fallos ·
+front: generateOpenApiClients, tokens/simulado/diseno-flutter/movil build, yarn lint, yarn typecheck exit 0; movil 959 tests, diseno-flutter 152 OK.
+
+--- Gate en ROJO: yarn test:front → @aportaya/simulado 1 failed | 432 passed (433)
+FAIL pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > entregas/consultarEntrega
+AssertionError: ok (200): data/fondeo/fondeadaPor must match format "uuid"
+Valor: "93473614-6c08-4774-8-b0-6ea0ff4fdd88" (ejemplo versionado por EJEC-10 en cc723908e, campo nuevo Fondeo.fondeadaPor de entregas 2.3.0).
+Reproducción: se borró el ejemplo y se regeneró con `yarn workspace @aportaya/simulado ejemplos` → mismo valor inválido (determinista).
+Causa raíz (PRODUCT_BUG previo del generador, disparado por el campo nuevo): packages/simulado/src/muestra.ts uuidDe(),
+`hex(h1 ^ h2)`: el XOR de dos uint32 en JS da int32 con signo; si es negativo, toString(16) mete un «-» en el crudo
+(p. ej. 0xF0000000 ^ 1 = -268435455 → "-fffffff"). Fix probable: `hex((h1 ^ h2) >>> 0)` (muestra.ts no lo toca EJEC-10; último
+cambio 31991f9ca). Arreglarlo es código de otro paquete: fuera del mandato de integración. Por consigna, no se empuja.
+
+--- Destraba: relevo de EJEC-10 (o dueño de packages/simulado): corregir uuidDe con test, regenerar consultarEntrega con
+`ejemplos --forzar` o borrándolo, `yarn test:front` verde; luego reintentar esta integración (resolución de conflictos arriba).
+
+--- Extracto literal
+@aportaya/simulado:test:front:  FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > entregas/consultarEntrega
+@aportaya/simulado:test:front: AssertionError: ok (200): data/fondeo/fondeadaPor must match format "uuid": expected false to be true // Object.is equality
+@aportaya/simulado:test:front: 
+@aportaya/simulado:test:front: - Expected
+@aportaya/simulado:test:front: + Received
+@aportaya/simulado:test:front: 
+@aportaya/simulado:test:front: - true
+@aportaya/simulado:test:front: + false
+@aportaya/simulado:test:front: 
+@aportaya/simulado:test:front:  ❯ pruebas/ejemplos-contra-esquema.spec.ts:51:114
+@aportaya/simulado:test:front:      49|           if (!esquema) continue
+@aportaya/simulado:test:front:      50|           const validar = ajv.compile({ ...esquema, components: docume…
+@aportaya/simulado:test:front:      51|           expect(validar(ejemplo.cuerpo), `${escenario} (${ejemplo.est…

@@ -110,7 +110,26 @@ class PactosDeLaEntregaAutomaticaTest {
             assertThat(turno.titularParticipanteId())
                     .hasToString(t.get("titularParticipanteId").asText());
             assertThat(turno.version()).isEqualTo(1);
+            assertThat(turno.titularUsuarioId())
+                    .hasToString(t.get("titularUsuarioId").asText());
         });
+    }
+
+    @Test
+    @DisplayName(
+            "limite (v2, R10-01): un evento v1 sin titularUsuarioId se lee igual, con el usuario en null; uno ilegible se rechaza")
+    void turnosAsignadosSinUsuario() throws IOException {
+        JsonNode e = ejemplo("grupos-entregas-turnos-asignados.json");
+        ObjectNode v1 = (ObjectNode) e.deepCopy();
+        ((ObjectNode) v1.get("turnos").get(0)).remove("titularUsuarioId");
+        ObjectNode malo = (ObjectNode) e.deepCopy();
+        ((ObjectNode) malo.get("turnos").get(0)).put("titularUsuarioId", "no-es-uuid");
+
+        assertThat(ConsumidorDeTurnosAsignadosKafka.leer(conSobre(v1)).turnos())
+                .singleElement()
+                .satisfies(turno -> assertThat(turno.titularUsuarioId()).isNull());
+        assertThatThrownBy(() -> ConsumidorDeTurnosAsignadosKafka.leer(conSobre(malo)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

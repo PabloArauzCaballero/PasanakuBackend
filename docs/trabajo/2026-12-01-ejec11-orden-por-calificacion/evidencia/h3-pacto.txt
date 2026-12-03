@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:grupos:contractTest :servicios:transparencia:contractTest
+BUILD SUCCESSFUL in 15s
+servicios/grupos/build/test-results/contractTest: tests=3 skipped=0 failures=0 errors=0 []
+servicios/transparencia/build/test-results/contractTest: tests=4 skipped=0 failures=0 errors=0 []
+testcase name="pacto · correcto: el cliente real pide con el token de servicio y entiende con y sin historial"
+testcase name="pacto · productor: transparencia.yaml publica la operacion de solo servicio con los campos que el pacto asume"
+testcase name="pacto · invalido: el 403 que da transparencia a quien no es SERVICIO_GRUPOS es sin dato"

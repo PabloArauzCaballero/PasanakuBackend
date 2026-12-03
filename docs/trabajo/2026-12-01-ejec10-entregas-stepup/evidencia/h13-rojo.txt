@@ -1,0 +1,11 @@
+# H13 · pruebas ROJAS antes del arreglo (base real Testcontainers, rol real)
+## R10-21 · CU28AnulacionStepUpTest sobre el SQL de 93fccb49 (antes de ampliar el CHECK)
+tests="2" skipped="0" failures="1" errors="0"
+- rechaza · R10-21: pasado el corte, otro operador anula con una evidencia v2 real atada a l
+   ERROR: new row for relation "evidencia_step_up_entrega" violates check constraint "ck_evidencia_step_up_entrega_acto"
+(la otra prueba —sin evidencia o de otro acto— ya pasaba: rechaza antes de consumir)
+## R10-23 · reproduccion TEMPORAL en un worktree de 93fccb49 (CU28R1023ReproTest, no commiteada)
+tests="1" skipped="0" failures="1" errors="0"
+REPRO estado tras anular = CANCELADA (intento PENDIENTE abierto, sin preguntar al proveedor)
+assert: la entrega NO debe admitir una segunda orden -> java.lang.AssertionError:  Expecting code to raise a throwable.
+=> con el codigo viejo se emite una segunda orden mientras el proveedor todavia puede pagar la primera (doble pago).

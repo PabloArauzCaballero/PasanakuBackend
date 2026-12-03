@@ -10,6 +10,14 @@ normas: [Transparencia con el consumidor, RF-19]
 
 # CU-60 — Sortear los turnos con esquema commit-reveal
 
+> [!warning] **Quitado** (EJEC11 H9, decisión de Pablo del 2026-12-02; antes retirado por [[ADR-059 Orden de cobro por calificación|ADR-059]])
+> El orden de cobro ya no se sortea: se asigna por la calificación al iniciar el grupo
+> ([[CU-137 Asignar el orden de cobro por calificación]]). En DEV no hay grupos viejos que conservar: las rutas
+> `POST /grupos/{grupoId}/sorteo` y `.../sorteo/revelacion` se **quitaron** del contrato y del servicio, y se borró
+> `CU60Sortear`. Lo que sobrevive del mecanismo es el **sorteo verificable de desempate** que el propio inicio deja
+> revelado entre quienes no tienen historial (P-19): `sorteo_turnos`, `snapshot_sorteo` y su verificación pública
+> ([[CU-61 Verificar públicamente el sorteo]]). Lo que sigue describe el comportamiento histórico.
+
 > **Objetivo.** Asignar el orden de cobro de forma que **cualquier participante
 > pueda recomputarlo y comprobar que no fue arreglado**. El orden de cobro es el
 > punto de desconfianza número uno del pasanaku: quien cobra primero recibe un
@@ -248,4 +256,4 @@ Entonces se rechaza con AP-CU60-05 y nombra los cupos sin firma: la firma de la 
 
 ## Ver también
 
-[[CU-20 Crear grupo y congelar tarifario]] · [[CU-61 Verificar públicamente el sorteo]] · [[CU-62 Permutar turnos entre participantes]] · [[CU-63 Proponer y votar un acuerdo]]
+[[CU-20 Crear grupo y congelar tarifario]] · [[CU-61 Verificar públicamente el sorteo]] · [[CU-62 Permutar turnos entre participantes]] · [[CU-63 Proponer y votar un acuerdo]] · [[CU-137 Asignar el orden de cobro por calificación]]

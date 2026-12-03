@@ -50,7 +50,6 @@ import org.springframework.test.web.servlet.MockMvc;
             CU20CrearGrupo.class,
             CU59CalcularPlazo.class,
             CU64TraspasarCupo.class,
-            bo.aportaya.grupos.aplicacion.CU64TraspasoPorSubasta.class,
             CU65Retirarse.class,
             CU68Postular.class,
             CU68AceptarIngreso.class,
@@ -58,7 +57,6 @@ import org.springframework.test.web.servlet.MockMvc;
             AdmisionDelGrupo.class,
             CU69Invitar.class,
             RespuestasAOtrosServicios.class,
-            SorteoDelGrupo.class,
             IntegrantesDelGrupo.class,
             GruposDeBackoffice.class
         })

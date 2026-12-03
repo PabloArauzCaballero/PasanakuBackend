@@ -1,0 +1,144 @@
+{
+  "servicio": "entregas",
+  "operacion": "consultarMiCobro",
+  "metodo": "get",
+  "ruta": "/entregas/mi-cobro",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "f1ff0d07-3805-4c9b-8360-5be642a0459a",
+        "turnoId": "d30c09c2-6a43-4f0a-846b-0e9383d4f28c",
+        "turnoNumero": 1,
+        "cuentaDestino": {
+          "cuentaId": "4f2d0cba-0302-4714-8c2f-8bae522f93ce",
+          "numeroEnmascarado": "numeroEnmascarado",
+          "entidadFinanciera": "entidadFinanciera",
+          "estado": "PENDIENTE",
+          "disponibleDesde": "2026-01-15T10:30:00Z"
+        },
+        "entrega": {
+          "entregaId": "c55d1b20-0f49-444e-835e-ba092d4a65f6",
+          "estado": "ANULADA",
+          "fechaProgramada": "2026-01-15",
+          "fechaEntrega": "2026-01-15T10:30:00Z",
+          "bruto": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "totalDeducciones": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "neto": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "moneda": "BOB",
+          "deducciones": [
+            {
+              "tipo": "tipo",
+              "descripcion": "descripcion",
+              "monto": {
+                "monto": "4.44",
+                "moneda": "BOB"
+              },
+              "esObligatoria": true,
+              "referenciaOrigenId": "f872919a-7b52-4288-87cd-f7cee73c4a42"
+            }
+          ]
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "f1ff0d07-3805-4c9b-8360-5be642a0459a",
+        "turnoId": "d30c09c2-6a43-4f0a-846b-0e9383d4f28c",
+        "turnoNumero": 1,
+        "cuentaDestino": {
+          "cuentaId": "4f2d0cba-0302-4714-8c2f-8bae522f93ce",
+          "numeroEnmascarado": "numeroEnmascarado",
+          "entidadFinanciera": "entidadFinanciera",
+          "estado": "PENDIENTE",
+          "disponibleDesde": "2026-01-15T10:30:00Z"
+        },
+        "entrega": {
+          "entregaId": "c55d1b20-0f49-444e-835e-ba092d4a65f6",
+          "estado": "ANULADA",
+          "fechaProgramada": "2026-01-15",
+          "fechaEntrega": "2026-01-15T10:30:00Z",
+          "bruto": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "totalDeducciones": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "neto": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "moneda": "BOB",
+          "deducciones": []
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "f1ff0d07-3805-4c9b-8360-5be642a0459a",
+        "turnoId": "d30c09c2-6a43-4f0a-846b-0e9383d4f28c",
+        "turnoNumero": 1,
+        "cuentaDestino": {
+          "cuentaId": "4f2d0cba-0302-4714-8c2f-8bae522f93ce",
+          "numeroEnmascarado": "numeroEnmascarado",
+          "entidadFinanciera": "entidadFinanciera",
+          "estado": "PENDIENTE",
+          "disponibleDesde": "2026-01-15T10:30:00Z"
+        },
+        "entrega": {
+          "entregaId": "c55d1b20-0f49-444e-835e-ba092d4a65f6",
+          "estado": "ANULADA",
+          "fechaProgramada": "2026-01-15",
+          "fechaEntrega": "2026-01-15T10:30:00Z",
+          "bruto": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "totalDeducciones": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "neto": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "moneda": "BOB",
+          "deducciones": [
+            {
+              "tipo": "tipo",
+              "descripcion": "descripcion",
+              "monto": {
+                "monto": "4.44",
+                "moneda": "BOB"
+              },
+              "esObligatoria": true,
+              "referenciaOrigenId": "f872919a-7b52-4288-87cd-f7cee73c4a42"
+            }
+          ]
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-CU22-19",
+        "mensaje": "No es integrante",
+        "detalle": {},
+        "trazaId": "traza-consultarMiCobro-rechazo"
+      }
+    }
+  }
+}

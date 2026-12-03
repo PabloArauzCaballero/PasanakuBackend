@@ -13,6 +13,7 @@ export 'package:aportaya_cliente_transparencia/src/api/default_api.dart';
 
 export 'package:aportaya_cliente_transparencia/src/model/alerta_de_riesgo.dart';
 export 'package:aportaya_cliente_transparencia/src/model/bloque_publicado.dart';
+export 'package:aportaya_cliente_transparencia/src/model/calificacion_para_orden.dart';
 export 'package:aportaya_cliente_transparencia/src/model/componente.dart';
 export 'package:aportaya_cliente_transparencia/src/model/desbloqueo_de_etapa.dart';
 export 'package:aportaya_cliente_transparencia/src/model/entrada_certificado.dart';
@@ -33,6 +34,7 @@ export 'package:aportaya_cliente_transparencia/src/model/etapa_del_catalogo.dart
 export 'package:aportaya_cliente_transparencia/src/model/etapa_del_puntaje.dart';
 export 'package:aportaya_cliente_transparencia/src/model/etapa_para_servicio.dart';
 export 'package:aportaya_cliente_transparencia/src/model/etapa_siguiente.dart';
+export 'package:aportaya_cliente_transparencia/src/model/factor_de_calificacion.dart';
 export 'package:aportaya_cliente_transparencia/src/model/hecho_a_sellar.dart';
 export 'package:aportaya_cliente_transparencia/src/model/hechos_del_usuario.dart';
 export 'package:aportaya_cliente_transparencia/src/model/indicadores.dart';

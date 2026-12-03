@@ -1,0 +1,20 @@
+## aplicar.sql base NUEVA rc=0
+## aplicar.sql base EXISTENTE (expandir) rc=0
+psql:50_verificacion/prueba_humo.sql:99: ERROR:  R-BIL-01: transacción 33333333-3333-3333-3333-333333333333 descuadrada (D=0.00, C=100.00)
+CONTEXT:  PL/pgSQL function fn_bil_transaccion_cuadrada() line 9 at RAISE
+## prueba de humo base nueva: 165 controles OK (166 lineas con "OK" contando la linea final, como en h1-h2-esquema.txt), 0 FALLA. El ERROR R-BIL-01 de arriba es el rechazo ESPERADO del COMMIT que el propio control provoca.
+OK    · R-AUD-01 UPDATE sobre movimiento_billetera → rechazado
+OK    · R-AUD-01 DELETE sobre transaccion_billetera → rechazado
+OK    · R-AUD-01 las 58 tablas append-only están selladas
+## columnas nuevas (base nueva):
+pedido_refondeo.clave_idempotencia character varying null=NO
+pedido_refondeo.entrega_id uuid null=NO
+pedido_refondeo.id uuid null=NO
+pedido_refondeo.pedido_en timestamp with time zone null=NO
+pedido_refondeo.pedido_por uuid null=NO
+turno_del_grupo.titular_usuario_id uuid null=YES
+## rol real svc_entregas sobre pedido_refondeo:
+INSERT true UPDATE false DELETE false
+## politicas de comun.registro_acceso_datos:
+pol_registro_acceso_datos_propio a
+pol_registro_acceso_datos_reservado *

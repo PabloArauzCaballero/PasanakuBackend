@@ -59,7 +59,6 @@ import org.springframework.test.web.servlet.MockMvc;
 @MockitoBean(
         types = {
             bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo.class,
-            bo.aportaya.grupos.aplicacion.CU64TraspasoPorSubasta.class,
             bo.aportaya.grupos.aplicacion.CanjearInvitacion.class,
             CU64TraspasarCupo.class,
             CU65Retirarse.class,
@@ -70,7 +69,6 @@ import org.springframework.test.web.servlet.MockMvc;
             CU69Invitar.class,
             Consultas.class,
             RespuestasAOtrosServicios.class,
-            SorteoDelGrupo.class,
             IntegrantesDelGrupo.class,
             GruposDeBackoffice.class,
         })
@@ -84,8 +82,7 @@ class GruposControllerWebTest {
             """
             {"nombre":"Pasanaku del barrio","montoAporte":{"monto":"500.00","moneda":"BOB"},
              "periodicidad":"MENSUAL","cupos":10,"diaCobro":5,
-             "modalidadTurnos":"SORTEO_ALEATORIO","fechaDeInicio":"2026-05-01",
-             "permitePermutaDeTurnos":true}
+             "fechaDeInicio":"2026-05-01"}
             """;
 
     @Autowired
@@ -103,6 +100,21 @@ class GruposControllerWebTest {
     @Nested
     @DisplayName("CU-20 · crear el grupo")
     class Crear {
+
+        @ParameterizedTest(name = "400 · campo del modelo de sorteo: {0}")
+        @ValueSource(
+                strings = {
+                    "\"modalidadTurnos\":\"SORTEO_ALEATORIO\"",
+                    "\"modalidadTurnos\":\"POR_REPUTACION\"",
+                    "\"permitePermutaDeTurnos\":true"
+                })
+        @DisplayName(
+                "EJEC11 H9 · el orden no se elige: un alta con modalidadTurnos o permuta se rechaza (lista blanca)")
+        void elOrdenNoSeElige(String campo) throws Exception {
+            when(afuera.organizadorHabilitadoDelUsuario(any())).thenReturn(java.util.Optional.of(UUID.randomUUID()));
+            crear(GRUPO_NUEVO.replaceFirst("\\{", "{" + campo + ",")).andExpect(status().isBadRequest());
+            verifyNoInteractions(cu20);
+        }
 
         @Test
         void sinHabilitacionDelCreadorNoInvocaElAlta() throws Exception {
@@ -187,17 +199,10 @@ class GruposControllerWebTest {
         }
 
         @Test
-        @DisplayName("CU-20 · 400: una modalidad de turnos que el contrato no enumera")
-        void modalidadFueraDelContrato() throws Exception {
-            crear(GRUPO_NUEVO.replace("SORTEO_ALEATORIO", "EL_QUE_PIDA_PRIMERO"))
-                    .andExpect(status().isBadRequest());
-            verifyNoInteractions(cu20);
-        }
-
-        @Test
         @DisplayName("CU-20 · 400: sin fecha de inicio, que el contrato exige")
         void sinFechaDeInicio() throws Exception {
-            crear(GRUPO_NUEVO.replace("\"fechaDeInicio\":\"2026-05-01\",", "")).andExpect(status().isBadRequest());
+            crear(GRUPO_NUEVO.replaceFirst(",\\s*\"fechaDeInicio\":\"2026-05-01\"", ""))
+                    .andExpect(status().isBadRequest());
             verifyNoInteractions(cu20);
         }
 

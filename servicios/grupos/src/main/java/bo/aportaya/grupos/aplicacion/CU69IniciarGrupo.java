@@ -1,6 +1,8 @@
 package bo.aportaya.grupos.aplicacion;
 
 import bo.aportaya.grupos.dominio.InicioDelGrupo;
+import bo.aportaya.grupos.dominio.OrdenPorCalificacion;
+import bo.aportaya.grupos.dominio.puertos.CalificacionesParaOrden;
 import bo.aportaya.grupos.infraestructura.AdmisionRepositorio;
 import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -9,28 +11,26 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-69 · El organizador inicia el grupo al 75 % (decision del dueño 2026-10-30). Es la transicion
- * {@code ABIERTO_A_INSCRIPCION → CONFORMADO} pedida por quien organiza, con su renglon en el historial de estados: la
- * otra forma de llegar a CONFORMADO es la ultima firma con todos los cupos ocupados ({@link CU69FirmarReglamento}).
+ * {@code ABIERTO_A_INSCRIPCION → CONFORMADO} pedida por quien organiza, con su renglon en el historial de estados. Es
+ * el UNICO paso a CONFORMADO (ADR-059): la ultima firma con todos los cupos ocupados ya no conforma el grupo
+ * ({@link CU69FirmarReglamento}), lo deja listo para iniciar.
  *
  * <p>Al iniciar el grupo SE ACHICA: {@code cupos_totales} y {@code num_periodos} pasan a ser los cupos OCUPADO, y
  * desde ese momento nadie mas entra por ningun camino ({@link GrupoAbierto}, AP-CU69-17). Los cupos LIBRE dejan de
@@ -45,6 +45,14 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Y en la misma transaccion publica la version nueva del reglamento con los numeros del grupo achicado, que nadie
  * tiene aceptada al nacer ({@link ReglamentoAlIniciar}).
+ *
+ * <p><b>El orden de cobro (CU-137, ADR-059).</b> En la misma transaccion se asignan los turnos por la calificacion
+ * interna de cada ocupante, con su foto inmutable ({@link CU137AsignarOrdenPorCalificacion}): el sorteo ya no existe.
+ * Las calificaciones se le piden a {@code transparencia} ANTES de abrir la transaccion del inicio (ninguna llamada
+ * remota con la conexion tomada), en tres pasos: una lectura corta dice si hace falta preguntar (no hace falta en un
+ * reintento con la misma clave ni en un grupo que no se puede iniciar), la consulta remota con tiempo maximo y circuito,
+ * y recien despues la transaccion. Si transparencia no contesta, el inicio falla limpio ({@code AP-CU137-01}) y el grupo
+ * sigue ABIERTO_A_INSCRIPCION sin ningun cambio; la misma clave se puede reintentar cuando vuelva.
  */
 @Service
 public class CU69IniciarGrupo {
@@ -55,28 +63,75 @@ public class CU69IniciarGrupo {
     private final Reloj reloj;
     private final Outbox outbox;
     private final int porcentaje;
+    private final TransactionTemplate transaccion;
+    private final CalificacionesParaOrden calificaciones;
+    private final CU137AsignarOrdenPorCalificacion orden;
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     public CU69IniciarGrupo(
             Datos datos,
             AdmisionRepositorio admision,
             CalendarioDelGrupoRepositorio calendario,
             Reloj reloj,
             Outbox outbox,
-            @Value("${aportaya.grupos.inicio.porcentaje}") int porcentaje) {
+            @Value("${aportaya.grupos.inicio.porcentaje}") int porcentaje,
+            TransactionTemplate transaccion,
+            CalificacionesParaOrden calificaciones,
+            CU137AsignarOrdenPorCalificacion orden) {
         this.datos = datos;
         this.admision = admision;
         this.calendario = calendario;
         this.reloj = reloj;
         this.outbox = outbox;
         this.porcentaje = porcentaje;
+        this.transaccion = transaccion;
+        this.calificaciones = calificaciones;
+        this.orden = orden;
     }
 
-    @Transactional
+    /**
+     * Sin {@code @Transactional} a proposito: abre dos transacciones cortas con la consulta remota en el medio (ver la
+     * clase). Si quien llama ya tiene una abierta, las dos se suman a ella.
+     */
     public Iniciado iniciar(UUID grupoId, UUID clave, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         // `cupo` y `participante` son del proceso interno (politica de fila); quien pide se comprueba abajo.
         ContextoSesion interno =
                 ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
+        List<UUID> aCalificar = transaccion.execute(
+                s -> datos.conContexto(interno, dsl -> aCalificar(dsl, grupoId, clave, ctx.usuarioId())));
+        Optional<Map<UUID, OrdenPorCalificacion.Calificacion>> calificadas =
+                aCalificar.isEmpty() ? Optional.of(Map.of()) : calificaciones.de(aCalificar);
+        return transaccion.execute(s -> iniciarEnTransaccion(grupoId, clave, ctx, interno, calificadas));
+    }
+
+    /**
+     * Los titulares a calificar si este pedido va a iniciar el grupo; vacio si no (reintento con la misma clave, grupo
+     * que no esta ABIERTO_A_INSCRIPCION, con RESERVADO o por debajo del minimo): ahi no se le pregunta nada a nadie, y
+     * la transaccion del inicio responde lo mismo que respondia. Es solo para no preguntar de mas: la decision la toma
+     * la transaccion, con la fila tomada.
+     */
+    private List<UUID> aCalificar(DSLContext dsl, UUID grupoId, UUID clave, UUID quienPide) {
+        // Primero la autorizacion: quien no organiza el grupo no hace que se le pregunte a transparencia el puntaje de
+        // nadie (REV-11 R11-02). La transaccion vuelve a decidir con la fila tomada y responde AP-CU69-07.
+        if (!admision.esAdministrador(dsl, grupoId, quienPide)) return List.of();
+        if (dsl.fetchOne("SELECT 1 FROM grupos.historial_estado_grupo WHERE id = ?", renglonDelInicio(grupoId, clave))
+                != null) {
+            return List.of();
+        }
+        Record g = dsl.fetchOne("SELECT estado, cupos_totales FROM grupos.grupo WHERE id = ?", grupoId);
+        if (g == null || !InicioDelGrupo.ABIERTO.equals(g.get("estado", String.class))) return List.of();
+        int minimo = InicioDelGrupo.minimoParaIniciar(g.get("cupos_totales", Integer.class), porcentaje);
+        if (contar(dsl, grupoId, "RESERVADO") > 0 || contar(dsl, grupoId, "OCUPADO") < minimo) return List.of();
+        return CU137AsignarOrdenPorCalificacion.titulares(dsl, grupoId);
+    }
+
+    private Iniciado iniciarEnTransaccion(
+            UUID grupoId,
+            UUID clave,
+            ContextoSesion ctx,
+            ContextoSesion interno,
+            Optional<Map<UUID, OrdenPorCalificacion.Calificacion>> calificadas) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(interno, dsl -> {
             Record g = dsl.fetchOne(
                     """
@@ -142,81 +197,18 @@ public class CU69IniciarGrupo {
                             periodo,
                             ahora,
                             UUID.fromString(ctx.traza().id())));
-            emitirInicio(dsl, grupoId, g, ocupados, ahora, ctx);
+            EventoDeInicio.emitir(dsl, outbox, grupoId, g, ocupados, ahora, ctx);
+            // CU-137 (ADR-059): el orden de cobro por la calificacion, con su foto. Si no se puede, nada de lo anterior
+            // queda: la excepcion revierte la transaccion entera.
+            orden.asignar(
+                    dsl,
+                    grupoId,
+                    calificadas,
+                    ahora,
+                    UUID.fromString(ctx.traza().id()),
+                    ctx.usuarioId());
             return new Iniciado(grupoId, "CONFORMADO", ocupados, ocupados);
         });
-    }
-
-    /**
-     * R-GRP-20 (decision del dueño 2026-10-30): la cuota 1 nace al iniciar. En la MISMA transaccion, con el grupo ya
-     * achicado y su calendario armado, se publica por outbox {@code grupos.grupo_iniciado} con todo lo que {@code aportes}
-     * necesita para abrir la obligacion de la cuota 1 de cada cupo sin preguntar nada: el periodo 1 con sus fechas y los
-     * cupos OCUPADO ya renumerados 1..N con su titular y su aporte (un consumidor no tiene el token de nadie). Importes
-     * como cadena de dos decimales. El reintento con la misma clave sale antes de llegar aca: un inicio, un evento.
-     * Pacto: {@code contratos/pactos/grupos-aportes-grupo-iniciado.json}.
-     */
-    private void emitirInicio(
-            DSLContext dsl, UUID grupoId, Record g, int ocupados, OffsetDateTime ahora, ContextoSesion ctx) {
-        Record periodo = dsl.fetchOne(
-                """
-                SELECT id, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista
-                  FROM grupos.periodo WHERE grupo_id = ? AND numero = 1
-                """,
-                grupoId);
-        if (periodo == null) {
-            // El calendario se genero recien, en esta transaccion: sin periodo 1 el inicio no es tal.
-            throw new IllegalStateException("El grupo " + grupoId + " se inicio sin periodo 1.");
-        }
-        // NUMERIC(14,2) en la base: la escala ya es 2, UNNECESSARY lo afirma en vez de redondear en silencio (regla
-        // 91).
-        String montoAporte = g.get("monto_aporte", BigDecimal.class)
-                .setScale(2, RoundingMode.UNNECESSARY)
-                .toPlainString();
-        List<Map<String, Object>> cupos = dsl.fetch(
-                        """
-                        SELECT id, numero, participante_id FROM grupos.cupo
-                         WHERE grupo_id = ? AND estado = 'OCUPADO' ORDER BY numero
-                        """,
-                        grupoId)
-                .map(c -> {
-                    Map<String, Object> cupo = new LinkedHashMap<>();
-                    cupo.put("cupoId", c.get("id", UUID.class).toString());
-                    cupo.put("numero", c.get("numero", Integer.class));
-                    cupo.put(
-                            "participanteId",
-                            c.get("participante_id", UUID.class).toString());
-                    cupo.put("montoAporte", montoAporte);
-                    return cupo;
-                });
-        Map<String, Object> periodoUno = new LinkedHashMap<>();
-        periodoUno.put("periodoId", periodo.get("id", UUID.class).toString());
-        periodoUno.put("numero", 1);
-        periodoUno.put(
-                "fechaInicio", periodo.get("fecha_inicio", LocalDate.class).toString());
-        periodoUno.put(
-                "fechaLimitePago",
-                periodo.get("fecha_limite_pago", LocalDate.class).toString());
-        periodoUno.put(
-                "fechaFinGracia",
-                periodo.get("fecha_fin_gracia", LocalDate.class).toString());
-        periodoUno.put(
-                "fechaEntregaPrevista",
-                periodo.get("fecha_entrega_prevista", LocalDate.class).toString());
-        Map<String, Object> carga = new LinkedHashMap<>();
-        carga.put("grupoId", grupoId.toString());
-        carga.put("moneda", g.get("moneda", String.class).trim());
-        carga.put("cuposTotales", ocupados);
-        carga.put("iniciadoEn", ahora.toString());
-        carga.put("periodo", periodoUno);
-        carga.put("cupos", cupos);
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        "grupos.grupo_iniciado",
-                        "grupo",
-                        grupoId,
-                        carga,
-                        UUID.fromString(ctx.traza().id())));
     }
 
     /**
@@ -229,7 +221,7 @@ public class CU69IniciarGrupo {
                 """
                 UPDATE grupos.grupo
                    SET estado = 'CONFORMADO', cupos_totales = ?, num_periodos = ?, cupos_ocupados = ?,
-                       fecha_fin_estimada = ?
+                       fecha_fin_estimada = ?, modalidad_turnos = 'POR_REPUTACION'
                  WHERE id = ? AND estado = 'ABIERTO_A_INSCRIPCION'
                    AND (SELECT count(*) FROM grupos.cupo WHERE grupo_id = ? AND estado = 'OCUPADO') = ?
                    AND (SELECT count(*) FROM grupos.cupo WHERE grupo_id = ? AND estado = 'OCUPADO') >= ?

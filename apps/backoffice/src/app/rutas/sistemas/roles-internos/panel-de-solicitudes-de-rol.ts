@@ -35,7 +35,7 @@ const TIPO: Readonly<Record<SolicitudDeRol['tipo'], string>> = { CREAR: 'Crear r
       </ap-estado-de-pantalla>
 
       @if (resolver(); as r) {
-        <ap-dialogo-de-acto [titulo]="(r.modo === 'aprobar' ? 'Aprobar: ' : 'Rechazar: ') + tipo(r.s) + ' ' + r.s.codigo" [textoDeConfirmar]="r.modo === 'aprobar' ? 'Aprobar cambio' : 'Rechazar cambio'" [destructivo]="r.modo === 'rechazar'" [maximoDeMotivo]="160" [efecto]="r.modo === 'aprobar' ? 'El cambio se aplica ahora, con tu nombre como segunda persona.' : 'La propuesta se descarta y no cambia ningún rol.'" [accion]="accion(r)" [abierto]="true" (abiertoChange)="!$event && resolver.set(null)" (completado)="alResolver($event)">
+        <ap-dialogo-de-acto [atadura]="{ acto: r.modo === 'aprobar' ? 'APROBAR_SOLICITUD_DE_ROL' : 'RECHAZAR_SOLICITUD_DE_ROL', recurso: r.s.id }" [titulo]="(r.modo === 'aprobar' ? 'Aprobar: ' : 'Rechazar: ') + tipo(r.s) + ' ' + r.s.codigo" [textoDeConfirmar]="r.modo === 'aprobar' ? 'Aprobar cambio' : 'Rechazar cambio'" [destructivo]="r.modo === 'rechazar'" [maximoDeMotivo]="160" [efecto]="r.modo === 'aprobar' ? 'El cambio se aplica ahora, con tu nombre como segunda persona.' : 'La propuesta se descarta y no cambia ningún rol.'" [accion]="accion(r)" [abierto]="true" (abiertoChange)="!$event && resolver.set(null)" (completado)="alResolver($event)">
           <p>Permisos: {{ r.s.permisos.join(', ') }}</p>
         </ap-dialogo-de-acto>
       }

@@ -12,7 +12,7 @@ import { texto } from '../../sistemas/compartido/pruebas.apoyo';
 // Datos sintéticos (regla 97.6): ningún dato real de persona.
 export const GW = 'http://gw/api/v1';
 export const USUARIO = '33333333-3333-4333-8333-333333333333';
-export const EXP = 'e1';
+export const EXP = 'eeeeeeee-0000-4000-8000-000000000001';
 export const FUNDAMENTO =
   'La evidencia del sistema y el descargo se ponderaron y sostienen la medida propuesta.';
 export const dialogo = (el: HTMLElement) => el.querySelector('dialog[open]') as HTMLElement;

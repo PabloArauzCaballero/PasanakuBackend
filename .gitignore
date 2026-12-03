@@ -84,3 +84,6 @@ clientes/dart/*/pubspec_overrides.yaml
 
 # Estado interno de los candados de .claude/hooks (contadores por sesión); no es trabajo.
 .claude/runtime/
+
+# Cache de sesion del compilador Kotlin de Gradle (buildSrc): artefacto local, no fuente (EJEC-20b).
+buildSrc/.kotlin/

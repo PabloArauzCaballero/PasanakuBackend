@@ -45,13 +45,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         })
 @MockitoBean(
         types = {
-            bo.aportaya.grupos.aplicacion.CU64TraspasoPorSubasta.class,
             CU59CalcularPlazo.class,
             CU65Retirarse.class,
             InvitacionesWeb.class,
             AdmisionDelGrupo.class,
             RespuestasAOtrosServicios.class,
-            SorteoDelGrupo.class,
             IntegrantesDelGrupo.class,
             GruposDeBackoffice.class
         })

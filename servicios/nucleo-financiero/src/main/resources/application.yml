@@ -26,6 +26,12 @@ spring:
       fail-on-unknown-properties: true
 
 aportaya:
+  # B-20 (EJEC10): la segunda firma de un retiro exige la evidencia step-up del aprobador. CONVIVENCIA DECLARADA en el
+  # contrato 1.6.0: hasta esta fecha una aprobacion SIN evidencia pasa con aviso en la bitacora; una evidencia presente
+  # se valida siempre. Fecha a confirmar por Pablo (DECISION_REQUIRED). Una fecha invalida no arranca (regla 90.3.4).
+  step-up:
+    operadores:
+      exigido-desde: ${NUCLEO_STEP_UP_EXIGIDO_DESDE}
   # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
   # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
   indicadores:

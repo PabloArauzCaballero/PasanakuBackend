@@ -1,0 +1,6 @@
+# H10 · ci_pasos.sh sobre 3e85ac2a: FALLOS: ninguno
+$ ./gradlew :servicios:nucleo-financiero:check webTest integrationTest testBarrido --rerun-tasks --continue
+BUILD SUCCESSFUL in 3m 32s
+rc=0
+nucleo-financiero: integrationTest 528 · test 111 · webTest 119 · testBarrido 4 · failures 0 · errors 0 · skipped 0
+entregas: sin cambios desde h9-ci-regresion.txt (135/61/91/2)

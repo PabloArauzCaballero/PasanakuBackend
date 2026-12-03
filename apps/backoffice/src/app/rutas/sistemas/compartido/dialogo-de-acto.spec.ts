@@ -7,19 +7,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
 import { idempotenciaInterceptor, olvidarIntentos } from '../../../nucleo/idempotencia.interceptor'
+import type { AtaduraSinMonto } from '../dominio/paso-de-seguridad-v2'
 import { DialogoDeActo } from './dialogo-de-acto'
 
 const GW = 'http://gw/api/v1'
 const EVIDENCIA = 'e'.repeat(40)
+const OPERADOR = '5A0C38BF-2985-4B9D-87C9-332257D1445C'
 
 @Component({
   selector: 'ap-anfitrion',
   imports: [DialogoDeActo],
-  template: `<ap-dialogo-de-acto titulo="Suspender" textoDeConfirmar="Suspender" efecto="Se revocan todos sus roles." [accion]="accion" [(abierto)]="abierto" (completado)="hecho.set($event)" />`,
+  template: `<ap-dialogo-de-acto titulo="Suspender" textoDeConfirmar="Suspender" efecto="Se revocan todos sus roles." [accion]="accion" [atadura]="atadura" [(abierto)]="abierto" (completado)="hecho.set($event)" />`,
 })
 class Anfitrion {
   abierto = signal(true)
   hecho = signal<unknown>(null)
+  atadura: AtaduraSinMonto = { acto: 'DAR_DE_BAJA_OPERADOR', recurso: OPERADOR }
   accion: (evidencia: string, motivo: string) => Observable<unknown> = () => of('ok')
 }
 
@@ -32,9 +35,10 @@ describe('DialogoDeActo · motivo + segundo factor + error por campo', () => {
   })
   afterEach(() => backend.verify())
 
-  async function abrir(accion?: Anfitrion['accion']) {
+  async function abrir(accion?: Anfitrion['accion'], atadura?: AtaduraSinMonto) {
     const f = TestBed.createComponent(Anfitrion)
     if (accion) f.componentInstance.accion = accion
+    if (atadura) f.componentInstance.atadura = atadura
     f.detectChanges()
     await f.whenStable()
     f.detectChanges()
@@ -53,7 +57,10 @@ describe('DialogoDeActo · motivo + segundo factor + error por campo', () => {
   }
   const confirmar = (el: HTMLElement) => (Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Suspender') as HTMLButtonElement)
   const responderStepUp = () => {
-    backend.expectOne(`${GW}/sesiones/desafios`).flush({ desafioId: 'd1', expiraEn: '2026-11-25T10:05:00Z' })
+    const desafio = backend.expectOne(`${GW}/sesiones/desafios`)
+    // Step-up v2 (H5.S1.M4): el desafío va atado al acto y a lo que toca, con la audiencia de identidad y sin monto.
+    expect(desafio.request.body).toEqual({ proposito: 'ADMIN', audiencia: 'aportaya-identidad', acto: 'DAR_DE_BAJA_OPERADOR', recurso: OPERADOR.toLowerCase() })
+    desafio.flush({ desafioId: 'd1', expiraEn: '2026-11-25T10:05:00Z' })
     backend.expectOne(`${GW}/sesiones/desafios/d1/verificacion`).flush({ evidencia: EVIDENCIA, expiraEn: '2026-11-25T10:05:00Z', jti: 'j1' })
   }
 
@@ -157,5 +164,21 @@ describe('DialogoDeActo · motivo + segundo factor + error por campo', () => {
     expect(accion).toHaveBeenCalledTimes(2)
     expect(accion).toHaveBeenLastCalledWith(EVIDENCIA, 'Renuncia presentada el lunes')
     expect(f.componentInstance.abierto()).toBe(false)
+  })
+
+  it('inválido: una atadura fuera de contrato (un alta con recurso) no abre desafío ni llama a la acción, y lo dice sin el texto crudo', async () => {
+    const accion = vi.fn(() => of('ok'))
+    const { f, el } = await abrir(accion, { acto: 'CREAR_ROL', recurso: OPERADOR })
+    escribirMotivo(el, 'Rol nuevo para mesa de entregas')
+    escribirCodigo(el, '123456')
+    f.detectChanges()
+    confirmar(el).click()
+    await f.whenStable()
+    f.detectChanges()
+    backend.expectNone(`${GW}/sesiones/desafios`)
+    expect(accion).not.toHaveBeenCalled()
+    expect(el.textContent).toContain('No se pudo preparar la confirmación de este cambio')
+    expect(el.textContent).not.toContain('ATADURA_LOCAL_INVALIDA')
+    expect(f.componentInstance.abierto()).toBe(true)
   })
 })

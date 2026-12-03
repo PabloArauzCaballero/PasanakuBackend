@@ -93,8 +93,7 @@ public class CU20CrearGrupo {
         return datos.conContexto(ctx, dsl -> {
             // En la huella entra la etapa PEDIDA, no la minima derivada: omitida, la minima sale de la etapa actual del
             // organizador, que puede cambiar entre el alta y su reintento; y las altas de antes conservan su huella.
-            String huella = TextoDelReglamento.hash(entrada.datos().toString() + "|" + entrada.organizador() + "|"
-                    + entrada.permitePermutaDeTurnos()
+            String huella = TextoDelReglamento.hash(entrada.datos().toString() + "|" + entrada.organizador()
                     + (entrada.etapaMinimaPedida() != null ? "|" + entrada.etapaMinimaPedida() : ""));
             var anterior = creacion.altaAnterior(dsl, ctx.usuarioId(), entrada.claveIdempotencia());
             if (anterior.isPresent()) {
@@ -114,7 +113,7 @@ public class CU20CrearGrupo {
                     quorumPorOmision,
                     entrada.reputacionMinima(),
                     ahora);
-            creacion.configurar(dsl, grupo, entrada.permitePermutaDeTurnos());
+            creacion.configurar(dsl, grupo);
 
             String reglamento = TextoDelReglamento.de(entrada.datos());
             creacion.redactarReglamento(
@@ -194,7 +193,6 @@ public class CU20CrearGrupo {
             boolean organizadorHabilitado,
             Optional<UUID> tarifarioVigenteId,
             boolean licenciaHabilitaElServicio,
-            boolean permitePermutaDeTurnos,
             UUID claveIdempotencia,
             int limiteDeGrupos,
             String nombreDelCreador,
@@ -209,7 +207,6 @@ public class CU20CrearGrupo {
                 boolean organizadorHabilitado,
                 Optional<UUID> tarifarioVigenteId,
                 boolean licenciaHabilitaElServicio,
-                boolean permitePermutaDeTurnos,
                 UUID claveIdempotencia,
                 int limiteDeGrupos,
                 String nombreDelCreador,
@@ -220,7 +217,6 @@ public class CU20CrearGrupo {
                     organizadorHabilitado,
                     tarifarioVigenteId,
                     licenciaHabilitaElServicio,
-                    permitePermutaDeTurnos,
                     claveIdempotencia,
                     limiteDeGrupos,
                     nombreDelCreador,
@@ -239,7 +235,6 @@ public class CU20CrearGrupo {
                 boolean organizadorHabilitado,
                 Optional<UUID> tarifarioVigenteId,
                 boolean licenciaHabilitaElServicio,
-                boolean permitePermutaDeTurnos,
                 UUID claveIdempotencia,
                 int limiteDeGrupos,
                 String nombreDelCreador) {
@@ -249,7 +244,6 @@ public class CU20CrearGrupo {
                     organizadorHabilitado,
                     tarifarioVigenteId,
                     licenciaHabilitaElServicio,
-                    permitePermutaDeTurnos,
                     claveIdempotencia,
                     limiteDeGrupos,
                     nombreDelCreador,

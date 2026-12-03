@@ -4,11 +4,13 @@ import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
 import bo.aportaya.entregas.aplicacion.CU22EntregarPozoCompleto;
 import bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso;
+import bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp;
 import bo.aportaya.entregas.aplicacion.RegistroDelFondeo;
 import bo.aportaya.entregas.infraestructura.CesionRepositorio;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
+import bo.aportaya.entregas.infraestructura.EvidenciaStepUpRepositorio;
 import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -61,6 +63,7 @@ abstract class BaseDeEntregas {
     protected static DoblesDelPozo.Aportes aportesDoble;
     protected static CU22EntregarPozoCompleto pozoCU;
     protected static CU28EmitirDesembolso desembolsoCU;
+    protected static ExigenciaDeStepUp stepUpEnConvivencia;
 
     @BeforeAll
     static void armar() {
@@ -89,7 +92,29 @@ abstract class BaseDeEntregas {
                 VERSION_LLAVE,
                 MAXIMO_DE_CUENTAS,
                 ENFRIAMIENTO);
-        entregaCU = new CU22LiquidarEntrega(datos, entregas, outbox, Reloj.delSistema());
+        // DOBLE DECLARADO (regla 65): las pruebas heredadas no prueban el step-up y tratan cada firma como ya
+        // confirmada
+        // con su segundo factor. Antes corrian en una convivencia sin fin (9999-12-31): una prueba que dependiera de la
+        // fecha de hoy se romperia sola el dia del corte. El step-up se prueba con la
+        // validacion real en CU22StepUpTest, CU28StepUpTest y CU22StepUpAtaduraTest.
+        stepUpEnConvivencia =
+                new ExigenciaDeStepUp(
+                        (actor, evidencia, atadura) -> java.util.Optional.empty(),
+                        new EvidenciaStepUpRepositorio(),
+                        "2026-12-15T00:00:00Z") {
+                    @Override
+                    public void exigir(
+                            org.jooq.DSLContext dsl,
+                            ContextoSesion ctx,
+                            UUID entregaId,
+                            bo.aportaya.plataforma.dominio.Dinero monto,
+                            String evidencia,
+                            Acto acto,
+                            java.time.OffsetDateTime ahora) {
+                        // confirmada: el doble no la valida ni la consume
+                    }
+                };
+        entregaCU = new CU22LiquidarEntrega(datos, entregas, outbox, Reloj.delSistema(), stepUpEnConvivencia);
         // En produccion Spring abre la transaccion en @Transactional; aca se arma a mano, asi que el
         // doble la abre alrededor de la escritura LOCAL y nada mas: las preguntas a otros servicios
         // siguen quedando FUERA de ella, como en el servicio real.
@@ -110,6 +135,32 @@ abstract class BaseDeEntregas {
                             ContextoSesion ctx) {
                         return transaccion.execute(t -> super.registrar(e, cifras, corte, ctx));
                     }
+
+                    @Override
+                    public Salida refondear(
+                            Entrada e,
+                            bo.aportaya.entregas.dominio.FondeoDelPozo.Resultado cifras,
+                            java.time.OffsetDateTime corte,
+                            ContextoSesion ctx,
+                            boolean explicito) {
+                        return transaccion.execute(t -> super.refondear(e, cifras, corte, ctx, explicito));
+                    }
+
+                    @Override
+                    public Salida refondear(
+                            Entrada e,
+                            bo.aportaya.entregas.dominio.FondeoDelPozo.Resultado cifras,
+                            java.time.OffsetDateTime corte,
+                            ContextoSesion ctx,
+                            String clave) {
+                        return transaccion.execute(t -> super.refondear(e, cifras, corte, ctx, clave));
+                    }
+
+                    @Override
+                    public java.util.Optional<CU22EntregarPozoCompleto.Entrada> entradaDe(
+                            java.util.UUID entregaId, ContextoSesion ctx) {
+                        return transaccion.execute(t -> super.entradaDe(entregaId, ctx));
+                    }
                 };
         aportesDoble = new DoblesDelPozo.Aportes();
         pozoCU = new CU22EntregarPozoCompleto(aportesDoble, registroDelFondeo);
@@ -118,10 +169,17 @@ abstract class BaseDeEntregas {
                 new DesembolsoRepositorio(),
                 entregas,
                 cuentas,
+                new FondeoRepositorio(),
+                stepUpEnConvivencia,
+                new bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio(),
                 outbox,
                 Reloj.delSistema(),
                 INTENTOS_MAXIMOS,
-                Duration.ofMinutes(15));
+                Duration.ofMinutes(15),
+                Duration.ofHours(24),
+                // EJEC-20b (R20-01): CU-28 relee el recaudo del dueño antes de emitir; el doble de aportes (regla 65).
+                aportesDoble,
+                transaccion);
     }
 
     /**
@@ -148,6 +206,12 @@ abstract class BaseDeEntregas {
                                 "fondeo-" + e.turnoId()),
                         ctx)
                 .entregaId();
+    }
+
+    /** Una sesion de OPERADOR (rol BACKOFFICE): la unica que firma autorizar y emitir (H9, REV-13). */
+    protected static ContextoSesion deOperador() {
+        return ContextoSesion.de(
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

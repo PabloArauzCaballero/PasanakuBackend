@@ -1,0 +1,8 @@
+# H9.S3.M1 — P-17.3 re-verificado con el modelo unico (de la regresion completa, arbol 2499c044 sin el cambio de apps)
+
+CU69FirmaYSorteoTest tests="5" skipped="0" failures="0" errors="0"
+CU69AceptacionDelReglamentoTest tests="3" skipped="0" failures="0" errors="0"
+CU69FirmaSinCupoTest tests="3" skipped="0" failures="0" errors="0"
+CU137AsignarOrdenPorCalificacionTest tests="6" skipped="0" failures="0" errors="0"
+testcase name="Dado un grupo con todas las firmas · Cuando el organizador lo inicia · Entonces cada integrante tiene un turno distinto en el detalle y el criterio es la calificacion"
+testcase name="Dado un grupo con todos sus cupos reservados · Cuando firma el ultimo integrante · Entonces el grupo sigue ABIERTO_A_INSCRIPCION sin periodos ni turnos y queda listo para que el organizador lo inicie"

@@ -1,0 +1,7 @@
+# Regresion --rerun-tasks del lote H8 (REV-10 2.a pasada), arbol ac0071de, 2026-12-02
+BUILD SUCCESSFUL in 1m 40s
+rc=0
+entregas: integrationTest 133 · test 61 · webTest 89 · testBarrido 2 · failures 0 · errors 0 · skipped 0
+BUILD SUCCESSFUL in 3m 7s
+rc=0
+nucleo-financiero: integrationTest 527 · test 111 · webTest 118 · testBarrido 4 · failures 0 · errors 0 · skipped 0

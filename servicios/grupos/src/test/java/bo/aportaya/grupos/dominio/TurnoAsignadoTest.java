@@ -20,9 +20,19 @@ class TurnoAsignadoTest {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final List<String> EXIGIDOS_POR_TURNO =
             List.of("turnoId", "numero", "periodoId", "cupoId", "titularParticipanteId", "version");
+    /** B-56: el pacto v2 agrega el usuario del titular (opcional para el consumidor, siempre presente al producir). */
+    private static final List<String> EMITIDOS_POR_TURNO =
+            List.of("turnoId", "numero", "periodoId", "cupoId", "titularParticipanteId", "version", "titularUsuarioId");
 
     private static TurnoAsignado turno(int numero) {
-        return new TurnoAsignado(UUID.randomUUID(), numero, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 1);
+        return new TurnoAsignado(
+                UUID.randomUUID(),
+                numero,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                1,
+                UUID.randomUUID());
     }
 
     @Test
@@ -55,6 +65,30 @@ class TurnoAsignadoTest {
                 .get("turnos")
                 .get(0);
 
-        assertThat(t.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(EXIGIDOS_POR_TURNO);
+        assertThat(t.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(EMITIDOS_POR_TURNO);
+    }
+
+    @Test
+    @DisplayName("Correcto · B-56: cada turno lleva el usuario de su titular, distinto del participante")
+    void titularUsuarioId() {
+        UUID usuario = UUID.randomUUID();
+        var turno = new TurnoAsignado(
+                UUID.randomUUID(), 1, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 1, usuario);
+        JsonNode t = JSON.valueToTree(TurnoAsignado.carga(UUID.randomUUID(), List.of(turno)))
+                .get("turnos")
+                .get(0);
+
+        assertThat(t.get("titularUsuarioId").asText()).isEqualTo(usuario.toString());
+        assertThat(t.get("titularUsuarioId").asText())
+                .isNotEqualTo(t.get("titularParticipanteId").asText());
+    }
+
+    @Test
+    @DisplayName("Inválido · B-56: un turno sin usuario del titular no se puede armar, así que no se publica")
+    void sinUsuarioNoSePublica() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new TurnoAsignado(
+                        UUID.randomUUID(), 1, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 1, null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("titularUsuarioId");
     }
 }

@@ -1,0 +1,10 @@
+# Regresion --rerun-tasks (2026-12-02), arbol en d3e9edbe
+$ ./gradlew :servicios:entregas:check :servicios:entregas:webTest :servicios:entregas:integrationTest :servicios:entregas:testBarrido --rerun-tasks --continue
+BUILD SUCCESSFUL in 1m 31s
+entregas: integrationTest 112 · test 58 · webTest 85 · testBarrido 2 · failures 0 · errors 0 · skipped 0
+$ ./gradlew :servicios:nucleo-financiero:check :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:testBarrido --rerun-tasks --continue
+BUILD SUCCESSFUL in 3m 2s
+integrationTest {'tests': 524, 'skipped': 0, 'failures': 0, 'errors': 0}
+test {'tests': 109, 'skipped': 0, 'failures': 0, 'errors': 0}
+testBarrido {'tests': 4, 'skipped': 0, 'failures': 0, 'errors': 0}
+webTest {'tests': 118, 'skipped': 0, 'failures': 0, 'errors': 0}

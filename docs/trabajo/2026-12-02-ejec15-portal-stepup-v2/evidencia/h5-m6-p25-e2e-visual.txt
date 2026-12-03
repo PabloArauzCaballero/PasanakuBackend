@@ -1,0 +1,13 @@
+$ PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers CI=1 yarn playwright test e2e/verificacion-cuenta-destino.e2e.ts --trace off --retries 0
+  ✓  1 [chromium] › e2e/verificacion-cuenta-destino.e2e.ts:64:5 › correcto: verifica con la firma atada a la cuenta, confirma antes de registrar y dice desde cuándo cobra (3.6s)
+  ✓  2 [chromium] › e2e/verificacion-cuenta-destino.e2e.ts:92:5 › límite: sin respuesta (503) conserva todo; el reintento reusa evidencia y clave y el servidor devuelve lo ya registrado (2.8s)
+  ✓  3 [chromium] › e2e/verificacion-cuenta-destino.e2e.ts:109:5 › inválido: la evidencia no sirve (422 AP-CU18-09): el error va al código, sin texto crudo, y se conserva lo escrito (2.1s)
+  3 passed (46.1s)
+EXIT=0
+
+Red y consola: cada prueba termina con afirmarRed (respuestas >= 400 no declaradas y errores de consola hacen fallar); solo las declaradas del doble (503 nivel límite, 422 AP-CU18-09 nivel inválido).
+
+Capturas: capturas-b59-cuenta-destino/ — 7 estados x 390/768/1440 x claro/oscuro = 42 archivos.
+Inspeccionadas: c2-errores-por-campo-390-light, c3-confirmacion-1440-dark y -390-light, c4-verificada-768-dark y -1440-light, c5-sin-confirmar-1440-light, c6-ya-registrada-768-light, c7-evidencia-rechazada-390-dark.
+Primera inspección encontró 3 defectos propios, corregidos y re-capturados: (1) 'a. m..' doble punto en el éxito; (2) título del diálogo sin '¿'; (3) la pantalla no estaba en el menú lateral (se agregó dentro del grupo 'Verificaciones' para respetar el tope de 8 pestañas de menu.spec).
+Nota: en la captura fullPage de 390 con el diálogo abierto, el velo fijo cubre solo el alto de la ventana (artefacto de la captura de página completa, no del layout).

@@ -1,0 +1,62 @@
+{
+  "servicio": "entregas",
+  "operacion": "anularOrdenDesembolso",
+  "metodo": "post",
+  "ruta": "/desembolsos/{ordenId}/anulacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "210595e6-2210-48f0-8315-0d1643162ed6",
+        "entregaId": "fac2afc6-1fc8-4102-81af-5413c1a8ac0c",
+        "estado": "CANCELADA",
+        "esNueva": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "210595e6-2210-48f0-8315-0d1643162ed6",
+        "entregaId": "fac2afc6-1fc8-4102-81af-5413c1a8ac0c",
+        "estado": "CANCELADA",
+        "esNueva": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "210595e6-2210-48f0-8315-0d1643162ed6",
+        "entregaId": "fac2afc6-1fc8-4102-81af-5413c1a8ac0c",
+        "estado": "CANCELADA",
+        "esNueva": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "ordenId": "210595e6-2210-48f0-8315-0d1643162ed6",
+        "entregaId": "fac2afc6-1fc8-4102-81af-5413c1a8ac0c",
+        "estado": "CANCELADA",
+        "esNueva": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU28-05",
+        "mensaje": "Orden ya existe",
+        "detalle": {},
+        "trazaId": "traza-anularOrdenDesembolso-rechazo"
+      }
+    }
+  }
+}

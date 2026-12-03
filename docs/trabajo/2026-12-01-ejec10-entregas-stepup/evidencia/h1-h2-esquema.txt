@@ -1,0 +1,23 @@
+## generar_ddl.py x2: segunda corrida sin diferencias (cmp de git diff) -> SEGUNDA CORRIDA IDENTICA
+## aplicar.sql sobre la base EXISTENTE de dev (expandir): rc=0
+## aplicar.sql base nueva rc=0
+## sembrar.sql 1 rc=0
+## sembrar.sql 2 rc=0
+## sembrar_dev rc=0
+## prueba de humo: 165 OK, 1 FALLA
+## tablas y columnas nuevas:
+evidencia_step_up_entrega.acto character varying null=NO
+evidencia_step_up_entrega.consumida_en timestamp with time zone null=NO
+evidencia_step_up_entrega.entrega_id uuid null=NO
+evidencia_step_up_entrega.id uuid null=NO
+evidencia_step_up_entrega.jti uuid null=NO
+evidencia_step_up_entrega.usuario_id uuid null=NO
+evidencia_step_up_entrega.vence_en timestamp with time zone null=NO
+fondeo_entrega.fondeada_por uuid null=YES
+## append-only (rol real svc_entregas):
+tg_evidencia_step_up_entrega_append_only
+tg_historial_estado_entrega_append_only
+svc_entregas UPDATE historial: false · DELETE: false · INSERT: true
+svc_entregas UPDATE evidencia: false · INSERT: true
+## prueba de humo (tras actualizar el conteo): 139 OK, 27 FALLA · OK    · R-AUD-01 las 57 tablas append-only están selladas
+## base NUEVA de nuevo, una sola corrida de la prueba de humo: 166 OK, 0 FALLA

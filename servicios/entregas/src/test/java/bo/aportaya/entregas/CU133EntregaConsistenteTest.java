@@ -43,14 +43,14 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
                         "8123456",
                         "BOB"),
                 c.ctx()));
-        transaccion.execute(t -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", c.ctx()));
+        fixtura.verificadaPorElVerificador(cuenta.cuentaId());
         dsl.execute(
                 """
                 UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour'
                 WHERE id = ?""",
                 cuenta.cuentaId());
-        ContextoSesion supervisor = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> entregaCU.autorizar(fondeo.entregaId(), supervisor));
+        ContextoSesion supervisor = deOperador();
+        transaccion.execute(t -> entregaCU.autorizar(fondeo.entregaId(), null, supervisor));
         var orden = transaccion.execute(t -> desembolsoCU.emitir(
                 new EntradaOrden(
                         fondeo.entregaId(),
@@ -58,9 +58,9 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
                         cuenta.cuentaId(),
                         "Entrega del pozo completo",
                         "des-" + c.e().turnoId(),
-                        true,
-                        false),
-                c.ctx()));
+                        false,
+                        null),
+                deOperador())); // H9: emite un operador, no el beneficiario
         transaccion.execute(t -> desembolsoCU.anotarRespuesta(
                 new EntradaRespuesta(
                         orden.ordenId(),

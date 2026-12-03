@@ -33,7 +33,6 @@ class CU69AceptacionDelReglamentoTest extends BaseDeReglamentoAlIniciar {
         var segunda = aceptarConElRolDelServicio(grupo, hash, juan);
 
         assertThat(segunda.participanteId()).isEqualTo(primera.participanteId());
-        assertThat(primera.grupoConformado()).isFalse();
         assertThat(primera.estadoDelGrupo()).isEqualTo("CONFORMADO");
         assertThat(contar(
                         """
@@ -68,8 +67,8 @@ class CU69AceptacionDelReglamentoTest extends BaseDeReglamentoAlIniciar {
     @Test
     @DisplayName("Dado un grupo recien iniciado con 8 integrantes y la version 2 del reglamento vigente · "
             + "Cuando la aceptan 7 y despues el octavo · "
-            + "Entonces con 7 el organizador todavia no puede sortear y con los 8 si")
-    void conTodosAceptadosSePuedeSortear() {
+            + "Entonces con 7 el detalle todavia se la pide al octavo y con los 8 a nadie")
+    void conTodosAceptadosNadieLaDebe() {
         UUID grupo = grupoConVersion1();
         iniciarConElRolDelServicio(grupo, UUID.randomUUID());
         String hash = hashVigente(grupo);
@@ -77,35 +76,13 @@ class CU69AceptacionDelReglamentoTest extends BaseDeReglamentoAlIniciar {
         for (int numero = 1; numero <= 7; numero++) {
             aceptarConElRolDelServicio(grupo, hash, usuarioDelCupo(grupo, numero));
         }
-        assertThat(detalleDe(grupo, organizador).puedeSortear()).as("falta uno").isFalse();
+        assertThat(detalleDe(grupo, usuarioDelCupo(grupo, 8)).reglamentoPendienteDeAceptar())
+                .as("falta uno")
+                .isTrue();
         aceptarConElRolDelServicio(grupo, hash, usuarioDelCupo(grupo, 8));
 
         assertThat(aceptacionesDeLaVersion(grupo, 2)).isEqualTo(8);
-        assertThat(detalleDe(grupo, organizador).puedeSortear()).isTrue();
-    }
-
-    @Test
-    @DisplayName("Dado un grupo recien iniciado donde todos tienen la version 1 y solo 7 de 8 aceptaron la version 2 · "
-            + "Cuando el organizador compromete el sorteo · "
-            + "Entonces el servidor responde AP-CU60-05 y no hay sorteo · "
-            + "Y con los 8 aceptados el sorteo se compromete")
-    void elServidorExigeLaVersionVigenteParaSortear() {
-        UUID grupo = grupoConVersion1();
-        iniciarConElRolDelServicio(grupo, UUID.randomUUID());
-        String hash = hashVigente(grupo);
-        for (int numero = 1; numero <= 7; numero++) {
-            aceptarConElRolDelServicio(grupo, hash, usuarioDelCupo(grupo, numero));
-        }
-
-        assertThatThrownBy(() -> comprometerConElRolDelServicio(grupo))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU60-05"));
-        assertThat(contar("SELECT count(*) FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo))
-                .isZero();
-
-        aceptarConElRolDelServicio(grupo, hash, usuarioDelCupo(grupo, 8));
-        comprometerConElRolDelServicio(grupo);
-        assertThat(contar("SELECT count(*) FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo))
-                .isEqualTo(1);
+        assertThat(detalleDe(grupo, usuarioDelCupo(grupo, 8)).reglamentoPendienteDeAceptar())
+                .isFalse();
     }
 }

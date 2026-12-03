@@ -1,0 +1,21 @@
+# deriva modelo(puml) ↔ base :5433 ↔ jOOQ de grupos, base con aplicar.sql ×2 (esquema-x2.txt), árbol 57401b98c
+turno: modelo/base/jooq 9 9 9 · ausentes en base: ninguna · ausentes en jOOQ: ninguna · de mas en base: ninguna · nulabilidad divergente: ninguna
+configuracion_grupo: modelo/base/jooq 9 9 9 · ausentes en base: ninguna · ausentes en jOOQ: ninguna · de mas en base: ninguna · nulabilidad divergente: ninguna
+grupo: modelo/base/jooq 27 27 27 · ausentes en base: ninguna · ausentes en jOOQ: ninguna · de mas en base: ninguna · nulabilidad divergente: ninguna
+sorteo_turnos: modelo/base/jooq 14 14 14 · ausentes en base: ninguna · ausentes en jOOQ: ninguna · de mas en base: ninguna · nulabilidad divergente: ninguna
+snapshot_sorteo: modelo/base/jooq 10 10 10 · ausentes en base: ninguna · ausentes en jOOQ: ninguna · de mas en base: ninguna · nulabilidad divergente: ninguna
+calificacion_turno: modelo/base/jooq 13 13 13 · ausentes en base: ninguna · ausentes en jOOQ: ninguna · de mas en base: ninguna · nulabilidad divergente: ninguna
+acuerdo: modelo/base/jooq 16 16 16 · ausentes en base: ninguna · ausentes en jOOQ: ninguna · de mas en base: ninguna · nulabilidad divergente: ninguna
+traspaso_cupo: modelo/base/jooq 10 10 10 · ausentes en base: ninguna · ausentes en jOOQ: ninguna · de mas en base: ninguna · nulabilidad divergente: ninguna
+cupo: modelo/base/jooq 8 8 8 · ausentes en base: ninguna · ausentes en jOOQ: ninguna · de mas en base: ninguna · nulabilidad divergente: ninguna
+solicitud_permuta: modelo=False base=False jooq=False (esperado: False False False)
+turno.descuento_subasta: en base=False
+turno.permutado_con_turno_id: en base=False
+configuracion_grupo.permite_permuta_turnos: en base=False
+ck_turno_estado: CHECK (((estado)::text = ANY ((ARRAY['ANULADO'::character varying, 'COBRADO'::character varying, 'CONFIRMADO'::character varying, 'DIFERIDO'::character varying, 'EN_CURSO'::character varying, 'PROGRAMADO'::character varying])::text[])))
+ck_acuerdo_tipo sin PERMUTA_TURNOS (H10, R11H9-05): True
+DERIVA: ninguna
+rc=0
+
+# segundo merge b4c51e966
+DERIVA: ninguna

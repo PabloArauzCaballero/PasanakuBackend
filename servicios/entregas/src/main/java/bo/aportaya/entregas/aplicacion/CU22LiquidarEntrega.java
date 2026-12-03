@@ -31,12 +31,15 @@ public class CU22LiquidarEntrega {
     private final EntregaRepositorio entregas;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final ExigenciaDeStepUp stepUp;
 
-    public CU22LiquidarEntrega(Datos datos, EntregaRepositorio entregas, Outbox outbox, Reloj reloj) {
+    public CU22LiquidarEntrega(
+            Datos datos, EntregaRepositorio entregas, Outbox outbox, Reloj reloj, ExigenciaDeStepUp stepUp) {
         this.datos = datos;
         this.entregas = entregas;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.stepUp = stepUp;
     }
 
     /**
@@ -45,14 +48,21 @@ public class CU22LiquidarEntrega {
      * <p>Una validacion bloqueante sin resolver la frena: son las que preguntan si el
      * beneficiario sigue al dia, si la cuenta esta verificada, si no hay una incidencia
      * abierta. Saltearlas para «no demorar la entrega» es como se entrega mal.
+     *
+     * <p>B-20: la firma se confirma con el segundo factor de quien autoriza ({@link ExigenciaDeStepUp}), consumido en
+     * esta misma transaccion.
      */
     @Transactional
-    public SalidaAutorizacion autorizar(UUID entregaId, ContextoSesion ctx) {
+    public SalidaAutorizacion autorizar(UUID entregaId, String evidenciaMfa, ContextoSesion ctx) {
+        ActoDeOperador.exigir(ctx, CodigoError.de(22, 22)); // H9: antes de la base
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
             var entrega = entregas.bloquear(dsl, entregaId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(22, 3), "Esa entrega no existe."));
+
+            stepUp.exigir(
+                    dsl, ctx, entregaId, entrega.neto(), evidenciaMfa, ExigenciaDeStepUp.Acto.AUTORIZAR_ENTREGA, ahora);
 
             // AP-CU22-02.
             int bloqueantes = entregas.bloqueantesSinAprobar(dsl, entregaId);
@@ -60,7 +70,7 @@ public class CU22LiquidarEntrega {
                 throw new ErrorDeNegocio(
                         CodigoError.de(22, 2), "Hay " + bloqueantes + " validacion(es) bloqueante(s) sin resolver.");
             }
-            if (!entregas.autorizar(dsl, entregaId, ctx.usuarioId(), ahora, entrega.version())) {
+            if (!entregas.autorizar(dsl, entregaId, entrega.estado(), ctx.usuarioId(), ahora, entrega.version())) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(22, 3), "Esa entrega ya no admite autorizacion: esta " + entrega.estado() + ".");
             }
@@ -76,11 +86,7 @@ public class CU22LiquidarEntrega {
                                     "neto", entrega.neto().toString()),
                             UUID.fromString(ctx.traza().id())));
 
-            BITACORA.info(
-                    "CU-22 · Entrega autorizada: entrega={}, operador={}, neto={}",
-                    entregaId,
-                    ctx.usuarioId(),
-                    entrega.neto());
+            BITACORA.info("CU-22 · Entrega autorizada: entrega={}, operador={}", entregaId, ctx.usuarioId());
             return new SalidaAutorizacion(entregaId, "AUTORIZADA", ctx.usuarioId());
         });
     }

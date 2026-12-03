@@ -1,0 +1,10 @@
+# H11 · R10-18 — pruebas ROJAS contra el codigo de a507d7f5 (antes del arreglo), base real Testcontainers
+$ ./gradlew :servicios:entregas:integrationTest --tests '*CU28OrdenEnVueloTest*'
+CU28OrdenEnVueloTest tests=4 failures=4
+- pago hacia cuenta degradada: expected "RETENIDA" but was "ACREDITADA"
+- fallo reintentable hacia cuenta degradada: expected "RETENIDA" but was "EN_PROCESO"
+- la base acredita con la cuenta en PENDIENTE: Expecting code to raise a throwable (UPDATE ... ACREDITADA aceptado)
+- correccion R10-14 con orden en vuelo: expected "RETENIDA" but was "ENVIADA_A_PROVEEDOR"
+
+# H11 · VERDE despues del arreglo
+AnulacionDeOrdenWebTest tests 4 fail 0 err 0

@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:nucleo-financiero:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks --continue   @eafddd98d
+BUILD SUCCESSFUL in 4m 41s
+exit=0
+test: tests=112 failures=0 errors=0 skipped=0
+webTest: tests=120 failures=0 errors=0 skipped=0
+integrationTest: tests=544 failures=0 errors=0 skipped=0
+contractTest: tests=12 failures=0 errors=0 skipped=0
+sagaTest: tests=0 failures=0 errors=0 skipped=0
+testBarrido: tests=4 failures=0 errors=0 skipped=0

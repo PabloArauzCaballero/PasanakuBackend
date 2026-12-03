@@ -204,8 +204,8 @@ class CU22PozoYMercadoRechazosTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("rechaza por R-DES-07: una segunda deduccion con la misma clave sobre la misma entrega")
-    void rechazaRDES07() {
+    @DisplayName("rechaza por R-DES-09: una segunda deduccion con la misma clave sobre la misma entrega")
+    void rechazaRDES09() {
         // Hoy ningun caso de uso escribe deduccion_entrega (A6: la entrega sale sin deducciones sobre el principal):
         // se prueba el indice en la base, aislado. Las FK se apagan con session_replication_role (solo en esta
         // transaccion, que se deshace): lo que se ejercita es el UNIQUE.

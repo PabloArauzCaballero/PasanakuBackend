@@ -33,6 +33,15 @@ final class PrecondicionesDePostulacion {
         // La restriccion se responde diciendo QUE la levanta: rechazar sin decir
         // como salir deja a alguien fuera sin camino de vuelta.
         if (entrada.tieneRestriccionVigente()) {
+            // Sin monto (garantia 1.5.0 con deudas en mas de una moneda, R7-31): el mismo rechazo, sin inventar una
+            // suma de monedas distintas; la persona ve sus deudas por moneda en garantia.
+            if (entrada.montoQueLevantaLaRestriccion() == null) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(68, 1),
+                        "Tenes una restriccion vigente con deudas en mas de una moneda. Revisalas en tu estado de"
+                                + " cuenta para levantarla.",
+                        Map.of());
+            }
             throw new ErrorDeNegocio(
                     CodigoError.de(68, 1),
                     "Tenes una restriccion vigente.",

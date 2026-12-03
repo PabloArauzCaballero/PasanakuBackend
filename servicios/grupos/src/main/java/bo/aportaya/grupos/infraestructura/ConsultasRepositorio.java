@@ -154,25 +154,6 @@ public class ConsultasRepositorio {
         return fila == null ? Optional.empty() : Optional.ofNullable(fila.get("grupo_id", UUID.class));
     }
 
-    /** El grupo al que pertenece un turno. */
-    public Optional<UUID> grupoDelTurno(DSLContext dsl, UUID turnoId) {
-        var fila = dsl.fetchOne("SELECT grupo_id FROM grupos.turno WHERE id = ?", turnoId);
-        return fila == null ? Optional.empty() : Optional.ofNullable(fila.get("grupo_id", UUID.class));
-    }
-
-    /** Si el reglamento del grupo de ese turno admite permutas. Sin dato, no admite. */
-    public boolean permitePermuta(DSLContext dsl, UUID turnoId) {
-        var fila = dsl.fetchOne(
-                """
-                SELECT COALESCE(c.permite_permuta_turnos, false) AS permite
-                  FROM grupos.turno t
-                  LEFT JOIN grupos.configuracion_grupo c ON c.grupo_id = t.grupo_id
-                 WHERE t.id = ?
-                """,
-                turnoId);
-        return fila != null && Boolean.TRUE.equals(fila.get("permite", Boolean.class));
-    }
-
     /** Lo que el grupo le exige a quien quiere entrar, y el quorum de sus decisiones. */
     public Optional<PoliticaDelGrupo> politicaDelGrupo(DSLContext dsl, UUID grupoId) {
         var fila = dsl.fetchOne(

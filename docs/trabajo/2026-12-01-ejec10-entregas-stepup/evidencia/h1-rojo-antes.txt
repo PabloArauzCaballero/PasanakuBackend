@@ -1,0 +1,37 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CU28SeparacionYRetencionTest*"   # ANTES del arreglo (codigo de dev + esquema nuevo), rol real svc_entregas
+CU28SeparacionYRetencionTest > R2 · INVALIDO · entrega sin pozo fondeado: aunque el cliente diga saldoRetenido=true, AP-CU28-04 FAILED
+    java.lang.AssertionError: 
+    Expecting code to raise a throwable.
+
+CU28SeparacionYRetencionTest > R2 · CORRECTO · pozo fondeado: la orden sale aunque el cliente mande saldoRetenido=false FAILED
+    bo.aportaya.plataforma.dominio.ErrorDeNegocio: El saldo de la entrega no esta retenido: no se ordena el pago.
+CU28SeparacionYRetencionTest > R1 · INVALIDO · quien autorizo la entrega no emite su orden: AP-CU22-04 y ninguna orden FAILED
+    java.lang.AssertionError: 
+    Expecting code to raise a throwable.
+
+CU28SeparacionYRetencionTest > B2/B4 · INVALIDO · segunda orden viva con otra clave: AP-CU28-09, mensaje legible, una sola orden FAILED
+    java.lang.AssertionError: 
+    Expecting actual throwable to be an instance of:
+      bo.aportaya.plataforma.dominio.ErrorDeNegocio
+    but was:
+      org.jooq.exception.IntegrityConstraintViolationException: SQL [insert into "entregas"."orden_desembolso" (id, entrega_id, proveedor_id, cuenta_destino_id, monto, moneda, estado, glosa, clave_idempotencia) values (cast(? as uuid), cast(? as uuid), cast(? as uuid), cast(? as uuid), ?, ?, ?, ?, ?)]; ERROR: duplicate key value violates unique constraint "uq_orden_desembolso_entrega_viva"
+      Detail: Key (entrega_id)=(<uuid sintetico>) already exists.
+CU28SeparacionYRetencionTest > B3 · CORRECTO · fondear con faltante, completar y autorizar deja tres filas de historial con su autor FAILED
+    java.lang.AssertionError: 
+    Expected size: 3 but was: 0 in:
+    []
+
+CU28SeparacionYRetencionTest > R1 · CORRECTO · otra persona emite la orden y queda como quien la ejecuto FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: 0462a569-1261-4ba2-82e1-e98e9d898130
+     but was: null
+
+9 tests completed, 6 failed
+> Task :servicios:entregas:integrationTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':servicios:entregas:integrationTest'.
+> There were failing tests. See the report at: file:///home/user/PasanakuBackend/servicios/entregas/build/reports/tests/integrationTest/index.html
+EXIT 1

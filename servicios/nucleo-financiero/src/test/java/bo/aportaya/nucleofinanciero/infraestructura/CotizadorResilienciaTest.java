@@ -90,6 +90,8 @@ class CotizadorResilienciaTest {
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
+        // R10-20: sin omision en el application.yml; la prueba declara el corte como lo haria el entorno.
+        registro.add("NUCLEO_STEP_UP_EXIGIDO_DESDE", () -> "2026-12-15T00:00:00Z");
         registro.add("CUENTA_PUENTE_CUSTODIA", () -> "00000000-0000-0000-0000-0000000000c0");
         registro.add("QR_INTERNO_CLAVE", () -> "clave-de-prueba-de-los-qr-internos-0001");
         registro.add("aportaya.servicios.tarifas", () -> "http://127.0.0.1:" + puerto());

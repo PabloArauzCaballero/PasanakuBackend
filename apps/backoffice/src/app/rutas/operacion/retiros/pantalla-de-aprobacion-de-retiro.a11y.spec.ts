@@ -10,9 +10,11 @@ import { GATEWAY } from '../../../nucleo/gateway'
 import { idempotenciaInterceptor, olvidarIntentos } from '../../../nucleo/idempotencia.interceptor'
 import { Sesion } from '../../../nucleo/sesion'
 import { PantallaDeAprobacionDeRetiro } from './pantalla-de-aprobacion-de-retiro'
+import { CODIGO, firmarRetiro, ordenEnRevision } from './retiro.pruebas'
 
 const ORDEN = '2e4c38bf-2985-4b9d-87c9-332257d1445c'
-const URL = `http://gw/api/v1/billetera/retiros/${ORDEN}/aprobacion`
+const GW = 'http://gw/api/v1'
+const URL = `${GW}/billetera/retiros/${ORDEN}/aprobacion`
 
 describe('PantallaDeAprobacionDeRetiro · accesibilidad (axe, [UI contra HTTP simulado])', () => {
   let http: HttpTestingController
@@ -36,9 +38,12 @@ describe('PantallaDeAprobacionDeRetiro · accesibilidad (axe, [UI contra HTTP si
     fixture.componentInstance['ordenEscrita'].set(ORDEN)
     fixture.componentInstance['desenlace'].set('RECHAZADA')
     fixture.componentInstance['motivo'].set('Titular no coincide')
+    fixture.componentInstance['resumen'].set(ordenEnRevision(ORDEN))
+    fixture.componentInstance['firma'].codigo.set(CODIGO)
     fixture.detectChanges()
     fixture.componentInstance['enviar']()
     fixture.detectChanges()
+    firmarRetiro(http, GW, 'RECHAZAR_RETIRO', ORDEN)
     respuesta(http.expectOne(URL))
     await fixture.whenStable()
     fixture.detectChanges()

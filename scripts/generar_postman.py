@@ -941,20 +941,10 @@ pm.test("el grupo se acepta", () => {
 });
 pm.collectionVariables.set("grupoId", pm.response.json().grupoId);
 """),
-    ("grupos", "POST", "/grupos/{grupoId}/sorteo", "comprometerSorteo", None, """
-pm.test("el compromiso publica el HASH, nunca la semilla", () => {
-    pm.expect(pm.response.code).to.eql(201);
-    const cuerpo = pm.response.json();
-    pm.expect(cuerpo).to.have.property("hashSemilla");
-    // Si la semilla saliera aca, cualquiera podria calcular el orden antes del
-    // revelado, y comprometer no serviria para nada.
-    pm.expect(cuerpo, "la semilla no puede viajar en el compromiso").to.not.have.property("semilla");
-});
-pm.collectionVariables.set("sorteoId", pm.response.json().sorteoId);
-"""),
     ("transparencia", "GET", "/publico/sorteos/{sorteoId}/verificacion", "verificarSorteo · SIN SESION", None, """
 // La prueba que le da sentido a todo lo anterior: un tercero SIN cuenta comprobando
-// que el sorteo fue limpio. Se dispara adrede sin `Authorization`.
+// que el sorteo de desempate del inicio (P-19) fue limpio. `sorteoId` es `detalle.sorteo.sorteoId`
+// de un grupo ya iniciado (el sorteo suelto de CU-60 se quito en EJEC11 H9). Se dispara adrede sin `Authorization`.
 pm.test("la ruta publica contesta sin token", () => {
     pm.expect(pm.response.code, "una ruta de /publico pidio sesion").to.eql(200);
 });
