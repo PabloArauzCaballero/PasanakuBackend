@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 11 — 100,0 %.** Dos merges `--no-ff` de nice-mayer en ejec11 (d89dcaed1 y, tras avanzar nice-mayer en la sesión, a56851459), empujados sin force; 10 conflictos resueltos en total, ambos comportamientos vivos y probados. Sobre el segundo merge: regresión grupos (141/180/366/2) y transparencia (27/55/166/2) 0 fallos, `ci_pasos.sh` 15/15 FALLOS: ninguno, esquema ×2 rc 0 y DERIVA: ninguna, `git merge-tree` nice-mayer a56851459 ← ejec11 **limpio**. `yarn test:front` 14/14 corrió sobre el primer merge (el segundo solo trae backend/docs de EJEC-8 y generados). Peldaño TESTED.
+> **AVANCE: 12 / 12 — 100,0 %.** Tres merges `--no-ff` de nice-mayer en ejec11 (d89dcaed1, a56851459 y d467b12a5: nice-mayer avanzó dos veces durante la sesión), todos empujados sin force; 12 conflictos resueltos, ambos comportamientos vivos y probados. `git merge-tree` nice-mayer d467b12a5 ← ejec11: **limpio**. Sobre el 2.º merge: regresión grupos (141/180/366/2) y transparencia (27/55/166/2) 0 fallos, `ci_pasos.sh` 15/15, esquema ×2 sin deriva. Sobre el 3.º: aplicar ×2 rc 0, humo 165 OK / 0 FALLA (58 selladas), tests de transparencia tocados 8/8. `yarn test:front` 14/14 sobre el 1.º. Peldaño TESTED.
 
 # Reporte — EJEC-11 relevo f · merge de nice-mayer en ejec11
 
@@ -74,6 +74,10 @@ Interacción comprobada: `ConsultarCalificacionesParaOrden` (ejec11) lee el punt
 ## A medias
 Ninguna. (H1.S4.M1 cerrado: segundo merge — `grupos.yaml` `info.version` **2.0.0** (ejec11 R11-04, incompatible) en vez de 1.1.0 (EJEC-8, aditivo: B-58 `grupoNombre`/`periodoNumero`, que siguen en el contrato); `metadata_enriquecida.json` (3967) y `catalogo-datos.json` regenerados con `generar_semillas.py` y `catalogo_de_datos.py --escribir`; DDL, catálogo de operaciones y Postman regenerados con sus generadores. Evidencia: `evidencia/ci-pasos-2.txt`, `regresion.txt` (corrida 4), `esquema-x2.txt` y `deriva.txt` (sección «segundo merge»).)
 
+### Tercer merge (nice-mayer d467b12a5, CIERRE-T1 fallos 1-3)
+- `CU71SnapshotTitularRolRealTest.java`: nice-mayer corrigió el mismo test que yo (pasar la `ContextoSesion`) con su helper `contextoDe`; se tomó **su** versión entera (mismo comportamiento, aserciones intactas). Mi arreglo queda reemplazado.
+- `sql/50_verificacion/prueba_humo.sql` (manual, no lo escribe `generar_ddl.py`): ejec11 55→56 (`calificacion_turno`), nice-mayer 55→57 (`componente_score`, `snapshot_reputacion`) → **58**, con ambos motivos en el comentario. Verificado contra base limpia: «OK · R-AUD-01 las 58 tablas append-only están selladas», 165 OK / 0 FALLA · `evidencia/tercer-merge.txt`.
+
 ## Pendiente
 Ninguna.
 
@@ -81,6 +85,7 @@ Ninguna.
 `evidencia/esquema-x2.txt` · `evidencia/deriva.txt` · `evidencia/regresion.txt` · `evidencia/ci-pasos.txt` · `evidencia/test-front.txt`. Clientes Dart y `packages/simulado/ejemplos` regenerados para correr el front NO se versionaron (artefacto de CI).
 
 ## No cubierto
+- Sobre el 3.º merge no se re-corrió la regresión completa ni `ci_pasos.sh` (corte de la tanda 01:00Z); se corrieron esquema ×2 + humo y los dos tests de transparencia tocados. El 3.º merge solo cambia ese test, la prueba de humo y un test de seguridad de nice-mayer.
 - `yarn test:front` no se re-corrió sobre el segundo merge (sin cambios de front en a56851459 más allá de generados verificados por `ci_pasos`).
 - 11 de las 14 tareas de la corrida 3 de `test:front` salieron de la caché de turbo de la corrida 2 sobre el mismo árbol (misma entrada, ejecutadas realmente en esa corrida).
 Stack entre servicios (grupos→transparencia real por HTTP, broker); `transparencia` es doble en las pruebas de grupos.
