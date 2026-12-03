@@ -5601,6 +5601,8 @@ Las tres fechas (`fechaLimitePago`, `fechaFinGracia`, `fechaEntregaPrevista`) ex
 | `monto_objetivo` | DECIMAL(14,2) | Importe monetario correspondiente a objetivo en `periodo`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `monto_recaudado` | DECIMAL(14,2) | Importe monetario correspondiente a recaudado en `periodo`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `cupos_morosos` | SMALLINT | Atributo que representa cupos morosos en el modelo de `periodo`. | SMALLINT, obligatoria. | NINGUNA |
+| `cuotas_confirmadas` | SMALLINT | Atributo que representa cuotas confirmadas en el modelo de `periodo`. | SMALLINT, opcional. | NINGUNA |
+| `cuotas_confirmadas_en` | TIMESTAMPTZ | Marca temporal o fecha de cuotas confirmadas en `periodo`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `postulacion_emparejamiento`
 
