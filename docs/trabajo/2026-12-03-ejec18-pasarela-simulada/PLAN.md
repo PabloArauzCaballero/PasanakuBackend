@@ -1,0 +1,73 @@
+# Plan — EJEC-18 · Botones de pasarela simulada (recibir y cargar pagos) solo en TEST/dev
+
+- Fecha: 2026-12-03 · Repos afectados: PasanakuBackend (`servicios/aportes`, `apps/movil`, `apps/backoffice`, derivados generados) · Predecesor: CU-100 simulado (`CU100EmitirAvisoDePagoSimulado`, `PasarelaSimuladaController`)
+- Rama: `claude/mvp-ejec18-pasarela-simulada` desde `origin/claude/nice-mayer-29szbv` (`0709782d3`)
+- Pedido (Pablo, 2026-12-03): «mientras no haya pasarela real (P-04), poner un botón que simule RECIBIR pagos y CARGAR pagos, solo en este entorno (TEST/dev)».
+- Resultado observable:
+  1. En la app, tras pagar una cuota cuya orden quedó abierta en la pasarela SIMULADA, la persona ve el rótulo «Entorno de prueba: pago simulado» y un botón «Simular pago recibido»; al tocarlo el servidor firma y entrega el aviso por CU-100 y la app muestra el estado RELEÍDO del servidor («Confirmado por la pasarela» solo si el webhook verificado quedó PROCESADO).
+  2. En el backoffice (Operación → «Cargar pagos simulados»), un operador con `ADMIN_PLATAFORMA` elige grupo y periodo, ve los pagos cuya orden simulada espera aviso, y confirma uno, varios o todos; repetir no duplica (DUPLICADO).
+  3. En producción/staging nada de esto existe: las rutas no se mapean (404) y la app/backoffice no muestran el botón porque el servidor no lo expone.
+- Kill-test: (a) `PasarelaSimuladaPerfilTest` con perfil `production` encuentra algún bean nuevo → no está hecho. (b) Dos llamadas al lote del mismo periodo crean dos filas de `webhook_pasarela` para el mismo pago → no está hecho. (c) Otro usuario obtiene 200 al consultar/avisar un pago ajeno → no está hecho.
+
+## Alcance
+- IN:
+  - `servicios/aportes`: contrato `openapi/aportes.yaml` (4 operaciones nuevas bajo `/qr/simulador/`), un caso de uso nuevo que REUSA `CU100EmitirAvisoDePagoSimulado` (ninguna pasarela paralela), un repositorio de lectura de pagos simulados, dos controladores nuevos con el mismo `@Profile({"local","test"})` + `@ConditionalOnProperty(modo=simulada)` que `PasarelaSimuladaController`, tests (correcto/límite/inválido, autorización negativa, idempotencia del lote, perfil).
+  - `apps/movil`: UN widget nuevo (`panel_de_pago_simulado.dart`) + su caso de uso + enganche mínimo en `aporte_registrado.dart` o `pantalla_aportar.dart` + textos + test de widget + goldens nuevos (regenerados en Linux).
+  - `apps/backoffice`: una pantalla nueva `rutas/operacion/pagos-simulados/` + su ruta + test.
+  - Derivados que el CI exige regenerar (clientes generados, postman, catálogo de operaciones, inventario) — por sus generadores, nunca a mano.
+- OUT: la cadena asíncrona `orden_cobro → intento_pago` (simplificación declarada en `CU100RecibirWebhookPasarela`); cualquier cambio a `CU100RecibirWebhookPasarela`, `PasarelaSimulada`, `GuardiaDePasarelaSimulada`; nucleo-financiero; ramas dev/test/main/nice-mayer; pantallas móviles de EJEC-3x/3y salvo el enganche.
+- Ambigüedades registradas:
+  - **A1 (DECISION_REQUIRED, Pablo)**: «simula el pago de las cuotas abiertas». CU-100 solo concilia contra un `pago` existente por su referencia; una cuota sin pago no tiene orden que avisar. Pagar desde el backoffice la cuota de otra persona sin su saldo exige decidir de qué cuenta del mayor sale el dinero simulado (¿recarga de prueba CU-10 a su billetera + pago con saldo? ¿cuenta técnica de prueba?). Supuesto tomado: el lote confirma (aviso firmado → CU-100) las cuotas del periodo cuyo pago tiene la orden simulada abierta (PENDIENTE, sin aviso PROCESADO). La rama «cuota sin pago» queda registrada, no se adivina (regla 65 §3, regla 97.5.4).
+  - **A2 (Pablo)**: en el modelo vigente (P-06) la cuota se paga con el saldo ya acreditado en la billetera y la obligación queda PAGADO al instante; el webhook de la orden simulada concilia ese pago. La app muestra «confirmado por la pasarela» solo con el aviso PROCESADO leído del servidor; no cambia el estado de la obligación. Confirmar que esa es la lectura de 91.3.1 que se quiere para TEST.
+  - **A3**: el endpoint por pago para la persona exige sesión + pertenencia del pago (`PertenenciaDelParticipante.pagoEsDelUsuario`), no `ADMIN_PLATAFORMA` (el endpoint existente sigue igual). Supuesto: en TEST la persona puede simular la confirmación de SU pago; nunca la de otro.
+
+## H1 — Backend aportes: endpoints de simulación solo en local/test
+**CA:** Dado el perfil `test` con la pasarela simulada, cuando la persona dueña consulta/avisa su pago o un operador avisa el lote de un periodo, entonces el aviso viaja firmado por CU-100 (firma verificada siempre), repetir devuelve DUPLICADO sin segunda fila, lo ajeno es 404/403, y en `production`/`staging` ninguna de las rutas existe.
+**DoD:** `./gradlew :servicios:aportes:test --tests '*PagoSimulado*' --tests '*PasarelaSimuladaPerfil*'` y `webTest` dirigidos en verde (salida en `evidencia/`); regresión `:servicios:aportes:test :servicios:aportes:webTest :servicios:aportes:testBarrido :servicios:aportes:spotlessCheck`.
+**Estado:** TODO
+
+### H1.S1 — Contrato y caso de uso
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Contrato: `consultarMiPagoSimulado`, `simularAvisoDeMiPago`, `listarPagosSimuladosDelGrupo`, `emitirAvisosSimuladosDelGrupo` + esquemas, todos «solo local/test» | el generador produce las interfaces y compila | `./gradlew :servicios:aportes:compileJava` exit 0 | TODO |
+| H1.S1.M2 | `PagosSimuladosRepositorio` (lectura) + `SimularPagosDePasarela` (caso de uso que reusa CU100EmitirAvisoDePagoSimulado; idempotencia por orden) | tests de caso de uso: correcto (PROCESADO), límite (repetido → DUPLICADO, una fila), inválido (pago ajeno al periodo, pago sin orden simulada) | `./gradlew :servicios:aportes:test --tests '*SimularPagosDePasarela*'` verde | TODO |
+| H1.S1.M3 | Controladores `MisPagosSimuladosController` y `PagosSimuladosDelGrupoController` con perfil y propiedad iguales a `PasarelaSimuladaController` | webTest: 200 dueño, 404 ajeno, 401 sin sesión, 403 sin ADMIN en el lote; lote dos veces → DUPLICADO | `./gradlew :servicios:aportes:webTest --tests '*PagosSimulados*'` verde | TODO |
+| H1.S1.M4 | `PasarelaSimuladaPerfilTest` cubre los controladores y el caso de uso nuevos | production/staging/sin perfil/modo real → ningún bean | `./gradlew :servicios:aportes:test --tests '*PasarelaSimuladaPerfil*'` verde | TODO |
+| H1.S1.M5 | Derivados regenerados por generador (postman, catálogo de operaciones, inventario, clientes Dart/TS) | `ci_pasos.sh` pasos de contratos sin divergencia | `bash evidencia/ci_pasos.sh` 15/15 | TODO |
+
+## H2 — App móvil: «Simular pago recibido»
+**CA:** Dado un pago cuya orden está en la pasarela simulada, cuando la persona ve el aporte registrado, entonces ve el rótulo de entorno de prueba y el botón; al tocarlo ve el estado releído del servidor. Si el servidor responde 404 (prod), no aparece nada.
+**DoD:** `flutter analyze` sin issues nuevos; `flutter test test/.../panel_de_pago_simulado_test.dart` verde (estados: oculto por 404, pendiente con botón, cargando, confirmado, error accionable); goldens 360/768/1280 claro/oscuro regenerados en Linux e inspeccionados.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Caso de uso Dart (provider) que lee `consultarMiPagoSimulado` (404 → oculto) y dispara `simularAvisoDeMiPago`, releyendo después | test de provider: 404 → null; 200 → datos; aviso → relectura | `flutter test test/pantallas/pasanaku/pago_simulado_test.dart` verde | TODO |
+| H2.S1.M2 | Widget `PanelDePagoSimulado` (rótulo, estado, botón bloqueado mientras viaja, error accionable) + enganche en el aporte registrado | widget test de los estados | mismo comando | TODO |
+| H2.S1.M3 | Goldens/capturas 360/768/1280 claro y oscuro | archivos generados en Linux, mirados | `flutter test --update-goldens <test>` + inspección | TODO |
+
+## H3 — Backoffice: «Cargar pagos simulados»
+**CA:** Dado un operador con `ADMIN_PLATAFORMA`, cuando elige grupo y periodo, entonces ve los pagos con orden simulada y su estado de aviso, puede confirmar uno, varios o todos con el botón bloqueado mientras viaja, y ve el resultado por pago; sin datos: vacío que orienta; 404 del servidor: «no disponible en este entorno».
+**DoD:** `yarn lint` y `yarn test:front` (en serie) verdes; capturas 360/768/1280 claro/oscuro mirados.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Dominio TS (httpResource + POST) contra el cliente generado | spec contra HTTP simulado del contrato | `yarn --cwd apps/backoffice vitest run src/app/rutas/operacion/pagos-simulados` verde | TODO |
+| H3.S1.M2 | Pantalla + ruta `operacion/pagos-simulados` con `requierePermiso('ADMIN_PLATAFORMA')` | spec: 4 estados + selección + doble clic bloqueado | mismo comando | TODO |
+| H3.S1.M3 | Capturas 360/768/1280 claro/oscuro | archivos en `evidencia/`, mirados | playwright script | TODO |
+
+## H4 — Cierre
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Asientos del mayor de un pago simulado cuadrados | consulta debe=haber pegada | ver REPORTE | TODO |
+| H4.S1.M2 | `ci_pasos.sh` 15/15 | FALLOS: ninguno | `bash docs/trabajo/2026-12-03-ejec18-pasarela-simulada/evidencia/ci_pasos.sh` | TODO |
+| H4.S1.M3 | `git merge-tree` contra `origin/claude/nice-mayer-29szbv` sin conflictos | sin `<<<<<<<` | `git merge-tree --write-tree HEAD origin/claude/nice-mayer-29szbv` exit 0 | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Docker Hub 429 | sin Testcontainers | `mirror.gcr.io/library/postgres:16` re-etiquetada |
+| Flutter 3.44.8 tarda en bajar | H2 sin verificar | clonado en background al inicio |
+| Choque con EJEC-3x/3y en apps/movil | merge conflict | widget nuevo + un enganche de pocas líneas |
+| Asientos en nucleo-financiero (otro servicio, Kafka) | H4.S1.M1 sin stack completo | se intenta con los tests existentes; si no, BLOQUEADO con su motivo |
