@@ -1,0 +1,15 @@
+$ SELECT n.nspname||'.'||p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE prosrc ILIKE '%EN_MORA%'   (base con sql/aplicar.sql de 14573ba61)
+(fin; vacio = ninguna)
+$ triggers sobre aportes.obligacion_aporte
+(fin)
+$ reglas/vistas que mencionen EN_MORA
+(fin)
+$ pg_cron / jobs en la base
+plpgsql
+pgcrypto
+btree_gist
+$ privilegio UPDATE de svc_aportes fuera de aportes/comun
+(fin)
+$ roles con UPDATE/INSERT sobre aportes.obligacion_aporte
+pasanaku:INSERT,UPDATE,DELETE
+svc_aportes:INSERT,UPDATE
