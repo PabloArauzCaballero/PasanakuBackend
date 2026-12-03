@@ -42,9 +42,9 @@ describe('REV-18 · enlace al simulador en un entorno sin simulador · [UI contr
     f.detectChanges()
     const pedidosAlSimulador = http.match((r) => r.url.includes('/qr/simulador/'))
     const enlace = [...(f.nativeElement as HTMLElement).querySelectorAll('a')].find((a) => a.textContent?.includes('simulados'))
-    console.log('REV18 enlace=', enlace?.textContent?.trim(), 'href=', enlace?.getAttribute('href'), 'pedidosAlSimulador=', pedidosAlSimulador.length)
     // Lo que documenta el hallazgo (se espera que FALLE cuando se corrija): el enlace existe y nadie le preguntó al servidor.
-    expect(enlace).toBeTruthy()
+    expect(enlace?.textContent?.trim()).toBe('Cargar pagos simulados (solo entorno de prueba)')
+    expect(enlace?.getAttribute('href')).toBe(`/operacion/pagos-simulados?grupo=${ID}`)
     expect(pedidosAlSimulador.length).toBe(0)
   })
 })
