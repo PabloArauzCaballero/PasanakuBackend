@@ -1,6 +1,6 @@
 # Entregas — Lote B (Kong OSS DB-less con balanceo, H3)
 
-> **AVANCE: 9 / 14 — 64,3 %.**
+> **AVANCE: 10 / 14 — 71,4 %.**
 
 - Rama: `claude/kong-b-gateway` desde `origin/pablo/plataforma/kong-capturas-microservicios`
 - Ejecutor: sesión de nube (rol `sesiones/EJECUTOR.md`). Fecha: 2026-12-03
@@ -18,7 +18,7 @@
 | H3.S3.M1 | Upstreams (least-connections) + healthchecks activos y pasivos | HECHO | `wget 127.0.0.1:8001/upstreams/aportes.upstream/health` → 2 targets HEALTHY; Kong reporta algoritmo y healthchecks | `evidencia/H3.S3.M1.txt` | VERIFIED |
 | H3.S3.M2 | 2 réplicas reales de aportes como targets | HECHO | 20× `GET /api/v1/pagos/proveedores` → 20×200; log de Kong `arriba=` 10 / 10 | `evidencia/H3.S3.M2.txt` | VERIFIED |
 | H3.S3.M3 | Failover con `docker stop` real (+ `docker pause`) | HECHO | stop: UNHEALTHY t+0 s, 100/100 200 durante, 50/50 200 después · pause: UNHEALTHY t+8 s, 50/50 200 | `evidencia/H3.S3.M3.txt` | VERIFIED (1.ª corrida dio 1×500: causa y corrección registradas) |
-| H3.S3.M4 | Recuperación `docker start` | TODO | HEALTHY + conteo | | |
+| H3.S3.M4 | Recuperación con `docker start` real | HECHO | `/health` → HEALTHY (t+61 s) + 20 requests: 10 a `aportes-2`; 118/118 en 200 mientras volvía | `evidencia/H3.S3.M4.txt` | VERIFIED |
 | H3.S4.M1 | Kong en compose | TODO | `docker compose config -q` + curl | | |
 | H3.S4.M2 | Postman smoke | TODO | `postman collection run` | | |
 | H3.S4.M3 | Retirar `plataforma/gateway` | TODO | `./gradlew projects` | | |
