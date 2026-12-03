@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:aportes:integrationTest --tests "*CU100Rev18SondaRealTest" -i   (sobre a8853ec4b + test de la revisora)
+1331:    REV18B sin token -> 401 · sin permiso -> 403 · inexistente -> 404
+1369:    REV18B sonda grupo al azar -> 200 {"items":[]}
+1376:    REV18B sonda nulo -> 200 {"items":[]}
+1387:BUILD SUCCESSFUL in 38s
+1390:EXIT=0
+<testsuite name="bo.aportaya.aportes.CU100Rev18SondaRealTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:24:23.745Z" hostname="vm" time="17.451">
+testcase name="REV-18b invalido · TEST: sin token 401; sin ADMIN_PLATAFORMA 403; ruta inexistente 404"
+testcase name="REV-18b limite · TEST: grupo inexistente cualquiera -&gt; 200 vacio (la sonda no distingue grupos)"
+testcase name="REV-18b correcto · TEST: la sonda con el UUID nulo responde 200 con lista vacia (ADMIN_PLATAFORMA)"
