@@ -1,12 +1,70 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 25 / 25 — 100,0 %.** Tanda 7c (nube, 2026-12-02) cerrada: **P-27 aplicada en tarifas** — un mes con BOB y USD se liquida en dos liquidaciones, una por moneda, cada una cuadrada contra el saldo del mayor en su moneda e idempotente por (mes, moneda), sin sumar monedas; **R7-27** cubierto (CU-14 rechaza adoptar un casi-inverso). ci_pasos «FALLOS: ninguno»; tarifas 23 + 66 + 153 y núcleo 109 + 113 + 533 `--rerun-tasks`. Peldaño `TESTED` (sin E2E ni despliegue).
+> **AVANCE: 33 / 33 — 100,0 %.** Tanda 7d (nube, 2026-12-03) cerrada: rama mergeada con `nice-mayer` (1 conflicto, `garantia.yaml` → 1.5.1) y **0 conflictos propios** con EJEC-11 (los 7 de `git merge-tree` son los mismos que nice-mayer×EJEC-11); **R7-31** fijado del lado productor con prueba de contrato contra el pacto de EJEC-11 (6/6, 2 mutantes muertos); bajas **R7-32** (R-TAR-20 en la base), **R7-33** y **R7-34** corregidas. Regresión 1223/1223 `--rerun-tasks`, ci_pasos 15/15 «FALLOS: ninguno», esquema ×2 exit 0. Peldaño `TESTED` (sin E2E ni despliegue; consumidor real no levantado contra el productor).
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
   (ver Desvíos).
 - Peldaño: `TESTED` por servicio (dirigidos + regresión completa de cada servicio contra Postgres real, con
   `--rerun-tasks`, más mutantes). Sin E2E de UI ni despliegue.
+
+## Tanda 7d (H5, nube, 2026-12-03) — integración sin choques, contrato productor R7-31 y bajas de REV-7
+
+Origen: REV-7 sexta pasada (`origin/claude/mvp-rev7-moneda:docs/trabajo/2026-12-02-rev7-moneda/INFORME.md`, FAIL por
+R7-31). Consumidor de R7-31 corregido por EJEC-11 en `origin/claude/mvp-ejec11-orden-por-calificacion` @ `6284dff4`.
+
+### Completado (H5)
+| ID | Qué se logró | Verificación | Evidencia |
+|---|---|---|---|
+| H5.S1.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` (112 commits) → merge `ccd726fc`, 2 padres, sin marcadores | `git log -1 --format=%p`; `git grep '^<<<<<<< '` vacío | `H5-S1-merge-y-choques.txt` |
+| H5.S1.M2 | Derivados coherentes tras el merge | `generar_postman.py` / `generar_catalogo_operaciones.py` sin diferencia; pasos de contratos de ci_pasos exit 0 | `H5-S4-ci-pasos.txt` |
+| H5.S1.M3 | Sin choque propio con EJEC-11 | `git merge-tree HEAD×EJEC-11` = mismos 7 CONFLICT que `nice-mayer×EJEC-11`; 0 archivos de `servicios/grupos` tocados | `H5-S1-merge-y-choques.txt` |
+| H5.S2.M1 | **R7-31 lado productor:** `RestriccionVigenteProductorContratoTest` (corredor `contractTest`): Postgres real + `ConsultarRestriccion` + `CobranzaController` + Jackson de Spring contra el esquema publicado y el pacto de EJEC-11 (copia byte a byte, sha256 `c4b566ee…`). Correcto (una moneda = `conMontoUnaMoneda`), límite (BOB+USD → `montoQueLaLevanta` presente y `null` = `nullConVariasMonedas`; sin restricción = `sinRestriccion`; restringido sin deuda viva → `"0.00"`), inválido (nunca `null` con `vigente=false`, nunca monto ilegible, `null` ⇔ varias monedas) | 6/6; mutantes «suma BOB+USD» y «null→0.00» muertos (2 FAIL cada uno) | `H5-S2-M1-contrato-productor.txt` |
+| H5.S3.M1 | **R7-34:** `tarifas.liquidacion_descuadrada` con agregado `nameUUID(periodo|moneda)` (sin moneda, el del período como antes) | test verde; mutante «ignora la moneda» muerto | `H5-S3-bajas-tarifas.txt` |
+| H5.S3.M2 | **R7-33:** el 2.º cierre concurrente del mismo (mes, moneda) ya no da 409 AP-BD-01: `INSERT … ON CONFLICT DO NOTHING` (cubre el único y la exclusión) + relectura → misma liquidación con `yaExistia=true`; 1 fila, 1 evento. BOB‖USD en carrera: 2 liquidaciones. Mes vacío cerrado cubre la moneda | `CU35CarreraMismaMonedaTest` 4/4 con barrera en la lectura; mutante sin ON CONFLICT muerto | `H5-S3-bajas-tarifas.txt` |
+| H5.S3.M3 | **R7-32:** regla nueva **R-TAR-20** en `docs/Restricciones.md` (prechequeo + trigger `tg_cargo_comision_moneda_del_devengo` BEFORE INSERT/UPDATE OF moneda, devengo_id) y citada en CU-31. Un cargo en otra moneda que su devengo lo rechaza la base | rojo («la base acepta») → verde `CU31CargoEnOtraMonedaTest`; generar_ddl ×2 mismo sha | `H5-S3-bajas-tarifas.txt` |
+| H5.S4.M1 | Cierre | 1223/1223 `--rerun-tasks`; ci_pasos 15/15 «FALLOS: ninguno»; aplicar.sql ×2 (con esquema previo) y ×2 (base limpia) exit 0 | `H5-S4-cierre.txt`, `H5-S4-ci-pasos.txt` |
+
+**Archivos resueltos en el merge con nice-mayer:**
+- `servicios/garantia/src/main/resources/openapi/garantia.yaml` — único conflicto: `info.version` 1.5.0 (EJEC-7) vs 1.3.1
+  (nice-mayer, P-12). Se conservan ambos lados (P-12 y 401/403 por auto-merge; `RestriccionVigente` 1.5.0 intacto) y la
+  versión pasa a **1.5.1** con su línea de changelog.
+- Auto-merge sin conflicto, regenerados sin diferencia: `postman/humo/garantia.humo.postman_collection.json`,
+  `servicios/auditoria/.../catalogo-operaciones.json`, `apps/backoffice/.../operaciones.json`.
+- `docs/trabajo/2026-12-01-mvp-ciclo-central/*`: idénticos a nice-mayer (verificado con `git diff --quiet`).
+
+### A medias (H5)
+ninguna.
+
+### Pendiente (H5)
+ninguna dentro del lote. Fuera del lote: los 7 conflictos heredados nice-mayer×EJEC-11 (`docs/Seguridad.md`, tres
+`planes/*`, `scripts/metadata_enriquecida.json`, `CU69IniciarGrupo.java`, `ReputacionRepositorio.java`) los resuelve
+quien integre EJEC-11 (o EJEC-11 mergeando nice-mayer). En las cifras de los planes y Seguridad.md esta rama dice
+**203 restricciones** (R-TAR-20); EJEC-11 dice 195: recalcular con `verificar_boveda.py` al resolver.
+`scripts/metadata_enriquecida.json`: el hunk en conflicto es el contador derivado `columnas_explicadas`.
+
+### Decisiones y supuestos de H5 (sin confirmar, modo nube)
+- Versión de garantía tras el merge: **1.5.1** (patch, sin cambios propios). Confirmar con la orquestadora.
+- R7-33: se eligió devolver la existente (`yaExistia`) en vez de documentar el 409, porque el contrato ya promete
+  AP-CU35-04 para el reintento. Sin cambio de contrato.
+- R-TAR-20 es una regla nueva de la bóveda (no existía equivalente: R-TAR-19 es unicidad del cobro). Confirmar con Pablo.
+- `git pull --rebase` linealizaba el merge commit (lo intentó una vez y se abortó sin efecto en el remoto); desde ahí se
+  usa `git pull --rebase=merges`, que respeta la regla «pull --rebase antes de push» sin destruir el merge.
+
+### No cubierto (H5)
+- Consumidor real (grupos de EJEC-11) llamando al productor levantado: la coherencia es por pacto compartido (mismo
+  archivo, mismo sha), no E2E. La prueba de productor no pasa por el filtro de token/HTTP real (eso lo cubre
+  `CobranzaControllerWebTest` con el ObjectMapper del contexto MVC).
+- R7-33 por HTTP: la carrera se ejercita en el caso de uso, no con dos pedidos HTTP concurrentes.
+- R7-34: el evento `liquidacion_descuadrada` se emite y a continuación se lanza AP-CU35-03 en la MISMA transacción; no
+  se verificó si ese evento sobrevive al rollback (hipótesis: se pierde; preexistente, para la próxima revisión).
+- Prueba de idempotencia del seed: no se tocaron seeds.
+
+### Desvíos (H5)
+- `spotlessApply` de tarifas reformateó 13 archivos ajenos: revertidos (solo quedan los míos).
+- `generateJooq` exige base viva en `:5433`: `postgres:16` desde `mirror.gcr.io` (Docker Hub 429), Ryuk desactivado.
+- Para pasar `verificar_criterios`, los tests de bajas usan prefijos admitidos (`concurrencia`, `reintento`, `cuadre`,
+  `rechaza`) y el de R-TAR-20 vive en `CU31CargoEnOtraMonedaTest` (la regla cuelga de CU-31).
 
 ## Tanda 7c (H4, nube, 2026-12-02) — P-27 en tarifas y R7-27
 

@@ -89,7 +89,7 @@ ni sumas de monedas distintas en los caminos señalados; y el REPORTE no afirma 
 los campos nuevos.
 **DoD:** dirigidas rojo → verde; regresión `--rerun-tasks` de cada servicio tocado; `ci_pasos.sh` «FALLOS: ninguno».
 **Ejecución:** las CHECK compartidas (R7-26) las hace la sesión principal; después, un subagente por servicio y de a uno.
-**Estado:** EN CURSO
+**Estado:** HECHO (todas sus microtareas HECHO; H3.S7.M1 ejecutada como H4.S2.M1; corregido en la tanda 7d)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -151,15 +151,15 @@ sin restricción, nunca `null` con `vigente=false`).
 productor rojo→verde o verde con mutante muerto; regresión garantía, núcleo y tarifas `--rerun-tasks`; `ci_pasos.sh` 15/15;
 `aplicar.sql` ×2 exit 0.
 **Fuera de alcance:** `servicios/grupos/**` (EJEC-11), aportes, apps salvo derivados generados; dev/test/main/nice-mayer.
-**Estado:** EN CURSO
+**Estado:** HECHO (tanda 7d)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H5.S1.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` en la rama; conflictos resueltos conservando ambos lados (en `docs/trabajo/2026-12-01-mvp-ciclo-central/*` gana nice-mayer), cada archivo documentado | merge commit sin marcadores de conflicto | `git grep -n '^<<<<<<<\|^>>>>>>>'` vacío + `git log -1 --format=%P` con 2 padres | HECHO (`evidencia/H5-S1-merge-y-choques.txt`: merge `ccd726fc` con 2 padres; único conflicto `garantia.yaml` info.version → 1.5.1; sin marcadores; ciclo-central idéntico a nice-mayer) |
-| H5.S1.M2 | Derivados tras el merge (postman, catálogos) coherentes con los contratos mergeados | verificadores de derivados exit 0 | `ci_pasos.sh` paso de catálogos/postman | TODO |
+| H5.S1.M2 | Derivados tras el merge (postman, catálogos) coherentes con los contratos mergeados | verificadores de derivados exit 0 | `ci_pasos.sh` paso de catálogos/postman | HECHO (`evidencia/H5-S4-ci-pasos.txt`: Postman y catálogo de operaciones sin divergencia tras el merge; generadores sin diferencia) |
 | H5.S1.M3 | Sin choque con EJEC-11 | `git merge-tree` sin CONFLICT | `git merge-tree --write-tree HEAD origin/claude/mvp-ejec11-orden-por-calificacion` | HECHO (`evidencia/H5-S1-merge-y-choques.txt`: los 7 CONFLICT de HEAD×EJEC-11 son los mismos 7 de nice-mayer×EJEC-11; 0 introducidos por esta rama; 0 archivos de grupos) |
 | H5.S2.M1 | Prueba de contrato PRODUCTOR de `RestriccionVigente` 1.5.0 en garantía: las respuestas reales del productor contra Postgres cumplen el esquema y las formas del pacto de EJEC-11 (correcto: una moneda; límite: dos monedas → `null`; sin restricción → `"0.00"`; inválido: nunca `null` con `vigente=false`, nunca suma monedas) | test verde y mutante (sumar monedas o `null`→`"0.00"`) lo pone rojo | `:servicios:garantia:integrationTest --tests '*RestriccionVigenteContratoProductor*'` | HECHO (`evidencia/H5-S2-M1-contrato-productor.txt`: `RestriccionVigenteProductorContratoTest` 6/6 en `contractTest`; pacto = copia sha256 `c4b566ee…` idéntica a la de EJEC-11; mutantes suma BOB+USD y null→0.00 muertos, 2 FAIL cada uno) |
 | H5.S3.M1 | R7-34 · `tarifas.liquidacion_descuadrada`: `agregado_id` derivado de `periodo + moneda` | BOB y USD del mismo mes dan agregados distintos | `:servicios:tarifas:integrationTest --tests '*CU35*'` | HECHO (`evidencia/H5-S3-bajas-tarifas.txt`: `agregadoDelDescuadre(periodo, moneda)`; test R7-34 verde y mutante «ignora la moneda» muerto) |
 | H5.S3.M2 | R7-33 · el 2.º cierre concurrente del mismo (mes, moneda) responde la existente (`yaExistia`) o el 409 queda documentado en el contrato | sin 409 no declarado | dirigida de tarifas | HECHO (`evidencia/H5-S3-bajas-tarifas.txt`: `INSERT … ON CONFLICT DO NOTHING` + relectura → el 2.º cierre concurrente recibe la misma liquidación con `yaExistia=true`; 1 fila, 1 evento; mutante sin ON CONFLICT muerto) |
 | H5.S3.M3 | R7-32 · un cargo cuya moneda difiere de la de su devengo no queda fuera de las dos liquidaciones en silencio | la base o el cierre lo rechazan con código | dirigida de tarifas / psql | HECHO (`evidencia/H5-S3-bajas-tarifas.txt`: R-TAR-20 en `Restricciones.md` (trigger + prechequeo), rojo «la base acepta» → verde; generar_ddl ×2 mismo sha; aplicar ×2 exit 0) |
-| H5.S4.M1 | Cierre: regresión garantía, núcleo y tarifas `--rerun-tasks`, `ci_pasos.sh` 15/15, `aplicar.sql` ×2, REPORTE | todo verde | `evidencia/H5-*` | TODO |
+| H5.S4.M1 | Cierre: regresión garantía, núcleo y tarifas `--rerun-tasks`, `ci_pasos.sh` 15/15, `aplicar.sql` ×2, REPORTE | todo verde | `evidencia/H5-*` | HECHO (`evidencia/H5-S4-cierre.txt`: 1223/1223 `--rerun-tasks` (garantía 41+58+116+6, núcleo 109+113+533, tarifas 23+66+158); ci_pasos 15/15 «FALLOS: ninguno»; aplicar.sql ×2 con esquema previo y ×2 en base limpia exit 0) |
