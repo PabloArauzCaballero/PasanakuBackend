@@ -1,0 +1,25 @@
+# H1.S1.M5 — Goldens y assets intactos (re-ejecutado tras restaurar las 38 'captura-conservada')
+# Fecha: 2026-12-03T02:10:32Z · Se mide el ÍNDICE (lo que va al próximo commit) con --cached.
+# merge-base con origin/dev: da44e755c. La 1.ª corrida dio 38 archivos (diffs de goldens
+# fallidas en evidencia/): se restauraron desde la base; ver sesiones/pedidos/A.md P-A2.
+
+$ git diff --cached --stat origin/dev -- '*goldens*' '*AppIcon*' '*mipmap*'   (DoD literal)
+líneas=0
+
+$ git diff --cached --stat da44e755c -- '*goldens*' '*AppIcon*' '*mipmap*'   (contra el merge-base)
+líneas=0
+
+# Ampliado al resto de assets protegidos por el lote:
+$ git diff --cached --stat origin/dev -- '*LaunchImage*' '*web/icons*' '*web/favicon*' 'landing/assets' '*/public/*' '*/fuentes/*'
+líneas=0
+
+# Las 284 golden-en-evidencia siguen versionadas e idénticas:
+$ git diff --cached --name-only origin/dev | grep -cFxf golden_ev.txt ; git ls-files | grep -cFxf golden_ev.txt
+0
+284
+
+# Conteos por clase protegida: inventario (base) vs. índice de hoy:
+golden: inventario=52 versionados_hoy=52
+asset: inventario=49 versionados_hoy=49
+golden-en-evidencia: inventario=284 versionados_hoy=284
+captura-conservada: inventario=38 versionados_hoy=38
