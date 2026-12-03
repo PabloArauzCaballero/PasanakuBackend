@@ -1,0 +1,33 @@
+REV-12 final · M6 · regresion de comun-web + aportes + entregas + identidad sobre fcb6d6b0d (corrida por la revisora; PostgreSQL 16 con sql/aplicar.sql como la CI; Testcontainers con imagenes de mirror.gcr.io)
+$ ./gradlew {:plataforma:comun-web,:servicios:aportes,:servicios:entregas,:servicios:identidad}:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks --continue
+> Task :plataforma:comun-web:sagaTest NO-SOURCE
+> Task :servicios:entregas:contractTest NO-SOURCE
+> Task :servicios:entregas:sagaTest NO-SOURCE
+> Task :servicios:aportes:contractTest NO-SOURCE
+> Task :servicios:aportes:sagaTest NO-SOURCE
+> Task :servicios:identidad:sagaTest NO-SOURCE
+BUILD SUCCESSFUL in 3m 5s
+exit=0
+plataforma/comun-web/build/test-results/contractTest: tests=9 failures=0 errors=0 skipped=0
+plataforma/comun-web/build/test-results/integrationTest: tests=10 failures=0 errors=0 skipped=0
+plataforma/comun-web/build/test-results/test: tests=52 failures=0 errors=0 skipped=0
+plataforma/comun-web/build/test-results/testBarrido: tests=3 failures=0 errors=0 skipped=0
+plataforma/comun-web/build/test-results/webTest: tests=68 failures=0 errors=0 skipped=0
+servicios/aportes/build/test-results/integrationTest: tests=229 failures=0 errors=0 skipped=0
+servicios/aportes/build/test-results/test: tests=95 failures=0 errors=0 skipped=0
+servicios/aportes/build/test-results/testBarrido: tests=4 failures=0 errors=0 skipped=0
+servicios/aportes/build/test-results/webTest: tests=121 failures=0 errors=0 skipped=0
+servicios/entregas/build/test-results/integrationTest: tests=77 failures=0 errors=0 skipped=0
+servicios/entregas/build/test-results/test: tests=49 failures=0 errors=0 skipped=0
+servicios/entregas/build/test-results/testBarrido: tests=2 failures=0 errors=0 skipped=0
+servicios/entregas/build/test-results/webTest: tests=65 failures=0 errors=0 skipped=0
+servicios/identidad/build/test-results/contractTest: tests=4 failures=0 errors=0 skipped=0
+servicios/identidad/build/test-results/integrationTest: tests=329 failures=0 errors=0 skipped=0
+servicios/identidad/build/test-results/test: tests=195 failures=0 errors=0 skipped=0
+servicios/identidad/build/test-results/testBarrido: tests=3 failures=0 errors=0 skipped=0
+servicios/identidad/build/test-results/webTest: tests=237 failures=0 errors=0 skipped=0
+TOTAL: 1552 pruebas, 0 fallos, 0 errores, 0 omitidas (comun-web 142 · aportes 449 · entregas 193 · identidad 768)
+
+== R12-19 (pacto aportes->notificaciones v2, lado PRODUCTOR) ==
+<testsuite name="bo.aportaya.aportes.CU21EventoDeAporteTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:04:42.126Z" hostname="vm" ti
+<testcase name="cuadre: pacto con notificaciones (R8-26) · productor: el cobro publica los campos que notificaciones exige y el rotulo v2 (grupoNombre texto no vacio + periodoNumero entero &gt;= 1, juntos) del ejemplo"
