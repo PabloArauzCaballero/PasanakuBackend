@@ -1,9 +1,42 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 60 / 75 — 80,0 %.** Vuelta 6 (relevo c, nube, 2026-12-02), Flutter 3.44.8: **`flutter test` completo sigue ROJO: 69 fallos**, todos en `test/capturas` (fuera de la CI) y **los mismos 69 fallan en la base `origin/claude/nice-mayer-29szbv` @ bde5d0fe7**. De los 101 que había, **32 eran de esta rama** (no «anteriores» como dijo la vuelta 5: todos en `test/goldens`, el job `App — goldens` de la CI) y quedaron corregidos: 1 regresión de producto (ejemplo del campo), goldens de «mi estado» que no aislaban las cuotas, y referencias de cambios intencionales. Verdes: `flutter analyze`, `dart analyze --fatal-infos`, `dart format`, `verificar_frontend`, `test:front` +1068, `test:a11y` +6, `test:goldens` +274. Vueltas 1–5 abajo.
+> **AVANCE: 64 / 79 — 81,0 %.** Vuelta 7 (relevo d, nube, 2026-12-02/03), Flutter 3.44.8: **R3-27 (Media de REV-3 vuelta 2) corregida**: en «mi estado» «Volver a intentar» y deslizar para recargar vuelven a pedir la cuota, y «Pagar mi cuota» refleja el estado real (buscando / error con su propio reintento / «Aportar …»); test de widget que reproduce la sonda de REV-3 rojo en a2edfe87b y verde ahora. Gates de la CI de la app en verde (`test:front` +1075, `test:a11y` +6, `test:goldens` +274, `diseno_flutter` +20); 6 goldens «cargando» regenerados (cambio intencional). Las 4 Bajas (R3-28..31) quedan fuera del lote `apps/movil`, anotadas. **`flutter test` completo NO se corrió en esta vuelta** (en la base ya da 69 rojos en `test/capturas`). Vueltas 1–6 abajo.
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
+
+## Vuelta 7 — relevo d, nube (2026-12-02/03): R3-27 de REV-3 vuelta 2
+
+Informe: `origin/claude/mvp-rev3-movil:docs/trabajo/2026-12-02-rev3-movil/INFORME.md` (FAIL: 1 Media R3-27, 4 Bajas). Peldaño del área «acceso al aporte en mi estado y en el grupo»: **`TESTED`** contra doble declarado (proveedores sobreescritos con datos sintéticos, `cuotasDeGolden`); sin `aportes` real.
+
+### Completado (vuelta 7)
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H11.S1.M1 | La sonda de REV-3 como test con aserciones, en tres niveles (correcto: cae y vuelve por botón y por deslizar; límite: solo cae la cuota, cargando al abrir y al reintentar; inválido: 404 sin reintento, sigue caído) — **rojo en a2edfe87b** | `flutter test test/pasanaku/r3_27_reintento_cuotas_test.dart` | `+1 -6: Some tests failed.` EXIT=1, los de la sonda `Expected: <2> Actual: <1>` ([r7/h11-s1-m1-rojo.txt](evidencia/r7/h11-s1-m1-rojo.txt)) |
+| H11.S1.M2 | `PantallaMiEstado` invalida `obligacionesAbiertasProvider` en «Volver a intentar» y al deslizar (y espera las dos lecturas); `PantallaDelGrupo` la invalida al deslizar; `AccesoAlAporte` muestra «Pagar mi cuota» apagado con «Buscando tu cuota» mientras se pide (antes no mostraba nada) y, ante una caída, su propio «Volver a intentar» (no ante 404 / lectura inexistente / rechazo de regla, como R3-12) | mismo test + `test/pasanaku` | `+7: All tests passed!`; `test/pasanaku` `+210: All tests passed!` ([r7/h11-s1-m2-verde.txt](evidencia/r7/h11-s1-m2-verde.txt)) |
+| H11.S2.M1 | Gates de la CI de la app; 6 goldens regenerados | `flutter analyze`, `dart format --set-exit-if-changed`, `typecheck`, `verificar_frontend.py movil`, `test:front`, `test:a11y`, `test:goldens` (movil y diseno-flutter) | todos EXIT=0: No issues · 0 changed · `TODO OK` · +1075 · +6 · +274 · +20 ([r7/gates-final.txt](evidencia/r7/gates-final.txt)) |
+| H11.S2.M2 | Bajas R3-28..31 evaluadas | lectura del informe | ninguna cabe en el lote (ver abajo) |
+
+**Por qué cambiaron goldens (6 PNG, todos «mi estado · cargando»):** `h10-grupos-mi-estado-cargando-{claro-360,claro-412,claro-600,oscuro-412,oscuro-600}-130.png` y `h8-grupos-mi-estado-cargando-oscuro-360-130.png` (en `docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/`). Antes, mientras se leía la cuota, el acceso al aporte no se dibujaba; ahora se ve «Pagar mi cuota» apagado con «Buscando tu cuota» (el estado cargando que pide la tarea). Diferencia acotada a y≥280 (el botón nuevo y el corrimiento de lo de abajo). Regenerados en Linux con Flutter 3.44.8 (`flutter test --update-goldens` de los dos archivos) y mirados antes y después, claro y oscuro: [r7/goldens/](evidencia/r7/goldens/).
+
+**Desvío dentro del hito:** la primera corrida de goldens dio 12 rojos ([r7/gates-1.txt](evidencia/r7/gates-1.txt)). 6 eran los de arriba; los otros 6 («error») fallaban por la aserción existente «un solo Volver a intentar»: el arreglo dibujaba dos (el del estado y el de la cuota). No se tocó la aserción: con el estado caído, su «Volver a intentar» ya pide la cuota, así que `AccesoAlAporte(conReintentoPropio: !estado.hasError)` no repite el suyo. Esos 6 PNG quedaron **sin cambio**, y el test de R3-27 fija que en la sonda hay exactamente un «Volver a intentar».
+
+### A medias (vuelta 7)
+Ninguna de H11. Siguen A MEDIAS las de vueltas anteriores (H1.S1.*, H7.S1.M5, H8.*, H9.S1.M4, H10.S3.M1), sin cambio.
+
+### Pendiente (vuelta 7)
+| ID / hallazgo | Estado | Qué lo destraba |
+|---|---|---|
+| R3-28 (Baja) | fuera del lote | Contrato `grupos.yaml` (P-19) e integración de EJEC-11 antes que EJEC-3: decisión de orden de merge de la orquestadora |
+| R3-29 (Baja) | fuera del lote | `RestriccionVigente` sin moneda: contrato de `garantia` |
+| R3-30 (Baja) | fuera del lote | Umbral `1.3` en `packages/diseno_flutter/lib/atomos/selector_segmentado.dart` (el lote es `apps/movil`) |
+| R3-31 (Baja) | fuera del lote | El build de la app deja `packages/simulado/ejemplos` y `clientes/dart/aportes` modificados (reproducido: 7 modificados, 8 sin seguir). No se commitearon. Dueño de `packages/simulado` |
+
+### No cubierto (vuelta 7)
+- `flutter test` completo no se corrió (solo `test:front`, `test:a11y`, `test:goldens` y `test/pasanaku`). La comparación 69 = 69 contra la base es de la vuelta 6 / REV-3.
+- Sin `aportes` real ni stack: verificado contra doble. Sin lector de pantalla real; el botón apagado lleva el motivo en texto visible.
+- `PantallaDelGrupo`: el cambio de deslizar no tiene test propio (su `AccesoAlAporte` sí queda cubierto por el reintento propio).
+- No se tocaron los archivos retirados por EJEC-11 (ni hizo falta).
 
 ## Vuelta 6 — relevo c, nube (2026-12-02): los 101 fallos de `flutter test`
 

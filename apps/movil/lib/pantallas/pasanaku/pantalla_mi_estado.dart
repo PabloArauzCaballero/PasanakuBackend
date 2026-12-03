@@ -104,7 +104,12 @@ class PantallaMiEstado extends ConsumerWidget {
                   ),
                   const SizedBox(height: Espacio.s4),
                   // UX-M-01/M-10: pagar es la acción principal cuando hay cuota.
-                  AccesoAlAporte(participanteId: participanteId),
+                  AccesoAlAporte(
+                    participanteId: participanteId,
+                    // Con el estado caído, su «Volver a intentar» ya vuelve a pedir la
+                    // cuota (R3-27): no se repite el botón.
+                    conReintentoPropio: !estado.hasError,
+                  ),
                   const SizedBox(height: Espacio.s2),
                   EstadoDePantalla(
                     valor: restriccion,

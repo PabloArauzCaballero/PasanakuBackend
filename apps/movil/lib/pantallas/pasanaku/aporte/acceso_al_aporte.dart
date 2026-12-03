@@ -22,8 +22,17 @@ import 'textos_del_aporte.dart';
 /// «Volver a intentar», que vuelve a pedir la cuota. Una falla de regla (404, la lectura
 /// que todavía no existe, un 4xx de regla) no se reintenta (R3-12).
 class AccesoAlAporte extends ConsumerWidget {
-  const AccesoAlAporte({super.key, required this.participanteId});
+  const AccesoAlAporte({
+    super.key,
+    required this.participanteId,
+    this.conReintentoPropio = true,
+  });
   final String participanteId;
+
+  /// En falso cuando la pantalla ya muestra un «Volver a intentar» que también vuelve a
+  /// pedir la cuota (en «mi estado», cuando cayó la lectura del estado): dos botones
+  /// iguales para lo mismo confunden. El botón apagado sigue mostrando el motivo.
+  final bool conReintentoPropio;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,7 +51,7 @@ class AccesoAlAporte extends ConsumerWidget {
                 CuotaNoEncontrada() => TextosDelAporte.noEncontrada,
                 _ => TextosDelAporte.noSeLeyo,
               },
-              reintentar: _seReintenta(error)
+              reintentar: conReintentoPropio && _seReintenta(error)
                   ? () => ref.invalidate(
                       obligacionesAbiertasProvider(participanteId),
                     )
