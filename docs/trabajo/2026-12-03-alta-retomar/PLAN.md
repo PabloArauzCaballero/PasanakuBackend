@@ -50,7 +50,7 @@ Hipótesis descartadas: `generacionDeSesionProvider` reinicia el alta → no, co
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Sin sesión activa el vigilante no bloquea, y un candado viejo se olvida | Test H1.S1.M1 verde; con sesión activa sigue bloqueando | `flutter test test/widget/alta_no_se_bloquea_test.dart test/widget/capa_de_bloqueo_test.dart test/unidad/vigilante_test.dart` → verde | HECHO (`evidencia/03-H2S1M1-vigilante-verde.txt` `+43: All tests passed!`; `03b-…` expandido `+26`) |
-| H2.S1.M2 | Prueba de vida suelta la cámara al salir y la reabre al volver | Test con cámara falsa: `liberar` al pausar, `iniciar` + escucha al reanudar, la pose vuelve a correr | `flutter test test/identidad/prueba_de_vida_ciclo_de_vida_test.dart` → verde | TODO |
+| H2.S1.M2 | Prueba de vida suelta la cámara al salir y la reabre al volver | Test con cámara falsa: `liberar` al pausar, `iniciar` + escucha al reanudar, la pose vuelve a correr | `flutter test test/identidad/prueba_de_vida_ciclo_de_vida_test.dart` → verde | HECHO (`evidencia/04-H2S1M2-prueba-de-vida.txt` `+15: All tests passed!`) |
 | H2.S1.M3 | Cámara del carnet: igual | Test con cámara falsa | `flutter test` del test nuevo → verde | TODO |
 
 ## H3 — Retomar con solo el correo
