@@ -1,6 +1,6 @@
 # Entrega — Lote I (H4.S5.M1–M3): fronteras sin servicio nuevo
 
-> **AVANCE: 10 / 11 — 90,9 %.** Única no hecha: I.M2.5 (`A MEDIAS`, caída del proceso real del dueño). (microtareas de ejecución del lote; se actualiza al abrir y cerrar cada una)
+> **AVANCE: 10 / 12 — 83,3 %.** No hechas: I.X.4 (`EN CURSO`) e I.M2.5 (`A MEDIAS`, caída del proceso real del dueño). (microtareas de ejecución del lote; se actualiza al abrir y cerrar cada una)
 
 - Peldaño (regla 30): `TESTED` en los cinco servicios, con caída del dueño simulada con un servidor HTTP real que se apaga. No llega a `VERIFIED`: falta el stack real con las cuentas de servicio.
 - Rama: `claude/kong-i-fronteras` (desde `origin/pablo/plataforma/kong-capturas-microservicios`)
@@ -39,6 +39,7 @@
 | I.X.1 | Auditoría: quitar marcadores y actualizar `auditoria-backend.md` | `python3 scripts/auditar_backend.py` no lista las tres | salida del script | HECHO (0 marcas; sin sección de divergencias declaradas; Invariantes 10/10) | `evidencia/H4.S5.auditoria.txt` |
 | I.X.3 | Regresión de los cinco servicios tocados + spotless, después del formato | test + webTest + integrationTest + spotlessCheck en verde | `./gradlew :servicios:{cumplimiento,erp,publicidad,organizador,nucleo-financiero}:{spotlessCheck,test,webTest,integrationTest}` | HECHO (1ª corrida FAIL: prefijos reservados, beans del slice web y capa web→infraestructura; corregido; 2ª corrida 1859 pruebas en verde) | `evidencia/H4.S5.regresion.txt` |
 | I.X.2 | Deriva modelo ↔ DDL ↔ base en verde | sin deriva | script de deriva | HECHO en base nueva (FK retirada del modelo y del sql; 7/7 columnas); en bases provistas la FK sigue → P-I-5 | `evidencia/H4.S5.deriva.txt` |
+| I.X.4 | CI run 47057661579 `contractTest`: los 4 endpoints nuevos exigen un permiso del catálogo | `@Permiso("SERVICIO_X")` literal (patrón `BilleteraController.java:202`) y los roles `SERVICIO_CUMPLIMIENTO/ERP/PUBLICIDAD` en `seeders/minimos/10-roles-y-permisos.json` (patrón `SERVICIO_GARANTIA`, línea 100) | `./gradlew :plataforma:comun-pruebas:contractTest` + tests de nucleo-financiero/organizador + spec del backoffice | EN CURSO | `evidencia/H4.S5.contrato-permisos.txt` |
 
 ## Regla 65 — contratos simulados (declarado acá porque `PLAN.md` es del orquestador y el ejecutor no lo edita)
 

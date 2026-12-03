@@ -38,7 +38,7 @@ abstract class RutasDeEstadoParaServicios extends RutasDeHabilitacion {
     }
 
     @Override
-    @Permiso(ConsultarEstadoDeOrganizador.SERVICIO_PUBLICIDAD)
+    @Permiso("SERVICIO_PUBLICIDAD")
     public ResponseEntity<EstadoDeOrganizador> consultarEstadoDeOrganizador(UUID organizadorId) {
         Traza.marcarCasoDeUso("CU-110", organizadorId.toString());
         return estados.getObject()
