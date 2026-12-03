@@ -1,0 +1,40 @@
+# B-05 — ¿quién llama PUT /usuarios-internos/{id}/roles (operationId asignarRolesUsuarioInterno)? dev da44e755
+
+$ grep -rn "asignarRolesUsuarioInterno|EntradaAsignarRolesUsuarioInterno" apps clientes packages postman --include=*.ts --include=*.dart --include=*.html --include=*.json | (sin node_modules/build)
+apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:28649
+apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:28653
+apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:28675
+apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:28865
+packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json:3
+packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json:126
+postman/coleccion/identidad.postman_collection.json:3523
+postman/coleccion/identidad.postman_collection.json:3554
+postman/humo/identidad.humo.postman_collection.json:10661
+postman/humo/identidad.humo.postman_collection.json:10965
+
+$ grep -rnE "usuarios-internos/\$\{[^}]*\}/roles|usuarios-internos/.*/roles\b" apps clientes --include=*.ts --include=*.dart --include=*.html
+(sin coincidencias = ningún código de app llama la ruta)
+
+$ grep -rn "\.put<\|\.put(" apps/backoffice/src apps/web/src | grep -i "usuarios-internos"
+(sin coincidencias)
+
+$ ls clientes/angular clientes/dart
+publicidad 
+aportes cumplimiento entregas garantia grupos identidad notificaciones nucleo-financiero organizador tarifas transparencia 
+$ grep -rln "usuarios-internos|UsuarioInterno" clientes
+(sin coincidencias: los clientes generados comprometidos no incluyen la operación)
+
+## Lectura de las coincidencias
+- apps/backoffice/.../operaciones/dominio/operaciones.json: catálogo GENERADO desde los OpenAPI (scripts/generar_catalogo_operaciones.py) que
+  la pantalla "Sistemas > Operaciones" muestra como documentación. No invoca la operación.
+- packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json: ejemplo del simulador de contratos (válido/límite/error).
+- postman/coleccion y postman/humo: GENERADOS desde el OpenAPI (scripts/generar_postman.py; CI "Contrato Postman generado desde OpenAPI sin divergencia").
+- Las llamadas reales del backoffice a usuarios internos están en apps/backoffice/src/app/rutas/sistemas/dominio/usuarios-internos.ts:29-83
+  (GET/POST/PATCH/desbloquear) y gobierno-de-accesos.ts:74-110 (asignaciones, revocacion, baja, informe). Ninguna es PUT .../roles.
+- apps/web y apps/movil: sin coincidencias.
+
+## Conclusión
+Nadie llama el PUT. Retirarlo del OpenAPI obliga, en el mismo commit, a regenerar
+servicios/auditoria/.../catalogo-operaciones.json, apps/backoffice/.../operaciones.json y apps/backoffice/.../flujos.json
+(gate de CI ".github/workflows/ci.yml:286-296") y packages/simulado. Esos archivos están fuera del alcance de esta sesión
+por orden de la orquestadora ("Si B-05 exige tocar apps/, no lo hagas: registralo"). No se retira acá.

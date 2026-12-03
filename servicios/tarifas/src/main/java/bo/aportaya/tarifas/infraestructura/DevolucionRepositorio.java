@@ -1,5 +1,6 @@
 package bo.aportaya.tarifas.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -30,7 +31,76 @@ public class DevolucionRepositorio {
         return Dinero.de(suma, moneda);
     }
 
-    public UUID registrar(
+    /**
+     * R-TAR-11 y R-TAR-18 · serializa toda devolucion del mismo devengo: dos pedidos simultaneos (reintentos con la
+     * misma clave o pedidos distintos) se ponen en fila, y el segundo calcula el tope viendo lo que dejo el primero.
+     *
+     * <p>Es un candado consultivo de transaccion y no {@code FOR UPDATE}: {@code devengo_comision} es append-only y
+     * {@code svc_tarifas} no tiene UPDATE, sin el cual PostgreSQL rechaza el {@code FOR UPDATE}. La MISMA clave de
+     * texto la toma {@code fn_tar_validar_devolucion} en la base, asi que el tope se sostiene aunque alguien escriba
+     * salteando este caso de uso (regla 91.2). Si se cambia aca, se cambia alla.
+     */
+    public void bloquearDevengo(DSLContext dsl, UUID devengoId) {
+        dsl.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))",
+                "tarifas.devolucion_comision|devengo|" + devengoId);
+    }
+
+    /** La devolucion que ya uso esa clave sobre ese devengo, si la hay (R-TAR-18). */
+    public Optional<Devolucion> porClave(DSLContext dsl, UUID devengoId, String clave, Moneda moneda) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("autorizada_por", UUID.class),
+                        DSL.field("monto_devuelto", BigDecimal.class),
+                        DSL.field("solicitada_en", OffsetDateTime.class),
+                        DSL.field("motivo", String.class),
+                        DSL.field("detalle", String.class),
+                        DSL.field("forma", String.class),
+                        DSL.field("reclamo_id", UUID.class))
+                .from(DSL.table(DSL.name("tarifas", "devolucion_comision")))
+                .where(DSL.field("devengo_id", UUID.class).eq(devengoId))
+                .and(DSL.field("clave_idempotencia", String.class).eq(clave))
+                .fetchOptional(f -> new Devolucion(
+                        f.get("id", UUID.class),
+                        f.get("autorizada_por", UUID.class),
+                        Dinero.de(f.get("monto_devuelto", BigDecimal.class), moneda),
+                        f.get("solicitada_en", OffsetDateTime.class),
+                        f.get("motivo", String.class),
+                        f.get("detalle", String.class),
+                        f.get("forma", String.class),
+                        Optional.ofNullable(f.get("reclamo_id", UUID.class))));
+    }
+
+    /**
+     * Lo devuelto del devengo ANTES de esa devolucion (por orden de solicitud, desempate por id): con eso el
+     * reintento recalcula si la devolucion original fue total, sin guardar una copia del flag.
+     */
+    public Dinero devueltoAntesDe(DSLContext dsl, UUID devengoId, Devolucion devolucion) {
+        BigDecimal suma = dsl.select(
+                        DSL.coalesce(DSL.sum(DSL.field("monto_devuelto", BigDecimal.class)), BigDecimal.ZERO))
+                .from(DSL.table(DSL.name("tarifas", "devolucion_comision")))
+                .where(DSL.field("devengo_id", UUID.class).eq(devengoId))
+                .and(DSL.field("estado", String.class).eq("EJECUTADA"))
+                .and(DSL.row(DSL.field("solicitada_en", OffsetDateTime.class), DSL.field("id", UUID.class))
+                        .lt(devolucion.solicitadaEn(), devolucion.id()))
+                .fetchOne(0, BigDecimal.class);
+        return Dinero.de(suma, devolucion.monto().moneda());
+    }
+
+    /** La nota de credito que respalda esa devolucion, si se emitio. */
+    public Optional<Nota> notaDe(DSLContext dsl, UUID devolucionId) {
+        return dsl.select(DSL.field("id", UUID.class), DSL.field("cuf", String.class))
+                .from(DSL.table(DSL.name("tarifas", "nota_credito_debito")))
+                .where(DSL.field("devolucion_comision_id", UUID.class).eq(devolucionId))
+                .fetchOptional(f -> new Nota(f.get("id", UUID.class), f.get("cuf", String.class)));
+    }
+
+    /**
+     * Escribe la devolucion con su clave. Si la clave ya esta usada sobre ese devengo, NO escribe y devuelve vacio:
+     * {@code ON CONFLICT DO NOTHING} captura la violacion de {@code uq_devolucion_comision_clave} sin abortar la
+     * transaccion, y quien llama responde con la devolucion original (mismo id).
+     */
+    public Optional<UUID> registrar(
             DSLContext dsl,
             UUID devengoId,
             UUID autorizadaPor,
@@ -39,10 +109,12 @@ public class DevolucionRepositorio {
             Dinero monto,
             String forma,
             UUID reclamoId,
+            String claveIdempotencia,
             OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("tarifas", "devolucion_comision")))
+        var clave = DSL.field("clave_idempotencia", String.class);
+        return dsl.insertInto(DSL.table(DSL.name("tarifas", "devolucion_comision")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("devengo_id", UUID.class), devengoId)
                 .set(DSL.field("reclamo_id", UUID.class), reclamoId)
@@ -54,13 +126,38 @@ public class DevolucionRepositorio {
                 .set(DSL.field("estado", String.class), "EJECUTADA")
                 .set(DSL.field("solicitada_en", OffsetDateTime.class), ahora)
                 .set(DSL.field("ejecutada_en", OffsetDateTime.class), ahora)
-                .execute();
-        return id;
+                .set(clave, claveIdempotencia)
+                // El predicado repite el del indice parcial: sin el, PostgreSQL no lo elige como arbitro.
+                .onConflict(DSL.field("devengo_id", UUID.class), clave)
+                .where(clave.isNotNull())
+                .doNothing()
+                .returningResult(DSL.field("id", UUID.class))
+                .fetchOptional(r -> r.value1());
     }
 
-    /** La factura del devengo, si tiene. Sin ella no hay nota de credito que emitir. */
+    public record Devolucion(
+            UUID id,
+            UUID autorizadaPor,
+            Dinero monto,
+            OffsetDateTime solicitadaEn,
+            String motivo,
+            String detalle,
+            String forma,
+            Optional<UUID> reclamoId) {}
+
+    public record Nota(UUID id, String cuf) {}
+
+    /**
+     * La factura del devengo, si tiene. Sin ella no hay nota de credito que emitir.
+     *
+     * <p>REV1-R2-01: se lee COMO SISTEMA, acotado a la factura de ESTE devengo. {@code factura_electronica} tiene RLS
+     * que solo deja ver a BACKOFFICE, CUMPLIMIENTO, AUDITOR o al sistema, y quien autoriza reversos
+     * ({@code REVERSO_AUTORIZAR}) es otro rol: con su contexto la factura quedaba invisible y la devolucion salia sin
+     * nota de credito. No se amplia la politica para ese rol: le abriria toda la tabla en cualquier lectura; aca la
+     * lectura es una sola fila, dentro de un caso de uso que ya exigio el permiso.
+     */
     public Optional<Factura> facturaDe(DSLContext dsl, UUID devengoId) {
-        return dsl.select(
+        return Datos.comoSistema(dsl, () -> dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("cuf", String.class),
                         DSL.field("estado_fiscal", String.class),
@@ -76,7 +173,7 @@ public class DevolucionRepositorio {
                         f.get("lote_envio_sin_id", UUID.class),
                         Dinero.de(
                                 f.get("monto_total", BigDecimal.class),
-                                Moneda.valueOf(f.get("moneda", String.class)))));
+                                Moneda.valueOf(f.get("moneda", String.class))))));
     }
 
     public UUID emitirNotaDeCredito(

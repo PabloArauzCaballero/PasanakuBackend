@@ -1,0 +1,17 @@
+# H3.S8.M1 · cierre tanda 7b sobre HEAD=0a736207
+
+## Esquema (esta tanda no toco sql/: 0 commits sobre sql/ desde be4ec45a)
+$ docker exec ejec7b-pg psql -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -q -f /repo/sql/aplicar.sql   (1.a, base vacia)  exit=0 · 'ERROR:' 0
+$ (2.a aplicacion sobre la misma base)  exit=0 · 'ERROR:' 0
+generar_ddl.py + git diff --exit-code -- sql/: exit=0 (paso 5 de H3-S8-ci-pasos.txt)
+
+## ci_pasos.sh (replica de los jobs boveda y contratos): ver H3-S8-ci-pasos.txt -> FALLOS: ninguno
+
+## Regresion de nucleo-financiero --rerun-tasks
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest --continue --rerun-tasks
+BUILD SUCCESSFUL in 3m 40s
+test 109/0 · webTest 113/0 · integrationTest 529/0 (0 skipped)
+
+## Regresiones de servicio de esta tanda (todas --rerun-tasks, Testcontainers postgres:16)
+inversiones 36 + 38 + 157 (H3-S10) · cumplimiento 16 + 99 + 366 (H3-S6)
+tarifas / garantia / organizador: no se tocaron en esta tanda; su ultima regresion es la de H3.S2-S4 (sesion local).

@@ -1,0 +1,4 @@
+La 1.ª corrida de generar_ddl.py fue ANTES de escribir la ficha de calificacion_turno en docs/entidades/02_grupos_turnos.md; la 2.ª la incorporo a los comentarios. Tercera corrida (comparada con la 2.ª):
+diff antes   91ba8721ce3afff971f9bbe09548aac7b6a4ef8996216cc06aee7bcbd791e08d  -
+diff despues 91ba8721ce3afff971f9bbe09548aac7b6a4ef8996216cc06aee7bcbd791e08d  -
+IDEMPOTENTE: la corrida no cambia nada

@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.Enmascarado;
 import bo.aportaya.identidad.dominio.RegistroDeMedida;
 import bo.aportaya.identidad.dominio.RegistroDeParticipante.Fila;
@@ -137,7 +138,12 @@ public class CU134ConsultarParticipante {
             UUID usuarioId, String campo, String justificacion, String evidenciaMfa, String ip, ContextoSesion ctx) {
         exigirJustificacion(justificacion);
         noSobreSiMismo(ctx, usuarioId);
-        if (!evidencias.consumir(ctx.usuarioId(), evidenciaMfa)) {
+        // B-04: el consumo escribe en identidad.evidencia_step_up_consumida (RLS forzada): el contexto de la sesion se
+        // fija ANTES, o el rol real del servicio recibe 42501 (mismo defecto que #556; CU134StepUpConRolRealTest).
+        if (!datos.conContexto(
+                ctx,
+                dsl -> evidencias.consumir(
+                        ctx.usuarioId(), evidenciaMfa, ActoDeGobierno.REVELAR_DATO_DE_PARTICIPANTE, usuarioId))) {
             throw new ErrorDeNegocio(
                     CodigoError.de(134, 3),
                     "Confirma con tu segundo factor antes de ver un dato completo de otra persona (R-SEG-12).");

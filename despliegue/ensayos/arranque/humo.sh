@@ -13,14 +13,14 @@ chk() { # nombre esperado obtenido
   if [ "$2" = "$3" ]; then echo "PASS  $1 -> $3"; else echo "FAIL  $1 -> $3 (esperado $2)"; FALLAS=$((FALLAS+1)); fi
 }
 code() { curl -s -o /dev/null -m 20 -w '%{http_code}' "$@"; }
-# `servicio prefijo` por cada prefijo de la config GENERADA de Kong (ADR-059): cada route `<servicio>--<grupo>`
+# `servicio prefijo` por cada prefijo de la config GENERADA de Kong (ADR-060): cada route `<servicio>--<grupo>`
 # lleva el path `~/api/v1(?<camino>/<prefijo>(?:/.*)?)$`. Las routes publicas (@Publico) tienen otra forma y no entran.
 prefijos() {
   awk '/^  - name: [a-z-]+--/{ n=$3; sub(/--.*/,"",n); svc=n; next }
        /^  - name:/{ svc="" }
        svc!="" && /^    - ~\/api\/v1\(\?<camino>\/[a-z-\\]+\(\?:\/\.\*\)\?\)\$$/ {
          p=$2; sub(/^~\/api\/v1\(\?<camino>/,"",p); sub(/\(\?:\/\.\*\)\?\)\$$/,"",p); gsub(/\\/,"",p); print svc" /api/v1"p }' \
-    "$RAIZ/despliegue/kong/kong.desplegado.yml" | sort -u
+    "$RAIZ/despliegue/kong/kong.test.yml" | sort -u
 }
 # Con D3_SERVICIOS_ARRIBA ("a b c") solo se prueba lo de esos servicios (modo tandas).
 arriba() { [ -z "${D3_SERVICIOS_ARRIBA:-}" ] && return 0; case " $D3_SERVICIOS_ARRIBA " in *" $1 "*) return 0;; esac; return 1; }
@@ -37,7 +37,7 @@ for s in "${SERVICIOS_NEGOCIO[@]}"; do
   h="$(health_directo "$s")"
   chk "health+base $s" UP "$(echo "$h" | sed -n 's/^{"status":"\([A-Z_]*\)".*/\1/p' | head -1)"
 done
-# Kong (ADR-059) no tiene /actuator: /api/v1/version la responde el propio gateway y /actuator queda sin route (N-09).
+# Kong (ADR-060) no tiene /actuator: /api/v1/version la responde el propio gateway y /actuator queda sin route (N-09).
 chk "gateway en linea (/api/v1/version)" 200 "$(code "$G/api/v1/version")"
 chk "gateway sin /actuator expuesto" 404 "$(code "$G/actuator/health")"
 

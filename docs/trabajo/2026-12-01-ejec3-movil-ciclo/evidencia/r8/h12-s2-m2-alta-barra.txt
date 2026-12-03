@@ -1,0 +1,6 @@
+$ flutter test test/capturas/continuar_alta_captura_test.dart test/capturas/movimiento/barra_de_pestanas_test.dart --update-goldens
+00:02 +8: All tests passed!
+rc=0
+$ flutter test test/capturas/continuar_alta_captura_test.dart test/capturas/movimiento/barra_de_pestanas_test.dart
+00:02 +8: All tests passed!
+rc=0

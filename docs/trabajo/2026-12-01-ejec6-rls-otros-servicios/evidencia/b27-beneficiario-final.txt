@@ -1,0 +1,66 @@
+# B-27 — beneficiario_final se sustituye, no se borra (EJEC-6, pedido de la orquestadora; hallazgo de EJEC-9)
+
+## Fuente unica: docs/entidades/12_cumplimiento_asfi.puml (sustituido_en <<NULL>>), scripts/generar_ddl.py (COLUMNAS_AGREGADAS), docs/Restricciones.md (R-AUD-08: indice, CHECK, trigger)
+$ python3 scripts/generar_ddl.py ; python3 scripts/extraer_sql.py   # antes del cambio: huella de sql/ identica a la commiteada
+huella antes=1b59e95fc58e1f71
+$ ... dos regeneraciones despues del cambio
+regeneracion 1 EXIT=0/0 huella=95e2babd445c946c
+regeneracion 2 EXIT=0/0 huella=95e2babd445c946c
+archivos de sql/ que cambian: 10_tablas/12_cumplimiento_asfi/beneficiario_final.sql, 15_infra/columnas_agregadas.sql, 15_infra/nulabilidad.sql, 40_reglas/restricciones.sql, 60_semillas/24-metadata-comentarios.sql (+ scripts/metadata_enriquecida.json)
+
+## Aplicacion x2 (PostgreSQL 16)
+## base EXISTENTE: sql/ anterior (e9ccdc69) y despues el nuevo x2
+viejo EXIT=0
+nuevo corrida 1 EXIT=0
+nuevo corrida 2 EXIT=0
+## base NUEVA: sql/ nuevo x2
+corrida 1 EXIT=0
+corrida 2 EXIT=0
+## objetos en existente
+columna|sustituido_en|YES|timestamp with time zone
+indice|CREATE INDEX ix_beneficiario_final_vigentes ON cumplimiento.beneficiario_final USING btree (usuario_id) WHERE (sustituido_en IS NULL)
+check|ck_beneficiario_final_sustitucion|CHECK (((sustituido_en IS NULL) OR (sustituido_en >= registrado_en)))
+trigger|tg_beneficiario_sustituido_inmutable
+privilegio|SELECT|t
+privilegio|INSERT|t
+privilegio|UPDATE|t
+privilegio|DELETE|f
+## objetos en pasanaku
+columna|sustituido_en|YES|timestamp with time zone
+indice|CREATE INDEX ix_beneficiario_final_vigentes ON cumplimiento.beneficiario_final USING btree (usuario_id) WHERE (sustituido_en IS NULL)
+check|ck_beneficiario_final_sustitucion|CHECK (((sustituido_en IS NULL) OR (sustituido_en >= registrado_en)))
+trigger|tg_beneficiario_sustituido_inmutable
+privilegio|SELECT|t
+privilegio|INSERT|t
+privilegio|UPDATE|t
+privilegio|DELETE|f
+
+## Deriva base <-> ORM: jOOQ regenerado desde la base aplicada
+$ grep -c SUSTITUIDO_EN servicios/cumplimiento/build/generated/jooq/.../tables/BeneficiarioFinal.java
+1
+
+## Verificadores del repo
+$ python3 scripts/verificar_boveda.py → TODO OK (EXIT=0) · $ python3 scripts/verificar_seguridad.py → TODO OK · 7 aviso(s) (preexistentes)
+
+## Pruebas con rol real
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests CU03BeneficiariosRolRealTest   # DeclaracionPepRepositorio de e9ccdc69 (DELETE), esquema nuevo
+CU03BeneficiariosRolRealTest > B-27 · con svc_cumplimiento, re-declarar SIN beneficiarios deja cero vigentes y conserva los anteriores FAILED
+    org.jooq.exception.DataAccessException: SQL [delete from "cumplimiento"."beneficiario_final" where usuario_id = cast(? as uuid)]; ERROR: permission denied for table beneficiario_final
+CU03BeneficiariosRolRealTest > B-27 · con svc_cumplimiento, el sistema lee solo las vigentes y una persona no ve los beneficiarios de otra FAILED
+    org.jooq.exception.DataAccessException: SQL [delete from "cumplimiento"."beneficiario_final" where usuario_id = cast(? as uuid)]; ERROR: permission denied for table beneficiario_final
+CU03BeneficiariosRolRealTest > B-27 · con svc_cumplimiento, RE-declarar sustituye la foto anterior y la conserva (antes: permission denied) FAILED
+    org.jooq.exception.DataAccessException: SQL [delete from "cumplimiento"."beneficiario_final" where usuario_id = cast(? as uuid)]; ERROR: permission denied for table beneficiario_final
+CU03BeneficiariosRolRealTest > B-27 · con svc_cumplimiento, una fila sustituida no se modifica (R-AUD-08) ni se borra (sin DELETE) FAILED
+    org.jooq.exception.DataAccessException: SQL [delete from "cumplimiento"."beneficiario_final" where usuario_id = cast(? as uuid)]; ERROR: permission denied for table beneficiario_final
+5 tests completed, 4 failed
+> Task :servicios:cumplimiento:integrationTest FAILED
+BUILD FAILED in 12s
+
+$ ... # con la correccion (UPDATE sustituido_en + INSERT)
+BUILD SUCCESSFUL in 16s
+CU03BeneficiariosRolRealTest 5/5
+
+$ ./gradlew --rerun-tasks --continue :servicios:cumplimiento:{spotlessCheck,test,integrationTest}
+BUILD SUCCESSFUL in 1m 17s
+cumplimiento:test: tests=16 failures=0 errors=0
+cumplimiento:integrationTest: tests=350 failures=0 errors=0

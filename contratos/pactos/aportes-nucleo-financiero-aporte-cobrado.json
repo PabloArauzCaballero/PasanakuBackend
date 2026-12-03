@@ -1,8 +1,8 @@
 {
  "productor": "aportes",
  "consumidor": "nucleo-financiero",
- "version": 1,
- "descripcion": "Tableros por rol (H8.S3.M1). Pacto del cobro de un aporte: nucleo-financiero lo consume para debitar la billetera del participante y asentar el mayor. El campo `tipo` se sumó el 2026-10-16 (H1): un RECARGO_MORA va al fondo de garantía y no al pozo del grupo. Productor: CU21CobrarAporte (aportes) por su outbox. Consumidor: ConsumoDeAportes vía ConsumidorDeAportesKafka. Lo comparten CU21EventoDeAporteTest#cumpleElPactoConNucleo (productor) y ConsumidorDeAportesKafkaTest#pactoConAportes (consumidor). NO existe todavía una prueba contra Kafka con los dos procesos reales juntos.",
+ "version": 2,
+ "descripcion": "Tableros por rol (H8.S3.M1). Pacto del cobro de un aporte: nucleo-financiero lo consume para debitar la billetera del participante y asentar el mayor. El campo `tipo` se sumó el 2026-10-16 (H1): un RECARGO_MORA va al fondo de garantía y no al pozo del grupo. Productor: CU21CobrarAporte (aportes) por su outbox. Consumidor: ConsumoDeAportes vía ConsumidorDeAportesKafka. Lo comparten CU21EventoDeAporteTest#cumpleElPactoConNucleo (productor) y ConsumidorDeAportesKafkaTest#pactoConAportes (consumidor). NO existe todavía una prueba contra Kafka con los dos procesos reales juntos. Versión 2 (2026-12-02, B-58, compatible): se SUMAN `grupoNombre` y `periodoNumero` para que notificaciones (EJEC-12) arme el aviso del cobro; nucleo-financiero los ignora (su lector no los exige y su prueba de consumidor lee este ejemplo). Vienen de grupos (contrato 1.1.0 de `GET /grupos/obligaciones/admisibilidad`); si grupos no los manda, el evento sale como en v1. La prueba de consumidor de notificaciones queda del lado de EJEC-12. El destinatario del aviso (D-5) ya viaja: es `usuarioId`, el titular verificado (AP-CU21-06).",
  "topico": "aportaya.aportes.aporte_cobrado",
  "tipo": "aportes.aporte_cobrado",
  "agregado": "obligacion_aporte",
@@ -19,7 +19,9 @@
   "monto": "cadena decimal con dos decimales",
   "moneda": "ISO-4217",
   "canal": "canal del cobro",
-  "tipo": "tipo de la obligación (APORTE_PERIODICO, RECARGO_MORA, …); opcional para el consumidor: sin él, va al pozo del grupo"
+  "tipo": "tipo de la obligación (APORTE_PERIODICO, RECARGO_MORA, …); opcional para el consumidor: sin él, va al pozo del grupo",
+  "grupoNombre": "nombre del grupo (v2, opcional para todo consumidor: falta si grupos no lo informó)",
+  "periodoNumero": "entero >= 1, número del periodo de la obligación (v2, opcional como grupoNombre)"
  },
  "consumidorExige": [
   "pagoId",
@@ -39,11 +41,14 @@
   "monto": "25.00",
   "moneda": "BOB",
   "canal": "BILLETERA_MOVIL",
-  "tipo": "RECARGO_MORA"
+  "tipo": "RECARGO_MORA",
+  "grupoNombre": "Pasanaku sintético del ejemplo",
+  "periodoNumero": 2
  },
  "garantias": [
   "aportes publica UN evento por pago, en la misma transacción que registra el pago",
   "nucleo aplica UNA vez por evento (Consumidos) y una vez por pago aunque se republique con otro event_id",
-  "un RECARGO_MORA nunca cae en la billetera del grupo"
+  "un RECARGO_MORA nunca cae en la billetera del grupo",
+  "v2: grupoNombre y periodoNumero son del periodo de la obligación cobrada, tal como los informó grupos; nunca se completan con un valor supuesto"
  ]
 }

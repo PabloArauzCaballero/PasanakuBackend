@@ -40,8 +40,8 @@ con la referencia de una orden simulada consultable; el reintento con la misma c
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | `PasarelaDePagos.registraOrdenPorCobro()` (defecto false; el doble true) | el doble lo declara | `PasarelaSimuladaTest` | HECHO |
-| H1.M2 | `CU21PagarConSaldo` pide la orden en el primer intento y cae a la referencia vieja si no puede | mismas respuestas/errores | `CU21PagoConSaldoTest` + `CU21PagoConOrdenSimuladaTest` | HECHO |
+| H1.S1.M1 | `PasarelaDePagos.registraOrdenPorCobro()` (defecto false; el doble true) | el doble lo declara | `PasarelaSimuladaTest` | HECHO |
+| H1.S1.M2 | `CU21PagarConSaldo` pide la orden en el primer intento y cae a la referencia vieja si no puede | mismas respuestas/errores | `CU21PagoConSaldoTest` + `CU21PagoConOrdenSimuladaTest` | HECHO |
 
 ## H2 — Endpoint que dispara el aviso simulado
 **CA:** Dado un administrador autenticado en `local`/`test`, cuando pide el aviso de una orden simulada, entonces CU-100 lo verifica y devuelve
@@ -50,17 +50,16 @@ PROCESADO (o DUPLICADO la segunda vez); sin token 401, otro rol 403, ruta inexis
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.M1 | OpenAPI `POST /qr/simulador/avisos-de-pago` + esquemas estrictos | contrato con 200/401/403/422 | generación OpenAPI compila | HECHO |
-| H2.M2 | `CU100EmitirAvisoDePagoSimulado` (emite, entrega por CU-100, audita) | PROCESADO/DUPLICADO/422, auditoría escrita | `CU100AvisoSimuladoTest` | HECHO |
-| H2.M3 | `PasarelaSimuladaController` `@Profile`+propiedad, `@Permiso` | solo existe en local/test | `AvisoSimuladoWebTest`, `PasarelaSimuladaPerfilTest` | HECHO |
-| H2.M4 | Regenerar catálogo de operaciones / postman / backoffice | CI de bóveda en verde | script + `git diff --exit-code` | HECHO |
+| H2.S1.M1 | OpenAPI `POST /qr/simulador/avisos-de-pago` + esquemas estrictos | contrato con 200/401/403/422 | generación OpenAPI compila | HECHO |
+| H2.S1.M2 | `CU100EmitirAvisoDePagoSimulado` (emite, entrega por CU-100, audita) | PROCESADO/DUPLICADO/422, auditoría escrita | `CU100AvisoSimuladoTest` | HECHO |
+| H2.S1.M3 | `PasarelaSimuladaController` `@Profile`+propiedad, `@Permiso` | solo existe en local/test | `AvisoSimuladoWebTest`, `PasarelaSimuladaPerfilTest` | HECHO |
+| H2.S1.M4 | Regenerar catálogo de operaciones / postman / backoffice | CI de bóveda en verde | script + `git diff --exit-code` | HECHO |
 
 ## H3 — Documentación y cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.M1 | Actualizar `docs/operacion/pasarela-real-como-enchufar.md` | refleja CU21, endpoint y límites | lectura | HECHO |
-| H3.M2 | spotless, un push, PR contra `dev`, CI verde, REPORTE, aviso a `@parent` | PR fuera de borrador y verde | checks del PR | A MEDIAS |
-
+| H3.S1.M1 | Actualizar `docs/operacion/pasarela-real-como-enchufar.md` | refleja CU21, endpoint y límites | lectura | HECHO |
+| H3.S1.M2 | spotless, un push, PR contra `dev`, CI verde, REPORTE, aviso a `@parent` | PR fuera de borrador y verde | checks del PR | HECHO |
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

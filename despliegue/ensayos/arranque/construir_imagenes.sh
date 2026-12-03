@@ -2,8 +2,8 @@
 # Construye las imagenes aportaya/<servicio>:test, aportaya/esquema:test y aportaya/kong:test
 # EXACTAMENTE como las arma el host de TEST (/opt/aportaya/bin/construir.sh): con
 # despliegue/Dockerfile y despliegue/Dockerfile.esquema, y con jOOQ introspeccionando una base viva
-# con el esquema actual. El servicio `gateway` del compose desplegado es Kong (ADR-059): su imagen
-# sale de despliegue/kong/Dockerfile con la config de TEST (kong.desplegado.yml), sin Gradle ni base.
+# con el esquema actual. El servicio `gateway` del compose desplegado es Kong (ADR-060): su imagen
+# sale de despliegue/kong/Dockerfile con la config de TEST (kong.test.yml), sin Gradle ni base.
 #
 #   bash despliegue/ensayos/arranque/construir_imagenes.sh [esquema] [kong] [servicio ...]
 #   (sin argumentos: esquema, kong y los quince servicios, DE A UNO; `gateway` es alias de `kong`)
@@ -31,8 +31,8 @@ CON_GRADLE=0
 for s in "${QUE[@]}"; do
   case "$s" in
     kong|gateway)
-      log "construyendo aportaya/kong:test (despliegue/kong, CONFIG=kong.desplegado.yml)"
-      if docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml \
+      log "construyendo aportaya/kong:test (despliegue/kong, CONFIG=kong.test.yml)"
+      if docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml \
            -t aportaya/kong:test despliegue/kong > "$D3_DIR/build-kong.log" 2>&1; then
         log "OK kong"
       else

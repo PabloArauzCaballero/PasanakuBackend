@@ -161,10 +161,19 @@ $q$);
 -- al sellar pago, reembolso y sus dos historiales de estado, R-BIL-30, F1.L1.M08;
 -- 51 → 52 al sellar parametro_congelado_grupo, la copia de los parámetros
 -- financieros de cada grupo, R-TAR-17, F3.S8.M2a; 52 → 53 al sellar
--- evidencia_step_up_consumida, el jti del step-up de gobierno de accesos, GU-11).
-SELECT CASE WHEN count(*) = 55
-            THEN 'OK    · R-AUD-01 las 55 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 55 tablas selladas' END
+-- evidencia_step_up_consumida, el jti del step-up de gobierno de accesos, GU-11;
+-- 55 → 57 al sellar transparencia.componente_score, R9-08 (9a9075748), y
+-- transparencia.snapshot_reputacion, R9-04 (7d240746e): la historia del puntaje
+-- y la foto que respalda un certificado no se reescriben);
+-- 57 → 59 al sellar historial_estado_entrega y evidencia_step_up_entrega, EJEC10 B-12/B-20;
+-- 59 → 60 al sellar pedido_refondeo, la clave de idempotencia del refondeo, EJEC10 R10-05;
+-- 60 → 61 al sellar verificacion_cuenta_destino, la decision del operador sobre una cuenta destino, EJEC10 P-25
+-- (EJEC10 H19, R10-41: nice-mayer corrigio a 57 sin las cuatro de entregas; unidas, 61);
+-- 61 → 62 al sellar calificacion_turno, la foto de la calificación que fija el orden de cobro al
+-- iniciar el grupo, R-GRP-21, ADR-059 (EJEC10 integración 25: nice-mayer 58 + las cuatro de entregas).
+SELECT CASE WHEN count(*) = 62
+            THEN 'OK    · R-AUD-01 las 62 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 62 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -791,7 +800,7 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-GAR-06 ck_devolucion_cuadra',          'ck_devolucion_cuadra'),
       ('R-GAR-07 uq_alerta_temprana_abierta',    'uq_alerta_temprana_abierta'),
       ('R-DES-01 uq_orden_desembolso_clave',     'uq_orden_desembolso_clave'),
-      ('R-DES-01 uq_orden_desembolso_entrega_viva','uq_orden_desembolso_entrega_viva'),
+      ('R-DES-01 uq_orden_desembolso_viva_por_entrega','uq_orden_desembolso_viva_por_entrega'),
       ('R-DES-02 tg_orden_desembolso_cuenta_verificada','tg_orden_desembolso_cuenta_verificada'),
       ('R-ORG-01 uq_solicitud_organizador_pendiente','uq_solicitud_organizador_pendiente'),
       ('R-ORG-02 ex_contrato_org_vigente',       'ex_contrato_org_vigente'),

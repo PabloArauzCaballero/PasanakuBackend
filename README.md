@@ -74,7 +74,7 @@ cache y la corrida muere a los cuatro minutos.
 
 Los servicios usan `spring.profiles.active` para decidir su configuración:
 `local` (default en `despliegue/compose/base.yml`), `test` (espejo de `dev`),
-`staging` y `production`. La entrada pública es Kong ([[ADR-059]]): recibe el
+`staging` y `production`. La entrada pública es Kong ([[ADR-060]]): recibe el
 entorno en `APORTAYA_ENTORNO` y es **fail closed** con CORS en todos los
 entornos: sin `APORTAYA_CORS_ORIGENES` (o con `*`) se niega a levantar — ver
 `despliegue/kong/inyectar.lua` (sección CORS).
@@ -190,7 +190,7 @@ python3 scripts/generar_ddl.py      # esquema SQL completo desde los .puml + el 
 ./gradlew bd:humo                   # 165 comprobaciones, sobre una base DESECHABLE
 ```
 
-El esquema son **363 tablas en un archivo cada una**, con las claves foráneas y los
+El esquema son **366 tablas en un archivo cada una**, con las claves foráneas y los
 índices en pasadas aparte —el orden que necesita la introspección de tipos— más el
 sellado de las tablas append-only y el catálogo de restricciones. Verificado sobre
 PostgreSQL 16: aplica sin errores **las veces que haga falta** —cada objeto se borra

@@ -1,0 +1,11 @@
+$ ./gradlew -q :servicios:entregas:integrationTest --tests '*CU28RecaudoVigente*'
+exit=0
+tests="7" skipped="0" failures="0" errors="0"
+testcase name="R20-01 invalido: un recaudo en otra moneda no confirma el pozo y no se emite (AP-CU28-23)"
+testcase name="R20-01 limite: con sobrante (confirmado mayor que el pozo) el periodo sigue recaudado y emite"
+testcase name="R20-01 invalido: con aportes caido no se puede confirmar el recaudo y no se emite (AP-CU28-24)"
+testcase name="R20-01 invalido: un recaudo de OTRO periodo no confirma el de la entrega (AP-CU28-24)"
+testcase name="R20-01 limite: el reintento con la misma clave tras una reversa devuelve la MISMA orden, sin duplicar"
+testcase name="R20-01 limite: un centavo de faltante segun aportes alcanza para no emitir (AP-CU28-23)"
+testcase name="R20-01 correcto: con el periodo recaudado completo segun aportes, CU-28 lo pregunta y emite la orden por el pozo"
+(doble de aportes declarado, regla 65: DoblesDelPozo.Aportes; contrato real del adaptador en AdaptadoresDelPozoTest)

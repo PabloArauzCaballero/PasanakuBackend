@@ -171,7 +171,7 @@ jobs:
           python3 -I scripts/catalogo_de_datos.py --escribir
           git diff --exit-code -- docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
 
-      # ADR-059: la config de Kong (despliegue/kong/*.yml) y la colección de humo (postman/kong/) se generan de
+      # ADR-060: la config de Kong (despliegue/kong/*.yml) y la colección de humo (postman/kong/) se generan de
       # scripts/modelo.py. Un prefijo nuevo sin regenerar dejaría a Kong sin su route; `kong config parse` valida
       # el resultado con el mismo Kong que se despliega (DB-less, sin base ni red).
       - name: 6k · generar_gateway.py — Kong al día con el modelo y parseable
@@ -179,7 +179,7 @@ jobs:
           python3 -m pip install --quiet pyyaml
           python3 -I scripts/test_generar_gateway.py
           python3 scripts/generar_gateway.py --verificar
-          for config in kong.yml kong.desplegado.yml; do
+          for config in kong.yml kong.test.yml kong.desplegado.yml; do
             docker run --rm -v "$PWD/despliegue/kong:/k:ro" -e KONG_DATABASE=off kong:3.9.1 kong config parse "/k/$config"
           done
 

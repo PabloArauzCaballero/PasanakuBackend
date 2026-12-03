@@ -187,3 +187,7 @@ Archivos completos: [evidencia/](./evidencia/).
 - Servicio dueño `identidad` — supuesto; confirmar con Pablo.
 - Título del CU: el pedido literal del lote G.
 - Todo lo marcado «PROPUESTA — requiere aprobación de Pablo» en el CU es un supuesto sin fuente, no una regla.
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+H2.S1.M3 (A medias «la CI no corrió») quedó cerrada: #541 mergeado 2026-11-26 con CI de `67569924b` ([run 45751326667](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/45751326667)) verde. El PLAN.md ya estaba 36/36.

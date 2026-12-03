@@ -158,6 +158,16 @@ public class BilleteraController extends RutasDelMercadoDeLaBilletera {
         return fondeo.listarRetirosEnRevision(limite, despuesDeFecha, despuesDeId, sesion.actual());
     }
 
+    // EJEC10 · la orden por id, para la segunda firma: quien aprueba y Auditoria (lectura auditada, 90.2.7).
+    @Override
+    @Permiso("RETIRO_APROBAR")
+    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"AUDITORIA_LEER"})
+    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRetiro> consultarRetiro(
+            UUID ordenId) {
+        // R10-11: Auditoria lee, no decide; puedeDecidir solo con RETIRO_APROBAR.
+        return fondeo.consultarRetiro(ordenId, sesion.permisos().contains("RETIRO_APROBAR"), sesion.actual());
+    }
+
     // H3.S2 (ADR-049): RETIRO_APROBAR es la primera defensa (403); la segregacion
     // solicitante != aprobador es la SEGUNDA y vive en CU11.aprobar/rechazarRevision,
     // porque la base la exige igual y las dos tienen que decir lo mismo.

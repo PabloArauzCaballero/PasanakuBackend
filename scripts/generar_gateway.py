@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Genera la configuracion declarativa de Kong (DB-less) desde el modelo y el codigo.
 
-ADR-059: la entrada publica es Kong Gateway OSS 3.9.1 en modo DB-less. Su configuracion
+ADR-060: la entrada publica es Kong Gateway OSS 3.9.1 en modo DB-less. Su configuracion
 se GENERA, no se escribe a mano, por la misma razon que el compose (ADR-025): un prefijo
 nuevo en el modelo tiene que aparecer solo en la entrada publica, y cuarenta bloques
 copiados a mano divergen en cuanto alguien toca uno.
 
-    python3 scripts/generar_gateway.py            # escribe las dos salidas
+    python3 scripts/generar_gateway.py            # escribe las tres salidas
     python3 scripts/generar_gateway.py --verificar  # falla si lo versionado esta desactualizado
 
 Lee
@@ -14,11 +14,13 @@ Lee
     servicios/*/src/main/java/**/*.java       los metodos anotados `@Publico`
     servicios/*/src/main/resources/openapi/*.yaml  el operationId de cada uno (metodo + camino)
 Escribe
-    despliegue/kong/kong.yml              maquina de desarrollo (replicas de REPLICAS_GATEWAY)
-    despliegue/kong/kong.desplegado.yml   TEST/produccion (una replica por servicio)
+    despliegue/kong/kong.yml              maquina de desarrollo (replicas de REPLICAS_GATEWAY), con simulador
+    despliegue/kong/kong.test.yml         TEST (una replica por servicio), con las rutas de la pasarela simulada
+    despliegue/kong/kong.desplegado.yml   PRODUCCION (una replica por servicio): SIN rutas del simulador;
+                                          `/qr/simulador/**` lo corta Kong con 404 (H3.S2.M6)
     postman/kong/humo-kong.postman_collection.json  humo de la entrada publica (H3.S4.M2)
 
-Lo que NO esta en estos archivos, a proposito (ADR-059 §5 y §8): la clave publica de
+Lo que NO esta en estos archivos, a proposito (ADR-060 §5 y §8): la clave publica de
 `identidad` y los origenes de CORS del entorno desplegado. Los pone la imagen al arrancar
 (despliegue/kong/inyectar.lua) desde `JWKS_URI` y `APORTAYA_CORS_ORIGENES`. Una clave en
 el repo seria la de un solo entorno y se pudriria en la primera rotacion.
@@ -38,7 +40,11 @@ from modelo import PREFIJOS, REPLICAS_GATEWAY, RUTAS_SENSIBLES
 RAIZ = Path(__file__).resolve().parent.parent
 SERVICIOS = RAIZ / "servicios"
 SALIDA_LOCAL = RAIZ / "despliegue/kong/kong.yml"
+SALIDA_TEST = RAIZ / "despliegue/kong/kong.test.yml"
 SALIDA_DESPLEGADO = RAIZ / "despliegue/kong/kong.desplegado.yml"
+# Una salida por perfil. `local` y `test` llevan la pasarela simulada; `produccion` no (H3.S2.M6).
+SALIDAS = (("local", SALIDA_LOCAL), ("test", SALIDA_TEST), ("produccion", SALIDA_DESPLEGADO))
+ENTORNOS_CON_SIMULADOR = ("local", "test")
 SALIDA_HUMO = RAIZ / "postman/kong/humo-kong.postman_collection.json"
 
 # El contrato declara `/api/v1` y el servicio sirve en la raiz. Cada route captura en
@@ -59,6 +65,18 @@ PRIORIDAD_PUBLICA = 300
 PRIORIDAD_SENSIBLE = 200
 PRIORIDAD_GENERAL = 100
 
+# H3.S2.M6 · la pasarela simulada de aportes (EJEC-18, CU-100) solo existe fuera de produccion: el
+# controlador es @Profile({"local","test"}) y su contrato dice «en cualquier otro entorno la ruta no
+# esta mapeada (404, fail-closed)». En `local` y `test` cada camino `/qr/simulador/...` de aportes.yaml
+# es su propia route (con `jwt`). En `produccion` no hay ninguna route que la reenvie: como el prefijo
+# `/qr` la alcanzaria y el router de Kong 3.9 no admite look-around para excluirla, una route sin
+# service con `request-termination` 404 y la prioridad mas alta la corta en el borde (defensa en
+# profundidad: el servicio tambien da 404).
+SIMULADOR_SERVICIO = "aportes"
+SIMULADOR_PREFIJO = "/qr/simulador"
+PRIORIDAD_SIMULADOR = 150
+PRIORIDAD_BLOQUEO = 400
+
 # ADR-050 + CA de H3.S2.M2: el request 11 en el mismo segundo recibe 429. Ventana fija
 # de 1 s. Redis compartido: cuenta igual en todas las replicas de Kong.
 LIMITE_SENSIBLE_POR_SEGUNDO = 10
@@ -67,7 +85,7 @@ LIMITE_GLOBAL_POR_SEGUNDO = 100
 # `aportaya-redis` es el container_name en local (base.yml) y en TEST (/opt/aportaya).
 REDIS = {"host": "aportaya-redis", "port": 6379, "timeout": 1000}
 
-# ADR-059 §9: balanceo y salud. round-robin, NO least-connections: en Kong 3.9.1 el balanceador
+# ADR-060 §9: balanceo y salud. round-robin, NO least-connections: en Kong 3.9.1 el balanceador
 # least-connections revienta en la fase balancer (`binaryheap.lua:119: attempt to compare nil with
 # number`) cuando una replica sale del DNS con reintentos en curso, y el cliente recibe 500
 # (REV-B2 §6.3: 5 de 8 corridas con 5xx; round-robin 0 en 5). Evidencia: H3.S3.M3.txt § Ronda 3.
@@ -102,6 +120,24 @@ SALUD = {
     },
 }
 
+# Control de seguridad de la tanda 2 (M-03 S2, antes en despliegue/nginx/aportaya.conf como
+# `map $http_x_request_id $traza_entrante`): el X-Request-Id del cliente se conserva SOLO si es un
+# UUID (8-4-4-4-12 hex) o 32 hex; cualquier otra cosa (vacia, larga, con otros caracteres, o la
+# cabecera repetida) se BORRA antes de que corra `correlation-id`, que entonces genera un UUID propio
+# y lo manda al upstream y a la respuesta (echo_downstream). Un valor arbitrario del cliente no puede
+# llegar a un UUID.fromString del servicio ni volver reflejado como trazaId.
+# `pre-function` (OSS, PRIORITY 1000000) corre antes que `correlation-id` (PRIORITY 100001) en la
+# fase access; el sandbox por defecto (`untrusted_lua = sandbox`) expone `kong` y `string`
+# (kong/plugins/pre-function/_handler.lua y kong/tools/kong-lua-sandbox.lua del tag 3.9.1).
+HEX = "%x"
+VALIDAR_X_REQUEST_ID = (
+    'local v = kong.request.get_headers()["x-request-id"]\n'
+    "if v == nil then return end\n"
+    'if type(v) == "string" and ((#v == 36 and v:match("^' + HEX * 8 + "%-" + HEX * 4 + "%-" + HEX * 4
+    + "%-" + HEX * 4 + "%-" + HEX * 12 + '$")) or (#v == 32 and v:match("^' + HEX * 32 + '$"))) then return end\n'
+    'kong.service.request.clear_header("X-Request-Id")'
+)
+
 CORS_LOCAL = ["http://localhost:4200"]
 
 
@@ -113,7 +149,7 @@ def origen_cors(origen: str) -> str:
 CORS_METODOS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 CORS_CABECERAS = ["Authorization", "Content-Type", "X-Request-Id"]
 
-CABECERA = """# GENERADO por scripts/generar_gateway.py — no editar a mano (ADR-059).
+CABECERA = """# GENERADO por scripts/generar_gateway.py — no editar a mano (ADR-060).
 #
 # Kong Gateway OSS 3.9.1, DB-less. Un service + upstream por servicio de
 # scripts/modelo.py -> PREFIJOS, una route por prefijo real, una route por cada
@@ -181,6 +217,18 @@ def _regex_exacto(camino: str) -> str:
     return f"~{PREFIJO_PUBLICO}(?<camino>{cuerpo})$"
 
 
+def caminos_del_simulador() -> list[str]:
+    """Los caminos `/qr/simulador/...` del contrato de aportes (la fuente es aportes.yaml, no una lista)."""
+    caminos = set()
+    for contrato in sorted((SERVICIOS / anfitrion(SIMULADOR_SERVICIO)).glob("src/main/resources/openapi/*.yaml")):
+        for camino in (yaml.safe_load(contrato.read_text(encoding="utf-8")).get("paths") or {}):
+            if camino == SIMULADOR_PREFIJO or camino.startswith(SIMULADOR_PREFIJO + "/"):
+                caminos.add(camino)
+    if not caminos:
+        raise SystemExit(f"aportes.yaml no declara ningun camino bajo {SIMULADOR_PREFIJO}: revisar H3.S2.M6")
+    return sorted(caminos)
+
+
 def _bajo_sensible(servicio: str, camino: str) -> bool:
     return any(camino == s or camino.startswith(s + "/") for s in RUTAS_SENSIBLES.get(servicio, []))
 
@@ -217,7 +265,22 @@ def _slug(texto: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", texto.lower()).strip("-")
 
 
+def _bloqueo_del_simulador() -> dict:
+    """Produccion: `/api/v1/qr/simulador/**` no llega a ningun servicio (H3.S2.M6)."""
+    return {
+        "name": "gateway--simulador-fuera-de-produccion",
+        "paths": [_regex_prefijo(SIMULADOR_PREFIJO)],
+        "regex_priority": PRIORIDAD_BLOQUEO,
+        "plugins": [{
+            "name": "request-termination",
+            "config": {"status_code": 404, "content_type": "application/json", "body": '{"message":"no Route matched with those values"}'},
+        }],
+    }
+
+
 def configuracion(entorno: str) -> dict:
+    if entorno not in dict(SALIDAS):
+        raise ValueError(f"entorno desconocido: {entorno}")
     publicas = operaciones_publicas()
     services, upstreams = [], []
 
@@ -259,6 +322,16 @@ def configuracion(entorno: str) -> dict:
                 "regex_priority": PRIORIDAD_PUBLICA,
                 "plugins": [_limite_sensible()] if _bajo_sensible(servicio, camino) else [],
             })
+        if servicio == SIMULADOR_SERVICIO and entorno in ENTORNOS_CON_SIMULADOR:
+            for camino in caminos_del_simulador():
+                routes.append({
+                    "name": f"{host}--simulador--{_slug(camino)}",
+                    "paths": [_regex_exacto(camino)],
+                    "strip_path": False,
+                    "preserve_host": False,
+                    "regex_priority": PRIORIDAD_SIMULADOR,
+                    "plugins": [_jwt()] + ([_limite_sensible()] if _bajo_sensible(servicio, camino) else []),
+                })
 
         services.append({
             "name": host,
@@ -282,8 +355,8 @@ def configuracion(entorno: str) -> dict:
         "_transform": True,
         "services": services,
         "upstreams": upstreams,
-        "routes": [{
-            # ADR-059 §10: la sonda de conectividad de las apps. No toca ningun servicio.
+        "routes": [*([] if entorno in ENTORNOS_CON_SIMULADOR else [_bloqueo_del_simulador()]), {
+            # ADR-060 §10: la sonda de conectividad de las apps. No toca ningun servicio.
             "name": "gateway--version",
             # Con `camino` como toda route: el request-transformer global corre antes que
             # request-termination y sin captura reescribe el URI a "" (500, probado).
@@ -302,6 +375,7 @@ def configuracion(entorno: str) -> dict:
         "consumers": [{"username": "aportaya-identidad"}],
         "plugins": [
             {"name": "request-transformer", "config": {"replace": {"uri": "$(uri_captures.camino)"}}},
+            {"name": "pre-function", "config": {"access": [VALIDAR_X_REQUEST_ID]}},
             {"name": "correlation-id", "config": {"header_name": "X-Request-Id", "generator": "uuid", "echo_downstream": True}},
             {
                 "name": "cors",
@@ -349,6 +423,8 @@ def configuracion(entorno: str) -> dict:
 # lo dicen. El limite por tasa no va aca: depende del reloj y ya tiene su prueba (H3.S2.M2).
 UUID_DE_PRUEBA = "00000000-0000-4000-8000-000000000000"
 ID_CLIENTE = "0b1c2d3e-0000-4000-8000-00000000beef"
+ID_CLIENTE_HEX = "0b1c2d3e00004000800000000000beef"
+ID_CLIENTE_INVALIDO = "<script>alert(1)</script>"
 
 
 def _peticion(nombre, metodo, camino, pruebas, cabeceras=(), cuerpo=None):
@@ -410,6 +486,13 @@ def coleccion_de_humo() -> dict:
         _peticion("X-Request-Id del cliente se devuelve igual", "GET", f"{PREFIJO_PUBLICO}/version",
                   [f"pm.test('eco', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.eql('{ID_CLIENTE}'));"],
                   cabeceras=[("X-Request-Id", ID_CLIENTE)]),
+        _peticion("X-Request-Id de 32 hex del cliente se devuelve igual", "GET", f"{PREFIJO_PUBLICO}/version",
+                  [f"pm.test('eco', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.eql('{ID_CLIENTE_HEX}'));"],
+                  cabeceras=[("X-Request-Id", ID_CLIENTE_HEX)]),
+        _peticion("X-Request-Id arbitrario del cliente se reemplaza por un UUID de Kong", "GET", f"{PREFIJO_PUBLICO}/version",
+                  ["pm.test('no se refleja', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.not.include('script'));",
+                   "pm.test('UUID propio', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/));"],
+                  cabeceras=[("X-Request-Id", ID_CLIENTE_INVALIDO)]),
         _peticion("fuera de /api/v1 (actuator) -> 404", "GET", "/actuator/health",
                   ["pm.test('404', () => pm.response.to.have.status(404));"]),
         _peticion("ruta inexistente bajo un prefijo parecido -> 404", "GET", f"{PREFIJO_PUBLICO}/aportesX",
@@ -425,7 +508,7 @@ def coleccion_de_humo() -> dict:
     return {
         "info": {
             "name": "Kong · humo de la entrada publica (GENERADO por scripts/generar_gateway.py)",
-            "description": "ADR-059 / H3.S4.M2. No editar a mano. Variables: base_url, origen_permitido, token (opcional).",
+            "description": "ADR-060 / H3.S4.M2. No editar a mano. Variables: base_url, origen_permitido, token (opcional).",
             "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
         },
         "variable": [
@@ -457,7 +540,7 @@ def main() -> None:
     opciones = argumentos.parse_args()
 
     desactualizados = []
-    for salida, entorno in ((SALIDA_LOCAL, "local"), (SALIDA_DESPLEGADO, "desplegado")):
+    for entorno, salida in SALIDAS:
         texto = emitir(entorno)
         if opciones.verificar:
             if not salida.exists() or salida.read_text(encoding="utf-8") != texto:

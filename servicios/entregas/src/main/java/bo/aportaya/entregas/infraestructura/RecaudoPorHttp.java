@@ -29,6 +29,9 @@ import org.springframework.web.client.RestClient;
 @Component
 public class RecaudoPorHttp implements RecaudoDelPozo {
 
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON =
+            new com.fasterxml.jackson.databind.ObjectMapper();
+
     private final ClienteConCircuito cliente;
     private final CredencialDeServicio servicio;
 
@@ -65,8 +68,26 @@ public class RecaudoPorHttp implements RecaudoDelPozo {
                             .retrieve()
                             .body(Respuesta.class)))
                     .map(Respuesta::aRecaudo);
+        } catch (org.springframework.web.client.RestClientResponseException respondio) {
+            // B1 (EJEC10): un 422 AP-CU21-05 es una RESPUESTA de aportes («el periodo no tiene obligaciones»), no una
+            // caida: decir «aportes no respondio» invitaba a reintentar algo que no cambia. Cualquier otro 4xx o 5xx
+            // sigue siendo vacio (denegar por omision).
+            if (respondio.getStatusCode().value() == 422 && esSinObligaciones(respondio.getResponseBodyAsString())) {
+                throw new RecaudoDelPozo.PeriodoSinObligaciones(periodoId);
+            }
+            return Optional.empty();
         } catch (RuntimeException noSePudo) {
             return Optional.empty();
+        }
+    }
+
+    /** El cuerpo de error del contrato de aportes ({@code Error}): solo se mira el codigo. */
+    private static boolean esSinObligaciones(String cuerpo) {
+        try {
+            var arbol = JSON.readTree(cuerpo);
+            return arbol != null && "AP-CU21-05".equals(arbol.path("codigo").asText());
+        } catch (java.io.IOException | RuntimeException ilegible) {
+            return false;
         }
     }
 

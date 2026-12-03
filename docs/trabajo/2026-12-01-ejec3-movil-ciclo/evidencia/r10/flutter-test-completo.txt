@@ -1,0 +1,13 @@
+$ flutter test   (apps/movil, rama claude/mvp-ejec3y-cierre @ 8104a92da, Flutter 3.44.8 Linux)
+líneas totales: 3870 (recortado: primeras 5 y últimas 5)
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+...
+07:07 +3068 ~1: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento inválido: AP-CU69-13 dice que no hay nada que firmar, sin texto aj
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-13 traza=t-13
+07:07 +3069 ~1: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento sin nada que firmar el botón queda apagado
+07:08 +3070 ~1: All tests passed!
+rc=0

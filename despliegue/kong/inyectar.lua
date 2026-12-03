@@ -1,4 +1,4 @@
--- Completa la configuracion declarativa de Kong con lo que NO se versiona (ADR-059 §5 y §8):
+-- Completa la configuracion declarativa de Kong con lo que NO se versiona (ADR-060 §5 y §8):
 --   * la clave publica de `identidad` (JWKS_URI) como jwt_secrets del consumer `aportaya-identidad`;
 --   * los origenes de CORS del entorno desplegado (APORTAYA_CORS_ORIGENES).
 --

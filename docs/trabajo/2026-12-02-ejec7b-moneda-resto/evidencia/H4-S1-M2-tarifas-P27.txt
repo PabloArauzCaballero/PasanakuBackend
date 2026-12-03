@@ -1,0 +1,59 @@
+# H4.S1.M2 · tarifas CU-35 · P-27: una liquidacion por moneda · 2026-12-02 · datos sinteticos (periodos 22xx), sin datos de personas
+# Postgres: Testcontainers (postgres:16, dockerd local) + base en 5433 para generateJooq (aplicar.sql exit 0)
+
+## ROJO (codigo previo: el mes con dos monedas falla cerrado AP-CU35-06)
+$ ./gradlew :servicios:tarifas:integrationTest --tests '*CU35MonedaTest*' --rerun-tasks --no-parallel
+CU35MonedaTest > Dado un mes con devengos, cobros y costos en BOB y en USD · Cuando contabilidad cierra el mes en cada moneda · Entonces quedan dos liquidaciones, cada una con los importes solo de su moneda y cuadrada contra el saldo del mayor en esa moneda FAILED
+CU35MonedaTest > Dado un mes con BOB y USD · Cuando se cierra la liquidación en BOB con un saldo del mayor que suma las dos monedas · Entonces el cierre se rechaza con AP-CU35-03 porque cada moneda cuadra contra su propio saldo FAILED
+    expected: "AP-CU35-03"
+     but was: "AP-CU35-06"
+CU35MonedaTest > Dado un mes con devengos en BOB y un costo de proveedor en USD de cero · Cuando se cierra cada moneda · Entonces la liquidación en USD queda en cero y la de BOB no se ve afectada FAILED
+CU35MonedaTest > Dado un mes con dos monedas ya liquidado por moneda · Cuando se reintenta el cierre de cada moneda · Entonces se devuelve la misma liquidación de esa moneda, sin escribir otra fila ni otro evento FAILED
+CU35MonedaTest > Dado un mes con dos monedas · Cuando se pide el cierre sin decir la moneda · Entonces se rechaza con AP-CU35-06 informando el periodo y las monedas, sin escribir nada, y el mismo pedido con la moneda lo cierra FAILED
+    Expecting throwable message:
+16 tests completed, 5 failed
+> Task :servicios:tarifas:integrationTest FAILED
+BUILD FAILED in 4m 16s
+
+## FIX: LiquidacionRepositorio.consolidar(dsl, periodo, moneda) filtra devengos, cargos y costos por la moneda (una sentencia, R7-25 intacto; la lista de monedas del mes sigue completa); delPeriodo(dsl, periodo, moneda): clave (periodo, moneda), una fila con moneda NULL = mes entero cerrado
+## CU35CerrarLiquidacion: moneda no ISO del catalogo -> 400 AP-VAL-01; sin moneda y >1 moneda -> 422 AP-CU35-06 {periodo, monedas} sin escribir; moneda fuera de las del mes -> 400 AP-VAL-01; luego idempotencia (periodo, moneda), 01, 02, cuadre por moneda (AP-CU35-03), escritura y evento con moneda
+## Hallazgo durante el verde: CU35Test.concurrencia (insertaba un duplicado con moneda NULL) paso a ENTRAR con la clave nueva:
+##   (NULL, p) y (BOB, p) son claves distintas para NULLS NOT DISTINCT -> un 'mes vacio cerrado' podia convivir con una liquidacion BOB.
+##   Rojo literal: Expecting actual: "" to contain: "uq_liquidacion_ingresos_periodo"  (29 tests completed, 1 failed)
+##   Fix: EXCLUDE USING gist (periodo WITH =, (moneda IS NULL) WITH <>) = ex_liquidacion_ingresos_mes_vacio (Restricciones.md, btree_gist ya instalado).
+##   El test se reescribe contra la clave nueva y comprueba LAS DOS rutas: mismo (periodo,BOB) -> uq; NULL junto a BOB -> ex.
+
+## Esquema tras la exclusion: generar_ddl x2 sha igual (d0e724a8...), aplicar.sql x2 sobre la base de 5433: exit 0, 0 ERROR
+## psql (BEGIN..ROLLBACK):
+psql:/tmp/ex.sql:8: ERROR:  conflicting key value violates exclusion constraint "ex_liquidacion_ingresos_mes_vacio"
+DETAIL:  Key (periodo, (moneda IS NULL))=(2299-01, t) conflicts with existing key (periodo, (moneda IS NULL))=(2299-01, f).
+psql:/tmp/ex.sql:12: ERROR:  conflicting key value violates exclusion constraint "ex_liquidacion_ingresos_mes_vacio"
+DETAIL:  Key (periodo, (moneda IS NULL))=(2299-02, f) conflicts with existing key (periodo, (moneda IS NULL))=(2299-02, t).
+ 2299-01 | BOB
+ 2299-01 | USD
+ 2299-02 | 
+
+## VERDE
+$ ./gradlew :servicios:tarifas:integrationTest --tests '*CU35*' --rerun-tasks --no-parallel
+BUILD SUCCESSFUL in 37s
+CU35CarreraDeMonedaTest 1/0 · CU35MonedaTest 16/0 · CU35RechazosTest 3/0 · CU35Test 9/0 (tests/failures)
+
+## Asientos/liquidaciones de un mes con DOS monedas (stdout del test dosMonedasDosLiquidaciones, periodo sintetico 2200-04):
+  BOB: cobrado 36.00 (2 x 18.00 BOB) - costo 0.40 BOB = neto 35.60 BOB; cuadra contra saldo del mayor 36.00 BOB
+  USD: cobrado 18.00 (1 x 18.00 USD) - costo 0.25 USD = neto 17.75 USD; cuadra contra saldo del mayor 18.00 USD
+  1 evento tarifas.liquidacion_cerrada por moneda (payload.moneda=BOB / USD). Ningun total suma BOB con USD.
+  Cuadre por moneda: cerrar BOB con saldo 54.00 (BOB+USD) -> AP-CU35-03 (cadaMonedaCuadraContraSuSaldo).
+
+## Mutantes (--tests '*CU35MonedaTest*', revertidos con copia; diff final = solo el fix)
+M1 costo de proveedores sin filtro de moneda: 16 tests completed, 1 failed
+M2 idempotencia solo por periodo:            16 tests completed, 3 failed
+
+## Regresion tarifas
+$ ./gradlew :servicios:tarifas:test :servicios:tarifas:webTest :servicios:tarifas:integrationTest --rerun-tasks --no-parallel --continue
+BUILD SUCCESSFUL in 1m 25s
+test 23/0 · webTest 66/0 · integrationTest 153/0 (skipped 0)  [antes: 23 + 63 + 146]
+
+## Verificadores: verificar_criterios=0 verificar_boveda=0 verificar_seguridad=0 verificar_contratos_limites=0 verificar_pruebas_web=0 verificar_narrativas=0
+## Derivados regenerados (solo descripciones del contrato 1.2.0): catalogo-operaciones.json (auditoria y apps/backoffice, generado), catalogo-de-datos.md/.json; postman sin cambios
+
+## No cubierto: llegada tardia de importes a un mes ya cerrado (preexistente); cierre concurrente de la MISMA (periodo, moneda) -> la base lo rechaza (uq), pero la respuesta HTTP de esa carrera no se ejercito

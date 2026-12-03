@@ -1,4 +1,4 @@
-# Replicas extra que Kong balancea en la maquina de desarrollo (ADR-059 §9, H3.S3).
+# Replicas extra que Kong balancea en la maquina de desarrollo (ADR-060 §9, H3.S3).
 # Tienen que coincidir con scripts/modelo.py -> REPLICAS_GATEWAY: la replica N de `svc` es el
 # servicio `svc-N` y Kong la ve como target `svc-N:8080` del upstream `svc.upstream`.
 #

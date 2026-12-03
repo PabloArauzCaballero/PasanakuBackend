@@ -33,6 +33,32 @@ export const textosRetiros = {
   confirmadaRechazada: 'Registrado: la orden quedó rechazada y el saldo retenido se libera.',
   aprobadaPor: 'Resuelta por',
   otra: 'Resolver otra orden',
+  /** B-59 · step-up v2: la firma se confirma con el código del segundo factor, atada a esta orden y a su monto. */
+  stepUp: {
+    etiqueta: 'Código de 6 dígitos de tu aplicación de autenticación',
+    ayuda: 'Tu firma queda atada a esta orden y a su monto: el código sirve una sola vez y solo para esta decisión.',
+    requerido: 'Escribí el código de 6 dígitos de tu aplicación de autenticación.',
+    falta: 'Esta decisión necesita tu segundo factor. Escribí el código de tu aplicación de autenticación.',
+    invalida: 'El código no sirve para esta decisión: venció, ya se usó o era de otra orden o monto. Escribí uno nuevo.',
+    sinSesionDeOperador: 'Esta decisión solo la puede firmar una sesión de operador del backoffice. Volvé a ingresar con tu usuario interno.',
+    ataduraLocal: 'No pudimos armar la confirmación con los datos de la orden. Volvé a buscarla; si sigue, avisá a soporte.',
+  },
+  /** UX-P-01 · el detalle sale del servidor y se confirma con su monto antes de registrar. */
+  detalle: {
+    cargando: 'Buscando la orden en la bandeja de revisión…',
+    noEsta: 'Esta orden no está esperando una segunda firma: ya se resolvió, no existe o no la necesita. No hay nada que decidir.',
+    sinUbicar: 'No pudimos ubicar esta orden en las primeras 1000 de la bandeja de revisión. No sabemos si sigue esperando: no la decidas a ciegas. Volvé a buscarla o abrila desde la bandeja.',
+    error: 'No pudimos traer la orden para mostrarte qué estás decidiendo. Probá de nuevo; sin verla, no se decide.',
+    reintentar: 'Volver a buscar la orden',
+    solicitadaPor: 'Pedido por',
+    billetera: 'Billetera de origen',
+    sinCuentaDestino: 'La bandeja no publica la cuenta bancaria de destino ni su titular: revisalos en el expediente de la persona antes de autorizar.',
+    confirmarAutorizar: 'Autorizar este retiro',
+    confirmarRechazar: 'Rechazar este retiro',
+    textoAutorizar: 'Se autoriza el pago neto de {neto} y la orden va al proveedor de pagos. No se puede deshacer desde acá.',
+    textoRechazar: 'Se rechaza el retiro de {neto} y el saldo retenido se libera. No se puede deshacer desde acá.',
+    cancelar: 'Volver sin decidir',
+  },
   bandeja: {
     titulo: 'Retiros en revisión',
     proposito: 'Los retiros que superan el umbral esperan una segunda firma. Van del más antiguo al más nuevo; quien pidió un retiro no lo decide.',

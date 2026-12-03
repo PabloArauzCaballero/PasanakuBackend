@@ -4,7 +4,7 @@
 #
 #   docker compose -f despliegue/compose/base.yml --profile base up -d --wait
 #
-# Ningun servicio publica puerto. La unica entrada publica es Kong (servicio `gateway`, ADR-059).
+# Ningun servicio publica puerto. La unica entrada publica es Kong (servicio `gateway`, ADR-060).
 name: aportaya
 
 networks:
@@ -46,7 +46,7 @@ services:
     # propio (no de este repo) en 5433: no se toca el contenedor ajeno, se cambia
     # el puerto publicado del lado de aportaya-postgres. Default sin cambios: 5433.
     # Los que no publican puerto son los servicios de aplicacion: la unica entrada
-    # publica sigue siendo el gateway (Kong, ADR-059).
+    # publica sigue siendo el gateway (Kong, ADR-060).
     ports:
       - "127.0.0.1:${APORTAYA_PG_PORT:-5433}:5432"
     volumes:
@@ -225,7 +225,7 @@ services:
       retries: 12
 
   # El gateway va en `base` y no en un perfil aparte por una razon practica: un carril que
-  # prueba su servicio a traves de la entrada publica lo necesita. ADR-059: es Kong Gateway OSS
+  # prueba su servicio a traves de la entrada publica lo necesita. ADR-060: es Kong Gateway OSS
   # 3.9.1 DB-less (reemplaza a Spring Cloud Gateway y al NGINX de borde, AMB-3). Se sigue llamando
   # `gateway` y sirve en 8080 dentro de la red: los fronts y las apps no cambian. Sin logica de
   # negocio ni base: la config la genera scripts/generar_gateway.py.
@@ -239,7 +239,7 @@ services:
     profiles: [base, dinero, todo]
     networks: [interna]
     init: true                # reapea el bucle de sincronizacion del JWKS (arrancar.sh)
-    stop_signal: SIGQUIT      # apagado graceful de NGINX/Kong (ADR-059 A-16)
+    stop_signal: SIGQUIT      # apagado graceful de NGINX/Kong (ADR-060 A-16)
     read_only: true
     tmpfs:
       - /tmp

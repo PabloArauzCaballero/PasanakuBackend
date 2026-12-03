@@ -1,4 +1,4 @@
-# GENERADO por scripts/generar_gateway.py — no editar a mano (ADR-059).
+# GENERADO por scripts/generar_gateway.py — no editar a mano (ADR-060).
 #
 # Kong Gateway OSS 3.9.1, DB-less. Un service + upstream por servicio de
 # scripts/modelo.py -> PREFIJOS, una route por prefijo real, una route por cada
@@ -1489,6 +1489,16 @@ upstreams:
   - target: transparencia:8080
     weight: 100
 routes:
+- name: gateway--simulador-fuera-de-produccion
+  paths:
+  - ~/api/v1(?<camino>/qr/simulador(?:/.*)?)$
+  regex_priority: 400
+  plugins:
+  - name: request-termination
+    config:
+      status_code: 404
+      content_type: application/json
+      body: '{"message":"no Route matched with those values"}'
 - name: gateway--version
   paths:
   - ~/api/v1(?<camino>/version)$
@@ -1508,6 +1518,17 @@ plugins:
   config:
     replace:
       uri: $(uri_captures.camino)
+- name: pre-function
+  config:
+    access:
+    - 'local v = kong.request.get_headers()["x-request-id"]
+
+      if v == nil then return end
+
+      if type(v) == "string" and ((#v == 36 and v:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$")) or (#v == 32 and v:match("^%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x$")))
+      then return end
+
+      kong.service.request.clear_header("X-Request-Id")'
 - name: correlation-id
   config:
     header_name: X-Request-Id

@@ -90,7 +90,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
                 solicitudes,
                 emisor,
                 bitacora,
-                new ReglasDeGobierno((actor, evidencia) -> true, datos),
+                new ReglasDeGobierno((actor, evidencia, acto, recurso) -> true, datos),
                 Reloj.delSistema(),
                 Duration.ofHours(24),
                 Duration.ofDays(7),
@@ -226,7 +226,8 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
     }
 
     protected String correoDe(UUID operador) {
-        return dsl.fetchOne("SELECT correo FROM identidad.usuario WHERE id = ?", operador)
+        return TransaccionesDePrueba.comoDueno(dsl)
+                .fetchOne("SELECT correo FROM identidad.usuario WHERE id = ?", operador)
                 .get(0, String.class);
     }
 

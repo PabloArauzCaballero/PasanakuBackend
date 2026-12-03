@@ -1,0 +1,5 @@
+$ psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # 1a aplicacion, postgres:16 descartable (contenedor ejec14-pg)
+exit=0
+$ psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # 2a aplicacion sobre la misma base
+exit=0
+(ambas salidas: solo NOTICE de DROP ... IF EXISTS; 0 lineas ERROR fuera de NOTICE)

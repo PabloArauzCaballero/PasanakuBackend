@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  *   <li>CVE-2026-47884 (GHSA-pc63-qcmh-9cmg): {@code XsltView} con un mapeo {@code /**} que renderiza vistas.
  *   <li>CVE-2026-47892 (GHSA-9qf2-26p9-2q2q): endpoints funcionales de WebFlux desplegados bajo
  *       {@code DispatcherServlet}. Los servicios servlet no los declaran (barrido de abajo). El gateway Spring que
- *       los usaba se retiro con ADR-059 (Kong, sin modulo Gradle): su barrido {@code gatewaySinServlet} se fue con el.
+ *       los usaba se retiro con ADR-060 (Kong, sin modulo Gradle): su barrido {@code gatewaySinServlet} se fue con el.
  * </ul>
  *
  * <p>Se borra junto con la excepcion de {@code .github/osv-scanner.toml} al migrar a Spring Boot 4.

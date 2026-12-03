@@ -7,6 +7,7 @@ import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDelPeriodo;
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDiario;
 import bo.aportaya.aportes.aplicacion.GenerarObligacionesDelPeriodo;
 import bo.aportaya.aportes.web.generado.modelo.CalendarioDeObligaciones;
+import bo.aportaya.aportes.web.generado.modelo.CuotasDelPeriodo;
 import bo.aportaya.aportes.web.generado.modelo.DiaSalteadoDelCalendario;
 import bo.aportaya.aportes.web.generado.modelo.EstadoDelParticipante;
 import bo.aportaya.aportes.web.generado.modelo.LineaDelCalendario;
@@ -34,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
  * {@code INSERT} abierta para el segundo intento.
  */
 @RestController
-public class AportesController extends RutasDelCobroDeAportes {
+public class AportesController extends RutasDeObligacionesDelParticipante {
 
     private final ConsultarEstadoDelParticipante estados;
     private final ConsultarRecaudoDelPeriodo recaudos;
@@ -42,6 +43,10 @@ public class AportesController extends RutasDelCobroDeAportes {
     private final SesionDeLaPeticion sesion;
     private final ConsultarRecaudoDiario recaudosDiarios;
     private final ConsultarPrimeraCuota primeraCuota;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<bo.aportaya.aportes.aplicacion.ConsultarCuotasDelPeriodo>
+            cuotasDelPeriodo;
 
     public AportesController(
             CU21CobrarAporte cu21,
@@ -52,8 +57,12 @@ public class AportesController extends RutasDelCobroDeAportes {
             bo.aportaya.aportes.aplicacion.HechosDeGrupos grupos,
             ConsultarRecaudoDiario recaudosDiarios,
             ConsultarPrimeraCuota primeraCuota,
-            bo.aportaya.aportes.aplicacion.CU21PagarConSaldo conSaldo) {
-        super(cu21, sesion, grupos, conSaldo);
+            bo.aportaya.aportes.aplicacion.CU21PagarConSaldo conSaldo,
+            // B-39: por proveedor, para que las pruebas web que no tocan estas rutas no tengan que mockearlo.
+            org.springframework.beans.factory.ObjectProvider<
+                            bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante>
+                    obligacionesDelParticipante) {
+        super(cu21, sesion, grupos, conSaldo, obligacionesDelParticipante);
         this.recaudosDiarios = recaudosDiarios;
         this.primeraCuota = primeraCuota;
         this.estados = estados;
@@ -123,6 +132,15 @@ public class AportesController extends RutasDelCobroDeAportes {
         respuesta.setCuposPagados(estado.cuposPagados());
         respuesta.setCuposPendientes(estado.cuposPendientes());
         return ResponseEntity.ok(respuesta);
+    }
+
+    /** B-15 / R8-18: cuantas cuotas tiene un periodo; lo pregunta la reconciliacion de {@code grupos} con su identidad. */
+    @Override
+    @Permiso("SERVICIO_GRUPOS")
+    public ResponseEntity<CuotasDelPeriodo> consultarCuotasDelPeriodo(UUID periodoId) {
+        Traza.marcarCasoDeUso("CU-21", periodoId.toString());
+        int generadas = cuotasDelPeriodo.getObject().generadas(periodoId, sesion.actual());
+        return ResponseEntity.ok(new CuotasDelPeriodo().periodoId(periodoId).generadas(generadas));
     }
 
     /**

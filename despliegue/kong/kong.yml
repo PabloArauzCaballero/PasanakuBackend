@@ -1,4 +1,4 @@
-# GENERADO por scripts/generar_gateway.py — no editar a mano (ADR-059).
+# GENERADO por scripts/generar_gateway.py — no editar a mano (ADR-060).
 #
 # Kong Gateway OSS 3.9.1, DB-less. Un service + upstream por servicio de
 # scripts/modelo.py -> PREFIJOS, una route por prefijo real, una route por cada
@@ -93,6 +93,91 @@ services:
     strip_path: false
     preserve_host: false
     regex_priority: 300
+  - name: aportes--simulador--qr-simulador-avisos-de-pago
+    paths:
+    - ~/api/v1(?<camino>/qr/simulador/avisos\-de\-pago)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 150
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: aportes--simulador--qr-simulador-grupos-grupoid-avisos-de-pago
+    paths:
+    - ~/api/v1(?<camino>/qr/simulador/grupos/[^/]+/avisos\-de\-pago)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 150
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: aportes--simulador--qr-simulador-grupos-grupoid-pagos
+    paths:
+    - ~/api/v1(?<camino>/qr/simulador/grupos/[^/]+/pagos)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 150
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: aportes--simulador--qr-simulador-pagos-pagoid
+    paths:
+    - ~/api/v1(?<camino>/qr/simulador/pagos/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 150
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: aportes--simulador--qr-simulador-pagos-pagoid-aviso
+    paths:
+    - ~/api/v1(?<camino>/qr/simulador/pagos/[^/]+/aviso)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 150
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
 - name: auditoria
   protocol: http
   host: auditoria.upstream
@@ -1510,6 +1595,17 @@ plugins:
   config:
     replace:
       uri: $(uri_captures.camino)
+- name: pre-function
+  config:
+    access:
+    - 'local v = kong.request.get_headers()["x-request-id"]
+
+      if v == nil then return end
+
+      if type(v) == "string" and ((#v == 36 and v:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$")) or (#v == 32 and v:match("^%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x$")))
+      then return end
+
+      kong.service.request.clear_header("X-Request-Id")'
 - name: correlation-id
   config:
     header_name: X-Request-Id

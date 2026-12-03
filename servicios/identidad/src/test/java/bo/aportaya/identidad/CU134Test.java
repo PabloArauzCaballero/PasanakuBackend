@@ -75,14 +75,15 @@ class CU134Test extends EscenarioDeCU134 {
     void criterio3() {
         UUID operador = persona();
         UUID participante = persona();
-        // R-SEG-12: sin evidencia de step-up no se lee el dato completo de un tercero.
-        assertThatThrownBy(() -> consulta.revelar(
+        // R-SEG-12: sin evidencia de step-up no se lee el dato completo de un tercero. Dentro de la transaccion, como
+        // en produccion (revelar es @Transactional): el consumo de la evidencia fija el contexto de la sesion (B-04).
+        assertThatThrownBy(() -> transaccion.execute(e -> consulta.revelar(
                         participante,
                         "TELEFONO",
                         "Verificar titularidad por llamada",
                         "sin-evidencia",
                         "10.0.0.1",
-                        como(operador)))
+                        como(operador))))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU134-03"));

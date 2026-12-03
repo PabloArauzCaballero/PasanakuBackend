@@ -1,0 +1,43 @@
+# H5.S1 — merge de nice-mayer y choque con EJEC-11 (2026-12-02, nube)
+$ git merge --no-ff origin/claude/nice-mayer-29szbv   # nice-mayer @ 8a1a6ba4f
+CONFLICT (content): Merge conflict in servicios/garantia/src/main/resources/openapi/garantia.yaml   (unico)
+Resolucion: info.version 1.5.0 (EJEC-7) vs 1.3.1 (nice-mayer P-12) -> 1.5.1 + changelog; resto auto-merge.
+Derivados: generar_postman.py exit 0, generar_catalogo_operaciones.py exit 0, git diff (sin diferencia).
+$ git log -1 --format='%h padres=%p' ; git grep '^<<<<<<< ' (sin salida)
+ccd726fc9 padres=c7a8f408a 8a1a6ba4f
+$ git diff --quiet origin/claude/nice-mayer-29szbv HEAD -- docs/trabajo/2026-12-01-mvp-ciclo-central && echo identico
+identico
+
+$ git merge-tree --write-tree --name-only HEAD origin/claude/mvp-ejec11-orden-por-calificacion | grep CONFLICT
+CONFLICT (content): Merge conflict in docs/Seguridad.md
+CONFLICT (content): Merge conflict in planes/00 Plan maestro.md
+CONFLICT (content): Merge conflict in planes/05 Fases 12 a 16 · Plataforma, reputación y cumplimiento.md
+CONFLICT (content): Merge conflict in planes/06 Fase 17 · Endurecimiento, E2E y despliegue.md
+CONFLICT (content): Merge conflict in scripts/metadata_enriquecida.json
+CONFLICT (content): Merge conflict in servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69IniciarGrupo.java
+CONFLICT (content): Merge conflict in servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/ReputacionRepositorio.java
+$ git merge-tree --write-tree --name-only origin/claude/nice-mayer-29szbv origin/claude/mvp-ejec11-orden-por-calificacion | grep CONFLICT   # mismos 7: heredados de nice-mayer vs EJEC-11
+CONFLICT (content): Merge conflict in docs/Seguridad.md
+CONFLICT (content): Merge conflict in planes/00 Plan maestro.md
+CONFLICT (content): Merge conflict in planes/05 Fases 12 a 16 · Plataforma, reputación y cumplimiento.md
+CONFLICT (content): Merge conflict in planes/06 Fase 17 · Endurecimiento, E2E y despliegue.md
+CONFLICT (content): Merge conflict in scripts/metadata_enriquecida.json
+CONFLICT (content): Merge conflict in servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69IniciarGrupo.java
+CONFLICT (content): Merge conflict in servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/ReputacionRepositorio.java
+
+Archivos que esta rama cambia respecto de nice-mayer Y que EJEC-11 tambien cambia (todos mergean limpio salvo
+metadata_enriquecida.json, cuyo unico hunk en conflicto es el contador derivado columnas_explicadas, ya en
+conflicto entre nice-mayer y EJEC-11; se resuelve regenerando con scripts del catalogo):
+apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+docs/Restricciones.md
+docs/catalogo-de-datos.md
+scripts/metadata_enriquecida.json
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+sql/15_infra/nulabilidad.sql
+sql/40_reglas/restricciones.sql
+sql/60_semillas/24-metadata-comentarios.sql
+
+Conclusion: 0 conflictos introducidos por esta rama. Ningun archivo de servicios/grupos tocado:
+$ git diff --name-only origin/claude/nice-mayer-29szbv HEAD -- servicios/grupos | wc -l
+0
