@@ -1,0 +1,36 @@
+# H6.S2 · REV1-R2-04 · CU-25 presentarDescargo concurrente
+## ROJO (sin candado)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:garantia:integrationTest --tests "*CU25RolRealTest*"
+74:BUILD FAILED in 15s
+76:exit=1
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el descargo se resuelve, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (1.275s)
+PASS  CU25RolRealTest :: concurrencia: cuatro resoluciones simultaneas del mismo descargo con el rol real dejan una sola transicion (EJ1-N1)  (0.278s)
+FAIL  CU25RolRealTest :: concurrencia: cuatro presentaciones simultaneas del descargo del mismo expediente dejan UN descargo (REV1-R2-04)  (0.241s)
+TOTAL: 3 · PASS 2 · FAIL 1 · SKIP 0
+  <testcase name="concurrencia: cuatro presentaciones simultaneas del descargo del mismo expediente dejan UN descargo (REV1-R2-04)" classname="bo.aportaya.garantia.CU25RolRealTest" time="0.241">
+REV1-R2-04 presentaciones simultaneas: descargos=2
+
+## VERDE (expedientes.bloquear en presentarDescargo)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:garantia:integrationTest --tests "*CU25*"
+55:BUILD SUCCESSFUL in 17s
+58:exit=0
+PASS  CU25RechazosTest :: rechaza por R-AUD-01  (1.285s)
+PASS  CU25RechazosTest :: rechaza por R-AUD-04  (0.218s)
+PASS  CU25RechazosTest :: rechaza por R-CON-01  (0.204s)
+PASS  CU25RechazosTest :: rechaza por R-GAR-01  (0.23s)
+PASS  CU25RechazosTest :: rechaza por R-GAR-02  (0.295s)
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el descargo se resuelve, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (0.308s)
+PASS  CU25RolRealTest :: concurrencia: cuatro resoluciones simultaneas del mismo descargo con el rol real dejan una sola transicion (EJ1-N1)  (0.314s)
+PASS  CU25RolRealTest :: concurrencia: cuatro presentaciones simultaneas del descargo del mismo expediente dejan UN descargo (REV1-R2-04)  (0.225s)
+PASS  CU25Test :: concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto  (0.231s)
+PASS  CU25Test :: cuadre: la suma de debitos iguala la de creditos, al centavo  (0.154s)
+PASS  CU25Test :: compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado  (0.185s)
+PASS  CU25Test :: Dada una obligación vencida con recordatorios acusados · Cuando se declara el incumplimiento · Entonces el registro queda PRESUNTO con fecha_limite_descargo guardada · Y existen evidencias automáticas con es_inmutable en true  (0.17s)
+PASS  CU25Test :: Dado un registro presunto sin ningún recordatorio acusado · Cuando se intenta declararlo · Entonces se rechaza con SIN_AVISO_PROBADO  (0.132s)
+PASS  CU25Test :: Dado un participante que paga dentro del plazo de descargo · Cuando corre el cierre del plazo · Entonces el registro queda REGULARIZADO · Y no se habilita la cobertura del fondo  (0.215s)
+PASS  CU25Test :: Dado un registro confirmado · Cuando se intenta modificar una evidencia ya cargada · Entonces la base lo rechaza por append-only  (0.173s)
+PASS  CU25Test :: evento duplicado y fuera de orden: un solo efecto  (0.082s)
+PASS  CU25Test :: reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto  (0.16s)
+TOTAL: 17 · PASS 17 · FAIL 0 · SKIP 0
+  <testcase name="concurrencia: cuatro presentaciones simultaneas del descargo del mismo expediente dejan UN descargo (REV1-R2-04)" classname="bo.aportaya.garantia.CU25RolRealTest" time="0.225"/>
+REV1-R2-04 presentaciones simultaneas: descargos=1

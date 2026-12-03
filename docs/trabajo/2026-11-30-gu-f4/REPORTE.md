@@ -1,4 +1,4 @@
-> **AVANCE: 6 / 8 — 75,0 %.**
+> **AVANCE: 8 / 8 — 100 %.**
 
 # Reporte — GU-F4: roles y cuentas de servicio contra el backend real
 
@@ -45,3 +45,9 @@ Aparecieron dos defectos reales (M3, M4) que el simulado nunca habría mostrado;
 - **Confirmado por Pablo (2026-11-30):** aceptar `BACKOFFICE` en el step-up con `@PermisoAlternativo`; el segundo factor sigue obligatorio.
 - Mismo patrón (`exigirStepUp` antes de `conContexto`) en `RecuperacionesDeAcceso.aprobar` (lote B): no se toca aquí; se abre trabajo aparte.
 - CI de #555: el test `sinContextoLaPoliticaDeFilaRechaza` falló por TEST_BUG (la excepción real es `PSQLException`, no `DataAccessException`); corregido recorriendo la cadena de causas.
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+Los IDs del PLAN.md pasaron de `H<n>.M<n>` a `H<n>.S1.M<n>` (y `H3.M8.<n>` a `H3.S8.M<n>`) para que `plan_status.py` los cuente (regla 20: tres capas). Mismo contenido, mismo orden.
+
+H3.M4 → HECHO: #555 mergeado 2026-11-30 con CI de `b22002ee0` ([run 46488769800](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/46488769800)) «Los cinco corredores» success (incluye `EvidenciaStepUpConsumidaRepositorioTest`). H3.M8 → HECHO: ejecutado en `2026-12-01-gu-f5` (#559). El mismo patrón en `RecuperacionesDeAcceso.aprobar` quedó como brecha B-03, asignada a EJEC-2.

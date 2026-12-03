@@ -1,0 +1,36 @@
+# REV-6 quinta pasada: R6-13 (sustituido_en con la hora real despues del candado) y R6-14 (carrera que de verdad hace escribir a los dos)
+
+## Barrido de now()/instantes tomados antes de un candado en cumplimiento
+$ grep now()/currentOffsetDateTime/clock_timestamp en servicios/cumplimiento/src/main: LimiteRepositorio:89 (lectura, sin escritura), DeclaracionPepRepositorio:54 (R6-13), DeclaracionPepRepositorio:82 (LocalDate.now(), lectura)
+$ restricciones de cumplimiento que comparan instantes (pg_constraint, base real):
+beneficiario_final|ck_beneficiario_final_sustitucion|CHECK (((sustituido_en IS NULL) OR (sustituido_en >= registrado_en)))
+calificacion_riesgo_cliente|ex_calificacion_vigente|EXCLUDE USING gist (usuario_id WITH =, tstzrange(vigente_desde, vigente_hasta, '[)'::text) WITH &&)
+reclamo_cliente|ck_reclamo_conservacion|CHECK ((conservar_hasta >= ((fecha_ingreso + '10 years'::interval))::date))
+reclamo_cliente|ck_reclamo_prorroga|CHECK (((plazo_prorrogado_hasta IS NULL) OR ((plazo_prorrogado_hasta > plazo_respuesta) AND (prorroga_comunicada_al_cliente_en IS NOT NULL) AND (prorr
+reclamo_cliente|ck_reclamo_prorroga_extendida|CHECK (((plazo_prorrogado_hasta IS NULL) OR (plazo_prorrogado_hasta <= (fecha_ingreso + '10 days'::interval)) OR ((prorroga_comunicada_al_organismo_en
+=> entre transacciones solo importan ck_beneficiario_final_sustitucion (R6-13) y ex_calificacion_vigente (R6-12, ya con instanteDeCambio); las de reclamo_cliente comparan valores de la misma fila.
+
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests CU03ConcurrenciaRolRealTest   # DeclaracionPepRepositorio de bea1352d (now())
+CU03ConcurrenciaRolRealTest > REV-6 R6-13 · con svc_cumplimiento, la re-declaracion que espera el candado sustituye filas registradas DESPUES de que empezo: no se pierde FAILED
+CU03ConcurrenciaRolRealTest > REV-6 R6-13 · con svc_cumplimiento, dos re-declaraciones simultaneas (x20): ninguna falla, ninguna se pierde, queda una sola foto vigente FAILED
+7 tests completed, 2 failed
+> Task :servicios:cumplimiento:integrationTest FAILED
+BUILD FAILED in 14s
+  (causa: ERROR: new row for relation "beneficiario_final" violates check constraint "ck_beneficiario_final_sustitucion")
+      2 violates check constraint "ck_beneficiario_final_sustitucion"
+
+$ ... # carrera R6-12 con las entradas armadas DESPUES de la barrera (version anterior de la prueba)
+CU03ConcurrenciaRolRealTest > REV-6 R6-12 · con svc_cumplimiento, carrera real x20: el analista sube a CONTINUA mientras la persona se declara PEP; ninguna declaracion se pierde, nada baja y ninguna 
+    java.lang.AssertionError: [veces en que escribieron los dos] 
+7 tests completed, 1 failed
+> Task :servicios:cumplimiento:integrationTest FAILED
+BUILD FAILED in 14s
+
+$ ... # con las correcciones
+BUILD SUCCESSFUL in 20s
+CU03ConcurrenciaRolRealTest 7/7 · R6-12 carrera x20: ambos escribieron=20 rechazo de negocio (R-UIF-10)=0
+
+$ ./gradlew --rerun-tasks --continue :servicios:cumplimiento:{spotlessCheck,test,integrationTest}
+BUILD SUCCESSFUL in 1m 14s
+cumplimiento:test: tests=16 failures=0 errors=0
+cumplimiento:integrationTest: tests=354 failures=0 errors=0

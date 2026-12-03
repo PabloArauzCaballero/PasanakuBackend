@@ -54,3 +54,11 @@ Ver [evidencia/pruebas.txt](./evidencia/pruebas.txt).
 ## Decisiones y ambigüedades
 - Permiso: se reusa `ADMIN_PLATAFORMA` (precedente en `darDeAltaProveedor`) en vez de sembrar un permiso nuevo en la bóveda de roles. CONFIRMADO por Pablo (2026-11-27): se deja `ADMIN_PLATAFORMA`.
 - Registro de la orden: capacidad `registraOrdenPorCobro()` en el puerto, no una propiedad: el adaptador real no puede abrir órdenes por error.
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+Los IDs del PLAN.md pasaron de `H<n>.M<n>` a `H<n>.S1.M<n>` (y `H3.M8.<n>` a `H3.S8.M<n>`) para que `plan_status.py` los cuente (regla 20: tres capas). Mismo contenido, mismo orden.
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+H3.M2 (ahora H3.S1.M2) → HECHO: #547 mergeado 2026-11-26 con CI de `b9e4b424e` ([run 45863240195](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/45863240195)) verde.

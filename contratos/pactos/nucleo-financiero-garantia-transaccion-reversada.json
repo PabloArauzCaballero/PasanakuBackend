@@ -13,7 +13,14 @@
  "campos": {
   "transaccionOriginalId": "uuid de la transacción que se revierte",
   "transaccionReversoId": "uuid de la transacción REVERSO",
-  "tipo": "tipo del reverso: ANULACION | CONTRACARGO | ERROR_OPERATIVO | ORDEN_AUTORIDAD (ck_reverso_transaccion_tipo)"
+  "tipo": "tipo del reverso: ANULACION | CONTRACARGO | ERROR_OPERATIVO | ORDEN_AUTORIDAD (ck_reverso_transaccion_tipo)",
+  "origenTipo": "origen de la transacción revertida (ck_transaccion_billetera_origen_tipo); para un aporte, OBLIGACION_APORTE (EJEC-7 B-47, aditivo)",
+  "origenId": "uuid del origen de la transacción revertida; para un aporte, la obligación de aportes (aditivo)",
+  "monto": "importe revertido, cadena decimal con dos decimales (aditivo)",
+  "moneda": "ISO-4217 del importe (regla 91.1.2) (aditivo)"
+ },
+ "camposOpcionales": {
+  "asientoContraId": "uuid del contra-asiento en el mayor; ausente si la transacción original no tenía asiento (aditivo)"
  },
  "consumidorExige": [
   "transaccionOriginalId",
@@ -22,7 +29,12 @@
  "ejemplo": {
   "transaccionOriginalId": "f0000000-0000-4000-8000-000000000001",
   "transaccionReversoId": "f0000000-0000-4000-8000-000000000002",
-  "tipo": "ERROR_OPERATIVO"
+  "tipo": "ERROR_OPERATIVO",
+  "origenTipo": "OBLIGACION_APORTE",
+  "origenId": "f0000000-0000-4000-8000-000000000003",
+  "monto": "25.00",
+  "moneda": "BOB",
+  "asientoContraId": "f0000000-0000-4000-8000-000000000004"
  },
  "garantias": [
   "garantia resta UNA vez por reverso",

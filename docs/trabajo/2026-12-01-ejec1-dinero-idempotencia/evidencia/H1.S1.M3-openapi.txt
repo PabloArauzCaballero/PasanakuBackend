@@ -1,0 +1,26 @@
+# H1.S1.M3 · regeneracion FORZADA del contrato y compilacion de la API generada
+$ ./gradlew :servicios:aportes:generarApi --rerun :servicios:aportes:compileJava
+29:Successfully generated code to /home/user/PasanakuBackend/servicios/aportes/build/generated/openapi
+32:> Task :servicios:aportes:compileJava
+34:BUILD SUCCESSFUL in 4s
+
+$ grep "B-01" build/generated/openapi/.../PagosApi.java  (el texto nuevo llego a la interfaz generada)
+1
+
+$ git diff -U0 -- servicios/aportes/src/main/resources/openapi/aportes.yaml
+diff --git a/servicios/aportes/src/main/resources/openapi/aportes.yaml b/servicios/aportes/src/main/resources/openapi/aportes.yaml
+index 7d5e3092..d303ffd2 100644
+--- a/servicios/aportes/src/main/resources/openapi/aportes.yaml
++++ b/servicios/aportes/src/main/resources/openapi/aportes.yaml
+@@ -169,0 +170,5 @@ paths:
++        '400':
++          description: >-
++            B-01 · el cuerpo no cumple el contrato, p. ej. `monto.monto` negativo ("-50.00") o con otro formato:
++            `AP-VAL-01` con el error en el campo `monto.monto` (sobre de validacion de plataforma, no `Error`:
++            su `codigo` no es de un CU). No se solicita nada.
+@@ -170,0 +176,2 @@ paths:
++        # AP-CU19-01 PAGO_NO_REEMBOLSABLE · AP-CU19-02 MONTO_INVALIDO: monto 0.00 (B-01), moneda distinta a la del
++        # pago, monto que excede lo disponible, o la misma Idempotency-Key con otro monto o persona.
+@@ -737,0 +745,2 @@ components:
++        # B-01 · mayor que cero: `Importe` corta el negativo (400) y CU-19 corta el 0.00 (422 AP-CU19-02) antes
++        # de la base (ck_reembolso_monto: monto > 0).

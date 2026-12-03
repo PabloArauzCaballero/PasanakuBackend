@@ -1,0 +1,26 @@
+# H7.S1.M1 — R2-01: PUT /usuarios-internos/{id}/roles retirado con 410 AP-CU08-16
+
+## Elección 410 vs step-up (comprobado, revertido)
+- Agregar evidenciaMfa a EntradaAsignarRolesUsuarioInterno + generar_catalogo_operaciones.py:
+   apps/backoffice/.../operaciones.json | 10 +++++++++-
+   servicios/auditoria/.../catalogo-operaciones.json | 10 +++++++++-   -> toca apps/: descartado
+- Declarar '410' en la operación + generar_catalogo_operaciones.py: sin diferencias en los catálogos -> elegido
+
+## ANTES (controlador de HEAD 77e073b9, temporal y restaurado)
+$ ./gradlew :servicios:identidad:webTest --tests "*UsuariosInternosControllerWebTest"
+EXIT=1
+clases=1 tests=11 failures=1 errors=0 skipped=0
+UsuariosInternosControllerWebTest | asignarRoles (PUT deprecado, R2-01): 410 AP-CU08-16 sin efecto aun con el permiso: cambiaba roles sin step-up | java.lang.AssertionError: Status expected:<410> but was:<200>
+
+## DESPUÉS
+$ ./gradlew :servicios:identidad:spotlessApply :servicios:identidad:webTest
+EXIT=0
+clases=35 tests=228 failures=0 errors=0 skipped=0
+  PASS "asignarRoles (PUT deprecado, R2-01): 410 AP-CU08-16 sin efecto aun con el permiso: cambiaba roles sin step-up"  (USUARIOS_INTERNOS_GESTIONAR y ACCESOS_ADMINISTRAR; verifyNoInteractions(casoDeUso))
+  PASS "asignarRoles (PUT deprecado): sin el permiso responde 403, no 410: no le cuenta a nadie que existio"  (PARTICIPANTE -> 403; sin sesión -> 401)
+
+$ python3 scripts/generar_catalogo_operaciones.py && git diff --quiet -- <3 catálogos>
+catalogos sin diferencias
+$ python3 scripts/generar_postman.py  -> postman/coleccion y postman/humo de identidad: el 410 entra en las respuestas esperadas (commiteado)
+$ python3 scripts/verificar_criterios.py -> Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_boveda.py  -> TODO OK

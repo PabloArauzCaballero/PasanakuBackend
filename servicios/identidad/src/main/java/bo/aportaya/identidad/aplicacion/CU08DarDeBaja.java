@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.HechoDeAcceso;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
@@ -56,7 +57,7 @@ public class CU08DarDeBaja {
 
     @Transactional
     public ResultadoDeBaja ejecutar(UUID operador, String motivo, String evidenciaMfa, ContextoSesion ctx) {
-        reglas.exigirStepUp(ctx, evidenciaMfa);
+        reglas.exigirStepUp(ctx, evidenciaMfa, ActoDeGobierno.DAR_DE_BAJA_OPERADOR, operador);
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {

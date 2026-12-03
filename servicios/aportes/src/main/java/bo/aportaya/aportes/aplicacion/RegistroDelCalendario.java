@@ -76,7 +76,11 @@ public class RegistroDelCalendario {
             Optional<UUID> politica =
                     obligaciones.politicaDe(dsl, Optional.of(p.grupoId())).map(ObligacionRepositorio.PoliticaFila::id);
             Set<UUID> nuevas = new HashSet<>();
-            for (var cupo : p.cupos()) {
+            // R8-16: siempre en el mismo orden (cupo_id), para que dos escritores del mismo periodo a la vez tomen los
+            // candados de la unicidad periodo + cupo en el mismo orden y no se bloqueen entre si.
+            for (var cupo : p.cupos().stream()
+                    .sorted(java.util.Comparator.comparing(CalendarioDelPeriodo.Cupo::cupoId))
+                    .toList()) {
                 calendario
                         .crear(
                                 dsl,

@@ -1,0 +1,15 @@
+# H1 — B-03 RecuperacionesDeAcceso.aprobar con el rol real svc_identidad
+
+## ANTES: ReglasDeGobierno.exigirStepUp con el consumo SIN contexto (comportamiento de d76f06c0), cambio temporal y revertido con git checkout
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU09RecuperacionConRolRealTest"
+EXIT=1
+clases=1 tests=3 failures=3 errors=0 skipped=0
+8 x  ERROR: new row violates row-level security policy for table "evidencia_step_up_consumida"   (clase SQLSTATE 42501; el 500 del controlador NO se ejercitó aquí)
+
+## DESPUÉS: dev da44e755 (exigirStepUp fija el contexto desde #556) — sin cambios de producción en esta microtarea
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU09RecuperacionConRolRealTest"
+EXIT=0
+clases=1 tests=3 failures=0 errors=0 skipped=0
+  PASS "rls: con el rol real, la misma evidencia en una segunda aprobacion se rechaza con AP-CU08-09"
+  PASS "rls: con el rol real, quien pidio no aprueba lo suyo (AP-CU09-09) y su evidencia no queda gastada"
+  PASS "rls: con el rol real, aprobar consume la evidencia del aprobador y deja la solicitud APROBADA (sin 42501)"

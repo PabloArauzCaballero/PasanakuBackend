@@ -1,4 +1,4 @@
-> **AVANCE: 3 / 5 — 60,0 %.**
+> **AVANCE: 4 / 5 — 80 %.**
 
 # Reporte — QR_INTEROP activo solo en la semilla de dev/TEST
 
@@ -47,3 +47,9 @@
 
 ## Decisiones y ambigüedades
 - Activación solo en dev/TEST: decisión de Pablo (relay 2026-11-27). Producción sigue inactivo.
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+Los IDs del PLAN.md pasaron de `H<n>.M<n>` a `H<n>.S1.M<n>` (y `H3.M8.<n>` a `H3.S8.M<n>`) para que `plan_status.py` los cuente (regla 20: tres capas). Mismo contenido, mismo orden.
+
+H1.M5 → HECHO: #549 mergeado 2026-11-27 con CI de `4e4156257` ([run 45931386817](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/45931386817)) corredores y formato success. H1.M3 (correr el guion en TEST) sigue A MEDIAS: necesita acceso a TEST (P-01, Pablo).

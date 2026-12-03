@@ -115,8 +115,14 @@ public class IncumplimientosController implements IncumplimientosApi {
         return ResponseEntity.status(estado).body(respuesta);
     }
 
+    /**
+     * P-12 (decision de Pablo, 2026-12-02): el descargo lo resuelve CUMPLIMIENTO desde el backoffice, no el organizador.
+     * Con {@code GRUPO_ADMINISTRAR} nadie podia usarlo: el organizador lo tenia, pero la RLS de
+     * {@code registro_incumplimiento} no le deja ver el expediente ajeno («no existe»), y el operador que si lo ve no
+     * tenia el permiso. {@code INCUMPLIMIENTO_RESOLVER} es el permiso del catalogo para esto (CU-25).
+     */
     @Override
-    @Permiso("GRUPO_ADMINISTRAR")
+    @Permiso("INCUMPLIMIENTO_RESOLVER")
     public ResponseEntity<SalidaResolucionDescargo> resolverDescargo(
             UUID expedienteId, EntradaResolucionDescargo cuerpo) {
         Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
