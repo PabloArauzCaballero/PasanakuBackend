@@ -2,6 +2,8 @@ package bo.aportaya.transparencia;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.transparencia.infraestructura.SnapshotRepositorio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -55,8 +57,16 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
         UUID titular = fixtura.usuario();
         UUID foto = fotoDe(titular);
 
-        Optional<Map<String, String>> visto =
-                comoParticipante(titular, () -> snapshots.disponiblesDelTitular(dsl, foto, titular));
+        Optional<Map<String, String>> visto = comoParticipante(
+                titular,
+                () -> snapshots.disponiblesDelTitular(
+                        dsl,
+                        foto,
+                        // REV-6 R6-02: el repositorio recibe la SESION del titular, no un identificador suelto.
+                        ContextoSesion.de(
+                                titular,
+                                "PARTICIPANTE",
+                                new Traza(UUID.randomUUID().toString()))));
 
         assertThat(visto).isPresent();
         assertThat(visto.get()).containsEntry("puntualidad", "0.90");
@@ -71,8 +81,8 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
         UUID otro = fixtura.usuario();
         UUID foto = fotoDe(titular);
 
-        Integer filas = comoParticipante(otro, () -> (Integer) dsl.fetchValue(
-                "SELECT count(*)::int FROM transparencia.snapshot_reputacion WHERE id = ?", foto));
+        Integer filas = comoParticipante(otro, () -> (Integer)
+                dsl.fetchValue("SELECT count(*)::int FROM transparencia.snapshot_reputacion WHERE id = ?", foto));
 
         assertThat(filas).isZero();
     }
@@ -123,12 +133,6 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
 
     private UUID fotoDeEnLaMismaTransaccion(UUID titular) {
         return snapshots.tomarSnapshot(
-                dsl,
-                titular,
-                new BigDecimal("99.00"),
-                "ALTO",
-                "{}",
-                "AUDITORIA",
-                OffsetDateTime.now(ZoneOffset.UTC));
+                dsl, titular, new BigDecimal("99.00"), "ALTO", "{}", "AUDITORIA", OffsetDateTime.now(ZoneOffset.UTC));
     }
 }
