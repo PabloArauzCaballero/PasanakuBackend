@@ -158,6 +158,19 @@ Entonces ve las dos versiones, la nueva primero, con su cambio y su simulación
 Dado un tarifario con dos versiones
 Cuando Plataforma recorre el historial de a una
 Entonces ve cada versión una sola vez, de la más reciente a la más antigua, y la última página cierra sin cursor
+
+# Moneda del delta de ingreso estimado (EJEC-7b, B-10, regla 91.1.2; contrato 1.1.0)
+Dado un tarifario base en una moneda
+Cuando se publica la versión siguiente sin indicar moneda
+Entonces se publica y la simulación queda en la moneda del tarifario base
+
+Dado un tarifario base en USD
+Cuando se publica la versión siguiente con el delta en USD
+Entonces se publica con el delta en USD
+
+Dado un tarifario base en USD
+Cuando se publica la versión siguiente con el delta en BOB
+Entonces se rechaza la moneda y no se publica nada
 ```
 
 ## Ver también

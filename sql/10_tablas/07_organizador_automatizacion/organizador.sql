@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS organizador.organizador (
   grupos_activos                     SMALLINT NOT NULL,
   grupos_historicos                  SMALLINT NOT NULL,
   monto_administrado_actual          NUMERIC(16,2) DEFAULT 0 NOT NULL,
+  moneda                             CHAR(3),
   calificacion_promedio              NUMERIC(3,2) NOT NULL,
   indice_morosidad_cartera           NUMERIC(5,2) NOT NULL,
   fecha_postulacion                  TIMESTAMPTZ NOT NULL,

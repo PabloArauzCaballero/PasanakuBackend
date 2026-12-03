@@ -66,6 +66,10 @@ class ReclamosBandejaWebTest {
     }
 
     private static ConsultarBandejaDeReclamos.Fila fila() {
+        return fila(Optional.of("USD"));
+    }
+
+    private static ConsultarBandejaDeReclamos.Fila fila(Optional<String> moneda) {
         return new ConsultarBandejaDeReclamos.Fila(
                 RECLAMO,
                 "REC-2026-0001",
@@ -73,6 +77,7 @@ class ReclamosBandejaWebTest {
                 "BILLETERA",
                 "APP",
                 Optional.of("18.00"),
+                moneda,
                 "INGRESADO",
                 PLAZO.minusDays(7),
                 PLAZO,
@@ -94,6 +99,8 @@ class ReclamosBandejaWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].reclamoId").value(RECLAMO.toString()))
                 .andExpect(jsonPath("$.items[0].montoReclamado").value("18.00"))
+                // EJEC-7b (B-10, contrato 1.1.0): el monto viaja con su moneda.
+                .andExpect(jsonPath("$.items[0].moneda").value("USD"))
                 .andExpect(jsonPath("$.items[0].limiteVigente").exists())
                 .andExpect(jsonPath("$.items[0].vencido").value(false))
                 .andExpect(jsonPath("$.proximoId").value(RECLAMO.toString()))
@@ -101,6 +108,20 @@ class ReclamosBandejaWebTest {
                 .getResponse()
                 .getContentAsString();
         assertThat(cuerpo).doesNotContain("descripcion").doesNotContain("usuarioId");
+    }
+
+    @Test
+    @DisplayName("200: un monto reclamado sin moneda viaja con moneda null, presente y no inventada (A-7)")
+    void montoSinMonedaTraeNull() throws Exception {
+        when(bandeja.bandeja(any(), any(), any(), eq(1), any()))
+                .thenReturn(new ConsultarBandejaDeReclamos.Pagina(
+                        List.of(fila(Optional.empty())), Optional.empty(), Optional.empty()));
+
+        mvc.perform(get("/reclamos").param("limite", "1").with(quienVe()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].montoReclamado").value("18.00"))
+                .andExpect(jsonPath("$.items[0].moneda").hasJsonPath())
+                .andExpect(jsonPath("$.items[0].moneda").isEmpty());
     }
 
     @Test

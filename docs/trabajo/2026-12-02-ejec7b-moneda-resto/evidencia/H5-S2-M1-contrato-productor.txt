@@ -1,0 +1,49 @@
+# H5.S2.M1 — contrato PRODUCTOR de RestriccionVigente 1.5.x (garantia) — 2026-12-03, nube
+Pacto: copia byte a byte del consumidor EJEC-11
+$ sha256sum servicios/garantia/src/test/resources/contratos/garantia-1.5.0-restriccion-vigente.json; git show origin/claude/mvp-ejec11-orden-por-calificacion:servicios/grupos/src/test/resources/contratos/garantia-1.5.0-restriccion-vigente.json | sha256sum
+c4b566eed78094bddca1f7d6aab870e0f9cb47b2b241609ef56a213cf1b9a969  servicios/garantia/src/test/resources/contratos/garantia-1.5.0-restriccion-vigente.json
+c4b566eed78094bddca1f7d6aab870e0f9cb47b2b241609ef56a213cf1b9a969  -
+
+== Verde (productor real: Postgres 16 Testcontainers + ConsultarRestriccion + CobranzaController + Jackson de Spring)
+$ ./gradlew :servicios:garantia:contractTest --tests '*RestriccionVigenteProductorContratoTest*'
+exit=0
+bo.aportaya.garantia.RestriccionVigenteProductorContratoTest tests 6 failures 0 errors 0 skipped 0
+  PASS límite · sin restricción vigente (aunque haya deuda): "0.00", moneda null, porMoneda vacío (sinRestriccion) 
+  PASS límite · restringido sin deuda viva (la deuda ya se pagó): vigente con "0.00", nunca null 
+  PASS inválido · el productor nunca emite lo que el consumidor trata como incoherente (null con vigente=false) ni un monto ilegible 
+  PASS límite · deudas vivas en BOB y USD: montoQueLaLevanta presente y null, moneda null, porMoneda una por moneda (nullConVariasMonedas) 
+  PASS correcto · deuda viva en una sola moneda: el productor emite lo que el pacto llama conMontoUnaMoneda 
+  PASS pacto · los ejemplos válidos del consumidor cumplen el esquema publicado; el monto ilegible no (el validador muerde) 
+
+== MUTANTE-1: montoQueLaLevanta suma BOB+USD cuando hay varias monedas
+$ ./gradlew :servicios:garantia:contractTest --tests '*RestriccionVigenteProductorContratoTest*'
+exit=1
+bo.aportaya.garantia.RestriccionVigenteProductorContratoTest tests 6 failures 2 errors 0 skipped 0
+  PASS límite · sin restricción vigente (aunque haya deuda): "0.00", moneda null, porMoneda vacío (sinRestriccion) 
+  PASS límite · restringido sin deuda viva (la deuda ya se pagó): vigente con "0.00", nunca null 
+  FAIL inválido · el productor nunca emite lo que el consumidor trata como incoherente (null con vigente=false) ni un monto ilegible -> org.opentest4j.AssertionFailedError: [null si y solo si hay más de una moneda: {"vigente":true,"nivel":"LIMITADO","montoQueLaLevanta":"480.00","moneda":null,"po
+  FAIL límite · deudas vivas en BOB y USD: montoQueLaLevanta presente y null, moneda null, porMoneda una por moneda (nullConVariasMonedas) -> org.opentest4j.AssertionFailedError:  Expecting value to be true but was false
+  PASS correcto · deuda viva en una sola moneda: el productor emite lo que el pacto llama conMontoUnaMoneda 
+  PASS pacto · los ejemplos válidos del consumidor cumplen el esquema publicado; el monto ilegible no (el validador muerde) 
+
+== MUTANTE-2: null -> 0.00 con varias monedas
+$ ./gradlew :servicios:garantia:contractTest --tests '*RestriccionVigenteProductorContratoTest*'
+exit=1
+bo.aportaya.garantia.RestriccionVigenteProductorContratoTest tests 6 failures 2 errors 0 skipped 0
+  PASS límite · sin restricción vigente (aunque haya deuda): "0.00", moneda null, porMoneda vacío (sinRestriccion) 
+  PASS límite · restringido sin deuda viva (la deuda ya se pagó): vigente con "0.00", nunca null 
+  FAIL inválido · el productor nunca emite lo que el consumidor trata como incoherente (null con vigente=false) ni un monto ilegible -> org.opentest4j.AssertionFailedError: [null si y solo si hay más de una moneda: {"vigente":true,"nivel":"LIMITADO","montoQueLaLevanta":"0.00","moneda":null,"porM
+  FAIL límite · deudas vivas en BOB y USD: montoQueLaLevanta presente y null, moneda null, porMoneda una por moneda (nullConVariasMonedas) -> org.opentest4j.AssertionFailedError:  Expecting value to be true but was false
+  PASS correcto · deuda viva en una sola moneda: el productor emite lo que el pacto llama conMontoUnaMoneda 
+  PASS pacto · los ejemplos válidos del consumidor cumplen el esquema publicado; el monto ilegible no (el validador muerde) 
+
+== Verde de nuevo (codigo restaurado: git status de src/main vacio)
+$ ./gradlew :servicios:garantia:contractTest --tests '*RestriccionVigenteProductorContratoTest*'
+exit=0
+bo.aportaya.garantia.RestriccionVigenteProductorContratoTest tests 6 failures 0 errors 0 skipped 0
+  PASS límite · sin restricción vigente (aunque haya deuda): "0.00", moneda null, porMoneda vacío (sinRestriccion) 
+  PASS límite · restringido sin deuda viva (la deuda ya se pagó): vigente con "0.00", nunca null 
+  PASS inválido · el productor nunca emite lo que el consumidor trata como incoherente (null con vigente=false) ni un monto ilegible 
+  PASS límite · deudas vivas en BOB y USD: montoQueLaLevanta presente y null, moneda null, porMoneda una por moneda (nullConVariasMonedas) 
+  PASS correcto · deuda viva en una sola moneda: el productor emite lo que el pacto llama conMontoUnaMoneda 
+  PASS pacto · los ejemplos válidos del consumidor cumplen el esquema publicado; el monto ilegible no (el validador muerde) 

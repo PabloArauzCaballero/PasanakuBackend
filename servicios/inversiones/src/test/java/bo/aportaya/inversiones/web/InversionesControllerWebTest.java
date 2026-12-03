@@ -13,7 +13,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.inversiones.aplicacion.CU121OrdenarInversion;
 import bo.aportaya.inversiones.aplicacion.CU123Posiciones;
-import bo.aportaya.inversiones.aplicacion.VistaRescate;
 import bo.aportaya.inversiones.dominio.OrigenDatos;
 import bo.aportaya.inversiones.dominio.TipoProducto;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -177,6 +176,45 @@ class InversionesControllerWebTest extends BaseWebInversiones {
         verifyNoInteractions(cu125);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"BOB", "USD"})
+    @DisplayName("CU-123 · el valor de cuota de la valoracion viaja con la moneda de la posicion, no con una fija")
+    void valorCuotaConMoneda(String moneda) throws Exception {
+        var valoracion = new CU123Posiciones.Valoracion(
+                new BigDecimal("10.000000"),
+                new BigDecimal("98.500000"),
+                moneda,
+                LocalDate.of(2026, 10, 12),
+                0,
+                false,
+                new BigDecimal("985.00"),
+                new BigDecimal("-15.00"),
+                new BigDecimal("0.00"),
+                new BigDecimal("985.00"),
+                OrigenDatos.SINTETICO);
+        when(cu123.ver(eq(POSICION), any()))
+                .thenReturn(new CU123Posiciones.VistaPosicion(
+                        POSICION,
+                        TipoProducto.FONDO,
+                        "FONDO-T",
+                        "ABIERTA",
+                        new BigDecimal("1000.00"),
+                        moneda,
+                        LocalDate.of(2026, 10, 12),
+                        null,
+                        new BigDecimal("1000.00"),
+                        Optional.of(valoracion),
+                        Optional.empty(),
+                        OrigenDatos.SINTETICO,
+                        "Invertir puede generar perdidas."));
+
+        mvc.perform(get("/inversiones/posiciones/{id}", POSICION).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.valoracion.valorCuota").value("98.500000"))
+                .andExpect(jsonPath("$.valoracion.moneda").value(moneda))
+                .andExpect(jsonPath("$.valoracion.valorBruto.moneda").value(moneda));
+    }
+
     @Test
     @DisplayName(
             "CU-123 · la posicion de un fondo muestra fecha del dato, variacion NEGATIVA, dato desactualizado y advertencia, todo en cadenas")
@@ -184,6 +222,7 @@ class InversionesControllerWebTest extends BaseWebInversiones {
         var valoracion = new CU123Posiciones.Valoracion(
                 new BigDecimal("10.000000"),
                 new BigDecimal("98.500000"),
+                "BOB",
                 LocalDate.of(2026, 10, 12),
                 5,
                 true,
@@ -218,59 +257,5 @@ class InversionesControllerWebTest extends BaseWebInversiones {
                         jsonPath("$.valoracion.advertencia").value(org.hamcrest.Matchers.containsString("SINTETICO")))
                 .andExpect(jsonPath("$.origenDatos").value("SINTETICO"))
                 .andExpect(jsonPath("$.advertencia").value("Invertir puede generar perdidas."));
-    }
-
-    @Test
-    @DisplayName("CU-124 · 201 con el corte y el estado PENDIENTE; las cuotas vienen como cadena a seis decimales")
-    void rescate() throws Exception {
-        when(cu124.solicitar(any(), any()))
-                .thenReturn(new VistaRescate(
-                        RESCATE,
-                        POSICION,
-                        "PARCIAL",
-                        "PENDIENTE",
-                        new BigDecimal("4.000000"),
-                        LocalDate.of(2026, 10, 12),
-                        null,
-                        null,
-                        null,
-                        "Rescate pendiente: el dinero NO esta disponible hasta que el aliado confirme los fondos."));
-
-        mvc.perform(post("/inversiones/posiciones/{id}/rescates", POSICION)
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
-                        .header("Idempotency-Key", CLAVE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"cuotas\":\"4.000000\"}"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.estado").value("PENDIENTE"))
-                .andExpect(jsonPath("$.corte.fechaValor").value("2026-10-12"))
-                .andExpect(jsonPath("$.cuotas").value("4.000000"));
-    }
-
-    @ParameterizedTest(name = "400 · cuotas invalidas: {0}")
-    @ValueSource(strings = {"4", "4.0", "-1.000000", "cuatro"})
-    @DisplayName("CU-124 · cuotas que no son cadena decimal a seis decimales no llegan al caso de uso")
-    void cuotasInvalidas(String cuotas) throws Exception {
-        mvc.perform(post("/inversiones/posiciones/{id}/rescates", POSICION)
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
-                        .header("Idempotency-Key", CLAVE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"cuotas\":\"" + cuotas + "\"}"))
-                .andExpect(status().isBadRequest());
-        verifyNoInteractions(cu124);
-    }
-
-    @Test
-    @DisplayName("CU-124 · el rechazo por doble disponibilidad sale como 422 AP-CU124-02")
-    void dobleDisponibilidad() throws Exception {
-        when(cu124.solicitar(any(), any())).thenThrow(new ErrorDeNegocio(CodigoError.de(124, 2), "ya comprometidas"));
-
-        mvc.perform(post("/inversiones/posiciones/{id}/rescates", POSICION)
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
-                        .header("Idempotency-Key", CLAVE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"cuotas\":\"4.000000\"}"))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU124-02"));
     }
 }

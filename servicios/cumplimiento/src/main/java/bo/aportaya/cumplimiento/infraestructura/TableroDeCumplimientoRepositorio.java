@@ -25,7 +25,7 @@ public class TableroDeCumplimientoRepositorio {
         return dsl.fetch(
                         """
                 SELECT id, catalogo_reporte_id, periodo, fecha_corte, fecha_limite, estado, cantidad_registros,
-                       reporte_en_cero, monto_total, generado_en, aprobado_por
+                       reporte_en_cero, monto_total, moneda, generado_en, aprobado_por
                   FROM cumplimiento.reporte_regulatorio
                  WHERE estado = ANY(?::varchar[])
                    AND (?::date IS NULL OR (fecha_corte, id) < (?::date, ?::uuid))
@@ -47,6 +47,7 @@ public class TableroDeCumplimientoRepositorio {
                         f.get("cantidad_registros", Integer.class),
                         f.get("reporte_en_cero", Boolean.class),
                         f.get("monto_total", BigDecimal.class),
+                        f.get("moneda", String.class),
                         f.get("generado_en", OffsetDateTime.class),
                         f.get("aprobado_por", UUID.class)));
     }
@@ -210,6 +211,7 @@ public class TableroDeCumplimientoRepositorio {
             int cantidadRegistros,
             boolean reporteEnCero,
             BigDecimal montoTotal,
+            String moneda,
             OffsetDateTime generadoEn,
             UUID aprobadoPor) {}
 

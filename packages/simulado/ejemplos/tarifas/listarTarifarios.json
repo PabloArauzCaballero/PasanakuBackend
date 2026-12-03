@@ -34,6 +34,7 @@
             },
             "simulacion": {
               "deltaIngresoEstimado": "4.44",
+              "moneda": "BOB",
               "usuariosImpactados": 1,
               "ejecutadaEn": "2026-01-15T10:30:00Z"
             }
@@ -81,6 +82,7 @@
             },
             "simulacion": {
               "deltaIngresoEstimado": "4.44",
+              "moneda": "BOB",
               "usuariosImpactados": 1,
               "ejecutadaEn": "2026-01-15T10:30:00Z"
             }

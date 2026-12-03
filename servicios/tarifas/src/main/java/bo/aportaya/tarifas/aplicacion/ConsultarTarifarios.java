@@ -75,9 +75,11 @@ public class ConsultarTarifarios {
                                                 Optional.ofNullable(f.canalAviso()),
                                                 f.usuariosNotificados(),
                                                 Boolean.TRUE.equals(f.permiteRescisionSinCosto()))),
+                                // La moneda del delta es la del tarifario simulado: simulacion_tarifa
+                                // cuelga de el por tarifario_id y no tiene moneda propia.
                                 Optional.ofNullable(f.simuladaEn())
-                                        .map(en ->
-                                                new Simulacion(f.deltaIngresoEstimado(), f.usuariosImpactados(), en))))
+                                        .map(en -> new Simulacion(
+                                                f.deltaIngresoEstimado(), f.monedaBase(), f.usuariosImpactados(), en))))
                         .toList();
         // Pagina llena => puede haber mas: el cursor es la ultima fila. Pagina corta => se termino.
         Optional<Tarifario> ultima =
@@ -115,6 +117,10 @@ public class ConsultarTarifarios {
             int usuariosNotificados,
             boolean permiteRescisionSinCosto) {}
 
-    /** El delta va sin moneda: {@code simulacion_tarifa} no la modela y no se infiere. */
-    public record Simulacion(BigDecimal deltaIngresoEstimado, int usuariosImpactados, OffsetDateTime ejecutadaEn) {}
+    /**
+     * El delta y su moneda (regla 91.1.2). {@code simulacion_tarifa} no tiene columna de moneda: la del delta es la
+     * {@code moneda_base} del tarifario al que pertenece la simulacion (FK {@code tarifario_id}), no un supuesto.
+     */
+    public record Simulacion(
+            BigDecimal deltaIngresoEstimado, String moneda, int usuariosImpactados, OffsetDateTime ejecutadaEn) {}
 }

@@ -167,4 +167,12 @@ garantia.RestriccionVigente _restriccion({required bool vigente}) =>
     garantia.RestriccionVigente(
       vigente: vigente,
       montoQueLaLevanta: vigente ? '1240.50' : '0.00',
+      moneda: vigente ? garantia.RestriccionVigenteMonedaEnum.BOB : null,
+      porMoneda: [
+        if (vigente)
+          garantia.Dinero(
+            monto: '1240.50',
+            moneda: garantia.DineroMonedaEnum.BOB,
+          ),
+      ],
     );

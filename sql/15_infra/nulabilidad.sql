@@ -196,6 +196,7 @@ ALTER TABLE cumplimiento.documento_publicado ALTER COLUMN vigente_hasta DROP NOT
 ALTER TABLE cumplimiento.entorno_prueba_regulado ALTER COLUMN garantia_constituida DROP NOT NULL;
 ALTER TABLE cumplimiento.entorno_prueba_regulado ALTER COLUMN limite_monto_operacion DROP NOT NULL;
 ALTER TABLE cumplimiento.entorno_prueba_regulado ALTER COLUMN limite_usuarios DROP NOT NULL;
+ALTER TABLE cumplimiento.entorno_prueba_regulado ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE cumplimiento.envio_regulatorio ALTER COLUMN enviado_por DROP NOT NULL;
 ALTER TABLE cumplimiento.envio_regulatorio ALTER COLUMN numero_constancia DROP NOT NULL;
 ALTER TABLE cumplimiento.envio_regulatorio ALTER COLUMN respuesta DROP NOT NULL;
@@ -248,6 +249,7 @@ ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN devolucion_comision_id DRO
 ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN fecha_respuesta DROP NOT NULL;
 ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN incluido_en_reporte_mensual DROP NOT NULL;
 ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN justificacion_prorroga DROP NOT NULL;
+ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN monto_reclamado DROP NOT NULL;
 ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN plazo_prorrogado_hasta DROP NOT NULL;
 ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN prorroga_comunicada_al_cliente_en DROP NOT NULL;
@@ -271,6 +273,7 @@ ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN aprobado_por DROP NOT 
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN generado_en DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN generado_por DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN hash_archivo DROP NOT NULL;
+ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN revisado_por DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN url_archivo DROP NOT NULL;
 ALTER TABLE cumplimiento.requerimiento_autoridad ALTER COLUMN bloqueo_saldo_id DROP NOT NULL;
@@ -782,6 +785,7 @@ ALTER TABLE organizador.ejecucion_tarea ALTER COLUMN finalizada_en DROP NOT NULL
 ALTER TABLE organizador.ejecucion_tarea ALTER COLUMN mensaje_error DROP NOT NULL;
 ALTER TABLE organizador.organizador ALTER COLUMN fecha_habilitacion DROP NOT NULL;
 ALTER TABLE organizador.organizador ALTER COLUMN fecha_suspension DROP NOT NULL;
+ALTER TABLE organizador.organizador ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE organizador.sancion_organizador ALTER COLUMN evaluacion_id DROP NOT NULL;
 ALTER TABLE organizador.sancion_organizador ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE organizador.solicitud_organizador ALTER COLUMN fecha_resolucion DROP NOT NULL;
@@ -866,6 +870,7 @@ ALTER TABLE tarifas.factura_electronica ALTER COLUMN url_xml DROP NOT NULL;
 ALTER TABLE tarifas.liquidacion_ingresos ALTER COLUMN asiento_contable_id DROP NOT NULL;
 ALTER TABLE tarifas.liquidacion_ingresos ALTER COLUMN cerrada_en DROP NOT NULL;
 ALTER TABLE tarifas.liquidacion_ingresos ALTER COLUMN cerrada_por DROP NOT NULL;
+ALTER TABLE tarifas.liquidacion_ingresos ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE tarifas.lote_envio_sin ALTER COLUMN codigo_recepcion DROP NOT NULL;
 ALTER TABLE tarifas.lote_envio_sin ALTER COLUMN respuesta DROP NOT NULL;
 ALTER TABLE tarifas.nota_credito_debito ALTER COLUMN devolucion_comision_id DROP NOT NULL;

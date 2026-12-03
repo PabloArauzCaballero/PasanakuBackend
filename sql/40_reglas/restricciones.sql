@@ -857,6 +857,105 @@ ALTER TABLE extracto_bancario
 ALTER TABLE cierre_diario DROP CONSTRAINT IF EXISTS ck_cierre_diario_moneda;
 ALTER TABLE cierre_diario
   ADD CONSTRAINT ck_cierre_diario_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+-- EJEC-7b (B-10, 2026-12-02) · liquidacion_ingresos.moneda, mismo patron: NULL solo en las
+-- liquidaciones de antes y en un mes sin movimientos; CU-35 guarda la unica moneda del mes.
+ALTER TABLE liquidacion_ingresos DROP CONSTRAINT IF EXISTS ck_liquidacion_ingresos_moneda;
+ALTER TABLE liquidacion_ingresos
+  ADD CONSTRAINT ck_liquidacion_ingresos_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+-- EJEC-7c (P-27 de Pablo, 2026-12-02) · un mes con dos monedas se liquida POR SEPARADO, una
+-- liquidacion por moneda y sin tipo de cambio. La unicidad pasa de (periodo) a (moneda, periodo)
+-- NULLS NOT DISTINCT, que el modelo genera desde <<UQ+moneda>> en 30_indices; aca se retira el
+-- unico viejo, que impedia la segunda moneda del mismo mes. Un mes vacio (moneda NULL) sigue
+-- siendo uno solo.
+DROP INDEX IF EXISTS tarifas.uq_liquidacion_ingresos_periodo;
+-- Y un mes cerrado sin movimientos (moneda NULL) es el mes ENTERO: no convive con liquidaciones
+-- por moneda del mismo periodo, ni al reves (NULLS NOT DISTINCT no lo impide: (NULL, p) y (BOB, p)
+-- son claves distintas). btree_gist ya esta instalado (00_extensiones).
+ALTER TABLE liquidacion_ingresos DROP CONSTRAINT IF EXISTS ex_liquidacion_ingresos_mes_vacio;
+ALTER TABLE liquidacion_ingresos DROP CONSTRAINT IF EXISTS ex_liquidacion_ingresos_mes_vacio;
+ALTER TABLE liquidacion_ingresos
+  ADD CONSTRAINT ex_liquidacion_ingresos_mes_vacio
+  EXCLUDE USING gist (periodo WITH =, (moneda IS NULL) WITH <>);
+-- EJEC-7b (B-10, 2026-12-02) · cumplimiento, mismo patron. entorno_prueba_regulado.moneda:
+-- NULL hasta que cumplimiento la cargue con procedencia (dato regulatorio, DECISION_REQUIRED;
+-- no se siembra ni se supone BOB). reclamo_cliente.moneda: la que declara CU-52 junto al monto;
+-- NULL en los de antes y en un monto sin moneda (A-7). reporte_regulatorio.moneda: CU-43 la
+-- escribe con la moneda de lo que suma (monto_equivalente_usd: USD); NULL en los de antes.
+ALTER TABLE entorno_prueba_regulado DROP CONSTRAINT IF EXISTS ck_entorno_prueba_regulado_moneda;
+ALTER TABLE entorno_prueba_regulado
+  ADD CONSTRAINT ck_entorno_prueba_regulado_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+ALTER TABLE reclamo_cliente DROP CONSTRAINT IF EXISTS ck_reclamo_cliente_moneda;
+ALTER TABLE reclamo_cliente
+  ADD CONSTRAINT ck_reclamo_cliente_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+ALTER TABLE reporte_regulatorio DROP CONSTRAINT IF EXISTS ck_reporte_regulatorio_moneda;
+ALTER TABLE reporte_regulatorio
+  ADD CONSTRAINT ck_reporte_regulatorio_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+-- EJEC-7b (B-10, 2026-12-02) · organizador.moneda, mismo patron: la del limite de monto del
+-- nivel. NULL hasta que CU-92 la guarde con el limite que la trae; el limite inicial de CU-90
+-- no tiene moneda con procedencia (regla 97.5.4, DECISION_REQUIRED): no se supone BOB.
+ALTER TABLE organizador.organizador DROP CONSTRAINT IF EXISTS ck_organizador_moneda;
+ALTER TABLE organizador.organizador
+  ADD CONSTRAINT ck_organizador_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+
+-- R7-26 (EJEC-7b) · el dominio también en las columnas de moneda NOT NULL que la aplicación
+-- convierte con Moneda.valueOf / MonedaEnum.fromValue: un código fuera de BOB/USD hoy da un 500
+-- en una respuesta que exige `moneda`. Con chequeo previo: sobre una base con datos fuera de
+-- dominio, `aplicar` corta con el conteo y la consulta que los lista, en vez de un error genérico.
+DO $chequeo_ck_deuda_participante_moneda$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM garantia.deuda_participante WHERE moneda NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de garantia.deuda_participante con moneda fuera de BOB/USD; no se crea ck_deuda_participante_moneda. Listarlas: SELECT moneda, count(*) FROM garantia.deuda_participante WHERE moneda NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_deuda_participante_moneda$;
+ALTER TABLE garantia.deuda_participante DROP CONSTRAINT IF EXISTS ck_deuda_participante_moneda;
+ALTER TABLE garantia.deuda_participante
+  ADD CONSTRAINT ck_deuda_participante_moneda CHECK (moneda IN ('BOB', 'USD'));
+DO $chequeo_ck_tarifario_moneda_base$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM catalogo.tarifario WHERE moneda_base NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de catalogo.tarifario con moneda_base fuera de BOB/USD; no se crea ck_tarifario_moneda_base. Listarlas: SELECT moneda_base, count(*) FROM catalogo.tarifario WHERE moneda_base NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_tarifario_moneda_base$;
+ALTER TABLE catalogo.tarifario DROP CONSTRAINT IF EXISTS ck_tarifario_moneda_base;
+ALTER TABLE catalogo.tarifario
+  ADD CONSTRAINT ck_tarifario_moneda_base CHECK (moneda_base IN ('BOB', 'USD'));
+DO $chequeo_ck_posicion_inversion_moneda$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM inversiones.posicion_inversion WHERE moneda NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de inversiones.posicion_inversion con moneda fuera de BOB/USD; no se crea ck_posicion_inversion_moneda. Listarlas: SELECT moneda, count(*) FROM inversiones.posicion_inversion WHERE moneda NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_posicion_inversion_moneda$;
+ALTER TABLE inversiones.posicion_inversion DROP CONSTRAINT IF EXISTS ck_posicion_inversion_moneda;
+ALTER TABLE inversiones.posicion_inversion
+  ADD CONSTRAINT ck_posicion_inversion_moneda CHECK (moneda IN ('BOB', 'USD'));
+DO $chequeo_ck_limite_operativo_billetera_moneda$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM catalogo.limite_operativo_billetera WHERE moneda NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de catalogo.limite_operativo_billetera con moneda fuera de BOB/USD; no se crea ck_limite_operativo_billetera_moneda. Listarlas: SELECT moneda, count(*) FROM catalogo.limite_operativo_billetera WHERE moneda NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_limite_operativo_billetera_moneda$;
+ALTER TABLE catalogo.limite_operativo_billetera DROP CONSTRAINT IF EXISTS ck_limite_operativo_billetera_moneda;
+ALTER TABLE catalogo.limite_operativo_billetera
+  ADD CONSTRAINT ck_limite_operativo_billetera_moneda CHECK (moneda IN ('BOB', 'USD'));
+DO $chequeo_ck_transaccion_billetera_moneda$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera FROM nucleo_financiero.transaccion_billetera WHERE moneda NOT IN ('BOB', 'USD');
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-BIL-29: % fila(s) de nucleo_financiero.transaccion_billetera con moneda fuera de BOB/USD; no se crea ck_transaccion_billetera_moneda. Listarlas: SELECT moneda, count(*) FROM nucleo_financiero.transaccion_billetera WHERE moneda NOT IN (''BOB'', ''USD'') GROUP BY 1', v_fuera;
+  END IF;
+END $chequeo_ck_transaccion_billetera_moneda$;
+ALTER TABLE nucleo_financiero.transaccion_billetera DROP CONSTRAINT IF EXISTS ck_transaccion_billetera_moneda;
+ALTER TABLE nucleo_financiero.transaccion_billetera
+  ADD CONSTRAINT ck_transaccion_billetera_moneda CHECK (moneda IN ('BOB', 'USD'));
 
 -- R-BIL-30 · una sola salida por estado (F1.L1.M08). El pago y el reembolso son
 -- append-only (R-AUD-01); su estado cambia agregando una fila de historial. Dos
@@ -1207,6 +1306,37 @@ END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cargo_comision_cobrado
   ON cargo_comision (devengo_id)
   WHERE estado = 'COBRADO';
+
+-- R-TAR-20 · un cargo se cobra en la moneda de su devengo (REV-7 R7-32, EJEC-7d 2026-12-03). Con P-27 cada liquidacion
+-- filtra devengos y cargos por SU moneda: un cargo USD sobre un devengo BOB no entraba ni en la de BOB ni en la de USD,
+-- y con saldos en cero las dos cerraban con ese cobro en ningun lado. CU-31 siempre escribe la del devengo, pero esa
+-- invariante vivia en la aplicacion (regla 91.2). Prechequeo: si ya hay filas fuera de la regla, aplicar corta con el
+-- conteo en vez de dejar el trigger sobre datos que lo violan.
+DO $$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera
+    FROM cargo_comision c JOIN devengo_comision d ON d.id = c.devengo_id
+   WHERE c.moneda <> d.moneda;
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-TAR-20: % cargo(s) en otra moneda que su devengo; se corrigen con su contra-asiento antes de aplicar', v_fuera;
+  END IF;
+END $$;
+
+CREATE OR REPLACE FUNCTION fn_tar_cargo_moneda_del_devengo() RETURNS trigger AS $$
+DECLARE v_moneda CHAR(3);
+BEGIN
+  SELECT d.moneda INTO v_moneda FROM devengo_comision d WHERE d.id = NEW.devengo_id;
+  IF v_moneda IS DISTINCT FROM NEW.moneda THEN
+    RAISE EXCEPTION 'R-TAR-20: el cargo de % va en la moneda de su devengo (%), no en %', NEW.devengo_id, v_moneda, NEW.moneda;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_cargo_comision_moneda_del_devengo ON cargo_comision;
+CREATE TRIGGER tg_cargo_comision_moneda_del_devengo
+  BEFORE INSERT OR UPDATE OF moneda, devengo_id ON cargo_comision
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_cargo_moneda_del_devengo();
 
 
 -- ---------------------------------------------------------------------

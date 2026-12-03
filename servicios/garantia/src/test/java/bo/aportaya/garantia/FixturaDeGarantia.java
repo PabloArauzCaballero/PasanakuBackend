@@ -1,5 +1,6 @@
 package bo.aportaya.garantia;
 
+import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -175,6 +176,11 @@ class FixturaDeGarantia {
 
     /** Un fondo del grupo con saldo. Los aportes entran como movimientos. */
     UUID fondo(UUID grupoId, UUID politicaId, String saldo) {
+        return fondo(grupoId, politicaId, saldo, Moneda.BOB);
+    }
+
+    /** Un fondo del grupo con saldo, en la moneda que pide la prueba (datos sinteticos). */
+    UUID fondo(UUID grupoId, UUID politicaId, String saldo, Moneda moneda) {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
@@ -182,12 +188,13 @@ class FixturaDeGarantia {
                     (id, ambito, grupo_id, politica_cobertura_id, cuenta_contable_id, moneda,
                      saldo_disponible, saldo_comprometido, total_aportado, total_cubierto,
                      total_recuperado, total_castigado, estado, version)
-                VALUES (?, 'POR_GRUPO', ?, ?, ?, 'BOB', ?, 0, ?, 0, 0, 0, 'ACTIVO', 0)
+                VALUES (?, 'POR_GRUPO', ?, ?, ?, ?, ?, 0, ?, 0, 0, 0, 'ACTIVO', 0)
                 """,
                 id,
                 grupoId,
                 politicaId,
                 cuentaContable(),
+                moneda.name(),
                 new BigDecimal(saldo),
                 new BigDecimal(saldo));
         return id;

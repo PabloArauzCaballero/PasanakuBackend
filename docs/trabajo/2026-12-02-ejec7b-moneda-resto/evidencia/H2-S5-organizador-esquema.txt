@@ -1,0 +1,61 @@
+# H2.S5 · organizador · esquema: organizador.organizador.moneda CHAR(3) NULL + ck_organizador_moneda (2026-12-02)
+# Fuente: docs/entidades/07_organizador_automatizacion.puml (moneda : CHAR(3) <<NULL>>) + scripts/generar_ddl.py (COLUMNAS_AGREGADAS)
+#         + docs/Restricciones.md (bloque R-BIL-29: ck_organizador_moneda; fila R-BIL-29 suma el limite de monto del organizador)
+
+$ python3 scripts/generar_ddl.py   # corrida 1 (ultimas lineas)
+sql/40_reglas/restricciones.sql: 20 bloques SQL, 202 restricciones · sql/50_verificacion/verificaciones.sql: 1 bloque(s) de control
+total: 7734 filas de semilla · validadas contra el modelo
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4423 líneas, 363 tablas, 3971 columnas)
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+sql/ generado: 363 tablas · 729 claves foráneas · 832 índices · 579 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+
+$ cp -r sql <copia>; python3 scripts/generar_ddl.py; diff -r sql <copia>   # 2da corrida
+exit2=0
+SEGUNDA_SIN_CAMBIOS   (diff -r vacio: la segunda corrida no cambia nada en sql/)
+
+$ git diff --stat -- sql/ scripts/metadata_enriquecida.json
+ scripts/metadata_enriquecida.json                           | 2 +-
+ sql/10_tablas/07_organizador_automatizacion/organizador.sql | 1 +
+ sql/15_infra/columnas_agregadas.sql                         | 2 ++
+ sql/15_infra/nulabilidad.sql                                | 1 +
+ sql/40_reglas/restricciones.sql                             | 6 ++++++
+ sql/60_semillas/24-metadata-comentarios.sql                 | 1 +
+ 6 files changed, 12 insertions(+), 1 deletion(-)
+
+$ git diff -U0 -- sql/ (lineas agregadas)
++++ b/sql/10_tablas/07_organizador_automatizacion/organizador.sql
++  moneda                             CHAR(3),
++++ b/sql/15_infra/columnas_agregadas.sql
++ALTER TABLE organizador.organizador ADD COLUMN IF NOT EXISTS moneda CHAR(3);
++COMMENT ON COLUMN organizador.organizador.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
++++ b/sql/15_infra/nulabilidad.sql
++ALTER TABLE organizador.organizador ALTER COLUMN moneda DROP NOT NULL;
++++ b/sql/40_reglas/restricciones.sql
++-- EJEC-7b (B-10, 2026-12-02) · organizador.moneda, mismo patron: la del limite de monto del
++-- nivel. NULL hasta que CU-92 la guarde con el limite que la trae; el limite inicial de CU-90
++-- no tiene moneda con procedencia (regla 97.5.4, DECISION_REQUIRED): no se supone BOB.
++ALTER TABLE organizador.organizador DROP CONSTRAINT IF EXISTS ck_organizador_moneda;
++ALTER TABLE organizador.organizador
++  ADD CONSTRAINT ck_organizador_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
++++ b/sql/60_semillas/24-metadata-comentarios.sql
++COMMENT ON COLUMN organizador.organizador.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
+
+$ docker exec -w /repo/sql pg-ejec7 psql -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -q -f /repo/sql/aplicar.sql
+(NOTICE «already exists, skipping» de indices preexistentes: 1526 lineas, omitidas)
+ fn_seg_aplicar_rls 
+--------------------
+ 
+(1 row)
+
+exit=0
+
+$ psql: columna, CHECK y conteo (deriva: puml = DDL = base; el repositorio jOOQ nombra la columna "moneda")
+organizador|moneda|character|3|YES
+ck_organizador_moneda|CHECK (((moneda IS NULL) OR (moneda = ANY (ARRAY['BOB'::bpchar, 'USD'::bpchar]))))
+0|0
+
+$ psql: el CHECK rechaza una moneda fuera del dominio (fila sintetica, en transaccion con ROLLBACK)
+BEGIN
+ERROR:  new row for relation "organizador" violates check constraint "ck_organizador_moneda"

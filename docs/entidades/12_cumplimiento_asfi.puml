@@ -1234,6 +1234,7 @@ entity "reporte_regulatorio" as repreg {
   cantidad_registros : INTEGER
   reporte_en_cero : BOOLEAN
   monto_total : DECIMAL(18,2)
+  moneda : CHAR(3) <<NULL>>
   url_archivo : VARCHAR(255) <<NULL>>
   hash_archivo : VARCHAR(64) <<NULL>>
   fecha_limite : DATE <<IDX>>
@@ -1355,6 +1356,7 @@ entity "reclamo_cliente" as reclamo {
   categoria : VARCHAR(30) <<CK, IDX>>
   producto : VARCHAR(30)
   monto_reclamado : DECIMAL(14,2) <<NULL>>
+  moneda : CHAR(3) <<NULL>>
   descripcion : TEXT
   canal_ingreso : VARCHAR(15) <<CK>>
   estado : VARCHAR(15) <<CK, IDX>>
@@ -1528,6 +1530,7 @@ entity "entorno_prueba_regulado" as sandbox {
   alcance : JSONB
   limite_usuarios : INTEGER <<NULL>>
   limite_monto_operacion : DECIMAL(16,2) <<NULL>>
+  moneda : CHAR(3) <<NULL>>
   garantia_constituida : DECIMAL(16,2) <<NULL>>
   fecha_inicio : DATE
   fecha_fin : DATE

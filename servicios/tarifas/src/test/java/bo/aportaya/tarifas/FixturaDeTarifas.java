@@ -52,6 +52,11 @@ class FixturaDeTarifas {
         return tarifarioBorrador(codigo);
     }
 
+    /** Con su {@code moneda_base}: las pruebas de moneda (B-10) corren en BOB y en USD. */
+    UUID tarifarioVigente(String codigo, String monedaBase) {
+        return tarifarioBorrador(codigo, monedaBase);
+    }
+
     /** Pasa el tarifario a VIGENTE, con lo que ck_tarifario_publicado exige. */
     void activar(UUID tarifarioId) {
         dsl.execute(
@@ -69,15 +74,20 @@ class FixturaDeTarifas {
 
     /** Un tarifario en borrador: el que se puede editar. */
     UUID tarifarioBorrador(String codigo) {
+        return tarifarioBorrador(codigo, "BOB");
+    }
+
+    UUID tarifarioBorrador(String codigo, String monedaBase) {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
                 INSERT INTO catalogo.tarifario
                     (id, codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso)
-                VALUES (?, ?, 1, 'Borrador de prueba', 'BORRADOR', 'BOB', now(), 30)
+                VALUES (?, ?, 1, 'Borrador de prueba', 'BORRADOR', ?, now(), 30)
                 """,
                 id,
-                codigo);
+                codigo,
+                monedaBase);
         return id;
     }
 

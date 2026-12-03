@@ -66,7 +66,7 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 48,
    "tablasDeNegocio": 45,
-   "columnas": 561,
+   "columnas": 564,
    "relaciones": 101,
    "appendOnly": 3,
    "conDatosPersonales": 12,
@@ -165,7 +165,7 @@
    "descripcion": "Organizador y Automatización. Administrar es un rol, no un negocio: el organizador no cobra ni custodia.",
    "tablas": 16,
    "tablasDeNegocio": 13,
-   "columnas": 153,
+   "columnas": 154,
    "relaciones": 17,
    "appendOnly": 1,
    "conDatosPersonales": 0,
@@ -187,7 +187,7 @@
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
    "tablas": 32,
    "tablasDeNegocio": 28,
-   "columnas": 354,
+   "columnas": 355,
    "relaciones": 65,
    "appendOnly": 2,
    "conDatosPersonales": 4,
@@ -9992,6 +9992,7 @@
    },
    "notaDeSistema": "UNIQUE (concepto, nivel_debida_diligencia, ventana) con vigencias. Nunca se borra un límite: se cierra su vigencia y se crea el nuevo, de modo que siempre se puede reconstruir qué límite regía el día de una operación cuestionada.",
    "reglas": [
+    "ck_limite_operativo_billetera_moneda",
     "ex_limite_vigencia"
    ],
    "columnas": [
@@ -10121,7 +10122,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo cumplimiento la escribe. La referencian nucleo_financiero.consumo_limite. Reglas nombradas: ex_limite_vigencia.",
+   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo cumplimiento la escribe. La referencian nucleo_financiero.consumo_limite. Reglas nombradas: ck_limite_operativo_billetera_moneda, ex_limite_vigencia.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -10214,6 +10215,7 @@
    },
    "notaDeSistema": "Restricción de exclusión: no puede haber dos tarifarios VIGENTE con el mismo código y vigencias solapadas. Un tarifario VIGENTE es inmutable —corregir un precio obliga a crear la versión siguiente— y los sustituidos no se borran nunca.",
    "reglas": [
+    "ck_tarifario_moneda_base",
     "ex_tarifario_vigente",
     "ck_tarifario_publicado"
    ],
@@ -10489,7 +10491,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de identidad.usuario, tarifario. La referencian tarifario, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.concepto_tarifa, tarifas.cotizacion_comision, tarifas.devengo_comision, tarifas.simulacion_tarifa, tarifas.tarifa_congelada_grupo. Reglas nombradas: ex_tarifario_vigente, ck_tarifario_publicado.",
+   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de identidad.usuario, tarifario. La referencian tarifario, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.concepto_tarifa, tarifas.cotizacion_comision, tarifas.devengo_comision, tarifas.simulacion_tarifa, tarifas.tarifa_congelada_grupo. Reglas nombradas: ck_tarifario_moneda_base, ex_tarifario_vigente, ck_tarifario_publicado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -16620,6 +16622,7 @@
     "negocio": "Permite lanzar algo que todavía no está en la licencia, con tope de usuarios, tope de monto por operación, garantía constituida y plazo. Que esos límites sean columnas permite que el sistema los haga cumplir solo, que es la única forma de no salirse del sandbox sin darse cuenta."
    },
    "reglas": [
+    "ck_entorno_prueba_regulado_moneda",
     "ck_sandbox_limites"
    ],
    "columnas": [
@@ -16684,6 +16687,16 @@
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(16,2), opcional, sensibilidad financiero.",
      "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "garantia_constituida",
@@ -16751,7 +16764,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo.licencia_regulatoria. Reglas nombradas: ck_sandbox_limites.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo.licencia_regulatoria. Reglas nombradas: ck_entorno_prueba_regulado_moneda, ck_sandbox_limites.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -21257,6 +21270,7 @@
     "porQue": "Porque la tasa de reclamos resueltos a favor del cliente es el indicador que mira el supervisor: si sube, hay un problema de producto, no de atención. Y ese indicador no se puede calcular sin estas tablas."
    },
    "reglas": [
+    "ck_reclamo_cliente_moneda",
     "ck_reclamo_plazo",
     "ck_reclamo_dias",
     "uq_reclamo_codigo",
@@ -21376,6 +21390,16 @@
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(14,2), opcional, sensibilidad financiero.",
      "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "descripcion",
@@ -21604,7 +21628,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de auditoria.ticket_soporte, identidad.usuario, punto_reclamo, tarifas.devolucion_comision. La referencian instancia_reclamo, tarifas.devolucion_comision. Reglas nombradas: ck_reclamo_plazo, ck_reclamo_dias, uq_reclamo_codigo, ck_reclamo_prorroga, ck_reclamo_prorroga_extendida, ck_reclamo_reparacion, ck_reclamo_conservacion, ix_reclamo_vencidos.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de auditoria.ticket_soporte, identidad.usuario, punto_reclamo, tarifas.devolucion_comision. La referencian instancia_reclamo, tarifas.devolucion_comision. Reglas nombradas: ck_reclamo_cliente_moneda, ck_reclamo_plazo, ck_reclamo_dias, uq_reclamo_codigo, ck_reclamo_prorroga, ck_reclamo_prorroga_extendida, ck_reclamo_reparacion, ck_reclamo_conservacion, ix_reclamo_vencidos.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -22404,6 +22428,7 @@
     "porQue": "Porque el incumplimiento más común y más caro no es hacer las cosas mal: es no mandar a tiempo. Un calendario en una planilla no sobrevive a la primera rotación de personal."
    },
    "reglas": [
+    "ck_reporte_regulatorio_moneda",
     "ck_reporte_en_cero",
     "uq_reporte_catalogo_periodo",
     "ck_reporte_segregacion",
@@ -22529,6 +22554,16 @@
      "sensibilidad": "FINANCIERO"
     },
     {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "url_archivo",
      "tipo": "VARCHAR(255)",
      "nulable": true,
@@ -22635,7 +22670,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo_reporte_regulatorio, identidad.usuario. La referencian envio_regulatorio, registro_operacion_relevante. Reglas nombradas: ck_reporte_en_cero, uq_reporte_catalogo_periodo, ck_reporte_segregacion, ix_reporte_vencidos.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo_reporte_regulatorio, identidad.usuario. La referencian envio_regulatorio, registro_operacion_relevante. Reglas nombradas: ck_reporte_regulatorio_moneda, ck_reporte_en_cero, uq_reporte_catalogo_periodo, ck_reporte_segregacion, ix_reporte_vencidos.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -34385,7 +34420,9 @@
     "porQue": "Sin deuda como entidad independiente, el incumplimiento se cierra cuando el grupo cierra, y quien abandonó no tiene ninguna consecuencia duradera."
    },
    "notaDeSistema": "CHECK saldo_actual = capital_original + recargos_acumulados - total_abonado. fecha_prescripcion indexada para el barrido de prescripciones.",
-   "reglas": [],
+   "reglas": [
+    "ck_deuda_participante_moneda"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -34676,7 +34713,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cobertura_incumplimiento, grupos.grupo, grupos.participante, identidad.usuario, registro_incumplimiento. La referencian abono_recuperacion, castigo_deuda, ejecucion_aval, subrogacion.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cobertura_incumplimiento, grupos.grupo, grupos.participante, identidad.usuario, registro_incumplimiento. La referencian abono_recuperacion, castigo_deuda, ejecucion_aval, subrogacion. Reglas nombradas: ck_deuda_participante_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -60818,6 +60855,7 @@
    },
    "notaDeSistema": "Una por orden; posicion_externa única es la referencia del aliado. R-INV-04: un DPF tiene vencimiento y no tiene cuotas; un fondo tiene cuotas, valor de entrada y marca máxima. El saldo no se guarda: se deriva de los comprobantes (costo base creado por la suscripción menos el liberado por cada liquidación).",
    "reglas": [
+    "ck_posicion_inversion_moneda",
     "ck_posicion_inv_tipo",
     "ck_posicion_inv_cierre",
     "ck_posicion_inv_cerrada_sin_cuotas",
@@ -61109,7 +61147,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema inversiones; la escribe y la lee solo el servicio inversiones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de orden_inversion, producto_inversion, version_condiciones. La referencian comision_exito, comprobante_inversion, conciliacion_interes, devengo_dpf, distribucion_interes, rescate_inversion. Reglas nombradas: ck_posicion_inv_tipo, ck_posicion_inv_cierre, ck_posicion_inv_cerrada_sin_cuotas, ck_posicion_inv_vencimiento.",
+   "sistema": "Vive en el esquema inversiones; la escribe y la lee solo el servicio inversiones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de orden_inversion, producto_inversion, version_condiciones. La referencian comision_exito, comprobante_inversion, conciliacion_interes, devengo_dpf, distribucion_interes, rescate_inversion. Reglas nombradas: ck_posicion_inversion_moneda, ck_posicion_inv_tipo, ck_posicion_inv_cierre, ck_posicion_inv_cerrada_sin_cuotas, ck_posicion_inv_vencimiento.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -73749,6 +73787,7 @@
     "uq_tx_inversion_origen",
     "uq_tx_rescate_origen",
     "uq_tx_compra_mercado_origen",
+    "ck_transaccion_billetera_moneda",
     "uq_transaccion_billetera_asiento",
     "ix_transaccion_ocurrida"
    ],
@@ -74181,7 +74220,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, ck_transaccion_billetera_moneda, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -76267,7 +76306,9 @@
     "porQue": "Porque ser organizador es un rol con estado propio (POSTULADO → EN_EVALUACION → CAPACITACION_PENDIENTE → HABILITADO → LIMITADO → SUSPENDIDO → DESHABILITADO), con métricas propias y con un proceso de habilitación que la cuenta de usuario no tiene. Y porque el mismo usuario es organizador en unos grupos y participante en otros.\n\nQué NO lleva, y por qué importa. No tiene cuentaCobroId ni comisionAcumulada(): no hay nada que pagarle, así que no hay a dónde pagarle. Si además participa en el grupo que administra, lo hace como participante normal (M2), con sus propias obligaciones (M3) y su turno (M4) — por la vía de siempre, sin trato especial."
    },
    "notaDeSistema": "usuario_id UNIQUE. grupos_activos y monto_administrado_actual son contadores mantenidos por trigger: hacen cumplir los límites sin recorrer toda la cartera en cada validación.",
-   "reglas": [],
+   "reglas": [
+    "ck_organizador_moneda"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -76361,6 +76402,16 @@
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(16,2), obligatoria, sensibilidad financiero.",
      "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "calificacion_promedio",
@@ -76499,7 +76550,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian capacitacion_organizador, contrato_organizador, evaluacion_desempeno, grupos.grupo, publicidad.anunciante, sancion_organizador.",
+   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian capacitacion_organizador, contrato_organizador, evaluacion_desempeno, grupos.grupo, publicidad.anunciante, sancion_organizador. Reglas nombradas: ck_organizador_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -85135,7 +85186,10 @@
     "queEs": "El cierre mensual del ingreso: devengado, cobrado, exonerado, devuelto, incobrable, impuestos, costos de proveedores e ingreso neto.",
     "negocio": "Es el estado de resultados del producto, construido desde los devengos y no desde una planilla aparte. Y es el número que se compara contra la contabilidad: si liquidacion_ingresos.total_cobrado no coincide con el saldo de la cuenta de ingresos del mayor, hay un problema y se ve el mismo mes."
    },
-   "reglas": [],
+   "reglas": [
+    "ck_liquidacion_ingresos_moneda",
+    "ex_liquidacion_ingresos_mes_vacio"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -85155,8 +85209,7 @@
      "negocio": "Atributo que representa periodo en el modelo de liquidacion_ingresos.",
      "origenNegocio": "convencion",
      "sistema": "CHAR(7), obligatoria, restricción única.",
-     "sensibilidad": "NINGUNA",
-     "unica": true
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "fecha_inicio",
@@ -85259,6 +85312,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "cantidad_operaciones",
      "tipo": "INTEGER",
      "nulable": false,
@@ -85349,7 +85412,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, nucleo_financiero.asiento_contable. La referencian costo_proveedor_operacion.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, nucleo_financiero.asiento_contable. La referencian costo_proveedor_operacion. Reglas nombradas: ck_liquidacion_ingresos_moneda, ex_liquidacion_ingresos_mes_vacio.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
