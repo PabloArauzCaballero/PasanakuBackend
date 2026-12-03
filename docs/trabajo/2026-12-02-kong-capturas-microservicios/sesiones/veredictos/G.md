@@ -292,3 +292,69 @@ de la sesión detenido al cerrar. El worktree del revisor (`/home/user/wt-g`) es
 
 `docker compose … --profile base --profile esquemas down -v` (red `aportaya-interna` removida, `docker ps -q` → 0);
 subject `prueba-revg4.auditoria.reporte_denegado-value` borrado (soft + `permanent=true`, `200 200`).
+
+---
+
+# Ronda 5 — REV-G5
+
+> **VEREDICTO: PASS — 2 / 2 microtareas en PASS.** H5.S1.M1 **PASS**: los 15 mutantes de REV-G3/REV-G4 (reconstruidos
+> por mí) y mis **20 mutantes nuevos** mueren todos (exit 1), los controles dan exit 0, el `.sh` del ejecutor reproduce
+> `casos=48 vivos=0` y la tabla es idéntica a la del generador. H5.S1.M2 **PASS** (regresión contra un registry real
+> nuevo). **No bloquea** (ver O-5): la CI del head tiene **1 job en rojo**, `Los cinco corredores`, por un test **ajeno al
+> lote** que falla al azar (`CU14ReversaConReembolsoSolicitadoTest`, UUID aleatorio que contiene «437») y que dev corrigió
+> en `7a361c9eb` **después** del merge de la rama; hay que mergear dev otra vez antes de integrar.
+
+- Fecha: 2026-12-03 · Rama revisada: `claude/kong-g-schema-registry` @ `4eb382d28` (último commit 17:02 UTC; revisión
+  arrancada 17:27 UTC, >10 min sin commits) · PR #577 (draft, sin cambiar).
+- Entorno: `dockerd` local; `cp-kafka:7.7.1` de `mirror.gcr.io` (Docker Hub → 429) re-etiquetado;
+  `cp-schema-registry:7.7.1` en caché; compose real `despliegue/compose/base.yml` (`kafka` + `schema-registry`).
+  Registry **vacío** al empezar (`[]`).
+- No se tocó código de producto, scripts del ejecutor ni el inventario. Mis scripts (`revg5_mutantes.py`,
+  `revg5_niveles.py`) viven en el scratch de la sesión; cada mutación se describe abajo con su texto para reproducirla.
+
+## Tabla
+
+| ID | Veredicto | Comando (revisor) | Salida recortada | Motivo |
+|---|---|---|---|---|
+| Control sano | PASS | `python3 evidencia/H5.S1.M1-inventariar.py --verificar inventario/kafka.md; echo rc=$?` | `274 tipos · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=0` · `rc=0` | |
+| R4-1…4 · `.sh` del ejecutor | PASS | `bash evidencia/H5.S1.M1-mutantes-verificar.sh` | 44 mutantes (r1–r8, m1–m4, p1–p12, n1–n7, s1–s13) `exit=1`, c1–c4 `exit=0` · `casos=48 (44 mutantes + 4 controles) vivos=0 invalidos=0` | Reproduce. |
+| R4-1…3 · r1–r8 y n1–n7 reconstruidos por mí | PASS | `python3 -I revg5_mutantes.py` (copias temporales; `--verificar <copia>`; reconstruidos desde las tablas de las rondas 3 y 4, no desde el `.sh`) | r1 `fallos` (cita falsa tras `; `) · r2 (sin backticks tras `<br>`) · r3/r4 `fila REPETIDA … (lineas 215 y 216)` · r5 `PublicadorDeIndicadores.java:75` · r6 `BitacoraDeAccesos.java:58` · r7 `:12 no es un @KafkaListener` · r8 `dueno «entregas» y el esperado es «aportes»` · n1 `:65 es un @KafkaListener de [aporte_aplicado]` · n2 `application.yml:12 no es una cita … legible` · n3/n4/n5 `fila REPETIDA` · n6 `…/BitacoraDeCuenta.java:94 no es una cita … legible` · n7 `mas veces que sus 1 origen(es) reales` — **15/15 rc=1** | Cerrados. |
+| **Mutantes NUEVOS de REV-G5 (20)** | PASS | `python3 -I revg5_mutantes.py` | **todos rc=1**: x01 `CU73VerificarCadena.java:9999` en `cadena_rota` → `fuera del archivo (146 lineas)` · x02 `AvisoDeAporteCobrado.java:1` (archivo real, línea que no emite) → `ese sitio no emite el tipo` · x03 tópico `aportaya.transparencia.Cadena_Rota` → `FALTA la fila de …cadena_rota` · x04 fila de `rol_asignado` con 5ª celda con cita falsa → `fila mal formada (5 celdas)` · x05 fila de `aporte_cobrado` con 3 celdas → `fila mal formada (3 celdas)` · x06 `### Continuacion` antes de la línea de `rol_asignado` → `linea con pipe y topico que no es fila de ninguna tabla` · x07 `\| \`…BitacoraDeCuenta.java:94\`` en la celda → `ese sitio no emite` · x08 `<!-- \`…BitacoraDeCuenta.java:94\` -->` en la celda → idem · x09 fila duplicada falsa dentro de `<!-- … -->` → `fila … no reconocida («<!--»)` · x10 `[ver](servicios/…/BitacoraDeCuenta.java:94)` → `no emite` · x11 cita real como texto de enlace con destino falso → `declara via «?»` · x12 `…BitacoraDeCuenta.java#L94` → `no es una cita … legible` · x13 U+200B dentro de la ruta → `no es una cita … legible` · x14 ruta con `\` → `referencia archivo:linea que no es una cita` · x15 dup con tópico `_aportaya.identidad.rol_asignado_` → `no reconocida` · x16 dup con fin de línea CRLF → `fila REPETIDA` · x17 consumidor `ConsumidorDePeriodoRecaudadoKafka.java:39, 9999` → `fuera del archivo (66 lineas)` · x18 separadora `\|---\|---\|---\|` (3 columnas) → `linea con pipe y topico que no es fila` · x19 ruta con `&#47;` → `no es una cita` · x20 `./servicios/…:94` → `no emite`. Controles: k1 espacios al final de la fila → rc=0 · k2 `<br>`→`<br/>` en consumidores → rc=0. `casos=37 mutantes=35 controles=2 vivos=[] controles_mal=[]` | Ninguna mentira pasa. |
+| R4-5 `.gitleaksignore` | PASS | `git diff origin/dev HEAD -- .gitleaksignore` · `git show 504d5e960:.gitleaksignore \| sed -n 786p` · `md5sum` vs `534da43a3` · `grep abcdef123456 PatronDeLogTest.java` · `git rev-parse 504d5e960` · `grep '\*' .gitleaksignore` | +3 líneas (2 comentario + `504d5e960be4ecf4bb25928a7c9a31f69b853416:.gitleaksignore:generic-api-key:786`); la línea 786 es el **comentario** `# Fixture sintética de PatronDeLogTest (B-41): "token: abcdef123456"…`, md5 `5ee458b2…` **igual** en los dos commits; el valor es el literal del test (`:91`, que afirma que se enmascara a `[PROTEGIDO]`): relleno secuencial, no un secreto; SHA completo de 40, regla y línea exactas, **sin comodín** (el único `*` del archivo está en un comentario, línea 106); `504d5e960` es ancestro de HEAD y no de dev · job `Dependencias, secretos e imagen` → **`success`** (17:07:53Z) | Cerrado. |
+| M1 generación reproducible | PASS | `python3 evidencia/H5.S1.M1-inventariar.py evidencia/H5.S1.M1-kafka-topics-list.txt` · `cmp` del bloque de la tabla «Topico» generado vs `inventario/kafka.md` | `TOTAL broker aportaya.*=334 · DLT=52 · … listeners=26 · topicos consumidos=53 · consumidos sin DLT=1 · descartes=0 · filas=340` · 342 líneas vs 342 · `TABLA_IDENTICA` | |
+| Inventario vs ronda 4 | PASS | `git diff 3da3dd548 HEAD -- inventario/kafka.md` · `git show 3da3dd548:…/kafka.md \| grep -A1 '^\| Topico'` | +5/−3: la línea `\|---\|---\|---\|---\|` y el párrafo de cifras de la verificación; en `3da3dd548` el encabezado (`:62`) iba seguido directo de la 1ª fila (sin separadora: GFM no la mostraba como tabla) | Justificado (desvío declarado en la entrega); las 340 filas no cambian. |
+| M2 `extraer --verificar` | PASS | `python3 scripts/registrar_esquemas.py extraer --verificar; echo rc=$?` | `leidos=237 · resueltos=237 · descartes=0 · tipos sin payload estable=50` · `224 esquemas en el codigo, 224 en disco, 0 con deriva` · `rc=0`; árbol limpio | |
+| M2 registro ×2 | PASS | `no_proxy='*' python3 scripts/registrar_esquemas.py registrar --registry http://172.18.0.3:8081` dos veces | `rc1=0` `rc2=0` · `registrar: 224/224 subjects registrados con BACKWARD` ×2 · `diff` de las líneas `OK` → `IDS_IDENTICOS` | Idempotente. |
+| M2 config | PASS | `curl $R/subjects` · `$R/config` · `$R/config/<s>` ×224 | `224` · `{"compatibilityLevel":"BACKWARD"}` · `BACKWARD=224` | |
+| M2 3 niveles | PASS | `revg5_niveles.py` sobre un subject **no usado en rondas previas**: `transparencia.cadena_rota` (6 propiedades requeridas, `additionalProperties:false`), copia `prueba-revg5.…` | correcto: mismo esquema al real → `{'id': 211}`, versiones `[1]` · límite (`nota_revg5` opcional): `is_compatible: True`, `id 225`, `[1, 2]` · inválido a (quitar `severidad`) → `409 PROPERTY_REMOVED_FROM_CLOSED_CONTENT_MODEL` · inválido b (`severidad`→integer) → `409 TYPE_CHANGED` · real después `[1]` · copia borrada `200 200` | |
+| Merge de dev | PASS (ver O-5) | `git merge-base --is-ancestor 9f1a128e3 HEAD` · `git log HEAD..origin/dev` · `git merge-tree --write-tree HEAD origin/dev` | `DEV_9f1a_MERGEADO` · dev avanzó a `3f6d9028c` (17:26 UTC, **después** del merge de la rama a las 17:02): lote I y `claude/mvp-flaky-pii` (incluye `7a361c9eb`, `57d15c6a9`) · `MERGE_LIMPIO_CON_DEV_NUEVO` | El dev vigente al cerrar la entrega está mergeado. |
+| Alcance | PASS | `git diff --name-only origin/dev...HEAD` · `-- servicios plataforma apps \| wc -l` · binarios de captura añadidos · tests tocados | 224 `contratos/esquemas-eventos/` + `.gitleaksignore` (decisión del orquestador), `base.yml`, `infra.yml`, ADR-064, `_Arquitectura.md`, `planes/00 Plan maestro.md`, `scripts/registrar_esquemas.py`, 20 en `docs/trabajo/…` · `0` · `0` · `0` | |
+| Lockfiles | PASS | blob de cada lockfile versionado HEAD vs `9f1a128e3` y vs `origin/dev` actual | `lockfiles=19 diferentes=0` (ambos) | |
+| Bóveda | PASS | `python3 scripts/verificar_boveda.py` | `TODO OK` rc=0 | |
+| CI del head `4eb382d28` | **no bloquea (O-5)** | `gh api …/commits/4eb382d28/check-runs` · `gh api …/actions/jobs/144442419640/logs` | `success=9` (incl. `Dependencias, secretos e imagen`, Trivy, bootJar/docker, bóveda, PostgreSQL real) · `skipped=8` · **`failure=1`: `Los cinco corredores`**, paso `14 · integrationTest`: `CU14ReversaConReembolsoSolicitadoTest > rechaza · A4 … FAILED` · `Expecting actual: "{… "eventoId": "31f979ff-857c-4a0b-bcd3-4cd73343786b" …}" not to contain: "437"` · `271 tests completed, 1 failed` | Clase **flaky preexistente**, no del lote: el `eventoId` es un UUID aleatorio que contiene «437» (`"437" in uuid → True`, posición 30) y el test busca un importe por subcadena; el lote no toca `servicios/` ni tests (`0`); dev lo corrigió en `7a361c9eb` («CU14 sin PII ya no falla al azar por UUID con "437"»), que **no** está en HEAD. No se re-corrió. |
+
+## Observaciones (no bloquean)
+
+- **O-5 (antes de integrar)**: mergear `origin/dev` @ `3f6d9028c` (merge limpio, comprobado con `merge-tree`) para traer
+  `7a361c9eb`/`57d15c6a9` y dejar `Los cinco corredores` en verde sobre el head nuevo. No cambia nada del lote.
+- **O-6**: los 20 mutantes de esta ronda (x01–x20) no están en el `.sh` del ejecutor; si se quiere que queden como
+  regresión del verificador, sumarlos (texto en la tabla).
+- **O-7**: el fallo de x11 (cita real como texto de un enlace con destino falso) sale como `declara via «?»`, no como
+  «destino falso»: mata el mutante, pero el mensaje no nombra la mentira. Cosmético.
+
+## No cubierto por el revisor
+
+- Karapace en runtime y FAQ de `confluent.io` (mismos bloqueos de red que rondas previas; no se reintentó).
+- Los 50 `SIN_PAYLOAD_ESTABLE` se contaron (`extraer`), no se revisaron uno por uno.
+- Esta ronda no repitió el rastreo independiente de productores/consumidores de la ronda 4: el código de `servicios/` y
+  `plataforma/` no cambió desde entonces (`git diff --name-only origin/dev...HEAD -- servicios plataforma` → 0) y la
+  tabla es idéntica al generador.
+- Las citas de la tabla de hallazgos G-1…G-5 siguen sin verificación automática (igual que en la ronda 4).
+- No re-corrí la CI ni el `integrationTest` de `aportes` localmente; la clasificación del rojo se basa en el log del job
+  y en el commit de dev que lo corrige.
+
+## Limpieza
+
+`docker compose … --profile base --profile esquemas down -v` (red `aportaya-interna` removida, `docker ps -q` → 0);
+subject `prueba-revg5.transparencia.cadena_rota-value` borrado (soft + `permanent=true`, `200 200`); `dockerd` de la
+sesión detenido al cerrar.
