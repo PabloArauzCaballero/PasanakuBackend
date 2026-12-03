@@ -1,0 +1,21 @@
+$ git -C rev-wt rev-parse HEAD
+14573ba6194b01f4f88ad13d3a2d7acbe338b9b4
+$ ./gradlew --continue --rerun-tasks :servicios:{aportes,garantia}:{test,integrationTest,webTest,testBarrido,check}   (con CU21R19TerceraPasadaTest, CU21R19SegundaPasadaMoraTest y CU25R19SegundaPasadaTest agregadas, sin otro cambio)
+BUILD SUCCESSFUL in 2m 50s
+aportes:test tests 95 failures 0 errors 0 skipped 0
+aportes:integrationTest tests 267 failures 0 errors 0 skipped 0
+aportes:webTest tests 121 failures 0 errors 0 skipped 0
+aportes:testBarrido tests 4 failures 0 errors 0 skipped 0
+garantia:test tests 54 failures 0 errors 0 skipped 0
+garantia:integrationTest tests 115 failures 0 errors 0 skipped 0
+garantia:webTest tests 55 failures 0 errors 0 skipped 0
+garantia:testBarrido tests 2 failures 0 errors 0 skipped 0
+--- suites de R19-01 / R19-02 / R19-07 (dirigidas)
+<testsuite name="bo.aportaya.aportes.CU21R19MoraPorOtrosCaminosRollbackTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.aportes.CU21R19MoraPorOtrosCaminosTest" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.aportes.CU21R19RevisionP16Test" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.aportes.CU21R19SegundaPasadaMoraTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.aportes.CU21R19TerceraPasadaTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.CU25ExpedienteAutomaticoTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.CU25R19SegundaPasadaTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.consumo.ConsumidorDeCuotasEnMoraKafkaTest" tests="13" skipped="0" failures="0" errors="0"
