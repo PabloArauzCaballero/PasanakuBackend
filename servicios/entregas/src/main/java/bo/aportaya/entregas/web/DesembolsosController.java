@@ -1,13 +1,16 @@
 package bo.aportaya.entregas.web;
 
+import bo.aportaya.entregas.aplicacion.CU28AnularOrden;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso;
 import bo.aportaya.entregas.aplicacion.ConsultarDesembolsos;
 import bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta;
 import bo.aportaya.entregas.web.generado.DesembolsosApi;
 import bo.aportaya.entregas.web.generado.modelo.DesembolsoEnLista;
+import bo.aportaya.entregas.web.generado.modelo.EntradaAnulacionDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.EntradaOrdenDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.EntradaRespuestaDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeDesembolsos;
+import bo.aportaya.entregas.web.generado.modelo.SalidaAnulacionDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.SalidaIntentoDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.SalidaOrdenDesembolso;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -37,16 +40,40 @@ public class DesembolsosController implements DesembolsosApi {
     private final ConsultarDesembolsos consultas;
     private final SesionDeLaPeticion sesion;
     private final MedidaDeCuenta medidaDeCuenta;
+    private final bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas;
+    private final CU28AnularOrden anulacion;
 
     public DesembolsosController(
             CU28EmitirDesembolso cu28,
+            CU28AnularOrden anulacion,
             ConsultarDesembolsos consultas,
             SesionDeLaPeticion sesion,
-            MedidaDeCuenta medidaDeCuenta) {
+            MedidaDeCuenta medidaDeCuenta,
+            bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas) {
         this.cu28 = cu28;
+        this.anulacion = anulacion;
         this.consultas = consultas;
         this.sesion = sesion;
         this.medidaDeCuenta = medidaDeCuenta;
+        this.firmas = firmas;
+    }
+
+    // R10-16 · el estado honesto de las firmas para el portal: cifras y fechas, sin datos de personas.
+    @Override
+    @Permiso("ENTREGA_AUTORIZAR")
+    @PermisoAlternativo({"ENTREGA_EJECUTAR", "AUDITORIA_LEER"})
+    public ResponseEntity<bo.aportaya.entregas.web.generado.modelo.EstadoDeLasFirmas> consultarEstadoDeLasFirmas() {
+        Traza.marcarCasoDeUso("CU-28", "estado-de-las-firmas");
+        var e = firmas.ver(sesion.actual());
+        var salida = new bo.aportaya.entregas.web.generado.modelo.EstadoDeLasFirmas();
+        salida.setStepUpExigidoDesde(e.stepUpExigidoDesde());
+        salida.setConvivenciaVigente(e.convivenciaVigente());
+        salida.setEvidenciaExigida(
+                bo.aportaya.entregas.web.generado.modelo.EstadoDeLasFirmas.EvidenciaExigidaEnum.fromValue(
+                        e.evidenciaExigida()));
+        salida.setEntregasSinTitularConfirmado(e.entregasSinTitularConfirmado());
+        salida.setVerificadorDeCuentas(e.verificadorDeCuentas());
+        return ResponseEntity.ok(salida);
     }
 
     // Tesoreria la opera (ENTREGA_EJECUTAR) y Auditoria la lee: ninguno de los dos mueve plata desde aca.
@@ -101,8 +128,10 @@ public class DesembolsosController implements DesembolsosApi {
                         cuerpo.getCuentaDestinoId(),
                         cuerpo.getGlosa(),
                         idempotencyKey.toString(),
-                        Boolean.TRUE.equals(cuerpo.getSaldoRetenido()),
-                        retenida),
+                        // R2 (EJEC10): saldoRetenido del cuerpo se acepta por compatibilidad y se IGNORA; lo decide
+                        // el caso de uso desde el fondeo del pozo (regla 90.1.7).
+                        retenida,
+                        cuerpo.getEvidenciaMfa()),
                 ctx);
 
         var respuesta = new SalidaOrdenDesembolso();
@@ -113,6 +142,23 @@ public class DesembolsosController implements DesembolsosApi {
         respuesta.setEsNueva(salida.esNueva());
 
         var estado = salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK;
+        return ResponseEntity.status(estado).body(respuesta);
+    }
+
+    /** R10-18 / R10-23 · anular una RETENIDA: operador, ENTREGA_EJECUTAR, step-up, cuatro ojos y, si llego al proveedor, su confirmacion. */
+    @Override
+    @Permiso("ENTREGA_EJECUTAR")
+    public ResponseEntity<SalidaAnulacionDesembolso> anularOrdenDesembolso(
+            UUID ordenId, EntradaAnulacionDesembolso cuerpo) {
+        Traza.marcarCasoDeUso("CU-28", ordenId.toString());
+        var salida = anulacion.anular(ordenId, cuerpo.getMotivo(), cuerpo.getEvidenciaMfa(), sesion.actual());
+        var respuesta = new SalidaAnulacionDesembolso();
+        respuesta.setOrdenId(salida.ordenId());
+        respuesta.setEntregaId(salida.entregaId());
+        respuesta.setEstado(SalidaAnulacionDesembolso.EstadoEnum.fromValue(salida.estado()));
+        respuesta.setEsNueva(salida.esNueva());
+        // R10-23: el proveedor todavia no confirmo la cancelacion; la orden sigue viva.
+        var estado = "ANULACION_PENDIENTE".equals(salida.estado()) ? HttpStatus.ACCEPTED : HttpStatus.OK;
         return ResponseEntity.status(estado).body(respuesta);
     }
 

@@ -65,6 +65,8 @@ class CU13PactoInversionesTest extends BaseDeInversiones {
         registro.add("aportaya.servicios.aportes", identidades::urlDeAportes);
         registro.add("aportaya.servicios.grupos", identidades::urlDeGrupos);
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
+        // R10-20: sin omision en el application.yml; la prueba declara el corte como lo haria el entorno.
+        registro.add("NUCLEO_STEP_UP_EXIGIDO_DESDE", () -> "2026-12-15T00:00:00Z");
         registro.add("CUENTA_PUENTE_CUSTODIA", () -> "00000000-0000-0000-0000-0000000000c0");
         registro.add("QR_INTERNO_CLAVE", () -> "clave-de-prueba-de-los-qr-internos-0001");
     }

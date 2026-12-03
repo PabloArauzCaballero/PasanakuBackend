@@ -1,0 +1,5 @@
+## R10-03/R10-04 entregas VERDE (control restaurado)
+name="bo.aportaya.entregas.CU22StepUpAtaduraTest" tests="4" skipped="0" failures="0" errors="0"
+name="bo.aportaya.entregas.CU22StepUpTest" tests="7" skipped="0" failures="0" errors="0"
+name="bo.aportaya.entregas.CU28StepUpTest" tests="4" skipped="0" failures="0" errors="0"
+name="bo.aportaya.entregas.aplicacion.TopeDeConvivenciaTest" tests="2" skipped="0" failures="0" errors="0"
