@@ -42,7 +42,8 @@ class Rev18ArranqueProduccionTest {
                             .map(e -> "--" + e.getKey() + "=" + e.getValue())
                             .toArray(String[]::new))) {
                 boolean hay = ctx.getBeansOfType(bo.aportaya.aportes.web.PasarelaSimuladaController.class)
-                        .size() > 0;
+                                .size()
+                        > 0;
                 throw new AssertionError("ARRANCO con perfil " + perfil + " modo " + modo + "; simulador=" + hay);
             }
         });
@@ -51,7 +52,10 @@ class Rev18ArranqueProduccionTest {
     private static String cadena(Throwable t) {
         var sb = new StringBuilder();
         for (Throwable x = t; x != null; x = x.getCause()) {
-            sb.append(x.getClass().getSimpleName()).append(": ").append(x.getMessage()).append('\n');
+            sb.append(x.getClass().getSimpleName())
+                    .append(": ")
+                    .append(x.getMessage())
+                    .append('\n');
         }
         return sb.toString();
     }
