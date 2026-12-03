@@ -1,6 +1,5 @@
 package bo.aportaya.entregas.aplicacion;
 
-import bo.aportaya.entregas.dominio.AsientoDeEntrega;
 import bo.aportaya.entregas.dominio.ReintentoDeDesembolso;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
@@ -10,6 +9,7 @@ import bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
@@ -48,6 +48,7 @@ public class CU28EmitirDesembolso {
     private final int intentosMaximos;
     private final Duration baseDeEspera;
     private final RetencionEnVuelo retencion;
+    private final AcreditacionDePago acreditacion;
 
     public CU28EmitirDesembolso(
             Datos datos,
@@ -72,6 +73,7 @@ public class CU28EmitirDesembolso {
         this.intentosMaximos = intentosMaximos;
         this.baseDeEspera = baseDeEspera;
         this.retencion = new RetencionEnVuelo(desembolsos, retenciones, (int) slaDeLaRetencion.toHours());
+        this.acreditacion = new AcreditacionDePago(desembolsos, entregas, outbox);
     }
 
     @Transactional
@@ -150,7 +152,21 @@ public class CU28EmitirDesembolso {
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(28, 5), "Esa orden no existe."));
 
             if ("ACREDITADA".equals(orden.estado()) || "RECHAZADA".equals(orden.estado())) {
+                retencion.otraReferencia(dsl, orden, entrada, ahora); // R10-37: otro pago sobre una ya acreditada
                 return new SalidaIntento(null, orden.estado(), 0, null, false);
+            }
+            // R10-37: el monto que el proveedor dice haber pagado no es el de la orden: no se acredita, se concilia.
+            if (retencion.montoDistinto(orden, entrada)) {
+                return retencion.pagoDiscrepante(dsl, orden, entrada, ahora);
+            }
+            // R10-37: la RETENIDA por desenlace desconocido cuyo pago confirma el proveedor sobre una cuenta apta.
+            if (retencion.conciliable(dsl, orden, entrada)) {
+                return retencion.conciliar(
+                        dsl,
+                        orden,
+                        entrada,
+                        ahora,
+                        () -> acreditacion.acreditar(dsl, orden, entrada, ctx, ahora, List.of("RETENIDA")));
             }
             // R10-18: una orden detenida no se mueve, y la cuenta se vuelve a mirar antes de acreditar o reintentar.
             if (RetencionEnVuelo.detenida(orden.estado())) {
@@ -161,43 +177,7 @@ public class CU28EmitirDesembolso {
                 return retencion.pagoRetenido(dsl, orden, entrada, noApta.get(), ahora);
             }
             if (entrada.exitoso()) {
-                // Se CIERRA el intento en curso, no se agrega otro: un intento es una
-                // fila. Agregar una al contestar convertiria un intento en dos, y el
-                // conteo que decide si se reintenta dejaria de significar algo.
-                int numero = desembolsos
-                        .cerrarIntentoPendiente(
-                                dsl, orden.id(), ahora, "EXITOSO", null, entrada.mensajeProveedor(), null)
-                        .orElseGet(() -> desembolsos.intentosDe(dsl, orden.id()));
-                desembolsos.acreditar(dsl, orden.id(), entrada.referenciaProveedor(), ahora);
-
-                var entrega = entregas.bloquear(dsl, orden.entregaId()).orElseThrow();
-                entregas.cambiarEstado(
-                        dsl,
-                        entrega.id(),
-                        entrega.estado(),
-                        List.of("AUTORIZADA", "EN_PROCESO_DESEMBOLSO"),
-                        "ENTREGADA",
-                        entrega.version(),
-                        "El proveedor acredito el desembolso: referencia " + entrada.referenciaProveedor(),
-                        RegistroDelFondeo.autorDe(ctx),
-                        ahora);
-
-                outbox.emitir(
-                        dsl,
-                        new EventoDominio(
-                                "entregas.desembolso_acreditado",
-                                "orden_desembolso",
-                                orden.id(),
-                                Map.of(
-                                        "entregaId", orden.entregaId().toString(),
-                                        "referenciaProveedor", entrada.referenciaProveedor(),
-                                        "monto", orden.monto().toString(),
-                                        "moneda", orden.monto().moneda().name(),
-                                        // El mayor lo escribe nucleo-financiero: aca viaja la propuesta que cuadra.
-                                        "asiento", new AsientoDeEntrega(orden.entregaId(), orden.monto()).comoCarga()),
-                                UUID.fromString(ctx.traza().id())));
-
-                return new SalidaIntento(orden.id(), "ACREDITADA", numero, null, true);
+                return acreditacion.acreditar(dsl, orden, entrada, ctx, ahora, RetencionEnVuelo.VIVAS);
             }
 
             // AP-CU28-06: un error definitivo no se reintenta. La cuenta cerrada no se
@@ -286,13 +266,26 @@ public class CU28EmitirDesembolso {
 
     public record SalidaOrden(UUID ordenId, String estado, String claveIdempotencia, int intentos, boolean esNueva) {}
 
+    /** {@code montoAcreditado}: lo que el proveedor dice haber pagado (2.10.0, opcional; R10-37). */
     public record EntradaRespuesta(
             UUID ordenId,
             OffsetDateTime iniciado,
             boolean exitoso,
             String referenciaProveedor,
             String codigoError,
-            String mensajeProveedor) {}
+            String mensajeProveedor,
+            Dinero montoAcreditado) {
+
+        public EntradaRespuesta(
+                UUID ordenId,
+                OffsetDateTime iniciado,
+                boolean exitoso,
+                String referenciaProveedor,
+                String codigoError,
+                String mensajeProveedor) {
+            this(ordenId, iniciado, exitoso, referenciaProveedor, codigoError, mensajeProveedor, null);
+        }
+    }
 
     public record SalidaIntento(
             UUID ordenId, String estado, int numeroIntento, OffsetDateTime reintentableEn, boolean esNuevo) {}

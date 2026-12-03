@@ -22,6 +22,12 @@ public class RetencionDeOrdenRepositorio {
     /** R10-33 · la orden se quedo sin intentos con desenlace desconocido: tipo del catalogo existente de incidencias. */
     public static final String TIPO_DESENLACE = "DESEMBOLSO_RECHAZADO";
 
+    /** R10-37 · el proveedor informo un monto distinto del de la orden. */
+    public static final String TIPO_MONTO = "MONTO_NO_COINCIDE";
+
+    /** R10-37 · otro pago informado sobre una orden ya acreditada. */
+    public static final String TIPO_DUPLICADO = "ENTREGA_DUPLICADA";
+
     private static <T> Optional<T> valor(DSLContext dsl, Class<T> tipo, String sql, Object... parametros) {
         var fila = dsl.fetchOne(sql, parametros);
         return fila == null ? Optional.empty() : Optional.ofNullable(fila.get(0, tipo));
@@ -160,6 +166,81 @@ public class RetencionDeOrdenRepositorio {
             String descripcion,
             int slaHoras,
             OffsetDateTime ahora) {
+        return insertar(
+                dsl,
+                entregaId,
+                tipo,
+                severidad,
+                descripcion,
+                slaHoras,
+                ahora,
+                DSL.field("?::jsonb", JSONB.class, JSONB.valueOf("[{\"ordenId\":\"" + ordenId + "\"}]")));
+    }
+
+    /** R10-37 · con la referencia del proveedor en la evidencia (armada por la base: la referencia es texto ajeno). */
+    public UUID abrirIncidencia(
+            DSLContext dsl,
+            UUID entregaId,
+            UUID ordenId,
+            String referenciaProveedor,
+            String tipo,
+            String severidad,
+            String descripcion,
+            int slaHoras,
+            OffsetDateTime ahora) {
+        return insertar(
+                dsl,
+                entregaId,
+                tipo,
+                severidad,
+                descripcion,
+                slaHoras,
+                ahora,
+                DSL.field(
+                        "jsonb_build_array(jsonb_build_object('ordenId', ?::text, 'referenciaProveedor', ?::text))",
+                        JSONB.class,
+                        ordenId.toString(),
+                        referenciaProveedor));
+    }
+
+    /** R10-37 · ¿ya hay una incidencia de ese tipo por esa referencia del proveedor sobre esa orden? (una sola) */
+    public boolean hayIncidenciaDeReferencia(DSLContext dsl, UUID ordenId, String tipo, String referenciaProveedor) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(DSL.table(DSL.name("entregas", "incidencia_entrega")))
+                .where(DSL.field("tipo", String.class).eq(tipo))
+                .and(DSL.condition(
+                        "evidencias @> jsonb_build_array(jsonb_build_object('ordenId', ?::text,"
+                                + " 'referenciaProveedor', ?::text))",
+                        ordenId.toString(),
+                        referenciaProveedor)));
+    }
+
+    /**
+     * R10-37 · la RETENIDA lo esta por desenlace desconocido (R10-33 le abrio su incidencia) y no tiene un monto en
+     * discusion: solo esa se concilia sola cuando el proveedor confirma el pago.
+     */
+    public boolean retenidaPorDesenlace(DSLContext dsl, UUID ordenId) {
+        var deLaOrden = DSL.condition("evidencias @> ?::jsonb", JSONB.valueOf("[{\"ordenId\":\"" + ordenId + "\"}]"));
+        var incidencias = DSL.table(DSL.name("entregas", "incidencia_entrega"));
+        return dsl.fetchExists(DSL.selectOne()
+                        .from(incidencias)
+                        .where(DSL.field("tipo", String.class).eq(TIPO_DESENLACE))
+                        .and(deLaOrden))
+                && !dsl.fetchExists(DSL.selectOne()
+                        .from(incidencias)
+                        .where(DSL.field("tipo", String.class).eq(TIPO_MONTO))
+                        .and(deLaOrden));
+    }
+
+    private UUID insertar(
+            DSLContext dsl,
+            UUID entregaId,
+            String tipo,
+            String severidad,
+            String descripcion,
+            int slaHoras,
+            OffsetDateTime ahora,
+            org.jooq.Field<JSONB> evidencias) {
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("entregas", "incidencia_entrega")))
                 .set(DSL.field("id", UUID.class), id)
@@ -171,7 +252,7 @@ public class RetencionDeOrdenRepositorio {
                 .set(DSL.field("estado", String.class), "ABIERTA")
                 .set(DSL.field("sla_horas", Short.class), (short) slaHoras)
                 .set(DSL.field("fecha_limite_sla", OffsetDateTime.class), ahora.plusHours(slaHoras))
-                .set(DSL.field("evidencias", JSONB.class), JSONB.valueOf("[{\"ordenId\":\"" + ordenId + "\"}]"))
+                .set(DSL.field("evidencias", JSONB.class), evidencias)
                 .set(DSL.field("abierta_en", OffsetDateTime.class), ahora)
                 .execute();
         return id;

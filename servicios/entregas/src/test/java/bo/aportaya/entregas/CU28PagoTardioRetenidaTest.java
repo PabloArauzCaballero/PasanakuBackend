@@ -150,8 +150,9 @@ class CU28PagoTardioRetenidaTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dada una orden RETENIDA porque su cuenta dejó de estar apta (R10-18, no por desenlace) · Cuando la"
-            + " cuenta vuelve a estar apta y el proveedor informa un pago · Entonces sigue RETENIDA: la decide una persona")
+    @DisplayName(
+            "Dada una orden RETENIDA porque su cuenta dejó de estar apta (R10-18, no por desenlace) · Cuando la"
+                    + " cuenta vuelve a estar apta y el proveedor informa un pago · Entonces sigue RETENIDA: la decide una persona")
     void retenidaPorCuentaNoSeAcreditaSola() {
         Caso c = caso(true, true);
         SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "r37-r18"), tesoreria));
@@ -195,5 +196,66 @@ class CU28PagoTardioRetenidaTest extends EscenarioDeDesembolso {
                            AND estado = 'ABIERTA'""",
                         c.entregaId()))
                 .isEqualTo(1);
+    }
+
+    SalidaIntento pagoPor(UUID ordenId, String referencia, String monto) {
+        return transaccion.execute(t -> desembolsoCU.anotarRespuesta(
+                new EntradaRespuesta(ordenId, arranco(), true, referencia, null, "pagado", bob(monto)), tesoreria));
+    }
+
+    int incidenciasDeMonto(Caso c) {
+        return contar(
+                """
+                SELECT count(*)::int FROM entregas.incidencia_entrega
+                 WHERE entrega_id = ? AND tipo = 'MONTO_NO_COINCIDE' AND severidad = 'CRITICA' AND estado = 'ABIERTA'""",
+                c.entregaId());
+    }
+
+    @Test
+    @DisplayName("rechaza · Dada una orden RETENIDA por desenlace · Cuando el proveedor confirma un pago por un monto"
+            + " distinto · Entonces no se acredita, queda RETENIDA con una incidencia MONTO_NO_COINCIDE · Y repetir la"
+            + " misma referencia (con o sin monto) no la acredita ni duplica la incidencia")
+    void montoDistintoSobreRetenida() {
+        Caso c = caso(true, true);
+        SalidaOrden o = retenidaPorDesenlace(c, "r37-monto");
+
+        SalidaIntento r = pagoPor(o.ordenId(), "PAGO-R37-M", "1.00");
+        pagoPor(o.ordenId(), "PAGO-R37-M", "1.00");
+        SalidaIntento sinMonto = pago(o.ordenId(), "PAGO-R37-M");
+
+        assertThat(r.estado()).isEqualTo("RETENIDA");
+        assertThat(sinMonto.estado()).isEqualTo("RETENIDA");
+        assertThat(estadoDe(o.ordenId())).isEqualTo("RETENIDA");
+        assertThat(acreditados(o.ordenId())).isZero();
+        assertThat(estadoEntrega(c)).isEqualTo("AUTORIZADA");
+        assertThat(incidenciasDeMonto(c)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rechaza · Dada una orden en vuelo · Cuando el proveedor confirma un pago por un monto distinto"
+            + " · Entonces no se acredita: queda RETENIDA con una incidencia MONTO_NO_COINCIDE")
+    void montoDistintoEnVuelo() {
+        Caso c = caso(true, true);
+        SalidaOrden o = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "r37-monto-vuelo"), tesoreria));
+
+        SalidaIntento r = pagoPor(o.ordenId(), "PAGO-R37-MV", "1.00");
+
+        assertThat(r.estado()).isEqualTo("RETENIDA");
+        assertThat(acreditados(o.ordenId())).isZero();
+        assertThat(incidenciasDeMonto(c)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Dada una orden RETENIDA por desenlace · Cuando el proveedor confirma el pago con el monto exacto"
+            + " de la orden · Entonces se acredita una vez")
+    void montoExactoAcredita() {
+        Caso c = caso(true, true);
+        SalidaOrden o = retenidaPorDesenlace(c, "r37-exacto");
+        String monto = String.valueOf(
+                dslFixtura.fetchValue("SELECT monto::text FROM entregas.orden_desembolso WHERE id = ?", o.ordenId()));
+
+        assertThat(pagoPor(o.ordenId(), "PAGO-R37-X", monto).estado()).isEqualTo("ACREDITADA");
+        assertThat(acreditados(o.ordenId())).isEqualTo(1);
+        assertThat(incidenciasDeMonto(c)).isZero();
     }
 }

@@ -95,15 +95,16 @@ public class DesembolsoRepositorio {
                 == 1;
     }
 
-    public boolean acreditar(DSLContext dsl, UUID id, String referenciaProveedor, OffsetDateTime ahora) {
+    /** Desde una orden viva; R10-37 la usa tambien desde RETENIDA (el trigger vuelve a mirar la cuenta). */
+    public boolean acreditar(
+            DSLContext dsl, UUID id, String referenciaProveedor, OffsetDateTime ahora, List<String> desde) {
         return dsl.update(DSL.table(DSL.name("entregas", "orden_desembolso")))
                         .set(DSL.field("estado", String.class), "ACREDITADA")
                         .set(DSL.field("referencia_proveedor", String.class), referenciaProveedor)
                         .set(DSL.field("acreditada_en", OffsetDateTime.class), ahora)
                         .where(DSL.field("id", UUID.class)
                                 .eq(id)
-                                .and(DSL.field("estado", String.class)
-                                        .in("CREADA", "ENVIADA_A_PROVEEDOR", "EN_PROCESO")))
+                                .and(DSL.field("estado", String.class).in(desde)))
                         .execute()
                 == 1;
     }
