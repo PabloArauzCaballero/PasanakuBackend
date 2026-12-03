@@ -54,7 +54,7 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 
 ## Desvíos del plan
 
-- **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). Los ejecutores A y B arrancaron con el prompt anterior: el revisor aplica el CA nuevo, y si el guard quedó absoluto, lo devuelve.
+- **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
 
 - El ejecutor ya no edita el `PLAN.md` (estado en `sesiones/entregas/<lote>.md`) y no pushea al espejo; el espejo lo sincroniza el orquestador. Motivo: cuatro ramas editando el mismo archivo chocan, y no está verificado que las sesiones de nube tengan permiso de escritura sobre PasanakuFrontend.
 - Las ramas de los lotes salen de esta rama, no de `origin/dev`, para que tengan el plan y los prompts.
