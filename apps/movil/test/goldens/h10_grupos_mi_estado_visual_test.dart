@@ -6,6 +6,7 @@ import 'package:aportaya_cliente_garantia/aportaya_cliente_garantia.dart'
     as garantia;
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proveedores_de_obligaciones.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/estado_de_mora.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_mi_estado.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/textos.dart';
@@ -14,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'cargar_fuentes_de_aplicacion.dart';
+import 'cuotas_de_golden.dart';
 
 const _evidencia =
     '../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/'
@@ -80,6 +82,14 @@ void main() {
                     ),
                   };
                 }),
+                obligacionesAbiertasProvider(_participante).overrideWith(
+                  (ref) => cuotasDeGolden(switch (fixture) {
+                    _Fixture.cargando => CuotasDeGolden.cargando,
+                    _Fixture.error => CuotasDeGolden.error,
+                    _Fixture.deuda => CuotasDeGolden.enMora,
+                    _Fixture.alDia => CuotasDeGolden.ninguna,
+                  }),
+                ),
                 restriccionVigenteProvider(_usuario).overrideWith((ref) {
                   if (fixture == _Fixture.cargando) {
                     return Completer<garantia.RestriccionVigente>().future;
@@ -167,4 +177,12 @@ garantia.RestriccionVigente _restriccion({required bool vigente}) =>
     garantia.RestriccionVigente(
       vigente: vigente,
       montoQueLaLevanta: vigente ? '1240.50' : '0.00',
+      moneda: vigente ? garantia.RestriccionVigenteMonedaEnum.BOB : null,
+      porMoneda: [
+        if (vigente)
+          garantia.Dinero(
+            monto: '1240.50',
+            moneda: garantia.DineroMonedaEnum.BOB,
+          ),
+      ],
     );

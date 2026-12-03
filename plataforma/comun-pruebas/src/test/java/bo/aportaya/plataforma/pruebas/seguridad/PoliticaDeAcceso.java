@@ -247,5 +247,13 @@ final class PoliticaDeAcceso {
                             "servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/ConsultarPerfilEnGrupo.java",
                             "if \\(!grupos.compartenGrupo\\(grupoId, usuarioId\\)\\)",
                             "decision del dueño 2026-10-21: la reputacion solo para el mismo grupo; grupos lo confirma con"
-                                    + " el token de quien llama y si no responde es 403")));
+                                    + " el token de quien llama y si no responde es 403")),
+            Map.entry(
+                    "listarMisObligacionesAbiertas",
+                    Ambito.control(
+                            "servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/ConsultarObligacionesDelParticipante.java",
+                            "if \\(!pertenencia.participanteEsDemostradamenteDelUsuario\\(participanteId, ctx\\)\\)",
+                            "B-39 / REV1-R3-02: solo la participacion propia; grupos confirma la titularidad con el token"
+                                    + " de quien llama y lo ajeno o inexistente es 404 sin cuerpo"
+                                    + " (CU21ObligacionesAbiertasDelParticipanteTest)")));
 }

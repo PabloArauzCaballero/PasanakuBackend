@@ -1,0 +1,15 @@
+$ yarn workspace @aportaya/simulado lint   (f1, workspaces tocados)
+exit=0
+
+$ yarn workspace @aportaya/simulado typecheck   (f1, workspaces tocados)
+exit=0
+
+$ yarn workspace @aportaya/backoffice lint   (f1, workspaces tocados)
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+exit=0
+
+$ yarn workspace @aportaya/backoffice typecheck   (f1, workspaces tocados)
+exit=0
+

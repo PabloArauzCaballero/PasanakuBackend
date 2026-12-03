@@ -59,6 +59,9 @@ class ParteDeFecha extends StatelessWidget {
   Widget build(BuildContext context) {
     final campo = CampoDeSeleccion<int>(
       etiqueta: '',
+      // Sin etiqueta visible propia, pero con nombre: el lector dice «Día, 9» y no
+      // un «9» suelto (R3-20).
+      etiquetaSemantica: vacio,
       textoVacio: vacio,
       ejemplo: ejemplo,
       foco: foco,

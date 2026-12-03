@@ -1,0 +1,10 @@
+$ grep -n "BITACORA\.\|LOG\.\|log\." (codigo nuevo o tocado de CU-137 en grupos y transparencia)
+servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/clientes/CalificacionesPorHttp.java:73:            BITACORA.warn("calificaciones para el orden sin credencial de servicio: sin dato");
+(una sola linea de bitacora: el hecho sin credencial, sin ids ni puntajes)
+
+$ grep "puntaje" en los payloads que emite el inicio (EventoDeInicio, PublicacionDeTurnos/TurnoAsignado)
+sin coincidencias
+
+$ ls build/generated/jooq (deriva: la tabla nueva esta en las clases de jOOQ de grupos)
+bo/aportaya/grupos/generado/tables/records/CalificacionTurnoRecord.java
+bo/aportaya/grupos/generado/tables/CalificacionTurno.java

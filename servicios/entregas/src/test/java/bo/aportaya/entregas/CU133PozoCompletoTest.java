@@ -84,7 +84,7 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
         aportesConfirma(c, "6000.00");
         var salida = fondear(c, "fondeo-3-" + c.e().turnoId());
 
-        transaccion.execute(t -> entregaCU.autorizar(salida.entregaId(), c.ctx()));
+        transaccion.execute(t -> entregaCU.autorizar(salida.entregaId(), null, deOperador()));
 
         // El cierre manual con un monto libre se retiro (F1.L2.M08): la entrega solo queda ENTREGADA al acreditarse su
         // desembolso (CU-28). Volver a fondear el turno no abre otra entrega ni cambia el principal.
@@ -142,7 +142,7 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
         assertThat(inc.get(0, Integer.class)).isEqualTo(1);
         assertThat(inc.get(1, String.class)).isEqualTo("CRITICA");
         assertThat(inc.get(2, String.class)).isEqualTo("ABIERTA");
-        assertThatThrownBy(() -> transaccion.execute(t -> entregaCU.autorizar(salida.entregaId(), c.ctx())))
+        assertThatThrownBy(() -> transaccion.execute(t -> entregaCU.autorizar(salida.entregaId(), null, deOperador())))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU22-03"));
@@ -150,14 +150,19 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
 
     @Test
     @DisplayName(
-            "Dado que los aportes tardios completan el pozo · Cuando se reintenta el MISMO pedido · Entonces se completa el mismo fondeo, la entrega se destraba y la incidencia queda RESUELTA")
+            "Dado que los aportes tardios completan el pozo · Cuando se pide el REFONDEO de la entrega (R4-17: repetir el pedido ya no escribe) · Entonces se completa el mismo fondeo, la entrega se destraba y la incidencia queda RESUELTA")
     void aportesTardiosYReintento() {
         var c = caso();
         aportesConfirma(c, "5000.00");
         var bloqueada = fondear(c, "fondeo-6-" + c.e().turnoId());
 
         aportesConfirma(c, "6000.00"); // llegaron los aportes que faltaban
-        var completada = fondear(c, "fondeo-6-" + c.e().turnoId());
+        var repetida = fondear(c, "fondeo-6-" + c.e().turnoId());
+        assertThat(repetida.estadoDelFondeo())
+                .as("repetir el pedido no completa nada (R4-17)")
+                .isEqualTo("CON_PENDIENTE");
+        var completada =
+                pozoCU.refondear(bloqueada.entregaId(), UUID.randomUUID().toString(), c.ctx());
 
         assertThat(completada.entregaId()).isEqualTo(bloqueada.entregaId());
         assertThat(completada.fondeoId()).isEqualTo(bloqueada.fondeoId());
@@ -172,7 +177,7 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
                 .isEqualTo("RESUELTA");
         assertThat(entregasDelTurno(c)).isEqualTo(1);
         // y ahora si sale, una sola vez
-        transaccion.execute(t -> entregaCU.autorizar(completada.entregaId(), c.ctx()));
+        transaccion.execute(t -> entregaCU.autorizar(completada.entregaId(), null, deOperador()));
         assertThat(contar("SELECT count(*)::int FROM entregas.fondeo_entrega WHERE turno_id = ?", c.e().turnoId()))
                 .isEqualTo(1);
     }

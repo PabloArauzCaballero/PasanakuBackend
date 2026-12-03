@@ -45,6 +45,13 @@ void main() {
             'cuentaId': _propia,
           }),
         );
+        // H12.S2.M2: la billetera ahora también lista «Tus pasanakus». Sin esta
+        // respuesta el doble no contestaba y la captura mostraba un error de red
+        // donde la referencia mostraba el vacío. Doble declarado: sin grupos.
+        adaptador.onGet(
+          '/grupos/participaciones',
+          (s) => s.reply(200, <Object>[]),
+        );
         await montarParaCaptura(t, const PantallaDeSaldo(), dio, brillo, tam);
         await asentar(t);
         await fotoDeCaptura(

@@ -466,6 +466,7 @@ openssl rand -hex 32     # 64 caracteres hex; el servicio exige al menos 32
 | --- | --- | --- | --- |
 | `QR_INTERNO_CLAVE` | `nucleo-financiero` | **no arranca** (`ContenidoDeQr`: «necesita al menos 32 bytes», bean `qrInterno`) | contenedor en `restarting`; la ola 3 del compose no queda sana y **las olas siguientes (publicidad, tarifas, transparencia) nunca arrancan**; las rutas `/api/v1/billetera`, `/contabilidad`, `/custodia` dan 503 |
 | `MFA_LLAVES` (formato `1:<llave>`, la llave de 32+ caracteres) y `MFA_LLAVE_VIGENTE` (`1`) — desde F1.S3.M2 | `identidad` | **no arranca** (`LlavesDeFactor`: «aportaya.mfa.llaves es obligatoria») | contenedor de identidad en `restarting`; como va en la primera ola, **ningún otro servicio valida tokens**. Cifran el secreto TOTP en `factor_mfa`: **rotar la llave exige agregar una versión nueva** (`1:<vieja>,2:<nueva>` y vigente `2`), nunca reemplazarla, o los TOTP enrolados dejan de verificar |
+| `IDENTIDAD_STEP_UP_V1_HASTA` (ISO-8601 con zona, p. ej. `2026-12-15T00:00:00Z`) — desde REV-13 B7 (2026-12-02); la fecha la decide Pablo (P-18), runbook `docs/operacion/step-up-gobierno-identidad.md` | `identidad` | **no arranca** (ausente: «Could not resolve placeholder 'IDENTIDAD_STEP_UP_V1_HASTA'»; vacía o sin zona: «aportaya.step-up.gobierno.v1-hasta es obligatoria» / «no es una fecha ISO-8601 con zona») | contenedor de identidad en `restarting`; como va en la primera ola, **ningún otro servicio valida tokens**. Antes de este cambio el compose no la declaraba y TEST corría con el valor por omisión del repositorio: **cargarla en Coolify antes de promover** |
 | `ENTREGAS_LLAVE_CIFRADO_CUENTAS` — desde F1.L2.M07 (2026-11-21) | `entregas` | **no arranca** (`CU18RegistrarCuentaDestino`: «llave-cifrado-cuentas falta o es igual a la pimienta»; si falta la variable, Spring no resuelve el placeholder) | contenedor de entregas en `restarting`; `/api/v1/entregas`, `/desembolsos` y `/cuentas-bancarias` dan 503. Tiene que ser **distinta** de `SEGURIDAD_PIMIENTA`. Las cuentas registradas antes quedaron cifradas con la pimienta (datos sintéticos, P-14): hoy no las descifra nadie |
 | `INVITACIONES_CLAVE` | `identidad` | arranca (UP) pero **toda invitacion falla en runtime** con 500: `SecretoDeInvitacion.firmar` lanza `IllegalStateException` si la clave tiene menos de 32 caracteres | readiness verde: el problema solo aparece al emitir/validar/consumir una invitacion |
 
@@ -540,7 +541,7 @@ VPS y `pg_restore --list` sobre el archivo (un respaldo que no se lee no es resp
 
 **Etapa 3 · imagen del esquema y del gateway.** Construir `aportaya/esquema:test` y
 `aportaya/kong:test` (el timer lo hace; o `docker build -f despliegue/Dockerfile.esquema` y
-`docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml -t aportaya/kong:test despliegue/kong`).
+`docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong`).
 Verificar `docker image inspect aportaya/esquema:test`. Correr el trabajo de esquema **solo**, a mano,
 contra la base real y leer su salida: debe terminar `esquema: listo`, con la lista de columnas
 agregadas y `roles svc_* con credencial: 15 de 15`.

@@ -1,0 +1,58 @@
+$ fila SINTETICA de un cierre previo (session_replication_role=replica para no exigir usuario; base descartable)
+SET
+INSERT 0 1
+
+$ psql -f sql/aplicar.sql   # esquema NUEVO sobre la base existente
+exit=3
+psql:/repo/sql/15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:/repo/sql/15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:/repo/sql/15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+
+$ columnas de nucleo_financiero.cierre_diario (despues)
+    column_name    |        data_type         | character_maximum_length | is_nullable 
+-------------------+--------------------------+--------------------------+-------------
+ id                | uuid                     |                          | NO
+ fecha             | date                     |                          | NO
+ total_recaudado   | numeric                  |                          | NO
+ total_conciliado  | numeric                  |                          | NO
+ total_excepciones | numeric                  |                          | NO
+ cantidad_pagos    | integer                  |                          | NO
+ cuadrado          | boolean                  |                          | NO
+ cerrado_por       | uuid                     |                          | NO
+ cerrado_en        | timestamp with time zone |                          | NO
+ reabierto_en      | timestamp with time zone |                          | YES
+(10 rows)
+
+$ la fila previa sobrevive con moneda NULL (no se inventa BOB)
+ERROR:  column "moneda" does not exist
+LINE 1: SELECT fecha, total_recaudado, moneda IS NULL AS moneda_nula...
+                                       ^
+$ segunda aplicacion (idempotencia del esquema)
+exit=3
+0
+
+--- corrida 2: la fila sintetica rompia la FK cerrado_por al re-aplicar las claves (20_claves). Se borra (base descartable) y se re-aplica.
+DELETE 1
+$ psql -f sql/aplicar.sql   # esquema NUEVO sobre la base existente (camino de actualizacion)
+exit=0
+ fn_seg_aplicar_rls 
+--------------------
+ 
+$ columnas de nucleo_financiero.cierre_diario (despues)
+    column_name    |        data_type         | character_maximum_length | is_nullable 
+-------------------+--------------------------+--------------------------+-------------
+ id                | uuid                     |                          | NO
+ fecha             | date                     |                          | NO
+ total_recaudado   | numeric                  |                          | NO
+ total_conciliado  | numeric                  |                          | NO
+ total_excepciones | numeric                  |                          | NO
+ cantidad_pagos    | integer                  |                          | NO
+ cuadrado          | boolean                  |                          | NO
+ cerrado_por       | uuid                     |                          | NO
+ cerrado_en        | timestamp with time zone |                          | NO
+ reabierto_en      | timestamp with time zone |                          | YES
+ moneda            | character                |                        3 | YES
+(11 rows)
+
+$ segunda aplicacion (idempotencia)
+exit=0

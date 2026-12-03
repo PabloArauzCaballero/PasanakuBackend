@@ -58,6 +58,9 @@ DE_DESARROLLO = {
     # desarrollo a la vista a proposito; en el desplegado lo pone el almacen de secretos.
     "MFA_LLAVES": "1:llave-local-mfa-no-es-la-de-produccion-0001",
     "MFA_LLAVE_VIGENTE": "1",
+    # Fin de la convivencia de la evidencia step-up v1 en los actos de gobierno de identidad (R10-15, REV-13 B7).
+    # Valor de desarrollo; en el desplegado la decide Pablo (P-18) y sin ella identidad no arranca.
+    "IDENTIDAD_STEP_UP_V1_HASTA": "2026-12-15T00:00:00Z",
     # Llave del cifrado del numero de cuenta de entregas (F1.L2.M07), distinta de la pimienta. Valor de
     # desarrollo a la vista a proposito; en el desplegado lo pone el almacen de secretos.
     "ENTREGAS_LLAVE_CIFRADO_CUENTAS": "llave-local-cuentas-no-es-la-de-produccion",
@@ -89,6 +92,11 @@ DE_DESARROLLO = {
     "QR_INTERNO_CLAVE": "qr-interno-local-no-es-el-de-produccion-0001",
     # Inversiones (SINTETICO): el aliado queda DESHABILITADO. Es el unico modo que arranca en un
     # entorno productivo (GuardiaDeProduccion) y no hay aliado contratado (DR-INV-01).
+    # B-20 (EJEC10) · fin de la convivencia del segundo factor de operador (aprobar retiro, autorizar entrega,
+    # emitir desembolso). La fecha es decision de Pablo registrada por el orquestador; despues de ella, sin
+    # evidencia step-up el acto se rechaza. Igual que el default de cada application.yml.
+    "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "2026-12-15T00:00:00Z",
+    "NUCLEO_STEP_UP_EXIGIDO_DESDE": "2026-12-15T00:00:00Z",
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "",
@@ -158,6 +166,9 @@ DE_DESARROLLO = {
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encendido, garantia no arranca
     # sin sus parametros financieros, que no tienen valor por defecto (ParametrosDelModeloA, F3.L2.M14).
     "MODELO_A_HABILITADO": "false",
+    # garantia · expediente automatico de CU-25 por aportes.cuota_en_mora (P-16, EJEC-19b R19-02): APAGADO hasta que grupos
+    # exponga el titular del participante. Encendido sin adaptador de TitularDelParticipante, garantia no arranca.
+    "EXPEDIENTE_AUTOMATICO_HABILITADO": "false",
     # nucleo-financiero · consumo de aportes.aporte_cobrado (debita al participante, acredita al grupo, asienta en el mayor):
     # ENCENDIDO. Sin el, el aporte queda PAGADO en `aportes` y no mueve billetera ni mayor.
     "CONSUMO_DE_APORTES_HABILITADO": "true",
@@ -201,6 +212,11 @@ COMUNES_DESPLEGADO = {
     "BD_CLAVE": "${BD_CLAVE}",
     "KAFKA_URL": "kafka:9092",
     "JWKS_URI": "http://identidad:8080/.well-known/jwks.json",
+    # B-20 (EJEC10): fin de la convivencia del step-up de operador; el entorno lo puede mover sin tocar el repo.
+    # R10-20: SIN omision (`${X}` a secas, Coolify la pide siempre): la fecha la decide Pablo (P-18) y un valor
+    # inventado por el compose seria el mismo defecto que la omision del application.yml (regla 90.3.4).
+    "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "${ENTREGAS_STEP_UP_EXIGIDO_DESDE}",
+    "NUCLEO_STEP_UP_EXIGIDO_DESDE": "${NUCLEO_STEP_UP_EXIGIDO_DESDE}",
 }
 
 DE_ENTORNO = {
@@ -215,6 +231,9 @@ DE_ENTORNO = {
     # secretos; sin ellas identidad NO arranca (regla 90.3.4). Nunca un valor en el repositorio.
     "MFA_LLAVES": "${MFA_LLAVES}",
     "MFA_LLAVE_VIGENTE": "${MFA_LLAVE_VIGENTE}",
+    # Fin de la convivencia step-up v1 de identidad (REV-13 B7). La fecha la decide Pablo (P-18) y se carga en
+    # Coolify; sin ella identidad NO arranca (regla 90.3.4). Runbook docs/operacion/step-up-gobierno-identidad.md.
+    "IDENTIDAD_STEP_UP_V1_HASTA": "${IDENTIDAD_STEP_UP_V1_HASTA}",
     # Llave del cifrado del numero de cuenta de entregas (F1.L2.M07). Sin valor por defecto: sin ella, o igual a
     # la pimienta, entregas NO arranca (regla 90.3.4). Se carga en Coolify antes de promover.
     "ENTREGAS_LLAVE_CIFRADO_CUENTAS": "${ENTREGAS_LLAVE_CIFRADO_CUENTAS}",
@@ -280,6 +299,8 @@ DE_ENTORNO = {
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
+    # garantia · expediente automatico de CU-25 (P-16, EJEC-19b R19-02): APAGADO hasta que grupos exponga el titular.
+    "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-false}",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "${CUENTA_LOGICA_CAJA_EMPRESA_BOB:-9.1.01}",
     "CUENTA_LOGICA_RESERVA_RESPALDO_BOB": "${CUENTA_LOGICA_RESERVA_RESPALDO_BOB:-9.1.02}",
@@ -436,9 +457,9 @@ services:
       ROLES_CLAVE: ${BD_CLAVE}
     networks: [interna]
 
-  # El gateway: la unica entrada a la API (ADR-025). ADR-059: Kong Gateway OSS 3.9.1 DB-less,
+  # El gateway: la unica entrada a la API (ADR-025). ADR-060: Kong Gateway OSS 3.9.1 DB-less,
   # imagen construida en el host con
-  #   docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml -t aportaya/kong:test despliegue/kong
+  #   docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong
   # Mismo nombre (`gateway`) y puerto (8080): Traefik y los fronts no cambian. La clave publica de
   # identidad la toma del JWKS al arrancar y la re-sincroniza; sin APORTAYA_CORS_ORIGENES no arranca.
   gateway:
@@ -714,7 +735,8 @@ def variables_de(servicio):
     texto = "\n".join(a.read_text(encoding="utf-8") for a in archivos)
     # Una linea comentada no declara variables.
     texto = "\n".join(linea.split("#", 1)[0] for linea in texto.splitlines())
-    return sorted(set(re.findall(r"\$\{([A-Z_]+)[:}]", texto)))
+    # Con digitos: `IDENTIDAD_STEP_UP_V1_HASTA` (REV-13 B7) no calzaba con [A-Z_]+ y el compose nunca la declaraba.
+    return sorted(set(re.findall(r"\$\{([A-Z][A-Z0-9_]*)[:}]", texto)))
 
 
 def _sin_vacios_fijos():

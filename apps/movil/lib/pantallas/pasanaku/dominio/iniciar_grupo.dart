@@ -11,9 +11,13 @@ import 'mis_grupos.dart';
 /// alcanza, achica el grupo a los cupos ocupados y lo pasa a `CONFORMADO`; la app solo
 /// pide y vuelve a preguntar el detalle y la lista de grupos.
 ///
+/// Al iniciar, el servidor fija también el orden de cobro por la calificación (CU-137).
+///
 /// La clave de idempotencia sobrevive a un fallo de red (el resultado es desconocido:
 /// la misma clave devuelve el resultado original) y se cierra con un éxito o con un
-/// 422, que es un «no» definitivo: el próximo intento es otra operación.
+/// 422, que es un «no» definitivo: el próximo intento es otra operación. Salvo
+/// `AP-CU137-0n`: el grupo quedó como estaba y el contrato pide reintentar con la MISMA
+/// clave.
 final iniciarGrupoProvider =
     Provider<Future<GrupoIniciado> Function(String grupoId)>((ref) {
       return (grupoId) async {
@@ -31,7 +35,9 @@ final iniciarGrupoProvider =
         } catch (e) {
           final error = errorDeDominio(e);
           if (error is ErrorDeApi && error.estado == 422) {
-            claves.cerrar(formulario);
+            if (!error.codigo.startsWith('AP-CU137-')) {
+              claves.cerrar(formulario);
+            }
             // Lo que se ve quedó viejo (alguien entró, firmó o ya se inició).
             ref.invalidate(detalleDelGrupoProvider(grupoId));
           }

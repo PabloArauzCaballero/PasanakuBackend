@@ -123,7 +123,7 @@ public class TesoreriaRepositorio {
         parametros.add(limite);
         return dsl.fetch(
                         """
-                SELECT id, fecha, total_recaudado, total_conciliado, total_excepciones, cantidad_pagos, cuadrado,
+                SELECT id, fecha, total_recaudado, total_conciliado, total_excepciones, moneda, cantidad_pagos, cuadrado,
                        cerrado_por, cerrado_en, reabierto_en
                   FROM nucleo_financiero.cierre_diario"""
                                 + cursor
@@ -135,6 +135,8 @@ public class TesoreriaRepositorio {
                         f.get("total_recaudado", BigDecimal.class),
                         f.get("total_conciliado", BigDecimal.class),
                         f.get("total_excepciones", BigDecimal.class),
+                        // CHAR(3): NULL en los cierres de antes de EJEC-7 o en un dia sin recaudo.
+                        Optional.ofNullable(f.get("moneda", String.class)).map(String::trim),
                         f.get("cantidad_pagos", Integer.class),
                         f.get("cuadrado", Boolean.class),
                         f.get("cerrado_por", UUID.class),
@@ -152,19 +154,21 @@ public class TesoreriaRepositorio {
         parametros.add(estados.toArray(String[]::new));
         String cursor = "";
         if (antesDe.isPresent() && antesDeId.isPresent()) {
-            cursor = " AND (solicitada_en, id) < (?::timestamptz, ?::uuid)";
+            cursor = " AND (r.solicitada_en, r.id) < (?::timestamptz, ?::uuid)";
             parametros.add(antesDe.get());
             parametros.add(antesDeId.get());
         }
         parametros.add(limite);
         return dsl.fetch(
                         """
-                SELECT id, transaccion_original_id, transaccion_reverso_id, autorizada_por, tipo, motivo,
-                       monto_reversado, estado, solicitada_en, ejecutada_en
-                  FROM nucleo_financiero.reverso_transaccion
-                 WHERE estado = ANY(?::varchar[])"""
+                SELECT r.id, r.transaccion_original_id, r.transaccion_reverso_id, r.autorizada_por, r.tipo, r.motivo,
+                       r.monto_reversado, t.moneda, r.estado, r.solicitada_en, r.ejecutada_en
+                  FROM nucleo_financiero.reverso_transaccion r
+                  -- EJEC-7: la moneda del monto es la de la transaccion original del mayor (NOT NULL, FK NOT NULL).
+                  JOIN nucleo_financiero.transaccion_billetera t ON t.id = r.transaccion_original_id
+                 WHERE r.estado = ANY(?::varchar[])"""
                                 + cursor
-                                + " ORDER BY solicitada_en DESC, id DESC LIMIT ?",
+                                + " ORDER BY r.solicitada_en DESC, r.id DESC LIMIT ?",
                         parametros.toArray())
                 .map(f -> new Reverso(
                         f.get("id", UUID.class),
@@ -174,6 +178,7 @@ public class TesoreriaRepositorio {
                         f.get("tipo", String.class),
                         f.get("motivo", String.class),
                         f.get("monto_reversado", BigDecimal.class),
+                        f.get("moneda", String.class).trim(),
                         f.get("estado", String.class),
                         f.get("solicitada_en", OffsetDateTime.class),
                         f.get("ejecutada_en", OffsetDateTime.class)));
@@ -201,6 +206,7 @@ public class TesoreriaRepositorio {
             BigDecimal totalRecaudado,
             BigDecimal totalConciliado,
             BigDecimal totalExcepciones,
+            Optional<String> moneda,
             int cantidadPagos,
             boolean cuadrado,
             UUID cerradoPor,
@@ -215,6 +221,7 @@ public class TesoreriaRepositorio {
             String tipo,
             String motivo,
             BigDecimal montoReversado,
+            String moneda,
             String estado,
             OffsetDateTime solicitadaEn,
             OffsetDateTime ejecutadaEn) {}

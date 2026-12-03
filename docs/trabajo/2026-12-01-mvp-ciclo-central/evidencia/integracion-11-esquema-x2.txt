@@ -1,0 +1,11 @@
+Postgres 16 local. Integración + EJEC-7 6e035c79
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (1.ª)
+exit=0
+psql:sql/40_reglas/restricciones.sql:4072: NOTICE:  constraint "ck_corrida_trabajo_fin" of relation "corrida_trabajo" does not exist, skipping
+psql:sql/40_reglas/restricciones.sql:4073: NOTICE:  constraint "ck_corrida_trabajo_error" of relation "corrida_trabajo" does not exist, skipping
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (2.ª)
+exit=0
+psql:sql/40_reglas/restricciones.sql:4166: NOTICE:  relation "ix_operelev_periodo" already exists, skipping
+psql:sql/40_reglas/restricciones.sql:4168: NOTICE:  relation "ix_operelev_usuario_fecha" already exists, skipping
+$ tablas
+463

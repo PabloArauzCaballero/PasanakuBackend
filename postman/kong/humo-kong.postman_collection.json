@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Kong · humo de la entrada publica (GENERADO por scripts/generar_gateway.py)",
-    "description": "ADR-059 / H3.S4.M2. No editar a mano. Variables: base_url, origen_permitido, token (opcional).",
+    "description": "ADR-060 / H3.S4.M2. No editar a mano. Variables: base_url, origen_permitido, token (opcional).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -75,6 +75,75 @@
               {
                 "key": "X-Request-Id",
                 "value": "0b1c2d3e-0000-4000-8000-00000000beef"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/version",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "version"
+              ]
+            }
+          }
+        },
+        {
+          "name": "X-Request-Id de 32 hex del cliente se devuelve igual",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('eco', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.eql('0b1c2d3e00004000800000000000beef'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Request-Id",
+                "value": "0b1c2d3e00004000800000000000beef"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/version",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "version"
+              ]
+            }
+          }
+        },
+        {
+          "name": "X-Request-Id arbitrario del cliente se reemplaza por un UUID de Kong",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('no se refleja', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.not.include('script'));",
+                  "pm.test('UUID propio', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Request-Id",
+                "value": "<script>alert(1)</script>"
               }
             ],
             "url": {

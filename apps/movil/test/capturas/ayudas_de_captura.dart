@@ -10,6 +10,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../comun.dart';
@@ -32,6 +33,7 @@ Future<void> montarParaCaptura(
   double escalaDeTexto = 1.3,
   // Las capturas representan la build de TEST, que enciende PAGOS_DE_PRUEBA (FLUJO-QR-001).
   bool pagosDePrueba = true,
+  List<Override> extra = const [],
 }) async {
   t.view.physicalSize = tam;
   t.view.devicePixelRatio = 1;
@@ -45,6 +47,7 @@ Future<void> montarParaCaptura(
         almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
         dioProvider.overrideWithValue(dio),
         pagosDePruebaProvider.overrideWithValue(pagosDePrueba),
+        ...extra,
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

@@ -211,4 +211,43 @@ class CU128Test extends BaseDeAnalisis {
                         "delete from inversiones.comprobante_inversion where posicion_inversion_id = ?", posicion))
                 .contains("R-AUD-01");
     }
+
+    @Test
+    @DisplayName(
+            "Dados comprobantes en BOB y en USD en el periodo · Cuando se informa · Entonces ningun total suma monedas distintas: el CSV trae una fila TOTAL por moneda")
+    void dosMonedasNoSeSuman() {
+        conSaldo("40000.00");
+        posicionConfirmada(PRODUCTO_DPF, "10000.00");
+        UUID usd = posicionConfirmada(PRODUCTO_DPF, "10000.00");
+        // Fixtura: ningun flujo real crea posiciones USD todavia; la liquidacion sale en la moneda de la posicion.
+        dslFixtura.execute("update inversiones.posicion_inversion set moneda = 'USD' where id = ?", usd);
+        AHORA.set(LUNES.plusSeconds(180L * 86400));
+        aliado.liquidacionDpf("197.26", "19.73", 180);
+        cu124.solicitar(pedir(usd, null), ctx);
+
+        var r = cu128.reporte(DESDE, HASTA, ctx);
+        String[] filas = cu128.exportarCsv(DESDE, HASTA, ctx).split("\n");
+
+        assertThat(r.lineas()).extracting(l -> l.moneda()).contains("BOB", "USD");
+        assertThat(r.totales())
+                .as("con dos monedas no hay un total honesto en una sola (regla 91.1.2)")
+                .isNull();
+        assertThat(r.conciliacion().debitadoEnLibro()).isNull();
+        assertThat(r.totalesPorMoneda()).extracting(m -> m.moneda()).containsExactly("BOB", "USD");
+        var enUsd = r.totalesPorMoneda().get(1);
+        assertThat(enUsd.totales().principalSuscrito()).isEqualByComparingTo("0.00");
+        assertThat(enUsd.totales().principalDevuelto()).isEqualByComparingTo("10000.00");
+        assertThat(enUsd.totales().netoAcreditado()).isEqualByComparingTo("10177.53");
+        assertThat(r.totalesPorMoneda().get(0).totales().principalSuscrito()).isEqualByComparingTo("20000.00");
+        assertThat(r.totalesPorMoneda().get(0).totales().principalDevuelto()).isEqualByComparingTo("0.00");
+        assertThat(filas).filteredOn(f -> f.startsWith("TOTAL")).hasSize(2);
+        assertThat(filas)
+                .filteredOn(f -> f.startsWith("TOTAL") && f.contains(",USD,"))
+                .singleElement()
+                .satisfies(f -> assertThat(f).contains(",0.00,197.26,19.73,0.00,0.00,10177.53,USD,"));
+        assertThat(filas)
+                .filteredOn(f -> f.startsWith("TOTAL") && f.contains(",BOB,"))
+                .singleElement()
+                .satisfies(f -> assertThat(f).contains(",20000.00,0.00,0.00,0.00,0.00,0.00,BOB,"));
+    }
 }

@@ -1,0 +1,4 @@
+$ MUTANTE: moneda "BOB" literal en TesoreriaRepositorio.reversos y en CierreDiarioDesdeContabilidad.cerrar
+   FAIL · Dado un reverso de una transaccion en USD · Cuando Auditoría lista los reversos · Entonces el monto viaja con moneda USD, la de la transacción original del mayor
+   FAIL · Dado un día cuyo recaudo informado por aportes es en USD · Cuando Contabilidad lo cierra · Entonces el cierre guarda USD, la moneda del dueño del dato, no un BOB supuesto
+TOTAL tests=13 fallidos=2

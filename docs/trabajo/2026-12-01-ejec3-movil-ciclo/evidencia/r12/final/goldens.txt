@@ -1,0 +1,6 @@
+# rama claude/mvp-ejec3y-cierre @ 12bd683b1 (nice-mayer 4ffb760c4 adentro, con EJEC-10 integración 30) · Flutter 3.44.8 Linux · generados regenerados y NO commiteados
+$ yarn turbo run test:goldens --concurrency=1 --continue
+@aportaya/diseno-flutter:test:goldens: 00:06 +20: All tests passed!
+@aportaya/movil:test:goldens: 01:13 +274: All tests passed!
+ Tasks:    6 successful, 6 total
+rc=0

@@ -15,8 +15,6 @@ import bo.aportaya.entregas.dominio.puertos.TitularDeLaBilletera;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.Duration;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -63,6 +61,10 @@ class CuentasBancariasControllerWebTest {
     @MockitoBean
     private TitularDeLaBilletera titular;
 
+    /** P-25: el controlador lo inyecta; aca no se ejercita (ver {@code VerificacionPorOperadorWebTest}). */
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador verificacionPorOperador;
+
     private org.springframework.test.web.servlet.ResultActions registrar(String cuerpo) throws Exception {
         return mvc.perform(post("/cuentas-bancarias")
                 .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
@@ -93,6 +95,29 @@ class CuentasBancariasControllerWebTest {
             org.assertj.core.api.Assertions.assertThat(cuerpo)
                     .as("el numero en claro salio en la respuesta")
                     .doesNotContain(EN_CLARO);
+        }
+
+        @Test
+        @DisplayName(
+                "B-33 · durante CU-18 el MDC no lleva datos de la persona: ni entidad, ni numero, ni titular (90.2.1)")
+        void elMdcNoLlevaDatosDeLaPersona() throws Exception {
+            when(titular.esElMismo(any(), any(), any())).thenReturn(true);
+            var visto = new java.util.concurrent.atomic.AtomicReference<java.util.Map<String, String>>();
+            when(cu18.registrar(any(), any())).thenAnswer(invocacion -> {
+                visto.set(org.slf4j.MDC.getCopyOfContextMap());
+                return new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****3456", "PENDIENTE", true);
+            });
+
+            registrar(CUERPO).andExpect(status().isCreated());
+
+            org.assertj.core.api.Assertions.assertThat(visto.get()).isNotNull();
+            org.assertj.core.api.Assertions.assertThat(
+                            String.join("|", visto.get().values()))
+                    .as("el MDC termina en cada linea de log")
+                    .doesNotContain("Banco Nacional")
+                    .doesNotContain(EN_CLARO)
+                    .doesNotContain("Pablo Arauz")
+                    .doesNotContain("1234567");
         }
 
         @Test
@@ -207,20 +232,31 @@ class CuentasBancariasControllerWebTest {
         }
 
         @Test
-        @DisplayName("CU-18 · verificar devuelve desde cuándo la cuenta puede recibir")
+        @DisplayName(
+                "CU-18 · pedir la verificacion devuelve el estado de la cuenta (PENDIENTE): el titular no la verifica")
         void verificar() throws Exception {
             when(cu18.verificar(any(), any(), any()))
-                    .thenReturn(new CU18RegistrarCuentaDestino.SalidaVerificacion(
-                            CUENTA, "VERIFICADA", OffsetDateTime.of(2026, 3, 16, 14, 30, 0, 0, ZoneOffset.UTC), true));
+                    .thenReturn(new CU18RegistrarCuentaDestino.SalidaVerificacion(CUENTA, "PENDIENTE", null, true));
 
             mvc.perform(post("/cuentas-bancarias/{id}/verificacion", CUENTA)
                             .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"metodo\":\"MICRODEPOSITO\"}"))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.estado").value("VERIFICADA"))
-                    // Sin esta fecha, el titular no sabe cuando puede cobrar.
-                    .andExpect(jsonPath("$.disponibleDesde").exists());
+                    .andExpect(jsonPath("$.estado").value("PENDIENTE"))
+                    .andExpect(jsonPath("$.esNueva").value(true));
+        }
+
+        @Test
+        @DisplayName(
+                "CU-18 · R10-02: un metodo que CU-18 no define (DECLARACION_TITULAR) es 400 y no llega al caso de uso")
+        void metodoNoDefinido() throws Exception {
+            mvc.perform(post("/cuentas-bancarias/{id}/verificacion", CUENTA)
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"metodo\":\"DECLARACION_TITULAR\"}"))
+                    .andExpect(status().isBadRequest());
+            org.mockito.Mockito.verifyNoInteractions(cu18);
         }
 
         @Test

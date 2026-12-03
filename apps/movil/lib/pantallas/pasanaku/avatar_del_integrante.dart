@@ -25,7 +25,8 @@ class AvatarDelIntegrante extends ConsumerWidget {
     final bytes = soyYo ? ref.watch(fotoDePerfilProvider).asData?.value : null;
     return Avatar(
       nombre: nombre,
-      imagen: bytes == null ? null : MemoryImage(bytes),
+      // UX-M-25: un cuerpo vacío no es una foto.
+      imagen: bytes == null || bytes.isEmpty ? null : MemoryImage(bytes),
     );
   }
 }

@@ -21,11 +21,58 @@ spring:
         prepareThreshold: 0         # PgBouncer en modo transaccion
   kafka:
     bootstrap-servers: ${KAFKA_URL}
+    consumer:
+      # R12-14 (REV-12): un grupo de consumo nuevo (primer encendido de los avisos, o offsets vencidos) lee desde el
+      # principio. Con el `latest` de Kafka se perdia lo publicado mientras el consumidor estuvo apagado y la ventana
+      # de arranque: el `aporte_aplicado` llegaba sin la marca de su cobro y terminaba en la cola muerta. Releer no
+      # duplica: cada evento se registra en `evento_consumido`. El corte por antiguedad del cobro (no avisar cobros
+      # viejos tras un apagado largo) es decision del dueño de CU-80 (DECISION_REQUIRED, D-13).
+      auto-offset-reset: earliest
 
 aportaya:
   esquema: notificaciones
+  notificaciones:
+    # B-06: consumidor de identidad.aviso_de_acceso_solicitado (ConsumidorDeAvisosDeAccesoKafka). Se apaga con false.
+    aviso-de-acceso:
+      habilitado: true
+    avisos-del-ciclo:
+      # B-58 (2026-12-02): encendido. R12-09 lo habia apagado hasta D-1 («(sin dato)» en el aviso); ahora el aviso se
+      # arma solo con el grupo y el periodo que publica aportes (pacto v2) y, sin ellos, no sale. Encendido a pedido de
+      # la orquestadora (decision D-14 en el REPORTE de EJEC-12, a confirmar con el dueño de CU-80).
+      habilitado: true
+    # D-16 (decisión TÉCNICA de la orquestadora, CONFIRMADA por Pablo el 2026-12-03; R12-25): GRUPO_COMPLETO, SORTEO_REALIZADO y
+    # ENTREGA_ACREDITADA se avisan consultando al dueño (ConsumidorDeHechosConsultadosKafka). APAGADO: los endpoints
+    # que consulta no existen todavía en grupos/entregas/nucleo-financiero (pactos *-notificaciones-*-consulta.json).
+    avisos-consultados:
+      habilitado: false
+    # D-16: APORTE_POR_VENCER / APORTE_VENCIDO por trabajo diario (no hay evento «cuota generada»). APAGADO: aportes no
+    # expone todavía abiertas-por-vencimiento y no hay escalera sembrada en programacion_recordatorio.
+    recordatorios-de-aportes:
+      habilitado: false
+      cron: "0 15 8 * * *"          # 08:15 en la zona de la plataforma, dentro de la ventana de envío (sintético)
+    consultas:
+      # Sin esto encendido no hay credencial: toda consulta falla cerrada sin salir. Encendido, la cuenta de servicio
+      # SERVICIO_NOTIFICACIONES es OBLIGATORIA y NO se declara acá (sin valor por omisión: si falta, no arranca, regla
+      # 90.3.4): llega por entorno con el enlace relajado de Spring, APORTAYA_NOTIFICACIONES_CONSULTAS_CUENTASERVICIO_
+      # {TELEFONO,CLAVE,FACTORTOTPSEMILLA}. PENDIENTE al encender: sumarlas a scripts/generar_compose.py (fuera del lote).
+      habilitado: false
+      # Resiliencia (regla 98.2). SINTÉTICOS: los fija el dueño con tráfico real.
+      tiempo-maximo: PT2S            # lectura por intento
+      intentos: 3                    # solo GET (idempotente)
+      espera-inicial: PT0.2S         # ×2 con jitter ±50 %
+      circuito:
+        ventana: 10
+        umbral-de-fallos: 50
+        espera-abierto: PT30S
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
+  servicios:
+    # D-16: a quién se le pregunta (por su contrato; nunca su base, regla 98.1).
+    identidad: ${URL_IDENTIDAD:http://identidad:8080}
+    grupos: ${URL_GRUPOS:http://grupos:8080}
+    aportes: ${URL_APORTES:http://aportes:8080}
+    entregas: ${URL_ENTREGAS:http://entregas:8080}
+    nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
   jwt:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles
@@ -45,6 +92,19 @@ aportaya:
     # Tope del retroceso exponencial entre reintentos. Sin techo, un proveedor caido
     # empuja el proximo intento a horas y el aviso llega cuando ya no sirve.
     techo-de-espera: PT60M
+    # CU-83 paso 2: cuanto queda reservado un envio tomado (bloqueada_hasta). Si el proceso muere entre tomar y
+    # marcar, otra replica lo retoma al vencer; el intento ya quedo contado.
+    reserva: PT2M
+    # B-42: intentos de CU-83 por envio antes de la cola muerta (envio_notificacion.max_intentos). Politica
+    # operativa, no regulatoria; confirmar con el dueño de CU-83.
+    max-intentos: 5
+    # R9-09: lo maximo que se espera al proveedor por envio. Lo que no contesta a tiempo se reprograma con la misma
+    # clave. Debe ser menor que la reserva; y 4 particiones × tanda × este valor, menor que el candado (PT5M).
+    tiempo-maximo-del-proveedor: PT2S
+    despacho:
+      habilitado: false             # B-25: el trabajador de CU-83; se enciende en el despliegue
+      intervalo: PT5S               # entre una vuelta por las cuatro particiones y la siguiente
+      tanda: 30                     # envios por particion y por vuelta: 4 × 30 × 2 s = 240 s < PT5M; 30 × 2 s < PT2M
   ventana-de-envio:
     # Nadie recibe un aviso a las tres de la manana salvo que sea obligatorio.
     desde: "08:00"

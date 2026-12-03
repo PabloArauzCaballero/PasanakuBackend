@@ -16,7 +16,6 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -54,7 +53,7 @@ abstract class BaseDeCU04 {
                     contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
         }
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
 
         Argon2Hasheador hasheador = new Argon2Hasheador("pimienta-de-prueba");
         hashDeLaClave = hasheador.hashear("clave-correcta".toCharArray());

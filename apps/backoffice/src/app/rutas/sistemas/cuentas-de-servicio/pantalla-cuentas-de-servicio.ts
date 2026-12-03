@@ -67,7 +67,7 @@ const PROPOSITO = 'Las identidades con las que un servicio le habla a otro: qui�
       </ap-estado-de-pantalla>
 
       @if (registrando()) {
-        <ap-dialogo-de-acto titulo="Registrar cuenta de servicio" textoDeConfirmar="Registrar" [valido]="registroValido()" [maximoDeMotivo]="160" efecto="La cuenta queda bajo gobierno con su nombre y vencimiento. Tiene que existir y portar un rol SERVICIO_*." [accion]="registrar" [(error)]="errorDelRegistro" [abierto]="true" (abiertoChange)="!$event && registrando.set(false)" (completado)="alTerminar('La cuenta quedó registrada.')">
+        <ap-dialogo-de-acto [atadura]="{ acto: 'REGISTRAR_CUENTA_DE_SERVICIO' }" titulo="Registrar cuenta de servicio" textoDeConfirmar="Registrar" [valido]="registroValido()" [maximoDeMotivo]="160" efecto="La cuenta queda bajo gobierno con su nombre y vencimiento. Tiene que existir y portar un rol SERVICIO_*." [accion]="registrar" [(error)]="errorDelRegistro" [abierto]="true" (abiertoChange)="!$event && registrando.set(false)" (completado)="alTerminar('La cuenta quedó registrada.')">
           <div class="campos">
             <ap-campo etiqueta="Identificador de la cuenta (usuario)" [(valor)]="usuarioId" [error]="errorDe('rol')" />
             <ap-campo etiqueta="Nombre" [(valor)]="nombre" ayuda="Para reconocerla: por ejemplo, «Servicio de entregas»." />
@@ -76,10 +76,10 @@ const PROPOSITO = 'Las identidades con las que un servicio le habla a otro: qui�
         </ap-dialogo-de-acto>
       }
       @if (paraRotar(); as c) {
-        <ap-dialogo-de-acto [titulo]="'Rotar la clave de ' + c.nombre" textoDeConfirmar="Rotar clave" [maximoDeMotivo]="160" efecto="Se genera una clave nueva que verás una sola vez. La anterior deja de servir y se cierran las sesiones de la cuenta." [accion]="rotar(c)" [abierto]="true" (abiertoChange)="!$event && paraRotar.set(null)" (completado)="alRotar($event)" />
+        <ap-dialogo-de-acto [atadura]="{ acto: 'ROTAR_CUENTA_DE_SERVICIO', recurso: c.id }" [titulo]="'Rotar la clave de ' + c.nombre" textoDeConfirmar="Rotar clave" [maximoDeMotivo]="160" efecto="Se genera una clave nueva que verás una sola vez. La anterior deja de servir y se cierran las sesiones de la cuenta." [accion]="rotar(c)" [abierto]="true" (abiertoChange)="!$event && paraRotar.set(null)" (completado)="alRotar($event)" />
       }
       @if (paraRevocar(); as c) {
-        <ap-dialogo-de-acto [titulo]="'Revocar ' + c.nombre" textoDeConfirmar="Revocar cuenta" [destructivo]="true" [maximoDeMotivo]="160" efecto="La cuenta pierde su rol, su clave vence, se suspende al usuario y se cierran sus sesiones. No se puede reactivar: se registra otra." [accion]="revocar(c)" [abierto]="true" (abiertoChange)="!$event && paraRevocar.set(null)" (completado)="alTerminar('La cuenta quedó revocada.')" />
+        <ap-dialogo-de-acto [atadura]="{ acto: 'REVOCAR_CUENTA_DE_SERVICIO', recurso: c.id }" [titulo]="'Revocar ' + c.nombre" textoDeConfirmar="Revocar cuenta" [destructivo]="true" [maximoDeMotivo]="160" efecto="La cuenta pierde su rol, su clave vence, se suspende al usuario y se cierran sus sesiones. No se puede reactivar: se registra otra." [accion]="revocar(c)" [abierto]="true" (abiertoChange)="!$event && paraRevocar.set(null)" (completado)="alTerminar('La cuenta quedó revocada.')" />
       }
     </section>
   `,

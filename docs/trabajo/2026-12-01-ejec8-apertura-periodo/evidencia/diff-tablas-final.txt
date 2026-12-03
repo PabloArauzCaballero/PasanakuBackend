@@ -1,0 +1,2 @@
+$ diff paso|veredicto, corridas finales 1 y 2 (stack desde cero, --bajar + --sin-build)
+TABLAS IDENTICAS

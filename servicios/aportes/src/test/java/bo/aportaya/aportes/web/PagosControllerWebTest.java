@@ -171,6 +171,26 @@ class PagosControllerWebTest {
         }
 
         @Test
+        @DisplayName("B-01 · R1-04 · un reembolso de 0.00 pasa el contrato y el rechazo de CU-19 sale como 422"
+                + " AP-CU19-02, no como 500 ni como el AP-BD-03 de la base")
+        void reembolsoDeCero() throws Exception {
+            // El caso de uso esta mockeado: esto prueba la capa web (contrato + mapeo de ErrorDeNegocio). Que CU-19
+            // rechace el 0.00 antes de la base lo prueba CU19RechazosTest contra PostgreSQL real.
+            when(cu19.esPagoDelSolicitante(any(), any())).thenReturn(true);
+            when(cu19.solicitar(any(), any()))
+                    .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                            bo.aportaya.plataforma.dominio.CodigoError.de(19, 2),
+                            "El monto a reembolsar tiene que ser mayor que cero."));
+            mvc.perform(post("/pagos/{id}/reembolsos", PAGO)
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(REEMBOLSO_PEDIDO.replace("350.00", "0.00")))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU19-02"));
+        }
+
+        @Test
         @DisplayName("F1.L1.M01 · limite: un reembolso de 0.01 pasa el contrato")
         void reembolsoDeUnCentavo() throws Exception {
             when(cu19.esPagoDelSolicitante(any(), any())).thenReturn(true);

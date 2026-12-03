@@ -182,6 +182,22 @@ Y sus restricciones dejan de estar vigentes
 Dada una deuda castigada por incobrable
 Cuando corre el proceso de castigo
 Entonces la restricción sigue vigente
+
+# Lo que levanta la restriccion, por moneda (B-10, reglas 91.1.2 y 91.1.5)
+Dado un restringido con dos deudas vivas en BOB
+Entonces moneda BOB y porMoneda con la suma
+
+Dado un restringido con deuda viva solo en USD
+Entonces moneda USD: la moneda sale de la fila
+
+Dado un restringido con deudas vivas en BOB y en USD
+Entonces moneda vacia, montoQueLaLevanta null y una suma correcta por moneda; la deuda PAGADA no cuenta
+
+Dado un restringido sin deudas vivas
+Entonces moneda vacia, porMoneda vacio y monto cero
+
+Dado un usuario con deuda viva pero sin restriccion vigente
+Entonces no vigente y porMoneda vacio
 ```
 
 ## Ver también

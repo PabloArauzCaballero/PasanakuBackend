@@ -72,7 +72,7 @@ entrada:
     clase: nginx
   gateway:
     nivel: N1
-    imagen: aportaya/kong        # Kong OSS 3.9.1 DB-less (ADR-059)
+    imagen: aportaya/kong        # Kong OSS 3.9.1 DB-less (ADR-060)
     puerto: 8080
     recursos:
       memoria: 512Mi

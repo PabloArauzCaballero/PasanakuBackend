@@ -49,6 +49,22 @@ class CU125LibroTest extends BaseDeLiquidacion {
                 .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU125-02"));
     }
 
+    @Test
+    @DisplayName(
+            "Dado un valor publicado para esa fecha en otra moneda que la posicion · Cuando el aliado confirma el rescate con el mismo numero · Entonces AP-CU125-02")
+    void valorPublicadoEnOtraMoneda() {
+        conSaldo("20000.00");
+        UUID posicion = fondo("1000.00", "100.000000");
+        // Fixtura: el fondo pasa a USD despues de suscribir, asi el valor del dia queda en USD y la posicion en BOB.
+        dslFixtura.execute("update inversiones.producto_inversion set moneda = 'USD' where codigo = ?", productoFondo);
+        aliado.publicar(productoFondo, DIA0, "110.000000");
+        cu123.sincronizarValores(sistema());
+        aliado.rescateFondoInmediato(true).valorCuotaAplicado("110.000000").fechaValorDeRescate(DIA0);
+
+        assertThatThrownBy(() -> cu124.solicitar(pedir(posicion, "4.000000"), ctx))
+                .satisfies(e -> assertThat(codigoDe(e)).isEqualTo("AP-CU125-02"));
+    }
+
     // ------------------------------------------------------------------ rescate demorado y libro
     @Test
     @DisplayName(

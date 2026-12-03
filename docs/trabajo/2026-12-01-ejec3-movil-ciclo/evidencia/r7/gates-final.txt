@@ -1,0 +1,25 @@
+# HEAD 5f741df2e + arreglo sin commitear (conReintentoPropio) y 6 PNG regenerados
+$ flutter analyze
+No issues found! (ran in 2.4s)
+EXIT=0
+$ dart format --output=none --set-exit-if-changed lib test
+Formatted 712 files (0 changed) in 1.27 seconds.
+EXIT=0
+$ yarn workspace @aportaya/movil typecheck
+No issues found!
+EXIT=0
+$ python3 scripts/verificar_frontend.py movil
+TODO OK
+EXIT=0
+$ yarn workspace @aportaya/movil test:front
+02:46 +1075: All tests passed!
+EXIT=0
+$ yarn workspace @aportaya/movil test:a11y
+00:02 +6: All tests passed!
+EXIT=0
+$ yarn workspace @aportaya/movil test:goldens
+00:53 +274: All tests passed!
+EXIT=0
+$ yarn workspace @aportaya/diseno-flutter test:goldens
+00:06 +20: All tests passed!
+EXIT=0

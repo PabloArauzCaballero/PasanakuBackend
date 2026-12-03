@@ -53,15 +53,28 @@ public class FactorTotpRepositorio {
     }
 
     /**
-     * Enrolamiento pendiente: borra los intentos previos sin confirmar del mismo usuario e
-     * inserta uno nuevo, inactivo. Un factor sin confirmar nunca autentica.
+     * Enrolamiento pendiente, inactivo: un factor sin confirmar nunca autentica. Si ya habia un intento sin confirmar
+     * del mismo usuario se REUSA su fila pisando el secreto (el viejo deja de servir para confirmar) y se devuelve su
+     * id; si no, se inserta uno nuevo.
+     *
+     * <p>B-04 (2026-12-01): antes se borraban los intentos previos, pero {@code svc_identidad} no tiene DELETE sobre
+     * {@code factor_mfa} (solo SELECT, INSERT y UPDATE): con el rol real del servicio iniciar el TOTP fallaba siempre
+     * con «permission denied». Las pruebas corrian como superusuario y no lo veian (CU04TotpTest en modo barrido).
      */
     public UUID iniciar(DSLContext dsl, UUID usuarioId, String secretoCifrado, short versionLlave) {
-        dsl.deleteFrom(FACTOR_MFA)
+        var pendientes = dsl.update(FACTOR_MFA)
+                .set(FACTOR_MFA.SECRETO_CIFRADO, secretoCifrado)
+                .set(FACTOR_MFA.VERSION_LLAVE, versionLlave)
+                .set(FACTOR_MFA.ACTIVO, false)
+                .set(FACTOR_MFA.ES_PRINCIPAL, false)
                 .where(FACTOR_MFA.USUARIO_ID.eq(usuarioId))
                 .and(FACTOR_MFA.TIPO.eq(TOTP))
                 .and(FACTOR_MFA.CONFIRMADO_EN.isNull())
-                .execute();
+                .returning(FACTOR_MFA.ID)
+                .fetch(FACTOR_MFA.ID);
+        if (!pendientes.isEmpty()) {
+            return pendientes.get(0);
+        }
         return dsl.insertInto(FACTOR_MFA)
                 .set(FACTOR_MFA.USUARIO_ID, usuarioId)
                 .set(FACTOR_MFA.TIPO, TOTP)

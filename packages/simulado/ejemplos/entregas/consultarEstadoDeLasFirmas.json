@@ -1,0 +1,47 @@
+{
+  "servicio": "entregas",
+  "operacion": "consultarEstadoDeLasFirmas",
+  "metodo": "get",
+  "ruta": "/desembolsos/estado-de-las-firmas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "stepUpExigidoDesde": "2026-01-15T10:30:00Z",
+        "convivenciaVigente": true,
+        "evidenciaExigida": "STEP_UP_V2",
+        "entregasSinTitularConfirmado": 0,
+        "verificadorDeCuentas": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "stepUpExigidoDesde": "2026-01-15T10:30:00Z",
+        "convivenciaVigente": false,
+        "evidenciaExigida": "STEP_UP_V2",
+        "entregasSinTitularConfirmado": 0,
+        "verificadorDeCuentas": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "stepUpExigidoDesde": "2026-01-15T10:30:00Z",
+        "convivenciaVigente": true,
+        "evidenciaExigida": "STEP_UP_V2",
+        "entregasSinTitularConfirmado": 0,
+        "verificadorDeCuentas": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU22-01",
+        "mensaje": "Bolsa incompleta",
+        "detalle": {},
+        "trazaId": "traza-consultarEstadoDeLasFirmas-rechazo"
+      }
+    }
+  }
+}

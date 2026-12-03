@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pruebas del generador de la configuracion de Kong (ADR-059).
+Pruebas del generador de la configuracion de Kong (ADR-060).
 
     python3 -I scripts/test_generar_gateway.py      (desde la raiz del repo)
 
@@ -29,6 +29,10 @@ def _plugins(route):
     return {p["name"]: p["config"] for p in route.get("plugins", [])}
 
 
+def _camino_ejemplo(camino):
+    return re.sub(r"\{[^}]+\}", "00000000-0000-4000-8000-000000000000", camino)
+
+
 def _camino(route, url):
     """Lo que el regex de la route le deja al servicio, o None si no matchea."""
     for patron in route["paths"]:
@@ -42,11 +46,13 @@ class GenerarGatewayTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.local = gg.configuracion("local")
-        cls.desplegado = gg.configuracion("desplegado")
+        cls.test = gg.configuracion("test")
+        cls.desplegado = gg.configuracion("produccion")
         cls.rutas = _rutas(cls.local)
 
     def test_una_route_por_prefijo_real_y_nada_mas(self):
-        generales = {(s, r["paths"][0]) for s, r in self.rutas.values() if "--publico--" not in r["name"]}
+        generales = {(s, r["paths"][0]) for s, r in self.rutas.values()
+                     if "--publico--" not in r["name"] and "--simulador--" not in r["name"]}
         esperadas = {
             (gg.anfitrion(svc), gg._regex_prefijo(p))
             for svc, prefijos in PREFIJOS.items()
@@ -126,12 +132,13 @@ class GenerarGatewayTest(unittest.TestCase):
         targets = {u["name"]: [t["target"] for t in u["targets"]] for u in self.local["upstreams"]}
         self.assertEqual(targets["aportes.upstream"], ["aportes:8080", "aportes-2:8080"][: REPLICAS_GATEWAY["aportes"]])
         self.assertEqual(targets["grupos.upstream"], ["grupos:8080"])
-        for u in self.desplegado["upstreams"]:
-            self.assertEqual(len(u["targets"]), 1, u["name"])
+        for config in (self.test, self.desplegado):
+            for u in config["upstreams"]:
+                self.assertEqual(len(u["targets"]), 1, u["name"])
 
     def test_upstreams_con_salud_activa_y_pasiva(self):
         for u in self.local["upstreams"]:
-            # round-robin: least-connections de Kong 3.9.1 da 500 en el failover (ADR-059 §9).
+            # round-robin: least-connections de Kong 3.9.1 da 500 en el failover (ADR-060 §9).
             self.assertEqual(u["algorithm"], "round-robin")
             activa = u["healthchecks"]["active"]
             self.assertEqual(activa["http_path"], "/actuator/health/readiness")
@@ -145,11 +152,12 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertRegex("http://localhost:4200", cors(self.local)["origins"][0])
         self.assertNotRegex("http://localhost:42000", cors(self.local)["origins"][0])
         self.assertEqual(cors(self.desplegado)["origins"], [])
+        self.assertEqual(cors(self.test)["origins"], [])
         self.assertFalse(cors(self.local)["credentials"])
 
     def test_opentelemetry_al_collector_como_kong_con_w3c(self):
         # PED-D3: el Collector del lote D (despliegue/observabilidad) recibe OTLP/HTTP en otel-collector:4318.
-        for config in (self.local, self.desplegado):
+        for config in (self.local, self.test, self.desplegado):
             otel = next(p for p in config["plugins"] if p["name"] == "opentelemetry")["config"]
             self.assertEqual(otel["traces_endpoint"], "http://otel-collector:4318/v1/traces")
             self.assertEqual(otel["resource_attributes"], {"service.name": "kong"})
@@ -157,20 +165,22 @@ class GenerarGatewayTest(unittest.TestCase):
             self.assertEqual(otel["propagation"]["default_format"], "w3c")
 
     def test_la_clave_publica_no_se_versiona(self):
-        for config in (self.local, self.desplegado):
+        for config in (self.local, self.test, self.desplegado):
             for consumidor in config["consumers"]:
                 self.assertNotIn("jwt_secrets", consumidor)
 
     def test_lo_versionado_esta_al_dia(self):
-        for salida, entorno in ((gg.SALIDA_LOCAL, "local"), (gg.SALIDA_DESPLEGADO, "desplegado")):
+        self.assertEqual([e for e, _ in gg.SALIDAS], ["local", "test", "produccion"])
+        for entorno, salida in gg.SALIDAS:
             self.assertEqual(salida.read_text(encoding="utf-8"), gg.emitir(entorno), salida.name)
 
     def test_toda_route_captura_camino(self):
         # Sin `camino`, el request-transformer global deja el URI vacio y Kong responde 500.
-        todas = [r for s in self.local["services"] for r in s["routes"]] + self.local["routes"]
-        for r in todas:
-            for p in r["paths"]:
-                self.assertIn("(?<camino>", p, r["name"])
+        for config in (self.local, self.test, self.desplegado):
+            todas = [r for s in config["services"] for r in s["routes"]] + config["routes"]
+            for r in todas:
+                for p in r["paths"]:
+                    self.assertIn("(?<camino>", p, r["name"])
 
     def test_la_coleccion_de_humo_cubre_cada_servicio_y_cada_publica(self):
         humo = gg.coleccion_de_humo()
@@ -180,6 +190,85 @@ class GenerarGatewayTest(unittest.TestCase):
         abiertas = next(v for k, v in carpetas.items() if k.startswith("3"))
         self.assertEqual(len(abiertas), sum(len(v) for v in gg.operaciones_publicas().values()))
         self.assertEqual(gg.SALIDA_HUMO.read_text(encoding="utf-8"), gg.emitir_humo())
+
+    # --- H3.S2.M6: la pasarela simulada solo fuera de produccion ---------------------------------
+    def _ganadora(self, config, url):
+        """La route que Kong elige para `url`: entre las que matchean, la de mayor regex_priority."""
+        candidatas = [(s["name"], r) for s in config["services"] for r in s["routes"]]
+        candidatas += [(None, r) for r in config["routes"]]
+        matchean = [(svc, r) for svc, r in candidatas if _camino(r, url) is not None]
+        self.assertTrue(matchean, url)
+        mejor = max(r["regex_priority"] for _, r in matchean)
+        ganadoras = [(svc, r) for svc, r in matchean if r["regex_priority"] == mejor]
+        self.assertEqual(len(ganadoras), 1, (url, [r["name"] for _, r in ganadoras]))
+        return ganadoras[0]
+
+    def _urls_del_simulador(self):
+        caminos = gg.caminos_del_simulador()
+        self.assertGreaterEqual(len(caminos), 4)
+        return [gg.PREFIJO_PUBLICO + _camino_ejemplo(c) for c in caminos]
+
+    def test_produccion_no_tiene_ninguna_ruta_del_simulador(self):
+        # Ninguna route de un service (las que reenvian) es del simulador, ni por nombre ni por camino.
+        for s in self.desplegado["services"]:
+            for r in s["routes"]:
+                self.assertNotIn("simulador", r["name"], r["name"])
+                for p in r["paths"]:
+                    self.assertNotIn("simulador", p, r["name"])
+        # Y cualquier camino del simulador (los del contrato y uno inventado) lo gana el bloqueo 404, sin service.
+        for url in self._urls_del_simulador() + [gg.PREFIJO_PUBLICO + "/qr/simulador/cualquier/cosa"]:
+            servicio, r = self._ganadora(self.desplegado, url)
+            self.assertIsNone(servicio, (url, r["name"]))
+            terminacion = _plugins(r)["request-termination"]
+            self.assertEqual(terminacion["status_code"], 404, url)
+        # El resto de /qr sigue llegando a aportes con jwt.
+        servicio, r = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + "/qr/ordenes")
+        self.assertEqual(servicio, "aportes")
+        self.assertIn("jwt", _plugins(r))
+
+    def test_test_y_local_tienen_el_simulador_con_jwt(self):
+        for config in (self.local, self.test):
+            nombres = {r["name"] for s in config["services"] for r in s["routes"]}
+            self.assertNotIn("gateway--simulador-fuera-de-produccion", {r["name"] for r in config["routes"]})
+            for url in self._urls_del_simulador():
+                servicio, r = self._ganadora(config, url)
+                self.assertEqual(servicio, "aportes", url)
+                self.assertIn("--simulador--", r["name"], url)
+                self.assertIn("jwt", _plugins(r), url)
+            self.assertTrue(any("--simulador--" in n for n in nombres))
+
+    def test_el_simulador_sale_del_contrato_de_aportes(self):
+        caminos = gg.caminos_del_simulador()
+        for esperado in ("/qr/simulador/pagos/{pagoId}", "/qr/simulador/pagos/{pagoId}/aviso",
+                         "/qr/simulador/grupos/{grupoId}/pagos", "/qr/simulador/grupos/{grupoId}/avisos-de-pago"):
+            self.assertIn(esperado, caminos)
+
+    # --- X-Request-Id (control de la tanda 2, antes en nginx/aportaya.conf) ------------------------
+    def test_x_request_id_se_valida_antes_de_correlation_id_en_los_tres_perfiles(self):
+        for config in (self.local, self.test, self.desplegado):
+            nombres = [p["name"] for p in config["plugins"]]
+            self.assertIn("pre-function", nombres)
+            self.assertIn("correlation-id", nombres)
+            pre = next(p for p in config["plugins"] if p["name"] == "pre-function")["config"]
+            self.assertEqual(pre["access"], [gg.VALIDAR_X_REQUEST_ID])
+            corr = next(p for p in config["plugins"] if p["name"] == "correlation-id")["config"]
+            self.assertEqual(corr, {"header_name": "X-Request-Id", "generator": "uuid", "echo_downstream": True})
+
+    def test_el_patron_lua_acepta_uuid_y_32_hex_y_nada_mas(self):
+        # Traduce los dos patrones Lua del pre-function a regex de Python y los ejercita en tres niveles.
+        patrones = re.findall(r'#v == (\d+) and v:match\("(\^[^"]+\$)"\)', gg.VALIDAR_X_REQUEST_ID)
+        self.assertEqual([int(n) for n, _ in patrones], [36, 32])
+        regexes = [(int(n), re.compile(p.replace("%x", "[0-9a-fA-F]").replace("%-", "-"))) for n, p in patrones]
+
+        def acepta(v):
+            return any(len(v) == n and r.match(v) for n, r in regexes)
+        for valido in ("0b1c2d3e-0000-4000-8000-00000000beef", "0B1C2D3E-0000-4000-8000-00000000BEEF",
+                       "0b1c2d3e00004000800000000000beef"):
+            self.assertTrue(acepta(valido), valido)
+        for invalido in ("", "abc", "<script>alert(1)</script>", "0b1c2d3e-0000-4000-8000-00000000beef\nX: 1",
+                         "0b1c2d3e-0000-4000-8000-00000000beeg", "0b1c2d3e00004000800000000000beef0",
+                         "a" * 5000, "' OR 1=1 --", "0b1c2d3e_0000_4000_8000_00000000beef"):
+            self.assertFalse(acepta(invalido), invalido[:40])
 
     def test_es_deterministico(self):
         self.assertEqual(gg.emitir("local"), gg.emitir("local"))

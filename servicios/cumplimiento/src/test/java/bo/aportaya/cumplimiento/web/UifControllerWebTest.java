@@ -110,6 +110,47 @@ class UifControllerWebTest {
                 .doesNotContain("documento");
     }
 
+    private static ConsultarTableroDeCumplimiento.Reporte reporte(Optional<String> moneda) {
+        return new ConsultarTableroDeCumplimiento.Reporte(
+                ID,
+                ID,
+                "2026-06",
+                EN.toLocalDate(),
+                EN.toLocalDate().plusDays(10),
+                "GENERADO",
+                3,
+                false,
+                new BigDecimal("4500.00"),
+                moneda,
+                Optional.of(EN),
+                Optional.empty());
+    }
+
+    @Test
+    @DisplayName("200: el oficial ve los reportes con el monto total y su moneda (contrato 1.1.0)")
+    void reportesConMoneda() throws Exception {
+        when(tablero.reportes(any(), any(), any(), anyInt(), any()))
+                .thenReturn(new Pagina<>(List.of(reporte(Optional.of("USD"))), Optional.empty(), Optional.empty()));
+
+        mvc.perform(get("/uif/reportes").with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CUMPLIMIENTO_REPORTAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].montoTotal").value("4500.00"))
+                .andExpect(jsonPath("$.items[0].moneda").value("USD"));
+    }
+
+    @Test
+    @DisplayName("200: un reporte de antes de 1.1.0 trae moneda null, presente y no inventada")
+    void reporteDeAntesTraeMonedaNull() throws Exception {
+        when(tablero.reportes(any(), any(), any(), anyInt(), any()))
+                .thenReturn(new Pagina<>(List.of(reporte(Optional.empty())), Optional.empty(), Optional.empty()));
+
+        mvc.perform(get("/uif/reportes").with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CUMPLIMIENTO_REPORTAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].montoTotal").value("4500.00"))
+                .andExpect(jsonPath("$.items[0].moneda").hasJsonPath())
+                .andExpect(jsonPath("$.items[0].moneda").isEmpty());
+    }
+
     @Test
     @DisplayName("200: Riesgos ve los eventos con las perdidas como Dinero en su moneda")
     void eventos() throws Exception {

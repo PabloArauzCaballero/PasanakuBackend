@@ -1,0 +1,24 @@
+$ ./gradlew -q --continue :servicios:aportes:integrationTest --tests "*CU21ReconciliacionDePeriodosTest*" --tests "*CU21CuotaDelPeriodoTest*" --tests "*CU21Calendario*" --tests "*CU21PrimeraCuotaTest*" :servicios:aportes:test --tests "*RelecturaDePeriodosAbiertos*" --tests "*ReconciliacionDePeriodosAbiertosTest*" --tests "*Pacto*"  -> rc=0
+  PASS CU21ReconciliacionDePeriodosTest · Dado un aviso de apertura que aportes ya procesó · Cuando corre la reconciliación de períodos abiertos · Entonces no se crea ninguna obligación ni se 
+  PASS CU21ReconciliacionDePeriodosTest · Dado un período abierto cuyo aviso de apertura aportes no llegó a procesar · Cuando corre la reconciliación de períodos abiertos · Entonces nacen las 
+  PASS CU21ReconciliacionDePeriodosTest · Dado un aviso de apertura que no cierra junto a otro válido sin procesar · Cuando corre la reconciliación de períodos abiertos · Entonces el que no ci
+TOTAL tests=3 fallidos=0
+  PASS CU21CuotaDelPeriodoTest · Dado un aviso de apertura que llega dos veces · Cuando se procesa el segundo · Entonces no se crea ninguna obligación nueva ni se repite el aviso de g
+  PASS CU21CuotaDelPeriodoTest · Dado un aviso de apertura sin cupos · Cuando se procesa · Entonces se rechaza sin crear obligaciones ni darlo por procesado
+  PASS CU21CuotaDelPeriodoTest · Dado un período que se abre con tres cupos ocupados · Cuando aportes recibe el aviso de apertura del período · Entonces cada cupo tiene su obligación 
+  PASS CU21CuotaDelPeriodoTest · Dado un aviso de apertura de un período que no está abierto · Cuando se procesa · Entonces se rechaza por PERIODO_CERRADO sin crear obligaciones ni da
+  PASS CU21CuotaDelPeriodoTest · Dado un período cuyas obligaciones ya existen, aunque las haya creado otro camino · Cuando llega otro aviso de apertura del mismo período · Entonces n
+TOTAL tests=5 fallidos=0
+  PASS RelecturaDePeriodosAbiertosKafkaTest · si no llega a los offsets finales dentro del plazo, falla en vez de devolver una lectura a medias
+  PASS RelecturaDePeriodosAbiertosKafkaTest · un topico que todavia no tiene particiones devuelve vacio
+  PASS RelecturaDePeriodosAbiertosKafkaTest · lee desde el principio todo lo publicado antes de empezar, en las dos particiones
+  PASS RelecturaDePeriodosAbiertosKafkaTest · lo publicado despues de los offsets finales tomados al empezar no entra en la vuelta
+TOTAL tests=4 fallidos=0
+TOTAL tests=0 fallidos=0
+(totales del comando)
+TOTAL tests=25 fallidos=0
+TOTAL tests=15 fallidos=0
+$ ./gradlew -q :servicios:aportes:integrationTest --tests "*trabajos.ReconciliacionDePeriodosAbiertosTest*"  (el patron **/Reconciliacion*Test.class la ubica en integrationTest)
+  PASS ReconciliacionDePeriodosAbiertosTest · una relectura que falla no propaga la excepcion, cuenta una vuelta con error y no fija el ultimo exito
+  PASS ReconciliacionDePeriodosAbiertosTest · una vuelta sin nada pendiente cuenta como ok, fija el ultimo exito y deja la traza en el MDC solo mientras corre
+TOTAL tests=2 fallidos=0

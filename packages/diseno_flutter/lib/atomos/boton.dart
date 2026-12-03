@@ -127,6 +127,7 @@ class Boton extends StatelessWidget {
         Flexible(
           child: Text(
             texto,
+            semanticsLabel: cargando ? '$texto, enviando' : null,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             maxLines: maxLineas,
@@ -147,21 +148,19 @@ class Boton extends StatelessWidget {
       style: estilo,
       child: hijo,
     );
-    final contenido = Semantics(
-      button: true,
-      enabled: _habilitado,
-      label: cargando ? '$texto, enviando' : null,
-      child: vivo
-          ? SuperficieViva(
-              color: fondo,
-              colorDelTexto: frente,
-              radio: Radios.pill,
-              activo: _habilitado,
-              cargando: cargando,
-              child: boton,
-            )
-          : HundidoAlTocar(activo: _habilitado, child: boton),
-    );
+    // Sin un `Semantics(button: true)` propio: el `FilledButton` ya es el botón,
+    // con su nombre y su estado. Envolverlo en otro creaba un botón sin nombre que
+    // contenía al nombrado («botones anidados», UX-M-06).
+    final Widget contenido = vivo
+        ? SuperficieViva(
+            color: fondo,
+            colorDelTexto: frente,
+            radio: Radios.pill,
+            activo: _habilitado,
+            cargando: cargando,
+            child: boton,
+          )
+        : HundidoAlTocar(activo: _habilitado, child: boton);
     final motivo = motivoDeBloqueo?.trim();
     if (motivo == null || motivo.isEmpty || _habilitado || cargando) {
       return contenido;

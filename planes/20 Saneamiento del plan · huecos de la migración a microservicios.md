@@ -258,7 +258,7 @@ falso — el gateway necesita conocer los 14 prefijos y vive en `plataforma/**`,
 congelado y de solo lectura para los carriles. Resolución:
 
 - El gateway **compone su tabla de rutas desde un archivo por servicio**:
-  `plataforma/gateway/src/main/resources/rutas/<servicio>.yml`. **[histórico: REEMPLAZADO por Kong — ADR-059; las routes las genera `scripts/generar_gateway.py` en `despliegue/kong/`]**
+  `plataforma/gateway/src/main/resources/rutas/<servicio>.yml`. **[histórico: REEMPLAZADO por Kong — ADR-060; las routes las genera `scripts/generar_gateway.py` en `despliegue/kong/`]**
 - Ese archivo es **propiedad del carril dueño del servicio** — se agrega como
   excepción a la tabla de propiedad de `07 §4`, igual que el fragmento de compose.
 - Una **prueba de barrido** (se suma a las quince de `19 §5`) verifica que ningún

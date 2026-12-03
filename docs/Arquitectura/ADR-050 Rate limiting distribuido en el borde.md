@@ -5,16 +5,16 @@ tags:
   - seguridad
   - infraestructura
 titulo: "ADR-050 — Rate limiting distribuido en el borde"
-estado: superada por ADR-059
+estado: superada por ADR-060
 fecha: 2026-09-21
 ---
 
 # ADR-050 — Rate limiting distribuido en el borde
 
 > [!warning] Decisión superada el 2026-12-03
-> La reemplaza [[ADR-059 Kong OSS DB-less reemplaza a Spring Cloud Gateway]]: la entrada pública
+> La reemplaza [[ADR-060 Kong OSS DB-less reemplaza a Spring Cloud Gateway]]: la entrada pública
 > pasó a ser Kong y `plataforma/gateway` se retiró. El **qué** se mantiene (cortar por tasa las rutas
-> sensibles con estado compartido en Redis, fallando cerrado: ADR-059 §6, plugin `rate-limiting`
+> sensibles con estado compartido en Redis, fallando cerrado: ADR-060 §6, plugin `rate-limiting`
 > con `policy: redis`); el **cómo** de este documento (`RedisRateLimiter`, `KeyResolver` y filtros
 > de Spring Cloud Gateway) ya no existe. Todo lo que sigue es registro histórico.
 > Se conserva porque el motivo por el que se decidió lo que se decidió es

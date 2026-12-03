@@ -1,0 +1,13 @@
+H11.S1.M1 · 2.º merge de origin/claude/nice-mayer-29szbv (b5d216f85) en EJEC-12 (be09a745b) — nube 2026-12-03
+$ git merge --no-ff --no-commit origin/claude/nice-mayer-29szbv
+CONFLICT (content): CU83DespacharLote.java | CONFLICT (add/add): LlamadaAlProveedor.java | CONFLICT (content): CU83DespachoDeLaColaTest.java | CONFLICT (content): CU83VenenoRolRealTest.java
+Causa: dos particiones paralelas del barrido de tamaño del mismo CU-83 (EJEC-12 H10.S1.M3 y nice-mayer 5109a2b59). nice-mayer no trae semántica nueva en notificaciones (solo 5109a2b59 partición + 8a65f4579 formato).
+$ comparación de cuerpos de prueba (multiconjunto de líneas, sin comentarios) mía {CU83VenenoRolRealTest,CU83ReplicasRolRealTest} vs nice-mayer {CU83VenenoRolRealTest,CU83ReservaRolRealTest}
+diferencias: solo el helper dormir() (en la base de nice-mayer), el nombre de clase/base y un import → mismos 6 @Test: elVenenoTerminaEnColaMuertaYElBuenoSaleUnaVez, laReservaSeConfirmaAntesDeEnviar, elTrabajoDespachaTodasLasParticiones, unEnvioQueNoEntraAColaMuertaNoCortaElLoteNiLasParticiones, conReservaVencidaYOtraReplicaCadaMensajeSaleUnaVez, unProveedorQueNoContestaATiempoNoCuelgaElDespacho
+$ grep -rln "^<<<<<<<\|^>>>>>>>" servicios plataforma docs
+0
+$ git diff --stat origin/claude/nice-mayer-29szbv -- docs/trabajo/2026-12-01-mvp-ciclo-central
+0
+$ ./gradlew :servicios:notificaciones:spotlessCheck :servicios:notificaciones:compileJava :servicios:notificaciones:compileTestJava :plataforma:comun-mensajeria:compileTestJava
+BUILD SUCCESSFUL in 12s
+exit=0

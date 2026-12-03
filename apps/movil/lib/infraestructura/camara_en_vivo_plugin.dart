@@ -9,6 +9,16 @@ import '../dominio/puertos/camara_en_vivo.dart';
 import 'lector_de_rostro_mlkit.dart';
 import 'lector_de_rostro_vision.dart';
 
+/// El formato del VIDEO (la foto sale en JPEG igual): el detector de rostro lee
+/// NV21 en Android y BGRA en iOS; sin detector, JPEG. En la web no hay detector
+/// (`escucharRostros` devuelve `false`) y `Platform` no existe: JPEG (EJEC-3x).
+ImageFormatGroup formatoDelVideo({required bool conDeteccion}) =>
+    kIsWeb || !conDeteccion
+    ? ImageFormatGroup.jpeg
+    : Platform.isIOS
+    ? ImageFormatGroup.bgra8888
+    : ImageFormatGroup.nv21;
+
 /// El adaptador real sobre el plugin `camera`. Un `CamaraEnVivoPlugin` es de un solo
 /// uso: se crea al entrar a la pantalla de cámara y se tira al salir — no se
 /// reutiliza entre caras, porque cada una puede pedir un sensor distinto.
@@ -53,13 +63,7 @@ class CamaraEnVivoPlugin implements CamaraEnVivo {
       elegida,
       ResolutionPreset.veryHigh,
       enableAudio: false,
-      // El formato es el del VIDEO (la foto sale en JPEG igual): el detector de
-      // rostro lee NV21 en Android y BGRA en iOS.
-      imageFormatGroup: !conDeteccion
-          ? ImageFormatGroup.jpeg
-          : Platform.isIOS
-          ? ImageFormatGroup.bgra8888
-          : ImageFormatGroup.nv21,
+      imageFormatGroup: formatoDelVideo(conDeteccion: conDeteccion),
     );
     await controlador.initialize();
     _controlador = controlador;

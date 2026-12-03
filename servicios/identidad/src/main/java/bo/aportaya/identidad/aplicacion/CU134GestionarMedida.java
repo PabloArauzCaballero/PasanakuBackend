@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.CausalDeMedida;
 import bo.aportaya.identidad.dominio.PermisosEfectivos;
 import bo.aportaya.identidad.dominio.PlazosDeMedida;
@@ -58,7 +59,7 @@ public class CU134GestionarMedida {
         this.datos = datos;
         this.medidas = medidas;
         this.accesos = accesos;
-        this.efectos = new EfectosDeMedida(medidas, accesos, evidencias, outbox);
+        this.efectos = new EfectosDeMedida(medidas, accesos, evidencias, outbox, datos);
         this.reloj = reloj;
     }
 
@@ -178,7 +179,7 @@ public class CU134GestionarMedida {
     @Transactional
     public Vista decidir(
             UUID expedienteId, String resultado, String fundamento, String evidenciaMfa, ContextoSesion ctx) {
-        efectos.exigirSegundoFactor(ctx, evidenciaMfa);
+        efectos.exigirSegundoFactor(ctx, evidenciaMfa, ActoDeGobierno.DECIDIR_MEDIDA, expedienteId);
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             Expediente e = efectos.abierto(dsl, expedienteId);
@@ -231,7 +232,7 @@ public class CU134GestionarMedida {
     @Transactional
     public Vista resolver(
             UUID expedienteId, String resultado, String resolucion, String evidenciaMfa, ContextoSesion ctx) {
-        efectos.exigirSegundoFactor(ctx, evidenciaMfa);
+        efectos.exigirSegundoFactor(ctx, evidenciaMfa, ActoDeGobierno.RESOLVER_MEDIDA, expedienteId);
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             Expediente e = efectos.abierto(dsl, expedienteId);

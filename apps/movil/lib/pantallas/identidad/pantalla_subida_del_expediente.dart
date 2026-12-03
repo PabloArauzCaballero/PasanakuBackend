@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -135,45 +136,39 @@ class _PantallaDeSubidaDelExpedienteState
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(Espacio.s4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: ListView(
-                  children: [
-                    for (final cara in CapturasDelExpediente.orden)
-                      FilaDeSubida(
-                        cara: cara,
-                        estado: subida.porCara[cara],
-                        ruta: capturas.porCara[cara]?.ruta,
-                        onCancelar: () =>
-                            ref.read(subidaProvider.notifier).cancelar(cara),
-                        onReintentar: () => _reintentar(cara),
-                        onRepetir: () => _repetir(cara),
-                      ),
-                  ],
+          // UX-M-14: con texto > 1,3× «Continuar» entra al desplazamiento.
+          child: CuerpoConPie(
+            cuerpo: [
+              for (final cara in CapturasDelExpediente.orden)
+                FilaDeSubida(
+                  cara: cara,
+                  estado: subida.porCara[cara],
+                  ruta: capturas.porCara[cara]?.ruta,
+                  onCancelar: () =>
+                      ref.read(subidaProvider.notifier).cancelar(cara),
+                  onReintentar: () => _reintentar(cara),
+                  onRepetir: () => _repetir(cara),
                 ),
-              ),
-              // Una foto que no sube no frena el alta (`subida_del_expediente.dart`
-              // original): la cuenta ya existe y el backoffice ve el expediente
-              // incompleto, que es recuperable. "Continuar" solo espera a que no
-              // quede ninguna subida EN CURSO, no a que las cinco hayan salido bien.
-              Boton(
-                texto: TextosDeSubida.continuar,
-                variante: BotonVariante.primario,
-                expandido: true,
-                onPressed: subida.subiendoAlguna
-                    ? null
-                    // Con sesión (la verificación se hizo desde adentro de la
-                    // app) el estado es el de la sesión, que lleva de vuelta a
-                    // la app; en el registro, el del alta.
-                    : () => context.go(
-                        ref.read(sesionProvider).estado == EstadoDeSesion.activa
-                            ? rutaDeVerificacionDeSesion
-                            : '/registro/estado?usuario=${widget.usuarioId}',
-                      ),
-              ),
             ],
+            // Una foto que no sube no frena el alta (`subida_del_expediente.dart`
+            // original): la cuenta ya existe y el backoffice ve el expediente
+            // incompleto, que es recuperable. "Continuar" solo espera a que no
+            // quede ninguna subida EN CURSO, no a que las cinco hayan salido bien.
+            pie: Boton(
+              texto: TextosDeSubida.continuar,
+              variante: BotonVariante.primario,
+              expandido: true,
+              onPressed: subida.subiendoAlguna
+                  ? null
+                  // Con sesión (la verificación se hizo desde adentro de la
+                  // app) el estado es el de la sesión, que lleva de vuelta a
+                  // la app; en el registro, el del alta.
+                  : () => context.go(
+                      ref.read(sesionProvider).estado == EstadoDeSesion.activa
+                          ? rutaDeVerificacionDeSesion
+                          : '/registro/estado?usuario=${widget.usuarioId}',
+                    ),
+            ),
           ),
         ),
       ),

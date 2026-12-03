@@ -1,0 +1,19 @@
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:garantia:integrationTest --tests '*CU25ResolucionPorCumplimientoTest' --tests '*CU25RolRealTest'
+(imagen postgres:16 = mirror.gcr.io/library/postgres:16 re-etiquetada; Docker Hub dio 429)
+exit=0
+BUILD SUCCESSFUL in 17s
+<testsuite name="bo.aportaya.garantia.CU25ResolucionPorCumplimientoTest" tests="4" skipped="0" failures="0" errors="0"
+  PASS "rechaza P-12 · el mismo descargo no se resuelve dos veces: la segunda resolucion no cambia la primera"
+  PASS "rls: P-12 · con el rol real, cumplimiento resuelve el descargo y deja rastro: historial con quien resolvio, descargo con resuelto_por y evento descargo_resuelto en el outbox"
+  PASS "rechaza P-12 · con el rol real, el organizador no ve el expediente ajeno: «no existe» y el descargo sigue PRESENTADO"
+  PASS "rechaza P-12 · debido proceso: sin descargo presentado cumplimiento no resuelve nada (AP-CU25-02)"
+<testsuite name="bo.aportaya.garantia.CU25RolRealTest" tests="9" skipped="0" failures="0" errors="0"
+  PASS "rls: con el rol real svc_garantia el descargo se resuelve, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)"
+  PASS "rls: con svc_garantia otro participante no lee el descargo ni el historial de un expediente ajeno; el titular si lee los suyos (REV1-R3-03)"
+  PASS "rls: con el rol real svc_garantia el imputado ve SU expediente y presenta su descargo dentro del plazo (EJ1-N2, regla 91.4)"
+  PASS "rechaza que el imputado resuelva su propio descargo con el rol real (AP-CU25-05): verlo no es decidirlo (EJ1-N2)"
+  PASS "rls: con svc_garantia el imputado no puede aceptar su propio descargo en la base: 0 filas, sigue PRESENTADO (REV1-R3-03, regla 91.4)"
+  PASS "concurrencia: cuatro resoluciones simultaneas del mismo descargo con el rol real dejan una sola transicion (EJ1-N1)"
+  PASS "rechaza por R-GAR-16: ni siquiera un rol privilegiado puede registrar al imputado como quien resuelve su descargo (REV1-R3-03)"
+  PASS "concurrencia: cuatro presentaciones simultaneas del descargo del mismo expediente dejan UN descargo (REV1-R2-04)"
+  PASS "rls: con el rol real otro participante no ve el expediente ajeno: ni lo lee ni le presenta descargo (EJ1-N2)"

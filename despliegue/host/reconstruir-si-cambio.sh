@@ -134,10 +134,10 @@ if [ "$CAMBIOS" = "TODO" ] || echo "$CAMBIOS" | grep -qE "$TRONCAL"; then
 else
   SERVICIOS=$(echo "$CAMBIOS" | grep -oE '^servicios/[^/]+' | cut -d/ -f2 | sort -u)
 fi
-# El gateway es Kong (ADR-059), sin modulo Gradle: su imagen es la config GENERADA de despliegue/kong/
+# El gateway es Kong (ADR-060), sin modulo Gradle: su imagen es la config GENERADA de despliegue/kong/
 # sobre kong:3.9.1. Se rehace cuando cambia esa carpeta o cuando falta en el host.
 if TODO_O '^despliegue/kong/' || falta aportaya/kong:test; then
-  construir docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml \
+  construir docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml \
     -t aportaya/kong:test despliegue/kong
 fi
 for s in $(ls -d servicios/*/ | xargs -n1 basename); do

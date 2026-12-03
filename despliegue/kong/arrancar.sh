@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Arranque de aportaya/kong (ADR-059): completa la config generada con la clave publica de
+# Arranque de aportaya/kong (ADR-060): completa la config generada con la clave publica de
 # identidad y los origenes de CORS del entorno, y la mantiene al dia (rotacion de clave,
 # identidad que arranca despues que Kong). El resto es el entrypoint oficial de kong:3.9.1.
 set -Eeo pipefail

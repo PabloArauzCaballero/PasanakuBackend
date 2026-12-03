@@ -86,7 +86,13 @@ void main() {
     final fields = tester.widgetList<TextField>(find.byType(TextField));
     expect(fields, hasLength(4));
     expect(
-      fields.every((field) => field.decoration!.hintText!.isNotEmpty),
+      // El ejemplo pasó de `hintText` a `hint` (widget) para que no sea el nombre accesible
+      // del campo (REV-3, R3-19): el requisito «todo campo tiene ejemplo» sigue igual.
+      fields.every(
+        (field) =>
+            field.decoration!.hint != null ||
+            (field.decoration!.hintText ?? '').isNotEmpty,
+      ),
       isTrue,
     );
   });
