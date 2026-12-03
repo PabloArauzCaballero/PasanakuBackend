@@ -73,7 +73,10 @@ public class CU33DevolverComision {
             // tg_devolucion_maxima son el respaldo en la base.
             devoluciones.bloquearDevengo(dsl, devengo.id());
             var previa = devoluciones.porClave(
-                    dsl, devengo.id(), entrada.claveIdempotencia(), devengo.montoTotal().moneda());
+                    dsl,
+                    devengo.id(),
+                    entrada.claveIdempotencia(),
+                    devengo.montoTotal().moneda());
             if (previa.isPresent()) {
                 return repetida(dsl, devengo.id(), previa.get(), entrada);
             }
@@ -134,8 +137,12 @@ public class CU33DevolverComision {
             if (escrita.isEmpty()) {
                 // uq_devolucion_comision_clave capturado: otra transaccion escribio la misma clave entre la busqueda
                 // y el INSERT. No se emite nada: se responde con la que quedo.
-                var ganadora = devoluciones.porClave(
-                                dsl, devengo.id(), entrada.claveIdempotencia(), devengo.montoTotal().moneda())
+                var ganadora = devoluciones
+                        .porClave(
+                                dsl,
+                                devengo.id(),
+                                entrada.claveIdempotencia(),
+                                devengo.montoTotal().moneda())
                         .orElseThrow();
                 return repetida(dsl, devengo.id(), ganadora, entrada);
             }
@@ -196,7 +203,10 @@ public class CU33DevolverComision {
      * cliente, y no se crea otra devolucion.
      */
     private SalidaDevolucion repetida(
-            org.jooq.DSLContext dsl, UUID devengoId, DevolucionRepositorio.Devolucion previa, EntradaDevolucion entrada) {
+            org.jooq.DSLContext dsl,
+            UUID devengoId,
+            DevolucionRepositorio.Devolucion previa,
+            EntradaDevolucion entrada) {
         // R1-05: es reintento solo si es el MISMO pedido, campo por campo. Otro motivo, forma, detalle o reclamo con la
         // misma clave no se contesta con la devolucion anterior como si fuera la pedida.
         boolean mismoPedido = previa.monto().equals(entrada.monto())
@@ -211,7 +221,8 @@ public class CU33DevolverComision {
         }
         Dinero cobrado = devengos.cobradoDe(dsl, devengoId, previa.monto().moneda());
         Dinero disponibleAntes = cobrado.menos(devoluciones.devueltoAntesDe(dsl, devengoId, previa));
-        Dinero disponibleHoy = cobrado.menos(devoluciones.devueltoDe(dsl, devengoId, previa.monto().moneda()));
+        Dinero disponibleHoy = cobrado.menos(
+                devoluciones.devueltoDe(dsl, devengoId, previa.monto().moneda()));
         var nota = devoluciones.notaDe(dsl, previa.id());
         return new SalidaDevolucion(
                 previa.id(),

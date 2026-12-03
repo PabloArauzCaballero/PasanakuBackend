@@ -1,0 +1,38 @@
+=== ./gradlew spotlessCheck  exit=0
+BUILD SUCCESSFUL in 2s
+=== ./gradlew check -x test -x jacocoTestCoverageVerification -x jacocoTestReport  exit=1
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+> Task :servicios:cumplimiento:testBarrido FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+> Task :servicios:notificaciones:testBarrido FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+> Task :servicios:nucleo-financiero:testBarrido FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+> Task :servicios:tarifas:testBarrido FAILED
+> Task :servicios:transparencia:compileTestJava FAILED
+* What went wrong:
+* What went wrong:
+* What went wrong:
+* What went wrong:
+* What went wrong:
+BUILD FAILED in 4m 18s
+=== ./gradlew testBarrido  exit=1
+> Task :servicios:transparencia:compileTestJava FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+> Task :servicios:notificaciones:testBarrido FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+> Task :servicios:cumplimiento:testBarrido FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+> Task :servicios:nucleo-financiero:testBarrido FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+> Task :servicios:tarifas:testBarrido FAILED
+* What went wrong:
+* What went wrong:
+* What went wrong:
+* What went wrong:
+* What went wrong:
+BUILD FAILED in 15s
+=== ./gradlew compileJava  exit=0
+BUILD SUCCESSFUL in 3s
+=== ./gradlew erroresCatalogo  exit=0
+BUILD SUCCESSFUL in 1s

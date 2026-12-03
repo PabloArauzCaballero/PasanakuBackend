@@ -65,6 +65,7 @@ abstract class BaseDeNotificaciones {
         final List<String> enviados = new ArrayList<>();
         /** La clave de idempotencia con que salio cada envio, en el mismo orden que {@link #enviados}. */
         final List<String> claves = new ArrayList<>();
+
         Set<String> proveedoresQueFallan = Set.of();
 
         @Override
