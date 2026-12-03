@@ -1,6 +1,6 @@
 # Reporte — Cierre del traspaso y MVP del ciclo central (orquestación por sesiones)
 
-> **AVANCE: 30 / 48 — 62,5 %.** (`plan_status.py`). **INTEG-T2d (2026-12-03, relevo de INTEG-T2c): integra la cola de tanda 2 en `claude/nice-mayer-29szbv`, una rama por vez.** Integración 27 (EJEC-7) **ROJA, NO integrada**: `yarn typecheck` (apps/movil vs cliente Dart regenerado) y `yarn test:front` (simulado 11/395) — resto de gates verde. Última integrada: 26 (EJEC-12) → nice-mayer @ `66e4043a3`. Nada fusionado a `dev` ni `test`.
+> **AVANCE: 31 / 49 — 63,3 %.** (`plan_status.py`). **INTEG-T2d (2026-12-03, relevo de INTEG-T2c): integra la cola de tanda 2 en `claude/nice-mayer-29szbv`, una rama por vez.** Integración 28 (EJEC-18) VERDE y empujada (`fc310914a`). Integración 27 (EJEC-7) ROJA, NO integrada: `yarn typecheck` (apps/movil vs cliente Dart regenerado) y `yarn test:front` (simulado 11/395). En curso: 29 (EJEC-19). Nada fusionado a `dev` ni `test`.
 
 CIERRE-T1: VERDE @d467b12a5
 
@@ -111,6 +111,7 @@ Base `66e4043a3`. Mismo método que INTEG-T2c (worktree `../wt-integ`, PostgreSQ
 | n | Rama | Resultado | Evidencia |
 |---|---|---|---|
 | 27 | `origin/claude/mvp-ejec7-importe-con-moneda` @ 872c7211c | **ROJO — NO integrada** (merge local descartado, nada empujado). Merge sin conflictos; ci_pasos 15/15, esquema ×2 + semillas ×2 + humo 0 FALLA, spotlessCheck/check/testBarrido exit 0, regresión `--rerun-tasks` 7 servicios 2414 / 0 fallos (`CU11ServidorRealTest.corteAntesDeLlegar` pasó: el intermitente anotado por INTEG-T2c no se reprodujo), `yarn lint` exit 0. Falla, reproducido 2 veces: `yarn typecheck` exit 3 (apps/movil no compila contra el cliente Dart regenerado: `garantia.RestriccionVigente` 1.5.0 exige `moneda` y `porMoneda`; `pantalla_mi_estado.dart:93` String?→String) y `yarn test:front` exit 1 (simulado `ejemplos-contra-esquema` 11/395: ejemplos editados a mano sin la `moneda` ahora requerida). Clase PRODUCT_BUG de contrato introducido por la rama | `evidencia/integracion-27-NO-integrada.txt`, `integracion-27-*.txt` |
+| 28 | `origin/claude/mvp-ejec18-pasarela-simulada` @ a8853ec4b | VERDE → `fc310914a` — merge sin conflictos (aportes, auditoria, apps/backoffice, apps/movil, simulado, postman, docs); ci_pasos 15/15 «FALLOS: ninguno»; esquema ×2 (463 tablas) + semillas ×2 (2.ª: 0 INSERT) + guarda dev + humo 166 OK / 0 FALLA; spotlessCheck/check/testBarrido exit 0; regresión `--rerun-tasks` aportes + auditoria 697 pruebas / 0 fallos; front (clientes → f0d → lint → typecheck → test:front) exit 0 | `evidencia/integracion-28-*.txt` |
 
 Pendiente de EJEC-12 tras integrar: el pacto aportes→notificaciones v2 sigue verificado contra doble hasta integrar el productor real (EJEC-8, R12-19).
 
