@@ -8,6 +8,8 @@ import 'dominio/ciclo_de_pose.dart';
 import 'dominio/juez_de_pose.dart';
 import 'textos_de_captura.dart';
 
+part 'controlador_prueba_de_vida_ciclo.dart';
+
 class ControladorPruebaDeVida extends ChangeNotifier {
   ControladorPruebaDeVida({
     required this.poses,
@@ -43,10 +45,14 @@ class ControladorPruebaDeVida extends ChangeNotifier {
   var finalizada = false;
   var _cerrado = false;
 
+  var _enPausa = false; // ver controlador_prueba_de_vida_ciclo.dart
+  AppLifecycleListener? _cicloDeVida;
+
   PoseDeVida get pose => poses[indice];
   Widget get vista => _camara.vista();
 
   Future<void> inicializar() async {
+    _cicloDeVida ??= _escucharCicloDeVida();
     permiso = await _camara.pedirPermiso();
     if (_cerrado) return;
     if (permiso == EstadoDePermiso.concedido) {
@@ -58,6 +64,7 @@ class ControladorPruebaDeVida extends ChangeNotifier {
   }
 
   Future<void> reintentarPermiso() => inicializar();
+  void _avisar() => notifyListeners(); // para la extensión del ciclo de vida
 
   Future<void> _empezarPose() async {
     _ciclo = CicloDePose(inicio: _ahora(), hayDetector: true);
@@ -125,11 +132,13 @@ class ControladorPruebaDeVida extends ChangeNotifier {
     } on Object {
       resultado = TextosDeCaptura.fotoFallida;
     }
-    if (_cerrado) {
+    if (_cerrado || _enPausa) {
+      // Interrumpida por salir de la app: no es un rechazo, se repite al volver.
       if (resultado is Captura) await eliminarRutaLocal(resultado.ruta);
       if (resultado is! Captura && ruta != null) {
         await eliminarRutaLocal(ruta);
       }
+      tomando = false;
       return;
     }
     if (resultado is! Captura) {
@@ -162,16 +171,8 @@ class ControladorPruebaDeVida extends ChangeNotifier {
       return;
     }
     indice++;
+    if (_enPausa) return; // la próxima pose arranca en `reanudar`
     await _empezarPose();
-  }
-
-  Future<void> _reanudarPose() async {
-    _ciclo = CicloDePose(inicio: _ahora(), hayDetector: true);
-    _juez = JuezDePose(pose);
-    _iniciarTicker();
-    final hayDetector = await _camara.escucharRostros(_alLeer);
-    if (_cerrado) return;
-    _ciclo?.hayDetector = hayDetector;
   }
 
   void repetir(PoseDeVida pose) {
@@ -190,6 +191,7 @@ class ControladorPruebaDeVida extends ChangeNotifier {
   @override
   void dispose() {
     _cerrado = true;
+    _cicloDeVida?.dispose();
     _ticker?.cancel();
     unawaited(_camara.liberar());
     super.dispose();

@@ -55,6 +55,7 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa> {
       ahora: ahora,
       bloquear: bloqueo.bloquear,
       bloqueada: () => bloqueo.bloqueada,
+      haySesion: () => _sesion.activa,
     );
     _tope = TopeDeSesion(
       sesion: _sesion,
