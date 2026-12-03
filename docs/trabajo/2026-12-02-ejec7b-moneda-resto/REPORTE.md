@@ -1,6 +1,6 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 47 / 48 — 97,9 %.** Tanda 7f (nube, 2026-12-03) en curso: la integración 27 quedó roja por el front (typecheck movil contra garantía 1.5.0 y 11 ejemplos del simulado sin moneda); arreglado sin debilitar tests. Falta cerrar H7.S4.M2 (regresión de los 7 servicios tras el re-merge).
+> **AVANCE: 48 / 48 — 100,0 %.** Tanda 7f (nube, 2026-12-03) cerrada: la integración 27 quedó roja por el front y esta rama la destraba. La app usa la moneda real de `RestriccionVigente.porMoneda` (sin literal `BOB`), los tests llevan moneda sintética BOB sin debilitarse (+2 casos), los goldens no cambian y los 11 ejemplos del simulado traen sus campos de moneda. Sobre el re-merge de nice-mayer @ 4e00e352a: lint 10/10, typecheck 14/14, test:front 14/14, ci_pasos 15/15, spotless/check/testBarrido exit 0, regresión `--rerun-tasks` de los 7 servicios 2051/0 y merge-tree limpio. Peldaño `TESTED`. **Lista para reintentar la integración.**
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
@@ -25,7 +25,7 @@ a sus consumidores del front.
 | H7.S4.M1 | Gates exactos de la integradora en orden, sobre HEAD tras el re-merge: `generateOpenApiClients`, `yarn install --immutable`, builds tokens/simulado/diseno-flutter/movil, `yarn lint` (10/10), `yarn typecheck` (14/14), `yarn test:front` (14/14; movil +966, diseno-flutter +152), `ci_pasos.sh` 15/15 «FALLOS: ninguno», spotlessCheck / `check -x test -x jacocoTestCoverageVerification -x jacocoTestReport` / testBarrido exit 0, `aplicar.sql` ×2 + semillas ×2 (126 → 0), `git merge-tree` limpio | todos exit 0 | `ejec7f-gates.txt`, `ejec7f-ci-pasos.txt`, `ejec7f-gradle-codigo.txt`, `ejec7f-esquema.txt`, `ejec7f-merge-tree.txt` |
 
 ### A medias (H7)
-REGRESION_PENDIENTE
+ninguna (H7.S4.M2 HECHO: regresión `--rerun-tasks` de los 7 servicios tras el re-merge, BUILD SUCCESSFUL, 2051 tests / 0 failures / 0 errors, `ejec7f-regresion.txt`)
 
 ### Pendiente (H7)
 ninguna

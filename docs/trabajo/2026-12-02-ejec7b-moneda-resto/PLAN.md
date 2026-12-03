@@ -199,7 +199,7 @@ actualizados con datos sintéticos coherentes (`BOB`) sin debilitar aserciones, 
 **DoD:** `generateOpenApiClients`, `yarn install --immutable`, builds de tokens/simulado/diseno-flutter/movil, `yarn lint`,
 `yarn typecheck`, `yarn test:front` 14/14, `ci_pasos.sh` 15/15, spotlessCheck/check/testBarrido, `git merge-tree` limpio.
 **Fuera de alcance:** cambiar contratos; backend salvo que el merge lo afecte; dev/test/main/nice-mayer.
-**Estado:** EN CURSO
+**Estado:** HECHO (tanda 7f)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -209,4 +209,4 @@ actualizados con datos sintéticos coherentes (`BOB`) sin debilitar aserciones, 
 | H7.S3.M1 | 11 ejemplos del simulado completos con moneda BOB sintética | 425/425 | `yarn workspace @aportaya/simulado test:front` | HECHO (`evidencia/ejec7f-simulado.txt`: 425/425; solo los 11 ejemplos tocados, `moneda` BOB sintética o `null` donde el contrato lo prevé — restricción no vigente, liquidación sin movimientos —; `simulacion.moneda` = `monedaBase` del tarifario; `totalesPorMoneda` desde `totales` + `conciliacion` del mismo ejemplo) |
 | H7.S4.M1 | Gates exactos de la integradora en orden | todos exit 0 / 14/14 / 15/15 / sin CONFLICT | `evidencia/ejec7f-*.txt` | HECHO (sobre HEAD tras el re-merge: front 14/14, lint 10/10, typecheck 14/14, ci_pasos 15/15, spotless/check/testBarrido exit 0, esquema ×2, merge-tree limpio) |
 | H7.S1.M2 | Re-merge de nice-mayer @ 4e00e352a (integraciones 28-29: aportes, garantía, auditoría, movil, backoffice, simulado) y repetir los gates sobre la combinación | sin marcadores; gates verdes | `git grep '^<<<<<<<'` vacío + gates H7.S4.M1 | HECHO (merge `3d3608c77`, sin conflictos) |
-| H7.S4.M2 | Regresión `--rerun-tasks` de los 7 servicios (el merge trae `plataforma/comun-*`, garantía y auditoría) | 0 failures / 0 errors | `evidencia/ejec7f-regresion.txt` | TODO |
+| H7.S4.M2 | Regresión `--rerun-tasks` de los 7 servicios (el merge trae `plataforma/comun-*`, garantía y auditoría) | 0 failures / 0 errors | `evidencia/ejec7f-regresion.txt` | HECHO (`evidencia/ejec7f-regresion.txt`: BUILD SUCCESSFUL, 142 tareas, rc=0; JUnit 2051 tests / 0 failures / 0 errors) |
