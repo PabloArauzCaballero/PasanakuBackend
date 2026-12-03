@@ -1,8 +1,10 @@
-# Entrega — Lote G (Kafka y Schema Registry, H5.S1) — EJEC-G / EJEC-G2 / EJEC-G3 / EJEC-G4
+# Entrega — Lote G (Kafka y Schema Registry, H5.S1) — EJEC-G / EJEC-G2 / EJEC-G3 / EJEC-G4 / EJEC-G5
 
-> **AVANCE: 2 / 2 — 100 %.** Ronda 4 (EJEC-G4): cierra los puntos 1 a 3 de «Qué destraba el PASS (ronda 4)» de
-> REV-G3 (`sesiones/veredictos/G.md`, «Ronda 3») y también el 4 (O-1 y O-2); trae `origin/dev` @ `fc627d869` por
-> `git merge`. Pendiente de revisión 4. El PR mergea DESPUÉS del merge de la tanda 2 del MVP.
+> **AVANCE: 2 / 2 — 100 %.** Ronda 5 (EJEC-G5): cierra los puntos 1 a 5 de «Qué destraba el PASS (ronda 5)» de
+> REV-G4 (`sesiones/veredictos/G.md`, «Ronda 4»). `--verificar`: n1…n7 de REV-G4 y 13 mutantes propios nuevos → exit 1
+> (44 mutantes en total, 0 vivos), 4 controles de solo formato → exit 0. Hallazgo propio: la tabla de
+> `inventario/kafka.md` había perdido su línea `|---|` en la ronda 4 (GFM no la mostraba como tabla): repuesta.
+> `.gitleaksignore`: huella de `504d5e960` agregada (decisión del orquestador). Pendiente de revisión 5.
 
 - Fecha: 2026-12-03 · Rama: `claude/kong-g-schema-registry` desde `origin/claude/nice-mayer-29szbv` @ `cdf551fbb`; las
   bases nuevas se trajeron siempre con `git merge` (última: `nice-mayer` @ `012946ead`, ronda 3). M1 y M2 se re-ejecutaron en la
@@ -13,6 +15,9 @@
 - Ronda 4: M1 vuelve a **VERIFIED** sobre el código final (cambiaron el inventario, `--verificar` y `_metodo_de_enum`:
   se re-ejecutaron `--verificar`, los 24 mutantes, los 4 casos del enum y `extraer --verificar`). M2: los 224 esquemas
   siguen byte a byte iguales (`git status --porcelain contratos/` = 0) y `tipos` idéntico (289 pares).
+- Ronda 5: M1 vuelve a **VERIFIED** sobre el código final (cambiaron `--verificar`, el `.sh` de mutantes y una línea
+  del inventario: se re-ejecutaron `--verificar`, los 44 mutantes + 4 controles y la generación, `TABLA_IDENTICA`).
+  M2 no cambió (punto 6 de REV-G4): ni `scripts/registrar_esquemas.py` ni `contratos/` se tocaron.
 - Peldaño alcanzado: **VERIFIED** en las dos microtareas (broker y registro reales del compose, persistencia real en
   `_schemas`, idempotencia ejercitada, kill-test de la verificación automática). No `REGRESSION_VERIFIED`: falta el
   veredicto del revisor sobre la ronda 2.
@@ -21,7 +26,7 @@
 
 | ID | Microtarea | Estado | Comando de verificación | Evidencia | Peldaño |
 |---|---|---|---|---|---|
-| H5.S1.M1 | Inventario de topics, productores y consumidores con dueño | HECHO | **Ronda 4**: `python3 evidencia/H5.S1.M1-inventariar.py <lista>` → `listeners=26 · topicos consumidos=53 · consumidos sin DLT=1 · descartes=0 · filas=340`; `--verificar inventario/kafka.md` → `26 listeners · 340 filas · citas leidas=487 · fallos=0`, exit 0; contra el inventario de la ronda 3 → `fallos=79`, exit 1; `bash evidencia/H5.S1.M1-mutantes-verificar.sh` → `casos=26 (24 mutantes + 2 controles) vivos=0 invalidos=0`, exit 0 · Rondas previas: `bash despliegue/host/crear-topicos.sh aportaya-kafka` → `334 de 334` · `kafka-topics --list` (336, idéntica) · `python3 evidencia/H5.S1.M1-inventariar.py <lista>` (`emitidos sin topico=6 · sin productor=2 · fantasmas=3 · descartes del rastreo=0 · filas=340`) · **`python3 evidencia/H5.S1.M1-inventariar.py --verificar inventario/kafka.md`** → `faltantes=0 · fallos=0`, exit 0 (kill-tests: sin la fila de `plan.vencido` → exit 1; `aportes.reversas` con productor → exit 1; **ronda 3**: 4 mutantes con citas de emisión falsas → exit 1, 0 vivos) | `evidencia/H5.S1.M1.txt` (sección «Ronda 2»), `H5.S1.M1-verificar.txt`, `H5.S1.M1-ronda3-verificar.txt`, `H5.S1.M1-mutantes-verificar.sh`, `H5.S1.M1-enum-receptor.{py,txt}`, `H5.S1.M1-kafka-topics-list.txt`, `inventario/kafka.md` (340 filas), **`H5.S1.M1-ronda4-verificar.txt`** | VERIFIED |
+| H5.S1.M1 | Inventario de topics, productores y consumidores con dueño | HECHO | **Ronda 5**: `--verificar inventario/kafka.md` → `340 filas · citas leidas=487 · faltantes=0 · fallos=0`, exit 0; contra el inventario de `b4544d4f2` (sin `\|---\|`) → `0 filas · fallos=680`, exit 1; `bash evidencia/H5.S1.M1-mutantes-verificar.sh` → `casos=48 (44 mutantes + 4 controles) vivos=0 invalidos=0`, exit 0; generación → `TABLA_IDENTICA` · **Ronda 4**: `python3 evidencia/H5.S1.M1-inventariar.py <lista>` → `listeners=26 · topicos consumidos=53 · consumidos sin DLT=1 · descartes=0 · filas=340`; `--verificar inventario/kafka.md` → `26 listeners · 340 filas · citas leidas=487 · fallos=0`, exit 0; contra el inventario de la ronda 3 → `fallos=79`, exit 1; `bash evidencia/H5.S1.M1-mutantes-verificar.sh` → `casos=26 (24 mutantes + 2 controles) vivos=0 invalidos=0`, exit 0 · Rondas previas: `bash despliegue/host/crear-topicos.sh aportaya-kafka` → `334 de 334` · `kafka-topics --list` (336, idéntica) · `python3 evidencia/H5.S1.M1-inventariar.py <lista>` (`emitidos sin topico=6 · sin productor=2 · fantasmas=3 · descartes del rastreo=0 · filas=340`) · **`python3 evidencia/H5.S1.M1-inventariar.py --verificar inventario/kafka.md`** → `faltantes=0 · fallos=0`, exit 0 (kill-tests: sin la fila de `plan.vencido` → exit 1; `aportes.reversas` con productor → exit 1; **ronda 3**: 4 mutantes con citas de emisión falsas → exit 1, 0 vivos) | `evidencia/H5.S1.M1.txt` (sección «Ronda 2»), `H5.S1.M1-verificar.txt`, `H5.S1.M1-ronda3-verificar.txt`, `H5.S1.M1-mutantes-verificar.sh`, `H5.S1.M1-enum-receptor.{py,txt}`, `H5.S1.M1-kafka-topics-list.txt`, `inventario/kafka.md` (340 filas), `H5.S1.M1-ronda4-verificar.txt`, **`H5.S1.M1-ronda5-verificar.txt`** | VERIFIED |
 | H5.S1.M2 | Schema Registry en infra + esquemas existentes con BACKWARD + 3 niveles | HECHO | `extraer --verificar` → `leidos=237 · resueltos=237 · descartes=0` y `224 en el codigo, 224 en disco, 0 con deriva`, exit 0 · `registrar` ×2 → `224/224` y `IDS_IDENTICOS` · `GET /subjects` 224 = disco · `GET /config/<s>` `BACKWARD=224 otros=0` · `H5.S1.M2-niveles.sh` sobre `entregas.cuenta_destino_registrada`: mismo id 49 y versiones `[1]` · opcional nuevo → `[1,2]` · obligatorio quitado → `HTTP 409 PROPERTY_REMOVED_FROM_CLOSED_CONTENT_MODEL` · tipo cambiado → `HTTP 409 TYPE_CHANGED` · real intacto `[1]` | `evidencia/H5.S1.M2.txt`, `H5.S1.M2-subjects.json`, `H5.S1.M2-niveles.sh` (autocontenido), `H5.S1.M2-sin-payload-estable.txt`, `H5.S1.M2-ronda3-extraer.txt` | VERIFIED |
 
 ## Ronda 2 — «Qué destraba el PASS» de REV-G, punto por punto
@@ -77,7 +82,26 @@ recuperados del comentario + 32 de tipo calculado = 224). En un registro compart
 | 4 (no bloqueaba) | O-1: el `import` explícito desempata antes que el archivo homónimo. O-2: «literal en» en la línea del literal | O-1: `scripts/registrar_esquemas.py` `_metodo_de_enum`: orden propio archivo → import de tipo simple → homónimo del paquete (JLS 6.4.1). Caso nuevo `import_tapa_toplevel` en `H5.S1.M1-enum-receptor.py`: **FAIL antes del fix**, PASS después (`casos=4 fallos=0`). Sin efecto en el código real: `tipos` idéntico (289 pares), `extraer --verificar` 237/237, 224 esquemas, 0 deriva. O-2: el inventario busca el literal desde la línea del rastreo hasta 8 abajo; **73/73** «literal en» contienen `"<tipo>"` en su línea (antes 41), 0 «llamada en». | `H5.S1.M1-enum-receptor.{py,txt}`, `H5.S1.M2-ronda4-extraer.txt`, `H5.S1.M1-ronda4-verificar.txt` |
 | orquestador | Traer `origin/dev` (tanda 2, `fc627d869`) con `git merge` | Merge hecho (sin cambios de árbol: el contenido ya estaba). Un `git pull --rebase` linealizó el primer merge antes del push; se rehízo como merge nuevo (`7ae5c8d1b`), sin reescribir historia publicada. `git merge-base --is-ancestor fc627d869 origin/claude/kong-g-schema-registry` → OK. | `git log --graph` |
 
+## Ronda 5 — «Qué destraba el PASS (ronda 5)» de REV-G4, punto por punto
+
+| # REV-G4 | Qué pedía | Qué quedó | Evidencia |
+|---|---|---|---|
+| 1 | `_filas` reconoce toda línea que GFM muestra como fila; fila de un tópico ya visto → `fila REPETIDA` (n3, n4, n5) | `_filas` ya no busca `\| \`aportaya.`: arma las tablas como GFM (encabezado + separadora con igual número de celdas; filas hasta línea en blanco, título, `>` o cerca de código; cercas de código excluidas), parte celdas como GFM (pipe inicial/final opcional, sangría libre, `\\\|` no separa) y normaliza la 1ª celda (backticks, HTML, `**`, escapes, entidades). En la tabla «Topico» toda fila tiene que ser un `aportaya.*` con 4 celdas; un tópico como 1ª celda de otra tabla, una línea con pipe y `aportaya.` que no es fila de ninguna tabla, o una fila HTML `<tr>/<td>` con tópico → FALLO. n3 / n4 / n5 → `fila REPETIDA … (lineas 214 y 215)`, exit 1. | `H5.S1.M1-inventariar.py` (`_filas`, `_celdas_gfm`, `_topico_de`), `H5.S1.M1-ronda5-verificar.txt` |
+| 2 | `CITA`: toda ocurrencia `servicios/`·`plataforma/` … `:N` es cita; no resuelve o no es `.java` → fallo; lista con o sin espacios (n1, n2, n6) | `INICIO_CITA`: cada `servicios/` o `plataforma/` de la celda tiene que ser el comienzo (o estar dentro) de una cita `…/Archivo.java:N` con segmentos `[A-Za-z0-9_-]`; si no (otra extensión, `…`, espacio, `..`), FALLO «no es una cita legible». La cita tiene que resolver a un archivo del repo y a una línea dentro de él. Lista `N, M` / `N ,M` (con o sin espacios) se expande y cada línea se verifica. Además: una referencia `archivo.ext:N` sin prefijo (`…/X.java:57`, `application.yml:12`) o un número colgado tras una cita (`:57 y :65`) → FALLO. n1 → `:65 es un @KafkaListener de [nucleo_financiero…]`; n2 → `application.yml:12 no es una cita legible`; n6 → `…/BitacoraDeCuenta.java:94 no es una cita legible`; exit 1. | `H5.S1.M1-inventariar.py` (`_formato_de_citas`), mismo `.txt` |
+| 3 | Vía de **cada** aparición (n7) | `_ocurrencias` devuelve la posición de cada cita; la vía se lee en el texto que sigue a **esa** aparición. Un sitio no puede aparecer más veces que sus orígenes reales (los sitios con parámetro y 2 literales, p. ej. `CU13RetenerSaldo.java:244`, aparecen 2 veces legítimamente). n7 → `declara via «literal» y el rastreo dice «enum»` + `mas veces que sus 1 origen(es) reales`; s9 (2ª aparición de `CU13RetenerSaldo.java:244` con vía cambiada, sin exceso de apariciones) aísla el chequeo por aparición → exit 1. | mismo `.txt` |
+| 4 | n1…n7 al `.sh` + un control que no mienta → exit 0 | n1…n7 con el texto de la tabla de REV-G4 (n7 con la ruta completa). **13 propios nuevos** (s1…s13): fila sin pipes inicial ni final; tópico en `<code>`; tópico con escape `\\_`; ruta con espacio; extensión `.kt`; cita falsa dentro de `<code>`; lista `:57 ,65`; lista `:57 y :65`; vía distinta en la 2ª aparición; ruta con `..`; consumidor a archivo inexistente; fila de tópico en la tabla de hallazgos; consumidor falso en `<span>` tras `<br/>`. Controles (formato sin mentira): c1 `; `, c2 sin backticks, **c3** fila real con sangría, pipe pegado y tópico sin backticks, **c4** celda dueño con relleno de espacios. `casos=48 (44 mutantes + 4 controles) vivos=0 invalidos=0`. | `H5.S1.M1-mutantes-verificar.sh`, `H5.S1.M1-ronda5-verificar.txt` |
+| 5 | CI `Dependencias, secretos e imagen` verde sin reescribir historia | Verificado antes: la línea 786 de `.gitleaksignore` en `504d5e960` es un **comentario** que cita la fixture `token: abcdef123456` de `PatronDeLogTest` (valor de relleno secuencial, sintético), byte a byte igual a la de `534da43a3` (mismo `md5sum`). Agregada la huella `504d5e960be4ecf4bb25928a7c9a31f69b853416:.gitleaksignore:generic-api-key:786` con su comentario. Sin rebase ni force-push. Resultado de la CI: ver el comentario «EJECUTOR: listo para revisión 5». | `.gitleaksignore` (3 líneas al final) |
+| 6 | Inventario y M2 sin cambios | M2 intacto. Inventario: **una** línea agregada (la separadora `\|---\|---\|---\|---\|`, perdida en `d87d0a835`, ver «Desvíos») y la descripción de la verificación (cifras de mutantes); las 340 filas no cambian (`TABLA_IDENTICA` contra el generador, que siempre imprimió la separadora). | `git diff b4544d4f2 -- inventario/kafka.md` |
+
 ## Desvíos del lote
+
+- **Ronda 5, inventario**: el punto 6 de REV-G4 decía no tocarlo, pero el `_filas` nuevo (que lee como GFM) mostró
+  que desde `d87d0a835` (ronda 4) la tabla **no tenía línea separadora**: GFM la mostraba como un párrafo, no como
+  tabla, y el `diff` de filas de las rondas previas no lo podía ver. Se repuso esa única línea (es la que imprime el
+  generador); no se regeneró nada más. `--verificar` contra el inventario anterior: `0 filas`, exit 1.
+- **Ronda 5, `.gitleaksignore`**: fuera de la lista literal del lote; lo autorizó el orquestador (punto 5).
+- **Ronda 5, entorno**: el clon principal tenía `gradlew.bat` marcado modificado sin cambio de contenido (CRLF vs
+  `.gitattributes`) y bloqueaba el checkout; se trabajó en un `git worktree` aparte, sin descartar nada.
 
 - **Ronda 3, otra vez el `git pull --rebase`**: el `git pull --rebase` que pide la consigna antes del primer push
   linealizó el merge de `nice-mayer` en 4 commits copiados (`d90da828b` y anteriores, publicados por fast-forward, sin
@@ -127,6 +151,13 @@ del camino de usuario se afecta**: ningún servicio lo consulta para publicar ni
    renombrar esos tipos a `cumplimiento.*` (cambio de contrato). Registrado en PG-5; no se resolvió acá.
 
 ## No cubierto
+
+- Ronda 5: gitleaks no se corrió localmente (no hay binario en la sesión); la huella se valida en la CI del PR.
+- Ronda 5: `_filas` corta la tabla en línea en blanco, título, `>` o cerca; otros bloques que en GFM interrumpen una
+  tabla (p. ej. una lista) se tratan como fila → fallo (estricto: puede dar falso FALLO, nunca falso PASS). Las tablas
+  dentro de un `>` o de una lista no se leen como tablas; una línea con pipe y tópico ahí → FALLO.
+- Ronda 5: las citas de la tabla de hallazgos G-1…G-5 (fuera de la tabla de tópicos) siguen sin verificarse
+  automáticamente (igual que en la ronda 4; no se exigió).
 
 - Ronda 4: broker y registry **no** se re-levantaron: la lista del broker es la misma (`H5.S1.M1-kafka-topics-list.txt`)
   y los 224 esquemas no cambiaron (deriva 0). `--verificar` y los mutantes corren contra el código y esa lista.
