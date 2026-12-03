@@ -20,7 +20,8 @@ de `servicios/*/src/main/java` con tipo LITERAL y carga `Map.of(...)` LITERAL, a
 Si un tipo se emite desde varios lugares con claves distintas, o su carga no es un `Map.of` literal (se arma en una
 variable, en un metodo o con tipo calculado), NO se escribe esquema: se lista como hallazgo `SIN_PAYLOAD_ESTABLE`.
 
-`--verificar` no escribe: compara lo extraido con lo que hay en disco y sale 1 si difieren (deriva codigo <-> esquemas).
+`--verificar` no escribe: compara lo extraido con lo que hay en disco y sale 1 si difieren (deriva codigo <-> esquemas)
+o si algun sitio `new EventoDominio(` no termino ni en esquema ni en hallazgo (descarte mudo).
 
 `registrar` sube cada archivo al subject `aportaya.<tipo>-value` (TopicNameStrategy, el default del serializador
 de Confluent), fija la compatibilidad del subject en BACKWARD con `PUT /config/<subject>` y registra con
@@ -56,6 +57,23 @@ def _argumentos(texto: str, inicio: int) -> tuple[list[str], int]:
                 i += 1
             elif c == '"':
                 en_texto = False
+        elif texto.startswith("//", i):
+            # Un comentario de linea dentro de la llamada (con comas o parentesis) no es parte de ningun argumento.
+            fin = texto.find("\n", i)
+            i = len(texto) if fin < 0 else fin
+            continue
+        elif texto.startswith("/*", i):
+            fin = texto.find("*/", i + 2)
+            if fin < 0:
+                raise ValueError("comentario sin cerrar")
+            i = fin + 2
+            continue
+        elif c == "'":
+            # Literal de caracter ('(' o ',' no abren ni separan nada).
+            fin = i + 3 if texto[i + 1] == "\\" else i + 2
+            actual.append(texto[i: fin + 1])
+            i = fin + 1
+            continue
         elif c == '"':
             en_texto = True
             actual.append(c)
@@ -95,6 +113,7 @@ def _tipo_de(expr: str, constantes: dict[str, str]) -> dict:
 def extraer() -> tuple[dict[str, dict], dict[str, str]]:
     sitios: dict[str, list[tuple[str, dict]]] = {}
     hallazgos: dict[str, str] = {}
+    todos: list[str] = []  # cada `new EventoDominio(` visto: al final, todos tienen que estar cubiertos
     for archivo in sorted(SERVICIOS.glob("*/src/main/java/**/*.java")):
         texto = archivo.read_text(encoding="utf-8", errors="replace")
         # `static final String X = "..."` del MISMO archivo: un tipo o un valor en constante sigue siendo literal.
@@ -102,11 +121,15 @@ def extraer() -> tuple[dict[str, dict], dict[str, str]]:
         for m in re.finditer(r"new EventoDominio\s*\(", texto):
             linea = texto.count("\n", 0, m.start()) + 1
             cita = f"{archivo.relative_to(R).as_posix()}:{linea}"
+            todos.append(cita)
+            # Ningun descarte es mudo: todo sitio que no da esquema queda como hallazgo con su cita.
             try:
                 args, _ = _argumentos(texto, m.end() - 1)
-            except ValueError:
+            except ValueError as e:
+                hallazgos[f"(no parseable) {cita}"] = str(e)
                 continue
             if len(args) != 5:
+                hallazgos[f"(no parseable) {cita}"] = f"{len(args)} argumentos en vez de 5"
                 continue
             tipo_lit = re.fullmatch(r'"([^"]+)"', args[0])
             if tipo_lit:
@@ -117,13 +140,19 @@ def extraer() -> tuple[dict[str, dict], dict[str, str]]:
                 hallazgos.setdefault(f"(tipo calculado) {cita}", "tipo no literal")
                 continue
             if not TIPO.match(tipo):
+                hallazgos[f"(tipo invalido) {cita}"] = f"«{tipo}» no es <modulo>.<evento>"
                 continue
             carga = args[3]
             if not carga.startswith("Map.of("):
                 hallazgos[tipo] = f"carga no literal ({carga[:40]}) en {cita}"
                 sitios.setdefault(tipo, []).append((cita, None))
                 continue
-            pares, _ = _argumentos(carga, carga.index("("))
+            try:
+                pares, _ = _argumentos(carga, carga.index("("))
+            except ValueError as e:
+                hallazgos[tipo] = f"Map.of no parseable ({e}) en {cita}"
+                sitios.setdefault(tipo, []).append((cita, None))
+                continue
             pares = [p for p in pares if p]
             if len(pares) % 2:
                 hallazgos[tipo] = f"Map.of impar en {cita}"
@@ -168,7 +197,18 @@ def extraer() -> tuple[dict[str, dict], dict[str, str]]:
         }
     for tipo in esquemas:
         hallazgos.pop(tipo, None)
+    # Contabilidad: un sitio que no termino ni en un esquema ni en un hallazgo es un descarte mudo, y eso no se admite.
+    cubiertos = {c for t, lista in sitios.items() for c, _ in lista} | {
+        k.split(") ", 1)[1] for k in hallazgos if k.startswith("(")}
+    for cita in todos:
+        if cita not in cubiertos:
+            hallazgos[f"(descarte sin motivo) {cita}"] = "el extractor no supo clasificarlo"
+    CONTABILIDAD.update(sitios=len(todos), con_esquema=sum(len(sitios[t]) for t in esquemas),
+                        en_hallazgo=len(todos) - sum(len(sitios[t]) for t in esquemas))
     return esquemas, hallazgos
+
+
+CONTABILIDAD: dict[str, int] = {}
 
 
 def _texto(esquema: dict) -> str:
@@ -183,8 +223,12 @@ def cmd_extraer(verificar: bool) -> int:
         difieren = sorted(set(actuales) ^ set(nuevos) | {t for t in nuevos if actuales.get(t) != nuevos[t]})
         for t in difieren:
             print(f"DERIVA {t}")
-        print(f"extraer --verificar: {len(nuevos)} esquemas en el codigo, {len(actuales)} en disco, {len(difieren)} con deriva")
-        return 1 if difieren else 0
+        mudos = [k for k in hallazgos if k.startswith("(descarte sin motivo)")]
+        for k in mudos:
+            print(f"MUDO {k}")
+        print(f"extraer --verificar: {len(nuevos)} esquemas en el codigo, {len(actuales)} en disco, {len(difieren)} con deriva, "
+              f"{len(mudos)} descartes sin motivo")
+        return 1 if difieren or mudos else 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     for viejo in set(actuales) - set(nuevos):
         (DESTINO / f"{viejo}.json").unlink()
@@ -192,7 +236,11 @@ def cmd_extraer(verificar: bool) -> int:
         (DESTINO / f"{t}.json").write_text(txt, encoding="utf-8")
     for clave, motivo in sorted(hallazgos.items()):
         print(f"SIN_PAYLOAD_ESTABLE {clave}: {motivo}")
-    print(f"extraer: {len(nuevos)} esquemas escritos en {DESTINO.relative_to(R)}, {len(hallazgos)} sin payload estable")
+    tipos_h = sum(1 for k in hallazgos if not k.startswith("("))
+    print(f"extraer: {len(nuevos)} esquemas escritos en {DESTINO.relative_to(R)}, {len(hallazgos)} hallazgos sin payload "
+          f"estable ({tipos_h} tipos nombrados + {len(hallazgos) - tipos_h} sitios sin tipo literal)")
+    c = CONTABILIDAD
+    print(f"extraer: {c['sitios']} sitios `new EventoDominio(` = {c['con_esquema']} con esquema + {c['en_hallazgo']} en hallazgo")
     return 0
 
 
