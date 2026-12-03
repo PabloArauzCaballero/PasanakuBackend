@@ -28,7 +28,9 @@ class CU21RecaudoTrasCompensacionTest extends BaseDeCompensacion {
         var consulta = new ConsultarRecaudoDelPeriodo(new Datos(dsl), new RecaudoRepositorio(), Reloj.delSistema());
 
         var antes = transaccion.execute(t -> consulta.ejecutar(periodo, c.ctx()));
-        assertThat(antes.recaudo().faltante()).as("antes de compensar el periodo esta recaudado").isEqualTo(bob("0.00"));
+        assertThat(antes.recaudo().faltante())
+                .as("antes de compensar el periodo esta recaudado")
+                .isEqualTo(bob("0.00"));
 
         compensar(aviso(c));
 
