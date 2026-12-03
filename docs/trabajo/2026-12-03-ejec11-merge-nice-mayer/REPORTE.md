@@ -1,4 +1,4 @@
-> **AVANCE: 9 / 10 — 90,0 %.** Merge `--no-ff` de nice-mayer en ejec11 hecho y empujado sin force; 7 conflictos resueltos con ambos comportamientos y tests que lo prueban; regresión grupos+transparencia 0 fallos; `ci_pasos.sh` 15/15 FALLOS: ninguno; esquema ×2 sin deriva; `git merge-tree` nice-mayer ← ejec11 **limpio**. `yarn test:front` EN CURSO al escribir esto (ver H1.S3.M3).
+> **AVANCE: 10 / 10 — 100,0 %.** Merge `--no-ff` de nice-mayer en ejec11 hecho y empujado sin force; 7 conflictos resueltos con ambos comportamientos y tests que lo prueban; regresión grupos+transparencia 0 fallos; `ci_pasos.sh` 15/15 FALLOS: ninguno; `yarn test:front --concurrency=1` 14/14; esquema ×2 sin deriva; `git merge-tree` nice-mayer ← ejec11 **limpio**. Peldaño TESTED (ver «No cubierto»).
 
 # Reporte — EJEC-11 relevo f · merge de nice-mayer en ejec11
 
@@ -68,20 +68,17 @@ Interacción comprobada: `ConsultarCalificacionesParaOrden` (ejec11) lee el punt
 | H1.S3.M1 | Regresión grupos + transparencia | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check` | grupos test 141 · webTest 180 · integrationTest 359 · barrido 2 · 0 fallos; transparencia 27 · 55 · 166 · 2 · 0 fallos; BUILD SUCCESSFUL · `evidencia/regresion.txt` |
 | H1.S3.M2 | Réplica de CI | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | 15 pasos · **FALLOS: ninguno** (1.ª corrida: 6d sin escenarios gherkin → agregados) · `evidencia/ci-pasos.txt` |
 | H1.S3.M4 | Esquema ×2 sin deriva | `psql -f sql/aplicar.sql` ×2 + `h10-deriva.py` | rc 0 ×2 · **DERIVA: ninguna** · `evidencia/esquema-x2.txt`, `evidencia/deriva.txt` |
+| H1.S3.M3 | Front en serie | `yarn test:front --concurrency=1` (yarn 4.18.0, Flutter 3.44.8, tras `generateOpenApiClients` y los builds f0d de ci.yml) | **Tasks: 14 successful, 14 total** · rc 0 (corridas 1–2 en rojo por ENTORNO: sin Flutter y sin `.g.dart`; no del merge) · `evidencia/test-front.txt` |
 | H1.S3.M5 | nice-mayer ← ejec11 limpio + push | `git merge-tree --write-tree --name-only origin/claude/nice-mayer-29szbv HEAD` | rc 0, ningún archivo en conflicto (nice-mayer `d89dcaed1` es ancestro de HEAD: el merge sería fast-forward) · pushes sin force |
 
 ## A medias
-### H1.S3.M3 — `yarn test:front --concurrency=1`
-- Qué anda: con Flutter 3.44.8 instalado, clientes generados (ci.yml paso 12) y builds f0d: 11 de 12 tareas en verde en la corrida 2; la 3.ª corrida (tras f0d) está en curso al escribir esto.
-- Qué no anda: corridas 1–2 fallaron en `@aportaya/movil#test:front` por ENTORNO (sin Flutter → exit 127; sin `.g.dart` de los clientes → 89 fallos de carga). No es del merge.
-- Qué falta exactamente: el resultado de la corrida 3 (`/tmp/claude-0/front3.log`), que se pega abajo si termina antes del corte.
-- Dónde quedó: rama `claude/mvp-ejec11-orden-por-calificacion`; los clientes Dart regenerados y `packages/simulado/ejemplos` reescritos por el build NO se versionaron (son el artefacto que CI genera antes de `test:front`).
+Ninguna.
 
 ## Pendiente
 Ninguna.
 
 ## Evidencia
-`evidencia/esquema-x2.txt` · `evidencia/deriva.txt` · `evidencia/regresion.txt` · `evidencia/ci-pasos.txt`.
+`evidencia/esquema-x2.txt` · `evidencia/deriva.txt` · `evidencia/regresion.txt` · `evidencia/ci-pasos.txt` · `evidencia/test-front.txt`. Clientes Dart y `packages/simulado/ejemplos` regenerados para correr el front NO se versionaron (artefacto de CI).
 
 ## No cubierto
 Stack entre servicios (grupos→transparencia real por HTTP, broker); `transparencia` es doble en las pruebas de grupos.
