@@ -68,6 +68,7 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - **06:12 UTC:** A entregó la ronda 2 con el guard en verde en CI (run 47042278268) y se lanzó REV-A3 (`trig_01BZ5ZSQPXFqAWoHqCtxiEay`). El lote I abrió el PR #575 con un solo rojo en CI (las 9 variables nuevas sin declarar en `generar_compose.py`). Se autorizó un agregado aditivo y se lanzó EJEC-I2 (`trig_016tBJ8eDUm124fBpa62B2Zv`). REV-C2 sigue esperando un cupo.
 - **06:33 UTC:** A y D dieron PASS (14 microtareas a HECHO). Se lanzaron REV-B2 (`trig_013zhL74ZnikqSo8FeJr3sNc`) y REV-C2 (`trig_0182C4DoWQrgaM3Z821y2Zso`). En el PR #575 (lote I), gitleaks marca 26 commits que no son del PR, con valores de `Idempotency-Key` en evidencias de otros trabajos: se avisó a la sesión del MVP.
 - **06:52 UTC:** C dio PASS en la ronda 2 (H4.S1.M1–M2 a HECHO). Hay dos cupos libres sin lote habilitado: E espera los merges de A, B y D; F espera la tanda 2; G espera el merge de EJEC-12 (#565) a dev; H va al final. El MVP abrió el PR #576 con la excepción de gitleaks, que destraba la CI del #575.
+- **07:13 UTC:** REV-B2 dio FAIL en el failover (`least-connections`). Se lanzó EJEC-B4 (`trig_017YNkFyrRN7mhiyWCEGZMRZ`), que pasa a `round-robin` en el generador, con P-B11 autorizado (5 líneas de `planes/`). El lote I tiene conflicto con dev en un archivo generado de postman: se autorizó mergear `origin/dev` en la rama del lote y regenerar (EJEC-I3, `trig_012HivxU3RXdVh4kaCfXT4fj`, 07:22).
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
@@ -76,6 +77,8 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - Las ramas de los lotes salen de esta rama, no de `origin/dev`, para que tengan el plan y los prompts.
 
 ## Riesgos residuales
+
+- **Balanceo `least-connections` de Kong 3.9.1:** con carga, al caer una réplica responde 500 (`binaryheap.lua:119: attempt to compare nil with number`, reproducido por REV-B2 en 5 de 8 corridas). Se pasa a `round-robin`, que dio 0 × 5xx. Hasta la ronda 3 de B, H3.S3.M3 no está demostrado.
 
 - **DT-A1:** 284 PNG de evidencia siguen versionadas porque son goldens de tests Dart. Hasta moverlas a `*/goldens/`, el kill-test las excluye por ruta.
 
