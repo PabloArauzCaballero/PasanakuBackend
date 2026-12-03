@@ -1,0 +1,240 @@
+{
+  "servicio": "entregas",
+  "operacion": "consultarEntrega",
+  "metodo": "get",
+  "ruta": "/entregas/{entregaId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "entregaId": "cf4b743f-c40e-4fd3-8b45-dbec935a2412",
+        "estado": "ANULADA",
+        "grupoId": "296640ce-4769-414a-8e0f-a18470d02218",
+        "periodoId": "6ccec5b5-f615-40b1-8652-4aafc62e4566",
+        "turnoId": "f94a8cb3-79a7-43b9-87f1-2c0f672f2406",
+        "cupoId": "618aa36a-8cb9-4952-812c-cd5c8ee442cb",
+        "beneficiarioId": "7cef9ced-a6b1-4555-825a-1564823a0d24",
+        "fechaProgramada": "2026-01-15",
+        "metodoDesembolso": "metodoDesembolso",
+        "bruto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "deducciones": [
+          {
+            "tipo": "tipo",
+            "descripcion": "descripcion",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "esObligatoria": true,
+            "referenciaOrigenId": "a5a4a86d-dce4-4bad-8940-63c08289741a"
+          }
+        ],
+        "totalDeducciones": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "neto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "moneda": "BOB",
+        "fondeo": {
+          "estado": "FONDEADO",
+          "pozo": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "confirmado": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "cubiertoMutual": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "cubiertoEmpresa": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "pendiente": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "fondeadaPor": "93473614-6c08-4774-8-b0-6ea0ff4fdd88",
+          "fondeadaEn": "2026-01-15T10:30:00Z"
+        },
+        "autorizadaPor": "4ab77b87-994e-4bd5-82c0-6ffaee405f75",
+        "autorizadaEn": "2026-01-15T10:30:00Z",
+        "ejecutadaPor": "a60b1c5d-8904-4e4b-8f0f-f2162f100aa8",
+        "ordenViva": {
+          "ordenId": "654d36a9-df65-4623-845d-74f7644b2bcc",
+          "estado": "estado",
+          "monto": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "creadaEn": "2026-01-15T10:30:00Z"
+        },
+        "puedoAutorizar": true,
+        "puedoEmitir": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "entregaId": "cf4b743f-c40e-4fd3-8b45-dbec935a2412",
+        "estado": "ANULADA",
+        "grupoId": "296640ce-4769-414a-8e0f-a18470d02218",
+        "periodoId": "6ccec5b5-f615-40b1-8652-4aafc62e4566",
+        "turnoId": "f94a8cb3-79a7-43b9-87f1-2c0f672f2406",
+        "cupoId": "618aa36a-8cb9-4952-812c-cd5c8ee442cb",
+        "beneficiarioId": "7cef9ced-a6b1-4555-825a-1564823a0d24",
+        "fechaProgramada": "2026-01-15",
+        "metodoDesembolso": "metodoDesembolso",
+        "bruto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "deducciones": [],
+        "totalDeducciones": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "neto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "moneda": "BOB",
+        "fondeo": {
+          "estado": "FONDEADO",
+          "pozo": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "confirmado": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "cubiertoMutual": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "cubiertoEmpresa": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "pendiente": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "fondeadaPor": "93473614-6c08-4774-8-b0-6ea0ff4fdd88",
+          "fondeadaEn": "2026-01-15T10:30:00Z"
+        },
+        "autorizadaPor": "4ab77b87-994e-4bd5-82c0-6ffaee405f75",
+        "autorizadaEn": "2026-01-15T10:30:00Z",
+        "ejecutadaPor": "a60b1c5d-8904-4e4b-8f0f-f2162f100aa8",
+        "ordenViva": {
+          "ordenId": "654d36a9-df65-4623-845d-74f7644b2bcc",
+          "estado": "estado",
+          "monto": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "creadaEn": "2026-01-15T10:30:00Z"
+        },
+        "puedoAutorizar": false,
+        "puedoEmitir": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "entregaId": "cf4b743f-c40e-4fd3-8b45-dbec935a2412",
+        "estado": "ANULADA",
+        "grupoId": "296640ce-4769-414a-8e0f-a18470d02218",
+        "periodoId": "6ccec5b5-f615-40b1-8652-4aafc62e4566",
+        "turnoId": "f94a8cb3-79a7-43b9-87f1-2c0f672f2406",
+        "cupoId": "618aa36a-8cb9-4952-812c-cd5c8ee442cb",
+        "beneficiarioId": "7cef9ced-a6b1-4555-825a-1564823a0d24",
+        "fechaProgramada": "2026-01-15",
+        "metodoDesembolso": "metodoDesembolso",
+        "bruto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "deducciones": [
+          {
+            "tipo": "tipo",
+            "descripcion": "descripcion",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "esObligatoria": true,
+            "referenciaOrigenId": "a5a4a86d-dce4-4bad-8940-63c08289741a"
+          }
+        ],
+        "totalDeducciones": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "neto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "moneda": "BOB",
+        "fondeo": {
+          "estado": "FONDEADO",
+          "pozo": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "confirmado": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "cubiertoMutual": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "cubiertoEmpresa": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "pendiente": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "fondeadaPor": "93473614-6c08-4774-8-b0-6ea0ff4fdd88",
+          "fondeadaEn": "2026-01-15T10:30:00Z"
+        },
+        "autorizadaPor": "4ab77b87-994e-4bd5-82c0-6ffaee405f75",
+        "autorizadaEn": "2026-01-15T10:30:00Z",
+        "ejecutadaPor": "a60b1c5d-8904-4e4b-8f0f-f2162f100aa8",
+        "ordenViva": {
+          "ordenId": "654d36a9-df65-4623-845d-74f7644b2bcc",
+          "estado": "estado",
+          "monto": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "creadaEn": "2026-01-15T10:30:00Z"
+        },
+        "puedoAutorizar": true,
+        "puedoEmitir": true
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU22-16",
+        "mensaje": "Entrega no encontrada",
+        "detalle": {},
+        "trazaId": "traza-consultarEntrega-rechazo"
+      }
+    }
+  }
+}

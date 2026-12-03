@@ -122,11 +122,14 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/04_entregas_fondo/incidencia_entrega.sql
 \ir 10_tablas/04_entregas_fondo/historial_estado_entrega.sql
 \ir 10_tablas/04_entregas_fondo/fondeo_entrega.sql
+\ir 10_tablas/04_entregas_fondo/evidencia_step_up_entrega.sql
+\ir 10_tablas/04_entregas_fondo/pedido_refondeo.sql
 \ir 10_tablas/04_entregas_fondo/turno_del_grupo.sql
 \ir 10_tablas/04_entregas_fondo/oferta_turno.sql
 \ir 10_tablas/04_entregas_fondo/cesion_derecho.sql
 \ir 10_tablas/04_entregas_fondo/subasta_cupo.sql
 \ir 10_tablas/04_entregas_fondo/puja_subasta.sql
+\ir 10_tablas/04_entregas_fondo/verificacion_cuenta_destino.sql
 --    módulo 05 — Notificaciones y Comunicaciones
 \ir 10_tablas/05_notificaciones/evento_notificable.sql
 \ir 10_tablas/05_notificaciones/plantilla_mensaje.sql
@@ -411,6 +414,9 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 
 -- 2c') GU-17: operadores con la fecha ficticia pasan a «sin dato» (una sola vez, acotado por corte).
 \ir 15_infra/correccion_gu17_fecha_ficticia.sql
+
+-- 2c'') R10-14: cuentas destino autodeclaradas vuelven a PENDIENTE, con rastro (idempotente).
+\ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql
 
 -- 2d) Borradores de onboarding incompleto.
 \ir 15_infra/borradores.sql

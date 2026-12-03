@@ -1,0 +1,25 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CU28*" --tests "*CU133*"   (con la inversion R10-28)
+BUILD SUCCESSFUL in 51s
+33 actionable tasks: 3 executed, 30 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+<testsuite name="bo.aportaya.entregas.CU133EntregaAutomaticaTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU133EntregaConsistenteTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU133PozoCompletoConcurrenciaTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU133PozoCompletoRechazosTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU133PozoCompletoTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28AnulacionProveedorTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28AnulacionStepUpTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28AnulacionTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28AnulacionTimeoutTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28BitacoraSinDatosTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28CuentaHeredadaTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28DesembolsosTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28DesenlaceDesconocidoTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28OrdenEnVueloTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28RechazosTest" tests="9" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28RetencionPorMedidaTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28SeparacionYRetencionTest" tests="9" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28StepUpTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28Test" tests="10" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.CU28TitularDelDestinoTest" tests="6" skipped="0" failures="0" errors="0"
+TOTAL tests=96 skipped=0 failures=0 errors=0

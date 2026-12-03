@@ -104,7 +104,8 @@ public class EntregaAutomatica {
             return rechazar(periodoId, correlacion, "metodo de desembolso fuera del contrato");
         }
         try {
-            var salida = pozo.fondear(
+            // Un aviso nuevo de aportes es un hecho nuevo: crea el fondeo o completa el que tenia faltante (R4-17).
+            var salida = pozo.fondearOCompletar(
                     new CU22EntregarPozoCompleto.Entrada(
                             turno.grupoId(),
                             periodoId,

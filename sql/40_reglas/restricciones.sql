@@ -796,6 +796,14 @@ ALTER TABLE cuenta_bancaria_beneficiario
   ADD CONSTRAINT ck_cuenta_benef_verificada CHECK (
         estado_verificacion <> 'VERIFICADA' OR verificada_en IS NOT NULL);
 
+-- R10-14 (EJEC10, 2026-12-02) · VERIFICADA exige la referencia del VERIFICADOR de titularidad. El propio
+-- titular no verifica su cuenta (regla 91.3.3); las autodeclaradas de antes las corrige
+-- sql/15_infra/correccion_r1014_cuentas_autodeclaradas.sql antes de que llegue este CHECK.
+ALTER TABLE cuenta_bancaria_beneficiario DROP CONSTRAINT IF EXISTS ck_cuenta_benef_verificada_ref;
+ALTER TABLE cuenta_bancaria_beneficiario
+  ADD CONSTRAINT ck_cuenta_benef_verificada_ref CHECK (
+        estado_verificacion <> 'VERIFICADA' OR verificacion_ref IS NOT NULL);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_benef_principal
   ON cuenta_bancaria_beneficiario (usuario_id)
   WHERE (es_principal);
@@ -1838,6 +1846,17 @@ BEGIN
       'USING (fn_seg_rol_privilegiado()) WITH CHECK (fn_seg_rol_privilegiado())',
       t, t);
   END LOOP;
+  -- B-34 (EJEC10, 2026-12-02) · la regla 90.2.7 exige rastro de TODA lectura de
+  -- datos financieros, también la de la propia persona (su cobro). Con sólo la
+  -- política reservada, el rastro de una lectura propia no se podía escribir y la
+  -- lectura tenía que fallar. Esta política suma SOLO el INSERT de una fila donde
+  -- quien lee y de quien se lee son quien está en sesión: nadie puede fabricar el
+  -- rastro de un acceso a datos ajenos, y leer el registro sigue reservado.
+  DROP POLICY IF EXISTS pol_registro_acceso_datos_propio ON registro_acceso_datos;
+  CREATE POLICY pol_registro_acceso_datos_propio ON registro_acceso_datos
+    FOR INSERT TO rol_aplicacion
+    WITH CHECK (usuario_consultor_id = fn_seg_usuario_actual()
+            AND usuario_afectado_id = fn_seg_usuario_actual());
 END $$;
 
 -- R-SEG-04 · cuatro ojos donde importa
@@ -3160,9 +3179,23 @@ ALTER TABLE orden_desembolso
         estado <> 'ACREDITADA'
      OR (acreditada_en IS NOT NULL AND referencia_proveedor IS NOT NULL));
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_entrega_viva
+-- R10-18 (EJEC10, 2026-12-02): una orden CANCELADA (anulada con cuatro ojos) tampoco es viva: la anulacion libera
+-- la entrega. Cambia el predicado, asi que el indice va con nombre nuevo y el anterior se retira (un
+-- CREATE ... IF NOT EXISTS no le cambia el predicado a uno que ya existe). RETENIDA sigue viva: una orden con la
+-- cuenta en duda no deja emitir otra hasta que alguien la resuelva.
+DROP INDEX IF EXISTS uq_orden_desembolso_entrega_viva;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_viva_por_entrega
   ON orden_desembolso (entrega_id)
-  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA'));
+  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA'));
+
+-- R10-18 · quien anulo, cuando y por que van con la anulacion (pedida o hecha, R10-23), y solo con ella.
+ALTER TABLE orden_desembolso DROP CONSTRAINT IF EXISTS ck_orden_desembolso_anulada;
+ALTER TABLE orden_desembolso
+  ADD CONSTRAINT ck_orden_desembolso_anulada CHECK (
+        (estado IN ('CANCELADA', 'ANULACION_PENDIENTE')
+         AND anulada_por IS NOT NULL AND anulada_en IS NOT NULL AND motivo_anulacion IS NOT NULL)
+     OR (estado NOT IN ('CANCELADA', 'ANULACION_PENDIENTE')
+         AND anulada_por IS NULL AND anulada_en IS NULL AND motivo_anulacion IS NULL));
 
 ALTER TABLE intento_desembolso DROP CONSTRAINT IF EXISTS uq_intento_desembolso_numero;
 ALTER TABLE intento_desembolso DROP CONSTRAINT IF EXISTS ck_intento_desembolso_fallo;
@@ -3171,26 +3204,167 @@ ALTER TABLE intento_desembolso
   ADD CONSTRAINT ck_intento_desembolso_fallo CHECK (
         resultado <> 'FALLO' OR codigo_error IS NOT NULL);
 
--- R-DES-02 · la cuenta destino tiene que estar verificada y fuera de enfriamiento
-CREATE OR REPLACE FUNCTION fn_des_validar_cuenta_destino() RETURNS trigger AS $$
-DECLARE v_estado VARCHAR(15); v_bloqueada TIMESTAMPTZ;
+-- R-DES-02 · la cuenta destino tiene que estar verificada, fuera de enfriamiento y ser
+-- DEL BENEFICIARIO de la entrega (R10-01, EJEC10, 2026-12-02). Sin la última condición, quien
+-- emite elegía libremente a dónde iba el pozo: la firma de quien autorizó («corresponde pagarle
+-- a X») no cubría el dato que importa. El usuario beneficiario lo dicen los datos de entregas:
+-- si el derecho se cedió, el comprador del título; si no, el titular del turno que publicó
+-- grupos (réplica turno_del_grupo), y solo si ese titular ES el beneficiario de la entrega.
+-- Si no se puede saber, NULL: la orden se rechaza (falla cerrado).
+-- R10-17: vive en el esquema de ENTREGAS (no en el de reglas): solo lee tablas de entregas y entregas la
+-- ejecuta para decidir lo mismo que el trigger; un servicio no ejecuta nada del esquema de otro (98.1).
+CREATE OR REPLACE FUNCTION entregas.fn_ent_usuario_beneficiario(p_entrega_id UUID) RETURNS UUID AS $$
+  SELECT COALESCE(
+           (SELECT c.comprador_usuario_id
+              FROM entregas.cesion_derecho c
+             WHERE c.turno_id = e.turno_id
+               AND c.participante_destino_id = e.beneficiario_participante_id
+               AND c.estado IN ('TITULO_ASIGNADO', 'LIQUIDADA')
+             ORDER BY c.titulo_asignado_en DESC NULLS LAST, c.id DESC
+             LIMIT 1),
+           (SELECT t.titular_usuario_id
+              FROM entregas.turno_del_grupo t
+             WHERE t.turno_id = e.turno_id
+               AND t.titular_participante_id = e.beneficiario_participante_id))
+    FROM entregas.entrega_fondo e
+   WHERE e.id = p_entrega_id;
+$$ LANGUAGE sql STABLE SET search_path = entregas;
+
+-- R10-18 (EJEC10, 2026-12-02) · ¿la cuenta destino sigue apta para recibir ESTA entrega? NULL si lo esta; si no, el
+-- motivo (sin ningun dato de la cuenta). La misma pregunta vale al crear la orden y en cada paso que la acerca a la
+-- plata: antes solo se hacia en el INSERT, y una cuenta que dejaba de estar verificada con la orden en vuelo se
+-- acreditaba igual. CU-28 la consulta antes de acreditar o reintentar; el trigger es la barrera de la base.
+CREATE OR REPLACE FUNCTION entregas.fn_des_cuenta_no_apta(p_cuenta_id UUID, p_entrega_id UUID) RETURNS TEXT AS $$
+DECLARE v_estado VARCHAR(15); v_bloqueada TIMESTAMPTZ; v_titular UUID; v_ref VARCHAR(120); v_beneficiario UUID;
 BEGIN
-  SELECT estado_verificacion, bloqueada_hasta INTO v_estado, v_bloqueada
-    FROM cuenta_bancaria_beneficiario WHERE id = NEW.cuenta_destino_id;
+  SELECT estado_verificacion, bloqueada_hasta, usuario_id, verificacion_ref
+    INTO v_estado, v_bloqueada, v_titular, v_ref
+    FROM entregas.cuenta_bancaria_beneficiario WHERE id = p_cuenta_id;
   IF v_estado IS DISTINCT FROM 'VERIFICADA' THEN
-    RAISE EXCEPTION 'R-DES-02: la cuenta destino % no está verificada (%)',
-                    NEW.cuenta_destino_id, COALESCE(v_estado, 'inexistente');
+    RETURN 'NO_VERIFICADA';
+  END IF;
+  -- R10-14: verificada por un verificador, no por su titular.
+  IF v_ref IS NULL THEN
+    RETURN 'SIN_REFERENCIA_DEL_VERIFICADOR';
   END IF;
   IF v_bloqueada IS NOT NULL AND v_bloqueada > now() THEN
-    RAISE EXCEPTION 'R-DES-02: la cuenta destino está en enfriamiento hasta %', v_bloqueada;
+    RETURN 'EN_ENFRIAMIENTO';
+  END IF;
+  v_beneficiario := entregas.fn_ent_usuario_beneficiario(p_entrega_id);
+  IF v_beneficiario IS NULL OR v_titular IS DISTINCT FROM v_beneficiario THEN
+    RETURN 'NO_ES_DEL_BENEFICIARIO';
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql STABLE SET search_path = entregas;
+
+-- R-DES-02 en la base: al crear la orden y en cada paso hacia la plata (enviar, reintentar, acreditar). Y R-SEG-04
+-- en la anulacion (R10-18): solo se anula una orden RETENIDA, y no la anula quien la emitio. R10-23: una orden que
+-- llego al proveedor (intento PENDIENTE o TIMEOUT) no pasa a CANCELADA sin la referencia de la cancelacion que el
+-- proveedor confirmo, ni con un pago informado: nunca dos pagos. R10-33: tampoco pasa a RECHAZADA (que libera la
+-- entrega y deja emitir otra orden): con un intento PENDIENTE o TIMEOUT la orden queda RETENIDA hasta conciliar.
+CREATE OR REPLACE FUNCTION fn_des_validar_cuenta_destino() RETURNS trigger AS $$
+DECLARE v_motivo TEXT; v_ejecutor UUID;
+BEGIN
+  IF TG_OP = 'UPDATE' AND NEW.estado IS NOT DISTINCT FROM OLD.estado THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.estado = 'RECHAZADA'
+     AND EXISTS (SELECT 1 FROM intento_desembolso i
+                  WHERE i.orden_desembolso_id = NEW.id AND i.resultado IN ('PENDIENTE', 'TIMEOUT')) THEN
+    RAISE EXCEPTION 'R-DES-07: la orden % tiene un intento con desenlace desconocido: no se rechaza sin conciliar', NEW.id;
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.estado IN ('CANCELADA', 'ANULACION_PENDIENTE') THEN
+    IF NOT (OLD.estado = 'RETENIDA'
+            OR (OLD.estado = 'ANULACION_PENDIENTE' AND NEW.estado = 'CANCELADA')) THEN
+      RAISE EXCEPTION 'R-DES-07: solo se anula una orden RETENIDA (esta en %)', OLD.estado;
+    END IF;
+    SELECT ejecutada_por INTO v_ejecutor FROM entrega_fondo WHERE id = NEW.entrega_id;
+    IF NEW.anulada_por IS NOT DISTINCT FROM v_ejecutor THEN
+      RAISE EXCEPTION 'R-SEG-04: quien emitio la orden % no la anula', NEW.id;
+    END IF;
+    IF NEW.estado = 'CANCELADA' AND NEW.referencia_proveedor IS NOT NULL THEN
+      RAISE EXCEPTION 'R-DES-07: el proveedor informo el pago de la orden %: no se anula', NEW.id;
+    END IF;
+    IF NEW.estado = 'CANCELADA' AND NEW.cancelacion_proveedor_ref IS NULL
+       AND EXISTS (SELECT 1 FROM intento_desembolso i
+                    WHERE i.orden_desembolso_id = NEW.id AND i.resultado IN ('PENDIENTE', 'TIMEOUT')) THEN
+      RAISE EXCEPTION 'R-DES-07: la orden % llego al proveedor: se anula solo con su cancelacion confirmada', NEW.id;
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'INSERT' OR NEW.estado IN ('CREADA', 'ENVIADA_A_PROVEEDOR', 'EN_PROCESO', 'ACREDITADA') THEN
+    v_motivo := entregas.fn_des_cuenta_no_apta(NEW.cuenta_destino_id, NEW.entrega_id);
+    IF v_motivo IS NOT NULL THEN
+      -- El motivo dicho en palabras, igual que antes de R10-18, y su codigo al final para quien lo filtre.
+      RAISE EXCEPTION 'R-DES-02: la cuenta destino % %, entrega % (%)',
+                      NEW.cuenta_destino_id,
+                      CASE v_motivo
+                        WHEN 'NO_VERIFICADA' THEN 'no está verificada'
+                        WHEN 'SIN_REFERENCIA_DEL_VERIFICADOR' THEN 'no tiene referencia del verificador'
+                        WHEN 'EN_ENFRIAMIENTO' THEN 'está en enfriamiento'
+                        ELSE 'no es del beneficiario' END,
+                      NEW.entrega_id, v_motivo;
+    END IF;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
+-- R10-17: la version anterior vivia en el esquema de reglas; se retira una vez que el trigger usa la de entregas.
+DROP FUNCTION IF EXISTS aportes.fn_ent_usuario_beneficiario(UUID);
+
+-- R10-18: tambien en UPDATE OF estado (antes solo BEFORE INSERT).
 DROP TRIGGER IF EXISTS tg_orden_desembolso_cuenta_verificada ON orden_desembolso;
 CREATE TRIGGER tg_orden_desembolso_cuenta_verificada
-  BEFORE INSERT ON orden_desembolso
+  BEFORE INSERT OR UPDATE OF estado ON orden_desembolso
   FOR EACH ROW EXECUTE FUNCTION fn_des_validar_cuenta_destino();
+
+-- R-DES-08 · P-25 (decision de Pablo 2026-12-02): la titularidad de una cuenta destino la decide un OPERADOR que no
+-- es su titular (cuatro ojos sobre la plata propia), una sola vez de primera mano (uq parcial por cuenta) y solo sobre
+-- una cuenta PENDIENTE. P-25b (decision de Pablo 2026-12-02, R10-27): una RECHAZADA cuyo titular pidio revision queda
+-- EN_REVISION, y la decide de nuevo un SEGUNDO operador distinto del que tomo la decision revisada; la revision es otra
+-- fila (append-only) con revisa_a_id = la decision RECHAZADA, una sola por decision (uq de revisa_a_id).
+-- El servicio lo comprueba antes (AP-CU18-10 / AP-CU18-15 / 409); esto lo repite para cualquier rol y cualquier camino.
+CREATE OR REPLACE FUNCTION fn_des_verificacion_por_operador() RETURNS trigger AS $$
+DECLARE v_titular UUID; v_estado TEXT; v_ref TEXT; v_rev_cuenta UUID; v_rev_por UUID; v_rev_decision TEXT;
+BEGIN
+  SELECT usuario_id, estado_verificacion, verificacion_ref INTO v_titular, v_estado, v_ref
+    FROM cuenta_bancaria_beneficiario WHERE id = NEW.cuenta_destino_id;
+  IF NEW.verificada_por IS NOT DISTINCT FROM v_titular THEN
+    RAISE EXCEPTION 'R-DES-08: el titular no decide la verificacion de su propia cuenta %', NEW.cuenta_destino_id;
+  END IF;
+  IF NEW.revisa_a_id IS NULL THEN
+    IF v_estado IS DISTINCT FROM 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-DES-08: la cuenta % ya esta % (solo se decide una PENDIENTE)', NEW.cuenta_destino_id, v_estado;
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF v_estado IS DISTINCT FROM 'EN_REVISION' THEN
+    RAISE EXCEPTION 'R-DES-08: la cuenta % esta % (solo se revisa una EN_REVISION)', NEW.cuenta_destino_id, v_estado;
+  END IF;
+  SELECT cuenta_destino_id, verificada_por, decision INTO v_rev_cuenta, v_rev_por, v_rev_decision
+    FROM verificacion_cuenta_destino WHERE id = NEW.revisa_a_id;
+  IF v_rev_cuenta IS DISTINCT FROM NEW.cuenta_destino_id OR v_rev_decision IS DISTINCT FROM 'RECHAZADA'
+     OR v_ref IS DISTINCT FROM NEW.revisa_a_id::text THEN
+    RAISE EXCEPTION 'R-DES-08: la revision % no es de la ultima decision RECHAZADA de la cuenta %',
+                    NEW.revisa_a_id, NEW.cuenta_destino_id;
+  END IF;
+  IF NEW.verificada_por IS NOT DISTINCT FROM v_rev_por THEN
+    RAISE EXCEPTION 'R-DES-08: quien rechazo la cuenta % no revisa su propia decision', NEW.cuenta_destino_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = entregas;
+
+DROP TRIGGER IF EXISTS tg_verificacion_cuenta_destino_operador ON verificacion_cuenta_destino;
+CREATE TRIGGER tg_verificacion_cuenta_destino_operador
+  BEFORE INSERT ON verificacion_cuenta_destino
+  FOR EACH ROW EXECUTE FUNCTION fn_des_verificacion_por_operador();
+
+-- R-DES-08 · P-25b: una decision de primera mano por cuenta (las revisiones no cuentan). Cambia el predicado, asi que
+-- el indice va con nombre nuevo y el anterior (unico por cuenta, sin predicado) se retira, como en R10-18.
+DROP INDEX IF EXISTS uq_verificacion_cuenta_destino_cuenta_destino_id;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_inicial
+  ON verificacion_cuenta_destino (cuenta_destino_id)
+  WHERE (revisa_a_id IS NULL);
 
 -- R-DES-03 · el fondeo del pozo cuadra y el pendiente es la deuda conservada
 ALTER TABLE fondeo_entrega DROP CONSTRAINT IF EXISTS ck_fondeo_entrega_cuadra;
@@ -3242,7 +3416,7 @@ ALTER TABLE incidencia_entrega
         (COALESCE(origen, 'PERSONA') = 'SISTEMA' AND reportada_por IS NULL)
      OR (COALESCE(origen, 'PERSONA') = 'PERSONA' AND reportada_por IS NOT NULL));
 
--- R-DES-07 · una deducción por entrega y clave. Hoy ningún caso de uso escribe deduccion_entrega
+-- R-DES-09 · una deducción por entrega y clave. Hoy ningún caso de uso escribe deduccion_entrega
 -- (ambigüedad A6: la entrega sale sin deducciones sobre el principal).
 -- Parcial porque las filas de antes (y las semillas de dev/volumen) no tienen clave; todo escritor
 -- nuevo la escribe. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado
