@@ -84,7 +84,7 @@ class PagoConSaldoWebTest {
                 .thenReturn(Optional.of(new CU21CobrarAporte.ContextoDeObligacion(DUENO, PERIODO)));
         when(grupos.admisibilidad(DUENO, PERIODO))
                 .thenReturn(Optional.of(new HechosDeGrupos.Admisibilidad(true, true)));
-        when(conSaldo.pagarConSaldo(anyString(), any(), any(), anyBoolean(), any()))
+        when(conSaldo.pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any()))
                 .thenReturn(
                         new CU21CobrarAporte.SalidaCobro(PAGO, OBLIGACION, "PAGADO", Dinero.cero(Moneda.BOB), true));
     }
@@ -96,7 +96,7 @@ class PagoConSaldoWebTest {
     }
 
     private void nuncaSeCobro() {
-        verify(conSaldo, never()).pagarConSaldo(anyString(), any(), any(), anyBoolean(), any());
+        verify(conSaldo, never()).pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any());
         verify(cu21, never()).acreditar(any(), any());
     }
 
@@ -111,7 +111,25 @@ class PagoConSaldoWebTest {
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.pagoId").value(PAGO.toString()))
                     .andExpect(jsonPath("$.estadoObligacion").value("PAGADO"));
-            verify(conSaldo).pagarConSaldo(eq(CLAVE), eq(OBLIGACION), eq(Optional.empty()), eq(true), any());
+            verify(conSaldo)
+                    .pagarConSaldo(
+                            eq(CLAVE), eq(OBLIGACION), eq(Optional.empty()), eq(true), eq(Optional.empty()), any());
+        }
+
+        @Test
+        @DisplayName(
+                "B-58 · correcto: el rotulo del periodo que informa grupos llega tal cual al caso de uso del cobro")
+        void elRotuloDeGruposLlegaAlCobro() throws Exception {
+            var rotulo = new HechosDeGrupos.Rotulo("Pasanaku sintetico B58", 2);
+            when(grupos.admisibilidad(DUENO, PERIODO))
+                    .thenReturn(Optional.of(new HechosDeGrupos.Admisibilidad(true, true, Optional.of(rotulo))));
+
+            mvc.perform(conSaldo().with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                    .andExpect(status().isCreated());
+
+            verify(conSaldo)
+                    .pagarConSaldo(
+                            eq(CLAVE), eq(OBLIGACION), eq(Optional.empty()), eq(true), eq(Optional.of(rotulo)), any());
         }
 
         @Test
@@ -235,6 +253,7 @@ class PagoConSaldoWebTest {
                             eq(OBLIGACION),
                             eq(Optional.of(Dinero.de("100.00", Moneda.BOB))),
                             eq(true),
+                            eq(Optional.empty()),
                             any());
             verify(cu21, never()).acreditar(any(), any());
         }

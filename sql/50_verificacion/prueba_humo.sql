@@ -162,11 +162,13 @@ $q$);
 -- 51 → 52 al sellar parametro_congelado_grupo, la copia de los parámetros
 -- financieros de cada grupo, R-TAR-17, F3.S8.M2a; 52 → 53 al sellar
 -- evidencia_step_up_consumida, el jti del step-up de gobierno de accesos, GU-11;
--- 55 → 57 al sellar historial_estado_entrega y evidencia_step_up_entrega, EJEC10 B-12/B-20;
--- 57 → 58 al sellar pedido_refondeo, la clave de idempotencia del refondeo, EJEC10 R10-05;
--- 58 → 59 al sellar verificacion_cuenta_destino, la decision del operador sobre una cuenta destino, EJEC10 P-25;
--- 59 → 61 al integrar nice-mayer, que selló componente_score y snapshot_reputacion (la historia del puntaje de
--- reputación) sin subir esta cifra: en nice-mayer sola la prueba daba «57 de 55», EJEC10 H17).
+-- 55 → 57 al sellar transparencia.componente_score, R9-08 (9a9075748), y
+-- transparencia.snapshot_reputacion, R9-04 (7d240746e): la historia del puntaje
+-- y la foto que respalda un certificado no se reescriben);
+-- 57 → 59 al sellar historial_estado_entrega y evidencia_step_up_entrega, EJEC10 B-12/B-20;
+-- 59 → 60 al sellar pedido_refondeo, la clave de idempotencia del refondeo, EJEC10 R10-05;
+-- 60 → 61 al sellar verificacion_cuenta_destino, la decision del operador sobre una cuenta destino, EJEC10 P-25
+-- (EJEC10 H19, R10-41: nice-mayer corrigio a 57 sin las cuatro de entregas; unidas, 61).
 SELECT CASE WHEN count(*) = 61
             THEN 'OK    · R-AUD-01 las 61 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 61 tablas selladas' END

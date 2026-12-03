@@ -1,6 +1,7 @@
 package bo.aportaya.aportes.infraestructura.clientes;
 
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
+import bo.aportaya.aportes.aplicacion.HechosDeGrupos.Rotulo;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,12 +56,17 @@ public class HechosDeGruposPorHttp implements HechosDeGrupos {
     }
 
     /** Sin alguno de los dos hechos no hay respuesta: no se completa con {@code false} lo que grupos no dijo. */
-    private record Respuesta(Boolean esDelUsuario, Boolean periodoAbierto) {
+    private record Respuesta(Boolean esDelUsuario, Boolean periodoAbierto, String grupoNombre, Integer periodoNumero) {
         Optional<Admisibilidad> aAdmisibilidad() {
             if (esDelUsuario == null || periodoAbierto == null) {
                 return Optional.empty();
             }
-            return Optional.of(new Admisibilidad(esDelUsuario, periodoAbierto));
+            // B-58: el rotulo es opcional (grupos 1.1.0); a medias o mal formado no se inventa, se omite.
+            Optional<Rotulo> rotulo =
+                    grupoNombre != null && !grupoNombre.isBlank() && periodoNumero != null && periodoNumero > 0
+                            ? Optional.of(new Rotulo(grupoNombre, periodoNumero))
+                            : Optional.empty();
+            return Optional.of(new Admisibilidad(esDelUsuario, periodoAbierto, rotulo));
         }
     }
 }
