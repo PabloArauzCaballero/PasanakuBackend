@@ -28,4 +28,10 @@ export const textosPagosSimulados = {
     'AP-CU100-12': 'El aviso no pasó la verificación de firma: revisá que el proveedor de prueba esté activo con su webhook.',
     'AP-CU100-13': 'La selección no concuerda. Elegí pagos o simulá todos los pendientes.',
   } as Readonly<Record<string, string>>,
+  /** R18-01 · la ruta pegada donde el simulador no existe (producción): neutra, sin rótulo de prueba. */
+  noEncontrada: {
+    titulo: 'No encontramos esta página',
+    explicacion: 'La dirección no existe en este backoffice o ya no está disponible. Volvé al tablero y entrá desde el menú.',
+    volver: 'Ir al tablero',
+  },
 } as const
