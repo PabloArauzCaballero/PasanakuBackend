@@ -40,7 +40,7 @@ aportaya:
       # arma solo con el grupo y el periodo que publica aportes (pacto v2) y, sin ellos, no sale. Encendido a pedido de
       # la orquestadora (decision D-14 en el REPORTE de EJEC-12, a confirmar con el dueño de CU-80).
       habilitado: true
-    # D-16 (decisión TÉCNICA de la orquestadora, 2026-12-03, a confirmar por Pablo): GRUPO_COMPLETO, SORTEO_REALIZADO y
+    # D-16 (decisión TÉCNICA de la orquestadora, CONFIRMADA por Pablo el 2026-12-03; R12-25): GRUPO_COMPLETO, SORTEO_REALIZADO y
     # ENTREGA_ACREDITADA se avisan consultando al dueño (ConsumidorDeHechosConsultadosKafka). APAGADO: los endpoints
     # que consulta no existen todavía en grupos/entregas/nucleo-financiero (pactos *-notificaciones-*-consulta.json).
     avisos-consultados:
