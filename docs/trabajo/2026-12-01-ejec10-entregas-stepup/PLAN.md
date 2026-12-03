@@ -603,10 +603,17 @@ durante `ANULACION_PENDIENTE` → RETENIDA + `MONTO_NO_COINCIDE`, 0 acreditacion
 apta durante `ANULACION_PENDIENTE` → RETENIDA con el pago anotado, 0 acreditaciones. RECHAZADA + pago → referencia anotada + 1 CRITICA.
 **DoD:** prueba roja antes / verde después (Testcontainers, rol real); `*CU28*` verdes; regresión entregas y núcleo `--rerun-tasks`;
 `ci_pasos.sh` 15/15; esquema ×2; `git merge-tree` limpio contra nice-mayer.
+**Desvío D-H19-2:** `git pull --rebase` con el merge local intentó linealizar los commits de nice-mayer (conflicto en un commit
+de EJEC8): se abortó al instante (`git rebase --abort`, HEAD intacto). Desde ahí, antes de cada push: `git fetch` + comprobar que el
+remoto es ancestro (fast-forward), que es lo que el `pull` habría hecho sin reescribir nada. Ningún force.
+**Desvío D-H19-3:** para no pasar el barrido de 300 líneas se extrajeron `PagoSobreOrdenCerrada`, `ContradiccionDelProveedor` y la base
+de pruebas `EscenarioDePagoTardio`; la prueba quedó en dos clases (`CU28PagoDuranteAnulacionTest` 8, `CU28PagoSobreOrdenCerradaTest` 5).
 **Desvío D-H19-1:** `CU28AnulacionProveedorTest.pagoTardioNuncaDosPagos` (l.159) afirmaba el estado intermedio `ANULACION_PENDIENTE`
 tras un pago informado sobre cuenta no apta: es justo la anulación colgada que R10-40 corrige. Clasificado `TEST_BUG` por cambio de
 requisito declarado en esta tabla; la aserción pasa a `RETENIDA` (igual de estricta) y el resto del test queda intacto.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS — 9/9 microtareas HECHO, peldaño TESTED en entregas, regresión y gates en verde; el hito no pasa a HECHO porque
+la confirmación del proveedor sigue siendo un DOBLE declarado (P-14) y falta la 10.ª pasada de REV-10 (revisión independiente).
+Queda además una DECISION_REQUIRED (RETENIDA por cuenta no apta o por monto con pago informado: sin camino de cierre).
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -618,4 +625,4 @@ requisito declarado en esta tabla; la aserción pasa a `RETENIDA` (igual de estr
 | H19.S2.M2 | R10-43: emitir se frena (409 AP-CU28-22) con un pago informado sin conciliar en la entrega | J2 verde | ídem + `*CU28*` | HECHO (`evidencia/h19-r40-verde.txt`: `*CU28*` 98/0; `CU28PagoDuranteAnulacionTest` 13/13 — J2 y RECHAZADA → AP-CU28-22; CANCELADA sin pago sigue emitiendo) |
 | H19.S2.M3 | OpenAPI 2.11.0 + changelog (15) + criterios CU-28 + generados | `ci_pasos.sh` 15/15 | `bash evidencia/ci_pasos.sh` | HECHO (`evidencia/h19-ci-pasos.txt`: 15/15 «FALLOS: ninguno» sobre el árbol commiteado; 13 criterios nuevos en CU-28; Postman regenerado) |
 | H19.S3.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` (R10-41; en `docs/trabajo/2026-12-01-mvp-ciclo-central/*` gana nice-mayer; generados regenerados) | merge commit, generadores sin diff | `git merge-tree` limpio + generadores | HECHO (`evidencia/h19-merge.txt`: merge `4f952718`, 2 conflictos resueltos (humo 61 = 57 + 4, verificada 165/0 en base limpia y existente; metadata regenerada 3997), ciclo-central = nice-mayer, `merge-tree` rc=0, generadores sin diff) |
-| H19.S3.M2 | Regresión entregas + núcleo `--rerun-tasks`, `ci_pasos` 15/15, esquema ×2, `merge-tree` contra nice-mayer, REPORTE, push | 0 fallas nuevas | gradle + ci_pasos + merge-tree | TODO |
+| H19.S3.M2 | Regresión entregas + núcleo `--rerun-tasks`, `ci_pasos` 15/15, esquema ×2, `merge-tree` contra nice-mayer, REPORTE, push | 0 fallas nuevas | gradle + ci_pasos + merge-tree | HECHO (`evidencia/h19-regresion.txt`: entregas 62/102/212/4/2 y núcleo 112/120/544/12/4, 0 fallas, 0 omitidas (1.ª corrida de entregas: `testBarrido` rojo por tamaño, partido en `f6e3bb2f`); `ci_pasos` 15/15; `merge-tree` rc=0 contra `f1c206a5`; `evidencia/h19-esquema.txt`: generar_ddl ×2 sin diff, aplicar ×2 base nueva + existente rc=0, humo 165/0 y «61 tablas selladas») |

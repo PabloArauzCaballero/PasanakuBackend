@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 124 / 129 — 96,1 %.** (EJEC-10 relevo h, NUBE, 2026-12-03, **H19 = REV-10 9.ª pasada: R10-40 CORREGIDO, peldaño TESTED** — el pago confirmado durante `ANULACION_PENDIENTE` sobre cuenta apta se acredita UNA vez por `AcreditacionDePago` (mismo camino que R10-37, asiento POZO_GRUPO 6000.00 / DESEMBOLSO_CONFIRMADO 6000.00 BOB), la anulación queda sin efecto; barrido de la máquina de estados: RECHAZADA + pago ya no se pierde, R10-42 y R10-43 (AP-CU28-22) corregidos; contrato entregas 2.11.0; `ci_pasos.sh` 15/15. EN CURSO: merge de nice-mayer (R10-41) y regresión. `plan_status.py` da 123/129 por el falso TODO de H17.S1.M1 ya explicado.) — anterior: **AVANCE: 117 / 120 — 97,5 %.** (EJEC-10 relevo g, NUBE, 2026-12-03, **H18 = REV-10 8.ª pasada: R10-37 CORREGIDO, peldaño TESTED** — una orden RETENIDA por desenlace desconocido cuyo proveedor confirma el pago sobre una cuenta apta pasa a ACREDITADA por el MISMO camino del éxito (`AcreditacionDePago`, extraído), entrega ENTREGADA, un solo `desembolso_acreditado` con asiento que cuadra, incidencia de desenlace RESUELTA, sin incidencia de recupero; monto distinto → RETENIDA + `MONTO_NO_COINCIDE`; otra referencia sobre una acreditada → `ENTREGA_DUPLICADA`, nada se mueve. Contrato entregas 2.10.0. `ci_pasos.sh` **15/15**; regresión entregas 62/102/199/4/2 **verde**; núcleo verde salvo el `testBarrido` preexistente de CU-14 (H17, EXTERNAL); esquema ×2 sin deriva. Nota: `plan_status.py` da 116/120 porque lee el literal «TODO OK» de la evidencia de H17.S1.M1 (HECHO) como estado TODO; de ahí salió también el 111/115 anterior (la tabla daba 112/115). Sin ese falso TODO, 117/120.) — anterior: **AVANCE: 111 / 115 — 96,5 %.** (EJEC-10 relevo f, NUBE, 2026-12-03, **H17 = merge de `nice-mayer` DENTRO de la rama: el merge inverso queda LIMPIO** (`git merge-tree` rc=0 contra `d89dcaed` y contra el tip nuevo `98f0edc1`). 10 conflictos resueltos; generados regenerados con su generador; `ci_pasos.sh` **15/15**; esquema ×2 sin deriva, humo 165/0. Regresión: entregas 62/102/191/4/2 **verde**; núcleo 112/120/544/12 verde **pero `testBarrido` ROJO (1)** por dos archivos de CU-14 que llegan idénticos desde nice-mayer (313 y 595 líneas): preexistente allí, EXTERNAL, no lo introdujo el merge. Colisiones registradas: `R-DES-07` deducción → `R-DES-09` (A21), doble `1.6.0` núcleo → `1.8.0` (A22).) — anterior: **AVANCE: 104 / 106 — 98,1 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: **R10-33 CORREGIDO, peldaño TESTED** — una orden sin siguiente intento con algún intento TIMEOUT/PENDIENTE queda RETENIDA (no RECHAZADA, sin `desembolso_rechazado`, sin segunda orden) y se libera solo por la anulación de R10-23 con cancelación confirmada; también en la base (R-DES-07). Regresión `--rerun-tasks` entregas 62/102/190/4/2 y núcleo 112/119/528/4, 0 fallas. `ci_pasos.sh` **14/15**: el único rojo sigue siendo R10-34 (espejo `apps/backoffice`, fuera del lote) → H16 y H15.S4.M2 A MEDIAS por ese gate. Sigue A MEDIAS H4.S1.M2 (`dart analyze`).)
+> **AVANCE: 126 / 129 — 97,7 %.** (EJEC-10 relevo h, NUBE, 2026-12-03, **H19 = REV-10 9.ª pasada: R10-40 CORREGIDO, peldaño TESTED** — el pago confirmado durante `ANULACION_PENDIENTE` sobre cuenta apta se acredita UNA vez por `AcreditacionDePago` (mismo camino que R10-37, asiento POZO_GRUPO 6000.00 / DESEMBOLSO_CONFIRMADO 6000.00 BOB) y la anulación queda sin efecto; barrido de la máquina de estados: RECHAZADA + pago ya no se pierde; R10-42 y R10-43 (AP-CU28-22) corregidos; R10-41: merge `--no-ff` de nice-mayer `f1c206a5` (2 conflictos), `merge-tree` LIMPIO. Contrato entregas 2.11.0. Regresión `--rerun-tasks`: entregas 62/102/212/4/2 y núcleo 112/120/544/12/4, **0 fallas** (el `testBarrido` de CU-14 ya pasa); `ci_pasos.sh` **15/15**; esquema ×2 sin deriva, humo 165/0. `plan_status.py` da 125/129 por el falso TODO de H17.S1.M1. Hito H19 A MEDIAS solo por el proveedor DOBLE (P-14) y la 10.ª pasada de REV-10.) — anterior: **AVANCE: 117 / 120 — 97,5 %.** (EJEC-10 relevo g, NUBE, 2026-12-03, **H18 = REV-10 8.ª pasada: R10-37 CORREGIDO, peldaño TESTED** — una orden RETENIDA por desenlace desconocido cuyo proveedor confirma el pago sobre una cuenta apta pasa a ACREDITADA por el MISMO camino del éxito (`AcreditacionDePago`, extraído), entrega ENTREGADA, un solo `desembolso_acreditado` con asiento que cuadra, incidencia de desenlace RESUELTA, sin incidencia de recupero; monto distinto → RETENIDA + `MONTO_NO_COINCIDE`; otra referencia sobre una acreditada → `ENTREGA_DUPLICADA`, nada se mueve. Contrato entregas 2.10.0. `ci_pasos.sh` **15/15**; regresión entregas 62/102/199/4/2 **verde**; núcleo verde salvo el `testBarrido` preexistente de CU-14 (H17, EXTERNAL); esquema ×2 sin deriva. Nota: `plan_status.py` da 116/120 porque lee el literal «TODO OK» de la evidencia de H17.S1.M1 (HECHO) como estado TODO; de ahí salió también el 111/115 anterior (la tabla daba 112/115). Sin ese falso TODO, 117/120.) — anterior: **AVANCE: 111 / 115 — 96,5 %.** (EJEC-10 relevo f, NUBE, 2026-12-03, **H17 = merge de `nice-mayer` DENTRO de la rama: el merge inverso queda LIMPIO** (`git merge-tree` rc=0 contra `d89dcaed` y contra el tip nuevo `98f0edc1`). 10 conflictos resueltos; generados regenerados con su generador; `ci_pasos.sh` **15/15**; esquema ×2 sin deriva, humo 165/0. Regresión: entregas 62/102/191/4/2 **verde**; núcleo 112/120/544/12 verde **pero `testBarrido` ROJO (1)** por dos archivos de CU-14 que llegan idénticos desde nice-mayer (313 y 595 líneas): preexistente allí, EXTERNAL, no lo introdujo el merge. Colisiones registradas: `R-DES-07` deducción → `R-DES-09` (A21), doble `1.6.0` núcleo → `1.8.0` (A22).) — anterior: **AVANCE: 104 / 106 — 98,1 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: **R10-33 CORREGIDO, peldaño TESTED** — una orden sin siguiente intento con algún intento TIMEOUT/PENDIENTE queda RETENIDA (no RECHAZADA, sin `desembolso_rechazado`, sin segunda orden) y se libera solo por la anulación de R10-23 con cancelación confirmada; también en la base (R-DES-07). Regresión `--rerun-tasks` entregas 62/102/190/4/2 y núcleo 112/119/528/4, 0 fallas. `ci_pasos.sh` **14/15**: el único rojo sigue siendo R10-34 (espejo `apps/backoffice`, fuera del lote) → H16 y H15.S4.M2 A MEDIAS por ese gate. Sigue A MEDIAS H4.S1.M2 (`dart analyze`).)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
@@ -55,6 +55,13 @@
 - **DECISION_REQUIRED (a Pablo / negocio):** una orden RETENIDA por cuenta no apta (R10-18) o por monto distinto, con pago
   informado, no tiene camino de operador a ACREDITADA ni a cierre: qué hace una persona con plata pagada a una cuenta que
   dejó de estar apta, o por otro monto. No se inventa el flujo (regla 00 §1.6); queda la incidencia CRITICA abierta.
+- **R10-41:** `git merge --no-ff origin/claude/nice-mayer-29szbv` (`f1c206a5`) → merge `4f952718`: 2 conflictos (humo 61 = 57
+  de nice-mayer + 4 de entregas, verificada 165/0 «61 tablas selladas»; `metadata_enriquecida.json` regenerada 3997);
+  `docs/trabajo/2026-12-01-mvp-ciclo-central/*` = nice-mayer; generadores sin diff (`evidencia/h19-merge.txt`).
+- **Regresión (`evidencia/h19-regresion.txt`):** entregas 62/102/212/4/2 y núcleo 112/120/544/12/4, 0 fallas, 0 omitidas
+  (1.ª corrida de entregas: `testBarrido` rojo por tamaño — partido en `f6e3bb2f`); `ci_pasos.sh` 15/15; `git merge-tree`
+  contra `f1c206a5` rc=0. Esquema ×2 (`evidencia/h19-esquema.txt`): `generar_ddl` ×2 sin diff, `aplicar.sql` ×2 base nueva +
+  existente rc=0, 0 ERROR.
 - Proveedor de pagos = DOBLE declarado (regla 65, P-14); el mayor, `MayorDeDoble`.
 
 ## H18 — 2026-12-03 (NUBE, EJEC-10 relevo g): REV-10 8.ª pasada (FAIL @fcdf80a8) — R10-37
@@ -215,6 +222,14 @@ Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas espera
   / 196 restricciones. `ci_pasos.sh`: 1.ª corrida 3 fallos (corregidos), 2.ª **«FALLOS: ninguno»** (`evidencia/h14-ci-pasos.txt`).
 
 ### A medias — estado de la parada local (ANTERIOR a la retoma en la nube; ver arriba)
+
+### H19 (hito) — R10-40 + barrido + R10-41/42/43
+- Qué anda: las 9 microtareas HECHO, peldaño TESTED (base real, rol real `svc_entregas`); regresión y gates en verde (ver Completado).
+- Qué no anda: la confirmación de pago y de cancelación del proveedor se ejercitó contra un DOBLE (P-14, no existe el aviso firmado);
+  el asiento se verificó con `MayorDeDoble`, no con núcleo consumiendo el evento con dos servicios levantados.
+- Qué falta exactamente: 10.ª pasada de REV-10 sobre este SHA; repetir el caso J contra el aviso firmado real cuando exista; la
+  DECISION_REQUIRED de abajo.
+- Dónde quedó: rama `claude/mvp-ejec10-entregas-stepup` (ver SHA en el cierre), compila y todo verde.
 - **H14.S1.M2 — R10-23 TIMEOUT.** Qué anda: la prueba `CU28AnulacionTimeoutTest` (3 niveles) está escrita y fue ROJA
   contra el código anterior (`expected TIMEOUT but was FALLIDO` ×2). Qué se cambió: `ReintentoDeDesembolso.DESENLACE_DESCONOCIDO`
   = {TIMEOUT, GATEWAY_TIMEOUT} y `resultadoDelFallo`; `CU28EmitirDesembolso.anotarRespuesta` (dos INSERT/UPDATE) y
@@ -236,6 +251,8 @@ Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas espera
 ### Pendiente H14 — tabla de la parada local (todo lo de entregas quedó HECHO en la nube, ver arriba; sigue abierto solo lo de identidad)
 | ID | Qué falta |
 |---|---|
+| H19 · DECISION_REQUIRED: orden RETENIDA por cuenta no apta (R10-18) o por monto distinto, con pago informado, no tiene camino de operador a ACREDITADA ni a cierre (la incidencia CRITICA queda abierta para siempre) | DECISION_REQUIRED | Pablo / negocio: qué hace una persona con plata pagada a una cuenta que dejó de ser apta o por otro monto; no se inventa el flujo |
+| R10-38 (Baja): `intento_desembolso` sin trigger de transiciones (`svc_entregas` conserva UPDATE) | TODO | fuera del lote de H19; esquema |
 | H14.S3.M1 | Tabla `entregas.verificacion_cuenta_destino` (append-only; `cuenta_destino_id`, `verificada_por`, decisión, motivo, `jti` UQ, `clave_idempotencia` UQ) en `docs/entidades/04_entregas_fondo.puml` + `APPEND_ONLY` de `modelo.py` + narrativa en `04_entregas_fondo.md`; R-DES-08 en `docs/Restricciones.md` (trigger: el verificador no es el titular) → `generar_ddl.py` ×2 |
 | H14.S3.M2 | Prueba unitaria de la atadura sin monto (`EvidenciaDeStepUpJwt`) |
 | H14.S3.M3 | `CU18VerificarPorOperador`: operador `BACKOFFICE`, titular ≠ operador, `Idempotency-Key`, step-up `VERIFICAR_CUENTA_DESTINO` (recurso = cuenta, sin monto), PENDIENTE→VERIFICADA con `verificacion_ref` = id del registro y `bloqueada_hasta = ahora + aportaya.cuentas.enfriamiento` (91.3.3), fila en `comun.bitacora_evento` (patrón `aportes/.../AuditoriaRepositorio.java`), evento outbox; pruebas 3 niveles + authz negativa |
@@ -245,6 +262,11 @@ Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas espera
 | Identidad (EJEC-13) | Firmar `VERIFICAR_CUENTA_DESTINO` → `aportaya-entregas` SIN monto ni moneda (hoy `AtaduraDeEvidencia` exige monto para esa audiencia). Sin esto nadie verifica cuentas (falla cerrado) |
 
 ### Decisiones y ambigüedades H14 (a confirmar con Pablo)
+- A25 · R10-40: el pago confirmado durante `ANULACION_PENDIENTE` gana sobre la anulación (la plata salió: nunca dos pagos);
+  si después el proveedor confirma la cancelación, no se mueve nada y se abre `BENEFICIARIO_NO_RECIBIO` CRITICA (tipo existente
+  del catálogo; no hay uno de «contradicción») · REV-10 / Pablo.
+- A26 · H19: pago informado sobre RECHAZADA → `ENTREGA_DUPLICADA` CRITICA, sin acreditar (la entrega ya se liberó) · REV-10 / Pablo.
+- A27 · R10-43: AP-CU28-22 es un 409 nuevo (contrato 2.11.0, compatible); se evalúa antes del step-up para no gastar la evidencia.
 - Permiso del verificador: se reusa `VERIFICACION_RESOLVER` (no existe uno de cuentas destino; no se inventa catálogo ni reparto por rol).
 - Desenlace desconocido = `TIMEOUT` y `GATEWAY_TIMEOUT` (sin contrato del proveedor, P-14).
 - VERIFICAR_CUENTA_DESTINO sin convivencia: es una operación nueva, sin clientes viejos.
@@ -260,6 +282,12 @@ Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas espera
   la pantalla del backoffice.
 
 ### No cubierto
+- H19: proveedor DOBLE (P-14) para pago y cancelación; núcleo no consumió `desembolso_acreditado` (mayor = `MayorDeDoble`).
+- H19: migración en caliente de órdenes que ya estén `RETENIDA` con pago informado por el camino viejo de R10-40 (quedaron sin
+  salida antes de este cambio): no hay script de reparación; esas órdenes siguen el camino de la DECISION_REQUIRED.
+- H19: la humo de `sql/50_verificacion` no es re-ejecutable sobre la misma base (27 FALLA por `duplicate key` en la 2.ª corrida,
+  idéntico en nice-mayer sola: `evidencia/h19-esquema.txt`); preexistente, fuera del lote.
+- H19: UI (portal/backoffice) que muestre AP-CU28-22 y la incidencia `BENEFICIARIO_NO_RECIBIO`: no corrida.
 - H18: confirmación del proveedor solo contra el doble (P-14: no hay webhook ni contrato real); núcleo no se levantó para consumir
   el `desembolso_acreditado` del pago tardío (asiento verificado contra `MayorDeDoble`). Pago confirmado sobre `ANULACION_PENDIENTE`:
   sin cambios (anota el pago y abre CRITICA, como en R10-23); si el proveedor después rechaza la cancelación la orden vuelve a
@@ -282,6 +310,11 @@ eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda c
 
 | ID | Qué se logró (observable) | Comando | Resultado |
 |---|---|---|---|
+| H19.S1.M1–M4 | **R10-40**: pago confirmado durante `ANULACION_PENDIENTE` → ACREDITADA una vez (asiento que cuadra, anulación sin efecto); repetida, concurrente, otra referencia, cancelación confirmada después (409 AP-CU28-16 + CRITICA), monto distinto y cuenta no apta → RETENIDA; RECHAZADA + pago anotado | `integrationTest --tests '*CU28*'` | PASS · `evidencia/h19-r40-rojo.txt` (10/11 rojos antes) · `evidencia/h19-r40-verde.txt` (98/0; 13/13) |
+| H19.S2.M1–M2 | **R10-42** recupero resuelto al acreditar y sin «recupero» con cuenta apta; **R10-43** emitir frenado con 409 AP-CU28-22 mientras haya pago sin conciliar | ídem | PASS · `evidencia/h19-r40-verde.txt` |
+| H19.S2.M3 | Contrato entregas 2.11.0, 13 criterios CU-28, Postman regenerado | `bash evidencia/ci_pasos.sh` | PASS 15/15 · `evidencia/h19-ci-pasos.txt` |
+| H19.S3.M1 | **R10-41**: merge `--no-ff` de nice-mayer `f1c206a5`; humo 61 = 57 + 4; metadata regenerada; ciclo-central = nice-mayer | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | PASS rc=0 · `evidencia/h19-merge.txt` |
+| H19.S3.M2 | Regresión entregas + núcleo, `ci_pasos`, esquema ×2 | gradle `--rerun-tasks` + ci_pasos + aplicar ×2 | PASS · `evidencia/h19-regresion.txt` · `evidencia/h19-esquema.txt` |
 | H18.S1.M1–M3 | **R10-37**: la RETENIDA por desenlace con pago confirmado sobre cuenta apta queda ACREDITADA con 1 evento y asiento que cuadra; repetida no duplica; monto/referencia distinta → incidencia CRITICA sin mover plata | `./gradlew :servicios:entregas:integrationTest --tests '*CU28*'` | PASS 87/0 · `evidencia/h18-r37-rojo.txt`, `evidencia/h18-r37-verde.txt` |
 | H18.S2.M1 | Contrato entregas 2.10.0 (`montoAcreditado`), Postman y catálogos regenerados, criterios CU-28 | `bash evidencia/ci_pasos.sh` | PASS 15/15 · `evidencia/h18-ci-pasos.txt` |
 | H18.S3.M1 | Regresión entregas + núcleo y esquema ×2 | gradle `--rerun-tasks` + `generar_ddl`/`aplicar.sql` ×2 | PASS entregas 62/102/199/4/2; núcleo 0 fallas salvo `testBarrido` preexistente (CU-14) · `evidencia/h18-regresion.txt`, `evidencia/h18-esquema.txt` |
@@ -416,7 +449,7 @@ eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda c
 
 ## Evidencia
 
-Índice de `evidencia/` (lote 3: `h7-r1001-rojo.txt` · `h7-r1001-verde.txt` · `h7-r1002-rojo.txt` · `h7-r1002-verde.txt` ·
+Índice de `evidencia/` (H19: `h19-r40-rojo.txt` · `h19-r40-verde.txt` · `h19-ci-pasos.txt` · `h19-merge.txt` · `h19-regresion.txt` · `h19-esquema.txt`; lote 3: `h7-r1001-rojo.txt` · `h7-r1001-verde.txt` · `h7-r1002-rojo.txt` · `h7-r1002-verde.txt` ·
 `h7-r1003-rojo.txt` · `h7-r1003-r1004-entregas-verde.txt` · `h7-r1003-nucleo-rojo.txt` · `h7-nucleo-verde.txt` ·
 `h7-r1005.txt` · `h7-r1006.txt` · `h7-r1011.txt` · `h7-artefactos.txt` · `h7-esquema.txt` · `h7-dinero-91-6.txt` ·
 `h7-ci-pasos.txt` · `h7-regresion.txt`; lote 4: `h8-r1014-base-con-historia.txt` · `h8-r1017.txt` · `h8-artefactos.txt` ·
@@ -548,6 +581,14 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
 - Prueba de contrato productor de `aportes` para el 422 `AP-CU21-05` (no es mi servicio).
 
 ## Desvíos del plan
+- H19 (D-H19-1): `CU28AnulacionProveedorTest` l.159 afirmaba el `ANULACION_PENDIENTE` colgado tras un pago sobre cuenta no apta;
+  `TEST_BUG` por cambio de requisito declarado (R10-40): pasa a `RETENIDA`, el resto del test intacto.
+- H19 (D-H19-2): `git pull --rebase` con el merge local intentó linealizar los commits de nice-mayer; abortado al instante
+  (HEAD intacto). Desde ahí `git fetch` + verificación de fast-forward antes de cada push. Ningún force, ningún rebase aplicado.
+- H19 (D-H19-3): barrido de 300 líneas → `PagoSobreOrdenCerrada`, `ContradiccionDelProveedor` y `EscenarioDePagoTardio`; la
+  prueba quedó en dos clases. Sin cambio de comportamiento (re-corrida completa verde).
+- H19: el checkout principal tenía `gradlew.bat` renormalizado por EOL (impide cambiar de rama); no se forzó: quedó en el
+  `git stash` «eol-gradlew-normalizacion» del checkout principal y se trabajó en un worktree.
 - H18: además de lo planificado se agregaron 5 escenarios Gherkin a `docs/CasosDeUso/CU-28 ….md` (exigido por
   `verificar_criterios.py`) y se commitearon los generados del contrato (Postman, `catalogo-operaciones.json` y su espejo
   `apps/backoffice/.../operaciones.json`), todos salida de su generador. La evidencia del rojo se sacó con el plan ya escrito.
@@ -605,6 +646,10 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
   heredadas de núcleo aprobaban como participante (TEST_BUG); ahora operadores (`BaseDeBilletera.operadorDe`).
 
 ## Riesgos residuales y deuda
+- R10-40 · la orden acreditada desde `ANULACION_PENDIENTE` pierde quién pidió la anulación (`anulada_*` a NULL, lo exige el
+  CHECK); queda en el texto de resolución de la incidencia de desenlace y en la bitácora del servicio, no en columnas.
+- R10-43 · el freno AP-CU28-22 depende de que la incidencia siga abierta: una persona que la resuelva sin conciliar destraba
+  la emisión (es la decisión humana que se pide, pero no hay doble control sobre esa resolución).
 - R10-37 · la «retenida por desenlace» se reconoce por su incidencia `DESEMBOLSO_RECHAZADO` con `evidencias @> [{ordenId}]`
   (no hay columna de motivo): si alguien borrara esa incidencia la orden ya no se concilia sola (falla cerrado: sigue RETENIDA).
 - R10-38 (Baja) sigue abierto: `intento_desembolso` sin trigger de transiciones; no entró en este lote.
@@ -677,6 +722,8 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
 
 ## Recursos
 
+- H19 (2026-12-03): `dockerd`, contenedor `ejec10-pg` (bases `pasanaku`, `limpia`, `nm`) y daemon de Gradle levantados por esta
+  sesión en el worktree `/home/user/wt-ejec10`; se bajan al cerrar.
 - H17 (2026-12-03): `dockerd`, contenedor `ejec10-pg` (127.0.0.1:5433) y daemon de Gradle levantados por esta sesión; se
   bajan al cerrar (`./gradlew --stop`, `docker rm -f ejec10-pg`, `dockerd` detenido).
 - Al cerrar: contenedor `pg-ejec10` (Postgres para jOOQ) y `dockerd` levantados por esta sesión → se bajan antes de
