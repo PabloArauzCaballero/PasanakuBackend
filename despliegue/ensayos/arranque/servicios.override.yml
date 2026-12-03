@@ -8,14 +8,26 @@
 #     host de TEST (23 GB) no se aplica nada de esto. -Xmx explicito gana a MaxRAMPercentage.
 #   · las redes apuntan a las del ensayo (aportaya-d3-*), creadas por infra.yml.
 #   · el gateway publica su puerto en loopback para el humo y para quien pruebe desde afuera.
+#     Es Kong (ADR-059), no una JVM: no lleva JAVA_TOOL_OPTIONS y conserva el limite de memoria
+#     del compose desplegado.
 #
 # NO toca variables de entorno de los servicios, healthchecks, depends_on, read_only ni tmpfs:
 # eso es exactamente lo que se quiere probar.
 # `scripts/generar_compose.py` no genera este archivo; arranque_completo.sh comprueba que cubra
 # TODOS los servicios del compose desplegado y falla si aparece uno nuevo sin cubrir.
 
+# El compose desplegado declara la memoria dos veces (mem_limit y deploy.resources.limits.memory);
+# compose rechaza valores distintos entre ambas, asi que el ensayo pisa las dos juntas.
 x-jvm: &jvm
   JAVA_TOOL_OPTIONS: "-Xmx${D3_XMX:-144m} -Xss512k -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=48m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:CICompilerCount=1"
+
+x-limite: &limite
+  mem_limit: ${D3_MEM:-320m}
+  deploy:
+    resources:
+      limits:
+        memory: ${D3_MEM:-320m}
+  environment: *jvm
 
 networks:
   interna:
@@ -27,54 +39,41 @@ networks:
 
 services:
   gateway:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
     ports:
       - "127.0.0.1:${D3_PUERTO_GATEWAY:-18080}:8080"
   aportes:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   auditoria:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   cumplimiento:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   entregas:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   erp:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   garantia:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   grupos:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   identidad:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   inversiones:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   notificaciones:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   nucleo-financiero:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   organizador:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   publicidad:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   tarifas:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   transparencia:
-    mem_limit: ${D3_MEM:-320m}
-    environment: *jvm
+    <<: *limite
   esquema:
     mem_limit: 128m
+    deploy:
+      resources:
+        limits:
+          memory: 128m
