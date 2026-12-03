@@ -1,4 +1,4 @@
-> **AVANCE: 10 / 10 — 100,0 %.** Merge `--no-ff` de nice-mayer en ejec11 hecho y empujado sin force; 7 conflictos resueltos con ambos comportamientos y tests que lo prueban; regresión grupos+transparencia 0 fallos; `ci_pasos.sh` 15/15 FALLOS: ninguno; `yarn test:front --concurrency=1` 14/14; esquema ×2 sin deriva; `git merge-tree` nice-mayer ← ejec11 **limpio**. Peldaño TESTED (ver «No cubierto»).
+> **AVANCE: 10 / 11 — 90,9 %.** Primer merge de nice-mayer (d89dcaed1) cerrado y verificado. nice-mayer avanzó durante la sesión (a56851459, trae EJEC-8 / integración 20-21) y el merge-tree volvió a dar 3 conflictos: segundo merge `--no-ff` hecho y empujado (940cdf695), `ci_pasos.sh` 15/15 FALLOS: ninguno, merge-tree contra a56851459 **limpio**; regresión de grupos+transparencia sobre este segundo merge EN CURSO (H1.S4.M1).
 
 # Reporte — EJEC-11 relevo f · merge de nice-mayer en ejec11
 
@@ -72,7 +72,11 @@ Interacción comprobada: `ConsultarCalificacionesParaOrden` (ejec11) lee el punt
 | H1.S3.M5 | nice-mayer ← ejec11 limpio + push | `git merge-tree --write-tree --name-only origin/claude/nice-mayer-29szbv HEAD` | rc 0, ningún archivo en conflicto (nice-mayer `d89dcaed1` es ancestro de HEAD: el merge sería fast-forward) · pushes sin force |
 
 ## A medias
-Ninguna.
+### H1.S4.M1 — segundo merge (nice-mayer a56851459)
+- Qué anda: 3 conflictos resueltos — `grupos.yaml` `info.version` **2.0.0** (ejec11 R11-04, incompatible) en vez de 1.1.0 (EJEC-8, aditivo: B-58 `grupoNombre`/`periodoNumero`, que quedan en el contrato); `scripts/metadata_enriquecida.json` (3967) y `catalogo-datos.json` regenerados con `generar_semillas.py` y `catalogo_de_datos.py --escribir`; además se regeneraron DDL, catálogo de operaciones y Postman con sus generadores. `ci_pasos.sh` 15/15 FALLOS: ninguno (`evidencia/ci-pasos-2.txt`). `git merge-tree` nice-mayer a56851459 ← HEAD: rc 0, sin conflictos.
+- Qué no anda: nada observado todavía.
+- Qué falta exactamente: resultado de la regresión grupos+transparencia sobre 940cdf695 (`/tmp/claude-0/regresion4.log`); esquema ×2 + deriva y `test:front` sobre el segundo merge no se re-corrieron (las verificaciones de las filas de Completado son del primer merge, 989bc4136).
+- Dónde quedó: rama `claude/mvp-ejec11-orden-por-calificacion` @ 940cdf695 (+ este reporte), compila según `ci_pasos`.
 
 ## Pendiente
 Ninguna.

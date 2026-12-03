@@ -12,7 +12,7 @@
 ## H1 — Merge limpio y ambos comportamientos vivos
 **CA:** Dado el merge, cuando se corre la regresión y la CI local, entonces todo en verde y nice-mayer ← ejec11 no tiene conflictos.
 **DoD:** salidas pegadas en `evidencia/`.
-**Estado:** HECHO
+**Estado:** EN CURSO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -26,6 +26,7 @@
 | H1.S3.M3 | `yarn test:front --concurrency=1` | todas las tareas verdes | salida | HECHO |
 | H1.S3.M4 | Esquema ×2 sin deriva | rc 0 ×2, DERIVA: ninguna | `aplicar.sql` ×2 + `h10-deriva.py` | HECHO |
 | H1.S3.M5 | Merge-tree inverso limpio + push sin force | sin conflictos; push ok | `git merge-tree` + `git push` | HECHO |
+| H1.S4.M1 | Segundo merge de nice-mayer (a56851459, avanzó durante la sesión) | 0 conflictos en merge-tree; regresión y ci verdes | `ci_pasos.sh` + regresión gradle + `git merge-tree` | EN CURSO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
