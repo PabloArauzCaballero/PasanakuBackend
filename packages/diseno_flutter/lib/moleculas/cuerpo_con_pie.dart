@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/texto_grande.dart';
+
 /// El cuerpo desplazable de una pantalla con su pie de acción ([BarraDeAccion]).
 ///
 /// Con el texto en su tamaño habitual, el pie queda fijo abajo (la acción siempre en
@@ -25,11 +27,10 @@ class CuerpoConPie extends StatelessWidget {
   final Widget pie;
 
   /// A partir de esta escala de texto el pie entra al desplazamiento.
-  static const double escalaDePieDesplazable = 1.3;
+  static const double escalaDePieDesplazable = escalaDeTextoGrande;
 
   /// Si con este contexto el pie va dentro del desplazamiento.
-  static bool pieDesplazable(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(1) > escalaDePieDesplazable;
+  static bool pieDesplazable(BuildContext context) => esTextoGrande(context);
 
   @override
   Widget build(BuildContext context) {
