@@ -4,6 +4,7 @@ import bo.aportaya.aportes.dominio.RecargoDeMora;
 import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
+import bo.aportaya.aportes.infraestructura.RecaudoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -45,6 +46,7 @@ public class CU21CobrarAporte {
     private final PagoRepositorio pagos;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final AvisoDePeriodoRecaudado periodoRecaudado;
 
     public CU21CobrarAporte(
             Datos datos, ObligacionRepositorio obligaciones, PagoRepositorio pagos, Outbox outbox, Reloj reloj) {
@@ -53,6 +55,7 @@ public class CU21CobrarAporte {
         this.pagos = pagos;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.periodoRecaudado = new AvisoDePeriodoRecaudado(new RecaudoRepositorio(), outbox);
     }
 
     @Transactional
@@ -100,6 +103,9 @@ public class CU21CobrarAporte {
                         "El monto no coincide: falta " + obligacion.saldo().pendiente() + ".");
             }
 
+            // EJEC-20 · candado del periodo y faltante ANTES del pago, para avisar solo en la transicion.
+            boolean periodoYaCompleto = periodoRecaudado.antes(dsl, obligacion);
+
             UUID pagoId = pagos.registrar(
                     dsl,
                     obligacion.id(),
@@ -132,6 +138,12 @@ public class CU21CobrarAporte {
 
             // El movimiento de dinero lo hace nucleo-financiero, no este servicio.
             outbox.emitir(dsl, AvisoDeAporteCobrado.de(pagoId, obligacion, entrada, estadoNuevo, ctx));
+            periodoRecaudado.siSeCompleto(
+                    dsl,
+                    periodoYaCompleto,
+                    obligacion,
+                    UUID.fromString(ctx.traza().id()),
+                    ahora);
 
             // Regla 90.2.1: solo identificadores; el importe es atribuible a una persona.
             BITACORA.info(
