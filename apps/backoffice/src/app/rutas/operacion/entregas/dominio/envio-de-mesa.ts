@@ -28,7 +28,7 @@ const CAMPO_DE: Readonly<Record<string, string>> = {
   'AP-CU04-04': 'codigo',
   'AP-CU04-06': 'codigo',
   'AP-CU04-08': 'codigo',
-  'AP-CU04-12': 'codigo',
+  // AP-CU04-12 (B3 de REV-15) NO va al código: la culpa es de los datos atados (acto, entrega, neto), no del código.
 }
 
 /** El texto que ve la persona para un rechazo: el del catálogo de entregas, o el genérico del estado HTTP ya traducido. */

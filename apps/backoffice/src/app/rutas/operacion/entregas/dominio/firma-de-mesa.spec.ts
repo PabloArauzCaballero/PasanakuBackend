@@ -120,5 +120,20 @@ describe('Mesa de entrega · firma atada [contra doble de entregas 2.5 e identid
       expect(envio.estado()).toBe('rechazado')
       expect(envio.aviso()).toBe('aviso-local')
     })
+
+    it('B3 de REV-15: AP-CU04-12 (atadura distinta) va como aviso de la tarjeta, no al campo del código, y pide releer', () => {
+      const firma = enContexto(() => new FirmaAtada())
+      firma.codigo.set(CODIGO)
+      const envio = new EnvioDeMesa<unknown>()
+      let relecturas = 0
+      envio.enviarFirmado(firma, ataduraDeEntrega(vista() as VistaDeEntregaParaFirmar, 'AUTORIZAR_ENTREGA'), () => throwError(() => ({ estado: 422, codigo: 'AP-CU04-12', mensaje: 'CRUDO' })), 'local', () => relecturas++)
+      firmarEntrega(http, 'AUTORIZAR_ENTREGA')
+      expect(envio.estado()).toBe('rechazado')
+      expect(envio.aviso()).toContain('no coincide con los datos de esta entrega')
+      expect(envio.erroresDelServidor()['codigo']).toBeUndefined()
+      expect(firma.error()).toBe('')
+      expect(firma.codigo()).toBe('')
+      expect(relecturas).toBe(1)
+    })
   })
 })
