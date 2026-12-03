@@ -21,3 +21,18 @@
 | H1.S1.M4 | Front: `yarn lint` y `yarn test:front` | exit 0 | salida | HECHO (`evidencia/M4-*.txt`) |
 | H1.S1.M5 | Regresión aportes `--rerun-tasks`, `testBarrido`, `ci_pasos.sh` 15/15 | verdes | salida | HECHO (`evidencia/M5-*.txt`) |
 | H1.S1.M6 | INFORME.md + push | primera línea VEREDICTO | `head -1` | HECHO (INFORME.md) |
+
+## H2 — Segunda pasada (EJEC-18c @ `a8853ec4b`, cierre de R18-01)
+**CA:** Dado `a8853ec4b`, cuando se ejercita el backoffice sin simulador (404) y con simulador (200), el backend fuera de TEST y la regresión pedida, entonces cada afirmación del INFORME tiene salida propia. **DoD:** INFORME.md con la segunda pasada arriba y primera línea VEREDICTO. **Estado:** EN CURSO
+Ejecución en un worktree desacoplado de `a8853ec4b` (`/home/user/rev18b`); la rama revisada no se modifica (sin commits ni push ahí). Los tests propios de la revisora se copian allí solo para correrlos.
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Diff 5c6bf52c4..a8853ec4b: alcance (solo backoffice) y fuente de verdad del entorno | sin flag paralelo; backend sin cambios | `git diff --stat` | TODO |
+| H2.S1.M2 | Backend fuera de TEST: rutas 404 y arranque production/staging rechazado | 404 / no arranca | `gradlew :servicios:aportes:webTest --tests '*Produccion*'` + `integrationTest --tests '*Rev18*'` | TODO |
+| H2.S1.M3 | Specs del front (enlace, ruta, pantalla) + ataques propios del front | verdes; ataques documentados | `yarn workspace backoffice vitest run ...` | TODO |
+| H2.S1.M4 | Prueba visual 360/768/1280 × claro/oscuro, capturas MIRADAS | sin defectos visibles | Playwright `visual-pagos-simulados` | TODO |
+| H2.S1.M5 | TEST de punta a punta contra backend real (aportes perfil local + backoffice) | enlace aparece; acredita una vez | sonda HTTP + spec/IT | TODO |
+| H2.S1.M6 | `yarn lint`, `yarn test:front` | exit 0 | salida | TODO |
+| H2.S1.M7 | Regresión aportes `--rerun-tasks`; `ci_pasos.sh` 15/15 | verdes | salida | TODO |
+| H2.S1.M8 | INFORME.md (segunda pasada arriba) + REPORTE + push | primera línea VEREDICTO | `head -1` | TODO |
