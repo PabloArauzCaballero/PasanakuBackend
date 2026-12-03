@@ -188,32 +188,8 @@ public class CU28AnularOrden {
             if (!PENDIENTE.equals(orden.estado())) {
                 if ("ACREDITADA".equals(orden.estado())
                         || retenciones.pagoInformado(dsl, ordenId).isPresent()) {
-                    // R10-40: el pago se confirmo mientras se le preguntaba al proveedor (la orden se acredito, o quedo
-                    // RETENIDA con el pago anotado). No hay anulacion posible. Si ademas el proveedor dice que SI
-                    // cancelo,
-                    // se contradice: incidencia CRITICA (una por referencia de cancelacion), nada se mueve.
-                    if (respuesta.resultado() == Resultado.CONFIRMADA
-                            && respuesta.referencia() != null
-                            && !retenciones.hayIncidenciaDeReferencia(
-                                    dsl,
-                                    ordenId,
-                                    RetencionDeOrdenRepositorio.TIPO_CONTRADICCION,
-                                    respuesta.referencia())) {
-                        retenciones.abrirIncidencia(
-                                dsl,
-                                orden.entregaId(),
-                                ordenId,
-                                respuesta.referencia(),
-                                RetencionDeOrdenRepositorio.TIPO_CONTRADICCION,
-                                "CRITICA",
-                                "R10-40: el proveedor confirmo la cancelacion de la orden " + ordenId + " despues de"
-                                        + " confirmar su pago (orden " + orden.estado()
-                                        + "): conciliar con el proveedor"
-                                        + " si el beneficiario recibio la plata.",
-                                slaHoras,
-                                ahora);
-                        BITACORA.warn("CU-28 · R10-40 el proveedor se contradice: orden={}", ordenId);
-                    }
+                    // R10-40: el pago se confirmo mientras se le preguntaba al proveedor: no hay anulacion posible.
+                    ContradiccionDelProveedor.anotar(dsl, retenciones, orden, respuesta, slaHoras, ahora);
                     return new Cierre(null, pagoInformado());
                 }
                 // Otro pedido la resolvio mientras se le preguntaba al proveedor.
