@@ -635,11 +635,11 @@ incluida la que hace negativo `h1 ^ h2` (con signo en JS) y los límites 0 y 2^3
 regresión entregas + núcleo + auditoría `--rerun-tasks`; `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` limpio.
 **Alcance:** IN `packages/simulado/src/muestra.ts`, su prueba nueva, ejemplos regenerados del simulado, docs de este trabajo.
 OUT: el resto del simulado y EJEC-18 (`claude/mvp-ejec18-pasarela-simulada` agrega 4 ejemplos `aportes/*Simulado*.json`, no toca `muestra.ts`).
-**Estado:** EN CURSO
+**Estado:** HECHO — 4/4 microtareas HECHO con salida pegada; gates de la integración 25 re-ejecutados en verde sobre el árbol unido.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H20.S1.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` (`53d7c5f6b`); 6 conflictos como la integradora (humo 62, metadata regenerada, cifras 205/366/116/57) | merge commit sin marcadores | `python3 scripts/verificar_boveda.py` → TODO OK | HECHO (merge `b19d7d8d0`; `verificar_boveda.py`: «116 casos de uso · 366 tablas · 341 entidades · 205 restricciones · 57 ADR · TODO OK»; `evidencia/h20-merge.txt`) |
+| H20.S1.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` (`53d7c5f6b`); 6 conflictos como la integradora (humo 62, metadata regenerada, cifras 205/366/116/57) | merge commit sin marcadores | `python3 scripts/verificar_boveda.py` → TODO OK | HECHO (merge `b19d7d8d0`; `verificar_boveda.py`: rc=0, 116 CU · 366 tablas · 205 restricciones · 57 ADR (salida literal en `evidencia/h20-merge.txt`)) |
 | H20.S1.M2 | Test `uuid-de.spec.ts` en tres niveles (semilla normal; semilla con XOR negativo; hash 0 y 2^32-1) ROJO con el código viejo | rojo en XOR negativo | `yarn workspace @aportaya/simulado vitest run pruebas/uuid-de.spec.ts` | HECHO (`evidencia/h20-uuid-rojo.txt`: 5 failed / 4 passed — p. ej. `7c9b9f12-8368-4ba8-80-c-0b4600040aba`, XOR 0x80000000 → `8800`) |
 | H20.S1.M3 | Fix `uuidDe`: `>>> 0` sin signo y relleno a 8; regenerar ejemplos afectados | spec verde | ídem + `ejemplos` | HECHO (`evidencia/h20-uuid-verde.txt`: 9/9; simulado 437/437; `fondeadaPor` = `93473614-6c08-4774-8f4f-9160ff4fdd88`) |
-| H20.S1.M4 | Gates: `yarn test:front` completo, `yarn lint`, `yarn typecheck`, `ci_pasos.sh` 15/15, regresión entregas+núcleo+auditoría `--rerun-tasks`, `merge-tree` limpio | todo exit 0 | comandos | TODO |
+| H20.S1.M4 | Gates: `yarn test:front` completo, `yarn lint`, `yarn typecheck`, `ci_pasos.sh` 15/15, regresión entregas+núcleo+auditoría `--rerun-tasks`, `merge-tree` limpio | todo exit 0 | comandos | HECHO (`evidencia/h20-test-front.txt` 14/14 tareas, simulado 442, movil 959; `h20-lint-typecheck.txt` 10/10 y 14/14; `h20-ci-pasos.txt` 15/15 «FALLOS: ninguno»; `h20-regresion.txt` 1405/0/0; `h20-esquema.txt` ×2 rc=0, humo 165/0 «62 selladas»; `h20-merge-tree.txt` rc=0) |
