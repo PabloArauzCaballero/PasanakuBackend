@@ -76,3 +76,129 @@ index d83aeb473..f2e3fd6cf 100644
  
    # ------------------------------------------------------------------ codigo --
    codigo:
+
+==================================================================================================
+# FALLO EN CI Y CORRECCIÓN (2026-12-03T05:06:42Z) — el área vuelve a verificarse (regla 30.4)
+# Run 47023527011 (PR #571, head 22eb9c5c8): job 'Detectar impacto del cambio' FAILED en 'Sin capturas nuevas'.
+# Clase: PRODUCT_BUG del guard (reproducido abajo, R1). En pull_request, actions/checkout hace checkout del merge
+# commit refs/pull/571/merge con la punta ACTUAL de dev; pull_request.base.sha quedó en da44e755c. El guard
+# comparaba da44e755c...HEAD(merge) y le atribuía al PR las capturas que dev (MVP, ejec4) sumó después.
+# Fix: el guard acepta <head>/HEAD_SHA y ci.yml pasa github.event.pull_request.head.sha || github.sha;
+# además --no-renames (salida determinista: con miles de borrados git saltea la detección de renombres y avisa).
+
+## R1. Reproducción del rojo de CI (run 47023527011): merge commit, base = pull_request.base.sha, sin HEAD_SHA (como antes del fix)
+$ git checkout refs/remotes/pull/571/merge ; BASE_SHA=da44e755c bash scripts/ci/sin_capturas.sh 2> err.txt ; head -1 err.txt
+exit=1
+sin_capturas: el cambio agrega 264 captura(s) o video(s) respecto de da44e755c820b4773456c4eb114ea45db50356ff:
+# padres del merge commit: d301ac748 22eb9c5c8 = punta ACTUAL de dev (d301ac748) + punta del PR (22eb9c5c8).
+# Causa: pull_request.base.sha (da44e755c) es anterior a d301ac748; dev sumó capturas (264 con --no-renames; 252 en el log de CI, que detectaba renombres) en el medio.
+
+## R2. Fix: misma base, HEAD_SHA = punta del PR (lo que pasa ahora ci.yml)
+$ BASE_SHA=da44e755c HEAD_SHA=22eb9c5c8 bash scripts/ci/sin_capturas.sh
+sin_capturas: OK — ninguna captura nueva respecto de da44e755c820b4773456c4eb114ea45db50356ff.
+exit=0
+
+## R3. Inválido con el fix: el PR SÍ agrega una captura, con dev adelantado y merge commit simulado
+# merge simulado 036ffbb76, padres f6abf2abf d301ac748
+$ BASE_SHA=da44e755c HEAD_SHA=<punta del PR con fixture> bash scripts/ci/sin_capturas.sh
+sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de da44e755c820b4773456c4eb114ea45db50356ff:
+  docs/trabajo/x/evidencia/nueva.png
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+y enlazalas desde el REPORTE.md (regla 40). Si es una golden de test, va bajo */goldens/.
+exit=1
+
+## R4. Inválido: HEAD_SHA inexistente
+$ HEAD_SHA=no-existe bash scripts/ci/sin_capturas.sh origin/dev
+sin_capturas: no existe 'no-existe' en este clon (¿checkout con fetch-depth: 0?).
+exit=2
+
+## Regresión de los casos originales con el script corregido
+$ bash scripts/ci/sin_capturas.sh <base>   # 1 sin cambios
+sin_capturas: OK — ninguna captura nueva respecto de 22eb9c5c8262856fb95ab31a795e786571102a9a.
+exit=0
+$ bash scripts/ci/sin_capturas.sh <base>   # 2 agrega evidencia/a.png
+sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de 22eb9c5c8262856fb95ab31a795e786571102a9a:
+  docs/trabajo/x/evidencia/a.png
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+y enlazalas desde el REPORTE.md (regla 40). Si es una golden de test, va bajo */goldens/.
+exit=1
+$ bash scripts/ci/sin_capturas.sh <base>   # 3 espacio/mayúsculas/video
+sin_capturas: el cambio agrega 2 captura(s) o video(s) respecto de 22eb9c5c8262856fb95ab31a795e786571102a9a:
+  apps/web/capturas/Catalogo Dark.PNG
+  docs/trabajo/y/demo.mp4
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+y enlazalas desde el REPORTE.md (regla 40). Si es una golden de test, va bajo */goldens/.
+exit=1
+/bin/bash: line 14: docs/trabajo/x/salida.txt: No such file or directory
+$ bash scripts/ci/sin_capturas.sh <base>   # 4 allowlist + texto
+sin_capturas: OK — ninguna captura nueva respecto de 22eb9c5c8262856fb95ab31a795e786571102a9a.
+exit=0
+$ bash scripts/ci/sin_capturas.sh <base>   # 5 modifica existente
+sin_capturas: OK — ninguna captura nueva respecto de 22eb9c5c8262856fb95ab31a795e786571102a9a.
+exit=0
+$ bash scripts/ci/sin_capturas.sh no-existe   # 6
+sin_capturas: no existe 'no-existe' en este clon (¿checkout con fetch-depth: 0?).
+exit=2
+
+$ git diff -- scripts/ci/sin_capturas.sh .github/workflows/ci.yml
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 7d4dc530b..a38d48f5e 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -81,6 +81,8 @@ jobs:
+       - name: Sin capturas nuevas en el repo
+         env:
+           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
++          # La punta del PR, no el merge commit: ver el encabezado del script.
++          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+         run: bash scripts/ci/sin_capturas.sh
+ 
+   # ------------------------------------------------------------------ codigo --
+diff --git a/scripts/ci/sin_capturas.sh b/scripts/ci/sin_capturas.sh
+index a5fbb9eea..de8414e2f 100755
+--- a/scripts/ci/sin_capturas.sh
++++ b/scripts/ci/sin_capturas.sh
+@@ -1,13 +1,17 @@
+ #!/usr/bin/env bash
+ # GUARD: el repo no versiona capturas ni videos de evidencia (trabajo 2026-12-02-kong-capturas-microservicios, H1.S1.M4).
+ #
+-#   bash scripts/ci/sin_capturas.sh [<base>]
++#   bash scripts/ci/sin_capturas.sh [<base>] [<head>]
+ #
+ # Falla si el cambio AGREGA (respecto de <base>) una imagen o un video fuera de la allowlist. Las capturas
+ # preexistentes no lo hacen fallar (acuerdo con la sesión del MVP): solo cuenta `git diff --diff-filter=A`.
+ # Las capturas van como artifact de CI o adjunto del PR, y el REPORTE.md las enlaza (regla 40).
+ #
+-# <base>: argumento, o $BASE_SHA, o origin/dev. Se compara contra el merge-base (<base>...HEAD).
++# <base>: argumento, o $BASE_SHA, o origin/dev. <head>: argumento, o $HEAD_SHA, o HEAD.
++# Se compara contra el merge-base (<base>...<head>). En un pull_request, CI hace checkout del merge
++# commit con la punta ACTUAL de la base, y pull_request.base.sha puede ser más viejo: comparar contra ese
++# HEAD le atribuiría al PR las capturas que la base sumó después. Por eso CI pasa la punta del PR como <head>.
++# --no-renames: un archivo movido cuenta como agregado (determinista con miles de borrados).
+ # Allowlist POR PATRÓN, no por archivo: goldens de test, íconos y assets de las apps.
+ # Salida: 0 = sin capturas nuevas · 1 = hay capturas nuevas (las lista) · 2 = no se pudo resolver la base.
+ set -euo pipefail
+@@ -16,15 +20,18 @@ EXTENSIONES='\.(png|jpe?g|webp|gif|webm|mp4)$'
+ ALLOWLIST='(^|/)goldens/|AppIcon[^/]*\.appiconset/|(^|/)mipmap-[^/]+/|LaunchImage[^/]*\.imageset/|(^|/)web/icons/|(^|/)web/favicon[^/]*$|^landing/assets/'
+ 
+ BASE="${1:-${BASE_SHA:-}}"
++CABEZA="${2:-${HEAD_SHA:-HEAD}}"
+ if [ -z "$BASE" ] || [ -z "${BASE//0/}" ]; then
+   BASE="origin/dev"
+ fi
+-if ! git rev-parse --verify --quiet "${BASE}^{commit}" >/dev/null; then
+-  echo "sin_capturas: no existe la base '${BASE}' en este clon (¿checkout con fetch-depth: 0?)." >&2
+-  exit 2
+-fi
++for REF in "$BASE" "$CABEZA"; do
++  if ! git rev-parse --verify --quiet "${REF}^{commit}" >/dev/null; then
++    echo "sin_capturas: no existe '${REF}' en este clon (¿checkout con fetch-depth: 0?)." >&2
++    exit 2
++  fi
++done
+ 
+-NUEVAS="$(git diff --name-only --diff-filter=A -z "${BASE}...HEAD" \
++NUEVAS="$(git diff --no-renames --name-only --diff-filter=A -z "${BASE}...${CABEZA}" \
+   | tr '\0' '\n' \
+   | grep -iE "$EXTENSIONES" \
+   | grep -vE "$ALLOWLIST" || true)"

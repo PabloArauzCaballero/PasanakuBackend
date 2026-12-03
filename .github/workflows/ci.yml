@@ -81,6 +81,8 @@ jobs:
       - name: Sin capturas nuevas en el repo
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          # La punta del PR, no el merge commit: ver el encabezado del script.
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: bash scripts/ci/sin_capturas.sh
 
   # ------------------------------------------------------------------ codigo --
