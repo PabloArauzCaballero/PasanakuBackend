@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/texto_grande.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
@@ -13,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../pasanaku/abrir_mi_grupo.dart';
+import '../pasanaku/aporte/dominio/situacion_del_aporte.dart';
+import '../pasanaku/dominio/estado_de_mora.dart';
 import '../pasanaku/dominio/mis_grupos.dart';
 import '../pasanaku/textos.dart';
 import 'textos.dart';
@@ -20,6 +23,10 @@ import 'textos.dart';
 /// «Tus pasanakus» en el inicio (2026-10-21): no repite la pestaña Grupos, resume
 /// lo que pide atención. Un aviso por grupo que pide algo (tocarlo abre el grupo);
 /// si nada pide nada, una línea «todo al día»; sin grupos, cómo entrar a uno.
+///
+/// R3-13: la cuota por pagar y la deuda salen del estado de aporte de cada grupo con la
+/// MISMA prioridad que «mi aporte» (deuda > cuota por pagar > al día). Si falta ese dato de
+/// algún grupo, la línea no dice «al día».
 class ResumenDePasanakus extends ConsumerWidget {
   const ResumenDePasanakus({super.key});
 
@@ -53,34 +60,65 @@ class _Resumen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Tokens.of(context);
     if (grupos.isEmpty) return const _SinGrupos();
-    final conAviso = [
-      for (final g in grupos)
-        if (avisoDe(g.estado) != null) g,
-    ];
-    if (conAviso.isEmpty) {
+    final avisos = <({GrupoMio grupo, String aviso, Tono tono})>[];
+    var sinDato = false;
+    for (final g in grupos) {
+      final porEstado = avisoDe(g.estado);
+      if (porEstado != null) {
+        avisos.add((grupo: g, aviso: porEstado, tono: Tono.aviso));
+        continue;
+      }
+      final aporte = ref.watch(estadoDelParticipanteProvider(g.participanteId));
+      switch (aporte) {
+        case AsyncData(:final value):
+          final s = situacionDelAporte(value);
+          if (s != SituacionDelAporte.alDia) {
+            avisos.add((
+              grupo: g,
+              aviso: TextosDeSituacion.de(s),
+              tono: s == SituacionDelAporte.conDeuda ? Tono.aviso : Tono.info,
+            ));
+          }
+        default:
+          sinDato = true;
+      }
+    }
+    if (avisos.isEmpty) {
+      final resumen = Text(
+        sinDato
+            ? TextosBilletera.estasEnGrupos(grupos.length)
+            : TextosBilletera.todoAlDia(grupos.length),
+        style: Tipo.cuerpo.copyWith(color: t.text),
+      );
+      final verMisGrupos = Boton(
+        texto: TextosBilletera.verMisGrupos,
+        variante: BotonVariante.enlace,
+        onPressed: () => context.go('/pasanaku'),
+      );
       return Panel(
-        hijo: Row(
-          children: [
-            Expanded(
-              child: Text(
-                TextosBilletera.todoAlDia(grupos.length),
-                style: Tipo.cuerpo.copyWith(color: t.text),
+        // UX-M-14: con texto grande, el enlace al lado dejaba el resumen en una
+        // rendija y lo partía a mitad de palabra («Está / s en / 1 gr / upo»).
+        hijo: esTextoGrande(context)
+            ? SizedBox(
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [resumen, verMisGrupos],
+                ),
+              )
+            : Row(
+                children: [
+                  Expanded(child: resumen),
+                  verMisGrupos,
+                ],
               ),
-            ),
-            Boton(
-              texto: TextosBilletera.verMisGrupos,
-              variante: BotonVariante.enlace,
-              onPressed: () => context.go('/pasanaku'),
-            ),
-          ],
-        ),
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final g in conAviso) ...[
-          _Aviso(grupo: g),
+        for (final a in avisos) ...[
+          _Aviso(grupo: a.grupo, aviso: a.aviso, tono: a.tono),
           const SizedBox(height: Espacio.s2),
         ],
       ],
@@ -89,15 +127,16 @@ class _Resumen extends ConsumerWidget {
 }
 
 class _Aviso extends ConsumerWidget {
-  const _Aviso({required this.grupo});
+  const _Aviso({required this.grupo, required this.aviso, required this.tono});
 
   final GrupoMio grupo;
+  final String aviso;
+  final Tono tono;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Tokens.of(context);
     final nombre = grupo.nombre ?? TextosPasanaku.grupoSinNombre;
-    final aviso = avisoDe(grupo.estado)!;
     return Tarjeta(
       etiqueta: '$nombre, $aviso',
       onTap: () => abrirMiGrupo(context, ref, grupo, nombre: nombre),
@@ -114,7 +153,7 @@ class _Aviso extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: Espacio.s1),
-                ChipEstado(texto: aviso, tono: Tono.aviso),
+                ChipEstado(texto: aviso, tono: tono),
               ],
             ),
           ),

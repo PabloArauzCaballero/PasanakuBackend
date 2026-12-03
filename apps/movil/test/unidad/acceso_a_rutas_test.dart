@@ -17,10 +17,10 @@ void main() {
     '/pasanaku/grupos/demo/invitar',
     '/pasanaku/grupos/demo/retiro',
     '/pasanaku/sorteos/demo/verificar',
+    '/pasanaku/sorteos/demo/turno',
     '/pasanaku/grupos/demo/transparencia',
     '/pasanaku/mi-estado',
     '/pasanaku/mi-puntaje',
-    '/pasanaku/sorteos/demo/turno',
     '/pasanaku/obligaciones/demo/aportar',
     '/pasanaku/reclamos/nuevo',
     '/pasanaku/escanear',
@@ -89,12 +89,13 @@ void main() {
   });
 
   test('estado desconocido no deja pasar rutas privadas', () {
+    // UX-M-26: va al ingreso, pero recordando adónde se quería ir.
     expect(
       decidirRuta(
         estado: EstadoDeSesion.desconocida,
         destino: Uri.parse('/billetera/inicio'),
       ),
-      '/ingreso',
+      startsWith('/ingreso?volver='),
     );
     expect(
       decidirRuta(
@@ -103,6 +104,35 @@ void main() {
       ),
       isNull,
     );
+  });
+
+  test('UX-M-26: un enlace directo sobrevive a restaurar la sesión', () {
+    const pedido = '/pasanaku/mi-estado';
+    final alIngreso = decidirRuta(
+      estado: EstadoDeSesion.desconocida,
+      destino: Uri.parse(pedido),
+    );
+    expect(alIngreso, isNotNull);
+    expect(Uri.parse(alIngreso!).queryParameters['volver'], pedido);
+    // La sesión se restauró: el ingreso lleva al pedido, no al inicio.
+    expect(
+      decidirRuta(estado: EstadoDeSesion.activa, destino: Uri.parse(alIngreso)),
+      pedido,
+    );
+  });
+
+  test('UX-M-26: `volver` no abre rutas externas ni públicas', () {
+    const ajenos = ['//malo.example', 'https://malo.example', '/portada'];
+    for (final volver in ajenos) {
+      expect(
+        decidirRuta(
+          estado: EstadoDeSesion.activa,
+          destino: Uri(path: '/ingreso', queryParameters: {'volver': volver}),
+        ),
+        '/billetera/inicio',
+        reason: volver,
+      );
+    }
   });
 
   test(
@@ -154,6 +184,9 @@ void main() {
       '/pasanaku/grupos/nuevo',
       '/pasanaku/grupos/c6900000-0000-4000-8000-000000000001/pedir-cupo',
       '/pasanaku/obligaciones/c6900000-0000-4000-8000-000000000009/aportar',
+      // R3-17: cobrar registra la cuenta destino del pozo (con y sin el nombre del grupo).
+      '/pasanaku/grupos/c6900000-0000-4000-8000-000000000001/cobrar',
+      '/pasanaku/grupos/c6900000-0000-4000-8000-000000000001/cobrar?nombre=Pasanaku%20del%20barrio',
     ];
 
     test('correcto: cada operación lleva a «Verificá tu identidad» y recuerda '
@@ -183,6 +216,9 @@ void main() {
         '/sesion/verificacion',
         rutaDeVerificarIdentidad,
         '/billetera/recargar-algo',
+        // Ver el grupo sigue libre; solo su pantalla de cobro exige identidad.
+        '/pasanaku/grupos/c6900000-0000-4000-8000-000000000001',
+        '/pasanaku/grupos/c6900000-0000-4000-8000-000000000001/cobrar/otra',
       ]) {
         expect(
           decidirRuta(

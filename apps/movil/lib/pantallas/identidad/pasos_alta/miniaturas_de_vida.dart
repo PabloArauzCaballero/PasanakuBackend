@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
 import '../dominio/capturas_del_expediente.dart';
 import '../dominio/juez_de_pose.dart';
+import 'visor_ampliado_de_captura.dart' show proveedorDeCaptura;
 
 class MiniaturasDeVida extends StatelessWidget {
   const MiniaturasDeVida({
@@ -88,9 +87,8 @@ class _Miniatura extends StatelessWidget {
                       size: 34,
                     ),
                   )
-                : Image.file(
-                    File(captura!.ruta),
-                    cacheWidth: 228,
+                : Image(
+                    image: proveedorDeCaptura(captura!.ruta, cacheWidth: 228),
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => const Icon(
                       Icons.account_circle_outlined,

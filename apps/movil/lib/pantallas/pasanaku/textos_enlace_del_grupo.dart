@@ -88,6 +88,21 @@ class TextosEnlaceDelGrupo {
   static const verificarMiIdentidad = 'Verificar mi identidad';
   static const enlaceInvalido =
       'Este enlace ya no sirve: venció o el organizador lo cambió. Pedile uno nuevo.';
+  static const pedidoNoEnviado = 'No pudimos enviar tu pedido. Probá de nuevo.';
+  static const pedidoNoAceptado =
+      'Este grupo no acepta tu pedido por ahora. Preguntale a quien organiza qué te falta para entrar.';
+
+  // El enlace que venció o anularon (UX-M-05): no se reintenta, se pide otro.
+  static const enlaceYaNoSirveTitulo = 'Este enlace ya no sirve';
+  static const enlaceYaNoSirveDetalle = 'Pedile uno nuevo a quien organiza.';
+  static const escanearOtroQr = 'Escanear otro QR';
+
+  // Lo que la invitación dice y lo que no (UX-M-13).
+  static String invitacionSirveHasta(String cuando) =>
+      'Esta invitación sirve hasta el $cuando.';
+  static const loQueFaltaSaber =
+      'La invitación no dice cuántos turnos tiene el grupo, cuándo empieza, qué día se '
+      'cobra ni quién lo organiza. Preguntáselo a quien te mandó el enlace antes de pedir.';
 }
 
 /// «Unirse a un grupo» (2026-10-20): con la imagen del QR que llegó por WhatsApp o con

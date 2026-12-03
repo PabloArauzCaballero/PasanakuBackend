@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
@@ -15,8 +17,9 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
 
-/// El grupo por dentro (2026-10-20): resumen y tarjetas, firma del reglamento y sorteo
-/// con la ruleta. El servidor es un doble; nombres y códigos son sintéticos.
+/// El grupo por dentro (2026-10-20): resumen y tarjetas, firma del reglamento y, desde
+/// grupos 2.0.0 (CU-137), el orden de cobro por calificación con «Mi calificación». El
+/// servidor es un doble del contrato; nombres, puntajes y códigos son sintéticos.
 const _grupo = 'c6900000-0000-4000-8000-0000000000f1';
 const _hash =
     'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
@@ -48,6 +51,8 @@ Map<String, dynamic> _detalle({
   bool organizador = true,
   bool debeFirmar = false,
   int ocupados = 2,
+  bool? puedoIniciar,
+  Map<String, dynamic>? ordenDeCobro,
   Map<String, dynamic>? sorteo,
   List<Map<String, dynamic>>? integrantes,
 }) => {
@@ -61,8 +66,11 @@ Map<String, dynamic> _detalle({
   'cuposOcupados': ocupados,
   'soyOrganizador': organizador,
   'debeFirmar': debeFirmar,
-  'reglamento': {'texto': 'Reglamento de prueba.', 'hash': _hash},
+  if (puedoIniciar != null) 'minimoParaIniciar': 3,
+  'puedoIniciar': ?puedoIniciar,
   'sorteo': ?sorteo,
+  'reglamento': {'texto': 'Reglamento de prueba.', 'hash': _hash},
+  'ordenDeCobro': ?ordenDeCobro,
   'integrantes':
       integrantes ??
       [
@@ -157,7 +165,7 @@ void main() {
         expect(find.text('Falta firmar'), findsOneWidget);
         expect(find.text('2 de 3 cupos ocupados'), findsOneWidget);
         expect(find.text('Invitar a alguien a mi grupo'), findsOneWidget);
-        expect(find.text('Iniciar sorteo'), findsNothing);
+        expect(find.text('Orden de cobro'), findsNothing);
       },
     );
 
@@ -188,6 +196,37 @@ void main() {
     );
 
     testWidgets(
+      'límite: con la última firma el organizador ve «Iniciar» habilitado y ninguna acción de orden',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            _detalle(
+              ocupados: 3,
+              puedoIniciar: true,
+              integrantes: [
+                _integrante(1, 'Rosa Quispe', 'FIRMADO', organiza: true),
+                _integrante(2, 'Juan Mamani', 'FIRMADO'),
+                _integrante(3, 'Ana Choque', 'FIRMADO'),
+              ],
+            ),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Invitar a alguien a mi grupo'), findsNothing);
+        final iniciar = tester.widget<Boton>(
+          find.byKey(const ValueKey('iniciar-grupo')),
+        );
+        expect(iniciar.onPressed, isNotNull);
+        // Antes de iniciar no hay orden: lo fija el servidor al iniciar (CU-137).
+        expect(find.text('Orden de cobro'), findsNothing);
+        expect(find.text('Mi calificación'), findsNothing);
+      },
+    );
+
+    testWidgets(
       'límite: con todos firmados y sin iniciar no hay sorteo que abrir (ADR-059: el orden lo fija /inicio)',
       (tester) async {
         final (:dio, :adaptador) = dioSimulado();
@@ -199,6 +238,20 @@ void main() {
         expect(find.text('Invitar a alguien a mi grupo'), findsNothing);
         expect(find.text('Ver el orden de cobro'), findsNothing);
         expect(find.text('Iniciar sorteo'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'límite: iniciado sin sorteo, quien organiza no ve un aviso de «iniciar el sorteo»',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(200, _detalle(estado: 'CONFORMADO', ocupados: 3)),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.textContaining('iniciar el sorteo'), findsNothing);
+        expect(find.text('Ver el orden de cobro'), findsNothing);
       },
     );
 
@@ -345,6 +398,249 @@ void main() {
       await asentar(tester);
       expect(find.text('Reglamento de prueba.'), findsOneWidget);
       expect(find.text('Listo, firmaste el reglamento.'), findsNothing);
+    });
+  });
+
+  // CU-137 (grupos 2.0.0, ADR-059): el orden de cobro lo fija la calificación al iniciar.
+  group('orden de cobro y mi calificación', () {
+    final iniciados = [
+      _integrante(
+        1,
+        'Rosa Quispe',
+        'FIRMADO',
+        organiza: true,
+        yo: true,
+        turno: 2,
+      ),
+      _integrante(2, 'Juan Mamani', 'FIRMADO', turno: 1),
+      _integrante(3, 'Ana Choque', 'FIRMADO', turno: 3),
+    ];
+    Map<String, dynamic> conOrden(Map<String, dynamic> orden) => _detalle(
+      estado: 'CONFORMADO',
+      ocupados: 3,
+      integrantes: iniciados,
+      ordenDeCobro: orden,
+    );
+
+    testWidgets(
+      'correcto: el orden sale por turno del servidor, con el criterio y solo mi calificación',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({
+              'criterio': 'CALIFICACION',
+              'asignadoEn': '2026-12-02T15:00:00Z',
+              'miCalificacion': {
+                'turno': 2,
+                'tieneHistorial': true,
+                'puntaje': '612.40',
+                'modeloVersion': 'v1',
+                'calculadoEn': '2026-12-02T15:00:00Z',
+                'factores': [
+                  {'codigo': 'PUNTUALIDAD_DE_APORTE', 'contribucion': '30.00'},
+                  {'codigo': 'MORA_ACUMULADA', 'contribucion': '-12.50'},
+                ],
+              },
+            }),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Orden de cobro'), findsOneWidget);
+        expect(
+          find.textContaining('calificación de cada integrante'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Fijado el 2 dic 2026.'), findsOneWidget);
+        // El orden es el del servidor (turno), no el de los cupos.
+        final y1 = tester
+            .getTopLeft(find.byKey(const ValueKey('orden-turno-1')))
+            .dy;
+        final y2 = tester
+            .getTopLeft(find.byKey(const ValueKey('orden-turno-2')))
+            .dy;
+        final y3 = tester
+            .getTopLeft(find.byKey(const ValueKey('orden-turno-3')))
+            .dy;
+        expect(y1 < y2 && y2 < y3, isTrue);
+        expect(
+          find.bySemanticsLabel('Turno 2, Rosa Quispe, sos vos'),
+          findsOneWidget,
+        );
+        expect(find.text('Mi calificación'), findsOneWidget);
+        expect(find.text('Tu turno: 2'), findsOneWidget);
+        expect(find.text('612,40'), findsOneWidget);
+        expect(find.text('Aportes pagados a tiempo'), findsOneWidget);
+        expect(find.text('+30,00'), findsOneWidget);
+        expect(find.text('−12,50'), findsOneWidget);
+        expect(find.text('Iniciar el grupo'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'límite: sin historial explica el sorteo verificable (P-19), sin prometer posición ni puntaje',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({
+              'criterio': 'CALIFICACION',
+              'asignadoEn': '2026-12-02T15:00:00Z',
+              'miCalificacion': {
+                'turno': 3,
+                'tieneHistorial': false,
+                'puntaje': null,
+                'factores': <Object>[],
+              },
+            }),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Tu turno: 3'), findsOneWidget);
+        expect(find.textContaining('sorteo verificable'), findsWidgets);
+        expect(find.textContaining('vas al final'), findsNothing);
+        expect(find.text('Tu calificación al iniciar el grupo'), findsNothing);
+        expect(find.text('0,00'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'inválido (P-19): con historial pero sin puntaje no inventa un número ni promete posición',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({
+              'criterio': 'CALIFICACION',
+              'asignadoEn': '2026-12-02T15:00:00Z',
+              'miCalificacion': {
+                'turno': 1,
+                'tieneHistorial': true,
+                'puntaje': null,
+                'factores': <Object>[],
+              },
+            }),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Tu turno: 1'), findsOneWidget);
+        expect(find.text('Tu calificación al iniciar el grupo'), findsNothing);
+        expect(find.text('0,00'), findsNothing);
+        expect(find.textContaining('vas al final'), findsNothing);
+      },
+    );
+
+    // grupos 2.0.0 de nice-mayer (decisión de Pablo, 2026-12-02): `criterio` es solo
+    // CALIFICACION, no hay grupos con orden por sorteo. El límite que antes se probaba
+    // con SORTEO (sin fecha y sin mi calificación) se prueba dentro del contrato, y
+    // SORTEO pasa a ser un valor inválido.
+    testWidgets(
+      'límite: sin fecha y sin mi calificación: se ve el orden, no la tarjeta',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({'criterio': 'CALIFICACION', 'asignadoEn': null}),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Orden de cobro'), findsOneWidget);
+        expect(
+          find.textContaining('calificación de cada integrante'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Fijado el'), findsNothing);
+        expect(find.text('Mi calificación'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'inválido: un criterio fuera del contrato (SORTEO) no se pinta como orden: error accionable',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({'criterio': 'SORTEO', 'asignadoEn': null}),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.byType(EstadoError), findsOneWidget);
+        expect(find.text('Orden de cobro'), findsNothing);
+        expect(find.textContaining('reglas anteriores'), findsNothing);
+        expect(find.text('Mi calificación'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'inválido: un factor que la app no conoce se nombra genérico, sin inventar',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({
+              'criterio': 'CALIFICACION',
+              'asignadoEn': '2026-12-02T15:00:00Z',
+              'miCalificacion': {
+                'turno': 2,
+                'tieneHistorial': true,
+                'puntaje': '500.00',
+                'factores': [
+                  {'codigo': 'FACTOR_NUEVO_X', 'contribucion': '5.00'},
+                ],
+              },
+            }),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Otro factor del modelo'), findsOneWidget);
+        expect(find.text('FACTOR_NUEVO_X'), findsNothing);
+      },
+    );
+  });
+
+  // M-01 (EJEC-3): la puerta a «Cobrar mi turno» desde el grupo.
+  group('acceso a cobrar mi turno', () {
+    testWidgets('aparece para el integrante de un grupo conformado', (
+      tester,
+    ) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(
+        '/grupos/$_grupo/detalle',
+        (s) => s.reply(200, _detalle(estado: 'CONFORMADO', ocupados: 3)),
+      );
+      final visitadas = await _montar(
+        tester,
+        const SeccionDelGrupo(grupoId: _grupo),
+        dio,
+      );
+      await tester.ensureVisible(find.text('Cobrar mi turno'));
+      await tester.tap(find.text('Cobrar mi turno'));
+      await tester.pumpAndSettle();
+      expect(visitadas, ['/pasanaku/grupos/$_grupo/cobrar']);
+    });
+
+    testWidgets('no aparece mientras el grupo está en inscripción', (
+      tester,
+    ) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(
+        '/grupos/$_grupo/detalle',
+        (s) => s.reply(200, _detalle()),
+      );
+      await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+      expect(find.text('Cobrar mi turno'), findsNothing);
     });
   });
 }

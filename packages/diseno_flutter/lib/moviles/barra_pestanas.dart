@@ -6,6 +6,7 @@ import '../atomos/movimiento.dart';
 import '../tokens/tokens.dart';
 
 part 'barra_pestanas_destino.dart';
+part 'barra_pestanas_escala.dart';
 part 'barra_pestanas_pildora.dart';
 
 /// Lo que hace el botón del centro de la barra: no es una pestaña, es la acción más rápida
@@ -86,6 +87,25 @@ class _BarraPestanasState extends State<BarraPestanas>
 
   @override
   Widget build(BuildContext context) {
+    final casilleros =
+        widget.destinos.length + (widget.central == null ? 0 : 1);
+    return LayoutBuilder(
+      builder: (context, limites) {
+        if (!limites.hasBoundedWidth) return _barra(context);
+        final escala = escalaDeEtiquetasDePestanas(
+          textos: [for (final d in widget.destinos) d.texto],
+          anchoDeColumna: (limites.maxWidth - Espacio.s3 * 2) / casilleros,
+          direccion: Directionality.of(context),
+        );
+        return MediaQuery.withClampedTextScaling(
+          maxScaleFactor: escala,
+          child: Builder(builder: _barra),
+        );
+      },
+    );
+  }
+
+  Widget _barra(BuildContext context) {
     final t = Tokens.of(context);
     final destinos = widget.destinos;
     final central = widget.central;
