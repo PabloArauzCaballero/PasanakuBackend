@@ -56,3 +56,54 @@ identidad     /usuarios/00000000-0000-0000-0000-0000000000aa/kyc                
 - No cubierto: el camino feliz con cuenta de servicio (GARANTIA_SERVICIO_* se lanzó con valores sintéticos que identidad no conoce);
   servicios no levantados (grupos, entregas, nucleo-financiero, transparencia, organizador, inversiones, notificaciones, tarifas,
   erp, publicidad, auditoria); tokens vencidos o revocados; confidencialidad en tránsito (no hay TLS en la red interna).
+
+## Ronda 2 (tras REV-D FAIL por la frase del ADR-063) — 2026-12-03T05:41:17Z
+### Conteo de matrices de autorización negativa (lo cuenta el ejecutor; corrige el ADR-063)
+$ git ls-files | grep -iE "AutorizacionNegativa[A-Za-z]*Test\.java$"
+servicios/aportes/src/test/java/bo/aportaya/aportes/AutorizacionNegativaTest.java
+servicios/auditoria/src/test/java/bo/aportaya/auditoria/AutorizacionNegativaTest.java
+servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/web/AutorizacionNegativaWebTest.java
+servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosAutorizacionNegativaWebTest.java
+servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/web/AutorizacionNegativaWebTest.java
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/AutorizacionNegativaTest.java
+$ git ls-files | grep -E "/AutorizacionNegativaTest\.java$" | wc -l
+3
+$ git ls-files | grep -iE "AutorizacionNegativa[A-Za-z]*Test\.java$" | wc -l
+6
+$ for f in <los 6>; do echo "$f 401:$(grep -c isUnauthorized() $f) 403:$(grep -c isForbidden() $f)"; done
+servicios/aportes/src/test/java/bo/aportaya/aportes/AutorizacionNegativaTest.java  401:0 403:0
+servicios/auditoria/src/test/java/bo/aportaya/auditoria/AutorizacionNegativaTest.java  401:0 403:0
+servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/web/AutorizacionNegativaWebTest.java  401:2 403:3
+servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosAutorizacionNegativaWebTest.java  401:4 403:5
+servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/web/AutorizacionNegativaWebTest.java  401:2 403:3
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/AutorizacionNegativaTest.java  401:0 403:0
+  (los 3 AutorizacionNegativaTest prueban pertenencia a nivel de objeto con assertThat(...).isFalse(), no códigos HTTP)
+$ git grep -l "isUnauthorized()" -- "servicios/*/src/test/*" | cut -d/ -f2 | sort | uniq -c
+     10 aportes
+      3 auditoria
+      6 cumplimiento
+      3 entregas
+      4 erp
+      2 garantia
+     13 grupos
+     21 identidad
+      4 notificaciones
+     11 nucleo-financiero
+      3 organizador
+      1 publicidad
+      3 tarifas
+      3 transparencia
+$ ls -d servicios/*/ | wc -l
+15
+→ 3 con el nombre exacto, 6 matrices negativas en total, 14 de 15 servicios con algún test de 401 (falta inversiones). ADR-063 corregido con estas cifras y rutas.
+### Tests de 401/403 re-ejecutados (postgres:16 del stack con sql/aplicar.sql → psql_exit=0, para jOOQ)
+$ ./gradlew --no-daemon -q :servicios:aportes:webTest --tests '*AportesConsultasWebTest' :servicios:cumplimiento:webTest --tests '*ReclamosControllerWebTest' --tests '*AutorizacionNegativaWebTest' :servicios:identidad:webTest --tests '*UsuariosInvitacionesKycWebTest' --tests '*UsuariosAutorizacionNegativaWebTest' :servicios:notificaciones:webTest --tests '*AutorizacionNegativaWebTest' :servicios:aportes:integrationTest --tests '*AutorizacionNegativaTest'
+exit=0
+<testsuite name="GET — lo que este servicio le contesta a los otros" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:16.342Z" time="7.693">
+<testsuite name="bo.aportaya.aportes.AutorizacionNegativaTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:54.326Z" time="11.048">
+<testsuite name="bo.aportaya.cumplimiento.web.ReclamosControllerWebTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:27.252Z" time="1.763">
+<testsuite name="bo.aportaya.cumplimiento.web.AutorizacionNegativaWebTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:18.375Z" time="8.871">
+<testsuite name="bo.aportaya.identidad.web.UsuariosAutorizacionNegativaWebTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:45.351Z" time="11.251">
+<testsuite name="bo.aportaya.identidad.web.UsuariosInvitacionesKycWebTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:56.611Z" time="0.262">
+<testsuite name="bo.aportaya.notificaciones.web.AutorizacionNegativaWebTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:38.398Z" time="10.01">
+→ 55 tests, 0 fallos, 0 skipped. Peldaño de M3: TESTED (los 401 por test) + la matriz en runtime de la ronda 1 (4 de 15 servicios vivos), que no se repitió en esta ronda.
