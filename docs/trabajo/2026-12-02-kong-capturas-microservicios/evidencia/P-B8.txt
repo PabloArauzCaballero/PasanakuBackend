@@ -1,0 +1,126 @@
+# P-B8 — retiro completo del gateway viejo (EJEC-B3). Rama claude/kong-b-gateway. 2026-12-03 (UTC).
+# Sesión de nube. Docker 29.9.3 local de la sesión. Docker Hub dio 429: kong:3.9.1, postgres:16,
+# redis:7.4.2-alpine, edoburu/pgbouncer y cp-kafka se bajaron de mirror.gcr.io y se re-etiquetaron
+# localmente con su nombre original (sin tocar ningún Dockerfile).
+# kong:3.9.1 de mirror.gcr.io: sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c
+# Sin PII ni secretos: el entorno del ensayo es sintético (generar_entorno, fuera del repo) y no se imprime.
+
+## §1 P-B8.M1 — ensayo D3 (despliegue/ensayos/arranque/*.sh, servicios.override.yml, arranque_completo.sh)
+
+Cambios:
+- construir_imagenes.sh: lista por defecto `esquema kong <15 servicios>`; `kong` (alias `gateway`) construye
+  `aportaya/kong:test` con `docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml
+  despliegue/kong` (igual que P-B1/TEST); ya no existe `--build-arg MODULO=plataforma`. Si solo se pide kong, no
+  levanta Postgres ni Gradle.
+- arranque_completo.sh: exige `aportaya/kong:test` (la imagen del servicio `gateway` del compose desplegado) en vez de
+  `aportaya/gateway:test`.
+- servicios.override.yml: (a) el gateway es Kong, no JVM: sin JAVA_TOOL_OPTIONS ni el límite de 320m de las JVM;
+  (b) DEFECTO ENCONTRADO AL EJECUTAR: el compose desplegado declara `mem_limit` y `deploy.resources.limits.memory`
+  (también en origin/dev: 17 `memory:`), y el override solo pisaba `mem_limit` → compose rechazaba el proyecto.
+  Ahora el override pisa las dos con el ancla `x-limite`.
+
+Despliegue/Dockerfile:48 (`COPY ${MODULO}/${SERVICIO}`): revisado. Es genérico, MODULO vale `servicios` por defecto y
+ya ningún consumidor del repo pasa MODULO=plataforma (git grep 'MODULO' en scripts/, despliegue/, .github/ y
+docker-compose*.yml → solo el propio Dockerfile). No se modifica: no se puede reconstruir aquí (PKIX, ver abajo) y un
+cambio sin build no se puede verificar.
+
+### Antes del arreglo del override (compose de coolify + override del ensayo)
+$ docker compose -p aportaya-d3 --env-file $D3_DIR/entorno.env -f docker-compose.coolify.yml -f despliegue/ensayos/arranque/servicios.override.yml config -q
+services.transparencia: can't set distinct values on 'mem_limit' and 'deploy.resources.limits.memory': invalid compose project
+config_q=1
+
+### Después
+$ (mismo comando) config -q
+config_q=0
+$ config → gateway / identidad / esquema (image, mem_limit, deploy.limits, JAVA_TOOL_OPTIONS?, ports)
+gateway aportaya/kong:test 536870912 {'cpus': 0.5, 'memory': '536870912'} False [{'mode': 'ingress', 'host_ip': '127.0.0.1', 'target': 8080, 'published': '18080', 'protocol': 'tcp'}]
+identidad aportaya/identidad:test 335544320 {'cpus': 0.5, 'memory': '335544320'} True None
+esquema aportaya/esquema:test 134217728 {'cpus': 0.25, 'memory': '134217728'} False None
+servicios 17
+$ diff <cubiertos por el override> <app config --services>
+cobertura-override=OK
+
+### construir_imagenes.sh kong (imagen de Kong, de verdad)
+$ bash despliegue/ensayos/arranque/construir_imagenes.sh kong
+[d3 06:00:05] construyendo aportaya/kong:test (despliegue/kong, CONFIG=kong.desplegado.yml)
+[d3 06:00:09] OK kong
+aportaya/kong:test 528MB
+exit=0
+(1.ª corrida, antes del mirror: `kong:3.9.1 ... 429 Too Many Requests` → exit=1; el guion reporta la falla y devuelve 1)
+$ docker run --rm --entrypoint kong -e KONG_DATABASE=off aportaya/kong:test config parse /opt/aportaya/kong.yml
+parse successful
+parse=0
+
+### construir_imagenes.sh esquema kong identidad (camino Gradle)
+[d3 06:01:29] construyendo aportaya/kong:test (despliegue/kong, CONFIG=kong.desplegado.yml)
+[d3 06:01:30] OK kong
+[d3 06:01:30] base de construccion
+ Container aportaya-d3-infra-postgres-1 Healthy
+[d3 06:01:35] esquema actual aplicado a la base de construccion (con la imagen del esquema, como TEST)
+esquema: 463 tablas en pasanaku
+esquema: listo
+[d3 06:01:50] construyendo aportaya/identidad:test (libres Windows:  MB)
+[d3 06:02:11] FALLA construyendo identidad (rc=1, 21s)
+aportaya/esquema:test 669MB
+aportaya/kong:test 528MB
+exit=1
+Causa (log de build, recortado): `SunCertPathBuilderException: unable to find valid certification path to requested target`
+→ ENVIRONMENT: el JDK dentro del build no confía en la CA del proxy de la sesión (mismo hallazgo de EJEC-B2,
+`entregas/B.md` § No cubierto). No es del cambio: el camino Gradle del ensayo no se tocó.
+
+### arranque_completo.sh (por defecto)
+$ bash despliegue/ensayos/arranque_completo.sh
+[d3 06:02:32] escenario=limpia perfil=local roles=todos modo=completo omitir=[] xmx=144m mem=320m
+[d3 06:02:32] ERROR: falta la imagen aportaya/identidad:test (bash despliegue/ensayos/arranque/construir_imagenes.sh)
+exit=11
+→ pasa el paso 0 (override = servicios del compose) y el chequeo de `aportaya/esquema:test` y `aportaya/kong:test`;
+  frena en la primera imagen de servicio, que no se puede construir en esta sesión (PKIX).
+
+### Kong del ensayo levantado con las funciones del ensayo (lib.sh: infra / app)
+$ infra up -d --wait redis ; app up -d --no-deps gateway
+ Container aportaya-d3-infra-redis-1 Healthy
+ Container aportaya-d3-gateway-1 Started
+gateway=healthy t=75s        (60 s de KONG_JWKS_ESPERA sin identidad + arranque)
+aportaya/kong:test mem=536870912
+/api/v1/version -> 200       {"servicio":"gateway","estado":"en linea"}
+/api/v1/pagos/proveedores -> 401
+/api/v1/grupos -> 401
+$ app down -v ; infra down -v   → 0 contenedores corriendo
+
+Veredicto M1: PASS para lo que cambió (Kong del ensayo: build, compose, arranque, 200/401).
+No cubierto: arranque completo de los 15 servicios del ensayo D3 (BLOCKED, ENVIRONMENT: PKIX en el build Gradle
+dentro de Docker); se ejercita en una máquina del parque con `bash despliegue/ensayos/arranque/construir_imagenes.sh`
+y luego `bash despliegue/ensayos/arranque_completo.sh`.
+
+## §2 P-B8.M2 — README.md:74-80
+El párrafo describía al gateway Spring (perfiles + ConfiguracionCors.java, archivo borrado). Ahora: los servicios usan
+`spring.profiles.active`; la entrada es Kong (ADR-059), recibe `APORTAYA_ENTORNO` y es fail closed con CORS en todos
+los entornos — ver `despliegue/kong/inyectar.lua` (sección CORS, l. 37-61: `morir(...)` sin orígenes o con `*`).
+$ test -f despliegue/kong/inyectar.lua && echo "M2 inyectar.lua existe"
+M2 inyectar.lua existe
+$ grep -n 'inyectar.lua\|ADR-059' README.md
+77:`staging` y `production`. La entrada pública es Kong ([[ADR-059]]): recibe el
+80:`despliegue/kong/inyectar.lua` (sección CORS).
+Veredicto: PASS.
+
+## §3 P-B8.M3 — despliegue/infra.yml:75 (solo esa línea)
+$ python3 -c "import yaml;d=yaml.safe_load(open('despliegue/infra.yml'));print('M3', d['entrada']['gateway'])"
+M3 {'nivel': 'N1', 'imagen': 'aportaya/kong', 'puerto': 8080, 'recursos': {'memoria': '512Mi', 'cpu': '500m'}}
+infra.yml lo consume scripts/generar_k8s.py (paso 6e de ci.yml; salida no versionada):
+$ python3 scripts/generar_k8s.py
+total: 36 archivos generados · reglas de ADR-037 verificadas
+exit=0
+despliegue/k8s/generado/qa/01-gateway.yaml:29:          image: aportaya/kong:${VERSION}
+despliegue/k8s/generado/prod/01-gateway.yaml:29:          image: aportaya/kong:${VERSION}
+HALLAZGO (fuera de la línea autorizada, pedido P-B10): la plantilla del gateway de generar_k8s.py
+(l. 320-345) sigue siendo la de Spring: readinessProbe `/actuator/health/readiness` y scrape de
+`/actuator/prometheus`, que Kong no sirve (Kong: `kong health` / status en 8100). No afecta a TEST (compose).
+Veredicto: PASS (la línea); P-B10 registrado.
+
+## §6 P-B8.M6 — despliegue/TEST.md:542
+$ git grep -n 'aportaya/gateway\|aportaya/kong' -- despliegue/TEST.md
+despliegue/TEST.md:542:`aportaya/kong:test` (el timer lo hace; o `docker build -f despliegue/Dockerfile.esquema` y
+despliegue/TEST.md:543:`docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml -t aportaya/kong:test despliegue/kong`).
+«el timer lo hace»: despliegue/host/reconstruir-si-cambio.sh:139-141 construye aportaya/kong:test (P-B7).
+El comando de la etapa se ejecutó de verdad en §1 (vía construir_imagenes.sh kong): exit 0.
+Veredicto: PASS.
