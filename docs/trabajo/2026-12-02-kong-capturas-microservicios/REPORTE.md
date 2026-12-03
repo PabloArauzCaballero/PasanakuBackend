@@ -1,4 +1,4 @@
-> **AVANCE: 43 / 85 — 50,6 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4; H4.S5.M6 EN CURSO en revisión)
+> **AVANCE: 43 / 85 — 50,6 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H4.S5.M6)
 
 > **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4)
 
@@ -104,6 +104,7 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - **17:45 UTC:** REV-G5 dio PASS (2/2) a G en la ronda 5. H5.S1.M1 y H5.S1.M2 pasan a HECHO. El PR #577 espera su CI del head `f55abe747` para mergear a dev.
 - **18:00 UTC:** PR #583 mergeado a test (`d6d41123c`) con el CI completo en verde (20 pass, resto skipping). Lleva A, D, I y FLAKY-PII #582; dev y test quedaron sin diferencias. La sincronización del remoto `frontend-mirror` queda consultada al MVP: sus ramas dev/test no son ancestras de origin y no se toca nada sin un procedimiento confirmado.
 - **18:15 UTC:** G mergeado a dev (#577, `b58fc5726`) con CI verde sobre el mismo head `f55abe747` que aprobó REV-G5. Se abrió el PR #584 dev→test desde `claude/promo-kong-g-test`. El dev del espejo PasanakuFrontend se sincronizó con commit-tree y los dos padres, push normal, que es el procedimiento acordado con el MVP.
+- **18:40 UTC:** REV-I6 dio PASS a H4.S5.M6 en expand y migrate. La revisora re-ejecutó todo sobre el merge de dev `8e3c75393`: deriva, idempotencia, permisos, tests unitarios e integración con PostgreSQL real. El contract queda A MEDIAS: apagado por defecto y probado en tres niveles en una base efímera, espera el conteo en TEST. El PR #581 se mergea a dev cuando termine su CI.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
