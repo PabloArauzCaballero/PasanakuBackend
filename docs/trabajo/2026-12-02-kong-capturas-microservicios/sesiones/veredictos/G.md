@@ -143,3 +143,78 @@ subject de prueba `prueba-revg.aportes.periodo_recaudado-value` borrado (soft + 
 
 `docker compose … --profile base --profile esquemas down -v` al cerrar; subject de prueba
 `prueba-revg2.identidad.factor_enrolado-value` borrado (soft + `permanent=true`, `200`). No queda nada corriendo.
+
+---
+
+# Ronda 3 — REV-G3
+
+> **VEREDICTO: FAIL — 1 / 2 microtareas en PASS.** H5.S1.M2 **PASS** (regresión reproducida contra un registry real
+> nuevo). H5.S1.M1 **FAIL**: los 4 puntos de la ronda 2 están cerrados para la columna de **emisión**, pero (a) la columna
+> de **consumidores** repite el defecto de la ronda 2 — 6 filas citan 3 `@KafkaListener` cada una y solo 1 escucha ese
+> tópico (12 citas falsas) —, (b) `aportaya.identidad.aviso_de_acceso_solicitado` figura «ninguno (sin consumidor)» y
+> `notificaciones` lo consume (y el broker no tiene su `.DLT`), y (c) `--verificar` deja vivos 6 de 8 mutantes propios,
+> 4 de ellos con citas de **emisión** falsas (el contrato del punto 3 de la ronda 2).
+
+- Fecha: 2026-12-03 · Rama revisada: `claude/kong-g-schema-registry` @ `355147763` (último commit 14:42 UTC; revisión
+  arrancada 14:59 UTC, >10 min sin commits; sin commits nuevos al cerrar) · PR #577 (draft, sin cambiar).
+- Entorno: `dockerd` 29.9.3 local; `cp-kafka:7.7.1` y `cp-schema-registry:7.7.1` (Docker Hub respondió sin 429);
+  compose real `despliegue/compose/base.yml --profile base --profile esquemas`. Registry **vacío** al empezar (`[]`).
+- No se tocó código de producto, scripts del ejecutor ni el inventario. Mis scripts (`revg3_enum.py`,
+  `revg3_mutantes.sh`, `revg3_rastreo.py`, `revg3_niveles.py`) viven en el scratch de la sesión; los comandos
+  y la lógica se describen abajo para reproducirlos.
+
+## Tabla
+
+| ID | Veredicto | Comando (revisor) | Salida recortada | Motivo |
+|---|---|---|---|---|
+| R2-1 `_metodo_de_enum` (enums homónimos, casos propios) | PASS con observación O-1 | `python3 -I revg3_enum.py`: fuentes Java sintéticas en un tmpdir, **tres** `enum Tipo` homónimos (`Alfa.Tipo`, `Beta.Tipo` con `tipoDeEvento()`; `Gama.Tipo` **sin** él), nombres y formas distintas de las del ejecutor; llama a `sitios()` del script | `PASS sombra_local` (campo `Alfa.Tipo t` tapado por local `Beta.Tipo t` → `beta_uno`) · `PASS dos_metodos` (mismo parámetro `t`, `Alfa.Tipo` / `Beta.Tipo` en dos métodos → cada uno lo suyo) · `PASS for_each` (`for (Beta.Tipo t : …)`) · `PASS import_sin_metodo` (`import …Gama.Tipo` → `DESCARTE … 0 de 2 enums`, no cae en Alfa/Beta) · `PASS heredado` (campo heredado → `DESCARTE … no legible`) · **`FAIL import_tapa_toplevel`**: `import bo.y.Alfa.Tipo;` + `Tipo.java` top-level en el mismo paquete → resuelve `svc.top_uno` (Java: el import de tipo simple tapa al del paquete, JLS §6.4.1; debía dar `alfa_*`) | Lo pedido (resolver por el tipo del receptor, nunca la unión, DESCARTE si no se determina) está cerrado y en el código real los **2** sitios por enum resuelven bien (`BitacoraDeAccesos.java:57` → 9 de `HechoDeAcceso.Accion`; `BitacoraDeCuenta.java:94` → 9 de `BitacoraDeCuenta.Accion`). O-1: el orden de desempate (`stem == simple` antes que `import`) elige **en silencio** un enum equivocado en un caso Java legal; hoy 0 sitios reales caen ahí. No bloquea; corregir el orden (import explícito antes que archivo homónimo). |
+| R2-2 las 18 filas de identidad | PASS | `grep` de las filas en `inventario/kafka.md` · `sed -n 59,67p HechoDeAcceso.java` · `sed -n 45,53p BitacoraDeCuenta.java` | 18 filas, **una** cita cada una; `grep -cE 'BitacoraDeAccesos.java:57.*BitacoraDeCuenta.java:94\|…'` → `0`; los 9 `rol_*`/`usuario_interno_{creado,suspendido,reactivado,dado_de_baja,desbloqueado,fecha_completada}` → `:57` con «literal en `HechoDeAcceso.java:59..67`»; los 9 `usuario_interno_{invitacion_*,recuperacion_*,clave_*,factor_reinscrito}` → `:94` con «literal en `BitacoraDeCuenta.java:45..53`»; cada línea contiene exactamente su literal | Cerrado. |
+| **R2-3 `--verificar` («cualquier cita falsa → exit 1»)** | **FAIL** | `bash revg3_mutantes.sh`: 8 mutantes **propios** sobre una copia temporal del inventario, distintos de m1..m4 | `r1` 2ª cita falsa en el mismo segmento separada por `; ` → **rc=0** · `r2` cita falsa sin backticks tras `<br>` → **rc=0** · `r3` fila duplicada con cita falsa **antes** de la real → **rc=0** (el dict se queda con la última) · `r4` la misma, después → rc=1 · `r5` `PublicadorDeIndicadores.java:74→75` en `entregas.indicador_calculado` → **rc=0** (las filas de indicador y `revocacion` no se verifican) · `r6` línea +1 del sitio real → rc=1 · `r7` cita de **consumidor** `:39→:12` → **rc=0** · `r8` dueño `aportes→entregas` → **rc=0** · `mutantes=8 vivos=6` | `_citas_ajenas` solo mira la **primera** cita con backticks de cada segmento `<br>`; las filas repetidas se pisan; indicadores, `revocacion` y la columna de consumidores no se verifican, ni el dueño. r1/r2/r3/r5 son citas de **emisión** falsas que pasan: el punto 3 de la ronda 2 no está cerrado como contrato, solo para el formato que genera el propio script. |
+| R2-4 `extraer --verificar` | PASS | `python3 scripts/registrar_esquemas.py extraer --verificar; echo $?` · `git status --porcelain` | `leidos=237 · resueltos=237 · descartes=0 · tipos sin payload estable=50` · `224 esquemas en el codigo, 224 en disco, 0 con deriva` · `rc=0` · árbol limpio | |
+| M1 rastreo propio — emisión | PASS | `python3 -I revg3_rastreo.py` (**no** importa `registrar_esquemas.py`): blanqueo propio de comentarios/textos/bloques `"""`, todo `new EventoDominio(` de `servicios/*/src/main`, primer argumento leído con su propio parser; cruza cada cita de emisión de cada fila contra los sitios | `sitios 237` · `filas 340, distintas 340, duplicadas []` · `sitios no citados por ninguna fila: 0` · sitios con literal cuyo tipo falta en la fila que los cita: `[]` · citas de emisión que no son `new EventoDominio(`: solo `identidad.revocacion` (`VigiaDeRevocaciones.java:177`, `kafka.send` declarado) y las 3 filas **FANTASMA** (motivo, no productor) · «literal en»: `73` citas, `41` en la línea exacta del literal, `32` en la línea donde **empieza** la llamada que lo pasa (literal ≤8 líneas abajo), `0` no encontrados | 0 faltantes, 0 citas de emisión falsas, fantasmas marcados (`aportes.reversas` = métrica, `identidad.cuenta_servicio_` / `usuario_interno_` = prefijos de `startsWith`, `ConsumidorDeCambiosDeAccesoKafka.java:118/121`). O-2: 32 «literal en» apuntan al inicio de la llamada, no a la línea del literal (impreciso, no falso). |
+| **M1 rastreo propio — consumidores** | **FAIL** | script propio: cada `@KafkaListener` de `servicios/*/src/main` con su `topics`/`topicPattern`; cada cita de consumidor de cada fila (expandiendo `Archivo.java:a,b,c`) tiene que ser un listener que escuche **ese** tópico | 25 listeners · **12 citas falsas en 6 filas**: `aportes.aporte_cobrado`, `nucleo_financiero.aporte_aplicado`, `nucleo_financiero.aporte_no_aplicado` citan `ConsumidorDeAvisosDelCicloKafka.java:57,65,74` (escuchan respectivamente `aporte_cobrado`, `aporte_aplicado`, `aporte_no_aplicado`); `grupos.grupo_iniciado`, `grupos.sorteo_revelado`, `entregas.desembolso_acreditado` citan `ConsumidorDeHechosConsultadosKafka.java:45,53,60` (escuchan `grupo_iniciado`, `sorteo_revelado`, `desembolso_acreditado`). Patrones OK: `ConsumidorDeCambiosDeAccesoKafka.java:76` (`PATRON`) casa 28 filas y las 28 lo citan; `ConsumidorDeIndicadoresKafka.java:40` casa 8 y las 8 lo citan | Mismo defecto que la ronda 2 (una fila cita sitios que no son de ese tópico), ahora en consumidores. La ronda 2 no re-muestreó esta columna; la ronda 1 la dio 26/26 por muestra 1 de 13 y no cayó en estas filas. |
+| **M1 consumidor omitido** | **FAIL** | `sed -n 33p\;42p ConsumidorDeAvisosDeAccesoKafka.java` · `grep -n TIPO_DEL_EVENTO AvisoDeAccesoDeOperador.java` · `grep aviso_de_acceso inventario/kafka.md` · `grep -c 'aviso_de_acceso_solicitado.DLT'` en la lista del broker | `TEMA = "aportaya." + AvisoDeAccesoDeOperador.TIPO_DEL_EVENTO` · `TIPO_DEL_EVENTO = "identidad.aviso_de_acceso_solicitado"` · `@KafkaListener(topics = TEMA, …)` (`:42`) · inventario `:180` → «ninguno (sin consumidor en el codigo)» · `.DLT` en el broker → `0` (la lista del broker en vivo también: 336 líneas, `IDENTICO` a la evidencia) | Falta un consumidor real (`notificaciones`). Además es un **hallazgo nuevo** que M1 debía registrar: el tópico se consume y no tiene `.DLT` provisionada; con `KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"` el `DefaultErrorHandler` no puede mandar ahí el mensaje fallido. «Tópicos con al menos un consumidor = 52» y «52 `.DLT` = una por tópico consumido» pasan a ser 53 vs 52. |
+| M1 broker | PASS | `crear-topicos.sh aportaya-kafka` · `kafka-topics --list` · `diff` con `H5.S1.M1-kafka-topics-list.txt` | `rc=0, topicos aportaya.* existentes: 334 de 334` · `336` · `IDENTICO` | |
+| M2 registro ×2 | PASS | `no_proxy='*' python3 scripts/registrar_esquemas.py registrar --registry http://172.18.0.3:8081` dos veces | `rc1=0`, `rc2=0` · `registrar: 224/224 subjects registrados con BACKWARD` ×2 · `diff <(grep ^OK 1) <(grep ^OK 2)` → `IDS_IDENTICOS` | Idempotente. |
+| M2 config | PASS | `curl $R/subjects` · `curl $R/config` · `curl $R/config/<s>` ×224 | `224`, igual al disco `True` · `{"compatibilityLevel":"BACKWARD"}` · `BACKWARD=224` | |
+| M2 3 niveles | PASS | `revg3_niveles.py` sobre **otro** subject que las rondas previas: `nucleo_financiero.retencion_ejecutada` (`{cuentaBilleteraId, monto}`, ambos requeridos), copia `prueba-revg3.…` | correcto: real `POST` mismo esquema → `{'id': 152}`, versiones `[1]` · límite (`nota_revg3` opcional): `is_compatible: True`, copia → `id 226`, `[1, 2]` · inválido a (quitar `cuentaBilleteraId`) → `HTTP 409 PROPERTY_REMOVED_FROM_CLOSED_CONTENT_MODEL` · inválido b (`cuentaBilleteraId`→integer) → `HTTP 409 … TYPE_CHANGED` · real después `[1]` · copia borrada (soft + `permanent=true`, `200`) | |
+| Merge `nice-mayer` `012946ead` | PASS | `git merge-base --is-ancestor 012946ead HEAD` · `git merge-base HEAD origin/claude/nice-mayer-29szbv` | `ANCESTRO_OK` · merge-base = `012946ead` (= head de nice-mayer) | |
+| Alcance | PASS | `git diff --name-only 012946ead HEAD` · `-- servicios plataforma apps \| wc -l` · binarios agregados · patrones de secreto en líneas `+` | 224 `contratos/esquemas-eventos/` + `base.yml`, `infra.yml`, ADR-064, `_Arquitectura.md`, `planes/00 Plan maestro.md`, `scripts/registrar_esquemas.py`, 17 en `docs/trabajo/…` (evidencia, inventario, entregas, pedidos, veredictos) · `0` · `0` · `0` | Nada en `servicios/` ni `comun-mensajeria`. |
+| Lockfiles | PASS | blob de cada lockfile versionado HEAD vs `origin/claude/nice-mayer-29szbv` | `lockfiles=19 diferentes=0` | |
+| Bóveda | PASS | `python3 scripts/verificar_boveda.py` | `TODO OK` rc=0 | |
+| CI del head `355147763` | ver nota | `gh api repos/…/commits/<head>/check-runs` | 12 `success`, 1 `skipped` (`Punta a punta financiero`); `Los cinco corredores` y `Frontend — Flutter y Angular` todavía `in_progress` al escribir (se completa en el próximo commit) | |
+
+## Qué destraba el PASS (ronda 4)
+
+1. **Consumidores por listener**: en `evidencia/H5.S1.M1-inventariar.py` (`consumidores_de`), cada fila cita **solo** el
+   `@KafkaListener` que escucha ese tópico. Las 6 filas: `aporte_cobrado` → `ConsumidorDeAvisosDelCicloKafka.java:57`,
+   `aporte_aplicado` → `:65`, `aporte_no_aplicado` → `:74`; `grupo_iniciado` → `ConsumidorDeHechosConsultadosKafka.java:45`,
+   `sorteo_revelado` → `:53`, `desembolso_acreditado` → `:60` (más sus otros consumidores, que están bien).
+2. **`aportaya.identidad.aviso_de_acceso_solicitado`**: agregar el consumidor `notificaciones`
+   `ConsumidorDeAvisosDeAccesoKafka.java:42` (`topics = TEMA`, constante concatenada: el rastreo de consumidores tiene que
+   resolver constantes `"aportaya." + X.CONSTANTE`, no solo literales). Registrar **G-5**: tópico consumido sin `.DLT` en el
+   broker (con auto-create apagado) y su pedido al dueño de `scripts/listar_topicos.py`/`crear-topicos.sh` (fuera del
+   lote). Corregir las cifras del resumen (53 consumidos / 52 `.DLT`).
+3. **`--verificar` como contrato, no como formato**: (a) toda ocurrencia `servicios/…:N` / `plataforma/…:N` de la celda de
+   emisión, con o sin backticks y con cualquier separador, es una cita a verificar; (b) una fila repetida es fallo;
+   (c) verificar también las filas de `indicador_calculado` y `identidad.revocacion`; (d) verificar la columna de
+   **consumidores** (cada cita es un listener de ese tópico y cada listener está en la fila de cada tópico que escucha);
+   (e) dueño = servicio del sitio. Kill-tests mínimos: los mutantes `r1`, `r2`, `r3`, `r5`, `r7`, `r8` de esta ronda
+   (descritos en la tabla) → exit 1.
+4. No bloquea: O-1 (`_metodo_de_enum`: el `import` explícito desempata antes que el archivo homónimo) y O-2 («literal en»
+   apuntando al inicio de la llamada: o se cita la línea del literal, o se rotula «llamada en»).
+
+## No cubierto por el revisor
+
+- Karapace en runtime y FAQ de `confluent.io` (mismos bloqueos de red que las rondas 1 y 2; no se reintentó).
+- Los 50 `SIN_PAYLOAD_ESTABLE` se contaron (`extraer`), no se revisaron uno por uno contra el código.
+- Listeners con `topics = { … }` múltiples (`ConsumidorDeAsientosKafka.java:45`) se revisaron a mano, no con el script.
+- Mi rastreo de emisión es independiente del del ejecutor pero no es un parser Java completo: un sitio armado de una
+  forma que ninguno de los dos lea quedaría fuera de ambos (el barrido de literales de la ronda 2 cubrió ese hueco con
+  0 sobrantes; no lo repetí).
+
+## Limpieza
+
+`docker compose … --profile base --profile esquemas down -v` (red `aportaya-interna` removida, `docker ps` → 0);
+subject `prueba-revg3.nucleo_financiero.retencion_ejecutada-value` borrado (soft + `permanent=true`, `200`); `dockerd`
+de la sesión detenido al cerrar. El worktree del revisor (`/home/user/wt-g`) es local a la sesión.
