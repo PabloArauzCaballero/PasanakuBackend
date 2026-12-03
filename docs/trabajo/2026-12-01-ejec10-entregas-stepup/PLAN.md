@@ -554,7 +554,9 @@ confirmación dos veces → 1 evento; pago sobre retenida cuya cuenta dejó de e
 (anulación con cancelación confirmada) sin cambios.
 **DoD:** prueba roja antes / verde después (Testcontainers, rol real `svc_entregas`); `*CU28*` verdes; regresión entregas y núcleo
 `--rerun-tasks`; `ci_pasos.sh` 15/15; esquema ×2 sin deriva.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS — 5/5 microtareas HECHO, peldaño TESTED en entregas; el hito no pasa a HECHO porque el gate de regresión de núcleo
+sigue con el `testBarrido` rojo preexistente (CU-14, EXTERNAL, H17.S3.M2) y porque la confirmación del proveedor es un DOBLE (P-14):
+falta repetir contra el aviso firmado real y la 9.ª pasada de REV-10.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -562,4 +564,4 @@ confirmación dos veces → 1 evento; pago sobre retenida cuya cuenta dejó de e
 | H18.S1.M2 | Extraer el éxito a `AcreditacionDePago` y llamarlo para la RETENIDA por desenlace con cuenta apta | verde + `*CU28*` verdes | ídem + `--tests '*CU28*'` | HECHO (`evidencia/h18-r37-verde.txt`: `*CU28*` 87 tests, 0 fallas; caso E, repetida, cuenta no apta y retenida por cuenta verdes) |
 | H18.S1.M3 | Monto distinto y referencia distinta → incidencia CRITICA sin mover plata | casos inválidos verdes | ídem | HECHO (`evidencia/h18-r37-verde.txt`: `CU28PagoTardioRetenidaTest` 8/8 — monto distinto en retenida y en vuelo → RETENIDA + `MONTO_NO_COINCIDE` una vez; otra referencia → `ENTREGA_DUPLICADA` una vez, 1 solo evento) |
 | H18.S2.M1 | OpenAPI 2.10.0: `montoAcreditado` opcional + changelog (14) R10-37 | contrato y `ci_pasos` sin divergencia | `bash evidencia/ci_pasos.sh` 15/15 | HECHO (`evidencia/h18-ci-pasos.txt`: 15/15, «FALLOS: ninguno»; postman y catálogo de operaciones regenerados con su generador; 5 criterios nuevos de CU-28 en la bóveda — la 1.ª corrida dio 6d rojo por eso) |
-| H18.S3.M1 | Regresión entregas + núcleo `--rerun-tasks`, esquema ×2, REPORTE, push sin force | 0 fallas nuevas | gradle + ci_pasos | TODO |
+| H18.S3.M1 | Regresión entregas + núcleo `--rerun-tasks`, esquema ×2, REPORTE, push sin force | 0 fallas nuevas | gradle + ci_pasos | HECHO (`evidencia/h18-regresion.txt`: entregas 62/102/199/4/2, 0 fallas; núcleo 112/120/544/12 verde y `testBarrido` 1 falla PREEXISTENTE de CU-14 (H17, EXTERNAL; H18 no toca núcleo, diff 0); `evidencia/h18-esquema.txt`: generar_ddl ×2 sin diff, aplicar ×2 en base nueva y existente rc=0, humo sin FALLA) |

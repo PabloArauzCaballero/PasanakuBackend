@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 111 / 115 — 96,5 %.** (EJEC-10 relevo f, NUBE, 2026-12-03, **H17 = merge de `nice-mayer` DENTRO de la rama: el merge inverso queda LIMPIO** (`git merge-tree` rc=0 contra `d89dcaed` y contra el tip nuevo `98f0edc1`). 10 conflictos resueltos; generados regenerados con su generador; `ci_pasos.sh` **15/15**; esquema ×2 sin deriva, humo 165/0. Regresión: entregas 62/102/191/4/2 **verde**; núcleo 112/120/544/12 verde **pero `testBarrido` ROJO (1)** por dos archivos de CU-14 que llegan idénticos desde nice-mayer (313 y 595 líneas): preexistente allí, EXTERNAL, no lo introdujo el merge. Colisiones registradas: `R-DES-07` deducción → `R-DES-09` (A21), doble `1.6.0` núcleo → `1.8.0` (A22).) — anterior: **AVANCE: 104 / 106 — 98,1 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: **R10-33 CORREGIDO, peldaño TESTED** — una orden sin siguiente intento con algún intento TIMEOUT/PENDIENTE queda RETENIDA (no RECHAZADA, sin `desembolso_rechazado`, sin segunda orden) y se libera solo por la anulación de R10-23 con cancelación confirmada; también en la base (R-DES-07). Regresión `--rerun-tasks` entregas 62/102/190/4/2 y núcleo 112/119/528/4, 0 fallas. `ci_pasos.sh` **14/15**: el único rojo sigue siendo R10-34 (espejo `apps/backoffice`, fuera del lote) → H16 y H15.S4.M2 A MEDIAS por ese gate. Sigue A MEDIAS H4.S1.M2 (`dart analyze`).)
+> **AVANCE: 117 / 120 — 97,5 %.** (EJEC-10 relevo g, NUBE, 2026-12-03, **H18 = REV-10 8.ª pasada: R10-37 CORREGIDO, peldaño TESTED** — una orden RETENIDA por desenlace desconocido cuyo proveedor confirma el pago sobre una cuenta apta pasa a ACREDITADA por el MISMO camino del éxito (`AcreditacionDePago`, extraído), entrega ENTREGADA, un solo `desembolso_acreditado` con asiento que cuadra, incidencia de desenlace RESUELTA, sin incidencia de recupero; monto distinto → RETENIDA + `MONTO_NO_COINCIDE`; otra referencia sobre una acreditada → `ENTREGA_DUPLICADA`, nada se mueve. Contrato entregas 2.10.0. `ci_pasos.sh` **15/15**; regresión entregas 62/102/199/4/2 **verde**; núcleo verde salvo el `testBarrido` preexistente de CU-14 (H17, EXTERNAL); esquema ×2 sin deriva. Nota: `plan_status.py` da 116/120 porque lee el literal «TODO OK» de la evidencia de H17.S1.M1 (HECHO) como estado TODO; de ahí salió también el 111/115 anterior (la tabla daba 112/115). Sin ese falso TODO, 117/120.) — anterior: **AVANCE: 111 / 115 — 96,5 %.** (EJEC-10 relevo f, NUBE, 2026-12-03, **H17 = merge de `nice-mayer` DENTRO de la rama: el merge inverso queda LIMPIO** (`git merge-tree` rc=0 contra `d89dcaed` y contra el tip nuevo `98f0edc1`). 10 conflictos resueltos; generados regenerados con su generador; `ci_pasos.sh` **15/15**; esquema ×2 sin deriva, humo 165/0. Regresión: entregas 62/102/191/4/2 **verde**; núcleo 112/120/544/12 verde **pero `testBarrido` ROJO (1)** por dos archivos de CU-14 que llegan idénticos desde nice-mayer (313 y 595 líneas): preexistente allí, EXTERNAL, no lo introdujo el merge. Colisiones registradas: `R-DES-07` deducción → `R-DES-09` (A21), doble `1.6.0` núcleo → `1.8.0` (A22).) — anterior: **AVANCE: 104 / 106 — 98,1 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: **R10-33 CORREGIDO, peldaño TESTED** — una orden sin siguiente intento con algún intento TIMEOUT/PENDIENTE queda RETENIDA (no RECHAZADA, sin `desembolso_rechazado`, sin segunda orden) y se libera solo por la anulación de R10-23 con cancelación confirmada; también en la base (R-DES-07). Regresión `--rerun-tasks` entregas 62/102/190/4/2 y núcleo 112/119/528/4, 0 fallas. `ci_pasos.sh` **14/15**: el único rojo sigue siendo R10-34 (espejo `apps/backoffice`, fuera del lote) → H16 y H15.S4.M2 A MEDIAS por ese gate. Sigue A MEDIAS H4.S1.M2 (`dart analyze`).)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
@@ -25,6 +25,39 @@
   - Esquema: **TESTED** — `generar_ddl.py` ×2 idéntico, `aplicar.sql` sobre base existente y nueva, semillas ×2, humo 166/0.
   - **No** `VERIFIED`: no se levantó el stack con gateway ni el backoffice; la evidencia step-up la firma un **doble
     declarado** de `identidad` (JWKS real por HTTP, regla 65), no `identidad` real.
+
+## H18 — 2026-12-03 (NUBE, EJEC-10 relevo g): REV-10 8.ª pasada (FAIL @fcdf80a8) — R10-37
+
+- Arranque: esperado el cierre de H17 del relevo f (`1e3fa68c`, REPORTE con H17 verificado) antes de tocar la rama.
+- **Defecto (reproducido, `evidencia/h18-r37-rojo.txt`):** con el código de `1e3fa68c`, caso E del informe — cuatro respuestas
+  sin desenlace → RETENIDA → el proveedor confirma `exitoso=true` → la orden seguía RETENIDA (5 tests, 3 failed; los 2 controles
+  de «sigue retenida» pasaban).
+- **Corrección (sin camino paralelo, sin cambio de esquema):** el bloque de éxito de `CU28EmitirDesembolso.anotarRespuesta`
+  se EXTRAJO tal cual a `aplicacion/AcreditacionDePago.java` (cerrar intento → `acreditar` → entrega ENTREGADA → outbox
+  `entregas.desembolso_acreditado` con `AsientoDeEntrega`) y lo llaman los dos lugares: la orden viva (como antes) y la RETENIDA
+  conciliable (`RetencionEnVuelo.conciliable`: RETENIDA + su incidencia de desenlace de R10-33 + cuenta apta según
+  `fn_des_cuenta_no_apta` + sin otra referencia ni monto en discusión). `DesembolsoRepositorio.acreditar` recibe los estados de
+  origen. El trigger ya admitía `RETENIDA → ACREDITADA` (rama ACREDITADA de `fn_des_validar_cuenta_destino`, vuelve a mirar la
+  cuenta). La incidencia de desenlace queda RESUELTA con la referencia. Una retenida por cuenta no apta (R10-18) o cuya cuenta
+  dejó de estar apta sigue RETENIDA (comportamiento previo).
+- **Idempotencia:** la segunda confirmación encuentra ACREDITADA y no hace nada (`esNuevo=false`, 1 evento, 1 asiento en el doble
+  del mayor); `referencia_proveedor` es UNIQUE en la base. **Monto:** `EntradaRespuesta.montoAcreditado` (opcional, contrato
+  2.10.0): si difiere, RETENIDA + incidencia `MONTO_NO_COINCIDE` CRITICA, una por referencia (repetir, con o sin monto, no
+  acredita). **Otra referencia** sobre ACREDITADA: incidencia `ENTREGA_DUPLICADA` CRITICA, una por referencia. Tipos del
+  catálogo existente (`ck_incidencia_entrega_tipo`); la referencia va en `evidencias` armada por la base (`jsonb_build_object`).
+- **Verificación:** `*CU28*` 87/0 (`evidencia/h18-r37-verde.txt`, `CU28PagoTardioRetenidaTest` 8/8; R10-23
+  `CU28AnulacionProveedorTest`/`CU28AnulacionTimeoutTest`/`CU28DesconocidoAgotadoTest` siguen verdes); `ci_pasos.sh` 15/15
+  (`evidencia/h18-ci-pasos.txt`; la 1.ª corrida dio 6d rojo hasta escribir los 5 criterios nuevos en CU-28); regresión
+  `--rerun-tasks` (`evidencia/h18-regresion.txt`) entregas 62/102/199/4/2 0 fallas, núcleo 112/120/544/12 0 fallas y
+  `testBarrido` 1 falla preexistente (CU-14, H17); esquema (`evidencia/h18-esquema.txt`) `generar_ddl` ×2 sin diff, `aplicar.sql`
+  ×2 en base nueva y ×2 en la existente rc=0, humo sin FALLA.
+- Dobles declarados (regla 65): el proveedor de pagos (P-14, sin contrato real ni webhook) y el mayor de núcleo (`MayorDeDoble`).
+
+### Asientos (regla 91.6), contra el doble del mayor
+- Caso E: 1 evento `desembolso_acreditado` → 1 asiento `AsientoDeEntrega(entrega, neto)` cuyas partidas cuadran (debe = haber,
+  `sumaDeSaldos = 0`, aserción de `pagoTardioSobreCuentaAptaAcredita`). Segunda confirmación → 0 asientos nuevos. Reversa: no
+  aplica a este cambio (no se revierte un pago; la anulación R10-23 sigue igual y no emite asiento). Redondeo: no hay división;
+  el monto viaja tal cual (`Dinero`, escala 2).
 
 ## H17 — 2026-12-03 (NUBE, EJEC-10 relevo f): merge de `origin/claude/nice-mayer-29szbv` DENTRO de la rama
 
@@ -196,6 +229,11 @@ Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas espera
   la pantalla del backoffice.
 
 ### No cubierto
+- H18: confirmación del proveedor solo contra el doble (P-14: no hay webhook ni contrato real); núcleo no se levantó para consumir
+  el `desembolso_acreditado` del pago tardío (asiento verificado contra `MayorDeDoble`). Pago confirmado sobre `ANULACION_PENDIENTE`:
+  sin cambios (anota el pago y abre CRITICA, como en R10-23); si el proveedor después rechaza la cancelación la orden vuelve a
+  RETENIDA con la referencia anotada y la re-confirmación con esa misma referencia SÍ se acredita, pero ese recorrido completo no
+  tiene prueba propia. Webhook real, UI y `dart analyze`: no corridos.
 - H16 (R10-33): el desenlace desconocido se ejercitó anotando respuestas con el caso de uso y un proveedor DOBLE (no hay webhook ni trabajo de reintento real); la incidencia del sistema no se miró en una pantalla (R10-35). No se probó una base con órdenes RECHAZADA históricas con intentos TIMEOUT (la regla nueva es solo en UPDATE: no las toca). en la retoma en la nube
 - P-25 contra `identidad` REAL: no emite `VERIFICAR_CUENTA_DESTINO` sin monto (EJEC-13). Se probó contra el doble del
   emisor con el validador y JWKS de producción. Tampoco gateway ni backoffice.
@@ -213,6 +251,9 @@ eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda c
 
 | ID | Qué se logró (observable) | Comando | Resultado |
 |---|---|---|---|
+| H18.S1.M1–M3 | **R10-37**: la RETENIDA por desenlace con pago confirmado sobre cuenta apta queda ACREDITADA con 1 evento y asiento que cuadra; repetida no duplica; monto/referencia distinta → incidencia CRITICA sin mover plata | `./gradlew :servicios:entregas:integrationTest --tests '*CU28*'` | PASS 87/0 · `evidencia/h18-r37-rojo.txt`, `evidencia/h18-r37-verde.txt` |
+| H18.S2.M1 | Contrato entregas 2.10.0 (`montoAcreditado`), Postman y catálogos regenerados, criterios CU-28 | `bash evidencia/ci_pasos.sh` | PASS 15/15 · `evidencia/h18-ci-pasos.txt` |
+| H18.S3.M1 | Regresión entregas + núcleo y esquema ×2 | gradle `--rerun-tasks` + `generar_ddl`/`aplicar.sql` ×2 | PASS entregas 62/102/199/4/2; núcleo 0 fallas salvo `testBarrido` preexistente (CU-14) · `evidencia/h18-regresion.txt`, `evidencia/h18-esquema.txt` |
 | H16.S1.M1–M2 | **R10-33**: agotar intentos con desenlace desconocido deja la orden RETENIDA (sin evento de rechazo ni segunda orden); se libera solo con cancelación confirmada | `integrationTest --tests '*CU28*'` | rojo 3/5 antes, PASS 79/79 · `evidencia/h16-r33-{rojo,verde}.txt` |
 | H16.S2.M1 | R-DES-07 en la base: no RECHAZADA con intento PENDIENTE/TIMEOUT | `generar_ddl.py` ×2 + `aplicar.sql` ×2 + humo + test con `svc_entregas` | PASS · `evidencia/h16-r33-esquema.txt` |
 | H16.S2.M2 | OpenAPI 2.9.1 + criterios CU-28 | `ci_pasos.sh`, `verificar_criterios.py` | 14/15 (solo R10-34) · `evidencia/h16-ci-pasos.txt` |
@@ -278,6 +319,14 @@ eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda c
 | H14.S4.M1 | Regresión de la rama | `./gradlew :servicios:{entregas,nucleo-financiero}:{check,webTest,integrationTest,testBarrido} --rerun-tasks` | entregas 62/100/169/2, núcleo 112/119/528/4, 0 fallas/omitidas; `ci_pasos.sh` final «FALLOS: ninguno» (`h14-regresion.txt`) |
 
 ## A medias
+
+### H18 (hito) — R10-37
+- Qué anda: las 5 microtareas HECHO; R10-37 TESTED en entregas con base real y rol real (ver Completado).
+- Qué no anda: el gate de regresión de núcleo sigue con `testBarrido` rojo (CU-14, preexistente, ver H17.S3.M2); la confirmación
+  del proveedor se ejercitó contra un DOBLE.
+- Qué falta exactamente: 9.ª pasada de REV-10 sobre este SHA; cuando exista el aviso firmado del proveedor (P-14), repetir el
+  caso E contra él; núcleo consumiendo `desembolso_acreditado` en runtime.
+- Dónde quedó: `claude/mvp-ejec10-entregas-stepup`, compila, regresión de entregas verde.
 
 ### H17.S3.M2 — regresión tras el merge de nice-mayer
 - Qué anda: entregas `check webTest integrationTest contractTest testBarrido --rerun-tasks` verde (62/102/191/4/2); núcleo
@@ -468,6 +517,9 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
 - Prueba de contrato productor de `aportes` para el 422 `AP-CU21-05` (no es mi servicio).
 
 ## Desvíos del plan
+- H18: además de lo planificado se agregaron 5 escenarios Gherkin a `docs/CasosDeUso/CU-28 ….md` (exigido por
+  `verificar_criterios.py`) y se commitearon los generados del contrato (Postman, `catalogo-operaciones.json` y su espejo
+  `apps/backoffice/.../operaciones.json`), todos salida de su generador. La evidencia del rojo se sacó con el plan ya escrito.
 - H16: el barrido de 300 líneas falló por la corrección (`CU28EmitirDesembolso.java` 304); se reflowaron 3 comentarios del mismo archivo (sin cambio de código) → 299. Queda al límite: el próximo cambio ahí tiene que extraer una pieza.
 - H16: además de lo planificado se agregaron 4 escenarios Gherkin a `docs/CasosDeUso/CU-28 ….md` (exigido por `verificar_criterios.py`) y los nombres de prueba se pasaron a Dado/Cuando/Entonces.
 - H16: no se abrió estado nuevo de orden: se reusó RETENIDA + ANULACION_PENDIENTE (R10-18/R10-23), como pidió la orquestadora.
@@ -522,6 +574,11 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
   heredadas de núcleo aprobaban como participante (TEST_BUG); ahora operadores (`BaseDeBilletera.operadorDe`).
 
 ## Riesgos residuales y deuda
+- R10-37 · la «retenida por desenlace» se reconoce por su incidencia `DESEMBOLSO_RECHAZADO` con `evidencias @> [{ordenId}]`
+  (no hay columna de motivo): si alguien borrara esa incidencia la orden ya no se concilia sola (falla cerrado: sigue RETENIDA).
+- R10-38 (Baja) sigue abierto: `intento_desembolso` sin trigger de transiciones; no entró en este lote.
+- R10-39 · una orden ya ACREDITADA con OTRA referencia solo abre incidencia (no anota el intento): la segunda referencia vive en
+  `evidencias` de la incidencia.
 - R10-28 · desde 2.9.0 cualquier código de fallo fuera de `NO_EJECUTADA` (o ninguno) es `TIMEOUT`: más órdenes irán a ANULACION_PENDIENTE (falla cerrado, lo buscado). Riesgo preexistente que esto NO cubre: tras `TIMEOUT` el desembolso se reintenta y, agotados los intentos, la orden pasa a RECHAZADA y libera la entrega aunque el desenlace siga desconocido (posible doble pago si el primero se ejecutó). Proponer a REV-10 como hallazgo aparte.
 - P-25b · un titular puede pedir revisión una y otra vez (cada RECHAZADA admite una revisión, por otro operador que el último que rechazó): sin tope. A confirmar con Pablo.
 - 2.9.0 · `EN_REVISION` es un valor nuevo de enum en dos respuestas: un cliente con enum cerrado sin regenerar falla al leerlo (changelog (12)).
@@ -545,6 +602,10 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
   datos»: no expone nada, pero alguien podría inflar su propio rastro. Lectura del registro sigue reservada.
 
 ## Decisiones y ambigüedades (a confirmar)
+- A23 · R10-37: solo la RETENIDA por desenlace (R10-33) se acredita sola con la confirmación del proveedor; la retenida por
+  cuenta no apta (R10-18) sigue esperando a una persona aunque la cuenta vuelva a estar apta · REV-10 / Pablo.
+- A24 · R10-37: `montoAcreditado` es opcional (si el proveedor no lo informa, se acredita el monto de la orden) y la incidencia
+  de monto distinto usa el tipo existente `MONTO_NO_COINCIDE`; la de otra referencia, `ENTREGA_DUPLICADA` · REV-10 / Pablo.
 - A21 · H17: colisión de ID `R-DES-07` entre EJEC10 y EJEC1 → la regla de deducción de EJEC1 pasa a `R-DES-09` (la evidencia histórica de EJEC1 conserva el número viejo) · orquestadora / EJEC1 / Pablo.
 - A22 · H17: colisión de versión OpenAPI núcleo (dos `1.6.0`) → se agrega `1.8.0` de integración sin renumerar las entradas publicadas · orquestadora / Pablo.
 - A19 · R10-33: «rechazo definitivo documentado» = intento `FALLIDO` (lista `NO_EJECUTADA`, que incluye `CUENTA_INACTIVA` reintentable); si todos los intentos son FALLIDO la orden queda RECHAZADA aunque alguno fuera reintentable · Pablo / Tesorería al documentar los códigos del proveedor (P-14).
