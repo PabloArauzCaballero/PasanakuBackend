@@ -1,0 +1,6 @@
+gradle rc=0
+yarn rc=0
+build tokens rc=0
+build simulado rc=0
+build diseno-flutter rc=0
+build movil rc=0
