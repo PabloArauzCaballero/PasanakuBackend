@@ -1,0 +1,8 @@
+$ ./gradlew --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:aportes:integrationTest :servicios:aportes:check
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+    java.lang.AssertionError: [tamano-archivo: 300 lineas o mas bloquean — son varias piezas que nadie separo] 
+    Expecting empty but was: ["main/java/bo/aportaya/aportes/infraestructura/ObligacionRepositorio.java  305 lineas (limite 300)"]
+4 tests completed, 1 failed
+> Task :servicios:aportes:testBarrido FAILED
+BUILD FAILED in 2m 40s
+exit=1

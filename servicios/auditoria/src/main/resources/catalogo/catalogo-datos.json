@@ -66,7 +66,7 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 48,
    "tablasDeNegocio": 45,
-   "columnas": 560,
+   "columnas": 561,
    "relaciones": 101,
    "appendOnly": 3,
    "conDatosPersonales": 12,
@@ -77,7 +77,7 @@
    "descripcion": "Entregas de Fondo. Que la bolsa llegue completa, a la persona correcta, una sola vez.",
    "tablas": 20,
    "tablasDeNegocio": 16,
-   "columnas": 236,
+   "columnas": 237,
    "relaciones": 38,
    "appendOnly": 0,
    "conDatosPersonales": 1,
@@ -99,7 +99,7 @@
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
    "tablas": 43,
    "tablasDeNegocio": 39,
-   "columnas": 480,
+   "columnas": 482,
    "relaciones": 117,
    "appendOnly": 6,
    "conDatosPersonales": 1,
@@ -110,7 +110,7 @@
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
    "tablas": 29,
    "tablasDeNegocio": 26,
-   "columnas": 309,
+   "columnas": 311,
    "relaciones": 51,
    "appendOnly": 4,
    "conDatosPersonales": 2,
@@ -154,7 +154,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 34,
    "tablasDeNegocio": 31,
-   "columnas": 396,
+   "columnas": 397,
    "relaciones": 79,
    "appendOnly": 8,
    "conDatosPersonales": 5,
@@ -187,7 +187,7 @@
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
    "tablas": 32,
    "tablasDeNegocio": 28,
-   "columnas": 353,
+   "columnas": 354,
    "relaciones": 65,
    "appendOnly": 2,
    "conDatosPersonales": 4,
@@ -200,7 +200,7 @@
    "tablasDeNegocio": 18,
    "columnas": 189,
    "relaciones": 24,
-   "appendOnly": 2,
+   "appendOnly": 4,
    "conDatosPersonales": 1,
    "servicio": "transparencia"
   }
@@ -13294,7 +13294,10 @@
     "negocio": "- PEP: si el cliente es una persona expuesta políticamente —o familiar o allegado— la relación exige debida diligencia reforzada y aprobación de nivel superior. Guardar cargo, institución, país y período es lo que permite saber cuándo deja de serlo.\n- Beneficiario final: quién controla realmente. Aplica sobre todo cuando el titular es una organización, una asociación o un grupo con personería.\n- Origen de fondos: para operaciones sobre umbral, la declaración de dónde salió la plata, con documento de respaldo y su hash.",
     "porQue": "Porque son exactamente los tres papeles que se piden en una inspección, y porque cuando aparece un problema con un cliente, la primera pregunta es \"¿le preguntaron?\". Sin estas tablas la respuesta es \"verbalmente\"."
    },
-   "reglas": [],
+   "reglas": [
+    "ix_beneficiario_final_vigentes",
+    "ck_beneficiario_final_sustitucion"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -13377,6 +13380,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "sustituido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de sustituido en beneficiario_final.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -13394,7 +13407,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: ix_beneficiario_final_vigentes, ck_beneficiario_final_sustitucion.",
    "clasificacion": {
     "personales": 1,
     "financieros": 0,
@@ -23924,7 +23937,9 @@
     "porQue": "Sin deducciones línea a línea, la única alternativa es un campo total_descontado que nadie puede auditar ni explicar. Y el beneficiario tiene todo el derecho a saber por qué recibió menos."
    },
    "notaDeSistema": "referencia_origen_id polimórfica según el tipo: obligacion_aporte.id (M3) y cobertura_incumplimiento.id (M8). revertida_en permite anular una deducción aplicada por error sin borrar el rastro.",
-   "reglas": [],
+   "reglas": [
+    "uq_deduccion_entrega_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -24017,6 +24032,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -24045,7 +24070,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de entrega_fondo. La referencian tarifas.cargo_comision.",
+   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de entrega_fondo. La referencian tarifas.cargo_comision. Reglas nombradas: uq_deduccion_entrega_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -31101,7 +31126,9 @@
     "negocio": "El desglose aplicadoACapital / aplicadoARecargos importa mucho y es fuente frecuente de disputa: si todo se imputa primero a recargos, el capital nunca baja y la deuda se vuelve perpetua. La regla de imputación debe ser explícita y visible, no una decisión enterrada en el código.\n\norigen cubre las cinco formas reales de recuperar:\n- PAGO_VOLUNTARIO: pagó.\n- DESCUENTO_DE_ENTREGA: la más efectiva de todas. Cuando le toca cobrar su turno, se le descuenta. Es el único momento del ciclo en que el sistema tiene plata del deudor en la mano.\n- EJECUCION_AVAL: pagó el que respondía por él.\n- ACUERDO_QUITA: pagó una parte negociada.\n- COMPENSACION: se cruzó contra un saldo a favor.",
     "porQue": "Append-only: los abonos no se editan. Si hubo un error, se registra la reversión (revertido_en). Es dinero: la trazabilidad no es opcional."
    },
-   "reglas": [],
+   "reglas": [
+    "uq_abono_recuperacion_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -31242,6 +31269,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -31299,7 +31336,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de aportes.pago, deuda_participante, entregas.entrega_fondo, identidad.usuario, movimiento_fondo.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de aportes.pago, deuda_participante, entregas.entrega_fondo, identidad.usuario, movimiento_fondo. Reglas nombradas: uq_abono_recuperacion_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,
@@ -37059,7 +37096,9 @@
     "porQue": "Es plata de los participantes. Si el fondo fuera solo un campo saldo que sube y baja, nadie podría verificar en qué se usó su aporte al fondo — y eso reproduce exactamente la opacidad que la plataforma quiere eliminar."
    },
    "notaDeSistema": "Append-only, con UPDATE/DELETE revocados a nivel de rol. asiento_contable_id → M3: cada movimiento del fondo tiene su contrapartida contable.",
-   "reglas": [],
+   "reglas": [
+    "uq_movimiento_fondo_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -37176,6 +37215,16 @@
      "sistema": "UUID, opcional, referencia a usuario.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -37234,7 +37283,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de fondo_garantia, identidad.usuario, nucleo_financiero.asiento_contable. La referencian abono_recuperacion, cobertura_incumplimiento.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de fondo_garantia, identidad.usuario, nucleo_financiero.asiento_contable. La referencian abono_recuperacion, cobertura_incumplimiento. Reglas nombradas: uq_movimiento_fondo_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -44813,6 +44862,26 @@
      "negocio": "Atributo que representa cupos morosos en el modelo de periodo.",
      "origenNegocio": "convencion",
      "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuotas_confirmadas",
+     "tipo": "SMALLINT",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa cuotas confirmadas en el modelo de periodo.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuotas_confirmadas_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de cuotas confirmadas en periodo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],
@@ -56218,7 +56287,7 @@
       "columnaDestino": "id",
       "restriccion": "fk_puntaje_reputacion_usuario_id",
       "alBorrar": "RESTRICT",
-      "cardinalidad": "1:1",
+      "cardinalidad": "N:1",
       "obligatoria": true
      },
      {
@@ -65097,7 +65166,8 @@
    "notaDeSistema": "Trigger AFTER que valida el cuadre en cada asiento confirmado. numero correlativo (BIGSERIAL): un salto en la numeración es una señal de alarma.",
    "reglas": [
     "ck_asiento_reversa_distinta",
-    "ck_asiento_reversado_enlazado"
+    "ck_asiento_reversado_enlazado",
+    "uq_asiento_contable_reversa_unica"
    ],
    "columnas": [
     {
@@ -65386,7 +65456,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, erp.periodo_contable, grupos.grupo, identidad.usuario. La referencian asiento_contable, erp.cobro_cuenta_por_cobrar, erp.depreciacion_activo, erp.factura_proveedor, erp.pago_a_proveedor, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.movimiento_fondo, movimiento_contable, tarifas.devengo_comision, tarifas.liquidacion_ingresos, transaccion_billetera. Reglas nombradas: ck_asiento_reversa_distinta, ck_asiento_reversado_enlazado.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, erp.periodo_contable, grupos.grupo, identidad.usuario. La referencian asiento_contable, erp.cobro_cuenta_por_cobrar, erp.depreciacion_activo, erp.factura_proveedor, erp.pago_a_proveedor, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.movimiento_fondo, movimiento_contable, tarifas.devengo_comision, tarifas.liquidacion_ingresos, transaccion_billetera. Reglas nombradas: ck_asiento_reversa_distinta, ck_asiento_reversado_enlazado, uq_asiento_contable_reversa_unica.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -66326,7 +66396,9 @@
     "negocio": "Es el control de calidad diario del dinero. La disciplina que impone es simple y poderosa: cada día se cierra, y si no cuadra, no se cierra. Los descuadres se resuelven el mismo día, cuando todavía se recuerda qué pasó, en vez de acumularse hasta volverse irresolubles.\n\nreabrir(motivo, adminId) existe porque a veces hay que corregir un día ya cerrado — pero deja constancia de quién lo reabrió y por qué, que es lo que un auditor va a mirar primero.",
     "porQue": "Sin cierre diario, un descuadre puede vivir meses. cuadrado = FALSE mientras exista una excepción sin resolver de esa fecha: la excepción no se puede ignorar, bloquea el cierre."
    },
-   "reglas": [],
+   "reglas": [
+    "ck_cierre_diario_moneda"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -66377,6 +66449,16 @@
      "negocio": "Importe monetario correspondiente a excepciones en cierre_diario.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(16,2), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -66458,7 +66540,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian conciliacion_custodia.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian conciliacion_custodia. Reglas nombradas: ck_cierre_diario_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -73126,6 +73208,7 @@
     "uq_tx_inversion_origen",
     "uq_tx_rescate_origen",
     "uq_tx_compra_mercado_origen",
+    "uq_transaccion_billetera_asiento",
     "ix_transaccion_ocurrida"
    ],
    "columnas": [
@@ -73557,7 +73640,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, ix_transaccion_ocurrida.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -80871,7 +80954,8 @@
    },
    "notaDeSistema": "UNIQUE (deduccion_entrega_id). Tras tres intentos fallidos, el devengo pasa a [[cuenta_por_cobrar_comision]] y entra al circuito de cobranza de M8 en lugar de reintentar indefinidamente.",
    "reglas": [
-    "uq_cargo_deduccion"
+    "uq_cargo_deduccion",
+    "uq_cargo_comision_cobrado"
    ],
    "columnas": [
     {
@@ -81048,7 +81132,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.obligacion_aporte, devengo_comision, entregas.deduccion_entrega, nucleo_financiero.transaccion_billetera. Reglas nombradas: uq_cargo_deduccion.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.obligacion_aporte, devengo_comision, entregas.deduccion_entrega, nucleo_financiero.transaccion_billetera. Reglas nombradas: uq_cargo_deduccion, uq_cargo_comision_cobrado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -82968,7 +83052,9 @@
     "queEs": "Los dos finales alternativos del devengo: se devuelve o queda por cobrar.",
     "negocio": "La devolución tipifica el motivo —entrega anulada, error de tarifa, reclamo procedente, falla de servicio— porque cada uno alimenta un indicador distinto: los errores de tarifa son deuda técnica, las fallas de servicio son riesgo operativo, y los reclamos procedentes son el indicador que mira el defensor del consumidor financiero.\n\nLa cuenta por cobrar conecta con la gestión de cobranza (M8), reutilizando toda la maquinaria que ya existe para la mora de aportes."
    },
-   "reglas": [],
+   "reglas": [
+    "uq_devolucion_comision_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -83097,6 +83183,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -83165,7 +83261,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cumplimiento.reclamo_cliente, devengo_comision, identidad.usuario, nucleo_financiero.transaccion_billetera. La referencian cumplimiento.reclamo_cliente, nota_credito_debito.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cumplimiento.reclamo_cliente, devengo_comision, identidad.usuario, nucleo_financiero.transaccion_billetera. La referencian cumplimiento.reclamo_cliente, nota_credito_debito. Reglas nombradas: uq_devolucion_comision_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -87023,7 +87119,7 @@
    "modulo": "06",
    "nombreModulo": "Transparencia y Reputación",
    "servicio": "transparencia",
-   "appendOnly": false,
+   "appendOnly": true,
    "negocio": {
     "queEs": "El desglose del puntaje por factor: valor crudo, normalizado, contribución y tendencia.",
     "negocio": "Es lo que hace explicable el score. Permite mostrar: \"puntualidad: 340 puntos (subiendo); permanencia: 210 puntos (estable); incumplimientos: -80 puntos (mejorando)\". Sin el desglose, el usuario ve un número que se mueve sin entender por qué, y eso genera desconfianza en el sistema mismo.\n\ntendencia es lo que convierte el score en algo accionable: saber que vas subiendo motiva; saber solo que tenés 640 no.",
@@ -87119,7 +87215,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de puntaje_reputacion.",
+   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de puntaje_reputacion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -88858,6 +88954,7 @@
    },
    "notaDeSistema": "usuario_id UNIQUE. reputacion_usuario (M1) se mantiene sincronizada como caché de lectura para el login y el perfil. proximo_recalculo_en indexado para el barrido de recálculo.",
    "reglas": [
+    "uq_puntaje_reputacion_vigente",
     "ex_puntaje_vigente"
    ],
    "columnas": [
@@ -88879,9 +88976,8 @@
      "referencia": "usuario",
      "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario, restricción única.",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
      "sensibilidad": "NINGUNA",
-     "unica": true,
      "esquemaReferencia": "identidad"
     },
     {
@@ -89056,7 +89152,7 @@
       "columnaDestino": "id",
       "restriccion": "fk_puntaje_reputacion_usuario_id",
       "alBorrar": "RESTRICT",
-      "cardinalidad": "1:1",
+      "cardinalidad": "N:1",
       "obligatoria": true
      },
      {
@@ -89083,7 +89179,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, modelo_scoring. La referencian componente_score. Reglas nombradas: ex_puntaje_vigente.",
+   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, modelo_scoring. La referencian componente_score. Reglas nombradas: uq_puntaje_reputacion_vigente, ex_puntaje_vigente.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -89693,7 +89789,7 @@
    "modulo": "06",
    "nombreModulo": "Transparencia y Reputación",
    "servicio": "transparencia",
-   "appendOnly": false,
+   "appendOnly": true,
    "negocio": {
     "queEs": "Una fotografía del puntaje en un momento concreto, con el detalle de sus factores.",
     "negocio": "Congela el estado en los momentos que importan:\n- INGRESO_A_GRUPO: con qué reputación entró. Es lo que impide juzgarlo después con información que no existía cuando se lo aceptó.\n- CIERRE_DE_GRUPO: con qué terminó, para medir el efecto del grupo.\n- AUDITORIA: estado en la fecha de una revisión.\n- PERIODICO: serie histórica para ver la evolución.",
@@ -89800,7 +89896,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian certificado_reputacion.",
+   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario. La referencian certificado_reputacion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

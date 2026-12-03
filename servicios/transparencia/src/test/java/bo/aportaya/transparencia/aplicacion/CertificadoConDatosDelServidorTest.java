@@ -61,7 +61,7 @@ class CertificadoConDatosDelServidorTest {
         when(certificados.certificadoPorSnapshot(any(), any())).thenReturn(Optional.empty());
         when(certificados.emitirCertificado(any(), any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(UUID.randomUUID());
-        when(snapshots.disponiblesDelTitular(any(), eq(FOTO), eq(TITULAR))).thenReturn(Optional.of(REALES));
+        when(snapshots.disponiblesDelTitular(any(), eq(FOTO), eq(ctx))).thenReturn(Optional.of(REALES));
         identidadVerificada = true;
         VerificacionDeIdentidad identidad = usuario -> identidadVerificada;
         cu75 = new CU75EmitirCertificado(
@@ -89,7 +89,7 @@ class CertificadoConDatosDelServidorTest {
     @DisplayName("Límite · una foto que no es del titular es «no hay foto»: no se firma nada")
     void fotoAjenaNoSeFirma() {
         UUID ajena = UUID.randomUUID();
-        when(snapshots.disponiblesDelTitular(any(), eq(ajena), eq(TITULAR))).thenReturn(Optional.empty());
+        when(snapshots.disponiblesDelTitular(any(), eq(ajena), eq(ctx))).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> cu75.emitir(new EntradaCertificado(TITULAR, ajena, Set.of("puntaje"), 90), ctx))
                 .isInstanceOf(ErrorDeNegocio.class)

@@ -67,6 +67,20 @@ public class CU33DevolverComision {
             var devengo = devengos.ver(dsl, entrada.devengoId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(33, 2), "Ese devengo no existe."));
 
+            // R1-01 · R-TAR-11 y R-TAR-18: TODA devolucion de este devengo pasa en fila desde aca. Sin esto, dos
+            // pedidos simultaneos calculaban el tope sobre la misma suma y devolvian de mas (8 x Bs 18 sobre Bs 18
+            // dejaban Bs 144). Tambien serializa los reintentos con la misma clave; uq_devolucion_comision_clave y
+            // tg_devolucion_maxima son el respaldo en la base.
+            devoluciones.bloquearDevengo(dsl, devengo.id());
+            var previa = devoluciones.porClave(
+                    dsl,
+                    devengo.id(),
+                    entrada.claveIdempotencia(),
+                    devengo.montoTotal().moneda());
+            if (previa.isPresent()) {
+                return repetida(dsl, devengo.id(), previa.get(), entrada);
+            }
+
             // AP-CU33-02: si nunca se cobro, no hay nada que devolver. Devolver sobre un
             // devengo no cobrado seria regalar plata que nunca entro.
             Dinero cobrado =
@@ -90,6 +104,14 @@ public class CU33DevolverComision {
             }
 
             var factura = devoluciones.facturaDe(dsl, devengo.id());
+            // REV1-R2-01 · R-TAR-10: la plata y el papel van atados. Sin factura no hay nota que emitir, y devolver
+            // sin ella deja un ingreso declarado que ya no existe: no se devuelve (ambiguedad A5 del PLAN).
+            if (factura.isEmpty()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(33, 3),
+                        "Ese devengo no tiene factura: la devolucion sale con su nota de credito o no sale.",
+                        Map.of("motivo", "SIN_FACTURA"));
+            }
             // AP-CU33-03: una factura emitida offline y sin enviar no admite nota de
             // credito todavia. Primero se envia el documento original; si no, la nota
             // corrige algo que para el servicio de impuestos no existe.
@@ -101,7 +123,7 @@ public class CU33DevolverComision {
                         "La factura sigue offline sin enviar: primero se envia y despues se emite la nota.");
             }
 
-            UUID devolucionId = devoluciones.registrar(
+            var escrita = devoluciones.registrar(
                     dsl,
                     devengo.id(),
                     entrada.autorizadaPor(),
@@ -110,7 +132,21 @@ public class CU33DevolverComision {
                     entrada.monto(),
                     entrada.forma(),
                     entrada.reclamoId().orElse(null),
+                    entrada.claveIdempotencia(),
                     ahora);
+            if (escrita.isEmpty()) {
+                // uq_devolucion_comision_clave capturado: otra transaccion escribio la misma clave entre la busqueda
+                // y el INSERT. No se emite nada: se responde con la que quedo.
+                var ganadora = devoluciones
+                        .porClave(
+                                dsl,
+                                devengo.id(),
+                                entrada.claveIdempotencia(),
+                                devengo.montoTotal().moneda())
+                        .orElseThrow();
+                return repetida(dsl, devengo.id(), ganadora, entrada);
+            }
+            UUID devolucionId = escrita.get();
 
             UUID notaId = null;
             String cuf = null;
@@ -161,6 +197,42 @@ public class CU33DevolverComision {
         });
     }
 
+    /**
+     * El reintento devuelve la devolucion original con su nota y lo que queda disponible HOY, sin devolver ni emitir
+     * nada otra vez. Si la clave se usa para otra cosa (otro monto, otra persona), no es un reintento: es un error del
+     * cliente, y no se crea otra devolucion.
+     */
+    private SalidaDevolucion repetida(
+            org.jooq.DSLContext dsl,
+            UUID devengoId,
+            DevolucionRepositorio.Devolucion previa,
+            EntradaDevolucion entrada) {
+        // R1-05: es reintento solo si es el MISMO pedido, campo por campo. Otro motivo, forma, detalle o reclamo con la
+        // misma clave no se contesta con la devolucion anterior como si fuera la pedida.
+        boolean mismoPedido = previa.monto().equals(entrada.monto())
+                && previa.autorizadaPor().equals(entrada.autorizadaPor())
+                && previa.motivo().equals(entrada.motivo())
+                && previa.detalle().equals(entrada.detalle())
+                && previa.forma().equals(entrada.forma())
+                && previa.reclamoId().equals(entrada.reclamoId());
+        if (!mismoPedido) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(33, 1), "La clave de idempotencia ya identifica otra devolucion de este devengo.");
+        }
+        Dinero cobrado = devengos.cobradoDe(dsl, devengoId, previa.monto().moneda());
+        Dinero disponibleAntes = cobrado.menos(devoluciones.devueltoAntesDe(dsl, devengoId, previa));
+        Dinero disponibleHoy = cobrado.menos(
+                devoluciones.devueltoDe(dsl, devengoId, previa.monto().moneda()));
+        var nota = devoluciones.notaDe(dsl, previa.id());
+        return new SalidaDevolucion(
+                previa.id(),
+                nota.map(DevolucionRepositorio.Nota::id).orElse(null),
+                nota.map(DevolucionRepositorio.Nota::cuf).orElse(null),
+                !disponibleAntes.esMayorQue(previa.monto()),
+                disponibleHoy);
+    }
+
+    /** {@code claveIdempotencia}: la {@code Idempotency-Key} de la peticion (B-02, R-TAR-18). */
     public record EntradaDevolucion(
             UUID devengoId,
             String motivo,
@@ -168,7 +240,16 @@ public class CU33DevolverComision {
             Dinero monto,
             String forma,
             Optional<UUID> reclamoId,
-            UUID autorizadaPor) {}
+            UUID autorizadaPor,
+            String claveIdempotencia) {
+
+        /** R1-02 · sin clave no hay devolucion: la base tambien la exige (ck_devolucion_comision_clave). */
+        public EntradaDevolucion {
+            if (claveIdempotencia == null || claveIdempotencia.isBlank()) {
+                throw new IllegalArgumentException("Una devolucion de comision exige su clave de idempotencia.");
+            }
+        }
+    }
 
     public record SalidaDevolucion(
             UUID devolucionId, UUID notaCreditoId, String cuf, boolean devolucionTotal, Dinero disponibleRestante) {}

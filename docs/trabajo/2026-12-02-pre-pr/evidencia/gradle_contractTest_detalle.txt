@@ -1,0 +1,5 @@
+MatrizDeAutorizacionContratoTest > rechaza: toda operacion de participante que nombra a una persona declara como no cruza a otra FAILED
+    java.lang.AssertionError: [el rol correcto sobre el recurso ajeno sigue siendo acceso indebido (regla 90.1.2-3)] 
+    Expecting empty but was: ["aportes GET /aportes/participantes/{participanteId}/obligaciones-abiertas (listarMisObligacionesAbiertas) (servicios/aportes/src/main/java/bo/aportaya/aportes/web/RutasDeObligacionesDelParticipante.java:55) exige BILLETERA_VER y nombra a una persona; sin ambito declarado"]
+        at bo.aportaya.plataforma.pruebas.seguridad.MatrizDeAutorizacionContratoTest.todaOperacionConPersonaDeclaraSuAmbito(MatrizDeAutorizacionContratoTest.java:173)
+

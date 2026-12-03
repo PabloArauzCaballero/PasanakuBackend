@@ -1,0 +1,16 @@
+# REV-6 segunda vuelta: R6-08 (ATQ-11) y R6-09 (ATQ-12) — cumplimiento con svc_cumplimiento
+
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests CUCumplimientoRolRealTest   # CU03DeclararPep + CalificacionRiesgoRepositorio + DiligenciaRepositorio de 8476fa73
+CUCumplimientoRolRealTest > REV-6 ATQ-12 · con svc_cumplimiento, quien tiene una diligencia COMPLETA de un revisor SI puede declararse PEP FAILED
+    org.jooq.exception.DataAccessException: SQL [update "cumplimiento"."debida_diligencia" set tipo = ? where usuario_id = cast(? as uuid)]; ERROR: R-UIF-10: falta segunda revisión independiente
+CUCumplimientoRolRealTest > REV-6 ATQ-11 · con svc_cumplimiento, subir la calificacion NO aleja la proxima revision que agendo el analista FAILED
+     but was: 2027-06-02 (java.time.LocalDate)
+8 tests completed, 2 failed
+> Task :servicios:cumplimiento:integrationTest FAILED
+BUILD FAILED in 16s
+
+$ ... # con la correccion
+BUILD SUCCESSFUL in 13s
+
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests CUCumplimientoRolRealTest --tests CU03Test --tests CU02Test   # con la correccion
+BUILD SUCCESSFUL in 21s

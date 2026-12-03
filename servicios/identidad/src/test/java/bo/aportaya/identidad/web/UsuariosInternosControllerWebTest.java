@@ -15,7 +15,6 @@ import bo.aportaya.identidad.aplicacion.ListarUsuariosInternos;
 import bo.aportaya.identidad.aplicacion.ResolverNombresDeUsuariosInternos;
 import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
-import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoResumen;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -198,15 +197,9 @@ class UsuariosInternosControllerWebTest {
     }
 
     @Test
-    @DisplayName("asignarRoles: 200 con lista de roles y motivo CU-08")
-    void asignarRolesOk() throws Exception {
-        UsuarioInternoDetalle actualizado = new UsuarioInternoDetalle();
-        actualizado.setId(PERFIL_ID);
-        actualizado.setRoles(List.of("RISK_ANALYST", "FRAUD_ANALYST"));
-
-        when(casoDeUso.asignarRoles(any(), any(EntradaAsignarRolesUsuarioInterno.class), any()))
-                .thenReturn(actualizado);
-
+    @DisplayName(
+            "asignarRoles (PUT deprecado, R2-01): 410 AP-CU08-16 sin efecto aun con el permiso: cambiaba roles sin step-up")
+    void asignarRolesRetirada() throws Exception {
         String json =
                 """
                 {
@@ -215,12 +208,30 @@ class UsuariosInternosControllerWebTest {
                 }
                 """;
 
+        for (String permiso : List.of("USUARIOS_INTERNOS_GESTIONAR", "ACCESOS_ADMINISTRAR")) {
+            mvc.perform(put("/usuarios-internos/{id}/roles", PERFIL_ID)
+                            .with(Sesiones.como("SISTEMAS_ADMIN", permiso))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(json))
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU08-16"));
+        }
+        verifyNoInteractions(casoDeUso);
+    }
+
+    @Test
+    @DisplayName("asignarRoles (PUT deprecado): sin el permiso responde 403, no 410: no le cuenta a nadie que existio")
+    void asignarRolesSinPermiso() throws Exception {
         mvc.perform(put("/usuarios-internos/{id}/roles", PERFIL_ID)
-                        .with(Sesiones.como("SISTEMAS_ADMIN", "USUARIOS_INTERNOS_GESTIONAR"))
+                        .with(Sesiones.como("PARTICIPANTE"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.roles[1]").value("FRAUD_ANALYST"));
+                        .content("{\"roles\":[\"X\"],\"motivo\":\"motivo valido\"}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(put("/usuarios-internos/{id}/roles", PERFIL_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"roles\":[\"X\"],\"motivo\":\"motivo valido\"}"))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(casoDeUso);
     }
 
     @Test

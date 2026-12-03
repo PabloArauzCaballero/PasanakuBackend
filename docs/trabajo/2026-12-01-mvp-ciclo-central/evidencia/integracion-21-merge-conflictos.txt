@@ -1,0 +1,25 @@
+Integración 21 (INTEG-7, 2026-12-03 00:34Z) — EJEC-11 NO integrada: no cumple las condiciones de la consigna. Nada se mezcló ni empujó.
+
+--- Condición 1: REV-11 PASS
+> **VEREDICTO (pasada H10, 2026-12-03): PASS — 0 Alta · 0 Media · 3 Baja · 1 Nit** sobre `6284dff4f`. Los 5 hallazgos
+→ CUMPLE
+
+--- Condición 2: relevo f HECHO con ci_pasos 15/15 y regresión verde
+origin/claude/mvp-ejec11-orden-por-calificacion @ 62227bccd: WIP: EJEC11 relevo f: spotless del test de vigencia; regresion grupos y transparencia en verde
+> **AVANCE: 4 / 10 — 40,0 %.** Merge `--no-ff` de nice-mayer hecho y empujado (8f19fdfa9, sin force); 7 conflictos resueltos; merge inverso limpio. Regresión, CI local y front EN CURSO.
+→ NO CUMPLE (WIP: CI local y front EN CURSO; base mezclada d89dcaed1)
+
+--- Condición 3: merge en nice-mayer SIN conflictos
+$ git merge-tree --write-tree --name-only f88bb1c58 origin/claude/mvp-ejec11-orden-por-calificacion
+923135ccba7411860f14ea4ea7e7c27d7d5c602b
+CONFLICT (content): Merge conflict in scripts/metadata_enriquecida.json
+CONFLICT (content): Merge conflict in servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+CONFLICT (content): Merge conflict in servicios/grupos/src/main/resources/openapi/grupos.yaml
+rc=1
+→ NO CUMPLE: 3 conflictos nuevos, que entran con EJEC-8 (integración 20) después de la base d89dcaed1 que mezcló el relevo f.
+
+Destraba (tanda 2): relevo g de EJEC-11: merge --no-ff de origin/claude/nice-mayer-29szbv @ f88bb1c58 en la rama EJEC-11, resolver los 3 archivos (2 son generados: regenerar metadata_enriquecida.json con generar_semillas.py y catalogo-datos.json con catalogo_de_datos.py --escribir; grupos.yaml a mano conservando las operaciones de ambos lados), cerrar el relevo con ci_pasos 15/15, regresión de grupos y transparencia y yarn test:front; luego reintentar la integración 21.
+
+--- Comprobación de la causa
+$ git merge-tree --write-tree --name-only 3d79c636c 62227bccd   (nice-mayer antes de EJEC-8)
+CONFLICT: 0 · rc=0 → los 3 conflictos los introduce el merge de EJEC-8 (278ce7db8).
