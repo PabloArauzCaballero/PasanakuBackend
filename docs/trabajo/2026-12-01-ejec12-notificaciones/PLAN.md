@@ -359,15 +359,15 @@ bandeja es solo del canal IN_APP» (`CU80PuertasTest:69-71`), que pasa a afirmar
 UNA fila en su bandeja por hecho (aunque el hecho salga por IN_APP y un externo, o por un respaldo), y reprocesar el
 mismo aviso no agrega otra.
 **DoD:** pruebas dirigidas con PostgreSQL real y rol `svc_notificaciones` + regresión completa de notificaciones 0 fallos
-+ `testBarrido` + `ci_pasos.sh` 15/15 + `git merge-tree` exit 0. **Estado:** EN CURSO
++ `testBarrido` + `ci_pasos.sh` 15/15 + `git merge-tree` exit 0. **Estado:** HECHO (5/5)
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H13.S1.M1 | `DespachoDeAviso.materializar` deja fila de bandeja para todo canal; en un hecho multicanal, una sola por hecho y usuario (candado de transacción por hecho) | `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` verde sin tocar sus aserciones | `./gradlew :servicios:notificaciones:integrationTest --tests '*CU80AvisoDeAccesoTest*' --rerun-tasks` | HECHO (`evidencia/H13-S1-M1-bandeja-siempre.txt`: 4/4, la roja de D-15 en verde sin tocar la prueba) |
 | H13.S1.M2 | `CU80PuertasTest#pushVerificadoConProveedor` ajustado a D-15 (PUSH deja 1 fila, con esa notificación) + prueba nueva: hecho IN_APP+CORREO ⇒ 1 fila; respaldo tras cola muerta ⇒ sigue 1; reintento ⇒ sigue 1 | las tres verdes; control rojo con el código anterior | `--tests '*CU80PuertasTest*' --tests '*CU80BandejaSiempreTest*'` | HECHO (`evidencia/H13-S1-M2-pruebas-d15.txt`: 6/6 + 5/5; control rojo con el código anterior y 2 mutantes muertos) |
 | H13.S2.M1 | Regresión completa de notificaciones (test, webTest, integrationTest, contractTest, sagaTest) + `testBarrido` | 0 fallos | `./gradlew :servicios:notificaciones:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks --continue` | HECHO (`evidencia/H13-S2-M1-regresion.txt`: notificaciones 273/0 —test 89, webTest 47, integrationTest 135, testBarrido 2; contractTest y sagaTest NO-SOURCE— + comun-mensajeria 32/0; spotless y criterios en verde) |
-| H13.S2.M2 | `ci_pasos.sh` sobre el árbol commiteado | 15/15 «FALLOS: ninguno» | script | TODO |
-| H13.S2.M3 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | exit 0 | git | TODO |
+| H13.S2.M2 | `ci_pasos.sh` sobre el árbol commiteado | 15/15 «FALLOS: ninguno» | script | HECHO (`evidencia/H13-S2-M2-ci-pasos.txt`: 15/15 «FALLOS: ninguno» sobre ab6a4f40f) |
+| H13.S2.M3 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | exit 0 | git | HECHO (`evidencia/H13-S2-M3-merge-tree.txt`: exit 0; nice-mayer 85c3d8e1f es ancestro) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

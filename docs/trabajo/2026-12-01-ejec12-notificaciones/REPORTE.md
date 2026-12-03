@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 77 / 80 — 96,2 %.** **QA en VERDE: la única roja (`CU80AvisoDeAccesoTest#avisoConCorreoVerificado`, D-15) quedó verde sin tocar la prueba.** (relevo h, nube 2026-12-03: D-15 «siempre en bandeja» implementada; regresión notificaciones 273/0 + comun-mensajeria 54/0 con cobertura y check; H10/H11/H12 cerrados. Faltan `ci_pasos.sh` y `merge-tree`.)
+> **AVANCE: 79 / 80 — 98,8 % (1 DESCARTADO con motivo: H6.S2.M4; 0 sin cerrar).** **QA en VERDE: 0 rojas.** (relevo h, nube 2026-12-03: D-15 «siempre en bandeja» implementada — la roja `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` en verde SIN tocar la prueba; `CU80PuertasTest` ajustada al requisito decidido; regresión notificaciones 273/0 + comun-mensajeria 54/0 con `check` y cobertura; `ci_pasos.sh` 15/15; `merge-tree` exit 0. Los avisos de H1.S4 siguen HECHO contra DOBLES: real pendiente de los endpoints de los productores.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -26,7 +26,7 @@
   entrega acreditada **no** se pueden avisar sin cambios en los productores (sus eventos no traen al usuario
   destinatario): quedan `BLOQUEADO (DECISION_REQUIRED)`, ver Pendiente y D-5.
 
-## H13 — D-15 «siempre en bandeja» (relevo h, nube 2026-12-03) — EN CURSO
+## H13 — D-15 «siempre en bandeja» (relevo h, nube 2026-12-03) — HECHO 5/5 (peldaño TESTED)
 
 **Decisión D-15 (Pablo, 2026-12-03):** «Sí, siempre en bandeja»: todo aviso que sale —correo, push o ambos— deja también
 su fila en la bandeja de la app (historial completo).
@@ -52,8 +52,13 @@ su fila en la bandeja de la app (historial completo).
   parcial: faltaban los `.exec` de integrationTest/e2eTest; con el DoD completo pasa.
 - Cierre de las heredadas: **H10.S1.M4** (D-15) HECHO; **H10.S2.M1, H11.S3.M1, H12.S3.M2** HECHO (su única roja era
   D-15; re-corridas en H13 sobre el árbol actual). H10, H11 y H12 pasan a HECHO.
+- H13.S2.M2 **HECHO**: `ci_pasos.sh` 15/15 «FALLOS: ninguno» sobre el árbol commiteado `ab6a4f40f`
+  (`evidencia/H13-S2-M2-ci-pasos.txt`); 6d (`verificar_criterios.py`) en verde con los 3 criterios D-15 agregados a
+  `docs/CasosDeUso/CU-80 Despachar una notificación.md`.
+- H13.S2.M3 **HECHO**: `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` exit 0; nice-mayer
+  (`85c3d8e1f`) es ancestro (`evidencia/H13-S2-M3-merge-tree.txt`).
 
-## H12 — Avisos con destinatario consultado al servicio dueño (relevo g, nube 2026-12-03) — A MEDIAS 7/8 (la regresión arrastra D-15)
+## H12 — Avisos con destinatario consultado al servicio dueño (relevo g, nube 2026-12-03) — HECHO 8/8 (la regresión se cerró en H13)
 
 **Decisión D-16 (tomada por la ORQUESTADORA, técnica, no de negocio; CONFIRMADA por Pablo el 2026-12-03 — REPORTE del ciclo central en nice-mayer `85c3d8e1f`: «Destinatarios de avisos: notificaciones consulta por API al servicio dueño (grupos, aportes, entregas); no se cambian eventos ajenos (EJEC-12g)»):** no se cambian los eventos de
 otros servicios; notificaciones consulta la API del dueño con tiempo máximo, reintento solo idempotente y degradación
@@ -138,6 +143,11 @@ por REV-12 ×4 y alineada con la skill). Camino que la skill sugiere y que está
 
 | ID | Qué se logró (observable) | Comando de verificación | Resultado |
 |---|---|---|---|
+| H13.S1.M1 | D-15: un aviso que sale solo por CORREO deja su fila en la bandeja (la roja de B-06 en verde, prueba sin tocar) | `./gradlew :servicios:notificaciones:integrationTest --tests '*CU80AvisoDeAccesoTest*' --rerun-tasks` | PASS 4/4 → `evidencia/H13-S1-M1-bandeja-siempre.txt` |
+| H13.S1.M2 | D-15: una fila por hecho (multicanal, respaldo, reintento) y prefijo literal; `CU80PuertasTest` ajustada al requisito decidido | `--tests '*CU80PuertasTest*' --tests '*CU80BandejaSiempreTest*'` + control rojo + 2 mutantes | PASS 6/6 + 5/5; control rojo cae; mutantes muertos → `evidencia/H13-S1-M2-pruebas-d15.txt` |
+| H13.S2.M1 | Regresión completa sin rojas (y H10.S2.M1, H11.S3.M1, H12.S3.M2, H10.S1.M4 cerradas) | `./gradlew :servicios:notificaciones:{spotlessCheck,test,webTest,integrationTest,contractTest,sagaTest,testBarrido}` + DoD de 10 corredores de comun-mensajeria `--rerun-tasks` | PASS 273/0 + 54/0, cobertura y check → `evidencia/H13-S2-M1-regresion.txt` |
+| H13.S2.M2 | Réplica de CI sobre `ab6a4f40f` | `ci_pasos.sh` | PASS 15/15 «FALLOS: ninguno» → `evidencia/H13-S2-M2-ci-pasos.txt` |
+| H13.S2.M3 | Sin conflictos contra nice-mayer | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | PASS exit 0 → `evidencia/H13-S2-M3-merge-tree.txt` |
 | H11.S1.M1 | 2.º merge de nice-mayer (`b5d216f85`) con los 4 conflictos de CU-83 resueltos (tabla H11) | `grep` de marcadores + `./gradlew :servicios:notificaciones:spotlessCheck compileJava compileTestJava :plataforma:comun-mensajeria:compileTestJava` | PASS → `evidencia/H11-S1-M1-merge-y-compilacion.txt` |
 | H11.S1.M2 | El merge inverso (rama sobre nice-mayer `b5d216f85`) no tiene conflictos | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | PASS exit 0 → `evidencia/H11-S1-M2-merge-inverso.txt` |
 | H11.S2.M1 | B-58: el consumidor de notificaciones lee lo que el productor REAL de aportes (EJEC-8) escribe en su outbox —v2 con rótulo, v1 sin rótulo, recargo— y rechaza el rótulo roto. Ya no es solo contra el doble | `:servicios:aportes:integrationTest --tests "*CU21EventoDeAporteTest*"` (captura) + `:servicios:notificaciones:test --tests "*ConsumidorContraProductorRealTest*"` | PASS 7/7 productor, 4/4 + 26/26 consumidor, control rojo cae → `evidencia/H11-S2-M1-b58-productor-real.txt` |
@@ -206,7 +216,7 @@ por REV-12 ×4 y alineada con la skill). Camino que la skill sugiere y que está
 
 ## A medias
 
-### H12.S3.M2 — Regresión del relevo g: 322 pruebas, 1 roja (D-15)
+### H12.S3.M2 — Regresión del relevo g: 322 pruebas, 1 roja (D-15) — **CERRADA en H13 (relevo h): 0 rojas; queda como historial**
 - **Qué anda:** 321/322 con `--rerun-tasks` en los 10 corredores de `comun-mensajeria` + `notificaciones` (spotless, barrido, cobertura, `check`), incluidas las 35 nuevas de H12 y `ArranqueTest` con la configuración nueva.
 - **Qué no anda:** la misma roja heredada `CU80AvisoDeAccesoTest#avisoConCorreoVerificado:68` (D-15).
 - **Qué falta exactamente:** implementar la decisión de Pablo sobre D-15 («todo aviso deja fila en la bandeja de la app, salga por correo, push o ambos»), agendada para EJEC-12 tanda 2 (`CU80PuertasTest:69-71` + `DespachoDeAviso.materializar`, opción (b) de H10.S2.M1); con eso, re-correr la regresión.
@@ -218,7 +228,7 @@ por REV-12 ×4 y alineada con la skill). Camino que la skill sugiere y que está
 - **Qué falta exactamente:** los 6 puntos de «Endpoints FALTANTES» de H12 (productores + rol + escalera + compose); luego encender y correr el recorrido del stack con los productores reales.
 - **Dónde quedó:** mismo lugar; las microtareas H1.S4.M1–M4 están HECHO **contra doble** (regla 65: el doble sustituye la espera, no la verificación final).
 
-### H11.S3.M1 — Regresión tras el 2.º merge: 287 pruebas, 1 roja (D-15)
+### H11.S3.M1 — Regresión tras el 2.º merge: 287 pruebas, 1 roja (D-15) — **CERRADA en H13 (relevo h); historial**
 - **Qué anda:** 286/287 con `--rerun-tasks` en los 10 corredores de `comun-mensajeria` + `notificaciones` (spotless,
   barrido de tamaño, cobertura y `check` corridos); las 4 pruebas nuevas de B-58 contra el productor real, en verde.
 - **Qué no anda:** la misma roja de H10.S2.M1: `CU80AvisoDeAccesoTest#avisoConCorreoVerificado:68` (D-15).
@@ -226,7 +236,7 @@ por REV-12 ×4 y alineada con la skill). Camino que la skill sugiere y que está
   Ninguna de las dos pruebas se tocó.
 - **Dónde quedó:** rama `claude/mvp-ejec12-notificaciones`, compila; evidencia `evidencia/H11-S3-M1-regresion.txt`.
 
-### H10.S2.M1 — Regresión tras el merge: 283 pruebas, 1 roja (D-15)
+### H10.S2.M1 — Regresión tras el merge: 283 pruebas, 1 roja (D-15) — **CERRADA en H13 (relevo h): se aplicó la opción (b), decidida por Pablo; historial**
 - **Qué anda:** 282/283 en verde con `--rerun-tasks` en los 10 corredores de `comun-mensajeria` + `notificaciones`
   (incluidos spotless, barrido y cobertura); los dos lados conviven (R9-07/09/10 + R12-15/18/20/21 + B-06 + B-42/B-58).
 - **Qué no anda:** `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` (B-06) en la línea 68: no hay fila de bandeja para
@@ -263,7 +273,7 @@ por REV-12 ×4 y alineada con la skill). Camino que la skill sugiere y que está
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H10.S1.M4 · D-15 bandeja de un aviso de un solo canal externo (B-06 × B-42) | BLOQUEADO (DECISION_REQUIRED, D-15) | Decisión del dueño de CU-80 / Pablo; opciones (a) y (b) en «A medias · H10.S2.M1». |
+| H10.S1.M4 · D-15 bandeja de un aviso de un solo canal externo (B-06 × B-42) | **HECHO en H13** (Pablo decidió «siempre en bandeja»; ya no está pendiente) | — |
 | B-42 · `GRUPO_COMPLETO` (grupo iniciado) | HECHO contra DOBLE (relevo g, D-16); real PENDIENTE | Que el productor publique su endpoint de consulta (H12 · «Endpoints FALTANTES») y se encienda `aportaya.notificaciones.avisos-consultados` / `recordatorios-de-aportes`. |
 | B-42 · `SORTEO_REALIZADO` | HECHO contra DOBLE (relevo g, D-16); real PENDIENTE | Que el productor publique su endpoint de consulta (H12 · «Endpoints FALTANTES») y se encienda `aportaya.notificaciones.avisos-consultados` / `recordatorios-de-aportes`. |
 | B-42 · cuota generada / `APORTE_POR_VENCER` / `APORTE_VENCIDO` | HECHO contra DOBLE (relevo g, D-16); real PENDIENTE | Que el productor publique su endpoint de consulta (H12 · «Endpoints FALTANTES») y se encienda `aportaya.notificaciones.avisos-consultados` / `recordatorios-de-aportes`. |
@@ -279,6 +289,10 @@ por REV-12 ×4 y alineada con la skill). Camino que la skill sugiere y que está
 | Plataforma | TODO (fuera de alcance) | `buildSrc/.../aportaya.servicio.gradle.kts` fija `commons-compress:1.26.0`, cuyo `TarArchiveOutputStream` necesita `commons-codec`; ningún servicio (salvo identidad) puede arrancar un `KafkaContainer` en sus pruebas. Subir la restricción a ≥ 1.26.1 o agregar `commons-codec`. Aquí se resolvió solo para notificaciones (test). |
 
 ## Evidencia
+
+**Relevo h (D-15):** `evidencia/H13-S1-M1-bandeja-siempre.txt` · `evidencia/H13-S1-M2-pruebas-d15.txt` (con controles rojos)
+· `evidencia/H13-S2-M1-regresion.txt` · `evidencia/H13-S2-M2-ci-pasos.txt` · `evidencia/H13-S2-M3-merge-tree.txt`.
+Entorno: `dockerd` local, `postgres:16` desde `mirror.gcr.io`, base de jOOQ en 127.0.0.1:5433 con `sql/aplicar.sql` (exit 0).
 
 **Relevo g (H12):** `evidencia/H12-H6-S2-M4-descartado.txt` · `H12-S1-M1-cliente-del-dueno.txt` · `H12-S1-M2-adaptadores.txt` · `H1-S4-avisos-consultados.txt` · `H12-S2-M1-borde-kafka.txt` · `H12-S3-M1-merge.txt` · `H12-S3-M2-regresion.txt` · `H12-S3-M3-colamuerta-cinco.txt` · `H12-S3-M4-ci-pasos.txt` · `H12-S3-M4-reverificacion.txt` · `H12-S3-M5-merge-tree.txt`.
 
@@ -345,6 +359,13 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 ## No cubierto
 
+**Relevo h (D-15):** sin recorrido en el stack ni en TEST (peldaño TESTED con PostgreSQL real y rol `svc_notificaciones`);
+sin prueba visual: no hay cambio de UI ni de contrato (la app lee la misma `bandeja_entrada`), pero no se observó la
+bandeja con entradas de correo/push en el front; los avisos enviados ANTES de D-15 por un solo canal externo no tienen
+fila (no hay relleno retroactivo: sería un cambio de datos con decisión propia); la carrera entre dos confirmaciones del
+mismo hecho en réplicas distintas está cubierta por diseño (`pendientesDe ... FOR UPDATE` y únicos por clave), sin prueba
+concurrente dirigida.
+
 **Relevo g (H12 / D-16):**
 - Ningún productor REAL: los 4 endpoints de consulta no existen; todo lo de H12 está verificado contra dobles (HTTP del JDK para los adaptadores, puertos en memoria para los casos de uso). Peldaño: **TESTED contra doble**.
 - Kafka real para `grupo_iniciado`/`sorteo_revelado`/`desembolso_acreditado` con el consumidor encendido (solo el borde con `ConsumerRecord` y el caso de uso con Postgres real).
@@ -401,6 +422,12 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 - **Los scripts del stack y el ajuste de NGINX** son de la rama ejec5 y se usaron como copias temporales, sin commitear: el resultado del recorrido vale para esa combinación.
 
 ## Desvíos del plan
+
+- **Relevo h:** (1) se agregaron 5 microtareas (H13) para D-15; (2) dos corridas de gradle se pisaron por un `--stop` y un
+  relanzamiento míos y dieron fallos de contexto en webTest (ENVIRONMENT, causado por mí): se descartó esa corrida y se
+  re-corrió una sola vez; (3) el primer mutante «LIKE» no se aplicó (spotless había partido la línea) y pareció
+  sobrevivir: se repitió sobre la línea correcta y muere; (4) 3 nombres de `CU80BandejaSiempreTest` se alinearon con los
+  criterios Gherkin nuevos de CU-80 (y la prueba del comodín pasó a «rechaza…») para que `verificar_criterios.py` cuadre.
 
 **Relevo g:**
 - `git pull --rebase` (pedido antes de cada push) LINEALIZÓ el primer merge de nice-mayer: copió sus 3 commits (`f65294e1b`, `2e900a9ea`, `0c136919e`) en vez de conservar el merge. Corregido sin force con un 2.º `git merge --no-ff` (diff vacío, devuelve la ascendencia). Las copias quedan en la historia. Para empujar merges se usa `git fetch` + `merge-base --is-ancestor`.
@@ -466,6 +493,10 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 ## Riesgos residuales y deuda
 
+- **Relevo h:** el dedupe por hecho depende de la convención de clave `<hecho><CANAL>`. Un despachador multicanal nuevo
+  con otra forma de clave dejaría una fila por canal (no se pierde nada, se duplica la entrada). Mitigación: javadoc de
+  `DespachoDeAviso.hechoDe` + `CU80BandejaSiempreTest` (el mutante «sin dedupe» la tira).
+
 **Relevo g:**
 - Al encender `avisos-consultados`, el grupo de consumo nuevo lee desde el principio (R12-14): avisaría grupos iniciados, sorteos y desembolsos viejos. El corte por antigüedad es D-13 (dueño de CU-80).
 - El trabajo de recordatorios consulta a grupos una vez por grupo y vuelta; con grupos caído reintenta en cada obligación del mismo grupo hasta que el circuito abre (acotado por el circuit breaker).
@@ -502,6 +533,19 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 ## Decisiones y ambigüedades
 
+**Relevo h:**
+- **D-15 implementada** tal como la decidió Pablo («Sí, siempre en bandeja»). `CU80PuertasTest#pushVerificadoConProveedor`
+  exigía lo contrario (0 filas para un aviso solo PUSH, regla de B-42): se ajustó al requisito decidido, dejándolo escrito
+  en la prueba, y quedó MÁS estricta (exige la fila de esa notificación y ese usuario).
+- **D-20 (supuesto de este relevo, confirmar con Pablo / dueño de CU-80):** «una fila por hecho y destinatario». Si el
+  mismo hecho sale por IN_APP y por PUSH, o por un externo y luego por su respaldo, la bandeja muestra UNA entrada (la del
+  primer canal que salió), no una por canal. Se leyó «la bandeja es el historial completo» como historial de AVISOS, no
+  de envíos. El hecho se identifica por la convención de clave `<hecho><CANAL>` que ya usan los tres despachadores
+  multicanal (`DespachoDeAviso.hechoDe`).
+- **Ambigüedad registrada (fuente a corregir, fuera del lote):** la skill `notificaciones-consentimiento` (tabla de
+  canales) dice «bandeja = IN_APP»; contradice D-15. Gana la decisión de negocio; la skill hay que corregirla (dueño de
+  las skills / Pablo) para que un relevo futuro no «arregle» D-15 volviendo atrás.
+
 **Relevo g:**
 - **D-16** — tomada por la ORQUESTADORA (técnica, no de negocio) y **CONFIRMADA por Pablo** el 2026-12-03 (REPORTE del ciclo central en nice-mayer `85c3d8e1f`): no se cambian eventos ajenos; notificaciones consulta la API del dueño. Implementada contra dobles; los productores deben publicar los endpoints.
 - **D-15** — Pablo decidió el 2026-12-03: «todo aviso deja fila en la bandeja de la app, salga por correo, push o ambos», a implementar en EJEC-12 tanda 2. Por instrucción de este relevo NO se tocó.
@@ -531,6 +575,14 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 | D-16 | R12-21b: el respaldo resuelto desde CU-83 actúa con el MISMO actor del lote pero con la traza (`correlation_id`) de la notificación; si la fila no la tiene, la del lote. | Dueño de CU-83 / observabilidad |
 
 ## Gate de seguridad y datos (regla 90.6)
+
+**Relevo h (D-15):** amenaza: que la fila de bandeja exponga un aviso a quien no es su destinatario, o que un reintento
+la duplique. Controles: la fila se escribe con `entrada.destinatarioId()` (el mismo destinatario del envío) bajo RLS de
+titular (`bandeja_entrada` en `visibles_por_titular`, `restricciones.sql:1710`); `uq_bandeja_entrada_notificacion_id` +
+dedupe por hecho (`NotificacionRepositorio.hayBandejaDelHecho`, `startsWith` con escape); el texto es el cuerpo ya
+aprobado y enviado a esa misma persona; sin líneas de log nuevas (sin PII). Pruebas: `CU80PuertasTest` (rol real),
+`CU80BandejaSiempreTest` 5/5, `CU80AvisoDeAccesoTest` 4/4 con `svc_notificaciones`. Riesgo residual: ninguno nuevo de
+datos; el de la convención de clave está en «Riesgos».
 
 **Relevo g (D-16):** amenaza: que un consumidor sin persona detrás lea datos ajenos o que un dueño caído/malicioso haga avisar algo falso. Controles: credencial de SERVICIO (`SERVICIO_NOTIFICACIONES`) sin la cual no sale ninguna consulta (`ClienteDelDueno.java`, prueba `sinCredencial`); respuesta mínima en los pactos (sin teléfono, correo ni documento); validación estricta de lo que contesta el dueño (`LecturaDelPacto`, `*ParaAvisosPorHttp`: importes ≥ 0 con 2 decimales y moneda operada, ids que coinciden con lo pedido, neto = monto del evento); logs solo con identificadores, destino, ruta sin valores y estado HTTP (nunca cuerpo ni token; prueba `cincoCientosPersistente`); sin secretos con valor por omisión (la cuenta de servicio no está en el yml y su ausencia con las consultas encendidas impide arrancar). Pruebas: `ClienteDelDuenoTest` 9/9, `GruposYAportes…` 6/6, `EntregasYSaldo…` 3/3, `CU80AvisosConsultadosTest` 10/10. Riesgo residual: los productores todavía no existen (su autorización por función y objeto la prueban ellos); el rol `SERVICIO_NOTIFICACIONES` no está sembrado.
 
