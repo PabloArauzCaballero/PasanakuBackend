@@ -1,0 +1,92 @@
+(node:3296) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3308) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+• turbo 2.10.11
+
+   • Packages in scope: @aportaya/backoffice, @aportaya/dominio-cliente, @aportaya/simulado, @aportaya/tokens, @aportaya/tutoriales, @aportaya/ui, @aportaya/web
+   • Running lint in 7 packages
+   • Remote caching disabled, using shared worktree cache
+
+@aportaya/web:contenido: cache miss, executing 1a2a2b825ca643e0
+@aportaya/tokens:lint: cache miss, executing e40d6a5aed877ebc
+@aportaya/ui:lint: cache miss, executing 1eb6f918b5d66c82
+@aportaya/dominio-cliente:lint: cache miss, executing 74d3ef0356e7b38f
+@aportaya/backoffice:lint: cache miss, executing cb93a5f143fc81ba
+@aportaya/tutoriales:lint: cache miss, executing bc415310f7b2c665
+@aportaya/simulado:lint: cache miss, executing b3dc04f90abcfed6
+@aportaya/web:contenido: contenido: 10 páginas · 10 indexables · robots.txt, sitemap.xml, llms.txt y llms-full.txt generados
+@aportaya/web:lint: cache miss, executing 7f5de32a3c3637af
+@aportaya/ui:lint: 
+@aportaya/ui:lint: Linting "ui"...
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: Linting "backoffice"...
+@aportaya/web:lint: 
+@aportaya/web:lint: Linting "web"...
+@aportaya/backoffice:lint: (node:3459) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/ej18c/apps/backoffice/eslint.config.js?mtime=1796276179575 is not specified and it doesn't parse as CommonJS.
+@aportaya/backoffice:lint: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+@aportaya/backoffice:lint: To eliminate this warning, add "type": "module" to /home/user/ej18c/apps/backoffice/package.json.
+@aportaya/backoffice:lint: (Use `node --trace-warnings ...` to show where the warning was created)
+@aportaya/tutoriales:lint: === packages/tutoriales (Angular) ===
+@aportaya/tutoriales:lint:   OK    · sin red fuera del puerto 
+@aportaya/tutoriales:lint:   OK    · sin literal de diseño 
+@aportaya/tutoriales:lint:   OK    · sin console 
+@aportaya/tutoriales:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/tutoriales:lint: 
+@aportaya/tutoriales:lint: TODO OK
+@aportaya/web:lint: (node:3541) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/ej18c/apps/web/eslint.config.js?mtime=1796276179654 is not specified and it doesn't parse as CommonJS.
+@aportaya/web:lint: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+@aportaya/web:lint: To eliminate this warning, add "type": "module" to /home/user/ej18c/apps/web/package.json.
+@aportaya/web:lint: (Use `node --trace-warnings ...` to show where the warning was created)
+@aportaya/web:lint: 
+@aportaya/web:lint: All files pass linting.
+@aportaya/web:lint: 
+@aportaya/ui:lint: 
+@aportaya/ui:lint: All files pass linting.
+@aportaya/ui:lint: 
+@aportaya/web:lint: === apps/web (Angular) ===
+@aportaya/web:lint:   OK    · sin red en vista 
+@aportaya/web:lint:   OK    · sin literal de diseño 
+@aportaya/web:lint:   OK    · sin formato de dinero 
+@aportaya/web:lint:   OK    · sin console 
+@aportaya/web:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/web:lint: === packages/tutoriales (Angular) ===
+@aportaya/web:lint:   OK    · sin red fuera del puerto 
+@aportaya/web:lint:   OK    · sin literal de diseño 
+@aportaya/web:lint:   OK    · sin console 
+@aportaya/web:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/web:lint:   OK    · sin literal de diseño en @aportaya/ui 
+@aportaya/web:lint: 
+@aportaya/web:lint: TODO OK
+@aportaya/ui:lint: === packages/ui (Angular) ===
+@aportaya/ui:lint:   OK    · sin red en el sistema de diseño 
+@aportaya/ui:lint:   OK    · sin literal de diseño 
+@aportaya/ui:lint:   OK    · sin formato de dinero 
+@aportaya/ui:lint:   OK    · sin console 
+@aportaya/ui:lint:   OK    · ningún archivo de más de 200 líneas (catalogo/ es datos y queda fuera) 
+@aportaya/ui:lint:   OK    · cada pieza tiene su archivo con el mismo nombre 
+@aportaya/ui:lint: 
+@aportaya/ui:lint: TODO OK
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: All files pass linting.
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: === apps/backoffice (Angular) ===
+@aportaya/backoffice:lint:   OK    · sin red en vista 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño 
+@aportaya/backoffice:lint:   OK    · sin formato de dinero 
+@aportaya/backoffice:lint:   OK    · sin console 
+@aportaya/backoffice:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/backoffice:lint: === packages/tutoriales (Angular) ===
+@aportaya/backoffice:lint:   OK    · sin red fuera del puerto 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño 
+@aportaya/backoffice:lint:   OK    · sin console 
+@aportaya/backoffice:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño en @aportaya/ui 
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: TODO OK
+
+ Tasks:    8 successful, 8 total
+Cached:    0 cached, 8 total
+  Time:    9.015s 
+
+EXIT=0
