@@ -109,3 +109,9 @@ Sin binarios agregados. Ningún test tocado en la ronda 2. Ningún archivo fuera
 
 ### No cubierto en la ronda 2
 Servicios reales detrás de Kong, el apagado ordenado de un Spring real, el D3 con los 15 servicios, OSV/Trivy, el CI en GitHub, el despliegue en TEST, el rate limit con Redis, OTel, el preflight de CORS y newman (no se re-ejecutaron porque el código no cambió).
+
+---
+
+# Ronda 3 — REV-B3 · rama `claude/kong-b-gateway` @ `da766829` · 2026-12-03
+
+> **EN CURSO (WIP del revisor).** El failover se está re-ejecutando; el veredicto final reemplaza esta línea.
