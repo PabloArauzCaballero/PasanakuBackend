@@ -93,12 +93,12 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Inventariar los binarios versionados clasificados (captura / golden / asset) | Cada binario cae en una clase | `inventario/binarios.tsv` con conteos por clase; total = `git ls-files` de binarios (6024 al 2026-12-02) | TODO |
-| H1.S1.M2 | `git rm` de las capturas de evidencia | Ninguna captura en el árbol | kill-test → vacío | TODO |
-| H1.S1.M3 | Patrones en `.gitignore` para la evidencia binaria | Una captura nueva en `docs/trabajo/x/evidencia/` aparece como ignorada | `git check-ignore -v docs/trabajo/x/evidencia/a.png` → regla | TODO |
-| H1.S1.M4 | Guard de CI que falla si el PR **agrega** una captura respecto de su base (las existentes no lo hacen fallar; acordado con la sesión del MVP) | El job falla con una captura nueva y pasa con capturas preexistentes | script del guard: exit 1 con fixture y exit 0 sin ella (pegar ambas salidas) | TODO |
-| H1.S1.M5 | Goldens y assets intactos | Sin diff en goldens e íconos | `git diff --stat origin/dev -- '*goldens*' '*AppIcon*' '*mipmap*'` → vacío | TODO |
-| H1.S1.M6 | Reglas 40 y 95.7 y la skill `visual-proof` dicen "artifact de CI", no "evidencia/ en el repo" | No queda ninguna instrucción de versionar capturas | `grep -rn 'png' .claude/rules/40* .claude/rules/95* .claude/skills/visual-proof` sin la instrucción vieja | TODO |
+| H1.S1.M1 | Inventariar los binarios versionados clasificados (captura / golden / asset) | Cada binario cae en una clase | `inventario/binarios.tsv` con conteos por clase; total = `git ls-files` de binarios (6024 al 2026-12-02) | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
+| H1.S1.M2 | `git rm` de las capturas de evidencia | Ninguna captura en el árbol | kill-test → vacío | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
+| H1.S1.M3 | Patrones en `.gitignore` para la evidencia binaria | Una captura nueva en `docs/trabajo/x/evidencia/` aparece como ignorada | `git check-ignore -v docs/trabajo/x/evidencia/a.png` → regla | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
+| H1.S1.M4 | Guard de CI que falla si el PR **agrega** una captura respecto de su base (las existentes no lo hacen fallar; acordado con la sesión del MVP) | El job falla con una captura nueva y pasa con capturas preexistentes | script del guard: exit 1 con fixture y exit 0 sin ella (pegar ambas salidas) | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
+| H1.S1.M5 | Goldens y assets intactos | Sin diff en goldens e íconos | `git diff --stat origin/dev -- '*goldens*' '*AppIcon*' '*mipmap*'` → vacío | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
+| H1.S1.M6 | Reglas 40 y 95.7 y la skill `visual-proof` dicen "artifact de CI", no "evidencia/ en el repo" | No queda ninguna instrucción de versionar capturas | `grep -rn 'png' .claude/rules/40* .claude/rules/95* .claude/skills/visual-proof` sin la instrucción vieja | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
 | H1.S1.M7 | Tras el merge de la tanda 2 del MVP: rebase de `claude/kong-a-capturas` sobre `dev` y repetir el `git rm` sobre las capturas que el MVP agregó (264 a 478 por rama, según su orquestadora) | Kill-test en 0 sobre el `dev` rebasado | kill-test sobre la rama rebasada → vacío | TODO |
 
 ### H1.S2 — Capturas como artifact de CI
@@ -108,9 +108,8 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Paso `actions/upload-artifact` (versión verificada contra la doc) en los workflows que generan capturas | El artifact existe tras el run | `gh run view <id> --json artifacts` → nombre del artifact | TODO |
-| H1.S2.M2 | La plantilla del REPORTE enlaza el artifact | La sección Evidencia tiene un campo de enlace | `grep -n artifact .claude/rules/40-reporte-obligatorio.md` | TODO |
-
+| H1.S2.M1 | Paso `actions/upload-artifact` (versión verificada contra la doc) en los workflows que generan capturas | El artifact existe tras el run | `gh run view <id> --json artifacts` → nombre del artifact | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
+| H1.S2.M2 | La plantilla del REPORTE enlaza el artifact | La sección Evidencia tiene un campo de enlace | `grep -n artifact .claude/rules/40-reporte-obligatorio.md` | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
 ### H1.S3 — Reescritura del historial (acción destructiva sobre algo compartido: requiere el OK de Pablo en el momento)
 **CA:** Dado un clon nuevo después de la reescritura, cuando se cuenta el pack, entonces el historial no contiene las capturas y todas las ramas vivas conservan su contenido de código.
 **DoD:** backup restaurado y verificado; `git count-objects -vH` antes y después; `git log --all -- '<ruta de captura>'` vacío; las 5 máquinas re-clonadas.
@@ -317,10 +316,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H5.S2.M1 | Tempo + Loki + Grafana en `despliegue/observabilidad/` y exporters del OTel Collector | Los tres arriba | `docker compose ... ps` healthy + `curl` de los ready | TODO |
-| H5.S2.M2 | Traza de punta a punta con span de Kong | Tempo devuelve la traza con ≥ 2 servicios | `curl tempo/api/traces/<id>` | TODO |
-| H5.S2.M3 | Logs sin PII en Loki | Consulta por `correlationId` con resultado; grep de patrones de PII = 0 | salidas | TODO |
-
+| H5.S2.M1 | Tempo + Loki + Grafana en `despliegue/observabilidad/` y exporters del OTel Collector | Los tres arriba | `docker compose ... ps` healthy + `curl` de los ready | HECHO — REV-D2 PASS, `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`), PR #572 |
+| H5.S2.M2 | Traza de punta a punta con span de Kong | Tempo devuelve la traza con ≥ 2 servicios | `curl tempo/api/traces/<id>` | HECHO — REV-D2 PASS, `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`), PR #572 |
+| H5.S2.M3 | Logs sin PII en Loki | Consulta por `correlationId` con resultado; grep de patrones de PII = 0 | salidas | HECHO — REV-D2 PASS, `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`), PR #572 |
 ### H5.S3 — Decisiones registradas (lote D)
 **CA:** Lo descartado tiene ADR y la autenticación entre servicios está verificada.
 **DoD:** ADRs en disco + test.
@@ -328,10 +326,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H5.S3.M1 | ADR Debezium descartado | Existe con la evidencia del outbox | archivo | TODO |
-| H5.S3.M2 | ADR Vault descartado por ahora | Existe con el disparador de revisión | archivo | TODO |
-| H5.S3.M3 | Verificar la autenticación entre servicios; ADR mTLS/mesh | Una llamada sin credencial de servicio → 401 | salida del test; si falla, se agrega una microtarea de token de servicio | TODO |
-
+| H5.S3.M1 | ADR Debezium descartado | Existe con la evidencia del outbox | archivo | HECHO — REV-D2 PASS, `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`), PR #572 |
+| H5.S3.M2 | ADR Vault descartado por ahora | Existe con el disparador de revisión | archivo | HECHO — REV-D2 PASS, `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`), PR #572 |
+| H5.S3.M3 | Verificar la autenticación entre servicios; ADR mTLS/mesh | Una llamada sin credencial de servicio → 401 | salida del test; si falla, se agrega una microtarea de token de servicio | HECHO — REV-D2 PASS, `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`), PR #572 |
 ## H6 — Revisión estricta, regresión y cierre
 **CA:** Cada lote pasó un revisor independiente, la regresión completa y `yarn lint` corrieron antes del PR, `dev` y `test` quedaron iguales y el REPORTE existe.
 **DoD:** veredicto del revisor por lote; salida de la regresión; `git rev-list --count origin/dev..origin/test` = 0 y al revés; REPORTE.md.
