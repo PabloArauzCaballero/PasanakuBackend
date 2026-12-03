@@ -135,7 +135,8 @@ Gestiona los avisos persistentes en [[aviso_interno]] dirigidos a un operador o 
 
 ## Interfaz
 
-- **App:** [[bandeja_entrada]] con el histórico y el detalle de cada aviso.
+- **App:** [[bandeja_entrada]] con el histórico y el detalle de cada aviso. **D-15 (Pablo, 2026-12-03, «siempre en bandeja»):**
+  todo aviso que sale —por correo, push o ambos— deja también su fila en la bandeja, una sola por hecho y destinatario.
 - **Backoffice:** campana de avisos en el shell y monitor de envíos con tasa de entrega por canal y la cola muerta.
 
 ## Restricciones aplicables
@@ -179,6 +180,19 @@ Entonces no se crea una segunda notificación
 Dado un aviso de acceso para un destinatario sin correo verificado
 Cuando notificaciones lo consume
 Entonces no se crea la notificación y queda el rastro de que no salió
+
+# Siempre en bandeja (D-15, decisión de Pablo del 2026-12-03): todo aviso que sale deja su fila en la bandeja, una por hecho
+Dado un hecho por IN_APP y PUSH (cadena PUSH>CORREO)
+Cuando se confirma
+Entonces salen la bandeja y el PUSH, y el usuario tiene UNA fila en su bandeja
+
+Dado un hecho cuyo IN_APP no tiene plantilla aprobada
+Cuando sale solo por CORREO
+Entonces el correo igual deja su fila en la bandeja, con el texto aprobado
+
+Dado un hecho SIN IN_APP cuyo PUSH va a la cola muerta
+Cuando sale el CORREO de respaldo
+Entonces sigue habiendo UNA fila en la bandeja (la del PUSH)
 
 # Plantillas para Auditoría (backoffice carril A)
 Dada una plantilla aprobada y otra en borrador, cada una con su versión
