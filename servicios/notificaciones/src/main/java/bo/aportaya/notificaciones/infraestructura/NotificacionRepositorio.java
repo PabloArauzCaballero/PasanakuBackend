@@ -68,7 +68,8 @@ public class NotificacionRepositorio {
     }
 
     /**
-     * La bandeja recibe SIEMPRE, aunque el push no llegue.
+     * La bandeja recibe SIEMPRE, aunque el push no llegue, y por cualquier canal (D-15, Pablo 2026-12-03: la bandeja es
+     * el historial completo, salga el aviso por correo, push o ambos).
      *
      * <p>Es la regla del shell movil y tambien la del backend: un aviso que solo
      * existio como push es un aviso que se perdio si el telefono estaba apagado.
@@ -87,6 +88,22 @@ public class NotificacionRepositorio {
                 .set(DSL.field("archivada", Boolean.class), false)
                 .execute();
         return id;
+    }
+
+    /**
+     * D-15: si el destinatario ya tiene en su bandeja un aviso de este hecho (una notificacion cuya clave empieza con
+     * {@code prefijo}), por cualquier canal. Asi un hecho que sale por {@code IN_APP} y por un externo, o por un
+     * respaldo, deja UNA sola fila. {@code startsWith} escapa los comodines de {@code LIKE} del prefijo.
+     */
+    public boolean hayBandejaDelHecho(DSLContext dsl, UUID usuarioId, String prefijo) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from(DSL.table(DSL.name("notificaciones", "bandeja_entrada")).as("b"))
+                .join(DSL.table(DSL.name("notificaciones", "notificacion")).as("n"))
+                .on(DSL.field(DSL.name("n", "id"), UUID.class)
+                        .eq(DSL.field(DSL.name("b", "notificacion_id"), UUID.class)))
+                .where(DSL.field(DSL.name("b", "usuario_id"), UUID.class).eq(usuarioId))
+                .and(DSL.field(DSL.name("n", "clave_deduplicacion"), String.class)
+                        .startsWith(prefijo)));
     }
 
     /** El canal verificado del destinatario, o vacio si no lo tiene. */

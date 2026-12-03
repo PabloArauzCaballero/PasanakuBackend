@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 70 / 75 — 93,3 %.** **QA con 1 ROJA heredada: `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` (D-15; Pablo la DECIDIÓ el 2026-12-03 y la agendó para EJEC-12 tanda 2 — por instrucción de este relevo no se tocó ni se debilitó).** (H12 — relevo g, nube 2026-12-03: GRUPO_COMPLETO, SORTEO_REALIZADO, ENTREGA_ACREDITADA y APORTE_POR_VENCER/VENCIDO se avisan CONSULTANDO AL DUEÑO (D-16, confirmada por Pablo) — **HECHO contra DOBLES**: los 4 endpoints que consultan NO existen todavía en grupos/aportes/entregas/nucleo-financiero, y consumidor y trabajo quedan APAGADOS por omisión; H6.S2.M4 DESCARTADO con cita; merge de nice-mayer `85c3d8e1f`; regresión 322/1 (D-15); ColaMuerta ×5 5/5; `ci_pasos.sh` 15/15; `merge-tree` exit 0.)
+> **AVANCE: 71 / 80 — 88,8 %.** (relevo h, nube 2026-12-03: D-15 «siempre en bandeja» EN CURSO — `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` ya en VERDE sin tocar la prueba; faltan la prueba de D-15 multicanal, la regresión completa, `ci_pasos.sh` y `merge-tree`. Se agregaron 5 microtareas H13.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -25,6 +25,18 @@
 - **Alcance real de B-42:** solo `APORTE_ACREDITADO` produce avisos. Grupo iniciado/sorteo, cuota por vencer/vencida y
   entrega acreditada **no** se pueden avisar sin cambios en los productores (sus eventos no traen al usuario
   destinatario): quedan `BLOQUEADO (DECISION_REQUIRED)`, ver Pendiente y D-5.
+
+## H13 — D-15 «siempre en bandeja» (relevo h, nube 2026-12-03) — EN CURSO
+
+**Decisión D-15 (Pablo, 2026-12-03):** «Sí, siempre en bandeja»: todo aviso que sale —correo, push o ambos— deja también
+su fila en la bandeja de la app (historial completo).
+
+- H13.S1.M1 **HECHO**: `DespachoDeAviso.materializar` deja la fila de bandeja para TODO canal; en un hecho multicanal
+  (clave `<hecho><CANAL>`) una sola fila por hecho y usuario (`NotificacionRepositorio.hayBandejaDelHecho`, con
+  `startsWith` que escapa los comodines de `LIKE`). Idempotencia: el reintento del mismo aviso no llega a materializar
+  (AP-CU80-04 / `pasar` desde `CREADA`) y la base sostiene una fila por notificación (`uq_bandeja_entrada_notificacion_id`).
+  Sin PII en logs: el cambio no agrega ninguna línea de log. `CU80AvisoDeAccesoTest` 4/4 con la prueba SIN cambios
+  (`evidencia/H13-S1-M1-bandeja-siempre.txt`). Peldaño TESTED (PostgreSQL real, rol `svc_notificaciones`).
 
 ## H12 — Avisos con destinatario consultado al servicio dueño (relevo g, nube 2026-12-03) — A MEDIAS 7/8 (la regresión arrastra D-15)
 

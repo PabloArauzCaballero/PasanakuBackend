@@ -27,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Las puertas (canal encendido, verificado, no suprimido, con proveedor y con plantilla aprobada) y lo que se
  * escribe al pasarlas viven en {@link DespachoDeAviso}. Aca se decide CUANDO: todo en UNA transaccion — la
- * {@code notificacion}, la bandeja (solo {@code IN_APP}), el envio en {@code cola_envio} (paso 5) y el evento del
+ * {@code notificacion}, la bandeja (por todo canal, una por hecho: D-15), el envio en {@code cola_envio} (paso 5) y el evento del
  * outbox — o nada.
  *
  * <p>{@code IN_APP} no exige {@code canal_vinculado}: la bandeja es la cuenta misma (decision D-3 de EJEC-12). La baja

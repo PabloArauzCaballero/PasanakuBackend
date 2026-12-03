@@ -349,6 +349,26 @@ Postgres real y rol `svc_notificaciones` contra el doble del puerto (3 niveles) 
 | H12.S3.M4 | `ci_pasos.sh` | 15/15 | script | HECHO (`evidencia/H12-S3-M4-ci-pasos.txt`: 15/15 «FALLOS: ninguno» sobre el árbol commiteado; 1.ª corrida 12/15 por 6b/6d/6h de este relevo, corregidas y re-verificadas en `evidencia/H12-S3-M4-reverificacion.txt`) |
 | H12.S3.M5 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | exit 0 | git | HECHO (`evidencia/H12-S3-M5-merge-tree.txt`: exit 0 contra nice-mayer 85c3d8e1f; nice-mayer es ancestro) |
 
+## H13 — D-15: todo aviso deja SIEMPRE fila en la bandeja de la app (relevo h, nube 2026-12-03)
+
+**Decisión D-15 (Pablo, 2026-12-03, «Sí, siempre en bandeja»):** todo aviso que sale —por correo, push o ambos— deja
+también su fila en `bandeja_entrada` (la bandeja es el historial completo). Reemplaza la regla anterior de B-42 «la
+bandeja es solo del canal IN_APP» (`CU80PuertasTest:69-71`), que pasa a afirmar lo decidido. Lote: `servicios/notificaciones`
+(sin cambio de contrato ni de esquema: `uq_bandeja_entrada_notificacion_id` ya existe; el front lee la misma tabla).
+**CA:** Dado un aviso que pasa las puertas por cualquier canal, cuando se materializa, entonces el destinatario tiene
+UNA fila en su bandeja por hecho (aunque el hecho salga por IN_APP y un externo, o por un respaldo), y reprocesar el
+mismo aviso no agrega otra.
+**DoD:** pruebas dirigidas con PostgreSQL real y rol `svc_notificaciones` + regresión completa de notificaciones 0 fallos
++ `testBarrido` + `ci_pasos.sh` 15/15 + `git merge-tree` exit 0. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H13.S1.M1 | `DespachoDeAviso.materializar` deja fila de bandeja para todo canal; en un hecho multicanal, una sola por hecho y usuario (candado de transacción por hecho) | `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` verde sin tocar sus aserciones | `./gradlew :servicios:notificaciones:integrationTest --tests '*CU80AvisoDeAccesoTest*' --rerun-tasks` | HECHO (`evidencia/H13-S1-M1-bandeja-siempre.txt`: 4/4, la roja de D-15 en verde sin tocar la prueba) |
+| H13.S1.M2 | `CU80PuertasTest#pushVerificadoConProveedor` ajustado a D-15 (PUSH deja 1 fila, con esa notificación) + prueba nueva: hecho IN_APP+CORREO ⇒ 1 fila; respaldo tras cola muerta ⇒ sigue 1; reintento ⇒ sigue 1 | las tres verdes; control rojo con el código anterior | `--tests '*CU80PuertasTest*' --tests '*CU80BandejaSiempreTest*'` | TODO |
+| H13.S2.M1 | Regresión completa de notificaciones (test, webTest, integrationTest, contractTest, sagaTest) + `testBarrido` | 0 fallos | `./gradlew :servicios:notificaciones:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks --continue` | TODO |
+| H13.S2.M2 | `ci_pasos.sh` sobre el árbol commiteado | 15/15 «FALLOS: ninguno» | script | TODO |
+| H13.S2.M3 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | exit 0 | git | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
