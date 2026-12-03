@@ -1,8 +1,8 @@
 # Reporte — Retomar el alta con solo el correo, y que no se trabe al volver de segundo plano
 
-> **AVANCE: 12 / 13 — 92,3 %.**
+> **AVANCE: 13 / 13 — 100 %.**
 
-- Fecha: 2026-12-03 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-alta-retomar` (desde `origin/dev` `38bede60d`) · PR: pendiente al escribir esta versión → `dev` (sin mergear)
+- Fecha: 2026-12-03 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-alta-retomar` (desde `origin/dev` `38bede60d`) · PR: #586 → `dev` (sin mergear; lo revisa y mergea la orquestadora)
 - Peldaño de evidencia alcanzado: **`TESTED`** para `apps/movil` (tests dirigidos y regresión del módulo en verde, prueba visual de las pantallas nuevas en 3 tamaños × 2 temas, mirada). **No** es `VERIFIED`: el servidor se simuló con el adaptador de Dio (doble declarado, regla 65) y no hubo teléfono; falta que Pablo lo pruebe en TestFlight contra TEST.
 - Backend: **no se tocó** (el servidor ya permite retomar los estados que corresponde, ver F4). No aplica `./gradlew :servicios:identidad:test`, `testBarrido` ni `verificar_criterios`.
 
@@ -41,13 +41,10 @@ Hipótesis descartadas con evidencia de código: el `AltaNotifier` no se reinici
 | H3.S1.M5 | Matriz: código incorrecto, verificación inexistente, sin borrador, correo mal escrito, volver de segundo plano a mitad del envío | `flutter test test/identidad test/widget` | PASS +479 · `evidencia/11-regresion-identidad-widget.txt` |
 | H4.S1.M1 | Lint y typecheck de `apps/movil` | `dart format --output=none --set-exit-if-changed lib test && python3 ../../scripts/verificar_frontend.py movil` · `dart analyze --fatal-infos` | PASS · `evidencia/15-piramide-final.txt` |
 | H4.S1.M2 | `test:front`, `test:goldens`, `test:a11y` de `apps/movil` tras el último cambio de código | ver abajo | PASS +1144 · +274 · +6 · `evidencia/15-piramide-final.txt` |
+| H4.S1.M3 | Reporte escrito y PR abierto a `dev` | `gh api repos/…/pulls` | PR #586 https://github.com/PabloArauzCaballero/PasanakuBackend/pull/586 |
 
 ## A medias
-### H4.S1.M3 — Reporte y PR
-- Qué anda: este reporte, el plan y toda la evidencia están en la rama y subidos.
-- Qué no anda: nada; falta el paso administrativo.
-- Qué falta exactamente: abrir el PR a `dev` y anotar su número acá.
-- Dónde quedó: rama `claude/mvp-alta-retomar`, compila (`dart analyze` sin issues).
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |

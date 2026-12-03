@@ -73,13 +73,13 @@ Hipótesis descartadas: `generacionDeSesionProvider` reinicia el alta → no, co
 ## H4 — Pirámide de cierre y entrega
 **CA:** lint, typecheck y suites del móvil en verde; reporte y PR a `dev`.
 **DoD:** salidas pegadas.
-**Estado:** TODO
+**Estado:** HECHO (PR #586; peldaño TESTED, falta prueba en dispositivo)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Lint + typecheck de `apps/movil` | exit 0 | `dart format --output=none --set-exit-if-changed lib test && python3 ../../scripts/verificar_frontend.py movil` y `dart analyze --fatal-infos` → 0 | HECHO (`evidencia/15-piramide-final.txt`: `TODO OK`, `No issues found!`) |
 | H4.S1.M2 | `test:front` + `test:goldens` + `test:a11y` de `apps/movil` | exit 0 | `flutter test …` → All tests passed | HECHO (`evidencia/15-piramide-final.txt`: +1144, +274, +6) |
-| H4.S1.M3 | REPORTE.md + PR a `dev` | PR abierto | URL del PR | EN CURSO (reporte escrito; PR a continuación) |
+| H4.S1.M3 | REPORTE.md + PR a `dev` | PR abierto | URL del PR | HECHO (PR #586) |
 
 No aplica: `./gradlew :servicios:identidad:test`, `testBarrido`, `verificar_criterios` (no se toca Java, F4). Fase 6 (prueba visual en tres viewports y dos temas) se hace con capturas de widget test del paso nuevo; no hay dispositivo iOS en este contenedor.
 
