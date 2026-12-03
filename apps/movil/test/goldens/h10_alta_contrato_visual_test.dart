@@ -58,6 +58,9 @@ void main() {
           );
           addTearDown(contenedor.dispose);
           final notifier = contenedor.read(altaProvider.notifier);
+          // Como en el alta real: la clave se elige en el paso 1. Sin clave, el
+          // paso del contrato pide primero la contraseña (alta retomada).
+          notifier.elegirContrasena('clave-sintetica-9');
           for (var i = 0; i < 5; i++) {
             notifier.siguiente();
           }
