@@ -40,7 +40,7 @@ aportaya:
       # ausencia de credencial, no un secreto por omision (regla 90.3.4). La cuenta la pide sesiones/pedidos/I.md.
       cuenta-servicio:
         telefono: ${ERP_SERVICIO_TELEFONO:}
-        clave: ${ERP_SERVICIO_CLAVE:}
+        clave: ${ERP_SERVICIO_CLAVE}
         factor-totp-semilla: ${ERP_SERVICIO_TOTP_SEMILLA:}
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit

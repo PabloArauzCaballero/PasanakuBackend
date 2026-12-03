@@ -23,7 +23,7 @@ class ConfiguracionDeCredencialDeServicio {
             @Value("${aportaya.servicios.identidad}") URI identidad,
             @Value("${aportaya.publicidad.organizadores.timeout:PT3S}") Duration timeout,
             @Value("${aportaya.publicidad.organizadores.cuenta-servicio.telefono:}") String telefono,
-            @Value("${aportaya.publicidad.organizadores.cuenta-servicio.clave:}") String clave,
+            @Value("${aportaya.publicidad.organizadores.cuenta-servicio.clave}") String clave,
             @Value("${aportaya.publicidad.organizadores.cuenta-servicio.factor-totp-semilla:}") String semilla) {
         return CredencialDeServicioConfigurada.de(
                 "publicidad", "PUBLICIDAD", identidad, timeout, "", telefono, clave, semilla);
