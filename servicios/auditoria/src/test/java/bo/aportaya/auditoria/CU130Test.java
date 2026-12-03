@@ -68,7 +68,8 @@ class CU130Test extends BaseDeAuditoria {
         assertThat(guardada.revisadoPor()).contains(OPERADOR);
 
         var vista = transaccion.execute(e -> cu130.consultar(contexto()));
-        assertThat(vista.fichas().get("cumplimiento.regla_cumplimiento").estado()).isEqualTo("CANDIDATA_A_RETIRO");
+        assertThat(vista.fichas().get("cumplimiento.regla_cumplimiento").estado())
+                .isEqualTo("CANDIDATA_A_RETIRO");
 
         Number eventos = (Number) dslFixtura
                 .fetchOne(
