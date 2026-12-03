@@ -1,6 +1,6 @@
 # Reporte — EJEC-15 · portal backoffice al step-up v2 (B-59)
 
-> **AVANCE: 22 / 25 — 88,0 %.** Relevo f en curso: A1 (lint), M1 (relectura tras rechazo) y B1–B5 corregidos; quedan B6 (rótulo de P-12) y gates. P-12 sigue abierto por falta de contrato de lectura del expediente en garantía (+R14-03).
+> **AVANCE: 23 / 25 — 92,0 %.** Relevo f en curso: A1 (lint), M1 (relectura tras rechazo) y B1–B6 corregidos; faltan los gates finales. P-12 BLOQUEADO por falta de contrato (lectura del expediente en garantía) + R14-03 de EJEC-14.
 
 - Fecha: 2026-12-02 (relevo e: 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec15-portal-stepup-v2`
 - Peldaño de evidencia alcanzado (relevo e): actos de gobierno `TESTED` contra el contrato real de identidad 1.1.0 (sin servicio corriendo, sin E2E: el diálogo no cambia de forma); P-25, retiro y mesa `VERIFIED` **contra doble** (E2E con navegador, red y consola vigiladas, capturas 3 anchos × 2 temas inspeccionadas) sin integración real con EJEC-10. No es `REGRESSION_VERIFIED`: falta la corrida contra los servicios integrados.
@@ -29,6 +29,7 @@
 | H7.S1.M7 | B4 de REV-15: la orden de desembolso ya no exige ni manda `saldoRetenido` (deprecated e ignorado desde entregas 2.3.0; lo decide el servidor desde el fondeo). Tipo `Omit<EntradaOrdenDesembolso generada, saldoRetenido>` | `yarn typecheck` · `yarn ng test --include=…/entregas/**/*.spec.ts` | EXIT=0 · 41/41 · `evidencia/h7-m7-b4.txt` |
 | H7.S1.M8 | B5 de REV-15: el doble `vista()` de la mesa (spec y E2E) es una `VistaDeEntrega` válida de entregas 2.10.0 (16 `required`, estado del enum, bruto − deducción = neto en centavos enteros); los dobles citan entregas 2.10.0, núcleo 1.8.0 e identidad 1.2.0 | `yarn typecheck` · `yarn ng test` operación + cuentas-destino | EXIT=0 · 254/254 · `evidencia/h7-m8-b5.txt` |
 | H7.S1.M5 | B1 de REV-15: retiro (orden, desenlace, motivo) y mesa (entrega; proveedor, cuenta, glosa) se bloquean mientras hay evidencia pendiente de un envío sin respuesta, como P-25; un rechazo los libera | `yarn ng test` retiros + entregas · typecheck · lint | ROJO sin fix → 88/88 · EXIT=0 · TODO OK · `evidencia/h7-m5-b1.txt` |
+| H7.S1.M9 | B6 de REV-15: P-12 rotulado como BLOQUEADO por falta de contrato (lectura del expediente/descargo en `garantia.yaml`) + deuda R14-03, no como decisión de negocio | `grep -c DECISION_REQUIRED REPORTE.md` · candado `blocker_gate` | 0 · este plan sin hallazgos |
 
 ## A medias
 ninguna
@@ -36,7 +37,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H5.S1.M2 | TODO · `DECISION_REQUIRED` | P-12: EJEC-14 ya está integrado (garantia 1.3.1, `POST /incumplimientos/{id}/descargo/resolucion`), pero el contrato **no publica ninguna lectura** del expediente ni del descargo: una pantalla que resuelve sin poder leer el argumento y la evidencia decide a ciegas (debido proceso, regla 91.4), e inventar el GET viola 00.1.3. Tampoco exige step-up. Lo destraba: coordinadora/Pablo/EJEC-14 deciden (a) publicar `GET` del expediente con su descargo y (b) si la resolución exige step-up v2 (hoy no hay acto en `identidad.yaml`). Con eso, la pantalla reusa `ap-dialogo-de-acto` o `FirmaAtada` |
+| H5.S1.M2 | BLOQUEADO (falta contrato, no decisión de negocio; B6 de REV-15) | P-12: `garantia.yaml` 1.3.1 integrado tiene `POST /incumplimientos/{id}/descargo/resolucion` pero **ninguna lectura** del expediente ni del descargo (sin `GET`, `IncumplimientosController.java` sin `@GetMapping`); resolver sin leerlo decide a ciegas (91.4) e inventar el GET viola 00.1.3. Más la deuda **R14-03** de EJEC-14 (la resolución no exige step-up v2; sin acto en identidad 1.2.0). Lo destraba EJEC-14: publicar el `GET` del expediente con su descargo y cerrar R14-03 → coordinadora. Con eso la pantalla reusa `ap-dialogo-de-acto` o `FirmaAtada` |
 
 ## Evidencia
 - **Relevo e (2026-12-03):** `evidencia/h6-cliente-real-identidad.txt`, `h5-m3-gobierno-dominio.txt`, `h5-m4-gobierno-dialogo.txt`,
