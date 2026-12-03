@@ -1050,6 +1050,41 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
 
 
+  /consumos-de-limite/cuentas/{cuentaId}:
+    get:
+      operationId: consultarConsumoDeLimites   # CU-40 · lectura de servicio (H4.S5.M2, lote I)
+      summary: Nivel de diligencia y consumo vigente de los limites de una billetera
+      description: >-
+        Lectura de SOLO servicio para `cumplimiento` (CU-40 de su carril), que antes leia
+        `nucleo_financiero.consumo_limite` y `cuenta_billetera` directo de esta base (regla 98.1.1).
+        Devuelve el nivel de debida diligencia de la cuenta y, por cada limite con fila de consumo
+        cuya ventana contiene el instante de la consulta, lo acumulado y la ventana. Un limite sin
+        fila vigente NO aparece: para quien evalua, su consumo es cero. Los topes NO viajan: viven
+        en `catalogo.limite_operativo_billetera`, que el consumidor ya lee. Exige la identidad de
+        servicio SERVICIO_CUMPLIMIENTO (ADR-024); un usuario final recibe 403. Aditiva: ningun
+        consumidor existente cambia. Prefijo propio y fuera de la ruta publica del gateway (98.6.4).
+      parameters:
+        - name: cuentaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El nivel de la cuenta y los consumos de sus ventanas vigentes (lista vacia si no consumio nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConsumoDeLimites' }
+        '404':
+          description: Esa cuenta de billetera no existe
+        '403':
+          description: Sin la identidad de servicio SERVICIO_CUMPLIMIENTO
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU40-04 SOLO_SERVICIO · defensa en profundidad: el caso de uso repite el chequeo de la ruta
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+
   # CU-51 Ejecutar el cierre diario tampoco tiene endpoint: lo dispara el trabajo de
   # medianoche. Sus codigos viven aca —y no en openapi/aportes.yaml, como dice la
   # cabecera del caso de uso— porque `cierre_diario`, `asiento_contable` y
@@ -1690,6 +1725,28 @@ components:
         saldoRetenidoPosterior: { $ref: '#/components/schemas/Dinero' }
         glosa: { type: string, maxLength: 160 }
         registradoEn: { type: string, format: date-time }
+    ConsumoDeLimites:
+      type: object
+      additionalProperties: false
+      required: [cuentaId, nivelDebidaDiligencia, alCorteDe, consumos]
+      properties:
+        cuentaId: { type: string, format: uuid }
+        nivelDebidaDiligencia: { type: string, maxLength: 30 }
+        alCorteDe: { type: string, format: date-time }
+        consumos:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/ConsumoDeLimite' }
+    ConsumoDeLimite:
+      type: object
+      additionalProperties: false
+      required: [limiteId, ventanaInicio, ventanaFin, montoAcumulado, cantidadAcumulada]
+      properties:
+        limiteId: { type: string, format: uuid }
+        ventanaInicio: { type: string, format: date-time }
+        ventanaFin: { type: string, format: date-time }
+        montoAcumulado: { $ref: '#/components/schemas/Dinero' }
+        cantidadAcumulada: { type: integer, minimum: 0 }
   responses:
     Retirada:
       description: >-
