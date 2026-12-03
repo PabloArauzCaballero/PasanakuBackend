@@ -1,0 +1,20 @@
+REV-12 final · regresion notificaciones sobre fcb6d6b0d (worktree limpio), corrida por la revisora 2026-12-03
+$ ./gradlew :servicios:notificaciones:{spotlessCheck,test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks --continue
+> Task :servicios:notificaciones:spotlessCheck
+> Task :servicios:notificaciones:testClasses
+> Task :servicios:notificaciones:test
+> Task :servicios:notificaciones:webTest
+> Task :servicios:notificaciones:integrationTest
+> Task :servicios:notificaciones:contractTest NO-SOURCE
+> Task :servicios:notificaciones:sagaTest NO-SOURCE
+> Task :servicios:notificaciones:testBarrido
+BUILD SUCCESSFUL in 6m 43s
+exit=0
+integrationTest: tests=135 failures=0 errors=0 skipped=0
+test: tests=89 failures=0 errors=0 skipped=0
+testBarrido: tests=2 failures=0 errors=0 skipped=0
+webTest: tests=47 failures=0 errors=0 skipped=0
+TOTAL: 273 pruebas, 0 fallos (coincide con H13.S2.M1 del REPORTE)
+
+== PII en las salidas de las pruebas (correos no sinteticos, telefonos +591, %n literal) ==
+lineas con '%n' literal: 0
