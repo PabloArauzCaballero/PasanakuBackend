@@ -214,3 +214,89 @@ lineas en Loki (1 h): 7494 por servicio: {'identidad': 4, 'unknown_service': 748
   documento_ci                 0
   payload_qr_emvco             0
   valores_sinteticos_revisor   0
+# Nota del desvío de identidad: el Dockerfile real (despliegue/Dockerfile:80-95, 144) saca libjnidispatch/libargon2 a /app/nativo y
+# arranca con -Djna.boot.library.path; por eso el read_only + tmpfs noexec funciona en la imagen real. No es un bug: es el montaje del revisor.
+
+## Regresión ronda 1 — H5.S3.M3: suites de 401/403 citadas por la entrega (rama D, postgres con sql/aplicar.sql; sql/ idéntico a B)
+$ ./gradlew --no-daemon -q :servicios:aportes:webTest --tests '*AportesConsultasWebTest' :servicios:cumplimiento:webTest --tests '*ReclamosControllerWebTest' --tests '*AutorizacionNegativaWebTest' :servicios:identidad:webTest --tests '*UsuariosInvitacionesKycWebTest' --tests '*UsuariosAutorizacionNegativaWebTest' :servicios:notificaciones:webTest --tests '*AutorizacionNegativaWebTest' :servicios:aportes:integrationTest --tests '*AutorizacionNegativaTest'
+exit=0
+<testsuite name="bo.aportaya.aportes.AutorizacionNegativaTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:57.910Z" time="11.057">
+<testsuite name="GET — lo que este servicio le contesta a los otros" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:38.157Z" time="13.238">
+<testsuite name="bo.aportaya.cumplimiento.web.AutorizacionNegativaWebTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:46.280Z" time="13.333">
+<testsuite name="bo.aportaya.cumplimiento.web.ReclamosControllerWebTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:59.635Z" time="1.42">
+<testsuite name="bo.aportaya.identidad.web.UsuariosAutorizacionNegativaWebTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:46.214Z" time="13.105">
+<testsuite name="bo.aportaya.identidad.web.UsuariosInvitacionesKycWebTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:59.332Z" time="0.554">
+<testsuite name="bo.aportaya.notificaciones.web.AutorizacionNegativaWebTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:35.774Z" time="14.931">
+total tests: 55 · failures 0 · errors 0 · skipped 0
+
+## Texto literal de la sonda del revisor (para repetir H5.S2.M2; TEMPO_IP = IP de aportaya-tempo en aportaya-interna)
+# uso: python3 -I rev_m2.py {correcto|s01|s00|basura|caido|recuperacion}
+    # Sonda del revisor REV-D2 (H5.S2.M2). POST por Kong (127.0.0.1:80) y consulta a Tempo; espera por condición (tope 60 s).
+    import json, sys, time, uuid, base64, urllib.request, urllib.parse, os
+    TEMPO = "http://%s:3200" % os.environ["TEMPO_IP"]
+    def post(tp):
+        h = {"Content-Type": "application/json", "X-Request-Id": str(uuid.uuid4())}
+        if tp: h["traceparent"] = tp
+        body = json.dumps({"telefono": "+59170000009", "credencial": "sintetica-revisor"}).encode()
+        req = urllib.request.Request("http://127.0.0.1:80/api/v1/sesiones", data=body, headers=h, method="POST")
+        t = time.time()
+        try: r = urllib.request.urlopen(req, timeout=10); code = r.status
+        except urllib.error.HTTPError as e: code = e.code
+        return code, time.time() - t
+    def traza(tid):
+        try: d = json.load(urllib.request.urlopen(f"{TEMPO}/api/v2/traces/{tid}", timeout=5))
+        except urllib.error.HTTPError: return None
+        spans = []
+        for rs in d.get("trace", {}).get("resourceSpans", []):
+            svc = [a["value"].get("stringValue") for a in rs["resource"]["attributes"] if a["key"] == "service.name"][0]
+            for ss in rs["scopeSpans"]:
+                for s in ss["spans"]:
+                    spans.append((svc, base64.b64decode(s["spanId"]).hex(), base64.b64decode(s["parentSpanId"]).hex() if s.get("parentSpanId") else "-", s["kind"], s["name"]))
+        return spans
+    def buscar(t0):
+        q = '{resource.service.name="kong"} && {resource.service.name="identidad"}'
+        u = f"{TEMPO}/api/search?" + urllib.parse.urlencode({"q": q, "start": int(t0) - 1, "end": int(time.time()) + 5, "limit": 50})
+        try: r = json.load(urllib.request.urlopen(u, timeout=5))
+        except urllib.error.HTTPError as e: print("   (búsqueda Tempo HTTP", e.code, e.read()[:120], ")"); return []
+        return [t["traceID"] for t in r.get("traces", []) if int(t["startTimeUnixNano"]) >= (t0 - 0.5) * 1e9]
+    def mostrar(sp):
+        svcs = {}
+        for s in sp: svcs[s[0]] = svcs.get(s[0], 0) + 1
+        print("   servicios:", svcs)
+        ids = {s[1] for s in sp}
+        for s in sp:
+            if s[3] == "SPAN_KIND_SERVER": print(f"   {s[0]:10} span={s[1]} padre={s[2]} {s[3]} '{s[4]}'" + ("  [raiz]" if s[2] == "-" else ("  [padre fuera de la traza]" if s[2] not in ids else "")))
+        k = [s for s in sp if s[0] == "kong" and s[3] == "SPAN_KIND_SERVER"]; i = [s for s in sp if s[0] == "identidad" and s[3] == "SPAN_KIND_SERVER"]
+        return k, i
+    def esperar_id(tid, tope=60):
+        for _ in range(tope // 2):
+            sp = traza(tid)
+            if sp and {s[0] for s in sp} >= {"kong", "identidad"}: return sp
+            time.sleep(2)
+        return None
+    nivel = sys.argv[1]
+    if nivel in ("correcto", "basura", "recuperacion"):
+        tp = "basura-no-w3c" if nivel == "basura" else None
+        t0 = time.time(); code, dt = post(tp); print(f"[{nivel}] POST /api/v1/sesiones traceparent={tp} -> HTTP {code} t={dt:.3f}s")
+        ids = []
+        for _ in range(30):
+            ids = buscar(t0)
+            if ids: break
+            time.sleep(2)
+        print(f"   TraceQL kong&&identidad con inicio >= pedido -> trazas: {len(ids)}")
+        if not ids: sys.exit(1)
+        sp = esperar_id(ids[0]); print("   traza", ids[0]); k, i = mostrar(sp)
+        ok = len(k) == 1 and k[0][2] == "-" and any(x[2] == k[0][1] for x in i)
+        print("   => kong es raiz y padre del SERVER de identidad:", ok); sys.exit(0 if ok else 1)
+    if nivel in ("s01", "s00"):
+        tid = uuid.uuid4().hex; psid = uuid.uuid4().hex[:16]; tp = f"00-{tid}-{psid}-{nivel[1:]}"
+        code, dt = post(tp); print(f"[{nivel}] POST traceparent={tp} -> HTTP {code} t={dt:.3f}s")
+        sp = esperar_id(tid, 60 if nivel == "s01" else 46)
+        if not sp and nivel == "s01": sp = traza(tid)
+        if not sp: print(f"   Tempo /api/v2/traces/{tid} -> sin spans tras la espera (traza NO registrada)"); sys.exit(0 if nivel == "s00" else 1)
+        k, i = mostrar(sp)
+        ok = len(k) == 1 and k[0][2] == psid and any(x[2] == k[0][1] for x in i)
+        print(f"   => mismo trace id del cliente; padre del span de kong = span del cliente ({psid}); identidad cuelga de kong:", ok); sys.exit(0 if ok else 1)
+    if nivel == "caido":
+        for _ in range(3):
+            code, dt = post(None); print(f"[caido] POST (Collector apagado) -> HTTP {code} t={dt:.3f}s")
