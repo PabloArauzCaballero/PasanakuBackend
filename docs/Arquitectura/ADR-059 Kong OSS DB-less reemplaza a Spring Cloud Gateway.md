@@ -5,7 +5,7 @@ tags:
   - infraestructura
   - seguridad
 titulo: "ADR-059 — Kong Gateway OSS DB-less reemplaza a Spring Cloud Gateway"
-estado: propuesta
+estado: aceptada
 fecha: 2026-12-03
 reemplaza_parcialmente: "ADR-050 (el mecanismo; la decisión de cortar por tasa con Redis se mantiene)"
 ---
@@ -28,6 +28,14 @@ reemplaza_parcialmente: "ADR-050 (el mecanismo; la decisión de cortar por tasa 
   (`docker-compose.coolify.yml`, servicio `gateway`, `networks: [interna, publica]`).
 - Pablo decidió (PLAN 2026-12-02): Kong **OSS**, **DB-less**, `kong.yml` generado y validado,
   balanceo por upstreams/targets con healthchecks.
+
+## Motivo
+
+Spring Cloud Gateway enruta pero no balancea: cada servicio es una sola URL y una réplica caída
+recibe tráfico hasta que el cliente ve un 5xx. Kong trae el balanceo (upstreams, targets,
+healthchecks activos y pasivos) como configuración declarativa que se genera, igual que las rutas,
+sin código propio que mantener ni base que respaldar. Pablo lo decidió el 2026-12-02 (PLAN del
+trabajo `2026-12-02-kong-capturas-microservicios`, tabla «Decisiones de Pablo»).
 
 ## Decisión
 
@@ -198,6 +206,15 @@ reemplaza_parcialmente: "ADR-050 (el mecanismo; la decisión de cortar por tasa 
 - El error log de NGINX/Kong incluye la IP del cliente en cada línea de error (formato fijo de
   NGINX, no del `log_format`). Es la IP de Traefik o del puente Docker, no un dato de la persona,
   pero se anota por la regla 90.2.1.
+
+## Cómo se verifica
+
+- `python3 -I scripts/test_generar_gateway.py` y `python3 scripts/generar_gateway.py --verificar`
+  (lo versionado coincide con el generador).
+- `docker run --rm -v $PWD/despliegue/kong:/k:ro -e KONG_DATABASE=off kong:3.9.1 kong config parse /k/kong.yml`.
+- De punta a punta: la colección `postman/kong/humo-kong.postman_collection.json` y las pruebas de
+  `docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H3.*.txt` (401/429/200, CORS,
+  correlación, reparto, failover con `docker stop` real y recuperación).
 
 ## Alternativas descartadas
 

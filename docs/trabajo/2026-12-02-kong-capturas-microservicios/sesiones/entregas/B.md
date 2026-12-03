@@ -66,6 +66,7 @@ Las 11 filas en `HECHO` de la tabla, cada una con su salida literal en `evidenci
 - La imagen `aportaya/kong` y Kong en `base.yml` se escribieron durante H3.S2.M2 (hacían falta para correr Kong); H3.S4.M1 los verificó formalmente.
 - `docker-compose.coolify.yml` no se tocó (generado y comparado en CI): parche P-B1.
 - Postman CLI → newman 6.2.1.
+- CI (`scripts/verificar_boveda.py`) exigió, por el ADR nuevo: estado `aceptada`, secciones `## Motivo` y `## Cómo se verifica`, la fila en `docs/Arquitectura/_Arquitectura.md` y la cifra de `planes/00 Plan maestro.md` (56 → 57 ADR). Los dos últimos archivos no están en la lista del lote: el cambio es una línea cada uno y lo provoca el ADR que el lote debía escribir.
 - H3.S3.M3: primera corrida con 1×500 durante el stop; se corrigió `passive.tcp_failures` 3→1 y se repitió todo.
 
 ## Riesgos residuales
