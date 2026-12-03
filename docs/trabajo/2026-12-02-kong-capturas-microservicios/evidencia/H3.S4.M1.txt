@@ -41,3 +41,61 @@ wget: server returned error: HTTP/1.1 401 Unauthorized
 [aportaya-kong] sin origenes de CORS en el entorno 'production': falta APORTAYA_CORS_ORIGENES
 estado=restarting restarts=6
 (se volvió a levantar el gateway de base.yml: healthy)
+
+## C. 2026-12-03T04:41:37Z — P-B1 APLICADO en la rama (ampliación de alcance del orquestador)
+$ patch -p0 < sesiones/pedidos/P-B1-generar_compose.patch && python3 scripts/generar_compose.py --coolify
+compose desplegado (Coolify): 15 servicios -> docker-compose.coolify.yml
+  front backoffice -> despliegue/coolify/backoffice.yml
+  front web -> despliegue/coolify/web.yml
+  front movil -> despliegue/coolify/movil.yml
+exit=0
+$ git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/   (lo que exige CI 6h: el archivo es la salida del generador)
+exit=0
+$ python3 scripts/auditoria/verificar_limites_compose.py
+Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
+exit=0
+$ git show --stat HEAD~0 -- (commit 8e1b9d95)
+ docker-compose.coolify.yml | 43 ++++++++++++++++++++++++++++++++++++-------
+ scripts/generar_compose.py | 43 ++++++++++++++++++++++++++++++++++++-------
+ 2 files changed, 72 insertions(+), 14 deletions(-)
+$ docker compose -f docker-compose.coolify.yml config -q   (variables no definidas -> solo warnings)
+exit=0
+$ python3 -I scripts/test_generar_gateway.py
+Ran 15 tests in 13.292s
+
+OK
+$ docker run --rm -v despliegue/kong:/k:ro -e KONG_DATABASE=off kong:3.9.1 kong config parse /k/kong.desplegado.yml
+parse successful
+exit=0
+
+### Kong levantado CON EL COMPOSE REAL (docker-compose.coolify.yml de la rama)
+# imagen: docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml -t aportaya/kong:test despliegue/kong (kong:3.9.1 de mirror.gcr.io)
+# redes externas creadas en la sesión: aportaya-interna, coolify; aportaya-redis real (redis:7-alpine).
+# DOBLE DECLARADO (regla 65): 'identidad' = servidor Python de la sesión que publica un JWKS con clave RSA SINTÉTICA
+#   (kid doble-sesion-1) y responde 200 a cualquier GET. La validación del JWT la hace Kong real; el upstream es el doble.
+#   El camino con identidad REAL ya está en evidencia/H3.S2.M3.txt.
+$ PERFIL_SPRING=test APORTAYA_CORS_ORIGENES=https://backoffice.ejemplo.test docker compose -f docker-compose.coolify.yml up -d --no-deps gateway
+aportaya-gateway-1 aportaya/kong:test Up (healthy)
+$ GET /api/v1/version (sin token)
+  HTTP/1.1 200 OK
+{"servicio":"gateway","estado":"en linea"}
+$ GET /api/v1/permisos token válido (doble)
+  HTTP/1.1 200 OK
+  Server: BaseHTTP/0.6 Python/3.12.16
+{"doble": "identidad", "camino": "/permisos"}
+$ GET /api/v1/permisos sin token
+  HTTP/1.1 401 Unauthorized
+wget: server returned error: HTTP/1.1 401 Unauthorized
+$ GET /api/v1/permisos token vencido (límite)
+  HTTP/1.1 401 Unauthorized
+wget: server returned error: HTTP/1.1 401 Unauthorized
+$ GET /api/v1/permisos token con firma alterada (inválido)
+  HTTP/1.1 401 Unauthorized
+wget: server returned error: HTTP/1.1 401 Unauthorized
+$ PERFIL_SPRING=production APORTAYA_CORS_ORIGENES= docker compose -f docker-compose.coolify.yml up -d --no-deps gateway  (inválido: guarda CORS)
+ Container aportaya-gateway-1 Started 
+[aportaya-kong] sin origenes de CORS en el entorno 'production': falta APORTAYA_CORS_ORIGENES
+estado=restarting reinicios=7
+$ (restaurado) PERFIL_SPRING=test APORTAYA_CORS_ORIGENES=https://backoffice.ejemplo.test up -d --no-deps gateway
+ Container aportaya-gateway-1 Started 
+aportaya-gateway-1 aportaya/kong:test Up 8 seconds (healthy)
