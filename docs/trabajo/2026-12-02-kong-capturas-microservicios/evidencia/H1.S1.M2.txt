@@ -1,16 +1,18 @@
-# H1.S1.M2 — git rm de las capturas de evidencia
-# Fecha: 2026-12-03T02:06:27Z · Base: b385a03fc
-# Lista: filas 'captura' de inventario/binarios.tsv (5921), separadas por NUL.
-# Excluye goldens, assets y las 284 'golden-en-evidencia' (referencias de matchesGoldenFile en tests de CI).
+# H1.S1.M2 — git rm de las capturas de evidencia (re-ejecutado tras la 3.ª versión del inventario)
+# Fecha: 2026-12-03T02:10:10Z · Base: f8ed5943f · Estado: índice actual de la rama (incluye la restauración de las 38 'captura-conservada')
+# Lista: filas 'captura' de inventario/binarios.tsv (5883).
+# No se borran: golden, asset, golden-en-evidencia (284), captura-conservada (38).
 
-$ git --literal-pathspecs rm -q --pathspec-from-file=capturas.nul --pathspec-file-nul
-$ git diff --cached --shortstat
- 5921 files changed, 0 insertions(+), 0 deletions(-)
-$ git diff --cached --name-status | cut -f1 | sort | uniq -c
-   5921 D
-$ git diff --cached --name-only -z | tr "\0" "\n" | grep -cE "/goldens/|AppIcon|mipmap|LaunchImage|web/icons|landing/assets|favicon"   # nada protegido borrado
+$ git rm --pathspec-from-file=capturas.nul --pathspec-file-nul (1.ª ejecución, 5921) + git checkout <base> de las 38 conservadas
+$ git diff --cached --name-status f8ed5943f | cut -f1 | sort | uniq -c        # índice vs base
+      8 A
+   5883 D
+      2 M
+$ git diff --cached --name-only --diff-filter=D -z f8ed5943f | tr '\0' '\n' | sort > borradas.txt ; sort capturas.txt | diff - borradas.txt   # borradas = lista 'captura' del inventario
+idénticas (5883 rutas)
+$ grep -cE '/goldens/|AppIcon|mipmap|LaunchImage|web/icons|landing/assets|favicon|goldens' borradas.txt   # nada protegido borrado
 0
-$ git diff --cached --name-only -z | tr "\0" "\n" | grep -cFxf golden_ev.txt                                   # ninguna golden-en-evidencia borrada
+$ grep -cFxf golden_ev.txt borradas.txt                                                   # ninguna golden-en-evidencia borrada
 0
 
 # Kill-test literal del PLAN (sobre el índice), resumido por directorio:
@@ -24,6 +26,6 @@ $ git ls-files | grep -iE '\.(png|jpe?g|webp|gif|webm|mp4)$' | grep -vE 'goldens
 $ git ls-files -z | tr '\0' '\n' | grep -iE '\.(png|...)$' | grep -vE '<allowlist>' | grep -vFxf golden_ev.txt | wc -l
 0
 
-# Resultado: el kill-test literal NO da vacío: devuelve las 284 golden-en-evidencia, que el lote A no puede
-# tocar (goldens). Sacarlas exige mover las referencias de matchesGoldenFile a */test/goldens/ en los tests
-# de apps/movil (archivos fuera del lote A): pedido en sesiones/pedidos/A.md. Hasta entonces M2 = A MEDIAS.
+# Resultado: el kill-test literal NO da vacío: devuelve las 284 golden-en-evidencia (referencias de
+# matchesGoldenFile en tests de CI). El lote A no puede tocarlas: pedido P-A1 en sesiones/pedidos/A.md.
+# Las 38 captura-conservada no aparecen en el kill-test (lo excluye 'goldens'): pedido P-A2.

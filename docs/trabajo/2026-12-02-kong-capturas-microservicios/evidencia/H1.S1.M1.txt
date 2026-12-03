@@ -1,14 +1,17 @@
-# H1.S1.M1 — Inventario de binarios versionados clasificados (re-ejecutado: corrige la 1.ª versión)
-# Fecha: 2026-12-03T02:05:46Z · Base: f8ed5943f (+ commit de la 1.ª versión del inventario)
-# Corrección: la 1.ª versión clasificaba como 'captura' 284 PNG bajo
-#   docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/ que son REFERENCIAS de matchesGoldenFile
-#   en tests que CI corre (apps/movil test:goldens y test:front -> test/identidad). Borrarlas rompe esos tests.
-#   Ahora son la clase 'golden-en-evidencia' y NO se tocan (lote-A: goldens no se tocan).
+# H1.S1.M1 — Inventario de binarios versionados clasificados (3.ª ejecución; corrige las anteriores)
+# Fecha: 2026-12-03T02:09:35Z · Árbol inventariado: f8ed5943f (base de la rama, worktree limpio)
+# Correcciones respecto de las versiones previas:
+#  1) 284 PNG bajo docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/ son REFERENCIAS de
+#     matchesGoldenFile en tests que CI corre (apps/movil test:goldens y test:front -> test/identidad).
+#     Clase 'golden-en-evidencia': NO se tocan (borrarlas rompe esos tests).
+#  2) 38 capturas de evidencia con 'goldens' en la ruta (diffs de goldens fallidas, capturas de goldens).
+#     Son capturas, pero el kill-test y el DoD de H1.S1.M5 protegen todo '*goldens*'. Clase
+#     'captura-conservada': se conservan hasta que Pablo/orquestador decida (sesiones/pedidos/A.md P-A2).
 # Universo = binarios según Git ('git ls-files --eol' con i/-text) ∪ archivos con extensión de imagen/video
 #   (9 .png vacíos figuran como i/none y también son capturas).
-# Clases: captura (imagen/video bajo evidencia/ o apps/web/capturas, sin referencia de test), golden (/goldens/),
-#   golden-en-evidencia (ver arriba), asset (íconos, LaunchImage, favicon, fuentes, landing/assets, public/),
-#   evidencia-texto (.txt/.log de evidencia que Git ve como binarios: se QUEDAN), herramienta (gradle-wrapper.jar, .jqwik-database).
+# Clases: captura (se borra en M2), captura-conservada, golden (/goldens/), golden-en-evidencia, asset (íconos,
+#   LaunchImage, favicon, fuentes, landing/assets, public/), evidencia-texto (.txt/.log de evidencia que Git ve
+#   como binarios: se QUEDAN), herramienta (gradle-wrapper.jar, .jqwik-database).
 
 $ git ls-files --eol -z | tr "\0" "\n" | grep -ciE "^i/-text|\.(png|jpe?g|webp|gif|webm|mp4)$"
 6400
@@ -16,7 +19,8 @@ $ git ls-files --eol -z | tr "\0" "\n" | grep -ciE "^i/-text|\.(png|jpe?g|webp|g
 $ python3 inv.py inventario/binarios.tsv                       # pasada 1: sin lista de goldens
 total_binarios=6400
 asset	49	1440584 bytes
-captura	6205	489426026 bytes
+captura	6167	487672209 bytes
+captura-conservada	38	1753817 bytes
 evidencia-texto	79	6593292 bytes
 golden	52	3621708 bytes
 herramienta	15	47561 bytes
@@ -119,7 +123,8 @@ golden_ev.txt: 284 rutas; plantillas por archivo de test (hits  test  plantilla)
 $ python3 inv.py inventario/binarios.tsv golden_ev.txt          # pasada 2: definitiva
 total_binarios=6400
 asset	49	1440584 bytes
-captura	5921	465949264 bytes
+captura	5883	464195447 bytes
+captura-conservada	38	1753817 bytes
 evidencia-texto	79	6593292 bytes
 golden	52	3621708 bytes
 golden-en-evidencia	284	23476762 bytes
@@ -128,7 +133,8 @@ suma_clases=6400
 
 $ tail -n +2 inventario/binarios.tsv | cut -f1 | sort | uniq -c
      49 asset
-   5921 captura
+   5883 captura
+     38 captura-conservada
      79 evidencia-texto
      52 golden
     284 golden-en-evidencia
@@ -137,11 +143,11 @@ $ tail -n +2 inventario/binarios.tsv | wc -l
 6400
 
 # Cuadre: imágenes/videos en git ls-files -z = 6286
-#   = captura + golden (52) + golden-en-evidencia + 29 assets de imagen (íconos/LaunchImage/favicon/og.png).
+#   = captura + captura-conservada + golden (52) + golden-en-evidencia + 29 assets de imagen.
 # Nota: el PLAN cita 6024 binarios al 2026-12-02; la base actual tiene más porque dev siguió sumando capturas.
 # Las plantillas con comodín sobre-incluyen a propósito (p. ej. 'paso-${x}-360-130${x}.png'): ante la duda, se conserva.
-# Archivos de test excluidos del escaneo: apps/movil/test/capturas y packages/diseno_flutter/test/capturas
-#   (generadores manuales; CI no los corre — grep de 'test/capturas' en package.json/*.yml: sin resultados).
+# Excluidos del escaneo: apps/movil/test/capturas y packages/diseno_flutter/test/capturas (generadores manuales;
+#   CI no los corre — grep de 'test/capturas' en package.json/*.yml/*.sh/*.py fuera de docs: sin resultados).
 
 # --- inv.py ---
 """Clasifica todo binario versionado (git ls-files --eol: i/-text) y todo archivo con extensión de
@@ -170,7 +176,10 @@ def clase(p):
     if p in GOLDEN_EV: return 'golden-en-evidencia'
     if img.search(p):
         if asset.search(p): return 'asset'
-        if re.search(r'(^|/)evidencia/', p) or p.startswith('apps/web/capturas/'): return 'captura'
+        if re.search(r'(^|/)evidencia/', p) or p.startswith('apps/web/capturas/'):
+            # Diffs de goldens fallidas guardados como evidencia: son capturas, pero el kill-test y el DoD de
+            # H1.S1.M5 protegen todo lo que tenga 'goldens' en la ruta. Ante la duda, se conserva.
+            return 'captura-conservada' if 'goldens' in p else 'captura'
         return 'SIN_CLASE'
     if asset.search(p): return 'asset'
     if re.search(r'(^|/)evidencia/', p): return 'evidencia-texto'
