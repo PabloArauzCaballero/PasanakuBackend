@@ -292,6 +292,27 @@ Entonces la orden queda RECHAZADA con su evento y la entrega admite otra orden
 Dada una orden emitida
 Cuando el proveedor contesta CUENTA_CERRADA en su único intento
 Entonces la orden queda RECHAZADA con su evento
+
+# El desenlace desconocido que se resuelve como pagado (EJEC10, R10-37)
+Dada una orden RETENIDA por desenlace desconocido
+Cuando el proveedor confirma el pago sobre una cuenta apta
+Entonces la orden queda ACREDITADA, la entrega ENTREGADA, sale un desembolso_acreditado cuyo asiento cuadra y la incidencia de desenlace queda resuelta, sin incidencia de recupero
+
+Dada una orden RETENIDA acreditada por el pago tardío
+Cuando el proveedor repite la misma confirmación
+Entonces no se acredita dos veces ni sale un segundo evento
+
+Dada una orden RETENIDA por desenlace cuya cuenta destino dejó de estar apta
+Cuando el proveedor confirma el pago
+Entonces sigue RETENIDA, sin acreditar, con incidencia CRITICA
+
+Dada una orden RETENIDA porque su cuenta dejó de estar apta (R10-18, no por desenlace)
+Cuando la cuenta vuelve a estar apta y el proveedor informa un pago
+Entonces sigue RETENIDA: la decide una persona
+
+Dada una orden RETENIDA por desenlace
+Cuando el proveedor confirma el pago con el monto exacto de la orden
+Entonces se acredita una vez
 ```
 
 ## Ver también
