@@ -1,0 +1,187 @@
+# EJEC-B9 (ronda 7) — mutantes del inventario de construcciones de H3.S2.M6
+# Fecha: 2026-12-03T18:05:58Z · codigo: d29f9b6ba · control: 6744d91bd (test que REV-B6 dio FAIL)
+# Docker real: 29.9.3 · buildx v0.39.0 · kong:3.9.1 (mirror.gcr.io)
+# Comando: W=<worktree HEAD> W0=<worktree 6744d91bd> bash evidencia/banco-b9/mutantes.sh
+# R6-1..R6-6 = los de REV-B6 (R6-3b en su forma que construye); B9-1..B9-6 = NUEVOS de este ejecutor.
+
+## HEAD sin mutar
+$ python3 -I scripts/test_generar_gateway.py
+Ran 24 tests in 26.404s
+
+OK
+$ despliegue/kong/construir_produccion.sh ci   (paso 6k: build SIN --build-arg + verificacion del artefacto)
+OK: aportaya/kong:ci trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde)
+exit=0
+
+## R6-1
+  test-viejo (6744d91bd):
+    Ran 24 tests in 23.793s
+    OK
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '1.4.0', 'produccion')
+    Ran 24 tests in 25.611s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+
+## R6-2
+  test-viejo (6744d91bd):
+    Ran 24 tests in 25.499s
+    OK
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '1.4.0', 'produccion')
+    Ran 24 tests in 25.805s
+    FAILED (failures=1)
+  => MUERE
+Successfully created context "produccion"
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.1s
+
+## R6-3b
+  test-viejo (6744d91bd):
+    Ran 24 tests in 24.369s
+    OK
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('.github/workflows/kong-produccion.yml', '${{ github.sha }}', 'produccion')
+    Ran 24 tests in 25.904s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:sha-r63b: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+
+## R6-4
+  test-viejo (6744d91bd):
+    Ran 24 tests in 24.149s
+    OK
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: Lists differ: [('COPY', ['kong.test.yml'])] != [('COPY', ['${CONFIG}'])]
+    Ran 24 tests in 24.578s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:pelado: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 1 FALLA: aportaya/kong:r7mut no trae kong.desplegado.yml; se borro la etiqueta
+
+## R6-5
+  test-viejo (6744d91bd):
+    Ran 24 tests in 24.794s
+    OK
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 2 != 1 : un solo ARG CONFIG
+    Ran 24 tests in 24.181s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:pelado: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 1 FALLA: aportaya/kong:r7mut no trae kong.desplegado.yml; se borro la etiqueta
+
+## R6-6
+  test-viejo (6744d91bd):
+    Ran 24 tests in 24.426s
+    OK
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/kong/docker-bake.hcl', '1.4.0', 'produccion')
+    Ran 24 tests in 25.168s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+
+## B9-1
+  test-viejo (6744d91bd):
+    Ran 24 tests in 25.474s
+    OK
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '1.4.0', 'produccion')
+    Ran 24 tests in 25.993s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+
+## B9-2
+  test-viejo (6744d91bd):
+    Ran 24 tests in 24.501s
+    OK
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/docker-bake.json', '?', 'produccion')
+    Ran 24 tests in 25.915s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.1s
+
+## B9-3
+  test-viejo (6744d91bd):
+    Ran 24 tests in 25.230s
+    OK
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: <re.Match object; span=(0, 7), match='CONFIG='> is not None : ('ENV redefine CONFIG', 'CONFIG=kong.test.yml')
+    Ran 24 tests in 24.927s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:pelado: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 1 FALLA: aportaya/kong:r7mut no trae kong.desplegado.yml; se borro la etiqueta
+
+## B9-4
+  test-viejo (6744d91bd):
+    Ran 24 tests in 25.704s
+    OK
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: False is not true : ('COPY', '--chown=kong:kong . /opt/aportaya/')
+    Ran 24 tests in 24.870s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:pelado: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 1 FALLA: aportaya/kong:r7mut trae en /opt/aportaya: ./Dockerfile ./arrancar.sh ./construir_produccion.sh ./inyectar.lua ./kong.desplegado.yml ./kong.test.yml ./kong.yml ./replicas.yml ; se borro la etiqueta
+
+## B9-5
+  test-viejo (6744d91bd):
+    Ran 24 tests in 24.195s
+    OK
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('scripts/publicar_gateway.sh', '1.4.0', 'produccion')
+    Ran 24 tests in 25.101s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+
+## B9-6
+  test-viejo (6744d91bd):
+    Ran 24 tests in 24.609s
+    OK
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: Lists differ: [('COPY', ['${CONFIG}']), ('ADD', ['kong.test.yml'])] != [('COPY', ['${CONFIG}'])]
+    Ran 24 tests in 25.645s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:pelado: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 1 FALLA: aportaya/kong:r7mut no trae kong.desplegado.yml; se borro la etiqueta
+
+## Resumen: 12/12 MUEREN con el test nuevo; 12/12 SOBREVIVEN al test de 6744d91bd (la prueba discrimina);
+## 12/12 construyen de verdad una imagen con 10 lineas 'simulador' en /opt/aportaya/kong.yml (mutantes validos);
+## los 5 de Dockerfile (R6-4, R6-5, B9-3, B9-4, B9-6) ademas los frena el paso 6k (exit 1, etiqueta borrada).
