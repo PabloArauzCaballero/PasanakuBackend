@@ -81,7 +81,7 @@
 | H2.S3.M1 | R20-03: pacto y consumidor dicen que el productor existe | pacto válido, pruebas de pacto verdes | `contractTest` aportes + `PactosDeLaEntregaAutomaticaTest` | HECHO (evidencia/h2s3m1-pacto.txt: 3/3 y 6/6) |
 | H2.S3.M2 | R20-04 / R20-05 documentados como DECISION_REQUIRED con supuesto y dueño; decisión del REPORTE corregida | texto en REPORTE | revisión del diff del REPORTE | HECHO (REPORTE «Decisiones y ambigüedades») |
 | H2.S4.M1 | Regresión aportes `--rerun-tasks` | 0 fallos | `:servicios:aportes:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido}` | HECHO (evidencia/h2s4m1-regresion-aportes.txt: 95/121/237/3/0/4, 0 fallos) |
-| H2.S4.M2 | Regresión entregas `--rerun-tasks` | 0 fallos | ídem entregas | TODO |
+| H2.S4.M2 | Regresión entregas `--rerun-tasks` | 0 fallos | ídem entregas + spotlessCheck | HECHO (evidencia/h2s4m2-regresion-entregas.txt: 62/102/220/4/0/2, 0 fallos; 1.ª corrida rojo por tamaño de CU-28, corregido) |
 | H2.S4.M3 | Regresión núcleo `--rerun-tasks` | 0 fallos | ídem nucleo-financiero | TODO |
 | H2.S4.M4 | Esquema ×2 | exit 0 ×2 | `aplicar.sql` dos veces | HECHO (evidencia/h2s4m4-esquema-x2.txt: exit 0 ×2, humo 165 OK / 0 FALLA, 62 selladas) |
 | H2.S4.M5 | `ci_pasos.sh` 15/15 | 15/15 | `evidencia/ci_pasos.sh` | TODO |
