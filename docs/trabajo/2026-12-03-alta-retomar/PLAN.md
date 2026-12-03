@@ -30,6 +30,7 @@ Hipótesis descartadas: `generacionDeSesionProvider` reinicia el alta → no, co
 
 ## Alcance
 - IN: `apps/movil/lib` (alta, vigilante/app, cámaras del alta) y sus tests; este plan y su reporte.
+- Desvío registrado: dos goldens (`h10_alta_contrato_visual_test`, `h8_alta_oscura_test`) llegaban al contrato con `siguiente()` sin elegir clave, un estado que el alta real no produce. Se les fija la clave en el armado (mismas imágenes, misma aserción).
 - OUT: backend de identidad (F4: ya cubre los estados); código fijo de correo en TEST (F8: no se cambia, va como ambigüedad); goldens de pantallas no tocadas; generados de `clientes/dart` (el build local los regenera con diferencias previas que no son de este trabajo).
 - Ambigüedades registradas:
   - A1. Pablo da por hecho que en TEST el segundo factor es `000000` y pregunta si el código de correo es fijo. No lo es (F8). Supuesto: no se cambia. Confirmar con Pablo si quiere un código fijo de correo **solo** en TEST (decisión de seguridad, regla 90).
@@ -59,15 +60,15 @@ Hipótesis descartadas: `generacionDeSesionProvider` reinicia el alta → no, co
 ## H3 — Retomar con solo el correo
 **CA:** Dado un alta a medias, cuando la persona escribe solo su correo en «Continuar mi registro», entonces la app manda el código sin más pasos, y al confirmarlo la lleva al paso pendiente con lo cargado; la contraseña se elige al final. Si el correo ya tiene cuenta, se le ofrece iniciar sesión.
 **DoD:** tests de H3 verdes (correcto, límite, inválido) + matriz negativa.
-**Estado:** TODO
+**Estado:** HECHO (microtareas; pirámide en H4)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | `VerificacionCorreoException` conserva código y campo | Un 422 AP-CU01-03 campo correo se reconoce como «cuenta existente» | `flutter test test/identidad/retomar_alta_test.dart` → verde | HECHO (`evidencia/06-H3S1M1-excepcion.txt` `+34: All tests passed!`, incluye re-correr vigilante tras ajuste de lint) |
 | H3.S1.M2 | Paso «retomar» con solo el correo y envío automático; reusa la verificación pendiente | Test H1.S1.M2 verde; un solo pedido de código; doble toque no duplica | `flutter test test/identidad/retomar_solo_correo_test.dart` → verde | HECHO (`evidencia/07-H3S1M2-retomar.txt` `+9: All tests passed!`; regresión `evidencia/08-regresion-identidad.txt` `+176`) |
 | H3.S1.M3 | Correo con cuenta → aviso y botón «Iniciar sesión» | Widget test: aparece el aviso y el botón lleva a `/ingreso`. Incluye F11: salir de `/registro` con `context.go` modificaba el provider durante la reconstrucción (`abandonar()` en `dispose`); ahora se difiere un microtick y se guarda con `ref.mounted` | mismo test → verde | HECHO (mismo `evidencia/07-…`) |
-| H3.S1.M4 | Contraseña al final cuando se retomó | Widget test: en el contrato aparece el campo de clave si falta; con clave cargada no | test → verde | TODO |
-| H3.S1.M5 | Matriz: código incorrecto, sin borrador, borrador inexistente, volver de background a mitad del envío | Cada caso deja el estado recuperable y sin datos ajenos | test → verde | TODO |
+| H3.S1.M4 | Contraseña al final cuando se retomó | Widget test: en el contrato aparece el campo de clave si falta; con clave cargada no; la verificación desde adentro no la pide | `flutter test test/identidad/retomar_alta_test.dart` → verde | HECHO (`evidencia/10-H3S1M4-clave-al-final.txt` `+7`; goldens del alta sin cambio de imagen `evidencia/09-goldens-tras-M4.txt` `+7`) |
+| H3.S1.M5 | Matriz: código incorrecto, sin borrador, borrador inexistente, volver de background a mitad del envío | Cada caso deja el estado recuperable y sin datos ajenos | `flutter test test/identidad test/widget` → verde | HECHO (casos en `retomar_solo_correo_test.dart`; regresión `evidencia/11-regresion-identidad-widget.txt` `+479: All tests passed!`) |
 
 ## H4 — Pirámide de cierre y entrega
 **CA:** lint, typecheck y suites del móvil en verde; reporte y PR a `dev`.

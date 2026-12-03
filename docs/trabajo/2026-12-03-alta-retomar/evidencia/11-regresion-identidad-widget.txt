@@ -1,0 +1,657 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  go_router 17.5.0 (18.1.5 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler_android 14.1.0 (14.1.1 available)
+  permission_handler_apple 9.6.2 (9.6.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.6 available)
+  petitparser 7.0.2 (7.2.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+57 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/alta-retomar/apps/movil/test/identidad/estado_alta_test.dart
+00:00 +0: /home/user/alta-retomar/apps/movil/test/identidad/estado_alta_test.dart: el alta avanza y retrocede por sus pasos, en orden
+00:00 +1: /home/user/alta-retomar/apps/movil/test/identidad/estado_alta_test.dart: el alta manda todo junto a POST /usuarios, con los contratos aceptados
+00:00 +2: /home/user/alta-retomar/apps/movil/test/identidad/estado_alta_test.dart: sin fecha de nacimiento no se manda nada y se dice qué falta
+00:00 +3: /home/user/alta-retomar/apps/movil/test/identidad/estado_alta_test.dart: el rechazo de contraseña devuelve el alta al campo corregible
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-06 traza=traza-prueba
+00:00 +4: /home/user/alta-retomar/apps/movil/test/identidad/estado_alta_test.dart: el rechazo de vencimiento devuelve el alta a documento
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-07 traza=traza-vencimiento
+00:00 +5: /home/user/alta-retomar/apps/movil/test/identidad/estado_alta_test.dart: confirmar código restaura borrador y paso pendiente si el onboarding estaba incompleto
+00:00 +6: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_estado_verificacion_sesion_test.dart: (setUpAll)
+00:00 +6: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_estado_verificacion_sesion_test.dart: al abrir billetera con la identidad en revisión, entra a la app y el aviso de verificación lo dice
+00:01 +7: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_estado_verificacion_sesion_test.dart: al abrir billetera con la identidad en revisión, entra a la app y el aviso de verificación lo dice
+00:01 +8: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_estado_verificacion_sesion_test.dart: sesión activa explica que la cuenta está en verificación
+00:02 +9: /home/user/alta-retomar/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: (setUpAll)
+00:02 +9: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_estado_verificacion_sesion_test.dart: correcto: aprobada, «Activar mi cuenta» renueva el acceso sin cerrar sesión y lleva al inicio
+00:02 +10: /home/user/alta-retomar/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+00:02 +11: /home/user/alta-retomar/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+00:02 +12: /home/user/alta-retomar/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+00:03 +13: /home/user/alta-retomar/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: (tearDownAll)
+00:03 +13: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +14: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +15: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +16: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +17: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +18: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +19: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +20: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +21: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +22: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +23: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +24: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +25: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +26: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:06 +27: /home/user/alta-retomar/apps/movil/test/identidad/date_picker_es_bolivia_test.dart: DatePicker muestra los meses en español boliviano
+00:07 +28: /home/user/alta-retomar/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+00:08 +28: /home/user/alta-retomar/apps/movil/test/identidad/retomar_alta_test.dart: VerificacionCorreoException conserva código y campo correcto: correo con cuenta → cuentaExistente
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-cuenta
+00:08 +29: /home/user/alta-retomar/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+00:08 +29: /home/user/alta-retomar/apps/movil/test/identidad/retomar_alta_test.dart: VerificacionCorreoException conserva código y campo límite: el mismo código sobre otro campo no es «cuenta con ese correo»
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-tel
+00:08 +30: /home/user/alta-retomar/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+00:08 +30: /home/user/alta-retomar/apps/movil/test/identidad/retomar_alta_test.dart: VerificacionCorreoException conserva código y campo inválido: tope de códigos (AP-CU01-08) no se confunde
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-08 traza=t-tope
+00:08 +31: /home/user/alta-retomar/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+00:09 +32: /home/user/alta-retomar/apps/movil/test/identidad/retomar_alta_test.dart: la contraseña se elige al final cuando se retomó correcto: sin clave, el contrato la pide primero y con una válida muestra el contrato
+00:09 +33: /home/user/alta-retomar/apps/movil/test/identidad/retomar_alta_test.dart: la contraseña se elige al final cuando se retomó límite: una clave corta no pasa y no se guarda
+00:10 +34: /home/user/alta-retomar/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: (setUpAll)
+00:10 +34: /home/user/alta-retomar/apps/movil/test/identidad/retomar_alta_test.dart: la contraseña se elige al final cuando se retomó inválido: una clave con el celular adentro se rechaza acá
+00:10 +35: /home/user/alta-retomar/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+00:10 +36: /home/user/alta-retomar/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+00:11 +37: /home/user/alta-retomar/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+00:11 +38: /home/user/alta-retomar/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+00:11 +39: /home/user/alta-retomar/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+00:11 +40: /home/user/alta-retomar/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+00:11 +41: /home/user/alta-retomar/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+00:11 +42: /home/user/alta-retomar/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: informa una vez cuando la sesión se cerró por otra razón
+00:11 +43: /home/user/alta-retomar/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: el motivo consumido no reaparece al abrir el ingreso otra vez
+00:11 +44: /home/user/alta-retomar/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: (tearDownAll)
+00:12 +44: /home/user/alta-retomar/apps/movil/test/identidad/seguimiento_y_estado_tras_alta_test.dart: al terminar de subir las fotos, el token del alta se conserva
+00:12 +45: /home/user/alta-retomar/apps/movil/test/identidad/seguimiento_y_estado_tras_alta_test.dart: la consulta de estado tras subir las fotos viaja con el token del alta
+00:12 +46: /home/user/alta-retomar/apps/movil/test/identidad/seguimiento_y_estado_tras_alta_test.dart: antes de saber el usuario la pantalla queda cargando, no en error
+00:12 +47: /home/user/alta-retomar/apps/movil/test/identidad/seguimiento_y_estado_tras_alta_test.dart: si el provider se reconstruye, sigue consultando al mismo usuario
+00:12 +48: /home/user/alta-retomar/apps/movil/test/identidad/kyc_del_titular_test.dart: enumera únicamente las fotos de perfil y fecha que faltan
+00:12 +49: /home/user/alta-retomar/apps/movil/test/identidad/kyc_del_titular_test.dart: no pide completar cuando la evidencia ya está completa
+00:12 +50: /home/user/alta-retomar/apps/movil/test/identidad/kyc_del_titular_test.dart: solo permite correcciones mientras la revisión humana sigue abierta
+00:13 +51: /home/user/alta-retomar/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+00:14 +52: /home/user/alta-retomar/apps/movil/test/identidad/estado_sin_parpadeo_test.dart: correcto: el sondeo no vuelve a poner el círculo de carga
+00:14 +53: /home/user/alta-retomar/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: ingreso activa al entrar y desactiva al salir
+00:14 +54: /home/user/alta-retomar/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: ingreso activa al entrar y desactiva al salir
+00:14 +55: /home/user/alta-retomar/apps/movil/test/identidad/estado_sin_parpadeo_test.dart: inválido: un corte de red en el sondeo no tapa lo que se veía
+00:15 +56: /home/user/alta-retomar/apps/movil/test/identidad/componentes_de_fase_test.dart: (setUpAll)
+00:15 +56: /home/user/alta-retomar/apps/movil/test/identidad/componentes_de_fase_test.dart: cabecera anuncia fase y título, y expone progreso
+00:16 +57: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: el prefijo +591 viene puesto: con ocho dígitos y clave se habilita
+00:16 +58: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: el prefijo +591 viene puesto: con ocho dígitos y clave se habilita
+00:16 +59: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: el prefijo +591 viene puesto: con ocho dígitos y clave se habilita
+00:16 +60: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: el prefijo +591 viene puesto: con ocho dígitos y clave se habilita
+00:17 +61: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: con menos de ocho dígitos sigue apagado
+00:17 +62: /home/user/alta-retomar/apps/movil/test/identidad/iconos_del_carnet_test.dart: anverso y reverso usan iconos de carnet, no de tarjeta bancaria
+00:17 +63: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: con «Entrar con mi correo» el celular se cambia por el correo y entra con él
+00:18 +64: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: credencial incorrecta tiembla tres veces y da haptic ligero
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=credencial-test
+00:18 +65: /home/user/alta-retomar/apps/movil/test/identidad/autenticar_test.dart: cuando el servidor pide segundo factor, no hay sesión todavía: el token no se guarda hasta que el factor pasa
+00:18 +66: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: movimiento reducido mantiene el formulario quieto ante rechazo
+00:18 +67: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: movimiento reducido mantiene el formulario quieto ante rechazo
+00:18 +67: /home/user/alta-retomar/apps/movil/test/identidad/autenticar_test.dart: el servicio real pide el segundo factor con 422 AP-CU04-03: la app pasa al paso del código
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-03 traza=traza-1
+00:18 +68: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: movimiento reducido mantiene el formulario quieto ante rechazo
+00:18 +68: /home/user/alta-retomar/apps/movil/test/identidad/autenticar_test.dart: confirma por separado cuando el correo de segundo factor fue aceptado
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-10 traza=traza-correo-mfa
+00:18 +69: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: movimiento reducido mantiene el formulario quieto ante rechazo
+00:18 +70: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: movimiento reducido mantiene el formulario quieto ante rechazo
+00:18 +71: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: movimiento reducido mantiene el formulario quieto ante rechazo
+00:18 +71: /home/user/alta-retomar/apps/movil/test/identidad/autenticar_test.dart: un rechazo del servidor no abre sesión y se cuenta en voz de marca
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=t
+00:18 +72: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: movimiento reducido mantiene el formulario quieto ante rechazo
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=credencial-quieta
+00:18 +73: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: movimiento reducido mantiene el formulario quieto ante rechazo
+00:19 +74: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro explica qué se pide y el botón espera los seis dígitos
+00:19 +75: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro explica qué se pide y el botón espera los seis dígitos
+00:19 +76: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro explica qué se pide y el botón espera los seis dígitos
+00:19 +77: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro explica qué se pide y el botón espera los seis dígitos
+00:20 +77: /home/user/alta-retomar/apps/movil/test/identidad/continuar_alta_test.dart: inválido: código rechazado deja el error y no inventa datos
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-09 traza=traza-continuar
+00:20 +78: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro explica qué se pide y el botón espera los seis dígitos
+00:20 +79: /home/user/alta-retomar/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+00:20 +79: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro rechazo (AP-CU04-04): lo dice, el botón queda para reintentar el mismo código
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-mfa
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-mfa
+00:21 +80: /home/user/alta-retomar/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+00:21 +81: /home/user/alta-retomar/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+00:21 +81: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro permite solicitar otro codigo al correo verificado
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-10 traza=traza-mfa
+00:21 +82: /home/user/alta-retomar/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+00:21 +83: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro no afirma que envio el correo si el servidor solo pide MFA
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-03 traza=traza-mfa
+00:21 +84: /home/user/alta-retomar/apps/movil/test/identidad/continuar_alta_test.dart: el alta normal no muestra el aviso de continuar
+00:21 +85: /home/user/alta-retomar/apps/movil/test/identidad/continuar_alta_test.dart: el alta normal no muestra el aviso de continuar
+00:21 +86: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro rechazo (AP-CU04-04): lo dice, el botón queda para reintentar el mismo código
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-mfa
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-mfa
+00:22 +87: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro cumple las guías de accesibilidad de Flutter
+00:22 +88: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro permite solicitar otro codigo al correo verificado
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-10 traza=traza-mfa
+00:22 +89: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro no afirma que envio el correo si el servidor solo pide MFA
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-03 traza=traza-mfa
+00:22 +90: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: (setUpAll)
+00:22 +90: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:23 +91: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:23 +92: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:23 +93: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:23 +94: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:23 +95: /home/user/alta-retomar/apps/movil/test/identidad/login_validacion_test.dart: la pantalla: con ocho espacios «Ingresar» no se habilita y el campo lo dice
+00:24 +96: /home/user/alta-retomar/apps/movil/test/identidad/login_validacion_test.dart: la pantalla: con ocho espacios «Ingresar» no se habilita y el campo lo dice
+00:24 +97: /home/user/alta-retomar/apps/movil/test/identidad/login_validacion_test.dart: la pantalla: con ocho espacios «Ingresar» no se habilita y el campo lo dice
+00:24 +98: /home/user/alta-retomar/apps/movil/test/identidad/login_validacion_test.dart: la pantalla: con ocho espacios «Ingresar» no se habilita y el campo lo dice
+00:24 +99: /home/user/alta-retomar/apps/movil/test/identidad/login_validacion_test.dart: la pantalla: con ocho espacios «Ingresar» no se habilita y el campo lo dice
+00:24 +100: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 dark texto 200.0%: la nota de custodia no queda tapada por el pie
+00:24 +101: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:24 +102: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 dark texto 130.0%: la nota de custodia no queda tapada por el pie
+00:25 +103: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 dark texto 200.0%: la nota de custodia no queda tapada por el pie
+00:25 +104: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 light texto 100.0%: la nota de custodia no queda tapada por el pie
+00:25 +105: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 light texto 130.0%: la nota de custodia no queda tapada por el pie
+00:25 +106: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+00:25 +107: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+00:25 +108: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+00:26 +109: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+00:26 +110: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+00:26 +111: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+00:26 +112: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 light texto 130.0%: la nota de custodia no queda tapada por el pie
+00:26 +113: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 light texto 130.0%: la nota de custodia no queda tapada por el pie
+00:26 +114: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: la cabecera muestra fase, total y nombre de Atlas
+00:26 +115: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: la cabecera muestra fase, total y nombre de Atlas
+00:26 +116: /home/user/alta-retomar/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: (tearDownAll)
+00:26 +116: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:27 +117: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:27 +118: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:27 +119: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:28 +120: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:28 +121: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:28 +122: /home/user/alta-retomar/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:29 +123: /home/user/alta-retomar/apps/movil/test/identidad/mensaje_de_error_dio_test.dart: un rechazo API envuelto por Dio conserva el mensaje de dominio
+00:29 +124: /home/user/alta-retomar/apps/movil/test/identidad/mensaje_de_error_dio_test.dart: un error de red envuelto por Dio conserva la ayuda de conexión
+00:29 +125: /home/user/alta-retomar/apps/movil/test/identidad/mensaje_de_error_dio_test.dart: un fallo desconocido puede usar texto específico de la operación
+00:29 +126: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+00:31 +127: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+00:31 +128: /home/user/alta-retomar/apps/movil/test/identidad/identidad_requerida_test.dart: desde la app (solo verificación) no hay nada que saltar
+00:31 +129: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto al confirmar, el alta salta al paso pendiente con lo cargado y sin contraseña guardada
+00:31 +130: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto al confirmar, el alta salta al paso pendiente con lo cargado y sin contraseña guardada
+00:31 +131: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto al confirmar, el alta salta al paso pendiente con lo cargado y sin contraseña guardada
+00:31 +132: /home/user/alta-retomar/apps/movil/test/identidad/identidad_requerida_test.dart: correcto: «Consultar estado» en revisión avisa sin borrar la pantalla
+00:32 +133: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: límite doble toque manda un solo pedido (botón bloqueado)
+00:32 +134: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: límite doble toque manda un solo pedido (botón bloqueado)
+00:32 +134: /home/user/alta-retomar/apps/movil/test/identidad/identidad_requerida_test.dart: inválido: si el perfil no responde, deja reintentar
+API rechazo GET <ruta-omitida> HTTP 500 codigo=AP-X traza=t
+00:32 +135: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: límite doble toque manda un solo pedido (botón bloqueado)
+00:32 +136: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: límite sin borrador en el servidor vuelve al paso 1 con el correo confirmado y lo dice
+00:32 +137: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: límite salir de la app a mitad del envío y volver: no se traba, no se bloquea y sigue al código
+00:33 +138: /home/user/alta-retomar/apps/movil/test/identidad/prueba_de_vida_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre y repite la pose
+00:33 +139: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido un correo mal escrito no manda nada y se señala en el campo
+00:33 +140: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido un correo mal escrito no manda nada y se señala en el campo
+00:33 +141: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido un correo mal escrito no manda nada y se señala en el campo
+00:33 +142: /home/user/alta-retomar/apps/movil/test/identidad/prueba_de_vida_ciclo_de_vida_test.dart: cerrada la pantalla, volver no reabre la cámara
+00:33 +143: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido correo con cuenta terminada: no retoma, ofrece iniciar sesión
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-cuenta
+00:33 +144: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido código incorrecto: error, sin datos de nadie y se puede reintentar
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-09 traza=t-codigo
+00:34 +145: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido código incorrecto: error, sin datos de nadie y se puede reintentar
+00:34 +146: /home/user/alta-retomar/apps/movil/test/identidad/verificacion_correo_guardada_test.dart: límite: si ya había confirmado el código, al volver no se pide otro
+00:34 +147: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido verificación inexistente o vencida: error y nada restaurado
+00:34 +148: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido verificación inexistente o vencida: error y nada restaurado
+00:34 +149: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido verificación inexistente o vencida: error y nada restaurado
+00:34 +150: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido verificación inexistente o vencida: error y nada restaurado
+00:34 +151: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido verificación inexistente o vencida: error y nada restaurado
+00:34 +152: /home/user/alta-retomar/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido verificación inexistente o vencida: error y nada restaurado
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-09 traza=t-inexistente
+00:35 +153: /home/user/alta-retomar/apps/movil/test/identidad/alta_sin_verificacion_test.dart: el orden de los pasos correcto: saltar el carnet lleva a los datos y de ahí al contrato, sin la actividad
+00:35 +154: /home/user/alta-retomar/apps/movil/test/identidad/alta_sin_verificacion_test.dart: el orden de los pasos límite: volver desde los datos reencuentra el carnet y el registro vuelve a incluir la verificación
+00:35 +155: /home/user/alta-retomar/apps/movil/test/identidad/alta_sin_verificacion_test.dart: el orden de los pasos la verificación desde la app recorre carnet, actividad y envío
+00:35 +156: /home/user/alta-retomar/apps/movil/test/identidad/alta_sin_verificacion_test.dart: correcto: quien saltó el carnet crea la cuenta sin documento y el estado INCOMPLETO_KYC se entiende
+00:35 +157: /home/user/alta-retomar/apps/movil/test/identidad/alta_sin_verificacion_test.dart: correcto: quien saltó el carnet crea la cuenta sin documento y el estado INCOMPLETO_KYC se entiende
+00:35 +158: /home/user/alta-retomar/apps/movil/test/identidad/alta_sin_verificacion_test.dart: correcto: quien saltó el carnet crea la cuenta sin documento y el estado INCOMPLETO_KYC se entiende
+00:35 +159: /home/user/alta-retomar/apps/movil/test/identidad/alta_sin_verificacion_test.dart: enviar el carnet desde la app correcto: manda el documento del contrato a su verificación
+00:35 +160: /home/user/alta-retomar/apps/movil/test/identidad/alta_sin_verificacion_test.dart: enviar el carnet desde la app límite: si la verificación ya estaba abierta (reintento), sigue sin error para subir las fotos
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-12 traza=t-1
+00:35 +161: /home/user/alta-retomar/apps/movil/test/identidad/alta_sin_verificacion_test.dart: enviar el carnet desde la app inválido: un carnet de otra cuenta se informa como error
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-2
+00:35 +162: /home/user/alta-retomar/apps/movil/test/identidad/alta_sin_verificacion_test.dart: el estado de la cuenta sale del perfil
+00:35 +163: /home/user/alta-retomar/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+00:37 +164: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+00:37 +165: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+00:37 +166: /home/user/alta-retomar/apps/movil/test/identidad/paso_contrasena_test.dart: con espacios avisa al instante, sugiere una válida y no avanza
+00:38 +167: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_contrato_test.dart: si el servidor no publica los contratos, no hay nada que aceptar y se dice
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-INFRA-01 traza=44c3606d4359af20eaaea179eb419641
+00:38 +168: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_contrato_test.dart: si el servidor no publica los contratos, no hay nada que aceptar y se dice
+00:38 +169: /home/user/alta-retomar/apps/movil/test/identidad/paso_contrasena_test.dart: el rechazo del servidor aparece y enfoca el campo de clave
+00:38 +170: /home/user/alta-retomar/apps/movil/test/identidad/pantalla_contrato_test.dart: si el servidor publica solo dos de los tres, tampoco se acepta
+00:38 +171: /home/user/alta-retomar/apps/movil/test/identidad/paso_contrasena_test.dart: una clave que lleva el celular adentro se rechaza acá, no en el servidor
+00:39 +172: /home/user/alta-retomar/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC PENDIENTE explica la revisión, sin habilitar acceso
+00:39 +173: /home/user/alta-retomar/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC PENDIENTE explica la revisión, sin habilitar acceso
+00:39 +174: /home/user/alta-retomar/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC PENDIENTE explica la revisión, sin habilitar acceso
+00:39 +175: /home/user/alta-retomar/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC PENDIENTE explica la revisión, sin habilitar acceso
+00:39 +176: /home/user/alta-retomar/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC PENDIENTE explica la revisión, sin habilitar acceso
+00:40 +177: /home/user/alta-retomar/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC EN_REVISION explica la revisión, sin habilitar acceso
+00:40 +178: /home/user/alta-retomar/apps/movil/test/widget/paso_perfil_transaccional_test.dart: las actividades entran en un renglón y existe «Otra»
+00:40 +179: /home/user/alta-retomar/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: en revisión con el expediente completo: «Consultar estado», no «Completar verificación» (2026-10-19)
+00:40 +180: /home/user/alta-retomar/apps/movil/test/widget/paso_perfil_transaccional_test.dart: la actividad muestra bloque y tarjeta de confianza
+00:40 +181: /home/user/alta-retomar/apps/movil/test/widget/paso_perfil_transaccional_test.dart: la actividad muestra bloque y tarjeta de confianza
+00:41 +182: /home/user/alta-retomar/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+00:41 +183: /home/user/alta-retomar/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+00:42 +184: /home/user/alta-retomar/apps/movil/test/widget/paso_perfil_transaccional_test.dart: «Otra» pide «¿Cuál?» y no deja seguir sin escribirla
+00:42 +185: /home/user/alta-retomar/apps/movil/test/widget/cobro_de_recarga_test.dart: simular el pago sube el saldo DESDE el anterior, no desde cero, y termina exacto
+00:42 +186: /home/user/alta-retomar/apps/movil/test/widget/paso_perfil_transaccional_test.dart: con una actividad de la lista, «¿Cuál?» no aparece
+00:42 +186: /home/user/alta-retomar/apps/movil/test/widget/cobro_de_recarga_test.dart: si el pago falla, lo dice con su texto, el saldo no cambia y el reintento usa la misma clave
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU10-05 traza=traza-pago-de-prueba
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU10-05 traza=traza-pago-de-prueba
+00:42 +187: /home/user/alta-retomar/apps/movil/test/widget/cobro_de_recarga_test.dart: si el pago falla, lo dice con su texto, el saldo no cambia y el reintento usa la misma clave
+00:42 +188: /home/user/alta-retomar/apps/movil/test/widget/cobro_de_recarga_test.dart: FLUJO-QR-001: una build sin PAGOS_DE_PRUEBA no ofrece simular aunque el QR sea de PRUEBA
+00:42 +189: /home/user/alta-retomar/apps/movil/test/widget/cobro_de_recarga_test.dart: un QR del banco no ofrece simular el pago ni lleva sello
+00:42 +190: /home/user/alta-retomar/apps/movil/test/widget/cobro_de_recarga_test.dart: con movimiento reducido, el saldo nuevo aparece entero de una
+00:43 +191: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_correo_test.dart: correcto: el campo Correo trae el correo de la cuenta
+00:44 +192: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_correo_test.dart: correcto: el campo Correo trae el correo de la cuenta
+00:44 +193: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_correo_test.dart: el correo se ve pero no se edita, y no hay «Guardar» (2026-10-19)
+00:44 +194: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_correo_test.dart: límite: una cuenta sin correo deja el campo vacío, sin inventar uno
+00:44 +195: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_correo_test.dart: inválido: si la consulta falla el perfil sigue usable y el campo queda para escribir
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GW-503 traza=t-perfil
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GW-503 traza=t-perfil
+00:45 +196: /home/user/alta-retomar/apps/movil/test/widget/acceso_escanear_test.dart: correcto: el botón del medio de la barra abre el escáner de invitaciones (ADR-053, A6: escanear dejó la cabecera del inicio)
+00:46 +197: /home/user/alta-retomar/apps/movil/test/widget/acceso_escanear_test.dart: correcto: el botón del medio de la barra abre el escáner de invitaciones (ADR-053, A6: escanear dejó la cabecera del inicio)
+00:46 +198: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_interaccion_test.dart: candado absorbe toques y oculta el hijo de semántica
+00:46 +199: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_interaccion_test.dart: biometría automática pide una vez por episodio, pero no por inactividad
+00:47 +200: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_interaccion_test.dart: el botón biométrico permite reintentar tras una cancelación
+00:47 +201: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_interaccion_test.dart: un pedido colgado no deja el botón sin efecto: el toque abre uno nuevo y desbloquea
+00:47 +202: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+00:48 +203: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+00:48 +204: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+00:48 +205: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+00:48 +206: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+00:48 +207: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_test.dart: al volver tras más de 60 s en segundo plano bloquea
+00:49 +208: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_test.dart: inactive y resumed no simulan salida por hoja del sistema
+00:49 +209: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_test.dart: tras cancelar biometría, una nueva vuelta de segundo plano reintenta
+00:49 +210: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_test.dart: espera el diálogo viejo antes de abrir el nuevo al reanudar
+00:49 +211: /home/user/alta-retomar/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+00:50 +212: /home/user/alta-retomar/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+00:50 +213: /home/user/alta-retomar/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+00:50 +214: /home/user/alta-retomar/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, cinco minutos leyendo el alta no la bloquean
+00:51 +215: /home/user/alta-retomar/apps/movil/test/widget/paso_capturas_test.dart: (setUpAll)
+00:51 +215: /home/user/alta-retomar/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+00:52 +216: /home/user/alta-retomar/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+00:52 +217: /home/user/alta-retomar/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+00:52 +218: /home/user/alta-retomar/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+00:52 +219: /home/user/alta-retomar/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+00:52 +220: /home/user/alta-retomar/apps/movil/test/widget/paso_capturas_test.dart: el marco conserva las dos elevaciones tokenizadas
+00:52 +221: /home/user/alta-retomar/apps/movil/test/widget/paso_capturas_test.dart: el botón de pautas abre el contenido disponible
+00:53 +222: /home/user/alta-retomar/apps/movil/test/widget/paso_capturas_test.dart: volver de prueba de vida actualiza las capturas y el carrusel
+00:53 +223: /home/user/alta-retomar/apps/movil/test/widget/deep_link_test.dart: app cerrada: aportaya://billetera abre /billetera/inicio
+Enlace recibido por el enrutador: aportaya://billetera
+00:54 +224: /home/user/alta-retomar/apps/movil/test/widget/portada_test.dart: la app abre en la bienvenida, no adentro de la billetera
+00:54 +224: /home/user/alta-retomar/apps/movil/test/widget/deep_link_test.dart: app abierta: navegar a un deep link también redirige
+Enlace recibido por el enrutador: aportaya://billetera
+00:54 +225: /home/user/alta-retomar/apps/movil/test/widget/portada_test.dart: la app abre en la bienvenida, no adentro de la billetera
+00:54 +225: /home/user/alta-retomar/apps/movil/test/widget/deep_link_test.dart: una invitación externa abre su destino sin sesión ni pestañas
+Enlace recibido por el enrutador: aportaya://unirse
+00:54 +226: /home/user/alta-retomar/apps/movil/test/widget/portada_test.dart: la app abre en la bienvenida, no adentro de la billetera
+00:54 +227: /home/user/alta-retomar/apps/movil/test/widget/portada_test.dart: la app abre en la bienvenida, no adentro de la billetera
+00:55 +228: /home/user/alta-retomar/apps/movil/test/widget/deep_link_test.dart: las pautas abren directamente sin sesión ni shell
+00:55 +229: /home/user/alta-retomar/apps/movil/test/widget/portada_test.dart: «¿Cómo funciona?» abre el tour sin cambiar las dos puertas
+00:55 +230: /home/user/alta-retomar/apps/movil/test/widget/portada_test.dart: la bienvenida está centrada
+00:55 +231: /home/user/alta-retomar/apps/movil/test/widget/portada_test.dart: marca, titular, garantías y botones entran en ese orden
+00:55 +232: /home/user/alta-retomar/apps/movil/test/widget/portada_test.dart: las puertas no reciben toques antes de hacerse visibles
+00:55 +233: /home/user/alta-retomar/apps/movil/test/widget/portada_test.dart: arrancando la app de verdad —no solo el enrutador— se llega a la bienvenida
+00:56 +234: /home/user/alta-retomar/apps/movil/test/widget/portada_test.dart: «Ya tengo cuenta» lleva al ingreso, sin barra de pestañas
+00:56 +235: /home/user/alta-retomar/apps/movil/test/widget/hoja_antes_de_escanear_test.dart: solo abre el escáner después de cerrar la hoja y muestra la pauta de iOS
+00:56 +236: /home/user/alta-retomar/apps/movil/test/widget/hoja_antes_de_escanear_test.dart: solo abre el escáner después de cerrar la hoja y muestra la pauta de iOS
+00:56 +237: /home/user/alta-retomar/apps/movil/test/widget/hoja_antes_de_escanear_test.dart: solo abre el escáner después de cerrar la hoja y muestra la pauta de iOS
+00:56 +238: /home/user/alta-retomar/apps/movil/test/widget/hoja_antes_de_escanear_test.dart: solo abre el escáner después de cerrar la hoja y muestra la pauta de iOS
+00:57 +239: /home/user/alta-retomar/apps/movil/test/widget/portada_test.dart: «Siguiente» recorre las láminas, y «Empezar» abre el alta
+00:57 +240: /home/user/alta-retomar/apps/movil/test/widget/portada_test.dart: «Saltar» va directo al alta, sin barra de pestañas
+00:58 +241: /home/user/alta-retomar/apps/movil/test/widget/pantalla_extracto_test.dart: sin período pide elegirlo, con una acción primaria
+00:58 +242: /home/user/alta-retomar/apps/movil/test/widget/pie_de_prueba_de_vida_test.dart: cuenta deja visible siempre la toma manual
+00:58 +243: /home/user/alta-retomar/apps/movil/test/widget/pantalla_extracto_test.dart: con período: saldo al cierre, certificado y detalle por día
+00:58 +244: /home/user/alta-retomar/apps/movil/test/widget/pantalla_extracto_test.dart: con período: saldo al cierre, certificado y detalle por día
+00:59 +245: /home/user/alta-retomar/apps/movil/test/widget/pantalla_extracto_test.dart: con período: saldo al cierre, certificado y detalle por día
+00:59 +246: /home/user/alta-retomar/apps/movil/test/widget/pantalla_extracto_test.dart: si el servidor falla, el error se puede reintentar
+00:59 +247: /home/user/alta-retomar/apps/movil/test/widget/tarjeta_de_capturas_test.dart: permiso denegado (reintentable) ofrece galería sin captura manual
+01:00 +248: /home/user/alta-retomar/apps/movil/test/widget/miniaturas_de_vida_test.dart: anuncia cada estado y solo permite repetir la rechazada
+01:00 +249: /home/user/alta-retomar/apps/movil/test/widget/miniaturas_de_vida_test.dart: anuncia cada estado y solo permite repetir la rechazada
+01:01 +250: /home/user/alta-retomar/apps/movil/test/widget/pantalla_aportar_test.dart: sin canal, sin referencia y sin monto editable
+01:02 +251: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+01:02 +252: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+01:02 +253: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+01:02 +253: /home/user/alta-retomar/apps/movil/test/widget/pantalla_aportar_test.dart: inválido: saldo insuficiente muestra el texto de la app, no el del servidor
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU21-03 traza=t
+01:02 +254: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+01:02 +255: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+01:02 +256: /home/user/alta-retomar/apps/movil/test/widget/pantalla_aportar_test.dart: inválido (doble del gateway): sin la ruta (AP-VAL-05) no deja pagar a ciegas
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-VAL-05 traza=t
+01:02 +257: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: muestra el cierre en curso y no duplica el cierre
+01:03 +258: /home/user/alta-retomar/apps/movil/test/widget/pautas_publicas_golden_test.dart: (setUpAll)
+01:03 +258: /home/user/alta-retomar/apps/movil/test/widget/pautas_publicas_golden_test.dart: captura pautas públicas en 360 dp
+01:04 +259: /home/user/alta-retomar/apps/movil/test/widget/pautas_publicas_golden_test.dart: captura pautas públicas en 360 dp
+01:04 +260: /home/user/alta-retomar/apps/movil/test/widget/pautas_publicas_golden_test.dart: captura pautas públicas en 360 dp
+01:04 +261: /home/user/alta-retomar/apps/movil/test/widget/pautas_publicas_golden_test.dart: (tearDownAll)
+01:04 +261: loading /home/user/alta-retomar/apps/movil/test/widget/ilustracion_de_pauta_golden_test.dart
+01:05 +261: /home/user/alta-retomar/apps/movil/test/widget/ilustracion_de_pauta_golden_test.dart: golden de las nueve escenas de ejemplo
+01:05 +262: /home/user/alta-retomar/apps/movil/test/widget/paso_capturas_responsive_test.dart: el peek oculta títulos vecinos y conserva los rótulos
+01:06 +263: /home/user/alta-retomar/apps/movil/test/widget/paso_capturas_responsive_test.dart: (tearDownAll)
+01:06 +263: /home/user/alta-retomar/apps/movil/test/widget/datos_entre_pantallas_test.dart: avatar del integrante soy yo y tengo foto: se ve la foto
+01:07 +264: /home/user/alta-retomar/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 575 → Etapa 2 · En marcha, 50 % hacia Constante (dark)
+01:07 +265: /home/user/alta-retomar/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 575 → Etapa 2 · En marcha, 50 % hacia Constante (dark)
+01:07 +266: /home/user/alta-retomar/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 575 → Etapa 2 · En marcha, 50 % hacia Constante (dark)
+01:07 +267: /home/user/alta-retomar/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 575 → Etapa 2 · En marcha, 50 % hacia Constante (dark)
+01:08 +268: /home/user/alta-retomar/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 575 → Etapa 2 · En marcha, 50 % hacia Constante (light)
+01:08 +269: /home/user/alta-retomar/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 1000 → Etapa 10 · Pilar, sin siguiente y con la barra llena
+01:08 +270: /home/user/alta-retomar/apps/movil/test/widget/camino_de_etapas_test.dart: con movimiento reducido la barra aparece ya en su valor
+01:08 +271: /home/user/alta-retomar/apps/movil/test/widget/camino_de_etapas_test.dart: el camino muestra todas las etapas con su estado (dark)
+01:08 +272: /home/user/alta-retomar/apps/movil/test/widget/camino_de_etapas_test.dart: el camino muestra todas las etapas con su estado (light)
+01:08 +273: /home/user/alta-retomar/apps/movil/test/widget/camino_de_etapas_test.dart: sin historial: Etapa 1 · Inicial, nunca un cero ni un vacío
+01:08 +274: /home/user/alta-retomar/apps/movil/test/widget/camino_de_etapas_test.dart: catálogo vacío: orienta en vez de dibujar un camino mudo
+01:08 +275: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+01:08 +276: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+01:08 +277: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+01:08 +278: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+01:08 +279: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+01:10 +280: /home/user/alta-retomar/apps/movil/test/widget/roles_color_acento_test.dart: notificación de marca no comunica estado verde: Brightness.dark
+01:10 +281: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: sin tocar el selector, crear no manda etapa: vale la del servidor
+01:10 +282: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: sin tocar el selector, crear no manda etapa: vale la del servidor
+01:10 +283: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: sin tocar el selector, crear no manda etapa: vale la del servidor
+01:10 +284: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: sin tocar el selector, crear no manda etapa: vale la del servidor
+01:10 +285: /home/user/alta-retomar/apps/movil/test/widget/roles_color_acento_test.dart: el tipo de movimiento no es un estado verde: Brightness.light
+01:10 +286: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: una etapa más baja elegida viaja en etapaMinima
+01:10 +287: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: una etapa más baja elegida viaja en etapaMinima
+01:11 +288: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: la etapa elegida sobrevive a que el selector salga de pantalla
+01:11 +289: /home/user/alta-retomar/apps/movil/test/widget/idioma_test.dart: teléfono en inglés: el selector de fecha sale en español
+01:11 +289: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: si el catálogo falla, lo dice, ofrece reintentar y deja crear igual
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GEN-503 traza=traza-etapas
+01:12 +290: /home/user/alta-retomar/apps/movil/test/widget/idioma_test.dart: teléfono en inglés: el selector de fecha sale en español
+01:12 +290: /home/user/alta-retomar/apps/movil/test/widget/crear_grupo_etapa_test.dart: el 422 AP-CU20-08 se traduce a qué cambiar
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU20-08 traza=traza-crear-de-prueba
+01:12 +291: /home/user/alta-retomar/apps/movil/test/widget/idioma_test.dart: teléfono en inglés: el selector de fecha sale en español
+01:12 +292: /home/user/alta-retomar/apps/movil/test/widget/idioma_test.dart: teléfono en español de Bolivia: sigue en es_BO
+01:13 +293: /home/user/alta-retomar/apps/movil/test/widget/panel_de_pago_simulado_test.dart: correcto: rótulo + botón; avisa sin cuerpo y muestra lo releído
+01:13 +294: /home/user/alta-retomar/apps/movil/test/widget/panel_de_pago_simulado_test.dart: correcto: rótulo + botón; avisa sin cuerpo y muestra lo releído
+01:14 +295: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro invitación creada · enlace largo
+01:14 +295: /home/user/alta-retomar/apps/movil/test/widget/panel_de_pago_simulado_test.dart: límite: 404 (producción, pago ajeno o sin orden simulada) ⇒ nada
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=62490376d1fd69aab1c099762b96e664
+01:14 +296: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro invitación creada · enlace largo
+01:14 +297: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro invitación creada · enlace largo
+01:14 +297: /home/user/alta-retomar/apps/movil/test/widget/panel_de_pago_simulado_test.dart: inválido: aviso rechazado ⇒ mensaje propio y el botón sigue
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU100-12 traza=t
+01:14 +298: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro invitación creada · enlace largo
+01:14 +298: /home/user/alta-retomar/apps/movil/test/widget/panel_de_pago_simulado_test.dart: inválido: no se pudo leer ⇒ error accionable que relee
+API rechazo GET <ruta-omitida> HTTP 500 codigo=AP-GW-500 traza=30f0b44d0beb909379e78ad41cabcb26
+01:14 +299: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro invitación creada · enlace largo
+01:15 +300: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro detalle de la invitación recibida · grupo y reglamento
+01:15 +301: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro detalle de la invitación recibida · sin sesión
+01:15 +302: /home/user/alta-retomar/apps/movil/test/widget/tarjeta_de_captura_ampliada_test.dart: imagen local tiene cache/gapless y abre el visor con zoom
+01:15 +302: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro detalle de la invitación recibida · error del servidor
+API rechazo POST /grupos/{ruta} HTTP 409 codigo=AP-CU69-03 traza=5fbd7ba80060ecf2750a3c3252f8aaf1
+01:15 +303: /home/user/alta-retomar/apps/movil/test/widget/tarjeta_de_captura_ampliada_test.dart: imagen local tiene cache/gapless y abre el visor con zoom
+01:15 +304: /home/user/alta-retomar/apps/movil/test/widget/tarjeta_de_captura_ampliada_test.dart: imagen local tiene cache/gapless y abre el visor con zoom
+01:16 +305: /home/user/alta-retomar/apps/movil/test/widget/tarjeta_de_captura_ampliada_test.dart: imagen local tiene cache/gapless y abre el visor con zoom
+01:16 +306: /home/user/alta-retomar/apps/movil/test/widget/tarjeta_de_captura_ampliada_test.dart: imagen local tiene cache/gapless y abre el visor con zoom
+01:16 +307: /home/user/alta-retomar/apps/movil/test/widget/tarjeta_de_captura_ampliada_test.dart: imagen local tiene cache/gapless y abre el visor con zoom
+01:16 +308: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro organizar un grupo · grupo creado
+01:16 +309: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema oscuro invitación creada · enlace largo
+01:17 +310: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema oscuro detalle de la invitación recibida · grupo y reglamento
+01:17 +311: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema oscuro detalle de la invitación recibida · sin sesión
+01:17 +312: /home/user/alta-retomar/apps/movil/test/widget/haptica_test.dart: el proveedor mapea acciones semánticas al canal de plataforma
+01:17 +312: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema oscuro detalle de la invitación recibida · error del servidor
+API rechazo POST /grupos/{ruta} HTTP 409 codigo=AP-CU69-03 traza=19bda4405cbfcff689e001a4c9d93766
+01:17 +313: /home/user/alta-retomar/apps/movil/test/widget/haptica_test.dart: el proveedor mapea acciones semánticas al canal de plataforma
+01:17 +314: /home/user/alta-retomar/apps/movil/test/widget/haptica_test.dart: el proveedor mapea acciones semánticas al canal de plataforma
+01:17 +315: /home/user/alta-retomar/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema oscuro invitar a un contacto · formulario
+01:17 +316: /home/user/alta-retomar/apps/movil/test/widget/haptica_test.dart: solo primarios vibran; elecciones y puntos usan selección
+01:17 +317: /home/user/alta-retomar/apps/movil/test/widget/haptica_test.dart: solo primarios vibran; elecciones y puntos usan selección
+01:17 +318: /home/user/alta-retomar/apps/movil/test/widget/haptica_test.dart: solo primarios vibran; elecciones y puntos usan selección
+01:17 +319: /home/user/alta-retomar/apps/movil/test/widget/haptica_test.dart: solo primarios vibran; elecciones y puntos usan selección
+01:17 +320: loading /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_fallo_test.dart
+01:18 +320: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_fallo_test.dart: inválido: el sistema no abre el diálogo → el candado lo dice
+01:19 +321: /home/user/alta-retomar/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el carnet usa visor a pantalla completa con marco ID-1 y consejos superpuestos
+01:19 +322: /home/user/alta-retomar/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el carnet usa visor a pantalla completa con marco ID-1 y consejos superpuestos
+01:19 +323: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_fallo_test.dart: correcto: tocar de nuevo borra el error y vuelve a pedir
+01:19 +324: /home/user/alta-retomar/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: Tomar foto entrega el carnet capturado
+01:20 +325: /home/user/alta-retomar/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: foto rechazada en cámara de respaldo puede usarse sin repetirla
+01:21 +326: /home/user/alta-retomar/apps/movil/test/widget/aviso_permiso_prueba_de_vida_test.dart: prueba de vida explica el permiso (denegado)
+01:21 +327: /home/user/alta-retomar/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el flujo de captura envuelve la foto aceptada en el mapa del alta
+01:21 +328: /home/user/alta-retomar/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el flujo de captura envuelve la foto aceptada en el mapa del alta
+01:21 +329: /home/user/alta-retomar/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: Cancelar cierra la cámara sin devolver una captura
+01:21 +330: /home/user/alta-retomar/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: Cancelar cierra la cámara sin devolver una captura
+01:21 +331: /home/user/alta-retomar/apps/movil/test/widget/configuracion_invalida_test.dart: con configuración inválida: se ve la pantalla de bloqueo y no se crea el cliente HTTP
+01:22 +332: /home/user/alta-retomar/apps/movil/test/widget/configuracion_invalida_test.dart: la pantalla de bloqueo no muestra ninguna URL
+01:22 +333: /home/user/alta-retomar/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+01:24 +334: /home/user/alta-retomar/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+01:24 +335: /home/user/alta-retomar/apps/movil/test/widget/pantalla_recargar_test.dart: con QR en la orden, la pantalla muestra el QR en vez del reloj de arena
+01:24 +336: /home/user/alta-retomar/apps/movil/test/widget/escaner_del_carnet_test.dart: un escaneo que no tiene forma de carnet se rechaza y se avisa
+01:24 +337: /home/user/alta-retomar/apps/movil/test/widget/escaner_del_carnet_test.dart: el rechazo ofrece usar la foto igual y cierra la hoja
+01:25 +338: /home/user/alta-retomar/apps/movil/test/widget/escaner_del_carnet_test.dart: el rechazo ofrece usar la foto igual y cierra la hoja
+01:25 +339: /home/user/alta-retomar/apps/movil/test/widget/escaner_del_carnet_test.dart: el rechazo ofrece usar la foto igual y cierra la hoja
+01:25 +340: /home/user/alta-retomar/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro cargando: dice qué espera, no queda en blanco
+01:26 +341: /home/user/alta-retomar/apps/movil/test/widget/escaner_del_carnet_test.dart: repetir foto del carnet vuelve a escanear y continúa con la nueva
+01:26 +342: /home/user/alta-retomar/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro con datos: pregunta la cuenta propia y muestra SU saldo, sin id fijo ni banco inventado
+01:26 +343: /home/user/alta-retomar/apps/movil/test/widget/escaner_del_carnet_test.dart: cerrar el escáner sin escanear no hace nada
+01:26 +344: /home/user/alta-retomar/apps/movil/test/widget/escaner_del_carnet_test.dart: cerrar el escáner sin escanear no hace nada
+01:26 +344: /home/user/alta-retomar/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro AP-CU13-01: «tu billetera todavía no está activa», no una falla genérica; revisar de nuevo la encuentra
+API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=traza-sin-billetera
+01:26 +345: /home/user/alta-retomar/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro AP-CU13-01: «tu billetera todavía no está activa», no una falla genérica; revisar de nuevo la encuentra
+01:26 +346: /home/user/alta-retomar/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro error: otro rechazo sí es falla, con reintento y traza
+API rechazo GET /billetera/cuentas/propia HTTP 503 codigo=AP-GW-503 traza=traza-503
+01:26 +347: /home/user/alta-retomar/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro con ?cuenta= la pantalla no pregunta por la cuenta propia
+01:26 +348: /home/user/alta-retomar/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro pantallas interiores (recargar…): sin billetera activa lo dicen, con su título
+API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=traza-sin-billetera
+01:27 +349: /home/user/alta-retomar/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro cargando: dice qué espera, no queda en blanco
+01:27 +350: /home/user/alta-retomar/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro con datos: pregunta la cuenta propia y muestra SU saldo, sin id fijo ni banco inventado
+01:27 +351: /home/user/alta-retomar/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro vacío: cuenta propia en cero muestra su saldo, recargar y qué esperar
+01:27 +352: /home/user/alta-retomar/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (dark)
+01:27 +352: /home/user/alta-retomar/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro AP-CU13-01: «tu billetera todavía no está activa», no una falla genérica; revisar de nuevo la encuentra
+API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=traza-sin-billetera
+01:27 +353: /home/user/alta-retomar/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (dark)
+01:27 +353: /home/user/alta-retomar/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro error: otro rechazo sí es falla, con reintento y traza
+API rechazo GET /billetera/cuentas/propia HTTP 503 codigo=AP-GW-503 traza=traza-503
+01:27 +354: /home/user/alta-retomar/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (dark)
+01:27 +355: /home/user/alta-retomar/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (dark)
+01:27 +355: /home/user/alta-retomar/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro pantallas interiores (recargar…): sin billetera activa lo dicen, con su título
+API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=traza-sin-billetera
+01:27 +356: /home/user/alta-retomar/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (dark)
+01:28 +357: /home/user/alta-retomar/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (light)
+01:28 +358: /home/user/alta-retomar/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: sin historial no es un error ni un cero: orienta
+01:28 +359: /home/user/alta-retomar/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: un puntaje que no es entero se muestra tal cual
+01:28 +360: /home/user/alta-retomar/apps/movil/test/widget/lista_del_extracto_test.dart: agrupa por día, deja afuera lo de otro período y filtra
+01:29 +361: /home/user/alta-retomar/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+01:29 +362: /home/user/alta-retomar/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+01:30 +363: /home/user/alta-retomar/apps/movil/test/widget/lista_del_extracto_test.dart: si la lectura falla ofrece reintentar
+01:30 +364: /home/user/alta-retomar/apps/movil/test/widget/pantalla_de_saldo_test.dart: éxito: muestra el saldo que respondió el contrato, sin recalcular nada
+01:30 +365: /home/user/alta-retomar/apps/movil/test/widget/lista_del_extracto_test.dart: el certificado lleva período y saldo, y nada más
+01:30 +366: /home/user/alta-retomar/apps/movil/test/widget/pantalla_de_saldo_test.dart: vacío: una cuenta en cero muestra su saldo, cómo recargar y por qué no hay movimientos
+01:30 +367: /home/user/alta-retomar/apps/movil/test/widget/pantalla_de_saldo_test.dart: vacío: una cuenta en cero muestra su saldo, cómo recargar y por qué no hay movimientos
+01:30 +368: /home/user/alta-retomar/apps/movil/test/widget/pantalla_de_saldo_test.dart: error: mensaje humano, reintento a la vista y traza para soporte
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 401 codigo=AP-CU04-01 traza=traza-401
+01:30 +369: /home/user/alta-retomar/apps/movil/test/widget/pantalla_de_saldo_test.dart: sin red: no se queda cargando para siempre, y dice que no hay conexión
+01:30 +370: /home/user/alta-retomar/apps/movil/test/widget/pantalla_de_saldo_test.dart: un 403 no dice más que «no tenés acceso»
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 403 codigo=AP-SEG-03 traza=t
+01:30 +371: /home/user/alta-retomar/apps/movil/test/widget/pantalla_de_saldo_test.dart: reintentar vuelve a pedir el saldo al servidor: nunca se ajusta en memoria
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=t
+01:30 +372: /home/user/alta-retomar/apps/movil/test/widget/pantalla_de_saldo_test.dart: refrescar emite haptica de seleccion
+01:31 +373: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:31 +374: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:32 +375: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:32 +376: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:32 +377: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:32 +378: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:32 +379: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:34 +380: /home/user/alta-retomar/apps/movil/test/widget/iniciar_grupo_test.dart: antes del 75 % el botón está bloqueado y dice cuánto falta
+01:34 +381: /home/user/alta-retomar/apps/movil/test/widget/iniciar_grupo_test.dart: antes del 75 % el botón está bloqueado y dice cuánto falta
+01:34 +382: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: sin detector el respaldo manual queda visible
+01:34 +383: /home/user/alta-retomar/apps/movil/test/widget/iniciar_grupo_test.dart: con el mínimo pero firmas pendientes sigue bloqueado con motivo
+01:34 +384: /home/user/alta-retomar/apps/movil/test/widget/iniciar_grupo_test.dart: con el mínimo pero firmas pendientes sigue bloqueado con motivo
+01:34 +385: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: sin detector el ciclo también captura automáticamente
+01:35 +386: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: sin detector el ciclo también captura automáticamente
+01:35 +387: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: sin detector el ciclo también captura automáticamente
+01:35 +388: /home/user/alta-retomar/apps/movil/test/widget/iniciar_grupo_test.dart: tema light: área táctil y contraste del bloque
+01:35 +389: /home/user/alta-retomar/apps/movil/test/widget/iniciar_grupo_test.dart: tema light: área táctil y contraste del bloque
+01:35 +390: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: permiso denegado da explicación y permite volver a pedir
+01:35 +391: /home/user/alta-retomar/apps/movil/test/widget/iniciar_grupo_test.dart: un grupo ya iniciado no muestra el bloque
+01:35 +392: /home/user/alta-retomar/apps/movil/test/widget/iniciar_grupo_test.dart: un grupo ya iniciado no muestra el bloque
+01:35 +393: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: foto rechazada se borra y ofrece repetir la miniatura
+01:36 +394: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: foto rechazada se borra y ofrece repetir la miniatura
+01:36 +394: /home/user/alta-retomar/apps/movil/test/widget/iniciar_grupo_test.dart: el 422 AP-CU69-16 del servidor se traduce y no se muestra crudo
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-16 traza=traza-inicio-de-prueba
+01:36 +395: /home/user/alta-retomar/apps/movil/test/widget/iniciar_grupo_test.dart: el 422 AP-CU69-16 del servidor se traduce y no se muestra crudo
+01:36 +396: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: salir antes de terminar devuelve capturas parciales
+01:36 +396: /home/user/alta-retomar/apps/movil/test/widget/iniciar_grupo_test.dart: el 422 AP-CU69-17 del servidor se traduce y no se muestra crudo
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-17 traza=traza-inicio-de-prueba
+01:36 +397: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: salir antes de terminar devuelve capturas parciales
+01:36 +398: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: salir antes de terminar devuelve capturas parciales
+01:37 +398: /home/user/alta-retomar/apps/movil/test/widget/iniciar_grupo_test.dart: un rechazo definitivo (AP-CU69-17) no ofrece reintentar
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-17 traza=traza-inicio-de-prueba
+01:37 +399: /home/user/alta-retomar/apps/movil/test/widget/iniciar_grupo_test.dart: un rechazo definitivo (AP-CU69-17) no ofrece reintentar
+01:37 +400: /home/user/alta-retomar/apps/movil/test/widget/prueba_de_vida_test.dart: tocar una selfie pendiente pide esa pose y las que faltan después
+01:37 +401: loading /home/user/alta-retomar/apps/movil/test/widget/campos_del_alta_test.dart
+01:38 +401: /home/user/alta-retomar/apps/movil/test/widget/campos_del_alta_test.dart: nombres se acomodan a 360.0 dp
+01:38 +402: /home/user/alta-retomar/apps/movil/test/widget/pantalla_baja_test.dart: la baja pide confirmación en una hoja y permite cancelar
+01:38 +403: /home/user/alta-retomar/apps/movil/test/widget/pantalla_baja_test.dart: la baja pide confirmación en una hoja y permite cancelar
+01:39 +404: /home/user/alta-retomar/apps/movil/test/widget/campos_del_alta_test.dart: todos los campos de texto del paso de datos tienen ejemplo
+01:39 +405: /home/user/alta-retomar/apps/movil/test/widget/campos_del_alta_test.dart: Siguiente recorre los cuatro campos de nombre en orden
+01:39 +406: /home/user/alta-retomar/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+01:40 +407: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_animacion_test.dart: candado entra en 220 ms, sale en 160 ms y respeta reduce motion
+01:40 +408: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_animacion_test.dart: candado entra en 220 ms, sale en 160 ms y respeta reduce motion
+01:41 +409: /home/user/alta-retomar/apps/movil/test/widget/capa_de_bloqueo_animacion_test.dart: candado entra en 220 ms, sale en 160 ms y respeta reduce motion
+01:41 +410: /home/user/alta-retomar/apps/movil/test/widget/capacidades_ui_test.dart: no soportado: el botón está deshabilitado y el motivo se lee en pantalla
+01:42 +411: /home/user/alta-retomar/apps/movil/test/widget/paso_datos_test.dart: identidad valida nombres y fecha, sin mezclar contacto ni CI
+01:42 +412: /home/user/alta-retomar/apps/movil/test/widget/paso_datos_test.dart: identidad valida nombres y fecha, sin mezclar contacto ni CI
+01:42 +413: /home/user/alta-retomar/apps/movil/test/widget/paso_datos_test.dart: identidad valida nombres y fecha, sin mezclar contacto ni CI
+01:43 +414: /home/user/alta-retomar/apps/movil/test/widget/paso_datos_test.dart: al completar identidad avanza a actividad y conserva los datos
+01:43 +415: /home/user/alta-retomar/apps/movil/test/widget/pautas_publicas_test.dart: la ruta pública muestra las cuatro parejas de documento
+01:44 +416: /home/user/alta-retomar/apps/movil/test/widget/pautas_publicas_test.dart: la pestaña Foto de frente muestra sus tres parejas bien/mal
+01:44 +417: /home/user/alta-retomar/apps/movil/test/widget/tour_test.dart: la última lámina ofrece solo «Empezar»
+01:45 +418: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_foto_test.dart: límite: sin foto (404) se ven las iniciales y «Agregar foto»
+01:45 +419: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_foto_test.dart: límite: sin foto (404) se ven las iniciales y «Agregar foto»
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=3dff5978dc419dc677fdfbbc2037b69b
+01:46 +420: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_foto_test.dart: correcto: elige una foto, la sube con PUT y la muestra
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=a0f6ab5d73d4e1436167c0196d36b1c2
+01:47 +421: /home/user/alta-retomar/apps/movil/test/widget/pestanas_test.dart: «Perfil» abre el perfil, nunca la pantalla de iniciar sesión
+01:47 +421: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=a6a37d6991fa799c5a16c1d318e3c229
+API rechazo PUT <ruta-omitida> HTTP 422 codigo=AP-DOM-01 traza=traza-de-prueba
+01:48 +422: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+01:48 +423: /home/user/alta-retomar/apps/movil/test/widget/pestanas_test.dart: «Grupos» abre el estado de los pasanakus, no el marcador vacío
+01:48 +423: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_foto_test.dart: cancelar la cámara no sube nada ni muestra error
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=fc76cd3d3584f9e8977b02c658f3d0f4
+01:48 +424: /home/user/alta-retomar/apps/movil/test/widget/pantalla_perfil_foto_test.dart: cancelar la cámara no sube nada ni muestra error
+01:48 +425: /home/user/alta-retomar/apps/movil/test/widget/pestanas_test.dart: «Inicio» y «Movimientos» comparten rama y cada uno va a lo suyo
+01:48 +426: /home/user/alta-retomar/apps/movil/test/widget/pestanas_test.dart: «Movimientos» desde otra pestaña abre el extracto, no Inicio (H6.S4.M8)
+01:49 +427: /home/user/alta-retomar/apps/movil/test/widget/pestanas_test.dart: Ayuda dejó la barra (A6) y se llega desde el perfil, con «Perfil» encendido
+01:49 +428: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: lista solo lo que le sirve a quien mira
+01:49 +429: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: lista solo lo que le sirve a quien mira
+01:49 +430: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: lista solo lo que le sirve a quien mira
+01:49 +431: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: lista solo lo que le sirve a quien mira
+01:49 +432: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: lista solo lo que le sirve a quien mira
+01:50 +433: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: lista solo lo que le sirve a quien mira
+01:50 +434: /home/user/alta-retomar/apps/movil/test/widget/pestanas_test.dart: /identidad/bienvenida se ve sin la barra de pestañas
+01:50 +435: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: con sesión aparece el tutorial de la billetera
+01:50 +436: /home/user/alta-retomar/apps/movil/test/widget/pestanas_test.dart: /identidad/mfa se ve sin la barra de pestañas
+01:50 +437: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: muestra el avance y marca lo importante y lo recomendado
+01:50 +438: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: el buscador recorta, y el vacío explica por qué
+01:50 +439: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: el tema elegido recorta la lista con categorías del registro
+01:51 +440: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: lo completado se ve completado y se puede repetir
+01:51 +441: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+01:51 +442: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+01:52 +443: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/motor_test.dart: el globo se pinta dentro de un Material: sin él Flutter subraya el texto en amarillo
+01:52 +444: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:52 +445: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:52 +446: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:52 +447: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:53 +448: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/motor_test.dart: un paso de otra pantalla navega solo
+01:53 +449: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/motor_test.dart: un paso de otra pantalla navega solo
+01:53 +450: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/motor_test.dart: un ancla que no aparece deja el problema a la vista y NO traba
+01:53 +451: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/motor_test.dart: reintentar encuentra el ancla que llegó después
+01:53 +452: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/motor_test.dart: salir en el primer paso cierra; a la mitad pregunta antes
+01:53 +453: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/autolanzamiento_inicio_test.dart: correcto: primera vez, arranca la guía y deja su avance
+01:54 +454: /home/user/alta-retomar/apps/movil/test/widget/conexion_test.dart: sin conexión se ve un estado, nunca una pantalla en blanco
+01:54 +455: /home/user/alta-retomar/apps/movil/test/widget/conexion_test.dart: sin conexión se ve un estado, nunca una pantalla en blanco
+01:54 +456: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/autolanzamiento_inicio_test.dart: límite: ya estaba EstadoDeProgreso.completado, no se vuelve a ofrecer
+01:54 +457: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/autolanzamiento_inicio_test.dart: límite: ya estaba EstadoDeProgreso.omitido, no se vuelve a ofrecer
+01:55 +458: /home/user/alta-retomar/apps/movil/test/widget/tutoriales/autolanzamiento_inicio_test.dart: inválido: sin la guía en el catálogo no hace nada ni falla
+01:55 +459: /home/user/alta-retomar/apps/movil/test/widget/pantalla_escanear_test.dart: correcto: un QR de invitación abre unirse y reemplaza el visor
+01:56 +460: /home/user/alta-retomar/apps/movil/test/widget/pantalla_escanear_test.dart: correcto: un QR de invitación abre unirse y reemplaza el visor
+01:56 +461: /home/user/alta-retomar/apps/movil/test/widget/pantalla_escanear_test.dart: correcto: un QR de invitación abre unirse y reemplaza el visor
+01:56 +462: /home/user/alta-retomar/apps/movil/test/widget/pantalla_escanear_test.dart: límite: la misma lectura repetida navega una sola vez
+01:56 +463: /home/user/alta-retomar/apps/movil/test/widget/pantalla_escanear_test.dart: inválido: un QR que no es invitación se avisa y no navega
+01:56 +464: /home/user/alta-retomar/apps/movil/test/widget/pantalla_escanear_test.dart: inválido: cámara denegada → mensaje accionable y entrada manual
+01:57 +465: /home/user/alta-retomar/apps/movil/test/widget/pantalla_escanear_test.dart: correcto: pegar el enlace a mano lleva a unirse
+01:57 +466: /home/user/alta-retomar/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:57 +467: /home/user/alta-retomar/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:57 +468: /home/user/alta-retomar/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:57 +469: /home/user/alta-retomar/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:57 +470: /home/user/alta-retomar/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:57 +471: /home/user/alta-retomar/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:58 +472: /home/user/alta-retomar/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante límite: sin catálogo se ve el nombre, sin número ni insignia
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GEN-503 traza=t
+01:58 +473: /home/user/alta-retomar/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento correcto: el aviso lleva a la pantalla de firma
+01:58 +474: /home/user/alta-retomar/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento límite: sin nada que aceptar no hay aviso
+01:59 +475: /home/user/alta-retomar/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento correcto: en la firma se ve la versión y se manda su hash
+01:59 +476: /home/user/alta-retomar/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento inválido: si la versión cambió, se dice, se trae la vigente y se firma esa
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-05 traza=traza-refirma
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-05 traza=traza-refirma
+01:59 +477: /home/user/alta-retomar/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento inválido: AP-CU69-13 dice que no hay nada que firmar, sin texto ajeno
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-13 traza=t-13
+01:59 +478: /home/user/alta-retomar/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento sin nada que firmar el botón queda apagado
+01:59 +479: All tests passed!

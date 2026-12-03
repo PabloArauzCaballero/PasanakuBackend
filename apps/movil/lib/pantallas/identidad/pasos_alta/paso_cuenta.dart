@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/errores.dart';
 import '../dominio/canales_de_verificacion.dart';
+import '../dominio/clave_del_alta.dart';
 import '../dominio/estado_alta.dart';
 import '../dominio/validaciones.dart';
-import '../textos_del_alta.dart';
 import 'bloque_clave_de_cuenta.dart';
 import 'bloque_contacto_de_cuenta.dart';
 import '../continuar_alta.dart';
@@ -48,9 +48,6 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
   final _focoClave = FocusNode();
   var _intentado = false;
 
-  /// El mínimo del servidor. Vive acá como constante y no como número suelto en el
-  /// texto: el mensaje de ayuda lo lee de este valor, así que no pueden divergir.
-  static const largoMinimo = 8;
   final _sugerencia =
       sugerirContrasena(); // fija mientras la pantalla está abierta
 
@@ -77,25 +74,11 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
     super.dispose();
   }
 
-  String? get _errorClave {
-    final clave = _clave.text;
-    final espacios = errorEspaciosEnClave(clave, sugerencia: _sugerencia);
-    if (espacios != null) return espacios;
-    if (clave.length < largoMinimo) return TextosDelAlta.claveCorta;
-    final datos = ref.read(altaProvider).datos;
-    // Las mismas dos comprobaciones que hace el servidor, para no gastar un viaje ni
-    // dejar a alguien mirando un error genérico al final del alta.
-    final celular = datos.telefono.replaceAll(RegExp(r'\D'), '');
-    final documento = datos.numeroDocumento.replaceAll(RegExp(r'\D'), '');
-    final sinEspacios = clave.replaceAll(RegExp(r'\s'), '');
-    if (celular.length >= 4 && sinEspacios.contains(celular.substring(3))) {
-      return TextosDelAlta.claveConTelefono;
-    }
-    if (documento.length >= 4 && sinEspacios.contains(documento)) {
-      return TextosDelAlta.claveConDocumento;
-    }
-    return null;
-  }
+  String? get _errorClave => errorDeClaveDelAlta(
+    _clave.text,
+    ref.read(altaProvider).datos,
+    sugerencia: _sugerencia,
+  );
 
   String? _visible(String? error) => _intentado ? error : null;
 
