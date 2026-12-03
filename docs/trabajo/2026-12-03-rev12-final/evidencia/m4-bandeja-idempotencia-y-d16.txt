@@ -1,0 +1,125 @@
+REV-12 final · M4 · prueba TEMPORAL de la revisora (no commiteada a la rama revisada; worktree aparte /home/user/rev12-tmp @ fcb6d6b0d, borrada al cerrar)
+Datos sinteticos (UUID aleatorios, correo @ejemplo.invalid). PostgreSQL 16 real, rol svc_notificaciones (comoRolReal/comoServicio).
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CURev12BandejaD16Test*" --rerun-tasks -i
+BUILD SUCCESSFUL in 20s
+exit=0
+REV12 cobro1=PREPARADO cobro2=YA_PROCESADO
+REV12 aplicado1=CONFIRMADO aplicado2=YA_PROCESADO
+REV12 == ciclo: cobro x2 + aplicado x2
+REV12 IN_APP estado=EN_COLA bandeja=true
+REV12 PUSH estado=EN_COLA bandeja=false
+REV12 filas_bandeja=1
+REV12 resumen_bandeja=[Registramos tu aporte de 25.00 BOB al grupo Pasanaku sintetico, período 3. Comprobante 3d738448-26fa-4a58-bc90-23ffef48a335.]
+REV12 envios_externos=1
+REV12 == 1.a entrega -> AVISADO
+REV12 CORREO estado=EN_COLA bandeja=true
+REV12 IN_APP estado=EN_COLA bandeja=false
+REV12 PUSH estado=EN_COLA bandeja=false
+REV12 filas_bandeja=1
+REV12 resumen_bandeja=[El grupo Pasanaku sintetico llenó sus 1 cupos. El sorteo de turnos es el 10/12/2026.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.]
+REV12 envios_externos=2
+REV12 == 2.a entrega del MISMO evento -> YA_PROCESADO
+REV12 CORREO estado=EN_COLA bandeja=true
+REV12 IN_APP estado=EN_COLA bandeja=false
+REV12 PUSH estado=EN_COLA bandeja=false
+REV12 filas_bandeja=1
+REV12 resumen_bandeja=[El grupo Pasanaku sintetico llenó sus 1 cupos. El sorteo de turnos es el 10/12/2026.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.]
+REV12 envios_externos=2
+REV12 == otro event_id del mismo hecho (re-publicacion) -> AVISADO
+REV12 CORREO estado=EN_COLA bandeja=true
+REV12 IN_APP estado=EN_COLA bandeja=false
+REV12 PUSH estado=EN_COLA bandeja=false
+REV12 filas_bandeja=1
+REV12 resumen_bandeja=[El grupo Pasanaku sintetico llenó sus 1 cupos. El sorteo de turnos es el 10/12/2026.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.]
+REV12 envios_externos=2
+
+--- fuente de la prueba temporal ---
+package bo.aportaya.notificaciones;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.GrupoIniciado;
+import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.Resultado;
+import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos.Grupo;
+import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos.Integrante;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+/** PRUEBA TEMPORAL DE LA REVISORA REV-12 (no se commitea). Datos sinteticos. */
+class CURev12BandejaD16Test extends BaseDeAvisosConsultados {
+
+    private void externosViables(UUID u) {
+        fixtura.canalVerificado(u, "CORREO", "sintetico-" + u.toString().substring(0, 6) + "@ejemplo.invalid");
+        fixtura.canalVerificado(u, "PUSH", "token-push-sintetico-" + u.toString().substring(0, 6));
+        dslFixtura.execute("UPDATE notificaciones.proveedor_mensajeria SET activo = TRUE, salud_porcentaje = 100");
+        fixtura.proveedor("REV12_PUSH", "PUSH", 2, BigDecimal.ZERO, 100, true);
+        fixtura.proveedor("REV12_CORREO", "CORREO", 3, new BigDecimal("0.0200"), 100, true);
+    }
+
+    private void imprimir(String titulo, UUID u) {
+        System.out.println("REV12 == " + titulo);
+        dslFixtura
+                .fetch(
+                        """
+                        SELECT e.canal, n.estado, (b.id IS NOT NULL) AS con_fila_de_bandeja
+                          FROM notificaciones.notificacion n
+                          JOIN notificaciones.envio_notificacion e ON e.notificacion_id = n.id
+                          LEFT JOIN notificaciones.bandeja_entrada b ON b.notificacion_id = n.id
+                         WHERE n.usuario_id = ? ORDER BY e.canal
+                        """,
+                        u)
+                .forEach(r -> System.out.println("REV12 " + r.get(0) + " estado=" + r.get(1) + " bandeja=" + r.get(2)));
+        System.out.println("REV12 filas_bandeja=" + contar(
+                "SELECT count(*)::int FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", u));
+        dslFixtura.fetch("SELECT b.resumen FROM notificaciones.bandeja_entrada b WHERE b.usuario_id = ?", u)
+                .forEach(r -> System.out.println("REV12 resumen_bandeja=[" + String.valueOf(r.get(0)).replace("\n", "\\n") + "]"));
+        System.out.println("REV12 envios_externos=" + contar(
+                """
+                SELECT count(*)::int FROM notificaciones.envio_notificacion e
+                  JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
+                 WHERE n.usuario_id = ? AND e.canal <> 'IN_APP'
+                """,
+                u));
+    }
+
+    @Test
+    void grupoCompletoConCorreoYPushVerificados_yEntregaDoble() {
+        UUID g = UUID.randomUUID();
+        UUID p1 = UUID.randomUUID();
+        UUID u1 = fixtura.usuario();
+        externosViables(u1);
+        grupos.grupos.put(
+                g,
+                new Grupo(g, "Pasanaku sintetico", 1, LocalDate.parse("2026-12-10"),
+                        List.of(new Integrante(p1, u1, null, null))));
+        UUID evento = UUID.randomUUID();
+
+        Resultado r1 = comoRolReal(() -> avisos.alIniciarGrupo(new GrupoIniciado(evento, g, 1, List.of(p1)), sistema()));
+        imprimir("1.a entrega -> " + r1, u1);
+        Resultado r2 = comoRolReal(() -> avisos.alIniciarGrupo(new GrupoIniciado(evento, g, 1, List.of(p1)), sistema()));
+        imprimir("2.a entrega del MISMO evento -> " + r2, u1);
+        Resultado r3 = comoRolReal(
+                () -> avisos.alIniciarGrupo(new GrupoIniciado(UUID.randomUUID(), g, 1, List.of(p1)), sistema()));
+        imprimir("otro event_id del mismo hecho (re-publicacion) -> " + r3, u1);
+
+        assertThat(contar("SELECT count(*)::int FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", u1))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void cicloConCorreoYPushVerificados_entregaDoble() {
+        UUID u = fixtura.usuario();
+        externosViables(u);
+        UUID pago = UUID.randomUUID();
+        UUID ev = UUID.randomUUID();
+        UUID evAp = UUID.randomUUID();
+        System.out.println("REV12 cobro1=" + cobrar(ev, pago, u, "25.00") + " cobro2=" + cobrar(ev, pago, u, "25.00"));
+        System.out.println("REV12 aplicado1=" + aplicar(evAp, pago) + " aplicado2=" + aplicar(evAp, pago));
+        imprimir("ciclo: cobro x2 + aplicado x2", u);
+        assertThat(contar("SELECT count(*)::int FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", u))
+                .isEqualTo(1);
+    }
+}
