@@ -1,6 +1,8 @@
 part of 'rutas.dart';
 
-/// Retiro, traspaso del cupo, permuta, verificación del sorteo, transparencia, estado, puntaje, turno, aporte y reclamo.
+/// Retiro, traspaso del cupo, verificación del sorteo, transparencia, estado, puntaje, turno,
+/// aporte y reclamo. El orden de cobro lo fija la calificación al iniciar (grupos 2.0.0,
+/// ADR-059); el sorteo solo desempata (P-19) y se verifica (CU-61), no se inicia desde la app.
 /// Vive aparte solo por tamaño: `rutasPasanaku` la inserta en el mismo lugar, así el orden no cambia.
 final List<RouteBase> _rutasDeOperacion = [
   GoRoute(
@@ -65,10 +67,9 @@ final List<RouteBase> _rutasDeOperacion = [
   GoRoute(
     path: '/pasanaku/obligaciones/:obligacionId/aportar',
     name: 'pasanaku.aportar',
-    builder: (context, state) => PantallaAportar(
-      obligacionId: state.pathParameters['obligacionId']!,
-      montoDelPeriodo: state.uri.queryParameters['monto'] ?? '0.00',
-    ),
+    // UX-M-02: el monto NO viaja en la URL; la pantalla lee la cuota por id.
+    builder: (context, state) =>
+        PantallaAportar(obligacionId: state.pathParameters['obligacionId']!),
   ),
   GoRoute(
     path: '/pasanaku/reclamos/nuevo',

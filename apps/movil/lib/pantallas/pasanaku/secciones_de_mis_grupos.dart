@@ -8,7 +8,8 @@ import 'textos.dart';
 
 /// La pestaña «Grupos» en dos partes (2026-10-20): los que organizo y en los que
 /// participo, cada una con su contador contra el tope («Organizás · 1 de 2»). Sin
-/// respuesta de los topes, el contador va sin el «de N».
+/// respuesta de los topes, o con tope 0, el contador va sin el «de N». El número sale
+/// de la lista que se ve, no de `mis-limites` (UX-M-12): dos fuentes se contradecían.
 class SeccionesDeMisGrupos extends StatelessWidget {
   const SeccionesDeMisGrupos({super.key, required this.grupos, this.limites});
   final List<GrupoMio> grupos;
@@ -30,8 +31,8 @@ class SeccionesDeMisGrupos extends StatelessWidget {
       children: [
         _Seccion(
           titulo: TextosPasanaku.seccionOrganizas(
-            l?.organizados ?? organizo.length,
-            l?.limiteDeOrganizar,
+            organizo.length,
+            _tope(l?.limiteDeOrganizar),
           ),
           vacio: TextosPasanaku.sinGruposOrganizados,
           grupos: organizo,
@@ -39,8 +40,8 @@ class SeccionesDeMisGrupos extends StatelessWidget {
         const SizedBox(height: Espacio.s4),
         _Seccion(
           titulo: TextosPasanaku.seccionParticipas(
-            l?.participaciones ?? participo.length,
-            l?.limiteDeParticipar,
+            participo.length,
+            _tope(l?.limiteDeParticipar),
           ),
           vacio: TextosPasanaku.sinGruposParticipados,
           grupos: participo,
@@ -49,6 +50,9 @@ class SeccionesDeMisGrupos extends StatelessWidget {
     );
   }
 }
+
+/// «0 de 0» no dice nada: con tope 0 el porqué lo explica el aviso de abajo.
+int? _tope(int? tope) => tope == 0 ? null : tope;
 
 class _Seccion extends StatelessWidget {
   const _Seccion({

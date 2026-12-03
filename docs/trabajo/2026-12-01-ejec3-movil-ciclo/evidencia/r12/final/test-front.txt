@@ -1,0 +1,13 @@
+# rama claude/mvp-ejec3y-cierre @ 12bd683b1 (nice-mayer 4ffb760c4 adentro, con EJEC-10 integración 30) · Flutter 3.44.8 Linux · generados regenerados y NO commiteados
+$ yarn turbo run test:front --concurrency=1 --continue --force
+@aportaya/dominio-cliente:test:front:  Test Files  4 passed (4)
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/ui:test:front:  Test Files  40 passed (40)
+@aportaya/simulado:test:front:  Test Files  6 passed (6)
+@aportaya/diseno-flutter:test:front: 00:40 +191: All tests passed!
+@aportaya/movil:test:front: 03:58 +1114: All tests passed!
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/web:test:front:  Test Files  16 passed (16)
+@aportaya/backoffice:test:front:  Test Files  214 passed (214)
+ Tasks:    14 successful, 14 total
+rc=0

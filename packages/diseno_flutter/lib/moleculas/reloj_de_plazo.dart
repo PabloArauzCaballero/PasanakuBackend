@@ -26,11 +26,12 @@ class RelojDePlazo extends StatelessWidget {
     if (d.isNegative) {
       return 'Vencido';
     }
+    // Concordancia: «Falta 1 día», «Faltan 3 días» (R3-22).
     if (d.inDays >= 1) {
-      return 'Faltan ${d.inDays} ${d.inDays == 1 ? 'día' : 'días'}';
+      return d.inDays == 1 ? 'Falta 1 día' : 'Faltan ${d.inDays} días';
     }
     if (d.inHours >= 1) {
-      return 'Faltan ${d.inHours} h';
+      return d.inHours == 1 ? 'Falta 1 h' : 'Faltan ${d.inHours} h';
     }
     return 'Vence hoy';
   }
@@ -66,8 +67,10 @@ class RelojDePlazo extends StatelessWidget {
                   etiqueta,
                   style: texto.labelLarge?.copyWith(color: t.text2),
                 ),
+                // Lo que falta lo dice el chip; acá va sólo la fecha. Repetido en
+                // texto y chip, a 360 se leía dos veces lo mismo (R3-22).
                 Text(
-                  '${Fecha.formatear(venceIso, conHora: false)} · $resto',
+                  Fecha.formatear(venceIso, conHora: false),
                   style: texto.bodyMedium?.copyWith(color: t.text),
                 ),
                 if (norma != null)

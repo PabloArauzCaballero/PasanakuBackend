@@ -1,6 +1,7 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -144,10 +145,11 @@ class _PantallaUnirseState extends ConsumerState<PantallaUnirse> {
               padding: EdgeInsets.symmetric(horizontal: Espacio.s4),
               child: CabeceraDeSeccion(titulo: TextosInvitacion.tituloUnirse),
             ),
+            // UX-M-14: con texto > 1,3× el pie entra al desplazamiento.
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(Espacio.s4),
-                children: [
+              child: CuerpoConPie(
+                relleno: const EdgeInsets.all(Espacio.s4),
+                cuerpo: [
                   if (_cargando) const VerificandoInvitacion(),
                   if (_necesitaIngreso) IngresoRequerido(retorno: retorno),
                   if (detalle != null) ...[
@@ -168,21 +170,24 @@ class _PantallaUnirseState extends ConsumerState<PantallaUnirse> {
                           : null,
                     ),
                 ],
+                pie: detalle == null
+                    ? const SizedBox.shrink()
+                    : BarraDeAccion(
+                        hijo: Boton(
+                          texto: TextosInvitacion.unirmeAlGrupo,
+                          variante: BotonVariante.primario,
+                          expandido: true,
+                          cargando: _enviando,
+                          motivoDeBloqueo: _aceptaReglamento
+                              ? null
+                              : TextosDeConversion.unirseBloqueado,
+                          onPressed: _aceptaReglamento && !_enviando
+                              ? _aceptar
+                              : null,
+                        ),
+                      ),
               ),
             ),
-            if (detalle != null)
-              BarraDeAccion(
-                hijo: Boton(
-                  texto: TextosInvitacion.unirmeAlGrupo,
-                  variante: BotonVariante.primario,
-                  expandido: true,
-                  cargando: _enviando,
-                  motivoDeBloqueo: _aceptaReglamento
-                      ? null
-                      : TextosDeConversion.unirseBloqueado,
-                  onPressed: _aceptaReglamento && !_enviando ? _aceptar : null,
-                ),
-              ),
           ],
         ),
       ),

@@ -1,0 +1,5 @@
+# rama claude/mvp-ejec3y-cierre @ 12bd683b1 (nice-mayer 4ffb760c4 adentro, con EJEC-10 integración 30) · Flutter 3.44.8 Linux · generados regenerados y NO commiteados
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD
+6ef89734e4483de7113055d727320ba8b49a4f55
+rc=0
+CONFLICT: 0

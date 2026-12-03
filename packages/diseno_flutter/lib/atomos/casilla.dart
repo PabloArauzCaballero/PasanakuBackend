@@ -23,21 +23,26 @@ class Casilla extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
-    return CheckboxListTile(
-      value: valor,
-      onChanged: onChanged == null
-          ? null
-          : (v) {
-              unawaited(AlcanceHaptica.maybeOf(context)?.seleccion());
-              onChanged!(v ?? false);
-            },
-      title: Text(etiqueta),
-      subtitle: detalle == null ? null : Text(detalle!),
-      controlAffinity: ListTileControlAffinity.leading,
-      activeColor: t.verdeSolido,
-      checkColor: t.sobreVerdeSolido,
-      contentPadding: EdgeInsets.zero,
-      minTileHeight: Tactil.minimo,
+    // La tinta del toque se pinta en el `Material` más cercano: dentro de una
+    // `Tarjeta` (fondo propio) quedaba tapada y Flutter lo avisa en debug.
+    return Material(
+      type: MaterialType.transparency,
+      child: CheckboxListTile(
+        value: valor,
+        onChanged: onChanged == null
+            ? null
+            : (v) {
+                unawaited(AlcanceHaptica.maybeOf(context)?.seleccion());
+                onChanged!(v ?? false);
+              },
+        title: Text(etiqueta),
+        subtitle: detalle == null ? null : Text(detalle!),
+        controlAffinity: ListTileControlAffinity.leading,
+        activeColor: t.verdeSolido,
+        checkColor: t.sobreVerdeSolido,
+        contentPadding: EdgeInsets.zero,
+        minTileHeight: Tactil.minimo,
+      ),
     );
   }
 }

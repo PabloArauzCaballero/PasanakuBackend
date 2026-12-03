@@ -45,7 +45,7 @@ abstract final class TextosDeEtapaEInicio {
       'Iniciar el grupo con $ocupados personas';
   static String confirmarDetalle(int ocupados, int total) => ocupados < total
       ? 'El grupo se achica a los $ocupados cupos ocupados: va a tener $ocupados '
-            'turnos en vez de $total. Los ${total - ocupados} cupos libres se cierran '
+            'turnos en vez de $total. ${total - ocupados == 1 ? 'El cupo libre se cierra' : 'Los ${total - ocupados} cupos libres se cierran'} '
             'y nadie más va a poder entrar. No se puede deshacer.'
       : 'El grupo queda con sus $ocupados cupos y nadie más va a poder entrar. '
             'No se puede deshacer.';

@@ -6,6 +6,7 @@ import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/moleculas/pregunta.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -104,49 +105,44 @@ class _Formulario extends StatelessWidget {
   final VoidCallback reintentar;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Expanded(
-        child: ListView(
-          padding: const EdgeInsets.all(Espacio.s4),
-          children: [
-            // Qué pide y quién decide, como entrada y no como alerta: no es un problema.
-            const IntroDePantalla(
-              icono: IconosDeMarca.solicitudes,
-              titulo: TextosPasanaku.cupoEnEspera,
-              explicacion: TextosPasanaku.cupoNoOcupadoAviso,
-            ),
-            const SizedBox(height: Espacio.s1),
-            Pregunta(
-              etiqueta: TextosPasanaku.cuposSolicitados,
-              control: SelectorSegmentado<int>(
-                opciones: const {1: '1', 2: '2', 3: '3'},
-                valor: cupos,
-                onChanged: onCuposChanged,
-              ),
-            ),
-            const SizedBox(height: Espacio.s5),
-            Campo(
-              etiqueta: TextosPasanaku.mensajeOpcional,
-              lineas: 3,
-              onChanged: onMensajeChanged,
-            ),
-            if (error != null) ...[
-              const SizedBox(height: Espacio.s4),
-              EstadoError(error: error!, reintentar: reintentar),
-            ],
-          ],
+  // UX-M-14: con texto > 1,3× el pie entra al desplazamiento.
+  Widget build(BuildContext context) => CuerpoConPie(
+    relleno: const EdgeInsets.all(Espacio.s4),
+    cuerpo: [
+      // Qué pide y quién decide, como entrada y no como alerta: no es un problema.
+      const IntroDePantalla(
+        icono: IconosDeMarca.solicitudes,
+        titulo: TextosPasanaku.cupoEnEspera,
+        explicacion: TextosPasanaku.cupoNoOcupadoAviso,
+      ),
+      const SizedBox(height: Espacio.s1),
+      Pregunta(
+        etiqueta: TextosPasanaku.cuposSolicitados,
+        control: SelectorSegmentado<int>(
+          opciones: const {1: '1', 2: '2', 3: '3'},
+          valor: cupos,
+          onChanged: onCuposChanged,
         ),
       ),
-      BarraDeAccion(
-        hijo: Boton(
-          texto: TextosPasanaku.pedirCupoBoton,
-          variante: BotonVariante.primario,
-          expandido: true,
-          cargando: cargando,
-          onPressed: onEnviar,
-        ),
+      const SizedBox(height: Espacio.s5),
+      Campo(
+        etiqueta: TextosPasanaku.mensajeOpcional,
+        lineas: 3,
+        onChanged: onMensajeChanged,
       ),
+      if (error != null) ...[
+        const SizedBox(height: Espacio.s4),
+        EstadoError(error: error!, reintentar: reintentar),
+      ],
     ],
+    pie: BarraDeAccion(
+      hijo: Boton(
+        texto: TextosPasanaku.pedirCupoBoton,
+        variante: BotonVariante.primario,
+        expandido: true,
+        cargando: cargando,
+        onPressed: onEnviar,
+      ),
+    ),
   );
 }

@@ -1,0 +1,51 @@
+# H1.S2.M5 — Paso 3: unirse por la UI web REAL con el enlace del grupo (/#/g/:codigo) (EJEC-3x)
+Organizadora: la persona del paso 1. Participantes: cuentas SEMBRADAS de dev (USR000002/3, sintéticas), contraseña de clave_dev.py (guion existente).
+Arnés: stack/arnes/paso3.js (FASE=org-enlace | part | org-aceptar | firma). Sin dobles.
+
+## Organizadora: firma su reglamento y crea el enlace (UI)
+POST /api/v1/grupos/604c2a09-916b-4ada-b1ff-cead87b5f371/reglamento/firma -> 200 {"participanteId":"8b287af0-0728-4ba5-82de-102e4f5bce50","estadoDelGrupo":"ABIERTO_A_INSCRIPCION","grupoConformado":false}
+POST /api/v1/grupos/604c2a09-916b-4ada-b1ff-cead87b5f371/enlace-del-grupo -> 201 {"enlaceId":"121d58dc-1832-4bb2-b45c-22eecad42cda","codigo":"***","expiraEn":"2026-12-10T02:43:45.88346Z"}
+POST /api/v1/grupos/enlace-del-grupo/consultar -> 200 {"grupoId":"604c2a09-916b-4ada-b1ff-cead87b5f371","nombre":"***","montoAporte":"100.00","moneda":"BOB","periodicidad":"SEMANAL","cuposLibres":3,"expiraEn":"2026-12-10T02:43:45.88346Z"}
+
+## Participante …2: abre /#/g/<código> y pide unirse (UI)
+POST /api/v1/grupos/enlace-del-grupo/consultar -> 200 {"grupoId":"604c2a09-916b-4ada-b1ff-cead87b5f371","nombre":"***","montoAporte":"100.00","moneda":"BOB","periodicidad":"SEMANAL","cuposLibres":3,"expiraEn":"2026-12-10T02:43:45.88346Z"}
+POST /api/v1/grupos/enlace-del-grupo/solicitudes -> 201 {"solicitudId":"8aa22a80-889b-4ee9-89d4-d78db87784c6","grupoId":"604c2a09-916b-4ada-b1ff-cead87b5f371","estado":"PENDIENTE"}
+## Participante …3: abre /#/g/<código> y pide unirse (UI)
+POST /api/v1/grupos/enlace-del-grupo/consultar -> 200 {"grupoId":"604c2a09-916b-4ada-b1ff-cead87b5f371","nombre":"***","montoAporte":"100.00","moneda":"BOB","periodicidad":"SEMANAL","cuposLibres":3,"expiraEn":"2026-12-10T02:43:45.88346Z"}
+POST /api/v1/grupos/enlace-del-grupo/solicitudes -> 201 {"solicitudId":"114e8f27-923e-497f-8f25-5df5e29bf810","grupoId":"604c2a09-916b-4ada-b1ff-cead87b5f371","estado":"PENDIENTE"}
+
+## Organizadora acepta en «Quién pidió unirse» (UI)
+GET /api/v1/grupos/604c2a09-916b-4ada-b1ff-cead87b5f371/solicitudes -> 200 [{"solicitudId":"8aa22a80-889b-4ee9-89d4-d78db87784c6","usuarioId":"41b0e5a8-375d-4486-ba70-c4501fac3596","cuposSolicitados":
+POST /api/v1/grupos/solicitudes/8aa22a80-889b-4ee9-89d4-d78db87784c6/decision -> 200 {"solicitudId":"8aa22a80-889b-4ee9-89d4-d78db87784c6","estado":"APROBADA","participanteId":"27e00083-0c92-44dd-bce1
+GET /api/v1/grupos/604c2a09-916b-4ada-b1ff-cead87b5f371/solicitudes -> 200 [{"solicitudId":"114e8f27-923e-497f-8f25-5df5e29bf810","usuarioId":"c2b27de5-435d-4fa0-83d5-8d18db723505","cuposSolicitados":
+POST /api/v1/grupos/solicitudes/114e8f27-923e-497f-8f25-5df5e29bf810/decision -> 200 {"solicitudId":"114e8f27-923e-497f-8f25-5df5e29bf810","estado":"APROBADA","participanteId":"7eab2384-a9de-4276-b38a
+GET /api/v1/grupos/604c2a09-916b-4ada-b1ff-cead87b5f371/solicitudes -> 200 []
+
+## Participante …2: firma el reglamento (UI)
+POST /api/v1/grupos/604c2a09-916b-4ada-b1ff-cead87b5f371/reglamento/firma -> 200 {"participanteId":"27e00083-0c92-44dd-bce1-269bf6da8397","estadoDelGrupo":"ABIERTO_A_INSCRIPCION","grupoConformado":false}
+## Participante …3: firma el reglamento (UI)
+POST /api/v1/grupos/604c2a09-916b-4ada-b1ff-cead87b5f371/reglamento/firma -> 200 {"participanteId":"7eab2384-a9de-4276-b38a-98e6625efc18","estadoDelGrupo":"ABIERTO_A_INSCRIPCION","grupoConformado":false}
+
+## Base (solo lectura)
+cupos ocupados/total = 3/4
+grupo.estado = ABIERTO_A_INSCRIPCION
+UI (participante): «3 de 4 cupos ocupados · ya se puede iniciar».
+
+## Observaciones
+- La app web usa la estrategia de URL con # (no hay usePathUrlStrategy): https://<web>/g/<código> abre el inicio, no la invitación; /#/g/<código> sí. En Android/iOS el enlace llega por App Links (enlaces_profundos.dart) y no aplica. Si la web se publica para invitados, el enlace compartido no abre la invitación (riesgo, no corregido: decisión de producto sobre la web).
+- Consola: 2 × 404 en el detalle del grupo en inscripción: GET /aportes/participantes/{id}/obligaciones-abiertas (aportes aún no conoce la participación: «inexistente o ajena -> 404», B-39) y GET /usuarios/yo/foto-de-perfil (sin foto; ya registrado en vueltas previas). La UI muestra «No encontramos esa cuota» con «Pagar mi cuota» apagado.
+
+## Capturas
+h1x-paso3-01-mis-grupos-390-light.png
+h1x-paso3-02-detalle-org-390-light.png
+h1x-paso3-03-reglamento-org-390-light.png
+h1x-paso3-04-org-firmo-390-light.png
+h1x-paso3-05-invitar-390-light.png
+h1x-paso3-06-enlace-2-390-light.png
+h1x-paso3-06-enlace-3-390-light.png
+h1x-paso3-07-pedido-2-390-light.png
+h1x-paso3-07-pedido-3-390-light.png
+h1x-paso3-08-solicitudes-390-light.png
+h1x-paso3-09-aceptadas-390-light.png
+h1x-paso3-10-firmo-2-390-light.png
+h1x-paso3-10-firmo-3-390-light.png

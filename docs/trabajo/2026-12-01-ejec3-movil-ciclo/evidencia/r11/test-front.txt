@@ -1,0 +1,25 @@
+@aportaya/movil:test:front: 01:33 +729: /home/user/PasanakuBackend/apps/movil/test/identidad/seguimiento_y_estado_tras_alta_test.dart: antes de saber el usuario la pantalla queda cargando, no en error
+@aportaya/movil:test:front: 01:38 +760: /home/user/PasanakuBackend/apps/movil/test/identidad/continuar_alta_test.dart: inválido: código rechazado deja el error y no inventa datos
+@aportaya/movil:test:front: 01:45 +806: /home/user/PasanakuBackend/apps/movil/test/identidad/mensaje_de_error_dio_test.dart: un rechazo API envuelto por Dio conserva el mensaje de dominio
+@aportaya/movil:test:front: 01:45 +807: /home/user/PasanakuBackend/apps/movil/test/identidad/mensaje_de_error_dio_test.dart: un error de red envuelto por Dio conserva la ayuda de conexión
+@aportaya/movil:test:front: 01:45 +808: /home/user/PasanakuBackend/apps/movil/test/identidad/mensaje_de_error_dio_test.dart: un fallo desconocido puede usar texto específico de la operación
+@aportaya/movil:test:front: 01:47 +822: /home/user/PasanakuBackend/apps/movil/test/identidad/alta_sin_verificacion_test.dart: enviar el carnet desde la app límite: si la verificación ya estaba abierta (reintento), sigue sin error para subir las fotos
+@aportaya/movil:test:front: 01:47 +823: /home/user/PasanakuBackend/apps/movil/test/identidad/alta_sin_verificacion_test.dart: enviar el carnet desde la app inválido: un carnet de otra cuenta se informa como error
+@aportaya/movil:test:front: 01:54 +870: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_unirse_test.dart: rechazo del servidor (invitación revocada): error visible y reintentar
+@aportaya/movil:test:front: 02:00 +914: /home/user/PasanakuBackend/apps/movil/test/pasanaku/r3_27_reintento_cuotas_test.dart: R3-27 · inválido si al reintentar aportes sigue caído, el error vuelve con su reintento
+@aportaya/movil:test:front: 02:13 +989: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantallas_enlace_del_grupo_test.dart: unirse a un grupo con el QR o el enlace límite: cerrar la galería sin elegir no muestra error
+@aportaya/movil:test:front: 02:16 +1012: /home/user/PasanakuBackend/apps/movil/test/pasanaku/aceptar_contrato_de_organizador_test.dart: inválido: si la firma falla llega el error con su traza y no se renueva la sesión
+@aportaya/movil:test:front: 02:24 +1055: /home/user/PasanakuBackend/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: inválido sinNeto: error de contrato con reintento, sin importes
+@aportaya/movil:test:front: 02:24 +1056: /home/user/PasanakuBackend/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: inválido sinNeto: error de contrato con reintento, sin importes
+@aportaya/movil:test:front: 02:27 +1084: /home/user/PasanakuBackend/apps/movil/test/billetera/recargar_inicio_test.dart: inválido: con error del servidor también se puede reintentar deslizando
+@aportaya/movil:test:front: 02:30 +1107: /home/user/PasanakuBackend/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: inválido: un error de programación no se traga, se informa (PARCHE-001)
+@aportaya/movil:test:front: 02:30 +1109: All tests passed!
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/rutas/contabilidad/cobros/ficha-de-cobro.error.spec.ts (3 tests) 49ms
+@aportaya/backoffice:test:front: NG0912: Component ID generation collision detected. Components '_PantallaDePrueba' and '_OtraPantallaDePrueba' with selector 'ng-component' generated the same component ID. To fix this, you can change the selector of one of those components or add an extra host attribute to force a different ID. Find more at https://v22.angular.dev/errors/NG0912
+@aportaya/backoffice:test:front: NG0912: Component ID generation collision detected. Components '_A' and '_B' with selector 'ng-component' generated the same component ID. To fix this, you can change the selector of one of those components or add an extra host attribute to force a different ID. Find more at https://v22.angular.dev/errors/NG0912
+@aportaya/backoffice:test:front:  ✓  backoffice  src/app/nucleo/errores.spec.ts (22 tests) 2ms
+ Tasks:    13 successful, 14 total
+Cached:    5 cached, 14 total
+  Time:    4m40.929s 
+Failed:    @aportaya/simulado#test:front
+rc=1
