@@ -90,7 +90,7 @@ describe('PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18', () => 
     await contestar(f, pedido, { resultados: [{ pagoId: A, estado: 'DUPLICADO' }] })
     await contestar(f, listado(), PAGOS)
     await quieta(f)
-    expect(texto(f)).toContain('Ya estaba confirmado (no se duplicó)')
+    expect(texto(f)).toContain('Ya tenía un aviso (no se duplicó)')
   })
 
   it('vacío: grupo sin pagos con orden simulada se explica y no hay acciones', async () => {
@@ -98,6 +98,7 @@ describe('PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18', () => 
     await conPagos(f, { items: [] })
     expect(texto(f)).toContain('Este grupo no tiene pagos esperando a la pasarela simulada.')
     expect(texto(f)).toContain('Aparecen cuando alguien paga una cuota con la pasarela simulada activa.')
+    expect(texto(f)).toContain('Si aportes se reinició')
     expect(boton(f, 'Simular todos los pendientes')).toBeUndefined()
   })
 
