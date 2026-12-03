@@ -1,6 +1,5 @@
 package bo.aportaya.aportes.aplicacion;
 
-import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
@@ -70,7 +69,7 @@ public class CU21CompensarAporte {
     private final Consumidos consumidos;
     private final Outbox outbox;
     private final AuditoriaRepositorio auditoria;
-    private final MoraDeCuotasVencidas mora;
+    private final DevolucionDeUnPago devolucion;
     private final Reloj reloj;
 
     public CU21CompensarAporte(
@@ -80,7 +79,7 @@ public class CU21CompensarAporte {
             Consumidos consumidos,
             Outbox outbox,
             AuditoriaRepositorio auditoria,
-            MoraDeCuotasVencidas mora,
+            DevolucionDeUnPago devolucion,
             Reloj reloj) {
         this.datos = datos;
         this.pagos = pagos;
@@ -88,7 +87,7 @@ public class CU21CompensarAporte {
         this.consumidos = consumidos;
         this.outbox = outbox;
         this.auditoria = auditoria;
-        this.mora = mora;
+        this.devolucion = devolucion;
         this.reloj = reloj;
     }
 
@@ -127,16 +126,9 @@ public class CU21CompensarAporte {
             }
 
             var monto = pago.get().monto();
-            var saldoDespues = new SaldoDeLaObligacion.Estado(
-                    obligacion.saldo().esperado(),
-                    obligacion.saldo().pagado().menos(monto),
-                    obligacion.saldo().condonado(),
-                    obligacion.saldo().cubiertoPorGarantia());
-            String estadoSinMora = SaldoDeLaObligacion.estadoSinMora(saldoDespues);
-            obligaciones.revertirPago(dsl, obligacion.id(), monto, estadoSinMora);
-            // R19-07 · vencida la gracia, la cuota queda EN_MORA por el unico punto que avisa (una vez por cuota).
-            String estadoNuevo = mora.alMoverElSaldo(
-                    dsl, obligacion.id(), estadoSinMora, MoraDeCuotasVencidas.POR_COMPENSACION, e.correlationId());
+            // R19-07 · vencida la gracia, queda EN_MORA por el unico punto que avisa (una vez por cuota).
+            String estadoNuevo =
+                    devolucion.quitar(dsl, obligacion, monto, MoraDeCuotasVencidas.POR_COMPENSACION, e.correlationId());
 
             // Rastro append-only de una correccion automatica sobre dinero (regla 90.2.7): sin actor persona.
             auditoria.registrar(
