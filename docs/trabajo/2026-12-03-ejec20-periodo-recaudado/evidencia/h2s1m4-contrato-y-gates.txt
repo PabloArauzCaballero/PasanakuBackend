@@ -1,0 +1,14 @@
+$ python3 scripts/verificar_criterios.py
+pendientes de implementar (5): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero)
+Sin divergencias entre la boveda y el codigo.
+exit=0
+
+$ python3 scripts/verificar_seguridad.py
+TODO OK · 11 aviso(s)
+exit=0
+
+$ ./gradlew -q :servicios:entregas:integrationTest --tests '*CU28Rev20*' --tests '*CU28RecaudoVigente*' :servicios:entregas:contractTest :servicios:entregas:webTest
+exit=0
+integrationTest tests=8 failures=0 errors=0 skipped=0
+contractTest tests=4 failures=0 errors=0 skipped=0
+webTest tests=102 failures=0 errors=0 skipped=0

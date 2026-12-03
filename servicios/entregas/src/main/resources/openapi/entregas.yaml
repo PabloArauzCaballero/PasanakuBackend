@@ -60,6 +60,10 @@
 #               (R-DES-01; antes salia 409 «R-DES-01», fuera del contrato) (2.3.0)
 #   AP-CU28-22  PAGO_SIN_CONCILIAR    · 409: una orden anterior de la entrega (CANCELADA o RECHAZADA) tiene un pago
 #               informado por el proveedor con su incidencia abierta: no se emite otra hasta conciliarlo (R10-43, 2.11.0)
+#   AP-CU28-23  PERIODO_NO_RECAUDADO  · 422: aportes informa HOY un faltante del periodo mayor que el pendiente del
+#               fondeo (reversa, reembolso o compensacion despues del fondeo); no se emite (R20-01, 2.12.0)
+#   AP-CU28-24  RECAUDO_NO_CONFIRMADO · 422: aportes no respondio o respondio otro periodo; denegar por omision,
+#               reintentar con la misma clave (R20-01, 2.12.0)
 #   AP-CU28-10  STEP_UP_REQUERIDO     · emitir sin evidenciaMfa (obligatoria desde el fin de la convivencia, 2.3.0)
 #   AP-CU28-11  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, de otro proposito ya usada, o de otro acto, entrega o monto (2.3.0; atada en 2.5.0, R10-03)
 #   AP-CU28-12  CUENTA_NO_ES_DEL_BENEFICIARIO · la cuenta destino no es del beneficiario de la entrega (R10-01, 2.5.0)
@@ -95,7 +99,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 2.11.0
+  version: 2.12.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -233,6 +237,11 @@ info:
     CRITICA (se contradice); nada se mueve. `emitirOrdenDesembolso`: 409 AP-CU28-22 mientras una orden anterior
     CANCELADA o RECHAZADA de la entrega tenga un pago informado con su incidencia abierta (R10-43). Al acreditar, la
     incidencia de cuenta («recupero») de esa orden queda RESUELTA (R10-42).
+    (16) 2.12.0 · REV-20 R20-01 (EJEC-20b). COMPATIBLE (solo se agregan dos codigos de 422 a `emitirOrdenDesembolso`;
+    ningun campo cambia). Justo antes de emitir, fuera de toda transaccion, entregas relee el recaudo del periodo a su
+    dueño (`GET /aportes/periodos/{id}/recaudo`, regla 98.4.2): con faltante mayor que el pendiente del fondeo responde
+    422 AP-CU28-23 (detalle `faltante`, `moneda`); sin respuesta de aportes, 422 AP-CU28-24. El reintento con la misma
+    clave devuelve la orden existente sin volver a preguntar.
 
 servers:
   - url: /api/v1
@@ -727,6 +736,7 @@ paths:
           # AP-CU28-01 no autorizada · AP-CU28-02 cuenta sin verificar o en enfriamiento · AP-CU28-04 saldo no retenido
           # AP-CU28-08 retenida por medida · AP-CU22-04 quien autorizo no emite
           # AP-CU28-10 sin evidenciaMfa (fin de la convivencia) · AP-CU28-11 evidenciaMfa invalida o ya usada
+          # AP-CU28-23 el periodo ya no esta recaudado segun aportes · AP-CU28-24 aportes no confirmo el recaudo (2.12.0)
         '403':
           description: Sin ENTREGA_EJECUTAR, o AP-CU28-14 SOLO_OPERADOR (la sesion no es de operador, H9)
           content:
