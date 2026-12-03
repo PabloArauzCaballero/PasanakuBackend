@@ -145,9 +145,45 @@ class CU14ReversaConReembolsoSolicitadoTest extends BaseDeReversaDeAporte {
                 r.transaccionOriginalId());
 
         assertThat(filasNoAplicadas(r.transaccionOriginalId())).isEqualTo(1);
-        assertThat(fila.get(0, String.class))
-                .doesNotContain("437")
-                .doesNotContain(c.usuario().toString());
+        // Los ids de la fila son UUID aleatorios: el importe se busca fuera de ellos (si no, un UUID con "437" la tumba
+        // al azar); el id de la persona, en el texto crudo.
+        assertThat(sinIdsAleatorios(fila.get(0, String.class))).doesNotContain("437");
+        assertThat(fila.get(0, String.class)).doesNotContain(c.usuario().toString());
+    }
+
+    /** La fila tal como la escribe CU14RevertirAporte, con ids FIJOS que traen los digitos de los importes. */
+    private static final String FILA_CON_IDS_QUE_TRAEN_LOS_DIGITOS =
+            "{\"resultado\": \"SIN_PAGO_QUE_COINCIDA\", \"obligacionId\": \"6f1c4370-2b8e-4d0a-9c3e-7a5b40012e9f\","
+                    + " \"pagoId\": null, \"eventoId\": \"a4370000-4000-4000-8400-000000000437\","
+                    + " \"requiereRevision\": true}";
+
+    @Test
+    @DisplayName("causa del flaky · un UUID con los digitos del importe tumbaba el doesNotContain crudo; la asercion"
+            + " nueva lo tolera y sigue fallando si el importe aparece en la fila")
+    void laAsercionDistingueUnIdDeUnImporte() {
+        String fila = FILA_CON_IDS_QUE_TRAEN_LOS_DIGITOS;
+
+        // La version vieja: falla sin que haya importe en la fila (falso positivo, el rojo al azar del CI).
+        assertThatThrownBy(() -> assertThat(fila).doesNotContain("437")).isInstanceOf(AssertionError.class);
+        assertThatThrownBy(() -> assertThat(fila).doesNotContain("400")).isInstanceOf(AssertionError.class);
+
+        // La nueva: sin importe, verde.
+        assertThat(sinIdsAleatorios(fila)).doesNotContain("437").doesNotContain("400");
+
+        // La nueva SI falla si el importe se filtra, en cualquier forma y campo que no sea un id.
+        for (String filtrado : List.of(
+                fila.replace("}", ", \"monto\": 437.00}"),
+                fila.replace("}", ", \"monto\": 437}"),
+                fila.replace("}", ", \"monto\": \"437.00\"}"),
+                fila.replace("}", ", \"centavos\": 43700}"),
+                fila.replace("true}", "\"Bs 437.00\"}"))) {
+            assertThatThrownBy(() -> assertThat(sinIdsAleatorios(filtrado)).doesNotContain("437"))
+                    .as(filtrado)
+                    .isInstanceOf(AssertionError.class);
+        }
+        assertThatThrownBy(() -> assertThat(sinIdsAleatorios(fila.replace("}", ", \"monto\": 400.00}")))
+                        .doesNotContain("400"))
+                .isInstanceOf(AssertionError.class);
     }
 
     private bo.aportaya.aportes.aplicacion.CU19ReembolsarPago.SalidaSolicitud solicitar(Caso c, String monto) {
