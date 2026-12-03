@@ -1,0 +1,107 @@
+# H4.S1.M2 — evidencia (lote C). 2026-12-03T02:08:07Z sobre db27ade00
+
+## Co-cambio entre servicios (criterio 98.7 'siempre cambian juntos')
+Jaccard = commits que tocan ambos / commits que tocan alguno. Solo archivos de servicios/*/src/main/. Desde el primer commit: 2026-09-23
+
+$ git log --no-merges --name-only --format='@@%h' -- servicios | <co-cambio sin excluir barridos>
+commits contados: 372 · excluidos por tocar >= 99 servicios (barridos): 0
+commits por servicio: {'identidad': 139, 'grupos': 72, 'auditoria': 71, 'nucleo-financiero': 58, 'aportes': 42, 'entregas': 42, 'cumplimiento': 22, 'garantia': 21, 'tarifas': 15, 'notificaciones': 15, 'erp': 14, 'organizador': 10, 'inversiones': 9, 'transparencia': 9, 'publicidad': 7}
+  erp+publicidad: juntos=6 jaccard=0.40 (a=14 b=7)
+  organizador+publicidad: juntos=4 jaccard=0.31 (a=10 b=7)
+  garantia+inversiones: juntos=7 jaccard=0.30 (a=21 b=9)
+  inversiones+organizador: juntos=4 jaccard=0.27 (a=9 b=10)
+  aportes+nucleo-financiero: juntos=21 jaccard=0.27 (a=42 b=58)
+  entregas+nucleo-financiero: juntos=20 jaccard=0.25 (a=42 b=58)
+  garantia+organizador: juntos=6 jaccard=0.24 (a=21 b=10)
+  aportes+entregas: juntos=16 jaccard=0.24 (a=42 b=42)
+  entregas+garantia: juntos=11 jaccard=0.21 (a=42 b=21)
+  notificaciones+tarifas: juntos=5 jaccard=0.20 (a=15 b=15)
+  erp+organizador: juntos=4 jaccard=0.20 (a=14 b=10)
+  aportes+garantia: juntos=9 jaccard=0.17 (a=42 b=21)
+
+$ git log --no-merges --name-only --format='@@%h' -- servicios | <co-cambio excluyendo commits que tocan >=4 servicios>
+commits contados: 356 · excluidos por tocar >= 4 servicios (barridos): 16
+commits por servicio: {'identidad': 129, 'auditoria': 66, 'grupos': 59, 'nucleo-financiero': 45, 'entregas': 28, 'aportes': 27, 'cumplimiento': 18, 'tarifas': 11, 'garantia': 11, 'notificaciones': 10, 'erp': 9, 'transparencia': 7, 'organizador': 4, 'publicidad': 3, 'inversiones': 2}
+  erp+publicidad: juntos=2 jaccard=0.20 (a=9 b=3)
+  aportes+nucleo-financiero: juntos=8 jaccard=0.12 (a=27 b=45)
+  entregas+nucleo-financiero: juntos=8 jaccard=0.12 (a=28 b=45)
+  notificaciones+tarifas: juntos=2 jaccard=0.11 (a=10 b=11)
+  aportes+entregas: juntos=3 jaccard=0.06 (a=27 b=28)
+  aportes+auditoria: juntos=5 jaccard=0.06 (a=27 b=66)
+  cumplimiento+inversiones: juntos=1 jaccard=0.05 (a=18 b=2)
+  garantia+notificaciones: juntos=1 jaccard=0.05 (a=11 b=10)
+  cumplimiento+publicidad: juntos=1 jaccard=0.05 (a=18 b=3)
+  grupos+transparencia: juntos=3 jaccard=0.05 (a=59 b=7)
+  auditoria+identidad: juntos=8 jaccard=0.04 (a=66 b=129)
+  grupos+nucleo-financiero: juntos=4 jaccard=0.04 (a=59 b=45)
+
+## CU-02 implementado en dos servicios
+$ grep -rln 'class CU02' servicios/*/src/main/java
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU02ElevarDiligencia.java
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02GuardarFotoDelExpediente.java
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02RevisarExpediente.java
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02ActualizarFechaExpiracion.java
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02IniciarVerificacion.java
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02ConsultarEstadoDeVerificacion.java
+
+## Eventos de KYC/diligencia que hoy publica cumplimiento
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU02ElevarDiligencia.java:113:                                "cumplimiento.diligencia_observada",
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU02ElevarDiligencia.java:159:                            "cumplimiento.diligencia_elevada",
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU03DeclararPep.java:149:                            "cumplimiento.pep_declarado",
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU06RevisarConocimiento.java:164:                            "cumplimiento.kyc_revisado",
+
+## Puerto de impuestos (facturacion SIN) en tarifas
+8: * <p>Es un puerto y no una llamada directa por una razon concreta: **su caida no puede
+9: * detener la operacion**. Si emitir una factura dependiera de que el SIN responda, un
+12: * <p>El adaptador por omision es el simulador (contrato de implementacion §7). El real
+
+## Precedente: ADR-057 descarta un servicio nuevo por 98.7
+67:**O4. No se crea un servicio nuevo.** El agregado del comercio aliado es un **módulo nuevo dentro de
+100:- **No hay criterio de 98.7 que justifique un servicio nuevo** en un piloto de 3 a 5 comercios: el comercio
+
+## DoD H4.S1.M2 — cada candidato tiene veredicto y justificación 98.7 (o 'no conviene, porque…')
+$ python3 -I (chequeo por sección de inventario/propuesta.md)
+OK  C1 — KYC / debida diligencia → **servicio nuevo `kyc`** (PROPUESTO)  (98.7=True, veredicto=True)
+OK  C2 — Listas, AML/LFT y ROS → **mudar a `cumplimiento`** (sin servicio   (98.7=True, veredicto=True)
+OK  C3 — Sorteo u orden de cobro → **no conviene un servicio**  (98.7=True, veredicto=True)
+OK  C4 — Cobros, pagos QR y conciliación → **no conviene**  (98.7=True, veredicto=True)
+OK  C5 — Reputación y debido proceso → **no conviene un servicio**  (98.7=True, veredicto=True)
+OK  C6 — Disputas y reclamos → **no conviene**  (98.7=True, veredicto=True)
+FALTA C7 — Contabilidad → **no conviene separar más**  (98.7=False, veredicto=True)
+OK  C8 — Archivos → **no conviene**  (98.7=True, veredicto=True)
+OK  C9 — Facturación electrónica SIN (en `tarifas`) → **no conviene hoy**  (98.7=True, veredicto=True)
+OK  F — Veredicto inverso: fusiones  (98.7=True, veredicto=True)
+candidatos: 10 · servicios nuevos propuestos: ['C1 — KYC / debida diligencia → **servicio nuevo `kyc`** (PROPUESTO)']
+  C1 contiene 'Framework': True
+  C1 contiene 'Nivel ADR-037': True
+  C1 contiene 'Contrato OpenAPI': True
+  C1 contiene 'Eventos': True
+  C1 contiene 'Dependencias sincrónicas': True
+  C1 contiene 'expand': True
+  C1 contiene 'Kong': True
+  C1 contiene 'saga': True
+lista corta final presente: True
+exit=1
+
+## DoD H4.S1.M2 — re-corrida tras agregar la evaluación 98.7 de C7
+OK  C1 — KYC / debida diligencia → **servicio nuevo `kyc`** (PROPUESTO)  (98.7=True, veredicto=True)
+OK  C2 — Listas, AML/LFT y ROS → **mudar a `cumplimiento`** (sin servicio   (98.7=True, veredicto=True)
+OK  C3 — Sorteo u orden de cobro → **no conviene un servicio**  (98.7=True, veredicto=True)
+OK  C4 — Cobros, pagos QR y conciliación → **no conviene**  (98.7=True, veredicto=True)
+OK  C5 — Reputación y debido proceso → **no conviene un servicio**  (98.7=True, veredicto=True)
+OK  C6 — Disputas y reclamos → **no conviene**  (98.7=True, veredicto=True)
+OK  C7 — Contabilidad → **no conviene separar más**  (98.7=True, veredicto=True)
+OK  C8 — Archivos → **no conviene**  (98.7=True, veredicto=True)
+OK  C9 — Facturación electrónica SIN (en `tarifas`) → **no conviene hoy**  (98.7=True, veredicto=True)
+OK  F — Veredicto inverso: fusiones  (98.7=True, veredicto=True)
+candidatos: 10 · servicios nuevos propuestos: ['C1 — KYC / debida diligencia → **servicio nuevo `kyc`** (PROPUESTO)']
+  C1 contiene 'Framework': True
+  C1 contiene 'Nivel ADR-037': True
+  C1 contiene 'Contrato OpenAPI': True
+  C1 contiene 'Eventos': True
+  C1 contiene 'Dependencias sincrónicas': True
+  C1 contiene 'expand': True
+  C1 contiene 'Kong': True
+  C1 contiene 'saga': True
+lista corta final presente: True
+exit=0
