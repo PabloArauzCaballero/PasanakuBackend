@@ -88,6 +88,39 @@ testBarrido, check) verde; `sql/aplicar.sql` ×2 exit 0; `ci_pasos.sh` 15/15; `g
 | H1.S4.M4 | Merge limpio | sin conflictos contra nice-mayer | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` → exit 0 | HECHO (`evidencia/merge-tree.txt`) |
 | H1.S4.M5 | README de aportes + REPORTE | evento documentado | `grep -n cuota_en_mora servicios/aportes/README.md` | HECHO |
 
+## H2 — Correcciones de REV-19 (`origin/claude/mvp-rev19-p16`, INFORME FAIL: 1 Alta · 1 Media · 4 Baja)
+**CA:** Dado un grupo creado por `grupos` (gracia 3 días) con la cuota de un periodo impaga, cuando pasa el día siguiente a su
+fin de gracia, entonces la cuota pasa a `EN_MORA` ese día —sin depender de que se abra otro periodo, también la del último—,
+una sola vez, con rastro y `aportes.cuota_en_mora`; y ese hecho abre en `garantia` el expediente de CU-25 con origen
+`AUTOMATICO_VENCIMIENTO` y su plazo de descargo, una sola vez por cuota, sin sanción automática.
+**DoD:** dirigidos rojos antes / verdes después (salida pegada); regresión `aportes` y `garantia` `--rerun-tasks` 0 fallos;
+`testBarrido`; `sql/aplicar.sql` ×2; `ci_pasos.sh` 15/15; `git merge-tree` limpio contra nice-mayer.
+**Estado:** EN CURSO
+
+Decisiones de esta etapa (registradas):
+- **R19-01**: el disparador real es el **vencimiento de la gracia**: trabajo diario (ShedLock, como recargos) que llama a la
+  misma transición para TODAS las cuotas `APORTE_PERIODICO` con `fecha_fin_gracia < hoy`. Se conserva el gancho de la
+  apertura (inocuo: la precondición en la escritura deja una sola transición). Esto vuelve irrelevante R19-06: el endpoint
+  operativo genera cuotas de N y el trabajo diario pasa a mora lo vencido sin importar por qué camino nació.
+- **A1 se retira como DECISION_REQUIRED** (R19-02): CU-25 ya define al sistema como detector y P-16 pide «sigue el debido
+  proceso». El expediente se abre solo, `NOTIFICADO` con su plazo (el único estado de apertura que CU-25 implementa);
+  ninguna sanción, cobertura ni reputación se ejecuta sin el resto del proceso (91.4).
+- **A3 se cierra**: ya no queda cuota vencida sin pasar a mora.
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Rojo R19-01: adoptar `CU21R19RevisionP16Test` y reescribir la caracterización como criterio (vencimiento diario con calendario real, último periodo) | Con el trabajo diario sin implementar, la cuota sigue `PENDIENTE` → FAIL | `./gradlew :servicios:aportes:integrationTest --tests '*CU21R19*'` → FAILED `was "PENDIENTE"` (`evidencia/h2-m1-rojo.txt`) | HECHO (3 de 5 FAILED `expected: 1 but was: 0`; las 2 PASS de la revisora siguen verdes) |
+| H2.S1.M2 | Verde R19-01 + R19-03: `MoraPorVencimiento` (UPDATE global con precondición, `FOR NO KEY UPDATE`) + trabajo diario `MoraPorVencimientoDiaria` | Los dirigidos R19 y P16 pasan | `./gradlew :servicios:aportes:integrationTest --tests '*CU21R19*' --tests '*P16*'` → BUILD SUCCESSFUL (`evidencia/h2-m2-verde.txt`) | TODO |
+| H2.S1.M3 | Criterios gherkin nuevos en CU-21 y fila del evento corregida | `verificar_criterios.py --servicio aportes` sin faltantes | `python3 scripts/verificar_criterios.py --servicio aportes` → exit 0 | TODO |
+| H2.S2.M1 | R19-05: pacto `aportes-garantia-cuota-en-mora.json` + prueba del productor | El productor emite al menos los campos del pacto | `./gradlew :servicios:aportes:integrationTest --tests '*Pacto*Mora*'` → PASS | TODO |
+| H2.S2.M2 | Rojo R19-02: prueba de `garantia` que procesa `cuota_en_mora` y espera expediente | Sin consumidor → FAIL | `./gradlew :servicios:garantia:integrationTest --tests '*CuotaEnMora*'` → FAILED (`evidencia/h2-r1902-rojo.txt`) | TODO |
+| H2.S2.M3 | Verde R19-02: consumidor + caso de uso en `garantia` que abre el expediente CU-25 (origen `AUTOMATICO_VENCIMIENTO`), idempotente (evento y obligación), tres niveles (correcto, límite: duplicado/otro event_id, inválido: payload sin campos / titular no resuelto) | Dirigidos verdes | `./gradlew :servicios:garantia:integrationTest --tests '*CuotaEnMora*'` → PASS (`evidencia/h2-r1902-verde.txt`) | TODO |
+| H2.S3.M1 | Regresión `aportes` `--rerun-tasks` | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:aportes:{test,integrationTest,webTest,testBarrido,check}` | TODO |
+| H2.S3.M2 | Regresión `garantia` `--rerun-tasks` | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:garantia:{test,integrationTest,check}` (+ tareas que existan) | TODO |
+| H2.S3.M3 | Esquema ×2 | exit 0 ×2 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | TODO |
+| H2.S3.M4 | `ci_pasos.sh` | 15/15 | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | TODO |
+| H2.S3.M5 | Merge limpio | exit 0 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

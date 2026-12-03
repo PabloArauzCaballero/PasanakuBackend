@@ -90,4 +90,9 @@ public class MoraDeCuotasVencidas {
         }
         return pasadas;
     }
+
+    /** R19-01 · ESQUELETO del rojo (H2.S1.M1): todavia no pasa nada a mora por vencimiento. */
+    public List<PasadaAMora> alVencer(DSLContext dsl, UUID correlationId) {
+        return List.of();
+    }
 }
