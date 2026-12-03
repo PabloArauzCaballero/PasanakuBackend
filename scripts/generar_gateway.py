@@ -76,6 +76,12 @@ SIMULADOR_SERVICIO = "aportes"
 SIMULADOR_PREFIJO = "/qr/simulador"
 PRIORIDAD_SIMULADOR = 150
 PRIORIDAD_BLOQUEO = 400
+# Produccion: un path con separador codificado (`%2F`, `%5C`), `;` o `%3B` no llega a ningun servicio
+# (H3.S2.M6, ronda 6). Kong no los decodifica ni resuelve `..;` o `..%2F`, asi que un bloqueo anclado a un
+# camino no los ve (REV-B5: `/qr/x%2F..%2Fsimulador` llegaba a aportes). Spring los rechaza igual
+# (StrictHttpFirewall): ninguna peticion legitima los usa. Gana a todo, incluido el bloqueo del simulador.
+PRIORIDAD_SEPARADORES = 410
+SEPARADORES_CODIFICADOS = ("%2f", "%5c", ";", "%3b")
 
 # ADR-050 + CA de H3.S2.M2: el request 11 en el mismo segundo recibe 429. Ventana fija
 # de 1 s. Redis compartido: cuenta igual en todas las replicas de Kong.
@@ -288,6 +294,31 @@ def _regex_doble_codificacion(prefijo: str) -> str:
     return f"~/(?i){PREFIJO_PUBLICO.lstrip('/')}(?<camino>(?:/|%2f)+{primero}(?:/|%2f)+[^/]*%25.*)$"
 
 
+def _termina_404() -> list[dict]:
+    """Plugins de una route que corta con 404 sin reenviar.
+
+    El `request-transformer` de la route (vacio, no toca nada) REEMPLAZA al global para esta route: el global
+    reescribe el URI a `camino` y, si el path trae `%2f` justo despues de `/api/v1`, `camino` no empieza con
+    `/` y Kong responde 500 «path must start with /» antes de llegar a `request-termination` (REV-B5)."""
+    return [
+        {"name": "request-transformer", "config": {}},
+        {
+            "name": "request-termination",
+            "config": {"status_code": 404, "content_type": "application/json", "body": '{"message":"no Route matched with those values"}'},
+        },
+    ]
+
+
+def _bloqueo_de_separadores() -> dict:
+    alternativas = "|".join(re.escape(x) for x in SEPARADORES_CODIFICADOS)
+    return {
+        "name": "gateway--separadores-codificados-fuera-de-produccion",
+        "paths": [f"~/(?i){PREFIJO_PUBLICO.lstrip('/')}(?<camino>.*(?:{alternativas}).*)$"],
+        "regex_priority": PRIORIDAD_SEPARADORES,
+        "plugins": _termina_404(),
+    }
+
+
 def _bloqueo_del_simulador() -> dict:
     """Produccion: `/api/v1/qr/simulador/**` (y sus variantes de mayusculas y codificacion) no llega a
     ningun servicio (H3.S2.M6). Es la UNICA aparicion del texto `/qr/simulador` en kong.desplegado.yml:
@@ -296,10 +327,7 @@ def _bloqueo_del_simulador() -> dict:
         "name": "gateway--simulador-fuera-de-produccion",
         "paths": [_regex_bloqueo(SIMULADOR_PREFIJO), _regex_doble_codificacion(SIMULADOR_PREFIJO)],
         "regex_priority": PRIORIDAD_BLOQUEO,
-        "plugins": [{
-            "name": "request-termination",
-            "config": {"status_code": 404, "content_type": "application/json", "body": '{"message":"no Route matched with those values"}'},
-        }],
+        "plugins": _termina_404(),
     }
 
 
@@ -380,7 +408,7 @@ def configuracion(entorno: str) -> dict:
         "_transform": True,
         "services": services,
         "upstreams": upstreams,
-        "routes": [*([] if entorno in ENTORNOS_CON_SIMULADOR else [_bloqueo_del_simulador()]), {
+        "routes": [*([] if entorno in ENTORNOS_CON_SIMULADOR else [_bloqueo_de_separadores(), _bloqueo_del_simulador()]), {
             # ADR-060 §10: la sonda de conectividad de las apps. No toca ningun servicio.
             "name": "gateway--version",
             # Con `camino` como toda route: el request-transformer global corre antes que

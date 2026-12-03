@@ -1489,12 +1489,26 @@ upstreams:
   - target: transparencia:8080
     weight: 100
 routes:
+- name: gateway--separadores-codificados-fuera-de-produccion
+  paths:
+  - ~/(?i)api/v1(?<camino>.*(?:%2f|%5c|;|%3b).*)$
+  regex_priority: 410
+  plugins:
+  - name: request-transformer
+    config: {}
+  - name: request-termination
+    config:
+      status_code: 404
+      content_type: application/json
+      body: '{"message":"no Route matched with those values"}'
 - name: gateway--simulador-fuera-de-produccion
   paths:
   - ~/(?i)api/v1(?<camino>(?:/|%2f)+qr(?:/|%2f)+simulador(?:[^a-z0-9_-].*)?)$
   - ~/(?i)api/v1(?<camino>(?:/|%2f)+qr(?:/|%2f)+[^/]*%25.*)$
   regex_priority: 400
   plugins:
+  - name: request-transformer
+    config: {}
   - name: request-termination
     config:
       status_code: 404

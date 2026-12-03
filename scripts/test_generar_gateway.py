@@ -12,6 +12,7 @@ Kong de verdad (evidencia H3.S2.* y H3.S3.*).
 
 import pathlib
 import re
+import shlex
 import sys
 import unittest
 
@@ -49,9 +50,72 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 _FUENTES_DE_DESPLIEGUE = ("despliegue", "scripts", ".github/workflows", "docker-compose.coolify.yml", "docker-compose.yml")
 
 
+def _etiqueta(imagen):
+    """`aportaya/kong:<x>` -> `<x>`; cualquier otra cosa (una variable, sin -t) se trata como produccion."""
+    if not imagen:
+        return "?"
+    return imagen.split("aportaya/kong:", 1)[1] if "aportaya/kong:" in imagen else imagen
+
+
+def _docker_build(linea):
+    """(etiqueta, CONFIG o None) de una linea con `docker build`, con cualquier orden y forma de las opciones
+    (`--build-arg CONFIG=x`, `--build-arg=CONFIG=x`, `-t x`, `--tag x`, `--tag=x`, `-tx`)."""
+    try:
+        tokens = shlex.split(linea, comments=False, posix=True)
+    except ValueError:
+        tokens = [t.strip("\"'") for t in linea.split()]
+    config = etiqueta = None
+    i = 0
+    while i < len(tokens):
+        t, siguiente = tokens[i], tokens[i + 1] if i + 1 < len(tokens) else None
+        valor_arg = None
+        if t == "--build-arg" and siguiente is not None:
+            valor_arg, i = siguiente, i + 1
+        elif t.startswith("--build-arg="):
+            valor_arg = t.split("=", 1)[1]
+        elif t in ("-t", "--tag") and siguiente is not None:
+            etiqueta, i = siguiente, i + 1
+        elif t.startswith("--tag="):
+            etiqueta = t.split("=", 1)[1]
+        elif t.startswith("-t") and not t.startswith("--") and len(t) > 2:
+            etiqueta = t[2:]
+        if valor_arg is not None and valor_arg.startswith("CONFIG="):
+            config = valor_arg.split("=", 1)[1]
+        i += 1
+    return _etiqueta(etiqueta), config
+
+
+def _builds_de_compose(datos):
+    """(etiqueta, CONFIG o None) de cada `build:` cuyo contexto es la carpeta de Kong, en cualquier lugar del YAML y
+    con cualquier orden de claves; `args` como mapa o como lista `CONFIG=x`; `build: ../kong` abreviado."""
+    encontrados = []
+    if isinstance(datos, dict):
+        build = datos.get("build")
+        contexto = build if isinstance(build, str) else (build or {}).get("context") if isinstance(build, dict) else None
+        if isinstance(contexto, str) and contexto.rstrip("/").endswith("kong"):
+            args = build.get("args") if isinstance(build, dict) else None
+            config = None
+            if isinstance(args, dict):
+                config = args.get("CONFIG")
+            elif isinstance(args, list):
+                config = next((a.split("=", 1)[1] for a in args if isinstance(a, str) and a.startswith("CONFIG=")), None)
+            encontrados.append((_etiqueta(datos.get("image")), config))
+        for v in datos.values():
+            encontrados += _builds_de_compose(v)
+    elif isinstance(datos, list):
+        for v in datos:
+            encontrados += _builds_de_compose(v)
+    return encontrados
+
+
+_CONTEXTO_KONG = re.compile(r"^\s*(?:context|build):\s*['\"]?\S*kong/?['\"]?\s*$", re.M)
+
+
 def _construcciones_de_kong():
-    """(archivo, etiqueta, CONFIG o None) de cada `docker build` de despliegue/kong y cada `build:` de compose
-    que apunte a ../kong. Comentarios incluidos: son los comandos que la gente copia."""
+    """(archivo, etiqueta, CONFIG o None) de cada `docker build` de Kong y cada `build:` de compose con contexto en
+    la carpeta de Kong. Comentarios incluidos: son los comandos que la gente copia. Una `build:` de Kong que el YAML
+    no deja clasificar (archivo que no parsea, o mas apariciones en el texto que builds leidas) sale como
+    `SIN-CLASIFICAR` y hace fallar el test."""
     archivos = []
     for fuente in _FUENTES_DE_DESPLIEGUE:
         ruta = RAIZ / fuente
@@ -64,21 +128,21 @@ def _construcciones_de_kong():
         if archivo.name == "test_generar_gateway.py":
             continue
         texto = archivo.read_text(encoding="utf-8", errors="replace")
-        # Une las continuaciones de linea (`\` al final, con o sin `#` de comentario en la siguiente).
-        texto = re.sub(r"\\\n\s*#?\s*", " ", texto)
         origen = str(archivo.relative_to(RAIZ))
-        for linea in texto.splitlines():
-            if "docker build" in linea and "despliegue/kong" in linea:
-                etiqueta = re.search(r"-t\s+\S*aportaya/kong:(\S+)", linea)
-                config = re.search(r"--build-arg\s+CONFIG=(\S+)", linea)
-                builds.append((origen, etiqueta.group(1) if etiqueta else "?", config.group(1) if config else None))
-        if archivo.suffix in (".yml", ".yaml") and re.search(r"context:\s*\S*kong\s*$", texto, re.M):
-            for bloque in re.finditer(r"build:\s*\n\s*context:\s*\S*kong\s*\n(?:\s+args:\s*\n\s+CONFIG:\s*(\S+)\s*\n)?\s*image:\s*\S*aportaya/kong:(\S+)", texto):
-                builds.append((origen, bloque.group(2), bloque.group(1)))
-    # construir_produccion.sh construye con una variable: se lee aparte.
-    produccion = (RAIZ / "despliegue/kong/construir_produccion.sh").read_text(encoding="utf-8")
-    config = re.search(r"--build-arg CONFIG=(\S+) -t \"\$IMAGEN\"", produccion)
-    builds.append(("despliegue/kong/construir_produccion.sh", "<version>", config.group(1) if config else None))
+        de_kong = "despliegue/kong" in origen
+        # Une las continuaciones de linea (`\` al final, con o sin `#` de comentario en la siguiente).
+        for linea in re.sub(r"\\\n\s*#?\s*", " ", texto).splitlines():
+            if re.search(r"docker\s+(?:buildx\s+)?build\b", linea) and ("despliegue/kong" in linea or de_kong):
+                builds.append((origen, *_docker_build(linea[linea.index("docker"):])))
+        if archivo.suffix in (".yml", ".yaml"):
+            apariciones = len(_CONTEXTO_KONG.findall(texto))
+            try:
+                leidas = _builds_de_compose(gg.yaml.safe_load(texto))
+            except gg.yaml.YAMLError:
+                leidas = []
+            builds += [(origen, etiqueta, config) for etiqueta, config in leidas]
+            if apariciones > len(leidas):
+                builds.append((origen, "SIN-CLASIFICAR", f"{apariciones} apariciones, {len(leidas)} leidas"))
     return builds
 
 
@@ -274,7 +338,12 @@ class GenerarGatewayTest(unittest.TestCase):
                        f"/qr%2Fsimulador/pagos/{uuid}", f"/qr%2fsimulador/grupos/{uuid}/pagos",
                        f"/qr/simulador%2Fpagos%2F{uuid}", f"/qr/SIMULADOR%2fpagos/{uuid}", "/qr//simulador/x",
                        "/qr/simulador;x=1/pagos", "/qr/simulador.json", "/qr/simulador",
-                       f"/qr/%2573imulador/pagos/{uuid}", f"/qr/%2553IMULADOR/pagos/{uuid}"):
+                       f"/qr/%2573imulador/pagos/{uuid}", f"/qr/%2553IMULADOR/pagos/{uuid}",
+                       # REV-B5: `%2f` pegado a /api/v1 (daba 500) y recorrido de directorios que Kong no resuelve.
+                       f"%2Fqr%2Fsimulador/pagos/{uuid}", f"%2fqr/simulador/pagos/{uuid}",
+                       f"/qr/x/..;/simulador/pagos/{uuid}", f"/qr/x/%2e%2e;/simulador/pagos/{uuid}",
+                       f"/qr/x/..%3B/simulador/pagos/{uuid}", f"/qr/x/..%2Fsimulador/pagos/{uuid}",
+                       f"/qr/x%2F..%2Fsimulador/pagos/{uuid}", f"/qr/x%5C..%5Csimulador/pagos/{uuid}"):
             for url in (gg.PREFIJO_PUBLICO + camino, gg.PREFIJO_PUBLICO.upper() + camino):
                 servicio, r = self._ganadora(self.desplegado, url)
                 self.assertIsNone(servicio, (url, r["name"]))
@@ -283,6 +352,25 @@ class GenerarGatewayTest(unittest.TestCase):
         for camino in ("/qr/ordenes", "/qr/simuladores", f"/qr/ordenes/{uuid}"):
             servicio, _ = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + camino)
             self.assertEqual(servicio, "aportes", camino)
+
+    def test_las_routes_que_cortan_en_produccion_no_pasan_por_la_reescritura_global(self):
+        # REV-B5: el request-transformer global reescribe el URI a `camino` antes que request-termination; con
+        # `%2f` pegado a /api/v1, `camino` no empieza con `/` y Kong da 500. Cada route que corta lleva el suyo,
+        # vacio, que reemplaza al global para esa route.
+        cortan = [r for r in self.desplegado["routes"] if _plugins(r).get("request-termination", {}).get("status_code") == 404]
+        self.assertEqual({r["name"] for r in cortan},
+                         {"gateway--simulador-fuera-de-produccion", "gateway--separadores-codificados-fuera-de-produccion"})
+        for r in cortan:
+            self.assertIn("request-transformer", _plugins(r), r["name"])
+            self.assertEqual(_plugins(r)["request-transformer"], {}, r["name"])
+        # Y el corte de separadores alcanza a cualquier servicio, no solo al simulador; lo legitimo sigue pasando.
+        for camino in ("/grupos/x%2F..%2Fadmin", "/billetera;x/retiros", "/cuenta%5Cx", "/entregas/a%3Bb"):
+            servicio, r = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + camino)
+            self.assertIsNone(servicio, camino)
+            self.assertEqual(r["name"], "gateway--separadores-codificados-fuera-de-produccion", camino)
+        for camino in ("/grupos/00000000-0000-4000-8000-000000000000/detalle", "/billetera/retiros", "/qr/ordenes"):
+            servicio, _ = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + camino)
+            self.assertIsNotNone(servicio, camino)
 
     def test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador(self):
         # H3.S2.M6, ronda 5: falla CERRADO. (1) El default del Dockerfile es el artefacto de produccion.
@@ -302,6 +390,7 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertGreaterEqual(len(builds), 4, builds)
         etiquetas = set()
         for origen, etiqueta, config in builds:
+            self.assertNotEqual(etiqueta, "SIN-CLASIFICAR", (origen, config))
             etiquetas.add(etiqueta)
             if etiqueta in permitida:
                 self.assertEqual(config, permitida[etiqueta], (origen, etiqueta, "TEST/local: CONFIG explicita"))
