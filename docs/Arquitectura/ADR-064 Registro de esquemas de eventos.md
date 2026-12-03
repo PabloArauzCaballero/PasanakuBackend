@@ -44,11 +44,16 @@ fecha: 2026-12-03
 5. **Fuente de verdad**: el código. `scripts/registrar_esquemas.py extraer` arma un esquema por cada tipo cuyo payload
    es un `Map.of(...)` literal: claves = `properties` y `required` (`Map.of` no admite nulos: la clave siempre está);
    tipo solo si el código lo dice sin ambigüedad (`toString()`, `name()`, `String.valueOf`, literal); el resto queda
-   sin restricción de tipo; `additionalProperties: false`. Los comentarios `//` y `/* */` dentro de la llamada se
-   ignoran. `extraer --verificar` falla ante deriva código ↔ esquemas **y** ante cualquier descarte mudo: cada sitio
-   `new EventoDominio(` termina en un esquema o en un hallazgo con su cita (hoy 237 sitios = 197 con esquema + 40 en
-   hallazgo). Lo que no tiene payload estable **no** se registra: 36 hallazgos = 15 tipos nombrados (carga en variable o
-   método) + 21 sitios con tipo no literal, cuyos tipos no se enumeran (`evidencia/H5.S1.M2-sin-payload-estable.txt`).
+   sin restricción de tipo; `additionalProperties: false`. Los comentarios `//` y `/* */` se blanquean antes de leer.
+   El **tipo** de cada sitio se rastrea hasta sus literales (literal, constante, ternario, `switch`, variable local,
+   parámetro de un método emisor, enum): los **237** sitios `new EventoDominio(` de `servicios/*/src/main` se resuelven
+   a **274 tipos**, con **0 descartes**; un sitio que no se pudiera resolver sale como `DESCARTE <archivo:línea>` y
+   `extraer --verificar` falla (igual que ante deriva código ↔ esquemas). Un tipo emitido desde varios sitios —incluidos
+   los de tipo calculado— con claves distintas, o con carga no literal en algún sitio, **no** se registra: hoy
+   **224 tipos con esquema + 50 tipos sin payload estable** = 274 (`evidencia/H5.S1.M2-sin-payload-estable.txt`).
+   Entre esos 50 están `inversiones.orden_rechazada` y `nucleo_financiero.retiro_rechazado`, que la primera corrida
+   registró con las claves de un solo sitio: el otro sitio (tipo calculado) emite claves distintas, así que el esquema
+   cerrado rechazaría eventos reales. Se retiraron.
 6. **Fuera del registro**: `aportaya.identidad.revocacion` (no pasa por el outbox, GU-15) y las `.DLT` (copian el
    mensaje original con cabeceras de error).
 
@@ -101,7 +106,7 @@ Karapace queda como reemplazo documentado.
   del primer registro en un entorno compartido.
 - Los productores **no** validan contra el registro al publicar: la protección existe solo si `extraer --verificar`
   y `registrar` corren en la CI (pedido PG-3 del lote G).
-- 36 hallazgos sin payload estable (15 tipos + 21 sitios con tipo no literal), 2 tópicos consumidos sin productor, `aportaya.identidad.revocacion` y las `.DLT`
+- 50 tipos sin payload estable, 2 tópicos consumidos sin productor, `aportaya.identidad.revocacion` y las `.DLT`
   quedan fuera del registro hasta que su emisión se vuelva literal.
 - Un registro caído no afecta el camino de usuario: ningún servicio lo consulta para publicar ni consumir.
 
@@ -111,7 +116,7 @@ Karapace queda como reemplazo documentado.
 docker compose -f despliegue/compose/base.yml --profile base --profile esquemas up -d --wait kafka schema-registry
 python3 scripts/registrar_esquemas.py extraer --verificar      # 0 con deriva
 python3 scripts/registrar_esquemas.py registrar --registry http://schema-registry:8081   # desde la red interna
-curl -s http://schema-registry:8081/subjects                    # 194 subjects
+curl -s http://schema-registry:8081/subjects                    # 224 subjects
 curl -s http://schema-registry:8081/config/<subject>            # {"compatibilityLevel":"BACKWARD"}
 ```
 
@@ -131,7 +136,8 @@ Evidencia literal, con los tres niveles del contrato: `docs/trabajo/2026-12-02-k
 
 ## Disparadores de revisión
 
-- Pablo no acepta la Confluent Community License → Karapace.
+- Confluent cambia la licencia o AportaYa pasa a ofrecer el registro como servicio a terceros («Excluded Purpose») →
+  Karapace (repetir los tres niveles contra él: sus mensajes de error no son los de Confluent).
 - Un servicio empieza a serializar con el serializador de Confluent (validación en el productor) → revisar subject
   strategy y el `version: "1"` fijo del envelope (`EnvelopeDeEvento.java:44`).
-- Los 36 hallazgos sin payload estable pasan a `Map.of` literal o a records → se registran solos en la próxima corrida.
+- Los 50 tipos sin payload estable pasan a `Map.of` literal o a records → se registran solos en la próxima corrida.
