@@ -1491,7 +1491,7 @@ upstreams:
 routes:
 - name: gateway--separadores-codificados-fuera-de-produccion
   paths:
-  - ~/(?i)api/v1(?<camino>.*(?:%2f|%5c|;|%3b).*)$
+  - ~/(?i)api/v1(?<camino>.*(?:%2f|%5c|\\|;|%3b).*)$
   regex_priority: 410
   plugins:
   - name: request-transformer

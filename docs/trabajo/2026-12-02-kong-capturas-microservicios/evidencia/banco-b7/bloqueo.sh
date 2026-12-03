@@ -18,7 +18,15 @@ variantes=(
   "/api/v1/qr/x/../simulador/pagos/$U"       "/api/v1/qr/simulador;x=1/pagos/$U"
   "/api/v1/qr/simulador.json"                "/api/v1/qr/%2573imulador/pagos/$U"
   "/api/v1/qr/%2553IMULADOR/pagos/$U"        "/api/v1/qr%252Fsimulador/pagos/$U"
+  "/api/v1%2Fqr%2Fsimulador/pagos/$U"        "/api/v1%2fqr%2fsimulador/pagos/$U"
+  "/api/v1%2fqr/simulador/pagos/$U"          "/API/V1%2FQR%2FSIMULADOR/pagos/$U"
+  "/api/v1/qr/x/..;/simulador/pagos/$U"      "/api/v1/qr/x/%2e%2e;/simulador/pagos/$U"
+  "/api/v1/qr/x/..%3B/simulador/pagos/$U"    "/api/v1/qr/x/..%2Fsimulador/pagos/$U"
+  "/api/v1/qr/x%2F..%2Fsimulador/pagos/$U"   "/api/v1/qr/x%5C..%5Csimulador/pagos/$U"
+  "/api/v1/qr/sim%75lador/pagos/$U"          "/api/v1/qr/simulado%72/pagos/$U"
+  "/api/v1/qr/%25%37%33imulador/pagos/$U"    "/api/v1/%2E%2E/api/v1/qr/simulador/pagos/$U"
   "/api/v1/qr/ordenes"                       "/api/v1/qr/simuladores"
+  "/api/v1/grupos/$U/detalle"                "/api/v1/grupos/x%2F..%2Fadmin"
 )
 for puerto in 8000 8001 8002; do
   echo "### :$puerto ($(case $puerto in 8000) echo kong.yml local;; 8001) echo kong.test.yml;; 8002) echo kong.desplegado.yml produccion;; esac))"

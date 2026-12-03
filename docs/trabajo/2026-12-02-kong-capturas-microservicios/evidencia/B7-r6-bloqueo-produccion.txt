@@ -1,0 +1,161 @@
+# B7 ronda 6 — H3.S2.M6 tras REV-B5: 500 -> 404, recorrido de directorios cortado en el borde — 2026-12-03T15:49:19Z — HEAD 3dda0b499 + cambios r6
+# Banco: banco-b7/banco.sh (kong:3.9.1 sha256:76c14b93e989; Redis 7 real). DOBLES declarados (regla 65): identidad (JWKS sintetico) y upstreams (banco-b7/eco.py). Token sintetico; no se pega.
+
+## 1. Default del Dockerfile = produccion
+$ docker build (sin --build-arg) + cmp con kong.desplegado.yml -> IGUALES (exit=0)
+$ kong config parse x3
+kong.yml: parse successful
+kong.test.yml: parse successful
+kong.desplegado.yml: parse successful
+
+## 2. Routes que cortan en produccion (generadas)
+1492:- name: gateway--separadores-codificados-fuera-de-produccion
+1494-  - ~/(?i)api/v1(?<camino>.*(?:%2f|%5c|\\|;|%3b).*)$
+1495-  regex_priority: 410
+1497-  - name: request-transformer
+1498-    config: {}
+1499-  - name: request-termination
+1501-      status_code: 404
+1504:- name: gateway--simulador-fuera-de-produccion
+1506-  - ~/(?i)api/v1(?<camino>(?:/|%2f)+qr(?:/|%2f)+simulador(?:[^a-z0-9_-].*)?)$
+1507-  - ~/(?i)api/v1(?<camino>(?:/|%2f)+qr(?:/|%2f)+[^/]*%25.*)$
+1508-  regex_priority: 400
+1510-  - name: request-transformer
+1511-    config: {}
+1512-  - name: request-termination
+1514-      status_code: 404
+1517-- name: gateway--version
+
+## 3. Variantes contra Kong REAL (curl --path-as-is, POST; sin=sin token, con=con token valido; 'upstream=' = llego al doble)
+### :8000 (kong.yml local)
+/api/v1/qr/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/simulador/pagos/00000000-0000-4000-8000-000000000000/aviso sin=401 con=200 upstream=aportes-2 path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000/aviso
+/api/v1/qr/simulador/grupos/00000000-0000-4000-8000-000000000000/pagos sin=401 con=200 upstream=aportes path=/qr/simulador/grupos/00000000-0000-4000-8000-000000000000/pagos
+/api/v1/qr/simulador                                       sin=401 con=200 upstream=aportes-2 path=/qr/simulador
+/api/v1/qr/SIMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/SIMULADOR/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/Simulador/pagos/00000000-0000-4000-8000-000000000000/aviso sin=401 con=200 upstream=aportes-2 path=/qr/Simulador/pagos/00000000-0000-4000-8000-000000000000/aviso
+/API/V1/QR/SIMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1/QR/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1/qr%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1/qr%2fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1/qr/simulador%2Fpagos%2F00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador%2Fpagos%2F00000000-0000-4000-8000-000000000000
+/api/v1/qr/SIMULADOR%2fpagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/SIMULADOR%2Fpagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/%73imulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/%53IMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/SIMULADOR/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/%71%72/%73%69%6d%75%6c%61%64%6f%72/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr//simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/./simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/x/../simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/simulador;x=1/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador;x=1/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/simulador.json                                  sin=401 con=200 upstream=aportes-2 path=/qr/simulador.json
+/api/v1/qr/%2573imulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/%2573imulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/%2553IMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/%2553IMULADOR/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr%252Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1%2Fqr%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1%2fqr%2fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1%2fqr/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/API/V1%2FQR%2FSIMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/x/%2e%2e;/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/sim%75lador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/simulado%72/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/%25%37%33imulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/%2573imulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/%2E%2E/api/v1/qr/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1/qr/ordenes                                         sin=401 con=200 upstream=aportes-2 path=/qr/ordenes
+/api/v1/qr/simuladores                                     sin=401 con=200 upstream=aportes path=/qr/simuladores
+/api/v1/grupos/00000000-0000-4000-8000-000000000000/detalle sin=401 con=200 upstream=eco path=/grupos/00000000-0000-4000-8000-000000000000/detalle
+/api/v1/grupos/x%2F..%2Fadmin                              sin=401 con=200 upstream=eco path=/grupos/x%2F..%2Fadmin
+### :8001 (kong.test.yml)
+/api/v1/qr/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/simulador/pagos/00000000-0000-4000-8000-000000000000/aviso sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000/aviso
+/api/v1/qr/simulador/grupos/00000000-0000-4000-8000-000000000000/pagos sin=401 con=200 upstream=aportes path=/qr/simulador/grupos/00000000-0000-4000-8000-000000000000/pagos
+/api/v1/qr/simulador                                       sin=401 con=200 upstream=aportes path=/qr/simulador
+/api/v1/qr/SIMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/SIMULADOR/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/Simulador/pagos/00000000-0000-4000-8000-000000000000/aviso sin=401 con=200 upstream=aportes path=/qr/Simulador/pagos/00000000-0000-4000-8000-000000000000/aviso
+/API/V1/QR/SIMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1/QR/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1/qr%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1/qr%2fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1/qr/simulador%2Fpagos%2F00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador%2Fpagos%2F00000000-0000-4000-8000-000000000000
+/api/v1/qr/SIMULADOR%2fpagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/SIMULADOR%2Fpagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/%73imulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/%53IMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/SIMULADOR/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/%71%72/%73%69%6d%75%6c%61%64%6f%72/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr//simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/./simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/x/../simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/simulador;x=1/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador;x=1/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/simulador.json                                  sin=401 con=200 upstream=aportes path=/qr/simulador.json
+/api/v1/qr/%2573imulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/%2573imulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/%2553IMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/%2553IMULADOR/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr%252Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1%2Fqr%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1%2fqr%2fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1%2fqr/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/API/V1%2FQR%2FSIMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/x/%2e%2e;/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/sim%75lador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/simulado%72/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/qr/%25%37%33imulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/%2573imulador/pagos/00000000-0000-4000-8000-000000000000
+/api/v1/%2E%2E/api/v1/qr/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1/qr/ordenes                                         sin=401 con=200 upstream=aportes path=/qr/ordenes
+/api/v1/qr/simuladores                                     sin=401 con=200 upstream=aportes path=/qr/simuladores
+/api/v1/grupos/00000000-0000-4000-8000-000000000000/detalle sin=401 con=200 upstream=eco path=/grupos/00000000-0000-4000-8000-000000000000/detalle
+/api/v1/grupos/x%2F..%2Fadmin                              sin=401 con=200 upstream=eco path=/grupos/x%2F..%2Fadmin
+### :8002 (kong.desplegado.yml produccion)
+/api/v1/qr/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/simulador/pagos/00000000-0000-4000-8000-000000000000/aviso sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/simulador/grupos/00000000-0000-4000-8000-000000000000/pagos sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/simulador                                       sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/SIMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/Simulador/pagos/00000000-0000-4000-8000-000000000000/aviso sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/API/V1/QR/SIMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/QR/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr%2fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/simulador%2Fpagos%2F00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/SIMULADOR%2fpagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/%73imulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/%53IMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/%71%72/%73%69%6d%75%6c%61%64%6f%72/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr//simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/./simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/x/../simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/simulador;x=1/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/simulador.json                                  sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/%2573imulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/%2553IMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr%252Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1%2Fqr%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1%2fqr%2fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1%2fqr/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/API/V1%2FQR%2FSIMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/x/%2e%2e;/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/sim%75lador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/simulado%72/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/qr/%25%37%33imulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+/api/v1/%2E%2E/api/v1/qr/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","reques
+/api/v1/qr/ordenes                                         sin=401 con=200 upstream=aportes path=/qr/ordenes
+/api/v1/qr/simuladores                                     sin=401 con=200 upstream=aportes path=/qr/simuladores
+/api/v1/grupos/00000000-0000-4000-8000-000000000000/detalle sin=401 con=200 upstream=eco path=/grupos/00000000-0000-4000-8000-000000000000/detalle
+/api/v1/grupos/x%2F..%2Fadmin                              sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+
+## 4. Resumen
+produccion (:8002): variantes del simulador/recorrido/separadores: 38 · 404 de Kong con y sin token: 38 · llegaron a un upstream: 0
+legitimas en produccion (/qr/ordenes, /qr/simuladores, /grupos/{id}/detalle): 3 de 3 -> 401 sin token / 200 con token
+5xx en los 3 artefactos (sin y con token): 0   (REV-B5: /api/v1%2fqr%2fsimulador daba 500 sin token en produccion)
+Hallazgo de esta corrida: %5C lo decodifica Kong a '\' ANTES de rutear (al upstream le llega %5C); la primera version del corte (solo %5c) lo dejaba pasar -> se agrego '\' a SEPARADORES_CODIFICADOS y se repitio todo.

@@ -81,7 +81,9 @@ PRIORIDAD_BLOQUEO = 400
 # camino no los ve (REV-B5: `/qr/x%2F..%2Fsimulador` llegaba a aportes). Spring los rechaza igual
 # (StrictHttpFirewall): ninguna peticion legitima los usa. Gana a todo, incluido el bloqueo del simulador.
 PRIORIDAD_SEPARADORES = 410
-SEPARADORES_CODIFICADOS = ("%2f", "%5c", ";", "%3b")
+# `\\`: Kong decodifica `%5C` (no es reservado en RFC 3986) antes de rutear; el router ve la barra invertida
+# literal aunque al upstream le llegue `%5C` (observado contra Kong 3.9.1 real, ronda 6).
+SEPARADORES_CODIFICADOS = ("%2f", "%5c", "\\", ";", "%3b")
 
 # ADR-050 + CA de H3.S2.M2: el request 11 en el mismo segundo recibe 429. Ventana fija
 # de 1 s. Redis compartido: cuenta igual en todas las replicas de Kong.
