@@ -14,8 +14,8 @@
 | H1.S1.M4 | Guard de CI `scripts/ci/sin_capturas.sh` + paso en `ci.yml` (job `detectar-cambios`) | HECHO (local; el run real de CI se verá en el PR) | 8 casos: exit 0 sin fixture · exit 1 con `evidencia/a.png` · exit 1 con nombre con espacio/mayúsculas/video · exit 0 allowlist · exit 0 existente modificada · exit 2 base inexistente | `evidencia/H1.S1.M4.txt` |
 | H1.S1.M5 | Goldens y assets intactos | HECHO | `git diff --cached --stat origin/dev -- '*goldens*' '*AppIcon*' '*mipmap*'` → vacío (y LaunchImage, web/icons, favicon, landing/assets, public, fuentes → vacío); 52/49/284/38 protegidos versionados | `evidencia/H1.S1.M5.txt` |
 | H1.S1.M6 | Reglas 40 (§3 y §7), 95.7.1 y skill `visual-proof` (§4.0, antipatrón, DoD) → artifact de CI o adjunto del PR | HECHO | `grep -rn png ...` → solo el ejemplo de Playwright con `dir` ignorado; `grep 'traces, capturas\|→ ruta del archivo'` exit 1. Reglas 10 y 20 fuera del lote: P-A3 | `evidencia/H1.S1.M6.txt` |
-| H1.S2.M1 | Paso `actions/upload-artifact` | EN CURSO | `gh api .../runs/<id>/artifacts` | `evidencia/H1.S2.M1.txt` |
-| H1.S2.M2 | Plantilla del REPORTE enlaza el artifact | TODO | `grep -n artifact .claude/rules/40-reporte-obligatorio.md` | `evidencia/H1.S2.M2.txt` |
+| H1.S2.M1 | Paso `actions/upload-artifact@v7` (v7.0.2 verificado en el repo oficial) `f6b` en `ci.yml/frontend`, `if: always()`, sube las capturas de los E2E del backoffice | A MEDIAS — anda: versión verificada, YAML válido, el PR activa el job `frontend`. No anda / falta: el DoD exige un run real con el artifact listado; se completa cuando corra el CI del PR. Dónde: esta rama, `.github/workflows/ci.yml` | `gh api repos/.../actions/runs/<id>/artifacts` → `backoffice-capturas-<sha>` | `evidencia/H1.S2.M1.txt` |
+| H1.S2.M2 | Plantilla del REPORTE enlaza el artifact | EN CURSO | `grep -n artifact .claude/rules/40-reporte-obligatorio.md` | `evidencia/H1.S2.M2.txt` |
 
 ## No cubierto
 
