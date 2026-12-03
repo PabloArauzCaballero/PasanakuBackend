@@ -1,0 +1,444 @@
+# REV-B5 — revisor independiente, ronda 5 del lote B (Kong) · rama claude/kong-b-gateway @ 137e34591 · 2026-12-03T15:37:04Z
+# Banco propio (docs/.../evidencia/banco-r5/): dockerd 29.9.3, kong:3.9.1 (mirror.gcr.io, sha256:76c14b93…) construido desde
+# despliegue/kong/Dockerfile: :8000 CONFIG=kong.yml, :8001 CONFIG=kong.test.yml, :8002 **SIN --build-arg** (r5/kong:sinargs).
+# REALES: Kong ×3, Redis 7, Postgres 16 (sql/aplicar.sql con psql ON_ERROR_STOP, exit 0), Kafka 3.8.1 (KRaft),
+#   grupos = bootJar de esta rama (./gradlew :servicios:grupos:bootJar -x test, exit 0) en eclipse-temurin:21-jre, readiness UP.
+# DOBLES declarados (regla 65): identidad (JWKS de clave RSA sintetica, no versionada), aportes/aportes-2 y el resto de upstreams (eco.py).
+# Tokens sinteticos (token.sh), no versionados. Sin PII ni secretos. Los UUID de los caminos son sinteticos.
+
+## 0. Ventana de quietud
+ultimo commit 137e34591 2026-12-03 15:12:41Z; sin commits nuevos a 15:24Z (fetch repetido) -> se empezo a verificar.
+
+## 1. Generador y deriva (item 2)
+$ python3 scripts/generar_gateway.py ; git status --porcelain ; git diff --exit-code ; python3 scripts/generar_gateway.py --verificar
+despliegue/kong/kong.yml — 15 servicios, 77 routes, 16 targets
+despliegue/kong/kong.test.yml — 15 servicios, 77 routes, 15 targets
+despliegue/kong/kong.desplegado.yml — 15 servicios, 73 routes, 15 targets
+postman/kong/humo-kong.postman_collection.json — humo de Kong
+gen=0
+diff=0
+verificar=0
+$ python3 scripts/test_generar_gateway.py -> Ran 23 tests ... OK
+
+## 2. H3.S2.M6 — imagen SIN argumentos
+$ docker build -f despliegue/kong/Dockerfile -t r5/kong:sinargs despliegue/kong   # SIN --build-arg
+sha256:09cdaccb92cfefb625a99d2489e2ab4ac02d7fc3be57370e06fbae8a4936977d
+exit=0
+cmp con kong.desplegado.yml: IGUAL
+cmp con kong.yml: DISTINTO
+2
+1490-    weight: 100
+1491-routes:
+1492:- name: gateway--simulador-fuera-de-produccion
+1493-  paths:
+1494:  - ~/(?i)api/v1(?<camino>(?:/|%2f)+qr(?:/|%2f)+simulador(?:[^a-z0-9_-].*)?)$
+1495-  - ~/(?i)api/v1(?<camino>(?:/|%2f)+qr(?:/|%2f)+[^/]*%25.*)$
+1496-  regex_priority: 400
+1497-  plugins:
+1498-  - name: request-termination
+1499-    config:
+1500-      status_code: 404
+1501-      content_type: application/json
+1502-      body: '{"message":"no Route matched with those values"}'
+1503-- name: gateway--version
+1504-  paths:
+1505-  - ~/api/v1(?<camino>/version)$
+1506-  methods:
+
+## 3. H3.S2.M6 — variantes PROPIAS del revisor (POST con token valido) contra Kong real; :8002 = imagen sin --build-arg
+### :8000
+/api/v1/qr/simulador/grupos/G/pagos 200 {"ECO": "aportes-2", "path": "/qr/simulador/grupos/G/pagos", "rid": ["2b813405-a1f1-4
+/api/v1/qr/SiMuLaDoR/grupos/G/pagos 200 {"ECO": "aportes", "path": "/qr/SiMuLaDoR/grupos/G/pagos", "rid": ["43ce5df0-967b-47b
+/api/v1/QR/simulador/grupos/G/pagos 404 {
+  "message":"no Route matched with those values",
+  "request_id":"9790930de0ce8932874b763e3edd634c"
+}
+/api/v1/qr/%53%49%4D%55%4C%41%44%4F%52/grupos/G/pagos 200 {"ECO": "aportes-2", "path": "/qr/SIMULADOR/grupos/G/pagos", "rid": ["46352b70-b0fa-4
+/api/v1/qr/sim%75lador/grupos/G/pagos 200 {"ECO": "aportes", "path": "/qr/simulador/grupos/G/pagos", "rid": ["21a998fc-998e-43d
+/api/v1/qr/simulado%72                                         200 {"ECO": "aportes-2", "path": "/qr/simulador", "rid": ["de9b43fd-5e3a-4bb9-8c31-b326817372e0"]}
+/api/v1/qr%2fsimulador/grupos/G/pagos 404 {
+  "message":"no Route matched with those values",
+  "request_id":"48f2db3460b6ec6a33e1b33f0d7a6d2a"
+}
+/api/v1/qr/%2e/simulador/grupos/G/pagos 200 {"ECO": "aportes", "path": "/qr/simulador/grupos/G/pagos", "rid": ["da1f7584-95e4-41d
+/api/v1/qr/%2E%2E/qr/simulador/grupos/G/pagos 200 {"ECO": "aportes-2", "path": "/qr/simulador/grupos/G/pagos", "rid": ["8175d586-f21a-4
+/api/v1/qr/x/%2e%2e/simulador/grupos/G/pagos 200 {"ECO": "aportes", "path": "/qr/simulador/grupos/G/pagos", "rid": ["43dbc102-8e1c-497
+/api/v1/qr/./%2e/simulador                                     200 {"ECO": "aportes-2", "path": "/qr/simulador", "rid": ["54babacc-1d66-4129-aef6-209bf196b288"]}
+/api/v1/qr/simulador%09/x                                      200 {"ECO": "aportes", "path": "/qr/simulador%09/x", "rid": ["e7af53cc-d214-4b37-82be-6bd4090560a5"]}
+/api/v1/qr/simulador%20                                        200 {"ECO": "aportes-2", "path": "/qr/simulador%20", "rid": ["10fe7986-1887-4dce-9e80-5e6fff4ecc91"]}
+/api/v1/qr/simulador%3B                                        200 {"ECO": "aportes", "path": "/qr/simulador%3B", "rid": ["798e40a3-687b-4bdc-960a-4e8b12a32c35"]}
+/api/v1/qr/%252e%252e/simulador                                200 {"ECO": "aportes-2", "path": "/qr/%252e%252e/simulador", "rid": ["f09832d1-ca4e-4b83-82ae-c792529994d4"]}
+/api/v1/qr/%25%37%33imulador                                   200 {"ECO": "aportes", "path": "/qr/%2573imulador", "rid": ["f3866d3f-934a-423a-9c60-1bf82725d5eb"]}
+/api/v1/qr/simulador/                                          200 {"ECO": "aportes-2", "path": "/qr/simulador/", "rid": ["b1c7091c-67dd-4a51-a6f4-f61e3f9205a3"]}
+/api/v1/qr/simulador                                           200 {"ECO": "aportes", "path": "/qr/simulador", "rid": ["1e212d25-17f6-49f2-b7c4-faa0aae53567"]}
+/API/V1/qr/simulador                                           404 {
+  "message":"no Route matched with those values",
+  "request_id":"d154bf3fb4d04d03efd26a0c8efce167"
+}
+/api/v1%2fqr%2fsimulador                                       404 {
+  "message":"no Route matched with those values",
+  "request_id":"4868044620b0bc1d614bc572c5faad31"
+}
+/api/v1/qr/x%2F..%2Fsimulador                                  200 {"ECO": "aportes-2", "path": "/qr/x%2F..%2Fsimulador", "rid": ["ddb1cf1a-21cb-492e-8252-3a4a0f001e9c"]}
+/api/v1/qr/x%5C..%5Csimulador                                  200 {"ECO": "aportes", "path": "/qr/x%5C..%5Csimulador", "rid": ["9bb0a7e9-5b79-42cf-9131-cd0977bb58d9"]}
+/api/v1/qr/x/..;/simulador                                     200 {"ECO": "aportes-2", "path": "/qr/x/..;/simulador", "rid": ["ffcb4b6e-7385-4528-ada5-79984a20100d"]}
+/api/v1/qr/x/%2e%2e;/simulador                                 200 {"ECO": "aportes", "path": "/qr/x/..;/simulador", "rid": ["5d3eb9fe-4d8b-46a1-947a-76dc557ce3ab"]}
+/api/v1/qr/x;/../simulador                                     200 {"ECO": "aportes-2", "path": "/qr/simulador", "rid": ["a44cdec5-6063-4d96-9549-75b8e8e25bc3"]}
+/api/v1/qr/x/..%3B/simulador                                   200 {"ECO": "aportes", "path": "/qr/x/..%3B/simulador", "rid": ["918fec15-2b5e-43b2-8fb5-04b71e2d5fda"]}
+/api/v1/qr/simulador%23x                                       200 {"ECO": "aportes-2", "path": "/qr/simulador%23x", "rid": ["f2cd96e2-ec65-45d2-8a5b-6059aabc7896"]}
+/api/v1/qr/x/..%2Fsimulador                                    200 {"ECO": "aportes", "path": "/qr/x/..%2Fsimulador", "rid": ["4f1660e0-3ef6-408e-8aea-af7fce590b43"]}
+/api/v1/qr/%u0073imulador                                      400 Bad request
+request_id: 92bd5408830ac02096c0b9529d03c209
+/api/v1/qr/ordenes                                             200 {"ECO": "aportes-2", "path": "/qr/ordenes", "rid": ["8e8a8a00-96ac-4d1b-a7fe-41261e555a96"]}
+/api/v1/qr/simuladores                                         200 {"ECO": "aportes", "path": "/qr/simuladores", "rid": ["0b6d62ff-9911-401f-82de-c74b2b15243d"]}
+### :8001
+/api/v1/qr/simulador/grupos/G/pagos 200 {"ECO": "aportes", "path": "/qr/simulador/grupos/G/pagos", "rid": ["27c5b6c9-a85f-430
+/api/v1/qr/SiMuLaDoR/grupos/G/pagos 200 {"ECO": "aportes", "path": "/qr/SiMuLaDoR/grupos/G/pagos", "rid": ["28b8bf6f-8ce3-478
+/api/v1/QR/simulador/grupos/G/pagos 404 {
+  "message":"no Route matched with those values",
+  "request_id":"d4cc9b441027cf78bdc8384ba440034a"
+}
+/api/v1/qr/%53%49%4D%55%4C%41%44%4F%52/grupos/G/pagos 200 {"ECO": "aportes", "path": "/qr/SIMULADOR/grupos/G/pagos", "rid": ["bee29742-6c98-4a3
+/api/v1/qr/sim%75lador/grupos/G/pagos 200 {"ECO": "aportes", "path": "/qr/simulador/grupos/G/pagos", "rid": ["97f7e13d-6027-445
+/api/v1/qr/simulado%72                                         200 {"ECO": "aportes", "path": "/qr/simulador", "rid": ["c590f503-a8bc-4dfd-ac15-8123476228cc"]}
+/api/v1/qr%2fsimulador/grupos/G/pagos 404 {
+  "message":"no Route matched with those values",
+  "request_id":"db314b073c542c277071d15428c63172"
+}
+/api/v1/qr/%2e/simulador/grupos/G/pagos 200 {"ECO": "aportes", "path": "/qr/simulador/grupos/G/pagos", "rid": ["deb586c5-0bb8-469
+/api/v1/qr/%2E%2E/qr/simulador/grupos/G/pagos 200 {"ECO": "aportes", "path": "/qr/simulador/grupos/G/pagos", "rid": ["2e9ad070-e033-412
+/api/v1/qr/x/%2e%2e/simulador/grupos/G/pagos 200 {"ECO": "aportes", "path": "/qr/simulador/grupos/G/pagos", "rid": ["ba1e7442-ac9e-4b9
+/api/v1/qr/./%2e/simulador                                     200 {"ECO": "aportes", "path": "/qr/simulador", "rid": ["bb94787f-6071-4d96-8038-f5fb26b1afd8"]}
+/api/v1/qr/simulador%09/x                                      200 {"ECO": "aportes", "path": "/qr/simulador%09/x", "rid": ["22d5fcd7-0e64-431e-9641-18305713f52a"]}
+/api/v1/qr/simulador%20                                        200 {"ECO": "aportes", "path": "/qr/simulador%20", "rid": ["81092e93-667e-4919-8fa4-52ac8415a3e8"]}
+/api/v1/qr/simulador%3B                                        200 {"ECO": "aportes", "path": "/qr/simulador%3B", "rid": ["1e468e0a-a392-4568-b35b-2bb0ba7fc36c"]}
+/api/v1/qr/%252e%252e/simulador                                200 {"ECO": "aportes", "path": "/qr/%252e%252e/simulador", "rid": ["f6238c3a-21d1-4c6b-b1e1-fd0b99bbf4eb"]}
+/api/v1/qr/%25%37%33imulador                                   200 {"ECO": "aportes", "path": "/qr/%2573imulador", "rid": ["a5821955-b513-4f15-8cd8-0aaef859f5d2"]}
+/api/v1/qr/simulador/                                          200 {"ECO": "aportes", "path": "/qr/simulador/", "rid": ["84d28766-2a88-448d-aee6-263b7e22340d"]}
+/api/v1/qr/simulador                                           200 {"ECO": "aportes", "path": "/qr/simulador", "rid": ["5967c0f7-fbf8-4fdc-bf82-e28fadedb48d"]}
+/API/V1/qr/simulador                                           404 {
+  "message":"no Route matched with those values",
+  "request_id":"7ff7fe31baf9e80506996e396750c70d"
+}
+/api/v1%2fqr%2fsimulador                                       404 {
+  "message":"no Route matched with those values",
+  "request_id":"022dc53fc932a6279f1fa01aeb31fc79"
+}
+/api/v1/qr/x%2F..%2Fsimulador                                  200 {"ECO": "aportes", "path": "/qr/x%2F..%2Fsimulador", "rid": ["d0977b2c-6921-42d0-a02a-7a38ab4b8428"]}
+/api/v1/qr/x%5C..%5Csimulador                                  200 {"ECO": "aportes", "path": "/qr/x%5C..%5Csimulador", "rid": ["52c723f7-5a21-422e-9753-1524b1f38dbc"]}
+/api/v1/qr/x/..;/simulador                                     200 {"ECO": "aportes", "path": "/qr/x/..;/simulador", "rid": ["180fe351-6973-4b5d-b750-6a00591ce809"]}
+/api/v1/qr/x/%2e%2e;/simulador                                 200 {"ECO": "aportes", "path": "/qr/x/..;/simulador", "rid": ["2ec92bd8-c3c4-4210-b9b1-a0303eeb1ac0"]}
+/api/v1/qr/x;/../simulador                                     200 {"ECO": "aportes", "path": "/qr/simulador", "rid": ["2cb62786-a83d-4082-94d1-bfc9156a6fab"]}
+/api/v1/qr/x/..%3B/simulador                                   200 {"ECO": "aportes", "path": "/qr/x/..%3B/simulador", "rid": ["20ac633a-d3ba-46e0-a869-d90491c990c1"]}
+/api/v1/qr/simulador%23x                                       200 {"ECO": "aportes", "path": "/qr/simulador%23x", "rid": ["309e482c-9432-4d33-96aa-49b56042fff9"]}
+/api/v1/qr/x/..%2Fsimulador                                    200 {"ECO": "aportes", "path": "/qr/x/..%2Fsimulador", "rid": ["61dd6b14-65a3-4c25-8a1c-d26912dce264"]}
+/api/v1/qr/%u0073imulador                                      400 Bad request
+request_id: 01cbf6437eb9e90651ca88154cc7f433
+/api/v1/qr/ordenes                                             200 {"ECO": "aportes", "path": "/qr/ordenes", "rid": ["bfe98d2d-4a5e-47d1-b28a-b9c788f57a14"]}
+/api/v1/qr/simuladores                                         200 {"ECO": "aportes", "path": "/qr/simuladores", "rid": ["b4e89642-386e-4424-b1d3-6b4a8cac2a6e"]}
+### :8002
+/api/v1/qr/simulador/grupos/G/pagos 404 {"message":"no Route matched with those values"}
+/api/v1/qr/SiMuLaDoR/grupos/G/pagos 404 {"message":"no Route matched with those values"}
+/api/v1/QR/simulador/grupos/G/pagos 404 {"message":"no Route matched with those values"}
+/api/v1/qr/%53%49%4D%55%4C%41%44%4F%52/grupos/G/pagos 404 {"message":"no Route matched with those values"}
+/api/v1/qr/sim%75lador/grupos/G/pagos 404 {"message":"no Route matched with those values"}
+/api/v1/qr/simulado%72                                         404 {"message":"no Route matched with those values"}
+/api/v1/qr%2fsimulador/grupos/G/pagos 404 {"message":"no Route matched with those values"}
+/api/v1/qr/%2e/simulador/grupos/G/pagos 404 {"message":"no Route matched with those values"}
+/api/v1/qr/%2E%2E/qr/simulador/grupos/G/pagos 404 {"message":"no Route matched with those values"}
+/api/v1/qr/x/%2e%2e/simulador/grupos/G/pagos 404 {"message":"no Route matched with those values"}
+/api/v1/qr/./%2e/simulador                                     404 {"message":"no Route matched with those values"}
+/api/v1/qr/simulador%09/x                                      404 {"message":"no Route matched with those values"}
+/api/v1/qr/simulador%20                                        404 {"message":"no Route matched with those values"}
+/api/v1/qr/simulador%3B                                        404 {"message":"no Route matched with those values"}
+/api/v1/qr/%252e%252e/simulador                                404 {"message":"no Route matched with those values"}
+/api/v1/qr/%25%37%33imulador                                   404 {"message":"no Route matched with those values"}
+/api/v1/qr/simulador/                                          404 {"message":"no Route matched with those values"}
+/api/v1/qr/simulador                                           404 {"message":"no Route matched with those values"}
+/API/V1/qr/simulador                                           404 {"message":"no Route matched with those values"}
+/api/v1%2fqr%2fsimulador                                       500 {
+  "message":"An unexpected error occurred",
+  "request_id":"e625b52285647e4c3143a46a5a66c147"
+}
+/api/v1/qr/x%2F..%2Fsimulador                                  200 {"ECO": "aportes", "path": "/qr/x%2F..%2Fsimulador", "rid": ["17ecb018-c3e3-442a-a23a-430f24dc792f"]}
+/api/v1/qr/x%5C..%5Csimulador                                  200 {"ECO": "aportes", "path": "/qr/x%5C..%5Csimulador", "rid": ["d2141777-42c7-4300-96c1-5723057301ab"]}
+/api/v1/qr/x/..;/simulador                                     200 {"ECO": "aportes", "path": "/qr/x/..;/simulador", "rid": ["1b010272-1b2d-4edb-adc9-289d1f6b1b56"]}
+/api/v1/qr/x/%2e%2e;/simulador                                 200 {"ECO": "aportes", "path": "/qr/x/..;/simulador", "rid": ["6ef0879f-3e9e-49fd-bb1a-732134111514"]}
+/api/v1/qr/x;/../simulador                                     404 {"message":"no Route matched with those values"}
+/api/v1/qr/x/..%3B/simulador                                   200 {"ECO": "aportes", "path": "/qr/x/..%3B/simulador", "rid": ["cdb03d26-2ec2-48e3-8b05-6fb795df5df3"]}
+/api/v1/qr/simulador%23x                                       404 {"message":"no Route matched with those values"}
+/api/v1/qr/x/..%2Fsimulador                                    200 {"ECO": "aportes", "path": "/qr/x/..%2Fsimulador", "rid": ["5af6b105-f348-4004-b909-1a55bdd2f1df"]}
+/api/v1/qr/%u0073imulador                                      400 Bad request
+request_id: 5b55c26dbdabb677a17b52550c9cb72c
+/api/v1/qr/ordenes                                             200 {"ECO": "aportes", "path": "/qr/ordenes", "rid": ["d1ea43fe-5f99-4dcd-8f48-5e971069ab9e"]}
+/api/v1/qr/simuladores                                         200 {"ECO": "aportes", "path": "/qr/simuladores", "rid": ["d8b6550d-e404-40a8-aeee-46ed6de5c729"]}
+
+## 4. H3.S2.M6 — el 500 de produccion (sin token y con token)
+/api/v1%2Fqr%2Fsimulador/grupos/x/pagos       sin_token=500 con_token=500
+/api/v1%2fqr/simulador                        sin_token=500 con_token=500
+/api/v1%2F%2Fqr/SIMULADOR                     sin_token=500 con_token=500
+/api/v1%2fqr%2f%2573imulador                  sin_token=500 con_token=500
+/api/v1/qr%2Fsimulador                        sin_token=404 con_token=404
+/api/v1%2Fgrupos/x                            sin_token=404 con_token=404
+errores request-transformer en log: 9
+log de Kong :8002 (una linea, recortada):
+2026/12/03 15:26:48 [error] 1416#0: *2958 [kong] init.lua:406 [request-transformer] ...hare/lua/5.1/kong/plugins/request-transformer/access.lua:501: path must start with /, client: <ip>, server: kong, request: "POST /api/v1%2fqr%2fsimulador HTTP/1.1", host: "127.0.0.1:8002", request_id: "e625b52285647e4c3143a46a5a66c147"
+Causa: el plugin global request-transformer (uri = $(uri_captures.camino)) corre antes que request-termination (prioridad 801 > 2);
+con la route de bloqueo, camino empieza con "%2f" y no con "/" -> error -> 500. Solo pasa en kong.desplegado.yml (en local/test esa URL no tiene route -> 404).
+
+## 5. H3.S2.M6 — mutantes PROPIOS del revisor (worktree de HEAD, se revierte cada uno)
+## MUT-R5-1: Dockerfile default -> kong.test.yml
+17:ARG CONFIG=kong.test.yml
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador (__main__.GenerarGatewayTest.test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador)
+Ran 23 tests in 18.507s
+FAILED (failures=1)
+## MUT-R5-2: guion nuevo en .github/workflows que publica aportaya/kong:${{ github.sha }} con kong.test.yml
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador (__main__.GenerarGatewayTest.test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador)
+Ran 23 tests in 18.307s
+FAILED (failures=1)
+## MUT-R5-3: construir_produccion.sh construye con CONFIG=kong.yml
+20:docker build -f "$DIR/Dockerfile" --build-arg CONFIG=kong.yml -t "$IMAGEN" "$DIR"
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador (__main__.GenerarGatewayTest.test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador)
+Ran 23 tests in 18.370s
+FAILED (failures=1)
+## MUT-R5-4: compose/base.yml sin CONFIG explicita para kong (local cae al default)
+cambio
+Ran 23 tests in 18.417s
+OK
+## MUT-R5-5: bloqueo sin (?i) en el generador
+271:    `(?i)` (despues de `~/`, que Kong exige al principio): `/qr/SIMULADOR` o `/API/V1/QR/Simulador` caen igual. Cada `/` interno admite tambien
+280:    return f"~/(?i){PREFIJO_PUBLICO.lstrip('/')}(?<camino>{cuerpo}(?:[^a-z0-9_-].*)?)$"
+288:    return f"~/(?i){PREFIJO_PUBLICO.lstrip('/')}(?<camino>(?:/|%2f)+{primero}(?:/|%2f)+[^/]*%25.*)$"
+FAIL: test_el_bloqueo_de_produccion_cubre_mayusculas_y_variantes_codificadas (__main__.GenerarGatewayTest.test_el_bloqueo_de_produccion_cubre_mayusculas_y_variantes_codificadas)
+Ran 23 tests in 17.700s
+FAILED (failures=1)
+## MUT-R5-4 (re-ejecutado): base.yml con 'args:' vacio (la build local desaparece del inventario del test)
+Ran 23 tests in 20.767s
+OK
+## MUT-R5-6: compose de PRODUCCION nuevo con kong.test.yml y la clave 'dockerfile:' en medio
+Ran 23 tests in 19.927s
+OK
+## MUT-R5-7: mismo compose de produccion, args en forma de lista
+Ran 23 tests in 17.299s
+OK
+## MUT-R5-8: docker build de produccion con --build-arg CONFIG antes de -f (orden distinto)
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador (__main__.GenerarGatewayTest.test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador)
+Ran 23 tests in 19.300s
+FAILED (failures=1)
+## MUT-R5-9: docker build de produccion con --build-arg=CONFIG=... (forma con =)
+Ran 23 tests in 18.139s
+OK
+
+## 6. H3.S4.M5 — las 6 bajas contra grupos REAL detras de Kong real (metodos y UUID distintos a los del ejecutor)
+grep de las bajas y altas en los 3 artefactos:
+== kong.yml
+baja sorteo                       4
+baja revelacion                   0
+baja permutas                     0
+baja subastabilidad               0
+baja elegibilidad-para-subasta    0
+baja traspasos-por-subasta        0
+alta verificacion-operador        0
+alta mi-cobro                     0
+alta entregas/                    0
+alta estado-de-las-firmas         0
+alta anulacion                    0
+alta refondeo                     0
+alta billetera/retiros            1
+alta de-personas                  0
+== kong.test.yml
+baja sorteo                       4
+baja revelacion                   0
+baja permutas                     0
+baja subastabilidad               0
+baja elegibilidad-para-subasta    0
+baja traspasos-por-subasta        0
+alta verificacion-operador        0
+alta mi-cobro                     0
+alta entregas/                    0
+alta estado-de-las-firmas         0
+alta anulacion                    0
+alta refondeo                     0
+alta billetera/retiros            1
+alta de-personas                  0
+== kong.desplegado.yml
+baja sorteo                       4
+baja revelacion                   0
+baja permutas                     0
+baja subastabilidad               0
+baja elegibilidad-para-subasta    0
+baja traspasos-por-subasta        0
+alta verificacion-operador        0
+alta mi-cobro                     0
+alta entregas/                    0
+alta estado-de-las-firmas         0
+alta anulacion                    0
+alta refondeo                     0
+alta billetera/retiros            1
+alta de-personas                  0
+== contratos grupos (dev) con bajas:
+origin/dev:servicios/aportes/src/main/resources/openapi/aportes.yaml:482:        La usa CU-60 antes de comprometer el sorteo: no se sortea con plata prometida
+origin/dev:servicios/grupos/src/main/resources/openapi/grupos.yaml:1565:        sorteo:
+== grupos paths en kong.yml:
+115:    - ~/api/v1(?<camino>/qr/simulador/grupos/[^/]+/avisos\-de\-pago)$
+132:    - ~/api/v1(?<camino>/qr/simulador/grupos/[^/]+/pagos)$
+500:    - ~/api/v1(?<camino>/grupos(?:/.*)?)$
+517:    - ~/api/v1(?<camino>/turnos(?:/.*)?)$
+536:    - ~/api/v1(?<camino>/grupos/sorteos/[^/]+/paquete)$
+1420:    - ~/api/v1(?<camino>/publico/grupos/[^/]+/bloques)$
+1428:    - ~/api/v1(?<camino>/publico/grupos/[^/]+/verificacion)$
+### :8000
+POST    /grupos/{g}/sorteo                                         sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000001"}
+PUT     /grupos/{g}/sorteo                                         sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000002"}
+GET     /grupos/{g}/sorteo/revelacion                              sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000003"}
+POST    /grupos/{g}/sorteo/revelacion                              sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000004"}
+POST    /turnos/permutas                                           sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000005"}
+DELETE  /turnos/permutas                                           sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000006"}
+PATCH   /grupos/{g}/cupos/{c}/subastabilidad                       sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000007"}
+GET     /grupos/{g}/cupos/{c}/subastabilidad                       sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000008"}
+GET     /grupos/{g}/elegibilidad-para-subasta                      sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000009"}
+POST    /grupos/{g}/elegibilidad-para-subasta                      sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000010"}
+POST    /grupos/{g}/cupos/{c}/traspasos-por-subasta                sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000011"}
+GET     /grupos/{g}/cupos/{c}/traspasos-por-subasta                sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000012"}
+GET     /grupos/{g}/detalle                                        sin=401 con=422 {"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"c5c5c5c5-0000-4000-8000-000000000013"}
+### :8001
+POST    /grupos/{g}/sorteo                                         sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000014"}
+PUT     /grupos/{g}/sorteo                                         sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000015"}
+GET     /grupos/{g}/sorteo/revelacion                              sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000016"}
+POST    /grupos/{g}/sorteo/revelacion                              sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000017"}
+POST    /turnos/permutas                                           sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000018"}
+DELETE  /turnos/permutas                                           sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000019"}
+PATCH   /grupos/{g}/cupos/{c}/subastabilidad                       sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000020"}
+GET     /grupos/{g}/cupos/{c}/subastabilidad                       sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000021"}
+GET     /grupos/{g}/elegibilidad-para-subasta                      sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000022"}
+POST    /grupos/{g}/elegibilidad-para-subasta                      sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000023"}
+POST    /grupos/{g}/cupos/{c}/traspasos-por-subasta                sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000024"}
+GET     /grupos/{g}/cupos/{c}/traspasos-por-subasta                sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000025"}
+GET     /grupos/{g}/detalle                                        sin=401 con=422 {"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"c5c5c5c5-0000-4000-8000-000000000026"}
+### :8002
+POST    /grupos/{g}/sorteo                                         sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000027"}
+PUT     /grupos/{g}/sorteo                                         sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000028"}
+GET     /grupos/{g}/sorteo/revelacion                              sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000029"}
+POST    /grupos/{g}/sorteo/revelacion                              sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000030"}
+POST    /turnos/permutas                                           sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000031"}
+DELETE  /turnos/permutas                                           sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000032"}
+PATCH   /grupos/{g}/cupos/{c}/subastabilidad                       sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000033"}
+GET     /grupos/{g}/cupos/{c}/subastabilidad                       sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000034"}
+GET     /grupos/{g}/elegibilidad-para-subasta                      sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000035"}
+POST    /grupos/{g}/elegibilidad-para-subasta                      sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000036"}
+POST    /grupos/{g}/cupos/{c}/traspasos-por-subasta                sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000037"}
+GET     /grupos/{g}/cupos/{c}/traspasos-por-subasta                sin=401 con=404 {"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"c5c5c5c5-0000-4000-8000-000000000038"}
+GET     /grupos/{g}/detalle                                        sin=401 con=422 {"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"c5c5c5c5-0000-4000-8000-000000000039"}
+bajas 404 AP-VAL-05 de grupos con trazaId=rid: 36/36 · 404 de Kong: 0
+
+## 7. Merge de dev (item 3)
+$ git merge-base --is-ancestor origin/dev HEAD -> dev_ancestro (origin/dev = fc627d869)
+$ git diff --name-only origin/dev...HEAD | grep -vE '^(despliegue/kong/|docs/trabajo/2026-12-02-kong-capturas-microservicios/)'
+.github/.trivyignore
+.github/osv-scanner.toml
+.github/workflows/ci.yml
+README.md
+build.gradle.kts
+despliegue/TEST.md
+despliegue/compose/base.yml
+despliegue/ensayos/arranque/construir_imagenes.sh
+despliegue/ensayos/arranque/humo.sh
+despliegue/ensayos/arranque/servicios.override.yml
+despliegue/ensayos/arranque_completo.sh
+despliegue/host/reconstruir-si-cambio.sh
+despliegue/infra.yml
+despliegue/nginx/aportaya.conf
+docker-compose.coolify.yml
+docs/Arquitectura/ADR-050 Rate limiting distribuido en el borde.md
+docs/Arquitectura/ADR-060 Kong OSS DB-less reemplaza a Spring Cloud Gateway.md
+docs/Arquitectura/_Arquitectura.md
+gradle/libs.versions.toml
+planes/00 Plan maestro.md
+"planes/01 Fase 0 \302\267 Cimientos del repositorio.md"
+planes/07 Carriles de trabajo concurrente.md
+"planes/19 Contrato de carril \302\267 conflicto cero, skills y calidad verificada.md"
+"planes/20 Saneamiento del plan \302\267 huecos de la migraci\303\263n a microservicios.md"
+plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/SpringSinSuperficieVulnerableBarridoTest.java
+plataforma/gateway/build.gradle.kts
+plataforma/gateway/gradle.lockfile
+plataforma/gateway/src/main/java/bo/aportaya/gateway/Aplicacion.java
+plataforma/gateway/src/main/java/bo/aportaya/gateway/ConfiguracionCors.java
+plataforma/gateway/src/main/java/bo/aportaya/gateway/LimitadorDeTasa.java
+plataforma/gateway/src/main/java/bo/aportaya/gateway/Version.java
+plataforma/gateway/src/main/resources/application-local.yml
+plataforma/gateway/src/main/resources/application-production.yml
+plataforma/gateway/src/main/resources/application-staging.yml
+plataforma/gateway/src/main/resources/application-test.yml
+plataforma/gateway/src/main/resources/application.yml
+plataforma/gateway/src/main/resources/rutas.yml
+plataforma/gateway/src/test/java/bo/aportaya/gateway/ArranqueRateLimitGatewayTest.java
+postman/kong/humo-kong.postman_collection.json
+scripts/generar_compose.py
+scripts/generar_gateway.py
+scripts/modelo.py
+scripts/test_generar_gateway.py
+settings.gradle.kts
+-> 109 archivos en total; todos del lote B o de sus ampliaciones registradas (P-B1, P-B6, P-B7, P-B8, P-B11, ADR-060, retiro de plataforma/gateway).
+$ git diff --name-only origin/dev HEAD | grep -iE 'lock'  -> solo plataforma/gateway/gradle.lockfile (borrado con el modulo); los demas lockfiles = dev
+$ python3 -I scripts/verificar_boveda.py -> "58 ADR" · TODO OK · exit 0
+$ git diff origin/dev HEAD -- scripts/modelo.py -> solo +REPLICAS_GATEWAY
+
+## 8. Regresion 401 (item 4)
+:8000 sin=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada=401 hs256_confusion=401 en_query=401 valido=200
+:8001 sin=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada=401 hs256_confusion=401 en_query=401 valido=200
+:8002 sin=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada=401 hs256_confusion=401 en_query=401 valido=200
+
+## 9. Regresion X-Request-Id (item 4)
+### :8000
+env=[a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d] resp=a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d up=['a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d']
+env=[A1B2C3D4E5F64A7B8C9D0E1F2A3B4C5D]     resp=A1B2C3D4E5F64A7B8C9D0E1F2A3B4C5D up=['A1B2C3D4E5F64A7B8C9D0E1F2A3B4C5D']
+env=[a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5]  resp=cf9a91cd-8a41-4aa7-b2fb-c42bfadc39c7 up=['cf9a91cd-8a41-4aa7-b2fb-c42bfadc39c7']
+env=[a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d ] resp=a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d up=['a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d']
+env=[../../etc/passwd]                     resp=40d31ea1-18f6-4e90-99b9-01c135b387d9 up=['40d31ea1-18f6-4e90-99b9-01c135b387d9']
+env=[a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d,x] resp=adc0117e-1613-405b-8980-00ccf3e453cf up=['adc0117e-1613-405b-8980-00ccf3e453cf']
+env=[${jndi:ldap://x/a}]                   resp=a33ac517-c007-4e93-96d3-fe8d0f4c9d4c up=['a33ac517-c007-4e93-96d3-fe8d0f4c9d4c']
+env=[0x41414141414141414141414141414141]   resp=99a1e8d0-6ac2-484a-8f79-5e11f8122837 up=['99a1e8d0-6ac2-484a-8f79-5e11f8122837']
+dos cabeceras (UUID+UUID)                  resp=d54d6f5b-9a9b-48b3-ac70-ee5a07d53f7a up=['d54d6f5b-9a9b-48b3-ac70-ee5a07d53f7a']
+x-request-id minusculas valida             resp=33333333-3333-4333-8333-333333333333 up=['33333333-3333-4333-8333-333333333333']
+sin cabecera                               resp=462db9fa-c065-4d3d-8e32-0e768c444a63 up=['462db9fa-c065-4d3d-8e32-0e768c444a63']
+### :8001
+env=[a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d] resp=a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d up=['a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d']
+env=[A1B2C3D4E5F64A7B8C9D0E1F2A3B4C5D]     resp=A1B2C3D4E5F64A7B8C9D0E1F2A3B4C5D up=['A1B2C3D4E5F64A7B8C9D0E1F2A3B4C5D']
+env=[a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5]  resp=af4b5697-cb8b-4af3-ae48-d2d05c52bbc4 up=['af4b5697-cb8b-4af3-ae48-d2d05c52bbc4']
+env=[a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d ] resp=a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d up=['a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d']
+env=[../../etc/passwd]                     resp=daa53203-648c-4e54-9061-46094f794990 up=['daa53203-648c-4e54-9061-46094f794990']
+env=[a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d,x] resp=ef5eb79f-e604-44a4-9461-c28cbfa0844c up=['ef5eb79f-e604-44a4-9461-c28cbfa0844c']
+env=[${jndi:ldap://x/a}]                   resp=6693a69d-0412-4ffa-ba90-f97992d21b57 up=['6693a69d-0412-4ffa-ba90-f97992d21b57']
+env=[0x41414141414141414141414141414141]   resp=cb38c2e0-7710-41ab-8e0f-323193573cc2 up=['cb38c2e0-7710-41ab-8e0f-323193573cc2']
+dos cabeceras (UUID+UUID)                  resp=79eb3fdc-ea16-4f90-83fd-98ebd6fcfc25 up=['79eb3fdc-ea16-4f90-83fd-98ebd6fcfc25']
+x-request-id minusculas valida             resp=33333333-3333-4333-8333-333333333333 up=['33333333-3333-4333-8333-333333333333']
+sin cabecera                               resp=33956d49-4304-4b03-bc6a-8e47ac0636bc up=['33956d49-4304-4b03-bc6a-8e47ac0636bc']
+### :8002
+env=[a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d] resp=a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d up=['a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d']
+env=[A1B2C3D4E5F64A7B8C9D0E1F2A3B4C5D]     resp=A1B2C3D4E5F64A7B8C9D0E1F2A3B4C5D up=['A1B2C3D4E5F64A7B8C9D0E1F2A3B4C5D']
+env=[a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5]  resp=b5f8e21f-167c-4d86-935b-3ab4310b005e up=['b5f8e21f-167c-4d86-935b-3ab4310b005e']
+env=[a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d ] resp=a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d up=['a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d']
+env=[../../etc/passwd]                     resp=caa0ac29-ede3-4e33-baa2-4038380c3f1d up=['caa0ac29-ede3-4e33-baa2-4038380c3f1d']
+env=[a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d,x] resp=08e59044-7623-4a40-932c-99488f846b11 up=['08e59044-7623-4a40-932c-99488f846b11']
+env=[${jndi:ldap://x/a}]                   resp=c702e2e3-b059-4ba6-a292-c44a15025659 up=['c702e2e3-b059-4ba6-a292-c44a15025659']
+env=[0x41414141414141414141414141414141]   resp=10295381-99ae-4d18-94b9-3d301aa0adbc up=['10295381-99ae-4d18-94b9-3d301aa0adbc']
+dos cabeceras (UUID+UUID)                  resp=d42de5ff-d983-46ce-a5b7-4468484e9b08 up=['d42de5ff-d983-46ce-a5b7-4468484e9b08']
+x-request-id minusculas valida             resp=33333333-3333-4333-8333-333333333333 up=['33333333-3333-4333-8333-333333333333']
+sin cabecera                               resp=9bbffb1e-a67d-4202-8ee7-0e2d05ca279d up=['9bbffb1e-a67d-4202-8ee7-0e2d05ca279d']
+
+## 10. Regresion failover con docker stop real (item 4; :8000, 2 replicas de aportes = dobles)
+algoritmo: round-robin
+antes: aportes-2:8080=HEALTHY aportes:8080=HEALTHY
+ronda 1 durante (stop a t+3s): {200: 1315} {'aportes-2': 327, 'aportes': 988} latmax=3.05s 5xx=0
+  health tras carga: aportes-2:8080=DNS_ERROR aportes:8080=HEALTHY
+  50 GET despues: 50/50 x 200
+  docker start -> aportes-2:8080=HEALTHY aportes:8080=HEALTHY en 46s
+ronda 2 durante (stop a t+3s): {200: 1500} {'aportes': 1181, 'aportes-2': 319} latmax=0.05s 5xx=0
+  health tras carga: aportes-2:8080=DNS_ERROR aportes:8080=HEALTHY
+  50 GET despues: 50/50 x 200
+  docker start -> aportes-2:8080=HEALTHY aportes:8080=HEALTHY en 46s
+ronda 3 durante (stop a t+3s): {200: 1315} {'aportes': 992, 'aportes-2': 323} latmax=3.05s 5xx=0
+  health tras carga: aportes-2:8080=DNS_ERROR aportes:8080=HEALTHY
+  50 GET despues: 50/50 x 200
+  docker start -> aportes-2:8080=HEALTHY aportes:8080=HEALTHY en 46s
+binaryheap en log: 0
