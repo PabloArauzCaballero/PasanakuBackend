@@ -31,7 +31,7 @@ COMMENT ON COLUMN cumplimiento.caso_investigacion_lft.codigo IS 'UQ';
 COMMENT ON COLUMN cumplimiento.caso_investigacion_lft.usuario_id IS 'FK, IDX, M1';
 COMMENT ON COLUMN cumplimiento.caso_investigacion_lft.analista_id IS 'FK';
 COMMENT ON COLUMN cumplimiento.caso_investigacion_lft.revisado_por IS 'FK, NULL';
-COMMENT ON COLUMN cumplimiento.caso_investigacion_lft.reporte_operacion_sospechosa_id IS 'FK, NULL, M9';
+COMMENT ON COLUMN cumplimiento.caso_investigacion_lft.reporte_operacion_sospechosa_id IS 'FK, NULL';
 COMMENT ON COLUMN cumplimiento.caso_investigacion_lft.origen IS 'CK';
 COMMENT ON COLUMN cumplimiento.caso_investigacion_lft.estado IS 'CK, IDX';
 COMMENT ON COLUMN cumplimiento.caso_investigacion_lft.prioridad IS 'CK';

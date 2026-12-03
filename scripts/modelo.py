@@ -141,6 +141,29 @@ COMPARTIDAS_LECTURA = {
 
 ESQUEMA_COMUN = "comun"
 
+# --- H4.S5.M6 · mudanza auditoria -> cumplimiento (expand -> migrate -> contract) ---
+# Las tablas AML, de listas y el ROS nacieron en el modulo 09 (esquema `auditoria`), pero su unico
+# dueno de negocio es cumplimiento (la FK de caso_investigacion_lft al ROS cruzaba esquemas). Desde
+# H4.S5.M6 el modelo las declara en el 12 y el generador las crea en `cumplimiento`. Sobre una base
+# que ya tenia las de `auditoria`, `15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql` copia sus filas
+# (idempotente, por `id`). El orden es el de las claves foraneas: padres antes que hijas.
+# El CONTRACT (DROP de las de `auditoria`) NO lo emite el generador: se corre una vez, a mano del
+# orquestador, despues del conteo en TEST. Al contraer, esta constante y la migracion se retiran.
+MUDANZA_H4S5M6_ORIGEN = "auditoria"
+MUDANZA_H4S5M6 = (
+    "regla_cumplimiento",
+    "lista_restrictiva_externa",
+    "reporte_operacion_sospechosa",
+    "alerta_cumplimiento",        # -> regla_cumplimiento, reporte_operacion_sospechosa
+    "coincidencia_lista",         # -> lista_restrictiva_externa
+)
+# CONTRACT de la mudanza. Apagado a proposito: solo se enciende DESPUES del conteo en TEST
+# (origen = destino y 0 faltantes en las cinco tablas; consulta en la entrega I6 de H4.S5.M6).
+# Encendido, generar_ddl.py emite 15_infra/contract_h4s5m6_aml_auditoria.sql: por cada tabla,
+# en orden inverso de FK, vuelve a contar faltantes y aborta aplicar.sql si hay uno; si no,
+# DROP TABLE auditoria.<tabla> SIN CASCADE (si algo todavia depende de ella, falla).
+CONTRAER_H4S5M6 = False
+
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de
 # servicio (mismo mecanismo de plantilla que APPEND_ONLY): no viven en ningun
@@ -530,7 +553,8 @@ POR_MODULO = {
     # F3.S8.M2 · el registro de parámetros financieros vive en tarifas (módulo 11).
     ("11", "parametro_id"): "parametro_financiero",
     ("04", "regla_id"): "regla_entrega", ("07", "regla_id"): "regla_automatizacion",
-    ("09", "regla_id"): "regla_cumplimiento",
+    # H4.S5.M6: alerta_cumplimiento se mudo del modulo 09 al 12 (esquema `cumplimiento`).
+    ("12", "regla_id"): "regla_cumplimiento",
     ("05", "evento_id"): "evento_notificable",
     ("08", "politica_id"): "politica_sancion",
     # token_verificacion.politica_id apunta a la política de tokens del propio

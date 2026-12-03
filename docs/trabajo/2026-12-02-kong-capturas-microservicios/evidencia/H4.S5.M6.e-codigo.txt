@@ -1,0 +1,27 @@
+# H4.S5.M6.e — código, pruebas y catálogo al día; 0 lecturas cruzadas (98.1.1)
+
+$ git diff --stat origin/dev -- servicios
+ .../main/resources/catalogo/catalogo-datos.json    | 2320 ++++++++++----------
+ .../test/java/bo/aportaya/auditoria/CU130Test.java |    6 +-
+ .../cumplimiento/aplicacion/CU03DeclararPep.java   |    4 +-
+ .../java/bo/aportaya/cumplimiento/CU03Test.java    |    4 +-
+ .../aportaya/cumplimiento/FixturaDeGobierno.java   |    6 +-
+ .../aportaya/identidad/DoblesDeLaCoreografia.java  |    6 +-
+ 6 files changed, 1173 insertions(+), 1173 deletions(-)
+
+$ grep -rnE "auditoria\.(regla_cumplimiento|alerta_cumplimiento|reporte_operacion_sospechosa|lista_restrictiva_externa|coincidencia_lista)" servicios apps clientes packages plataforma scripts (java/ts/dart/py/yml/sql)
+0
+
+$ literales SQL con auditoria.* en servicios/cumplimiento/src/main  |  con cumplimiento.* en servicios/auditoria/src/main
+0  |  0
+
+$ python3 -I scripts/catalogo_de_datos.py --escribir && git diff --exit-code -- docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+416 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+exit=0
+
+$ python3 -c (catálogo JSON) esquema de las 5 tablas
+alerta_cumplimiento -> cumplimiento
+coincidencia_lista -> cumplimiento
+lista_restrictiva_externa -> cumplimiento
+regla_cumplimiento -> cumplimiento
+reporte_operacion_sospechosa -> cumplimiento

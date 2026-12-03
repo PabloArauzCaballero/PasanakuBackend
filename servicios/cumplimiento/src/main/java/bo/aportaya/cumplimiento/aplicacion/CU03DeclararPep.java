@@ -243,8 +243,8 @@ public class CU03DeclararPep {
     /**
      * Lo que hace cumplimiento cuando auditoria confirma una coincidencia de lista.
      *
-     * <p>Llega por evento y no por consulta: {@code coincidencia_lista} vive en el
-     * esquema de auditoria, y cumplimiento no lee esquemas ajenos (invariante 11).
+     * <p>Llega por evento y no por consulta. Desde H4.S5.M6 {@code coincidencia_lista} vive en
+     * el esquema de cumplimiento (antes en el de auditoria); el aviso de confirmacion no cambio.
      */
     @Transactional
     public Optional<UUID> alConfirmarseCoincidencia(

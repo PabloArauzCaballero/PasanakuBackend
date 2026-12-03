@@ -1,0 +1,46 @@
+# H4.S5.M6.b — expand: 5 entidades de 09 a 12; el generador las emite en cumplimiento.*
+
+$ python3 scripts/generar_ddl.py | tail -2
+sql/ generado: 366 tablas · 735 claves foráneas · 842 índices · 580 CHECK
+Sin pendientes a nivel de datos.
+
+$ grep -h "CREATE TABLE" sql/10_tablas/12_cumplimiento_asfi/{regla_cumplimiento,alerta_cumplimiento,reporte_operacion_sospechosa,lista_restrictiva_externa,coincidencia_lista}.sql
+CREATE TABLE IF NOT EXISTS cumplimiento.regla_cumplimiento (
+CREATE TABLE IF NOT EXISTS cumplimiento.alerta_cumplimiento (
+CREATE TABLE IF NOT EXISTS cumplimiento.reporte_operacion_sospechosa (
+CREATE TABLE IF NOT EXISTS cumplimiento.lista_restrictiva_externa (
+CREATE TABLE IF NOT EXISTS cumplimiento.coincidencia_lista (
+
+$ ls sql/10_tablas/09_auditoria_reportes | grep -cE "^(regla_cumplimiento|alerta_cumplimiento|reporte_operacion_sospechosa|lista_restrictiva_externa|coincidencia_lista)\.sql$"
+0
+
+$ grep -rn "auditoria\.\(regla_cumplimiento\|alerta_cumplimiento\|reporte_operacion_sospechosa\|lista_restrictiva_externa\|coincidencia_lista\)" sql/ | wc -l
+0
+
+$ grep -n "reporte_operacion_sospechosa (id)" sql/20_claves/12_cumplimiento_asfi.sql
+75:  FOREIGN KEY (reporte_sospechoso_id) REFERENCES cumplimiento.reporte_operacion_sospechosa (id) ON DELETE SET NULL ON UPDATE CASCADE;
+145:  FOREIGN KEY (reporte_operacion_sospechosa_id) REFERENCES cumplimiento.reporte_operacion_sospechosa (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+$ DDL idéntico salvo esquema: diff de cada CREATE TABLE viejo (HEAD~ dev) vs nuevo, normalizando esquema y módulo
+regla_cumplimiento: CREATE TABLE idéntico
+alerta_cumplimiento: CREATE TABLE idéntico
+reporte_operacion_sospechosa: CREATE TABLE idéntico
+lista_restrictiva_externa: CREATE TABLE idéntico
+coincidencia_lista: CREATE TABLE idéntico
+
+$ python3 scripts/verificar_boveda.py | tail -1
+TODO OK
+
+$ python3 -I scripts/verificar_narrativas.py | tail -3
+  OK    · columnas con explicación de negocio: 4037/4410 (piso 3734)
+
+Sin fallas.
+
+$ python3 scripts/verificar_seguridad.py | tail -1
+TODO OK · 11 aviso(s)
+
+$ segunda corrida: generar_ddl.py + catalogo_de_datos.py --escribir; git diff --stat -- sql servicios docs/catalogo-de-datos.md scripts
+(vacío = estable)
+
+Nota: generar_boveda.py sobre origin/dev ya deja diff ajeno (bóveda de dev desactualizada en 01/02/04/06/08/10/11).
+Se aplicó SOLO el delta propio: regen(base dev) vs regen(esta rama), con contadores 09 −5 entidades y −1 FK cruzada.
