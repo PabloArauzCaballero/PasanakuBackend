@@ -90,8 +90,8 @@
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H3.S2.M1 | Integración 22: `origin/claude/mvp-ejec11-orden-por-calificacion` (REV-11 PASS) | merge sin conflictos y gates verdes | `evidencia/integracion-22-*.txt` (ci-pasos 15/15, esquema-x2, gradle-codigo, regresion grupos/transparencia/auditoria 1184/0, front 8/8 exit 0) | HECHO |
-| H3.S2.M2 | Integración 23: `origin/claude/mvp-ejec15-portal-stepup-v2` (REV-15 2.ª pasada PASS) | merge y gates verdes | `evidencia/integracion-23-*.txt` | EN CURSO |
-| H3.S2.M3 | Integración 24: `origin/claude/mvp-ejec7-importe-con-moneda` (REV-7 FAIL solo R7-35 = orden; va después de EJEC-11) + R7-31 demostrado cerrado en el árbol integrado | conflictos resueltos (generado regenerado, CU14 con R7-18 y R7-27) · productor garantía y consumidor grupos verdes sobre el mismo payload con y sin `montoQueLaLevanta` | `evidencia/integracion-24-*.txt` | TODO |
+| H3.S2.M2 | Integración 23: `origin/claude/mvp-ejec15-portal-stepup-v2` (REV-15 2.ª pasada PASS) | merge y gates verdes | `evidencia/integracion-23-*.txt` (sin conflictos; solo apps/backoffice + docs: ci-pasos 15/15, esquema-x2, gradle-codigo, front 8/8 exit 0; regresión Gradle por servicio N/A: no toca servicios) | HECHO |
+| H3.S2.M3 | Integración 24: `origin/claude/mvp-ejec7-importe-con-moneda` (REV-7 FAIL solo R7-35 = orden; va después de EJEC-11) + R7-31 demostrado cerrado en el árbol integrado | conflictos resueltos (generado regenerado, CU14 con R7-18 y R7-27) · productor garantía y consumidor grupos verdes sobre el mismo payload con y sin `montoQueLaLevanta` | `evidencia/integracion-24-*.txt` | EN CURSO |
 | H3.S2.M4 | Integración 25: `origin/claude/mvp-ejec10-entregas-stepup` (REV-10 10.ª pasada PASS) | merge y gates verdes | `evidencia/integracion-25-*.txt` | TODO |
 
 ## Riesgos y bloqueos previstos
