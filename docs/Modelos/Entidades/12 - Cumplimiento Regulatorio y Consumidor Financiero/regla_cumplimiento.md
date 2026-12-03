@@ -1,10 +1,10 @@
 ---
 tags:
   - entidad
-  - modulo/09-auditoria-reportes-y-cumplimiento
+  - modulo/12-cumplimiento-regulatorio-y-consumidor-financiero
 tabla: regla_cumplimiento
 clase: ReglaCumplimiento
-modulo: "09 — Auditoría, Reportes y Cumplimiento"
+modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 estereotipo: Política configurable
 clave_primaria: [id]
 columnas: 10
@@ -15,7 +15,7 @@ append_only: false
 
 # `regla_cumplimiento`
 
-> Módulo [[09_auditoria_reportes|09 — Auditoría, Reportes y Cumplimiento]] · clase `ReglaCumplimiento` · Política configurable
+> Módulo [[12_cumplimiento_asfi|12 — Cumplimiento Regulatorio y Consumidor Financiero]] · clase `ReglaCumplimiento` · Política configurable
 
 ## Columnas
 
@@ -36,7 +36,7 @@ append_only: false
 
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
-| [[alerta_cumplimiento]] | `regla_id` | 09 | [[alerta_cumplimiento.regla_id → regla_cumplimiento]] |
+| [[alerta_cumplimiento]] | `regla_id` | 12 | [[alerta_cumplimiento.regla_id → regla_cumplimiento]] |
 
 ## Entidades vecinas
 
@@ -44,6 +44,6 @@ append_only: false
 
 ## Ver también
 
-- Justificación de negocio: [[09_auditoria_reportes]]
-- Diagramas: `docs/entidades/09_auditoria_reportes.puml`
+- Justificación de negocio: [[12_cumplimiento_asfi]]
+- Diagramas: `docs/entidades/12_cumplimiento_asfi.puml`
 - Índice: [[_Entidades]] · [[Index]]

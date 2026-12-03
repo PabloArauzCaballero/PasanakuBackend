@@ -71,8 +71,8 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO coincidencia_lista (lista_id, usuario_id, revisada_por, nombre_coincidente, puntaje_similitud, estado, revisada_en) VALUES
-      ((SELECT id FROM lista_restrictiva_externa WHERE nombre_lista = 'OFAC_SDN' AND version = 'pendiente-carga'), (SELECT id FROM usuario WHERE codigo_publico = 'USR000002'), (SELECT id FROM usuario WHERE codigo_publico = 'USR000007'), 'JUAN CARLOS ROJAS', 0.8421, 'FALSO_POSITIVO', now() - interval '100 days')
+    INSERT INTO cumplimiento.coincidencia_lista (lista_id, usuario_id, revisada_por, nombre_coincidente, puntaje_similitud, estado, revisada_en) VALUES
+      ((SELECT id FROM cumplimiento.lista_restrictiva_externa WHERE nombre_lista = 'OFAC_SDN' AND version = 'pendiente-carga'), (SELECT id FROM usuario WHERE codigo_publico = 'USR000002'), (SELECT id FROM usuario WHERE codigo_publico = 'USR000007'), 'JUAN CARLOS ROJAS', 0.8421, 'FALSO_POSITIVO', now() - interval '100 days')
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;
@@ -81,7 +81,7 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO reporte_operacion_sospechosa (usuario_id, aprobado_por, tipologia, monto_total, periodo_analizado, narrativa, estado, numero_radicado, enviado_en) VALUES
+    INSERT INTO cumplimiento.reporte_operacion_sospechosa (usuario_id, aprobado_por, tipologia, monto_total, periodo_analizado, narrativa, estado, numero_radicado, enviado_en) VALUES
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000003'), NULL, 'Circularidad entre cuentas del mismo círculo', 200.0, 'últimos 30 días', 'Se detectó un movimiento de ida y vuelta de Bs 200 entre dos titulares del mismo grupo de pasanaku dentro de 30 horas. El análisis preliminar sugiere un préstamo entre conocidos, que es un uso esperable del producto. El caso sigue abierto: este borrador existe para no perder el trabajo de análisis si la decisión final fuera reportar.', 'BORRADOR', NULL, NULL)
     ON CONFLICT DO NOTHING;
   END IF;

@@ -52,8 +52,8 @@ append_only: false
 | [[activo_informacion]] | `propietario_id` | ↗ 12 | [[activo_informacion.propietario_id → usuario]] |
 | [[acuerdo]] | `propuesto_por` | ↗ 02 | [[acuerdo.propuesto_por → usuario]] |
 | [[acuerdo_quita]] | `aprobado_por` | ↗ 08 | [[acuerdo_quita.aprobado_por → usuario]] |
-| [[alerta_cumplimiento]] | `analista_id` | ↗ 09 | [[alerta_cumplimiento.analista_id → usuario]] |
-| [[alerta_cumplimiento]] | `usuario_id` | ↗ 09 | [[alerta_cumplimiento.usuario_id → usuario]] |
+| [[alerta_cumplimiento]] | `analista_id` | ↗ 12 | [[alerta_cumplimiento.analista_id → usuario]] |
+| [[alerta_cumplimiento]] | `usuario_id` | ↗ 12 | [[alerta_cumplimiento.usuario_id → usuario]] |
 | [[alerta_monitoreo_lft]] | `asignada_a` | ↗ 12 | [[alerta_monitoreo_lft.asignada_a → usuario]] |
 | [[alerta_monitoreo_lft]] | `usuario_id` | ↗ 12 | [[alerta_monitoreo_lft.usuario_id → usuario]] |
 | [[alerta_temprana]] | `usuario_id` | ↗ 08 | [[alerta_temprana.usuario_id → usuario]] |
@@ -96,8 +96,8 @@ append_only: false
 | [[cobertura_incumplimiento]] | `aprobada_por` | ↗ 08 | [[cobertura_incumplimiento.aprobada_por → usuario]] |
 | [[cobertura_respaldo]] | `responsable_id` | ↗ 08 | [[cobertura_respaldo.responsable_id → usuario]] |
 | [[cobertura_respaldo]] | `solicitada_por` | ↗ 08 | [[cobertura_respaldo.solicitada_por → usuario]] |
-| [[coincidencia_lista]] | `revisada_por` | ↗ 09 | [[coincidencia_lista.revisada_por → usuario]] |
-| [[coincidencia_lista]] | `usuario_id` | ↗ 09 | [[coincidencia_lista.usuario_id → usuario]] |
+| [[coincidencia_lista]] | `revisada_por` | ↗ 12 | [[coincidencia_lista.revisada_por → usuario]] |
+| [[coincidencia_lista]] | `usuario_id` | ↗ 12 | [[coincidencia_lista.usuario_id → usuario]] |
 | [[comprobante_manual]] | `revisado_por` | ↗ 03 | [[comprobante_manual.revisado_por → usuario]] |
 | [[comprobante_manual]] | `segunda_revision_por` | ↗ 03 | [[comprobante_manual.segunda_revision_por → usuario]] |
 | [[conciliacion]] | `conciliado_por` | ↗ 03 | [[conciliacion.conciliado_por → usuario]] |
@@ -217,8 +217,8 @@ append_only: false
 | [[regla_antifraude]] | `aprobada_por` | ↗ 10 | [[regla_antifraude.aprobada_por → usuario]] |
 | [[regla_monitoreo_lft]] | `aprobada_por` | ↗ 12 | [[regla_monitoreo_lft.aprobada_por → usuario]] |
 | [[reglamento_grupo]] | `redactado_por` | ↗ 02 | [[reglamento_grupo.redactado_por → usuario]] |
-| [[reporte_operacion_sospechosa]] | `aprobado_por` | ↗ 09 | [[reporte_operacion_sospechosa.aprobado_por → usuario]] |
-| [[reporte_operacion_sospechosa]] | `usuario_id` | ↗ 09 | [[reporte_operacion_sospechosa.usuario_id → usuario]] |
+| [[reporte_operacion_sospechosa]] | `aprobado_por` | ↗ 12 | [[reporte_operacion_sospechosa.aprobado_por → usuario]] |
+| [[reporte_operacion_sospechosa]] | `usuario_id` | ↗ 12 | [[reporte_operacion_sospechosa.usuario_id → usuario]] |
 | [[reporte_regulatorio]] | `aprobado_por` | ↗ 12 | [[reporte_regulatorio.aprobado_por → usuario]] |
 | [[reporte_regulatorio]] | `generado_por` | ↗ 12 | [[reporte_regulatorio.generado_por → usuario]] |
 | [[reporte_regulatorio]] | `revisado_por` | ↗ 12 | [[reporte_regulatorio.revisado_por → usuario]] |

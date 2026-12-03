@@ -1,10 +1,10 @@
 ---
 tags:
   - entidad
-  - modulo/09-auditoria-reportes-y-cumplimiento
+  - modulo/12-cumplimiento-regulatorio-y-consumidor-financiero
 tabla: coincidencia_lista
 clase: CoincidenciaLista
-modulo: "09 — Auditoría, Reportes y Cumplimiento"
+modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 clave_primaria: [id]
 columnas: 8
 fk_salientes: 3
@@ -14,7 +14,7 @@ append_only: false
 
 # `coincidencia_lista`
 
-> Módulo [[09_auditoria_reportes|09 — Auditoría, Reportes y Cumplimiento]] · clase `CoincidenciaLista`
+> Módulo [[12_cumplimiento_asfi|12 — Cumplimiento Regulatorio y Consumidor Financiero]] · clase `CoincidenciaLista`
 
 ## Columnas
 
@@ -33,7 +33,7 @@ append_only: false
 
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
-| `lista_id` | [[lista_restrictiva_externa]] | 09 | no | [[coincidencia_lista.lista_id → lista_restrictiva_externa]] |
+| `lista_id` | [[lista_restrictiva_externa]] | 12 | no | [[coincidencia_lista.lista_id → lista_restrictiva_externa]] |
 | `revisada_por` | [[usuario]] | ↗ 01 | sí | [[coincidencia_lista.revisada_por → usuario]] |
 | `usuario_id` | [[usuario]] | ↗ 01 | no | [[coincidencia_lista.usuario_id → usuario]] |
 
@@ -43,6 +43,6 @@ append_only: false
 
 ## Ver también
 
-- Justificación de negocio: [[09_auditoria_reportes]]
-- Diagramas: `docs/entidades/09_auditoria_reportes.puml`
+- Justificación de negocio: [[12_cumplimiento_asfi]]
+- Diagramas: `docs/entidades/12_cumplimiento_asfi.puml`
 - Índice: [[_Entidades]] · [[Index]]

@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/12-cumplimiento-regulatorio-y-consumidor-financiero
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
-entidades: 47
+entidades: 52
 ---
 
 # 12 — Cumplimiento Regulatorio y Consumidor Financiero · entidades
 
-Las **47 tablas** de este módulo. Justificación de negocio en [[12_cumplimiento_asfi]].
+Las **52 tablas** de este módulo. Justificación de negocio en [[12_cumplimiento_asfi]].
 
 [[_Entidades|← Todas las entidades]] · [[Index]]
 
@@ -61,3 +61,8 @@ Las **47 tablas** de este módulo. Justificación de negocio en [[12_cumplimient
 | [[prueba_continuidad]] | 11 | 3 | 0 |
 | [[contrato_tercero]] | 18 | 1 | 2 |
 | [[evaluacion_tercero]] | 9 | 2 | 0 |
+| [[regla_cumplimiento]] | 10 | 0 | 1 |
+| [[alerta_cumplimiento]] | 15 | 5 | 0 |
+| [[reporte_operacion_sospechosa]] | 10 | 2 | 2 |
+| [[lista_restrictiva_externa]] | 5 | 0 | 1 |
+| [[coincidencia_lista]] | 8 | 3 | 0 |
