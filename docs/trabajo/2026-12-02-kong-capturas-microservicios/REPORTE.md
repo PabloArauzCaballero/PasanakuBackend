@@ -1,0 +1,71 @@
+# Reporte — Capturas fuera del repo, raíz ordenada, Kong con balanceo, inventario de microservicios y stack
+
+> **AVANCE: 5 / 56 — 8,9 %.**
+
+- Fecha: 2026-12-02 (UTC 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `pablo/plataforma/kong-capturas-microservicios` (en `origin` y `frontend-mirror`)
+- Peldaño de evidencia alcanzado: H0 (orquestación) `VERIFIED` con evidencia en `evidencia/H0.*`. H1 a H6 en `UNKNOWN`: ningún cambio de producto escrito todavía en esta rama.
+- Tablero: https://claude.ai/artifact/Tb11gyzgdte1SDipcnQZEn (se regenera con `sesiones/tablero_avance.py`)
+
+## Completado
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H0.S1.M1 | PLAN con hitos, subtareas y microtareas, CA y DoD | `python3 .claude/hooks/plan_status.py` | PASS: 56 microtareas reconocidas, sin filas ignoradas |
+| H0.S1.M2 | Tablero de avance publicado | `db_write` sobre el artifact | PASS: `evidencia/H0.S1.M2.txt` |
+| H0.S1.M3 | Prompts de orquestador, ejecutor, revisor y lotes A–D | `ls sesiones/` | PASS: `evidencia/H0.S1.M3.txt` |
+| H0.S1.M4 | Rama en los dos remotos | `git ls-remote` en ambos | PASS: mismo sha, `evidencia/H0.S1.M4.txt` |
+| H0.S1.M5 | Ejecutores A–D lanzados en la nube | `RemoteTrigger create` ×4 | PASS: 4 × HTTP 200, `evidencia/H0.S1.M5.txt` |
+
+## A medias
+
+ninguna
+
+## Pendiente
+
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H1.S1, H1.S2 | TODO (lote A corriendo en la nube) | Entrega del ejecutor A + veredicto del revisor |
+| H3 | TODO (lote B corriendo) | Entrega del ejecutor B + revisor |
+| H4.S1.M1, M2 | TODO (lote C corriendo) | Entrega del ejecutor C |
+| H4.S1.M3 | TODO — DECISION_REQUIRED | **Pablo** aprueba la lista de servicios nuevos |
+| H4.S2 | TODO | H4.S1.M3 + merge del lote B |
+| H5.S2, H5.S3 | TODO (lote D corriendo) | Entrega del ejecutor D + revisor |
+| H5.S1 | TODO | Merge de EJEC-12 (PR #565), que toca `comun-mensajeria` |
+| H2 | TODO | Merge de #562 (MVP) y de los lotes A, B y D, para no mover carpetas debajo de ramas vivas |
+| H1.S3 | TODO — acción destructiva sobre algo compartido | 0 PRs vivos + backup restaurado + **OK de Pablo en el momento** |
+| H6 | TODO | Veredictos de los revisores, regresión, PRs a dev y test |
+
+## Evidencia
+
+- `evidencia/H0.S1.M2.txt` · `evidencia/H0.S1.M3.txt` · `evidencia/H0.S1.M4.txt` · `evidencia/H0.S1.M5.txt`
+
+```text
+$ python3 .claude/hooks/plan_status.py
+docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+  Avance: 5/56 microtareas HECHO  (8.9%)
+  Estados: TODO=51  HECHO=5
+```
+
+## No cubierto
+
+- Que las cuatro sesiones de nube hayan arrancado: se programaron para las 01:58 UTC y este reporte se escribe antes. Se sigue con `RemoteTrigger list_runs`.
+- Que el tablero renderice sin fallas: su verificación (`check`) estaba en `checking` al escribir esto.
+- Los revisores todavía no se lanzaron: se lanzan cuando cada ejecutor abre su PR draft.
+
+## Desvíos del plan
+
+- El ejecutor ya no edita el `PLAN.md` (estado en `sesiones/entregas/<lote>.md`) y no pushea al espejo; el espejo lo sincroniza el orquestador. Motivo: cuatro ramas editando el mismo archivo chocan, y no está verificado que las sesiones de nube tengan permiso de escritura sobre PasanakuFrontend.
+- Las ramas de los lotes salen de esta rama, no de `origin/dev`, para que tengan el plan y los prompts.
+
+## Riesgos residuales
+
+- **Trabajo vivo del MVP** (PRs #562, #563, #565, #566, #568 y #569): la reescritura del historial y la reorganización de carpetas quedaron detrás de su merge. Si se hicieran antes, romperían esas ramas.
+- **`refs/pull/*` en GitHub** retienen las capturas aunque se reescriba el historial (AMB-4): el repo remoto puede no bajar de tamaño sin un pedido a GitHub Support.
+- **El plugin `jwt` de Kong OSS no lee JWKS**: una rotación de clave de identidad obliga a regenerar `kong.yml`.
+- Las sesiones de nube recibieron los conectores Claude_Docs y Claude_Code_Remote sin pedirlos (el servidor los adjunta por defecto).
+
+## Decisiones y ambigüedades
+
+- Decisiones de Pablo (capturas + historial, artifact de CI, Kong OSS DB-less, identidad propia, inventario con aprobación, raíz limpia, sesiones de nube, Kafka, balanceo de Kong): tabla en el PLAN.
+- Decisiones técnicas tomadas por el orquestador, **a confirmar por Pablo**: Grafana/Tempo/Loki y Schema Registry **sí**; Debezium, Vault y mesh mTLS **no por ahora** (con ADR); Spring Boot por defecto para los servicios nuevos.
+- AMB-1 a AMB-4 registradas en el PLAN, con el supuesto tomado y a quién confirmarlas (Pablo).
