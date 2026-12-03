@@ -182,7 +182,8 @@ jobs:
           for config in kong.yml kong.test.yml kong.desplegado.yml; do
             docker run --rm -v "$PWD/despliegue/kong:/k:ro" -e KONG_DATABASE=off kong:3.9.1 kong config parse "/k/$config"
           done
-          # H3.S2.M6: la imagen de produccion se construye con su artefacto y se verifica por dentro (falla cerrado).
+          # H3.S2.M6 (ronda 7): la imagen de produccion se construye SIN --build-arg y se verifica por dentro: su
+          # /opt/aportaya/kong.yml tiene que ser kong.desplegado.yml byte a byte (falla cerrado por el artefacto real).
           despliegue/kong/construir_produccion.sh ci
 
       # `verificar_pruebas_web.py` lee los contratos con PyYAML, que el runner no trae:

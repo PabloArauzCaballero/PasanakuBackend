@@ -48,6 +48,15 @@ def _camino(route, url):
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 _FUENTES_DE_DESPLIEGUE = ("despliegue", "scripts", ".github/workflows", "docker-compose.coolify.yml", "docker-compose.yml")
+_SUFIJOS_DE_DESPLIEGUE = (".sh", ".bash", ".py", ".yml", ".yaml", ".md", ".mk", ".hcl", "")
+
+# H3.S2.M6, ronda 7 (REV-B6): el inventario se arma por ESTRUCTURA, no por la forma del texto. Un comando de build es
+# cualquier invocacion de un constructor de imagenes OCI cuyo subcomando efectivo construye, con lo que sea entre medio
+# (opciones globales como `--context x`, `-H x`, `--config x`, `--log-level x`): `docker build`, `docker image build`,
+# `docker buildx build`, `docker buildx bake`, `docker builder build`, `podman build`, `buildah bud`, `nerdctl build`.
+_CONSTRUCTORES = {"docker", "podman", "nerdctl", "buildah"}
+_SUBCOMANDOS_QUE_CONSTRUYEN = {"build", "bake", "bud"}
+_SEPARADORES = {"&&", "||", ";", "|", "&", "(", ")", ";;"}
 
 
 def _etiqueta(imagen):
@@ -57,14 +66,49 @@ def _etiqueta(imagen):
     return imagen.split("aportaya/kong:", 1)[1] if "aportaya/kong:" in imagen else imagen
 
 
-def _docker_build(linea):
-    """(etiqueta, CONFIG o None) de una linea con `docker build`, con cualquier orden y forma de las opciones
-    (`--build-arg CONFIG=x`, `--build-arg=CONFIG=x`, `-t x`, `--tag x`, `--tag=x`, `-tx`)."""
+def _tokens(linea):
+    lexer = shlex.shlex(linea, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    lexer.commenters = ""
     try:
-        tokens = shlex.split(linea, comments=False, posix=True)
+        return list(lexer)
     except ValueError:
-        tokens = [t.strip("\"'") for t in linea.split()]
-    config = etiqueta = None
+        return [t.strip("\"'") for t in linea.split()]
+
+
+def _segmentos(tokens):
+    """Parte una linea de shell en comandos simples (`a && b; c | d`)."""
+    segmento = []
+    for t in tokens:
+        if t in _SEPARADORES:
+            if segmento:
+                yield segmento
+            segmento = []
+        else:
+            segmento.append(t)
+    if segmento:
+        yield segmento
+
+
+def _es_build(segmento):
+    """True si el comando simple invoca un constructor de imagenes que construye. Busca el ejecutable en cualquier
+    posicion (`sudo docker`, `construir docker`, `CONFIG=x docker`, `/usr/bin/docker`) y despues el primer token que
+    no sea una opcion ni su valor; si es `image`, `buildx` o `builder`, mira el siguiente. Fail-closed: si una opcion
+    global desconocida se come el subcomando, igual se reconoce cualquier `build`/`bake`/`bud` suelto del comando."""
+    for i, t in enumerate(segmento):
+        if t.rsplit("/", 1)[-1] in _CONSTRUCTORES:
+            resto = segmento[i + 1:]
+            return any(r in _SUBCOMANDOS_QUE_CONSTRUYEN for r in resto)
+    # Otros constructores (kaniko, img, ...): toda invocacion con `--build-arg` es una build.
+    return any(t == "--build-arg" or t.startswith("--build-arg=") for t in segmento)
+
+
+def _docker_build(tokens):
+    """(etiquetas, CONFIG o None) de un comando de build, con cualquier orden y forma de las opciones
+    (`--build-arg CONFIG=x`, `--build-arg=CONFIG=x`, `-t x`, `--tag x`, `--tag=x`, `-tx`, `--destination x`) y, en
+    `bake`, `--set <target>.args.CONFIG=x` / `--set <target>.tags=x`."""
+    config = None
+    etiquetas = []
     i = 0
     while i < len(tokens):
         t, siguiente = tokens[i], tokens[i + 1] if i + 1 < len(tokens) else None
@@ -73,65 +117,183 @@ def _docker_build(linea):
             valor_arg, i = siguiente, i + 1
         elif t.startswith("--build-arg="):
             valor_arg = t.split("=", 1)[1]
-        elif t in ("-t", "--tag") and siguiente is not None:
-            etiqueta, i = siguiente, i + 1
-        elif t.startswith("--tag="):
-            etiqueta = t.split("=", 1)[1]
+        elif t in ("-t", "--tag", "--destination") and siguiente is not None:
+            etiquetas.append(siguiente)
+            i += 1
+        elif t.startswith(("--tag=", "--destination=")):
+            etiquetas.append(t.split("=", 1)[1])
         elif t.startswith("-t") and not t.startswith("--") and len(t) > 2:
-            etiqueta = t[2:]
+            etiquetas.append(t[2:])
+        elif t == "--set" and siguiente is not None:
+            clave, _, valor = siguiente.partition("=")
+            if clave.endswith(".args.CONFIG"):
+                valor_arg = "CONFIG=" + valor
+            elif clave.endswith(".tags"):
+                etiquetas.append(valor)
+            i += 1
         if valor_arg is not None and valor_arg.startswith("CONFIG="):
             config = valor_arg.split("=", 1)[1]
         elif valor_arg == "CONFIG":
             # `--build-arg CONFIG` sin valor toma el del entorno: no se sabe cual es, nunca cuenta como produccion.
             config = "<del entorno>"
         i += 1
-    return _etiqueta(etiqueta), config
+    return [_etiqueta(e) for e in etiquetas] or ["?"], config
 
 
-def _builds_de_compose(datos):
-    """(etiqueta, CONFIG o None) de cada `build:` cuyo contexto es la carpeta de Kong, en cualquier lugar del YAML y
-    con cualquier orden de claves; `args` como mapa o como lista `CONFIG=x`; `build: ../kong` abreviado."""
+def _config_de_args(args):
+    if isinstance(args, dict):
+        return args.get("CONFIG")
+    if isinstance(args, list):
+        return next((a.split("=", 1)[1] if "=" in a else "<del entorno>"
+                     for a in args if isinstance(a, str) and a.split("=", 1)[0] == "CONFIG"), None)
+    if isinstance(args, str):  # build-push-action: `build-args: |` con una `K=v` por linea (o separadas por coma)
+        return _config_de_args([a.strip() for a in re.split(r"[\n,]", args) if a.strip()])
+    return None
+
+
+_KONG = (RAIZ / "despliegue/kong").resolve()
+_BASE = [RAIZ]  # carpeta del archivo que se esta leyendo (compose resuelve `context` relativo a ella)
+
+
+def _apunta_a_kong(*valores):
+    """Un contexto o Dockerfile de Kong, resuelto como camino y no por la forma del texto: el valor (sin espacios
+    fuera de `${{ }}`), relativo a la carpeta del archivo o a la raiz del repo, es `despliegue/kong` o un
+    `Dockerfile*`/`Containerfile*` adentro. Un prefijo `${{ ... }}/` o `$VAR/` se lee como la raiz del checkout
+    (`${{ github.workspace }}/despliegue/kong`)."""
+    for v in valores:
+        if not isinstance(v, str):
+            continue
+        v = v.replace("\\", "/").strip().strip("\"'")
+        v = re.sub(r"^(?:\$\{\{[^}]*\}\}|\$\{?\w+\}?)/", "", v)
+        if not v or re.search(r"\s|\$", v):
+            continue
+        for base in (_BASE[0], RAIZ):
+            try:
+                ruta = (base / v).resolve()
+            except (OSError, ValueError):
+                continue
+            if ruta == _KONG or (ruta.parent == _KONG and ruta.name.startswith(("Dockerfile", "Containerfile"))):
+                return True
+    return False
+
+
+def _builds_de_yaml(datos, vistos=None):
+    """(etiqueta, CONFIG o None) de cada build de Kong en un YAML ya parseado, en cualquier lugar y con cualquier
+    orden de claves: `build:` de compose (mapa o abreviado `build: ../kong`; `args` como mapa o lista) y pasos de
+    workflow `docker/build-push-action` (`with.context`, `with.file`, `with.build-args`, `with.tags`). Un nodo
+    alcanzado por un alias de YAML se cuenta una vez."""
+    vistos = set() if vistos is None else vistos
     encontrados = []
     if isinstance(datos, dict):
+        if id(datos) in vistos:
+            return []
+        vistos.add(id(datos))
         build = datos.get("build")
-        contexto = build if isinstance(build, str) else (build or {}).get("context") if isinstance(build, dict) else None
-        dockerfile = build.get("dockerfile") if isinstance(build, dict) else None
-        de_kong = isinstance(contexto, str) and contexto.rstrip("/").endswith("kong")
-        # Otro contexto con el Dockerfile de Kong (`context: .` + `dockerfile: despliegue/kong/Dockerfile`).
-        de_kong = de_kong or (isinstance(dockerfile, str) and "kong/" in dockerfile.replace("\\", "/"))
-        if de_kong:
-            args = build.get("args") if isinstance(build, dict) else None
-            config = None
-            if isinstance(args, dict):
-                config = args.get("CONFIG")
-            elif isinstance(args, list):
-                config = next((a.split("=", 1)[1] if "=" in a else "<del entorno>"
-                               for a in args if isinstance(a, str) and a.split("=", 1)[0] == "CONFIG"), None)
-            encontrados.append((_etiqueta(datos.get("image")), config))
+        if build is not None:
+            contexto = build if isinstance(build, str) else build.get("context") if isinstance(build, dict) else None
+            dockerfile = build.get("dockerfile") if isinstance(build, dict) else None
+            if _apunta_a_kong(contexto, dockerfile):
+                args = build.get("args") if isinstance(build, dict) else None
+                encontrados.append((_etiqueta(datos.get("image")), _config_de_args(args)))
+        uses = datos.get("uses")
+        if isinstance(uses, str) and "build-push-action" in uses:
+            con = datos.get("with") or {}
+            tags = [t.strip() for t in re.split(r"[\n,]", str(con.get("tags") or "")) if t.strip()]
+            if _apunta_a_kong(con.get("context"), con.get("file")) or any("kong" in t.lower() for t in tags):
+                config = _config_de_args(con.get("build-args"))
+                encontrados += [(_etiqueta(t), config) for t in tags] or [("?", config)]
         for v in datos.values():
-            encontrados += _builds_de_compose(v)
+            encontrados += _builds_de_yaml(v, vistos)
     elif isinstance(datos, list):
+        if id(datos) in vistos:
+            return []
+        vistos.add(id(datos))
         for v in datos:
-            encontrados += _builds_de_compose(v)
+            encontrados += _builds_de_yaml(v, vistos)
     return encontrados
 
 
-_CONTEXTO_KONG = re.compile(r"^\s*-?\s*(?:context|build):\s*['\"]?\S*kong/?['\"]?\s*$", re.M)
-_DOCKERFILE_KONG = re.compile(r"^\s*-?\s*dockerfile:\s*['\"]?\S*kong/\S*['\"]?\s*$", re.M)
+def _nodos_de_build_de_kong(datos, vistos=None):
+    """Cuantos nodos del YAML parseado tienen un escalar que apunta a Kong como contexto o Dockerfile (un valor que
+    termina en `kong` o en `kong/Dockerfile`), sea cual sea su clave: lo que el criterio de `SIN-CLASIFICAR` compara
+    contra las builds que el inventario si leyo. Escalares de YAML, no regex sobre el texto."""
+    vistos = set() if vistos is None else vistos
+    if not isinstance(datos, (dict, list)) or id(datos) in vistos:
+        return 0
+    vistos.add(id(datos))
+    # `image: aportaya/kong` nombra la imagen, no la construye: no cuenta.
+    valores = [v for k, v in datos.items() if k != "image"] if isinstance(datos, dict) else datos
+    propio = any(isinstance(v, str) and _apunta_a_kong(v) for v in valores)
+    return int(propio) + sum(_nodos_de_build_de_kong(v, vistos) for v in valores)
+
+
+def _cadena_hcl(texto):
+    m = re.match(r'\s*"((?:[^"\\]|\\.)*)"', texto)
+    return m.group(1) if m else None
+
+
+def _bloques_hcl(texto):
+    """{nombre: cuerpo} de cada `target "nombre" { ... }` de un docker-bake.hcl (llaves balanceadas)."""
+    bloques = {}
+    for m in re.finditer(r'\btarget\s+"([^"]+)"\s*\{', texto):
+        nivel, j = 1, m.end()
+        while j < len(texto) and nivel:
+            nivel += {"{": 1, "}": -1}.get(texto[j], 0)
+            j += 1
+        bloques[m.group(1)] = texto[m.end():j - 1]
+    return bloques
+
+
+def _target_hcl(cuerpo):
+    target = {}
+    for clave in ("context", "dockerfile"):
+        m = re.search(rf"^\s*{clave}\s*=\s*(.+)$", cuerpo, re.M)
+        if m:
+            target[clave] = _cadena_hcl(m.group(1)) or m.group(1).strip()
+    m = re.search(r"^\s*args\s*=\s*\{(.*?)\}", cuerpo, re.M | re.S)
+    if m:
+        target["args"] = {k: v for k, v in re.findall(r'"?(\w+)"?\s*=\s*"([^"]*)"', m.group(1))}
+    m = re.search(r"^\s*tags\s*=\s*\[(.*?)\]", cuerpo, re.M | re.S)
+    if m:
+        target["tags"] = re.findall(r'"([^"]*)"', m.group(1))
+    m = re.search(r"^\s*inherits\s*=\s*\[(.*?)\]", cuerpo, re.M | re.S)
+    if m:
+        target["inherits"] = re.findall(r'"([^"]*)"', m.group(1))
+    return target
+
+
+def _builds_de_bake(targets):
+    """(etiqueta, CONFIG o None) por tag de cada target de bake de Kong, con `inherits` resuelto."""
+    def resuelto(nombre, pila=()):
+        t = dict(targets.get(nombre) or {})
+        for padre in t.get("inherits", []):
+            if padre not in pila:
+                base = resuelto(padre, pila + (nombre,))
+                t = {**base, **t, "args": {**base.get("args", {}), **t.get("args", {})}}
+        return t
+    encontrados = []
+    for nombre in targets:
+        t = resuelto(nombre)
+        if _apunta_a_kong(t.get("context"), t.get("dockerfile")) or any("kong" in x.lower() for x in t.get("tags", [])):
+            config = (t.get("args") or {}).get("CONFIG")
+            encontrados += [(_etiqueta(x), config) for x in t.get("tags", [])] or [("?", config)]
+    return encontrados
 
 
 def _construcciones_de_kong():
-    """(archivo, etiqueta, CONFIG o None) de cada `docker build` de Kong y cada `build:` de compose con contexto en
-    la carpeta de Kong. Comentarios incluidos: son los comandos que la gente copia. Una `build:` de Kong que el YAML
-    no deja clasificar (archivo que no parsea, o mas apariciones en el texto que builds leidas) sale como
-    `SIN-CLASIFICAR` y hace fallar el test."""
+    """(archivo, etiqueta, CONFIG o None) de cada construccion de la imagen de Kong en las fuentes de despliegue:
+    comandos de build (cualquier constructor y forma, ver `_es_build`), `build:` de compose y pasos
+    `docker/build-push-action` (YAML parseado), y targets de bake (`*.hcl`, `docker-bake*.json`). Comentarios
+    incluidos: son los comandos que la gente copia. Lo que menciona Kong y el inventario no deja clasificar (un YAML,
+    HCL o JSON que no se lee, o mas nodos que apuntan a Kong que builds leidas) sale como `SIN-CLASIFICAR`."""
     archivos = []
     for fuente in _FUENTES_DE_DESPLIEGUE:
         ruta = RAIZ / fuente
         if ruta.is_file():
             archivos.append(ruta)
         elif ruta.is_dir():
-            archivos += [a for a in sorted(ruta.rglob("*")) if a.is_file() and a.suffix in (".sh", ".py", ".yml", ".yaml", ".md", "")]
+            archivos += [a for a in sorted(ruta.rglob("*")) if a.is_file() and (
+                a.suffix in _SUFIJOS_DE_DESPLIEGUE or (a.suffix == ".json" and "bake" in a.name.lower()))]
     builds = []
     for archivo in archivos:
         if archivo.name == "test_generar_gateway.py":
@@ -139,22 +301,45 @@ def _construcciones_de_kong():
         texto = archivo.read_text(encoding="utf-8", errors="replace")
         origen = str(archivo.relative_to(RAIZ))
         de_kong = "despliegue/kong" in origen
+        _BASE[0] = archivo.parent
+        menciona_kong = "kong" in texto.lower()
         # Une las continuaciones de linea (`\` al final, con o sin `#` de comentario en la siguiente).
         for linea in re.sub(r"\\\n\s*#?\s*", " ", texto).splitlines():
-            if re.search(r"docker\s+(?:buildx\s+)?build\b", linea) and ("despliegue/kong" in linea or de_kong):
-                builds.append((origen, *_docker_build(linea[linea.index("docker"):])))
-        if archivo.suffix in (".yml", ".yaml"):
-            apariciones = len(_CONTEXTO_KONG.findall(texto))
+            for segmento in _segmentos(_tokens(linea)):
+                if _es_build(segmento) and (de_kong or "kong" in " ".join(segmento).lower()):
+                    etiquetas, config = _docker_build(segmento)
+                    builds += [(origen, e, config) for e in etiquetas]
+        if archivo.suffix in (".yml", ".yaml") and menciona_kong:
             try:
-                leidas = _builds_de_compose(gg.yaml.safe_load(texto))
+                datos = gg.yaml.safe_load(texto)
             except gg.yaml.YAMLError:
-                leidas = []
-                # Sin YAML legible, un `dockerfile:` de Kong tambien es una build que nadie clasifico.
-                apariciones += len(_DOCKERFILE_KONG.findall(texto))
+                builds.append((origen, "SIN-CLASIFICAR", "YAML ilegible que menciona kong"))
+                continue
+            leidas = _builds_de_yaml(datos)
             builds += [(origen, etiqueta, config) for etiqueta, config in leidas]
-            if apariciones > len(leidas):
-                builds.append((origen, "SIN-CLASIFICAR", f"{apariciones} apariciones, {len(leidas)} leidas"))
+            nodos = _nodos_de_build_de_kong(datos)
+            if nodos > len(leidas):
+                builds.append((origen, "SIN-CLASIFICAR", f"{nodos} nodos apuntan a kong, {len(leidas)} builds leidas"))
+        elif archivo.suffix == ".hcl" or (archivo.suffix == ".json" and "bake" in archivo.name.lower()):
+            try:
+                if archivo.suffix == ".json":
+                    targets = (__import__("json").loads(texto) or {}).get("target", {})
+                else:
+                    targets = {n: _target_hcl(c) for n, c in _bloques_hcl(texto).items()}
+                leidas = _builds_de_bake(targets)
+            except (ValueError, AttributeError, TypeError):
+                leidas = []
+            builds += [(origen, etiqueta, config) for etiqueta, config in leidas]
+            if menciona_kong and not leidas:
+                builds.append((origen, "SIN-CLASIFICAR", "archivo de bake que menciona kong sin target leido"))
     return builds
+
+
+def _instrucciones_dockerfile(texto):
+    """[(INSTRUCCION, argumentos)] de un Dockerfile, con continuaciones unidas y sin comentarios."""
+    sin_comentarios = "\n".join(l for l in texto.splitlines() if not l.lstrip().startswith("#"))
+    unidas = re.sub(r"\\\n", " ", sin_comentarios)
+    return [(m.group(1).upper(), m.group(2).strip()) for m in re.finditer(r"^\s*(\w+)\s+(.*)$", unidas, re.M)]
 
 
 class GenerarGatewayTest(unittest.TestCase):
@@ -394,6 +579,39 @@ class GenerarGatewayTest(unittest.TestCase):
         default = re.search(r"^ARG CONFIG=(\S+)$", dockerfile, re.M)
         self.assertIsNotNone(default, "el Dockerfile de Kong tiene que declarar ARG CONFIG con default")
         self.assertEqual(default.group(1), gg.SALIDA_DESPLEGADO.name)
+        # Ronda 7 (REV-B6, R6-4/R6-5): lo que termina en /opt/aportaya/kong.yml se lee de la ESTRUCTURA del
+        # Dockerfile, no del primer ARG. Una etapa; un solo ARG CONFIG; nadie redefine CONFIG con ENV; un solo
+        # escritor de /opt/aportaya/kong.yml y con ${CONFIG}; a /opt/aportaya solo entran los dos guiones de
+        # arranque, por nombre; ningun RUN/ONBUILD toca la config. La CI ademas construye la imagen SIN argumentos y
+        # compara lo que quedo adentro (construir_produccion.sh, paso 6k).
+        instrucciones = _instrucciones_dockerfile(dockerfile)
+        self.assertEqual([i for i, _ in instrucciones].count("FROM"), 1, "Kong se construye en una sola etapa")
+        self.assertEqual(sum(1 for i, a in instrucciones if i == "ARG" and re.match(r"CONFIG\b", a)), 1,
+                         "un solo ARG CONFIG")
+        workdir, escritores = "/", []
+        for instruccion, args in instrucciones:
+            self.assertNotIn(instruccion, ("ONBUILD",), args)
+            if instruccion == "ENV":
+                self.assertIsNone(re.search(r"(?:^|\s)CONFIG[=\s]", args), ("ENV redefine CONFIG", args))
+            if instruccion == "WORKDIR":
+                workdir = args if args.startswith("/") else workdir.rstrip("/") + "/" + args
+            if instruccion == "RUN":
+                self.assertIsNone(re.search(r"kong[^/\s]*\.ya?ml|/opt/aportaya|CONFIG|simulador", args), ("RUN", args))
+            if instruccion in ("COPY", "ADD"):
+                partes = [p for p in shlex.split(args) if not p.startswith("--chown=") and not p.startswith("--chmod=")]
+                self.assertFalse(any(p.startswith("--") for p in partes), (instruccion, args, "sin --from ni --link"))
+                *fuentes, destino = partes
+                destino = destino if destino.startswith("/") else workdir.rstrip("/") + "/" + destino
+                if destino.rstrip("/") == "/opt/aportaya/kong.yml":
+                    escritores.append((instruccion, fuentes))
+                elif destino.rstrip("/").rstrip(".").rstrip("/") in ("/opt/aportaya", "/opt", ""):
+                    self.assertTrue(set(fuentes) <= {"inyectar.lua", "arrancar.sh"}, (instruccion, args))
+                else:
+                    self.assertFalse(destino.startswith("/opt/aportaya"), (instruccion, args))
+        self.assertEqual(escritores, [("COPY", ["${CONFIG}"])], "un solo COPY ${CONFIG} a /opt/aportaya/kong.yml")
+        arranque = (RAIZ / "despliegue/kong/arrancar.sh").read_text(encoding="utf-8")
+        self.assertRegex(arranque, r"(?m)^BASE=/opt/aportaya/kong\.yml$")
+        self.assertRegex(dockerfile, r'(?m)^ENTRYPOINT \["/opt/aportaya/arrancar\.sh"\]$')
         # (2) Ese artefacto no reenvia nada del simulador (ninguna route de un service lo menciona).
         desplegado = gg.yaml.safe_load((RAIZ / "despliegue/kong" / default.group(1)).read_text(encoding="utf-8"))
         for s in desplegado["services"]:
