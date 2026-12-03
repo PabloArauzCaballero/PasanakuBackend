@@ -88,6 +88,24 @@
 | H2.S4.M6 | merge-tree contra EJEC-10 y nice-mayer | sin conflictos | `git merge-tree --write-tree` ×2 | HECHO (evidencia/h2s4m6-merge-tree.txt: exit 0 ×2; EJEC-10 avanzó a b19d7d8d0 y chocó en el comentario de prueba_humo.sql: fusionado tomando su resolución, ambos son ancestros de HEAD) |
 | H2.S4.M7 | (agregada en ejecución) Fusionar nice-mayer 53d7c5f6b: 6 conflictos heredados de EJEC-10 (los mismos que registró la integración 25) + bóveda CU-28 correlativa 01–24 (el gate de la bóveda exige códigos correlativos y EJEC-10 no había anotado 09–22) | `verificar_boveda.py` y `verificar_criterios.py` exit 0 | `git merge --no-ff origin/claude/nice-mayer-29szbv` + gates | HECHO (commit 3c5a3389f; boveda sin FALLA, criterios «Sin divergencias») |
 
+## H3 — EJEC-20c · relevo de la integración 31 (ROJA, no integrada)
+**Origen:** `origin/claude/nice-mayer-29szbv:docs/trabajo/2026-12-01-mvp-ciclo-central/evidencia/integracion-31-NO-integrada.txt` — rojo 1 spotlessCheck (2 tests nuevos de EJEC-20); rojo 2 testBarrido: `CU21CobrarAporte.java` 302 líneas (> 300) al combinar EJEC-19 + EJEC-20.
+**CA:** Dado el árbol de EJEC-20 fusionado con nice-mayer (integraciones 28–30), cuando corren spotlessCheck, check estático, testBarrido y la regresión de aportes/entregas, entonces todo sale verde sin tocar tests, sin subir límites y sin cambiar comportamiento.
+**DoD:** gates de abajo con salida literal en `evidencia/h3-*.txt`; `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` limpio.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Fusionar `origin/claude/nice-mayer-29szbv` (int. 28 EJEC-18, 29 EJEC-19, 30 EJEC-10); conflicto de `CU-21 Cobrar el aporte del período.md` resuelto conservando ambos escenarios | sin marcadores de conflicto | `grep -c '<<<<<<<'` = 0 + commit de merge | HECHO (commit 1048f955a; 0 marcadores) |
+| H3.S1.M2 | `spotlessApply` en aportes (solo formato de CU19RecaudoTrasReembolsoTest y CU21RecaudoTrasCompensacionTest) | spotlessCheck exit 0 | `./gradlew :servicios:aportes:spotlessCheck` | HECHO (commit fbdd2ff3a; spotlessCheck aportes exit 0 en h3-s2m1-barrido.txt) |
+| H3.S2.M1 | Partir `CU21CobrarAporte`: el cálculo del recargo diario de las vencidas pasa a la colaboradora `RecargoDeLasVencidas` (mismo paquete); `generarRecargos` delega; API pública igual | < 300 líneas y testBarrido verde | `wc -l` + `./gradlew :servicios:aportes:testBarrido` | HECHO (evidencia/h3-s2m1-barrido.txt: 258 líneas, testBarrido exit 0) |
+| H3.S3.M1 | spotlessCheck + `check -x test -x jacocoTestCoverageVerification -x jacocoTestReport` | exit 0 | `./gradlew spotlessCheck` + `./gradlew check -x …` | TODO |
+| H3.S3.M2 | Regresión `--rerun-tasks` aportes (test webTest integrationTest contractTest sagaTest) | 0 fallos | `./gradlew :servicios:aportes:{…} --rerun-tasks` | TODO |
+| H3.S3.M3 | Regresión `--rerun-tasks` entregas (ídem) | 0 fallos | `./gradlew :servicios:entregas:{…} --rerun-tasks` | TODO |
+| H3.S3.M4 | Esquema ×2 + semillas ×2 (0 inserts la 2.ª) + prueba_humo 0 FALLA | exit 0, 0 ERROR | `psql -f sql/aplicar.sql` ×2 | TODO |
+| H3.S3.M5 | `ci_pasos.sh` 15/15 | 15/15 | `bash docs/trabajo/2026-12-02-pre-pr/evidencia/ci_pasos.sh` | TODO |
+| H3.S3.M6 | merge-tree contra nice-mayer | sin conflictos | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | TODO |
+
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
