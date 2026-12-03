@@ -11,8 +11,9 @@ de `servicios/*/src/main/java` con tipo LITERAL y carga `Map.of(...)` LITERAL, a
 - `properties` y `required` = las claves del `Map.of`. `Map.of` rechaza valores nulos
   (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#unmodifiable), asi que toda clave
   esta siempre presente: por eso son obligatorias.
-- tipo del valor, solo cuando el codigo lo dice sin ambiguedad: `x.toString()`, `String.valueOf(x)`, `x.name()` y
-  literales de texto -> `string`; `true`/`false` -> `boolean`. Cualquier otra expresion queda SIN restriccion de tipo
+- el tipo del evento puede ser un literal o una constante `static final String X = "..."` del mismo archivo.
+- tipo del valor, solo cuando el codigo lo dice sin ambiguedad: `x.toString()`, `String.valueOf(x)`, `x.name()`,
+  literales de texto y constantes `static final String` del mismo archivo -> `string`; `true`/`false` -> `boolean`. Cualquier otra expresion queda SIN restriccion de tipo
   (`{}`): adivinar el tipo de una variable por su nombre es inventar.
 - `additionalProperties: false`: la carga es un `Map.of` cerrado, no lleva otras claves.
 
@@ -77,13 +78,16 @@ def _argumentos(texto: str, inicio: int) -> tuple[list[str], int]:
     raise ValueError("parentesis sin cerrar")
 
 
-def _tipo_de(expr: str) -> dict:
+_CONSTANTE = re.compile(r'\bstatic\s+final\s+String\s+([A-Z][A-Z0-9_]*)\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
+
+
+def _tipo_de(expr: str, constantes: dict[str, str]) -> dict:
     e = re.sub(r"\s+", " ", expr).strip()
-    if re.fullmatch(r'"(?:[^"\\]|\\.)*"', e):
+    if e in constantes or re.fullmatch(r'"(?:[^"\\]|\\.)*"', e):
         return {"type": "string"}
     if e in ("true", "false"):
         return {"type": "boolean"}
-    if e.endswith(".toString()") or e.endswith(".name()") or e.startswith("String.valueOf("):
+    if e.endswith((".toString()", ".name()")) or e.startswith("String.valueOf("):
         return {"type": "string"}
     return {}
 
@@ -93,6 +97,8 @@ def extraer() -> tuple[dict[str, dict], dict[str, str]]:
     hallazgos: dict[str, str] = {}
     for archivo in sorted(SERVICIOS.glob("*/src/main/java/**/*.java")):
         texto = archivo.read_text(encoding="utf-8", errors="replace")
+        # `static final String X = "..."` del MISMO archivo: un tipo o un valor en constante sigue siendo literal.
+        constantes = dict(_CONSTANTE.findall(texto))
         for m in re.finditer(r"new EventoDominio\s*\(", texto):
             linea = texto.count("\n", 0, m.start()) + 1
             cita = f"{archivo.relative_to(R).as_posix()}:{linea}"
@@ -103,10 +109,13 @@ def extraer() -> tuple[dict[str, dict], dict[str, str]]:
             if len(args) != 5:
                 continue
             tipo_lit = re.fullmatch(r'"([^"]+)"', args[0])
-            if not tipo_lit:
+            if tipo_lit:
+                tipo = tipo_lit.group(1)
+            elif args[0] in constantes:
+                tipo = constantes[args[0]]
+            else:
                 hallazgos.setdefault(f"(tipo calculado) {cita}", "tipo no literal")
                 continue
-            tipo = tipo_lit.group(1)
             if not TIPO.match(tipo):
                 continue
             carga = args[3]
@@ -126,7 +135,7 @@ def extraer() -> tuple[dict[str, dict], dict[str, str]]:
                 if not clave:
                     props = None
                     break
-                props[clave.group(1)] = _tipo_de(v)
+                props[clave.group(1)] = _tipo_de(v, constantes)
             if props is None:
                 hallazgos[tipo] = f"clave no literal en {cita}"
             sitios.setdefault(tipo, []).append((cita, props))

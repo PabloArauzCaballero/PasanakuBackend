@@ -1,25 +1,28 @@
-# H5.S1.M1 — evidencia literal (2026-12-03, rama claude/kong-g-schema-registry @ cdf551fbb)
+# H5.S1.M1 — evidencia literal (2026-12-03, rama claude/kong-g-schema-registry @ f74033276 = merge de nice-mayer @ 9845599c6)
+# Primera corrida sobre cdf551fbb en el commit 649247d0e; esta es la re-verificacion tras el merge (regla 30.4).
 
 $ docker compose -f despliegue/compose/base.yml --profile base up -d --wait kafka
-Container aportaya-kafka Healthy   (imagen confluentinc/cp-kafka:7.7.1, tirada de mirror.gcr.io y re-etiquetada)
+ Container aportaya-kafka Healthy   (confluentinc/cp-kafka:7.7.1, tirada de mirror.gcr.io y re-etiquetada)
 
-$ docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --list   # ANTES de provisionar
-
-exit=0
-...
+$ bash despliegue/host/crear-topicos.sh aportaya-kafka   # tras el merge de nice-mayer @ 9845599c6
 crear-topicos: 333 topicos en aportaya-kafka (kafka:9092), 3 a la vez
 crear-topicos: rc=0, topicos aportaya.* existentes: 334 de 334
 exit=0
 
-$ docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --list | wc -l
-334
-(lista completa en H5.S1.M1-kafka-topics-list.txt)
+$ docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --list > H5.S1.M1-kafka-topics-list.txt; echo exit=$?; wc -l
+exit=0
+336
+$ grep -v "^aportaya\." H5.S1.M1-kafka-topics-list.txt
+__consumer_offsets
+_schemas
 
-$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-inventariar.py docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-kafka-topics-list.txt | tail -7
-Topicos internos del broker: ninguno
-TOTAL aportaya.*=334 · DLT=52 · con consumidor=52 · sin cita de productor=5 · tipos en el codigo=278
-SIN_CITA aportaya.aportes.periodo_recaudado
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-inventariar.py docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-kafka-topics-list.txt | tail -6
+Topicos internos del broker: `__consumer_offsets`, `_schemas`
+TOTAL aportaya.*=334 · DLT=52 · con consumidor=52 · sin cita de productor=4 · tipos en el codigo=279
 SIN_CITA aportaya.entregas.derecho_cedido
 SIN_CITA aportaya.grupos.sorteo_revelado
 SIN_CITA aportaya.identidad.cuenta_servicio_
 SIN_CITA aportaya.identidad.usuario_interno_
+
+$ grep -c "^| `aportaya" inventario/kafka.md   # una fila por topico del broker, cada una con duenio
+334

@@ -15,7 +15,7 @@ import sys
 
 R = pathlib.Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(R / "scripts"))
-import listar_topicos as lt  # noqa: E402
+import listar_topicos as lt
 
 SUF = ".DLT"
 
@@ -76,7 +76,7 @@ def main() -> int:
     print("|---|---|---|---|")
     sin_cita = []
     for t in aportaya:
-        base = t[: -len(SUF)] if t.endswith(SUF) else t
+        base = t.removesuffix(SUF)
         tipo = base[len("aportaya."):]
         dueno = tipo.split(".")[0].replace("_", "-")
         if t.endswith(SUF):

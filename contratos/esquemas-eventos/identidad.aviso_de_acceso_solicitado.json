@@ -10,9 +10,13 @@
     "afectadoId": {
       "type": "string"
     },
-    "canal": {},
+    "canal": {
+      "type": "string"
+    },
     "destinatarios": {},
-    "eventoNotificable": {},
+    "eventoNotificable": {
+      "type": "string"
+    },
     "eventoOrigen": {},
     "version": {}
   },
