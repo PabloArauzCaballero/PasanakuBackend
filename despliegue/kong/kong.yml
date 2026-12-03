@@ -1394,7 +1394,7 @@ upstreams:
         successes: 5
       unhealthy:
         http_failures: 3
-        tcp_failures: 3
+        tcp_failures: 1
         timeouts: 3
         http_statuses:
         - 500

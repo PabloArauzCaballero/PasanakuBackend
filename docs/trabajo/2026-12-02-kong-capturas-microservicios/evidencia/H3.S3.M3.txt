@@ -1,0 +1,46 @@
+# H3.S3.M3 — Failover con docker stop REAL de una réplica (2026-12-03T02:37:13Z)
+# Config: passive.unhealthy.tcp_failures=1 (corrección tras la 1.ª corrida, ver al final), active cada 2 s.
+
+## CASO A — docker stop (el contenedor sale: su IP y su nombre DNS desaparecen)
+### Antes
+   aportes:8080 HEALTHY [('172.19.0.9', 'HEALTHY')]
+   aportes-2:8080 HEALTHY [('172.19.0.10', 'HEALTHY')]
+$ docker stop aportaya-aportes-2   # 02:37:16.949
+  exited exit=143
+  t+0s aportes-2:8080 -> UNHEALTHY ['UNHEALTHY']
+### Peticiones continuas cada 0,2 s antes/durante/después del stop: conteo por código
+    100 200
+### Tras el healthcheck: 50 requests
+$ for i in $(seq 1 50); do curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer <válido>" localhost/api/v1/pagos/proveedores; done | sort | uniq -c
+     50 200
+  réplica que atendió (log de Kong):
+     53 arriba=172.19.0.9:8080
+### /health
+   aportes:8080 HEALTHY [('172.19.0.9', 'HEALTHY')]
+   aportes-2:8080 DNS_ERROR []
+→ Docker borra el nombre del contenedor parado: Kong deja al target sin direcciones (DNS_ERROR) y fuera de rotación.
+
+## CASO B — docker pause (el contenedor sigue en DNS pero no responde): camino del healthcheck activo -> UNHEALTHY
+### Antes
+   aportes:8080 HEALTHY [('172.19.0.9', 'HEALTHY')]
+   aportes-2:8080 HEALTHY [('172.19.0.10', 'HEALTHY')]
+$ docker pause aportaya-aportes-2   # 02:38:28.385
+  t+8s aportes-2:8080 -> UNHEALTHY ['UNHEALTHY']
+### Peticiones continuas cada 0,2 s antes/durante/después del pause: conteo por código
+    100 200
+### Tras el healthcheck: 50 requests
+$ for i in $(seq 1 50); do curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer <válido>" localhost/api/v1/pagos/proveedores; done | sort | uniq -c
+     50 200
+  réplica que atendió (log de Kong):
+     54 arriba=172.19.0.9:8080
+### /health
+   aportes:8080 HEALTHY [('172.19.0.9', 'HEALTHY')]
+   aportes-2:8080 UNHEALTHY [('172.19.0.10', 'UNHEALTHY')]
+$ docker unpause aportaya-aportes-2   (para dejar el entorno como estaba; la recuperación formal es H3.S3.M4)
+
+## Primera corrida (antes de la corrección), para que no se pierda: con passive.tcp_failures=3, 120 peticiones continuas
+## durante el stop dieron 119×200 y 1×500. Log de Kong de esa petición (request_id cd852c5e…):
+  connect() failed (111: Connection refused) ... upstream 172.19.0.10  (x2, 'unhealthy TCP increment (1/3)', '(2/3)')
+  upstream timed out (110) while connecting ... 172.19.0.10 ; 'trying to increment a target that is not in the list'
+  Causa: least-connections volvió a elegir la réplica caída (0 conexiones activas) en el reintento y el umbral pasivo
+  de 3 no llegó antes de que el DNS la quitara. Tras el healthcheck, aun entonces, 50/50 dieron 200.
