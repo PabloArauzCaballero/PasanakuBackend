@@ -52,12 +52,10 @@ aportaya:
       cron: "0 15 8 * * *"          # 08:15 en la zona de la plataforma, dentro de la ventana de envío (sintético)
     consultas:
       # Sin esto encendido no hay credencial: toda consulta falla cerrada sin salir. Encendido, la cuenta de servicio
-      # SERVICIO_NOTIFICACIONES es OBLIGATORIA (sin valor por omisión: si falta, no arranca, regla 90.3.4).
+      # SERVICIO_NOTIFICACIONES es OBLIGATORIA y NO se declara acá (sin valor por omisión: si falta, no arranca, regla
+      # 90.3.4): llega por entorno con el enlace relajado de Spring, APORTAYA_NOTIFICACIONES_CONSULTAS_CUENTASERVICIO_
+      # {TELEFONO,CLAVE,FACTORTOTPSEMILLA}. PENDIENTE al encender: sumarlas a scripts/generar_compose.py (fuera del lote).
       habilitado: false
-      cuenta-servicio:
-        telefono: ${NOTIFICACIONES_SERVICIO_TELEFONO}
-        clave: ${NOTIFICACIONES_SERVICIO_CLAVE}
-        factor-totp-semilla: ${NOTIFICACIONES_SERVICIO_TOTP_SEMILLA}
       # Resiliencia (regla 98.2). SINTÉTICOS: los fija el dueño con tráfico real.
       tiempo-maximo: PT2S            # lectura por intento
       intentos: 3                    # solo GET (idempotente)

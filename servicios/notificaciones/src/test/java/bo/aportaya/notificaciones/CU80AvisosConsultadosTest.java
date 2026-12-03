@@ -62,7 +62,7 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
 
     @Test
     @DisplayName(
-            "Dado un grupo iniciado cuyo evento solo trae participantes · Cuando notificaciones lo consume y grupos da titulares y fecha de sorteo · Entonces cada titular tiene su aviso GRUPO_COMPLETO, y el mismo evento otra vez no suma ni vuelve a consultar")
+            "Dado un grupo iniciado cuyo evento solo trae a los participantes · Cuando notificaciones lo consume y grupos da los titulares y la fecha del sorteo · Entonces cada titular tiene un aviso GRUPO_COMPLETO y el mismo evento otra vez no suma ni vuelve a consultar")
     void grupoCompletoCorrecto() {
         var a = grupoDeDos(SORTEO, false);
         UUID evento = UUID.randomUUID();
@@ -83,7 +83,7 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
 
     @Test
     @DisplayName(
-            "limite: grupos todavia sin fecha de sorteo, o sin el grupo (404) · Entonces no sale ningun aviso «(sin dato)» y el evento queda consumido")
+            "Dado un grupo iniciado que grupos no tiene o que todavía no tiene fecha de sorteo · Cuando notificaciones lo consume · Entonces no sale ningún aviso y el evento queda consumido")
     void grupoCompletoLimite() {
         var sinFecha = grupoDeDos(null, false);
         UUID evento = UUID.randomUUID();
@@ -135,7 +135,7 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
 
     @Test
     @DisplayName(
-            "Dado un sorteo revelado · Cuando grupos da los turnos · Entonces cada titular recibe SORTEO_REALIZADO con SU turno, el total y su fecha; un titular sin turno contradice al evento y se rechaza")
+            "Dado un sorteo revelado · Cuando grupos da los turnos · Entonces cada titular recibe SORTEO_REALIZADO con su turno, el total y la fecha de su entrega")
     void sorteoRealizado() {
         var a = grupoDeDos(SORTEO, true);
         UUID evento = UUID.randomUUID();
@@ -149,11 +149,17 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
                 .contains("el turno 2 de 2, el 04/01/2027.");
         assertThat(comoRolReal(() -> avisos.alRevelarSorteo(new SorteoRevelado(evento, a.grupoId()), sistema())))
                 .isEqualTo(Resultado.YA_PROCESADO);
+    }
 
+    @Test
+    @DisplayName(
+            "rechaza un sorteo revelado con un titular sin turno: grupos contradice al evento (cola muerta), nada sale")
+    void sorteoConTitularSinTurno() {
         var sinTurnos = grupoDeDos(SORTEO, false);
         assertThatThrownBy(() -> comoRolReal(() ->
                         avisos.alRevelarSorteo(new SorteoRevelado(UUID.randomUUID(), sinTurnos.grupoId()), sistema())))
                 .isInstanceOf(RespuestaFueraDeContrato.class);
+        assertThat(enviosConPrefijo("SORTEO_REALIZADO:" + sinTurnos.grupoId())).isZero();
     }
 
     private UUID entregaDe(Armado a, String neto) {
@@ -169,7 +175,7 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
 
     @Test
     @DisplayName(
-            "Dado un desembolso acreditado · Cuando entregas da beneficiario y neto (igual al monto del evento) y el mayor da el saldo · Entonces el beneficiario recibe ENTREGA_ACREDITADA una sola vez")
+            "Dado un desembolso acreditado · Cuando entregas da el beneficiario y un neto igual al monto del evento y el mayor da el saldo · Entonces el beneficiario recibe ENTREGA_ACREDITADA una sola vez")
     void entregaAcreditada() {
         var a = grupoDeDos(SORTEO, true);
         UUID entrega = entregaDe(a, "950.00");
@@ -189,18 +195,28 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
 
     @Test
     @DisplayName(
-            "limite: sin saldo en el mayor (404) o entrega que entregas no tiene · Entonces no se avisa y el evento queda consumido; neto cero se avisa")
-    void entregaLimite() {
+            "Dado un desembolso acreditado sin saldo en el mayor o cuya entrega no existe · Cuando notificaciones lo consume · Entonces no sale ningún aviso y el evento queda consumido")
+    void entregaSinDatos() {
         var a = grupoDeDos(SORTEO, true);
         UUID sinSaldo = entregaDe(a, "950.00");
-        assertThat(acreditar(UUID.randomUUID(), sinSaldo, "950.00", "BOB")).isEqualTo(Resultado.SIN_AVISO);
+        UUID evento = UUID.randomUUID();
+        assertThat(acreditar(evento, sinSaldo, "950.00", "BOB")).isEqualTo(Resultado.SIN_AVISO);
+        assertThat(acreditar(evento, sinSaldo, "950.00", "BOB")).isEqualTo(Resultado.YA_PROCESADO);
         assertThat(acreditar(UUID.randomUUID(), UUID.randomUUID(), "1.00", "BOB"))
                 .isEqualTo(Resultado.SIN_AVISO);
+        assertThat(enviosConPrefijo("ENTREGA_ACREDITADA:" + sinSaldo)).isZero();
+    }
 
+    @Test
+    @DisplayName(
+            "Dado un desembolso acreditado de neto cero con saldo cero · Cuando notificaciones lo consume · Entonces el aviso sale con los importes en cero y su moneda")
+    void entregaNetoCero() {
+        var a = grupoDeDos(SORTEO, true);
         mayor.saldos.put(a.u2(), new Saldo(BigDecimal.ZERO, "BOB"));
         UUID netoCero = entregaDe(a, "0.00");
         assertThat(acreditar(UUID.randomUUID(), netoCero, "0.00", "BOB")).isEqualTo(Resultado.AVISADO);
-        assertThat(inApp("ENTREGA_ACREDITADA:" + netoCero + ":IN_APP")).contains("Acreditamos 0.00 BOB");
+        assertThat(inApp("ENTREGA_ACREDITADA:" + netoCero + ":IN_APP"))
+                .isEqualTo("Acreditamos 0.00 BOB del grupo Pasanaku sintetico, turno 1. Saldo disponible: 0 BOB.");
     }
 
     @Test
