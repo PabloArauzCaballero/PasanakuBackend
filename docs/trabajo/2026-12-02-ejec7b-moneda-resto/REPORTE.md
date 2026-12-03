@@ -1,12 +1,70 @@
 # Reporte — EJEC-7b · Moneda en el resto de los contratos (B-10) y R7-18
 
-> **AVANCE: 33 / 33 — 100,0 %.** Tanda 7d (nube, 2026-12-03) cerrada: rama mergeada con `nice-mayer` (1 conflicto, `garantia.yaml` → 1.5.1) y **0 conflictos propios** con EJEC-11 (los 7 de `git merge-tree` son los mismos que nice-mayer×EJEC-11); **R7-31** fijado del lado productor con prueba de contrato contra el pacto de EJEC-11 (6/6, 2 mutantes muertos); bajas **R7-32** (R-TAR-20 en la base), **R7-33** y **R7-34** corregidas. Regresión 1223/1223 `--rerun-tasks`, ci_pasos 15/15 «FALLOS: ninguno», esquema ×2 exit 0. Peldaño `TESTED` (sin E2E ni despliegue; consumidor real no levantado contra el productor).
+> **AVANCE: 41 / 41 — 100,0 %.** Tanda 7e (nube, 2026-12-03) cerrada: la integración 24 quedó en rojo y esta rama la destraba — merge `--no-ff` de nice-mayer con los 3 conflictos resueltos como la integradora, `import java.util.Map` restituido, los 10 archivos ≥300 líneas partidos por responsabilidad (0 tests borrados ni debilitados) y spotless de tarifas aplicado. spotlessCheck/check/testBarrido exit 0; regresión `--rerun-tasks` de 7 servicios 0 fallos; esquema ×2 + semillas ×2 + humo 165 OK/0 FALLA; ci_pasos 15/15; `git merge-tree` contra nice-mayer @ 53d7c5f6b sin CONFLICT. Peldaño `TESTED`. **Lista para reintentar la integración.**
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md)
 - Rama: `claude/mvp-ejec7-importe-con-moneda`, avanzada por fast-forward a `origin/claude/nice-mayer-29szbv` @ e950b783
   (ver Desvíos).
 - Peldaño: `TESTED` por servicio (dirigidos + regresión completa de cada servicio contra Postgres real, con
   `--rerun-tasks`, más mutantes). Sin E2E de UI ni despliegue.
+
+## Tanda 7e (H6, nube, 2026-12-03) — relevo tras la integración 24 en rojo
+
+Origen: `origin/claude/nice-mayer-29szbv:docs/trabajo/2026-12-01-mvp-ciclo-central/evidencia/integracion-24-NO-integrada.txt`.
+
+### Completado (H6)
+| ID | Qué se logró | Verificación | Evidencia |
+|---|---|---|---|
+| H6.S1.M1 | Merge `--no-ff` de nice-mayer @ 6cda1983c → `7d8031b89`. CU14ContraAsientoTest = versión de nice-mayer; lo nuevo de EJEC-7 (R7-18 `noAdoptaUnContraAsientoQueNoEsElInverso`, R7-27 `noAdoptaUnCasiInverso` ×3 y `unaLineaDeMenosNoLlegaAlMayor`) en **CU14ContraAsientoAdopcionTest**; @Test CU14ContraAsiento* 4+3+3+4 = 14 = los 14 de EJEC-7. `metadata_enriquecida.json` regenerado (generar_ddl → generar_semillas → inyectar_metadata; `sql/` sin diff). Plan maestro con las cifras de `verificar_boveda` (116 CU, 204 restricciones, 57 ADR) y 203→204 en planes 05/06 y `docs/Seguridad.md` | `verificar_boveda.py` y `verificar_seguridad.py` sin FALLAS | `ejec7e-ci-pasos.txt` |
+| H6.S1.M2 | `import java.util.Map` restituido (conflicto semántico silencioso del merge) | `:servicios:nucleo-financiero:testClasses` rc=0 | `ejec7e-regresion.txt` |
+| H6.S2.M1 | Producción partida por responsabilidad: `CU14ReversarTransaccion` 305→270 + **ContraAsientoDelReverso** (adoptar o escribir el contra-asiento, R7-15/R7-18; mismo patrón que `CargoDelReverso`); `CU52AtenderReclamo` 301→284 + **ReintentoDeRespuesta**; `OrganizadorRepositorio` 302→265 + **FilasDeOrganizador** (columnas y mapeo) | testBarrido exit 0; regresión 0 fallos | `ejec7e-gradle-codigo.txt`, `ejec7e-regresion.txt` |
+| H6.S2.M2 | Tests partidos sin borrar ni debilitar: `CU43Test` 301→228 + `BaseDeCU43`; `CumplimientoControllerWebTest` 315→170 + `CumplimientoPlazosWebTest`; `RestriccionVigenteProductorContratoTest` 359→211 + `BaseDelPactoRestriccionVigente`; `CU123Test` 318→169 + `CU123FondoTest`; `InversionesAnalisisWebTest` 380→287 + `InversionesReporteFiscalWebTest`; `InversionesControllerWebTest` 316→261 + `InversionesRescateWebTest`; `CU35MonedaTest` 398→192 + `BaseDeCU35Moneda` + `CU35MonedaBordesTest` | totales JUnit por servicio y suite idénticos a los de la integración 24 | `ejec7e-regresion.txt` |
+| H6.S3.M1 | spotlessApply (tarifas: `TarifasController` y 5 tests reformateados) | spotlessCheck, testBarrido, check exit 0 | `ejec7e-gradle-codigo.txt` |
+| H6.S3.M2 | Regresión `--rerun-tasks` garantía, núcleo, tarifas, cumplimiento, organizador, inversiones, grupos (check, test, webTest, integrationTest, contractTest, sagaTest, jacoco, spotless, testBarrido) | BUILD SUCCESSFUL, 0 failures / 0 errors | `ejec7e-regresion.txt` |
+| H6.S3.M3 | Esquema y CI | aplicar.sql ×2 exit 0 (463 tablas); semillas 126 → 0; guarda dev rechaza base sin marcar; humo 165 OK / 0 FALLA; verificaciones 0 filas; ci_pasos 15/15 «FALLOS: ninguno» | `ejec7e-esquema.txt`, `ejec7e-ci-pasos.txt` |
+| H6.S3.M4 | Re-merge de nice-mayer @ 53d7c5f6b (integración 25, solo `docs/`) y `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | solo el id del árbol, exit 0, sin CONFLICT | `ejec7e-merge-tree.txt` |
+
+### A medias (H6)
+Ninguna.
+
+### Pendiente (H6)
+Ninguna. Reintentar la integración en nice-mayer es trabajo de la integradora (INTEG), no de esta rama.
+
+### Evidencia (H6, recortada)
+```text
+$ ./gradlew spotlessCheck            BUILD SUCCESSFUL in 22s   exit=0
+$ ./gradlew testBarrido              BUILD SUCCESSFUL in 1m 43s exit=0
+$ ./gradlew check -x test -x jacocoTestCoverageVerification -x jacocoTestReport   BUILD SUCCESSFUL in 2m 41s exit=0
+$ ./gradlew --no-daemon --continue --rerun-tasks <7 servicios × 9 tareas>          BUILD SUCCESSFUL in 8m 53s rc=0
+nucleo-financiero integrationTest: clases=99 tests=533 failures=0 errors=0 · garantia contractTest: tests=6 failures=0
+$ bash docs/trabajo/2026-12-02-pre-pr/evidencia/ci_pasos.sh   →  FALLOS: ninguno
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD   →  22a48b06…  exit=0
+```
+
+### No cubierto (H6)
+- `ci_pasos.sh`, regresión y esquema corrieron sobre el árbol **antes** del 2.º merge de nice-mayer (53d7c5f6b), que trajo
+  solo 8 archivos bajo `docs/trabajo/2026-12-01-mvp-ciclo-central/`; ningún paso de código ni de CI los lee.
+- `check` corrió con `-x test` (forma de la integración 24); `test` corrió en la regresión por servicio, no en los
+  servicios no tocados.
+- Sin E2E ni despliegue; el consumidor real (grupos) no se levantó contra el productor (igual que en 7d).
+
+### Desvíos del plan (H6)
+- `CU14ReversarTransaccion` no figuraba en la lista de 10 de la integración 24 (allí no llegó a compilar); al restituir el
+  import llegó a 305 líneas y se partió también. `OrganizadorRepositorio` sí estaba. Los 10 partidos son: 3 de producción
+  + 7 tests (CU52AtenderReclamo, CU43Test, CumplimientoControllerWebTest, RestriccionVigenteProductorContratoTest, CU123Test,
+  InversionesAnalisisWebTest, InversionesControllerWebTest, CU35MonedaTest, OrganizadorRepositorio, CU14ReversarTransaccion).
+- `git pull --rebase` antes del primer push intentó linealizar el merge; se abortó (`git rebase --abort`) sin efecto en el
+  remoto (el push ya llevaba `7d8031b89`). Los pushes siguientes se hicieron tras `git fetch` comprobando que el remoto no
+  había avanzado (rebase de merges no corresponde: la consigna pide merge, no rebase).
+- PostgreSQL local del contenedor (clúster 16 movido a 5433, rol `pasanaku` sintético) en lugar del contenedor `postgres:16`.
+
+### Riesgos residuales (H6)
+- `BaseDeCU43` comparte el contador de meses entre clases: hoy solo la usa `CU43Test` (mismos meses que antes).
+- El humo se reporta 165 OK (líneas que empiezan con OK); las integraciones citan 166 porque cuentan la línea final.
+
+### Decisiones y ambigüedades (H6)
+- Partición de tests por responsabilidad con bases abstractas `BaseDe*` (patrón ya presente: `BaseDeContraAsiento`,
+  `BaseWebInversiones`, `BaseDeTarifas`); ninguna aserción cambió. Sin ambigüedad de negocio nueva.
 
 ## Tanda 7d (H5, nube, 2026-12-03) — integración sin choques, contrato productor R7-31 y bajas de REV-7
 
