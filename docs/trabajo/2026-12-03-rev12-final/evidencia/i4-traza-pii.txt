@@ -1,0 +1,9 @@
+REV-12 · pasada sobre EJEC-12i · I4 · traza y mascara de PII en logs (comun-web) + diff de plataforma
+$ git diff --stat fcb6d6b0d 75a5d4429 -- plataforma/ sql/ servicios/notificaciones/src/main/resources/logback*
+(vacio: EJEC-12i no toca plataforma, esquema ni logback)
+$ git diff fcb6d6b0d 75a5d4429 -- servicios/notificaciones/src/test | grep "^-" | grep -v "^---"
+(vacio: ninguna linea de prueba borrada ni debilitada; solo se agrega CU80CadenaDeRespaldoD16Test)
+$ ./gradlew :plataforma:comun-web:test --tests "*EnmascaradorPiiTest*" --tests "*PatronDeLogTest*" --rerun-tasks -q
+exit=0
+testsuite name="bo.aportaya.plataforma.web.observabilidad.EnmascaradorPiiTest" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.plataforma.web.observabilidad.PatronDeLogTest" tests="6" skipped="0" failures="0" errors="0"

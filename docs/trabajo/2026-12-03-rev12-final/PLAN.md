@@ -23,3 +23,21 @@
 | M6 | Regresión comun-web + aportes + entregas + identidad `--rerun-tasks` | 0 rojas | gradle | HECHO |
 | M7 | `ci_pasos.sh` | 15/15 exit 0 | `bash docs/.../ci_pasos.sh` | HECHO |
 | M8 | INFORME + REPORTE | veredicto en 1.ª línea | archivo | HECHO |
+
+---
+
+## Pasada sobre EJEC-12i (EJEC-12 @ `75a5d4429`, 2026-12-03)
+
+- Resultado observable: el INFORME abre con el veredicto de esta pasada, reproducido por la revisora.
+- Kill-test: con PUSH y CORREO viables, un hecho de D-16 con `envios_externos=2`; el respaldo que sale sin que el primero
+  falle; más de una fila de bandeja; una roja en la regresión, `testBarrido` o `ci_pasos.sh`.
+- IN: `fcb6d6b0d..75a5d4429` (R12-22..R12-25); OUT: modificar la rama revisada, dev/test/main/nice-mayer, PRs.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| I1 | Re-ejecutar `CU80CadenaDeRespaldoD16Test` con PostgreSQL real | 5/5 | `gradlew …integrationTest --tests "*CU80CadenaDeRespaldoD16Test*" --rerun-tasks` | HECHO |
+| I2 | Prueba propia para romper R12-22 (concurrencia, entregado, fallo, ambos fallan, sorteo, entrega, recordatorio) | 1 externo, respaldo solo ante fallo, bandeja 1 | `--tests "*CURev12iRompeD16Test*"` (worktree aparte, borrada) | HECHO (R12-26 nuevo) |
+| I3 | Regresión notificaciones `--rerun-tasks` (test, webTest, integrationTest, contractTest, sagaTest, testBarrido) | 0 rojas | gradle | HECHO 278/0 |
+| I4 | Traza y máscara de PII (comun-web) + diff de plataforma | verde; diff vacío | gradle + git diff | HECHO |
+| I5 | `ci_pasos.sh` | 15/15 | `bash docs/.../ci_pasos.sh` | HECHO |
+| I6 | INFORME + REPORTE | veredicto en 1.ª línea | archivo | HECHO |
