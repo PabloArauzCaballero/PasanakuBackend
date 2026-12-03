@@ -209,7 +209,13 @@ No se sostiene. H3.S4.M5 (bajas) y H3.S2.M6 (cableado de producción) vuelven a 
 3. **Test**: que el inventario reconozca `--build-arg=CONFIG=…`, `args` en forma de lista y `build:` con cualquier orden de claves (mejor leer los compose con `yaml.safe_load` que con regex). Que falle si una `build:` de `context: …kong` queda sin clasificar. Los 4 mutantes sobrevivientes de §5 tienen que morir.
 
 ### CI del head (`137e34591`, run 47135820428)
-Se completa abajo cuando terminan los jobs.
+| Job | Resultado |
+|---|---|
+| Detectar impacto · Contratos · Bóveda y esquema · Dependencias, secretos e imagen · Formato y compilación · Base efímera · OSV-Scanner · bootJar y docker build | success |
+| Bóveda, esquema, semillas y despliegue (workflow aparte, con el paso 6k de Kong) | success |
+| **Los cinco corredores** · Frontend · Punta a punta · goldens · iOS | **cancelled**: los cancelaron los pushes posteriores, primero el de este veredicto (`acfd574f9`, solo docs) y después el de la ronda 6 del ejecutor (`3dda0b499`, 15:41Z). El run de `acfd574f9` (47140903342) también quedó cancelado |
+
+**BLOCKED, no FAIL**: «Los cinco corredores» no llegó a terminar sobre este código, así que no hay ningún rojo que clasificar. No lo re-ejecuté porque la rama ya avanzó (ronda 6) y un re-run del SHA viejo competiría con la CI del ejecutor. Ese job lo tiene que mirar REV-B6 sobre el head nuevo.
 
 ### Chequeos de rechazo automático (ronda 5)
 Sin binarios agregados. Ningún test borrado, en skip ni con una aserción debilitada (21 → 23 tests). Ningún archivo fuera del lote. Sin PII ni secretos en la evidencia, que tiene 0 tokens (`grep -c eyJ` → 0).
