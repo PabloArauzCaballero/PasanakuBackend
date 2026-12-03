@@ -58,6 +58,7 @@ public class ConsultarTesoreria {
                         c.totalRecaudado(),
                         c.totalConciliado(),
                         c.totalExcepciones(),
+                        c.moneda().map(Moneda::valueOf),
                         c.cantidadPagos(),
                         c.cuadrado(),
                         c.cerradoPor(),
@@ -88,6 +89,7 @@ public class ConsultarTesoreria {
                         r.tipo(),
                         r.motivo(),
                         r.montoReversado(),
+                        Moneda.valueOf(r.moneda()),
                         r.estado(),
                         r.solicitadaEn(),
                         Optional.ofNullable(r.ejecutadaEn())))
@@ -159,6 +161,7 @@ public class ConsultarTesoreria {
             BigDecimal totalRecaudado,
             BigDecimal totalConciliado,
             BigDecimal totalExcepciones,
+            Optional<Moneda> moneda,
             int cantidadPagos,
             boolean cuadrado,
             UUID cerradoPor,
@@ -173,6 +176,7 @@ public class ConsultarTesoreria {
             String tipo,
             String motivo,
             BigDecimal montoReversado,
+            Moneda moneda,
             String estado,
             OffsetDateTime solicitadaEn,
             Optional<OffsetDateTime> ejecutadaEn) {}

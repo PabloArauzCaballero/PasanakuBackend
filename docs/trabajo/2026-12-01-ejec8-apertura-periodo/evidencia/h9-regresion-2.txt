@@ -1,0 +1,12 @@
+$ ./gradlew --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:aportes:integrationTest :servicios:aportes:check
+BUILD SUCCESSFUL in 2m 29s
+59 actionable tasks: 59 executed
+exit=0
+aportes/build/test-results/integrationTest/ tests 213 skipped 0 failures 0 errors 0
+aportes/build/test-results/test/ tests 95 skipped 0 failures 0 errors 0
+aportes/build/test-results/testBarrido/ tests 4 skipped 0 failures 0 errors 0
+aportes/build/test-results/webTest/ tests 121 skipped 0 failures 0 errors 0
+grupos/build/test-results/integrationTest/ tests 368 skipped 0 failures 0 errors 0
+grupos/build/test-results/test/ tests 132 skipped 0 failures 0 errors 0
+grupos/build/test-results/testBarrido/ tests 2 skipped 0 failures 0 errors 0
+grupos/build/test-results/webTest/ tests 184 skipped 0 failures 0 errors 0

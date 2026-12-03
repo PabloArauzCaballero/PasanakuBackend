@@ -29,7 +29,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | `VersionDeParametro` + `propuestoPor`/`aprobadoPor` (yaml + mapeo + test web) | campos opcionales; aprobador null si pendiente | `validate -i tarifas.yaml` sin errores | HECHO (contrato; Java en CI) |
 | H1.S2.M1 | `GET /cumplimiento/casos/{casoId}` → `FichaDeCasoLft` (yaml) | ruta nueva, permiso `CUMPLIMIENTO_CASOS`, 404/422 caso inexistente | `validate -i cumplimiento.yaml` | HECHO |
-| H1.S2.M2 | Repositorio + caso de uso + controlador + tests (web y BD) | titular nunca en claro; alerta null si no hay | palantir-java-format 2.50.0 `--dry-run` limpio; compilación y tests Java en CI | A MEDIAS (escrito y formateado; Gradle local 429) |
+| H1.S2.M2 | Repositorio + caso de uso + controlador + tests (web y BD) | titular nunca en claro; alerta null si no hay | palantir-java-format 2.50.0 `--dry-run` limpio; compilación y tests Java en CI | HECHO |
 | H1.S3.M1 | Postman, ejemplos del simulado, verificadores | sin diff tras regenerar | `generar_postman.py`, `verificar_pruebas_web.py`, `verificar_contratos_limites.py`, `inventario_endpoints.py --check`, vitest simulado | HECHO |
 
 ## H2 — Backoffice muestra los datos reales

@@ -8,6 +8,13 @@
 - Kill-test: reproducir el timeout de `AdmisionDelGrupoSustitucionTest` con la CPU repartida; pedir con el token
   del creador el retiro de otro integrante y que se cree la fila.
 
+
+> Normalizado al formato de la regla 20 el 2026-12-02 (EJEC-16, ver
+> [../2026-12-02-ejec16-planes-malformados/REPORTE.md](../2026-12-02-ejec16-planes-malformados/REPORTE.md)).
+> Solo cambió la forma: IDs renumerados a `H<n>.S<n>.M<n>` (el ID original queda entre paréntesis
+> al inicio de la microtarea), encabezados de subtarea agregados y la celda de estado partida en
+> «Nota de normalización» + estado. Las tablas de H1.S2 y H2 no tenían CA ni DoD: se agregaron esas columnas con «— (no declarado en el plan original)», sin inventar contenido. Ningún estado cambió: los 11 HECHO coinciden con «Completado» del REPORTE.md (AVANCE 11 / 29).
+
 ## Alcance
 - IN: `servicios/{grupos,organizador,auditoria,notificaciones,publicidad,tarifas,transparencia,inversiones,erp}/**`,
   sus `docs/entidades/*.puml`, `contratos/**` y `pactos/**`; filas de esos servicios en `docs/Restricciones.md`;
@@ -23,43 +30,46 @@
 `armar()` no excede los 5 s por el arranque de Mockito, sin subir ningún límite.
 **DoD:** reproducción del fallo antes y corrida en verde después, bajo la misma carga, con salida pegada.
 
-| ID | Microtarea | CA (binario) | DoD | Estado |
-|---|---|---|---|---|
-| T2.M0 | Mockito como `-javaagent` y su arranque único pagado al abrir la sesión de JUnit (`LauncherSessionListener`) en `grupos` | Con 1 núcleo + 3 procesos ocupados, la clase pasa 3/3 (antes: `armar() timed out after 5 seconds`) | `taskset -c 0 ./gradlew --no-daemon :servicios:grupos:test --tests '*AdmisionDelGrupoSustitucionTest' --rerun` ×3 + `:servicios:grupos:test webTest` | HECHO |
-| T2.M0b | Mismo arreglo para el resto de servicios (en `buildSrc` + `comun-pruebas`) | Ninguna JVM de prueba se auto-adjunta | grep `self-attaching` vacío en `build/test-results` | HECHO (coordinación, #444 en `dev`; incluye #423) |
-| T2.M1 | Causa raíz del intermitente `inversiones · AliadoSimuladoFlujosContratoTest` (pedido de la coordinación) | Bajo carga, 0 fallos (antes 29/60) sin reintentos ni timeouts | Diagnóstico A/B bajo carga + `contractTest` ×3 con carga | HECHO (#453 en `dev`) |
+| ID | Microtarea | CA (binario) | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S0.M1 | (T2.M0) Mockito como `-javaagent` y su arranque único pagado al abrir la sesión de JUnit (`LauncherSessionListener`) en `grupos` | Con 1 núcleo + 3 procesos ocupados, la clase pasa 3/3 (antes: `armar() timed out after 5 seconds`) | `taskset -c 0 ./gradlew --no-daemon :servicios:grupos:test --tests '*AdmisionDelGrupoSustitucionTest' --rerun` ×3 + `:servicios:grupos:test webTest` | — | HECHO |
+| H1.S0.M2 | (T2.M0b) Mismo arreglo para el resto de servicios (en `buildSrc` + `comun-pruebas`) | Ninguna JVM de prueba se auto-adjunta | grep `self-attaching` vacío en `build/test-results` | (coordinación, #444 en `dev`; incluye #423) | HECHO |
+| H1.S0.M3 | (T2.M1) Causa raíz del intermitente `inversiones · AliadoSimuladoFlujosContratoTest` (pedido de la coordinación) | Bajo carga, 0 fallos (antes 29/60) sin reintentos ni timeouts | Diagnóstico A/B bajo carga + `contractTest` ×3 con carga | (#453 en `dev`) | HECHO |
 
 ### H1.S1 — F1 del anexo L3 (servicio `grupos`)
-| ID | Microtarea | CA | DoD | Estado |
-|---|---|---|---|---|
-| F1.L3.M04 | Retiro de un grupo solo para quien llama (SEG-001) | El creador pidiendo el retiro de otro → 403/404, sin fila | `./gradlew :servicios:grupos:webTest --tests '*GruposRetiroWebTest'` (matriz negativa) | A MEDIAS (app HECHO; RLS en base pendiente: bloque genérico compartido) |
-| F1.L3.M06 | Estados vivos del grupo únicos (DEFECTO-002) | Participante de grupo `EN_CURSO` cuenta ≥ 1 | `EstadosContraElModeloTest` + consulta vieja/nueva por `psql` | HECHO |
-| F1.L3.M07 | Resolver acuerdo con precondición en el `UPDATE` (DEFECTO-003) | Dos votos decisivos → un solo `acuerdo_resuelto` | Carrera con dos conexiones `psql` + `ResolucionDeAcuerdoTest` | HECHO |
-| F1.L3.M05 | Traspaso de cupo con KYC real (SEG-004) | KYC no aprobado → 422; identidad caída → 503 | `TraspasoKycDelEntranteWebTest` (tres niveles + reintento) | A MEDIAS (caída → 422 fail-closed, no 503) |
-| F1.L3.M03 | Destino de transferencia por identificador único (DINERO-002) | Homónimos → 422 | Toca `nucleo-financiero` e `identidad`: solo la parte de `grupos` | TODO |
-| F1.L3.M08 | Importes con moneda y `CHECK >= 0` en `grupos` (DINERO-003) | `INSERT` negativo falla en la base | `generar_ddl.py` + psql | TODO |
-| F1.L3.M09 | Secreto de invitación fuera del path | — | Toca `apps/movil`: fuera de alcance | TODO |
+| ID | Microtarea | CA | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H1.S1.M1 | (F1.L3.M04) Retiro de un grupo solo para quien llama (SEG-001) | El creador pidiendo el retiro de otro → 403/404, sin fila | `./gradlew :servicios:grupos:webTest --tests '*GruposRetiroWebTest'` (matriz negativa) | (app HECHO; RLS en base pendiente: bloque genérico compartido) | A MEDIAS |
+| H1.S1.M2 | (F1.L3.M06) Estados vivos del grupo únicos (DEFECTO-002) | Participante de grupo `EN_CURSO` cuenta ≥ 1 | `EstadosContraElModeloTest` + consulta vieja/nueva por `psql` | — | HECHO |
+| H1.S1.M3 | (F1.L3.M07) Resolver acuerdo con precondición en el `UPDATE` (DEFECTO-003) | Dos votos decisivos → un solo `acuerdo_resuelto` | Carrera con dos conexiones `psql` + `ResolucionDeAcuerdoTest` | — | HECHO |
+| H1.S1.M4 | (F1.L3.M05) Traspaso de cupo con KYC real (SEG-004) | KYC no aprobado → 422; identidad caída → 503 | `TraspasoKycDelEntranteWebTest` (tres niveles + reintento) | (caída → 422 fail-closed, no 503) | A MEDIAS |
+| H1.S1.M5 | (F1.L3.M03) Destino de transferencia por identificador único (DINERO-002) | Homónimos → 422 | Toca `nucleo-financiero` e `identidad`: solo la parte de `grupos` | — | TODO |
+| H1.S1.M6 | (F1.L3.M08) Importes con moneda y `CHECK >= 0` en `grupos` (DINERO-003) | `INSERT` negativo falla en la base | `generar_ddl.py` + psql | — | TODO |
+| H1.S1.M7 | (F1.L3.M09) Secreto de invitación fuera del path | — | Toca `apps/movil`: fuera de alcance | — | TODO |
 
 ### H1.S2 — F1 del anexo L5 en los servicios del lote y F1.S2.M3 (BOLA)
-| ID | Microtarea | Servicio | Estado |
-|---|---|---|---|
-| F1.S2.M3 | Autorización por propiedad del recurso en cada endpoint del lote + matriz en `verificar_seguridad.py` | todos | TODO |
-| F1.L5.M26 | Avisos internos filtrados por destinatario | notificaciones | HECHO (app); RLS: A MEDIAS |
-| F1.L5.M27 | Retirar la consulta de supresión con el contacto en la URL | notificaciones | HECHO |
-| F1.L5.M23 | Webhook de mensajería derivado de la carga firmada, con ventana | notificaciones | HECHO (contra doble del proveedor) |
-| F1.L5.M21 | Certificado de reputación con datos del servidor | transparencia | HECHO (contra doble de identidad) |
-| F1.L5.M22 | Sello de la cadena con permiso propio | transparencia | TODO |
-| F1.L5.M20 | Sorteo con entropías reveladas | grupos/transparencia | TODO |
-| F1.L5.M28 | Tarifario: actor de la sesión y tipo de cambio derivado | tarifas | A MEDIAS (actor HECHO; tipo sin fuente) |
-| F1.L5.M13/M14/M15 | Comisión: devolución con cuatro ojos del token, sin descuentos, sin marcado manual | (relocalizar) | TODO |
-| F1.L5.M29 | Publicidad: propiedad de la cuenta, impresión única y tope | publicidad | TODO |
-| F1.L5.M09 | `Idempotency-Key` en mutaciones de los servicios de apoyo | lote | TODO |
+| ID | Microtarea | Servicio | CA (binario) | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|---|
+| H1.S2.M1 | (F1.S2.M3) Autorización por propiedad del recurso en cada endpoint del lote + matriz en `verificar_seguridad.py` | todos | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H1.S2.M2 | (F1.L5.M26) Avisos internos filtrados por destinatario | notificaciones | — (no declarado en el plan original) | — (no declarado en el plan original) | (app); RLS: A MEDIAS | HECHO |
+| H1.S2.M3 | (F1.L5.M27) Retirar la consulta de supresión con el contacto en la URL | notificaciones | — (no declarado en el plan original) | — (no declarado en el plan original) | — | HECHO |
+| H1.S2.M4 | (F1.L5.M23) Webhook de mensajería derivado de la carga firmada, con ventana | notificaciones | — (no declarado en el plan original) | — (no declarado en el plan original) | (contra doble del proveedor) | HECHO |
+| H1.S2.M5 | (F1.L5.M21) Certificado de reputación con datos del servidor | transparencia | — (no declarado en el plan original) | — (no declarado en el plan original) | (contra doble de identidad) | HECHO |
+| H1.S2.M6 | (F1.L5.M22) Sello de la cadena con permiso propio | transparencia | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H1.S2.M7 | (F1.L5.M20) Sorteo con entropías reveladas | grupos/transparencia | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H1.S2.M8 | (F1.L5.M28) Tarifario: actor de la sesión y tipo de cambio derivado | tarifas | — (no declarado en el plan original) | — (no declarado en el plan original) | (actor HECHO; tipo sin fuente) | A MEDIAS |
+| H1.S2.M9 | (F1.L5.M13/M14/M15) Comisión: devolución con cuatro ojos del token, sin descuentos, sin marcado manual | (relocalizar) | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H1.S2.M10 | (F1.L5.M29) Publicidad: propiedad de la cuenta, impresión única y tope | publicidad | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H1.S2.M11 | (F1.L5.M09) `Idempotency-Key` en mutaciones de los servicios de apoyo | lote | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
 
 ## H2 — Retiro (F2) en los servicios del lote
-| ID | Microtarea | Estado |
-|---|---|---|
-| F2.M6 | Eliminar el organizador profesional (F2.L3.M11–M14) | TODO |
-| F2.M8 | Eliminar las aprobaciones eliminables en el lote (F2.L3.M10, M15) | TODO |
+
+### H2.S1 — Microtareas
+
+| ID | Microtarea | CA (binario) | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H2.S1.M1 | (F2.M6) Eliminar el organizador profesional (F2.L3.M11–M14) | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
+| H2.S1.M2 | (F2.M8) Eliminar las aprobaciones eliminables en el lote (F2.L3.M10, M15) | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
 
 Cada fila se detalla con CA y DoD propios al abrirla (regla 50), antes de escribir código.
 
@@ -71,12 +81,14 @@ nunca ve una versión posterior a su inicio.
 (rama `correcciones/tanda2-l3l5-f3-parametros`).
 **Estado:** EN CURSO — modelo (#486), API (#492) y contrato de L2 (#485) integrados en `dev` y promovidos por #498; M6 sigue sin PR; sigue M4.
 
-| ID | Microtarea | CA (binario) | DoD | Estado |
-|---|---|---|---|---|
-| F3.S8.M2a | Modelo en `11_tarifas_comisiones.puml` + filas de `tarifas` en `Restricciones.md`, alineado al contrato de L2 | Cada `CHECK` (cuatro ojos, `>= 0`, unicidad) rechaza su violación en la base | `generar_ddl.py` + aplicar + deriva + `psql` (PR chico) | HECHO (#486) |
-| F3.S8.M2b | Proponer, aprobar (cuatro ojos del token) y consultar vigentes; falla explícita si falta | Aprobar uno mismo → rechazo; sin versión → 422 con el código | unitarias + web con matriz negativa | HECHO (#492; el 422 por grupo sin versión pasa a M6, que trae la consulta por grupo) |
-| F3.S8.M6 | Congelamiento al iniciar el grupo y consulta por grupo | El mismo `grupo_iniciado` dos veces congela una vez; una versión nueva no cambia el grupo | prueba de duplicado + `psql` | A MEDIAS (psql y unitarias PASS; `CU132CongelamientoTest` espera CI) |
-| F3.S8.M4 | Pantalla del backoffice para consultar, proponer y aprobar por CU-132 con `TARIFARIO_ADMINISTRAR`; el servidor mantiene la separación de dos personas | Cuatro estados, validación y error del servidor asociados a campos, versiones vigentes/propuestas y el historial completo (GET `/tarifas/parametros/{codigo}/versiones`, devuelve todas las versiones sin identidades) | prueba visual 3 viewports × 2 temas + E2E; el historial usa el contrato de `VersionDeParametro` | TODO |
+### H3.S1 — Microtareas
+
+| ID | Microtarea | CA (binario) | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H3.S1.M1 | (F3.S8.M2a) Modelo en `11_tarifas_comisiones.puml` + filas de `tarifas` en `Restricciones.md`, alineado al contrato de L2 | Cada `CHECK` (cuatro ojos, `>= 0`, unicidad) rechaza su violación en la base | `generar_ddl.py` + aplicar + deriva + `psql` (PR chico) | (#486) | HECHO |
+| H3.S1.M2 | (F3.S8.M2b) Proponer, aprobar (cuatro ojos del token) y consultar vigentes; falla explícita si falta | Aprobar uno mismo → rechazo; sin versión → 422 con el código | unitarias + web con matriz negativa | (#492; el 422 por grupo sin versión pasa a M6, que trae la consulta por grupo) | HECHO |
+| H3.S1.M3 | (F3.S8.M6) Congelamiento al iniciar el grupo y consulta por grupo | El mismo `grupo_iniciado` dos veces congela una vez; una versión nueva no cambia el grupo | prueba de duplicado + `psql` | (psql y unitarias PASS; `CU132CongelamientoTest` espera CI) | A MEDIAS |
+| H3.S1.M4 | (F3.S8.M4) Pantalla del backoffice para consultar, proponer y aprobar por CU-132 con `TARIFARIO_ADMINISTRAR`; el servidor mantiene la separación de dos personas | Cuatro estados, validación y error del servidor asociados a campos, versiones vigentes/propuestas y el historial completo (GET `/tarifas/parametros/{codigo}/versiones`, devuelve todas las versiones sin identidades) | prueba visual 3 viewports × 2 temas + E2E; el historial usa el contrato de `VersionDeParametro` | — | TODO |
 
 ## H4 — `grupos.turnos_asignados` para la entrega automática (F3.L2.M01, pedido de L2 y del coordinador)
 **CA:** Dado un sorteo revelado, cuando se crean los turnos, entonces sale por outbox un evento con turno, periodo,
@@ -84,10 +96,12 @@ cupo, titular y versión; y cuando cambia el titular de un cupo, se republica el
 **DoD:** prueba de productor contra el pacto de #490 + integración del outbox.
 **Estado:** EN CURSO
 
-| ID | Microtarea | CA (binario) | DoD | Estado |
-|---|---|---|---|---|
-| F3.L2.M01a | Publicar al revelar, versión 1 | Revelar → 1 evento con 6 turnos que coinciden con `turno` y `cupo`; semilla inválida → 0 | `TurnoAsignadoTest` + `TurnosAsignadosRepositorioTest` (CI) | A MEDIAS (unitaria PASS; integración espera CI y PR) |
-| F3.L2.M01b | Republicar con versión mayor al cambiar el titular (traspaso, subasta, reemplazo) | Traspaso → evento del turno con versión 2 | integración por camino | TODO (falta de dónde sale la versión: columna en `turno` o historial) |
+### H4.S1 — Microtareas
+
+| ID | Microtarea | CA (binario) | DoD | Nota de normalización | Estado |
+|---|---|---|---|---|---|
+| H4.S1.M1 | (F3.L2.M01a) Publicar al revelar, versión 1 | Revelar → 1 evento con 6 turnos que coinciden con `turno` y `cupo`; semilla inválida → 0 | `TurnoAsignadoTest` + `TurnosAsignadosRepositorioTest` (CI) | (unitaria PASS; integración espera CI y PR) | A MEDIAS |
+| H4.S1.M2 | (F3.L2.M01b) Republicar con versión mayor al cambiar el titular (traspaso, subasta, reemplazo) | Traspaso → evento del turno con versión 2 | integración por camino | (falta de dónde sale la versión: columna en `turno` o historial) | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -1,0 +1,28 @@
+# H6.S4 · generacion, gates y deriva (segunda vuelta REV-1)
+python3 scripts/generar_ddl.py exit=0
+python3 scripts/extraer_sql.py exit=0
+python3 scripts/generar_semillas.py exit=0
+python3 -I scripts/catalogo_de_datos.py --escribir exit=0
+regenerar no cambia nada (diff identico)
+$ python3 -I scripts/verificar_boveda.py
+TODO OK
+exit=0
+$ python3 -I scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo.
+exit=0
+$ python3 -I scripts/verificar_narrativas.py
+Sin fallas.
+exit=0
+$ python3 -I scripts/test_catalogo_de_datos.py
+OK
+exit=0
+$ python3 -I scripts/verificar_pruebas_web.py
+La capa web esta cubierta segun ADR-043.
+exit=0
+$ python3 -I scripts/validar_flujos.py
+Sin fallas.
+exit=0
+$ verificar_deriva.py (base 5433/limpia con la rama)
+DERIVA: 0
+$ barrido_for_update.py
+candados: 12 · SIN PRIVILEGIO: 0

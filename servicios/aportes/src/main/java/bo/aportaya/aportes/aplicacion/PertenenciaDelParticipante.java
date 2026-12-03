@@ -57,6 +57,18 @@ public class PertenenciaDelParticipante {
         return periodo.map(p -> esDelUsuario(participanteId, p)).orElse(true);
     }
 
+    /**
+     * REV1-R3-02 · version estricta para el listado de obligaciones: {@code true} solo si {@code grupos} confirma que
+     * la participacion es de la sesion. Sin ningun periodo del cual preguntar (participante inexistente, o sin
+     * obligaciones) no hay prueba de titularidad y se responde {@code false}: la respuesta es la misma para lo ajeno
+     * y para lo inexistente, y el endpoint no sirve de oraculo de existencia.
+     */
+    public boolean participanteEsDemostradamenteDelUsuario(UUID participanteId, ContextoSesion ctx) {
+        Optional<UUID> periodo =
+                lectura.execute(t -> datos.conContexto(ctx, dsl -> estados.unPeriodoDe(dsl, participanteId)));
+        return periodo.map(p -> esDelUsuario(participanteId, p)).orElse(false);
+    }
+
     /** {@code true} si el pago es de una obligacion de la persona de la sesion; un pago inexistente, {@code false}. */
     public boolean pagoEsDelUsuario(UUID pagoId, ContextoSesion ctx) {
         Optional<ObligacionRepositorio.Obligacion> obligacion = lectura.execute(t -> datos.conContexto(
@@ -71,7 +83,8 @@ public class PertenenciaDelParticipante {
         return this.lectura.execute(t -> lectura.get());
     }
 
-    private boolean esDelUsuario(UUID participanteId, UUID periodoId) {
+    /** B-39 · tambien la usa la lectura de obligaciones: misma pregunta a {@code grupos}, mismo fallo cerrado. */
+    boolean esDelUsuario(UUID participanteId, UUID periodoId) {
         return grupos.admisibilidad(participanteId, periodoId)
                 .orElseThrow(() ->
                         new ErrorDeNegocio(CodigoError.de(21, 7), "No pudimos verificar ese dato: intentalo de nuevo."))

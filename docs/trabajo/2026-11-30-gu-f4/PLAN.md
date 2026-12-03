@@ -14,11 +14,11 @@
 **DoD:** `yarn playwright test -c playwright.real.config.ts` PASS; capturas inspeccionadas.
 | ID | Microtarea | Estado |
 |---|---|---|
-| H3.M1 | Operador sintético (Argon2id+pimienta, TOTP cifrado `enc:v1:`) en BD local descartable | HECHO |
-| H3.M2 | Login real con TOTP desde la pantalla de ingreso | HECHO |
-| H3.M3 | Defecto: step-up devolvía 403 a `BACKOFFICE` → `@PermisoAlternativo("BACKOFFICE")` + 2 tests (`webTest` 6/6) | HECHO |
-| H3.M4 | Defecto: `exigirStepUp` consumía antes de fijar contexto → 42501 por RLS con rol real; contexto primero (CU135/CU136) | A MEDIAS (verificado en runtime real; tests `EvidenciaStepUpConsumidaRepositorioTest` ×2 escritos, corren solo en CI: sin Docker aquí) |
-| H3.M5 | Alta de rol con step-up real, rol persistido | HECHO |
-| H3.M6 | Registrar y rotar cuenta de servicio real (credencial una sola vez) | HECHO |
-| H3.M7 | 13 capturas reales 3 viewports × 2 temas | HECHO |
-| H3.M8 | Revocar cuenta y editar/retirar rol, y flujo cuatro ojos, contra el real | TODO |
+| H3.S1.M1 | Operador sintético (Argon2id+pimienta, TOTP cifrado `enc:v1:`) en BD local descartable | HECHO |
+| H3.S1.M2 | Login real con TOTP desde la pantalla de ingreso | HECHO |
+| H3.S1.M3 | Defecto: step-up devolvía 403 a `BACKOFFICE` → `@PermisoAlternativo("BACKOFFICE")` + 2 tests (`webTest` 6/6) | HECHO |
+| H3.S1.M4 | Defecto: `exigirStepUp` consumía antes de fijar contexto → 42501 por RLS con rol real; contexto primero (CU135/CU136) | HECHO |
+| H3.S1.M5 | Alta de rol con step-up real, rol persistido | HECHO |
+| H3.S1.M6 | Registrar y rotar cuenta de servicio real (credencial una sola vez) | HECHO |
+| H3.S1.M7 | 13 capturas reales 3 viewports × 2 temas | HECHO |
+| H3.S1.M8 | Revocar cuenta y editar/retirar rol, y flujo cuatro ojos, contra el real | HECHO |

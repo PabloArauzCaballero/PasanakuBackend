@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http'
 import { inject } from '@angular/core'
 import type { Observable } from 'rxjs'
+import type { ErrorTraducido } from '../../../../nucleo/errores'
+import { textosRetiros } from '../textos'
 import { GATEWAY } from '../../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../../nucleo/idempotencia.interceptor'
 
@@ -29,4 +31,13 @@ export function crearAprobarRetiro(): (ordenId: string, entrada: EntradaAprobaci
   const gateway = inject(GATEWAY)
   return (ordenId, entrada) =>
     http.post<SalidaAprobacionRetiro>(`${gateway}/billetera/retiros/${ordenId}/aprobacion`, entrada, { context: contextoIdempotente() })
+}
+
+/** El rechazo del servidor en palabras de la pantalla: autoaprobación, ya resuelta (409 o AP-CU11-11) o inexistente. */
+export function mensajeDeRechazoDeRetiro(e: ErrorTraducido): string {
+  const t = textosRetiros
+  if (e.codigo === 'AP-CU11-10') return t.autoaprobacion
+  if (e.estado === 409 || e.codigo === 'AP-CU11-11') return t.yaResuelta
+  if (e.estado === 404) return t.noExiste
+  return e.mensaje
 }

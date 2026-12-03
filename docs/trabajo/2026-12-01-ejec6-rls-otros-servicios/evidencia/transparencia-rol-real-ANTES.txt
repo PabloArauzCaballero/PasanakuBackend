@@ -1,0 +1,8 @@
+$ ./gradlew :servicios:transparencia:integrationTest --tests CUTransparenciaRolRealTest   # ANTES del arreglo (dev da44e755)
+CUTransparenciaRolRealTest > EJEC-6 · con svc_transparencia, soporte registra eventos y recalcula el puntaje: queda uno vigente FAILED
+        org.postgresql.util.PSQLException: ERROR: permission denied for table componente_score
+CUTransparenciaRolRealTest > EJEC-6 · con svc_transparencia, la persona emite su certificado y un tercero lo verifica FAILED
+    bo.aportaya.plataforma.dominio.ErrorDeNegocio: No hay una foto de reputacion de la cual emitir.
+3 tests completed, 2 failed
+> Task :servicios:transparencia:integrationTest FAILED
+BUILD FAILED in 19s

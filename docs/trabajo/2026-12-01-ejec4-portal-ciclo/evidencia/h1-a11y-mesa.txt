@@ -1,0 +1,6 @@
+ ✓  backoffice  src/app/rutas/operacion/entregas/mesa-de-entrega.a11y.spec.ts > Mesa de entrega · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones en la mesa recién abierta (paso 1) 728ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/mesa-de-entrega.a11y.spec.ts > Mesa de entrega · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones con los errores por campo del fondeo 331ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/mesa-de-entrega.a11y.spec.ts > Mesa de entrega · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones con el detalle del fondeo 214ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/mesa-de-entrega.a11y.spec.ts > Mesa de entrega · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones en la orden con el aviso de separación de funciones 230ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)

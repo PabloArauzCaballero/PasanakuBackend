@@ -111,3 +111,7 @@ pegada contiene datos de personas.
   `SERVICIO_*` (prefijo a propósito: una identidad de servicio nueva queda afuera sin acordarse de agregarla).
 - Procesos: dockerd y un PostgreSQL local en `127.0.0.1:5433` (lo usa `generateJooq`) se levantaron para las pruebas y se
   bajan al cerrar el turno.
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+La fila `H6.S1.M1b` (agregada) pasa a `H6.S1.M3`: `plan_status.py` la leía como duplicado de `H6.S1.M1`. Mismo contenido.
