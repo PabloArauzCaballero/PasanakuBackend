@@ -52,7 +52,7 @@ describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
     req.flush({ cuentaId: CUENTA, verificacionId: '9a000000-0000-4000-8000-000000000001', estado: 'VERIFICADA', disponibleDesde: '2026-12-04T10:00:00Z', esNueva: true }, { status: 201, statusText: 'Created' })
     await f.whenStable()
     f.detectChanges()
-    expect(el.textContent).toContain('Cuenta verificada. Puede recibir un desembolso desde')
+    expect(el.textContent).toMatch(/Cuenta verificada. Desde el .+ puede recibir un desembolso./)
   })
 
   it('límite: sin respuesta conserva todo y la evidencia; el reintento no pide otro código y el servidor devuelve lo ya registrado', async () => {

@@ -16,6 +16,7 @@ export const textosCuentaDestino = {
     codigo: 'Código de 6 dígitos de tu aplicación de autenticación',
   },
   confirmar: { VERIFICADA: 'Verificar cuenta', RECHAZADA: 'Rechazar cuenta' },
+  pregunta: { VERIFICADA: '¿Verificar esta cuenta?', RECHAZADA: '¿Rechazar esta cuenta?' },
   confirmacion: {
     VERIFICADA: 'La cuenta queda verificada y podrá recibir desembolsos cuando termine el enfriamiento. La decisión no se puede editar.',
     RECHAZADA: 'La cuenta queda rechazada y no recibe desembolsos. El titular puede pedir una revisión, que decide otra persona.',
@@ -42,7 +43,7 @@ export const textosCuentaDestino = {
     sinConfirmar: 'No pudimos confirmar si se registró. Volvé a intentar: si ya se había registrado, no se duplica.',
   },
   hecho: {
-    VERIFICADA: (desde: string | null) => (desde ? `Cuenta verificada. Puede recibir un desembolso desde ${desde}.` : 'Cuenta verificada.'),
+    VERIFICADA: (desde: string | null) => (desde ? `Cuenta verificada. Desde el ${desde} puede recibir un desembolso.` : 'Cuenta verificada.'),
     RECHAZADA: 'Cuenta rechazada. El titular puede pedir una revisión, que decidirá otra persona.',
     yaRegistrada: 'Esta decisión ya estaba registrada: no se duplicó.',
   },
