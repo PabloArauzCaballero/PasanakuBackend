@@ -9,8 +9,8 @@
 | ID | Microtarea | Estado | Comando del DoD | Evidencia |
 |---|---|---|---|---|
 | H1.S1.M1 | Inventario de binarios clasificados (6400 = 5921 captura + 52 golden + 284 golden-en-evidencia + 49 asset + 79 evidencia-texto + 15 herramienta). Re-ejecutado: la 1.ª versión contaba como captura 284 referencias de `matchesGoldenFile` | HECHO | `python3 inv.py binarios.tsv golden_ev.txt` + `cut -f1 \| uniq -c` vs `git ls-files --eol` (scripts pegados en la evidencia) | `evidencia/H1.S1.M1.txt` |
-| H1.S1.M2 | `git rm` de las capturas de evidencia | EN CURSO | kill-test | `evidencia/H1.S1.M2.txt` |
-| H1.S1.M3 | `.gitignore` para evidencia binaria | TODO | `git check-ignore -v` | `evidencia/H1.S1.M3.txt` |
+| H1.S1.M2 | `git rm` de las capturas de evidencia (5921 borradas) | A MEDIAS — anda: 5921 capturas fuera del árbol, 0 goldens/assets tocados, kill-test con `-z` restando goldens-en-evidencia = 0. No anda: el kill-test literal devuelve 284 PNG que son referencias de `matchesGoldenFile` (goldens) en `docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/`. Falta: P-A1 (`sesiones/pedidos/A.md`) y re-ejecutar el kill-test. Dónde: esta rama, commit del `git rm` | kill-test | `evidencia/H1.S1.M2.txt` |
+| H1.S1.M3 | `.gitignore` para evidencia binaria | EN CURSO | `git check-ignore -v` | `evidencia/H1.S1.M3.txt` |
 | H1.S1.M4 | Guard de CI `scripts/ci/sin_capturas.sh` | TODO | exit 1 con fixture / exit 0 sin él | `evidencia/H1.S1.M4.txt` |
 | H1.S1.M5 | Goldens y assets intactos | TODO | `git diff --stat origin/dev -- goldens/íconos` | `evidencia/H1.S1.M5.txt` |
 | H1.S1.M6 | Reglas 40, 95.7 y skill `visual-proof` → artifact de CI | TODO | `grep -rn png ...` | `evidencia/H1.S1.M6.txt` |
