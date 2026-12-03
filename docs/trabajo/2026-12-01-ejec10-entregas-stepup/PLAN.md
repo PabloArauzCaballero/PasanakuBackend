@@ -558,7 +558,7 @@ confirmación dos veces → 1 evento; pago sobre retenida cuya cuenta dejó de e
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H18.S1.M1 | Prueba `CU28PagoTardioRetenidaTest` (caso E, repetida, cuenta no apta, monto distinto, otra referencia) roja con `1e3fa68c` | roja en E | `integrationTest --tests '*CU28PagoTardioRetenidaTest*'` | TODO |
+| H18.S1.M1 | Prueba `CU28PagoTardioRetenidaTest` (caso E, repetida, cuenta no apta, monto distinto, otra referencia) roja con `1e3fa68c` | roja en E | `integrationTest --tests '*CU28PagoTardioRetenidaTest*'` | HECHO (`evidencia/h18-r37-rojo.txt`: 5 tests, 3 failed — caso E queda RETENIDA en vez de ACREDITADA; los 2 controles de «sigue retenida» pasan) |
 | H18.S1.M2 | Extraer el éxito a `AcreditacionDePago` y llamarlo para la RETENIDA por desenlace con cuenta apta | verde + `*CU28*` verdes | ídem + `--tests '*CU28*'` | TODO |
 | H18.S1.M3 | Monto distinto y referencia distinta → incidencia CRITICA sin mover plata | casos inválidos verdes | ídem | TODO |
 | H18.S2.M1 | OpenAPI 2.10.0: `montoAcreditado` opcional + changelog (14) R10-37 | contrato y `ci_pasos` sin divergencia | `bash evidencia/ci_pasos.sh` 15/15 | TODO |
