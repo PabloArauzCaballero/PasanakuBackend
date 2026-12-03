@@ -7,3 +7,14 @@ contractTest 4 fallas 0 omitidas 0
 testBarrido 2 fallas 0 omitidas 0
 
 testcase name="rechaza por R-DES-09: una segunda deduccion con la misma clave sobre la misma entrega"
+$ ./gradlew :servicios:nucleo-financiero:check :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:contractTest :servicios:nucleo-financiero:testBarrido --rerun-tasks   (456eaf7d)
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+> Task :servicios:nucleo-financiero:testBarrido FAILED
+BUILD FAILED in 3m 27s
+test 112 fallas 0 omitidas 0
+webTest 120 fallas 0 omitidas 0
+integrationTest 544 fallas 0 omitidas 0
+contractTest 12 fallas 0 omitidas 0   (contrato de nucleo con OpenAPI 1.8.0)
+testBarrido 4 fallas 1 omitidas 0
+  tamano-archivo: CU14ReversarTransaccion.java 313 lineas, CU14ContraAsientoTest.java 595 lineas (limite 300)
+  Clasificacion: EXTERNAL/preexistente en nice-mayer — ambos archivos y Barrido son identicos a origin/claude/nice-mayer-29szbv (git diff --quiet rc=0); en fcdf80a8 eran 270 / inexistente.
