@@ -83,4 +83,5 @@ usan **cuenta de servicio con alcance acotado**, no el token del usuario.
 - Matriz de autorización entre servicios: 7 endpoints internos × {sin credencial, token basura, JWT con firma ajena,
   identidad en cabecera sin firmar} → 401; token de persona sin rol de servicio → 403
   (`docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M3.txt`).
-- Los tests de autorización negativa de cada servicio (`AutorizacionNegativaTest`) siguen siendo el control continuo.
+- `AutorizacionNegativaTest` (hoy en `aportes`, `auditoria` y `nucleo-financiero`) es el control continuo; los demás
+  servicios no tienen todavía una matriz equivalente en su suite.
