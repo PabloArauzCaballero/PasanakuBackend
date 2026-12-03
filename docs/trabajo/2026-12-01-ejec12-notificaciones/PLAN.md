@@ -304,7 +304,7 @@ se fusiona otra vez DENTRO de esta rama (sin rebase) conservando ambos lados (en
 gana nice-mayer), entonces compila, el merge inverso entra limpio en nice-mayer, y el consumidor de notificaciones acepta el
 payload REAL que emite aportes (no el doble). **DoD:** merge empujado sin force; prueba de contrato contra el emisor real con
 salida pegada; regresión `--rerun-tasks` de notificaciones + comun-mensajeria; ColaMuerta ×5; `ci_pasos.sh` 15/15; esquema ×2;
-`git merge-tree` exit 0. **Estado:** EN CURSO
+`git merge-tree` exit 0. **Estado:** A MEDIAS (6/7 HECHO; H11.S3.M1 regresión 287/1 por D-15, DECISION_REQUIRED — la misma roja que deja H10 A MEDIAS 6/8)
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -313,7 +313,7 @@ salida pegada; regresión `--rerun-tasks` de notificaciones + comun-mensajeria; 
 | H11.S2.M1 | B-58: el consumidor de notificaciones lee el `aportes.aporte_cobrado` que construye el código REAL de aportes (EJEC-8), no el ejemplo del pacto | el payload real (con `grupoNombre`/`periodoNumero`) se acepta y produce el rótulo; un real v1 sin rótulo no se avisa | prueba dirigida, salida pegada | HECHO (`evidencia/H11-S2-M1-b58-productor-real.txt`: aportes real 7/7, 7 payloads capturados, consumidor 4/4 + 26/26, control rojo) |
 | H11.S3.M1 | Regresión notificaciones + comun-mensajeria (10 corredores, `--rerun-tasks`) | 0 fallos salvo D-15 (DECISION_REQUIRED, sin debilitar) | `./gradlew {…}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue` | A MEDIAS (`evidencia/H11-S3-M1-regresion.txt`: 287 pruebas, 1 roja = D-15 DECISION_REQUIRED, la misma de H10.S2.M1; spotless, barrido, cobertura y check corridos) |
 | H11.S3.M2 | `ColaMuertaSinAutoCreateKafkaTest` ×5 `--rerun-tasks` | 5/5 | bucle | HECHO (`evidencia/H11-S3-M2-colamuerta-cinco.txt`: 5/5, ~15 s cada una) |
-| H11.S3.M3 | `ci_pasos.sh` | 15/15 «FALLOS: ninguno» | `bash ci_pasos.sh` | TODO |
+| H11.S3.M3 | `ci_pasos.sh` | 15/15 «FALLOS: ninguno» | `bash ci_pasos.sh` | HECHO (`evidencia/H11-S3-M3-ci-pasos.txt`: 15/15 exit 0, «FALLOS: ninguno») |
 | H11.S3.M4 | Esquema ×2 | exit 0 ×2 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | HECHO (`evidencia/H11-S3-M4-esquema-x2.txt`: exit 0 ×2, 463 tablas) |
 
 ## Riesgos y bloqueos previstos

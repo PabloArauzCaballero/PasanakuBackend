@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 58 / 67 — 86,6 %.** (H11 — relevo f, nube 2026-12-03, EN CURSO: 2.º merge de `origin/claude/nice-mayer-29szbv` (`b5d216f85`, EJEC-8 + CIERRE-T1) DENTRO de la rama, 4 conflictos de CU-83 resueltos; merge-tree a nice-mayer exit 0; **B-58 PASS contra el payload REAL de aportes** (7 cargas capturadas del outbox del CU-21 real; consumidor 4/4 + 26/26, control rojo); esquema ×2 exit 0. Regresión 287 pruebas, 1 roja (D-15, la misma); ColaMuerta ×5 5/5. Falta: ci_pasos. H10 sigue A MEDIAS 6/8 por D-15 (DECISION_REQUIRED).)
+> **AVANCE: 59 / 67 — 88,1 %.** **QA con 1 ROJA: `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` (D-15, DECISION_REQUIRED, B-06 × B-42) — por eso H10 sigue A MEDIAS 6/8 y H11 A MEDIAS 6/7; no se debilitó ninguna aserción.** (H11 — relevo f, nube 2026-12-03: 2.º merge de `origin/claude/nice-mayer-29szbv` (`b5d216f85`, EJEC-8 + CIERRE-T1) DENTRO de la rama, 4 conflictos de CU-83 resueltos; `git merge-tree` hacia nice-mayer (también su punta nueva `f1c206a59`) exit 0; **B-58 PASS contra el payload REAL de aportes** (7 cargas capturadas del outbox del CU-21 real; consumidor 4/4 + 26/26, control rojo); regresión 287 pruebas / 1 roja (D-15); ColaMuerta ×5 5/5; `ci_pasos.sh` 15/15 «FALLOS: ninguno»; esquema ×2 exit 0, 463 tablas.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -93,6 +93,7 @@ por REV-12 ×4 y alineada con la skill). Camino que la skill sugiere y que está
 | H11.S1.M1 | 2.º merge de nice-mayer (`b5d216f85`) con los 4 conflictos de CU-83 resueltos (tabla H11) | `grep` de marcadores + `./gradlew :servicios:notificaciones:spotlessCheck compileJava compileTestJava :plataforma:comun-mensajeria:compileTestJava` | PASS → `evidencia/H11-S1-M1-merge-y-compilacion.txt` |
 | H11.S1.M2 | El merge inverso (rama sobre nice-mayer `b5d216f85`) no tiene conflictos | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | PASS exit 0 → `evidencia/H11-S1-M2-merge-inverso.txt` |
 | H11.S2.M1 | B-58: el consumidor de notificaciones lee lo que el productor REAL de aportes (EJEC-8) escribe en su outbox —v2 con rótulo, v1 sin rótulo, recargo— y rechaza el rótulo roto. Ya no es solo contra el doble | `:servicios:aportes:integrationTest --tests "*CU21EventoDeAporteTest*"` (captura) + `:servicios:notificaciones:test --tests "*ConsumidorContraProductorRealTest*"` | PASS 7/7 productor, 4/4 + 26/26 consumidor, control rojo cae → `evidencia/H11-S2-M1-b58-productor-real.txt` |
+| H11.S3.M3 | Réplica de CI sobre el árbol commiteado `69f55a2f3` | `bash …/ejec7-importe-con-moneda/evidencia/ci_pasos.sh` | PASS 15/15 «FALLOS: ninguno» → `evidencia/H11-S3-M3-ci-pasos.txt` |
 | H11.S3.M2 | `ColaMuertaSinAutoCreateKafkaTest` determinista tras el 2.º merge | 5 × `:plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks` | PASS 5/5 → `evidencia/H11-S3-M2-colamuerta-cinco.txt` |
 | H11.S3.M4 | Esquema ×2 sobre el árbol del 2.º merge | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | PASS exit 0 ×2, 463 tablas → `evidencia/H11-S3-M4-esquema-x2.txt` |
 | H10.S1.M1 | Merge de nice-mayer en la rama con los 6 conflictos resueltos (tabla H10) | `grep` de marcadores + `git diff --check` + `compileJava compileTestJava` | PASS → `evidencia/H10-S1-M1-merge-y-compilacion.txt` |
@@ -149,6 +150,14 @@ por REV-12 ×4 y alineada con la skill). Camino que la skill sugiere y que está
 | H8.S6.M1 | Regresión de los módulos tocados: 1.ª corrida roja por `BarridoTest` (`CU80AvisosDelCicloTest` 308 líneas, TEST_BUG de estructura) → partida en `BaseDeAvisosDelCiclo` + `CU80AvisosConRotuloTest` sin quitar pruebas; 2.ª verde | `./gradlew {comun-mensajeria,notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue` | PASS: 269 pruebas, 0 fallos → `evidencia/H8-S6-M1-regresion.txt` |
 
 ## A medias
+
+### H11.S3.M1 — Regresión tras el 2.º merge: 287 pruebas, 1 roja (D-15)
+- **Qué anda:** 286/287 con `--rerun-tasks` en los 10 corredores de `comun-mensajeria` + `notificaciones` (spotless,
+  barrido de tamaño, cobertura y `check` corridos); las 4 pruebas nuevas de B-58 contra el productor real, en verde.
+- **Qué no anda:** la misma roja de H10.S2.M1: `CU80AvisoDeAccesoTest#avisoConCorreoVerificado:68` (D-15).
+- **Qué falta exactamente:** la decisión D-15 (opciones (a)/(b) en H10.S2.M1 abajo); con ella, re-correr esta regresión.
+  Ninguna de las dos pruebas se tocó.
+- **Dónde quedó:** rama `claude/mvp-ejec12-notificaciones`, compila; evidencia `evidencia/H11-S3-M1-regresion.txt`.
 
 ### H10.S2.M1 — Regresión tras el merge: 283 pruebas, 1 roja (D-15)
 - **Qué anda:** 282/283 en verde con `--rerun-tasks` en los 10 corredores de `comun-mensajeria` + `notificaciones`
@@ -263,6 +272,11 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 ## No cubierto
 
+- **(H11) B-58 en Kafka con los dos procesos vivos:** el consumidor se verificó contra lo que aportes REAL escribe en su
+  outbox (que el relevo publica tal cual); el salto real aportes → Kafka → notificaciones en un stack con ambos procesos
+  no se re-ejercitó en esta sesión. Tampoco el armado del aviso con esos payloads (la prueba llega hasta el borde
+  `leerCobro`; del borde al aviso lo cubren `CU80AvisosConRotuloTest`/`CU80AvisosDelCicloKafkaTest` con el doble).
+
 - **(H10)** El merge no se verificó en el stack local (14 servicios): solo Testcontainers + Postgres real + `ci_pasos.sh`.
   La interacción R9-07/R9-09 (marca del lote, tiempo máximo) × R12-15 (respaldo al resolver) se ejercita por las pruebas
   de CU-83 y `CU80CanalesTest` por separado; no hay una prueba que combine reserva vencida + respaldo. REV-12 debe revisar
@@ -304,6 +318,16 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 - **Los scripts del stack y el ajuste de NGINX** son de la rama ejec5 y se usaron como copias temporales, sin commitear: el resultado del recorrido vale para esa combinación.
 
 ## Desvíos del plan
+
+- **(H11) `git pull --rebase` reemplazado por `git fetch` + `git merge-base --is-ancestor`** antes de cada push: con
+  el merge local sin empujar, `pull --rebase` intentó linealizar la historia de nice-mayer (se abortó en el acto, sin
+  efectos). La verificación de ancestro da la misma garantía (push fast-forward, sin force) sin rebasar nada.
+- **(H11) Partición del barrido duplicada:** nice-mayer partió el mismo CU-83 por su cuenta (`5109a2b59`). Se adoptó la
+  suya (es el destino) y se borró la mía (`ResultadoDelEnvio`, `BaseDeVenenoRolReal`, `CU83ReplicasRolRealTest`), tras
+  comprobar que los 6 `@Test` y sus cuerpos son los mismos. R12-15 re-aplicado sobre `MarcadoDelEnvio`.
+- **(H11) Captura del productor real:** para no tocar código de aportes (fuera del lote), se capturó el payload del
+  `INSERT` del outbox desde el log de un PostgreSQL de Testcontainers con una imagen local derivada de `postgres:16`
+  (`log_statement=mod`), usada SOLO para esa corrida y retirada antes de la regresión.
 
 - **(H10) `git pull --rebase` sobre un merge:** el `git pull --rebase origin <rama>` previo al primer push intentó
   linealizar el merge recién hecho (se detuvo en `fcb7e6168` de nice-mayer). Se abortó con `git rebase --abort` en el
