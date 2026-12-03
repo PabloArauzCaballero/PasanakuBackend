@@ -18,6 +18,8 @@ Hechos (con ruta):
 - F5. El borrador no guarda la contraseña (correcto); tras restaurar, `contrasena` queda vacía y el alta llega al contrato sin clave.
 - F6. `Vigilante` (`dominio/vigilante_de_sesion.dart`) bloquea al volver tras >60 s en segundo plano y tras 5 min sin tocar, **sin mirar si hay sesión** (`app.dart:54-58`). Durante el alta la sesión es anónima. La capa de bloqueo (`app_real.dart:45`) tapa el alta; «Ingresar de nuevo» llama a `Sesion.cerrar`, que con sesión anónima no hace nada (`proveedores/sesion.dart` `cerrar`), así que el candado no se levanta. Sin biometría (o cancelándola) la persona queda trabada; matar la app pierde el alta → cae en F1.
 - F7. Ni `ControladorPruebaDeVida` ni la pantalla de cámara del carnet manejan el ciclo de vida: no liberan ni reabren la cámara al ir/volver de segundo plano (el plugin `camera` deja eso a la app).
+- F9. `PantallaDeCamara._tomarFoto` no atrapaba el fallo de `tomarFoto()`: con el sensor soltado por el sistema, `_tomando` quedaba en `true` y el botón «Tomar foto» cargando para siempre.
+- F10. Con sesión activa, `/registro` recrea el `AltaNotifier` al hidratar y `PantallaDeRegistro.dispose` llama `abandonar()` sobre un `Ref` ya liberado (`UnmountedRefException`, visto en `evidencia/01-repro-b-rojo.txt` versión anterior). Fuera de alcance (no es el alta anónima); anotado como riesgo.
 - F8. El código de correo **no es fijo** en ningún perfil: se genera con `SecureRandom` (`VerificacionCorreoRepositorio.java:91`). El `000000` del segundo factor tampoco existe desde F1.S3.M2/PR #412 (`DesafioPorTipo.java:9-16`, `despliegue/TEST.md:87`).
 
 Desconocidos:
@@ -45,13 +47,13 @@ Hipótesis descartadas: `generacionDeSesionProvider` reinicia el alta → no, co
 ## H2 — Volver de segundo plano no traba el alta
 **CA:** Dado un alta a medias sin sesión, cuando la persona sale de la app y vuelve (cualquier tiempo), entonces sigue en el mismo paso, con lo cargado, y puede continuar.
 **DoD:** tests H2 verdes + suite de bloqueo verde (las sesiones activas se siguen bloqueando).
-**Estado:** TODO
+**Estado:** HECHO (microtareas; regresión en H4)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Sin sesión activa el vigilante no bloquea, y un candado viejo se olvida | Test H1.S1.M1 verde; con sesión activa sigue bloqueando | `flutter test test/widget/alta_no_se_bloquea_test.dart test/widget/capa_de_bloqueo_test.dart test/unidad/vigilante_test.dart` → verde | HECHO (`evidencia/03-H2S1M1-vigilante-verde.txt` `+43: All tests passed!`; `03b-…` expandido `+26`) |
 | H2.S1.M2 | Prueba de vida suelta la cámara al salir y la reabre al volver | Test con cámara falsa: `liberar` al pausar, `iniciar` + escucha al reanudar, la pose vuelve a correr | `flutter test test/identidad/prueba_de_vida_ciclo_de_vida_test.dart` → verde | HECHO (`evidencia/04-H2S1M2-prueba-de-vida.txt` `+15: All tests passed!`) |
-| H2.S1.M3 | Cámara del carnet: igual | Test con cámara falsa | `flutter test` del test nuevo → verde | TODO |
+| H2.S1.M3 | Cámara del carnet: igual, y una foto que falla no deja el botón cargando para siempre (hallazgo F9: `_tomarFoto` sin `try`) | Test con cámara falsa | `flutter test test/widget/pantalla_camara_ciclo_de_vida_test.dart test/widget/pantalla_camara_de_respaldo_test.dart` → verde | HECHO (`evidencia/05-H2S1M3-camara-carnet.txt` `+8: All tests passed!`) |
 
 ## H3 — Retomar con solo el correo
 **CA:** Dado un alta a medias, cuando la persona escribe solo su correo en «Continuar mi registro», entonces la app manda el código sin más pasos, y al confirmarlo la lleva al paso pendiente con lo cargado; la contraseña se elige al final. Si el correo ya tiene cuenta, se le ofrece iniciar sesión.
