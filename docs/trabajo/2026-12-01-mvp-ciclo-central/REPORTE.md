@@ -1,7 +1,8 @@
 # Reporte — Cierre del traspaso y MVP del ciclo central (orquestación por sesiones)
 
-> **AVANCE: 36 / 57 — 63,2 %.** (`plan_status.py`). **INTEG-T2d (2026-12-03, relevo de INTEG-T2c): integra la cola de tanda 2 en `claude/nice-mayer-29szbv`, una rama por vez.** Última integración: 34 VERDE y empujada (`5d8945b09`); ver tabla INTEG-T2d. Rojas NO integradas en esta sesión: 27 (EJEC-7, resuelta por el relevo e integrada en la 32) y 31 (EJEC-20: spotlessCheck + testBarrido `CU21CobrarAporte` 302 líneas, espera relevo). Intermitentes preexistentes registrados: H3.S3.M6 (grupos CU64) y H3.S3.M9 (núcleo CU11). Cola en `FIN`: todas las LISTA integradas. Nada fusionado a `dev` ni `test`.
+> **AVANCE: 42 / 63 — 66,7 %.** (`plan_status.py`). **CIERRE-T2 (2026-12-03): VERDE** — `origin/dev` fusionada en `claude/nice-mayer-29szbv` (`febc870f7`, sin rebase ni force) y todos los gates reproducibles en Linux en verde: ci_pasos 15/15, esquema ×2 + semillas ×2 + humo 166/0, código (spotless/check/testBarrido/criterios), regresión completa `--rerun-tasks` 5984 pruebas 0 fallos, frontend (lint, typecheck, test:front, flutter test). Lista para los PR a `dev` y `test` (los abre la orquestadora). Antes: INTEG-T2d integró toda la cola de tanda 2 (última, 34 → `5d8945b09`). Intermitentes preexistentes H3.S3.M6 (grupos CU64) y H3.S3.M9 (núcleo CU11) siguen abiertos con su dueño; en esta regresión pasaron (10/10 y 5/5). Nada fusionado a `dev` ni `test` desde esta sesión.
 
+CIERRE-T2: VERDE @febc870f7
 CIERRE-T1: VERDE @d467b12a5
 
 - Fecha: 2026-12-01 → 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Inventario: [INVENTARIO.md](./INVENTARIO.md) · Preguntas: [preguntas.html](./preguntas.html)
@@ -76,6 +77,41 @@ No cubierto (CIERRE-T1):
 - Jobs que este contenedor no puede correr: `app-integracion` y `release-ios` (macOS), `imagenes` (docker build + Trivy), `dependencias` (OSV), gitleaks/Trivy de `seguridad`, `e2e` (solo en main), `e2e-financiero`, f7 humo Postman (la CI lo saltea sin backend vivo).
 - Testcontainers con Ryuk deshabilitado e imágenes desde `mirror.gcr.io` retaggeadas a su nombre de Docker Hub (mismo contenido).
 - La corrida regenera capturas PNG y cabeceras `clientes/dart/*` (deriva ya registrada en el reporte pre-PR, la CI no la compara): se restauraron, no se commitearon.
+
+## CIERRE-T2 — nice-mayer lista para los PR de tanda 2 (2026-12-03, sesión de nube programada)
+
+- Base: `claude/nice-mayer-29szbv` @ `9845599c6`. `git merge --no-ff origin/dev` (6 commits: #573 y #576 gitleaks) → `febc870f7`, sin conflictos, push sin force. Código verificado: `febc870f7` (los commits posteriores solo agregan `docs/trabajo/`). Sin rebase, sin force-push.
+- Peldaño: `TESTED` (todos los gates reproducibles en Linux en verde sobre el árbol integrado; no `REGRESSION_VERIFIED` por lo de «No cubierto»).
+- Entorno: PostgreSQL 16 en 127.0.0.1:5433 (contenedor), dockerd 29.9.3, `TESTCONTAINERS_RYUK_DISABLED=true`, Flutter 3.44.8, yarn 4.18.0 vía corepack. Un build de Gradle a la vez. Datos sintéticos.
+
+### Completado
+| ID | Gate | Comando | Resultado |
+|---|---|---|---|
+| H3.S4.M1 | Merge de dev | `git merge --no-ff origin/dev` | PASS → `febc870f7` |
+| H3.S4.M2 | ci_pasos (boveda + contratos + inventario/límites) | `bash docs/trabajo/2026-12-03-ejec20-periodo-recaudado/evidencia/ci_pasos.sh` | PASS 15/15 «FALLOS: ninguno» · `evidencia/cierre-t2-ci_pasos.txt` |
+| H3.S4.M3 | Esquema ×2 + semillas ×2 + humo (job `esquema`) | `bash evidencia/cierre-t2-esquema.sh` | PASS: aplicar ×2 exit 0 (466 tablas), 2.ª siembra 0 INSERT, guarda dev rechaza, humo 166 OK / 0 FALLA, 62 append-only selladas, cuentas dev 2, canales 0 · `evidencia/cierre-t2-esquema.txt` |
+| H3.S4.M4 | Código | `./gradlew spotlessCheck`, `check -x test -x jacoco…`, `testBarrido` (300 líneas), `compileJava`, `erroresCatalogo`, `verificar_criterios.py` | PASS 6/6 exit 0 · `evidencia/cierre-t2-gradle-codigo.txt` |
+| H3.S4.M5 | Regresión completa | `./gradlew --continue --rerun-tasks test webTest integrationTest contractTest sagaTest jacocoTestCoverageVerification` | PASS BUILD SUCCESSFUL 21m47s, 216 tareas ejecutadas: test 1193/0 · webTest 1406/0 · integrationTest 3282/0 · contractTest 95/0 · sagaTest 8/0 · jacoco 22 tareas sin fallo · `evidencia/cierre-t2-gradle-pruebas.txt` |
+| H3.S4.M6 | Frontend | `bash evidencia/cierre-t2-frontend.sh` (install --immutable, generateOpenApiClients, builds tokens/simulado/diseño/movil, `yarn lint`, `yarn typecheck`, `yarn test:front`, `flutter test` en apps/movil) | PASS 10/10 exit 0; flutter test «+3162 ~1: All tests passed!» · `evidencia/cierre-t2-frontend.txt` |
+
+### A medias
+ninguna (de CIERRE-T2).
+
+### Pendiente
+- H3.S3.M6 y H3.S3.M9 (intermitentes preexistentes) siguen `TODO` con su dueño. En esta regresión `CU64TitularYAcuerdoTest` 10/10 y `CU11ServidorRealTest` 5/5 sin fallos, así que no hubo que reproducirlos aislados; no se agregaron reintentos, timeouts ni skips.
+
+### Fallos encontrados y clasificación (regla 80.4)
+- `ENVIRONMENT` — 1.ª corrida del gate frontend: corepack no resolvió `repo.yarnpkg.com` (`getaddrinfo ENOTFOUND`) → los pasos de yarn salieron exit 1 y `flutter test` falló por falta de codegen (+347 −210). Se corrigió el entorno, no el código: `COREPACK_NPM_REGISTRY=https://registry.npmjs.org` (mismo yarn 4.18.0) y se re-corrió el gate entero en verde.
+
+### No cubierto (CIERRE-T2)
+- Jobs que este contenedor no puede correr: `app-integracion` y `release-ios` (macOS), `imagenes` (docker build + Trivy), `dependencias` (OSV), gitleaks/Trivy de `seguridad` (la configuración de gitleaks de #576 entró con el merge pero no se ejecutó acá), `e2e`/`e2e-financiero`, humo Postman, `test:a11y`, e2e Playwright de web/backoffice y goldens (no estaban en el alcance pedido para T2).
+- `flutter test` tiene 1 skip preexistente y condicional (`test/e2e_local/cliente_refresco_backend_test.dart:93`, sin backend vivo).
+- La corrida regenera ejemplos de simulado (5 nuevos + `identidad/asignarRolesUsuarioInterno.json`) y `docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/registro.tsv`: deriva ya registrada en cierres anteriores, que la CI no compara; quedó en `git stash` del contenedor, no se commiteó.
+
+### Desvíos y decisiones
+- La copia de trabajo estaba en `main` con `gradlew.bat` sucio solo por fin de línea (`.gitattributes` `*.bat eol=crlf`); se cambió de rama con `checkout -m` y se tomó la versión de nice-mayer. Sin cambios de código.
+- testBarrido se invocó explícitamente pero quedó UP-TO-DATE porque ya había corrido dentro de `check` sobre el mismo árbol.
+
 
 ## INTEG-T2b — integración de tanda 2 en nice-mayer (2026-12-03, sesión de nube)
 
