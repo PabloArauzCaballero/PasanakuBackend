@@ -1,7 +1,7 @@
 import type { NombreDeIcono } from '@aportaya/ui/icono/icono'
 import type { Seccion as NombreDeSeccion } from '../layout/icono-de-seccion'
-import { ENTRADAS_DE_CUMPLIMIENTO } from '../rutas/cumplimiento/compartido/navegacion'
 import { PERMISOS_DE_PERSONAL } from '../rutas/sistemas/personal-y-accesos'
+import { ENTRADA_DE_CUMPLIMIENTO } from './menu-cumplimiento'
 
 /** Una condición de acceso: alcanza con **uno** de sus permisos (`Sesion.puede`) o con que el rol sea uno de sus `roles`.
  * La misma forma que las guardias (`requierePermiso`, `requiereAlguno`, `soloRolesDeSistemas`), como dato: el menú pregunta sin navegar. */
@@ -37,10 +37,7 @@ export type Grupo = { titulo: string | null; icono: NombreDeSeccion; entradas: r
 // La cadena de cada sección, copiada de `app.routes.ts` y de cada `*.routes.ts`. `menu-y-guardias.spec.ts` navega con
 // el router real y falla si una pestaña visible rebota o una oculta abre: así esta copia no puede divergir en silencio.
 const p = (...permisos: string[]): Requisito => ({ permisos })
-/** `requiereAlguno` de cumplimiento: el código vale como permiso o como rol. */
-const pr = (...codigos: string[]): Requisito => ({ permisos: codigos, roles: codigos })
 const OPERACION = p('ver:operacion')
-const CUMPLIMIENTO = p('ver:cumplimiento')
 const CONTABILIDAD = p('ver:contabilidad')
 const PUBLICIDAD = p('ver:publicidad')
 const CONFIGURACION = p('ver:configuracion')
@@ -49,8 +46,6 @@ const SISTEMAS = [p('ver:sistemas'), { roles: ['PLATAFORMA', 'SEGURIDAD'], permi
 const sis = (ruta: string, texto: string, icono: NombreDeIcono): Pantalla => ({ ruta: `/sistemas/${ruta}`, texto, icono, requiere: SISTEMAS })
 /** Una pantalla de «Personal y accesos»: la rama `/sistemas` la abre `ver:sistemas` y cada pantalla, el permiso que el servidor le exige. */
 const per = (ruta: keyof typeof PERMISOS_DE_PERSONAL, texto: string, icono: NombreDeIcono): Pantalla => ({ ruta: `/sistemas/${ruta}`, texto, icono, requiere: [p('ver:sistemas'), p(...PERMISOS_DE_PERSONAL[ruta]!)] })
-/** Cumplimiento comparte la lista de requisitos de cada pestaña con sus guardias. */
-const cum = (ruta: string, texto: string, icono: NombreDeIcono): Pantalla => ({ ruta: `/cumplimiento/${ruta}`, texto, icono, requiere: [CUMPLIMIENTO, pr(...(ENTRADAS_DE_CUMPLIMIENTO.find((e) => e.ruta === `/cumplimiento/${ruta}`)?.codigos ?? []))] })
 
 /**
  * El árbol del menú: seis entradas (sin «Inicio» desde 2026-10-28: se vuelve con el logo) y hasta ocho pestañas por
@@ -89,38 +84,7 @@ export const MENU: readonly Grupo[] = [
           { ruta: '/operacion/solicitudes-escaladas', texto: 'Solicitudes escaladas', icono: 'bandera', requiere: [OPERACION, p('SOLICITUD_INGRESO_VER')] },
         ],
       },
-      {
-        ruta: 'cumplimiento',
-        texto: 'Cumplimiento',
-        prefijos: ['/cumplimiento'],
-        pantallas: [
-          {
-            // P-25 (B-59): la cuenta destino la decide el mismo permiso que la cola de identidad; se agrupa para no pasar
-            // de ocho pestañas (A1, 2026-10-26).
-            ruta: '/cumplimiento/verificaciones',
-            texto: 'Verificaciones',
-            icono: 'verificado',
-            grupo: [cum('verificaciones', 'Verificación de identidad', 'verificado'), cum('cuentas-destino', 'Cuentas destino', 'banco')],
-          },
-          cum('alertas', 'Alertas de monitoreo', 'alerta'),
-          cum('casos', 'Casos de investigación', 'carpeta'),
-          cum('bloqueos', 'Bloqueos de autoridad', 'candado'),
-          cum('uif/reportes', 'Reportes a la UIF', 'enviar'),
-          cum('uif/requerimientos', 'Requerimientos de autoridad', 'balanza'),
-          cum('actas', 'Actas de comité', 'documento'),
-          {
-            ruta: '/cumplimiento/riesgos/eventos',
-            texto: 'Riesgo y seguridad',
-            icono: 'escudo',
-            grupo: [
-              cum('riesgos/eventos', 'Eventos de riesgo operativo', 'advertencia'),
-              cum('continuidad', 'Pruebas de continuidad', 'actividad'),
-              cum('seguridad/incidentes', 'Incidentes de seguridad', 'candado'),
-              cum('participantes', 'Participantes', 'persona'),
-            ],
-          },
-        ],
-      },
+      ENTRADA_DE_CUMPLIMIENTO,
       {
         ruta: 'contabilidad',
         texto: 'Contabilidad',
