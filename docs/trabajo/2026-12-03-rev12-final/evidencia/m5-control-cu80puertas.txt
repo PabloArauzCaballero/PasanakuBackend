@@ -1,0 +1,14 @@
+REV-12 final · M5 · control de CU80PuertasTest (ajuste D-15) — worktree temporal con servicios/notificaciones/src/main de 8635dd8e4 (ANTES de D-15) y las pruebas de fcb6d6b0d
+$ git checkout 8635dd8e4 -- servicios/notificaciones/src/main
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80PuertasTest*" --tests "*CU80BandejaSiempreTest*" --tests "*CU80AvisoDeAccesoTest*" --rerun-tasks
+CU80AvisoDeAccesoTest > Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado · Cuando notificaciones lo consume · Entonces el destinatario tiene en su bandeja una notificación ACCESO_DE_OPERADOR_CAMBIADO con la acción legible FAILED
+CU80BandejaSiempreTest > rechaza leer el prefijo como patron: Dado un hecho cuya clave lleva comodines de LIKE ('_') y otro hecho que los «cumpliria» · Cuando sale el segundo · Entonces cada hecho tiene su fila FAILED
+CU80BandejaSiempreTest > Dado un hecho cuyo IN_APP no tiene plantilla aprobada · Cuando sale solo por CORREO · Entonces el correo igual deja su fila en la bandeja, con el texto aprobado FAILED
+CU80BandejaSiempreTest > Dado un hecho SIN IN_APP cuyo PUSH va a la cola muerta · Cuando sale el CORREO de respaldo · Entonces sigue habiendo UNA fila en la bandeja (la del PUSH) FAILED
+CU80PuertasTest > rls: Dado un PUSH verificado y un proveedor PUSH activo · Cuando se despacha un aviso de SEGURIDAD · Entonces el envio lleva el canal vinculado, su identificador y cae en la particion OBLIGATORIO FAILED
+15 tests completed, 5 failed
+> Task :servicios:notificaciones:integrationTest FAILED
+BUILD FAILED in 21s
+exit=1
+
+Lectura: la nueva aserción de CU80PuertasTest#pushVerificadoConProveedor CAE con el código previo (exige 1 fila de la notificación y el usuario); el diff de la prueba (8635dd8e4..fcb6d6b0d) reemplaza isZero() por isEqualTo(1) + una aserción NUEVA por notificacion_id/usuario_id. Corresponde a D-15 (nice-mayer REPORTE del ciclo central:234) y es más estricta, no un debilitamiento. Worktree restaurado a fcb6d6b0d después.
