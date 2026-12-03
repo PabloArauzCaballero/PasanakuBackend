@@ -241,7 +241,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S2.M1 | Límite exacto: qué clases, tablas y endpoints pasan de `aportes` a `pagos` y qué se queda (obligaciones, mora, calendario, CU21) | Cada pieza con destino | `inventario/limite-pagos.md` + grep de cada clase listada | TODO |
+| H4.S2.M1 | Límite exacto: qué clases, tablas y endpoints pasan de `aportes` a `pagos` y qué se queda (obligaciones y sus endpoints, que consume `notificaciones` por EJEC-12g; mora y P-16; calendario; apertura y reversa de EJEC-8; CU-14 y CU-21) | Cada pieza con destino; ningún endpoint de obligaciones se mueve | `inventario/limite-pagos.md` + grep de cada clase listada | TODO |
 | H4.S2.M2 | Esqueleto `servicios/pagos` (Spring Boot + `plataforma/comun-*`) con `descriptor.yml` y nivel ADR-037 | El módulo compila | `./gradlew :servicios:pagos:build -x test` exit 0 | TODO |
 | H4.S2.M3 | Migración expand → migrate → contract de las tablas de pasarela, webhook y conciliación | Sin deriva; conteos iguales antes y después | verificación de deriva + consulta de conteos pegada | TODO |
 | H4.S2.M4 | OpenAPI de `pagos` + tests de contrato `pagos`↔`aportes` y `pagos`↔`nucleo-financiero` | Productor y consumidores en verde | salida de los tests de contrato | TODO |
@@ -260,9 +260,9 @@
 | H4.S3.M1 | Límite exacto: expediente, documento, fotos, verificación y borrador de onboarding pasan; cuentas, sesiones, roles, JWKS y step-up se quedan | Cada pieza con destino | `inventario/limite-kyc.md` + grep de cada clase listada | TODO |
 | H4.S3.M2 | Esqueleto `servicios/kyc` con `descriptor.yml` y nivel | El módulo compila | `./gradlew :servicios:kyc:build -x test` exit 0 | TODO |
 | H4.S3.M3 | Migración expand → migrate → contract de las tablas del expediente; los objetos en MinIO siguen en su carpeta por usuario y cambian de dueño, no de lugar | Sin deriva; conteos iguales; ningún objeto con URL pública | deriva + conteos + listado de políticas del bucket | TODO |
-| H4.S3.M4 | Contrato `kyc`→`identidad` (evento de verificación que habilita la cuenta) + test de contrato | Ambos lados en verde | salida del test | TODO |
+| H4.S3.M4 | Contrato `kyc`→`identidad` (evento de verificación que habilita la cuenta) + test de contrato, **y la API de aprobación de KYC del backoffice que usa EJEC-3x** sigue igual vía Kong (o versión nueva con convivencia) | Ambos lados en verde; la aprobación del backoffice responde igual que antes | salida del test | TODO |
 | H4.S3.M5 | Autorización negativa (otro usuario, rol insuficiente, sin token) + auditoría de lectura (90.2.7) | 403/404 en los tres; cada lectura deja su registro | salida de los tests + consulta a la bitácora de lectura | TODO |
-| H4.S3.M6 | Alta CU-01 de punta a punta vía Kong con `identidad` + `kyc` | El alta completa con cuenta habilitada | salida de la colección Postman o el e2e contra el stack real | TODO |
+| H4.S3.M6 | Alta CU-01 de punta a punta vía Kong con `identidad` + `kyc`, incluida la aprobación de KYC desde el backoffice (recorrido de EJEC-3x) | El alta completa con cuenta habilitada | salida de la colección Postman o el e2e contra el stack real | TODO |
 | H4.S3.M7 | Caída de `kyc`: el login y el step-up siguen; la carga del expediente responde un error del contrato, no 500 | Login 200 con `kyc` apagado; carga → error controlado | salidas con el contenedor apagado | TODO |
 
 ### H4.S4 — Descartes registrados
@@ -334,6 +334,11 @@ Datos de su orquestadora, medidos con `git diff origin/dev...rama`:
 - `nice-mayer` agrega 264 capturas en `docs/trabajo/*/evidencia`, y la tanda 2 entre 264 y 478 por rama (evidencia que las reglas 30/95 les exigen hoy).
 - Estimación de ellos, sin garantía: #562 a dev en ~20–40 min; tanda 2, incluida #565, en 2–4 h o más (EJEC-12 tiene 5 microtareas bloqueadas por decisión).
 - Acuerdos: lote A y lote B mergean después de la tanda 2 (B también después de #562); el guard rechaza solo capturas nuevas; Schema Registry, la raíz y filter-repo esperan; el force-push solo con 0 PRs vivos y el OK de Pablo. Ellos avisan por este canal cuando mergeen.
+
+### Choques avisados por el MVP para `pagos` y `kyc` (pasanaku-c2, 2026-12-03 ~02:10 UTC)
+- `identidad`: EJEC-10 y EJEC-13 (step-up v2, ya en `nice-mayer`) cambian actos de gobierno, step-up y `VERIFICAR_CUENTA_DESTINO`. Todo eso **se queda en identidad**. Ningún carril activo toca expediente, documento ni fotos, pero **EJEC-3x aprueba el KYC por la API del backoffice**: esa API no puede romperse al moverla a `kyc` (misma ruta vía Kong, o una versión nueva con convivencia, 98.1.3). Se agrega a H4.S3.M4 y H4.S3.M6.
+- `aportes`: EJEC-8 cambió la apertura de periodos y la reversa (CU-14, CU-21 compensar). La decisión P-16 de Pablo (se abre el periodo N con cuotas N-1 impagas, que pasan a mora) toca `aportes` en la tanda 2. Ningún carril toca la pasarela, el webhook, `ConciliacionTripartita`, CU99 ni CU100.
+- EJEC-12g: `notificaciones` consulta las obligaciones abiertas a `aportes` por API. **Las obligaciones y sus endpoints se quedan en `aportes`**; `pagos` no se lleva ninguno (H4.S2.M1).
 
 ## Riesgos y bloqueos previstos
 
