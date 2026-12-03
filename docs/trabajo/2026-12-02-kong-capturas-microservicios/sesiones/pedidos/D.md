@@ -61,6 +61,7 @@
 
 ## Reserva de números de ADR
 - El lote D usa ADR-061, ADR-062 y ADR-063. El lote B tiene el ADR-059. Por decisión del orquestador (lote-D.md,
-  «Ampliación … tras REV-D»), el contador de `planes/00 Plan maestro.md` queda en **60** con los dos lotes mergeados;
-  esta rama ya lo escribe en 60 para que el merge de B (57) y D no deje un valor intermedio. Si B mergea primero, el
-  conflicto en esa línea se resuelve a 60.
+  «Ampliación … tras REV-D»), el contador de `planes/00 Plan maestro.md` queda en **60** con los dos lotes mergeados.
+  Cada rama sola debe decir lo que tiene (el gate `verificar_boveda.py:274` cuenta los ADR del mismo árbol): D dice 59,
+  B dice 57. **Al mergear el segundo, el conflicto de esa línea se resuelve a 60** y `_Arquitectura.md` conserva las
+  cuatro filas. Simulado con el gate en verde: `evidencia/H5.S3.ADR-contador.txt`.

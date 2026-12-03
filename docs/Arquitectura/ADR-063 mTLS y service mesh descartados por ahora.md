@@ -83,5 +83,13 @@ usan **cuenta de servicio con alcance acotado**, no el token del usuario.
 - Matriz de autorización entre servicios: 7 endpoints internos × {sin credencial, token basura, JWT con firma ajena,
   identidad en cabecera sin firmar} → 401; token de persona sin rol de servicio → 403
   (`docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M3.txt`).
-- `AutorizacionNegativaTest` (hoy en `aportes`, `auditoria` y `nucleo-financiero`) es el control continuo; los demás
-  servicios no tienen todavía una matriz equivalente en su suite.
+- El control continuo son las matrices de autorización negativa de cada suite. Contadas el 2026-12-03
+  (`git ls-files | grep -iE "AutorizacionNegativa[A-Za-z]*Test\.java$"`) son **6**:
+  - **3** con el nombre exacto `AutorizacionNegativaTest` — `servicios/aportes/…/AutorizacionNegativaTest.java`,
+    `servicios/auditoria/…/AutorizacionNegativaTest.java` y `servicios/nucleo-financiero/…/AutorizacionNegativaTest.java` —,
+    que prueban la pertenencia del recurso (nivel de objeto: otro usuario u otro grupo → falso);
+  - **3** web — `servicios/cumplimiento/…/web/AutorizacionNegativaWebTest.java`,
+    `servicios/notificaciones/…/web/AutorizacionNegativaWebTest.java` e
+    `servicios/identidad/…/web/UsuariosAutorizacionNegativaWebTest.java` —, que prueban 401 sin token y 403 con otro rol.
+  Además, 14 de los 15 servicios tienen al menos un test con `isUnauthorized()`
+  (`git grep -l "isUnauthorized()" -- 'servicios/*/src/test/*'`); el único sin ninguno es `inversiones`.
