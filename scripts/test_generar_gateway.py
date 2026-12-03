@@ -13,6 +13,7 @@ Kong de verdad (evidencia H3.S2.* y H3.S3.*).
 import pathlib
 import re
 import shlex
+import subprocess
 import sys
 import unittest
 
@@ -47,8 +48,13 @@ def _camino(route, url):
 
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-_FUENTES_DE_DESPLIEGUE = ("despliegue", "scripts", ".github/workflows", "docker-compose.coolify.yml", "docker-compose.yml")
-_SUFIJOS_DE_DESPLIEGUE = (".sh", ".bash", ".py", ".yml", ".yaml", ".md", ".mk", ".hcl", "")
+# H3.S2.M6, ronda 8 (REV-B7 punto 2): el inventario recorre TODO el repositorio (`git ls-files` con los no
+# rastreados que git no ignora), no una lista de carpetas: un `Makefile` o un `compose.*.yaml` en la raiz entraban por
+# el hueco. Solo se excluye, con razon: los registros de trabajo de `docs/trabajo/` en texto narrativo (.md/.txt/
+# .patch/.tsv: cuentan los mutantes que el revisor ataco, no corren) y sus `evidencia/` (bancos que construyen
+# mutantes A PROPOSITO). Un guion en `docs/trabajo/` fuera de `evidencia/` SI se lee. Esto es red barata: lo que
+# decide es la guardia de arranque de la imagen (inyectar.lua, despliegue/kong/probar_guardia.sh).
+_NARRATIVA_DE_TRABAJO = (".md", ".txt", ".patch", ".tsv")
 
 # H3.S2.M6, ronda 7 (REV-B6): el inventario se arma por ESTRUCTURA, no por la forma del texto. Un comando de build es
 # cualquier invocacion de un constructor de imagenes OCI cuyo subcomando efectivo construye, con lo que sea entre medio
@@ -280,20 +286,47 @@ def _builds_de_bake(targets):
     return encontrados
 
 
+def _archivos_del_repo():
+    """Todo archivo de texto del arbol que git no ignora (rastreado o no) y que menciona `kong`, menos los registros
+    de trabajo excluidos arriba. Sin git no hay inventario: falla, no se achica en silencio."""
+    salida = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=RAIZ,
+                            check=True, capture_output=True).stdout.decode("utf-8", "surrogateescape")
+    for nombre in sorted(set(filter(None, salida.split("\0")))):
+        partes = pathlib.PurePosixPath(nombre).parts
+        if partes[:2] == ("docs", "trabajo") and ("evidencia" in partes or nombre.endswith(_NARRATIVA_DE_TRABAJO)):
+            continue
+        ruta = RAIZ / nombre
+        if not ruta.is_file() or ruta.stat().st_size > 2_000_000:
+            continue
+        crudo = ruta.read_bytes()
+        if b"\0" in crudo[:8192] or b"kong" not in crudo.lower():
+            continue
+        yield ruta
+
+
+def _build_arg_entre_comillas(linea):
+    """True si algun `--build-arg` de la linea esta DENTRO de comillas: en una cadena (`ARGS="--build-arg CONFIG=x"`)
+    o como elemento de una lista (`["docker", "build", "--build-arg", ...]`). Ahi el comando real se arma en otro
+    lado (expansion de variable, subprocess) y el inventario no lo puede leer."""
+    for m in re.finditer(r"--build-arg", linea):
+        comilla = None
+        for c in linea[:m.start()]:
+            if comilla is None and c in "\"'":
+                comilla = c
+            elif c == comilla:
+                comilla = None
+        if comilla is not None:
+            return True
+    return False
+
+
 def _construcciones_de_kong():
     """(archivo, etiqueta, CONFIG o None) de cada construccion de la imagen de Kong en las fuentes de despliegue:
     comandos de build (cualquier constructor y forma, ver `_es_build`), `build:` de compose y pasos
     `docker/build-push-action` (YAML parseado), y targets de bake (`*.hcl`, `docker-bake*.json`). Comentarios
     incluidos: son los comandos que la gente copia. Lo que menciona Kong y el inventario no deja clasificar (un YAML,
     HCL o JSON que no se lee, o mas nodos que apuntan a Kong que builds leidas) sale como `SIN-CLASIFICAR`."""
-    archivos = []
-    for fuente in _FUENTES_DE_DESPLIEGUE:
-        ruta = RAIZ / fuente
-        if ruta.is_file():
-            archivos.append(ruta)
-        elif ruta.is_dir():
-            archivos += [a for a in sorted(ruta.rglob("*")) if a.is_file() and (
-                a.suffix in _SUFIJOS_DE_DESPLIEGUE or (a.suffix == ".json" and "bake" in a.name.lower()))]
+    archivos = list(_archivos_del_repo())
     builds = []
     for archivo in archivos:
         if archivo.name == "test_generar_gateway.py":
@@ -305,10 +338,22 @@ def _construcciones_de_kong():
         menciona_kong = "kong" in texto.lower()
         # Une las continuaciones de linea (`\` al final, con o sin `#` de comentario en la siguiente).
         for linea in re.sub(r"\\\n\s*#?\s*", " ", texto).splitlines():
-            for segmento in _segmentos(_tokens(linea)):
+            tokens = _tokens(linea)
+            # Ronda 8: lo que el inventario no puede leer sale SIN-CLASIFICAR (nunca se da por bueno).
+            if _build_arg_entre_comillas(linea):
+                builds.append((origen, "SIN-CLASIFICAR", "--build-arg dentro de una cadena o de una lista"))
+            for segmento in _segmentos(tokens):
                 if _es_build(segmento) and (de_kong or "kong" in " ".join(segmento).lower()):
+                    if any(t in ("-f", "--file") and siguiente == "-" for t, siguiente in zip(segmento, segmento[1:])) \
+                            or "--file=-" in segmento or "-f-" in segmento:
+                        builds.append((origen, "SIN-CLASIFICAR", "Dockerfile por stdin (-f -)"))
                     etiquetas, config = _docker_build(segmento)
                     builds += [(origen, e, config) for e in etiquetas]
+        if archivo.suffix in (".yml", ".yaml") and menciona_kong and "github/workflows" in origen.replace("\\", "/"):
+            # `docker/bake-action` con `set: <target>.args.CONFIG=x` (R7-8): el valor pisa al del hcl.
+            for valor in re.findall(r"(?m)^[ \t-]*(?:set|[\w.-]*\.args\.CONFIG)\s*[:=].*$", texto):
+                for config in re.findall(r"\.args\.CONFIG=([^\s,'\"]+)", valor):
+                    builds.append((origen, "?", config))
         if archivo.suffix in (".yml", ".yaml") and menciona_kong:
             try:
                 datos = gg.yaml.safe_load(texto)
