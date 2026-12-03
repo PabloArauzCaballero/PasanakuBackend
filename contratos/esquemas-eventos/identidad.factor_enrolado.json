@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "identidad.factor_enrolado",
+  "description": "Carga de aportaya.identidad.factor_enrolado. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/EnrolarTotp.java",
+  "type": "object",
+  "properties": {
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

@@ -44,43 +44,6 @@ TIPO = re.compile(r"^[a-z_]+\.[a-z_]+$")
 CT = "application/vnd.schemaregistry.v1+json"
 
 
-def _argumentos(texto: str, inicio: int) -> tuple[list[str], int]:
-    """Parte `( a, b(c, d), "e,f" )` desde el `(` en `inicio` en sus argumentos de primer nivel."""
-    prof, actual, args, i, en_texto = 0, [], [], inicio, False
-    while i < len(texto):
-        c = texto[i]
-        if en_texto:
-            actual.append(c)
-            if c == "\\":
-                actual.append(texto[i + 1])
-                i += 1
-            elif c == '"':
-                en_texto = False
-        elif c == '"':
-            en_texto = True
-            actual.append(c)
-        elif c in "([{":
-            prof += 1
-            if prof > 1:
-                actual.append(c)
-        elif c in ")]}":
-            prof -= 1
-            if prof == 0:
-                args.append("".join(actual).strip())
-                return args, i
-            actual.append(c)
-        elif c == "," and prof == 1:
-            args.append("".join(actual).strip())
-            actual = []
-        else:
-            actual.append(c)
-        i += 1
-    raise ValueError("parentesis sin cerrar")
-
-
-_CONSTANTE = re.compile(r'\bstatic\s+final\s+String\s+([A-Z][A-Z0-9_]*)\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
-
-
 def _tipo_de(expr: str, constantes: dict[str, str]) -> dict:
     e = re.sub(r"\s+", " ", expr).strip()
     if e in constantes or re.fullmatch(r'"(?:[^"\\]|\\.)*"', e):
@@ -92,64 +55,326 @@ def _tipo_de(expr: str, constantes: dict[str, str]) -> dict:
     return {}
 
 
-def extraer() -> tuple[dict[str, dict], dict[str, str]]:
-    sitios: dict[str, list[tuple[str, dict]]] = {}
-    hallazgos: dict[str, str] = {}
-    for archivo in sorted(SERVICIOS.glob("*/src/main/java/**/*.java")):
-        texto = archivo.read_text(encoding="utf-8", errors="replace")
-        # `static final String X = "..."` del MISMO archivo: un tipo o un valor en constante sigue siendo literal.
-        constantes = dict(_CONSTANTE.findall(texto))
-        for m in re.finditer(r"new EventoDominio\s*\(", texto):
-            linea = texto.count("\n", 0, m.start()) + 1
-            cita = f"{archivo.relative_to(R).as_posix()}:{linea}"
+
+_CONSTANTE = re.compile(r'\bstatic\s+final\s+String\s+([A-Z][A-Z0-9_]*)\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
+_NO_METODO = {"if", "for", "while", "switch", "catch", "synchronized", "return", "new", "else", "try", "do"}
+_PROFUNDIDAD = 3
+
+
+def _blanquear_comentarios(texto: str) -> str:
+    """Reemplaza `// ...` y `/* ... */` por espacios (conserva saltos de linea: los numeros de linea no se mueven).
+
+    Respeta textos `"..."`, bloques `\"\"\"...\"\"\"` y caracteres `'x'`: una `//` dentro de un texto no es comentario.
+    """
+    out, i, n = list(texto), 0, len(texto)
+    while i < n:
+        if texto.startswith('"""', i):
+            fin = texto.find('"""', i + 3)
+            i = n if fin < 0 else fin + 3
+        elif texto[i] in "\"'":
+            q, i = texto[i], i + 1
+            while i < n and texto[i] != q and texto[i] != "\n":
+                i += 2 if texto[i] == "\\" else 1
+            i += 1
+        elif texto.startswith("//", i):
+            while i < n and texto[i] != "\n":
+                out[i] = " "
+                i += 1
+        elif texto.startswith("/*", i):
+            fin = texto.find("*/", i + 2)
+            fin = n if fin < 0 else fin + 2
+            for j in range(i, fin):
+                if out[j] != "\n":
+                    out[j] = " "
+            i = fin
+        else:
+            i += 1
+    return "".join(out)
+
+
+def _argumentos(texto: str, inicio: int) -> tuple[list[str], int]:
+    """Parte `( a, b(c, d), "e,f", ',' )` desde el `(` en `inicio` en sus argumentos de primer nivel.
+
+    Espera texto SIN comentarios (`_blanquear_comentarios`): una coma dentro de un `// comentario` partia el argumento
+    (REV-G: `CU18RegistrarCuentaDestino.java:127`, `EnrolarTotp.java:110`).
+    """
+    prof, actual, args, i = 0, [], [], inicio
+    while i < len(texto):
+        c = texto[i]
+        if c in "\"'":
+            fin = i + 1
+            while fin < len(texto) and texto[fin] != c:
+                fin += 2 if texto[fin] == "\\" else 1
+            actual.append(texto[i:fin + 1])
+            i = fin + 1
+            continue
+        if c in "([{":
+            prof += 1
+            if prof > 1:
+                actual.append(c)
+        elif c in ")]}":
+            prof -= 1
+            if prof == 0:
+                args.append(re.sub(r"\s+", " ", "".join(actual)).strip())
+                return args, i
+            actual.append(c)
+        elif c == "," and prof == 1:
+            args.append(re.sub(r"\s+", " ", "".join(actual)).strip())
+            actual = []
+        else:
+            actual.append(c)
+        i += 1
+    raise ValueError("parentesis sin cerrar")
+
+
+def _nivel_superior(expr: str, separador: str) -> int:
+    """Posicion del primer `separador` de un caracter fuera de textos y parentesis, o -1."""
+    prof, i = 0, 0
+    while i < len(expr):
+        c = expr[i]
+        if c in "\"'":
+            fin = i + 1
+            while fin < len(expr) and expr[fin] != c:
+                fin += 2 if expr[fin] == "\\" else 1
+            i = fin + 1
+            continue
+        if c in "([{":
+            prof += 1
+        elif c in ")]}":
+            prof -= 1
+        elif c == separador and prof == 0:
+            return i
+        i += 1
+    return -1
+
+
+class _Fuente:
+    def __init__(self, archivo: pathlib.Path):
+        self.archivo = archivo
+        self.rel = archivo.relative_to(R).as_posix()
+        self.texto = _blanquear_comentarios(archivo.read_text(encoding="utf-8", errors="replace"))
+        self.constantes = dict(_CONSTANTE.findall(self.texto))
+        self.servicio = self.rel.split("/")[1]
+
+    def cita(self, pos: int) -> str:
+        return f"{self.rel}:{self.texto.count(chr(10), 0, pos) + 1}"
+
+    def metodo_que_contiene(self, pos: int):
+        """(nombre, parametros, inicio_del_cuerpo, pos_de_la_declaracion) del metodo cuyo cuerpo contiene `pos`."""
+        pila, i, t = [], 0, self.texto
+        while i < pos:
+            c = t[i]
+            if c in "\"'":
+                fin = i + 1
+                while fin < len(t) and t[fin] != c and t[fin] != "\n":
+                    fin += 2 if t[fin] == "\\" else 1
+                i = fin + 1
+                continue
+            if c == "{":
+                pila.append(i)
+            elif c == "}" and pila:
+                pila.pop()
+            i += 1
+        for llave in reversed(pila):
+            cabecera = t[max(0, llave - 2000):llave]
+            m = re.search(r"\b(\w+)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*(?:throws\s+[\w.,\s]+)?$", cabecera)
+            if not m or m.group(1) in _NO_METODO:
+                continue
+            antes = cabecera[:m.start()].rstrip()
+            if antes.endswith("new") or antes.endswith("->"):
+                continue
+            lista = m.group(2)
+            while re.search(r"<[^<>]*>", lista):
+                lista = re.sub(r"<[^<>]*>", "", lista)  # `Map<String, Object> x`: la coma del generico no separa
+            params = []
+            for p in (lista.split(",") if lista.strip() else []):
+                nombre = re.findall(r"\w+", re.sub(r"@\w+(\([^)]*\))?", "", p))
+                params.append(nombre[-1] if nombre else "")
+            return m.group(1), params, llave, llave - len(cabecera) + m.start()
+        return None
+
+
+class _Rastreo:
+    """Resuelve el TIPO de un `new EventoDominio(...)` a los literales que puede tomar, con la cita de cada uno."""
+
+    def __init__(self, fuentes: list[_Fuente]):
+        self.fuentes = fuentes
+        self.por_servicio: dict[str, list[_Fuente]] = {}
+        for f in fuentes:
+            self.por_servicio.setdefault(f.servicio, []).append(f)
+
+    def resolver(self, expr: str, f: _Fuente, pos: int, prof: int = 0) -> tuple[list[tuple[str, str]], str, str]:
+        """-> (lista de (tipo, cita), via, motivo_si_no_se_resolvio)."""
+        e = expr.strip()
+        while e.startswith("(") and e.endswith(")") and _nivel_superior(e[1:-1], ")") < 0:
+            e = e[1:-1].strip()
+        lit = re.fullmatch(r'"((?:[^"\\]|\\.)*)"', e)
+        if lit:
+            return [(lit.group(1), f.cita(pos))], "literal", ""
+        if e in f.constantes:
+            return [(f.constantes[e], f.cita(pos))], "constante", ""
+        q = _nivel_superior(e, "?")
+        if q >= 0:
+            resto = e[q + 1:]
+            dos = _nivel_superior(resto, ":")
+            if dos < 0:
+                return [], "", f"ternario sin ':' ({e[:60]})"
+            tipos, motivos = [], []
+            for rama in (resto[:dos], resto[dos + 1:]):
+                t, _, mot = self.resolver(rama, f, pos, prof)
+                tipos += t
+                if mot:
+                    motivos.append(mot)
+            return (tipos, "ternario", "") if not motivos else ([], "", "; ".join(motivos))
+        if _nivel_superior(e, "+") >= 0:
+            return [], "", f"tipo armado por concatenacion ({e[:60]})"
+        if prof >= _PROFUNDIDAD:
+            return [], "", f"profundidad de rastreo agotada en {f.cita(pos)} ({e[:40]})"
+        if e.startswith("switch"):
+            ramas = re.findall(r'(?:->|\byield)\s*"((?:[^"\\]|\\.)*)"\s*;', e)
+            if ramas and len(ramas) == len(re.findall(r"->|\byield\b", e)):
+                return [(t, f.cita(pos)) for t in ramas], "switch", ""
+            return [], "", f"switch con ramas no literales ({e[:60]})"
+        if re.fullmatch(r"\w+", e):
+            return self._identificador(e, f, pos, prof)
+        enum = re.fullmatch(r"[\w.]+\.(\w+)\(\)", e)
+        if enum:
+            return self._metodo_de_enum(enum.group(1), f)
+        return [], "", f"expresion no resoluble ({e[:60]})"
+
+    def _identificador(self, nombre: str, f: _Fuente, pos: int, prof: int):
+        metodo = f.metodo_que_contiene(pos)
+        if metodo:
+            _, params, cuerpo, decl = metodo
+            asignaciones = [m for m in re.finditer(rf"(?<![\w.]){re.escape(nombre)}\s*=(?!=)", f.texto[cuerpo:pos])]
+            if asignaciones:
+                tipos, motivos = [], []
+                for a in asignaciones:
+                    ini = cuerpo + a.end()
+                    fin = ini + _nivel_superior(f.texto[ini:pos] + ";", ";")
+                    t, _, mot = self.resolver(f.texto[ini:fin], f, ini, prof + 1)
+                    tipos += t
+                    if mot:
+                        motivos.append(mot)
+                return (tipos, "variable local", "") if tipos and not motivos else ([], "", "; ".join(motivos) or "variable sin asignacion legible")
+            if nombre in params:
+                return self._llamadas(metodo[0], params.index(nombre), len(params), f, decl, prof)
+        return [], "", f"identificador `{nombre}` no es literal, constante, variable local ni parametro"
+
+    def _llamadas(self, metodo: str, indice: int, aridad: int, f: _Fuente, decl: int, prof: int):
+        clase = f.archivo.stem
+        candidatas = [g for g in self.por_servicio[f.servicio] if g is f or re.search(rf"\b{re.escape(clase)}\b", g.texto)]
+        tipos, motivos, vistas = [], [], 0
+        for g in candidatas:
+            for m in re.finditer(rf"(?<![\w]){re.escape(metodo)}\s*\(", g.texto):
+                antes = g.texto[max(0, m.start() - 120):m.start()]
+                if (re.search(r"(?:\bvoid|\bString|\b[A-Z][\w.]*(?:<[^()]*>)?)\s+$", antes)
+                        and not re.search(r"\b(?:return|new|throw|else)\s+$", antes)):
+                    continue  # es una declaracion del metodo, no una llamada
+                try:
+                    args, _ = _argumentos(g.texto, m.end() - 1)
+                except ValueError:
+                    motivos.append(f"llamada a {metodo} sin cerrar en {g.cita(m.start())}")
+                    continue
+                if len(args) != aridad:
+                    continue
+                vistas += 1
+                t, _, mot = self.resolver(args[indice], g, m.start(), prof + 1)
+                tipos += t
+                if mot:
+                    motivos.append(mot)
+        if not vistas:
+            return [], "", f"parametro de `{metodo}` sin llamadas con {aridad} argumentos"
+        if motivos:
+            return [], "", "; ".join(motivos)
+        return tipos, "parametro", ""
+
+    def _metodo_de_enum(self, metodo: str, f: _Fuente):
+        tipos = []
+        for g in self.por_servicio[f.servicio]:
+            if not re.search(rf"\bString\s+{re.escape(metodo)}\s*\(\s*\)", g.texto) or not re.search(r"\benum\s+\w+", g.texto):
+                continue
+            for m in re.finditer(r'(?m)^\s*[A-Z][A-Z0-9_]*\s*\(\s*"([^"]+)"', g.texto):
+                tipos.append((m.group(1), g.cita(m.start(1))))
+        if not tipos:
+            return [], "", f"`{metodo}()` sin enum con literales en el servicio"
+        return tipos, "enum", ""
+
+
+def fuentes_main() -> list[_Fuente]:
+    return [_Fuente(a) for a in sorted(SERVICIOS.glob("*/src/main/java/**/*.java"))]
+
+
+def sitios(fuentes: list[_Fuente] | None = None) -> tuple[list[dict], list[dict], int]:
+    """Todo `new EventoDominio(` de `servicios/*/src/main`: o se resuelve a sus tipos, o queda como DESCARTE con motivo.
+
+    -> (sitios resueltos, descartes, ocurrencias dentro de comentarios). Invariante: resueltos + descartes = sitios.
+    """
+    fuentes = fuentes if fuentes is not None else fuentes_main()
+    rastreo = _Rastreo(fuentes)
+    resueltos, descartes, comentadas = [], [], 0
+    for f in fuentes:
+        crudo = f.archivo.read_text(encoding="utf-8", errors="replace")
+        comentadas += len(re.findall(r"new EventoDominio\s*\(", crudo)) - len(re.findall(r"new EventoDominio\s*\(", f.texto))
+        for m in re.finditer(r"new EventoDominio\s*\(", f.texto):
+            cita = f.cita(m.start())
             try:
-                args, _ = _argumentos(texto, m.end() - 1)
-            except ValueError:
+                args, _ = _argumentos(f.texto, m.end() - 1)
+            except ValueError as e:
+                descartes.append({"cita": cita, "motivo": f"no se pudo leer la llamada: {e}"})
                 continue
             if len(args) != 5:
+                descartes.append({"cita": cita, "motivo": f"{len(args)} argumentos (el record tiene 5)"})
                 continue
-            tipo_lit = re.fullmatch(r'"([^"]+)"', args[0])
-            if tipo_lit:
-                tipo = tipo_lit.group(1)
-            elif args[0] in constantes:
-                tipo = constantes[args[0]]
-            else:
-                hallazgos.setdefault(f"(tipo calculado) {cita}", "tipo no literal")
+            tipos, via, motivo = rastreo.resolver(args[0], f, m.start())
+            if motivo or not tipos:
+                descartes.append({"cita": cita, "motivo": f"tipo no resuelto: {motivo or 'sin literales'}"})
                 continue
-            if not TIPO.match(tipo):
+            malos = [t for t, _ in tipos if not TIPO.match(t)]
+            if malos:
+                descartes.append({"cita": cita, "motivo": f"tipo que no cumple <modulo>.<evento>: {', '.join(malos)}"})
                 continue
-            carga = args[3]
-            if not carga.startswith("Map.of("):
-                hallazgos[tipo] = f"carga no literal ({carga[:40]}) en {cita}"
-                sitios.setdefault(tipo, []).append((cita, None))
-                continue
-            pares, _ = _argumentos(carga, carga.index("("))
-            pares = [p for p in pares if p]
-            if len(pares) % 2:
-                hallazgos[tipo] = f"Map.of impar en {cita}"
-                sitios.setdefault(tipo, []).append((cita, None))
-                continue
-            props = {}
-            for k, v in zip(pares[0::2], pares[1::2]):
-                clave = re.fullmatch(r'"([^"]+)"', k)
-                if not clave:
-                    props = None
-                    break
-                props[clave.group(1)] = _tipo_de(v, constantes)
-            if props is None:
-                hallazgos[tipo] = f"clave no literal en {cita}"
-            sitios.setdefault(tipo, []).append((cita, props))
+            resueltos.append({"cita": cita, "tipos": tipos, "via": via, "carga": args[3], "fuente": f})
+    return resueltos, descartes, comentadas
+
+
+def _props(carga: str, constantes: dict[str, str]) -> tuple[dict | None, str]:
+    if not carga.startswith("Map.of("):
+        return None, f"carga no literal ({carga[:40]})"
+    pares, _ = _argumentos(carga, carga.index("("))
+    pares = [p for p in pares if p]
+    if len(pares) % 2:
+        return None, "Map.of impar"
+    props = {}
+    for k, v in zip(pares[0::2], pares[1::2]):
+        clave = re.fullmatch(r'"([^"]+)"', k)
+        if not clave:
+            return None, "clave no literal"
+        props[clave.group(1)] = _tipo_de(v, constantes)
+    return props, ""
+
+
+def extraer() -> tuple[dict[str, dict], dict[str, str], list[dict], int]:
+    """-> (esquemas, sin_payload_estable {tipo: motivo}, descartes [{cita, motivo}], sitios leidos)."""
+    resueltos, descartes, _ = sitios()
+    por_tipo: dict[str, list[tuple[str, dict | None, str]]] = {}
+    for s in resueltos:
+        props, motivo = _props(s["carga"], s["fuente"].constantes)
+        for tipo, _ in s["tipos"]:
+            via = "" if s["via"] in ("literal", "constante") else f" (tipo por {s['via']})"
+            por_tipo.setdefault(tipo, []).append((s["cita"], props, motivo + via if motivo else ""))
     esquemas: dict[str, dict] = {}
-    for tipo, lista in sorted(sitios.items()):
-        if any(p is None for _, p in lista):
-            hallazgos.setdefault(tipo, "carga no literal en algun sitio")
+    hallazgos: dict[str, str] = {}
+    for tipo, lista in sorted(por_tipo.items()):
+        malos = [f"{mot} en {c}" for c, p, mot in lista if p is None]
+        if malos:
+            hallazgos[tipo] = "; ".join(malos)
             continue
-        claves = {tuple(sorted(p)) for _, p in lista}
-        if len(claves) > 1:
-            hallazgos[tipo] = "claves distintas segun el sitio: " + "; ".join(c for c, _ in lista)
+        if len({tuple(sorted(p)) for _, p, _ in lista}) > 1:
+            hallazgos[tipo] = "claves distintas segun el sitio: " + "; ".join(c for c, _, _ in lista)
             continue
         props: dict[str, dict] = {}
-        for _, p in lista:
+        for _, p, _ in lista:
             for k, v in p.items():
                 if k in props and props[k] != v:
                     props[k] = {}  # dos sitios no coinciden en el tipo: no se restringe
@@ -160,15 +385,13 @@ def extraer() -> tuple[dict[str, dict], dict[str, str]]:
             "title": tipo,
             # Sin numero de linea: moverse una linea no es un cambio de contrato ni merece una version nueva.
             "description": "Carga de aportaya." + tipo + ". Extraido de: "
-            + ", ".join(sorted({c.rsplit(":", 1)[0] for c, _ in lista})),
+            + ", ".join(sorted({c.rsplit(":", 1)[0] for c, _, _ in lista})),
             "type": "object",
             "properties": dict(sorted(props.items())),
             "required": sorted(props),
             "additionalProperties": False,
         }
-    for tipo in esquemas:
-        hallazgos.pop(tipo, None)
-    return esquemas, hallazgos
+    return esquemas, hallazgos, descartes, len(resueltos) + len(descartes)
 
 
 def _texto(esquema: dict) -> str:
@@ -176,15 +399,22 @@ def _texto(esquema: dict) -> str:
 
 
 def cmd_extraer(verificar: bool) -> int:
-    esquemas, hallazgos = extraer()
+    esquemas, hallazgos, descartes, leidos = extraer()
     actuales = {p.stem: p.read_text(encoding="utf-8") for p in DESTINO.glob("*.json")} if DESTINO.is_dir() else {}
     nuevos = {t: _texto(e) for t, e in esquemas.items()}
+    # Ningun sitio se pierde en silencio (REV-G): lo que no se pudo leer o resolver sale como DESCARTE con su cita.
+    for d in descartes:
+        print(f"DESCARTE {d['cita']}: {d['motivo']}")
+    resumen = (f"sitios `new EventoDominio(` leidos={leidos} · resueltos={leidos - len(descartes)} · "
+               f"descartes={len(descartes)} · tipos sin payload estable={len(hallazgos)}")
     if verificar:
         difieren = sorted(set(actuales) ^ set(nuevos) | {t for t in nuevos if actuales.get(t) != nuevos[t]})
         for t in difieren:
             print(f"DERIVA {t}")
+        print(resumen)
         print(f"extraer --verificar: {len(nuevos)} esquemas en el codigo, {len(actuales)} en disco, {len(difieren)} con deriva")
-        return 1 if difieren else 0
+        # Un descarte es un evento que el registro no ve: tan grave como la deriva.
+        return 1 if difieren or descartes else 0
     DESTINO.mkdir(parents=True, exist_ok=True)
     for viejo in set(actuales) - set(nuevos):
         (DESTINO / f"{viejo}.json").unlink()
@@ -192,8 +422,20 @@ def cmd_extraer(verificar: bool) -> int:
         (DESTINO / f"{t}.json").write_text(txt, encoding="utf-8")
     for clave, motivo in sorted(hallazgos.items()):
         print(f"SIN_PAYLOAD_ESTABLE {clave}: {motivo}")
-    print(f"extraer: {len(nuevos)} esquemas escritos en {DESTINO.relative_to(R)}, {len(hallazgos)} sin payload estable")
-    return 0
+    print(resumen)
+    print(f"extraer: {len(nuevos)} esquemas escritos en {DESTINO.relative_to(R)}, {len(hallazgos)} tipos sin payload estable")
+    return 1 if descartes else 0
+
+
+def cmd_tipos() -> int:
+    """Una linea por (tipo emitido, sitio): `tipo<TAB>cita del new EventoDominio<TAB>via<TAB>cita del literal`."""
+    resueltos, descartes, _ = sitios()
+    for s in resueltos:
+        for tipo, origen in s["tipos"]:
+            print(f"{tipo}\t{s['cita']}\t{s['via']}\t{origen}")
+    for d in descartes:
+        print(f"DESCARTE {d['cita']}: {d['motivo']}", file=sys.stderr)
+    return 1 if descartes else 0
 
 
 def _pedir(metodo: str, url: str, cuerpo: dict | None = None) -> tuple[int, dict]:
@@ -232,9 +474,12 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     ex = sub.add_parser("extraer")
     ex.add_argument("--verificar", action="store_true")
+    sub.add_parser("tipos")
     rg = sub.add_parser("registrar")
     rg.add_argument("--registry", default="http://schema-registry:8081")
     a = ap.parse_args()
+    if a.cmd == "tipos":
+        return cmd_tipos()
     return cmd_extraer(a.verificar) if a.cmd == "extraer" else cmd_registrar(a.registry.rstrip("/"))
 
 
