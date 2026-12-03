@@ -47,7 +47,8 @@ class CU110CaidaDeOrganizadorTest extends EscenarioDeCampana {
     }
 
     private static String estado(UUID organizador, UUID usuario, String estado) {
-        return "{\"organizadorId\":\"%s\",\"usuarioId\":\"%s\",\"estado\":\"%s\"}".formatted(organizador, usuario, estado);
+        return "{\"organizadorId\":\"%s\",\"usuarioId\":\"%s\",\"estado\":\"%s\"}"
+                .formatted(organizador, usuario, estado);
     }
 
     private static EntradaAnunciante deOrganizador(UUID organizador) {
@@ -60,7 +61,8 @@ class CU110CaidaDeOrganizadorTest extends EscenarioDeCampana {
     }
 
     @Test
-    @DisplayName("CU-110 · vivo HABILITADO da de alta; vivo SUSPENDIDO rechaza AP-CU110-01; apagado rechaza AP-CU110-05 sin escribir")
+    @DisplayName(
+            "CU-110 · vivo HABILITADO da de alta; vivo SUSPENDIDO rechaza AP-CU110-01; apagado rechaza AP-CU110-05 sin escribir")
     void altaConOrganizadorCaido() {
         UUID organizador = UUID.randomUUID();
         UUID usuario = UUID.randomUUID();
@@ -75,24 +77,28 @@ class CU110CaidaDeOrganizadorTest extends EscenarioDeCampana {
             // organizador_id es ahora una referencia logica: no hace falta la fila ajena para escribirla.
             UUID real = fixtura.organizador("HABILITADO");
             vivo.responder(200, estado(real, usuario, "HABILITADO"));
-            assertThat(cu110.darDeAlta(deOrganizador(real), operaciones).anuncianteId()).isNotNull();
+            assertThat(cu110.darDeAlta(deOrganizador(real), operaciones).anuncianteId())
+                    .isNotNull();
 
             vivo.responder(200, estado(organizador, usuario, "SUSPENDIDO"));
             assertThatThrownBy(() -> cu110.darDeAlta(deOrganizador(organizador), operaciones))
                     .isInstanceOf(ErrorDeNegocio.class)
-                    .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU110-01"));
+                    .satisfies(e ->
+                            assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU110-01"));
 
             vivo.responder(200, estado(organizador, usuario, "HABILITADO"));
             vivo.caer();
             assertThatThrownBy(() -> cu110.darDeAlta(deOrganizador(organizador), operaciones))
                     .isInstanceOf(ErrorDeNegocio.class)
-                    .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU110-05"));
+                    .satisfies(e ->
+                            assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU110-05"));
             assertThat(anunciantesDe(organizador)).isZero();
         }
     }
 
     @Test
-    @DisplayName("CU-112 · vivo, el dueno no modera (AP-CU112-03) y otro si; apagado, nadie modera la pieza de un organizador (AP-CU112-05)")
+    @DisplayName(
+            "CU-112 · vivo, el dueno no modera (AP-CU112-03) y otro si; apagado, nadie modera la pieza de un organizador (AP-CU112-05)")
     void moderacionConOrganizadorCaido() {
         UUID dueno = fixtura.usuarioDelOrganizador(organizadorId);
         UUID piezaA = transaccion.execute(t -> moderacionCU.subir(
@@ -112,16 +118,21 @@ class CU110CaidaDeOrganizadorTest extends EscenarioDeCampana {
 
             assertThatThrownBy(() -> cu112.moderar(new EntradaRevision(piezaA, "APROBADA", null), contextoDe(dueno)))
                     .isInstanceOf(ErrorDeNegocio.class)
-                    .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU112-03"));
+                    .satisfies(e ->
+                            assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU112-03"));
             var moderador = contextoDe(fixtura.usuario());
-            assertThat(cu112.moderar(new EntradaRevision(piezaA, "APROBADA", null), moderador).estadoModeracion())
+            assertThat(cu112.moderar(new EntradaRevision(piezaA, "APROBADA", null), moderador)
+                            .estadoModeracion())
                     .isEqualTo("APROBADA");
 
             organizador.caer();
             assertThatThrownBy(() -> cu112.moderar(new EntradaRevision(piezaB, "APROBADA", null), moderador))
                     .isInstanceOf(ErrorDeNegocio.class)
-                    .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU112-05"));
-            assertThat(contar("SELECT count(*)::int FROM publicidad.revision_creativa WHERE pieza_creativa_id = ?", piezaB))
+                    .satisfies(e ->
+                            assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU112-05"));
+            assertThat(contar(
+                            "SELECT count(*)::int FROM publicidad.revision_creativa WHERE pieza_creativa_id = ?",
+                            piezaB))
                     .isZero();
         }
     }

@@ -177,7 +177,8 @@ public class CU110AltaDeAnunciante {
         // AP-CU110-03: sin verificar, no hay anunciante.
         if (!"ACTIVO".equals(socio.estado())) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(110, 3), "El socio comercial esta " + socio.estado() + ": todavia no puede anunciar.");
+                    CodigoError.de(110, 3),
+                    "El socio comercial esta " + socio.estado() + ": todavia no puede anunciar.");
         }
     }
 

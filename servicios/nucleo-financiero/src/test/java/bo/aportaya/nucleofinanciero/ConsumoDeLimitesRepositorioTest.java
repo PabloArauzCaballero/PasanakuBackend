@@ -41,7 +41,10 @@ class ConsumoDeLimitesRepositorioTest extends BaseDeBilletera {
     }
 
     private static ContextoSesion servicio() {
-        return ContextoSesion.de(UUID.randomUUID(), "SERVICIO_CUMPLIMIENTO", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                UUID.randomUUID(),
+                "SERVICIO_CUMPLIMIENTO",
+                new Traza(UUID.randomUUID().toString()));
     }
 
     private Optional<ConsultarConsumoDeLimites.Salida> leer(UUID cuenta, ContextoSesion ctx) {
@@ -113,7 +116,9 @@ class ConsumoDeLimitesRepositorioTest extends BaseDeBilletera {
         assertThatThrownBy(() -> leer(
                         cuenta,
                         ContextoSesion.de(
-                                UUID.randomUUID(), "SERVICIO_ENTREGAS", new Traza(UUID.randomUUID().toString()))))
+                                UUID.randomUUID(),
+                                "SERVICIO_ENTREGAS",
+                                new Traza(UUID.randomUUID().toString()))))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
 }

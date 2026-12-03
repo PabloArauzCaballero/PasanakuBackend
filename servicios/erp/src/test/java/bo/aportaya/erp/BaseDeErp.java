@@ -73,7 +73,8 @@ abstract class BaseDeErp {
 
         // H4.S5.M1: el libro lo da nucleo-financiero por contrato. Aca, un DOBLE declarado (LibroContableDeEnsayo) que
         // responde lo que la base de PRUEBA tiene, para que las pruebas de CU-100 y CU-106 afirmen lo mismo que antes.
-        // El adaptador real: LibroContablePorHttpTest; el productor: LibroDelPeriodoRepositorioTest (nucleo-financiero).
+        // El adaptador real: LibroContablePorHttpTest; el productor: LibroDelPeriodoRepositorioTest
+        // (nucleo-financiero).
         libro = new LibroContableDeEnsayo(dslFixtura);
         periodoCU = new CU100AbrirCerrarPeriodo(
                 datos, periodos, libro, outbox, Reloj.delSistema(), transaccion.getTransactionManager());

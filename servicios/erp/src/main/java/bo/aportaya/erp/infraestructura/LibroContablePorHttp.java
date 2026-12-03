@@ -74,7 +74,9 @@ public class LibroContablePorHttp implements LibroContable {
             return Optional.of(Map.of());
         }
         String ids = cuentaIds.stream().distinct().map(UUID::toString).collect(Collectors.joining(","));
-        return pedir(rest -> rest.get().uri(u -> u.path("/libro-contable/cuentas").queryParam("ids", ids).build()))
+        return pedir(rest -> rest.get().uri(u -> u.path("/libro-contable/cuentas")
+                        .queryParam("ids", ids)
+                        .build()))
                 .flatMap(LibroContablePorHttp::leerCuentas);
     }
 
@@ -104,19 +106,27 @@ public class LibroContablePorHttp implements LibroContable {
         for (JsonNode t : cuerpo.path("totales")) {
             var debe = dinero(t.path("debe"));
             var haber = dinero(t.path("haber"));
-            if (debe.isEmpty() || haber.isEmpty() || !debe.get().moneda().equals(haber.get().moneda())) {
+            if (debe.isEmpty()
+                    || haber.isEmpty()
+                    || !debe.get().moneda().equals(haber.get().moneda())) {
                 return Optional.empty();
             }
-            totales.add(new Total(debe.get().moneda(), debe.get().monto(), haber.get().monto()));
+            totales.add(new Total(
+                    debe.get().moneda(), debe.get().monto(), haber.get().monto()));
         }
         List<SaldoDeCuenta> saldos = new ArrayList<>();
         for (JsonNode s : cuerpo.path("saldos")) {
             var saldo = dinero(s.path("saldo"));
-            if (saldo.isEmpty() || !s.path("codigo").isTextual() || !s.path("tipo").isTextual()) {
+            if (saldo.isEmpty()
+                    || !s.path("codigo").isTextual()
+                    || !s.path("tipo").isTextual()) {
                 return Optional.empty();
             }
             saldos.add(new SaldoDeCuenta(
-                    s.path("codigo").asText(), s.path("tipo").asText(), saldo.get().moneda(), saldo.get().monto()));
+                    s.path("codigo").asText(),
+                    s.path("tipo").asText(),
+                    saldo.get().moneda(),
+                    saldo.get().monto()));
         }
         return Optional.of(new SaldosDelPeriodo(totales, saldos));
     }
@@ -131,7 +141,9 @@ public class LibroContablePorHttp implements LibroContable {
                 return Optional.empty();
             }
             try {
-                cuentas.put(UUID.fromString(c.path("id").asText()), c.path("esCuentaDeMovimiento").asBoolean());
+                cuentas.put(
+                        UUID.fromString(c.path("id").asText()),
+                        c.path("esCuentaDeMovimiento").asBoolean());
             } catch (IllegalArgumentException noEsUuid) {
                 return Optional.empty();
             }
@@ -147,6 +159,7 @@ public class LibroContablePorHttp implements LibroContable {
                 || !MONEDAS.contains(nodo.path("moneda").asText(""))) {
             return Optional.empty();
         }
-        return Optional.of(new Importe(new BigDecimal(nodo.path("monto").asText()), nodo.path("moneda").asText()));
+        return Optional.of(new Importe(
+                new BigDecimal(nodo.path("monto").asText()), nodo.path("moneda").asText()));
     }
 }

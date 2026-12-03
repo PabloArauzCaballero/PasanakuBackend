@@ -64,8 +64,7 @@ public class LibroDelPeriodoRepositorio {
                 .join(c)
                 .on(DSL.field("c.id", UUID.class).eq(DSL.field("m.cuenta_id", UUID.class)))
                 .where(DSL.field("a.periodo_contable_id", UUID.class).eq(periodoId))
-                .groupBy(
-                        DSL.field("c.codigo"), DSL.field("c.tipo"), DSL.field("c.naturaleza"), DSL.field("m.moneda"))
+                .groupBy(DSL.field("c.codigo"), DSL.field("c.tipo"), DSL.field("c.naturaleza"), DSL.field("m.moneda"))
                 .orderBy(DSL.field("c.codigo"), DSL.field("m.moneda"))
                 .fetch(f -> new Saldo(
                         f.get("codigo", String.class),

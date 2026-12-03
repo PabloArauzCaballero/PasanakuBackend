@@ -115,7 +115,8 @@ class ConsumoDeLimitesPorHttpTest {
         assertThat(sinConsumo.estado()).isEqualTo(Estado.LEIDA);
         assertThat(sinConsumo.lectura().consumos()).isEmpty();
 
-        String cero = VALIDO.replace("\"4200.00\"", "\"0.00\"").replace("\"cantidadAcumulada\":8", "\"cantidadAcumulada\":0");
+        String cero =
+                VALIDO.replace("\"4200.00\"", "\"0.00\"").replace("\"cantidadAcumulada\":8", "\"cantidadAcumulada\":0");
         var enCero = contra(200, cero, 0).de(CUENTA);
         assertThat(enCero.estado()).isEqualTo(Estado.LEIDA);
         assertThat(enCero.lectura().consumos().get(0).montoAcumulado()).isEqualByComparingTo("0.00");
@@ -135,12 +136,15 @@ class ConsumoDeLimitesPorHttpTest {
         assertThat(contra(401, "{}", 0).de(CUENTA).estado()).isEqualTo(Estado.NO_DISPONIBLE);
         assertThat(contra(403, "{}", 0).de(CUENTA).estado()).isEqualTo(Estado.NO_DISPONIBLE);
         assertThat(contra(200, "no es json", 0).de(CUENTA).estado()).isEqualTo(Estado.NO_DISPONIBLE);
-        assertThat(contra(200, "{\"cuentaId\":\"" + CUENTA + "\"}", 0).de(CUENTA).estado())
+        assertThat(contra(200, "{\"cuentaId\":\"" + CUENTA + "\"}", 0)
+                        .de(CUENTA)
+                        .estado())
                 .isEqualTo(Estado.NO_DISPONIBLE);
     }
 
     @Test
-    @DisplayName("INVALIDO · importe negativo, sin decimales, moneda ajena, cantidad negativa u otra cuenta → NO_DISPONIBLE")
+    @DisplayName(
+            "INVALIDO · importe negativo, sin decimales, moneda ajena, cantidad negativa u otra cuenta → NO_DISPONIBLE")
     void contenidoInvalido() throws Exception {
         for (String malo : java.util.List.of(
                 VALIDO.replace("\"4200.00\"", "\"-1.00\""),
@@ -170,15 +174,15 @@ class ConsumoDeLimitesPorHttpTest {
     @Test
     @DisplayName("INVALIDO · sin credencial de servicio no sale la peticion → NO_DISPONIBLE")
     void sinCredencial() throws Exception {
-        var adaptador =
-                contra(200, VALIDO, 0, CredencialDeServicio.ninguna(), ConfiguracionDeCircuito.porOmision());
+        var adaptador = contra(200, VALIDO, 0, CredencialDeServicio.ninguna(), ConfiguracionDeCircuito.porOmision());
 
         assertThat(adaptador.de(CUENTA).estado()).isEqualTo(Estado.NO_DISPONIBLE);
         assertThat(peticiones.get()).isZero();
     }
 
     @Test
-    @DisplayName("CAIDA · con el dueno apagado (nadie escucha el puerto) → NO_DISPONIBLE; tras la ventana el circuito abre y no llama")
+    @DisplayName(
+            "CAIDA · con el dueno apagado (nadie escucha el puerto) → NO_DISPONIBLE; tras la ventana el circuito abre y no llama")
     void caidaDelDueno() throws Exception {
         var adaptador = contra(200, VALIDO, 0, SERVICIO, new ConfiguracionDeCircuito(4, 50, Duration.ofSeconds(30), 1));
         assertThat(adaptador.de(CUENTA).estado()).isEqualTo(Estado.LEIDA);
@@ -188,7 +192,8 @@ class ConsumoDeLimitesPorHttpTest {
         servidor = null;
 
         for (int i = 0; i < 4; i++) {
-            assertThat(adaptador.de(CUENTA).estado()).as("llamada %s con el dueno apagado", i)
+            assertThat(adaptador.de(CUENTA).estado())
+                    .as("llamada %s con el dueno apagado", i)
                     .isEqualTo(Estado.NO_DISPONIBLE);
         }
         assertThat(adaptador.estadoDelCircuito()).isEqualTo(OPEN);

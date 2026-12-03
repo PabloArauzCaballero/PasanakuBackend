@@ -158,10 +158,11 @@ public class CU112ModerarPieza {
             case LEIDO -> Optional.of(respuesta.organizador().usuarioId());
             // Un organizador que ya no existe no tiene usuario que pueda autoaprobarse.
             case INEXISTENTE -> Optional.empty();
-            case NO_DISPONIBLE -> throw new ErrorDeNegocio(
-                    CodigoError.de(112, 5),
-                    "No se pudo confirmar con organizador quien es el dueno de la pieza: no se modera hasta poder"
-                            + " asegurar que no se autoaprueba (R-PUB-05).");
+            case NO_DISPONIBLE ->
+                throw new ErrorDeNegocio(
+                        CodigoError.de(112, 5),
+                        "No se pudo confirmar con organizador quien es el dueno de la pieza: no se modera hasta poder"
+                                + " asegurar que no se autoaprueba (R-PUB-05).");
         };
     }
 

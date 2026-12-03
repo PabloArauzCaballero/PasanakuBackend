@@ -45,5 +45,7 @@ public class ConsultarLibroDelPeriodo {
     }
 
     public record Saldos(
-            UUID periodoId, List<LibroDelPeriodoRepositorio.Total> totales, List<LibroDelPeriodoRepositorio.Saldo> saldos) {}
+            UUID periodoId,
+            List<LibroDelPeriodoRepositorio.Total> totales,
+            List<LibroDelPeriodoRepositorio.Saldo> saldos) {}
 }

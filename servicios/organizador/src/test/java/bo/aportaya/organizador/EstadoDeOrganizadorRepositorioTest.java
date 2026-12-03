@@ -22,7 +22,10 @@ class EstadoDeOrganizadorRepositorioTest extends BaseDeOrganizador {
     private final ConsultarEstadoDeOrganizador consulta = new ConsultarEstadoDeOrganizador(new Datos(dsl));
 
     private static ContextoSesion publicidad() {
-        return ContextoSesion.de(UUID.randomUUID(), "SERVICIO_PUBLICIDAD", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                UUID.randomUUID(),
+                "SERVICIO_PUBLICIDAD",
+                new Traza(UUID.randomUUID().toString()));
     }
 
     @Test
@@ -31,7 +34,9 @@ class EstadoDeOrganizadorRepositorioTest extends BaseDeOrganizador {
         UUID usuario = fixtura.usuario();
         UUID organizador = fixtura.organizadorHabilitado(usuario);
 
-        var estado = transaccion.execute(t -> consulta.ejecutar(organizador, publicidad())).orElseThrow();
+        var estado = transaccion
+                .execute(t -> consulta.ejecutar(organizador, publicidad()))
+                .orElseThrow();
 
         assertThat(estado.organizadorId()).isEqualTo(organizador);
         assertThat(estado.usuarioId()).isEqualTo(usuario);
@@ -44,7 +49,10 @@ class EstadoDeOrganizadorRepositorioTest extends BaseDeOrganizador {
         UUID organizador = fixtura.organizadorHabilitado(fixtura.usuario());
         dslFixtura.execute("UPDATE organizador.organizador SET estado = 'SUSPENDIDO' WHERE id = ?", organizador);
 
-        assertThat(transaccion.execute(t -> consulta.ejecutar(organizador, publicidad())).orElseThrow().estado())
+        assertThat(transaccion
+                        .execute(t -> consulta.ejecutar(organizador, publicidad()))
+                        .orElseThrow()
+                        .estado())
                 .isEqualTo("SUSPENDIDO");
     }
 
@@ -62,7 +70,10 @@ class EstadoDeOrganizadorRepositorioTest extends BaseDeOrganizador {
                 .hasMessageContaining("SERVICIO_PUBLICIDAD");
         assertThatThrownBy(() -> transaccion.execute(t -> consulta.ejecutar(
                         organizador,
-                        ContextoSesion.de(UUID.randomUUID(), "SERVICIO_GRUPOS", new Traza(UUID.randomUUID().toString())))))
+                        ContextoSesion.de(
+                                UUID.randomUUID(),
+                                "SERVICIO_GRUPOS",
+                                new Traza(UUID.randomUUID().toString())))))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
 }

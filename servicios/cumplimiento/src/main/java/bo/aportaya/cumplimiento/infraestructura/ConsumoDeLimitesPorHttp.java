@@ -111,7 +111,7 @@ public class ConsumoDeLimitesPorHttp implements ConsumoDeLimites {
                     monto.path("moneda").asText(),
                     c.path("cantidadAcumulada").asInt()));
         }
-        return Respuesta.leida(
-                new Lectura(cuentaBilleteraId, cuerpo.path("nivelDebidaDiligencia").asText(), consumos));
+        return Respuesta.leida(new Lectura(
+                cuentaBilleteraId, cuerpo.path("nivelDebidaDiligencia").asText(), consumos));
     }
 }

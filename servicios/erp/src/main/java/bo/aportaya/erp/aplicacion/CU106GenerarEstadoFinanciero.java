@@ -1,8 +1,8 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.CuadreContable;
-import bo.aportaya.erp.dominio.LibroContable;
 import bo.aportaya.erp.dominio.DocumentoDeEstadoFinanciero;
+import bo.aportaya.erp.dominio.LibroContable;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -148,8 +148,8 @@ public class CU106GenerarEstadoFinanciero {
     public Plantilla validarPlantilla(UUID plantillaId, ContextoSesion ctx) {
         // Las lineas son de este esquema; si cada cuenta es de movimiento lo dice el libro, por contrato y fuera de la
         // transaccion (H4.S5.M1). Una linea cuya cuenta el libro no conoce se descarta, como lo hacia el JOIN.
-        var propias = transaccion.execute(
-                estadoDeLaTransaccion -> datos.conContexto(ctx, dsl -> presupuestos.lineasDePlantilla(dsl, plantillaId)));
+        var propias = transaccion.execute(estadoDeLaTransaccion ->
+                datos.conContexto(ctx, dsl -> presupuestos.lineasDePlantilla(dsl, plantillaId)));
         var marcas = libro.cuentasDeMovimiento(propias.stream()
                         .map(PresupuestoRepositorio.LineaDePlantilla::cuentaId)
                         .toList())
@@ -174,9 +174,8 @@ public class CU106GenerarEstadoFinanciero {
                     "La plantilla apunta a cuentas sumarizadoras en " + String.join(", ", sumarizadoras)
                             + " (R-CTB-02).");
         }
-        long debes = lineas.stream()
-                .filter(l -> "DEBE".equals(l.tipoMovimiento()))
-                .count();
+        long debes =
+                lineas.stream().filter(l -> "DEBE".equals(l.tipoMovimiento())).count();
         long haberes = lineas.size() - debes;
         if (debes == 0 || haberes == 0) {
             throw new ErrorDeNegocio(

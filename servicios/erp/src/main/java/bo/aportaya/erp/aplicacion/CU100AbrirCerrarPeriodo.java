@@ -1,8 +1,8 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.CuadreContable;
-import bo.aportaya.erp.infraestructura.CierresDelEjercicioRepositorio;
 import bo.aportaya.erp.dominio.LibroContable;
+import bo.aportaya.erp.infraestructura.CierresDelEjercicioRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -172,8 +172,7 @@ public class CU100AbrirCerrarPeriodo {
         return saldos.totales().stream()
                 .findFirst()
                 .map(t -> new PeriodoRepositorio.Totales(t.debe(), t.haber()))
-                .orElseGet(() -> new PeriodoRepositorio.Totales(
-                        java.math.BigDecimal.ZERO, java.math.BigDecimal.ZERO));
+                .orElseGet(() -> new PeriodoRepositorio.Totales(java.math.BigDecimal.ZERO, java.math.BigDecimal.ZERO));
     }
 
     /**

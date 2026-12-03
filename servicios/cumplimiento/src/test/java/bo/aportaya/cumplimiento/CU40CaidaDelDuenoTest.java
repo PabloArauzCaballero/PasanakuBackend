@@ -41,7 +41,8 @@ class CU40CaidaDelDuenoTest extends BaseDeCumplimiento {
     void escenario() {
         UUID usuario = fixtura.usuario();
         cuenta = uif.cuentaBilletera(usuario, "BOB");
-        ctx = ContextoSesion.de(usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        ctx = ContextoSesion.de(
+                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
         dsl.execute("DELETE FROM catalogo.limite_operativo_billetera WHERE concepto LIKE 'RETIRO%'");
     }
 
@@ -76,7 +77,8 @@ class CU40CaidaDelDuenoTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("Dado nucleo-financiero vivo y luego apagado · Cuando se evalua el mismo retiro · Entonces vivo da el veredicto y apagado deniega con AP-CU40-04 sin rastro de permitido")
+    @DisplayName(
+            "Dado nucleo-financiero vivo y luego apagado · Cuando se evalua el mismo retiro · Entonces vivo da el veredicto y apagado deniega con AP-CU40-04 sin rastro de permitido")
     void caidaDelDueno() {
         UUID limite = gobiernoFixtura.limite("RETIRO", "ESTANDAR", "MES", "5000.00", null);
         String respuesta =
@@ -100,7 +102,8 @@ class CU40CaidaDelDuenoTest extends BaseDeCumplimiento {
 
             assertThatThrownBy(() -> cu40.evaluar(entrada, ctx))
                     .isInstanceOf(ErrorDeNegocio.class)
-                    .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU40-04"))
+                    .satisfies(e ->
+                            assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU40-04"))
                     .hasMessageContaining("se deniega");
             // Falla cerrado y sin escribir nada: no hay una segunda evaluacion registrada como permitida.
             assertThat(evaluaciones()).isEqualTo(1);

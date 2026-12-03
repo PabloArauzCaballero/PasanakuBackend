@@ -51,22 +51,25 @@ public class ConsultarConsumoDeLimites {
     public Optional<Salida> ejecutar(UUID cuentaId, ContextoSesion ctx) {
         ReglasDeEjecucion.exigirServicio(ctx, SERVICIO_CUMPLIMIENTO, CodigoError.de(40, 4));
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> Datos.comoSistema(dsl, () -> cuentas.ver(dsl, cuentaId)
-                .map(cuenta -> new Salida(
-                        cuenta.id(),
-                        cuenta.nivelDiligencia(),
-                        ahora,
-                        consumos.vigentes(dsl, cuenta.id(), ahora).stream()
-                                .map(c -> new Consumo(
-                                        c.limiteId(),
-                                        c.ventanaInicio(),
-                                        c.ventanaFin(),
-                                        Dinero.de(c.montoAcumulado(), cuenta.moneda()),
-                                        c.cantidadAcumulada()))
-                                .toList()))));
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> cuentas.ver(dsl, cuentaId)
+                        .map(cuenta -> new Salida(
+                                cuenta.id(),
+                                cuenta.nivelDiligencia(),
+                                ahora,
+                                consumos.vigentes(dsl, cuenta.id(), ahora).stream()
+                                        .map(c -> new Consumo(
+                                                c.limiteId(),
+                                                c.ventanaInicio(),
+                                                c.ventanaFin(),
+                                                Dinero.de(c.montoAcumulado(), cuenta.moneda()),
+                                                c.cantidadAcumulada()))
+                                        .toList()))));
     }
 
-    public record Salida(UUID cuentaId, String nivelDebidaDiligencia, OffsetDateTime alCorteDe, List<Consumo> consumos) {}
+    public record Salida(
+            UUID cuentaId, String nivelDebidaDiligencia, OffsetDateTime alCorteDe, List<Consumo> consumos) {}
 
     /** El acumulado va en la moneda de la cuenta: {@code consumo_limite} no la guarda y un importe no viaja sin ella. */
     public record Consumo(
