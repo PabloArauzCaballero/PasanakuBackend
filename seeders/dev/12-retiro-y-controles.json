@@ -13,7 +13,7 @@
     {
       "tabla": "cuenta_bancaria_beneficiario",
       "conflicto": [],
-      "comentario": "Cuentas de destino verificadas por microdepósito. `ck_cuenta_bancaria_sin_claro` rechaza cualquier fila cuyo enmascarado contenga 9 dígitos seguidos o cuyo hash no mida 64 caracteres. `version_llave` dice con qué versión de la llave maestra se cifró el dato: rotar la llave es cifrar de nuevo y subir el número, no perder el acceso a lo viejo.",
+      "comentario": "Cuentas de destino verificadas por microdepósito (datos de demostración SINTÉTICOS; `verificacion_ref` es una referencia ficticia del verificador, R10-14: sin ella la base no acepta VERIFICADA). `ck_cuenta_bancaria_sin_claro` rechaza cualquier fila cuyo enmascarado contenga 9 dígitos seguidos o cuyo hash no mida 64 caracteres. `version_llave` dice con qué versión de la llave maestra se cifró el dato: rotar la llave es cifrar de nuevo y subir el número, no perder el acceso a lo viejo.",
       "filas": [
         {
           "usuario_id": {
@@ -36,6 +36,7 @@
           "verificada_en": {
             "$sql": "now() - interval '40 days'"
           },
+          "verificacion_ref": "DEMO-SINTETICO-VERIFICADOR-01",
           "bloqueada_hasta": null,
           "version_llave": 1
         },
@@ -60,6 +61,7 @@
           "verificada_en": {
             "$sql": "now() - interval '38 days'"
           },
+          "verificacion_ref": "DEMO-SINTETICO-VERIFICADOR-05",
           "bloqueada_hasta": null,
           "version_llave": 1
         },
@@ -82,8 +84,36 @@
           "estado_verificacion": "PENDIENTE",
           "metodo_verificacion": null,
           "verificada_en": null,
+          "verificacion_ref": null,
           "bloqueada_hasta": null,
           "version_llave": 1
+        }
+      ]
+    },
+    {
+      "tabla": "turno_del_grupo",
+      "conflicto": [],
+      "comentario": "Réplica en entregas del turno que publica grupos (pacto turnos-asignados v2), con el usuario del titular: sin ella la base no sabe a quién se le paga y R-DES-02 (R10-01) rechaza la orden. El titular sale del participante del grupo, el mismo dato que publicaría grupos. Datos de demostración SINTÉTICOS.",
+      "filas": [
+        {
+          "turno_id": {
+            "$sql": "(SELECT e.turno_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1)"
+          },
+          "grupo_id": {
+            "$sql": "(SELECT e.grupo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1)"
+          },
+          "periodo_id": {
+            "$sql": "(SELECT e.periodo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1)"
+          },
+          "cupo_id": {
+            "$sql": "(SELECT e.cupo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1)"
+          },
+          "titular_participante_id": {
+            "$sql": "(SELECT e.beneficiario_participante_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1)"
+          },
+          "titular_usuario_id": {
+            "$sql": "(SELECT p.usuario_id FROM participante p WHERE p.id = (SELECT e.beneficiario_participante_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01' AND pe.numero = 1))"
+          }
         }
       ]
     },

@@ -36,6 +36,9 @@ abstract class EscenarioDeDesembolso extends BaseDeEntregas {
         return OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(2);
     }
 
+    /** Quien emite en la prueba (Tesoreria): un operador distinto de quien autorizo. */
+    protected ContextoSesion tesoreria;
+
     protected record Caso(UUID usuario, UUID entregaId, UUID cuentaId, UUID proveedorId, ContextoSesion ctx) {}
 
     /** Una entrega autorizada con cuenta verificada y fuera de enfriamiento. */
@@ -49,7 +52,7 @@ abstract class EscenarioDeDesembolso extends BaseDeEntregas {
                         "AHORRO", "Banco de Prueba", "4012345678", NOMBRE, DOCUMENTO, NOMBRE, DOCUMENTO, "BOB"),
                 ctx));
         if (cuentaVerificada) {
-            transaccion.execute(t -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", ctx));
+            fixtura.verificadaPorElVerificador(cuenta.cuentaId());
             if (fueraDeEnfriamiento) {
                 // Se adelanta el reloj de la cuenta: esperar 24 horas en una prueba no
                 // prueba nada, y lo que se verifica es que el plazo GUARDADO se respeta.
@@ -62,13 +65,15 @@ abstract class EscenarioDeDesembolso extends BaseDeEntregas {
         }
 
         UUID entregaId = entregaFondeada(escenario, "TRANSFERENCIA_BANCARIA", ctx);
-        ContextoSesion supervisor = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> entregaCU.autorizar(entregaId, supervisor));
+        // H9: autorizar y emitir son actos de operador; Riesgos autoriza y Tesoreria (otra persona, R1) emite.
+        ContextoSesion supervisor = deOperador();
+        tesoreria = deOperador();
+        transaccion.execute(t -> entregaCU.autorizar(entregaId, null, supervisor));
 
         return new Caso(usuario, entregaId, cuenta.cuentaId(), fixtura.proveedor(), ctx);
     }
 
     protected EntradaOrden orden(Caso c, String clave) {
-        return new EntradaOrden(c.entregaId(), c.proveedorId(), c.cuentaId(), "Entrega de turno 1", clave, true, false);
+        return new EntradaOrden(c.entregaId(), c.proveedorId(), c.cuentaId(), "Entrega de turno 1", clave, false, null);
     }
 }

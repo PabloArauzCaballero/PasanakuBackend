@@ -1,0 +1,27 @@
+# H19.S1.M1 · rojo con 3231ac99 (codigo sin cambios) · 2026-12-03T01:27:18Z
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CU28PagoDuranteAnulacionTest*"
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':servicios:entregas:integrationTest'.
+> There were failing tests. See the report at: file:///home/user/wt-ejec10/servicios/entregas/build/reports/tests/integrationTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 2m 28s
+rc=1
+
+## por caso (build/test-results/integrationTest)
+Dada una orden CANCELADA con la cancelacion confirmada · Cuando el pro -> org.opentest4j.AssertionFailedError:  expected: "AP-CU28-22"  but was: "sin error"
+Dada la orden acreditada durante la anulacion · Cuando el proveedor re -> org.opentest4j.AssertionFailedError:  expected: 1  but was: 0
+Dada una orden CANCELADA sin pago informado · Cuando se emite otra · E -> PASS
+Dada una RETENIDA con monto en discusion sobre cuenta apta · Cuando ll -> org.opentest4j.AssertionFailedError:  expected: 0  but was: 1
+Dada una RETENIDA por desenlace con un pago retenido por cuenta no apt -> org.opentest4j.AssertionFailedError:  expected: 0  but was: 1
+Dada la orden acreditada durante la anulacion · Cuando el operador vue -> org.opentest4j.AssertionFailedError:  expected: "AP-CU28-15"  but was: "AP-CU28-16"
+Dada una orden en ANULACION_PENDIENTE · Cuando el proveedor informa un -> org.opentest4j.AssertionFailedError:  expected: "RETENIDA"  but was: "ANULACION_PENDIENTE"
+Dada una orden RECHAZADA (fallo definitivo) · Cuando el proveedor info -> org.opentest4j.AssertionFailedError:  expected: "PAGO-R40-RECH"  but was: "null"
+Dada una orden en ANULACION_PENDIENTE · Cuando el proveedor confirma e -> org.opentest4j.AssertionFailedError:  expected: "ACREDITADA"  but was: "ANULACION_PENDIENTE"
+Dada una anulacion en curso · Cuando el pago se confirma mientras se l -> org.opentest4j.AssertionFailedError:  expected: "ACREDITADA"  but was: "RETENIDA"
+Dada una orden en ANULACION_PENDIENTE · Cuando el pago llega sobre una -> org.opentest4j.AssertionFailedError:  expected: "RETENIDA"  but was: "ANULACION_PENDIENTE"
