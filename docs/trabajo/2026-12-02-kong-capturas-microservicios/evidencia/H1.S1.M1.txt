@@ -1,0 +1,75 @@
+# H1.S1.M1 — Inventario de binarios versionados clasificados
+# Fecha: 2026-12-03T02:02:30Z · Base: f8ed5943f (origin/pablo/plataforma/kong-capturas-microservicios)
+# Universo = binarios según Git ('git ls-files --eol' con i/-text) ∪ archivos con extensión de imagen/video
+#   (9 .png vacíos figuran como i/none y también son capturas).
+# Clases: captura (imagen/video bajo evidencia/ o apps/web/capturas), golden (/goldens/),
+#         asset (íconos, LaunchImage, favicon, fuentes, landing/assets, public/), evidencia-texto
+#         (.txt/.log de evidencia que Git ve como binarios: se QUEDAN), herramienta (gradle-wrapper.jar, .jqwik-database).
+# SIN_CLASE debe no aparecer.
+
+$ git ls-files --eol -z | tr "\0" "\n" | grep -cE "^i/-text|\.(png|jpe?g|webp|gif|webm|mp4)$"   (case-insensitive)
+6400
+
+$ python3 inv.py inventario/binarios.tsv   (script al pie)
+total_binarios=6400
+asset	49	1440584 bytes
+captura	6205	489426026 bytes
+evidencia-texto	79	6593292 bytes
+golden	52	3621708 bytes
+herramienta	15	47561 bytes
+suma_clases=6400
+
+$ tail -n +2 inventario/binarios.tsv | cut -f1 | sort | uniq -c
+     49 asset
+   6205 captura
+     79 evidencia-texto
+     52 golden
+     15 herramienta
+
+$ tail -n +2 inventario/binarios.tsv | wc -l
+6400
+
+# Nota: el PLAN cita 6024 binarios al 2026-12-02; la base actual tiene más porque dev siguió sumando capturas.
+# Capturas = 6205 = las 6286 imágenes/videos de 'git ls-files' menos 52 goldens y 29 íconos/LaunchImage/favicon/og.
+
+# --- inv.py ---
+"""Clasifica todo binario versionado (git ls-files --eol: i/-text) y todo archivo con extensión de
+imagen/video (incluye .png vacíos, que Git marca i/none) en una clase."""
+import subprocess, re, collections, sys
+out = subprocess.run(['git','ls-files','--eol','-z'], capture_output=True, check=True).stdout.decode()
+bins = []
+for rec in out.split('\0'):
+    if not rec: continue
+    meta, path = rec.split('\t', 1)
+    if meta.split()[0] == 'i/-text' or re.search(r'\.(png|jpe?g|webp|gif|webm|mp4)$', path, re.I): bins.append(path)
+sizes = {}
+cf = subprocess.run(['git','ls-files','-s','-z'], capture_output=True, check=True).stdout.decode()
+shas = {}
+for rec in cf.split('\0'):
+    if not rec: continue
+    meta, path = rec.split('\t', 1); shas[path] = meta.split()[1]
+batch = '\n'.join(shas[p] for p in bins) + '\n'
+res = subprocess.run(['git','cat-file','--batch-check=%(objectsize)'], input=batch.encode(), capture_output=True, check=True).stdout.decode().split()
+img = re.compile(r'\.(png|jpe?g|webp|gif|webm|mp4)$', re.I)
+asset = re.compile(r'AppIcon|mipmap|LaunchImage|web/icons|web/favicon|landing/assets|/public/|/fuentes/|favicon')
+def clase(p):
+    if '/goldens/' in p: return 'golden'
+    if img.search(p):
+        if asset.search(p): return 'asset'
+        if re.search(r'(^|/)evidencia/', p) or p.startswith('apps/web/capturas/'): return 'captura'
+        return 'SIN_CLASE'
+    if asset.search(p): return 'asset'
+    if re.search(r'(^|/)evidencia/', p): return 'evidencia-texto'
+    if p.endswith('.jqwik-database') or p.endswith('gradle-wrapper.jar'): return 'herramienta'
+    return 'SIN_CLASE'
+cnt = collections.Counter(); byt = collections.Counter()
+rows = []
+for p, s in zip(bins, res):
+    k = clase(p); cnt[k] += 1; byt[k] += int(s)
+    rows.append(f"{k}\t{s}\t{p}")
+with open(sys.argv[1], 'w') as f:
+    f.write("clase\tbytes\truta\n")
+    f.write('\n'.join(sorted(rows)) + '\n')
+print(f"total_binarios={len(bins)}")
+for k in sorted(cnt): print(f"{k}\t{cnt[k]}\t{byt[k]} bytes")
+print(f"suma_clases={sum(cnt.values())}")
