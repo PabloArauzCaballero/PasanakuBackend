@@ -38,4 +38,7 @@ cmp -s "$adentro/arrancar.sh" "$DIR/arrancar.sh" || falla "trae otro arrancar.sh
 cmp -s "$adentro/inyectar.lua" "$DIR/inyectar.lua" || falla "trae otro inyectar.lua"
 entrada="$(docker image inspect -f '{{json .Config.Entrypoint}}' "$IMAGEN")"
 [ "$entrada" = '["/opt/aportaya/arrancar.sh"]' ] || falla "arranca con $entrada"
-echo "OK: $IMAGEN trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde)"
+# H3.S2.M6 (ronda 8): la guardia de ARRANQUE de esta misma imagen. Es lo que frena una imagen de produccion
+# construida de cualquier otra forma con la pasarela simulada: fuera de local/test no arranca.
+"$DIR/probar_guardia.sh" "$IMAGEN" || falla "no tiene la guardia de arranque (probar_guardia.sh en rojo)"
+echo "OK: $IMAGEN trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque"

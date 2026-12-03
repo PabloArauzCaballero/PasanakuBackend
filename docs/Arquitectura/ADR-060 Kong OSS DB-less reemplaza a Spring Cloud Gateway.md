@@ -152,6 +152,20 @@ trabajo `2026-12-02-kong-capturas-microservicios`, tabla «Decisiones de Pablo»
       `test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador` falla si algún
       `docker build` del repo arma una etiqueta que no sea `:test`/`:local` con otro artefacto, o si
       TEST/local construyen sin su `CONFIG` explícita.
+    - **Guardia de arranque (H3.S2.M6, ronda 8)**: lo de arriba es estático y siempre queda otra forma de
+      construir (un `Makefile`, un compose con `build.args`, `bake`, `-f -`, una variable). Por eso la
+      guardia que decide vive en el **arranque** de la imagen: `inyectar.lua`, antes de todo, se niega a
+      seguir (exit 4, `arrancar.sh` sale y Kong nunca escucha) si `APORTAYA_ENTORNO` no es exactamente
+      `local` o `test` y la config que va a servir **alcanza** la pasarela simulada. «Alcanza» es: (a) fuera
+      de las routes terminadoras (`request-termination` activo, sin `trigger`, estado ≥ 400, solo paths
+      regex y sin otros atributos) alguna cadena de la config contiene `simul`; o (b) alguna route no
+      terminadora calza una sonda `/api/v1/qr/simulador/…` (10 sondas, incluidas mayúsculas, `//` y `%2F`)
+      sin que la tape una terminadora con `regex_priority` estrictamente mayor, o la calza siendo de prefijo
+      plano o con `methods`/`hosts`/`headers` (que en Kong le ganan a la terminadora). **Sin la variable, o
+      vacía, el entorno es `produccion`**. Todo lo que levanta Kong declara `APORTAYA_ENTORNO` explícito
+      (`compose/base.yml` → `local`, Coolify → `${PERFIL_SPRING}`, los bancos de evidencia). La prueba de
+      tres niveles es `despliegue/kong/probar_guardia.sh <imagen>`, y `construir_produccion.sh` la corre
+      sobre la imagen que construye (CI, paso 6k).
 
 ## Tabla de equivalencias (sin huecos)
 
