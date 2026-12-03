@@ -8,7 +8,7 @@ import '../capturas/ayudas_de_captura.dart';
 import '../comun.dart';
 
 /// UX-M-24 (H8.S2.M6 / H12.S3.M2): «el texto de custodia queda tapado por el pie a 360».
-/// El ingreso es `Column(Expanded(ListView), BarraDeAccion)`: el pie no se superpone al
+/// El ingreso es `CuerpoConPie` (pie fijo hasta 1,3×, dentro del scroll con más): el pie no tapa al
 /// cuerpo. Esta prueba lo fija con geometría: al final del desplazamiento, la nota se ve
 /// ENTERA por encima del borde superior del pie, a 360/768/1280, claro y oscuro, con el
 /// texto al 100 %, al 130 % (el de las capturas) y al 200 %.
@@ -43,7 +43,7 @@ void main() {
       escalaDeTexto: escala,
     );
     await t.pumpAndSettle();
-    await t.drag(find.byType(ListView), const Offset(0, -4000));
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -4000));
     await t.pumpAndSettle();
   }
 
