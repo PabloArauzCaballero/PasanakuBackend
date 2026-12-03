@@ -2,7 +2,7 @@
 
 ## P-I-1 · `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml` (lo cambia EJEC-10)
 
-- **Qué necesito:** el contrato de la lectura nueva `GET /consumos-de-limite/cuentas/{cuentaId}`
+- **Qué necesito:** el contrato de la lectura nueva `GET /billetera/{cuentaId}/consumo-de-limites`
   (`consultarConsumoDeLimites`) y sus esquemas `ConsumoDeLimites` / `ConsumoDeLimite` (H4.S5.M2).
 - **Qué hice, y por qué no esperé:** el lote me asigna "el contrato OpenAPI de esa lectura" en `nucleo-financiero`, pero la
   regla de arranque dice pedir todo archivo que cambie una rama `origin/claude/mvp-*`, y EJEC-10 cambia esta yaml.

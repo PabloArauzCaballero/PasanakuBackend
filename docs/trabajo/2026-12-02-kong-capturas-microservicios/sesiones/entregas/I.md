@@ -28,7 +28,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado | Evidencia |
 |---|---|---|---|---|---|
 | I.M2.1 | Línea base de CU-40 (`cumplimiento`) ANTES del cambio | CU40Test + CU40RechazosTest en verde contra PostgreSQL real | `./gradlew :servicios:cumplimiento:integrationTest --tests '*CU40*'` | HECHO (12/12 PASS) | `evidencia/H4.S5.M2-antes.txt` |
-| I.M2.2 | `nucleo-financiero`: lectura `GET /consumos-de-limite/cuentas/{cuentaId}` (contrato + controlador nuevo + consulta nueva) | 200 con nivel y consumos vigentes; 403 sin `SERVICIO_CUMPLIMIENTO`; 404 cuenta inexistente | web test + integration test de la consulta | HECHO (web 6/6, integración 3/3) | `evidencia/H4.S5.M2-productor.txt` |
+| I.M2.2 | `nucleo-financiero`: lectura `GET /billetera/{cuentaId}/consumo-de-limites` (contrato + controlador nuevo + consulta nueva) | 200 con nivel y consumos vigentes; 403 sin `SERVICIO_CUMPLIMIENTO`; 404 cuenta inexistente | web test + integration test de la consulta | HECHO (web 6/6, integración 3/3) | `evidencia/H4.S5.M2-productor.txt` |
 | I.M2.3 | `cumplimiento`: puerto + adaptador HTTP con timeout, circuito y credencial de servicio; falla cerrado | 3 niveles: correcto, límite (consumo 0, ventana sin fila), inválido (caído, 5xx, 403, cuerpo ilegible, otra cuenta) → deniega | `./gradlew :servicios:cumplimiento:test --tests '*ConsumoDeLimites*'` | HECHO (8/8) | `evidencia/H4.S5.M2-adaptador.txt` |
 | I.M2.4 | `CU40` de `cumplimiento` usa el puerto; `LimiteRepositorio` deja de leer `nucleo_financiero` | grep → 0; CU40Test/RechazosTest con el mismo resultado que I.M2.1 | grep + `integrationTest --tests '*CU40*'` | HECHO (grep 0; 12/12 sin tocar los tests; regresión cumplimiento 24+92+335 verde) | `evidencia/H4.S5.M2-despues.txt` |
 | I.M2.5 | Caída del dueño de verdad | Con `nucleo-financiero` apagado, CU-40 deniega (no autoriza) | prueba con el proceso detenido | A MEDIAS — falla cerrado verificado con servidor HTTP real apagado (doble del contrato); falta con el proceso real de `nucleo-financiero` | `evidencia/H4.S5.M2-caida.txt` |
@@ -43,9 +43,9 @@
 
 | Microtarea | Contrato | Doble | Correcto | Límite | Inválido | Pendiente contra lo real |
 |---|---|---|---|---|---|---|
-| H4.S5.M2 | `GET /consumos-de-limite/cuentas/{id}` (nucleo-financiero) | `DependidoDeEnsayo` / `HttpServer` real en loopback; `ConsumoDeLimitesDeEnsayo` (src/test) | lectura con nivel e importe | lista vacía, 0.00, 404 | 401/403/5xx, JSON roto, negativo, EUR, otra cuenta, timeout, sin credencial, puerto cerrado → deniega | apagar el proceso real de nucleo-financiero; cuenta `SERVICIO_CUMPLIMIENTO` |
-| H4.S5.M1 | `GET /libro-contable/periodos/{id}/saldos`, `/libro-contable/cuentas` | ídem; `LibroContableDeEnsayo` (src/test) | totales y saldos | periodo vacío, dos monedas | 4xx/5xx, otro periodo, importe mal formado, debe/haber en monedas distintas, timeout, sin credencial, caído → no cierra | ídem, `SERVICIO_ERP` |
-| H4.S5.M3 | `GET /estado-de-organizadores/{id}` (organizador) | ídem; `OrganizadoresDeEnsayo` (src/test) | HABILITADO + usuario | SUSPENDIDO, 404 | 401/403/5xx, estado desconocido, otro organizador, usuario no UUID, timeout, sin credencial, caído → no da de alta / no modera | ídem, `SERVICIO_PUBLICIDAD` |
+| H4.S5.M2 | `GET /billetera/{id}/consumo-de-limites` (nucleo-financiero) | `DependidoDeEnsayo` / `HttpServer` real en loopback; `ConsumoDeLimitesDeEnsayo` (src/test) | lectura con nivel e importe | lista vacía, 0.00, 404 | 401/403/5xx, JSON roto, negativo, EUR, otra cuenta, timeout, sin credencial, puerto cerrado → deniega | apagar el proceso real de nucleo-financiero; cuenta `SERVICIO_CUMPLIMIENTO` |
+| H4.S5.M1 | `GET /contabilidad/periodos/{id}/saldos-del-libro`, `/contabilidad/cuentas-contables` | ídem; `LibroContableDeEnsayo` (src/test) | totales y saldos | periodo vacío, dos monedas | 4xx/5xx, otro periodo, importe mal formado, debe/haber en monedas distintas, timeout, sin credencial, caído → no cierra | ídem, `SERVICIO_ERP` |
+| H4.S5.M3 | `GET /organizadores/{id}/estado` (organizador) | ídem; `OrganizadoresDeEnsayo` (src/test) | HABILITADO + usuario | SUSPENDIDO, 404 | 401/403/5xx, estado desconocido, otro organizador, usuario no UUID, timeout, sin credencial, caído → no da de alta / no modera | ídem, `SERVICIO_PUBLICIDAD` |
 
 Los productores reales SÍ existen y están probados contra PostgreSQL real (`*RepositorioTest`, `*WebTest`): lo simulado es
 solo el salto de red y el apagado del proceso.
@@ -54,10 +54,13 @@ solo el salto de red y el apagado del proceso.
 - **API y no proyección por evento** en las tres fronteras: es el patrón ya presente (`RecaudoPorHttp` de garantia,
   `HechosPorHttp` de grupos) y no exige tablas nuevas en esquemas que cambia el MVP. Para erp viajan agregados por
   moneda, no filas (la objeción "decenas de miles de filas" de la marca anterior deja de aplicar).
-- **Prefijos nuevos fuera de los reservados** (`/consumos-de-limite`, `/libro-contable`, `/estado-de-organizadores`): el
-  lote solo permite archivos nuevos en nucleo-financiero y organizador, y una ruta bajo un prefijo existente cae en la
-  interfaz generada que implementa un controlador existente. Además así no los publica el gateway (98.6.4). Confirmar
-  con el orquestador; alternativa: moverlos bajo `/billetera`, `/contabilidad`, `/organizadores` tocando los controladores.
+- **Rutas bajo los prefijos reservados** (`/billetera`, `/contabilidad`, `/organizadores`): primero usé prefijos
+  propios y la regresión los rechazó (`ArranqueTest`: "toda ruta del producto cae en un prefijo reservado"). Se
+  implementan como clases `Rutas*` abstractas de la cadena existente (`RutasDeConsumoDeLimitesDeLaBilletera`,
+  `RutasDelLibroParaErp`, `RutasDeEstadoParaServicios`), con `ObjectProvider` para no cambiar constructores ni las
+  pruebas web existentes. Cuesta UNA línea (`extends`) en `RutasDeReversosDeLaBilletera`, `ContabilidadController` y
+  `HabilitacionBasicaController`, ninguno tocado por las ramas MVP. Como caen en prefijos públicos, el gateway las
+  enruta: las protege el permiso de servicio (403 para usuarios, probado), no la red.
 - **Contratos OpenAPI en yaml que cambia el MVP** (nucleo-financiero/EJEC-10, organizador y cumplimiento/EJEC-7): hunks
   solo aditivos, merge comprobado sin conflicto; registrado en `pedidos/I.md` (P-I-1, P-I-7). Supuesto a confirmar.
 - **Falla cerrado** con códigos nuevos: AP-CU40-04 (cumplimiento), AP-CU100-06/07 y AP-CU106-05/06 (erp), AP-CU110-05 y
