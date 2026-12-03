@@ -48,6 +48,18 @@ Rol: ejecutor de nube, sin interlocutor. Parto de `6744d91bd`. Alcance: «Qué d
 Evidencia: `evidencia/B9-mutantes-H3.S2.M6.txt` (test viejo/nuevo, imagen real y 6k por mutante, más el banco de REV-B6 13/13) y `evidencia/B9-regresion.txt`. Docker 29.9.3 real en la sesión (`kong:3.9.1` vía `mirror.gcr.io` por el 429 de Docker Hub).
 **No cubierto en r7**: el inventario sigue siendo estático: una build cuyo comando no menciona `kong` en ningún lado (tag y camino armados en variables de líneas anteriores) o un constructor fuera de la lista sin `--build-arg` no se reconoce; lo que sí no se esquiva con otra sintaxis es el 6k, que verifica la imagen real sin argumentos. Actions no corre en la sesión (R6-3b se construyó con los mismos parámetros por `buildx`). podman/buildah/nerdctl no están instalados: se reconocen en el test pero no se construyó con ellos. Failover no se re-ejecutó (Kong config sin cambios en r7).
 
+**Merge de `origin/dev`** (`b58fc5726`) en `a2990dcce`: el PR estaba `dirty` (en conflicto) y la CI `pull_request` no se disparaba para `7e82841d7`. Conflictos solo en índices de docs: `_Arquitectura.md` (se conservan ADR-060 y ADR-061…064) y `planes/00` (62 ADR, contados en disco). Tras el merge: test 24 OK, `generar_gateway.py` sin diff + `--verificar` 0, `generar_compose.py --coolify` sin diff, `construir_produccion.sh ci` exit 0; diff contra `dev` = los mismos archivos del lote que antes.
+
+**CI de `a2990dcce`** (run 47174411525 «CI» + 47174410923 «Bóveda, esquema, semillas y despliegue»), esperada en primer plano de 18:29 a 18:59Z (tope de 30 min):
+
+| Job | Resultado |
+|---|---|
+| Detectar impacto · Formato, reglas propias y compilación · Contratos y clientes · Base efímera, semillas y permisos · Dependencias, secretos e imagen · OSV-Scanner · bootJar y docker build | success |
+| La bóveda y el esquema no divergen (con **6k**: `Ran 24 tests … OK` y `OK: aportaya/kong:ci trae kong.desplegado.yml`, la imagen construida **sin** argumentos) | success |
+| Bóveda, seguridad, carriles y despliegue coherentes · Esquema, semillas y prueba de humo sobre PostgreSQL real | success |
+| Frontend — Flutter y Angular · Los cinco corredores | **in_progress** a las 18:59Z (sin resultado dentro de la espera) |
+| Punta a punta financiero | skipped (regla de la CI) |
+
 ### EJEC-B8 — ronda 6 (tras REV-B5; EJEC-B7 trabajó en paralelo en la misma rama)
 Rol: ejecutor de nube, sin interlocutor. Partí de `72fdd996a`; al subir el primer WIP, `git pull --rebase` trajo `097a5bdd5` y `caa623296` de EJEC-B7 (el `\` en el corte y la entrega para revisión 6). Todo lo de abajo se re-ejecutó sobre ese código (imagen de producción = `kong.desplegado.yml` del HEAD, `cmp` igual).
 
