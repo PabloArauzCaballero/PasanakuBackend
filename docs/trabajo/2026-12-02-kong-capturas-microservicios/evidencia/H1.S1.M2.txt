@@ -1,0 +1,51 @@
+# H1.S1.M2 — git rm de las capturas de evidencia (re-ejecutado tras la 3.ª versión del inventario)
+# Fecha: 2026-12-03T02:10:10Z · Base: f8ed5943f · Estado: índice actual de la rama (incluye la restauración de las 38 'captura-conservada')
+# Lista: filas 'captura' de inventario/binarios.tsv (5883).
+# No se borran: golden, asset, golden-en-evidencia (284), captura-conservada (38).
+
+$ git rm --pathspec-from-file=capturas.nul --pathspec-file-nul (1.ª ejecución, 5921) + git checkout <base> de las 38 conservadas
+$ git diff --cached --name-status f8ed5943f | cut -f1 | sort | uniq -c        # índice vs base
+      8 A
+   5883 D
+      2 M
+$ git diff --cached --name-only --diff-filter=D -z f8ed5943f | tr '\0' '\n' | sort > borradas.txt ; sort capturas.txt | diff - borradas.txt   # borradas = lista 'captura' del inventario
+idénticas (5883 rutas)
+$ grep -cE '/goldens/|AppIcon|mipmap|LaunchImage|web/icons|landing/assets|favicon|goldens' borradas.txt   # nada protegido borrado
+0
+$ grep -cFxf golden_ev.txt borradas.txt                                                   # ninguna golden-en-evidencia borrada
+0
+
+# Kill-test literal del PLAN (sobre el índice), resumido por directorio:
+$ git ls-files | grep -iE '\.(png|jpe?g|webp|gif|webm|mp4)$' | grep -vE 'goldens|AppIcon|mipmap|LaunchImage|web/icons|landing/assets|web/favicon' | sed -E 's#/[^/]+$##' | sort | uniq -c
+     59 docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia
+      7 docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-texto-200
+    211 docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual
+      7 docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-break-ui
+
+# Variante -z (incluye rutas no ASCII), restando las golden-en-evidencia:
+$ git ls-files -z | tr '\0' '\n' | grep -iE '\.(png|...)$' | grep -vE '<allowlist>' | grep -vFxf golden_ev.txt | wc -l
+0
+
+# Resultado: el kill-test literal NO da vacío: devuelve las 284 golden-en-evidencia (referencias de
+# matchesGoldenFile en tests de CI). El lote A no puede tocarlas: pedido P-A1 en sesiones/pedidos/A.md.
+# Las 38 captura-conservada no aparecen en el kill-test (lo excluye 'goldens'): pedido P-A2.
+
+==================================================================================================
+# RONDA 2 (EJEC-A2, 2026-12-03T05:23:29Z) — excepción P-A1 aplicada (decisión del orquestador, sesiones/lote-A.md, commit 5287f2773)
+# Las 284 PNG de docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/ (referencias de matchesGoldenFile) se quedan;
+# el kill-test del PLAN (origin/pablo/plataforma/kong-capturas-microservicios, PLAN.md línea 7) las excluye por ruta. Deuda DT-A1.
+# HEAD: cce36e4de
+
+## Kill-test literal del PLAN (con la exclusión P-A1)
+$ git ls-files | grep -iE '\.(png|jpe?g|webp|gif|webm|mp4)$' | grep -vE 'goldens|AppIcon|mipmap|LaunchImage|web/icons|landing/assets|web/favicon|2026-10-11-alta-atlas-sesion-premium/evidencia'
+(salida vacía) · | wc -l -> 0
+
+## La excepción no esconde capturas: lo que excluye la ruta P-A1 = exactamente la clase golden-en-evidencia del inventario
+$ git ls-files 'docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/*' | grep -iE '<ext>' | sort | cmp - <(awk -F'\t' '$1=="golden-en-evidencia"{print $3}' inventario/binarios.tsv | sort)
+IGUALES (284 rutas)
+
+## Variante -z (rutas no ASCII), misma exclusión
+$ git ls-files -z | tr '\0' '\n' | grep -iE '<ext>' | grep -vE '<allowlist>|2026-10-11-alta-atlas-sesion-premium/evidencia' | wc -l
+0
+
+# Resultado: kill-test = 0 líneas -> DoD cumplido con la excepción P-A1 registrada. Peldaño: TESTED (comando sobre el índice real).
