@@ -38,7 +38,8 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
     }
 
     private void pushVerificado(UUID u) {
-        fixtura.canalVerificado(u, "PUSH", "token-push-sintetico-" + u.toString().substring(0, 6));
+        fixtura.canalVerificado(
+                u, "PUSH", "token-push-sintetico-" + u.toString().substring(0, 6));
     }
 
     private void proveedoresActivos() {
@@ -149,9 +150,8 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
         iniciar(UUID.randomUUID(), g, p);
         dslFixtura.execute("UPDATE notificaciones.envio_notificacion SET max_intentos = 1 WHERE canal = 'PUSH'");
         adaptador.proveedoresQueFallan = Set.of("D16_PUSH");
-
-        loteCU.ejecutar(new EntradaLote("TRANSACCIONAL", 10), contextoDe(fixtura.usuario()));
-        loteCU.ejecutar(new EntradaLote("NORMAL", 10), contextoDe(fixtura.usuario()));
+        // GRUPO_COMPLETO es categoria COMERCIAL: su particion de cola_envio (ParticionDeEnvio).
+        loteCU.ejecutar(new EntradaLote("COMERCIAL", 10), contextoDe(fixtura.usuario()));
 
         assertThat(estadoDe("GRUPO_COMPLETO:" + g + ":" + u + ":CORREO")).isIn("EN_COLA", "ENVIADA", "ENTREGADA");
         assertThat(externos(u)).containsExactly("CORREO", "PUSH");
@@ -191,8 +191,7 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
         pushVerificado(u);
         proveedoresActivos();
         UUID g = UUID.randomUUID();
-        grupos.grupos.put(
-                g, new Grupo(g, "Pasanaku sintetico", 2, null, List.of(new Integrante(p, u, null, null))));
+        grupos.grupos.put(g, new Grupo(g, "Pasanaku sintetico", 2, null, List.of(new Integrante(p, u, null, null))));
         UUID obligacion = UUID.randomUUID();
         aportes.obligaciones.add(new Obligacion(obligacion, g, p, new BigDecimal("500.00"), "BOB", HOY));
 
