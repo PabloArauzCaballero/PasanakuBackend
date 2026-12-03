@@ -12,14 +12,11 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -220,17 +217,7 @@ public class CU14ReversarTransaccion {
                     solicitud.motivo(),
                     original.montoTotal(),
                     ahora);
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "nucleo_financiero.restitucion_requerida",
-                            "reverso_transaccion",
-                            reversoId,
-                            Map.of(
-                                    "transaccionOriginalId", original.id().toString(),
-                                    "monto", original.montoTotal().toString(),
-                                    "motivo", solicitud.motivo()),
-                            UUID.fromString(ctx.traza().id())));
+            outbox.emitir(dsl, EventosDelReverso.restitucionRequerida(reversoId, original, solicitud, ctx));
             return new SalidaReverso(reversoId, null, true);
         }
 
@@ -239,10 +226,9 @@ public class CU14ReversarTransaccion {
         // La glosa no copia el motivo (texto libre del operador): nombra la solicitud, que es lo trazable.
         // R7-15: si el asiento ya tiene contra-asiento (alguien lo reverso por otro camino), se ADOPTA ese: el mayor
         // ya esta corregido y un segundo inverso lo rechazaria R-AUD-15. El espejo lo enlaza y la billetera se
-        // completa;
-        // la solicitud termina EJECUTADA en vez de quedar trabada. Si dos caminos compiten a la vez, el que pierde
-        // choca
-        // con R-AUD-15, todo se revierte y el reintento cae aca. R-BIL-33 impide que dos espejos compartan el contra.
+        // completa; la solicitud termina EJECUTADA en vez de quedar trabada. Si dos caminos compiten a la vez, el que
+        // pierde choca con R-AUD-15, todo se revierte y el reintento cae aca. R-BIL-33 impide que dos espejos
+        // compartan el contra.
         Optional<UUID> contraAsiento = original.asientoId()
                 .map(asiento -> reversos.contraAsientoDe(dsl, asiento).orElseGet(() -> mayor.reversar(
                                 dsl, asiento, "CU-14 " + solicitud.tipo() + ", solicitud " + solicitud.id(), ctx)
@@ -274,32 +260,11 @@ public class CU14ReversarTransaccion {
                 ahora);
         cargo.revertir(dsl, original, transaccionReverso, ctx);
 
-        // B-47 / R5-17: el reverso cambia TRES fuentes (billetera, mayor y, si era un aporte, la obligacion de
-        // aportes). Las
-        // dos primeras se escriben aca, en esta transaccion. La tercera es de aportes (98.1): este evento, por outbox y
-        // en
-        // la misma transaccion, le lleva lo que necesita para converger sin leer esta base (el origen de la original,
-        // que
-        // para un aporte es la obligacion, el importe y su moneda, y el contra-asiento). Campos ADITIVOS: el pacto con
-        // garantia exige solo transaccionOriginalId y transaccionReversoId. Que hace aportes con una cuota pagada y
-        // revertida es una decision de negocio pendiente (DECISION_REQUIRED, REPORTE de EJEC-7 H5).
-        Map<String, Object> carga = new LinkedHashMap<>();
-        carga.put("transaccionOriginalId", original.id().toString());
-        carga.put("transaccionReversoId", transaccionReverso.toString());
-        carga.put("tipo", solicitud.tipo());
-        carga.put("origenTipo", original.origenTipo());
-        carga.put("origenId", original.origenId().toString());
-        carga.put("monto", original.montoTotal().monto().setScale(2).toPlainString());
-        carga.put("moneda", original.montoTotal().moneda().name());
-        contraAsiento.ifPresent(id -> carga.put("asientoContraId", id.toString()));
+        // B-47 / R5-17: tercera fuente (aportes, 98.1), por outbox y en esta misma transaccion: ver EventosDelReverso.
         outbox.emitir(
                 dsl,
-                new EventoDominio(
-                        "nucleo_financiero.transaccion_reversada",
-                        "reverso_transaccion",
-                        reversoId,
-                        carga,
-                        UUID.fromString(ctx.traza().id())));
+                EventosDelReverso.transaccionReversada(
+                        reversoId, original, transaccionReverso, solicitud, contraAsiento, ctx));
 
         return new SalidaReverso(reversoId, transaccionReverso, false);
     }
