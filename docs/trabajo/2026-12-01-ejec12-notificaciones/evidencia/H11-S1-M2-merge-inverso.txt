@@ -1,0 +1,5 @@
+H11.S1.M2 · merge inverso simulado — nube 2026-12-03
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD   (nice-mayer=b5d216f85, HEAD=ad862e5e6)
+26f2f188be21b7813fdd5473f8fb2400faea44fc
+exit=0
+nice-mayer es ancestro de HEAD: el merge en nice-mayer es fast-forward-equivalente, 0 conflictos
