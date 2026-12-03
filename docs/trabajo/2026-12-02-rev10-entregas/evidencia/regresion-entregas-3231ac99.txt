@@ -1,0 +1,4 @@
+$ ./gradlew :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:integrationTest :servicios:entregas:contractTest --rerun-tasks --continue  (worktree 3231ac99, arbol commiteado limpio)
+BUILD SUCCESSFUL in 1m 58s
+rc=0
+test: 62/0/0 · webTest: 102/0/0 · integrationTest: 199/0/0 · contractTest: 4/0/0  (tests/fallas/omitidas, de build/test-results/*.xml)

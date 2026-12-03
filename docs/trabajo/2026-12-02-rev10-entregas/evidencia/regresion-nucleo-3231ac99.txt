@@ -1,0 +1,4 @@
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest --rerun-tasks --continue  (worktree 3231ac99)
+BUILD SUCCESSFUL in 3m 23s
+rc=0
+test: 112/0/0 · webTest: 120/0/0 · integrationTest: 544/0/0  (tests/fallas/omitidas)

@@ -1,4 +1,121 @@
-# VEREDICTO: FAIL — 0 altas · 1 media (R10-37, nueva) · 4 bajas (R10-38 nueva, R10-34, R10-35, R10-10) — REV10 8.ª pasada sobre `fcdf80a8`
+# VEREDICTO: FAIL — 0 altas · 1 media (R10-40, nueva) · 6 bajas (R10-41, R10-42, R10-43 nuevas; R10-38, R10-35, R10-10 de antes) — REV10 9.ª pasada sobre `3231ac99`
+
+> **9.ª PASADA (cerrada) sobre `origin/claude/mvp-ejec10-entregas-stepup` @ `3231ac99`** (H17 merge de nice-mayer `b9548c46`,
+> H18 R10-37, contrato entregas 2.10.0). Revisora independiente: no escribí el código. Mis ataques corrieron en un worktree
+> local de `3231ac99` y se borraron; su fuente queda en `evidencia/r9-ataques.java.txt` y su salida en
+> `evidencia/r9-ataques-salida.txt`. No toqué ramas revisadas ni código de producción. Proveedor de pagos = **doble
+> declarado** (regla 65, P-14); el mayor de núcleo, el doble `MayorDeDoble` de las pruebas de entregas.
+>
+> **R10-37 queda cerrado en lo que pedí** (caso E, repetición, monto y referencia distintas, cuenta que deja de ser apta).
+> El FAIL es por un hallazgo **nuevo** del mismo camino (R10-40): si el pago se informa mientras la anulación está
+> `ANULACION_PENDIENTE`, la orden vuelve a `RETENIDA` con un pago real sin acreditar y sin salida, igual que R10-37.
+
+## 9.ª pasada — pruebas que corrí yo (dockerd en la nube; imágenes vía `mirror.gcr.io`; Testcontainers; base de jOOQ en 5433)
+
+| Corrida | Resultado | Evidencia |
+|---|---|---|
+| Mis ataques (`CU28Rev10R9Test`, 6 casos) + `CU28PagoTardioRetenidaTest` 8 + `CU28DesconocidoAgotadoTest` 5 + `CU28AnulacionProveedorTest` 6 + `CU28AnulacionTimeoutTest` 3 + `CU18RevisionPorSegundoOperadorTest` 7 | **rc=0**, BUILD SUCCESSFUL; los hallazgos salen de la salida observada | `evidencia/r9-ataques-salida.txt` |
+| entregas `test webTest integrationTest contractTest --rerun-tasks` | **PASS** rc=0 · 62 / 102 / **199** / 4, 0 fallas, 0 omitidas (1.ª corrida, sin intermitentes esta vez) | `evidencia/regresion-entregas-3231ac99.txt` |
+| núcleo `test webTest integrationTest --rerun-tasks` | **PASS** rc=0 · 112 / 120 / 544, 0 fallas (el `testBarrido` CU-14 que EJEC-10 reporta rojo pasó en mi corrida) | `evidencia/regresion-nucleo-3231ac99.txt` |
+| `ci_pasos.sh` (árbol commiteado) | **15/15** · `FALLOS: ninguno` (R10-34 ya no reproduce: el catálogo de operaciones sale del generador) | `evidencia/ci_pasos-3231ac99.txt` |
+| Esquema ×2: `generar_ddl.py` ×2 + `aplicar.sql` ×2 sobre base limpia + 2.ª vez sobre la de jOOQ | **PASS** · diff `sql/` = 0 líneas ×2; `aplicar.sql` rc=0 ×3, 0 `ERROR`; CHECK de `incidencia_entrega.tipo` con `MONTO_NO_COINCIDE`/`ENTREGA_DUPLICADA`; `uq_deduccion_entrega_clave` (R-DES-09) presente | `evidencia/esquema-x2-3231ac99.txt` |
+| Merge H17 re-hecho con `git merge-tree` + líneas perdidas por lado + generadores | ver abajo | `evidencia/merge-h17-3231ac99.txt` |
+| `git merge-tree` contra `origin/claude/nice-mayer-29szbv` actual (`b5d216f8`) | **NO entra limpia**: rc=1, 2 conflictos (R10-41) | ídem |
+
+## R10-37 — veredicto: **PASS** (cerrado)
+
+| Escenario (mío) | Observado en `3231ac99` |
+|---|---|
+| **E · caso del informe**: cuatro `TIMEOUT` → `RETENIDA`; el proveedor confirma `PAGO-R9-E` | `ACREDITADA`, `nuevo=true`; intentos `1..4:TIMEOUT` **intactos** (md5 antes = después) + `5:EXITOSO`; eventos `desembolso_ordenado, desembolso_acreditado` (**uno**); entrega `ENTREGADA`; incidencia `DESEMBOLSO_RECHAZADO/ALTA/RESUELTA` y **ninguna** de «recupero»; asiento `POZO_GRUPO debe 6000.00 / DESEMBOLSO_CONFIRMADO haber 6000.00 BOB` → `MayorDeDoble`: 1 asiento, suma de saldos 0.00. Anular después → `AP-CU28-15` («solo se anula una RETENIDA»); segunda orden FRENADA (entrega ENTREGADA). |
+| **Confirmación repetida** (misma ref, sin y con `montoAcreditado` exacto) | `ACREDITADA nuevo=false` ×2, sigue 1 evento y 1 asiento. |
+| **Concurrencia**: 4 confirmaciones a la vez (3× `PAGO-R9-H`, 1× `PAGO-R9-H2`) | una sola `nuevo=true`; 1 evento, 1 asiento, ref `PAGO-R9-H`; la otra referencia abre `ENTREGA_DUPLICADA/CRITICA`. |
+| **Otra referencia** sobre la ya acreditada (repetida, y con monto distinto) | nada se mueve, ref sigue `PAGO-R9-G1`; `ENTREGA_DUPLICADA/CRITICA/ABIERTA` una por referencia (G2 y G3 → 2), 1 asiento. |
+| **Monto distinto** sobre `RETENIDA` (`1.00`), luego misma ref con monto exacto, otra ref con monto exacto, y `USD` | todo `RETENIDA`, 0 acreditaciones, entrega `AUTORIZADA`, `MONTO_NO_COINCIDE/CRITICA` ×2 (ref M y ref USD), segunda orden FRENADA. Falla cerrado. Ver R10-42 por la incidencia de «recupero» que abre la 3.ª. |
+| **Cuenta que deja de estar apta** y pago | `RETENIDA` + `CUENTA_DESTINO_NO_VERIFICADA/CRITICA`; la base además rechaza `RETENIDA→ACREDITADA` hecho a mano (`R-DES-02 ... no está verificada`). Ver R10-42 por lo que pasa cuando la cuenta vuelve a ser apta. |
+| **R10-33** (cuatro desconocidos no liberan) | `RETENIDA`, sin `desembolso_rechazado`, segunda orden FRENADA (`OrdenVivaExistente`). |
+| **R10-23** (anulación confirmada, repetida) | `CANCELADA` ×2 (idempotente), incidencia de desenlace RESUELTA, recién ahí la orden siguiente se emite. |
+| **P-25b / R10-27** | `CU18RevisionPorSegundoOperadorTest` 7/7; `CU18VerificacionPorOperadorTest` verde en la regresión. |
+
+## Merge de H17 — veredicto: **PASS** (no se perdió nada)
+- Re-hice el merge `fcdf80a8 + d89dcaed1` con `git merge-tree`: los mismos **10 conflictos** que declara EJEC-10. Para cada
+  archivo en conflicto comparé las líneas que agregó cada lado contra el resultado: lo único "perdido" son cifras
+  reemplazadas por la unida (196/202 → **204** restricciones, `nucleo-financiero` 1.6.0/1.7.0 → **1.8.0**, columnas) y la
+  colisión de IDs: las dos ramas definían `R-DES-07`; el de nice-mayer («una deducción por entrega y clave») pasó a
+  **`R-DES-09`** en `Restricciones.md`, `restricciones.sql`, `generar_ddl.py` y en la prueba (`CU22PozoYMercadoRechazosTest.rechazaRDES09`,
+  única línea del merge que no está en ningún padre fuera de cifras). Ningún ID de restricción de un lado falta en el resultado.
+- `nucleo-financiero.yaml` 1.8.0 conserva el `1.6.0` de EJEC-7 (moneda en `CierreDiarioEnLista`/`ReversoEnLista`, presente en
+  el esquema), el `1.6.0` B-20 y el `1.7.0` de EJEC-10. Subir a 1.8.0 sin cambio de forma es correcto.
+- Generados: los 5 que vigila `ci_pasos` salen del generador (diff vacío) y `generar_gateway`/`generar_semillas` no dejan diff.
+  `generar_boveda.py` sí deja diff en `docs/Modelos` (44 archivos), pero es **preexistente en los dos padres** (nice-mayer
+  40, entregas 27) y en nice-mayer sola (41): Info, no del merge.
+
+## Contrato entregas 2.10.0 — **compatible** (regla 98.1.3)
+- Único cambio de forma: `EntradaRespuestaDesembolso.montoAcreditado` **opcional** (`Dinero | null`): un emisor viejo no lo
+  manda y obtiene lo mismo que antes. Los tipos de incidencia nuevos en uso ya estaban en el catálogo y en el `CHECK`. El
+  evento `desembolso_acreditado` no cambia de forma. La operación HTTP sigue 410. La transición nueva `RETENIDA→ACREDITADA`
+  está declarada en el changelog (14). Postman y catálogo regenerados (ci_pasos).
+
+## Hallazgos nuevos (9.ª pasada)
+
+### R10-40 · MEDIA (latente, misma clase que R10-37) · El pago confirmado durante `ANULACION_PENDIENTE` no se acredita nunca
+- Reproducción (caso **J**, `evidencia/r9-ataques-salida.txt`): orden `RETENIDA` por desenlace; un operador pide anularla y
+  el proveedor no sabe → `ANULACION_PENDIENTE` (lo esperable si el pago estaba en vuelo); llega el aviso de pago `PAGO-R9-J`
+  sobre cuenta **apta** → la orden sigue `ANULACION_PENDIENTE`, `nuevo=true` (el proveedor recibe éxito y no reenvía), se
+  anota el pago y se abre `CUENTA_DESTINO_NO_VERIFICADA/CRITICA` («No se acreditó: confirmar con el proveedor y **gestionar
+  el recupero**», `RetencionEnVuelo.sobreDetenida` l.209-229). El operador vuelve a anular con la cancelación confirmada →
+  `AP-CU28-16` y la orden vuelve a **`RETENIDA`**: entrega `AUTORIZADA`, ningún `desembolso_acreditado`, incidencia de
+  desenlace ABIERTA. Desde ahí `anular` devuelve `AP-CU28-16` para siempre y no hay camino de operador a `ACREDITADA`.
+- Solo sale si el proveedor **reenvía** la misma confirmación (J-bis: entonces sí `ACREDITADA`, 1 asiento), cosa que un
+  webhook no hace tras recibir éxito. Es exactamente el impacto de R10-37 en el estado hermano: pago real sin registrar,
+  mayor sin la salida (91.1.5), entrega abierta y una incidencia que ordena recuperar plata bien pagada.
+- Corrección sugerida: tratar el pago confirmado sobre `ANULACION_PENDIENTE` (desenlace, cuenta apta, misma ref o primera)
+  como en `conciliable` — acreditar por `AcreditacionDePago` desde `ANULACION_PENDIENTE` y cerrar la anulación — o, como
+  mínimo, que al volver de `ANULACION_PENDIENTE` a `RETENIDA` con pago informado y cuenta apta se concilie. Prueba roja→verde.
+
+### R10-41 · BAJA · La rama ya no entra limpia en nice-mayer actual
+- `git merge-tree origin/claude/nice-mayer-29szbv (b5d216f8) 3231ac99` → rc=1, conflictos en `sql/50_verificacion/prueba_humo.sql`
+  (nice-mayer corrigió a **57** tablas selladas en `d467b12a5`; la rama cuenta **61** con las cuatro de entregas) y
+  `scripts/metadata_enriquecida.json` (`columnas_explicadas`, cifra generada). nice-mayer avanzó 46 commits después de H17.
+  Resolución mecánica esperada: 61 en la humo y regenerar la metadata; no la ejercité.
+
+### R10-42 · BAJA · La incidencia de «recupero» queda ABIERTA sobre una orden ACREDITADA o en disputa de monto
+- Caso **I**: `RETENIDA` por desenlace, la cuenta deja de estar apta, llega `PAGO-R9-I` → `RETENIDA` + `CUENTA_DESTINO_NO_VERIFICADA/CRITICA`
+  («gestionar el recupero»); la cuenta vuelve a `VERIFICADA` y el proveedor reenvía la misma ref → **`ACREDITADA`**, entrega
+  `ENTREGADA`, pero la incidencia de recupero sigue ABIERTA (solo se resuelve la de desenlace). Un operador que la atienda
+  recupera plata ya registrada como entregada. Igual en J-bis. Además la acreditación ocurre sin la persona que, según el
+  comentario de `conciliable`, decide la retenida por cuenta.
+- Caso **G2**: con un `MONTO_NO_COINCIDE` abierto, una 2.ª referencia con el monto exacto también abre la incidencia de
+  «recupero» sobre cuenta apta (la sugerencia de R10-37 pedía que no diga recupero con cuenta apta).
+
+### R10-43 · BAJA (preexistente, de R10-23) · Pago informado sobre una orden CANCELADA no frena la orden siguiente
+- Caso **J2**: cancelación confirmada (`CANC-R9-2`) → `CANCELADA`; luego el proveedor informa `PAGO-R9-J2` → sigue
+  `CANCELADA` con `CUENTA_DESTINO_NO_VERIFICADA/CRITICA`, y **la orden siguiente se emite** (`EMITIDA`). Si la confirmación
+  de cancelación del proveedor era falsa, es un doble pago con la evidencia ya en el sistema. Exige que el proveedor se
+  contradiga, por eso Baja; sugerencia: que una incidencia CRITICA de pago informado abierta frene la emisión.
+
+### Siguen abiertos / Info
+- **R10-38** (Baja): sin cambios — `svc_entregas` conserva `UPDATE` sobre `intento_desembolso`, 0 triggers; reescribir los
+  cuatro `TIMEOUT` como `FALLIDO` pasó (caso K, `n=4`).
+- **R10-34**: ya no reproduce (`ci_pasos` 15/15). **R10-35** (otros carriles) y **R10-10**: no los revisé en esta pasada.
+- Info: `AcreditacionDePago.acreditar` ignora el booleano de `desembolsos.acreditar(...)` (la orden está bloqueada, pero si
+  el `UPDATE` no aplica igual cambia la entrega y emite el evento); deriva preexistente de `generar_boveda.py`.
+
+## Estado consolidado (9.ª pasada)
+- Cerrados: **R10-37**, R10-34; antes R10-33, R10-26..R10-31, R10-21/22/23/25, B6.
+- Abiertos: **R10-40 (Media, latente)**; R10-41, R10-42, R10-43, R10-38 (Baja); R10-35, R10-10 (Baja, de antes).
+
+## No cubierto (9.ª pasada)
+- Webhook real del proveedor y reintento automático: no existen; todo contra el proveedor doble anotando respuestas por el caso de uso.
+- Núcleo consumiendo `desembolso_acreditado` con dos servicios levantados: el asiento se verificó con `MayorDeDoble`, no con núcleo.
+- La resolución de los 2 conflictos de R10-41: no la ejecuté ni corrí la humo con nice-mayer actual.
+- Migración en caliente desde `fcdf80a8` (órdenes ya RETENIDA con pago informado): solo base limpia ×2 y jOOQ.
+- UI (portal/backoffice) y `dart analyze`: no corridos. R10-35/R10-10 no re-verificados.
+
+---
+
+## 8.ª pasada
+
+**Veredicto de la 8.ª pasada:** FAIL — 0 altas · 1 media (R10-37, nueva) · 4 bajas (R10-38 nueva, R10-34, R10-35, R10-10) — REV10 8.ª pasada sobre `fcdf80a8`
 
 > **8.ª PASADA (cerrada) sobre `origin/claude/mvp-ejec10-entregas-stepup` @ `fcdf80a8`** (H16, diff `d555a895..fcdf80a8`).
 > Revisora independiente: no escribí el código. Mis pruebas de ataque corrieron en un worktree local de `fcdf80a8` y se
