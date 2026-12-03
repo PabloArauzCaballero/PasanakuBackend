@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -171,7 +170,8 @@ class CU14ContraAsientoAdopcionTest extends BaseDeContraAsiento {
         List<Linea> inverso = inversoDe(ap.asiento());
         assertThat(inverso).as("el original de un aporte tiene dos lineas").hasSize(2);
         UUID falso = contraAsientoPorFuera(ap, casiInverso(caso, inverso));
-        UUID solicitud = solicitar(ap.transaccion(), "r7-27-" + caso + "-" + UUID.randomUUID(), operador(fixtura.usuario()));
+        UUID solicitud =
+                solicitar(ap.transaccion(), "r7-27-" + caso + "-" + UUID.randomUUID(), operador(fixtura.usuario()));
 
         assertThatThrownBy(() -> autorizar(solicitud, fixtura.usuario()))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU14-06"));
