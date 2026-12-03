@@ -90,8 +90,11 @@ export const SalidaCU128 = z.object({
     origenDatos: z.enum(['SINTETICO', 'VERIFICADO']),
     estadoEnLibro: z.enum(['CONCILIADA', 'PENDIENTE_EN_LIBRO', 'DIFERENCIA', 'SIN_INSTRUCCION']),
   }).strict()),
-  totales: z.object({ /* principalSuscrito, principalDevuelto, interes, impuesto, comision, perdidaRealizada, netoAcreditado */ }).strict(),
-  conciliacion: z.object({ /* debitado/acreditado segun comprobantes y en libro, pendientes, diferencias, discrepancias, cuadra */ }).strict(),
+  // 1.2.0: null si hay comprobantes en mas de una moneda (deprecated; ver totalesPorMoneda)
+  totales: z.object({ /* principalSuscrito, principalDevuelto, interes, impuesto, comision, perdidaRealizada, netoAcreditado */ }).strict().nullable(),
+  // 1.2.0: un renglon por moneda; nunca se suman monedas distintas (regla 91.1.2)
+  totalesPorMoneda: z.array(z.object({ moneda: z.enum(['BOB', 'USD']), /* totales + debitado/acreditado segun comprobantes y en libro, en esa moneda */ }).strict()),
+  conciliacion: z.object({ /* debitado/acreditado segun comprobantes y en libro (null con varias monedas), pendientes, diferencias, discrepancias, cuadra */ }).strict(),
   origenDatos: z.enum(['SINTETICO', 'VERIFICADO']),
   aptoProduccion: z.boolean(),
   notaFiscal: z.string(),
@@ -169,6 +172,10 @@ Entonces el reporte no cuadra y cuenta la discrepancia
 Dado un producto sintetico
 Cuando se informa
 Entonces el reporte se declara SINTETICO, no apto para produccion y sin criterio fiscal real
+
+Dados comprobantes en BOB y en USD en el periodo
+Cuando se informa
+Entonces ningun total suma monedas distintas: el CSV trae una fila TOTAL por moneda
 ```
 
 Además: el rechazo de la base por `R-INV-03` (un comprobante que no descompone sin residuo).

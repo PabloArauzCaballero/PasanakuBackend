@@ -1,0 +1,8 @@
+# H10.S4.M1 — bajas R11H9-07 y textos del REPORTE (R11H9-06, R11H9-08, R11H9-N1)
+- grupos.yaml: descripcion del detalle sin 'cuando hubo sorteo'/'iniciar el sorteo'; SorteoDelDetalle.sorteo sin 'grupos sorteados antes del 2026-12-02'; SorteoDelDetalle.estado enum [REVELADO] (ConsultarDetalleDelGrupo lee solo REVELADO); CU-64 'el orden por calificacion dejaria de significar nada'.
+- EtapaDelIngreso.alcanzaParaPujar borrado (sin llamadores: grep en servicios/ solo encontraba la definicion).
+- Postman y catalogo de operaciones regenerados (generar_postman.py, generar_catalogo_operaciones.py): solo cambios de grupos.
+- NO tocado (fuera del lote, anotado en Pendiente): aportes consultarPrimeraCuota 'La usa CU-60' y el comentario de apps/backoffice/e2e/aceptacion/f5-pendientes.aceptacion.e2e.ts:12.
+- Escenario gherkin de R11H9-02 en CU-64; verificar_criterios: 'Sin divergencias entre la boveda y el codigo.'
+
+$ ./gradlew :servicios:grupos:test :servicios:grupos:webTest :servicios:grupos:spotlessCheck -> rc=0 (tras spotlessApply sobre mis tests nuevos)

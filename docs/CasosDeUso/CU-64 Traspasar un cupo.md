@@ -10,6 +10,16 @@ normas: [UIF (alta del entrante), gobernanza del grupo]
 
 # CU-64 — Traspasar un cupo a otra persona
 
+> [!warning] **Subasta quitada** (EJEC11 H9, decisión de Pablo del 2026-12-02; antes retirada por [[ADR-059 Orden de cobro por calificación|ADR-059]])
+> El traspaso **por subasta** ya no existe: sus tres rutas (`subastabilidad`, `elegibilidad-para-subasta`,
+> `traspasos-por-subasta`) se quitaron del contrato y del servicio, y se borró `CU64TraspasoPorSubasta`. Queda el
+> **traspaso ordinario** de esta página.
+>
+> **P-17.2 (Pablo, 2026-12-02, vinculante): quien recibe el cupo HEREDA el turno del cupo**, sin condición de
+> calificación. Si el grupo ya inició, el traspaso republica ese turno en `grupos.turnos_asignados` (outbox, misma
+> transacción) con el titular nuevo y una versión mayor (`1 + traspasos del cupo`), para que `entregas` le pague al
+> entrante. Antes del inicio no hay turno que publicar.
+
 > **Objetivo.** Que alguien pueda salirse **sin romper el grupo**: el cupo conserva
 > su posición económica en el calendario y entra otra persona en su lugar, con las
 > mismas obligaciones y el mismo turno.
@@ -163,40 +173,25 @@ Dado un cupo con turno futuro y la votación aprobada de ese cupo
 Cuando su titular traspasa al entrante
 Entonces el cupo cambia de participante y el acuerdo queda EJECUTADO
 
-Dado el titular al día
-Cuando pregunta si puede subastar su cupo
-Entonces es subastable y ve el aporte del grupo
+# P-17.2 · el entrante hereda el turno
+Dado un grupo iniciado y un cupo con turno
+Cuando su titular lo traspasa
+Entonces el entrante hereda el turno con el mismo número y periodo
+Y turnos_asignados lo republica con el usuario del entrante y versión 2
 
-Dado otro integrante
-Cuando pregunta por un cupo que no es suyo
-Entonces AP-CU64-06 y no se dice de quién es
+Dado un cupo traspasado dos veces
+Cuando se publica cada traspaso
+Entonces las versiones son 2 y 3 y la última lleva al segundo entrante
 
-Dado un titular con deuda o un turno ya cobrado
-Cuando pregunta
-Entonces no es subastable y dice por qué
+Dado un grupo todavía sin iniciar
+Cuando se traspasa un cupo
+Entonces cambia el titular y no se publica ningún turno
 
-Dado un ganador de afuera del grupo
-Cuando entregas pide el traspaso
-Entonces entra ACTIVO, el cupo es suyo, el saliente queda RETIRADO y el turno no se mueve
-
-Dado un traspaso por subasta ya aplicado
-Cuando entregas lo repite
-Entonces devuelve el mismo traspaso y no hay un segundo
-
-Dado un cupo que ya no es del saliente
-Cuando entregas pide el traspaso
-Entonces AP-CU64-01 y nada cambia
-
-Dados dos cierres simultáneos del mismo cupo con ganadores distintos
-Entonces uno solo se lleva el cupo y el otro recibe AP-CU64-01
-
-Dado quien quiere pujar
-Cuando tiene restricción, KYC o reputación insuficiente
-Entonces no es elegible y se dice el motivo, en ese orden
-
-Dado alguien que ya llegó al máximo de grupos
-Cuando quiere pujar en otro
-Entonces MAXIMO_DE_GRUPOS; si ya está en este grupo, puede
+# R11H9-02 · dos traspasos simultáneos del mismo cupo: el cupo se bloquea y el UPDATE exige al saliente
+Dado un cupo con dos acuerdos aprobados para X y para Y
+Cuando su titular dispara los dos traspasos a la vez
+Entonces gana uno, el otro recibe AP-CU64-06
+Y queda 1 traspaso, 1 republicación y el perdedor sigue sin cupo
 ```
 
 La votación es sobre el cupo **y** la persona que entra (decisión 2026-10-30): una votación

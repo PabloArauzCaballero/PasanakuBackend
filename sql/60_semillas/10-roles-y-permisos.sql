@@ -12,7 +12,7 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion) 
   ('PUNTO_RECLAMO', 'Responsable del Punto de Reclamo', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Responsable del Punto de Reclamo ASFI y atención en segunda instancia'),
   ('TESORERIA', 'Tesorería y conciliación', 'GLOBAL', TRUE, 'FINANZAS', 'Tesorería, conciliación de custodia bancaria y desembolsos'),
   ('SERVICIO_ENTREGAS', 'Identidad de servicio: entregas (pagos del mercado)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: entregas y liquidación automática'),
-  ('SERVICIO_GRUPOS', 'Identidad de servicio: grupos (lee etapas de reputación)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: grupos consulta la etapa de quien entra a un grupo, nunca el puntaje'),
+  ('SERVICIO_GRUPOS', 'Identidad de servicio: grupos (lee etapas de reputación)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: grupos consulta la etapa de quien entra a un grupo y, al iniciarlo, la calificacion de cada integrante para fijar el orden de cobro (ADR-059); solo la muestra a su titular'),
   ('SERVICIO_GARANTIA', 'Identidad de servicio: garantia (lee el recaudo del periodo)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: garantia consulta el recaudo del pozo en aportes (F1.L1.M07), nunca con el token de una persona'),
   ('SERVICIO_INVERSIONES', 'Identidad de servicio: inversiones (debita y acredita)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: inversiones y fondos voluntarios'),
   ('SERVICIO_CUMPLIMIENTO', 'Identidad de servicio: cumplimiento (lee consumo de límites)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: cumplimiento consulta el consumo de límites de una billetera en nucleo-financiero (H4.S5.M2), nunca con el token de una persona'),

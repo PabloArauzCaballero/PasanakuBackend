@@ -40,6 +40,7 @@ public class ReclamoRepositorio {
             String categoria,
             String producto,
             BigDecimal montoReclamado,
+            String moneda,
             String descripcion,
             String canal,
             int diasHabiles,
@@ -56,6 +57,8 @@ public class ReclamoRepositorio {
                 .set(DSL.field("categoria", String.class), categoria)
                 .set(DSL.field("producto", String.class), producto)
                 .set(DSL.field("monto_reclamado", BigDecimal.class), montoReclamado)
+                // EJEC-7b (B-10, A-7): NULL si el reclamo declaro un monto sin moneda; no se supone BOB.
+                .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("descripcion", String.class), descripcion)
                 .set(DSL.field("canal_ingreso", String.class), canal)
                 .set(DSL.field("estado", String.class), "INGRESADO")

@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU21PactoCuotaEnMora*' --tests '*CU21R19*' --tests '*P16*'
+(primera corrida: FAILED 'No hay calendario de feriados cargado para 2026' -> TEST_BUG de orden: @BeforeEach conFeriadosDelAnio en BaseDeMoraAlAbrir)
+BUILD SUCCESSFUL in 23s
+testsuite name="bo.aportaya.aportes.CU21P16AperturaRepetidaTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.CU21P16PeriodoConImpagasTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.CU21PactoCuotaEnMoraTest" tests="1" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.CU21R19RevisionP16Test" tests="5" skipped="0" failures="0" errors="0"

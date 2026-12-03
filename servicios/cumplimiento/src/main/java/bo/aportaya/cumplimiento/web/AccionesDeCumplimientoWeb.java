@@ -93,7 +93,8 @@ class AccionesDeCumplimientoWeb {
                         cuerpo.getRpoObtenido(),
                         cuerpo.getEvidenciaUrl(),
                         cuerpo.getImpactoEnClientes(),
-                        cuerpo.getPerdidaCuantificada()),
+                        cuerpo.getPerdidaCuantificada(),
+                        cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue()),
                 sesion.actual());
         var p = r.salida();
         var salida = new SalidaPruebaDeContinuidad();

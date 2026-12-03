@@ -3001,7 +3001,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"habilitado\", \"nivel\", \"limiteDeGrupos\", \"limiteDeMonto\", \"gruposActivos\"]) {",
+                  "    for (const campo of [\"habilitado\", \"nivel\", \"limiteDeGrupos\", \"limiteDeMonto\", \"moneda\", \"gruposActivos\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -4310,7 +4310,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"periodo\": \"periodo-de-prueba\",\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"-1.1\",\n      \"meta\": \"-1.1\",\n      \"peso\": \"1.1\",\n      \"mayorEsMejor\": true\n    }\n  ],\n  \"morosidad\": \"1.11\",\n  \"tasaFinalizacion\": \"1.11\",\n  \"satisfaccion\": \"1.11\",\n  \"tiempoRespuestaHoras\": \"1.11\",\n  \"incidenciasAbiertas\": 0,\n  \"coberturasConsumidas\": 0,\n  \"limiteDeGruposDelNivel\": 1,\n  \"limiteDeMontoDelNivel\": \"1.11\"\n}",
+              "raw": "{\n  \"periodo\": \"periodo-de-prueba\",\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"-1.1\",\n      \"meta\": \"-1.1\",\n      \"peso\": \"1.1\",\n      \"mayorEsMejor\": true\n    }\n  ],\n  \"morosidad\": \"1.11\",\n  \"tasaFinalizacion\": \"1.11\",\n  \"satisfaccion\": \"1.11\",\n  \"tiempoRespuestaHoras\": \"1.11\",\n  \"incidenciasAbiertas\": 0,\n  \"coberturasConsumidas\": 0,\n  \"limiteDeGruposDelNivel\": 1,\n  \"limiteDeMontoDelNivel\": \"1.11\",\n  \"moneda\": \"BOB\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4409,7 +4409,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"periodo\": \"LLLLLLLLLL\",\n  \"metricas\": [\n    {\n      \"codigo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"valor\": \"-1.1\",\n      \"meta\": \"-1.1\",\n      \"peso\": \"1.1\",\n      \"mayorEsMejor\": false\n    }\n  ],\n  \"morosidad\": \"1.11\",\n  \"tasaFinalizacion\": \"1.11\",\n  \"satisfaccion\": \"1.11\",\n  \"tiempoRespuestaHoras\": \"1.11\",\n  \"incidenciasAbiertas\": 0,\n  \"coberturasConsumidas\": 0,\n  \"limiteDeGruposDelNivel\": 1,\n  \"limiteDeMontoDelNivel\": \"1.11\"\n}",
+              "raw": "{\n  \"periodo\": \"LLLLLLLLLL\",\n  \"metricas\": [\n    {\n      \"codigo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"valor\": \"-1.1\",\n      \"meta\": \"-1.1\",\n      \"peso\": \"1.1\",\n      \"mayorEsMejor\": false\n    }\n  ],\n  \"morosidad\": \"1.11\",\n  \"tasaFinalizacion\": \"1.11\",\n  \"satisfaccion\": \"1.11\",\n  \"tiempoRespuestaHoras\": \"1.11\",\n  \"incidenciasAbiertas\": 0,\n  \"coberturasConsumidas\": 0,\n  \"limiteDeGruposDelNivel\": 1,\n  \"limiteDeMontoDelNivel\": \"1.11\",\n  \"moneda\": \"USD\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4474,7 +4474,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"periodo\": \"periodo-de-prueba\",\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"-1.1\",\n      \"meta\": \"-1.1\",\n      \"peso\": \"1.1\",\n      \"mayorEsMejor\": true\n    }\n  ],\n  \"morosidad\": \"1.11\",\n  \"tasaFinalizacion\": \"1.11\",\n  \"satisfaccion\": \"1.11\",\n  \"tiempoRespuestaHoras\": \"1.11\",\n  \"incidenciasAbiertas\": 0,\n  \"coberturasConsumidas\": 0,\n  \"limiteDeGruposDelNivel\": 1,\n  \"limiteDeMontoDelNivel\": \"1.11\"\n}",
+              "raw": "{\n  \"periodo\": \"periodo-de-prueba\",\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"-1.1\",\n      \"meta\": \"-1.1\",\n      \"peso\": \"1.1\",\n      \"mayorEsMejor\": true\n    }\n  ],\n  \"morosidad\": \"1.11\",\n  \"tasaFinalizacion\": \"1.11\",\n  \"satisfaccion\": \"1.11\",\n  \"tiempoRespuestaHoras\": \"1.11\",\n  \"incidenciasAbiertas\": 0,\n  \"coberturasConsumidas\": 0,\n  \"limiteDeGruposDelNivel\": 1,\n  \"limiteDeMontoDelNivel\": \"1.11\",\n  \"moneda\": \"BOB\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4543,7 +4543,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"-1.1\",\n      \"meta\": \"-1.1\",\n      \"peso\": \"1.1\",\n      \"mayorEsMejor\": true\n    }\n  ],\n  \"morosidad\": \"1.11\",\n  \"tasaFinalizacion\": \"1.11\",\n  \"satisfaccion\": \"1.11\",\n  \"tiempoRespuestaHoras\": \"1.11\",\n  \"incidenciasAbiertas\": 0,\n  \"coberturasConsumidas\": 0,\n  \"limiteDeGruposDelNivel\": 1,\n  \"limiteDeMontoDelNivel\": \"1.11\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"-1.1\",\n      \"meta\": \"-1.1\",\n      \"peso\": \"1.1\",\n      \"mayorEsMejor\": true\n    }\n  ],\n  \"morosidad\": \"1.11\",\n  \"tasaFinalizacion\": \"1.11\",\n  \"satisfaccion\": \"1.11\",\n  \"tiempoRespuestaHoras\": \"1.11\",\n  \"incidenciasAbiertas\": 0,\n  \"coberturasConsumidas\": 0,\n  \"limiteDeGruposDelNivel\": 1,\n  \"limiteDeMontoDelNivel\": \"1.11\",\n  \"moneda\": \"BOB\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

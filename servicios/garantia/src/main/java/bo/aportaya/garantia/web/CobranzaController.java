@@ -39,8 +39,10 @@ public class CobranzaController implements CobranzaApi {
      * <p>Lo segundo importa tanto como lo primero: una restriccion sin salida es una
      * condena, y quien consulta necesita poder decirle a la persona que hacer.
      */
+    // `montoQueLaLevanta` esta deprecado (1.5.0, R7-20) pero sigue en el contrato: se llena hasta su retiro.
     @Override
     @Permiso("PARTICIPANTE")
+    @SuppressWarnings("deprecation")
     public ResponseEntity<RestriccionVigente> consultarRestriccion(UUID usuarioId) {
         Traza.marcarCasoDeUso("CU-27", usuarioId.toString());
 
@@ -55,10 +57,18 @@ public class CobranzaController implements CobranzaApi {
         var respuesta = new RestriccionVigente();
         respuesta.setVigente(restriccion.vigente());
         respuesta.setNivel(restriccion.nivel());
-        respuesta.setMontoQueLaLevanta(restriccion
-                .montoQueLaLevanta()
-                .setScale(2, java.math.RoundingMode.HALF_EVEN)
-                .toPlainString());
+        // R7-20: con mas de una moneda no hay monto unico; viaja null y se lee `porMoneda`.
+        var monto = restriccion.montoQueLaLevanta();
+        respuesta.setMontoQueLaLevanta(
+                monto == null
+                        ? null
+                        : monto.setScale(2, java.math.RoundingMode.HALF_EVEN).toPlainString());
+        respuesta.setMoneda(restriccion
+                .moneda()
+                .map(m -> RestriccionVigente.MonedaEnum.fromValue(m.name()))
+                .orElse(null));
+        respuesta.setPorMoneda(
+                restriccion.porMoneda().stream().map(MapeoDeGarantia::dinero).toList());
         return ResponseEntity.ok(respuesta);
     }
 

@@ -1,0 +1,28 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "B-42 (EJEC-12, 2026-12-02). Notificaciones CONFIRMA el aviso APORTE_ACREDITADO preparado con aporte_cobrado: pasa las puertas de CU-80 y entra a cola_envio. Solo usa pagoId (el mismo pacto que consume garantia, nucleo-financiero-garantia-aporte-aplicado.json). Productor: ConsumoDeAportes (nucleo-financiero) por su outbox, en la transaccion del asiento. Consumidor: AvisosDelCiclo via ConsumidorDeAvisosDelCicloKafka. Lo lee ConsumidorDeAvisosDelCicloKafkaTest#pactoConNucleo.",
+ "topico": "aportaya.nucleo_financiero.aporte_aplicado",
+ "tipo": "nucleo_financiero.aporte_aplicado",
+ "agregado": "obligacion_aporte",
+ "cabeceras": ["event_id", "correlation_id", "trace_id"],
+ "campos": {
+  "pagoId": "uuid del pago aplicado al mayor"
+ },
+ "consumidorExige": ["pagoId"],
+ "ejemplo": {
+  "pagoId": "e0000000-0000-4000-8000-000000000001",
+  "obligacionId": "e0000000-0000-4000-8000-000000000002",
+  "grupoId": "e0000000-0000-4000-8000-000000000003",
+  "transaccionId": "e0000000-0000-4000-8000-000000000004",
+  "asientoId": "e0000000-0000-4000-8000-000000000005",
+  "monto": "25.00",
+  "moneda": "BOB",
+  "destino": "GRUPO"
+ },
+ "garantias": [
+  "el mismo evento dos veces deja UN envio (evento_consumido); otro evento para el mismo pago no materializa nada nuevo",
+  "si el cobro todavia no llego a notificaciones, el consumidor falla con AvisoTodaviaSinPreparar, se reintenta con espera y, agotado, queda en la cola muerta"
+ ]
+}

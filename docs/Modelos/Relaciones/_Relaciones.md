@@ -448,10 +448,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[solicitud_ingreso.grupo_id → grupo]] | [[grupo]] | — | no |
 | [[solicitud_ingreso.revisada_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[solicitud_ingreso.usuario_id → usuario]] | [[usuario]] | ↗ | no |
-| [[solicitud_permuta.contraparte_id → participante]] | [[participante]] | — | no |
-| [[solicitud_permuta.solicitante_id → participante]] | [[participante]] | — | no |
-| [[solicitud_permuta.turno_destino_id → turno]] | [[turno]] | — | no |
-| [[solicitud_permuta.turno_origen_id → turno]] | [[turno]] | — | no |
 | [[solicitud_retiro.participante_id → participante]] | [[participante]] | — | no |
 | [[solicitud_retiro.plan_regularizacion_id → plan_regularizacion]] | [[plan_regularizacion]] | ↗ | sí |
 | [[sorteo_turnos.ejecutado_por → usuario]] | [[usuario]] | ↗ | no |
@@ -463,7 +459,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[turno.cupo_id → cupo]] | [[cupo]] | — | no |
 | [[turno.grupo_id → grupo]] | [[grupo]] | — | no |
 | [[turno.periodo_id → periodo]] | [[periodo]] | — | no |
-| [[turno.permutado_con_turno_id → turno]] | [[turno]] | — | sí |
 | [[voto_participante.acuerdo_id → acuerdo]] | [[acuerdo]] | — | no |
 | [[voto_participante.participante_id → participante]] | [[participante]] | — | no |
 

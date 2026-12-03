@@ -1,0 +1,38 @@
+Integración 27 · regresión de los proyectos tocados @ 53360fe92 · PostgreSQL 16 127.0.0.1:5433 (base pasanaku), dockerd, TESTCONTAINERS_RYUK_DISABLED=true. Datos sintéticos.
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:cumplimiento:check :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest :servicios:cumplimiento:contractTest :servicios:cumplimiento:sagaTest :servicios:cumplimiento:jacocoTestCoverageVerification :servicios:cumplimiento:spotlessCheck :servicios:cumplimiento:testBarrido :servicios:tarifas:check :servicios:tarifas:test :servicios:tarifas:webTest :servicios:tarifas:integrationTest :servicios:tarifas:contractTest :servicios:tarifas:sagaTest :servicios:tarifas:jacocoTestCoverageVerification :servicios:tarifas:spotlessCheck :servicios:tarifas:testBarrido :servicios:inversiones:check :servicios:inversiones:test :servicios:inversiones:webTest :servicios:inversiones:integrationTest :servicios:inversiones:contractTest :servicios:inversiones:sagaTest :servicios:inversiones:jacocoTestCoverageVerification :servicios:inversiones:spotlessCheck :servicios:inversiones:testBarrido :servicios:organizador:check :servicios:organizador:test :servicios:organizador:webTest :servicios:organizador:integrationTest :servicios:organizador:contractTest :servicios:organizador:sagaTest :servicios:organizador:jacocoTestCoverageVerification :servicios:organizador:spotlessCheck :servicios:organizador:testBarrido :servicios:garantia:check :servicios:garantia:test :servicios:garantia:webTest :servicios:garantia:integrationTest :servicios:garantia:contractTest :servicios:garantia:sagaTest :servicios:garantia:jacocoTestCoverageVerification :servicios:garantia:spotlessCheck :servicios:garantia:testBarrido :servicios:nucleo-financiero:check :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:contractTest :servicios:nucleo-financiero:sagaTest :servicios:nucleo-financiero:jacocoTestCoverageVerification :servicios:nucleo-financiero:spotlessCheck :servicios:nucleo-financiero:testBarrido :servicios:auditoria:check :servicios:auditoria:test :servicios:auditoria:webTest :servicios:auditoria:integrationTest :servicios:auditoria:contractTest :servicios:auditoria:sagaTest :servicios:auditoria:jacocoTestCoverageVerification :servicios:auditoria:spotlessCheck :servicios:auditoria:testBarrido
+BUILD SUCCESSFUL in 9m 51s
+142 actionable tasks: 142 executed
+rc=0
+Resultados JUnit (build/test-results):
+cumplimiento integrationTest: clases=64 tests=366 skipped=0 failures=0 errors=0
+cumplimiento test: clases=3 tests=16 skipped=0 failures=0 errors=0
+cumplimiento testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+cumplimiento webTest: clases=12 tests=99 skipped=0 failures=0 errors=0
+tarifas integrationTest: clases=30 tests=158 skipped=0 failures=0 errors=0
+tarifas test: clases=4 tests=23 skipped=0 failures=0 errors=0
+tarifas testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+tarifas webTest: clases=12 tests=66 skipped=0 failures=0 errors=0
+inversiones contractTest: clases=5 tests=23 skipped=0 failures=0 errors=0
+inversiones integrationTest: clases=23 tests=157 skipped=0 failures=0 errors=0
+inversiones sagaTest: clases=2 tests=8 skipped=0 failures=0 errors=0
+inversiones test: clases=4 tests=36 skipped=0 failures=0 errors=0
+inversiones testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+inversiones webTest: clases=5 tests=38 skipped=0 failures=0 errors=0
+organizador integrationTest: clases=20 tests=125 skipped=0 failures=0 errors=0
+organizador test: clases=2 tests=15 skipped=0 failures=0 errors=0
+organizador testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+organizador webTest: clases=10 tests=51 skipped=0 failures=0 errors=0
+garantia contractTest: clases=1 tests=6 skipped=0 failures=0 errors=0
+garantia integrationTest: clases=20 tests=116 skipped=0 failures=0 errors=0
+garantia test: clases=7 tests=41 skipped=0 failures=0 errors=0
+garantia testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+garantia webTest: clases=12 tests=58 skipped=0 failures=0 errors=0
+nucleo-financiero contractTest: clases=2 tests=12 skipped=0 failures=0 errors=0
+nucleo-financiero integrationTest: clases=99 tests=533 skipped=0 failures=0 errors=0
+nucleo-financiero test: clases=24 tests=109 skipped=0 failures=0 errors=0
+nucleo-financiero testBarrido: clases=2 tests=4 skipped=0 failures=0 errors=0
+nucleo-financiero webTest: clases=19 tests=113 skipped=0 failures=0 errors=0
+auditoria integrationTest: clases=17 tests=81 skipped=0 failures=0 errors=0
+auditoria test: clases=14 tests=66 skipped=0 failures=0 errors=0
+auditoria testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+auditoria webTest: clases=15 tests=82 skipped=0 failures=0 errors=0

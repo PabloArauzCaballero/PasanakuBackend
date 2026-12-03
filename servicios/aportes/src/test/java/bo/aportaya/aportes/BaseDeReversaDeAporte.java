@@ -39,6 +39,7 @@ abstract class BaseDeReversaDeAporte extends BaseDeCompensacion {
                 consumidos,
                 auditoria,
                 new Outbox("aportes"),
+                BaseDeCalendario.mora(reloj),
                 reloj);
     }
 

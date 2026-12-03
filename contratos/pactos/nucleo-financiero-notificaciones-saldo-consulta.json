@@ -1,0 +1,47 @@
+{
+  "consumidor": "notificaciones",
+  "productor": "nucleo-financiero",
+  "version": 1,
+  "estado": "PROPUESTO (endpoint faltante en nucleo-financiero: hoy GET /billetera/{cuentaId}/saldo es del titular)",
+  "descripcion": "D-16 (decision TECNICA de la orquestadora, 2026-12-03, a confirmar por Pablo): notificaciones no cambia los eventos de otros servicios; resuelve destinatario y datos del aviso PREGUNTANDOLE al dueño con la credencial de servicio SERVICIO_NOTIFICACIONES (ese rol tampoco esta sembrado todavia en identidad). Pacto PROPUESTO por el consumidor: el endpoint NO EXISTE del lado productor; el consumidor (adaptador real SaldoDelMayorPorHttp) esta verificado contra un servidor HTTP doble que sirve este ejemplo (EntregasYSaldoParaAvisosPorHttpTest). Toda respuesta fuera del pacto se rechaza (cola muerta reprocesable); red/5xx/401/403 se reintentan. Falta: que el productor publique la operacion en su OpenAPI con @Permiso(\"SERVICIO_NOTIFICACIONES\") y corra la prueba del lado productor. El saldo sale del mayor (regla 91.1.5); la plantilla ENTREGA_ACREDITADA_* pide {{saldo}}.",
+  "identidades": {
+    "SERVICIO_NOTIFICACIONES": "idem"
+  },
+  "interacciones": [
+    {
+      "id": "saldo",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billetera/usuarios/{usuarioId}/saldo-disponible?moneda=BOB",
+        "identidad": "SERVICIO_NOTIFICACIONES"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "usuarioId",
+          "disponible.monto (cadena decimal >= 0)",
+          "disponible.moneda (la pedida)"
+        ],
+        "ejemplo": {
+          "usuarioId": "e0000000-0000-4000-8000-000000000032",
+          "disponible": {
+            "monto": "1200.50",
+            "moneda": "BOB"
+          }
+        }
+      }
+    },
+    {
+      "id": "sin-billetera",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billetera/usuarios/{otro}/saldo-disponible?moneda=BOB",
+        "identidad": "SERVICIO_NOTIFICACIONES"
+      },
+      "respuesta": {
+        "estado": 404,
+        "consecuencia": "el aviso no se arma (la plantilla pide el saldo); se registra"
+      }
+    }
+  ]
+}

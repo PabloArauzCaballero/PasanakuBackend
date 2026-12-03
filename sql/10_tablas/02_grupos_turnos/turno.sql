@@ -11,11 +11,9 @@ CREATE TABLE IF NOT EXISTS grupos.turno (
   estado                             VARCHAR(15) NOT NULL,
   criterio_asignacion                VARCHAR(25) NOT NULL,
   monto_estimado_cobro               NUMERIC(14,2) DEFAULT 0 NOT NULL,
-  descuento_subasta                  NUMERIC(14,2),
-  permutado_con_turno_id             UUID,
   confirmado_en                      TIMESTAMPTZ,
   CONSTRAINT pk_turno PRIMARY KEY (id),
-  CONSTRAINT ck_turno_estado CHECK (estado IN ('ANULADO', 'COBRADO', 'CONFIRMADO', 'DIFERIDO', 'EN_CURSO', 'PERMUTADO', 'PROGRAMADO'))
+  CONSTRAINT ck_turno_estado CHECK (estado IN ('ANULADO', 'COBRADO', 'CONFIRMADO', 'DIFERIDO', 'EN_CURSO', 'PROGRAMADO'))
 );
 
 COMMENT ON TABLE grupos.turno IS 'Módulo 02 — Grupos, Cupos, Turnos y Gobernanza. El derecho de un cupo a cobrar la bolsa en un período determinado.';
@@ -24,6 +22,4 @@ COMMENT ON COLUMN grupos.turno.grupo_id IS 'FK, IDX';
 COMMENT ON COLUMN grupos.turno.periodo_id IS 'FK';
 COMMENT ON COLUMN grupos.turno.cupo_id IS 'FK';
 COMMENT ON COLUMN grupos.turno.estado IS 'CK';
-COMMENT ON COLUMN grupos.turno.descuento_subasta IS 'NULL';
-COMMENT ON COLUMN grupos.turno.permutado_con_turno_id IS 'FK, NULL';
 COMMENT ON COLUMN grupos.turno.confirmado_en IS 'NULL';

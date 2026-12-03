@@ -1,0 +1,14 @@
+$ ./gradlew :servicios:entregas:contractTest --rerun   (pacto contratos/pactos/identidad-entregas-step-up-verificar-cuenta-destino.json)
+BUILD SUCCESSFUL in 5s
+testsuite name="bo.aportaya.entregas.StepUpVerificarCuentaDestinoContratoTest" tests="4" skipped="0" failures="0" errors="0"
+testcase name="el pacto fija el acto, la audiencia propia de entregas y que el recurso es la cuenta, sin monto ni moneda; y es el mismo acto que exige el caso de uso"
+testcase name="CORRECTO · una evidencia con los claims del pacto (acto, audiencia, recurso = la cuenta, sin monto) la acepta el validador de produccion"
+testcase name="LIMITE · la evidencia de una cuenta no sirve para otra (el recurso es la cuenta, no el operador)"
+testcase name="INVALIDO · con monto, con moneda, de la audiencia de nucleo o de otro acto: el validador la rechaza"
+
+KILL-TEST: con el pacto mutado (acto -> REVISAR_CUENTA_DESTINO) la prueba se pone roja:
+StepUpVerificarCuentaDestinoContratoTest > el pacto fija el acto, la audiencia propia de entregas y que el recurso es la cuenta, sin monto ni moneda; y es el mismo acto que exige el caso de uso FAILED
+4 tests completed, 1 failed
+> Task :servicios:entregas:contractTest FAILED
+(pacto restaurado; git diff vacio)
+Nota: la tarea Gradle no declara el pacto como entrada; sin --rerun queda up-to-date (en CI corre en limpio).

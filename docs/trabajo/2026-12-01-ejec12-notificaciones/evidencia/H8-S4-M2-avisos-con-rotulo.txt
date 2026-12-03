@@ -1,0 +1,29 @@
+H8.S4.M2 · el aviso usa el rótulo de B-58; sin rótulo no se avisa; consumidor ENCENDIDO por omisión — nube, 2026-12-02
+
+Cambios: VariablesDelAviso.aporteAcreditado(monto, moneda, grupoNombre, periodoNumero, pagoId) (SIN_DATO eliminado);
+AvisosDelCiclo: cobro sin rótulo => marca del pago + SIN_AVISO_SIN_ROTULO (0 notificaciones; el aplicado CONFIRMA sin reintento);
+ConsumidorDeAvisosDelCicloKafka: matchIfMissing=true; application.yml habilitado: true (decisión D-14).
+Las 3 pruebas con Kafka real publican el cobro v2 (grupoNombre/periodoNumero), como el ejemplo del pacto (doble declarado).
+
+Tres niveles contra el doble del pacto v2:
+  correcto : CU80AvisosDelCicloTest#unAporteAplicadoDejaUnAvisoEnLaCola — texto 'Registramos tu aporte de 500.00 BOB al grupo Pasanaku sintetico, período 3. Comprobante <pago>.'
+  límite   : #elPrimerPeriodoSeAvisaConSuNumero (0.01 BOB, período 1); #unCobroSinRotuloNoSeAvisa (v1: 0 avisos, 0 cola, 0 bandeja, aplicado CONFIRMADO)
+  inválido : rótulo mal formado -> rechazo en el borde (H8.S4.M1, 9 casos)
+
+$ ./gradlew :servicios:notificaciones:spotlessApply :servicios:notificaciones:test :servicios:notificaciones:integrationTest --tests "*CU80*"
+BUILD SUCCESSFUL in 48s
+test: tests 60 failures 0 errors 0 · integrationTest (CU80*): tests 36 failures 0 errors 0
+name="bo.aportaya.notificaciones.CU80AvisosDelCicloKafkaTest" tests="1" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80AvisosDelCicloTest" tests="8" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80CanalesTest" tests="2" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80ColaMuertaKafkaTest" tests="1" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80EncendidoSinOffsetsKafkaTest" tests="1" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80PlantillasTest" tests="3" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80PuertasTest" tests="6" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80RechazosTest" tests="4" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80Test" tests="10" skipped="0" failures="0" errors="0"
+
+$ python3 -I scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo.
+
+No cubierto: el productor real (aportes con EJEC-8) + el stack; el aviso con rótulo NO se ejercitó contra aportes real.

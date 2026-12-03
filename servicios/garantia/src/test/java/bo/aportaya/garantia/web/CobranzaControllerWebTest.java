@@ -1,5 +1,8 @@
 package bo.aportaya.garantia.web;
 
+import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -12,9 +15,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.ConsultarRestriccion;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
-import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -51,7 +56,8 @@ class CobranzaControllerWebTest {
     @DisplayName("CU-27 · 200 con la restricción vigente y CUÁNTO hay que pagar para levantarla")
     void restriccionVigenteDiceComoSalir() throws Exception {
         when(restricciones.ejecutar(any(), any()))
-                .thenReturn(new ConsultarRestriccion.Restriccion(true, "TOTAL", new BigDecimal("700.00")));
+                .thenReturn(
+                        new ConsultarRestriccion.Restriccion(true, "TOTAL", List.of(Dinero.de("700.00", Moneda.BOB))));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO)
                         .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR")))
@@ -67,7 +73,7 @@ class CobranzaControllerWebTest {
     @DisplayName("CU-27 · sin restricción vigente, el monto es cero y no nulo")
     void sinRestriccion() throws Exception {
         when(restricciones.ejecutar(any(), any()))
-                .thenReturn(new ConsultarRestriccion.Restriccion(false, null, BigDecimal.ZERO));
+                .thenReturn(new ConsultarRestriccion.Restriccion(false, null, List.of()));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO)
                         .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR")))
@@ -75,7 +81,69 @@ class CobranzaControllerWebTest {
                 .andExpect(jsonPath("$.vigente").value(false))
                 // Cero y no ausente: el contrato lo marca obligatorio, y un cliente que
                 // recibiera null tendria que adivinar si es cero o si no se sabe.
-                .andExpect(jsonPath("$.montoQueLaLevanta").value("0.00"));
+                .andExpect(jsonPath("$.montoQueLaLevanta").value("0.00"))
+                // B-10: sin deuda no hay moneda que decir; viaja null (no ausente) y la lista vacia.
+                .andExpect(jsonPath("$", hasKey("moneda")))
+                .andExpect(jsonPath("$.moneda").value(nullValue()))
+                .andExpect(jsonPath("$.porMoneda", hasSize(0)));
+    }
+
+    @Test
+    @DisplayName("B-10 · deuda en una sola moneda (BOB): moneda BOB y una entrada en porMoneda")
+    void unaSolaMonedaBob() throws Exception {
+        when(restricciones.ejecutar(any(), any()))
+                .thenReturn(new ConsultarRestriccion.Restriccion(
+                        true, "LIMITADO", List.of(Dinero.de("700.00", Moneda.BOB))));
+
+        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO)
+                        .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.moneda").value("BOB"))
+                .andExpect(jsonPath("$.montoQueLaLevanta").value("700.00"))
+                .andExpect(jsonPath("$.porMoneda", hasSize(1)))
+                .andExpect(jsonPath("$.porMoneda[0].moneda").value("BOB"))
+                .andExpect(jsonPath("$.porMoneda[0].monto").value("700.00"));
+    }
+
+    @Test
+    @DisplayName("B-10 · deuda en una sola moneda (USD): la moneda sale de la deuda, no de un BOB fijo")
+    void unaSolaMonedaUsd() throws Exception {
+        when(restricciones.ejecutar(any(), any()))
+                .thenReturn(new ConsultarRestriccion.Restriccion(
+                        true, "LIMITADO", List.of(Dinero.de("45.50", Moneda.USD))));
+
+        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO)
+                        .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.moneda").value("USD"))
+                .andExpect(jsonPath("$.montoQueLaLevanta").value("45.50"))
+                .andExpect(jsonPath("$.porMoneda", hasSize(1)))
+                .andExpect(jsonPath("$.porMoneda[0].moneda").value("USD"))
+                .andExpect(jsonPath("$.porMoneda[0].monto").value("45.50"));
+    }
+
+    @Test
+    @DisplayName(
+            "B-10 · deudas en BOB y USD: moneda null, montoQueLaLevanta null y una suma correcta por moneda en porMoneda")
+    void variasMonedas() throws Exception {
+        when(restricciones.ejecutar(any(), any()))
+                .thenReturn(new ConsultarRestriccion.Restriccion(
+                        true, "LIMITADO", List.of(Dinero.de("700.00", Moneda.BOB), Dinero.de("45.50", Moneda.USD))));
+
+        mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO)
+                        .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasKey("moneda")))
+                .andExpect(jsonPath("$.moneda").value(nullValue()))
+                .andExpect(jsonPath("$.porMoneda", hasSize(2)))
+                .andExpect(jsonPath("$.porMoneda[0].moneda").value("BOB"))
+                .andExpect(jsonPath("$.porMoneda[0].monto").value("700.00"))
+                .andExpect(jsonPath("$.porMoneda[1].moneda").value("USD"))
+                .andExpect(jsonPath("$.porMoneda[1].monto").value("45.50"))
+                // R7-20: el campo viejo sigue viajando (98.1.3, `required`), pero en null: no suma
+                // monedas distintas (91.1.2). El contrato lo marca `deprecated` y manda a `porMoneda`.
+                .andExpect(jsonPath("$", hasKey("montoQueLaLevanta")))
+                .andExpect(jsonPath("$.montoQueLaLevanta").value(nullValue()));
     }
 
     @Test
@@ -118,7 +186,7 @@ class CobranzaControllerWebTest {
     @DisplayName("CU-27 · un participante consulta SU propia restricción sin administrar grupos")
     void participanteConsultaLoSuyo() throws Exception {
         when(restricciones.ejecutar(any(), any()))
-                .thenReturn(new ConsultarRestriccion.Restriccion(false, null, BigDecimal.ZERO));
+                .thenReturn(new ConsultarRestriccion.Restriccion(false, null, List.of()));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)
                         .with(Sesiones.como("PARTICIPANTE")))
